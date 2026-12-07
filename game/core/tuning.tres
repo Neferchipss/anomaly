@@ -37,3 +37,5 @@ volley_pellets = 8
 mode_switch_s = 0.35
 weakpoint_multiplier = 2.5
 weapon_range_m = 200.0
+damage_numbers_enabled = true
+damage_numbers_scale = 1.0

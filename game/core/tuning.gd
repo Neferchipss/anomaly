@@ -51,3 +51,9 @@ extends Resource
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
+
+@export_group("UI")
+## Master toggle for floating damage numbers (for the options menu).
+@export var damage_numbers_enabled: bool = true
+## Global scale multiplier for floating damage numbers (for the options menu).
+@export_range(0.5, 2.5, 0.05) var damage_numbers_scale: float = 1.0
