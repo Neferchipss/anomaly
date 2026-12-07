@@ -11,7 +11,7 @@ The arenas and the paths between them: greybox layout, navigation meshes, grappl
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| _(nothing yet)_ | | First: a greybox test arena for milestone 1 |
+| Grey test arena (not a game level) | `game/levels/test/test_arena.tscn` | 40 x 40 m; `PlayerSpawn` (feet, faces -Z); `TargetSpots/Target1..6` (the spot a target stands on); platforms 2/4/6 m; no navmesh or grapple points yet |
 
 ## Planned structure
 | Thing | Where |
@@ -34,4 +34,5 @@ The arenas and the paths between them: greybox layout, navigation meshes, grappl
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
-- _(add what you learn here, in the same PR)_
+- `game/tools/shots/` is lane core: a capture spec written there for `agent-tools capture` must be deleted before committing, or the PR guard fails.
+- CSG collision appears after the scene is in the tree: tests wait a few `physics_frame`s before raycasting.
