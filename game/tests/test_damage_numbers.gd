@@ -37,6 +37,33 @@ func test_rapid_hits_on_same_target_merge_into_sum() -> void:
 	_despawn(ctx)
 
 
+func test_merge_re_pops_and_escalates_to_weakpoint() -> void:
+	var ctx: Dictionary = await _spawn()
+	var dn: DamageNumbersScript = ctx["dn"]
+	var target := Node3D.new()
+	ctx["world"].add_child(target)
+
+	Events.hit_landed.emit(target, Vector3(0.0, 1.4, -4.0), Vector3.BACK, 12.0, false, false)
+	dn.advance(0.15)
+	Events.hit_landed.emit(target, Vector3(0.0, 2.0, -4.0), Vector3.BACK, 30.0, true, false)
+
+	var active: Array[DamageNumberScript] = dn.get_active_numbers()
+	if active.size() != 1:
+		fail("expected 1 merged popup after body + weakpoint hit 0.15 s apart, got %d" % active.size())
+	else:
+		var popup: DamageNumberScript = active[0]
+		if popup.label.text != "42":
+			fail("expected merged sum '42', got '%s'" % popup.label.text)
+		if popup.style != DamageNumberScript.HitStyle.WEAKPOINT:
+			fail("expected merged popup to escalate to WEAKPOINT style")
+		if not popup.get_font_color().is_equal_approx(DamageNumberScript.COLOR_WEAKPOINT):
+			fail("expected weakpoint amber colour after escalation")
+		if not is_zero_approx(popup.elapsed_s):
+			fail("expected merge to reset elapsed_s to 0.0 for re-pop, got %s" % str(popup.elapsed_s))
+
+	_despawn(ctx)
+
+
 func test_weakpoint_and_rage_styles_escalate() -> void:
 	var ctx: Dictionary = await _spawn()
 	var dn: DamageNumbersScript = ctx["dn"]

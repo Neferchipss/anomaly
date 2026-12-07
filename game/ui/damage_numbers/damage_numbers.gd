@@ -135,6 +135,10 @@ func _build_font() -> Font:
 		var loaded: Resource = load(DEFAULT_FONT_PATH)
 		if loaded is Font:
 			return loaded as Font
+	if FileAccess.file_exists(DEFAULT_FONT_PATH):
+		var dynamic_font := FontFile.new()
+		if dynamic_font.load_dynamic_font(DEFAULT_FONT_PATH) == OK:
+			return dynamic_font
 	# Bold condensed comic-slanted fallback until the OFL display font is bundled in `ui/theme/`.
 	var variation := FontVariation.new()
 	variation.base_font = ThemeDB.fallback_font

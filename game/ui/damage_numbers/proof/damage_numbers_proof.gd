@@ -159,6 +159,8 @@ func _on_hit_landed(
 	var base_damage: float = Tune.data.rifle_damage if mode_id == &"rifle" else Tune.data.pistol_damage
 	var is_rage: bool = _next_is_rage
 	_next_is_rage = false
-	var final_damage: float = base_damage * Tune.data.weakpoint_multiplier * (5.0 if is_rage else 1.0)
+	var rage_mult_var: Variant = Tune.data.get(&"rage_shot_multiplier")
+	var rage_mult: float = float(rage_mult_var) if rage_mult_var != null else 5.0
+	var final_damage: float = base_damage * Tune.data.weakpoint_multiplier * (rage_mult if is_rage else 1.0)
 	Events.hit_landed.emit(_dummy, point, normal, final_damage, true, is_rage)
 	_dummy.call(&"apply_damage", final_damage, _player)
