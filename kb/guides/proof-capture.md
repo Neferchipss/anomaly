@@ -20,7 +20,7 @@ Use the `godot-screenshot-rig` skill (`.claude/skills/godot-screenshot-rig/SKILL
   godot --path game --rendering-driver vulkan res://tools/screenshot_rig.tscn -- --spec=res://tools/shots/task-9.json
   ```
   On Windows `d3d12` also works. A window flashes open; that's expected.
-- **Check the PNG exists and open it.** Wrong framing is the usual failure; adjust and rerun.
+- **Check the PNG exists and open it.** Wrong framing is the usual failure; adjust and rerun. For `spawn_scene` UI/`CanvasLayer` shots (e.g. short hit-marker flashes), use `settle_frames >= 4` — `settle_frames: 2` can read the previous shot's Vulkan framebuffer before the new frame presents.
 
 `game/proof_out/` holds a `.gdignore` file (so Godot never imports the PNGs) and is git-ignored. Proof images are uploaded, never committed.
 

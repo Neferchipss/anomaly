@@ -13,6 +13,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 |---|---|---|
 | HUD (ammo panel, dot crosshair) | `game/ui/hud/hud.tscn` | Instance it in a level. Hears `ammo_changed` + `weapon_mode_changed` only |
 | HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD, fed through the bus |
+| Crosshair & hit markers | `game/ui/crosshair/crosshair.tscn` | Comic-ink mode reticles (`pistol`/`rifle`/`volley`), fire bloom kick, body/weakpoint/Rage/kill X markers; hears `weapon_mode_changed`, `weapon_fired`, `hit_landed`, `enemy_killed` only; sizes/timings in `Tune.data` |
+| Crosshair proof scenes | `game/ui/crosshair/proof/` | Test arena + `crosshair.tscn` + per-state trigger scenes for `screenshot_rig` |
 
 ## Planned structure
 | Thing | Where |
@@ -36,6 +38,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed), `input-actions` (core).
 
 ## Gotchas
-- `agent-tools capture` needs `game/tools/shots/task-<n>.json`, which the PR guard counts as outside `lane:ui`: capture, then leave the spec out of the PR.
-- The project has no stretch mode: a HUD must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd`).
+- `agent-tools capture` reads `game/tools/shots/task-<n>.json` (allowed by the PR guard so the proof capture spec stays reproducible).
+- `screenshot_rig.gd` captures in `_physics_process`; for `spawn_scene` UI/`CanvasLayer` shots, use `settle_frames >= 4` (2 frames can grab the previous shot's Vulkan framebuffer).
+- The project has no stretch mode: a HUD or overlay must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `crosshair.gd`).
 - The bus has no "current state" query: whoever emits ammo and mode must emit once **after** the HUD is in the tree (the weapon, e.g. with `call_deferred`), or the panel shows `--`.

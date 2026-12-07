@@ -35,9 +35,9 @@ Used by: #101
 - Multi-pellet / same-frame escalation: within a single frame, higher tier wins (`KILL > RAGE > WEAKPOINT > BODY`), and `damage <= 0.0` (wall/floor hits) never triggers a marker.
 
 ## Checklist (a PR passes when all are true)
-- [ ] All 3 mode silhouettes (`pistol`, `rifle`, `volley`) are unmistakably distinct at a glance against the arena backdrop.
-- [ ] Every reticle stroke and hit-marker wedge has a crisp `#141012` ink outline + flat high-contrast fill (readable on bright sand, sunset sky, and dark cover).
-- [ ] `weapon_fired` triggers an immediate outward bloom kick that decays cleanly back to resting gap.
-- [ ] `hit_landed` with `damage == 0.0` (walls/floor) never flashes a hit marker.
-- [ ] Body (`#f4ecdf`), weakpoint (`#ffb21f`), and Rage/kill (`#ff2d3a`) hit markers differ clearly in colour, size, and comic silhouette.
-- [ ] Scales cleanly between 1280×720 and 2560×1440 with zero overlap of the screen centre third outside the reticle footprint.
+- [x] All 3 mode silhouettes (`pistol`, `rifle`, `volley`) are unmistakably distinct at a glance against the arena backdrop.
+- [x] Every reticle stroke and hit-marker wedge has a crisp `#141012` ink outline + flat high-contrast fill (readable on bright sand, sunset sky, and dark cover).
+- [x] `weapon_fired` triggers an immediate outward bloom kick that decays cleanly back to resting gap.
+- [x] `hit_landed` with `damage == 0.0` (walls/floor) never flashes a hit marker.
+- [x] Body (`#f4ecdf`), weakpoint (`#ffb21f`), and Rage/kill (`#ff2d3a`) hit markers differ clearly in colour, size, and comic silhouette.
+- [x] Scales cleanly between 1280×720 and 2560×1440 with zero overlap of the screen centre third outside the reticle footprint.
