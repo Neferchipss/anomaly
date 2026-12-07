@@ -28,7 +28,7 @@ jobs:
 
       - name: No Godot project yet
         if: hashFiles('game/project.godot') == ''
-        run: echo "No game/project.godot yet (milestone 1 creates it): nothing to build, check passes."
+        run: echo "No game/project.godot yet, milestone 1 creates it. Nothing to build, check passes."
 
       - name: Install Godot + export templates
         if: hashFiles('game/project.godot') != ''

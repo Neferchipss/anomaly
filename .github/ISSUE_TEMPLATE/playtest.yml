@@ -27,7 +27,7 @@ body:
     id: off
     attributes:
       label: What felt off
-      description: One per line. Start each line with how bad it is, e.g. "BAD: jump feels floaty", "MEH: muzzle flash too big", "NIT: menu font".
+      description: 'One per line. Start each line with how bad it is, e.g. "BAD: jump feels floaty", "MEH: muzzle flash too big", "NIT: menu font".'
     validations:
       required: true
   - type: textarea
