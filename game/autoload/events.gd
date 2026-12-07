@@ -1,0 +1,47 @@
+extends Node
+## Global event bus autoload (`Events`).
+## Lanes emit and listen here per contract `event-bus` (#5); never reach into another lane's nodes.
+
+@warning_ignore("unused_signal")
+signal player_damaged(amount: float, health_left: float, source: Node)
+@warning_ignore("unused_signal")
+signal player_died()
+@warning_ignore("unused_signal")
+signal player_health_changed(health: float, max_health: float)
+
+## `mode` uses StringName values: `&"pistol"`, `&"rifle"`, `&"volley"`.
+@warning_ignore("unused_signal")
+signal weapon_fired(mode: StringName, origin: Vector3, direction: Vector3)
+@warning_ignore("unused_signal")
+signal weapon_mode_changed(mode: StringName)
+## `reserve` of `-1` means infinite reserve ammo.
+@warning_ignore("unused_signal")
+signal ammo_changed(mode: StringName, in_mag: int, reserve: int)
+
+## Emitted once per pellet; damage numbers merge per target.
+@warning_ignore("unused_signal")
+signal hit_landed(
+	target: Node,
+	point: Vector3,
+	normal: Vector3,
+	damage: float,
+	is_weakpoint: bool,
+	is_rage_shot: bool,
+)
+@warning_ignore("unused_signal")
+signal enemy_killed(enemy: Node, by_weakpoint: bool)
+
+@warning_ignore("unused_signal")
+signal arena_started(arena_id: StringName)
+@warning_ignore("unused_signal")
+signal arena_cleared(arena_id: StringName)
+@warning_ignore("unused_signal")
+signal wave_started(arena_id: StringName, wave: int)
+
+## M2 Rage signals (declared upfront per contract `event-bus`).
+@warning_ignore("unused_signal")
+signal rage_changed(value: float)
+@warning_ignore("unused_signal")
+signal rage_activated()
+@warning_ignore("unused_signal")
+signal rage_ended()

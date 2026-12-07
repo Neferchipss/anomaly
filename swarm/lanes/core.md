@@ -10,37 +10,35 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| Godot 4.6.2 project ("Anomaly") | `game/project.godot` | Forward+ desktop, `gl_compatibility` web override, main scene `res://core/boot.tscn` |
+| Godot 4.6.2 project ("Anomaly") | `game/project.godot` | Forward+ desktop, `gl_compatibility` web override, main scene `res://core/boot.tscn`, autoloads `Events` + `Tune`, 22 input actions |
 | Boot scene | `game/core/boot.tscn` | Minimal `Node3D` with `Camera3D`, `DirectionalLight3D`, and `WorldEnvironment` |
-| Autoloads folder | `game/autoload/` | Ready for contract-approved autoloads (`.gitkeep` until first autoload) |
-| Headless test runner + boot tests | `game/tests/run_all.gd`, `game/tests/test_boot.gd` | Recursively runs `game/tests/**/test_*.gd`, exits non-zero on failure |
-| Screenshot rig + shot specs | `game/tools/screenshot_rig.gd`, `game/tools/screenshot_rig.tscn`, `game/tools/shots/` | Used by `node scripts/agent-tools.mjs capture` |
+| Event bus autoload (`Events`) | `game/autoload/events.gd` | Declares all 14 signals in contract `event-bus` (#5) |
+| Tuning resource + autoload (`Tune`) | `game/core/tuning.gd`, `game/core/tuning.tres`, `game/autoload/tune.gd` | `class_name Tuning` (26 fields with `DESIGN.md` starting values), exposed as `Tune.data` |
+| Input map (KBM + gamepad) | `game/project.godot` (`[input]`) | All 22 actions from contract `input-actions` (#5) with bindings from `DESIGN.md` → Controls |
+| Headless test runner + suites | `game/tests/run_all.gd`, `test_boot.gd`, `test_core_plumbing.gd` | Recursively runs `game/tests/**/test_*.gd`, exits non-zero on failure |
+| Screenshot rig + proof specs | `game/tools/screenshot_rig.*`, `game/tools/plumbing_proof.*`, `game/tools/shots/` | Used by `node scripts/agent-tools.mjs capture` |
 | Web export preset | `game/export_presets.cfg` | Preset `"Web"`, `variant/thread_support=false` (GitHub Pages compatible) |
 
-## Planned structure (milestone 1)
+## Planned structure (milestone 1+)
 | Thing | Where | Why |
 |---|---|---|
-| Project file, renderer **Forward+** (desktop target) | `game/project.godot` | FMF2-style screen effects need Forward+; the web build is a preview only |
-| Event bus autoload | `game/autoload/events.gd` | lanes talk through signals here, never by reaching into each other's nodes |
 | Scene loader + arena flow (start, restart arena, next level) | `game/core/` | death restarts the current arena (DESIGN → Mechanics) |
-| **Tuning resource**: every number in DESIGN.md (damage, cooldowns, Rage values) | `game/core/tuning.tres` + `tuning.gd` | numbers change from playtests without code changes; other lanes read, never hard-code |
-| Input map: every action in DESIGN → Controls, keyboard + gamepad | `game/project.godot` | one place; UI shows prompts from it |
 | Save data (level progress, settings) | `game/core/save.gd` | |
-| Test runner | `game/tests/run_all.gd` | CI runs it on every PR |
 | **Telemetry** (dev/playtest builds only): event bus → `user://telemetry/<session>.jsonl` | `game/core/telemetry.gd` | the balance loop reads it (`design/BALANCE.md`) |
 | Balance math tests: TTK, DPS, Rage gain vs. the targets | `game/tests/balance/` | fail a PR whose numbers break a target |
-| Screenshot rig | `game/tools/screenshot_rig.*` | copied from the `godot-screenshot-rig` skill; used by `agent-tools capture` |
 
 ## Rules
 - Only change `game/project.godot`, `game/core/**`, `game/autoload/**` (plus `game/tests/` for new tests, `game/tools/` for the rig).
 - An autoload does one job. A new autoload needs a contract first.
 - Changing an existing signal or the tuning resource's fields breaks other lanes: that's a contract change, with a migration task (PROTOCOL → Contracts).
 
-## Contracts this lane provides (to be defined by the orchestrator in the Contracts thread)
-- `event-bus`: signal names and payloads (player damaged/died, enemy killed, weakpoint hit, Rage changed/activated, arena started/cleared, wave started).
-- `tuning`: field names and units.
-- `input-actions`: action names.
+## Contracts this lane provides (implemented per #5)
+- `event-bus`: `Events` (`res://autoload/events.gd`) — 14 signals (player health/damage/death, weapon fire/mode/ammo, hit/kill, arena/wave, M2 Rage).
+- `tuning`: `Tune.data` (`res://autoload/tune.gd` → `res://core/tuning.tres` / `Tuning`) — player, pistol, rifle, volley, and combat fields.
+- `input-actions`: 22 actions in `game/project.godot` (`move_*`, `look_*`, `jump`, `fire`, `reload`, `mode_*`, `parry`, `grapple`, `satchel`, `rage`, `dash`, `pause`).
 
 ## Gotchas
 - Autoloads in `project.godot` ARE loaded on `SceneTree.root` when running `godot --headless --path game --script res://tests/run_all.gd` (verified on Godot 4.6.2).
+- On a fresh checkout without `.godot/global_script_class_cache.cfg` (e.g. CI running `--headless --script`), an autoload script typing a property directly with a custom `class_name` (e.g. `var data: Tuning`) fails to parse. Use `const TuningScript := preload("res://core/tuning.gd")` for the type annotation instead.
 - `game/project.godot` sets `renderer/rendering_method.web="gl_compatibility"` so desktop stays Forward+ while the Web export builds cleanly for GitHub Pages.
+- Gamepad `rage` binds both `JOY_BUTTON_LEFT_STICK` (L3) and `JOY_BUTTON_RIGHT_STICK` (R3) for UI prompt discovery, but Godot's `InputMap` ORs events in an action — M2 gameplay code must require both L3 and R3 held simultaneously when activating Rage from a gamepad.
