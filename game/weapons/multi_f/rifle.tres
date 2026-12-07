@@ -1,0 +1,8 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://weapons/multi_f/weapon_mode.gd" id="1_mode"]
+
+[resource]
+script = ExtResource("1_mode")
+id = &"rifle"
+automatic = true
