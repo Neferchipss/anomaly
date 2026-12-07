@@ -87,6 +87,7 @@
         "permissions": {
           "allow": [
             "command(node scripts/agent-tools.mjs whoami)",
+            "command(node scripts/agent-tools.mjs sync)",
             "command(node scripts/agent-tools.mjs status)",
             "command(node scripts/agent-tools.mjs checkpoint)",
             "command(node scripts/agent-tools.mjs test)",
