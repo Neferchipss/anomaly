@@ -1,0 +1,28 @@
+{
+  "scene": "res://levels/test/test_arena.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-66-ingame-fp",
+      "spawn_scene": "res://player/player.tscn",
+      "spawn_position": [0, 0, 16],
+      "spawn_rotation_deg": [0, 0, 0],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 1.7, -10],
+      "fov": 68
+    },
+    {
+      "name": "task-66-wall-noclip",
+      "spawn_scene": "res://player/player.tscn",
+      "spawn_position": [3, 0, 1.16],
+      "spawn_rotation_deg": [0, 0, 0],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 1.7, -10],
+      "fov": 68
+    }
+  ]
+}
