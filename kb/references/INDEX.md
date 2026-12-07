@@ -10,3 +10,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | HUD health & Rage | [hud-health-rage](hud-health-rage.md) | our slides 5–6 mock-ups, Forgive Me Father 2, DOOM Eternal, ULTRAKILL | #72 |
 | Movement test arena | [movement-test-arena](movement-test-arena.md) | DOOM Eternal | #12 |
 | Combat movement & parry feel | [combat-movement-feel.md](combat-movement-feel.md) | Titanfall 2, DOOM Eternal, Ghostrunner, TF2, ULTRAKILL, Sekiro | #103 (M2 grapple, satchel, dash, parry) |
+| FPS impact juice (hit-stop, recoil, shake) | [fps-impact-juice.md](fps-impact-juice.md) | ULTRAKILL, DOOM Eternal, Titanfall 2, GDC 2016 Camera Math | #126 (`CameraFeel`) |
