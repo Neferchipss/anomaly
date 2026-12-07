@@ -9,6 +9,16 @@ extends Resource
 @export_range(0.1, 20.0, 0.05) var player_jump_height_m: float = 1.6
 @export_range(0.0, 1.0, 0.05) var player_air_control: float = 0.7
 @export_range(0.5, 4.0, 0.05) var player_eye_height_m: float = 1.7
+@export_range(1.0, 100.0, 0.5) var player_gravity_mps2: float = 28.0
+## Seconds from standing still to full speed on the ground, and back.
+@export_range(0.01, 1.0, 0.01) var player_accel_s: float = 0.08
+## Degrees turned per pixel of mouse movement.
+@export_range(0.01, 1.0, 0.01) var player_mouse_sensitivity_deg: float = 0.12
+## Degrees per second at full right-stick deflection.
+@export_range(30.0, 720.0, 5.0) var player_stick_look_speed_deg: float = 180.0
+@export_range(45.0, 90.0, 1.0) var player_pitch_limit_deg: float = 89.0
+## Vertical field of view; 68 is about 100 across on a 16:9 screen.
+@export_range(40.0, 100.0, 1.0) var player_fov_deg: float = 68.0
 
 @export_group("Pistol")
 @export_range(0.0, 1000.0, 0.5) var pistol_damage: float = 30.0
