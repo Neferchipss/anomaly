@@ -21,6 +21,7 @@
   "workers": [
     { "id": "nefer-claude",  "person": "NEFER",  "kind": "claude", "machine": "nefer",  "model": "sonnet", "account": "nefer-claude-sub",   "prefer_lanes": ["enemies", "systems", "art"] },
     { "id": "nefer-gemini",  "person": "NEFER",  "kind": "gemini", "machine": "nefer",  "model": "neon", "account": "nefer-google",     "prefer_lanes": ["feel", "ui", "art"] },
+    { "id": "nefer-gemini-2", "person": "NEFER", "kind": "gemini", "machine": "nefer",  "model": "neon", "account": "nefer-google",     "prefer_lanes": ["levels", "systems", "core"], "note": "Second Neon on NEFER's Google account: shares its Antigravity allowance with nefer-gemini." },
     { "id": "fury-claude",   "person": "FURY",   "kind": "claude", "machine": "fury",   "model": "sonnet", "account": "fury-claude-sub",   "prefer_lanes": ["core", "systems", "enemies"] },
     { "id": "fury-gemini",   "person": "FURY",   "kind": "gemini", "machine": "fury",   "model": "hydrogen", "account": "fury-google", "prefer_lanes": ["ui", "systems"] },
     { "id": "legion-claude", "person": "LEGION", "kind": "claude", "machine": "legion", "model": "sonnet", "account": "legion-claude-sub",   "prefer_lanes": ["levels", "art", "enemies"] },

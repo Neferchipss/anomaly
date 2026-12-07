@@ -47,7 +47,7 @@ function render(d) {
   DATA = d;
   $('demo-flag').hidden = !d.demo;
   $('paused').hidden = !d.paused;
-  $('updated').textContent = `Updated ${ago(d.generated_at)}`;
+  $('updated').textContent = d.live_at ? `Live · checked ${ago(d.live_at)}` : `Updated ${ago(d.generated_at)}`;
 
   const tasks = allTasks(d);
   const { perDay, start, doneN } = pace(d);
@@ -561,10 +561,17 @@ $('panel').addEventListener('close', () => history.replaceState(null, '', locati
 
 // ---------- load ----------
 let deepLinked = false;
+let BASE = null; // last status.json; live.js overlays fresh GitHub data on it
+async function refreshLive() {
+  if (!BASE || typeof withLive !== 'function') return;
+  try { render(await withLive(BASE)); } catch (e) { console.warn('live update skipped:', e.message); }
+}
 async function load() {
   try {
     const r = await fetch(`status.json?t=${Date.now()}`, { cache: 'no-store' });
-    render(await r.json());
+    BASE = await r.json();
+    render(BASE);
+    await refreshLive();
     const m = /task=(\d+)/.exec(location.hash);
     if (m && !deepLinked) { deepLinked = true; openTask(Number(m[1])); }
     const mc = /council=(D-\d+)/.exec(location.hash);
@@ -575,4 +582,5 @@ async function load() {
   }
 }
 load();
-setInterval(load, 60_000);
+setInterval(load, 5 * 60_000);       // the full picture (stats, councils, details) from status.json
+setInterval(refreshLive, 30_000);    // who's working on what, straight from GitHub
