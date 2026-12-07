@@ -11,4 +11,5 @@ health = 60.0
 max_health = 100.0
 trigger_damage = true
 damage_amount = 20.0
+damage_delay_frames = 8
 rage = 65.0

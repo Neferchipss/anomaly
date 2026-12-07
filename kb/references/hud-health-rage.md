@@ -23,7 +23,7 @@ Used by: #72
 - **Smooth UI gradients / soft glow** → flat colour fills, hard highlight strip, solid `#141012` comic ink borders (`kb/art-bible.md`).
 
 ## Checklist (a PR passes when all are true)
-- [ ] Health sits bottom-left with 4 slanted segments of 25 (partial segment shows remainder) and flashes red on `player_damaged`
-- [ ] Rage sits bottom-center as a segmented bar with 50% notch, flashes when full, shows `"RAGE READY — <KEY>"` from `InputMap`, and switches to a clear active state between `rage_activated` and `rage_ended`
-- [ ] Uses `#141012` ink outlines, flat comic fills, reserved `#ff2d3a` for Rage/damage only (no collision with `#ffb21f`, `#36f0ff`, `#9dff4a`)
-- [ ] Readable at 1280×720 and 2560×1440 with zero overlap and nothing in the center third / near the crosshair
+- [x] Health sits bottom-left with 4 slanted segments of 25 (partial segment shows remainder) and flashes red on `player_damaged`
+- [x] Rage sits bottom-center as a segmented bar with 50% notch, flashes when full, shows `"RAGE READY — <KEY>"` from `InputMap`, and switches to a clear active state between `rage_activated` and `rage_ended`
+- [x] Uses `#141012` ink outlines, flat comic fills, reserved `#ff2d3a` for Rage/damage only (no collision with `#ffb21f`, `#36f0ff`, `#9dff4a`)
+- [x] Readable at 1280×720 and 2560×1440 with zero overlap and nothing in the center third / near the crosshair

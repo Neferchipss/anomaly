@@ -51,10 +51,11 @@ func _draw() -> void:
 	var base_fill: Color = COL_CRITICAL if _critical else COL_HEALTH
 	var hi_fill: Color = COL_CRITICAL_HI if _critical else COL_HEALTH_HI
 	var lo_fill: Color = COL_CRITICAL_LO if _critical else COL_HEALTH_LO
-	if _damage_flash > 0.0:
-		base_fill = base_fill.lerp(COL_FLASH, _damage_flash * 0.85)
-		hi_fill = hi_fill.lerp(Color("ff8089"), _damage_flash * 0.85)
-		lo_fill = lo_fill.lerp(Color("a81523"), _damage_flash * 0.85)
+	if _damage_flash > 0.3:
+		# Hard comic hit-flash in reserved red (avoids muddy green->red RGB midtones).
+		base_fill = COL_FLASH
+		hi_fill = Color("ff8089")
+		lo_fill = Color("a81523")
 
 	for i: int in range(SEGMENT_COUNT):
 		var x0: float = float(i) * (seg_w + SEGMENT_GAP_PX)
