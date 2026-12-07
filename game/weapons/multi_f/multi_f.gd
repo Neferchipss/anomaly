@@ -4,6 +4,8 @@ extends Node3D
 ## plain target's `apply_damage(amount, source)`.
 
 const WeaponMode := preload("res://weapons/multi_f/weapon_mode.gd")
+const DamageableScript := preload("res://combat/damageable.gd")
+const HurtboxScript := preload("res://combat/hurtbox.gd")
 ## Summed physics deltas land a hair above or below the exact time.
 const TIME_EPSILON := 0.0001
 
@@ -129,9 +131,9 @@ func _cast(origin: Vector3, direction: Vector3) -> Dictionary:
 
 
 func _passes_through(body: Node) -> bool:
-	if body is Hurtbox or body.has_method(&"apply_damage"):
+	if body is HurtboxScript or body.has_method(&"apply_damage"):
 		return false
-	var health: Damageable = Damageable.find_on(body)
+	var health: DamageableScript = DamageableScript.find_on(body)
 	return body is Area3D or (health != null and health.has_hurtboxes)
 
 
@@ -139,14 +141,14 @@ func _passes_through(body: Node) -> bool:
 func _damage(body: Node, point: Vector3, normal: Vector3) -> void:
 	var source: Node = _holder if _holder != null else self
 	var amount: float = _mode.damage()
-	var hurtbox := body as Hurtbox
+	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
 		var weak: bool = hurtbox.is_weakpoint
 		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
 		Events.hit_landed.emit(hurtbox.damageable.get_parent(), point, normal, dealt, weak, false)
 		hurtbox.hit(amount, source)
 		return
-	var health: Damageable = Damageable.find_on(body)
+	var health: DamageableScript = DamageableScript.find_on(body)
 	if body.has_method(&"apply_damage"):
 		Events.hit_landed.emit(body, point, normal, amount, false, false)
 		body.call(&"apply_damage", amount, source)

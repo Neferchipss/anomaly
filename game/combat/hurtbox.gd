@@ -3,7 +3,9 @@ extends CollisionObject3D
 ## A shootable part (contract `damage`). Attach to an Area3D or a physics body that has its own
 ## collision shape. Without `damageable` set, it uses the nearest ancestor's Damageable.
 
-@export var damageable: Damageable
+const DamageableScript := preload("res://combat/damageable.gd")
+
+@export var damageable: DamageableScript
 @export var is_weakpoint: bool = false
 
 ## Hit-stops still running; only the last one to end restores the speed.
@@ -14,7 +16,7 @@ static var _speed_before: float = 1.0
 func _ready() -> void:
 	var node: Node = get_parent()
 	while damageable == null and node != null:
-		damageable = Damageable.find_on(node)
+		damageable = DamageableScript.find_on(node)
 		node = node.get_parent()
 	if damageable == null:
 		push_warning("Hurtbox %s has no Damageable" % get_path())
