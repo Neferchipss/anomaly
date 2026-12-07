@@ -1,0 +1,23 @@
+extends StaticBody3D
+## Dev only: a standing target that records and prints the damage it takes.
+
+const FLASH_S := 0.06
+const BASE_COLOR := Color(0.55, 0.16, 0.12)
+
+var damage_taken: float = 0.0
+var hit_count: int = 0
+var last_source: Node
+
+@onready var _mesh: MeshInstance3D = %Mesh
+@onready var _label: Label3D = %Label
+
+
+func apply_damage(amount: float, source: Node) -> void:
+	damage_taken += amount
+	hit_count += 1
+	last_source = source
+	_label.text = "-%d\ntotal %d (%d hits)" % [roundi(amount), roundi(damage_taken), hit_count]
+	print("[target_dummy] took %s from %s, total %s" % [amount, source.name, damage_taken])
+	var material := _mesh.get_surface_override_material(0) as StandardMaterial3D
+	material.albedo_color = Color.WHITE
+	create_tween().tween_property(material, "albedo_color", BASE_COLOR, FLASH_S).set_delay(FLASH_S)
