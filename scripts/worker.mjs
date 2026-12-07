@@ -35,7 +35,9 @@ if (!agentCfg) { console.error(`No CLI for kind "${me.kind}": add swarm/runner.j
 // CONFIGURED is what we ask for; MODEL is what the CLI reports actually serving it (detected at startup, see detectModel)
 const CONFIGURED = arg('model') || me.model || me.kind;
 if (!roster.models?.[CONFIGURED]) { console.error(`Unknown model "${CONFIGURED}": add it to swarm/agents.json → models (tiers, council, label, match)`); process.exit(2); }
-const modelArgs = cfg.models?.[CONFIGURED] || [];
+// runner.json → models.<name> is the CLI args, or { <kind>: args } when the same model runs in several CLIs (Opus in Claude Code and in agy)
+const modelArgsCfg = cfg.models?.[CONFIGURED];
+const modelArgs = (Array.isArray(modelArgsCfg) ? modelArgsCfg : modelArgsCfg?.[me.kind]) || [];
 if (modelArgs.some((a) => a.startsWith('<'))) { console.error(`swarm/runner.json → models.${CONFIGURED} still has a placeholder id: set the exact model id first`); process.exit(2); }
 let recheckModel = false;
 let MODEL = CONFIGURED, MODEL_LABEL = modelLabel(CONFIGURED), MODEL_ID = null, MODEL_SOURCE = 'configured';
@@ -89,7 +91,8 @@ function heartbeat(extra = '') {
   if (DRY) return;
   const hb = heartbeatIssue();
   if (!hb) { log('no swarm:heartbeat issue: run scripts/bootstrap.mjs'); return; }
-  const body = `<!-- swarm:heartbeat id=${ME} -->\nmodel: ${MODEL_LABEL}\nmodel_id: ${MODEL_ID || 'unknown'} (${MODEL_SOURCE})${MODEL !== CONFIGURED ? `\nmodel_mismatch: configured ${CONFIGURED}, running ${MODEL}` : ''}\nquota: ${quotaUntil > Date.now() ? `limited until ${new Date(quotaUntil).toISOString()}` : 'ok'}${extra ? `\n${extra}` : ''}`;
+  // "beat:" changes every time: GitHub ignores an identical edit, so without it a worker on one long task looks dead
+  const body = `<!-- swarm:heartbeat id=${ME} -->\nbeat: ${new Date().toISOString()}\nmodel: ${MODEL_LABEL}\nmodel_id: ${MODEL_ID || 'unknown'} (${MODEL_SOURCE})${MODEL !== CONFIGURED ? `\nmodel_mismatch: configured ${CONFIGURED}, running ${MODEL}` : ''}\nquota: ${quotaUntil > Date.now() ? `limited until ${new Date(quotaUntil).toISOString()}` : 'ok'}${extra ? `\n${extra}` : ''}`;
   if (!hbCommentId) {
     const comments = ghJson(['api', `repos/${REPO}/issues/${hb.number}/comments`, '--paginate']) || [];
     hbCommentId = comments.find((c) => (c.body || '').startsWith(`<!-- swarm:heartbeat id=${ME} -->`))?.id || null;
@@ -205,7 +208,7 @@ const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your 
 - \`node scripts/agent-tools.mjs block\`: blocked, with .swarm/blocked.md (a **Blocked:** line)
 - \`node scripts/agent-tools.mjs infeasible\`: can't be done, with .swarm/infeasible.md (**Infeasible / Evidence / Closest possible**)`;
 const TOOLS_ONLY = (issue) => `# Your commands (the ONLY ones you can run)
-You cannot run any other shell command: it will be refused and end your session. **Only read and write files inside your checkout** (your working directory): opening anything outside it (e.g. ~/.gemini/skills, other folders) is refused and also ends your session. The skills you need are in the repo under \`.claude/skills/\`. Type these exactly, nothing added:
+You cannot run any other shell command: it will be refused and end your session. **Only read and write files inside your checkout** (your working directory): opening anything outside it (e.g. ~/.gemini/skills, other folders) is refused and also ends your session. **Never open anything under \`.git/\`** (it points outside your checkout); \`node scripts/agent-tools.mjs whoami\` tells you your branch and task. The skills you need are in the repo under \`.claude/skills/\`. Type these exactly, nothing added:
 ${TOOL_LIST}
 Write the input files in .swarm/ (they are never committed), then run the command. Branch, commits, pushes, labels and the PR are done for you by these tools; don't try git or gh yourself.`;
 const TOOLS_OPTIONAL = `# Shortcuts (optional for you)
@@ -290,14 +293,15 @@ function finish(issue, started, result, attempt) {
   const minutes = Math.round((Date.now() - started) / MIN);
   const seen = parseModelIds(result.head || '').ids;
   if (seen.length) adoptModel(seen, ''); // the run itself says which model served it
-  const quotaHit = (cfg.quota_patterns[me.kind] || []).some((p) => new RegExp(p, 'i').test(result.tail.slice(-4000)));
-  if (quotaHit) { quotaUntil = parseReset(result.tail) || Date.now() + cfg.quota_backoff_minutes * MIN; recheckModel = true; }
   const fresh = ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels,state']);
   const L = labelsOf(fresh);
   let outcome = fresh.state === 'CLOSED' ? 'review'
     : L.includes('outcome:infeasible') ? 'infeasible'
     : L.includes('status:review') ? 'review'
     : L.includes('status:blocked') ? 'blocked' : 'released';
+  // only a run that stopped short can have hit a usage limit: a finished run's log may mention "quota" or contain "429" in an id
+  const quotaHit = outcome === 'released' && (cfg.quota_patterns[me.kind] || []).some((p) => new RegExp(p, 'i').test(result.tail.slice(-4000)));
+  if (quotaHit) { quotaUntil = parseReset(result.tail) || Date.now() + cfg.quota_backoff_minutes * MIN; recheckModel = true; }
   if (outcome === 'released') {
     const keep = quotaHit && quotaUntil - Date.now() <= cfg.keep_claim_if_reset_within_minutes * MIN;
     if (!keep) {
