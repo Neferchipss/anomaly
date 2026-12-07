@@ -290,14 +290,15 @@ function finish(issue, started, result, attempt) {
   const minutes = Math.round((Date.now() - started) / MIN);
   const seen = parseModelIds(result.head || '').ids;
   if (seen.length) adoptModel(seen, ''); // the run itself says which model served it
-  const quotaHit = (cfg.quota_patterns[me.kind] || []).some((p) => new RegExp(p, 'i').test(result.tail.slice(-4000)));
-  if (quotaHit) { quotaUntil = parseReset(result.tail) || Date.now() + cfg.quota_backoff_minutes * MIN; recheckModel = true; }
   const fresh = ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels,state']);
   const L = labelsOf(fresh);
   let outcome = fresh.state === 'CLOSED' ? 'review'
     : L.includes('outcome:infeasible') ? 'infeasible'
     : L.includes('status:review') ? 'review'
     : L.includes('status:blocked') ? 'blocked' : 'released';
+  // only a run that stopped short can have hit a usage limit: a finished run's log may mention "quota" or contain "429" in an id
+  const quotaHit = outcome === 'released' && (cfg.quota_patterns[me.kind] || []).some((p) => new RegExp(p, 'i').test(result.tail.slice(-4000)));
+  if (quotaHit) { quotaUntil = parseReset(result.tail) || Date.now() + cfg.quota_backoff_minutes * MIN; recheckModel = true; }
   if (outcome === 'released') {
     const keep = quotaHit && quotaUntil - Date.now() <= cfg.keep_claim_if_reset_within_minutes * MIN;
     if (!keep) {
