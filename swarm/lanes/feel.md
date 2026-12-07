@@ -11,7 +11,11 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| _(nothing yet)_ | | Milestone 1 starts with research: the comic shader on a test scene |
+| Shared 3-band + halftone spatial shader | `game/shaders/comic/spatial_comic_surface.gdshader` | 3 hard light bands (0.65 / 0.30), zone shadow tint via `LIGHT_IS_DIRECTIONAL` (no multi-light stacking), shadow-only 45° SDF halftone (5 px @ 1080p, fades 20–35 m), hard spec (0.85), emissive bypass. All values are shader uniforms. |
+| Screen-space Depth+Normal ink outline pass | `game/shaders/comic/compositor_comic_outline.gd` + `.glsl` | Forward+ `CompositorEffect` at `POST_OPAQUE`: 2.5 px outer / 1.25 px inner creases (`#141012`), Roystan `1 - N·V` grazing bias, inner crease fade (15–35 m), fog attenuation (40–160 m), High (3×3 Sobel) & Low (4-tap Roberts Cross) presets. |
+| Subtle comic paper grain pass | `game/shaders/comic/compositor_comic_grain.gd` + `.glsl` | Forward+ `CompositorEffect` at `POST_TRANSPARENT`, capped ≤ 3% (default 1.8%), disabled in Low preset. |
+| Reusable comic compositor | `game/shaders/comic/comic_compositor.tres` | Drop into any `WorldEnvironment.compositor` for the game look. |
+| Comic shader test arena | `game/shaders/test/comic_test.tscn` (+ `.gd`) | Outskirts light, sunset sky, flat depth fog (40–180 m), beveled primitives, 2 m character stand-in, sunlit dark-albedo test, multi-light alcove, reserved emissives, distant wreck silhouettes. Keys `1`/`2`/`3` switch High/Low/Off; `T` toggles Linear/AgX. |
 
 ## Planned structure
 | Thing | Where |
@@ -36,7 +40,12 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 - `event-bus` (hits, weakpoint hits, Rage, deaths: effects react to signals), `tuning` (effect strengths).
 
 ## Gotchas
-- **Godot 4.6 Forward+ outlines (`CompositorEffect`):** Run screen-space Depth + Normal outlines at `EFFECT_CALLBACK_TYPE_POST_OPAQUE` (before transparent VFX and pre-tonemap glow) with `needs_normal_roughness = true`, `access_resolved_depth = true`, and `access_resolved_color = true`. Guard Reverse-Z sky pixels (`raw_depth == 0.0`), decode view normals to signed `[-1, 1]` (`normalize(raw_nr.xyz * 2.0 - 1.0)`, noting `normal_roughness_compatibility()` re-packs normals into `[0, 1]`), include a Roystan `(1 - N·V)` grazing-angle bias on depth edges, and fade inner normal creases by `15–35 m` so 20 m silhouettes stay clean (`kb/research/10-comic-shader.md`).
+- **Godot 4.6 Forward+ `CompositorEffect` implementation gotchas (verified 2026-12-07 on Godot 4.6.2):**
+  - Run Depth + Normal outlines at `EFFECT_CALLBACK_TYPE_POST_OPAQUE` (`1`) with `needs_normal_roughness = true`, `access_resolved_depth = true`, `access_resolved_color = true`. Use `render_scene_data.get_view_projection(view)` (NOT `get_cam_projection(view)`, which takes 0 args).
+  - Compile `.glsl` compute shaders lazily on the first `_render_callback` using `RDShaderSource.source_compute` (stripping `#[compute]`) + `rd.shader_compile_spirv_from_source(...)`. Never call `load()` inside `RenderingServer.call_on_render_thread()` from `_init()` (deadlocks ResourceLoader) and never `preload("...glsl")` (breaks `--headless` before import).
+  - Convert sRGB colours (ink `#141012`, fog `#6f7376`) via `.srgb_to_linear()` before writing to the `POST_OPAQUE` linear HDR buffer, or ink washes out to mid-grey after sRGB encoding.
+  - Guard Reverse-Z sky pixels (`raw_depth == 0.0`), decode view normals via `normalize(raw_nr.xyz * 2.0 - 1.0)`, apply Roystan `(1 - N·V)` grazing-angle bias on depth edges, and fade inner normal creases `15–35 m` so 20 m silhouettes stay clean.
+  - With `FOG_MODE_DEPTH` (40–180 m), set `fog_sky_affect = 0.0` so flat depth fog doesn't overwrite the Outskirts sunset sky; `TONE_MAPPER_LINEAR` preserves saturated art-bible swatches without AgX washout.
 - **Multi-light `light()` shadow tinting:** `light()` loops per light, `LIGHT_COLOR` is pre-multiplied by `PI`, and Forward+ multiplies `DIFFUSE_LIGHT` by `ALBEDO` automatically after `light()`. Use `ambient_light_disabled` and `mix()` the zone shadow tint floor into the lit band inside `if (LIGHT_IS_DIRECTIONAL)` (never put shadow floor in `fragment()` `EMISSION`, which bleeds into lit faces and pre-tonemap glow, and never add it per local light).
 - **Halftones & AA:** Never enable TAA with 45° screen-space halftones (causes ghosting/smearing on fast FPS turns); use SMAA 1x (Godot 4.5+) or MSAA 2x with resolved compositor buffers, and fade halftone dots past `20–35 m`.
 - **Godot 4.5+ stencil outlines:** Do not manually edit `Material.next_pass` on materials using `BaseMaterial3D.STENCIL_MODE_OUTLINE` (Godot manages and overwrites it); use `GeometryInstance3D.material_overlay` or custom `stencil_mode` spatial shaders for selective gameplay-tell rims (e.g., `#36f0ff` parry outlines).

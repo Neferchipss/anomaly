@@ -39,12 +39,16 @@ const COL_RES_RED := Color(1.0, 0.176471, 0.227451, 1.0) # #ff2d3a
 const COL_RES_GREEN := Color(0.615686, 1.0, 0.290196, 1.0) # #9dff4a
 
 @export var comic_mode: ComicMode = ComicMode.HIGH:
+	get:
+		return _comic_mode
 	set(value):
-		comic_mode = value
+		_comic_mode = value
 		if is_inside_tree():
-			apply_comic_mode(comic_mode)
+			apply_comic_mode(value)
 
 @onready var _world_env: WorldEnvironment = $WorldEnvironment
+
+var _comic_mode: ComicMode = ComicMode.HIGH
 
 var _comic_shader: Shader = null
 var _stage_root: Node3D = null
@@ -83,7 +87,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func apply_comic_mode(mode: ComicMode) -> void:
-	comic_mode = mode
+	_comic_mode = mode
 	var use_comic_mat: bool = (mode != ComicMode.OFF)
 	var use_halftone: bool = (mode == ComicMode.HIGH)
 
