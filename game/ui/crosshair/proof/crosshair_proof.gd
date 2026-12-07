@@ -2,11 +2,19 @@ extends Node3D
 ## Proof capture and interactive sandbox scene for `res://ui/crosshair/crosshair.tscn`.
 ## Press 1/2/3 for modes, LMB to fire, and J/K/L/U to simulate wall/body/weakpoint/kill hits.
 
+var _mode: StringName = &"pistol"
+
 @onready var _caption_label: Label = %CaptionLabel
 
 
 func _ready() -> void:
+	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
 	Events.weapon_mode_changed.emit(&"pistol")
+
+
+func _exit_tree() -> void:
+	if Events.weapon_mode_changed.is_connected(_on_weapon_mode_changed):
+		Events.weapon_mode_changed.disconnect(_on_weapon_mode_changed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -20,7 +28,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Events.weapon_mode_changed.emit(&"volley")
 		set_caption("VOLLEY · SPREAD BRACKET")
 	elif event.is_action_pressed(&"fire"):
-		Events.weapon_fired.emit(&"rifle", Vector3.ZERO, Vector3.FORWARD)
+		Events.weapon_fired.emit(_mode, Vector3.ZERO, Vector3.FORWARD)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var key_ev: InputEventKey = event as InputEventKey
 		match key_ev.keycode:
@@ -43,3 +51,7 @@ func set_caption(text: String) -> void:
 		return
 	_caption_label.text = text
 	_caption_label.visible = not text.is_empty()
+
+
+func _on_weapon_mode_changed(mode: StringName) -> void:
+	_mode = mode
