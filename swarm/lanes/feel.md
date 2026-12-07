@@ -11,7 +11,9 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| _(nothing yet)_ | | Milestone 1 starts with research: the comic shader on a test scene |
+| Comic gunfire VFX shaders | `game/shaders/vfx/` | 4 procedural unshaded comic shaders (`spatial_vfx_muzzle_flash`, `_tracer`, `_impact_burst`, `_bullet_hole`) using hard cel bands and `#141012` ink outlines |
+| Pooled gunfire VFX controller | `game/vfx/gunfire/gunfire_vfx.tscn` + `gunfire_vfx.gd` (`GunfireVfx`) | Zero-allocation pooled `MultiMeshInstance3D` + lights driven by `Events.weapon_fired` / `hit_landed`; mode-distinct flashes (`pistol`, `rifle`, `volley`), tracers, world sparks/dust/craters, and Damageable starbursts/rings/shards (`#ffb21f` weakpoint, `#ff2d3a` Rage) |
+| Gunfire VFX showcase & benchmark | `game/vfx/dev/gunfire_vfx_demo.tscn` | Runs in `test_arena.tscn` with `Player` + `TargetDummy`; `-- --autoplay` cycles all 3 modes; holds 158–161 FPS (0.05 ms/frame CPU VFX) on full-auto rifle |
 
 ## Planned structure
 | Thing | Where |
@@ -40,3 +42,6 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 - **Multi-light `light()` shadow tinting:** `light()` loops per light, `LIGHT_COLOR` is pre-multiplied by `PI`, and Forward+ multiplies `DIFFUSE_LIGHT` by `ALBEDO` automatically after `light()`. Use `ambient_light_disabled` and `mix()` the zone shadow tint floor into the lit band inside `if (LIGHT_IS_DIRECTIONAL)` (never put shadow floor in `fragment()` `EMISSION`, which bleeds into lit faces and pre-tonemap glow, and never add it per local light).
 - **Halftones & AA:** Never enable TAA with 45° screen-space halftones (causes ghosting/smearing on fast FPS turns); use SMAA 1x (Godot 4.5+) or MSAA 2x with resolved compositor buffers, and fade halftone dots past `20–35 m`.
 - **Godot 4.5+ stencil outlines:** Do not manually edit `Material.next_pass` on materials using `BaseMaterial3D.STENCIL_MODE_OUTLINE` (Godot manages and overwrites it); use `GeometryInstance3D.material_overlay` or custom `stencil_mode` spatial shaders for selective gameplay-tell rims (e.g., `#36f0ff` parry outlines).
+- **World-space `MultiMeshInstance3D` culling:** Pooled world-space `MultiMeshInstance3D` nodes must set an arena-wide `custom_aabb`, or particles/tracers/decals disappear whenever the node's origin leaves the camera frustum.
+- **`class_name` cache in headless tests:** On a fresh checkout before `--import`, referencing a new `class_name` directly in tests/scenes fails to parse under `--headless --script`; type via `const ScriptRef := preload("res://...")`.
+- **`screenshot_rig.gd` `input_hold` duration:** Always keep `input_hold` seconds strictly less than `settle_frames / 60.0`, otherwise `screenshot_rig.gd` advances to the next shot before releasing the action and it stays held.

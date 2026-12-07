@@ -631,15 +631,15 @@ func _trigger_muzzle_flash(mode: StringName, muzzle_xf: Transform3D) -> void:
 	_last_muzzle_mode = mode
 	_muzzle_roll_index = (_muzzle_roll_index + 1) % 16
 
-	var front_scale: float = 0.24
-	var axial_width: float = 0.19
-	var axial_length: float = 0.42
+	var front_scale: float = 0.28
+	var axial_width: float = 0.21
+	var axial_length: float = 0.46
 	var spikes: float = 5.0
-	var sharpness: float = 0.62
+	var sharpness: float = 0.64
 	var inner_r: float = 0.22
 	var flash_life: float = pistol_flash_s
-	var light_energy: float = 2.6
-	var light_range: float = 4.6
+	var light_energy: float = 2.8
+	var light_range: float = 4.8
 	var mid_col := Color(1.0, 0.72, 0.20)
 	var rim_col := Color(0.92, 0.36, 0.12)
 	var show_third_fin: bool = false
@@ -647,29 +647,29 @@ func _trigger_muzzle_flash(mode: StringName, muzzle_xf: Transform3D) -> void:
 	match mode:
 		MODE_RIFLE:
 			# Smaller, crisper, rapid-fire 4-point cross-star with aggressive roll alternation.
-			front_scale = 0.17
-			axial_width = 0.13
-			axial_length = 0.30
+			front_scale = 0.19
+			axial_width = 0.14
+			axial_length = 0.32
 			spikes = 4.0
 			sharpness = 0.56
 			inner_r = 0.18
 			flash_life = rifle_flash_s
-			light_energy = 1.8
+			light_energy = 1.9
 			light_range = 3.8
 			mid_col = Color(1.0, 0.64, 0.16)
 			rim_col = Color(0.88, 0.30, 0.10)
 			show_third_fin = false
 		MODE_VOLLEY:
 			# Wide, aggressive 8-spike comic shotgun starburst + extra diagonal axial fin.
-			front_scale = 0.44
-			axial_width = 0.36
-			axial_length = 0.54
+			front_scale = 0.52
+			axial_width = 0.42
+			axial_length = 0.62
 			spikes = 8.0
-			sharpness = 0.76
+			sharpness = 0.78
 			inner_r = 0.28
 			flash_life = volley_flash_s
-			light_energy = 4.2
-			light_range = 6.8
+			light_energy = 4.6
+			light_range = 7.2
 			mid_col = Color(1.0, 0.58, 0.14)
 			rim_col = Color(0.95, 0.24, 0.08)
 			show_third_fin = true
@@ -813,11 +813,11 @@ func _step_tracers(delta: float) -> void:
 func _spawn_world_impact(point: Vector3, normal: Vector3) -> void:
 	var spawn_origin: Vector3 = point + normal * 0.03
 
-	# 6 crisp ink-edged spark needles spraying off the wall.
-	for _i: int in range(6):
-		var dir: Vector3 = _random_hemisphere_dir(normal, 0.85)
-		var speed: float = _rng.randf_range(4.5, 10.5)
-		_spawn_spark(spawn_origin, dir * speed, _rng.randf_range(0.06, 0.11), spark_lifetime_s * _rng.randf_range(0.75, 1.15))
+	# 8 crisp ink-edged spark needles spraying boldly off the wall.
+	for _i: int in range(8):
+		var dir: Vector3 = _random_hemisphere_dir(normal, 0.92)
+		var speed: float = _rng.randf_range(5.2, 11.5)
+		_spawn_spark(spawn_origin, dir * speed, _rng.randf_range(0.08, 0.13), spark_lifetime_s * _rng.randf_range(0.8, 1.2))
 
 	# 3 angular comic dust/debris chips popping off the impact site.
 	for _j: int in range(3):
