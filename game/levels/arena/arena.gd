@@ -15,7 +15,7 @@ const THRESHOLD_EPSILON := 0.0001
 enum State { IDLE, ACTIVE, CLEARED }
 
 ## Emitted once when the player triggers the arena and the entry checkpoint snapshot is saved.
-signal checkpoint_saved(checkpoint: ArenaCheckpointScript)
+signal checkpoint_saved(checkpoint: Resource)
 
 ## Identifier emitted on `Events.arena_started`, `Events.wave_started`, and `Events.arena_cleared`.
 ## Falls back to `StringName(name)` when left empty.
@@ -369,8 +369,8 @@ func _capture_checkpoint(entering_body: Node3D) -> ArenaCheckpointScript:
 	checkpoint.player_health = _last_player_health
 	checkpoint.player_max_health = _last_player_max_health
 	checkpoint.weapon_mode = _last_weapon_mode
-	checkpoint.ammo_in_mag = _last_ammo_in_mag.duplicate()
-	checkpoint.ammo_reserve = _last_ammo_reserve.duplicate()
+	checkpoint.ammo_in_mag.assign(_last_ammo_in_mag)
+	checkpoint.ammo_reserve.assign(_last_ammo_reserve)
 	checkpoint.saved_at_msec = Time.get_ticks_msec()
 	return checkpoint
 
@@ -389,7 +389,7 @@ func _on_trigger_body_entered(body: Node3D) -> void:
 
 
 func _on_events_enemy_killed(enemy: Node, _by_weakpoint: bool) -> void:
-	if enemy == null:
+	if enemy == null or not is_instance_valid(enemy):
 		return
 	_mark_enemy_dead(enemy.get_instance_id())
 

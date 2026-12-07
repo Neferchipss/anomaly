@@ -324,10 +324,10 @@ start_locked = true
 [node name="SpawnPoints" type="Node3D" parent="Arena"]
 
 [node name="NorthWest" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.05, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.05, -12)
 
 [node name="NorthEast" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.05, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.05, -12)
 
 [node name="MidWest" type="Marker3D" parent="Arena/SpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.05, -2)

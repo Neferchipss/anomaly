@@ -9,6 +9,7 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 - **Headless export on Windows may not set an exit code.** Check that the output file exists instead of trusting the exit code.
 - **Paths:** always `res://` paths in code and scenes, never absolute OS paths. Folder and file names in `snake_case`.
 - **Custom `class_name` in autoloads on fresh checkouts (Godot 4.6.2):** running `--headless --script` before the editor builds `.godot/global_script_class_cache.cfg` fails to resolve custom `class_name` types referenced directly in autoload scripts. Type autoload properties via `const MyClass := preload("res://path/to/my_class.gd")` instead.
+- **Typed arrays & `Object.set()` / `Dictionary.assign()` (Godot 4.6.2):** calling `obj.set("typed_array", [item])` with an untyped Array literal is rejected on `@export var typed_array: Array[T]`; append to `(obj.get("typed_array") as Array)` or pass a typed array instead, and use `target_dict.assign(source_dict)` when copying typed `Dictionary[K, V]` values.
 
 ## GDScript style
 - Static typing everywhere: `var hp: float = 100.0`, `func hit(amount: float) -> void:`, typed arrays `Array[Enemy]`.
