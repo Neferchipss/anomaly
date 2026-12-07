@@ -12,6 +12,13 @@ var last_source: Node
 @onready var _label: Label3D = %Label
 
 
+func _ready() -> void:
+	var head_health: Damageable = $Damageable
+	# a practice target never dies
+	head_health.max_health = INF
+	head_health.damaged.connect(_on_head_damaged)
+
+
 func apply_damage(amount: float, source: Node) -> void:
 	damage_taken += amount
 	hit_count += 1
@@ -21,3 +28,7 @@ func apply_damage(amount: float, source: Node) -> void:
 	var material := _mesh.get_surface_override_material(0) as StandardMaterial3D
 	material.albedo_color = Color.WHITE
 	create_tween().tween_property(material, "albedo_color", BASE_COLOR, FLASH_S).set_delay(FLASH_S)
+
+
+func _on_head_damaged(amount: float, source: Node, _is_weakpoint: bool) -> void:
+	apply_damage(amount, source)

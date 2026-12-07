@@ -1,6 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://weapons/dev/target_dummy.gd" id="1_dummy"]
+[ext_resource type="Script" path="res://combat/damageable.gd" id="2_damageable"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="3_hurtbox"]
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(0.8, 2.2, 0.4)
@@ -11,6 +13,20 @@ size = Vector3(0.8, 2.2, 0.4)
 [sub_resource type="StandardMaterial3D" id="skin"]
 resource_local_to_scene = true
 albedo_color = Color(0.55, 0.16, 0.12, 1)
+
+[sub_resource type="SphereShape3D" id="head_shape"]
+radius = 0.18
+
+[sub_resource type="StandardMaterial3D" id="amber"]
+albedo_color = Color(1, 0.698, 0.122, 1)
+emission_enabled = true
+emission = Color(1, 0.698, 0.122, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="SphereMesh" id="head_mesh"]
+material = SubResource("amber")
+radius = 0.18
+height = 0.36
 
 [node name="TargetDummy" type="StaticBody3D"]
 script = ExtResource("1_dummy")
@@ -27,9 +43,24 @@ surface_material_override/0 = SubResource("skin")
 
 [node name="Label" type="Label3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
 billboard = 1
 pixel_size = 0.006
 text = "target"
 font_size = 48
 outline_size = 12
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("2_damageable")
+
+[node name="Head" type="StaticBody3D" parent="." node_paths=PackedStringArray("damageable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+script = ExtResource("3_hurtbox")
+damageable = NodePath("../Damageable")
+is_weakpoint = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Head"]
+shape = SubResource("head_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Head"]
+mesh = SubResource("head_mesh")

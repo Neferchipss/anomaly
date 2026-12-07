@@ -36,4 +36,7 @@ volley_spread_deg = 6.0
 volley_pellets = 8
 mode_switch_s = 0.35
 weakpoint_multiplier = 2.5
+weakpoint_hitstop_s = 0.04
+weakpoint_hitstop_time_scale = 0.05
+damageable_default_health = 100.0
 weapon_range_m = 200.0
