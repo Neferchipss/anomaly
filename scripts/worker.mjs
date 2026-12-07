@@ -89,7 +89,8 @@ function heartbeat(extra = '') {
   if (DRY) return;
   const hb = heartbeatIssue();
   if (!hb) { log('no swarm:heartbeat issue: run scripts/bootstrap.mjs'); return; }
-  const body = `<!-- swarm:heartbeat id=${ME} -->\nmodel: ${MODEL_LABEL}\nmodel_id: ${MODEL_ID || 'unknown'} (${MODEL_SOURCE})${MODEL !== CONFIGURED ? `\nmodel_mismatch: configured ${CONFIGURED}, running ${MODEL}` : ''}\nquota: ${quotaUntil > Date.now() ? `limited until ${new Date(quotaUntil).toISOString()}` : 'ok'}${extra ? `\n${extra}` : ''}`;
+  // "beat:" changes every time: GitHub ignores an identical edit, so without it a worker on one long task looks dead
+  const body = `<!-- swarm:heartbeat id=${ME} -->\nbeat: ${new Date().toISOString()}\nmodel: ${MODEL_LABEL}\nmodel_id: ${MODEL_ID || 'unknown'} (${MODEL_SOURCE})${MODEL !== CONFIGURED ? `\nmodel_mismatch: configured ${CONFIGURED}, running ${MODEL}` : ''}\nquota: ${quotaUntil > Date.now() ? `limited until ${new Date(quotaUntil).toISOString()}` : 'ok'}${extra ? `\n${extra}` : ''}`;
   if (!hbCommentId) {
     const comments = ghJson(['api', `repos/${REPO}/issues/${hb.number}/comments`, '--paginate']) || [];
     hbCommentId = comments.find((c) => (c.body || '').startsWith(`<!-- swarm:heartbeat id=${ME} -->`))?.id || null;
