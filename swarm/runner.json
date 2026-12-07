@@ -124,10 +124,16 @@
       "--model",
       "opus"
     ],
-    "sonnet": [
-      "--model",
-      "sonnet"
-    ],
+    "sonnet": {
+      "claude": [
+        "--model",
+        "sonnet"
+      ],
+      "gemini": [
+        "--model",
+        "claude-sonnet-5-5-high"
+      ]
+    },
     "neon": [
       "--model",
       "gemini-4-neon-high"
