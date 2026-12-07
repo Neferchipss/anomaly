@@ -1,0 +1,150 @@
+class_name GrapplePoint
+extends Node3D
+## Readable grapple anchor prop matching contract `grapple-point` (#5).
+## Root `global_position` is the attach point (where the player's feet arrive).
+## Reads clearly at 25 m unhighlighted against industrial grey/ochre/sunset skies,
+## and pops in reserved acid green (#9dff4a) with an expanded lock-on ring + brackets
+## when `set_highlighted(true)` is called.
+
+const GROUP_NAME: StringName = &"grapple_point"
+const HIGHLIGHT_COLOR: Color = Color(0.6157, 1.0, 0.2902, 1.0) # #9dff4a (art bible)
+const IDLE_CORE_COLOR: Color = Color(0.3059, 0.3647, 0.3216, 1.0) # muted industrial sage-slate
+const IDLE_ACCENT_COLOR: Color = Color(0.9333, 0.9098, 0.8471, 1.0) # #eee8d8 high-value chalk
+const DISABLED_CORE_COLOR: Color = Color(0.1176, 0.1059, 0.1255, 1.0) # inert charcoal
+const DISABLED_ACCENT_COLOR: Color = Color(0.2431, 0.2275, 0.2510, 1.0) # dulled iron
+
+@export var enabled: bool = true:
+	set(value):
+		enabled = value
+		if not enabled and _highlighted:
+			_highlighted = false
+		_apply_visual_state()
+
+var _highlighted: bool = false
+var _pulse_time: float = 0.0
+var _ready_done: bool = false
+
+var _core_mat: StandardMaterial3D
+var _accent_mat: StandardMaterial3D
+var _ring_mat: ShaderMaterial
+
+@onready var _core_mesh: MeshInstance3D = %CoreOrb
+@onready var _accent_band: MeshInstance3D = %AccentBand
+@onready var _signifier_ring: MeshInstance3D = %SignifierRing
+@onready var _visual_root: Node3D = %VisualRoot
+
+
+func _enter_tree() -> void:
+	if not is_in_group(GROUP_NAME):
+		add_to_group(GROUP_NAME)
+
+
+func _ready() -> void:
+	_prepare_unique_materials()
+	_ready_done = true
+	_apply_visual_state()
+
+
+func _process(delta: float) -> void:
+	_pulse_time += delta
+	if _ring_mat != null:
+		_ring_mat.set_shader_parameter("pulse_time", _pulse_time)
+	if _core_mesh != null:
+		var pulse: float = 1.0 + 0.08 * sin(_pulse_time * 6.0)
+		_core_mesh.scale = Vector3.ONE * pulse
+
+
+func set_highlighted(on: bool) -> void:
+	var next_state: bool = on and enabled
+	_highlighted = next_state
+	if not _highlighted:
+		_pulse_time = 0.0
+	_apply_visual_state()
+
+
+func is_highlighted() -> bool:
+	return _highlighted
+
+
+func _prepare_unique_materials() -> void:
+	if _core_mesh != null and _core_mesh.mesh != null:
+		var base_core: Material = _core_mesh.get_active_material(0)
+		if base_core is StandardMaterial3D:
+			_core_mat = (base_core as StandardMaterial3D).duplicate() as StandardMaterial3D
+			_core_mesh.material_override = _core_mat
+
+	if _accent_band != null and _accent_band.mesh != null:
+		var base_accent: Material = _accent_band.get_active_material(0)
+		if base_accent is StandardMaterial3D:
+			_accent_mat = (base_accent as StandardMaterial3D).duplicate() as StandardMaterial3D
+			_accent_band.material_override = _accent_mat
+
+	if _signifier_ring != null and _signifier_ring.mesh != null:
+		var base_ring: Material = _signifier_ring.get_active_material(0)
+		if base_ring is ShaderMaterial:
+			_ring_mat = (base_ring as ShaderMaterial).duplicate() as ShaderMaterial
+			_signifier_ring.material_override = _ring_mat
+
+
+func _apply_visual_state() -> void:
+	if not _ready_done:
+		return
+
+	if not enabled:
+		set_process(false)
+		if _core_mat != null:
+			_core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			_core_mat.albedo_color = DISABLED_CORE_COLOR
+			_core_mat.emission_enabled = false
+		if _accent_mat != null:
+			_accent_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			_accent_mat.albedo_color = DISABLED_ACCENT_COLOR
+			_accent_mat.emission_enabled = false
+		if _signifier_ring != null:
+			_signifier_ring.visible = false
+		if _core_mesh != null:
+			_core_mesh.scale = Vector3.ONE
+		if _visual_root != null:
+			_visual_root.scale = Vector3.ONE
+		return
+
+	if _highlighted:
+		set_process(true)
+		if _core_mat != null:
+			_core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_core_mat.albedo_color = HIGHLIGHT_COLOR
+			_core_mat.emission_enabled = true
+			_core_mat.emission = HIGHLIGHT_COLOR
+			_core_mat.emission_energy_multiplier = 2.0
+		if _accent_mat != null:
+			_accent_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_accent_mat.albedo_color = HIGHLIGHT_COLOR
+			_accent_mat.emission_enabled = true
+			_accent_mat.emission = HIGHLIGHT_COLOR
+			_accent_mat.emission_energy_multiplier = 1.25
+		if _signifier_ring != null:
+			_signifier_ring.visible = true
+		if _ring_mat != null:
+			_ring_mat.set_shader_parameter("highlighted", 1.0)
+			_ring_mat.set_shader_parameter("pulse_time", _pulse_time)
+		if _visual_root != null:
+			_visual_root.scale = Vector3.ONE * 1.06
+	else:
+		set_process(false)
+		if _core_mat != null:
+			_core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			_core_mat.albedo_color = IDLE_CORE_COLOR
+			_core_mat.emission_enabled = false
+		if _accent_mat != null:
+			_accent_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			_accent_mat.albedo_color = IDLE_ACCENT_COLOR
+			_accent_mat.emission_enabled = false
+		if _signifier_ring != null:
+			_signifier_ring.visible = true
+		if _ring_mat != null:
+			_ring_mat.set_shader_parameter("highlighted", 0.0)
+			_ring_mat.set_shader_parameter("pulse_time", 0.0)
+		if _core_mesh != null:
+			_core_mesh.scale = Vector3.ONE
+		if _visual_root != null:
+			_visual_root.scale = Vector3.ONE

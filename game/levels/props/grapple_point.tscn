@@ -1,0 +1,153 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://levels/props/grapple_point.gd" id="1_script"]
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_grapple_ring.gdshader" id="2_ring_shader"]
+
+[sub_resource type="StandardMaterial3D" id="mat_ink_outline"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.0784, 0.0627, 0.0706, 1)
+grow = true
+grow_amount = 0.032
+
+[sub_resource type="StandardMaterial3D" id="mat_iron"]
+next_pass = SubResource("mat_ink_outline")
+albedo_color = Color(0.2, 0.1843, 0.2078, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="mat_iron_flat"]
+albedo_color = Color(0.2, 0.1843, 0.2078, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="mat_ink_hull"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.0784, 0.0627, 0.0706, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_core"]
+resource_local_to_scene = true
+next_pass = SubResource("mat_ink_outline")
+albedo_color = Color(0.3059, 0.3647, 0.3216, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="mat_accent"]
+resource_local_to_scene = true
+next_pass = SubResource("mat_ink_outline")
+albedo_color = Color(0.9333, 0.9098, 0.8471, 1)
+roughness = 0.85
+
+[sub_resource type="ShaderMaterial" id="mat_ring"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("2_ring_shader")
+shader_parameter/highlighted = 0.0
+shader_parameter/pulse_time = 0.0
+shader_parameter/ink_color = Color(0.0784, 0.0627, 0.0706, 1)
+shader_parameter/idle_ring_color = Color(0.9333, 0.9098, 0.8471, 1)
+shader_parameter/highlight_color = Color(0.6157, 1, 0.2902, 1)
+shader_parameter/highlight_boost = 1.35
+shader_parameter/view_z_offset = 0.44
+
+[sub_resource type="SphereMesh" id="mesh_core"]
+material = SubResource("mat_core")
+radius = 0.23
+height = 0.46
+radial_segments = 12
+rings = 6
+
+[sub_resource type="TorusMesh" id="mesh_collar_h"]
+material = SubResource("mat_iron")
+inner_radius = 0.28
+outer_radius = 0.41
+rings = 14
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="mesh_accent_band"]
+material = SubResource("mat_accent")
+inner_radius = 0.24
+outer_radius = 0.33
+rings = 14
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="mesh_cap"]
+material = SubResource("mat_iron")
+top_radius = 0.14
+bottom_radius = 0.19
+height = 0.14
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="mesh_lug"]
+material = SubResource("mat_iron_flat")
+size = Vector3(0.14, 0.12, 0.22)
+
+[sub_resource type="BoxMesh" id="mesh_lug_outline"]
+material = SubResource("mat_ink_hull")
+size = Vector3(0.19, 0.17, 0.27)
+
+[sub_resource type="QuadMesh" id="mesh_signifier_quad"]
+material = SubResource("mat_ring")
+size = Vector2(1.8, 1.8)
+
+[node name="GrapplePoint" type="Node3D" groups=["grapple_point"]]
+script = ExtResource("1_script")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="CoreOrb" type="MeshInstance3D" parent="VisualRoot"]
+unique_name_in_owner = true
+mesh = SubResource("mesh_core")
+
+[node name="OuterCollarH" type="MeshInstance3D" parent="VisualRoot"]
+mesh = SubResource("mesh_collar_h")
+
+[node name="OuterCollarV" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("mesh_collar_h")
+
+[node name="AccentBand" type="MeshInstance3D" parent="VisualRoot"]
+unique_name_in_owner = true
+transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("mesh_accent_band")
+
+[node name="TopCap" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+mesh = SubResource("mesh_cap")
+
+[node name="BottomCap" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.34, 0)
+mesh = SubResource("mesh_cap")
+
+[node name="LugNE" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0.32, 0, -0.32)
+mesh = SubResource("mesh_lug")
+
+[node name="Ink" type="MeshInstance3D" parent="VisualRoot/LugNE"]
+mesh = SubResource("mesh_lug_outline")
+
+[node name="LugNW" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -0.32, 0, -0.32)
+mesh = SubResource("mesh_lug")
+
+[node name="Ink" type="MeshInstance3D" parent="VisualRoot/LugNW"]
+mesh = SubResource("mesh_lug_outline")
+
+[node name="LugSE" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0.32, 0, 0.32)
+mesh = SubResource("mesh_lug")
+
+[node name="Ink" type="MeshInstance3D" parent="VisualRoot/LugSE"]
+mesh = SubResource("mesh_lug_outline")
+
+[node name="LugSW" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -0.32, 0, 0.32)
+mesh = SubResource("mesh_lug")
+
+[node name="Ink" type="MeshInstance3D" parent="VisualRoot/LugSW"]
+mesh = SubResource("mesh_lug_outline")
+
+[node name="SignifierRing" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+cast_shadow = 0
+extra_cull_margin = 1.0
+mesh = SubResource("mesh_signifier_quad")
