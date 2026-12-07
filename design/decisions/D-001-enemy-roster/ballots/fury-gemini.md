@@ -31,7 +31,7 @@ All three proposals pass NEFER's hard constraints (Jackal Claw + rig-sharing var
 
 **Weaknesses**
 - **Pillar 1 / Marauder lock-in risk on Dynamo:** Shuttering tethered allies' weakpoints (zero bonus damage, zero Rage) while shielding Dynamo behind a 5 m bullet-proof dome forces one mandatory response while it lives (`research.md` §4, §6). Easily fixed by keeping the dome on Dynamo while adopting A's precision-friendly tether (amendment `B-1`).
-- **Minor fit & rule blemishes:** Keeping Brute at 600 HP misses `BALANCE.md`'s ~6 s Pistol weakpoint TTK (dies in ~2.3 s — easy tuning fix, but unflagged); mounting the Pouncer's spring-cell weakpoint on the *hips* yet having it protrude *above the head* during a crouch is anatomically awkward on the Claw rig; making parry instant-kill Pouncers and Lanterns creates exceptions to `DESIGN.md`'s unified stagger + ×2 weakpoint parry rule (amendment `B-2`).
+- **Minor fit & rule blemishes:** Keeping Brute at 600 HP misses `BALANCE.md`'s ~6 s Pistol weakpoint TTK (dies in ~2.3 s — easy tuning fix, but unflagged); mounting the Pouncer's spring-cell weakpoint on the *hips* yet having it protrude *above the head* during a crouch is anatomically awkward on the Claw rig; making melee parry instant-kill Pouncers creates an exception to `DESIGN.md`'s unified melee stagger + ×2 weakpoint parry rule (amendment `B-2`).
 - **Dome VFX risk:** A 5 m translucent dome must be carefully shaded to avoid soft bloom or readability noise under FMF2 ink lines (acknowledged in B's cut list).
 
 **Fit with constraints & ~20-minute game:** Best overall balance of condensed 20-minute pacing, existing-model fit, tool variety, and realistic buildability.
