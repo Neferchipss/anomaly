@@ -18,10 +18,10 @@ albedo_color = Color(0.55, 0.16, 0.12, 1)
 radius = 0.18
 
 [sub_resource type="StandardMaterial3D" id="amber"]
-albedo_color = Color(1, 0.698, 0.122, 1)
+albedo_color = Color(0.7, 0.488, 0.085, 1)
 emission_enabled = true
 emission = Color(1, 0.698, 0.122, 1)
-emission_energy_multiplier = 1.2
+emission_energy_multiplier = 0.35
 
 [sub_resource type="SphereMesh" id="head_mesh"]
 material = SubResource("amber")
