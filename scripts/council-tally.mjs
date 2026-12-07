@@ -3,7 +3,7 @@
 // Usage: node scripts/council-tally.mjs design/decisions/D-001-enemy-roster [--dry]
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, basename } from 'node:path';
-import { councilSeats, sitsOnCouncil, currentModel } from './roster.mjs';
+import { councilSeats, sitsOnCouncil, currentModel, modelInfo, roster } from './roster.mjs';
 
 const dir = process.argv[2];
 const dry = process.argv.includes('--dry');
@@ -97,8 +97,11 @@ const modelOfBallot = (b) => b.model || currentModel(b.voter);
 const seats = councilSeats(Object.fromEntries(ballots.filter((b) => b.model).map((b) => [b.voter, b.model])));
 const seated = ballots.filter((b) => sitsOnCouncil(modelOfBallot(b))).length;
 for (const b of ballots) if (!sitsOnCouncil(modelOfBallot(b))) problems.push(`${b.voter}: its model (${modelOfBallot(b)}) doesn't sit on councils; ballot counted anyway`);
-const council = { voters: seats.length };
-const quorum = seated >= council.voters && machines.size >= 2 ? 'full' : seated >= Math.max(2, council.voters - 1) ? 'degraded' : 'none';
+// a council opens agents.json → council.ballots ballots, filled by voter workers (NEFER 2026-12-07); quorum counts against that,
+// and a full quorum needs both model families (independent judgment now that all voters may run on one machine)
+const families = new Set(ballots.map((b) => modelInfo(modelOfBallot(b)).family).filter(Boolean));
+const council = { voters: roster.council?.ballots || seats.length };
+const quorum = seated >= council.voters && families.size >= 2 ? 'full' : seated >= Math.max(3, council.voters - 1) ? 'degraded' : 'none';
 
 // amendments
 const allAm = ballots.flatMap((b) => (b.amendments || []).map((a) => ({ ...a, by: b.voter })));
