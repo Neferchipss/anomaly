@@ -1,0 +1,64 @@
+{
+  "scene": "res://ui/crosshair/proof/crosshair_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "default_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-101-pistol",
+      "spawn_scene": "res://ui/crosshair/proof/proof_pistol.tscn",
+      "spawn_position": [0, 0, 15],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [-1, 1.85, -20],
+      "fov": 68,
+      "settle_frames": 10
+    },
+    {
+      "name": "task-101-rifle",
+      "spawn_scene": "res://ui/crosshair/proof/proof_rifle.tscn",
+      "spawn_position": [0, 0, 15],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [-1, 1.85, -20],
+      "fov": 68,
+      "settle_frames": 10
+    },
+    {
+      "name": "task-101-volley",
+      "spawn_scene": "res://ui/crosshair/proof/proof_volley.tscn",
+      "spawn_position": [0, 0, 15],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [-1, 1.85, -20],
+      "fov": 68,
+      "settle_frames": 10
+    },
+    {
+      "name": "task-101-hit-body",
+      "spawn_scene": "res://ui/crosshair/proof/proof_hit_body.tscn",
+      "spawn_position": [0, 0, 15],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [-1, 1.85, -20],
+      "fov": 68,
+      "settle_frames": 2
+    },
+    {
+      "name": "task-101-hit-weakpoint",
+      "spawn_scene": "res://ui/crosshair/proof/proof_hit_weakpoint.tscn",
+      "spawn_position": [0, 0, 15],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [-1, 1.85, -20],
+      "fov": 68,
+      "settle_frames": 2
+    },
+    {
+      "name": "task-101-hit-kill",
+      "spawn_scene": "res://ui/crosshair/proof/proof_hit_kill.tscn",
+      "spawn_position": [0, 0, 15],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [-1, 1.85, -20],
+      "fov": 68,
+      "settle_frames": 2
+    }
+  ]
+}
