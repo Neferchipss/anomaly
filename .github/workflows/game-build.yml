@@ -26,7 +26,12 @@ jobs:
       - uses: actions/checkout@v4
         with: { lfs: true }
 
+      - name: No Godot project yet
+        if: hashFiles('game/project.godot') == ''
+        run: echo "No game/project.godot yet (milestone 1 creates it): nothing to build, check passes."
+
       - name: Install Godot + export templates
+        if: hashFiles('game/project.godot') != ''
         run: |
           V="${GODOT_VERSION}-${GODOT_CHANNEL}"
           BASE="https://github.com/godotengine/godot-builds/releases/download/${V}"
@@ -38,21 +43,23 @@ jobs:
           mv /tmp/tpl/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_CHANNEL}/"
 
       - name: Import project (fails on script/parse errors)
+        if: hashFiles('game/project.godot') != ''
         run: godot --headless --path "$PROJECT_DIR" --import 2>&1 | tee import.log; ! grep -E "SCRIPT ERROR|Parse Error" import.log
 
       - name: Run headless tests
-        if: hashFiles('game/tests/run_all.gd') != ''
+        if: hashFiles('game/project.godot') != '' && hashFiles('game/tests/run_all.gd') != ''
         run: |
           set -o pipefail
           godot --headless --path "$PROJECT_DIR" --script res://tests/run_all.gd 2>&1 | tee tests.log
 
       - name: Export web build
+        if: hashFiles('game/export_presets.cfg') != ''
         run: |
           mkdir -p web
           godot --headless --path "$PROJECT_DIR" --export-release "Web" "$GITHUB_WORKSPACE/web/index.html"
 
       - name: Upload web build
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && hashFiles('game/export_presets.cfg') != ''
         uses: actions/upload-artifact@v4
         with:
           name: web-build

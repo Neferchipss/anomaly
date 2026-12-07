@@ -327,15 +327,6 @@ async function live() {
     }
   }
 
-  // the model each worker actually runs, from its heartbeat ("model: Gemini Neon"); models change
-  const liveModels = Object.fromEntries(Object.entries(beats).map(([id, b]) => [id, b.model]).filter(([, m]) => m));
-  for (const w of roster.workers) if (liveModels[w.id]) { w.model = liveModels[w.id]; w.model_label = modelLabel(w.model); }
-  const councils = readCouncils({ issues, decisions, repo: process.env.GITHUB_REPOSITORY, liveModels });
-  const learning = computeLearning(issues.map((i) => ({
-    number: i.number, title: i.title, url: i.html_url, lane: pick(i, 'lane:') || null, type: pick(i, 'type:') || null,
-    agent: pick(i, 'agent:') || null, state: i.state === 'closed' ? 'done' : pick(i, 'status:') || 'ready', labels: labels(i), d: details[i.number] || {},
-  })), roster.workers);
-
   // latest visual sweep, published by the orchestrator as a release asset
   let sweep = null;
   try {
@@ -356,6 +347,15 @@ async function live() {
       beats[id] = { model: modelFromId(mid) || modelFromLabel(/^model:\s*(.+)$/m.exec(c.body)?.[1]), model_id: mid && mid !== 'unknown' ? mid : null, model_mismatch: /^model_mismatch:\s*(.+)$/m.exec(c.body)?.[1] || null, last_seen: c.updated_at, quota: until && new Date(until) > Date.now() ? 'limited' : 'ok', quota_until: until };
     }
   }
+
+  // the model each worker actually runs, from its heartbeat ("model: Gemini Neon"); models change
+  const liveModels = Object.fromEntries(Object.entries(beats).map(([id, b]) => [id, b.model]).filter(([, m]) => m));
+  for (const w of roster.workers) if (liveModels[w.id]) { w.model = liveModels[w.id]; w.model_label = modelLabel(w.model); }
+  const councils = readCouncils({ issues, decisions, repo: process.env.GITHUB_REPOSITORY, liveModels });
+  const learning = computeLearning(issues.map((i) => ({
+    number: i.number, title: i.title, url: i.html_url, lane: pick(i, 'lane:') || null, type: pick(i, 'type:') || null,
+    agent: pick(i, 'agent:') || null, state: i.state === 'closed' ? 'done' : pick(i, 'status:') || 'ready', labels: labels(i), d: details[i.number] || {},
+  })), roster.workers);
 
   // build health
   let build = { status: 'unknown', play_url: null };
