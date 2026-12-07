@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://pickups/health_pickup.gd" id="1_pickup"]
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+albedo_color = Color(0.18, 0.75, 0.35, 1)
+emission_enabled = true
+emission = Color(0.18, 0.75, 0.35, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = SubResource("mat")
+size = Vector3(0.3, 0.3, 0.3)
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.6
+
+[node name="HealthSmall" type="Area3D"]
+script = ExtResource("1_pickup")
+amount_field = &"health_small_heal"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("mesh")
