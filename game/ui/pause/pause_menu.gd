@@ -236,8 +236,8 @@ func _update_fov_label(value: float) -> void:
 
 
 func _make_grabber_texture(fill: Color, border: Color) -> ImageTexture:
-	var width: int = 16
-	var height: int = 24
+	var width: int = 18
+	var height: int = 26
 	var border_px: int = 3
 	var img: Image = Image.create(width, height, false, Image.FORMAT_RGBA8)
 	for y: int in range(height):
