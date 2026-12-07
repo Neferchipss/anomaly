@@ -8,6 +8,7 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 - **Searching code with ripgrep:** there is no `gdscript` file type. Use a glob (`-g "*.gd"`).
 - **Headless export on Windows may not set an exit code.** Check that the output file exists instead of trusting the exit code.
 - **Paths:** always `res://` paths in code and scenes, never absolute OS paths. Folder and file names in `snake_case`.
+- **Custom `class_name` in autoloads on fresh checkouts (Godot 4.6.2):** running `--headless --script` before the editor builds `.godot/global_script_class_cache.cfg` fails to resolve custom `class_name` types referenced directly in autoload scripts. Type autoload properties via `const MyClass := preload("res://path/to/my_class.gd")` instead.
 
 ## GDScript style
 - Static typing everywhere: `var hp: float = 100.0`, `func hit(amount: float) -> void:`, typed arrays `Array[Enemy]`.
