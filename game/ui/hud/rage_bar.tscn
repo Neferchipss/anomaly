@@ -1,0 +1,145 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/rage_bar.gd" id="1"]
+[ext_resource type="Script" path="res://ui/hud/rage_segments.gd" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="ready_badge"]
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 18.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 0.176, 0.227, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.078, 0.063, 0.071, 1)
+skew = Vector2(0.18, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 3
+
+[sub_resource type="StyleBoxFlat" id="active_badge"]
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 18.0
+content_margin_bottom = 4.0
+bg_color = Color(0.078, 0.063, 0.071, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.176, 0.227, 1)
+skew = Vector2(0.18, 0)
+shadow_color = Color(1, 0.176, 0.227, 0.75)
+shadow_size = 3
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
+bg_color = Color(0.157, 0.094, 0.098, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.475, 0.239, 0.239, 1)
+skew = Vector2(0.18, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 3
+
+[sub_resource type="LabelSettings" id="ready_text"]
+font_size = 20
+font_color = Color(0.957, 0.925, 0.875, 1)
+outline_size = 6
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="LabelSettings" id="active_text"]
+font_size = 20
+font_color = Color(1, 0.176, 0.227, 1)
+outline_size = 6
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="LabelSettings" id="caption"]
+font_size = 14
+font_color = Color(0.957, 0.925, 0.875, 1)
+outline_size = 4
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="RageBar" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+script = ExtResource("1")
+
+[node name="PromptSlot" type="CenterContainer" parent="."]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ReadyPromptPanel" type="PanelContainer" parent="PromptSlot"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ready_badge")
+
+[node name="ReadyPromptLabel" type="Label" parent="PromptSlot/ReadyPromptPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "RAGE READY — Q"
+horizontal_alignment = 1
+label_settings = SubResource("ready_text")
+
+[node name="ActivePromptPanel" type="PanelContainer" parent="PromptSlot"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("active_badge")
+
+[node name="ActivePromptLabel" type="Label" parent="PromptSlot/ActivePromptPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "RAGE ACTIVE"
+horizontal_alignment = 1
+label_settings = SubResource("active_text")
+
+[node name="RageFrame" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("frame")
+
+[node name="FrameBody" type="VBoxContainer" parent="RageFrame"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Header" type="HBoxContainer" parent="RageFrame/FrameBody"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RageTitleLabel" type="Label" parent="RageFrame/FrameBody/Header"]
+layout_mode = 2
+text = "RAGE"
+label_settings = SubResource("caption")
+
+[node name="Spacer" type="Control" parent="RageFrame/FrameBody/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RageValueLabel" type="Label" parent="RageFrame/FrameBody/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+horizontal_alignment = 2
+label_settings = SubResource("caption")
+
+[node name="RageSegments" type="Control" parent="RageFrame/FrameBody"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(392, 30)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2")
