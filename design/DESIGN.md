@@ -8,7 +8,7 @@ Status: **approved by NEFER** · Last approved: 2026-12-07 (sections marked _(co
 
 All numbers below are **starting values** proposed by the orchestrator (NEFER delegated balancing, 2026-12-07). They live in one tuning resource in-game and get adjusted from playtests; changing a number doesn't need re-approval, changing a rule does.
 
-**Council pending:** every rule below was drafted by the orchestrator alone. Design rules are decided by council vote (`swarm/COUNCIL.md`), so sections marked _(council: D-xxx)_ get replaced by the winning proposal. Planned: **D-001 enemy roster**, **D-002 combat rules** (Rage, parry/melee, grapple, satchel, weapon modes), **D-003 level and arena structure**, **D-004 final boss** (the wreck waking up), **D-005 skill tree**, **D-006 fun layer**.
+**Council pending:** every rule below was drafted by the orchestrator alone. Design rules are decided by council vote (`swarm/COUNCIL.md`), so sections marked _(council: D-xxx)_ get replaced by the winning proposal. Planned: **D-001 enemy roster**, **D-002 combat rules** (Rage, parry/melee, grapple, satchel, weapon modes; `design/decisions/D-002-combat-rules/`), **D-003 level and arena structure**, **D-004 final boss** (the wreck waking up), **D-005 skill tree**, **D-006 fun layer**.
 
 ## Pitch
 A fast, gory comic-book shooter through a scrap wasteland built around a colossal wrecked machine: shoot its creatures' weakpoints, ride the grapple, and when the wreck wakes up, kill the world itself.
@@ -28,6 +28,22 @@ _(Waiting on NEFER's story.)_
 3. Build Rage from weakpoint hits → trigger it to break the hardest moment of the fight.
 4. Use grapple and satchel to escape crowds and reach ammo/health.
 5. Last wave dies → doors open → short traversal to the next arena.
+
+## Length and pacing
+**About 20 minutes of gameplay for the whole game, minimum, condensed with proper gameplay** (NEFER). Measured as a competent player's first run at the default difficulty, without counting deaths or secret hunting. Starting budget (council D-003 refines it):
+| Level | Budget | Shape |
+|---|---|---|
+| 1 Abandoned Outskirts | ~3 min | 2 short arenas: learn to shoot weakpoints by playing, no tutorial screens |
+| 2 Outpost 1 (junkyard) | ~3.5 min | 2 arenas: grapple and parry |
+| 3 The Street | ~4 min | 2 arenas: volley gun, satchel, first Brute |
+| 4 Outpost 2 (military) | ~4 min | the big mixed fight: 1 large arena + 1 short one |
+| 5 Inside the Factory | ~5–6 min | 1 arena, then the final boss (~4 min) |
+
+Density rules:
+- Arenas last 1.5–3 min (the big one up to 4); traversal between arenas 20–30 s at most, and it always has a job (a view of the wreck, a secret, a grapple route); no backtracking on the main path.
+- Something new every ~2 minutes: a tool, an enemy, an arena gimmick or a combination the player hasn't faced.
+- Story never stops play for more than 30 s, and it can be skipped.
+- Secrets, modifiers and a harder difficulty are the reasons to play again; they add time without padding the first run.
 
 ## Signature mechanic: Rage _(council: D-002)_
 - Meter 0–100. **+6** per weakpoint hit (volley gun: +2 per pellet, max +8 per shot), **+15** per weakpoint kill, **+10** per successful parry. Body hits give nothing.
@@ -68,7 +84,7 @@ _(Waiting on NEFER's story.)_
 | Movement | **Between FMF2 and DOOM** (NEFER): run 10.5 m/s, no sprint, jump 1.6 m, strong air control (70%), double jump off, momentum kept out of grapple and satchel jumps. Faster than FMF2 on the ground, DOOM-like in the air. | 2 |
 | Difficulty | **Default tuned to a sweet spot between medium and hard** (NEFER): every hit avoidable with a readable tell, arenas cleared on the first or second try by a competent FPS player. Playtests tune toward it. | all |
 | Gore | **Yes** (NEFER): comic-book gore drawn in the art style: ink-splat blood decals, gibs on big kills (Rage shot, close volley, satchel), enemies break apart at destroyed weakpoints. A gore toggle in options. | 3 |
-| Arenas | Doors lock on entry; 3–5 waves; next wave spawns when ~20% of the current one is left. Ammo/health/satchel pickups placed at the arena edges, plus drops. | all |
+| Arenas | Doors lock on entry; 2–4 waves, 1.5–3 min per arena (see Length and pacing); next wave spawns when ~20% of the current one is left. Ammo/health/satchel pickups placed at the arena edges, plus drops. | all |
 | Death | Restart at the start of the current arena, with the ammo/health you had when you entered it. | — |
 | Damage numbers | **Like Fortnite** (NEFER): every hit shows the damage dealt as a number popping from the hit point. Weakpoint hits are bigger, amber (the weakpoint colour) and punchier; Rage-shot hits are huge. Rapid hits on one enemy (assault rifle, volley pellets) merge into one rising number instead of a cloud. Comic-lettering style. Toggle and size in options. | 1 |
 | Balance | **Agents test and balance continuously** (NEFER): measurable targets, telemetry, bot runs and balance passes in `design/BALANCE.md`. Numbers change freely toward the targets; rules change only by council or NEFER. | all |
@@ -96,14 +112,14 @@ Ammo is **per mode** so switching is forced by resources as well as enemies.
 ## Levels _(council: D-003, `design/decisions/D-003-level-structure/`)_
 **Meaningful level design** (NEFER): every space has a job, every level tells the world's story through its spaces, the journey leads toward the wreck, every arena has its own identity, layouts serve the mechanics, navigation reads without UI, secrets mean something. The table below is a placeholder until D-003.
 Mood and landmark reference (not a layout): the team's 3D environment concept (`design/refs/env-concept-3d/`).
-Arena fights in the FMF2 / DOOM style. One level per moodboard zone, 3–5 arenas each, joined by short traversal with grapple routes.
+Arena fights in the FMF2 / DOOM style. One level per moodboard zone, 1–2 arenas each (see Length and pacing), joined by short traversal with grapple routes.
 | Level | What it teaches or tests | Arenas | Key moments |
 |---|---|---|---|
-| 1 Abandoned Outskirts | Shooting, weakpoints, fodder A, pistol + AR | 3 | _(story)_ |
-| 2 Outpost 1 (junkyard) | Grapple, parry, fodder B | 3 | |
-| 3 The Street | Volley gun, satchel, first Brute | 4 | |
-| 4 Outpost 2 (military) | Big mixed arenas, AI enemies | 4 | |
-| 5 Inside the Factory | Everything; finale | 4 + **final boss** | |
+| 1 Abandoned Outskirts | Shooting, weakpoints, fodder A, pistol + AR | 2 | _(story)_ |
+| 2 Outpost 1 (junkyard) | Grapple, parry, fodder B | 2 | |
+| 3 The Street | Volley gun, satchel, first Brute | 2 | |
+| 4 Outpost 2 (military) | The big mixed fight, AI enemies | 2 | |
+| 5 Inside the Factory | Everything; finale | 1 + **final boss** | |
 
 ## Progression
 Two layers:
@@ -140,4 +156,4 @@ Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
 - Story, pitch, the player (NEFER, coming).
 - Enemy roster incl. the 2 AI-made enemies: council D-001. Still open for NEFER: which AI tool the team uses to make them.
 - Final boss: **the wreck waking up** (NEFER). How the fight works: council D-004 (`design/decisions/D-004-final-boss/`).
-- Not answered yet (defaults in use): camera feel, death/restart rule, Rage special ability (D-002), between-arena exploration, game length, tone, how the story is told, accessibility.
+- Not answered yet (defaults in use): camera feel, death/restart rule, Rage special ability (D-002), between-arena exploration, tone, how the story is told, accessibility.

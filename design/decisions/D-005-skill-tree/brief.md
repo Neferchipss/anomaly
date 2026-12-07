@@ -3,7 +3,7 @@
 Council decision. Process: `swarm/COUNCIL.md`. Status: **waiting** (run after D-002 combat rules, since the tree upgrades those mechanics; before milestone 4).
 
 ## The question
-What skill tree makes the player stronger and more expressive over 5 levels without breaking the difficulty or the pillars: how points are earned, the branches, the nodes, and when the player spends them?
+What skill tree makes the player stronger and more expressive over a ~20-minute game (5 short levels, NEFER) without breaking the difficulty or the pillars: how points are earned, the branches, the nodes, and when the player spends them?
 
 ## Hard constraints (from `design/VISION.md` and `DESIGN.md`)
 - There **is** a skill tree (NEFER, 2026-12-07). Tools themselves (gun modes, grapple, satchel, Rage) still unlock with the story; the tree **upgrades** them, it doesn't gate them.
@@ -15,7 +15,7 @@ What skill tree makes the player stronger and more expressive over 5 levels with
 Exact numbers (tiers and rough values only), the UI's visual design, story reasons for the points.
 
 ## A complete proposal covers
-1. **Points**: what earns them (e.g. weakpoint kills, arena clears without damage, secrets, parries, scrap from smashing props), roughly how many per level, total by the end. Leave room for D-006 (the fun layer: smashables, collectibles, secrets) to feed the same points: no second currency.
+1. **Points**: what earns them (e.g. weakpoint kills, arena clears without damage, secrets, parries, scrap from smashing props), roughly how many per level, total by the end. The game is ~20 minutes: a first run should buy roughly 6–10 meaningful nodes, with the rest reached through replays, secrets and harder difficulties. Leave room for D-006 (the fun layer: smashables, collectibles, secrets) to feed the same points: no second currency.
 2. **When and where** points are spent (between arenas, at checkpoints, anytime) and whether a respec exists.
 3. **Branches** (how many, what each is about) and **every node**: what it does, its cost, its prerequisite, which pillar it serves.
 4. **Build variety**: two or three example builds by the end of the game, and why each plays differently.
