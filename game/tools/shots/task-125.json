@@ -8,9 +8,9 @@
   "shots": [
     {
       "name": "task-125-pack-half-ring",
-      "position": [0.0, 5.2, 13.8],
-      "look_at": [0.0, 0.9, 5.4],
-      "fov": 62.0,
+      "position": [0.0, 6.2, 13.6],
+      "look_at": [0.0, 0.85, 5.4],
+      "fov": 60.0,
       "settle_frames": 62
     },
     {
@@ -22,9 +22,9 @@
     },
     {
       "name": "task-125-cyan-tell-closeup",
-      "position": [44.3, 1.65, 3.6],
-      "look_at": [45.1, 1.25, 0.0],
-      "fov": 58.0,
+      "position": [44.8, 1.55, 3.8],
+      "look_at": [45.0, 1.25, 0.0],
+      "fov": 52.0,
       "settle_frames": 6
     }
   ]

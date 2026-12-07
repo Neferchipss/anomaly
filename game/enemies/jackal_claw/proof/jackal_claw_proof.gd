@@ -46,9 +46,9 @@ func _spawn_live_pack() -> void:
 
 func _spawn_showcase_lineup() -> void:
 	var configs: Array[Dictionary] = [
-		{"name": "ShowcaseIdle", "x": 42.6, "swipe": 0},
+		{"name": "ShowcaseIdle", "x": 41.8, "swipe": 0},
 		{"name": "ShowcaseSwipe1", "x": 45.0, "swipe": 1},
-		{"name": "ShowcaseSwipe2", "x": 47.4, "swipe": 2},
+		{"name": "ShowcaseSwipe2", "x": 48.2, "swipe": 2},
 	]
 	for cfg: Dictionary in configs:
 		var claw: Node3D = ClawScene.instantiate()

@@ -20,6 +20,7 @@ const SKIN_TAN := Color("#c99d7a")
 const MANE_OCHRE := Color("#9a6328")
 const CLAW_TEAL := Color("#3f8f8a")
 const WEAKPOINT_AMBER := Color("#ffb21f")
+const WEAKPOINT_AMBER_EMISSION := Color("#ff7b00")
 const PARRY_CYAN := Color("#36f0ff")
 
 var _rig_root: Node3D
@@ -30,8 +31,8 @@ var _left_arm_pivot: Node3D
 var _right_arm_pivot: Node3D
 var _left_leg_pivot: Node3D
 var _right_leg_pivot: Node3D
-var _left_tell_arc: MeshInstance3D
-var _right_tell_arc: MeshInstance3D
+var _left_tell_arc: Node3D
+var _right_tell_arc: Node3D
 
 var _mat_mask_amber: StandardMaterial3D
 var _mat_left_claw: StandardMaterial3D
@@ -232,7 +233,7 @@ func _update_tell_visuals() -> void:
 
 	if _mat_mask_amber != null and not _mask_popped:
 		if _hit_flash_left <= 0.0:
-			_mat_mask_amber.emission_energy_multiplier = 3.2 if _staggered else 2.2
+			_mat_mask_amber.emission_energy_multiplier = 1.15 if _staggered else 0.55
 
 
 func _apply_claw_glow(claw_mat: StandardMaterial3D, blade_mat: StandardMaterial3D, cyan_on: bool) -> void:
@@ -240,11 +241,11 @@ func _apply_claw_glow(claw_mat: StandardMaterial3D, blade_mat: StandardMaterial3
 		claw_mat.albedo_color = PARRY_CYAN
 		claw_mat.emission_enabled = true
 		claw_mat.emission = PARRY_CYAN
-		claw_mat.emission_energy_multiplier = 3.2
+		claw_mat.emission_energy_multiplier = 2.6
 		blade_mat.albedo_color = PARRY_CYAN
 		blade_mat.emission_enabled = true
 		blade_mat.emission = PARRY_CYAN
-		blade_mat.emission_energy_multiplier = 3.8
+		blade_mat.emission_energy_multiplier = 3.2
 	else:
 		claw_mat.albedo_color = CLAW_TEAL
 		claw_mat.emission_enabled = false
@@ -267,8 +268,8 @@ func _build_rig() -> void:
 
 	_mat_mask_amber = _make_comic_mat(WEAKPOINT_AMBER, 0.026)
 	_mat_mask_amber.emission_enabled = true
-	_mat_mask_amber.emission = WEAKPOINT_AMBER
-	_mat_mask_amber.emission_energy_multiplier = 2.2
+	_mat_mask_amber.emission = WEAKPOINT_AMBER_EMISSION
+	_mat_mask_amber.emission_energy_multiplier = 0.55
 
 	_mat_tell_arc = StandardMaterial3D.new()
 	_mat_tell_arc.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -341,8 +342,8 @@ func _build_rig() -> void:
 	_torso_pivot.add_child(_left_arm_pivot)
 	_torso_pivot.add_child(_right_arm_pivot)
 
-	_left_tell_arc = _left_arm_pivot.get_node("TellArc") as MeshInstance3D
-	_right_tell_arc = _right_arm_pivot.get_node("TellArc") as MeshInstance3D
+	_left_tell_arc = _left_arm_pivot.get_node("TellArc") as Node3D
+	_right_tell_arc = _right_arm_pivot.get_node("TellArc") as Node3D
 	_update_tell_visuals()
 
 
@@ -386,20 +387,27 @@ func _build_claw_arm(
 	_add_box(pivot, "BladeOuter", Vector3(0.06, 0.46, 0.14), Vector3(0.27 * side, -1.16, -0.48), Vector3(deg_to_rad(-34.0), 0.0, deg_to_rad(8.0 * side)), mat_blade)
 	_add_box(pivot, "BladeInner", Vector3(0.06, 0.44, 0.14), Vector3(0.13 * side, -1.16, -0.48), Vector3(deg_to_rad(-34.0), 0.0, deg_to_rad(-6.0 * side)), mat_blade)
 
-	# Bold electric cyan (#36f0ff) crescent tell mesh shown during parryable swipe wind-up & slash.
-	var arc := MeshInstance3D.new()
-	arc.name = "TellArc"
+	# Electric cyan (#36f0ff) parryable swipe tell: sleek slash ring + twin energy claw flares.
+	var tell_group := Node3D.new()
+	tell_group.name = "TellArc"
+	tell_group.position = Vector3(0.20 * side, -1.04, -0.44)
+	tell_group.visible = false
+
+	var ring := MeshInstance3D.new()
+	ring.name = "SlashRing"
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.28
-	torus.outer_radius = 0.44
-	torus.rings = 16
+	torus.inner_radius = 0.34
+	torus.outer_radius = 0.42
+	torus.rings = 18
 	torus.ring_segments = 8
-	arc.mesh = torus
-	arc.material_override = _mat_tell_arc
-	arc.position = Vector3(0.20 * side, -1.04, -0.44)
-	arc.rotation = Vector3(deg_to_rad(72.0), 0.0, deg_to_rad(25.0 * side))
-	arc.visible = false
-	pivot.add_child(arc)
+	ring.mesh = torus
+	ring.material_override = _mat_tell_arc
+	ring.rotation = Vector3(deg_to_rad(72.0), 0.0, deg_to_rad(25.0 * side))
+	tell_group.add_child(ring)
+
+	_add_box(tell_group, "CyanFlareOuter", Vector3(0.08, 0.72, 0.16), Vector3(0.08 * side, -0.18, -0.06), Vector3(deg_to_rad(-34.0), 0.0, deg_to_rad(8.0 * side)), _mat_tell_arc)
+	_add_box(tell_group, "CyanFlareInner", Vector3(0.08, 0.68, 0.16), Vector3(-0.08 * side, -0.18, -0.06), Vector3(deg_to_rad(-34.0), 0.0, deg_to_rad(-6.0 * side)), _mat_tell_arc)
+	pivot.add_child(tell_group)
 	return pivot
 
 
