@@ -11,7 +11,8 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| _(nothing yet)_ | | Milestone 1 starts with research: the comic shader on a test scene |
+| Impact feel controller (`CameraFeel`) | `game/vfx/impact_feel/camera_feel.tscn` + `.gd` | Spring-damped weapon recoil (`pistol`/`rifle`/`volley`), distance-attenuated explosion trauma shake, and real-time weakpoint/Rage hit-stop; listens purely to `Events` and reads all tunables from `Tune.data` (`impact_feel_intensity` accessibility scale). |
+| Impact feel proof scene + telemetry HUD | `game/vfx/impact_feel/impact_feel_proof.tscn` + `impact_feel_hud.gd` | Interactive range + live HUD overlay of trauma, recoil pitch/roll, shake P/Y/R/offset, and hit-stop state (`game/tools/shots/task-126.json`). |
 
 ## Planned structure
 | Thing | Where |
@@ -40,3 +41,5 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 - **Multi-light `light()` shadow tinting:** `light()` loops per light, `LIGHT_COLOR` is pre-multiplied by `PI`, and Forward+ multiplies `DIFFUSE_LIGHT` by `ALBEDO` automatically after `light()`. Use `ambient_light_disabled` and `mix()` the zone shadow tint floor into the lit band inside `if (LIGHT_IS_DIRECTIONAL)` (never put shadow floor in `fragment()` `EMISSION`, which bleeds into lit faces and pre-tonemap glow, and never add it per local light).
 - **Halftones & AA:** Never enable TAA with 45° screen-space halftones (causes ghosting/smearing on fast FPS turns); use SMAA 1x (Godot 4.5+) or MSAA 2x with resolved compositor buffers, and fade halftone dots past `20–35 m`.
 - **Godot 4.5+ stencil outlines:** Do not manually edit `Material.next_pass` on materials using `BaseMaterial3D.STENCIL_MODE_OUTLINE` (Godot manages and overwrites it); use `GeometryInstance3D.material_overlay` or custom `stencil_mode` spatial shaders for selective gameplay-tell rims (e.g., `#36f0ff` parry outlines).
+- **Proof captures of transient VFX / camera impulses (`screenshot_rig.tscn`):** Use `initial_settle_frames >= 30` and `settle_frames >= 4` so Vulkan shader compilation finishes before Shot 0 (short settle windows capture stale frames during physics catch-up ticks), pre-warm burst visuals at tiny scale instead of toggling `visible` mid-shot, and avoid `input_hold` actions bound to `InputEventJoypadMotion` (like `satchel` or `fire`) because a connected gamepad axis can zero them before `_physics_process` reads them.
+- **Fresh-checkout `class_name` references in proof/HUD scripts:** `agent-tools.mjs capture` does not run `--import` first, so cross-script type annotations using bare `class_name` can fail to parse on fresh checkouts before `.godot/global_script_class_cache.cfg` is rebuilt; type them via `const MyClass := preload("res://...")` instead.
