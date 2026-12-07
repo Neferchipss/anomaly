@@ -105,14 +105,14 @@
       "usage limit",
       "limit reached",
       "rate limit",
-      "429",
+      "\\b429\\b",
       "overloaded",
       "resets? at"
     ],
     "gemini": [
       "quota",
       "RESOURCE_EXHAUSTED",
-      "429",
+      "\\b429\\b",
       "rate limit",
       "exceeded your",
       "limit remaining\\s+0%"
