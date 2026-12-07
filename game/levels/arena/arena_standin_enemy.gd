@@ -55,6 +55,15 @@ func _physics_process(delta: float) -> void:
 	)
 	if to_target.length() > STOP_DISTANCE_M:
 		var dir: Vector3 = to_target.normalized()
+		if is_on_wall():
+			var wall_n: Vector3 = get_wall_normal()
+			wall_n.y = 0.0
+			if wall_n.length_squared() > 0.001:
+				wall_n = wall_n.normalized()
+				var tangent_a := Vector3(-wall_n.z, 0.0, wall_n.x)
+				var tangent_b := -tangent_a
+				var slide_dir: Vector3 = tangent_a if tangent_a.dot(dir) >= tangent_b.dot(dir) else tangent_b
+				dir = (dir * 0.25 + slide_dir * 0.75).normalized()
 		var speed: float = move_speed_override if move_speed_override > 0.0 \
 				else Tune.data.arena_standin_enemy_speed
 		velocity.x = dir.x * speed

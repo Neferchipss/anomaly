@@ -22,8 +22,8 @@ Text and design-breakdown sources; no third-party media committed.
 - DOOM Eternal encounter manager → enemy-agnostic `Arena` controller driven by `ArenaWave` resources, listening to `Damageable` / `Events.enemy_killed`, firing `Events.arena_started`, `Events.wave_started`, and `Events.arena_cleared`.
 
 ## Checklist (a PR passes when all are true)
-- [ ] Crossing the arena trigger closes every linked `ArenaDoor` (solid collision active) and emits `Events.arena_started` once.
-- [ ] Next wave spawns when remaining alive enemies in the current wave drop to `<= 20%` (`Tune.data.arena_wave_advance_ratio`) without dead air.
-- [ ] `Events.wave_started` fires once per wave (1-indexed wave number).
-- [ ] `Events.arena_cleared` fires exactly once when every spawned enemy across all waves is dead, and all arena doors slide open (collision cleared).
-- [ ] Entry checkpoint snapshot is captured on arena entry and exposed for the death/restart system.
+- [x] Crossing the arena trigger closes every linked `ArenaDoor` (solid collision active) and emits `Events.arena_started` once.
+- [x] Next wave spawns when remaining alive enemies in the current wave drop to `<= 20%` (`Tune.data.arena_wave_advance_ratio`) without dead air.
+- [x] `Events.wave_started` fires once per wave (1-indexed wave number).
+- [x] `Events.arena_cleared` fires exactly once when every spawned enemy across all waves is dead, and all arena doors slide open (collision cleared).
+- [x] Entry checkpoint snapshot is captured on arena entry and exposed for the death/restart system.
