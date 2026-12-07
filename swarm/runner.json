@@ -105,14 +105,14 @@
       "usage limit",
       "limit reached",
       "rate limit",
-      "429",
+      "\\b429\\b",
       "overloaded",
       "resets? at"
     ],
     "gemini": [
       "quota",
       "RESOURCE_EXHAUSTED",
-      "429",
+      "\\b429\\b",
       "rate limit",
       "exceeded your",
       "limit remaining\\s+0%"
@@ -124,10 +124,26 @@
       "--model",
       "opus"
     ],
-    "sonnet": [
+    "sonnet": {
+      "claude": [
+        "--model",
+        "sonnet"
+      ],
+      "gemini": [
+        "--model",
+        "claude-sonnet-5-5-high"
+      ]
+    },
+    "neon-low": [
       "--model",
-      "sonnet"
+      "gemini-4-neon-low"
     ],
+    "sonnet-low": {
+      "gemini": [
+        "--model",
+        "claude-sonnet-5-5-low"
+      ]
+    },
     "neon": [
       "--model",
       "gemini-4-neon-high"
