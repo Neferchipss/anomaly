@@ -76,6 +76,25 @@ func set_mode(id: StringName) -> void:
 			_announce()
 
 
+## Magazine and reserve of every mode, for a checkpoint.
+func ammo_snapshot() -> Dictionary:
+	var snapshot: Dictionary = {}
+	for id: StringName in _ammo:
+		snapshot[id] = Vector2i(_ammo[id].in_mag, _ammo[id].reserve)
+	return snapshot
+
+
+## Puts back an `ammo_snapshot()`, cancelling any reload.
+func restore_ammo(snapshot: Dictionary) -> void:
+	_cooldown = 0.0
+	_reload_left = 0.0
+	for id: StringName in snapshot:
+		var saved: Vector2i = snapshot[id]
+		_ammo[id].in_mag = saved.x
+		_ammo[id].reserve = saved.y
+		Events.ammo_changed.emit(id, saved.x, saved.y)
+
+
 func reload() -> void:
 	var ammo: Ammo = _ammo[_mode.id]
 	if _reload_left > 0.0 or ammo.in_mag >= _mode.mag_size() or ammo.reserve == 0:
