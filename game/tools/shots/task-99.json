@@ -9,15 +9,15 @@
     {
       "name": "task-99-arena-wide",
       "position": [0, 1.7, 16],
-      "look_at": [1.0, 4.8, -4.0],
+      "look_at": [0.8, 4.8, -4.0],
       "fov": 68
     },
     {
       "name": "task-99-states-closeup",
       "spawn_scene": "res://levels/test/grapple_point_compare.tscn",
-      "spawn_position": [14.5, 3.4, 2.0],
-      "spawn_rotation_deg": [0, 0, 0],
-      "focus_offset": [0, 0.2, 4.2],
+      "spawn_position": [15.5, 2.7, 12.0],
+      "spawn_rotation_deg": [0, -90, 0],
+      "focus_offset": [0, 0.15, 4.4],
       "focus_look_at_offset": [0, 0, 0],
       "fov": 48,
       "settle_frames": 25

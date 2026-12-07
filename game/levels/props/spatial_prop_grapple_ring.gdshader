@@ -32,49 +32,49 @@ void vertex() {
 
 
 void fragment() {
-	// Normalized [-1, 1] space across the 1.8 m billboard quad (1.0 = 0.9 m world radius).
+	// Normalized [-1, 1] space across the 1.95 m billboard quad (1.0 = 0.975 m world radius).
 	vec2 p = (UV - 0.5) * 2.0;
 	float r = length(p);
 
-	// 1. Primary signifier ring (always shown when enabled) + 4 cardinal mechanical ticks.
-	float inner_radius = mix(0.45, 0.47, highlighted);
-	float inner_half_w = mix(0.052, 0.065, highlighted);
+	// 1. Primary signifier ring (always shown when enabled) + 4 crisp cardinal ticks.
+	float inner_radius = mix(0.41, 0.42, highlighted);
+	float inner_half_w = mix(0.046, 0.054, highlighted);
 	float d_ring = abs(r - inner_radius) - inner_half_w;
 
 	vec2 q = abs(p);
-	// Symmetric cardinal teeth on the outer edge of the primary ring (0, 90, 180, 270 deg).
-	float d_tick_x = sd_box(q - vec2(inner_radius + inner_half_w + 0.04, 0.0), vec2(0.055, 0.038));
-	float d_tick_y = sd_box(q - vec2(0.0, inner_radius + inner_half_w + 0.04), vec2(0.038, 0.055));
+	float tick_center = inner_radius + inner_half_w + 0.025;
+	float d_tick_x = sd_box(q - vec2(tick_center, 0.0), vec2(0.045, 0.032));
+	float d_tick_y = sd_box(q - vec2(0.0, tick_center), vec2(0.032, 0.045));
 	float d_base_fill = min(d_ring, min(d_tick_x, d_tick_y));
 
-	// 2. Highlight-only lock-on layer: rotating segmented outer ring + 4 diagonal corner brackets.
+	// 2. Highlight-only lock-on layer: rotating segmented outer ring + 4 diagonal corner brackets,
+	// spaced cleanly beyond the inner ticks so each graphic tier has an unbroken ink border.
 	float d_lock_fill = 10.0;
 	if (highlighted > 0.01) {
-		float pulse = 1.0 + 0.035 * sin(pulse_time * 5.0);
-		float corner = (0.68 + 0.04 * (1.0 - highlighted)) * pulse;
-		float arm_len = 0.25;
-		float arm_half_t = 0.042;
+		float pulse = 1.0 + 0.03 * sin(pulse_time * 5.0);
+		float corner = (0.74 + 0.04 * (1.0 - highlighted)) * pulse;
+		float arm_len = 0.24;
+		float arm_half_t = 0.038;
 		float d_bh = sd_box(q - vec2(corner - arm_len * 0.5, corner), vec2(arm_len * 0.5, arm_half_t));
 		float d_bv = sd_box(q - vec2(corner, corner - arm_len * 0.5), vec2(arm_half_t, arm_len * 0.5));
 		float d_brackets = min(d_bh, d_bv);
 
-		// Slowly rotating 4-segment arc ring between inner ring and corner brackets.
+		// Slowly rotating 4-segment arc ring centered cleanly between inner ticks (0.52) and brackets (0.74).
 		float ang = pulse_time * 1.1;
 		float ca = cos(ang);
 		float sa = sin(ang);
 		vec2 pr = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
 		float theta = atan(pr.y, pr.x);
-		// 4 symmetric sectors (mod PI/2), leave clear gaps so rotation reads clearly.
 		float sector = abs(mod(theta + 0.785398, 1.570796) - 0.785398);
-		float d_arc_band = abs(r - 0.64) - 0.034;
-		float d_arc_cut = (sector - 0.36) * max(r, 0.2);
+		float d_arc_band = abs(r - 0.65) - 0.028;
+		float d_arc_cut = (sector - 0.34) * max(r, 0.2);
 		float d_arcs = max(d_arc_band, d_arc_cut);
 
 		d_lock_fill = min(d_brackets, d_arcs);
 	}
 
 	float d_fill = min(d_base_fill, d_lock_fill);
-	float ink_width = mix(0.038, 0.042, highlighted);
+	float ink_width = mix(0.034, 0.036, highlighted);
 	float d_ink = d_fill - ink_width;
 
 	float aa = max(fwidth(d_ink), 0.004);

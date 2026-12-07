@@ -11,7 +11,8 @@ The arenas and the paths between them: greybox layout, navigation meshes, grappl
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| Grey test arena (not a game level) | `game/levels/test/test_arena.tscn` | 40 x 40 m; `PlayerSpawn` (feet, faces -Z); `TargetSpots/Target1..6` (the spot a target stands on); platforms 2/4/6 m; no navmesh or grapple points yet |
+| Grey test arena (not a game level) | `game/levels/test/test_arena.tscn` | 40 x 40 m; `PlayerSpawn` (feet, faces -Z); `TargetSpots/Target1..6`; platforms 2/4/6 m; `GrapplePoints/` (3 reachable `GrapplePoint` anchors); no navmesh yet |
+| Grapple point prop | `game/levels/props/grapple_point.tscn` | Root `Node3D` (`class_name GrapplePoint`, group `&"grapple_point"`, script `grapple_point.gd`); `enabled: bool = true`, `set_highlighted(on: bool)` switches to `#9dff4a` with expanded lock-on ring/brackets; zero physics collision so feet arrive cleanly at `global_position` |
 
 ## Planned structure
 | Thing | Where |
@@ -34,5 +35,6 @@ The arenas and the paths between them: greybox layout, navigation meshes, grappl
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
-- `game/tools/shots/` is lane core: a capture spec written there for `agent-tools capture` must be deleted before committing, or the PR guard fails.
+- `game/tools/shots/task-<n>.json` is allowed by the PR guard (keep it in the PR so the orchestrator can re-run your exact proof capture); any other file in `game/tools/` is still lane core.
 - CSG collision appears after the scene is in the tree: tests wait a few `physics_frame`s before raycasting.
+- Props with per-instance visual state (`GrapplePoint` highlight/disabled) should duplicate mutable materials in `_ready()` and assign `material_override`, not just set `resource_local_to_scene`, so runtime toggling never leaks across sibling instances.

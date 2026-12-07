@@ -273,10 +273,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -10)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8.2, -2)
 
 [node name="GrappleMidSwing" parent="GrapplePoints" instance=ExtResource("1_grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 4.4, 4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 4.5)
 
 [node name="GrappleFarPlatform" parent="GrapplePoints" instance=ExtResource("1_grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 6.6, -5.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 7, -5.8)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

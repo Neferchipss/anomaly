@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://levels/props/grapple_point.gd" id="1_script"]
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_grapple_ring.gdshader" id="2_ring_shader"]
@@ -8,15 +8,15 @@ cull_mode = 1
 shading_mode = 0
 albedo_color = Color(0.0784, 0.0627, 0.0706, 1)
 grow = true
-grow_amount = 0.032
+grow_amount = 0.03
 
 [sub_resource type="StandardMaterial3D" id="mat_iron"]
 next_pass = SubResource("mat_ink_outline")
-albedo_color = Color(0.2, 0.1843, 0.2078, 1)
+albedo_color = Color(0.21, 0.195, 0.22, 1)
 roughness = 0.88
 
 [sub_resource type="StandardMaterial3D" id="mat_iron_flat"]
-albedo_color = Color(0.2, 0.1843, 0.2078, 1)
+albedo_color = Color(0.21, 0.195, 0.22, 1)
 roughness = 0.88
 
 [sub_resource type="StandardMaterial3D" id="mat_ink_hull"]
@@ -50,43 +50,51 @@ shader_parameter/view_z_offset = 0.44
 
 [sub_resource type="SphereMesh" id="mesh_core"]
 material = SubResource("mat_core")
-radius = 0.23
-height = 0.46
+radius = 0.24
+height = 0.48
 radial_segments = 12
 rings = 6
 
-[sub_resource type="TorusMesh" id="mesh_collar_h"]
+[sub_resource type="TorusMesh" id="mesh_crown_ring"]
 material = SubResource("mat_iron")
-inner_radius = 0.28
-outer_radius = 0.41
+inner_radius = 0.2
+outer_radius = 0.32
 rings = 14
 ring_segments = 8
 
-[sub_resource type="TorusMesh" id="mesh_accent_band"]
+[sub_resource type="TorusMesh" id="mesh_accent_collar"]
 material = SubResource("mat_accent")
-inner_radius = 0.24
-outer_radius = 0.33
+inner_radius = 0.16
+outer_radius = 0.24
 rings = 14
 ring_segments = 8
 
 [sub_resource type="CylinderMesh" id="mesh_cap"]
 material = SubResource("mat_iron")
-top_radius = 0.14
-bottom_radius = 0.19
-height = 0.14
+top_radius = 0.12
+bottom_radius = 0.18
+height = 0.12
 radial_segments = 8
+
+[sub_resource type="BoxMesh" id="mesh_strut"]
+material = SubResource("mat_iron_flat")
+size = Vector3(0.09, 0.48, 0.14)
+
+[sub_resource type="BoxMesh" id="mesh_strut_ink"]
+material = SubResource("mat_ink_hull")
+size = Vector3(0.14, 0.53, 0.19)
 
 [sub_resource type="BoxMesh" id="mesh_lug"]
 material = SubResource("mat_iron_flat")
-size = Vector3(0.14, 0.12, 0.22)
+size = Vector3(0.12, 0.12, 0.18)
 
-[sub_resource type="BoxMesh" id="mesh_lug_outline"]
+[sub_resource type="BoxMesh" id="mesh_lug_ink"]
 material = SubResource("mat_ink_hull")
-size = Vector3(0.19, 0.17, 0.27)
+size = Vector3(0.17, 0.17, 0.23)
 
 [sub_resource type="QuadMesh" id="mesh_signifier_quad"]
 material = SubResource("mat_ring")
-size = Vector2(1.8, 1.8)
+size = Vector2(1.95, 1.95)
 
 [node name="GrapplePoint" type="Node3D" groups=["grapple_point"]]
 script = ExtResource("1_script")
@@ -98,53 +106,82 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 mesh = SubResource("mesh_core")
 
-[node name="OuterCollarH" type="MeshInstance3D" parent="VisualRoot"]
-mesh = SubResource("mesh_collar_h")
+[node name="TopCrown" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+mesh = SubResource("mesh_crown_ring")
 
-[node name="OuterCollarV" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-mesh = SubResource("mesh_collar_h")
+[node name="BottomCrown" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+mesh = SubResource("mesh_crown_ring")
 
 [node name="AccentBand" type="MeshInstance3D" parent="VisualRoot"]
 unique_name_in_owner = true
-transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("mesh_accent_band")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+mesh = SubResource("mesh_accent_collar")
 
 [node name="TopCap" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("mesh_cap")
 
 [node name="BottomCap" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.34, 0)
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.38, 0)
 mesh = SubResource("mesh_cap")
 
+[node name="StrutNE" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0.24, 0, -0.24)
+mesh = SubResource("mesh_strut")
+
+[node name="Ink" type="MeshInstance3D" parent="VisualRoot/StrutNE"]
+mesh = SubResource("mesh_strut_ink")
+
+[node name="StrutNW" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -0.24, 0, -0.24)
+mesh = SubResource("mesh_strut")
+
+[node name="Ink" type="MeshInstance3D" parent="VisualRoot/StrutNW"]
+mesh = SubResource("mesh_strut_ink")
+
+[node name="StrutSE" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0.24, 0, 0.24)
+mesh = SubResource("mesh_strut")
+
+[node name="Ink" type="MeshInstance3D" parent="VisualRoot/StrutSE"]
+mesh = SubResource("mesh_strut_ink")
+
+[node name="StrutSW" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -0.24, 0, 0.24)
+mesh = SubResource("mesh_strut")
+
+[node name="Ink" type="MeshInstance3D" parent="VisualRoot/StrutSW"]
+mesh = SubResource("mesh_strut_ink")
+
 [node name="LugNE" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0.32, 0, -0.32)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0.31, 0, -0.31)
 mesh = SubResource("mesh_lug")
 
 [node name="Ink" type="MeshInstance3D" parent="VisualRoot/LugNE"]
-mesh = SubResource("mesh_lug_outline")
+mesh = SubResource("mesh_lug_ink")
 
 [node name="LugNW" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -0.32, 0, -0.32)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -0.31, 0, -0.31)
 mesh = SubResource("mesh_lug")
 
 [node name="Ink" type="MeshInstance3D" parent="VisualRoot/LugNW"]
-mesh = SubResource("mesh_lug_outline")
+mesh = SubResource("mesh_lug_ink")
 
 [node name="LugSE" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0.32, 0, 0.32)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0.31, 0, 0.31)
 mesh = SubResource("mesh_lug")
 
 [node name="Ink" type="MeshInstance3D" parent="VisualRoot/LugSE"]
-mesh = SubResource("mesh_lug_outline")
+mesh = SubResource("mesh_lug_ink")
 
 [node name="LugSW" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -0.32, 0, 0.32)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -0.31, 0, 0.31)
 mesh = SubResource("mesh_lug")
 
 [node name="Ink" type="MeshInstance3D" parent="VisualRoot/LugSW"]
-mesh = SubResource("mesh_lug_outline")
+mesh = SubResource("mesh_lug_ink")
 
 [node name="SignifierRing" type="MeshInstance3D" parent="."]
 unique_name_in_owner = true
