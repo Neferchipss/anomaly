@@ -26,7 +26,7 @@ script = ExtResource("1_gun")
 modes = Array[Resource]([ExtResource("2_pistol"), ExtResource("3_rifle")])
 
 [node name="Placeholder" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.17, -0.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.22, -0.6)
 
 [node name="Body" type="MeshInstance3D" parent="Placeholder"]
 cast_shadow = 0
@@ -44,4 +44,4 @@ mesh = SubResource("grip")
 
 [node name="Muzzle" type="Marker3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.15, -0.72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.2, -0.9)
