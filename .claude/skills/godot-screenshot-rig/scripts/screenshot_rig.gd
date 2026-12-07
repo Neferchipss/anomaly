@@ -7,7 +7,7 @@ extends Node
 ## IMPORTANT: do NOT use --headless. On Windows (and most platforms), the
 ## "headless" display driver only supports the "dummy" (no-GPU) rendering
 ## driver, so get_viewport().get_texture() comes back null and every capture
-## silently fails. Run with a real rendering driver instead — this briefly
+## silently fails. Run with a real rendering driver instead - this briefly
 ## opens an actual window while it captures, which is fine for local iteration:
 ##
 ##   godot --rendering-driver d3d12 res://tools/screenshot_rig.tscn -- --spec=res://tools/screenshots.json
@@ -17,7 +17,7 @@ extends Node
 ## the flag entirely and let Godot pick its own default.)
 ## (falls back to res://tools/screenshots.json if --spec is omitted)
 ##
-## Spec JSON shape — see tools/screenshots.json in this project for a worked example:
+## Spec JSON shape - see tools/screenshots.json in this project for a worked example:
 ## {
 ##   "scene": "res://scenes/maps/bazaar_loop.tscn",
 ##   "output_dir": "res://docs/screenshots/after",
@@ -38,12 +38,12 @@ extends Node
 ## Field notes:
 ## - position + (look_at OR rotation_deg): a static camera placement.
 ## - spawn_scene: instantiate a scene, place it, then aim the camera at IT via
-##   focus_offset/focus_look_at_offset (both relative to the spawned node's basis) —
+##   focus_offset/focus_look_at_offset (both relative to the spawned node's basis) -
 ##   this is how you get an in-motion gameplay/vehicle shot in any project without
 ##   the rig knowing anything about your game's classes.
-## - focus_path: NodePath string, alternative to spawn_scene — aims at an existing
+## - focus_path: NodePath string, alternative to spawn_scene - aims at an existing
 ##   node already in the loaded scene (e.g. a specific building or NPC).
-## - input_hold: { action_name: seconds } — held via Input.action_press before the
+## - input_hold: { action_name: seconds } - held via Input.action_press before the
 ##   settle wait, so a vehicle can be rolling/leaning when the shot is taken.
 ##   Unknown action names are ignored (portable across projects with different input maps).
 ## - settle_frames: per-shot override of default_settle_frames.
@@ -156,7 +156,7 @@ func _process_shot() -> void:
 func _setup_shot(shot: Dictionary) -> void:
 	var focus_node: Node3D = null
 
-	# free the previous shot's spawn � otherwise consecutive spawn shots at the
+	# free the previous shot's spawn - otherwise consecutive spawn shots at the
 	# same coordinates pile into each other (leftover vehicles photobomb frames)
 	for k in _spawned:
 		if is_instance_valid(_spawned[k]):
@@ -204,7 +204,7 @@ func _setup_shot(shot: Dictionary) -> void:
 		if InputMap.has_action(action_name):
 			Input.action_press(action_name, 1.0)
 
-	print("[screenshot_rig] shot %d/%d '%s' — settling" % [
+	print("[screenshot_rig] shot %d/%d '%s' - settling" % [
 		_shot_index + 1, _shots.size(), shot.get("name", "shot%d" % _shot_index)])
 
 func _capture_shot(shot: Dictionary) -> void:

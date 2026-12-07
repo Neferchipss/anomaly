@@ -1,5 +1,5 @@
 {
-  "_note": "PLACEHOLDER lanes for an FPS. Rename, merge or add once the game design is locked. Paths are relative to the repo root.",
+  "_note": "Lanes for Anomaly (see swarm/lanes/<id>.md). Paths are relative to the repo root. New test files under game/tests/ are allowed for every lane (PR guard).",
   "lanes": [
     {
       "id": "core",
@@ -8,7 +8,13 @@
       "owns": [
         "game/project.godot",
         "game/core/**",
-        "game/autoload/**"
+        "game/autoload/**",
+        "game/export_presets.cfg",
+        "game/icon.svg",
+        "game/icon.svg.import",
+        "game/tools/**",
+        "game/.gitignore",
+        "game/.gitattributes"
       ],
       "prefer": [
         "claude"

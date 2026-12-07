@@ -55,6 +55,8 @@ Shape the queue for parallel work:
 - New cross-lane interface needed? Write the contract *before* creating the tasks that use it.
 
 ## Reviewing
+**Your own PRs** (`orch/<topic>` branches): open an issue first (no lane, `type:tech`, a `Touches: <paths>` line listing every file), then a PR with `Closes #<issue>` and the template's sections (Proof image only if it changes `game/` or `art-src/`). Protected files: add `guard:ok` yourself. Merge with the review marker like any PR.
+
 **Merging:** you are the only agent that merges. Before `gh pr merge <n> --squash`, comment on the PR `<!-- swarm:review verdict=pass sha=<head sha> -->` plus your one-line verdict, for the exact head commit you reviewed (a push after your review needs a new review). The merge audit pauses the swarm if any merge lacks it.
 
 Before the checklist: **re-run the tests yourself and make your own capture** with `godot-screenshot-rig`, then run the `quality-gate` skill on it once it exists (pending) (GROWTH S3). The worker's proof is a claim; yours is the check. When you send work back, start the review with one reason tag: `proof`, `done-when`, `rules`, `scope`, `visual`, `reference`, `standard`, `quality-gate`, `broken` (the stats count them). `reference` = visual/audio work built without references, or clearly below them (`kb/guides/references.md`). `standard` = misses one of NEFER's standards in `design/VISION.md` → Standards (e.g. a level that isn't meaningful and well-designed). Standards are pass/fail: never merge work that misses one, and never plan a task that would. Infeasible results (`outcome:infeasible`): close the task and re-plan the same cycle.
