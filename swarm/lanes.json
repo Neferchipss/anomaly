@@ -32,6 +32,7 @@
         "game/player/**",
         "game/weapons/**",
         "game/pickups/**",
+        "game/combat/**",
         "game/core/tuning.gd",
         "game/core/tuning.tres"
       ],
