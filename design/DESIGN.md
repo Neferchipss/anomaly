@@ -8,7 +8,7 @@ Status: **approved by NEFER** · Last approved: 2026-12-07 (sections marked _(co
 
 All numbers below are **starting values** proposed by the orchestrator (NEFER delegated balancing, 2026-12-07). They live in one tuning resource in-game and get adjusted from playtests; changing a number doesn't need re-approval, changing a rule does.
 
-**Council pending:** every rule below was drafted by the orchestrator alone. Design rules are decided by council vote (`swarm/COUNCIL.md`), so sections marked _(council: D-xxx)_ get replaced by the winning proposal. Planned: **D-001 enemy roster**, **D-002 combat rules** (Rage, parry/melee, grapple, satchel, weapon modes), **D-003 level and arena structure**, **D-004 final boss** (the wreck waking up), **D-005 skill tree**, **D-006 fun layer**.
+**Council pending:** every rule below was drafted by the orchestrator alone. Design rules are decided by council vote (`swarm/COUNCIL.md`), so sections marked _(council: D-xxx)_ get replaced by the winning proposal. Planned: **D-001 enemy roster**, **D-002 combat rules** (Rage, parry/melee, grapple, satchel, weapon modes; `design/decisions/D-002-combat-rules/`), **D-003 level and arena structure**, **D-004 final boss** (the wreck waking up), **D-005 skill tree**, **D-006 fun layer**.
 
 ## Pitch
 A fast, gory comic-book shooter through a scrap wasteland built around a colossal wrecked machine: shoot its creatures' weakpoints, ride the grapple, and when the wreck wakes up, kill the world itself.
