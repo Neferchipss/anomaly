@@ -33,24 +33,24 @@ void fragment() {
 	float t = clamp(v_custom.x, 0.0, 1.0);
 	float mode_id = v_custom.y;
 
-	// UV.y runs 0 (muzzle tail) -> 1 (hit tip). Streak slides rapidly toward tip and thins out.
-	float head = clamp(mix(0.35, 1.08, t * 1.45), 0.0, 1.05);
-	float streak_len = mix(0.68, 0.28, t);
-	float tail = head - streak_len;
+	// UV.y runs 0 (muzzle tail) -> 1 (hit tip). Frame 0 spans boldly from barrel toward impact,
+	// then whips into the hit point and snaps out.
+	float head = clamp(mix(0.82, 1.02, t * 1.6), 0.0, 1.0);
+	float tail = clamp(mix(0.02, 0.78, t * t * 0.85 + t * 0.15), 0.0, 0.96);
 
 	if (UV.y < tail || UV.y > head) {
 		discard;
 	}
 
 	float along = clamp((UV.y - tail) / max(head - tail, 0.001), 0.0, 1.0);
-	// Tapered lance profile: needle tail, bold forward belly, sharp tip.
+	// Tapered lance profile: sharp tail, bold forward belly, crisp needle tip.
 	float taper = sin(along * PI);
-	taper = pow(max(taper, 0.0), 0.55) * mix(1.0, 0.35, t * t);
+	taper = pow(max(taper, 0.0), 0.45) * mix(1.0, 0.42, t * t);
 
 	float dist_from_center = abs(UV.x - 0.5) * 2.0;
 	float outer_edge = taper;
-	float ink_edge = max(outer_edge - 0.28, 0.0);
-	float core_edge = max(ink_edge * 0.58, 0.0);
+	float ink_edge = max(outer_edge * 0.68, 0.0);
+	float core_edge = max(outer_edge * 0.34, 0.0);
 
 	if (dist_from_center > outer_edge) {
 		discard;

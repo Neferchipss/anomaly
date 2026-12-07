@@ -31,8 +31,13 @@ const COLOR_HIT_WEAKPOINT := Color(1.0, 0.698, 0.122, 1.0) # #ffb21f reserved am
 const COLOR_HIT_RAGE := Color(1.0, 0.176, 0.227, 1.0) # #ff2d3a reserved Rage red
 const COLOR_FLASH_LIGHT := Color(1.0, 0.76, 0.36, 1.0)
 
+@export_group("Quality")
+## Halves ballistic spark/shard counts and skips secondary impact OmniLight3Ds for low-quality fallback.
+@export var low_quality: bool = false
+
 @export_group("Pool Sizes")
 @export_range(8, 128, 1) var tracer_pool_size: int = 48
+@export_range(8, 64, 1) var world_flash_pool_size: int = 24
 @export_range(16, 256, 1) var spark_pool_size: int = 128
 @export_range(16, 256, 1) var dust_pool_size: int = 96
 @export_range(16, 256, 1) var shard_pool_size: int = 160
@@ -52,6 +57,7 @@ const COLOR_FLASH_LIGHT := Color(1.0, 0.76, 0.36, 1.0)
 @export_range(0.015, 0.15, 0.005) var rifle_flash_s: float = 0.034
 @export_range(0.015, 0.15, 0.005) var volley_flash_s: float = 0.058
 @export_range(0.02, 0.2, 0.005) var tracer_lifetime_s: float = 0.055
+@export_range(0.02, 0.15, 0.005) var world_flash_lifetime_s: float = 0.036
 @export_range(0.05, 0.5, 0.01) var spark_lifetime_s: float = 0.15
 @export_range(0.05, 0.6, 0.01) var dust_lifetime_s: float = 0.20
 @export_range(0.05, 0.5, 0.01) var shard_lifetime_s: float = 0.18
@@ -100,6 +106,16 @@ var _tracer_life: PackedFloat32Array = PackedFloat32Array()
 var _tracer_mode_val: PackedFloat32Array = PackedFloat32Array()
 var _tracer_width: PackedFloat32Array = PackedFloat32Array()
 var _tracer_from: PackedVector3Array = PackedVector3Array()
+
+# --- World impact flash stars MultiMesh pool ---
+var _world_flash_mm: MultiMesh
+var _world_flash_cursor: int = 0
+var _world_flash_active_count: int = 0
+var _world_flash_pos: PackedVector3Array = PackedVector3Array()
+var _world_flash_age: PackedFloat32Array = PackedFloat32Array()
+var _world_flash_life: PackedFloat32Array = PackedFloat32Array()
+var _world_flash_size: PackedFloat32Array = PackedFloat32Array()
+var _world_flash_seed: PackedFloat32Array = PackedFloat32Array()
 
 # --- Ballistic particles MultiMesh pools (sparks, dust, shards) ---
 var _spark_mm: MultiMesh
@@ -192,6 +208,9 @@ func _process(delta: float) -> void:
 	if _tracer_active_count > 0:
 		_step_tracers(delta)
 		any_active = any_active or _tracer_active_count > 0
+	if _world_flash_active_count > 0:
+		_step_world_flashes(delta)
+		any_active = any_active or _world_flash_active_count > 0
 	if _spark_active_count > 0:
 		_step_sparks(delta)
 		any_active = any_active or _spark_active_count > 0
@@ -233,6 +252,8 @@ func clear_all() -> void:
 	_muzzle_light.light_energy = 0.0
 	_reset_pool(_tracer_mm, _tracer_life, tracer_pool_size)
 	_tracer_active_count = 0
+	_reset_pool(_world_flash_mm, _world_flash_life, world_flash_pool_size)
+	_world_flash_active_count = 0
 	_reset_pool(_spark_mm, _spark_life, spark_pool_size)
 	_spark_active_count = 0
 	_reset_pool(_dust_mm, _dust_life, dust_pool_size)
@@ -274,7 +295,7 @@ func get_active_decal_count() -> int:
 
 
 func get_active_world_particle_count() -> int:
-	return _spark_active_count + _dust_active_count
+	return _world_flash_active_count + _spark_active_count + _dust_active_count
 
 
 func get_active_damageable_burst_count() -> int:
@@ -282,8 +303,9 @@ func get_active_damageable_burst_count() -> int:
 
 
 func get_total_pool_capacity() -> int:
-	return tracer_pool_size + spark_pool_size + dust_pool_size + shard_pool_size \
-			+ starburst_pool_size + ring_pool_size + decal_pool_size + hit_light_pool_size
+	return tracer_pool_size + world_flash_pool_size + spark_pool_size + dust_pool_size \
+			+ shard_pool_size + starburst_pool_size + ring_pool_size + decal_pool_size \
+			+ hit_light_pool_size
 
 
 # ---------------------------------------------------------------------------
@@ -367,6 +389,14 @@ func _build_pools() -> void:
 	var unit_quad := QuadMesh.new()
 	unit_quad.size = Vector2(1.0, 1.0)
 	unit_quad.material = impact_mat
+
+	_world_flash_mm = _create_multimesh_pool("WorldFlashes", unit_quad, world_flash_pool_size, true)
+	_world_flash_pos.resize(world_flash_pool_size)
+	_world_flash_age.resize(world_flash_pool_size)
+	_world_flash_life.resize(world_flash_pool_size)
+	_world_flash_size.resize(world_flash_pool_size)
+	_world_flash_seed.resize(world_flash_pool_size)
+	_world_flash_life.fill(0.0)
 
 	_spark_mm = _create_multimesh_pool("WorldSparks", crossed_y_mesh, spark_pool_size, true)
 	_spark_pos.resize(spark_pool_size)
@@ -593,13 +623,24 @@ func _on_hit_landed(
 			_spawn_tracer(_shot_mode, _shot_muzzle_pos, point)
 		_shot_hits_claimed += 1
 
-	var is_damageable: bool = damage > 0.0 or (target != null and target.has_method(&"apply_damage"))
+	var is_damageable: bool = _is_damageable_target(target, damage, is_weakpoint)
 	if is_damageable:
 		_spawn_damageable_impact(point, hit_normal, is_weakpoint, is_rage_shot)
 	else:
 		_spawn_world_impact(point, hit_normal)
 
 	set_process(true)
+
+
+func _is_damageable_target(target: Node, damage: float, is_weakpoint: bool) -> bool:
+	if damage > 0.0 or is_weakpoint:
+		return true
+	if target == null:
+		return false
+	if target.has_method(&"apply_damage"):
+		return true
+	var dmg_child: Node = target.get_node_or_null(^"Damageable")
+	return dmg_child != null and dmg_child.has_method(&"apply_damage")
 
 
 # ---------------------------------------------------------------------------
@@ -631,15 +672,15 @@ func _trigger_muzzle_flash(mode: StringName, muzzle_xf: Transform3D) -> void:
 	_last_muzzle_mode = mode
 	_muzzle_roll_index = (_muzzle_roll_index + 1) % 16
 
-	var front_scale: float = 0.28
-	var axial_width: float = 0.21
-	var axial_length: float = 0.46
+	var front_scale: float = 0.33
+	var axial_width: float = 0.24
+	var axial_length: float = 0.48
 	var spikes: float = 5.0
 	var sharpness: float = 0.64
 	var inner_r: float = 0.22
 	var flash_life: float = pistol_flash_s
-	var light_energy: float = 2.8
-	var light_range: float = 4.8
+	var light_energy: float = 3.0
+	var light_range: float = 5.0
 	var mid_col := Color(1.0, 0.72, 0.20)
 	var rim_col := Color(0.92, 0.36, 0.12)
 	var show_third_fin: bool = false
@@ -647,29 +688,29 @@ func _trigger_muzzle_flash(mode: StringName, muzzle_xf: Transform3D) -> void:
 	match mode:
 		MODE_RIFLE:
 			# Smaller, crisper, rapid-fire 4-point cross-star with aggressive roll alternation.
-			front_scale = 0.19
-			axial_width = 0.14
-			axial_length = 0.32
+			front_scale = 0.21
+			axial_width = 0.16
+			axial_length = 0.34
 			spikes = 4.0
 			sharpness = 0.56
 			inner_r = 0.18
 			flash_life = rifle_flash_s
-			light_energy = 1.9
-			light_range = 3.8
+			light_energy = 2.1
+			light_range = 4.0
 			mid_col = Color(1.0, 0.64, 0.16)
 			rim_col = Color(0.88, 0.30, 0.10)
 			show_third_fin = false
 		MODE_VOLLEY:
 			# Wide, aggressive 8-spike comic shotgun starburst + extra diagonal axial fin.
-			front_scale = 0.52
-			axial_width = 0.42
-			axial_length = 0.62
+			front_scale = 0.56
+			axial_width = 0.44
+			axial_length = 0.66
 			spikes = 8.0
 			sharpness = 0.78
 			inner_r = 0.28
 			flash_life = volley_flash_s
-			light_energy = 4.6
-			light_range = 7.2
+			light_energy = 4.8
+			light_range = 7.5
 			mid_col = Color(1.0, 0.58, 0.14)
 			rim_col = Color(0.95, 0.24, 0.08)
 			show_third_fin = true
@@ -719,13 +760,26 @@ func _trigger_muzzle_flash(mode: StringName, muzzle_xf: Transform3D) -> void:
 	_muzzle_light.visible = true
 	_muzzle_light_peak = light_energy
 
-	_muzzle_age = 0.0
+	# Sentinel -1.0 guarantees frame 0 renders at full brightness even on a hitch frame.
+	_muzzle_age = -1.0
 	_muzzle_life = flash_life
 	_muzzle_active = true
 	_muzzle_rig.visible = true
 
 
 func _step_muzzle(delta: float) -> void:
+	# Keep the flash locked to the moving gun muzzle while active.
+	var active_muzzle: Node3D = muzzle_node if (muzzle_node != null and is_instance_valid(muzzle_node) and muzzle_node.is_inside_tree()) else _cached_muzzle
+	if active_muzzle != null and is_instance_valid(active_muzzle) and active_muzzle.is_inside_tree():
+		_muzzle_rig.global_transform = active_muzzle.global_transform
+
+	if _muzzle_age < 0.0:
+		_muzzle_age = 0.0
+		_muzzle_front_mat.set_shader_parameter(&"progress", 0.0)
+		_muzzle_axial_mat.set_shader_parameter(&"progress", 0.0)
+		_muzzle_light.light_energy = _muzzle_light_peak
+		return
+
 	_muzzle_age += delta
 	if _muzzle_age >= _muzzle_life:
 		_muzzle_active = false
@@ -733,11 +787,6 @@ func _step_muzzle(delta: float) -> void:
 		_muzzle_light.visible = false
 		_muzzle_light.light_energy = 0.0
 		return
-
-	# Keep the flash locked to the moving gun muzzle while active.
-	var active_muzzle: Node3D = muzzle_node if (muzzle_node != null and is_instance_valid(muzzle_node) and muzzle_node.is_inside_tree()) else _cached_muzzle
-	if active_muzzle != null and is_instance_valid(active_muzzle) and active_muzzle.is_inside_tree():
-		_muzzle_rig.global_transform = active_muzzle.global_transform
 
 	var t: float = clampf(_muzzle_age / _muzzle_life, 0.0, 1.0)
 	_muzzle_front_mat.set_shader_parameter(&"progress", t)
@@ -756,16 +805,16 @@ func _spawn_tracer(mode: StringName, from: Vector3, to: Vector3) -> int:
 	if _tracer_life[idx] <= 0.0:
 		_tracer_active_count += 1
 
-	var width: float = 0.048
+	var width: float = 0.062
 	var mode_val: float = 0.0
 	var life: float = tracer_lifetime_s
 	match mode:
 		MODE_RIFLE:
-			width = 0.036
+			width = 0.046
 			mode_val = 0.5
 			life = tracer_lifetime_s * 0.85
 		MODE_VOLLEY:
-			width = 0.044
+			width = 0.056
 			mode_val = 1.0
 			life = tracer_lifetime_s * 1.15
 		_:
@@ -774,7 +823,7 @@ func _spawn_tracer(mode: StringName, from: Vector3, to: Vector3) -> int:
 	_tracer_from[idx] = from
 	_tracer_width[idx] = width
 	_tracer_mode_val[idx] = mode_val
-	_tracer_age[idx] = 0.0
+	_tracer_age[idx] = -1.0
 	_tracer_life[idx] = life
 
 	_tracer_mm.set_instance_transform(idx, _make_ribbon_transform(from, to, width))
@@ -793,6 +842,10 @@ func _step_tracers(delta: float) -> void:
 	for i: int in range(tracer_pool_size):
 		var life: float = _tracer_life[i]
 		if life <= 0.0:
+			continue
+		if _tracer_age[i] < 0.0:
+			_tracer_age[i] = 0.0
+			_tracer_mm.set_instance_custom_data(i, Color(0.0, _tracer_mode_val[i], 1.0, 1.0))
 			continue
 		var age: float = _tracer_age[i] + delta
 		if age >= life:
@@ -813,20 +866,40 @@ func _step_tracers(delta: float) -> void:
 func _spawn_world_impact(point: Vector3, normal: Vector3) -> void:
 	var spawn_origin: Vector3 = point + normal * 0.03
 
-	# 8 crisp ink-edged spark needles spraying boldly off the wall.
-	for _i: int in range(8):
+	# 1. Brief 2-frame warm gold comic hit flash at the contact point.
+	_spawn_world_flash(point + normal * 0.04, _rng.randf_range(0.20, 0.25), world_flash_lifetime_s)
+
+	# 2. Bold ink-edged spark needles spraying cleanly off the surface.
+	var spark_count: int = 4 if low_quality else 8
+	for _i: int in range(spark_count):
 		var dir: Vector3 = _random_hemisphere_dir(normal, 0.92)
-		var speed: float = _rng.randf_range(5.2, 11.5)
-		_spawn_spark(spawn_origin, dir * speed, _rng.randf_range(0.08, 0.13), spark_lifetime_s * _rng.randf_range(0.8, 1.2))
+		var speed: float = _rng.randf_range(5.4, 11.8)
+		_spawn_spark(spawn_origin, dir * speed, _rng.randf_range(0.11, 0.16), spark_lifetime_s * _rng.randf_range(0.8, 1.2))
 
-	# 3 angular comic dust/debris chips popping off the impact site.
+	# 3. 3 angular comic dust/debris chips popping off the impact site.
 	for _j: int in range(3):
-		var dir: Vector3 = _random_hemisphere_dir(normal, 0.65)
-		var speed: float = _rng.randf_range(1.2, 3.0)
-		_spawn_dust(spawn_origin, dir * speed, _rng.randf_range(0.11, 0.19), dust_lifetime_s * _rng.randf_range(0.8, 1.2))
+		var dir: Vector3 = _random_hemisphere_dir(normal, 0.78)
+		var speed: float = _rng.randf_range(1.6, 3.2)
+		_spawn_dust(spawn_origin + dir * 0.14, dir * speed, _rng.randf_range(0.11, 0.17), dust_lifetime_s * _rng.randf_range(0.8, 1.2))
 
-	# Comic bullet-hole crater decal stamped onto the world surface.
+	# 4. Comic bullet-hole crater decal stamped onto the world surface.
 	_spawn_decal(point, normal)
+
+
+func _spawn_world_flash(pos: Vector3, size: float, life: float) -> void:
+	var idx: int = _world_flash_cursor
+	_world_flash_cursor = (_world_flash_cursor + 1) % world_flash_pool_size
+	if _world_flash_life[idx] <= 0.0:
+		_world_flash_active_count += 1
+	var seed_ang: float = _rng.randf_range(0.0, TAU)
+	_world_flash_pos[idx] = pos
+	_world_flash_age[idx] = -1.0
+	_world_flash_life[idx] = life
+	_world_flash_size[idx] = size
+	_world_flash_seed[idx] = seed_ang
+	_world_flash_mm.set_instance_color(idx, COLOR_SPARK)
+	_world_flash_mm.set_instance_transform(idx, Transform3D(Basis.from_scale(Vector3(size, size, size)), pos))
+	_world_flash_mm.set_instance_custom_data(idx, Color(0.0, SHAPE_STARBURST, seed_ang, 1.0))
 
 
 func _spawn_spark(pos: Vector3, vel: Vector3, size: float, life: float) -> void:
@@ -836,12 +909,12 @@ func _spawn_spark(pos: Vector3, vel: Vector3, size: float, life: float) -> void:
 		_spark_active_count += 1
 	_spark_pos[idx] = pos
 	_spark_vel[idx] = vel
-	_spark_age[idx] = 0.0
+	_spark_age[idx] = -1.0
 	_spark_life[idx] = life
 	_spark_size[idx] = size
 	_spark_seed[idx] = _rng.randf_range(0.0, TAU)
 	_spark_mm.set_instance_color(idx, COLOR_SPARK)
-	_spark_mm.set_instance_transform(idx, _make_velocity_transform(pos, vel, size, size * 3.4))
+	_spark_mm.set_instance_transform(idx, _make_velocity_transform(pos, vel, size, size * 3.6))
 	_spark_mm.set_instance_custom_data(idx, Color(0.0, SHAPE_SPARK, _spark_seed[idx], 1.0))
 
 
@@ -852,7 +925,7 @@ func _spawn_dust(pos: Vector3, vel: Vector3, size: float, life: float) -> void:
 		_dust_active_count += 1
 	_dust_pos[idx] = pos
 	_dust_vel[idx] = vel
-	_dust_age[idx] = 0.0
+	_dust_age[idx] = -1.0
 	_dust_life[idx] = life
 	_dust_size[idx] = size
 	_dust_seed[idx] = _rng.randf_range(0.0, TAU)
@@ -866,7 +939,7 @@ func _spawn_decal(point: Vector3, normal: Vector3) -> void:
 	_decal_cursor = (_decal_cursor + 1) % decal_pool_size
 	if _decal_life[idx] <= 0.0:
 		_decal_active_count += 1
-	var size: float = _rng.randf_range(0.13, 0.19)
+	var size: float = _rng.randf_range(0.15, 0.21)
 	var seed_ang: float = _rng.randf_range(0.0, TAU)
 	_decal_age[idx] = 0.0
 	_decal_life[idx] = decal_lifetime_s
@@ -875,12 +948,41 @@ func _spawn_decal(point: Vector3, normal: Vector3) -> void:
 	_decal_mm.set_instance_custom_data(idx, Color(1.0, seed_ang, size, 1.0))
 
 
+func _step_world_flashes(delta: float) -> void:
+	for i: int in range(world_flash_pool_size):
+		var life: float = _world_flash_life[i]
+		if life <= 0.0:
+			continue
+		if _world_flash_age[i] < 0.0:
+			_world_flash_age[i] = 0.0
+			_world_flash_mm.set_instance_custom_data(i, Color(0.0, SHAPE_STARBURST, _world_flash_seed[i], 1.0))
+			continue
+		var age: float = _world_flash_age[i] + delta
+		if age >= life:
+			_world_flash_life[i] = 0.0
+			_world_flash_active_count -= 1
+			_world_flash_mm.set_instance_transform(i, INACTIVE_TRANSFORM)
+			_world_flash_mm.set_instance_custom_data(i, INACTIVE_CUSTOM)
+		else:
+			_world_flash_age[i] = age
+			var t: float = age / life
+			var s: float = _world_flash_size[i] * lerpf(1.0, 0.72, t)
+			_world_flash_mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(s, s, s)), _world_flash_pos[i]))
+			_world_flash_mm.set_instance_custom_data(i, Color(t, SHAPE_STARBURST, _world_flash_seed[i], 1.0))
+
+
 func _step_sparks(delta: float) -> void:
 	for i: int in range(spark_pool_size):
 		var life: float = _spark_life[i]
 		if life <= 0.0:
 			continue
-		var age: float = _spark_age[i] + delta
+		var dt: float = delta
+		var age: float
+		if _spark_age[i] < 0.0:
+			dt = minf(delta, 0.0167)
+			age = dt
+		else:
+			age = _spark_age[i] + dt
 		if age >= life:
 			_spark_life[i] = 0.0
 			_spark_active_count -= 1
@@ -889,14 +991,14 @@ func _step_sparks(delta: float) -> void:
 		else:
 			_spark_age[i] = age
 			var vel: Vector3 = _spark_vel[i]
-			vel.y -= spark_gravity_mps2 * delta
-			vel *= maxf(0.0, 1.0 - 2.2 * delta)
-			var pos: Vector3 = _spark_pos[i] + vel * delta
+			vel.y -= spark_gravity_mps2 * dt
+			vel *= maxf(0.0, 1.0 - 2.2 * dt)
+			var pos: Vector3 = _spark_pos[i] + vel * dt
 			_spark_vel[i] = vel
 			_spark_pos[i] = pos
 			var t: float = age / life
 			var s: float = _spark_size[i]
-			_spark_mm.set_instance_transform(i, _make_velocity_transform(pos, vel, s, s * lerpf(3.4, 1.2, t)))
+			_spark_mm.set_instance_transform(i, _make_velocity_transform(pos, vel, s, s * lerpf(3.6, 1.3, t)))
 			_spark_mm.set_instance_custom_data(i, Color(t, SHAPE_SPARK, _spark_seed[i], 1.0))
 
 
@@ -905,7 +1007,13 @@ func _step_dust(delta: float) -> void:
 		var life: float = _dust_life[i]
 		if life <= 0.0:
 			continue
-		var age: float = _dust_age[i] + delta
+		var dt: float = delta
+		var age: float
+		if _dust_age[i] < 0.0:
+			dt = minf(delta, 0.0167)
+			age = dt
+		else:
+			age = _dust_age[i] + dt
 		if age >= life:
 			_dust_life[i] = 0.0
 			_dust_active_count -= 1
@@ -913,9 +1021,9 @@ func _step_dust(delta: float) -> void:
 			_dust_mm.set_instance_custom_data(i, INACTIVE_CUSTOM)
 		else:
 			_dust_age[i] = age
-			var vel: Vector3 = _dust_vel[i] * maxf(0.0, 1.0 - 6.0 * delta)
-			vel.y += 0.6 * delta
-			var pos: Vector3 = _dust_pos[i] + vel * delta
+			var vel: Vector3 = _dust_vel[i] * maxf(0.0, 1.0 - 6.0 * dt)
+			vel.y += 0.6 * dt
+			var pos: Vector3 = _dust_pos[i] + vel * dt
 			_dust_vel[i] = vel
 			_dust_pos[i] = pos
 			var t: float = age / life
@@ -925,11 +1033,12 @@ func _step_dust(delta: float) -> void:
 
 
 func _step_decals(delta: float) -> void:
+	var dt: float = minf(delta, 1.0)
 	for i: int in range(decal_pool_size):
 		var life: float = _decal_life[i]
 		if life <= 0.0:
 			continue
-		var age: float = _decal_age[i] + delta
+		var age: float = _decal_age[i] + dt
 		if age >= life:
 			_decal_life[i] = 0.0
 			_decal_active_count -= 1
@@ -954,30 +1063,32 @@ func _spawn_damageable_impact(point: Vector3, normal: Vector3, is_weakpoint: boo
 		scale_mult = 1.45
 	elif is_weakpoint:
 		accent = COLOR_HIT_WEAKPOINT
-		scale_mult = 1.30
+		scale_mult = 1.32
 
-	var burst_pos: Vector3 = point + normal * 0.06
+	var burst_pos: Vector3 = point + normal * 0.07
 
-	# 1. Bold comic starburst (reads at 5 m and 20 m).
-	_spawn_starburst(burst_pos, 0.44 * scale_mult, starburst_lifetime_s, accent)
+	# 1. Bold comic starburst (reads cleanly at 5 m and 20 m).
+	_spawn_starburst(burst_pos, 0.52 * scale_mult, starburst_lifetime_s, accent)
 
-	# 2. Expanding ink-edged comic shock-ring aligned to the hit normal.
-	_spawn_ring(point + normal * 0.04, normal, 0.62 * scale_mult, ring_lifetime_s, accent)
+	# 2. Expanding ink-edged comic shock-ring framing the starburst along the hit normal.
+	_spawn_ring(point + normal * 0.05, normal, 0.96 * scale_mult, ring_lifetime_s, accent)
 
-	# 3. 8 meaty chunky shards spraying outward from the impact.
-	for _i: int in range(8):
+	# 3. Meaty chunky shards spraying outward from the impact.
+	var shard_count: int = 4 if low_quality else 9
+	for _i: int in range(shard_count):
 		var dir: Vector3 = _random_hemisphere_dir(normal, 0.92)
-		var speed: float = _rng.randf_range(3.8, 8.8) * scale_mult
+		var speed: float = _rng.randf_range(4.0, 9.0) * scale_mult
 		_spawn_shard(
 			burst_pos,
 			dir * speed,
-			_rng.randf_range(0.11, 0.18) * scale_mult,
+			_rng.randf_range(0.14, 0.22) * scale_mult,
 			shard_lifetime_s * _rng.randf_range(0.8, 1.15),
 			accent,
 		)
 
 	# 4. Brief warm impact light flash.
-	_spawn_hit_light(burst_pos, accent, 2.2 * scale_mult, 0.055)
+	if not low_quality:
+		_spawn_hit_light(burst_pos, accent, 2.6 * scale_mult, 0.055)
 
 
 func _spawn_starburst(pos: Vector3, size: float, life: float, accent: Color) -> void:
@@ -987,7 +1098,7 @@ func _spawn_starburst(pos: Vector3, size: float, life: float, accent: Color) -> 
 		_star_active_count += 1
 	var seed_ang: float = _rng.randf_range(0.0, TAU)
 	_star_pos[idx] = pos
-	_star_age[idx] = 0.0
+	_star_age[idx] = -1.0
 	_star_life[idx] = life
 	_star_size[idx] = size
 	_star_seed[idx] = seed_ang
@@ -1002,7 +1113,7 @@ func _spawn_ring(pos: Vector3, normal: Vector3, size: float, life: float, accent
 	if _ring_life[idx] <= 0.0:
 		_ring_active_count += 1
 	var seed_ang: float = _rng.randf_range(0.0, TAU)
-	_ring_age[idx] = 0.0
+	_ring_age[idx] = -1.0
 	_ring_life[idx] = life
 	_ring_seed[idx] = seed_ang
 	_ring_mm.set_instance_color(idx, accent)
@@ -1017,7 +1128,7 @@ func _spawn_shard(pos: Vector3, vel: Vector3, size: float, life: float, accent: 
 		_shard_active_count += 1
 	_shard_pos[idx] = pos
 	_shard_vel[idx] = vel
-	_shard_age[idx] = 0.0
+	_shard_age[idx] = -1.0
 	_shard_life[idx] = life
 	_shard_size[idx] = size
 	_shard_seed[idx] = _rng.randf_range(0.0, TAU)
@@ -1031,7 +1142,7 @@ func _spawn_hit_light(pos: Vector3, color: Color, peak_energy: float, life: floa
 	_hit_light_cursor = (_hit_light_cursor + 1) % hit_light_pool_size
 	if _hit_light_life[idx] <= 0.0:
 		_hit_light_active_count += 1
-	_hit_light_age[idx] = 0.0
+	_hit_light_age[idx] = -1.0
 	_hit_light_life[idx] = life
 	_hit_light_peak[idx] = peak_energy
 	var light: OmniLight3D = _hit_lights[idx]
@@ -1046,6 +1157,10 @@ func _step_starbursts(delta: float) -> void:
 		var life: float = _star_life[i]
 		if life <= 0.0:
 			continue
+		if _star_age[i] < 0.0:
+			_star_age[i] = 0.0
+			_star_mm.set_instance_custom_data(i, Color(0.0, SHAPE_STARBURST, _star_seed[i], 1.0))
+			continue
 		var age: float = _star_age[i] + delta
 		if age >= life:
 			_star_life[i] = 0.0
@@ -1055,7 +1170,7 @@ func _step_starbursts(delta: float) -> void:
 		else:
 			_star_age[i] = age
 			var t: float = age / life
-			var s: float = _star_size[i] * lerpf(1.0, 1.22, t)
+			var s: float = _star_size[i] * lerpf(1.0, 1.24, t)
 			_star_mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(s, s, s)), _star_pos[i]))
 			_star_mm.set_instance_custom_data(i, Color(t, SHAPE_STARBURST, _star_seed[i], 1.0))
 
@@ -1064,6 +1179,10 @@ func _step_rings(delta: float) -> void:
 	for i: int in range(ring_pool_size):
 		var life: float = _ring_life[i]
 		if life <= 0.0:
+			continue
+		if _ring_age[i] < 0.0:
+			_ring_age[i] = 0.0
+			_ring_mm.set_instance_custom_data(i, Color(0.0, SHAPE_RING, _ring_seed[i], 1.0))
 			continue
 		var age: float = _ring_age[i] + delta
 		if age >= life:
@@ -1082,7 +1201,13 @@ func _step_shards(delta: float) -> void:
 		var life: float = _shard_life[i]
 		if life <= 0.0:
 			continue
-		var age: float = _shard_age[i] + delta
+		var dt: float = delta
+		var age: float
+		if _shard_age[i] < 0.0:
+			dt = minf(delta, 0.0167)
+			age = dt
+		else:
+			age = _shard_age[i] + dt
 		if age >= life:
 			_shard_life[i] = 0.0
 			_shard_active_count -= 1
@@ -1091,9 +1216,9 @@ func _step_shards(delta: float) -> void:
 		else:
 			_shard_age[i] = age
 			var vel: Vector3 = _shard_vel[i]
-			vel.y -= shard_gravity_mps2 * delta
-			vel *= maxf(0.0, 1.0 - 4.2 * delta)
-			var pos: Vector3 = _shard_pos[i] + vel * delta
+			vel.y -= shard_gravity_mps2 * dt
+			vel *= maxf(0.0, 1.0 - 4.2 * dt)
+			var pos: Vector3 = _shard_pos[i] + vel * dt
 			_shard_vel[i] = vel
 			_shard_pos[i] = pos
 			var t: float = age / life
@@ -1106,6 +1231,10 @@ func _step_hit_lights(delta: float) -> void:
 	for i: int in range(hit_light_pool_size):
 		var life: float = _hit_light_life[i]
 		if life <= 0.0:
+			continue
+		if _hit_light_age[i] < 0.0:
+			_hit_light_age[i] = 0.0
+			_hit_lights[i].light_energy = _hit_light_peak[i]
 			continue
 		var age: float = _hit_light_age[i] + delta
 		var light: OmniLight3D = _hit_lights[i]

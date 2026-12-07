@@ -12,7 +12,7 @@ uniform float spike_sharpness : hint_range(0.2, 1.0) = 0.62;
 uniform float inner_radius : hint_range(0.05, 0.5) = 0.22;
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float seed : hint_range(0.0, 100.0) = 0.0;
-uniform float ink_width : hint_range(0.01, 0.14) = 0.055;
+uniform float ink_width : hint_range(0.01, 0.14) = 0.065;
 
 group_uniforms colors;
 uniform vec3 core_color : source_color = vec3(1.0, 0.97, 0.84);
@@ -29,8 +29,8 @@ void fragment() {
 	float mid_mask = 0.0;
 
 	if (is_axial < 0.5) {
-		// Front radial comic starburst around UV center (0.5, 0.5).
-		vec2 p = (UV - vec2(0.5)) * 2.0 / max(life_scale, 0.05);
+		// Front radial comic starburst around UV center (0.5, 0.5), padded so spikes + ink never clip.
+		vec2 p = (UV - vec2(0.5)) * 2.18 / max(life_scale, 0.05);
 		float r = length(p);
 		float ang = atan(p.y, p.x);
 
@@ -38,7 +38,7 @@ void fragment() {
 		float primary = pow(abs(cos(ang * spike_count * 0.5)), 2.2);
 		float secondary = pow(abs(sin(ang * spike_count + seed)), 3.0) * 0.32;
 		float jitter = 0.88 + 0.12 * sin(ang * 3.0 + seed * 1.7);
-		float outer_r = (inner_radius + (0.72 * spike_sharpness) * primary + secondary * 0.35) * jitter;
+		float outer_r = min((inner_radius + (0.72 * spike_sharpness) * primary + secondary * 0.35) * jitter, 0.92);
 
 		sdf = r - outer_r;
 		float core_r = outer_r * mix(0.46, 0.30, progress);

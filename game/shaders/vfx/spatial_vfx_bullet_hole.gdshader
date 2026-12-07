@@ -43,13 +43,13 @@ void fragment() {
 
 	// Irregular jagged comic crater + 6 radiating fracture ticks.
 	float jag = 0.07 * sin(ang * 5.0 + 1.1) + 0.05 * cos(ang * 9.0 - 0.7);
-	float crack_wave = pow(max(cos(ang * 3.0 + sin(ang * 2.0) * 0.6), 0.0), 12.0);
-	float crack_wave2 = pow(max(sin(ang * 3.5 + 1.4), 0.0), 16.0);
+	float crack_wave = pow(max(cos(ang * 3.0 + sin(ang * 2.0) * 0.6), 0.0), 10.0);
+	float crack_wave2 = pow(max(sin(ang * 3.5 + 1.4), 0.0), 14.0);
 	float cracks = max(crack_wave, crack_wave2 * 0.85);
 
-	float core_r = (0.30 + jag) * fade;
-	float rim_r = (0.48 + jag * 1.1) * fade;
-	float ink_outer_r = (0.58 + jag * 1.1 + cracks * 0.36) * fade;
+	float core_r = (0.31 + jag) * fade;
+	float rim_r = (0.49 + jag * 1.1) * fade;
+	float ink_outer_r = (0.60 + jag * 1.1 + cracks * 0.38) * fade;
 
 	if (r > ink_outer_r) {
 		discard;

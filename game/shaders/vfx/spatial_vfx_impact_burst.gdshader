@@ -61,15 +61,15 @@ void fragment() {
 	float boost = mix(1.0, emission_boost, clamp(v_color.a, 0.0, 1.0));
 
 	if (shape_id < 0.5) {
-		// 0: World spark needle — sharp ink-edged diamond streak.
-		float d = abs(p.x) * 1.8 + abs(p.y);
-		float edge = mix(0.95, 0.25, t);
+		// 0: World spark needle — bold golden ink-edged comic streak.
+		float d = abs(p.x) * 1.45 + abs(p.y);
+		float edge = mix(0.96, 0.30, t);
 		if (d > edge) {
 			discard;
 		}
-		float is_ink = step(edge - 0.24, d);
-		float is_core = 1.0 - step(edge * 0.42, d);
-		vec3 col = mix(accent, core_color * boost, is_core);
+		float is_ink = step(edge * 0.74, d);
+		float is_core = 1.0 - step(edge * 0.34, d);
+		vec3 col = mix(accent * boost, core_color * boost, is_core);
 		ALBEDO = mix(col, ink_color, is_ink);
 	} else if (shape_id < 1.5) {
 		// 1: Angular comic dust / debris chip — faceted polygon with 2-band cel fill + ink edge.
@@ -81,7 +81,7 @@ void fragment() {
 		if (r > max_r) {
 			discard;
 		}
-		float is_ink = step(max_r - 0.17, r);
+		float is_ink = step(max_r * 0.78, r);
 		// Hard top-left comic shading band on the chip.
 		float band = step(-0.1, p.y - p.x * 0.5);
 		vec3 col = mix(accent * 0.62, accent, band);
@@ -89,37 +89,37 @@ void fragment() {
 	} else if (shape_id < 2.5) {
 		// 2: Meaty damageable hit shard — bold triangular wedge with thick ink border.
 		float y_norm = clamp(UV.y, 0.0, 1.0);
-		float half_w = mix(0.75, 0.08, y_norm) * mix(1.0, 0.30, t * t);
+		float half_w = mix(0.82, 0.10, y_norm) * mix(1.0, 0.34, t * t);
 		float dx = abs(p.x);
 		if (dx > half_w || y_norm > mix(1.0, 0.45, t * t)) {
 			discard;
 		}
-		float is_ink = max(step(half_w - 0.22, dx), step(0.86, y_norm));
-		float is_core = 1.0 - step(half_w * 0.45, dx);
-		vec3 col = mix(accent, core_color * boost, is_core * (1.0 - t));
+		float is_ink = max(step(half_w * 0.72, dx), step(0.86, y_norm));
+		float is_core = 1.0 - step(half_w * 0.34, dx);
+		vec3 col = mix(accent * boost, core_color * boost, is_core * (1.0 - t * 0.8));
 		ALBEDO = mix(col, ink_color, is_ink);
 	} else if (shape_id < 3.5) {
-		// 3: Bold damageable comic starburst (7-point jagged impact star).
-		float scale_life = mix(1.0, 0.35, t * t);
-		vec2 sp = p / max(scale_life, 0.05);
+		// 3: Bold comic starburst (7-point jagged impact star), padded so ink never clips quad edges.
+		float scale_life = mix(1.0, 0.38, t * t);
+		vec2 sp = p * 1.14 / max(scale_life, 0.05);
 		float r = length(sp);
 		float ang = atan(sp.y, sp.x);
-		float spikes = pow(abs(cos(ang * 3.5)), 2.0) * 0.52 + pow(abs(sin(ang * 7.0 + seed)), 3.0) * 0.16;
-		float outer_r = 0.34 + spikes;
+		float spikes = pow(abs(cos(ang * 3.5)), 2.0) * 0.50 + pow(abs(sin(ang * 7.0 + seed)), 3.0) * 0.15;
+		float outer_r = min(0.32 + spikes, 0.90);
 		if (r > outer_r + 0.11) {
 			discard;
 		}
 		float is_ink = step(outer_r, r);
-		float is_core = 1.0 - step(outer_r * mix(0.55, 0.28, t), r);
+		float is_core = 1.0 - step(outer_r * mix(0.50, 0.25, t), r);
 		vec3 col = mix(accent * boost, core_color * boost, is_core);
 		ALBEDO = mix(col, ink_color, is_ink);
 	} else {
-		// 4: Expanding comic shock-ring (ink-outlined flat ring).
+		// 4: Expanding comic shock-ring (ink-outlined flat ring framing the outside of the starburst).
 		float r = length(p);
-		float ring_r = mix(0.24, 0.88, 1.0 - pow(1.0 - t, 2.0));
-		float ring_half = mix(0.14, 0.035, t);
+		float ring_r = mix(0.46, 0.90, 1.0 - pow(1.0 - t, 2.0));
+		float ring_half = mix(0.10, 0.035, t);
 		float dist_ring = abs(r - ring_r);
-		float ink_pad = mix(0.065, 0.03, t);
+		float ink_pad = mix(0.055, 0.030, t);
 		if (dist_ring > ring_half + ink_pad) {
 			discard;
 		}

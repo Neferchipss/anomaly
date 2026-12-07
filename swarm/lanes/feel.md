@@ -13,7 +13,7 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 |---|---|---|
 | Comic gunfire VFX shaders | `game/shaders/vfx/` | 4 procedural unshaded comic shaders (`spatial_vfx_muzzle_flash`, `_tracer`, `_impact_burst`, `_bullet_hole`) using hard cel bands and `#141012` ink outlines |
 | Pooled gunfire VFX controller | `game/vfx/gunfire/gunfire_vfx.tscn` + `gunfire_vfx.gd` (`GunfireVfx`) | Zero-allocation pooled `MultiMeshInstance3D` + lights driven by `Events.weapon_fired` / `hit_landed`; mode-distinct flashes (`pistol`, `rifle`, `volley`), tracers, world sparks/dust/craters, and Damageable starbursts/rings/shards (`#ffb21f` weakpoint, `#ff2d3a` Rage) |
-| Gunfire VFX showcase & benchmark | `game/vfx/dev/gunfire_vfx_demo.tscn` | Runs in `test_arena.tscn` with `Player` + `TargetDummy`; `-- --autoplay` cycles all 3 modes; holds 158–161 FPS (0.05 ms/frame CPU VFX) on full-auto rifle |
+| Gunfire VFX showcase & benchmark | `game/vfx/dev/gunfire_vfx_demo.tscn` | Runs in `test_arena.tscn` with `Player` + `TargetDummy`; `-- --autoplay` cycles all 3 modes; holds 103–283 FPS GPU (`3.54–9.73 ms` GPU, `0.51–0.86 ms` CPU; `0.09 ms/frame` VFX CPU) on Quadro T2000 Max-Q during full-auto rifle |
 
 ## Planned structure
 | Thing | Where |
@@ -45,3 +45,4 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 - **World-space `MultiMeshInstance3D` culling:** Pooled world-space `MultiMeshInstance3D` nodes must set an arena-wide `custom_aabb`, or particles/tracers/decals disappear whenever the node's origin leaves the camera frustum.
 - **`class_name` cache in headless tests:** On a fresh checkout before `--import`, referencing a new `class_name` directly in tests/scenes fails to parse under `--headless --script`; type via `const ScriptRef := preload("res://...")`.
 - **`screenshot_rig.gd` `input_hold` duration:** Always keep `input_hold` seconds strictly less than `settle_frames / 60.0`, otherwise `screenshot_rig.gd` advances to the next shot before releasing the action and it stays held.
+- **Short-lived VFX & spawn-frame hitches:** Any 2–3 frame VFX (34–58 ms) spawned in `_physics_process` will vanish before rendering a single frame if the next `_process(delta)` hits a frame hitch (`delta >= life`). Initialize `age = -1.0` on spawn and transition `-1.0 -> 0.0` without expiring on the first `_process` call so frame 0 always renders at full brightness. Also use `RenderingServer.viewport_set_measure_render_time()` to measure real GPU frame time instead of wall-clock `delta` when background window throttling caps present rate.

@@ -6,9 +6,11 @@ extends Node3D
 ## Interactive controls: 1 Pistol, 2 Rifle, 3 Volley, LMB Fire, R Reload.
 ## Automated proof triggers (for `screenshot_rig.tscn` `input_hold`):
 ##   - `mode_pistol`: pre-stamps wall craters, aims at wall, fires pistol on capture beat
-##   - `mode_rifle`: runs full-auto rifle burst across wall + dummy while recording real GPU FPS
+##   - `mode_rifle`: runs 3s full-auto rifle burst across wall + dummy while recording real GPU FPS
 ##   - `mode_volley`: fires an 8-pellet volley blast spanning wall + dummy
-##   - `parry`: fires a weakpoint-amber (`#ffb21f`) burst on dummy + wall impact side-by-side
+##   - `parry`: fires a wall burst + Damageable body burst + weakpoint-amber (`#ffb21f`) burst side-by-side
+##   - `grapple`: first-person view volley blast straight off the gun's `Muzzle` marker
+##   - `dash`: 20 m readability shot into the far dummy
 ##   - `-- --autoplay`: plays an 8 s scripted sequence through all three modes and quits.
 
 const GunfireVfxScript := preload("res://vfx/gunfire/gunfire_vfx.gd")
@@ -23,6 +25,13 @@ var _mode: StringName = MODE_PISTOL
 
 var _rig_mode: StringName = &""
 var _rig_ticks: int = 0
+var _hero_fired: bool = false
+var _ticks_this_render: int = 0
+var _last_render_ticks: int = 1
+var _idle_gpu_ms: PackedFloat32Array = PackedFloat32Array()
+var _idle_cpu_ms: PackedFloat32Array = PackedFloat32Array()
+var _rifle_gpu_ms: PackedFloat32Array = PackedFloat32Array()
+var _rifle_cpu_ms: PackedFloat32Array = PackedFloat32Array()
 var _rifle_accum: float = 0.0
 var _fps_samples: PackedFloat32Array = PackedFloat32Array()
 var _frame_ms_samples: PackedFloat32Array = PackedFloat32Array()
@@ -40,6 +49,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 func _ready() -> void:
 	_rng.seed = 0x73C01C
 	_vfx.set_muzzle(_muzzle)
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	# Stop player from capturing mouse during automated screenshot/autoplay runs.
 	if _autoplay or get_parent() != get_tree().root:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -62,14 +72,35 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if _rig_mode == MODE_RIFLE and delta > 0.0:
+	var batch: int = maxi(_ticks_this_render, 0)
+	if batch > 0:
+		_last_render_ticks = batch
+		_ticks_this_render = 0
+
+	var vp_rid: RID = get_viewport().get_viewport_rid()
+	var gpu_ms: float = RenderingServer.viewport_get_measured_render_time_gpu(vp_rid)
+	var cpu_ms: float = RenderingServer.viewport_get_measured_render_time_cpu(vp_rid)
+
+	if _rig_mode == &"" and gpu_ms > 0.0:
+		_idle_gpu_ms.append(gpu_ms)
+		_idle_cpu_ms.append(cpu_ms)
+	# Record real GPU/CPU render times only after the 40-tick warmup so PNG-save stalls never skew measurements.
+	if _rig_mode == MODE_RIFLE and _rig_ticks >= 40 and delta > 0.0:
 		_frame_ms_samples.append(delta * 1000.0)
+		if gpu_ms > 0.0:
+			_rifle_gpu_ms.append(gpu_ms)
+			_rifle_cpu_ms.append(cpu_ms)
 		var fps: float = float(Engine.get_frames_per_second())
 		if fps > 0.0:
 			_fps_samples.append(fps)
 
+	# Fire single-shot hero VFX inside `_process` on the exact render frame before `screenshot_rig` captures.
+	if get_parent() != get_tree().root and not _autoplay and not _hero_fired and _rig_mode != &"":
+		_maybe_fire_hero_in_process()
+
 
 func _physics_process(delta: float) -> void:
+	_ticks_this_render += 1
 	if _autoplay:
 		_step_autoplay(delta)
 		return
@@ -79,38 +110,93 @@ func _physics_process(delta: float) -> void:
 		_step_rig_triggers(delta)
 
 
+func _hero_fire_tick(settle_ticks: int) -> int:
+	# Fire on the exact render frame whose following physics batch will reach `settle_ticks`.
+	var lead: int = clampi(_last_render_ticks, 2, 8)
+	return maxi(10, settle_ticks - lead)
+
+
+func _maybe_fire_hero_in_process() -> void:
+	match _rig_mode:
+		MODE_PISTOL:
+			if _rig_ticks >= _hero_fire_tick(40):
+				_hero_fired = true
+				_emit_scripted_shot(MODE_PISTOL, Vector3(-1.42, 1.72, 10.7), false, false)
+				_update_hud("PISTOL — TIGHT STAR FLASH + WALL IMPACT")
+		MODE_RIFLE:
+			if _rig_ticks >= _hero_fire_tick(180):
+				_hero_fired = true
+				_aim_player_at(Vector3(1.45, 1.55, 10.7))
+				_emit_scripted_shot(MODE_RIFLE, Vector3(1.45, 1.55, 10.7), false, false)
+				_print_fps_report()
+				_update_rifle_hud()
+		MODE_VOLLEY:
+			if _rig_ticks >= _hero_fire_tick(40):
+				_hero_fired = true
+				_fire_volley_spread(Vector3(0.05, 1.50, 10.7))
+				_update_hud("VOLLEY — WIDE 8-SPIKE BLAST + 8 PELLETS")
+		&"closeup":
+			if _rig_ticks >= _hero_fire_tick(40):
+				_hero_fired = true
+				_emit_scripted_shot(MODE_PISTOL, Vector3(-1.25, 1.62, 10.7), false, false)
+				_emit_scripted_shot(MODE_PISTOL, Vector3(1.42, 1.05, 10.7), false, false)
+				_emit_scripted_shot(MODE_PISTOL, Vector3(1.48, 1.88, 10.7), true, false)
+				_update_hud("IMPACTS — WALL CRATERS/SPARKS vs DAMAGEABLE + WEAKPOINT")
+		&"first_person":
+			if _rig_ticks >= _hero_fire_tick(40):
+				_hero_fired = true
+				_fire_volley_spread(Vector3(0.05, 1.50, 10.7))
+				_update_hud("FIRST-PERSON — VOLLEY MUZZLE FLASH + TRACER FAN")
+		&"long_range":
+			if _rig_ticks >= _hero_fire_tick(40):
+				_hero_fired = true
+				_emit_scripted_shot(MODE_PISTOL, Vector3(0.0, 1.45, -4.0), true, false)
+				_update_hud("20m READABILITY — TRACER + WEAKPOINT HIT BURST")
+
+
+func _update_rifle_hud() -> void:
+	var gpu_ms: float = _avg_array(_rifle_gpu_ms)
+	var cpu_ms: float = _avg_array(_rifle_cpu_ms)
+	var total_render_ms: float = maxf(gpu_ms, cpu_ms)
+	var hw_fps: float = 1000.0 / maxf(total_render_ms, 0.001)
+	_update_hud("RIFLE FULL-AUTO (10/s) | %.0f FPS GPU (%.2f ms GPU, %.2f ms CPU)" % [
+		hw_fps, gpu_ms, cpu_ms
+	])
+
+
 func _step_rig_triggers(delta: float) -> void:
 	if Input.is_action_pressed(&"mode_pistol"):
 		if _rig_mode != MODE_PISTOL:
 			_rig_mode = MODE_PISTOL
 			_rig_ticks = 0
+			_hero_fired = false
 			_vfx.clear_all()
-			_aim_player_at(Vector3(-1.4, 1.65, 10.7))
+			_aim_player_at(Vector3(-1.45, 1.72, 10.7))
 			# Pre-stamp 3 crisp comic bullet holes on the wall so the capture shows both craters + live shot.
 			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.85, 1.95, 10.7), false, false)
-			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.15, 1.35, 10.7), false, false)
-			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.60, 1.45, 10.7), false, false)
-		_rig_ticks += 1
-		# Fire the live hero pistol shot right before capture settle completes.
-		if _rig_ticks == 9:
-			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.45, 1.72, 10.7), false, false)
+			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.10, 1.32, 10.7), false, false)
+			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.62, 1.42, 10.7), false, false)
 			_update_hud("PISTOL — TIGHT STAR FLASH + WALL IMPACT")
+		_rig_ticks += 1
 		return
 
 	if Input.is_action_pressed(&"mode_rifle"):
 		if _rig_mode != MODE_RIFLE:
 			_rig_mode = MODE_RIFLE
 			_rig_ticks = 0
+			_hero_fired = false
 			_rifle_accum = 0.0
 			_fps_samples.clear()
 			_frame_ms_samples.clear()
+			_rifle_gpu_ms.clear()
+			_rifle_cpu_ms.clear()
 			_vfx.clear_all()
 			_gun.call(&"set_mode", MODE_RIFLE)
 		_rig_ticks += 1
-		# Sweep full-auto rifle (10 shots/s) from wall across TargetDummy to stress pools & measure FPS.
-		var sweep_t: float = clampf(float(_rig_ticks) / 58.0, 0.0, 1.0)
+		# Sweep full-auto rifle (10 shots/s) from wall across TargetDummy over 3s to stress pools & measure GPU FPS.
+		var sweep_t: float = clampf(float(_rig_ticks) / 168.0, 0.0, 1.0)
 		var target_x: float = lerpf(-1.85, 1.48, sweep_t)
-		var target_y: float = 1.45 + sin(float(_rig_ticks) * 0.25) * 0.24
+		var target_y: float = 1.45 + sin(float(_rig_ticks) * 0.14) * 0.28
 		var aim_pt := Vector3(target_x, target_y, 10.7)
 		_aim_player_at(aim_pt)
 		_rifle_accum += delta
@@ -118,55 +204,56 @@ func _step_rig_triggers(delta: float) -> void:
 		while _rifle_accum >= period:
 			_rifle_accum -= period
 			_emit_scripted_shot(MODE_RIFLE, aim_pt, false, false)
-		if _rig_ticks == 59:
-			_emit_scripted_shot(MODE_RIFLE, Vector3(1.45, 1.55, 10.7), false, false)
-			_print_fps_report()
-		var avg_ms: float = _avg_frame_ms()
-		_update_hud("RIFLE FULL-AUTO (10/s) | %.0f FPS (%.2f ms)" % [_avg_fps(), avg_ms])
+		_update_rifle_hud()
 		return
 
 	if Input.is_action_pressed(&"mode_volley"):
 		if _rig_mode != MODE_VOLLEY:
 			_rig_mode = MODE_VOLLEY
 			_rig_ticks = 0
+			_hero_fired = false
 			_vfx.clear_all()
 			_aim_player_at(Vector3(0.05, 1.50, 10.7))
-		_rig_ticks += 1
-		if _rig_ticks == 9:
-			_fire_volley_spread(Vector3(0.05, 1.50, 10.7))
 			_update_hud("VOLLEY — WIDE 8-SPIKE BLAST + 8 PELLETS")
+		_rig_ticks += 1
 		return
 
 	if Input.is_action_pressed(&"parry"):
 		if _rig_mode != &"closeup":
 			_rig_mode = &"closeup"
 			_rig_ticks = 0
+			_hero_fired = false
 			_vfx.clear_all()
 			_aim_player_at(Vector3(0.0, 1.55, 10.7))
 			# Stamp a tight cluster of comic bullet holes on the wall.
-			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.35, 1.85, 10.7), false, false)
-			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.10, 1.55, 10.7), false, false)
-			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.55, 1.38, 10.7), false, false)
-			_emit_scripted_shot(MODE_PISTOL, Vector3(-0.95, 1.78, 10.7), false, false)
-		_rig_ticks += 1
-		if _rig_ticks == 9:
-			# Live wall spark burst + Damageable body burst + weakpoint amber burst simultaneously.
-			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.25, 1.62, 10.7), false, false)
-			_emit_scripted_shot(MODE_PISTOL, Vector3(1.42, 1.15, 10.7), false, false)
-			_emit_scripted_shot(MODE_PISTOL, Vector3(1.52, 1.85, 10.7), true, false)
+			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.35, 1.92, 10.7), false, false)
+			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.05, 1.48, 10.7), false, false)
+			_emit_scripted_shot(MODE_PISTOL, Vector3(-1.58, 1.32, 10.7), false, false)
+			_emit_scripted_shot(MODE_PISTOL, Vector3(-0.92, 1.82, 10.7), false, false)
 			_update_hud("IMPACTS — WALL CRATERS/SPARKS vs DAMAGEABLE + WEAKPOINT")
+		_rig_ticks += 1
+		return
+
+	if Input.is_action_pressed(&"grapple"):
+		if _rig_mode != &"first_person":
+			_rig_mode = &"first_person"
+			_rig_ticks = 0
+			_hero_fired = false
+			_vfx.clear_all()
+			_aim_player_at(Vector3(0.05, 1.50, 10.7))
+			_update_hud("FIRST-PERSON — VOLLEY MUZZLE FLASH + TRACER FAN")
+		_rig_ticks += 1
 		return
 
 	if Input.is_action_pressed(&"dash"):
 		if _rig_mode != &"long_range":
 			_rig_mode = &"long_range"
 			_rig_ticks = 0
+			_hero_fired = false
 			_vfx.clear_all()
 			_aim_player_at(Vector3(0.0, 1.45, -4.0))
-		_rig_ticks += 1
-		if _rig_ticks == 9:
-			_emit_scripted_shot(MODE_PISTOL, Vector3(0.0, 1.45, -4.0), true, false)
 			_update_hud("20m READABILITY — TRACER + WEAKPOINT HIT BURST")
+		_rig_ticks += 1
 		return
 
 	_rig_mode = &""
@@ -280,14 +367,20 @@ func _raycast_and_emit_hit(
 		target.call(&"apply_damage", damage, _player)
 
 
+func _avg_array(arr: PackedFloat32Array) -> float:
+	if arr.is_empty():
+		return 0.0
+	var s: float = 0.0
+	for v: float in arr:
+		s += v
+	return s / float(arr.size())
+
+
 func _avg_frame_ms() -> float:
 	if _frame_ms_samples.is_empty():
 		var fps: float = maxf(float(Engine.get_frames_per_second()), 1.0)
 		return 1000.0 / fps
-	var sum_ms: float = 0.0
-	for ms: float in _frame_ms_samples:
-		sum_ms += ms
-	return sum_ms / float(_frame_ms_samples.size())
+	return _avg_array(_frame_ms_samples)
 
 
 func _avg_fps() -> float:
