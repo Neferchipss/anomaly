@@ -37,6 +37,7 @@ const PARAMS_FLOAT_COUNT := 40
 @export_range(10.0, 400.0, 1.0) var fog_fade_end_m: float = 160.0
 
 var _rd: RenderingDevice = null
+var _init_attempted: bool = false
 var _shader: RID = RID()
 var _pipeline: RID = RID()
 var _sampler: RID = RID()
@@ -48,7 +49,6 @@ func _init() -> void:
 	needs_normal_roughness = true
 	access_resolved_color = true
 	access_resolved_depth = true
-	RenderingServer.call_on_render_thread(_initialize_compute)
 
 
 func _notification(what: int) -> void:
@@ -57,16 +57,19 @@ func _notification(what: int) -> void:
 
 
 func _initialize_compute() -> void:
+	_init_attempted = true
 	_rd = RenderingServer.get_rendering_device()
 	if _rd == null:
 		return
 
-	var shader_file: RDShaderFile = load(SHADER_PATH) as RDShaderFile
-	if shader_file == null:
-		push_error("CompositorComicOutline: failed to load %s" % SHADER_PATH)
+	var source_text: String = FileAccess.get_file_as_string(SHADER_PATH)
+	if source_text.is_empty():
+		push_error("CompositorComicOutline: failed to read %s" % SHADER_PATH)
 		return
 
-	var spirv: RDShaderSPIRV = shader_file.get_spirv()
+	var shader_source: RDShaderSource = RDShaderSource.new()
+	shader_source.source_compute = source_text.replace("#[compute]\n", "").replace("#[compute]\r\n", "")
+	var spirv: RDShaderSPIRV = _rd.shader_compile_spirv_from_source(shader_source)
 	if spirv == null or not spirv.compile_error_compute.is_empty():
 		push_error("CompositorComicOutline: SPIR-V error: %s" % (spirv.compile_error_compute if spirv else "null"))
 		return
@@ -112,6 +115,8 @@ func _render_callback(p_effect_callback_type: int, p_render_data: RenderData) ->
 		return
 	if p_effect_callback_type != EFFECT_CALLBACK_TYPE_POST_OPAQUE:
 		return
+	if not _init_attempted:
+		_initialize_compute()
 	if _rd == null or not _pipeline.is_valid() or not _params_buffer.is_valid():
 		return
 
@@ -141,7 +146,7 @@ func _render_callback(p_effect_callback_type: int, p_render_data: RenderData) ->
 		if not color_image.is_valid() or not depth_image.is_valid() or not normal_image.is_valid():
 			continue
 
-		var inv_proj: Projection = render_scene_data.get_cam_projection(view).inverse()
+		var inv_proj: Projection = render_scene_data.get_view_projection(view).inverse()
 		var params_data: PackedFloat32Array = _pack_params(inv_proj, ink_lin, fog_lin, size)
 		var params_bytes: PackedByteArray = params_data.to_byte_array()
 		_rd.buffer_update(_params_buffer, 0, params_bytes.size(), params_bytes)
