@@ -14,7 +14,7 @@
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
 //   node scripts/agent-tools.mjs infeasible   outcome:infeasible + status:blocked with .swarm/infeasible.md (swarm/GROWTH.md S1)
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 const cwd = process.cwd();
@@ -72,8 +72,16 @@ switch (cmd) {
     break;
   case 'test': {
     if (!existsSync(join(cwd, 'game/tests/run_all.gd'))) { console.log('no game/tests/run_all.gd yet: nothing to run'); break; }
-    const out = run('godot', ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { allowFail: true });
-    console.log(out ?? 'tests FAILED (see output above)');
+    const godotBin = process.platform === 'win32' && spawnSync('godot_console', ['--version'], { stdio: 'ignore' }).status === 0 ? 'godot_console' : 'godot';
+    // Register any new class_name scripts before running tests so fresh worktrees don't fail with parse errors.
+    spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 180_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = (res.stdout || '').trim();
+    const err = (res.stderr || '').trim();
+    if (out) console.log(out);
+    if (err) console.error(err);
+    if (res.error?.code === 'ETIMEDOUT' || res.signal) die('tests TIMED OUT after 180 s (check for unhandled await or infinite loop)');
+    if (res.status !== 0) die(`tests FAILED (exit ${res.status})`);
     break;
   }
   case 'capture': {
