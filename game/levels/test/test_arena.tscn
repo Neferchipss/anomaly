@@ -1,4 +1,6 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
 
 [sub_resource type="StandardMaterial3D" id="ground"]
 albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
@@ -65,6 +67,8 @@ ambient_light_energy = 0.55
 [node name="Cover" type="Node3D" parent="."]
 
 [node name="TargetSpots" type="Node3D" parent="."]
+
+[node name="GrapplePoints" type="Node3D" parent="."]
 
 [node name="Floor" type="CSGBox3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -264,6 +268,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4, -10)
 
 [node name="Target6" type="Marker3D" parent="TargetSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -10)
+
+[node name="GrappleHighVantage" parent="GrapplePoints" instance=ExtResource("1_grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8.2, -2)
+
+[node name="GrappleMidSwing" parent="GrapplePoints" instance=ExtResource("1_grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 4.4, 4.5)
+
+[node name="GrappleFarPlatform" parent="GrapplePoints" instance=ExtResource("1_grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 6.6, -5.8)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
