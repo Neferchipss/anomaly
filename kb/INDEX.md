@@ -32,7 +32,7 @@ Notes in `research/`, one per `type:research` task, named `<issue-number>-<topic
 
 | Note | Question |
 |---|---|
-| _(none yet)_ | |
+| [10-comic-shader](research/10-comic-shader.md) | Best comic-book shading references and Godot 4.6 Forward+ implementation plan (outlines, 3-band lighting, halftones, art-bible starting values, risks) |
 
 ## Skills — procedures you run (in `.claude/skills/`)
 | Skill | Use it for |

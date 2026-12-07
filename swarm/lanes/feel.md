@@ -36,4 +36,7 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 - `event-bus` (hits, weakpoint hits, Rage, deaths: effects react to signals), `tuning` (effect strengths).
 
 ## Gotchas
-- _(add what you learn here, in the same PR)_
+- **Godot 4.6 Forward+ outlines (`CompositorEffect`):** Run screen-space Depth + Normal outlines at `EFFECT_CALLBACK_TYPE_POST_OPAQUE` (before transparent VFX and pre-tonemap glow) with `needs_normal_roughness = true` and unpack normals via `normal_roughness_compatibility()`; always include a Roystan `(1 - N·V)` grazing-angle bias on depth edges and fade inner normal creases by `15–35 m` so 20 m silhouettes stay clean (`kb/research/10-comic-shader.md`).
+- **Multi-light `light()` shadow tinting:** `light()` loops per light — use `ambient_light_disabled` and apply the zone shadow tint floor once instead of adding it on every light call, or local lights wash out shadows.
+- **Halftones & AA:** Never enable TAA with 45° screen-space halftones (causes ghosting/smearing on fast FPS turns); use SMAA 1x (Godot 4.5+) or MSAA 2x with resolved compositor buffers, and fade halftone dots past `20–35 m`.
+- **Godot 4.5+ stencil outlines:** Do not manually edit `Material.next_pass` on materials using `STENCIL_MODE_OUTLINE` (it gets overwritten); use `GeometryInstance3D.material_overlay` or custom `stencil_mode` shaders for selective gameplay-tell rims (e.g., `#36f0ff` parry outlines).

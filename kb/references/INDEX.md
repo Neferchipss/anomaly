@@ -5,4 +5,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 
 | Topic | Breakdown | References (games) | Used by |
 |---|---|---|---|
-| _(empty: the first visual tasks fill it)_ | | | |
+| Comic-book / ink shading | [comic-shading.md](comic-shading.md) | Forgive Me Father 2, Hi-Fi RUSH, Borderlands 3, Sable, MadWorld, Guilty Gear Xrd | #10 |
