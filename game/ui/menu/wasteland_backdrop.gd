@@ -15,8 +15,8 @@ const COL_CRIMSON := Color("793d3d")
 const COL_SLATE := Color("505358")
 const COL_CREAM := Color("d2bb8d")
 
-const BASE_CAM_POS := Vector3(-2.5, 4.2, 18.0)
-const BASE_LOOK_AT := Vector3(5.5, 4.8, -22.0)
+const BASE_CAM_POS := Vector3(-2.0, 4.4, 18.5)
+const BASE_LOOK_AT := Vector3(7.0, 7.2, -24.0)
 const DRIFT_SPEED := 0.24
 const DRIFT_AMPLITUDE := Vector3(0.55, 0.18, 0.25)
 
@@ -65,12 +65,12 @@ func _build_world() -> void:
 	if _props_root == null:
 		return
 	var mat_sand: StandardMaterial3D = _make_comic_mat(COL_SAND, 0.0)
-	var mat_tan: StandardMaterial3D = _make_comic_mat(COL_TAN, 0.16)
-	var mat_rust: StandardMaterial3D = _make_comic_mat(COL_RUST, 0.14)
-	var mat_slate: StandardMaterial3D = _make_comic_mat(COL_SLATE, 0.14)
-	var mat_wreck: StandardMaterial3D = _make_comic_mat(COL_MAROON, 0.24)
-	var mat_wreck_plate: StandardMaterial3D = _make_comic_mat(COL_CHARCOAL, 0.20)
-	var mat_wreck_accent: StandardMaterial3D = _make_comic_mat(COL_CRIMSON, 0.18)
+	var mat_tan: StandardMaterial3D = _make_comic_mat(COL_TAN, 0.0)
+	var mat_rust: StandardMaterial3D = _make_comic_mat(COL_RUST, 0.0)
+	var mat_slate: StandardMaterial3D = _make_comic_mat(COL_SLATE, 0.0)
+	var mat_wreck: StandardMaterial3D = _make_comic_mat(COL_MAROON, 0.16)
+	var mat_wreck_plate: StandardMaterial3D = _make_comic_mat(COL_CHARCOAL, 0.14)
+	var mat_wreck_accent: StandardMaterial3D = _make_comic_mat(COL_CRIMSON, 0.14)
 	var mat_cable: StandardMaterial3D = _make_unshaded_mat(COL_INK)
 	var mat_dust: StandardMaterial3D = _make_unshaded_mat(COL_CREAM)
 
@@ -122,19 +122,19 @@ func _build_world() -> void:
 		_add_strut_to(wreck, "LegLower_%d" % idx, k_pos, f_pos, thick * 0.78, mat_wreck_plate)
 		_add_box_to(wreck, "LegJoint_%d" % idx, k_pos, Vector3.ONE * (thick * 1.45), Vector3(12.0, 20.0, -8.0), mat_wreck_accent)
 
-	# Midground scrap outpost towers, girders & foreground wasteland cover.
-	_add_box("OutpostTowerR", Vector3(20.0, 5.2, -13.0), Vector3(4.2, 10.4, 4.2), Vector3(0.0, -14.0, 4.0), mat_rust)
-	_add_box("OutpostRoofR", Vector3(20.4, 10.6, -13.0), Vector3(6.2, 0.8, 5.4), Vector3(0.0, -14.0, -8.0), mat_slate)
+	# Midground scrap outpost towers, girders & foreground wasteland cover (framing right & left edges).
+	_add_box("OutpostTowerR", Vector3(26.5, 4.8, -14.0), Vector3(4.0, 9.6, 4.0), Vector3(0.0, -18.0, 5.0), mat_rust)
+	_add_box("OutpostRoofR", Vector3(26.9, 9.8, -14.0), Vector3(6.0, 0.8, 5.2), Vector3(0.0, -18.0, -8.0), mat_slate)
 	_add_box("ScrapPylonMid", Vector3(-1.5, 3.8, -11.5), Vector3(1.2, 8.0, 1.2), Vector3(3.0, 10.0, -9.0), mat_rust)
 	_add_box("ScrapCrossbar", Vector3(-2.1, 7.1, -11.5), Vector3(4.8, 0.55, 0.65), Vector3(0.0, 10.0, -9.0), mat_slate)
-	_add_box("ForeCoverRight", Vector3(9.5, 1.1, 5.5), Vector3(4.4, 2.2, 1.4), Vector3(0.0, -24.0, 2.0), mat_slate)
-	_add_box("ForeScrapBeam", Vector3(13.2, 1.8, 7.8), Vector3(0.7, 5.2, 0.7), Vector3(18.0, -16.0, -26.0), mat_rust)
-	_add_box("ForeSlabMid", Vector3(2.2, 0.65, 6.2), Vector3(3.4, 1.3, 1.1), Vector3(0.0, 14.0, -3.0), mat_tan)
+	_add_box("ForeCoverRight", Vector3(12.8, 1.0, 6.0), Vector3(4.2, 2.0, 1.3), Vector3(0.0, -24.0, 2.0), mat_slate)
+	_add_box("ForeScrapBeam", Vector3(16.0, 1.8, 8.0), Vector3(0.65, 5.0, 0.65), Vector3(18.0, -16.0, -26.0), mat_rust)
+	_add_box("ForeSlabMid", Vector3(3.0, 0.55, 6.8), Vector3(3.2, 1.1, 1.0), Vector3(0.0, 14.0, -3.0), mat_tan)
 	_add_box("ForeRubbleL", Vector3(-6.5, 1.4, 4.0), Vector3(4.0, 2.8, 2.4), Vector3(0.0, 22.0, 5.0), mat_wreck_plate)
 
 	# Sweeping ink cables strung between foreground pylon, outpost tower, and wreck.
-	_add_cable("Cable1", Vector3(-2.1, 7.1, -11.5), Vector3(20.0, 9.8, -13.0), 1.8, mat_cable)
-	_add_cable("Cable2", Vector3(20.0, 9.6, -13.0), Vector3(13.5, 14.0, -40.0), 3.4, mat_cable)
+	_add_cable("Cable1", Vector3(-2.1, 7.1, -11.5), Vector3(26.2, 9.0, -14.0), 2.1, mat_cable)
+	_add_cable("Cable2", Vector3(26.2, 8.8, -14.0), Vector3(13.5, 14.0, -40.0), 3.4, mat_cable)
 	_add_cable("Cable3", Vector3(-1.5, 6.5, -11.5), Vector3(-14.0, 3.0, -8.0), 1.4, mat_cable)
 
 	# Drifting backlit wasteland dust specks (flat unshaded comic chips).

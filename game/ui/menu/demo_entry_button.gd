@@ -31,7 +31,7 @@ var _is_highlighted: bool = false
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	custom_minimum_size = Vector2(0.0, 82.0)
+	custom_minimum_size = Vector2(0.0, 74.0)
 
 	_build_styles()
 	_build_contents()

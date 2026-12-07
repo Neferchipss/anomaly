@@ -160,6 +160,8 @@ func open_demos() -> void:
 	_active_subpanel = Subpanel.DEMOS
 	_demos_panel.visible = true
 	_options_panel.visible = false
+	if _caption_label != null:
+		_caption_label.text = CAPTION_BY_BUTTON.get(&"DemosButton", "")
 	_wire_demos_focus()
 	if not _demo_buttons.is_empty():
 		_demo_buttons[0].grab_focus()
@@ -172,6 +174,8 @@ func open_options() -> void:
 	_active_subpanel = Subpanel.OPTIONS
 	_demos_panel.visible = false
 	_options_panel.visible = true
+	if _caption_label != null:
+		_caption_label.text = CAPTION_BY_BUTTON.get(&"OptionsButton", "")
 	_sync_options_from_tune()
 	_wire_options_focus()
 	_sens_slider.grab_focus()
@@ -355,25 +359,28 @@ func _style_sliders() -> void:
 	var grabber_hi: ImageTexture = _make_grabber_texture(COL_RAGE_RED, COL_INK)
 
 	var slider_rows: Array[Array] = [
-		[_sens_slider, _sens_row],
-		[_fov_slider, _fov_row],
-		[_stick_slider, _stick_row],
+		[_sens_slider, _sens_row, _sens_value_label],
+		[_fov_slider, _fov_row, _fov_value_label],
+		[_stick_slider, _stick_row, _stick_value_label],
 	]
 	for pair: Array in slider_rows:
 		var slider: HSlider = pair[0] as HSlider
 		var row: PanelContainer = pair[1] as PanelContainer
+		var val_label: Label = pair[2] as Label
 		slider.add_theme_stylebox_override("slider", track)
 		slider.add_theme_stylebox_override("grabber_area", fill_idle)
 		slider.add_theme_stylebox_override("grabber_area_highlight", fill_hi)
 		slider.add_theme_icon_override("grabber", grabber_idle)
 		slider.add_theme_icon_override("grabber_highlight", grabber_hi)
 		slider.mouse_entered.connect(slider.grab_focus)
+		var val_settings: LabelSettings = val_label.label_settings.duplicate() as LabelSettings
+		val_label.label_settings = val_settings
 		var base_style: StyleBox = row.get_theme_stylebox("panel")
 		if base_style is StyleBoxFlat:
 			var row_style: StyleBoxFlat = (base_style as StyleBoxFlat).duplicate() as StyleBoxFlat
 			row.add_theme_stylebox_override("panel", row_style)
-			slider.focus_entered.connect(_on_option_row_focus.bind(row_style, true))
-			slider.focus_exited.connect(_on_option_row_focus.bind(row_style, false))
+			slider.focus_entered.connect(_on_option_row_focus.bind(row_style, val_settings, true))
+			slider.focus_exited.connect(_on_option_row_focus.bind(row_style, val_settings, false))
 
 
 func _make_grabber_texture(fill: Color, border: Color) -> ImageTexture:
@@ -487,7 +494,8 @@ func _on_stick_slider_changed(value: float) -> void:
 	set_stick_look_speed(value)
 
 
-func _on_option_row_focus(row_style: StyleBoxFlat, focused: bool) -> void:
+func _on_option_row_focus(row_style: StyleBoxFlat, val_settings: LabelSettings, focused: bool) -> void:
 	row_style.border_color = COL_RAGE_RED if focused else COL_INK
 	row_style.set_border_width_all(4 if focused else 3)
 	row_style.bg_color = Color("3a161ff5") if focused else Color("312b2deb")
+	val_settings.font_color = COL_CREAM if focused else COL_SUNSET

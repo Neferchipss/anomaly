@@ -29,9 +29,9 @@ Used by: #128
 - **ULTRAKILL clean FPS hierarchy** → 4 primary actions (**PLAY**, **DEMOS / ARENAS**, **OPTIONS**, **QUIT**) with instant keyboard/mouse/gamepad navigation and scannable arena cards with zone tags and descriptions.
 
 ## Checklist (a PR passes when all are true)
-- [ ] `res://ui/menu/main_menu.tscn` opens on the bold **ANOMALY** masthead over a live/styled wasteland backdrop with the colossal wreck silhouette clearly readable at 1280×720
-- [ ] Primary menu buttons (**Play**, **Demos / Arenas**, **Options**, **Quit**) are fully navigable via keyboard, mouse, and gamepad with `#ff2d3a` signal-red active focus
-- [ ] **Demos / Arenas** subpanel lists existing playable test scenes cleanly with one-click/confirm launch and Back (`Esc`/B) return
-- [ ] **Options** subpanel edits Mouse Sensitivity and Vertical FOV synced live to `Tune.data` (`player_mouse_sensitivity_deg`, `player_fov_deg`) with Reset Defaults
-- [ ] Palette strictly obeys `kb/art-bible.md` (`#141012` ink, warm ochre/burnt-orange/teal sky, `#ff2d3a` active focus; no soft PBR blur or off-palette decoration)
-- [ ] Layout scales cleanly from 1280×720 (and up to 2560×1440) with zero clipped or overlapping elements
+- [x] `res://ui/menu/main_menu.tscn` opens on the bold **ANOMALY** masthead over a live/styled wasteland backdrop with the colossal wreck silhouette clearly readable at 1280×720
+- [x] Primary menu buttons (**Play**, **Demos / Arenas**, **Options**, **Quit**) are fully navigable via keyboard, mouse, and gamepad with `#ff2d3a` signal-red active focus
+- [x] **Demos / Arenas** subpanel lists existing playable test scenes cleanly with one-click/confirm launch and Back (`Esc`/B) return
+- [x] **Options** subpanel edits Mouse Sensitivity and Vertical FOV synced live to `Tune.data` (`player_mouse_sensitivity_deg`, `player_fov_deg`) with Reset Defaults
+- [x] Palette strictly obeys `kb/art-bible.md` (`#141012` ink, warm ochre/burnt-orange/teal sky, `#ff2d3a` active focus; no soft PBR blur or off-palette decoration)
+- [x] Layout scales cleanly from 1280×720 (and up to 2560×1440) with zero clipped or overlapping elements
