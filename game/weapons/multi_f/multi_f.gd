@@ -100,6 +100,28 @@ func reserve(mode: StringName) -> int:
 	return _ammo[mode].reserve
 
 
+## `-1` is infinite (or unknown mode).
+func reserve_max(mode: StringName) -> int:
+	var weapon_mode: WeaponMode = _find_mode(mode)
+	return weapon_mode.reserve_max() if weapon_mode != null else -1
+
+
+## Adds up to `amount` rounds into `mode`'s reserve, clamped at `reserve_max`.
+## Returns false, changing nothing, when `amount <= 0`, reserve is infinite, or already full.
+func add_reserve(mode: StringName, amount: int) -> bool:
+	if amount <= 0 or not _ammo.has(mode):
+		return false
+	var cap: int = reserve_max(mode)
+	if cap < 0:
+		return false
+	var ammo: Ammo = _ammo[mode]
+	if ammo.reserve >= cap:
+		return false
+	ammo.reserve = mini(ammo.reserve + amount, cap)
+	Events.ammo_changed.emit(mode, ammo.in_mag, ammo.reserve)
+	return true
+
+
 func is_switching() -> bool:
 	return _switch_left > 0.0
 
@@ -173,6 +195,13 @@ func _handle_mode_input() -> void:
 			cycle_mode(1)
 		elif Input.is_action_just_pressed(&"mode_prev"):
 			cycle_mode(-1)
+
+
+func _find_mode(id: StringName) -> WeaponMode:
+	for mode: WeaponMode in modes:
+		if mode.id == id:
+			return mode
+	return null
 
 
 func _equip(mode: WeaponMode, delay_s: float) -> void:

@@ -27,6 +27,9 @@ extends Resource
 @export_group("Pickups")
 @export_range(0.0, 1000.0, 1.0) var health_small_heal: float = 15.0
 @export_range(0.0, 1000.0, 1.0) var health_large_heal: float = 50.0
+@export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
+@export_range(1, 500, 1) var pickup_volley_ammo: int = 6
+@export_range(1, 20, 1) var pickup_satchel_amount: int = 1
 
 @export_group("Dev")
 @export_range(0.0, 1000.0, 1.0) var dev_hazard_dps: float = 10.0
