@@ -63,3 +63,37 @@ extends Resource
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
+
+@export_group("Enemies")
+## Fallback max health when an enemy scene leaves `max_health` at 0.
+@export_range(1.0, 10000.0, 1.0) var enemy_default_health: float = 60.0
+## D-001 shared attack token cap: max simultaneous melee attackers.
+@export_range(1, 16, 1) var enemy_attack_tokens_melee: int = 2
+## D-001 shared attack token cap: max simultaneous ranged attackers.
+@export_range(1, 16, 1) var enemy_attack_tokens_ranged: int = 1
+## D-001 rule: block enemies from starting attacks while off-screen.
+@export var enemy_attack_require_onscreen: bool = true
+## Safety timeout (seconds) before a stale held attack token is reclaimed.
+@export_range(0.5, 30.0, 0.1) var enemy_token_max_hold_s: float = 4.0
+## Default stagger duration (seconds) when parried or stunned.
+@export_range(0.1, 10.0, 0.05) var enemy_stagger_default_s: float = 1.5
+## Default extra weakpoint multiplier while staggered (`2.5 * 2.0 = 5.0x` total).
+@export_range(1.0, 5.0, 0.1) var enemy_stagger_weakpoint_mult: float = 2.0
+## Duration (seconds) of the amber `#ffb21f` weakpoint hit flash.
+@export_range(0.02, 1.0, 0.01) var enemy_weakpoint_flash_s: float = 0.14
+## Duration (seconds) of the body hit flash.
+@export_range(0.02, 1.0, 0.01) var enemy_body_flash_s: float = 0.08
+## Default lead duration (seconds) for the cyan `#36f0ff` parry tell.
+@export_range(0.1, 3.0, 0.05) var enemy_parry_tell_lead_s: float = 0.45
+## Pulse rate (Hz) of the cyan parry tell glow and glint.
+@export_range(1.0, 30.0, 0.5) var enemy_parry_tell_pulse_hz: float = 14.0
+## Gravity applied to enemies launched by knockback.
+@export_range(1.0, 100.0, 0.5) var enemy_knockback_gravity_mps2: float = 28.0
+## Horizontal ground deceleration (m/s^2) bleeding off knockback velocity.
+@export_range(1.0, 100.0, 0.5) var enemy_knockback_friction_mps2: float = 24.0
+## Minimum upward direction component when an explosion knocks back a grounded enemy.
+@export_range(0.0, 1.0, 0.05) var enemy_explosion_upward_bias: float = 0.35
+## Minimum impulse multiplier at the outer edge of an explosion's radius.
+@export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
+## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
+@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
