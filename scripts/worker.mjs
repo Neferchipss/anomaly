@@ -205,7 +205,7 @@ const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your 
 - \`node scripts/agent-tools.mjs block\`: blocked, with .swarm/blocked.md (a **Blocked:** line)
 - \`node scripts/agent-tools.mjs infeasible\`: can't be done, with .swarm/infeasible.md (**Infeasible / Evidence / Closest possible**)`;
 const TOOLS_ONLY = (issue) => `# Your commands (the ONLY ones you can run)
-You cannot run any other shell command: it will be refused and end your session. Type these exactly, nothing added:
+You cannot run any other shell command: it will be refused and end your session. **Only read and write files inside your checkout** (your working directory): opening anything outside it (e.g. ~/.gemini/skills, other folders) is refused and also ends your session. The skills you need are in the repo under \`.claude/skills/\`. Type these exactly, nothing added:
 ${TOOL_LIST}
 Write the input files in .swarm/ (they are never committed), then run the command. Branch, commits, pushes, labels and the PR are done for you by these tools; don't try git or gh yourself.`;
 const TOOLS_OPTIONAL = `# Shortcuts (optional for you)
@@ -230,6 +230,7 @@ ${(issue.body || '').trim()}
 ${agentCfg.tools_mode === 'agent-tools' ? TOOLS_ONLY(issue) : TOOLS_OPTIONAL}
 
 # How to work (all of it is in the repo; read before starting)
+The Contracts thread (#5, signal/field/action names you must use exactly) and the Decisions thread are copied into \`.swarm/contracts.md\` and \`.swarm/decisions.md\`: read them instead of the issues.
 1. ${rules}, then swarm/PROTOCOL.md and swarm/GROWTH.md. ${type === 'council' ? 'This is a council task: read swarm/COUNCIL.md and the brief in design/decisions/.' : `Then kb/INDEX.md${lane ? ` and swarm/lanes/${lane}.md` : ''}.`}
 2. Post your status comment on #${issue.number} (format in PROTOCOL → Status comment) with your Plan, and keep its **Now:** line current.
 3. Push your branch after every finished Plan step.
@@ -244,6 +245,12 @@ Session limits: about ${cfg.task_timeout_minutes} minutes for this task. If you 
 }
 
 // ---------- running the agent ----------
+// the agent process tree dies with the runner: a crash must never leave an orphan agent working in the checkout
+let currentChild = null;
+function killTree(child) { if (!child || child.exitCode !== null) return; if (IS_WIN) run('taskkill', ['/pid', String(child.pid), '/T', '/F'], { allowFail: true }); else child.kill('SIGTERM'); }
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { killTree(currentChild); process.exit(130); });
+process.on('exit', () => killTree(currentChild));
+process.on('uncaughtException', (e) => { console.error(e); killTree(currentChild); process.exit(1); });
 function runAgent(prompt, issue, attempt) {
   return new Promise((resolveP) => {
     const logFile = join(logs, `${issue.number}-${attempt}.log`);
@@ -265,6 +272,7 @@ function runAgent(prompt, issue, attempt) {
     const child = IS_WIN
       ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', [agentCfg.command, ...args].map(qWin).join(' ')], { cwd: wt, env, windowsVerbatimArguments: true })
       : spawn(agentCfg.command, args, { cwd: wt, env });
+    currentChild = child;
     let tail = '', head = '';
     const onData = (b) => { const s = b.toString(); appendFileSync(logFile, s); tail = (tail + s).slice(-20000); if (head.length < 8000) head += s; };
     child.stdout.on('data', onData); child.stderr.on('data', onData);
@@ -273,8 +281,8 @@ function runAgent(prompt, issue, attempt) {
       appendFileSync(logFile, `\n# runner: timeout after ${cfg.task_timeout_minutes} min\n`);
       if (IS_WIN) run('taskkill', ['/pid', String(child.pid), '/T', '/F'], { allowFail: true }); else child.kill('SIGTERM');
     }, cfg.task_timeout_minutes * MIN);
-    child.on('close', (code) => { clearTimeout(timer); resolveP({ code, tail, head, logFile }); });
-    child.on('error', (e) => { clearTimeout(timer); resolveP({ code: -1, tail: String(e), logFile }); });
+    child.on('close', (code) => { clearTimeout(timer); currentChild = null; resolveP({ code, tail, head, logFile }); });
+    child.on('error', (e) => { clearTimeout(timer); currentChild = null; resolveP({ code: -1, tail: String(e), logFile }); });
   });
 }
 
@@ -300,6 +308,8 @@ function finish(issue, started, result, attempt) {
   gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body',
     `<!-- swarm:metrics worker=${ME} model=${MODEL} model_id=${MODEL_ID || 'unknown'} attempt=${attempt} minutes=${minutes} outcome=${outcome} quota_hits=${quotaHit ? 1 : 0} exit=${result.code} -->\n_Runner: attempt ${attempt}, ${minutes} min, ${outcome}._\n${SIGN}`], { allowFail: true });
   log(`#${issue.number} → ${outcome} after ${minutes} min${quotaHit ? ' (usage limit)' : ''}. Log: ${result.logFile}`);
+  // let go of the task branch: git allows a branch in only one worktree, and another worker may take this task next
+  if (outcome !== 'paused') git(wt, ['checkout', '-q', '--detach'], { allowFail: true });
   return { outcome, quotaHit };
 }
 
@@ -397,6 +407,20 @@ async function main() {
     const slug = task.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'task';
     mkdirSync(join(wt, '.swarm'), { recursive: true });
     writeFileSync(join(wt, '.swarm', 'task.json'), JSON.stringify({ issue: task.number, title: task.title, branch: branch || `task/${task.number}-${slug}`, worker: ME, model: MODEL_LABEL, repo: REPO }, null, 2));
+    // the shared threads, readable offline: Antigravity workers can't call gh, so they'd never see a contract
+    for (const [label, file, title] of [['swarm:contracts', 'contracts.md', 'Contracts'], ['swarm:decisions', 'decisions.md', 'Decisions']]) {
+      try {
+        const th = ghJson(['issue', 'list', '--repo', REPO, '--label', label, '--state', 'open', '--json', 'number,body', '--limit', '1'])?.[0];
+        if (!th) continue;
+        const cs = ghJson(['api', `repos/${REPO}/issues/${th.number}/comments`, '--paginate']) || [];
+        writeFileSync(join(wt, '.swarm', file), `# ${title} (issue #${th.number}, copied by the runner at ${new Date().toISOString()})
+
+${th.body || ''}
+
+${cs.map((c) => c.body).join('\n\n---\n\n')}
+`);
+      } catch (e) { log(`could not copy ${title}: ${String(e.message).slice(0, 120)}`); }
+    }
     const attempt = 1 + (ghJson(['api', `repos/${REPO}/issues/${task.number}/comments`, '--paginate']) || []).filter((c) => (c.body || '').includes('<!-- swarm:metrics')).length;
     heartbeat(`task: #${task.number}`);
     const started = Date.now();
