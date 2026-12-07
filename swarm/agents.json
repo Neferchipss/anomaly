@@ -13,7 +13,7 @@
   "_match": "How a model is recognised: the runner asks the agent CLI which model actually served a request (swarm/runner.json → probe; for agy also every task run) and picks the model whose match substrings appear in that id (case-insensitive). Real ids (2026-12-07): claude-sonnet-5-5, claude-opus-5-5, gemini-4-neon-*, gemini-4-hydrogen-*, gemini-4-carbon-*.",
   "orchestrator": { "id": "orchestrator", "person": "NEFER", "kind": "claude", "model": "opus", "machine": "nefer", "account": "nefer-claude-sub" },
   "machines": {
-    "nefer": { "person": "NEFER", "github": "<GitHub account this machine logs gh in with>", "gpu": "RTX 3060 Laptop", "vram_gb": 6, "ram_gb": 64, "extra_tools": ["rigging"],
+    "nefer": { "person": "NEFER", "github": "<GitHub account this machine logs gh in with>", "gpu": "RTX 3060 Laptop", "vram_gb": 6, "ram_gb": 64, "extra_tools": ["rigging", "blender"],
                "note": "Also runs the orchestrator and visual sweeps. Only machine with UniRig + SkinTokens." },
     "fury":   { "person": "FURY", "github": "<GitHub account this machine logs gh in with>", "gpu": "Quadro T2000", "vram_gb": 4, "extra_tools": [],
                "note": "Lightest GPU: leans to code lanes. No auto-rigging or heavy Cycles bakes." },
