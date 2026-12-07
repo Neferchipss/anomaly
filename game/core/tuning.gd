@@ -51,3 +51,41 @@ extends Resource
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
+
+@export_group("Rage Overlay")
+## Fallback Rage value considered 100% full when `rage_max` is not present on Tuning.
+@export_range(1.0, 1000.0, 1.0) var rage_overlay_full_value: float = 100.0
+## Normalized Rage ratio (0..1) where the subtle ready edge pulse begins.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ready_threshold: float = 0.75
+## Peak intensity (0..1) of the subtle edge pulse when Rage reaches 100% ready (before activation).
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ready_intensity: float = 0.38
+## Heartbeat pulse frequency (Hz) while Rage is approaching or at 100% ready.
+@export_range(0.1, 10.0, 0.1) var rage_overlay_ready_pulse_hz: float = 1.9
+## Heartbeat pulse depth (0..1) applied to the ready rim.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ready_pulse_amp: float = 0.30
+## Sustained intensity (0..1.5) of the comic ink vignette and red border while Rage is active.
+@export_range(0.0, 1.5, 0.01) var rage_overlay_active_intensity: float = 1.0
+## Active Rage edge pulse frequency (Hz).
+@export_range(0.1, 15.0, 0.1) var rage_overlay_active_pulse_hz: float = 3.6
+## Active Rage pulse depth (0..1).
+@export_range(0.0, 1.0, 0.01) var rage_overlay_active_pulse_amp: float = 0.14
+## Extra explosive surge boost (0..1) triggered on `rage_activated`.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_burst_intensity: float = 0.85
+## Seconds for the active overlay to snap in on `rage_activated`.
+@export_range(0.01, 2.0, 0.01) var rage_overlay_activate_fade_s: float = 0.06
+## Seconds for the initial activation burst overshoot to settle into the sustained loop.
+@export_range(0.02, 2.0, 0.01) var rage_overlay_burst_decay_s: float = 0.24
+## Seconds for the overlay to drop cleanly on `rage_ended`.
+@export_range(0.01, 2.0, 0.01) var rage_overlay_deactivate_fade_s: float = 0.22
+## Seconds for the pre-ready edge pulse to smooth toward new `rage_changed` values.
+@export_range(0.01, 2.0, 0.01) var rage_overlay_ready_smooth_s: float = 0.14
+## Normalized inner radius (0..1 of half-screen) kept completely unobstructed around center aim.
+@export_range(0.35, 0.90, 0.01) var rage_overlay_safe_radius: float = 0.62
+## Radial speed-line intensity (0..1.5) while Rage is active.
+@export_range(0.0, 1.5, 0.01) var rage_overlay_speedline_intensity: float = 0.95
+## Comic stepped animation cadence (Hz) for radial speed lines.
+@export_range(1.0, 60.0, 1.0) var rage_overlay_speedline_cadence_hz: float = 15.0
+## Comic ink vignette strength (0..1) around the outer edges when Rage is active.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ink_strength: float = 0.88
+## Signal-red border strength (0..1) when Rage is active.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_red_strength: float = 0.95
