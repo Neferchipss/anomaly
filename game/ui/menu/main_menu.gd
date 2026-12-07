@@ -107,7 +107,7 @@ var _last_launch_path: String = ""
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
 
 	_populate_demos()
 	_style_sliders()
