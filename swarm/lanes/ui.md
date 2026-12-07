@@ -11,7 +11,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| _(nothing yet)_ | | |
+| HUD (ammo panel, dot crosshair) | `game/ui/hud/hud.tscn` | Instance it in a level. Hears `ammo_changed` + `weapon_mode_changed` only |
+| HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD, fed through the bus |
 
 ## Planned structure
 | Thing | Where |
@@ -35,4 +36,5 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed), `input-actions` (core).
 
 ## Gotchas
-- _(add what you learn here, in the same PR)_
+- The project has no stretch mode: a HUD must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd`).
+- The bus has no "current state" query: whoever emits ammo and mode must emit once **after** the HUD is in the tree (the weapon, e.g. with `call_deferred`), or the panel shows `--`.
