@@ -63,3 +63,30 @@ func test_boot_scene_processes_frame() -> void:
 		fail("boot.tscn instance was not inside the SceneTree after one frame")
 	tree.root.remove_child(instance)
 	instance.free()
+
+
+func test_web_export_preset_has_thread_support_off() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	var err: Error = cfg.load("res://export_presets.cfg")
+	if err != OK:
+		fail("failed to load res://export_presets.cfg (err=%d)" % err)
+		return
+
+	var found_web: bool = false
+	for section: String in cfg.get_sections():
+		if section.ends_with(".options"):
+			continue
+		if str(cfg.get_value(section, "name", "")) == "Web":
+			found_web = true
+			var platform: String = str(cfg.get_value(section, "platform", ""))
+			if platform != "Web":
+				fail("Web preset platform must be 'Web', got '%s'" % platform)
+			var opt_section: String = section + ".options"
+			var threads: Variant = cfg.get_value(opt_section, "variant/thread_support", true)
+			if threads != false:
+				fail("Web preset must have variant/thread_support=false, got %s" % str(threads))
+			break
+
+	if not found_web:
+		fail("export_presets.cfg is missing a preset named 'Web'")
+
