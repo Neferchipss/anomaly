@@ -51,3 +51,44 @@ extends Resource
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
+
+@export_group("Crosshair")
+## Comic ink outline thickness in 720p design pixels.
+@export_range(0.5, 6.0, 0.25) var crosshair_ink_width_px: float = 1.75
+## Time in seconds for weapon-fire bloom kick to settle back to rest.
+@export_range(0.02, 1.0, 0.01) var crosshair_bloom_decay_s: float = 0.14
+## Maximum stacked bloom offset in 720p design pixels.
+@export_range(2.0, 80.0, 0.5) var crosshair_bloom_max_px: float = 20.0
+## Subtle scale pop applied when switching weapon modes.
+@export_range(1.0, 2.0, 0.02) var crosshair_mode_pop_scale: float = 1.18
+## Seconds for the mode-switch scale pop to settle.
+@export_range(0.02, 0.5, 0.01) var crosshair_mode_pop_s: float = 0.10
+
+@export_range(1.0, 10.0, 0.1) var crosshair_pistol_dot_radius_px: float = 2.6
+@export_range(2.0, 30.0, 0.5) var crosshair_pistol_gap_px: float = 6.5
+@export_range(2.0, 24.0, 0.5) var crosshair_pistol_tick_length_px: float = 5.0
+@export_range(1.0, 8.0, 0.1) var crosshair_pistol_tick_thickness_px: float = 1.8
+@export_range(0.0, 30.0, 0.5) var crosshair_pistol_bloom_kick_px: float = 4.5
+
+@export_range(2.0, 30.0, 0.5) var crosshair_rifle_gap_px: float = 5.5
+@export_range(2.0, 30.0, 0.5) var crosshair_rifle_tick_length_px: float = 9.0
+@export_range(1.0, 8.0, 0.1) var crosshair_rifle_tick_thickness_px: float = 2.6
+@export_range(0.0, 30.0, 0.5) var crosshair_rifle_bloom_kick_px: float = 6.0
+
+@export_range(1.0, 8.0, 0.1) var crosshair_volley_dot_radius_px: float = 1.8
+@export_range(8.0, 60.0, 0.5) var crosshair_volley_gap_px: float = 20.0
+@export_range(8.0, 60.0, 0.5) var crosshair_volley_bracket_height_px: float = 24.0
+@export_range(2.0, 24.0, 0.5) var crosshair_volley_bracket_hook_px: float = 7.0
+@export_range(1.0, 8.0, 0.1) var crosshair_volley_bracket_thickness_px: float = 2.8
+@export_range(0.0, 40.0, 0.5) var crosshair_volley_bloom_kick_px: float = 13.0
+
+@export_range(2.0, 30.0, 0.5) var crosshair_hit_gap_px: float = 7.5
+@export_range(4.0, 32.0, 0.5) var crosshair_hit_length_px: float = 10.0
+@export_range(1.0, 10.0, 0.1) var crosshair_hit_thickness_px: float = 2.6
+@export_range(1.0, 2.0, 0.05) var crosshair_hit_punch_scale: float = 1.25
+@export_range(0.04, 1.0, 0.01) var crosshair_hit_duration_s: float = 0.14
+@export_range(1.0, 2.5, 0.05) var crosshair_weakpoint_scale: float = 1.35
+@export_range(0.04, 1.0, 0.01) var crosshair_weakpoint_duration_s: float = 0.20
+@export_range(1.0, 3.0, 0.05) var crosshair_kill_scale: float = 1.65
+@export_range(1.0, 2.5, 0.05) var crosshair_kill_punch_scale: float = 1.42
+@export_range(0.04, 1.0, 0.01) var crosshair_kill_duration_s: float = 0.26
