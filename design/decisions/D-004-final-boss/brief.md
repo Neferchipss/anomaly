@@ -24,7 +24,7 @@ The story leading up to it (NEFER), final numbers (tiers only), the boss's final
 5. **The arena(s)**: layout, grapple points, where pickups come from, whether fodder/other enemies join and which.
 6. **Scale**: how the camera, the HUD and the player's movement make a 130 m machine readable and fair in first person.
 7. **Buildability**: what's one big rigged/animated asset vs. separate parts, and a rough task count per lane. The wreck is the single largest asset in the game: proposals that split it into fightable pieces score higher on `buildable` than ones needing one giant skinned mesh.
-8. **Length** of the fight and checkpoints between phases.
+8. **Length** of the fight (budget ~4 min of a ~20-minute game, NEFER) and checkpoints between phases.
 
 ## Rubric
 ```json

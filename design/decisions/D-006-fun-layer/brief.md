@@ -18,6 +18,7 @@ Story and lore text (NEFER), exact numbers, final art.
 ## A complete proposal covers
 Each system below: what it is, how it plays, how it feeds progression, which lanes build it, rough task count. Propose all, some, or replacements, with reasons.
 1. **Smash everything**: which props break, what they drop (scrap, ammo, health), how it feels (sound, gore-adjacent debris, comic "KRAK" effects?).
+0. **Replay value**: the game is ~20 minutes (NEFER), so the fun layer is the main reason to play again: say how each system makes a second and third run worth it, without padding the first.
 2. **Collectibles**: what the player finds in a dead world (e.g. relics of the people who lived here, dog tags, fragments of the wreck's story), how many per level, what completing a set gives.
 3. **Secrets and revisits**: places only reachable with later tools (grapple, satchel jumps), and whether levels can be replayed to reach them.
 4. **Unlockable modifiers** (the "cheat" layer): grim, funny toggles unlocked by finding hidden items, e.g. exaggerated gore, ink-only rendering, enemies explode into scrap, one-hit volley. Which disable achievements or score, if any.

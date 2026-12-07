@@ -9,7 +9,9 @@ Starting targets, refined by playtests. "TTK" = time to kill for a competent pla
 | Jackal Claw TTK: weakpoints / body (assault rifle) | ≤ 0.6 s / ≈ 1.5 s |
 | Brute TTK: weakpoints / body (pistol) | ≈ 6 s / ≥ 15 s (body shots should feel like a mistake) |
 | Weakpoint advantage | weakpoint play clears an arena ≥ 35% faster than body shots (pillar 1) |
-| Arena length | 2–4 min; final arena of a level 4–6 min; boss 8–12 min |
+| Whole game | **≈ 20 min** for a competent first run at the default difficulty, deaths and secrets not counted (NEFER: about 20 minutes minimum); never under 18 |
+| Arena length | 1.5–3 min; the big Outpost 2 arena up to 4 min; final boss ~4 min |
+| Traversal | 20–30 s between arenas at most |
 | Damage taken per arena (competent player) | 60–150 HP across the arena: pressure, rarely death |
 | Deaths per arena on first attempt | 0–1 (cleared in one or two tries: VISION) |
 | Rage | 1–2 activations per arena; never available during the first wave of a level |
