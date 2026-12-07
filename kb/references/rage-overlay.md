@@ -42,8 +42,8 @@ Used by: #100
 - Spider-Verse / Hi-Fi RUSH procedural SDF halftones & crisp linework → **Single-pass Godot 4.6 `canvas_item` shader** (zero textures, resolution-independent at 720p/1080p/1440p, < 0.2 ms GPU cost, works on both Forward+ and Compatibility web preview).
 
 ## Checklist (a PR passes when all are true)
-- [ ] **Center aim strictly clear:** central ≥ 55% safe zone around the crosshair has 0% overlay alpha in all states (off, 90% ready, active surge).
-- [ ] **Three clearly distinct readable states:** Rage off (0% visible), Rage approaching 100% (subtle rhythmic red/ink rim pulse), and Rage active (explosive comic-ink `#141012` vignette + `#ff2d3a` border + stepped radial speed lines).
-- [ ] **Art-bible fidelity:** uses `#ff2d3a` Rage red, `#141012` off-black ink, 45° halftone dot transition, zero motion blur, zero chromatic aberration.
-- [ ] **Clean drop & responsiveness:** `rage_activated` pops within ~3–4 frames with burst overshoot; `rage_ended` drops cleanly back to baseline within ~0.25 s; `mouse_filter = IGNORE`.
-- [ ] **Data-driven tuning:** all thresholds, intensities, safe-radius bounds, pulse rates, and fade durations live in `Tune.data`.
+- [x] **Center aim strictly clear:** central ≥ 55% safe zone around the crosshair has 0% overlay alpha in all states (off, 90% ready, active surge).
+- [x] **Three clearly distinct readable states:** Rage off (0% visible), Rage approaching 100% (subtle rhythmic red/ink rim pulse), and Rage active (explosive comic-ink `#141012` vignette + `#ff2d3a` border + stepped radial speed lines).
+- [x] **Art-bible fidelity:** uses `#ff2d3a` Rage red, `#141012` off-black ink, 45° halftone dot transition, zero motion blur, zero chromatic aberration.
+- [x] **Clean drop & responsiveness:** `rage_activated` pops within ~3–4 frames with burst overshoot; `rage_ended` drops cleanly back to baseline within ~0.25 s; `mouse_filter = IGNORE`.
+- [x] **Data-driven tuning:** all thresholds, intensities, safe-radius bounds, pulse rates, and fade durations live in `Tune.data`.
