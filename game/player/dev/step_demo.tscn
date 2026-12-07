@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://player/dev/step_demo.gd" id="3_demo"]
+
+[sub_resource type="StandardMaterial3D" id="step_mat"]
+albedo_color = Color(0.2, 0.55, 0.65, 1)
+roughness = 0.95
+
+[node name="StepDemo" type="Node3D"]
+script = ExtResource("3_demo")
+
+[node name="TestArena" parent="." instance=ExtResource("1_arena")]
+
+[node name="Step" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 3)
+use_collision = true
+size = Vector3(4, 1.6, 5)
+material = SubResource("step_mat")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 800.0
+offset_bottom = 120.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 36

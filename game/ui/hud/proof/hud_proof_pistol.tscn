@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://ui/hud/proof/hud_proof.tscn" id="1"]
+
+[node name="HudProofPistol" instance=ExtResource("1")]
+mode = &"pistol"
+in_mag = 9
+reserve = -1
