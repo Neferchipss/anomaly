@@ -36,3 +36,4 @@ volley_spread_deg = 6.0
 volley_pellets = 8
 mode_switch_s = 0.35
 weakpoint_multiplier = 2.5
+weapon_range_m = 200.0
