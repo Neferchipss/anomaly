@@ -21,6 +21,7 @@ var _cooldown: float = 0.0
 var _reload_left: float = 0.0
 ## The body holding the gun: the damage source, never hit by its own shots.
 var _holder: CollisionObject3D
+var _rage_shot_ready: bool = false
 
 
 func _ready() -> void:
@@ -34,8 +35,17 @@ func _ready() -> void:
 		ammo.reserve = mode.reserve_max()
 		_ammo[mode.id] = ammo
 	_mode = modes[0]
+	Events.rage_activated.connect(_on_rage_activated)
+	Events.rage_ended.connect(_on_rage_ended)
 	# deferred, so a HUD that enters the tree after the player still hears it
 	_announce.call_deferred()
+
+
+func _exit_tree() -> void:
+	if Events.rage_activated.is_connected(_on_rage_activated):
+		Events.rage_activated.disconnect(_on_rage_activated)
+	if Events.rage_ended.is_connected(_on_rage_ended):
+		Events.rage_ended.disconnect(_on_rage_ended)
 
 
 func _physics_process(delta: float) -> void:
@@ -98,6 +108,8 @@ func _shoot() -> void:
 	# adding to the leftover keeps the average rate right when it isn't a whole number of ticks
 	_cooldown += 1.0 / _mode.fire_rate()
 	_ammo[_mode.id].in_mag -= 1
+	var is_rage_shot: bool = _rage_shot_ready
+	_rage_shot_ready = false
 	var aim: Node3D = get_parent() as Node3D
 	var origin: Vector3 = aim.global_position
 	var direction: Vector3 = _scatter(aim.global_basis.orthonormalized(), _mode.spread_deg())
@@ -112,9 +124,10 @@ func _shoot() -> void:
 		return
 	var target: Node = hit["collider"]
 	var damageable: bool = target.has_method(&"apply_damage")
-	var damage: float = _mode.damage() if damageable else 0.0
+	var multiplier: float = Tune.data.rage_shot_multiplier if is_rage_shot else 1.0
+	var damage: float = _mode.damage() * multiplier if damageable else 0.0
 	# announced before the damage lands, so listeners still get a living target
-	Events.hit_landed.emit(target, hit["position"], hit["normal"], damage, false, false)
+	Events.hit_landed.emit(target, hit["position"], hit["normal"], damage, false, is_rage_shot)
 	if damageable:
 		target.call(&"apply_damage", damage, _holder if _holder != null else self)
 
@@ -134,3 +147,11 @@ func _announce() -> void:
 func _announce_ammo() -> void:
 	var ammo: Ammo = _ammo[_mode.id]
 	Events.ammo_changed.emit(_mode.id, ammo.in_mag, ammo.reserve)
+
+
+func _on_rage_activated() -> void:
+	_rage_shot_ready = true
+
+
+func _on_rage_ended() -> void:
+	_rage_shot_ready = false
