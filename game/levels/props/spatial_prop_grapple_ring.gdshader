@@ -25,8 +25,13 @@ void vertex() {
 	vec3 world_center = MODEL_MATRIX[3].xyz;
 	vec3 view_center = (VIEW_MATRIX * vec4(world_center, 1.0)).xyz;
 	float scale_xy = length(MODEL_MATRIX[0].xyz);
-	float safe_offset = min(view_z_offset, max(0.0, -view_center.z - 0.15));
-	VERTEX = view_center + vec3(VERTEX.xy * scale_xy, safe_offset);
+	float dist = length(view_center);
+	float safe_offset = min(view_z_offset, max(0.0, dist - 0.25));
+	// Shift along the camera ray and scale proportionally so the billboard stays
+	// dead-center over the 3D anchor with zero off-axis parallax at any FOV.
+	float shrink = (dist > 0.001) ? ((dist - safe_offset) / dist) : 1.0;
+	vec3 shifted_center = view_center * shrink;
+	VERTEX = shifted_center + vec3(VERTEX.xy * scale_xy * shrink, 0.0);
 	NORMAL = vec3(0.0, 0.0, 1.0);
 }
 
@@ -55,8 +60,10 @@ void fragment() {
 		float corner = (0.74 + 0.04 * (1.0 - highlighted)) * pulse;
 		float arm_len = 0.24;
 		float arm_half_t = 0.038;
-		float d_bh = sd_box(q - vec2(corner - arm_len * 0.5, corner), vec2(arm_len * 0.5, arm_half_t));
-		float d_bv = sd_box(q - vec2(corner, corner - arm_len * 0.5), vec2(arm_half_t, arm_len * 0.5));
+		float arm_center = corner - (arm_len - arm_half_t) * 0.5;
+		float arm_half_len = (arm_len + arm_half_t) * 0.5;
+		float d_bh = sd_box(q - vec2(arm_center, corner), vec2(arm_half_len, arm_half_t));
+		float d_bv = sd_box(q - vec2(corner, arm_center), vec2(arm_half_t, arm_half_len));
 		float d_brackets = min(d_bh, d_bv);
 
 		// Slowly rotating 4-segment arc ring centered cleanly between inner ticks (0.52) and brackets (0.74).

@@ -30,6 +30,7 @@ var _ring_mat: ShaderMaterial
 
 @onready var _core_mesh: MeshInstance3D = %CoreOrb
 @onready var _accent_band: MeshInstance3D = %AccentBand
+@onready var _accent_band_bottom: MeshInstance3D = %AccentBandBottom
 @onready var _signifier_ring: MeshInstance3D = %SignifierRing
 @onready var _visual_root: Node3D = %VisualRoot
 
@@ -56,6 +57,8 @@ func _process(delta: float) -> void:
 
 func set_highlighted(on: bool) -> void:
 	var next_state: bool = on and enabled
+	if next_state == _highlighted and _ready_done:
+		return
 	_highlighted = next_state
 	if not _highlighted:
 		_pulse_time = 0.0
@@ -78,6 +81,8 @@ func _prepare_unique_materials() -> void:
 		if base_accent is StandardMaterial3D:
 			_accent_mat = (base_accent as StandardMaterial3D).duplicate() as StandardMaterial3D
 			_accent_band.material_override = _accent_mat
+			if _accent_band_bottom != null:
+				_accent_band_bottom.material_override = _accent_mat
 
 	if _signifier_ring != null and _signifier_ring.mesh != null:
 		var base_ring: Material = _signifier_ring.get_active_material(0)
