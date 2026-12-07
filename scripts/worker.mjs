@@ -244,6 +244,12 @@ Session limits: about ${cfg.task_timeout_minutes} minutes for this task. If you 
 }
 
 // ---------- running the agent ----------
+// the agent process tree dies with the runner: a crash must never leave an orphan agent working in the checkout
+let currentChild = null;
+function killTree(child) { if (!child || child.exitCode !== null) return; if (IS_WIN) run('taskkill', ['/pid', String(child.pid), '/T', '/F'], { allowFail: true }); else child.kill('SIGTERM'); }
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { killTree(currentChild); process.exit(130); });
+process.on('exit', () => killTree(currentChild));
+process.on('uncaughtException', (e) => { console.error(e); killTree(currentChild); process.exit(1); });
 function runAgent(prompt, issue, attempt) {
   return new Promise((resolveP) => {
     const logFile = join(logs, `${issue.number}-${attempt}.log`);
@@ -265,6 +271,7 @@ function runAgent(prompt, issue, attempt) {
     const child = IS_WIN
       ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', [agentCfg.command, ...args].map(qWin).join(' ')], { cwd: wt, env, windowsVerbatimArguments: true })
       : spawn(agentCfg.command, args, { cwd: wt, env });
+    currentChild = child;
     let tail = '', head = '';
     const onData = (b) => { const s = b.toString(); appendFileSync(logFile, s); tail = (tail + s).slice(-20000); if (head.length < 8000) head += s; };
     child.stdout.on('data', onData); child.stderr.on('data', onData);
@@ -273,8 +280,8 @@ function runAgent(prompt, issue, attempt) {
       appendFileSync(logFile, `\n# runner: timeout after ${cfg.task_timeout_minutes} min\n`);
       if (IS_WIN) run('taskkill', ['/pid', String(child.pid), '/T', '/F'], { allowFail: true }); else child.kill('SIGTERM');
     }, cfg.task_timeout_minutes * MIN);
-    child.on('close', (code) => { clearTimeout(timer); resolveP({ code, tail, head, logFile }); });
-    child.on('error', (e) => { clearTimeout(timer); resolveP({ code: -1, tail: String(e), logFile }); });
+    child.on('close', (code) => { clearTimeout(timer); currentChild = null; resolveP({ code, tail, head, logFile }); });
+    child.on('error', (e) => { clearTimeout(timer); currentChild = null; resolveP({ code: -1, tail: String(e), logFile }); });
   });
 }
 
