@@ -12,10 +12,10 @@ Everything the player is and holds: the first-person controller and camera, heal
 |---|---|---|
 | Player: run, jump, air control, mouse and right-stick look | `game/player/player.tscn` + `player.gd` (`Player`) | Origin at the feet. Yaw on the body, pitch on `%Camera`. `look(Vector2 degrees)` turns it. |
 | Playable demo with a 1.6 m step | `game/player/dev/step_demo.tscn` | `-- --autoplay` drives it for clips |
-| Multi-F Gun: pistol, rifle, volley (hitscan, pellets, ammo, reload, mode switching) | `game/weapons/multi_f/` | Child of `Player/Camera`. A mode is a `.tres` (id + automatic); numbers are `Tune.data.<id>_*` (optional `_pellets`, default 1). Input actions (`mode_next`/`mode_prev`/`mode_pistol`/`mode_rifle`/`mode_volley`) and `switch_mode`/`cycle_mode` apply `mode_switch_s` (0.35 s) delay and cancel reloads; `set_mode(id)` equips immediately (tests/reset). |
+| Multi-F Gun: pistol, rifle, volley (hitscan, pellets, ammo, reload, mode switching) | `game/weapons/multi_f/` | Child of `Player/Camera`. A mode is a `.tres` (id + automatic); numbers are `Tune.data.<id>_*` (optional `_pellets`, default 1). Input actions (`mode_next`/`mode_prev`/`mode_pistol`/`mode_rifle`/`mode_volley`) and `switch_mode`/`cycle_mode` apply `mode_switch_s` (0.35 s) delay and cancel reloads; `set_mode(id)` equips immediately (tests/reset); `add_reserve(mode, amount) -> bool` refills reserve without wasting at max or infinite. |
 | Dev target and shooting range | `game/weapons/dev/target_dummy.tscn`, `range_demo.tscn` | Dummy records `damage_taken`, `hit_count`; the range takes `-- --autoplay` |
 | Health, death, restart | `game/player/player_health.gd` (child `Player/Health`) | `Player.apply_damage()` forwards to it; `heal()` returns false at full. The checkpoint (place, health, ammo) is saved at spawn and on `Events.arena_started` |
-| Health pickups, dev hazard | `game/pickups/health_*.tscn`, `game/player/dev/health_demo.tscn` | Demo takes `-- --autoplay` |
+| Pickups (health, rifle ammo, volley shells, satchel) & dev demos | `game/pickups/` (`pickup.gd`, `health_small/large.tscn`, `ammo_rifle_pickup.tscn`, `ammo_volley_pickup.tscn`, `satchel_pickup.tscn`), `game/pickups/dev/pickups_demo.tscn`, `game/player/dev/health_demo.tscn` | Shared `Pickup` base handles bob/spin, dead-player guard, and `Events.pickup_collected(kind, amount)`. Amounts live in `Tune.data`. `SatchelPickup` delegates to `Player/Abilities/Satchel` (`add_satchels`/`add_satchel`) when present. |
 
 ## Planned structure
 | Thing | Where |
@@ -47,3 +47,4 @@ Everything the player is and holds: the first-person controller and camera, heal
 - Jump apex: plain `velocity.y -= g * delta` before `move_and_slide()` undershoots 1.6 m by 8 cm at 60 Hz. Apply half the gravity before the move and half after.
 - Mouse wheel actions (`mode_next`/`mode_prev`) press and release within a single poll: handle `InputEventMouseButton` in `_unhandled_input` and skip `_physics_process` polling on that same `Engine.get_physics_frames()` tick so high-FPS scrolling never drops and `Input.action_press()` tests never double-cycle.
 - Proof stills of shots (`game/tools/shots/task-15.json` is an example): tracers last 0.05 s, so use `settle_frames` 3 after a single shot. An `input_hold` longer than `settle_frames` is never released.
+- Subclassing a custom script inside `game/pickups/` via `extends "res://pickups/pickup.gd"` (instead of `extends Pickup`) prevents fresh-checkout parse errors before `--import` builds the `class_name` cache.
