@@ -42,12 +42,12 @@ Recoil is driven by a **damped harmonic spring** (`a = -k * x - c * v`) on camer
 
 ### 3. Distance-Attenuated Explosion Trauma Shake
 - **Model:** `trauma = clamp(trauma + added, 0.0, 1.0)`, decaying linearly at **`2.4 / s`** (full `1.0 → 0.0` in **`417 ms`**; typical mid-range `0.5 → 0.0` in **`208 ms`**, matching ULTRAKILL's `150–330 ms` window).
-- **Non-linear shake intensity:** `shake = trauma * trauma * camera_feel_intensity`.
+- **Non-linear shake intensity:** `shake = trauma * trauma * impact_feel_intensity`.
 - **Distance falloff:** Effective range = `max(radius * 3.5, 6.0)` m (so a `5 m` satchel shakes hard inside `5 m` and tapers smoothly to `0` by `17.5 m`). Falloff factor = `(1.0 - clamp(dist / max_range, 0.0, 1.0)) ^ 1.5`, scaled by normalized blast force (`clamp(force / 20.0, 0.4, 1.5)`).
 - **Motion-sickness guardrails:**
   - Smooth coherent noise (`~24 Hz` multi-octave sine/Perlin, independent phase seeds per axis) — never raw frame-to-frame random jitter.
   - Hard angular & positional ceilings: max pitch `2.8°`, max yaw `2.0°`, max roll `3.2°`, max translation `0.08 m` (rotational-dominant shake avoids near-plane clipping and vestibular mismatch).
-  - Single global accessibility multiplier `camera_feel_intensity` (`0.0` = fully off, `1.0` = default, `1.5` = juiced) scaling recoil, trauma shake, and hit-stop together.
+  - Single global accessibility multiplier `impact_feel_intensity` (`0.0` = fully off, `1.0` = default, `1.5` = juiced) scaling recoil, trauma shake, and hit-stop together.
 
 ---
 
@@ -61,5 +61,5 @@ Recoil is driven by a **damped harmonic spring** (`a = -k * x - c * v`) on camer
 - [ ] Pistol, rifle, and volley each produce distinct spring-damped pitch/roll kick profiles (volley > pistol > rifle single-shot peak) and decay cleanly back to `0°` with zero residual drift.
 - [ ] Explosion trauma scales smoothly down with distance to camera, hits `0` outside effective range, and decays cleanly to `0.0` in `< 0.5 s`.
 - [ ] Weakpoint kills and damaging Rage shots trigger `25–40 ms` real-time hit-stop; zero-damage wall/floor hits never trigger hit-stop; `Engine.time_scale` always restores cleanly to `1.0`.
-- [ ] `camera_feel_intensity = 0.0` silences recoil, shake, and hit-stop completely; every amplitude, spring constant, decay rate, and duration lives in `Tune.data`.
+- [ ] `impact_feel_intensity = 0.0` silences recoil, shake, and hit-stop completely; every amplitude, spring constant, decay rate, and duration lives in `Tune.data`.
 - [ ] Proof shots clearly compare neutral vs volley recoil kick vs close explosion shake alongside a live HUD telemetry overlay.

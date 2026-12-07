@@ -101,6 +101,8 @@ extends Resource
 @export_range(1.0, 30.0, 0.5) var shake_explosion_min_range_m: float = 6.0
 @export_range(0.5, 4.0, 0.1) var shake_explosion_falloff_exp: float = 1.5
 @export_range(1.0, 100.0, 1.0) var shake_explosion_ref_force: float = 20.0
+@export_range(0.0, 2.0, 0.05) var shake_explosion_force_min_scale: float = 0.4
+@export_range(0.5, 4.0, 0.05) var shake_explosion_force_max_scale: float = 1.5
 @export_range(0.0, 1.0, 0.02) var shake_hit_weakpoint_trauma: float = 0.14
 @export_range(0.0, 1.0, 0.02) var shake_hit_rage_trauma: float = 0.20
 
