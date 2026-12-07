@@ -35,7 +35,9 @@ if (!agentCfg) { console.error(`No CLI for kind "${me.kind}": add swarm/runner.j
 // CONFIGURED is what we ask for; MODEL is what the CLI reports actually serving it (detected at startup, see detectModel)
 const CONFIGURED = arg('model') || me.model || me.kind;
 if (!roster.models?.[CONFIGURED]) { console.error(`Unknown model "${CONFIGURED}": add it to swarm/agents.json → models (tiers, council, label, match)`); process.exit(2); }
-const modelArgs = cfg.models?.[CONFIGURED] || [];
+// runner.json → models.<name> is the CLI args, or { <kind>: args } when the same model runs in several CLIs (Opus in Claude Code and in agy)
+const modelArgsCfg = cfg.models?.[CONFIGURED];
+const modelArgs = (Array.isArray(modelArgsCfg) ? modelArgsCfg : modelArgsCfg?.[me.kind]) || [];
 if (modelArgs.some((a) => a.startsWith('<'))) { console.error(`swarm/runner.json → models.${CONFIGURED} still has a placeholder id: set the exact model id first`); process.exit(2); }
 let recheckModel = false;
 let MODEL = CONFIGURED, MODEL_LABEL = modelLabel(CONFIGURED), MODEL_ID = null, MODEL_SOURCE = 'configured';
