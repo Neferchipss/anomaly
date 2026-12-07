@@ -18,7 +18,7 @@ uniform float band_lit_threshold : hint_range(0.0, 1.0, 0.01) = 0.65;
 uniform float band_mid_threshold : hint_range(0.0, 1.0, 0.01) = 0.30;
 uniform float band_feather : hint_range(0.001, 0.2, 0.001) = 0.02;
 uniform float band_lit_brightness : hint_range(0.0, 2.0, 0.01) = 1.0;
-uniform float band_mid_brightness : hint_range(0.0, 2.0, 0.01) = 0.68;
+uniform float band_mid_brightness : hint_range(0.0, 2.0, 0.01) = 0.52;
 uniform float band_shadow_brightness : hint_range(0.0, 2.0, 0.01) = 0.35;
 // Outskirts slate (#505358) default; swap to global uniform once lane:core adds shader_globals.
 uniform vec3 shadow_tint : source_color = vec3(0.314, 0.325, 0.345);

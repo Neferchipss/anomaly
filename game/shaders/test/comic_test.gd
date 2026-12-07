@@ -166,10 +166,10 @@ func _build_stage() -> void:
 	var mat_jackal_armor := _make_mat_pair(COL_JACKAL_MAGENTA, 0.65, 0.55)
 	var mat_jackal_teal := _make_mat_pair(COL_JACKAL_TEAL, 0.70, 0.50)
 
-	var mat_em_amber := _make_mat_pair(COL_RES_AMBER, 0.4, 0.0, true, COL_RES_AMBER, 1.85)
-	var mat_em_cyan := _make_mat_pair(COL_RES_CYAN, 0.4, 0.0, true, COL_RES_CYAN, 1.85)
-	var mat_em_red := _make_mat_pair(COL_RES_RED, 0.4, 0.0, true, COL_RES_RED, 1.85)
-	var mat_em_green := _make_mat_pair(COL_RES_GREEN, 0.4, 0.0, true, COL_RES_GREEN, 1.85)
+	var mat_em_amber := _make_mat_pair(COL_RES_AMBER, 0.4, 0.0, true, COL_RES_AMBER, 1.32)
+	var mat_em_cyan := _make_mat_pair(COL_RES_CYAN, 0.4, 0.0, true, COL_RES_CYAN, 1.32)
+	var mat_em_red := _make_mat_pair(COL_RES_RED, 0.4, 0.0, true, COL_RES_RED, 1.32)
+	var mat_em_green := _make_mat_pair(COL_RES_GREEN, 0.4, 0.0, true, COL_RES_GREEN, 1.32)
 
 	# 1. Vast Outskirts sand floor (tests grazing-angle bias & 40-180 m flat fog past horizon)
 	var floor_mesh: PlaneMesh = PlaneMesh.new()
@@ -342,8 +342,8 @@ func _build_scrap_backdrop(mat_tan: Dictionary, mat_rust: Dictionary, mat_dark: 
 
 	var girder: BoxMesh = BoxMesh.new()
 	girder.size = Vector3(0.35, 6.2, 0.35)
-	_add_mesh("ScrapGirder1", girder, Vector3(-2.6, 2.8, -9.8), Vector3(8.0, 0.0, 18.0), mat_dark, root)
-	_add_mesh("ScrapGirder2", girder, Vector3(2.9, 3.0, -10.5), Vector3(-6.0, 10.0, -15.0), mat_dark, root)
+	_add_mesh("ScrapGirder1", girder, Vector3(-4.2, 2.8, -9.8), Vector3(8.0, 0.0, 18.0), mat_dark, root)
+	_add_mesh("ScrapGirder2", girder, Vector3(4.4, 3.0, -10.5), Vector3(-6.0, 10.0, -15.0), mat_dark, root)
 
 
 func _build_multilight_and_emissives(
@@ -367,6 +367,10 @@ func _build_multilight_and_emissives(
 	wall_side.size = Vector3(0.45, 2.8, 3.2)
 	_add_mesh("AlcoveShadeWall", wall_side, Vector3(3.6, 1.4, -2.5), Vector3(0.0, -32.0, 0.0), mat_dark, root)
 
+	var roof_slab: BoxMesh = BoxMesh.new()
+	roof_slab.size = Vector3(4.6, 0.32, 3.6)
+	_add_mesh("AlcoveRoof", roof_slab, Vector3(5.3, 2.88, -2.4), Vector3(0.0, -32.0, 0.0), mat_dark, root)
+
 	var alcove_sphere: SphereMesh = SphereMesh.new()
 	alcove_sphere.radius = 0.55
 	alcove_sphere.height = 1.10
@@ -377,34 +381,34 @@ func _build_multilight_and_emissives(
 	light_warm.name = "LocalWarmLight"
 	light_warm.position = Vector3(4.9, 1.35, -1.6)
 	light_warm.light_color = Color(1.0, 0.72, 0.42, 1.0)
-	light_warm.light_energy = 1.6
-	light_warm.omni_range = 4.2
+	light_warm.light_energy = 1.15
+	light_warm.omni_range = 4.0
 	light_warm.shadow_enabled = false
 	root.add_child(light_warm)
 
 	var light_cool: OmniLight3D = OmniLight3D.new()
 	light_cool.name = "LocalCoolLight"
-	light_cool.position = Vector3(6.6, 1.25, -2.6)
+	light_cool.position = Vector3(6.5, 1.25, -2.5)
 	light_cool.light_color = Color(0.55, 0.85, 1.0, 1.0)
-	light_cool.light_energy = 1.35
+	light_cool.light_energy = 1.05
 	light_cool.omni_range = 3.8
 	light_cool.shadow_enabled = false
 	root.add_child(light_cool)
 
 	# Four reserved gameplay-colour emissive beacons on low dark pedestals
 	var ped_mesh: BoxMesh = BoxMesh.new()
-	ped_mesh.size = Vector3(0.42, 0.36, 0.42)
+	ped_mesh.size = Vector3(0.38, 0.34, 0.38)
 	var orb_mesh: SphereMesh = SphereMesh.new()
-	orb_mesh.radius = 0.19
-	orb_mesh.height = 0.38
+	orb_mesh.radius = 0.17
+	orb_mesh.height = 0.34
 
 	var mats: Array[Dictionary] = [mat_amber, mat_cyan, mat_red, mat_green]
 	var names: Array[String] = ["WeakpointAmber", "ParryCyan", "RageRed", "GrappleGreen"]
 	for i: int in range(mats.size()):
-		var x_pos: float = 3.6 + float(i) * 0.72
-		var z_pos: float = 1.15 - float(i) * 0.18
-		_add_mesh("Pedestal_%s" % names[i], ped_mesh, Vector3(x_pos, 0.18, z_pos), Vector3.ZERO, mat_dark, root)
-		_add_mesh("Emissive_%s" % names[i], orb_mesh, Vector3(x_pos, 0.58, z_pos), Vector3.ZERO, mats[i], root)
+		var x_pos: float = 2.45 + float(i) * 0.52
+		var z_pos: float = 1.60 - float(i) * 0.14
+		_add_mesh("Pedestal_%s" % names[i], ped_mesh, Vector3(x_pos, 0.17, z_pos), Vector3.ZERO, mat_dark, root)
+		_add_mesh("Emissive_%s" % names[i], orb_mesh, Vector3(x_pos, 0.53, z_pos), Vector3.ZERO, mats[i], root)
 
 
 func _build_distant_landmarks(mat_wreck: Dictionary, mat_rust: Dictionary, mat_dark: Dictionary) -> void:
@@ -452,7 +456,7 @@ func _make_mat_pair(
 	comic_mat.set_shader_parameter(&"band_mid_threshold", 0.30)
 	comic_mat.set_shader_parameter(&"band_feather", 0.02)
 	comic_mat.set_shader_parameter(&"band_lit_brightness", 1.0)
-	comic_mat.set_shader_parameter(&"band_mid_brightness", 0.68)
+	comic_mat.set_shader_parameter(&"band_mid_brightness", 0.52)
 	comic_mat.set_shader_parameter(&"band_shadow_brightness", 0.35)
 	comic_mat.set_shader_parameter(&"shadow_tint", COL_SLATE_SHADOW)
 	comic_mat.set_shader_parameter(&"shadow_tint_strength", 0.72)
