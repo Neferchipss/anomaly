@@ -12,8 +12,9 @@ Everything the player is and holds: the first-person controller and camera, heal
 |---|---|---|
 | Player: run, jump, air control, mouse and right-stick look | `game/player/player.tscn` + `player.gd` (`Player`) | Origin at the feet. Yaw on the body, pitch on `%Camera`. `look(Vector2 degrees)` turns it. |
 | Playable demo with a 1.6 m step | `game/player/dev/step_demo.tscn` | `-- --autoplay` drives it for clips |
-| Multi-F Gun: pistol and rifle (hitscan, ammo, reload) | `game/weapons/multi_f/` | Child of `Player/Camera`. A mode is a `.tres` (id + automatic); numbers are `Tune.data.<id>_*`. `set_mode(id)` switches at once; switch input and delay are #15 |
-| Dev target and shooting range | `game/weapons/dev/target_dummy.tscn`, `range_demo.tscn` | Dummy records `damage_taken`, `hit_count`; the range takes `-- --autoplay` |
+| Multi-F Gun: pistol and rifle (hitscan, ammo, reload, ×5 Rage shot) | `game/weapons/multi_f/` | Child of `Player/Camera`. A mode is a `.tres` (id + automatic); numbers are `Tune.data.<id>_*`. `set_mode(id)` switches at once; switch input and delay are #15. Listens to `Events.rage_activated`/`rage_ended` for the next-shot `is_rage_shot` multiplier |
+| Rage meter (0–100, drain + 50 floor, 8 s active) | `game/player/rage.gd` (`Rage`) | Child `Rage` of `Player`. Events-only gain (+6 weakpoint hit, volley +2/pellet max +8/shot, +15 weakpoint kill, +10 parry TODO); activates at 100 on `&"rage"` |
+| Dev target, shooting range, and Rage demo | `game/weapons/dev/target_dummy.tscn`, `range_demo.tscn`, `game/player/dev/rage_demo.tscn` | Dummy records `damage_taken`, `hit_count`; both demos support `-- --autoplay` |
 
 ## Planned structure
 | Thing | Where |
@@ -42,3 +43,5 @@ Everything the player is and holds: the first-person controller and camera, heal
 - New `Tune.data` fields: add them to `game/core/tuning.gd` and `tuning.tres` in your own PR and say so there (contract `tuning`). Renaming or removing one is a `lane:core` task.
 - In a fresh checkout, run `godot --headless --path game --import` before running a scene directly, or scripts fail with `Could not find type "Player"` (the `class_name` cache isn't built yet). The tests don't catch this.
 - Jump apex: plain `velocity.y -= g * delta` before `move_and_slide()` undershoots 1.6 m by 8 cm at 60 Hz. Apply half the gravity before the move and half after.
+- Disconnect `Events` signals in `_exit_tree()` on player/weapon components so headless tests removing scenes from the tree never leak listeners into later tests.
+- The contract `input-actions` action for activating Rage is `&"rage"` (in `game/project.godot`), not `activate_rage`.

@@ -1,0 +1,133 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://player/dev/rage_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://weapons/dev/target_dummy.tscn" id="3_dummy"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.85, 0.4, 0.26, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.74, 0.68, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.757, 0.675, 0.569, 1)
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.45, 0.46, 0.48, 1)
+
+[sub_resource type="LabelSettings" id="status_font"]
+font_size = 32
+font_color = Color(1, 0.96, 0.88, 1)
+outline_size = 8
+outline_color = Color(0.06, 0.05, 0.05, 1)
+
+[sub_resource type="LabelSettings" id="hit_font"]
+font_size = 36
+font_color = Color(1, 0.86, 0.24, 1)
+outline_size = 9
+outline_color = Color(0.06, 0.05, 0.05, 1)
+
+[sub_resource type="LabelSettings" id="timer_font"]
+font_size = 28
+font_color = Color(1, 0.65, 0.45, 1)
+outline_size = 7
+outline_color = Color(0.06, 0.05, 0.05, 1)
+
+[node name="RageDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819, -0.369, 0.439, 0, 0.766, 0.643, -0.574, -0.527, 0.628, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(30, 1, 30)
+material = SubResource("ground")
+
+[node name="Backstop" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -10)
+use_collision = true
+size = Vector3(16, 5, 1)
+material = SubResource("wall")
+
+[node name="TargetDummy" parent="." instance=ExtResource("3_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Dot" type="ColorRect" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 2.0
+
+[node name="HitLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -520.0
+offset_top = 36.0
+offset_right = 520.0
+offset_bottom = 96.0
+horizontal_alignment = 1
+label_settings = SubResource("hit_font")
+text = "RAGE DEMO"
+
+[node name="RagePanel" type="Control" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -150.0
+offset_right = 560.0
+offset_bottom = -36.0
+
+[node name="StatusLabel" type="Label" parent="HUD/RagePanel"]
+unique_name_in_owner = true
+offset_right = 520.0
+offset_bottom = 44.0
+label_settings = SubResource("status_font")
+text = "RAGE 0 / 100"
+
+[node name="BarBg" type="ColorRect" parent="HUD/RagePanel"]
+offset_top = 48.0
+offset_right = 520.0
+offset_bottom = 82.0
+color = Color(0.08, 0.07, 0.07, 0.9)
+
+[node name="BarFill" type="ColorRect" parent="HUD/RagePanel/BarBg"]
+unique_name_in_owner = true
+anchor_bottom = 1.0
+color = Color(0.95, 0.62, 0.12, 1)
+
+[node name="FloorMarker" type="ColorRect" parent="HUD/RagePanel/BarBg"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -2.0
+offset_right = 2.0
+color = Color(1, 1, 1, 0.95)
+
+[node name="TimerLabel" type="Label" parent="HUD/RagePanel"]
+unique_name_in_owner = true
+offset_top = 86.0
+offset_right = 520.0
+offset_bottom = 120.0
+label_settings = SubResource("timer_font")
+text = "Build on weakpoints"
