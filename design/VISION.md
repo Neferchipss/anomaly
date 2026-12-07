@@ -17,6 +17,7 @@ Raw inputs from NEFER, kept close to his words. `design/DESIGN.md` and `kb/art-b
 - **Controls:** keyboard and mouse first, plus controller support with controller-friendly features like aim assist.
 - **Speed:** a combination of FMF2 and DOOM.
 - **Difficulty:** a sweet spot between medium and hard.
+- **Length: about 20 minutes of gameplay minimum for the whole game, condensed with proper gameplay** (NEFER, 2026-12-07). No filler: every minute is fighting, moving or discovering. Replay value (secrets, modifiers, harder runs) matters more than length.
 - **Skill tree:** yes ("we can have skill tree system as well", 2026-12-07). Its contents: council D-005.
 - **Fun elements like the LEGO Batman games, but suited to our grim tone instead of the goofy LEGO style** (2026-12-07): the systems (smash-everything, collectibles, secrets, unlockable modifiers), not their look or jokes. Council D-006.
 - **"The level design should be meaningful"**, and **"meaningful and well-designed is a standard to follow"** (2026-12-07). See Standards below.
