@@ -3,7 +3,8 @@
 //   node scripts/doctor.mjs --machine fury      checks everything FURY's workers need (swarm/agents.json)
 //   node scripts/doctor.mjs --machine nefer --skip-blender-addons
 // Exit code 0 = ready, 1 = something to fix (each ✗ line says how).
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -24,7 +25,7 @@ const IS_WIN = process.platform === 'win32';
 function sh(cmd, args, timeout = 60_000) {
   try {
     const out = IS_WIN
-      ? execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', [cmd, ...args].join(' ')], { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'] })
+      ? execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', '"' + [cmd, ...args].join(' ') + '"'], { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'], windowsVerbatimArguments: true })
       : execFileSync(cmd, args, { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'] });
     return { ok: true, out: out.trim() };
   } catch (e) { return { ok: false, out: String(e.stdout || '') + String(e.stderr || e.message) }; }
@@ -91,7 +92,10 @@ if (blender && !process.argv.includes('--skip-blender-addons')) {
   const expr = 'import addon_utils,bpy;' +
     'names=[m.__name__ for m in addon_utils.modules() if addon_utils.check(m.__name__)[1]];' +
     'names+=list(bpy.context.preferences.addons.keys());print("ADDONS:"+"|".join(sorted(set(names))))';
-  const r = sh('blender', ['-b', '--factory-startup=0', '--python-expr', `"${expr}"`], 120_000);
+  // a script file, not --python-expr: cmd.exe quoting breaks the expression's own quotes
+  const pyFile = join(tmpdir(), 'swarm-doctor-addons.py');
+  writeFileSync(pyFile, expr.replace(/;/g, '\n'));
+  const r = sh('blender', ['-b', '--python', `"${pyFile}"`], 120_000);
   const line = /ADDONS:(.*)/.exec(r.out)?.[1] || '';
   const have = (re) => line.split('|').some((n) => re.test(n));
   for (const [name, re] of [['LoopTools', /looptools/i], ['QRemeshify', /qremeshify/i], ['Node Wrangler', /node_wrangler/i], ['Rigify', /rigify/i], ['Blender Lab MCP add-on', /mcp/i]]) {

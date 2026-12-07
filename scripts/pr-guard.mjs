@@ -105,7 +105,9 @@ for (const f of files) {
 
 const proofRaw = section(body, 'Proof');
 const hasImg = /!\[[^\]]*\]\([^)\s]+\)|<img[^>]+src=/i.test(proofRaw);
-if (!hasImg && type !== 'council') fails.push('No Proof image in the PR body.');
+// a proof image shows the game: required when the PR changes it (docs, research notes and tooling show their result in the diff)
+const touchesGame = files.some((f) => /^(game|art-src)\//.test(f.path));
+if (!hasImg && touchesGame && type !== 'council') fails.push('No Proof image in the PR body (this PR changes the game).');
 const REF_LANES = ['feel', 'art', 'ui', 'enemies', 'levels'];
 if (REF_LANES.includes(lane) && !['council', 'balance', 'research'].includes(type)) {
   const refs = section(body, 'References');
