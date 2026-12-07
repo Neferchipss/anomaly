@@ -89,15 +89,18 @@ Density rules:
 | Damage numbers | **Like Fortnite** (NEFER): every hit shows the damage dealt as a number popping from the hit point. Weakpoint hits are bigger, amber (the weakpoint colour) and punchier; Rage-shot hits are huge. Rapid hits on one enemy (assault rifle, volley pellets) merge into one rising number instead of a cloud. Comic-lettering style. Toggle and size in options. | 1 |
 | Balance | **Agents test and balance continuously** (NEFER): measurable targets, telemetry, bot runs and balance passes in `design/BALANCE.md`. Numbers change freely toward the targets; rules change only by council or NEFER. | all |
 
-## Enemies _(council: D-001, brief in `design/decisions/D-001-enemy-roster/`)_
-Placeholder until D-001 is voted: the orchestrator's first guess, used only for greybox tests. Fixed by NEFER: 2 melee fodder (Jackal Claw + a variation), 1 brute (centaur gunner), 2 AI-made enemies.
-| Enemy | Role in a fight | Behaviour | Weakpoint | Best mode |
+## Enemies _(decided by council D-001, `design/decisions/D-001-enemy-roster/result.md`, pending NEFER ok)_
+Proposal A won (77.3 / 100) with passed amendment `A-1` (Scrap Kite debuts in Level 2 Arena 2, Herald debuts in Level 4 Arena 1).
+
+**Shared combat rules:** Amber `#ffb21f` = weakpoint; Cyan `#36f0ff` flash on attacking limb or projectile = parryable (no cyan = move). Attack tokens: max 2 melee and 1 ranged attack active at once; nothing starts an attack from off-screen. Every enemy type has a distinct looping audio cue.
+
+| Enemy | Debut & role | Behaviour & attacks | Weakpoint | Primary counter |
 |---|---|---|---|---|
-| Jackal Claw (fodder A) | Swarm pressure | 60 HP. Rushes in groups of 4–8, 2-hit claw combo (parryable). | Head (mask) | Assault rifle |
-| Jackal variant (fodder B) | Flanker | 40 HP, faster; circles, then **leaps** at the player (parryable, long tell). Same model, different silhouette parts and colours. | Head | Volley gun up close, pistol mid-air |
-| Brute (centaur gunner) | Anchor / ranged threat | 600 HP, slow. Fires a 3-shot burst (one shot in each burst is parryable), stomps when the player is close. Appears 1–2 per arena. | Back fuel tank + head | Pistol on weakpoints; Rage shot |
-| AI enemy 1 | _(proposed: ranged, e.g. flyer or sniper)_ | | | |
-| AI enemy 2 | _(proposed: ranged or support, e.g. shielder/summoner)_ | | | |
+| **Jackal Claw** (fodder A) | L1 · Swarm pressure | ~60 HP. Packs of 4–8 rush in and form a half-ring. 2-swipe claw combo (~0.5 s cyan tell, each swipe parryable). | **Mask** (×2.5; mask kill pops mask & gibs head) | Assault rifle sweep at mask height; satchel / Rage Burst for pack clear |
+| **Jackal Pouncer** (fodder B) | L2 · Interrupter | ~40 HP. Same rig/skeleton as Claw; slim indigo-violet silhouette with two tall upright back pressure bottles, no mane. 2–3 circle at 8–12 m, crouch (~0.7 s rising whistle + cyan tell), then leap (parryable → 1.5 s stagger). | **Back pressure bottles** — hit while crouching/airborne bursts bottle: corkscrews & explodes (3 m, damages enemies only) | Parry leap or pistol bottles mid-air (volley gun from L3) |
+| **Brute** (centaur gunner) | L3 Arena 2 · Heavy anchor | ~1200 HP, slow; 1 per arena (2 in L5). Attacks: gatling sweep (~1 s white-hot spin-up, not parryable), close barrel backhand (cyan, parryable), close/rear stomp (~0.8 s ground ring), **Charge** after drum breaks (wall hit stuns 2 s exposing rear tank). | **Shoulder feed drum** (~400 WP dmg permanently breaks gatling → Charge; stump stays ×2.5) + **Rear tank** (~300 WP dmg detonates for ~25% HP + 3 s stagger; stays ×2.5) | Pistol drum at range; grapple/blast-jump over to volley rear tank; Rage shot breaks either outright |
+| **Scrap Kite** (AI-made 1) | L2 Arena 2 _(A-1)_ · Air threat | ~150 HP. ~2.5 m rigid-hinged junk carrion bird (dark ragged sails, bone ribs, rust joints — no skinning/cloth sim). 1–3 orbit 6–12 m high (ceiling-clamped in L5). Stops & throws harpoon (~0.9 s wings wide + winch ratchet + cyan glow, slow flight — **parry reflects into core**). | **Slung lift core** underneath — destroying drops & crashes Kite, damaging enemies below | Pistol, reflected harpoon, grapple/blast-jump up, Rage shot one-shots |
+| **Herald** (AI-made 2) | L4 Arena 1 _(A-1)_ · Force multiplier | ~220 HP. ~3.5 m tall gaunt preacher on piston stilts (rigid segments, stiff bone-white tarpaulin, crown of 4–5 loudspeaker horns). Max 1 alive, stays behind line. **Cables up to 3 ground enemies within 15 m: cabled allies take 25% body/blast damage, full weakpoint damage** (cannot cable Kites). Close horn blast (<4 m, ~0.7 s dust ring, knockback + light dmg, not parryable). | **Horn crown** (~150 WP dmg breaks all cables permanently + 1 s feedback stagger on cabled allies) | Shoot weakpoints through cables, or grapple/blast-jump over the line to volley/pistol crown; Rage Burst snaps cables for 4 s |
 
 ## Weapons and tools _(council: D-002)_
 Ammo is **per mode** so switching is forced by resources as well as enemies.
@@ -116,9 +119,9 @@ Arena fights in the FMF2 / DOOM style. One level per moodboard zone, 1–2 arena
 | Level | What it teaches or tests | Arenas | Key moments |
 |---|---|---|---|
 | 1 Abandoned Outskirts | Shooting, weakpoints, fodder A, pistol + AR | 2 | _(story)_ |
-| 2 Outpost 1 (junkyard) | Grapple, parry, fodder B | 2 | |
+| 2 Outpost 1 (junkyard) | Grapple, parry, Pouncer, Scrap Kite (A2, D-001 A-1) | 2 | |
 | 3 The Street | Volley gun, satchel, first Brute | 2 | |
-| 4 Outpost 2 (military) | The big mixed fight, AI enemies | 2 | |
+| 4 Outpost 2 (military) | The big mixed fight, Herald (A1, D-001 A-1) | 2 | |
 | 5 Inside the Factory | Everything; finale | 1 + **final boss** | |
 
 ## Progression

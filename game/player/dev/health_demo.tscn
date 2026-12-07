@@ -1,0 +1,37 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://player/dev/health_demo.gd" id="3_demo"]
+[ext_resource type="PackedScene" path="res://player/dev/hazard_box.tscn" id="4_hazard"]
+[ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="5_small"]
+[ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="6_large"]
+
+[node name="HealthDemo" type="Node3D"]
+script = ExtResource("3_demo")
+
+[node name="TestArena" parent="." instance=ExtResource("1_arena")]
+
+[node name="HealthSmall" parent="." instance=ExtResource("5_small")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+
+[node name="HealthLarge" parent="." instance=ExtResource("6_large")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 13)
+
+[node name="Hazard" parent="." instance=ExtResource("4_hazard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 800.0
+offset_bottom = 90.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 40

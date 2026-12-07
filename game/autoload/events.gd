@@ -45,3 +45,19 @@ signal rage_changed(value: float)
 signal rage_activated()
 @warning_ignore("unused_signal")
 signal rage_ended()
+
+## M2 ability & pickup signals (declared upfront per contract `event-bus`, #96).
+@warning_ignore("unused_signal")
+signal grapple_target_changed(point: Node3D)
+@warning_ignore("unused_signal")
+signal grapple_started(point: Node3D)
+@warning_ignore("unused_signal")
+signal grapple_ended()
+@warning_ignore("unused_signal")
+signal satchels_changed(count: int)
+@warning_ignore("unused_signal")
+signal explosion(origin: Vector3, radius: float, force: float, source: Node)
+## `kind` uses StringName values: `&"health"`, `&"ammo_rifle"`, `&"ammo_volley"`, `&"satchel"`.
+@warning_ignore("unused_signal")
+signal pickup_collected(kind: StringName, amount: float)
+
