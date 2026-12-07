@@ -36,6 +36,6 @@ The arenas and the paths between them: greybox layout, navigation meshes, grappl
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
-- `game/tools/shots/` is lane core: a capture spec written there for `agent-tools capture` must be deleted before committing, or the PR guard fails. (Antigravity workers have no file-delete tool and cannot remove it before `agent-tools submit` runs `git add -A`; needs `.gitignore` or `agent-tools.mjs` cleanup.)
 - CSG collision appears after the scene is in the tree: tests wait a few `physics_frame`s before raycasting.
 - Sliding `ArenaDoor` uses `AnimatableBody3D` with `sync_to_physics = false` and `Tween.TWEEN_PROCESS_PHYSICS` so physics raycasts match the slab's position deterministically in headless tests.
+- Proof capture specs live at `game/tools/shots/task-<n>.json` (allowed by the PR guard) and output PNGs to git-ignored `game/proof_out/`.

@@ -56,6 +56,8 @@ func lock(instant: bool = false) -> void:
 		_state = State.CLOSED
 		locked.emit()
 		return
+	if _state == State.CLOSED:
+		return
 	_state = State.CLOSING
 	var duration: float = Tune.data.arena_door_close_s
 	_tween = create_tween()
@@ -76,6 +78,8 @@ func unlock(instant: bool = false) -> void:
 		_slab.position = open_offset
 		_state = State.OPEN
 		unlocked.emit()
+		return
+	if _state == State.OPEN:
 		return
 	_state = State.OPENING
 	var duration: float = Tune.data.arena_door_open_s
