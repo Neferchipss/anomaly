@@ -1,0 +1,23 @@
+name: merge-audit
+# Every merge into main must follow an orchestrator review marker for the exact merged commit
+# (swarm/GROWTH.md S3). GitHub accounts are shared by several agents, so this is how merges are checked.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check every merge was reviewed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/merge-audit.mjs

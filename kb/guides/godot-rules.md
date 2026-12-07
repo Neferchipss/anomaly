@@ -1,0 +1,49 @@
+# Godot rules
+
+Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our version.
+
+## Gotchas that bite immediately
+- **Check APIs against 4.6, not memory.** Recent changes: D3D12 is the default renderer backend on Windows; glow is applied before tonemapping (4.6); Shader Baker, SMAA 1x and the stencil buffer arrived in 4.5; shader texture types moved from `Texture2D` to `Texture` (4.4); variadic arguments (`...`) and `@abstract` exist. Unsure an API exists? Check the docs for 4.6 before using it.
+- **`--headless` does not render.** It runs with a dummy renderer: viewport textures are null and `save_png` fails silently while the log still looks fine. Use `--headless` for logic and tests only. For screenshots see `proof-capture.md`.
+- **Searching code with ripgrep:** there is no `gdscript` file type. Use a glob (`-g "*.gd"`).
+- **Headless export on Windows may not set an exit code.** Check that the output file exists instead of trusting the exit code.
+- **Paths:** always `res://` paths in code and scenes, never absolute OS paths. Folder and file names in `snake_case`.
+
+## GDScript style
+- Static typing everywhere: `var hp: float = 100.0`, `func hit(amount: float) -> void:`, typed arrays `Array[Enemy]`.
+- One `class_name` per file; file name is the class in snake_case.
+- Order inside a file: `class_name`, `extends`, consts/enums, signals, `@export` vars, public vars, private `_vars`, `@onready` vars, built-in callbacks, public methods, private methods, `_on_` signal handlers.
+- `@onready var x: Type = %UniqueName`. Never look up nodes inside `_process`.
+- `@export` tunables with ranges (`@export_range`), grouped with `@export_group`.
+- `await` for async; no more than ~3 chained awaits.
+- Names: `PascalCase` classes, `snake_case` functions and variables, `SCREAMING_SNAKE` constants, signals in past tense (`health_changed`, `died`).
+
+## Architecture
+- Composition over inheritance (max ~3 levels). Behaviour lives in child component nodes (`Health`, `Hitbox`).
+- Scenes are self-contained and reusable; one root, one job; shallow trees.
+- **Signals go up, method calls go down.** Connect signals in code in `_ready()`, never in the editor (editor connections are invisible in diffs and reviews).
+- Autoloads only for the event bus, game state, save data and audio. No scene-specific references in them. Adding or changing one is a `lane:core` task.
+- Data-driven content (weapon stats, enemy stats, wave tables) goes in custom `Resource` classes saved as `.tres`, not dictionaries or hard-coded numbers.
+- Cross-lane communication only through what the **Contracts** issue defines.
+- State machines: `enum` + `match` for simple ones; node-per-state for complex ones.
+
+## Scenes and merges
+- `.tscn` files merge badly. Prefer building variation in code or `.tres` resources over large hand-edited scenes.
+- Never edit a scene owned by another lane; instance it instead.
+- Keep `project.godot` changes to `lane:core` tasks.
+
+## Performance
+- Keep `_process` / `_physics_process` light; `set_process(false)` when idle. Movement in `_physics_process`, visuals in `_process`.
+- Pool frequently spawned things (projectiles, impacts, fodder enemies).
+- `Tween` for interpolation; `VisibleOnScreenNotifier3D` to cull; `MultiMeshInstance3D` for many identical meshes.
+- `StringName` (`&"name"`) for hot string comparisons.
+- Frame budget at 60 fps is ~16.6 ms. Rough GPU split: geometry 4–6, lighting 2–3, shadows 2–3, VFX 1–2, post 1–2, UI under 1.
+
+## Rendering and shaders
+- Web builds (the Play button) use the **Compatibility** renderer: no compute shaders, simpler post. Anything that must work in the web build has to work there.
+- Shader names `<type>_<category>_<name>.gdshader`. Use `uniform` hints (`source_color`, `hint_range`) and `group_uniforms`.
+- GPU particles for large counts, CPU particles under ~50 or for Compatibility. Set `visibility_aabb`.
+- Avoid texture reads in loops, per-pixel branching (use `mix`/`step`), and unsorted transparent overdraw.
+
+## Review will flag
+Untyped code · node lookups in `_process` · deep inheritance · editor-connected signals · string compares where an enum or `StringName` fits · dictionaries for structured data · god-object autoloads · forgetting `queue_free()`.

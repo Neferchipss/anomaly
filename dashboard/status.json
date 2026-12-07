@@ -1,0 +1,2065 @@
+{
+  "generated_at": "2026-12-07T10:37:21.762Z",
+  "repo": "demo/anomaly",
+  "demo": true,
+  "councils": [
+    {
+      "id": "D-008",
+      "topic": "the enemy roster",
+      "round": 1,
+      "url": "#demo-30",
+      "brief_url": null,
+      "result_url": null,
+      "updated": "2026-12-07T09:57:21.761Z",
+      "question": "What is the best set of five enemy types for this game: each one's role in a fight, behaviour, attacks, weakpoints and counters, and how they combine in arenas?",
+      "research": {
+        "agent": "legion-claude",
+        "state": "done",
+        "number": 31,
+        "url": "#demo-31"
+      },
+      "proposals": [
+        {
+          "letter": "A",
+          "summary": "Classic trinity: swarm, flanker, heavy, plus a sniper and a shielded support",
+          "agent": "fury-claude",
+          "state": "done",
+          "number": 32,
+          "url": "#demo-32"
+        },
+        {
+          "letter": "B",
+          "summary": "Every enemy guards a weakpoint that disables its main attack; AI enemies are a flyer and a mortar",
+          "agent": "nefer-claude",
+          "state": "done",
+          "number": 33,
+          "url": "#demo-33"
+        },
+        {
+          "letter": "C",
+          "summary": "Parry-first roster: three enemies with parryable signature attacks, one grapple-hunter",
+          "agent": "legion-claude",
+          "state": "done",
+          "number": 34,
+          "url": "#demo-34"
+        }
+      ],
+      "ballots": [
+        {
+          "agent": "nefer-claude",
+          "state": "done",
+          "number": 35,
+          "url": "#demo-35"
+        },
+        {
+          "agent": "fury-claude",
+          "state": "done",
+          "number": 36,
+          "url": "#demo-36"
+        },
+        {
+          "agent": "legion-claude",
+          "state": "done",
+          "number": 37,
+          "url": "#demo-37"
+        },
+        {
+          "agent": "nefer-gemini",
+          "state": "done",
+          "number": 38,
+          "url": "#demo-38"
+        }
+      ],
+      "ballots_needed": 4,
+      "result": {
+        "counted_at": "2026-12-07T09:55:21.761Z",
+        "outcome": "winner",
+        "winner": "B",
+        "pass_score": 60,
+        "quorum": "full",
+        "tie_note": null,
+        "weights": {
+          "pillars": 3,
+          "fit": 3,
+          "fun": 2,
+          "buildable": 2,
+          "clarity": 1
+        },
+        "voters": [
+          {
+            "id": "nefer-claude",
+            "authored": "B"
+          },
+          {
+            "id": "fury-claude",
+            "authored": "A"
+          },
+          {
+            "id": "legion-claude",
+            "authored": "C"
+          },
+          {
+            "id": "nefer-gemini",
+            "authored": null
+          }
+        ],
+        "scores": [
+          {
+            "p": "B",
+            "score": 81.3,
+            "fit": 4.3,
+            "ballots": 3
+          },
+          {
+            "p": "C",
+            "score": 73,
+            "fit": 3.7,
+            "ballots": 3
+          },
+          {
+            "p": "A",
+            "score": 63.3,
+            "fit": 4,
+            "ballots": 3
+          }
+        ],
+        "matrix": {
+          "A": {
+            "nefer-claude": 66,
+            "legion-claude": 63,
+            "nefer-gemini": 61
+          },
+          "B": {
+            "fury-claude": 83,
+            "legion-claude": 80,
+            "nefer-gemini": 81
+          },
+          "C": {
+            "nefer-claude": 75,
+            "fury-claude": 71,
+            "nefer-gemini": 73
+          }
+        },
+        "amendments": [
+          {
+            "id": "B-1",
+            "to": "B",
+            "change": "Mortar shells are parryable when they land within 3 m of the player",
+            "by": "legion-claude",
+            "support": 3,
+            "passed": true
+          },
+          {
+            "id": "B-2",
+            "to": "B",
+            "change": "Flyer drops a satchel charge on death",
+            "by": "fury-claude",
+            "support": 1,
+            "passed": false
+          },
+          {
+            "id": "C-1",
+            "to": "C",
+            "change": "Grapple-hunter can cut the player's grapple line",
+            "by": "nefer-claude",
+            "support": 1,
+            "passed": false
+          }
+        ],
+        "problems": []
+      },
+      "nefer": "pending-ok",
+      "steps": [
+        {
+          "key": "brief",
+          "label": "Brief",
+          "state": "done"
+        },
+        {
+          "key": "research",
+          "label": "Research",
+          "state": "done"
+        },
+        {
+          "key": "proposals",
+          "label": "Proposals",
+          "state": "done"
+        },
+        {
+          "key": "vote",
+          "label": "Vote",
+          "state": "done"
+        },
+        {
+          "key": "decided",
+          "label": "Decided",
+          "state": "done"
+        }
+      ],
+      "stage": "decided"
+    },
+    {
+      "id": "D-009",
+      "topic": "combat rules: Rage, parry, grapple, satchel",
+      "round": 1,
+      "url": "#demo-40",
+      "brief_url": null,
+      "result_url": null,
+      "updated": "2026-12-07T10:29:21.761Z",
+      "question": "Which rules for Rage, parry/melee, the grapple, the satchel charge and gun modes make the combat loop best serve the three pillars?",
+      "research": {
+        "agent": "fury-claude",
+        "state": "done",
+        "number": 41,
+        "url": "#demo-41"
+      },
+      "proposals": [
+        {
+          "letter": "A",
+          "summary": "Rage as a short frenzy: 6 s, refunded by parries",
+          "agent": "nefer-claude",
+          "state": "done",
+          "number": 42,
+          "url": "#demo-42"
+        },
+        {
+          "letter": "B",
+          "summary": "Rage charges stored in 3 segments, spend one at a time",
+          "agent": "legion-claude",
+          "state": "done",
+          "number": 43,
+          "url": "#demo-43"
+        },
+        {
+          "letter": "C",
+          "summary": "Keep the orchestrator draft, but parry also builds Rage on whiff-free streaks",
+          "agent": "fury-claude",
+          "state": "done",
+          "number": 44,
+          "url": "#demo-44"
+        }
+      ],
+      "ballots": [
+        {
+          "agent": "legion-claude",
+          "state": "done",
+          "number": 45,
+          "url": "#demo-45"
+        },
+        {
+          "agent": "fury-claude",
+          "state": "done",
+          "number": 46,
+          "url": "#demo-46"
+        },
+        {
+          "agent": "nefer-gemini",
+          "state": "done",
+          "number": 47,
+          "url": "#demo-47"
+        },
+        {
+          "agent": "nefer-claude",
+          "state": "claimed",
+          "number": 48,
+          "url": "#demo-48"
+        }
+      ],
+      "ballots_needed": 4,
+      "result": null,
+      "nefer": null,
+      "steps": [
+        {
+          "key": "brief",
+          "label": "Brief",
+          "state": "done"
+        },
+        {
+          "key": "research",
+          "label": "Research",
+          "state": "done"
+        },
+        {
+          "key": "proposals",
+          "label": "Proposals",
+          "state": "done"
+        },
+        {
+          "key": "vote",
+          "label": "Vote",
+          "state": "active"
+        },
+        {
+          "key": "decided",
+          "label": "Decided",
+          "state": "waiting"
+        }
+      ],
+      "stage": "voting"
+    },
+    {
+      "id": "D-010",
+      "topic": "arena and level structure",
+      "round": 1,
+      "url": "#demo-50",
+      "brief_url": null,
+      "result_url": null,
+      "updated": "2026-12-07T10:17:21.761Z",
+      "question": "How are the five levels built from arenas: how many, how big, how waves escalate, and what joins one arena to the next?",
+      "research": {
+        "agent": "nefer-claude",
+        "state": "done",
+        "number": 51,
+        "url": "#demo-51"
+      },
+      "proposals": [
+        {
+          "letter": "A",
+          "summary": null,
+          "agent": "legion-claude",
+          "state": "claimed",
+          "number": 52,
+          "url": "#demo-52"
+        },
+        {
+          "letter": "B",
+          "summary": null,
+          "agent": "fury-claude",
+          "state": "review",
+          "number": 53,
+          "url": "#demo-53"
+        },
+        {
+          "letter": "C",
+          "summary": null,
+          "agent": null,
+          "state": "ready",
+          "number": 54,
+          "url": "#demo-54"
+        }
+      ],
+      "ballots": [],
+      "ballots_needed": 4,
+      "result": null,
+      "nefer": null,
+      "steps": [
+        {
+          "key": "brief",
+          "label": "Brief",
+          "state": "done"
+        },
+        {
+          "key": "research",
+          "label": "Research",
+          "state": "done"
+        },
+        {
+          "key": "proposals",
+          "label": "Proposals",
+          "state": "active"
+        },
+        {
+          "key": "vote",
+          "label": "Vote",
+          "state": "waiting"
+        },
+        {
+          "key": "decided",
+          "label": "Decided",
+          "state": "waiting"
+        }
+      ],
+      "stage": "proposals"
+    },
+    {
+      "id": "D-011",
+      "topic": "a boss for the Factory finale",
+      "round": 1,
+      "url": "#demo-60",
+      "brief_url": null,
+      "result_url": null,
+      "updated": "2026-12-07T10:35:21.761Z",
+      "question": "Does the last level end in a boss fight, and if so, what tests everything the player has learned?",
+      "research": null,
+      "proposals": [],
+      "ballots": [],
+      "ballots_needed": 4,
+      "result": null,
+      "nefer": null,
+      "steps": [
+        {
+          "key": "brief",
+          "label": "Brief",
+          "state": "done"
+        },
+        {
+          "key": "research",
+          "label": "Research",
+          "state": "active"
+        },
+        {
+          "key": "proposals",
+          "label": "Proposals",
+          "state": "waiting"
+        },
+        {
+          "key": "vote",
+          "label": "Vote",
+          "state": "waiting"
+        },
+        {
+          "key": "decided",
+          "label": "Decided",
+          "state": "waiting"
+        }
+      ],
+      "stage": "brief"
+    }
+  ],
+  "learning": {
+    "weekly": [
+      {
+        "week": "2026-W47",
+        "finished": 14,
+        "first_try_rate": 0.57,
+        "median_minutes": 74
+      },
+      {
+        "week": "2026-W48",
+        "finished": 22,
+        "first_try_rate": 0.64,
+        "median_minutes": 61
+      },
+      {
+        "week": "2026-W49",
+        "finished": 31,
+        "first_try_rate": 0.74,
+        "median_minutes": 52
+      },
+      {
+        "week": "2026-W50",
+        "finished": 19,
+        "first_try_rate": 0.79,
+        "median_minutes": 46
+      }
+    ],
+    "estimates": {
+      "ui|feature": {
+        "median": 62,
+        "p80": 62,
+        "n": 1
+      },
+      "systems|feature": {
+        "median": 57,
+        "p80": 77,
+        "n": 3
+      },
+      "core|tech": {
+        "median": 52,
+        "p80": 72,
+        "n": 3
+      }
+    },
+    "by_lane": {
+      "ui": {
+        "median": 62,
+        "p80": 62,
+        "n": 1
+      },
+      "systems": {
+        "median": 57,
+        "p80": 77,
+        "n": 3
+      },
+      "core": {
+        "median": 52,
+        "p80": 72,
+        "n": 3
+      }
+    },
+    "routing": {
+      "nefer-claude": {
+        "systems": {
+          "score": 0.94,
+          "n": 2,
+          "first_try": 1,
+          "median_minutes": 67
+        },
+        "core": {
+          "score": 0.94,
+          "n": 1,
+          "first_try": 1,
+          "median_minutes": 72
+        }
+      },
+      "nefer-gemini": {},
+      "fury-claude": {
+        "systems": {
+          "score": 0.8,
+          "n": 1,
+          "first_try": 0,
+          "median_minutes": 42
+        },
+        "core": {
+          "score": 1,
+          "n": 1,
+          "first_try": 1,
+          "median_minutes": 52
+        }
+      },
+      "fury-gemini": {
+        "ui": {
+          "score": 1,
+          "n": 1,
+          "first_try": 1,
+          "median_minutes": 62
+        }
+      },
+      "legion-claude": {
+        "core": {
+          "score": 1.08,
+          "n": 1,
+          "first_try": 1,
+          "median_minutes": 37
+        }
+      },
+      "legion-gemini": {}
+    },
+    "prefer": {
+      "nefer-claude": [
+        "enemies",
+        "art",
+        "systems"
+      ],
+      "nefer-gemini": [
+        "feel",
+        "ui",
+        "art"
+      ],
+      "fury-claude": [
+        "core",
+        "enemies",
+        "systems"
+      ],
+      "fury-gemini": [
+        "ui",
+        "systems"
+      ],
+      "legion-claude": [
+        "levels",
+        "art",
+        "enemies"
+      ],
+      "legion-gemini": [
+        "art",
+        "feel",
+        "levels"
+      ]
+    },
+    "reasons": {
+      "proof": 6,
+      "done-when": 4,
+      "rules": 3,
+      "scope": 1,
+      "visual": 5,
+      "quality-gate": 0,
+      "broken": 2
+    },
+    "tools": [
+      {
+        "number": 61,
+        "title": "Enemy kit: base scene, hitbox + weakpoint setup, test template",
+        "done": true,
+        "url": "#demo-61",
+        "saved": "enemy tasks 6 → 2"
+      },
+      {
+        "number": 62,
+        "title": "Proof capture preset for arena shots",
+        "done": true,
+        "url": "#demo-62",
+        "saved": "~12 min per visual task"
+      },
+      {
+        "number": 63,
+        "title": "Blender export check: scale, axes, naming",
+        "done": false,
+        "url": "#demo-63",
+        "saved": null
+      }
+    ],
+    "infeasible": 1,
+    "growth_share_24h": 0.14,
+    "trials": [
+      {
+        "id": "D-012",
+        "lane": "systems",
+        "change": "Task descriptions include the godot-rules checklist",
+        "metric": "first-try rate",
+        "before": 0.55,
+        "after": 0.72,
+        "status": "kept"
+      },
+      {
+        "id": "D-013",
+        "lane": "art",
+        "change": "Art tasks start from a greybox screenshot",
+        "metric": "minutes per task",
+        "before": 88,
+        "after": 93,
+        "status": "reverted"
+      }
+    ]
+  },
+  "model_order": [
+    "opus",
+    "sonnet",
+    "neon",
+    "hydrogen",
+    "carbon"
+  ],
+  "jam": {
+    "name": "Anomaly",
+    "start": "2026-12-07T04:17:21.762Z"
+  },
+  "lanes": [
+    {
+      "id": "core",
+      "name": "Core",
+      "about": "Project settings, autoloads, event bus, scene loading, save data. Shared plumbing every lane uses.",
+      "color": "#257de0"
+    },
+    {
+      "id": "systems",
+      "name": "Player and weapons",
+      "about": "Player controller, camera, weapons, health, pickups.",
+      "color": "#f47230"
+    },
+    {
+      "id": "enemies",
+      "name": "Enemies",
+      "about": "Enemy scenes, AI, spawning, combat behaviour.",
+      "color": "#00b894"
+    },
+    {
+      "id": "levels",
+      "name": "Levels",
+      "about": "Greybox, layout, navigation meshes, triggers, puzzles, lighting.",
+      "color": "#f2a600"
+    },
+    {
+      "id": "art",
+      "name": "Art",
+      "about": "3D models, textures, materials and animations made in Blender and exported to Godot.",
+      "color": "#ee7fac"
+    },
+    {
+      "id": "ui",
+      "name": "UI",
+      "about": "Menus, HUD, settings screens, fonts and UI theme.",
+      "color": "#008a17"
+    },
+    {
+      "id": "feel",
+      "name": "Feel: VFX and audio",
+      "about": "Particles, shaders, decals, camera shake, sound effects, music, audio buses.",
+      "color": "#6a4ce2"
+    }
+  ],
+  "game": {
+    "title": "Anomaly",
+    "pitch": "Placeholder pitch: a first-person shooter in a research lab where something is wrong, and the rooms change when you are not looking.",
+    "design_doc": null
+  },
+  "build": {
+    "status": "passing",
+    "when": "2026-12-07T09:29:21.762Z",
+    "url": null,
+    "commit": "a41c9e2",
+    "message": "Merge #7 Pause menu",
+    "play_url": "play/"
+  },
+  "milestones": [
+    {
+      "number": 1,
+      "title": "Foundation",
+      "url": null,
+      "due": null,
+      "description": "Project skeleton, player controller, CI",
+      "done": 5,
+      "total": 5
+    },
+    {
+      "number": 2,
+      "title": "Core loop",
+      "url": null,
+      "due": null,
+      "description": "Shoot, get hit, kill fodder, survive waves",
+      "done": 1,
+      "total": 9
+    },
+    {
+      "number": 3,
+      "title": "Shell",
+      "url": null,
+      "due": null,
+      "description": "Menus, pause, settings",
+      "done": 1,
+      "total": 3
+    },
+    {
+      "number": 4,
+      "title": "Level 1",
+      "url": null,
+      "due": null,
+      "description": "Lab corridor + first anomaly puzzle",
+      "done": 0,
+      "total": 3
+    },
+    {
+      "number": 5,
+      "title": "Level 2",
+      "url": null,
+      "due": null,
+      "description": "Second area, brute enemy",
+      "done": 0,
+      "total": 0
+    },
+    {
+      "number": 6,
+      "title": "Polish + ship",
+      "url": null,
+      "due": null,
+      "description": "Juice, bugs, build, submission",
+      "done": 0,
+      "total": 0
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-001",
+      "status": "final",
+      "q": "Event bus or direct signals between lanes?",
+      "decided": "One EventBus autoload; lanes never reference each other directly",
+      "affects": "#2",
+      "when": "2026-12-07T05:37:21.762Z"
+    },
+    {
+      "id": "D-002",
+      "status": "final",
+      "q": "Hitscan or projectile for the first gun?",
+      "decided": "Hitscan; projectiles later for special weapons",
+      "affects": "#6",
+      "when": "2026-12-07T08:07:21.762Z"
+    },
+    {
+      "id": "D-003",
+      "status": "final",
+      "q": "Split #9 (fodder AI) into chase and melee?",
+      "decided": "Kept as one task: both states share the nav agent setup",
+      "affects": "#9",
+      "when": "2026-12-07T09:37:21.762Z"
+    },
+    {
+      "id": "D-004",
+      "status": "pending-ok",
+      "q": "Door puzzle trigger: looking away or a sound cue?",
+      "decided": "Looking away (fits \"rooms change when you are not looking\")",
+      "affects": "#17",
+      "when": "2026-12-07T09:43:21.762Z"
+    },
+    {
+      "id": "D-005",
+      "status": "pending-ok",
+      "q": "Health bar colour on the HUD",
+      "decided": "Keep the green from #7; red is reserved for danger",
+      "affects": "#7",
+      "when": "2026-12-07T10:03:21.762Z"
+    },
+    {
+      "id": "D-006",
+      "status": "overruled",
+      "q": "Sprint as toggle or hold?",
+      "decided": "Hold (Nefer: hold, toggle as an option later)",
+      "affects": "#4",
+      "when": "2026-12-07T07:27:21.762Z"
+    },
+    {
+      "id": "D-007",
+      "status": "final",
+      "q": "Send back #6: no proof image",
+      "decided": "Sent back; resubmitted with a capture",
+      "affects": "#6",
+      "when": "2026-12-07T08:57:21.762Z"
+    },
+    {
+      "id": "D-008",
+      "status": "pending-ok",
+      "q": "Council: the enemy roster",
+      "decided": "Proposal B (81/100) + amendment B-1: every enemy guards a weakpoint that disables its main attack",
+      "affects": "Enemies milestone",
+      "when": "2026-12-07T09:57:21.762Z"
+    }
+  ],
+  "agents": [
+    {
+      "id": "nefer-claude",
+      "person": "NEFER",
+      "kind": "claude",
+      "machine": "nefer",
+      "model": "sonnet",
+      "account": "nefer-claude-sub",
+      "prefer_lanes": [
+        "enemies",
+        "systems",
+        "art"
+      ],
+      "machine_info": {
+        "gpu": "RTX 3060 Laptop",
+        "vram_gb": 6
+      },
+      "model_label": "Claude Sonnet",
+      "state": "working",
+      "task": {
+        "number": 9,
+        "title": "Fodder enemy: chase + melee AI",
+        "url": "#demo-9",
+        "since": "2026-12-07T10:15:21.750Z"
+      },
+      "now": "wiring chase state into NavigationAgent3D (step 2/4)",
+      "last_seen": "2026-12-07T10:36:21.751Z",
+      "quota_until": null,
+      "merged": 3,
+      "first_try": 3,
+      "done_count": 3
+    },
+    {
+      "id": "nefer-gemini",
+      "person": "NEFER",
+      "kind": "gemini",
+      "machine": "nefer",
+      "model": "neon",
+      "account": "nefer-google",
+      "prefer_lanes": [
+        "feel",
+        "ui",
+        "art"
+      ],
+      "machine_info": {
+        "gpu": "RTX 3060 Laptop",
+        "vram_gb": 6
+      },
+      "model_label": "Gemini Neon",
+      "state": "limited",
+      "task": null,
+      "now": null,
+      "last_seen": "2026-12-07T10:36:21.751Z",
+      "quota_until": "2026-12-07T12:47:21.751Z",
+      "merged": 0,
+      "first_try": 0,
+      "done_count": 0
+    },
+    {
+      "id": "fury-claude",
+      "person": "FURY",
+      "kind": "claude",
+      "machine": "fury",
+      "model": "sonnet",
+      "account": "fury-claude-sub",
+      "prefer_lanes": [
+        "core",
+        "systems",
+        "enemies"
+      ],
+      "machine_info": {
+        "gpu": "Quadro T2000",
+        "vram_gb": 4
+      },
+      "model_label": "Claude Sonnet",
+      "state": "working",
+      "task": {
+        "number": 11,
+        "title": "Weapon recoil + hit feedback",
+        "url": "#demo-11",
+        "since": "2026-12-07T10:28:21.750Z"
+      },
+      "now": "tuning recoil recovery curve (step 2/3)",
+      "last_seen": "2026-12-07T10:33:21.751Z",
+      "quota_until": null,
+      "merged": 2,
+      "first_try": 1,
+      "done_count": 2
+    },
+    {
+      "id": "fury-gemini",
+      "person": "FURY",
+      "kind": "gemini",
+      "machine": "fury",
+      "model": "hydrogen",
+      "account": "fury-google",
+      "prefer_lanes": [
+        "ui",
+        "systems"
+      ],
+      "machine_info": {
+        "gpu": "Quadro T2000",
+        "vram_gb": 4
+      },
+      "model_label": "Gemini Hydrogen",
+      "state": "working",
+      "task": {
+        "number": 12,
+        "title": "Muzzle flash + impact VFX",
+        "url": "#demo-12",
+        "since": "2026-12-07T10:23:21.750Z"
+      },
+      "now": "impact sparks GPUParticles3D (step 3/3)",
+      "last_seen": "2026-12-07T10:33:21.751Z",
+      "quota_until": null,
+      "merged": 1,
+      "first_try": 1,
+      "done_count": 1
+    },
+    {
+      "id": "legion-claude",
+      "person": "LEGION",
+      "kind": "claude",
+      "machine": "legion",
+      "model": "sonnet",
+      "account": "legion-claude-sub",
+      "prefer_lanes": [
+        "levels",
+        "art",
+        "enemies"
+      ],
+      "machine_info": {
+        "gpu": "RTX 2070 Super",
+        "vram_gb": 8
+      },
+      "model_label": "Claude Sonnet",
+      "state": "offline",
+      "task": {
+        "number": 16,
+        "title": "Level greybox: lab corridor",
+        "url": "#demo-16",
+        "since": "2026-12-07T08:27:21.750Z"
+      },
+      "now": "baking navmesh for corridor (step 2/3)",
+      "last_seen": "2026-12-07T09:23:21.751Z",
+      "quota_until": null,
+      "merged": 1,
+      "first_try": 1,
+      "done_count": 1
+    },
+    {
+      "id": "legion-gemini",
+      "person": "LEGION",
+      "kind": "gemini",
+      "machine": "legion",
+      "model": "hydrogen",
+      "account": "legion-google",
+      "prefer_lanes": [
+        "art",
+        "feel",
+        "levels"
+      ],
+      "machine_info": {
+        "gpu": "RTX 2070 Super",
+        "vram_gb": 8
+      },
+      "model_label": "Gemini Hydrogen",
+      "state": "blocked",
+      "task": {
+        "number": 17,
+        "title": "Anomaly door puzzle",
+        "url": "#demo-17",
+        "since": "2026-12-07T09:42:21.751Z"
+      },
+      "now": "needs Nefer: should the door open on looking away, or on a sound cue?",
+      "last_seen": "2026-12-07T10:35:21.751Z",
+      "quota_until": null,
+      "merged": 0,
+      "first_try": 0,
+      "done_count": 0
+    }
+  ],
+  "columns": {
+    "ready": [
+      {
+        "number": 20,
+        "title": "Fix: corridor ceiling panels read too cold",
+        "url": "#demo-20",
+        "agent": null,
+        "milestone": "Level 1",
+        "lane": "levels",
+        "updated": "2026-12-07T10:03:21.749Z"
+      },
+      {
+        "number": 21,
+        "title": "Fix: gun emissive strip competes with the crosshair",
+        "url": "#demo-21",
+        "agent": null,
+        "milestone": "Core loop",
+        "lane": "art",
+        "updated": "2026-12-07T10:03:21.750Z"
+      },
+      {
+        "number": 14,
+        "title": "Enemy spawner waves",
+        "url": "#demo-14",
+        "agent": null,
+        "milestone": "Core loop",
+        "lane": "enemies",
+        "updated": "2026-12-07T09:57:21.750Z"
+      },
+      {
+        "number": 15,
+        "title": "Ammo pickup + HUD counter",
+        "url": "#demo-15",
+        "agent": null,
+        "milestone": "Core loop",
+        "lane": "systems",
+        "updated": "2026-12-07T09:59:21.750Z"
+      },
+      {
+        "number": 18,
+        "title": "Main menu scene",
+        "url": "#demo-18",
+        "agent": null,
+        "milestone": "Shell",
+        "lane": "ui",
+        "updated": "2026-12-07T10:07:21.750Z"
+      },
+      {
+        "number": 19,
+        "title": "Settings: sensitivity + volume",
+        "url": "#demo-19",
+        "agent": null,
+        "milestone": "Shell",
+        "lane": "ui",
+        "updated": "2026-12-07T10:07:21.750Z"
+      }
+    ],
+    "claimed": [
+      {
+        "number": 9,
+        "title": "Fodder enemy: chase + melee AI",
+        "url": "#demo-9",
+        "agent": "nefer-claude",
+        "milestone": "Core loop",
+        "lane": "enemies",
+        "updated": "2026-12-07T10:15:21.750Z"
+      },
+      {
+        "number": 11,
+        "title": "Weapon recoil + hit feedback",
+        "url": "#demo-11",
+        "agent": "fury-claude",
+        "milestone": "Core loop",
+        "lane": "feel",
+        "updated": "2026-12-07T10:28:21.750Z"
+      },
+      {
+        "number": 12,
+        "title": "Muzzle flash + impact VFX",
+        "url": "#demo-12",
+        "agent": "fury-gemini",
+        "milestone": "Core loop",
+        "lane": "feel",
+        "updated": "2026-12-07T10:23:21.750Z"
+      },
+      {
+        "number": 16,
+        "title": "Level greybox: lab corridor",
+        "url": "#demo-16",
+        "agent": "legion-claude",
+        "milestone": "Level 1",
+        "lane": "levels",
+        "updated": "2026-12-07T08:27:21.750Z"
+      }
+    ],
+    "review": [
+      {
+        "number": 8,
+        "title": "Health + damage component",
+        "url": "#demo-8",
+        "agent": "legion-gemini",
+        "milestone": "Core loop",
+        "lane": "systems",
+        "updated": "2026-12-07T09:33:21.750Z"
+      },
+      {
+        "number": 10,
+        "title": "Footstep + gun SFX hookup",
+        "url": "#demo-10",
+        "agent": "nefer-gemini",
+        "milestone": "Core loop",
+        "lane": "feel",
+        "updated": "2026-12-07T10:34:21.750Z"
+      }
+    ],
+    "blocked": [
+      {
+        "number": 17,
+        "title": "Anomaly door puzzle",
+        "url": "#demo-17",
+        "agent": "legion-gemini",
+        "milestone": "Level 1",
+        "lane": "levels",
+        "updated": "2026-12-07T09:42:21.750Z"
+      }
+    ],
+    "done": [
+      {
+        "number": 7,
+        "title": "Pause menu",
+        "url": "#demo-7",
+        "agent": "fury-gemini",
+        "milestone": "Shell",
+        "lane": "ui",
+        "updated": "2026-12-07T09:27:21.750Z"
+      },
+      {
+        "number": 6,
+        "title": "Hitscan weapon base",
+        "url": "#demo-6",
+        "agent": "fury-claude",
+        "milestone": "Core loop",
+        "lane": "systems",
+        "updated": "2026-12-07T09:02:21.750Z"
+      },
+      {
+        "number": 5,
+        "title": "Input map + mouselook",
+        "url": "#demo-5",
+        "agent": "nefer-claude",
+        "milestone": "Foundation",
+        "lane": "systems",
+        "updated": "2026-12-07T08:07:21.750Z"
+      },
+      {
+        "number": 4,
+        "title": "Player controller: walk, sprint, jump",
+        "url": "#demo-4",
+        "agent": "nefer-claude",
+        "milestone": "Foundation",
+        "lane": "systems",
+        "updated": "2026-12-07T07:17:21.750Z"
+      },
+      {
+        "number": 3,
+        "title": "Scene loader + game state",
+        "url": "#demo-3",
+        "agent": "legion-claude",
+        "milestone": "Foundation",
+        "lane": "core",
+        "updated": "2026-12-07T06:47:21.750Z"
+      },
+      {
+        "number": 2,
+        "title": "Project skeleton + autoloads",
+        "url": "#demo-2",
+        "agent": "nefer-claude",
+        "milestone": "Foundation",
+        "lane": "core",
+        "updated": "2026-12-07T05:37:21.750Z"
+      },
+      {
+        "number": 1,
+        "title": "CI: headless Godot import check",
+        "url": "#demo-1",
+        "agent": "fury-claude",
+        "milestone": "Foundation",
+        "lane": "core",
+        "updated": "2026-12-07T05:17:21.750Z"
+      }
+    ]
+  },
+  "details": {
+    "1": {
+      "type": "tech",
+      "plan": [
+        {
+          "done": true,
+          "text": "GitHub Action with Godot 4.6 headless"
+        },
+        {
+          "done": true,
+          "text": "Fail PR if import or script errors"
+        }
+      ],
+      "now": null,
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T05:07:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T05:15:21.750Z",
+          "text": "action green on test PR"
+        }
+      ],
+      "pr": {
+        "number": 20,
+        "url": "#demo-20",
+        "state": "merged",
+        "changed": 2,
+        "additions": 48,
+        "deletions": 0
+      },
+      "result": {
+        "in_game": "Every PR is now checked automatically: broken scripts can't be merged.",
+        "type": "tech",
+        "proof": "demo/proof-1.svg",
+        "how_to_test": "Open any PR and look for the \"godot-import\" check."
+      },
+      "summary": "Set up an automatic check that opens the project in Godot on every pull request, so broken scripts are caught before they reach main.",
+      "times": {
+        "created": "2026-12-07T03:57:21.750Z",
+        "claimed": "2026-12-07T04:09:21.750Z",
+        "review": "2026-12-07T05:01:21.750Z",
+        "done": "2026-12-07T05:17:21.750Z"
+      }
+    },
+    "2": {
+      "type": "tech",
+      "plan": [
+        {
+          "done": true,
+          "text": "Folder layout + naming rules"
+        },
+        {
+          "done": true,
+          "text": "Autoloads: Game, Events, Audio"
+        },
+        {
+          "done": true,
+          "text": "README for agents"
+        }
+      ],
+      "now": null,
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T05:27:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T05:35:21.750Z",
+          "text": "autoloads in"
+        }
+      ],
+      "pr": {
+        "number": 22,
+        "url": "#demo-22",
+        "state": "merged",
+        "changed": 14,
+        "additions": 310,
+        "deletions": 2
+      },
+      "result": {
+        "in_game": "The project has a fixed structure every agent builds into (events bus, game state, audio).",
+        "type": "tech",
+        "proof": "demo/proof-2.svg",
+        "how_to_test": "Open project.godot → Autoload tab."
+      },
+      "summary": "Create the folder layout, naming rules and global managers (game state, event bus, audio) that every other task builds on.",
+      "times": {
+        "created": "2026-12-07T03:49:21.750Z",
+        "claimed": "2026-12-07T04:01:21.750Z",
+        "review": "2026-12-07T05:13:21.750Z",
+        "done": "2026-12-07T05:37:21.750Z"
+      }
+    },
+    "3": {
+      "type": "tech",
+      "plan": [
+        {
+          "done": true,
+          "text": "SceneLoader.load(name) with fade"
+        },
+        {
+          "done": true,
+          "text": "Game state enum: menu / playing / paused"
+        }
+      ],
+      "now": null,
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T06:32:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T06:45:21.750Z",
+          "text": "loader + fade done"
+        }
+      ],
+      "pr": {
+        "number": 23,
+        "url": "#demo-23",
+        "state": "merged",
+        "changed": 4,
+        "additions": 126,
+        "deletions": 8
+      },
+      "result": {
+        "in_game": "Levels and menus can be switched by name with a fade, needed for menus and level transitions.",
+        "type": "tech",
+        "proof": "demo/proof-3.svg",
+        "how_to_test": "Run Main.tscn, press F2 to jump to Level1."
+      },
+      "summary": "Add one function to switch between levels and menus by name, with a fade, and track whether the game is in the menu, playing or paused.",
+      "times": {
+        "created": "2026-12-07T04:41:21.750Z",
+        "claimed": "2026-12-07T06:00:21.750Z",
+        "review": "2026-12-07T06:37:21.750Z",
+        "done": "2026-12-07T06:47:21.750Z"
+      }
+    },
+    "4": {
+      "type": "feature",
+      "plan": [
+        {
+          "done": true,
+          "text": "CharacterBody3D with accel/friction"
+        },
+        {
+          "done": true,
+          "text": "Sprint + jump with coyote time"
+        },
+        {
+          "done": true,
+          "text": "Tune against ref FPS feel"
+        }
+      ],
+      "now": null,
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T07:02:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T07:12:21.750Z",
+          "text": "movement in"
+        },
+        {
+          "t": "2026-12-07T07:16:21.750Z",
+          "text": "tuned"
+        }
+      ],
+      "pr": {
+        "number": 24,
+        "url": "#demo-24",
+        "state": "merged",
+        "changed": 3,
+        "additions": 182,
+        "deletions": 0
+      },
+      "result": {
+        "in_game": "You can walk, sprint and jump around: movement feels snappy, with a short grace window on jumps.",
+        "type": "feature",
+        "proof": "demo/proof-4.svg",
+        "how_to_test": "Run TestRoom.tscn: WASD, Shift to sprint, Space to jump."
+      },
+      "summary": "Make the player character move: walking, sprinting and jumping, tuned to feel quick and responsive like a modern FPS.",
+      "times": {
+        "created": "2026-12-07T04:49:21.750Z",
+        "claimed": "2026-12-07T06:02:21.750Z",
+        "review": "2026-12-07T06:59:21.750Z",
+        "done": "2026-12-07T07:17:21.750Z"
+      }
+    },
+    "5": {
+      "type": "feature",
+      "plan": [
+        {
+          "done": true,
+          "text": "Input map for KB/M + gamepad"
+        },
+        {
+          "done": true,
+          "text": "Mouselook with sensitivity in settings"
+        }
+      ],
+      "now": null,
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T07:52:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T08:06:21.750Z",
+          "text": "done"
+        }
+      ],
+      "pr": {
+        "number": 25,
+        "url": "#demo-25",
+        "state": "merged",
+        "changed": 3,
+        "additions": 74,
+        "deletions": 6
+      },
+      "result": {
+        "in_game": "You can look around with the mouse or a gamepad.",
+        "type": "feature",
+        "proof": "demo/proof-5.svg",
+        "how_to_test": "Run TestRoom.tscn and move the mouse; plug in a pad."
+      },
+      "summary": "Map keyboard, mouse and gamepad controls, and let the player look around with adjustable sensitivity.",
+      "times": {
+        "created": "2026-12-07T04:57:21.750Z",
+        "claimed": "2026-12-07T06:24:21.750Z",
+        "review": "2026-12-07T07:41:21.750Z",
+        "done": "2026-12-07T08:07:21.750Z"
+      }
+    },
+    "6": {
+      "type": "feature",
+      "plan": [
+        {
+          "done": true,
+          "text": "Weapon resource: damage, range, rate"
+        },
+        {
+          "done": true,
+          "text": "Hitscan ray + hit signal"
+        },
+        {
+          "done": true,
+          "text": "Placeholder gun model"
+        }
+      ],
+      "now": null,
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T08:37:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T08:57:21.750Z",
+          "text": "firing works"
+        }
+      ],
+      "sent_back": 1,
+      "pr": {
+        "number": 26,
+        "url": "#demo-26",
+        "state": "merged",
+        "changed": 6,
+        "additions": 240,
+        "deletions": 4
+      },
+      "result": {
+        "in_game": "You can shoot: the gun fires a hitscan shot that damages whatever it hits.",
+        "type": "feature",
+        "proof": "demo/proof-6.svg",
+        "how_to_test": "TestRoom: click to fire at the dummy target."
+      },
+      "summary": "Build the first gun: a hitscan weapon whose damage, range and fire rate come from a data file, with a placeholder model.",
+      "times": {
+        "created": "2026-12-07T04:17:21.750Z",
+        "claimed": "2026-12-07T08:08:21.750Z",
+        "review": "2026-12-07T08:50:21.750Z",
+        "done": "2026-12-07T09:02:21.750Z"
+      },
+      "sendback_reasons": [
+        "proof"
+      ]
+    },
+    "7": {
+      "type": "feature",
+      "plan": [
+        {
+          "done": true,
+          "text": "Pause overlay on Esc"
+        },
+        {
+          "done": true,
+          "text": "Resume / settings / quit buttons"
+        }
+      ],
+      "now": null,
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T09:12:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T09:26:21.750Z",
+          "text": "done"
+        }
+      ],
+      "pr": {
+        "number": 27,
+        "url": "#demo-27",
+        "state": "merged",
+        "changed": 3,
+        "additions": 96,
+        "deletions": 0
+      },
+      "result": {
+        "in_game": "Esc pauses the game with resume, settings and quit options.",
+        "type": "feature",
+        "proof": "demo/proof-7.svg",
+        "how_to_test": "Press Esc in any level."
+      },
+      "summary": "Pressing Esc freezes the game and shows a menu to resume, open settings or quit.",
+      "times": {
+        "created": "2026-12-07T04:25:21.750Z",
+        "claimed": "2026-12-07T08:05:21.750Z",
+        "review": "2026-12-07T09:07:21.750Z",
+        "done": "2026-12-07T09:27:21.750Z"
+      }
+    },
+    "8": {
+      "type": "feature",
+      "plan": [
+        {
+          "done": true,
+          "text": "Health component (signals: damaged, died)"
+        },
+        {
+          "done": true,
+          "text": "Hook into hitscan"
+        },
+        {
+          "done": true,
+          "text": "Unit test in headless run"
+        }
+      ],
+      "now": null,
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T09:57:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T10:25:21.750Z",
+          "text": "tests pass"
+        },
+        {
+          "t": "2026-12-07T10:31:21.750Z",
+          "text": "PR opened"
+        }
+      ],
+      "pr": {
+        "number": 28,
+        "url": "#demo-28",
+        "state": "open",
+        "changed": 5,
+        "additions": 158,
+        "deletions": 3
+      },
+      "result": {
+        "in_game": "Things you shoot now lose health and die; the player can take damage too.",
+        "type": "feature",
+        "proof": "demo/proof-8.svg",
+        "how_to_test": "TestRoom: shoot the dummy 5 times; it falls over."
+      },
+      "summary": "Give the player and enemies health, so getting shot lowers it and reaching zero kills them.",
+      "times": {
+        "created": "2026-12-07T04:33:21.750Z",
+        "claimed": "2026-12-07T08:23:21.750Z",
+        "review": "2026-12-07T09:33:21.750Z",
+        "done": null
+      }
+    },
+    "9": {
+      "type": "feature",
+      "plan": [
+        {
+          "done": true,
+          "text": "EnemyFodder scene with NavigationAgent3D"
+        },
+        {
+          "done": false,
+          "text": "Chase state: repath every 0.25 s"
+        },
+        {
+          "done": false,
+          "text": "Melee lunge + damage within 1.6 m"
+        },
+        {
+          "done": false,
+          "text": "Headless capture for proof"
+        }
+      ],
+      "now": "wiring chase state into NavigationAgent3D (step 2/4)",
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T10:15:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T10:22:21.750Z",
+          "text": "scene + nav agent added"
+        }
+      ],
+      "summary": "The basic enemy. It finds a path to the player, chases them through the level, and lunges for a melee hit at close range.",
+      "times": {
+        "created": "2026-12-07T04:41:21.750Z",
+        "claimed": "2026-12-07T10:15:21.750Z",
+        "review": null,
+        "done": null
+      }
+    },
+    "10": {
+      "type": "audio",
+      "plan": [
+        {
+          "done": true,
+          "text": "Audio bus layout"
+        },
+        {
+          "done": true,
+          "text": "Footsteps tied to move speed"
+        },
+        {
+          "done": true,
+          "text": "Gunshot + reload SFX (CC0)"
+        }
+      ],
+      "now": null,
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T09:47:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T10:34:21.750Z",
+          "text": "PR opened"
+        }
+      ],
+      "pr": {
+        "number": 29,
+        "url": "#demo-29",
+        "state": "open",
+        "changed": 7,
+        "additions": 112,
+        "deletions": 0
+      },
+      "result": {
+        "in_game": "You hear your footsteps (faster when sprinting) and the gun now has shot and reload sounds.",
+        "type": "audio",
+        "proof": "demo/proof-10.svg",
+        "how_to_test": "TestRoom with sound on: walk, sprint, fire, press R."
+      },
+      "summary": "Add footsteps that speed up when sprinting, plus gunshot and reload sounds, using free CC0 audio.",
+      "times": {
+        "created": "2026-12-07T04:49:21.750Z",
+        "claimed": "2026-12-07T09:36:21.750Z",
+        "review": "2026-12-07T10:34:21.750Z",
+        "done": null
+      }
+    },
+    "11": {
+      "type": "feature",
+      "plan": [
+        {
+          "done": true,
+          "text": "Camera kick + recovery curve"
+        },
+        {
+          "done": false,
+          "text": "Spread bloom on sustained fire"
+        },
+        {
+          "done": false,
+          "text": "Hit marker + hit sound"
+        }
+      ],
+      "now": "tuning recoil recovery curve (step 2/3)",
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T10:28:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T10:33:21.750Z",
+          "text": "camera kick in"
+        }
+      ],
+      "summary": "Make shooting feel punchy: the camera kicks on each shot, aim spreads during sustained fire, and hits show a marker with a sound.",
+      "times": {
+        "created": "2026-12-07T04:57:21.750Z",
+        "claimed": "2026-12-07T10:28:21.750Z",
+        "review": null,
+        "done": null
+      }
+    },
+    "12": {
+      "type": "art",
+      "plan": [
+        {
+          "done": true,
+          "text": "Muzzle flash sprite + light"
+        },
+        {
+          "done": true,
+          "text": "Impact decal + sparks"
+        },
+        {
+          "done": false,
+          "text": "Pool particles"
+        }
+      ],
+      "now": "impact sparks GPUParticles3D (step 3/3)",
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T10:23:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T10:27:21.750Z",
+          "text": "flash done"
+        },
+        {
+          "t": "2026-12-07T10:31:21.750Z",
+          "text": "decals done"
+        }
+      ],
+      "summary": "Add a muzzle flash when firing, and sparks plus a bullet mark where shots land.",
+      "times": {
+        "created": "2026-12-07T04:17:21.750Z",
+        "claimed": "2026-12-07T10:23:21.750Z",
+        "review": null,
+        "done": null
+      }
+    },
+    "14": {
+      "type": "feature",
+      "plan": [],
+      "now": null,
+      "blocked": null,
+      "log": [],
+      "depends_on": [
+        9
+      ],
+      "waiting_on": [
+        9
+      ],
+      "summary": "Spawn fodder enemies in growing waves so the player has to keep fighting to survive.",
+      "times": {
+        "created": "2026-12-07T04:33:21.750Z",
+        "claimed": null,
+        "review": null,
+        "done": null
+      }
+    },
+    "15": {
+      "type": "feature",
+      "plan": [],
+      "now": null,
+      "blocked": null,
+      "log": [],
+      "depends_on": [
+        6,
+        8
+      ],
+      "waiting_on": [
+        8
+      ],
+      "summary": "Drop ammo pickups in the level and show the current ammo count on screen.",
+      "times": {
+        "created": "2026-12-07T04:41:21.750Z",
+        "claimed": null,
+        "review": null,
+        "done": null
+      }
+    },
+    "16": {
+      "type": "art",
+      "plan": [
+        {
+          "done": true,
+          "text": "Blockout corridor from layout sketch"
+        },
+        {
+          "done": false,
+          "text": "Collision + nav mesh"
+        },
+        {
+          "done": false,
+          "text": "Lighting pass"
+        }
+      ],
+      "now": "baking navmesh for corridor (step 2/3)",
+      "blocked": null,
+      "log": [
+        {
+          "t": "2026-12-07T08:27:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T08:39:21.750Z",
+          "text": "blockout done"
+        }
+      ],
+      "summary": "Block out the first level, a lab corridor, with walls, collision and navigation so enemies can move through it.",
+      "times": {
+        "created": "2026-12-07T04:49:21.750Z",
+        "claimed": "2026-12-07T08:27:21.750Z",
+        "review": null,
+        "done": null
+      }
+    },
+    "17": {
+      "type": "feature",
+      "plan": [
+        {
+          "done": false,
+          "text": "Door reacts to anomaly state"
+        },
+        {
+          "done": false,
+          "text": "Trigger rule"
+        },
+        {
+          "done": false,
+          "text": "Proof capture"
+        }
+      ],
+      "now": null,
+      "blocked": "needs Nefer: should the door open on looking away, or on a sound cue?",
+      "log": [
+        {
+          "t": "2026-12-07T09:37:21.750Z",
+          "text": "claimed"
+        },
+        {
+          "t": "2026-12-07T09:42:21.750Z",
+          "text": "blocked: design decision"
+        }
+      ],
+      "summary": "A door that only opens when the room is in its anomaly state. How the player triggers that is still undecided.",
+      "times": {
+        "created": "2026-12-07T04:57:21.750Z",
+        "claimed": "2026-12-07T09:42:21.750Z",
+        "review": null,
+        "done": null
+      }
+    },
+    "18": {
+      "type": "feature",
+      "plan": [],
+      "now": null,
+      "blocked": null,
+      "log": [],
+      "depends_on": [
+        3
+      ],
+      "waiting_on": [],
+      "summary": "The title screen: start the game, open settings, or quit.",
+      "times": {
+        "created": "2026-12-07T04:17:21.750Z",
+        "claimed": null,
+        "review": null,
+        "done": null
+      }
+    },
+    "19": {
+      "type": "feature",
+      "plan": [],
+      "now": null,
+      "blocked": null,
+      "log": [],
+      "depends_on": [
+        18
+      ],
+      "waiting_on": [
+        18
+      ],
+      "summary": "A settings screen for mouse sensitivity and volume, saved between sessions.",
+      "times": {
+        "created": "2026-12-07T04:25:21.750Z",
+        "claimed": null,
+        "review": null,
+        "done": null
+      }
+    },
+    "20": {
+      "type": "fix",
+      "plan": [],
+      "now": null,
+      "blocked": null,
+      "log": [],
+      "depends_on": [],
+      "waiting_on": [],
+      "priority": true,
+      "from_sweep": true,
+      "summary": "Visual sweep 4 found the corridor ceiling panels now read colder than the art bible palette. Warm them toward the palette and recapture shot s01.",
+      "times": {
+        "created": "2026-12-07T04:33:21.750Z",
+        "claimed": null,
+        "review": null,
+        "done": null
+      }
+    },
+    "21": {
+      "type": "fix",
+      "plan": [],
+      "now": null,
+      "blocked": null,
+      "log": [],
+      "depends_on": [],
+      "waiting_on": [],
+      "priority": true,
+      "from_sweep": true,
+      "summary": "Visual sweep 4 found the new emissive strip on the gun pulls the eye away from the crosshair. Dim it or move it so the crosshair stays the brightest thing in shot s05.",
+      "times": {
+        "created": "2026-12-07T04:41:21.750Z",
+        "claimed": null,
+        "review": null,
+        "done": null
+      }
+    }
+  },
+  "sweep": {
+    "number": 4,
+    "when": "2026-12-07T10:02:21.750Z",
+    "commit": "a41c9e2",
+    "previous": {
+      "number": 3,
+      "when": "2026-12-07T07:27:21.750Z"
+    },
+    "shots": [
+      {
+        "id": "s01-entrance",
+        "about": "Level 1 corridor entrance, player eye height",
+        "now": "demo/sweep/s01-entrance-now.svg",
+        "before": "demo/sweep/s01-entrance-before.svg",
+        "change": 0.18,
+        "fixes": [
+          20
+        ]
+      },
+      {
+        "id": "s02-fight",
+        "about": "Fodder wave mid-fight, wide",
+        "now": "demo/sweep/s02-fight-now.svg",
+        "before": "demo/sweep/s02-fight-before.svg",
+        "change": 0,
+        "fixes": []
+      },
+      {
+        "id": "s03-hud",
+        "about": "HUD over gameplay",
+        "now": "demo/sweep/s03-hud-now.svg",
+        "before": "demo/sweep/s03-hud-before.svg",
+        "change": 0.06,
+        "fixes": []
+      },
+      {
+        "id": "s04-fodder",
+        "about": "Fodder enemy close-up, neutral light",
+        "now": "demo/sweep/s04-fodder-now.svg",
+        "before": "demo/sweep/s04-fodder-before.svg",
+        "change": 0,
+        "fixes": []
+      },
+      {
+        "id": "s05-weapon",
+        "about": "First-person weapon, idle",
+        "now": "demo/sweep/s05-weapon-now.svg",
+        "before": "demo/sweep/s05-weapon-before.svg",
+        "change": 0.09,
+        "fixes": [
+          21
+        ]
+      },
+      {
+        "id": "s06-menu",
+        "about": "Main menu",
+        "now": "demo/sweep/s06-menu-now.svg",
+        "before": "demo/sweep/s06-menu-before.svg",
+        "change": 0,
+        "fixes": []
+      }
+    ],
+    "notes": [
+      {
+        "shot": "s01-entrance",
+        "text": "Corridor is brighter after #16; ceiling panels now read colder than the art bible palette. Filed #20.",
+        "kind": "fix"
+      },
+      {
+        "shot": "s03-hud",
+        "text": "Health bar changed from red to green in #7. Reads fine; logged as a pending-ok taste call.",
+        "kind": "pending-ok"
+      },
+      {
+        "shot": "s05-weapon",
+        "text": "New emissive strip on the gun competes with the crosshair. Filed #21.",
+        "kind": "fix"
+      }
+    ]
+  },
+  "needs_you": [
+    {
+      "title": "#17 Anomaly door puzzle: which trigger rule?",
+      "url": "#demo-17",
+      "reason": "decision"
+    },
+    {
+      "title": "PR #21 Weapon feel pass",
+      "url": "#demo-21",
+      "reason": "playtest"
+    }
+  ],
+  "feed": [
+    {
+      "t": "2026-12-07T10:34:21.762Z",
+      "kind": "review",
+      "text": "#10 Footstep + gun SFX hookup",
+      "url": "#demo-10"
+    },
+    {
+      "t": "2026-12-07T10:31:21.762Z",
+      "kind": "review",
+      "text": "#8 Health + damage component",
+      "url": "#demo-8"
+    },
+    {
+      "t": "2026-12-07T10:28:21.762Z",
+      "kind": "claimed",
+      "text": "#11 Weapon recoil + hit feedback",
+      "url": "#demo-11"
+    },
+    {
+      "t": "2026-12-07T10:23:21.762Z",
+      "kind": "claimed",
+      "text": "#12 Muzzle flash + impact VFX",
+      "url": "#demo-12"
+    },
+    {
+      "t": "2026-12-07T09:42:21.762Z",
+      "kind": "blocked",
+      "text": "#17 Anomaly door puzzle",
+      "url": "#demo-17"
+    },
+    {
+      "t": "2026-12-07T09:27:21.762Z",
+      "kind": "merged",
+      "text": "#7 Pause menu",
+      "url": "#demo-7"
+    },
+    {
+      "t": "2026-12-07T09:02:21.762Z",
+      "kind": "merged",
+      "text": "#6 Hitscan weapon base",
+      "url": "#demo-6"
+    }
+  ]
+}

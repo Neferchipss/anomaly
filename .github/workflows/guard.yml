@@ -1,0 +1,29 @@
+name: guard
+# The PR guard from swarm/GROWTH.md S3: scope, protected files, tests, proof, learned line.
+# Required status check on main (scripts/bootstrap.mjs). Re-runs when labels change, so guard:ok takes effect.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # the guard and lane list come from main, never from the PR being checked
+          ref: ${{ github.event.pull_request.base.sha }}
+      - name: Fetch the PR head for the diff
+        run: git fetch --no-tags origin ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check the PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/pr-guard.mjs

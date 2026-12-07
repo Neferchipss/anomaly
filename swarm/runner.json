@@ -1,0 +1,195 @@
+{
+  "_note": "Settings for scripts/worker.mjs. CLI flags checked against Claude Code 2.1 and Gemini CLI 0.49 docs (2026-12-07); the rehearsal (swarm/REHEARSAL.md) must confirm each one, and fixes go here, not in the code. Protected file (swarm/GROWTH.md S3).",
+  "session_hours": 8,
+  "task_timeout_minutes": 90,
+  "heartbeat_minutes": 5,
+  "idle_poll_minutes": 3,
+  "claim_wait_seconds": 10,
+  "quota_backoff_minutes": 60,
+  "keep_claim_if_reset_within_minutes": 60,
+  "workdir": "../anomaly-swarm",
+  "status_url": null,
+  "_status_url": "Published dashboard data, for learned routing (swarm/GROWTH.md 4). null = https://<owner>.github.io/<repo>/status.json",
+  "agents": {
+    "claude": {
+      "command": "claude",
+      "args": [
+        "-p",
+        "--permission-mode",
+        "acceptEdits",
+        "--allowedTools",
+        "Read",
+        "Edit",
+        "Write",
+        "Glob",
+        "Grep",
+        "Task",
+        "TodoWrite",
+        "Skill",
+        "WebFetch",
+        "WebSearch",
+        "Bash(git:*)",
+        "Bash(gh issue:*)",
+        "Bash(gh pr create:*)",
+        "Bash(gh pr edit:*)",
+        "Bash(gh pr view:*)",
+        "Bash(gh pr list:*)",
+        "Bash(gh pr checks:*)",
+        "Bash(gh pr diff:*)",
+        "Bash(gh release upload:*)",
+        "Bash(node scripts/agent-tools.mjs:*)",
+        "Bash(godot:*)",
+        "Bash(blender:*)",
+        "Bash(ffmpeg:*)",
+        "Bash(python:*)",
+        "mcp__blender",
+        "--disallowedTools",
+        "Bash(gh pr merge:*)",
+        "Bash(gh api:*)",
+        "Bash(gh repo:*)",
+        "Bash(gh auth:*)",
+        "Bash(gh secret:*)",
+        "Bash(gh workflow:*)",
+        "Bash(gh label:*)",
+        "Bash(git push origin main:*)",
+        "Bash(git push origin HEAD:main:*)"
+      ],
+      "prompt_via": "stdin",
+      "_safety": "Workers share GitHub accounts with the orchestrator, so merging is blocked in the TOOLS: no gh pr merge, no raw gh api, no node except the agent tools. (Python/Blender/Godot scripts can still do anything: this stops mistakes and overreach, and the merge audit catches the rest.) VERIFY in the rehearsal that a worker asked to merge is refused."
+    },
+    "gemini": {
+      "_what": "Gemini workers run in Antigravity's CLI (agy), verified on NEFER's machine 2026-12-07: agy -p needs the prompt as an argument (no stdin), so the runner writes the task to a file and passes a one-line prompt; --output-format stream-json's first event names the model actually used (init.model).",
+      "_safety": "Never --dangerously-skip-permissions (swarm/GROWTH.md S2).",
+      "command": "agy",
+      "args": [
+        "--mode",
+        "accept-edits",
+        "--output-format",
+        "stream-json",
+        "-p"
+      ],
+      "prompt_via": "file",
+      "prompt_file_line": "Read the file {file} completely and do the task in it exactly. It is your whole assignment.",
+      "capabilities": [
+        "imagegen"
+      ],
+      "usage_command": [
+        "usage"
+      ],
+      "usage_row": {
+        "gemini": "Gemini Models",
+        "claude": "Claude and GPT models"
+      },
+      "min_remaining_pct": 5,
+      "tools_mode": "agent-tools",
+      "_lockdown": "Verified 2026-12-07 on agy: in headless mode a command needs an EXACT-string allow rule (no wildcards: git*, git:*, \"git *\", bare git all refused), and one refused command ends the run. File edits and web search are allowed by default. So Gemini workers may run only the fixed agent tools below (scripts/agent-tools.mjs), which do git/GitHub/Godot/Blender work from files the agent writes. permissions.deny with bare tool names did NOT block search_web: blocking send_message/schedule/browser tools is still open (rehearsal).",
+      "settings": {
+        "permissions": {
+          "allow": [
+            "command(node scripts/agent-tools.mjs whoami)",
+            "command(node scripts/agent-tools.mjs status)",
+            "command(node scripts/agent-tools.mjs checkpoint)",
+            "command(node scripts/agent-tools.mjs test)",
+            "command(node scripts/agent-tools.mjs capture)",
+            "command(node scripts/agent-tools.mjs blender)",
+            "command(node scripts/agent-tools.mjs submit)",
+            "command(node scripts/agent-tools.mjs block)",
+            "command(node scripts/agent-tools.mjs infeasible)"
+          ]
+        }
+      }
+    }
+  },
+  "quota_patterns": {
+    "claude": [
+      "usage limit",
+      "limit reached",
+      "rate limit",
+      "429",
+      "overloaded",
+      "resets? at"
+    ],
+    "gemini": [
+      "quota",
+      "RESOURCE_EXHAUSTED",
+      "429",
+      "rate limit",
+      "exceeded your",
+      "limit remaining\\s+0%"
+    ]
+  },
+  "models": {
+    "_note": "Extra CLI args that select each model. Claude Code accepts the aliases opus/sonnet. Antigravity ids from `agy models` (2026-12-07); the suffix is the effort level (low|medium|high|xhigh): higher = better work, faster use of the limit.",
+    "opus": [
+      "--model",
+      "opus"
+    ],
+    "sonnet": [
+      "--model",
+      "sonnet"
+    ],
+    "neon": [
+      "--model",
+      "gemini-4-neon-high"
+    ],
+    "hydrogen": [
+      "--model",
+      "gemini-4-hydrogen-high"
+    ],
+    "carbon": [
+      "--model",
+      "gemini-4-carbon-medium"
+    ]
+  },
+  "probe": {
+    "_note": "Startup check: the runner sends this tiny request through the agent CLI with the worker's model args, and reads which model served it from the CLI's JSON output (claude: modelUsage keys, verified 2026-12-07; agy: the init event's model, verified 2026-12-07). On a subscription it costs no money, only a little of the usage limit. Re-checked after every usage-limit hit (plans can fall back to a weaker model) and every recheck_hours.",
+    "timeout_seconds": 120,
+    "claude": [
+      "-p",
+      "--output-format",
+      "json",
+      "Reply with the single word OK."
+    ],
+    "gemini": [
+      "--output-format",
+      "stream-json",
+      "-p",
+      "Reply with the single word OK."
+    ],
+    "recheck_hours": 3
+  },
+  "_accounts": "All agents run on SUBSCRIPTION logins (Claude and Gemini consumer plans), not API keys: no per-request bill, but usage limits in windows (Claude: a short rolling window plus a weekly cap; Gemini: daily). The runner reads the reset time from the limit message; quota_backoff_minutes is only the fallback. Agents logged in to the same account share its limit (swarm/agents.json → account).",
+  "orchestrator": {
+    "_note": "scripts/orchestrator.mjs. Watches the board with gh every poll_minutes and wakes the orchestrator model only when something changed, ready tasks < min_ready, or after max_quiet_minutes. Each wake is ONE cycle of swarm/ORCHESTRATOR.md in a fresh session on a fresh checkout of main.",
+    "session_hours": 12,
+    "poll_minutes": 2,
+    "max_quiet_minutes": 30,
+    "min_ready": 8,
+    "cycle_timeout_minutes": 40,
+    "command": "claude",
+    "args": [
+      "-p",
+      "--permission-mode",
+      "acceptEdits",
+      "--allowedTools",
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Task",
+      "TodoWrite",
+      "Skill",
+      "WebFetch",
+      "WebSearch",
+      "Bash(git:*)",
+      "Bash(gh:*)",
+      "Bash(godot:*)",
+      "Bash(blender:*)",
+      "Bash(ffmpeg:*)",
+      "Bash(node:*)",
+      "Bash(python:*)",
+      "mcp__blender"
+    ]
+  }
+}

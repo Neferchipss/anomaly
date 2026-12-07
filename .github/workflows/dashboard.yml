@@ -1,0 +1,53 @@
+name: dashboard
+# Rebuilds status.json from the issue blackboard and deploys the dashboard to GitHub Pages.
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, assigned, milestoned, demilestoned]
+  pull_request:
+    types: [opened, closed, reopened, labeled, unlabeled, ready_for_review]
+  push:
+    branches: [main]
+    paths: ['dashboard/**', 'swarm/agents.json', 'scripts/build-status.mjs']
+  schedule:
+    - cron: '*/15 * * * *'   # keeps "stale" agent detection honest when nothing changes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/build-status.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fetch latest playable web build
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: game-build.yml
+          branch: main
+          workflow_conclusion: success
+          name: web-build
+          path: dashboard/play
+          if_no_artifact_found: warn
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dashboard }
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,42 @@
+name: Playtest notes
+description: What you noticed while playing the latest build. The orchestrator turns this into tasks.
+title: "Playtest: "
+labels: ["playtest"]
+body:
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: The commit shown next to "Game builds and runs" on the dashboard.
+      placeholder: a41c9e2
+    validations:
+      required: true
+  - type: textarea
+    id: played
+    attributes:
+      label: What you played
+      description: Which level or part, roughly how long.
+    validations:
+      required: true
+  - type: textarea
+    id: good
+    attributes:
+      label: What felt good
+      description: Keep these. The orchestrator protects them when fixing other things.
+  - type: textarea
+    id: off
+    attributes:
+      label: What felt off
+      description: One per line. Start each line with how bad it is, e.g. "BAD: jump feels floaty", "MEH: muzzle flash too big", "NIT: menu font".
+    validations:
+      required: true
+  - type: textarea
+    id: bugs
+    attributes:
+      label: Bugs
+      description: What happened, what you expected, how to make it happen again.
+  - type: textarea
+    id: ideas
+    attributes:
+      label: Ideas
+      description: Optional. These become Decisions, not tasks, until approved.

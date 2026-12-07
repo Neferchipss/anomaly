@@ -1,0 +1,108 @@
+{
+  "_note": "Every worker laptop must have these. scripts/doctor (to be written) checks them before a worker starts. Lanes list which tools they need in swarm/lanes.json; a worker only claims tasks in lanes whose tools it has.",
+  "tools": {
+    "godot": {
+      "what": "Godot editor binary, same version everywhere",
+      "version": "4.6.2-stable",
+      "check": "godot --version",
+      "winget": "winget install GodotEngine.GodotEngine  (then put godot on PATH as \"godot\"; install the 4.6.2 export templates from the editor)"
+    },
+    "blender": {
+      "what": "Blender for modelling, texturing, export (headless: blender -b)",
+      "version": "5.1.x (same on every laptop; the skills are verified on 5.1.1)",
+      "check": "blender --version",
+      "mcp": "blender-mcp (configured in .mcp.json and .gemini/settings.json)",
+      "winget": "winget install BlenderFoundation.Blender"
+    },
+    "git-lfs": {
+      "what": "Large files: .blend, .glb, textures, audio",
+      "check": "git lfs version  (run \"git lfs install\" once)"
+    },
+    "gh": {
+      "what": "GitHub CLI, logged in with the worker's token",
+      "check": "gh auth status",
+      "winget": "winget install GitHub.cli"
+    },
+    "blender-mcp": {
+      "what": "Official Blender Lab MCP server, so agents can drive a running Blender (needs its Blender add-on enabled)",
+      "version": "1.0.3",
+      "install": "uv tool install \"blender-mcp @ git+https://projects.blender.org/lab/blender_mcp.git@v1.0.3#subdirectory=mcp\"  (then enable the add-on from the same repo in Blender; see its README)",
+      "check": "blender-mcp --help"
+    },
+    "ffmpeg": {
+      "what": "Turns proof clips into GIFs (kb/guides/proof-capture.md)",
+      "check": "ffmpeg -version",
+      "winget": "winget install Gyan.FFmpeg"
+    },
+    "git": {
+      "what": "Git for Windows (includes Git LFS)",
+      "winget": "winget install Git.Git",
+      "check": "git --version"
+    },
+    "node": {
+      "what": "Node.js LTS: runs the worker runner, bootstrap and dashboard scripts",
+      "winget": "winget install OpenJS.NodeJS.LTS",
+      "check": "node --version"
+    },
+    "uv": {
+      "what": "Python tool installer, used to install blender-mcp",
+      "winget": "winget install astral-sh.uv",
+      "check": "uv --version"
+    },
+    "python-libs": {
+      "what": "Python 3.11+ with the libraries the reference-inspector and retopo scripts import outside Blender",
+      "install": "pip install numpy scipy opencv-python shapely pyyaml",
+      "check": "python -c \"import numpy, scipy, cv2, shapely, yaml\""
+    },
+    "claude-code": {
+      "what": "Claude Code CLI (Claude workers)",
+      "install": "irm https://claude.ai/install.ps1 | iex",
+      "check": "claude --version"
+    },
+    "rigging": {
+      "what": "Auto-rigging for non-human creatures: UniRig predicts the skeleton, SkinTokens paints the weights on it (--use_skeleton), then a manual head-weight fix. MIT licensed.",
+      "machines": [
+        "nefer"
+      ],
+      "where": "already installed on NEFER's laptop (tools/UniRig, tools/SkinTokens); runs at 10 beams in 6 GB",
+      "check": "machine lists \"rigging\" in swarm/agents.json extra_tools",
+      "not_for": "human-shaped characters: use Rigify (bundled) so Godot humanoid retargeting works"
+    },
+    "antigravity": {
+      "what": "Antigravity CLI (agy): runs the Gemini workers (Neon, Hydrogen, Carbon) and has image generation (Nano Banana, the generate_image tool)",
+      "install": "Install Antigravity, then run `agy install` once to put agy on PATH; log in with your Google account (subscription, no API key)",
+      "check": "agy models   (lists the models this account may use)  and  agy usage  (limits left)"
+    }
+  },
+  "agent_config": {
+    "claude": [
+      "CLAUDE.md",
+      ".mcp.json",
+      ".claude/skills/"
+    ],
+    "gemini": [
+      "GEMINI.md",
+      "AGENTS.md (if present)",
+      ".gemini/settings.json (Blender MCP; register it with `agy mcp add` too: VERIFY in rehearsal)"
+    ]
+  },
+  "blender_addons": {
+    "_note": "Every worker laptop has exactly these enabled. Skills may mention others: if it is not listed here, the worker does not have it and must use the fallback.",
+    "required": {
+      "Blender Lab MCP add-on": "from projects.blender.org/lab/blender_mcp (v1.0.3, same repo as blender-mcp); lets agents drive Blender",
+      "LoopTools": "free extension (extensions.blender.org); relax/space/flatten for clean topology on 5.1",
+      "QRemeshify": "free (GPL) auto-quad remesher; the game-retopo default here",
+      "Node Wrangler": "bundled with Blender, just enable it",
+      "Rigify": "bundled with Blender, just enable it; character rigs"
+    },
+    "optional_paid": {
+      "Quad Remesher": "better auto-retopo than QRemeshify; game-retopo prefers it when present. Paid licence per machine.",
+      "UVPackmaster 4": "tighter UV packing; the built-in packer is fine without it. Paid."
+    },
+    "not_needed": {
+      "RetopoFlow 4": "interactive hand tool for a person at the screen; agents use the scripted patch fills in manual-retopo instead",
+      "Houdini": "too heavy for every laptop; game-retopo falls back to QRemeshify",
+      "UniRig / auto-rigging models": "needs lots of GPU memory; use Rigify"
+    }
+  }
+}

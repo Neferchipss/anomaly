@@ -1,0 +1,36 @@
+{
+  "_models_note": "Models change. Each worker's current model is ONE word below (\"model\"), or a one-session override: node scripts/worker.mjs --worker <id> --model <name>. What a model may do lives only in \"models\": its tiers (swarm/PROTOCOL.md → Task tiers) and whether it sits on councils. Nothing else in the repo hard-codes model counts: council seats, quorum and routing are all derived from this file plus what each worker reports in its heartbeat. New model? Add it here (tiers, council, label) and its CLI args in swarm/runner.json → models.",
+  "models": {
+    "opus":     { "family": "claude", "label": "Claude Opus",     "match": ["opus"], "tiers": ["judgment", "execution"], "council": true },
+    "sonnet":   { "family": "claude", "label": "Claude Sonnet",   "match": ["sonnet"], "tiers": ["judgment", "execution"], "council": true },
+    "neon":     { "family": "gemini", "label": "Gemini Neon",     "match": ["neon"], "tiers": ["judgment", "execution"], "council": true },
+    "hydrogen": { "family": "gemini", "label": "Gemini Hydrogen", "match": ["hydrogen"], "tiers": ["execution"],             "council": false },
+    "carbon":   { "family": "gemini", "label": "Gemini Carbon",   "match": ["carbon"],   "tiers": ["execution"],             "council": false, "_probation": "new: swarm/GROWTH.md → New models" }
+  },
+  "_new_model": "Template for a model we haven't used yet (e.g. carbon): starts on probation, swarm/GROWTH.md → New models.  \"carbon\": { \"family\": \"<claude|gemini|other kind>\", \"label\": \"<Display name>\", \"match\": [\"<substring of the API model id>\"], \"tiers\": [\"execution\"], \"council\": false }",
+  "_match": "How a model is recognised: the runner asks the agent CLI which model actually served a request (swarm/runner.json → probe; for agy also every task run) and picks the model whose match substrings appear in that id (case-insensitive). Real ids (2026-12-07): claude-sonnet-5-5, claude-opus-5-5, gemini-4-neon-*, gemini-4-hydrogen-*, gemini-4-carbon-*.",
+  "orchestrator": { "id": "orchestrator", "person": "NEFER", "kind": "claude", "model": "opus", "machine": "nefer", "account": "nefer-claude-sub" },
+  "machines": {
+    "nefer": { "person": "NEFER", "github": "<GitHub account this machine logs gh in with>", "gpu": "RTX 3060 Laptop", "vram_gb": 6, "ram_gb": 64, "extra_tools": ["rigging"],
+               "note": "Also runs the orchestrator and visual sweeps. Only machine with UniRig + SkinTokens." },
+    "fury":   { "person": "FURY", "github": "<GitHub account this machine logs gh in with>", "gpu": "Quadro T2000", "vram_gb": 4, "extra_tools": [],
+               "note": "Lightest GPU: leans to code lanes. No auto-rigging or heavy Cycles bakes." },
+    "legion":   { "person": "LEGION", "github": "<GitHub account this machine logs gh in with>", "gpu": "RTX 2070 Super", "vram_gb": 8, "extra_tools": [],
+               "note": "Strongest GPU: leans to art, levels/lighting and VFX." }
+  },
+  "workers": [
+    { "id": "nefer-claude",  "person": "NEFER",  "kind": "claude", "machine": "nefer",  "model": "sonnet", "account": "nefer-claude-sub",   "prefer_lanes": ["enemies", "systems", "art"] },
+    { "id": "nefer-gemini",  "person": "NEFER",  "kind": "gemini", "machine": "nefer",  "model": "neon", "account": "nefer-google",     "prefer_lanes": ["feel", "ui", "art"] },
+    { "id": "fury-claude",   "person": "FURY",   "kind": "claude", "machine": "fury",   "model": "sonnet", "account": "fury-claude-sub",   "prefer_lanes": ["core", "systems", "enemies"] },
+    { "id": "fury-gemini",   "person": "FURY",   "kind": "gemini", "machine": "fury",   "model": "hydrogen", "account": "fury-google", "prefer_lanes": ["ui", "systems"] },
+    { "id": "legion-claude", "person": "LEGION", "kind": "claude", "machine": "legion", "model": "sonnet", "account": "legion-claude-sub",   "prefer_lanes": ["levels", "art", "enemies"] },
+    { "id": "legion-gemini", "person": "LEGION", "kind": "gemini", "machine": "legion", "model": "hydrogen", "account": "legion-google", "prefer_lanes": ["art", "feel", "levels"] }
+  ],
+  "_assignment": "2026-12-07: orchestrator Opus, Claude workers Sonnet, Gemini one Neon + two Hydrogen. Which Gemini has Neon is an assumption (nefer-gemini); swap the model words if not.",
+  "_account": "Which subscription login an agent uses (a label, never a credential). Agents with the same account share one usage limit: today the orchestrator (Opus) and nefer-claude (Sonnet) share NEFER's Claude plan, and Opus drains it fastest.",
+  "_github": "GitHub accounts belong to MACHINES, not agents: every agent on a machine (workers and, on its machine, the orchestrator) uses that machine's gh login. Two or more machines may share one account. GitHub therefore can't tell agents apart; identity comes from agent: labels and signatures, and merges are checked by the merge audit (swarm/GROWTH.md S3), not by account.",
+  "council": { "proposers": 3, "_note": "Seats = every worker whose CURRENT model has council: true (swarm/COUNCIL.md → Seats). Proposers: up to 3 of them; voters: all of them." },
+  "_order": "Worker order also breaks claim ties (first listed keeps the task).",
+  "stale_after_minutes": 90,
+  "offline_after_minutes": 20
+}

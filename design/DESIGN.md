@@ -1,0 +1,143 @@
+# Anomaly — design document
+
+<!-- Nefer fills this in with the orchestrator; Nefer approves every change.
+     The orchestrator plans every task from this file. Anything not written here doesn't get built.
+     Keep it short: a page per section at most. Sources: design/VISION.md (wins on conflict). -->
+
+Status: **approved by NEFER** · Last approved: 2026-12-07 (sections marked _(council: D-xxx)_ are placeholders until their vote)
+
+All numbers below are **starting values** proposed by the orchestrator (NEFER delegated balancing, 2026-12-07). They live in one tuning resource in-game and get adjusted from playtests; changing a number doesn't need re-approval, changing a rule does.
+
+**Council pending:** every rule below was drafted by the orchestrator alone. Design rules are decided by council vote (`swarm/COUNCIL.md`), so sections marked _(council: D-xxx)_ get replaced by the winning proposal. Planned: **D-001 enemy roster**, **D-002 combat rules** (Rage, parry/melee, grapple, satchel, weapon modes), **D-003 level and arena structure**, **D-004 final boss** (the wreck waking up), **D-005 skill tree**, **D-006 fun layer**.
+
+## Pitch
+A fast, gory comic-book shooter through a scrap wasteland built around a colossal wrecked machine: shoot its creatures' weakpoints, ride the grapple, and when the wreck wakes up, kill the world itself.
+
+## Pillars
+Approved by NEFER (2026-12-07).
+1. **Precision pays.** Hitting weakpoints is always the best play: faster kills, Rage, control.
+2. **Never stand still.** Grapple, satchel jumps and the Rage dash keep the player moving through dense arenas.
+3. **Short power spikes.** Rage turns the player into a monster for a few seconds, then hands control back.
+
+## The player
+_(Waiting on NEFER's story.)_
+
+## Core loop
+1. Enter an arena → doors lock.
+2. Survive the waves: read enemy types, switch gun modes to counter them, aim for weakpoints.
+3. Build Rage from weakpoint hits → trigger it to break the hardest moment of the fight.
+4. Use grapple and satchel to escape crowds and reach ammo/health.
+5. Last wave dies → doors open → short traversal to the next arena.
+
+## Signature mechanic: Rage _(council: D-002)_
+- Meter 0–100. **+6** per weakpoint hit (volley gun: +2 per pellet, max +8 per shot), **+15** per weakpoint kill, **+10** per successful parry. Body hits give nothing.
+- No decay while fighting; after **6 s** with no gain it drains **5/s**, but never below 50 once it has passed 50 (so a half bar is safe).
+- Activate at **100** only. Lasts **8 s**. While active:
+  - **Next shot** deals **×5 damage** and always staggers (one shot, any mode).
+  - **Dash** unlocked: 7 m burst, 0.15 s, **0.5 s** cooldown, usable in air.
+  - **Parry window** grows from 0.15 s to **0.35 s**.
+  - **Special ability, Rage Burst** (one use per activation): a shockwave around the player, 8 m radius, 60 damage, knocks back and staggers everything for 1.5 s. It's the "clear the crowd" button.
+- Feedback: screen-edge ink effect, colour shift, heavy heartbeat audio; the HUD bar flashes when full.
+
+## Controls
+**Keyboard and mouse first**; controller supported from milestone 3 with controller-friendly features (NEFER). Every action is rebindable on both.
+| Action | Keyboard / mouse | Gamepad |
+|---|---|---|
+| Move | WASD | Left stick |
+| Look | Mouse | Right stick |
+| Jump | Space | A |
+| Fire | LMB | RT |
+| Next / previous gun mode | Mouse wheel, or 1 / 2 / 3 | Y (cycle), d-pad |
+| Reload | R | X |
+| Parry / melee | RMB | RB |
+| Grapple | E | LB |
+| Throw satchel / detonate | G (press again to detonate) | LT |
+| Activate Rage | Q | L3 + R3 |
+| Dash (Rage only) | Shift | B |
+
+**Controller features:** aim assist on controllers only (never mouse): slowdown when the crosshair crosses an enemy, gentle pull toward weakpoints, strength adjustable 0–100% (default 50%). Grapple points snap-target within a cone. Look curves and deadzones adjustable. Vibration on hits, parries and Rage.
+
+## Mechanics _(council: D-002)_
+| Mechanic | Rules | Pillar |
+|---|---|---|
+| Health | 100 HP, shown as 4 segments of 25. No regen. Health pickups: small +15, large +50. Weakpoint kills have a 35% chance to drop a small one. | 1 |
+| Weakpoints | Each enemy has 1–2 marked weakpoints (glow on the comic shading). ×2.5 damage, small hit-stop, distinct hit sound. | 1 |
+| Parry / melee | One button. Pressing opens a **0.15 s** parry window (0.35 s in Rage). If a **melee attack** or a **parryable projectile** (marked with a bright outline) lands in the window: melee attacker is staggered 1.5 s and its weakpoint takes ×2 extra for that time; projectiles are reflected at the attacker. If nothing lands, the press becomes a **melee strike**: 20 damage, staggers fodder, 0.6 s recovery (no parry during recovery, so spamming is punished). | 1, 3 |
+| Grapple (Sekiro-style) | Only to **grapple points** placed in levels (hooks, pylons, machine ribs). A point highlights when in range (**25 m**) and in view; press to be pulled along an arc to it in ~0.5 s, keeping momentum at the end. Usable mid-air, chainable. 1 s cooldown. Can't grapple enemies. | 2 |
+| Satchel charge | **Ammo-based**: carry max **3**, start each level with 2; pickups in arenas, and parry kills drop one 25% of the time. Thrown (sticks to surfaces), press again to detonate. 120 damage, 5 m radius, big knockback. No self-damage; launches the player (**blast jump**, ~8 m vertical when at your feet). | 2 |
+| Movement | **Between FMF2 and DOOM** (NEFER): run 10.5 m/s, no sprint, jump 1.6 m, strong air control (70%), double jump off, momentum kept out of grapple and satchel jumps. Faster than FMF2 on the ground, DOOM-like in the air. | 2 |
+| Difficulty | **Default tuned to a sweet spot between medium and hard** (NEFER): every hit avoidable with a readable tell, arenas cleared on the first or second try by a competent FPS player. Playtests tune toward it. | all |
+| Gore | **Yes** (NEFER): comic-book gore drawn in the art style: ink-splat blood decals, gibs on big kills (Rage shot, close volley, satchel), enemies break apart at destroyed weakpoints. A gore toggle in options. | 3 |
+| Arenas | Doors lock on entry; 3–5 waves; next wave spawns when ~20% of the current one is left. Ammo/health/satchel pickups placed at the arena edges, plus drops. | all |
+| Death | Restart at the start of the current arena, with the ammo/health you had when you entered it. | — |
+| Damage numbers | **Like Fortnite** (NEFER): every hit shows the damage dealt as a number popping from the hit point. Weakpoint hits are bigger, amber (the weakpoint colour) and punchier; Rage-shot hits are huge. Rapid hits on one enemy (assault rifle, volley pellets) merge into one rising number instead of a cloud. Comic-lettering style. Toggle and size in options. | 1 |
+| Balance | **Agents test and balance continuously** (NEFER): measurable targets, telemetry, bot runs and balance passes in `design/BALANCE.md`. Numbers change freely toward the targets; rules change only by council or NEFER. | all |
+
+## Enemies _(council: D-001, brief in `design/decisions/D-001-enemy-roster/`)_
+Placeholder until D-001 is voted: the orchestrator's first guess, used only for greybox tests. Fixed by NEFER: 2 melee fodder (Jackal Claw + a variation), 1 brute (centaur gunner), 2 AI-made enemies.
+| Enemy | Role in a fight | Behaviour | Weakpoint | Best mode |
+|---|---|---|---|---|
+| Jackal Claw (fodder A) | Swarm pressure | 60 HP. Rushes in groups of 4–8, 2-hit claw combo (parryable). | Head (mask) | Assault rifle |
+| Jackal variant (fodder B) | Flanker | 40 HP, faster; circles, then **leaps** at the player (parryable, long tell). Same model, different silhouette parts and colours. | Head | Volley gun up close, pistol mid-air |
+| Brute (centaur gunner) | Anchor / ranged threat | 600 HP, slow. Fires a 3-shot burst (one shot in each burst is parryable), stomps when the player is close. Appears 1–2 per arena. | Back fuel tank + head | Pistol on weakpoints; Rage shot |
+| AI enemy 1 | _(proposed: ranged, e.g. flyer or sniper)_ | | | |
+| AI enemy 2 | _(proposed: ranged or support, e.g. shielder/summoner)_ | | | |
+
+## Weapons and tools _(council: D-002)_
+Ammo is **per mode** so switching is forced by resources as well as enemies.
+| Item | What it's for | Key numbers |
+|---|---|---|
+| Multi-F: pistol | Precise weakpoint shots, never runs dry | 30 dmg, 3 shots/s, 12-round mag, **infinite reserve**, 1.0 s reload |
+| Multi-F: assault rifle | Crowds of fodder | 12 dmg, 10 shots/s, 40-round mag, 200 max reserve, 1.6 s reload, slight spread |
+| Multi-F: volley gun | Close-range burst | 8 pellets × 14 dmg, 1.2 shots/s, 6-shell tube, 36 max reserve |
+| Mode switch | Transform animation | 0.35 s, cancels reload |
+| Satchel charge | Movement + crowd control | see Mechanics |
+
+## Levels _(council: D-003, `design/decisions/D-003-level-structure/`)_
+**Meaningful level design** (NEFER): every space has a job, every level tells the world's story through its spaces, the journey leads toward the wreck, every arena has its own identity, layouts serve the mechanics, navigation reads without UI, secrets mean something. The table below is a placeholder until D-003.
+Mood and landmark reference (not a layout): the team's 3D environment concept (`design/refs/env-concept-3d/`).
+Arena fights in the FMF2 / DOOM style. One level per moodboard zone, 3–5 arenas each, joined by short traversal with grapple routes.
+| Level | What it teaches or tests | Arenas | Key moments |
+|---|---|---|---|
+| 1 Abandoned Outskirts | Shooting, weakpoints, fodder A, pistol + AR | 3 | _(story)_ |
+| 2 Outpost 1 (junkyard) | Grapple, parry, fodder B | 3 | |
+| 3 The Street | Volley gun, satchel, first Brute | 4 | |
+| 4 Outpost 2 (military) | Big mixed arenas, AI enemies | 4 | |
+| 5 Inside the Factory | Everything; finale | 4 + **final boss** | |
+
+## Progression
+Two layers:
+1. **Tools unlock with the story** (proposed): pistol + assault rifle from the start, grapple in level 2, volley gun + satchel in level 3, Rage from level 1, arena 2.
+2. **A skill tree** (NEFER, 2026-12-07) _(council: D-005, `design/decisions/D-005-skill-tree/`)_: points earned in play, spent between arenas on upgrades to the tools the player has. What the branches, points and nodes are is the council's to decide within the brief.
+
+3. **A fun layer** (NEFER: like the LEGO Batman games but grim, not goofy) _(council: D-006, `design/decisions/D-006-fun-layer/`)_: smashable props that pay out, collectibles from the dead world, secrets reachable with later tools, unlockable grim modifiers. It feeds the skill tree's points; it lives mostly between arenas so fights keep their pace.
+
+Story beats: _(NEFER)_.
+
+## UI and HUD
+From slides 5–6: segmented Rage bar, damage numbers on hits (see Mechanics), weapon/mode + ammo panel, health in 4 segments, satchel count, contextual button prompts (grapple point, Rage ready). Menus: main, pause, options (sensitivity, FOV, key rebinding, audio, graphics), level select, death/restart.
+
+## Look and sound
+See `kb/art-bible.md` for visuals: FMF2-like comic-book rendering, desktop renderer (Forward+). Audio: **metal** (NEFER): heavy riffs that rise with combat intensity (layers added per wave, peak in Rage), sparse ambience during traversal. **Music is made with AI tools** (NEFER); every track keeps its prompt recipe and the tool's licence terms must allow use in the game (`swarm/lanes/feel.md`). Sound effects: chunky and loud, weakpoint hits and parries have their own unmistakable sounds.
+
+## Scope
+| Must have | Should have | Could have | Won't have |
+|---|---|---|---|
+| 5 levels, all mechanics above, 5 enemy types, **final boss (the wreck waking up)**, HUD, menus, save progress per level, **skill tree**, **fun layer (D-006)**, comic rendering, gore (with toggle), metal soundtrack, **controller support with aim assist** | Extra difficulty settings around the default | Speedrun timer | Multiplayer, web build as a target |
+
+## Milestones
+Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
+| # | Milestone | Playable result |
+|---|---|---|
+| 1 | Foundation | Player moves, shoots all 3 modes in a greybox arena; comic shader on a test scene |
+| 2 | Combat core | Weakpoints, parry/melee, Rage, grapple, satchel; fodder A + B in one greybox arena with waves |
+| 3 | Vertical slice | Level 1 finished to final quality: art, audio, HUD, menus, controller support, first pieces of the fun layer (smashables, a secret) |
+| 4 | Full roster | Brute + 2 AI enemies; levels 2–3; skill tree |
+| 5 | Content complete | Levels 4–5, story, boss |
+| 6 | Polish | Balancing, performance, bug fixing, release build |
+
+## Open questions
+- Story, pitch, the player (NEFER, coming).
+- Enemy roster incl. the 2 AI-made enemies: council D-001. Still open for NEFER: which AI tool the team uses to make them.
+- Final boss: **the wreck waking up** (NEFER). How the fight works: council D-004 (`design/decisions/D-004-final-boss/`).
+- Not answered yet (defaults in use): camera feel, death/restart rule, Rage special ability (D-002), between-arena exploration, game length, tone, how the story is told, accessibility.

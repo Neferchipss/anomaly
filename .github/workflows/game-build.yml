@@ -1,0 +1,66 @@
+name: game-build
+# Checks the game imports and exports on every push to main and every PR,
+# and on main uploads the web export that the dashboard serves at /play.
+# DRAFT: untested until the Godot project exists. Needs a "Web" preset in export_presets.cfg
+# with Thread Support OFF (so it runs on GitHub Pages without COOP/COEP headers).
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['dashboard/**', 'swarm/**', 'scripts/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # to trigger the dashboard refresh
+
+env:
+  GODOT_VERSION: '4.6.2'   # match the editor everyone uses
+  GODOT_CHANNEL: stable
+  PROJECT_DIR: game        # folder that holds project.godot
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+
+      - name: Install Godot + export templates
+        run: |
+          V="${GODOT_VERSION}-${GODOT_CHANNEL}"
+          BASE="https://github.com/godotengine/godot-builds/releases/download/${V}"
+          curl -sSL -o godot.zip "${BASE}/Godot_v${V}_linux.x86_64.zip"
+          curl -sSL -o tpl.tpz "${BASE}/Godot_v${V}_export_templates.tpz"
+          unzip -q godot.zip && mv "Godot_v${V}_linux.x86_64" /usr/local/bin/godot
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_CHANNEL}"
+          unzip -q tpl.tpz -d /tmp/tpl
+          mv /tmp/tpl/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_CHANNEL}/"
+
+      - name: Import project (fails on script/parse errors)
+        run: godot --headless --path "$PROJECT_DIR" --import 2>&1 | tee import.log; ! grep -E "SCRIPT ERROR|Parse Error" import.log
+
+      - name: Run headless tests
+        if: hashFiles('game/tests/run_all.gd') != ''
+        run: |
+          set -o pipefail
+          godot --headless --path "$PROJECT_DIR" --script res://tests/run_all.gd 2>&1 | tee tests.log
+
+      - name: Export web build
+        run: |
+          mkdir -p web
+          godot --headless --path "$PROJECT_DIR" --export-release "Web" "$GITHUB_WORKSPACE/web/index.html"
+
+      - name: Upload web build
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: web
+          retention-days: 14
+
+      - name: Refresh dashboard
+        if: github.ref == 'refs/heads/main'
+        run: gh workflow run dashboard.yml
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,26 @@
+# Godot
+game/.godot/
+game/proof_out/*
+!game/proof_out/.gdignore
+*.translation
+export_presets.cfg.bak
+# Blender
+*.blend1
+*.blend2
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+# secrets never go in this public repo
+.env
+.env.*
+*.pem
+*.key
+# per-task scratch written by scripts/worker.mjs and scripts/agent-tools.mjs
+.swarm/
+# local Claude/Gemini state (shared config files are committed)
+.claude/settings.local.json
+# moodboard contains third-party images: kept local until NEFER decides (see design/VISION.md)
+design/refs/moodboard/
+# third-party reference frames for side-by-side comparison (kb/guides/references.md): never committed
+refs-local/

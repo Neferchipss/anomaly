@@ -1,0 +1,20 @@
+# Example judge config - copy next to your renders and edit. Paths are relative to this file.
+name: scorpio_tail_lamp
+px_per_mm: 2.0            # reference-frame pixels per mm (from the blueprint scale or a known dimension)
+target: 85
+out_dir: judge_out
+views:
+  rear:
+    ref: refs/rear_photo.png          # clean stock photo (never a crop of annotated feedback)
+    ref_mask: refs/rear_lamp_mask.png # the part being judged, in the reference
+    ours: renders/{round}_rear.png     # beauty / shaded render from the app
+    ours_mask: {color: [255, 0, 0], from: renders/{round}_rear_mask.png}   # flat red pass
+    reg: reg/rear.json                 # register.py output: registered on the BODY, not the lamp
+    landmarks: refs/rear_landmarks.json   # {"ref": {...}, "ours": {...}} named points
+metrics:
+  - {category: shape, view: all, scorer: outline, key: 1-iou, bad: 0.4}
+  - {category: shape, view: rear, scorer: edge_offset, key: absmean_mm, bad: 5, args: {axis: 0, first: true}}   # absmean: signed means cancel
+  - {category: shape, view: rear, scorer: edge_offset, key: absmean_mm, bad: 5, args: {axis: 1, first: false, crop: [300, 420, 0, 1024]}}
+  - {category: proportion, view: rear, scorer: proportions, key: dist_mm.lamp_top-fuel_lid.err, bad: 10,
+     args: {pairs: [[lamp_top, fuel_lid]]}}
+  - {category: look, view: rear, scorer: look, key: palette_dE, bad: 20, args: {mode: global}}

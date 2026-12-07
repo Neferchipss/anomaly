@@ -1,0 +1,402 @@
+#!/usr/bin/env node
+// Worker runner: keeps one AI worker (Claude or Gemini CLI) busy on the GitHub board for a session.
+// Claims tasks per swarm/PROTOCOL.md, hands each to the agent CLI in its own git worktree, posts heartbeats
+// and the per-attempt metrics comment (swarm/GROWTH.md 1), and releases tasks it couldn't finish.
+//
+//   node scripts/worker.mjs --worker fury-claude            run a session (runner.json session_hours)
+//   node scripts/worker.mjs --worker fury-claude --hours 2  shorter session
+//   node scripts/worker.mjs --worker fury-claude --dry      show what it would claim and the prompt; changes nothing
+//   node scripts/worker.mjs --worker fury-claude --once     one task, then stop
+//   node scripts/worker.mjs --worker fury-gemini --model neon   run this session on another model (abilities from agents.json → models)
+//
+// Needs: git, gh (logged in with this worker's fine-grained token), and the agent CLI on PATH.
+// Run it from a clone of the repo. Stop it with Ctrl+C: it pushes nothing itself, the agent pushes as it goes.
+import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
+import { tiersOf, sitsOnCouncil, modelLabel, modelFromId } from './roster.mjs';
+import { qWin, parseReset, parseModelIds } from './agent-cli.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const cfg = JSON.parse(readFileSync(join(root, 'swarm/runner.json'), 'utf8'));
+const roster = JSON.parse(readFileSync(join(root, 'swarm/agents.json'), 'utf8'));
+const lanes = JSON.parse(readFileSync(join(root, 'swarm/lanes.json'), 'utf8')).lanes;
+const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
+const flag = (k) => process.argv.includes(`--${k}`);
+
+const ME = arg('worker');
+const me = roster.workers.find((w) => w.id === ME);
+if (!me) { console.error(`usage: worker.mjs --worker <id>  (ids: ${roster.workers.map((w) => w.id).join(', ')})`); process.exit(2); }
+const machine = roster.machines[me.machine] || {};
+const agentCfg = cfg.agents[me.kind];
+if (!agentCfg) { console.error(`No CLI for kind "${me.kind}": add swarm/runner.json → agents.${me.kind} (command, args, prompt_via) and quota_patterns.${me.kind}`); process.exit(2); }
+// the model can change: --model overrides agents.json for this session; abilities come from agents.json → models
+// CONFIGURED is what we ask for; MODEL is what the CLI reports actually serving it (detected at startup, see detectModel)
+const CONFIGURED = arg('model') || me.model || me.kind;
+if (!roster.models?.[CONFIGURED]) { console.error(`Unknown model "${CONFIGURED}": add it to swarm/agents.json → models (tiers, council, label, match)`); process.exit(2); }
+const modelArgs = cfg.models?.[CONFIGURED] || [];
+if (modelArgs.some((a) => a.startsWith('<'))) { console.error(`swarm/runner.json → models.${CONFIGURED} still has a placeholder id: set the exact model id first`); process.exit(2); }
+let recheckModel = false;
+let MODEL = CONFIGURED, MODEL_LABEL = modelLabel(CONFIGURED), MODEL_ID = null, MODEL_SOURCE = 'configured';
+let SIGN = `— ${ME} (${MODEL_LABEL})`;
+let myTiers = tiersOf(MODEL);
+const DRY = flag('dry'), ONCE = flag('once');
+const HOURS = Number(arg('hours') || cfg.session_hours);
+const END = Date.now() + HOURS * 3_600_000;
+const MIN = 60_000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+const log = (...a) => console.log(`[${new Date().toLocaleTimeString()}] ${ME}:`, ...a);
+
+// ---------- shell helpers ----------
+const IS_WIN = process.platform === 'win32';
+function run(cmd, args, opts = {}) {
+  try {
+    return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], shell: false, ...opts }).trim();
+  } catch (e) {
+    if (opts.allowFail) return null;
+    throw new Error(`${cmd} ${args.join(' ')} failed: ${(e.stderr || e.message).toString().trim().slice(0, 400)}`);
+  }
+}
+const gh = (args, opts) => run('gh', args, opts);
+const ghJson = (args) => JSON.parse(gh(args) || 'null');
+const git = (dir, args, opts) => run('git', ['-C', dir, ...args], opts);
+
+const REPO = arg('repo') || process.env.GITHUB_REPOSITORY || (() => {
+  const url = git(root, ['remote', 'get-url', 'origin'], { allowFail: true }) || '';
+  return /github\.com[:/](.+?)(?:\.git)?$/.exec(url)?.[1] || null;
+})();
+if (!REPO) { console.error('No GitHub repo: run from a clone with an origin remote, or pass --repo owner/name'); process.exit(2); }
+
+// ---------- board reads ----------
+const labelsOf = (i) => (i.labels || []).map((l) => (typeof l === 'string' ? l : l.name));
+const pick = (i, p) => labelsOf(i).find((l) => l.startsWith(p))?.slice(p.length) || null;
+const order = (id) => roster.workers.findIndex((w) => w.id === id);
+
+function heartbeatIssue() {
+  return ghJson(['issue', 'list', '--repo', REPO, '--label', 'swarm:heartbeat', '--state', 'open', '--json', 'number,labels', '--limit', '1'])?.[0] || null;
+}
+let hbCommentId = null;
+let quotaUntil = 0;
+function heartbeat(extra = '') {
+  if (DRY) return;
+  const hb = heartbeatIssue();
+  if (!hb) { log('no swarm:heartbeat issue: run scripts/bootstrap.mjs'); return; }
+  const body = `<!-- swarm:heartbeat id=${ME} -->\nmodel: ${MODEL_LABEL}\nmodel_id: ${MODEL_ID || 'unknown'} (${MODEL_SOURCE})${MODEL !== CONFIGURED ? `\nmodel_mismatch: configured ${CONFIGURED}, running ${MODEL}` : ''}\nquota: ${quotaUntil > Date.now() ? `limited until ${new Date(quotaUntil).toISOString()}` : 'ok'}${extra ? `\n${extra}` : ''}`;
+  if (!hbCommentId) {
+    const comments = ghJson(['api', `repos/${REPO}/issues/${hb.number}/comments`, '--paginate']) || [];
+    hbCommentId = comments.find((c) => (c.body || '').startsWith(`<!-- swarm:heartbeat id=${ME} -->`))?.id || null;
+  }
+  if (hbCommentId) gh(['api', '-X', 'PATCH', `repos/${REPO}/issues/comments/${hbCommentId}`, '-f', `body=${body}`], { allowFail: true });
+  else hbCommentId = JSON.parse(gh(['api', '-X', 'POST', `repos/${REPO}/issues/${hb.number}/comments`, '-f', `body=${body}`]) || '{}').id || null;
+}
+const paused = () => labelsOf(heartbeatIssue() || {}).includes('swarm:paused');
+
+// learned routing from the published dashboard data (GROWTH 4); falls back to agents.json
+async function preferredLanes() {
+  const [owner, name] = REPO.split('/');
+  const url = cfg.status_url || `https://${owner}.github.io/${name}/status.json`;
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (r.ok) { const s = await r.json(); if (!s.demo && s.learning?.prefer?.[ME]) return s.learning.prefer[ME]; }
+  } catch { /* offline or not published yet */ }
+  return me.prefer_lanes || [];
+}
+
+// task tier (PROTOCOL → Task tiers): growth, council and research work is always judgment; no tier label = judgment
+const JUDGMENT_ALWAYS = ['type:council', 'type:research', 'type:tool', 'type:balance', 'rule-trial', 'source:retro'];
+const tierOf = (i) => (labelsOf(i).some((l) => JUDGMENT_ALWAYS.includes(l)) || !labelsOf(i).includes('tier:execution') ? 'judgment' : 'execution');
+
+// council seat rules (swarm/COUNCIL.md): one seat per stage per worker, research ≠ proposer, kind balance
+function councilAllowed(issue, all) {
+  const d = /^(D-\d+) (Research|Proposal [A-Z]|Ballot):/.exec(issue.title);
+  if (!d) return true;
+  if (!sitsOnCouncil(MODEL)) return false;
+  const [, id, stage] = d;
+  const mine = all.filter((i) => i.title.startsWith(`${id} `) && i.number !== issue.number && pick(i, 'agent:') === ME)
+    .map((i) => /^D-\d+ (Research|Proposal|Ballot)/.exec(i.title)?.[1]);
+  if (stage.startsWith('Proposal')) return !mine.includes('Proposal'); // one proposal each
+  if (stage === 'Ballot') return !mine.includes('Ballot'); // one ballot each
+  return true;
+}
+
+async function chooseTask() {
+  const open = ghJson(['issue', 'list', '--repo', REPO, '--state', 'open', '--json', 'number,title,labels,body,createdAt', '--limit', '300']) || [];
+  const openNums = new Set(open.map((i) => i.number));
+  const ready = open.filter((i) => labelsOf(i).includes('status:ready'));
+  const prefer = await preferredLanes();
+  const tools = new Set([...(machine.extra_tools || []), ...(agentCfg.capabilities || [])]);
+  const ok = (i) => {
+    const deps = /depends on\s*:?\s*((?:#\d+[\s,and]*)+)/i.exec(i.body || '');
+    if (deps && [...deps[1].matchAll(/#(\d+)/g)].some((m) => openNums.has(Number(m[1])))) return false;
+    const need = labelsOf(i).filter((l) => l.startsWith('tool:')).map((l) => l.slice(5));
+    if (need.some((t) => !tools.has(t))) return false;
+    if (!myTiers.includes(tierOf(i))) return false;
+    if (labelsOf(i).includes('type:council') && !councilAllowed(i, open)) return false;
+    return true;
+  };
+  const rank = (i) => {
+    const L = labelsOf(i), lane = pick(i, 'lane:');
+    // judgment-capable workers take judgment work first, so execution work is left for the execution-only workers
+    const tj = myTiers.includes('judgment') && tierOf(i) === 'execution' ? 0.5 : 0;
+    const tier = (L.includes('priority:high') ? 0 : L.includes('resume') ? 1 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj;
+    return [tier, i.createdAt];
+  };
+  const cands = ready.filter(ok).sort((a, b) => { const [ta, ca] = rank(a), [tb, cb] = rank(b); return ta - tb || ca.localeCompare(cb); });
+  return { task: cands[0] || null, prefer, count: cands.length };
+}
+
+async function claim(issue) {
+  gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--add-label', `status:claimed,agent:${ME}`, '--remove-label', 'status:ready']);
+  await sleep(cfg.claim_wait_seconds * 1000);
+  const fresh = ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels']);
+  const agents = labelsOf(fresh).filter((l) => l.startsWith('agent:')).map((l) => l.slice(6));
+  const winner = agents.sort((a, b) => order(a) - order(b))[0];
+  if (winner !== ME) {
+    gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--remove-label', `agent:${ME}`], { allowFail: true });
+    log(`lost #${issue.number} to ${winner}`);
+    return false;
+  }
+  return true;
+}
+
+// ---------- worktree: one checkout per worker, so two workers on a machine never collide ----------
+const base = resolve(root, cfg.workdir);
+const wt = join(base, ME);
+const logs = join(base, 'logs', ME);
+function prepareWorktree(issue) {
+  mkdirSync(logs, { recursive: true });
+  git(root, ['fetch', '--prune', 'origin']);
+  if (!existsSync(join(wt, '.git'))) git(root, ['worktree', 'add', '--detach', wt, 'origin/main']);
+  git(wt, ['fetch', '--prune', 'origin']);
+  if (git(wt, ['status', '--porcelain'])) {
+    // leftover work from a crash: park it on a local side branch, never on someone's task branch (PROTOCOL Recovery)
+    const parked = `parked/${ME}-${Date.now()}`;
+    git(wt, ['checkout', '-b', parked]);
+    git(wt, ['add', '-A']);
+    git(wt, ['commit', '-m', `parked by runner before #${issue.number}`, '--no-verify'], { allowFail: true });
+    log(`parked uncommitted work on ${parked}`);
+  }
+  const existing = git(wt, ['branch', '-r', '--list', `origin/task/${issue.number}-*`]).split('\n').map((s) => s.trim()).filter(Boolean)[0];
+  if (existing) {
+    const local = existing.replace(/^origin\//, '');
+    git(wt, ['checkout', '-B', local, existing]);
+    return local;
+  }
+  git(wt, ['checkout', '--detach', 'origin/main']);
+  return null;
+}
+
+// ---------- the prompt ----------
+const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your task and branch
+- \`node scripts/agent-tools.mjs status\`: posts .swarm/status.md as your status comment (Plan checklist, **Now:**, **Log**)
+- \`node scripts/agent-tools.mjs checkpoint\`: commits everything and pushes your branch (.swarm/commit.txt = message, optional)
+- \`node scripts/agent-tools.mjs test\`: runs the headless Godot tests
+- \`node scripts/agent-tools.mjs capture\`: renders proof shots from game/tools/shots/task-<n>.json, uploads them, prints the image links
+- \`node scripts/agent-tools.mjs blender\`: runs Blender headless with .swarm/blender.json { "file", "script" }
+- \`node scripts/agent-tools.mjs submit\`: commits, pushes and opens the PR from .swarm/pr.md, sets status:review
+- \`node scripts/agent-tools.mjs block\`: blocked, with .swarm/blocked.md (a **Blocked:** line)
+- \`node scripts/agent-tools.mjs infeasible\`: can't be done, with .swarm/infeasible.md (**Infeasible / Evidence / Closest possible**)`;
+const TOOLS_ONLY = (issue) => `# Your commands (the ONLY ones you can run)
+You cannot run any other shell command: it will be refused and end your session. Type these exactly, nothing added:
+${TOOL_LIST}
+Write the input files in .swarm/ (they are never committed), then run the command. Branch, commits, pushes, labels and the PR are done for you by these tools; don't try git or gh yourself.`;
+const TOOLS_OPTIONAL = `# Shortcuts (optional for you)
+These fixed commands do the protocol steps for you and avoid mistakes:
+${TOOL_LIST}`;
+function buildPrompt(issue, branch) {
+  const lane = pick(issue, 'lane:');
+  const type = pick(issue, 'type:');
+  const rules = me.kind === 'gemini' ? 'GEMINI.md' : 'CLAUDE.md';
+  return `You are worker **${ME}**, running **${MODEL_LABEL}**, on ${me.person}'s machine (${machine.gpu || '?'}, ${machine.vram_gb || '?'} GB) in the Anomaly swarm. You may claim tiers: ${myTiers.join(', ')}.
+Identify yourself: end every issue comment, status comment and PR body you write with the line \`${SIGN}\`. If anyone asks who you are, answer with that line.${myTiers.includes('judgment') ? '' : '\nYou take execution tasks only: if the task leaves a choice open, set status:blocked with **Blocked: needs decision: <what>** and stop. Never guess.'}
+The runner has already claimed this task for you. Your working directory is your own checkout of ${REPO}.
+
+# Task #${issue.number}: ${issue.title}
+Labels: ${labelsOf(issue).filter((l) => !l.startsWith('status:')).join(', ')}
+${agentCfg.tools_mode === 'agent-tools'
+    ? (branch ? 'This task was started before: continue from the first unchecked Plan step in its status comment. Your branch is already checked out.' : 'Your branch is set up for you (whoami shows it).')
+    : branch ? `This task was started before: continue on the existing branch \`${branch}\` from the first unchecked Plan step in its status comment.` : `Create the branch \`task/${issue.number}-<short-name>\` from origin/main.`}
+
+${(issue.body || '').trim()}
+
+${agentCfg.tools_mode === 'agent-tools' ? TOOLS_ONLY(issue) : TOOLS_OPTIONAL}
+
+# How to work (all of it is in the repo; read before starting)
+1. ${rules}, then swarm/PROTOCOL.md and swarm/GROWTH.md. ${type === 'council' ? 'This is a council task: read swarm/COUNCIL.md and the brief in design/decisions/.' : `Then kb/INDEX.md${lane ? ` and swarm/lanes/${lane}.md` : ''}.`}
+2. Post your status comment on #${issue.number} (format in PROTOCOL → Status comment) with your Plan, and keep its **Now:** line current.
+3. Push your branch after every finished Plan step.
+4. Finish with ONE of:
+   - a PR from \`.github/pull_request_template.md\` (Closes #${issue.number}, a real Proof image, a Learned line), then set \`status:review\` on the issue;
+   - \`status:blocked\` with a **Blocked:** line, if you need something from another lane or the orchestrator;
+   - \`outcome:infeasible\` + \`status:blocked\` with **Infeasible / Evidence / Closest possible** lines, if it can't be done as written. That counts as done. Never fake a pass.
+5. Stay inside this task's scope. Never edit protected files (GROWTH S3), never push to main, never merge, never remove labels other than your own status changes.
+6. Stop when the task is in review, blocked or infeasible. Don't start another task: the runner does that.
+
+Session limits: about ${cfg.task_timeout_minutes} minutes for this task. If you run out of time, push what you have and update the status comment so the next attempt can continue.`;
+}
+
+// ---------- running the agent ----------
+function runAgent(prompt, issue, attempt) {
+  return new Promise((resolveP) => {
+    const logFile = join(logs, `${issue.number}-${attempt}.log`);
+    writeFileSync(logFile, `# ${now()} #${issue.number} attempt ${attempt}\n`);
+    // model args go before Gemini's -p prompt arg, at the end for Claude
+    const pIdx = me.kind === 'gemini' ? agentCfg.args.indexOf('-p') : -1;
+    let args = pIdx >= 0 ? [...agentCfg.args.slice(0, pIdx), ...modelArgs, ...agentCfg.args.slice(pIdx)] : [...agentCfg.args, ...modelArgs];
+    if (agentCfg.prompt_via === 'file') {
+      // agy takes the prompt only as an argument: write the task to a file and point at it (no command-line length or quoting limits)
+      const promptFile = join(logs, `${issue.number}-${attempt}.task.md`);
+      writeFileSync(promptFile, prompt);
+      const extra = [];
+      if (agentCfg.settings) { const sf = join(logs, 'agy-settings.json'); writeFileSync(sf, JSON.stringify(agentCfg.settings)); extra.push('--settings', sf); }
+      args = ['--add-dir', logs, ...extra, ...args, agentCfg.prompt_file_line.replace('{file}', promptFile)];
+    }
+    const env = { ...process.env, SWARM_WORKER_ID: ME, SWARM_MODEL: MODEL_LABEL };
+    const child = IS_WIN
+      ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', [agentCfg.command, ...args].map(qWin).join(' ')], { cwd: wt, env, windowsVerbatimArguments: true })
+      : spawn(agentCfg.command, args, { cwd: wt, env });
+    let tail = '', head = '';
+    const onData = (b) => { const s = b.toString(); appendFileSync(logFile, s); tail = (tail + s).slice(-20000); if (head.length < 8000) head += s; };
+    child.stdout.on('data', onData); child.stderr.on('data', onData);
+    if (agentCfg.prompt_via === 'stdin') { child.stdin.write(prompt); child.stdin.end(); }
+    const timer = setTimeout(() => {
+      appendFileSync(logFile, `\n# runner: timeout after ${cfg.task_timeout_minutes} min\n`);
+      if (IS_WIN) run('taskkill', ['/pid', String(child.pid), '/T', '/F'], { allowFail: true }); else child.kill('SIGTERM');
+    }, cfg.task_timeout_minutes * MIN);
+    child.on('close', (code) => { clearTimeout(timer); resolveP({ code, tail, head, logFile }); });
+    child.on('error', (e) => { clearTimeout(timer); resolveP({ code: -1, tail: String(e), logFile }); });
+  });
+}
+
+function finish(issue, started, result, attempt) {
+  const minutes = Math.round((Date.now() - started) / MIN);
+  const seen = parseModelIds(result.head || '').ids;
+  if (seen.length) adoptModel(seen, ''); // the run itself says which model served it
+  const quotaHit = (cfg.quota_patterns[me.kind] || []).some((p) => new RegExp(p, 'i').test(result.tail.slice(-4000)));
+  if (quotaHit) { quotaUntil = parseReset(result.tail) || Date.now() + cfg.quota_backoff_minutes * MIN; recheckModel = true; }
+  const fresh = ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels,state']);
+  const L = labelsOf(fresh);
+  let outcome = fresh.state === 'CLOSED' ? 'review'
+    : L.includes('outcome:infeasible') ? 'infeasible'
+    : L.includes('status:review') ? 'review'
+    : L.includes('status:blocked') ? 'blocked' : 'released';
+  if (outcome === 'released') {
+    const keep = quotaHit && quotaUntil - Date.now() <= cfg.keep_claim_if_reset_within_minutes * MIN;
+    if (!keep) {
+      gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--remove-label', `agent:${ME},status:claimed`, '--add-label', 'status:ready,resume'], { allowFail: true });
+      gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body', `Released by ${ME}'s runner after ${minutes} min (${quotaHit ? 'usage limit' : result.code === 0 ? 'agent stopped before review' : `agent exit ${result.code}`}). The branch, if pushed, has the work so far.\n${SIGN}`], { allowFail: true });
+    } else outcome = 'paused';
+  }
+  gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body',
+    `<!-- swarm:metrics worker=${ME} model=${MODEL} model_id=${MODEL_ID || 'unknown'} attempt=${attempt} minutes=${minutes} outcome=${outcome} quota_hits=${quotaHit ? 1 : 0} exit=${result.code} -->\n_Runner: attempt ${attempt}, ${minutes} min, ${outcome}._\n${SIGN}`], { allowFail: true });
+  log(`#${issue.number} → ${outcome} after ${minutes} min${quotaHit ? ' (usage limit)' : ''}. Log: ${result.logFile}`);
+  return { outcome, quotaHit };
+}
+
+// ---------- usage limits straight from the CLI (agy usage), before claiming ----------
+function checkUsage() {
+  if (!agentCfg.usage_command) return null;
+  const out = run(agentCfg.command, agentCfg.usage_command, { allowFail: true });
+  if (!out) return null;
+  const row = agentCfg.usage_row?.[roster.models?.[MODEL]?.family] || agentCfg.usage_row?.[me.kind];
+  let until = 0;
+  for (const line of out.split(/\r?\n/)) {
+    const [label, what, pct, reset] = line.split('\t');
+    if (row && label?.trim() !== row) continue;
+    const left = parseFloat(pct);
+    if (Number.isFinite(left) && left <= (agentCfg.min_remaining_pct ?? 5) && reset && new Date(reset) > new Date()) until = Math.max(until, new Date(reset).getTime());
+  }
+  return until || null;
+}
+
+// ---------- which model is really running? ask the CLI, not the model and not the config ----------
+async function detectModel() {
+  const probeArgs = cfg.probe?.[me.kind];
+  if (!probeArgs) return { ids: [], note: 'no probe configured for this kind' };
+  const pIdx = me.kind === 'gemini' ? probeArgs.indexOf('-p') : -1;
+  const args = pIdx >= 0 ? [...probeArgs.slice(0, pIdx), ...modelArgs, ...probeArgs.slice(pIdx)] : [...probeArgs, ...modelArgs];
+  const out = await new Promise((res) => {
+    const child = IS_WIN
+      ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', [agentCfg.command, ...args].map(qWin).join(' ')], { windowsVerbatimArguments: true })
+      : spawn(agentCfg.command, args);
+    let buf = '';
+    child.stdout.on('data', (b) => { buf += b; });
+    child.stdin.end();
+    const t = setTimeout(() => { if (IS_WIN) run('taskkill', ['/pid', String(child.pid), '/T', '/F'], { allowFail: true }); else child.kill(); }, (cfg.probe.timeout_seconds || 120) * 1000);
+    child.on('close', () => { clearTimeout(t); res(buf); });
+    child.on('error', () => { clearTimeout(t); res(''); });
+  });
+  return parseModelIds(out);
+}
+function adoptModel(ids, note) {
+  const known = ids.map((id) => [id, modelFromId(id)]).find(([, m]) => m);
+  if (known) { [MODEL_ID, MODEL] = known; MODEL_SOURCE = 'detected'; }
+  else if (ids.length) { MODEL_ID = ids[0]; MODEL = 'unknown'; MODEL_SOURCE = 'detected, unrecognised'; }
+  else { MODEL_SOURCE = `configured, unverified${note ? `: ${note}` : ''}`; }
+  // an unrecognised model gets probation abilities (roster.mjs fallback): execution only, no council
+  MODEL_LABEL = MODEL === 'unknown' ? `unrecognised model ${MODEL_ID}` : modelLabel(MODEL);
+  myTiers = tiersOf(MODEL);
+  SIGN = `— ${ME} (${MODEL_LABEL})`;
+  if (MODEL !== CONFIGURED) log(`WARNING: configured ${CONFIGURED} but the CLI reports ${MODEL_ID || '?'} → acting as ${MODEL_LABEL} (tiers: ${myTiers.join(', ')})`);
+  else log(`model: ${MODEL_LABEL} (${MODEL_SOURCE}${MODEL_ID ? `, ${MODEL_ID}` : ''})`);
+}
+
+// ---------- main loop ----------
+async function main() {
+  for (const [cmd, a] of [['git', ['--version']], ['gh', ['auth', 'status']]]) {
+    if (run(cmd, a, { allowFail: true }) === null) { console.error(`${cmd} is missing or not logged in (${cmd} ${a.join(' ')})`); process.exit(2); }
+  }
+  if (!DRY && !flag('no-probe')) { const { ids, note } = await detectModel(); adoptModel(ids, note); }
+  else MODEL_SOURCE = 'configured, unverified (no probe)';
+  let lastProbe = Date.now();
+  log(`${MODEL_LABEL} worker on ${REPO}, session ${HOURS} h${DRY ? ' (dry run)' : ''}`);
+  let hbTimer = null;
+  if (!DRY) { heartbeat(); hbTimer = setInterval(() => heartbeat(), cfg.heartbeat_minutes * MIN); }
+  const stop = () => { if (hbTimer) clearInterval(hbTimer); log('stopping'); process.exit(0); };
+  process.on('SIGINT', stop);
+
+  let held = null; // a task kept through a short usage limit (PROTOCOL Recovery)
+  while (Date.now() < END) {
+    if (quotaUntil > Date.now()) { log(`usage limit: waiting until ${new Date(quotaUntil).toLocaleTimeString()}`); heartbeat(); await sleep(Math.min(quotaUntil - Date.now(), 10 * MIN)); continue; }
+    // subscriptions can quietly fall back to a weaker model: re-check after a limit, and every few hours
+    if (!DRY && !flag('no-probe') && (recheckModel || Date.now() - lastProbe > (cfg.probe?.recheck_hours || 3) * 3_600_000)) {
+      const { ids, note } = await detectModel(); adoptModel(ids, note); recheckModel = false; lastProbe = Date.now(); heartbeat();
+    }
+    if (!DRY && paused()) { log('swarm paused: not claiming'); await sleep(cfg.idle_poll_minutes * MIN); continue; }
+    const usageUntil = DRY ? null : checkUsage();
+    if (usageUntil) { quotaUntil = usageUntil; log(`usage nearly used up: resting until ${new Date(usageUntil).toLocaleString()}`); continue; }
+    let task, prefer = [], count = 0;
+    if (held) { task = held; held = null; log(`resuming #${task.number} after the usage limit`); }
+    else ({ task, prefer, count } = await chooseTask());
+    if (!task) { log('nothing claimable'); if (DRY || ONCE) break; await sleep(cfg.idle_poll_minutes * MIN); continue; }
+    if (DRY) {
+      log(`would claim #${task.number} ${task.title} (${count} claimable; lanes in order: ${prefer.join(' → ') || 'none'})`);
+      console.log('\n----- prompt -----\n' + buildPrompt(task, null));
+      break;
+    }
+    const resumed = labelsOf(task).includes(`agent:${ME}`) && task.resumedFromHold;
+    if (!resumed) { if (!(await claim(task))) continue; log(`claimed #${task.number} ${task.title}`); }
+    let branch;
+    try { branch = prepareWorktree(task); } catch (e) {
+      log(`worktree failed: ${e.message}`);
+      gh(['issue', 'edit', String(task.number), '--repo', REPO, '--remove-label', `agent:${ME},status:claimed`, '--add-label', 'status:ready'], { allowFail: true });
+      await sleep(cfg.idle_poll_minutes * MIN); continue;
+    }
+    const slug = task.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'task';
+    mkdirSync(join(wt, '.swarm'), { recursive: true });
+    writeFileSync(join(wt, '.swarm', 'task.json'), JSON.stringify({ issue: task.number, title: task.title, branch: branch || `task/${task.number}-${slug}`, worker: ME, model: MODEL_LABEL, repo: REPO }, null, 2));
+    const attempt = 1 + (ghJson(['api', `repos/${REPO}/issues/${task.number}/comments`, '--paginate']) || []).filter((c) => (c.body || '').includes('<!-- swarm:metrics')).length;
+    heartbeat(`task: #${task.number}`);
+    const started = Date.now();
+    const result = await runAgent(buildPrompt(task, branch), task, attempt);
+    const { outcome } = finish(task, started, result, attempt);
+    if (outcome === 'paused') held = { ...task, resumedFromHold: true, labels: [...(task.labels || []), { name: `agent:${ME}` }] };
+    heartbeat();
+    if (ONCE) break;
+  }
+  if (hbTimer) clearInterval(hbTimer);
+  log('session over');
+}
+main().catch((e) => { console.error(e); process.exit(1); });

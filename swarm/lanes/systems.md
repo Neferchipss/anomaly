@@ -1,0 +1,39 @@
+# Lane: Player and weapons
+
+## What this lane is
+Everything the player is and holds: the first-person controller and camera, health, the Multi-F Gun and its three modes, parry/melee, Rage, the grapple, the satchel charge, and pickups. The core of how the game feels.
+
+## Read first
+- `design/DESIGN.md` → Signature mechanic, Controls, Mechanics, Weapons and tools (decided by council D-002; until then the orchestrator draft)
+- `kb/guides/godot-rules.md`, `kb/guides/headless-tests.md`
+
+## What exists
+| Thing | Where | Notes |
+|---|---|---|
+| _(nothing yet)_ | | |
+
+## Planned structure
+| Thing | Where |
+|---|---|
+| Player scene: CharacterBody3D, camera, input | `game/player/player.tscn` |
+| Health component (reused by enemies through the contract) | `game/player/health.gd` |
+| Multi-F Gun: one scene, three mode resources (pistol, assault rifle, volley gun), transform animation | `game/weapons/multi_f/` |
+| Parry/melee, Rage, dash | `game/player/abilities/` |
+| Grapple (to grapple points only) and satchel charge | `game/player/abilities/` |
+| Pickups: health, ammo per mode, satchels | `game/pickups/` |
+| Skill tree effects: each node changes tuning values or adds an ability flag (D-005) | `game/player/skills/` |
+
+## Rules
+- Only change `game/player/**`, `game/weapons/**`, `game/pickups/**`.
+- Balance targets live in `design/BALANCE.md`; a number change that breaks one fails the balance math tests.
+- **Every number comes from the tuning resource** (`lane:core`), never a literal in code: that's how balance changes without code changes.
+- Controller support is part of done for every input feature from milestone 3: aim assist (controllers only, adjustable), grapple snap-targeting, look curves (DESIGN → Controls).
+- Hits go through the `damage` contract; weakpoint hits through the `weakpoint` contract. Never call enemy code directly.
+- Feel matters more than anything here: each task's proof for a feel change is a short clip (GIF), not a still.
+- Tests: what a machine can check (damage numbers, cooldowns, ammo per mode, Rage gain rules) gets a headless test. Feel goes to the milestone playtest.
+
+## Contracts this lane uses (to be defined by the orchestrator)
+- `event-bus`, `tuning`, `input-actions` (core); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
+
+## Gotchas
+- _(add what you learn here, in the same PR)_

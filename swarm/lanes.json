@@ -1,0 +1,125 @@
+{
+  "_note": "PLACEHOLDER lanes for an FPS. Rename, merge or add once the game design is locked. Paths are relative to the repo root.",
+  "lanes": [
+    {
+      "id": "core",
+      "name": "Core",
+      "about": "Project settings, autoloads, event bus, scene loading, save data. Shared plumbing every lane uses.",
+      "owns": [
+        "game/project.godot",
+        "game/core/**",
+        "game/autoload/**"
+      ],
+      "prefer": [
+        "claude"
+      ],
+      "color": "#257de0",
+      "tools": [
+        "godot"
+      ]
+    },
+    {
+      "id": "systems",
+      "name": "Player and weapons",
+      "about": "Player controller, camera, weapons, health, pickups.",
+      "owns": [
+        "game/player/**",
+        "game/weapons/**",
+        "game/pickups/**"
+      ],
+      "prefer": [
+        "claude"
+      ],
+      "color": "#f47230",
+      "tools": [
+        "godot"
+      ]
+    },
+    {
+      "id": "enemies",
+      "name": "Enemies",
+      "about": "Enemy scenes, AI, spawning, combat behaviour.",
+      "owns": [
+        "game/enemies/**",
+        "game/spawning/**"
+      ],
+      "prefer": [
+        "claude"
+      ],
+      "color": "#00b894",
+      "tools": [
+        "godot",
+        "blender"
+      ]
+    },
+    {
+      "id": "levels",
+      "name": "Levels",
+      "about": "Greybox, layout, navigation meshes, triggers, puzzles, lighting.",
+      "owns": [
+        "game/levels/**",
+        "game/puzzles/**"
+      ],
+      "prefer": [
+        "claude",
+        "gemini"
+      ],
+      "color": "#f2a600",
+      "tools": [
+        "godot",
+        "blender"
+      ]
+    },
+    {
+      "id": "art",
+      "name": "Art",
+      "about": "3D models, textures, materials and animations made in Blender and exported to Godot.",
+      "owns": [
+        "game/art/**",
+        "art-src/**"
+      ],
+      "prefer": [
+        "claude",
+        "gemini"
+      ],
+      "color": "#ee7fac",
+      "tools": [
+        "blender",
+        "godot"
+      ]
+    },
+    {
+      "id": "ui",
+      "name": "UI",
+      "about": "Menus, HUD, settings screens, fonts and UI theme.",
+      "owns": [
+        "game/ui/**"
+      ],
+      "prefer": [
+        "gemini"
+      ],
+      "color": "#008a17",
+      "tools": [
+        "godot"
+      ]
+    },
+    {
+      "id": "feel",
+      "name": "Feel: VFX and audio",
+      "about": "Particles, shaders, decals, camera shake, sound effects, music, audio buses.",
+      "owns": [
+        "game/vfx/**",
+        "game/audio/**",
+        "game/shaders/**"
+      ],
+      "prefer": [
+        "gemini"
+      ],
+      "color": "#6a4ce2",
+      "tools": [
+        "godot"
+      ]
+    }
+  ],
+  "_colors": "Lane colours are the validated categorical palette, assigned in lane order (slot 1..7). Never pick a new hue by hand: an 8th lane folds into an existing one or uses slot 8 (#ec4647) after re-running the palette validator."
+}

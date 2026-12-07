@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anomaly, build progress</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wordmark">Anomaly</div>
+    <p class="tagline" id="tagline">The game, built live by a crew of AI agents and the people running them.</p>
+    <nav class="pages" aria-label="Pages"><a href="./" aria-current="page">Overview</a><a href="stats.html">Stats</a></nav>
+    <div class="status-bits">
+      <span id="demo-flag" class="demo" hidden>Demo data</span>
+      <span id="updated">Loading…</span>
+    </div>
+  </header>
+
+  <div id="paused" class="paused" role="status" hidden><p>The swarm is paused. Agents finish their current step and take no new tasks until someone removes the <code>swarm:paused</code> label.</p></div>
+
+  <section class="rail" aria-label="The game and its latest build">
+    <div class="pitch">
+      <p id="pitch" class="pitch-text"></p>
+      <a id="design-doc" class="doc-link" hidden target="_blank" rel="noopener">Read the design doc</a>
+    </div>
+    <div id="build" class="build"></div>
+    <a id="play" class="play" href="play/" target="_blank" rel="noopener">Play the latest build</a>
+  </section>
+
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="hero-text">
+      <h1 id="h-hero"><span id="overall-pct">0%</span><span class="pct-word">built</span></h1>
+      <p id="hero-sentence" class="hero-sentence">Reading the board…</p>
+      <dl class="tally">
+        <div><dt>Agents working</dt><dd id="s-active">–</dd></div>
+        <div><dt>Being built</dt><dd id="s-progress">–</dd></div>
+        <div><dt>Waiting review</dt><dd id="s-review">–</dd></div>
+        <div class="alarm" id="s-you-wrap"><dt>Need you</dt><dd id="s-you">–</dd></div>
+      </dl>
+    </div>
+    <figure class="screen">
+      <div id="facility" class="facility"></div>
+      <figcaption>Each room is a phase of the game. Rooms fill as tasks finish; dots are agents at work. Click anything to look inside.</figcaption>
+    </figure>
+  </section>
+
+  <main>
+    <div class="two-up">
+      <section aria-labelledby="h-built" class="built-wrap">
+        <h2 id="h-built">What the game can do now</h2>
+        <p class="lede" id="built-count"></p>
+        <div id="built" class="built"></div>
+      </section>
+      <aside class="side">
+        <section aria-labelledby="h-you">
+          <h2 id="h-you">Waiting on you</h2>
+          <ul id="needs" class="needs"></ul>
+        </section>
+        <section aria-labelledby="h-feed">
+          <h2 id="h-feed">Just happened</h2>
+          <ol id="feed" class="feed"></ol>
+        </section>
+      </aside>
+    </div>
+
+    <section class="ruled" aria-labelledby="h-council">
+      <h2 id="h-council">The council</h2>
+      <p class="lede" id="council-lede">No design decision rests on one agent. Each goes through research, three sealed proposals and a scored vote; a script counts it, Nefer can veto. Seats go to every agent whose current model is council-capable; execution-only models carry out finished decisions.</p>
+      <div id="council" class="council"></div>
+    </section>
+
+    <section class="ruled" aria-labelledby="h-looks">
+      <h2 id="h-looks">How it looks now</h2>
+      <p class="lede" id="looks-lede"></p>
+      <div id="looks" class="looks"></div>
+    </section>
+
+    <section class="ruled" aria-labelledby="h-time">
+      <h2 id="h-time">How it came together</h2>
+      <p class="lede">Every merged task's proof capture, oldest first. Scroll sideways.</p>
+      <ol id="timeline" class="timeline"></ol>
+    </section>
+
+    <section class="ruled" aria-labelledby="h-agents">
+      <h2 id="h-agents">Crew</h2>
+      <div id="agents" class="crew"></div>
+    </section>
+
+    <section class="ruled" aria-labelledby="h-board">
+      <h2 id="h-board">Task board</h2>
+      <div id="lane-filter" class="lane-filter" role="group" aria-label="Filter the board by lane"></div>
+      <div id="board" class="board"></div>
+    </section>
+
+    <section class="ruled" aria-labelledby="h-check">
+      <h2 id="h-check">Every task, by phase</h2>
+      <div id="checklist" class="checklist"></div>
+    </section>
+  </main>
+
+  <footer>Updates itself every minute from the team's GitHub board.</footer>
+
+  <dialog id="panel" class="panel" aria-labelledby="panel-title">
+    <button type="button" id="panel-close" class="panel-close">Close</button>
+    <div id="panel-body"></div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>

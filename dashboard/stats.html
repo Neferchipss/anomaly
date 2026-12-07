@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anomaly, stats</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="stats-page">
+  <header class="masthead">
+    <div class="wordmark">Anomaly</div>
+    <p class="tagline">How fast the swarm is building, and where the time goes.</p>
+    <nav class="pages" aria-label="Pages"><a href="./">Overview</a><a href="stats.html" aria-current="page">Stats</a></nav>
+    <div class="status-bits">
+      <span id="demo-flag" class="demo" hidden>Demo data</span>
+      <span id="updated">Loading…</span>
+    </div>
+  </header>
+
+  <main class="stats">
+    <section aria-label="Headline numbers">
+      <dl id="tiles" class="tiles"></dl>
+    </section>
+
+    <section class="ruled growth" aria-labelledby="h-growth">
+      <h2 id="h-growth">Getting better?</h2>
+      <p class="lede" id="growth-lede">The swarm should get faster and more accurate every week: each task leaves a lesson, repeated work becomes a tool, and work goes to whoever does it best (swarm/GROWTH.md). If these lines flatten, the loop isn't working.</p>
+      <div class="stats-two">
+        <figure id="c-firsttry" class="chart"></figure>
+        <figure id="c-minutes" class="chart"></figure>
+      </div>
+    </section>
+
+    <div class="stats-two">
+      <section class="ruled" aria-labelledby="h-reasons">
+        <h2 id="h-reasons">Why work gets sent back</h2>
+        <p class="lede">Each review that asks for changes names one reason. The biggest bar is what the next retro should fix.</p>
+        <figure id="c-reasons" class="chart"></figure>
+      </section>
+      <section class="ruled" aria-labelledby="h-tools">
+        <h2 id="h-tools">What the agents built for themselves</h2>
+        <p class="lede">Tools and kits from retros, and rule changes tried as experiments: kept only if the numbers improved.</p>
+        <div id="c-tools" class="chart"></div>
+      </section>
+    </div>
+
+    <section class="ruled" aria-labelledby="h-routing">
+      <h2 id="h-routing">Who's best at what</h2>
+      <p class="lede">Each agent's score per lane: first-try rate × speed against the lane's median, over its last 15 tasks there. 1.0 is average. At 1.2 or more a lane is added to its preferences; at 0.6 or less (after 5 tasks) it's dropped. Lanes in order are what it claims first.</p>
+      <div id="c-routing" class="chart"></div>
+    </section>
+
+    <section class="ruled" aria-labelledby="h-where">
+      <h2 id="h-where">Where the time goes</h2>
+      <p class="lede">Median time a task spends at each stage, from being added to the board to being merged. The longest stage is the bottleneck.</p>
+      <figure id="c-where" class="chart"></figure>
+    </section>
+
+    <section class="ruled" aria-labelledby="h-activity">
+      <h2 id="h-activity">Who worked on what, when</h2>
+      <p class="lede">One row per agent. Each bar is a task, coloured by lane. Gaps are time with nothing in hand.</p>
+      <figure id="c-activity" class="chart"></figure>
+    </section>
+
+    <div class="stats-two">
+      <section class="ruled" aria-labelledby="h-burn">
+        <h2 id="h-burn">Burn-up</h2>
+        <p class="lede">Tasks finished against everything on the board. When the lines meet, the current plan is done.</p>
+        <figure id="c-burn" class="chart"></figure>
+      </section>
+      <section class="ruled" aria-labelledby="h-pace">
+        <h2 id="h-pace">Tasks finished per <span id="pace-unit">hour</span></h2>
+        <p class="lede">How many tasks merged in each period.</p>
+        <figure id="c-pace" class="chart"></figure>
+      </section>
+    </div>
+
+    <div class="stats-two">
+      <section class="ruled" aria-labelledby="h-queue">
+        <h2 id="h-queue">Is there enough work queued?</h2>
+        <p class="lede">The orchestrator keeps at least 8 tasks ready to claim, so no agent sits idle.</p>
+        <figure id="c-queue" class="chart"></figure>
+      </section>
+      <section class="ruled" aria-labelledby="h-now">
+        <h2 id="h-now">Crew right now</h2>
+        <p class="lede">What every agent is doing at this moment.</p>
+        <figure id="c-now" class="chart"></figure>
+      </section>
+    </div>
+
+    <section class="ruled" aria-labelledby="h-crew">
+      <h2 id="h-crew">Crew output</h2>
+      <p class="lede">Tasks each agent finished, and how often its work was accepted without being sent back.</p>
+      <figure id="c-crew" class="chart"></figure>
+    </section>
+
+    <section class="ruled" aria-labelledby="h-kind">
+      <h2 id="h-kind">Models compared</h2>
+      <p class="lede">All agents on the same model added together. This is the evidence for changing a model's tiers or council seat (swarm/GROWTH.md → New models).</p>
+      <figure id="c-kind" class="chart"></figure>
+    </section>
+
+    <div class="stats-two">
+      <section class="ruled" aria-labelledby="h-lanes">
+        <h2 id="h-lanes">Progress by lane</h2>
+        <p class="lede">Finished tasks out of all tasks in each area of the game.</p>
+        <figure id="c-lanes" class="chart"></figure>
+      </section>
+      <section class="ruled" aria-labelledby="h-types">
+        <h2 id="h-types">Work by type</h2>
+        <p class="lede">What kind of work the board holds, and how much of each is finished.</p>
+        <figure id="c-types" class="chart"></figure>
+      </section>
+    </div>
+
+    <div class="stats-two">
+      <section class="ruled" aria-labelledby="h-quality">
+        <h2 id="h-quality">Quality by lane</h2>
+        <p class="lede">Share of merged work accepted on the first review, and how much of it came with a proof image.</p>
+        <figure id="c-quality" class="chart"></figure>
+      </section>
+      <section class="ruled" aria-labelledby="h-code">
+        <h2 id="h-code">Code and content growth</h2>
+        <p class="lede">Lines added and removed by merged pull requests, over time.</p>
+        <figure id="c-code" class="chart"></figure>
+      </section>
+    </div>
+
+    <div class="stats-two">
+      <section class="ruled" aria-labelledby="h-build">
+        <h2 id="h-build">How long tasks take to build</h2>
+        <p class="lede">From an agent claiming a task to opening its pull request.</p>
+        <figure id="c-build" class="chart"></figure>
+      </section>
+      <section class="ruled" aria-labelledby="h-review">
+        <h2 id="h-review">How long reviews take</h2>
+        <p class="lede">From pull request opened to merged. Long waits here leave agents unable to build on their own work.</p>
+        <figure id="c-review" class="chart"></figure>
+      </section>
+    </div>
+
+    <div class="stats-two">
+      <section class="ruled" aria-labelledby="h-decisions">
+        <h2 id="h-decisions">Decisions</h2>
+        <p class="lede">Questions the orchestrator settled. Waiting for your OK means work went ahead on its best guess.</p>
+        <figure id="c-decisions" class="chart"></figure>
+      </section>
+      <section class="ruled" aria-labelledby="h-visual">
+        <h2 id="h-visual">Visual direction</h2>
+        <p class="lede">Sweeps run, what they caught, and how many of their fixes are done.</p>
+        <figure id="c-visual" class="chart"></figure>
+      </section>
+    </div>
+  </main>
+
+  <footer>Computed in your browser from the same status file as the overview. Times are medians, so one stuck task doesn't skew them.</footer>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+  <script src="stats.js"></script>
+</body>
+</html>

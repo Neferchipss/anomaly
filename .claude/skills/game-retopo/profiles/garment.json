@@ -1,0 +1,202 @@
+{
+ "class": "garment",
+ "note": "Separate cloth/garment mesh: even quads matter more than loops (simulation), manifold, welded, single layer.",
+ "padding_px": {
+  "1024": 4,
+  "2048": 8,
+  "4096": 16
+ },
+ "checks": {
+  "ngons": {
+   "fail": 0,
+   "why": "n-gons triangulate unpredictably and break MikkT sync (michael-vl, Marmoset)"
+  },
+  "valence6plus": {
+   "fail": 0,
+   "why": "6+ edge poles pinch when skinned (michael-vl)"
+  },
+  "non_manifold_edges": {
+   "fail": 0,
+   "why": "breaks skinning, baking, cloth (3D Print Toolbox)"
+  },
+  "flipped_edges": {
+   "fail": 0,
+   "why": "inconsistent winding = black faces + bad bakes"
+  },
+  "degenerate_faces": {
+   "fail": 0,
+   "why": "zero-area faces break tangents"
+  },
+  "loose_verts": {
+   "fail": 0,
+   "why": "stray verts inflate bounds"
+  },
+  "sj_p5": {
+   "dir": "min",
+   "warn": 0.5,
+   "why": "Cubit acceptable range 0.5-1"
+  },
+  "sj_inverted_pct": {
+   "warn": 0.05,
+   "fail": 0.5,
+   "why": "quads with a corner scaled Jacobian < -0.1 = folded/dart quads (Cubit). MetaHuman body has 0.18% (finger/toe tips)"
+  },
+  "fid_mean_pct": {
+   "warn": 0.1,
+   "fail": 0.25,
+   "why": "mean surface distance, % of bbox diagonal (proposal)"
+  },
+  "fid_max_pct": {
+   "warn": 1.0,
+   "fail": 2.5,
+   "why": "worst miss, % of bbox diagonal (proposal)"
+  },
+  "quad_ratio": {
+   "dir": "min",
+   "fail": 0.95,
+   "warn": 0.98,
+   "why": ">98% quads on deforming meshes (michael-vl)"
+  },
+  "max_influences": {
+   "fail": 8,
+   "why": "UE default 8/vertex (4 via glTF/mobile) (Epic)"
+  },
+  "weights_not_normalised": {
+   "fail": 0,
+   "why": "weights must sum to 1"
+  },
+  "unweighted_verts": {
+   "fail": 0,
+   "why": "unweighted verts stay at origin in UE"
+  },
+  "edge_length_cv": {
+   "warn": 0.35,
+   "fail": 0.6,
+   "why": "cloth sim wants even edge lengths (Chaos Cloth stability)"
+  },
+  "irregular_pct": {
+   "warn": 5.0,
+   "why": "poles disturb cloth folds"
+  },
+  "boundary_edges": {
+   "warn": 100000,
+   "why": "info: open hems are expected"
+  },
+  "uv_flipped": {
+   "fail": 0,
+   "why": "flipped UV triangles = infinite stretch, mirrored normals (Sander); mirror copies at u>=1 exempt"
+  },
+  "uv_degenerate": {
+   "fail": 0,
+   "why": "UV triangles under 0.01 px^2 at the texture size (Sander: infinite stretch)"
+  },
+  "uv_overlap_px512": {
+   "fail": 0,
+   "why": "overlaps in 0-1 double-write the bake (stack copies at u>=1 exempt); with texture sets each set is checked in its own tile"
+  },
+  "uv_stretch_L2": {
+   "warn": 1.25,
+   "fail": 1.4,
+   "why": "Sander L2, 1.0 ideal. Calibrated: MetaHuman body 1.20 (template), bear 1.29, yak Smart UV 1.02 (tiny charts stretch little)"
+  },
+  "uv_stretch_Linf": {
+   "warn": 4.0,
+   "why": "99.5th pct worst stretch; MetaHuman 3.8, bear 8.9"
+  },
+  "uv_angle_p95": {
+   "warn": 3.5,
+   "why": "p95 angle distortion; MetaHuman body 3.19 - organic production UVs tolerate shear in hidden areas"
+  },
+  "uv_area_off_pct": {
+   "warn": 15.0,
+   "why": "% area >0.5 octave off weighted target; MetaHuman 12.6 (no uv_weight tags on legacy layouts)"
+  },
+  "texel_spread_oct": {
+   "warn": 0.25,
+   "fail": 0.6,
+   "why": "one density for all panels so the weave matches"
+  },
+  "uv_seam_jump_pct": {
+   "warn": 10.0,
+   "why": "% of seam length where density jumps >1.2x across the seam (MetaHuman neck seam)"
+  },
+  "uv_hard_not_seam": {
+   "fail": 0,
+   "why": "a hard edge requires a UV seam (Polycount/Marmoset)"
+  },
+  "uv_padding_violations": {
+   "warn": 50,
+   "fail": 1000,
+   "why": "texels closer than the padding (4/8/16 px at 1K/2K/4K, halves per mip)"
+  },
+  "uv_fill_pct": {
+   "dir": "min",
+   "warn": 65.0,
+   "why": "utilisation; auto-packers reach 70-80%"
+  },
+  "uv_tiny_islands": {
+   "warn": 0,
+   "why": "islands under 16 px short side at 2K can't hold detail or padding"
+  },
+  "uv_set_seam_ratio": {
+   "warn": 2.0,
+   "why": "texel density jump across the seam between texture sets (median along the seam). MetaHuman ships head 8K vs body 4K normals; above 2x the neck seam shows. Match the sizes or fade the face weight before the neck."
+  }
+ },
+ "joints": {},
+ "uv_parts": [
+  {
+   "name": "head",
+   "bones": "(^|[:_.\\-])head($|[_.])",
+   "weight": 1.4,
+   "split_face": true
+  },
+  {
+   "name": "neck",
+   "bones": "neck",
+   "weight": 1.2
+  },
+  {
+   "name": "hand",
+   "bones": "(^|[:\\-])(hand_[lr]|hand\\.[lr]|(left|right)hand)$",
+   "weight": 1.5,
+   "sided": true
+  },
+  {
+   "name": "forearm",
+   "bones": "lowerarm|forearm",
+   "weight": 1.0,
+   "sided": true
+  },
+  {
+   "name": "upperarm",
+   "bones": "upperarm|upper_arm|(left|right)arm$",
+   "weight": 1.0,
+   "sided": true
+  },
+  {
+   "name": "foot",
+   "bones": "(^|[:\\-])(foot_[lr]|foot\\.[lr]|(left|right)foot)$|ball_|toe",
+   "weight": 1.0,
+   "sided": true
+  },
+  {
+   "name": "calf",
+   "bones": "calf|shin|(left|right)leg$",
+   "weight": 1.0,
+   "sided": true
+  },
+  {
+   "name": "thigh",
+   "bones": "thigh|upleg",
+   "weight": 1.0,
+   "sided": true
+  },
+  {
+   "name": "torso",
+   "bones": "spine|pelvis|clavicle|root|hips|chest",
+   "weight": 1.0
+  }
+ ],
+ "uv_face_weight": 1.0
+}

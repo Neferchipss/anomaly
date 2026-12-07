@@ -1,0 +1,12 @@
+{
+  "_note": "Reference shots for visual sweeps. Same cameras every time so sweeps compare like for like. PLACEHOLDER scenes until the game exists; the orchestrator keeps this list current (add a shot when a level, enemy or screen is added).",
+  "change_threshold": 0.02,
+  "shots": [
+    { "id": "s01-entrance", "about": "Level 1 corridor entrance, player eye height", "scene": "res://levels/level1.tscn", "position": [0, 1.7, 0], "look_at": [0, 1.7, -10] },
+    { "id": "s02-fight", "about": "Fodder wave mid-fight, wide", "scene": "res://levels/level1.tscn", "spawn_scene": "res://enemies/fodder/fodder.tscn", "focus_offset": [0, 2, 6] },
+    { "id": "s03-hud", "about": "HUD over gameplay, full screen", "scene": "res://levels/test_room.tscn", "position": [0, 1.7, 4], "look_at": [0, 1.7, 0] },
+    { "id": "s04-fodder", "about": "Fodder enemy close-up, neutral light", "scene": "res://art/turntable.tscn", "position": [0, 1.2, 3], "look_at": [0, 1, 0] },
+    { "id": "s05-weapon", "about": "First-person weapon, idle", "scene": "res://levels/test_room.tscn", "position": [0, 1.7, 0], "look_at": [0, 1.7, -1] },
+    { "id": "s06-menu", "about": "Main menu", "scene": "res://ui/main_menu.tscn", "position": [0, 0, 0], "look_at": [0, 0, -1] }
+  ]
+}

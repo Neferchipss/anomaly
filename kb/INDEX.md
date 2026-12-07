@@ -1,0 +1,50 @@
+# Knowledge base
+
+Read this index, then only the entries your task needs. Your lane file (`swarm/lanes/<lane>.md`) lists the ones that matter for your lane.
+
+## Project documents
+| Document | What it is |
+|---|---|
+| [design/DESIGN.md](../design/DESIGN.md) | The game: pitch, pillars, mechanics, scope, milestones. Every task traces back to it. |
+| [art-bible](art-bible.md) | How it should look. |
+| [guides/references](guides/references.md) + [references/](references/INDEX.md) | References first: find games that do it best, break them down, match the quality in our style. Every visual or audio task. |
+| [design/BALANCE.md](../design/BALANCE.md) | Balance targets and the agents' test-and-balance loop. Any `type:balance` task, and any change to a number. |
+| [CREDITS.md](../CREDITS.md) | Third-party assets and their licences. |
+| [design/decisions/](../design/decisions/) | Council decisions: brief, research, proposals, ballots, result. Read the `result.md` of any decision your task cites. |
+| [swarm/GROWTH.md](../swarm/GROWTH.md) | **Every task**: metrics, the Learned line, infeasible results, protected files, how routing and retros work. |
+| [swarm/COUNCIL.md](../swarm/COUNCIL.md) | **Any `type:council` task**: how proposals, critiques and ballots work. |
+
+## Guides — how we do things here
+| Guide | Read when |
+|---|---|
+| [worker-setup-windows](guides/worker-setup-windows.md) | Setting up a machine to run workers: tools, the limited GitHub token, running `scripts/worker.mjs`. For people, not agents. |
+| `scripts/agent-tools.mjs` | The fixed commands for status, commits, tests, proof capture, PRs, blocked/infeasible (`node scripts/agent-tools.mjs` lists them). The only commands Antigravity workers can run. |
+| [worker-quickstart](guides/worker-quickstart.md) | Your first task, or you're unsure what to do next. The whole protocol on one page. |
+| [godot-rules](guides/godot-rules.md) | Any task that touches GDScript, scenes or shaders. |
+| [proof-capture](guides/proof-capture.md) | Every task: how to make and attach the proof image your PR needs. |
+| [headless-tests](guides/headless-tests.md) | A "Done when" line a machine can check. |
+| [image-generation](guides/image-generation.md) | Any `tool:imagegen` task: concept art, reference sheets, textures, UI art with Nano Banana; the rules (never as proof, recipe files, art bible first). |
+| [blender-to-godot](guides/blender-to-godot.md) | Any art task, or wiring an art asset into the game. |
+| [art-bible](art-bible.md) | **Every visual task** (art, levels, ui, feel): the look we're building toward. |
+
+## Research — answers to specific questions
+Notes in `research/`, one per `type:research` task, named `<issue-number>-<topic>.md`. Template: [research/_TEMPLATE.md](research/_TEMPLATE.md).
+
+| Note | Question |
+|---|---|
+| _(none yet)_ | |
+
+## Skills — procedures you run (in `.claude/skills/`)
+| Skill | Use it for |
+|---|---|
+| `godot-screenshot-rig` | Rendering real screenshots of a Godot scene from scripted camera positions. Proof captures and visual checks. |
+| `blender` | Driving Blender (MCP or `blender -b`): modelling, UVs, baking, export. Its UE5 export steps don't apply here; export glTF per blender-to-godot. |
+| `game-retopo` | Turning a dense or generated mesh into a clean game mesh: retopology, UVs, bake, LODs, with an automatic topology grader. The default for art. |
+| `manual-retopo` | Hand-quality, designed topology for **hero assets only** (`asset:hero`): edge flow on every design line, deformation loops, scripted patch fills. Its examples come from vehicles; the method applies to characters and weapons too. |
+| `reference-inspector` | Matching a model, material or render to a reference image by measurement instead of by eye. |
+
+## Keeping this useful
+- Every guide says which Godot/Blender version it was verified with and when. If you find it wrong for the current version, fix it in your PR.
+- Hit a gotcha that cost you time? Add it to the matching guide (or lane file) **in the same PR**. One line is enough.
+- No guide for something that keeps coming up? Add one and a line to this index. Keep guides under ~150 lines.
+- A guide that agents follow step by step every time should become a skill; tell the orchestrator in your PR notes.
