@@ -134,6 +134,16 @@
         "claude-sonnet-5-5-high"
       ]
     },
+    "neon-low": [
+      "--model",
+      "gemini-4-neon-low"
+    ],
+    "sonnet-low": {
+      "gemini": [
+        "--model",
+        "claude-sonnet-5-5-low"
+      ]
+    },
     "neon": [
       "--model",
       "gemini-4-neon-high"
