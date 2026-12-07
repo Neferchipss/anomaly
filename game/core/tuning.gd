@@ -49,3 +49,5 @@ extends Resource
 @export_group("Combat")
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
+## How far a hitscan shot reaches.
+@export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0

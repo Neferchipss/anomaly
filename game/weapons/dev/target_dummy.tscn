@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://weapons/dev/target_dummy.gd" id="1_dummy"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.8, 2.2, 0.4)
+
+[sub_resource type="BoxMesh" id="mesh"]
+size = Vector3(0.8, 2.2, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+resource_local_to_scene = true
+albedo_color = Color(0.55, 0.16, 0.12, 1)
+
+[node name="TargetDummy" type="StaticBody3D"]
+script = ExtResource("1_dummy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("mesh")
+surface_material_override/0 = SubResource("skin")
+
+[node name="Label" type="Label3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+billboard = 1
+pixel_size = 0.006
+text = "target"
+font_size = 48
+outline_size = 12
