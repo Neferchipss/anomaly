@@ -51,3 +51,16 @@ extends Resource
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
+
+@export_group("Rage")
+@export_range(1.0, 1000.0, 1.0) var rage_max: float = 100.0
+@export_range(0.0, 100.0, 0.5) var rage_gain_weakpoint_hit: float = 6.0
+@export_range(0.0, 100.0, 0.5) var rage_gain_volley_pellet: float = 2.0
+@export_range(0.0, 100.0, 0.5) var rage_gain_volley_shot_max: float = 8.0
+@export_range(0.0, 100.0, 0.5) var rage_gain_weakpoint_kill: float = 15.0
+@export_range(0.0, 100.0, 0.5) var rage_gain_parry: float = 10.0
+@export_range(0.0, 60.0, 0.5) var rage_drain_delay_s: float = 6.0
+@export_range(0.0, 100.0, 0.5) var rage_drain_per_s: float = 5.0
+@export_range(0.0, 100.0, 1.0) var rage_drain_floor: float = 50.0
+@export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
+@export_range(1.0, 20.0, 0.5) var rage_shot_multiplier: float = 5.0
