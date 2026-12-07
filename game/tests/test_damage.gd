@@ -79,8 +79,7 @@ func test_gun_reaches_a_weakpoint_inside_the_movement_body() -> void:
 	_add_sphere(zone, 0.5)
 	zone.position = Vector3(0, 1.7, -3)
 	_world.add_child(zone)
-	var enemy: Node3D = _enemy()
-	enemy.position = Vector3(0, 1.7, -6)
+	var enemy: Node3D = _enemy(Vector3(0, 1.7, -6))
 	_add_sphere(enemy, 1.0)
 	var health: Node = _damageable(enemy, 100.0)
 	_hurtbox(enemy, true, Vector3.ZERO)
@@ -134,8 +133,10 @@ func _done() -> void:
 	_world.free()
 
 
-func _enemy() -> CharacterBody3D:
+## Placed before it enters the world: moved afterwards, it would carry off a player standing at the origin.
+func _enemy(at := Vector3.ZERO) -> CharacterBody3D:
 	var enemy := CharacterBody3D.new()
+	enemy.position = at
 	_world.add_child(enemy)
 	return enemy
 
