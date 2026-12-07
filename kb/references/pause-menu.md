@@ -22,7 +22,7 @@ Used by: #102
 - Default engine slider circles → **Chunky ink-outlined off-white comic grabber thumbs** on thick ink-bordered tracks with magenta-crimson fill.
 
 ## Checklist (a PR passes when all are true)
-- [ ] Crisp and readable at 1280×720 (and scales cleanly to 2560×1440 via `_fit_to_viewport`)
-- [ ] Heavy `#141012` ink borders, flat fills, hard comic drop shadows, and high-contrast `#f4ecdf` text with ink outlines
-- [ ] Uses zero reserved gameplay colours (`#ffb21f`, `#36f0ff`, `#ff2d3a`, `#9dff4a`)
-- [ ] Instant `pause` toggle with `PROCESS_MODE_ALWAYS`, clean mouse capture release/restore, live `Tune.data` + camera FOV updates, and safe standalone operation
+- [x] Crisp and readable at 1280×720 (and scales cleanly to 2560×1440 via `_fit_to_viewport`)
+- [x] Heavy `#141012` ink borders, flat fills, hard comic drop shadows, and high-contrast `#f4ecdf` text with ink outlines
+- [x] Uses zero reserved gameplay colours (`#ffb21f`, `#36f0ff`, `#ff2d3a`, `#9dff4a`)
+- [x] Instant `pause` toggle with `PROCESS_MODE_ALWAYS`, clean mouse capture release/restore, live `Tune.data` + camera FOV updates, and safe standalone operation

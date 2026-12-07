@@ -13,6 +13,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 |---|---|---|
 | HUD (ammo panel, dot crosshair) | `game/ui/hud/hud.tscn` | Instance it in a level. Hears `ammo_changed` + `weapon_mode_changed` only |
 | HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD, fed through the bus |
+| Pause menu (sensitivity, FOV, resume/restart) | `game/ui/pause/pause_menu.tscn` | Instance in a level (`PROCESS_MODE_ALWAYS`, layer 20). Toggles pause on `pause` action, updates `Tune.data` + active `Camera3D.fov`, releases/restores mouse capture |
+| Pause menu proof scene | `game/ui/pause/proof/pause_proof.tscn` | Test arena + HUD + `PauseMenu` opened via `call_deferred(&"pause")` |
 
 ## Planned structure
 | Thing | Where |
@@ -36,6 +38,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed), `input-actions` (core).
 
 ## Gotchas
-- `agent-tools capture` needs `game/tools/shots/task-<n>.json`, which the PR guard counts as outside `lane:ui`: capture, then leave the spec out of the PR.
-- The project has no stretch mode: a HUD must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd`).
+- `game/tools/shots/task-<n>.json` is allowed in PRs by `scripts/pr-guard.mjs` (`ALWAYS`), so proof-shot specs stay committed with the PR.
+- `ScreenshotRig` defaults to `PROCESS_MODE_INHERIT` (pausable): a proof scene that genuinely sets `get_tree().paused = true` must set `get_parent().process_mode = Node.PROCESS_MODE_ALWAYS` when hosted under `ScreenshotRig` (and mark world/HUD children `PROCESS_MODE_PAUSABLE`), or the rig freezes and never captures.
+- The project has no stretch mode: a HUD or menu must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `pause_menu.gd`).
 - The bus has no "current state" query: whoever emits ammo and mode must emit once **after** the HUD is in the tree (the weapon, e.g. with `call_deferred`), or the panel shows `--`.
