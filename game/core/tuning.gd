@@ -63,3 +63,41 @@ extends Resource
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
+## Shared melee attack-token cap (D-001): max simultaneous melee attackers.
+@export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
+## Stagger duration applied to a melee attacker when parried (DESIGN.md).
+@export_range(0.2, 5.0, 0.05) var parry_stagger_s: float = 1.5
+## Extra weakpoint multiplier while a melee attacker is parry-staggered (×2 on top of ×2.5 = ×5).
+@export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 2.0
+
+@export_group("Jackal Claw")
+@export_range(10.0, 500.0, 1.0) var jackal_claw_max_health: float = 60.0
+## Slightly slower than `player_run_speed` (10.5 m/s) so packs pressure without becoming un-kiteable.
+@export_range(1.0, 25.0, 0.1) var jackal_claw_run_speed: float = 8.2
+@export_range(2.0, 80.0, 0.5) var jackal_claw_accel_mps2: float = 28.0
+@export_range(1.0, 100.0, 0.5) var jackal_claw_gravity_mps2: float = 28.0
+@export_range(1.0, 30.0, 0.5) var jackal_claw_turn_speed_rad: float = 10.0
+## Preferred half-ring standoff radius when a pack fans around the player.
+@export_range(1.0, 10.0, 0.1) var jackal_claw_ring_radius_m: float = 2.8
+## Half-angle of the front half-ring fan (±80 deg = 160 deg arc).
+@export_range(30.0, 120.0, 5.0) var jackal_claw_ring_half_arc_deg: float = 80.0
+## Minimum personal-space radius between packmates so they fan out instead of stacking.
+@export_range(0.5, 5.0, 0.1) var jackal_claw_separation_radius_m: float = 1.6
+@export_range(0.5, 20.0, 0.5) var jackal_claw_separation_weight: float = 4.5
+## Distance at which a token-holding Jackal Claw starts its 2-swipe combo.
+@export_range(1.0, 8.0, 0.1) var jackal_claw_attack_range_m: float = 3.2
+## Actual melee claw hit reach when a swipe strikes.
+@export_range(1.0, 6.0, 0.1) var jackal_claw_hit_reach_m: float = 2.7
+@export_range(1.0, 100.0, 1.0) var jackal_claw_swipe_damage: float = 12.0
+## Cyan (#36f0ff) parryable telegraph duration on each swipe of the 2-swipe combo.
+@export_range(0.15, 2.0, 0.05) var jackal_claw_swipe_tell_s: float = 0.5
+## Active claw strike duration per swipe.
+@export_range(0.03, 0.5, 0.01) var jackal_claw_swipe_active_s: float = 0.1
+## Brief gap between swipe 1 active finish and swipe 2 tell start.
+@export_range(0.05, 1.0, 0.01) var jackal_claw_combo_gap_s: float = 0.22
+## Post-combo recovery before chasing again.
+@export_range(0.1, 2.0, 0.05) var jackal_claw_recovery_s: float = 0.55
+## Cooldown before the same Jackal Claw may claim another melee token.
+@export_range(0.1, 5.0, 0.05) var jackal_claw_attack_cooldown_s: float = 0.85
+## Short forward step-in lunge speed during each active swipe.
+@export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
