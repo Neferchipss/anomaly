@@ -1,5 +1,5 @@
 {
-  "_note": "Lanes for Anomaly (see swarm/lanes/<id>.md). Paths are relative to the repo root. New test files under game/tests/ are allowed for every lane (PR guard).",
+  "_note": "Lanes for Anomaly (see swarm/lanes/<id>.md). Paths are relative to the repo root. New test files under game/tests/ are allowed for every lane (PR guard). Every lane may add fields to game/core/tuning.gd and tuning.tres (contract tuning: adding is free, renaming is a contract change).",
   "lanes": [
     {
       "id": "core",
@@ -31,7 +31,9 @@
       "owns": [
         "game/player/**",
         "game/weapons/**",
-        "game/pickups/**"
+        "game/pickups/**",
+        "game/core/tuning.gd",
+        "game/core/tuning.tres"
       ],
       "prefer": [
         "claude"
@@ -47,7 +49,9 @@
       "about": "Enemy scenes, AI, spawning, combat behaviour.",
       "owns": [
         "game/enemies/**",
-        "game/spawning/**"
+        "game/spawning/**",
+        "game/core/tuning.gd",
+        "game/core/tuning.tres"
       ],
       "prefer": [
         "claude"
@@ -64,7 +68,9 @@
       "about": "Greybox, layout, navigation meshes, triggers, puzzles, lighting.",
       "owns": [
         "game/levels/**",
-        "game/puzzles/**"
+        "game/puzzles/**",
+        "game/core/tuning.gd",
+        "game/core/tuning.tres"
       ],
       "prefer": [
         "claude",
@@ -82,7 +88,9 @@
       "about": "3D models, textures, materials and animations made in Blender and exported to Godot.",
       "owns": [
         "game/art/**",
-        "art-src/**"
+        "art-src/**",
+        "game/core/tuning.gd",
+        "game/core/tuning.tres"
       ],
       "prefer": [
         "claude",
@@ -99,7 +107,9 @@
       "name": "UI",
       "about": "Menus, HUD, settings screens, fonts and UI theme.",
       "owns": [
-        "game/ui/**"
+        "game/ui/**",
+        "game/core/tuning.gd",
+        "game/core/tuning.tres"
       ],
       "prefer": [
         "gemini"
@@ -116,7 +126,9 @@
       "owns": [
         "game/vfx/**",
         "game/audio/**",
-        "game/shaders/**"
+        "game/shaders/**",
+        "game/core/tuning.gd",
+        "game/core/tuning.tres"
       ],
       "prefer": [
         "gemini"
