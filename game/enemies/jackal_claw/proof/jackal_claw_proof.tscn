@@ -1,0 +1,119 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://enemies/jackal_claw/proof/jackal_claw_proof.gd" id="1_proof"]
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="grid_line"]
+albedo_color = Color(0.5608, 0.4980, 0.4157, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="player_marker_mat"]
+albedo_color = Color(0.22, 0.24, 0.28, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="ring_guide_mat"]
+shading_mode = 0
+albedo_color = Color(0.45, 0.39, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="grid_z"]
+material = SubResource("grid_line")
+size = Vector3(110, 0.004, 0.08)
+
+[sub_resource type="BoxMesh" id="grid_x"]
+material = SubResource("grid_line")
+size = Vector3(0.08, 0.004, 46)
+
+[sub_resource type="CylinderMesh" id="player_cyl"]
+material = SubResource("player_marker_mat")
+top_radius = 0.38
+bottom_radius = 0.38
+height = 1.7
+
+[sub_resource type="TorusMesh" id="ring_guide_mesh"]
+material = SubResource("ring_guide_mat")
+inner_radius = 2.74
+outer_radius = 2.86
+rings = 48
+ring_segments = 6
+
+[sub_resource type="ProceduralSkyMaterial" id="skymat"]
+sky_top_color = Color(0.8510, 0.4039, 0.2627, 1)
+sky_horizon_color = Color(0.8510, 0.4039, 0.2627, 1)
+ground_bottom_color = Color(0.7569, 0.6745, 0.5686, 1)
+ground_horizon_color = Color(0.7569, 0.6745, 0.5686, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("skymat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.74, 0.68, 1)
+ambient_light_energy = 0.55
+
+[node name="JackalClawProof" type="Node3D"]
+script = ExtResource("1_proof")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 14, 10)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -0.5, 4)
+use_collision = true
+size = Vector3(110, 1, 46)
+material = SubResource("ground")
+
+[node name="GridLines" type="Node3D" parent="."]
+
+[node name="Z_Neg5" type="MeshInstance3D" parent="GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.004, -5)
+mesh = SubResource("grid_z")
+
+[node name="Z_0" type="MeshInstance3D" parent="GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.004, 0)
+mesh = SubResource("grid_z")
+
+[node name="Z_5" type="MeshInstance3D" parent="GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.004, 5)
+mesh = SubResource("grid_z")
+
+[node name="Z_10" type="MeshInstance3D" parent="GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.004, 10)
+mesh = SubResource("grid_z")
+
+[node name="X_0" type="MeshInstance3D" parent="GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 4)
+mesh = SubResource("grid_x")
+
+[node name="X_45" type="MeshInstance3D" parent="GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0.004, 4)
+mesh = SubResource("grid_x")
+
+[node name="PlayerAnchor" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="PlayerSilhouette" type="MeshInstance3D" parent="PlayerAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("player_cyl")
+
+[node name="RingGuide" type="MeshInstance3D" parent="PlayerAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+mesh = SubResource("ring_guide_mesh")
+
+[node name="LivePack" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="ShowcaseLineup" type="Node3D" parent="."]
+unique_name_in_owner = true
