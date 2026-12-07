@@ -16,7 +16,7 @@ Build Anomaly's Forgive Me Father 2–inspired comic rendering in Godot 4.6 Forw
 |---|---|---|---|
 | **A. Inverted hull only** (`cull_front` `next_pass` or Godot 4.5+ `BaseMaterial3D.STENCIL_MODE_OUTLINE` / custom `stencil_mode`) | Draws every mesh twice, extruding vertices outward along normals (distance-scaled in vertex shader, Guilty Gear Xrd style). Stencil mode masks interior fragments so only the outer rim draws. | **High geometry cost:** ~1.8–2× vertex processing & draw calls across dense scrap arenas (easily >1.5–2.5 ms on Quadro T2000 in cluttered zones). **Visual gaps:** misses internal planar creases unless baked into textures; splits open on hard-edged/flat-shaded meshes unless smoothed-normal channels are authored on every asset. | **Rejected for world** — too heavy on draw calls and art-pipeline overhead for scrap environments, and misses interior architectural creases. |
 | **B. Screen-space Depth + Normal edges only** (`CompositorEffect` compute pass vs. fullscreen camera quad) | One full-screen pass reads Forward+ resolved depth and `normal_roughness` buffers (`needs_normal_roughness = true`), runs a 3×3 Sobel (high) or 4-tap Roberts Cross (low) kernel, applies Roystan view-angle (`1 - N·V`) depth-threshold bias, and composites `#141012` ink at `EFFECT_CALLBACK_TYPE_POST_OPAQUE`. | **Constant scene-independent cost:** ~0.10–0.20 ms on RTX 3060 Laptop; ~0.30–0.55 ms (Sobel) or ~0.18–0.30 ms (Roberts Cross) on Quadro T2000 *(estimated from shader bandwidth; verify in Milestone 1 spike)*. **Risks:** grazing-angle floor banding if `N·V` bias is missing; distant ink soup if inner creases aren't distance-faded; `CompositorEffect` is Forward+-only (skipped on Compatibility web preview). | **Chosen as primary world & character outline** (`CompositorEffect` compute pass, *not* fullscreen `MeshInstance3D` quad, because `CompositorEffect` runs cleanly at `POST_OPAQUE` before transparent VFX/glow and supports resolved MSAA buffers). |
-| **C. Hybrid: Screen-space `CompositorEffect` (all opaque geometry) + selective Godot 4.5+ `stencil_mode` hull (gameplay tells only)** | Option B draws all `#141012` ink silhouettes & creases across the scene. A tiny `material_overlay` using Godot 4.5+ `stencil_mode` (`write`/`read`, `compare_not_equal`) is attached *only* to active parryable attacks/projectiles (`#36f0ff`) or boss/enemy highlight states (~1–15 meshes max). | **Screen-space cost + <0.08 ms** for selective overlays. Keeps world draw calls at 1× while giving artist-exact coloured rims that read even when an enemy overlaps busy scrap geometry. Note: never overwrite `Material.next_pass` if using `STENCIL_MODE_OUTLINE`; use `GeometryInstance3D.material_overlay` or custom `stencil_mode` shaders. | **Chosen (recommended architecture)** — gets Borderlands/Sable screen-space consistency everywhere plus surgical Guilty Gear / MadWorld gameplay-tell readability. |
+| **C. Hybrid: Screen-space `CompositorEffect` (all opaque geometry) + selective Godot 4.5+ `stencil_mode` hull (gameplay tells only)** | Option B draws all `#141012` ink silhouettes & creases across the scene. A tiny `material_overlay` using Godot 4.5+ `stencil_mode` (`write, compare_always, 1;` on the subject + `read, compare_not_equal, 1;` on the extruded rim) is attached *only* to active parryable attacks/projectiles (`#36f0ff`) or boss/enemy highlight states (~1–15 meshes max). | **Screen-space cost + <0.08 ms** for selective overlays. Keeps world draw calls at 1× while giving artist-exact coloured rims that read even when an enemy overlaps busy scrap geometry. Note: never overwrite `Material.next_pass` if using `BaseMaterial3D.STENCIL_MODE_OUTLINE` (Godot manages `next_pass` internally); use `GeometryInstance3D.material_overlay` or custom `stencil_mode` shaders. | **Chosen (recommended architecture)** — gets Borderlands/Sable screen-space consistency everywhere plus surgical Guilty Gear / MadWorld gameplay-tell readability. |
 
 > **Why `CompositorEffect` over a camera-attached fullscreen `MeshInstance3D` quad in Godot 4.6 Forward+:**
 > 1. **Pipeline timing:** A spatial fullscreen quad draws in the transparent pass *after* particles and transparent decals, either outlining/obscuring muzzle flashes and smoke or being occluded incorrectly. `CompositorEffect` at `EFFECT_CALLBACK_TYPE_POST_OPAQUE` executes *after* opaque geometry and *before* sky, transparent VFX, and Godot 4.6's pre-tonemap glow.
@@ -63,39 +63,45 @@ Build Anomaly's Forgive Me Father 2–inspired comic rendering in Godot 4.6 Forw
 │                                      │   │                                          │
 │ • render_mode ambient_light_disabled │   │ Stage: EFFECT_CALLBACK_TYPE_POST_OPAQUE  │
 │ • Albedo (hand-painted trim/map)     │   │ Flags: needs_normal_roughness = true     │
-│ • Single ambient/shadow floor in     │   │        access_resolved_depth = true      │
-│   fragment():                        │   │        access_resolved_color = true      │
-│   EMISSION = ALBEDO *                │   │                                          │
-│     comic_shadow_tint * shadow_floor │   │ • Unpack normals via Godot's             │
-│   (or applied once on directional    │   │   normal_roughness_compatibility()       │
-│   key light; avoids multi-light      │   │ • Depth Sobel (outer 2.5 px @ 1080p)     │
-│   shadow stacking!)                  │   │   with Roystan (1 - N·V) grazing bias    │
-│ • light():                           │   │ • Normal Sobel (inner 1.25 px @ 1080p),  │
-│   - 3 bands (0.65 / 0.30, AA 0.02)   │   │   faded 15 m → 35 m (20 m silhouette!)   │
-│   - hard spec (threshold 0.85)       │   │ • Blend ink toward fog color 40–180 m    │
-│   - shadow-band-only 45° SDF         │   │ • Composite #141012 ink over opaque buf  │
-│     halftone (5 px @ 1080p,          │   │                                          │
-│     fade 20–35 m, fwidth AA)         │   │ Stage: EFFECT_CALLBACK_TYPE_POST_        │
-│ • Reserved emissive mask channel     │   │   TRANSPARENT (tiny optional pass):      │
-│   bypasses halftone & shadow floor   │   │ • Subtle paper grain (<= 2.5% amp)       │
+│ • light():                           │   │        access_resolved_depth = true      │
+│   - 3 bands (0.65 / 0.30, AA 0.02)   │   │        access_resolved_color = true      │
+│   - Inside LIGHT_IS_DIRECTIONAL:     │   │                                          │
+│     mix() shadow tint floor → lit    │   │ • Guard Reverse-Z sky (raw_depth == 0.0) │
+│     band using (LIGHT_COLOR / PI)    │   │   so horizon normals never NaN/false-hit │
+│     (no fragment() EMISSION bleed,   │   │ • Decode view normals to signed [-1, 1]  │
+│     no multi-light shadow stacking)  │   │   (normalize(raw_nr.xyz * 2.0 - 1.0);    │
+│   - Local lights add banded energy   │   │   normal_roughness_compatibility() re-   │
+│     only (+=), punching through dots │   │   encodes normals into [0, 1] for .w)    │
+│   - hard spec (threshold 0.85)       │   │ • Depth Sobel (outer 2.5 px @ 1080p)     │
+│   - shadow-band-only 45° SDF         │   │   with Roystan (1 - N·V) grazing bias    │
+│     halftone (5 px @ 1080p,          │   │ • Normal Sobel (inner 1.25 px @ 1080p),  │
+│     fade 20–35 m, fwidth AA)         │   │   faded 15 m → 35 m (20 m silhouette!)   │
+│ • Reserved emissive mask channel     │   │ • Blend ink toward fog color 40–160 m    │
+│   bypasses halftone & shadow floor   │   │ • Composite #141012 ink over opaque buf  │
 │                                      │   │                                          │
-│ Selective gameplay overlay:          │   │ WorldEnvironment:                        │
-│ • GeometryInstance3D.material_overlay│   │ • Flat depth fog: 40 m → 180 m (sky col) │
-│   with Godot 4.5+ stencil_mode       │   │ • Glow threshold >= 1.2 (reserved only!) │
-│   ONLY for parryable cyan (#36f0ff)  │   │ • AA: SMAA 1x (4.5+) or MSAA 2x; NO TAA  │
+│ Selective gameplay overlay:          │   │ Stage: EFFECT_CALLBACK_TYPE_POST_        │
+│ • GeometryInstance3D.material_overlay│   │   TRANSPARENT (tiny optional pass):      │
+│   with Godot 4.5+ stencil_mode       │   │ • Subtle paper grain (<= 2.5% amp)       │
+│   ONLY for parryable cyan (#36f0ff)  │   │                                          │
+│                                      │   │ WorldEnvironment:                        │
+│                                      │   │ • Flat depth fog: 40 m → 180 m (sky col) │
+│                                      │   │ • Glow threshold >= 1.2 (reserved only!) │
+│                                      │   │ • AA: SMAA 1x (4.5+) or MSAA 2x; NO TAA  │
 └──────────────────────────────────────┘   └──────────────────────────────────────────┘
 ```
 
 ### Key shader details to get right in Godot 4.6 Forward+
 
 1. **Multi-light shadow-tint correctness (`light()` gotcha):**
-   In Godot 4, `light()` executes once per light touching the fragment. Never add `shadow_tint` unconditionally inside `light()`, or a room with 1 sun + 3 point lights adds `4× shadow_tint` and turns shadows milky. Instead:
-   - Use `render_mode ambient_light_disabled;` and compute the **shadow base once** (either via a controlled base in `fragment()` scaled by `comic_shadow_tint * shadow_floor`, or gated to `if (LIGHT_IS_DIRECTIONAL)` while local `OmniLight3D`/`SpotLight3D` lights only add positive banded illumination `DIFFUSE_LIGHT += ALBEDO * LIGHT_COLOR * local_band * local_energy`).
-   - Apply the **45° SDF halftone** against the directional shadow term (or track `max` light contribution) so local muzzle-flash lights cleanly punch holes through shadow halftone!
-2. **`normal_roughness` unpacking in `CompositorEffect` GLSL:**
-   Forward+ packs view-space normals and roughness into `render_scene_buffers.get_texture("forward_clustered", "normal_roughness")`. Raw sampling yields biased/broken creases unless unpacked with Godot's documented `normal_roughness_compatibility(vec4)` helper (`normalize(nr.xyz * 2.0 - 1.0)`).
+   In Godot 4, `light()` executes once per light touching the fragment, `LIGHT_COLOR` is pre-multiplied by `PI`, and Forward+ automatically multiplies accumulated `DIFFUSE_LIGHT` by `ALBEDO` after the `light()` loop (so accumulate normalized `LIGHT_COLOR / PI` without re-multiplying `ALBEDO`).
+   - **Never** add `shadow_tint` unconditionally inside `light()` (a room with 1 sun + 3 point lights would stack `4× shadow_tint` and turn shadows milky), and **never** put the shadow floor into `fragment()` `EMISSION` (that bleeds shadow tint onto sunlit faces and pushes bright surfaces past `1.0` into pre-tonemap glow).
+   - Instead, use `render_mode ambient_light_disabled;` and inside `if (LIGHT_IS_DIRECTIONAL)` **blend (`mix`)** between the zone shadow floor (`comic_shadow_tint * shadow_floor`) and the stepped lit band (`(LIGHT_COLOR / PI) * band_val`), so lit pixels get zero shadow-tint bleed and shadowed pixels get the zone tint exactly once. Local `OmniLight3D`/`SpotLight3D` lights (`!LIGHT_IS_DIRECTIONAL`) only add positive banded illumination (`DIFFUSE_LIGHT += (LIGHT_COLOR / PI) * local_band * ATTENUATION`), naturally punching clean lit pockets through shadowed areas. For interior zones without a sun (e.g., Zone 5 Inside the Factory), keep a dim key `DirectionalLight3D` (shadows off if enclosed, or very low energy) or expose a per-zone `use_local_shadow_floor` fallback.
+   - Apply the **45° SDF halftone** against the directional shadow term (or attenuate it as local light lifts a fragment out of shadow) so muzzle flashes and spotlights cleanly punch holes through shadow halftone!
+2. **Reverse-Z sky guard & `normal_roughness` decoding in `CompositorEffect` GLSL:**
+   - Godot 4.6 Forward+ uses a **Reverse-Z** depth buffer (`1.0` at near plane, `0.0` at far plane / sky). At `POST_OPAQUE`, sky pixels have `raw_depth == 0.0` and zeroed normals in `normal_roughness`. Always guard `raw_depth == 0.0` (treating sky as far clip and skipping normal-crease comparisons across sky pixels) so horizon silhouettes don't produce `NaN` from `normalize(vec3(0.0))` or false normal edges.
+   - Forward+ stores packed view-space normals and roughness in `render_scene_buffers.get_texture("forward_clustered", "normal_roughness")`. Note that Godot's `normal_roughness_compatibility(vec4)` helper unpacks roughness into `.w` and returns normals re-encoded in `[0, 1]` (requiring `corrected_nr.xyz * 2.0 - 1.0` to get signed `[-1, 1]` view normals). Because our outline pass only needs signed view-space normals (not roughness), decode directly via `normalize(raw_nr.xyz * 2.0 - 1.0)` on non-sky pixels (`raw_depth > 0.0`), or use `normal_roughness_compatibility(raw_nr).xyz * 2.0 - 1.0` if roughness is ever sampled too.
 3. **Grazing-angle depth threshold bias (Roystan method):**
-   Linearize depth from `get_depth_layer(view)` using the camera inverse projection matrix (`INV_PROJECTION_MATRIX`). Compute `ndotv = 1.0 - max(dot(view_normal, view_dir), 0.0)`, ramp it above a grazing threshold (~0.5), and scale the depth-edge threshold up (e.g. `1.0 + 7.0 * grazing`) so shallow-angle wasteland floors never turn black while true silhouettes stay razor sharp.
+   Linearize depth from `render_scene_buffers.get_texture("render_buffers", "depth")` (or `get_depth_layer(view)`) using the camera inverse projection matrix (`INV_PROJECTION_MATRIX`, which natively handles Reverse-Z). Compute `ndotv = 1.0 - max(dot(view_normal, view_dir), 0.0)`, ramp it above a grazing threshold (~0.5), and scale the depth-edge threshold up (e.g. `1.0 + 7.0 * grazing`) so shallow-angle wasteland floors never turn black while true silhouettes stay razor sharp.
 4. **Two-tier line weight & 20 m silhouette protection:**
    - **Outer silhouette (depth edge):** sample radius scaled by `round(2.5 * VIEWPORT_SIZE.y / 1080.0)` (~2.5 px @ 1080p); attenuates smoothly into fog from `40 m → 160 m`.
    - **Inner creases (normal edge):** sample radius scaled by `max(1.0, round(1.25 * VIEWPORT_SIZE.y / 1080.0))` (~1.25 px @ 1080p); **fades out from `15 m → 35 m`** so an enemy at 20 m retains a crisp outer silhouette without collapsing into internal black line noise.
@@ -134,10 +140,10 @@ Build Anomaly's Forgive Me Father 2–inspired comic rendering in Godot 4.6 Forw
 | **Grazing-angle depth false positives** on flat arena floors/ramps | Large black streaks across floors when looking down corridors | Mandatory Roystan `(1 - N·V)` depth-threshold scaling; verify at eye height (1.7 m) looking down a 30 m floor in Milestone 1 spike. |
 | **Distant ink soup / 20 m silhouette collapse** | Cluttered scrap geometry merges into black blobs, hiding enemies | Fade inner normal creases (`15 m → 35 m`), blend outer outlines into fog (`40 m → 160 m`), enforce ≥ 2 cm / 5 cm asset bevels (`kb/art-bible.md`), and verify 20 m enemy silhouette shot in `swarm/shots.json`. |
 | **Halftone moiré or "screen-door" swim** during fast FPS turns | Visual fatigue or shimmering shadows | `fwidth()` SDF anti-aliasing, distance fade `20 m → 35 m`, shadow-band-only masking, disable TAA, and keep halftone intensity subtle (darken shadow by ~20–25%, not pure black). |
-| **Multi-light shadow tint stacking** in `light()` | Arena point lights or muzzle flashes turn shadows milky/bright | `render_mode ambient_light_disabled` + single shadow floor outside the additive local-light sum; test with 1 DirectionalLight3D + 4 OmniLight3D in spike. |
+| **Multi-light shadow tint stacking / lit-face bleed** in `light()` | Arena point lights turn shadows milky, or a `fragment()` `EMISSION` shadow floor bleeds into sunlit surfaces and triggers pre-tonemap glow | `render_mode ambient_light_disabled` + `mix()` zone shadow tint inside `if (LIGHT_IS_DIRECTIONAL)` with `(LIGHT_COLOR / PI)`; local lights add positive banded diffuse only; test with 1 DirectionalLight3D + 4 OmniLight3D in spike. |
 | **Godot 4.6 pre-tonemap glow & AgX hue shift** | Saturated sunset/armour colours wash out or regular surfaces bloom | Clamp `glow_hdr_threshold >= 1.2`; side-by-side capture of `Linear` vs. `AgX` on zone swatches and Jackal Claw colours in Milestone 1 spike. |
 | **Quadro T2000 frame budget (> 1.0 ms post-process)** | Drops below 60 fps on FURY's machine | Profile `CompositorEffect` GPU time on Quadro T2000; ship `low` preset switching 9-tap Sobel → 4-tap Roberts Cross and disabling paper grain / optional halftone. |
-| **Forward+ `normal_roughness` buffer format / MSAA quirks** | Broken/missing normal creases or jagged edges | Always set `needs_normal_roughness = true` + `access_resolved_depth` + unpack via `normal_roughness_compatibility()`; test under both SMAA 1x and MSAA 2x. |
+| **Forward+ Reverse-Z sky & `normal_roughness` quirks** | NaN/garbage normal outlines along horizon sky, or broken normal creases under MSAA | Guard `raw_depth == 0.0` (Reverse-Z sky), set `needs_normal_roughness = true` + `access_resolved_depth` + `access_resolved_color`, decode view normals to signed `[-1, 1]` (`normalize(raw_nr.xyz * 2.0 - 1.0)` or `normal_roughness_compatibility(raw_nr).xyz * 2.0 - 1.0`), and test under both SMAA 1x and MSAA 2x. |
 | **Hard-edge seams on selective `stencil_mode` parry hulls** | Gaps in `#36f0ff` parry outline on angular weapons/enemies | Require smoothed normals (or averaged smooth-normal bake in vertex color/UV2) on enemy/projectile meshes that use the selective stencil hull overlay. |
 
 ---
@@ -164,7 +170,7 @@ Build Anomaly's Forgive Me Father 2–inspired comic rendering in Godot 4.6 Forw
 - **Guides & lane files updated in this PR:**
   - Added `kb/references/comic-shading.md` and indexed it in `kb/references/INDEX.md`.
   - Indexed this note in `kb/INDEX.md`.
-  - Recorded Godot 4.6 Forward+ comic-shader gotchas (`CompositorEffect` `POST_OPAQUE` + `normal_roughness_compatibility`, `light()` multi-light shadow floor, no TAA with halftones, `material_overlay` over `next_pass` for stencil) in `swarm/lanes/feel.md`.
+  - Recorded Godot 4.6 Forward+ comic-shader gotchas (`CompositorEffect` `POST_OPAQUE`, Reverse-Z sky guard `raw_depth == 0.0`, signed `[-1, 1]` normal decoding vs. `normal_roughness_compatibility`, `LIGHT_IS_DIRECTIONAL` shadow `mix()` & `LIGHT_COLOR / PI`, no TAA with halftones, `material_overlay` over `next_pass` for `STENCIL_MODE_OUTLINE`) in `swarm/lanes/feel.md`.
 - **Art bible update (for orchestrator → `pending-ok`):** Once Milestone 1 spike captures confirm the refined starting values above (inner-crease fade 15–35 m, halftone fade 20–35 m, `glow_hdr_threshold >= 1.2`, SMAA 1x / no TAA), propose updating `kb/art-bible.md` → Rendering rules.
 - **Follow-up tasks the orchestrator should create:**
   1. **`lane:core`:** Register global shader parameters in `game/project.godot` (`comic_shadow_tint: Color`, `comic_ink_color: Color`, `comic_halftone_on: bool`) once the Godot project is bootstrapped.
