@@ -247,11 +247,13 @@ function runAgent(prompt, issue, attempt) {
     let args = pIdx >= 0 ? [...agentCfg.args.slice(0, pIdx), ...modelArgs, ...agentCfg.args.slice(pIdx)] : [...agentCfg.args, ...modelArgs];
     if (agentCfg.prompt_via === 'file') {
       // agy takes the prompt only as an argument: write the task to a file and point at it (no command-line length or quoting limits)
-      const promptFile = join(logs, `${issue.number}-${attempt}.task.md`);
+      // inside the checkout (.swarm/ is git-ignored): an extra --add-dir workspace makes agy run commands from THAT folder
+      const promptFile = join(wt, '.swarm', 'task-prompt.md');
       writeFileSync(promptFile, prompt);
+      writeFileSync(join(logs, `${issue.number}-${attempt}.task.md`), prompt); // copy for the log
       const extra = [];
       if (agentCfg.settings) { const sf = join(logs, 'agy-settings.json'); writeFileSync(sf, JSON.stringify(agentCfg.settings)); extra.push('--settings', sf); }
-      args = ['--add-dir', logs, ...extra, ...args, agentCfg.prompt_file_line.replace('{file}', promptFile)];
+      args = [...extra, ...args, agentCfg.prompt_file_line.replace('{file}', promptFile)];
     }
     const env = { ...process.env, SWARM_WORKER_ID: ME, SWARM_MODEL: MODEL_LABEL };
     const child = IS_WIN
