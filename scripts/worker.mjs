@@ -51,12 +51,18 @@ const log = (...a) => console.log(`[${new Date().toLocaleTimeString()}] ${ME}:`,
 
 // ---------- shell helpers ----------
 const IS_WIN = process.platform === 'win32';
+// network blips (GitHub timeouts, resets) are retried with backoff instead of ending the session
+const NETWORK_ERR = /TLS handshake timeout|i\/o timeout|timed out|ECONNRESET|connection reset|could not resolve host|unexpected EOF|HTTP 50[234]|Bad Gateway|Service Unavailable/i;
 function run(cmd, args, opts = {}) {
-  try {
-    return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], shell: false, ...opts }).trim();
-  } catch (e) {
-    if (opts.allowFail) return null;
-    throw new Error(`${cmd} ${args.join(' ')} failed: ${(e.stderr || e.message).toString().trim().slice(0, 400)}`);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], shell: false, ...opts }).trim();
+    } catch (e) {
+      const msg = (e.stderr || e.message).toString().trim();
+      if (attempt < 4 && NETWORK_ERR.test(msg)) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5000 * attempt); continue; }
+      if (opts.allowFail) return null;
+      throw new Error(`${cmd} ${args.join(' ')} failed: ${msg.slice(0, 400)}`);
+    }
   }
 }
 const gh = (args, opts) => run('gh', args, opts);
@@ -355,7 +361,9 @@ async function main() {
   let lastProbe = Date.now();
   log(`${MODEL_LABEL} worker on ${REPO}, session ${HOURS} h${DRY ? ' (dry run)' : ''}`);
   let hbTimer = null;
-  if (!DRY) { heartbeat(); hbTimer = setInterval(() => heartbeat(), cfg.heartbeat_minutes * MIN); }
+  // a failed heartbeat (network) is logged and retried next interval; it never ends the session
+  const safeHeartbeat = () => { try { heartbeat(); } catch (e) { log(`heartbeat failed, will retry: ${String(e.message).slice(0, 200)}`); } };
+  if (!DRY) { safeHeartbeat(); hbTimer = setInterval(safeHeartbeat, cfg.heartbeat_minutes * MIN); }
   const stop = () => { if (hbTimer) clearInterval(hbTimer); log('stopping'); process.exit(0); };
   process.on('SIGINT', stop);
 

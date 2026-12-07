@@ -45,7 +45,7 @@ function ensureBranch() {
 }
 function checkpoint(msg) {
   ensureBranch();
-  git('add', '-A', '--', '.', ':(exclude).swarm');
+  git('add', '-A'); // .swarm/ is git-ignored; naming it in a pathspec makes git refuse the whole add
   const staged = run('git', ['diff', '--cached', '--name-only'], { allowFail: true });
   if (staged) git('commit', '-m', `${msg || read('commit.txt', false) || `#${T.issue} checkpoint`}\n\n${SIGN}`);
   git('push', '-u', 'origin', T.branch);
