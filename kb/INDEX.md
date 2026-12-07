@@ -34,6 +34,7 @@ Notes in `research/`, one per `type:research` task, named `<issue-number>-<topic
 |---|---|
 | [10-comic-shader](research/10-comic-shader.md) | Best comic-book shading references and Godot 4.6 Forward+ implementation plan (outlines, 3-band lighting, halftones, art-bible starting values, risks) |
 | [32-enemy-roster](research/32-enemy-roster.md) | How arena shooters build enemy rosters (pointer to the D-001 research) and which sites refuse automated reading |
+| [106-combat-rules](research/106-combat-rules.md) | How fast arena FPS games structure combat rules, resource loops, parry, grapple, blast-jumping, Rage modes, and weapon switching (pointer to D-002 research) |
 
 ## Skills — procedures you run (in `.claude/skills/`)
 | Skill | Use it for |
