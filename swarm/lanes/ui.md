@@ -36,5 +36,6 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed), `input-actions` (core).
 
 ## Gotchas
+- `agent-tools capture` needs `game/tools/shots/task-<n>.json`, which the PR guard counts as outside `lane:ui`: capture, then leave the spec out of the PR.
 - The project has no stretch mode: a HUD must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd`).
 - The bus has no "current state" query: whoever emits ammo and mode must emit once **after** the HUD is in the tree (the weapon, e.g. with `call_deferred`), or the panel shows `--`.
