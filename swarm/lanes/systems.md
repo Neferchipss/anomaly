@@ -10,7 +10,8 @@ Everything the player is and holds: the first-person controller and camera, heal
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| _(nothing yet)_ | | |
+| Player: run, jump, air control, mouse and right-stick look | `game/player/player.tscn` + `player.gd` (`Player`) | Origin at the feet. Yaw on the body, pitch on `%Camera`. `look(Vector2 degrees)` turns it. |
+| Playable demo with a 1.6 m step | `game/player/dev/step_demo.tscn` | `-- --autoplay` drives it for clips |
 
 ## Planned structure
 | Thing | Where |
@@ -36,4 +37,5 @@ Everything the player is and holds: the first-person controller and camera, heal
 - `event-bus`, `tuning`, `input-actions` (core); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
 
 ## Gotchas
-- _(add what you learn here, in the same PR)_
+- New `Tune.data` fields live in `game/core/` (lane core): the PR guard fails a `lane:systems` PR that touches them. Ask for the core change first.
+- Jump apex: plain `velocity.y -= g * delta` before `move_and_slide()` undershoots 1.6 m by 8 cm at 60 Hz. Apply half the gravity before the move and half after.
