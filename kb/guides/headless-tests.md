@@ -2,7 +2,7 @@
 
 Any "Done when" line a machine can check gets a test. The build check runs all tests on every PR, so a broken mechanic is caught before it merges.
 
-Written for Godot 4.6.x, 2026-12-06. **Not yet run against our project** (it doesn't exist yet): the first `lane:core` task adds the runner below and confirms it works, then updates this line.
+Verified for Godot 4.6.2, 2026-12-07 (`game/tests/run_all.gd` + `game/tests/test_boot.gd`).
 
 ## What to test, what not to
 - Test: numbers and rules. Damage applied, health reaching zero emits `died`, a wave spawns N enemies, a pickup adds ammo, a door opens when its condition is met, a save round-trips.
@@ -53,38 +53,15 @@ func test_died_emitted_at_zero() -> void:
 Tests that need a scene tree (physics, navigation, timers) instantiate the scene, add it to the runner's root, and `await` frames. Keep each test under a few seconds.
 
 ## The runner (`game/tests/run_all.gd`)
-```gdscript
-extends SceneTree
-
-func _initialize() -> void:
-	var failures := 0
-	var total := 0
-	var dir := DirAccess.open("res://tests")
-	for file in dir.get_files():
-		if not (file.begins_with("test_") and file.ends_with(".gd")):
-			continue
-		var suite: Object = load("res://tests/" + file).new()
-		for m in suite.get_method_list():
-			var name: String = m.name
-			if not name.begins_with("test_"):
-				continue
-			total += 1
-			suite._failed.clear()
-			await suite.call(name)
-			if suite._failed.is_empty():
-				print("PASS %s::%s" % [file, name])
-			else:
-				failures += 1
-				print("FAIL %s::%s — %s" % [file, name, "; ".join(suite._failed)])
-	print("%d/%d passed" % [total - failures, total])
-	quit(1 if failures > 0 else 0)
-```
+`game/tests/run_all.gd` extends `SceneTree`, recursively collects every `test_*.gd` file under `res://tests` (including subdirectories such as `game/tests/balance/`), sorts files and `test_*` methods deterministically, `await`s each test method, prints `PASS` / `FAIL` lines plus `N/N passed`, and calls `quit(1)` if any test fails or zero tests run.
 
 ## Run it
 ```
 godot --headless --path game --script res://tests/run_all.gd
 ```
-Exit code 0 = all passed. On Windows, also read the last line (`N/N passed`), since headless exit codes there are unreliable.
+Or via the agent tool: `node scripts/agent-tools.mjs test`.
+Exit code 0 = all passed. On Windows, also read the last line (`N/N passed`), since headless exit codes there can be unreliable.
 
-## Open questions for the first core task
-- Whether autoloads are available when running with `--script` on 4.6. If not, tests that need them load the autoload scene themselves; write down what you found here.
+## Verified behaviour (Godot 4.6.2)
+- **Autoloads are available** under `--headless --script res://tests/run_all.gd`: Godot 4.6.2 loads `[autoload]` singletons onto `SceneTree.root` before `_initialize()` runs.
+- **Async tests work** inside `RefCounted` test suites: use `var tree := Engine.get_main_loop() as SceneTree`, attach test nodes to `tree.root`, `await tree.process_frame`, and always `remove_child` + `free()` before returning so there are no orphan leaks.

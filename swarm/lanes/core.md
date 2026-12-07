@@ -10,7 +10,12 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| _(nothing yet: milestone 1 creates the project)_ | | |
+| Godot 4.6.2 project ("Anomaly") | `game/project.godot` | Forward+ desktop, `gl_compatibility` web override, main scene `res://core/boot.tscn` |
+| Boot scene | `game/core/boot.tscn` | Minimal `Node3D` with `Camera3D`, `DirectionalLight3D`, and `WorldEnvironment` |
+| Autoloads folder | `game/autoload/` | Ready for contract-approved autoloads (`.gitkeep` until first autoload) |
+| Headless test runner + boot tests | `game/tests/run_all.gd`, `game/tests/test_boot.gd` | Recursively runs `game/tests/**/test_*.gd`, exits non-zero on failure |
+| Screenshot rig + shot specs | `game/tools/screenshot_rig.gd`, `game/tools/screenshot_rig.tscn`, `game/tools/shots/` | Used by `node scripts/agent-tools.mjs capture` |
+| Web export preset | `game/export_presets.cfg` | Preset `"Web"`, `variant/thread_support=false` (GitHub Pages compatible) |
 
 ## Planned structure (milestone 1)
 | Thing | Where | Why |
@@ -37,4 +42,5 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 - `input-actions`: action names.
 
 ## Gotchas
-- _(add what you learn here, in the same PR)_
+- Autoloads in `project.godot` ARE loaded on `SceneTree.root` when running `godot --headless --path game --script res://tests/run_all.gd` (verified on Godot 4.6.2).
+- `game/project.godot` sets `renderer/rendering_method.web="gl_compatibility"` so desktop stays Forward+ while the Web export builds cleanly for GitHub Pages.
