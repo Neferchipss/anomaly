@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
@@ -7,7 +7,8 @@
 [ext_resource type="Script" path="res://player/look/aim_assist.gd" id="5_assist"]
 [ext_resource type="Script" path="res://player/look/vibration.gd" id="6_vibration"]
 [ext_resource type="Script" path="res://player/abilities/parry.gd" id="7_parry"]
-[ext_resource type="Script" path="res://pickups/health_drops.gd" id="8_drops"]
+[ext_resource type="Script" path="res://player/rage.gd" id="8_rage"]
+[ext_resource type="Script" path="res://pickups/health_drops.gd" id="9_drops"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -32,10 +33,8 @@ current = true
 [node name="Health" type="Node" parent="."]
 script = ExtResource("3_health")
 
-[node name="Abilities" type="Node" parent="."]
-
 [node name="HealthDrops" type="Node" parent="."]
-script = ExtResource("8_drops")
+script = ExtResource("9_drops")
 
 [node name="Look" type="Node" parent="."]
 script = ExtResource("4_look")
@@ -50,3 +49,6 @@ script = ExtResource("6_vibration")
 
 [node name="Parry" type="Node" parent="Abilities"]
 script = ExtResource("7_parry")
+
+[node name="Rage" type="Node" parent="."]
+script = ExtResource("8_rage")
