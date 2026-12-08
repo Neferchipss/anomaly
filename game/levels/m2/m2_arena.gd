@@ -4,7 +4,7 @@ extends Node3D
 ## Labels spawned `target_dummy` placeholders with their intended enemy role (`jackal_claw` / `jackal_pouncer`)
 ## and bridges lethal hitscan damage (`Tune.data.arena_standin_enemy_health`) into `Events.enemy_killed`
 ## so all 3 waves can be shot through and cleared in live play.
-## Automatically stays inert once real enemies with `Damageable` or `died` replace the placeholders.
+## Automatically stays inert once real enemies with finite-health `Damageable` or `died` replace the placeholders.
 
 var _dying_dummy_ids: Dictionary[int, bool] = {}
 
@@ -27,9 +27,14 @@ func _exit_tree() -> void:
 func _is_placeholder_dummy(node: Node) -> bool:
 	if node == null or not is_instance_valid(node):
 		return false
-	if node.has_node("Damageable") or node.has_signal(&"died"):
+	if not ("damage_taken" in node) or node.has_signal(&"died"):
 		return false
-	return "damage_taken" in node
+	var dmg: Node = node.get_node_or_null("Damageable")
+	if dmg != null:
+		var max_hp: float = float(dmg.get("max_health"))
+		if max_hp > 0.0 and is_finite(max_hp):
+			return false
+	return true
 
 
 func _on_enemy_entered(child: Node) -> void:
@@ -39,7 +44,7 @@ func _on_enemy_entered(child: Node) -> void:
 
 
 func _label_placeholder(dummy: Node) -> void:
-	if dummy == null or not is_instance_valid(dummy) or not dummy is Node3D:
+	if not _is_placeholder_dummy(dummy) or not dummy is Node3D:
 		return
 	var role: String = _nearest_spawn_role((dummy as Node3D).global_position)
 	var label: Label3D = dummy.get_node_or_null("Label") as Label3D
@@ -66,7 +71,7 @@ func _nearest_spawn_role(pos: Vector3) -> String:
 	return best_name
 
 
-func _on_hit_landed(target: Node, _point: Vector3, _normal: Vector3, damage: float, _is_weakpoint: bool, _is_rage_shot: bool) -> void:
+func _on_hit_landed(target: Node, _point: Vector3, _normal: Vector3, damage: float, is_weakpoint: bool, _is_rage_shot: bool) -> void:
 	if damage <= 0.0 or _enemies_container == null:
 		return
 	if not _is_placeholder_dummy(target) or target.get_parent() != _enemies_container:
@@ -77,11 +82,11 @@ func _on_hit_landed(target: Node, _point: Vector3, _normal: Vector3, damage: flo
 	var projected_damage: float = float(target.get("damage_taken")) + damage
 	if projected_damage >= Tune.data.arena_standin_enemy_health:
 		_dying_dummy_ids[target_id] = true
-		call_deferred(&"_kill_placeholder_dummy", target)
+		call_deferred(&"_kill_placeholder_dummy", target, is_weakpoint)
 
 
-func _kill_placeholder_dummy(target: Node) -> void:
+func _kill_placeholder_dummy(target: Node, by_weakpoint: bool) -> void:
 	if target == null or not is_instance_valid(target):
 		return
-	Events.enemy_killed.emit(target, false)
+	Events.enemy_killed.emit(target, by_weakpoint)
 	target.queue_free()

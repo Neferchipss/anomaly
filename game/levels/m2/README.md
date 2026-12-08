@@ -82,4 +82,4 @@ Each wave resource (`m2_arena_wave_1.tres`, `m2_arena_wave_2.tres`, `m2_arena_wa
 - Replace `id="3_jackal_claw_placeholder"` path with `res://enemies/jackal_claw/jackal_claw.tscn`
 - Replace `id="4_jackal_pouncer_placeholder"` path with `res://enemies/jackal_pouncer/jackal_pouncer.tscn`
 
-`m2_arena.gd` only bridges lethal damage for placeholder `TargetDummy` nodes (without `Damageable` or `died`) and becomes completely inert automatically once real enemies are swapped in.
+`m2_arena.gd` only bridges lethal damage for placeholder `TargetDummy` nodes (`damage_taken` + infinite-health `Damageable` without `died`) and becomes completely inert automatically once real enemies with finite-health `Damageable` are swapped in.

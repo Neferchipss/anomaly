@@ -188,6 +188,13 @@ func test_three_waves_named_markers_lockin_and_clear() -> void:
 	if w1.size() != 5:
 		fail("Wave 1 expected 5 enemies, got %d" % w1.size())
 	else:
+		var labeled_roles: Array[String] = []
+		for dummy: Node in w1:
+			var lbl: Label3D = dummy.get_node_or_null("Label") as Label3D
+			if lbl != null:
+				labeled_roles.append(lbl.text)
+		if not labeled_roles.has("jackal_claw") or not labeled_roles.has("jackal_pouncer"):
+			fail("Wave 1 placeholders were not labeled with jackal_claw / jackal_pouncer: %s" % [labeled_roles])
 		for i: int in range(4):
 			Events.hit_landed.emit(w1[i], Vector3.ZERO, Vector3.UP, Tune.data.arena_standin_enemy_health, false, false)
 		await _ticks(tree, 3)
