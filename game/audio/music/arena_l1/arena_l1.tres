@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MusicTrackSet" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://audio/music/music_track_set.gd" id="1_track_set"]
+[ext_resource type="AudioStream" path="res://audio/music/arena_l1/ambience.ogg" id="2_ambience"]
+[ext_resource type="AudioStream" path="res://audio/music/arena_l1/wave1.ogg" id="3_wave1"]
+[ext_resource type="AudioStream" path="res://audio/music/arena_l1/wave2.ogg" id="4_wave2"]
+[ext_resource type="AudioStream" path="res://audio/music/arena_l1/wave3.ogg" id="5_wave3"]
+[ext_resource type="AudioStream" path="res://audio/music/arena_l1/rage.ogg" id="6_rage"]
+
+[resource]
+script = ExtResource("1_track_set")
+track_id = &"arena_l1"
+display_name = "Arena combat, level 1 (placeholder)"
+bpm = 140.0
+beats_per_bar = 4
+loop_bars = 16
+is_placeholder = true
+recipe_path = "res://audio/music/arena_l1/arena_l1.prompt.md"
+licence = "Placeholder loops synthesised by the swarm (project-owned)"
+ambience = ExtResource("2_ambience")
+wave_layers = Array[AudioStream]([ExtResource("3_wave1"), ExtResource("4_wave2"), ExtResource("5_wave3")])
+rage_peak = ExtResource("6_rage")

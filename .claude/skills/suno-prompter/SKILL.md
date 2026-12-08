@@ -71,6 +71,9 @@ Bar length = 4 × 60 / BPM seconds (150 BPM → 1.6 s/bar). Pick loop lengths in
 
 ## 4. Generating (Opus chat, NEFER's browser)
 
+**Free plan (Anomaly's case):** model v6-mini, no Max Mode, no Get Stems; ~50 credits a day (10 per generation). Split stems **locally with Demucs** instead: `python -m demucs -n htdemucs_6s --wav -o stems master.wav` gives drums, bass, guitar, piano, other, vocals, sample-aligned with the master. NEFER may switch between his free accounts; generate in whichever one the tab is signed in to and record it.
+
+
 1. **Ask NEFER to approve the credit spend first**, with the sum: masters (10 per generation, more in Max Mode) + stems (**Auto Split = up to 12 stems, 50 credits**; Split from Mix = 10 per stem; Get Stems needs Pro or Premier) + any Sounds loops (~2 each). 3 variations = 2 generations (2 takes each), keep the best 3 by measurement.
 2. Claude in Chrome on Suno's Create page, Custom mode, model v6: paste Style, set Instrumental, Exclude and sliders (Variety 0), tags; generate.
 3. Per kept take: download; More Actions → **Get Stems → Auto Split**; download the stems.
@@ -94,7 +97,7 @@ Council: a `D-<n>` decision with `brief.md` = the theme's prompt entry and targe
 
 - Trim each layer to the loop length on bar boundaries (sample-accurate: `ffmpeg -ss <start> -t <len>`), export **OGG Vorbis**, 48 kHz.
 - Import with loop on; keep placeholder file names.
-- Record the prompt, links and plan in `SUNO-PROMPTS.md`. **Rights:** only songs made/downloaded on a paid plan (Pro/Premier) carry commercial-use rights; free-plan songs are personal, non-commercial, and subscribing later does *not* make them commercial. Never commit a free-plan song.
+- Record the prompt, links and plan in `SUNO-PROMPTS.md`. **Rights:** paid-plan (Pro/Premier) songs carry commercial rights; free-plan songs are personal, non-commercial, and subscribing later doesn't change that. Anomaly is a non-commercial college project and uses the **free plan** (NEFER, 2026-12-08), so free songs may ship in it, listed in `CREDITS.md` as made with Suno (free plan). If the game is ever sold, regenerate them on a paid plan first.
 - PR proof: the audition sheet table plus the test run showing layers switch on wave/Rage signals.
 
 ## Sources (checked 2026-12-08; Suno changes often — re-check before relying on a detail)

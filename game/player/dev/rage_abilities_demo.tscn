@@ -1,0 +1,88 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://player/dev/rage_abilities_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.85, 0.4, 0.26, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.74, 0.68, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.757, 0.675, 0.569, 1)
+
+[sub_resource type="StandardMaterial3D" id="stripe"]
+albedo_color = Color(0.45, 0.4, 0.36, 1)
+
+[sub_resource type="StandardMaterial3D" id="body"]
+albedo_color = Color(0.16, 0.45, 0.85, 1)
+
+[sub_resource type="CapsuleMesh" id="capsule"]
+material = SubResource("body")
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="line"]
+material = SubResource("stripe")
+size = Vector3(0.08, 0.02, 12)
+
+[sub_resource type="LabelSettings" id="caption_font"]
+font_size = 56
+font_color = Color(1, 0.96, 0.88, 1)
+outline_size = 14
+outline_color = Color(0.06, 0.05, 0.05, 1)
+
+[node name="RageAbilitiesDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819, -0.369, 0.439, 0, 0.766, 0.643, -0.574, -0.527, 0.628, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(60, 1, 60)
+material = SubResource("ground")
+
+[node name="Mark0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.01, 0)
+mesh = SubResource("line")
+
+[node name="Mark1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.01, 0)
+mesh = SubResource("line")
+
+[node name="Mark2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("line")
+
+[node name="Mark3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.01, 0)
+mesh = SubResource("line")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 10, 0, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("capsule")
+
+[node name="Spectator" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 1.5, 12, 12)
+fov = 55.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Caption" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 800.0
+offset_bottom = 110.0
+label_settings = SubResource("caption_font")

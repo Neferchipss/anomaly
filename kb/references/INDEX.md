@@ -28,4 +28,9 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Comic gore (ink-splat bursts, decals, gibs) | [comic-gore](comic-gore.md) | MadWorld, Borderlands 3, Hi-Fi RUSH, Forgive Me Father 2 | #175 |
 | Scrap Kite (flying harpoon enemy) | [scrap-kite](scrap-kite.md) | ULTRAKILL Drone & Virtue, DOOM Eternal Cacodemon & Pain Elemental | #177 |
 | Herald (support / buffer enemy) | [herald](herald.md) | ULTRAKILL Idol, DOOM Eternal Buff Totem & Arch-vile, Halo leaders | #177 |
+| Combat audio feedback (parry & weakpoint SFX) | [combat-audio-feedback](combat-audio-feedback.md) | DOOM Eternal, ULTRAKILL, Sekiro: Shadows Die Twice | #229 (`CombatAudio`) |
+| Comic explosion (fireball, shock ring, debris, blast SFX) | [comic-explosion](comic-explosion.md) | Hi-Fi RUSH, Borderlands 3, Forgive Me Father 2 | #241 |
+| Layered combat music (stems & Rage peak) | [layered-combat-music](layered-combat-music.md) | DOOM (2016), Hi-Fi RUSH | #244 (`CombatMusic`) |
+| Gun sound layering (shots & mode switch) | [gun-sound-layering](gun-sound-layering.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #242 |
 | Damage numbers | [damage-numbers](damage-numbers.md) | Fortnite, Borderlands 3 | #69 |
+| Death screen (retry overlay) | [death-screen](death-screen.md) | Hi-Fi RUSH, ULTRAKILL, our pause menu ink style | #230 |

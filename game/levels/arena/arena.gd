@@ -8,14 +8,33 @@ const ArenaCheckpointScript := preload("res://levels/arena/arena_checkpoint.gd")
 const ArenaDoorScript := preload("res://levels/arena/arena_door.gd")
 const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
 const ArenaWaveSpawnScript := preload("res://levels/arena/arena_wave_spawn.gd")
+const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
+const PickupScript := preload("res://pickups/pickup.gd")
 const PlayerScript := preload("res://player/player.gd")
 
 const THRESHOLD_EPSILON := 0.0001
+const ENEMY_PROJECTILE_GROUP := &"enemy_projectile"
+const PARRYABLE_ATTACK_GROUP := &"parryable_attack"
+const PICKUP_GROUP := &"pickup"
+const PICKUP_CONTAINER_NAMES: Array[StringName] = [&"Pickups", &"PickupSpots"]
 
 enum State { IDLE, ACTIVE, CLEARED }
 
+
+class PickupSnapshot:
+	var parent: Node = null
+	var node_name: StringName = &""
+	var local_transform: Transform3D = Transform3D.IDENTITY
+	var scene_path: String = ""
+	var script_props: Dictionary[StringName, Variant] = {}
+	var template: Node = null
+	var current_id: int = 0
+
+
 ## Emitted once when the player triggers the arena and the entry checkpoint snapshot is saved.
 signal checkpoint_saved(checkpoint: Resource)
+## Emitted when a running arena resets on `Events.player_respawned` before Wave 1 restarts.
+signal arena_reset()
 
 ## Identifier emitted on `Events.arena_started`, `Events.wave_started`, and `Events.arena_cleared`.
 ## Falls back to `StringName(name)` when left empty.
@@ -31,6 +50,10 @@ signal checkpoint_saved(checkpoint: Resource)
 @export var spawn_points_container_path: NodePath = NodePath("SpawnPoints")
 @export var checkpoint_spawn_path: NodePath = NodePath("CheckpointSpawn")
 @export var enemy_parent_path: NodePath = NodePath("Enemies")
+## Optional container holding arena pickups. When empty, auto-discovers child or sibling `Pickups` / `PickupSpots`.
+@export var pickups_container_path: NodePath = NodePath("")
+## Optional explicit pickup paths in addition to any discovered pickup container.
+@export var pickup_paths: Array[NodePath] = []
 ## Group name recognised as the player on trigger entry (in addition to `Player` instances).
 @export var trigger_group: StringName = &"player"
 
@@ -42,6 +65,9 @@ var _trigger: Area3D = null
 var _doors: Array[ArenaDoorScript] = []
 var _spawn_points: Array[Marker3D] = []
 var _spawn_points_by_name: Dictionary[StringName, Marker3D] = {}
+var _pickup_containers: Array[Node] = []
+var _explicit_pickups: Array[Node3D] = []
+var _entry_pickups: Array[PickupSnapshot] = []
 var _current_wave_index: int = -1
 var _current_wave_total: int = 0
 var _current_wave_alive: int = 0
@@ -49,6 +75,7 @@ var _current_wave_alive: int = 0
 var _tracked_enemies: Dictionary[int, int] = {}
 var _entering_body: Node3D = null
 var _tearing_down: bool = false
+var _resetting: bool = false
 
 var _last_player_health: float = 0.0
 var _last_player_max_health: float = 0.0
@@ -67,6 +94,12 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_tearing_down = true
 	_disconnect_bus()
+	_clear_pickup_snapshots()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_clear_pickup_snapshots()
 
 
 ## Re-scans trigger, doors, and spawn points (useful when assembling an Arena from code).
@@ -104,6 +137,8 @@ func refresh_references() -> void:
 			if child is Marker3D and child != checkpoint_node:
 				_register_spawn_point(child as Marker3D)
 
+	_refresh_pickup_references()
+
 
 ## Starts the arena encounter (idempotent: ignored if already active or cleared).
 func start_arena(entering_body: Node3D = null) -> void:
@@ -112,6 +147,7 @@ func start_arena(entering_body: Node3D = null) -> void:
 	_state = State.ACTIVE
 	_entering_body = entering_body
 	entry_checkpoint = _capture_checkpoint(entering_body)
+	_snapshot_entry_pickups()
 	checkpoint_saved.emit(entry_checkpoint)
 
 	for door: ArenaDoorScript in _doors:
@@ -119,6 +155,28 @@ func start_arena(entering_body: Node3D = null) -> void:
 
 	Events.arena_started.emit(resolved_arena_id())
 
+	if waves.is_empty():
+		_clear_arena()
+		return
+	_start_wave(0)
+
+
+## Resets an active arena to its arena-entry state and restarts Wave 1.
+## Ignored if the arena has not started yet or is already cleared.
+func reset_arena() -> void:
+	if _state != State.ACTIVE or _tearing_down or _resetting:
+		return
+	_resetting = true
+	_clear_active_enemies()
+	_clear_enemy_projectiles()
+	_current_wave_index = -1
+	_current_wave_total = 0
+	_current_wave_alive = 0
+	_restore_entry_doors()
+	_restore_entry_pickups()
+	_resetting = false
+
+	arena_reset.emit()
 	if waves.is_empty():
 		_clear_arena()
 		return
@@ -183,6 +241,8 @@ func _connect_bus() -> void:
 		Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
 	if not Events.ammo_changed.is_connected(_on_ammo_changed):
 		Events.ammo_changed.connect(_on_ammo_changed)
+	if not Events.player_respawned.is_connected(_on_player_respawned):
+		Events.player_respawned.connect(_on_player_respawned)
 
 
 func _disconnect_bus() -> void:
@@ -194,6 +254,8 @@ func _disconnect_bus() -> void:
 		Events.weapon_mode_changed.disconnect(_on_weapon_mode_changed)
 	if Events.ammo_changed.is_connected(_on_ammo_changed):
 		Events.ammo_changed.disconnect(_on_ammo_changed)
+	if Events.player_respawned.is_connected(_on_player_respawned):
+		Events.player_respawned.disconnect(_on_player_respawned)
 
 
 func _find_trigger() -> Area3D:
@@ -262,7 +324,7 @@ func _start_wave(wave_index: int) -> void:
 							var step: int = (slot + 1) / 2
 							spawn_xf.origin += marker.global_basis.x * (side * float(step) * 1.1)
 					(spawned as Node3D).global_transform = spawn_xf
-				if _entering_body != null and spawned.has_method(&"set_target"):
+				if _entering_body != null and is_instance_valid(_entering_body) and spawned.has_method(&"set_target"):
 					spawned.call(&"set_target", _entering_body)
 				_track_enemy(spawned, wave_index)
 				_current_wave_total += 1
@@ -284,7 +346,7 @@ func _track_enemy(enemy: Node, wave_index: int) -> void:
 		_connect_died_signal(damageable_node, enemy_id)
 
 	enemy.tree_exiting.connect(func() -> void:
-		if not _tearing_down:
+		if not _tearing_down and not _resetting:
 			_mark_enemy_dead(enemy_id)
 	)
 
@@ -319,7 +381,7 @@ func _connect_died_signal(node: Node, enemy_id: int) -> void:
 
 
 func _mark_enemy_dead(enemy_id: int) -> void:
-	if _state != State.ACTIVE:
+	if _state != State.ACTIVE or _resetting:
 		return
 	if not _tracked_enemies.has(enemy_id):
 		return
@@ -351,9 +413,274 @@ func _clear_arena() -> void:
 	if _state != State.ACTIVE:
 		return
 	_state = State.CLEARED
+	_clear_pickup_snapshots()
 	for door: ArenaDoorScript in _doors:
 		door.unlock()
 	Events.arena_cleared.emit(resolved_arena_id())
+
+
+func _clear_active_enemies() -> void:
+	var to_remove: Array[Node] = []
+	var seen: Dictionary[int, bool] = {}
+
+	for enemy_id: int in _tracked_enemies.keys():
+		var obj: Object = instance_from_id(enemy_id)
+		if obj is Node:
+			var node: Node = obj as Node
+			if is_instance_valid(node) and not seen.has(enemy_id):
+				seen[enemy_id] = true
+				to_remove.append(node)
+	_tracked_enemies.clear()
+
+	var enemy_parent: Node = _resolve_enemy_parent()
+	if enemy_parent != self and is_instance_valid(enemy_parent):
+		for child: Node in enemy_parent.get_children():
+			var cid: int = child.get_instance_id()
+			if not seen.has(cid):
+				seen[cid] = true
+				to_remove.append(child)
+
+	for node: Node in to_remove:
+		if not is_instance_valid(node):
+			continue
+		var parent_node: Node = node.get_parent()
+		if parent_node != null:
+			parent_node.remove_child(node)
+		if not node.is_queued_for_deletion():
+			node.queue_free()
+
+
+func _clear_enemy_projectiles() -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	var to_remove: Array[Node] = []
+	var seen: Dictionary[int, bool] = {}
+
+	for node: Node in tree.get_nodes_in_group(ENEMY_PROJECTILE_GROUP):
+		if is_instance_valid(node):
+			var nid: int = node.get_instance_id()
+			if not seen.has(nid):
+				seen[nid] = true
+				to_remove.append(node)
+
+	for attack: Node in tree.get_nodes_in_group(PARRYABLE_ATTACK_GROUP):
+		if not is_instance_valid(attack):
+			continue
+		if int(attack.get(&"kind")) != ParryableAttackScript.Kind.PROJECTILE:
+			continue
+		var host: Node = attack.get_parent()
+		if host != null and is_instance_valid(host) and host != tree.root and host != self \
+				and not host.is_ancestor_of(self):
+			var hid: int = host.get_instance_id()
+			if not seen.has(hid):
+				seen[hid] = true
+				to_remove.append(host)
+
+	for proj: Node in to_remove:
+		if not is_instance_valid(proj):
+			continue
+		var parent_node: Node = proj.get_parent()
+		if parent_node != null:
+			parent_node.remove_child(proj)
+		if not proj.is_queued_for_deletion():
+			proj.queue_free()
+
+
+func _restore_entry_doors() -> void:
+	for door: ArenaDoorScript in _doors:
+		if is_instance_valid(door):
+			door.lock(true)
+
+
+func _refresh_pickup_references() -> void:
+	_pickup_containers.clear()
+	_explicit_pickups.clear()
+
+	if not pickups_container_path.is_empty():
+		var container: Node = get_node_or_null(pickups_container_path)
+		if container != null and not _pickup_containers.has(container):
+			_pickup_containers.append(container)
+	else:
+		for container_name: StringName in PICKUP_CONTAINER_NAMES:
+			var child_container: Node = get_node_or_null(NodePath(String(container_name)))
+			if child_container != null and not _pickup_containers.has(child_container):
+				_pickup_containers.append(child_container)
+		if _pickup_containers.is_empty():
+			var parent_node: Node = get_parent()
+			var tree: SceneTree = get_tree()
+			var scene_root: Node = tree.root if tree != null else null
+			if parent_node != null and parent_node != scene_root:
+				for container_name: StringName in PICKUP_CONTAINER_NAMES:
+					var sibling: Node = parent_node.get_node_or_null(NodePath(String(container_name)))
+					if sibling != null and not _pickup_containers.has(sibling):
+						_pickup_containers.append(sibling)
+
+	for pickup_path: NodePath in pickup_paths:
+		var node: Node = get_node_or_null(pickup_path)
+		if _is_pickup_node(node) and node is Node3D and not _explicit_pickups.has(node):
+			_explicit_pickups.append(node as Node3D)
+
+
+func _is_pickup_node(node: Node) -> bool:
+	if node == null or not is_instance_valid(node) or node.is_queued_for_deletion():
+		return false
+	return node is PickupScript or node.is_in_group(PICKUP_GROUP)
+
+
+func _gather_current_pickups() -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	var seen: Dictionary[int, bool] = {}
+
+	for pickup: Node3D in _explicit_pickups:
+		if _is_pickup_node(pickup):
+			var pid: int = pickup.get_instance_id()
+			if not seen.has(pid):
+				seen[pid] = true
+				found.append(pickup)
+
+	for container: Node in _pickup_containers:
+		if is_instance_valid(container):
+			_collect_pickups_under(container, found, seen)
+
+	for child: Node in get_children():
+		if _is_pickup_node(child) and child is Node3D:
+			var cid: int = child.get_instance_id()
+			if not seen.has(cid):
+				seen[cid] = true
+				found.append(child as Node3D)
+
+	return found
+
+
+func _collect_pickups_under(root: Node, out: Array[Node3D], seen: Dictionary[int, bool]) -> void:
+	for child: Node in root.get_children():
+		if _is_pickup_node(child) and child is Node3D:
+			var cid: int = child.get_instance_id()
+			if not seen.has(cid):
+				seen[cid] = true
+				out.append(child as Node3D)
+			continue
+		_collect_pickups_under(child, out, seen)
+
+
+func _snapshot_entry_pickups() -> void:
+	_clear_pickup_snapshots()
+	_refresh_pickup_references()
+	for pickup: Node3D in _gather_current_pickups():
+		var snap := PickupSnapshot.new()
+		snap.parent = pickup.get_parent()
+		snap.node_name = pickup.name
+		snap.local_transform = pickup.transform
+		snap.scene_path = pickup.scene_file_path
+		snap.current_id = pickup.get_instance_id()
+		if not snap.scene_path.is_empty():
+			snap.script_props = _capture_pickup_script_props(pickup)
+		else:
+			snap.template = pickup.duplicate()
+		_entry_pickups.append(snap)
+
+
+func _restore_entry_pickups() -> void:
+	var surviving_ids: Dictionary[int, bool] = {}
+	for snap: PickupSnapshot in _entry_pickups:
+		var live_node: Node = _resolve_snapshot_node(snap)
+		if live_node != null and not live_node.is_queued_for_deletion() \
+				and live_node.get_parent() == snap.parent:
+			surviving_ids[live_node.get_instance_id()] = true
+
+	for pickup: Node3D in _gather_current_pickups():
+		if not is_instance_valid(pickup):
+			continue
+		if surviving_ids.has(pickup.get_instance_id()):
+			continue
+		var p: Node = pickup.get_parent()
+		if p != null:
+			p.remove_child(pickup)
+		if not pickup.is_queued_for_deletion():
+			pickup.queue_free()
+
+	var tree: SceneTree = get_tree()
+	for snap: PickupSnapshot in _entry_pickups:
+		if snap.parent == null or not is_instance_valid(snap.parent):
+			continue
+		var live_node: Node = _resolve_snapshot_node(snap)
+		var alive: bool = live_node != null \
+				and not live_node.is_queued_for_deletion() \
+				and live_node.get_parent() == snap.parent
+		if alive:
+			if live_node is Node3D:
+				(live_node as Node3D).transform = snap.local_transform
+			continue
+
+		if live_node != null and live_node.get_parent() == snap.parent:
+			snap.parent.remove_child(live_node)
+
+		var restored: Node = _instantiate_pickup_from_snapshot(snap)
+		if restored == null:
+			continue
+		restored.name = snap.node_name
+		if restored is Node3D:
+			(restored as Node3D).transform = snap.local_transform
+		# Delay Area3D monitoring by one physics tick so a player teleported away on the
+		# same respawn tick cannot accidentally re-collect a pickup restored at their death spot.
+		var rearm_area: Area3D = null
+		if restored is Area3D and (restored as Area3D).monitoring and tree != null:
+			rearm_area = restored as Area3D
+			rearm_area.monitoring = false
+		snap.parent.add_child(restored)
+		snap.current_id = restored.get_instance_id()
+		if rearm_area != null:
+			var restored_id: int = snap.current_id
+			tree.physics_frame.connect(func() -> void:
+				var obj: Object = instance_from_id(restored_id)
+				if obj is Area3D:
+					var area: Area3D = obj as Area3D
+					if is_instance_valid(area) and area.is_inside_tree() and not area.is_queued_for_deletion():
+						area.monitoring = true
+			, CONNECT_ONE_SHOT)
+
+
+func _resolve_snapshot_node(snap: PickupSnapshot) -> Node:
+	if snap.current_id == 0:
+		return null
+	var obj: Object = instance_from_id(snap.current_id)
+	if obj is Node and is_instance_valid(obj):
+		return obj as Node
+	return null
+
+
+func _instantiate_pickup_from_snapshot(snap: PickupSnapshot) -> Node:
+	if not snap.scene_path.is_empty():
+		var packed: Resource = load(snap.scene_path)
+		if packed is PackedScene:
+			var inst: Node = (packed as PackedScene).instantiate()
+			if inst != null:
+				for prop_name: StringName in snap.script_props:
+					inst.set(prop_name, snap.script_props[prop_name])
+				return inst
+	if is_instance_valid(snap.template):
+		return snap.template.duplicate()
+	return null
+
+
+func _capture_pickup_script_props(node: Node) -> Dictionary[StringName, Variant]:
+	var props: Dictionary[StringName, Variant] = {}
+	for info: Dictionary in node.get_property_list():
+		var usage: int = int(info.get("usage", 0))
+		if (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (usage & PROPERTY_USAGE_STORAGE) != 0 \
+				and (usage & (PROPERTY_USAGE_GROUP | PROPERTY_USAGE_SUBGROUP | PROPERTY_USAGE_CATEGORY)) == 0:
+			var prop_name: StringName = StringName(info["name"])
+			props[prop_name] = node.get(prop_name)
+	return props
+
+
+func _clear_pickup_snapshots() -> void:
+	for snap: PickupSnapshot in _entry_pickups:
+		if is_instance_valid(snap.template):
+			snap.template.free()
+		snap.template = null
+	_entry_pickups.clear()
 
 
 func _capture_checkpoint(entering_body: Node3D) -> ArenaCheckpointScript:
@@ -406,3 +733,9 @@ func _on_weapon_mode_changed(mode: StringName) -> void:
 func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
 	_last_ammo_in_mag[mode] = in_mag
 	_last_ammo_reserve[mode] = reserve
+
+
+func _on_player_respawned() -> void:
+	if _state != State.ACTIVE:
+		return
+	reset_arena()

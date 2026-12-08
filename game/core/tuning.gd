@@ -61,6 +61,10 @@ extends Resource
 @export_group("Pickups")
 @export_range(0.0, 1000.0, 1.0) var health_small_heal: float = 15.0
 @export_range(0.0, 1000.0, 1.0) var health_large_heal: float = 50.0
+## Chance that a weakpoint kill leaves a small health pickup.
+@export_range(0.0, 1.0, 0.05) var health_drop_weakpoint_chance: float = 0.35
+## How far under a killed enemy the floor is looked for; none found, no drop.
+@export_range(1.0, 200.0, 1.0) var health_drop_floor_search_m: float = 50.0
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
@@ -82,21 +86,30 @@ extends Resource
 @export_range(0.0, 1000.0, 0.5) var rifle_damage: float = 12.0
 @export_range(0.1, 60.0, 0.1) var rifle_fire_rate: float = 10.0
 @export_range(1, 500, 1) var rifle_mag_size: int = 40
-@export_range(-1, 5000, 1) var rifle_reserve_max: int = 200
+@export_range(-1, 5000, 1) var rifle_reserve_max: int = 160
 @export_range(0.05, 10.0, 0.05) var rifle_reload_s: float = 1.6
 @export_range(0.0, 45.0, 0.1) var rifle_spread_deg: float = 1.5
+## Full damage up to this distance, then falling linearly to `rifle_falloff_min` at the end distance.
+@export_range(0.0, 1000.0, 0.5) var rifle_falloff_start_m: float = 15.0
+@export_range(0.0, 1000.0, 0.5) var rifle_falloff_end_m: float = 30.0
+@export_range(0.0, 1.0, 0.05) var rifle_falloff_min: float = 0.5
 
 @export_group("Volley Gun")
 @export_range(0.0, 1000.0, 0.5) var volley_damage: float = 14.0
 @export_range(0.1, 60.0, 0.1) var volley_fire_rate: float = 1.2
 @export_range(1, 500, 1) var volley_mag_size: int = 6
-@export_range(-1, 5000, 1) var volley_reserve_max: int = 36
+@export_range(-1, 5000, 1) var volley_reserve_max: int = 24
 @export_range(0.05, 10.0, 0.05) var volley_reload_s: float = 2.0
 @export_range(0.0, 45.0, 0.1) var volley_spread_deg: float = 6.0
+@export_range(0.0, 1000.0, 0.5) var volley_falloff_start_m: float = 8.0
+@export_range(0.0, 1000.0, 0.5) var volley_falloff_end_m: float = 15.0
+@export_range(0.0, 1.0, 0.05) var volley_falloff_min: float = 0.25
 @export_range(1, 64, 1) var volley_pellets: int = 8
 
 @export_group("Combat")
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
+## A put-away mode's magazine refills from its reserve after this long.
+@export_range(0.0, 30.0, 0.1) var stowed_reload_s: float = 2.0
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## Real seconds the game almost freezes on a weakpoint hit (0 turns it off).
 @export_range(0.0, 0.5, 0.005) var weakpoint_hitstop_s: float = 0.04
@@ -415,6 +428,38 @@ extends Resource
 @export var dev_parry_dummy_damage: float = 15.0
 @export var dev_parry_projectile_mps: float = 9.0
 
+@export_group("Weapon Audio")
+## Base mix volume (dB) on the SFX bus for each gun mode and the mode-switch cue.
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_pistol_volume_db: float = -1.5
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_rifle_volume_db: float = -3.0
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_volley_volume_db: float = 0.0
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_switch_volume_db: float = -4.0
+## Symmetric per-shot pitch jitter (+/- fraction around 1.0) to prevent machine-gun ear fatigue.
+@export_range(0.0, 0.2, 0.005) var weapon_audio_pistol_pitch_jitter: float = 0.04
+@export_range(0.0, 0.2, 0.005) var weapon_audio_rifle_pitch_jitter: float = 0.05
+@export_range(0.0, 0.2, 0.005) var weapon_audio_volley_pitch_jitter: float = 0.035
+@export_range(0.0, 0.2, 0.005) var weapon_audio_switch_pitch_jitter: float = 0.03
+## Gain trim (dB) applied per already-active overlapping shot voice to preserve full-auto headroom.
+@export_range(0.0, 6.0, 0.25) var weapon_audio_auto_voice_trim_db: float = 1.0
+## Pre-allocated round-robin shot voice pool size (must hold >= 8 so 10/s rifle never cuts itself off).
+@export_range(4, 32, 1) var weapon_audio_shot_pool_size: int = 8
+@export_group("Combat Audio")
+## Playback volume (dB) for the parry clang on `Events.parry_succeeded`.
+@export_range(-40.0, 6.0, 0.5) var combat_audio_parry_clang_db: float = -1.5
+## Playback volume (dB) for the parryable attack cyan-tell chime.
+@export_range(-40.0, 6.0, 0.5) var combat_audio_parry_chime_db: float = -3.0
+## Playback volume (dB) for weakpoint hits (`hit_landed` with `is_weakpoint = true`).
+@export_range(-40.0, 6.0, 0.5) var combat_audio_weakpoint_hit_db: float = -2.0
+## Extra dB boost added to weakpoint hits fired during Rage (`is_rage_shot = true`).
+@export_range(0.0, 6.0, 0.25) var combat_audio_rage_weakpoint_boost_db: float = 1.5
+## Playback volume (dB) for non-weakpoint body hits (`damage > 0`).
+@export_range(-40.0, 6.0, 0.5) var combat_audio_body_hit_db: float = -7.0
+## Minimum real-time seconds between weakpoint hit triggers (coalesces rapid Volley pellets).
+@export_range(0.0, 0.5, 0.005) var combat_audio_weakpoint_cooldown_s: float = 0.055
+## Minimum real-time seconds between body hit triggers (coalesces rapid Volley pellets).
+@export_range(0.0, 0.5, 0.005) var combat_audio_body_hit_cooldown_s: float = 0.055
+## Random pitch variation (±fraction) applied to combat audio cues so chains never sound robotic.
+@export_range(0.0, 0.25, 0.005) var combat_audio_pitch_jitter: float = 0.045
 @export_group("Rage")
 @export_range(1.0, 1000.0, 1.0) var rage_max: float = 100.0
 ## Meter gained per point of weakpoint damage actually dealt by the gun (D-002).
@@ -426,12 +471,132 @@ extends Resource
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
+@export_range(1.0, 30.0, 0.5) var rage_dash_distance_m: float = 7.0
+@export_range(0.05, 1.0, 0.01) var rage_dash_time_s: float = 0.15
+## From the start of one dash to the next.
+@export_range(0.0, 10.0, 0.05) var rage_dash_cooldown_s: float = 0.5
+## Horizontal speed kept when the dash ends.
+@export_range(0.0, 50.0, 0.5) var rage_dash_exit_speed_mps: float = 16.0
+@export_range(1.0, 50.0, 0.5) var rage_burst_radius_m: float = 8.0
+@export_range(0.0, 1000.0, 1.0) var rage_burst_damage: float = 40.0
+@export_range(0.0, 10.0, 0.1) var rage_burst_stagger_s: float = 1.5
+## `force` of the `Events.explosion` the Burst emits.
+@export_range(0.0, 100.0, 0.5) var rage_burst_knockback_mps: float = 18.0
 
+@export_group("Grapple FX")
+## Peak intensity (0..1.5) of comic radial speed lines while grappling, scaled by `impact_feel_intensity`.
+@export_range(0.0, 1.5, 0.05) var grapple_fx_speedline_intensity: float = 1.0
+## Extra inward surge burst (0..1.5) fired on `Events.grapple_started`, scaled by `impact_feel_intensity`.
+@export_range(0.0, 1.5, 0.05) var grapple_fx_launch_burst: float = 0.85
+## Normalized elliptical radius around center screen kept 100% clear so aiming is unobstructed.
+@export_range(0.45, 0.90, 0.01) var grapple_fx_safe_radius: float = 0.62
+## Stepped comic animation cadence (Hz) for speed-line snap (Spider-Verse feel).
+@export_range(1.0, 60.0, 1.0) var grapple_fx_cadence_hz: float = 18.0
+## Outward radial streak scroll rate while grappling.
+@export_range(0.5, 16.0, 0.1) var grapple_fx_scroll_speed: float = 4.2
+## Comic ink (#141012) wedge opacity strength (0..1).
+@export_range(0.0, 1.0, 0.01) var grapple_fx_ink_strength: float = 0.90
+## Reserved grapple acid-green (#9dff4a) kinetic streak strength (0..1).
+@export_range(0.0, 1.0, 0.01) var grapple_fx_accent_strength: float = 0.88
+## Seconds for speed lines and FOV kick to snap in on `Events.grapple_started`.
+@export_range(0.01, 0.5, 0.01) var grapple_fx_fade_in_s: float = 0.05
+## Seconds for the initial launch burst kick to settle into sustained flight lines.
+@export_range(0.02, 0.5, 0.01) var grapple_fx_launch_burst_decay_s: float = 0.16
+## Seconds for speed lines, burst, and FOV kick to clear completely on `Events.grapple_ended` (must stay <= 0.2 s).
+@export_range(0.02, 0.2, 0.01) var grapple_fx_fade_out_s: float = 0.16
+## Outward vertical FOV kick in degrees during grapple (`68 -> 74` deg per #103), scaled by `impact_feel_intensity`.
+@export_range(0.0, 15.0, 0.5) var grapple_fx_fov_kick_deg: float = 6.0
+## Launch clank + whoosh SFX playback gain (dB).
+@export_range(-40.0, 6.0, 0.5) var grapple_fx_launch_volume_db: float = -3.0
+## Sustained flight air-rush / cable-whir loop gain (dB).
+@export_range(-40.0, 6.0, 0.5) var grapple_fx_loop_volume_db: float = -10.0
+## Arrival detach snap + air-brake whoosh SFX playback gain (dB).
+@export_range(-40.0, 6.0, 0.5) var grapple_fx_arrival_volume_db: float = -4.0
+@export_group("Explosion VFX")
+## Maximum simultaneous pooled comic explosion slots.
+@export_range(2, 32, 1) var explosion_vfx_pool_size: int = 8
+## Total visual duration (seconds) of the comic fireball + debris (must stay <= 0.8 s).
+@export_range(0.2, 0.8, 0.02) var explosion_vfx_duration_s: float = 0.72
+## Duration (seconds) of the expanding comic shock ring.
+@export_range(0.1, 0.7, 0.02) var explosion_vfx_shockring_s: float = 0.38
+## Duration (seconds) of the frame-0 comic starburst flash.
+@export_range(0.03, 0.3, 0.01) var explosion_vfx_flash_s: float = 0.11
+## Duration (seconds) of the warm blast OmniLight3D flash.
+@export_range(0.05, 0.5, 0.01) var explosion_vfx_light_s: float = 0.22
+## Number of chunky 3D ink-outlined debris shards launched per blast (halved in low_quality).
+@export_range(2, 24, 1) var explosion_vfx_debris_count: int = 12
+## Number of velocity-stretched comic ember needles launched per blast (halved in low_quality).
+@export_range(4, 32, 1) var explosion_vfx_ember_count: int = 16
+## Gravity (m/s^2) pulling flying explosion debris chunks back toward the floor.
+@export_range(5.0, 50.0, 0.5) var explosion_vfx_debris_gravity_mps2: float = 22.0
+## Volume (dB) of the spatialized satchel blast sound effect.
+@export_range(-24.0, 6.0, 0.5) var explosion_sfx_volume_db: float = -1.5
+@export_group("Combat Music")
+## Hard crossfade duration ceiling (seconds); every layer fade is clamped to <= this value (max 1.0 s).
+@export_range(0.05, 1.0, 0.05) var music_max_crossfade_s: float = 1.0
+## Crossfade duration (seconds) when entering an arena fight (ambience -> Wave 1).
+@export_range(0.05, 1.0, 0.05) var music_combat_enter_fade_s: float = 0.35
+## Crossfade duration (seconds) when adding a new combat wave layer.
+@export_range(0.05, 1.0, 0.05) var music_wave_add_fade_s: float = 0.60
+## Crossfade duration (seconds) when returning to ambience on arena clear.
+@export_range(0.05, 1.0, 0.05) var music_arena_clear_fade_s: float = 0.90
+## Crossfade duration (seconds) when the Rage peak layer surges in.
+@export_range(0.05, 1.0, 0.05) var music_rage_enter_fade_s: float = 0.18
+## Crossfade duration (seconds) when the Rage peak layer drops back out.
+@export_range(0.05, 1.0, 0.05) var music_rage_exit_fade_s: float = 0.45
+## Nominal trim (dB) for the sparse traversal ambience layer.
+@export_range(-24.0, 0.0, 0.5) var music_ambience_db: float = -6.0
+## Nominal trim (dB) for each active combat wave layer.
+@export_range(-24.0, 0.0, 0.5) var music_wave_layer_db: float = -3.0
+## Nominal trim (dB) for the Rage peak layer.
+@export_range(-24.0, 3.0, 0.5) var music_rage_peak_db: float = 0.0
 @export_group("Damage Numbers")
 ## Master toggle for floating damage numbers (for the options menu).
 @export var damage_numbers_enabled: bool = true
 ## Global scale multiplier for floating damage numbers (for the options menu).
 @export_range(0.5, 2.5, 0.05) var damage_numbers_scale: float = 1.0
+
+@export_group("Grapple")
+## Maximum distance from the camera to target a grapple point.
+@export_range(2.0, 100.0, 0.5) var grapple_range_m: float = 25.0
+## Minimum distance to avoid zero-length pulls when already standing on a point.
+@export_range(0.0, 10.0, 0.1) var grapple_min_range_m: float = 1.5
+## Maximum angle from the crosshair to target a grapple point with mouse/keyboard (half-angle).
+@export_range(1.0, 45.0, 0.5) var grapple_aim_cone_deg: float = 12.0
+## Maximum angle from the crosshair to target a grapple point on gamepad (half-angle, D-002).
+@export_range(1.0, 45.0, 0.5) var grapple_aim_cone_gamepad_deg: float = 18.0
+## Reference pull duration at `grapple_ref_distance_m`.
+@export_range(0.05, 3.0, 0.05) var grapple_pull_time_s: float = 0.5
+## Minimum pull duration for short grapples (D-002).
+@export_range(0.05, 2.0, 0.05) var grapple_min_pull_time_s: float = 0.25
+## Maximum pull duration for long grapples (D-002).
+@export_range(0.1, 3.0, 0.05) var grapple_max_pull_time_s: float = 0.65
+## Reference distance at which pull duration equals `grapple_pull_time_s`.
+@export_range(1.0, 50.0, 0.5) var grapple_ref_distance_m: float = 15.0
+## Peak upward lift of the grapple arc above the straight line between start and point.
+@export_range(0.0, 10.0, 0.1) var grapple_arc_height_m: float = 1.6
+## Distance at or above which full `grapple_arc_height_m` is applied; shorter pulls scale linearly.
+@export_range(0.5, 25.0, 0.5) var grapple_arc_height_ref_distance_m: float = 8.0
+## Arrival tangent ratio of the pull curve so exit velocity lands near ~14 m/s (D-002).
+@export_range(0.1, 1.5, 0.05) var grapple_arrival_speed_ratio: float = 0.6
+## Fraction of arrival velocity kept on `Player.launch()` when the pull finishes.
+@export_range(0.1, 2.0, 0.05) var grapple_exit_speed_scale: float = 0.8
+## Minimum upward hop speed on arrival so feet clear ledges cleanly (D-002).
+@export_range(0.0, 15.0, 0.5) var grapple_exit_hop_mps: float = 4.0
+## Minimum pull time before `jump` can release early (D-002).
+@export_range(0.0, 1.0, 0.01) var grapple_early_release_min_s: float = 0.15
+## Upward velocity boost added when releasing early with `jump` (D-002).
+@export_range(0.0, 20.0, 0.5) var grapple_early_release_lift_mps: float = 5.0
+## Global cooldown between different points (0.0 per D-002; tunable for balance).
+@export_range(0.0, 5.0, 0.05) var grapple_cooldown_s: float = 0.0
+## Seconds before the same grapple point can be targeted again after a pull (D-002).
+@export_range(0.0, 10.0, 0.1) var grapple_same_point_cooldown_s: float = 2.0
+## Press buffer window so mid-air chaining fires on the first valid tick.
+@export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
+## Outward vertical FOV kick during a grapple pull.
+@export_range(0.0, 20.0, 0.5) var grapple_fov_kick_deg: float = 6.0
+## Seconds to ease camera FOV back to `player_fov_deg` after release.
+@export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
 
 @export_group("Satchel")
 ## Maximum satchels the player can carry (DESIGN.md, D-002).

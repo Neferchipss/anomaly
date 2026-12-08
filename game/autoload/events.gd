@@ -8,6 +8,11 @@ signal player_damaged(amount: float, health_left: float, source: Node)
 signal player_died()
 @warning_ignore("unused_signal")
 signal player_health_changed(health: float, max_health: float)
+## Contract `restart`: the death screen asks, `Player/Health` answers once the player is back.
+@warning_ignore("unused_signal")
+signal restart_requested()
+@warning_ignore("unused_signal")
+signal player_respawned()
 
 ## `mode` uses StringName values: `&"pistol"`, `&"rifle"`, `&"volley"`.
 @warning_ignore("unused_signal")
@@ -45,6 +50,8 @@ signal rage_changed(value: float)
 signal rage_activated()
 @warning_ignore("unused_signal")
 signal rage_ended()
+@warning_ignore("unused_signal")
+signal rage_burst(position: Vector3, radius: float)
 
 ## M2 ability & pickup signals (declared upfront per contract `event-bus`, #96).
 @warning_ignore("unused_signal")
