@@ -64,24 +64,24 @@ void fragment() {
 
 	vec3 accent = v_color.rgb;
 	float core_boost = clamp(v_color.a, 0.0, 1.0);
-	vec3 dark_band = mix(accent * 0.52, shadow_tint, 0.45);
-	vec3 spec_band = mix(accent * 1.25, highlight_color, 0.45 + core_boost * 0.45);
+	vec3 dark_band = mix(accent * 0.36, shadow_tint, 0.55);
+	vec3 spec_band = mix(accent * 1.45, highlight_color, 0.12 + core_boost * 0.62);
 
 	if (shape_id < 0.5) {
 		// 0: Asymmetric multi-lobed comic ink-splat burst with outer satellite ink flecks.
 		// Snappy comic pop-in (0..0.22) then crisp shrink/collapse on exit.
-		float life_scale = mix(0.62, 1.06, clamp(t / 0.22, 0.0, 1.0));
+		float life_scale = mix(0.68, 1.08, clamp(t / 0.22, 0.0, 1.0));
 		life_scale *= mix(1.0, 0.32, smoothstep(0.55, 1.0, t));
 		vec2 sp = p * 1.12 / max(life_scale, 0.08);
 		float r = length(sp);
 		float ang = atan(sp.y, sp.x);
 
-		// 6-7 irregular ink fingers using harmonic lobes.
-		float lobe_a = 0.22 * sin(ang * 5.0 + seed * 1.7);
-		float lobe_b = 0.16 * cos(ang * 7.0 - seed * 2.3);
-		float lobe_c = 0.09 * sin(ang * 11.0 + seed * 3.1);
-		float spike = pow(max(sin(ang * 3.0 + seed * 0.9), 0.0), 4.0) * 0.24;
-		float blob_r = clamp(0.42 + lobe_a + lobe_b + lobe_c + spike, 0.18, 0.86);
+		// 6-7 bold organic comic ink lobes + sharp splatter fingers.
+		float lobe_a = 0.18 * sin(ang * 5.0 + seed * 1.7);
+		float lobe_b = 0.13 * cos(ang * 7.0 - seed * 2.3);
+		float lobe_c = 0.07 * sin(ang * 11.0 + seed * 3.1);
+		float spike = pow(max(sin(ang * 3.0 + seed * 0.9), 0.0), 4.0) * 0.22;
+		float blob_r = clamp(0.49 + lobe_a + lobe_b + lobe_c + spike, 0.24, 0.86);
 
 		// 5 detached satellite ink droplets around the splash.
 		float sat_field = 10.0;

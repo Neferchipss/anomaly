@@ -559,7 +559,7 @@ func _spawn_hit_splat_burst(
 
 	_last_splat_color = accent
 	var burst_origin: Vector3 = point + normal * 0.08
-	var card_size: float = _rng.randf_range(0.40, 0.54) * scale_mult
+	var card_size: float = _rng.randf_range(0.46, 0.60) * scale_mult
 	_spawn_splat_card(burst_origin, card_size, _splat_lifetime(), accent)
 
 	var base_drops: int = Tune.data.gore_droplets_per_hit if Tune.data != null else 7
@@ -567,16 +567,16 @@ func _spawn_hit_splat_burst(
 	if is_weakpoint:
 		drop_count += 2
 	for _i: int in range(drop_count):
-		var dir: Vector3 = _random_hemisphere_dir(normal, 0.88)
-		var spd: float = _rng.randf_range(3.6, 8.2) * scale_mult
+		var dir: Vector3 = _random_hemisphere_dir(normal, 0.92)
+		var spd: float = _rng.randf_range(3.8, 8.4) * scale_mult
 		var drop_accent: Color = accent
 		# On weakpoint hits, mix rich crimson and amber droplets so it reads clearly as amber-tinted gore.
 		if is_weakpoint and _rng.randf() < 0.35:
 			drop_accent = COLOR_BLOOD_BODY
 		_spawn_droplet(
-			burst_origin,
+			burst_origin + dir * _rng.randf_range(0.14, 0.32),
 			dir * spd,
-			_rng.randf_range(0.085, 0.145) * scale_mult,
+			_rng.randf_range(0.09, 0.15) * scale_mult,
 			_droplet_lifetime() * _rng.randf_range(0.75, 1.20),
 			drop_accent,
 		)
@@ -601,7 +601,7 @@ func _spawn_splat_card(pos: Vector3, size: float, life: float, accent: Color) ->
 	_splat_life[idx] = life
 	_splat_size[idx] = size
 	_splat_seed[idx] = seed_ang
-	_splat_mm.set_instance_color(idx, accent)
+	_splat_mm.set_instance_color(idx, _to_linear_rgb(accent))
 	_splat_mm.set_instance_transform(idx, Transform3D(Basis.from_scale(Vector3(size, size, size)), pos))
 	_splat_mm.set_instance_custom_data(idx, Color(0.0, SHAPE_SPLAT_BURST, seed_ang, 1.0))
 
@@ -618,7 +618,7 @@ func _spawn_droplet(pos: Vector3, vel: Vector3, size: float, life: float, accent
 	_droplet_life[idx] = life
 	_droplet_size[idx] = size
 	_droplet_seed[idx] = seed_ang
-	_droplet_mm.set_instance_color(idx, accent)
+	_droplet_mm.set_instance_color(idx, _to_linear_rgb(accent))
 	_droplet_mm.set_instance_transform(idx, _make_velocity_transform(pos, vel, size, size * 2.4))
 	_droplet_mm.set_instance_custom_data(idx, Color(0.0, SHAPE_INK_DROPLET, seed_ang, 1.0))
 
@@ -924,7 +924,7 @@ func _spawn_gib_burst(origin: Vector3, blast_dir: Vector3, by_weakpoint: bool) -
 		_gib_spawn_seq[slot] = _gib_seq_counter
 
 		var mm: MultiMesh = _gib_mms[variant]
-		mm.set_instance_color(slot, col)
+		mm.set_instance_color(slot, _to_linear_rgb(col))
 		mm.set_instance_transform(slot, Transform3D(rot.scaled(Vector3.ONE * chunk_scale), start_pos))
 		mm.set_instance_custom_data(slot, Color(1.0, 0.0, _rng.randf_range(0.0, TAU), 1.0))
 
@@ -1351,6 +1351,11 @@ func _random_hemisphere_dir(normal: Vector3, spread: float) -> Vector3:
 	var angle: float = _rng.randf_range(0.0, TAU)
 	var radial: float = _rng.randf_range(0.18, spread)
 	return (normal + (tangent * cos(angle) + bitangent * sin(angle)) * radial).normalized()
+
+
+func _to_linear_rgb(c: Color) -> Color:
+	var lin: Color = c.srgb_to_linear()
+	return Color(lin.r, lin.g, lin.b, c.a)
 
 
 func _random_sphere_dir(min_y: float) -> Vector3:

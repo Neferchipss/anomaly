@@ -128,21 +128,25 @@ func _fire_splat_showcase() -> void:
 
 
 func _trigger_decal_showcase() -> void:
-	# Low-damage kills (< gib threshold) stamp floor + backdrop wall decals cleanly with no gib clutter.
-	var left_pt: Vector3 = _dummy_left.global_position + Vector3(0.0, 1.25, 0.22)
+	# Stamp floor + backdrop wall decals cleanly around the dev range dummies (including weakpoint amber-flecked).
+	var left_pt: Vector3 = _dummy_left.global_position + Vector3(-0.35, 1.35, 0.22)
 	Events.hit_landed.emit(_dummy_left, left_pt, Vector3.BACK, 25.0, false, false)
 	Events.enemy_killed.emit(_dummy_left, false)
 
 	var center_stub := Node3D.new()
-	center_stub.position = Vector3(0.0, 0.0, 9.75)
+	center_stub.position = Vector3(0.0, 0.0, 10.2)
 	add_child(center_stub)
-	Events.hit_landed.emit(center_stub, Vector3(0.0, 1.45, 9.95), Vector3.BACK, 25.0, false, false)
+	Events.hit_landed.emit(center_stub, Vector3(0.0, 1.45, 10.2), Vector3.BACK, 25.0, false, false)
 	Events.enemy_killed.emit(center_stub, false)
 	center_stub.queue_free()
 
-	var right_pt: Vector3 = _dummy_right.global_position + Vector3(0.0, 1.75, 0.22)
-	Events.hit_landed.emit(_dummy_right, right_pt, Vector3.BACK, 25.0, true, false)
-	Events.enemy_killed.emit(_dummy_right, true)
+	var right_stub := Node3D.new()
+	right_stub.position = Vector3(2.2, 0.0, 10.1)
+	add_child(right_stub)
+	Events.hit_landed.emit(right_stub, Vector3(2.2, 1.55, 10.1), Vector3.BACK, 25.0, true, false)
+	Events.enemy_killed.emit(right_stub, true)
+	right_stub.queue_free()
+
 	# Advance past transient bursts & gibs (8 s) while keeping decals at full opacity (< 18 s life).
 	for _i: int in range(4):
 		_gore._process(2.0)
