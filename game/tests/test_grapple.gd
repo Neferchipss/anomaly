@@ -315,6 +315,57 @@ func test_early_jump_release_and_wall_obstruction() -> void:
 	_teardown()
 
 
+func test_grapple_demo_chains_two_points_in_test_arena() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var demo: Node3D = load("res://player/dev/grapple_demo.tscn").instantiate() as Node3D
+	tree.root.add_child(demo)
+	demo.call(&"start_autoplay")
+
+	var demo_player: Player = demo.get_node(^"Player") as Player
+	var demo_grapple: Node = demo_player.get_node(^"Abilities/Grapple")
+	var rope: Node3D = demo_grapple.get_node(^"GrappleRope") as Node3D
+	var starts: Array[String] = []
+	var ends: Array[Vector3] = []
+	var chained_midair := [false]
+	var rope_seen := [false]
+
+	var on_start := func(pt: Node3D) -> void:
+		starts.append(pt.name)
+		if starts.size() == 2 and not demo_player.is_on_floor():
+			chained_midair[0] = true
+	var on_end := func() -> void:
+		ends.append(demo_player.velocity)
+
+	Events.grapple_started.connect(on_start)
+	Events.grapple_ended.connect(on_end)
+
+	for i: int in 180:
+		await _ticks(1)
+		if demo_grapple.call(&"is_pulling") and rope.visible:
+			rope_seen[0] = true
+
+	if Events.grapple_started.is_connected(on_start):
+		Events.grapple_started.disconnect(on_start)
+	if Events.grapple_ended.is_connected(on_end):
+		Events.grapple_ended.disconnect(on_end)
+
+	_check(starts.size() == 2, "expected 2 chained grapples in demo, got %d (%s)" % [starts.size(), str(starts)])
+	_check(ends.size() == 2, "expected 2 completed grapples in demo, got %d" % ends.size())
+	_check(chained_midair[0], "second grapple in demo did not chain mid-air")
+	_check(rope_seen[0], "grapple rope mesh was never visible during pull")
+	_check(not demo_player.motion_locked, "motion_locked stayed true after demo chain")
+	if ends.size() == 2:
+		var exit1_xz: float = Vector2(ends[0].x, ends[0].z).length()
+		var exit2_xz: float = Vector2(ends[1].x, ends[1].z).length()
+		_check(exit1_xz > Tune.data.player_run_speed,
+				"first grapple exit speed %.2f <= run speed" % exit1_xz)
+		_check(exit2_xz > Tune.data.player_run_speed,
+				"second grapple exit speed %.2f <= run speed" % exit2_xz)
+
+	demo.get_parent().remove_child(demo)
+	demo.free()
+
+
 func _setup() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	_saved_cooldown = Tune.data.grapple_cooldown_s

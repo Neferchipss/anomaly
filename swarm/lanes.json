@@ -33,6 +33,7 @@
         "game/weapons/**",
         "game/pickups/**",
         "game/combat/**",
+        "game/autoload/events.gd",
         "game/core/tuning.gd",
         "game/core/tuning.tres"
       ],
