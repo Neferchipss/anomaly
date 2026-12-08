@@ -20,6 +20,18 @@ extends Resource
 ## Vertical field of view; 68 is about 100 across on a 16:9 screen.
 @export_range(40.0, 100.0, 1.0) var player_fov_deg: float = 68.0
 
+## Seconds from dying to restarting at the checkpoint; the screen fades out over it.
+@export_range(0.1, 10.0, 0.1) var player_death_delay_s: float = 1.2
+@export_range(0.0, 5.0, 0.05) var player_respawn_fade_s: float = 0.4
+
+@export_group("Pickups")
+@export_range(0.0, 1000.0, 1.0) var health_small_heal: float = 15.0
+@export_range(0.0, 1000.0, 1.0) var health_large_heal: float = 50.0
+
+@export_group("Dev")
+@export_range(0.0, 1000.0, 1.0) var dev_hazard_dps: float = 10.0
+@export_range(0.05, 5.0, 0.05) var dev_hazard_tick_s: float = 0.5
+
 @export_group("Pistol")
 @export_range(0.0, 1000.0, 0.5) var pistol_damage: float = 30.0
 @export_range(0.1, 60.0, 0.1) var pistol_fire_rate: float = 3.0

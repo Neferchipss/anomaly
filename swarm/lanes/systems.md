@@ -12,9 +12,11 @@ Everything the player is and holds: the first-person controller and camera, heal
 |---|---|---|
 | Player: run, jump, air control, mouse and right-stick look | `game/player/player.tscn` + `player.gd` (`Player`) | Origin at the feet. Yaw on the body, pitch on `%Camera`. `look(Vector2 degrees)` turns it. |
 | Playable demo with a 1.6 m step | `game/player/dev/step_demo.tscn` | `-- --autoplay` drives it for clips |
-| Multi-F Gun: pistol and rifle (hitscan, ammo, reload) | `game/weapons/multi_f/` | Child of `Player/Camera`. A mode is a `.tres` (id + automatic); numbers are `Tune.data.<id>_*`. `set_mode(id)` switches at once; switch input and delay are #15 |
+| Multi-F Gun: pistol, rifle, volley (hitscan, pellets, ammo, reload, mode switching) | `game/weapons/multi_f/` | Child of `Player/Camera`. A mode is a `.tres` (id + automatic); numbers are `Tune.data.<id>_*` (optional `_pellets`, default 1). Input actions (`mode_next`/`mode_prev`/`mode_pistol`/`mode_rifle`/`mode_volley`) and `switch_mode`/`cycle_mode` apply `mode_switch_s` (0.35 s) delay and cancel reloads; `set_mode(id)` equips immediately (tests/reset). |
 | Damage: `Damageable` + `Hurtbox` (contract `damage`) | `game/combat/` | Any enemy or prop. Multi-F hits Hurtboxes, plain `apply_damage` targets and bare Damageables |
 | Dev target and shooting range | `game/weapons/dev/target_dummy.tscn`, `range_demo.tscn` | Dummy records `damage_taken`, `hit_count`, has an amber head weakpoint; the range takes `-- --autoplay` |
+| Health, death, restart | `game/player/player_health.gd` (child `Player/Health`) | `Player.apply_damage()` forwards to it; `heal()` returns false at full. The checkpoint (place, health, ammo) is saved at spawn and on `Events.arena_started` |
+| Health pickups, dev hazard | `game/pickups/health_*.tscn`, `game/player/dev/health_demo.tscn` | Demo takes `-- --autoplay` |
 
 ## Planned structure
 | Thing | Where |
@@ -40,9 +42,12 @@ Everything the player is and holds: the first-person controller and camera, heal
 - `event-bus`, `tuning`, `input-actions` (core); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
 
 ## Gotchas
+- `--import` leaves untracked `*.uid` and `icon.svg.import` files across other lanes, and `agent-tools.mjs checkpoint` commits everything: delete them first or the PR guard fails.
 - Shots pass through the collision body of anything whose Damageable has Hurtboxes (so weakpoints inside a movement capsule work): such an enemy needs a Hurtbox for **every** shootable part, not just the weakpoint.
 - Weakpoint hits lower `Engine.time_scale` for `weakpoint_hitstop_s`. A test that hits one must wait it out on a real-time timer (`create_timer(s, true, false, true)`).
 - In tests, set a body's position **before** `add_child`: added at the origin and moved afterwards, it carries the player standing there along with it.
 - New `Tune.data` fields: add them to `game/core/tuning.gd` and `tuning.tres` in your own PR and say so there (contract `tuning`). Renaming or removing one is a `lane:core` task.
 - In a fresh checkout or after switching branches, `.godot/global_script_class_cache.cfg` may lack newly added `class_name`s until `--import` runs; alias cross-script references (`Damageable`, `Hurtbox`) via `const Foo := preload(...)` so headless tests pass without a prebuilt class cache.
 - Jump apex: plain `velocity.y -= g * delta` before `move_and_slide()` undershoots 1.6 m by 8 cm at 60 Hz. Apply half the gravity before the move and half after.
+- Mouse wheel actions (`mode_next`/`mode_prev`) press and release within a single poll: handle `InputEventMouseButton` in `_unhandled_input` and skip `_physics_process` polling on that same `Engine.get_physics_frames()` tick so high-FPS scrolling never drops and `Input.action_press()` tests never double-cycle.
+- Proof stills of shots (`game/tools/shots/task-15.json` is an example): tracers last 0.05 s, so use `settle_frames` 3 after a single shot. An `input_hold` longer than `settle_frames` is never released.

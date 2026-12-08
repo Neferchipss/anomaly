@@ -11,7 +11,7 @@
 //
 // Needs: git, gh (logged in with this worker's fine-grained token), and the agent CLI on PATH.
 // Run it from a clone of the repo. Stop it with Ctrl+C: it pushes nothing itself, the agent pushes as it goes.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync, readdirSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
@@ -35,13 +35,16 @@ if (!agentCfg) { console.error(`No CLI for kind "${me.kind}": add swarm/runner.j
 // CONFIGURED is what we ask for; MODEL is what the CLI reports actually serving it (detected at startup, see detectModel)
 const CONFIGURED = arg('model') || me.model || me.kind;
 if (!roster.models?.[CONFIGURED]) { console.error(`Unknown model "${CONFIGURED}": add it to swarm/agents.json → models (tiers, council, label, match)`); process.exit(2); }
-const modelArgs = cfg.models?.[CONFIGURED] || [];
+// runner.json → models.<name> is the CLI args, or { <kind>: args } when the same model runs in several CLIs (Opus in Claude Code and in agy)
+const modelArgsCfg = cfg.models?.[CONFIGURED];
+const modelArgs = (Array.isArray(modelArgsCfg) ? modelArgsCfg : modelArgsCfg?.[me.kind]) || [];
 if (modelArgs.some((a) => a.startsWith('<'))) { console.error(`swarm/runner.json → models.${CONFIGURED} still has a placeholder id: set the exact model id first`); process.exit(2); }
 let recheckModel = false;
 let MODEL = CONFIGURED, MODEL_LABEL = modelLabel(CONFIGURED), MODEL_ID = null, MODEL_SOURCE = 'configured';
 let SIGN = `— ${ME} (${MODEL_LABEL})`;
 let myTiers = tiersOf(MODEL);
 const DRY = flag('dry'), ONCE = flag('once');
+const EXIT_IDLE = flag('exit-when-idle') || Boolean(me.ballots_only); // voters stop when no ballot is left
 const HOURS = Number(arg('hours') || cfg.session_hours);
 const END = Date.now() + HOURS * 3_600_000;
 const MIN = 60_000;
@@ -115,6 +118,13 @@ async function preferredLanes() {
 const JUDGMENT_ALWAYS = ['type:council', 'type:research', 'type:tool', 'type:balance', 'rule-trial', 'source:retro'];
 const tierOf = (i) => (labelsOf(i).some((l) => JUDGMENT_ALWAYS.includes(l)) || !labelsOf(i).includes('tier:execution') ? 'judgment' : 'execution');
 
+// a ballot file of mine already on main for this council (its ballot issue is closed, so the open-issue check can't see it)
+function votedAlready(id) {
+  const dir = join(root, 'design/decisions');
+  const d = existsSync(dir) ? readdirSync(dir).find((n) => n.startsWith(`${id}-`)) : null;
+  return Boolean(d && existsSync(join(dir, d, 'ballots', `${ME}.md`)));
+}
+
 // council seat rules (swarm/COUNCIL.md): one seat per stage per worker, research ≠ proposer, kind balance
 function councilAllowed(issue, all) {
   const d = /^(D-\d+) (Research|Proposal [A-Z]|Ballot):/.exec(issue.title);
@@ -124,10 +134,12 @@ function councilAllowed(issue, all) {
   const mine = all.filter((i) => i.title.startsWith(`${id} `) && i.number !== issue.number && pick(i, 'agent:') === ME)
     .map((i) => /^D-\d+ (Research|Proposal|Ballot)/.exec(i.title)?.[1]);
   if (stage.startsWith('Proposal')) return !mine.includes('Proposal'); // one proposal each
-  if (stage === 'Ballot') return !mine.includes('Ballot'); // one ballot each
+  if (stage === 'Ballot') return !mine.includes('Ballot') && !votedAlready(id); // one ballot each, also after earlier ballots merged
   return true;
 }
 
+const BALLOT_RE = /^D-\d+ Ballot:/;
+const HAS_VOTERS = roster.workers.some((w) => w.ballots_only);
 async function chooseTask() {
   const open = ghJson(['issue', 'list', '--repo', REPO, '--state', 'open', '--json', 'number,title,labels,body,createdAt', '--limit', '300']) || [];
   const openNums = new Set(open.map((i) => i.number));
@@ -141,6 +153,9 @@ async function chooseTask() {
     if (need.some((t) => !tools.has(t))) return false;
     if (!myTiers.includes(tierOf(i))) return false;
     if (labelsOf(i).includes('type:council') && !councilAllowed(i, open)) return false;
+    // ballots go to voter workers only (agents.json → council, NEFER 2026-12-07); voters take nothing else
+    const isBallot = BALLOT_RE.test(i.title);
+    if (me.ballots_only ? !isBallot : isBallot && HAS_VOTERS) return false;
     return true;
   };
   const rank = (i) => {
@@ -197,6 +212,7 @@ function prepareWorktree(issue) {
 
 // ---------- the prompt ----------
 const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your task and branch
+- \`node scripts/agent-tools.mjs sync\`: fetches \`origin/main\` and merges it into your task branch (prints any conflicted files so you can resolve markers and continue)
 - \`node scripts/agent-tools.mjs status\`: posts .swarm/status.md as your status comment (Plan checklist, **Now:**, **Log**)
 - \`node scripts/agent-tools.mjs checkpoint\`: commits everything and pushes your branch (.swarm/commit.txt = message, optional)
 - \`node scripts/agent-tools.mjs test\`: runs the headless Godot tests
@@ -206,7 +222,7 @@ const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your 
 - \`node scripts/agent-tools.mjs block\`: blocked, with .swarm/blocked.md (a **Blocked:** line)
 - \`node scripts/agent-tools.mjs infeasible\`: can't be done, with .swarm/infeasible.md (**Infeasible / Evidence / Closest possible**)`;
 const TOOLS_ONLY = (issue) => `# Your commands (the ONLY ones you can run)
-You cannot run any other shell command: it will be refused and end your session. **Only read and write files inside your checkout** (your working directory): opening anything outside it (e.g. ~/.gemini/skills, other folders) is refused and also ends your session. **Never open anything under \`.git/\`** (it points outside your checkout); \`node scripts/agent-tools.mjs whoami\` tells you your branch and task. The skills you need are in the repo under \`.claude/skills/\`. Type these exactly, nothing added:
+You cannot run any other shell command: it will be refused and end your session immediately. **To list or search files, ALWAYS use your built-in file tools (\`list_dir\`, \`find_by_name\`, \`grep_search\`, \`read_file\`) — NEVER call \`run_command\` with \`ls\`, \`dir\`, \`Get-ChildItem\`, \`git\`, or \`gh\`.** **Only read and write files inside your checkout** (your working directory): opening anything outside it (e.g. ~/.gemini/skills, other folders) is refused and also ends your session. **Never open anything under \`.git/\`** (it points outside your checkout); \`node scripts/agent-tools.mjs whoami\` tells you your branch and task. The skills you need are in the repo under \`.claude/skills/\`. Type these exactly, nothing added:
 ${TOOL_LIST}
 Write the input files in .swarm/ (they are never committed), then run the command. Branch, commits, pushes, labels and the PR are done for you by these tools; don't try git or gh yourself.`;
 const TOOLS_OPTIONAL = `# Shortcuts (optional for you)
@@ -392,7 +408,7 @@ async function main() {
     let task, prefer = [], count = 0;
     if (held) { task = held; held = null; log(`resuming #${task.number} after the usage limit`); }
     else ({ task, prefer, count } = await chooseTask());
-    if (!task) { log('nothing claimable'); if (DRY || ONCE) break; await sleep(cfg.idle_poll_minutes * MIN); continue; }
+    if (!task) { log('nothing claimable'); if (DRY || ONCE || EXIT_IDLE) break; await sleep(cfg.idle_poll_minutes * MIN); continue; }
     if (DRY) {
       log(`would claim #${task.number} ${task.title} (${count} claimable; lanes in order: ${prefer.join(' → ') || 'none'})`);
       console.log('\n----- prompt -----\n' + buildPrompt(task, null));
