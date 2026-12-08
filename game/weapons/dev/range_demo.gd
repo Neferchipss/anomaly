@@ -72,6 +72,8 @@ func _on_mode_changed(mode: StringName) -> void:
 
 
 func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
+	if mode != _mode:
+		return # a stowed mode reloading itself
 	_readout.text = "%s\n%d / %s" % [String(mode).to_upper(), in_mag,
 			"INF" if reserve < 0 else str(reserve)]
 

@@ -1,6 +1,6 @@
 extends Node3D
 ## The Multi-F Gun: hitscan shots (including multi-pellet volley), magazines, reserve ammo,
-## reloading and mode switching with a transform delay. Child of the player camera.
+## reloading (also of stowed modes) and mode switching with a transform delay. Child of the player camera.
 ## It only talks to the rest of the game through `Events` and a target's `apply_damage(amount, source)`.
 
 const WeaponMode := preload("res://weapons/multi_f/weapon_mode.gd")
@@ -13,6 +13,10 @@ const TRANSFORM_PITCH_RAD := -0.35
 class Ammo:
 	var in_mag: int
 	var reserve: int
+	## Seconds until this mode may fire again; runs down whether or not the mode is out.
+	var cooldown: float = 0.0
+	## Seconds until a put-away mode refills itself; 0 when not waiting.
+	var stow_left: float = 0.0
 
 
 ## The first one is equipped at the start; `mode_next`/`mode_prev` cycle in this order.
@@ -20,7 +24,6 @@ class Ammo:
 
 var _mode: WeaponMode
 var _ammo: Dictionary[StringName, Ammo] = {}
-var _cooldown: float = 0.0
 var _reload_left: float = 0.0
 var _switch_left: float = 0.0
 var _wheel_handled_frame: int = -1
@@ -67,8 +70,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _cooldown > TIME_EPSILON:
-		_cooldown -= delta
+	for mode: WeaponMode in modes:
+		_tick_mode(mode, delta)
 	if _switch_left > 0.0:
 		_switch_left -= delta
 		if _switch_left <= TIME_EPSILON:
@@ -82,7 +85,7 @@ func _physics_process(delta: float) -> void:
 		reload()
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
-	if trigger and _cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0 \
+	if trigger and _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0 \
 			and _ammo[_mode.id].in_mag > 0:
 		_shoot()
 
@@ -143,14 +146,15 @@ func ammo_snapshot() -> Dictionary:
 	return snapshot
 
 
-## Puts back an `ammo_snapshot()`, cancelling any reload.
+## Puts back an `ammo_snapshot()`, cancelling any reload and clearing the fire cooldowns.
 func restore_ammo(snapshot: Dictionary) -> void:
-	_cooldown = 0.0
 	_reload_left = 0.0
 	for id: StringName in snapshot:
 		var saved: Vector2i = snapshot[id]
 		_ammo[id].in_mag = saved.x
 		_ammo[id].reserve = saved.y
+		_ammo[id].cooldown = 0.0
+		_ammo[id].stow_left = 0.0 if id == _mode.id else Tune.data.stowed_reload_s
 		Events.ammo_changed.emit(id, saved.x, saved.y)
 
 
@@ -176,8 +180,9 @@ func _handle_mode_input() -> void:
 
 
 func _equip(mode: WeaponMode, delay_s: float) -> void:
+	_ammo[_mode.id].stow_left = Tune.data.stowed_reload_s
 	_mode = mode
-	_cooldown = 0.0
+	_ammo[_mode.id].stow_left = 0.0
 	_reload_left = 0.0
 	_switch_left = maxf(delay_s, 0.0)
 	_update_visual(_switch_left)
@@ -186,18 +191,37 @@ func _equip(mode: WeaponMode, delay_s: float) -> void:
 
 func _finish_reload() -> void:
 	_reload_left = 0.0
-	var ammo: Ammo = _ammo[_mode.id]
-	var rounds: int = _mode.mag_size() - ammo.in_mag
+	_fill_magazine(_mode)
+	_announce_ammo()
+
+
+func _tick_mode(mode: WeaponMode, delta: float) -> void:
+	var ammo: Ammo = _ammo[mode.id]
+	if ammo.cooldown > TIME_EPSILON:
+		ammo.cooldown -= delta
+	if ammo.stow_left <= 0.0:
+		return
+	ammo.stow_left -= delta
+	if ammo.stow_left <= TIME_EPSILON:
+		ammo.stow_left = 0.0
+		if _fill_magazine(mode):
+			Events.ammo_changed.emit(mode.id, ammo.in_mag, ammo.reserve)
+
+
+## Moves rounds from the reserve into the magazine; false if none moved.
+func _fill_magazine(mode: WeaponMode) -> bool:
+	var ammo: Ammo = _ammo[mode.id]
+	var rounds: int = mode.mag_size() - ammo.in_mag
 	if ammo.reserve >= 0:
 		rounds = mini(rounds, ammo.reserve)
 		ammo.reserve -= rounds
 	ammo.in_mag += rounds
-	_announce_ammo()
+	return rounds > 0
 
 
 func _shoot() -> void:
 	# adding to the leftover keeps the average rate right when it isn't a whole number of ticks
-	_cooldown += 1.0 / _mode.fire_rate()
+	_ammo[_mode.id].cooldown += 1.0 / _mode.fire_rate()
 	_ammo[_mode.id].in_mag -= 1
 	var aim: Node3D = get_parent() as Node3D
 	var origin: Vector3 = aim.global_position
@@ -228,7 +252,8 @@ func _shoot() -> void:
 		if not is_instance_valid(target):
 			continue
 		var damageable: bool = target.has_method(&"apply_damage")
-		var damage: float = pellet_damage if damageable else 0.0
+		var distance: float = origin.distance_to(hit["position"])
+		var damage: float = pellet_damage * _mode.falloff(distance) if damageable else 0.0
 		# announced before the damage lands, so listeners still get a living target
 		Events.hit_landed.emit(target, hit["position"], hit["normal"], damage, false, false)
 		if damageable:

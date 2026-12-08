@@ -45,21 +45,30 @@ extends Resource
 @export_range(0.0, 1000.0, 0.5) var rifle_damage: float = 12.0
 @export_range(0.1, 60.0, 0.1) var rifle_fire_rate: float = 10.0
 @export_range(1, 500, 1) var rifle_mag_size: int = 40
-@export_range(-1, 5000, 1) var rifle_reserve_max: int = 200
+@export_range(-1, 5000, 1) var rifle_reserve_max: int = 160
 @export_range(0.05, 10.0, 0.05) var rifle_reload_s: float = 1.6
 @export_range(0.0, 45.0, 0.1) var rifle_spread_deg: float = 1.5
+## Full damage up to this distance, then falling linearly to `rifle_falloff_min` at the end distance.
+@export_range(0.0, 1000.0, 0.5) var rifle_falloff_start_m: float = 15.0
+@export_range(0.0, 1000.0, 0.5) var rifle_falloff_end_m: float = 30.0
+@export_range(0.0, 1.0, 0.05) var rifle_falloff_min: float = 0.5
 
 @export_group("Volley Gun")
 @export_range(0.0, 1000.0, 0.5) var volley_damage: float = 14.0
 @export_range(0.1, 60.0, 0.1) var volley_fire_rate: float = 1.2
 @export_range(1, 500, 1) var volley_mag_size: int = 6
-@export_range(-1, 5000, 1) var volley_reserve_max: int = 36
+@export_range(-1, 5000, 1) var volley_reserve_max: int = 24
 @export_range(0.05, 10.0, 0.05) var volley_reload_s: float = 2.0
 @export_range(0.0, 45.0, 0.1) var volley_spread_deg: float = 6.0
+@export_range(0.0, 1000.0, 0.5) var volley_falloff_start_m: float = 8.0
+@export_range(0.0, 1000.0, 0.5) var volley_falloff_end_m: float = 15.0
+@export_range(0.0, 1.0, 0.05) var volley_falloff_min: float = 0.25
 @export_range(1, 64, 1) var volley_pellets: int = 8
 
 @export_group("Combat")
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
+## A put-away mode's magazine refills from its reserve after this long.
+@export_range(0.0, 30.0, 0.1) var stowed_reload_s: float = 2.0
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
