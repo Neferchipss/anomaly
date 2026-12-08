@@ -156,7 +156,8 @@ async function main() {
       env: { ...process.env, SWARM_WORKER_ID: 'orchestrator', SWARM_MODEL: label() },
       onData: (t) => appendFileSync(logFile, t),
     });
-    const hit = (cfg.quota_patterns.claude || []).some((p) => new RegExp(p, 'i').test(out.slice(-4000)));
+    // only a failed cycle can be a usage limit: a finished one may just mention "rate limit" in its report (same as worker.mjs, #76)
+    const hit = code !== 0 && (cfg.quota_patterns.claude || []).some((p) => new RegExp(p, 'i').test(out.slice(-4000)));
     if (hit) { quotaUntil = parseReset(out) || Date.now() + cfg.quota_backoff_minutes * MIN; log('usage limit reached'); }
     log(`cycle done in ${Math.round((Date.now() - started) / MIN)} min (exit ${code}). Log: ${logFile}`);
     last = snapshot(); // what the orchestrator itself changed doesn't wake it again
