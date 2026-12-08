@@ -3,7 +3,7 @@ extends Node3D
 ## Demonstrates pistol, full-auto rifle, and 8-pellet volley firing into both walls and TargetDummy,
 ## plus measures live FPS during full-auto rifle fire.
 ##
-## Interactive controls: 1 Pistol, 2 Rifle, 3 Volley, LMB Fire, R Reload.
+## Interactive play uses the real Multi-F Gun (1/2/3 modes, LMB fire, R reload).
 ## Automated proof triggers (for `screenshot_rig.tscn` `input_hold`):
 ##   - `mode_pistol`: pre-stamps wall craters, aims at wall, fires pistol on capture beat
 ##   - `mode_rifle`: runs 3s full-auto rifle burst across wall + dummy while recording real GPU FPS
@@ -21,7 +21,6 @@ const MODE_VOLLEY := &"volley"
 var _autoplay: bool = "--autoplay" in OS.get_cmdline_user_args()
 var _autoplay_t: float = 0.0
 var _autoplay_step: int = 0
-var _mode: StringName = MODE_PISTOL
 
 var _rig_mode: StringName = &""
 var _rig_ticks: int = 0
@@ -54,21 +53,6 @@ func _ready() -> void:
 	if _autoplay or get_parent() != get_tree().root:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_update_hud("PISTOL (READY)")
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if _autoplay or get_parent() != get_tree().root:
-		return
-	if event.is_action_pressed(&"mode_pistol"):
-		_mode = MODE_PISTOL
-		_gun.call(&"set_mode", MODE_PISTOL)
-	elif event.is_action_pressed(&"mode_rifle"):
-		_mode = MODE_RIFLE
-		_gun.call(&"set_mode", MODE_RIFLE)
-	elif event.is_action_pressed(&"mode_volley"):
-		_mode = MODE_VOLLEY
-	elif event.is_action_pressed(&"fire") and _mode == MODE_VOLLEY:
-		_fire_volley_from_camera()
 
 
 func _process(delta: float) -> void:
@@ -261,6 +245,8 @@ func _step_rig_triggers(delta: float) -> void:
 
 func _step_autoplay(delta: float) -> void:
 	_autoplay_t += delta
+	var mode: StringName = MODE_PISTOL if _autoplay_t < 2.4 else (MODE_RIFLE if _autoplay_t < 5.2 else MODE_VOLLEY)
+	_gun.call(&"set_mode", mode)
 	# Phase 1 (0.4-2.2s): Pistol into wall then dummy
 	if _autoplay_t < 2.4:
 		var wall_phase: bool = _autoplay_t < 1.3
@@ -311,11 +297,6 @@ func _emit_scripted_shot(mode: StringName, aim_point: Vector3, is_weakpoint: boo
 	var dir: Vector3 = (aim_point - origin).normalized()
 	Events.weapon_fired.emit(mode, origin, dir)
 	_raycast_and_emit_hit(mode, origin, dir, is_weakpoint, is_rage)
-
-
-func _fire_volley_from_camera() -> void:
-	var aim_point: Vector3 = _camera.global_position + (-_camera.global_basis.z) * 6.0
-	_fire_volley_spread(aim_point)
 
 
 func _fire_volley_spread(center_target: Vector3) -> void:
