@@ -6,6 +6,20 @@ Verified for Godot 4.6.2 + `ffmpeg` on Windows with a GPU (`vulkan`), 2026-12-07
 
 ## When to use `capture` vs `clip`
 
+- The rig lives in `game/tools/screenshot_rig.gd` + `.tscn` (added once by a `lane:core` task; copy from the skill's `scripts/` if it isn't there yet and say so in your PR).
+- Write a spec for your shot, e.g. `game/tools/shots/task-9.json`:
+  ```json
+  { "scene": "res://levels/level1.tscn",
+    "output_dir": "res://proof_out",
+    "shots": [ { "name": "task-9-chase", "position": [0, 2, 8], "look_at": [0, 1, 0] } ] }
+  ```
+  For something moving, use `spawn_scene` + `focus_offset` and the rig follows it.
+- Run it **without `--headless`** (headless renders nothing and still logs success):
+  ```
+  godot --path game --rendering-driver vulkan res://tools/screenshot_rig.tscn -- --spec=res://tools/shots/task-9.json
+  ```
+  On Windows `d3d12` also works. A window flashes open; that's expected.
+- **Check the PNG exists and open it.** Wrong framing is the usual failure; adjust and rerun. For `spawn_scene` UI/`CanvasLayer` shots (e.g. short hit-marker flashes), use `settle_frames >= 4` — `settle_frames: 2` can read the previous shot's Vulkan framebuffer before the new frame presents.
 | Command | Output | Use when |
 |---|---|---|
 | `node scripts/agent-tools.mjs capture` | PNG still(s) | Layout, models, materials, lighting, HUD arrangement, static before/after comparisons |
