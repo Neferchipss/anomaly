@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://audio/combat_music.gd" id="1_combat_music"]
+[ext_resource type="Resource" path="res://audio/music/combat_metal_default.tres" id="2_track_set"]
+
+[node name="CombatMusic" type="Node"]
+script = ExtResource("1_combat_music")
+track_set = ExtResource("2_track_set")
+
+[node name="SyncPlayer" type="AudioStreamPlayer" parent="."]
+bus = &"Music"

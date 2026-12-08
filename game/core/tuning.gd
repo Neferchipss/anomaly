@@ -378,3 +378,23 @@ extends Resource
 @export var dev_parry_dummy_lead_s: float = 0.6
 @export var dev_parry_dummy_damage: float = 15.0
 @export var dev_parry_projectile_mps: float = 9.0
+
+@export_group("Combat Music")
+## Hard crossfade duration ceiling (seconds); every layer fade is clamped to <= this value (max 1.0 s).
+@export_range(0.05, 1.0, 0.05) var music_max_crossfade_s: float = 1.0
+## Crossfade duration (seconds) when entering an arena fight (ambience -> Wave 1).
+@export_range(0.05, 1.0, 0.05) var music_combat_enter_fade_s: float = 0.35
+## Crossfade duration (seconds) when adding a new combat wave layer.
+@export_range(0.05, 1.0, 0.05) var music_wave_add_fade_s: float = 0.60
+## Crossfade duration (seconds) when returning to ambience on arena clear.
+@export_range(0.05, 1.0, 0.05) var music_arena_clear_fade_s: float = 0.90
+## Crossfade duration (seconds) when the Rage peak layer surges in.
+@export_range(0.05, 1.0, 0.05) var music_rage_enter_fade_s: float = 0.18
+## Crossfade duration (seconds) when the Rage peak layer drops back out.
+@export_range(0.05, 1.0, 0.05) var music_rage_exit_fade_s: float = 0.45
+## Nominal trim (dB) for the sparse traversal ambience layer.
+@export_range(-24.0, 0.0, 0.5) var music_ambience_db: float = -6.0
+## Nominal trim (dB) for each active combat wave layer.
+@export_range(-24.0, 0.0, 0.5) var music_wave_layer_db: float = -3.0
+## Nominal trim (dB) for the Rage peak layer.
+@export_range(-24.0, 3.0, 0.5) var music_rage_peak_db: float = 0.0
