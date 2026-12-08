@@ -1,0 +1,429 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://ui/pause/pause_menu.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/pause/comic_halftone.gd" id="2_halftone"]
+[ext_resource type="PackedScene" path="res://ui/options/options_menu.tscn" id="3_options"]
+
+[sub_resource type="StyleBoxFlat" id="card_panel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.149, 0.118, 0.137, 0.97)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.078, 0.063, 0.071, 1)
+shadow_color = Color(0.078, 0.063, 0.071, 0.95)
+shadow_size = 2
+shadow_offset = Vector2(8, 8)
+
+[sub_resource type="StyleBoxFlat" id="header_panel"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.227, 0.047, 0.125, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.722, 0.149, 0.353, 1)
+skew = Vector2(0.12, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(5, 5)
+
+[sub_resource type="StyleBoxFlat" id="settings_panel"]
+content_margin_left = 20.0
+content_margin_top = 18.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+bg_color = Color(0.11, 0.086, 0.102, 0.96)
+border_width_left = 6
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StyleBoxFlat" id="slider_rail"]
+content_margin_left = 0.0
+content_margin_top = 8.0
+content_margin_right = 0.0
+content_margin_bottom = 8.0
+bg_color = Color(0.204, 0.169, 0.188, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StyleBoxFlat" id="slider_fill"]
+content_margin_left = 0.0
+content_margin_top = 8.0
+content_margin_right = 0.0
+content_margin_bottom = 8.0
+bg_color = Color(0.722, 0.149, 0.353, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 0
+border_width_bottom = 3
+border_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StyleBoxFlat" id="slider_fill_highlight"]
+content_margin_left = 0.0
+content_margin_top = 8.0
+content_margin_right = 0.0
+content_margin_bottom = 8.0
+bg_color = Color(0.847, 0.227, 0.443, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 0
+border_width_bottom = 3
+border_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn_primary_normal"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.722, 0.149, 0.353, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078, 0.063, 0.071, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(5, 5)
+
+[sub_resource type="StyleBoxFlat" id="btn_primary_hover"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.847, 0.227, 0.443, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.957, 0.925, 0.875, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(5, 5)
+
+[sub_resource type="StyleBoxFlat" id="btn_primary_pressed"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.51, 0.098, 0.247, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078, 0.063, 0.071, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(2, 2)
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary_normal"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.192, 0.169, 0.176, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078, 0.063, 0.071, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary_hover"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.302, 0.22, 0.247, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.824, 0.733, 0.553, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary_pressed"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.125, 0.106, 0.114, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078, 0.063, 0.071, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(2, 2)
+
+[sub_resource type="StyleBoxFlat" id="btn_focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.957, 0.925, 0.875, 1)
+skew = Vector2(0.06, 0)
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="LabelSettings" id="title_label"]
+font_size = 42
+font_color = Color(0.957, 0.925, 0.875, 1)
+outline_size = 8
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="LabelSettings" id="hint_label"]
+font_size = 14
+font_color = Color(0.824, 0.733, 0.553, 1)
+outline_size = 4
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="LabelSettings" id="setting_name_label"]
+font_size = 17
+font_color = Color(0.824, 0.733, 0.553, 1)
+outline_size = 5
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="LabelSettings" id="setting_value_label"]
+font_size = 22
+font_color = Color(0.957, 0.925, 0.875, 1)
+outline_size = 6
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.078, 0.063, 0.071, 0.68)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Root/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("card_panel")
+
+[node name="HalftoneOverlay" type="Control" parent="Root/Center/Card"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_halftone")
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Content" type="VBoxContainer" parent="Root/Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="HeaderPanel" type="PanelContainer" parent="Root/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("header_panel")
+
+[node name="HeaderRow" type="HBoxContainer" parent="Root/Center/Card/Margin/Content/HeaderPanel"]
+layout_mode = 2
+alignment = 0
+
+[node name="TitleLabel" type="Label" parent="Root/Center/Card/Margin/Content/HeaderPanel/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "PAUSED"
+label_settings = SubResource("title_label")
+
+[node name="HintLabel" type="Label" parent="Root/Center/Card/Margin/Content/HeaderPanel/HeaderRow"]
+layout_mode = 2
+size_flags_vertical = 8
+text = "ESC / START"
+horizontal_alignment = 2
+label_settings = SubResource("hint_label")
+
+[node name="SettingsBox" type="PanelContainer" parent="Root/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("settings_panel")
+
+[node name="SettingsList" type="VBoxContainer" parent="Root/Center/Card/Margin/Content/SettingsBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SensitivityGroup" type="VBoxContainer" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SensitivityHeader" type="HBoxContainer" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList/SensitivityGroup"]
+layout_mode = 2
+
+[node name="SensitivityLabel" type="Label" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList/SensitivityGroup/SensitivityHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MOUSE SENSITIVITY"
+label_settings = SubResource("setting_name_label")
+
+[node name="SensitivityValueLabel" type="Label" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList/SensitivityGroup/SensitivityHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0.12"
+horizontal_alignment = 2
+label_settings = SubResource("setting_value_label")
+
+[node name="SensitivitySlider" type="HSlider" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList/SensitivityGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+min_value = 0.01
+max_value = 1.0
+step = 0.01
+value = 0.12
+theme_override_styles/slider = SubResource("slider_rail")
+theme_override_styles/grabber_area = SubResource("slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("slider_fill_highlight")
+
+[node name="Divider" type="ColorRect" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.28, 0.22, 0.25, 0.85)
+
+[node name="FovGroup" type="VBoxContainer" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FovHeader" type="HBoxContainer" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList/FovGroup"]
+layout_mode = 2
+
+[node name="FovLabel" type="Label" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList/FovGroup/FovHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FIELD OF VIEW"
+label_settings = SubResource("setting_name_label")
+
+[node name="FovValueLabel" type="Label" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList/FovGroup/FovHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "68°"
+horizontal_alignment = 2
+label_settings = SubResource("setting_value_label")
+
+[node name="FovSlider" type="HSlider" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList/FovGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+min_value = 40.0
+max_value = 100.0
+step = 1.0
+value = 68.0
+theme_override_styles/slider = SubResource("slider_rail")
+theme_override_styles/grabber_area = SubResource("slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("slider_fill_highlight")
+
+[node name="Buttons" type="VBoxContainer" parent="Root/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResumeButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("btn_primary_normal")
+theme_override_styles/hover = SubResource("btn_primary_hover")
+theme_override_styles/pressed = SubResource("btn_primary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "RESUME"
+
+[node name="OptionsButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "OPTIONS"
+
+[node name="RestartButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "RESTART"
+
+[node name="OptionsMenu" parent="." instance=ExtResource("3_options")]
+unique_name_in_owner = true

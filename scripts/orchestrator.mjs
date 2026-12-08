@@ -9,8 +9,8 @@
 //
 // Runs on the orchestrator's machine with that machine's gh login (shared with the workers there): GitHub can't
 // tell agents apart, so merges are checked by the review marker + merge audit (swarm/GROWTH.md S3).
-import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync, openSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -40,7 +40,8 @@ const ghJson = (args) => JSON.parse(run('gh', [...args, '--repo', REPO]) || '[]'
 
 const CONFIGURED = arg('model') || me.model;
 let MODEL = CONFIGURED, MODEL_ID = null;
-const modelArgs = cfg.models?.[CONFIGURED] || [];
+const modelArgsCfg = cfg.models?.[CONFIGURED];
+const modelArgs = (Array.isArray(modelArgsCfg) ? modelArgsCfg : modelArgsCfg?.claude) || []; // per-CLI shape since #80
 const label = () => modelLabel(MODEL);
 
 // ---------- board snapshot (no model involved) ----------
@@ -51,11 +52,14 @@ function snapshot() {
   const hb = issues.find((i) => names(i).includes('swarm:heartbeat'));
   const work = issues.filter((i) => i !== hb); // heartbeats change every 5 min: not a reason to wake
   const ready = work.filter((i) => names(i).includes('status:ready')).length;
-  const key = (x) => `${x.number}:${x.updatedAt}:${(x.labels || []).map((l) => l.name).sort().join(',')}${x.reviewDecision || ''}`;
+  // what wakes a cycle: label/status changes, new or closed items, and comments only on to:orchestrator issues.
+  // Plain updatedAt would wake it on every worker status comment (NEFER 2026-12-08: coordination token budget).
+  const key = (x) => { const ls = (x.labels || []).map((l) => l.name).sort(); return `${x.number}:${ls.includes('to:orchestrator') ? x.updatedAt : ''}:${ls.join(',')}${x.reviewDecision || ''}`; };
   const items = new Map([...work.map((i) => [`#${i.number}`, { key: key(i), text: `#${i.number} ${i.title} [${names(i).filter((n) => /^(status|needs|outcome|priority):/.test(n)).join(', ')}]` }]),
     ...prs.map((p) => [`PR${p.number}`, { key: key(p), text: `PR #${p.number} ${p.title}${p.reviewDecision ? ` (${p.reviewDecision})` : ''}` }])]);
   const paused = hb ? names(hb).includes('swarm:paused') : false;
-  return { items, ready, prs: prs.length, blocked: work.filter((i) => names(i).includes('status:blocked')).length, paused,
+  const ballotsOpen = work.filter((i) => /^D-\d+ Ballot:/.test(i.title) && names(i).includes('status:ready') && !names(i).some((n) => n.startsWith('agent:'))).length;
+  return { items, ready, ballotsOpen, prs: prs.length, blocked: work.filter((i) => names(i).includes('status:blocked')).length, paused,
     hash: createHash('sha1').update([...items.values()].map((v) => v.key).sort().join('|')).digest('hex') };
 }
 
@@ -74,6 +78,23 @@ function heartbeat(extra = '') {
 // ---------- the orchestrator's own checkout ----------
 const wt = join(resolve(root, cfg.workdir), 'orchestrator');
 const logs = join(resolve(root, cfg.workdir), 'logs', 'orchestrator');
+
+// ---------- voters (NEFER 2026-12-08): start this machine's ballots_only workers when ballots are open ----------
+// The cycle's model can't launch processes, so the runner does it. Voters take one ballot each and exit when none is left.
+const voters = new Map(); // id -> child process
+function startVoters(open) {
+  if (!open || DRY) return;
+  const mine = roster.workers.filter((w) => w.ballots_only && w.machine === me.machine && !voters.has(w.id));
+  for (const w of mine.slice(0, open)) {
+    mkdirSync(join(logs, 'voters'), { recursive: true });
+    const fd = openSync(join(logs, 'voters', `${w.id}.log`), 'a');
+    const child = spawn(process.execPath, [join(root, 'scripts/worker.mjs'), '--worker', w.id, '--hours', '2'], { cwd: root, env: process.env, detached: true, stdio: ['ignore', fd, fd] });
+    voters.set(w.id, child);
+    child.on('exit', () => voters.delete(w.id));
+    child.unref();
+    log(`started voter ${w.id} (${open} ballot(s) open)`);
+  }
+}
 function freshCheckout() {
   mkdirSync(logs, { recursive: true });
   run('git', ['-C', root, 'fetch', '--prune', 'origin']);
@@ -114,10 +135,14 @@ async function main() {
   while (Date.now() < END) {
     if (quotaUntil > Date.now()) { log(`usage limit: waiting until ${new Date(quotaUntil).toLocaleTimeString()}`); await sleep(Math.min(quotaUntil - Date.now(), 10 * MIN)); continue; }
     const s = snapshot();
+    startVoters(s.ballotsOpen);
     const changes = last ? [...s.items].filter(([k, v]) => last.items.get(k)?.key !== v.key).map(([, v]) => v.text)
       .concat([...last.items.keys()].filter((k) => !s.items.has(k)).map((k) => `${k} closed or merged`)) : [...s.items.values()].map((v) => v.text);
     const quietFor = (Date.now() - lastCycle) / MIN;
-    const reason = !last ? 'session start' : changes.length ? `${changes.length} change(s) on the board`
+    // batch changes: at least min_gap_minutes between cycles, unless something waits for review or for Nefer's word
+    const urgent = changes.some((c) => /status:review|PR #|to:orchestrator/.test(c));
+    const gapOk = !last || urgent || quietFor >= (O.min_gap_minutes ?? 15);
+    const reason = !last ? 'session start' : !gapOk ? null : changes.length ? `${changes.length} change(s) on the board`
       : s.ready < O.min_ready ? `only ${s.ready} ready tasks (target ${O.min_ready})` : quietFor >= O.max_quiet_minutes ? `${Math.round(quietFor)} min since the last cycle` : null;
     if (!reason) { await sleep(O.poll_minutes * MIN); continue; }
     if (DRY) { log(`would wake: ${reason}`); console.log('\n----- prompt -----\n' + prompt(changes, s, reason)); process.exit(0); }
@@ -131,7 +156,8 @@ async function main() {
       env: { ...process.env, SWARM_WORKER_ID: 'orchestrator', SWARM_MODEL: label() },
       onData: (t) => appendFileSync(logFile, t),
     });
-    const hit = (cfg.quota_patterns.claude || []).some((p) => new RegExp(p, 'i').test(out.slice(-4000)));
+    // only a failed cycle can be a usage limit: a finished one may just mention "rate limit" in its report (same as worker.mjs, #76)
+    const hit = code !== 0 && (cfg.quota_patterns.claude || []).some((p) => new RegExp(p, 'i').test(out.slice(-4000)));
     if (hit) { quotaUntil = parseReset(out) || Date.now() + cfg.quota_backoff_minutes * MIN; log('usage limit reached'); }
     log(`cycle done in ${Math.round((Date.now() - started) / MIN)} min (exit ${code}). Log: ${logFile}`);
     last = snapshot(); // what the orchestrator itself changed doesn't wake it again

@@ -5,6 +5,7 @@
 //
 // Run from the worker's checkout. The runner writes .swarm/task.json (issue, branch, worker, model, repo) first.
 //   node scripts/agent-tools.mjs whoami       who am I, which task, which branch
+//   node scripts/agent-tools.mjs sync         fetch origin/main and merge it into your task branch (prints any conflict files)
 //   node scripts/agent-tools.mjs status       post/update the status comment from .swarm/status.md
 //   node scripts/agent-tools.mjs checkpoint   commit everything and push the task branch (message: .swarm/commit.txt, optional)
 //   node scripts/agent-tools.mjs test         run the headless Godot tests
@@ -45,9 +46,15 @@ function ensureBranch() {
 }
 function checkpoint(msg) {
   ensureBranch();
+  const unmerged = run('git', ['diff', '--name-only', '--diff-filter=U'], { allowFail: true });
+  if (unmerged) {
+    const unresolved = unmerged.split('\n').filter((f) => f && existsSync(join(cwd, f)) && /^<{7}\s/m.test(readFileSync(join(cwd, f), 'utf8')));
+    if (unresolved.length) die(`conflict markers still present in: ${unresolved.join(', ')}`);
+  }
   git('add', '-A'); // .swarm/ is git-ignored; naming it in a pathspec makes git refuse the whole add
   const staged = run('git', ['diff', '--cached', '--name-only'], { allowFail: true });
-  if (staged) git('commit', '-m', `${msg || read('commit.txt', false) || `#${T.issue} checkpoint`}\n\n${SIGN}`);
+  const merging = run('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { allowFail: true });
+  if (staged || merging) git('commit', '-m', `${msg || read('commit.txt', false) || `#${T.issue} checkpoint`}\n\n${SIGN}`);
   git('push', '-u', 'origin', T.branch);
   return staged ? staged.split('\n').length : 0;
 }
@@ -64,6 +71,24 @@ switch (cmd) {
   case 'whoami':
     console.log(`${T.worker} running ${T.model}. Task #${T.issue}: ${T.title}. Branch ${T.branch}. Sign with: ${SIGN}`);
     break;
+  case 'sync': {
+    ensureBranch();
+    git('fetch', 'origin', 'main');
+    const r = spawnSync('git', ['merge', 'origin/main', '--no-edit'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = (r.stdout || '').trim();
+    const err = (r.stderr || '').trim();
+    if (r.status === 0) {
+      console.log(out || 'Synced with origin/main cleanly.');
+      break;
+    }
+    const conflicts = run('git', ['diff', '--name-only', '--diff-filter=U'], { allowFail: true });
+    if (conflicts) {
+      console.log('Merged origin/main with conflicts. Edit these files to remove conflict markers, then run test and checkpoint/submit:');
+      console.log(conflicts);
+      break;
+    }
+    die(`git merge origin/main failed:\n${out}\n${err}`.slice(0, 800));
+  }
   case 'status':
     statusComment(); console.log('status comment updated');
     break;

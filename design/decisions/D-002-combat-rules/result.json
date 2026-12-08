@@ -1,0 +1,187 @@
+{
+  "counted_at": "2026-12-08T04:37:10.806Z",
+  "outcome": "winner",
+  "winner": "B",
+  "pass_score": 60,
+  "quorum": "full",
+  "tie_note": null,
+  "weights": {
+    "pillars": 3,
+    "fit": 2,
+    "fun": 3,
+    "buildable": 2,
+    "clarity": 1
+  },
+  "voters": [
+    {
+      "id": "nefer-voter-neon-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-neon-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-neon-3",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-sonnet-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-sonnet-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-sonnet-3",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "B",
+      "score": 88.3,
+      "fit": 4.5,
+      "ballots": 6
+    },
+    {
+      "p": "C",
+      "score": 72,
+      "fit": 3.7,
+      "ballots": 6
+    },
+    {
+      "p": "A",
+      "score": 68.6,
+      "fit": 3.7,
+      "ballots": 6
+    }
+  ],
+  "matrix": {
+    "A": {
+      "nefer-voter-neon-1": 70,
+      "nefer-voter-neon-2": 77,
+      "nefer-voter-neon-3": 73,
+      "nefer-voter-sonnet-1": 59,
+      "nefer-voter-sonnet-2": 66,
+      "nefer-voter-sonnet-3": 66
+    },
+    "B": {
+      "nefer-voter-neon-1": 95,
+      "nefer-voter-neon-2": 95,
+      "nefer-voter-neon-3": 93,
+      "nefer-voter-sonnet-1": 84,
+      "nefer-voter-sonnet-2": 84,
+      "nefer-voter-sonnet-3": 77
+    },
+    "C": {
+      "nefer-voter-neon-1": 75,
+      "nefer-voter-neon-2": 75,
+      "nefer-voter-neon-3": 75,
+      "nefer-voter-sonnet-1": 70,
+      "nefer-voter-sonnet-2": 70,
+      "nefer-voter-sonnet-3": 66
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "nefer-voter-neon-1-B1",
+      "to": "B",
+      "change": "Lock Rage Burst for 0.25 s after Rage activation so an accidental double-tap of Q / L3+R3 cannot waste it.",
+      "by": "nefer-voter-neon-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-1-B2",
+      "to": "B",
+      "change": "Keep a short 0.25 s parry miss lockout during Rage (instead of zero lockout) so timing still matters.",
+      "by": "nefer-voter-neon-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-2-1",
+      "to": "B",
+      "change": "Add a 0.25 s accidental double-tap lockout after activating Rage before re-pressing rage can trigger Rage Burst.",
+      "by": "nefer-voter-neon-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-2-2",
+      "to": "B",
+      "change": "Narrow the base parry acceptance cone from 150° to 90° (widening to 130° during Rage) so players must face incoming threats.",
+      "by": "nefer-voter-neon-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-3-B-1",
+      "to": "B",
+      "change": "Add a 0.25 s lockout after activating Rage before re-pressing `rage` can trigger Rage Burst, preventing accidental double-tap casts.",
+      "by": "nefer-voter-neon-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-3-B-2",
+      "to": "B",
+      "change": "Keep a short miss lockout (0.25 s) on parry during Rage instead of zero lockout, so players still time parries inside the wider 0.30 s window rather than mashing RMB.",
+      "by": "nefer-voter-neon-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-sonnet-1-1",
+      "to": "B",
+      "change": "Add C's crossfeed: a weakpoint kill with any gun adds a small amount of reserve ammo (+6 rifle rounds, +1 volley shell) to the limited modes not used for the kill, in place of B's pistol-only ammo drop.",
+      "by": "nefer-voter-sonnet-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-sonnet-1-2",
+      "to": "B",
+      "change": "Cap the parry reward stack: the magazine refill from a parry applies only to the current mode, and the parry-kill satchel drop has a 15 s limit. Cut the refill first if playtests show parry is too generous.",
+      "by": "nefer-voter-sonnet-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-sonnet-2-1",
+      "to": "B",
+      "change": "Each weakpoint kill during Rage adds 0.75 s to its duration, up to 11 s total (borrowed from C)",
+      "by": "nefer-voter-sonnet-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-sonnet-2-2",
+      "to": "B",
+      "change": "The parry magazine refill can trigger at most once per 3 s",
+      "by": "nefer-voter-sonnet-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-sonnet-3-1",
+      "to": "B",
+      "change": "On a chained second parry (within 1 s of a previous clean parry) grant only the reload refill or the Rage gain, not both, so parry chains can't print resources.",
+      "by": "nefer-voter-sonnet-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-sonnet-3-2",
+      "to": "B",
+      "change": "Define the held-hit buffer as 0.05 s (matching A and C) and state that the attacker's damage resolves after the buffer if no parry.",
+      "by": "nefer-voter-sonnet-3",
+      "support": 1,
+      "passed": false
+    }
+  ],
+  "problems": []
+}
