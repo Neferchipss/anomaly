@@ -1,0 +1,16 @@
+{
+  "scene": "res://tools/bot/bot_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 590,
+  "shots": [
+    {
+      "name": "task-176-bot-run",
+      "position": [13.5, 11.5, 15.5],
+      "look_at": [-1.5, 1.0, -2.5],
+      "fov": 65
+    }
+  ]
+}
