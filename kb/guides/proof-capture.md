@@ -82,6 +82,7 @@ node scripts/agent-tools.mjs clip
 - `duration_s` (default `2.0`), `fps` (default `15` for GIF, `30` for MP4), `capture_fps` (default `30`), `width` (default `640`), `settle_frames` (default `10` with rig, skipped before encoding), `max_mb` (default `5.0`).
 - **First-person / gameplay clips:** set `"spawn_scene": "res://player/player.tscn"`, `"spawn_position": [0, 0, 16]`, `"use_scene_camera": true`, and drive actions with `"input_hold": { "move_forward": 1.2 }` or `"timeline": [ { "at": 0.2, "tap": "fire" }, { "at": 0.6, "press": "grapple" } ]`.
 - **Direct scene clip** (scene already has its own camera and animation): omit rig keys or set `"direct": true`, plus optional `"skip_s"` to trim startup frames.
+- **HiDPI Windows crop gotcha (`--write-movie`, verified 2026-12-08 on Godot 4.6.2):** on 150% DPI Windows screens, `--resolution 1280x720` can center-crop a `1920x1080` canvas and clip HUD/screen-edge overlays; set `"render_width": 1920, "render_height": 1080` in the clip entry so the full viewport is captured before `ffmpeg` scales down to `width`.
 
 ## 3. Manual upload (only if running Godot by hand)
 

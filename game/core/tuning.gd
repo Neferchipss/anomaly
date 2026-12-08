@@ -451,6 +451,35 @@ extends Resource
 ## `force` of the `Events.explosion` the Burst emits.
 @export_range(0.0, 100.0, 0.5) var rage_burst_knockback_mps: float = 18.0
 
+@export_group("Grapple FX")
+## Peak intensity (0..1.5) of comic radial speed lines while grappling, scaled by `impact_feel_intensity`.
+@export_range(0.0, 1.5, 0.05) var grapple_fx_speedline_intensity: float = 1.0
+## Extra inward surge burst (0..1.5) fired on `Events.grapple_started`, scaled by `impact_feel_intensity`.
+@export_range(0.0, 1.5, 0.05) var grapple_fx_launch_burst: float = 0.85
+## Normalized elliptical radius around center screen kept 100% clear so aiming is unobstructed.
+@export_range(0.45, 0.90, 0.01) var grapple_fx_safe_radius: float = 0.62
+## Stepped comic animation cadence (Hz) for speed-line snap (Spider-Verse feel).
+@export_range(1.0, 60.0, 1.0) var grapple_fx_cadence_hz: float = 18.0
+## Outward radial streak scroll rate while grappling.
+@export_range(0.5, 16.0, 0.1) var grapple_fx_scroll_speed: float = 4.2
+## Comic ink (#141012) wedge opacity strength (0..1).
+@export_range(0.0, 1.0, 0.01) var grapple_fx_ink_strength: float = 0.90
+## Reserved grapple acid-green (#9dff4a) kinetic streak strength (0..1).
+@export_range(0.0, 1.0, 0.01) var grapple_fx_accent_strength: float = 0.88
+## Seconds for speed lines and FOV kick to snap in on `Events.grapple_started`.
+@export_range(0.01, 0.5, 0.01) var grapple_fx_fade_in_s: float = 0.05
+## Seconds for the initial launch burst kick to settle into sustained flight lines.
+@export_range(0.02, 0.5, 0.01) var grapple_fx_launch_burst_decay_s: float = 0.16
+## Seconds for speed lines, burst, and FOV kick to clear completely on `Events.grapple_ended` (must stay <= 0.2 s).
+@export_range(0.02, 0.2, 0.01) var grapple_fx_fade_out_s: float = 0.16
+## Outward vertical FOV kick in degrees during grapple (`68 -> 74` deg per #103), scaled by `impact_feel_intensity`.
+@export_range(0.0, 15.0, 0.5) var grapple_fx_fov_kick_deg: float = 6.0
+## Launch clank + whoosh SFX playback gain (dB).
+@export_range(-40.0, 6.0, 0.5) var grapple_fx_launch_volume_db: float = -3.0
+## Sustained flight air-rush / cable-whir loop gain (dB).
+@export_range(-40.0, 6.0, 0.5) var grapple_fx_loop_volume_db: float = -10.0
+## Arrival detach snap + air-brake whoosh SFX playback gain (dB).
+@export_range(-40.0, 6.0, 0.5) var grapple_fx_arrival_volume_db: float = -4.0
 @export_group("Explosion VFX")
 ## Maximum simultaneous pooled comic explosion slots.
 @export_range(2, 32, 1) var explosion_vfx_pool_size: int = 8
