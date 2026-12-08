@@ -2,6 +2,8 @@ extends Node
 ## The player's health, death and restart. Child `Health` of `Player`.
 ## Dying disables input, fades out, then puts the player back at the checkpoint with the health and
 ## ammo they had there. The checkpoint is the spawn point until an arena starts (`Events.arena_started`).
+## With a death screen (group `death_screen`, contract `restart`) there is no fade and no countdown:
+## the player stays dead until `Events.restart_requested`.
 
 ## Float damage ticks must not leave the player alive on a sliver.
 const DEAD_BELOW := 0.001
@@ -36,12 +38,13 @@ func _ready() -> void:
 	layer.add_child(_fade)
 	add_child(layer)
 	Events.arena_started.connect(_on_arena_started)
+	Events.restart_requested.connect(_on_restart_requested)
 	# deferred: the spawner may still move the player, and a HUD may not be listening yet
 	_start.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
-	if not is_dead:
+	if not is_dead or _has_death_screen():
 		return
 	_death_left -= delta
 	if _death_left <= 0.0:
@@ -90,7 +93,8 @@ func _die() -> void:
 	_death_left = Tune.data.player_death_delay_s
 	_player.motion_locked = false
 	_set_control(false)
-	_fade_to(1.0, Tune.data.player_death_delay_s)
+	if not _has_death_screen():
+		_fade_to(1.0, Tune.data.player_death_delay_s)
 	Events.player_died.emit()
 
 
@@ -106,6 +110,11 @@ func _respawn() -> void:
 	_set_control(true)
 	_fade_to(0.0, Tune.data.player_respawn_fade_s)
 	_announce()
+	Events.player_respawned.emit()
+
+
+func _has_death_screen() -> bool:
+	return get_tree().get_first_node_in_group(&"death_screen") != null
 
 
 func _set_control(enabled: bool) -> void:
@@ -126,3 +135,8 @@ func _announce() -> void:
 
 func _on_arena_started(_arena_id: StringName) -> void:
 	save_checkpoint()
+
+
+func _on_restart_requested() -> void:
+	if is_dead:
+		_respawn()
