@@ -61,6 +61,10 @@ extends Resource
 @export_group("Pickups")
 @export_range(0.0, 1000.0, 1.0) var health_small_heal: float = 15.0
 @export_range(0.0, 1000.0, 1.0) var health_large_heal: float = 50.0
+## Chance that a weakpoint kill leaves a small health pickup.
+@export_range(0.0, 1.0, 0.05) var health_drop_weakpoint_chance: float = 0.35
+## How far under a killed enemy the floor is looked for; none found, no drop.
+@export_range(1.0, 200.0, 1.0) var health_drop_floor_search_m: float = 50.0
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
@@ -424,6 +428,38 @@ extends Resource
 @export var dev_parry_dummy_damage: float = 15.0
 @export var dev_parry_projectile_mps: float = 9.0
 
+@export_group("Weapon Audio")
+## Base mix volume (dB) on the SFX bus for each gun mode and the mode-switch cue.
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_pistol_volume_db: float = -1.5
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_rifle_volume_db: float = -3.0
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_volley_volume_db: float = 0.0
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_switch_volume_db: float = -4.0
+## Symmetric per-shot pitch jitter (+/- fraction around 1.0) to prevent machine-gun ear fatigue.
+@export_range(0.0, 0.2, 0.005) var weapon_audio_pistol_pitch_jitter: float = 0.04
+@export_range(0.0, 0.2, 0.005) var weapon_audio_rifle_pitch_jitter: float = 0.05
+@export_range(0.0, 0.2, 0.005) var weapon_audio_volley_pitch_jitter: float = 0.035
+@export_range(0.0, 0.2, 0.005) var weapon_audio_switch_pitch_jitter: float = 0.03
+## Gain trim (dB) applied per already-active overlapping shot voice to preserve full-auto headroom.
+@export_range(0.0, 6.0, 0.25) var weapon_audio_auto_voice_trim_db: float = 1.0
+## Pre-allocated round-robin shot voice pool size (must hold >= 8 so 10/s rifle never cuts itself off).
+@export_range(4, 32, 1) var weapon_audio_shot_pool_size: int = 8
+@export_group("Combat Audio")
+## Playback volume (dB) for the parry clang on `Events.parry_succeeded`.
+@export_range(-40.0, 6.0, 0.5) var combat_audio_parry_clang_db: float = -1.5
+## Playback volume (dB) for the parryable attack cyan-tell chime.
+@export_range(-40.0, 6.0, 0.5) var combat_audio_parry_chime_db: float = -3.0
+## Playback volume (dB) for weakpoint hits (`hit_landed` with `is_weakpoint = true`).
+@export_range(-40.0, 6.0, 0.5) var combat_audio_weakpoint_hit_db: float = -2.0
+## Extra dB boost added to weakpoint hits fired during Rage (`is_rage_shot = true`).
+@export_range(0.0, 6.0, 0.25) var combat_audio_rage_weakpoint_boost_db: float = 1.5
+## Playback volume (dB) for non-weakpoint body hits (`damage > 0`).
+@export_range(-40.0, 6.0, 0.5) var combat_audio_body_hit_db: float = -7.0
+## Minimum real-time seconds between weakpoint hit triggers (coalesces rapid Volley pellets).
+@export_range(0.0, 0.5, 0.005) var combat_audio_weakpoint_cooldown_s: float = 0.055
+## Minimum real-time seconds between body hit triggers (coalesces rapid Volley pellets).
+@export_range(0.0, 0.5, 0.005) var combat_audio_body_hit_cooldown_s: float = 0.055
+## Random pitch variation (±fraction) applied to combat audio cues so chains never sound robotic.
+@export_range(0.0, 0.25, 0.005) var combat_audio_pitch_jitter: float = 0.045
 @export_group("Rage")
 @export_range(1.0, 1000.0, 1.0) var rage_max: float = 100.0
 ## Meter gained per point of weakpoint damage actually dealt by the gun (D-002).
@@ -435,7 +471,85 @@ extends Resource
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
+@export_range(1.0, 30.0, 0.5) var rage_dash_distance_m: float = 7.0
+@export_range(0.05, 1.0, 0.01) var rage_dash_time_s: float = 0.15
+## From the start of one dash to the next.
+@export_range(0.0, 10.0, 0.05) var rage_dash_cooldown_s: float = 0.5
+## Horizontal speed kept when the dash ends.
+@export_range(0.0, 50.0, 0.5) var rage_dash_exit_speed_mps: float = 16.0
+@export_range(1.0, 50.0, 0.5) var rage_burst_radius_m: float = 8.0
+@export_range(0.0, 1000.0, 1.0) var rage_burst_damage: float = 40.0
+@export_range(0.0, 10.0, 0.1) var rage_burst_stagger_s: float = 1.5
+## `force` of the `Events.explosion` the Burst emits.
+@export_range(0.0, 100.0, 0.5) var rage_burst_knockback_mps: float = 18.0
 
+@export_group("Grapple FX")
+## Peak intensity (0..1.5) of comic radial speed lines while grappling, scaled by `impact_feel_intensity`.
+@export_range(0.0, 1.5, 0.05) var grapple_fx_speedline_intensity: float = 1.0
+## Extra inward surge burst (0..1.5) fired on `Events.grapple_started`, scaled by `impact_feel_intensity`.
+@export_range(0.0, 1.5, 0.05) var grapple_fx_launch_burst: float = 0.85
+## Normalized elliptical radius around center screen kept 100% clear so aiming is unobstructed.
+@export_range(0.45, 0.90, 0.01) var grapple_fx_safe_radius: float = 0.62
+## Stepped comic animation cadence (Hz) for speed-line snap (Spider-Verse feel).
+@export_range(1.0, 60.0, 1.0) var grapple_fx_cadence_hz: float = 18.0
+## Outward radial streak scroll rate while grappling.
+@export_range(0.5, 16.0, 0.1) var grapple_fx_scroll_speed: float = 4.2
+## Comic ink (#141012) wedge opacity strength (0..1).
+@export_range(0.0, 1.0, 0.01) var grapple_fx_ink_strength: float = 0.90
+## Reserved grapple acid-green (#9dff4a) kinetic streak strength (0..1).
+@export_range(0.0, 1.0, 0.01) var grapple_fx_accent_strength: float = 0.88
+## Seconds for speed lines and FOV kick to snap in on `Events.grapple_started`.
+@export_range(0.01, 0.5, 0.01) var grapple_fx_fade_in_s: float = 0.05
+## Seconds for the initial launch burst kick to settle into sustained flight lines.
+@export_range(0.02, 0.5, 0.01) var grapple_fx_launch_burst_decay_s: float = 0.16
+## Seconds for speed lines, burst, and FOV kick to clear completely on `Events.grapple_ended` (must stay <= 0.2 s).
+@export_range(0.02, 0.2, 0.01) var grapple_fx_fade_out_s: float = 0.16
+## Outward vertical FOV kick in degrees during grapple (`68 -> 74` deg per #103), scaled by `impact_feel_intensity`.
+@export_range(0.0, 15.0, 0.5) var grapple_fx_fov_kick_deg: float = 6.0
+## Launch clank + whoosh SFX playback gain (dB).
+@export_range(-40.0, 6.0, 0.5) var grapple_fx_launch_volume_db: float = -3.0
+## Sustained flight air-rush / cable-whir loop gain (dB).
+@export_range(-40.0, 6.0, 0.5) var grapple_fx_loop_volume_db: float = -10.0
+## Arrival detach snap + air-brake whoosh SFX playback gain (dB).
+@export_range(-40.0, 6.0, 0.5) var grapple_fx_arrival_volume_db: float = -4.0
+@export_group("Explosion VFX")
+## Maximum simultaneous pooled comic explosion slots.
+@export_range(2, 32, 1) var explosion_vfx_pool_size: int = 8
+## Total visual duration (seconds) of the comic fireball + debris (must stay <= 0.8 s).
+@export_range(0.2, 0.8, 0.02) var explosion_vfx_duration_s: float = 0.72
+## Duration (seconds) of the expanding comic shock ring.
+@export_range(0.1, 0.7, 0.02) var explosion_vfx_shockring_s: float = 0.38
+## Duration (seconds) of the frame-0 comic starburst flash.
+@export_range(0.03, 0.3, 0.01) var explosion_vfx_flash_s: float = 0.11
+## Duration (seconds) of the warm blast OmniLight3D flash.
+@export_range(0.05, 0.5, 0.01) var explosion_vfx_light_s: float = 0.22
+## Number of chunky 3D ink-outlined debris shards launched per blast (halved in low_quality).
+@export_range(2, 24, 1) var explosion_vfx_debris_count: int = 12
+## Number of velocity-stretched comic ember needles launched per blast (halved in low_quality).
+@export_range(4, 32, 1) var explosion_vfx_ember_count: int = 16
+## Gravity (m/s^2) pulling flying explosion debris chunks back toward the floor.
+@export_range(5.0, 50.0, 0.5) var explosion_vfx_debris_gravity_mps2: float = 22.0
+## Volume (dB) of the spatialized satchel blast sound effect.
+@export_range(-24.0, 6.0, 0.5) var explosion_sfx_volume_db: float = -1.5
+@export_group("Combat Music")
+## Hard crossfade duration ceiling (seconds); every layer fade is clamped to <= this value (max 1.0 s).
+@export_range(0.05, 1.0, 0.05) var music_max_crossfade_s: float = 1.0
+## Crossfade duration (seconds) when entering an arena fight (ambience -> Wave 1).
+@export_range(0.05, 1.0, 0.05) var music_combat_enter_fade_s: float = 0.35
+## Crossfade duration (seconds) when adding a new combat wave layer.
+@export_range(0.05, 1.0, 0.05) var music_wave_add_fade_s: float = 0.60
+## Crossfade duration (seconds) when returning to ambience on arena clear.
+@export_range(0.05, 1.0, 0.05) var music_arena_clear_fade_s: float = 0.90
+## Crossfade duration (seconds) when the Rage peak layer surges in.
+@export_range(0.05, 1.0, 0.05) var music_rage_enter_fade_s: float = 0.18
+## Crossfade duration (seconds) when the Rage peak layer drops back out.
+@export_range(0.05, 1.0, 0.05) var music_rage_exit_fade_s: float = 0.45
+## Nominal trim (dB) for the sparse traversal ambience layer.
+@export_range(-24.0, 0.0, 0.5) var music_ambience_db: float = -6.0
+## Nominal trim (dB) for each active combat wave layer.
+@export_range(-24.0, 0.0, 0.5) var music_wave_layer_db: float = -3.0
+## Nominal trim (dB) for the Rage peak layer.
+@export_range(-24.0, 3.0, 0.5) var music_rage_peak_db: float = 0.0
 @export_group("Damage Numbers")
 ## Master toggle for floating damage numbers (for the options menu).
 @export var damage_numbers_enabled: bool = true

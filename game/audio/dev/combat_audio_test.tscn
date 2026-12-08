@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://audio/dev/combat_audio_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://audio/combat_audio.tscn" id="3_audio"]
+
+[node name="CombatAudioTest" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="TestArena" parent="." instance=ExtResource("2_arena")]
+
+[node name="CombatAudio" parent="." instance=ExtResource("3_audio")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.992546, 0.121869, 0, -0.121869, 0.992546, 0.55, 2.35, 13.6)
+current = true
+fov = 56.0
