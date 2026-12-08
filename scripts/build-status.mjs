@@ -202,7 +202,7 @@ function readCouncils({ issues = [], decisions = [], repo = null, liveModels = {
     const topic = /^#\s*D-\d+\s*Brief:\s*(.+)$/m.exec(brief)?.[1]?.trim() || folder.replace(/^D-\d+-?/, '').replace(/-/g, ' ');
     const question = (/## The question\n+([\s\S]*?)(?:\n\n|\n##|$)/.exec(brief)?.[1]?.trim() || '').replace(/\*\*|__|`/g, '');
     const round = Number(/^Round:\s*(\d+)/m.exec(brief)?.[1] || 1);
-    const mine = issues.filter((i) => labels(i).includes('type:council') && i.title.startsWith(`${id} `));
+    const mine = issues.filter((i) => (labels(i).includes('type:council') || labels(i).includes('type:research')) && i.title.startsWith(`${id} `));
     const asTask = (i) => (i ? { number: i.number, url: i.html_url, agent: pick(i, 'agent:') || null, state: taskState(i) } : null);
     const tracking = mine.find((i) => /^D-\d+ Council:/.test(i.title));
     const resIssue = mine.find((i) => /^D-\d+ Research:/.test(i.title));
@@ -228,7 +228,7 @@ function readCouncils({ issues = [], decisions = [], repo = null, liveModels = {
       id, topic, question, round, url: tracking?.html_url || null,
       brief_url: blob(`design/decisions/${folder}/brief.md`),
       result_url: result ? blob(`design/decisions/${folder}/result.md`) : null,
-      research, proposals, ballots, ballots_needed: councilSeats(liveModels).length, result,
+      research, proposals, ballots, ballots_needed: Math.max(roster.council?.ballots || councilSeats(liveModels).length, ballots.length), result,
       nefer: dec?.status || null, updated: tracking?.updated_at || null,
     };
     c.steps = councilSteps(c);

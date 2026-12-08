@@ -7,5 +7,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 |---|---|---|---|
 | Comic-book / ink shading | [comic-shading.md](comic-shading.md) | Forgive Me Father 2, Hi-Fi RUSH, Borderlands 3, Sable, MadWorld, Guilty Gear Xrd | #10 |
 | HUD ammo / weapon panel | [hud-ammo-panel](hud-ammo-panel.md) | our slide 6 mock-up, Helldivers (counter-example) | #17 |
+| HUD health & Rage | [hud-health-rage](hud-health-rage.md) | our slides 5–6 mock-ups, Forgive Me Father 2, DOOM Eternal, ULTRAKILL | #72 |
 | Movement test arena | [movement-test-arena](movement-test-arena.md) | DOOM Eternal | #12 |
 | Arena lock-in & waves | [arena-lockin-waves](arena-lockin-waves.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #74 |
+| Combat movement & parry feel | [combat-movement-feel.md](combat-movement-feel.md) | Titanfall 2, DOOM Eternal, Ghostrunner, TF2, ULTRAKILL, Sekiro | #103 (M2 grapple, satchel, dash, parry) |
