@@ -22,6 +22,8 @@ Everything the player is and holds: the first-person controller and camera, heal
 | Parryable attacks | `game/combat/parryable_attack.gd`, `parryable_projectile.gd` | Contract `parryable`: attackers `arm()` with the cyan tell and call `strike(player)` instead of `apply_damage` (the Jackal Claw uses the bridge `Parry.intercept`: `is_parryable()` + `try_parry()`). Dev attackers and demo (`-- --autoplay`) in `game/combat/dev/` |
 | Health pickups, dev hazard | `game/pickups/health_*.tscn`, `game/player/dev/health_demo.tscn` | Demo takes `-- --autoplay` |
 | Rage meter and Rage shot (D-002) | `game/player/rage.gd` (child `Player/Rage`), shot in `multi_f.gd`; demo `game/player/dev/rage_demo.tscn` | Fills from weakpoint `hit_landed` damage; parry calls `register_parry()` (don't also connect `parry_succeeded`); `rage` activates at 100. The shot does `rage_shot_damage` split across the mode's pellets and costs no ammo. Still missing: per-mode shapes, stagger, carry between arenas/restart (#220) |
+| Rage dash and Rage Burst (D-002) | `game/player/abilities/rage_dash.gd`, `rage_burst.gd`; demo `game/player/dev/rage_abilities_demo.tscn` | `dash` while Rage is active (flat, move direction or facing); `rage` again bursts once per activation. `RageDash.started` fires before it takes `motion_locked` (a grapple lets go on it); `RageDash.rearm()` clears the cooldown. The Burst damages everything in range, staggers what has `apply_stagger`, knocks back via `Events.explosion` (source = the player) |
+| Area damage targets | `game/combat/damage_targets.gd` | `DamageTargets.of(collider)`: the node to hurt for a collider, used by melee and the Burst |
 
 ## Planned structure
 | Thing | Where |
@@ -47,6 +49,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 - `event-bus`, `tuning`, `input-actions` (core); `player-motion` (systems); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
 
 ## Gotchas
+- Tests on real physics ticks: `physics_frame` fires **before** nodes process, so also await `process_frame` to see that tick's result (`test_rage_abilities.gd` `_tick`).
 - Scripted input: `Input.action_release()` then `action_press()` in the same tick delays `is_action_just_pressed` until the script stops doing it. Press once, release when done.
 - Test worlds have no floor: an `EnemyBase` falls unless its physics is switched off.
 - `--import` leaves untracked `*.uid` and `icon.svg.import` files across other lanes, and `agent-tools.mjs checkpoint` commits everything: delete them first or the PR guard fails.
