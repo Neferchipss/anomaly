@@ -52,7 +52,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 - Scripted input: `Input.action_release()` then `action_press()` in the same tick delays `is_action_just_pressed` until the script stops doing it. Press once, release when done.
 - Test worlds have no floor: an `EnemyBase` falls unless its physics is switched off.
 - `--import` leaves untracked `*.uid` and `icon.svg.import` files across other lanes, and `agent-tools.mjs checkpoint` commits everything: delete them first or the PR guard fails.
-- Shots pass through the collision body of anything whose Damageable has Hurtboxes (so weakpoints inside a movement capsule work): such an enemy needs a Hurtbox for **every** shootable part, not just the weakpoint.
+- Shots pass through the collision body of anything whose Damageable has Hurtboxes when it is in group `enemy` (even if the body also defines `apply_damage`) or lacks `apply_damage`; a plain target with `apply_damage` and Hurtboxes (like `TargetDummy`, not in group `enemy`) still takes hits on its own body. Such an enemy needs a Hurtbox for **every** shootable part, not just the weakpoint.
 - Weakpoint hits lower `Engine.time_scale` for `weakpoint_hitstop_s`. A test that hits one must wait it out on a real-time timer (`create_timer(s, true, false, true)`).
 - In tests, set a body's position **before** `add_child`: added at the origin and moved afterwards, it carries the player standing there along with it (about 1 m; this applies to dev scenes too).
 - New `Tune.data` fields: add them to `game/core/tuning.gd` and `tuning.tres` in your own PR and say so there (contract `tuning`). Renaming or removing one is a `lane:core` task.
