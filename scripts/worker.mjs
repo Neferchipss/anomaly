@@ -212,6 +212,7 @@ function prepareWorktree(issue) {
 
 // ---------- the prompt ----------
 const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your task and branch
+- \`node scripts/agent-tools.mjs sync\`: fetches \`origin/main\` and merges it into your task branch (prints any conflicted files so you can resolve markers and continue)
 - \`node scripts/agent-tools.mjs status\`: posts .swarm/status.md as your status comment (Plan checklist, **Now:**, **Log**)
 - \`node scripts/agent-tools.mjs checkpoint\`: commits everything and pushes your branch (.swarm/commit.txt = message, optional)
 - \`node scripts/agent-tools.mjs test\`: runs the headless Godot tests
@@ -221,7 +222,7 @@ const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your 
 - \`node scripts/agent-tools.mjs block\`: blocked, with .swarm/blocked.md (a **Blocked:** line)
 - \`node scripts/agent-tools.mjs infeasible\`: can't be done, with .swarm/infeasible.md (**Infeasible / Evidence / Closest possible**)`;
 const TOOLS_ONLY = (issue) => `# Your commands (the ONLY ones you can run)
-You cannot run any other shell command: it will be refused and end your session. **Only read and write files inside your checkout** (your working directory): opening anything outside it (e.g. ~/.gemini/skills, other folders) is refused and also ends your session. **Never open anything under \`.git/\`** (it points outside your checkout); \`node scripts/agent-tools.mjs whoami\` tells you your branch and task. The skills you need are in the repo under \`.claude/skills/\`. Type these exactly, nothing added:
+You cannot run any other shell command: it will be refused and end your session immediately. **To list or search files, ALWAYS use your built-in file tools (\`list_dir\`, \`find_by_name\`, \`grep_search\`, \`read_file\`) — NEVER call \`run_command\` with \`ls\`, \`dir\`, \`Get-ChildItem\`, \`git\`, or \`gh\`.** **Only read and write files inside your checkout** (your working directory): opening anything outside it (e.g. ~/.gemini/skills, other folders) is refused and also ends your session. **Never open anything under \`.git/\`** (it points outside your checkout); \`node scripts/agent-tools.mjs whoami\` tells you your branch and task. The skills you need are in the repo under \`.claude/skills/\`. Type these exactly, nothing added:
 ${TOOL_LIST}
 Write the input files in .swarm/ (they are never committed), then run the command. Branch, commits, pushes, labels and the PR are done for you by these tools; don't try git or gh yourself.`;
 const TOOLS_OPTIONAL = `# Shortcuts (optional for you)
