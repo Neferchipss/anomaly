@@ -25,7 +25,7 @@ _(Waiting on NEFER's story.)_
 ## Core loop
 1. Enter an arena → doors lock.
 2. Survive the waves: read enemy types, switch gun modes to counter them, aim for weakpoints.
-3. Build Rage from weakpoint hits → trigger it to break the hardest moment of the fight.
+3. Build Rage from weakpoint damage and parries → trigger it to break the hardest moment of the fight.
 4. Use grapple and satchel to escape crowds and reach ammo/health.
 5. Last wave dies → doors open → short traversal to the next arena.
 
@@ -45,15 +45,22 @@ Density rules:
 - Story never stops play for more than 30 s, and it can be skipped.
 - Secrets, modifiers and a harder difficulty are the reasons to play again; they add time without padding the first run.
 
-## Signature mechanic: Rage _(council: D-002)_
-- Meter 0–100. **+6** per weakpoint hit (volley gun: +2 per pellet, max +8 per shot), **+15** per weakpoint kill, **+10** per successful parry. Body hits give nothing.
-- No decay while fighting; after **6 s** with no gain it drains **5/s**, but never below 50 once it has passed 50 (so a half bar is safe).
-- Activate at **100** only. Lasts **8 s**. While active:
-  - **Next shot** deals **×5 damage** and always staggers (one shot, any mode).
-  - **Dash** unlocked: 7 m burst, 0.15 s, **0.5 s** cooldown, usable in air.
-  - **Parry window** grows from 0.15 s to **0.35 s**.
-  - **Special ability, Rage Burst** (one use per activation): a shockwave around the player, 8 m radius, 60 damage, knocks back and staggers everything for 1.5 s. It's the "clear the crowd" button.
-- Feedback: screen-edge ink effect, colour shift, heavy heartbeat audio; the HUD bar flashes when full.
+## Signature mechanic: Rage _(decided by council D-002, `design/decisions/D-002-combat-rules/result.md`, pending NEFER ok)_
+| Rule | Value |
+|---|---|
+| Fill | **+0.1 per point of weakpoint damage actually dealt** (about 1000 damage per bar; overkill doesn't count), **+8 per parry**. Body, blast and reflected damage give nothing |
+| Decay | After 6 s without gain, 5/s; once past 50 it never drains below 50 |
+| Carry | Between arenas yes; a new level starts at 0; a restart restores the value held at arena entry |
+| Activate | `rage` at 100 only. Instant, no animation lock |
+| Duration | 8 s. No gain and no extension while active, so it can't chain |
+
+The four effects:
+1. **Rage shot.** The next trigger pull deals a fixed **200 damage** (500 on a weakpoint) and staggers. It costs no ammo, ignores range falloff and waits until fired or Rage ends. The mode sets its shape: **pistol** = one line that pierces 3 enemies; **assault rifle** = 10 tracking-friendly rounds of 20 in 0.3 s; **volley** = 16 pellets of 12.5 in a wide cone.
+2. **Dash** (`dash`): 7 m in 0.15 s, 0.5 s cooldown, ground or air. No invulnerability.
+3. **Parry:** window 0.15 → **0.30 s** and a miss has no lockout.
+4. **Special, Rage Burst** (`rage` again, once per activation): 8 m shockwave, 40 damage, 1.5 s stagger, destroys enemy projectiles, snaps Herald cables for 4 s. It deliberately leaves a 60 HP Claw alive: it sets up a harvest instead of doing it for you. Weakpoint kills on Burst-staggered enemies always drop small health.
+
+**Feedback:** the HUD bar flashes and a riff stinger plays when full; during Rage, ink at the screen edges, colour shift, heartbeat, top music layer; a distinct icon while the shot and the Burst are unused; an audio warning 2 s before the end.
 
 ## Controls
 **Keyboard and mouse first**; controller supported from milestone 3 with controller-friendly features (NEFER). Every action is rebindable on both.
@@ -73,14 +80,11 @@ Density rules:
 
 **Controller features:** aim assist on controllers only (never mouse): slowdown when the crosshair crosses an enemy, gentle pull toward weakpoints, strength adjustable 0–100% (default 50%). Grapple points snap-target within a cone. Look curves and deadzones adjustable. Vibration on hits, parries and Rage.
 
-## Mechanics _(council: D-002)_
+## Mechanics _(combat rules decided by council D-002)_
 | Mechanic | Rules | Pillar |
 |---|---|---|
 | Health | 100 HP, shown as 4 segments of 25. No regen. Health pickups: small +15, large +50. Weakpoint kills have a 35% chance to drop a small one. | 1 |
 | Weakpoints | Each enemy has 1–2 marked weakpoints (glow on the comic shading). ×2.5 damage, small hit-stop, distinct hit sound. | 1 |
-| Parry / melee | One button. Pressing opens a **0.15 s** parry window (0.35 s in Rage). If a **melee attack** or a **parryable projectile** (marked with a bright outline) lands in the window: melee attacker is staggered 1.5 s and its weakpoint takes ×2 extra for that time; projectiles are reflected at the attacker. If nothing lands, the press becomes a **melee strike**: 20 damage, staggers fodder, 0.6 s recovery (no parry during recovery, so spamming is punished). | 1, 3 |
-| Grapple (Sekiro-style) | Only to **grapple points** placed in levels (hooks, pylons, machine ribs). A point highlights when in range (**25 m**) and in view; press to be pulled along an arc to it in ~0.5 s, keeping momentum at the end. Usable mid-air, chainable. 1 s cooldown. Can't grapple enemies. | 2 |
-| Satchel charge | **Ammo-based**: carry max **3**, start each level with 2; pickups in arenas, and parry kills drop one 25% of the time. Thrown (sticks to surfaces), press again to detonate. 120 damage, 5 m radius, big knockback. No self-damage; launches the player (**blast jump**, ~8 m vertical when at your feet). | 2 |
 | Movement | **Between FMF2 and DOOM** (NEFER): run 10.5 m/s, no sprint, jump 1.6 m, strong air control (70%), double jump off, momentum kept out of grapple and satchel jumps. Faster than FMF2 on the ground, DOOM-like in the air. | 2 |
 | Difficulty | **Default tuned to a sweet spot between medium and hard** (NEFER): every hit avoidable with a readable tell, arenas cleared on the first or second try by a competent FPS player. Playtests tune toward it. | all |
 | Gore | **Yes** (NEFER): comic-book gore drawn in the art style: ink-splat blood decals, gibs on big kills (Rage shot, close volley, satchel), enemies break apart at destroyed weakpoints. A gore toggle in options. | 3 |
@@ -89,25 +93,57 @@ Density rules:
 | Damage numbers | **Like Fortnite** (NEFER): every hit shows the damage dealt as a number popping from the hit point. Weakpoint hits are bigger, amber (the weakpoint colour) and punchier; Rage-shot hits are huge. Rapid hits on one enemy (assault rifle, volley pellets) merge into one rising number instead of a cloud. Comic-lettering style. Toggle and size in options. | 1 |
 | Balance | **Agents test and balance continuously** (NEFER): measurable targets, telemetry, bot runs and balance passes in `design/BALANCE.md`. Numbers change freely toward the targets; rules change only by council or NEFER. | all |
 
-## Enemies _(council: D-001, brief in `design/decisions/D-001-enemy-roster/`)_
-Placeholder until D-001 is voted: the orchestrator's first guess, used only for greybox tests. Fixed by NEFER: 2 melee fodder (Jackal Claw + a variation), 1 brute (centaur gunner), 2 AI-made enemies.
-| Enemy | Role in a fight | Behaviour | Weakpoint | Best mode |
-|---|---|---|---|---|
-| Jackal Claw (fodder A) | Swarm pressure | 60 HP. Rushes in groups of 4–8, 2-hit claw combo (parryable). | Head (mask) | Assault rifle |
-| Jackal variant (fodder B) | Flanker | 40 HP, faster; circles, then **leaps** at the player (parryable, long tell). Same model, different silhouette parts and colours. | Head | Volley gun up close, pistol mid-air |
-| Brute (centaur gunner) | Anchor / ranged threat | 600 HP, slow. Fires a 3-shot burst (one shot in each burst is parryable), stomps when the player is close. Appears 1–2 per arena. | Back fuel tank + head | Pistol on weakpoints; Rage shot |
-| AI enemy 1 | _(proposed: ranged, e.g. flyer or sniper)_ | | | |
-| AI enemy 2 | _(proposed: ranged or support, e.g. shielder/summoner)_ | | | |
+### Parry / melee (D-002)
+- **The swing starts on the press.** The parry window is its first 0.15 s; the melee hit connects at 0.12 s, so melee never waits to find out whether you parried. A hit that reaches you up to 0.05 s before the press can still be parried (it is held that long).
+- **Parryable:** only attacks with the **cyan flash plus a chime** on the limb or projectile, arriving within the front 150°. No cyan means move.
+- **Success:** no damage, no recovery (press again at once, so the Claw's 2-swipe is two parries; swipes must be ≥ 0.2 s apart), 0.08 s hit-stop, clang, +8 Rage, and **the current mode's magazine refills from reserve**.
+  - Melee or leap: attacker staggers 1.5 s (Brute 1.0 s) and its weakpoints take a further ×1.5.
+  - Projectile: reflected into the shooter's weakpoint (a harpoon kills a Kite).
+- **Parry kill** (an enemy dies while parry-staggered or to its own reflected shot): **drops a satchel**, at most once every 15 s.
+- **Miss:** a 20-damage swing that briefly staggers fodder, then **0.5 s** before you can press again. The swing never interrupts a cyan attack, so a slightly early press can't cancel the very attack you meant to parry.
 
-## Weapons and tools _(council: D-002)_
-Ammo is **per mode** so switching is forced by resources as well as enemies.
-| Item | What it's for | Key numbers |
+### Grapple, Sekiro-style (D-002)
+- **Target:** placed points only, within 25 m, in line of sight, nearest the crosshair inside a 12° cone (18° on gamepad). Highlight as in the `grapple-point` contract.
+- **Travel:** an arc lasting 0.25–0.65 s by distance. You arrive moving forward (about 14 m/s) with a small hop.
+- **Release:** `jump` after the first 0.15 s lets go early and keeps your velocity plus 5 m/s upward, to sail over the line.
+- **Cooldown:** none between different points; **the same point locks for 2 s**.
+- **Mid-air:** yes, and it re-arms the Rage dash. While pulled you can shoot, switch, reload, parry and detonate; dashing cuts the rope.
+- **Can't:** grab enemies, pickups or bare walls; go through geometry; make you invulnerable.
+
+### Satchel charge (D-002)
+| Rule | Value |
+|---|---|
+| Carry | Max 3, start each level with 2 (from L3) |
+| Sources | A satchel pickup at the arena edge that returns 20 s after being taken; parry kills |
+| Use | Throw (sticks to surfaces and enemies); press again to detonate, **in flight too**. One live at a time; 0.8 s before the next throw |
+| Damage | 80 in 5 m: clears fodder, scratches a Brute. Never a weakpoint hit, so no Rage. Herald cables apply |
+| Push | Fodder is thrown about 6 m and downed 1 s; Pouncers drop out of leaps; the Brute doesn't move |
+| Blast jump | No self-damage. About 8 m up at your feet, 3 m at the edge of the blast; adds to horizontal speed and cancels falling speed, so a second charge works mid-air |
+
+## Enemies _(decided by council D-001, `design/decisions/D-001-enemy-roster/result.md`, pending NEFER ok)_
+Proposal A won (77.3 / 100) with passed amendment `A-1` (Scrap Kite debuts in Level 2 Arena 2, Herald debuts in Level 4 Arena 1).
+
+**Shared combat rules:** Amber `#ffb21f` = weakpoint; Cyan `#36f0ff` flash on attacking limb or projectile = parryable (no cyan = move). Attack tokens: max 2 melee and 1 ranged attack active at once; nothing starts an attack from off-screen. Every enemy type has a distinct looping audio cue.
+
+| Enemy | Debut & role | Behaviour & attacks | Weakpoint | Primary counter |
+|---|---|---|---|---|
+| **Jackal Claw** (fodder A) | L1 · Swarm pressure | ~60 HP. Packs of 4–8 rush in and form a half-ring. 2-swipe claw combo (~0.5 s cyan tell, each swipe parryable). | **Mask** (×2.5; mask kill pops mask & gibs head) | Assault rifle sweep at mask height; satchel / Rage Burst for pack clear |
+| **Jackal Pouncer** (fodder B) | L2 · Interrupter | ~40 HP. Same rig/skeleton as Claw; slim indigo-violet silhouette with two tall upright back pressure bottles, no mane. 2–3 circle at 8–12 m, crouch (~0.7 s rising whistle + cyan tell), then leap (parryable → 1.5 s stagger). | **Back pressure bottles** — hit while crouching/airborne bursts bottle: corkscrews & explodes (3 m, damages enemies only) | Parry leap or pistol bottles mid-air (volley gun from L3) |
+| **Brute** (centaur gunner) | L3 Arena 2 · Heavy anchor | ~1200 HP, slow; 1 per arena (2 in L5). Attacks: gatling sweep (~1 s white-hot spin-up, not parryable), close barrel backhand (cyan, parryable), close/rear stomp (~0.8 s ground ring), **Charge** after drum breaks (wall hit stuns 2 s exposing rear tank). | **Shoulder feed drum** (~400 WP dmg permanently breaks gatling → Charge; stump stays ×2.5) + **Rear tank** (~300 WP dmg detonates for ~25% HP + 3 s stagger; stays ×2.5) | Pistol drum at range; grapple/blast-jump over to volley rear tank; Rage shot breaks either outright |
+| **Scrap Kite** (AI-made 1) | L2 Arena 2 _(A-1)_ · Air threat | ~150 HP. ~2.5 m rigid-hinged junk carrion bird (dark ragged sails, bone ribs, rust joints — no skinning/cloth sim). 1–3 orbit 6–12 m high (ceiling-clamped in L5). Stops & throws harpoon (~0.9 s wings wide + winch ratchet + cyan glow, slow flight — **parry reflects into core**). | **Slung lift core** underneath — destroying drops & crashes Kite, damaging enemies below | Pistol, reflected harpoon, grapple/blast-jump up, Rage shot one-shots |
+| **Herald** (AI-made 2) | L4 Arena 1 _(A-1)_ · Force multiplier | ~220 HP. ~3.5 m tall gaunt preacher on piston stilts (rigid segments, stiff bone-white tarpaulin, crown of 4–5 loudspeaker horns). Max 1 alive, stays behind line. **Cables up to 3 ground enemies within 15 m: cabled allies take 25% body/blast damage, full weakpoint damage** (cannot cable Kites). Close horn blast (<4 m, ~0.7 s dust ring, knockback + light dmg, not parryable). | **Horn crown** (~150 WP dmg breaks all cables permanently + 1 s feedback stagger on cabled allies) | Shoot weakpoints through cables, or grapple/blast-jump over the line to volley/pistol crown; Rage Burst snaps cables for 4 s |
+
+## Weapons and tools _(decided by council D-002)_
+| Mode | Job | Starting rules |
 |---|---|---|
-| Multi-F: pistol | Precise weakpoint shots, never runs dry | 30 dmg, 3 shots/s, 12-round mag, **infinite reserve**, 1.0 s reload |
-| Multi-F: assault rifle | Crowds of fodder | 12 dmg, 10 shots/s, 40-round mag, 200 max reserve, 1.6 s reload, slight spread |
-| Multi-F: volley gun | Close-range burst | 8 pellets × 14 dmg, 1.2 shots/s, 6-shell tube, 36 max reserve |
-| Mode switch | Transform animation | 0.35 s, cancels reload |
-| Satchel charge | Movement + crowd control | see Mechanics |
+| Pistol | Weakpoints at any range: drum, bottles, horns, lift core | 30 dmg, 3/s, 12-round mag, infinite reserve, no spread, no falloff |
+| Assault rifle | Sweeping packs at mask height | 12 dmg, 10/s, 40 + 160; full damage to 15 m, falling to half at 30 m |
+| Volley | Close burst, rear tanks | 8 × 14, 1.2/s, 6 + 24; full to 8 m, falling to a quarter at 15 m |
+
+- **Ammo is per mode.** Edge pickups, plus: **a pistol weakpoint kill drops ammo for whichever of rifle or volley is emptier** (+20 rounds or +4 shells).
+- **Switching:** 0.35 s transform. Each mode keeps its own fire cooldown, so swapping can't skip the volley's pump.
+- **Stowed reload:** 2 s after being put away, a mode's magazine is full (reserve permitting). Switching mid-reload loses nothing in the long run, and rotating beats standing in a reload.
+- Unchanged from before D-002: pistol reload 1.0 s, assault rifle reload 1.6 s with slight spread.
 
 ## Levels _(council: D-003, `design/decisions/D-003-level-structure/`)_
 **Meaningful level design** (NEFER): every space has a job, every level tells the world's story through its spaces, the journey leads toward the wreck, every arena has its own identity, layouts serve the mechanics, navigation reads without UI, secrets mean something. The table below is a placeholder until D-003.
@@ -116,9 +152,9 @@ Arena fights in the FMF2 / DOOM style. One level per moodboard zone, 1–2 arena
 | Level | What it teaches or tests | Arenas | Key moments |
 |---|---|---|---|
 | 1 Abandoned Outskirts | Shooting, weakpoints, fodder A, pistol + AR | 2 | _(story)_ |
-| 2 Outpost 1 (junkyard) | Grapple, parry, fodder B | 2 | |
+| 2 Outpost 1 (junkyard) | Grapple, parry, Pouncer, Scrap Kite (A2, D-001 A-1) | 2 | |
 | 3 The Street | Volley gun, satchel, first Brute | 2 | |
-| 4 Outpost 2 (military) | The big mixed fight, AI enemies | 2 | |
+| 4 Outpost 2 (military) | The big mixed fight, Herald (A1, D-001 A-1) | 2 | |
 | 5 Inside the Factory | Everything; finale | 1 + **final boss** | |
 
 ## Progression
@@ -156,4 +192,4 @@ Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
 - Story, pitch, the player (NEFER, coming).
 - Enemy roster incl. the 2 AI-made enemies: council D-001. Still open for NEFER: which AI tool the team uses to make them.
 - Final boss: **the wreck waking up** (NEFER). How the fight works: council D-004 (`design/decisions/D-004-final-boss/`).
-- Not answered yet (defaults in use): camera feel, death/restart rule, Rage special ability (D-002), between-arena exploration, tone, how the story is told, accessibility.
+- Not answered yet (defaults in use): camera feel, death/restart rule, between-arena exploration, tone, how the story is told, accessibility.

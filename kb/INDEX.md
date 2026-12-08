@@ -23,6 +23,7 @@ Read this index, then only the entries your task needs. Your lane file (`swarm/l
 | [godot-rules](guides/godot-rules.md) | Any task that touches GDScript, scenes or shaders. |
 | [proof-capture](guides/proof-capture.md) | Every task: how to make and attach the proof image your PR needs. |
 | [headless-tests](guides/headless-tests.md) | A "Done when" line a machine can check. |
+| [balance-runs](guides/balance-runs.md) | Running headless bot balance playthroughs (`agent-tools.mjs botrun`), reading telemetry JSON, and checking `design/BALANCE.md` targets. |
 | [image-generation](guides/image-generation.md) | Any `tool:imagegen` task: concept art, reference sheets, textures, UI art with Nano Banana; the rules (never as proof, recipe files, art bible first). |
 | [blender-to-godot](guides/blender-to-godot.md) | Any art task, or wiring an art asset into the game. |
 | [art-bible](art-bible.md) | **Every visual task** (art, levels, ui, feel): the look we're building toward. |
@@ -34,6 +35,8 @@ Notes in `research/`, one per `type:research` task, named `<issue-number>-<topic
 |---|---|
 | [10-comic-shader](research/10-comic-shader.md) | Best comic-book shading references and Godot 4.6 Forward+ implementation plan (outlines, 3-band lighting, halftones, art-bible starting values, risks) |
 | [32-enemy-roster](research/32-enemy-roster.md) | How arena shooters build enemy rosters (pointer to the D-001 research) and which sites refuse automated reading |
+| [106-combat-rules](research/106-combat-rules.md) | How fast arena FPS games structure combat rules, resource loops, parry, grapple, blast-jumping, Rage modes, and weapon switching (pointer to D-002 research) |
+| [108-level-structure](research/108-level-structure.md) | How compact movement-shooter campaigns structure levels, arena pacing, verticality, sightlines, lock-ins, and navigation (pointer to D-003 research) |
 
 ## Skills — procedures you run (in `.claude/skills/`)
 | Skill | Use it for |

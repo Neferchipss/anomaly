@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://combat/parryable_projectile.gd" id="1_bolt"]
+[ext_resource type="Script" path="res://combat/parryable_attack.gd" id="2_attack"]
+[ext_resource type="Script" path="res://enemies/base/parry_tell.gd" id="3_tell"]
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.2, 0.17, 0.17, 1)
+
+[sub_resource type="SphereMesh" id="ball"]
+material = SubResource("iron")
+radius = 0.14
+height = 0.28
+
+[node name="ParryBolt" type="Node3D"]
+script = ExtResource("1_bolt")
+
+[node name="Attack" type="Node" parent="."]
+script = ExtResource("2_attack")
+kind = 1
+damage = 15.0
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("ball")
+
+[node name="ParryTell" type="Node3D" parent="."]
+script = ExtResource("3_tell")
+glint_size_m = 0.6

@@ -1,0 +1,348 @@
+class_name BotTelemetry
+extends RefCounted
+## Records headless bot-run combat telemetry strictly from the `Events` autoload
+## and writes the summary report to `user://telemetry/<run>.json`.
+
+const SCHEMA_VERSION := 1
+const TELEMETRY_DIR := "user://telemetry"
+const DEFAULT_MODES: Array[String] = ["pistol", "rifle", "volley"]
+
+var run_id: String = ""
+var scene_path: String = ""
+var arena_id: String = ""
+var config: Dictionary = {}
+
+var _connected: bool = false
+var _elapsed_s: float = 0.0
+var _arena_start_s: float = -1.0
+var _arena_clear_s: float = -1.0
+var _arena_cleared: bool = false
+var _current_wave: int = 0
+var _wave_start_s: Dictionary = {} # wave (int) -> start time (float)
+var _wave_clear_times_s: Dictionary = {} # str(wave) -> duration (float)
+var _wave_clear_times_list_s: Array[float] = []
+var _waves_started: int = 0
+
+var _damage_dealt: float = 0.0
+var _damage_taken: float = 0.0
+var _shots_fired: int = 0
+var _pellets_fired: int = 0
+var _hits_landed: int = 0
+var _damage_hits_landed: int = 0
+var _weakpoint_hits: int = 0
+var _enemies_killed: int = 0
+var _weakpoint_kills: int = 0
+var _deaths: int = 0
+var _reloads: int = 0
+var _mode_switches: int = 0
+
+var _current_mode: StringName = &"pistol"
+var _has_mode_announced: bool = false
+var _ammo_used_per_mode: Dictionary = {}
+var _shots_fired_per_mode: Dictionary = {}
+var _kills_per_mode: Dictionary = {}
+
+var _last_rage: float = 0.0
+var _has_rage_sample: bool = false
+var _rage_gained: float = 0.0
+var _rage_peak: float = 0.0
+var _rage_activations: int = 0
+
+
+func _init() -> void:
+	reset()
+
+
+func reset() -> void:
+	_elapsed_s = 0.0
+	_arena_start_s = -1.0
+	_arena_clear_s = -1.0
+	_arena_cleared = false
+	_current_wave = 0
+	_wave_start_s.clear()
+	_wave_clear_times_s.clear()
+	_wave_clear_times_list_s.clear()
+	_waves_started = 0
+
+	_damage_dealt = 0.0
+	_damage_taken = 0.0
+	_shots_fired = 0
+	_pellets_fired = 0
+	_hits_landed = 0
+	_damage_hits_landed = 0
+	_weakpoint_hits = 0
+	_enemies_killed = 0
+	_weakpoint_kills = 0
+	_deaths = 0
+	_reloads = 0
+	_mode_switches = 0
+
+	_current_mode = &"pistol"
+	_has_mode_announced = false
+	_ammo_used_per_mode = _empty_mode_counts()
+	_shots_fired_per_mode = _empty_mode_counts()
+	_kills_per_mode = _empty_mode_counts()
+
+	_last_rage = 0.0
+	_has_rage_sample = false
+	_rage_gained = 0.0
+	_rage_peak = 0.0
+	_rage_activations = 0
+
+
+func connect_events() -> void:
+	if _connected:
+		return
+	_connected = true
+	Events.arena_started.connect(_on_arena_started)
+	Events.arena_cleared.connect(_on_arena_cleared)
+	Events.wave_started.connect(_on_wave_started)
+	Events.weapon_fired.connect(_on_weapon_fired)
+	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
+	Events.hit_landed.connect(_on_hit_landed)
+	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.player_damaged.connect(_on_player_damaged)
+	Events.player_died.connect(_on_player_died)
+	Events.rage_changed.connect(_on_rage_changed)
+	Events.rage_activated.connect(_on_rage_activated)
+
+
+func disconnect_events() -> void:
+	if not _connected:
+		return
+	_connected = false
+	if Events.arena_started.is_connected(_on_arena_started):
+		Events.arena_started.disconnect(_on_arena_started)
+	if Events.arena_cleared.is_connected(_on_arena_cleared):
+		Events.arena_cleared.disconnect(_on_arena_cleared)
+	if Events.wave_started.is_connected(_on_wave_started):
+		Events.wave_started.disconnect(_on_wave_started)
+	if Events.weapon_fired.is_connected(_on_weapon_fired):
+		Events.weapon_fired.disconnect(_on_weapon_fired)
+	if Events.weapon_mode_changed.is_connected(_on_weapon_mode_changed):
+		Events.weapon_mode_changed.disconnect(_on_weapon_mode_changed)
+	if Events.hit_landed.is_connected(_on_hit_landed):
+		Events.hit_landed.disconnect(_on_hit_landed)
+	if Events.enemy_killed.is_connected(_on_enemy_killed):
+		Events.enemy_killed.disconnect(_on_enemy_killed)
+	if Events.player_damaged.is_connected(_on_player_damaged):
+		Events.player_damaged.disconnect(_on_player_damaged)
+	if Events.player_died.is_connected(_on_player_died):
+		Events.player_died.disconnect(_on_player_died)
+	if Events.rage_changed.is_connected(_on_rage_changed):
+		Events.rage_changed.disconnect(_on_rage_changed)
+	if Events.rage_activated.is_connected(_on_rage_activated):
+		Events.rage_activated.disconnect(_on_rage_activated)
+
+
+func set_elapsed(seconds: float) -> void:
+	_elapsed_s = maxf(seconds, _elapsed_s)
+
+
+func record_reload() -> void:
+	_reloads += 1
+
+
+func is_arena_cleared() -> bool:
+	return _arena_cleared
+
+
+func to_dictionary(completed: bool = true) -> Dictionary:
+	var accuracy: float = 0.0
+	if _pellets_fired > 0:
+		accuracy = clampf(float(_damage_hits_landed) / float(_pellets_fired), 0.0, 1.0)
+	var weakpoint_rate: float = 0.0
+	if _damage_hits_landed > 0:
+		weakpoint_rate = clampf(float(_weakpoint_hits) / float(_damage_hits_landed), 0.0, 1.0)
+
+	var arena_duration: float = 0.0
+	if _arena_start_s >= 0.0:
+		var end_s: float = _arena_clear_s if _arena_clear_s >= 0.0 else _elapsed_s
+		arena_duration = maxf(0.0, end_s - _arena_start_s)
+
+	return {
+		"schema_version": SCHEMA_VERSION,
+		"run_id": run_id,
+		"timestamp_utc": Time.get_datetime_string_from_system(true) + "Z",
+		"scene": scene_path,
+		"arena_id": arena_id,
+		"config": config.duplicate(true),
+		"completed": completed,
+		"arena_cleared": _arena_cleared,
+		"duration_s": _round3(_elapsed_s),
+		"arena_duration_s": _round3(arena_duration),
+		"waves_started": _waves_started,
+		"waves_cleared": _wave_clear_times_list_s.size(),
+		"wave_clear_times_s": _wave_clear_times_s.duplicate(true),
+		"wave_clear_times_list_s": _wave_clear_times_list_s.duplicate(),
+		"damage_dealt": _round3(_damage_dealt),
+		"damage_taken": _round3(_damage_taken),
+		"shots_fired": _shots_fired,
+		"shots_fired_per_mode": _shots_fired_per_mode.duplicate(true),
+		"pellets_fired": _pellets_fired,
+		"hits_landed": _hits_landed,
+		"damage_hits_landed": _damage_hits_landed,
+		"weakpoint_hits": _weakpoint_hits,
+		"accuracy": _round4(accuracy),
+		"weakpoint_hit_rate": _round4(weakpoint_rate),
+		"enemies_killed": _enemies_killed,
+		"weakpoint_kills": _weakpoint_kills,
+		"kills_per_mode": _kills_per_mode.duplicate(true),
+		"deaths": _deaths,
+		"ammo_used_per_mode": _ammo_used_per_mode.duplicate(true),
+		"reloads": _reloads,
+		"mode_switches": _mode_switches,
+		"rage_gained": _round3(_rage_gained),
+		"rage_peak": _round3(_rage_peak),
+		"rage_activations": _rage_activations,
+	}
+
+
+func write_json(output_path: String = "", completed: bool = true) -> Dictionary:
+	var resolved_path: String = output_path
+	if resolved_path.is_empty():
+		var safe_id: String = run_id if not run_id.is_empty() else "run_%d" % Time.get_unix_time_from_system()
+		resolved_path = TELEMETRY_DIR.path_join("%s.json" % safe_id)
+
+	var abs_path: String = ProjectSettings.globalize_path(resolved_path)
+	var dir_err: Error = DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
+	if dir_err != OK:
+		push_error("[bot_telemetry] failed to create directory %s (err=%d)" % [abs_path.get_base_dir(), dir_err])
+		return {"ok": false, "error": dir_err, "user_path": resolved_path, "abs_path": abs_path, "data": {}}
+
+	var payload: Dictionary = to_dictionary(completed)
+	var file: FileAccess = FileAccess.open(resolved_path, FileAccess.WRITE)
+	if file == null:
+		var open_err: Error = FileAccess.get_open_error()
+		push_error("[bot_telemetry] failed to open %s (err=%d)" % [resolved_path, open_err])
+		return {"ok": false, "error": open_err, "user_path": resolved_path, "abs_path": abs_path, "data": payload}
+
+	file.store_string(JSON.stringify(payload, "\t") + "\n")
+	file.close()
+	return {"ok": true, "error": OK, "user_path": resolved_path, "abs_path": abs_path, "data": payload}
+
+
+func _empty_mode_counts() -> Dictionary:
+	var d: Dictionary = {}
+	for mode_name: String in DEFAULT_MODES:
+		d[mode_name] = 0
+	return d
+
+
+func _pellets_for_mode(mode: StringName) -> int:
+	if Tune.data != null:
+		var count: Variant = Tune.data.get("%s_pellets" % String(mode))
+		if count != null:
+			return maxi(int(count), 1)
+	return 1
+
+
+func _close_active_wave() -> void:
+	if _current_wave <= 0:
+		return
+	var key: String = str(_current_wave)
+	if _wave_clear_times_s.has(key):
+		return
+	var start_s: float = float(_wave_start_s.get(_current_wave, _elapsed_s))
+	var dt: float = _round3(maxf(0.0, _elapsed_s - start_s))
+	_wave_clear_times_s[key] = dt
+	_wave_clear_times_list_s.append(dt)
+
+
+func _round3(v: float) -> float:
+	return snappedf(v, 0.001)
+
+
+func _round4(v: float) -> float:
+	return snappedf(v, 0.0001)
+
+
+func _on_arena_started(id: StringName) -> void:
+	if arena_id.is_empty():
+		arena_id = String(id)
+	if _arena_start_s < 0.0:
+		_arena_start_s = _elapsed_s
+
+
+func _on_arena_cleared(id: StringName) -> void:
+	if arena_id.is_empty():
+		arena_id = String(id)
+	_close_active_wave()
+	_arena_cleared = true
+	_arena_clear_s = _elapsed_s
+
+
+func _on_wave_started(id: StringName, wave: int) -> void:
+	if arena_id.is_empty():
+		arena_id = String(id)
+	if _arena_start_s < 0.0:
+		_arena_start_s = _elapsed_s
+	if _current_wave > 0 and wave != _current_wave:
+		_close_active_wave()
+	_current_wave = wave
+	_wave_start_s[wave] = _elapsed_s
+	_waves_started = maxi(_waves_started, wave)
+
+
+func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -> void:
+	var key: String = String(mode)
+	_current_mode = mode
+	_shots_fired += 1
+	_pellets_fired += _pellets_for_mode(mode)
+	_shots_fired_per_mode[key] = int(_shots_fired_per_mode.get(key, 0)) + 1
+	_ammo_used_per_mode[key] = int(_ammo_used_per_mode.get(key, 0)) + 1
+
+
+func _on_weapon_mode_changed(mode: StringName) -> void:
+	if _has_mode_announced and mode != _current_mode:
+		_mode_switches += 1
+	_has_mode_announced = true
+	_current_mode = mode
+
+
+func _on_hit_landed(
+	_target: Node,
+	_point: Vector3,
+	_normal: Vector3,
+	damage: float,
+	is_weakpoint: bool,
+	_is_rage_shot: bool,
+) -> void:
+	_hits_landed += 1
+	if damage > 0.0:
+		_damage_hits_landed += 1
+		_damage_dealt += damage
+		if is_weakpoint:
+			_weakpoint_hits += 1
+
+
+func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
+	_enemies_killed += 1
+	if by_weakpoint:
+		_weakpoint_kills += 1
+	var key: String = String(_current_mode)
+	_kills_per_mode[key] = int(_kills_per_mode.get(key, 0)) + 1
+
+
+func _on_player_damaged(amount: float, _health_left: float, _source: Node) -> void:
+	if amount > 0.0:
+		_damage_taken += amount
+
+
+func _on_player_died() -> void:
+	_deaths += 1
+
+
+func _on_rage_changed(value: float) -> void:
+	if _has_rage_sample and value > _last_rage:
+		_rage_gained += (value - _last_rage)
+	elif not _has_rage_sample and value > 0.0:
+		_rage_gained += value
+	_has_rage_sample = true
+	_last_rage = value
+	if value > _rage_peak:
+		_rage_peak = value
+
+
+func _on_rage_activated() -> void:
+	_rage_activations += 1

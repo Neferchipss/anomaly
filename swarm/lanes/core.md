@@ -16,7 +16,8 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 | Tuning resource + autoload (`Tune`) | `game/core/tuning.gd`, `game/core/tuning.tres`, `game/autoload/tune.gd` | `class_name Tuning` (26 fields with `DESIGN.md` starting values), exposed as `Tune.data` |
 | Input map (KBM + gamepad) | `game/project.godot` (`[input]`) | All 22 actions from contract `input-actions` (#5) with bindings from `DESIGN.md` → Controls |
 | Headless test runner + suites | `game/tests/run_all.gd`, `test_boot.gd`, `test_core_plumbing.gd` | Recursively runs `game/tests/**/test_*.gd`, exits non-zero on failure |
-| Screenshot rig + proof specs | `game/tools/screenshot_rig.*`, `game/tools/plumbing_proof.*`, `game/tools/shots/` | Used by `node scripts/agent-tools.mjs capture` |
+| Screenshot & clip rigs + proof specs | `game/tools/screenshot_rig.*`, `game/tools/clip_rig.*`, `game/tools/plumbing_proof.*`, `game/tools/shots/` | Used by `node scripts/agent-tools.mjs capture` and `clip` |
+| Headless bot balance runner | `game/tools/bot/bot_runner.gd` + `.tscn`, `bot_telemetry.gd` | Drives a bot player through any arena headless, writes `user://telemetry/<run>.json`; invoked via `node scripts/agent-tools.mjs botrun` (see `kb/guides/balance-runs.md`) |
 | Web export preset | `game/export_presets.cfg` | Preset `"Web"`, `variant/thread_support=false` (GitHub Pages compatible) |
 
 ## Planned structure (milestone 1+)
@@ -42,3 +43,4 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 - On a fresh checkout without `.godot/global_script_class_cache.cfg` (e.g. CI running `--headless --script`), an autoload script typing a property directly with a custom `class_name` (e.g. `var data: Tuning`) fails to parse. Use `const TuningScript := preload("res://core/tuning.gd")` for the type annotation instead.
 - `game/project.godot` sets `renderer/rendering_method.web="gl_compatibility"` so desktop stays Forward+ while the Web export builds cleanly for GitHub Pages.
 - Gamepad `rage` binds both `JOY_BUTTON_LEFT_STICK` (L3) and `JOY_BUTTON_RIGHT_STICK` (R3) for UI prompt discovery, but Godot's `InputMap` ORs events in an action — M2 gameplay code must require both L3 and R3 held simultaneously when activating Rage from a gamepad.
+- Semi-auto Multi-F modes (`pistol`, `volley`) poll `Input.is_action_just_pressed(&"fire")` while `rifle` polls `Input.is_action_pressed(&"fire")`: scripted/bot input drivers must alternate release/press on semi-auto modes and release all pressed actions on teardown so later headless tests never inherit stuck inputs.

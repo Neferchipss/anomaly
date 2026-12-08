@@ -5,17 +5,20 @@
 //
 // Run from the worker's checkout. The runner writes .swarm/task.json (issue, branch, worker, model, repo) first.
 //   node scripts/agent-tools.mjs whoami       who am I, which task, which branch
+//   node scripts/agent-tools.mjs sync         fetch origin/main and merge it into your task branch (prints any conflict files)
 //   node scripts/agent-tools.mjs status       post/update the status comment from .swarm/status.md
 //   node scripts/agent-tools.mjs checkpoint   commit everything and push the task branch (message: .swarm/commit.txt, optional)
 //   node scripts/agent-tools.mjs test         run the headless Godot tests
-//   node scripts/agent-tools.mjs capture      render proof shots from game/tools/shots/task-<n>.json, upload them, print the URLs
+//   node scripts/agent-tools.mjs capture      render proof shots (and optional clips) from game/tools/shots/task-<n>.json, upload them, print the URLs
+//   node scripts/agent-tools.mjs clip         render animated proof clip(s) from game/tools/shots/clip-<n>.json or task-<n>.json, encode GIF/MP4, upload, print embed
 //   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "file": "...blend", "script": "...py" }
+//   node scripts/agent-tools.mjs botrun       run headless bot balance runs: botrun <scene> [--runs N] (or .swarm/botrun.json)
 //   node scripts/agent-tools.mjs submit       checkpoint + open/update the PR from .swarm/pr.md + set status:review
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
 //   node scripts/agent-tools.mjs infeasible   outcome:infeasible + status:blocked with .swarm/infeasible.md (swarm/GROWTH.md S1)
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
+import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
 
 const cwd = process.cwd();
 const sw = (f) => join(cwd, '.swarm', f);
@@ -24,8 +27,12 @@ const read = (f, required = true) => {
   return readFileSync(sw(f), 'utf8').trim();
 };
 function die(msg) { console.error(`agent-tools: ${msg}`); process.exit(1); }
-if (!existsSync(sw('task.json'))) die('no .swarm/task.json: run inside a worker checkout started by scripts/worker.mjs');
-const T = JSON.parse(readFileSync(sw('task.json'), 'utf8'));
+const cmd = process.argv[2];
+const needsTask = cmd !== 'botrun';
+if (needsTask && !existsSync(sw('task.json'))) die('no .swarm/task.json: run inside a worker checkout started by scripts/worker.mjs');
+const T = existsSync(sw('task.json'))
+  ? JSON.parse(readFileSync(sw('task.json'), 'utf8'))
+  : { worker: 'local', model: 'local', issue: 0, branch: '', title: '', repo: '' };
 const SIGN = `— ${T.worker} (${T.model})`;
 const run = (cmd, args, opts = {}) => {
   try { return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim(); } catch (e) {
@@ -45,9 +52,15 @@ function ensureBranch() {
 }
 function checkpoint(msg) {
   ensureBranch();
+  const unmerged = run('git', ['diff', '--name-only', '--diff-filter=U'], { allowFail: true });
+  if (unmerged) {
+    const unresolved = unmerged.split('\n').filter((f) => f && existsSync(join(cwd, f)) && /^<{7}\s/m.test(readFileSync(join(cwd, f), 'utf8')));
+    if (unresolved.length) die(`conflict markers still present in: ${unresolved.join(', ')}`);
+  }
   git('add', '-A'); // .swarm/ is git-ignored; naming it in a pathspec makes git refuse the whole add
   const staged = run('git', ['diff', '--cached', '--name-only'], { allowFail: true });
-  if (staged) git('commit', '-m', `${msg || read('commit.txt', false) || `#${T.issue} checkpoint`}\n\n${SIGN}`);
+  const merging = run('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { allowFail: true });
+  if (staged || merging) git('commit', '-m', `${msg || read('commit.txt', false) || `#${T.issue} checkpoint`}\n\n${SIGN}`);
   git('push', '-u', 'origin', T.branch);
   return staged ? staged.split('\n').length : 0;
 }
@@ -59,11 +72,325 @@ function statusComment() {
   else gh('issue', 'comment', String(T.issue), '--body', sign(body));
 }
 
-const cmd = process.argv[2];
+function resolveGodotBin() {
+  return process.platform === 'win32' && spawnSync('godot_console', ['--version'], { stdio: 'ignore' }).status === 0
+    ? 'godot_console'
+    : 'godot';
+}
+function normalizeScenePath(raw) {
+  let s = String(raw || '').trim().replace(/\\/g, '/');
+  if (!s) return '';
+  if (s.startsWith('res://')) return s;
+  s = s.replace(/^\.\//, '');
+  if (s.startsWith('game/')) s = s.slice('game/'.length);
+  return `res://${s.replace(/^\/+/, '')}`;
+}
+function parseBotrunConfig(argv) {
+  let cfg = {};
+  if (!argv.length) {
+    if (!existsSync(sw('botrun.json'))) die('usage: node scripts/agent-tools.mjs botrun <scene> [--runs N] (or write .swarm/botrun.json)');
+    cfg = JSON.parse(read('botrun.json'));
+  } else {
+    for (let i = 0; i < argv.length; i++) {
+      const a = argv[i];
+      if (!a.startsWith('--') && !cfg.scene) { cfg.scene = a; continue; }
+      const eq = a.indexOf('=');
+      const key = (eq > 0 ? a.slice(2, eq) : a.slice(2)).replace(/-/g, '_');
+      const val = eq > 0 ? a.slice(eq + 1) : argv[++i];
+      if (val === undefined) die(`botrun: missing value for ${a}`);
+      cfg[key] = val;
+    }
+  }
+  const scene = normalizeScenePath(cfg.scene);
+  if (!scene) die('botrun requires a scene path (e.g. res://levels/test/arena_demo.tscn)');
+  const runs = Math.max(1, parseInt(cfg.runs ?? 1, 10) || 1);
+  const duration = Math.max(1, Number(cfg.duration ?? 120) || 120);
+  const accuracy = Math.min(1, Math.max(0, cfg.accuracy !== undefined ? Number(cfg.accuracy) : 0.6));
+  const weakpoint = Math.min(1, Math.max(0, cfg.weakpoint !== undefined ? Number(cfg.weakpoint) : 0.35));
+  const reaction = Math.max(0, cfg.reaction !== undefined ? Number(cfg.reaction) : 0.25);
+  const timeScale = Math.min(8, Math.max(0.5, Number(cfg.time_scale ?? 1.0) || 1.0));
+  const seed = cfg.seed !== undefined ? (parseInt(cfg.seed, 10) || 1000) : (Date.now() % 1000000);
+  return { scene, runs, duration, accuracy, weakpoint, reaction, timeScale, seed };
+}
+function percentile(values, q) {
+  const nums = values.filter((v) => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b);
+  if (!nums.length) return null;
+  if (nums.length === 1) return nums[0];
+  const idx = (nums.length - 1) * q;
+  const lo = Math.floor(idx);
+  const hi = Math.ceil(idx);
+  return lo === hi ? nums[lo] : nums[lo] + (nums[hi] - nums[lo]) * (idx - lo);
+}
+function fmtVal(v, kind) {
+  if (v === null || v === undefined || !Number.isFinite(v)) return 'n/a';
+  if (kind === 'pct') return `${(v * 100).toFixed(1)}%`;
+  if (kind === 's') return `${v.toFixed(2)}s`;
+  if (kind === 'int') return `${v.toFixed(1)}`;
+  return `${v.toFixed(2)}`;
+}
+function runBotBalance(argv) {
+  const cfg = parseBotrunConfig(argv);
+  const relScene = cfg.scene.replace(/^res:\/\//, '');
+  if (!existsSync(join(cwd, 'game', relScene))) die(`botrun: scene not found at game/${relScene}`);
+  const godotBin = resolveGodotBin();
+  spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
+
+  const slug = relScene.split('/').pop().replace(/\.tscn$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  const results = [];
+  const files = [];
+  const timeoutMs = Math.max(60_000, Math.ceil((cfg.duration / Math.max(cfg.timeScale, 0.5) + 45) * 1000));
+
+  for (let i = 0; i < cfg.runs; i++) {
+    const runId = `${slug}_${stamp}_${String(i + 1).padStart(2, '0')}`;
+    const args = [
+      '--headless', '--path', 'game', 'res://tools/bot/bot_runner.tscn', '--',
+      `--scene=${cfg.scene}`,
+      `--duration=${cfg.duration}`,
+      `--accuracy=${cfg.accuracy}`,
+      `--weakpoint=${cfg.weakpoint}`,
+      `--reaction=${cfg.reaction}`,
+      `--run-id=${runId}`,
+      `--seed=${cfg.seed + i}`,
+      `--time-scale=${cfg.timeScale}`,
+      '--auto-quit=true',
+    ];
+    const res = spawnSync(godotBin, args, { cwd, encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'pipe'] });
+    const combined = `${res.stdout || ''}\n${res.stderr || ''}`;
+    if (res.error?.code === 'ETIMEDOUT' || res.signal) die(`botrun ${i + 1}/${cfg.runs} TIMED OUT after ${Math.round(timeoutMs / 1000)}s`);
+    const m = /\[bot_runner\]\s+RESULT_JSON_PATH=(.+)/.exec(combined);
+    if (!m) die(`botrun ${i + 1}/${cfg.runs} did not produce telemetry output (exit ${res.status}):\n${combined.trim().slice(-600)}`);
+    const jsonPath = m[1].trim();
+    if (!existsSync(jsonPath)) die(`botrun ${i + 1}/${cfg.runs} telemetry file missing: ${jsonPath}`);
+    const data = JSON.parse(readFileSync(jsonPath, 'utf8'));
+    results.push(data);
+    files.push(jsonPath);
+    console.log(
+      `run ${i + 1}/${cfg.runs}: cleared=${data.arena_cleared ? 'yes' : 'no'} duration=${Number(data.duration_s || 0).toFixed(2)}s `
+      + `dmg=${Number(data.damage_dealt || 0).toFixed(0)}/${Number(data.damage_taken || 0).toFixed(0)} `
+      + `acc=${(Number(data.accuracy || 0) * 100).toFixed(1)}% wp=${(Number(data.weakpoint_hit_rate || 0) * 100).toFixed(1)}% `
+      + `kills=${data.enemies_killed ?? 0} deaths=${data.deaths ?? 0} rage=${Number(data.rage_gained || 0).toFixed(1)}`
+    );
+  }
+
+  const clearedCount = results.filter((r) => r.arena_cleared).length;
+  const waveKeys = [...new Set(results.flatMap((r) => Object.keys(r.wave_clear_times_s || {})))].sort((a, b) => Number(a) - Number(b));
+  const modeKeys = [...new Set(['pistol', 'rifle', 'volley', ...results.flatMap((r) => Object.keys(r.ammo_used_per_mode || {}))])];
+
+  const rows = [
+    ['Run duration', results.map((r) => r.duration_s), 's'],
+    ['Arena duration', results.map((r) => r.arena_duration_s), 's'],
+    ...waveKeys.map((w) => [`Wave ${w} clear`, results.map((r) => r.wave_clear_times_s?.[w]).filter((v) => v !== undefined), 's']),
+    ['Damage dealt', results.map((r) => r.damage_dealt), 'num'],
+    ['Damage taken', results.map((r) => r.damage_taken), 'num'],
+    ['Accuracy', results.map((r) => r.accuracy), 'pct'],
+    ['Weakpoint hit rate', results.map((r) => r.weakpoint_hit_rate), 'pct'],
+    ['Enemies killed', results.map((r) => r.enemies_killed), 'int'],
+    ['Deaths', results.map((r) => r.deaths), 'int'],
+    ...modeKeys.map((m) => [`Ammo used (${m})`, results.map((r) => r.ammo_used_per_mode?.[m] ?? 0), 'int']),
+    ['Rage gained', results.map((r) => r.rage_gained), 'num'],
+    ['Rage activations', results.map((r) => r.rage_activations), 'int'],
+  ];
+
+  console.log('');
+  console.log(`=== Bot Balance Run Summary ===`);
+  console.log(`Scene: ${cfg.scene} | Runs: ${cfg.runs} | Cleared: ${clearedCount}/${cfg.runs} (${((clearedCount / cfg.runs) * 100).toFixed(0)}%)`);
+  console.log(`Config: duration<=${cfg.duration}s accuracy=${(cfg.accuracy * 100).toFixed(0)}% weakpoint=${(cfg.weakpoint * 100).toFixed(0)}% reaction=${cfg.reaction}s time_scale=${cfg.timeScale}x`);
+  console.log('');
+  console.log('| Metric | Median | p90 |');
+  console.log('|---|---:|---:|');
+  for (const [label, vals, kind] of rows) {
+    console.log(`| ${label} | ${fmtVal(percentile(vals, 0.5), kind)} | ${fmtVal(percentile(vals, 0.9), kind)} |`);
+  }
+  console.log('');
+  console.log(`Telemetry dir: ${dirname(files[0])} (${files.length} file${files.length === 1 ? '' : 's'})`);
+}
+
+const RIG_CLIP_KEYS = [
+  'orbit', 'position', 'end_position', 'look_at', 'end_look_at', 'rotation_deg', 'end_rotation_deg',
+  'spawn_scene', 'focus_path', 'focus_offset', 'focus_look_at_offset', 'input_hold', 'timeline', 'settle_frames',
+];
+const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+
+function ensureImportCache() {
+  if (!existsSync(join(cwd, 'game/.godot/global_script_class_cache.cfg'))) {
+    run('godot', ['--headless', '--path', 'game', '--import'], { allowFail: true });
+  }
+}
+
+function extractClips(rootSpec) {
+  const defaults = {};
+  for (const [k, v] of Object.entries(rootSpec)) {
+    if (k !== 'shots' && k !== 'clip' && k !== 'clips') defaults[k] = v;
+  }
+  if (Array.isArray(rootSpec.clips)) return rootSpec.clips.map((c) => ({ ...defaults, ...c }));
+  if (rootSpec.clip && typeof rootSpec.clip === 'object') return [{ ...defaults, ...rootSpec.clip }];
+  return [{ ...defaults }];
+}
+
+function resolveClipSpec() {
+  const clipFile = join(cwd, `game/tools/shots/clip-${T.issue}.json`);
+  if (existsSync(clipFile)) {
+    const root = JSON.parse(readFileSync(clipFile, 'utf8'));
+    const clips = extractClips(root);
+    if (!clips.length) die(`game/tools/shots/clip-${T.issue}.json has no clip entries`);
+    return { resSpec: `res://tools/shots/clip-${T.issue}.json`, clips };
+  }
+  const taskFile = join(cwd, `game/tools/shots/task-${T.issue}.json`);
+  if (existsSync(taskFile)) {
+    const root = JSON.parse(readFileSync(taskFile, 'utf8'));
+    if (root.clip || (Array.isArray(root.clips) && root.clips.length)) {
+      return { resSpec: `res://tools/shots/task-${T.issue}.json`, clips: extractClips(root) };
+    }
+  }
+  die(`write game/tools/shots/clip-${T.issue}.json (or add a "clip" / "clips" field to game/tools/shots/task-${T.issue}.json; format: kb/guides/proof-capture.md)`);
+}
+
+function encodeGif(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes }) {
+  const tiers = [
+    { w: even(width), fps, colors: 256, bayer: 5 },
+    { w: even(width), fps, colors: 128, bayer: 4 },
+    { w: even(Math.round(width * 0.8)), fps: Math.max(10, Math.min(fps, 12)), colors: 128, bayer: 3 },
+    { w: even(Math.min(width, 480)), fps: Math.max(8, Math.min(fps, 10)), colors: 96, bayer: 3 },
+  ];
+  let lastSize = 0;
+  let used = tiers[0];
+  for (const t of tiers) {
+    const vf = `fps=${t.fps},scale=${t.w}:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=${t.colors}:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=${t.bayer}:diff_mode=rectangle`;
+    const args = ['-y', '-hide_banner', '-loglevel', 'error'];
+    if (skipS) args.push('-ss', skipS);
+    args.push('-i', tmpAvi, '-t', String(durationS), '-vf', vf, '-loop', '0', outPath);
+    run('ffmpeg', args);
+    lastSize = statSync(outPath).size;
+    used = t;
+    if (lastSize <= maxBytes) break;
+  }
+  if (lastSize > maxBytes) {
+    die(`${outPath} is ${(lastSize / 1048576).toFixed(2)} MB (cap ${(maxBytes / 1048576).toFixed(2)} MB): shorten duration_s or lower width/fps`);
+  }
+  return { size: lastSize, width: used.w, fps: used.fps };
+}
+
+function encodeMp4(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes }) {
+  const tiers = [
+    { w: even(width), fps, crf: 23 },
+    { w: even(width), fps, crf: 28 },
+    { w: even(Math.round(width * 0.8)), fps: Math.min(fps, 24), crf: 28 },
+  ];
+  let lastSize = 0;
+  let used = tiers[0];
+  for (const t of tiers) {
+    const args = ['-y', '-hide_banner', '-loglevel', 'error'];
+    if (skipS) args.push('-ss', skipS);
+    args.push(
+      '-i', tmpAvi, '-t', String(durationS),
+      '-vf', `fps=${t.fps},scale=${t.w}:-2:flags=lanczos`,
+      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', String(t.crf),
+      '-movflags', '+faststart', '-an', outPath,
+    );
+    run('ffmpeg', args);
+    lastSize = statSync(outPath).size;
+    used = t;
+    if (lastSize <= maxBytes) break;
+  }
+  if (lastSize > maxBytes) {
+    die(`${outPath} is ${(lastSize / 1048576).toFixed(2)} MB (cap ${(maxBytes / 1048576).toFixed(2)} MB): shorten duration_s or lower width/fps`);
+  }
+  return { size: lastSize, width: used.w, fps: used.fps };
+}
+
+function runClips(resSpec, clips) {
+  ensureImportCache();
+  const outDir = join(cwd, 'game/proof_out');
+  mkdirSync(outDir, { recursive: true });
+
+  for (let i = 0; i < clips.length; i++) {
+    const c = clips[i];
+    if (!c.scene) die(`clip #${i} in ${resSpec} needs a "scene" (e.g. "res://levels/test/test_arena.tscn")`);
+    const format = String(c.format || 'gif').toLowerCase();
+    if (format !== 'gif' && format !== 'mp4') die(`unsupported clip format "${format}" (use "gif" or "mp4")`);
+
+    const rawName = String(c.name || (clips.length === 1 ? `task-${T.issue}-clip` : `task-${T.issue}-clip-${i + 1}`)).replace(/\.(gif|mp4|avi)$/i, '');
+    const safeName = (rawName.startsWith(`task-${T.issue}`) ? rawName : `task-${T.issue}-${rawName}`).replace(/[^a-zA-Z0-9._-]/g, '-');
+    const outFile = `${safeName}.${format}`;
+    const outPath = join(outDir, outFile);
+    const tmpAvi = join(outDir, `_clip_tmp_${safeName}.avi`);
+
+    const durationS = Math.max(0.2, Number(c.duration_s ?? 2.0));
+    const fps = Math.max(1, Number(c.fps ?? (format === 'mp4' ? 30 : 15)));
+    const captureFps = Math.max(fps, Number(c.capture_fps ?? 30));
+    const width = even(Number(c.width ?? (format === 'mp4' ? 960 : 640)));
+    const height = even(Number(c.height ?? Math.round((width * 9) / 16)));
+    const scaleUp = Math.min(2, 1280 / width, 720 / height);
+    const renderW = even(Number(c.render_width ?? Math.max(width, Math.round(width * scaleUp))));
+    const renderH = even(Number(c.render_height ?? Math.max(height, Math.round(height * scaleUp))));
+    const useRig = c.direct === true ? false : RIG_CLIP_KEYS.some((k) => c[k] !== undefined);
+    const settleFrames = Math.max(0, Number(c.settle_frames ?? (useRig ? 10 : Math.round(Number(c.skip_s || 0) * captureFps))));
+    const recordFrames = Math.max(1, Math.round(durationS * captureFps));
+    const totalFrames = settleFrames + recordFrames;
+    const maxBytes = Math.round(Number(c.max_mb ?? 5.0) * 1024 * 1024);
+    const driver = String(c.rendering_driver || 'vulkan');
+
+    const godotArgs = [
+      '--path', 'game',
+      '--rendering-driver', driver,
+      '--resolution', `${renderW}x${renderH}`,
+      '--fixed-fps', String(captureFps),
+      '--write-movie', tmpAvi,
+      '--quit-after', String(useRig ? totalFrames + 4 : totalFrames),
+    ];
+    if (useRig) {
+      godotArgs.push('res://tools/clip_rig.tscn', '--', `--spec=${resSpec}`, `--clip=${i}`);
+    } else {
+      godotArgs.push(String(c.scene));
+      if (Array.isArray(c.args) && c.args.length) godotArgs.push('--', ...c.args.map(String));
+    }
+
+    rmSync(tmpAvi, { force: true });
+    try {
+      run('godot', godotArgs);
+      if (!existsSync(tmpAvi) || statSync(tmpAvi).size === 0) {
+        die(`godot --write-movie produced no frames at ${tmpAvi} (scene=${c.scene}, useRig=${useRig})`);
+      }
+      const skipS = settleFrames > 0 ? (settleFrames / captureFps).toFixed(4) : null;
+      const enc = format === 'mp4'
+        ? encodeMp4(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes })
+        : encodeGif(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes });
+      run('gh', ['release', 'upload', 'proofs', join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
+      const url = `https://github.com/${T.repo}/releases/download/proofs/${outFile}`;
+      const mb = (enc.size / 1048576).toFixed(2);
+      const embed = format === 'gif'
+        ? `![proof](${url})`
+        : `<video src="${url}" controls loop muted></video>`;
+      console.log(`${embed}   (local: game/proof_out/${outFile}, ${mb} MB, ${enc.width}px @ ${enc.fps} fps)`);
+    } finally {
+      rmSync(tmpAvi, { force: true });
+    }
+  }
+}
+
 switch (cmd) {
   case 'whoami':
     console.log(`${T.worker} running ${T.model}. Task #${T.issue}: ${T.title}. Branch ${T.branch}. Sign with: ${SIGN}`);
     break;
+  case 'sync': {
+    ensureBranch();
+    git('fetch', 'origin', 'main');
+    const r = spawnSync('git', ['merge', 'origin/main', '--no-edit'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = (r.stdout || '').trim();
+    const err = (r.stderr || '').trim();
+    if (r.status === 0) {
+      console.log(out || 'Synced with origin/main cleanly.');
+      break;
+    }
+    const conflicts = run('git', ['diff', '--name-only', '--diff-filter=U'], { allowFail: true });
+    if (conflicts) {
+      console.log('Merged origin/main with conflicts. Edit these files to remove conflict markers, then run test and checkpoint/submit:');
+      console.log(conflicts);
+      break;
+    }
+    die(`git merge origin/main failed:\n${out}\n${err}`.slice(0, 800));
+  }
   case 'status':
     statusComment(); console.log('status comment updated');
     break;
@@ -72,18 +399,40 @@ switch (cmd) {
     break;
   case 'test': {
     if (!existsSync(join(cwd, 'game/tests/run_all.gd'))) { console.log('no game/tests/run_all.gd yet: nothing to run'); break; }
-    const out = run('godot', ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { allowFail: true });
-    console.log(out ?? 'tests FAILED (see output above)');
+    const godotBin = resolveGodotBin();
+    // Register any new class_name scripts before running tests so fresh worktrees don't fail with parse errors.
+    spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 180_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = (res.stdout || '').trim();
+    const err = (res.stderr || '').trim();
+    if (out) console.log(out);
+    if (err) console.error(err);
+    if (res.error?.code === 'ETIMEDOUT' || res.signal) die('tests TIMED OUT after 180 s (check for unhandled await or infinite loop)');
+    if (res.status !== 0) die(`tests FAILED (exit ${res.status})`);
     break;
   }
   case 'capture': {
+    const specFile = join(cwd, `game/tools/shots/task-${T.issue}.json`);
     const spec = `res://tools/shots/task-${T.issue}.json`;
-    if (!existsSync(join(cwd, `game/tools/shots/task-${T.issue}.json`))) die(`write game/tools/shots/task-${T.issue}.json first (format: kb/guides/proof-capture.md)`);
-    run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', 'res://tools/screenshot_rig.tscn', '--', `--spec=${spec}`]);
-    const pngs = existsSync(join(cwd, 'game/proof_out')) ? readdirSync(join(cwd, 'game/proof_out')).filter((f) => f.startsWith(`task-${T.issue}-`) && f.endsWith('.png')) : [];
-    if (!pngs.length) die(`no game/proof_out/task-${T.issue}-*.png produced`);
-    for (const f of pngs) run('gh', ['release', 'upload', 'proofs', join('game/proof_out', f), '--clobber', '--repo', T.repo]);
-    for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/proofs/${f})   (local: game/proof_out/${f})`);
+    if (!existsSync(specFile)) die(`write game/tools/shots/task-${T.issue}.json first (format: kb/guides/proof-capture.md)`);
+    const parsed = JSON.parse(readFileSync(specFile, 'utf8'));
+    const hasShots = Array.isArray(parsed.shots) && parsed.shots.length > 0;
+    const hasClips = Boolean(parsed.clip || (Array.isArray(parsed.clips) && parsed.clips.length > 0));
+    if (!hasShots && !hasClips) die(`game/tools/shots/task-${T.issue}.json needs "shots" and/or "clip"/"clips"`);
+    if (hasShots) {
+      ensureImportCache();
+      run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', 'res://tools/screenshot_rig.tscn', '--', `--spec=${spec}`]);
+      const pngs = existsSync(join(cwd, 'game/proof_out')) ? readdirSync(join(cwd, 'game/proof_out')).filter((f) => f.startsWith(`task-${T.issue}-`) && f.endsWith('.png')) : [];
+      if (!pngs.length) die(`no game/proof_out/task-${T.issue}-*.png produced`);
+      for (const f of pngs) run('gh', ['release', 'upload', 'proofs', join('game/proof_out', f), '--clobber', '--repo', T.repo]);
+      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/proofs/${f})   (local: game/proof_out/${f})`);
+    }
+    if (hasClips) runClips(spec, extractClips(parsed));
+    break;
+  }
+  case 'clip': {
+    const { resSpec, clips } = resolveClipSpec();
+    runClips(resSpec, clips);
     break;
   }
   case 'blender': {
@@ -92,6 +441,9 @@ switch (cmd) {
     console.log(run('blender', ['-b', b.file, '--python', b.script]));
     break;
   }
+  case 'botrun':
+    runBotBalance(process.argv.slice(3));
+    break;
   case 'submit': {
     const pr = read('pr.md');
     if (!new RegExp(`close[sd]?\\s+#${T.issue}\\b`, 'i').test(pr)) die(`.swarm/pr.md must contain "Closes #${T.issue}" (use .github/pull_request_template.md)`);
@@ -115,5 +467,5 @@ switch (cmd) {
     break;
   }
   default:
-    die('commands: whoami, status, checkpoint, test, capture, blender, submit, block, infeasible');
+    die('commands: whoami, sync, status, checkpoint, test, capture, clip, blender, botrun, submit, block, infeasible');
 }

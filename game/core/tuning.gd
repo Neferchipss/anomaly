@@ -12,6 +12,8 @@ extends Resource
 @export_range(1.0, 100.0, 0.5) var player_gravity_mps2: float = 28.0
 ## Seconds from standing still to full speed on the ground, and back.
 @export_range(0.01, 1.0, 0.01) var player_accel_s: float = 0.08
+## Seconds for landing horizontal speed above `player_run_speed` to decay back to run speed.
+@export_range(0.01, 5.0, 0.05) var player_momentum_ground_decay_s: float = 0.35
 ## Degrees turned per pixel of mouse movement.
 @export_range(0.01, 1.0, 0.01) var player_mouse_sensitivity_deg: float = 0.12
 ## Degrees per second at full right-stick deflection.
@@ -19,6 +21,50 @@ extends Resource
 @export_range(45.0, 90.0, 1.0) var player_pitch_limit_deg: float = 89.0
 ## Vertical field of view; 68 is about 100 across on a 16:9 screen.
 @export_range(40.0, 100.0, 1.0) var player_fov_deg: float = 68.0
+
+## Seconds from dying to restarting at the checkpoint; the screen fades out over it.
+@export_range(0.1, 10.0, 0.1) var player_death_delay_s: float = 1.2
+@export_range(0.0, 5.0, 0.05) var player_respawn_fade_s: float = 0.4
+
+@export_group("Controller look")
+## Stick deflection ignored around the centre.
+@export_range(0.0, 0.9, 0.01) var look_stick_deadzone_inner: float = 0.15
+## Rim of the stick that already counts as full deflection.
+@export_range(0.0, 0.5, 0.01) var look_stick_deadzone_outer: float = 0.05
+@export_enum("Linear", "Exponential") var look_stick_curve: int = 1
+## Power applied to the deflection by the exponential curve.
+@export_range(1.0, 4.0, 0.1) var look_stick_exponent: float = 2.0
+## Stick or trigger travel that makes the gamepad the active device.
+@export_range(0.05, 1.0, 0.05) var look_device_axis_threshold: float = 0.3
+
+@export_group("Aim assist")
+## 0 turns it off, 1 is full slowdown and pull. Controllers only.
+@export_range(0.0, 1.0, 0.05) var aim_assist_strength: float = 0.5
+## Look speed multiplier over an enemy at full strength.
+@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown: float = 0.5
+@export_range(0.0, 30.0, 0.5) var aim_assist_cone_deg: float = 6.0
+## Pull toward a weakpoint, degrees per second at full strength.
+@export_range(0.0, 180.0, 1.0) var aim_assist_pull_deg_s: float = 30.0
+@export_range(1.0, 200.0, 1.0) var aim_assist_range_m: float = 40.0
+
+@export_group("Vibration")
+## Scales both presets; 0 turns vibration off.
+@export_range(0.0, 1.0, 0.05) var vibration_strength: float = 1.0
+## Presets: `low` is the heavy motor, `high` the light one.
+@export_range(0.0, 1.0, 0.05) var vibration_short_high: float = 0.4
+@export_range(0.0, 1.0, 0.05) var vibration_short_low: float = 0.0
+@export_range(0.01, 1.0, 0.01) var vibration_short_s: float = 0.07
+@export_range(0.0, 1.0, 0.05) var vibration_strong_high: float = 0.6
+@export_range(0.0, 1.0, 0.05) var vibration_strong_low: float = 1.0
+@export_range(0.01, 2.0, 0.01) var vibration_strong_s: float = 0.25
+
+@export_group("Pickups")
+@export_range(0.0, 1000.0, 1.0) var health_small_heal: float = 15.0
+@export_range(0.0, 1000.0, 1.0) var health_large_heal: float = 50.0
+
+@export_group("Dev")
+@export_range(0.0, 1000.0, 1.0) var dev_hazard_dps: float = 10.0
+@export_range(0.05, 5.0, 0.05) var dev_hazard_tick_s: float = 0.5
 
 @export_group("Pistol")
 @export_range(0.0, 1000.0, 0.5) var pistol_damage: float = 30.0
@@ -49,10 +95,291 @@ extends Resource
 @export_group("Combat")
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
+## Real seconds the game almost freezes on a weakpoint hit (0 turns it off).
+@export_range(0.0, 0.5, 0.005) var weakpoint_hitstop_s: float = 0.04
+## Game speed during that freeze.
+@export_range(0.01, 1.0, 0.01) var weakpoint_hitstop_time_scale: float = 0.05
+## Health of a Damageable that sets none of its own.
+@export_range(1.0, 100000.0, 1.0) var damageable_default_health: float = 100.0
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
 
-@export_group("UI")
+@export_group("Rage Overlay")
+## Fallback Rage value considered 100% full when `rage_max` is not present on Tuning.
+@export_range(1.0, 1000.0, 1.0) var rage_overlay_full_value: float = 100.0
+## Normalized Rage ratio (0..1) where the subtle ready edge pulse begins.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ready_threshold: float = 0.75
+## Peak intensity (0..1) of the subtle edge pulse when Rage reaches 100% ready (before activation).
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ready_intensity: float = 0.38
+## Heartbeat pulse frequency (Hz) while Rage is approaching or at 100% ready.
+@export_range(0.1, 10.0, 0.1) var rage_overlay_ready_pulse_hz: float = 1.9
+## Heartbeat pulse depth (0..1) applied to the ready rim.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ready_pulse_amp: float = 0.30
+## Sustained intensity (0..1.5) of the comic ink vignette and red border while Rage is active.
+@export_range(0.0, 1.5, 0.01) var rage_overlay_active_intensity: float = 1.0
+## Active Rage edge pulse frequency (Hz).
+@export_range(0.1, 15.0, 0.1) var rage_overlay_active_pulse_hz: float = 3.6
+## Active Rage pulse depth (0..1).
+@export_range(0.0, 1.0, 0.01) var rage_overlay_active_pulse_amp: float = 0.14
+## Extra explosive surge boost (0..1) triggered on `rage_activated`.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_burst_intensity: float = 0.85
+## Seconds for the active overlay to snap in on `rage_activated`.
+@export_range(0.01, 2.0, 0.01) var rage_overlay_activate_fade_s: float = 0.06
+## Seconds for the initial activation burst overshoot to settle into the sustained loop.
+@export_range(0.02, 2.0, 0.01) var rage_overlay_burst_decay_s: float = 0.24
+## Seconds for the overlay to drop cleanly on `rage_ended`.
+@export_range(0.01, 2.0, 0.01) var rage_overlay_deactivate_fade_s: float = 0.22
+## Seconds for the pre-ready edge pulse to smooth toward new `rage_changed` values.
+@export_range(0.01, 2.0, 0.01) var rage_overlay_ready_smooth_s: float = 0.14
+## Normalized inner radius (0..1 of half-screen) kept completely unobstructed around center aim.
+@export_range(0.35, 0.90, 0.01) var rage_overlay_safe_radius: float = 0.62
+## Radial speed-line intensity (0..1.5) while Rage is active.
+@export_range(0.0, 1.5, 0.01) var rage_overlay_speedline_intensity: float = 0.95
+## Comic stepped animation cadence (Hz) for radial speed lines.
+@export_range(1.0, 60.0, 1.0) var rage_overlay_speedline_cadence_hz: float = 15.0
+## Comic ink vignette strength (0..1) around the outer edges when Rage is active.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ink_strength: float = 0.88
+## Signal-red border strength (0..1) when Rage is active.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_red_strength: float = 0.95
+@export_group("Crosshair")
+## Comic ink outline thickness in 720p design pixels.
+@export_range(0.5, 6.0, 0.25) var crosshair_ink_width_px: float = 1.75
+## Time in seconds for weapon-fire bloom kick to settle back to rest.
+@export_range(0.02, 1.0, 0.01) var crosshair_bloom_decay_s: float = 0.14
+## Maximum stacked bloom offset in 720p design pixels.
+@export_range(2.0, 80.0, 0.5) var crosshair_bloom_max_px: float = 20.0
+## Subtle scale pop applied when switching weapon modes.
+@export_range(1.0, 2.0, 0.02) var crosshair_mode_pop_scale: float = 1.18
+## Seconds for the mode-switch scale pop to settle.
+@export_range(0.02, 0.5, 0.01) var crosshair_mode_pop_s: float = 0.10
+
+@export_range(1.0, 10.0, 0.1) var crosshair_pistol_dot_radius_px: float = 2.6
+@export_range(2.0, 30.0, 0.5) var crosshair_pistol_gap_px: float = 6.5
+@export_range(2.0, 24.0, 0.5) var crosshair_pistol_tick_length_px: float = 5.0
+@export_range(1.0, 8.0, 0.1) var crosshair_pistol_tick_thickness_px: float = 1.8
+@export_range(0.0, 30.0, 0.5) var crosshair_pistol_bloom_kick_px: float = 4.5
+
+@export_range(2.0, 30.0, 0.5) var crosshair_rifle_gap_px: float = 5.5
+@export_range(2.0, 30.0, 0.5) var crosshair_rifle_tick_length_px: float = 9.0
+@export_range(1.0, 8.0, 0.1) var crosshair_rifle_tick_thickness_px: float = 2.6
+@export_range(0.0, 30.0, 0.5) var crosshair_rifle_bloom_kick_px: float = 6.0
+
+@export_range(1.0, 8.0, 0.1) var crosshair_volley_dot_radius_px: float = 1.8
+@export_range(8.0, 60.0, 0.5) var crosshair_volley_gap_px: float = 20.0
+@export_range(8.0, 60.0, 0.5) var crosshair_volley_bracket_height_px: float = 24.0
+@export_range(2.0, 24.0, 0.5) var crosshair_volley_bracket_hook_px: float = 7.0
+@export_range(1.0, 8.0, 0.1) var crosshair_volley_bracket_thickness_px: float = 2.8
+@export_range(0.0, 40.0, 0.5) var crosshair_volley_bloom_kick_px: float = 13.0
+
+@export_range(2.0, 30.0, 0.5) var crosshair_hit_gap_px: float = 7.5
+@export_range(4.0, 32.0, 0.5) var crosshair_hit_length_px: float = 10.0
+@export_range(1.0, 10.0, 0.1) var crosshair_hit_thickness_px: float = 2.6
+@export_range(1.0, 2.0, 0.05) var crosshair_hit_punch_scale: float = 1.25
+@export_range(0.04, 1.0, 0.01) var crosshair_hit_duration_s: float = 0.14
+@export_range(1.0, 2.5, 0.05) var crosshair_weakpoint_scale: float = 1.35
+@export_range(0.04, 1.0, 0.01) var crosshair_weakpoint_duration_s: float = 0.20
+@export_range(1.0, 3.0, 0.05) var crosshair_kill_scale: float = 1.65
+@export_range(1.0, 2.5, 0.05) var crosshair_kill_punch_scale: float = 1.42
+@export_range(0.04, 1.0, 0.01) var crosshair_kill_duration_s: float = 0.26
+@export_group("Impact Feel")
+## Global accessibility intensity multiplier for camera recoil, explosion shake, and hit-stop (0 = off, 1 = default).
+@export_range(0.0, 2.0, 0.05) var impact_feel_intensity: float = 1.0
+
+@export_subgroup("Recoil Kick")
+@export_range(0.0, 15.0, 0.05) var recoil_pistol_pitch_deg: float = 1.6
+@export_range(0.0, 10.0, 0.05) var recoil_pistol_roll_deg: float = 0.45
+@export_range(10.0, 2000.0, 5.0) var recoil_pistol_stiffness: float = 625.0
+@export_range(1.0, 200.0, 1.0) var recoil_pistol_damping: float = 45.0
+
+@export_range(0.0, 15.0, 0.05) var recoil_rifle_pitch_deg: float = 0.75
+@export_range(0.0, 10.0, 0.05) var recoil_rifle_roll_deg: float = 0.35
+@export_range(10.0, 2000.0, 5.0) var recoil_rifle_stiffness: float = 784.0
+@export_range(1.0, 200.0, 1.0) var recoil_rifle_damping: float = 50.0
+
+@export_range(0.0, 20.0, 0.05) var recoil_volley_pitch_deg: float = 4.2
+@export_range(0.0, 15.0, 0.05) var recoil_volley_roll_deg: float = 1.8
+@export_range(10.0, 2000.0, 5.0) var recoil_volley_stiffness: float = 256.0
+@export_range(1.0, 200.0, 1.0) var recoil_volley_damping: float = 26.0
+@export_range(0.0, 1.0, 0.02) var recoil_volley_trauma: float = 0.22
+
+@export_range(1.0, 25.0, 0.5) var recoil_max_pitch_deg: float = 8.0
+@export_range(0.5, 15.0, 0.25) var recoil_max_roll_deg: float = 4.5
+
+@export_subgroup("Trauma Shake")
+@export_range(0.1, 10.0, 0.1) var shake_trauma_decay_per_s: float = 2.4
+@export_range(1.0, 4.0, 0.1) var shake_trauma_power: float = 2.0
+@export_range(1.0, 60.0, 1.0) var shake_noise_freq_hz: float = 24.0
+@export_range(0.0, 15.0, 0.1) var shake_max_pitch_deg: float = 2.8
+@export_range(0.0, 15.0, 0.1) var shake_max_yaw_deg: float = 2.0
+@export_range(0.0, 15.0, 0.1) var shake_max_roll_deg: float = 3.2
+@export_range(0.0, 0.5, 0.01) var shake_max_offset_m: float = 0.08
+@export_range(0.0, 1.0, 0.05) var shake_explosion_base_trauma: float = 0.95
+@export_range(1.0, 10.0, 0.1) var shake_explosion_range_mult: float = 3.5
+@export_range(1.0, 30.0, 0.5) var shake_explosion_min_range_m: float = 6.0
+@export_range(0.5, 4.0, 0.1) var shake_explosion_falloff_exp: float = 1.5
+@export_range(1.0, 100.0, 1.0) var shake_explosion_ref_force: float = 20.0
+@export_range(0.0, 2.0, 0.05) var shake_explosion_force_min_scale: float = 0.4
+@export_range(0.5, 4.0, 0.05) var shake_explosion_force_max_scale: float = 1.5
+@export_range(0.0, 1.0, 0.02) var shake_hit_weakpoint_trauma: float = 0.14
+@export_range(0.0, 1.0, 0.02) var shake_hit_rage_trauma: float = 0.20
+
+@export_subgroup("Hit-Stop")
+@export_range(0.0, 0.2, 0.005) var hitstop_weakpoint_kill_s: float = 0.035
+@export_range(0.0, 0.2, 0.005) var hitstop_rage_shot_s: float = 0.028
+@export_range(0.0, 0.2, 0.005) var hitstop_rage_weakpoint_s: float = 0.040
+@export_range(0.01, 1.0, 0.01) var hitstop_time_scale: float = 0.05
+@export_range(0.0, 1.0, 0.01) var hitstop_cooldown_s: float = 0.12
+## Shared melee attack-token cap (D-001): max simultaneous melee attackers.
+@export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
+## Stagger duration applied to a melee attacker when parried (DESIGN.md).
+@export_range(0.2, 5.0, 0.05) var parry_stagger_s: float = 1.5
+## Further weakpoint multiplier while a melee attacker is parry-staggered (D-002: ×1.5 on top of ×2.5).
+@export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 1.5
+
+@export_group("Jackal Claw")
+@export_range(10.0, 500.0, 1.0) var jackal_claw_max_health: float = 60.0
+## Slightly slower than `player_run_speed` (10.5 m/s) so packs pressure without becoming un-kiteable.
+@export_range(1.0, 25.0, 0.1) var jackal_claw_run_speed: float = 8.2
+@export_range(2.0, 80.0, 0.5) var jackal_claw_accel_mps2: float = 28.0
+@export_range(1.0, 100.0, 0.5) var jackal_claw_gravity_mps2: float = 28.0
+@export_range(1.0, 30.0, 0.5) var jackal_claw_turn_speed_rad: float = 10.0
+## Preferred half-ring standoff radius when a pack fans around the player.
+@export_range(1.0, 10.0, 0.1) var jackal_claw_ring_radius_m: float = 2.8
+## Half-angle of the front half-ring fan (±80 deg = 160 deg arc).
+@export_range(30.0, 120.0, 5.0) var jackal_claw_ring_half_arc_deg: float = 80.0
+## Minimum personal-space radius between packmates so they fan out instead of stacking.
+@export_range(0.5, 5.0, 0.1) var jackal_claw_separation_radius_m: float = 1.6
+@export_range(0.5, 20.0, 0.5) var jackal_claw_separation_weight: float = 4.5
+## Distance at which a token-holding Jackal Claw starts its 2-swipe combo.
+@export_range(1.0, 8.0, 0.1) var jackal_claw_attack_range_m: float = 3.2
+## Actual melee claw hit reach when a swipe strikes.
+@export_range(1.0, 6.0, 0.1) var jackal_claw_hit_reach_m: float = 2.7
+@export_range(1.0, 100.0, 1.0) var jackal_claw_swipe_damage: float = 12.0
+## Cyan (#36f0ff) parryable telegraph duration on each swipe of the 2-swipe combo.
+@export_range(0.15, 2.0, 0.05) var jackal_claw_swipe_tell_s: float = 0.5
+## Active claw strike duration per swipe.
+@export_range(0.03, 0.5, 0.01) var jackal_claw_swipe_active_s: float = 0.1
+## Brief gap between swipe 1 active finish and swipe 2 tell start.
+@export_range(0.05, 1.0, 0.01) var jackal_claw_combo_gap_s: float = 0.22
+## Post-combo recovery before chasing again.
+@export_range(0.1, 2.0, 0.05) var jackal_claw_recovery_s: float = 0.55
+## Cooldown before the same Jackal Claw may claim another melee token.
+@export_range(0.1, 5.0, 0.05) var jackal_claw_attack_cooldown_s: float = 0.85
+## Short forward step-in lunge speed during each active swipe.
+@export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
+
+@export_group("Enemies")
+## Fallback max health when an enemy scene leaves `max_health` at 0.
+@export_range(1.0, 10000.0, 1.0) var enemy_default_health: float = 60.0
+## D-001 shared attack token cap: max simultaneous melee attackers.
+@export_range(1, 16, 1) var enemy_attack_tokens_melee: int = 2
+## D-001 shared attack token cap: max simultaneous ranged attackers.
+@export_range(1, 16, 1) var enemy_attack_tokens_ranged: int = 1
+## D-001 rule: block enemies from starting attacks while off-screen.
+@export var enemy_attack_require_onscreen: bool = true
+## Safety timeout (seconds) before a stale held attack token is reclaimed.
+@export_range(0.5, 30.0, 0.1) var enemy_token_max_hold_s: float = 4.0
+## Default stagger duration (seconds) when parried or stunned.
+@export_range(0.1, 10.0, 0.05) var enemy_stagger_default_s: float = 1.5
+## Default extra weakpoint multiplier while staggered (`2.5 * 2.0 = 5.0x` total).
+@export_range(1.0, 5.0, 0.1) var enemy_stagger_weakpoint_mult: float = 2.0
+## Duration (seconds) of the amber `#ffb21f` weakpoint hit flash.
+@export_range(0.02, 1.0, 0.01) var enemy_weakpoint_flash_s: float = 0.14
+## Duration (seconds) of the body hit flash.
+@export_range(0.02, 1.0, 0.01) var enemy_body_flash_s: float = 0.08
+## Default lead duration (seconds) for the cyan `#36f0ff` parry tell.
+@export_range(0.1, 3.0, 0.05) var enemy_parry_tell_lead_s: float = 0.45
+## Pulse rate (Hz) of the cyan parry tell glow and glint.
+@export_range(1.0, 30.0, 0.5) var enemy_parry_tell_pulse_hz: float = 14.0
+## Gravity applied to enemies launched by knockback.
+@export_range(1.0, 100.0, 0.5) var enemy_knockback_gravity_mps2: float = 28.0
+## Horizontal ground deceleration (m/s^2) bleeding off knockback velocity.
+@export_range(1.0, 100.0, 0.5) var enemy_knockback_friction_mps2: float = 24.0
+## Minimum upward direction component when an explosion knocks back a grounded enemy.
+@export_range(0.0, 1.0, 0.05) var enemy_explosion_upward_bias: float = 0.35
+## Minimum impulse multiplier at the outer edge of an explosion's radius.
+@export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
+## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
+@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
+
+@export_group("Arena")
+## Fraction of the current wave left alive that triggers the next wave (~20%).
+@export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
+## Seconds for an arena lock-in door slab to slide closed on entry.
+@export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
+## Seconds for an arena lock-in door slab to slide open when the arena clears.
+@export_range(0.05, 5.0, 0.05) var arena_door_open_s: float = 0.5
+## Move speed (m/s) for placeholder stand-in capsule enemies in arena demos.
+@export_range(0.5, 20.0, 0.1) var arena_standin_enemy_speed: float = 4.5
+## Starting health for placeholder stand-in capsule enemies in arena demos.
+@export_range(1.0, 500.0, 1.0) var arena_standin_enemy_health: float = 60.0
+
+@export_group("Gore")
+## Master comic gore toggle (will be wired to options menu once settings land).
+@export var gore_enabled: bool = true
+## Maximum pooled ink-splat Decal nodes alive at once.
+@export_range(1, 256, 1) var gore_decal_max: int = 48
+## Seconds a kill blood decal stays at full opacity before fading out.
+@export_range(0.5, 120.0, 0.5) var gore_decal_life_s: float = 18.0
+## Seconds a kill blood decal takes to fade out after `gore_decal_life_s`.
+@export_range(0.1, 10.0, 0.1) var gore_decal_fade_s: float = 1.5
+## Max raycast distance from a killed enemy to stamp floor/wall ink-splat decals.
+@export_range(0.5, 12.0, 0.25) var gore_decal_search_radius_m: float = 4.0
+@export_range(0.2, 4.0, 0.05) var gore_decal_size_min_m: float = 0.9
+@export_range(0.2, 4.0, 0.05) var gore_decal_size_max_m: float = 1.55
+## Pooled hit ink-splat burst capacity and lifetime.
+@export_range(4, 256, 1) var gore_splat_pool_max: int = 48
+@export_range(0.05, 1.0, 0.01) var gore_splat_life_s: float = 0.18
+## Pooled ballistic ink-droplet capacity, lifetime, and count per damaging hit.
+@export_range(16, 512, 1) var gore_droplet_pool_max: int = 160
+@export_range(0.05, 1.5, 0.01) var gore_droplet_life_s: float = 0.28
+@export_range(1, 24, 1) var gore_droplets_per_hit: int = 7
+## Killing hit damage at or above this value bursts chunky gibs (weakpoint kills always gib).
+@export_range(1.0, 500.0, 1.0) var gore_gib_damage_threshold: float = 60.0
+@export_range(1, 16, 1) var gore_gib_min_count: int = 4
+@export_range(1, 16, 1) var gore_gib_max_count: int = 8
+## Maximum pooled gib chunks alive at once.
+@export_range(4, 256, 1) var gore_gib_pool_max: int = 48
+## Seconds a gib chunk lives before fading/shrinking out.
+@export_range(0.5, 60.0, 0.5) var gore_gib_life_s: float = 6.0
+@export_range(0.1, 5.0, 0.1) var gore_gib_fade_s: float = 1.0
+@export_range(0.5, 30.0, 0.25) var gore_gib_speed_min: float = 4.5
+@export_range(0.5, 30.0, 0.25) var gore_gib_speed_max: float = 9.0
+@export_range(0.0, 20.0, 0.25) var gore_gib_upward_boost: float = 4.2
+@export_range(1.0, 60.0, 0.5) var gore_gib_gravity_mps2: float = 20.0
+@export_range(0.0, 0.9, 0.05) var gore_gib_bounce: float = 0.35
+@export_group("Parry and melee")
+## The first part of a swing that parries.
+@export var parry_window_s: float = 0.15
+@export var parry_window_rage_s: float = 0.3
+## A hit that arrives this long before the press is held and still parried.
+@export var parry_late_grace_s: float = 0.05
+## Parryable only from inside this front arc (full width).
+@export var parry_arc_deg: float = 150.0
+## Real seconds of freeze on a parry (0 turns it off).
+@export var parry_hitstop_s: float = 0.08
+@export var parry_hitstop_time_scale: float = 0.05
+@export var parry_reflect_speed_mult: float = 2.0
+## Before the weakpoint multiplier; x2.5 kills a 150 HP Kite.
+@export var parry_reflect_damage: float = 60.0
+@export var parry_projectile_life_s: float = 6.0
+@export var melee_damage: float = 20.0
+## Press to blade contact.
+@export var melee_connect_s: float = 0.12
+## After a swing that parried nothing, before the next press.
+@export var melee_recovery_s: float = 0.5
+@export var melee_range_m: float = 2.4
+## Full width of the melee cone.
+@export var melee_cone_deg: float = 80.0
+@export var melee_stagger_s: float = 0.4
+## Enemies with at most this much max health are fodder: a swing staggers them.
+@export var melee_stagger_max_health: float = 100.0
+@export var dev_parry_dummy_interval_s: float = 1.6
+@export var dev_parry_dummy_lead_s: float = 0.6
+@export var dev_parry_dummy_damage: float = 15.0
+@export var dev_parry_projectile_mps: float = 9.0
+
+@export_group("Damage Numbers")
 ## Master toggle for floating damage numbers (for the options menu).
 @export var damage_numbers_enabled: bool = true
 ## Global scale multiplier for floating damage numbers (for the options menu).
