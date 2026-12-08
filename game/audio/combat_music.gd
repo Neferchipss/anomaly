@@ -8,14 +8,13 @@ extends Node
 ##   - Idle / outside fights: `ambience`
 ##   - `Events.arena_started(arena_id)`: enters combat -> `wave_1` (ambience fades out)
 ##   - `Events.wave_started(arena_id, wave)`: cumulatively enables `wave_1..wave_N` (1-based)
-##   - `Events.rage_activated()`: layers `rage_peak` on top of current state
-##   - `Events.rage_ended()`: removes `rage_peak`, preserving active waves (or ambience)
+##   - `Events.rage_activated()`: `rage_peak` (a full mix) replaces the other layers
+##   - `Events.rage_ended()`: back to the active waves (or ambience)
 ##   - `Events.arena_cleared(arena_id)`: fades out combat layers and returns to `ambience`
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const MusicTrackSetScript := preload("res://audio/music/music_track_set.gd")
-const MetalLoopSynthScript := preload("res://audio/music/metal_loop_synth.gd")
-const DEFAULT_TRACK_SET: Resource = preload("res://audio/music/combat_metal_default.tres")
+const DEFAULT_TRACK_SET: Resource = preload("res://audio/music/arena_l1/arena_l1.tres")
 
 const LAYER_AMBIENCE := &"ambience"
 const LAYER_RAGE_PEAK := &"rage_peak"
@@ -28,7 +27,7 @@ const HARD_MAX_CROSSFADE_S: float = 1.0
 
 signal layers_changed(active_layers: Array[StringName])
 
-## Data-driven stem pack; null falls back to `combat_metal_default.tres` + placeholder synth stems.
+## Music theme to play; null falls back to `arena_l1.tres`.
 @export var track_set: MusicTrackSetScript = null
 ## Starts the synchronized player automatically on `_ready()`.
 @export var auto_play: bool = true
@@ -49,8 +48,8 @@ var _target_gains: PackedFloat32Array = PackedFloat32Array()
 var _fade_rates: PackedFloat32Array = PackedFloat32Array()
 var _last_layer_fade_s: PackedFloat32Array = PackedFloat32Array()
 
-var _wave_layer_count: int = 3
-var _rage_layer_index: int = 4
+var _wave_layer_count: int = 0
+var _rage_layer_index: int = 0
 
 var _in_combat: bool = false
 var _current_wave: int = 0
@@ -222,18 +221,10 @@ func _setup_audio_player() -> void:
 
 
 func _load_track_set(source: MusicTrackSetScript) -> void:
-	_resolved_track_set = source if source != null else MusicTrackSetScript.new()
-	var wave_count: int = _resolved_track_set.get_wave_layer_count()
+	_resolved_track_set = source
+	var wave_count: int = _resolved_track_set.wave_layers.size()
 	_wave_layer_count = wave_count
 	_rage_layer_index = 1 + wave_count
-
-	var needs_placeholders: bool = not _resolved_track_set.has_custom_streams()
-	var placeholders: Dictionary = {}
-	if needs_placeholders:
-		placeholders = MetalLoopSynthScript.get_placeholder_stems(
-			_resolved_track_set.bpm,
-			_resolved_track_set.loop_bars,
-		)
 
 	_layer_names.clear()
 	_layer_indices.clear()
@@ -254,24 +245,10 @@ func _load_track_set(source: MusicTrackSetScript) -> void:
 	_sync_stream = AudioStreamSynchronized.new()
 	_sync_stream.stream_count = total_layers
 
-	var amb_stream: AudioStream = _resolved_track_set.ambience
-	if amb_stream == null:
-		amb_stream = placeholders.get(&"ambience") as AudioStream
-	_sync_stream.set_sync_stream(0, amb_stream)
-
+	_sync_stream.set_sync_stream(0, _resolved_track_set.ambience)
 	for w_idx: int in range(wave_count):
-		var stem: AudioStream = null
-		if w_idx < _resolved_track_set.wave_layers.size():
-			stem = _resolved_track_set.wave_layers[w_idx]
-		if stem == null:
-			var fallback_key: StringName = StringName("wave_%d" % mini(w_idx + 1, 3))
-			stem = placeholders.get(fallback_key) as AudioStream
-		_sync_stream.set_sync_stream(1 + w_idx, stem)
-
-	var rage_stream: AudioStream = _resolved_track_set.rage_peak
-	if rage_stream == null:
-		rage_stream = placeholders.get(&"rage_peak") as AudioStream
-	_sync_stream.set_sync_stream(_rage_layer_index, rage_stream)
+		_sync_stream.set_sync_stream(1 + w_idx, _resolved_track_set.wave_layers[w_idx])
+	_sync_stream.set_sync_stream(_rage_layer_index, _resolved_track_set.rage_peak)
 
 	if _sync_player != null:
 		_sync_player.stream = _sync_stream
@@ -314,10 +291,12 @@ func _recompute_targets(requested_fade_s: float) -> void:
 
 	for i: int in range(_layer_names.size()):
 		var desired: float = 0.0
-		if i == 0:
-			desired = 0.0 if _in_combat else 1.0
-		elif i == _rage_layer_index:
+		if i == _rage_layer_index:
 			desired = 1.0 if _rage_active else 0.0
+		elif _rage_active:
+			desired = 0.0
+		elif i == 0:
+			desired = 0.0 if _in_combat else 1.0
 		else:
 			desired = 1.0 if i <= active_wave_layers else 0.0
 
@@ -360,7 +339,7 @@ func _get_layer_trim_db(index: int) -> float:
 func _on_arena_started(arena_id: StringName) -> void:
 	_in_combat = true
 	_active_arena_id = arena_id
-	_current_wave = maxi(_current_wave, 1)
+	_current_wave = 1
 	last_event_label = "ARENA STARTED (%s) · WAVE %d" % [
 		String(arena_id) if arena_id != &"" else "ARENA",
 		_current_wave,
@@ -377,7 +356,7 @@ func _on_wave_started(arena_id: StringName, wave: int) -> void:
 	_current_wave = maxi(wave, 1)
 	last_event_label = "WAVE %d%s" % [
 		_current_wave,
-		" + RAGE PEAK" if _rage_active else "",
+		" (RAGE PEAK)" if _rage_active else "",
 	]
 	if was_in_combat and _current_wave == prev_wave:
 		return
@@ -401,7 +380,7 @@ func _on_rage_activated() -> void:
 	if _rage_active:
 		return
 	_rage_active = true
-	last_event_label = "RAGE ACTIVATED (WAVE %d + PEAK)" % _current_wave if _in_combat else "RAGE ACTIVATED (AMBIENCE + PEAK)"
+	last_event_label = "RAGE ACTIVATED (WAVE %d -> PEAK)" % _current_wave if _in_combat else "RAGE ACTIVATED (PEAK)"
 	_recompute_targets(Tune.data.music_rage_enter_fade_s)
 
 

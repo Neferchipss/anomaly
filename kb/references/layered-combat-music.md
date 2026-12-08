@@ -19,13 +19,13 @@ Used by: #244 (`lane:feel` — `CombatMusic`)
 
 ## What makes it good (measured)
 
-- **Vertical stem synchronization (zero phase drift):** All stems in a combat track share the exact same BPM (`140 BPM`, `4/4`, `1 bar = 1.714 s`, `4-bar loop = 6.857 s`) and play concurrently inside Godot's `AudioStreamSynchronized` (sample-accurate sync across all layers). Adding a wave layer or slamming in the Rage peak never restarts the groove or drifts off-beat.
+- **Vertical stem synchronization (zero phase drift):** All layer files of a theme share one BPM and loop length (`140 BPM`, `4/4`, `16 bars = 27.43 s`) and play concurrently inside Godot's `AudioStreamSynchronized`. Adding a wave layer or slamming in the Rage peak never restarts the groove or drifts off-beat.
 - **Intensity ladder (clear perceptual separation per state):**
   - **Outside fights (`ambience`):** Sparse wasteland wind + brooding low sub-drone (`~-8 dB` relative trim) — deliberately leaves headroom so arena lock-in hits like a punch.
   - **Wave 1 (`wave_1` — Combat Base):** Industrial drums + palm-muted chugging bass riff establish immediate forward momentum on `arena_started` / `wave_started(id, 1)`.
   - **Wave 2 (`wave_2` — Heavy Rhythm):** Wall-of-sound Drop-D distorted rhythm guitars layer on top of Wave 1, widening stereo/harmonic density.
   - **Wave 3+ (`wave_3` — Climax Layer):** Double-time industrial percussion + high-gain dissonant synth/octave counterpoint riff push late-arena urgency. (Higher waves `>= 4` keep all combat wave layers active without overflowing or dropping layers.)
-  - **Rage (`rage_peak` — Power Spike):** Screaming high-register lead shred + relentless overdrive kick pulse layer on top during `rage_activated` → `rage_ended`, with an instant-feeling fast attack (`<= 0.25 s`) and clean release (`<= 0.50 s`) back to the underlying wave (or ambience if triggered outside an arena).
+  - **Rage (`rage_peak` — Power Spike):** a harder full mix with a screaming lead that *replaces* the wave stack from `rage_activated` to `rage_ended` (a full mix on top of the stems would double the drums), with a fast attack (`<= 0.25 s`) and clean release (`<= 0.50 s`) back to the current wave.
 - **Crossfade timing budgets (all strictly `<= 1.0 s`, perceptually linear in amplitude / equal-power feel):**
   - **Ambience → Combat entry (`arena_started`):** `0.35 s` — snappy lock-in punch matching `ArenaDoor` close (`0.30 s`) so sealing the arena drops the riff immediately.
   - **Wave N → Wave N+1 (`wave_started`):** `0.60 s` — smooth vertical swell that sits cleanly inside half a bar (`~0.86 s` @ 140 BPM) without abrupt popping.
@@ -38,7 +38,7 @@ Used by: #244 (`lane:feel` — `CombatMusic`)
 ---
 
 ## In our style (Anomaly)
-- **DOOM (2016) analog synth + 9-string industrial metal** → **140 BPM Drop-D / D-Phrygian scrap-wasteland industrial metal** (`MusicTrackSet` resource + `.prompt.md` recipe). Works immediately with deterministic, seamlessly looping procedural metal placeholder stems (`MetalLoopSynth`, 4-bar 140 BPM loops), and swaps cleanly to final AI-generated `.ogg`/`.wav` stems via `.tres` export slots with zero code changes.
+- **DOOM (2016) analog synth + 9-string industrial metal** → **140 BPM drop-D / D Phrygian scrap-wasteland industrial metal**, one master song per theme split into layers in Suno (`game/audio/music/SUNO-PROMPTS.md`); placeholder loops until then.
 - **Hi-Fi RUSH middleware vertical stems** → **Godot 4.6 native `AudioStreamSynchronized` + `CombatMusic` controller** listening purely to `Events` signals, with every fade duration and gain target in `Tune.data` (`music_*` fields).
 
 ---
@@ -46,7 +46,7 @@ Used by: #244 (`lane:feel` — `CombatMusic`)
 ## Checklist (PR passes when all are true)
 - [ ] Ambience plays alone outside fights (`arena_cleared` or idle); entering an arena fades out ambience and activates Wave 1 combat music.
 - [ ] Each wave (`wave_started` 1, 2, 3+) cumulatively adds one combat layer (never dropping earlier wave layers), clamping cleanly on waves above the layer count.
-- [ ] `rage_activated` activates the peak Rage layer immediately (`<= 0.25 s` fade); `rage_ended` removes only the Rage layer while preserving the active combat wave (or ambience if outside combat).
+- [ ] `rage_activated` brings in the peak layer immediately (`<= 0.25 s` fade); `rage_ended` returns to the active wave (or ambience outside combat).
 - [ ] Every crossfade duration is strictly `<= 1.0 s` (enforced in both `Tune.data` defaults and runtime clamp) and uses smooth linear-gain-to-dB interpolation.
-- [ ] All stems route through the named `Music` bus (`Master` → `Music`), and track recipe + licence terms are recorded in `game/audio/music/*.prompt.md`.
+- [ ] All layers route through the named `Music` bus (`Master` → `Music`), and each theme records recipe + licence next to its files.
 - [ ] Headless test (`game/tests/test_combat_music.gd`) drives the full `Events` signal sequence and asserts expected active layers and crossfade convergence.

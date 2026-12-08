@@ -45,23 +45,20 @@ func test_starts_in_ambience_with_named_bus_and_recipe() -> void:
 			fail("required bus '%s' missing on AudioServer" % String(required_bus))
 
 	var sync_stream: AudioStreamSynchronized = music.get_sync_stream()
+	var expected_len: float = -1.0
 	if sync_stream == null:
 		fail("expected AudioStreamSynchronized on CombatMusic")
 	else:
 		if sync_stream.stream_count != 5:
 			fail("expected 5 synchronized stems, got %d" % sync_stream.stream_count)
-		var expected_len: float = -1.0
 		for i: int in range(sync_stream.stream_count):
 			var sub: AudioStream = sync_stream.get_sync_stream(i)
 			if sub == null:
 				fail("stem %d is null" % i)
 				continue
-			if sub is AudioStreamWAV:
-				var wav := sub as AudioStreamWAV
-				if wav.loop_mode != AudioStreamWAV.LOOP_FORWARD:
-					fail("placeholder stem %d is not loop-enabled" % i)
-				if wav.data.is_empty():
-					fail("placeholder stem %d has empty PCM buffer" % i)
+			var ogg := sub as AudioStreamOggVorbis
+			if ogg == null or not ogg.loop:
+				fail("stem %d is not a looping OGG file" % i)
 			var sub_len: float = sub.get_length()
 			if sub_len <= 0.5:
 				fail("stem %d length too short (%.3f s)" % [i, sub_len])
@@ -74,6 +71,9 @@ func test_starts_in_ambience_with_named_bus_and_recipe() -> void:
 	if track_set == null:
 		fail("expected resolved MusicTrackSet")
 	else:
+		var loop_s: float = float(track_set.call("get_loop_duration_s"))
+		if absf(expected_len - loop_s) > 0.01:
+			fail("stem length %.4f s != documented loop length %.4f s" % [expected_len, loop_s])
 		var recipe_path: String = String(track_set.get("recipe_path"))
 		if recipe_path.is_empty() or not FileAccess.file_exists(recipe_path):
 			fail("recipe file missing at %s" % recipe_path)
@@ -141,18 +141,18 @@ func test_signal_sequence_activates_expected_layers_per_wave_rage_and_clear() ->
 	Events.wave_started.emit(&"arena_test_1", 4)
 	_assert_layers(music.get_active_layers(), [&"wave_1", &"wave_2", &"wave_3"], "after wave 4 clamp")
 
-	# 6. Rage adds peak layer on top.
+	# 6. Rage: the full-mix peak layer replaces the wave stack.
 	Events.rage_activated.emit()
-	_assert_layers(music.get_active_layers(), [&"wave_1", &"wave_2", &"wave_3", &"rage_peak"], "during Rage")
+	_assert_layers(music.get_active_layers(), [&"rage_peak"], "during Rage")
 	music.advance_fades(1.0)
-	_assert_layers(music.get_audible_layers(), [&"wave_1", &"wave_2", &"wave_3", &"rage_peak"], "audible during Rage")
+	_assert_layers(music.get_audible_layers(), [&"rage_peak"], "audible during Rage")
 	if not is_equal_approx(music.get_layer_volume_db(&"rage_peak"), Tune.data.music_rage_peak_db):
 		fail("expected rage_peak at %.2f dB, got %.2f dB" % [
 			Tune.data.music_rage_peak_db,
 			music.get_layer_volume_db(&"rage_peak"),
 		])
 
-	# 7. Rage ends -> removes only rage_peak, preserving all 3 wave layers.
+	# 7. Rage ends -> all 3 wave layers come back.
 	Events.rage_ended.emit()
 	_assert_layers(music.get_active_layers(), [&"wave_1", &"wave_2", &"wave_3"], "after rage_ended")
 	music.advance_fades(1.0)
@@ -177,17 +177,17 @@ func test_rage_during_early_wave_and_outside_combat() -> void:
 	var music: CombatMusicScript = _spawn_music()
 	await tree.process_frame
 
-	# Rage outside combat overlays peak on ambience and restores ambience on end.
+	# Rage outside combat plays the peak and restores ambience on end.
 	Events.rage_activated.emit()
-	_assert_layers(music.get_active_layers(), [&"ambience", &"rage_peak"], "rage outside combat")
+	_assert_layers(music.get_active_layers(), [&"rage_peak"], "rage outside combat")
 	Events.rage_ended.emit()
 	_assert_layers(music.get_active_layers(), [&"ambience"], "rage ended outside combat")
 
-	# Rage during wave 2 preserves wave 2 (does not activate wave 3) and restores wave 2 on end.
+	# Rage during wave 2 restores wave 2 on end (not wave 3).
 	Events.arena_started.emit(&"arena_early")
 	Events.wave_started.emit(&"arena_early", 2)
 	Events.rage_activated.emit()
-	_assert_layers(music.get_active_layers(), [&"wave_1", &"wave_2", &"rage_peak"], "rage on wave 2")
+	_assert_layers(music.get_active_layers(), [&"rage_peak"], "rage on wave 2")
 	Events.rage_ended.emit()
 	_assert_layers(music.get_active_layers(), [&"wave_1", &"wave_2"], "after rage on wave 2")
 
@@ -286,6 +286,20 @@ func test_mismatched_arena_clear_ignored_and_exit_tree_disconnects() -> void:
 		fail("CombatMusic still reacted to Events after _exit_tree()")
 
 	music.free()
+
+
+func test_restarted_arena_begins_at_wave_one_again() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var music: CombatMusicScript = _spawn_music()
+	await tree.process_frame
+
+	Events.arena_started.emit(&"arena_retry")
+	Events.wave_started.emit(&"arena_retry", 3)
+	# Death and restart: the arena resets and starts again without ever being cleared.
+	Events.arena_started.emit(&"arena_retry")
+	_assert_layers(music.get_active_layers(), [&"wave_1"], "after arena restart")
+
+	_despawn_music(music)
 
 
 func test_proof_scene_loads_cleanly() -> void:

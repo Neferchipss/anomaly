@@ -10,8 +10,8 @@ extends Node3D
 ##   [2] (`mode_rifle`)   -> Arena Start / Wave 1
 ##   [3] (`mode_volley`)  -> Wave 2 (adds heavy rhythm guitars)
 ##   [E] (`grapple`)      -> Wave 3 (adds climax industrial synth + double kick)
-##   [Q] (`rage`)         -> Wave 3 + Rage Peak (adds screaming lead shred)
-##   [R] (`reload`)       -> Rage Ended (drops peak, keeps combat wave)
+##   [Q] (`rage`)         -> Rage (full-mix peak replaces the wave stack)
+##   [R] (`reload`)       -> Rage Ended (back to the combat wave)
 
 const CombatMusicScript := preload("res://audio/combat_music.gd")
 
@@ -37,7 +37,7 @@ const LAYER_META: Dictionary = {
 	&"wave_1": ["WAVE 1 · BASE", "140 BPM industrial kick/snare + palm-muted Drop-D bass", SAND],
 	&"wave_2": ["WAVE 2 · RHYTHM", "Wall-of-sound Drop-D distorted power-chord guitars", AMBER],
 	&"wave_3": ["WAVE 3 · CLIMAX", "Double-time percussion + dissonant synth counterpoint", Color("#ff7a2f")],
-	&"rage_peak": ["RAGE PEAK", "Screaming Phrygian lead shred + overdrive sub-pulse", RAGE_RED],
+	&"rage_peak": ["RAGE PEAK", "Full mix + screaming lead; replaces the stack", RAGE_RED],
 }
 
 @onready var _music: CombatMusicScript = %CombatMusic
@@ -284,7 +284,7 @@ func _build_mixer_hud() -> void:
 	footer.add_theme_stylebox_override(&"panel", _make_box(PANEL_BG, INK, 3, 8))
 	root.add_child(footer)
 	footer.add_child(_make_label(
-		"[1] Ambience   [2] Wave 1   [3] Wave 2   [E] Wave 3   [Q] Wave 3 + Rage Peak   [R] End Rage",
+		"[1] Ambience   [2] Wave 1   [3] Wave 2   [E] Wave 3   [Q] Rage   [R] End Rage",
 		13,
 		PAPER,
 	))
@@ -357,10 +357,10 @@ func _refresh_hud() -> void:
 	var ts: Resource = _music.get_track_set()
 	var bpm_val: float = float(ts.get("bpm")) if ts != null else 140.0
 	var is_ph: bool = bool(ts.get("is_placeholder")) if ts != null else true
-	_meta_label.text = "BUS: %s -> Master  |  SYNC: AudioStreamSynchronized (5 stems)  |  %.0f BPM D-Phrygian (%s)" % [
+	_meta_label.text = "BUS: %s -> Master  |  SYNC: AudioStreamSynchronized (5 files)  |  %.0f BPM D-Phrygian (%s)" % [
 		String(_music.get_music_bus()),
 		bpm_val,
-		"Placeholder Synth · CC0-1.0" if is_ph else "Licensed AI Stems",
+		"placeholder loops" if is_ph else "Suno",
 	]
 
 	for layer_name: StringName in _music.get_layer_names():
