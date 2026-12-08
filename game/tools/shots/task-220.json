@@ -1,0 +1,16 @@
+{
+  "scene": "res://player/dev/rage_hud_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "default_settle_frames": 270,
+  "shots": [
+    {
+      "name": "task-220-rage-bar-after-8-headshots",
+      "position": [0.0, 1.7, 3.0],
+      "look_at": [0.0, 1.55, -3.0],
+      "fov": 68.0
+    }
+  ]
+}

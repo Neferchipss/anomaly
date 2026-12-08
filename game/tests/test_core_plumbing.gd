@@ -195,9 +195,9 @@ func test_tune_autoload_and_starting_values() -> void:
 		"pistol_mag_size": 12,
 		"pistol_reserve_max": -1,
 		"rifle_mag_size": 40,
-		"rifle_reserve_max": 200,
+		"rifle_reserve_max": 160,
 		"volley_mag_size": 6,
-		"volley_reserve_max": 36,
+		"volley_reserve_max": 24,
 		"volley_pellets": 8,
 	}
 	for field: String in expected_ints.keys():

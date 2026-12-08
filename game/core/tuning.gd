@@ -82,21 +82,30 @@ extends Resource
 @export_range(0.0, 1000.0, 0.5) var rifle_damage: float = 12.0
 @export_range(0.1, 60.0, 0.1) var rifle_fire_rate: float = 10.0
 @export_range(1, 500, 1) var rifle_mag_size: int = 40
-@export_range(-1, 5000, 1) var rifle_reserve_max: int = 200
+@export_range(-1, 5000, 1) var rifle_reserve_max: int = 160
 @export_range(0.05, 10.0, 0.05) var rifle_reload_s: float = 1.6
 @export_range(0.0, 45.0, 0.1) var rifle_spread_deg: float = 1.5
+## Full damage up to this distance, then falling linearly to `rifle_falloff_min` at the end distance.
+@export_range(0.0, 1000.0, 0.5) var rifle_falloff_start_m: float = 15.0
+@export_range(0.0, 1000.0, 0.5) var rifle_falloff_end_m: float = 30.0
+@export_range(0.0, 1.0, 0.05) var rifle_falloff_min: float = 0.5
 
 @export_group("Volley Gun")
 @export_range(0.0, 1000.0, 0.5) var volley_damage: float = 14.0
 @export_range(0.1, 60.0, 0.1) var volley_fire_rate: float = 1.2
 @export_range(1, 500, 1) var volley_mag_size: int = 6
-@export_range(-1, 5000, 1) var volley_reserve_max: int = 36
+@export_range(-1, 5000, 1) var volley_reserve_max: int = 24
 @export_range(0.05, 10.0, 0.05) var volley_reload_s: float = 2.0
 @export_range(0.0, 45.0, 0.1) var volley_spread_deg: float = 6.0
+@export_range(0.0, 1000.0, 0.5) var volley_falloff_start_m: float = 8.0
+@export_range(0.0, 1000.0, 0.5) var volley_falloff_end_m: float = 15.0
+@export_range(0.0, 1.0, 0.05) var volley_falloff_min: float = 0.25
 @export_range(1, 64, 1) var volley_pellets: int = 8
 
 @export_group("Combat")
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
+## A put-away mode's magazine refills from its reserve after this long.
+@export_range(0.0, 30.0, 0.1) var stowed_reload_s: float = 2.0
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## Real seconds the game almost freezes on a weakpoint hit (0 turns it off).
 @export_range(0.0, 0.5, 0.005) var weakpoint_hitstop_s: float = 0.04
@@ -271,6 +280,39 @@ extends Resource
 ## Short forward step-in lunge speed during each active swipe.
 @export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
 
+@export_group("Jackal Pouncer")
+@export_range(1.0, 500.0, 1.0) var pouncer_health: float = 40.0
+@export_range(1.0, 25.0, 0.1) var pouncer_run_speed: float = 9.0
+## Sideways speed while circling the player.
+@export_range(0.5, 20.0, 0.1) var pouncer_orbit_speed: float = 5.5
+@export_range(2.0, 80.0, 0.5) var pouncer_accel_mps2: float = 30.0
+@export_range(1.0, 30.0, 0.5) var pouncer_turn_speed_rad: float = 10.0
+@export_range(2.0, 30.0, 0.5) var pouncer_orbit_min_m: float = 8.0
+@export_range(2.0, 40.0, 0.5) var pouncer_orbit_max_m: float = 12.0
+## Pouncers closer than this push apart so they circle from different sides.
+@export_range(0.5, 12.0, 0.1) var pouncer_separation_radius_m: float = 4.0
+## Circling time before a fresh Pouncer may crouch.
+@export_range(0.0, 10.0, 0.05) var pouncer_first_attack_delay_s: float = 1.2
+## Circling time between leaps.
+@export_range(0.1, 10.0, 0.05) var pouncer_attack_cooldown_s: float = 2.4
+## Crouch with rising whistle and cyan tell before the leap.
+@export_range(0.2, 3.0, 0.05) var pouncer_tell_s: float = 0.7
+## Flight time to the spot the player was on at take-off (it commits).
+@export_range(0.2, 3.0, 0.05) var pouncer_leap_s: float = 0.75
+@export_range(1.0, 100.0, 0.5) var pouncer_leap_gravity_mps2: float = 28.0
+@export_range(1.0, 100.0, 1.0) var pouncer_leap_damage: float = 18.0
+@export_range(0.5, 5.0, 0.1) var pouncer_hit_reach_m: float = 1.6
+## Standing still after landing.
+@export_range(0.0, 3.0, 0.05) var pouncer_recovery_s: float = 0.6
+## Spin time between a bottle bursting and the explosion.
+@export_range(0.05, 2.0, 0.05) var pouncer_corkscrew_s: float = 0.45
+@export_range(0.0, 30.0, 0.5) var pouncer_corkscrew_speed: float = 7.0
+## Bottle explosion: damages enemies only, never the player.
+@export_range(0.5, 12.0, 0.1) var pouncer_explosion_radius_m: float = 3.0
+@export_range(1.0, 500.0, 1.0) var pouncer_explosion_damage: float = 60.0
+@export_range(0.0, 60.0, 0.5) var pouncer_explosion_force: float = 12.0
+@export_range(0.05, 2.0, 0.05) var pouncer_burst_vfx_s: float = 0.4
+
 @export_group("Enemies")
 ## Fallback max health when an enemy scene leaves `max_health` at 0.
 @export_range(1.0, 10000.0, 1.0) var enemy_default_health: float = 60.0
@@ -413,3 +455,50 @@ extends Resource
 @export_range(5.0, 50.0, 0.5) var explosion_vfx_debris_gravity_mps2: float = 22.0
 ## Volume (dB) of the spatialized satchel blast sound effect.
 @export_range(-24.0, 6.0, 0.5) var explosion_sfx_volume_db: float = -1.5
+@export_group("Damage Numbers")
+## Master toggle for floating damage numbers (for the options menu).
+@export var damage_numbers_enabled: bool = true
+## Global scale multiplier for floating damage numbers (for the options menu).
+@export_range(0.5, 2.5, 0.05) var damage_numbers_scale: float = 1.0
+
+@export_group("Grapple")
+## Maximum distance from the camera to target a grapple point.
+@export_range(2.0, 100.0, 0.5) var grapple_range_m: float = 25.0
+## Minimum distance to avoid zero-length pulls when already standing on a point.
+@export_range(0.0, 10.0, 0.1) var grapple_min_range_m: float = 1.5
+## Maximum angle from the crosshair to target a grapple point with mouse/keyboard (half-angle).
+@export_range(1.0, 45.0, 0.5) var grapple_aim_cone_deg: float = 12.0
+## Maximum angle from the crosshair to target a grapple point on gamepad (half-angle, D-002).
+@export_range(1.0, 45.0, 0.5) var grapple_aim_cone_gamepad_deg: float = 18.0
+## Reference pull duration at `grapple_ref_distance_m`.
+@export_range(0.05, 3.0, 0.05) var grapple_pull_time_s: float = 0.5
+## Minimum pull duration for short grapples (D-002).
+@export_range(0.05, 2.0, 0.05) var grapple_min_pull_time_s: float = 0.25
+## Maximum pull duration for long grapples (D-002).
+@export_range(0.1, 3.0, 0.05) var grapple_max_pull_time_s: float = 0.65
+## Reference distance at which pull duration equals `grapple_pull_time_s`.
+@export_range(1.0, 50.0, 0.5) var grapple_ref_distance_m: float = 15.0
+## Peak upward lift of the grapple arc above the straight line between start and point.
+@export_range(0.0, 10.0, 0.1) var grapple_arc_height_m: float = 1.6
+## Distance at or above which full `grapple_arc_height_m` is applied; shorter pulls scale linearly.
+@export_range(0.5, 25.0, 0.5) var grapple_arc_height_ref_distance_m: float = 8.0
+## Arrival tangent ratio of the pull curve so exit velocity lands near ~14 m/s (D-002).
+@export_range(0.1, 1.5, 0.05) var grapple_arrival_speed_ratio: float = 0.6
+## Fraction of arrival velocity kept on `Player.launch()` when the pull finishes.
+@export_range(0.1, 2.0, 0.05) var grapple_exit_speed_scale: float = 0.8
+## Minimum upward hop speed on arrival so feet clear ledges cleanly (D-002).
+@export_range(0.0, 15.0, 0.5) var grapple_exit_hop_mps: float = 4.0
+## Minimum pull time before `jump` can release early (D-002).
+@export_range(0.0, 1.0, 0.01) var grapple_early_release_min_s: float = 0.15
+## Upward velocity boost added when releasing early with `jump` (D-002).
+@export_range(0.0, 20.0, 0.5) var grapple_early_release_lift_mps: float = 5.0
+## Global cooldown between different points (0.0 per D-002; tunable for balance).
+@export_range(0.0, 5.0, 0.05) var grapple_cooldown_s: float = 0.0
+## Seconds before the same grapple point can be targeted again after a pull (D-002).
+@export_range(0.0, 10.0, 0.1) var grapple_same_point_cooldown_s: float = 2.0
+## Press buffer window so mid-air chaining fires on the first valid tick.
+@export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
+## Outward vertical FOV kick during a grapple pull.
+@export_range(0.0, 20.0, 0.5) var grapple_fov_kick_deg: float = 6.0
+## Seconds to ease camera FOV back to `player_fov_deg` after release.
+@export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
