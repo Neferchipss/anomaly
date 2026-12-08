@@ -5,7 +5,7 @@
 //
 // Run from the worker's checkout. The runner writes .swarm/task.json (issue, branch, worker, model, repo) first.
 //   node scripts/agent-tools.mjs whoami       who am I, which task, which branch
-//   node scripts/agent-tools.mjs sync         fetch origin/main and merge it into your task branch (prints any conflict files)
+//   node scripts/agent-tools.mjs sync         fetch origin/main and merge into your task branch (keeps main's *.uid/*.import; re-run after resolving conflict markers to finish)
 //   node scripts/agent-tools.mjs status       post/update the status comment from .swarm/status.md
 //   node scripts/agent-tools.mjs checkpoint   commit everything and push the task branch (message: .swarm/commit.txt, optional)
 //   node scripts/agent-tools.mjs test         run the headless Godot tests
@@ -14,7 +14,7 @@
 //   node scripts/agent-tools.mjs submit       checkpoint + open/update the PR from .swarm/pr.md + set status:review
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
 //   node scripts/agent-tools.mjs infeasible   outcome:infeasible + status:blocked with .swarm/infeasible.md (swarm/GROWTH.md S1)
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
@@ -38,6 +38,54 @@ const git = (...a) => run('git', a);
 const gh = (...a) => run('gh', [...a, '--repo', T.repo]);
 const sign = (body) => `${body.replace(/\s*— [\w-]+ \([^)]*\)\s*$/, '')}\n\n${SIGN}`;
 
+const GODOT_SIDECAR_RE = /\.(uid|import)$/i;
+const CONFLICT_MARKER_RE = /^(?:<{7}(?:\s|$)|={7}\r?$|>{7}(?:\s|$)|\|{7}(?:\s|$))/m;
+const gitLines = (...a) => {
+  const out = run('git', ['-c', 'core.quotepath=false', ...a], { allowFail: true });
+  return out ? out.split(/\r?\n/).filter(Boolean) : [];
+};
+const isMerging = () => Boolean(run('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { allowFail: true }));
+const listUnmerged = () => gitLines('diff', '--name-only', '--diff-filter=U');
+const hasConflictMarkers = (f) => {
+  const p = join(cwd, f);
+  if (!existsSync(p)) return false;
+  try { return CONFLICT_MARKER_RE.test(readFileSync(p, 'utf8')); } catch { return false; }
+};
+
+function resolveSidecarConflicts(unmerged) {
+  const resolved = [];
+  for (const f of unmerged) {
+    if (!GODOT_SIDECAR_RE.test(f)) continue;
+    // Keep origin/main's version (MERGE_HEAD): check out if present on main, or delete if main removed it.
+    const inMain = run('git', ['cat-file', '-e', `MERGE_HEAD:${f}`], { allowFail: true }) !== null;
+    if (inMain) {
+      git('checkout', 'MERGE_HEAD', '--', f);
+      git('add', '--', f);
+    } else {
+      git('rm', '-f', '--', f);
+    }
+    resolved.push(f);
+  }
+  return resolved;
+}
+
+function findStrayGodotSidecars() {
+  const untracked = gitLines('ls-files', '--others', '--exclude-standard');
+  const untrackedSidecars = untracked.filter((f) => GODOT_SIDECAR_RE.test(f));
+  if (!untrackedSidecars.length) return [];
+  const baseRef = run('git', ['rev-parse', '-q', '--verify', 'origin/main'], { allowFail: true })
+    ? 'origin/main'
+    : run('git', ['rev-parse', '-q', '--verify', 'main'], { allowFail: true })
+      ? 'main'
+      : null;
+  const added = new Set([
+    ...(baseRef ? gitLines('diff', '--name-only', '--no-renames', '--diff-filter=A', `${baseRef}...HEAD`) : []),
+    ...gitLines('diff', '--cached', '--name-only', '--no-renames', '--diff-filter=A'),
+    ...untracked.filter((f) => !GODOT_SIDECAR_RE.test(f)),
+  ]);
+  return untrackedSidecars.filter((f) => !added.has(f.replace(GODOT_SIDECAR_RE, '')));
+}
+
 function ensureBranch() {
   const cur = git('rev-parse', '--abbrev-ref', 'HEAD');
   if (cur === T.branch) return;
@@ -46,17 +94,22 @@ function ensureBranch() {
 }
 function checkpoint(msg) {
   ensureBranch();
-  const unmerged = run('git', ['diff', '--name-only', '--diff-filter=U'], { allowFail: true });
-  if (unmerged) {
-    const unresolved = unmerged.split('\n').filter((f) => f && existsSync(join(cwd, f)) && /^<{7}\s/m.test(readFileSync(join(cwd, f), 'utf8')));
+  const unmerged = listUnmerged();
+  if (unmerged.length) {
+    const unresolved = unmerged.filter(hasConflictMarkers);
     if (unresolved.length) die(`conflict markers still present in: ${unresolved.join(', ')}`);
   }
+  const stray = findStrayGodotSidecars();
   git('add', '-A'); // .swarm/ is git-ignored; naming it in a pathspec makes git refuse the whole add
+  for (let i = 0; i < stray.length; i += 50) {
+    git('rm', '--cached', '-q', '--ignore-unmatch', '--', ...stray.slice(i, i + 50));
+  }
+  if (stray.length) console.log(`skipped ${stray.length} stray Godot *.uid/*.import file(s)`);
   const staged = run('git', ['diff', '--cached', '--name-only'], { allowFail: true });
-  const merging = run('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { allowFail: true });
+  const merging = isMerging();
   if (staged || merging) git('commit', '-m', `${msg || read('commit.txt', false) || `#${T.issue} checkpoint`}\n\n${SIGN}`);
   git('push', '-u', 'origin', T.branch);
-  return staged ? staged.split('\n').length : 0;
+  return staged ? staged.split(/\r?\n/).filter(Boolean).length : 0;
 }
 function statusComment() {
   const body = `<!-- swarm:status -->\n${read('status.md')}`;
@@ -73,7 +126,38 @@ switch (cmd) {
     break;
   case 'sync': {
     ensureBranch();
+    if (isMerging()) {
+      const unmerged = listUnmerged();
+      const auto = resolveSidecarConflicts(unmerged);
+      if (auto.length) console.log(`Kept origin/main for conflicting Godot sidecar(s): ${auto.join(', ')}`);
+      const remaining = listUnmerged();
+      const withMarkers = remaining.filter(hasConflictMarkers);
+      if (withMarkers.length) {
+        console.log('Conflict markers still present. Edit these files to remove all markers, then run `node scripts/agent-tools.mjs sync` again:');
+        console.log(withMarkers.join('\n'));
+        break;
+      }
+      for (const f of remaining) {
+        if (existsSync(join(cwd, f))) git('add', '--', f);
+        else git('rm', '-f', '--', f);
+      }
+      git('commit', '--no-edit');
+      console.log(`Completed merge of origin/main into ${T.branch}.`);
+      break;
+    }
     git('fetch', 'origin', 'main');
+    const untrackedSidecars = gitLines('ls-files', '--others', '--exclude-standard').filter((f) => GODOT_SIDECAR_RE.test(f));
+    if (untrackedSidecars.length) {
+      const mainFiles = new Set(gitLines('ls-tree', '-r', '--name-only', 'origin/main'));
+      const dropped = [];
+      for (const f of untrackedSidecars) {
+        if (mainFiles.has(f)) {
+          rmSync(join(cwd, f), { force: true });
+          dropped.push(f);
+        }
+      }
+      if (dropped.length) console.log(`Kept origin/main for untracked colliding Godot sidecar(s): ${dropped.join(', ')}`);
+    }
     const r = spawnSync('git', ['merge', 'origin/main', '--no-edit'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     const out = (r.stdout || '').trim();
     const err = (r.stderr || '').trim();
@@ -81,13 +165,19 @@ switch (cmd) {
       console.log(out || 'Synced with origin/main cleanly.');
       break;
     }
-    const conflicts = run('git', ['diff', '--name-only', '--diff-filter=U'], { allowFail: true });
-    if (conflicts) {
-      console.log('Merged origin/main with conflicts. Edit these files to remove conflict markers, then run test and checkpoint/submit:');
-      console.log(conflicts);
+    const unmerged = listUnmerged();
+    if (!unmerged.length) die(`git merge origin/main failed:\n${out}\n${err}`.slice(0, 800));
+    const auto = resolveSidecarConflicts(unmerged);
+    if (auto.length) console.log(`Kept origin/main for conflicting Godot sidecar(s): ${auto.join(', ')}`);
+    const remaining = listUnmerged();
+    if (!remaining.length) {
+      git('commit', '--no-edit');
+      console.log(`Synced with origin/main cleanly (auto-resolved ${auto.length} Godot sidecar conflict(s)).`);
       break;
     }
-    die(`git merge origin/main failed:\n${out}\n${err}`.slice(0, 800));
+    console.log('Merged origin/main with conflicts. Edit these files to remove conflict markers, then run `node scripts/agent-tools.mjs sync` again to complete the merge:');
+    console.log(remaining.join('\n'));
+    break;
   }
   case 'status':
     statusComment(); console.log('status comment updated');
@@ -148,5 +238,5 @@ switch (cmd) {
     break;
   }
   default:
-    die('commands: whoami, status, checkpoint, test, capture, blender, submit, block, infeasible');
+    die('commands: whoami, sync, status, checkpoint, test, capture, blender, submit, block, infeasible');
 }
