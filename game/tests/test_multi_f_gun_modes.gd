@@ -30,6 +30,32 @@ func test_pistol_has_no_falloff_or_spread() -> void:
 	await _check_falloff(&"pistol", {5.0: 30.0, 60.0: 30.0})
 
 
+func test_falloff_applies_to_hurtbox_hits() -> void:
+	await _setup()
+	_wall.position.z = -100.0 # out of the way
+	var enemy := Node3D.new()
+	var health: Node = (load("res://combat/damageable.gd") as GDScript).new()
+	health.name = "Damageable"
+	enemy.add_child(health)
+	var eye: Vector3 = (_gun.get_parent() as Node3D).global_position
+	var part: StaticBody3D = _box(Vector3(6, 6, 1), Vector3(eye.x, eye.y, eye.z - 30.5))
+	part.set_script(load("res://combat/hurtbox.gd"))
+	enemy.add_child(part)
+	_world.add_child(enemy)
+	var spread: float = Tune.data.rifle_spread_deg
+	Tune.data.rifle_spread_deg = 0.0
+	_gun.call("set_mode", &"rifle")
+	await _ticks(10)
+	var before: float = health.get("health")
+	_hits.clear()
+	await _tap(&"fire")
+	Tune.data.rifle_spread_deg = spread
+	var lost: float = before - float(health.get("health"))
+	if _hits.is_empty() or absf(_hits[0] - 6.0) > 0.02 or absf(lost - 6.0) > 0.02:
+		fail("hurtbox at 30 m reported %s and lost %s, expected 6" % [_hits, lost])
+	_done()
+
+
 func test_reserve_maximums() -> void:
 	await _setup()
 	for pair: Array in [[&"pistol", -1], [&"rifle", 160], [&"volley", 24]]:

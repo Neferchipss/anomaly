@@ -1,7 +1,8 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://ui/pause/pause_menu.gd" id="1_script"]
 [ext_resource type="Script" path="res://ui/pause/comic_halftone.gd" id="2_halftone"]
+[ext_resource type="PackedScene" path="res://ui/options/options_menu.tscn" id="3_options"]
 
 [sub_resource type="StyleBoxFlat" id="card_panel"]
 content_margin_left = 0.0
@@ -390,6 +391,23 @@ theme_override_styles/pressed = SubResource("btn_primary_pressed")
 theme_override_styles/focus = SubResource("btn_focus")
 text = "RESUME"
 
+[node name="OptionsButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "OPTIONS"
+
 [node name="RestartButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
@@ -406,3 +424,6 @@ theme_override_styles/hover = SubResource("btn_secondary_hover")
 theme_override_styles/pressed = SubResource("btn_secondary_pressed")
 theme_override_styles/focus = SubResource("btn_focus")
 text = "RESTART"
+
+[node name="OptionsMenu" parent="." instance=ExtResource("3_options")]
+unique_name_in_owner = true

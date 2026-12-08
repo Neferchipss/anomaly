@@ -11,19 +11,27 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
+| HUD (ammo panel, dot crosshair) | `game/ui/hud/hud.tscn` | Instance it in a level. Hears `ammo_changed` + `weapon_mode_changed` only |
+| HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD, fed through the bus |
+| Crosshair & hit markers | `game/ui/crosshair/crosshair.tscn` | Comic-ink mode reticles (`pistol`/`rifle`/`volley`), fire bloom kick, body/weakpoint/Rage/kill X markers; hears `weapon_mode_changed`, `weapon_fired`, `hit_landed`, `enemy_killed` only; sizes/timings in `Tune.data` |
+| Crosshair proof scenes | `game/ui/crosshair/proof/` | Test arena + `crosshair.tscn` + per-state trigger scenes for `screenshot_rig` |
 | Pause menu (sensitivity, FOV, resume/restart) | `game/ui/pause/pause_menu.tscn` | Instance in a level (`PROCESS_MODE_ALWAYS`, layer 20). Toggles pause on `pause` action, updates `Tune.data` + active `Camera3D.fov`, releases/restores mouse capture |
+| Options menu (Controls, Bindings, Gameplay, Video) | `game/ui/options/options_menu.tscn` | Child of `PauseMenu`; rows built from tables in `options_menu.gd`. Proof: `options/proof/` (shot camera x picks the tab) |
+| Player settings | `game/ui/options/settings.gd` | `Settings.shared()`: `get_value`/`set_value`, `settings_changed(key)`, rebinding. Sections `options.*` in `user://settings.cfg` |
 | Pause menu proof scene | `game/ui/pause/proof/pause_proof.tscn` | Test arena + HUD + `PauseMenu` opened via `call_deferred(&"pause")` |
 | HUD (health, Rage, ammo, crosshair, edge FX) | `game/ui/hud/hud.tscn` | Instance it in a level. Driven strictly by `Events` bus (`player_health_changed`, `player_damaged`, `rage_changed`, `rage_activated`, `rage_ended`, `ammo_changed`, `weapon_mode_changed`) |
 | Health panel (4×25 segments + damage flash) | `game/ui/hud/health_panel.tscn` | Bottom-left slanted comic panel with partial segment fills |
 | Rage bar (4 segments + 50% notch + prompts) | `game/ui/hud/rage_bar.tscn` | Bottom-center; flashes at 100, reads bound key from `InputMap`, active state between `rage_activated` and `rage_ended` |
 | InputMap key/gamepad glyph helper | `game/ui/hud/input_glyphs.gd` | `InputGlyphs.get_action_label(&"action")` strips `(Physical)` and works headless |
 | HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD + state emitters (`state_full`, `state_hurt`, `state_rage_ready`, `state_rage_active`), fed through the bus |
+| Main menu + level select + options | `game/ui/menu/main_menu.tscn` | Comic-book title screen over a live 3D wasteland `SubViewport` (`wasteland_backdrop.tscn`) + `comic_page_overlay.gd`, KBM/mouse/gamepad navigation, **Play**, **Demos / Arenas** (playable test scenes), **Options** synced live to `Tune.data`, and **Quit** |
+| Main menu proof drivers | `game/ui/menu/proof/` | `Node3D` drivers (`state_demos.tscn`, `state_options.tscn`) spawned by `screenshot_rig.tscn` to capture each menu subpanel |
 
 ## Planned structure
 | Thing | Where |
 |---|---|
 | HUD scene and one scene per HUD element | `game/ui/hud/` |
-| Menus | `game/ui/menus/` |
+| Menus (main menu, pause, death/restart) | `game/ui/menu/` |
 | Theme, fonts, icons | `game/ui/theme/` |
 
 ## Rules
@@ -41,6 +49,13 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed), `input-actions` (core).
 
 ## Gotchas
+- `agent-tools capture` reads `game/tools/shots/task-<n>.json` (allowed by the PR guard so the proof capture spec stays reproducible).
+- `screenshot_rig.gd` captures in `_physics_process`; for `spawn_scene` UI/`CanvasLayer` shots, use `settle_frames >= 4` (2 frames can grab the previous shot's Vulkan framebuffer).
+- The project has no stretch mode: a HUD or overlay must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `crosshair.gd`).
+- `game/tools/shots/task-<n>.json` is allowed in PRs by `scripts/pr-guard.mjs` (`ALWAYS` list) so proof capture specs can stay committed with the PR.
+- The project has no stretch mode: a HUD or menu must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` / `main_menu.gd`). Use `PRESET_TOP_LEFT` on a root `Control` if setting `size = view` directly in `_ready()` so Godot does not warn about non-equal opposite anchors.
+- In Godot 4, `Button`'s `"focus"` stylebox draws **on top of button text**; keep `"focus"` as `StyleBoxEmpty` and swap `"normal"` in `focus_entered`/`focus_exited` so focused buttons stay readable with solid fill colours.
+- `user://` is shared by every project named "Anomaly" on a machine: keep other content in `settings.cfg` (our sections are prefixed `options.`), and point tests and proofs at their own file.
 - `game/tools/shots/task-<n>.json` is allowed in PRs by `scripts/pr-guard.mjs` (`ALWAYS`), so proof-shot specs stay committed with the PR.
 - `ScreenshotRig` defaults to `PROCESS_MODE_INHERIT` (pausable): a proof scene that genuinely sets `get_tree().paused = true` must set `get_parent().process_mode = Node.PROCESS_MODE_ALWAYS` when hosted under `ScreenshotRig` (and mark world/HUD children `PROCESS_MODE_PAUSABLE`), or the rig freezes and never captures.
 - The project has no stretch mode: a HUD or menu must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `pause_menu.gd`).

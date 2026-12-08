@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/crosshair/proof/proof_trigger.gd" id="1"]
+
+[node name="ProofHitKill" type="Node3D"]
+script = ExtResource("1")
+mode = &"volley"
+fire_count = 1
+hit_damage = 112.0
+hit_weakpoint = true
+hit_rage = true
+trigger_kill = true
+kill_by_weakpoint = true
+caption = "HIT MARKER · KILL / RAGE"
