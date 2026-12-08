@@ -101,6 +101,55 @@ extends Resource
 @export_range(1.0, 100000.0, 1.0) var damageable_default_health: float = 100.0
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
+
+@export_group("Impact Feel")
+## Global accessibility intensity multiplier for camera recoil, explosion shake, and hit-stop (0 = off, 1 = default).
+@export_range(0.0, 2.0, 0.05) var impact_feel_intensity: float = 1.0
+
+@export_subgroup("Recoil Kick")
+@export_range(0.0, 15.0, 0.05) var recoil_pistol_pitch_deg: float = 1.6
+@export_range(0.0, 10.0, 0.05) var recoil_pistol_roll_deg: float = 0.45
+@export_range(10.0, 2000.0, 5.0) var recoil_pistol_stiffness: float = 625.0
+@export_range(1.0, 200.0, 1.0) var recoil_pistol_damping: float = 45.0
+
+@export_range(0.0, 15.0, 0.05) var recoil_rifle_pitch_deg: float = 0.75
+@export_range(0.0, 10.0, 0.05) var recoil_rifle_roll_deg: float = 0.35
+@export_range(10.0, 2000.0, 5.0) var recoil_rifle_stiffness: float = 784.0
+@export_range(1.0, 200.0, 1.0) var recoil_rifle_damping: float = 50.0
+
+@export_range(0.0, 20.0, 0.05) var recoil_volley_pitch_deg: float = 4.2
+@export_range(0.0, 15.0, 0.05) var recoil_volley_roll_deg: float = 1.8
+@export_range(10.0, 2000.0, 5.0) var recoil_volley_stiffness: float = 256.0
+@export_range(1.0, 200.0, 1.0) var recoil_volley_damping: float = 26.0
+@export_range(0.0, 1.0, 0.02) var recoil_volley_trauma: float = 0.22
+
+@export_range(1.0, 25.0, 0.5) var recoil_max_pitch_deg: float = 8.0
+@export_range(0.5, 15.0, 0.25) var recoil_max_roll_deg: float = 4.5
+
+@export_subgroup("Trauma Shake")
+@export_range(0.1, 10.0, 0.1) var shake_trauma_decay_per_s: float = 2.4
+@export_range(1.0, 4.0, 0.1) var shake_trauma_power: float = 2.0
+@export_range(1.0, 60.0, 1.0) var shake_noise_freq_hz: float = 24.0
+@export_range(0.0, 15.0, 0.1) var shake_max_pitch_deg: float = 2.8
+@export_range(0.0, 15.0, 0.1) var shake_max_yaw_deg: float = 2.0
+@export_range(0.0, 15.0, 0.1) var shake_max_roll_deg: float = 3.2
+@export_range(0.0, 0.5, 0.01) var shake_max_offset_m: float = 0.08
+@export_range(0.0, 1.0, 0.05) var shake_explosion_base_trauma: float = 0.95
+@export_range(1.0, 10.0, 0.1) var shake_explosion_range_mult: float = 3.5
+@export_range(1.0, 30.0, 0.5) var shake_explosion_min_range_m: float = 6.0
+@export_range(0.5, 4.0, 0.1) var shake_explosion_falloff_exp: float = 1.5
+@export_range(1.0, 100.0, 1.0) var shake_explosion_ref_force: float = 20.0
+@export_range(0.0, 2.0, 0.05) var shake_explosion_force_min_scale: float = 0.4
+@export_range(0.5, 4.0, 0.05) var shake_explosion_force_max_scale: float = 1.5
+@export_range(0.0, 1.0, 0.02) var shake_hit_weakpoint_trauma: float = 0.14
+@export_range(0.0, 1.0, 0.02) var shake_hit_rage_trauma: float = 0.20
+
+@export_subgroup("Hit-Stop")
+@export_range(0.0, 0.2, 0.005) var hitstop_weakpoint_kill_s: float = 0.035
+@export_range(0.0, 0.2, 0.005) var hitstop_rage_shot_s: float = 0.028
+@export_range(0.0, 0.2, 0.005) var hitstop_rage_weakpoint_s: float = 0.040
+@export_range(0.01, 1.0, 0.01) var hitstop_time_scale: float = 0.05
+@export_range(0.0, 1.0, 0.01) var hitstop_cooldown_s: float = 0.12
 ## Shared melee attack-token cap (D-001): max simultaneous melee attackers.
 @export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
 ## Stagger duration applied to a melee attacker when parried (DESIGN.md).
