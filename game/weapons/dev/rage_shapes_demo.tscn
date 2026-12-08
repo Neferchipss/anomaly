@@ -1,0 +1,118 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://weapons/dev/rage_shapes_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://vfx/gunfire/gunfire_vfx.tscn" id="3_vfx"]
+[ext_resource type="Compositor" path="res://shaders/comic/comic_compositor.tres" id="4_comp"]
+
+[sub_resource type="ProceduralSkyMaterial" id="skymat"]
+sky_top_color = Color(0.851, 0.404, 0.263, 1)
+sky_horizon_color = Color(0.851, 0.404, 0.263, 1)
+ground_bottom_color = Color(0.757, 0.675, 0.569, 1)
+ground_horizon_color = Color(0.757, 0.675, 0.569, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("skymat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.78, 0.72, 1)
+ambient_light_energy = 0.62
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.757, 0.675, 0.569, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.314, 0.325, 0.345, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="lane_strip"]
+albedo_color = Color(0.60, 0.53, 0.44, 1)
+roughness = 0.95
+
+[sub_resource type="LabelSettings" id="title_font"]
+font_size = 34
+font_color = Color(1, 0.72, 0.14, 1)
+outline_size = 9
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="LabelSettings" id="detail_font"]
+font_size = 24
+font_color = Color(1, 0.96, 0.88, 1)
+outline_size = 7
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="RageShapesDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+compositor = ExtResource("4_comp")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819, -0.369, 0.439, 0, 0.766, 0.643, -0.574, -0.527, 0.628, 0, 12, 4)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -0.5, 0)
+use_collision = true
+size = Vector3(60, 1, 40)
+material = SubResource("ground")
+
+[node name="PistolLaneStrip" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, -2.5)
+size = Vector3(1.5, 0.01, 18)
+material = SubResource("lane_strip")
+
+[node name="PistolBackstop" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -12)
+use_collision = true
+size = Vector3(14, 6, 1)
+material = SubResource("wall")
+
+[node name="VolleyBackstop" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, -3.8)
+use_collision = true
+size = Vector3(16, 6, 1)
+material = SubResource("wall")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.5)
+
+[node name="GunfireVfx" parent="." instance=ExtResource("3_vfx")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="BannerBg" type="ColorRect" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -104.0
+color = Color(0.078, 0.063, 0.071, 0.86)
+
+[node name="BannerTitle" type="Label" parent="HUD/BannerBg"]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 28.0
+offset_top = 10.0
+offset_right = -28.0
+offset_bottom = 56.0
+label_settings = SubResource("title_font")
+text = "RAGE SHOT SHAPES"
+
+[node name="BannerDetail" type="Label" parent="HUD/BannerBg"]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 28.0
+offset_top = 56.0
+offset_right = -28.0
+offset_bottom = 94.0
+label_settings = SubResource("detail_font")
+text = "1: Pistol pierce   2: Rifle 10-round burst   3: Volley 16-pellet wide cone"
