@@ -14,5 +14,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Grapple point readability | [grapple-point](grapple-point.md) | DOOM Eternal, Ghostrunner, Titanfall 2, Sekiro | #99 |
 | Arena lock-in & waves | [arena-lockin-waves](arena-lockin-waves.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #74 |
 | Combat movement & parry feel | [combat-movement-feel.md](combat-movement-feel.md) | Titanfall 2, DOOM Eternal, Ghostrunner, TF2, ULTRAKILL, Sekiro | #103 (M2 grapple, satchel, dash, parry) |
+| FPS impact juice (hit-stop, recoil, shake) | [fps-impact-juice.md](fps-impact-juice.md) | ULTRAKILL, DOOM Eternal, Titanfall 2, GDC 2016 Camera Math | #126 (`CameraFeel`) |
+| Melee swarmer AI & telegraphing | [melee-swarmer-ai.md](melee-swarmer-ai.md) | DOOM (2016/Eternal) Imp & Gargoyle, ULTRAKILL Filth, Forgive Me Father 1 & 2 Wretch | #125 (Jackal Claw) |
 | Enemy tells, weakpoints & attack tokens | [enemy-tells-and-weakpoints.md](enemy-tells-and-weakpoints.md) | DOOM (2016) / Eternal, ULTRAKILL, Forgive Me Father 2, Bart Vossen / Mike Stout | #124 (shared enemy base & all D-001 enemies) |
 | Gunfire VFX (muzzle flash, tracers, impacts) | [gunfire-vfx](gunfire-vfx.md) | Forgive Me Father 2, ULTRAKILL, DOOM Eternal, Borderlands 3 | #73 |

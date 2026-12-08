@@ -102,6 +102,93 @@ extends Resource
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
 
+@export_group("Impact Feel")
+## Global accessibility intensity multiplier for camera recoil, explosion shake, and hit-stop (0 = off, 1 = default).
+@export_range(0.0, 2.0, 0.05) var impact_feel_intensity: float = 1.0
+
+@export_subgroup("Recoil Kick")
+@export_range(0.0, 15.0, 0.05) var recoil_pistol_pitch_deg: float = 1.6
+@export_range(0.0, 10.0, 0.05) var recoil_pistol_roll_deg: float = 0.45
+@export_range(10.0, 2000.0, 5.0) var recoil_pistol_stiffness: float = 625.0
+@export_range(1.0, 200.0, 1.0) var recoil_pistol_damping: float = 45.0
+
+@export_range(0.0, 15.0, 0.05) var recoil_rifle_pitch_deg: float = 0.75
+@export_range(0.0, 10.0, 0.05) var recoil_rifle_roll_deg: float = 0.35
+@export_range(10.0, 2000.0, 5.0) var recoil_rifle_stiffness: float = 784.0
+@export_range(1.0, 200.0, 1.0) var recoil_rifle_damping: float = 50.0
+
+@export_range(0.0, 20.0, 0.05) var recoil_volley_pitch_deg: float = 4.2
+@export_range(0.0, 15.0, 0.05) var recoil_volley_roll_deg: float = 1.8
+@export_range(10.0, 2000.0, 5.0) var recoil_volley_stiffness: float = 256.0
+@export_range(1.0, 200.0, 1.0) var recoil_volley_damping: float = 26.0
+@export_range(0.0, 1.0, 0.02) var recoil_volley_trauma: float = 0.22
+
+@export_range(1.0, 25.0, 0.5) var recoil_max_pitch_deg: float = 8.0
+@export_range(0.5, 15.0, 0.25) var recoil_max_roll_deg: float = 4.5
+
+@export_subgroup("Trauma Shake")
+@export_range(0.1, 10.0, 0.1) var shake_trauma_decay_per_s: float = 2.4
+@export_range(1.0, 4.0, 0.1) var shake_trauma_power: float = 2.0
+@export_range(1.0, 60.0, 1.0) var shake_noise_freq_hz: float = 24.0
+@export_range(0.0, 15.0, 0.1) var shake_max_pitch_deg: float = 2.8
+@export_range(0.0, 15.0, 0.1) var shake_max_yaw_deg: float = 2.0
+@export_range(0.0, 15.0, 0.1) var shake_max_roll_deg: float = 3.2
+@export_range(0.0, 0.5, 0.01) var shake_max_offset_m: float = 0.08
+@export_range(0.0, 1.0, 0.05) var shake_explosion_base_trauma: float = 0.95
+@export_range(1.0, 10.0, 0.1) var shake_explosion_range_mult: float = 3.5
+@export_range(1.0, 30.0, 0.5) var shake_explosion_min_range_m: float = 6.0
+@export_range(0.5, 4.0, 0.1) var shake_explosion_falloff_exp: float = 1.5
+@export_range(1.0, 100.0, 1.0) var shake_explosion_ref_force: float = 20.0
+@export_range(0.0, 2.0, 0.05) var shake_explosion_force_min_scale: float = 0.4
+@export_range(0.5, 4.0, 0.05) var shake_explosion_force_max_scale: float = 1.5
+@export_range(0.0, 1.0, 0.02) var shake_hit_weakpoint_trauma: float = 0.14
+@export_range(0.0, 1.0, 0.02) var shake_hit_rage_trauma: float = 0.20
+
+@export_subgroup("Hit-Stop")
+@export_range(0.0, 0.2, 0.005) var hitstop_weakpoint_kill_s: float = 0.035
+@export_range(0.0, 0.2, 0.005) var hitstop_rage_shot_s: float = 0.028
+@export_range(0.0, 0.2, 0.005) var hitstop_rage_weakpoint_s: float = 0.040
+@export_range(0.01, 1.0, 0.01) var hitstop_time_scale: float = 0.05
+@export_range(0.0, 1.0, 0.01) var hitstop_cooldown_s: float = 0.12
+## Shared melee attack-token cap (D-001): max simultaneous melee attackers.
+@export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
+## Stagger duration applied to a melee attacker when parried (DESIGN.md).
+@export_range(0.2, 5.0, 0.05) var parry_stagger_s: float = 1.5
+## Extra weakpoint multiplier while a melee attacker is parry-staggered (×2 on top of ×2.5 = ×5).
+@export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 2.0
+
+@export_group("Jackal Claw")
+@export_range(10.0, 500.0, 1.0) var jackal_claw_max_health: float = 60.0
+## Slightly slower than `player_run_speed` (10.5 m/s) so packs pressure without becoming un-kiteable.
+@export_range(1.0, 25.0, 0.1) var jackal_claw_run_speed: float = 8.2
+@export_range(2.0, 80.0, 0.5) var jackal_claw_accel_mps2: float = 28.0
+@export_range(1.0, 100.0, 0.5) var jackal_claw_gravity_mps2: float = 28.0
+@export_range(1.0, 30.0, 0.5) var jackal_claw_turn_speed_rad: float = 10.0
+## Preferred half-ring standoff radius when a pack fans around the player.
+@export_range(1.0, 10.0, 0.1) var jackal_claw_ring_radius_m: float = 2.8
+## Half-angle of the front half-ring fan (±80 deg = 160 deg arc).
+@export_range(30.0, 120.0, 5.0) var jackal_claw_ring_half_arc_deg: float = 80.0
+## Minimum personal-space radius between packmates so they fan out instead of stacking.
+@export_range(0.5, 5.0, 0.1) var jackal_claw_separation_radius_m: float = 1.6
+@export_range(0.5, 20.0, 0.5) var jackal_claw_separation_weight: float = 4.5
+## Distance at which a token-holding Jackal Claw starts its 2-swipe combo.
+@export_range(1.0, 8.0, 0.1) var jackal_claw_attack_range_m: float = 3.2
+## Actual melee claw hit reach when a swipe strikes.
+@export_range(1.0, 6.0, 0.1) var jackal_claw_hit_reach_m: float = 2.7
+@export_range(1.0, 100.0, 1.0) var jackal_claw_swipe_damage: float = 12.0
+## Cyan (#36f0ff) parryable telegraph duration on each swipe of the 2-swipe combo.
+@export_range(0.15, 2.0, 0.05) var jackal_claw_swipe_tell_s: float = 0.5
+## Active claw strike duration per swipe.
+@export_range(0.03, 0.5, 0.01) var jackal_claw_swipe_active_s: float = 0.1
+## Brief gap between swipe 1 active finish and swipe 2 tell start.
+@export_range(0.05, 1.0, 0.01) var jackal_claw_combo_gap_s: float = 0.22
+## Post-combo recovery before chasing again.
+@export_range(0.1, 2.0, 0.05) var jackal_claw_recovery_s: float = 0.55
+## Cooldown before the same Jackal Claw may claim another melee token.
+@export_range(0.1, 5.0, 0.05) var jackal_claw_attack_cooldown_s: float = 0.85
+## Short forward step-in lunge speed during each active swipe.
+@export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
+
 @export_group("Enemies")
 ## Fallback max health when an enemy scene leaves `max_health` at 0.
 @export_range(1.0, 10000.0, 1.0) var enemy_default_health: float = 60.0
