@@ -1,0 +1,23 @@
+{
+  "scene": "res://pickups/dev/pickups_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 8,
+  "shots": [
+    {
+      "name": "task-127-lineup-15m",
+      "position": [5.0, 1.7, 15.0],
+      "look_at": [-10.0, 0.72, 15.0],
+      "fov": 68,
+      "settle_frames": 8
+    },
+    {
+      "name": "task-127-closeup",
+      "position": [-4.2, 1.45, 15.0],
+      "look_at": [-10.0, 0.72, 15.0],
+      "fov": 68,
+      "settle_frames": 8
+    }
+  ]
+}
