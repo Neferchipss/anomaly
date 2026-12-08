@@ -17,12 +17,13 @@ Ambience and Rage are made from the master too (*Cover*), with their own style t
 | Intensity ladder (RMS at game trims) | ambience < wave1 < wave1+2 < wave1+2+3 < rage |
 | Vocals | none, in every file |
 
-- Suno model: the newest one offered on NEFER's paid plan (record which)    Instrumental: yes
+- Suno plan: **free** (NEFER, 2026-12-08: a non-commercial college project) → model **v6-mini**, no Max Mode, no Suno stems. Instrumental: yes. If the Advanced Options show sliders: Variety 0, Weirdness ~30%, Style Influence strong.
+- Style text follows the v6 guidance in `.claude/skills/suno-prompter/SKILL.md`: 4–7 descriptors, negatives only in Exclude (2–3 terms).
 - Variations to generate: up to 3 masters; the council picks one, then ambience and Rage are made from it
 
 ### 1. Master (source of `wave1`, `wave2`, `wave3`)
-- **Style:** `industrial groove metal, 140 BPM, D phrygian, drop D tuning, instrumental, chugging low rhythm guitars, punchy kick, tight snare, grinding distorted bass, scrap-metal percussion hits, cold analog synth riff, relentless, mechanical, aggressive, steady groove, loud modern mix, tight low end, wide guitars`
-- **Exclude:** `vocals, singing, choir, spoken word, lo-fi, orchestral, acoustic, tempo changes, half-time`
+- **Style:** `industrial groove metal, fast driving 140 BPM in D phrygian, drop-D chugging guitars and grinding bass, scrap-metal percussion and a cold synth riff, relentless mechanical menace, huge tight modern mix`
+- **Exclude:** `vocals, choir, orchestral`
 - **Structure tags:**
 ```
 [Intro]
@@ -38,8 +39,8 @@ Ambience and Rage are made from the master too (*Cover*), with their own style t
 
 ### 2. `ambience`
 *Cover* of the chosen master. Fallback if the cover keeps drums: the master's pad/synth/FX stems.
-- **Style:** `dark industrial ambient, 140 BPM, D phrygian, instrumental, low sustained synth drone, distant metal resonance, wasteland wind, sparse slow pulse, no drums, no guitars, calm, ominous, wide`
-- **Exclude:** `vocals, singing, choir, drums, distorted guitar, melody lead, orchestral`
+- **Style:** `dark industrial ambient, slow 140 BPM pulse in D phrygian, low synth drone and distant metal resonance, wasteland wind, ominous and still, wide cinematic space`
+- **Exclude:** `drums, distorted guitar, vocals`
 - **Structure tags:** `[Ambient]` `[Ambient]`
 
 ### 3. `wave1`: the fight starts
@@ -57,29 +58,29 @@ If Suno's split gives only one guitar stem, put it in `wave2` and give `wave3` t
 
 ### 6. `rage` (the peak: a complete mix, not a stem)
 *Cover* of the chosen master; use the whole mix.
-- **Style:** `extreme industrial metal, 140 BPM, D phrygian, instrumental, double-kick drums, double-time feel, heavily distorted down-tuned guitars, screaming siren-like lead guitar, overdriven synth bass, frantic, explosive, maximum intensity, loud modern mix`
-- **Exclude:** `vocals, singing, choir, clean guitar, breakdown, half-time, fade out`
+- **Style:** `extreme industrial metal, frantic double-time 140 BPM in D phrygian, double-kick drums and a screaming siren lead guitar, overdriven synth bass, explosive maximum intensity, huge tight modern mix`
+- **Exclude:** `vocals, half-time, fade out`
 - **Structure tags:** `[Main Riff]` `[Solo]` `[Main Riff]` `[Solo]`
 
 The cover must keep 140 BPM, or it will not line up with the master: reject takes that drift.
 
 ### Exporting stems and cutting the files
-1. On the chosen master, use Suno's stem split (the option that gives the most stems) and download every stem
-   as WAV. All stems of one song start at the same sample.
-2. Pick one 16-bar section of the master with the full band playing; note where its first downbeat is
-   (`START`, in seconds). Cut **every master stem with the same `START`**.
-3. For `ambience` and `rage`, find the first downbeat of their own best 16-bar section.
-4. Cut and encode (`LEN` is 1316571 samples; mix several stems with `amix=...:normalize=0`):
+The free plan has no Suno stems, so stems are split **locally with Demucs** (installed on NEFER's PC, runs on the GPU):
 ```
-# one stem
+python -m demucs -n htdemucs_6s --wav -o stems master.wav     # → stems/htdemucs_6s/master/{drums,bass,guitar,piano,other,vocals}.wav
+```
+- `wave1` = drums + bass · `wave2` = guitar · `wave3` = piano + other (synth, percussion, FX). Check `vocals.wav` is near-silent.
+1. Pick one 16-bar section of the master with the full band playing; note its first downbeat (`START`, seconds). Cut **every stem with the same `START`** (Demucs stems are sample-aligned with the master).
+2. For `ambience` and `rage`, find the first downbeat of their own best 16-bar section.
+3. Cut and encode (`LEN` is 1316571 samples at 48 kHz; mix several stems with `amix=...:normalize=0`):
+```
 ffmpeg -ss START -i guitar.wav -af "aresample=48000,atrim=end_sample=1316571" -c:a libvorbis -q:a 6 wave2.ogg
-# several stems into one file
 ffmpeg -ss START -i drums.wav -ss START -i bass.wav -filter_complex "amix=inputs=2:normalize=0,aresample=48000,atrim=end_sample=1316571" -c:a libvorbis -q:a 6 wave1.ogg
 ```
-5. Drop the five files into `arena_l1/` and follow *Swapping in the Suno tracks* in [README.md](README.md).
+4. Drop the five files into `arena_l1/` and follow *Swapping in the Suno tracks* in [README.md](README.md).
 
 ### Record (filled by the generator)
-| | Date | Suno song link | Credits | Plan (must be paid) | Notes |
+| | Date | Suno song link | Credits | Plan | Notes |
 |---|---|---|---|---|---|
 | Master, variation 1 | | | | | |
 | Master, variation 2 | | | | | |
@@ -89,4 +90,4 @@ ffmpeg -ss START -i drums.wav -ss START -i bass.wav -filter_complex "amix=inputs
 
 Chosen variation and council decision: _(not yet)_
 
-Only songs made on a paid Suno plan may ship (commercial use); never commit a free-plan song.
+Free-plan songs are licensed for personal, **non-commercial** use only. Anomaly is a non-commercial college project (NEFER, 2026-12-08), so they may ship in it. If the game is ever sold or monetised, regenerate every track on a paid plan first. `CREDITS.md` lists each track as made with Suno (free plan).
