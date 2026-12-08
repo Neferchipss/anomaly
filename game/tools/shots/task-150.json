@@ -1,0 +1,13 @@
+{
+  "scene": "res://enemies/jackal_pouncer/proof/jackal_pouncer_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 90,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-150-orbit", "position": [0.0, 11.0, 13.0], "look_at": [0.0, 0.0, -3.0], "fov": 60.0 },
+    { "name": "task-150-crouch-tell", "position": [40.0, 1.7, 6.0], "look_at": [40.0, 1.05, 0.0], "fov": 52.0 },
+    { "name": "task-150-bottle-burst", "position": [80.2, 2.0, 9.5], "look_at": [80.2, 2.0, 0.0], "fov": 55.0 }
+  ]
+}
