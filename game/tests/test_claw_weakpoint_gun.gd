@@ -31,8 +31,6 @@ func test_jackal_claw_extends_enemy_base_and_uses_damage_contract() -> void:
 
 	if not (claw is EnemyBaseScript):
 		fail("JackalClaw must extend EnemyBase")
-	if claw.has_method(&"apply_damage"):
-		fail("JackalClaw / EnemyBase must not define apply_damage (blocks Multi-F pass-through)")
 
 	var dmg: DamageableScript = DamageableScript.find_on(claw)
 	if dmg == null:

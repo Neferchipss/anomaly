@@ -191,6 +191,13 @@ func damage_for(amount: float, is_weakpoint: bool = false) -> float:
 	return clampf(amount * mult, 0.0, health)
 
 
+## Direct damage with no shot behind it (blasts, melee). `amount` is before multipliers; returns the
+## damage dealt. Emits no `hit_landed`, so it never fills Rage by itself.
+func apply_damage(amount: float, source: Node, is_weakpoint: bool = false) -> float:
+	_ensure_damageable()
+	return damageable.apply_damage(amount, source, is_weakpoint)
+
+
 ## Enters or refreshes stagger state for `duration_s` seconds with an extra weakpoint multiplier
 ## (`extra_wp_mult`, stacked on top of `Tune.data.weakpoint_multiplier`).
 ## Immediately cancels active parry tells and releases any held attack token.
