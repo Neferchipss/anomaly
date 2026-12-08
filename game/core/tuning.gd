@@ -378,3 +378,21 @@ extends Resource
 @export var dev_parry_dummy_lead_s: float = 0.6
 @export var dev_parry_dummy_damage: float = 15.0
 @export var dev_parry_projectile_mps: float = 9.0
+
+@export_group("Combat Audio")
+## Playback volume (dB) for the parry clang on `Events.parry_succeeded`.
+@export_range(-40.0, 6.0, 0.5) var combat_audio_parry_clang_db: float = -1.5
+## Playback volume (dB) for the parryable attack cyan-tell chime.
+@export_range(-40.0, 6.0, 0.5) var combat_audio_parry_chime_db: float = -3.0
+## Playback volume (dB) for weakpoint hits (`hit_landed` with `is_weakpoint = true`).
+@export_range(-40.0, 6.0, 0.5) var combat_audio_weakpoint_hit_db: float = -2.0
+## Extra dB boost added to weakpoint hits fired during Rage (`is_rage_shot = true`).
+@export_range(0.0, 6.0, 0.25) var combat_audio_rage_weakpoint_boost_db: float = 1.5
+## Playback volume (dB) for non-weakpoint body hits (`damage > 0`).
+@export_range(-40.0, 6.0, 0.5) var combat_audio_body_hit_db: float = -7.0
+## Minimum real-time seconds between weakpoint hit triggers (coalesces rapid Volley pellets).
+@export_range(0.0, 0.5, 0.005) var combat_audio_weakpoint_cooldown_s: float = 0.055
+## Minimum real-time seconds between body hit triggers (coalesces rapid Volley pellets).
+@export_range(0.0, 0.5, 0.005) var combat_audio_body_hit_cooldown_s: float = 0.055
+## Random pitch variation (±fraction) applied to combat audio cues so chains never sound robotic.
+@export_range(0.0, 0.25, 0.005) var combat_audio_pitch_jitter: float = 0.045
