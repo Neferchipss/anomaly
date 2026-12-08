@@ -68,6 +68,7 @@ jobs:
 
       - name: Refresh dashboard
         if: github.ref == 'refs/heads/main'
+        continue-on-error: true   # a rate-limited refresh must not fail a good build
         run: gh workflow run dashboard.yml
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

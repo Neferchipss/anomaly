@@ -10,7 +10,8 @@ Everything the player is and holds: the first-person controller and camera, heal
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| Player: run, jump, air control, mouse and right-stick look | `game/player/player.tscn` + `player.gd` (`Player`) | Origin at the feet. Yaw on the body, pitch on `%Camera`. `look(Vector2 degrees)` turns it. |
+| Player: run, jump, air control, mouse look | `game/player/player.tscn` + `player.gd` (`Player`) | Origin at the feet. Yaw on the body, pitch on `%Camera`. `look(Vector2 degrees)` turns it. |
+| Controller: right-stick look, aim assist, vibration | `game/player/look/` (`Player/Look`, children `AimAssist`, `Vibration`) | `Look.using_gamepad` is the last device used. Numbers are `Tune.data.look_*`, `aim_assist_*`, `vibration_*`, read live (an options screen just writes them). Aim assist sees any collider with `is_weakpoint` + `hit()`. Overlay demo: `look/dev/aim_demo.tscn` |
 | Playable demo with a 1.6 m step | `game/player/dev/step_demo.tscn` | `-- --autoplay` drives it for clips |
 | Multi-F Gun: pistol, rifle, volley (hitscan, pellets, ammo, reload, mode switching) | `game/weapons/multi_f/` | Child of `Player/Camera`. A mode is a `.tres` (id + automatic); numbers are `Tune.data.<id>_*` (optional `_pellets`, default 1). Input actions (`mode_next`/`mode_prev`/`mode_pistol`/`mode_rifle`/`mode_volley`) and `switch_mode`/`cycle_mode` apply `mode_switch_s` (0.35 s) delay and cancel reloads; `set_mode(id)` equips immediately (tests/reset). |
 | Dev target and shooting range | `game/weapons/dev/target_dummy.tscn`, `range_demo.tscn` | Dummy records `damage_taken`, `hit_count`; the range takes `-- --autoplay` |
@@ -46,4 +47,5 @@ Everything the player is and holds: the first-person controller and camera, heal
 - In a fresh checkout, run `godot --headless --path game --import` before running a scene directly, or scripts fail with `Could not find type "Player"` (the `class_name` cache isn't built yet). The tests don't catch this.
 - Jump apex: plain `velocity.y -= g * delta` before `move_and_slide()` undershoots 1.6 m by 8 cm at 60 Hz. Apply half the gravity before the move and half after.
 - Mouse wheel actions (`mode_next`/`mode_prev`) press and release within a single poll: handle `InputEventMouseButton` in `_unhandled_input` and skip `_physics_process` polling on that same `Engine.get_physics_frames()` tick so high-FPS scrolling never drops and `Input.action_press()` tests never double-cycle.
+- Stick input: `Input.get_vector` applies the 0.2 per-axis deadzone from `project.godot`; use `Input.get_action_raw_strength` when the code has its own deadzone.
 - Proof stills of shots (`game/tools/shots/task-15.json` is an example): tracers last 0.05 s, so use `settle_frames` 3 after a single shot. An `input_hold` longer than `settle_frames` is never released.
