@@ -101,6 +101,8 @@ Anomaly uses **Sekiro/Ghostrunner-style fixed `GrapplePoint` anchors** (`25 m` m
 
 ## 4. Parry / Melee (Sekiro · ULTRAKILL)
 
+> **Numbers below predate council D-002.** `design/DESIGN.md` → Parry / melee wins (built in #148): Rage window 0.30 s, miss recovery 0.5 s, weakpoint bonus ×1.5, hit-stop 0.08 s, +8 Rage.
+
 ### Cross-game breakdown
 
 | Variable | Sekiro: Shadows Die Twice | ULTRAKILL (Feedbacker) | Why it feels great |
