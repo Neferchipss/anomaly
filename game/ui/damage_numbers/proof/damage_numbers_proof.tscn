@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/damage_numbers/proof/damage_numbers_proof.gd" id="1_proof"]
+[ext_resource type="PackedScene" path="res://weapons/dev/range_demo.tscn" id="2_range"]
+[ext_resource type="PackedScene" path="res://ui/damage_numbers/damage_numbers.tscn" id="3_dn"]
+
+[node name="DamageNumbersProof" type="Node3D"]
+script = ExtResource("1_proof")
+
+[node name="RangeDemo" parent="." instance=ExtResource("2_range")]
+unique_name_in_owner = true
+
+[node name="DamageNumbers" parent="." instance=ExtResource("3_dn")]
