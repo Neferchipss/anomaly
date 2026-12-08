@@ -1,6 +1,7 @@
 class_name Player
 extends CharacterBody3D
-## First-person controller: run, jump, air control, mouse and right-stick look.
+## First-person controller: run, jump, air control, mouse look.
+## Right-stick look, aim assist and vibration live in the `Look` child (`res://player/look/`).
 ## Every gameplay number comes from `Tune.data` (contract `tuning`), every input from contract `input-actions`.
 
 ## False while dead: no moving, looking or jumping.
@@ -25,12 +26,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.is_pressed():
 		# web builds only capture on a click
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-
-func _process(delta: float) -> void:
-	var stick: Vector2 = Input.get_vector(&"look_left", &"look_right", &"look_down", &"look_up")
-	if input_enabled and stick != Vector2.ZERO:
-		look(stick * Tune.data.player_stick_look_speed_deg * delta)
 
 
 func _physics_process(delta: float) -> void:

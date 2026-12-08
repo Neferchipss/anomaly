@@ -1,9 +1,12 @@
 extends Node3D
 ## The Multi-F Gun: hitscan shots (including multi-pellet volley), magazines, reserve ammo,
 ## reloading and mode switching with a transform delay. Child of the player camera.
-## It only talks to the rest of the game through `Events` and a target's `apply_damage(amount, source)`.
+## It only talks to the rest of the game through `Events`, Hurtboxes (contract `damage`) and a
+## plain target's `apply_damage(amount, source)`.
 
 const WeaponMode := preload("res://weapons/multi_f/weapon_mode.gd")
+const DamageableScript := preload("res://combat/damageable.gd")
+const HurtboxScript := preload("res://combat/hurtbox.gd")
 ## Summed physics deltas land a hair above or below the exact time.
 const TIME_EPSILON := 0.0001
 const TRANSFORM_DIP := Vector3(0.0, -0.07, 0.04)
@@ -213,26 +216,57 @@ func _shoot() -> void:
 	Events.weapon_fired.emit(_mode.id, origin, shot_dir)
 	_announce_ammo()
 
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var range_m: float = Tune.data.weapon_range_m
-	var source: Node = _holder if _holder != null else self
-	var pellet_damage: float = _mode.damage()
 	for direction: Vector3 in directions:
-		var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * range_m)
-		if _holder != null:
-			query.exclude = [_holder.get_rid()]
-		var hit: Dictionary = space.intersect_ray(query)
-		if hit.is_empty():
+		var hit: Dictionary = _cast(origin, direction)
+		if hit.is_empty() or not is_instance_valid(hit["collider"]):
 			continue
-		var target: Node = hit["collider"]
-		if not is_instance_valid(target):
-			continue
-		var damageable: bool = target.has_method(&"apply_damage")
-		var damage: float = pellet_damage if damageable else 0.0
-		# announced before the damage lands, so listeners still get a living target
-		Events.hit_landed.emit(target, hit["position"], hit["normal"], damage, false, false)
-		if damageable:
-			target.call(&"apply_damage", damage, source)
+		_damage(hit["collider"], hit["position"], hit["normal"])
+
+
+## The first thing a bullet stops on. It passes through areas that aren't targets, and through the
+## movement body of anything that has Hurtboxes, so a weakpoint inside that body can be hit.
+func _cast(origin: Vector3, direction: Vector3) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * Tune.data.weapon_range_m)
+	query.collide_with_areas = true
+	var skipped: Array[RID] = []
+	if _holder != null:
+		skipped.append(_holder.get_rid())
+	while true:
+		query.exclude = skipped
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty() or not _passes_through(hit["collider"]):
+			return hit
+		skipped.append(hit["rid"])
+	return {}
+
+
+func _passes_through(body: Node) -> bool:
+	if body is HurtboxScript or body.has_method(&"apply_damage"):
+		return false
+	var health: DamageableScript = DamageableScript.find_on(body)
+	return body is Area3D or (health != null and health.has_hurtboxes)
+
+
+## `hit_landed` is announced before the damage lands, so listeners still get a living target.
+func _damage(body: Node, point: Vector3, normal: Vector3) -> void:
+	var source: Node = _holder if _holder != null else self
+	var amount: float = _mode.damage()
+	var hurtbox := body as HurtboxScript
+	if hurtbox != null and hurtbox.damageable != null:
+		var weak: bool = hurtbox.is_weakpoint
+		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
+		Events.hit_landed.emit(hurtbox.damageable.get_parent(), point, normal, dealt, weak, false)
+		hurtbox.hit(amount, source)
+		return
+	var health: DamageableScript = DamageableScript.find_on(body)
+	if body.has_method(&"apply_damage"):
+		Events.hit_landed.emit(body, point, normal, amount, false, false)
+		body.call(&"apply_damage", amount, source)
+	elif health != null:
+		Events.hit_landed.emit(body, point, normal, health.damage_for(amount), false, false)
+		health.apply_damage(amount, source)
+	else:
+		Events.hit_landed.emit(body, point, normal, 0.0, false, false)
 
 
 ## A random direction at most `spread_deg` away from where `aim` looks.
