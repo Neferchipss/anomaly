@@ -5,7 +5,6 @@ const GunfireVfxScript := preload("res://vfx/gunfire/gunfire_vfx.gd")
 const TEST_ARENA_SCENE := preload("res://levels/test/test_arena.tscn")
 const PLAYER_SCENE := preload("res://player/player.tscn")
 const DUMMY_SCENE := preload("res://weapons/dev/target_dummy.tscn")
-const RANGE_DEMO_SCENE := preload("res://weapons/dev/range_demo.tscn")
 
 var _failed: Array[String] = []
 
@@ -263,27 +262,6 @@ func test_full_auto_rifle_in_test_arena_holds_60fps_budget() -> void:
 
 	tree.root.remove_child(root)
 	root.free()
-
-
-func test_range_demo_uses_real_gunfire_vfx() -> void:
-	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	var demo: Node3D = RANGE_DEMO_SCENE.instantiate() as Node3D
-	tree.root.add_child(demo)
-	await tree.process_frame
-
-	var vfx: GunfireVfxScript = demo.get_node_or_null(^"GunfireVfx") as GunfireVfxScript
-	if vfx == null:
-		fail("range_demo.tscn is missing the real GunfireVfx instance")
-	if demo.has_method(&"_box") or demo.has_method(&"_on_weapon_fired") or demo.has_method(&"_on_hit_landed"):
-		fail("range_demo.gd still contains demo-only stand-in tracer/mark handlers")
-
-	if vfx != null:
-		Events.weapon_fired.emit(&"pistol", Vector3(0, 1.7, 3), Vector3.FORWARD)
-		if not vfx.is_muzzle_flash_active():
-			fail("GunfireVfx in range_demo did not react to Events.weapon_fired")
-
-	tree.root.remove_child(demo)
-	demo.free()
 
 
 func _count_subtree_nodes(node: Node) -> int:

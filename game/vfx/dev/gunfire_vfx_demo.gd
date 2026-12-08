@@ -266,7 +266,7 @@ func _step_autoplay(delta: float) -> void:
 		while _rifle_accum >= period:
 			_rifle_accum -= period
 			_emit_scripted_shot(MODE_RIFLE, aim_pt, false, false)
-			_update_hud("RIFLE FULL-AUTO | %d FPS" % Engine.get_frames_per_second())
+			_update_hud("RIFLE FULL-AUTO")
 	# Phase 3 (5.4-7.4s): Volley bursts spanning wall + dummy
 	elif _autoplay_t < 7.4:
 		var aim_pt := Vector3(0.05, 1.5, 10.7)

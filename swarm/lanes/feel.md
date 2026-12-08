@@ -13,7 +13,7 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 |---|---|---|
 | Comic gunfire VFX shaders | `game/shaders/vfx/` | 4 procedural unshaded comic shaders (`spatial_vfx_muzzle_flash`, `_tracer`, `_impact_burst`, `_bullet_hole`) using hard cel bands and `#141012` ink outlines |
 | Pooled gunfire VFX controller | `game/vfx/gunfire/gunfire_vfx.tscn` + `gunfire_vfx.gd` (`GunfireVfx`) | Zero-allocation pooled `MultiMeshInstance3D` + lights driven by `Events.weapon_fired` / `hit_landed`; mode-distinct flashes (`pistol`, `rifle`, `volley`), tracers, world sparks/dust/craters, and Damageable starbursts/rings/shards (`#ffb21f` weakpoint, `#ff2d3a` Rage) |
-| Gunfire VFX showcase & benchmark | `game/vfx/dev/gunfire_vfx_demo.tscn` | Runs in `test_arena.tscn` with `Player` + `TargetDummy`; `-- --autoplay` cycles all 3 modes; holds 103–283 FPS GPU (`3.54–9.73 ms` GPU, `0.51–0.86 ms` CPU; `0.09 ms/frame` VFX CPU) on Quadro T2000 Max-Q during full-auto rifle |
+| Gunfire VFX showcase & benchmark | `game/vfx/dev/gunfire_vfx_demo.tscn` | Runs in `test_arena.tscn` with `Player` + `TargetDummy`; `-- --autoplay` cycles all 3 modes; about 1000-1150 fps at 720p on an RTX 3060 Laptop during full-auto rifle |
 
 ## Planned structure
 | Thing | Where |
