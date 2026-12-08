@@ -24,7 +24,9 @@ if (!PR || (!SYNC_ONLY && !VERDICT)) {
   process.exit(1);
 }
 const root = resolve(import.meta.dirname, '..');
-const WT = resolve(root, '../anomaly-swarm/orch-merge');
+// next to the main clone (works from any worktree: the orchestrator's cycle checkout lives in ../anomaly-swarm/)
+const mainRepo = resolve(execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim(), '..');
+const WT = resolve(mainRepo, '../anomaly-swarm/orch-merge');
 const SIG = `— orchestrator (${process.env.SWARM_MODEL || 'orchestrator'})`;
 const UNION_OK = (f) => /(^|\/)INDEX\.md$/.test(f) || /^swarm\/lanes\/[a-z0-9-]+\.md$/.test(f);
 
@@ -62,7 +64,7 @@ async function main() {
   const pr = JSON.parse(gh('pr', 'view', String(PR), '--json', 'headRefName,state'));
   if (pr.state !== 'OPEN') { log(`not open (${pr.state})`); process.exit(1); }
   const branch = pr.headRefName;
-  if (!existsSync(WT)) sh('git', ['-C', root, 'worktree', 'add', '--detach', WT, 'origin/main']);
+  if (!existsSync(WT)) sh('git', ['-C', mainRepo, 'worktree', 'add', '--detach', WT, 'origin/main']);
   git('fetch', '-q', 'origin', branch, 'main');
   tryGit('merge', '--abort');
   git('checkout', '-q', '-f', '--detach', `origin/${branch}`);
