@@ -17,6 +17,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Pause menu | [pause-menu](pause-menu.md) | DOOM Eternal, Borderlands 3, Forgive Me Father 2, our slide 6 mock-up | #102 |
 | Grapple point readability | [grapple-point](grapple-point.md) | DOOM Eternal, Ghostrunner, Titanfall 2, Sekiro | #99 |
 | Arena lock-in & waves | [arena-lockin-waves](arena-lockin-waves.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #74 |
+| Vertical combat arenas & grapple chains | [combat-arena-verticality](combat-arena-verticality.md) | DOOM Eternal (Cultist Base Pit, Super Gore Nest Courtyard), ULTRAKILL (5-1, 5-3) | #173 |
 | Combat movement & parry feel | [combat-movement-feel.md](combat-movement-feel.md) | Titanfall 2, DOOM Eternal, Ghostrunner, TF2, ULTRAKILL, Sekiro | #103 (M2 grapple, satchel, dash, parry) |
 | Main menu & level select | [main-menu.md](main-menu.md) | Forgive Me Father 2, Borderlands, ULTRAKILL, Persona 5 | #128 |
 | FPS impact juice (hit-stop, recoil, shake) | [fps-impact-juice.md](fps-impact-juice.md) | ULTRAKILL, DOOM Eternal, Titanfall 2, GDC 2016 Camera Math | #126 (`CameraFeel`) |
@@ -26,3 +27,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Comic gore (ink-splat bursts, decals, gibs) | [comic-gore](comic-gore.md) | MadWorld, Borderlands 3, Hi-Fi RUSH, Forgive Me Father 2 | #175 |
 | Scrap Kite (flying harpoon enemy) | [scrap-kite](scrap-kite.md) | ULTRAKILL Drone & Virtue, DOOM Eternal Cacodemon & Pain Elemental | #177 |
 | Herald (support / buffer enemy) | [herald](herald.md) | ULTRAKILL Idol, DOOM Eternal Buff Totem & Arch-vile, Halo leaders | #177 |
+| Damage numbers | [damage-numbers](damage-numbers.md) | Fortnite, Borderlands 3 | #69 |
