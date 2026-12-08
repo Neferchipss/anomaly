@@ -1,0 +1,37 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://enemies/jackal_pouncer/jackal_pouncer.gd" id="1_pouncer"]
+[ext_resource type="Script" path="res://enemies/jackal_pouncer/jackal_pouncer_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://enemies/jackal_pouncer/pouncer_whistle.gd" id="3_whistle"]
+
+[sub_resource type="CapsuleShape3D" id="body_capsule"]
+radius = 0.34
+height = 1.4
+
+[node name="JackalPouncer" type="CharacterBody3D"]
+floor_constant_speed = true
+floor_snap_length = 0.3
+script = ExtResource("1_pouncer")
+hit_center_height_m = 0.95
+stagger_indicator_height_m = 2.6
+visual_root_path = NodePath("VisualRoot")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("body_capsule")
+
+[node name="NavAgent" type="NavigationAgent3D" parent="."]
+unique_name_in_owner = true
+radius = 0.4
+height = 1.6
+
+[node name="VisualRoot" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_visual")
+
+[node name="Whistle" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.3)
+unit_size = 8.0
+max_distance = 40.0
+script = ExtResource("3_whistle")

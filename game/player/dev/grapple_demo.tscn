@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://player/dev/grapple_demo.gd" id="4_demo"]
+
+[node name="GrappleDemo" type="Node3D"]
+script = ExtResource("4_demo")
+
+[node name="TestArena" parent="." instance=ExtResource("1_arena")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
+
+[node name="Hud" parent="." instance=ExtResource("3_hud")]
+
+[node name="DevOverlay" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Readout" type="Label" parent="DevOverlay"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 920.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26

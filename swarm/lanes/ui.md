@@ -28,6 +28,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD + state emitters (`state_full`, `state_hurt`, `state_rage_ready`, `state_rage_active`), fed through the bus |
 | Main menu + level select + options | `game/ui/menu/main_menu.tscn` | Comic-book title screen over a live 3D wasteland `SubViewport` (`wasteland_backdrop.tscn`) + `comic_page_overlay.gd`, KBM/mouse/gamepad navigation, **Play**, **Demos / Arenas** (playable test scenes), **Options** synced live to `Tune.data`, and **Quit** |
 | Main menu proof drivers | `game/ui/menu/proof/` | `Node3D` drivers (`state_demos.tscn`, `state_options.tscn`) spawned by `screenshot_rig.tscn` to capture each menu subpanel |
+| Damage numbers | `game/ui/damage_numbers/damage_numbers.tscn` | `CanvasLayer` instanced by `hud.tscn`, so a level with the HUD already has it (don't add a second one). Hears `Events.hit_landed` only; merges rapid hits per target (0.4 s), weakpoint amber, Rage huge, honours `Tune.data.damage_numbers_enabled` / `_scale`. Engine default font (the HUD's) with a thick ink outline |
+| Damage numbers proof | `game/ui/damage_numbers/proof/damage_numbers_proof.tscn` | `range_demo.tscn` + damage numbers; fires pistol and rifle at body and head by itself, for `agent-tools clip` |
 
 ## Planned structure
 | Thing | Where |
