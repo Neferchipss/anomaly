@@ -102,6 +102,83 @@ extends Resource
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
 
+@export_group("Rage Overlay")
+## Fallback Rage value considered 100% full when `rage_max` is not present on Tuning.
+@export_range(1.0, 1000.0, 1.0) var rage_overlay_full_value: float = 100.0
+## Normalized Rage ratio (0..1) where the subtle ready edge pulse begins.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ready_threshold: float = 0.75
+## Peak intensity (0..1) of the subtle edge pulse when Rage reaches 100% ready (before activation).
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ready_intensity: float = 0.38
+## Heartbeat pulse frequency (Hz) while Rage is approaching or at 100% ready.
+@export_range(0.1, 10.0, 0.1) var rage_overlay_ready_pulse_hz: float = 1.9
+## Heartbeat pulse depth (0..1) applied to the ready rim.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ready_pulse_amp: float = 0.30
+## Sustained intensity (0..1.5) of the comic ink vignette and red border while Rage is active.
+@export_range(0.0, 1.5, 0.01) var rage_overlay_active_intensity: float = 1.0
+## Active Rage edge pulse frequency (Hz).
+@export_range(0.1, 15.0, 0.1) var rage_overlay_active_pulse_hz: float = 3.6
+## Active Rage pulse depth (0..1).
+@export_range(0.0, 1.0, 0.01) var rage_overlay_active_pulse_amp: float = 0.14
+## Extra explosive surge boost (0..1) triggered on `rage_activated`.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_burst_intensity: float = 0.85
+## Seconds for the active overlay to snap in on `rage_activated`.
+@export_range(0.01, 2.0, 0.01) var rage_overlay_activate_fade_s: float = 0.06
+## Seconds for the initial activation burst overshoot to settle into the sustained loop.
+@export_range(0.02, 2.0, 0.01) var rage_overlay_burst_decay_s: float = 0.24
+## Seconds for the overlay to drop cleanly on `rage_ended`.
+@export_range(0.01, 2.0, 0.01) var rage_overlay_deactivate_fade_s: float = 0.22
+## Seconds for the pre-ready edge pulse to smooth toward new `rage_changed` values.
+@export_range(0.01, 2.0, 0.01) var rage_overlay_ready_smooth_s: float = 0.14
+## Normalized inner radius (0..1 of half-screen) kept completely unobstructed around center aim.
+@export_range(0.35, 0.90, 0.01) var rage_overlay_safe_radius: float = 0.62
+## Radial speed-line intensity (0..1.5) while Rage is active.
+@export_range(0.0, 1.5, 0.01) var rage_overlay_speedline_intensity: float = 0.95
+## Comic stepped animation cadence (Hz) for radial speed lines.
+@export_range(1.0, 60.0, 1.0) var rage_overlay_speedline_cadence_hz: float = 15.0
+## Comic ink vignette strength (0..1) around the outer edges when Rage is active.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_ink_strength: float = 0.88
+## Signal-red border strength (0..1) when Rage is active.
+@export_range(0.0, 1.0, 0.01) var rage_overlay_red_strength: float = 0.95
+@export_group("Crosshair")
+## Comic ink outline thickness in 720p design pixels.
+@export_range(0.5, 6.0, 0.25) var crosshair_ink_width_px: float = 1.75
+## Time in seconds for weapon-fire bloom kick to settle back to rest.
+@export_range(0.02, 1.0, 0.01) var crosshair_bloom_decay_s: float = 0.14
+## Maximum stacked bloom offset in 720p design pixels.
+@export_range(2.0, 80.0, 0.5) var crosshair_bloom_max_px: float = 20.0
+## Subtle scale pop applied when switching weapon modes.
+@export_range(1.0, 2.0, 0.02) var crosshair_mode_pop_scale: float = 1.18
+## Seconds for the mode-switch scale pop to settle.
+@export_range(0.02, 0.5, 0.01) var crosshair_mode_pop_s: float = 0.10
+
+@export_range(1.0, 10.0, 0.1) var crosshair_pistol_dot_radius_px: float = 2.6
+@export_range(2.0, 30.0, 0.5) var crosshair_pistol_gap_px: float = 6.5
+@export_range(2.0, 24.0, 0.5) var crosshair_pistol_tick_length_px: float = 5.0
+@export_range(1.0, 8.0, 0.1) var crosshair_pistol_tick_thickness_px: float = 1.8
+@export_range(0.0, 30.0, 0.5) var crosshair_pistol_bloom_kick_px: float = 4.5
+
+@export_range(2.0, 30.0, 0.5) var crosshair_rifle_gap_px: float = 5.5
+@export_range(2.0, 30.0, 0.5) var crosshair_rifle_tick_length_px: float = 9.0
+@export_range(1.0, 8.0, 0.1) var crosshair_rifle_tick_thickness_px: float = 2.6
+@export_range(0.0, 30.0, 0.5) var crosshair_rifle_bloom_kick_px: float = 6.0
+
+@export_range(1.0, 8.0, 0.1) var crosshair_volley_dot_radius_px: float = 1.8
+@export_range(8.0, 60.0, 0.5) var crosshair_volley_gap_px: float = 20.0
+@export_range(8.0, 60.0, 0.5) var crosshair_volley_bracket_height_px: float = 24.0
+@export_range(2.0, 24.0, 0.5) var crosshair_volley_bracket_hook_px: float = 7.0
+@export_range(1.0, 8.0, 0.1) var crosshair_volley_bracket_thickness_px: float = 2.8
+@export_range(0.0, 40.0, 0.5) var crosshair_volley_bloom_kick_px: float = 13.0
+
+@export_range(2.0, 30.0, 0.5) var crosshair_hit_gap_px: float = 7.5
+@export_range(4.0, 32.0, 0.5) var crosshair_hit_length_px: float = 10.0
+@export_range(1.0, 10.0, 0.1) var crosshair_hit_thickness_px: float = 2.6
+@export_range(1.0, 2.0, 0.05) var crosshair_hit_punch_scale: float = 1.25
+@export_range(0.04, 1.0, 0.01) var crosshair_hit_duration_s: float = 0.14
+@export_range(1.0, 2.5, 0.05) var crosshair_weakpoint_scale: float = 1.35
+@export_range(0.04, 1.0, 0.01) var crosshair_weakpoint_duration_s: float = 0.20
+@export_range(1.0, 3.0, 0.05) var crosshair_kill_scale: float = 1.65
+@export_range(1.0, 2.5, 0.05) var crosshair_kill_punch_scale: float = 1.42
+@export_range(0.04, 1.0, 0.01) var crosshair_kill_duration_s: float = 0.26
 @export_group("Impact Feel")
 ## Global accessibility intensity multiplier for camera recoil, explosion shake, and hit-stop (0 = off, 1 = default).
 @export_range(0.0, 2.0, 0.05) var impact_feel_intensity: float = 1.0
@@ -154,8 +231,8 @@ extends Resource
 @export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
 ## Stagger duration applied to a melee attacker when parried (DESIGN.md).
 @export_range(0.2, 5.0, 0.05) var parry_stagger_s: float = 1.5
-## Extra weakpoint multiplier while a melee attacker is parry-staggered (×2 on top of ×2.5 = ×5).
-@export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 2.0
+## Further weakpoint multiplier while a melee attacker is parry-staggered (D-002: ×1.5 on top of ×2.5).
+@export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 1.5
 
 @export_group("Jackal Claw")
 @export_range(10.0, 500.0, 1.0) var jackal_claw_max_health: float = 60.0
@@ -267,3 +344,34 @@ extends Resource
 @export_range(0.5, 20.0, 0.1) var arena_standin_enemy_speed: float = 4.5
 ## Starting health for placeholder stand-in capsule enemies in arena demos.
 @export_range(1.0, 500.0, 1.0) var arena_standin_enemy_health: float = 60.0
+
+@export_group("Parry and melee")
+## The first part of a swing that parries.
+@export var parry_window_s: float = 0.15
+@export var parry_window_rage_s: float = 0.3
+## A hit that arrives this long before the press is held and still parried.
+@export var parry_late_grace_s: float = 0.05
+## Parryable only from inside this front arc (full width).
+@export var parry_arc_deg: float = 150.0
+## Real seconds of freeze on a parry (0 turns it off).
+@export var parry_hitstop_s: float = 0.08
+@export var parry_hitstop_time_scale: float = 0.05
+@export var parry_reflect_speed_mult: float = 2.0
+## Before the weakpoint multiplier; x2.5 kills a 150 HP Kite.
+@export var parry_reflect_damage: float = 60.0
+@export var parry_projectile_life_s: float = 6.0
+@export var melee_damage: float = 20.0
+## Press to blade contact.
+@export var melee_connect_s: float = 0.12
+## After a swing that parried nothing, before the next press.
+@export var melee_recovery_s: float = 0.5
+@export var melee_range_m: float = 2.4
+## Full width of the melee cone.
+@export var melee_cone_deg: float = 80.0
+@export var melee_stagger_s: float = 0.4
+## Enemies with at most this much max health are fodder: a swing staggers them.
+@export var melee_stagger_max_health: float = 100.0
+@export var dev_parry_dummy_interval_s: float = 1.6
+@export var dev_parry_dummy_lead_s: float = 0.6
+@export var dev_parry_dummy_damage: float = 15.0
+@export var dev_parry_projectile_mps: float = 9.0

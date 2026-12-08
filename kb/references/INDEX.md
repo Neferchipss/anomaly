@@ -9,6 +9,8 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | HUD ammo / weapon panel | [hud-ammo-panel](hud-ammo-panel.md) | our slide 6 mock-up, Helldivers (counter-example) | #17 |
 | HUD health & Rage | [hud-health-rage](hud-health-rage.md) | our slides 5–6 mock-ups, Forgive Me Father 2, DOOM Eternal, ULTRAKILL | #72 |
 | Movement test arena | [movement-test-arena](movement-test-arena.md) | DOOM Eternal | #12 |
+| Rage / comic FPS power-up screen overlay | [rage-overlay](rage-overlay.md) | Borderlands 2 & 3, DOOM Eternal, Spider-Verse, Hi-Fi RUSH | #100 |
+| Crosshair and hit markers | [crosshair-hitmarkers](crosshair-hitmarkers.md) | ULTRAKILL, Apex Legends, VALORANT, Forgive Me Father 2 | #101 |
 | Options menu & rebinding | [options-menu](options-menu.md) | DOOM Eternal, Borderlands 3 | #174 |
 | Pause menu | [pause-menu](pause-menu.md) | DOOM Eternal, Borderlands 3, Forgive Me Father 2, our slide 6 mock-up | #102 |
 | Grapple point readability | [grapple-point](grapple-point.md) | DOOM Eternal, Ghostrunner, Titanfall 2, Sekiro | #99 |
@@ -20,3 +22,5 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Enemy tells, weakpoints & attack tokens | [enemy-tells-and-weakpoints.md](enemy-tells-and-weakpoints.md) | DOOM (2016) / Eternal, ULTRAKILL, Forgive Me Father 2, Bart Vossen / Mike Stout | #124 (shared enemy base & all D-001 enemies) |
 | Leaper telegraphs | [leaper-telegraphs.md](leaper-telegraphs.md) | ULTRAKILL Filth & Cerberus (no DOOM Eternal source found) | #150 (Jackal Pouncer) |
 | Gunfire VFX (muzzle flash, tracers, impacts) | [gunfire-vfx](gunfire-vfx.md) | Forgive Me Father 2, ULTRAKILL, DOOM Eternal, Borderlands 3 | #73 |
+| Scrap Kite (flying harpoon enemy) | [scrap-kite](scrap-kite.md) | ULTRAKILL Drone & Virtue, DOOM Eternal Cacodemon & Pain Elemental | #177 |
+| Herald (support / buffer enemy) | [herald](herald.md) | ULTRAKILL Idol, DOOM Eternal Buff Totem & Arch-vile, Halo leaders | #177 |

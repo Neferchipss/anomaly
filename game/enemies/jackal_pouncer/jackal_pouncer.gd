@@ -8,6 +8,7 @@ const VisualScript := preload("res://enemies/jackal_pouncer/jackal_pouncer_visua
 const BurstScript := preload("res://enemies/jackal_pouncer/pouncer_burst.gd")
 const WhistleScript := preload("res://enemies/jackal_pouncer/pouncer_whistle.gd")
 const MeleeTokenPoolScript := preload("res://enemies/base/melee_token_pool.gd")
+const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
 
 const GROUP_JACKAL_POUNCER := &"jackal_pouncer"
 ## `JackalClaw` predates `EnemyBase` and sits in its own group; blasts must reach both.
@@ -38,8 +39,10 @@ signal exploded(origin: Vector3)
 ## Stops autonomous movement and attacks (staged proof shots and tests).
 @export var ai_enabled: bool = true
 
-## Parry hook (contract-free until the parry task #148 lands): true only while the leap is in the air.
+## True while the leap is in the air; paired with `leap_attack` (contract `parryable`, #148).
 var parryable: bool = false
+## Contract `parryable` melee attack node armed on crouch and struck on leap contact.
+var leap_attack: ParryableAttackScript
 
 var _state: State = State.ORBIT
 var _state_left: float = 0.0
@@ -68,6 +71,14 @@ func _ready() -> void:
 	_orbit_sign = 1.0 if index % 2 == 0 else -1.0
 	_orbit_radius = lerpf(tune.pouncer_orbit_min_m, tune.pouncer_orbit_max_m, [0.5, 0.25, 0.75][index % 3])
 	_cooldown_left = tune.pouncer_first_attack_delay_s + 0.5 * float(index % 3)
+	leap_attack = ParryableAttackScript.new()
+	leap_attack.name = "LeapAttack"
+	leap_attack.kind = ParryableAttackScript.Kind.MELEE
+	leap_attack.damage = tune.pouncer_leap_damage
+	leap_attack.attacker = self
+	leap_attack.parried.connect(_on_leap_parried)
+	leap_attack.landed.connect(_on_leap_landed)
+	add_child(leap_attack)
 	stagger_ended.connect(_on_stagger_ended)
 	if not target_path.is_empty():
 		_target = get_node_or_null(target_path) as Node3D
@@ -97,7 +108,7 @@ func get_state() -> State:
 
 
 func is_parryable() -> bool:
-	return parryable and not is_dead
+	return parryable and leap_attack != null and leap_attack.is_live() and not is_dead
 
 
 ## Interrupts the leap: `parry_stagger_s` (1.5 s) stagger with the extra weakpoint multiplier.
@@ -124,6 +135,9 @@ func start_crouch() -> bool:
 		return false
 	var duration: float = Tune.data.pouncer_tell_s
 	_enter(State.CROUCH, duration)
+	if leap_attack != null:
+		leap_attack.damage = Tune.data.pouncer_leap_damage
+		leap_attack.arm()
 	start_parry_tell(INF)
 	_visual.set_crouch(true)
 	_whistle.play_rising(duration)
@@ -300,6 +314,9 @@ func _start_leap() -> void:
 	knockback_velocity = Vector3.ZERO
 	_leap_has_hit = false
 	parryable = true
+	if leap_attack != null:
+		leap_attack.damage = tune.pouncer_leap_damage
+		leap_attack.arm()
 	_enter(State.LEAP, flight)
 	_visual.set_crouch(false)
 	_visual.set_leaping(true)
@@ -313,8 +330,12 @@ func _try_leap_hit() -> void:
 	if Vector2(to_target.x, to_target.z).length() > Tune.data.pouncer_hit_reach_m or absf(to_target.y) > 2.0:
 		return
 	_leap_has_hit = true
-	_target.call(&"apply_damage", Tune.data.pouncer_leap_damage, self)
-	leap_struck.emit(true)
+	if leap_attack != null:
+		leap_attack.damage = Tune.data.pouncer_leap_damage
+		leap_attack.strike(_target)
+	else:
+		_target.call(&"apply_damage", Tune.data.pouncer_leap_damage, self)
+		leap_struck.emit(true)
 
 
 func _land() -> void:
@@ -372,6 +393,8 @@ func _cancel_attack() -> void:
 	if _state == State.CROUCH or _state == State.LEAP:
 		_cooldown_left = Tune.data.pouncer_attack_cooldown_s
 	parryable = false
+	if leap_attack != null:
+		leap_attack.disarm()
 	stop_parry_tell()
 	_whistle.stop()
 	_visual.set_crouch(false)
@@ -423,3 +446,12 @@ func _find_player() -> Node3D:
 
 func _on_stagger_ended() -> void:
 	_enter(State.RECOVERY, 0.0)
+
+
+func _on_leap_parried(by: Node) -> void:
+	knockback_velocity = Vector3(-_leap_velocity.x * 0.25, 2.0, -_leap_velocity.z * 0.25)
+	parried.emit(by, Tune.data.parry_stagger_s)
+
+
+func _on_leap_landed(_hit_target: Node) -> void:
+	leap_struck.emit(true)

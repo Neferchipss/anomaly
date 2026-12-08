@@ -5,6 +5,8 @@ extends RefCounted
 const PouncerScene := preload("res://enemies/jackal_pouncer/jackal_pouncer.tscn")
 const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
+const PlayerScene := preload("res://player/player.tscn")
+const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
 const MeleeTokenPoolScript := preload("res://enemies/base/melee_token_pool.gd")
 const PoolScript := preload("res://enemies/base/attack_token_pool.gd")
 
@@ -211,6 +213,82 @@ func test_gun_ray_reaches_bottle_from_front_and_back() -> void:
 		var hit: Dictionary = space.intersect_ray(query)
 		if hit.is_empty() or not (hit["collider"] is EnemyWeakpoint):
 			fail("ray from z=%s should strike a bottle, hit %s" % [z, hit.get("collider")])
+	_cleanup(root)
+
+
+func test_parryable_contract_with_player() -> void:
+	var hitstop_before: float = Tune.data.parry_hitstop_s
+	Tune.data.parry_hitstop_s = 0.0
+	var root := _make_arena()
+	var player: Node3D = PlayerScene.instantiate()
+	player.position = Vector3.ZERO
+	root.add_child(player)
+	player.set_physics_process(false)
+	var parry: Node = player.get_node(^"Abilities/Parry")
+	parry.set_physics_process(false)
+	var health_node: Node = player.get_node(^"Health")
+	var parry_events: Array = []
+	parry.parry_succeeded.connect(func(attacker: Node) -> void: parry_events.append(attacker))
+
+	var pouncer := _spawn(root, Vector3(0.0, 0.0, -10.0), true)
+	pouncer.set_target(player)
+	var pouncer_parried := [0]
+	pouncer.parried.connect(func(_by: Node, _stagger: float) -> void: pouncer_parried[0] += 1)
+	await _physics_frames(3)
+
+	if not pouncer.start_crouch():
+		fail("pouncer failed to start crouch against player")
+	if not ParryableAttackScript.is_attacking(pouncer):
+		fail("crouching pouncer must arm its ParryableAttack")
+	await _until_state(pouncer, PouncerScript.State.LEAP)
+
+	# Let the leap reach the player while the player's parry window is open.
+	var pressed := false
+	for _i: int in 90:
+		var flat_dist: float = Vector2(
+			pouncer.global_position.x - player.global_position.x,
+			pouncer.global_position.z - player.global_position.z
+		).length()
+		if not pressed and flat_dist <= Tune.data.pouncer_hit_reach_m + 1.0:
+			pressed = parry.press()
+		parry.step(1.0 / 60.0)
+		await _physics_frames(1)
+		if pouncer_parried[0] > 0:
+			break
+	if pouncer_parried[0] != 1 or parry_events.size() != 1 or parry_events[0] != pouncer:
+		fail("player parry should stagger leaping pouncer via ParryableAttack (events=%s, pouncer=%d)" % [parry_events, pouncer_parried[0]])
+	if not is_equal_approx(float(health_node.get(&"health")), Tune.data.player_max_health):
+		fail("parried leap must not damage the player")
+	if not pouncer.is_staggered() or pouncer.get_stagger_remaining_s() <= 1.0:
+		fail("parried pouncer must enter %s s stagger" % Tune.data.parry_stagger_s)
+
+	# Remove first pouncer so it doesn't physically block pouncer2's leap arc.
+	pouncer.get_parent().remove_child(pouncer)
+	pouncer.free()
+	_reset_tokens()
+
+	# Unparried leap must deal damage once after late grace (no double-intercept).
+	var pouncer2 := _spawn(root, Vector3(0.0, 0.0, -10.0), true)
+	pouncer2.set_target(player)
+	parry.reset()
+	await _physics_frames(3)
+	if not pouncer2.start_crouch():
+		fail("pouncer2 failed to start crouch against player")
+	await _until_state(pouncer2, PouncerScript.State.LEAP)
+	var struck := [0]
+	pouncer2.leap_struck.connect(func(hit: bool) -> void:
+		if hit:
+			struck[0] += 1
+	)
+	for _i: int in 120:
+		parry.step(1.0 / 60.0)
+		await _physics_frames(1)
+		if struck[0] > 0:
+			break
+	var expected_hp: float = Tune.data.player_max_health - Tune.data.pouncer_leap_damage
+	if struck[0] != 1 or not is_equal_approx(float(health_node.get(&"health")), expected_hp):
+		fail("unparried leap should hit player once for %s (hp=%s, struck=%d)" % [Tune.data.pouncer_leap_damage, health_node.get(&"health"), struck[0]])
+	Tune.data.parry_hitstop_s = hitstop_before
 	_cleanup(root)
 
 
