@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/proof/hud_state_emitter.gd" id="1"]
+
+[node name="StateFull" type="Node3D"]
+script = ExtResource("1")
+mode = &"rifle"
+in_mag = 40
+reserve = 200
+health = 100.0
+max_health = 100.0
+rage = 35.0

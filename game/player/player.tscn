@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
+[ext_resource type="Script" path="res://player/player_health.gd" id="3_health"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -22,3 +23,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 current = true
 
 [node name="MultiF" parent="Camera" instance=ExtResource("2_gun")]
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3_health")

@@ -11,10 +11,13 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| HUD (ammo panel, dot crosshair) | `game/ui/hud/hud.tscn` | Instance it in a level. Hears `ammo_changed` + `weapon_mode_changed` only |
-| HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD, fed through the bus |
 | Pause menu (sensitivity, FOV, resume/restart) | `game/ui/pause/pause_menu.tscn` | Instance in a level (`PROCESS_MODE_ALWAYS`, layer 20). Toggles pause on `pause` action, updates `Tune.data` + active `Camera3D.fov`, releases/restores mouse capture |
 | Pause menu proof scene | `game/ui/pause/proof/pause_proof.tscn` | Test arena + HUD + `PauseMenu` opened via `call_deferred(&"pause")` |
+| HUD (health, Rage, ammo, crosshair, edge FX) | `game/ui/hud/hud.tscn` | Instance it in a level. Driven strictly by `Events` bus (`player_health_changed`, `player_damaged`, `rage_changed`, `rage_activated`, `rage_ended`, `ammo_changed`, `weapon_mode_changed`) |
+| Health panel (4×25 segments + damage flash) | `game/ui/hud/health_panel.tscn` | Bottom-left slanted comic panel with partial segment fills |
+| Rage bar (4 segments + 50% notch + prompts) | `game/ui/hud/rage_bar.tscn` | Bottom-center; flashes at 100, reads bound key from `InputMap`, active state between `rage_activated` and `rage_ended` |
+| InputMap key/gamepad glyph helper | `game/ui/hud/input_glyphs.gd` | `InputGlyphs.get_action_label(&"action")` strips `(Physical)` and works headless |
+| HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD + state emitters (`state_full`, `state_hurt`, `state_rage_ready`, `state_rage_active`), fed through the bus |
 
 ## Planned structure
 | Thing | Where |
@@ -42,3 +45,4 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `ScreenshotRig` defaults to `PROCESS_MODE_INHERIT` (pausable): a proof scene that genuinely sets `get_tree().paused = true` must set `get_parent().process_mode = Node.PROCESS_MODE_ALWAYS` when hosted under `ScreenshotRig` (and mark world/HUD children `PROCESS_MODE_PAUSABLE`), or the rig freezes and never captures.
 - The project has no stretch mode: a HUD or menu must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `pause_menu.gd`).
 - The bus has no "current state" query: whoever emits ammo and mode must emit once **after** the HUD is in the tree (the weapon, e.g. with `call_deferred`), or the panel shows `--`.
+- `project.godot` stores keyboard bindings in `InputEventKey.physical_keycode` (`keycode == 0`), so `ev.as_text()` returns `"Q (Physical)"`; use `InputGlyphs.get_action_label()` (falls back to `physical_keycode` when headless `DisplayServer` returns `KEY_NONE`).

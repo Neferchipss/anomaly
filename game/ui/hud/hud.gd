@@ -1,6 +1,10 @@
 extends CanvasLayer
-## Milestone-1 HUD: active Multi-F mode, its ammo, and a dot crosshair.
+## Combat HUD: health segments, segmented Rage bar, active Multi-F mode/ammo, and dot crosshair.
 ## Fed only by the `Events` bus (contract `event-bus`, #5).
+
+const HealthPanelScript := preload("res://ui/hud/health_panel.gd")
+const RageBarScript := preload("res://ui/hud/rage_bar.gd")
+const ScreenEdgeFxScript := preload("res://ui/hud/screen_edge_fx.gd")
 
 ## The layout is authored at this size and scaled to the window.
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -15,6 +19,9 @@ var _mode: StringName = &""
 var _ammo: Dictionary[StringName, Vector2i] = {}
 
 @onready var _root: Control = %Root
+@onready var _screen_edge_fx: ScreenEdgeFxScript = %ScreenEdgeFx
+@onready var _health_panel: HealthPanelScript = %HealthPanel
+@onready var _rage_bar: RageBarScript = %RageBar
 @onready var _mode_label: Label = %ModeLabel
 @onready var _mag_label: Label = %MagLabel
 @onready var _reserve_label: Label = %ReserveLabel
@@ -23,6 +30,11 @@ var _ammo: Dictionary[StringName, Vector2i] = {}
 func _ready() -> void:
 	Events.ammo_changed.connect(_on_ammo_changed)
 	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
+	Events.player_health_changed.connect(_on_player_health_changed)
+	Events.player_damaged.connect(_on_player_damaged)
+	Events.rage_changed.connect(_on_rage_changed)
+	Events.rage_activated.connect(_on_rage_activated)
+	Events.rage_ended.connect(_on_rage_ended)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 	_refresh()
@@ -60,3 +72,26 @@ func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
 func _on_weapon_mode_changed(mode: StringName) -> void:
 	_mode = mode
 	_refresh()
+
+
+func _on_player_health_changed(health: float, max_health: float) -> void:
+	_health_panel.set_health(health, max_health)
+
+
+func _on_player_damaged(_amount: float, _health_left: float, _source: Node) -> void:
+	_health_panel.trigger_damage_flash()
+	_screen_edge_fx.trigger_damage_flash()
+
+
+func _on_rage_changed(value: float) -> void:
+	_rage_bar.set_rage(value)
+
+
+func _on_rage_activated() -> void:
+	_rage_bar.set_active(true)
+	_screen_edge_fx.set_rage_active(true)
+
+
+func _on_rage_ended() -> void:
+	_rage_bar.set_active(false)
+	_screen_edge_fx.set_rage_active(false)
