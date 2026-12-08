@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://vfx/dev/gore_vfx_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://weapons/dev/target_dummy.tscn" id="4_dummy"]
+[ext_resource type="PackedScene" path="res://vfx/gore/gore_vfx.tscn" id="5_gore"]
+
+[sub_resource type="StandardMaterial3D" id="backdrop_mat"]
+albedo_color = Color(0.76, 0.67, 0.56, 1)
+roughness = 0.95
+
+[sub_resource type="LabelSettings" id="hud_font"]
+font_size = 26
+outline_size = 8
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="GoreVfxDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="TestArena" parent="." instance=ExtResource("2_arena")]
+
+[node name="BackdropWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 2.0, 8.6)
+use_collision = true
+size = Vector3(7.5, 4.0, 0.6)
+material = SubResource("backdrop_mat")
+
+[node name="TargetDummyLeft" parent="." instance=ExtResource("4_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.0, 10.2)
+
+[node name="TargetDummyRight" parent="." instance=ExtResource("4_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.0, 10.2)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, 16.0)
+
+[node name="GoreVfx" parent="." instance=ExtResource("5_gore")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -90.0
+offset_right = 920.0
+offset_bottom = -18.0
+label_settings = SubResource("hud_font")
