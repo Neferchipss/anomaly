@@ -6,6 +6,7 @@ const PLAYER := preload("res://player/player.tscn")
 const DUMMY := preload("res://weapons/dev/target_dummy.tscn")
 const CLAW := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const BOLT := preload("res://combat/dev/parry_bolt.tscn")
+const POINT := preload("res://levels/props/grapple_point.tscn")
 const TICK := 1.0 / 60.0
 
 
@@ -211,6 +212,30 @@ func test_burst_destroys_enemy_projectiles_in_radius() -> void:
 	await _tick()
 	_check(not is_instance_valid(near), "near projectile survived")
 	_check(is_instance_valid(far), "far projectile destroyed")
+	_teardown()
+
+
+func test_dash_cuts_the_grapple_and_a_grapple_ends_the_dash() -> void:
+	var point: Node3D = POINT.instantiate()
+	point.position = Vector3(0.0, 4.0, -12.0)
+	await _setup([point])
+	var grapple: Node = _player.get_node(^"Abilities/Grapple")
+	_player.look(Vector2(0.0, rad_to_deg(atan2(2.3, 12.0))))
+	await _tick()
+	Events.rage_activated.emit()
+	_check(grapple.try_grapple(), "no grapple")
+	_check(_dash.try_dash(), "no dash out of a grapple")
+	_check(not grapple.is_pulling(), "the dash did not cut the rope")
+	_check(_player.motion_locked, "the dash does not hold motion after cutting the rope")
+	grapple.reset()
+	_player.motion_locked = true
+	await _tick()
+	_check(_dash.is_dashing(), "dash ended too early")
+	_check(grapple.try_grapple(), "no grapple during a dash")
+	_check(not _dash.is_dashing(), "the dash kept running under a grapple")
+	_check(grapple.is_pulling() and _player.motion_locked, "the grapple lost the player")
+	_check(_dash.can_dash(), "the grapple did not re-arm the dash")
+	grapple.reset()
 	_teardown()
 
 

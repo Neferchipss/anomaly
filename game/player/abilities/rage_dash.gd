@@ -81,6 +81,14 @@ func rearm() -> void:
 	_cooldown_left = 0.0
 
 
+## Ends a running dash for another movement ability: no launch, `motion_locked` is theirs now.
+func interrupt() -> void:
+	if not is_dashing():
+		return
+	_time_left = 0.0
+	ended.emit()
+
+
 ## Drops a running dash without launching.
 func cancel() -> void:
 	_cooldown_left = 0.0
