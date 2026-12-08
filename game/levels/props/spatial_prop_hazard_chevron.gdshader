@@ -6,9 +6,9 @@ render_mode ambient_light_disabled;
 // zero amber, cyan, red or acid green) with hard 3-band comic shading and 45-degree halftone shadow.
 
 group_uniforms chevrons;
-uniform vec3 dark_color : source_color = vec3(0.094, 0.082, 0.094); // #181518 matte black
-uniform vec3 bone_color : source_color = vec3(0.918, 0.890, 0.812); // #eae3cf bone-white
-uniform vec3 ink_color : source_color = vec3(0.078, 0.063, 0.071);  // #141012 art-bible ink
+uniform vec4 dark_color : source_color = vec4(0.094, 0.082, 0.094, 1.0); // #181518 matte black
+uniform vec4 bone_color : source_color = vec4(0.918, 0.890, 0.812, 1.0); // #eae3cf bone-white
+uniform vec4 ink_color : source_color = vec4(0.078, 0.063, 0.071, 1.0);  // #141012 art-bible ink
 uniform float stripe_period_m : hint_range(0.1, 1.5, 0.01) = 0.36;
 uniform float band_half_height_m : hint_range(0.05, 1.5, 0.01) = 0.31;
 uniform float border_width_m : hint_range(0.0, 0.1, 0.005) = 0.028;
@@ -39,7 +39,7 @@ void fragment() {
 	// Object-space symmetric 45-degree V-chevrons across the shutter width.
 	float coord = (abs(v_local_pos.x) + chevron_direction * v_local_pos.y) / max(stripe_period_m, 0.05);
 	float stripe_phase = fract(coord);
-	float aa = fwidth(coord) * 0.75;
+	float aa = clamp(fwidth(coord) * 0.75, 0.002, 0.2);
 	float is_bone = smoothstep(0.5 - aa, 0.5 + aa, stripe_phase)
 			* (1.0 - smoothstep(1.0 - aa, 1.0, stripe_phase));
 
@@ -51,8 +51,8 @@ void fragment() {
 	float seam_dist = min(abs(stripe_phase - 0.5), min(stripe_phase, 1.0 - stripe_phase));
 	float is_seam = 1.0 - smoothstep(0.025, 0.045, seam_dist);
 
-	vec3 base_col = mix(dark_color, bone_color, is_bone);
-	base_col = mix(base_col, ink_color, max(is_border, is_seam * 0.75));
+	vec3 base_col = mix(dark_color.rgb, bone_color.rgb, is_bone);
+	base_col = mix(base_col, ink_color.rgb, max(is_border, is_seam * 0.75));
 
 	ALBEDO = base_col;
 	ROUGHNESS = 0.90;
@@ -88,7 +88,7 @@ void light() {
 		}
 
 		DIFFUSE_LIGHT += mix(lit_diffuse, shadow_diffuse * (1.0 - dot_blend), shadow_mask);
-		SPECULAR_LIGHT += mix(shadow_direct, ink_color, dot_blend) * shadow_mask;
+		SPECULAR_LIGHT += mix(shadow_direct, ink_color.rgb, dot_blend) * shadow_mask;
 	} else {
 		float local_band = mix(0.0, mix(band_mid_brightness, band_lit_brightness, upper_band), mid_band);
 		DIFFUSE_LIGHT += light_rgb * local_band;
