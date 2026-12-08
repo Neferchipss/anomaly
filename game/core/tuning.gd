@@ -93,6 +93,12 @@ extends Resource
 @export_group("Combat")
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
+## Real seconds the game almost freezes on a weakpoint hit (0 turns it off).
+@export_range(0.0, 0.5, 0.005) var weakpoint_hitstop_s: float = 0.04
+## Game speed during that freeze.
+@export_range(0.01, 1.0, 0.01) var weakpoint_hitstop_time_scale: float = 0.05
+## Health of a Damageable that sets none of its own.
+@export_range(1.0, 100000.0, 1.0) var damageable_default_health: float = 100.0
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
 
