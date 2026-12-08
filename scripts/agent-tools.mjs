@@ -18,7 +18,17 @@
 //   node scripts/agent-tools.mjs infeasible   outcome:infeasible + status:blocked with .swarm/infeasible.md (swarm/GROWTH.md S1)
 import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
+import { dirname, join, delimiter } from 'node:path';
+
+// Godot not on PATH (e.g. a worker restarted from a plain shell)? Add GODOT_BIN's folder or C:\Tools\Godot (#300).
+if (spawnSync('godot', ['--version'], { stdio: 'ignore' }).status !== 0) {
+  const bin = process.env.GODOT_BIN || '';
+  const dir = bin ? (/\.exe$/i.test(bin) ? dirname(bin) : bin) : 'C:\\Tools\\Godot';
+  if (existsSync(dir)) {
+    const key = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
+    process.env[key] = `${dir}${delimiter}${process.env[key] || ''}`;
+  }
+}
 
 const cwd = process.cwd();
 const sw = (f) => join(cwd, '.swarm', f);

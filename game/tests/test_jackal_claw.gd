@@ -1,11 +1,11 @@
 extends RefCounted
-## Headless tests for Jackal Claw (Task #125):
+## Headless tests for Jackal Claw (Task #125, migrated onto shared EnemyBase / Damageable / AttackTokenPool in #222):
 ## HP/tuning, mask weakpoint ×2.5 kill & signals, raycast intercept, half-ring pack spacing,
 ## global melee attack-token cap, 2-swipe cyan telegraph timing, and parry stagger hook.
 
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const ClawScript := preload("res://enemies/jackal_claw/jackal_claw.gd")
-const MeleeTokenPoolScript := preload("res://enemies/base/melee_token_pool.gd")
+const AttackTokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
 
 var _failed: Array[String] = []
 
@@ -25,7 +25,6 @@ func fail(msg: String) -> void:
 
 
 func test_hp_and_speed_from_tuning() -> void:
-	MeleeTokenPoolScript.clear_all()
 	var root := _make_arena_root()
 	var claw: Node3D = ClawScene.instantiate()
 	claw.set("ai_enabled", false)
@@ -48,13 +47,14 @@ func test_hp_and_speed_from_tuning() -> void:
 			killed_events.append(by_wp)
 	Events.enemy_killed.connect(on_killed)
 
-	var dealt1: float = float(claw.call(&"apply_damage", 30.0, null, false))
+	var body_hb: Node = claw.get_node(^"BodyHurtbox")
+	var dealt1: float = float(body_hb.call(&"hit", 30.0, null))
 	if not is_equal_approx(dealt1, 30.0) or not is_equal_approx(float(claw.get("health")), 30.0):
 		fail("expected body hit to deal 30 and leave 30 HP, got dealt=%s hp=%s" % [dealt1, claw.get("health")])
 	if not killed_events.is_empty():
 		fail("body hit at half HP should not emit enemy_killed")
 
-	var dealt2: float = float(claw.call(&"apply_damage", 30.0, null, false))
+	var dealt2: float = float(body_hb.call(&"hit", 30.0, null))
 	if not is_equal_approx(dealt2, 30.0) or not bool(claw.get("is_dead")):
 		fail("expected second 30 dmg body hit to kill, got dealt=%s dead=%s" % [dealt2, claw.get("is_dead")])
 	if killed_events.size() != 1 or killed_events[0] != false:
@@ -65,7 +65,6 @@ func test_hp_and_speed_from_tuning() -> void:
 
 
 func test_mask_weakpoint_multiplier_kill_and_signals() -> void:
-	MeleeTokenPoolScript.clear_all()
 	var root := _make_arena_root()
 	var claw: Node3D = ClawScene.instantiate()
 	claw.set("ai_enabled", false)
@@ -80,26 +79,25 @@ func test_mask_weakpoint_multiplier_kill_and_signals() -> void:
 	if not bool(mask.get("is_weakpoint")):
 		fail("MaskHitbox.is_weakpoint should be true")
 
-	var hit_records: Array = []
-	var on_hit := func(target: Node, _pt: Vector3, _nrm: Vector3, dmg: float, is_wp: bool, _rage: bool) -> void:
-		if target == claw:
-			hit_records.append({"damage": dmg, "is_weakpoint": is_wp})
+	var dmg_records: Array = []
+	claw.connect(&"damaged", func(dmg: float, _src: Node, is_wp: bool) -> void:
+		dmg_records.append({"damage": dmg, "is_weakpoint": is_wp})
+	)
 	var killed_records: Array = []
 	var on_killed := func(enemy: Node, by_wp: bool) -> void:
 		if enemy == claw:
 			killed_records.append(by_wp)
-	Events.hit_landed.connect(on_hit)
 	Events.enemy_killed.connect(on_killed)
 
 	# 10 * 2.5 = 25 damage -> 35 HP left.
 	var mult: float = Tune.data.weakpoint_multiplier
-	var dealt1: float = float(mask.call(&"apply_damage", 10.0, null))
+	var dealt1: float = float(mask.call(&"hit", 10.0, null))
 	if not is_equal_approx(dealt1, 10.0 * mult):
 		fail("expected mask hit to deal %s (×%s), got %s" % [10.0 * mult, mult, dealt1])
 	if not is_equal_approx(float(claw.get("health")), Tune.data.jackal_claw_max_health - 10.0 * mult):
 		fail("unexpected health after weakpoint hit: %s" % claw.get("health"))
-	if hit_records.size() != 1 or not bool(hit_records[0]["is_weakpoint"]):
-		fail("expected Events.hit_landed with is_weakpoint=true, got %s" % [hit_records])
+	if dmg_records.size() != 1 or not bool(dmg_records[0]["is_weakpoint"]):
+		fail("expected claw.damaged with is_weakpoint=true, got %s" % [dmg_records])
 
 	# 20 * 2.5 = 50 -> clamped to 35 remaining HP -> kills with by_weakpoint=true.
 	var dealt2: float = float(mask.call(&"hit", 20.0, null))
@@ -111,17 +109,16 @@ func test_mask_weakpoint_multiplier_kill_and_signals() -> void:
 		fail("expected one Events.enemy_killed(claw, true), got %s" % [killed_records])
 
 	# Subsequent hits on a corpse must deal 0 and not re-emit enemy_killed.
-	var dealt3: float = float(mask.call(&"apply_damage", 30.0, null))
+	var dealt3: float = float(mask.call(&"hit", 30.0, null))
 	if not is_equal_approx(dealt3, 0.0) or killed_records.size() != 1:
 		fail("dead JackalClaw should ignore further damage (dealt=%s kills=%d)" % [dealt3, killed_records.size()])
 
-	Events.hit_landed.disconnect(on_hit)
+	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 	Events.enemy_killed.disconnect(on_killed)
 	_cleanup(root)
 
 
 func test_mask_hitbox_raycast_kills_with_pistol_damage() -> void:
-	MeleeTokenPoolScript.clear_all()
 	var root := _make_arena_root()
 	var claw: Node3D = ClawScene.instantiate()
 	claw.set("ai_enabled", false)
@@ -149,17 +146,18 @@ func test_mask_hitbox_raycast_kills_with_pistol_damage() -> void:
 	Events.enemy_killed.connect(on_killed)
 
 	# Pistol shot (30 dmg) × 2.5 = 75 >= 60 HP -> 1-shot mask kill.
-	hit["collider"].call(&"apply_damage", Tune.data.pistol_damage, null)
+	hit["collider"].call(&"hit", Tune.data.pistol_damage, null)
 	if not bool(claw.get("is_dead")) or not killed_by_wp[0]:
 		fail("expected 30 dmg pistol shot on MaskHitbox to kill via weakpoint")
 
+	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 	Events.enemy_killed.disconnect(on_killed)
 	_cleanup(root)
 
 
 func test_half_ring_pack_spacing_and_token_cap() -> void:
-	MeleeTokenPoolScript.clear_all()
 	var root := _make_arena_root()
+	var pool: AttackTokenPoolScript = root.get_node(^"AttackTokenPool") as AttackTokenPoolScript
 	var target := DummyTarget.new()
 	target.position = Vector3(0.0, 0.0, 0.0)
 	root.add_child(target)
@@ -170,13 +168,14 @@ func test_half_ring_pack_spacing_and_token_cap() -> void:
 		# Start clustered tightly 10 m ahead of the target so the pack must rush and fan out.
 		claw.position = Vector3(-0.8 + float(i) * 0.4, 0.0, -10.0)
 		root.add_child(claw)
+		claw.call(&"set_attack_token_pool", pool)
 		claw.call(&"set_target", target)
 		pack.append(claw)
 
 	var max_simultaneous_tokens: int = 0
 	for _tick: int in 115:
 		await _physics_frames(1)
-		max_simultaneous_tokens = maxi(max_simultaneous_tokens, MeleeTokenPoolScript.active_count())
+		max_simultaneous_tokens = maxi(max_simultaneous_tokens, pool.active_count(AttackTokenPoolScript.AttackKind.MELEE))
 
 	var avg_dist: float = 0.0
 	var angles: Array[float] = []
@@ -204,17 +203,17 @@ func test_half_ring_pack_spacing_and_token_cap() -> void:
 	if angular_span_deg > 200.0:
 		fail("pack wrapped past a front half-ring (angular_span=%.1f deg)" % angular_span_deg)
 
-	if max_simultaneous_tokens > Tune.data.enemy_max_melee_attackers:
+	if max_simultaneous_tokens > Tune.data.enemy_attack_tokens_melee:
 		fail("melee token cap exceeded: max=%d limit=%d" % [
-			max_simultaneous_tokens, Tune.data.enemy_max_melee_attackers
+			max_simultaneous_tokens, Tune.data.enemy_attack_tokens_melee
 		])
 
 	_cleanup(root)
 
 
 func test_two_swipe_telegraph_timing_and_damage() -> void:
-	MeleeTokenPoolScript.clear_all()
 	var root := _make_arena_root()
+	var pool: AttackTokenPoolScript = root.get_node(^"AttackTokenPool") as AttackTokenPoolScript
 	var target := DummyTarget.new()
 	target.position = Vector3(0.0, 0.0, 0.0)
 	root.add_child(target)
@@ -222,6 +221,7 @@ func test_two_swipe_telegraph_timing_and_damage() -> void:
 	var claw: Node3D = ClawScene.instantiate()
 	claw.position = Vector3(0.0, 0.0, -2.4)
 	root.add_child(claw)
+	claw.call(&"set_attack_token_pool", pool)
 	claw.call(&"set_target", target)
 
 	var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
@@ -233,7 +233,11 @@ func test_two_swipe_telegraph_timing_and_damage() -> void:
 
 	claw.connect(&"swipe_tell_started", func(idx: int, _dur: float) -> void:
 		tell_starts[idx] = sim_clock[0]
-		saw_parryable_during_tell[idx] = bool(claw.call(&"is_parryable")) and bool(claw.call(&"is_cyan_tell_active"))
+		saw_parryable_during_tell[idx] = (
+			bool(claw.call(&"is_parryable"))
+			and bool(claw.call(&"is_cyan_tell_active"))
+			and bool(claw.call(&"is_parry_tell_active"))
+		)
 	)
 	claw.connect(&"swipe_tell_ended", func(idx: int, _was_parried: bool) -> void:
 		if tell_starts.has(idx):
@@ -269,15 +273,15 @@ func test_two_swipe_telegraph_timing_and_damage() -> void:
 	if not is_equal_approx(target.damage_taken, expected_dmg):
 		fail("expected target to take %.1f dmg from 2 swipes, got %.1f" % [expected_dmg, target.damage_taken])
 
-	if MeleeTokenPoolScript.has_token(claw):
+	if bool(claw.call(&"has_attack_token")):
 		fail("JackalClaw did not release melee token after completing 2-swipe combo")
 
 	_cleanup(root)
 
 
 func test_parry_interrupts_swipe_staggers_and_boosts_weakpoint() -> void:
-	MeleeTokenPoolScript.clear_all()
 	var root := _make_arena_root()
+	var pool: AttackTokenPoolScript = root.get_node(^"AttackTokenPool") as AttackTokenPoolScript
 	var target := DummyTarget.new()
 	target.position = Vector3(0.0, 0.0, 0.0)
 	root.add_child(target)
@@ -285,6 +289,7 @@ func test_parry_interrupts_swipe_staggers_and_boosts_weakpoint() -> void:
 	var claw: Node3D = ClawScene.instantiate()
 	claw.position = Vector3(0.0, 0.0, -2.4)
 	root.add_child(claw)
+	claw.call(&"set_attack_token_pool", pool)
 	claw.call(&"set_target", target)
 
 	var parried_stagger := [0.0]
@@ -307,9 +312,9 @@ func test_parry_interrupts_swipe_staggers_and_boosts_weakpoint() -> void:
 		fail("try_parry returned false during active cyan swipe tell")
 	if not is_equal_approx(parried_stagger[0], Tune.data.parry_stagger_s):
 		fail("expected parried stagger %.2fs, got %.2fs" % [Tune.data.parry_stagger_s, parried_stagger[0]])
-	if not bool(claw.get("is_staggered")) or bool(claw.call(&"is_parryable")) or bool(claw.call(&"is_cyan_tell_active")):
+	if not bool(claw.call(&"is_staggered")) or bool(claw.call(&"is_parryable")) or bool(claw.call(&"is_cyan_tell_active")) or bool(claw.call(&"is_parry_tell_active")):
 		fail("parried JackalClaw should be staggered with cyan tell cleared")
-	if MeleeTokenPoolScript.has_token(claw):
+	if bool(claw.call(&"has_attack_token")):
 		fail("parried JackalClaw should release melee token immediately")
 
 	# Weakpoint damage during parry stagger gets extra ×2 (×5 total: 10 * 2.5 * 2.0 = 50.0).
@@ -324,6 +329,10 @@ func test_parry_interrupts_swipe_staggers_and_boosts_weakpoint() -> void:
 func _make_arena_root() -> Node3D:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var root := Node3D.new()
+	var pool := AttackTokenPoolScript.new()
+	pool.name = "AttackTokenPool"
+	pool.allow_when_no_camera = true
+	root.add_child(pool)
 	var floor_body := StaticBody3D.new()
 	var floor_shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -337,7 +346,6 @@ func _make_arena_root() -> Node3D:
 
 
 func _cleanup(root: Node) -> void:
-	MeleeTokenPoolScript.clear_all()
 	if is_instance_valid(root):
 		if root.get_parent() != null:
 			root.get_parent().remove_child(root)
@@ -354,3 +362,7 @@ func _physics_frames(count: int) -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	for _i: int in count:
 		await tree.physics_frame
+
+
+func _real_seconds(seconds: float) -> void:
+	await (Engine.get_main_loop() as SceneTree).create_timer(seconds, true, false, true).timeout
