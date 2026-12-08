@@ -358,6 +358,14 @@ extends Resource
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
 @export_range(0.05, 5.0, 0.05) var arena_door_open_s: float = 0.5
+## Seconds for a BlastShutter exit door to slide upward when its arena clears.
+@export_range(0.05, 5.0, 0.05) var blast_shutter_open_time_s: float = 0.5
+## Playback volume (dB) on the SFX bus for the BlastShutter hydraulic opening hiss.
+@export_range(-40.0, 6.0, 0.5) var blast_shutter_hiss_volume_db: float = -3.0
+## Lead time (seconds) for the SpawnChute hydraulic clang + dust puff tell before spawning an enemy.
+@export_range(0.05, 5.0, 0.05) var spawn_chute_tell_s: float = 0.7
+## Playback volume (dB) on the SFX bus for the SpawnChute warning clang.
+@export_range(-40.0, 6.0, 0.5) var spawn_chute_clang_volume_db: float = -1.5
 ## Move speed (m/s) for placeholder stand-in capsule enemies in arena demos.
 @export_range(0.5, 20.0, 0.1) var arena_standin_enemy_speed: float = 4.5
 ## Starting health for placeholder stand-in capsule enemies in arena demos.
