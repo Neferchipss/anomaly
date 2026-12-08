@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://vfx/dev/explosion_vfx_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://vfx/explosion/explosion_vfx.tscn" id="3_explosion"]
+
+[sub_resource type="LabelSettings" id="hud_font"]
+font_size = 24
+outline_size = 7
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="ExplosionVfxDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="TestArena" parent="." instance=ExtResource("2_arena")]
+
+[node name="ExplosionVfx" parent="." instance=ExtResource("3_explosion")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 3.8, 12.5)
+fov = 62.0
+current = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -84.0
+offset_right = 980.0
+offset_bottom = -16.0
+label_settings = SubResource("hud_font")
