@@ -111,7 +111,24 @@ const support = (am) => ballots.filter((b) => (b.support || []).includes(am.id)
   && (b.voter === am.by || !allAm.some((x) => x.id === am.id && x.by === b.voter))).length;
 const majority = Math.floor(ballots.length / 2) + 1;
 const passed = first.score >= PASS_SCORE && quorum !== 'none';
-const ams = allAm.map((a) => ({ ...a, n: support(a), ok: a.to === first.p && support(a) >= majority }));
+// Blind voters often write the same change separately ("use ambience_2", "use ambience_2 (jitter 2.3 ms) instead of
+// ambience_1"): D-007 counted a 5-of-5 request as five 1/5 amendments. Same target + same core text = one amendment,
+// supported by every voter who supports any of its ids (same own-id rule as above).
+const coreOf = (c) => String(c || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/\binstead of\b|[;:—]| - /)[0]
+  .replace(/[^a-z0-9_.]+/g, ' ').trim();
+const groups = new Map();
+for (const a of allAm) {
+  const k = `${a.to}\u0000${coreOf(a.change) || a.id}`;
+  if (!groups.has(k)) groups.set(k, []);
+  groups.get(k).push(a);
+}
+const supporters = (am) => ballots.filter((b) => (b.support || []).includes(am.id)
+  && (b.voter === am.by || !allAm.some((x) => x.id === am.id && x.by === b.voter))).map((b) => b.voter);
+const ams = [...groups.values()].map((g) => {
+  const n = new Set(g.flatMap(supporters)).size;
+  const a = g.reduce((best, x) => (String(x.change).length > String(best.change).length ? x : best), g[0]);
+  return { ...a, id: g.map((x) => x.id).join(' + '), by: [...new Set(g.map((x) => x.by))].join(', '), n, ok: a.to === first.p && n >= majority };
+});
 
 const f1 = (n) => n.toFixed(1);
 const out = [

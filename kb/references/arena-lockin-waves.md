@@ -1,5 +1,5 @@
 # Arena lock-in, waves and clear feedback
-Used by: #74, #240
+Used by: #74, #240, #280
 
 ## References
 | Game | Where | Why it's good |

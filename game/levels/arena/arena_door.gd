@@ -46,20 +46,22 @@ func get_state() -> State:
 
 ## Slides the slab into the doorway (local origin). Pass `instant = true` to snap immediately.
 func lock(instant: bool = false) -> void:
-	_kill_tween()
 	if not is_node_ready():
 		start_locked = true
 		_state = State.CLOSED
 		return
 	if instant or not is_inside_tree():
+		_kill_tween()
 		_slab.position = Vector3.ZERO
 		_state = State.CLOSED
 		locked.emit()
 		return
-	if _state == State.CLOSED:
+	if _state == State.CLOSED or _state == State.CLOSING:
 		return
+	_kill_tween()
 	_state = State.CLOSING
-	var duration: float = Tune.data.arena_door_close_s
+	_on_lock_started()
+	var duration: float = _get_close_duration()
 	_tween = create_tween()
 	_tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -69,25 +71,43 @@ func lock(instant: bool = false) -> void:
 
 ## Slides the slab out of the doorway to `open_offset`. Pass `instant = true` to snap immediately.
 func unlock(instant: bool = false) -> void:
-	_kill_tween()
 	if not is_node_ready():
 		start_locked = false
 		_state = State.OPEN
 		return
 	if instant or not is_inside_tree():
+		_kill_tween()
 		_slab.position = open_offset
 		_state = State.OPEN
 		unlocked.emit()
 		return
-	if _state == State.OPEN:
+	if _state == State.OPEN or _state == State.OPENING:
 		return
+	_kill_tween()
 	_state = State.OPENING
-	var duration: float = Tune.data.arena_door_open_s
+	_on_unlock_started()
+	var duration: float = _get_open_duration()
 	_tween = create_tween()
 	_tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_slab, "position", open_offset, duration)
 	_tween.finished.connect(_on_open_finished)
+
+
+func _get_close_duration() -> float:
+	return Tune.data.arena_door_close_s
+
+
+func _get_open_duration() -> float:
+	return Tune.data.arena_door_open_s
+
+
+func _on_lock_started() -> void:
+	pass
+
+
+func _on_unlock_started() -> void:
+	pass
 
 
 func _kill_tween() -> void:

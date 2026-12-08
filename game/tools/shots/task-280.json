@@ -1,0 +1,17 @@
+{
+  "scene": "res://levels/test/arena_props_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 36,
+  "default_settle_frames": 12,
+  "shots": [
+    {
+      "name": "task-280-shutter-and-chute",
+      "position": [0.25, 2.1, 6.4],
+      "look_at": [-0.05, 1.55, 0.0],
+      "fov": 48,
+      "settle_frames": 16
+    }
+  ]
+}
