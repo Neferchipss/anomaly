@@ -17,6 +17,8 @@ Everything the player is and holds: the first-person controller and camera, heal
 | Damage: `Damageable` + `Hurtbox` (contract `damage`) | `game/combat/` | Any enemy or prop. Multi-F hits Hurtboxes, plain `apply_damage` targets and bare Damageables |
 | Dev target and shooting range | `game/weapons/dev/target_dummy.tscn`, `range_demo.tscn` | Dummy records `damage_taken`, `hit_count`, has an amber head weakpoint; the range takes `-- --autoplay` |
 | Health, death, restart | `game/player/player_health.gd` (child `Player/Health`) | `Player.apply_damage()` forwards to it; `heal()` returns false at full. The checkpoint (place, health, ammo) is saved at spawn and on `Events.arena_started` |
+| Parry / melee | `game/player/abilities/parry.gd` (`Player/Abilities/Parry`) | RMB / RB. Window, late grace, front arc, melee fallback; numbers are `Tune.data.parry_*`, `melee_*` |
+| Parryable attacks | `game/combat/parryable_attack.gd`, `parryable_projectile.gd` | Contract `parryable`: attackers `arm()` with the cyan tell and call `strike(player)` instead of `apply_damage` (the Jackal Claw uses the bridge `Parry.intercept`: `is_parryable()` + `try_parry()`). Dev attackers and demo (`-- --autoplay`) in `game/combat/dev/` |
 | Health pickups, dev hazard | `game/pickups/health_*.tscn`, `game/player/dev/health_demo.tscn` | Demo takes `-- --autoplay` |
 
 ## Planned structure
@@ -43,6 +45,8 @@ Everything the player is and holds: the first-person controller and camera, heal
 - `event-bus`, `tuning`, `input-actions` (core); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
 
 ## Gotchas
+- Scripted input: `Input.action_release()` then `action_press()` in the same tick delays `is_action_just_pressed` until the script stops doing it. Press once, release when done.
+- Test worlds have no floor: an `EnemyBase` falls unless its physics is switched off.
 - `--import` leaves untracked `*.uid` and `icon.svg.import` files across other lanes, and `agent-tools.mjs checkpoint` commits everything: delete them first or the PR guard fails.
 - Shots pass through the collision body of anything whose Damageable has Hurtboxes (so weakpoints inside a movement capsule work): such an enemy needs a Hurtbox for **every** shootable part, not just the weakpoint.
 - Weakpoint hits lower `Engine.time_scale` for `weakpoint_hitstop_s`. A test that hits one must wait it out on a real-time timer (`create_timer(s, true, false, true)`).

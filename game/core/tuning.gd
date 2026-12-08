@@ -154,8 +154,8 @@ extends Resource
 @export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
 ## Stagger duration applied to a melee attacker when parried (DESIGN.md).
 @export_range(0.2, 5.0, 0.05) var parry_stagger_s: float = 1.5
-## Extra weakpoint multiplier while a melee attacker is parry-staggered (×2 on top of ×2.5 = ×5).
-@export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 2.0
+## Further weakpoint multiplier while a melee attacker is parry-staggered (D-002: ×1.5 on top of ×2.5).
+@export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 1.5
 
 @export_group("Jackal Claw")
 @export_range(10.0, 500.0, 1.0) var jackal_claw_max_health: float = 60.0
@@ -243,9 +243,6 @@ extends Resource
 @export var parry_late_grace_s: float = 0.05
 ## Parryable only from inside this front arc (full width).
 @export var parry_arc_deg: float = 150.0
-@export var parry_stagger_s: float = 1.5
-## Further weakpoint multiplier on a parry-staggered attacker.
-@export var parry_weakpoint_bonus: float = 1.5
 ## Real seconds of freeze on a parry (0 turns it off).
 @export var parry_hitstop_s: float = 0.08
 @export var parry_hitstop_time_scale: float = 0.05

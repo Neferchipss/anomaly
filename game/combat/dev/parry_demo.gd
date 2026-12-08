@@ -31,7 +31,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _drive() -> void:
-	Input.action_release(&"parry")
+	# one press per attack: releasing and pressing in the same tick delays the press
 	var due := false
 	if is_instance_valid(_dummy):
 		var left: float = _dummy.call(&"get_windup_left")
@@ -40,7 +40,9 @@ func _drive() -> void:
 		var chest: Vector3 = _player.global_position + Vector3.UP * 1.2
 		if not bolt.get(&"reflected") and (bolt as Node3D).global_position.distance_to(chest) < 1.5:
 			due = true
-	if due:
+	if not due:
+		Input.action_release(&"parry")
+	elif not Input.is_action_pressed(&"parry"):
 		Input.action_press(&"parry")
 
 

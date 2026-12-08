@@ -19,6 +19,7 @@ const CHEST_M := 1.2
 
 ## A strike that arrived just before the press, waiting out the late grace.
 class Held:
+	## Null for a hit from an enemy with its own `try_parry()` hook.
 	var attack: AttackScript
 	var attacker: Node3D
 	var damage: float
@@ -120,6 +121,23 @@ func receive_attack(attack: AttackScript, _target: Node, from: Vector3) -> void:
 		_held.append(held)
 
 
+## For attackers that call `Player.apply_damage` directly but offer `is_parryable()` and
+## `try_parry()` (Jackal Claw). True when the hit is taken over: parried now, or held.
+func intercept(amount: float, source: Node) -> bool:
+	var enemy := source as Node3D
+	if enemy == null or not enemy.has_method(&"try_parry") or not enemy.call(&"is_parryable") \
+			or not _in_front(enemy.global_position):
+		return false
+	if is_window_open():
+		_parry(null, enemy)
+	else:
+		var held := Held.new()
+		held.attacker = enemy
+		held.damage = amount
+		_held.append(held)
+	return true
+
+
 func reset() -> void:
 	_swing_t = -1.0
 	_recovery_left = 0.0
@@ -131,7 +149,8 @@ func _let_through(held: Held) -> void:
 	if is_instance_valid(held.attack):
 		held.attack.land(_player, held.damage, source)
 	else:
-		_player.apply_damage(held.damage, source)
+		# straight to health: `Player.apply_damage` would intercept it again
+		_player.get_node(^"Health").call(&"apply_damage", held.damage, source)
 
 
 func _in_front(from: Vector3) -> bool:
@@ -155,8 +174,10 @@ func _parry(attack: AttackScript, attacker: Node3D) -> void:
 		attack.disarm()
 		if attack.kind == AttackScript.Kind.MELEE and who != null and who.has_method(&"apply_stagger"):
 			var stagger: float = attack.stagger_s if attack.stagger_s > 0.0 else Tune.data.parry_stagger_s
-			who.call(&"apply_stagger", stagger, Tune.data.parry_weakpoint_bonus)
+			who.call(&"apply_stagger", stagger, Tune.data.parry_weakpoint_mult)
 		attack.parried.emit(_player)
+	elif who != null and who.has_method(&"try_parry"):
+		who.call(&"try_parry", _player)
 	var rage: Node = _player.get_node_or_null(^"Rage")
 	if rage != null and rage.has_method(&"register_parry"):
 		rage.call(&"register_parry")

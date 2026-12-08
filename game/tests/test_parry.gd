@@ -107,7 +107,7 @@ func test_parried_melee_staggers_with_weakpoint_bonus() -> void:
 	_attack.strike(_player)
 	_check(_enemy.is_staggered(), "attacker not staggered")
 	_check(is_equal_approx(_enemy.get_stagger_remaining_s(), Tune.data.parry_stagger_s), "wrong stagger time")
-	var expected: float = 10.0 * Tune.data.weakpoint_multiplier * Tune.data.parry_weakpoint_bonus
+	var expected: float = 10.0 * Tune.data.weakpoint_multiplier * Tune.data.parry_weakpoint_mult
 	_check(is_equal_approx(_enemy.damage_for(10.0, true), expected),
 			"weakpoint damage %s, expected %s" % [_enemy.damage_for(10.0, true), expected])
 	_teardown()
@@ -204,6 +204,30 @@ func test_unparried_projectile_hurts() -> void:
 		await _ticks(1)
 		_parry.step(TICK)
 	_check(_health() < Tune.data.player_max_health, "an unparried bolt did no damage")
+	_teardown()
+
+
+func test_jackal_claw_swipe_can_be_parried() -> void:
+	await _setup()
+	_enemy.position = Vector3(20.0, 0.0, 0.0)
+	var claw: Node3D = load("res://enemies/jackal_claw/jackal_claw.tscn").instantiate()
+	# facing the player at +z
+	claw.rotation.y = PI
+	claw.position = Vector3(0.0, 0.0, -1.5)
+	_world.add_child(claw)
+	claw.set_physics_process(false)
+	claw._enter_swipe_tell(1)
+	_player.apply_damage(12.0, claw)
+	_check(_health() == Tune.data.player_max_health, "the swipe was not held")
+	_parry.press()
+	_check(_parried.size() == 1 and claw.is_staggered, "claw swipe not parried")
+	_check(_health() == Tune.data.player_max_health, "parried swipe did damage")
+	claw.is_staggered = false
+	_parry.reset()
+	claw._enter_swipe_tell(1)
+	_player.apply_damage(12.0, claw)
+	_step(Tune.data.parry_late_grace_s + 0.01)
+	_check(_health() == Tune.data.player_max_health - 12.0, "an unparried swipe did no damage")
 	_teardown()
 
 
