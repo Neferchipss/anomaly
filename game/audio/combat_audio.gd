@@ -79,7 +79,7 @@ func _ready() -> void:
 	process_priority = 100
 	_rng.seed = 0x229C0BA7
 	_last_ticks_usec = Time.get_ticks_usec()
-	resolved_bus = AudioBusesScript.resolve_bus(AudioBusesScript.BUS_SFX)
+	resolved_bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_build_streams()
 	_build_voice_pools()
 	_connect_events()

@@ -29,7 +29,7 @@ func test_named_buses_exist_and_players_route_to_sfx() -> void:
 	tree.root.add_child(audio)
 
 	for bus_name: StringName in [AudioBusesScript.BUS_MUSIC, AudioBusesScript.BUS_SFX, AudioBusesScript.BUS_UI]:
-		var resolved: StringName = AudioBusesScript.resolve_bus(bus_name)
+		var resolved: StringName = AudioBusesScript.resolve_bus_name(bus_name)
 		_check(AudioServer.get_bus_index(resolved) != -1, "Missing audio bus %s" % String(bus_name))
 
 	var players: Array[AudioStreamPlayer] = audio.get_all_players()

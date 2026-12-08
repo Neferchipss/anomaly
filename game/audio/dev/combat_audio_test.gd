@@ -242,7 +242,7 @@ func _build_hud() -> void:
 	_status_label = _make_label("LAST CUE: IDLE", 22, COLOR_CYAN)
 	vbox.add_child(_status_label)
 
-	_bus_label = _make_label("BUS: sfx -> Master | SYNTH: 44.1 kHz 16-bit PCM", 13, TEXT_MUTED)
+	_bus_label = _make_label("BUS: SFX -> Master | SYNTH: 44.1 kHz 16-bit PCM", 13, TEXT_MUTED)
 	vbox.add_child(_bus_label)
 
 	var divider := ColorRect.new()
