@@ -231,8 +231,8 @@ extends Resource
 @export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
 ## Stagger duration applied to a melee attacker when parried (DESIGN.md).
 @export_range(0.2, 5.0, 0.05) var parry_stagger_s: float = 1.5
-## Extra weakpoint multiplier while a melee attacker is parry-staggered (×2 on top of ×2.5 = ×5).
-@export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 2.0
+## Further weakpoint multiplier while a melee attacker is parry-staggered (D-002: ×1.5 on top of ×2.5).
+@export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 1.5
 
 @export_group("Jackal Claw")
 @export_range(10.0, 500.0, 1.0) var jackal_claw_max_health: float = 60.0
@@ -311,3 +311,34 @@ extends Resource
 @export_range(0.5, 20.0, 0.1) var arena_standin_enemy_speed: float = 4.5
 ## Starting health for placeholder stand-in capsule enemies in arena demos.
 @export_range(1.0, 500.0, 1.0) var arena_standin_enemy_health: float = 60.0
+
+@export_group("Parry and melee")
+## The first part of a swing that parries.
+@export var parry_window_s: float = 0.15
+@export var parry_window_rage_s: float = 0.3
+## A hit that arrives this long before the press is held and still parried.
+@export var parry_late_grace_s: float = 0.05
+## Parryable only from inside this front arc (full width).
+@export var parry_arc_deg: float = 150.0
+## Real seconds of freeze on a parry (0 turns it off).
+@export var parry_hitstop_s: float = 0.08
+@export var parry_hitstop_time_scale: float = 0.05
+@export var parry_reflect_speed_mult: float = 2.0
+## Before the weakpoint multiplier; x2.5 kills a 150 HP Kite.
+@export var parry_reflect_damage: float = 60.0
+@export var parry_projectile_life_s: float = 6.0
+@export var melee_damage: float = 20.0
+## Press to blade contact.
+@export var melee_connect_s: float = 0.12
+## After a swing that parried nothing, before the next press.
+@export var melee_recovery_s: float = 0.5
+@export var melee_range_m: float = 2.4
+## Full width of the melee cone.
+@export var melee_cone_deg: float = 80.0
+@export var melee_stagger_s: float = 0.4
+## Enemies with at most this much max health are fodder: a swing staggers them.
+@export var melee_stagger_max_health: float = 100.0
+@export var dev_parry_dummy_interval_s: float = 1.6
+@export var dev_parry_dummy_lead_s: float = 0.6
+@export var dev_parry_dummy_damage: float = 15.0
+@export var dev_parry_projectile_mps: float = 9.0
