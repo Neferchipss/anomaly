@@ -96,8 +96,11 @@ async function main() {
 
   const head = gh('pr', 'view', String(PR), '--json', 'headRefOid', '-q', '.headRefOid');
   gh('pr', 'comment', String(PR), '--body', `<!-- swarm:review verdict=pass sha=${head} -->\n${VERDICT}\n\n${SIG}`);
-  try { gh('pr', 'merge', String(PR), '--squash', '--delete-branch'); } catch (e) {
-    log(`merge failed: ${String(e.stderr || e.message).split('\n')[0]}`); process.exit(1);
+  // run from the detached merge worktree, so gh never tries to switch a local checkout off the deleted branch
+  try { sh('gh', ['pr', 'merge', String(PR), '--squash', '--delete-branch'], { cwd: WT }); } catch (e) {
+    if (gh('pr', 'view', String(PR), '--json', 'state', '-q', '.state') !== 'MERGED') {
+      log(`merge failed: ${String(e.stderr || e.message).split('\n')[0]}`); process.exit(1);
+    }
   }
   log('merged');
 }
