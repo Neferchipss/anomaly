@@ -10,9 +10,10 @@ Everything the player is and holds: the first-person controller and camera, heal
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| Player: run, jump, air control, mouse look | `game/player/player.tscn` + `player.gd` (`Player`) | Origin at the feet. Yaw on the body, pitch on `%Camera`. `look(Vector2 degrees)` turns it. |
+| Player: run, jump, air control, launches, momentum, mouse look | `game/player/player.tscn` + `player.gd` (`Player`) | Origin at the feet. Yaw on the body, pitch on `%Camera`. `look(Vector2 degrees)` turns it. Contract `player-motion`: `launch(velocity)` sets velocity and leaves the floor; `motion_locked` pauses WASD/gravity/`move_and_slide()` (look still works); `Player/Abilities` holds ability nodes. |
 | Controller: right-stick look, aim assist, vibration | `game/player/look/` (`Player/Look`, children `AimAssist`, `Vibration`) | `Look.using_gamepad` is the last device used. Numbers are `Tune.data.look_*`, `aim_assist_*`, `vibration_*`, read live (an options screen just writes them). Aim assist sees any collider with `is_weakpoint` + `hit()`. Overlay demo: `look/dev/aim_demo.tscn` |
 | Playable demo with a 1.6 m step | `game/player/dev/step_demo.tscn` | `-- --autoplay` drives it for clips |
+| Launch pad momentum demo | `game/player/dev/launch_demo.tscn` | Walk onto the pad to launch across `test_arena`; used by `game/tools/shots/task-98.json` |
 | Multi-F Gun: pistol, rifle, volley (hitscan, pellets, ammo, reload, mode switching) | `game/weapons/multi_f/` | Child of `Player/Camera`. A mode is a `.tres` (id + automatic); numbers are `Tune.data.<id>_*` (optional `_pellets`, default 1). Input actions (`mode_next`/`mode_prev`/`mode_pistol`/`mode_rifle`/`mode_volley`) and `switch_mode`/`cycle_mode` apply `mode_switch_s` (0.35 s) delay and cancel reloads; `set_mode(id)` equips immediately (tests/reset). |
 | Damage: `Damageable` + `Hurtbox` (contract `damage`) | `game/combat/` | Any enemy or prop. Multi-F hits Hurtboxes, plain `apply_damage` targets and bare Damageables |
 | Dev target and shooting range | `game/weapons/dev/target_dummy.tscn`, `range_demo.tscn` | Dummy records `damage_taken`, `hit_count`, has an amber head weakpoint; the range takes `-- --autoplay` |
@@ -42,7 +43,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 - Tests: what a machine can check (damage numbers, cooldowns, ammo per mode, Rage gain rules) gets a headless test. Feel goes to the milestone playtest.
 
 ## Contracts this lane uses (to be defined by the orchestrator)
-- `event-bus`, `tuning`, `input-actions` (core); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
+- `event-bus`, `tuning`, `input-actions` (core); `player-motion` (systems); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
 
 ## Gotchas
 - Scripted input: `Input.action_release()` then `action_press()` in the same tick delays `is_action_just_pressed` until the script stops doing it. Press once, release when done.
@@ -54,6 +55,8 @@ Everything the player is and holds: the first-person controller and camera, heal
 - New `Tune.data` fields: add them to `game/core/tuning.gd` and `tuning.tres` in your own PR and say so there (contract `tuning`). Renaming or removing one is a `lane:core` task.
 - In a fresh checkout or after switching branches, `.godot/global_script_class_cache.cfg` may lack newly added `class_name`s until `--import` runs; alias cross-script references (`Damageable`, `Hurtbox`) via `const Foo := preload(...)` so headless tests pass without a prebuilt class cache.
 - Jump apex: plain `velocity.y -= g * delta` before `move_and_slide()` undershoots 1.6 m by 8 cm at 60 Hz. Apply half the gravity before the move and half after.
+- Launch momentum (`player-motion`): `move_toward(wish * top, step)` on overspeed vectors cuts across the chord and bleeds horizontal speed when strafing; rotate the horizontal vector around `Vector3.UP` instead. Upward `launch()` must also mark the player airborne for that tick and zero `floor_snap_length` during `move_and_slide()`, otherwise `is_on_floor()` stays true until after the move and applies ground braking on the launch frame.
+- `motion_locked = true` skips WASD, jump, gravity and `move_and_slide()` in `Player._physics_process` so the active ability under `Player/Abilities` drives motion cleanly without double-stepping; the ability must clear `motion_locked` when done (`player_health.gd` also clears it on death/respawn).
 - Mouse wheel actions (`mode_next`/`mode_prev`) press and release within a single poll: handle `InputEventMouseButton` in `_unhandled_input` and skip `_physics_process` polling on that same `Engine.get_physics_frames()` tick so high-FPS scrolling never drops and `Input.action_press()` tests never double-cycle.
 - Proof stills of shots (`game/tools/shots/task-15.json` is an example): tracers last 0.05 s, so use `settle_frames` 3 after a single shot. An `input_hold` longer than `settle_frames` is never released, and `screenshot_rig.gd` truncates `input_hold` durations with `int(seconds * 60)` physics frames (at 180°/s stick look, each frame is 3°, so pad slightly above `N / 60.0` when aiming at a small weakpoint).
 - Stick input: `Input.get_vector` applies the 0.2 per-axis deadzone from `project.godot`; use `Input.get_action_raw_strength` when the code has its own deadzone.

@@ -31,6 +31,8 @@ current = true
 [node name="Health" type="Node" parent="."]
 script = ExtResource("3_health")
 
+[node name="Abilities" type="Node" parent="."]
+
 [node name="Look" type="Node" parent="."]
 script = ExtResource("4_look")
 

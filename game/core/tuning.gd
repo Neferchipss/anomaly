@@ -12,6 +12,8 @@ extends Resource
 @export_range(1.0, 100.0, 0.5) var player_gravity_mps2: float = 28.0
 ## Seconds from standing still to full speed on the ground, and back.
 @export_range(0.01, 1.0, 0.01) var player_accel_s: float = 0.08
+## Seconds for landing horizontal speed above `player_run_speed` to decay back to run speed.
+@export_range(0.01, 5.0, 0.05) var player_momentum_ground_decay_s: float = 0.35
 ## Degrees turned per pixel of mouse movement.
 @export_range(0.01, 1.0, 0.01) var player_mouse_sensitivity_deg: float = 0.12
 ## Degrees per second at full right-stick deflection.
