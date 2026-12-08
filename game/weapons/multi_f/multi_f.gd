@@ -179,6 +179,11 @@ func restore_ammo(snapshot: Dictionary) -> void:
 		Events.ammo_changed.emit(id, saved.x, saved.y)
 
 
+## Fills the current magazine from reserve at once (a parry's reward), ending any reload.
+func refill_mag() -> void:
+	_finish_reload()
+
+
 func reload() -> void:
 	var ammo: Ammo = _ammo[_mode.id]
 	if _reload_left > 0.0 or _switch_left > 0.0 or ammo.in_mag >= _mode.mag_size() or ammo.reserve == 0:
