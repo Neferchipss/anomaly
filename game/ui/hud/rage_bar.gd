@@ -22,6 +22,7 @@ const COL_BG_IDLE := Color("281819f0")
 const COL_BG_ACTIVE := Color("590f1cf5")
 
 var _rage: float = 0.0
+var _gamepad: bool = false
 var _state: State = State.CHARGING
 var _segment_fills: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _flash_time: float = 0.0
@@ -92,10 +93,15 @@ func set_active(active: bool) -> void:
 	_refresh()
 
 
+func set_gamepad(gamepad: bool) -> void:
+	_gamepad = gamepad
+	refresh_key_prompt()
+
+
 func refresh_key_prompt() -> void:
 	if _ready_label == null:
 		return
-	var key_text: String = InputGlyphsScript.get_action_label(RAGE_ACTION)
+	var key_text: String = InputGlyphsScript.get_action_label(RAGE_ACTION, _gamepad)
 	_ready_label.text = "RAGE READY — %s" % key_text
 
 
