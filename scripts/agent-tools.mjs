@@ -106,7 +106,7 @@ function checkpoint(msg) {
   const stray = findStrayGodotSidecars();
   git('add', '-A'); // .swarm/ is git-ignored; naming it in a pathspec makes git refuse the whole add
   for (let i = 0; i < stray.length; i += 50) {
-    git('rm', '--cached', '-q', '--ignore-unmatch', '--', ...stray.slice(i, i + 50));
+    git('rm', '--cached', '-f', '-q', '--ignore-unmatch', '--', ...stray.slice(i, i + 50));
   }
   if (stray.length) console.log(`skipped ${stray.length} stray Godot *.uid/*.import file(s)`);
   const staged = run('git', ['diff', '--cached', '--name-only'], { allowFail: true });
