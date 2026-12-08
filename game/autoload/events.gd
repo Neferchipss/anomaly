@@ -8,6 +8,11 @@ signal player_damaged(amount: float, health_left: float, source: Node)
 signal player_died()
 @warning_ignore("unused_signal")
 signal player_health_changed(health: float, max_health: float)
+## Contract `restart`: the death screen asks, `Player/Health` answers once the player is back.
+@warning_ignore("unused_signal")
+signal restart_requested()
+@warning_ignore("unused_signal")
+signal player_respawned()
 
 ## `mode` uses StringName values: `&"pistol"`, `&"rifle"`, `&"volley"`.
 @warning_ignore("unused_signal")
@@ -55,6 +60,8 @@ signal grapple_started(point: Node3D)
 signal grapple_ended()
 @warning_ignore("unused_signal")
 signal satchels_changed(count: int)
+@warning_ignore("unused_signal")
+signal parry_succeeded(attacker: Node)
 @warning_ignore("unused_signal")
 signal explosion(origin: Vector3, radius: float, force: float, source: Node)
 ## `kind` uses StringName values: `&"health"`, `&"ammo_rifle"`, `&"ammo_volley"`, `&"satchel"`.
