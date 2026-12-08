@@ -61,6 +61,9 @@ extends Resource
 @export_group("Pickups")
 @export_range(0.0, 1000.0, 1.0) var health_small_heal: float = 15.0
 @export_range(0.0, 1000.0, 1.0) var health_large_heal: float = 50.0
+@export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
+@export_range(1, 500, 1) var pickup_volley_ammo: int = 6
+@export_range(1, 20, 1) var pickup_satchel_amount: int = 1
 
 @export_group("Dev")
 @export_range(0.0, 1000.0, 1.0) var dev_hazard_dps: float = 10.0
@@ -314,6 +317,40 @@ extends Resource
 ## Starting health for placeholder stand-in capsule enemies in arena demos.
 @export_range(1.0, 500.0, 1.0) var arena_standin_enemy_health: float = 60.0
 
+@export_group("Gore")
+## Master comic gore toggle (will be wired to options menu once settings land).
+@export var gore_enabled: bool = true
+## Maximum pooled ink-splat Decal nodes alive at once.
+@export_range(1, 256, 1) var gore_decal_max: int = 48
+## Seconds a kill blood decal stays at full opacity before fading out.
+@export_range(0.5, 120.0, 0.5) var gore_decal_life_s: float = 18.0
+## Seconds a kill blood decal takes to fade out after `gore_decal_life_s`.
+@export_range(0.1, 10.0, 0.1) var gore_decal_fade_s: float = 1.5
+## Max raycast distance from a killed enemy to stamp floor/wall ink-splat decals.
+@export_range(0.5, 12.0, 0.25) var gore_decal_search_radius_m: float = 4.0
+@export_range(0.2, 4.0, 0.05) var gore_decal_size_min_m: float = 0.9
+@export_range(0.2, 4.0, 0.05) var gore_decal_size_max_m: float = 1.55
+## Pooled hit ink-splat burst capacity and lifetime.
+@export_range(4, 256, 1) var gore_splat_pool_max: int = 48
+@export_range(0.05, 1.0, 0.01) var gore_splat_life_s: float = 0.18
+## Pooled ballistic ink-droplet capacity, lifetime, and count per damaging hit.
+@export_range(16, 512, 1) var gore_droplet_pool_max: int = 160
+@export_range(0.05, 1.5, 0.01) var gore_droplet_life_s: float = 0.28
+@export_range(1, 24, 1) var gore_droplets_per_hit: int = 7
+## Killing hit damage at or above this value bursts chunky gibs (weakpoint kills always gib).
+@export_range(1.0, 500.0, 1.0) var gore_gib_damage_threshold: float = 60.0
+@export_range(1, 16, 1) var gore_gib_min_count: int = 4
+@export_range(1, 16, 1) var gore_gib_max_count: int = 8
+## Maximum pooled gib chunks alive at once.
+@export_range(4, 256, 1) var gore_gib_pool_max: int = 48
+## Seconds a gib chunk lives before fading/shrinking out.
+@export_range(0.5, 60.0, 0.5) var gore_gib_life_s: float = 6.0
+@export_range(0.1, 5.0, 0.1) var gore_gib_fade_s: float = 1.0
+@export_range(0.5, 30.0, 0.25) var gore_gib_speed_min: float = 4.5
+@export_range(0.5, 30.0, 0.25) var gore_gib_speed_max: float = 9.0
+@export_range(0.0, 20.0, 0.25) var gore_gib_upward_boost: float = 4.2
+@export_range(1.0, 60.0, 0.5) var gore_gib_gravity_mps2: float = 20.0
+@export_range(0.0, 0.9, 0.05) var gore_gib_bounce: float = 0.35
 @export_group("Parry and melee")
 ## The first part of a swing that parries.
 @export var parry_window_s: float = 0.15
@@ -344,3 +381,15 @@ extends Resource
 @export var dev_parry_dummy_lead_s: float = 0.6
 @export var dev_parry_dummy_damage: float = 15.0
 @export var dev_parry_projectile_mps: float = 9.0
+
+@export_group("Rage")
+@export_range(1.0, 1000.0, 1.0) var rage_max: float = 100.0
+## Meter gained per point of weakpoint damage actually dealt by the gun (D-002).
+@export_range(0.0, 1.0, 0.01) var rage_gain_per_weakpoint_damage: float = 0.1
+@export_range(0.0, 100.0, 0.5) var rage_gain_parry: float = 8.0
+@export_range(0.0, 60.0, 0.5) var rage_drain_delay_s: float = 6.0
+@export_range(0.0, 100.0, 0.5) var rage_drain_per_s: float = 5.0
+@export_range(0.0, 100.0, 1.0) var rage_drain_floor: float = 50.0
+@export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
+## Total damage of the Rage shot before the weakpoint multiplier, split across its pellets (D-002).
+@export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0

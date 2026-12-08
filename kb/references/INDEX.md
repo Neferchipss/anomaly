@@ -8,7 +8,9 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Comic-book / ink shading | [comic-shading.md](comic-shading.md) | Forgive Me Father 2, Hi-Fi RUSH, Borderlands 3, Sable, MadWorld, Guilty Gear Xrd | #10 |
 | HUD ammo / weapon panel | [hud-ammo-panel](hud-ammo-panel.md) | our slide 6 mock-up, Helldivers (counter-example) | #17 |
 | HUD health & Rage | [hud-health-rage](hud-health-rage.md) | our slides 5–6 mock-ups, Forgive Me Father 2, DOOM Eternal, ULTRAKILL | #72 |
+| HUD contextual prompts & equipment count | [hud-prompts](hud-prompts.md) | Sekiro, DOOM Eternal, our slide 6 mock-up | #227 |
 | Movement test arena | [movement-test-arena](movement-test-arena.md) | DOOM Eternal | #12 |
+| First-person hero weapon | [first-person-weapon](first-person-weapon.md) | Forgive Me Father 2, Borderlands 3, DOOM Eternal, slide-10 concept | #66 |
 | Rage / comic FPS power-up screen overlay | [rage-overlay](rage-overlay.md) | Borderlands 2 & 3, DOOM Eternal, Spider-Verse, Hi-Fi RUSH | #100 |
 | Crosshair and hit markers | [crosshair-hitmarkers](crosshair-hitmarkers.md) | ULTRAKILL, Apex Legends, VALORANT, Forgive Me Father 2 | #101 |
 | Options menu & rebinding | [options-menu](options-menu.md) | DOOM Eternal, Borderlands 3 | #174 |
@@ -21,5 +23,6 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Melee swarmer AI & telegraphing | [melee-swarmer-ai.md](melee-swarmer-ai.md) | DOOM (2016/Eternal) Imp & Gargoyle, ULTRAKILL Filth, Forgive Me Father 1 & 2 Wretch | #125 (Jackal Claw) |
 | Enemy tells, weakpoints & attack tokens | [enemy-tells-and-weakpoints.md](enemy-tells-and-weakpoints.md) | DOOM (2016) / Eternal, ULTRAKILL, Forgive Me Father 2, Bart Vossen / Mike Stout | #124 (shared enemy base & all D-001 enemies) |
 | Gunfire VFX (muzzle flash, tracers, impacts) | [gunfire-vfx](gunfire-vfx.md) | Forgive Me Father 2, ULTRAKILL, DOOM Eternal, Borderlands 3 | #73 |
+| Comic gore (ink-splat bursts, decals, gibs) | [comic-gore](comic-gore.md) | MadWorld, Borderlands 3, Hi-Fi RUSH, Forgive Me Father 2 | #175 |
 | Scrap Kite (flying harpoon enemy) | [scrap-kite](scrap-kite.md) | ULTRAKILL Drone & Virtue, DOOM Eternal Cacodemon & Pain Elemental | #177 |
 | Herald (support / buffer enemy) | [herald](herald.md) | ULTRAKILL Idol, DOOM Eternal Buff Totem & Arch-vile, Halo leaders | #177 |
