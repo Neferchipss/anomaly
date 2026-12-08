@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://audio/dev/weapon_audio_waveform_proof.gd" id="1_proof"]
+
+[node name="WeaponAudioWaveformProof" type="Node"]
+script = ExtResource("1_proof")
