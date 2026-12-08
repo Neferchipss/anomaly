@@ -24,16 +24,19 @@ func _try_collect(body: Node3D, amount: float) -> bool:
 
 
 func _find_satchel_carrier(body: Node3D) -> Node:
-	if _is_carrier(body):
-		return body
+	var abilities: Node = body.get_node_or_null(^"Abilities")
+	if abilities != null:
+		# Check most recently added child first so test/override carriers attached under
+		# `Abilities` take precedence over the default `Player/Abilities/Satchel` node.
+		var children: Array[Node] = abilities.get_children()
+		for i: int in range(children.size() - 1, -1, -1):
+			if _is_carrier(children[i]):
+				return children[i]
 	var direct: Node = body.get_node_or_null(^"Abilities/Satchel")
 	if direct != null and _is_carrier(direct):
 		return direct
-	var abilities: Node = body.get_node_or_null(^"Abilities")
-	if abilities != null:
-		for child: Node in abilities.get_children():
-			if _is_carrier(child):
-				return child
+	if _is_carrier(body):
+		return body
 	return null
 
 

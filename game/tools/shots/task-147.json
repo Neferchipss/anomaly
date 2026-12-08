@@ -1,0 +1,49 @@
+{
+  "scene": "res://player/dev/satchel_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 45,
+  "shots": [
+    {
+      "name": "task-147-1-throw",
+      "position": [-8.8, 4.2, 13.4],
+      "look_at": [0.2, 4.3, 12.0],
+      "fov": 66,
+      "input_hold": { "satchel": 0.02 },
+      "settle_frames": 5
+    },
+    {
+      "name": "task-147-2-stuck",
+      "position": [-8.8, 4.2, 13.4],
+      "look_at": [0.2, 4.3, 12.0],
+      "fov": 66,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-147-3-blast-jump",
+      "position": [-8.8, 4.2, 13.4],
+      "look_at": [0.2, 4.3, 12.0],
+      "fov": 66,
+      "input_hold": { "satchel": 0.02 },
+      "settle_frames": 46
+    }
+  ],
+  "clip": {
+    "name": "task-147-blast-jump",
+    "duration_s": 2.4,
+    "fps": 15,
+    "capture_fps": 30,
+    "width": 640,
+    "render_width": 1920,
+    "render_height": 1080,
+    "settle_frames": 10,
+    "position": [-8.8, 4.2, 13.4],
+    "look_at": [0.2, 4.3, 12.0],
+    "fov": 66,
+    "timeline": [
+      { "at": 0.25, "tap": "satchel" },
+      { "at": 0.85, "tap": "satchel" }
+    ]
+  }
+}

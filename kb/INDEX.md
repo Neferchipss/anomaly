@@ -37,6 +37,7 @@ Notes in `research/`, one per `type:research` task, named `<issue-number>-<topic
 | [32-enemy-roster](research/32-enemy-roster.md) | How arena shooters build enemy rosters (pointer to the D-001 research) and which sites refuse automated reading |
 | [106-combat-rules](research/106-combat-rules.md) | How fast arena FPS games structure combat rules, resource loops, parry, grapple, blast-jumping, Rage modes, and weapon switching (pointer to D-002 research) |
 | [108-level-structure](research/108-level-structure.md) | How compact movement-shooter campaigns structure levels, arena pacing, verticality, sightlines, lock-ins, and navigation (pointer to D-003 research) |
+| [286-skill-tree](research/286-skill-tree.md) | How short action shooters structure tool upgrades, single-currency economies, spend timing/respec, FPS STK breakpoints, and anti-power-creep guards (pointer to D-005 research) |
 
 ## Skills — procedures you run (in `.claude/skills/`)
 | Skill | Use it for |

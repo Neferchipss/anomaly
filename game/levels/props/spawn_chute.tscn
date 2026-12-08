@@ -1,0 +1,297 @@
+[gd_scene load_steps=33 format=3]
+
+[ext_resource type="Script" path="res://levels/props/spawn_chute.gd" id="1_script"]
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="2_comic_shader"]
+
+[sub_resource type="StandardMaterial3D" id="mat_ink_outline"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.0784, 0.0627, 0.0706, 1)
+grow = true
+grow_amount = 0.022
+
+[sub_resource type="ShaderMaterial" id="mat_casing_steel"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("2_comic_shader")
+shader_parameter/albedo_color = Color(0.245, 0.235, 0.25, 1)
+shader_parameter/roughness_value = 0.9
+shader_parameter/specular_strength = 0.22
+
+[sub_resource type="ShaderMaterial" id="mat_hood_steel"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("2_comic_shader")
+shader_parameter/albedo_color = Color(0.35, 0.365, 0.39, 1)
+shader_parameter/roughness_value = 0.86
+shader_parameter/specular_strength = 0.28
+
+[sub_resource type="ShaderMaterial" id="mat_oxide_panel"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("2_comic_shader")
+shader_parameter/albedo_color = Color(0.415, 0.302, 0.231, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.14
+
+[sub_resource type="ShaderMaterial" id="mat_bone_stencil"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("2_comic_shader")
+shader_parameter/albedo_color = Color(0.905, 0.875, 0.795, 1)
+shader_parameter/roughness_value = 0.88
+shader_parameter/specular_strength = 0.18
+
+[sub_resource type="StandardMaterial3D" id="mat_cavity_dark"]
+albedo_color = Color(0.098, 0.086, 0.098, 1)
+roughness = 0.96
+
+[sub_resource type="ShaderMaterial" id="mat_piston_rod"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("2_comic_shader")
+shader_parameter/albedo_color = Color(0.81, 0.785, 0.72, 1)
+shader_parameter/roughness_value = 0.65
+shader_parameter/specular_strength = 0.42
+
+[sub_resource type="StandardMaterial3D" id="mat_dust"]
+next_pass = SubResource("mat_ink_outline")
+albedo_color = Color(0.8471, 0.7843, 0.6667, 1)
+roughness = 0.96
+
+[sub_resource type="BoxMesh" id="mesh_side_wall"]
+material = SubResource("mat_casing_steel")
+size = Vector3(0.3, 2.86, 1.84)
+
+[sub_resource type="BoxMesh" id="mesh_back_wall"]
+material = SubResource("mat_casing_steel")
+size = Vector3(2.6, 2.86, 0.26)
+
+[sub_resource type="BoxMesh" id="mesh_roof_hood"]
+material = SubResource("mat_hood_steel")
+size = Vector3(2.74, 0.56, 2.02)
+
+[sub_resource type="BoxMesh" id="mesh_visor_brow"]
+material = SubResource("mat_oxide_panel")
+size = Vector3(2.58, 0.28, 0.42)
+
+[sub_resource type="BoxMesh" id="mesh_cavity_liner_side"]
+material = SubResource("mat_cavity_dark")
+size = Vector3(0.06, 2.52, 1.62)
+
+[sub_resource type="BoxMesh" id="mesh_cavity_liner_back"]
+material = SubResource("mat_cavity_dark")
+size = Vector3(2.02, 2.52, 0.06)
+
+[sub_resource type="BoxMesh" id="mesh_cavity_floor"]
+material = SubResource("mat_cavity_dark")
+size = Vector3(2.02, 0.04, 1.66)
+
+[sub_resource type="BoxMesh" id="mesh_buttress"]
+material = SubResource("mat_oxide_panel")
+size = Vector3(0.18, 2.48, 0.32)
+
+[sub_resource type="BoxMesh" id="mesh_louver"]
+material = SubResource("mat_casing_steel")
+size = Vector3(1.88, 0.09, 0.14)
+
+[sub_resource type="BoxMesh" id="mesh_stencil_bar"]
+material = SubResource("mat_bone_stencil")
+size = Vector3(0.46, 0.12, 0.06)
+
+[sub_resource type="BoxMesh" id="mesh_stencil_side"]
+material = SubResource("mat_bone_stencil")
+size = Vector3(0.08, 0.62, 0.06)
+
+[sub_resource type="BoxMesh" id="mesh_threshold_ramp"]
+material = SubResource("mat_hood_steel")
+size = Vector3(2.04, 0.05, 0.44)
+
+[sub_resource type="CylinderMesh" id="mesh_actuator"]
+material = SubResource("mat_oxide_panel")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.92
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="mesh_actuator_rod"]
+material = SubResource("mat_piston_rod")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.6
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="mesh_flap_plate"]
+material = SubResource("mat_hood_steel")
+size = Vector3(1.94, 0.86, 0.11)
+
+[sub_resource type="BoxMesh" id="mesh_flap_trim"]
+material = SubResource("mat_bone_stencil")
+size = Vector3(1.88, 0.11, 0.14)
+
+[sub_resource type="Curve" id="dust_scale_curve"]
+_data = [Vector2(0, 0.45), 0.0, 2.2, 0, 0, Vector2(0.32, 1.25), 0.2, 0.2, 0, 0, Vector2(1, 0.15), -1.8, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="SphereMesh" id="mesh_dust_puff"]
+material = SubResource("mat_dust")
+radius = 0.2
+height = 0.4
+radial_segments = 10
+rings = 6
+
+[sub_resource type="BoxShape3D" id="shape_side_wall"]
+size = Vector3(0.3, 2.86, 1.84)
+
+[sub_resource type="BoxShape3D" id="shape_back_wall"]
+size = Vector3(2.6, 2.86, 0.26)
+
+[sub_resource type="BoxShape3D" id="shape_roof"]
+size = Vector3(2.74, 0.56, 2.02)
+
+[node name="SpawnChute" type="Marker3D"]
+script = ExtResource("1_script")
+
+[node name="Casing" type="StaticBody3D" parent="."]
+
+[node name="LeftWallCol" type="CollisionShape3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.43, 0.84)
+shape = SubResource("shape_side_wall")
+
+[node name="RightWallCol" type="CollisionShape3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.43, 0.84)
+shape = SubResource("shape_side_wall")
+
+[node name="BackWallCol" type="CollisionShape3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.43, 1.72)
+shape = SubResource("shape_back_wall")
+
+[node name="RoofCol" type="CollisionShape3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, 0.8)
+shape = SubResource("shape_roof")
+
+[node name="LeftWall" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.43, 0.84)
+mesh = SubResource("mesh_side_wall")
+
+[node name="RightWall" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.43, 0.84)
+mesh = SubResource("mesh_side_wall")
+
+[node name="BackWall" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.43, 1.72)
+mesh = SubResource("mesh_back_wall")
+
+[node name="RoofHood" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, 0.8)
+mesh = SubResource("mesh_roof_hood")
+
+[node name="VisorBrow" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 2.68, -0.18)
+mesh = SubResource("mesh_visor_brow")
+
+[node name="CavityLeft" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.99, 1.26, 0.82)
+mesh = SubResource("mesh_cavity_liner_side")
+
+[node name="CavityRight" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.99, 1.26, 0.82)
+mesh = SubResource("mesh_cavity_liner_side")
+
+[node name="CavityBack" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, 1.59)
+mesh = SubResource("mesh_cavity_liner_back")
+
+[node name="CavityFloor" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.82)
+mesh = SubResource("mesh_cavity_floor")
+
+[node name="LeftButtress" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.26, 1.26, -0.02)
+mesh = SubResource("mesh_buttress")
+
+[node name="RightButtress" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.26, 1.26, -0.02)
+mesh = SubResource("mesh_buttress")
+
+[node name="HoodLouverTop" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 2.94, -0.22)
+mesh = SubResource("mesh_louver")
+
+[node name="HoodLouverBottom" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 2.79, -0.22)
+mesh = SubResource("mesh_louver")
+
+[node name="StencilTopLeft" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 2.9, -0.23)
+mesh = SubResource("mesh_stencil_bar")
+
+[node name="StencilTopRight" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 2.9, -0.23)
+mesh = SubResource("mesh_stencil_bar")
+
+[node name="StencilSideLeft" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.16, 1.82, -0.17)
+mesh = SubResource("mesh_stencil_side")
+
+[node name="StencilSideRight" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.16, 1.82, -0.17)
+mesh = SubResource("mesh_stencil_side")
+
+[node name="ThresholdRamp" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.1)
+mesh = SubResource("mesh_threshold_ramp")
+
+[node name="LeftActuator" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.36, 2.52, 0.62)
+mesh = SubResource("mesh_actuator")
+
+[node name="LeftActuatorRod" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.36, 2.52, 0.06)
+mesh = SubResource("mesh_actuator_rod")
+
+[node name="RightActuator" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.36, 2.52, 0.62)
+mesh = SubResource("mesh_actuator")
+
+[node name="RightActuatorRod" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.36, 2.52, 0.06)
+mesh = SubResource("mesh_actuator_rod")
+
+[node name="FlapPivot" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 2.46, 0.34)
+
+[node name="FlapPlate" type="MeshInstance3D" parent="FlapPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.43, 0)
+mesh = SubResource("mesh_flap_plate")
+
+[node name="FlapTrim" type="MeshInstance3D" parent="FlapPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.78, 0)
+mesh = SubResource("mesh_flap_trim")
+
+[node name="SpawnOrigin" type="Marker3D" parent="."]
+unique_name_in_owner = true
+
+[node name="ClangAudio" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0.2)
+unit_size = 12.0
+max_distance = 50.0
+
+[node name="DustPuff" type="CPUParticles3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.12)
+emitting = false
+amount = 28
+lifetime = 0.85
+one_shot = true
+explosiveness = 0.78
+mesh = SubResource("mesh_dust_puff")
+emission_shape = 3
+emission_box_extents = Vector3(0.85, 0.55, 0.18)
+direction = Vector3(0, 0.28, -1)
+spread = 38.0
+gravity = Vector3(0, 0.55, 0)
+initial_velocity_min = 2.6
+initial_velocity_max = 5.4
+damping_min = 2.0
+damping_max = 3.5
+scale_amount_min = 0.65
+scale_amount_max = 1.35
+scale_amount_curve = SubResource("dust_scale_curve")
