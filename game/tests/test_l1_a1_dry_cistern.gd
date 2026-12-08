@@ -303,6 +303,31 @@ func test_containment_holds_walking_player_capsule_cannot_leave() -> void:
 	_cleanup_node(tree, scene)
 
 
+func test_survey_drop_in_stays_one_way_from_the_south_piers() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node3D = await _load_scene(tree)
+	if scene == null:
+		fail("failed to load %s" % SCENE_PATH)
+		return
+
+	var overlook: CSGBox3D = scene.get_node("Geometry/Floors/SurveyOverlookBlock")
+	var lip_y: float = overlook.global_position.y + overlook.size.y * 0.5
+	var lip_z: float = overlook.global_position.z - overlook.size.z * 0.5
+	var g: float = Tune.data.player_gravity_mps2
+	var jump_vel: float = sqrt(2.0 * g * Tune.data.player_jump_height_m)
+	for pier_name: String in ["Pier_SW_Cap", "Pier_SE_Cap"]:
+		var cap: CSGBox3D = scene.get_node("Geometry/SpillwayPiers/%s" % pier_name)
+		var rise: float = lip_y - (cap.global_position.y + cap.size.y * 0.5)
+		# Time until a running jump off the pier falls back below the lip.
+		var air_s: float = (jump_vel + sqrt(jump_vel * jump_vel - 2.0 * g * rise)) / g
+		var reach: float = Tune.data.player_run_speed * air_s
+		var gap: float = lip_z - (cap.global_position.z + cap.size.z * 0.5) - 2.0 * CAPSULE_RADIUS_M
+		if gap < reach + 0.4:
+			fail("%s can reach the survey lip: gap %.2f m, jump reach %.2f m" % [pier_name, gap, reach])
+
+	_cleanup_node(tree, scene)
+
+
 func _load_scene(tree: SceneTree) -> Node3D:
 	var packed: PackedScene = load(SCENE_PATH) as PackedScene
 	if packed == null:

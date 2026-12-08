@@ -619,25 +619,25 @@ size = Vector3(1.8, 0.15, 2.8)
 material = SubResource("pier_cap_mat")
 
 [node name="Pier_SW" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.025, 4.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.025, 3.6)
 use_collision = true
 size = Vector3(1.6, 2.05, 2.6)
 material = SubResource("pier_mat")
 
 [node name="Pier_SW_Cap" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.125, 4.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.125, 3.6)
 use_collision = true
 size = Vector3(1.8, 0.15, 2.8)
 material = SubResource("pier_cap_mat")
 
 [node name="Pier_SE" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.025, 4.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.025, 3.6)
 use_collision = true
 size = Vector3(1.6, 2.05, 2.6)
 material = SubResource("pier_mat")
 
 [node name="Pier_SE_Cap" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.125, 4.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.125, 3.6)
 use_collision = true
 size = Vector3(1.8, 0.15, 2.8)
 material = SubResource("pier_cap_mat")
