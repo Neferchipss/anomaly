@@ -261,6 +261,37 @@ func test_proof_scene_loads_and_stages_eight_capped_enemies() -> void:
 	inst.free()
 
 
+## Enemies saved inside a level ready while the level is still blocked for `add_child()`.
+func test_enemies_placed_in_a_level_share_one_capped_pool() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for p: Node in tree.get_nodes_in_group(PoolScript.POOL_GROUP):
+		p.free()
+	var previous_scene: Node = tree.current_scene
+	var level := Node3D.new()
+	# Matches engine startup, where the level is already `current_scene` when its children ready.
+	level.tree_entered.connect(func() -> void: tree.current_scene = level)
+	var enemies: Array[Node3D] = []
+	for i: int in 8:
+		var enemy: Node3D = ClawScene.instantiate() as Node3D
+		enemy.set(&"ai_enabled", false)
+		enemy.position = Vector3(float(i), 0.0, 3.0)
+		level.add_child(enemy)
+		enemies.append(enemy)
+	tree.root.add_child(level)
+	await _physics_frames(3)
+
+	var pools: int = tree.get_nodes_in_group(PoolScript.POOL_GROUP).size()
+	if pools != 1:
+		fail("expected exactly 1 pool in the tree for a pre-built level, got %d" % pools)
+	var playing_count: int = _count_actually_playing(enemies)
+	if playing_count != Tune.data.enemy_audio_max_loops:
+		fail("pre-built level should play %d loops, got %d" % [Tune.data.enemy_audio_max_loops, playing_count])
+
+	if previous_scene != null:
+		tree.current_scene = previous_scene
+	_cleanup(level)
+
+
 func _make_arena() -> Node3D:
 	_reset_pools()
 	var tree := Engine.get_main_loop() as SceneTree

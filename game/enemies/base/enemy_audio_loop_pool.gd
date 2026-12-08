@@ -17,6 +17,8 @@ signal active_loops_changed(active_count: int, registered_count: int)
 ## Optional explicit listener node (used by deterministic tests and staged proof scenes).
 var listener_override: Node3D
 
+static var _pending: EnemyAudioLoopPool
+
 var _entries: Array[AudioStreamPlayer3D] = []
 var _active: Array[AudioStreamPlayer3D] = []
 var _refresh_accum_s: float = 0.0
@@ -44,11 +46,16 @@ static func get_for_tree(tree: SceneTree) -> EnemyAudioLoopPool:
 	var existing: Node = tree.get_first_node_in_group(POOL_GROUP)
 	if existing is EnemyAudioLoopPool and is_instance_valid(existing):
 		return existing as EnemyAudioLoopPool
+	# Not in the tree (so not in the group) until the deferred add runs: hand out the same one meanwhile.
+	if is_instance_valid(_pending) and not _pending.is_inside_tree():
+		return _pending
 	var created := EnemyAudioLoopPool.new()
 	created.name = "EnemyAudioLoopPool"
 	created.add_to_group(POOL_GROUP)
+	_pending = created
+	# Deferred: enemies saved in a level ask for the pool while the level is blocked for `add_child()`.
 	var parent_node: Node = tree.current_scene if tree.current_scene != null else tree.root
-	parent_node.add_child(created)
+	parent_node.add_child.call_deferred(created)
 	return created
 
 

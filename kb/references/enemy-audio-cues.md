@@ -13,8 +13,8 @@ Used by: #231 (Jackal Claw & Jackal Pouncer presence loops, `EnemyPresenceAudio`
 
 ## What makes it good (measured)
 - **Spectral Separation Between Types (so you know *what* is behind you without looking):**
-  - **Jackal Claw (melee pack rusher):** Low-mid guttural feral pant + rhythmic metal-claw skitter (**ZCR ~400–850 Hz**, chest formant ~120–240 Hz, nasal rasp ~420–620 Hz, soft stride clicks at ~3.75 Hz). Warm, earthy, pack-like — reads as close-range melee pressure.
-  - **Jackal Pouncer (pressurized-bottle leaper):** High-mid pressurized gas-canister hiss + hollow thin-wall metallic bottle resonance (**ZCR ~1800–3200 Hz**, >2.5× Claw's zero-crossing frequency; band-limited hiss at 2.2–4.2 kHz with rhythmic valve-flutter pulses at ~2.67 Hz and faint tank harmonics at 1180/1770 Hz). Crisp, airy, volatile — stays cleanly below the loud `500 → 2000 Hz` crouch-whistle tell (`pouncer_whistle.gd`) while never blending with Claw's low rasp.
+  - **Jackal Claw (melee pack rusher):** Low-mid guttural feral pant + rhythmic metal-claw skitter (**measured ZCR ~200 Hz**, chest formant ~120–240 Hz, nasal rasp ~420–620 Hz, soft stride clicks at ~3.75 Hz). Warm, earthy, pack-like — reads as close-range melee pressure.
+  - **Jackal Pouncer (pressurized-bottle leaper):** High-mid pressurized gas-canister hiss + hollow thin-wall metallic bottle resonance (**measured ZCR ~5300 Hz**, far above Claw's; band-limited hiss at 2.2–4.2 kHz with rhythmic valve-flutter pulses at ~2.67 Hz and faint tank harmonics at 1180/1770 Hz). Crisp, airy, volatile — stays cleanly below the loud `500 → 2000 Hz` crouch-whistle tell (`pouncer_whistle.gd`) while never blending with Claw's low rasp.
 - **Mix Level & Spatialization:**
   - Quiet bed level (`enemy_audio_loop_volume_db = -10.0 dB` on bus `SFX`) — ~8–10 dB quieter than weapons and parry/weakpoint cues so it informs without fatiguing.
   - Strictly **mono** 16-bit PCM `AudioStreamWAV` with `LOOP_FORWARD` seamless phase-aligned cycle lengths (`~1.5–1.6 s`) so `AudioStreamPlayer3D` performs true stereo/HRTF panning (`panning_strength = 1.25`, `ATTENUATION_INVERSE_DISTANCE`, `unit_size = 5.5 m`, `max_distance = 28.0 m`).
