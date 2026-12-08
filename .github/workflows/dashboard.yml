@@ -1,16 +1,14 @@
 name: dashboard
 # Rebuilds status.json from the issue blackboard and deploys the dashboard to GitHub Pages.
 on:
-  issues:
-    types: [opened, edited, closed, reopened, labeled, unlabeled, assigned, milestoned, demilestoned]
-  pull_request_target:   # runs in main's context: Pages only deploys from main; the job never checks out PR code
-    types: [opened, closed, reopened, labeled, unlabeled, ready_for_review]
+  # Not on every issue/PR event: with ~10 agents that was hundreds of runs an hour, each cancelling the last,
+  # and it exhausted the repo token's API rate limit (2026-12-08). A 10-minute schedule keeps the board fresh enough.
   push:
     branches: [main]
     paths: ['dashboard/**', 'swarm/agents.json', 'scripts/build-status.mjs']
   schedule:
-    - cron: '*/15 * * * *'   # keeps "stale" agent detection honest when nothing changes
-  workflow_dispatch:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:   # game-build triggers it after a new web build
 
 permissions:
   contents: read
@@ -22,7 +20,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false   # let a deploy finish; GitHub keeps only the newest pending run
 
 jobs:
   deploy:
