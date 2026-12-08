@@ -5,6 +5,7 @@
 //
 // Run from the worker's checkout. The runner writes .swarm/task.json (issue, branch, worker, model, repo) first.
 //   node scripts/agent-tools.mjs whoami       who am I, which task, which branch
+//   node scripts/agent-tools.mjs sync         fetch origin/main and merge it into your task branch (prints any conflict files)
 //   node scripts/agent-tools.mjs status       post/update the status comment from .swarm/status.md
 //   node scripts/agent-tools.mjs checkpoint   commit everything and push the task branch (message: .swarm/commit.txt, optional)
 //   node scripts/agent-tools.mjs test         run the headless Godot tests
@@ -15,7 +16,7 @@
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
 //   node scripts/agent-tools.mjs infeasible   outcome:infeasible + status:blocked with .swarm/infeasible.md (swarm/GROWTH.md S1)
 import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 const cwd = process.cwd();
@@ -46,9 +47,15 @@ function ensureBranch() {
 }
 function checkpoint(msg) {
   ensureBranch();
+  const unmerged = run('git', ['diff', '--name-only', '--diff-filter=U'], { allowFail: true });
+  if (unmerged) {
+    const unresolved = unmerged.split('\n').filter((f) => f && existsSync(join(cwd, f)) && /^<{7}\s/m.test(readFileSync(join(cwd, f), 'utf8')));
+    if (unresolved.length) die(`conflict markers still present in: ${unresolved.join(', ')}`);
+  }
   git('add', '-A'); // .swarm/ is git-ignored; naming it in a pathspec makes git refuse the whole add
   const staged = run('git', ['diff', '--cached', '--name-only'], { allowFail: true });
-  if (staged) git('commit', '-m', `${msg || read('commit.txt', false) || `#${T.issue} checkpoint`}\n\n${SIGN}`);
+  const merging = run('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { allowFail: true });
+  if (staged || merging) git('commit', '-m', `${msg || read('commit.txt', false) || `#${T.issue} checkpoint`}\n\n${SIGN}`);
   git('push', '-u', 'origin', T.branch);
   return staged ? staged.split('\n').length : 0;
 }
@@ -228,6 +235,24 @@ switch (cmd) {
   case 'whoami':
     console.log(`${T.worker} running ${T.model}. Task #${T.issue}: ${T.title}. Branch ${T.branch}. Sign with: ${SIGN}`);
     break;
+  case 'sync': {
+    ensureBranch();
+    git('fetch', 'origin', 'main');
+    const r = spawnSync('git', ['merge', 'origin/main', '--no-edit'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = (r.stdout || '').trim();
+    const err = (r.stderr || '').trim();
+    if (r.status === 0) {
+      console.log(out || 'Synced with origin/main cleanly.');
+      break;
+    }
+    const conflicts = run('git', ['diff', '--name-only', '--diff-filter=U'], { allowFail: true });
+    if (conflicts) {
+      console.log('Merged origin/main with conflicts. Edit these files to remove conflict markers, then run test and checkpoint/submit:');
+      console.log(conflicts);
+      break;
+    }
+    die(`git merge origin/main failed:\n${out}\n${err}`.slice(0, 800));
+  }
   case 'status':
     statusComment(); console.log('status comment updated');
     break;
@@ -236,8 +261,16 @@ switch (cmd) {
     break;
   case 'test': {
     if (!existsSync(join(cwd, 'game/tests/run_all.gd'))) { console.log('no game/tests/run_all.gd yet: nothing to run'); break; }
-    const out = run('godot', ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { allowFail: true });
-    console.log(out ?? 'tests FAILED (see output above)');
+    const godotBin = process.platform === 'win32' && spawnSync('godot_console', ['--version'], { stdio: 'ignore' }).status === 0 ? 'godot_console' : 'godot';
+    // Register any new class_name scripts before running tests so fresh worktrees don't fail with parse errors.
+    spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 180_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = (res.stdout || '').trim();
+    const err = (res.stderr || '').trim();
+    if (out) console.log(out);
+    if (err) console.error(err);
+    if (res.error?.code === 'ETIMEDOUT' || res.signal) die('tests TIMED OUT after 180 s (check for unhandled await or infinite loop)');
+    if (res.status !== 0) die(`tests FAILED (exit ${res.status})`);
     break;
   }
   case 'capture': {

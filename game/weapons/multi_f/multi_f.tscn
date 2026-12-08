@@ -1,13 +1,19 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://weapons/multi_f/multi_f.gd" id="1_gun"]
 [ext_resource type="Resource" path="res://weapons/multi_f/pistol.tres" id="2_pistol"]
 [ext_resource type="Resource" path="res://weapons/multi_f/rifle.tres" id="3_rifle"]
+[ext_resource type="Resource" path="res://weapons/multi_f/volley.tres" id="4_volley"]
 
 [sub_resource type="StandardMaterial3D" id="metal"]
 albedo_color = Color(0.17, 0.18, 0.2, 1)
 metallic = 0.4
 roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="accent_mat"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.95, 0.65, 0.05, 1)
 
 [sub_resource type="BoxMesh" id="body"]
 material = SubResource("metal")
@@ -21,18 +27,24 @@ size = Vector3(0.035, 0.035, 0.16)
 material = SubResource("metal")
 size = Vector3(0.05, 0.12, 0.06)
 
+[sub_resource type="BoxMesh" id="accent_mesh"]
+size = Vector3(0.074, 0.016, 0.22)
+
 [node name="MultiF" type="Node3D"]
 script = ExtResource("1_gun")
-modes = Array[Resource]([ExtResource("2_pistol"), ExtResource("3_rifle")])
+modes = Array[Resource]([ExtResource("2_pistol"), ExtResource("3_rifle"), ExtResource("4_volley")])
 
 [node name="Placeholder" type="Node3D" parent="."]
+unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.22, -0.6)
 
 [node name="Body" type="MeshInstance3D" parent="Placeholder"]
+unique_name_in_owner = true
 cast_shadow = 0
 mesh = SubResource("body")
 
 [node name="Barrel" type="MeshInstance3D" parent="Placeholder"]
+unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.22)
 cast_shadow = 0
 mesh = SubResource("barrel")
@@ -41,6 +53,13 @@ mesh = SubResource("barrel")
 transform = Transform3D(1, 0, 0, 0, 0.94, -0.34, 0, 0.34, 0.94, 0, -0.09, 0.07)
 cast_shadow = 0
 mesh = SubResource("grip")
+
+[node name="Accent" type="MeshInstance3D" parent="Placeholder"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.048, -0.02)
+cast_shadow = 0
+mesh = SubResource("accent_mesh")
+surface_material_override/0 = SubResource("accent_mat")
 
 [node name="Muzzle" type="Marker3D" parent="."]
 unique_name_in_owner = true

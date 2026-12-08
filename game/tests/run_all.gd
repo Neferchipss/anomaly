@@ -20,6 +20,12 @@ func _initialize() -> void:
 			print("FAIL %s — failed to load as GDScript" % rel_path)
 			continue
 
+		if not (script_res as GDScript).can_instantiate():
+			failures += 1
+			total += 1
+			print("FAIL %s — script has compile/parse errors (cannot instantiate)" % rel_path)
+			continue
+
 		var suite: Object = (script_res as GDScript).new()
 		if suite == null:
 			failures += 1

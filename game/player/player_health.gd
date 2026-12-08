@@ -1,0 +1,126 @@
+extends Node
+## The player's health, death and restart. Child `Health` of `Player`.
+## Dying disables input, fades out, then puts the player back at the checkpoint with the health and
+## ammo they had there. The checkpoint is the spawn point until an arena starts (`Events.arena_started`).
+
+## Float damage ticks must not leave the player alive on a sliver.
+const DEAD_BELOW := 0.001
+## Draws the fade over the HUD.
+const FADE_LAYER := 100
+
+var health: float
+var is_dead: bool = false
+
+var _death_left: float = 0.0
+var _checkpoint_transform: Transform3D
+var _checkpoint_pitch: float
+var _checkpoint_health: float
+var _checkpoint_ammo: Dictionary
+var _fade: ColorRect
+var _fade_tween: Tween
+
+@onready var _player: Player = get_parent()
+@onready var _camera: Camera3D = _player.get_node(^"Camera")
+@onready var _gun: Node = _camera.get_node(^"MultiF")
+
+
+func _ready() -> void:
+	health = Tune.data.player_max_health
+	var layer := CanvasLayer.new()
+	layer.layer = FADE_LAYER
+	_fade = ColorRect.new()
+	_fade.color = Color.BLACK
+	_fade.modulate.a = 0.0
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_fade)
+	add_child(layer)
+	Events.arena_started.connect(_on_arena_started)
+	# deferred: the spawner may still move the player, and a HUD may not be listening yet
+	_start.call_deferred()
+
+
+func _physics_process(delta: float) -> void:
+	if not is_dead:
+		return
+	_death_left -= delta
+	if _death_left <= 0.0:
+		_respawn()
+
+
+func apply_damage(amount: float, source: Node) -> void:
+	if is_dead or amount <= 0.0:
+		return
+	health = maxf(health - amount, 0.0)
+	if health < DEAD_BELOW:
+		health = 0.0
+	Events.player_damaged.emit(amount, health, source)
+	_announce()
+	# a listener may already have healed or killed us
+	if health == 0.0 and not is_dead:
+		_die()
+
+
+## Returns false, changing nothing, when dead or already full.
+func heal(amount: float) -> bool:
+	if is_dead or amount <= 0.0 or health >= Tune.data.player_max_health:
+		return false
+	health = minf(health + amount, Tune.data.player_max_health)
+	_announce()
+	return true
+
+
+## Remembers where the player stands, and their health and ammo, for the next restart.
+func save_checkpoint() -> void:
+	if is_dead:
+		return
+	_checkpoint_transform = _player.global_transform
+	_checkpoint_pitch = _camera.rotation.x
+	_checkpoint_health = health
+	_checkpoint_ammo = _gun.call(&"ammo_snapshot")
+
+
+func _start() -> void:
+	save_checkpoint()
+	_announce()
+
+
+func _die() -> void:
+	is_dead = true
+	_death_left = Tune.data.player_death_delay_s
+	_set_control(false)
+	_fade_to(1.0, Tune.data.player_death_delay_s)
+	Events.player_died.emit()
+
+
+func _respawn() -> void:
+	is_dead = false
+	health = _checkpoint_health
+	_player.global_transform = _checkpoint_transform
+	_player.velocity = Vector3.ZERO
+	_player.reset_physics_interpolation()
+	_camera.rotation.x = _checkpoint_pitch
+	_gun.call(&"restore_ammo", _checkpoint_ammo)
+	_set_control(true)
+	_fade_to(0.0, Tune.data.player_respawn_fade_s)
+	_announce()
+
+
+func _set_control(enabled: bool) -> void:
+	_player.input_enabled = enabled
+	_gun.set_physics_process(enabled)
+
+
+func _fade_to(alpha: float, seconds: float) -> void:
+	if _fade_tween != null:
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade, ^"modulate:a", alpha, seconds)
+
+
+func _announce() -> void:
+	Events.player_health_changed.emit(health, Tune.data.player_max_health)
+
+
+func _on_arena_started(_arena_id: StringName) -> void:
+	save_checkpoint()
