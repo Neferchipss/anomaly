@@ -19,3 +19,5 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Melee swarmer AI & telegraphing | [melee-swarmer-ai.md](melee-swarmer-ai.md) | DOOM (2016/Eternal) Imp & Gargoyle, ULTRAKILL Filth, Forgive Me Father 1 & 2 Wretch | #125 (Jackal Claw) |
 | Enemy tells, weakpoints & attack tokens | [enemy-tells-and-weakpoints.md](enemy-tells-and-weakpoints.md) | DOOM (2016) / Eternal, ULTRAKILL, Forgive Me Father 2, Bart Vossen / Mike Stout | #124 (shared enemy base & all D-001 enemies) |
 | Gunfire VFX (muzzle flash, tracers, impacts) | [gunfire-vfx](gunfire-vfx.md) | Forgive Me Father 2, ULTRAKILL, DOOM Eternal, Borderlands 3 | #73 |
+| Scrap Kite (flying harpoon enemy) | [scrap-kite](scrap-kite.md) | ULTRAKILL Drone & Virtue, DOOM Eternal Cacodemon & Pain Elemental | #177 |
+| Herald (support / buffer enemy) | [herald](herald.md) | ULTRAKILL Idol, DOOM Eternal Buff Totem & Arch-vile, Halo leaders | #177 |
