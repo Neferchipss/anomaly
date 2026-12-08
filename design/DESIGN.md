@@ -30,7 +30,7 @@ _(Waiting on NEFER's story.)_
 5. Last wave dies → doors open → short traversal to the next arena.
 
 ## Length and pacing
-**About 20 minutes of gameplay for the whole game, minimum, condensed with proper gameplay** (NEFER). Measured as a competent player's first run at the default difficulty, without counting deaths or secret hunting. Starting budget (council D-003 refines it):
+**About 20 minutes of gameplay for the whole game, minimum, condensed with proper gameplay** (NEFER). Measured as a competent player's first run at the default difficulty, without counting deaths or secret hunting. Per-level budgets are set by council D-003 (see Levels); the table below is the starting draft:
 | Level | Budget | Shape |
 |---|---|---|
 | 1 Abandoned Outskirts | ~3 min | 2 short arenas: learn to shoot weakpoints by playing, no tutorial screens |
@@ -145,17 +145,20 @@ Proposal A won (77.3 / 100) with passed amendment `A-1` (Scrap Kite debuts in Le
 - **Stowed reload:** 2 s after being put away, a mode's magazine is full (reserve permitting). Switching mid-reload loses nothing in the long run, and rotating beats standing in a reload.
 - Unchanged from before D-002: pistol reload 1.0 s, assault rifle reload 1.6 s with slight spread.
 
-## Levels _(council: D-003, `design/decisions/D-003-level-structure/`)_
-**Meaningful level design** (NEFER): every space has a job, every level tells the world's story through its spaces, the journey leads toward the wreck, every arena has its own identity, layouts serve the mechanics, navigation reads without UI, secrets mean something. The table below is a placeholder until D-003.
-Mood and landmark reference (not a layout): the team's 3D environment concept (`design/refs/env-concept-3d/`).
-Arena fights in the FMF2 / DOOM style. One level per moodboard zone, 1–2 arenas each (see Length and pacing), joined by short traversal with grapple routes.
-| Level | What it teaches or tests | Arenas | Key moments |
+## Levels _(decided by council D-003, `design/decisions/D-003-level-structure/result.md`, pending NEFER ok)_
+Proposal C won (90.2 / 100): **Asymmetric Escalation**, 9 distinct arenas + 1 boss stage joined by 10 purposeful 20-25 s connectors (~81% combat), first run about **20:20**. Full detail (minute-by-minute per level, secrets, story beats): `design/decisions/D-003-level-structure/proposals/C.md`; it is the reference for every level task.
+
+**Meaningful level design** (NEFER): every space has a job, every level tells the world's story through its spaces, the journey leads toward the wreck, every arena has its own identity, layouts serve the mechanics, navigation reads without UI, secrets mean something. Mood and landmark reference (not a layout): `design/refs/env-concept-3d/`.
+
+| Level | Budget | Unlocks / debuts | Arenas (size, waves) |
 |---|---|---|---|
-| 1 Abandoned Outskirts | Shooting, weakpoints, fodder A, pistol + AR | 2 | _(story)_ |
-| 2 Outpost 1 (junkyard) | Grapple, parry, Pouncer, Scrap Kite (A2, D-001 A-1) | 2 | |
-| 3 The Street | Volley gun, satchel, first Brute | 2 | |
-| 4 Outpost 2 (military) | The big mixed fight, Herald (A1, D-001 A-1) | 2 | |
-| 5 Inside the Factory | Everything; finale | 1 + **final boss** | |
+| 1 Abandoned Outskirts | 2:40 | Pistol + AR; Rage (A2); Jackal Claw | A1 Dry Cistern (28x24 m, 2 waves, 55 s); A2 Windmill Basin (32x28 m, 3 waves, 60 s) |
+| 2 Outpost 1 (junkyard) | 3:25 | Grapple; Pouncer; Scrap Kite | A1 Crusher Pit (34x30 m, 3 waves); A2 Hanging Derrick (38x34 m, 3 waves) |
+| 3 The Street | 3:55 | Volley gun, Satchel; Brute | A1 Slanted Bazaar (44x26 m, 3 waves); A2 Overpass Plaza (44x38 m, 3 waves) |
+| 4 Outpost 2 (military) | 4:30 | Herald; full kit | A1 Checkpoint Rampart (32x26 m, 2 waves); A2 Killing Yard (58x48 m, 4 waves, Wave 3 opens the east bunker) |
+| 5 Inside the Factory | 5:50-6:20 | 2 Brutes, ceiling Kites; boss | A1 Furnace Foundry (42x36 m, 15 m ceiling, 4 waves, furnace vents); Boss arena (56x56 m, 22 m ceiling, 8 grapple points; boss design: D-004) |
+
+**Arena rules (every level task follows them):** figure-8 / dual-ring loops, 2 exits from every pocket, no dead ends; cover only 1.1 m or 2.2 m, open-backed; lockdown `Area3D` inside the drop-in zone fires `Events.arena_started`; outdoor walls at least 10 m above the highest walkable tier (inward lips from L3); exits sealed by a 2.4 m `BlastShutter` and `GrapplePoint.enabled = false` until `Events.arena_cleared`; 2-4 waves, next wave when 20% or fewer of the current one remain; spawns only from `SpawnChute`s out of view with a 0.7 s clang + dust tell; max 1 Herald alive, max 1 Brute per wave (2 in L5 A1 Wave 4); 3-4 grapple hooks per compact arena, 5-6 per wide one, 18-24 m apart, at least one visible from the entry; from L3 A2 each arena has two 5.5-7 m ledges with a satchel shortcut; health/ammo on outer rims and high ledges; every arena ends with a 20-25 s connector with a job. No amber, cyan, red or acid green for wayfinding; exits are lit warm-white, locked exits wear black-and-bone chevrons; the wreck is a fog-exempt backdrop that grows from ~20% of the sky (L1) to ~75% (L4). Greybox first (`game/levels/level_<n>_greybox.tscn`, passes containment and runtime checks), art dressing after.
 
 ## Progression
 Two layers:
