@@ -19,6 +19,7 @@ var _checkpoint_pitch: float
 var _checkpoint_health: float
 var _checkpoint_ammo: Dictionary
 var _checkpoint_rage: float
+var _checkpoint_satchels: int = -1
 var _fade: ColorRect
 var _fade_tween: Tween
 
@@ -84,6 +85,9 @@ func save_checkpoint() -> void:
 	_checkpoint_health = health
 	_checkpoint_ammo = _gun.call(&"ammo_snapshot")
 	_checkpoint_rage = _rage.call(&"snapshot")
+	var satchel: Node = _player.get_node_or_null(^"Abilities/Satchel")
+	if satchel != null and satchel.has_method(&"get_satchel_count"):
+		_checkpoint_satchels = int(satchel.call(&"get_satchel_count"))
 
 
 func _start() -> void:
@@ -111,6 +115,9 @@ func _respawn() -> void:
 	_camera.rotation.x = _checkpoint_pitch
 	_gun.call(&"restore_ammo", _checkpoint_ammo)
 	_rage.call(&"restore", _checkpoint_rage)
+	var satchel: Node = _player.get_node_or_null(^"Abilities/Satchel")
+	if _checkpoint_satchels >= 0 and satchel != null and satchel.has_method(&"set_satchel_count"):
+		satchel.call(&"set_satchel_count", _checkpoint_satchels)
 	_set_control(true)
 	_fade_to(0.0, Tune.data.player_respawn_fade_s)
 	_announce()

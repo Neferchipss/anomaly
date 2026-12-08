@@ -351,6 +351,22 @@ extends Resource
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
 @export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
 
+@export_subgroup("Presence Audio")
+## Maximum simultaneous enemy positional presence loops so dense packs (8+ enemies) stay readable.
+@export_range(0, 16, 1) var enemy_audio_max_loops: int = 3
+## Quiet mix volume (dB) on the SFX bus for enemy presence loops (sits under gunfire and tells).
+@export_range(-40.0, 0.0, 0.5) var enemy_audio_loop_volume_db: float = -10.0
+## 3D inverse-distance reference radius (m) for enemy presence loops.
+@export_range(1.0, 30.0, 0.5) var enemy_audio_loop_unit_size_m: float = 5.5
+## Distance (m) beyond which distant enemy presence loops are attenuated out of the mix.
+@export_range(5.0, 80.0, 1.0) var enemy_audio_loop_max_distance_m: float = 28.0
+## Symmetric per-enemy pitch jitter (+/- fraction around 1.0) so same-type loops never flange.
+@export_range(0.0, 0.2, 0.005) var enemy_audio_loop_pitch_jitter: float = 0.06
+## Distance advantage (m) a waiting enemy needs over an active same-type looper to steal its slot.
+@export_range(0.0, 10.0, 0.1) var enemy_audio_switch_hysteresis_m: float = 1.5
+## Interval (seconds) between pool distance re-evaluations while enemies move.
+@export_range(0.02, 1.0, 0.01) var enemy_audio_pool_refresh_s: float = 0.10
+
 @export_group("Arena")
 ## Fraction of the current wave left alive that triggers the next wave (~20%).
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
@@ -358,6 +374,14 @@ extends Resource
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
 @export_range(0.05, 5.0, 0.05) var arena_door_open_s: float = 0.5
+## Seconds for a BlastShutter exit door to slide upward when its arena clears.
+@export_range(0.05, 5.0, 0.05) var blast_shutter_open_time_s: float = 0.5
+## Playback volume (dB) on the SFX bus for the BlastShutter hydraulic opening hiss.
+@export_range(-40.0, 6.0, 0.5) var blast_shutter_hiss_volume_db: float = -3.0
+## Lead time (seconds) for the SpawnChute hydraulic clang + dust puff tell before spawning an enemy.
+@export_range(0.05, 5.0, 0.05) var spawn_chute_tell_s: float = 0.7
+## Playback volume (dB) on the SFX bus for the SpawnChute warning clang.
+@export_range(-40.0, 6.0, 0.5) var spawn_chute_clang_volume_db: float = -1.5
 ## Move speed (m/s) for placeholder stand-in capsule enemies in arena demos.
 @export_range(0.5, 20.0, 0.1) var arena_standin_enemy_speed: float = 4.5
 ## Starting health for placeholder stand-in capsule enemies in arena demos.
@@ -597,3 +621,41 @@ extends Resource
 @export_range(0.0, 20.0, 0.5) var grapple_fov_kick_deg: float = 6.0
 ## Seconds to ease camera FOV back to `player_fov_deg` after release.
 @export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
+
+@export_group("Satchel")
+## Maximum satchels the player can carry (DESIGN.md, D-002).
+@export_range(1, 20, 1) var satchel_max: int = 3
+## Satchels carried at the start of a level (DESIGN.md, D-002).
+@export_range(0, 20, 1) var satchel_start: int = 2
+## Peak blast damage at centre with linear falloff over `satchel_radius_m` (D-002: 80; never weakpoint).
+@export_range(0.0, 1000.0, 1.0) var satchel_damage: float = 80.0
+## Blast radius in metres for damage, knockback and blast jumping (DESIGN.md).
+@export_range(0.5, 30.0, 0.25) var satchel_radius_m: float = 5.0
+## Target blast-jump apex (m) when detonating at the player's feet (~21.2 m/s at g=28).
+@export_range(1.0, 25.0, 0.25) var satchel_blast_jump_m: float = 8.0
+## Target blast-jump apex (m) at the outer edge of the blast radius (DESIGN.md, D-002).
+@export_range(0.5, 20.0, 0.25) var satchel_blast_jump_edge_m: float = 3.0
+## Inner radius (m) receiving full blast-jump launch speed before tapering toward the edge.
+@export_range(0.0, 5.0, 0.05) var satchel_self_sweetspot_m: float = 0.75
+## Minimum upward direction component when blasting at or below torso height for clean floor/wall pops.
+@export_range(0.0, 1.0, 0.05) var satchel_upward_bias: float = 0.45
+## Fraction of existing upward velocity kept when jump-boosting a blast jump.
+@export_range(0.0, 1.0, 0.05) var satchel_jump_carry: float = 0.3
+## Cap on vertical blast-jump velocity (m/s) so jump+blast stays inside arena ceilings.
+@export_range(5.0, 50.0, 0.5) var satchel_max_vert_mps: float = 23.5
+## Cap on horizontal velocity (m/s) after additive blast-jump boost.
+@export_range(5.0, 60.0, 0.5) var satchel_max_horiz_mps: float = 26.0
+## Knockback force emitted on `Events.explosion` and applied to physics bodies (~6 m fodder throw).
+@export_range(0.0, 60.0, 0.5) var satchel_knockback_force: float = 16.0
+## Stagger/downed duration (s) applied to fodder enemies surviving a satchel blast (DESIGN.md, D-002).
+@export_range(0.0, 5.0, 0.1) var satchel_fodder_stagger_s: float = 1.0
+## Cooldown (s) after detonation before the next satchel can be thrown (DESIGN.md, D-002).
+@export_range(0.0, 5.0, 0.05) var satchel_throw_cooldown_s: float = 0.8
+## Minimum arming time (s) after throw before a second press detonates (early presses buffer).
+@export_range(0.0, 1.0, 0.01) var satchel_arm_time_s: float = 0.15
+## Forward launch speed (m/s) of a thrown satchel charge.
+@export_range(1.0, 60.0, 0.5) var satchel_throw_speed_mps: float = 18.0
+## Gentle upward loft (m/s) added to level/upward throws so arcs clear waist cover cleanly.
+@export_range(0.0, 15.0, 0.25) var satchel_throw_loft_mps: float = 2.0
+## Gravity (m/s^2) acting on a thrown satchel in flight.
+@export_range(1.0, 100.0, 0.5) var satchel_gravity_mps2: float = 22.0
