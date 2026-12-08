@@ -1,0 +1,102 @@
+class_name InputGlyphs
+extends RefCounted
+## Reads an InputMap action and returns a short human-readable key or gamepad glyph.
+## Keeps UI prompts synced with project.godot bindings and runtime key rebinds.
+
+const MOUSE_LABELS: Dictionary[int, String] = {
+	MOUSE_BUTTON_LEFT: "LMB",
+	MOUSE_BUTTON_RIGHT: "RMB",
+	MOUSE_BUTTON_MIDDLE: "MMB",
+	MOUSE_BUTTON_WHEEL_UP: "MWHEEL UP",
+	MOUSE_BUTTON_WHEEL_DOWN: "MWHEEL DOWN",
+	MOUSE_BUTTON_XBUTTON1: "MB4",
+	MOUSE_BUTTON_XBUTTON2: "MB5",
+}
+
+const JOY_BUTTON_LABELS: Dictionary[int, String] = {
+	JOY_BUTTON_A: "A",
+	JOY_BUTTON_B: "B",
+	JOY_BUTTON_X: "X",
+	JOY_BUTTON_Y: "Y",
+	JOY_BUTTON_BACK: "BACK",
+	JOY_BUTTON_START: "START",
+	JOY_BUTTON_LEFT_STICK: "L3",
+	JOY_BUTTON_RIGHT_STICK: "R3",
+	JOY_BUTTON_LEFT_SHOULDER: "LB",
+	JOY_BUTTON_RIGHT_SHOULDER: "RB",
+	JOY_BUTTON_DPAD_UP: "D-UP",
+	JOY_BUTTON_DPAD_DOWN: "D-DOWN",
+	JOY_BUTTON_DPAD_LEFT: "D-LEFT",
+	JOY_BUTTON_DPAD_RIGHT: "D-RIGHT",
+}
+
+
+static func get_action_label(action: StringName, prefer_gamepad: bool = false) -> String:
+	if not InputMap.has_action(action):
+		return "?"
+	var events: Array[InputEvent] = InputMap.action_get_events(action)
+	if events.is_empty():
+		return "?"
+	var kbm_label: String = _find_kbm_label(events)
+	var pad_label: String = _find_gamepad_label(events)
+	if prefer_gamepad:
+		if pad_label != "":
+			return pad_label
+		return kbm_label if kbm_label != "" else "?"
+	if kbm_label != "":
+		return kbm_label
+	return pad_label if pad_label != "" else "?"
+
+
+static func _find_kbm_label(events: Array[InputEvent]) -> String:
+	for ev: InputEvent in events:
+		if ev is InputEventKey:
+			var label: String = _format_key_event(ev as InputEventKey)
+			if label != "":
+				return label
+		elif ev is InputEventMouseButton:
+			var mb: InputEventMouseButton = ev as InputEventMouseButton
+			return MOUSE_LABELS.get(mb.button_index, "MB%d" % mb.button_index)
+	return ""
+
+
+static func _find_gamepad_label(events: Array[InputEvent]) -> String:
+	var buttons: Array[String] = []
+	for ev: InputEvent in events:
+		if ev is InputEventJoypadButton:
+			var jb: InputEventJoypadButton = ev as InputEventJoypadButton
+			buttons.append(JOY_BUTTON_LABELS.get(jb.button_index, "BTN%d" % jb.button_index))
+		elif ev is InputEventJoypadMotion:
+			var jm: InputEventJoypadMotion = ev as InputEventJoypadMotion
+			if jm.axis == JOY_AXIS_TRIGGER_LEFT:
+				buttons.append("LT")
+			elif jm.axis == JOY_AXIS_TRIGGER_RIGHT:
+				buttons.append("RT")
+	if buttons.is_empty():
+		return ""
+	return " + ".join(buttons)
+
+
+static func _format_key_event(ev: InputEventKey) -> String:
+	var code: Key = ev.keycode
+	if code == KEY_NONE and ev.physical_keycode != KEY_NONE:
+		var mapped: Key = DisplayServer.keyboard_get_keycode_from_physical(ev.physical_keycode)
+		code = mapped if mapped != KEY_NONE else ev.physical_keycode
+	if code == KEY_NONE and ev.key_label != KEY_NONE:
+		code = ev.key_label
+	if code == KEY_NONE:
+		return ""
+	var key_name: String = OS.get_keycode_string(code).to_upper()
+	if key_name == "":
+		return ""
+	var parts: Array[String] = []
+	if ev.ctrl_pressed:
+		parts.append("CTRL")
+	if ev.alt_pressed:
+		parts.append("ALT")
+	if ev.shift_pressed:
+		parts.append("SHIFT")
+	if ev.meta_pressed:
+		parts.append("META")
+	parts.append(key_name)
+	return "+".join(parts)

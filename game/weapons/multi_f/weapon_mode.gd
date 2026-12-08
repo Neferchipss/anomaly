@@ -33,5 +33,10 @@ func spread_deg() -> float:
 	return _tuned("spread_deg")
 
 
+func pellets() -> int:
+	var count: Variant = _tuned("pellets")
+	return int(count) if count != null else 1
+
+
 func _tuned(field: String) -> Variant:
 	return Tune.data.get("%s_%s" % [id, field])
