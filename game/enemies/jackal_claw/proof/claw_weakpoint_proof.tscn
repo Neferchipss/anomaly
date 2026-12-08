@@ -1,0 +1,48 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://enemies/jackal_claw/proof/claw_weakpoint_proof.gd" id="1_proof"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://vfx/gunfire/gunfire_vfx.tscn" id="4_vfx"]
+
+[sub_resource type="LabelSettings" id="hud_font"]
+font_size = 24
+font_color = Color(1, 0.96, 0.88, 1)
+outline_size = 8
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="ClawWeakpointProof" type="Node3D"]
+script = ExtResource("1_proof")
+
+[node name="TestArena" parent="." instance=ExtResource("2_arena")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
+
+[node name="GunfireVfx" parent="." instance=ExtResource("4_vfx")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Crosshair" type="ColorRect" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+color = Color(1, 0.698, 0.122, 1)
+
+[node name="Readout" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -112.0
+offset_right = 1120.0
+offset_bottom = -20.0
+label_settings = SubResource("hud_font")

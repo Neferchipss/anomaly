@@ -10,7 +10,7 @@ extends Node3D
 ## - Magenta-crimson shoulder harness & mechanical piston arms (`#c23a6e` / `#742b44`),
 ##   dark maroon digitigrade legs (`#3f1f27`), tan torso (`#c99d7a`), dulled ochre mane (`#9a6328`).
 ## - Distinct hot amber (`#ffb21f`) glowing jackal mask weakpoint at ~1.32 m height.
-## - Electric cyan (`#36f0ff`) claw flash + crescent slash-arc tell during parryable swipes.
+## - Electric cyan (`#36f0ff`) claw tell via shared `ParryTell` + crescent slash-arc during swipes.
 
 const INK_COLOR := Color("#141012")
 const ARMOR_LIT := Color("#c23a6e")
@@ -33,12 +33,14 @@ var _left_leg_pivot: Node3D
 var _right_leg_pivot: Node3D
 var _left_tell_arc: Node3D
 var _right_tell_arc: Node3D
+var _left_tell_anchor: Node3D
+var _right_tell_anchor: Node3D
+
+var _body_meshes: Array[MeshInstance3D] = []
+var _left_claw_meshes: Array[MeshInstance3D] = []
+var _right_claw_meshes: Array[MeshInstance3D] = []
 
 var _mat_mask_amber: StandardMaterial3D
-var _mat_left_claw: StandardMaterial3D
-var _mat_right_claw: StandardMaterial3D
-var _mat_left_blade: StandardMaterial3D
-var _mat_right_blade: StandardMaterial3D
 var _mat_tell_arc: StandardMaterial3D
 
 var _run_phase: float = 0.0
@@ -56,6 +58,29 @@ var _hit_flash_left: float = 0.0
 
 func _ready() -> void:
 	_build_rig()
+
+
+## Returns body meshes for `EnemyBase`'s non-weakpoint hit flash overlay.
+func get_body_meshes() -> Array[MeshInstance3D]:
+	return _body_meshes
+
+
+## Returns the right claw arm anchor and meshes for Swipe 1's shared `ParryTell`.
+func get_right_claw_tell_anchor() -> Node3D:
+	return _right_tell_anchor
+
+
+func get_right_claw_meshes() -> Array[MeshInstance3D]:
+	return _right_claw_meshes
+
+
+## Returns the left claw arm anchor and meshes for Swipe 2's shared `ParryTell`.
+func get_left_claw_tell_anchor() -> Node3D:
+	return _left_tell_anchor
+
+
+func get_left_claw_meshes() -> Array[MeshInstance3D]:
+	return _left_claw_meshes
 
 
 ## Drives procedural pose animation for rush stride, 2-swipe wind-up/slash, stagger, and death.
@@ -189,7 +214,7 @@ func set_staggered(staggered: bool) -> void:
 
 ## Plays hit feedback flash on the mask or body.
 func trigger_hit_flash(is_weakpoint: bool) -> void:
-	_hit_flash_left = 0.08
+	_hit_flash_left = Tune.data.enemy_weakpoint_flash_s if is_weakpoint else Tune.data.enemy_body_flash_s
 	if is_weakpoint and _mat_mask_amber != null:
 		_mat_mask_amber.emission_energy_multiplier = 4.2
 
@@ -213,14 +238,8 @@ func is_tell_visible() -> bool:
 
 
 func _update_tell_visuals() -> void:
-	if _mat_left_claw == null or _mat_right_claw == null:
-		return
-
 	var cyan_right: bool = (_tell_active and _tell_swipe_index == 1) or (_strike_active and _strike_swipe_index == 1)
 	var cyan_left: bool = (_tell_active and _tell_swipe_index == 2) or (_strike_active and _strike_swipe_index == 2)
-
-	_apply_claw_glow(_mat_right_claw, _mat_right_blade, cyan_right)
-	_apply_claw_glow(_mat_left_claw, _mat_left_blade, cyan_left)
 
 	if _right_tell_arc != null:
 		_right_tell_arc.visible = cyan_right
@@ -236,23 +255,6 @@ func _update_tell_visuals() -> void:
 			_mat_mask_amber.emission_energy_multiplier = 1.15 if _staggered else 0.55
 
 
-func _apply_claw_glow(claw_mat: StandardMaterial3D, blade_mat: StandardMaterial3D, cyan_on: bool) -> void:
-	if cyan_on:
-		claw_mat.albedo_color = PARRY_CYAN
-		claw_mat.emission_enabled = true
-		claw_mat.emission = PARRY_CYAN
-		claw_mat.emission_energy_multiplier = 2.6
-		blade_mat.albedo_color = PARRY_CYAN
-		blade_mat.emission_enabled = true
-		blade_mat.emission = PARRY_CYAN
-		blade_mat.emission_energy_multiplier = 3.2
-	else:
-		claw_mat.albedo_color = CLAW_TEAL
-		claw_mat.emission_enabled = false
-		blade_mat.albedo_color = ARMOR_LIT
-		blade_mat.emission_enabled = false
-
-
 func _build_rig() -> void:
 	var mat_armor := _make_comic_mat(ARMOR_LIT, 0.022)
 	var mat_armor_dark := _make_comic_mat(ARMOR_DARK, 0.02)
@@ -260,11 +262,8 @@ func _build_rig() -> void:
 	var mat_skin := _make_comic_mat(SKIN_TAN, 0.018)
 	var mat_mane := _make_comic_mat(MANE_OCHRE, 0.02)
 	var mat_teal_foot := _make_comic_mat(CLAW_TEAL, 0.016)
-
-	_mat_left_claw = _make_comic_mat(CLAW_TEAL, 0.024)
-	_mat_right_claw = _make_comic_mat(CLAW_TEAL, 0.024)
-	_mat_left_blade = _make_comic_mat(ARMOR_LIT, 0.022)
-	_mat_right_blade = _make_comic_mat(ARMOR_LIT, 0.022)
+	var mat_claw := _make_comic_mat(CLAW_TEAL, 0.024)
+	var mat_blade := _make_comic_mat(ARMOR_LIT, 0.022)
 
 	_mat_mask_amber = _make_comic_mat(WEAKPOINT_AMBER, 0.026)
 	_mat_mask_amber.emission_enabled = true
@@ -284,7 +283,7 @@ func _build_rig() -> void:
 	add_child(_rig_root)
 
 	# Pelvis / waist anchor.
-	_add_box(_rig_root, "Pelvis", Vector3(0.46, 0.22, 0.34), Vector3(0.0, 0.72, 0.04), Vector3.ZERO, mat_armor_dark)
+	_body_meshes.append(_add_box(_rig_root, "Pelvis", Vector3(0.46, 0.22, 0.34), Vector3(0.0, 0.72, 0.04), Vector3.ZERO, mat_armor_dark))
 
 	# Digitigrade legs (left and right).
 	_left_leg_pivot = _build_leg("LeftLeg", -0.22, mat_leg, mat_armor_dark, mat_teal_foot)
@@ -298,16 +297,16 @@ func _build_rig() -> void:
 	_torso_pivot.position = Vector3(0.0, 0.80, 0.02)
 	_rig_root.add_child(_torso_pivot)
 
-	_add_box(_torso_pivot, "Abdomen", Vector3(0.42, 0.28, 0.30), Vector3(0.0, 0.14, -0.04), Vector3.ZERO, mat_skin)
-	_add_box(_torso_pivot, "ChestPlate", Vector3(0.58, 0.34, 0.40), Vector3(0.0, 0.36, -0.10), Vector3(deg_to_rad(12.0), 0.0, 0.0), mat_armor_dark)
+	_body_meshes.append(_add_box(_torso_pivot, "Abdomen", Vector3(0.42, 0.28, 0.30), Vector3(0.0, 0.14, -0.04), Vector3.ZERO, mat_skin))
+	_body_meshes.append(_add_box(_torso_pivot, "ChestPlate", Vector3(0.58, 0.34, 0.40), Vector3(0.0, 0.36, -0.10), Vector3(deg_to_rad(12.0), 0.0, 0.0), mat_armor_dark))
 	# Wide crimson shoulder harness yoke (gives the broad hunched silhouette at 10-20 m).
-	_add_box(_torso_pivot, "HarnessBack", Vector3(0.86, 0.28, 0.34), Vector3(0.0, 0.50, 0.06), Vector3(deg_to_rad(-10.0), 0.0, 0.0), mat_armor)
-	_add_box(_torso_pivot, "ShoulderPadL", Vector3(0.32, 0.24, 0.34), Vector3(-0.52, 0.52, -0.02), Vector3(0.0, 0.0, deg_to_rad(18.0)), mat_armor)
-	_add_box(_torso_pivot, "ShoulderPadR", Vector3(0.32, 0.24, 0.34), Vector3(0.52, 0.52, -0.02), Vector3(0.0, 0.0, deg_to_rad(-18.0)), mat_armor)
+	_body_meshes.append(_add_box(_torso_pivot, "HarnessBack", Vector3(0.86, 0.28, 0.34), Vector3(0.0, 0.50, 0.06), Vector3(deg_to_rad(-10.0), 0.0, 0.0), mat_armor))
+	_body_meshes.append(_add_box(_torso_pivot, "ShoulderPadL", Vector3(0.32, 0.24, 0.34), Vector3(-0.52, 0.52, -0.02), Vector3(0.0, 0.0, deg_to_rad(18.0)), mat_armor))
+	_body_meshes.append(_add_box(_torso_pivot, "ShoulderPadR", Vector3(0.32, 0.24, 0.34), Vector3(0.52, 0.52, -0.02), Vector3(0.0, 0.0, deg_to_rad(-18.0)), mat_armor))
 
 	# Inner organic arms (tucked close inside the huge mechanical claw harness, per concept).
-	_add_box(_torso_pivot, "InnerArmL", Vector3(0.15, 0.44, 0.15), Vector3(-0.38, 0.24, -0.14), Vector3(deg_to_rad(-20.0), 0.0, deg_to_rad(10.0)), mat_skin)
-	_add_box(_torso_pivot, "InnerArmR", Vector3(0.15, 0.44, 0.15), Vector3(0.38, 0.24, -0.14), Vector3(deg_to_rad(-20.0), 0.0, deg_to_rad(-10.0)), mat_skin)
+	_body_meshes.append(_add_box(_torso_pivot, "InnerArmL", Vector3(0.15, 0.44, 0.15), Vector3(-0.38, 0.24, -0.14), Vector3(deg_to_rad(-20.0), 0.0, deg_to_rad(10.0)), mat_skin))
+	_body_meshes.append(_add_box(_torso_pivot, "InnerArmR", Vector3(0.15, 0.44, 0.15), Vector3(0.38, 0.24, -0.14), Vector3(deg_to_rad(-20.0), 0.0, deg_to_rad(-10.0)), mat_skin))
 
 	# Head + mane + glowing amber jackal mask weakpoint.
 	_head_pivot = Node3D.new()
@@ -316,9 +315,9 @@ func _build_rig() -> void:
 	_torso_pivot.add_child(_head_pivot)
 
 	# Spiky ochre mane flaring behind head (dulled matte so it frames the glowing amber mask).
-	_add_box(_head_pivot, "ManeCenter", Vector3(0.46, 0.42, 0.30), Vector3(0.0, 0.22, 0.20), Vector3(deg_to_rad(-22.0), 0.0, 0.0), mat_mane)
-	_add_box(_head_pivot, "ManeSpikeL", Vector3(0.20, 0.38, 0.18), Vector3(-0.22, 0.26, 0.16), Vector3(deg_to_rad(-15.0), 0.0, deg_to_rad(24.0)), mat_mane)
-	_add_box(_head_pivot, "ManeSpikeR", Vector3(0.20, 0.38, 0.18), Vector3(0.22, 0.26, 0.16), Vector3(deg_to_rad(-15.0), 0.0, deg_to_rad(-24.0)), mat_mane)
+	_body_meshes.append(_add_box(_head_pivot, "ManeCenter", Vector3(0.46, 0.42, 0.30), Vector3(0.0, 0.22, 0.20), Vector3(deg_to_rad(-22.0), 0.0, 0.0), mat_mane))
+	_body_meshes.append(_add_box(_head_pivot, "ManeSpikeL", Vector3(0.20, 0.38, 0.18), Vector3(-0.22, 0.26, 0.16), Vector3(deg_to_rad(-15.0), 0.0, deg_to_rad(24.0)), mat_mane))
+	_body_meshes.append(_add_box(_head_pivot, "ManeSpikeR", Vector3(0.20, 0.38, 0.18), Vector3(0.22, 0.26, 0.16), Vector3(deg_to_rad(-15.0), 0.0, deg_to_rad(-24.0)), mat_mane))
 
 	# Glowing amber (#ffb21f) jackal mask weakpoint (distinct forward snout + brow + tall ears).
 	_mask_group = Node3D.new()
@@ -337,13 +336,15 @@ func _build_rig() -> void:
 	_add_box(_mask_group, "EyeSlitR", Vector3(0.09, 0.04, 0.04), Vector3(0.10, 0.06, -0.21), Vector3(0.0, 0.0, deg_to_rad(18.0)), mat_ink)
 
 	# Huge wide mechanical piston claw-arms mounted off the shoulder harness.
-	_left_arm_pivot = _build_claw_arm("LeftClawArm", -1.0, mat_armor, mat_armor_dark, _mat_left_claw, _mat_left_blade)
-	_right_arm_pivot = _build_claw_arm("RightClawArm", 1.0, mat_armor, mat_armor_dark, _mat_right_claw, _mat_right_blade)
+	_left_arm_pivot = _build_claw_arm("LeftClawArm", -1.0, mat_armor, mat_armor_dark, mat_claw, mat_blade, _left_claw_meshes)
+	_right_arm_pivot = _build_claw_arm("RightClawArm", 1.0, mat_armor, mat_armor_dark, mat_claw, mat_blade, _right_claw_meshes)
 	_torso_pivot.add_child(_left_arm_pivot)
 	_torso_pivot.add_child(_right_arm_pivot)
 
 	_left_tell_arc = _left_arm_pivot.get_node("TellArc") as Node3D
 	_right_tell_arc = _right_arm_pivot.get_node("TellArc") as Node3D
+	_left_tell_anchor = _left_arm_pivot.get_node("ParryTellAnchor") as Node3D
+	_right_tell_anchor = _right_arm_pivot.get_node("ParryTellAnchor") as Node3D
 	_update_tell_visuals()
 
 
@@ -358,10 +359,10 @@ func _build_leg(
 	pivot.name = leg_name
 	pivot.position = Vector3(x_offset, 0.72, 0.04)
 	# Digitigrade thigh angled forward, shin angled back, clawed paw flat on floor.
-	_add_box(pivot, "Thigh", Vector3(0.22, 0.42, 0.24), Vector3(0.0, -0.18, -0.06), Vector3(deg_to_rad(-24.0), 0.0, 0.0), mat_leg)
-	_add_box(pivot, "KneeCap", Vector3(0.20, 0.16, 0.16), Vector3(0.0, -0.34, -0.18), Vector3.ZERO, mat_knee)
-	_add_box(pivot, "Shin", Vector3(0.17, 0.44, 0.18), Vector3(0.0, -0.50, 0.02), Vector3(deg_to_rad(24.0), 0.0, 0.0), mat_leg)
-	_add_box(pivot, "Foot", Vector3(0.22, 0.10, 0.34), Vector3(0.0, -0.67, -0.08), Vector3.ZERO, mat_leg)
+	_body_meshes.append(_add_box(pivot, "Thigh", Vector3(0.22, 0.42, 0.24), Vector3(0.0, -0.18, -0.06), Vector3(deg_to_rad(-24.0), 0.0, 0.0), mat_leg))
+	_body_meshes.append(_add_box(pivot, "KneeCap", Vector3(0.20, 0.16, 0.16), Vector3(0.0, -0.34, -0.18), Vector3.ZERO, mat_knee))
+	_body_meshes.append(_add_box(pivot, "Shin", Vector3(0.17, 0.44, 0.18), Vector3(0.0, -0.50, 0.02), Vector3(deg_to_rad(24.0), 0.0, 0.0), mat_leg))
+	_body_meshes.append(_add_box(pivot, "Foot", Vector3(0.22, 0.10, 0.34), Vector3(0.0, -0.67, -0.08), Vector3.ZERO, mat_leg))
 	_add_box(pivot, "ToeClaws", Vector3(0.22, 0.08, 0.14), Vector3(0.0, -0.68, -0.26), Vector3.ZERO, mat_claws)
 	return pivot
 
@@ -373,6 +374,7 @@ func _build_claw_arm(
 	mat_dark: StandardMaterial3D,
 	mat_claw: StandardMaterial3D,
 	mat_blade: StandardMaterial3D,
+	out_claw_meshes: Array[MeshInstance3D],
 ) -> Node3D:
 	var pivot := Node3D.new()
 	pivot.name = arm_name
@@ -381,11 +383,21 @@ func _build_claw_arm(
 	_add_box(pivot, "UpperStrut", Vector3(0.22, 0.48, 0.22), Vector3(0.18 * side, -0.12, -0.04), Vector3(deg_to_rad(-8.0), 0.0, deg_to_rad(-24.0 * side)), mat_armor)
 	_add_box(pivot, "PistonJoint", Vector3(0.24, 0.20, 0.24), Vector3(0.28 * side, -0.34, -0.08), Vector3.ZERO, mat_dark)
 	# Forearm hydraulic housing angles down and slightly forward.
-	_add_box(pivot, "Forearm", Vector3(0.20, 0.56, 0.22), Vector3(0.24 * side, -0.62, -0.22), Vector3(deg_to_rad(-22.0), 0.0, deg_to_rad(10.0 * side)), mat_armor)
+	var forearm: MeshInstance3D = _add_box(pivot, "Forearm", Vector3(0.20, 0.56, 0.22), Vector3(0.24 * side, -0.62, -0.22), Vector3(deg_to_rad(-22.0), 0.0, deg_to_rad(10.0 * side)), mat_armor)
 	# Claw housing + twin large curved-look blades.
-	_add_box(pivot, "ClawHousing", Vector3(0.24, 0.24, 0.28), Vector3(0.20 * side, -0.92, -0.36), Vector3(deg_to_rad(-25.0), 0.0, 0.0), mat_claw)
-	_add_box(pivot, "BladeOuter", Vector3(0.06, 0.46, 0.14), Vector3(0.27 * side, -1.16, -0.48), Vector3(deg_to_rad(-34.0), 0.0, deg_to_rad(8.0 * side)), mat_blade)
-	_add_box(pivot, "BladeInner", Vector3(0.06, 0.44, 0.14), Vector3(0.13 * side, -1.16, -0.48), Vector3(deg_to_rad(-34.0), 0.0, deg_to_rad(-6.0 * side)), mat_blade)
+	var housing: MeshInstance3D = _add_box(pivot, "ClawHousing", Vector3(0.24, 0.24, 0.28), Vector3(0.20 * side, -0.92, -0.36), Vector3(deg_to_rad(-25.0), 0.0, 0.0), mat_claw)
+	var blade_outer: MeshInstance3D = _add_box(pivot, "BladeOuter", Vector3(0.06, 0.46, 0.14), Vector3(0.27 * side, -1.16, -0.48), Vector3(deg_to_rad(-34.0), 0.0, deg_to_rad(8.0 * side)), mat_blade)
+	var blade_inner: MeshInstance3D = _add_box(pivot, "BladeInner", Vector3(0.06, 0.44, 0.14), Vector3(0.13 * side, -1.16, -0.48), Vector3(deg_to_rad(-34.0), 0.0, deg_to_rad(-6.0 * side)), mat_blade)
+	out_claw_meshes.append(forearm)
+	out_claw_meshes.append(housing)
+	out_claw_meshes.append(blade_outer)
+	out_claw_meshes.append(blade_inner)
+
+	# Anchor for the shared `ParryTell` starburst glint + cyan limb overlay.
+	var tell_anchor := Node3D.new()
+	tell_anchor.name = "ParryTellAnchor"
+	tell_anchor.position = Vector3(0.20 * side, -1.04, -0.52)
+	pivot.add_child(tell_anchor)
 
 	# Electric cyan (#36f0ff) parryable swipe tell: sleek slash ring + twin energy claw flares.
 	var tell_group := Node3D.new()

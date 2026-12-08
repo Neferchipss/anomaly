@@ -126,7 +126,7 @@ func test_attack_token_releases_on_stagger_and_death() -> void:
 		fail("C should acquire the token freed by A's stagger")
 
 	# Death immediately frees B's token.
-	b.apply_damage(100.0, null, false)
+	b.damageable.apply_damage(100.0, null, false)
 	if b.has_attack_token():
 		fail("dead enemy must release its attack token")
 	if pool.active_count(AttackTokenPool.AttackKind.MELEE) != 1:
@@ -141,13 +141,16 @@ func test_weakpoint_and_stagger_bonus_multiplier() -> void:
 	var wp: EnemyWeakpoint = enemy.get_weakpoints()[0]
 	await _ticks(2)
 
+	var damaged_events: Array = []
+	enemy.damaged.connect(func(amt: float, _src: Node, is_wp: bool) -> void: damaged_events.append([amt, is_wp]))
+
 	# Normal weakpoint hit: 20 * 2.5 = 50.
 	var dealt_normal: float = wp.hit(20.0, _world)
 	var expected_normal: float = 20.0 * Tune.data.weakpoint_multiplier
 	if not is_equal_approx(dealt_normal, expected_normal):
 		fail("normal weakpoint hit dealt %.2f, expected %.2f" % [dealt_normal, expected_normal])
-	if _hits.size() != 1 or not _hits[0][4] or not is_equal_approx(_hits[0][3], expected_normal):
-		fail("expected Events.hit_landed with is_weakpoint=true and damage %.2f, got %s" % [expected_normal, _hits])
+	if damaged_events.size() != 1 or not bool(damaged_events[0][1]) or not is_equal_approx(float(damaged_events[0][0]), expected_normal):
+		fail("expected enemy.damaged with is_weakpoint=true and damage %.2f, got %s" % [expected_normal, damaged_events])
 
 	# Apply stagger with 2.0x extra weakpoint multiplier -> 20 * 2.5 * 2.0 = 100.
 	enemy.apply_stagger(0.25, 2.0)
@@ -162,9 +165,12 @@ func test_weakpoint_and_stagger_bonus_multiplier() -> void:
 		fail("staggered weakpoint hit dealt %.2f, expected %.2f" % [dealt_stagger_wp, 20.0 * expected_stagger_mult])
 
 	# Body hit during stagger does NOT receive the weakpoint multiplier.
-	var dealt_stagger_body: float = enemy.apply_damage(20.0, _world, false)
+	var dealt_stagger_body: float = enemy.damageable.apply_damage(20.0, _world, false)
 	if not is_equal_approx(dealt_stagger_body, 20.0):
 		fail("body hit during stagger dealt %.2f, expected 20.0" % dealt_stagger_body)
+
+	# Wait out weakpoint hit-stop before ticking stagger expiry at normal time_scale.
+	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 
 	# Wait for stagger to expire (~0.25 s = 15 physics frames; wait 22).
 	await _ticks(22)
@@ -174,6 +180,7 @@ func test_weakpoint_and_stagger_bonus_multiplier() -> void:
 	if not is_equal_approx(dealt_after, expected_normal):
 		fail("post-stagger weakpoint hit dealt %.2f, expected %.2f" % [dealt_after, expected_normal])
 
+	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 	_cleanup_world()
 
 
@@ -224,14 +231,14 @@ func test_enemy_killed_emitted_once_and_clean_death_cleanup() -> void:
 	if not is_equal_approx(dealt_wp, 60.0):
 		fail("lethal weakpoint hit should clamp dealt to 60.0, got %.2f" % dealt_wp)
 	# Extra damage after death must do nothing and must not double-emit enemy_killed.
-	var overkill: float = wp_victim.apply_damage(50.0, _world, true)
+	var overkill: float = wp_victim.damageable.apply_damage(50.0, _world, true)
 	if overkill != 0.0:
 		fail("dead enemy should return 0.0 dealt on subsequent hits")
 	if wp_victim.collision_layer != 0 or wp_victim.is_in_group(EnemyBase.ENEMY_GROUP):
 		fail("dead enemy should immediately disable collision and leave enemy group")
 
 	# Lethal body hit.
-	body_victim.apply_damage(80.0, _world, false)
+	body_victim.damageable.apply_damage(80.0, _world, false)
 
 	if _kills.size() != 2:
 		fail("expected exactly 2 enemy_killed signals, got %d: %s" % [_kills.size(), _kills])
@@ -240,6 +247,9 @@ func test_enemy_killed_emitted_once_and_clean_death_cleanup() -> void:
 			fail("expected first kill to be wp_victim with by_weakpoint=true, got %s" % [_kills[0]])
 		if _kills[1][0] != body_victim or _kills[1][1]:
 			fail("expected second kill to be body_victim with by_weakpoint=false, got %s" % [_kills[1]])
+
+	# Wait out weakpoint hit-stop before ticking death cleanup delay.
+	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 
 	# Wait for cleanup delay (0.12 s ~ 8 ticks; wait 16 ticks + process frame).
 	await _ticks(16)
@@ -369,7 +379,7 @@ func _spawn_enemy(enemy_name: String, pos: Vector3, hp: float) -> EnemyBase:
 	body_col.position = Vector3(0.0, 0.9, 0.0)
 	e.add_child(body_col)
 
-	var wp := EnemyWeakpoint.new()
+	var wp: EnemyWeakpoint = EnemyWeakpoint.create_area()
 	wp.name = "Weakpoint"
 	wp.weakpoint_id = &"mask"
 	wp.position = Vector3(0.0, 1.6, 0.0)
@@ -380,6 +390,10 @@ func _spawn_enemy(enemy_name: String, pos: Vector3, hp: float) -> EnemyBase:
 
 	_world.add_child(e)
 	return e
+
+
+func _real_seconds(seconds: float) -> void:
+	await (Engine.get_main_loop() as SceneTree).create_timer(seconds, true, false, true).timeout
 
 
 func _ticks(count: int) -> void:
