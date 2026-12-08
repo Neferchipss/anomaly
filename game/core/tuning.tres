@@ -245,3 +245,5 @@ rage_drain_per_s = 5.0
 rage_drain_floor = 50.0
 rage_duration_s = 8.0
 rage_shot_damage = 200.0
+damage_numbers_enabled = true
+damage_numbers_scale = 1.0
