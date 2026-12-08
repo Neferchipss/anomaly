@@ -10,16 +10,16 @@
       "position": [8.6, 3.3, -1.2],
       "look_at": [0.0, 1.5, -2.8],
       "fov": 54,
-      "input_hold": { "mode_pistol": 0.02 },
-      "settle_frames": 8
+      "input_hold": { "mode_pistol": 0.05 },
+      "settle_frames": 12
     },
     {
       "name": "task-251-2-wide-volley",
       "position": [25.0, 3.6, 6.3],
       "look_at": [22.0, 1.85, -3.2],
       "fov": 56,
-      "input_hold": { "mode_volley": 0.02 },
-      "settle_frames": 8
+      "input_hold": { "mode_volley": 0.05 },
+      "settle_frames": 12
     }
   ]
 }

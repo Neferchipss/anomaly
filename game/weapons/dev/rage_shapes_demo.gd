@@ -19,6 +19,9 @@ const BEAM_LIFE_S := 0.55
 var _bay: StringName = &"pistol"
 var _pending_fire_ticks: int = -1
 var _release_fire_next: bool = false
+var _held_pistol: bool = false
+var _held_rifle: bool = false
+var _held_volley: bool = false
 var _pistol_enemies: Array[Node3D] = []
 var _volley_enemies: Array[Node3D] = []
 var _enemy_labels: Dictionary = {} # Node3D -> Label3D
@@ -64,12 +67,18 @@ func _physics_process(_delta: float) -> void:
 		Input.action_release(&"fire")
 		_release_fire_next = false
 
-	if Input.is_action_just_pressed(&"mode_pistol"):
+	var want_pistol: bool = Input.is_action_pressed(&"mode_pistol")
+	var want_volley: bool = Input.is_action_pressed(&"mode_volley")
+	var want_rifle: bool = Input.is_action_pressed(&"mode_rifle")
+	if want_pistol and not _held_pistol:
 		_trigger_pistol_pierce_demo()
-	elif Input.is_action_just_pressed(&"mode_volley"):
+	elif want_volley and not _held_volley:
 		_trigger_volley_wide_demo()
-	elif Input.is_action_just_pressed(&"mode_rifle"):
+	elif want_rifle and not _held_rifle:
 		_trigger_rifle_burst_demo()
+	_held_pistol = want_pistol
+	_held_volley = want_volley
+	_held_rifle = want_rifle
 
 	if _pending_fire_ticks > 0:
 		_pending_fire_ticks -= 1
