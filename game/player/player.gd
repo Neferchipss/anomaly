@@ -1,10 +1,18 @@
 class_name Player
 extends CharacterBody3D
-## First-person controller: run, jump, air control, mouse and right-stick look.
+## First-person controller: run, jump, air control, launches, momentum, mouse and right-stick look.
 ## Every gameplay number comes from `Tune.data` (contract `tuning`), every input from contract `input-actions`.
+## Contract `player-motion`: abilities live under `Player/Abilities`, call `launch()`, or set `motion_locked`.
 
 ## False while dead: no moving, looking or jumping.
 var input_enabled: bool = true
+## True while an ability (e.g. grapple or dash) owns motion: skips normal WASD, jump, gravity and
+## `move_and_slide()`. The ability that sets it drives the player and must clear it when done.
+## Mouse and stick look still work.
+var motion_locked: bool = false
+
+var _launch_airborne: bool = false
+var _ground_excess_rate: float = 0.0
 
 @onready var _camera: Camera3D = %Camera
 
@@ -34,8 +42,14 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if motion_locked:
+		_ground_excess_rate = 0.0
+		return
+
 	var tune := Tune.data
-	var grounded: bool = is_on_floor()
+	var launched_up: bool = _launch_airborne
+	_launch_airborne = false
+	var grounded: bool = is_on_floor() and not launched_up
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back") \
 			if input_enabled else Vector2.ZERO
 	var wish: Vector3 = Basis(Vector3.UP, rotation.y) * Vector3(input.x, 0.0, input.y)
@@ -43,24 +57,37 @@ func _physics_process(delta: float) -> void:
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	var step: float = tune.player_run_speed / tune.player_accel_s * delta
 	if grounded:
-		flat = flat.move_toward(wish * tune.player_run_speed, step)
-	elif input != Vector2.ZERO:
-		# in the air only input steers; speed gained from a launch is never braked
-		var top: float = maxf(tune.player_run_speed, flat.length())
-		flat = flat.move_toward(wish * top, step * tune.player_air_control)
+		flat = _step_ground_velocity(flat, wish, tune, step, delta)
+	else:
+		_ground_excess_rate = 0.0
+		if input != Vector2.ZERO:
+			flat = _step_air_velocity(flat, wish, tune, step)
 	velocity.x = flat.x
 	velocity.z = flat.z
 
 	if grounded and input_enabled and Input.is_action_just_pressed(&"jump"):
 		velocity.y = sqrt(2.0 * tune.player_gravity_mps2 * tune.player_jump_height_m)
 		grounded = false
+		_ground_excess_rate = 0.0
 
-	# half the gravity before moving and half after, so the apex matches the jump height at any tick rate
+	# half the gravity before moving and half after, so the apex matches jump/launch physics at any tick rate
 	var half_fall: float = 0.0 if grounded else tune.player_gravity_mps2 * delta * 0.5
 	velocity.y -= half_fall
+	var saved_snap: float = floor_snap_length
+	if launched_up:
+		floor_snap_length = 0.0
 	move_and_slide()
+	if launched_up:
+		floor_snap_length = saved_snap
 	if not is_on_floor() and not is_on_ceiling():
 		velocity.y -= half_fall
+
+
+## Contract `player-motion`: sets player velocity directly; pointing upward lifts off the floor this frame.
+func launch(launch_velocity: Vector3) -> void:
+	velocity = launch_velocity
+	_launch_airborne = launch_velocity.y > 0.0
+	_ground_excess_rate = 0.0
 
 
 ## Contract `damage`: whatever hits the body hurts the `Health` child.
@@ -73,3 +100,42 @@ func look(degrees: Vector2) -> void:
 	rotation.y = wrapf(rotation.y - deg_to_rad(degrees.x), -PI, PI)
 	var limit: float = deg_to_rad(Tune.data.player_pitch_limit_deg)
 	_camera.rotation.x = clampf(_camera.rotation.x + deg_to_rad(degrees.y), -limit, limit)
+
+
+func _step_ground_velocity(flat: Vector3, wish: Vector3, tune: Tuning, step: float, delta: float) -> Vector3:
+	var speed: float = flat.length()
+	if speed <= tune.player_run_speed:
+		_ground_excess_rate = 0.0
+		return flat.move_toward(wish * tune.player_run_speed, step)
+	var excess: float = speed - tune.player_run_speed
+	if _ground_excess_rate <= 0.0:
+		_ground_excess_rate = excess / maxf(tune.player_momentum_ground_decay_s, 0.001)
+	var next_speed: float = maxf(tune.player_run_speed, speed - _ground_excess_rate * delta)
+	var dir: Vector3 = flat / speed
+	var wish_mag: float = wish.length()
+	if wish_mag > 0.0001:
+		var wish_dir: Vector3 = wish / wish_mag
+		if dir.dot(wish_dir) >= -0.999:
+			var max_turn: float = (step * wish_mag) / speed
+			var angle: float = dir.signed_angle_to(wish_dir, Vector3.UP)
+			dir = dir.rotated(Vector3.UP, clampf(angle, -max_turn, max_turn))
+	if next_speed <= tune.player_run_speed:
+		_ground_excess_rate = 0.0
+	return dir * next_speed
+
+
+func _step_air_velocity(flat: Vector3, wish: Vector3, tune: Tuning, step: float) -> Vector3:
+	var air_step: float = step * tune.player_air_control
+	var speed: float = flat.length()
+	if speed <= tune.player_run_speed:
+		return flat.move_toward(wish * tune.player_run_speed, air_step)
+	var wish_mag: float = wish.length()
+	if wish_mag <= 0.0001:
+		return flat
+	var cur_dir: Vector3 = flat / speed
+	var wish_dir: Vector3 = wish / wish_mag
+	if cur_dir.dot(wish_dir) < -0.999:
+		return flat
+	var max_turn: float = (air_step * wish_mag) / speed
+	var angle: float = cur_dir.signed_angle_to(wish_dir, Vector3.UP)
+	return flat.rotated(Vector3.UP, clampf(angle, -max_turn, max_turn))

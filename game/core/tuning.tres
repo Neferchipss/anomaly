@@ -11,6 +11,7 @@ player_air_control = 0.7
 player_eye_height_m = 1.7
 player_gravity_mps2 = 28.0
 player_accel_s = 0.08
+player_momentum_ground_decay_s = 0.35
 player_mouse_sensitivity_deg = 0.12
 player_stick_look_speed_deg = 180.0
 player_pitch_limit_deg = 89.0
