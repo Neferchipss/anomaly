@@ -20,12 +20,14 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Rage bar (4 segments + 50% notch + prompts) | `game/ui/hud/rage_bar.tscn` | Bottom-center; flashes at 100, reads bound key from `InputMap`, active state between `rage_activated` and `rage_ended` |
 | InputMap key/gamepad glyph helper | `game/ui/hud/input_glyphs.gd` | `InputGlyphs.get_action_label(&"action")` strips `(Physical)` and works headless |
 | HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD + state emitters (`state_full`, `state_hurt`, `state_rage_ready`, `state_rage_active`), fed through the bus |
+| Main menu + level select + options | `game/ui/menu/main_menu.tscn` | Comic-book title screen over a live 3D wasteland `SubViewport` (`wasteland_backdrop.tscn`) + `comic_page_overlay.gd`, KBM/mouse/gamepad navigation, **Play**, **Demos / Arenas** (playable test scenes), **Options** synced live to `Tune.data`, and **Quit** |
+| Main menu proof drivers | `game/ui/menu/proof/` | `Node3D` drivers (`state_demos.tscn`, `state_options.tscn`) spawned by `screenshot_rig.tscn` to capture each menu subpanel |
 
 ## Planned structure
 | Thing | Where |
 |---|---|
 | HUD scene and one scene per HUD element | `game/ui/hud/` |
-| Menus | `game/ui/menus/` |
+| Menus (main menu, pause, death/restart) | `game/ui/menu/` |
 | Theme, fonts, icons | `game/ui/theme/` |
 
 ## Rules
@@ -43,6 +45,9 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed), `input-actions` (core).
 
 ## Gotchas
+- `game/tools/shots/task-<n>.json` is allowed in PRs by `scripts/pr-guard.mjs` (`ALWAYS` list) so proof capture specs can stay committed with the PR.
+- The project has no stretch mode: a HUD or menu must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` / `main_menu.gd`). Use `PRESET_TOP_LEFT` on a root `Control` if setting `size = view` directly in `_ready()` so Godot does not warn about non-equal opposite anchors.
+- In Godot 4, `Button`'s `"focus"` stylebox draws **on top of button text**; keep `"focus"` as `StyleBoxEmpty` and swap `"normal"` in `focus_entered`/`focus_exited` so focused buttons stay readable with solid fill colours.
 - `user://` is shared by every project named "Anomaly" on a machine: keep other content in `settings.cfg` (our sections are prefixed `options.`), and point tests and proofs at their own file.
 - `game/tools/shots/task-<n>.json` is allowed in PRs by `scripts/pr-guard.mjs` (`ALWAYS`), so proof-shot specs stay committed with the PR.
 - `ScreenshotRig` defaults to `PROCESS_MODE_INHERIT` (pausable): a proof scene that genuinely sets `get_tree().paused = true` must set `get_parent().process_mode = Node.PROCESS_MODE_ALWAYS` when hosted under `ScreenshotRig` (and mark world/HUD children `PROCESS_MODE_PAUSABLE`), or the rig freezes and never captures.
