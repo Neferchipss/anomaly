@@ -145,32 +145,33 @@ func _build_pistol_bay() -> void:
 
 
 func _build_volley_bay() -> void:
-	# 3 enemies fanned across the 11 deg wide cone at z = -0.5 (6 m from player),
-	# plus a backstop wall at z = -3.8 (9.3 m from player) with a reference circle for normal 6 deg cone.
+	# 3 enemies fanned wide across the 11 deg Rage cone at z = -2.6 (8.1 m from player):
+	# normal 6 deg cone is only 0.85 m radius (misses LEFT & RIGHT), while 11 deg Rage cone is 1.57 m!
 	var offsets: Array[Vector3] = [
-		Vector3(BAY_VOLLEY_X - 1.05, 0.0, -0.5),
-		Vector3(BAY_VOLLEY_X, 0.0, -0.8),
-		Vector3(BAY_VOLLEY_X + 1.05, 0.0, -0.5),
+		Vector3(BAY_VOLLEY_X - 1.45, 0.0, -2.6),
+		Vector3(BAY_VOLLEY_X, 0.0, -3.4),
+		Vector3(BAY_VOLLEY_X + 1.45, 0.0, -2.6),
 	]
 	var tags: Array[String] = ["LEFT", "CENTER", "RIGHT"]
 	for i: int in offsets.size():
 		var enemy: Node3D = _make_enemy(offsets[i], tags[i], COLOR_BODY_CRIMSON)
 		_volley_enemies.append(enemy)
 
-	# Reference ring on the Volley backstop showing normal 6 deg cone vs wide 11 deg Rage cone.
-	var dist_to_wall: float = PLAYER_Z - (-3.3)
+	# Reference rings on the Volley backstop (front face z = -5.5, 11.0 m from player).
+	var wall_z: float = -5.5
+	var dist_to_wall: float = PLAYER_Z - wall_z
 	var normal_r: float = dist_to_wall * tan(deg_to_rad(Tune.data.volley_spread_deg))
 	var rage_r: float = dist_to_wall * tan(deg_to_rad(Tune.data.rage_volley_spread_deg))
-	_add_wall_ring(Vector3(BAY_VOLLEY_X, 1.7, -3.26), normal_r, Color(0.95, 0.94, 0.88, 0.92), 0.035)
-	_add_wall_ring(Vector3(BAY_VOLLEY_X, 1.7, -3.25), rage_r, COLOR_RAGE_RED, 0.05)
+	_add_wall_ring(Vector3(BAY_VOLLEY_X, 1.7, wall_z + 0.04), normal_r, Color(0.95, 0.94, 0.88, 0.95), 0.045)
+	_add_wall_ring(Vector3(BAY_VOLLEY_X, 1.7, wall_z + 0.05), rage_r, COLOR_RAGE_RED, 0.06)
 	_add_wall_label(
-		Vector3(BAY_VOLLEY_X, 1.7 + normal_r + 0.14, -3.22),
-		"NORMAL %.0f° CONE" % Tune.data.volley_spread_deg,
+		Vector3(BAY_VOLLEY_X - rage_r - 2.5, 4.1, wall_z + 0.08),
+		"WHITE RING: NORMAL %.0f° CONE" % Tune.data.volley_spread_deg,
 		Color(0.96, 0.95, 0.88),
 	)
 	_add_wall_label(
-		Vector3(BAY_VOLLEY_X, 1.7 + rage_r + 0.22, -3.22),
-		"RAGE %.0f° WIDE CONE (16 PELLETS)" % Tune.data.rage_volley_spread_deg,
+		Vector3(BAY_VOLLEY_X + rage_r + 2.2, 4.1, wall_z + 0.08),
+		"RED RING: RAGE %.0f° WIDE CONE" % Tune.data.rage_volley_spread_deg,
 		COLOR_AMBER,
 	)
 
@@ -234,10 +235,10 @@ func _make_enemy(at: Vector3, tag: String, body_color: Color) -> Node3D:
 
 	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position = Vector3(0.0, 3.05, 0.0)
-	label.pixel_size = 0.0065
-	label.font_size = 44
-	label.outline_size = 12
+	label.position = Vector3(0.0, 3.1, 0.0)
+	label.pixel_size = 0.0052
+	label.font_size = 40
+	label.outline_size = 11
 	label.outline_modulate = COLOR_INK
 	label.text = "%s\n500 HP" % tag
 	enemy.add_child(label)
@@ -376,18 +377,13 @@ func _on_hit_landed(
 		var label: Label3D = _enemy_labels[target]
 		var tag: String = _enemy_tags[target]
 		label.modulate = COLOR_AMBER
-		label.text = "%s  -%s DMG\nSTAGGERED (%d hit%s)" % [
-			tag,
-			_fmt_dmg(float(_enemy_dmg[target])),
-			int(_enemy_hits[target]),
-			"" if int(_enemy_hits[target]) == 1 else "s",
-		]
+		label.text = "%s  -%s\nSTAGGER" % [tag, _fmt_dmg(float(_enemy_dmg[target]))]
 	if _bay == &"pistol" and _pistol_enemies.size() >= 4:
 		var fourth: Node3D = _pistol_enemies[3]
 		if int(_enemy_hits[fourth]) == 0:
 			var label4: Label3D = _enemy_labels[fourth]
-			label4.modulate = Color(0.75, 0.77, 0.80)
-			label4.text = "#4  500 HP\nUNTOUCHED (PIERCE CAP 3)"
+			label4.modulate = Color(0.82, 0.84, 0.88)
+			label4.text = "#4  500 HP\nUNTOUCHED"
 
 
 func _fmt_dmg(val: float) -> String:
