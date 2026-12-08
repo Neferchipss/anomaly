@@ -1,0 +1,192 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://pickups/ammo_pickup.gd" id="1_pickup"]
+
+[sub_resource type="StandardMaterial3D" id="ink_outline"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.078, 0.063, 0.071, 1)
+grow = true
+grow_amount = 0.024
+
+[sub_resource type="StandardMaterial3D" id="ink_outline_thin"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.078, 0.063, 0.071, 1)
+grow = true
+grow_amount = 0.018
+
+[sub_resource type="StandardMaterial3D" id="shell_red_mat"]
+next_pass = SubResource("ink_outline")
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.92, 0.2, 0.14, 1)
+roughness = 0.86
+emission_enabled = true
+emission = Color(0.92, 0.2, 0.14, 1)
+emission_energy_multiplier = 0.28
+
+[sub_resource type="StandardMaterial3D" id="brass_mat"]
+next_pass = SubResource("ink_outline_thin")
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.92, 0.72, 0.2, 1)
+roughness = 0.78
+emission_enabled = true
+emission = Color(0.92, 0.72, 0.2, 1)
+emission_energy_multiplier = 0.18
+
+[sub_resource type="StandardMaterial3D" id="collar_mat"]
+next_pass = SubResource("ink_outline_thin")
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.14, 0.12, 0.15, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="band_mat"]
+shading_mode = 0
+albedo_color = Color(0.96, 0.91, 0.84, 1)
+
+[sub_resource type="StandardMaterial3D" id="ring_outer_mat"]
+shading_mode = 0
+albedo_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StandardMaterial3D" id="ring_inner_mat"]
+shading_mode = 0
+albedo_color = Color(0.94, 0.22, 0.16, 1)
+
+[sub_resource type="CylinderMesh" id="hull_mesh"]
+material = SubResource("shell_red_mat")
+top_radius = 0.125
+bottom_radius = 0.125
+height = 0.56
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="brass_mesh"]
+material = SubResource("brass_mat")
+top_radius = 0.132
+bottom_radius = 0.132
+height = 0.2
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="cap_mesh"]
+material = SubResource("collar_mat")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.04
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="collar_mesh"]
+material = SubResource("collar_mat")
+size = Vector3(0.56, 0.14, 0.56)
+
+[sub_resource type="BoxMesh" id="band_mesh"]
+material = SubResource("band_mat")
+size = Vector3(0.58, 0.04, 0.58)
+
+[sub_resource type="CylinderMesh" id="ring_outer"]
+material = SubResource("ring_outer_mat")
+top_radius = 0.44
+bottom_radius = 0.44
+height = 0.016
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="ring_inner"]
+material = SubResource("ring_inner_mat")
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.02
+radial_segments = 16
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.7
+
+[node name="AmmoVolleyPickup" type="Area3D"]
+script = ExtResource("1_pickup")
+pickup_kind = &"ammo_volley"
+amount_field = &"pickup_volley_ammo"
+weapon_mode = &"volley"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("shape")
+
+[node name="BaseRing" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0)
+
+[node name="Outer" type="MeshInstance3D" parent="BaseRing"]
+cast_shadow = 0
+mesh = SubResource("ring_outer")
+
+[node name="Inner" type="MeshInstance3D" parent="BaseRing"]
+cast_shadow = 0
+mesh = SubResource("ring_inner")
+
+[node name="Visual" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+
+[node name="ShellFL" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.145, 0, 0.145)
+
+[node name="Hull" type="MeshInstance3D" parent="Visual/ShellFL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("hull_mesh")
+
+[node name="Brass" type="MeshInstance3D" parent="Visual/ShellFL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+mesh = SubResource("brass_mesh")
+
+[node name="Cap" type="MeshInstance3D" parent="Visual/ShellFL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="ShellFR" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.145, 0, 0.145)
+
+[node name="Hull" type="MeshInstance3D" parent="Visual/ShellFR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("hull_mesh")
+
+[node name="Brass" type="MeshInstance3D" parent="Visual/ShellFR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+mesh = SubResource("brass_mesh")
+
+[node name="Cap" type="MeshInstance3D" parent="Visual/ShellFR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="ShellBL" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.145, 0, -0.145)
+
+[node name="Hull" type="MeshInstance3D" parent="Visual/ShellBL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("hull_mesh")
+
+[node name="Brass" type="MeshInstance3D" parent="Visual/ShellBL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+mesh = SubResource("brass_mesh")
+
+[node name="Cap" type="MeshInstance3D" parent="Visual/ShellBL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="ShellBR" type="Node3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.145, 0, -0.145)
+
+[node name="Hull" type="MeshInstance3D" parent="Visual/ShellBR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("hull_mesh")
+
+[node name="Brass" type="MeshInstance3D" parent="Visual/ShellBR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+mesh = SubResource("brass_mesh")
+
+[node name="Cap" type="MeshInstance3D" parent="Visual/ShellBR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
+mesh = SubResource("cap_mesh")
+
+[node name="Collar" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("collar_mesh")
+
+[node name="CollarBand" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("band_mesh")
