@@ -443,6 +443,23 @@ extends Resource
 @export_range(0.0, 6.0, 0.25) var weapon_audio_auto_voice_trim_db: float = 1.0
 ## Pre-allocated round-robin shot voice pool size (must hold >= 8 so 10/s rifle never cuts itself off).
 @export_range(4, 32, 1) var weapon_audio_shot_pool_size: int = 8
+@export_group("Combat Audio")
+## Playback volume (dB) for the parry clang on `Events.parry_succeeded`.
+@export_range(-40.0, 6.0, 0.5) var combat_audio_parry_clang_db: float = -1.5
+## Playback volume (dB) for the parryable attack cyan-tell chime.
+@export_range(-40.0, 6.0, 0.5) var combat_audio_parry_chime_db: float = -3.0
+## Playback volume (dB) for weakpoint hits (`hit_landed` with `is_weakpoint = true`).
+@export_range(-40.0, 6.0, 0.5) var combat_audio_weakpoint_hit_db: float = -2.0
+## Extra dB boost added to weakpoint hits fired during Rage (`is_rage_shot = true`).
+@export_range(0.0, 6.0, 0.25) var combat_audio_rage_weakpoint_boost_db: float = 1.5
+## Playback volume (dB) for non-weakpoint body hits (`damage > 0`).
+@export_range(-40.0, 6.0, 0.5) var combat_audio_body_hit_db: float = -7.0
+## Minimum real-time seconds between weakpoint hit triggers (coalesces rapid Volley pellets).
+@export_range(0.0, 0.5, 0.005) var combat_audio_weakpoint_cooldown_s: float = 0.055
+## Minimum real-time seconds between body hit triggers (coalesces rapid Volley pellets).
+@export_range(0.0, 0.5, 0.005) var combat_audio_body_hit_cooldown_s: float = 0.055
+## Random pitch variation (±fraction) applied to combat audio cues so chains never sound robotic.
+@export_range(0.0, 0.25, 0.005) var combat_audio_pitch_jitter: float = 0.045
 @export_group("Rage")
 @export_range(1.0, 1000.0, 1.0) var rage_max: float = 100.0
 ## Meter gained per point of weakpoint damage actually dealt by the gun (D-002).
@@ -454,6 +471,17 @@ extends Resource
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
+@export_range(1.0, 30.0, 0.5) var rage_dash_distance_m: float = 7.0
+@export_range(0.05, 1.0, 0.01) var rage_dash_time_s: float = 0.15
+## From the start of one dash to the next.
+@export_range(0.0, 10.0, 0.05) var rage_dash_cooldown_s: float = 0.5
+## Horizontal speed kept when the dash ends.
+@export_range(0.0, 50.0, 0.5) var rage_dash_exit_speed_mps: float = 16.0
+@export_range(1.0, 50.0, 0.5) var rage_burst_radius_m: float = 8.0
+@export_range(0.0, 1000.0, 1.0) var rage_burst_damage: float = 40.0
+@export_range(0.0, 10.0, 0.1) var rage_burst_stagger_s: float = 1.5
+## `force` of the `Events.explosion` the Burst emits.
+@export_range(0.0, 100.0, 0.5) var rage_burst_knockback_mps: float = 18.0
 
 @export_group("Grapple FX")
 ## Peak intensity (0..1.5) of comic radial speed lines while grappling, scaled by `impact_feel_intensity`.
