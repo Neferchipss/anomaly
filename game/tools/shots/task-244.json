@@ -1,0 +1,33 @@
+{
+  "scene": "res://audio/music/combat_music_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-244-ambience",
+      "position": [0.0, 2.5, 6.0],
+      "look_at": [2.2, 1.7, -6.5],
+      "fov": 68.0,
+      "settle_frames": 10
+    },
+    {
+      "name": "task-244-wave2",
+      "position": [0.0, 2.5, 6.0],
+      "look_at": [2.2, 1.7, -6.5],
+      "fov": 68.0,
+      "input_hold": { "mode_volley": 0.05 },
+      "settle_frames": 10
+    },
+    {
+      "name": "task-244-rage-peak",
+      "position": [0.0, 2.5, 6.0],
+      "look_at": [2.2, 1.7, -6.5],
+      "fov": 68.0,
+      "input_hold": { "rage": 0.05 },
+      "settle_frames": 10
+    }
+  ]
+}

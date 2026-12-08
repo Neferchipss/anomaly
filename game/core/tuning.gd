@@ -61,6 +61,10 @@ extends Resource
 @export_group("Pickups")
 @export_range(0.0, 1000.0, 1.0) var health_small_heal: float = 15.0
 @export_range(0.0, 1000.0, 1.0) var health_large_heal: float = 50.0
+## Chance that a weakpoint kill leaves a small health pickup.
+@export_range(0.0, 1.0, 0.05) var health_drop_weakpoint_chance: float = 0.35
+## How far under a killed enemy the floor is looked for; none found, no drop.
+@export_range(1.0, 200.0, 1.0) var health_drop_floor_search_m: float = 50.0
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
@@ -455,6 +459,25 @@ extends Resource
 @export_range(5.0, 50.0, 0.5) var explosion_vfx_debris_gravity_mps2: float = 22.0
 ## Volume (dB) of the spatialized satchel blast sound effect.
 @export_range(-24.0, 6.0, 0.5) var explosion_sfx_volume_db: float = -1.5
+@export_group("Combat Music")
+## Hard crossfade duration ceiling (seconds); every layer fade is clamped to <= this value (max 1.0 s).
+@export_range(0.05, 1.0, 0.05) var music_max_crossfade_s: float = 1.0
+## Crossfade duration (seconds) when entering an arena fight (ambience -> Wave 1).
+@export_range(0.05, 1.0, 0.05) var music_combat_enter_fade_s: float = 0.35
+## Crossfade duration (seconds) when adding a new combat wave layer.
+@export_range(0.05, 1.0, 0.05) var music_wave_add_fade_s: float = 0.60
+## Crossfade duration (seconds) when returning to ambience on arena clear.
+@export_range(0.05, 1.0, 0.05) var music_arena_clear_fade_s: float = 0.90
+## Crossfade duration (seconds) when the Rage peak layer surges in.
+@export_range(0.05, 1.0, 0.05) var music_rage_enter_fade_s: float = 0.18
+## Crossfade duration (seconds) when the Rage peak layer drops back out.
+@export_range(0.05, 1.0, 0.05) var music_rage_exit_fade_s: float = 0.45
+## Nominal trim (dB) for the sparse traversal ambience layer.
+@export_range(-24.0, 0.0, 0.5) var music_ambience_db: float = -6.0
+## Nominal trim (dB) for each active combat wave layer.
+@export_range(-24.0, 0.0, 0.5) var music_wave_layer_db: float = -3.0
+## Nominal trim (dB) for the Rage peak layer.
+@export_range(-24.0, 3.0, 0.5) var music_rage_peak_db: float = 0.0
 @export_group("Damage Numbers")
 ## Master toggle for floating damage numbers (for the options menu).
 @export var damage_numbers_enabled: bool = true
