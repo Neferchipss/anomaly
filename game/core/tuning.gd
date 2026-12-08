@@ -344,3 +344,45 @@ extends Resource
 @export var dev_parry_dummy_lead_s: float = 0.6
 @export var dev_parry_dummy_damage: float = 15.0
 @export var dev_parry_projectile_mps: float = 9.0
+
+@export_group("Grapple")
+## Maximum distance from the camera to target a grapple point.
+@export_range(2.0, 100.0, 0.5) var grapple_range_m: float = 25.0
+## Minimum distance to avoid zero-length pulls when already standing on a point.
+@export_range(0.0, 10.0, 0.1) var grapple_min_range_m: float = 1.5
+## Maximum angle from the crosshair to target a grapple point with mouse/keyboard (half-angle).
+@export_range(1.0, 45.0, 0.5) var grapple_aim_cone_deg: float = 12.0
+## Maximum angle from the crosshair to target a grapple point on gamepad (half-angle, D-002).
+@export_range(1.0, 45.0, 0.5) var grapple_aim_cone_gamepad_deg: float = 18.0
+## Reference pull duration at `grapple_ref_distance_m`.
+@export_range(0.05, 3.0, 0.05) var grapple_pull_time_s: float = 0.5
+## Minimum pull duration for short grapples (D-002).
+@export_range(0.05, 2.0, 0.05) var grapple_min_pull_time_s: float = 0.25
+## Maximum pull duration for long grapples (D-002).
+@export_range(0.1, 3.0, 0.05) var grapple_max_pull_time_s: float = 0.65
+## Reference distance at which pull duration equals `grapple_pull_time_s`.
+@export_range(1.0, 50.0, 0.5) var grapple_ref_distance_m: float = 15.0
+## Peak upward lift of the grapple arc above the straight line between start and point.
+@export_range(0.0, 10.0, 0.1) var grapple_arc_height_m: float = 1.6
+## Distance at or above which full `grapple_arc_height_m` is applied; shorter pulls scale linearly.
+@export_range(0.5, 25.0, 0.5) var grapple_arc_height_ref_distance_m: float = 8.0
+## Arrival tangent ratio of the pull curve so exit velocity lands near ~14 m/s (D-002).
+@export_range(0.1, 1.5, 0.05) var grapple_arrival_speed_ratio: float = 0.6
+## Fraction of arrival velocity kept on `Player.launch()` when the pull finishes.
+@export_range(0.1, 2.0, 0.05) var grapple_exit_speed_scale: float = 0.8
+## Minimum upward hop speed on arrival so feet clear ledges cleanly (D-002).
+@export_range(0.0, 15.0, 0.5) var grapple_exit_hop_mps: float = 4.0
+## Minimum pull time before `jump` can release early (D-002).
+@export_range(0.0, 1.0, 0.01) var grapple_early_release_min_s: float = 0.15
+## Upward velocity boost added when releasing early with `jump` (D-002).
+@export_range(0.0, 20.0, 0.5) var grapple_early_release_lift_mps: float = 5.0
+## Global cooldown between different points (0.0 per D-002; tunable for balance).
+@export_range(0.0, 5.0, 0.05) var grapple_cooldown_s: float = 0.0
+## Seconds before the same grapple point can be targeted again after a pull (D-002).
+@export_range(0.0, 10.0, 0.1) var grapple_same_point_cooldown_s: float = 2.0
+## Press buffer window so mid-air chaining fires on the first valid tick.
+@export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
+## Outward vertical FOV kick during a grapple pull.
+@export_range(0.0, 20.0, 0.5) var grapple_fov_kick_deg: float = 6.0
+## Seconds to ease camera FOV back to `player_fov_deg` after release.
+@export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
