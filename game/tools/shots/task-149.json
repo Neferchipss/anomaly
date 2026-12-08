@@ -1,0 +1,10 @@
+{
+  "scene": "res://player/dev/rage_abilities_demo.tscn",
+  "clip": {
+    "name": "task-149-rage-dash-burst",
+    "direct": true,
+    "duration_s": 2.8,
+    "fps": 15,
+    "width": 640
+  }
+}

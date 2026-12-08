@@ -9,6 +9,7 @@ signal swing_started()
 signal melee_landed(target: Node)
 
 const AttackScript := preload("res://combat/parryable_attack.gd")
+const DamageTargets := preload("res://combat/damage_targets.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
 const BUS_SIGNAL := &"parry_succeeded"
@@ -205,27 +206,12 @@ func _strike_melee() -> void:
 		var collider: Node3D = found["collider"] as Node3D
 		if collider == null:
 			continue
-		var target: Node = _damage_target(collider)
+		var target: Node = DamageTargets.of(collider)
 		if target == null or done.has(target) or not _in_cone(target as Node3D) \
 				or _is_walled_off(target as Node3D):
 			continue
 		done.append(target)
 		_hit_with_blade(target as Node3D)
-
-
-## The thing a collider belongs to that can be hurt, or null.
-func _damage_target(collider: Node) -> Node:
-	var hurtbox := collider as HurtboxScript
-	if hurtbox != null:
-		return hurtbox.damageable.get_parent() if hurtbox.damageable != null else null
-	var node: Node = collider
-	while node is Node3D:
-		if node.has_method(&"apply_damage") and node.get(&"is_weakpoint") == null:
-			return node
-		if DamageableScript.find_on(node) != null:
-			return node
-		node = node.get_parent()
-	return null
 
 
 func _in_cone(target: Node3D) -> bool:

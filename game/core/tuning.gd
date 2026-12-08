@@ -439,6 +439,17 @@ extends Resource
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
+@export_range(1.0, 30.0, 0.5) var rage_dash_distance_m: float = 7.0
+@export_range(0.05, 1.0, 0.01) var rage_dash_time_s: float = 0.15
+## From the start of one dash to the next.
+@export_range(0.0, 10.0, 0.05) var rage_dash_cooldown_s: float = 0.5
+## Horizontal speed kept when the dash ends.
+@export_range(0.0, 50.0, 0.5) var rage_dash_exit_speed_mps: float = 16.0
+@export_range(1.0, 50.0, 0.5) var rage_burst_radius_m: float = 8.0
+@export_range(0.0, 1000.0, 1.0) var rage_burst_damage: float = 40.0
+@export_range(0.0, 10.0, 0.1) var rage_burst_stagger_s: float = 1.5
+## `force` of the `Events.explosion` the Burst emits.
+@export_range(0.0, 100.0, 0.5) var rage_burst_knockback_mps: float = 18.0
 
 @export_group("Grapple FX")
 ## Peak intensity (0..1.5) of comic radial speed lines while grappling, scaled by `impact_feel_intensity`.
