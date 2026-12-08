@@ -88,6 +88,7 @@ func _start() -> void:
 func _die() -> void:
 	is_dead = true
 	_death_left = Tune.data.player_death_delay_s
+	_player.motion_locked = false
 	_set_control(false)
 	_fade_to(1.0, Tune.data.player_death_delay_s)
 	Events.player_died.emit()
@@ -98,6 +99,7 @@ func _respawn() -> void:
 	health = _checkpoint_health
 	_player.global_transform = _checkpoint_transform
 	_player.velocity = Vector3.ZERO
+	_player.motion_locked = false
 	_player.reset_physics_interpolation()
 	_camera.rotation.x = _checkpoint_pitch
 	_gun.call(&"restore_ammo", _checkpoint_ammo)

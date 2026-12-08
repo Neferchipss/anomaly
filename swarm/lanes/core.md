@@ -16,7 +16,7 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 | Tuning resource + autoload (`Tune`) | `game/core/tuning.gd`, `game/core/tuning.tres`, `game/autoload/tune.gd` | `class_name Tuning` (26 fields with `DESIGN.md` starting values), exposed as `Tune.data` |
 | Input map (KBM + gamepad) | `game/project.godot` (`[input]`) | All 22 actions from contract `input-actions` (#5) with bindings from `DESIGN.md` → Controls |
 | Headless test runner + suites | `game/tests/run_all.gd`, `test_boot.gd`, `test_core_plumbing.gd` | Recursively runs `game/tests/**/test_*.gd`, exits non-zero on failure |
-| Screenshot rig + proof specs | `game/tools/screenshot_rig.*`, `game/tools/plumbing_proof.*`, `game/tools/shots/` | Used by `node scripts/agent-tools.mjs capture` |
+| Screenshot & clip rigs + proof specs | `game/tools/screenshot_rig.*`, `game/tools/clip_rig.*`, `game/tools/plumbing_proof.*`, `game/tools/shots/` | Used by `node scripts/agent-tools.mjs capture` and `clip` |
 | Headless bot balance runner | `game/tools/bot/bot_runner.gd` + `.tscn`, `bot_telemetry.gd` | Drives a bot player through any arena headless, writes `user://telemetry/<run>.json`; invoked via `node scripts/agent-tools.mjs botrun` (see `kb/guides/balance-runs.md`) |
 | Web export preset | `game/export_presets.cfg` | Preset `"Web"`, `variant/thread_support=false` (GitHub Pages compatible) |
 
