@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://player/look/vibration.gd" id="6_vibration"]
 [ext_resource type="Script" path="res://player/abilities/parry.gd" id="7_parry"]
 [ext_resource type="Script" path="res://player/rage.gd" id="8_rage"]
+[ext_resource type="Script" path="res://player/abilities/grapple.gd" id="9_grapple"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -45,6 +46,9 @@ script = ExtResource("6_vibration")
 
 [node name="Parry" type="Node" parent="Abilities"]
 script = ExtResource("7_parry")
+
+[node name="Grapple" type="Node" parent="Abilities"]
+script = ExtResource("9_grapple")
 
 [node name="Rage" type="Node" parent="."]
 script = ExtResource("8_rage")

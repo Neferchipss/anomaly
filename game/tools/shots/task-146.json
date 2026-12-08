@@ -1,0 +1,14 @@
+{
+  "scene": "res://player/dev/grapple_demo.tscn",
+  "clip": {
+    "name": "task-146-grapple-chain",
+    "format": "gif",
+    "direct": true,
+    "args": ["--autoplay"],
+    "duration_s": 2.8,
+    "fps": 15,
+    "capture_fps": 30,
+    "width": 640,
+    "skip_s": 0.15
+  }
+}
