@@ -50,6 +50,8 @@ signal rage_changed(value: float)
 signal rage_activated()
 @warning_ignore("unused_signal")
 signal rage_ended()
+@warning_ignore("unused_signal")
+signal rage_burst(position: Vector3, radius: float)
 
 ## M2 ability & pickup signals (declared upfront per contract `event-bus`, #96).
 @warning_ignore("unused_signal")

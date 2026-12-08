@@ -10,7 +10,6 @@ const DamageTargets := preload("res://combat/damage_targets.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const ProjectileScript := preload("res://combat/parryable_projectile.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
-const BUS_SIGNAL := &"rage_burst"
 const CENTRE_M := 1.0
 const MAX_COLLIDERS := 256
 ## Placeholder shockwave, until the effect exists.
@@ -55,9 +54,7 @@ func try_burst() -> bool:
 	Events.explosion.emit(centre, radius, Tune.data.rage_burst_knockback_mps, _player)
 	_show_ring(centre, radius)
 	burst.emit(centre, radius)
-	# the bus signal belongs to lane core; forwarded as soon as it is declared
-	if Events.has_signal(BUS_SIGNAL):
-		Events.emit_signal(BUS_SIGNAL, centre, radius)
+	Events.rage_burst.emit(centre, radius)
 	return true
 
 

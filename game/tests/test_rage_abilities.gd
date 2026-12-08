@@ -35,6 +35,8 @@ var _player: Player
 var _dash: Node
 var _burst: Node
 var _bursts: Array = []
+var _bus_bursts: Array = []
+var _bus_cb: Callable
 
 
 func fail(msg: String) -> void:
@@ -175,6 +177,7 @@ func test_burst_damages_and_staggers_only_in_radius() -> void:
 	_check(dummy.hit_count == 1, "dummy hit %d times" % dummy.hit_count)
 	_check(far.taken == 0.0 and far.stagger_s == 0.0, "hit something out of range")
 	_check(_bursts.size() == 1 and _bursts[0] == radius, "burst signal wrong: %s" % [_bursts])
+	_check(_bus_bursts.size() == 1 and _bus_bursts[0] == radius, "Events.rage_burst wrong: %s" % [_bus_bursts])
 	_teardown()
 
 
@@ -259,12 +262,17 @@ func _setup(extra: Array = []) -> void:
 	_dash = _player.get_node(^"Abilities/RageDash")
 	_burst = _player.get_node(^"Abilities/RageBurst")
 	_bursts = []
+	_bus_bursts = []
 	_burst.burst.connect(func(_at: Vector3, radius: float) -> void: _bursts.append(radius))
+	_bus_cb = func(_at: Vector3, radius: float) -> void: _bus_bursts.append(radius)
+	Events.rage_burst.connect(_bus_cb)
 	for i: int in 3:
 		await _tick()
 
 
 func _teardown() -> void:
+	if _bus_cb.is_valid() and Events.rage_burst.is_connected(_bus_cb):
+		Events.rage_burst.disconnect(_bus_cb)
 	for action: StringName in [&"dash", &"rage", &"move_right"]:
 		Input.action_release(action)
 	_world.free()
