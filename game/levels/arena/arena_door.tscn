@@ -1,0 +1,73 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://levels/arena/arena_door.gd" id="1_door"]
+
+[sub_resource type="StandardMaterial3D" id="frame_mat"]
+albedo_color = Color(0.1922, 0.1686, 0.1765, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="slab_mat"]
+albedo_color = Color(0.3137, 0.3255, 0.3451, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="stripe_mat"]
+albedo_color = Color(0.5843, 0.3961, 0.2667, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="pillar_mesh"]
+material = SubResource("frame_mat")
+size = Vector3(0.45, 3.6, 0.7)
+
+[sub_resource type="BoxMesh" id="lintel_mesh"]
+material = SubResource("frame_mat")
+size = Vector3(4.5, 0.5, 0.75)
+
+[sub_resource type="BoxMesh" id="slab_mesh"]
+material = SubResource("slab_mat")
+size = Vector3(3.6, 3.2, 0.36)
+
+[sub_resource type="BoxMesh" id="stripe_mesh"]
+material = SubResource("stripe_mat")
+size = Vector3(3.3, 0.24, 0.4)
+
+[sub_resource type="BoxShape3D" id="slab_shape"]
+size = Vector3(3.6, 3.2, 0.36)
+
+[node name="ArenaDoor" type="Node3D"]
+script = ExtResource("1_door")
+
+[node name="Frame" type="Node3D" parent="."]
+
+[node name="LeftPillar" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.025, 1.8, 0)
+mesh = SubResource("pillar_mesh")
+
+[node name="RightPillar" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.025, 1.8, 0)
+mesh = SubResource("pillar_mesh")
+
+[node name="Lintel" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 0)
+mesh = SubResource("lintel_mesh")
+
+[node name="Slab" type="AnimatableBody3D" parent="."]
+unique_name_in_owner = true
+sync_to_physics = false
+
+[node name="SlabCollision" type="CollisionShape3D" parent="Slab"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("slab_shape")
+
+[node name="SlabMesh" type="MeshInstance3D" parent="Slab"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("slab_mesh")
+
+[node name="StripeUpper" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+mesh = SubResource("stripe_mesh")
+
+[node name="StripeLower" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("stripe_mesh")
