@@ -31,19 +31,22 @@ func hit(amount: float, source: Node) -> float:
 	var dealt: float = damageable.apply_damage(amount, source, is_weakpoint)
 	# the tree is gone if a death listener removed us from it
 	if is_weakpoint and dealt > 0.0 and Engine.get_main_loop() is SceneTree:
-		_hit_stop(Engine.get_main_loop() as SceneTree)
+		hit_stop(Engine.get_main_loop() as SceneTree,
+				Tune.data.weakpoint_hitstop_s, Tune.data.weakpoint_hitstop_time_scale)
 	return dealt
 
 
-static func _hit_stop(tree: SceneTree) -> void:
-	if Tune.data.weakpoint_hitstop_s <= 0.0:
+## Almost freezes the game for `seconds` of real time. Overlapping stops (weakpoint, parry) share
+## one count, so the speed comes back only when the last one ends.
+static func hit_stop(tree: SceneTree, seconds: float, time_scale: float) -> void:
+	if seconds <= 0.0:
 		return
 	if _stops == 0:
 		_speed_before = Engine.time_scale
 	_stops += 1
-	Engine.time_scale = Tune.data.weakpoint_hitstop_time_scale
+	Engine.time_scale = time_scale
 	# real time: the timer must not be slowed by the stop it ends
-	tree.create_timer(Tune.data.weakpoint_hitstop_s, true, false, true).timeout.connect(_end_hit_stop)
+	tree.create_timer(seconds, true, false, true).timeout.connect(_end_hit_stop)
 
 
 static func _end_hit_stop() -> void:
