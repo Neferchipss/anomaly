@@ -1,0 +1,14 @@
+{
+  "scene": "res://weapons/dev/range_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "shots": [
+    { "name": "task-15-1-pistol", "position": [0, 1.7, 3], "rotation_deg": [0, 0, 0], "fov": 68, "input_hold": { "fire": 0.02 }, "settle_frames": 3 },
+    { "name": "switch-to-rifle", "position": [0, 1.7, 3], "rotation_deg": [0, 0, 0], "fov": 68, "input_hold": { "mode_rifle": 0.02 }, "settle_frames": 150 },
+    { "name": "task-15-2-rifle", "position": [0, 1.7, 3], "rotation_deg": [0, 0, 0], "fov": 68, "input_hold": { "fire": 0.23 }, "settle_frames": 14 },
+    { "name": "switch-to-volley", "position": [0, 1.7, 3], "rotation_deg": [0, 0, 0], "fov": 68, "input_hold": { "mode_volley": 0.02 }, "settle_frames": 150 },
+    { "name": "task-15-3-volley", "position": [0, 1.7, 3], "rotation_deg": [0, 0, 0], "fov": 68, "input_hold": { "fire": 0.02 }, "settle_frames": 3 }
+  ]
+}

@@ -1,28 +1,18 @@
 {
   "scene": "res://levels/test/test_arena.tscn",
   "output_dir": "res://proof_out",
-  "width": 1920,
-  "height": 1080,
+  "width": 1280,
+  "height": 720,
   "initial_settle_frames": 25,
-  "default_settle_frames": 15,
+  "default_settle_frames": 60,
   "shots": [
-    {
-      "name": "task-66-ingame-fp",
-      "spawn_scene": "res://player/player.tscn",
-      "spawn_position": [0, 0, 16],
-      "spawn_rotation_deg": [0, 0, 0],
-      "focus_offset": [0, 1.7, 0],
-      "focus_look_at_offset": [0, 1.7, -10],
-      "fov": 68
-    },
-    {
-      "name": "task-66-wall-noclip",
-      "spawn_scene": "res://player/player.tscn",
-      "spawn_position": [3, 0, 1.16],
-      "spawn_rotation_deg": [0, 0, 0],
-      "focus_offset": [0, 1.7, 0],
-      "focus_look_at_offset": [0, 1.7, -10],
-      "fov": 68
-    }
+    { "name": "task-66-ingame-fp", "spawn_scene": "res://player/player.tscn", "spawn_position": [0, 0, 16], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 1.7, -10], "fov": 68 },
+    { "name": "task-66-ingame-rifle", "spawn_scene": "res://player/player.tscn", "spawn_position": [0, 0, 16], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 1.7, -10], "fov": 68, "input_hold": { "mode_rifle": 0.02 } },
+    { "name": "task-66-ingame-volley", "spawn_scene": "res://player/player.tscn", "spawn_position": [0, 0, 16], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 1.7, -10], "fov": 68, "input_hold": { "mode_volley": 0.02 } },
+    { "name": "task-66-wall-noclip", "spawn_scene": "res://player/player.tscn", "spawn_position": [3, 0, 1.16], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 1.7, -10], "fov": 68 },
+    { "name": "task-66-view-right", "spawn_scene": "res://weapons/multi_f/multi_f.tscn", "spawn_position": [0, 30, 0], "focus_offset": [0.5, -0.086, -0.223], "focus_look_at_offset": [0.102, -0.086, -0.223], "fov": 30 },
+    { "name": "task-66-view-left", "spawn_scene": "res://weapons/multi_f/multi_f.tscn", "spawn_position": [0, 30, 0], "focus_offset": [-0.3, -0.086, -0.223], "focus_look_at_offset": [0.102, -0.086, -0.223], "fov": 30 },
+    { "name": "task-66-view-front", "spawn_scene": "res://weapons/multi_f/multi_f.tscn", "spawn_position": [0, 30, 0], "focus_offset": [0.36, 0.03, -0.5], "focus_look_at_offset": [0.102, -0.086, -0.223], "fov": 30 },
+    { "name": "task-66-view-top", "spawn_scene": "res://weapons/multi_f/multi_f.tscn", "spawn_position": [0, 30, 0], "focus_offset": [0.122, 0.36, -0.223], "focus_look_at_offset": [0.102, -0.086, -0.223], "fov": 30 }
   ]
 }

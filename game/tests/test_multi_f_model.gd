@@ -24,7 +24,7 @@ func test_multi_f_uses_glb_model_and_muzzle_at_barrel_tip() -> void:
 	if gun.get_node_or_null("Placeholder") != null:
 		fail("MultiF still contains Placeholder node")
 
-	var model := gun.get_node_or_null("Model") as Node3D
+	var model := gun.get_node_or_null("Viewmodel/Model") as Node3D
 	if model == null:
 		fail("MultiF has no Model node")
 		player.queue_free()
@@ -83,6 +83,21 @@ func test_multi_f_uses_glb_model_and_muzzle_at_barrel_tip() -> void:
 		fail("Viewmodel rear z=%.4f clips camera near plane (-0.05)" % max_z)
 	if max_r >= 0.40:
 		fail("Viewmodel extends to r=%.4f m >= 0.40 m player capsule (will clip walls)" % max_r)
+
+	var barrel := model.find_child("barrel", true, false) as MeshInstance3D
+	var marker := gun.get_node_or_null("Muzzle") as Marker3D
+	if barrel != null and marker != null:
+		for mode: StringName in [&"rifle", &"volley", &"pistol"]:
+			gun.call("set_mode", mode)
+			var box: AABB = barrel.get_aabb()
+			var tip := Vector3(box.get_center().x, box.get_center().y, box.position.z)
+			var tip_cam: Vector3 = cam_inv * (barrel.global_transform * tip)
+			var off: float = tip_cam.distance_to(cam_inv * marker.global_position)
+			if off > 0.03:
+				fail("%s: Muzzle is %.4f m from the barrel tip" % [mode, off])
+			var reach: float = Vector2(tip_cam.x, tip_cam.z).length()
+			if reach >= 0.40:
+				fail("%s: barrel tip reaches %.4f m, past the player capsule" % [mode, reach])
 
 	player.get_parent().remove_child(player)
 	player.free()

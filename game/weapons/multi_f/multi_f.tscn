@@ -1,17 +1,22 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://weapons/multi_f/multi_f.gd" id="1_gun"]
 [ext_resource type="Resource" path="res://weapons/multi_f/pistol.tres" id="2_pistol"]
 [ext_resource type="Resource" path="res://weapons/multi_f/rifle.tres" id="3_rifle"]
-[ext_resource type="Script" path="res://art/weapons/glb_loader.gd" id="4_loader"]
+[ext_resource type="Resource" path="res://weapons/multi_f/volley.tres" id="4_volley"]
+[ext_resource type="Script" path="res://art/weapons/glb_loader.gd" id="5_loader"]
 
 [node name="MultiF" type="Node3D"]
 script = ExtResource("1_gun")
-modes = Array[Resource]([ExtResource("2_pistol"), ExtResource("3_rifle")])
+modes = Array[Resource]([ExtResource("2_pistol"), ExtResource("3_rifle"), ExtResource("4_volley")])
 
-[node name="Model" type="Node3D" parent="."]
-transform = Transform3D(0.349667, 0.000266, 0.015264, 0, 0.349947, -0.006108, -0.015267, 0.006102, 0.349614, 0.102, -0.093, -0.132)
-script = ExtResource("4_loader")
+[node name="Viewmodel" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.102, -0.093, -0.132)
+
+[node name="Model" type="Node3D" parent="Viewmodel"]
+transform = Transform3D(0.349667, 0.000266, 0.015264, 0, 0.349947, -0.006108, -0.015267, 0.006102, 0.349614, 0, 0, 0)
+script = ExtResource("5_loader")
 glb_path = "res://art/weapons/multi_f.glb"
 
 [node name="Muzzle" type="Marker3D" parent="."]

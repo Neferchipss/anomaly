@@ -15,8 +15,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const lanes = JSON.parse(readFileSync(join(root, 'swarm/lanes.json'), 'utf8')).lanes;
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
 
-// Always allowed: the learning loop (kb/), credits, the PR's own lane file.
-const ALWAYS = ['kb/**', 'CREDITS.md'];
+// Always allowed: the learning loop (kb/), credits, the PR's own lane file, and the task's proof-shot spec
+// (agent-tools capture reads game/tools/shots/task-<n>.json; it records how the Proof image was made).
+const ALWAYS = ['kb/**', 'CREDITS.md', 'game/tools/shots/task-*.json'];
 // GROWTH S3: never changed by an ordinary task.
 const PROTECTED = [
   'swarm/PROTOCOL.md', 'swarm/GROWTH.md', 'swarm/COUNCIL.md', 'swarm/ORCHESTRATOR.md', 'swarm/agents.json', 'swarm/runner.json',

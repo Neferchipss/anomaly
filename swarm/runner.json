@@ -87,6 +87,7 @@
         "permissions": {
           "allow": [
             "command(node scripts/agent-tools.mjs whoami)",
+            "command(node scripts/agent-tools.mjs sync)",
             "command(node scripts/agent-tools.mjs status)",
             "command(node scripts/agent-tools.mjs checkpoint)",
             "command(node scripts/agent-tools.mjs test)",
@@ -124,10 +125,26 @@
       "--model",
       "opus"
     ],
-    "sonnet": [
+    "sonnet": {
+      "claude": [
+        "--model",
+        "sonnet"
+      ],
+      "gemini": [
+        "--model",
+        "claude-sonnet-5-5-high"
+      ]
+    },
+    "neon-low": [
       "--model",
-      "sonnet"
+      "gemini-4-neon-low"
     ],
+    "sonnet-low": {
+      "gemini": [
+        "--model",
+        "claude-sonnet-5-5-low"
+      ]
+    },
     "neon": [
       "--model",
       "gemini-4-neon-high"

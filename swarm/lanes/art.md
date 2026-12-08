@@ -55,4 +55,5 @@ A "set" = base colour, normal, and packed occlusion/roughness/metallic. Target i
 
 ## Gotchas
 - **Godot 4.6 headless `.glb` loading without `--import`**: running `godot --headless` tests or `screenshot_rig.tscn` on a fresh checkout where the editor hasn't run `--import` returns `null` for `load("res://...glb")`. Use `res://art/weapons/glb_loader.gd` (`ResourceLoader.load` first, `GLTFDocument.append_from_buffer` fallback) so `.glb` scenes work in both the Editor and headless CI/capture runs.
+- **Check paint in Godot, not only in Blender**: metallic around 0.5 plus strong baked occlusion made the Multi-F's gunmetal render near black (no reflections to light a metal). Keep metallic low (about 0.2 or less on painted metal) and occlusion to crevices.
 - **Cycles re-baking on an existing `.blend`**: always clear `scene.render.bake.use_selected_to_active = False` and join temporary copies (or set `use_clear = False`) when baking an entire multi-object asset to one UV sheet, otherwise `use_selected_to_active` errors or `use_clear` wipes every object except the last.
