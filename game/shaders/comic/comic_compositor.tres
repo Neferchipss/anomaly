@@ -1,0 +1,52 @@
+[gd_resource type="Compositor" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://shaders/comic/compositor_comic_outline.gd" id="1_outline"]
+[ext_resource type="Script" path="res://shaders/comic/compositor_comic_grain.gd" id="2_grain"]
+
+[sub_resource type="CompositorEffect" id="CompositorEffect_outline"]
+resource_local_to_scene = false
+resource_name = "ComicOutline"
+enabled = true
+effect_callback_type = 1
+access_resolved_color = true
+access_resolved_depth = true
+needs_motion_vectors = false
+needs_normal_roughness = true
+script = ExtResource("1_outline")
+outline_enabled = true
+ink_color = Color(0.0784314, 0.0627451, 0.0705882, 1)
+ink_opacity = 1.0
+fog_color = Color(0.435294, 0.45098, 0.462745, 1)
+reference_height = 1080.0
+quality_preset = 1
+outer_width_px = 2.5
+inner_width_px = 1.25
+depth_threshold = 0.15
+normal_threshold = 0.45
+depth_distance_scale = 1.0
+edge_feather = 0.15
+grazing_threshold = 0.5
+grazing_boost = 7.0
+inner_fade_start_m = 15.0
+inner_fade_end_m = 35.0
+fog_fade_start_m = 40.0
+fog_fade_end_m = 160.0
+
+[sub_resource type="CompositorEffect" id="CompositorEffect_grain"]
+resource_local_to_scene = false
+resource_name = "ComicPaperGrain"
+enabled = true
+effect_callback_type = 4
+access_resolved_color = true
+access_resolved_depth = false
+needs_motion_vectors = false
+needs_normal_roughness = false
+script = ExtResource("2_grain")
+grain_enabled = true
+grain_amplitude = 0.018
+grain_cell_px = 1.5
+reference_height = 1080.0
+warm_tint_strength = 0.0
+
+[resource]
+compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_outline"), SubResource("CompositorEffect_grain")])

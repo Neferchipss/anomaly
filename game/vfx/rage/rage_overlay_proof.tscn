@@ -1,0 +1,85 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://vfx/rage/rage_overlay_proof.gd" id="1_proof"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://vfx/rage/rage_overlay.tscn" id="3_rage"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="4_hud"]
+
+[sub_resource type="StandardMaterial3D" id="mat_body"]
+albedo_color = Color(0.7608, 0.2275, 0.4314, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="mat_accent"]
+albedo_color = Color(0.2471, 0.5608, 0.5412, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="mat_weakpoint"]
+albedo_color = Color(1, 0.6980, 0.1216, 1)
+emission_enabled = true
+emission = Color(1, 0.6980, 0.1216, 1)
+emission_energy_multiplier = 1.6
+roughness = 0.4
+
+[sub_resource type="CapsuleMesh" id="mesh_torso"]
+material = SubResource("mat_body")
+radius = 0.36
+height = 1.35
+
+[sub_resource type="SphereMesh" id="mesh_head_wp"]
+material = SubResource("mat_weakpoint")
+radius = 0.24
+height = 0.48
+
+[sub_resource type="BoxMesh" id="mesh_shoulders"]
+material = SubResource("mat_accent")
+size = Vector3(0.95, 0.26, 0.38)
+
+[node name="RageOverlayProof" type="Node3D"]
+script = ExtResource("1_proof")
+
+[node name="TestArena" parent="." instance=ExtResource("2_arena")]
+
+[node name="CenterTarget" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Torso" type="MeshInstance3D" parent="CenterTarget"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("mesh_torso")
+
+[node name="Shoulders" type="MeshInstance3D" parent="CenterTarget"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0)
+mesh = SubResource("mesh_shoulders")
+
+[node name="WeakpointHead" type="MeshInstance3D" parent="CenterTarget"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.64, 0)
+mesh = SubResource("mesh_head_wp")
+
+[node name="FlankLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 4.5)
+
+[node name="Torso" type="MeshInstance3D" parent="FlankLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("mesh_torso")
+
+[node name="WeakpointHead" type="MeshInstance3D" parent="FlankLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.64, 0)
+mesh = SubResource("mesh_head_wp")
+
+[node name="FlankRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 5.0)
+
+[node name="Torso" type="MeshInstance3D" parent="FlankRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("mesh_torso")
+
+[node name="WeakpointHead" type="MeshInstance3D" parent="FlankRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.64, 0)
+mesh = SubResource("mesh_head_wp")
+
+[node name="PreviewCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 13.5)
+fov = 68.0
+
+[node name="RageOverlay" parent="." instance=ExtResource("3_rage")]
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]

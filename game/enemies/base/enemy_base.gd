@@ -1,0 +1,623 @@
+class_name EnemyBase
+extends CharacterBody3D
+## Shared foundation every D-001 enemy inherits from (Jackal Claw, Jackal Pouncer, Brute,
+## Scrap Kite, Herald).
+##
+## Wires health, hot amber (`#ffb21f`) weakpoint handling + `Events.hit_landed` +
+## `Events.enemy_killed`, stagger state (`apply_stagger(duration_s, extra_wp_mult)`),
+## shared electric cyan (`#36f0ff`) parry tells, D-001 attack token coordination,
+## `Events.explosion` radial knockback, and clean death cleanup.
+
+const ENEMY_GROUP := &"enemy"
+const WEAKPOINT_AMBER := Color(1.0, 0.6980, 0.1216, 1.0) # #ffb21f
+const INK_DARK := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012
+const BODY_FLASH_COLOR := Color(1.0, 0.96, 0.88, 1.0)
+const STAGGER_RECOIL_PITCH_RAD := 0.28
+
+signal damaged(amount: float, source: Node, is_weakpoint: bool)
+signal health_changed(current: float, maximum: float)
+signal weakpoint_hit(weakpoint_id: StringName, amount: float, source: Node)
+signal stagger_started(duration_s: float, extra_wp_mult: float)
+signal stagger_ended()
+signal died(source: Node, by_weakpoint: bool)
+signal knockback_applied(impulse: Vector3, source: Node)
+
+@export_group("Health & Damage")
+## Max health (`0.0` falls back to `Tune.data.enemy_default_health`).
+@export_range(0.0, 10000.0, 1.0) var max_health: float = 0.0
+## Multiplier for non-weakpoint body hits (1.0 normal; 0.25 while Herald-cabled per D-001).
+@export_range(0.0, 2.0, 0.05) var body_damage_scale: float = 1.0
+## Automatically calls `queue_free()` after `Tune.data.enemy_death_cleanup_delay_s` on death.
+@export var auto_cleanup_on_death: bool = true
+
+@export_group("Physics & Knockback")
+## Fraction of explosion knockback resisted (`0.0` = full knockback on fodder, higher on heavy Brute).
+@export_range(0.0, 1.0, 0.05) var knockback_resistance: float = 0.0
+## Vertical offset from feet (`global_position`) to the enemy's torso/hit center.
+@export_range(0.1, 6.0, 0.05) var hit_center_height_m: float = 1.1
+## Height above feet for the overhead comic stagger halo.
+@export_range(0.5, 8.0, 0.05) var stagger_indicator_height_m: float = 2.35
+## Enables gravity and floor friction integration (disable for flying enemies like Scrap Kite).
+@export var apply_gravity: bool = true
+
+@export_group("Visuals")
+## Optional visual rig root tilted backward during stagger and scaled on death.
+@export var visual_root_path: NodePath
+## Optional body meshes flashed briefly on non-weakpoint hits.
+@export var body_meshes: Array[MeshInstance3D] = []
+
+var health: float = 0.0
+var is_dead: bool = false
+var knockback_velocity: Vector3 = Vector3.ZERO
+
+var _visual_root: Node3D
+var _visual_rest_rotation: Vector3 = Vector3.ZERO
+var _visual_rest_scale: Vector3 = Vector3.ONE
+var _weakpoints: Array[EnemyWeakpoint] = []
+var _parry_tells: Array[ParryTell] = []
+var _token_pool: AttackTokenPool
+var _external_damageable: Node
+
+var _stagger_left: float = 0.0
+var _stagger_weakpoint_mult: float = 1.0
+var _body_flash_left: float = 0.0
+var _body_flash_material: StandardMaterial3D
+var _saved_body_overlays: Dictionary = {} # MeshInstance3D -> Material
+
+var _death_cleanup_left: float = -1.0
+var _death_cleanup_total: float = 0.0
+
+var _stagger_indicator: Node3D
+var _stagger_spin_rad: float = 0.0
+
+var _emitting_hit_landed: bool = false
+var _pending_external_hit_frame: int = -1
+
+
+func _ready() -> void:
+	if not is_in_group(ENEMY_GROUP):
+		add_to_group(ENEMY_GROUP)
+	_resolve_visual_root()
+	_discover_components()
+	_bind_external_damageable()
+	reset_health()
+	_connect_events()
+
+
+func _exit_tree() -> void:
+	_disconnect_events()
+	release_attack_token()
+	stop_parry_tell()
+	_restore_body_overlays()
+
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		_tick_death_cleanup(delta)
+		return
+
+	if _stagger_left > 0.0:
+		_stagger_left = maxf(_stagger_left - delta, 0.0)
+		_tick_stagger_visual(delta)
+		if _stagger_left <= 0.0:
+			end_stagger()
+
+	if _body_flash_left > 0.0:
+		_body_flash_left = maxf(_body_flash_left - delta, 0.0)
+		if _body_flash_left <= 0.0:
+			_restore_body_overlays()
+
+	_integrate_motion(delta)
+
+
+## Effective maximum health, falling back to `Tune.data.enemy_default_health` when `max_health <= 0`.
+func get_effective_max_health() -> float:
+	return max_health if max_health > 0.0 else Tune.data.enemy_default_health
+
+
+## Restores health to full and clears death/stagger state.
+func reset_health() -> void:
+	is_dead = false
+	_death_cleanup_left = -1.0
+	health = get_effective_max_health()
+	if _external_damageable != null and is_instance_valid(_external_damageable):
+		_external_damageable.set(&"max_health", health)
+	health_changed.emit(health, get_effective_max_health())
+
+
+func is_alive() -> bool:
+	return not is_dead and health > 0.0
+
+
+## World-space torso center used for explosion vectors, default hit points, and frustum checks.
+func get_hit_center() -> Vector3:
+	return global_position + Vector3(0.0, hit_center_height_m, 0.0)
+
+
+## Point tested against the camera frustum by `AttackTokenPool`.
+func get_attack_visibility_point() -> Vector3:
+	return get_hit_center()
+
+
+## Current weakpoint multiplier, including the extra stagger bonus while staggered.
+func get_weakpoint_multiplier() -> float:
+	var base_mult: float = Tune.data.weakpoint_multiplier
+	if is_staggered():
+		return base_mult * _stagger_weakpoint_mult
+	return base_mult
+
+
+## Computes how much damage a hit of raw `amount` would deal right now without applying it.
+func damage_for(amount: float, is_weakpoint: bool = false) -> float:
+	if is_dead or amount <= 0.0:
+		return 0.0
+	if is_weakpoint:
+		return amount * get_weakpoint_multiplier()
+	return amount * maxf(body_damage_scale, 0.0)
+
+
+## Applies damage to this enemy, handling weakpoint multipliers (including stagger bonus),
+## amber `#ffb21f` hit flash, `Events.hit_landed`, and `Events.enemy_killed` on lethal hits.
+func apply_damage(
+	amount: float,
+	source: Node = null,
+	is_weakpoint: bool = false,
+	hit_point: Vector3 = Vector3.INF,
+	hit_normal: Vector3 = Vector3.UP,
+	is_rage_shot: bool = false,
+	emit_hit_event: bool = true,
+) -> float:
+	if is_dead or amount <= 0.0:
+		return 0.0
+
+	var raw_damage: float = damage_for(amount, is_weakpoint)
+	var dealt: float = minf(raw_damage, health)
+	if dealt <= 0.0:
+		return 0.0
+
+	var resolved_point: Vector3 = hit_point if hit_point.is_finite() else get_hit_center()
+	var already_emitted: bool = _pending_external_hit_frame == Engine.get_process_frames()
+	_pending_external_hit_frame = -1
+	if emit_hit_event and not already_emitted:
+		_emitting_hit_landed = true
+		Events.hit_landed.emit(self, resolved_point, hit_normal, dealt, is_weakpoint, is_rage_shot)
+		_emitting_hit_landed = false
+
+	health = maxf(health - dealt, 0.0)
+	if is_weakpoint:
+		trigger_weakpoint_flash()
+	else:
+		_trigger_body_flash()
+
+	damaged.emit(dealt, source, is_weakpoint)
+	health_changed.emit(health, get_effective_max_health())
+
+	if health <= 0.0:
+		_die(source, is_weakpoint, true)
+	return dealt
+
+
+## Enters or refreshes stagger state for `duration_s` seconds with an extra weakpoint multiplier
+## (`extra_wp_mult`, stacked on top of `Tune.data.weakpoint_multiplier`).
+## Immediately cancels active parry tells and releases any held attack token.
+func apply_stagger(duration_s: float = -1.0, extra_wp_mult: float = -1.0) -> void:
+	if is_dead:
+		return
+	var dur: float = duration_s if duration_s > 0.0 else Tune.data.enemy_stagger_default_s
+	var mult: float = extra_wp_mult if extra_wp_mult > 0.0 else Tune.data.enemy_stagger_weakpoint_mult
+	var was_staggered: bool = is_staggered()
+	_stagger_left = maxf(_stagger_left, dur) if was_staggered else dur
+	_stagger_weakpoint_mult = maxf(_stagger_weakpoint_mult, mult) if was_staggered else mult
+
+	stop_parry_tell()
+	release_attack_token()
+	_set_stagger_visual(true)
+	stagger_started.emit(_stagger_left, _stagger_weakpoint_mult)
+
+
+func is_staggered() -> bool:
+	return _stagger_left > 0.0 and not is_dead
+
+
+func get_stagger_remaining_s() -> float:
+	return _stagger_left if is_staggered() else 0.0
+
+
+func get_stagger_weakpoint_mult() -> float:
+	return _stagger_weakpoint_mult if is_staggered() else 1.0
+
+
+## Ends stagger immediately and restores normal posture and weakpoint glow.
+func end_stagger() -> void:
+	var was_active: bool = _stagger_left > 0.0 or _stagger_weakpoint_mult > 1.0
+	_stagger_left = 0.0
+	_stagger_weakpoint_mult = 1.0
+	_set_stagger_visual(false)
+	if was_active:
+		stagger_ended.emit()
+
+
+## Adds a knockback impulse to this enemy immediately.
+func apply_knockback(impulse: Vector3, source: Node = null) -> void:
+	if is_dead or impulse.length_squared() <= 0.0:
+		return
+	knockback_velocity += impulse
+	velocity += impulse
+	knockback_applied.emit(impulse, source)
+
+
+## Flashes all registered weakpoints hot amber `#ffb21f`.
+func trigger_weakpoint_flash(duration_s: float = -1.0) -> void:
+	for wp: EnemyWeakpoint in _weakpoints:
+		if is_instance_valid(wp):
+			wp.trigger_hit_flash(duration_s)
+
+
+func register_weakpoint(wp: EnemyWeakpoint) -> void:
+	if wp != null and not _weakpoints.has(wp):
+		_weakpoints.append(wp)
+		wp.bind_enemy(self)
+
+
+func get_weakpoints() -> Array[EnemyWeakpoint]:
+	return _weakpoints
+
+
+func register_parry_tell(tell: ParryTell) -> void:
+	if tell != null and not _parry_tells.has(tell):
+		_parry_tells.append(tell)
+
+
+func get_parry_tells() -> Array[ParryTell]:
+	return _parry_tells
+
+
+## Starts the shared cyan `#36f0ff` parry tell (blocked while dead or staggered).
+func start_parry_tell(duration_s: float = -1.0, tell_index: int = 0) -> void:
+	if is_dead or is_staggered() or _parry_tells.is_empty():
+		return
+	var idx: int = clampi(tell_index, 0, _parry_tells.size() - 1)
+	var tell: ParryTell = _parry_tells[idx]
+	if is_instance_valid(tell):
+		tell.start_tell(duration_s)
+
+
+## Stops every active parry tell on this enemy.
+func stop_parry_tell() -> void:
+	for tell: ParryTell in _parry_tells:
+		if is_instance_valid(tell):
+			tell.stop_tell()
+
+
+func is_parry_tell_active() -> bool:
+	for tell: ParryTell in _parry_tells:
+		if is_instance_valid(tell) and tell.is_active():
+			return true
+	return false
+
+
+func set_attack_token_pool(pool: AttackTokenPool) -> void:
+	if _token_pool != null and is_instance_valid(_token_pool) and _token_pool != pool:
+		_token_pool.release_token(self)
+	_token_pool = pool
+
+
+func get_attack_token_pool() -> AttackTokenPool:
+	if _token_pool != null and is_instance_valid(_token_pool):
+		return _token_pool
+	_token_pool = AttackTokenPool.get_for_node(self)
+	return _token_pool
+
+
+func request_attack_token(kind: AttackTokenPool.AttackKind, camera_override: Camera3D = null) -> bool:
+	if is_dead or is_staggered():
+		return false
+	var pool: AttackTokenPool = get_attack_token_pool()
+	if pool == null:
+		return false
+	return pool.request_token(self, kind, camera_override)
+
+
+func release_attack_token() -> void:
+	if _token_pool != null and is_instance_valid(_token_pool):
+		_token_pool.release_token(self)
+
+
+func has_attack_token(kind_filter: int = -1) -> bool:
+	if _token_pool == null or not is_instance_valid(_token_pool):
+		return false
+	return _token_pool.has_token(self, kind_filter)
+
+
+## Subclasses override this to supply desired AI movement velocity while alive and not staggered.
+func _compute_ai_velocity(_delta: float) -> Vector3:
+	return Vector3.ZERO
+
+
+func _notify_weakpoint_hit(wp_id: StringName, amount: float, source: Node) -> void:
+	weakpoint_hit.emit(wp_id, amount, source)
+
+
+func _integrate_motion(delta: float) -> void:
+	var ai_vel: Vector3 = Vector3.ZERO if is_staggered() else _compute_ai_velocity(delta)
+	if apply_gravity:
+		if not is_on_floor():
+			knockback_velocity.y -= Tune.data.enemy_knockback_gravity_mps2 * delta
+		elif knockback_velocity.y < 0.0:
+			knockback_velocity.y = 0.0
+
+	var horiz_kb := Vector3(knockback_velocity.x, 0.0, knockback_velocity.z)
+	var friction: float = Tune.data.enemy_knockback_friction_mps2 * (1.0 if is_on_floor() or not apply_gravity else 0.25)
+	horiz_kb = horiz_kb.move_toward(Vector3.ZERO, friction * delta)
+	knockback_velocity.x = horiz_kb.x
+	knockback_velocity.z = horiz_kb.z
+
+	velocity = Vector3(ai_vel.x + knockback_velocity.x, ai_vel.y + knockback_velocity.y, ai_vel.z + knockback_velocity.z)
+	move_and_slide()
+	if is_on_floor() and knockback_velocity.y < 0.0:
+		knockback_velocity.y = 0.0
+
+
+func _die(source: Node, by_weakpoint: bool, emit_global_kill: bool) -> void:
+	if is_dead:
+		return
+	is_dead = true
+	health = 0.0
+	if is_in_group(ENEMY_GROUP):
+		remove_from_group(ENEMY_GROUP)
+
+	release_attack_token()
+	stop_parry_tell()
+	_stagger_left = 0.0
+	_stagger_weakpoint_mult = 1.0
+	_set_stagger_visual(false)
+	_restore_body_overlays()
+	_disconnect_events()
+	_disable_collision()
+
+	died.emit(source, by_weakpoint)
+	if emit_global_kill:
+		Events.enemy_killed.emit(self, by_weakpoint)
+
+	if auto_cleanup_on_death:
+		var delay_s: float = maxf(Tune.data.enemy_death_cleanup_delay_s, 0.0)
+		if delay_s <= 0.0:
+			queue_free()
+		else:
+			_death_cleanup_total = delay_s
+			_death_cleanup_left = delay_s
+
+
+func _tick_death_cleanup(delta: float) -> void:
+	if _death_cleanup_left < 0.0:
+		return
+	_death_cleanup_left = maxf(_death_cleanup_left - delta, 0.0)
+	if _visual_root != null and _death_cleanup_total > 0.0:
+		var t: float = clampf(_death_cleanup_left / _death_cleanup_total, 0.0, 1.0)
+		_visual_root.scale = _visual_rest_scale * Vector3(1.0, maxf(t, 0.08), 1.0)
+	if _death_cleanup_left <= 0.0:
+		_death_cleanup_left = -1.0
+		queue_free()
+
+
+func _disable_collision() -> void:
+	collision_layer = 0
+	collision_mask = 0
+	for child: Node in get_children():
+		if child is CollisionShape3D:
+			(child as CollisionShape3D).disabled = true
+	for wp: EnemyWeakpoint in _weakpoints:
+		if is_instance_valid(wp):
+			wp.disable_collision()
+
+
+func _resolve_visual_root() -> void:
+	if not visual_root_path.is_empty():
+		_visual_root = get_node_or_null(visual_root_path) as Node3D
+	elif has_node("Visual"):
+		_visual_root = get_node("Visual") as Node3D
+	if _visual_root != null:
+		_visual_rest_rotation = _visual_root.rotation
+		_visual_rest_scale = _visual_root.scale
+
+
+func _discover_components() -> void:
+	_collect_components_recursive(self)
+
+
+func _collect_components_recursive(node: Node) -> void:
+	for child: Node in node.get_children():
+		if child is EnemyWeakpoint:
+			register_weakpoint(child as EnemyWeakpoint)
+		elif child is ParryTell:
+			register_parry_tell(child as ParryTell)
+		_collect_components_recursive(child)
+
+
+func _bind_external_damageable() -> void:
+	var dmg_node: Node = get_node_or_null("Damageable")
+	if dmg_node == null:
+		return
+	if dmg_node.has_signal(&"damaged") and dmg_node.has_signal(&"died"):
+		_external_damageable = dmg_node
+		if not dmg_node.is_connected(&"damaged", _on_external_damageable_damaged):
+			dmg_node.connect(&"damaged", _on_external_damageable_damaged)
+		if not dmg_node.is_connected(&"died", _on_external_damageable_died):
+			dmg_node.connect(&"died", _on_external_damageable_died)
+
+
+func _connect_events() -> void:
+	if not Events.explosion.is_connected(_on_explosion):
+		Events.explosion.connect(_on_explosion)
+	if not Events.hit_landed.is_connected(_on_global_hit_landed):
+		Events.hit_landed.connect(_on_global_hit_landed)
+
+
+func _disconnect_events() -> void:
+	if Events.explosion.is_connected(_on_explosion):
+		Events.explosion.disconnect(_on_explosion)
+	if Events.hit_landed.is_connected(_on_global_hit_landed):
+		Events.hit_landed.disconnect(_on_global_hit_landed)
+
+
+func _trigger_body_flash() -> void:
+	if body_meshes.is_empty():
+		return
+	if _body_flash_material == null:
+		_body_flash_material = StandardMaterial3D.new()
+		_body_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_body_flash_material.albedo_color = BODY_FLASH_COLOR
+		_body_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_body_flash_material.albedo_color.a = 0.55
+	for mesh: MeshInstance3D in body_meshes:
+		if is_instance_valid(mesh) and not _saved_body_overlays.has(mesh):
+			_saved_body_overlays[mesh] = mesh.material_overlay
+			mesh.material_overlay = _body_flash_material
+	_body_flash_left = Tune.data.enemy_body_flash_s
+
+
+func _restore_body_overlays() -> void:
+	for mesh: Variant in _saved_body_overlays.keys():
+		if mesh is MeshInstance3D and is_instance_valid(mesh):
+			(mesh as MeshInstance3D).material_overlay = _saved_body_overlays[mesh] as Material
+	_saved_body_overlays.clear()
+
+
+func _set_stagger_visual(active: bool) -> void:
+	for wp: EnemyWeakpoint in _weakpoints:
+		if is_instance_valid(wp):
+			wp.set_stagger_boost(active)
+
+	if _visual_root != null:
+		if active:
+			_visual_root.rotation = _visual_rest_rotation + Vector3(STAGGER_RECOIL_PITCH_RAD, 0.0, 0.0)
+		else:
+			_visual_root.rotation = _visual_rest_rotation
+
+	if active:
+		_ensure_stagger_indicator()
+	if _stagger_indicator != null:
+		_stagger_indicator.visible = active
+
+
+func _tick_stagger_visual(delta: float) -> void:
+	if _stagger_indicator == null or not _stagger_indicator.visible:
+		return
+	_stagger_spin_rad += delta * 2.8
+	_stagger_indicator.rotation.y = _stagger_spin_rad
+
+
+func _ensure_stagger_indicator() -> void:
+	if _stagger_indicator != null:
+		return
+	_stagger_indicator = Node3D.new()
+	_stagger_indicator.name = "StaggerIndicator"
+	_stagger_indicator.position = Vector3(0.0, stagger_indicator_height_m, 0.0)
+
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.34
+	ring_mesh.outer_radius = 0.44
+	ring_mesh.rings = 20
+	ring_mesh.ring_segments = 10
+
+	var amber_mat := StandardMaterial3D.new()
+	amber_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	amber_mat.albedo_color = WEAKPOINT_AMBER
+
+	var ink_mat := StandardMaterial3D.new()
+	ink_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink_mat.albedo_color = INK_DARK
+	ink_mat.cull_mode = BaseMaterial3D.CULL_FRONT
+
+	var ring := MeshInstance3D.new()
+	ring.name = "StaggerRing"
+	ring.mesh = ring_mesh
+	ring.material_override = amber_mat
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_stagger_indicator.add_child(ring)
+
+	var ring_ink := MeshInstance3D.new()
+	ring_ink.name = "StaggerRingInk"
+	var ink_torus := TorusMesh.new()
+	ink_torus.inner_radius = 0.31
+	ink_torus.outer_radius = 0.47
+	ink_torus.rings = 20
+	ink_torus.ring_segments = 10
+	ring_ink.mesh = ink_torus
+	ring_ink.material_override = ink_mat
+	ring_ink.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_stagger_indicator.add_child(ring_ink)
+
+	# Three chunky comic diamond stars orbiting the stagger halo with dark ink hulls.
+	var star_mesh := PrismMesh.new()
+	star_mesh.size = Vector3(0.15, 0.18, 0.12)
+	var star_ink_mesh := PrismMesh.new()
+	star_ink_mesh.size = Vector3(0.20, 0.23, 0.17)
+	for i: int in 3:
+		var angle: float = (TAU / 3.0) * float(i)
+		var star_pivot := Node3D.new()
+		star_pivot.name = "StaggerStar%d" % i
+		star_pivot.position = Vector3(cos(angle) * 0.48, 0.08, sin(angle) * 0.48)
+		star_pivot.rotation = Vector3(0.0, -angle, 0.35)
+		var star := MeshInstance3D.new()
+		star.mesh = star_mesh
+		star.material_override = amber_mat
+		star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		star_pivot.add_child(star)
+		var star_ink := MeshInstance3D.new()
+		star_ink.mesh = star_ink_mesh
+		star_ink.material_override = ink_mat
+		star_ink.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		star_pivot.add_child(star_ink)
+		_stagger_indicator.add_child(star_pivot)
+
+	add_child(_stagger_indicator)
+
+
+func _on_explosion(origin: Vector3, radius: float, force: float, source: Node) -> void:
+	if is_dead or radius <= 0.0 or force <= 0.0 or knockback_resistance >= 1.0:
+		return
+	var offset: Vector3 = get_hit_center() - origin
+	var dist: float = offset.length()
+	if dist > radius:
+		return
+
+	var dir: Vector3 = (offset / dist) if dist > 0.001 else Vector3.UP
+	dir.y = maxf(dir.y, Tune.data.enemy_explosion_upward_bias)
+	dir = dir.normalized()
+
+	var t: float = clampf(dist / radius, 0.0, 1.0)
+	var falloff: float = lerpf(1.0, Tune.data.enemy_knockback_min_falloff, t)
+	var resistance_scale: float = clampf(1.0 - knockback_resistance, 0.0, 1.0)
+	var impulse: Vector3 = dir * (force * falloff * resistance_scale)
+	apply_knockback(impulse, source)
+
+
+func _on_global_hit_landed(
+	target: Node,
+	_point: Vector3,
+	_normal: Vector3,
+	_damage: float,
+	_is_weakpoint: bool,
+	_is_rage_shot: bool,
+) -> void:
+	if not _emitting_hit_landed and target == self:
+		_pending_external_hit_frame = Engine.get_process_frames()
+
+
+func _on_external_damageable_damaged(amount: float, source: Node, is_weakpoint: bool) -> void:
+	if is_dead:
+		return
+	if _external_damageable != null and is_instance_valid(_external_damageable):
+		health = float(_external_damageable.get(&"health"))
+	if is_weakpoint:
+		trigger_weakpoint_flash()
+	else:
+		_trigger_body_flash()
+	damaged.emit(amount, source, is_weakpoint)
+	health_changed.emit(health, get_effective_max_health())
+
+
+func _on_external_damageable_died(source: Node, by_weakpoint: bool) -> void:
+	# `Damageable` already emits `Events.enemy_killed(parent, by_weakpoint)` per contract `damage`.
+	_die(source, by_weakpoint, false)

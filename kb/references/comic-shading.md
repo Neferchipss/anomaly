@@ -55,3 +55,8 @@ Used by: #10 (shader plan), Milestone 1 comic shader build task
 - [ ] **20 m silhouette clarity:** an enemy placed at 20 m against cluttered scrap geometry is immediately recognisable in both lit and flat-silhouette views; inner crease lines fade out before turning distant props into black blobs.
 - [ ] **Fog & sky integration:** distant structures (40–180 m) and the spider-machine landmark fade smoothly into flat sky/haze colour with outlines attenuating alongside fog; no motion blur, no chromatic aberration, paper grain ≤ 3%.
 - [ ] **Performance budget:** full comic post-process runs within **≤ 1.0 ms** on Quadro T2000 (or has a documented `low` quality preset within budget).
+
+## Live verification notes (Task #16, Godot 4.6.2 Forward+, 2026-12-07)
+- Verified on `res://shaders/test/comic_test.tscn` at 1920×1080 (Vulkan 1.4.329, RTX 3060 Laptop):
+  - **Linear tonemapper calibration:** `TONE_MAPPER_LINEAR` preserves Outskirts sand (`#c1ac91`), sunset (`#d96743`), and Jackal magenta (`#c23a6e`) without AgX washout. In linear space, `band_mid_brightness = 0.52` (~`0.74` sRGB) reads much crisper than `0.68` (~`0.84` sRGB) for 3-band separation, and reserved emissives at `emissive_energy = 1.32` (with `glow_hdr_threshold = 1.25`) keep `#ffb21f` hot amber from clipping toward yellow.
+  - **Measured 1080p cost (90-frame median):** PBR off `1.289 ms` GPU / `1.667 ms` frame; comic spatial only `0.979 ms` GPU / `1.515 ms` frame; `LOW` (Roberts Cross, no halftone/grain) `1.320 ms` GPU / `1.667 ms` frame; `HIGH` (Sobel 3×3 + 45° SDF halftone + 1.8% grain) `1.371 ms` GPU / `1.852 ms` frame (`+0.392 ms` compositor delta over spatial-only; `+0.082 ms` GPU / `+0.185 ms` frame net vs PBR off).
