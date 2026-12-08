@@ -26,35 +26,32 @@ Separate generations drift in tempo, key and groove, and won't stack. So per mus
 
 Godot side: `AudioStreamSynchronized` plays all layer streams in lockstep with per-stream volume, so adding a wave is a volume fade, not a restart. File names in `game/audio/music/<theme>/` stay the placeholder names, so Suno files are a drop-in swap.
 
-## 2. Writing a prompt
+## 2. Writing a prompt (Suno v6, researched 2026-12-08 — see Sources)
 
-Suno (custom mode) has: **Style** (comma-separated descriptors), **Exclude styles**, **Lyrics** (also takes structure tags), an **Instrumental** switch, a **model/version** picker, and **Title**. Exact limits and labels change between Suno versions: check the page, don't assume.
+**Model.** All pre-v6 models are retired. Use **v6** for takes that may ship (precise, follows the prompt); **v6-wild** only to explore a contrasting variation (looser, more textured); v6-mini is the free tier's model. A generation returns **2 songs for 10 credits**; **Max Mode** costs more and is worth it for tracks over ~2 min and for consistent style across a track (our masters).
 
-**Style** — front-load what matters most; Suno weighs early words more:
-1. genre + subgenre: `industrial groove metal, modern metalcore`
-2. tempo and key, stated plainly: `150 BPM, E minor, drop C tuning` — Suno treats these as hints, so they get measured later
-3. instrumentation: `chugging 8-string rhythm guitars, punchy kick, tight snare, grinding bass, scrap-metal percussion hits`
-4. energy and arc: `relentless, building, aggressive, mechanical`
-5. production: `loud modern mix, tight low end, wide guitars`
+**Custom mode fields:** Style, Lyrics (also takes [tags]), Title, an **Instrumental** toggle, and **Advanced Options**: Exclude, Weirdness, Style Influence, **Variety** (v6), Audio Influence (only with an audio upload).
 
-**Exclude styles**: `vocals, singing, choir, spoken word, lo-fi, orchestral, acoustic` (whatever would ruin a loop or the theme).
+**Style** — 4–7 descriptors, each pinning ONE dimension; more than that and they compete. The first genre dominates.
+1. genre + subgenre: `industrial groove metal`
+2. tempo: a number is only approximate guidance, so pair it with a word: `fast, driving, 150 BPM`; key the same way: `E minor`
+3. lead instruments/textures: `drop-tuned chugging guitars, metallic scrap percussion`
+4. mood/energy in feeling words (they beat technical terms): `relentless, menacing, building`
+5. production feel: `huge, tight, modern heavy mix`
 
-**Structure tags** (Lyrics box, no words): a loop wants a long, steady middle, not a song arc:
-```
-[Intro]
-[Main Riff]
-[Main Riff]
-[Build]
-[Main Riff]
-[Breakdown]
-[Main Riff]
-[Outro]
-```
-If the Instrumental switch hides the Lyrics box, leave it off, put only tags (no words) and rely on *Exclude: vocals*; check the result for stray vocals.
+Don't name artists or songs (unreliable, and invites copying), and skip mixing jargon (sidechain, LUFS) — it's ignored.
 
-**Don't** name real artists or songs (Suno blocks or ignores them, and it invites copying). Describe the sound instead. **Do** keep tempo and key identical across every prompt of a theme.
+**Exclude** (Advanced Options): the reliable place for negatives; negatives inside Style ("no drums") are unreliable. Keep it to 2–3 terms: `vocals, choir, orchestral`.
+
+**Sliders for game music** (we want consistency, not surprise): **Variety 0** (otherwise v6 rewrites your style tags between batches), **Weirdness ~20–40%** (50% = Suno's "normal"), **Style Influence strong**. Change one slider at a time when tuning.
+
+**Lyrics box / tags**: turn **Instrumental** on. Bracket tags are community syntax, not documented for v6 — they help structure but verify by listening/measuring. A loop wants a long steady middle, not a song arc: `[Intro] [Main Riff] [Main Riff] [Build] [Main Riff] [Break] [Main Riff] [Outro] [End]`. Metal: distorted guitar tones come out well; extreme vocals are hit-or-miss (irrelevant for us: instrumental).
+
+**Same theme = same text.** Keep tempo, key, genre and production descriptors identical across every prompt of a theme, so takes can be compared and spliced.
 
 Anomaly's sound: scrap-wasteland metal, a colossal machine waking — industrial textures, metallic percussion, drop-tuned chugs, no vocals. Rage = faster feel, more distortion, a siren-like lead.
+
+**Sounds mode** (Create → Custom → Sounds, Pro/Premier, ~2 credits): one-shots or loops with a set **BPM and key**. Good for the ambience bed and stingers (wave start, arena clear); not for the layered combat track (separate generations don't lock together), and length/adherence aren't guaranteed — measure.
 
 ## 3. `SUNO-PROMPTS.md` (one entry per theme)
 
@@ -74,9 +71,9 @@ Bar length = 4 × 60 / BPM seconds (150 BPM → 1.6 s/bar). Pick loop lengths in
 
 ## 4. Generating (Opus chat, NEFER's browser)
 
-1. **Ask NEFER to approve the credit spend first**: number of themes × generations (Suno returns 2 takes per generation; 3 variations = 2 generations, keep the best 3 by measurement).
-2. Claude in Chrome on the Suno create page, custom mode: paste Style, Exclude, tags; Instrumental as above; pick the model the entry names; generate.
-3. Per kept take: download the audio, create stems (Suno's stem split; labels vary), download stems.
+1. **Ask NEFER to approve the credit spend first**, with the sum: masters (10 per generation, more in Max Mode) + stems (**Auto Split = up to 12 stems, 50 credits**; Split from Mix = 10 per stem; Get Stems needs Pro or Premier) + any Sounds loops (~2 each). 3 variations = 2 generations (2 takes each), keep the best 3 by measurement.
+2. Claude in Chrome on Suno's Create page, Custom mode, model v6: paste Style, set Instrumental, Exclude and sliders (Variety 0), tags; generate.
+3. Per kept take: download; More Actions → **Get Stems → Auto Split**; download the stems.
 4. Never edit NEFER's account settings, buy credits or change the plan.
 
 ## 5. Variations and the council (max 3 per track)
@@ -97,5 +94,10 @@ Council: a `D-<n>` decision with `brief.md` = the theme's prompt entry and targe
 
 - Trim each layer to the loop length on bar boundaries (sample-accurate: `ffmpeg -ss <start> -t <len>`), export **OGG Vorbis**, 48 kHz.
 - Import with loop on; keep placeholder file names.
-- Record the prompt, links and plan in `SUNO-PROMPTS.md`. Only paid-plan Suno songs may ship (commercial rights); never commit a free-plan song.
+- Record the prompt, links and plan in `SUNO-PROMPTS.md`. **Rights:** only songs made/downloaded on a paid plan (Pro/Premier) carry commercial-use rights; free-plan songs are personal, non-commercial, and subscribing later does *not* make them commercial. Never commit a free-plan song.
 - PR proof: the audition sheet table plus the test run showing layers switch on wave/Rage signals.
+
+## Sources (checked 2026-12-08; Suno changes often — re-check before relying on a detail)
+
+- Suno help: [v6 FAQ](https://help.suno.com/en/articles/13924481), [Creative Sliders](https://help.suno.com/en/articles/6141377), [Exclude](https://help.suno.com/en/articles/3161921), [Get Stems](https://help.suno.com/en/articles/13925185), [Advanced Stem Separation](https://help.suno.com/en/articles/12702337), [Sounds](https://help.suno.com/en/articles/10625537), [free-plan rights](https://help.suno.com/en/articles/9601601), [paid-plan rights](https://help.suno.com/en/articles/9601665), [subscribing later](https://help.suno.com/en/articles/2425729)
+- Community references (unofficial): [Suno Field Guide](https://github.com/mttkllr/suno-field-guide), [Blake Crosley's Suno guide](https://blakecrosley.com/guides/suno), [Jack Righteous on sliders and v6 Variety](https://jackrighteous.com/en-us/blogs/guides-using-suno-ai-music-creation/how-to-use-suno-s-advanced-sliders-weirdness-style-audio-influence)
