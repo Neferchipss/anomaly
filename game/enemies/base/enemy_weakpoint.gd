@@ -149,6 +149,16 @@ func hit(
 	return _hurtbox.hit(amount, source)
 
 
+## Compatibility alias for callers using `apply_damage()` directly on an `EnemyWeakpoint`.
+func apply_damage(
+	amount: float,
+	source: Node = null,
+	hit_point: Vector3 = Vector3.INF,
+	hit_normal: Vector3 = Vector3.UP,
+) -> float:
+	return hit(amount, source, hit_point, hit_normal)
+
+
 ## Internal callback invoked by `_hurtbox` after `Damageable.apply_damage()` deals damage.
 func _on_hurtbox_dealt(dealt: float, source: Node) -> void:
 	if dealt <= 0.0:

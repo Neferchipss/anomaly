@@ -193,7 +193,7 @@ func damage_for(amount: float, is_weakpoint: bool = false) -> float:
 
 ## Direct damage with no shot behind it (blasts, melee). `amount` is before multipliers; returns the
 ## damage dealt. Emits no `hit_landed`, so it never fills Rage by itself.
-func apply_damage(amount: float, source: Node, is_weakpoint: bool = false) -> float:
+func apply_damage(amount: float, source: Node = null, is_weakpoint: bool = false) -> float:
 	_ensure_damageable()
 	return damageable.apply_damage(amount, source, is_weakpoint)
 
@@ -358,6 +358,16 @@ func has_attack_token(kind_filter: int = -1) -> bool:
 ## Subclasses override this to supply desired AI movement velocity while alive and not staggered.
 func _compute_ai_velocity(_delta: float) -> Vector3:
 	return Vector3.ZERO
+
+
+## Optional subclass hook to override `damage_for()` (return `< 0.0` to use standard multipliers).
+func _override_damage_for(_amount: float, _is_weakpoint: bool) -> float:
+	return -1.0
+
+
+## Optional subclass hook to defer `died` / `Events.enemy_killed` on a lethal hit (e.g. Pouncer corkscrew).
+func _should_defer_death_on_hit(_amount: float, _source: Node, _is_weakpoint: bool) -> bool:
+	return false
 
 
 ## Optional subclass hook invoked whenever `damageable` reports damage.

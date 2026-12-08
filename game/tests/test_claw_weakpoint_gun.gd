@@ -6,6 +6,7 @@ extends RefCounted
 
 const PLAYER_SCENE := "res://player/player.tscn"
 const CLAW_SCENE := "res://enemies/jackal_claw/jackal_claw.tscn"
+const POUNCER_SCENE := "res://enemies/jackal_pouncer/jackal_pouncer.tscn"
 const EnemyBaseScript := preload("res://enemies/base/enemy_base.gd")
 const EnemyWeakpointScript := preload("res://enemies/base/enemy_weakpoint.gd")
 const EnemyWeakpointHurtboxScript := preload("res://enemies/base/enemy_weakpoint_hurtbox.gd")
@@ -189,6 +190,49 @@ func test_staggered_claw_multi_f_mask_shot_uses_stagger_multiplier() -> void:
 		fail("expected staggered weakpoint shot to report %.1f dmg, got %s" % [expected, _hits])
 	if not is_equal_approx(float(claw.get(&"health")), 200.0 - expected):
 		fail("expected %.1f HP left after staggered mask shot, got %s" % [200.0 - expected, claw.get(&"health")])
+
+	await _cleanup_world()
+
+
+func test_multi_f_hits_pouncer_body_and_volatile_bottle() -> void:
+	_setup_world()
+	var player: Node3D = _spawn_player()
+	var pouncer: Node3D = (load(POUNCER_SCENE) as PackedScene).instantiate()
+	pouncer.set("ai_enabled", false)
+	pouncer.set("auto_cleanup_on_death", false)
+	pouncer.position = Vector3(0.0, 0.0, -6.0)
+	pouncer.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	_world.add_child(pouncer)
+	await _ticks(4)
+
+	# Body shot hits BodyHurtbox (non-weakpoint).
+	_aim_player_at(player, pouncer.global_position + Vector3(0.0, 0.7, 0.0))
+	await _ticks(2)
+	await _shoot_pistol()
+	if _hits.size() != 1 or _hits[0][0] != pouncer or bool(_hits[0][4]) \
+			or not is_equal_approx(float(_hits[0][3]), Tune.data.pistol_damage):
+		fail("expected Pouncer body hit for %.1f dmg, got %s" % [Tune.data.pistol_damage, _hits])
+	if not is_equal_approx(float(pouncer.get(&"health")), Tune.data.pouncer_health - Tune.data.pistol_damage):
+		fail("unexpected Pouncer HP after body hit: %s" % pouncer.get(&"health"))
+
+	# Crouch + bottle shot triggers volatile bottle burst (weakpoint hit, deferred single kill).
+	_hits.clear()
+	_kills.clear()
+	pouncer.call(&"start_crouch")
+	await _ticks(2)
+	var bottle: Node3D = pouncer.find_child("BottleL", true, false) as Node3D
+	_aim_player_at(player, bottle.global_position + bottle.global_basis.y * 0.55)
+	await _ticks(2)
+	await _shoot_pistol()
+	if _hits.size() != 1 or _hits[0][0] != pouncer or not bool(_hits[0][4]):
+		fail("expected Pouncer bottle weakpoint hit_landed once, got %s" % [_hits])
+	if not _kills.is_empty():
+		fail("Pouncer corkscrew kill should wait until explosion, got %s" % [_kills])
+
+	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
+	await _ticks(int(Tune.data.pouncer_corkscrew_s * 60.0) + 6)
+	if _kills.size() != 1 or _kills[0] != [pouncer, true]:
+		fail("expected single enemy_killed(pouncer, true) on explosion, got %s" % [_kills])
 
 	await _cleanup_world()
 

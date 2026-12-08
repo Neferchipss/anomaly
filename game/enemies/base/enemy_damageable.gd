@@ -19,11 +19,39 @@ func _ready() -> void:
 func damage_for(amount: float, is_weakpoint := false) -> float:
 	if _dead or amount <= 0.0:
 		return 0.0
-	var mult: float = Tune.data.weakpoint_multiplier if is_weakpoint else 1.0
 	var enemy: Node = get_parent()
+	if enemy != null and enemy.has_method(&"_override_damage_for"):
+		var override: float = float(enemy.call(&"_override_damage_for", amount, is_weakpoint))
+		if override >= 0.0:
+			return override
+	var mult: float = Tune.data.weakpoint_multiplier if is_weakpoint else 1.0
 	if enemy != null:
 		if is_weakpoint and enemy.has_method(&"get_weakpoint_multiplier"):
 			mult = float(enemy.call(&"get_weakpoint_multiplier"))
 		elif not is_weakpoint and &"body_damage_scale" in enemy:
 			mult = maxf(float(enemy.get(&"body_damage_scale")), 0.0)
 	return clampf(amount * mult, 0.0, health)
+
+
+func apply_damage(amount: float, source: Node, is_weakpoint := false) -> float:
+	var enemy: Node = get_parent()
+	if enemy != null and enemy.has_method(&"_should_defer_death_on_hit") \
+			and bool(enemy.call(&"_should_defer_death_on_hit", amount, source, is_weakpoint)):
+		var dealt: float = damage_for(amount, is_weakpoint)
+		if dealt <= 0.0:
+			return 0.0
+		health = maxf(health - dealt, 0.0)
+		damaged.emit(dealt, source, is_weakpoint)
+		return dealt
+	return super.apply_damage(amount, source, is_weakpoint)
+
+
+## Completes a deferred death (e.g. Jackal Pouncer corkscrew explosion), emitting `died`
+## and `Events.enemy_killed` once per contract `damage`.
+func force_kill(source: Node = null, by_weakpoint := false) -> void:
+	if _dead:
+		return
+	health = 0.0
+	_dead = true
+	died.emit(source, by_weakpoint)
+	Events.enemy_killed.emit(get_parent(), by_weakpoint)
