@@ -319,10 +319,13 @@ func _cast(origin: Vector3, direction: Vector3) -> Dictionary:
 
 
 func _passes_through(body: Node) -> bool:
-	if body is HurtboxScript or body.has_method(&"apply_damage"):
+	if body is HurtboxScript:
 		return false
 	var health: DamageableScript = DamageableScript.find_on(body)
-	return body is Area3D or (health != null and health.has_hurtboxes)
+	if health != null and health.has_hurtboxes:
+		# an enemy is hit only through its Hurtboxes; a plain target keeps its own body hits
+		return body.is_in_group(&"enemy") or not body.has_method(&"apply_damage")
+	return body is Area3D and not body.has_method(&"apply_damage")
 
 
 ## `hit_landed` is announced before the damage lands, so listeners still get a living target.
