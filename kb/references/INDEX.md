@@ -24,3 +24,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Comic gore (ink-splat bursts, decals, gibs) | [comic-gore](comic-gore.md) | MadWorld, Borderlands 3, Hi-Fi RUSH, Forgive Me Father 2 | #175 |
 | Scrap Kite (flying harpoon enemy) | [scrap-kite](scrap-kite.md) | ULTRAKILL Drone & Virtue, DOOM Eternal Cacodemon & Pain Elemental | #177 |
 | Herald (support / buffer enemy) | [herald](herald.md) | ULTRAKILL Idol, DOOM Eternal Buff Totem & Arch-vile, Halo leaders | #177 |
+| Death screen (retry overlay) | [death-screen](death-screen.md) | Hi-Fi RUSH, ULTRAKILL, our pause menu ink style | #230 |
