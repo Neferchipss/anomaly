@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/crosshair/proof/proof_trigger.gd" id="1"]
+
+[node name="ProofHitWeakpoint" type="Node3D"]
+script = ExtResource("1")
+mode = &"pistol"
+fire_count = 1
+hit_damage = 75.0
+hit_weakpoint = true
+caption = "HIT MARKER · WEAKPOINT"

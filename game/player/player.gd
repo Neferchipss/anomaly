@@ -87,7 +87,8 @@ func launch(launch_velocity: Vector3) -> void:
 
 ## Contract `damage`: whatever hits the body hurts the `Health` child.
 func apply_damage(amount: float, source: Node) -> void:
-	$Health.apply_damage(amount, source)
+	if not $Abilities/Parry.intercept(amount, source):
+		$Health.apply_damage(amount, source)
 
 
 ## Turns by `degrees` (x: right, y: up). Yaw turns the body, pitch only the camera.

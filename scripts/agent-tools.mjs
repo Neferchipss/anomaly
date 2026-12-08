@@ -9,12 +9,13 @@
 //   node scripts/agent-tools.mjs status       post/update the status comment from .swarm/status.md
 //   node scripts/agent-tools.mjs checkpoint   commit everything and push the task branch (message: .swarm/commit.txt, optional)
 //   node scripts/agent-tools.mjs test         run the headless Godot tests
-//   node scripts/agent-tools.mjs capture      render proof shots from game/tools/shots/task-<n>.json, upload them, print the URLs
+//   node scripts/agent-tools.mjs capture      render proof shots (and optional clips) from game/tools/shots/task-<n>.json, upload them, print the URLs
+//   node scripts/agent-tools.mjs clip         render animated proof clip(s) from game/tools/shots/clip-<n>.json or task-<n>.json, encode GIF/MP4, upload, print embed
 //   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "file": "...blend", "script": "...py" }
 //   node scripts/agent-tools.mjs submit       checkpoint + open/update the PR from .swarm/pr.md + set status:review
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
 //   node scripts/agent-tools.mjs infeasible   outcome:infeasible + status:blocked with .swarm/infeasible.md (swarm/GROWTH.md S1)
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
@@ -66,6 +67,169 @@ function statusComment() {
   else gh('issue', 'comment', String(T.issue), '--body', sign(body));
 }
 
+const RIG_CLIP_KEYS = [
+  'orbit', 'position', 'end_position', 'look_at', 'end_look_at', 'rotation_deg', 'end_rotation_deg',
+  'spawn_scene', 'focus_path', 'focus_offset', 'focus_look_at_offset', 'input_hold', 'timeline', 'settle_frames',
+];
+const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+
+function ensureImportCache() {
+  if (!existsSync(join(cwd, 'game/.godot/global_script_class_cache.cfg'))) {
+    run('godot', ['--headless', '--path', 'game', '--import'], { allowFail: true });
+  }
+}
+
+function extractClips(rootSpec) {
+  const defaults = {};
+  for (const [k, v] of Object.entries(rootSpec)) {
+    if (k !== 'shots' && k !== 'clip' && k !== 'clips') defaults[k] = v;
+  }
+  if (Array.isArray(rootSpec.clips)) return rootSpec.clips.map((c) => ({ ...defaults, ...c }));
+  if (rootSpec.clip && typeof rootSpec.clip === 'object') return [{ ...defaults, ...rootSpec.clip }];
+  return [{ ...defaults }];
+}
+
+function resolveClipSpec() {
+  const clipFile = join(cwd, `game/tools/shots/clip-${T.issue}.json`);
+  if (existsSync(clipFile)) {
+    const root = JSON.parse(readFileSync(clipFile, 'utf8'));
+    const clips = extractClips(root);
+    if (!clips.length) die(`game/tools/shots/clip-${T.issue}.json has no clip entries`);
+    return { resSpec: `res://tools/shots/clip-${T.issue}.json`, clips };
+  }
+  const taskFile = join(cwd, `game/tools/shots/task-${T.issue}.json`);
+  if (existsSync(taskFile)) {
+    const root = JSON.parse(readFileSync(taskFile, 'utf8'));
+    if (root.clip || (Array.isArray(root.clips) && root.clips.length)) {
+      return { resSpec: `res://tools/shots/task-${T.issue}.json`, clips: extractClips(root) };
+    }
+  }
+  die(`write game/tools/shots/clip-${T.issue}.json (or add a "clip" / "clips" field to game/tools/shots/task-${T.issue}.json; format: kb/guides/proof-capture.md)`);
+}
+
+function encodeGif(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes }) {
+  const tiers = [
+    { w: even(width), fps, colors: 256, bayer: 5 },
+    { w: even(width), fps, colors: 128, bayer: 4 },
+    { w: even(Math.round(width * 0.8)), fps: Math.max(10, Math.min(fps, 12)), colors: 128, bayer: 3 },
+    { w: even(Math.min(width, 480)), fps: Math.max(8, Math.min(fps, 10)), colors: 96, bayer: 3 },
+  ];
+  let lastSize = 0;
+  let used = tiers[0];
+  for (const t of tiers) {
+    const vf = `fps=${t.fps},scale=${t.w}:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=${t.colors}:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=${t.bayer}:diff_mode=rectangle`;
+    const args = ['-y', '-hide_banner', '-loglevel', 'error'];
+    if (skipS) args.push('-ss', skipS);
+    args.push('-i', tmpAvi, '-t', String(durationS), '-vf', vf, '-loop', '0', outPath);
+    run('ffmpeg', args);
+    lastSize = statSync(outPath).size;
+    used = t;
+    if (lastSize <= maxBytes) break;
+  }
+  if (lastSize > maxBytes) {
+    die(`${outPath} is ${(lastSize / 1048576).toFixed(2)} MB (cap ${(maxBytes / 1048576).toFixed(2)} MB): shorten duration_s or lower width/fps`);
+  }
+  return { size: lastSize, width: used.w, fps: used.fps };
+}
+
+function encodeMp4(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes }) {
+  const tiers = [
+    { w: even(width), fps, crf: 23 },
+    { w: even(width), fps, crf: 28 },
+    { w: even(Math.round(width * 0.8)), fps: Math.min(fps, 24), crf: 28 },
+  ];
+  let lastSize = 0;
+  let used = tiers[0];
+  for (const t of tiers) {
+    const args = ['-y', '-hide_banner', '-loglevel', 'error'];
+    if (skipS) args.push('-ss', skipS);
+    args.push(
+      '-i', tmpAvi, '-t', String(durationS),
+      '-vf', `fps=${t.fps},scale=${t.w}:-2:flags=lanczos`,
+      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', String(t.crf),
+      '-movflags', '+faststart', '-an', outPath,
+    );
+    run('ffmpeg', args);
+    lastSize = statSync(outPath).size;
+    used = t;
+    if (lastSize <= maxBytes) break;
+  }
+  if (lastSize > maxBytes) {
+    die(`${outPath} is ${(lastSize / 1048576).toFixed(2)} MB (cap ${(maxBytes / 1048576).toFixed(2)} MB): shorten duration_s or lower width/fps`);
+  }
+  return { size: lastSize, width: used.w, fps: used.fps };
+}
+
+function runClips(resSpec, clips) {
+  ensureImportCache();
+  const outDir = join(cwd, 'game/proof_out');
+  mkdirSync(outDir, { recursive: true });
+
+  for (let i = 0; i < clips.length; i++) {
+    const c = clips[i];
+    if (!c.scene) die(`clip #${i} in ${resSpec} needs a "scene" (e.g. "res://levels/test/test_arena.tscn")`);
+    const format = String(c.format || 'gif').toLowerCase();
+    if (format !== 'gif' && format !== 'mp4') die(`unsupported clip format "${format}" (use "gif" or "mp4")`);
+
+    const rawName = String(c.name || (clips.length === 1 ? `task-${T.issue}-clip` : `task-${T.issue}-clip-${i + 1}`)).replace(/\.(gif|mp4|avi)$/i, '');
+    const safeName = (rawName.startsWith(`task-${T.issue}`) ? rawName : `task-${T.issue}-${rawName}`).replace(/[^a-zA-Z0-9._-]/g, '-');
+    const outFile = `${safeName}.${format}`;
+    const outPath = join(outDir, outFile);
+    const tmpAvi = join(outDir, `_clip_tmp_${safeName}.avi`);
+
+    const durationS = Math.max(0.2, Number(c.duration_s ?? 2.0));
+    const fps = Math.max(1, Number(c.fps ?? (format === 'mp4' ? 30 : 15)));
+    const captureFps = Math.max(fps, Number(c.capture_fps ?? 30));
+    const width = even(Number(c.width ?? (format === 'mp4' ? 960 : 640)));
+    const height = even(Number(c.height ?? Math.round((width * 9) / 16)));
+    const scaleUp = Math.min(2, 1280 / width, 720 / height);
+    const renderW = even(Number(c.render_width ?? Math.max(width, Math.round(width * scaleUp))));
+    const renderH = even(Number(c.render_height ?? Math.max(height, Math.round(height * scaleUp))));
+    const useRig = c.direct === true ? false : RIG_CLIP_KEYS.some((k) => c[k] !== undefined);
+    const settleFrames = Math.max(0, Number(c.settle_frames ?? (useRig ? 10 : Math.round(Number(c.skip_s || 0) * captureFps))));
+    const recordFrames = Math.max(1, Math.round(durationS * captureFps));
+    const totalFrames = settleFrames + recordFrames;
+    const maxBytes = Math.round(Number(c.max_mb ?? 5.0) * 1024 * 1024);
+    const driver = String(c.rendering_driver || 'vulkan');
+
+    const godotArgs = [
+      '--path', 'game',
+      '--rendering-driver', driver,
+      '--resolution', `${renderW}x${renderH}`,
+      '--fixed-fps', String(captureFps),
+      '--write-movie', tmpAvi,
+      '--quit-after', String(useRig ? totalFrames + 4 : totalFrames),
+    ];
+    if (useRig) {
+      godotArgs.push('res://tools/clip_rig.tscn', '--', `--spec=${resSpec}`, `--clip=${i}`);
+    } else {
+      godotArgs.push(String(c.scene));
+      if (Array.isArray(c.args) && c.args.length) godotArgs.push('--', ...c.args.map(String));
+    }
+
+    rmSync(tmpAvi, { force: true });
+    try {
+      run('godot', godotArgs);
+      if (!existsSync(tmpAvi) || statSync(tmpAvi).size === 0) {
+        die(`godot --write-movie produced no frames at ${tmpAvi} (scene=${c.scene}, useRig=${useRig})`);
+      }
+      const skipS = settleFrames > 0 ? (settleFrames / captureFps).toFixed(4) : null;
+      const enc = format === 'mp4'
+        ? encodeMp4(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes })
+        : encodeGif(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes });
+      run('gh', ['release', 'upload', 'proofs', join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
+      const url = `https://github.com/${T.repo}/releases/download/proofs/${outFile}`;
+      const mb = (enc.size / 1048576).toFixed(2);
+      const embed = format === 'gif'
+        ? `![proof](${url})`
+        : `<video src="${url}" controls loop muted></video>`;
+      console.log(`${embed}   (local: game/proof_out/${outFile}, ${mb} MB, ${enc.width}px @ ${enc.fps} fps)`);
+    } finally {
+      rmSync(tmpAvi, { force: true });
+    }
+  }
+}
+
 const cmd = process.argv[2];
 switch (cmd) {
   case 'whoami':
@@ -110,13 +274,27 @@ switch (cmd) {
     break;
   }
   case 'capture': {
+    const specFile = join(cwd, `game/tools/shots/task-${T.issue}.json`);
     const spec = `res://tools/shots/task-${T.issue}.json`;
-    if (!existsSync(join(cwd, `game/tools/shots/task-${T.issue}.json`))) die(`write game/tools/shots/task-${T.issue}.json first (format: kb/guides/proof-capture.md)`);
-    run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', 'res://tools/screenshot_rig.tscn', '--', `--spec=${spec}`]);
-    const pngs = existsSync(join(cwd, 'game/proof_out')) ? readdirSync(join(cwd, 'game/proof_out')).filter((f) => f.startsWith(`task-${T.issue}-`) && f.endsWith('.png')) : [];
-    if (!pngs.length) die(`no game/proof_out/task-${T.issue}-*.png produced`);
-    for (const f of pngs) run('gh', ['release', 'upload', 'proofs', join('game/proof_out', f), '--clobber', '--repo', T.repo]);
-    for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/proofs/${f})   (local: game/proof_out/${f})`);
+    if (!existsSync(specFile)) die(`write game/tools/shots/task-${T.issue}.json first (format: kb/guides/proof-capture.md)`);
+    const parsed = JSON.parse(readFileSync(specFile, 'utf8'));
+    const hasShots = Array.isArray(parsed.shots) && parsed.shots.length > 0;
+    const hasClips = Boolean(parsed.clip || (Array.isArray(parsed.clips) && parsed.clips.length > 0));
+    if (!hasShots && !hasClips) die(`game/tools/shots/task-${T.issue}.json needs "shots" and/or "clip"/"clips"`);
+    if (hasShots) {
+      ensureImportCache();
+      run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', 'res://tools/screenshot_rig.tscn', '--', `--spec=${spec}`]);
+      const pngs = existsSync(join(cwd, 'game/proof_out')) ? readdirSync(join(cwd, 'game/proof_out')).filter((f) => f.startsWith(`task-${T.issue}-`) && f.endsWith('.png')) : [];
+      if (!pngs.length) die(`no game/proof_out/task-${T.issue}-*.png produced`);
+      for (const f of pngs) run('gh', ['release', 'upload', 'proofs', join('game/proof_out', f), '--clobber', '--repo', T.repo]);
+      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/proofs/${f})   (local: game/proof_out/${f})`);
+    }
+    if (hasClips) runClips(spec, extractClips(parsed));
+    break;
+  }
+  case 'clip': {
+    const { resSpec, clips } = resolveClipSpec();
+    runClips(resSpec, clips);
     break;
   }
   case 'blender': {
@@ -148,5 +326,5 @@ switch (cmd) {
     break;
   }
   default:
-    die('commands: whoami, status, checkpoint, test, capture, blender, submit, block, infeasible');
+    die('commands: whoami, status, checkpoint, test, capture, clip, blender, submit, block, infeasible');
 }

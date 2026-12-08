@@ -1,0 +1,38 @@
+{
+  "scene": "res://shaders/test/comic_test.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {
+      "name": "task-16-5m",
+      "position": [0.0, 1.7, 5.0],
+      "look_at": [0.0, 1.05, 0.0],
+      "fov": 68.0
+    },
+    {
+      "name": "task-16-20m",
+      "position": [0.0, 1.7, 20.0],
+      "look_at": [0.0, 1.35, 0.0],
+      "fov": 68.0
+    },
+    {
+      "name": "task-16-grazing",
+      "position": [-1.2, 1.7, 9.5],
+      "look_at": [2.8, 1.0, -2.5],
+      "fov": 68.0
+    },
+    {
+      "name": "task-16-off-5m",
+      "spawn_scene": "res://shaders/test/comic_bench_probe.tscn",
+      "spawn_position": [0.0, 0.0, 0.0],
+      "spawn_rotation_deg": [0.0, 0.0, 0.0],
+      "focus_offset": [0.0, 1.7, 5.0],
+      "focus_look_at_offset": [0.0, 1.05, 0.0],
+      "fov": 68.0,
+      "settle_frames": 270
+    }
+  ]
+}
