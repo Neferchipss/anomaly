@@ -1,8 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://enemies/jackal_pouncer/jackal_pouncer.gd" id="1_pouncer"]
 [ext_resource type="Script" path="res://enemies/jackal_pouncer/jackal_pouncer_visual.gd" id="2_visual"]
 [ext_resource type="Script" path="res://enemies/jackal_pouncer/pouncer_whistle.gd" id="3_whistle"]
+[ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="4_damageable"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="5_hurtbox"]
 
 [sub_resource type="CapsuleShape3D" id="body_capsule"]
 radius = 0.34
@@ -16,7 +18,23 @@ hit_center_height_m = 0.95
 stagger_indicator_height_m = 2.6
 visual_root_path = NodePath("VisualRoot")
 
+[node name="Damageable" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4_damageable")
+
 [node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("body_capsule")
+
+[node name="BodyHurtbox" type="Area3D" parent="." node_paths=PackedStringArray("damageable")]
+unique_name_in_owner = true
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("5_hurtbox")
+damageable = NodePath("../Damageable")
+is_weakpoint = false
+
+[node name="BodyHurtboxCollision" type="CollisionShape3D" parent="BodyHurtbox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("body_capsule")
 

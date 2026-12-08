@@ -14,17 +14,12 @@ const CORKSCREW_SPIN_RAD := 22.0
 ## Height of the Claw rig's leg pivots.
 const HIP_HEIGHT_M := 0.72
 
-var _body_meshes: Array[MeshInstance3D] = []
 var _bottles: Dictionary = {} # StringName -> Node3D
 var _crouching: bool = false
 var _crouch_progress: float = 0.0
 var _leaping: bool = false
 var _corkscrew: bool = false
 var _spin: float = 0.0
-
-
-func get_body_meshes() -> Array[MeshInstance3D]:
-	return _body_meshes
 
 
 func set_crouch(active: bool, progress: float = 0.0) -> void:
