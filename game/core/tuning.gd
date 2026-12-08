@@ -24,6 +24,38 @@ extends Resource
 @export_range(0.1, 10.0, 0.1) var player_death_delay_s: float = 1.2
 @export_range(0.0, 5.0, 0.05) var player_respawn_fade_s: float = 0.4
 
+@export_group("Controller look")
+## Stick deflection ignored around the centre.
+@export_range(0.0, 0.9, 0.01) var look_stick_deadzone_inner: float = 0.15
+## Rim of the stick that already counts as full deflection.
+@export_range(0.0, 0.5, 0.01) var look_stick_deadzone_outer: float = 0.05
+@export_enum("Linear", "Exponential") var look_stick_curve: int = 1
+## Power applied to the deflection by the exponential curve.
+@export_range(1.0, 4.0, 0.1) var look_stick_exponent: float = 2.0
+## Stick or trigger travel that makes the gamepad the active device.
+@export_range(0.05, 1.0, 0.05) var look_device_axis_threshold: float = 0.3
+
+@export_group("Aim assist")
+## 0 turns it off, 1 is full slowdown and pull. Controllers only.
+@export_range(0.0, 1.0, 0.05) var aim_assist_strength: float = 0.5
+## Look speed multiplier over an enemy at full strength.
+@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown: float = 0.5
+@export_range(0.0, 30.0, 0.5) var aim_assist_cone_deg: float = 6.0
+## Pull toward a weakpoint, degrees per second at full strength.
+@export_range(0.0, 180.0, 1.0) var aim_assist_pull_deg_s: float = 30.0
+@export_range(1.0, 200.0, 1.0) var aim_assist_range_m: float = 40.0
+
+@export_group("Vibration")
+## Scales both presets; 0 turns vibration off.
+@export_range(0.0, 1.0, 0.05) var vibration_strength: float = 1.0
+## Presets: `low` is the heavy motor, `high` the light one.
+@export_range(0.0, 1.0, 0.05) var vibration_short_high: float = 0.4
+@export_range(0.0, 1.0, 0.05) var vibration_short_low: float = 0.0
+@export_range(0.01, 1.0, 0.01) var vibration_short_s: float = 0.07
+@export_range(0.0, 1.0, 0.05) var vibration_strong_high: float = 0.6
+@export_range(0.0, 1.0, 0.05) var vibration_strong_low: float = 1.0
+@export_range(0.01, 2.0, 0.01) var vibration_strong_s: float = 0.25
+
 @export_group("Pickups")
 @export_range(0.0, 1000.0, 1.0) var health_small_heal: float = 15.0
 @export_range(0.0, 1000.0, 1.0) var health_large_heal: float = 50.0
