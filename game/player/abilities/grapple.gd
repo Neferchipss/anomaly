@@ -4,7 +4,6 @@ extends Node
 ## pulls the player along a collision-checked upward arc, and launches with preserved momentum.
 
 const GRAPPLE_GROUP := &"grapple_point"
-const DASH_SIGNAL := &"dash_started"
 const TIME_EPSILON := 0.0001
 const LOS_END_MARGIN_M := 0.15
 ## Normalization factor (27/4) so `ARC_NORM * u * (1 - u)^2` peaks at 1.0 (u = 1/3) with zero end slope.
@@ -48,8 +47,10 @@ var _rope: MeshInstance3D = null
 
 func _ready() -> void:
 	Events.player_died.connect(reset)
-	if Events.has_signal(DASH_SIGNAL):
-		Events.connect(DASH_SIGNAL, cut_rope)
+	var dash: Node = get_parent().get_node_or_null(^"RageDash")
+	if dash != null:
+		# a dash cuts the rope (D-002); `started` fires before the dash takes `motion_locked`
+		dash.connect(&"started", cut_rope.unbind(1))
 	_build_rope()
 
 
@@ -409,18 +410,16 @@ func _tick_cooldowns(delta: float) -> void:
 		_point_cooldowns.erase(id)
 
 
-## D-002: mid-air grapple re-arms the Rage dash once that ability node exists.
+## D-002: mid-air grapple re-arms the Rage dash; a running dash lets go of the player.
 func _rearm_dash() -> void:
 	var abilities: Node = get_parent()
 	if abilities == null:
 		return
-	var dash: Node = abilities.get_node_or_null(^"Dash")
+	var dash: Node = abilities.get_node_or_null(^"RageDash")
 	if dash == null:
 		return
-	if dash.has_method(&"rearm"):
-		dash.call(&"rearm")
-	elif dash.has_method(&"reset_cooldown"):
-		dash.call(&"reset_cooldown")
+	dash.call(&"interrupt")
+	dash.call(&"rearm")
 
 
 func _update_fov(delta: float) -> void:
