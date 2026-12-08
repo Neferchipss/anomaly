@@ -11,6 +11,8 @@ How art gets from Blender into the game. Written for Blender 4.5+/5.x and Godot 
 
 Godot can import `.blend` directly, but only if every machine and the CI have Blender configured in the editor. **We commit `.glb` exports instead**, so the build never needs Blender.
 
+> **Headless / fresh-checkout `.glb` gotcha (Godot 4.6.2, verified 2026-12-07):** without `.godot/imported/` populated by `godot --import`, `load("res://...glb")` returns `null` in headless tests and `screenshot_rig.tscn`. Attach `res://art/weapons/glb_loader.gd` (uses native `ResourceLoader.load` when imported and falls back to `GLTFDocument.append_from_buffer` when unimported) so scenes render and pass tests everywhere.
+
 ## Two ways to drive Blender
 - **Blender MCP** (`blender` server in `.mcp.json` / `.gemini/settings.json`): talks to a running Blender with the MCP add-on enabled. Best for interactive modelling and looking at the result.
 - **Headless** `blender -b`: no UI, scriptable, good for exports and batch work:
@@ -20,7 +22,7 @@ Godot can import `.blend` directly, but only if every machine and the CI have Bl
 
 ## Modelling rules
 - **Scale:** 1 Blender unit = 1 metre = 1 Godot unit. Model at real size (a door is ~2.1 m).
-- **Orientation:** Godot's forward is **-Z**. The glTF exporter maps Blender **+Y** to Godot **-Z**, so model characters and directional props **facing +Y** in Blender (you see their back in Blender's Front view). A model facing Blender's Front view ends up facing backwards in Godot. The first art task confirms this with a test import and records the result here.
+- **Orientation:** Godot's forward is **-Z**. The glTF exporter (`export_yup=True`) maps Blender **+Y** to Godot **-Z**, so model characters and directional props **facing +Y** in Blender (you see their back in Blender's Front view). Confirmed in #66 with `multi_f.glb` in Godot 4.6.2 (barrel at `+Y` in Blender aims straight down `-Z` in Godot).
 - **Apply transforms** (Ctrl+A, all) before export. Unapplied scale is the top cause of wrong-sized collisions and stretched physics.
 - **Origin** at the base centre for props and characters (feet on the floor), pivot point for doors and hinged parts.
 - **Budgets** (triangles, texture size) are in `swarm/lanes/art.md`. Over budget = sent back.

@@ -9,7 +9,8 @@ const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
 ## Summed physics deltas land a hair above or below the exact time.
 const TIME_EPSILON := 0.0001
-const TRANSFORM_DIP := Vector3(0.0, -0.07, 0.04)
+## Small, because the viewmodel is drawn at about a third of its size, close to the camera.
+const TRANSFORM_DIP := Vector3(0.0, -0.025, 0.014)
 const TRANSFORM_PITCH_RAD := -0.35
 
 
@@ -27,15 +28,18 @@ var _cooldown: float = 0.0
 var _reload_left: float = 0.0
 var _switch_left: float = 0.0
 var _wheel_handled_frame: int = -1
-var _placeholder_rest: Vector3 = Vector3.ZERO
+var _viewmodel_rest: Vector3 = Vector3.ZERO
+var _barrel: Node3D
+var _barrel_rest: Vector3 = Vector3.ZERO
+## How far the barrel reaches either side of its pivot, in model space.
+var _barrel_half_m: float = 0.0
+var _muzzle_rest: Vector3 = Vector3.ZERO
 var _transform_tween: Tween
 ## The body holding the gun: the damage source, never hit by its own shots.
 var _holder: CollisionObject3D
 
-@onready var _placeholder: Node3D = get_node_or_null("%Placeholder") as Node3D
-@onready var _body: MeshInstance3D = get_node_or_null("%Body") as MeshInstance3D
-@onready var _barrel: MeshInstance3D = get_node_or_null("%Barrel") as MeshInstance3D
-@onready var _accent: MeshInstance3D = get_node_or_null("%Accent") as MeshInstance3D
+@onready var _viewmodel: Node3D = %Viewmodel
+@onready var _muzzle: Marker3D = %Muzzle
 
 
 func _ready() -> void:
@@ -43,8 +47,14 @@ func _ready() -> void:
 	while node != null and not node is CollisionObject3D:
 		node = node.get_parent()
 	_holder = node as CollisionObject3D
-	if _placeholder != null:
-		_placeholder_rest = _placeholder.position
+	_viewmodel_rest = _viewmodel.position
+	_muzzle_rest = _muzzle.position
+	# the model is loaded by now: children are ready before their parent
+	var barrel := _viewmodel.find_child("barrel", true, false) as MeshInstance3D
+	if barrel != null:
+		_barrel = barrel
+		_barrel_rest = barrel.position
+		_barrel_half_m = barrel.get_aabb().size.z * 0.5
 	for mode: WeaponMode in modes:
 		var ammo := Ammo.new()
 		ammo.in_mag = mode.mag_size()
@@ -281,51 +291,45 @@ func _scatter(aim: Basis, spread_deg: float) -> Vector3:
 	return aim * Vector3(sin(off) * cos(roll), sin(off) * sin(roll), -cos(off))
 
 
+## Until the transform animation exists, the barrel shows the mode: long for the rifle,
+## wide for the volley gun.
 func _update_visual(delay_s: float) -> void:
-	if _placeholder == null:
-		return
-	var body_scale := Vector3.ONE
 	var barrel_scale := Vector3.ONE
-	var accent_color := Color(0.95, 0.65, 0.05)
 	match _mode.id:
 		&"rifle":
-			body_scale = Vector3(1.0, 1.0, 1.35)
-			barrel_scale = Vector3(0.9, 0.9, 2.2)
-			accent_color = Color(0.22, 0.78, 0.92)
+			barrel_scale = Vector3(1.0, 1.0, 1.45)
 		&"volley":
-			body_scale = Vector3(1.35, 1.15, 1.1)
-			barrel_scale = Vector3(2.3, 1.6, 1.25)
-			accent_color = Color(0.92, 0.28, 0.16)
-	var accent_mat: StandardMaterial3D = null
-	if _accent != null:
-		accent_mat = _accent.get_surface_override_material(0) as StandardMaterial3D
+			barrel_scale = Vector3(1.9, 1.9, 1.0)
+	# the barrel grows forwards from its rear end, and the muzzle goes with the tip
+	var extension: float = _barrel_half_m * (barrel_scale.z - 1.0)
+	var barrel_position: Vector3 = _barrel_rest + Vector3(0.0, 0.0, -extension)
+	var muzzle_position: Vector3 = _muzzle_rest
+	if _barrel != null:
+		var to_gun: Transform3D = global_transform.affine_inverse() 				* (_barrel.get_parent() as Node3D).global_transform
+		muzzle_position += to_gun.basis * Vector3(0.0, 0.0, -2.0 * extension)
 
 	if _transform_tween != null and _transform_tween.is_valid():
 		_transform_tween.kill()
 	if delay_s <= 0.0:
-		_placeholder.position = _placeholder_rest
-		_placeholder.rotation = Vector3.ZERO
-		if _body != null:
-			_body.scale = body_scale
+		_viewmodel.position = _viewmodel_rest
+		_viewmodel.rotation = Vector3.ZERO
+		_muzzle.position = muzzle_position
 		if _barrel != null:
 			_barrel.scale = barrel_scale
-		if accent_mat != null:
-			accent_mat.albedo_color = accent_color
+			_barrel.position = barrel_position
 		return
 
 	var half: float = delay_s * 0.5
 	_transform_tween = create_tween()
 	_transform_tween.set_parallel(true)
-	_transform_tween.tween_property(_placeholder, "position", _placeholder_rest + TRANSFORM_DIP, half)
-	_transform_tween.tween_property(_placeholder, "rotation:x", TRANSFORM_PITCH_RAD, half)
-	_transform_tween.tween_property(_placeholder, "position", _placeholder_rest, half).set_delay(half)
-	_transform_tween.tween_property(_placeholder, "rotation:x", 0.0, half).set_delay(half)
-	if _body != null:
-		_transform_tween.tween_property(_body, "scale", body_scale, delay_s)
+	_transform_tween.tween_property(_viewmodel, "position", _viewmodel_rest + TRANSFORM_DIP, half)
+	_transform_tween.tween_property(_viewmodel, "rotation:x", TRANSFORM_PITCH_RAD, half)
+	_transform_tween.tween_property(_viewmodel, "position", _viewmodel_rest, half).set_delay(half)
+	_transform_tween.tween_property(_viewmodel, "rotation:x", 0.0, half).set_delay(half)
+	_transform_tween.tween_property(_muzzle, "position", muzzle_position, delay_s)
 	if _barrel != null:
 		_transform_tween.tween_property(_barrel, "scale", barrel_scale, delay_s)
-	if accent_mat != null:
-		_transform_tween.tween_property(accent_mat, "albedo_color", accent_color, delay_s)
+		_transform_tween.tween_property(_barrel, "position", barrel_position, delay_s)
 
 
 func _announce() -> void:
