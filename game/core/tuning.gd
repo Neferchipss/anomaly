@@ -101,3 +101,15 @@ extends Resource
 @export_range(0.1, 5.0, 0.05) var jackal_claw_attack_cooldown_s: float = 0.85
 ## Short forward step-in lunge speed during each active swipe.
 @export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
+
+@export_group("Arena")
+## Fraction of the current wave left alive that triggers the next wave (~20%).
+@export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
+## Seconds for an arena lock-in door slab to slide closed on entry.
+@export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
+## Seconds for an arena lock-in door slab to slide open when the arena clears.
+@export_range(0.05, 5.0, 0.05) var arena_door_open_s: float = 0.5
+## Move speed (m/s) for placeholder stand-in capsule enemies in arena demos.
+@export_range(0.5, 20.0, 0.1) var arena_standin_enemy_speed: float = 4.5
+## Starting health for placeholder stand-in capsule enemies in arena demos.
+@export_range(1.0, 500.0, 1.0) var arena_standin_enemy_health: float = 60.0

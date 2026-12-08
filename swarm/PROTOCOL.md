@@ -228,6 +228,8 @@ Laptops sleep, CLIs crash, quotas run out mid-task. Work must survive that.
 1. Removes the `agent:` label, sets `status:ready`, adds `resume`.
 2. Comments: `Released from <id> (offline since <time>). Branch task/<n>-<name> has the work so far.`
 
+**A task sent back for conflicts** (`resume`, a comment on its PR from `scripts/merge-pr.mjs`): check out its branch, `git merge origin/main`, resolve keeping both sides' intent, run the tests, push to the same PR, set `status:review`.
+
 **Taking over a `resume` task.** Check out the existing branch instead of starting fresh. Read the old status comment's plan and log, then post your own status comment (the newest one is the one the dashboard shows) and continue from the first unticked step. Remove `resume` once you've pushed.
 
 **The original worker comes back** and finds its task released: it does not push to that branch. It pushes any local work to `task/<n>-<name>-orphan-<id>`, mentions it in a comment on the issue, and picks a new task. The new owner decides whether anything there is worth taking.
@@ -256,7 +258,7 @@ The orchestrator writes `Depends on #9, #12` in a task's description when it nee
 Workers only claim tasks whose dependencies are all closed.
 
 ## Task size
-About one hour of agent work. The orchestrator splits anything bigger before marking it ready. Big tasks burn quota, collide with other lanes and fail review more often.
+60–90 min of agent work. The orchestrator splits anything bigger before marking it ready. Big tasks burn quota, collide with other lanes and fail review more often; tiny ones pay the fixed per-task cost (prompt, repo reading, proof, review) for little work.
 
 ## References first
 Anything the player sees or hears (lanes `feel`, `art`, `ui`, `enemies`, `levels`) starts from references: games that do it really well, broken down and matched in our style (`kb/guides/references.md`, NEFER's quality standard in `design/VISION.md`). Check `kb/references/INDEX.md` first; research only what isn't there; add your breakdown so the next task reuses it. Never commit third-party images, video or sound.
