@@ -21,6 +21,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 | Parry / melee | `game/player/abilities/parry.gd` (`Player/Abilities/Parry`) | RMB / RB. Window, late grace, front arc, melee fallback; numbers are `Tune.data.parry_*`, `melee_*` |
 | Parryable attacks | `game/combat/parryable_attack.gd`, `parryable_projectile.gd` | Contract `parryable`: attackers `arm()` with the cyan tell and call `strike(player)` instead of `apply_damage` (the Jackal Claw uses the bridge `Parry.intercept`: `is_parryable()` + `try_parry()`). Dev attackers and demo (`-- --autoplay`) in `game/combat/dev/` |
 | Health pickups, dev hazard | `game/pickups/health_*.tscn`, `game/player/dev/health_demo.tscn` | Demo takes `-- --autoplay` |
+| Weakpoint-kill health drops | `game/pickups/health_drops.gd` (`Player/HealthDrops`) | Listens to `enemy_killed`; `Tune.data.health_drop_*`. Drops are its children (world space) and are cleared on player death. Demo: `game/player/dev/health_drop_demo.tscn` |
 
 ## Planned structure
 | Thing | Where |

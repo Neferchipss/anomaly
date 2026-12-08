@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://player/look/aim_assist.gd" id="5_assist"]
 [ext_resource type="Script" path="res://player/look/vibration.gd" id="6_vibration"]
 [ext_resource type="Script" path="res://player/abilities/parry.gd" id="7_parry"]
+[ext_resource type="Script" path="res://pickups/health_drops.gd" id="8_drops"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -32,6 +33,9 @@ current = true
 script = ExtResource("3_health")
 
 [node name="Abilities" type="Node" parent="."]
+
+[node name="HealthDrops" type="Node" parent="."]
+script = ExtResource("8_drops")
 
 [node name="Look" type="Node" parent="."]
 script = ExtResource("4_look")

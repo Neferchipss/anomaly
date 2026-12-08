@@ -61,6 +61,10 @@ extends Resource
 @export_group("Pickups")
 @export_range(0.0, 1000.0, 1.0) var health_small_heal: float = 15.0
 @export_range(0.0, 1000.0, 1.0) var health_large_heal: float = 50.0
+## Chance that a weakpoint kill leaves a small health pickup.
+@export_range(0.0, 1.0, 0.05) var health_drop_weakpoint_chance: float = 0.35
+## How far under a killed enemy the floor is looked for; none found, no drop.
+@export_range(1.0, 200.0, 1.0) var health_drop_floor_search_m: float = 50.0
 
 @export_group("Dev")
 @export_range(0.0, 1000.0, 1.0) var dev_hazard_dps: float = 10.0
