@@ -30,7 +30,7 @@ Used by: #177, the Herald build tasks (`lane:art`, `lane:enemies`, `lane:feel`).
 
 ## What to avoid
 - **Total immunity** (Idol: blessed enemies take no damage). That makes the buffer the only legal target. Ours keeps weakpoints at 100% so aim is always a second answer (D).
-- **A buffer you have to hunt for.** The totem guide says it can make fights very hard; players also say the Arch-vile spawns out of sight and teleports a lot *(excerpt)*. The Herald walks, never teleports, and its cables lead to it.
+- **A buffer you have to hunt for.** The totem guide says it can make fights very hard; a [Steam player guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2056376398) says the Arch-vile spawns out of sight and teleports a lot *(excerpt)*. The Herald walks, never teleports, and its cables lead to it.
 - **A weakpoint that only works in melee** (Idol, Totem): ours is shootable.
 - **A quiet buff.** If damage is reduced and nothing says so, it reads as a bug. Different hit sound and different damage number.
 - **Stacking buffs:** one Herald alive at a time (D).

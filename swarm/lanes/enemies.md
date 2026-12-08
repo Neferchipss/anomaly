@@ -35,4 +35,4 @@ Once two enemies exist, the third should reuse the base: if it doesn't fit, say 
 - `damage`, `weakpoint` (with systems), `event-bus` and `tuning` (core), `spawn-point` and `navmesh` (with levels).
 
 ## Gotchas
-- _(add what you learn here, in the same PR)_
+- The camera sees only 34° above a level aim (68° vertical FOV). A flyer that must be on screen to attack needs horizontal distance ≥ 1.8 × (altitude − 1.7 m); see `kb/references/scrap-kite.md`.

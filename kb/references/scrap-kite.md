@@ -25,7 +25,7 @@ Gaps: the task also names Titanfall drones and Sekiro birds. The [Titanfall wiki
 ## What to avoid
 - **Evasive jinking.** Drones dash when shot at and the wiki notes this makes consistent damage harder. Our core is the lesson of Level 2 pistol aim and must be hittable on a controller: drift smoothly, stop dead to attack.
 - **Attacks without line of sight.** The Virtue attacks whether or not it can see you. We forbid off-screen attack starts.
-- **A flyer that never has to be answered or can't be waited out.** Virtues escalate (enrage after repeated attacks); we don't need that, the harpoon rhythm is enough.
+- **Escalating pressure.** Virtues enrage after repeated attacks; our flyer doesn't need that, a steady harpoon rhythm is enough.
 - **Death damage to the player** (Drone dive: 35). Our crash is the player's reward.
 - **Thin dark shapes against a busy background.** Rod frames and rags disappear at distance; the wing **panels** must be solid shapes.
 
