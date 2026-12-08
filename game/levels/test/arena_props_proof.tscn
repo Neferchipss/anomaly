@@ -1,0 +1,128 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://levels/test/arena_props_proof.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="2_shutter"]
+[ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="3_chute"]
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="4_comic"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
+sky_horizon_color = Color(0.851, 0.4039, 0.2627, 1)
+ground_bottom_color = Color(0.7569, 0.6745, 0.5686, 1)
+ground_horizon_color = Color(0.7569, 0.6745, 0.5686, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.84, 0.74, 0.66, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.4353, 0.451, 0.4627, 1)
+fog_sky_affect = 0.0
+fog_depth_begin = 40.0
+fog_depth_end = 180.0
+
+[sub_resource type="ShaderMaterial" id="mat_ground"]
+shader = ExtResource("4_comic")
+shader_parameter/albedo_color = Color(0.757, 0.675, 0.569, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.05
+
+[sub_resource type="ShaderMaterial" id="mat_wall"]
+shader = ExtResource("4_comic")
+shader_parameter/albedo_color = Color(0.56, 0.51, 0.44, 1)
+shader_parameter/roughness_value = 0.94
+shader_parameter/specular_strength = 0.08
+
+[sub_resource type="ShaderMaterial" id="mat_apron"]
+shader = ExtResource("4_comic")
+shader_parameter/albedo_color = Color(0.45, 0.43, 0.42, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.1
+
+[sub_resource type="StandardMaterial3D" id="mat_wreck"]
+albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
+roughness = 0.96
+
+[sub_resource type="BoxMesh" id="mesh_floor"]
+material = SubResource("mat_ground")
+size = Vector3(50, 1, 50)
+
+[sub_resource type="BoxMesh" id="mesh_apron"]
+material = SubResource("mat_apron")
+size = Vector3(11.5, 0.08, 4.6)
+
+[sub_resource type="BoxMesh" id="mesh_wall_wing"]
+material = SubResource("mat_wall")
+size = Vector3(3.4, 4.4, 0.75)
+
+[sub_resource type="BoxMesh" id="mesh_wall_center"]
+material = SubResource("mat_wall")
+size = Vector3(1.5, 4.4, 0.75)
+
+[sub_resource type="BoxMesh" id="mesh_wall_header"]
+material = SubResource("mat_wall")
+size = Vector3(11.6, 1.0, 0.8)
+
+[node name="ArenaPropsProof" type="Node3D"]
+script = ExtResource("1_ctrl")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 4, 14, 10)
+light_color = Color(1, 0.92, 0.82, 1)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_max_distance = 100.0
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("mesh_floor")
+
+[node name="Apron" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.5)
+mesh = SubResource("mesh_apron")
+
+[node name="BackdropWall" type="Node3D" parent="."]
+
+[node name="LeftWing" type="MeshInstance3D" parent="BackdropWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 2.2, -0.22)
+mesh = SubResource("mesh_wall_wing")
+
+[node name="CenterPier" type="MeshInstance3D" parent="BackdropWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 2.2, -0.22)
+mesh = SubResource("mesh_wall_center")
+
+[node name="RightWing" type="MeshInstance3D" parent="BackdropWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.2, -0.22)
+mesh = SubResource("mesh_wall_wing")
+
+[node name="TopHeader" type="MeshInstance3D" parent="BackdropWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.94, -0.22)
+mesh = SubResource("mesh_wall_header")
+
+[node name="WreckSilhouette" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -68)
+
+[node name="Spine" type="CSGBox3D" parent="WreckSilhouette"]
+transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -4, 18, 0)
+size = Vector3(7, 36, 6)
+material = SubResource("mat_wreck")
+
+[node name="Rib" type="CSGBox3D" parent="WreckSilhouette"]
+transform = Transform3D(0.866025, 0.5, 0, -0.5, 0.866025, 0, 0, 0, 1, 10, 13, 3)
+size = Vector3(4, 26, 4)
+material = SubResource("mat_wreck")
+
+[node name="BlastShutter" parent="." instance=ExtResource("2_shutter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, 0)
+
+[node name="SpawnChute" parent="." instance=ExtResource("3_chute")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 2.15, 0, 0.15)
