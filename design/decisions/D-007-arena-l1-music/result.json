@@ -1,0 +1,124 @@
+{
+  "counted_at": "2026-12-08T19:28:23.581Z",
+  "outcome": "winner",
+  "winner": "A",
+  "pass_score": 60,
+  "quorum": "degraded",
+  "tie_note": null,
+  "weights": {
+    "fit": 3,
+    "loop": 3,
+    "clean": 2,
+    "layers": 2,
+    "clarity": 0
+  },
+  "voters": [
+    {
+      "id": "nefer-voter-neon-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-neon-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-sonnet-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-sonnet-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-sonnet-3",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "A",
+      "score": 82,
+      "fit": 4.2,
+      "ballots": 5
+    },
+    {
+      "p": "C",
+      "score": 63.5,
+      "fit": 4,
+      "ballots": 5
+    },
+    {
+      "p": "B",
+      "score": 52,
+      "fit": 3.6,
+      "ballots": 5
+    }
+  ],
+  "matrix": {
+    "A": {
+      "nefer-voter-neon-1": 83,
+      "nefer-voter-neon-2": 90,
+      "nefer-voter-sonnet-1": 83,
+      "nefer-voter-sonnet-2": 73,
+      "nefer-voter-sonnet-3": 83
+    },
+    "B": {
+      "nefer-voter-neon-1": 50,
+      "nefer-voter-neon-2": 48,
+      "nefer-voter-sonnet-1": 53,
+      "nefer-voter-sonnet-2": 53,
+      "nefer-voter-sonnet-3": 57
+    },
+    "C": {
+      "nefer-voter-neon-1": 70,
+      "nefer-voter-neon-2": 75,
+      "nefer-voter-sonnet-1": 57,
+      "nefer-voter-sonnet-2": 57,
+      "nefer-voter-sonnet-3": 57
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "nefer-voter-neon-1-A-1",
+      "to": "A",
+      "change": "use ambience_2",
+      "by": "nefer-voter-neon-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-2-1",
+      "to": "A",
+      "change": "use ambience_2",
+      "by": "nefer-voter-neon-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-sonnet-1-1",
+      "to": "A",
+      "change": "use ambience_2 (jitter 2.3 ms, seam 0.83 dB, stretch 0.01%) instead of ambience_1, whose 4.7 ms jitter is near the limit",
+      "by": "nefer-voter-sonnet-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-sonnet-2-1",
+      "to": "A",
+      "change": "use ambience_2",
+      "by": "nefer-voter-sonnet-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-sonnet-3-1",
+      "to": "A",
+      "change": "use ambience_2 (jitter 2.3 ms, seam 0.83 dB, darker 401 Hz centroid) instead of ambience_1",
+      "by": "nefer-voter-sonnet-3",
+      "support": 1,
+      "passed": false
+    }
+  ],
+  "problems": []
+}
