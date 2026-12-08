@@ -1,0 +1,67 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://combat/dev/parry_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://combat/dev/parry_dummy.tscn" id="3_dummy"]
+[ext_resource type="PackedScene" path="res://combat/dev/parry_shooter.tscn" id="4_shooter"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.85, 0.4, 0.26, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.74, 0.68, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.757, 0.675, 0.569, 1)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+material = SubResource("ground")
+size = Vector3(40, 1, 40)
+
+[sub_resource type="LabelSettings" id="font"]
+font_size = 40
+font_color = Color(1, 0.96, 0.88, 1)
+outline_size = 10
+outline_color = Color(0.06, 0.05, 0.05, 1)
+
+[node name="ParryDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819, -0.369, 0.439, 0, 0.766, 0.643, -0.574, -0.527, 0.628, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("floor_mesh")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="ParryDummy" parent="." instance=ExtResource("3_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.4)
+
+[node name="ParryShooter" parent="." instance=ExtResource("4_shooter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, -9)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Caption" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 900.0
+offset_bottom = 100.0
+text = "Cyan = parry it  (RMB / RB)"
+label_settings = SubResource("font")
