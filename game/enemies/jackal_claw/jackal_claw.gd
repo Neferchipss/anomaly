@@ -1,19 +1,15 @@
 class_name JackalClaw
-extends CharacterBody3D
+extends "res://enemies/base/enemy_base.gd"
 ## Jackal Claw (fodder A, Level 1) — melee swarm rusher from council D-001 Proposal A.
+## Extends `EnemyBase` for shared `Damageable` + `Hurtbox` health, `AttackTokenPool` caps,
+## shared `ParryTell` electric cyan (`#36f0ff`) claw tells, stagger, and explosion knockback.
 ## Rushes slightly slower than player run speed, fans into a front half-ring in packs,
-## respects the global melee attack-token cap, and executes a parryable 2-swipe claw combo
-## with a ~0.5 s electric cyan (`#36f0ff`) tell on each swipe.
-## Distinct hot amber (`#ffb21f`) mask hitbox deals `weakpoint_multiplier` (×2.5) and
-## emits `Events.hit_landed(..., is_weakpoint=true)` + `Events.enemy_killed(self, by_weakpoint)`.
+## and executes a parryable 2-swipe claw combo with a ~0.5 s cyan tell on each swipe.
 
-const MeleeTokenPoolScript := preload("res://enemies/base/melee_token_pool.gd")
 const JackalClawVisualScript := preload("res://enemies/jackal_claw/jackal_claw_visual.gd")
-const WeakpointHitboxScript := preload("res://enemies/base/weakpoint_hitbox.gd")
 
 const GROUP_ENEMIES := &"enemies"
 const GROUP_JACKAL_CLAW := &"jackal_claw"
-const DEAD_BELOW := 0.001
 const NAV_REFRESH_S := 0.15
 const TELL_YAW_LOCK_TAIL_S := 0.12
 const PACK_COHESION_RANGE_M := 30.0
@@ -32,23 +28,15 @@ enum State {
 	DEAD,
 }
 
-signal damaged(amount: float, source: Node, is_weakpoint: bool)
-signal died(source: Node, by_weakpoint: bool)
 signal swipe_tell_started(swipe_index: int, duration_s: float)
 signal swipe_tell_ended(swipe_index: int, parried: bool)
 signal swipe_struck(swipe_index: int, hit_target: bool)
 signal parried(parrier: Node, stagger_s: float)
-signal stagger_ended()
 
 ## Optional explicit target node; if empty, auto-discovers `Player` in the active scene tree.
 @export var target_path: NodePath = NodePath("")
 ## Disables autonomous movement/attacking when false (useful for staged inspection).
 @export var ai_enabled: bool = true
-
-var max_health: float = 60.0
-var health: float = 60.0
-var is_dead: bool = false
-var is_staggered: bool = false
 
 var _state: State = State.CHASE
 var _state_timer: float = 0.0
@@ -59,71 +47,47 @@ var _current_swipe_index: int = 0
 var _swipe_hit_checked: bool = false
 var _target: Node3D
 var _last_slot_position: Vector3 = Vector3.ZERO
-var _knockback_velocity: Vector3 = Vector3.ZERO
+var _ai_velocity: Vector3 = Vector3.ZERO
 
 @onready var _nav_agent: NavigationAgent3D = %NavAgent
 @onready var _visual: JackalClawVisualScript = %VisualRoot as JackalClawVisualScript
-@onready var _mask_hitbox: WeakpointHitboxScript = %MaskHitbox as WeakpointHitboxScript
-@onready var _body_collider: CollisionShape3D = %BodyCollision
-@onready var _mask_collider: CollisionShape3D = %MaskCollision
 
 
 func _ready() -> void:
 	add_to_group(GROUP_ENEMIES)
 	add_to_group(GROUP_JACKAL_CLAW)
-	max_health = Tune.data.jackal_claw_max_health
-	health = max_health
+	if max_health <= 0.0:
+		max_health = Tune.data.jackal_claw_max_health
+	super._ready()
+	_setup_visual_components()
 	if not target_path.is_empty():
 		_target = get_node_or_null(target_path) as Node3D
 	if _target == null:
 		_target = _find_player_target()
 	_last_slot_position = global_position
-	Events.explosion.connect(_on_explosion)
-
-
-func _exit_tree() -> void:
-	MeleeTokenPoolScript.release_token(self)
-	if Events.explosion.is_connected(_on_explosion):
-		Events.explosion.disconnect(_on_explosion)
 
 
 func _physics_process(delta: float) -> void:
-	var tune := Tune.data
-	if not is_on_floor():
-		velocity.y -= tune.jackal_claw_gravity_mps2 * delta
-	elif velocity.y < 0.0:
-		velocity.y = 0.0
+	if not is_dead:
+		if _attack_cooldown > 0.0:
+			_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
+		if not is_instance_valid(_target):
+			_target = _find_player_target()
 
-	if is_dead:
-		velocity.x = move_toward(velocity.x, 0.0, tune.jackal_claw_accel_mps2 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, tune.jackal_claw_accel_mps2 * delta)
-		move_and_slide()
-		if _visual != null:
-			_visual.update_pose(delta, 0.0)
-		return
-
-	if _attack_cooldown > 0.0:
-		_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
-
-	if not is_instance_valid(_target):
-		_target = _find_player_target()
-
-	if ai_enabled:
-		_tick_state_machine(delta)
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, tune.jackal_claw_accel_mps2 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, tune.jackal_claw_accel_mps2 * delta)
-
-	if _knockback_velocity.length_squared() > 0.0001:
-		velocity += _knockback_velocity
-		_knockback_velocity = Vector3.ZERO
-
-	move_and_slide()
+	super._physics_process(delta)
 
 	if _visual != null:
-		var flat_speed: float = Vector2(velocity.x, velocity.z).length()
-		var speed_ratio: float = flat_speed / maxf(0.1, tune.jackal_claw_run_speed)
-		_visual.update_pose(delta, speed_ratio)
+		if is_dead:
+			_visual.update_pose(delta, 0.0)
+		else:
+			var flat_speed: float = Vector2(velocity.x, velocity.z).length()
+			var speed_ratio: float = flat_speed / maxf(0.1, Tune.data.jackal_claw_run_speed)
+			_visual.update_pose(delta, speed_ratio)
+
+
+## Effective maximum health, defaulting to `Tune.data.jackal_claw_max_health`.
+func get_effective_max_health() -> float:
+	return max_health if max_health > 0.0 else Tune.data.jackal_claw_max_health
 
 
 ## Assigns the pursuit/combat target explicitly (used by spawners, proof scenes, and tests).
@@ -162,79 +126,21 @@ func is_parryable() -> bool:
 
 
 ## Parryable hook: interrupts the current swipe combo, releases the melee token, and staggers
-## for `Tune.data.parry_stagger_s` (1.5 s) with extra weakpoint vulnerability.
+## for `Tune.data.parry_stagger_s` (1.5 s) with extra weakpoint vulnerability via `EnemyBase`.
 func try_parry(parrier: Node = null) -> bool:
 	if is_dead or not is_parryable():
 		return false
 	var interrupted_swipe: int = _current_swipe_index
 	var was_tell: bool = is_cyan_tell_active()
-	MeleeTokenPoolScript.release_token(self)
 	_current_swipe_index = 0
 	_swipe_hit_checked = false
-	_state = State.STAGGERED
-	is_staggered = true
-	_state_duration = Tune.data.parry_stagger_s
-	_state_timer = _state_duration
 	_attack_cooldown = Tune.data.jackal_claw_attack_cooldown_s
-	if _visual != null:
-		_visual.set_swipe_tell(false, interrupted_swipe, 0.0)
-		_visual.set_swipe_strike(false, interrupted_swipe, 0.0)
-		_visual.set_staggered(true)
+	var stagger_s: float = Tune.data.parry_stagger_s
+	apply_stagger(stagger_s, Tune.data.parry_weakpoint_mult)
 	if was_tell:
 		swipe_tell_ended.emit(interrupted_swipe, true)
-	parried.emit(parrier, _state_duration)
+	parried.emit(parrier, stagger_s)
 	return true
-
-
-## Computes damage that a hit of `amount` would deal, without modifying health.
-func damage_for(amount: float, is_weakpoint: bool = false) -> float:
-	if is_dead or amount <= 0.0:
-		return 0.0
-	var mult: float = 1.0
-	if is_weakpoint:
-		mult = Tune.data.weakpoint_multiplier
-		if is_staggered:
-			mult *= Tune.data.parry_weakpoint_mult
-	return minf(health, amount * mult)
-
-
-## Applies damage from a body hit (`is_weakpoint = false`) or mask weakpoint hit (`is_weakpoint = true`).
-## Emits `Events.hit_landed` with `is_weakpoint`, `damaged`, and on kill `died` + `Events.enemy_killed`.
-func apply_damage(
-	amount: float,
-	source: Node = null,
-	is_weakpoint: bool = false,
-	hit_point: Vector3 = Vector3.ZERO,
-	hit_normal: Vector3 = Vector3.UP,
-) -> float:
-	if is_dead or amount <= 0.0:
-		return 0.0
-	var dealt: float = damage_for(amount, is_weakpoint)
-	if dealt <= 0.0:
-		return 0.0
-	var resolved_point: Vector3 = hit_point
-	if resolved_point == Vector3.ZERO:
-		resolved_point = _mask_hitbox.global_position if (is_weakpoint and _mask_hitbox != null) else global_position + Vector3(0.0, 1.0, 0.0)
-
-	health = maxf(0.0, health - dealt)
-	if health < DEAD_BELOW:
-		health = 0.0
-
-	Events.hit_landed.emit(self, resolved_point, hit_normal, dealt, is_weakpoint, false)
-	damaged.emit(dealt, source, is_weakpoint)
-	if _visual != null:
-		_visual.trigger_hit_flash(is_weakpoint)
-
-	if health <= 0.0 and not is_dead:
-		_die(source, is_weakpoint)
-	return dealt
-
-
-## Applies an instant velocity impulse (e.g., from satchel explosions or Rage Burst).
-func apply_knockback(impulse: Vector3) -> void:
-	if is_dead:
-		return
-	_knockback_velocity += impulse
 
 
 ## Returns the world-space half-ring slot position assigned to this Claw around its target.
@@ -247,12 +153,80 @@ func get_ring_slot_position() -> Vector3:
 
 ## Forces the visual and state directly into a swipe tell for proof/inspection scenes.
 func start_combo_now() -> bool:
-	if is_dead or is_staggered:
+	if is_dead or is_staggered():
 		return false
-	if not MeleeTokenPoolScript.request_token(self):
+	if not request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera()):
 		return false
 	_enter_swipe_tell(1)
 	return true
+
+
+func _compute_ai_velocity(delta: float) -> Vector3:
+	if not ai_enabled:
+		_steer_horizontal(Vector3.ZERO, delta)
+		return _ai_velocity
+	_tick_state_machine(delta)
+	return _ai_velocity
+
+
+func _on_damaged(_amount: float, _source: Node, is_weakpoint: bool) -> void:
+	if _visual != null:
+		_visual.trigger_hit_flash(is_weakpoint)
+
+
+func _on_stagger_started(_duration_s: float, _extra_wp_mult: float) -> void:
+	_state = State.STAGGERED
+	_ai_velocity = Vector3.ZERO
+	_current_swipe_index = 0
+	_swipe_hit_checked = false
+	if _visual != null:
+		_visual.set_swipe_tell(false, 0, 0.0)
+		_visual.set_swipe_strike(false, 0, 0.0)
+		_visual.set_staggered(true)
+
+
+func _on_stagger_ended() -> void:
+	if not is_dead:
+		_state = State.CHASE
+	if _visual != null:
+		_visual.set_staggered(false)
+
+
+func _on_died(_source: Node, by_weakpoint: bool) -> void:
+	var was_tell: bool = is_cyan_tell_active()
+	var prev_swipe: int = _current_swipe_index
+	_current_swipe_index = 0
+	_state = State.DEAD
+	_ai_velocity = Vector3.ZERO
+	if _visual != null:
+		_visual.play_death(by_weakpoint)
+	if was_tell:
+		swipe_tell_ended.emit(prev_swipe, false)
+
+
+func _setup_visual_components() -> void:
+	if _visual == null:
+		return
+	if body_meshes.is_empty():
+		body_meshes.assign(_visual.get_body_meshes())
+
+	var right_anchor: Node3D = _visual.get_right_claw_tell_anchor()
+	if right_anchor != null:
+		var tell_right := ParryTellScript.new()
+		tell_right.name = "RightClawParryTell"
+		tell_right.glint_size_m = 0.72
+		tell_right.target_meshes.assign(_visual.get_right_claw_meshes())
+		right_anchor.add_child(tell_right)
+		register_parry_tell(tell_right)
+
+	var left_anchor: Node3D = _visual.get_left_claw_tell_anchor()
+	if left_anchor != null:
+		var tell_left := ParryTellScript.new()
+		tell_left.name = "LeftClawParryTell"
+		tell_left.glint_size_m = 0.72
+		tell_left.target_meshes.assign(_visual.get_left_claw_meshes())
+		left_anchor.add_child(tell_left)
+		register_parry_tell(tell_left)
 
 
 func _tick_state_machine(delta: float) -> void:
@@ -272,9 +246,9 @@ func _tick_state_machine(delta: float) -> void:
 		State.RECOVERY:
 			_tick_recovery(delta)
 		State.STAGGERED:
-			_tick_staggered(delta)
+			_steer_horizontal(Vector3.ZERO, delta)
 		State.DEAD:
-			pass
+			_steer_horizontal(Vector3.ZERO, delta)
 
 
 func _tick_chase(delta: float) -> void:
@@ -287,12 +261,11 @@ func _tick_chase(delta: float) -> void:
 	var flat_to_target := Vector3(to_target.x, 0.0, to_target.z)
 	var dist_to_target: float = flat_to_target.length()
 
-	# Check whether we can initiate the 2-swipe combo (range + cooldown + on-screen + melee token).
+	# Check whether we can initiate the 2-swipe combo (range + cooldown + on-screen + shared melee token).
 	if (
 		_attack_cooldown <= 0.0
 		and dist_to_target <= tune.jackal_claw_attack_range_m
-		and _is_allowed_to_start_attack()
-		and MeleeTokenPoolScript.request_token(self)
+		and request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera())
 	):
 		_enter_swipe_tell(1)
 		return
@@ -328,6 +301,7 @@ func _enter_swipe_tell(swipe_index: int) -> void:
 	_swipe_hit_checked = false
 	_state_duration = Tune.data.jackal_claw_swipe_tell_s
 	_state_timer = _state_duration
+	start_parry_tell(_state_duration, swipe_index - 1)
 	if _visual != null:
 		_visual.set_swipe_tell(true, swipe_index, 0.0)
 	swipe_tell_started.emit(swipe_index, _state_duration)
@@ -351,6 +325,7 @@ func _tick_swipe_tell(delta: float, swipe_index: int, next_state: State) -> void
 		_visual.set_swipe_tell(true, swipe_index, progress)
 
 	if _state_timer <= 0.0:
+		stop_parry_tell()
 		swipe_tell_ended.emit(swipe_index, false)
 		_state = next_state
 		_state_duration = Tune.data.jackal_claw_swipe_active_s
@@ -385,7 +360,7 @@ func _tick_swipe_active(delta: float, swipe_index: int, next_state: State) -> vo
 			_state_duration = tune.jackal_claw_combo_gap_s
 			_state_timer = _state_duration
 		else:
-			MeleeTokenPoolScript.release_token(self)
+			release_attack_token()
 			_current_swipe_index = 0
 			_state_duration = tune.jackal_claw_recovery_s
 			_state_timer = _state_duration
@@ -422,17 +397,6 @@ func _tick_recovery(delta: float) -> void:
 		_state = State.CHASE
 
 
-func _tick_staggered(delta: float) -> void:
-	_steer_horizontal(Vector3.ZERO, delta)
-	_state_timer -= delta
-	if _state_timer <= 0.0:
-		is_staggered = false
-		_state = State.CHASE
-		if _visual != null:
-			_visual.set_staggered(false)
-		stagger_ended.emit()
-
-
 func _try_hit_target() -> bool:
 	if not is_instance_valid(_target):
 		return false
@@ -449,26 +413,6 @@ func _try_hit_target() -> bool:
 		_target.call(&"apply_damage", tune.jackal_claw_swipe_damage, self)
 		return true
 	return false
-
-
-func _die(source: Node, by_weakpoint: bool) -> void:
-	is_dead = true
-	is_staggered = false
-	var was_tell: bool = is_cyan_tell_active()
-	var prev_swipe: int = _current_swipe_index
-	_current_swipe_index = 0
-	_state = State.DEAD
-	MeleeTokenPoolScript.release_token(self)
-	if _body_collider != null:
-		_body_collider.set_deferred(&"disabled", true)
-	if _mask_collider != null:
-		_mask_collider.set_deferred(&"disabled", true)
-	if _visual != null:
-		_visual.play_death(by_weakpoint)
-	if was_tell:
-		swipe_tell_ended.emit(prev_swipe, false)
-	died.emit(source, by_weakpoint)
-	Events.enemy_killed.emit(self, by_weakpoint)
 
 
 func _compute_half_ring_slot() -> Vector3:
@@ -601,13 +545,6 @@ func _resolve_navigation_waypoint(goal: Vector3, delta: float) -> Vector3:
 	return _nav_agent.get_next_path_position()
 
 
-func _is_allowed_to_start_attack() -> bool:
-	var cam: Camera3D = _get_target_camera()
-	if cam == null or not cam.current:
-		return true
-	return cam.is_position_in_frustum(global_position + Vector3(0.0, 1.0, 0.0))
-
-
 func _get_target_camera() -> Camera3D:
 	if not is_instance_valid(_target):
 		return null
@@ -616,10 +553,9 @@ func _get_target_camera() -> Camera3D:
 
 func _steer_horizontal(desired_vel: Vector3, delta: float) -> void:
 	var accel: float = Tune.data.jackal_claw_accel_mps2 * delta
-	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var flat := Vector3(_ai_velocity.x, 0.0, _ai_velocity.z)
 	flat = flat.move_toward(Vector3(desired_vel.x, 0.0, desired_vel.z), accel)
-	velocity.x = flat.x
-	velocity.z = flat.z
+	_ai_velocity = Vector3(flat.x, 0.0, flat.z)
 
 
 func _face_direction(flat_dir: Vector3, delta: float) -> void:
@@ -642,18 +578,6 @@ func _find_player_target() -> Node3D:
 		if found is Node3D:
 			return found as Node3D
 	return null
-
-
-func _on_explosion(origin: Vector3, radius: float, force: float, _source: Node) -> void:
-	if is_dead or radius <= 0.0:
-		return
-	var offset: Vector3 = global_position - origin
-	var dist: float = offset.length()
-	if dist >= radius:
-		return
-	var falloff: float = 1.0 - (dist / radius)
-	var dir: Vector3 = offset.normalized() if dist > 0.01 else Vector3.UP
-	apply_knockback((dir + Vector3(0.0, 0.4, 0.0)).normalized() * (force * falloff))
 
 
 static func _sort_pack_entry(a: Dictionary, b: Dictionary) -> bool:

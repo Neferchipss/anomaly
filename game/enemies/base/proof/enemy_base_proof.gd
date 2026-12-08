@@ -205,6 +205,17 @@ func _spawn_mannequin(
 	body_col.position = Vector3(0.0, 0.95, 0.0)
 	enemy.add_child(body_col)
 
+	var body_hurtbox := Area3D.new()
+	body_hurtbox.name = "BodyHurtbox"
+	body_hurtbox.collision_layer = 4
+	body_hurtbox.collision_mask = 0
+	body_hurtbox.set_script(load("res://combat/hurtbox.gd"))
+	var body_hb_col := CollisionShape3D.new()
+	body_hb_col.shape = capsule
+	body_hb_col.position = Vector3(0.0, 0.95, 0.0)
+	body_hurtbox.add_child(body_hb_col)
+	enemy.add_child(body_hurtbox)
+
 	var visual := Node3D.new()
 	visual.name = "Visual"
 	enemy.add_child(visual)
@@ -275,7 +286,7 @@ func _spawn_mannequin(
 	visual.add_child(head_base)
 	body_meshes.append(head_base)
 
-	var weakpoint := EnemyWeakpoint.new()
+	var weakpoint: EnemyWeakpoint = EnemyWeakpoint.create_area()
 	weakpoint.name = "MaskWeakpoint"
 	weakpoint.weakpoint_id = &"mask"
 	weakpoint.position = Vector3(0.0, 1.85, -0.22)

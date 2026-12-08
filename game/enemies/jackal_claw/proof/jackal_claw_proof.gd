@@ -7,17 +7,20 @@ extends Node3D
 
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const ClawVisualScript := preload("res://enemies/jackal_claw/jackal_claw_visual.gd")
-const MeleeTokenPoolScript := preload("res://enemies/base/melee_token_pool.gd")
+const AttackTokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
 
 @onready var _player_anchor: Node3D = %PlayerAnchor
 @onready var _pack_root: Node3D = %LivePack
 @onready var _showcase_root: Node3D = %ShowcaseLineup
 
+var _token_pool: AttackTokenPoolScript
 var _showcase_visuals: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	MeleeTokenPoolScript.clear_all()
+	_token_pool = AttackTokenPoolScript.new()
+	_token_pool.name = "AttackTokenPool"
+	add_child(_token_pool)
 	_spawn_live_pack()
 	_spawn_showcase_lineup()
 
@@ -41,6 +44,7 @@ func _spawn_live_pack() -> void:
 		claw.name = "PackClaw_%d" % (i + 1)
 		claw.position = Vector3(offsets_x[i], 0.0, -2.0)
 		_pack_root.add_child(claw)
+		claw.call(&"set_attack_token_pool", _token_pool)
 		claw.call(&"set_target", _player_anchor)
 
 
@@ -59,9 +63,11 @@ func _spawn_showcase_lineup() -> void:
 		_showcase_root.add_child(claw)
 		# Keep showcase Claws completely isolated from Area A's live pack queries.
 		claw.remove_from_group(&"jackal_claw")
+		var swipe_idx: int = int(cfg["swipe"])
+		if swipe_idx > 0:
+			claw.call(&"start_parry_tell", INF, swipe_idx - 1)
 		var visual: ClawVisualScript = claw.get_node_or_null(^"VisualRoot") as ClawVisualScript
 		if visual != null:
-			var swipe_idx: int = int(cfg["swipe"])
 			if swipe_idx > 0:
 				visual.set_swipe_tell(true, swipe_idx, 0.85)
 			visual.update_pose(0.016, 0.0)
