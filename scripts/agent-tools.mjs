@@ -78,10 +78,11 @@ function findStrayGodotSidecars() {
     : run('git', ['rev-parse', '-q', '--verify', 'main'], { allowFail: true })
       ? 'main'
       : null;
+  const mainFiles = baseRef ? new Set(gitLines('ls-tree', '-r', '--name-only', baseRef)) : new Set();
   const added = new Set([
     ...(baseRef ? gitLines('diff', '--name-only', '--no-renames', '--diff-filter=A', `${baseRef}...HEAD`) : []),
-    ...gitLines('diff', '--cached', '--name-only', '--no-renames', '--diff-filter=A'),
-    ...untracked.filter((f) => !GODOT_SIDECAR_RE.test(f)),
+    ...gitLines('diff', '--cached', '--name-only', '--no-renames', '--diff-filter=A').filter((f) => !mainFiles.has(f)),
+    ...untracked.filter((f) => !GODOT_SIDECAR_RE.test(f) && !mainFiles.has(f)),
   ]);
   return untrackedSidecars.filter((f) => !added.has(f.replace(GODOT_SIDECAR_RE, '')));
 }
@@ -96,7 +97,9 @@ function checkpoint(msg) {
   ensureBranch();
   const unmerged = listUnmerged();
   if (unmerged.length) {
-    const unresolved = unmerged.filter(hasConflictMarkers);
+    const auto = resolveSidecarConflicts(unmerged);
+    if (auto.length) console.log(`Kept origin/main for conflicting Godot sidecar(s): ${auto.join(', ')}`);
+    const unresolved = listUnmerged().filter(hasConflictMarkers);
     if (unresolved.length) die(`conflict markers still present in: ${unresolved.join(', ')}`);
   }
   const stray = findStrayGodotSidecars();
