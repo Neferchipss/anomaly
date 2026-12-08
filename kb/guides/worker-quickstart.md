@@ -40,6 +40,7 @@ Don't fake it. Add `outcome:infeasible` + `status:blocked` and write **Infeasibl
 
 ## If the orchestrator sends it back
 Fix exactly what the review asks, push to the same branch, reply on the review. Don't start a new PR.
+If the task has `resume` or branch conflicts, run `node scripts/agent-tools.mjs sync` first (keeps `origin/main`'s `*.uid`/`*.import` automatically; if code conflicts are listed, remove the conflict markers and run `sync` a second time to finish the merge). `checkpoint` and `submit` automatically skip untracked `*.uid`/`*.import` files whose source file your branch did not add.
 
 ## Never
 Push to `main`. Merge anything. Commit tokens, keys or `.env` files. Edit another worker's status comment or heartbeat.
