@@ -4,7 +4,7 @@ Everything in the game that the swarm did not make itself. Added in the same PR 
 
 | Asset | Used in | Author | Licence | Source |
 |---|---|---|---|---|
-| _(none yet)_ | | | | |
+| Grapple launch, flight loop, and arrival SFX (`grapple_sfx_synth.gd`) | `game/vfx/grapple/grapple_fx.tscn` (#243) | Swarm (`fury-gemini`, procedural GDScript DSP) | Original / MIT (project licence) | Generated procedurally in `game/audio/grapple/grapple_sfx_synth.gd` (22.05 kHz 16-bit PCM `AudioStreamWAV`) |
 
 ## Tools
 Made with Godot Engine (MIT), Blender (GPL), and AI agents (Claude, Gemini).

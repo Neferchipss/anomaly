@@ -377,6 +377,34 @@ func test_chain_retrigger_and_exit_tree_cleanup() -> void:
 	_cleanup_node(cam)
 
 
+func test_external_camera_fov_overwrite_does_not_drift() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var cam := Camera3D.new()
+	cam.fov = 68.0
+	tree.root.add_child(cam)
+
+	var fx: GrappleFxScript = _spawn_fx()
+	if fx == null:
+		_cleanup_node(cam)
+		return
+	fx.target_camera = cam
+	await tree.process_frame
+
+	Events.grapple_started.emit(null)
+	_step_fx(fx, float(Tune.data.grapple_fx_fade_in_s) + 0.05)
+
+	# Simulate Pause Menu / external rig resetting camera FOV mid-grapple.
+	cam.fov = 75.0
+	Events.grapple_ended.emit()
+	_step_fx(fx, 0.20)
+
+	if absf(cam.fov - 75.0) > 0.01:
+		fail("external camera FOV overwrite drifted after grapple_ended (expected 75.0, got %s)" % str(cam.fov))
+
+	_cleanup_node(fx)
+	_cleanup_node(cam)
+
+
 func test_proof_scene_loads_and_drives_via_events() -> void:
 	var packed: Resource = load(GRAPPLE_PROOF_SCENE_PATH)
 	if not (packed is PackedScene):

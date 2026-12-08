@@ -45,6 +45,7 @@ var _loop_fade_progress: float = 0.0
 
 var _bound_camera: Camera3D = null
 var _applied_fov_offset_deg: float = 0.0
+var _last_written_camera_fov: float = -1.0
 var _resolved_audio_bus: StringName = &"Master"
 
 @onready var _root: Control = %Root
@@ -275,24 +276,33 @@ func _sync_bound_camera() -> Camera3D:
 		_restore_camera(_bound_camera)
 		_bound_camera = resolved
 		_applied_fov_offset_deg = 0.0
+		_last_written_camera_fov = -1.0
 	return _bound_camera
 
 
 func _restore_camera(cam: Camera3D) -> void:
 	if is_instance_valid(cam) and not is_zero_approx(_applied_fov_offset_deg):
-		cam.fov -= _applied_fov_offset_deg
+		if _last_written_camera_fov < 0.0 or absf(cam.fov - _last_written_camera_fov) <= 0.01:
+			cam.fov -= _applied_fov_offset_deg
 	_applied_fov_offset_deg = 0.0
+	_last_written_camera_fov = -1.0
 
 
 func _apply_camera_fov() -> void:
 	if not is_instance_valid(_bound_camera):
 		_applied_fov_offset_deg = 0.0
+		_last_written_camera_fov = -1.0
 		return
+	var base_fov: float = _bound_camera.fov
 	if not is_zero_approx(_applied_fov_offset_deg):
-		_bound_camera.fov -= _applied_fov_offset_deg
+		# Only subtract our previous offset if no external caller (e.g., options slider) overwrote cam.fov.
+		if _last_written_camera_fov < 0.0 or absf(base_fov - _last_written_camera_fov) <= 0.01:
+			base_fov -= _applied_fov_offset_deg
 	_applied_fov_offset_deg = _fov_offset_deg
-	if not is_zero_approx(_applied_fov_offset_deg):
-		_bound_camera.fov += _applied_fov_offset_deg
+	var next_fov: float = base_fov + _applied_fov_offset_deg
+	if not is_equal_approx(_bound_camera.fov, next_fov):
+		_bound_camera.fov = next_fov
+	_last_written_camera_fov = _bound_camera.fov if not is_zero_approx(_applied_fov_offset_deg) else -1.0
 
 
 func _update_focus_uv(dt: float) -> void:

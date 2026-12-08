@@ -74,6 +74,12 @@ func _exit_tree() -> void:
 	Engine.time_scale = _saved_time_scale
 
 
+func _physics_process(_delta: float) -> void:
+	if _autoplay and not _warmup_done:
+		return
+	_poll_manual_input()
+
+
 func _process(delta: float) -> void:
 	if _autoplay and not _warmup_done:
 		_warmup_frames_left -= 1
@@ -81,8 +87,6 @@ func _process(delta: float) -> void:
 			_begin_autoplay_sequence()
 		_update_status_badge()
 		return
-
-	_poll_manual_input()
 
 	if _running_sequence:
 		_step_sequence(delta)
@@ -129,6 +133,16 @@ func _setup_initial_pose() -> void:
 	_reset_pose()
 
 
+func _get_active_camera() -> Camera3D:
+	if is_inside_tree():
+		var vp: Viewport = get_viewport()
+		if vp != null:
+			var cam: Camera3D = vp.get_camera_3d()
+			if cam != null:
+				return cam
+	return _camera
+
+
 func _reset_pose() -> void:
 	if _grapple_emitted and not _end_emitted:
 		Events.grapple_ended.emit()
@@ -138,10 +152,11 @@ func _reset_pose() -> void:
 	_grapple_end_sim_t = -1.0
 	_sim_t = 0.0
 
-	if _camera != null:
-		_camera.fov = Tune.data.player_fov_deg if Tune.data != null else 68.0
-		_camera.global_position = START_POS
-		_camera.look_at(_get_anchor_pos(), Vector3.UP)
+	var cam: Camera3D = _get_active_camera()
+	if cam != null:
+		cam.fov = Tune.data.player_fov_deg if Tune.data != null else 68.0
+		cam.global_position = START_POS
+		cam.look_at(_get_anchor_pos(), Vector3.UP)
 
 	if _target_point != null and _target_point.has_method(&"set_highlighted"):
 		_target_point.call(&"set_highlighted", true)
@@ -180,14 +195,16 @@ func _just_triggered(action: StringName) -> bool:
 
 func _step_sequence(delta: float) -> void:
 	_sim_t += delta
+	var cam: Camera3D = _get_active_camera()
 	var anchor_pos: Vector3 = _get_anchor_pos()
 	var arrival_pos: Vector3 = anchor_pos + ARRIVAL_OFFSET
 	var pull_end_t: float = PHASE_IDLE_S + PHASE_PULL_S
 	var total_t: float = pull_end_t + PHASE_GLIDE_S
 
 	if _sim_t < PHASE_IDLE_S:
-		_camera.global_position = START_POS
-		_camera.look_at(anchor_pos, Vector3.UP)
+		if cam != null:
+			cam.global_position = START_POS
+			cam.look_at(anchor_pos, Vector3.UP)
 		_set_tether_visible(false)
 		return
 
@@ -199,9 +216,10 @@ func _step_sequence(delta: float) -> void:
 		var eased: float = u * u * (3.0 - 2.0 * u)
 		var arc_y: float = sin(u * PI) * ARC_HEIGHT_M
 		var pos: Vector3 = START_POS.lerp(arrival_pos, eased) + Vector3(0.0, arc_y, 0.0)
-		_camera.global_position = pos
-		var look_target: Vector3 = anchor_pos.lerp(anchor_pos + Vector3(0.0, 0.4, -7.0), eased * 0.45)
-		_camera.look_at(look_target, Vector3.UP)
+		if cam != null:
+			cam.global_position = pos
+			var look_target: Vector3 = anchor_pos.lerp(anchor_pos + Vector3(0.0, 0.4, -7.0), eased * 0.45)
+			cam.look_at(look_target, Vector3.UP)
 		_update_tether_transform(anchor_pos)
 		return
 
@@ -212,8 +230,9 @@ func _step_sequence(delta: float) -> void:
 	var glide_ease: float = 1.0 - pow(1.0 - g, 2.0)
 	var glide_pos: Vector3 = arrival_pos + GLIDE_END_OFFSET * glide_ease
 	glide_pos.y += sin(g * PI) * 0.45
-	_camera.global_position = glide_pos
-	_camera.look_at(anchor_pos + Vector3(0.0, -0.4, -11.0), Vector3.UP)
+	if cam != null:
+		cam.global_position = glide_pos
+		cam.look_at(anchor_pos + Vector3(0.0, -0.4, -11.0), Vector3.UP)
 	_set_tether_visible(false)
 
 	if _sim_t >= total_t:
@@ -249,8 +268,8 @@ func _build_stub_tether() -> void:
 	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	core_mat.albedo_color = COLOR_GRAPPLE
 	var core_mesh := CylinderMesh.new()
-	core_mesh.top_radius = 0.028
-	core_mesh.bottom_radius = 0.028
+	core_mesh.top_radius = 0.019
+	core_mesh.bottom_radius = 0.019
 	core_mesh.height = 1.0
 	core_mesh.radial_segments = 8
 	_tether_core = MeshInstance3D.new()
@@ -264,8 +283,8 @@ func _build_stub_tether() -> void:
 	ink_mat.cull_mode = BaseMaterial3D.CULL_FRONT
 	ink_mat.albedo_color = COLOR_INK
 	var ink_mesh := CylinderMesh.new()
-	ink_mesh.top_radius = 0.048
-	ink_mesh.bottom_radius = 0.048
+	ink_mesh.top_radius = 0.034
+	ink_mesh.bottom_radius = 0.034
 	ink_mesh.height = 1.0
 	ink_mesh.radial_segments = 8
 	_tether_ink = MeshInstance3D.new()
@@ -282,14 +301,15 @@ func _set_tether_visible(show: bool) -> void:
 
 
 func _update_tether_transform(anchor_pos: Vector3) -> void:
-	if _tether_root == null or _camera == null:
+	var cam: Camera3D = _get_active_camera()
+	if _tether_root == null or cam == null:
 		return
 	# Anchor the near end just below-right of the camera lens so it reads like a first-person winch cable.
 	var near_pos: Vector3 = (
-		_camera.global_position
-		+ _camera.global_basis.x * 0.38
-		- _camera.global_basis.y * 0.34
-		- _camera.global_basis.z * 0.55
+		cam.global_position
+		+ cam.global_basis.x * 0.38
+		- cam.global_basis.y * 0.34
+		- cam.global_basis.z * 0.55
 	)
 	var vec: Vector3 = anchor_pos - near_pos
 	var dist: float = vec.length()
@@ -319,7 +339,8 @@ func _update_status_badge() -> void:
 			if _end_emitted:
 				state_text = "CLEAR  (ARRIVAL SFX DONE)"
 	var speed_tag: String = "1.0x" if is_equal_approx(_slowmo, 1.0) else "%.2fx SLOW-MO" % _slowmo
-	var fov_val: float = _camera.fov if _camera != null else 68.0
+	var cam: Camera3D = _get_active_camera()
+	var fov_val: float = cam.fov if cam != null else 68.0
 	_status_label.text = "GRAPPLE FX [%s]  |  %s\nLINES: %.2f   FOV: %.1f deg   SFX: launch=%d arrival=%d" % [
 		speed_tag,
 		state_text,
