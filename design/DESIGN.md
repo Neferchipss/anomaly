@@ -170,7 +170,7 @@ Story beats: _(NEFER)_.
 From slides 5–6: segmented Rage bar, damage numbers on hits (see Mechanics), weapon/mode + ammo panel, health in 4 segments, satchel count, contextual button prompts (grapple point, Rage ready). Menus: main, pause, options (sensitivity, FOV, key rebinding, audio, graphics), level select, death/restart.
 
 ## Look and sound
-See `kb/art-bible.md` for visuals: FMF2-like comic-book rendering, desktop renderer (Forward+). Audio: **metal** (NEFER): heavy riffs that rise with combat intensity (layers added per wave, peak in Rage), sparse ambience during traversal. **Music is made with AI tools** (NEFER); every track keeps its prompt recipe and the tool's licence terms must allow use in the game (`swarm/lanes/feel.md`). Sound effects: chunky and loud, weakpoint hits and parries have their own unmistakable sounds.
+See `kb/art-bible.md` for visuals: FMF2-like comic-book rendering, desktop renderer (Forward+). Audio: **metal** (NEFER): heavy riffs that rise with combat intensity (layers added per wave, peak in Rage), sparse ambience during traversal. **Music is made with Suno** (NEFER, 2026-12-08): agents build the adaptive layer system and write the Suno prompts (`game/audio/music/SUNO-PROMPTS.md`); NEFER generates the tracks and stems in Suno and adds them. Every track keeps its prompt recipe, and the licence terms must allow use in the game (Suno's paid plans grant commercial use; free-plan songs don't) (`swarm/lanes/feel.md`). Sound effects: chunky and loud, weakpoint hits and parries have their own unmistakable sounds.
 
 ## Scope
 | Must have | Should have | Could have | Won't have |

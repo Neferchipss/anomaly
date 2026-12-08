@@ -74,10 +74,12 @@ func _shoot_near_and_far() -> void:
 		tag.text = "%d m\n-%.1f" % [roundi(Vector2(at.x, at.z).length()), _hits[0] if not _hits.is_empty() else 0.0]
 		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		tag.fixed_size = true
+		tag.no_depth_test = true
+		tag.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		tag.pixel_size = 0.0012
 		tag.font_size = 40
 		tag.outline_size = 12
-		tag.position = at + Vector3(0, 3.0, 0)
+		tag.position = at + Vector3(0, 2.75, 0)
 		add_child(tag)
 	Tune.data.rifle_spread_deg = spread
 

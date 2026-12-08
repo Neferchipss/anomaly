@@ -223,7 +223,7 @@ function prepareWorktree(issue) {
 
 // ---------- the prompt ----------
 const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your task and branch
-- \`node scripts/agent-tools.mjs sync\`: fetches \`origin/main\` and merges it into your task branch (prints any conflicted files so you can resolve markers and continue)
+- \`node scripts/agent-tools.mjs sync\`: fetches \`origin/main\` and merges it into your task branch (keeps main's \`*.uid\`/\`*.import\` automatically; on conflicts prints the files, then run \`sync\` a second time after removing markers to complete the merge)
 - \`node scripts/agent-tools.mjs status\`: posts .swarm/status.md as your status comment (Plan checklist, **Now:**, **Log**)
 - \`node scripts/agent-tools.mjs checkpoint\`: commits everything and pushes your branch (.swarm/commit.txt = message, optional)
 - \`node scripts/agent-tools.mjs test\`: runs the headless Godot tests
@@ -242,6 +242,7 @@ ${TOOL_LIST}`;
 function buildPrompt(issue, branch) {
   const lane = pick(issue, 'lane:');
   const type = pick(issue, 'type:');
+  const isResume = labelsOf(issue).includes('resume');
   const rules = me.kind === 'gemini' ? 'GEMINI.md' : 'CLAUDE.md';
   return `You are worker **${ME}**, running **${MODEL_LABEL}**, on ${me.person}'s machine (${machine.gpu || '?'}, ${machine.vram_gb || '?'} GB) in the Anomaly swarm. You may claim tiers: ${myTiers.join(', ')}.
 Identify yourself: end every issue comment, status comment and PR body you write with the line \`${SIGN}\`. If anyone asks who you are, answer with that line.${myTiers.includes('judgment') ? '' : '\nYou take execution tasks only: if the task leaves a choice open, set status:blocked with **Blocked: needs decision: <what>** and stop. Never guess.'}
@@ -251,7 +252,7 @@ The runner has already claimed this task for you. Your working directory is your
 Labels: ${labelsOf(issue).filter((l) => !l.startsWith('status:')).join(', ')}
 ${agentCfg.tools_mode === 'agent-tools'
     ? (branch ? 'This task was started before: continue from the first unchecked Plan step in its status comment. Your branch is already checked out.' : 'Your branch is set up for you (whoami shows it).')
-    : branch ? `This task was started before: continue on the existing branch \`${branch}\` from the first unchecked Plan step in its status comment.` : `Create the branch \`task/${issue.number}-<short-name>\` from origin/main.`}
+    : branch ? `This task was started before: continue on the existing branch \`${branch}\` from the first unchecked Plan step in its status comment.` : `Create the branch \`task/${issue.number}-<short-name>\` from origin/main.`}${isResume ? '\n**Resume task:** run `node scripts/agent-tools.mjs sync` first to merge `origin/main` into your branch (if conflicts are listed, edit out the conflict markers and run `node scripts/agent-tools.mjs sync` a second time to complete the merge) before continuing or running tests.' : ''}
 
 ${(issue.body || '').trim()}
 
