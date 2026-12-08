@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/test/grapple_point_compare.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="2_grapple"]
+
+[node name="GrapplePointCompare" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="UnhighlightedPoint" parent="." instance=ExtResource("2_grapple")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0, 0)
+
+[node name="HighlightedPoint" parent="." instance=ExtResource("2_grapple")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, 0)
