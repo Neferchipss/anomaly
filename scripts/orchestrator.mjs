@@ -51,7 +51,9 @@ function snapshot() {
   const hb = issues.find((i) => names(i).includes('swarm:heartbeat'));
   const work = issues.filter((i) => i !== hb); // heartbeats change every 5 min: not a reason to wake
   const ready = work.filter((i) => names(i).includes('status:ready')).length;
-  const key = (x) => `${x.number}:${x.updatedAt}:${(x.labels || []).map((l) => l.name).sort().join(',')}${x.reviewDecision || ''}`;
+  // what wakes a cycle: label/status changes, new or closed items, and comments only on to:orchestrator issues.
+  // Plain updatedAt would wake it on every worker status comment (NEFER 2026-12-08: coordination token budget).
+  const key = (x) => { const ls = (x.labels || []).map((l) => l.name).sort(); return `${x.number}:${ls.includes('to:orchestrator') ? x.updatedAt : ''}:${ls.join(',')}${x.reviewDecision || ''}`; };
   const items = new Map([...work.map((i) => [`#${i.number}`, { key: key(i), text: `#${i.number} ${i.title} [${names(i).filter((n) => /^(status|needs|outcome|priority):/.test(n)).join(', ')}]` }]),
     ...prs.map((p) => [`PR${p.number}`, { key: key(p), text: `PR #${p.number} ${p.title}${p.reviewDecision ? ` (${p.reviewDecision})` : ''}` }])]);
   const paused = hb ? names(hb).includes('swarm:paused') : false;
@@ -117,7 +119,10 @@ async function main() {
     const changes = last ? [...s.items].filter(([k, v]) => last.items.get(k)?.key !== v.key).map(([, v]) => v.text)
       .concat([...last.items.keys()].filter((k) => !s.items.has(k)).map((k) => `${k} closed or merged`)) : [...s.items.values()].map((v) => v.text);
     const quietFor = (Date.now() - lastCycle) / MIN;
-    const reason = !last ? 'session start' : changes.length ? `${changes.length} change(s) on the board`
+    // batch changes: at least min_gap_minutes between cycles, unless something waits for review or for Nefer's word
+    const urgent = changes.some((c) => /status:review|PR #|to:orchestrator/.test(c));
+    const gapOk = !last || urgent || quietFor >= (O.min_gap_minutes ?? 15);
+    const reason = !last ? 'session start' : !gapOk ? null : changes.length ? `${changes.length} change(s) on the board`
       : s.ready < O.min_ready ? `only ${s.ready} ready tasks (target ${O.min_ready})` : quietFor >= O.max_quiet_minutes ? `${Math.round(quietFor)} min since the last cycle` : null;
     if (!reason) { await sleep(O.poll_minutes * MIN); continue; }
     if (DRY) { log(`would wake: ${reason}`); console.log('\n----- prompt -----\n' + prompt(changes, s, reason)); process.exit(0); }
