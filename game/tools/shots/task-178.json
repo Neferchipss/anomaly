@@ -1,0 +1,13 @@
+{
+  "scene": "res://player/look/dev/aim_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-178-1-slowdown", "input_hold": { "dash": 0.1 } },
+    { "name": "task-178-2-pull", "input_hold": { "parry": 0.1 } },
+    { "name": "task-178-3-mouse-off", "input_hold": { "grapple": 0.1 } }
+  ]
+}
