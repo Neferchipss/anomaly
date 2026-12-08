@@ -40,7 +40,8 @@ const ghJson = (args) => JSON.parse(run('gh', [...args, '--repo', REPO]) || '[]'
 
 const CONFIGURED = arg('model') || me.model;
 let MODEL = CONFIGURED, MODEL_ID = null;
-const modelArgs = cfg.models?.[CONFIGURED] || [];
+const modelArgsCfg = cfg.models?.[CONFIGURED];
+const modelArgs = (Array.isArray(modelArgsCfg) ? modelArgsCfg : modelArgsCfg?.claude) || []; // per-CLI shape since #80
 const label = () => modelLabel(MODEL);
 
 // ---------- board snapshot (no model involved) ----------
