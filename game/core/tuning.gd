@@ -378,3 +378,19 @@ extends Resource
 @export var dev_parry_dummy_lead_s: float = 0.6
 @export var dev_parry_dummy_damage: float = 15.0
 @export var dev_parry_projectile_mps: float = 9.0
+
+@export_group("Weapon Audio")
+## Base mix volume (dB) on the SFX bus for each gun mode and the mode-switch cue.
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_pistol_volume_db: float = -1.5
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_rifle_volume_db: float = -3.0
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_volley_volume_db: float = 0.0
+@export_range(-24.0, 6.0, 0.5) var weapon_audio_switch_volume_db: float = -4.0
+## Symmetric per-shot pitch jitter (+/- fraction around 1.0) to prevent machine-gun ear fatigue.
+@export_range(0.0, 0.2, 0.005) var weapon_audio_pistol_pitch_jitter: float = 0.04
+@export_range(0.0, 0.2, 0.005) var weapon_audio_rifle_pitch_jitter: float = 0.05
+@export_range(0.0, 0.2, 0.005) var weapon_audio_volley_pitch_jitter: float = 0.035
+@export_range(0.0, 0.2, 0.005) var weapon_audio_switch_pitch_jitter: float = 0.03
+## Gain trim (dB) applied per already-active overlapping shot voice to preserve full-auto headroom.
+@export_range(0.0, 6.0, 0.25) var weapon_audio_auto_voice_trim_db: float = 1.0
+## Pre-allocated round-robin shot voice pool size (must hold >= 8 so 10/s rifle never cuts itself off).
+@export_range(4, 32, 1) var weapon_audio_shot_pool_size: int = 8
