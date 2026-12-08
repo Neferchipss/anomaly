@@ -22,7 +22,8 @@
   },
   "workers": [
     { "id": "nefer-claude",  "person": "NEFER",  "kind": "claude", "machine": "nefer",  "model": "sonnet", "account": "nefer-claude-sub",   "prefer_lanes": ["enemies", "systems", "art"] },
-    { "id": "nefer-claude-2", "person": "NEFER", "kind": "claude", "machine": "nefer",  "model": "sonnet", "account": "nefer-claude-sub", "prefer_lanes": ["systems", "ui", "levels"], "note": "Second Sonnet on NEFER's Claude subscription: shares its limits with nefer-claude and the orchestrator." },
+    { "id": "nefer-claude-2", "person": "NEFER", "kind": "claude", "machine": "nefer",  "model": "sonnet", "account": "nefer-claude-sub-2", "prefer_lanes": ["systems", "ui", "levels"], "note": "Sonnet on NEFER's second Claude account (started with CLAUDE_CONFIG_DIR=~/.claude-acct2): shares its limits only with nefer-claude-3." },
+    { "id": "nefer-claude-3", "person": "NEFER", "kind": "claude", "machine": "nefer",  "model": "sonnet", "account": "nefer-claude-sub-2", "prefer_lanes": ["feel", "levels", "enemies"], "note": "Second Sonnet on NEFER's second Claude account (CLAUDE_CONFIG_DIR=~/.claude-acct2): shares its limits with nefer-claude-2." },
     { "id": "nefer-gemini",  "person": "NEFER",  "kind": "gemini", "machine": "nefer",  "model": "neon", "account": "nefer-google",     "prefer_lanes": ["feel", "ui", "art"] },
     { "id": "nefer-gemini-2", "person": "NEFER", "kind": "gemini", "machine": "nefer",  "model": "neon", "account": "nefer-google",     "prefer_lanes": ["levels", "systems", "core"], "note": "Second Neon on NEFER's Google account: shares its Antigravity allowance with nefer-gemini." },
     { "id": "nefer-gemini-3", "person": "NEFER", "kind": "gemini", "machine": "nefer",  "model": "neon", "account": "nefer-google",     "prefer_lanes": ["feel", "art", "levels"], "note": "Neon #3 on NEFER's Google account: shares its Antigravity allowance with the other nefer-gemini workers." },
