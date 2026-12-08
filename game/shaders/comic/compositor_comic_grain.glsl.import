@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bos4dkon2ndtj"
+path="res://.godot/imported/compositor_comic_grain.glsl-911b8b771468af727a08deed3128d976.res"
+
+[deps]
+
+source_file="res://shaders/comic/compositor_comic_grain.glsl"
+dest_files=["res://.godot/imported/compositor_comic_grain.glsl-911b8b771468af727a08deed3128d976.res"]
+
+[params]
+

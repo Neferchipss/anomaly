@@ -1,0 +1,24 @@
+# Options menu (FPS settings + rebinding)
+Used by: #174. Builds on [pause-menu](pause-menu.md) for the frame, palette and type.
+
+## References
+| Game | Where | Why it's good |
+|---|---|---|
+| DOOM Eternal | [Interface In Game](https://interfaceingame.com/games/doom-eternal/) | Tabs along the top, one setting per row: name left, control and value right. |
+| Borderlands 3 | [Interface In Game](https://interfaceingame.com/games/borderlands-3/) | Comic-FPS framing; shoulder buttons switch tabs, hint shown on screen. |
+| Guidelines | [Game Accessibility Guidelines: remappable controls](https://gameaccessibilityguidelines.com/allow-controls-to-be-remapped-reconfigured/) | Every control remappable on every device. |
+
+The game rows are from general knowledge of those menus; no frames were captured or measured for this task.
+
+## What makes it good
+- One screen per topic, no nested sub-menus; the focused control is always outlined.
+- Rebinding is a modal prompt that names the action and says how to cancel.
+- A clash is never silent: say what already uses the input and offer a swap, so nothing ends up unbound.
+
+## In our style
+Pause card widened to 760 px, same slanted crimson ribbon, ink borders and halftone; toggles are full-width buttons so mouse, keyboard and pad use them the same way.
+
+## Checklist
+- [x] Readable at 1280×720 and 2560×1440
+- [x] No reserved gameplay colours
+- [x] Keyboard and gamepad reach every control (focus scrolls the bindings list)
