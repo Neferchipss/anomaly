@@ -12,6 +12,10 @@ const TIME_EPSILON := 0.0001
 ## Small, because the viewmodel is drawn at about a third of its size, close to the camera.
 const TRANSFORM_DIP := Vector3(0.0, -0.025, 0.014)
 const TRANSFORM_PITCH_RAD := -0.35
+## Golden angle in radians (`PI * (3 - sqrt(5))`) for even wide-cone Volley Rage pellets.
+const GOLDEN_ANGLE_RAD := 2.399963229728653
+## Extra weakpoint multiplier passed to `apply_stagger` on Rage hits (`1.0` preserves any existing parry bonus).
+const RAGE_STAGGER_WP_MULT := 1.0
 
 
 class Ammo:
@@ -38,6 +42,10 @@ var _transform_tween: Tween
 ## The body holding the gun: the damage source, never hit by its own shots.
 var _holder: CollisionObject3D
 var _rage_shot_ready: bool = false
+var _rage_burst_left: int = 0
+var _rage_burst_timer: float = 0.0
+var _rage_burst_interval: float = 0.0
+var _rage_burst_round_damage: float = 0.0
 
 @onready var _viewmodel: Node3D = %Viewmodel
 @onready var _muzzle: Marker3D = %Muzzle
@@ -94,6 +102,9 @@ func _physics_process(delta: float) -> void:
 		if _reload_left <= TIME_EPSILON:
 			_finish_reload()
 	_handle_mode_input()
+	if _rage_burst_left > 0:
+		_step_rage_burst(delta)
+		return
 	if Input.is_action_just_pressed(&"reload"):
 		reload()
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
@@ -146,6 +157,14 @@ func is_reloading() -> bool:
 	return _reload_left > 0.0
 
 
+func is_rage_shot_ready() -> bool:
+	return _rage_shot_ready
+
+
+func is_rage_burst_active() -> bool:
+	return _rage_burst_left > 0
+
+
 ## Equips a mode at once (no transform delay) and cancels a reload. Unknown modes are ignored.
 func set_mode(id: StringName) -> void:
 	for mode: WeaponMode in modes:
@@ -181,8 +200,9 @@ func ammo_snapshot() -> Dictionary:
 	return snapshot
 
 
-## Puts back an `ammo_snapshot()`, cancelling any reload.
+## Puts back an `ammo_snapshot()`, cancelling any reload or active Rage burst.
 func restore_ammo(snapshot: Dictionary) -> void:
+	_cancel_rage_burst()
 	_cooldown = 0.0
 	_reload_left = 0.0
 	for id: StringName in snapshot:
@@ -199,7 +219,8 @@ func refill_mag() -> void:
 
 func reload() -> void:
 	var ammo: Ammo = _ammo[_mode.id]
-	if _reload_left > 0.0 or _switch_left > 0.0 or ammo.in_mag >= _mode.mag_size() or ammo.reserve == 0:
+	if _rage_burst_left > 0 or _reload_left > 0.0 or _switch_left > 0.0 \
+			or ammo.in_mag >= _mode.mag_size() or ammo.reserve == 0:
 		return
 	_reload_left = _mode.reload_s()
 
@@ -226,6 +247,7 @@ func _find_mode(id: StringName) -> WeaponMode:
 
 
 func _equip(mode: WeaponMode, delay_s: float) -> void:
+	_cancel_rage_burst()
 	_mode = mode
 	_cooldown = 0.0
 	_reload_left = 0.0
@@ -248,11 +270,13 @@ func _finish_reload() -> void:
 func _shoot() -> void:
 	# adding to the leftover keeps the average rate right when it isn't a whole number of ticks
 	_cooldown += 1.0 / _mode.fire_rate()
-	# the Rage shot costs no ammo
+	# the Rage shot costs no ammo, ignores range falloff, staggers hits, and takes the mode's shape
 	var is_rage_shot: bool = _rage_shot_ready
 	_rage_shot_ready = false
-	if not is_rage_shot:
-		_ammo[_mode.id].in_mag -= 1
+	if is_rage_shot:
+		_shoot_rage()
+		return
+	_ammo[_mode.id].in_mag -= 1
 	var aim: Node3D = get_parent() as Node3D
 	var origin: Vector3 = aim.global_position
 	var aim_basis: Basis = aim.global_basis.orthonormalized()
@@ -267,12 +291,121 @@ func _shoot() -> void:
 	Events.weapon_fired.emit(_mode.id, origin, shot_dir)
 	_announce_ammo()
 
-	var amount: float = Tune.data.rage_shot_damage / pellet_count if is_rage_shot else _mode.damage()
+	var base_amount: float = _mode.damage()
 	for direction: Vector3 in directions:
 		var hit: Dictionary = _cast(origin, direction)
 		if hit.is_empty() or not is_instance_valid(hit["collider"]):
 			continue
-		_damage(hit["collider"], hit["position"], hit["normal"], amount, is_rage_shot)
+		var amount: float = _damage_at_distance(base_amount, origin.distance_to(hit["position"]), false)
+		_damage(hit["collider"], hit["position"], hit["normal"], amount, false)
+
+
+func _shoot_rage() -> void:
+	_announce_ammo()
+	match _mode.id:
+		&"pistol":
+			_shoot_rage_pistol()
+		&"rifle":
+			_start_rage_rifle_burst()
+		&"volley":
+			_shoot_rage_volley()
+		_:
+			_shoot_rage_pistol()
+
+
+## Pistol Rage shot: one straight line piercing up to `rage_pistol_pierce_count` distinct enemies,
+## dealing `rage_shot_damage` to each (x `weakpoint_multiplier` on weakpoints) with no falloff.
+func _shoot_rage_pistol() -> void:
+	var aim: Node3D = get_parent() as Node3D
+	var origin: Vector3 = aim.global_position
+	var aim_basis: Basis = aim.global_basis.orthonormalized()
+	var direction: Vector3 = -aim_basis.z
+	Events.weapon_fired.emit(_mode.id, origin, direction)
+
+	var max_enemies: int = maxi(Tune.data.rage_pistol_pierce_count, 1)
+	var base_amount: float = Tune.data.rage_shot_damage
+	var hits: Array[Dictionary] = _cast_pierce(origin, direction, max_enemies)
+	var staggered: Array[Node] = []
+	for hit: Dictionary in hits:
+		var collider: Node = hit["collider"]
+		if not is_instance_valid(collider):
+			continue
+		var amount: float = _damage_at_distance(base_amount, origin.distance_to(hit["position"]), true)
+		_damage(collider, hit["position"], hit["normal"], amount, true, staggered)
+
+
+## Assault rifle Rage shot: `rage_rifle_burst_rounds` tracking-friendly rounds of
+## `rage_shot_damage / rounds` fired evenly over `rage_rifle_burst_duration_s`.
+func _start_rage_rifle_burst() -> void:
+	var total_rounds: int = maxi(Tune.data.rage_rifle_burst_rounds, 1)
+	var duration_s: float = maxf(Tune.data.rage_rifle_burst_duration_s, 0.0)
+	_rage_burst_round_damage = Tune.data.rage_shot_damage / float(total_rounds)
+	_rage_burst_interval = duration_s / float(total_rounds - 1) if total_rounds > 1 else 0.0
+	_rage_burst_left = total_rounds - 1
+	_rage_burst_timer = _rage_burst_interval
+	_fire_rage_rifle_round()
+	if _rage_burst_left > 0 and _rage_burst_interval <= TIME_EPSILON:
+		_step_rage_burst(0.0)
+
+
+func _step_rage_burst(delta: float) -> void:
+	_rage_burst_timer -= delta
+	while _rage_burst_left > 0 and _rage_burst_timer <= TIME_EPSILON:
+		_fire_rage_rifle_round()
+		_rage_burst_left -= 1
+		if _rage_burst_left > 0:
+			_rage_burst_timer += _rage_burst_interval
+	if _rage_burst_left <= 0:
+		_rage_burst_timer = 0.0
+		_cooldown = 1.0 / _mode.fire_rate()
+
+
+func _fire_rage_rifle_round() -> void:
+	var aim: Node3D = get_parent() as Node3D
+	var origin: Vector3 = aim.global_position
+	var aim_basis: Basis = aim.global_basis.orthonormalized()
+	var direction: Vector3 = _scatter(aim_basis, Tune.data.rage_rifle_spread_deg)
+	Events.weapon_fired.emit(_mode.id, origin, direction)
+	var hit: Dictionary = _cast(origin, direction)
+	if hit.is_empty() or not is_instance_valid(hit["collider"]):
+		return
+	var amount: float = _damage_at_distance(_rage_burst_round_damage, origin.distance_to(hit["position"]), true)
+	_damage(hit["collider"], hit["position"], hit["normal"], amount, true)
+
+
+func _cancel_rage_burst() -> void:
+	_rage_burst_left = 0
+	_rage_burst_timer = 0.0
+	_rage_burst_interval = 0.0
+	_rage_burst_round_damage = 0.0
+
+
+## Volley Rage shot: `rage_volley_pellets` pellets of `rage_shot_damage / pellets` in a wider cone.
+func _shoot_rage_volley() -> void:
+	var aim: Node3D = get_parent() as Node3D
+	var origin: Vector3 = aim.global_position
+	var aim_basis: Basis = aim.global_basis.orthonormalized()
+	var pellet_count: int = maxi(Tune.data.rage_volley_pellets, 1)
+	var spread: float = Tune.data.rage_volley_spread_deg
+	var directions: Array[Vector3] = _scatter_wide_cone(aim_basis, pellet_count, spread)
+
+	Events.weapon_fired.emit(_mode.id, origin, -aim_basis.z)
+
+	var per_pellet: float = Tune.data.rage_shot_damage / float(pellet_count)
+	var staggered: Array[Node] = []
+	for direction: Vector3 in directions:
+		var hit: Dictionary = _cast(origin, direction)
+		if hit.is_empty() or not is_instance_valid(hit["collider"]):
+			continue
+		var amount: float = _damage_at_distance(per_pellet, origin.distance_to(hit["position"]), true)
+		_damage(hit["collider"], hit["position"], hit["normal"], amount, true, staggered)
+
+
+## Rage shots ignore range falloff and deal full damage across the entire weapon range.
+func _damage_at_distance(base_damage: float, _distance_m: float, is_rage_shot: bool) -> float:
+	if is_rage_shot:
+		return base_damage
+	return base_damage
 
 
 ## The first thing a bullet stops on. It passes through areas that aren't targets, and through the
@@ -292,6 +425,38 @@ func _cast(origin: Vector3, direction: Vector3) -> Dictionary:
 	return {}
 
 
+## Piercing line cast: collects up to `max_enemies` distinct damageable targets along the ray,
+## passing through additional parts of an already-hit enemy and stopping on world geometry.
+func _cast_pierce(origin: Vector3, direction: Vector3, max_enemies: int) -> Array[Dictionary]:
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * Tune.data.weapon_range_m)
+	query.collide_with_areas = true
+	var skipped: Array[RID] = []
+	if _holder != null:
+		skipped.append(_holder.get_rid())
+	var hits: Array[Dictionary] = []
+	var hit_targets: Array[Node] = []
+	while hit_targets.size() < max_enemies:
+		query.exclude = skipped
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			break
+		var collider: Node = hit["collider"]
+		if not is_instance_valid(collider):
+			break
+		skipped.append(hit["rid"])
+		if _passes_through(collider):
+			continue
+		var target: Node = _resolve_damage_target(collider)
+		if target == null:
+			hits.append(hit)
+			break
+		if hit_targets.has(target):
+			continue
+		hit_targets.append(target)
+		hits.append(hit)
+	return hits
+
+
 func _passes_through(body: Node) -> bool:
 	if body is HurtboxScript or body.has_method(&"apply_damage"):
 		return false
@@ -299,25 +464,70 @@ func _passes_through(body: Node) -> bool:
 	return body is Area3D or (health != null and health.has_hurtboxes)
 
 
+## Resolves the owning damageable entity for a hit collider, or `null` for solid world geometry.
+func _resolve_damage_target(body: Node) -> Node:
+	var hurtbox := body as HurtboxScript
+	if hurtbox != null:
+		return hurtbox.damageable.get_parent() if hurtbox.damageable != null else null
+	if body.has_method(&"get_enemy"):
+		var owner_enemy: Variant = body.call(&"get_enemy")
+		if owner_enemy is Node:
+			return owner_enemy as Node
+	if body.get(&"is_weakpoint") != null:
+		var parent: Node = body.get_parent()
+		while parent != null:
+			if parent.has_method(&"apply_damage") or DamageableScript.find_on(parent) != null:
+				return parent
+			parent = parent.get_parent()
+	if body.has_method(&"apply_damage") or DamageableScript.find_on(body) != null:
+		return body
+	return null
+
+
 ## `hit_landed` is announced before the damage lands, so listeners still get a living target.
-func _damage(body: Node, point: Vector3, normal: Vector3, amount: float, is_rage_shot: bool) -> void:
+func _damage(
+	body: Node,
+	point: Vector3,
+	normal: Vector3,
+	amount: float,
+	is_rage_shot: bool,
+	staggered: Array[Node] = [],
+) -> void:
 	var source: Node = _holder if _holder != null else self
 	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
+		var target: Node = hurtbox.damageable.get_parent()
 		var weak: bool = hurtbox.is_weakpoint
 		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
-		Events.hit_landed.emit(hurtbox.damageable.get_parent(), point, normal, dealt, weak, is_rage_shot)
+		Events.hit_landed.emit(target, point, normal, dealt, weak, is_rage_shot)
 		hurtbox.hit(amount, source)
+		if is_rage_shot:
+			_apply_rage_stagger(target, staggered)
 		return
 	var health: DamageableScript = DamageableScript.find_on(body)
 	if body.has_method(&"apply_damage"):
+		var target: Node = _resolve_damage_target(body)
 		Events.hit_landed.emit(body, point, normal, amount, false, is_rage_shot)
 		body.call(&"apply_damage", amount, source)
+		if is_rage_shot:
+			_apply_rage_stagger(target, staggered)
 	elif health != null:
 		Events.hit_landed.emit(body, point, normal, health.damage_for(amount), false, is_rage_shot)
 		health.apply_damage(amount, source)
+		if is_rage_shot:
+			_apply_rage_stagger(body, staggered)
 	else:
 		Events.hit_landed.emit(body, point, normal, 0.0, false, is_rage_shot)
+
+
+func _apply_rage_stagger(target: Node, staggered: Array[Node]) -> void:
+	if target == null or not is_instance_valid(target) or staggered.has(target):
+		return
+	var duration_s: float = Tune.data.rage_shot_stagger_s
+	if duration_s <= 0.0 or not target.has_method(&"apply_stagger"):
+		return
+	staggered.append(target)
+	target.call(&"apply_stagger", duration_s, RAGE_STAGGER_WP_MULT)
 
 
 ## A random direction at most `spread_deg` away from where `aim` looks.
@@ -325,6 +535,22 @@ func _scatter(aim: Basis, spread_deg: float) -> Vector3:
 	var off: float = deg_to_rad(spread_deg) * sqrt(randf())
 	var roll: float = randf() * TAU
 	return aim * Vector3(sin(off) * cos(roll), sin(off) * sin(roll), -cos(off))
+
+
+## Fills a wide cone of half-angle `spread_deg` with `count` evenly distributed, slightly jittered
+## directions (Vogel spiral with random roll) so wide Volley Rage shots never clump inside normal spread.
+func _scatter_wide_cone(aim: Basis, count: int, spread_deg: float) -> Array[Vector3]:
+	var directions: Array[Vector3] = []
+	directions.resize(count)
+	var max_rad: float = deg_to_rad(maxf(spread_deg, 0.0))
+	var base_roll: float = randf() * TAU
+	for i: int in count:
+		var r_norm: float = sqrt((float(i) + 0.5) / float(count))
+		r_norm = clampf(r_norm + randf_range(-0.03, 0.03), 0.0, 1.0)
+		var off: float = max_rad * r_norm
+		var roll: float = base_roll + float(i) * GOLDEN_ANGLE_RAD + randf_range(-0.1, 0.1)
+		directions[i] = aim * Vector3(sin(off) * cos(roll), sin(off) * sin(roll), -cos(off))
+	return directions
 
 
 ## Until the transform animation exists, the barrel shows the mode: long for the rifle,
