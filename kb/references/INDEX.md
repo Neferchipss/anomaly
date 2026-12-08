@@ -14,3 +14,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Arena lock-in & waves | [arena-lockin-waves](arena-lockin-waves.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #74 |
 | Combat movement & parry feel | [combat-movement-feel.md](combat-movement-feel.md) | Titanfall 2, DOOM Eternal, Ghostrunner, TF2, ULTRAKILL, Sekiro | #103 (M2 grapple, satchel, dash, parry) |
 | Gunfire VFX (muzzle flash, tracers, impacts) | [gunfire-vfx](gunfire-vfx.md) | Forgive Me Father 2, ULTRAKILL, DOOM Eternal, Borderlands 3 | #73 |
+| Comic gore (ink-splat bursts, decals, gibs) | [comic-gore](comic-gore.md) | MadWorld, Borderlands 3, Hi-Fi RUSH, Forgive Me Father 2 | #175 |
