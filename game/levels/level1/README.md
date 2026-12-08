@@ -13,7 +13,7 @@ An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`
 ### Layout & Two Tiers
 
 ```text
-                                             [ WRECK LANDMARK (NE horizon, ~20% sky) ]
+                                             [ WRECK LANDMARK (north-north-east horizon) ]
                   +===[ NORTH BREACH BAY (enclosed pen) ]===+
                   |         (7-Claw Wave 3 spawn)           |
              /----+---------== NORTH SHUTTER ==-------------+----\
@@ -48,7 +48,7 @@ An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`
 
 1. **Survey & One-Way Drop-In (`Y = +3.5 m` → `0.0 m`)**
    - Player spawns in the shaded South Entry Tunnel (`(0, 3.5, 19.6)`) looking North through the open `EntranceDoor` onto the survey lip.
-   - Before dropping in, the player reads the entire arena: the spinning turbine and sweeping shadow, both flanking dune ridges, the closed dark `NorthBreachShutter`, the sunlit NE `ExitDoor`, and the distant Wreck rising above the north-east rim.
+   - Before dropping in, the player reads the entire arena: the spinning turbine and sweeping shadow, both flanking dune ridges, the sunlit NE `ExitDoor`, and the distant Wreck rising above the north rim. The `NorthBreachShutter` sits behind the turbine pylon from here and shows once the player moves off centre.
    - Dropping `3.5 m` onto the sand floor enters `TriggerVolume` (`Z ∈ [7.6, 12.8]`, safely below the overlook), saving `ArenaCheckpoint` at `(0, 0, 11.4)`, slamming `EntranceDoor` shut, keeping `ExitDoor` locked, and spawning Wave 1.
 2. **Three Escalating Waves (`l1_a2_wave_1..3.tres`, 20% overlap advance)**
    - **Wave 1 (`9 × JackalClaw`):** Spawns out of entry sightline across `claw_nw_alcove`, `claw_ne_alcove`, `claw_west_rim`, and `claw_east_rim`. Pure weakpoint kills (`60 HP × 0.1 = 6 Rage` each) award up to **`54` Rage** — crossing `rage_drain_floor = 50` so progress sticks, while staying well below `100` so Rage is never ready during Wave 1 (`design/BALANCE.md`). Advances at `1` remaining (`<= 20%`).
@@ -67,6 +67,6 @@ An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`
 
 1. **What the space teaches / tests:** Teaches and pays off **Rage** without popup screens — Waves 1–2's `9 + 9` Jackal Claws reward sustained weakpoint precision across grounded figure-8 sand dunes until the meter hits 100 right as Wave 3's north shutter slams open with a 7-Claw pack, making Rage Burst / Rage Shot the unmistakable answer.
 2. **What it says about the world:** An abandoned outer desert wind-pumping courtyard half-buried in ochre sand where scavengers abandoned spilled crates facing *away* from the colossus and left a thick black siphon conduit running straight out of the basin toward the wreck; the creaking, still-turning turbine marks a dead settlement whose machines kept spinning after its people fled.
-3. **How it points to the wreck:** From the `+3.5 m` South Entry Overlook, the fog-exempt maroon-brown Wreck silhouette (`~20%` of the sunset sky) sits directly above the north-east octagon rim, aligned on the exact sightline of both the severed black floor siphon cable and the sunlit NE `ExitDoor`.
+3. **How it points to the wreck:** From the `+3.5 m` South Entry Overlook, the fog-exempt maroon-brown Wreck silhouette rises over the north rim just right of the turbine hub, on the same side as the severed black floor siphon cable and the sunlit NE `ExitDoor`.
 4. **Its routes:** Dual-lobe **figure-8** sand lanes (`>= 5 m` clearance around the central `2.2 m` pylon base) paired with asymmetric West and East `+2.4 m` dune ridges; every pocket has **>= 2 exits** (bidirectional North and South walkable ramps plus open inner drop-offs, chamfered octagon walls, and open-backed `1.1 m` / `2.2 m` maneuver cover with zero dead ends).
 5. **How navigation reads:** Purely through architecture, luminance, and landmark — zero HUD arrows and zero reserved gameplay colours (`#ffb21f`, `#36f0ff`, `#ff2d3a`, `#9dff4a`) on geometry: the dark recessed North Breach Shutter reads as a hostile monster bay, while the warm-white (`#fff4e0`) sunlit NE portal frames the Wreck on the horizon and the severed black floor cable guides the eye straight out once cleared.

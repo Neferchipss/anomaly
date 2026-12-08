@@ -644,7 +644,7 @@ size = Vector3(2.2, 1.1, 1.2)
 material = SubResource("terrace_mat")
 
 [node name="WreckLandmark" type="Node3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -96)
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 30, 0, -96)
 
 [node name="MainHullSpire" type="CSGBox3D" parent="Geometry/WreckLandmark"]
 transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -2, 18, 0)

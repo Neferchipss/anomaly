@@ -26,7 +26,7 @@ Reuses lock-in/wave pacing from `kb/references/arena-lockin-waves.md` and vertic
 ## In our style
 - *DOOM Eternal* central gore spire / *Level Design Book* figure-8 pivot → **leaning rusted wind-turbine pylon** in Zone 1 slate & tan with slow-sweeping hard comic shadow across ochre dunes.
 - *ULTRAKILL* climax monster closet → **North Breach Shutter** (`ArenaDoor` in matte slate/rust, zero reserved colours) sealing an enclosed dark north bay that slams open on `Events.wave_started(..., 3)`.
-- *Half-Life 2* Citadel + sunlit aperture → **fog-exempt distant Wreck** (~20% sky height) framed above a warm-white sunlit NE `ExitDoor` portal, linked by a severed black siphon cable running across the sand.
+- *Half-Life 2* Citadel + sunlit aperture → **fog-exempt distant Wreck** seen over the north rim, on the same side as a warm-white sunlit NE `ExitDoor` portal, linked by a severed black siphon cable running across the sand.
 
 ## Checklist (a PR passes when all are true)
 - [ ] `32 × 28 m` octagonal courtyard with 2 walkable tiers (`0 m` floor + `+2.4 m` flanking dune ridges) and figure-8 flow around the central turbine pylon.
