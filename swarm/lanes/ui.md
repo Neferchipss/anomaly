@@ -12,6 +12,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Thing | Where | Notes |
 |---|---|---|
 | Pause menu (sensitivity, FOV, resume/restart) | `game/ui/pause/pause_menu.tscn` | Instance in a level (`PROCESS_MODE_ALWAYS`, layer 20). Toggles pause on `pause` action, updates `Tune.data` + active `Camera3D.fov`, releases/restores mouse capture |
+| Options menu (Controls, Bindings, Gameplay, Video) | `game/ui/options/options_menu.tscn` | Child of `PauseMenu`; rows built from tables in `options_menu.gd`. Proof: `options/proof/` (shot camera x picks the tab) |
+| Player settings | `game/ui/options/settings.gd` | `Settings.shared()`: `get_value`/`set_value`, `settings_changed(key)`, rebinding. Sections `options.*` in `user://settings.cfg` |
 | Pause menu proof scene | `game/ui/pause/proof/pause_proof.tscn` | Test arena + HUD + `PauseMenu` opened via `call_deferred(&"pause")` |
 | HUD (health, Rage, ammo, crosshair, edge FX) | `game/ui/hud/hud.tscn` | Instance it in a level. Driven strictly by `Events` bus (`player_health_changed`, `player_damaged`, `rage_changed`, `rage_activated`, `rage_ended`, `ammo_changed`, `weapon_mode_changed`) |
 | Health panel (4×25 segments + damage flash) | `game/ui/hud/health_panel.tscn` | Bottom-left slanted comic panel with partial segment fills |
@@ -41,6 +43,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed), `input-actions` (core).
 
 ## Gotchas
+- `user://` is shared by every project named "Anomaly" on a machine: keep other content in `settings.cfg` (our sections are prefixed `options.`), and point tests and proofs at their own file.
 - `game/tools/shots/task-<n>.json` is allowed in PRs by `scripts/pr-guard.mjs` (`ALWAYS`), so proof-shot specs stay committed with the PR.
 - `ScreenshotRig` defaults to `PROCESS_MODE_INHERIT` (pausable): a proof scene that genuinely sets `get_tree().paused = true` must set `get_parent().process_mode = Node.PROCESS_MODE_ALWAYS` when hosted under `ScreenshotRig` (and mark world/HUD children `PROCESS_MODE_PAUSABLE`), or the rig freezes and never captures.
 - The project has no stretch mode: a HUD or menu must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `pause_menu.gd`).
