@@ -33,3 +33,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Layered combat music (stems & Rage peak) | [layered-combat-music](layered-combat-music.md) | DOOM (2016), Hi-Fi RUSH | #244 (`CombatMusic`) |
 | Gun sound layering (shots & mode switch) | [gun-sound-layering](gun-sound-layering.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #242 |
 | Damage numbers | [damage-numbers](damage-numbers.md) | Fortnite, Borderlands 3 | #69 |
+| Death screen (retry overlay) | [death-screen](death-screen.md) | Hi-Fi RUSH, ULTRAKILL, our pause menu ink style | #230 |
