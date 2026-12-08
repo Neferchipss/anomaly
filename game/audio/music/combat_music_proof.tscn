@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://audio/music/combat_music_proof.gd" id="1_proof"]
+[ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="2_combat_music"]
+
+[node name="CombatMusicProof" type="Node3D"]
+script = ExtResource("1_proof")
+
+[node name="ProofCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.988, 0.156, 0, -0.156, 0.988, 0, 2.2, 4.5)
+current = true
+fov = 68.0
+
+[node name="CombatMusic" parent="." instance=ExtResource("2_combat_music")]
+unique_name_in_owner = true
