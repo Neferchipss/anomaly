@@ -130,14 +130,16 @@ func test_satchel_pickup_emits_event_and_respects_carrier_capacity() -> void:
 
 	# Case 2: Abilities/Satchel present -> no waste at max, collected when below max.
 	await _setup()
-	var abilities := Node.new()
-	abilities.name = "Abilities"
+	var abilities: Node = _player.get_node_or_null(^"Abilities")
+	if abilities == null:
+		abilities = Node.new()
+		abilities.name = "Abilities"
+		_player.add_child(abilities)
 	var carrier := MockSatchelCarrier.new()
 	carrier.name = "Satchel"
 	carrier.count = 3
 	carrier.max_count = 3
 	abilities.add_child(carrier)
-	_player.add_child(abilities)
 
 	var capped_pickup: Node3D = _spawn_pickup(SATCHEL)
 	await _ticks(10)
