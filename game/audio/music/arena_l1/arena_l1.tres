@@ -10,13 +10,13 @@
 [resource]
 script = ExtResource("1_track_set")
 track_id = &"arena_l1"
-display_name = "Arena combat, level 1 (placeholder)"
+display_name = "Arena combat, level 1"
 bpm = 140.0
 beats_per_bar = 4
 loop_bars = 16
-is_placeholder = true
+is_placeholder = false
 recipe_path = "res://audio/music/arena_l1/arena_l1.prompt.md"
-licence = "Placeholder loops synthesised by the swarm (project-owned)"
+licence = "Made with Suno (free plan, v6-mini), non-commercial use; stems split locally with Demucs. See arena_l1.prompt.md"
 ambience = ExtResource("2_ambience")
 wave_layers = Array[AudioStream]([ExtResource("3_wave1"), ExtResource("4_wave2"), ExtResource("5_wave3")])
 rage_peak = ExtResource("6_rage")
