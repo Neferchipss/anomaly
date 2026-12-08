@@ -1,0 +1,24 @@
+{
+  "scene": "res://levels/test/arena_restart_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-240-before-restart-wave2",
+      "position": [14.0, 14.0, 18.8],
+      "look_at": [-5.5, 1.0, 1.5],
+      "fov": 74,
+      "settle_frames": 10
+    },
+    {
+      "name": "task-240-after-restart",
+      "position": [14.0, 14.0, 18.8],
+      "look_at": [-5.5, 1.0, 1.5],
+      "fov": 74,
+      "settle_frames": 35
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://player/dev/health_drop_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://enemies/jackal_claw/jackal_claw.tscn" id="3_claw"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="4_player"]
+
+[node name="HealthDropDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="Arena" parent="." instance=ExtResource("2_arena")]
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18)
+
+[node name="Claw" parent="." instance=ExtResource("3_claw")]
+unique_name_in_owner = true
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.2, 10)

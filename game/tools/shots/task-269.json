@@ -1,0 +1,16 @@
+{
+  "scene": "res://weapons/dev/pass_through_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 240,
+  "shots": [
+    {
+      "name": "task-269-pass-through-tests",
+      "position": [-0.3, 2.15, 4.4],
+      "look_at": [0.95, 1.5, -2.5],
+      "fov": 54,
+      "settle_frames": 30
+    }
+  ]
+}
