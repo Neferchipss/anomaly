@@ -1,7 +1,7 @@
 extends Node
 ## The player's health, death and restart. Child `Health` of `Player`.
 ## Dying disables input, fades out, then puts the player back at the checkpoint with the health and
-## ammo they had there. The checkpoint is the spawn point until an arena starts (`Events.arena_started`).
+## ammo (and Rage) they had there. The checkpoint is the spawn point until an arena starts (`Events.arena_started`).
 
 ## Float damage ticks must not leave the player alive on a sliver.
 const DEAD_BELOW := 0.001
@@ -16,12 +16,14 @@ var _checkpoint_transform: Transform3D
 var _checkpoint_pitch: float
 var _checkpoint_health: float
 var _checkpoint_ammo: Dictionary
+var _checkpoint_rage: float
 var _fade: ColorRect
 var _fade_tween: Tween
 
 @onready var _player: Player = get_parent()
 @onready var _camera: Camera3D = _player.get_node(^"Camera")
 @onready var _gun: Node = _camera.get_node(^"MultiF")
+@onready var _rage: Node = _player.get_node(^"Rage")
 
 
 func _ready() -> void:
@@ -70,7 +72,7 @@ func heal(amount: float) -> bool:
 	return true
 
 
-## Remembers where the player stands, and their health and ammo, for the next restart.
+## Remembers where the player stands, and their health, ammo and Rage, for the next restart.
 func save_checkpoint() -> void:
 	if is_dead:
 		return
@@ -78,6 +80,7 @@ func save_checkpoint() -> void:
 	_checkpoint_pitch = _camera.rotation.x
 	_checkpoint_health = health
 	_checkpoint_ammo = _gun.call(&"ammo_snapshot")
+	_checkpoint_rage = _rage.call(&"snapshot")
 
 
 func _start() -> void:
@@ -88,6 +91,7 @@ func _start() -> void:
 func _die() -> void:
 	is_dead = true
 	_death_left = Tune.data.player_death_delay_s
+	_player.motion_locked = false
 	_set_control(false)
 	_fade_to(1.0, Tune.data.player_death_delay_s)
 	Events.player_died.emit()
@@ -98,9 +102,11 @@ func _respawn() -> void:
 	health = _checkpoint_health
 	_player.global_transform = _checkpoint_transform
 	_player.velocity = Vector3.ZERO
+	_player.motion_locked = false
 	_player.reset_physics_interpolation()
 	_camera.rotation.x = _checkpoint_pitch
 	_gun.call(&"restore_ammo", _checkpoint_ammo)
+	_rage.call(&"restore", _checkpoint_rage)
 	_set_control(true)
 	_fade_to(0.0, Tune.data.player_respawn_fade_s)
 	_announce()

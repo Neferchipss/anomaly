@@ -18,11 +18,12 @@ Read this index, then only the entries your task needs. Your lane file (`swarm/l
 | Guide | Read when |
 |---|---|
 | [worker-setup-windows](guides/worker-setup-windows.md) | Setting up a machine to run workers: tools, the limited GitHub token, running `scripts/worker.mjs`. For people, not agents. |
-| `scripts/agent-tools.mjs` | The fixed commands for status, commits, tests, proof capture, PRs, blocked/infeasible (`node scripts/agent-tools.mjs` lists them). The only commands Antigravity workers can run. |
+| `scripts/agent-tools.mjs` | The fixed commands for status, syncing `main`, commits, tests, proof capture, PRs, blocked/infeasible (`node scripts/agent-tools.mjs` lists them). The only commands Antigravity workers can run. |
 | [worker-quickstart](guides/worker-quickstart.md) | Your first task, or you're unsure what to do next. The whole protocol on one page. |
 | [godot-rules](guides/godot-rules.md) | Any task that touches GDScript, scenes or shaders. |
 | [proof-capture](guides/proof-capture.md) | Every task: how to make and attach the proof image your PR needs. |
 | [headless-tests](guides/headless-tests.md) | A "Done when" line a machine can check. |
+| [balance-runs](guides/balance-runs.md) | Running headless bot balance playthroughs (`agent-tools.mjs botrun`), reading telemetry JSON, and checking `design/BALANCE.md` targets. |
 | [image-generation](guides/image-generation.md) | Any `tool:imagegen` task: concept art, reference sheets, textures, UI art with Nano Banana; the rules (never as proof, recipe files, art bible first). |
 | [blender-to-godot](guides/blender-to-godot.md) | Any art task, or wiring an art asset into the game. |
 | [art-bible](art-bible.md) | **Every visual task** (art, levels, ui, feel): the look we're building toward. |

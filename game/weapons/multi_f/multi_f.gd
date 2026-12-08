@@ -9,7 +9,8 @@ const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
 ## Summed physics deltas land a hair above or below the exact time.
 const TIME_EPSILON := 0.0001
-const TRANSFORM_DIP := Vector3(0.0, -0.07, 0.04)
+## Small, because the viewmodel is drawn at about a third of its size, close to the camera.
+const TRANSFORM_DIP := Vector3(0.0, -0.025, 0.014)
 const TRANSFORM_PITCH_RAD := -0.35
 
 
@@ -27,15 +28,19 @@ var _cooldown: float = 0.0
 var _reload_left: float = 0.0
 var _switch_left: float = 0.0
 var _wheel_handled_frame: int = -1
-var _placeholder_rest: Vector3 = Vector3.ZERO
+var _viewmodel_rest: Vector3 = Vector3.ZERO
+var _barrel: Node3D
+var _barrel_rest: Vector3 = Vector3.ZERO
+## How far the barrel reaches either side of its pivot, in model space.
+var _barrel_half_m: float = 0.0
+var _muzzle_rest: Vector3 = Vector3.ZERO
 var _transform_tween: Tween
 ## The body holding the gun: the damage source, never hit by its own shots.
 var _holder: CollisionObject3D
+var _rage_shot_ready: bool = false
 
-@onready var _placeholder: Node3D = get_node_or_null("%Placeholder") as Node3D
-@onready var _body: MeshInstance3D = get_node_or_null("%Body") as MeshInstance3D
-@onready var _barrel: MeshInstance3D = get_node_or_null("%Barrel") as MeshInstance3D
-@onready var _accent: MeshInstance3D = get_node_or_null("%Accent") as MeshInstance3D
+@onready var _viewmodel: Node3D = %Viewmodel
+@onready var _muzzle: Marker3D = %Muzzle
 
 
 func _ready() -> void:
@@ -43,8 +48,14 @@ func _ready() -> void:
 	while node != null and not node is CollisionObject3D:
 		node = node.get_parent()
 	_holder = node as CollisionObject3D
-	if _placeholder != null:
-		_placeholder_rest = _placeholder.position
+	_viewmodel_rest = _viewmodel.position
+	_muzzle_rest = _muzzle.position
+	# the model is loaded by now: children are ready before their parent
+	var barrel := _viewmodel.find_child("barrel", true, false) as MeshInstance3D
+	if barrel != null:
+		_barrel = barrel
+		_barrel_rest = barrel.position
+		_barrel_half_m = barrel.get_aabb().size.z * 0.5
 	for mode: WeaponMode in modes:
 		var ammo := Ammo.new()
 		ammo.in_mag = mode.mag_size()
@@ -52,6 +63,8 @@ func _ready() -> void:
 		_ammo[mode.id] = ammo
 	_mode = modes[0]
 	_update_visual(0.0)
+	Events.rage_activated.connect(_on_rage_activated)
+	Events.rage_ended.connect(_on_rage_ended)
 	# deferred, so a HUD that enters the tree after the player still hears it
 	_announce.call_deferred()
 
@@ -86,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
 	if trigger and _cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0 \
-			and _ammo[_mode.id].in_mag > 0:
+			and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
 		_shoot()
 
 
@@ -101,6 +114,28 @@ func in_mag(mode: StringName) -> int:
 ## `-1` is infinite.
 func reserve(mode: StringName) -> int:
 	return _ammo[mode].reserve
+
+
+## `-1` is infinite (or unknown mode).
+func reserve_max(mode: StringName) -> int:
+	var weapon_mode: WeaponMode = _find_mode(mode)
+	return weapon_mode.reserve_max() if weapon_mode != null else -1
+
+
+## Adds up to `amount` rounds into `mode`'s reserve, clamped at `reserve_max`.
+## Returns false, changing nothing, when `amount <= 0`, reserve is infinite, or already full.
+func add_reserve(mode: StringName, amount: int) -> bool:
+	if amount <= 0 or not _ammo.has(mode):
+		return false
+	var cap: int = reserve_max(mode)
+	if cap < 0:
+		return false
+	var ammo: Ammo = _ammo[mode]
+	if ammo.reserve >= cap:
+		return false
+	ammo.reserve = mini(ammo.reserve + amount, cap)
+	Events.ammo_changed.emit(mode, ammo.in_mag, ammo.reserve)
+	return true
 
 
 func is_switching() -> bool:
@@ -183,6 +218,13 @@ func _handle_mode_input() -> void:
 			cycle_mode(-1)
 
 
+func _find_mode(id: StringName) -> WeaponMode:
+	for mode: WeaponMode in modes:
+		if mode.id == id:
+			return mode
+	return null
+
+
 func _equip(mode: WeaponMode, delay_s: float) -> void:
 	_mode = mode
 	_cooldown = 0.0
@@ -206,7 +248,11 @@ func _finish_reload() -> void:
 func _shoot() -> void:
 	# adding to the leftover keeps the average rate right when it isn't a whole number of ticks
 	_cooldown += 1.0 / _mode.fire_rate()
-	_ammo[_mode.id].in_mag -= 1
+	# the Rage shot costs no ammo
+	var is_rage_shot: bool = _rage_shot_ready
+	_rage_shot_ready = false
+	if not is_rage_shot:
+		_ammo[_mode.id].in_mag -= 1
 	var aim: Node3D = get_parent() as Node3D
 	var origin: Vector3 = aim.global_position
 	var aim_basis: Basis = aim.global_basis.orthonormalized()
@@ -221,11 +267,12 @@ func _shoot() -> void:
 	Events.weapon_fired.emit(_mode.id, origin, shot_dir)
 	_announce_ammo()
 
+	var amount: float = Tune.data.rage_shot_damage / pellet_count if is_rage_shot else _mode.damage()
 	for direction: Vector3 in directions:
 		var hit: Dictionary = _cast(origin, direction)
 		if hit.is_empty() or not is_instance_valid(hit["collider"]):
 			continue
-		_damage(hit["collider"], hit["position"], hit["normal"])
+		_damage(hit["collider"], hit["position"], hit["normal"], amount, is_rage_shot)
 
 
 ## The first thing a bullet stops on. It passes through areas that aren't targets, and through the
@@ -253,25 +300,24 @@ func _passes_through(body: Node) -> bool:
 
 
 ## `hit_landed` is announced before the damage lands, so listeners still get a living target.
-func _damage(body: Node, point: Vector3, normal: Vector3) -> void:
+func _damage(body: Node, point: Vector3, normal: Vector3, amount: float, is_rage_shot: bool) -> void:
 	var source: Node = _holder if _holder != null else self
-	var amount: float = _mode.damage()
 	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
 		var weak: bool = hurtbox.is_weakpoint
 		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
-		Events.hit_landed.emit(hurtbox.damageable.get_parent(), point, normal, dealt, weak, false)
+		Events.hit_landed.emit(hurtbox.damageable.get_parent(), point, normal, dealt, weak, is_rage_shot)
 		hurtbox.hit(amount, source)
 		return
 	var health: DamageableScript = DamageableScript.find_on(body)
 	if body.has_method(&"apply_damage"):
-		Events.hit_landed.emit(body, point, normal, amount, false, false)
+		Events.hit_landed.emit(body, point, normal, amount, false, is_rage_shot)
 		body.call(&"apply_damage", amount, source)
 	elif health != null:
-		Events.hit_landed.emit(body, point, normal, health.damage_for(amount), false, false)
+		Events.hit_landed.emit(body, point, normal, health.damage_for(amount), false, is_rage_shot)
 		health.apply_damage(amount, source)
 	else:
-		Events.hit_landed.emit(body, point, normal, 0.0, false, false)
+		Events.hit_landed.emit(body, point, normal, 0.0, false, is_rage_shot)
 
 
 ## A random direction at most `spread_deg` away from where `aim` looks.
@@ -281,51 +327,45 @@ func _scatter(aim: Basis, spread_deg: float) -> Vector3:
 	return aim * Vector3(sin(off) * cos(roll), sin(off) * sin(roll), -cos(off))
 
 
+## Until the transform animation exists, the barrel shows the mode: long for the rifle,
+## wide for the volley gun.
 func _update_visual(delay_s: float) -> void:
-	if _placeholder == null:
-		return
-	var body_scale := Vector3.ONE
 	var barrel_scale := Vector3.ONE
-	var accent_color := Color(0.95, 0.65, 0.05)
 	match _mode.id:
 		&"rifle":
-			body_scale = Vector3(1.0, 1.0, 1.35)
-			barrel_scale = Vector3(0.9, 0.9, 2.2)
-			accent_color = Color(0.22, 0.78, 0.92)
+			barrel_scale = Vector3(1.0, 1.0, 1.45)
 		&"volley":
-			body_scale = Vector3(1.35, 1.15, 1.1)
-			barrel_scale = Vector3(2.3, 1.6, 1.25)
-			accent_color = Color(0.92, 0.28, 0.16)
-	var accent_mat: StandardMaterial3D = null
-	if _accent != null:
-		accent_mat = _accent.get_surface_override_material(0) as StandardMaterial3D
+			barrel_scale = Vector3(1.9, 1.9, 1.0)
+	# the barrel grows forwards from its rear end, and the muzzle goes with the tip
+	var extension: float = _barrel_half_m * (barrel_scale.z - 1.0)
+	var barrel_position: Vector3 = _barrel_rest + Vector3(0.0, 0.0, -extension)
+	var muzzle_position: Vector3 = _muzzle_rest
+	if _barrel != null:
+		var to_gun: Transform3D = global_transform.affine_inverse() 				* (_barrel.get_parent() as Node3D).global_transform
+		muzzle_position += to_gun.basis * Vector3(0.0, 0.0, -2.0 * extension)
 
 	if _transform_tween != null and _transform_tween.is_valid():
 		_transform_tween.kill()
 	if delay_s <= 0.0:
-		_placeholder.position = _placeholder_rest
-		_placeholder.rotation = Vector3.ZERO
-		if _body != null:
-			_body.scale = body_scale
+		_viewmodel.position = _viewmodel_rest
+		_viewmodel.rotation = Vector3.ZERO
+		_muzzle.position = muzzle_position
 		if _barrel != null:
 			_barrel.scale = barrel_scale
-		if accent_mat != null:
-			accent_mat.albedo_color = accent_color
+			_barrel.position = barrel_position
 		return
 
 	var half: float = delay_s * 0.5
 	_transform_tween = create_tween()
 	_transform_tween.set_parallel(true)
-	_transform_tween.tween_property(_placeholder, "position", _placeholder_rest + TRANSFORM_DIP, half)
-	_transform_tween.tween_property(_placeholder, "rotation:x", TRANSFORM_PITCH_RAD, half)
-	_transform_tween.tween_property(_placeholder, "position", _placeholder_rest, half).set_delay(half)
-	_transform_tween.tween_property(_placeholder, "rotation:x", 0.0, half).set_delay(half)
-	if _body != null:
-		_transform_tween.tween_property(_body, "scale", body_scale, delay_s)
+	_transform_tween.tween_property(_viewmodel, "position", _viewmodel_rest + TRANSFORM_DIP, half)
+	_transform_tween.tween_property(_viewmodel, "rotation:x", TRANSFORM_PITCH_RAD, half)
+	_transform_tween.tween_property(_viewmodel, "position", _viewmodel_rest, half).set_delay(half)
+	_transform_tween.tween_property(_viewmodel, "rotation:x", 0.0, half).set_delay(half)
+	_transform_tween.tween_property(_muzzle, "position", muzzle_position, delay_s)
 	if _barrel != null:
 		_transform_tween.tween_property(_barrel, "scale", barrel_scale, delay_s)
-	if accent_mat != null:
-		_transform_tween.tween_property(accent_mat, "albedo_color", accent_color, delay_s)
+		_transform_tween.tween_property(_barrel, "position", barrel_position, delay_s)
 
 
 func _announce() -> void:
@@ -336,3 +376,11 @@ func _announce() -> void:
 func _announce_ammo() -> void:
 	var ammo: Ammo = _ammo[_mode.id]
 	Events.ammo_changed.emit(_mode.id, ammo.in_mag, ammo.reserve)
+
+
+func _on_rage_activated() -> void:
+	_rage_shot_ready = true
+
+
+func _on_rage_ended() -> void:
+	_rage_shot_ready = false
