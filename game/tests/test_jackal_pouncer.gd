@@ -1,0 +1,303 @@
+extends RefCounted
+## Headless tests for Jackal Pouncer (#150): tuning, orbit band, tell timing and parry window,
+## melee tokens, bottle burst only in crouch/air, blast hurts enemies and not the player.
+
+const PouncerScene := preload("res://enemies/jackal_pouncer/jackal_pouncer.tscn")
+const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
+const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
+const MeleeTokenPoolScript := preload("res://enemies/base/melee_token_pool.gd")
+const PoolScript := preload("res://enemies/base/attack_token_pool.gd")
+
+var _failed: Array[String] = []
+
+
+class DummyTarget:
+	extends Node3D
+	var damage_taken: float = 0.0
+
+	func apply_damage(amount: float, _source: Node = null) -> void:
+		damage_taken += amount
+
+
+func fail(msg: String) -> void:
+	_failed.append(msg)
+
+
+func test_health_and_plain_bottle_hit_while_circling() -> void:
+	var root := _make_arena()
+	var pouncer := _spawn(root, Vector3.ZERO, false)
+	await _physics_frames(3)
+	if not is_equal_approx(pouncer.health, Tune.data.pouncer_health):
+		fail("expected %s HP, got %s" % [Tune.data.pouncer_health, pouncer.health])
+	var bottle: Node = pouncer.find_child("BottleL", true, false)
+	var bursts := [0]
+	pouncer.bottle_burst.connect(func(_id: StringName) -> void: bursts[0] += 1)
+	var dealt: float = bottle.call(&"apply_damage", 10.0, null)
+	if not is_equal_approx(dealt, 10.0 * Tune.data.weakpoint_multiplier):
+		fail("circling bottle hit should deal x%s, dealt %s" % [Tune.data.weakpoint_multiplier, dealt])
+	if bursts[0] != 0 or pouncer.get_state() == PouncerScript.State.CORKSCREW:
+		fail("a bottle must not burst outside crouch/air")
+	_cleanup(root)
+
+
+func test_orbits_in_band_and_keeps_moving() -> void:
+	var root := _make_arena()
+	var target := _target(root)
+	var pack: Array[PouncerScript] = []
+	for i: int in 3:
+		var pouncer := _spawn(root, Vector3(-3.0 + 3.0 * i, 0.0, -16.0), true)
+		pouncer.set_target(target)
+		pouncer.set("_cooldown_left", 1000.0)
+		pack.append(pouncer)
+	await _physics_frames(180)
+	var before: Array[Vector3] = []
+	for pouncer: PouncerScript in pack:
+		before.append(pouncer.global_position)
+	await _physics_frames(30)
+	for i: int in pack.size():
+		var dist: float = Vector2(pack[i].global_position.x, pack[i].global_position.z).length()
+		if dist < Tune.data.pouncer_orbit_min_m - 0.5 or dist > Tune.data.pouncer_orbit_max_m + 0.5:
+			fail("pouncer %d settled at %.1f m, outside the orbit band" % [i, dist])
+		if pack[i].global_position.distance_to(before[i]) < 1.0:
+			fail("pouncer %d stopped circling" % i)
+	_cleanup(root)
+
+
+func test_tell_timing_parry_window_and_leap_damage() -> void:
+	var root := _make_arena()
+	var target := _target(root)
+	var pouncer := _spawn(root, Vector3(0.0, 0.0, -10.0), true)
+	pouncer.set_target(target)
+	pouncer.set("_cooldown_left", 0.0)
+	var ticks := [0]
+	var tell_tick := [-1]
+	var leap_tick := [-1]
+	var seen := {}
+	pouncer.tell_started.connect(func(_d: float) -> void:
+		tell_tick[0] = ticks[0]
+		seen["tell"] = pouncer.is_parry_tell_active()
+		seen["early_parry"] = pouncer.is_parryable()
+	)
+	pouncer.leap_started.connect(func(_p: Vector3) -> void:
+		leap_tick[0] = ticks[0]
+		seen["parry"] = pouncer.parryable and pouncer.is_parry_tell_active()
+	)
+	var landed := [false]
+	pouncer.landed.connect(func() -> void: landed[0] = true)
+	for _i: int in 240:
+		await _physics_frames(1)
+		ticks[0] += 1
+		if landed[0]:
+			break
+	if tell_tick[0] < 0 or leap_tick[0] < 0 or not landed[0]:
+		fail("expected crouch -> leap -> landing (tell=%d leap=%d)" % [tell_tick[0], leap_tick[0]])
+		_cleanup(root)
+		return
+	var tell_s: float = float(leap_tick[0] - tell_tick[0]) / float(Engine.physics_ticks_per_second)
+	if absf(tell_s - Tune.data.pouncer_tell_s) > 0.05:
+		fail("tell lasted %.3f s, expected %.3f" % [tell_s, Tune.data.pouncer_tell_s])
+	if not seen["tell"] or seen["early_parry"] or not seen["parry"]:
+		fail("cyan tell must start at the crouch and parry only open in the air: %s" % seen)
+	if not is_equal_approx(target.damage_taken, Tune.data.pouncer_leap_damage):
+		fail("leap on a still target should deal %s once, dealt %s" % [Tune.data.pouncer_leap_damage, target.damage_taken])
+	if pouncer.parryable or pouncer.is_parry_tell_active() or pouncer.has_attack_token():
+		fail("landing must close the parry window, tell and token")
+	_cleanup(root)
+
+
+func test_parry_in_the_air_staggers() -> void:
+	var root := _make_arena()
+	var target := _target(root)
+	var pouncer := _spawn(root, Vector3(0.0, 0.0, -10.0), true)
+	pouncer.set_target(target)
+	await _physics_frames(3)
+	pouncer.start_crouch()
+	if pouncer.try_parry(target):
+		fail("crouch must not be parryable")
+	await _until_state(pouncer, PouncerScript.State.LEAP)
+	if not pouncer.try_parry(target):
+		fail("leap must be parryable")
+	if not is_equal_approx(pouncer.get_stagger_remaining_s(), Tune.data.parry_stagger_s):
+		fail("expected %s s stagger, got %s" % [Tune.data.parry_stagger_s, pouncer.get_stagger_remaining_s()])
+	if pouncer.is_parryable() or pouncer.has_attack_token() or MeleeTokenPoolScript.has_token(pouncer):
+		fail("parry must clear the window and free the tokens")
+	await _physics_frames(40)
+	if target.damage_taken > 0.0:
+		fail("a parried leap must not hurt")
+	_cleanup(root)
+
+
+func test_leaps_take_melee_tokens_shared_with_claws() -> void:
+	var root := _make_arena()
+	var pack: Array[PouncerScript] = []
+	for i: int in 3:
+		pack.append(_spawn(root, Vector3(-5.0 + 5.0 * i, 0.0, -10.0), false))
+	await _physics_frames(3)
+	var granted: Array[bool] = [pack[0].start_crouch(), pack[1].start_crouch(), pack[2].start_crouch()]
+	if granted != ([true, true, false] as Array[bool]):
+		fail("melee cap of 2 expected, got %s" % [granted])
+	if not pack[0].has_attack_token(PoolScript.AttackKind.MELEE):
+		fail("a crouching pouncer holds a MELEE token in AttackTokenPool")
+	pack[0].apply_stagger(0.5)
+	pack[1].apply_damage(1000.0)
+	if pack[0].has_attack_token() or MeleeTokenPoolScript.active_count() != 0:
+		fail("stagger and death must free tokens")
+	# Two Claws holding the Claw pool leave no room for a Pouncer.
+	var claws: Array[Node] = []
+	for i: int in 2:
+		var claw: Node3D = ClawScene.instantiate()
+		claw.set("ai_enabled", false)
+		root.add_child(claw)
+		MeleeTokenPoolScript.request_token(claw)
+		claws.append(claw)
+	if pack[2].start_crouch() or pack[2].has_attack_token():
+		fail("pouncer must not attack while two claws hold the melee tokens")
+	_cleanup(root)
+
+
+func test_bottle_bursts_in_crouch() -> void:
+	await _check_burst(false)
+
+
+func test_bottle_bursts_in_air() -> void:
+	await _check_burst(true)
+
+
+func test_blast_hurts_enemies_not_player() -> void:
+	var root := _make_arena()
+	var player := _target(root)
+	player.add_to_group(&"player")
+	var pouncer := _spawn(root, Vector3.ZERO, false)
+	var mate := _spawn(root, Vector3(2.0, 0.0, 0.0), false)
+	var far := _spawn(root, Vector3(9.0, 0.0, 0.0), false)
+	var claw: Node3D = ClawScene.instantiate()
+	claw.set("ai_enabled", false)
+	claw.position = Vector3(-1.5, 0.0, 0.0)
+	root.add_child(claw)
+	player.position = Vector3(0.0, 0.0, 1.0)
+	await _physics_frames(3)
+	var blasts := [0]
+	pouncer.exploded.connect(func(_o: Vector3) -> void: blasts[0] += 1)
+	# Freeze the corkscrew so the blast goes off where it stands.
+	var speed: float = Tune.data.pouncer_corkscrew_speed
+	Tune.data.pouncer_corkscrew_speed = 0.0
+	pouncer.start_crouch()
+	pouncer.find_child("BottleR", true, false).call(&"apply_damage", 1.0, player)
+	Tune.data.pouncer_corkscrew_speed = speed
+	await _physics_frames(int(Tune.data.pouncer_corkscrew_s * 60.0) + 5)
+	if blasts[0] != 1:
+		fail("expected one explosion, got %d" % blasts[0])
+	if not mate.is_dead:
+		fail("pouncer 2 m away should die in the blast")
+	if not bool(claw.get("is_dead")):
+		fail("claw 1.5 m away should die in the blast")
+	if not is_equal_approx(far.health, Tune.data.pouncer_health):
+		fail("pouncer 9 m away must be untouched")
+	if player.damage_taken != 0.0:
+		fail("the blast must never hurt the player, dealt %s" % player.damage_taken)
+	_cleanup(root)
+
+
+func test_gun_ray_reaches_bottle_from_front_and_back() -> void:
+	var root := _make_arena()
+	var pouncer := _spawn(root, Vector3.ZERO, false)
+	await _physics_frames(5)
+	var bottle: Node3D = pouncer.find_child("BottleL", true, false)
+	var space: PhysicsDirectSpaceState3D = root.get_world_3d().direct_space_state
+	var aim: Vector3 = bottle.global_position + bottle.global_basis.y * 0.7
+	for z: float in [-10.0, 10.0]:
+		var query := PhysicsRayQueryParameters3D.create(Vector3(aim.x, aim.y, z), Vector3(aim.x, aim.y, -z))
+		query.collide_with_areas = true
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty() or not (hit["collider"] is EnemyWeakpoint):
+			fail("ray from z=%s should strike a bottle, hit %s" % [z, hit.get("collider")])
+	_cleanup(root)
+
+
+func _check_burst(airborne: bool) -> void:
+	var root := _make_arena()
+	var target := _target(root)
+	var pouncer := _spawn(root, Vector3(0.0, 0.0, -10.0), true)
+	pouncer.set_target(target)
+	await _physics_frames(3)
+	pouncer.start_crouch()
+	if airborne:
+		await _until_state(pouncer, PouncerScript.State.LEAP)
+		await _physics_frames(8)
+	var kills: Array = []
+	var on_killed := func(enemy: Node, by_wp: bool) -> void:
+		if enemy == pouncer:
+			kills.append(by_wp)
+	Events.enemy_killed.connect(on_killed)
+	var bursts: Array = []
+	pouncer.bottle_burst.connect(func(id: StringName) -> void: bursts.append(id))
+	# 1 damage: any hit on a volatile bottle bursts it.
+	pouncer.find_child("BottleR", true, false).call(&"apply_damage", 1.0, null)
+	if bursts != [&"bottle_right"] or pouncer.get_state() != PouncerScript.State.CORKSCREW:
+		fail("expected right bottle burst and corkscrew, got %s state %d" % [bursts, pouncer.get_state()])
+	if pouncer.parryable or pouncer.has_attack_token() or pouncer.apply_damage(10.0) != 0.0:
+		fail("a corkscrewing pouncer is out of the fight")
+	await _physics_frames(int(Tune.data.pouncer_corkscrew_s * 60.0) + 5)
+	if kills != [true]:
+		fail("expected one enemy_killed(by_weakpoint = true), got %s" % [kills])
+	if target.damage_taken != 0.0:
+		fail("burst pouncer must not damage the target")
+	Events.enemy_killed.disconnect(on_killed)
+	_cleanup(root)
+
+
+func _make_arena() -> Node3D:
+	_reset_tokens()
+	var tree := Engine.get_main_loop() as SceneTree
+	var root := Node3D.new()
+	var floor_body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(80.0, 1.0, 80.0)
+	shape.shape = box
+	floor_body.position.y = -0.5
+	floor_body.add_child(shape)
+	root.add_child(floor_body)
+	tree.root.add_child(root)
+	return root
+
+
+func _target(root: Node3D) -> DummyTarget:
+	var target := DummyTarget.new()
+	root.add_child(target)
+	return target
+
+
+func _spawn(root: Node3D, at: Vector3, ai: bool) -> PouncerScript:
+	var pouncer: PouncerScript = PouncerScene.instantiate()
+	pouncer.ai_enabled = ai
+	pouncer.position = at
+	root.add_child(pouncer)
+	return pouncer
+
+
+func _until_state(pouncer: PouncerScript, state: PouncerScript.State) -> void:
+	for _i: int in 90:
+		if pouncer.get_state() == state:
+			return
+		await _physics_frames(1)
+	fail("never reached state %d" % state)
+
+
+func _reset_tokens() -> void:
+	MeleeTokenPoolScript.clear_all()
+	var tree := Engine.get_main_loop() as SceneTree
+	for pool: Node in tree.get_nodes_in_group(PoolScript.POOL_GROUP):
+		pool.call(&"clear_all")
+
+
+func _cleanup(root: Node) -> void:
+	_reset_tokens()
+	root.get_parent().remove_child(root)
+	root.free()
+
+
+func _physics_frames(count: int) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for _i: int in count:
+		await tree.physics_frame

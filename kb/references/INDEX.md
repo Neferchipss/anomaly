@@ -16,4 +16,5 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Combat movement & parry feel | [combat-movement-feel.md](combat-movement-feel.md) | Titanfall 2, DOOM Eternal, Ghostrunner, TF2, ULTRAKILL, Sekiro | #103 (M2 grapple, satchel, dash, parry) |
 | Melee swarmer AI & telegraphing | [melee-swarmer-ai.md](melee-swarmer-ai.md) | DOOM (2016/Eternal) Imp & Gargoyle, ULTRAKILL Filth, Forgive Me Father 1 & 2 Wretch | #125 (Jackal Claw) |
 | Enemy tells, weakpoints & attack tokens | [enemy-tells-and-weakpoints.md](enemy-tells-and-weakpoints.md) | DOOM (2016) / Eternal, ULTRAKILL, Forgive Me Father 2, Bart Vossen / Mike Stout | #124 (shared enemy base & all D-001 enemies) |
+| Leaper telegraphs | [leaper-telegraphs.md](leaper-telegraphs.md) | ULTRAKILL Filth & Cerberus (no DOOM Eternal source found) | #150 (Jackal Pouncer) |
 | Gunfire VFX (muzzle flash, tracers, impacts) | [gunfire-vfx](gunfire-vfx.md) | Forgive Me Father 2, ULTRAKILL, DOOM Eternal, Borderlands 3 | #73 |
