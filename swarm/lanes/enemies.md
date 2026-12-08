@@ -11,7 +11,11 @@ Enemy scenes, their AI and attacks, weakpoints, and spawning waves in arenas. Th
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| _(nothing yet)_ | | Existing sculpts: Jackal Claw (fodder) and the centaur Brute, in `design/refs/concept/` and with the art lane |
+| Shared enemy base (`EnemyBase`, `EnemyWeakpoint`) | `game/enemies/base/enemy_base.gd`, `enemy_weakpoint.gd` | Extends `CharacterBody3D` / `Area3D`. Wires health, amber `#ffb21f` weakpoints + hit flash, `Events.hit_landed` / `Events.enemy_killed`, stagger (`apply_stagger(duration_s, extra_wp_mult)`), `Events.explosion` knockback, death cleanup, and optional `Damageable` child bridge |
+| Attack token pool (`AttackTokenPool`) | `game/enemies/base/attack_token_pool.gd` | Enforces D-001 caps (`enemy_attack_tokens_melee = 2`, `enemy_attack_tokens_ranged = 1`), off-screen frustum blocking, and auto-release on stagger/death/exit/timeout; discovered via group `&"enemy_attack_token_pool"` |
+| Shared cyan parry tell (`ParryTell`) | `game/enemies/base/parry_tell.gd` (+ `parry_tell_overlay.gdshader`, `parry_glint.gdshader`) | Dual-layer electric cyan `#36f0ff` limb `material_overlay` + `#141012`-inked comic starburst glint; reusable on enemy attack limbs and parryable projectiles |
+| Enemy base 4-state proof scene | `game/enemies/base/proof/enemy_base_proof.tscn` | Showcases Idle, Amber Weakpoint Hit, Electric Cyan Parry Tell, and Stagger states against Zone 1 palette |
+| Existing concept sculpts | `design/refs/concept/` | Jackal Claw (fodder) and the centaur Brute, with the art lane |
 
 ## Planned structure
 | Thing | Where |
@@ -35,4 +39,7 @@ Once two enemies exist, the third should reuse the base: if it doesn't fit, say 
 - `damage`, `weakpoint` (with systems), `event-bus` and `tuning` (core), `spawn-point` and `navmesh` (with levels).
 
 ## Gotchas
-- _(add what you learn here, in the same PR)_
+- **The real gun can't hit `EnemyWeakpoint` yet:** `multi_f.gd` on `main` raycasts with `collide_with_areas = false` and never passes `is_weakpoint`, so every in-game shot on an `EnemyBase` is a body hit; the base tests call `EnemyWeakpoint.hit()` directly. Needs a follow-up once the `damage` contract (#68) merges. #68's gun also stops on any body that has `apply_damage` (which `EnemyBase` does), so weakpoints inside the capsule stay unreachable until the base moves to `Damageable` + `Hurtbox`.
+- **Off-screen attack checks in headless tests:** `VisibleOnScreenNotifier3D.is_on_screen()` never updates under `--headless` (dummy renderer skips frustum culling). Use `Camera3D.is_position_behind()` + `Camera3D.is_position_in_frustum()` (as in `AttackTokenPool.is_attacker_on_screen`) so off-screen blocking works identically in gameplay and headless tests.
+- **Weakpoint amber emission balance:** Keep idle `EnemyWeakpoint.base_emission` around `0.65` (not `1.6+`) so `#ffb21f` stays rich hot amber in idle and leaves clear HDR headroom for hit flashes (`3.8`) and stagger pulsing (`2.1`).
+- **Parry tell overlays:** Always apply cyan `#36f0ff` tells via `GeometryInstance3D.material_overlay` (`ParryTell`) rather than mutating base materials or `next_pass`, and cancel active tells immediately inside `apply_stagger()` and death cleanup.
