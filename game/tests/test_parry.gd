@@ -220,9 +220,9 @@ func test_jackal_claw_swipe_can_be_parried() -> void:
 	_player.apply_damage(12.0, claw)
 	_check(_health() == Tune.data.player_max_health, "the swipe was not held")
 	_parry.press()
-	_check(_parried.size() == 1 and claw.is_staggered, "claw swipe not parried")
+	_check(_parried.size() == 1 and claw.is_staggered(), "claw swipe not parried")
 	_check(_health() == Tune.data.player_max_health, "parried swipe did damage")
-	claw.is_staggered = false
+	claw.end_stagger()
 	_parry.reset()
 	claw._enter_swipe_tell(1)
 	_player.apply_damage(12.0, claw)

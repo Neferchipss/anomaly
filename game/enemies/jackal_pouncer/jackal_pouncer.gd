@@ -7,11 +7,10 @@ extends EnemyBase
 const VisualScript := preload("res://enemies/jackal_pouncer/jackal_pouncer_visual.gd")
 const BurstScript := preload("res://enemies/jackal_pouncer/pouncer_burst.gd")
 const WhistleScript := preload("res://enemies/jackal_pouncer/pouncer_whistle.gd")
-const MeleeTokenPoolScript := preload("res://enemies/base/melee_token_pool.gd")
 const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
 
 const GROUP_JACKAL_POUNCER := &"jackal_pouncer"
-## `JackalClaw` predates `EnemyBase` and sits in its own group; blasts must reach both.
+## Check both `enemy` (shared `EnemyBase`) and `enemies` for friendly-fire blast reach.
 const ENEMY_GROUPS: Array[StringName] = [&"enemy", &"enemies"]
 const RADIAL_GAIN := 2.0
 ## How far outside the orbit band a leap may still start.
@@ -79,16 +78,10 @@ func _ready() -> void:
 	leap_attack.parried.connect(_on_leap_parried)
 	leap_attack.landed.connect(_on_leap_landed)
 	add_child(leap_attack)
-	stagger_ended.connect(_on_stagger_ended)
 	if not target_path.is_empty():
 		_target = get_node_or_null(target_path) as Node3D
 	if _target == null:
 		_target = _find_player()
-
-
-func _exit_tree() -> void:
-	MeleeTokenPoolScript.release_token(self)
-	super._exit_tree()
 
 
 func _physics_process(delta: float) -> void:
@@ -145,35 +138,22 @@ func start_crouch() -> bool:
 	return true
 
 
-func damage_for(amount: float, is_weakpoint: bool = false) -> float:
+func _override_damage_for(amount: float, is_weakpoint: bool) -> float:
 	if _state == State.CORKSCREW:
 		return 0.0
-	return super.damage_for(amount, is_weakpoint)
+	if is_weakpoint and amount > 0.0 and is_bottle_volatile():
+		return health
+	return -1.0
 
 
-func apply_damage(
-	amount: float,
-	source: Node = null,
-	is_weakpoint: bool = false,
-	hit_point: Vector3 = Vector3.INF,
-	hit_normal: Vector3 = Vector3.UP,
-	is_rage_shot: bool = false,
-	emit_hit_event: bool = true,
-) -> float:
-	if not (is_weakpoint and amount > 0.0 and is_bottle_volatile()):
-		return super.apply_damage(amount, source, is_weakpoint, hit_point, hit_normal, is_rage_shot, emit_hit_event)
-	# A volatile bottle is lethal whatever the damage; the death itself waits for the explosion.
-	var dealt: float = health
-	var point: Vector3 = hit_point if hit_point.is_finite() else get_hit_center()
-	if emit_hit_event:
-		Events.hit_landed.emit(self, point, hit_normal, dealt, true, is_rage_shot)
-	health = 0.0
-	_burst_source = source
-	_start_corkscrew()
-	trigger_weakpoint_flash()
-	damaged.emit(dealt, source, true)
-	health_changed.emit(health, get_effective_max_health())
-	return dealt
+func _should_defer_death_on_hit(amount: float, _source: Node, is_weakpoint: bool) -> bool:
+	return is_weakpoint and amount > 0.0 and is_bottle_volatile()
+
+
+func _on_damaged(_amount: float, source: Node, is_weakpoint: bool) -> void:
+	if is_weakpoint and is_bottle_volatile():
+		_burst_source = source
+		_start_corkscrew()
 
 
 func apply_stagger(duration_s: float = -1.0, extra_wp_mult: float = -1.0) -> void:
@@ -365,7 +345,11 @@ func _explode() -> void:
 	var tune := Tune.data
 	var origin: Vector3 = get_hit_center()
 	_visual.visible = false
-	_die(_burst_source, true, true)
+	_ensure_damageable()
+	if damageable != null and damageable.has_method(&"force_kill"):
+		damageable.call(&"force_kill", _burst_source, true)
+	else:
+		_die(_burst_source, true)
 
 	var burst: BurstScript = BurstScript.new()
 	burst.radius_m = tune.pouncer_explosion_radius_m
@@ -400,25 +384,15 @@ func _cancel_attack() -> void:
 	_visual.set_crouch(false)
 	_visual.set_leaping(false)
 	release_attack_token()
-	MeleeTokenPoolScript.release_token(self)
 
 
-## D-001 caps melee attackers at 2. Claws count in `MeleeTokenPool`, `EnemyBase` enemies in
-## `AttackTokenPool`, so a Pouncer needs a slot in both until the two pools are merged.
+## D-001 caps simultaneous melee attackers at 2 via the shared `AttackTokenPool`.
 func _claim_token() -> bool:
-	if not request_attack_token(AttackTokenPool.AttackKind.MELEE):
-		return false
-	if not MeleeTokenPoolScript.request_token(self):
-		release_attack_token()
-		return false
-	return true
+	return request_attack_token(AttackTokenPoolScript.AttackKind.MELEE)
 
 
-func _die(source: Node, by_weakpoint: bool, emit_global_kill: bool) -> void:
-	if is_dead:
-		return
+func _on_died(_source: Node, _by_weakpoint: bool) -> void:
 	_cancel_attack()
-	super._die(source, by_weakpoint, emit_global_kill)
 
 
 func _enter(state: State, duration: float) -> void:
@@ -445,7 +419,8 @@ func _find_player() -> Node3D:
 
 
 func _on_stagger_ended() -> void:
-	_enter(State.RECOVERY, 0.0)
+	if not is_dead and _state != State.CORKSCREW:
+		_enter(State.RECOVERY, 0.0)
 
 
 func _on_leap_parried(by: Node) -> void:

@@ -7,7 +7,6 @@ const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const PlayerScene := preload("res://player/player.tscn")
 const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
-const MeleeTokenPoolScript := preload("res://enemies/base/melee_token_pool.gd")
 const PoolScript := preload("res://enemies/base/attack_token_pool.gd")
 
 var _failed: Array[String] = []
@@ -39,6 +38,7 @@ func test_health_and_plain_bottle_hit_while_circling() -> void:
 		fail("circling bottle hit should deal x%s, dealt %s" % [Tune.data.weakpoint_multiplier, dealt])
 	if bursts[0] != 0 or pouncer.get_state() == PouncerScript.State.CORKSCREW:
 		fail("a bottle must not burst outside crouch/air")
+	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 	_cleanup(root)
 
 
@@ -121,7 +121,7 @@ func test_parry_in_the_air_staggers() -> void:
 		fail("leap must be parryable")
 	if not is_equal_approx(pouncer.get_stagger_remaining_s(), Tune.data.parry_stagger_s):
 		fail("expected %s s stagger, got %s" % [Tune.data.parry_stagger_s, pouncer.get_stagger_remaining_s()])
-	if pouncer.is_parryable() or pouncer.has_attack_token() or MeleeTokenPoolScript.has_token(pouncer):
+	if pouncer.is_parryable() or pouncer.has_attack_token():
 		fail("parry must clear the window and free the tokens")
 	await _physics_frames(40)
 	if target.damage_taken > 0.0:
@@ -142,15 +142,17 @@ func test_leaps_take_melee_tokens_shared_with_claws() -> void:
 		fail("a crouching pouncer holds a MELEE token in AttackTokenPool")
 	pack[0].apply_stagger(0.5)
 	pack[1].apply_damage(1000.0)
-	if pack[0].has_attack_token() or MeleeTokenPoolScript.active_count() != 0:
+	var pool: PoolScript = pack[0].get_attack_token_pool()
+	if pack[0].has_attack_token() or pack[1].has_attack_token() or pool.active_count(PoolScript.AttackKind.MELEE) != 0:
 		fail("stagger and death must free tokens")
-	# Two Claws holding the Claw pool leave no room for a Pouncer.
+	# Two Claws holding the shared AttackTokenPool leave no room for a Pouncer.
 	var claws: Array[Node] = []
 	for i: int in 2:
 		var claw: Node3D = ClawScene.instantiate()
 		claw.set("ai_enabled", false)
 		root.add_child(claw)
-		MeleeTokenPoolScript.request_token(claw)
+		if not bool(claw.call(&"request_attack_token", PoolScript.AttackKind.MELEE)):
+			fail("claw %d should claim a shared melee token" % i)
 		claws.append(claw)
 	if pack[2].start_crouch() or pack[2].has_attack_token():
 		fail("pouncer must not attack while two claws hold the melee tokens")
@@ -186,6 +188,7 @@ func test_blast_hurts_enemies_not_player() -> void:
 	pouncer.start_crouch()
 	pouncer.find_child("BottleR", true, false).call(&"apply_damage", 1.0, player)
 	Tune.data.pouncer_corkscrew_speed = speed
+	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 	await _physics_frames(int(Tune.data.pouncer_corkscrew_s * 60.0) + 5)
 	if blasts[0] != 1:
 		fail("expected one explosion, got %d" % blasts[0])
@@ -205,14 +208,17 @@ func test_gun_ray_reaches_bottle_from_front_and_back() -> void:
 	var pouncer := _spawn(root, Vector3.ZERO, false)
 	await _physics_frames(5)
 	var bottle: Node3D = pouncer.find_child("BottleL", true, false)
+	var bottle_hb: Node = bottle.call(&"get_hurtbox") if bottle != null and bottle.has_method(&"get_hurtbox") else null
 	var space: PhysicsDirectSpaceState3D = root.get_world_3d().direct_space_state
 	var aim: Vector3 = bottle.global_position + bottle.global_basis.y * 0.7
 	for z: float in [-10.0, 10.0]:
 		var query := PhysicsRayQueryParameters3D.create(Vector3(aim.x, aim.y, z), Vector3(aim.x, aim.y, -z))
 		query.collide_with_areas = true
 		var hit: Dictionary = space.intersect_ray(query)
-		if hit.is_empty() or not (hit["collider"] is EnemyWeakpoint):
-			fail("ray from z=%s should strike a bottle, hit %s" % [z, hit.get("collider")])
+		var col: Object = hit.get("collider")
+		var hit_bottle: bool = not hit.is_empty() and (col == bottle or col == bottle_hb) and bool(col.get(&"is_weakpoint"))
+		if not hit_bottle:
+			fail("ray from z=%s should strike a bottle weakpoint, hit %s" % [z, col])
 	_cleanup(root)
 
 
@@ -315,6 +321,7 @@ func _check_burst(airborne: bool) -> void:
 		fail("expected right bottle burst and corkscrew, got %s state %d" % [bursts, pouncer.get_state()])
 	if pouncer.parryable or pouncer.has_attack_token() or pouncer.apply_damage(10.0) != 0.0:
 		fail("a corkscrewing pouncer is out of the fight")
+	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 	await _physics_frames(int(Tune.data.pouncer_corkscrew_s * 60.0) + 5)
 	if kills != [true]:
 		fail("expected one enemy_killed(by_weakpoint = true), got %s" % [kills])
@@ -363,7 +370,6 @@ func _until_state(pouncer: PouncerScript, state: PouncerScript.State) -> void:
 
 
 func _reset_tokens() -> void:
-	MeleeTokenPoolScript.clear_all()
 	var tree := Engine.get_main_loop() as SceneTree
 	for pool: Node in tree.get_nodes_in_group(PoolScript.POOL_GROUP):
 		pool.call(&"clear_all")
@@ -379,3 +385,7 @@ func _physics_frames(count: int) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	for _i: int in count:
 		await tree.physics_frame
+
+
+func _real_seconds(seconds: float) -> void:
+	await (Engine.get_main_loop() as SceneTree).create_timer(seconds, true, false, true).timeout
