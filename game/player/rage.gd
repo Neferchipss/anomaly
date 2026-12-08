@@ -3,6 +3,8 @@ extends Node
 ## Player Rage meter and activation (D-002). Child of `Player`.
 ## Fills from `Events.hit_landed` weakpoint damage and from `register_parry()` (called by the parry
 ## ability, so don't also connect `parry_succeeded`). Every number is in `Tune.data.rage_*`.
+## The meter lives as long as the player, so it carries between arenas and a new level starts at 0.
+## `Player/Health` keeps it in its checkpoint with `snapshot()` / `restore()`.
 
 ## Summed physics deltas can land slightly above or below an exact duration.
 const TIME_EPSILON := 0.0001
@@ -23,10 +25,12 @@ var _time_since_gain: float = 0.0
 
 func _ready() -> void:
 	Events.hit_landed.connect(_on_hit_landed)
+	Events.player_died.connect(_on_player_died)
 
 
 func _physics_process(delta: float) -> void:
-	if Input.is_action_just_pressed(&"rage") and try_activate():
+	# a dead player can't activate: `Player/Health` turns input off
+	if get_parent().get(&"input_enabled") and Input.is_action_just_pressed(&"rage") and try_activate():
 		return
 	step(delta)
 
@@ -44,6 +48,18 @@ func try_activate() -> bool:
 ## Awards Rage for a successful parry.
 func register_parry() -> void:
 	_add_gain(Tune.data.rage_gain_parry)
+
+
+## What a checkpoint needs to remember.
+func snapshot() -> float:
+	return meter
+
+
+## Puts the meter back to a `snapshot()`, with a fresh drain delay.
+func restore(value: float) -> void:
+	has_passed_floor = value >= Tune.data.rage_drain_floor - TIME_EPSILON
+	_time_since_gain = 0.0
+	_set_meter(value)
 
 
 ## Advances active duration or idle drain by `delta` seconds.
@@ -94,6 +110,11 @@ func _end_rage() -> void:
 	_time_since_gain = 0.0
 	_set_meter(0.0)
 	Events.rage_ended.emit()
+
+
+func _on_player_died() -> void:
+	if is_active:
+		_end_rage()
 
 
 ## `damage` is what the hit actually deals, so overkill is already left out.
