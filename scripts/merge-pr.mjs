@@ -28,7 +28,10 @@ const root = resolve(import.meta.dirname, '..');
 const mainRepo = resolve(execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim(), '..');
 const WT = resolve(mainRepo, '../anomaly-swarm/orch-merge');
 const SIG = `— orchestrator (${process.env.SWARM_MODEL || 'orchestrator'})`;
-const UNION_OK = (f) => /(^|\/)INDEX\.md$/.test(f) || /^swarm\/lanes\/[a-z0-9-]+\.md$/.test(f);
+// append-style docs: both sides' new lines are kept (kb guides gain gotcha bullets from many tasks)
+const UNION_OK = (f) => /(^|\/)INDEX\.md$/.test(f) || /^swarm\/lanes\/[a-z0-9-]+\.md$/.test(f) || /^kb\/.+\.md$/.test(f)
+  // every task appends its own fields here; the build check re-imports and re-tests the merged result
+  || /^game\/core\/tuning\.(gd|tres)$/.test(f);
 
 const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
 const git = (...a) => sh('git', ['-C', WT, ...a]);
@@ -66,7 +69,7 @@ async function main() {
   const branch = pr.headRefName;
   if (!existsSync(WT)) sh('git', ['-C', mainRepo, 'worktree', 'add', '--detach', WT, 'origin/main']);
   // main moves while we wait for CI (other merges): re-sync and retry a few times
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  for (let attempt = 1; attempt <= 8; attempt++) {
     await sync(branch);
     if (SYNC_ONLY) process.exit(0);
     const head = await waitForChecks();
