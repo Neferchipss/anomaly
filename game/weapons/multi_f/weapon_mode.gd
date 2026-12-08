@@ -33,6 +33,16 @@ func spread_deg() -> float:
 	return _tuned("spread_deg")
 
 
+## Damage fraction at `distance_m`: 1 up to `falloff_start_m`, then linear down to `falloff_min`
+## at `falloff_end_m` and beyond. A mode without those tuning fields has no falloff.
+func falloff(distance_m: float) -> float:
+	var end: Variant = _tuned("falloff_end_m")
+	if end == null:
+		return 1.0
+	var t: float = clampf(inverse_lerp(_tuned("falloff_start_m"), end, distance_m), 0.0, 1.0)
+	return lerpf(1.0, _tuned("falloff_min"), t)
+
+
 func pellets() -> int:
 	var count: Variant = _tuned("pellets")
 	return int(count) if count != null else 1

@@ -95,14 +95,14 @@ func test_volley_semi_auto_fire_rate_and_reload() -> void:
 	await _tap(&"fire")
 	if _shots.size() != 2:
 		fail("volley did not fire after cooldown elapsed (%d shots)" % _shots.size())
-	_expect_ammo(&"volley", 4, 36, "after 2 volley shots")
+	_expect_ammo(&"volley", 4, 24, "after 2 volley shots")
 
 	# Reload takes volley_reload_s (2.0 s = 120 ticks).
 	await _tap(&"reload")
 	await _ticks(110)
-	_expect_ammo(&"volley", 4, 36, "before volley reload finishes")
+	_expect_ammo(&"volley", 4, 24, "before volley reload finishes")
 	await _ticks(15)
-	_expect_ammo(&"volley", 6, 34, "after volley reload finishes")
+	_expect_ammo(&"volley", 6, 22, "after volley reload finishes")
 	_done()
 
 
@@ -184,6 +184,8 @@ func test_mode_next_prev_and_direct_keys_cycle_all_three() -> void:
 func test_switching_cancels_reload_and_blocks_reload_mid_switch() -> void:
 	if not await _setup(3.0):
 		return
+	var stowed_s: float = Tune.data.stowed_reload_s
+	Tune.data.stowed_reload_s = 1000.0 # covered in test_multi_f_gun_modes.gd
 	await _tap(&"fire")
 	_expect_ammo(&"pistol", 11, -1, "after 1 pistol shot")
 	await _tap(&"reload")
@@ -206,12 +208,15 @@ func test_switching_cancels_reload_and_blocks_reload_mid_switch() -> void:
 	# Wait longer than pistol's 1.0 s reload to confirm cancelled reload never completed.
 	await _ticks(90)
 	_expect_ammo(&"pistol", 11, -1, "after cancelled reload")
+	Tune.data.stowed_reload_s = stowed_s
 	_done()
 
 
 func test_per_mode_ammo_kept_across_switches() -> void:
 	if not await _setup(3.0):
 		return
+	var stowed_s: float = Tune.data.stowed_reload_s
+	Tune.data.stowed_reload_s = 1000.0 # covered in test_multi_f_gun_modes.gd
 	# Spend 2 pistol rounds -> 10 / -1.
 	await _tap(&"fire")
 	await _ticks(22)
@@ -230,7 +235,7 @@ func test_per_mode_ammo_kept_across_switches() -> void:
 	await _tap(&"reload")
 	await _ticks(100)
 	var rifle_reserve_after_reload: int = _gun.call("reserve", &"rifle")
-	if rifle_reserve_after_reload != 200 - (40 - rifle_after_burst):
+	if rifle_reserve_after_reload != 160 - (40 - rifle_after_burst):
 		fail("unexpected rifle reserve after reload: %d" % rifle_reserve_after_reload)
 	await _tap(&"fire")
 	var rifle_mag: int = _gun.call("in_mag", &"rifle")
@@ -240,12 +245,12 @@ func test_per_mode_ammo_kept_across_switches() -> void:
 	await _tap(&"mode_volley")
 	await _ticks(22)
 	await _tap(&"fire")
-	_expect_ammo(&"volley", 5, 36, "after 1 volley shot")
+	_expect_ammo(&"volley", 5, 24, "after 1 volley shot")
 	await _tap(&"reload")
 	await _ticks(125)
-	_expect_ammo(&"volley", 6, 35, "after volley reload")
+	_expect_ammo(&"volley", 6, 23, "after volley reload")
 	await _tap(&"fire")
-	_expect_ammo(&"volley", 5, 35, "after second volley shot")
+	_expect_ammo(&"volley", 5, 23, "after second volley shot")
 
 	# Switch across all three modes and confirm each kept its magazine and reserve.
 	await _tap(&"mode_pistol")
@@ -259,9 +264,10 @@ func test_per_mode_ammo_kept_across_switches() -> void:
 		fail("ammo_changed not emitted for rifle on switch: %s" % [_ammo])
 
 	await _tap(&"mode_volley")
-	_expect_ammo(&"volley", 5, 35, "returning to volley")
-	if _ammo.is_empty() or _ammo[-1] != [&"volley", 5, 35]:
+	_expect_ammo(&"volley", 5, 23, "returning to volley")
+	if _ammo.is_empty() or _ammo[-1] != [&"volley", 5, 23]:
 		fail("ammo_changed not emitted for volley on switch: %s" % [_ammo])
+	Tune.data.stowed_reload_s = stowed_s
 	_done()
 
 
