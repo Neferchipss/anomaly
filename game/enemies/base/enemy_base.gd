@@ -259,6 +259,8 @@ func register_hurtbox(hb: HurtboxScript) -> void:
 		if hb.damageable == null:
 			hb.damageable = damageable
 		damageable.has_hurtboxes = true
+	if hb.has_method(&"bind_enemy"):
+		hb.call(&"bind_enemy", self)
 
 
 func get_hurtboxes() -> Array[HurtboxScript]:
@@ -270,8 +272,10 @@ func register_weakpoint(wp: EnemyWeakpointScript) -> void:
 		return
 	if not _weakpoints.has(wp):
 		_weakpoints.append(wp)
-	register_hurtbox(wp)
 	wp.bind_enemy(self)
+	var inner_hb: HurtboxScript = wp.get_hurtbox()
+	if inner_hb != null:
+		register_hurtbox(inner_hb)
 
 
 func get_weakpoints() -> Array[EnemyWeakpointScript]:
@@ -440,11 +444,14 @@ func _disable_collision() -> void:
 	for child: Node in get_children():
 		if child is CollisionShape3D:
 			(child as CollisionShape3D).disabled = true
+	for wp: EnemyWeakpointScript in _weakpoints:
+		if is_instance_valid(wp):
+			wp.disable_collision()
 	for hb: HurtboxScript in _hurtboxes:
 		if not is_instance_valid(hb):
 			continue
-		if hb is EnemyWeakpointScript:
-			(hb as EnemyWeakpointScript).disable_collision()
+		if hb.has_method(&"disable_collision"):
+			hb.call(&"disable_collision")
 		else:
 			var hb_obj: Object = hb
 			if hb_obj is Area3D:

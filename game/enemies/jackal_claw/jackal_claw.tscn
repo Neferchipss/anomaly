@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://enemies/jackal_claw/jackal_claw_visual.gd" id="2_visual"]
 [ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="3_damageable"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="4_hurtbox"]
-[ext_resource type="Script" path="res://enemies/base/enemy_weakpoint.gd" id="5_weakpoint"]
+[ext_resource type="Script" path="res://enemies/base/enemy_weakpoint_hurtbox.gd" id="5_weakpoint"]
 
 [sub_resource type="CapsuleShape3D" id="body_capsule"]
 radius = 0.42
@@ -63,7 +63,6 @@ script = ExtResource("5_weakpoint")
 damageable = NodePath("../Damageable")
 is_weakpoint = true
 weakpoint_id = &"mask"
-apply_amber_material = false
 
 [node name="MaskCollision" type="CollisionShape3D" parent="MaskHitbox"]
 unique_name_in_owner = true

@@ -1,18 +1,31 @@
 class_name EnemyWeakpoint
-extends "res://combat/hurtbox.gd"
-## Reusable glowing weakpoint `Hurtbox` (`#ffb21f` hot amber) for any `EnemyBase` subclass.
-## Extends `Hurtbox` (contract `damage`) so hitscan weapons (`MultiF`) and controller
-## aim assist recognise it directly on either an `Area3D` or `StaticBody3D` node, while
-## adding amber hit flashes, stagger pulsing, and optional breakable weakpoints (D-001).
+extends Area3D
+## Reusable glowing weakpoint (`#ffb21f` hot amber) for any `EnemyBase` subclass.
+## Stays a concrete `Area3D` (so `EnemyWeakpoint.new()` and existing scene nodes work directly),
+## while hosting an internal `EnemyWeakpointHurtbox` (`extends Hurtbox`, contract `damage`) so
+## hitscan weapons (`MultiF`) and controller aim assist pass through the movement capsule onto
+## the weakpoint with single `Events.hit_landed` / `Events.enemy_killed` emission.
+
+const DamageableScript := preload("res://combat/damageable.gd")
+const WeakpointHurtboxScript := preload("res://enemies/base/enemy_weakpoint_hurtbox.gd")
 
 const WEAKPOINT_AMBER := Color(1.0, 0.6980, 0.1216, 1.0) # #ffb21f
 const FLASH_HOT := Color(1.0, 0.92, 0.62, 1.0)
 const INK_DARK := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012
-const SELF_SCRIPT_PATH := "res://enemies/base/enemy_weakpoint.gd"
 
 signal weakpoint_hit(amount: float, source: Node)
 signal weakpoint_broken(weakpoint_id: StringName)
 
+@export var damageable: DamageableScript:
+	set(value):
+		damageable = value
+		if _hurtbox != null and is_instance_valid(_hurtbox):
+			_hurtbox.damageable = value
+@export var is_weakpoint: bool = true:
+	set(value):
+		is_weakpoint = value
+		if _hurtbox != null and is_instance_valid(_hurtbox):
+			_hurtbox.is_weakpoint = value
 @export var weakpoint_id: StringName = &"weakpoint"
 ## Optional explicit meshes to glow amber `#ffb21f`. If empty, child `MeshInstance3D` nodes are used.
 @export var visual_meshes: Array[MeshInstance3D] = []
@@ -29,6 +42,9 @@ var weakpoint_damage_taken: float = 0.0
 var is_broken: bool = false
 
 var _enemy: Node
+var _hurtbox: WeakpointHurtboxScript
+var _hurtbox_layer: int = 4
+var _mirrored_shapes: Dictionary = {} # CollisionShape3D -> CollisionShape3D
 var _amber_material: StandardMaterial3D
 var _flash_left: float = 0.0
 var _flash_total: float = 0.0
@@ -38,34 +54,35 @@ var _pulse_time: float = 0.0
 var _flash_light: OmniLight3D
 
 
-func _init() -> void:
-	is_weakpoint = true
-
-
-## Creates an `Area3D` with `EnemyWeakpoint` attached (use instead of `.new()`, since `Hurtbox`
-## extends abstract `CollisionObject3D`).
+## Convenience factory returning a new `EnemyWeakpoint` (`Area3D`).
 static func create_area() -> EnemyWeakpoint:
-	var area := Area3D.new()
-	area.set_script(load(SELF_SCRIPT_PATH))
-	var wp: Variant = area
-	wp.is_weakpoint = true
-	return wp as EnemyWeakpoint
+	return EnemyWeakpoint.new()
 
 
-## Creates a `StaticBody3D` with `EnemyWeakpoint` attached on layer 3 (bit 4), mask 0.
-static func create_static_body() -> EnemyWeakpoint:
+## Convenience factory creating a `StaticBody3D` with `EnemyWeakpointHurtbox` on layer 3 (bit 4).
+static func create_static_body() -> WeakpointHurtboxScript:
 	var body := StaticBody3D.new()
 	body.collision_layer = 4
 	body.collision_mask = 0
-	body.set_script(load(SELF_SCRIPT_PATH))
+	body.set_script(WeakpointHurtboxScript)
 	var wp: Variant = body
 	wp.is_weakpoint = true
-	return wp as EnemyWeakpoint
+	return wp as WeakpointHurtboxScript
 
 
 func _ready() -> void:
-	super._ready()
+	_hurtbox_layer = collision_layer if collision_layer != 0 else 4
+	_resolve_damageable()
 	_discover_enemy()
+	_ensure_hurtbox()
+	_sync_existing_shapes()
+	# Route all physics/hitscan queries exclusively through the child `Hurtbox`.
+	collision_layer = 0
+	collision_mask = 0
+	monitoring = false
+	monitorable = false
+	if not child_entered_tree.is_connected(_on_child_entered_tree):
+		child_entered_tree.connect(_on_child_entered_tree)
 	_discover_visual_meshes()
 	if apply_amber_material:
 		_apply_amber_look()
@@ -81,6 +98,12 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
+## Returns the internal contract-`damage` `Hurtbox` child that shooters raycast against.
+func get_hurtbox() -> WeakpointHurtboxScript:
+	_ensure_hurtbox()
+	return _hurtbox
+
+
 ## Explicitly binds this weakpoint to an owning `EnemyBase`.
 func bind_enemy(enemy: Node) -> void:
 	_enemy = enemy
@@ -89,6 +112,8 @@ func bind_enemy(enemy: Node) -> void:
 		if found != null:
 			damageable = found
 			damageable.has_hurtboxes = true
+	if _hurtbox != null and is_instance_valid(_hurtbox):
+		_hurtbox.bind_enemy(enemy)
 
 
 ## Registers a mesh to receive the persistent amber `#ffb21f` glow and hit flash.
@@ -101,26 +126,45 @@ func add_visual_mesh(mesh: MeshInstance3D) -> void:
 		mesh.material_override = _amber_material
 
 
-## Passes the hit through `Hurtbox.hit()` -> `Damageable.apply_damage()` (plus weakpoint hit-stop),
-## then updates weakpoint flash, signals, and optional breakable threshold.
-func hit(amount: float, source: Node = null) -> float:
+## Direct weakpoint hit entry point (used by reflected projectiles and non-gun callers).
+## Emits `Events.hit_landed` once before damage lands (matching contract `damage`), then
+## delegates to the internal `Hurtbox` so `Damageable`, hit-stop, and `Events.enemy_killed`
+## run through one path. Gun shots hit the child `Hurtbox` directly so `hit_landed` never doubles.
+func hit(
+	amount: float,
+	source: Node = null,
+	hit_point: Vector3 = Vector3.INF,
+	hit_normal: Vector3 = Vector3.UP,
+) -> float:
 	if damageable == null:
 		_resolve_damageable()
-	var dealt: float = super.hit(amount, source)
-	if dealt > 0.0:
-		weakpoint_damage_taken += dealt
-		trigger_hit_flash()
-		weakpoint_hit.emit(dealt, source)
-		if _enemy == null or not is_instance_valid(_enemy):
-			_discover_enemy()
-		if _enemy != null and _enemy.has_method(&"_notify_weakpoint_hit"):
-			_enemy.call(&"_notify_weakpoint_hit", weakpoint_id, dealt, source)
-		if break_health > 0.0 and not is_broken and weakpoint_damage_taken >= break_health:
-			is_broken = true
-			if not stays_weakpoint_when_broken:
-				is_weakpoint = false
-			weakpoint_broken.emit(weakpoint_id)
-	return dealt
+	if damageable == null:
+		return 0.0
+	_ensure_hurtbox()
+	var preview: float = damageable.damage_for(amount, is_weakpoint)
+	if preview > 0.0:
+		var target_node: Node = damageable.get_parent() if damageable.get_parent() != null else _enemy
+		var point: Vector3 = hit_point if hit_point.is_finite() else global_position
+		Events.hit_landed.emit(target_node, point, hit_normal, preview, is_weakpoint, false)
+	return _hurtbox.hit(amount, source)
+
+
+## Internal callback invoked by `_hurtbox` after `Damageable.apply_damage()` deals damage.
+func _on_hurtbox_dealt(dealt: float, source: Node) -> void:
+	if dealt <= 0.0:
+		return
+	weakpoint_damage_taken += dealt
+	trigger_hit_flash()
+	weakpoint_hit.emit(dealt, source)
+	if _enemy == null or not is_instance_valid(_enemy):
+		_discover_enemy()
+	if _enemy != null and _enemy.has_method(&"_notify_weakpoint_hit"):
+		_enemy.call(&"_notify_weakpoint_hit", weakpoint_id, dealt, source)
+	if break_health > 0.0 and not is_broken and weakpoint_damage_taken >= break_health:
+		is_broken = true
+		if not stays_weakpoint_when_broken:
+			is_weakpoint = false
+		weakpoint_broken.emit(weakpoint_id)
 
 
 ## Triggers the hot amber `#ffb21f` hit flash for `Tune.data.enemy_weakpoint_flash_s` seconds.
@@ -148,20 +192,66 @@ func set_highlight_locked(active: bool) -> void:
 	set_process(active or _flash_left > 0.0 or _stagger_boost)
 
 
-## Disables collision cleanly on death (supports both `Area3D` and physics body nodes).
+## Disables collision cleanly on death on both this node and its internal `Hurtbox`.
 func disable_collision() -> void:
-	var self_obj: Object = self
-	if self_obj is Area3D:
-		var area: Area3D = self_obj as Area3D
-		area.set_deferred(&"monitoring", false)
-		area.set_deferred(&"monitorable", false)
-		area.monitoring = false
-		area.monitorable = false
+	set_deferred(&"monitoring", false)
+	set_deferred(&"monitorable", false)
+	monitoring = false
+	monitorable = false
 	collision_layer = 0
 	collision_mask = 0
 	for child: Node in get_children():
 		if child is CollisionShape3D:
 			(child as CollisionShape3D).disabled = true
+	if _hurtbox != null and is_instance_valid(_hurtbox):
+		_hurtbox.disable_collision()
+
+
+func _ensure_hurtbox() -> void:
+	if _hurtbox != null and is_instance_valid(_hurtbox):
+		_hurtbox.damageable = damageable
+		_hurtbox.is_weakpoint = is_weakpoint
+		_hurtbox.weakpoint_id = weakpoint_id
+		_hurtbox.owner_weakpoint = self
+		return
+	var area := Area3D.new()
+	area.name = "WeakpointHurtbox"
+	area.collision_layer = _hurtbox_layer
+	area.collision_mask = 0
+	area.set_script(WeakpointHurtboxScript)
+	var area_obj: Object = area
+	var hb: WeakpointHurtboxScript = area_obj as WeakpointHurtboxScript
+	hb.damageable = damageable
+	hb.is_weakpoint = is_weakpoint
+	hb.weakpoint_id = weakpoint_id
+	hb.owner_weakpoint = self
+	_hurtbox = hb
+	add_child(area)
+	if damageable != null:
+		damageable.has_hurtboxes = true
+
+
+func _sync_existing_shapes() -> void:
+	for child: Node in get_children():
+		if child is CollisionShape3D:
+			_mirror_shape(child as CollisionShape3D)
+
+
+func _on_child_entered_tree(node: Node) -> void:
+	if node is CollisionShape3D:
+		_mirror_shape(node as CollisionShape3D)
+
+
+func _mirror_shape(src: CollisionShape3D) -> void:
+	if _hurtbox == null or not is_instance_valid(_hurtbox) or _mirrored_shapes.has(src):
+		return
+	var copy := CollisionShape3D.new()
+	copy.name = "%s_Hurtbox" % src.name
+	copy.shape = src.shape
+	copy.transform = src.transform
+	copy.disabled = src.disabled
+	_hurtbox.add_child(copy)
+	_mirrored_shapes[src] = copy
 
 
 func _resolve_damageable() -> void:

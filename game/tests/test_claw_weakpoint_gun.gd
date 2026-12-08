@@ -8,6 +8,7 @@ const PLAYER_SCENE := "res://player/player.tscn"
 const CLAW_SCENE := "res://enemies/jackal_claw/jackal_claw.tscn"
 const EnemyBaseScript := preload("res://enemies/base/enemy_base.gd")
 const EnemyWeakpointScript := preload("res://enemies/base/enemy_weakpoint.gd")
+const EnemyWeakpointHurtboxScript := preload("res://enemies/base/enemy_weakpoint_hurtbox.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
 
@@ -48,8 +49,8 @@ func test_jackal_claw_extends_enemy_base_and_uses_damage_contract() -> void:
 		fail("JackalClaw missing non-weakpoint BodyHurtbox")
 
 	var mask_wp: Node = claw.get_node_or_null(^"MaskHitbox")
-	if mask_wp == null or not (mask_wp is EnemyWeakpointScript) or not (mask_wp is HurtboxScript) or not bool(mask_wp.get(&"is_weakpoint")):
-		fail("JackalClaw missing EnemyWeakpoint/Hurtbox MaskHitbox with is_weakpoint=true")
+	if mask_wp == null or not (mask_wp is EnemyWeakpointHurtboxScript) or not (mask_wp is HurtboxScript) or not bool(mask_wp.get(&"is_weakpoint")):
+		fail("JackalClaw missing EnemyWeakpointHurtbox/Hurtbox MaskHitbox with is_weakpoint=true")
 
 	if claw is EnemyBaseScript and (claw as EnemyBaseScript).get_parry_tells().size() < 2:
 		fail("JackalClaw should register shared ParryTell nodes for its 2-swipe combo")
