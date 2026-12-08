@@ -1,0 +1,353 @@
+[gd_scene load_steps=34 format=3]
+
+[ext_resource type="Script" path="res://levels/props/blast_shutter.gd" id="1_script"]
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="2_chevron_shader"]
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="3_comic_shader"]
+
+[sub_resource type="StandardMaterial3D" id="mat_ink_outline"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.0784, 0.0627, 0.0706, 1)
+grow = true
+grow_amount = 0.022
+
+[sub_resource type="ShaderMaterial" id="mat_frame_steel"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("3_comic_shader")
+shader_parameter/albedo_color = Color(0.21, 0.195, 0.21, 1)
+shader_parameter/roughness_value = 0.9
+shader_parameter/specular_strength = 0.22
+
+[sub_resource type="ShaderMaterial" id="mat_track_dark"]
+shader = ExtResource("3_comic_shader")
+shader_parameter/albedo_color = Color(0.13, 0.118, 0.128, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.15
+
+[sub_resource type="ShaderMaterial" id="mat_corrugated_steel"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("3_comic_shader")
+shader_parameter/albedo_color = Color(0.36, 0.375, 0.405, 1)
+shader_parameter/roughness_value = 0.85
+shader_parameter/specular_strength = 0.32
+
+[sub_resource type="ShaderMaterial" id="mat_corrugated_backing"]
+shader = ExtResource("3_comic_shader")
+shader_parameter/albedo_color = Color(0.20, 0.21, 0.23, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.12
+
+[sub_resource type="ShaderMaterial" id="mat_oxide_trim"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("3_comic_shader")
+shader_parameter/albedo_color = Color(0.388, 0.282, 0.22, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.15
+
+[sub_resource type="ShaderMaterial" id="mat_piston_rod"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("3_comic_shader")
+shader_parameter/albedo_color = Color(0.80, 0.775, 0.71, 1)
+shader_parameter/roughness_value = 0.65
+shader_parameter/specular_strength = 0.45
+
+[sub_resource type="StandardMaterial3D" id="mat_warm_white_lamp"]
+shading_mode = 0
+albedo_color = Color(1, 0.9569, 0.8784, 1)
+
+[sub_resource type="ShaderMaterial" id="mat_chevron_main"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("2_chevron_shader")
+shader_parameter/dark_color = Color(0.094, 0.082, 0.094, 1)
+shader_parameter/bone_color = Color(0.918, 0.89, 0.812, 1)
+shader_parameter/ink_color = Color(0.078, 0.063, 0.071, 1)
+shader_parameter/stripe_period_m = 0.38
+shader_parameter/band_half_height_m = 0.32
+shader_parameter/border_width_m = 0.028
+shader_parameter/chevron_direction = 1.0
+
+[sub_resource type="ShaderMaterial" id="mat_chevron_lower"]
+next_pass = SubResource("mat_ink_outline")
+shader = ExtResource("2_chevron_shader")
+shader_parameter/dark_color = Color(0.094, 0.082, 0.094, 1)
+shader_parameter/bone_color = Color(0.918, 0.89, 0.812, 1)
+shader_parameter/ink_color = Color(0.078, 0.063, 0.071, 1)
+shader_parameter/stripe_period_m = 0.32
+shader_parameter/band_half_height_m = 0.15
+shader_parameter/border_width_m = 0.022
+shader_parameter/chevron_direction = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_dust"]
+next_pass = SubResource("mat_ink_outline")
+albedo_color = Color(0.8314, 0.7725, 0.6706, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="mesh_pillar"]
+material = SubResource("mat_frame_steel")
+size = Vector3(0.36, 3.46, 0.62)
+
+[sub_resource type="BoxMesh" id="mesh_track_rail"]
+material = SubResource("mat_track_dark")
+size = Vector3(0.08, 2.84, 0.34)
+
+[sub_resource type="BoxMesh" id="mesh_lintel"]
+material = SubResource("mat_frame_steel")
+size = Vector3(3.24, 0.68, 0.74)
+
+[sub_resource type="CylinderMesh" id="mesh_roller_drum"]
+material = SubResource("mat_corrugated_steel")
+top_radius = 0.22
+bottom_radius = 0.22
+height = 2.66
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="mesh_gusset"]
+material = SubResource("mat_oxide_trim")
+size = Vector3(0.44, 0.24, 0.78)
+
+[sub_resource type="CylinderMesh" id="mesh_piston_body"]
+material = SubResource("mat_oxide_trim")
+top_radius = 0.085
+bottom_radius = 0.095
+height = 1.85
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="mesh_piston_rod"]
+material = SubResource("mat_piston_rod")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 1.35
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="mesh_lamp_bar"]
+material = SubResource("mat_warm_white_lamp")
+size = Vector3(1.8, 0.07, 0.08)
+
+[sub_resource type="BoxMesh" id="mesh_threshold"]
+material = SubResource("mat_oxide_trim")
+size = Vector3(2.44, 0.04, 0.56)
+
+[sub_resource type="BoxMesh" id="mesh_slab_backing"]
+material = SubResource("mat_corrugated_backing")
+size = Vector3(2.4, 2.8, 0.14)
+
+[sub_resource type="BoxMesh" id="mesh_slat"]
+material = SubResource("mat_corrugated_steel")
+size = Vector3(2.38, 0.21, 0.21)
+
+[sub_resource type="BoxMesh" id="mesh_edge_clamp"]
+material = SubResource("mat_frame_steel")
+size = Vector3(0.11, 2.78, 0.24)
+
+[sub_resource type="BoxMesh" id="mesh_bottom_bumper"]
+material = SubResource("mat_oxide_trim")
+size = Vector3(2.4, 0.14, 0.25)
+
+[sub_resource type="BoxMesh" id="mesh_chevron_main"]
+material = SubResource("mat_chevron_main")
+size = Vector3(2.24, 0.64, 0.245)
+
+[sub_resource type="BoxMesh" id="mesh_chevron_lower"]
+material = SubResource("mat_chevron_lower")
+size = Vector3(2.24, 0.3, 0.245)
+
+[sub_resource type="SphereMesh" id="mesh_dust_puff"]
+material = SubResource("mat_dust")
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="BoxShape3D" id="shape_pillar"]
+size = Vector3(0.36, 3.46, 0.62)
+
+[sub_resource type="BoxShape3D" id="shape_lintel"]
+size = Vector3(3.24, 0.68, 0.74)
+
+[sub_resource type="BoxShape3D" id="shape_slab"]
+size = Vector3(2.4, 2.8, 0.26)
+
+[node name="BlastShutter" type="Node3D"]
+script = ExtResource("1_script")
+start_locked = true
+open_offset = Vector3(0, 2.85, 0)
+
+[node name="Frame" type="StaticBody3D" parent="."]
+
+[node name="LeftPillarCol" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.73, 0)
+shape = SubResource("shape_pillar")
+
+[node name="RightPillarCol" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 1.73, 0)
+shape = SubResource("shape_pillar")
+
+[node name="LintelCol" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.14, 0)
+shape = SubResource("shape_lintel")
+
+[node name="LeftPillar" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.73, 0)
+mesh = SubResource("mesh_pillar")
+
+[node name="RightPillar" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 1.73, 0)
+mesh = SubResource("mesh_pillar")
+
+[node name="LeftTrackRail" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.21, 1.42, 0)
+mesh = SubResource("mesh_track_rail")
+
+[node name="RightTrackRail" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.21, 1.42, 0)
+mesh = SubResource("mesh_track_rail")
+
+[node name="LintelHood" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.14, 0)
+mesh = SubResource("mesh_lintel")
+
+[node name="RollerDrumFront" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 3.18, -0.25)
+mesh = SubResource("mesh_roller_drum")
+
+[node name="RollerDrumBack" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 3.18, 0.25)
+mesh = SubResource("mesh_roller_drum")
+
+[node name="LeftBaseGusset" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.12, 0)
+mesh = SubResource("mesh_gusset")
+
+[node name="RightBaseGusset" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.12, 0)
+mesh = SubResource("mesh_gusset")
+
+[node name="LeftTopGusset" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.42, 2.94, 0)
+mesh = SubResource("mesh_gusset")
+
+[node name="RightTopGusset" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.42, 2.94, 0)
+mesh = SubResource("mesh_gusset")
+
+[node name="LeftPistonBody" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.62, 1.05, 0)
+mesh = SubResource("mesh_piston_body")
+
+[node name="LeftPistonRod" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.62, 2.55, 0)
+mesh = SubResource("mesh_piston_rod")
+
+[node name="RightPistonBody" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 1.05, 0)
+mesh = SubResource("mesh_piston_body")
+
+[node name="RightPistonRod" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 2.55, 0)
+mesh = SubResource("mesh_piston_rod")
+
+[node name="LintelLampFront" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, -0.37)
+mesh = SubResource("mesh_lamp_bar")
+
+[node name="LintelLampBack" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0.37)
+mesh = SubResource("mesh_lamp_bar")
+
+[node name="ThresholdSill" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("mesh_threshold")
+
+[node name="Slab" type="AnimatableBody3D" parent="."]
+unique_name_in_owner = true
+sync_to_physics = false
+
+[node name="SlabCollision" type="CollisionShape3D" parent="Slab"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("shape_slab")
+
+[node name="SlabBacking" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("mesh_slab_backing")
+
+[node name="Slat01" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("mesh_slat")
+
+[node name="Slat02" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("mesh_slat")
+
+[node name="Slat03" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+mesh = SubResource("mesh_slat")
+
+[node name="Slat04" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+mesh = SubResource("mesh_slat")
+
+[node name="Slat05" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0)
+mesh = SubResource("mesh_slat")
+
+[node name="Slat06" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+mesh = SubResource("mesh_slat")
+
+[node name="Slat07" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0)
+mesh = SubResource("mesh_slat")
+
+[node name="Slat08" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.32, 0)
+mesh = SubResource("mesh_slat")
+
+[node name="Slat09" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, 0)
+mesh = SubResource("mesh_slat")
+
+[node name="LeftEdgeClamp" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14, 1.4, 0)
+mesh = SubResource("mesh_edge_clamp")
+
+[node name="RightEdgeClamp" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 1.4, 0)
+mesh = SubResource("mesh_edge_clamp")
+
+[node name="BottomBumper" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("mesh_bottom_bumper")
+
+[node name="ChevronBandCenter" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.44, 0)
+mesh = SubResource("mesh_chevron_main")
+
+[node name="ChevronBandLower" type="MeshInstance3D" parent="Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+mesh = SubResource("mesh_chevron_lower")
+
+[node name="HissAudio" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+unit_size = 12.0
+max_distance = 45.0
+
+[node name="OpenDustPuff" type="CPUParticles3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+emitting = false
+amount = 18
+lifetime = 0.65
+one_shot = true
+explosiveness = 0.85
+mesh = SubResource("mesh_dust_puff")
+emission_shape = 3
+emission_box_extents = Vector3(1.15, 0.15, 0.25)
+direction = Vector3(0, 0.5, 0)
+spread = 70.0
+gravity = Vector3(0, -1.2, 0)
+initial_velocity_min = 1.6
+initial_velocity_max = 3.6
+scale_amount_min = 0.7
+scale_amount_max = 1.4
