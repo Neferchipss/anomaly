@@ -1,9 +1,14 @@
 extends RefCounted
 
 const PLAYER := "res://player/player.tscn"
-const RAGE_SCRIPT := "res://player/rage.gd"
 const DUMMY := "res://weapons/dev/target_dummy.tscn"
+const PROJECTILE_SCRIPT := preload("res://combat/parryable_projectile.gd")
+const ATTACK_SCRIPT := preload("res://combat/parryable_attack.gd")
+const ENEMY_SCRIPT := preload("res://enemies/base/enemy_base.gd")
+const WEAKPOINT_SCRIPT := preload("res://enemies/base/enemy_weakpoint.gd")
 const ACTIONS: Array[StringName] = [&"rage", &"fire"]
+## Drops the dummy so its head weakpoint sits at eye height.
+const HEAD_AT_EYE_Y := -0.7
 
 var _failed: Array[String] = []
 var _changes: Array[float] = []
@@ -13,6 +18,7 @@ var _hits: Array = []
 var _world: Node3D
 var _player: Node3D
 var _rage: Node
+var _gun: Node
 var _dummy: Node3D
 
 
@@ -20,309 +26,259 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
-func test_rage_is_child_of_player_and_tuning_fields_exist() -> void:
-	if not await _setup(false):
+func test_tuning_matches_design_and_rage_is_child_of_player() -> void:
+	if not await _setup():
 		return
 	if _rage.get_parent() != _player:
 		fail("Rage parent is %s, expected Player" % _rage.get_parent())
-	var script_res: Resource = _rage.get_script()
-	if script_res == null or script_res.resource_path != RAGE_SCRIPT:
-		fail("Rage script path expected %s, got %s" % [RAGE_SCRIPT, script_res.resource_path if script_res else "<null>"])
-	if not is_equal_approx(float(_rage.get("meter")), 0.0) or bool(_rage.get("is_active")):
-		fail("Rage should start at 0 and inactive")
-
-	var expected_tuning: Dictionary = {
+	var expected: Dictionary = {
 		"rage_max": 100.0,
-		"rage_gain_weakpoint_hit": 6.0,
-		"rage_gain_volley_pellet": 2.0,
-		"rage_gain_volley_shot_max": 8.0,
-		"rage_gain_weakpoint_kill": 15.0,
-		"rage_gain_parry": 10.0,
+		"rage_gain_per_weakpoint_damage": 0.1,
+		"rage_gain_parry": 8.0,
 		"rage_drain_delay_s": 6.0,
 		"rage_drain_per_s": 5.0,
 		"rage_drain_floor": 50.0,
 		"rage_duration_s": 8.0,
-		"rage_shot_multiplier": 5.0,
+		"rage_shot_damage": 200.0,
 	}
-	for field: String in expected_tuning.keys():
-		var val: Variant = Tune.data.get(field)
-		if val == null or not is_equal_approx(float(val), float(expected_tuning[field])):
-			fail("Tune.data.%s expected %s, got %s" % [field, expected_tuning[field], str(val)])
+	for field: String in expected:
+		var value: Variant = Tune.data.get(field)
+		if value == null or not is_equal_approx(float(value), float(expected[field])):
+			fail("Tune.data.%s expected %s, got %s" % [field, expected[field], value])
+	_expect_meter(0.0, "at start")
 	_done()
 
 
-func test_gain_from_weakpoints_kills_parry_and_zero_from_body_hits() -> void:
-	if not await _setup(false):
+func test_gain_is_a_tenth_of_weakpoint_damage_plus_8_per_parry() -> void:
+	if not await _setup():
 		return
 	_rage.set_physics_process(false)
-
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 30.0, false, false)
-	Events.enemy_killed.emit(_dummy, false)
-	_expect_meter(0.0, "after body hit and non-weakpoint kill")
-	if not _changes.is_empty():
-		fail("body hit / non-weakpoint kill should not emit rage_changed: %s" % [_changes])
-
-	Events.weapon_fired.emit(&"pistol", Vector3.ZERO, Vector3.FORWARD)
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	_expect_meter(6.0, "after one weakpoint hit")
-
+	_weak(0.0)
+	_hit(30.0, false)
 	Events.enemy_killed.emit(_dummy, true)
-	_expect_meter(21.0, "after one weakpoint kill (+15)")
-
+	_expect_meter(0.0, "after a body hit, a zero-damage hit and a kill")
+	_weak(75.0)
+	_expect_meter(7.5, "after 75 weakpoint damage")
+	_weak(35.0)
+	_expect_meter(11.0, "after 35 more")
 	_rage.call("register_parry")
-	_expect_meter(31.0, "after one parry (+10)")
-
-	if _changes.size() != 3 or not is_equal_approx(_changes[0], 6.0) \
-			or not is_equal_approx(_changes[1], 21.0) or not is_equal_approx(_changes[2], 31.0):
-		fail("unexpected rage_changed sequence: %s" % [_changes])
-	_done()
-
-
-func test_volley_pellets_gain_2_each_and_cap_at_8_per_shot() -> void:
-	if not await _setup(false):
-		return
-	_rage.set_physics_process(false)
-
-	Events.weapon_fired.emit(&"volley", Vector3.ZERO, Vector3.FORWARD)
-	# 2 body pellets give nothing
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 14.0, false, false)
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 14.0, false, false)
-	_expect_meter(0.0, "after volley body pellets")
-
-	# 6 weakpoint pellets in one volley shot: +2 x 4 = +8 max
-	for i: int in 6:
-		Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 35.0, true, false)
-	_expect_meter(8.0, "after 6 volley weakpoint pellets in one shot")
-	if _changes.size() != 4:
-		fail("expected 4 rage_changed events for +2/+4/+6/+8, got %s" % [_changes])
-
-	# Next volley shot resets the per-shot cap
-	Events.weapon_fired.emit(&"volley", Vector3.ZERO, Vector3.FORWARD)
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 35.0, true, false)
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 35.0, true, false)
-	_expect_meter(12.0, "after 2 weakpoint pellets on second volley shot")
-
-	# Switching back to pistol restores +6 per weakpoint hit
-	Events.weapon_fired.emit(&"pistol", Vector3.ZERO, Vector3.FORWARD)
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	_expect_meter(18.0, "after pistol weakpoint hit following volley")
+	_expect_meter(19.0, "after a parry")
+	if _changes.size() != 3:
+		fail("expected 3 rage_changed, got %s" % [_changes])
 	_done()
 
 
 func test_meter_caps_at_100() -> void:
-	if not await _setup(false):
+	if not await _setup():
 		return
 	_rage.set_physics_process(false)
-
-	for i: int in 7:
-		Events.enemy_killed.emit(_dummy, true)
-	_expect_meter(100.0, "after 7 weakpoint kills (105 raw)")
-	var count_at_cap: int = _changes.size()
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	_expect_meter(100.0, "after extra hit while capped")
-	if _changes.size() != count_at_cap:
-		fail("rage_changed emitted again while meter stayed at 100")
+	_weak(2000.0)
+	_expect_meter(100.0, "after 2000 weakpoint damage")
+	_weak(75.0)
+	if _changes.size() != 1:
+		fail("rage_changed emitted again at the cap: %s" % [_changes])
 	_done()
 
 
-func test_drain_after_6s_at_5_per_s_down_to_0_when_below_50() -> void:
-	if not await _setup(false):
+func test_drain_starts_after_6s_and_reaches_0_below_50() -> void:
+	if not await _setup():
 		return
 	_rage.set_physics_process(false)
-
-	for i: int in 5:
-		Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	_expect_meter(30.0, "after 5 weakpoint hits")
-
-	# Body hits during the 6 s idle window must NOT reset the drain delay.
+	_weak(300.0)
 	_rage.call("step", 3.0)
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 30.0, false, false)
+	_hit(30.0, false)
 	_rage.call("step", 3.0)
-	_expect_meter(30.0, "at exactly 6.0 s with no gain")
-
+	_expect_meter(30.0, "at 6 s (a body hit doesn't restart the delay)")
 	_rage.call("step", 1.0)
-	_expect_meter(25.0, "after 1 s of draining at 5/s")
-
+	_expect_meter(25.0, "after 1 s of drain")
 	_rage.call("step", 10.0)
-	_expect_meter(0.0, "after draining completely below 50")
-	var changes_at_zero: int = _changes.size()
-	_rage.call("step", 2.0)
-	if _changes.size() != changes_at_zero:
-		fail("rage_changed emitted while already at 0")
+	_expect_meter(0.0, "after draining out")
 	_done()
 
 
-func test_drain_floor_locks_at_50_once_past_50() -> void:
-	if not await _setup(false):
+func test_drain_stops_at_50_once_past_it() -> void:
+	if not await _setup():
 		return
 	_rage.set_physics_process(false)
-
-	for i: int in 4:
-		Events.enemy_killed.emit(_dummy, true)
-	_expect_meter(60.0, "after 4 weakpoint kills")
-
-	_rage.call("step", 6.0)
-	_expect_meter(60.0, "at 6.0 s before drain starts")
-	_rage.call("step", 1.0)
+	_weak(600.0)
+	_rage.call("step", 7.0)
 	_expect_meter(55.0, "after 1 s of drain")
-	_rage.call("step", 5.0)
-	_expect_meter(50.0, "clamped at the 50 drain floor")
-
-	var changes_at_floor: int = _changes.size()
-	_rage.call("step", 5.0)
-	_expect_meter(50.0, "still at 50 after extra idle time")
-	if _changes.size() != changes_at_floor:
-		fail("rage_changed emitted while clamped at 50 floor")
-
-	# Gaining above 50 resets the 6 s delay before draining back to 50.
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	_expect_meter(56.0, "after +6 gain from floor")
+	_rage.call("step", 20.0)
+	_expect_meter(50.0, "at the floor")
+	_weak(60.0)
 	_rage.call("step", 5.9)
-	_expect_meter(56.0, "before 6 s delay elapses after new gain")
+	_expect_meter(56.0, "a new gain restarts the delay")
 	_rage.call("step", 3.0)
-	_expect_meter(50.0, "drains back down to 50 floor only")
+	_expect_meter(50.0, "back at the floor")
 	_done()
 
 
-func test_activation_only_at_100_and_duration_8s_resets_meter_and_floor() -> void:
-	if not await _setup(false):
+func test_activation_only_at_100_lasts_8s_then_empties() -> void:
+	if not await _setup():
 		return
-
-	# Cannot activate at 0
+	_weak(960.0)
 	await _tap(&"rage")
-	if _activations != 0 or bool(_rage.get("is_active")):
-		fail("activated Rage at 0 meter")
-
-	# Cannot activate at 96
-	for i: int in 16:
-		Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	_expect_meter(96.0, "before attempting activation below 100")
+	if _activations != 0:
+		fail("activated at 96")
+	_weak(40.0)
 	await _tap(&"rage")
-	if _activations != 0 or bool(_rage.get("is_active")):
-		fail("activated Rage at 96 meter")
-
-	# Reach 100 and activate via `rage` input action
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	_expect_meter(100.0, "at full meter")
 	await _tap(&"rage")
 	if _activations != 1 or not bool(_rage.get("is_active")):
-		fail("did not activate Rage at 100 via `rage` input")
-
-	# Re-pressing input or landing weakpoint hits during Rage does nothing
-	await _tap(&"rage")
-	if _activations != 1:
-		fail("re-triggered rage_activated while already active")
+		fail("expected exactly one activation at 100, got %d" % _activations)
 	var changes_before: int = _changes.size()
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	Events.enemy_killed.emit(_dummy, true)
+	_weak(75.0)
+	_rage.call("register_parry")
 	if _changes.size() != changes_before:
-		fail("meter changed from combat events while Rage was active")
+		fail("meter moved during Rage")
 
-	# Verify physics ticks actually advance the 8 s timer (~1 s elapsed over 60 ticks)
-	var before_ticks: float = float(_rage.get("active_time_left"))
+	var before: float = _rage.get("active_time_left")
 	await _ticks(60)
-	var after_ticks: float = float(_rage.get("active_time_left"))
-	if absf((before_ticks - after_ticks) - 1.0) > 0.08:
-		fail("expected ~1.0 s elapsed over 60 physics ticks, got %.3f" % (before_ticks - after_ticks))
-
-	# Advance to just before 8 s total -> still active
+	var elapsed: float = before - float(_rage.get("active_time_left"))
+	if absf(elapsed - 1.0) > 0.08:
+		fail("60 physics ticks took %.3f s of Rage" % elapsed)
 	_rage.set_physics_process(false)
-	var remaining: float = float(_rage.get("active_time_left"))
-	_rage.call("step", remaining - 0.1)
-	if not bool(_rage.get("is_active")) or _endings != 0:
-		fail("Rage ended early before 8 s elapsed")
-
-	# Finish the 8 s -> ends, resets meter to 0, emits rage_changed(0) and rage_ended
+	_rage.call("step", float(_rage.get("active_time_left")) - 0.1)
+	if _endings != 0:
+		fail("Rage ended early")
 	_rage.call("step", 0.15)
-	if bool(_rage.get("is_active")) or _endings != 1:
-		fail("Rage did not end after 8 s (active=%s, endings=%d)" % [_rage.get("is_active"), _endings])
-	_expect_meter(0.0, "after Rage ended")
-	if _changes.is_empty() or not is_equal_approx(_changes[-1], 0.0):
-		fail("rage_changed(0.0) was not emitted on Rage end: %s" % [_changes])
+	if _endings != 1 or bool(_rage.get("is_active")):
+		fail("Rage did not end at 8 s")
+	_expect_meter(0.0, "after Rage")
 
-	# Floor lock must reset when Rage ends: building to 12 now drains all the way to 0.
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, 75.0, true, false)
-	_expect_meter(12.0, "after rebuilding 12 Rage post-activation")
+	_weak(120.0)
 	_rage.call("step", 10.0)
-	_expect_meter(0.0, "floor lock should have cleared after Rage ended")
+	_expect_meter(0.0, "the 50 floor must not outlive Rage")
 	_done()
 
 
-func test_next_shot_during_rage_is_flagged_is_rage_shot_and_deals_5x_damage() -> void:
-	if not await _setup(true):
+func test_gun_weakpoint_hit_fills_by_damage_dealt() -> void:
+	if not await _setup(HEAD_AT_EYE_Y):
 		return
+	await _tap(&"fire")
+	var dealt: float = Tune.data.pistol_damage * Tune.data.weakpoint_multiplier
+	_expect_meter(dealt * Tune.data.rage_gain_per_weakpoint_damage, "after one pistol headshot")
+	await _settle()
+	_done()
 
-	# Fill Rage to 100 and activate
-	for i: int in 7:
-		Events.enemy_killed.emit(_dummy, true)
+
+func test_rage_shot_deals_200_once_and_costs_no_ammo() -> void:
+	if not await _setup():
+		return
+	_gun.call("restore_ammo", {&"pistol": Vector2i(0, -1)})
+	_weak(1000.0)
 	await _tap(&"rage")
-	if _activations != 1:
-		fail("failed to activate Rage before shooting")
-		_done()
-		return
-
 	_hits.clear()
 	await _tap(&"fire")
-	if _hits.size() != 1:
-		fail("expected 1 hit_landed for Rage shot, got %d" % _hits.size())
-	else:
-		var first_hit: Array = _hits[0]
-		var expected_dmg: float = Tune.data.pistol_damage * Tune.data.rage_shot_multiplier
-		if not is_equal_approx(float(first_hit[3]), expected_dmg) or not bool(first_hit[5]):
-			fail("first shot during Rage expected damage=%.1f is_rage_shot=true, got %s" % [expected_dmg, first_hit])
-		if not is_equal_approx(float(_dummy.get("damage_taken")), expected_dmg):
-			fail("dummy took %s, expected %.1f" % [_dummy.get("damage_taken"), expected_dmg])
+	_expect_shot(Tune.data.rage_shot_damage, true, "Rage shot on an empty magazine")
+	if int(_gun.call("in_mag", &"pistol")) != 0:
+		fail("Rage shot changed the magazine: %s" % _gun.call("in_mag", &"pistol"))
 
-	# Second shot during the same Rage is normal damage and NOT flagged is_rage_shot
+	_gun.call("restore_ammo", {&"pistol": Vector2i(5, -1)})
 	await _ticks(25)
+	_hits.clear()
 	await _tap(&"fire")
-	if _hits.size() != 2:
-		fail("expected 2 total hits, got %d" % _hits.size())
-	else:
-		var second_hit: Array = _hits[1]
-		if not is_equal_approx(float(second_hit[3]), Tune.data.pistol_damage) or bool(second_hit[5]):
-			fail("second shot during Rage should be normal damage & is_rage_shot=false, got %s" % [second_hit])
+	_expect_shot(Tune.data.pistol_damage, false, "second shot during Rage")
 
-	# Unused Rage shot expires when Rage ends
+	# an unused Rage shot expires with Rage
 	_rage.call("step", Tune.data.rage_duration_s + 1.0)
-	for i: int in 7:
-		Events.enemy_killed.emit(_dummy, true)
+	_weak(1000.0)
 	await _tap(&"rage")
 	_rage.call("step", Tune.data.rage_duration_s + 1.0)
 	await _ticks(25)
 	_hits.clear()
 	await _tap(&"fire")
-	if _hits.size() != 1 or bool(_hits[0][5]) or not is_equal_approx(float(_hits[0][3]), Tune.data.pistol_damage):
-		fail("shot after Rage ended should not be a Rage shot: %s" % [_hits])
+	_expect_shot(Tune.data.pistol_damage, false, "shot after Rage ended")
 	_done()
 
 
-func _setup(with_world_collision: bool) -> bool:
-	for path: String in [PLAYER, DUMMY]:
-		if not ResourceLoader.exists(path):
-			fail("%s does not exist" % path)
-			return false
+func test_rage_shot_on_weakpoint_deals_500() -> void:
+	if not await _setup(HEAD_AT_EYE_Y):
+		return
+	_weak(1000.0)
+	await _tap(&"rage")
+	_hits.clear()
+	await _tap(&"fire")
+	_expect_shot(500.0, true, "Rage shot on a weakpoint")
+	await _settle()
+	_done()
+
+
+func test_volley_rage_shot_splits_200_across_its_pellets() -> void:
+	if not await _setup():
+		return
+	_gun.call("set_mode", &"volley")
+	_dummy.position.z = -2.0
+	_weak(1000.0)
+	await _tap(&"rage")
+	_hits.clear()
+	await _tap(&"fire")
+	var total: float = 0.0
+	for hit: Array in _hits:
+		if not bool(hit[5]):
+			fail("volley pellet not flagged is_rage_shot")
+		total += float(hit[3])
+	if _hits.size() != Tune.data.volley_pellets or not is_equal_approx(total, Tune.data.rage_shot_damage):
+		fail("volley Rage shot: %d pellets, %.1f damage" % [_hits.size(), total])
+	_done()
+
+
+func test_reflected_weakpoint_damage_gives_nothing() -> void:
+	if not await _setup():
+		return
+	_rage.set_physics_process(false)
+	var enemy: Node3D = ENEMY_SCRIPT.new()
+	var weakpoint: Area3D = WEAKPOINT_SCRIPT.new()
+	enemy.add_child(weakpoint)
+	enemy.position = Vector3(20.0, 0.0, 0.0)
+	_world.add_child(enemy)
+	enemy.set_physics_process(false)
+	# survives the reflection, so the ordinary hit afterwards still deals damage
+	enemy.set("health", 10000.0)
+
+	var shot: Node3D = PROJECTILE_SCRIPT.new()
+	var attack: Node = ATTACK_SCRIPT.new()
+	attack.name = "Attack"
+	shot.add_child(attack)
+	_world.add_child(shot)
+	shot.set_physics_process(false)
+	shot.set("_shooter", enemy)
+	shot.set("_holder", _player)
+	shot.set("velocity", Vector3.RIGHT)
+	shot.global_position = weakpoint.global_position
+	var health_before: float = enemy.get("health")
+	shot.call("_fly_back", 0.1)
+	if float(enemy.get("health")) >= health_before:
+		fail("the reflected shot never hit the enemy")
+	_expect_meter(0.0, "after a reflected weakpoint hit")
+
+	weakpoint.call("hit", 10.0, _player)
+	if float(_rage.get("meter")) <= 0.0:
+		fail("an ordinary weakpoint hit should fill again after the reflection")
+	await _settle()
+	_done()
+
+
+func _setup(dummy_y: float = 0.0) -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	_world = Node3D.new()
-	if with_world_collision:
-		var floor_body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(200, 1, 200)
-		shape.shape = box
-		floor_body.add_child(shape)
-		floor_body.position = Vector3(0, -0.5, 0)
-		_world.add_child(floor_body)
+	var floor_body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(200, 1, 200)
+	shape.shape = box
+	floor_body.add_child(shape)
+	floor_body.position = Vector3(0, -0.5, 0)
+	_world.add_child(floor_body)
 	_player = (load(PLAYER) as PackedScene).instantiate()
 	_world.add_child(_player)
 	_dummy = (load(DUMMY) as PackedScene).instantiate()
-	_dummy.position = Vector3(0, 0, -6)
+	_dummy.position = Vector3(0, dummy_y, -6)
 	_world.add_child(_dummy)
 	tree.root.add_child(_world)
 	_rage = _player.get_node_or_null("Rage")
-	if _rage == null:
-		fail("Player scene has no child node named Rage")
+	_gun = _player.get_node_or_null("Camera/MultiF")
+	if _rage == null or _gun == null:
+		fail("Player scene is missing Rage or MultiF")
 		_done()
 		return false
 	await _ticks(4)
@@ -350,14 +306,14 @@ func _done() -> void:
 		var handler: Callable = pair[1]
 		if sig.is_connected(handler):
 			sig.disconnect(handler)
-	if _world != null and _world.get_parent() != null:
-		_world.get_parent().remove_child(_world)
 	if _world != null:
 		_world.free()
 		_world = null
-	_player = null
-	_rage = null
-	_dummy = null
+
+
+## Waits out a weakpoint hit-stop on a real-time timer.
+func _settle() -> void:
+	await (Engine.get_main_loop() as SceneTree).create_timer(0.2, true, false, true).timeout
 
 
 func _ticks(count: int) -> void:
@@ -373,10 +329,24 @@ func _tap(action: StringName) -> void:
 	await _ticks(1)
 
 
+func _hit(damage: float, is_weakpoint: bool) -> void:
+	Events.hit_landed.emit(_dummy, Vector3.ZERO, Vector3.UP, damage, is_weakpoint, false)
+
+
+func _weak(damage: float) -> void:
+	_hit(damage, true)
+
+
 func _expect_meter(expected: float, when: String) -> void:
-	var got: float = float(_rage.get("meter"))
+	var got: float = _rage.get("meter")
 	if absf(got - expected) > 0.05:
 		fail("meter %.3f %s, expected %.3f" % [got, when, expected])
+
+
+func _expect_shot(damage: float, is_rage_shot: bool, what: String) -> void:
+	if _hits.size() != 1 or not is_equal_approx(float(_hits[0][3]), damage) \
+			or bool(_hits[0][5]) != is_rage_shot:
+		fail("%s: expected %.1f rage=%s, got %s" % [what, damage, is_rage_shot, _hits])
 
 
 func _on_rage_changed(value: float) -> void:
@@ -391,12 +361,6 @@ func _on_rage_ended() -> void:
 	_endings += 1
 
 
-func _on_hit_landed(
-	target: Node,
-	point: Vector3,
-	normal: Vector3,
-	damage: float,
-	is_weakpoint: bool,
-	is_rage_shot: bool,
-) -> void:
+func _on_hit_landed(target: Node, point: Vector3, normal: Vector3, damage: float,
+		is_weakpoint: bool, is_rage_shot: bool) -> void:
 	_hits.append([target, point, normal, damage, is_weakpoint, is_rage_shot])

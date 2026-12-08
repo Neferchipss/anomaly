@@ -87,10 +87,12 @@
         "permissions": {
           "allow": [
             "command(node scripts/agent-tools.mjs whoami)",
+            "command(node scripts/agent-tools.mjs sync)",
             "command(node scripts/agent-tools.mjs status)",
             "command(node scripts/agent-tools.mjs checkpoint)",
             "command(node scripts/agent-tools.mjs test)",
             "command(node scripts/agent-tools.mjs capture)",
+            "command(node scripts/agent-tools.mjs clip)",
             "command(node scripts/agent-tools.mjs blender)",
             "command(node scripts/agent-tools.mjs submit)",
             "command(node scripts/agent-tools.mjs block)",
@@ -105,14 +107,14 @@
       "usage limit",
       "limit reached",
       "rate limit",
-      "429",
+      "\\b429\\b",
       "overloaded",
       "resets? at"
     ],
     "gemini": [
       "quota",
       "RESOURCE_EXHAUSTED",
-      "429",
+      "\\b429\\b",
       "rate limit",
       "exceeded your",
       "limit remaining\\s+0%"
@@ -124,10 +126,26 @@
       "--model",
       "opus"
     ],
-    "sonnet": [
+    "sonnet": {
+      "claude": [
+        "--model",
+        "sonnet"
+      ],
+      "gemini": [
+        "--model",
+        "claude-sonnet-5-5-high"
+      ]
+    },
+    "neon-low": [
       "--model",
-      "sonnet"
+      "gemini-4-neon-low"
     ],
+    "sonnet-low": {
+      "gemini": [
+        "--model",
+        "claude-sonnet-5-5-low"
+      ]
+    },
     "neon": [
       "--model",
       "gemini-4-neon-high"
@@ -163,7 +181,8 @@
     "_note": "scripts/orchestrator.mjs. Watches the board with gh every poll_minutes and wakes the orchestrator model only when something changed, ready tasks < min_ready, or after max_quiet_minutes. Each wake is ONE cycle of swarm/ORCHESTRATOR.md in a fresh session on a fresh checkout of main.",
     "session_hours": 12,
     "poll_minutes": 2,
-    "max_quiet_minutes": 30,
+    "max_quiet_minutes": 45,
+    "min_gap_minutes": 15,
     "min_ready": 8,
     "cycle_timeout_minutes": 40,
     "command": "claude",

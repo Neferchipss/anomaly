@@ -1,0 +1,20 @@
+{
+  "scene": "res://levels/test/test_arena.tscn",
+  "clip": {
+    "name": "task-104-test-arena-orbit",
+    "format": "gif",
+    "duration_s": 1.8,
+    "fps": 15,
+    "capture_fps": 30,
+    "width": 640,
+    "settle_frames": 10,
+    "fov": 68,
+    "orbit": {
+      "target": [0, 1.8, -2],
+      "radius": 16.0,
+      "height": 6.5,
+      "start_deg": -30,
+      "end_deg": 30
+    }
+  }
+}
