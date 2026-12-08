@@ -42,6 +42,9 @@ signal arena_started(arena_id: StringName)
 signal arena_cleared(arena_id: StringName)
 @warning_ignore("unused_signal")
 signal wave_started(arena_id: StringName, wave: int)
+## Emitted by the level's exit trigger. `level_id` is `&"level_1"` ... `&"level_5"`.
+@warning_ignore("unused_signal")
+signal level_completed(level_id: StringName, time_sec: float)
 
 ## M2 Rage signals (declared upfront per contract `event-bus`).
 @warning_ignore("unused_signal")
