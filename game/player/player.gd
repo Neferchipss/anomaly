@@ -91,6 +91,14 @@ func apply_damage(amount: float, source: Node) -> void:
 		$Health.apply_damage(amount, source)
 
 
+## Forwards satchel pickups (#127) to `Player/Abilities/Satchel`. Returns count actually added.
+func add_satchels(amount: int) -> int:
+	var satchel: Node = get_node_or_null(^"Abilities/Satchel")
+	if satchel != null and satchel.has_method(&"add_satchels"):
+		return int(satchel.call(&"add_satchels", amount))
+	return 0
+
+
 ## Turns by `degrees` (x: right, y: up). Yaw turns the body, pitch only the camera.
 func look(degrees: Vector2) -> void:
 	rotation.y = wrapf(rotation.y - deg_to_rad(degrees.x), -PI, PI)
