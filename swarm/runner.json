@@ -93,6 +93,7 @@
             "command(node scripts/agent-tools.mjs test)",
             "command(node scripts/agent-tools.mjs capture)",
             "command(node scripts/agent-tools.mjs blender)",
+            "command(node scripts/agent-tools.mjs botrun)",
             "command(node scripts/agent-tools.mjs submit)",
             "command(node scripts/agent-tools.mjs block)",
             "command(node scripts/agent-tools.mjs infeasible)"

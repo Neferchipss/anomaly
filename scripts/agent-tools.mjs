@@ -11,12 +11,13 @@
 //   node scripts/agent-tools.mjs test         run the headless Godot tests
 //   node scripts/agent-tools.mjs capture      render proof shots from game/tools/shots/task-<n>.json, upload them, print the URLs
 //   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "file": "...blend", "script": "...py" }
+//   node scripts/agent-tools.mjs botrun       run headless bot balance runs: botrun <scene> [--runs N] (or .swarm/botrun.json)
 //   node scripts/agent-tools.mjs submit       checkpoint + open/update the PR from .swarm/pr.md + set status:review
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
 //   node scripts/agent-tools.mjs infeasible   outcome:infeasible + status:blocked with .swarm/infeasible.md (swarm/GROWTH.md S1)
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const cwd = process.cwd();
 const sw = (f) => join(cwd, '.swarm', f);
@@ -25,8 +26,12 @@ const read = (f, required = true) => {
   return readFileSync(sw(f), 'utf8').trim();
 };
 function die(msg) { console.error(`agent-tools: ${msg}`); process.exit(1); }
-if (!existsSync(sw('task.json'))) die('no .swarm/task.json: run inside a worker checkout started by scripts/worker.mjs');
-const T = JSON.parse(readFileSync(sw('task.json'), 'utf8'));
+const cmd = process.argv[2];
+const needsTask = cmd !== 'botrun';
+if (needsTask && !existsSync(sw('task.json'))) die('no .swarm/task.json: run inside a worker checkout started by scripts/worker.mjs');
+const T = existsSync(sw('task.json'))
+  ? JSON.parse(readFileSync(sw('task.json'), 'utf8'))
+  : { worker: 'local', model: 'local', issue: 0, branch: '', title: '', repo: '' };
 const SIGN = `— ${T.worker} (${T.model})`;
 const run = (cmd, args, opts = {}) => {
   try { return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim(); } catch (e) {
@@ -66,7 +71,140 @@ function statusComment() {
   else gh('issue', 'comment', String(T.issue), '--body', sign(body));
 }
 
-const cmd = process.argv[2];
+function resolveGodotBin() {
+  return process.platform === 'win32' && spawnSync('godot_console', ['--version'], { stdio: 'ignore' }).status === 0
+    ? 'godot_console'
+    : 'godot';
+}
+function normalizeScenePath(raw) {
+  let s = String(raw || '').trim().replace(/\\/g, '/');
+  if (!s) return '';
+  if (s.startsWith('res://')) return s;
+  s = s.replace(/^\.\//, '');
+  if (s.startsWith('game/')) s = s.slice('game/'.length);
+  return `res://${s.replace(/^\/+/, '')}`;
+}
+function parseBotrunConfig(argv) {
+  let cfg = {};
+  if (!argv.length) {
+    if (!existsSync(sw('botrun.json'))) die('usage: node scripts/agent-tools.mjs botrun <scene> [--runs N] (or write .swarm/botrun.json)');
+    cfg = JSON.parse(read('botrun.json'));
+  } else {
+    for (let i = 0; i < argv.length; i++) {
+      const a = argv[i];
+      if (!a.startsWith('--') && !cfg.scene) { cfg.scene = a; continue; }
+      const eq = a.indexOf('=');
+      const key = (eq > 0 ? a.slice(2, eq) : a.slice(2)).replace(/-/g, '_');
+      const val = eq > 0 ? a.slice(eq + 1) : argv[++i];
+      if (val === undefined) die(`botrun: missing value for ${a}`);
+      cfg[key] = val;
+    }
+  }
+  const scene = normalizeScenePath(cfg.scene);
+  if (!scene) die('botrun requires a scene path (e.g. res://levels/test/arena_demo.tscn)');
+  const runs = Math.max(1, parseInt(cfg.runs ?? 1, 10) || 1);
+  const duration = Math.max(1, Number(cfg.duration ?? 120) || 120);
+  const accuracy = Math.min(1, Math.max(0, cfg.accuracy !== undefined ? Number(cfg.accuracy) : 0.6));
+  const weakpoint = Math.min(1, Math.max(0, cfg.weakpoint !== undefined ? Number(cfg.weakpoint) : 0.35));
+  const reaction = Math.max(0, cfg.reaction !== undefined ? Number(cfg.reaction) : 0.25);
+  const timeScale = Math.min(8, Math.max(0.5, Number(cfg.time_scale ?? 1.0) || 1.0));
+  const seed = cfg.seed !== undefined ? (parseInt(cfg.seed, 10) || 1000) : (Date.now() % 1000000);
+  return { scene, runs, duration, accuracy, weakpoint, reaction, timeScale, seed };
+}
+function percentile(values, q) {
+  const nums = values.filter((v) => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b);
+  if (!nums.length) return null;
+  if (nums.length === 1) return nums[0];
+  const idx = (nums.length - 1) * q;
+  const lo = Math.floor(idx);
+  const hi = Math.ceil(idx);
+  return lo === hi ? nums[lo] : nums[lo] + (nums[hi] - nums[lo]) * (idx - lo);
+}
+function fmtVal(v, kind) {
+  if (v === null || v === undefined || !Number.isFinite(v)) return 'n/a';
+  if (kind === 'pct') return `${(v * 100).toFixed(1)}%`;
+  if (kind === 's') return `${v.toFixed(2)}s`;
+  if (kind === 'int') return `${v.toFixed(1)}`;
+  return `${v.toFixed(2)}`;
+}
+function runBotBalance(argv) {
+  const cfg = parseBotrunConfig(argv);
+  const relScene = cfg.scene.replace(/^res:\/\//, '');
+  if (!existsSync(join(cwd, 'game', relScene))) die(`botrun: scene not found at game/${relScene}`);
+  const godotBin = resolveGodotBin();
+  spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
+
+  const slug = relScene.split('/').pop().replace(/\.tscn$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  const results = [];
+  const files = [];
+  const timeoutMs = Math.max(60_000, Math.ceil((cfg.duration / Math.max(cfg.timeScale, 0.5) + 45) * 1000));
+
+  for (let i = 0; i < cfg.runs; i++) {
+    const runId = `${slug}_${stamp}_${String(i + 1).padStart(2, '0')}`;
+    const args = [
+      '--headless', '--path', 'game', 'res://tools/bot/bot_runner.tscn', '--',
+      `--scene=${cfg.scene}`,
+      `--duration=${cfg.duration}`,
+      `--accuracy=${cfg.accuracy}`,
+      `--weakpoint=${cfg.weakpoint}`,
+      `--reaction=${cfg.reaction}`,
+      `--run-id=${runId}`,
+      `--seed=${cfg.seed + i}`,
+      `--time-scale=${cfg.timeScale}`,
+      '--auto-quit=true',
+    ];
+    const res = spawnSync(godotBin, args, { cwd, encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'pipe'] });
+    const combined = `${res.stdout || ''}\n${res.stderr || ''}`;
+    if (res.error?.code === 'ETIMEDOUT' || res.signal) die(`botrun ${i + 1}/${cfg.runs} TIMED OUT after ${Math.round(timeoutMs / 1000)}s`);
+    const m = /\[bot_runner\]\s+RESULT_JSON_PATH=(.+)/.exec(combined);
+    if (!m) die(`botrun ${i + 1}/${cfg.runs} did not produce telemetry output (exit ${res.status}):\n${combined.trim().slice(-600)}`);
+    const jsonPath = m[1].trim();
+    if (!existsSync(jsonPath)) die(`botrun ${i + 1}/${cfg.runs} telemetry file missing: ${jsonPath}`);
+    const data = JSON.parse(readFileSync(jsonPath, 'utf8'));
+    results.push(data);
+    files.push(jsonPath);
+    console.log(
+      `run ${i + 1}/${cfg.runs}: cleared=${data.arena_cleared ? 'yes' : 'no'} duration=${Number(data.duration_s || 0).toFixed(2)}s `
+      + `dmg=${Number(data.damage_dealt || 0).toFixed(0)}/${Number(data.damage_taken || 0).toFixed(0)} `
+      + `acc=${(Number(data.accuracy || 0) * 100).toFixed(1)}% wp=${(Number(data.weakpoint_hit_rate || 0) * 100).toFixed(1)}% `
+      + `kills=${data.enemies_killed ?? 0} deaths=${data.deaths ?? 0} rage=${Number(data.rage_gained || 0).toFixed(1)}`
+    );
+  }
+
+  const clearedCount = results.filter((r) => r.arena_cleared).length;
+  const waveKeys = [...new Set(results.flatMap((r) => Object.keys(r.wave_clear_times_s || {})))].sort((a, b) => Number(a) - Number(b));
+  const modeKeys = [...new Set(['pistol', 'rifle', 'volley', ...results.flatMap((r) => Object.keys(r.ammo_used_per_mode || {}))])];
+
+  const rows = [
+    ['Run duration', results.map((r) => r.duration_s), 's'],
+    ['Arena duration', results.map((r) => r.arena_duration_s), 's'],
+    ...waveKeys.map((w) => [`Wave ${w} clear`, results.map((r) => r.wave_clear_times_s?.[w]).filter((v) => v !== undefined), 's']),
+    ['Damage dealt', results.map((r) => r.damage_dealt), 'num'],
+    ['Damage taken', results.map((r) => r.damage_taken), 'num'],
+    ['Accuracy', results.map((r) => r.accuracy), 'pct'],
+    ['Weakpoint hit rate', results.map((r) => r.weakpoint_hit_rate), 'pct'],
+    ['Enemies killed', results.map((r) => r.enemies_killed), 'int'],
+    ['Deaths', results.map((r) => r.deaths), 'int'],
+    ...modeKeys.map((m) => [`Ammo used (${m})`, results.map((r) => r.ammo_used_per_mode?.[m] ?? 0), 'int']),
+    ['Rage gained', results.map((r) => r.rage_gained), 'num'],
+    ['Rage activations', results.map((r) => r.rage_activations), 'int'],
+  ];
+
+  console.log('');
+  console.log(`=== Bot Balance Run Summary ===`);
+  console.log(`Scene: ${cfg.scene} | Runs: ${cfg.runs} | Cleared: ${clearedCount}/${cfg.runs} (${((clearedCount / cfg.runs) * 100).toFixed(0)}%)`);
+  console.log(`Config: duration<=${cfg.duration}s accuracy=${(cfg.accuracy * 100).toFixed(0)}% weakpoint=${(cfg.weakpoint * 100).toFixed(0)}% reaction=${cfg.reaction}s time_scale=${cfg.timeScale}x`);
+  console.log('');
+  console.log('| Metric | Median | p90 |');
+  console.log('|---|---:|---:|');
+  for (const [label, vals, kind] of rows) {
+    console.log(`| ${label} | ${fmtVal(percentile(vals, 0.5), kind)} | ${fmtVal(percentile(vals, 0.9), kind)} |`);
+  }
+  console.log('');
+  console.log(`Telemetry dir: ${dirname(files[0])} (${files.length} file${files.length === 1 ? '' : 's'})`);
+}
+
 switch (cmd) {
   case 'whoami':
     console.log(`${T.worker} running ${T.model}. Task #${T.issue}: ${T.title}. Branch ${T.branch}. Sign with: ${SIGN}`);
@@ -97,7 +235,7 @@ switch (cmd) {
     break;
   case 'test': {
     if (!existsSync(join(cwd, 'game/tests/run_all.gd'))) { console.log('no game/tests/run_all.gd yet: nothing to run'); break; }
-    const godotBin = process.platform === 'win32' && spawnSync('godot_console', ['--version'], { stdio: 'ignore' }).status === 0 ? 'godot_console' : 'godot';
+    const godotBin = resolveGodotBin();
     // Register any new class_name scripts before running tests so fresh worktrees don't fail with parse errors.
     spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
     const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 180_000, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -125,6 +263,9 @@ switch (cmd) {
     console.log(run('blender', ['-b', b.file, '--python', b.script]));
     break;
   }
+  case 'botrun':
+    runBotBalance(process.argv.slice(3));
+    break;
   case 'submit': {
     const pr = read('pr.md');
     if (!new RegExp(`close[sd]?\\s+#${T.issue}\\b`, 'i').test(pr)) die(`.swarm/pr.md must contain "Closes #${T.issue}" (use .github/pull_request_template.md)`);
@@ -148,5 +289,5 @@ switch (cmd) {
     break;
   }
   default:
-    die('commands: whoami, status, checkpoint, test, capture, blender, submit, block, infeasible');
+    die('commands: whoami, sync, status, checkpoint, test, capture, blender, botrun, submit, block, infeasible');
 }
