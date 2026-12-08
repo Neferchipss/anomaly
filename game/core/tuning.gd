@@ -378,3 +378,23 @@ extends Resource
 @export var dev_parry_dummy_lead_s: float = 0.6
 @export var dev_parry_dummy_damage: float = 15.0
 @export var dev_parry_projectile_mps: float = 9.0
+
+@export_group("Explosion VFX")
+## Maximum simultaneous pooled comic explosion slots.
+@export_range(2, 32, 1) var explosion_vfx_pool_size: int = 8
+## Total visual duration (seconds) of the comic fireball + debris (must stay <= 0.8 s).
+@export_range(0.2, 0.8, 0.02) var explosion_vfx_duration_s: float = 0.72
+## Duration (seconds) of the expanding comic shock ring.
+@export_range(0.1, 0.7, 0.02) var explosion_vfx_shockring_s: float = 0.38
+## Duration (seconds) of the frame-0 comic starburst flash.
+@export_range(0.03, 0.3, 0.01) var explosion_vfx_flash_s: float = 0.11
+## Duration (seconds) of the warm blast OmniLight3D flash.
+@export_range(0.05, 0.5, 0.01) var explosion_vfx_light_s: float = 0.22
+## Number of chunky 3D ink-outlined debris shards launched per blast (halved in low_quality).
+@export_range(2, 24, 1) var explosion_vfx_debris_count: int = 12
+## Number of velocity-stretched comic ember needles launched per blast (halved in low_quality).
+@export_range(4, 32, 1) var explosion_vfx_ember_count: int = 16
+## Gravity (m/s^2) pulling flying explosion debris chunks back toward the floor.
+@export_range(5.0, 50.0, 0.5) var explosion_vfx_debris_gravity_mps2: float = 22.0
+## Volume (dB) of the spatialized satchel blast sound effect.
+@export_range(-24.0, 6.0, 0.5) var explosion_sfx_volume_db: float = -1.5
