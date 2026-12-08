@@ -88,11 +88,11 @@ func _on_weapon_fired(fired: StringName, origin: Vector3, direction: Vector3) ->
 
 
 func _on_hit_landed(_target: Node, point: Vector3, normal: Vector3, damage: float,
-		_weak: bool, _rage: bool) -> void:
+		weak: bool, _rage: bool) -> void:
 	if _mode == &"volley":
 		_spawn_tracer(_muzzle.global_position, point)
-	var color := Color(1, 0.95, 0.4) if damage > 0.0 else Color(0.08, 0.07, 0.06)
-	var mark: MeshInstance3D = _box(Vector3.ONE * 0.06, color)
+	var color := Color(1.0, 0.698, 0.122) if weak else (Color(1, 0.95, 0.4) if damage > 0.0 else Color(0.08, 0.07, 0.06))
+	var mark: MeshInstance3D = _box(Vector3.ONE * (0.1 if weak else 0.06), color)
 	mark.position = point + normal * 0.02
 	get_tree().create_timer(MARK_S if damage <= 0.0 else TRACER_S * 2.0).timeout.connect(mark.queue_free)
 

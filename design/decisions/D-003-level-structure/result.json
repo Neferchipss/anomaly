@@ -1,0 +1,171 @@
+{
+  "counted_at": "2026-12-08T04:00:03.734Z",
+  "outcome": "winner",
+  "winner": "C",
+  "pass_score": 60,
+  "quorum": "full",
+  "tie_note": null,
+  "weights": {
+    "pillars": 3,
+    "fit": 2,
+    "fun": 3,
+    "buildable": 2,
+    "clarity": 1
+  },
+  "voters": [
+    {
+      "id": "nefer-voter-neon-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-neon-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-neon-3",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-sonnet-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-sonnet-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-sonnet-3",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "C",
+      "score": 90.2,
+      "fit": 4.5,
+      "ballots": 6
+    },
+    {
+      "p": "B",
+      "score": 79.9,
+      "fit": 4.5,
+      "ballots": 6
+    },
+    {
+      "p": "A",
+      "score": 73.5,
+      "fit": 4.3,
+      "ballots": 6
+    }
+  ],
+  "matrix": {
+    "A": {
+      "nefer-voter-neon-1": 70,
+      "nefer-voter-neon-2": 75,
+      "nefer-voter-neon-3": 86,
+      "nefer-voter-sonnet-1": 70,
+      "nefer-voter-sonnet-2": 64,
+      "nefer-voter-sonnet-3": 75
+    },
+    "B": {
+      "nefer-voter-neon-1": 82,
+      "nefer-voter-neon-2": 80,
+      "nefer-voter-neon-3": 80,
+      "nefer-voter-sonnet-1": 77,
+      "nefer-voter-sonnet-2": 84,
+      "nefer-voter-sonnet-3": 77
+    },
+    "C": {
+      "nefer-voter-neon-1": 98,
+      "nefer-voter-neon-2": 100,
+      "nefer-voter-neon-3": 95,
+      "nefer-voter-sonnet-1": 82,
+      "nefer-voter-sonnet-2": 70,
+      "nefer-voter-sonnet-3": 95
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "C-1",
+      "to": "C",
+      "change": "Measure outdoor containment perimeter walls as >= 10 m above the highest walkable tier (or add inward overhang lips on high balconies) so a 6.5 m balcony + 8 m satchel jump cannot vault out of L3/L4 arenas.",
+      "by": "nefer-voter-neon-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-1",
+      "to": "C",
+      "change": "Measure outdoor containment perimeter height as >= 10 m above the highest walkable tier (with inward overhang lips from Level 3 onward), rather than >= 11 m from ground floor, so 8 m satchel blast-jumps from 6.5 m balconies cannot vault out of locked arenas.",
+      "by": "nefer-voter-neon-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-1",
+      "to": "C",
+      "change": "Measure outdoor arena containment walls as >= 10 m above the highest walkable tier (with inward overhang lips where needed) rather than >= 11 m from the ground floor, so an 8 m satchel jump from a 6 m rooftop or bunker cannot vault out of a locked arena.",
+      "by": "nefer-voter-neon-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-1",
+      "to": "C",
+      "change": "Cap L5-A1 Furnace Foundry at 3 waves (second Brute joins in Wave 3 with the Herald), to keep the arena near 100 s and the run near 20 min",
+      "by": "nefer-voter-sonnet-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-2",
+      "to": "C",
+      "change": "Lengthen L1-A1 Dry Cistern from 55 s to 65 s (add 1 Claw to Wave 2) so weakpoint teaching has room",
+      "by": "nefer-voter-sonnet-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "B-1",
+      "to": "B",
+      "change": "Run one continuous siphon cable from L1 to the Factory so L5 pays off what the wreck was harvesting",
+      "by": "nefer-voter-sonnet-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "B-2",
+      "to": "B",
+      "change": "Cut the L4 Armory Vault from first scope; treat as optional later work",
+      "by": "nefer-voter-sonnet-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-1",
+      "to": "C",
+      "change": "If the greybox bot run exceeds 21:00, cut wave counts before arenas or connectors: L5 A1 from 4 to 3 waves first, then L4 A2 to 3 waves with a pre-open breach.",
+      "by": "nefer-voter-sonnet-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-2",
+      "to": "C",
+      "change": "Make L1 A2 (Windmill Basin) play differently from A1 with a mid-fight spawn direction swap (north shutter opens after Wave 2).",
+      "by": "nefer-voter-sonnet-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "B-1",
+      "to": "B",
+      "change": "Split the L3 Volley Gun and Satchel unlocks into two separate onboarding beats.",
+      "by": "nefer-voter-sonnet-3",
+      "support": 0,
+      "passed": false
+    }
+  ],
+  "problems": []
+}

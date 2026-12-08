@@ -6,6 +6,7 @@ extends CanvasLayer
 
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const ACTION_PAUSE := &"pause"
+const SettingsScript := preload("res://ui/options/settings.gd")
 
 const SENSITIVITY_MIN: float = 0.01
 const SENSITIVITY_MAX: float = 1.0
@@ -34,10 +35,13 @@ var _syncing_ui: bool = false
 @onready var _fov_value_label: Label = %FovValueLabel
 @onready var _resume_button: Button = %ResumeButton
 @onready var _restart_button: Button = %RestartButton
+@onready var _options_button: Button = %OptionsButton
+@onready var _options_menu: CanvasLayer = %OptionsMenu
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	SettingsScript.shared()  # loads and applies saved settings
 	_configure_sliders()
 	_connect_signals()
 	_setup_focus_chain()
@@ -105,6 +109,7 @@ func set_paused(paused: bool) -> void:
 		if _resume_button != null and is_inside_tree():
 			_resume_button.grab_focus()
 	else:
+		_options_menu.close()
 		if _root != null:
 			_root.visible = false
 		if tree != null:
@@ -115,6 +120,20 @@ func set_paused(paused: bool) -> void:
 		resumed.emit()
 
 	pause_changed.emit(_is_open)
+
+
+func open_options() -> void:
+	pause()
+	_root.visible = false
+	_options_menu.open()
+
+
+func _on_options_closed() -> void:
+	if not _is_open:
+		return
+	sync_from_tuning()
+	_root.visible = true
+	_options_button.grab_focus()
 
 
 func restart_scene() -> Error:
@@ -128,8 +147,7 @@ func restart_scene() -> Error:
 
 func set_mouse_sensitivity(value: float) -> void:
 	var clamped: float = clampf(value, SENSITIVITY_MIN, SENSITIVITY_MAX)
-	if Tune != null and Tune.data != null:
-		Tune.data.player_mouse_sensitivity_deg = clamped
+	SettingsScript.shared().set_value(&"mouse_sensitivity", clamped)
 	if _sensitivity_slider != null and not is_equal_approx(_sensitivity_slider.value, clamped):
 		_syncing_ui = true
 		_sensitivity_slider.set_value_no_signal(clamped)
@@ -140,9 +158,7 @@ func set_mouse_sensitivity(value: float) -> void:
 
 func set_fov(value: float) -> void:
 	var clamped: float = clampf(value, FOV_MIN, FOV_MAX)
-	if Tune != null and Tune.data != null:
-		Tune.data.player_fov_deg = clamped
-	_apply_fov_to_active_camera(clamped)
+	SettingsScript.shared().set_value(&"fov", clamped)
 	if _fov_slider != null and not is_equal_approx(_fov_slider.value, clamped):
 		_syncing_ui = true
 		_fov_slider.set_value_no_signal(clamped)
@@ -189,6 +205,8 @@ func _configure_sliders() -> void:
 func _connect_signals() -> void:
 	_resume_button.pressed.connect(_on_resume_pressed)
 	_restart_button.pressed.connect(_on_restart_pressed)
+	_options_button.pressed.connect(open_options)
+	_options_menu.closed.connect(_on_options_closed)
 	_sensitivity_slider.value_changed.connect(_on_sensitivity_slider_changed)
 	_fov_slider.value_changed.connect(_on_fov_slider_changed)
 
@@ -199,8 +217,10 @@ func _setup_focus_chain() -> void:
 	_fov_slider.focus_neighbor_top = _sensitivity_slider.get_path()
 	_fov_slider.focus_neighbor_bottom = _resume_button.get_path()
 	_resume_button.focus_neighbor_top = _fov_slider.get_path()
-	_resume_button.focus_neighbor_bottom = _restart_button.get_path()
-	_restart_button.focus_neighbor_top = _resume_button.get_path()
+	_resume_button.focus_neighbor_bottom = _options_button.get_path()
+	_options_button.focus_neighbor_top = _resume_button.get_path()
+	_options_button.focus_neighbor_bottom = _restart_button.get_path()
+	_restart_button.focus_neighbor_top = _options_button.get_path()
 	_restart_button.focus_neighbor_bottom = _sensitivity_slider.get_path()
 
 
@@ -214,15 +234,6 @@ func _fit_to_viewport() -> void:
 		return
 	_root.scale = Vector2(factor, factor)
 	_root.size = view / factor
-
-
-func _apply_fov_to_active_camera(fov_deg: float) -> void:
-	var viewport: Viewport = get_viewport()
-	if viewport == null:
-		return
-	var camera: Camera3D = viewport.get_camera_3d()
-	if camera != null:
-		camera.fov = fov_deg
 
 
 func _update_sensitivity_label(value: float) -> void:
