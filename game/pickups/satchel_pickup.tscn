@@ -1,0 +1,173 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://pickups/satchel_pickup.gd" id="1_pickup"]
+
+[sub_resource type="StandardMaterial3D" id="ink_outline"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.078, 0.063, 0.071, 1)
+grow = true
+grow_amount = 0.026
+
+[sub_resource type="StandardMaterial3D" id="ink_outline_thin"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.078, 0.063, 0.071, 1)
+grow = true
+grow_amount = 0.018
+
+[sub_resource type="StandardMaterial3D" id="amber_mat"]
+next_pass = SubResource("ink_outline")
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(1, 0.7, 0.12, 1)
+roughness = 0.86
+emission_enabled = true
+emission = Color(1, 0.68, 0.1, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="StandardMaterial3D" id="hazard_dark_mat"]
+next_pass = SubResource("ink_outline_thin")
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.13, 0.11, 0.13, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="stripe_mat"]
+shading_mode = 0
+albedo_color = Color(0.11, 0.09, 0.11, 1)
+
+[sub_resource type="StandardMaterial3D" id="led_mat"]
+shading_mode = 0
+albedo_color = Color(1, 0.24, 0.12, 1)
+
+[sub_resource type="StandardMaterial3D" id="tip_mat"]
+shading_mode = 0
+albedo_color = Color(1, 0.84, 0.28, 1)
+
+[sub_resource type="StandardMaterial3D" id="ring_outer_mat"]
+shading_mode = 0
+albedo_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StandardMaterial3D" id="ring_inner_mat"]
+shading_mode = 0
+albedo_color = Color(1, 0.7, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="charge_mesh"]
+material = SubResource("amber_mat")
+size = Vector3(0.62, 0.56, 0.28)
+
+[sub_resource type="BoxMesh" id="clamp_mesh"]
+material = SubResource("hazard_dark_mat")
+size = Vector3(0.1, 0.62, 0.34)
+
+[sub_resource type="BoxMesh" id="stripe_mesh"]
+material = SubResource("stripe_mat")
+size = Vector3(0.5, 0.075, 0.31)
+
+[sub_resource type="BoxMesh" id="detonator_mesh"]
+material = SubResource("hazard_dark_mat")
+size = Vector3(0.3, 0.16, 0.22)
+
+[sub_resource type="SphereMesh" id="led_mesh"]
+material = SubResource("led_mat")
+radius = 0.07
+height = 0.14
+radial_segments = 12
+rings = 8
+
+[sub_resource type="CylinderMesh" id="antenna_mesh"]
+material = SubResource("hazard_dark_mat")
+top_radius = 0.025
+bottom_radius = 0.036
+height = 0.3
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="tip_mesh"]
+material = SubResource("tip_mat")
+radius = 0.05
+height = 0.1
+radial_segments = 10
+rings = 6
+
+[sub_resource type="CylinderMesh" id="ring_outer"]
+material = SubResource("ring_outer_mat")
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.016
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="ring_inner"]
+material = SubResource("ring_inner_mat")
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.02
+radial_segments = 16
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.7
+
+[node name="SatchelPickup" type="Area3D"]
+script = ExtResource("1_pickup")
+pickup_kind = &"satchel"
+amount_field = &"pickup_satchel_amount"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("shape")
+
+[node name="BaseRing" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0)
+
+[node name="Outer" type="MeshInstance3D" parent="BaseRing"]
+cast_shadow = 0
+mesh = SubResource("ring_outer")
+
+[node name="Inner" type="MeshInstance3D" parent="BaseRing"]
+cast_shadow = 0
+mesh = SubResource("ring_inner")
+
+[node name="Visual" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+
+[node name="Tilt" type="Node3D" parent="Visual"]
+transform = Transform3D(0.951057, -0.309017, 0, 0.309017, 0.951057, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="ChargeBody" type="MeshInstance3D" parent="Visual/Tilt"]
+mesh = SubResource("charge_mesh")
+
+[node name="ClampLeft" type="MeshInstance3D" parent="Visual/Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0, 0)
+mesh = SubResource("clamp_mesh")
+
+[node name="ClampRight" type="MeshInstance3D" parent="Visual/Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0, 0)
+mesh = SubResource("clamp_mesh")
+
+[node name="HazardStripeTop" type="MeshInstance3D" parent="Visual/Tilt"]
+transform = Transform3D(0.939693, -0.34202, 0, 0.34202, 0.939693, 0, 0, 0, 1, 0, 0.14, 0)
+mesh = SubResource("stripe_mesh")
+
+[node name="HazardStripeMid" type="MeshInstance3D" parent="Visual/Tilt"]
+transform = Transform3D(0.939693, -0.34202, 0, 0.34202, 0.939693, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("stripe_mesh")
+
+[node name="HazardStripeBot" type="MeshInstance3D" parent="Visual/Tilt"]
+transform = Transform3D(0.939693, -0.34202, 0, 0.34202, 0.939693, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("stripe_mesh")
+
+[node name="Detonator" type="MeshInstance3D" parent="Visual/Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+mesh = SubResource("detonator_mesh")
+
+[node name="BeaconLED" type="MeshInstance3D" parent="Visual/Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.44, 0)
+mesh = SubResource("led_mesh")
+
+[node name="Antenna" type="MeshInstance3D" parent="Visual/Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.54, 0)
+mesh = SubResource("antenna_mesh")
+
+[node name="AntennaTip" type="MeshInstance3D" parent="Visual/Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.7, 0)
+mesh = SubResource("tip_mesh")
