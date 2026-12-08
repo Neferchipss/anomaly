@@ -1,0 +1,109 @@
+class_name Rage
+extends Node
+## Player Rage meter and activation (D-002). Child of `Player`.
+## Fills from `Events.hit_landed` weakpoint damage and from `register_parry()` (called by the parry
+## ability, so don't also connect `parry_succeeded`). Every number is in `Tune.data.rage_*`.
+
+## Summed physics deltas can land slightly above or below an exact duration.
+const TIME_EPSILON := 0.0001
+
+## Current meter value in `[0, Tune.data.rage_max]`.
+var meter: float = 0.0
+## True while the Rage power spike is running.
+var is_active: bool = false
+## Seconds remaining in the current Rage activation (`0.0` when inactive).
+var active_time_left: float = 0.0
+## True once `meter` has reached `Tune.data.rage_drain_floor`; cleared when Rage ends.
+var has_passed_floor: bool = false
+## True while hits must not fill the meter (a reflected shot landing).
+var gain_blocked: bool = false
+
+var _time_since_gain: float = 0.0
+
+
+func _ready() -> void:
+	Events.hit_landed.connect(_on_hit_landed)
+
+
+func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed(&"rage") and try_activate():
+		return
+	step(delta)
+
+
+## Activates Rage if the meter is full and Rage is not already active.
+func try_activate() -> bool:
+	if is_active or meter < Tune.data.rage_max - TIME_EPSILON:
+		return false
+	is_active = true
+	active_time_left = Tune.data.rage_duration_s
+	Events.rage_activated.emit()
+	return true
+
+
+## Awards Rage for a successful parry.
+func register_parry() -> void:
+	_add_gain(Tune.data.rage_gain_parry)
+
+
+## Advances active duration or idle drain by `delta` seconds.
+func step(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var tune := Tune.data
+	if is_active:
+		active_time_left -= delta
+		if active_time_left <= TIME_EPSILON:
+			_end_rage()
+		return
+
+	var floor_value: float = tune.rage_drain_floor if has_passed_floor else 0.0
+	if meter <= floor_value + TIME_EPSILON:
+		return
+	var prev_time: float = _time_since_gain
+	_time_since_gain += delta
+	if _time_since_gain > tune.rage_drain_delay_s + TIME_EPSILON:
+		var drain_dt: float = _time_since_gain - maxf(prev_time, tune.rage_drain_delay_s)
+		_set_meter(maxf(floor_value, meter - tune.rage_drain_per_s * drain_dt))
+
+
+func _add_gain(amount: float) -> void:
+	if is_active or amount <= 0.0:
+		return
+	_time_since_gain = 0.0
+	var next_meter: float = minf(meter + amount, Tune.data.rage_max)
+	# float sums of 0.1 per point can stop a hair short of full
+	if next_meter >= Tune.data.rage_max - TIME_EPSILON:
+		next_meter = Tune.data.rage_max
+	if next_meter >= Tune.data.rage_drain_floor - TIME_EPSILON:
+		has_passed_floor = true
+	_set_meter(next_meter)
+
+
+func _set_meter(new_value: float) -> void:
+	if new_value == meter:
+		return
+	meter = new_value
+	Events.rage_changed.emit(meter)
+
+
+func _end_rage() -> void:
+	is_active = false
+	active_time_left = 0.0
+	has_passed_floor = false
+	_time_since_gain = 0.0
+	_set_meter(0.0)
+	Events.rage_ended.emit()
+
+
+## `damage` is what the hit actually deals, so overkill is already left out.
+func _on_hit_landed(
+	_target: Node,
+	_point: Vector3,
+	_normal: Vector3,
+	damage: float,
+	is_weakpoint: bool,
+	_is_rage_shot: bool,
+) -> void:
+	if is_weakpoint and not gain_blocked:
+		_add_gain(damage * Tune.data.rage_gain_per_weakpoint_damage)

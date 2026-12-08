@@ -378,3 +378,15 @@ extends Resource
 @export var dev_parry_dummy_lead_s: float = 0.6
 @export var dev_parry_dummy_damage: float = 15.0
 @export var dev_parry_projectile_mps: float = 9.0
+
+@export_group("Rage")
+@export_range(1.0, 1000.0, 1.0) var rage_max: float = 100.0
+## Meter gained per point of weakpoint damage actually dealt by the gun (D-002).
+@export_range(0.0, 1.0, 0.01) var rage_gain_per_weakpoint_damage: float = 0.1
+@export_range(0.0, 100.0, 0.5) var rage_gain_parry: float = 8.0
+@export_range(0.0, 60.0, 0.5) var rage_drain_delay_s: float = 6.0
+@export_range(0.0, 100.0, 0.5) var rage_drain_per_s: float = 5.0
+@export_range(0.0, 100.0, 1.0) var rage_drain_floor: float = 50.0
+@export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
+## Total damage of the Rage shot before the weakpoint multiplier, split across its pellets (D-002).
+@export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0

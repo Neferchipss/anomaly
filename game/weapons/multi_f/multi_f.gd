@@ -37,6 +37,7 @@ var _muzzle_rest: Vector3 = Vector3.ZERO
 var _transform_tween: Tween
 ## The body holding the gun: the damage source, never hit by its own shots.
 var _holder: CollisionObject3D
+var _rage_shot_ready: bool = false
 
 @onready var _viewmodel: Node3D = %Viewmodel
 @onready var _muzzle: Marker3D = %Muzzle
@@ -62,6 +63,8 @@ func _ready() -> void:
 		_ammo[mode.id] = ammo
 	_mode = modes[0]
 	_update_visual(0.0)
+	Events.rage_activated.connect(_on_rage_activated)
+	Events.rage_ended.connect(_on_rage_ended)
 	# deferred, so a HUD that enters the tree after the player still hears it
 	_announce.call_deferred()
 
@@ -96,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
 	if trigger and _cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0 \
-			and _ammo[_mode.id].in_mag > 0:
+			and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
 		_shoot()
 
 
@@ -216,7 +219,11 @@ func _finish_reload() -> void:
 func _shoot() -> void:
 	# adding to the leftover keeps the average rate right when it isn't a whole number of ticks
 	_cooldown += 1.0 / _mode.fire_rate()
-	_ammo[_mode.id].in_mag -= 1
+	# the Rage shot costs no ammo
+	var is_rage_shot: bool = _rage_shot_ready
+	_rage_shot_ready = false
+	if not is_rage_shot:
+		_ammo[_mode.id].in_mag -= 1
 	var aim: Node3D = get_parent() as Node3D
 	var origin: Vector3 = aim.global_position
 	var aim_basis: Basis = aim.global_basis.orthonormalized()
@@ -231,11 +238,12 @@ func _shoot() -> void:
 	Events.weapon_fired.emit(_mode.id, origin, shot_dir)
 	_announce_ammo()
 
+	var amount: float = Tune.data.rage_shot_damage / pellet_count if is_rage_shot else _mode.damage()
 	for direction: Vector3 in directions:
 		var hit: Dictionary = _cast(origin, direction)
 		if hit.is_empty() or not is_instance_valid(hit["collider"]):
 			continue
-		_damage(hit["collider"], hit["position"], hit["normal"])
+		_damage(hit["collider"], hit["position"], hit["normal"], amount, is_rage_shot)
 
 
 ## The first thing a bullet stops on. It passes through areas that aren't targets, and through the
@@ -263,25 +271,24 @@ func _passes_through(body: Node) -> bool:
 
 
 ## `hit_landed` is announced before the damage lands, so listeners still get a living target.
-func _damage(body: Node, point: Vector3, normal: Vector3) -> void:
+func _damage(body: Node, point: Vector3, normal: Vector3, amount: float, is_rage_shot: bool) -> void:
 	var source: Node = _holder if _holder != null else self
-	var amount: float = _mode.damage()
 	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
 		var weak: bool = hurtbox.is_weakpoint
 		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
-		Events.hit_landed.emit(hurtbox.damageable.get_parent(), point, normal, dealt, weak, false)
+		Events.hit_landed.emit(hurtbox.damageable.get_parent(), point, normal, dealt, weak, is_rage_shot)
 		hurtbox.hit(amount, source)
 		return
 	var health: DamageableScript = DamageableScript.find_on(body)
 	if body.has_method(&"apply_damage"):
-		Events.hit_landed.emit(body, point, normal, amount, false, false)
+		Events.hit_landed.emit(body, point, normal, amount, false, is_rage_shot)
 		body.call(&"apply_damage", amount, source)
 	elif health != null:
-		Events.hit_landed.emit(body, point, normal, health.damage_for(amount), false, false)
+		Events.hit_landed.emit(body, point, normal, health.damage_for(amount), false, is_rage_shot)
 		health.apply_damage(amount, source)
 	else:
-		Events.hit_landed.emit(body, point, normal, 0.0, false, false)
+		Events.hit_landed.emit(body, point, normal, 0.0, false, is_rage_shot)
 
 
 ## A random direction at most `spread_deg` away from where `aim` looks.
@@ -340,3 +347,11 @@ func _announce() -> void:
 func _announce_ammo() -> void:
 	var ammo: Ammo = _ammo[_mode.id]
 	Events.ammo_changed.emit(_mode.id, ammo.in_mag, ammo.reserve)
+
+
+func _on_rage_activated() -> void:
+	_rage_shot_ready = true
+
+
+func _on_rage_ended() -> void:
+	_rage_shot_ready = false

@@ -95,7 +95,13 @@ func _fly_back(delta: float) -> void:
 		velocity = global_position.direction_to(aim) * speed
 		global_position += velocity * delta
 		return
+	# reflected damage never fills Rage (D-002), even on a weakpoint
+	var rage: Node = _holder.get_node_or_null(^"Rage") if is_instance_valid(_holder) else null
+	if rage != null:
+		rage.set(&"gain_blocked", true)
 	_hit_shooter(weakpoint)
+	if rage != null:
+		rage.set(&"gain_blocked", false)
 	queue_free()
 
 
