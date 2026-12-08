@@ -24,7 +24,8 @@ signal spawned(node: Node3D)
 
 
 class _PendingSpawn:
-	signal completed(node: Node3D)
+	var done: bool = false
+	var result: Node3D = null
 	var scene: PackedScene = null
 	var target_parent: Node = null
 	var remaining_s: float = 0.0
@@ -70,7 +71,8 @@ func _physics_process(delta: float) -> void:
 		for pending: _PendingSpawn in ready_to_spawn:
 			var spawned_node: Node3D = _finalize_spawn(pending.scene, pending.target_parent)
 			_flap_open_timer_s = maxf(_flap_open_timer_s, FLAP_HOLD_AFTER_SPAWN_S)
-			pending.completed.emit(spawned_node)
+			pending.result = spawned_node
+			pending.done = true
 
 	_step_flap(delta)
 
@@ -101,8 +103,11 @@ func spawn(scene: PackedScene, target_parent: Node = null) -> Node3D:
 	_pending_spawns.append(pending)
 	set_physics_process(true)
 
-	var result: Node3D = await pending.completed
-	return result
+	while not pending.done:
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return null
+	return pending.result
 
 
 ## Cancels any in-flight spawn tells (e.g., on arena reset or scene teardown).
@@ -113,7 +118,7 @@ func cancel_pending() -> void:
 	_pending_spawns.clear()
 	for pending: _PendingSpawn in to_cancel:
 		pending.cancelled = true
-		pending.completed.emit(null)
+		pending.done = true
 
 
 ## Visual/audio preview of the tell (useful for showcase/proof scenes without spawning an enemy).
