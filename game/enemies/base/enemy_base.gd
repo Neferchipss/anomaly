@@ -3,10 +3,19 @@ extends CharacterBody3D
 ## Shared foundation every D-001 enemy inherits from (Jackal Claw, Jackal Pouncer, Brute,
 ## Scrap Kite, Herald).
 ##
-## Wires health, hot amber (`#ffb21f`) weakpoint handling + `Events.hit_landed` +
-## `Events.enemy_killed`, stagger state (`apply_stagger(duration_s, extra_wp_mult)`),
-## shared electric cyan (`#36f0ff`) parry tells, D-001 attack token coordination,
-## `Events.explosion` radial knockback, and clean death cleanup.
+## Takes all damage through contract `damage` (`EnemyDamageable` direct child + `Hurtbox` /
+## `EnemyWeakpoint` children), so hitscan shots pass through the movement capsule onto the
+## exact part hit and `Events.hit_landed` / `Events.enemy_killed` are each emitted once.
+## Also provides stagger (`apply_stagger(duration_s, extra_wp_mult)`), shared electric cyan
+## (`#36f0ff`) parry tells, D-001 attack-token coordination, `Events.explosion` radial
+## knockback, and clean death cleanup.
+
+const DamageableScript := preload("res://combat/damageable.gd")
+const HurtboxScript := preload("res://combat/hurtbox.gd")
+const EnemyDamageableScript := preload("res://enemies/base/enemy_damageable.gd")
+const EnemyWeakpointScript := preload("res://enemies/base/enemy_weakpoint.gd")
+const ParryTellScript := preload("res://enemies/base/parry_tell.gd")
+const AttackTokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
 
 const ENEMY_GROUP := &"enemy"
 const WEAKPOINT_AMBER := Color(1.0, 0.6980, 0.1216, 1.0) # #ffb21f
@@ -45,18 +54,32 @@ signal knockback_applied(impulse: Vector3, source: Node)
 @export var visual_root_path: NodePath
 ## Optional body meshes flashed briefly on non-weakpoint hits.
 @export var body_meshes: Array[MeshInstance3D] = []
+## Tilts `_visual_root` backward during stagger (disable when the subclass rig animates stagger itself).
+@export var apply_stagger_root_tilt: bool = true
 
-var health: float = 0.0
+## Direct child `Damageable` (contract `damage`) that owns this enemy's health and `enemy_killed`.
+var damageable: DamageableScript
 var is_dead: bool = false
 var knockback_velocity: Vector3 = Vector3.ZERO
 
+var health: float:
+	get:
+		if damageable != null and is_instance_valid(damageable):
+			return damageable.health
+		return _cached_health
+	set(value):
+		_cached_health = value
+		if damageable != null and is_instance_valid(damageable):
+			damageable.health = value
+
+var _cached_health: float = 0.0
 var _visual_root: Node3D
 var _visual_rest_rotation: Vector3 = Vector3.ZERO
 var _visual_rest_scale: Vector3 = Vector3.ONE
-var _weakpoints: Array[EnemyWeakpoint] = []
-var _parry_tells: Array[ParryTell] = []
-var _token_pool: AttackTokenPool
-var _external_damageable: Node
+var _weakpoints: Array[EnemyWeakpointScript] = []
+var _hurtboxes: Array[HurtboxScript] = []
+var _parry_tells: Array[ParryTellScript] = []
+var _token_pool: AttackTokenPoolScript
 
 var _stagger_left: float = 0.0
 var _stagger_weakpoint_mult: float = 1.0
@@ -70,16 +93,19 @@ var _death_cleanup_total: float = 0.0
 var _stagger_indicator: Node3D
 var _stagger_spin_rad: float = 0.0
 
-var _emitting_hit_landed: bool = false
-var _pending_external_hit_frame: int = -1
+
+func _enter_tree() -> void:
+	# Runs top-down before children's `_ready()`, so descendant `Hurtbox`es always find `Damageable`.
+	_ensure_damageable()
 
 
 func _ready() -> void:
 	if not is_in_group(ENEMY_GROUP):
 		add_to_group(ENEMY_GROUP)
+	_ensure_damageable()
+	_bind_damageable()
 	_resolve_visual_root()
 	_discover_components()
-	_bind_external_damageable()
 	reset_health()
 	_connect_events()
 
@@ -115,14 +141,22 @@ func get_effective_max_health() -> float:
 	return max_health if max_health > 0.0 else Tune.data.enemy_default_health
 
 
-## Restores health to full and clears death/stagger state.
+## Returns the direct child `Damageable` component (contract `damage`).
+func get_damageable() -> DamageableScript:
+	_ensure_damageable()
+	return damageable
+
+
+## Restores health to full and clears death state.
 func reset_health() -> void:
 	is_dead = false
 	_death_cleanup_left = -1.0
-	health = get_effective_max_health()
-	if _external_damageable != null and is_instance_valid(_external_damageable):
-		_external_damageable.set(&"max_health", health)
-	health_changed.emit(health, get_effective_max_health())
+	var effective_max: float = get_effective_max_health()
+	_ensure_damageable()
+	if damageable != null and is_instance_valid(damageable):
+		damageable.max_health = effective_max
+	_cached_health = effective_max
+	health_changed.emit(health, effective_max)
 
 
 func is_alive() -> bool:
@@ -151,50 +185,10 @@ func get_weakpoint_multiplier() -> float:
 func damage_for(amount: float, is_weakpoint: bool = false) -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
-	if is_weakpoint:
-		return amount * get_weakpoint_multiplier()
-	return amount * maxf(body_damage_scale, 0.0)
-
-
-## Applies damage to this enemy, handling weakpoint multipliers (including stagger bonus),
-## amber `#ffb21f` hit flash, `Events.hit_landed`, and `Events.enemy_killed` on lethal hits.
-func apply_damage(
-	amount: float,
-	source: Node = null,
-	is_weakpoint: bool = false,
-	hit_point: Vector3 = Vector3.INF,
-	hit_normal: Vector3 = Vector3.UP,
-	is_rage_shot: bool = false,
-	emit_hit_event: bool = true,
-) -> float:
-	if is_dead or amount <= 0.0:
-		return 0.0
-
-	var raw_damage: float = damage_for(amount, is_weakpoint)
-	var dealt: float = minf(raw_damage, health)
-	if dealt <= 0.0:
-		return 0.0
-
-	var resolved_point: Vector3 = hit_point if hit_point.is_finite() else get_hit_center()
-	var already_emitted: bool = _pending_external_hit_frame == Engine.get_process_frames()
-	_pending_external_hit_frame = -1
-	if emit_hit_event and not already_emitted:
-		_emitting_hit_landed = true
-		Events.hit_landed.emit(self, resolved_point, hit_normal, dealt, is_weakpoint, is_rage_shot)
-		_emitting_hit_landed = false
-
-	health = maxf(health - dealt, 0.0)
-	if is_weakpoint:
-		trigger_weakpoint_flash()
-	else:
-		_trigger_body_flash()
-
-	damaged.emit(dealt, source, is_weakpoint)
-	health_changed.emit(health, get_effective_max_health())
-
-	if health <= 0.0:
-		_die(source, is_weakpoint, true)
-	return dealt
+	if damageable != null and is_instance_valid(damageable):
+		return damageable.damage_for(amount, is_weakpoint)
+	var mult: float = get_weakpoint_multiplier() if is_weakpoint else maxf(body_damage_scale, 0.0)
+	return clampf(amount * mult, 0.0, health)
 
 
 ## Enters or refreshes stagger state for `duration_s` seconds with an extra weakpoint multiplier
@@ -212,6 +206,7 @@ func apply_stagger(duration_s: float = -1.0, extra_wp_mult: float = -1.0) -> voi
 	stop_parry_tell()
 	release_attack_token()
 	_set_stagger_visual(true)
+	_on_stagger_started(_stagger_left, _stagger_weakpoint_mult)
 	stagger_started.emit(_stagger_left, _stagger_weakpoint_mult)
 
 
@@ -234,6 +229,7 @@ func end_stagger() -> void:
 	_stagger_weakpoint_mult = 1.0
 	_set_stagger_visual(false)
 	if was_active:
+		_on_stagger_ended()
 		stagger_ended.emit()
 
 
@@ -248,27 +244,46 @@ func apply_knockback(impulse: Vector3, source: Node = null) -> void:
 
 ## Flashes all registered weakpoints hot amber `#ffb21f`.
 func trigger_weakpoint_flash(duration_s: float = -1.0) -> void:
-	for wp: EnemyWeakpoint in _weakpoints:
+	for wp: EnemyWeakpointScript in _weakpoints:
 		if is_instance_valid(wp):
 			wp.trigger_hit_flash(duration_s)
 
 
-func register_weakpoint(wp: EnemyWeakpoint) -> void:
-	if wp != null and not _weakpoints.has(wp):
+func register_hurtbox(hb: HurtboxScript) -> void:
+	if hb == null:
+		return
+	if not _hurtboxes.has(hb):
+		_hurtboxes.append(hb)
+	_ensure_damageable()
+	if damageable != null and is_instance_valid(damageable):
+		if hb.damageable == null:
+			hb.damageable = damageable
+		damageable.has_hurtboxes = true
+
+
+func get_hurtboxes() -> Array[HurtboxScript]:
+	return _hurtboxes
+
+
+func register_weakpoint(wp: EnemyWeakpointScript) -> void:
+	if wp == null:
+		return
+	if not _weakpoints.has(wp):
 		_weakpoints.append(wp)
-		wp.bind_enemy(self)
+	register_hurtbox(wp)
+	wp.bind_enemy(self)
 
 
-func get_weakpoints() -> Array[EnemyWeakpoint]:
+func get_weakpoints() -> Array[EnemyWeakpointScript]:
 	return _weakpoints
 
 
-func register_parry_tell(tell: ParryTell) -> void:
+func register_parry_tell(tell: ParryTellScript) -> void:
 	if tell != null and not _parry_tells.has(tell):
 		_parry_tells.append(tell)
 
 
-func get_parry_tells() -> Array[ParryTell]:
+func get_parry_tells() -> Array[ParryTellScript]:
 	return _parry_tells
 
 
@@ -277,42 +292,42 @@ func start_parry_tell(duration_s: float = -1.0, tell_index: int = 0) -> void:
 	if is_dead or is_staggered() or _parry_tells.is_empty():
 		return
 	var idx: int = clampi(tell_index, 0, _parry_tells.size() - 1)
-	var tell: ParryTell = _parry_tells[idx]
+	var tell: ParryTellScript = _parry_tells[idx]
 	if is_instance_valid(tell):
 		tell.start_tell(duration_s)
 
 
 ## Stops every active parry tell on this enemy.
 func stop_parry_tell() -> void:
-	for tell: ParryTell in _parry_tells:
+	for tell: ParryTellScript in _parry_tells:
 		if is_instance_valid(tell):
 			tell.stop_tell()
 
 
 func is_parry_tell_active() -> bool:
-	for tell: ParryTell in _parry_tells:
+	for tell: ParryTellScript in _parry_tells:
 		if is_instance_valid(tell) and tell.is_active():
 			return true
 	return false
 
 
-func set_attack_token_pool(pool: AttackTokenPool) -> void:
+func set_attack_token_pool(pool: AttackTokenPoolScript) -> void:
 	if _token_pool != null and is_instance_valid(_token_pool) and _token_pool != pool:
 		_token_pool.release_token(self)
 	_token_pool = pool
 
 
-func get_attack_token_pool() -> AttackTokenPool:
+func get_attack_token_pool() -> AttackTokenPoolScript:
 	if _token_pool != null and is_instance_valid(_token_pool):
 		return _token_pool
-	_token_pool = AttackTokenPool.get_for_node(self)
+	_token_pool = AttackTokenPoolScript.get_for_node(self)
 	return _token_pool
 
 
-func request_attack_token(kind: AttackTokenPool.AttackKind, camera_override: Camera3D = null) -> bool:
+func request_attack_token(kind: AttackTokenPoolScript.AttackKind, camera_override: Camera3D = null) -> bool:
 	if is_dead or is_staggered():
 		return false
-	var pool: AttackTokenPool = get_attack_token_pool()
+	var pool: AttackTokenPoolScript = get_attack_token_pool()
 	if pool == null:
 		return false
 	return pool.request_token(self, kind, camera_override)
@@ -332,6 +347,26 @@ func has_attack_token(kind_filter: int = -1) -> bool:
 ## Subclasses override this to supply desired AI movement velocity while alive and not staggered.
 func _compute_ai_velocity(_delta: float) -> Vector3:
 	return Vector3.ZERO
+
+
+## Optional subclass hook invoked whenever `damageable` reports damage.
+func _on_damaged(_amount: float, _source: Node, _is_weakpoint: bool) -> void:
+	pass
+
+
+## Optional subclass hook invoked when stagger starts or refreshes.
+func _on_stagger_started(_duration_s: float, _extra_wp_mult: float) -> void:
+	pass
+
+
+## Optional subclass hook invoked when stagger ends.
+func _on_stagger_ended() -> void:
+	pass
+
+
+## Optional subclass hook invoked during death cleanup before `died` emits.
+func _on_died(_source: Node, _by_weakpoint: bool) -> void:
+	pass
 
 
 func _notify_weakpoint_hit(wp_id: StringName, amount: float, source: Node) -> void:
@@ -358,11 +393,11 @@ func _integrate_motion(delta: float) -> void:
 		knockback_velocity.y = 0.0
 
 
-func _die(source: Node, by_weakpoint: bool, emit_global_kill: bool) -> void:
+func _die(source: Node, by_weakpoint: bool) -> void:
 	if is_dead:
 		return
 	is_dead = true
-	health = 0.0
+	_cached_health = 0.0
 	if is_in_group(ENEMY_GROUP):
 		remove_from_group(ENEMY_GROUP)
 
@@ -375,9 +410,8 @@ func _die(source: Node, by_weakpoint: bool, emit_global_kill: bool) -> void:
 	_disconnect_events()
 	_disable_collision()
 
+	_on_died(source, by_weakpoint)
 	died.emit(source, by_weakpoint)
-	if emit_global_kill:
-		Events.enemy_killed.emit(self, by_weakpoint)
 
 	if auto_cleanup_on_death:
 		var delay_s: float = maxf(Tune.data.enemy_death_cleanup_delay_s, 0.0)
@@ -406,9 +440,44 @@ func _disable_collision() -> void:
 	for child: Node in get_children():
 		if child is CollisionShape3D:
 			(child as CollisionShape3D).disabled = true
-	for wp: EnemyWeakpoint in _weakpoints:
-		if is_instance_valid(wp):
-			wp.disable_collision()
+	for hb: HurtboxScript in _hurtboxes:
+		if not is_instance_valid(hb):
+			continue
+		if hb is EnemyWeakpointScript:
+			(hb as EnemyWeakpointScript).disable_collision()
+		else:
+			var hb_obj: Object = hb
+			if hb_obj is Area3D:
+				var area: Area3D = hb_obj as Area3D
+				area.set_deferred(&"monitoring", false)
+				area.set_deferred(&"monitorable", false)
+				area.monitoring = false
+				area.monitorable = false
+			hb.collision_layer = 0
+			hb.collision_mask = 0
+			for child: Node in hb.get_children():
+				if child is CollisionShape3D:
+					(child as CollisionShape3D).disabled = true
+
+
+func _ensure_damageable() -> void:
+	if damageable != null and is_instance_valid(damageable):
+		return
+	damageable = DamageableScript.find_on(self)
+	if damageable == null:
+		var created := EnemyDamageableScript.new()
+		created.name = "Damageable"
+		add_child(created)
+		damageable = created
+
+
+func _bind_damageable() -> void:
+	if damageable == null or not is_instance_valid(damageable):
+		return
+	if not damageable.damaged.is_connected(_on_damageable_damaged):
+		damageable.damaged.connect(_on_damageable_damaged)
+	if not damageable.died.is_connected(_on_damageable_died):
+		damageable.died.connect(_on_damageable_died)
 
 
 func _resolve_visual_root() -> void:
@@ -416,6 +485,8 @@ func _resolve_visual_root() -> void:
 		_visual_root = get_node_or_null(visual_root_path) as Node3D
 	elif has_node("Visual"):
 		_visual_root = get_node("Visual") as Node3D
+	elif has_node("VisualRoot"):
+		_visual_root = get_node("VisualRoot") as Node3D
 	if _visual_root != null:
 		_visual_rest_rotation = _visual_root.rotation
 		_visual_rest_scale = _visual_root.scale
@@ -427,37 +498,23 @@ func _discover_components() -> void:
 
 func _collect_components_recursive(node: Node) -> void:
 	for child: Node in node.get_children():
-		if child is EnemyWeakpoint:
-			register_weakpoint(child as EnemyWeakpoint)
-		elif child is ParryTell:
-			register_parry_tell(child as ParryTell)
+		if child is EnemyWeakpointScript:
+			register_weakpoint(child as EnemyWeakpointScript)
+		elif child is HurtboxScript:
+			register_hurtbox(child as HurtboxScript)
+		elif child is ParryTellScript:
+			register_parry_tell(child as ParryTellScript)
 		_collect_components_recursive(child)
-
-
-func _bind_external_damageable() -> void:
-	var dmg_node: Node = get_node_or_null("Damageable")
-	if dmg_node == null:
-		return
-	if dmg_node.has_signal(&"damaged") and dmg_node.has_signal(&"died"):
-		_external_damageable = dmg_node
-		if not dmg_node.is_connected(&"damaged", _on_external_damageable_damaged):
-			dmg_node.connect(&"damaged", _on_external_damageable_damaged)
-		if not dmg_node.is_connected(&"died", _on_external_damageable_died):
-			dmg_node.connect(&"died", _on_external_damageable_died)
 
 
 func _connect_events() -> void:
 	if not Events.explosion.is_connected(_on_explosion):
 		Events.explosion.connect(_on_explosion)
-	if not Events.hit_landed.is_connected(_on_global_hit_landed):
-		Events.hit_landed.connect(_on_global_hit_landed)
 
 
 func _disconnect_events() -> void:
 	if Events.explosion.is_connected(_on_explosion):
 		Events.explosion.disconnect(_on_explosion)
-	if Events.hit_landed.is_connected(_on_global_hit_landed):
-		Events.hit_landed.disconnect(_on_global_hit_landed)
 
 
 func _trigger_body_flash() -> void:
@@ -484,11 +541,11 @@ func _restore_body_overlays() -> void:
 
 
 func _set_stagger_visual(active: bool) -> void:
-	for wp: EnemyWeakpoint in _weakpoints:
+	for wp: EnemyWeakpointScript in _weakpoints:
 		if is_instance_valid(wp):
 			wp.set_stagger_boost(active)
 
-	if _visual_root != null:
+	if _visual_root != null and apply_stagger_root_tilt:
 		if active:
 			_visual_root.rotation = _visual_rest_rotation + Vector3(STAGGER_RECOIL_PITCH_RAD, 0.0, 0.0)
 		else:
@@ -593,31 +650,19 @@ func _on_explosion(origin: Vector3, radius: float, force: float, source: Node) -
 	apply_knockback(impulse, source)
 
 
-func _on_global_hit_landed(
-	target: Node,
-	_point: Vector3,
-	_normal: Vector3,
-	_damage: float,
-	_is_weakpoint: bool,
-	_is_rage_shot: bool,
-) -> void:
-	if not _emitting_hit_landed and target == self:
-		_pending_external_hit_frame = Engine.get_process_frames()
-
-
-func _on_external_damageable_damaged(amount: float, source: Node, is_weakpoint: bool) -> void:
+func _on_damageable_damaged(amount: float, source: Node, is_weakpoint: bool) -> void:
 	if is_dead:
 		return
-	if _external_damageable != null and is_instance_valid(_external_damageable):
-		health = float(_external_damageable.get(&"health"))
+	_cached_health = damageable.health if (damageable != null and is_instance_valid(damageable)) else 0.0
 	if is_weakpoint:
 		trigger_weakpoint_flash()
 	else:
 		_trigger_body_flash()
+	_on_damaged(amount, source, is_weakpoint)
 	damaged.emit(amount, source, is_weakpoint)
 	health_changed.emit(health, get_effective_max_health())
 
 
-func _on_external_damageable_died(source: Node, by_weakpoint: bool) -> void:
-	# `Damageable` already emits `Events.enemy_killed(parent, by_weakpoint)` per contract `damage`.
-	_die(source, by_weakpoint, false)
+func _on_damageable_died(source: Node, by_weakpoint: bool) -> void:
+	# `Damageable` already emits `Events.enemy_killed(parent, by_weakpoint)` once per contract `damage`.
+	_die(source, by_weakpoint)

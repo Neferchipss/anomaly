@@ -1,8 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://enemies/jackal_claw/jackal_claw.gd" id="1_claw"]
 [ext_resource type="Script" path="res://enemies/jackal_claw/jackal_claw_visual.gd" id="2_visual"]
-[ext_resource type="Script" path="res://enemies/base/weakpoint_hitbox.gd" id="3_weakpoint"]
+[ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="3_damageable"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://enemies/base/enemy_weakpoint.gd" id="5_weakpoint"]
 
 [sub_resource type="CapsuleShape3D" id="body_capsule"]
 radius = 0.42
@@ -15,9 +17,29 @@ radius = 0.30
 floor_constant_speed = true
 floor_snap_length = 0.3
 script = ExtResource("1_claw")
+hit_center_height_m = 1.0
+stagger_indicator_height_m = 2.05
+visual_root_path = NodePath("VisualRoot")
+apply_stagger_root_tilt = false
+
+[node name="Damageable" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_damageable")
 
 [node name="BodyCollision" type="CollisionShape3D" parent="."]
 unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("body_capsule")
+
+[node name="BodyHurtbox" type="Area3D" parent="." node_paths=PackedStringArray("damageable")]
+unique_name_in_owner = true
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+damageable = NodePath("../Damageable")
+is_weakpoint = false
+
+[node name="BodyHurtboxCollision" type="CollisionShape3D" parent="BodyHurtbox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("body_capsule")
 
@@ -32,13 +54,16 @@ height = 1.65
 unique_name_in_owner = true
 script = ExtResource("2_visual")
 
-[node name="MaskHitbox" type="StaticBody3D" parent="."]
+[node name="MaskHitbox" type="StaticBody3D" parent="." node_paths=PackedStringArray("damageable")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, -0.50)
 collision_layer = 4
 collision_mask = 0
-script = ExtResource("3_weakpoint")
+script = ExtResource("5_weakpoint")
+damageable = NodePath("../Damageable")
 is_weakpoint = true
+weakpoint_id = &"mask"
+apply_amber_material = false
 
 [node name="MaskCollision" type="CollisionShape3D" parent="MaskHitbox"]
 unique_name_in_owner = true
