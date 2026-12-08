@@ -8,19 +8,14 @@ const DamageNumberScript := preload("res://ui/damage_numbers/damage_number.gd")
 
 ## Authored viewport baseline (matches `hud.gd`).
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
-## Default OFL bold condensed comic font path (loaded automatically once present in `ui/theme/`).
-const DEFAULT_FONT_PATH := "res://ui/theme/bangers_regular.ttf"
 const MAX_POOL_SIZE := 32
 
-## Optional explicit font override; when null, loads `DEFAULT_FONT_PATH` or builds a bold comic fallback.
-@export var comic_font: Font
 ## Rapid-hit merge window per target in seconds (assault rifle, volley pellets).
 @export_range(0.05, 1.5, 0.05) var merge_window_s: float = 0.40
 
 var _active: Array[DamageNumberScript] = []
 var _pool: Array[DamageNumberScript] = []
 var _by_target: Dictionary[int, DamageNumberScript] = {}
-var _resolved_font: Font
 var _viewport_scale: float = 1.0
 var _scatter_flip: float = 1.0
 
@@ -28,7 +23,6 @@ var _scatter_flip: float = 1.0
 
 
 func _ready() -> void:
-	_resolved_font = _build_font()
 	Events.hit_landed.connect(_on_hit_landed)
 	get_viewport().size_changed.connect(_update_viewport_scale)
 	_update_viewport_scale()
@@ -128,26 +122,6 @@ func _user_scale() -> float:
 	return Tune.data.damage_numbers_scale
 
 
-func _build_font() -> Font:
-	if comic_font != null:
-		return comic_font
-	if ResourceLoader.exists(DEFAULT_FONT_PATH):
-		var loaded: Resource = load(DEFAULT_FONT_PATH)
-		if loaded is Font:
-			return loaded as Font
-	if FileAccess.file_exists(DEFAULT_FONT_PATH):
-		var dynamic_font := FontFile.new()
-		if dynamic_font.load_dynamic_font(DEFAULT_FONT_PATH) == OK:
-			return dynamic_font
-	# Bold condensed comic-slanted fallback until the OFL display font is bundled in `ui/theme/`.
-	var variation := FontVariation.new()
-	variation.base_font = ThemeDB.fallback_font
-	variation.variation_embolden = 0.65
-	variation.variation_transform = Transform2D(Vector2(0.88, 0.0), Vector2(-0.14, 1.0), Vector2.ZERO)
-	variation.spacing_glyph = -1
-	return variation
-
-
 func _on_hit_landed(
 	target: Node,
 	point: Vector3,
@@ -167,7 +141,7 @@ func _on_hit_landed(
 	if target_id != 0 and _by_target.has(target_id):
 		var existing: DamageNumberScript = _by_target[target_id]
 		if is_instance_valid(existing) and existing.can_merge(merge_window_s):
-			existing.merge_hit(point, damage, is_weakpoint, is_rage_shot, _viewport_scale, user_scale, _resolved_font)
+			existing.merge_hit(point, damage, is_weakpoint, is_rage_shot, _viewport_scale, user_scale)
 			existing.update_screen_position(camera, fallback_pos)
 			set_process(true)
 			return
@@ -184,7 +158,6 @@ func _on_hit_landed(
 		_scatter_flip,
 		_viewport_scale,
 		user_scale,
-		_resolved_font,
 	)
 	popup.update_screen_position(camera, fallback_pos)
 	_active.append(popup)

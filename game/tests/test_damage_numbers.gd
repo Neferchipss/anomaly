@@ -206,6 +206,13 @@ func test_proof_scene_loads_and_processes_frame() -> void:
 	proof.free()
 
 
+func test_hud_shows_damage_numbers() -> void:
+	var hud: Node = (load("res://ui/hud/hud.tscn") as PackedScene).instantiate()
+	if not (hud.get_node_or_null("DamageNumbers") is DamageNumbersScript):
+		fail("hud.tscn must instance damage_numbers.tscn so every level with the HUD shows numbers")
+	hud.free()
+
+
 func _spawn() -> Dictionary:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var world := Node3D.new()

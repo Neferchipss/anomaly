@@ -17,13 +17,13 @@ const COLOR_RAGE_CORE := Color("fff4d6")
 const COLOR_RAGE_EDGE := Color("ff2d3a")
 
 ## Base typography authored for 1280x720 (`kb/references/damage-numbers.md`).
-const BODY_FONT_SIZE := 30
-const WEAKPOINT_FONT_SIZE := 42
-const RAGE_FONT_SIZE := 58
+const BODY_FONT_SIZE := 38
+const WEAKPOINT_FONT_SIZE := 52
+const RAGE_FONT_SIZE := 72
 
-const BODY_OUTLINE_SIZE := 8
-const WEAKPOINT_OUTLINE_SIZE := 10
-const RAGE_OUTLINE_SIZE := 14
+const BODY_OUTLINE_SIZE := 13
+const WEAKPOINT_OUTLINE_SIZE := 16
+const RAGE_OUTLINE_SIZE := 20
 
 ## Timing in seconds (~42 frames @ 60 fps total).
 const LIFETIME_S := 0.70
@@ -35,8 +35,8 @@ const FADE_START_S := 0.48
 const BODY_RISE_PX := 58.0
 const WEAKPOINT_RISE_PX := 68.0
 const RAGE_RISE_PX := 78.0
-const SCATTER_MIN_PX := 16.0
-const SCATTER_MAX_PX := 30.0
+const SCATTER_MIN_PX := 34.0
+const SCATTER_MAX_PX := 48.0
 const DRIFT_X_PX := 10.0
 
 var target_id: int = 0
@@ -83,7 +83,6 @@ func start_hit(
 	p_scatter_sign: float,
 	p_viewport_scale: float,
 	p_user_scale: float,
-	p_font: Font,
 ) -> void:
 	target_id = p_target_id
 	world_point = p_world_point
@@ -99,7 +98,7 @@ func start_hit(
 
 	_drift_dir = -1.0 if p_scatter_sign < 0.0 else 1.0
 	_scatter_x = _drift_dir * randf_range(SCATTER_MIN_PX, SCATTER_MAX_PX)
-	_refresh_style(p_font)
+	_refresh_style()
 	_apply_animation()
 	visible = true
 
@@ -112,7 +111,6 @@ func merge_hit(
 	p_is_rage_shot: bool,
 	p_viewport_scale: float,
 	p_user_scale: float,
-	p_font: Font,
 ) -> void:
 	total_damage += p_damage
 	hit_count += 1
@@ -125,7 +123,7 @@ func merge_hit(
 	_viewport_scale = maxf(p_viewport_scale, 0.25)
 	_user_scale = maxf(p_user_scale, 0.25)
 
-	_refresh_style(p_font)
+	_refresh_style()
 	_apply_animation()
 
 
@@ -180,7 +178,7 @@ func get_outline_color() -> Color:
 	return _label_settings.outline_color
 
 
-func _refresh_style(p_font: Font) -> void:
+func _refresh_style() -> void:
 	if is_rage_shot:
 		style = HitStyle.RAGE
 	elif is_weakpoint:
@@ -221,7 +219,6 @@ func _refresh_style(p_font: Font) -> void:
 			tilt_deg = 7.0
 
 	var combined_scale: float = _viewport_scale * _user_scale
-	_label_settings.font = p_font
 	_label_settings.font_size = maxi(10, roundi(float(base_size) * combined_scale))
 	_label_settings.outline_size = maxi(3, roundi(float(base_outline) * combined_scale))
 	_label_settings.shadow_color = COLOR_INK
