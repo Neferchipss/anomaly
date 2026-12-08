@@ -16,6 +16,8 @@ const EnemyDamageableScript := preload("res://enemies/base/enemy_damageable.gd")
 const EnemyWeakpointScript := preload("res://enemies/base/enemy_weakpoint.gd")
 const ParryTellScript := preload("res://enemies/base/parry_tell.gd")
 const AttackTokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
+const EnemyAudioLoopPoolScript := preload("res://enemies/base/enemy_audio_loop_pool.gd")
+const EnemyPresenceAudioScript := preload("res://enemies/base/enemy_presence_audio.gd")
 
 const ENEMY_GROUP := &"enemy"
 const WEAKPOINT_AMBER := Color(1.0, 0.6980, 0.1216, 1.0) # #ffb21f
@@ -57,6 +59,12 @@ signal knockback_applied(impulse: Vector3, source: Node)
 ## Tilts `_visual_root` backward during stagger (disable when the subclass rig animates stagger itself).
 @export var apply_stagger_root_tilt: bool = true
 
+@export_group("Audio")
+## Positional presence-loop cue ID looked up in `EnemyAudioSynth` (empty = no looping cue).
+@export var presence_cue_id: StringName = &""
+## Optional per-enemy volume trim (dB) added to `Tune.data.enemy_audio_loop_volume_db`.
+@export_range(-18.0, 6.0, 0.5) var presence_volume_offset_db: float = 0.0
+
 ## Direct child `Damageable` (contract `damage`) that owns this enemy's health and `enemy_killed`.
 var damageable: DamageableScript
 var is_dead: bool = false
@@ -80,6 +88,7 @@ var _weakpoints: Array[EnemyWeakpointScript] = []
 var _hurtboxes: Array[HurtboxScript] = []
 var _parry_tells: Array[ParryTellScript] = []
 var _token_pool: AttackTokenPoolScript
+var _presence_audio: EnemyPresenceAudioScript
 
 var _stagger_left: float = 0.0
 var _stagger_weakpoint_mult: float = 1.0
@@ -106,6 +115,7 @@ func _ready() -> void:
 	_bind_damageable()
 	_resolve_visual_root()
 	_discover_components()
+	_ensure_presence_audio()
 	reset_health()
 	_connect_events()
 
@@ -114,6 +124,7 @@ func _exit_tree() -> void:
 	_disconnect_events()
 	release_attack_token()
 	stop_parry_tell()
+	stop_presence_audio()
 	_restore_body_overlays()
 
 
@@ -149,6 +160,7 @@ func get_damageable() -> DamageableScript:
 
 ## Restores health to full and clears death state.
 func reset_health() -> void:
+	var was_dead: bool = is_dead
 	is_dead = false
 	_death_cleanup_left = -1.0
 	var effective_max: float = get_effective_max_health()
@@ -156,6 +168,8 @@ func reset_health() -> void:
 	if damageable != null and is_instance_valid(damageable):
 		damageable.max_health = effective_max
 	_cached_health = effective_max
+	if was_dead and _presence_audio != null and is_instance_valid(_presence_audio):
+		_presence_audio.start_loop()
 	health_changed.emit(health, effective_max)
 
 
@@ -355,6 +369,37 @@ func has_attack_token(kind_filter: int = -1) -> bool:
 	return _token_pool.has_token(self, kind_filter)
 
 
+func register_presence_audio(audio: EnemyPresenceAudioScript) -> void:
+	if audio == null:
+		return
+	_presence_audio = audio
+	audio.bind_enemy(self)
+
+
+func get_presence_audio() -> EnemyPresenceAudioScript:
+	return _presence_audio
+
+
+func is_presence_audio_playing() -> bool:
+	return _presence_audio != null and is_instance_valid(_presence_audio) and _presence_audio.is_loop_active()
+
+
+func stop_presence_audio() -> void:
+	if _presence_audio != null and is_instance_valid(_presence_audio):
+		_presence_audio.stop_immediately()
+
+
+func set_audio_loop_pool(pool: EnemyAudioLoopPoolScript) -> void:
+	if _presence_audio != null and is_instance_valid(_presence_audio):
+		_presence_audio.set_pool(pool)
+
+
+func get_audio_loop_pool() -> EnemyAudioLoopPoolScript:
+	if _presence_audio != null and is_instance_valid(_presence_audio):
+		return _presence_audio.get_pool()
+	return EnemyAudioLoopPoolScript.get_for_node(self)
+
+
 ## Subclasses override this to supply desired AI movement velocity while alive and not staggered.
 func _compute_ai_velocity(_delta: float) -> Vector3:
 	return Vector3.ZERO
@@ -424,6 +469,7 @@ func _die(source: Node, by_weakpoint: bool) -> void:
 
 	release_attack_token()
 	stop_parry_tell()
+	stop_presence_audio()
 	_stagger_left = 0.0
 	_stagger_weakpoint_mult = 1.0
 	_set_stagger_visual(false)
@@ -528,7 +574,23 @@ func _collect_components_recursive(node: Node) -> void:
 			register_hurtbox(child as HurtboxScript)
 		elif child is ParryTellScript:
 			register_parry_tell(child as ParryTellScript)
+		elif child is EnemyPresenceAudioScript:
+			register_presence_audio(child as EnemyPresenceAudioScript)
 		_collect_components_recursive(child)
+
+
+func _ensure_presence_audio() -> void:
+	if _presence_audio != null and is_instance_valid(_presence_audio):
+		return
+	if presence_cue_id.is_empty():
+		return
+	var audio := EnemyPresenceAudioScript.new()
+	audio.name = "PresenceAudio"
+	audio.position = Vector3(0.0, hit_center_height_m, 0.0)
+	audio.cue_id = presence_cue_id
+	audio.volume_offset_db = presence_volume_offset_db
+	add_child(audio)
+	register_presence_audio(audio)
 
 
 func _connect_events() -> void:

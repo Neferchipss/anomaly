@@ -1,0 +1,17 @@
+{
+  "scene": "res://enemies/base/proof/enemy_audio_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 6,
+  "shots": [
+    {
+      "name": "task-231-enemy-audio-loops",
+      "position": [0.4, 11.4, 16.8],
+      "look_at": [0.4, 0.7, 1.8],
+      "fov": 52.0,
+      "settle_frames": 8
+    }
+  ]
+}
