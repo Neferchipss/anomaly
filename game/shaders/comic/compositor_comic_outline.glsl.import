@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://b7hqr07crdsa8"
+path="res://.godot/imported/compositor_comic_outline.glsl-6cc104788c603ea7827373be6085d10a.res"
+
+[deps]
+
+source_file="res://shaders/comic/compositor_comic_outline.glsl"
+dest_files=["res://.godot/imported/compositor_comic_outline.glsl-6cc104788c603ea7827373be6085d10a.res"]
+
+[params]
+

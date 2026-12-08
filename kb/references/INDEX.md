@@ -10,6 +10,8 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | HUD health & Rage | [hud-health-rage](hud-health-rage.md) | our slides 5–6 mock-ups, Forgive Me Father 2, DOOM Eternal, ULTRAKILL | #72 |
 | Movement test arena | [movement-test-arena](movement-test-arena.md) | DOOM Eternal | #12 |
 | First-person hero weapon | [first-person-weapon](first-person-weapon.md) | Forgive Me Father 2, Borderlands 3, DOOM Eternal, slide-10 concept | #66 |
+| Rage / comic FPS power-up screen overlay | [rage-overlay](rage-overlay.md) | Borderlands 2 & 3, DOOM Eternal, Spider-Verse, Hi-Fi RUSH | #100 |
+| Crosshair and hit markers | [crosshair-hitmarkers](crosshair-hitmarkers.md) | ULTRAKILL, Apex Legends, VALORANT, Forgive Me Father 2 | #101 |
 | Options menu & rebinding | [options-menu](options-menu.md) | DOOM Eternal, Borderlands 3 | #174 |
 | Pause menu | [pause-menu](pause-menu.md) | DOOM Eternal, Borderlands 3, Forgive Me Father 2, our slide 6 mock-up | #102 |
 | Grapple point readability | [grapple-point](grapple-point.md) | DOOM Eternal, Ghostrunner, Titanfall 2, Sekiro | #99 |
