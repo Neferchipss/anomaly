@@ -48,6 +48,8 @@ Anomaly uses **Sekiro/Ghostrunner-style fixed `GrapplePoint` anchors** (`25 m` m
 
 ## 2. Blast Jumps — Satchel Charge (TF2 · ULTRAKILL)
 
+> **Numbers below predate council D-002.** `design/DESIGN.md` → Satchel charge wins (built in #147): `satchel_damage = 80` in `5 m` (linear falloff, never weakpoint), `satchel_throw_cooldown_s = 0.8`, `satchel_blast_jump_m = 8.0` at feet / `satchel_blast_jump_edge_m = 3.0` at edge, cancels falling speed for mid-air second charges.
+
 ### Cross-game breakdown
 
 | Variable | TF2 (Rocket & Sticky Jump) | ULTRAKILL (Core Eject / Overpump / Rocket) | Why it feels great |
