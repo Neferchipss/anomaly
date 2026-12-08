@@ -271,6 +271,39 @@ extends Resource
 ## Short forward step-in lunge speed during each active swipe.
 @export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
 
+@export_group("Jackal Pouncer")
+@export_range(1.0, 500.0, 1.0) var pouncer_health: float = 40.0
+@export_range(1.0, 25.0, 0.1) var pouncer_run_speed: float = 9.0
+## Sideways speed while circling the player.
+@export_range(0.5, 20.0, 0.1) var pouncer_orbit_speed: float = 5.5
+@export_range(2.0, 80.0, 0.5) var pouncer_accel_mps2: float = 30.0
+@export_range(1.0, 30.0, 0.5) var pouncer_turn_speed_rad: float = 10.0
+@export_range(2.0, 30.0, 0.5) var pouncer_orbit_min_m: float = 8.0
+@export_range(2.0, 40.0, 0.5) var pouncer_orbit_max_m: float = 12.0
+## Pouncers closer than this push apart so they circle from different sides.
+@export_range(0.5, 12.0, 0.1) var pouncer_separation_radius_m: float = 4.0
+## Circling time before a fresh Pouncer may crouch.
+@export_range(0.0, 10.0, 0.05) var pouncer_first_attack_delay_s: float = 1.2
+## Circling time between leaps.
+@export_range(0.1, 10.0, 0.05) var pouncer_attack_cooldown_s: float = 2.4
+## Crouch with rising whistle and cyan tell before the leap.
+@export_range(0.2, 3.0, 0.05) var pouncer_tell_s: float = 0.7
+## Flight time to the spot the player was on at take-off (it commits).
+@export_range(0.2, 3.0, 0.05) var pouncer_leap_s: float = 0.75
+@export_range(1.0, 100.0, 0.5) var pouncer_leap_gravity_mps2: float = 28.0
+@export_range(1.0, 100.0, 1.0) var pouncer_leap_damage: float = 18.0
+@export_range(0.5, 5.0, 0.1) var pouncer_hit_reach_m: float = 1.6
+## Standing still after landing.
+@export_range(0.0, 3.0, 0.05) var pouncer_recovery_s: float = 0.6
+## Spin time between a bottle bursting and the explosion.
+@export_range(0.05, 2.0, 0.05) var pouncer_corkscrew_s: float = 0.45
+@export_range(0.0, 30.0, 0.5) var pouncer_corkscrew_speed: float = 7.0
+## Bottle explosion: damages enemies only, never the player.
+@export_range(0.5, 12.0, 0.1) var pouncer_explosion_radius_m: float = 3.0
+@export_range(1.0, 500.0, 1.0) var pouncer_explosion_damage: float = 60.0
+@export_range(0.0, 60.0, 0.5) var pouncer_explosion_force: float = 12.0
+@export_range(0.05, 2.0, 0.05) var pouncer_burst_vfx_s: float = 0.4
+
 @export_group("Enemies")
 ## Fallback max health when an enemy scene leaves `max_health` at 0.
 @export_range(1.0, 10000.0, 1.0) var enemy_default_health: float = 60.0

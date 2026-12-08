@@ -23,6 +23,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | FPS impact juice (hit-stop, recoil, shake) | [fps-impact-juice.md](fps-impact-juice.md) | ULTRAKILL, DOOM Eternal, Titanfall 2, GDC 2016 Camera Math | #126 (`CameraFeel`) |
 | Melee swarmer AI & telegraphing | [melee-swarmer-ai.md](melee-swarmer-ai.md) | DOOM (2016/Eternal) Imp & Gargoyle, ULTRAKILL Filth, Forgive Me Father 1 & 2 Wretch | #125 (Jackal Claw) |
 | Enemy tells, weakpoints & attack tokens | [enemy-tells-and-weakpoints.md](enemy-tells-and-weakpoints.md) | DOOM (2016) / Eternal, ULTRAKILL, Forgive Me Father 2, Bart Vossen / Mike Stout | #124 (shared enemy base & all D-001 enemies) |
+| Leaper telegraphs | [leaper-telegraphs.md](leaper-telegraphs.md) | ULTRAKILL Filth & Cerberus (no DOOM Eternal source found) | #150 (Jackal Pouncer) |
 | Gunfire VFX (muzzle flash, tracers, impacts) | [gunfire-vfx](gunfire-vfx.md) | Forgive Me Father 2, ULTRAKILL, DOOM Eternal, Borderlands 3 | #73 |
 | Comic gore (ink-splat bursts, decals, gibs) | [comic-gore](comic-gore.md) | MadWorld, Borderlands 3, Hi-Fi RUSH, Forgive Me Father 2 | #175 |
 | Scrap Kite (flying harpoon enemy) | [scrap-kite](scrap-kite.md) | ULTRAKILL Drone & Virtue, DOOM Eternal Cacodemon & Pain Elemental | #177 |
