@@ -9,5 +9,9 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | HUD ammo / weapon panel | [hud-ammo-panel](hud-ammo-panel.md) | our slide 6 mock-up, Helldivers (counter-example) | #17 |
 | HUD health & Rage | [hud-health-rage](hud-health-rage.md) | our slides 5–6 mock-ups, Forgive Me Father 2, DOOM Eternal, ULTRAKILL | #72 |
 | Movement test arena | [movement-test-arena](movement-test-arena.md) | DOOM Eternal | #12 |
+| Pause menu | [pause-menu](pause-menu.md) | DOOM Eternal, Borderlands 3, Forgive Me Father 2, our slide 6 mock-up | #102 |
+| Grapple point readability | [grapple-point](grapple-point.md) | DOOM Eternal, Ghostrunner, Titanfall 2, Sekiro | #99 |
+| Arena lock-in & waves | [arena-lockin-waves](arena-lockin-waves.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #74 |
 | Combat movement & parry feel | [combat-movement-feel.md](combat-movement-feel.md) | Titanfall 2, DOOM Eternal, Ghostrunner, TF2, ULTRAKILL, Sekiro | #103 (M2 grapple, satchel, dash, parry) |
 | Enemy tells, weakpoints & attack tokens | [enemy-tells-and-weakpoints.md](enemy-tells-and-weakpoints.md) | DOOM (2016) / Eternal, ULTRAKILL, Forgive Me Father 2, Bart Vossen / Mike Stout | #124 (shared enemy base & all D-001 enemies) |
+| Gunfire VFX (muzzle flash, tracers, impacts) | [gunfire-vfx](gunfire-vfx.md) | Forgive Me Father 2, ULTRAKILL, DOOM Eternal, Borderlands 3 | #73 |

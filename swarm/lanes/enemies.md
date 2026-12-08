@@ -39,6 +39,7 @@ Once two enemies exist, the third should reuse the base: if it doesn't fit, say 
 - `damage`, `weakpoint` (with systems), `event-bus` and `tuning` (core), `spawn-point` and `navmesh` (with levels).
 
 ## Gotchas
+- **The real gun can't hit `EnemyWeakpoint` yet:** `multi_f.gd` on `main` raycasts with `collide_with_areas = false` and never passes `is_weakpoint`, so every in-game shot on an `EnemyBase` is a body hit; the base tests call `EnemyWeakpoint.hit()` directly. Needs a follow-up once the `damage` contract (#68) merges. #68's gun also stops on any body that has `apply_damage` (which `EnemyBase` does), so weakpoints inside the capsule stay unreachable until the base moves to `Damageable` + `Hurtbox`.
 - **Off-screen attack checks in headless tests:** `VisibleOnScreenNotifier3D.is_on_screen()` never updates under `--headless` (dummy renderer skips frustum culling). Use `Camera3D.is_position_behind()` + `Camera3D.is_position_in_frustum()` (as in `AttackTokenPool.is_attacker_on_screen`) so off-screen blocking works identically in gameplay and headless tests.
 - **Weakpoint amber emission balance:** Keep idle `EnemyWeakpoint.base_emission` around `0.65` (not `1.6+`) so `#ffb21f` stays rich hot amber in idle and leaves clear HDR headroom for hit flashes (`3.8`) and stagger pulsing (`2.1`).
 - **Parry tell overlays:** Always apply cyan `#36f0ff` tells via `GeometryInstance3D.material_overlay` (`ParryTell`) rather than mutating base materials or `next_pass`, and cancel active tells immediately inside `apply_stagger()` and death cleanup.
