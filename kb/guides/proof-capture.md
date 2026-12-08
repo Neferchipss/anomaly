@@ -1,48 +1,81 @@
 # Proof capture
 
-Every PR needs a **Proof** image: what the change looks like in the game. The dashboard shows it next to the "In the game" sentence, so pick a frame a non-programmer understands.
+Every PR needs a **Proof** image (or GIF): what the change looks like in the game. The dashboard shows it next to the "In the game" sentence, so pick a frame or short loop a non-programmer understands.
 
-Verified approach for Godot 4.6.x on a laptop with a GPU, 2026-12-06. Capture on your own machine, not in CI (GitHub runners have no GPU).
+Verified for Godot 4.6.2 + `ffmpeg` on Windows with a GPU (`vulkan`), 2026-12-07. Capture on your own machine, not in CI (GitHub runners have no GPU).
 
-## 1. Take the screenshot
-Use the `godot-screenshot-rig` skill (`.claude/skills/godot-screenshot-rig/SKILL.md`). Short version:
+## When to use `capture` vs `clip`
 
-- The rig lives in `game/tools/screenshot_rig.gd` + `.tscn` (added once by a `lane:core` task; copy from the skill's `scripts/` if it isn't there yet and say so in your PR).
-- Write a spec for your shot, e.g. `game/tools/shots/task-9.json`:
-  ```json
-  { "scene": "res://levels/level1.tscn",
-    "output_dir": "res://proof_out",
-    "shots": [ { "name": "task-9-chase", "position": [0, 2, 8], "look_at": [0, 1, 0] } ] }
-  ```
-  For something moving, use `spawn_scene` + `focus_offset` and the rig follows it.
-- Run it **without `--headless`** (headless renders nothing and still logs success):
-  ```
-  godot --path game --rendering-driver vulkan res://tools/screenshot_rig.tscn -- --spec=res://tools/shots/task-9.json
-  ```
-  On Windows `d3d12` also works. A window flashes open; that's expected.
-- **Check the PNG exists and open it.** Wrong framing is the usual failure; adjust and rerun.
+| Command | Output | Use when |
+|---|---|---|
+| `node scripts/agent-tools.mjs capture` | PNG still(s) | Layout, models, materials, lighting, HUD arrangement, static before/after comparisons |
+| `node scripts/agent-tools.mjs clip` | Palette-optimized GIF (< 5 MB) or MP4 | Motion, timing, and feel: weapon recoil, grapple arcs, dash/jump momentum, enemy lunges, hit-stop, animated VFX |
 
-`game/proof_out/` holds a `.gdignore` file (so Godot never imports the PNGs) and is git-ignored. Proof images are uploaded, never committed.
+Both commands render into `game/proof_out/` (git-ignored, holds `.gdignore`), upload to the repo's `proofs` release, and print the ready-to-paste markdown embed line. **Always open the output file locally to check framing before submitting.**
 
-## 2. Motion (optional)
-If a still can't show it (recoil, an enemy lunging), record a short clip with Godot's movie writer and turn it into a GIF:
+## 1. Still screenshots (`capture`)
+
+Write `game/tools/shots/task-<n>.json` (see `.claude/skills/godot-screenshot-rig/SKILL.md` for all rig options):
+
+```json
+{
+  "scene": "res://levels/level1.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-9-chase", "position": [0, 2, 8], "look_at": [0, 1, 0] }
+  ]
+}
 ```
-godot --path game --write-movie proof_out/task-11.avi --fixed-fps 30 --quit-after 120 res://levels/test_room.tscn
-ffmpeg -i game/proof_out/task-11.avi -vf "fps=15,scale=640:-1" game/proof_out/task-11.gif
-```
-Keep it under ~5 MB.
 
-## 3. Upload it
-Proofs are attached to the repo's `proofs` release (one shared pre-release, created once by the orchestrator, never deleted):
+Then run:
+```
+node scripts/agent-tools.mjs capture
+```
+For something moving, use `spawn_scene` + `focus_offset` + `input_hold`. Never pass `--headless` when running `screenshot_rig.tscn` manually (headless renders nothing and still logs success). A window briefly flashes open; that's expected.
+
+## 2. Animated proof clips (`clip`)
+
+Add a `"clip"` (or `"clips"` array) field to `game/tools/shots/task-<n>.json` — **recommended for all lanes**, because `game/tools/shots/task-*.json` is always allowed by `scripts/pr-guard.mjs` (a standalone `game/tools/shots/clip-<n>.json` is also supported, e.g. in `lane:core`).
+
+Example — a 1.8 s smooth orbit of `test_arena.tscn` (`game/tools/shots/task-104.json`):
+```json
+{
+  "scene": "res://levels/test/test_arena.tscn",
+  "clip": {
+    "name": "task-104-test-arena-orbit",
+    "duration_s": 1.8,
+    "fps": 15,
+    "width": 640,
+    "orbit": { "target": [0, 1.8, -2], "radius": 16.0, "height": 6.5, "start_deg": -30, "end_deg": 30 }
+  }
+}
+```
+
+Then run:
+```
+node scripts/agent-tools.mjs clip
+```
+(`node scripts/agent-tools.mjs capture` also processes `"clip"` / `"clips"` in `task-<n>.json` alongside any `"shots"`.)
+
+### What `clip` does
+1. Launches Godot with `--rendering-driver vulkan --fixed-fps <capture_fps> --write-movie` so every frame advances deterministically regardless of GPU frame time.
+2. Uses `game/tools/clip_rig.tscn` whenever camera motion (`orbit`, `position`→`end_position`, `look_at`→`end_look_at`, `rotation_deg`→`end_rotation_deg`), target following (`spawn_scene` / `focus_path` + `focus_offset`), or scripted input (`input_hold`, `timeline`) is configured; otherwise launches `scene` directly.
+3. Supersamples up to 2× (capped at 1280×720) and runs two-pass `ffmpeg` Lanczos + `palettegen`/`paletteuse` encoding to keep GIFs crisp and under 5 MB (automatically stepping down palette/fps/width if a busy clip exceeds `max_mb`).
+4. Uploads the result to the `proofs` release (`--clobber`) and prints `![proof](https://github.com/<owner>/<repo>/releases/download/proofs/task-<n>-<name>.gif)`.
+
+### Useful clip options
+- `format`: `"gif"` (default, embeds as `![proof](...)`) or `"mp4"` (H.264, prints `<video ...>`). Prefer `"gif"` for PR proofs so GitHub and the dashboard render it inline.
+- `duration_s` (default `2.0`), `fps` (default `15` for GIF, `30` for MP4), `capture_fps` (default `30`), `width` (default `640`), `settle_frames` (default `10` with rig, skipped before encoding), `max_mb` (default `5.0`).
+- **First-person / gameplay clips:** set `"spawn_scene": "res://player/player.tscn"`, `"spawn_position": [0, 0, 16]`, `"use_scene_camera": true`, and drive actions with `"input_hold": { "move_forward": 1.2 }` or `"timeline": [ { "at": 0.2, "tap": "fire" }, { "at": 0.6, "press": "grapple" } ]`.
+- **Direct scene clip** (scene already has its own camera and animation): omit rig keys or set `"direct": true`, plus optional `"skip_s"` to trim startup frames.
+
+## 3. Manual upload (only if running Godot by hand)
+
+`agent-tools` uploads automatically. If you ran Godot/ffmpeg by hand, upload to the shared `proofs` release:
 ```
 gh release upload proofs game/proof_out/task-9-chase.png --clobber
 ```
-The image URL is then
-`https://github.com/<owner>/<repo>/releases/download/proofs/task-9-chase.png`.
-Name files `task-<issue>-<what>.png` so they never collide.
-
-## 4. Put it in the PR
-Under `### Proof` in the PR template:
+Name files `task-<issue>-<what>.png` (or `.gif`) so they never collide. Put the returned markdown link under `### Proof` in the PR body:
 ```markdown
 ![proof](https://github.com/<owner>/<repo>/releases/download/proofs/task-9-chase.png)
 ```
