@@ -1,0 +1,46 @@
+{
+  "scene": "res://ui/hud/proof/hud_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-72-hud-full",
+      "spawn_scene": "res://ui/hud/proof/state_full.tscn",
+      "spawn_position": [0, 0, 10],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 2.0, -20],
+      "fov": 68,
+      "settle_frames": 15
+    },
+    {
+      "name": "task-72-hud-rage-ready",
+      "spawn_scene": "res://ui/hud/proof/state_rage_ready.tscn",
+      "spawn_position": [0, 0, 10],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 2.0, -20],
+      "fov": 68,
+      "settle_frames": 15
+    },
+    {
+      "name": "task-72-hud-rage-active",
+      "spawn_scene": "res://ui/hud/proof/state_rage_active.tscn",
+      "spawn_position": [0, 0, 10],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 2.0, -20],
+      "fov": 68,
+      "settle_frames": 15
+    },
+    {
+      "name": "task-72-hud-hurt",
+      "spawn_scene": "res://ui/hud/proof/state_hurt.tscn",
+      "spawn_position": [0, 0, 10],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 2.0, -20],
+      "fov": 68,
+      "settle_frames": 14
+    }
+  ]
+}

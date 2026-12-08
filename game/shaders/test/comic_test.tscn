@@ -1,0 +1,58 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://shaders/test/comic_test.gd" id="1_script"]
+[ext_resource type="Compositor" path="res://shaders/comic/comic_compositor.tres" id="2_compositor"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_outskirts"]
+sky_top_color = Color(0.223529, 0.490196, 0.541176, 1)
+sky_horizon_color = Color(0.85098, 0.403922, 0.262745, 1)
+sky_curve = 0.22
+ground_bottom_color = Color(0.313726, 0.32549, 0.345098, 1)
+ground_horizon_color = Color(0.435294, 0.45098, 0.462745, 1)
+ground_curve = 0.08
+sun_angle_max = 12.0
+sun_curve = 0.05
+
+[sub_resource type="Sky" id="Sky_outskirts"]
+sky_material = SubResource("ProceduralSkyMaterial_outskirts")
+
+[sub_resource type="Environment" id="Environment_outskirts"]
+background_mode = 2
+sky = SubResource("Sky_outskirts")
+tonemap_mode = 0
+glow_enabled = true
+glow_intensity = 0.45
+glow_strength = 0.85
+glow_bloom = 0.0
+glow_blend_mode = 1
+glow_hdr_threshold = 1.25
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.435294, 0.45098, 0.462745, 1)
+fog_light_energy = 1.0
+fog_sun_scatter = 0.0
+fog_density = 1.0
+fog_sky_affect = 0.0
+fog_depth_curve = 1.0
+fog_depth_begin = 40.0
+fog_depth_end = 180.0
+
+[node name="ComicTest" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_outskirts")
+compositor = ExtResource("2_compositor")
+
+[node name="OutskirtsSun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5908, 0.5809, -0.56, 0, 0.6941, 0.72, 0.8069, -0.4254, 0.41, 0, 12, 0)
+light_color = Color(1, 0.905882, 0.784314, 1)
+light_energy = 1.05
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+directional_shadow_max_distance = 120.0
+
+[node name="PreviewCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.991445, 0.130526, 0, -0.130526, 0.991445, 0, 1.7, 5)
+fov = 68.0

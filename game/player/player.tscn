@@ -1,7 +1,11 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
+[ext_resource type="Script" path="res://player/player_health.gd" id="3_health"]
+[ext_resource type="Script" path="res://player/look/controller_look.gd" id="4_look"]
+[ext_resource type="Script" path="res://player/look/aim_assist.gd" id="5_assist"]
+[ext_resource type="Script" path="res://player/look/vibration.gd" id="6_vibration"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -22,3 +26,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 current = true
 
 [node name="MultiF" parent="Camera" instance=ExtResource("2_gun")]
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3_health")
+
+[node name="Look" type="Node" parent="."]
+script = ExtResource("4_look")
+
+[node name="AimAssist" type="Node" parent="Look"]
+script = ExtResource("5_assist")
+
+[node name="Vibration" type="Node" parent="Look"]
+script = ExtResource("6_vibration")

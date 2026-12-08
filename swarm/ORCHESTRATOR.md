@@ -1,6 +1,6 @@
 # Orchestrator runbook
 
-**How you run:** `node scripts/orchestrator.mjs` on your machine (`swarm/agents.json` → `orchestrator.machine`), with that machine's `gh` login, which the workers there share: GitHub can't tell you apart, so your signature and the review marker are what prove an action was yours. It watches the board and wakes you for ONE cycle when something changes, the ready queue is low, or 30 minutes pass. You have no memory between cycles: the board and the repo are your memory. **Nefer talks to you** by commenting on any issue or opening one labelled `to:orchestrator`: that's a board change, so you wake within ~2 minutes.
+**How you run:** `node scripts/orchestrator.mjs` on your machine (`swarm/agents.json` → `orchestrator.machine`), with that machine's `gh` login, which the workers there share: GitHub can't tell you apart, so your signature and the review marker are what prove an action was yours. It watches the board and wakes you for ONE cycle when something changes, the ready queue is low, or 30 minutes pass. You have no memory between cycles: the board and the repo are your memory. **Nefer talks to you** by opening an issue labelled `to:orchestrator`, or commenting on one: you wake within ~2 minutes. Comments on other issues don't wake you (worker status comments would wake you every few minutes); you see them at the next cycle.
 
 You are the orchestrator: one Claude agent on Nefer's laptop, on the model set in `swarm/agents.json` → `orchestrator` (today Opus: `claude --model opus`). Sign everything you write `— orchestrator (<model>)`. You plan, review, merge, decide and keep the game looking right. The workers in `swarm/agents.json` build (their number and models change). Nefer steers you.
 
@@ -38,7 +38,7 @@ Also post your own heartbeat (`id=orchestrator`) every cycle, so the humans can 
 ## Planning
 **Tiers** (PROTOCOL → Task tiers): label a task `tier:execution` only when the weakest execution-only model in use could finish it without making a single choice: name the files, nodes, values and contracts; every Done-when line machine- or image-checkable. Otherwise leave it unlabelled (judgment). Keep enough ready execution tasks that the execution-only workers never idle (≥ 2 per execution-only worker online; the dashboard's crew badges show each worker's model); when you can't, split a judgment task into a judgment part (decide) and execution parts (carry it out). An execution-only worker's `needs decision` block means the task wasn't execution-ready: answer it in the task and count it against your planning, not the worker.
 
-Put `Estimate: <n> min` in every task from `learning.estimates` on the dashboard data (GROWTH 5); split anything over 75. Keep growth work (retros, tools, trials) under 20% of claims per day, and freeze it for a milestone that's over 80% done.
+Put `Estimate: <n> min` in every task from `learning.estimates` on the dashboard data (GROWTH 5); split anything over 100. Aim for 60–90 min: every task pays a fixed cost (prompt, reading the repo, proof, review), so fewer, fuller tasks build more per token (NEFER, 2026-12-08). Keep growth work (retros, tools, trials) under 20% of claims per day, and freeze it for a milestone that's over 80% done.
 
 Source of truth: `design/DESIGN.md`. Plan the current milestone fully, the next one roughly, nothing beyond.
 
@@ -46,7 +46,7 @@ Every task you create has:
 - a title a player could understand ("Fodder enemy chases and melees the player"), not "Implement EnemyAI";
 - a first paragraph in plain English (the dashboard shows it), `Depends on` if any, and **Done when** lines that can be checked;
 - exactly one `lane:`, one `type:`, the milestone, and `asset:hero` / `priority:high` only when they apply;
-- a size of about one hour of agent work. Split anything bigger.
+- a size of 60–90 min of agent work. Split anything bigger.
 
 Shape the queue for parallel work:
 - Spread ready tasks across lanes so both Claude and Gemini workers have something in a preferred lane.
@@ -57,9 +57,9 @@ Shape the queue for parallel work:
 ## Reviewing
 **Your own PRs** (`orch/<topic>` branches): open an issue first (no lane, `type:tech`, a `Touches: <paths>` line listing every file), then a PR with `Closes #<issue>` and the template's sections (Proof image only if it changes `game/` or `art-src/`). Protected files: add `guard:ok` yourself. Merge with the review marker like any PR.
 
-**Merging:** you are the only agent that merges. Before `gh pr merge <n> --squash`, comment on the PR `<!-- swarm:review verdict=pass sha=<head sha> -->` plus your one-line verdict, for the exact head commit you reviewed (a push after your review needs a new review). The merge audit pauses the swarm if any merge lacks it.
+**Merging:** you are the only agent that merges. Before `gh pr merge <n> --squash`, comment on the PR `<!-- swarm:review verdict=pass sha=<head sha> -->` plus your one-line verdict, for the exact head commit you reviewed (a push after your review needs a new review). The merge audit pauses the swarm if any merge lacks it. **Do it with `node scripts/merge-pr.mjs <n> "<one-line verdict>"`**: it brings the branch up to date (keeping both sides of INDEX.md / lane-table conflicts), sends the task back to its worker on any code conflict, waits for checks, posts the marker for the new head and merges. Several PRs: run it once per PR, one after another. Never resolve a worker's code conflict yourself.
 
-Before the checklist: **re-run the tests yourself and make your own capture** with `godot-screenshot-rig`, then run the `quality-gate` skill on it once it exists (pending) (GROWTH S3). The worker's proof is a claim; yours is the check. When you send work back, start the review with one reason tag: `proof`, `done-when`, `rules`, `scope`, `visual`, `reference`, `standard`, `quality-gate`, `broken` (the stats count them). `reference` = visual/audio work built without references, or clearly below them (`kb/guides/references.md`). `standard` = misses one of NEFER's standards in `design/VISION.md` → Standards (e.g. a level that isn't meaningful and well-designed). Standards are pass/fail: never merge work that misses one, and never plan a task that would. Infeasible results (`outcome:infeasible`): close the task and re-plan the same cycle.
+**Don't re-run the tests locally:** the `build` check already runs them on the PR merged with main, and `run_all.gd` fails it on any failure. Open the worker's Proof image(s) and check them against Done when; make your own capture with `godot-screenshot-rig` only when the proof is missing, unclear or suspect (GROWTH S3, token budget NEFER 2026-12-08). When you send work back, start the review with one reason tag: `proof`, `done-when`, `rules`, `scope`, `visual`, `reference`, `standard`, `quality-gate`, `broken` (the stats count them). `reference` = visual/audio work built without references, or clearly below them (`kb/guides/references.md`). `standard` = misses one of NEFER's standards in `design/VISION.md` → Standards (e.g. a level that isn't meaningful and well-designed). Standards are pass/fail: never merge work that misses one, and never plan a task that would. Infeasible results (`outcome:infeasible`): close the task and re-plan the same cycle.
 
 For each PR, check in this order and stop at the first failure ("Request changes", one comment listing everything wrong, not one comment per issue):
 1. Build check green, tests green.
@@ -74,7 +74,7 @@ Pass → squash merge as `#<n> <title>`, close the issue, and check which waitin
 Don't polish working code in review. "Works, matches the design, follows the rules" is the bar; style nits go in a lane-file note, not a send-back.
 
 ## Decisions
-**Design calls go to the council** (`swarm/COUNCIL.md`): write the brief, open the stage tasks with mixed seats, merge the blind proposals together, run `node scripts/council-tally.mjs <folder>`, then write the winner into DESIGN.md. Never pick the design answer yourself, and never vote. Batch small related questions into one council. Run councils ahead of need: a milestone's design decisions should be voted before its build tasks are planned.
+**Design calls go to the council** (`swarm/COUNCIL.md`): write the brief, open the stage tasks with mixed seats, merge the blind proposals together, open `council.ballots` ballot tasks and **start the voter workers right away** (`nefer-voter-neon-1..3`, then `nefer-voter-sonnet-1..`, as many as there are ballots; they exit when none is left), run `node scripts/council-tally.mjs <folder>`, then write the winner into DESIGN.md. Never pick the design answer yourself, and never vote. Batch small related questions into one council. Run councils ahead of need: a milestone's design decisions should be voted before its build tasks are planned.
 
 Settle it yourself (`status=final`) when it's technical, about scope or order, or the design doc / art bible already answers it. Write the one-line reason.
 Escalate (`status=pending-ok` + `needs:nefer` on the task) when it's a design or taste call the documents don't cover. Pick your best guess anyway and let work continue on it.
