@@ -1,0 +1,17 @@
+{
+  "scene": "res://audio/dev/combat_audio_test.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 6,
+  "shots": [
+    {
+      "name": "task-229-combat-audio-test",
+      "position": [0.55, 2.35, 13.6],
+      "look_at": [0.55, 1.35, 4.8],
+      "fov": 56.0,
+      "settle_frames": 8
+    }
+  ]
+}
