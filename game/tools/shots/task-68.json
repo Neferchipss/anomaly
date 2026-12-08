@@ -8,17 +8,17 @@
   "shots": [
     {
       "name": "task-68-body-hit",
-      "position": [1.8, 2.0, 0.8],
-      "look_at": [0.0, 1.85, -3.0],
-      "fov": 55,
-      "input_hold": { "fire": 0.05, "look_up": 0.037 },
+      "position": [1.9, 2.1, 1.4],
+      "look_at": [0.0, 2.05, -2.0],
+      "fov": 58,
+      "input_hold": { "fire": 0.05, "look_up": 0.052 },
       "settle_frames": 26
     },
     {
       "name": "task-68-dummy-weakpoint",
-      "position": [1.8, 2.0, 0.8],
-      "look_at": [0.0, 1.85, -3.0],
-      "fov": 55,
+      "position": [1.9, 2.1, 1.4],
+      "look_at": [0.0, 2.05, -2.0],
+      "fov": 58,
       "input_hold": { "fire": 0.05 },
       "settle_frames": 15
     }

@@ -30,7 +30,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 | Skill tree effects: each node changes tuning values or adds an ability flag (D-005) | `game/player/skills/` |
 
 ## Rules
-- Only change `game/player/**`, `game/weapons/**`, `game/pickups/**`.
+- Only change `game/player/**`, `game/weapons/**`, `game/pickups/**`, `game/combat/**` (plus `game/core/tuning.gd`/`.tres` when adding tuning fields).
 - Balance targets live in `design/BALANCE.md`; a number change that breaks one fails the balance math tests.
 - **Every number comes from the tuning resource** (`lane:core`), never a literal in code: that's how balance changes without code changes.
 - Controller support is part of done for every input feature from milestone 3: aim assist (controllers only, adjustable), grapple snap-targeting, look curves (DESIGN → Controls).
@@ -50,4 +50,4 @@ Everything the player is and holds: the first-person controller and camera, heal
 - In a fresh checkout or after switching branches, `.godot/global_script_class_cache.cfg` may lack newly added `class_name`s until `--import` runs; alias cross-script references (`Damageable`, `Hurtbox`) via `const Foo := preload(...)` so headless tests pass without a prebuilt class cache.
 - Jump apex: plain `velocity.y -= g * delta` before `move_and_slide()` undershoots 1.6 m by 8 cm at 60 Hz. Apply half the gravity before the move and half after.
 - Mouse wheel actions (`mode_next`/`mode_prev`) press and release within a single poll: handle `InputEventMouseButton` in `_unhandled_input` and skip `_physics_process` polling on that same `Engine.get_physics_frames()` tick so high-FPS scrolling never drops and `Input.action_press()` tests never double-cycle.
-- Proof stills of shots (`game/tools/shots/task-15.json` is an example): tracers last 0.05 s, so use `settle_frames` 3 after a single shot. An `input_hold` longer than `settle_frames` is never released.
+- Proof stills of shots (`game/tools/shots/task-15.json` is an example): tracers last 0.05 s, so use `settle_frames` 3 after a single shot. An `input_hold` longer than `settle_frames` is never released, and `screenshot_rig.gd` truncates `input_hold` durations with `int(seconds * 60)` physics frames (at 180°/s stick look, each frame is 3°, so pad slightly above `N / 60.0` when aiming at a small weakpoint).

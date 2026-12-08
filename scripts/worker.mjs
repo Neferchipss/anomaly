@@ -15,7 +15,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync, rea
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { tiersOf, sitsOnCouncil, modelLabel, modelFromId } from './roster.mjs';
+import { tiersOf, sitsOnCouncil, modelLabel, modelFromId, currentModel } from './roster.mjs';
+const familyOf = (model) => roster.models?.[model]?.family || null;
 import { qWin, parseReset, parseModelIds } from './agent-cli.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -133,7 +134,17 @@ function councilAllowed(issue, all) {
   const [, id, stage] = d;
   const mine = all.filter((i) => i.title.startsWith(`${id} `) && i.number !== issue.number && pick(i, 'agent:') === ME)
     .map((i) => /^D-\d+ (Research|Proposal|Ballot)/.exec(i.title)?.[1]);
-  if (stage.startsWith('Proposal')) return !mine.includes('Proposal'); // one proposal each
+  if (stage.startsWith('Proposal')) {
+    if (mine.includes('Proposal')) return false; // one proposal each
+    // at least council.claude_proposers_min of the proposals go to Claude-family workers (NEFER, 2026-12-08)
+    const min = roster.council?.claude_proposers_min || 0;
+    if (min > 0 && familyOf(MODEL) !== 'claude') {
+      const others = all.filter((i) => i.number !== issue.number && i.title.startsWith(`${id} Proposal`))
+        .map((i) => pick(i, 'agent:')).filter((a) => a && familyOf(currentModel(a)) !== 'claude').length;
+      if (others >= (roster.council?.proposers || 3) - min) return false;
+    }
+    return true;
+  }
   if (stage === 'Ballot') return !mine.includes('Ballot') && !votedAlready(id); // one ballot each, also after earlier ballots merged
   return true;
 }
