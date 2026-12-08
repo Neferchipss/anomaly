@@ -74,7 +74,7 @@ Pass → squash merge as `#<n> <title>`, close the issue, and check which waitin
 Don't polish working code in review. "Works, matches the design, follows the rules" is the bar; style nits go in a lane-file note, not a send-back.
 
 ## Decisions
-**Design calls go to the council** (`swarm/COUNCIL.md`): write the brief, open the stage tasks with mixed seats, merge the blind proposals together, run `node scripts/council-tally.mjs <folder>`, then write the winner into DESIGN.md. Never pick the design answer yourself, and never vote. Batch small related questions into one council. Run councils ahead of need: a milestone's design decisions should be voted before its build tasks are planned.
+**Design calls go to the council** (`swarm/COUNCIL.md`): write the brief, open the stage tasks with mixed seats, merge the blind proposals together, open `council.ballots` ballot tasks and **start the voter workers right away** (`nefer-voter-neon-1..3`, then `nefer-voter-sonnet-1..`, as many as there are ballots; they exit when none is left), run `node scripts/council-tally.mjs <folder>`, then write the winner into DESIGN.md. Never pick the design answer yourself, and never vote. Batch small related questions into one council. Run councils ahead of need: a milestone's design decisions should be voted before its build tasks are planned.
 
 Settle it yourself (`status=final`) when it's technical, about scope or order, or the design doc / art bible already answers it. Write the one-line reason.
 Escalate (`status=pending-ok` + `needs:nefer` on the task) when it's a design or taste call the documents don't cover. Pick your best guess anyway and let work continue on it.

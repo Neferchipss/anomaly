@@ -34,6 +34,7 @@ Notes in `research/`, one per `type:research` task, named `<issue-number>-<topic
 |---|---|
 | [10-comic-shader](research/10-comic-shader.md) | Best comic-book shading references and Godot 4.6 Forward+ implementation plan (outlines, 3-band lighting, halftones, art-bible starting values, risks) |
 | [32-enemy-roster](research/32-enemy-roster.md) | How arena shooters build enemy rosters (pointer to the D-001 research) and which sites refuse automated reading |
+| [108-level-structure](research/108-level-structure.md) | How compact movement-shooter campaigns structure levels, arena pacing, verticality, sightlines, lock-ins, and navigation (pointer to D-003 research) |
 
 ## Skills — procedures you run (in `.claude/skills/`)
 | Skill | Use it for |
