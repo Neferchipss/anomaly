@@ -1,0 +1,27 @@
+{
+  "scene": "res://ui/menu/main_menu.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 24,
+  "default_settle_frames": 14,
+  "shots": [
+    {
+      "name": "task-128-main-menu",
+      "position": [0, 0, 0],
+      "look_at": [0, 0, -1]
+    },
+    {
+      "name": "task-128-demos",
+      "spawn_scene": "res://ui/menu/proof/state_demos.tscn",
+      "position": [0, 0, 0],
+      "look_at": [0, 0, -1]
+    },
+    {
+      "name": "task-128-options",
+      "spawn_scene": "res://ui/menu/proof/state_options.tscn",
+      "position": [0, 0, 0],
+      "look_at": [0, 0, -1]
+    }
+  ]
+}

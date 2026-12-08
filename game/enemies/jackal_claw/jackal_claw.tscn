@@ -1,0 +1,45 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://enemies/jackal_claw/jackal_claw.gd" id="1_claw"]
+[ext_resource type="Script" path="res://enemies/jackal_claw/jackal_claw_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://enemies/base/weakpoint_hitbox.gd" id="3_weakpoint"]
+
+[sub_resource type="CapsuleShape3D" id="body_capsule"]
+radius = 0.42
+height = 1.6
+
+[sub_resource type="SphereShape3D" id="mask_sphere"]
+radius = 0.30
+
+[node name="JackalClaw" type="CharacterBody3D"]
+floor_constant_speed = true
+floor_snap_length = 0.3
+script = ExtResource("1_claw")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("body_capsule")
+
+[node name="NavAgent" type="NavigationAgent3D" parent="."]
+unique_name_in_owner = true
+path_desired_distance = 0.4
+target_desired_distance = 0.35
+radius = 0.48
+height = 1.65
+
+[node name="VisualRoot" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_visual")
+
+[node name="MaskHitbox" type="StaticBody3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, -0.50)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3_weakpoint")
+is_weakpoint = true
+
+[node name="MaskCollision" type="CollisionShape3D" parent="MaskHitbox"]
+unique_name_in_owner = true
+shape = SubResource("mask_sphere")

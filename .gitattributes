@@ -16,6 +16,7 @@
 *.tscn   text eol=lf
 *.tres   text eol=lf
 *.godot  text eol=lf
+*.uid    text eol=lf
 # Dashboard files are served by GitHub Pages straight from the checkout: never LFS
 dashboard/** !filter !diff !merge
 *.jpeg   filter=lfs diff=lfs merge=lfs -text
