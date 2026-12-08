@@ -27,7 +27,7 @@ func test_gun_sits_on_the_player_camera() -> void:
 	if _gun.call("current_mode") != &"pistol":
 		fail("should start on the pistol")
 	_expect_ammo(&"pistol", 12, -1, "at start")
-	_expect_ammo(&"rifle", 40, 200, "at start")
+	_expect_ammo(&"rifle", 40, 160, "at start")
 	_done()
 
 
@@ -119,13 +119,13 @@ func test_magazine_empties_then_reload_refills() -> void:
 	Input.action_release(&"fire")
 	if _shots.size() != 40:
 		fail("fired %d rounds from a 40 round magazine" % _shots.size())
-	_expect_ammo(&"rifle", 0, 200, "when empty")
+	_expect_ammo(&"rifle", 0, 160, "when empty")
 	await _tap(&"reload")
 	await _ticks(90) # about 1.5 s of 1.6
-	_expect_ammo(&"rifle", 0, 200, "before the reload time is up")
+	_expect_ammo(&"rifle", 0, 160, "before the reload time is up")
 	await _ticks(8)
-	_expect_ammo(&"rifle", 40, 160, "after reloading")
-	if _ammo.is_empty() or _ammo[-1] != [&"rifle", 40, 160]:
+	_expect_ammo(&"rifle", 40, 120, "after reloading")
+	if _ammo.is_empty() or _ammo[-1] != [&"rifle", 40, 120]:
 		fail("reload did not announce ammo_changed: %s" % [_ammo])
 	_done()
 

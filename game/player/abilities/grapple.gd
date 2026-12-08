@@ -1,0 +1,494 @@
+extends Node
+## Sekiro-style grapple (`Player/Abilities/Grapple`, DESIGN → Grapple, D-002).
+## Targets placed nodes in group `&"grapple_point"` inside range, aim cone and line of sight,
+## pulls the player along a collision-checked upward arc, and launches with preserved momentum.
+
+const GRAPPLE_GROUP := &"grapple_point"
+const TIME_EPSILON := 0.0001
+const LOS_END_MARGIN_M := 0.15
+## Normalization factor (27/4) so `ARC_NORM * u * (1 - u)^2` peaks at 1.0 (u = 1/3) with zero end slope.
+const ARC_NORM := 6.75
+const OBSTRUCT_PROGRESS_RATIO := 0.25
+const OBSTRUCT_TICKS := 2
+
+const ROPE_COLOR := Color(0.6157, 1.0, 0.2902, 1.0) # #9dff4a (art bible)
+const INK_COLOR := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012 (art bible)
+const ROPE_HAND_OFFSET := Vector3(-0.34, -0.24, -0.45)
+const ROPE_RADIUS_M := 0.022
+const ROPE_OUTLINE_GROW := 0.014
+
+## Currently highlighted candidate in sight, or `null` when nothing is targetable (or while pulling).
+var current_target: Node3D = null
+## Point currently being pulled toward, or `null` when idle.
+var active_point: Node3D = null
+## Arrival velocity sampled on the last completed/released pull (before exit scaling).
+var last_arrival_velocity: Vector3 = Vector3.ZERO
+## Velocity passed to `Player.launch()` on the last completed/released pull.
+var last_exit_velocity: Vector3 = Vector3.ZERO
+
+var _pull_start_pos: Vector3 = Vector3.ZERO
+var _pull_target_pos: Vector3 = Vector3.ZERO
+var _pull_duration: float = 0.0
+var _pull_elapsed: float = 0.0
+var _pull_arc_height: float = 0.0
+var _obstructed_ticks: int = 0
+
+var _global_cooldown_left: float = 0.0
+var _point_cooldowns: Dictionary[int, float] = {}
+var _buffer_left: float = 0.0
+
+var _fov_offset_deg: float = 0.0
+var _rope: MeshInstance3D = null
+
+@onready var _player: Player = owner as Player
+@onready var _camera: Camera3D = _player.get_node(^"Camera") as Camera3D
+@onready var _look: Node = _player.get_node_or_null(^"Look")
+
+
+func _ready() -> void:
+	Events.player_died.connect(reset)
+	var dash: Node = get_parent().get_node_or_null(^"RageDash")
+	if dash != null:
+		# a dash cuts the rope (D-002); `started` fires before the dash takes `motion_locked`
+		dash.connect(&"started", cut_rope.unbind(1))
+	_build_rope()
+
+
+func _process(delta: float) -> void:
+	_update_fov(delta)
+	if is_pulling():
+		_update_rope()
+
+
+func _physics_process(delta: float) -> void:
+	step(delta)
+
+
+## Advances cooldowns, target scanning, input buffering, or the active pull by `delta` seconds.
+func step(delta: float) -> void:
+	_tick_cooldowns(delta)
+	if _buffer_left > 0.0:
+		_buffer_left = maxf(0.0, _buffer_left - delta)
+
+	var pressed: bool = is_instance_valid(_player) and _player.input_enabled \
+			and Input.is_action_just_pressed(&"grapple")
+	if pressed:
+		_buffer_left = maxf(Tune.data.grapple_input_buffer_s, 0.0)
+
+	if is_pulling():
+		_step_pull(delta)
+		return
+
+	refresh_target()
+
+	if pressed or _buffer_left > 0.0:
+		if try_grapple():
+			_buffer_left = 0.0
+
+
+func is_pulling() -> bool:
+	return active_point != null
+
+
+func is_on_global_cooldown() -> bool:
+	return _global_cooldown_left > TIME_EPSILON
+
+
+func global_cooldown_left() -> float:
+	return _global_cooldown_left
+
+
+func is_point_locked(point: Node3D) -> bool:
+	if not is_instance_valid(point):
+		return true
+	return float(_point_cooldowns.get(point.get_instance_id(), 0.0)) > TIME_EPSILON
+
+
+func point_cooldown_left(point: Node3D) -> float:
+	if not is_instance_valid(point):
+		return 0.0
+	return float(_point_cooldowns.get(point.get_instance_id(), 0.0))
+
+
+## Scans group `grapple_point`, updates highlights on every point, and emits
+## `Events.grapple_target_changed` whenever the candidate changes.
+func refresh_target() -> Node3D:
+	var points: Array[Node] = get_tree().get_nodes_in_group(GRAPPLE_GROUP)
+	var best: Node3D = null
+	if _can_target():
+		best = _pick_best_target(points)
+
+	for node: Node in points:
+		if is_instance_valid(node) and node.has_method(&"set_highlighted"):
+			node.call(&"set_highlighted", node == best)
+
+	var prev: Node3D = current_target if is_instance_valid(current_target) else null
+	if best != prev or (current_target != null and not is_instance_valid(current_target)):
+		current_target = best
+		Events.grapple_target_changed.emit(current_target)
+
+	return current_target
+
+
+## Starts a grapple pull toward the current candidate (refreshing if needed).
+func try_grapple() -> bool:
+	if is_pulling() or not _can_target():
+		return false
+	var target: Node3D = refresh_target()
+	if target == null:
+		return false
+	_start_pull(target)
+	return true
+
+
+## Early `jump` release (D-002): allowed after `grapple_early_release_min_s`, keeps pull velocity + upward boost.
+func release_early() -> bool:
+	if not is_pulling():
+		return false
+	var tune := Tune.data
+	if _pull_elapsed < tune.grapple_early_release_min_s - TIME_EPSILON:
+		return false
+	var u: float = clampf(_pull_elapsed / maxf(_pull_duration, TIME_EPSILON), 0.0, 1.0)
+	var cur_vel: Vector3 = _sample_arc_velocity(u)
+	var release_vel: Vector3 = cur_vel + Vector3.UP * tune.grapple_early_release_lift_mps
+	var point: Node3D = active_point
+	active_point = null
+	last_arrival_velocity = cur_vel
+	last_exit_velocity = release_vel
+	_start_cooldowns(point)
+	_player.motion_locked = false
+	_player.launch(release_vel)
+	_hide_rope()
+	Events.grapple_ended.emit()
+	refresh_target()
+	return true
+
+
+## Cuts the rope immediately without overwriting player velocity (e.g. when Rage dash starts).
+func cut_rope() -> void:
+	if not is_pulling():
+		return
+	var point: Node3D = active_point
+	active_point = null
+	_start_cooldowns(point)
+	if is_instance_valid(_player):
+		_player.motion_locked = false
+	_hide_rope()
+	Events.grapple_ended.emit()
+	refresh_target()
+
+
+## Resets pull state, cooldowns, highlights and FOV (called on player death/respawn).
+func reset() -> void:
+	var was_pulling: bool = is_pulling()
+	active_point = null
+	_global_cooldown_left = 0.0
+	_point_cooldowns.clear()
+	_buffer_left = 0.0
+	_obstructed_ticks = 0
+	_hide_rope()
+	if _fov_offset_deg > 0.0 and is_instance_valid(_camera):
+		_camera.fov = Tune.data.player_fov_deg
+		_fov_offset_deg = 0.0
+	if was_pulling:
+		if is_instance_valid(_player):
+			_player.motion_locked = false
+		Events.grapple_ended.emit()
+	if is_inside_tree():
+		for node: Node in get_tree().get_nodes_in_group(GRAPPLE_GROUP):
+			if is_instance_valid(node) and node.has_method(&"set_highlighted"):
+				node.call(&"set_highlighted", false)
+	if current_target != null:
+		current_target = null
+		Events.grapple_target_changed.emit(null)
+
+
+func _can_target() -> bool:
+	return not is_pulling() \
+			and is_instance_valid(_player) and _player.input_enabled \
+			and is_instance_valid(_camera) and _camera.is_inside_tree() \
+			and not is_on_global_cooldown()
+
+
+func _pick_best_target(points: Array[Node]) -> Node3D:
+	var tune := Tune.data
+	var origin: Vector3 = _camera.global_position
+	var forward: Vector3 = -_camera.global_basis.z.normalized()
+	var using_pad: bool = is_instance_valid(_look) and bool(_look.get(&"using_gamepad"))
+	var cone_deg: float = tune.grapple_aim_cone_gamepad_deg if using_pad else tune.grapple_aim_cone_deg
+	var max_angle: float = deg_to_rad(cone_deg)
+	var max_range: float = tune.grapple_range_m
+	var min_range: float = tune.grapple_min_range_m
+	var world: World3D = _camera.get_world_3d()
+
+	var best: Node3D = null
+	var best_angle: float = INF
+	var best_dist: float = INF
+
+	for node: Node in points:
+		var pt := node as Node3D
+		if pt == null or not is_instance_valid(pt) or not pt.is_inside_tree():
+			continue
+		if pt.get_world_3d() != world:
+			continue
+		if &"enabled" in pt and not bool(pt.get(&"enabled")):
+			continue
+		if pt.is_in_group(&"enemies") or pt.get_node_or_null(^"Damageable") != null:
+			continue
+		if is_point_locked(pt):
+			continue
+
+		var to_point: Vector3 = pt.global_position - origin
+		var dist: float = to_point.length()
+		if dist < min_range or dist > max_range or dist <= TIME_EPSILON:
+			continue
+
+		var angle: float = forward.angle_to(to_point / dist)
+		if angle > max_angle + TIME_EPSILON:
+			continue
+
+		if angle > best_angle + TIME_EPSILON:
+			continue
+		if absf(angle - best_angle) <= TIME_EPSILON and dist >= best_dist:
+			continue
+
+		if not _has_line_of_sight(origin, pt):
+			continue
+
+		best = pt
+		best_angle = angle
+		best_dist = dist
+
+	return best
+
+
+func _has_line_of_sight(origin: Vector3, point: Node3D) -> bool:
+	var target_pos: Vector3 = point.global_position
+	var query := PhysicsRayQueryParameters3D.create(origin, target_pos)
+	query.collide_with_areas = false
+	var skipped: Array[RID] = [_player.get_rid()]
+	var space: PhysicsDirectSpaceState3D = _camera.get_world_3d().direct_space_state
+	while true:
+		query.exclude = skipped
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return true
+		var collider: Node = hit["collider"] as Node
+		if collider == point or (collider != null and point.is_ancestor_of(collider)):
+			skipped.append(hit["rid"])
+			continue
+		var hit_pos: Vector3 = hit["position"] as Vector3
+		return hit_pos.distance_to(target_pos) <= LOS_END_MARGIN_M
+	return true
+
+
+func _start_pull(point: Node3D) -> void:
+	var tune := Tune.data
+	active_point = point
+	_pull_start_pos = _player.global_position
+	_pull_target_pos = point.global_position
+	var dist: float = _pull_start_pos.distance_to(_pull_target_pos)
+	var ref_dist: float = maxf(tune.grapple_ref_distance_m, 0.01)
+	_pull_duration = clampf(
+			tune.grapple_pull_time_s * (dist / ref_dist),
+			tune.grapple_min_pull_time_s,
+			tune.grapple_max_pull_time_s)
+	var arc_scale: float = clampf(
+			dist / maxf(tune.grapple_arc_height_ref_distance_m, 0.01), 0.0, 1.0)
+	_pull_arc_height = tune.grapple_arc_height_m * arc_scale
+	_pull_elapsed = 0.0
+	_obstructed_ticks = 0
+
+	for node: Node in get_tree().get_nodes_in_group(GRAPPLE_GROUP):
+		if is_instance_valid(node) and node.has_method(&"set_highlighted"):
+			node.call(&"set_highlighted", false)
+	if current_target != null:
+		current_target = null
+		Events.grapple_target_changed.emit(null)
+
+	_player.motion_locked = true
+	_rearm_dash()
+	_update_rope()
+	Events.grapple_started.emit(point)
+
+
+func _step_pull(delta: float) -> void:
+	if not is_instance_valid(active_point) or not is_instance_valid(_player) or not _player.input_enabled:
+		cut_rope()
+		return
+
+	if _pull_elapsed >= Tune.data.grapple_early_release_min_s - TIME_EPSILON \
+			and Input.is_action_just_pressed(&"jump"):
+		release_early()
+		return
+
+	_pull_target_pos = active_point.global_position
+	_pull_elapsed += delta
+	var u: float = clampf(_pull_elapsed / maxf(_pull_duration, TIME_EPSILON), 0.0, 1.0)
+	var desired_pos: Vector3 = _sample_arc(u)
+	var prev_pos: Vector3 = _player.global_position
+	var intended_move: Vector3 = desired_pos - prev_pos
+
+	_player.velocity = intended_move / maxf(delta, TIME_EPSILON)
+	var saved_snap: float = _player.floor_snap_length
+	_player.floor_snap_length = 0.0
+	_player.move_and_slide()
+	_player.floor_snap_length = saved_snap
+
+	var intended_len: float = intended_move.length()
+	var actual_move: Vector3 = _player.global_position - prev_pos
+	if intended_len > 0.02 and actual_move.length() < intended_len * OBSTRUCT_PROGRESS_RATIO:
+		_obstructed_ticks += 1
+		if _obstructed_ticks >= OBSTRUCT_TICKS:
+			_finish_pull(_player.velocity, true)
+			return
+	else:
+		_obstructed_ticks = 0
+
+	if u >= 1.0 - TIME_EPSILON:
+		_finish_pull(_sample_arc_velocity(1.0), false)
+
+
+func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
+	var tune := Tune.data
+	var point: Node3D = active_point
+	active_point = null
+	last_arrival_velocity = arrival_vel
+
+	var exit_vel: Vector3 = arrival_vel * tune.grapple_exit_speed_scale
+	if not obstructed and tune.grapple_exit_hop_mps > 0.0:
+		exit_vel.y = maxf(exit_vel.y, tune.grapple_exit_hop_mps)
+	last_exit_velocity = exit_vel
+
+	_start_cooldowns(point)
+	_player.motion_locked = false
+	_player.launch(exit_vel)
+	_hide_rope()
+	Events.grapple_ended.emit()
+	refresh_target()
+
+
+func _sample_arc(u: float) -> Vector3:
+	var m1: float = clampf(Tune.data.grapple_arrival_speed_ratio, 0.1, 1.5)
+	var k: float = m1 - 1.0
+	var s: float = k * u * u * u - k * u * u + u
+	var arc: float = ARC_NORM * u * (1.0 - u) * (1.0 - u) * _pull_arc_height
+	return _pull_start_pos + (_pull_target_pos - _pull_start_pos) * s + Vector3.UP * arc
+
+
+func _sample_arc_velocity(u: float) -> Vector3:
+	var m1: float = clampf(Tune.data.grapple_arrival_speed_ratio, 0.1, 1.5)
+	var k: float = m1 - 1.0
+	var ds_du: float = 3.0 * k * u * u - 2.0 * k * u + 1.0
+	var darc_du: float = ARC_NORM * (1.0 - u) * (1.0 - 3.0 * u) * _pull_arc_height
+	var inv_t: float = 1.0 / maxf(_pull_duration, TIME_EPSILON)
+	return ((_pull_target_pos - _pull_start_pos) * ds_du + Vector3.UP * darc_du) * inv_t
+
+
+func _start_cooldowns(point: Node3D) -> void:
+	var tune := Tune.data
+	_global_cooldown_left = maxf(tune.grapple_cooldown_s, 0.0)
+	if is_instance_valid(point) and tune.grapple_same_point_cooldown_s > 0.0:
+		_point_cooldowns[point.get_instance_id()] = tune.grapple_same_point_cooldown_s
+
+
+func _tick_cooldowns(delta: float) -> void:
+	if _global_cooldown_left > 0.0:
+		_global_cooldown_left -= delta
+		if _global_cooldown_left <= TIME_EPSILON:
+			_global_cooldown_left = 0.0
+	if _point_cooldowns.is_empty():
+		return
+	var expired: Array[int] = []
+	for id: int in _point_cooldowns.keys():
+		var left: float = _point_cooldowns[id] - delta
+		if left <= TIME_EPSILON:
+			expired.append(id)
+		else:
+			_point_cooldowns[id] = left
+	for id: int in expired:
+		_point_cooldowns.erase(id)
+
+
+## D-002: mid-air grapple re-arms the Rage dash; a running dash lets go of the player.
+func _rearm_dash() -> void:
+	var abilities: Node = get_parent()
+	if abilities == null:
+		return
+	var dash: Node = abilities.get_node_or_null(^"RageDash")
+	if dash == null:
+		return
+	dash.call(&"interrupt")
+	dash.call(&"rearm")
+
+
+func _update_fov(delta: float) -> void:
+	if not is_instance_valid(_camera):
+		return
+	var tune := Tune.data
+	var target_offset: float = tune.grapple_fov_kick_deg if is_pulling() else 0.0
+	if is_equal_approx(_fov_offset_deg, target_offset):
+		return
+	var rate: float = tune.grapple_fov_kick_deg / maxf(tune.grapple_fov_recover_s, 0.02)
+	if is_pulling():
+		rate *= 3.0
+	_fov_offset_deg = move_toward(_fov_offset_deg, target_offset, maxf(rate, 1.0) * delta)
+	_camera.fov = tune.player_fov_deg + _fov_offset_deg
+
+
+func _build_rope() -> void:
+	var outline := StandardMaterial3D.new()
+	outline.cull_mode = BaseMaterial3D.CULL_FRONT
+	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	outline.albedo_color = INK_COLOR
+	outline.grow = true
+	outline.grow_amount = ROPE_OUTLINE_GROW
+
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = ROPE_COLOR
+	mat.emission_enabled = true
+	mat.emission = ROPE_COLOR
+	mat.emission_energy_multiplier = 1.6
+	mat.next_pass = outline
+
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = ROPE_RADIUS_M
+	cyl.bottom_radius = ROPE_RADIUS_M
+	cyl.height = 1.0
+	cyl.radial_segments = 8
+	cyl.rings = 1
+	cyl.material = mat
+
+	_rope = MeshInstance3D.new()
+	_rope.name = "GrappleRope"
+	_rope.mesh = cyl
+	_rope.top_level = true
+	_rope.visible = false
+	_rope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_rope)
+
+
+func _update_rope() -> void:
+	if _rope == null or not is_instance_valid(_camera) or not is_instance_valid(active_point):
+		return
+	var start: Vector3 = _camera.global_transform * ROPE_HAND_OFFSET
+	var end: Vector3 = active_point.global_position
+	var delta_vec: Vector3 = end - start
+	var length: float = delta_vec.length()
+	if length < 0.05:
+		_rope.visible = false
+		return
+	var up_dir: Vector3 = delta_vec / length
+	var ref: Vector3 = Vector3.RIGHT if absf(up_dir.dot(Vector3.UP)) > 0.98 else Vector3.UP
+	var right_dir: Vector3 = up_dir.cross(ref).normalized()
+	var fwd_dir: Vector3 = right_dir.cross(up_dir).normalized()
+	_rope.global_transform = Transform3D(
+			Basis(right_dir, up_dir * length, fwd_dir),
+			(start + end) * 0.5)
+	_rope.visible = true
+
+
+func _hide_rope() -> void:
+	if _rope != null:
+		_rope.visible = false

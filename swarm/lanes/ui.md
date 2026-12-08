@@ -28,6 +28,10 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD + state emitters (`state_full`, `state_hurt`, `state_rage_ready`, `state_rage_active`), fed through the bus |
 | Main menu + level select + options | `game/ui/menu/main_menu.tscn` | Comic-book title screen over a live 3D wasteland `SubViewport` (`wasteland_backdrop.tscn`) + `comic_page_overlay.gd`, KBM/mouse/gamepad navigation, **Play**, **Demos / Arenas** (playable test scenes), **Options** synced live to `Tune.data`, and **Quit** |
 | Main menu proof drivers | `game/ui/menu/proof/` | `Node3D` drivers (`state_demos.tscn`, `state_options.tscn`) spawned by `screenshot_rig.tscn` to capture each menu subpanel |
+| Damage numbers | `game/ui/damage_numbers/damage_numbers.tscn` | `CanvasLayer` instanced by `hud.tscn`, so a level with the HUD already has it (don't add a second one). Hears `Events.hit_landed` only; merges rapid hits per target (0.4 s), weakpoint amber, Rage huge, honours `Tune.data.damage_numbers_enabled` / `_scale`. Engine default font (the HUD's) with a thick ink outline |
+| Damage numbers proof | `game/ui/damage_numbers/proof/damage_numbers_proof.tscn` | `range_demo.tscn` + damage numbers; fires pistol and rifle at body and head by itself, for `agent-tools clip` |
+| Death screen (restart arena / main menu) | `game/ui/death/death_screen.tscn` | Instance in a level (`PROCESS_MODE_ALWAYS`, layer 25, group `&"death_screen"`). Opens on `Events.player_died` (pauses tree + releases mouse), emits `Events.restart_requested` on Restart arena, closes on `Events.player_respawned`, or unpauses + keeps mouse visible and loads `main_menu.tscn` |
+| Death screen proof scene | `game/ui/death/proof/death_proof.tscn` | Test arena + 0-HP HUD + `DeathScreen` opened via deferred `Events.player_died` |
 
 ## Planned structure
 | Thing | Where |
@@ -48,7 +52,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - Proof: a capture of the HUD in the test arena during combat, and each menu screen.
 
 ## Contracts this lane uses (to be defined by the orchestrator)
-- `event-bus` (health, ammo, mode, Rage, satchels changed), `input-actions` (core).
+- `event-bus` (health, ammo, mode, Rage, satchels changed, `player_died`), `input-actions` (core), `restart` (group `&"death_screen"`, `Events.restart_requested`, `Events.player_respawned`).
 
 ## Gotchas
 - `agent-tools capture` reads `game/tools/shots/task-<n>.json` (allowed by the PR guard so the proof capture spec stays reproducible).
@@ -63,3 +67,4 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - The project has no stretch mode: a HUD or menu must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `pause_menu.gd`).
 - The bus has no "current state" query: whoever emits ammo and mode must emit once **after** the HUD is in the tree (the weapon, e.g. with `call_deferred`), or the panel shows `--`.
 - `project.godot` stores keyboard bindings in `InputEventKey.physical_keycode` (`keycode == 0`), so `ev.as_text()` returns `"Q (Physical)"`; use `InputGlyphs.get_action_label()` (falls back to `physical_keycode` when headless `DisplayServer` returns `KEY_NONE`).
+- Full-screen pause/death overlays that save/restore `Input.mouse_mode` in `_exit_tree()` must clear their saved-mode flag before `change_scene_to_file(main_menu)` so tearing down the old level does not revert the cursor to `MOUSE_MODE_CAPTURED`; mark open-animation tweens `Tween.TWEEN_PAUSE_PROCESS` so they animate while `SceneTree.paused == true`.

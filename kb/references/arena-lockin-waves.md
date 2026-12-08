@@ -1,5 +1,5 @@
 # Arena lock-in, waves and clear feedback
-Used by: #74
+Used by: #74, #240
 
 ## References
 | Game | Where | Why it's good |
@@ -27,3 +27,4 @@ Text and design-breakdown sources; no third-party media committed.
 - [x] `Events.wave_started` fires once per wave (1-indexed wave number).
 - [x] `Events.arena_cleared` fires exactly once when every spawned enemy across all waves is dead, and all arena doors slide open (collision cleared).
 - [x] Entry checkpoint snapshot is captured on arena entry and exposed for the death/restart system.
+- [x] On `Events.player_respawned` during an active arena, living enemies and enemy projectiles are cleared, doors and pickups return to their arena-entry state, and Wave 1 restarts cleanly; cleared and idle arenas are untouched.
