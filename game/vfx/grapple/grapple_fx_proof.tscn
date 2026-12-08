@@ -1,0 +1,59 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://vfx/grapple/grapple_fx_proof.gd" id="1_proof"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://vfx/grapple/grapple_fx.tscn" id="3_grapple_fx"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="4_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_badge"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.078431, 0.062745, 0.070588, 0.86)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.615686, 1, 0.290196, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_badge"]
+font_size = 14
+font_color = Color(0.957, 0.937, 0.886, 1)
+outline_size = 4
+outline_color = Color(0.078431, 0.062745, 0.070588, 1)
+
+[node name="GrappleFxProof" type="Node3D"]
+script = ExtResource("1_proof")
+
+[node name="TestArena" parent="." instance=ExtResource("2_arena")]
+unique_name_in_owner = true
+
+[node name="PreviewCamera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 16.5)
+current = true
+fov = 68.0
+
+[node name="GrappleFx" parent="." instance=ExtResource("3_grapple_fx")]
+unique_name_in_owner = true
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="ProofBadgeLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="BadgePanel" type="PanelContainer" parent="ProofBadgeLayer"]
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 460.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_badge")
+
+[node name="StatusLabel" type="Label" parent="ProofBadgeLayer/BadgePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = "GRAPPLE FX [1.0x] | IDLE"
+label_settings = SubResource("LabelSettings_badge")

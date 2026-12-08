@@ -1,0 +1,50 @@
+{
+  "scene": "res://vfx/grapple/grapple_fx_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 6,
+  "shots": [
+    {
+      "name": "task-243-idle",
+      "use_scene_camera": true,
+      "settle_frames": 6
+    },
+    {
+      "name": "task-243-mid-grapple",
+      "use_scene_camera": true,
+      "input_hold": { "grapple": 0.04 },
+      "settle_frames": 10
+    },
+    {
+      "name": "task-243-post-arrival-clear",
+      "use_scene_camera": true,
+      "settle_frames": 52
+    }
+  ],
+  "clips": [
+    {
+      "name": "task-243-grapple-fx-realtime",
+      "direct": true,
+      "format": "gif",
+      "duration_s": 1.85,
+      "fps": 15,
+      "capture_fps": 30,
+      "width": 640,
+      "skip_s": 0.5,
+      "args": ["--autoplay", "--warmup-frames=15", "--slowmo=1.0", "--start-at=0.0"]
+    },
+    {
+      "name": "task-243-grapple-fx-slowmo",
+      "direct": true,
+      "format": "gif",
+      "duration_s": 3.80,
+      "fps": 12,
+      "capture_fps": 30,
+      "width": 560,
+      "skip_s": 0.5,
+      "args": ["--autoplay", "--warmup-frames=15", "--slowmo=0.25", "--start-at=0.22"]
+    }
+  ]
+}
