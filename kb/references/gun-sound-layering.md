@@ -35,7 +35,7 @@ Used by: #242 (`WeaponAudio`, `WeaponSfxSynth`)
 ## In our style
 - DOOM Eternal's 5-layer Wwise weapon stack → **Our deterministic 5-layer DSP synthesizer (`game/audio/weapons/weapon_sfx_synth.gd`)** baking 44.1 kHz 16-bit PCM `.wav` assets (`game/audio/sfx/weapons/*.wav`) so every shot carries real transient snap, saturated comic grit, sub thump, mechanical foley, and tight tail with zero third-party licensing risk.
 - ULTRAKILL's unmistakable weapon-class contrast and tactile machinery → **Mode-sculpted frequency & envelope signatures** (tight `280 ms` hand-cannon pistol, crisp `220 ms` staccato rifle with bolt clack, massive `520 ms` volley blast with double-clunk breech cycle, and pitch-tinted `240 ms` transform switch).
-- AAA bus headroom discipline → **Dedicated `Master / Music / SFX / UI` bus layout (`game/audio/default_bus_layout.tres`)** with `SFX` glue compressor + `-1.0 dB` limiter and an 8-voice round-robin pool in `WeaponAudio`.
+- AAA bus headroom discipline → **Dedicated `Master / Music / SFX / UI` bus layout (`game/audio/bus_layout.tres`)** with `SFX` glue compressor + `-1.0 dB` limiter and an 8-voice round-robin pool in `WeaponAudio`.
 
 ## Checklist (a PR passes when all are true)
 - [ ] Three unmistakably distinct shot WAVs (`pistol_shot.wav`, `rifle_shot.wav`, `volley_shot.wav`) plus `mode_switch.wav`, all on the `SFX` bus.

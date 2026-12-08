@@ -208,7 +208,7 @@ static func stream_to_samples(stream: AudioStreamWAV) -> PackedFloat32Array:
 
 
 ## Simulates rapid full-auto overlapping playback with pitch variation, per-voice gain trim,
-## and SFX bus soft-limiting (matching `WeaponAudio` + `default_bus_layout.tres`).
+## and SFX bus soft-limiting (matching `WeaponAudio` + `bus_layout.tres`).
 static func simulate_full_auto_mix(
 	shot_samples: PackedFloat32Array,
 	shot_count: int,

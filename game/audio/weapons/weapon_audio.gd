@@ -3,7 +3,7 @@ extends Node
 ## Chunky gun-shot and mode-switch audio controller (`#242`).
 ##
 ## Driven strictly by `Events.weapon_fired` and `Events.weapon_mode_changed` (contract `event-bus` #5).
-## Routes every voice through the `SFX` bus (loading `res://audio/default_bus_layout.tres` if no bus
+## Routes every voice through the `SFX` bus (loading `res://audio/bus_layout.tres` if no bus
 ## layout with `SFX` is already active on `main`), uses a pre-allocated round-robin pool so full-auto
 ## rifle never cuts itself off, applies small anti-repeat pitch variation, and trims overlapping
 ## voices so rapid fire never clips.
@@ -38,6 +38,7 @@ var _voice_start_s: PackedFloat64Array = PackedFloat64Array()
 var _voice_end_s: PackedFloat64Array = PackedFloat64Array()
 var _pool_cursor: int = 0
 var _switch_player: AudioStreamPlayer = null
+var _sfx_bus: StringName = AudioBusesScript.BUS_SFX
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _last_pitch_by_mode: Dictionary = {}
@@ -59,6 +60,7 @@ var _peak_concurrent_voices: int = 0
 func _ready() -> void:
 	_rng.seed = 0x242A0D10
 	AudioBusesScript.ensure_loaded()
+	_sfx_bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_load_streams()
 	_build_voice_pool()
 	Events.weapon_fired.connect(_on_weapon_fired)
@@ -205,13 +207,13 @@ func _build_voice_pool() -> void:
 	for i: int in range(pool_size):
 		var player := AudioStreamPlayer.new()
 		player.name = "ShotVoice%d" % i
-		player.bus = AudioBusesScript.BUS_SFX
+		player.bus = _sfx_bus
 		add_child(player)
 		_shot_pool.append(player)
 
 	_switch_player = AudioStreamPlayer.new()
 	_switch_player.name = "ModeSwitchPlayer"
-	_switch_player.bus = AudioBusesScript.BUS_SFX
+	_switch_player.bus = _sfx_bus
 	add_child(_switch_player)
 
 
@@ -238,7 +240,7 @@ func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -
 	var dynamic_trim_db: float = minf(float(active_before) * trim_per_voice, MAX_AUTO_TRIM_DB)
 	var vol_db: float = _base_volume_db_for_mode(mode) - dynamic_trim_db
 
-	player.bus = AudioBusesScript.BUS_SFX
+	player.bus = _sfx_bus
 	player.stream = stream
 	player.pitch_scale = pitch
 	player.volume_db = vol_db
@@ -254,7 +256,7 @@ func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -
 	_last_played_stream = stream
 	_last_played_pitch = pitch
 	_last_played_volume_db = vol_db
-	_last_played_bus = AudioBusesScript.BUS_SFX
+	_last_played_bus = _sfx_bus
 	_last_played_player = player
 
 
@@ -272,7 +274,7 @@ func _on_weapon_mode_changed(mode: StringName) -> void:
 	var pitch: float = _roll_pitch(MODE_SWITCH, base_pitch, jitter)
 	var vol_db: float = Tune.data.weapon_audio_switch_volume_db if Tune.data != null else -4.0
 
-	_switch_player.bus = AudioBusesScript.BUS_SFX
+	_switch_player.bus = _sfx_bus
 	_switch_player.stream = stream
 	_switch_player.pitch_scale = pitch
 	_switch_player.volume_db = vol_db
@@ -283,7 +285,7 @@ func _on_weapon_mode_changed(mode: StringName) -> void:
 	_last_played_stream = stream
 	_last_played_pitch = pitch
 	_last_played_volume_db = vol_db
-	_last_played_bus = AudioBusesScript.BUS_SFX
+	_last_played_bus = _sfx_bus
 	_last_played_player = _switch_player
 
 
