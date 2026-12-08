@@ -1,0 +1,58 @@
+{
+  "scene": "res://vfx/dev/gunfire_vfx_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 24,
+  "default_settle_frames": 40,
+  "shots": [
+    {
+      "name": "task-73-pistol-wall",
+      "position": [1.35, 2.05, 16.55],
+      "look_at": [-0.85, 1.55, 11.2],
+      "fov": 62,
+      "input_hold": { "mode_pistol": 0.65 },
+      "settle_frames": 40
+    },
+    {
+      "name": "task-73-rifle-fullauto",
+      "position": [-1.55, 2.15, 16.45],
+      "look_at": [0.45, 1.50, 11.0],
+      "fov": 64,
+      "input_hold": { "mode_rifle": 2.99 },
+      "settle_frames": 180
+    },
+    {
+      "name": "task-73-volley-blast",
+      "position": [2.15, 2.25, 16.30],
+      "look_at": [0.0, 1.50, 11.0],
+      "fov": 66,
+      "input_hold": { "mode_volley": 0.65 },
+      "settle_frames": 40
+    },
+    {
+      "name": "task-73-impacts-closeup",
+      "position": [0.15, 1.65, 13.10],
+      "look_at": [0.10, 1.55, 10.55],
+      "fov": 60,
+      "input_hold": { "parry": 0.65 },
+      "settle_frames": 40
+    },
+    {
+      "name": "task-73-first-person-muzzle",
+      "position": [0.0, 1.70, 16.0],
+      "look_at": [0.05, 1.50, 10.7],
+      "fov": 68,
+      "input_hold": { "grapple": 0.65 },
+      "settle_frames": 40
+    },
+    {
+      "name": "task-73-20m-readability",
+      "position": [0.0, 1.80, 16.0],
+      "look_at": [0.0, 1.35, -4.0],
+      "fov": 64,
+      "input_hold": { "dash": 0.65 },
+      "settle_frames": 40
+    }
+  ]
+}
