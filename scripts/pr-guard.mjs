@@ -97,6 +97,9 @@ for (const f of files) {
     if (!okLabel) fails.push(`Protected file ${p}: needs the orchestrator's guard:ok label (GROWTH S3).`);
     continue;
   }
+  // Godot writes a .uid next to every script it imports; main lacks some, so any worker's editor run
+  // regenerates them. A new .uid is metadata, not a change to another lane's work.
+  if (p.endsWith('.uid') && f.status === 'A') continue;
   if (p.startsWith('game/tests/')) {
     if (f.status !== 'A' && !okLabel) fails.push(`Existing test ${p} was ${f.status === 'D' ? 'deleted' : 'changed'}: adding tests is fine, changing or removing them needs guard:ok.`);
     continue;
