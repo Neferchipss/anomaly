@@ -4,7 +4,7 @@ Everything in the game that the swarm did not make itself. Added in the same PR 
 
 | Asset | Used in | Author | Licence | Source |
 |---|---|---|---|---|
-| _(none yet)_ | | | | |
+| `game/audio/sfx/satchel_blast.wav` | Comic explosion blast SFX (`ExplosionVfx`) | Anomaly swarm (`nefer-gemini-3`, generated) | CC0 | Procedurally synthesized via `game/audio/sfx/satchel_blast_synth.gd` |
 
 ## Tools
 Made with Godot Engine (MIT), Blender (GPL), and AI agents (Claude, Gemini).
