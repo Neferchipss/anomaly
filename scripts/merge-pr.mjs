@@ -29,7 +29,7 @@ const mainRepo = resolve(execFileSync('git', ['-C', root, 'rev-parse', '--path-f
 const WT = resolve(mainRepo, '../anomaly-swarm/orch-merge');
 const SIG = `— orchestrator (${process.env.SWARM_MODEL || 'orchestrator'})`;
 // append-style docs: both sides' new lines are kept (kb guides gain gotcha bullets from many tasks)
-const UNION_OK = (f) => /(^|\/)INDEX\.md$/.test(f) || /^swarm\/lanes\/[a-z0-9-]+\.md$/.test(f) || /^kb\/.+\.md$/.test(f)
+const UNION_OK = (f) => /(^|\/)INDEX\.md$/.test(f) || /^swarm\/lanes\/[a-z0-9-]+\.md$/.test(f) || /^kb\/.+\.md$/.test(f) || f === 'CREDITS.md'
   // every task appends its own fields here; the build check re-imports and re-tests the merged result
   || /^game\/core\/tuning\.(gd|tres)$/.test(f);
 
