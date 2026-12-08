@@ -68,7 +68,7 @@ An execution-only worker that finds a choice the task didn't make stops and sets
 Workers only see tasks whose tier they're allowed (above). Judgment-capable workers take judgment tasks before execution tasks at the same priority, so execution work stays available for the execution-only workers.
 
 ### Agent tools
-`scripts/agent-tools.mjs` does the protocol's mechanical steps from files the agent writes in `.swarm/`: `whoami`, `status`, `checkpoint`, `test`, `capture`, `blender`, `submit`, `block`, `infeasible`. Antigravity workers can run **only** these (exact-command allow rules); Claude workers may use them or do the steps by hand. Same result either way.
+`scripts/agent-tools.mjs` does the protocol's mechanical steps from files the agent writes in `.swarm/`: `whoami`, `sync`, `status`, `checkpoint`, `test`, `capture`, `blender`, `submit`, `block`, `infeasible`. Antigravity workers can run **only** these (exact-command allow rules); Claude workers may use them or do the steps by hand. Same result either way.
 
 ### Identify yourself
 Every agent knows its worker id and model. The model is **detected, not declared**: at startup the runner asks the agent CLI which model actually served a test request (an API fact, unlike the model's own guess about itself) and uses that for tiers and council seats; `swarm/agents.json` only says which model to ask for. A mismatch shows on the heartbeat and the dashboard; an unrecognised model gets probation abilities. The runner puts the result in the prompt and in `SWARM_WORKER_ID` / `SWARM_MODEL`. End every issue comment, status comment and PR body with one signature line: `— <worker-id> (<model>)`, e.g. `— fury-gemini (Gemini Hydrogen)`; the orchestrator signs `— orchestrator (Claude Opus)`. Heartbeats and metrics carry the model too, so the dashboard and stats can compare models.
@@ -228,9 +228,9 @@ Laptops sleep, CLIs crash, quotas run out mid-task. Work must survive that.
 1. Removes the `agent:` label, sets `status:ready`, adds `resume`.
 2. Comments: `Released from <id> (offline since <time>). Branch task/<n>-<name> has the work so far.`
 
-**A task sent back for conflicts** (`resume`, a comment on its PR from `scripts/merge-pr.mjs`): check out its branch, `git merge origin/main`, resolve keeping both sides' intent, run the tests, push to the same PR, set `status:review`.
+**A task sent back for conflicts** (`resume`, a comment on its PR from `scripts/merge-pr.mjs`): check out its branch, run `node scripts/agent-tools.mjs sync` (merges `origin/main` and keeps main's `*.uid`/`*.import` automatically; on code conflicts, edit out the conflict markers keeping both sides' intent and run `node scripts/agent-tools.mjs sync` a second time to complete the merge), run the tests, push to the same PR, set `status:review`.
 
-**Taking over a `resume` task.** Check out the existing branch instead of starting fresh. Read the old status comment's plan and log, then post your own status comment (the newest one is the one the dashboard shows) and continue from the first unticked step. Remove `resume` once you've pushed.
+**Taking over a `resume` task.** Check out the existing branch instead of starting fresh and run `node scripts/agent-tools.mjs sync` first so you are up to date with `origin/main`. Read the old status comment's plan and log, then post your own status comment (the newest one is the one the dashboard shows) and continue from the first unticked step. Remove `resume` once you've pushed.
 
 **The original worker comes back** and finds its task released: it does not push to that branch. It pushes any local work to `task/<n>-<name>-orphan-<id>`, mentions it in a comment on the issue, and picks a new task. The new owner decides whether anything there is worth taking.
 

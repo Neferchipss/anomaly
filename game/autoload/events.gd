@@ -56,6 +56,8 @@ signal grapple_ended()
 @warning_ignore("unused_signal")
 signal satchels_changed(count: int)
 @warning_ignore("unused_signal")
+signal parry_succeeded(attacker: Node)
+@warning_ignore("unused_signal")
 signal explosion(origin: Vector3, radius: float, force: float, source: Node)
 ## `kind` uses StringName values: `&"health"`, `&"ammo_rifle"`, `&"ammo_volley"`, `&"satchel"`.
 @warning_ignore("unused_signal")

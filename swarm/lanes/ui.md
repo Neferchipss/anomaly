@@ -22,6 +22,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | HUD (health, Rage, ammo, crosshair, edge FX) | `game/ui/hud/hud.tscn` | Instance it in a level. Driven strictly by `Events` bus (`player_health_changed`, `player_damaged`, `rage_changed`, `rage_activated`, `rage_ended`, `ammo_changed`, `weapon_mode_changed`) |
 | Health panel (4×25 segments + damage flash) | `game/ui/hud/health_panel.tscn` | Bottom-left slanted comic panel with partial segment fills |
 | Rage bar (4 segments + 50% notch + prompts) | `game/ui/hud/rage_bar.tscn` | Bottom-center; flashes at 100, reads bound key from `InputMap`, active state between `rage_activated` and `rage_ended` |
+| Satchel counter and grapple prompt | `game/ui/hud/satchel_counter.tscn`, `grapple_prompt.tscn` | Children of `hud.tscn`; `satchels_changed` / `grapple_target_changed`. Hidden until the signal says otherwise |
+| Device in use (for glyphs) | `game/ui/hud/input_device.gd` | `%InputDevice` in the HUD, signal `changed(gamepad)`; a new prompt gets a `set_gamepad()` call in `hud.gd` |
 | InputMap key/gamepad glyph helper | `game/ui/hud/input_glyphs.gd` | `InputGlyphs.get_action_label(&"action")` strips `(Physical)` and works headless |
 | HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD + state emitters (`state_full`, `state_hurt`, `state_rage_ready`, `state_rage_active`), fed through the bus |
 | Main menu + level select + options | `game/ui/menu/main_menu.tscn` | Comic-book title screen over a live 3D wasteland `SubViewport` (`wasteland_backdrop.tscn`) + `comic_page_overlay.gd`, KBM/mouse/gamepad navigation, **Play**, **Demos / Arenas** (playable test scenes), **Options** synced live to `Tune.data`, and **Quit** |
