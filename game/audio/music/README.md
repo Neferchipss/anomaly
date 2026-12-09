@@ -8,7 +8,9 @@ row below then stays silent, and Rage is only heard while an arena is locked.
 ## Themes
 | Theme | Folder | Tempo | Key | Loop | State |
 |---|---|---|---|---|---|
-| Arena combat, level 1 | `arena_l1/` | 140 BPM, 4/4 | D Phrygian, drop D | 16 bars = 27.429 s (1,316,571 samples at 48 kHz) | placeholder loops |
+| Arena combat, level 1 | `arena_l1/` | 140 BPM, 4/4 | D Phrygian, drop D | 16 bars = 27.429 s (1,316,571 samples at 48 kHz) | Suno loops |
+| Arena combat, level 2 (junkyard) | `arena_l2/` | 120 BPM, 4/4, swung | C Phrygian, drop C | 16 bars = 32.000 s (1,536,000 samples) | no audio: plays `arena_l1` |
+| Arena combat, level 3 (street) | `arena_l3/` | 160 BPM, 4/4 | F# Phrygian, drop B | 16 bars = 24.000 s (1,152,000 samples) | no audio: plays `arena_l1` |
 
 ## Layer files
 | File | Contains | Heard | Trim (`Tune.data`) |
@@ -36,3 +38,9 @@ Fade times are `Tune.data.music_*_fade_s`, hard-capped at 1 s.
 ## Placeholders
 `tools/make_placeholders.gd` synthesises them (command in its header; needs `ffmpeg`).
 Do not run it after the swap: it overwrites the files.
+
+## Fallback
+`arena_l2.tres` and `arena_l3.tres` hold no streams. `MusicTrackSet.resolve()` loads the five `.ogg` files from `audio_folder`
+when **all five** exist, else plays `fallback` (`arena_l1`). Dropping the files in is the whole swap: no `.tres` edit needed
+besides `is_placeholder` / `licence`. `CombatMusic.get_track_set()` is what plays, `get_requested_track_set()` what was asked for.
+Each `.ogg` needs its `.ogg.import` with `loop=true`, as in `arena_l1/`.

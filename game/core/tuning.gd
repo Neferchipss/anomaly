@@ -798,6 +798,30 @@ extends Resource
 ## Distance (m) past which a Pouncer is not heard.
 @export_range(5.0, 80.0, 1.0) var jackal_pouncer_audio_max_distance_m: float = 36.0
 
+@export_group("Scrap Kite Audio", "scrap_kite_audio_")
+## Level (dB) of the circling creak: a bed that still carries to 12 m below (#398).
+@export_range(-40.0, 0.0, 0.5) var scrap_kite_audio_circle_db: float = -9.0
+## Level (dB) of the winch ratchet: the loudest Kite tell, so the throw is heard coming.
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_tell_db: float = 0.0
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_throw_db: float = -4.0
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_impact_db: float = -2.0
+## Louder than the impact: the parried harpoon ringing the lift core.
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_clang_db: float = 2.0
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_core_break_db: float = -2.0
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_crash_db: float = 0.0
+## Crash of a Kite shot down by body damage (core intact): quieter than the core crash.
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_crash_soft_db: float = -8.0
+## Fixed per-Kite pitch spread (+/- fraction), so three Kites don't creak in unison.
+@export_range(0.0, 0.2, 0.005) var scrap_kite_audio_voice_spread: float = 0.06
+## Random pitch (+/- fraction) added on every one-shot.
+@export_range(0.0, 0.2, 0.005) var scrap_kite_audio_pitch_jitter: float = 0.04
+## Random volume (+/- dB) added on every one-shot.
+@export_range(0.0, 6.0, 0.25) var scrap_kite_audio_volume_jitter_db: float = 1.0
+## Distance (m) at which a Kite sound plays at its own level.
+@export_range(1.0, 30.0, 0.5) var scrap_kite_audio_unit_size_m: float = 8.0
+## Distance (m) past which a Kite is not heard (it flies 6-12 m up, so this is generous).
+@export_range(5.0, 120.0, 1.0) var scrap_kite_audio_max_distance_m: float = 60.0
+
 @export_group("Brute Audio", "brute_audio_")
 ## Level (dB) of the heavy presence loop (diesel idle, hydraulics, drum rattle): the Brute's bed (#413).
 @export_range(-40.0, 6.0, 0.5) var brute_audio_presence_db: float = -4.0
