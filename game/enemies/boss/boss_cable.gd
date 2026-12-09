@@ -114,6 +114,46 @@ func set_taut(on: bool) -> void:
 	_taut = on
 
 
+## Controller hook: puts the cable back to a fresh, intact, hanging state (anchor at full health).
+func reset() -> void:
+	_cut_done = false
+	_taut = false
+	_taut_amount = 0.0
+	_severed = 0
+	_struck = false
+	_flash_left = 0.0
+	_attack.disarm()
+	_tell.stop_tell()
+	_damageable.max_health = Tune.data.boss_cable_anchor_health
+	_damageable.health = _damageable.max_health
+	for child: Node in _anchor.get_children():
+		if child is CollisionShape3D:
+			(child as CollisionShape3D).set_deferred(&"disabled", false)
+	for seg: MeshInstance3D in _segments:
+		seg.visible = true
+	_anchor_mat.albedo_color = AMBER
+	_anchor_mat.emission_enabled = true
+	_enter(State.HANG)
+	_tip = _core_end()
+	_pose_chain()
+
+
+## Controller hook: the cable is done for the fight. Drops it slack without emitting `cut()`.
+func retire() -> void:
+	if _cut_done:
+		return
+	_cut_done = true
+	_taut = false
+	_attack.disarm()
+	_tell.stop_tell()
+	for child: Node in _anchor.get_children():
+		if child is CollisionShape3D:
+			(child as CollisionShape3D).set_deferred(&"disabled", true)
+	_fall_from = _points.duplicate()
+	_fall_to = _slack_pose()
+	_enter(State.FALL)
+
+
 ## Where the lower end (the core) hangs, in world space.
 func set_core_point(point: Vector3) -> void:
 	_core_point = point
