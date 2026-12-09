@@ -1,18 +1,23 @@
 // Live layer: between status.json rebuilds (a workflow, plus up to 10 min of GitHub Pages caching), the page asks
-// GitHub's public API every 30 s for the issues and the heartbeat comments and recomputes the board columns and each
+// GitHub's public API every 3 min (only while the tab is visible) for the issues and the heartbeat comments and recomputes the board columns and each
 // worker's state with the same rules as scripts/build-status.mjs. Conditional requests (ETag) that come back
 // "304 Not Modified" don't count against the 60-per-hour anonymous limit; when the limit runs low it backs off and
 // the page simply shows status.json. Workers that send heartbeats but aren't in the roster yet still appear.
-const LIVE = { etags: {}, bodies: {}, every: 30_000, until: 0, at: null };
+const LIVE = { etags: {}, bodies: {}, every: 180_000, until: 0, paused: 0, at: null, requests: 0, hb: null };
 const OFFLINE_AFTER_MIN = 20, STALE_MIN = 90;
 
 async function ghGet(path) {
   const url = `https://api.github.com/repos/${LIVE.repo}${path}`;
   const headers = { Accept: 'application/vnd.github+json' };
   if (LIVE.etags[url]) headers['If-None-Match'] = LIVE.etags[url];
-  const r = await fetch(url, { headers, cache: 'no-store' });
+  LIVE.requests++;
+  const r = await fetch(url, { headers, cache: 'no-cache' }); // no-cache revalidates, so our If-None-Match gets its 304
   const left = Number(r.headers.get('x-ratelimit-remaining'));
   if (r.status === 304) return LIVE.bodies[url];
+  if ((r.status === 403 || r.status === 429) && left === 0) { // rate-limited: stop until the reset and say so
+    LIVE.paused = Number(r.headers.get('x-ratelimit-reset')) * 1000 || Date.now() + 3_600_000;
+    throw Object.assign(new Error('GitHub rate limit'), { limited: true });
+  }
   if (!r.ok) throw Object.assign(new Error(`GitHub ${r.status}`), { reset: Number(r.headers.get('x-ratelimit-reset')) * 1000 });
   if (Number.isFinite(left) && left < 8) LIVE.until = Number(r.headers.get('x-ratelimit-reset')) * 1000; // save the rest for later
   LIVE.etags[url] = r.headers.get('etag');
@@ -25,12 +30,22 @@ const KIND = (model) => (/claude|opus|sonnet|haiku/i.test(model || '') ? 'claude
 
 // returns a copy of the status.json data with the live parts replaced; the input is never modified
 async function withLive(base) {
-  if (!base || base.demo || !base.repo || Date.now() < LIVE.until) return base;
+  if (!base || base.demo || !base.repo || Date.now() < LIVE.until || Date.now() < LIVE.paused) return base;
   LIVE.repo = base.repo;
   const all = (await ghGet('/issues?state=all&per_page=100&sort=updated&direction=desc')) || [];
   const issues = all.filter((i) => !i.pull_request);
   const hbIssue = issues.find((i) => i.state === 'open' && lbl(i).includes('swarm:heartbeat'));
-  const comments = hbIssue ? (await ghGet(`/issues/${hbIssue.number}/comments?per_page=100`)) || [] : [];
+  // heartbeat comments: refetched when the heartbeat issue changed, plus every ~6 min because editing a comment
+  // doesn't always bump the issue's updated_at
+  let comments = [];
+  if (hbIssue) {
+    const hb = LIVE.hb;
+    if (hb && hb.number === hbIssue.number && hb.updated === hbIssue.updated_at && Date.now() - hb.at < 360_000) comments = hb.comments;
+    else {
+      comments = (await ghGet(`/issues/${hbIssue.number}/comments?per_page=100`)) || [];
+      LIVE.hb = { number: hbIssue.number, updated: hbIssue.updated_at, at: Date.now(), comments };
+    }
+  }
   const d = structuredClone(base);
   const tasks = issues.filter((i) => !lbl(i).some((l) => l.startsWith('swarm:')));
 
