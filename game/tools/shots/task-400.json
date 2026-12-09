@@ -1,0 +1,15 @@
+{
+  "scene": "res://levels/level2/l2_a1_crusher_pit.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-400-after-topdown", "position": [0, 52, 0.5], "look_at": [0, 0, 0], "fov": 52 },
+    { "name": "task-400-after-pit-floor", "position": [0, 1.7, 11.5], "look_at": [-6, 2.6, -9], "fov": 74 },
+    { "name": "task-400-after-balcony", "position": [-9.5, 4.3, -11.5], "look_at": [8, 1.5, 6], "fov": 74 },
+    { "name": "task-400-after-beauty", "position": [9.5, 4.3, 11.5], "look_at": [-10, 6, -12], "fov": 70 },
+    { "name": "task-400-after-chute", "position": [-8.5, 1.7, 6.5], "look_at": [-15.1, 1.4, 1.6], "fov": 70 }
+  ]
+}
