@@ -11,6 +11,12 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
+func test_project_main_scene_is_the_menu() -> void:
+	var main_scene: String = str(ProjectSettings.get_setting("application/run/main_scene", ""))
+	if main_scene != "res://ui/menu/main_menu.tscn":
+		fail("application/run/main_scene must be the main menu, got '%s'" % main_scene)
+
+
 func test_main_menu_masthead_and_initial_focus() -> void:
 	var menu: Control = await _spawn_menu()
 
