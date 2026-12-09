@@ -1,20 +1,24 @@
 class_name JackalPouncerVisual
 extends JackalClawVisual
-## Greybox Pouncer on the Jackal Claw rig (same pivots, legs, mask head), with the council D-001
-## parts swap: no shoulder claw-arms, no mane, two tall upright pressure bottles on the back,
-## short forearm claws, indigo-violet armour. Silhouette: slim with two stacks.
-## The bottles are `EnemyWeakpoint`s above the body capsule, so shots reach them from any side.
+## Jackal Pouncer visual: the art lane's `jackal_pouncer.glb` (#377) under `VisualRoot`, posed
+## procedurally like the Claw. Rigid parts `body` > `head`, `arm_l`, `arm_r`, `bottle_l`, `bottle_r`,
+## plus `leg_l` / `leg_r`, pivots at the joints. Slim indigo-violet, two tall upright back bottles.
+## Each bottle mesh sits under an `EnemyWeakpoint` whose capsule hugs it, so shots reach the
+## bottles from any side. The sculpt's rest pose is the idle stance; poses are offsets from it.
 
-const ARMOUR_VIOLET := Color("#5b45a8")
-const ARMOUR_VIOLET_DARK := Color("#35296b")
-const LEG_INDIGO := Color("#241d45")
+const GLB_PATH_POUNCER := "res://art/enemies/jackal_pouncer/jackal_pouncer.glb"
+const BOTTLE_MATERIAL_NAME := "jackal_bottle"
 const BOTTLE_LEFT := &"bottle_left"
 const BOTTLE_RIGHT := &"bottle_right"
 const CORKSCREW_SPIN_RAD := 22.0
-## Height of the Claw rig's leg pivots.
-const HIP_HEIGHT_M := 0.72
+## The idle stance angles the old pose code used; the sculpt rests there, so offsets are relative.
+const REST_TORSO_PITCH_DEG := -14.0
+const REST_ARM_PITCH_DEG := -12.0
+const REST_ARM_ROLL_DEG := 12.0
 
-var _bottles: Dictionary = {} # StringName -> Node3D
+var _bottles: Dictionary = {} # StringName -> EnemyWeakpoint
+var _bottle_meshes: Dictionary = {} # StringName -> MeshInstance3D
+var _hip_height_m: float = 0.73
 var _crouching: bool = false
 var _crouch_progress: float = 0.0
 var _leaping: bool = false
@@ -37,22 +41,23 @@ func set_corkscrew() -> void:
 	_leaping = false
 
 
-## Blows the cap off one bottle and starts its pressure jet.
+## Blows the bottle off the back (its mesh hides) and starts a pressure jet where it stood.
 func burst_bottle(wp_id: StringName) -> void:
 	var bottle: Node3D = _bottles.get(wp_id) as Node3D
 	if bottle == null:
 		return
-	for part: String in ["Cap", "CapInk"]:
-		var node: Node3D = bottle.get_node_or_null(part) as Node3D
-		if node != null:
-			node.visible = false
+	var mesh: MeshInstance3D = _bottle_meshes.get(wp_id) as MeshInstance3D
+	if mesh != null:
+		mesh.visible = false
+	if bottle.get_node_or_null("Jet0") != null:
+		return
 	var jet_mat := StandardMaterial3D.new()
 	jet_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	jet_mat.albedo_color = Color("#f4efe6")
 	for i: int in 4:
-		var size: float = 0.2 + 0.09 * float(i)
+		var size: float = 0.10 + 0.05 * float(i)
 		var puff := _add_box(bottle, "Jet%d" % i, Vector3(size, size, size),
-			Vector3(0.05 * float(i % 2), 0.48 + 0.24 * float(i), 0.0),
+			Vector3(0.04 * float(i % 2), 0.25 + 0.2 * float(i), 0.0),
 			Vector3(0.6 * float(i), 0.8, 0.4), jet_mat)
 		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -60,6 +65,10 @@ func burst_bottle(wp_id: StringName) -> void:
 func update_pose(delta: float, speed_ratio: float) -> void:
 	if _rig_root == null:
 		return
+	if _hit_flash_left > 0.0:
+		_hit_flash_left = maxf(0.0, _hit_flash_left - delta)
+		if _hit_flash_left <= 0.0:
+			_set_mask_glow(MASK_GLOW_IDLE)
 	var speed: float = clampf(speed_ratio, 0.0, 1.0)
 	var arm_pitch: float = -12.0
 	var arm_roll: float = 12.0
@@ -92,20 +101,23 @@ func update_pose(delta: float, speed_ratio: float) -> void:
 		leg_pitch = stride * 34.0
 	_rig_root.position.y = height
 	# Shorten the legs by however far the hips dropped, so the feet stay on the floor.
-	var leg_scale: float = (HIP_HEIGHT_M + minf(height, 0.0)) / HIP_HEIGHT_M
-	_torso_pivot.rotation = Vector3(deg_to_rad(torso_pitch), 0.0, 0.0)
-	_head_pivot.rotation = Vector3(deg_to_rad(-torso_pitch * 0.8), 0.0, 0.0)
-	_left_arm_pivot.rotation = Vector3(deg_to_rad(arm_pitch), 0.0, deg_to_rad(-arm_roll))
-	_right_arm_pivot.rotation = Vector3(deg_to_rad(arm_pitch), 0.0, deg_to_rad(arm_roll))
+	var leg_scale: float = (_hip_height_m + minf(height, 0.0)) / _hip_height_m
+	var torso_off: float = torso_pitch - REST_TORSO_PITCH_DEG
+	var arm_pitch_off: float = arm_pitch - REST_ARM_PITCH_DEG
+	var arm_roll_off: float = arm_roll - REST_ARM_ROLL_DEG
+	_torso_pivot.rotation = Vector3(deg_to_rad(torso_off), 0.0, 0.0)
+	_head_pivot.rotation = Vector3(deg_to_rad(-torso_off * 0.8), 0.0, 0.0)
+	_left_arm_pivot.rotation = Vector3(deg_to_rad(arm_pitch_off), 0.0, deg_to_rad(-arm_roll_off))
+	_right_arm_pivot.rotation = Vector3(deg_to_rad(arm_pitch_off), 0.0, deg_to_rad(arm_roll_off))
 	var mirrored: float = leg_pitch if _crouching or _leaping or _corkscrew else -leg_pitch
 	_left_leg_pivot.rotation.x = deg_to_rad(leg_pitch)
 	_right_leg_pivot.rotation.x = deg_to_rad(mirrored)
 	for leg: Node3D in [_left_leg_pivot, _right_leg_pivot]:
 		leg.scale.y = leg_scale
-		leg.position.y = HIP_HEIGHT_M
+		leg.position.y = _hip_height_m
 	# Keep the stacks standing: undo most of the chest fold.
 	for bottle: Node3D in _bottles.values():
-		bottle.rotation.x = deg_to_rad(-torso_pitch * 0.8)
+		bottle.rotation.x = deg_to_rad(-torso_off * 0.8)
 
 
 ## The Claw's tell arcs don't exist here; the shared `ParryTell` draws the cyan.
@@ -114,119 +126,94 @@ func _update_tell_visuals() -> void:
 
 
 func _build_rig() -> void:
-	var armour := _make_comic_mat(ARMOUR_VIOLET, 0.022)
-	var armour_dark := _make_comic_mat(ARMOUR_VIOLET_DARK, 0.02)
-	var leg := _make_comic_mat(LEG_INDIGO, 0.022)
-	var skin := _make_comic_mat(SKIN_TAN, 0.018)
-	var teal := _make_comic_mat(CLAW_TEAL, 0.016)
-
 	_rig_root = Node3D.new()
 	_rig_root.name = "RigRoot"
 	add_child(_rig_root)
-	_add_box(_rig_root, "Pelvis", Vector3(0.34, 0.2, 0.28), Vector3(0.0, 0.72, 0.04), Vector3.ZERO, armour_dark)
-	_left_leg_pivot = _build_leg("LeftLeg", -0.17, leg, armour_dark, teal)
-	_right_leg_pivot = _build_leg("RightLeg", 0.17, leg, armour_dark, teal)
-	_rig_root.add_child(_left_leg_pivot)
-	_rig_root.add_child(_right_leg_pivot)
 
-	_torso_pivot = Node3D.new()
-	_torso_pivot.name = "TorsoPivot"
-	_torso_pivot.position = Vector3(0.0, 0.80, 0.02)
-	_rig_root.add_child(_torso_pivot)
-	_body_meshes.append(_add_box(_torso_pivot, "Abdomen", Vector3(0.30, 0.28, 0.24), Vector3(0.0, 0.14, -0.04), Vector3.ZERO, skin))
-	_body_meshes.append(_add_box(_torso_pivot, "ChestPlate", Vector3(0.42, 0.34, 0.32), Vector3(0.0, 0.38, -0.08), Vector3(deg_to_rad(12.0), 0.0, 0.0), armour))
-	_body_meshes.append(_add_box(_torso_pivot, "Backpack", Vector3(0.50, 0.30, 0.20), Vector3(0.0, 0.40, 0.17), Vector3.ZERO, armour_dark))
+	var model: Node3D = GLB_LOADER.new()
+	model.name = "Model"
+	model.set("glb_path", GLB_PATH_POUNCER)
+	model.set("disable_shadows", false)
+	_rig_root.add_child(model)
 
-	_head_pivot = Node3D.new()
-	_head_pivot.name = "HeadPivot"
-	_head_pivot.position = Vector3(0.0, 0.56, -0.22)
-	_torso_pivot.add_child(_head_pivot)
-	# Same jackal head as the Claw, but plain armour: on a Pouncer only the bottles are amber.
-	_body_meshes.append(_add_box(_head_pivot, "Cranium", Vector3(0.26, 0.24, 0.26), Vector3(0.0, 0.04, -0.04), Vector3.ZERO, armour))
-	_add_box(_head_pivot, "Snout", Vector3(0.16, 0.14, 0.24), Vector3(0.0, -0.01, -0.23), Vector3.ZERO, armour_dark)
-	_add_box(_head_pivot, "EarL", Vector3(0.07, 0.20, 0.07), Vector3(-0.09, 0.22, -0.02), Vector3(0.0, 0.0, deg_to_rad(14.0)), armour_dark)
-	_add_box(_head_pivot, "EarR", Vector3(0.07, 0.20, 0.07), Vector3(0.09, 0.22, -0.02), Vector3(0.0, 0.0, deg_to_rad(-14.0)), armour_dark)
+	var parts := {}
+	for part_name: String in ["body", "head", "arm_l", "arm_r", "leg_l", "leg_r", "bottle_l", "bottle_r"]:
+		var part := model.find_child(part_name, true, false) as MeshInstance3D
+		if part == null:
+			push_error("JackalPouncerVisual: %s has no part %s" % [GLB_PATH_POUNCER, part_name])
+			_rig_root.queue_free()
+			_rig_root = null
+			return
+		parts[part_name] = part
 
-	var claw_meshes: Array[MeshInstance3D] = []
-	_left_arm_pivot = _build_forearm("LeftArm", -1.0, armour, skin, teal, claw_meshes)
-	_right_arm_pivot = _build_forearm("RightArm", 1.0, armour, skin, teal, claw_meshes)
-	_torso_pivot.add_child(_left_arm_pivot)
-	_torso_pivot.add_child(_right_arm_pivot)
+	_torso_pivot = parts["body"]
+	_head_pivot = parts["head"]
+	_left_arm_pivot = parts["arm_l"]
+	_right_arm_pivot = parts["arm_r"]
+	_left_leg_pivot = parts["leg_l"]
+	_right_leg_pivot = parts["leg_r"]
+	_hip_height_m = _left_leg_pivot.position.y
+	_body_meshes.assign([parts["body"], parts["head"], parts["leg_l"], parts["leg_r"]])
+	_left_claw_meshes.assign([parts["arm_l"]])
+	_right_claw_meshes.assign([parts["arm_r"]])
 
-	_build_bottle(BOTTLE_LEFT, -0.23, armour_dark)
-	_build_bottle(BOTTLE_RIGHT, 0.23, armour_dark)
+	# Per Pouncer, so one Pouncer's bottles flash alone. Both bottles share one amber material.
+	var materials: Dictionary = {} # source Material -> ShaderMaterial
+	for part: MeshInstance3D in parts.values():
+		for i: int in part.mesh.get_surface_count():
+			var source := part.mesh.surface_get_material(i) as BaseMaterial3D
+			if source == null:
+				continue
+			if not materials.has(source):
+				materials[source] = _make_bottle_mat(source) if source.resource_name == BOTTLE_MATERIAL_NAME else _make_model_mat(source)
+			part.set_surface_override_material(i, materials[source])
+
+	_build_bottle(BOTTLE_LEFT, "BottleL", parts["bottle_l"])
+	_build_bottle(BOTTLE_RIGHT, "BottleR", parts["bottle_r"])
 
 	var tell := ParryTell.new()
 	tell.name = "ParryTell"
 	tell.position = Vector3(0.0, 0.34, -0.5)
 	tell.glint_size_m = 0.45
 	tell.light_energy = 1.0
+	var claw_meshes: Array[MeshInstance3D] = [parts["arm_l"], parts["arm_r"]]
 	tell.target_meshes = claw_meshes
 	_torso_pivot.add_child(tell)
 
 
-func _build_forearm(
-	arm_name: String,
-	side: float,
-	armour: Material,
-	skin: Material,
-	claw: Material,
-	claw_meshes: Array[MeshInstance3D],
-) -> Node3D:
-	var pivot := Node3D.new()
-	pivot.name = arm_name
-	pivot.position = Vector3(0.27 * side, 0.46, -0.06)
-	_body_meshes.append(_add_box(pivot, "UpperArm", Vector3(0.12, 0.34, 0.13), Vector3(0.03 * side, -0.16, 0.0), Vector3.ZERO, skin))
-	_body_meshes.append(_add_box(pivot, "Forearm", Vector3(0.13, 0.34, 0.14), Vector3(0.05 * side, -0.44, -0.08), Vector3(deg_to_rad(-26.0), 0.0, 0.0), armour))
-	claw_meshes.append(_add_box(pivot, "ClawOuter", Vector3(0.05, 0.28, 0.09), Vector3(0.09 * side, -0.70, -0.20), Vector3(deg_to_rad(-34.0), 0.0, 0.0), claw))
-	claw_meshes.append(_add_box(pivot, "ClawInner", Vector3(0.05, 0.28, 0.09), Vector3(0.01 * side, -0.70, -0.20), Vector3(deg_to_rad(-34.0), 0.0, 0.0), claw))
-	return pivot
+## The glb's amber `jackal_bottle` material: comic shader, ink hull, glows on a hit.
+func _make_bottle_mat(source: BaseMaterial3D) -> ShaderMaterial:
+	var mat: ShaderMaterial = _make_model_mat(source)
+	mat.set_shader_parameter(&"emissive_enabled", true)
+	mat.set_shader_parameter(&"emissive_color", WEAKPOINT_AMBER)
+	mat.set_shader_parameter(&"emissive_energy", MASK_GLOW_IDLE)
+	mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+	_mat_mask_amber = mat
+	return mat
 
 
-func _build_bottle(wp_id: StringName, x: float, strap: Material) -> void:
+## An `EnemyWeakpoint` on the bottle mesh: the mesh moves under it, a capsule wraps the bottle.
+func _build_bottle(wp_id: StringName, wp_name: String, mesh: MeshInstance3D) -> void:
 	var wp := EnemyWeakpoint.new()
-	wp.name = "BottleL" if wp_id == BOTTLE_LEFT else "BottleR"
+	wp.name = wp_name
 	wp.weakpoint_id = wp_id
-	wp.position = Vector3(x, 0.50, 0.30)
+	wp.apply_amber_material = false # the glb's own amber paint is the look
 	wp.collision_layer = 4
 	wp.collision_mask = 0
-
-	var ink := StandardMaterial3D.new()
-	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ink.cull_mode = BaseMaterial3D.CULL_FRONT
-	ink.albedo_color = INK_COLOR
-	var amber_meshes: Array[MeshInstance3D] = [
-		_add_cylinder(wp, "Tank", 0.13, 0.70, 0.35, null),
-		_add_cylinder(wp, "Cap", 0.08, 0.14, 0.77, null),
-	]
-	wp.visual_meshes = amber_meshes
-	_add_cylinder(wp, "TankInk", 0.155, 0.75, 0.35, ink)
-	_add_cylinder(wp, "CapInk", 0.105, 0.19, 0.77, ink)
-	_add_cylinder(wp, "StrapLow", 0.16, 0.08, 0.12, strap)
-	_add_cylinder(wp, "StrapHigh", 0.16, 0.08, 0.52, strap)
-
-	var shape := CollisionShape3D.new()
+	wp.position = mesh.position
+	var bounds: AABB = mesh.get_aabb()
+	var radius: float = maxf(bounds.size.x, bounds.size.z) * 0.5 + 0.04
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.17
-	capsule.height = 0.9
+	capsule.radius = radius
+	capsule.height = bounds.size.y + 0.04
+	var shape := CollisionShape3D.new()
 	shape.shape = capsule
-	shape.position.y = 0.42
+	shape.position = bounds.get_center()
 	wp.add_child(shape)
-	_torso_pivot.add_child(wp)
+	var parent: Node = mesh.get_parent()
+	parent.add_child(wp)
+	mesh.reparent(wp, false)
+	mesh.position = Vector3.ZERO
+	wp.visual_meshes = [mesh]
 	_bottles[wp_id] = wp
-
-
-func _add_cylinder(parent: Node3D, mesh_name: String, radius: float, height: float, y: float, mat: Material) -> MeshInstance3D:
-	var inst := MeshInstance3D.new()
-	inst.name = mesh_name
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = height
-	mesh.radial_segments = 12
-	mesh.rings = 1
-	inst.mesh = mesh
-	inst.material_override = mat
-	inst.position.y = y
-	parent.add_child(inst)
-	return inst
+	_bottle_meshes[wp_id] = mesh
