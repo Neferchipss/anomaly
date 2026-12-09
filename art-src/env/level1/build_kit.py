@@ -47,6 +47,7 @@ def make_materials():
     return mats
 
 
+bpy.ops.wm.read_factory_settings(use_empty=True)   # same result whatever file Blender was started with
 MATS = make_materials()
 PIECES = {}
 
@@ -143,7 +144,7 @@ def wall_panel(name, height, cracked):
 def pump_head():
     p = new_piece("pump_head_broken")
     box(p, (1.7, 1.7, 0.22), (0, 0, 0.11), "concrete_stained", 0.05)
-    cyl(p, 0.62, 0.55, (0, 0, 0.5), "iron_dark", 0.04, verts=12)           # volute casing
+    cyl(p, 0.62, 0.55, (0, 0, 0.5), "rust_dull", 0.04, verts=12)           # volute casing
     cyl(p, 0.45, 0.10, (0, 0, 0.82), "rust_dull", 0.03, verts=12)          # top cover plate
     for a in range(6):                                                       # bolts
         ang = a * math.pi / 3
@@ -155,6 +156,14 @@ def pump_head():
     limb(p, (0.6, 0.0, 1.0), (1.35, 0.15, 0.35), 0.07, 0.07, "rust_dull")   # snapped drive shaft on the floor
     cyl(p, 0.2, 0.3, (-0.55, -0.45, 0.37), "rust_dull", 0.02, rot=(0.0, 1.2, 0.3), verts=8)  # fallen cap
     rock(p, (0.9, 0.7, 0.14), (0.5, 0.4, 0.25), "sand_drift", 11)         # drift against it
+    hub = Vector((-0.35, 0.82, 0.95))                                        # drive wheel, one spoke gone
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.68, minor_radius=0.09, major_segments=14, minor_segments=5,
+                                     location=hub, rotation=(math.pi / 2, 0, 0))
+    finish(bpy.context.active_object, p, "iron_dark", 0)
+    for a in range(5):
+        ang = a * math.pi / 3 + 0.4
+        limb(p, hub, hub + Vector((math.cos(ang) * 0.66, 0, math.sin(ang) * 0.66)), 0.05, 0.05, "concrete_bleached", verts=5)
+    cyl(p, 0.14, 0.5, (-0.35, 0.65, 0.95), "iron_dark", 0.02, rot=(math.pi / 2, 0, 0), verts=8)
 
 
 # ---------------------------------------------------------------- pipes
@@ -195,9 +204,9 @@ def sluice_gate():
     for sx in (-W / 2, W / 2):
         box(p, (0.26, 0.4, H), (sx, 0, H / 2), "iron_dark", 0.04)           # guide posts
     box(p, (W + 0.26, 0.4, 0.3), (0, 0, H + 0.15), "iron_dark", 0.04)        # top beam
-    box(p, (W - 0.2, 0.14, 1.9), (0, 0, 1.0 + 1.9 / 2 - 0.05), "concrete_bleached", 0.04)  # plate stuck half up
+    box(p, (W - 0.2, 0.14, 1.9), (0, 0, 1.0 + 1.9 / 2 - 0.05), "rust_dull", 0.04)  # plate stuck half up
     for z in (0.65, 1.3, 1.95, 2.6):                                          # plate ribs
-        box(p, (W - 0.2, 0.2, 0.08), (0, 0.1, z + 0.15), "rust_dull", 0.015)
+        box(p, (W - 0.2, 0.2, 0.08), (0, 0.1, z + 0.15), "iron_dark", 0.015)
     cyl(p, 0.06, 1.5, (0, 0, H + 0.9), "iron_dark", 0.0, verts=6)            # lifting stem
     # handwheel
     bpy.ops.mesh.primitive_torus_add(major_radius=0.33, minor_radius=0.045, major_segments=14, minor_segments=5,
@@ -206,6 +215,8 @@ def sluice_gate():
     for a in range(3):
         ang = a * math.pi / 3
         limb(p, (math.cos(ang) * 0.3, math.sin(ang) * 0.3, H + 1.5), (-math.cos(ang) * 0.3, -math.sin(ang) * 0.3, H + 1.5), 0.03, 0.03, "rust_dull", verts=5)
+    for sx in (-1, 1):                                                        # X brace
+        limb(p, (sx * 1.1, 0.12, 1.05), (-sx * 1.1, 0.12, 2.7), 0.06, 0.06, "iron_dark", verts=4)
     # waterline stain on the plate
     box(p, (W - 0.2, 0.16, 0.14), (0, 0.01, 1.7), "waterline_crust", 0.015)
 
@@ -249,8 +260,119 @@ def dead_tree(name, seed, height):
     box(p, (1.3, 1.1, 0.14), (0, 0, 0.07), "concrete_stained", 0.04, rot=(0.05, 0.05, rnd.uniform(0, 1)))
 
 
+# ---------------------------------------------------------------- cover shells
+# Each shell envelops a greybox collision box (dimensions below are the collision's, x / length / height)
+# by 2 cm, so what you see is what you hit. The gaps between blocks show the CSG box as dark mortar.
+SKIN = 0.02
+
+
+def course(p, w, length, z0, h, n, mat, shift=0.0, grow=SKIN, gap=0.035):
+    """One masonry course: n blocks along the length, uneven joints."""
+    total = length + 2 * grow
+    cuts = [-total / 2]
+    for i in range(1, n):
+        cuts.append(-total / 2 + total * i / n + shift)
+    cuts.append(total / 2)
+    for a, b in zip(cuts, cuts[1:]):
+        box(p, (w + 2 * grow, b - a - gap, h - gap), (0, (a + b) / 2, z0 + h / 2), mat, 0.035)
+
+
+def pier_masonry():
+    p = new_piece("cover_pier_masonry")
+    h = 2.05 / 4
+    for i, (n, mat) in enumerate([(2, "concrete_stained"), (3, "concrete_stained"),
+                                  (2, "rubble_tan"), (3, "concrete_bleached")]):
+        course(p, 1.6, 2.6, i * h, h, n, mat, shift=0.14 if i % 2 else -0.1)
+    course(p, 1.8, 2.8, 2.05, 0.173, 2, "concrete_bleached", shift=0.35, grow=0.012, gap=0.03)
+    box(p, (1.67, 2.67, 0.07), (0, 0, 2 * h), "waterline_crust", 0.015)      # old water level
+    for sx in (-0.835, 0.835):                                                # tie plates
+        for y in (-0.8, 0.8):
+            box(p, (0.03, 0.22, 0.22), (sx, y, 1.52), "iron_dark", 0.008)
+
+
+def pier_housing():
+    p = new_piece("cover_pier_housing")
+    course(p, 1.6, 2.6, 0.0, 0.5, 3, "concrete_stained", shift=0.1)
+    box(p, (1.62, 2.62, 1.55), (0, 0, 0.5 + 1.55 / 2), "rust_dull", 0.05)     # iron pump housing
+    for sx in (-0.82, 0.82):
+        for y in (-1.22, -0.42, 0.42, 1.22):                                  # stiffener ribs
+            box(p, (0.05, 0.11, 1.5), (sx, y, 1.27), "iron_dark", 0.012)
+        cyl(p, 0.34, 0.07, (sx, 0, 1.25), "iron_dark", 0.015, rot=(0, math.pi / 2, 0), verts=12)
+        cyl(p, 0.13, 0.12, (sx, 0, 1.25), "concrete_bleached", 0.01, rot=(0, math.pi / 2, 0), verts=8)
+    for sy in (-1.32, 1.32):                                                  # end hatches
+        box(p, (0.9, 0.04, 0.9), (0, sy, 1.25), "iron_dark", 0.012)
+        box(p, (0.5, 0.07, 0.07), (0, sy, 1.25), "concrete_bleached", 0.012)
+    box(p, (1.67, 2.67, 0.07), (0, 0, 1.02), "waterline_crust", 0.015)
+    course(p, 1.8, 2.8, 2.05, 0.173, 2, "concrete_bleached", shift=-0.3, grow=0.012, gap=0.03)
+
+
+def trough():
+    p = new_piece("cover_trough")
+    course(p, 0.9, 2.6, 0.0, 0.42, 3, "concrete_stained", shift=0.12)
+    course(p, 0.9, 2.6, 0.42, 0.47, 2, "rubble_tan", shift=-0.18)
+    course(p, 0.94, 2.62, 0.89, 0.2405, 3, "concrete_bleached", shift=0.1, grow=0.012, gap=0.045)
+    box(p, (0.97, 2.67, 0.055), (0, 0, 0.66), "waterline_crust", 0.012)
+    for y in (-0.85, 0.85):                                                   # rusty straps
+        box(p, (0.99, 0.12, 0.9), (0, y, 0.45), "rust_dull", 0.015)
+
+
+# ---------------------------------------------------------------- wall ledge, pump shelf
+def wall_ledge():
+    """A broken stone string course, 2.8 m, sits on the wall face (back at y=0)."""
+    p = new_piece("wall_ledge")
+    for x, w, dz in ((-0.95, 0.88, 0.0), (0.02, 1.0, -0.03), (0.97, 0.84, 0.0)):
+        box(p, (w, 0.36, 0.24), (x, 0.18, 0.12 + dz), "concrete_bleached", 0.05)
+    for x in (-1.05, 0.0, 1.05):
+        box(p, (0.24, 0.24, 0.26), (x, 0.12, -0.12), "concrete_stained", 0.05)
+
+
+def pump_shelf():
+    p = new_piece("pump_shelf")
+    box(p, (2.7, 2.0, 0.3), (0, 1.0, -0.15), "concrete_stained", 0.06)
+    box(p, (2.8, 0.14, 0.12), (0, 2.0, -0.05), "iron_dark", 0.02)
+    for x in (-1.05, 1.05):
+        limb(p, (x, 0.05, -1.5), (x, 1.7, -0.3), 0.11, 0.11, "iron_dark", verts=6)
+        box(p, (0.3, 0.1, 1.5), (x, 0.05, -1.0), "iron_dark", 0.02)
+
+
+# ---------------------------------------------------------------- floor dressing
+def floor_scatter(name, seed):
+    """Walk-over litter, nothing taller than 7 cm: lifted mud plates, pebbles, scrap."""
+    p = new_piece(name)
+    rnd = random.Random(seed)
+    for i in range(7):                                                        # curled mud plates
+        s = rnd.uniform(0.22, 0.5)
+        loc = (rnd.uniform(-1.4, 1.4), rnd.uniform(-1.4, 1.4), 0.018)
+        cyl(p, s / 2, 0.036, loc, "rubble_tan" if i % 3 else "sand_drift", 0.0,
+            rot=(rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), rnd.uniform(0, 6.28)), verts=5)
+    for i in range(10):
+        s = rnd.uniform(0.07, 0.16)
+        loc = (rnd.uniform(-1.6, 1.6), rnd.uniform(-1.6, 1.6), s * 0.18)
+        rock(p, loc, (s, s * 1.2, s * 0.45), rnd.choice(["concrete_stained", "concrete_bleached"]), seed * 97 + i)
+    box(p, (0.8, 0.045, 0.03), (rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), 0.03), "rust_dull", 0.0,
+        rot=(0, 0, rnd.uniform(0, 3.1)))
+
+
+def drain_grate():
+    p = new_piece("drain_grate")
+    box(p, (1.5, 1.5, 0.012), (0, 0, 0.012), "iron_dark", 0.0)
+    for x in (-0.54, -0.27, 0.0, 0.27, 0.54):
+        box(p, (0.09, 1.36, 0.022), (x, 0, 0.028), "rust_dull", 0.006)
+    for sx in (-0.74, 0.74):
+        box(p, (0.16, 1.64, 0.045), (sx, 0, 0.022), "concrete_stained", 0.01)
+        box(p, (1.34, 0.16, 0.045), (0, sx, 0.022), "concrete_stained", 0.01)
+
+
 # ---------------------------------------------------------------- build + export
 def build():
+    pier_masonry()
+    pier_housing()
+    trough()
+    wall_ledge()
+    pump_shelf()
+    floor_scatter("floor_scatter_a", 4)
+    floor_scatter("floor_scatter_b", 21)
+    drain_grate()
     wall_panel("wall_panel_a", 5.0, False)
     wall_panel("wall_panel_cracked", 5.0, True)
     pump_head()
