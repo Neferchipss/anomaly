@@ -13,7 +13,7 @@ D-001 lists the Herald as an AI-made design, so there is no team sculpt: the mod
 | Our Herald design | [herald.md](herald.md) · `design/DESIGN.md` → Enemies | 3.5 m, 1.9 m stilts with backward knee, 0.7 m torso hunched forward, crown 1.2 m across, only horn mouths amber |
 
 ## What makes it good (targets)
-- **Silhouette at 30 m:** a thin double-stilt base, a wide bone-white box of robe, a ring of horns on top. At 1080p / 68° it is about 93 px tall and the crown about 30 px wide.
+- **Silhouette at 30 m:** a thin double-stilt base, a bone-white robe that is narrow at the shoulders and flares to a ragged hem, a dark hood with a pale mask pushed forward of the shoulders (hunched), a ring of horns on top. Knee pistons (fat rust cylinder + steel rod) sit in front of each bent leg. At 1080p / 68° it is about 93 px tall and the crown about 30 px wide.
 - **One bright spot:** the amber is the inside and lip of the horns only. Everything else is bone, near-black and rust.
 - **Mismatched crown:** five horns of different length and mouth size (0.33–0.47 m across) pointing forward, both sides and back.
 
@@ -22,5 +22,10 @@ Robe and panels are broad planes with a painted hem and strap bands; the comic s
 
 ## Checklist
 - [x] Part list: `body`, `stilt_l`, `stilt_r`, `horn_crown`, `horn_crown_broken` (hidden by default), `tarp_l`, `tarp_r`, `tarp_front`, `tarp_back`
-- [x] 13,884 tris shown (budget 10k–18k), 1 × 2K set, 3.52 m tall, feet at z = 0
+- [x] Figure pass (#455): hooded head + bone mask with eye slits, torn shoulder mantle (hump), robe and four `tarp_*` panels curved with ragged hems, knee pistons. Same parts and pivots
+- [x] 15,752 tris shown (budget 10k–18k; was 13,884), 1 × 2K set, 3.52 m tall, feet at z = 0
 - [x] No cyan, rage red or acid green; amber only on the crown
+
+## Gotchas
+- `build_herald.py` execs the Claw's old builders from `art-src/enemies/jackal_pouncer/claw_builders_legacy.py` (they left `jackal_claw/` in #438).
+- A lofted robe cannot raise its hem ring for a ragged edge (the rings fold); drop alternate columns of the last ring instead.
