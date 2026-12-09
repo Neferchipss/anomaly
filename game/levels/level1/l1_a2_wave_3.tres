@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ArenaWave" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://levels/arena/arena_wave.gd" id="1_wave"]
+[ext_resource type="Script" path="res://levels/arena/arena_wave_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://enemies/jackal_claw/jackal_claw.tscn" id="3_jackal_claw"]
+
+[sub_resource type="Resource" id="spawn_wave3_breach_pack"]
+script = ExtResource("2_spawn")
+enemy_scene = ExtResource("3_jackal_claw")
+count = 7
+spawn_marker_names = Array[StringName]([&"claw_north_breach_center", &"claw_north_breach_west", &"claw_north_breach_east"])
+
+[resource]
+script = ExtResource("1_wave")
+spawns = Array[Resource]([SubResource("spawn_wave3_breach_pack")])
+advance_ratio_override = -1.0
