@@ -4,7 +4,7 @@
 [ext_resource type="Material" path="res://art/env/kit_base08/b08_trim.tres" id="2_mat"]
 
 [sub_resource type="BoxShape3D" id="Box_1"]
-size = Vector3(0.01, 1.0925, 0.7376)
+size = Vector3(0.7376, 0.01, 1.0925)
 
 [node name="b08_floor_0p625x0p875x0p125_b" type="StaticBody3D"]
 
@@ -14,5 +14,5 @@ size = Vector3(0.01, 1.0925, 0.7376)
 material_override = ExtResource("2_mat")
 
 [node name="Col1" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5462, -0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, -0)
 shape = SubResource("Box_1")

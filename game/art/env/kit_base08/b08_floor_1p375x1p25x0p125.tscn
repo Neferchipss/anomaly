@@ -4,7 +4,7 @@
 [ext_resource type="Material" path="res://art/env/kit_base08/b08_trim.tres" id="2_mat"]
 
 [sub_resource type="BoxShape3D" id="Box_1"]
-size = Vector3(1.28, 0.1028, 1.28)
+size = Vector3(1.8102, 0.1028, 1.6042)
 
 [node name="b08_floor_1p375x1p25x0p125" type="StaticBody3D"]
 

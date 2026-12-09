@@ -14,7 +14,7 @@ import traceback
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -128,11 +128,14 @@ def budget(d):
     return 6000
 
 
-def piece_mesh(obj, name):
+def piece_mesh(obj, name, local_frame=False):
     me = obj.data.copy()
-    me.transform(obj.matrix_world)
+    # Wall and floor panels (named from the object's local box) are built in that local frame, scale only, so a wall
+    # stays standing and a floor flat whatever angle the artists rotated that copy to in the source scene. Every
+    # other piece keeps its placed orientation (the gate arch, bunkers and stairs are modelled rotated).
+    me.transform(Matrix.Diagonal(obj.matrix_world.to_scale()).to_4x4() if local_frame else obj.matrix_world)
     me.update()
-    new = bpy.data.objects.new(name, me)
+    new =bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(new)
     xs = [v.co.x for v in me.vertices]
     ys = [v.co.y for v in me.vertices]
@@ -334,7 +337,7 @@ def main():
     for c, name in zip(clusters, names):
         rep = c["rep"]
         d = c["dims"]
-        obj = piece_mesh(rep, name)
+        obj = piece_mesh(rep, name, rep.name not in HERO and name.split('_')[1] in ('wall', 'floor'))
         before = tris(obj.data)
         decimate(obj, budget(d))
         me = obj.data

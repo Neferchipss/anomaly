@@ -16,28 +16,28 @@ Every piece is the artists' geometry, deduplicated, rebased to its origin and de
 
 | piece | size (grid) | tris | src tris | copies in source | collision | material |
 |---|---|---|---|---|---|---|
-| `b08_floor_1p375x1p25x0p125` | 1 x 1 x 0.08 | 1001 | 1001 | 2 | box | slate |
+| `b08_floor_1p375x1p25x0p125` | 1.41 x 1.25 x 0.08 | 1001 | 1001 | 2 | box | slate |
 | `b08_bunker_hub_cone` | 2.24 x 2.24 x 2.85 | 496 | 496 | 4 | boxes x16 | orange |
 | `b08_bunker_wall_slope` | 3 x 1.24 x 2.85 | 510 | 510 | 4 | boxes x21 | slate |
 | `b08_bunker_corner_slope` | 2 x 2 x 2.85 | 620 | 620 | 3 | boxes x18 | orange |
 | `b08_stair_block_tall` | 3.6 x 1.02 x 2.41 | 5820 | 9220 | 1 | trimesh | slate |
 | `b08_floor_1x1x0p125` | 1 x 1 x 0.08 | 969 | 2094 | 13 | box | slate |
-| `b08_floor_0p5x1x0p125` | 1 x 0.5 x 0.08 | 970 | 1462 | 1 | box | slate |
+| `b08_floor_0p5x1x0p125` | 0.5 x 1 x 0.08 | 970 | 1462 | 1 | box | slate |
 | `b08_floor_0p375x1x0p125` | 0.4 x 1 x 0.08 | 970 | 1462 | 1 | box | slate |
-| `b08_wall_0p125x0p625x1_a` | 0.06 x 0.99 x 0.59 | 806 | 806 | 7 | box | slate |
-| `b08_wall_0p125x0p625x1_b` | 0.06 x 0.97 x 0.59 | 806 | 806 | 3 | box | slate |
-| `b08_wall_1x0p125x1_a` | 1 x 1 x 0.07 | 970 | 1960 | 1 | box | slate |
-| `b08_wall_0p5x0p125x0p5_a` | 0.5 x 0.5 x 0.09 | 544 | 544 | 1 | box | slate |
-| `b08_wall_1x0p125x1_b` | 1 x 1 x 0.07 | 880 | 880 | 1 | box | slate |
-| `b08_wall_0p5x0p125x1_a` | 1 x 0.5 x 0.07 | 970 | 1334 | 4 | box | slate |
-| `b08_wall_1x0p125x1_c` | 1 x 1 x 0.07 | 972 | 972 | 1 | box | slate |
-| `b08_wall_0p5x0p125x0p5_b` | 0.5 x 0.5 x 0.08 | 736 | 736 | 1 | box | slate |
-| `b08_wall_1x0p125x1_d` | 1 x 1 x 0.08 | 969 | 2094 | 1 | box | slate |
-| `b08_wall_1x0p125x1_e` | 1 x 1 x 0.08 | 797 | 1408 | 10 | box | slate |
-| `b08_wall_0p5x0p125x1_b` | 1 x 0.5 x 0.08 | 970 | 1462 | 1 | box | slate |
-| `b08_wall_1x0p125x1_f` | 1 x 1 x 0.08 | 751 | 1006 | 1 | box | slate |
-| `b08_wall_1x0p125x1_g` | 1 x 1 x 0.08 | 786 | 1001 | 1 | box | slate |
-| `b08_floor_1x0p625x0p125_a` | 0.06 x 1 x 0.59 | 806 | 806 | 1 | box | slate |
+| `b08_wall_0p125x0p625x1_a` | 0.06 x 0.59 x 0.99 | 806 | 806 | 7 | box | slate |
+| `b08_wall_0p125x0p625x1_b` | 0.06 x 0.59 x 0.97 | 806 | 806 | 3 | box | slate |
+| `b08_wall_1x0p125x1_a` | 1 x 0.07 x 1 | 970 | 1960 | 1 | box | slate |
+| `b08_wall_0p5x0p125x0p5_a` | 0.5 x 0.09 x 0.5 | 544 | 544 | 1 | box | slate |
+| `b08_wall_1x0p125x1_b` | 1 x 0.07 x 1 | 880 | 880 | 1 | box | slate |
+| `b08_wall_0p5x0p125x1_a` | 0.5 x 0.07 x 1 | 970 | 1334 | 4 | box | slate |
+| `b08_wall_1x0p125x1_c` | 1 x 0.07 x 1 | 972 | 972 | 1 | box | slate |
+| `b08_wall_0p5x0p125x0p5_b` | 0.5 x 0.08 x 0.5 | 736 | 736 | 1 | box | slate |
+| `b08_wall_1x0p125x1_d` | 1 x 0.08 x 1 | 969 | 2094 | 1 | box | slate |
+| `b08_wall_1x0p125x1_e` | 1 x 0.08 x 1 | 796 | 1408 | 10 | box | slate |
+| `b08_wall_0p5x0p125x1_b` | 0.5 x 0.08 x 1 | 970 | 1462 | 1 | box | slate |
+| `b08_wall_1x0p125x1_f` | 1 x 0.08 x 1 | 751 | 1006 | 1 | box | slate |
+| `b08_wall_1x0p125x1_g` | 1 x 0.08 x 1 | 786 | 1001 | 1 | box | slate |
+| `b08_floor_1x0p625x0p125_a` | 1 x 0.59 x 0.06 | 806 | 806 | 1 | box | slate |
 | `b08_block_0p625x0p125x0p25` | 0.2 x 0.65 x 0.05 | 284 | 284 | 1 | box | slate |
 | `b08_block_0p5x0p125x0p375` | 0.35 x 0.51 x 0.02 | 209 | 209 | 1 | box | slate |
 | `b08_pylon_post` | 0.12 x 0.12 x 0.39 | 1455 | 2919 | 1 | box | orange |
@@ -57,7 +57,7 @@ Every piece is the artists' geometry, deduplicated, rebased to its origin and de
 | `b08_window_frame_wide` | 0.49 x 2.5 x 1.25 | 2426 | 2426 | 1 | boxes x16 | slate |
 | `b08_block_2p375x1p125x0p375` | 0.38 x 2.39 x 1.19 | 240 | 240 | 1 | box | slate |
 | `b08_block_2p5x0p875x0p25` | 0.21 x 2.5 x 0.92 | 2600 | 2600 | 1 | box | slate |
-| `b08_wall_1x0p125x1_h` | 1 x 1 x 0 | 2 | 2 | 2 | box | slate |
+| `b08_wall_1x0p125x1_h` | 1 x 0 x 1 | 2 | 2 | 2 | box | slate |
 | `b08_wall_beam_5m` | 1.19 x 4 x 0.64 | 1780 | 1780 | 3 | boxes x19 | slate |
 | `b08_block_0p5x0p625x1` | 1 x 0.53 x 0.64 | 64 | 64 | 9 | boxes x19 | slate |
 | `b08_duct_1x0p625x0p5` | 0.53 x 1 x 0.64 | 64 | 64 | 4 | boxes x19 | slate |
@@ -70,13 +70,13 @@ Every piece is the artists' geometry, deduplicated, rebased to its origin and de
 | `b08_stair_block_wide` | 3.6 x 1.02 x 2.41 | 5820 | 9222 | 1 | trimesh | slate |
 | `b08_stair_block_wide_b` | 3.6 x 1.02 x 2.41 | 5820 | 9222 | 1 | trimesh | slate |
 | `b08_bunker_gate_wall` | 2.31 x 3 x 2.85 | 5710 | 6892 | 1 | boxes x17 | orange |
-| `b08_floor_0p75x1x0p125` | 0.05 x 0.77 x 1.04 | 732 | 1184 | 1 | box | slate |
+| `b08_floor_0p75x1x0p125` | 0.77 x 1.04 x 0.05 | 741 | 1184 | 1 | box | slate |
 | `b08_duct_1x0p625x0p125_a` | 0.18 x 1 x 0.62 | 123 | 123 | 6 | convex | slate |
 | `b08_duct_1x0p625x0p125_b` | 0.18 x 1 x 0.62 | 108 | 108 | 8 | convex | slate |
-| `b08_floor_1x0p625x0p125_b` | 0.05 x 1 x 0.62 | 98 | 98 | 1 | box | slate |
+| `b08_floor_1x0p625x0p125_b` | 1 x 0.62 x 0.05 | 98 | 98 | 1 | box | slate |
 | `b08_block_0p125x0p625x0p125` | 0.18 x 0.18 x 0.63 | 52 | 52 | 6 | convex | slate |
 | `b08_trim_plate_0p875x0p375x0p125` | 0.1 x 0.86 x 0.39 | 970 | 5538 | 1 | box | slate |
-| `b08_floor_0p75x0p375x0p125` | 0.1 x 0.76 x 0.4 | 774 | 2120 | 2 | box | slate |
+| `b08_floor_0p75x0p375x0p125` | 0.76 x 0.4 x 0.1 | 772 | 2120 | 2 | box | slate |
 | `b08_greeble_0p125x0p375x0p125_a` | 0.17 x 0.17 x 0.39 | 1455 | 4588 | 1 | convex | slate |
 | `b08_greeble_0p25x0p375x0p25` | 0.21 x 0.2 x 0.39 | 1455 | 4544 | 1 | convex | slate |
 | `b08_greeble_0p125x0p375x0p125_b` | 0.1 x 0.05 x 0.39 | 1455 | 1814 | 1 | box | slate |
@@ -91,13 +91,13 @@ Every piece is the artists' geometry, deduplicated, rebased to its origin and de
 | `b08_catwalk_rail_2m_b` | 0.11 x 1.93 x 0.41 | 5820 | 15316 | 1 | box | slate |
 | `b08_block_0p25x0p125x0p5` | 0.5 x 0.25 x 0.06 | 12 | 12 | 1 | box | slate |
 | `b08_block_0p5x0p125x0p25` | 0.25 x 0.5 x 0.06 | 12 | 12 | 1 | box | slate |
-| `b08_wall_0p5x0p125x0p5_c` | 0.5 x 0.5 x 0.06 | 12 | 12 | 2 | box | slate |
+| `b08_wall_0p5x0p125x0p5_c` | 0.5 x 0.06 x 0.5 | 12 | 12 | 2 | box | slate |
 | `b08_greeble_0p25x0p125x0p25_a` | 0.25 x 0.25 x 0.06 | 12 | 12 | 1 | box | slate |
-| `b08_wall_0p75x0p125x0p75` | 0.75 x 0.75 x 0.06 | 12 | 12 | 1 | box | slate |
-| `b08_wall_1x0p125x0p5` | 0.5 x 1 x 0.06 | 12 | 12 | 1 | box | slate |
+| `b08_wall_0p75x0p125x0p75` | 0.75 x 0.06 x 0.75 | 12 | 12 | 1 | box | slate |
+| `b08_wall_1x0p125x0p5` | 1 x 0.06 x 0.5 | 12 | 12 | 1 | box | slate |
 | `b08_block_0p375x3x2p125` | 2.1 x 0.34 x 2.97 | 306 | 306 | 2 | boxes x24 | slate |
 | `b08_block_3x2p625x1p25` | 1.24 x 3 x 2.57 | 292 | 292 | 1 | boxes x21 | slate |
-| `b08_wall_3x0p125x0p75` | 0.77 x 3 x 0 | 2 | 2 | 1 | box | slate |
+| `b08_wall_3x0p125x0p75` | 3 x 0 x 0.77 | 2 | 2 | 1 | box | slate |
 | `b08_greeble_chip_0p125x0p125x0p125_a` | 0 x 0.12 x 0 | 2 | 2 | 3 | none | slate |
 | `b08_greeble_chip_0p125x0p125x0p125_b` | 0 x 0 x 0.1 | 2 | 2 | 1 | none | slate |
 | `b08_platform_deck` | 4 x 4 x 0.08 | 5820 | 24914 | 1 | trimesh | slate |
@@ -131,7 +131,7 @@ Every piece is the artists' geometry, deduplicated, rebased to its origin and de
 | `b08_greeble_0p125x0p25x0p125_b` | 0.18 x 0.16 x 0.25 | 14 | 14 | 6 | convex | slate |
 | `b08_greeble_0p125x0p25x0p25_a` | 0.26 x 0.16 x 0.28 | 10 | 10 | 6 | convex | slate |
 | `b08_greeble_0p125x0p125x0p125_b` | 0.02 x 0.16 x 0.03 | 20 | 20 | 6 | box | slate |
-| `b08_floor_0p625x0p875x0p125_a` | 0.01 x 0.59 x 0.85 | 10 | 10 | 2 | box | slate |
+| `b08_floor_0p625x0p875x0p125_a` | 0.59 x 0.85 x 0.01 | 10 | 10 | 2 | box | slate |
 | `b08_block_1p5x2p625x1p25` | 1.23 x 1.5 x 2.57 | 73 | 73 | 2 | boxes x21 | slate |
 | `b08_trim_plate_1p375x0p125x0p125` | 0.01 x 1.32 x 0.13 | 10 | 10 | 2 | box | slate |
 | `b08_block_0p125x1p375x0p75_a` | 0.8 x 0.12 x 1.36 | 10 | 10 | 2 | box | slate |
@@ -140,18 +140,18 @@ Every piece is the artists' geometry, deduplicated, rebased to its origin and de
 | `b08_duct_1p125x0p375x0p25` | 0.22 x 1.18 x 0.37 | 10 | 10 | 2 | convex | slate |
 | `b08_trim_plate_0p125x0p875x0p125_a` | 0.01 x 0.14 x 0.85 | 8 | 8 | 2 | box | slate |
 | `b08_trim_plate_1p5x0p125x0p125` | 0.11 x 1.49 x 0.18 | 10 | 10 | 2 | box | slate |
-| `b08_floor_0p625x0p875x0p125_b` | 0.01 x 0.58 x 0.85 | 10 | 10 | 2 | box | slate |
+| `b08_floor_0p625x0p875x0p125_b` | 0.58 x 0.85 x 0.01 | 10 | 10 | 2 | box | slate |
 | `b08_trim_plate_0p125x0p875x0p125_b` | 0.01 x 0.16 x 0.85 | 10 | 10 | 2 | box | slate |
 | `b08_block_0p125x1p375x0p75_b` | 0.8 x 0.16 x 1.36 | 10 | 10 | 2 | convex | slate |
 | `b08_greeble_0p125x0p125x0p125_c` | 0.01 x 0.16 x 0.13 | 10 | 10 | 2 | box | slate |
-| `b08_wall_0p125x0p75x1p25` | 1.22 x 0.01 x 0.77 | 10 | 10 | 2 | box | slate |
+| `b08_wall_0p125x0p75x1p25` | 0.01 x 0.77 x 1.22 | 10 | 10 | 2 | box | slate |
 | `b08_block_0p125x0p125x1p25` | 1.22 x 0.01 x 0.13 | 10 | 10 | 2 | box | slate |
-| `b08_wall_0p125x0p875x0p625_a` | 0.59 x 0.01 x 0.85 | 10 | 10 | 2 | box | slate |
-| `b08_wall_0p125x0p875x0p625_b` | 0.62 x 0.01 x 0.85 | 10 | 10 | 2 | box | slate |
-| `b08_wall_0p125x0p75x0p75` | 0.75 x 0.01 x 0.77 | 10 | 10 | 2 | box | slate |
-| `b08_wall_1x0p125x1_i` | 0.95 x 0.95 x 0.07 | 802 | 802 | 8 | box | slate |
+| `b08_wall_0p125x0p875x0p625_a` | 0.01 x 0.85 x 0.59 | 10 | 10 | 2 | box | slate |
+| `b08_wall_0p125x0p875x0p625_b` | 0.01 x 0.85 x 0.62 | 10 | 10 | 2 | box | slate |
+| `b08_wall_0p125x0p75x0p75` | 0.01 x 0.77 x 0.75 | 10 | 10 | 2 | box | slate |
+| `b08_wall_1x0p125x1_i` | 0.95 x 0.07 x 0.95 | 802 | 802 | 8 | box | slate |
 | `b08_trim_plate_0p5x0p125x0p125` | 0.1 x 0.46 x 0.01 | 24 | 24 | 64 | box | slate |
-| `b08_wall_1x0p125x1_j` | 1 x 1 x 0.08 | 116 | 116 | 8 | box | slate |
+| `b08_wall_1x0p125x1_j` | 1 x 0.08 x 1 | 116 | 116 | 8 | box | slate |
 | `b08_trim_strip_0p875x0p125x0p125` | 0 x 0.92 x 0 | 8 | 8 | 79 | none | slate |
 | `b08_greeble_0p25x0p125x0p25_c` | 0.23 x 0.23 x 0.01 | 28 | 28 | 16 | box | slate |
 | `b08_greeble_0p25x0p125x0p25_d` | 0.23 x 0.23 x 0.01 | 46 | 46 | 16 | box | slate |
@@ -165,7 +165,7 @@ Every piece is the artists' geometry, deduplicated, rebased to its origin and de
 | `b08_greeble_0p125x0p375x0p25` | 0.22 x 0.01 x 0.38 | 10 | 10 | 2 | box | slate |
 | `b08_greeble_0p125x0p25x0p25_b` | 0.22 x 0.18 x 0.22 | 10 | 10 | 1 | convex | slate |
 | `b08_block_1p125x0p375x1p25` | 1.2 x 1.11 x 0.41 | 5820 | 24702 | 1 | boxes x12 | slate |
-| `b08_wall_1x0p125x1_k` | 1 x 1 x 0.08 | 969 | 2094 | 2 | box | slate |
-| `b08_wall_6p125x0p125x5p25` | 5.2 x 6.13 x 0.08 | 152 | 152 | 1 | box | slate |
+| `b08_wall_1x0p125x1_k` | 1 x 0.08 x 1 | 969 | 2094 | 2 | box | slate |
+| `b08_wall_6p125x0p125x5p25` | 6.13 x 0.08 x 5.2 | 152 | 152 | 1 | box | slate |
 
 — nefer-claude-2 (Claude Sonnet)
