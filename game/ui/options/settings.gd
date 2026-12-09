@@ -30,6 +30,17 @@ const DEFAULTS: Dictionary = {
 	&"damage_numbers": ["gameplay", true],
 	&"damage_number_size": ["gameplay", "m"],
 	&"fov": ["video", null],
+	&"master_volume": ["audio", 100],
+	&"music_volume": ["audio", 100],
+	&"sfx_volume": ["audio", 100],
+	&"ui_volume": ["audio", 100],
+}
+## Volume setting -> audio bus (names from `AudioBuses`).
+const VOLUME_BUSES: Dictionary = {
+	&"master_volume": &"Master",
+	&"music_volume": &"Music",
+	&"sfx_volume": &"SFX",
+	&"ui_volume": &"UI",
 }
 const TUNE_FIELDS: Dictionary = {
 	&"mouse_sensitivity": &"player_mouse_sensitivity_deg",
@@ -43,6 +54,10 @@ const RANGES: Dictionary = {
 	&"deadzone_outer": [0.0, 0.3],
 	&"aim_assist": [0, 100],
 	&"fov": [40.0, 100.0],
+	&"master_volume": [0, 100],
+	&"music_volume": [0, 100],
+	&"sfx_volume": [0, 100],
+	&"ui_volume": [0, 100],
 }
 const CHOICES: Dictionary = {
 	&"response_curve": ["linear", "exponential"],
@@ -110,6 +125,8 @@ func reset_section(section: String) -> void:
 		if DEFAULTS[key][0] != section:
 			continue
 		_values.erase(key)
+		if VOLUME_BUSES.has(key):
+			_apply_volume(key, DEFAULTS[key][1])
 		if TUNE_FIELDS.has(key):
 			Tune.data.set(TUNE_FIELDS[key], _tune_defaults[key])
 			_apply_camera(key)
@@ -118,6 +135,8 @@ func reset_section(section: String) -> void:
 
 
 func load_and_apply() -> void:
+	# At game start only Master exists; saved volumes need their buses first.
+	AudioBuses.ensure_loaded()
 	_values.clear()
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
@@ -291,11 +310,13 @@ func _sanitize(key: StringName, value: Variant) -> Variant:
 		return value if CHOICES[key].has(value) else DEFAULTS[key][1]
 	if RANGES.has(key):
 		var clamped: float = clampf(float(value), RANGES[key][0], RANGES[key][1])
-		return roundi(clamped) if key == &"aim_assist" else clamped
+		return roundi(clamped) if key == &"aim_assist" or VOLUME_BUSES.has(key) else clamped
 	return bool(value)
 
 
 func _apply(key: StringName) -> void:
+	if VOLUME_BUSES.has(key):
+		_apply_volume(key, _values[key])
 	if TUNE_FIELDS.has(key):
 		Tune.data.set(TUNE_FIELDS[key], _values[key])
 		_apply_camera(key)
@@ -308,3 +329,13 @@ func _apply_camera(key: StringName) -> void:
 	var camera: Camera3D = tree.root.get_camera_3d() if tree != null else null
 	if camera != null:
 		camera.fov = Tune.data.player_fov_deg
+
+
+## Sets the bus for a volume key (0-100). A missing bus is skipped; 0 mutes.
+func _apply_volume(key: StringName, percent: Variant) -> void:
+	var bus: int = AudioServer.get_bus_index(VOLUME_BUSES[key])
+	if bus == -1:
+		return
+	var linear: float = float(percent) / 100.0
+	AudioServer.set_bus_mute(bus, linear <= 0.0)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(linear))
