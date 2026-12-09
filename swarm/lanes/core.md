@@ -18,6 +18,7 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 | Headless test runner + suites | `game/tests/run_all.gd`, `test_boot.gd`, `test_core_plumbing.gd` | Recursively runs `game/tests/**/test_*.gd`, exits non-zero on failure |
 | Screenshot & clip rigs + proof specs | `game/tools/screenshot_rig.*`, `game/tools/clip_rig.*`, `game/tools/plumbing_proof.*`, `game/tools/shots/` | Used by `node scripts/agent-tools.mjs capture` and `clip` |
 | Headless bot balance runner | `game/tools/bot/bot_runner.gd` + `.tscn`, `bot_telemetry.gd` | Drives a bot player through any arena headless, writes `user://telemetry/<run>.json`; invoked via `node scripts/agent-tools.mjs botrun` (see `kb/guides/balance-runs.md`) |
+| Arena performance capture | `game/tools/perf/perf_capture.tscn`, `perf_report.gd`, `report.md` | Rendered (not headless) bot fight per arena; avg / 1% low / worst frame ms, draw calls, nodes; worst-first baseline report (see `README.md` there) |
 | Web export preset | `game/export_presets.cfg` | Preset `"Web"`, `variant/thread_support=false` (GitHub Pages compatible) |
 | Windows release build | `game/tools/export_windows.mjs`, preset `"Windows Desktop"` | `node game/tools/export_windows.mjs` → `build/windows/Anomaly.exe` + `build/Anomaly-windows.zip` (git-ignored). Needs the Godot export templates installed; never downloads them |
 
