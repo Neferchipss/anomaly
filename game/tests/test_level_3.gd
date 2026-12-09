@@ -99,7 +99,7 @@ func test_route_has_solid_floor_to_the_exit() -> void:
 	var a2: Node3D = scene.get_node("A2OverpassPlaza") as Node3D
 	var route: Array[Vector3] = [
 		Vector3(0, 0, -2),
-		Vector3(0, 0, -112), # crate pinch
+		Vector3(0, 5.0, -112), # crate pinch (StubDeck top)
 		scene.get_node("ShantyOverpass/End").global_position,
 		a1.to_global(Vector3(0, 4.7, 25.0)), # A1 alcove
 		a1.to_global(Vector3(0, 0, 0)), # street

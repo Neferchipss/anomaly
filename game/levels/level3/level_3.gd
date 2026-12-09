@@ -15,7 +15,8 @@ const STRIP: Dictionary = {
 	&"A1SlantedBazaar": [
 		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn", "CombatMusic",
 		"Geometry/Walls/AlcoveBack", "Geometry/Walls/ExitCorridorEnd",
-		"Containment/Contain_South", "Containment/Lip_South", "WreckBackdrop",
+		"Containment/Contain_South", "Containment/Lip_South",
+		"Containment/Contain_North", "Containment/Lip_North", "WreckBackdrop",
 	],
 	&"BlastBreach": [
 		"WorldEnvironment", "DirectionalLight3D", "PlayerSpawn", "A2Frame",
