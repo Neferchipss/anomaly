@@ -764,6 +764,18 @@ use_collision = true
 size = Vector3(1.2, 5.2, 1.2)
 material = SubResource("m_concrete_pier")
 
+[node name="Ledge_NW_Screen" type="CSGBox3D" parent="Geometry/SatchelLedges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 2.6, -11.0)
+use_collision = true
+size = Vector3(7.4, 5.2, 0.6)
+material = SubResource("m_concrete_pier")
+
+[node name="Ledge_NE_Screen" type="CSGBox3D" parent="Geometry/SatchelLedges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 2.6, -11.0)
+use_collision = true
+size = Vector3(7.4, 5.2, 0.6)
+material = SubResource("m_concrete_pier")
+
 [node name="ConcretePiers" type="Node3D" parent="Geometry"]
 
 [node name="Pier_NorthCenter" type="CSGBox3D" parent="Geometry/ConcretePiers"]
