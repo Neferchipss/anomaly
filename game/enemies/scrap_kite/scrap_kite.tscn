@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://enemies/scrap_kite/scrap_kite.gd" id="1_kite"]
 [ext_resource type="Script" path="res://enemies/scrap_kite/scrap_kite_visual.gd" id="2_visual"]
-[ext_resource type="Script" path="res://enemies/scrap_kite/kite_audio.gd" id="3_audio"]
+[ext_resource type="Script" path="res://audio/kite_audio.gd" id="3_audio"]
 [ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="4_damageable"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="5_hurtbox"]
+[ext_resource type="PackedScene" path="res://audio/scrap_kite_audio.tscn" id="6_sfx"]
 
 [sub_resource type="BoxShape3D" id="body_collision"]
 size = Vector3(0.8, 1.5, 1.5)
@@ -47,3 +48,6 @@ script = ExtResource("2_visual")
 [node name="KiteAudio" type="AudioStreamPlayer3D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("3_audio")
+
+[node name="ScrapKiteAudio" parent="." instance=ExtResource("6_sfx")]
+unique_name_in_owner = true
