@@ -1,0 +1,11 @@
+{
+  "scene": "res://tests/balance/balance_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 10,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-614-balance", "position": [0, 1.7, 5], "look_at": [0, 1.7, 0], "fov": 68, "settle_frames": 10 }
+  ]
+}

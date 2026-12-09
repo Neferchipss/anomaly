@@ -19,6 +19,7 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 | Screenshot & clip rigs + proof specs | `game/tools/screenshot_rig.*`, `game/tools/clip_rig.*`, `game/tools/plumbing_proof.*`, `game/tools/shots/` | Used by `node scripts/agent-tools.mjs capture` and `clip` |
 | Headless bot balance runner | `game/tools/bot/bot_runner.gd` + `.tscn`, `bot_telemetry.gd` | Drives a bot player through any arena headless, writes `user://telemetry/<run>.json`; invoked via `node scripts/agent-tools.mjs botrun` (see `kb/guides/balance-runs.md`) |
 | Web export preset | `game/export_presets.cfg` | Preset `"Web"`, `variant/thread_support=false` (GitHub Pages compatible) |
+| Windows release build | `game/tools/export_windows.mjs`, preset `"Windows Desktop"` | `node game/tools/export_windows.mjs` → `build/windows/Anomaly.exe` + `build/Anomaly-windows.zip` (git-ignored). Needs the Godot export templates installed; never downloads them |
 
 ## Planned structure (milestone 1+)
 | Thing | Where | Why |
@@ -39,6 +40,7 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 - `input-actions`: 22 actions in `game/project.godot` (`move_*`, `look_*`, `jump`, `fire`, `reload`, `mode_*`, `parry`, `grapple`, `satchel`, `rage`, `dash`, `pause`).
 
 ## Gotchas
+- `export_windows.mjs` (its import step) rewrites many tracked `game/art/**.import` files: `git checkout -- game/art` before committing.
 - Autoloads in `project.godot` ARE loaded on `SceneTree.root` when running `godot --headless --path game --script res://tests/run_all.gd` (verified on Godot 4.6.2).
 - On a fresh checkout without `.godot/global_script_class_cache.cfg` (e.g. CI running `--headless --script`), an autoload script typing a property directly with a custom `class_name` (e.g. `var data: Tuning`) fails to parse. Use `const TuningScript := preload("res://core/tuning.gd")` for the type annotation instead.
 - `game/project.godot` sets `renderer/rendering_method.web="gl_compatibility"` so desktop stays Forward+ while the Web export builds cleanly for GitHub Pages.
