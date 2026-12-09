@@ -1,0 +1,22 @@
+{
+  "scene": "res://levels/level1/level_1.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    {
+      "name": "task-338-overview",
+      "position": [14, 470, -140],
+      "look_at": [14, 0, -222],
+      "fov": 60
+    },
+    {
+      "name": "task-338-exit-gate",
+      "position": [20.35, -8.3, -432.95],
+      "look_at": [30.95, -8.0, -443.55],
+      "fov": 70
+    }
+  ]
+}
