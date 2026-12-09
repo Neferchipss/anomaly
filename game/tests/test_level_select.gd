@@ -29,10 +29,8 @@ func test_rows_show_progress_and_only_built_levels_launch() -> void:
 		fail("row 1 should be finished and pressable")
 	if rows[0].entry_tag != "BEST 2:41":
 		fail("row 1 should show best time 2:41, got '%s'" % rows[0].entry_tag)
-	if rows[1].state != LevelRowScript.State.NOT_BUILT or not rows[1].disabled:
-		fail("row 2 should be unlocked but not built, and not pressable")
-	if rows[1].tooltip_text != "Not built yet":
-		fail("row 2 tooltip should be 'Not built yet', got '%s'" % rows[1].tooltip_text)
+	if rows[1].state != LevelRowScript.State.OPEN or rows[1].disabled:
+		fail("row 2 should be unlocked, built (Level 2) and pressable")
 	for i: int in [2, 3, 4]:
 		if rows[i].state != LevelRowScript.State.LOCKED or not rows[i].disabled:
 			fail("row %d should be locked" % (i + 1))
@@ -42,6 +40,9 @@ func test_rows_show_progress_and_only_built_levels_launch() -> void:
 	(rows[0] as Button).pressed.emit()
 	if launched.size() != 1 or launched[0] != MainMenuScript.LEVEL_1_SCENE:
 		fail("row 1 should launch Level 1, launched %s" % [launched])
+	(rows[1] as Button).pressed.emit()
+	if launched.size() != 2 or launched[1] != "res://levels/level2/level_2.tscn":
+		fail("row 2 should launch Level 2, launched %s" % [launched])
 	_despawn(menu)
 
 
