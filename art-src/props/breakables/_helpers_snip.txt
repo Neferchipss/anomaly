@@ -1,0 +1,46 @@
+def box(size, loc, mat, rot=(0, 0, 0), bevel=0.0):
+    r = (Matrix.Rotation(rot[1], 3, "Y") @ Matrix.Rotation(rot[0], 3, "X") @ Matrix.Rotation(rot[2], 3, "Z"))
+    c = Vector(loc)
+    verts = [c + r @ Vector((sx * size[0] / 2, sy * size[1] / 2, sz * size[2] / 2))
+             for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+    o = mesh(verts, FACES, mat)
+    if bevel > 0:
+        mod = o.modifiers.new("bevel", "BEVEL")
+        mod.width = bevel
+        mod.segments = 1
+    return o
+
+
+def tube(p0, p1, r0, mat, r1=None, sides=8):
+    """Capped (tapered) cylinder from p0 to p1."""
+    r1 = r0 if r1 is None else r1
+    p0, p1 = Vector(p0), Vector(p1)
+    d = (p1 - p0).normalized()
+    u = d.orthogonal().normalized()
+    v = d.cross(u)
+    verts = []
+    for p, r in ((p0, r0), (p1, r1)):
+        for i in range(sides):
+            a = math.tau * i / sides
+            verts.append(p + (u * math.cos(a) + v * math.sin(a)) * r)
+    faces = [(i, (i + 1) % sides, sides + (i + 1) % sides, sides + i) for i in range(sides)]
+    faces.append(tuple(range(sides)))
+    faces.append(tuple(range(sides, 2 * sides)))
+    return mesh(verts, faces, mat)
+
+
+def rock(loc, size, mat, seed):
+    rnd = random.Random(seed)
+    t = (1 + 5 ** 0.5) / 2
+    base = [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t), (0, 1, -t),
+            (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1)]
+    faces = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2),
+             (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5),
+             (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    verts = []
+    for p in base:
+        n = Vector(p).normalized() * 0.5 * rnd.uniform(0.75, 1.2)
+        verts.append(Vector(loc) + Vector((n.x * size[0], n.y * size[1], n.z * size[2])))
+    return mesh(verts, faces, mat)
+
+
