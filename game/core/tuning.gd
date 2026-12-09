@@ -284,6 +284,26 @@ extends Resource
 ## Short forward step-in lunge speed during each active swipe.
 @export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
 
+@export_group("Brute")
+@export_range(100.0, 5000.0, 10.0) var brute_max_health: float = 1200.0
+@export_range(0.5, 8.0, 0.1) var brute_walk_speed: float = 2.2
+@export_range(1.0, 30.0, 0.5) var brute_accel_mps2: float = 6.0
+@export_range(0.2, 6.0, 0.1) var brute_turn_speed_rad: float = 1.4
+## Gatling works while the player is between these distances; the Brute walks in/backs off to stay inside.
+@export_range(4.0, 20.0, 0.5) var brute_hold_min_m: float = 8.0
+@export_range(8.0, 40.0, 0.5) var brute_hold_max_m: float = 20.0
+@export_range(0.3, 3.0, 0.05) var brute_gatling_spinup_s: float = 1.0
+@export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 1.6
+@export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 70.0
+@export_range(0.02, 0.3, 0.01) var brute_gatling_tick_s: float = 0.07
+@export_range(1.0, 40.0, 0.5) var brute_gatling_damage: float = 4.0
+## Half-width of one tracer's hit cone, in degrees.
+@export_range(0.5, 10.0, 0.1) var brute_gatling_hit_cone_deg: float = 2.5
+@export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
+@export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
+## Weakpoint damage on the shoulder feed drum that breaks it for good.
+@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
+
 @export_group("Jackal Pouncer")
 @export_range(1.0, 500.0, 1.0) var pouncer_health: float = 40.0
 @export_range(1.0, 25.0, 0.1) var pouncer_run_speed: float = 9.0
@@ -316,6 +336,38 @@ extends Resource
 @export_range(1.0, 500.0, 1.0) var pouncer_explosion_damage: float = 60.0
 @export_range(0.0, 60.0, 0.5) var pouncer_explosion_force: float = 12.0
 @export_range(0.05, 2.0, 0.05) var pouncer_burst_vfx_s: float = 0.4
+
+@export_group("Scrap Kite")
+## ~150 HP (D-001): 2 pistol core hits, or one reflected harpoon (60 x 2.5).
+@export_range(10.0, 1000.0, 1.0) var kite_health: float = 150.0
+## Altitude above the player's feet and distance from the player while circling (D-001: 6-12 m).
+@export_range(2.0, 30.0, 0.5) var kite_altitude_min_m: float = 6.0
+@export_range(2.0, 30.0, 0.5) var kite_altitude_max_m: float = 12.0
+@export_range(2.0, 30.0, 0.5) var kite_orbit_min_m: float = 6.0
+@export_range(2.0, 40.0, 0.5) var kite_orbit_max_m: float = 12.0
+## Under an arena ceiling the Kite stays this far below it.
+@export_range(0.0, 5.0, 0.1) var kite_ceiling_margin_m: float = 1.5
+@export_range(0.5, 12.0, 0.1) var kite_drift_speed: float = 4.0
+@export_range(1.0, 40.0, 0.5) var kite_accel_mps2: float = 8.0
+@export_range(0.0, 1.0, 0.05) var kite_bob_m: float = 0.2
+@export_range(0.5, 6.0, 0.1) var kite_bob_period_s: float = 2.0
+@export_range(0.0, 10.0, 0.05) var kite_first_attack_delay_s: float = 1.5
+@export_range(0.5, 12.0, 0.1) var kite_attack_cooldown_s: float = 3.5
+## Stop (wings snap flat) + wind-up; the cyan tell and the ratchet last stop + wind-up (~0.9 s).
+@export_range(0.05, 1.0, 0.05) var kite_stop_s: float = 0.2
+@export_range(0.1, 2.0, 0.05) var kite_windup_s: float = 0.7
+@export_range(0.2, 4.0, 0.05) var kite_recovery_s: float = 1.2
+@export_range(2.0, 60.0, 0.5) var kite_harpoon_speed: float = 18.0
+@export_range(1.0, 100.0, 1.0) var kite_harpoon_damage: float = 15.0
+## Own gravity while crashing, half the player's.
+@export_range(2.0, 40.0, 0.5) var kite_fall_gravity_mps2: float = 14.0
+@export_range(0.0, 6.0, 0.1) var kite_fall_spin_turns_per_s: float = 1.5
+## Crash after a core kill: damages enemies only, never the player.
+@export_range(0.5, 12.0, 0.1) var kite_crash_radius_m: float = 3.0
+@export_range(1.0, 500.0, 1.0) var kite_crash_damage: float = 60.0
+@export_range(0.0, 60.0, 0.5) var kite_crash_force: float = 10.0
+## Wreck pieces stay this long before the corpse is freed.
+@export_range(0.5, 20.0, 0.5) var kite_wreck_s: float = 5.0
 
 @export_group("Enemies")
 ## Fallback max health when an enemy scene leaves `max_health` at 0.

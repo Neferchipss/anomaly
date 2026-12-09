@@ -1,0 +1,61 @@
+# Level 2: Outpost 1 Junkyard
+
+
+Greybox walks from design proposal C (`design/decisions/D-003-level-structure/proposals/C.md`, Level 2). Each scene exposes `Start` / `End` `Marker3D`s (facing -Z) and `PathWaypoints`, like the Level 1 connectors. Exits are lit warm-white; no amber, cyan, red or acid green is used for wayfinding (the only green is the `GrapplePoint` highlight, which the prop owns). Both scenes are generated from simple CSG boxes; the art lane dresses them later.
+
+## C2A: The Rigger's Gap (`l2_c2a_riggers_gap.tscn`, ~190 m, ~19 s walk + the swing)
+- **Beat:** yard run past dead cables and a painted tally wall (`Story/WarningTally`) to a fallen rigger's perch (`PerchDeck`, +0.5 m, `GrapplePickup` `Area3D` with a warm light). Taking the pickup gives the grapple. Then the Takeoff lip, a 34 m trench, and a landing with a warm-lit exit frame. The wreck silhouette (`Geometry/Backdrop`) shows above the exit wall.
+- **The gap:** `Hook1` is 16 m past the lip, `Hook2` is 18 m past `Hook1`; both hang on dead pylons. A missed swing drops 11 m onto the trench floor; `MissRamp` (18 degrees, 10 m wide) walks back up to the landing.
+- **Grapple unlock:** no grapple-unlock flag or signal exists in the project yet. The scene root (`L2C2ARiggersGap`) keeps a scene-local `grapple_unlocked: bool` and a `grapple_granted` signal, set by `grant_grapple()` when the player body (a `CharacterBody3D` with `launch`) enters `GrapplePickup`. When a real unlock contract lands, replace the body of `grant_grapple()`.
+
+## C2B: The Cable Catwalk (`l2_c2b_cable_catwalk.tscn`, ~220 m, ~21 s)
+- **Beat:** a long yard run to a dead crane arm (`Geometry/Crane/DeadCraneArm`, visual only), two hooks up the arm (`Hook1` 17 m from the base, `Hook2` ~20 m further at the tip), then a catwalk 15 m up between humming conduits. There is no walkable route up; the grapple is the way.
+- **Hooks for later tasks:** `SkillTerminal` (`Node3D`, D-005 hook) and `SmashableAltar` (`Node3D`, D-006 hook) sit on the deck.
+- **Overlook:** the catwalk ends at a window (8 m wide, closed by an invisible `WindowGuard` collider so the player can look but not walk out). It frames `A2Frame` (`Marker3D`, where Arena A2 will sit) with a derrick silhouette and a floor 13 m below. The exit is a warm-lit door on the east side landing; `End` is on that landing.
+
+## Test
+`game/tests/test_level2_walks.gd`: both scenes load; walk length is 12-30 s at run speed; a capsule walking 8 directions from `Start` and every waypoint never leaves the level; every `GrapplePoint` has walkable ground within 25 m with clear line of sight; no reserved colours on lights or materials; C2A hook spacing, the miss ramp and the grapple flag; C2B terminal/altar/`A2Frame` exist and the catwalk is not reachable on foot.
+
+Proof: `game/tools/shots/task-376.json` (renders `proof/l2_walks_proof.tscn`, both scenes side by side).
+
+
+## A1 — The Crusher Pit (`l2_a1_crusher_pit.tscn`, task #373)
+
+Greybox, 34 x 30 m, 3 tiers: pit floor `0 m`, container-roof balconies `+2.6 m` (NW1 / NE1 / SW1 / SE1), stacked top balconies `+5.2 m` (NW2, SE2). Layout is built by a script-free scene (CSG), arena id `l2_a1_crusher_pit`.
+
+```
+            N  (exit BlastShutter, x=0)
+   +----------[ ]----------+
+   |NW2/NW1 ..... NE1      |   NW1/NE1/SW1/SE1: +2.6 m roofs, 11 x 6 m
+   | chute-pouncer   chute |   NW2 and SE2 sit on top (+5.2 m)
+   |  \ramp      ramp/     |
+ W | C-W block  C-E block  | E   crusher blocks 2.2 m, low covers 1.1 m
+   |  /ramp      ramp\     |   claw chutes: W/E walls (z = -2.2, +2.2)
+   | SW1 ...... SE2/SE1    |   pouncer chutes: NE1 roof (east wall) and SW1 roof (west wall)
+   +----------[ ]----------+
+            S  (entry alcove +3.5 m, one-way drop, EntranceDoor)
+```
+
+**Flow.** The player walks off the `+3.5 m` entry lip (drop > 1.6 m jump height, `EntranceDoor` slams shut behind) into the pit centre. Stepping into `TriggerVolume` locks the arena and starts Wave 1. Clearing Wave 3 lifts the north `BlastShutter` (exit stub).
+
+**Waves** (`l2_a1_wave_1..3.tres`, 20 % advance; all from `SpawnChute` props):
+| Wave | Enemies | Pressure from |
+|---|---|---|
+| 1 | 4 `JackalClaw` | W and E wall chutes at floor level: a pincer on the pit floor, teaching the circuit |
+| 2 | 2 `JackalPouncer` + 3 `JackalClaw` | Pouncers crouch on opposite roofs (NE1 east, SW1 west) and leap across the pit (cyan tell, 0.7 s whistle); Claws from the wall chutes pin the player so the leap has to be parried or dodged |
+| 3 | 2 `JackalPouncer` + 4 `JackalClaw` | Same pressure, heavier; the grapple ring is the way to reach and shoot the roof Pouncers |
+
+**Routes.** 4 `GrapplePoint`s sit on the balcony roofs (`(±10.7, 2.6, ±9.5)`), 19–21.4 m apart around the ring, so the player chains hook to hook along the perimeter. Four ramps (`x = ±7..9.5`) climb from the floor to the `+2.6 m` roofs; two roof ramps climb to the `+5.2 m` tops. Two crusher blocks make a figure-8 loop in the pit (crossing at the centre). Every pocket has two exits (pit lanes, ramps, grapple, drop-down). Cover is only 1.1 m (low covers) or 2.2 m (crusher blocks), freestanding and open-backed.
+
+**Pickups.** Health on the outer rim (pit floor `x = ±16.3`) and on both `+5.2 m` tops; rifle ammo on the NE1 and SW1 roofs.
+
+**Containment.** Perimeter walls rise to `16 m` (≥ 10 m above the `+5.2 m` top tier) on every side, including above the entry alcove and exit stub.
+
+**Notes / limits.** No navmesh is baked (the Level 1 arenas don't use one either; Claws and Pouncers steer directly). Chutes face inward from the wall, so a chute is visible only to anyone looking at that wall; the entry sightline is a narrow slot through the south wall.
+
+### Levels lane standard
+- **Teaches:** the Grapple chain and parrying a Pouncer leap (spot the crouch tell, parry or step out of the commit), while Claws keep the player moving.
+- **World story:** a scrap compactor bed where scavengers stacked containers into balconies; the crusher blocks are the dead press heads, the wreck silhouette hangs over the north wall.
+- **Points to the wreck:** the dark maroon wreck silhouette rises behind the north exit; the exit shutter and the sky above the north wall draw the eye there.
+- **Routes:** floor figure-8 around the crusher blocks, four ramps to the roofs, hook chain around the ring, drop-down from any roof; two exits from every pocket.
+- **Navigation:** hazard-stripe floor paint leads toward the north shutter, the entry is the only way in, grapple rings read against the container roofs.

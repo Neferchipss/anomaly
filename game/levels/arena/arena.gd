@@ -76,6 +76,7 @@ var _tracked_enemies: Dictionary[int, int] = {}
 var _entering_body: Node3D = null
 var _tearing_down: bool = false
 var _resetting: bool = false
+var _wave_start_pending: bool = false
 
 var _last_player_health: float = 0.0
 var _last_player_max_health: float = 0.0
@@ -167,6 +168,7 @@ func reset_arena() -> void:
 	if _state != State.ACTIVE or _tearing_down or _resetting:
 		return
 	_resetting = true
+	_wave_start_pending = false
 	_clear_active_enemies()
 	_clear_enemy_projectiles()
 	_current_wave_index = -1
@@ -392,6 +394,15 @@ func _mark_enemy_dead(enemy_id: int) -> void:
 	_evaluate_wave_progress()
 
 
+func _start_next_wave_deferred(wave_index: int) -> void:
+	_wave_start_pending = false
+	if _state != State.ACTIVE or _tearing_down or _resetting:
+		return
+	if wave_index != _current_wave_index + 1 or wave_index >= waves.size():
+		return
+	_start_wave(wave_index)
+
+
 func _evaluate_wave_progress() -> void:
 	if _state != State.ACTIVE:
 		return
@@ -403,7 +414,10 @@ func _evaluate_wave_progress() -> void:
 		var at_threshold: bool = _current_wave_total == 0 \
 				or float(_current_wave_alive) <= float(_current_wave_total) * ratio + THRESHOLD_EPSILON
 		if at_threshold:
-			_start_wave(_current_wave_index + 1)
+			# Kills arrive inside physics callbacks; add enemies outside the flush.
+			if not _wave_start_pending:
+				_wave_start_pending = true
+				_start_next_wave_deferred.call_deferred(_current_wave_index + 1)
 			return
 	elif _tracked_enemies.is_empty():
 		_clear_arena()
@@ -712,7 +726,9 @@ func _on_trigger_body_entered(body: Node3D) -> void:
 	if _state != State.IDLE:
 		return
 	if _is_player_body(body):
-		start_arena(body)
+		# body_entered fires inside the physics flush, where add_child on the
+		# enemy parent fails with "Parent node is busy". Start next idle frame.
+		start_arena.call_deferred(body)
 
 
 func _on_events_enemy_killed(enemy: Node, _by_weakpoint: bool) -> void:
