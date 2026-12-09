@@ -578,3 +578,42 @@ button.seat:hover { text-decoration: underline; }
 .badge.fam-other .badge-top, .seat.fam-other { background: #6a4ce2; }
 .f-blip.fam-other .dot { fill: #c9b8ff; }
 .f-blip.fam-other .ring { stroke: #c9b8ff; }
+
+/* ---------- task 430: orchestrator card, switched-off agents, shorter built list ---------- */
+.crew { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.crew-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 18px; }
+.badge.orch { max-width: 560px; }
+.badge.orch .badge-top { background: var(--red); }
+.badge.orch.busy .badge-state i { background: var(--green); }
+.badge.orch.waiting .badge-state i { background: var(--teal); }
+.badge.orch.limited .badge-state i { background: var(--yellow); }
+.badge.orch.offline .badge-state i { background: var(--red); }
+.badge.orch.offline .badge-now { border-color: var(--red); color: var(--red); }
+.badge.orch.limited .badge-now { border-color: var(--yellow); }
+.badge.orch.waiting .badge-now { border-color: var(--teal); }
+.off { color: var(--muted); font-size: 14px; }
+.off summary { cursor: pointer; font-weight: 700; }
+.off p { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.off small { opacity: .8; }
+.show-all { margin-top: 8px; background: none; border: 1px solid var(--ink); border-radius: 3px; padding: 5px 14px; font: 600 14px var(--f); color: var(--ink); cursor: pointer; }
+.show-all:hover { background: var(--ink); color: var(--surface); }
+.built { gap: 22px; }
+.built-group.done-group { border-top: 1px solid var(--rule); padding-top: 8px; }
+.done-group summary { cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; font-size: 15px; font-weight: 700; color: var(--muted); }
+.done-group summary .c { font-weight: 600; }
+.done-group ul { margin-top: 8px; }
+.built-row { padding: 9px 0; grid-template-columns: 120px 1fr; gap: 16px; }
+.thumb { width: 120px; }
+@media (min-width: 1081px) {
+  .side { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+}
+@media (max-width: 640px) {
+  .thumb { width: 96px; }
+  .built-row { grid-template-columns: 96px 1fr; }
+}
+#orch-wrap { margin-bottom: 26px; }
+#orch-wrap .badge.orch { max-width: none; }
+.chamber-fold { border-top: 1px solid var(--rule); }
+.chamber-fold > summary.ch-fold { cursor: pointer; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 15px; color: var(--muted); }
+.chamber-fold > summary.ch-fold b { color: var(--ink); }
+.chamber-fold[open] > summary.ch-fold { padding-bottom: 8px; }

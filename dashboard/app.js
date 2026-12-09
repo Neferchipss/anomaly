@@ -31,6 +31,12 @@ const shortEta = (t) => {
   return h < 1 ? '<1h' : h < 20 ? `~${Math.round(h)}h` : `~${fmtDate(t)}`;
 };
 
+// an agent is "on" while its heartbeat is fresh (state 'offline' is computed from OFFLINE_AFTER_MIN in live.js / build-status.mjs)
+const isOn = (a) => a.state !== 'offline';
+// offline and holding no task: switched off on purpose (Nefer rests whole groups, e.g. the Gemini workers).
+// An offline agent that still holds a task stays visible: that one is a problem.
+const switchedOff = (a) => a.state === 'offline' && !a.task;
+
 let DATA = null;
 const allTasks = (d) => COLS.flatMap(([k]) => (d.columns[k] || []).map((t) => ({ ...t, k })));
 const typeOf = (d, n) => d.details?.[n]?.result?.type || d.details?.[n]?.type || null;
@@ -60,15 +66,17 @@ function render(d) {
   if (perDay > 0 && remaining) {
     sentence += ` At ${perDay >= 10 ? Math.round(perDay) : perDay.toFixed(1)} tasks a day, everything on the board now is done ${fmtEta(Date.now() + (remaining / perDay) * DAY)}.`;
   } else if (!doneN) sentence += ' Nothing finished yet.';
-  const lim = d.agents.filter((a) => a.state === 'limited').length;
-  const off = d.agents.filter((a) => a.state === 'offline').length;
+  // only agents that are on count: heartbeat under OFFLINE_AFTER_MIN old. Switched-off agents are at rest on purpose.
+  const on = d.agents.filter(isOn);
+  const lim = on.filter((a) => a.state === 'limited').length;
+  const off = d.agents.filter((a) => a.state === 'offline' && !switchedOff(a)).length;
   if (lim || off) {
     const bits = [lim && `${lim} out of quota`, off && `${off} offline`].filter(Boolean).join(' and ');
     sentence += ` ${lim + off === 1 ? 'One agent is' : `${lim + off} agents are`} sitting out right now (${bits}), so this may slip.`;
   }
   $('hero-sentence').textContent = sentence;
 
-  $('s-active').textContent = `${d.agents.filter((a) => a.state === 'working').length} of ${d.agents.length}`;
+  $('s-active').textContent = `${on.filter((a) => a.state === 'working').length} of ${on.length}`;
   $('s-progress').textContent = d.columns.claimed?.length || 0;
   $('s-review').textContent = d.columns.review?.length || 0;
   $('s-you').textContent = d.needs_you.length;
@@ -187,7 +195,7 @@ function renderFacility(d, perDay) {
   for (const a of d.agents) {
     const ph = a.task ? phaseOf(a.task.number) : null;
     const idx = ph ? ms.findIndex((m) => m.title === ph) : -1;
-    if (idx < 0) { idle.push(a); continue; }
+    if (idx < 0) { if (!switchedOff(a)) idle.push(a); continue; }
     if (!inRoom.has(idx)) inRoom.set(idx, []);
     inRoom.get(idx).push(a);
   }
@@ -240,6 +248,11 @@ function renderFacility(d, perDay) {
 }
 
 // ---------- what the game can do now ----------
+const expandedBuilt = new Set(), openBuilt = new Set(); // survive the 30 s re-render
+document.addEventListener('toggle', (e) => {
+  const el = e.target;
+  if (el.matches?.('details.done-group')) el.open ? openBuilt.add(el.dataset.g) : openBuilt.delete(el.dataset.g);
+}, true);
 function renderBuilt(d) {
   const det = d.details || {};
   const items = allTasks(d).filter((t) => (t.k === 'done' || t.k === 'review') && det[t.number]?.result?.in_game);
@@ -266,9 +279,18 @@ function renderBuilt(d) {
       <span class="by"><span class="type">${esc(type[0].toUpperCase() + type.slice(1))}</span>, task #${t.number} by ${esc(t.agent || 'unknown')}${t.k === 'review' ? ' <em>In review</em>' : ''}</span></span>
     </button></li>`;
   };
+  const PER_GROUP = 5;
   const html = [...groups].sort((a, b) => (order.get(a[0]) ?? 99) - (order.get(b[0]) ?? 99)).map(([g, list]) => {
-    list.sort((a, b) => (a.k === 'review') - (b.k === 'review') || a.number - b.number);
-    return `<div class="built-group"><h3>${esc(g)}</h3><ul>${list.map(row).join('')}</ul></div>`;
+    list.sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')) || b.number - a.number); // newest first
+    const ms = d.milestones.find((m) => m.title === g);
+    const complete = Boolean(ms && ms.total > 0 && ms.done === ms.total) && !list.some((t) => t.k === 'review');
+    const all = expandedBuilt.has(g);
+    const body = `<ul>${(all ? list : list.slice(0, PER_GROUP)).map(row).join('')}</ul>`
+      + (list.length > PER_GROUP ? `<button type="button" class="show-all" data-showall="${esc(g)}" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${list.length}`}</button>` : '');
+    if (complete) {
+      return `<details class="built-group done-group" data-g="${esc(g)}"${openBuilt.has(g) ? ' open' : ''}><summary><span>${esc(g)}</span><span class="c">Complete: ${ms.done} of ${ms.total} tasks, ${plural(list.length, 'thing')} a player would notice</span></summary>${body}</details>`;
+    }
+    return `<div class="built-group"><h3>${esc(g)}</h3>${body}</div>`;
   }).join('');
   const tech = items.filter(isTech);
   const techHtml = tech.length ? `<details class="under"><summary>Behind the scenes: ${plural(tech.length, 'technical task')} that make the rest possible</summary><ul>${tech.map(row).join('')}</ul></details>` : '';
@@ -329,7 +351,10 @@ function renderCouncil(d) {
     const passed = (r?.amendments || []).filter((a) => a.passed);
     const doneBallots = c.ballots.filter((b) => b.state === 'done').length;
     const ballots = [...c.ballots, ...Array(Math.max(0, c.ballots_needed - c.ballots.length)).fill(null)];
-    return `<article class="chamber st-${c.stage}">
+    // decided councils fold to one line (the page was mostly finished votes); open ones stay full size
+    const fold = c.stage === 'decided';
+    const foldLine = fold ? `<summary class="ch-fold"><span class="ch-id">${esc(c.id)}</span> <b>${esc(c.topic)}</b> <span>${win ? `Proposal ${esc(win.letter)} won: ${esc(win.summary || '')}` : 'Decided'}</span></summary>` : '';
+    return `${fold ? `<details class="chamber-fold" data-c="${esc(c.id)}"${openCouncils.has(c.id) ? ' open' : ''}>${foldLine}` : ''}<article class="chamber st-${c.stage}">
       <header class="ch-head">
         <span class="ch-id">${esc(c.id)}${c.round > 1 ? ` · round ${c.round}` : ''}</span>
         <h3><button type="button" class="plainbtn" data-council="${esc(c.id)}">${esc(c.topic)}</button></h3>
@@ -355,9 +380,14 @@ function renderCouncil(d) {
           : `<p class="pending">${c.stage === 'voting' ? `${doneBallots} of ${c.ballots_needed} ballots in. Scores stay hidden until the count.` : c.stage === 'proposals' ? 'Three agents are writing answers without seeing each other\'s. They open together.' : c.stage === 'research' ? 'Gathering how other games solved this, with sources.' : 'The brief is written. The first free worker takes the research seat.'}</p>`}
         </div>
       </div>
-    </article>`;
+    </article>${fold ? '</details>' : ''}`;
   }).join('');
 }
+const openCouncils = new Set(); // survive the 30 s re-render
+document.addEventListener('toggle', (e) => {
+  const el = e.target;
+  if (el.matches?.('details.chamber-fold')) el.open ? openCouncils.add(el.dataset.c) : openCouncils.delete(el.dataset.c);
+}, true);
 function openCouncil(id) {
   const d = DATA; const c = d?.councils?.find((x) => x.id === id);
   if (!c) return;
@@ -394,8 +424,43 @@ function aliveLine(a) {
   if (a.state === 'offline') return a.last_seen ? `Machine offline or worker stopped. Last seen ${ago(a.last_seen)}.` : 'Has never checked in.';
   return a.last_seen ? `Online, checked in ${ago(a.last_seen)}` : '';
 }
+const ORCH_CYCLE_MIN = 30;
+const minAgo = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso)) / 60_000));
+// planning/reviewing: a cycle: line and a heartbeat under 30 min old; waiting: between cycles; limited; offline: heartbeat over OFFLINE_AFTER_MIN old
+function orchState(o) {
+  const age = minAgo(o.last_seen);
+  if (age > OFFLINE_AFTER_MIN) return { k: 'offline', word: 'Offline', line: `No sign of life for ${age} min. It may have stopped.` };
+  if (o.limited && o.quota_until) return { k: 'limited', word: `Usage limit until ${fmtTime(o.quota_until)}`, line: 'Out of quota, paused until the limit resets.' };
+  if (o.cycle && age < ORCH_CYCLE_MIN) return { k: 'busy', word: 'Planning / reviewing', line: o.cycle };
+  return { k: 'waiting', word: 'Waiting', line: 'Between cycles. Wakes up on its own.' };
+}
+function renderOrchestrator(d) {
+  const o = d.orchestrator;
+  if (!o?.last_seen) return '';
+  const s = orchState(o);
+  return `<article class="badge orch fam-claude ${s.k}" aria-label="Orchestrator: ${esc(s.word)}">
+      <div class="badge-top"><span class="badge-name">Orchestrator</span><span class="badge-kind">${esc(o.model || 'model unknown')}</span></div>
+      <div class="badge-body">
+        <div class="badge-state"><i></i>${esc(s.word)}</div>
+        <div class="badge-now">${esc(s.line)}</div>
+        <div class="badge-alive">Last seen ${minAgo(o.last_seen) < 1 ? 'just now' : `${minAgo(o.last_seen)} min ago`}. Plans the tasks, reviews and merges. Not counted as a worker.</div>
+      </div>
+    </article>`;
+}
 function renderCrew(d) {
-  $('agents').innerHTML = d.agents.map((a) => `
+  const off = d.agents.filter(switchedOff);
+  const shown = d.agents.filter((a) => !switchedOff(a));
+  const offOpen = document.querySelector('details.off')?.open; // keep it open across the 30 s re-render
+  const offHtml = off.length ? `<details class="off"${offOpen ? ' open' : ''}><summary>${plural(off.length, 'agent')} switched off</summary>
+      <p>${off.map((a) => `<span>${esc(a.id)}${a.last_seen ? ` <small>seen ${ago(a.last_seen)}</small>` : ''}</span>`).join('')}</p></details>` : '';
+  $('agents').innerHTML = `<div class="crew-grid">${shown.map(crewBadge).join('')}</div>` + offHtml;
+  // the orchestrator sits at the top of the side column, which stays on screen: it plans, reviews and merges, it isn't crew
+  const orch = renderOrchestrator(d);
+  $('orch-wrap').hidden = !orch;
+  $('orch').innerHTML = orch;
+}
+function crewBadge(a) {
+  return `
     <article class="badge ${a.kind} fam-${['claude', 'gemini'].includes(a.kind) ? a.kind : 'other'} ${a.state}">
       <div class="badge-top"><span class="badge-name">${esc(a.id)}</span><span class="badge-kind">${esc(a.model_label || a.kind)}</span></div>
       <div class="badge-body">
@@ -406,7 +471,7 @@ function renderCrew(d) {
         ${a.now ? `<div class="badge-now">${esc(a.now)}</div>` : ''}
         <div class="badge-foot"><span>${plural(a.done_count, 'task')} done</span><span>${a.merged ? `${a.first_try} of ${a.merged} accepted first try` : 'Nothing reviewed yet'}</span></div>
       </div>
-    </article>`).join('');
+    </article>`;
 }
 
 // ---------- lanes ----------
@@ -539,6 +604,14 @@ function setLane(id) {
 }
 
 function activate(target) {
+  const more = target.closest('[data-showall]');
+  if (more) {
+    const g = more.dataset.showall;
+    expandedBuilt.has(g) ? expandedBuilt.delete(g) : expandedBuilt.add(g);
+    if (DATA) renderBuilt(DATA);
+    document.querySelector(`[data-showall="${CSS.escape(g)}"]`)?.focus();
+    return true;
+  }
   const chip = target.closest('[data-lane]');
   if (chip) { setLane(chip.dataset.lane); return true; }
   const cn = target.closest('[data-council]');
