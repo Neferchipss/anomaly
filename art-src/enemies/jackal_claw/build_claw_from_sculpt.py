@@ -33,7 +33,7 @@ NOBAKE = "--nobake" in sys.argv or os.path.exists(os.path.join(ROOT, ".swarm", "
 RES = 2048
 
 SCALE = 0.85            # sculpt metres -> game metres (ears at ~1.76 m)
-FORWARD_SHIFT = 0.06    # puts the mask centre inside MaskHitbox
+FORWARD_SHIFT = 0.17    # puts the mask centre inside MaskHitbox (0, 1.39, -0.47), tolerance 0.08
 SCULPT_ZMIN = 0.02
 
 PIVOTS = {  # game space (Blender axes), the same joints and heights as the old model
