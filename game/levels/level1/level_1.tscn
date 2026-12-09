@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/level_1.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
 [ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
 [ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
+[ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(6, 4, 2)
@@ -44,6 +45,9 @@ required_arena_ids = Array[StringName]([&"l1_a1_dry_cistern", &"l1_a2_windmill_b
 shape = SubResource("exit_shape")
 
 [node name="TraversalAmbience" parent="." instance=ExtResource("8_ambience")]
+
+[node name="CombatMusic" parent="." instance=ExtResource("13_music")]
+play_ambience_layer = false
 
 [node name="Player" parent="." instance=ExtResource("9_player")]
 
