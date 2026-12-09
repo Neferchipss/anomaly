@@ -1,0 +1,22 @@
+{
+  "scene": "res://levels/level2/level_2.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    {
+      "name": "task-432-overview",
+      "position": [20, 560, -300],
+      "look_at": [20, 0, -300],
+      "fov": 60
+    },
+    {
+      "name": "task-432-exit-gate",
+      "position": [88.0, 10.5, -441.0],
+      "look_at": [93.0, 10.0, -442.8],
+      "fov": 70
+    }
+  ]
+}
