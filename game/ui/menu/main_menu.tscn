@@ -249,21 +249,32 @@ mouse_filter = 2
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="PlayButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(360, 62)
+[node name="PlayRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 layout_mode = 2
-size_flags_horizontal = 0
+theme_override_constants/separation = 18
+
+[node name="PlayButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(146, 62)
+layout_mode = 2
 text = "PLAY"
 script = ExtResource("4")
 font_size_px = 30
+
+[node name="LevelSelectButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(232, 62)
+layout_mode = 2
+text = "LEVEL SELECT"
+script = ExtResource("4")
+font_size_px = 24
 
 [node name="DemosButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(348, 56)
 layout_mode = 2
 size_flags_horizontal = 0
-text = "DEMOS / ARENAS"
+text = "DEV ARENAS"
 script = ExtResource("4")
 font_size_px = 25
 
@@ -332,7 +343,7 @@ theme_override_styles/panel = SubResource("subpanel_header")
 
 [node name="DemosTitleLabel" type="Label" parent="MenuRoot/DemosPanel/DemosBody/DemosHeader"]
 layout_mode = 2
-text = "DEMOS // PLAYABLE ARENAS"
+text = "DEV ARENAS // TEST ROOMS"
 label_settings = SubResource("subpanel_title")
 
 [node name="DemosHintLabel" type="Label" parent="MenuRoot/DemosPanel/DemosBody"]
@@ -531,6 +542,62 @@ secondary_style = true
 font_size_px = 20
 
 [node name="OptionsBackButton" type="Button" parent="MenuRoot/OptionsPanel/OptionsBody/OptionsFooter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+text = "BACK"
+script = ExtResource("4")
+secondary_style = true
+font_size_px = 21
+
+[node name="LevelsPanel" type="PanelContainer" parent="MenuRoot"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -720.0
+offset_top = -296.0
+offset_right = -44.0
+offset_bottom = 286.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("subpanel_box")
+
+[node name="LevelsBody" type="VBoxContainer" parent="MenuRoot/LevelsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LevelsHeader" type="PanelContainer" parent="MenuRoot/LevelsPanel/LevelsBody"]
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("subpanel_header")
+
+[node name="LevelsTitleLabel" type="Label" parent="MenuRoot/LevelsPanel/LevelsBody/LevelsHeader"]
+layout_mode = 2
+text = "LEVEL SELECT // ROAD TO THE WRECK"
+label_settings = SubResource("subpanel_title")
+
+[node name="LevelsMargin" type="MarginContainer" parent="MenuRoot/LevelsPanel/LevelsBody"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 16
+
+[node name="LevelsList" type="VBoxContainer" parent="MenuRoot/LevelsPanel/LevelsBody/LevelsMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LevelsFooter" type="HBoxContainer" parent="MenuRoot/LevelsPanel/LevelsBody"]
+layout_mode = 2
+alignment = 2
+
+[node name="LevelsBackButton" type="Button" parent="MenuRoot/LevelsPanel/LevelsBody/LevelsFooter"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 48)
 layout_mode = 2

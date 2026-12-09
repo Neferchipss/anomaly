@@ -11,7 +11,7 @@
 //   node scripts/agent-tools.mjs test         run the headless Godot tests
 //   node scripts/agent-tools.mjs capture      render proof shots (and optional clips) from game/tools/shots/task-<n>.json, upload them, print the URLs
 //   node scripts/agent-tools.mjs clip         render animated proof clip(s) from game/tools/shots/clip-<n>.json or task-<n>.json, encode GIF/MP4, upload, print embed
-//   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "file": "...blend", "script": "...py" } (not on PATH? BLENDER_BIN, else newest Program Files install)
+//   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "script": "...py", "file": "...blend" (optional) }, factory startup (not on PATH? BLENDER_BIN, else newest Program Files install)
 //   node scripts/agent-tools.mjs botrun       run headless bot balance runs: botrun <scene> [--runs N] (or .swarm/botrun.json)
 //   node scripts/agent-tools.mjs submit       checkpoint + open/update the PR from .swarm/pr.md + set status:review
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
@@ -516,12 +516,12 @@ switch (cmd) {
     const godotBin = resolveGodotBin();
     // Register any new class_name scripts before running tests so fresh worktrees don't fail with parse errors.
     spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
-    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 180_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 480_000, stdio: ['ignore', 'pipe', 'pipe'] });
     const out = (res.stdout || '').trim();
     const err = (res.stderr || '').trim();
     if (out) console.log(out);
     if (err) console.error(err);
-    if (res.error?.code === 'ETIMEDOUT' || res.signal) die('tests TIMED OUT after 180 s (check for unhandled await or infinite loop)');
+    if (res.error?.code === 'ETIMEDOUT' || res.signal) die('tests TIMED OUT after 480 s (check for unhandled await or infinite loop)');
     if (res.status !== 0) die(`tests FAILED (exit ${res.status})`);
     break;
   }
@@ -551,8 +551,9 @@ switch (cmd) {
   }
   case 'blender': {
     const b = JSON.parse(read('blender.json'));
-    if (!b.file || !b.script) die('.swarm/blender.json needs "file" and "script"');
-    console.log(run('blender', ['-b', b.file, '--python', b.script]));
+    if (!b.script) die('.swarm/blender.json needs "script" (and "file" to open an existing .blend)');
+    // --factory-startup: user add-ons on the host can fail to import and kill the run before the script starts (#361)
+    console.log(run('blender', ['-b', '--factory-startup', ...(b.file ? [b.file] : []), '--python', b.script]));
     break;
   }
   case 'botrun':

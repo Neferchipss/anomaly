@@ -1,14 +1,27 @@
 class_name MainMenu
 extends Control
 ## Anomaly comic-book main menu: ANOMALY masthead over a live 3D wasteland backdrop,
-## keyboard + mouse + gamepad navigable primary buttons, Demos / Arenas level select,
-## Options synced live to Tune.data, and Quit.
+## keyboard + mouse + gamepad navigable primary buttons, Level select (reads Progress),
+## Dev arenas, Options synced live to Tune.data, and Quit.
 
 const ComicButtonScript := preload("res://ui/menu/comic_button.gd")
 const DemoEntryButtonScript := preload("res://ui/menu/demo_entry_button.gd")
+const LevelRowScript := preload("res://ui/menu/level_row_button.gd")
 const TuningScript := preload("res://core/tuning.gd")
 
-enum Subpanel { NONE, DEMOS, OPTIONS }
+enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS }
+
+## Level 1's entry scene. Swap this when the stitched Level 1 exists.
+const LEVEL_1_SCENE := "res://levels/level1/l1_a1_dry_cistern.tscn"
+
+## In `Progress.LEVELS` order. An empty or missing scene shows as "Not built yet".
+const LEVEL_CATALOG: Array[Dictionary] = [
+	{"name": "Abandoned Outskirts", "path": LEVEL_1_SCENE},
+	{"name": "Outpost 1", "path": ""},
+	{"name": "The Street", "path": ""},
+	{"name": "Outpost 2", "path": ""},
+	{"name": "Inside the Factory", "path": ""},
+]
 
 ## Design resolution matching hud.gd (project has no stretch mode).
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -60,7 +73,8 @@ const DEMO_CATALOG: Array[Dictionary] = [
 
 const CAPTION_BY_BUTTON: Dictionary[StringName, String] = {
 	&"PlayButton": "DROP INTO THE PLAYABLE ARENA",
-	&"DemosButton": "BROWSE TEST ARENAS & MECHANIC DEMOS",
+	&"LevelSelectButton": "PICK A LEVEL & SEE YOUR BEST TIMES",
+	&"DemosButton": "DEVELOPER TEST ROOMS & MECHANIC DEMOS",
 	&"OptionsButton": "TUNE MOUSE SENSITIVITY, FOV & STICK SPEED",
 	&"QuitButton": "EXIT ANOMALY TO DESKTOP",
 }
@@ -76,6 +90,10 @@ signal quit_requested()
 ## Set false in headless tests to validate scene loading without replacing the runner tree.
 @export var allow_scene_change: bool = true
 
+## What the level select reads. Left null it is `Progress.shared()`; tests and proofs set their own.
+var progress: Progress
+var _level_rows: Array[LevelRowScript] = []
+
 var _active_subpanel: Subpanel = Subpanel.NONE
 var _demo_entries: Array[Dictionary] = []
 var _demo_buttons: Array[DemoEntryButtonScript] = []
@@ -84,6 +102,10 @@ var _last_launch_path: String = ""
 
 @onready var _menu_root: Control = %MenuRoot
 @onready var _play_button: ComicButtonScript = %PlayButton
+@onready var _level_select_button: ComicButtonScript = %LevelSelectButton
+@onready var _levels_panel: PanelContainer = %LevelsPanel
+@onready var _levels_list: VBoxContainer = %LevelsList
+@onready var _levels_back_button: ComicButtonScript = %LevelsBackButton
 @onready var _demos_button: ComicButtonScript = %DemosButton
 @onready var _options_button: ComicButtonScript = %OptionsButton
 @onready var _quit_button: ComicButtonScript = %QuitButton
@@ -110,6 +132,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 
 	_populate_demos()
+	_populate_levels()
 	_style_sliders()
 	_connect_signals()
 	_wire_primary_focus()
@@ -126,7 +149,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		if _active_subpanel != Subpanel.NONE:
-			var return_target: Control = _demos_button if _active_subpanel == Subpanel.DEMOS else _options_button
+			var return_target: Control = _options_button
+			if _active_subpanel == Subpanel.DEMOS:
+				return_target = _demos_button
+			elif _active_subpanel == Subpanel.LEVELS:
+				return_target = _level_select_button
 			open_main()
 			return_target.grab_focus()
 			get_viewport().set_input_as_handled()
@@ -153,6 +180,7 @@ func open_main() -> void:
 	_active_subpanel = Subpanel.NONE
 	_demos_panel.visible = false
 	_options_panel.visible = false
+	_levels_panel.visible = false
 	subpanel_changed.emit(_active_subpanel)
 
 
@@ -160,6 +188,7 @@ func open_demos() -> void:
 	_active_subpanel = Subpanel.DEMOS
 	_demos_panel.visible = true
 	_options_panel.visible = false
+	_levels_panel.visible = false
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(&"DemosButton", "")
 	_wire_demos_focus()
@@ -174,11 +203,30 @@ func open_options() -> void:
 	_active_subpanel = Subpanel.OPTIONS
 	_demos_panel.visible = false
 	_options_panel.visible = true
+	_levels_panel.visible = false
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(&"OptionsButton", "")
 	_sync_options_from_tune()
 	_wire_options_focus()
 	_sens_slider.grab_focus()
+	subpanel_changed.emit(_active_subpanel)
+
+
+func open_levels() -> void:
+	_active_subpanel = Subpanel.LEVELS
+	_demos_panel.visible = false
+	_options_panel.visible = false
+	_levels_panel.visible = true
+	if _caption_label != null:
+		_caption_label.text = CAPTION_BY_BUTTON.get(&"LevelSelectButton", "")
+	_refresh_levels()
+	_wire_levels_focus()
+	var target: Control = _levels_back_button
+	for row: LevelRowScript in _level_rows:
+		if not row.disabled:
+			target = row
+			break
+	target.grab_focus()
 	subpanel_changed.emit(_active_subpanel)
 
 
@@ -278,7 +326,36 @@ func _populate_demos() -> void:
 		_demo_buttons.append(btn)
 
 
+func _populate_levels() -> void:
+	for i: int in range(LEVEL_CATALOG.size()):
+		var row := LevelRowScript.new()
+		row.name = "LevelRow_%d" % (i + 1)
+		row.level_id = Progress.LEVELS[i]
+		var path: String = String(LEVEL_CATALOG[i]["path"])
+		row.configure("%d %s" % [i + 1, LEVEL_CATALOG[i]["name"]], "", "", path)
+		row.pressed.connect(launch_scene.bind(path))
+		_levels_list.add_child(row)
+		_level_rows.append(row)
+
+
+func _refresh_levels() -> void:
+	var save: Progress = progress if progress != null else Progress.shared()
+	for i: int in range(_level_rows.size()):
+		var row: LevelRowScript = _level_rows[i]
+		var state := LevelRowScript.State.LOCKED
+		if save.is_unlocked(row.level_id):
+			if row.scene_path.is_empty() or not ResourceLoader.exists(row.scene_path):
+				state = LevelRowScript.State.NOT_BUILT
+			elif save.is_completed(row.level_id):
+				state = LevelRowScript.State.FINISHED
+			else:
+				state = LevelRowScript.State.OPEN
+		row.set_level_state(state, save.best_time(row.level_id), i)
+
+
 func _connect_signals() -> void:
+	_level_select_button.pressed.connect(_on_level_select_pressed)
+	_levels_back_button.pressed.connect(_on_levels_back_pressed)
 	_play_button.pressed.connect(_on_play_pressed)
 	_demos_button.pressed.connect(_on_demos_pressed)
 	_options_button.pressed.connect(_on_options_pressed)
@@ -291,7 +368,7 @@ func _connect_signals() -> void:
 	_fov_slider.value_changed.connect(_on_fov_slider_changed)
 	_stick_slider.value_changed.connect(_on_stick_slider_changed)
 
-	for btn: ComicButtonScript in [_play_button, _demos_button, _options_button, _quit_button]:
+	for btn: ComicButtonScript in [_play_button, _level_select_button, _demos_button, _options_button, _quit_button]:
 		btn.focus_entered.connect(_on_primary_focus_entered.bind(StringName(btn.name)))
 
 
@@ -302,6 +379,26 @@ func _wire_primary_focus() -> void:
 		var next_ctrl: Control = stack[(i + 1) % stack.size()]
 		stack[i].focus_neighbor_top = stack[i].get_path_to(prev_ctrl)
 		stack[i].focus_neighbor_bottom = stack[i].get_path_to(next_ctrl)
+
+	# Level select shares Play's row: left/right between them, up/down as Play.
+	_play_button.focus_neighbor_right = _play_button.get_path_to(_level_select_button)
+	_level_select_button.focus_neighbor_left = _level_select_button.get_path_to(_play_button)
+	_level_select_button.focus_neighbor_top = _level_select_button.get_path_to(_quit_button)
+	_level_select_button.focus_neighbor_bottom = _level_select_button.get_path_to(_demos_button)
+
+
+func _wire_levels_focus() -> void:
+	var items: Array[Control] = []
+	for row: LevelRowScript in _level_rows:
+		items.append(row)
+	items.append(_levels_back_button)
+	for i: int in range(items.size()):
+		var prev_ctrl: Control = items[(i - 1 + items.size()) % items.size()]
+		var next_ctrl: Control = items[(i + 1) % items.size()]
+		items[i].focus_neighbor_top = items[i].get_path_to(prev_ctrl)
+		items[i].focus_neighbor_bottom = items[i].get_path_to(next_ctrl)
+		items[i].focus_neighbor_left = items[i].get_path_to(_level_select_button)
+	_level_select_button.focus_neighbor_right = _level_select_button.get_path_to(items[0])
 
 
 func _wire_demos_focus() -> void:
@@ -434,6 +531,18 @@ func _on_primary_focus_entered(button_name: StringName) -> void:
 
 func _on_play_pressed() -> void:
 	launch_scene(get_play_scene_path())
+
+
+func _on_level_select_pressed() -> void:
+	if _active_subpanel == Subpanel.LEVELS:
+		_on_levels_back_pressed()
+	else:
+		open_levels()
+
+
+func _on_levels_back_pressed() -> void:
+	open_main()
+	_level_select_button.grab_focus()
 
 
 func _on_demos_pressed() -> void:

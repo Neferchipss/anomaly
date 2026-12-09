@@ -2,6 +2,75 @@
 
 Greybox arenas and layout notes for Level 1 (*Abandoned Outskirts*, Zone 1 palette: `#c1ac91` dusty sand, `#b2956d` tan, `#505358` slate, `#d96743` / `#397d8a` sunset sky). Budget: ~2:40 total (`design/decisions/D-003-level-structure/proposals/C.md`).
 
+Arena 2 reference breakdown: `kb/references/level1-windmill-basin.md` (plus `kb/references/arena-lockin-waves.md` and `kb/references/combat-arena-verticality.md`).
+
+---
+
+## Arena 2 — The Windmill Basin (`l1_a2_windmill_basin.tscn`)
+
+An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`, `7 m` corner chamfers) anchored by a central creaking rusted wind-turbine pylon whose slow rotating 3-blade rotor sweeps a crisp moving shadow across figure-8 dunes. Built for Level 1's grounded kit (Pistol + Assault Rifle; zero grapple or satchel required) to unlock **Rage** organically and pay it off against a breaching 7-Claw pack.
+
+### Layout & Two Tiers
+
+```text
+                                             [ WRECK LANDMARK (north-north-east horizon) ]
+                  +===[ NORTH BREACH BAY (enclosed pen) ]===+
+                  |         (7-Claw Wave 3 spawn)           |
+             /----+---------== NORTH SHUTTER ==-------------+----\
+            /  (HL)         [CoverLow_NorthApron]      (AR)  // EXIT DOOR (warm-white portal)
+           /       [NW Pier 2.2m]       [NE Pier 2.2m]       //
+          +--------------------------------------------------+
+          | [WestRampN]                               [EastRampN] |
+          | [WEST DUNE]   (West Swell)  /---\  (East  [EAST DUNE] |
+          | [RIDGE+2.4]   [figure-8]   |PYLON| Swell) [RIDGE+2.4] |
+          | [(HS) rim ]                \-----/        [(HS) rim ] |
+          | [WestRampS]      (sweeping blade shadow)  [EastRampS] |
+          +--------------------------------------------------+
+           \  (AR)  [CoverLow_SW]   [Trigger]   [CoverLow_SE]  (HS) /
+            \                  (drop-in 3.5 m)                     /
+             \-----------------+== OVERLOOK ==+-------------------/
+                               | EntranceDoor |  (+3.5 m survey lip)
+                               | Player Spawn |
+                               +--------------+
+```
+
+| Tier | Elevation | Geometry | How you reach it | Tactical role |
+|---|---|---|---|---|
+| **Tier 0** | `0.0 m` (crests `+0.65 m`) | Octagonal sand floor with gentle figure-8 dune swells around the central turbine plinth (`2.2 m`) | Entry drop-in (`-3.5 m` from South Overlook) | High-speed figure-8 kiting, open-backed `1.1 m` / `2.2 m` maneuver cover, rim health/ammo pickups |
+| **Tier 1** | `+2.4 m` | **West Dune Ridge** & **East Dune Ridge** (asymmetric flanking terraces) | Bidirectional `3.4 m`-wide walkable sand ramps (`~24–25°`) on both North and South ends; open drop-offs into center | Elevated weakpoint sightlines onto Claw masks across the dunes, quick flank resets, rim small-health perches |
+
+- **Containment:** Perimeter walls rise to `13.0 m` (`10.6 m` above the `+2.4 m` Tier-1 ridges, exceeding the `>= 10 m` rule). The `+3.5 m` South Entry Overlook is a one-way drop-in (`> 1.6 m` jump height) sealed behind by `EntranceDoor`; the Wave 3 North Breach Bay is a fully walled and roofed pen (`4.2 m` ceiling), so containment holds even after the north shutter opens.
+- **Rotating Turbine Blade Shadow:** `TurbineRotor` (hub at `Y = 10.6 m`, `6.2 m` blades, lowest tip clearance `4.4 m`) rotates slowly at `0.38 rad/s` (~16.5 s/rev) with zero physics collision and zero damage, sweeping a moving shadow across the central figure-8 lanes.
+
+---
+
+### Combat Flow
+
+1. **Survey & One-Way Drop-In (`Y = +3.5 m` → `0.0 m`)**
+   - Player spawns in the shaded South Entry Tunnel (`(0, 3.5, 19.6)`) looking North through the open `EntranceDoor` onto the survey lip.
+   - Before dropping in, the player reads the entire arena: the spinning turbine and sweeping shadow, both flanking dune ridges, the sunlit NE `ExitDoor`, and the distant Wreck rising above the north rim. The `NorthBreachShutter` sits behind the turbine pylon from here and shows once the player moves off centre.
+   - Dropping `3.5 m` onto the sand floor enters `TriggerVolume` (`Z ∈ [7.6, 12.8]`, safely below the overlook), saving `ArenaCheckpoint` at `(0, 0, 11.4)`, slamming `EntranceDoor` shut, keeping `ExitDoor` locked, and spawning Wave 1.
+2. **Three Escalating Waves (`l1_a2_wave_1..3.tres`, 20% overlap advance)**
+   - **Wave 1 (`9 × JackalClaw`):** Spawns out of entry sightline across `claw_nw_alcove`, `claw_ne_alcove`, `claw_west_rim`, and `claw_east_rim`. Pure weakpoint kills (`60 HP × 0.1 = 6 Rage` each) award up to **`54` Rage** — crossing `rage_drain_floor = 50` so progress sticks, while staying well below `100` so Rage is never ready during Wave 1 (`design/BALANCE.md`). Advances at `1` remaining (`<= 20%`).
+   - **Wave 2 (`9 × JackalClaw`):** Pincers from all 6 perimeter markers (`west/east rim`, `sw/se flank`, `nw/ne alcove`) to force full figure-8 kiting and rim pickup runs. Combined Waves 1–2 (`18` Claws = `1080` HP) yield **`108` potential Rage** — so by the `17th` weakpoint kill (the exact moment Wave 2 drops to `1` remaining and triggers Wave 3), Rage hits **`100` full** from `0` even with zero carryover from Arena 1 and zero parries. The existing HUD Rage prompt lights up on cue.
+   - **Wave 3 (`7 × JackalClaw` — North Shutter Breach):** On `Events.wave_started(&"l1_a2_windmill_basin", 3)`, `WindmillBasinController` unlocks `NorthBreachShutter` (`ArenaDoor` at `(0, 0, -14)`), slamming it upward as a **7-Claw pack** bursts out of the enclosed North Breach Bay into the courtyard — an immediate showcase for **Rage Burst** + **×5 Rage Shot**. On death/restart (`Arena.arena_reset`), `NorthBreachShutter` snaps back closed for Wave 1.
+3. **Clear & Exit**
+   - Killing every Claw across all 3 waves emits `Events.arena_cleared(&"l1_a2_windmill_basin")` once and unlocks `EntranceDoor` and the warm-white framed NE `ExitDoor` leading toward Level 2.
+4. **Rim Pickup Spots (`PickupSpots`, auto-restored on restart)**
+   - `HealthSmall_WestRim` & `HealthSmall_EastRim` (`+2.4 m` upper rim ridges), `HealthSmall_SouthEastRim` (SE rim), `HealthLarge_NorthWestRim` (exposed NW rim), `AmmoRifle_SouthWestRim` (SW rim), `AmmoRifle_NorthEastRim` (NE exit rim).
+
+*(Note: the smashable-panel secret under the turbine stair is intentionally deferred out of #282.)*
+
+---
+
+### Levels Lane Standard Answers (`design/VISION.md` → Standards)
+
+1. **What the space teaches / tests:** Teaches and pays off **Rage** without popup screens — Waves 1–2's `9 + 9` Jackal Claws reward sustained weakpoint precision across grounded figure-8 sand dunes until the meter hits 100 right as Wave 3's north shutter slams open with a 7-Claw pack, making Rage Burst / Rage Shot the unmistakable answer.
+2. **What it says about the world:** An abandoned outer desert wind-pumping courtyard half-buried in ochre sand where scavengers abandoned spilled crates facing *away* from the colossus and left a thick black siphon conduit running straight out of the basin toward the wreck; the creaking, still-turning turbine marks a dead settlement whose machines kept spinning after its people fled.
+3. **How it points to the wreck:** From the `+3.5 m` South Entry Overlook, the fog-exempt maroon-brown Wreck silhouette rises over the north rim just right of the turbine hub, on the same side as the severed black floor siphon cable and the sunlit NE `ExitDoor`.
+4. **Its routes:** Dual-lobe **figure-8** sand lanes (`>= 5 m` clearance around the central `2.2 m` pylon base) paired with asymmetric West and East `+2.4 m` dune ridges; every pocket has **>= 2 exits** (bidirectional North and South walkable ramps plus open inner drop-offs, chamfered octagon walls, and open-backed `1.1 m` / `2.2 m` maneuver cover with zero dead ends).
+5. **How navigation reads:** Purely through architecture, luminance, and landmark — zero HUD arrows and zero reserved gameplay colours (`#ffb21f`, `#36f0ff`, `#ff2d3a`, `#9dff4a`) on geometry: the dark recessed North Breach Shutter reads as a hostile monster bay, while the warm-white (`#fff4e0`) sunlit NE portal frames the Wreck on the horizon and the severed black floor cable guides the eye straight out once cleared.
+
 ---
 
 ## Arena 1 — The Dry Cistern (`l1_a1_dry_cistern.tscn`)
@@ -69,3 +138,84 @@ A sunken `28 × 24 m` concrete drainage basin (`1.5` vertical tiers, `0.0 m` bas
 - **Points to wreck:** The dry central channel, buried black siphon conduit, bright sunlit North archway, and locked North `ExitDoor` all align on the `-Z` axis directly toward the fog-exempt Colossal Wreck silhouette filling ~20% of the sunset sky above the north crest.
 - **Routes:** Figure-8 central loop around four open-backed `2.2 m` piers paired with four dual-ramp `+1.5 m` corner rim terraces and a `6.0 m` East-West sluice cross-aisle—every pocket and corner has at least 2 exits and zero dead ends, with zero grapple or satchel required.
 - **Navigation:** Zero HUD arrows and zero reserved gameplay colours (`#ffb21f`, `#36f0ff`, `#ff2d3a`, `#9dff4a`) in architecture—luminance leads from the shaded `+3.5 m` entry alcove onto the sunlit basin and bright sun-bleached warm-white North archway (`#ede0ca` / `#fff4e0`), while the black siphon conduit and distant wreck anchor the forward exit line.
+
+---
+
+# Connectors: C1A Sunlit Ridge and C1B Siphon Culvert
+
+Greybox traversal connectors (zone 1 palette plus the fog-exempt dark maroon-brown `#3a201d` colossal wreck). Reference breakdown: `kb/references/traversal-connectors.md`.
+
+## Connector Scenes & Join Contract
+
+Both connectors are self-contained traversal pieces with **no enemies, no locks/doors, and no dead ends**. Each root exposes direct `Marker3D` children named `Start` and `End` (both facing `-Z`) so the assembled Level 1 scene can chain C1A → A1 → C1B → A2 (A1 has no `Start`/`End` nodes: it uses `PlayerSpawn` and `ExitDoor`), plus `PathWaypoints` tracing the walkable centerline.
+
+| Scene | Role | `Start` | `End` | Walked path | Pure sprint @ `10.5 m/s` | Natural walk |
+|---|---|---|---|---:|---:|---:|
+| `l1_c1a_sunlit_ridge.tscn` | **C1A — The Sunlit Ridge** (opening walk → A1 Dry Cistern) | `(0, 0, 0)` | `(0, -3.0, -155)` | `~157 m` | `15.0 s` | `~20 s` |
+| `l1_c1b_siphon_culvert.tscn` | **C1B — The Siphon Culvert** (breather A1 → A2 Windmill Basin) | `(0, 0, 0)` | `(0, 0, -198)` | `~199 m` | `19.0 s` | `~25 s` |
+
+---
+
+## Layout Summary
+
+### C1A — The Sunlit Ridge (`l1_c1a_sunlit_ridge.tscn`)
+```text
+           [ FOG-EXEMPT WRECK SILHOUETTE (~20% sky, Z = -355) ]
+                             |
+                   (End: 0, -3.0, -155)
+              +------- CISTERN RIM (-3.0 m) -------+
+              |====== 3.0 m ONE-WAY DROP (Z=-147) ==|
+              |   [Exit Arch — bright sky gap]      |
+              |  [Static Scrap Crate]               | (Z = -128)
+               \                                   /
+                \       [Overturned Buggy]        /  (Z = -72, nose south;
+                 |      supplies strewn SOUTH --->|   fled AWAY from wreck)
+                /       (skid tracks from north)  \
+               /   [Sunlit Ridge Vista Overlook]   \ (East ravine cliff)
+              |       [Shaded Start Cleft]          |
+              +-------- (Start: 0, 0, 0) -----------+
+```
+- **0–24 m (Compression → Vista):** Begins in a shadowed sandstone cleft (`5.5 m` wide) and bursts out onto an open sun-bleached canyon ridge framing the distant fog-exempt spider-machine wreck on the northern horizon.
+- **24–115 m (Environmental Story Beat):** Sweeps along a gentle S-curve past an overturned desert scavenger buggy angled nose-south (fleeing *away* from the wreck) with tire skids behind it and cases, rolled bone-white tarps, drab slate jerrycans, and a detached wheel scattered southward.
+- **115–157 m (Interactive Hook & One-Way Drop):** Narrows between slate ruin walls past a chunky slatted scrap crate (static D-006 smashable placeholder, no logic) through a sunlit archway onto a survey lip, dropping sheer **3.0 m** onto the cistern rim (`End` at `Y = -3.0`, exceeding `1.6 m` plain jump so the player cannot climb back up).
+
+### C1B — The Siphon Culvert (`l1_c1b_siphon_culvert.tscn`)
+```text
+        [ CLOSER FOG-EXEMPT WRECK SILHOUETTE (~28% sky, Z = -295) ]
+                             |
+                   [ A2 Basin Preview (-4 m) ]
+              +--- SURVEY LEDGE (End: 0, 0, -198) ---+
+              |  [Bright Sunset Sky Gap Outflow]     | (Z = -188)
+              |                                      |
+   [Cracked   |  ==|  Lower Storm Culvert            | (Z = -145, dust & warm-white
+   Bulkhead]  |  ==|  (thick black cable -> -Z)      |  slivers leaking out)
+               \ ==\                                /
+                | ==|  14 m SKYLIGHT CHAMBER       |[10 m Alcove + Iron Grapple Ring]
+                | ==|  (wreck framed overhead!)    |(Z = -89, disabled/revisit teaser)
+               / ==/                                \
+              |  ==|  Entry Culvert + Severed End    | (Z = -3.5, frayed copper/black)
+              +-------- (Start: 0, 0, 0) ------------+
+```
+- **0–66 m (Compression & Cable Lead):** Enters a ribbed concrete storm tunnel where a thick `0.48 m` severed black power trunk (with frayed metallic wire stubs near `Start`) runs north toward the wreck along the west shoulder.
+- **66–106 m (Skylight Release & L2 Grapple Teaser):** Opens into a `14 m` tall breached concrete shaft that pours daylight onto a sunlit sand drift and frames the colossal wreck visibly closer overhead. Ten meters up (`Y = 10.0 m`) on the sheer east wall sits a recessed alcove with a silhouetted dark-iron grapple ring (`enabled = false` `GrapplePoint` + wrought-iron ring, zero acid green) teasing an L2 grapple revisit.
+- **106–198 m (L3 Satchel Teaser & Survey Ledge Exit):** Passes a flush cracked plaster bulkhead on the west wall (`Z = -145`) leaking warm-white daylight slivers, dust haze, and chalk rubble (solid collision; L3 satchel revisit teaser), then pulls forward into a blinding sunset sky gap onto an elevated survey ledge (`End` at `(0, 0, -198)`) overlooking the second arena.
+
+---
+
+## Levels Lane Standard (Connectors: C1A & C1B)
+
+Per NEFER's binding **Meaningful and Well-Designed** standard (`design/VISION.md` → Standards, `swarm/lanes/levels.md`):
+
+1. **What each space teaches / tests:**
+   - **C1A (Sunlit Ridge):** Safely calibrates first-person run speed (`10.5 m/s`), gentle turning, visual target scanning (spotting the wreck silhouette and static smashable scrap crate hook), and one-way vertical commitment (`3.0 m` cistern drop) before the first fight with zero tutorial popups.
+   - **C1B (Siphon Culvert):** Serves as an adrenaline breather between A1 and A2 while training players to look up (skylight shaft + `10 m` grapple alcove) and read destructible-looking masonry tells (cracked dust-leaking bulkhead) for later Level 2/3 tool revisits.
+2. **What each space says about the world:**
+   - **C1A:** The desert outskirts are already abandoned — the overturned buggy facing south with its cargo spilled *away* from the wreck tells the player at run speed that scavengers fled in panic from whatever is stirring near the machine, while the player is walking straight into it.
+   - **C1B:** Humanity built subterranean siphon infrastructure to harvest power off the dormant colossus — the severed `0.48 m` black power trunk clamped to the culvert floor physically ties the outskirts straight into the wreck's power grid.
+3. **How each space points to the wreck:**
+   - **C1A:** Frames the fog-exempt dark maroon-brown spider-machine silhouette (`~20%` sky) immediately upon leaving the start cleft, holds it across the open east ravine, and centers it inside the final ruin archway directly above the cistern drop.
+   - **C1B:** Uses the continuous black power cable as an underground tether pointing dead-north, reveals the wreck visibly larger and closer (`~28%` sky) through the breached `14 m` skylight shaft, and frames it dead-ahead over the exit survey ledge.
+4. **Routes (and zero dead ends / locks):**
+   - Both scenes are single-direction purposeful connectors with `5.5–12 m` wide unobstructed walking lanes, zero enemies, zero locked doors, and zero walk-in dead-end rooms. C1A's east cliff edge uses a waist-high parapet + rail containment so vistas stay open without pit-falls; C1A ends in a clean one-way `3.0 m` drop (`> 1.6 m` jump); both C1B secret teasers sit flush on or `10 m` above the main bore so curiosity never traps the player in a cul-de-sac.
+5. **How navigation reads (UI-free, zero reserved colours):**
+   - Pure luminance and silhouette contrast: shadowed sandstone cleft → sun-drenched ridge → dark-framed ruin arch framing a bright sunset sky gap (C1A); dark slate culvert → bright sunlit skylight shaft → blinding sunset sky gap and warm-white `#fff4e0` outflow bounce on the survey ledge (C1B). Zero amber (`#ffb21f`), cyan (`#36f0ff`), red (`#ff2d3a`), or acid green (`#9dff4a`) appear anywhere in either scene.
