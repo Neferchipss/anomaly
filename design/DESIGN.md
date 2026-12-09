@@ -156,9 +156,63 @@ Proposal C won (90.2 / 100): **Asymmetric Escalation**, 9 distinct arenas + 1 bo
 | 2 Outpost 1 (junkyard) | 3:25 | Grapple; Pouncer; Scrap Kite | A1 Crusher Pit (34x30 m, 3 waves); A2 Hanging Derrick (38x34 m, 3 waves) |
 | 3 The Street | 3:55 | Volley gun, Satchel; Brute | A1 Slanted Bazaar (44x26 m, 3 waves); A2 Overpass Plaza (44x38 m, 3 waves) |
 | 4 Outpost 2 (military) | 4:30 | Herald; full kit | A1 Checkpoint Rampart (32x26 m, 2 waves); A2 Killing Yard (58x48 m, 4 waves, Wave 3 opens the east bunker) |
-| 5 Inside the Factory | 5:50-6:20 | 2 Brutes, ceiling Kites; boss | A1 Furnace Foundry (42x36 m, 15 m ceiling, 4 waves, furnace vents); Boss arena (56x56 m, 22 m ceiling, 8 grapple points; boss design: D-004) |
+| 5 Inside the Factory | 5:50-6:20 | 2 Brutes, ceiling Kites; boss | A1 Furnace Foundry (42x36 m, 15 m ceiling, 4 waves, furnace vents); Boss arena (56x56 m, 22 m ceiling, 8 grapple points; boss: see **Final boss** below, D-004) |
 
 **Arena rules (every level task follows them):** figure-8 / dual-ring loops, 2 exits from every pocket, no dead ends; cover only 1.1 m or 2.2 m, open-backed; lockdown `Area3D` inside the drop-in zone fires `Events.arena_started`; outdoor walls at least 10 m above the highest walkable tier (inward lips from L3); exits sealed by a 2.4 m `BlastShutter` and `GrapplePoint.enabled = false` until `Events.arena_cleared`; 2-4 waves, next wave when 20% or fewer of the current one remain; spawns only from `SpawnChute`s out of view with a 0.7 s clang + dust tell; max 1 Herald alive, max 1 Brute per wave (2 in L5 A1 Wave 4); 3-4 grapple hooks per compact arena, 5-6 per wide one, 18-24 m apart, at least one visible from the entry; from L3 A2 each arena has two 5.5-7 m ledges with a satchel shortcut; health/ammo on outer rims and high ledges; every arena ends with a 20-25 s connector with a job. No amber, cyan, red or acid green for wayfinding; exits are lit warm-white, locked exits wear black-and-bone chevrons; the wreck is a fog-exempt backdrop that grows from ~20% of the sky (L1) to ~75% (L4). Greybox first (`game/levels/level_<n>_greybox.tscn`, passes containment and runtime checks), art dressing after.
+
+## Final boss: the Heart of the Wreck _(decided by council D-004, proposal A, [result](decisions/D-004-final-boss/result.md), [proposal A](decisions/D-004-final-boss/proposals/A.md) for full rationale; quorum degraded, pending NEFER ok)_
+The 130 m wreck is never fought as one body. The player is **inside its heart**; the boss is the heart's machinery, separate fightable parts hung off the boss stage's `BossAnchor`: **4 Piston Arms** punching in through the hall walls, a **Core** on the plinth wrapped in **4 Armour Petals**, and **4 Siphon Cables** (the black cables followed since Level 1) feeding it from the ceiling. Three phases, **each a different verb**: **Strip** (break the arm joints), **Climb** (grapple up to crack the core's valves), **Cut** (sever the cables while the core tears free). Scale comes from the hall moving, not from a giant mesh. About **4:00**.
+
+**Beats:** the Spine Catwalk ends, ribs shudder, lights go crimson, the core opens an eye-like iris; a 2 s title card, no cutscene, the player drops onto the floor ring. At the end the cables go slack, the crimson dies, silence: the wreck is scrap. Story text around it: _(NEFER)_.
+
+| # | Phase | Goal | Ends when | Target | Phase-change signal |
+|---|---|---|---|---|---|
+| 1 | **Strip** | destroy 4 Arm Joints | all 4 destroyed | ~80 s | arms retract screaming; amber glow on the petals; horn + music drop |
+| 2 | **Climb** | destroy 3 Core Valves | all 3 destroyed | ~90 s | petals fall off; the iris glares; the floor floods with slag; a riff layer joins |
+| 3 | **Cut** | cut 4 Cables, then finish the core | core health empty | ~70 s | the core tears free with a hull groan; hall lights swing; finisher in the last ~15 s |
+
+**Between phases:** a ~4 s **damage window** (stun): the new weakpoints glow amber for free Rage, and the chutes drop a **full health, ammo and satchel refill**. One second of slow motion at each phase end.
+
+**Attacks** (every attack has a tell; cyan = parryable, per the reserved colours):
+| Phase | Attack | Tell | Parry | Answer |
+|---|---|---|---|---|
+| 1 | **Slam**: arm punches a floor circle | arm rises 1.2 s, circle glows white | no | leave the circle, grapple away |
+| 1 | **Sweep**: arm swings along the floor ring, 1.1 m high | 1 s wind-up, low horn | no | jump or grapple over |
+| 1 | **Knuckle jab**: fast punch at the player | knuckle flashes **cyan** + chime, 0.6 s | **yes**: arm recoils, joint exposed 3 s at ×1.5 | parry, then pistol the joint |
+| 2 | **Slag geyser**: columns burst from the floor ring | 1.5 s orange glow in floor cracks | no | stay on hooks and catwalk |
+| 2 | **Plasma bolt**: slow large orb from the core | **cyan** core flash, rising chime, 0.9 s | **yes**: reflects into a valve for a free hit | parry it on purpose |
+| 2 | **Petal saws**: the 4 fallen petals spin along the floor ring | grinding, sparks | no | avoid, or satchel them |
+| 3 | **Pendulum swing**: the core swings across the hall at head height | that side's cable anchors go taut and groan 1.5 s | no | grapple over, or go to the far side |
+| 3 | **Cable lash**: a cable whips across the floor | **cyan** flash on the cable tip, 0.5 s | **yes**: severs that cable's last segment for bonus damage | parry it |
+| 3 | **Furnace breath**: flame cone from the core | iris snaps wide, 1 s roar + white glow | no | behind a pillar, or blast-jump out |
+
+One arm attacks at a time in Phase 1 (a second joins late). **Adds** from the 4 chutes: small Claw/Pouncer packs in Phase 1; 1 Brute + ceiling Kites in Phase 2; Pouncers and Claws, then 1 Brute late, in Phase 3. The attack-token rule caps pressure, and boss attacks land in the gaps of the fodder.
+
+**Weakpoints** (amber in the world; the only amber on the boss):
+| Part | Count | Where | Reached by | Destroying it |
+|---|---|---|---|---|
+| **Arm Joint** (knuckle) | 4 | knuckle of each arm, 3–6 m up | pistol from the floor during a slam, or from a hook | the arm tears loose for the rest of the fight, leaving a slag ramp up to the catwalk |
+| **Core Valve** | 3 | top of the core, 9–11 m up | grapple to a 10 m hook, satchel blast-jump over the petal ring, pistol or volley down | the core loses a shield layer; the valve vents and clears slag on its side for 15 s |
+| **Cable Anchor** | 4 | where each cable meets the ring girder (A: 18–20 m) | **grapple to a hook, then satchel blast-jump**, shoot the anchor | the cable drops; the core hangs lower and swings shorter; 1.5 s stagger |
+| **Core Iris** | 1 | centre of the core, open only at the end | after the 4th cut the core crashes onto the plinth, iris open 6 s | **Rage shot** (500 on a weakpoint) or pistol: the finish |
+
+Every tool is demanded: pistol (joints, valves, anchors), assault rifle (fodder, petal saws), volley (Brute rear tank, iris up close), parry (jab, bolt, lash), grapple (everything), satchel (anchors, the valve jump), Rage (the finish; Rage Burst clears saws and fodder).
+
+**Arena** (the existing L5 boss stage, unchanged): 56×56 m, 22 m ceiling, 8 crane hooks at 10 m, 6.5 m catwalk, 4 chutes, `BossAnchor` at the centre. Arms come from 4 wall sockets on the diagonals between the chutes; they reach the floor ring but not the outer 2 m of the catwalk, so the catwalk is the refuge and the route to the hooks. Hooks stay enabled all fight. Rim stations: ammo and health in the phase windows and from weakpoint kills; **one satchel station always on**; parry kills drop satchels (D-002). Slag floor only in Phase 2.
+
+**Scale and presentation:** never show a 130 m body. The hall's rib walls shift slowly with dust, ceiling girders sway as the core hangs, two ceiling oculi show a vast machine grinding past. Long tells on the slow arms; only the Phase 3 core is fast. Small camera shake on slams and cuts (option to turn off), no forced camera, fixed FOV. **No boss health bar:** three phase pips at the top with dots for the phase's remaining weakpoints.
+
+**Build:** separate parts, no giant skinned mesh. Piston Arm: 1 rig (~5 bones, 6 animations: idle, slam, sweep, jab, retract, die), 4 mirrored instances, joint collider is the weakpoint. Core: static mesh + 4 petals + 3 valves + iris, AnimationPlayer/tweens. Cables: 4 segmented rigid chains (rigid-segment rule, like Kite and Herald), anchors are weakpoint colliders. Hall dressing reuses the L5 boss stage and the base08 kit. Everything except the `BossController` can be built and tested alone as a greybox.
+
+**Checkpoints:** at the start of Phase 2 and Phase 3, restoring the health, ammo and satchels held at that moment; Phase 1 uses the normal arena restart. D-005: the boss pays no skill points.
+
+**Cut order (proposal A):** Phase 3 pendulum swing first (keep the cuts with a static hanging core), then the Phase 2 petal saws, then the Phase 2 Kites; if too long, 3 arm joints instead of 4; if too hard, longer stun windows and no Phase 2 Brute.
+
+**Build notes (orchestrator, technical, from the ballots; NEFER may overrule):**
+- **Static hanging core first.** Phase 3 is built with a static core that hangs lower with each cut; the pendulum swing is a later task (A's own first cut; 3 of 6 voters asked for it).
+- **Anchor reach.** A hook (10 m) plus a blast jump (~8 m at the feet) reaches about 18–19 m, so anchors at 18–20 m are not reliably reachable. The greybox places them where hook + satchel clears them with at least 1 m margin (target 16–17 m; 3 of 6 voters).
+- **No soft-lock.** A phase checkpoint restores at least 1 satchel (and the satchel station stays on), so a Phase 3 restart can always reach the anchors (3 of 6 voters asked for at least 50 HP and 1 satchel; the HP floor is NEFER's call).
+- Weakpoint and core HP are not set by A: start values live in `game/core/tuning.gd` and are tuned against the phase target times in `design/BALANCE.md`.
 
 ## Progression
 Two layers:
@@ -207,5 +261,5 @@ Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
 ## Open questions
 - Story, pitch, the player (NEFER, coming).
 - Enemy roster incl. the 2 AI-made enemies: council D-001. Still open for NEFER: which AI tool the team uses to make them.
-- Final boss: **the wreck waking up** (NEFER). How the fight works: council D-004 (`design/decisions/D-004-final-boss/`).
+- Final boss: **the wreck waking up** (NEFER): decided by council D-004 (see **Final boss**), pending NEFER ok.
 - Not answered yet (defaults in use): camera feel, death/restart rule, between-arena exploration, tone, how the story is told, accessibility.
