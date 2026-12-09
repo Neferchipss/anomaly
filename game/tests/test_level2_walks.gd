@@ -40,12 +40,30 @@ func test_c2a_riggers_gap() -> void:
 	if not (scene is L2C2ARiggersGap):
 		fail("C2A root is not L2C2ARiggersGap")
 	else:
-		var g := scene as L2C2ARiggersGap
-		if g.grapple_unlocked:
-			fail("C2A grapple flag must start false")
-		g.grant_grapple()
-		if not g.grapple_unlocked:
-			fail("C2A grant_grapple did not set the flag")
+		# A player present when the gap loads starts without the grapple; touching the pickup grants it.
+		var player: Node3D = load("res://player/player.tscn").instantiate() as Node3D
+		player.add_to_group(&"player")
+		var gap: Node3D = (load(C2A) as PackedScene).instantiate() as Node3D
+		tree.root.add_child(player)
+		tree.root.add_child(gap)
+		await tree.physics_frame
+		var unlocks: ToolUnlocks = player.get_node_or_null(^"ToolUnlocks") as ToolUnlocks
+		var pickup: ToolPickup = gap.get_node_or_null(^"GrapplePickup") as ToolPickup
+		if unlocks == null or pickup == null:
+			fail("C2A needs a player ToolUnlocks and a ToolPickup GrapplePickup")
+		else:
+			if pickup.tool != &"grapple":
+				fail("C2A GrapplePickup tool is %s, expected grapple" % pickup.tool)
+			if unlocks.is_unlocked(&"grapple"):
+				fail("C2A grapple must start locked")
+			# The pickup polls overlaps, so stand the player inside it.
+			player.global_position = pickup.global_position + Vector3(0, 0.7, 0)
+			for i: int in range(10):
+				await tree.physics_frame
+			if not unlocks.is_unlocked(&"grapple"):
+				fail("C2A touching the pickup did not unlock the grapple")
+		_free(tree, gap)
+		_free(tree, player)
 	_free(tree, scene)
 
 
