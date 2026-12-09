@@ -18,7 +18,29 @@ func _fresh() -> Node:
 	return _spawn()
 
 
+## The real `Skills` autoload listens to the same `Events`; mute it while a test node runs so
+## every signal and point is counted once.
+func _set_real_listening(listening: bool) -> void:
+	var real: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"Skills")
+	if real == null:
+		return
+	var pairs: Array = [
+		[Events.arena_started, &"_on_arena_started"],
+		[Events.arena_cleared, &"_on_arena_cleared"],
+		[Events.level_completed, &"_on_level_completed"],
+		[Events.restart_requested, &"_on_restart_requested"],
+	]
+	for pair: Array in pairs:
+		var sig: Signal = pair[0]
+		var handler := Callable(real, pair[1])
+		if listening and not sig.is_connected(handler):
+			sig.connect(handler)
+		elif not listening and sig.is_connected(handler):
+			sig.disconnect(handler)
+
+
 func _spawn() -> Node:
+	_set_real_listening(false)
 	var skills: Node = SkillsScript.new()
 	skills.set(&"save_path", TEST_PATH)
 	(Engine.get_main_loop() as SceneTree).root.add_child(skills)
@@ -29,6 +51,7 @@ func _drop(skills: Node) -> void:
 	(Engine.get_main_loop() as SceneTree).root.remove_child(skills)
 	skills.free()
 	DirAccess.remove_absolute(TEST_PATH)
+	_set_real_listening(true)
 
 
 func test_nodes_have_the_18_ids_with_costs_rows_tools_and_forks() -> void:
