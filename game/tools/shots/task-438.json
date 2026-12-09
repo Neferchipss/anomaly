@@ -1,0 +1,13 @@
+{
+  "scene": "res://art/enemies/jackal_claw/jackal_claw_viewer.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1000,
+  "height": 1000,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    {"name": "task-438-front", "position": [0.0, 1.0, -5.6], "look_at": [0.0, 0.95, 0.0], "fov": 34.0},
+    {"name": "task-438-side", "position": [-5.6, 1.0, 0.0], "look_at": [0.0, 0.95, 0.0], "fov": 34.0},
+    {"name": "task-438-three-quarter", "position": [-3.6, 1.6, -4.0], "look_at": [0.0, 0.95, 0.0], "fov": 34.0}
+  ]
+}
