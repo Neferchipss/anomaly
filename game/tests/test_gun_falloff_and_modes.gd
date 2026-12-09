@@ -221,9 +221,15 @@ func test_rage_shot_ignores_range_falloff() -> void:
 	await _tap(&"rage")
 	_hits.clear()
 	await _tap(&"fire")
-	if _hits.size() != 1 or not is_equal_approx(float(_hits[0][3]), Tune.data.rage_shot_damage) \
-			or not bool(_hits[0][5]):
-		fail("rifle Rage shot at 45 m expected %.1f (rage=true), got %s" % [Tune.data.rage_shot_damage, _hits])
+	await _ticks(30) # wait out the 0.3 s rifle burst (#251: 10 rounds of 20)
+	var rounds: int = Tune.data.rage_rifle_burst_rounds
+	var per_round: float = Tune.data.rage_shot_damage / float(rounds)
+	if _hits.size() != rounds:
+		fail("rifle Rage burst at 45 m expected %d hits, got %s" % [rounds, _hits])
+	for hit: Array in _hits:
+		if not is_equal_approx(float(hit[3]), per_round) or not bool(hit[5]):
+			fail("rifle Rage round at 45 m expected %.1f (rage=true), got %s" % [per_round, hit])
+			break
 	_done()
 
 

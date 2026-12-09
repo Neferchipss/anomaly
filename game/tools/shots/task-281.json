@@ -1,0 +1,32 @@
+{
+  "scene": "res://levels/level1/l1_a1_dry_cistern.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {
+      "name": "task-281-topdown",
+      "position": [0.0, 29.0, 13.0],
+      "look_at": [0.0, 0.0, -1.0],
+      "fov": 62,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-281-survey-overlook",
+      "position": [0.0, 5.2, 12.2],
+      "look_at": [0.0, 2.2, -16.0],
+      "fov": 68,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-281-basin-wave1",
+      "position": [-2.2, 1.7, 7.2],
+      "look_at": [0.0, 1.5, -12.5],
+      "fov": 68,
+      "input_hold": { "move_forward": 1.0 },
+      "settle_frames": 85
+    }
+  ]
+}
