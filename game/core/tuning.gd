@@ -65,6 +65,9 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var health_drop_weakpoint_chance: float = 0.35
 ## How far under a killed enemy the floor is looked for; none found, no drop.
 @export_range(1.0, 200.0, 1.0) var health_drop_floor_search_m: float = 50.0
+## A pistol weakpoint kill drops this many rifle rounds, or volley shells, whichever gun is emptier.
+@export_range(1, 1000, 1) var ammo_drop_rifle_rounds: int = 20
+@export_range(1, 500, 1) var ammo_drop_volley_shells: int = 4
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
@@ -333,6 +336,43 @@ extends Resource
 ## Detonation damage as a share of the Brute's max health.
 @export_range(0.0, 1.0, 0.01) var brute_tank_blast_fraction: float = 0.25
 @export_range(0.5, 8.0, 0.1) var brute_tank_stagger_s: float = 3.0
+
+@export_group("Herald")
+@export_range(50.0, 1000.0, 5.0) var herald_max_health: float = 220.0
+@export_range(0.5, 8.0, 0.1) var herald_walk_speed: float = 3.5
+@export_range(1.0, 30.0, 0.5) var herald_accel_mps2: float = 8.0
+## It stays this far from the player (behind its allies), backing off or walking in to hold the band.
+@export_range(4.0, 30.0, 0.5) var herald_hold_min_m: float = 10.0
+@export_range(4.0, 40.0, 0.5) var herald_hold_max_m: float = 15.0
+## Cables reach ground allies within this distance of the Herald; at most `herald_max_cables` at once.
+@export_range(5.0, 30.0, 0.5) var herald_cable_range_m: float = 15.0
+@export_range(1, 6, 1) var herald_max_cables: int = 3
+## A cable stretched past this distance snaps (the ally ran off).
+@export_range(5.0, 40.0, 0.5) var herald_cable_break_m: float = 17.0
+## Cabled allies take this share of body and blast damage; weakpoints stay at full damage.
+@export_range(0.0, 1.0, 0.05) var herald_cabled_body_scale: float = 0.25
+## Wait before a new ally is cabled after a cabled one died.
+@export_range(0.0, 10.0, 0.1) var herald_recable_delay_s: float = 2.0
+## Delay between spawning and the first cables going out (so the player can watch them).
+@export_range(0.0, 5.0, 0.1) var herald_first_cast_s: float = 1.0
+## Weakpoint damage on the horn crown that breaks it for good.
+@export_range(50.0, 1000.0, 10.0) var herald_crown_break_damage: float = 150.0
+## Stagger given to every cabled ally when the crown breaks.
+@export_range(0.1, 5.0, 0.1) var herald_crown_break_stagger_s: float = 1.0
+## Cables stay snapped this long after a Rage Burst.
+@export_range(0.5, 10.0, 0.1) var herald_burst_snap_s: float = 4.0
+## Visual only: how far a Herald cable hangs below its straight line, as a share of its length.
+@export_range(0.0, 0.3, 0.01) var herald_cable_sag: float = 0.08
+## Visual only: speed of the pale pulse that runs along a cable to its ally.
+@export_range(1.0, 40.0, 0.5) var herald_cable_pulse_speed: float = 10.0
+## Close horn blast: starts when the player is within `herald_blast_trigger_m`.
+@export_range(1.0, 10.0, 0.5) var herald_blast_trigger_m: float = 4.0
+@export_range(0.2, 2.0, 0.05) var herald_blast_tell_s: float = 0.7
+@export_range(0.0, 60.0, 1.0) var herald_blast_damage: float = 10.0
+@export_range(0.0, 30.0, 0.5) var herald_blast_knockback_mps: float = 12.0
+@export_range(0.0, 20.0, 0.5) var herald_blast_lift_mps: float = 5.0
+@export_range(0.2, 4.0, 0.1) var herald_blast_recovery_s: float = 1.5
+@export_range(0.5, 10.0, 0.1) var herald_blast_cooldown_s: float = 4.0
 
 @export_group("Jackal Pouncer")
 @export_range(1.0, 500.0, 1.0) var pouncer_health: float = 40.0
@@ -861,9 +901,39 @@ extends Resource
 @export_range(-24.0, 6.0, 0.5) var brute_audio_winddown_db: float = -2.0
 ## Level (dB) of the feed-drum shatter: the loudest Brute sound.
 @export_range(-24.0, 6.0, 0.5) var brute_audio_shatter_db: float = 3.0
+## Level (dB) of the stomp tell (a falling hydraulic groan): audible behind the player at 8 m (#475).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_stomp_tell_db: float = 2.0
+## Level (dB) of the stomp landing (thud and crack).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_stomp_land_db: float = 4.0
+## Level (dB) of the Charge wind-up (diesel gunned, hoof scrape).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_charge_windup_db: float = 2.0
+## Level (dB) of the Charge run loop (diesel roar, grinding hooves).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_charge_run_db: float = 2.0
+## Level (dB) of the wall crunch when a Charge ends against a wall.
+@export_range(-24.0, 9.0, 0.5) var brute_audio_wall_hit_db: float = 5.0
+## Level (dB) of the rear tank blast: the loudest Brute sound.
+@export_range(-24.0, 9.0, 0.5) var brute_audio_tank_blast_db: float = 6.0
 ## Fixed per-Brute pitch spread (+/- fraction), so two Brutes don't beat in unison.
 @export_range(0.0, 0.2, 0.005) var brute_audio_pitch_spread: float = 0.05
 ## Distance (m) at which a Brute sound plays at its own level: large, it is a heavy source.
 @export_range(1.0, 40.0, 0.5) var brute_audio_unit_size_m: float = 14.0
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
+
+@export_group("Herald Audio", "herald_audio_")
+## Level (dB) of the stilt-hiss + feedback-hum presence loop (#474).
+@export_range(-40.0, 6.0, 0.5) var herald_audio_presence_db: float = -4.0
+## Level (dB) of the cable snap (attach, removed, burst).
+@export_range(-24.0, 6.0, 0.5) var herald_audio_cable_db: float = -1.0
+## Level (dB) of the rising feedback howl during the blast tell.
+@export_range(-24.0, 6.0, 0.5) var herald_audio_tell_db: float = 0.0
+## Level (dB) of the horn blast.
+@export_range(-24.0, 6.0, 0.5) var herald_audio_blast_db: float = 3.0
+## Level (dB) of the blown-speaker shriek when the crown breaks.
+@export_range(-24.0, 6.0, 0.5) var herald_audio_crown_db: float = 3.0
+## Fixed per-Herald pitch spread (+/- fraction).
+@export_range(0.0, 0.2, 0.005) var herald_audio_pitch_spread: float = 0.03
+## Distance (m) at which a Herald sound plays at its own level.
+@export_range(1.0, 40.0, 0.5) var herald_audio_unit_size_m: float = 14.0
+## Distance (m) past which the Herald is not heard.
+@export_range(10.0, 120.0, 1.0) var herald_audio_max_distance_m: float = 70.0
