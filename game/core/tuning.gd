@@ -971,3 +971,23 @@ extends Resource
 @export_range(1.0, 40.0, 0.5) var herald_audio_unit_size_m: float = 14.0
 ## Distance (m) past which the Herald is not heard.
 @export_range(10.0, 120.0, 1.0) var herald_audio_max_distance_m: float = 70.0
+
+## Player movement sounds (#607): footsteps, jump clank, landing thump.
+## Distance (m) travelled on the ground per footstep.
+@export_range(1.0, 8.0, 0.1) var player_footstep_stride_m: float = 3.2
+## Peak level (dB) of a footstep; quiet so gunfire stays on top.
+@export_range(-40.0, 0.0, 0.5) var player_footstep_db: float = -18.0
+## Footstep pitch jitter (+/- fraction).
+@export_range(0.0, 0.2, 0.005) var player_footstep_pitch_jitter: float = 0.04
+## Ground speed (m/s) under which no steps play.
+@export_range(0.0, 5.0, 0.1) var player_footstep_min_speed_mps: float = 1.0
+## Level (dB) of the jump take-off clank.
+@export_range(-40.0, 0.0, 0.5) var player_footstep_jump_db: float = -14.0
+## Fall speed (m/s) under which a landing makes no sound.
+@export_range(0.0, 10.0, 0.1) var player_footstep_land_min_mps: float = 4.0
+## Fall speed (m/s) at and above which a landing is at full level (a blast jump).
+@export_range(5.0, 40.0, 0.5) var player_footstep_land_max_mps: float = 14.0
+## Landing level (dB) just over the minimum fall speed.
+@export_range(-40.0, 0.0, 0.5) var player_footstep_land_soft_db: float = -22.0
+## Landing level (dB) at the full fall speed.
+@export_range(-40.0, 6.0, 0.5) var player_footstep_land_hard_db: float = -6.0
