@@ -16,6 +16,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Options menu & rebinding | [options-menu](options-menu.md) | DOOM Eternal, Borderlands 3 | #174 |
 | Pause menu | [pause-menu](pause-menu.md) | DOOM Eternal, Borderlands 3, Forgive Me Father 2, our slide 6 mock-up | #102 |
 | Grapple point readability | [grapple-point](grapple-point.md) | DOOM Eternal, Ghostrunner, Titanfall 2, Sekiro | #99 |
+| Boss siphon cable and ceiling anchor | [siphon-cable-boss](siphon-cable-boss.md) | Shadow of the Colossus, Hollow Knight, Half-Life 2, Borderlands | #562 |
 | Arena lock-in & waves | [arena-lockin-waves](arena-lockin-waves.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #74 |
 | Vertical combat arenas & grapple chains | [combat-arena-verticality](combat-arena-verticality.md) | DOOM Eternal (Cultist Base Pit, Super Gore Nest Courtyard), ULTRAKILL (5-1, 5-3) | #173 |
 | Combat movement & parry feel | [combat-movement-feel.md](combat-movement-feel.md) | Titanfall 2, DOOM Eternal, Ghostrunner, TF2, ULTRAKILL, Sekiro | #103 (M2 grapple, satchel, dash, parry) |
