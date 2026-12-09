@@ -1,0 +1,22 @@
+{
+  "scene": "res://levels/level3/level_3.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    {
+      "name": "task-433-overview",
+      "position": [0, 560, -290],
+      "look_at": [0, 0, -291],
+      "fov": 70
+    },
+    {
+      "name": "task-433-breach-overlook",
+      "position": [0, 2.5, -519],
+      "look_at": [0, -6, -548],
+      "fov": 80
+    }
+  ]
+}
