@@ -156,9 +156,7 @@ func test_spinup_precedes_every_sweep() -> void:
 	var root := _make_arena_root()
 	var target := _add_target(root)
 	var brute: Node3D = BruteScene.instantiate()
-	root.add_child(brute)
 	brute.call(&"set_target", target)
-	await _frames(2)
 	var events: Array[String] = []
 	var spin_s: Array[float] = []
 	brute.connect(&"gatling_spinup_started", func(d: float) -> void:
@@ -166,6 +164,7 @@ func test_spinup_precedes_every_sweep() -> void:
 		spin_s.append(d))
 	brute.connect(&"gatling_sweep_started", func(_d: float) -> void: events.append("sweep"))
 	brute.connect(&"gatling_fired", func(_y: float, _h: bool) -> void: events.append("fire"))
+	root.add_child(brute)
 	var heat_seen: Array[float] = [0.0]
 	var visual: Node = brute.call(&"get_visual")
 	for _f: int in 60 * 14:

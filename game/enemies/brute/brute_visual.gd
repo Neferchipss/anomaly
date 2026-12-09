@@ -26,7 +26,7 @@ var _barrels_pivot: Node3D
 var _drum_group: Node3D
 var _stump_group: Node3D
 var _heat_light: OmniLight3D
-var _tracer: MeshInstance3D
+var _tracer: Node3D
 var _sparks: CPUParticles3D
 var _mat_barrel: StandardMaterial3D
 var _mat_drum: StandardMaterial3D
@@ -257,14 +257,17 @@ func _build_rig() -> void:
 	tracer_mat.emission_energy_multiplier = 3.0
 	var beam := BoxMesh.new()
 	beam.size = Vector3(0.07, 0.07, 30.0)
-	beam.center_offset = Vector3(0.0, 0.0, -15.0)
 	beam.material = tracer_mat
-	_tracer = MeshInstance3D.new()
+	_tracer = Node3D.new()
 	_tracer.name = "Tracer"
-	_tracer.mesh = beam
 	_tracer.visible = false
-	_tracer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_tracer.position = MUZZLE_POS
+	var beam_mi := MeshInstance3D.new()
+	beam_mi.name = "Beam"
+	beam_mi.mesh = beam
+	beam_mi.position = Vector3(0.0, 0.0, -15.0)
+	beam_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_tracer.add_child(beam_mi)
 	add_child(_tracer)
 
 

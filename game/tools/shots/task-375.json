@@ -5,18 +5,7 @@
   "height": 900,
   "initial_settle_frames": 40,
   "shots": [
-    {
-      "name": "task-375-spinup-glow",
-      "position": [-5.0, 2.6, -11.0],
-      "look_at": [-4.6, 2.4, -2.0],
-      "fov": 50
-    },
-    {
-      "name": "task-375-broken-drum",
-      "position": [9.0, 4.2, -7.0],
-      "look_at": [5.5, 2.9, -0.8],
-      "fov": 45,
-      "settle_frames": 20
-    }
+    { "name": "task-375-spinup-glow", "position": [-5.0, 2.8, -11.0], "look_at": [-4.6, 2.4, -2.0], "fov": 50 },
+    { "name": "task-375-broken-drum", "position": [9.0, 4.2, -7.0], "look_at": [5.5, 2.9, -0.8], "fov": 45, "settle_frames": 20 }
   ]
 }

@@ -8,10 +8,12 @@ const BruteScene := preload("res://enemies/brute/brute.tscn")
 func _ready() -> void:
 	var left: Node3D = BruteScene.instantiate()
 	left.set("ai_enabled", false)
+	left.set("apply_gravity", false)
 	left.position = Vector3(-5.0, 0.0, 0.0)
 	add_child(left)
 	var right: Node3D = BruteScene.instantiate()
 	right.set("ai_enabled", false)
+	right.set("apply_gravity", false)
 	right.position = Vector3(5.0, 0.0, 0.0)
 	add_child(right)
 	await get_tree().process_frame
