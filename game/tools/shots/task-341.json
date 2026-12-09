@@ -1,0 +1,13 @@
+{
+  "scene": "res://enemies/jackal_claw/proof/claw_cistern_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-341-after-pack", "position": [0.0, 2.2, 9.0], "look_at": [0.0, 1.25, 2.4], "fov": 52 },
+    { "name": "task-341-after-glint", "position": [-2.2, 1.8, 7.2], "look_at": [-2.8, 1.45, 3.4], "fov": 48 },
+    { "name": "task-341-after-maskhit", "position": [2.1, 1.7, 5.8], "look_at": [2.5, 1.35, 3.4], "fov": 48 }
+  ]
+}
