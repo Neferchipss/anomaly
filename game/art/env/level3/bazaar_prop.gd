@@ -37,6 +37,11 @@ const LOOK := {
 	"bz_ray_nl": Color("c99a5b"),
 	"bz_paint_nl": Color("d9c9a2"),
 	"bz_teal_nl": Color("4f7c78"),
+	# Overpass Plaza kit (#415): warm concrete and rusted rebar.
+	"bz_conc": Color("8c7f70"),
+	"bz_conc_dark": Color("5e5348"),
+	"bz_conc_light": Color("b3a592"),
+	"bz_rebar": Color("4a3228"),
 }
 
 @export_file("*.glb") var glb_path: String = ""

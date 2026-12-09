@@ -1,0 +1,15 @@
+{
+  "scene": "res://levels/level4/l4_a2_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-450-overview-before", "position": [10.0, 78.0, 6.0], "look_at": [10.0, 0.0, 0.0], "fov": 52, "settle_frames": 20},
+    {"name": "task-450-overview-after", "position": [10.0, 78.0, 6.0], "look_at": [10.0, 0.0, 0.0], "fov": 52, "settle_frames": 130},
+    {"name": "task-450-wave3-bunker", "position": [16.0, 4.0, 15.0], "look_at": [34.0, 1.5, -4.0], "fov": 80, "settle_frames": 1500},
+    {"name": "task-450-gantry-from-entry", "position": [0.0, 2.2, 20.5], "look_at": [0.0, 6.0, -4.0], "fov": 80, "settle_frames": 20},
+    {"name": "task-450-west-bunker-roof", "position": [-8.0, 3.0, 8.0], "look_at": [-20.0, 5.5, -14.0], "fov": 80, "settle_frames": 20}
+  ]
+}

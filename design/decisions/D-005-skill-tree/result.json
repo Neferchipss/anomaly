@@ -1,0 +1,219 @@
+{
+  "counted_at": "2026-12-09T17:34:45.092Z",
+  "outcome": "winner",
+  "winner": "A",
+  "pass_score": 60,
+  "quorum": "full",
+  "tie_note": "Top two within 3 points: decided head-to-head (3–3), then by fit.",
+  "weights": {
+    "pillars": 3,
+    "fit": 2,
+    "fun": 3,
+    "buildable": 2,
+    "clarity": 1
+  },
+  "voters": [
+    {
+      "id": "nefer-voter-claude-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-3",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-neon-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-neon-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-neon-3",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "A",
+      "score": 79.2,
+      "fit": 4,
+      "ballots": 6
+    },
+    {
+      "p": "B",
+      "score": 79.9,
+      "fit": 3.7,
+      "ballots": 6
+    },
+    {
+      "p": "C",
+      "score": 59.5,
+      "fit": 3.8,
+      "ballots": 6
+    }
+  ],
+  "matrix": {
+    "A": {
+      "nefer-voter-claude-1": 77,
+      "nefer-voter-claude-2": 80,
+      "nefer-voter-claude-3": 77,
+      "nefer-voter-neon-1": 82,
+      "nefer-voter-neon-2": 77,
+      "nefer-voter-neon-3": 82
+    },
+    "B": {
+      "nefer-voter-claude-1": 64,
+      "nefer-voter-claude-2": 70,
+      "nefer-voter-claude-3": 64,
+      "nefer-voter-neon-1": 95,
+      "nefer-voter-neon-2": 95,
+      "nefer-voter-neon-3": 91
+    },
+    "C": {
+      "nefer-voter-claude-1": 55,
+      "nefer-voter-claude-2": 57,
+      "nefer-voter-claude-3": 57,
+      "nefer-voter-neon-1": 61,
+      "nefer-voter-neon-2": 61,
+      "nefer-voter-neon-3": 66
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "nefer-voter-claude-1-A1",
+      "to": "A",
+      "change": "Free respec only at the level-end screen and on the death screen; between arenas inside a level, nodes can be bought but a chosen fork side cannot be swapped",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-1-A2",
+      "to": "A",
+      "change": "Add a balance test that applies each node to the D-001 roster and fails if any single node changes an enemy's time-to-kill by more than 25%",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-1-A3",
+      "to": "A",
+      "change": "If 'airborne from a blast' cannot be detected reliably, cut Wind Loader and Return Charge first; the HUD shows only Deadeye's streak and one active cooldown",
+      "by": "nefer-voter-claude-1",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-1",
+      "to": "A",
+      "change": "Let the player open the Upgrades screen from the death screen and rebuild before retrying the arena (the build locks again once the arena restarts). Borrowed from C.",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-2",
+      "to": "A",
+      "change": "Event-triggered node cards show a one-line 'how it fires' hint, and the pause screen shows each node's last trigger, so the 18 conditions stay readable.",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-3",
+      "to": "A",
+      "change": "Build the shared 'airborne from a grapple or blast' flag as one tested contract used by Hang Time, Wind Loader, Return Charge, Comet and Hawk, before any of those nodes.",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-1",
+      "to": "A",
+      "change": "Add a per-node time-to-kill test over the D-001 roster to the balance guard; nodes that move a kill time by more than 25% fail",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-2",
+      "to": "A",
+      "change": "Each fork card shows a one-line 'you give up X' for the locked side",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-3",
+      "to": "A",
+      "change": "Replace one of the two L1 ammo/reload nodes in Marksman row 1 with a verb node so the first purchase is a real choice",
+      "by": "nefer-voter-claude-3",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-1-1",
+      "to": "B",
+      "change": "Allow at least one D-006 secret or smash-meter Mark to be earnable on a first run in Levels 1–3 (do not gate all L1–L3 D-006 Marks behind later tools)",
+      "by": "nefer-voter-neon-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-1-2",
+      "to": "B",
+      "change": "Allow opening the Upgrades screen and free respec from the death screen before retrying an arena",
+      "by": "nefer-voter-neon-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-2-B-1",
+      "to": "B",
+      "change": "Allow opening the Upgrades screen (and free respec) from the death screen as well as between arenas and at level end, so a player stuck on an arena can adjust their build before retrying.",
+      "by": "nefer-voter-neon-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-2-B-2",
+      "to": "B",
+      "change": "Let D-006 decide which of its 5 level Marks (1 per level) are reachable on run 1 vs. tool-gated revisits, rather than requiring L1–L3 secrets to be revisit-only.",
+      "by": "nefer-voter-neon-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-3-B-1",
+      "to": "B",
+      "change": "Let D-006 place first-run-reachable secrets or smash-meter Marks in L1–L3 instead of forcing all L1–L3 D-006 Marks to be revisit-gated.",
+      "by": "nefer-voter-neon-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-3-B-2",
+      "to": "B",
+      "change": "Allow opening the Upgrades screen (and free respec) from the death screen so a player stuck on an arena can adjust their build before retrying.",
+      "by": "nefer-voter-neon-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-neon-3-A-1",
+      "to": "A",
+      "change": "Remove the L3 story-lock on forks; the 3-node-in-column prerequisite already gates them naturally.",
+      "by": "nefer-voter-neon-3",
+      "support": 1,
+      "passed": false
+    }
+  ],
+  "problems": []
+}

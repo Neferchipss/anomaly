@@ -1,0 +1,10 @@
+{
+  "scene": "res://art/env/kit_base08/kit_base08_catalogue.tscn",
+  "output_dir": "res://proof_out",
+  "settle_frames": 6,
+  "shots": [
+    { "name": "task-439-catalogue-overview", "position": [22, 55, 52], "look_at": [22, 0, 20], "fov": 70 },
+    { "name": "task-439-wall-run", "position": [20, 1.6, 10.5], "look_at": [20, 0.5, 6.8], "fov": 75 },
+    { "name": "task-439-gate-arch", "position": [17, 3.2, 31], "look_at": [8.6, 1.5, 32], "fov": 70 }
+  ]
+}
