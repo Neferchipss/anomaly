@@ -695,6 +695,18 @@ def unwrap(objs):
     bpy.ops.uv.average_islands_scale()
     bpy.ops.uv.pack_islands(margin=0.004, margin_method="FRACTION", rotate=True)
     bpy.ops.object.mode_set(mode="OBJECT")
+    for ob in objs:  # a hard edge needs a UV seam or the normal map splits there
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        uv = bm.loops.layers.uv.active
+        for e in bm.edges:
+            if e.smooth or len(e.link_loops) != 2:
+                continue
+            ends = [{l.vert: l[uv].uv, l.link_loop_next.vert: l.link_loop_next[uv].uv} for l in e.link_loops]
+            if all((ends[0][v] - ends[1][v]).length < 1e-5 for v in e.verts):
+                e.smooth = True
+        bm.to_mesh(ob.data)
+        bm.free()
 
 
 def image(name, colorspace):

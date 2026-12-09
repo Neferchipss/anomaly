@@ -36,3 +36,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Death screen (retry overlay) | [death-screen](death-screen.md) | Hi-Fi RUSH, ULTRAKILL, our pause menu ink style | #230 |
 | Enemy positional audio cues | [enemy-audio-cues](enemy-audio-cues.md) | Left 4 Dead, DOOM Eternal, ULTRAKILL | #231 (Jackal Claw & Pouncer loops, `EnemyAudioLoopPool`) |
 | Quiet traversal ambience (wind bed & one-shots) | [traversal-ambience](traversal-ambience.md) | Dune: Awakening, Half-Life 2 (Source soundscapes) | #328 |
+| Jackal Claw model (mask, scrap harness, claw arms) | [jackal-claw-model](jackal-claw-model.md) | our concept sheet & sculpt, jackal anatomy, M17/GP-5 masks, Mad Max 2, Borderlands 2 | #340 |
