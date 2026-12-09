@@ -43,3 +43,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Traversal connectors & landmark framing | [traversal-connectors](traversal-connectors.md) | Half-Life 2, DOOM Eternal, ULTRAKILL, The Level Design Book | #283 (Level 1 walks: C1A & C1B) |
 | Level 1 walks art (ridge track, dry siphon culvert) | [level1-walks-art](level1-walks-art.md) | Dust Bowl farm photos, inverted siphons, Half-Life 2 Route Kanal, Borderlands | #343 |
 | Compact desert courtyard & pack breach | [level1-windmill-basin](level1-windmill-basin.md) | DOOM Eternal, The Level Design Book, ULTRAKILL, Half-Life 2 | #282 (Level 1 A2) |
+| Windmill Basin set dressing (dead irrigation basin) | [level1-windmill-basin-art](level1-windmill-basin-art.md) | Real farm wind pumps, stock tanks, cracked irrigation linings | #342 (Level 1 A2 art) |
