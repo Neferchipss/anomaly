@@ -65,6 +65,36 @@
    ],
    "fov": 74,
    "settle_frames": 20
+  },
+  {
+   "name": "task-415-after-entry-north",
+   "position": [
+    0.0,
+    5.4,
+    21.0
+   ],
+   "look_at": [
+    0.0,
+    8.0,
+    -40.0
+   ],
+   "fov": 70,
+   "settle_frames": 20
+  },
+  {
+   "name": "task-415-after-ledge-face",
+   "position": [
+    -6.0,
+    1.7,
+    -2.0
+   ],
+   "look_at": [
+    -13.8,
+    3.4,
+    -10.7
+   ],
+   "fov": 72,
+   "settle_frames": 20
   }
  ]
 }
