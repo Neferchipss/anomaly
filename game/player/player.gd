@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## Every gameplay number comes from `Tune.data` (contract `tuning`), every input from contract `input-actions`.
 ## Contract `player-motion`: abilities live under `Player/Abilities`, call `launch()`, or set `motion_locked`.
 
+const ProgressScript := preload("res://player/progress.gd")
+
 ## False while dead: no moving, looking or jumping.
 var input_enabled: bool = true
 ## True while an ability (e.g. grapple or dash) owns motion: skips normal WASD, jump, gravity and
@@ -19,6 +21,7 @@ var _ground_excess_rate: float = 0.0
 
 
 func _ready() -> void:
+	ProgressScript.shared()  # listens for level_completed from here on
 	_camera.position.y = Tune.data.player_eye_height_m
 	_camera.fov = Tune.data.player_fov_deg
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -89,6 +92,14 @@ func launch(launch_velocity: Vector3) -> void:
 func apply_damage(amount: float, source: Node) -> void:
 	if not $Abilities/Parry.intercept(amount, source):
 		$Health.apply_damage(amount, source)
+
+
+## Forwards satchel pickups (#127) to `Player/Abilities/Satchel`. Returns count actually added.
+func add_satchels(amount: int) -> int:
+	var satchel: Node = get_node_or_null(^"Abilities/Satchel")
+	if satchel != null and satchel.has_method(&"add_satchels"):
+		return int(satchel.call(&"add_satchels", amount))
+	return 0
 
 
 ## Turns by `degrees` (x: right, y: up). Yaw turns the body, pitch only the camera.

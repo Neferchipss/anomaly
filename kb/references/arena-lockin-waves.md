@@ -1,11 +1,13 @@
 # Arena lock-in, waves and clear feedback
-Used by: #74, #240
+Used by: #74, #240, #281
+Used by: #74, #240, #280
 
 ## References
 | Game | Where | Why it's good |
 |---|---|---|
 | DOOM Eternal (id Software) | https://www.gamedeveloper.com/design/q-a-evolving-the-combat-design-of-id-software-s-i-doom-eternal-i- | Lock-in doors seal the arena into a readable combat puzzle; staged waves trigger on active-enemy thresholds so momentum never drops to dead air. |
-| ULTRAKILL (Hakita) | https://ultrakill.wiki.gg/wiki/Prelude | Snappy bulkhead doors separate combat from traversal with unmistakable open/closed silhouette and immediate spatial commitment. |
+| ULTRAKILL (Hakita) | https://ultrakill.wiki.gg/wiki/Prelude | Snappy bulkhead doors separate combat from traversal with unmistakable open/closed silhouette and immediate spatial commitment; compact early teaching rooms introduce one enemy at a time through clear frontal framing. |
+| Half-Life 2 (Valve) | https://leveldesignbook.com/book/spatial-composition | High-luminance exit framing and a distant towering mega-landmark (the Citadel → our Colossal Wreck) pull the player forward without HUD arrows or reserved gameplay colours. |
 | Forgive Me Father 2 (Byte Barrel) | `kb/art-bible.md` + `design/VISION.md` | Comic-book flat shading and high-contrast architecture keep exits and enemy silhouettes readable even in tight arenas. |
 
 Text and design-breakdown sources; no third-party media committed.
