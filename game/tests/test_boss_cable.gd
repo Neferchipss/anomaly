@@ -208,3 +208,23 @@ func _scan(node: Node, bad: Array[String]) -> void:
 		bad.append(str(node.name))
 	for child: Node in node.get_children():
 		_scan(child, bad)
+
+
+func test_retire_and_reset() -> void:
+	var root := _make_root()
+	var cable := _make_cable(root)
+	var cuts: Array[int] = [0]
+	cable.cut.connect(func() -> void: cuts[0] += 1)
+	cable.retire()
+	_step(cable, Tune.data.boss_cable_fall_s + 0.2)
+	if not cable.is_cut() or cuts[0] != 0:
+		fail("retire() should drop the cable without emitting cut()")
+	cable.reset()
+	if cable.is_cut() or cable.get_severed_count() != 0:
+		fail("reset() should bring the cable back intact")
+	if absf(cable.get_anchor_health() - Tune.data.boss_cable_anchor_health) > 0.01:
+		fail("reset() should restore anchor health")
+	cable.lash(null)
+	if not cable.is_lashing():
+		fail("a reset cable should be able to lash again")
+	_free(root)
