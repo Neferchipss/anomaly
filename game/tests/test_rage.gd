@@ -217,7 +217,7 @@ func test_volley_rage_shot_splits_200_across_its_pellets() -> void:
 		if not bool(hit[5]):
 			fail("volley pellet not flagged is_rage_shot")
 		total += float(hit[3])
-	if _hits.size() != Tune.data.volley_pellets or not is_equal_approx(total, Tune.data.rage_shot_damage):
+	if _hits.size() != Tune.data.rage_volley_pellets or not is_equal_approx(total, Tune.data.rage_shot_damage):
 		fail("volley Rage shot: %d pellets, %.1f damage" % [_hits.size(), total])
 	_done()
 
