@@ -1,0 +1,41 @@
+{
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "default_settle_frames": 18,
+  "shots": [
+    {
+      "name": "task-283-c1a-vista-buggy",
+      "spawn_scene": "res://levels/level1/l1_c1a_sunlit_ridge.tscn",
+      "spawn_position": [0, 0, 0],
+      "focus_offset": [7.2, 1.7, -49.5],
+      "focus_look_at_offset": [3.2, 3.6, -98.0],
+      "fov": 68
+    },
+    {
+      "name": "task-283-c1a-crate-drop",
+      "spawn_scene": "res://levels/level1/l1_c1a_sunlit_ridge.tscn",
+      "spawn_position": [0, 0, 0],
+      "focus_offset": [1.4, 1.7, -120.5],
+      "focus_look_at_offset": [-0.5, 1.2, -155.0],
+      "fov": 68
+    },
+    {
+      "name": "task-283-c1b-skylight-alcove",
+      "spawn_scene": "res://levels/level1/l1_c1b_siphon_culvert.tscn",
+      "spawn_position": [0, 0, 0],
+      "focus_offset": [-7.4, 1.7, -69.0],
+      "focus_look_at_offset": [-2.6, 7.6, -104.0],
+      "fov": 74
+    },
+    {
+      "name": "task-283-c1b-bulkhead-exit",
+      "spawn_scene": "res://levels/level1/l1_c1b_siphon_culvert.tscn",
+      "spawn_position": [0, 0, 0],
+      "focus_offset": [1.4, 1.7, -135.0],
+      "focus_look_at_offset": [-0.8, 1.6, -188.0],
+      "fov": 68
+    }
+  ]
+}
