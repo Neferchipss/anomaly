@@ -13,7 +13,8 @@
 //   node scripts/agent-tools.mjs clip         render animated proof clip(s) from game/tools/shots/clip-<n>.json or task-<n>.json, encode GIF/MP4, upload, print embed
 //   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "script": "...py", "file": "...blend" (optional) }, factory startup (not on PATH? BLENDER_BIN, else newest Program Files install)
 //   node scripts/agent-tools.mjs botrun       run headless bot balance runs: botrun <scene> [--runs N] (or .swarm/botrun.json)
-//   node scripts/agent-tools.mjs submit       checkpoint + open/update the PR from .swarm/pr.md + set status:review
+//   node scripts/agent-tools.mjs precheck [--task <n>] [--body <file>]   the PR guard's rules on this branch; resets stray generated files
+//   node scripts/agent-tools.mjs submit      checkpoint + open/update the PR from .swarm/pr.md + set status:review
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
 //   node scripts/agent-tools.mjs infeasible   outcome:infeasible + status:blocked with .swarm/infeasible.md (swarm/GROWTH.md S1)
 import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } from 'node:fs';
@@ -120,7 +121,7 @@ function ensureBranch() {
   if (cur !== 'HEAD' && cur.startsWith(`task/${T.issue}-`)) { T.branch = cur; return; }
   git('checkout', '-B', T.branch);
 }
-function checkpoint(msg) {
+function checkpoint(msg, { push = true } = {}) {
   ensureBranch();
   const unmerged = listUnmerged();
   if (unmerged.length) {
@@ -138,7 +139,7 @@ function checkpoint(msg) {
   const staged = run('git', ['diff', '--cached', '--name-only'], { allowFail: true });
   const merging = isMerging();
   if (staged || merging) git('commit', '-m', `${msg || read('commit.txt', false) || `#${T.issue} checkpoint`}\n\n${SIGN}`);
-  git('push', '-u', 'origin', T.branch);
+  if (push) git('push', '-u', 'origin', T.branch);
   return staged ? staged.split(/\r?\n/).filter(Boolean).length : 0;
 }
 function statusComment() {
@@ -446,6 +447,48 @@ function runClips(resSpec, clips) {
   }
 }
 
+// ---------- precheck: the guard's rules, run on this branch before a PR is opened or updated ----------
+const GENERATED_RE = /(^|\/)\.godot\/|\.(import|uid)$/i;
+const argFlag = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
+async function precheck(bodyFile) {
+  const { checkPr } = await import('./pr-guard.mjs');
+  const n = String(argFlag('task') || T.issue);
+  run('git', ['fetch', '-q', 'origin', 'main'], { allowFail: true });
+  checkpoint(`#${n} precheck`, { push: false }); // commit what is there, so the diff below is the real one
+  const issue = JSON.parse(run('gh', ['issue', 'view', n, '--repo', T.repo, '--json', 'labels,title,body']));
+  const pr = run('gh', ['pr', 'list', '--repo', T.repo, '--head', T.branch, '--json', 'labels', '-q', '.[0]'], { allowFail: true });
+  const prLabels = pr ? (JSON.parse(pr).labels || []).map((l) => l.name) : [];
+  const body = existsSync(bodyFile) ? readFileSync(bodyFile, 'utf8') : '';
+  const diff = () => gitLines('diff', '--name-status', '--no-renames', 'origin/main...HEAD').map((l) => { const [st, ...p] = l.split('\t'); return { status: st[0], path: p.join('\t') }; });
+  const check = (files) => checkPr({ files, issueLabels: issue.labels.map((l) => l.name), prLabels, body, issueTitle: issue.title, issueBody: issue.body });
+  let files = diff();
+  let res = check(files);
+  // out-of-scope generated Godot files (another lane's .import/.uid, .godot/) are never real work: put them back to origin/main
+  const stray = files.filter((f) => GENERATED_RE.test(f.path) && res.fails.some((m) => m.startsWith(`${f.path} is outside`)));
+  if (stray.length) {
+    for (const f of stray) {
+      if (run('git', ['cat-file', '-e', `origin/main:${f.path}`], { allowFail: true }) !== null) git('checkout', 'origin/main', '--', f.path);
+      else git('rm', '-f', '-q', '--ignore-unmatch', '--', f.path);
+    }
+    git('add', '-A');
+    git('commit', '-m', `#${n} precheck: reset stray generated Godot files to origin/main\n\n${SIGN}`);
+    console.log(`Reset ${stray.length} stray generated file(s) to origin/main:\n${stray.map((f) => `  ${f.path}`).join('\n')}`);
+    files = diff();
+    res = check(files);
+  }
+  // a protected file the task's own "Touches:" line names is the orchestrator's call (guard:ok), not something the worker can fix
+  const touches = (/^\s*Touches:\s*(.+)$/im.exec(issue.body || '')?.[1] || '').split(',').map((s) => s.trim().replace(/^`|`$/g, ''));
+  const waiting = res.fails.filter((m) => /^Protected file (\S+):/.test(m) && touches.includes(/^Protected file (\S+):/.exec(m)[1]));
+  if (waiting.length) { res.fails = res.fails.filter((m) => !waiting.includes(m)); res.notes.push(...waiting.map((m) => `${m} (named in the task's Touches: the orchestrator adds guard:ok)`)); }
+  for (const m of res.notes) console.log(`note: ${m}`);
+  if (res.fails.length) {
+    console.log(`PRECHECK FAIL (the guard would fail this PR):\n${res.fails.map((m) => `- ${m}`).join('\n')}`);
+    return false;
+  }
+  console.log('PRECHECK PASS (the guard rules find nothing).');
+  return true;
+}
+
 switch (cmd) {
   case 'whoami':
     console.log(`${T.worker} running ${T.model}. Task #${T.issue}: ${T.title}. Branch ${T.branch}. Sign with: ${SIGN}`);
@@ -559,9 +602,13 @@ switch (cmd) {
   case 'botrun':
     runBotBalance(process.argv.slice(3));
     break;
+  case 'precheck':
+    process.exit((await precheck(argFlag('body') || sw('pr.md'))) ? 0 : 1);
+    break;
   case 'submit': {
     const pr = read('pr.md');
     if (!new RegExp(`close[sd]?\\s+#${T.issue}\\b`, 'i').test(pr)) die(`.swarm/pr.md must contain "Closes #${T.issue}" (use .github/pull_request_template.md)`);
+    if (!(await precheck(sw('pr.md')))) die('precheck failed: fix the lines above, then run submit again. The task stays status:claimed.');
     checkpoint(`#${T.issue} ${T.title}`);
     const existing = run('gh', ['pr', 'list', '--repo', T.repo, '--head', T.branch, '--json', 'number', '-q', '.[0].number'], { allowFail: true });
     if (existing) gh('pr', 'edit', existing, '--body', sign(pr));
@@ -582,5 +629,5 @@ switch (cmd) {
     break;
   }
   default:
-    die('commands: whoami, sync, status, checkpoint, test, capture, clip, blender, botrun, submit, block, infeasible');
+    die('commands: whoami, sync, status, checkpoint, precheck, test, capture, clip, blender, botrun, submit, block, infeasible');
 }

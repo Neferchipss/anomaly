@@ -47,6 +47,11 @@ A change to how agents work (a guide, a prompt line, a runner setting, a lane fi
 3. After the next **10 tasks it affects**, compare with the 10 before. Keep it if the metric improved and nothing else got worse by more than 10%; otherwise the orchestrator reverts it and records why. A trial that can't be measured is not run.
 Only one trial per lane at a time, so effects don't mix.
 
+**Running trials**
+| Trial | Started | Change | Hypothesis (metric) | Judged after |
+|---|---|---|---|---|
+| #573 low-risk auto-merge | 2026-12-10 | `merge-pr.mjs --auto-lowrisk`, run every 10 min by the orchestrator's heartbeat, merges green PRs that touch only a decision's `ballots/`, `proposals/` (all three of a council together), `research.md`, or `kb/**` (not the art bible), without a review | Median time from `status:review` to merged for these PRs drops from ~60 min to < 15 min, with 0 reverts and 0 merge-audit failures | the next 10 auto-merged PRs |
+
 ## 7. Push toward done
 - **Always work ready:** ≥ 8 claimable tasks, so nobody idles (`swarm/ORCHESTRATOR.md`).
 - **Stalls:** a task claimed for more than **2× its estimate** without a Plan step ticked gets split or reassigned.
