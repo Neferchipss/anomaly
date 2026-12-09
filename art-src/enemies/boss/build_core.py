@@ -1,7 +1,7 @@
 """Builds the final boss's Core (#561): a reactor heart on a stepped plinth, four armour petals, three vent valves, an eye-like iris.
 
 Made FROM the Claw's builders (loft / tube / bake / export), like the Herald: this script loads
-`../jackal_claw/build_jackal_claw.py` (minus its main) and swaps palette, pivots and parts.
+`../jackal_pouncer/claw_builders_legacy.py` (minus its main) and swaps palette, pivots and parts.
 Rigid parts, NO skeleton, pivots at the hinges:
   body > petal_0..3, valve_0..2, valve_0..2_broken (hidden by default), iris > iris_lid_up, iris_lid_down
 Run: `node scripts/agent-tools.mjs blender` with .swarm/blender.json { "script": "art-src/enemies/boss/build_core.py" }.
@@ -21,7 +21,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 
-with open(os.path.join(ROOT, "art-src", "enemies", "jackal_claw", "build_jackal_claw.py"), encoding="utf8") as fh:
+with open(os.path.join(ROOT, "art-src", "enemies", "jackal_pouncer", "claw_builders_legacy.py"), encoding="utf8") as fh:
     SRC = fh.read()
 SRC = SRC[:SRC.index("\ntry:\n    main()")]
 head_src, rest = SRC.split("def paint_material", 1)
@@ -41,10 +41,10 @@ ns["GLB"] = os.path.join(ROOT, "game", "art", "enemies", "boss", "core.glb")
 
 V, Part, loft, tube, cyl, superellipse = (ns[k] for k in ("V", "Part", "loft", "tube", "cyl", "superellipse"))
 
-# ---------------------------------------------------------------- palette (sRGB): zone 5 tan / crimson / teal-grey / maroon
+# ---------------------------------------------------------------- palette (sRGB): steel / gunmetal / teal-grey / charcoal (no red or copper: those read as rage/amber)
 COLORS = {
-    "tan": "#cda67d", "crimson": "#793d3d", "teal": "#2f393b", "maroon": "#281819",
-    "coral": "#b5645a", "metal": "#3b3336", "rust": "#956544", "bronze": "#8c6a45", "amber": "#ffb21f",
+    "tan": "#9aa2a6", "crimson": "#4a545c", "teal": "#2f393b", "maroon": "#1c2024",
+    "coral": "#6f7c86", "metal": "#34393d", "rust": "#555c60", "bronze": "#7d8082", "amber": "#ffb21f",
 }
 ROUGH = {"tan": 0.85, "crimson": 0.7, "teal": 0.65, "maroon": 0.8, "coral": 0.7, "metal": 0.5, "rust": 0.8,
          "bronze": 0.5, "amber": 0.5}
