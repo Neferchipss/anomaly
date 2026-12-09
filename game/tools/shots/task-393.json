@@ -1,0 +1,49 @@
+{
+  "scene": "res://levels/level3/l3_c3a_shanty_overpass.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-393-c3a-volley-crate",
+      "position": [0.0, 6.7, -103.0],
+      "look_at": [0.0, 5.7, -113.0],
+      "fov": 75
+    },
+    {
+      "name": "task-393-c3a-volley-crate-close",
+      "position": [0.0, 6.7, -108.5],
+      "look_at": [0.0, 6.0, -113.0],
+      "fov": 70
+    },
+    {
+      "name": "task-393-c3b-barricade",
+      "spawn_scene": "res://levels/level3/l3_c3b_blast_breach.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [3.0, 1.7, -104.0],
+      "focus_look_at_offset": [1.0, 3.0, -122.0],
+      "fov": 75,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-393-c3b-balcony",
+      "spawn_scene": "res://levels/level3/l3_c3b_blast_breach.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [0.0, 2.0, -82.0],
+      "focus_look_at_offset": [-11.0, 4.5, -104.0],
+      "fov": 80,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-393-c3b-balcony-face",
+      "spawn_scene": "res://levels/level3/l3_c3b_blast_breach.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [-1.0, 1.7, -92.0],
+      "focus_look_at_offset": [-11.0, 6.0, -114.0],
+      "fov": 70,
+      "settle_frames": 20
+    }
+  ]
+}
