@@ -224,7 +224,8 @@ Sound of the fight: the wreck's heart waking up. A colossal horn like a ship's f
 | `boss_p1.ogg` | Phase 1 Strip: heavy, slow-feel, horn-led | **Master** (section 1). Also split locally with Demucs (see `arena_l1`) into `boss_p1_low` (drums+bass), `boss_p1_horn` (piano+other: horn, drone, FX) and `boss_p1_gtr` (guitar) |
 | `boss_p2.ogg` | Phase 2 Climb: P1 plus the riff layer | *Cover* of the master, full mix |
 | `boss_p3.ogg` | Phase 3 Cut: fastest, highest | *Cover* of the master, full mix |
-| `boss_finisher.ogg` | the iris finish, one-shot, ~15-20 s | *Cover* of the master, ends on a hard final hit |
+| `boss_finisher.ogg` | the iris finish: the build, one-shot, ~15 s | *Cover* of the master, ends on a hard final hit |
+| `boss_finisher_hit.ogg` | the killing blow, one-shot, ≤2 s | the final hit, cut from the same take as `boss_finisher` |
 | `boss_end.ogg` | the silence after: low drone, loops | *Cover* of the master, ambient |
 
 Covers only approximately keep the master's tempo and key, so **never stack P1 stems with a P2/P3 cover**. Each phase file plays alone, and a switch is a crossfade on a bar line. Reject any take more than ~2% off 128 BPM or off E Phrygian. Cutting files: as in `arena_l1`, with `SECTION = 64 × 60 / 128 = 30.0` s (no stretch needed at exactly 128 BPM) and `atrim=end_sample=1440000`; `loop=true`, `beat_count=64` in each loop's `.ogg.import` (not the finisher).
@@ -265,13 +266,13 @@ The core tears free and the hall swings. Same 128 BPM and key, but **double-time
 - **Variation C (v6-wild):** `cyber metal, hyperspeed double-time at 128 BPM in E phrygian, glitchy chugs and a soaring high lead, crashing metal percussion, desperate climax, huge tight modern mix`
 
 ### 4. `boss_finisher`: the iris finish (stinger, ~15-20 s, one-shot)
-Plays when the iris opens for the last Rage shot. Holding breath, then one hit.
+Plays when the iris opens for the last Rage shot. Holding breath, then one hit. The iris is open only 6 s and the player can kill at any moment in it, so the take is cut in two: the build (`boss_finisher`) and the hit (`boss_finisher_hit`), which fires on the kill.
 - **Style:** `epic industrial metal climax, 128 BPM in E phrygian, rising pounding drums, ascending guitar and horn swell building to one massive final hit, then abrupt stop, huge tight modern mix`
 - **Exclude:** `vocals, choir, fade out, long outro`
 - **Structure tags:** `[Build]` `[Climax]` `[End]`
 - **Variation B:** `cinematic metal, 128 BPM in E phrygian, accelerating drum roll and rising horn over a held guitar chord, ending on one crushing hit`
 - **Variation C (v6-wild):** `industrial metal riser, 128 BPM in E phrygian, escalating chugs and metal percussion into a huge final impact`
-- Trim hard at the final hit (no tail), so the silence after it is real.
+- Cut `boss_finisher` to end just before the final hit. Cut `boss_finisher_hit` from the hit onwards, at most 2 s, trimmed hard (no long tail), so the silence after it is real.
 
 ### 5. `boss_end`: the silence after (loop)
 The wreck is scrap. Almost nothing: a dying low drone and metal ticks.
@@ -293,19 +294,18 @@ Keyed to the `boss` contract events (`Events.boss_started`, `boss_phase_changed(
 | `boss_phase_changed(2)` Climb | `boss_p2` full mix | crossfade 1 bar from the horn bed, start `boss_p2` at its bar 1: the riff layer joins |
 | `boss_window(s)` after Phase 2 (4 s) | `boss_p2` ducks -9 dB, fades to silence over the window | hull groan SFX owns the gap; no stem split for P2, so a duck instead of a stem drop |
 | `boss_phase_changed(3)` Cut | `boss_p3` full mix | hard cut on a bar line with a 0.5 s crossfade: fastest and highest |
-| iris opens (`BossCore.open_iris`, the last ~15 s) | `boss_finisher` replaces `boss_p3`, one-shot | fade `boss_p3` out in 0.5 s as the finisher starts |
-| `boss_defeated` | stop everything instantly, **1.5 s true silence**, then `boss_end` fades in over 4 s and loops | the silence is part of the music; never restart `boss_end` if it already plays |
+| `boss_weakpoint_destroyed(_, 0)` in phase 3 (4th cable cut, the iris opens) | `boss_finisher` replaces `boss_p3`, one-shot | immediate, 0.5 s crossfade (no wait for a bar line). If it ends and the boss is still alive, `boss_p3` returns |
+| `boss_defeated` | stop everything instantly, play `boss_finisher_hit`, then **1.5 s true silence**, then `boss_end` fades in over 4 s and loops | the silence is part of the music; never restart `boss_end` if it already plays |
 | `restart_requested` in Phase 2 or 3 | that phase's file from bar 1 | matches the contract's checkpoint rule |
 
-All switches land on a bar line (1.875 s) except `boss_defeated`. Volumes through `Tune.data.music_*`. File names are fixed: `game/audio/music/boss_heart/{boss_p1,boss_p1_low,boss_p1_horn,boss_p1_gtr,boss_p2,boss_p3,boss_finisher,boss_end}.ogg`. Until Suno files exist, use placeholder loops from `tools/make_placeholders.gd`.
+All switches land on a bar line (1.875 s) except the finisher and `boss_defeated`. Volumes through `Tune.data.music_*`. File names are fixed: `game/audio/music/boss_heart/{boss_p1,boss_p1_low,boss_p1_horn,boss_p1_gtr,boss_p2,boss_p3,boss_finisher,boss_finisher_hit,boss_end}.ogg`. Until Suno files exist, use placeholder loops from `tools/make_placeholders.gd`.
 
 ### Reference tracks (real bosses whose music changes with phases)
-**Timestamps are approximate and from memory; I could not verify them this session** (a web search returned none). Check by ear before relying on them.
-| Track | Where it changes (approx.) | What we take |
+Breakdown and sources: `kb/references/boss-phase-music.md`. **No mm:ss timestamps:** no source I found states them and agents can't listen, so each change is given as the in-fight cue. NEFER: add the timestamp if you listen.
+| Track | Where it changes | What we take |
 |---|---|---|
-| ULTRAKILL, "Judgement Day" (Minos Prime) | the stagger/phase break around mid-fight | the body change and the music drop land on the same beat (also the D-004 proposal's own reference) |
-| Dark Souls III, "Soul of Cinder" (Yuka Kitamura) | the stance change, about mid-track | the phase change keeps the theme but changes its voice: one fight, one musical identity |
-| Doom (2016 / Eternal), final boss tracks (Mick Gordon) | where the stomp turns to double-time as armour breaks | slow and heavy first, then the same riff faster and higher |
+| Dark Souls III, "Soul of Cinder" | start of phase 2: Gwyn's theme from the first Dark Souls comes in ([wiki, Trivia](https://darksouls3.wiki.fextralife.com/Soul+of+Cinder)) | the change of phase is a change of musical voice the player can't miss |
+| Metal Gear Rising: Revengeance, boss themes | the arrangement builds through the fight; the vocals arrive at the end ([Wikipedia](https://en.wikipedia.org/wiki/Music_of_Metal_Gear_Rising:_Revengeance)) | hold one element back for the end: our high lead and the finisher hit |
 
 ### Record
 | | Date | Suno song | Plan | Notes |
