@@ -43,6 +43,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Traversal connectors & landmark framing | [traversal-connectors](traversal-connectors.md) | Half-Life 2, DOOM Eternal, ULTRAKILL, The Level Design Book | #283 (Level 1 walks: C1A & C1B) |
 | Level 1 walks art (ridge track, dry siphon culvert) | [level1-walks-art](level1-walks-art.md) | Dust Bowl farm photos, inverted siphons, Half-Life 2 Route Kanal, Borderlands | #343 |
 | Compact desert courtyard & pack breach | [level1-windmill-basin](level1-windmill-basin.md) | DOOM Eternal, The Level Design Book, ULTRAKILL, Half-Life 2 | #282 (Level 1 A2) |
+| Level 5 walks (Breach Intake, Spine Catwalk) | [level5-wreck-walks](level5-wreck-walks.md) | Half-Life 2 Route Kanal, Borderlands, D-003 Proposal C | #446 |
 | Windmill Basin set dressing (dead irrigation basin) | [level1-windmill-basin-art](level1-windmill-basin-art.md) | Real farm wind pumps, stock tanks, cracked irrigation linings | #342 (Level 1 A2 art) |
 | Crusher Pit set dressing (scrap compactor bed, container ring) | [level2-crusher-pit-art](level2-crusher-pit-art.md) | Scrap balers (HYDAC, Enerpat), intermodal containers, scrapyards, overhead cable runs | #400 (Level 2 A1 art) |
 | Hanging Derrick set dressing (rusted derrick crane yard, siphon cables, Kite nests) | [level2-hanging-derrick-art](level2-hanging-derrick-art.md) | Derricks, lattice crawler cranes, scrapyards, catenary power lines, black kite nests, tarp rigging | #414 (Level 2 A2 art) |
