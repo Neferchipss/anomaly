@@ -1,0 +1,15 @@
+{
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "default_settle_frames": 18,
+  "shots": [
+    {"name": "task-343-after-ridge-vista", "spawn_scene": "res://levels/level1/l1_c1a_sunlit_ridge.tscn", "spawn_position": [0,0,0], "focus_offset": [1.0,1.7,-26.0], "focus_look_at_offset": [7.0,2.6,-70.0], "fov": 68},
+    {"name": "task-343-after-ridge-buggy", "spawn_scene": "res://levels/level1/l1_c1a_sunlit_ridge.tscn", "spawn_position": [0,0,0], "focus_offset": [8.4,1.7,-54.0], "focus_look_at_offset": [4.0,1.2,-80.0], "fov": 68},
+    {"name": "task-343-after-culvert-entry", "spawn_scene": "res://levels/level1/l1_c1b_siphon_culvert.tscn", "spawn_position": [0,0,0], "focus_offset": [0.6,1.7,-1.0], "focus_look_at_offset": [-1.6,1.4,-30.0], "fov": 68},
+    {"name": "task-343-after-culvert-skylight", "spawn_scene": "res://levels/level1/l1_c1b_siphon_culvert.tscn", "spawn_position": [0,0,0], "focus_offset": [-7.4,1.7,-69.0], "focus_look_at_offset": [-2.6,7.6,-104.0], "fov": 74},
+    {"name": "task-343-after-culvert-bulkhead", "spawn_scene": "res://levels/level1/l1_c1b_siphon_culvert.tscn", "spawn_position": [0,0,0], "focus_offset": [1.8,1.7,-136.0], "focus_look_at_offset": [-2.4,1.5,-148.0], "fov": 68},
+    {"name": "task-343-beauty-wreck", "spawn_scene": "res://levels/level1/l1_c1a_sunlit_ridge.tscn", "spawn_position": [0,0,0], "focus_offset": [7.5,2.4,-44.0], "focus_look_at_offset": [9.0,19.0,-200.0], "fov": 56}
+  ]
+}
