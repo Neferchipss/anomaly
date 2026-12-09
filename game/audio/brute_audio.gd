@@ -6,6 +6,8 @@ extends Node
 ## `gatling_sweep_ended`, `drum_broken`, `died`) and never changes it. The spin-up whine is the
 ## Brute's own `SpinupWhine` (#375); this node starts the fire loop on the tick the sweep begins,
 ## right where the whine ends. Players are children of this node, so they travel with the Brute.
+## The stomp, the Charge and the rear tank (#475) are heard too: stomp tell + landing, charge wind-up,
+## run loop (stops on `charge_ended`), wall crunch (only on `hit_wall`) and the tank blast.
 ## Sounds come from `brute_sfx_synth.gd` (built once, cached).
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
@@ -24,6 +26,12 @@ var _presence: AudioStreamPlayer3D
 var _fire: AudioStreamPlayer3D
 var _winddown: AudioStreamPlayer3D
 var _shatter: AudioStreamPlayer3D
+var _stomp_tell: AudioStreamPlayer3D
+var _stomp_land: AudioStreamPlayer3D
+var _charge_windup: AudioStreamPlayer3D
+var _charge_run: AudioStreamPlayer3D
+var _wall_hit: AudioStreamPlayer3D
+var _tank_blast: AudioStreamPlayer3D
 var _pitch: float = 1.0
 var _stopped: bool = false
 
@@ -38,7 +46,19 @@ func _ready() -> void:
 	_fire = _new_player(&"fire", MUZZLE_LOCAL, Tune.data.brute_audio_fire_db)
 	_winddown = _new_player(&"winddown", MUZZLE_LOCAL, Tune.data.brute_audio_winddown_db)
 	_shatter = _new_player(&"shatter", DRUM_LOCAL, Tune.data.brute_audio_shatter_db)
+	_stomp_tell = _new_player(&"stomp_tell", BODY_LOCAL, Tune.data.brute_audio_stomp_tell_db)
+	_stomp_land = _new_player(&"stomp_land", Vector3.ZERO, Tune.data.brute_audio_stomp_land_db)
+	_charge_windup = _new_player(&"charge_windup", BODY_LOCAL, Tune.data.brute_audio_charge_windup_db)
+	_charge_run = _new_player(&"charge_run", BODY_LOCAL, Tune.data.brute_audio_charge_run_db)
+	_wall_hit = _new_player(&"wall_hit", Vector3(0.0, 1.5, -1.8), Tune.data.brute_audio_wall_hit_db)
+	_tank_blast = _new_player(&"tank_blast", DRUM_LOCAL, Tune.data.brute_audio_tank_blast_db)
 	if _brute != null:
+		_brute.connect(&"stomp_tell_started", _on_stomp_tell_started)
+		_brute.connect(&"stomp_landed", _on_stomp_landed)
+		_brute.connect(&"charge_windup_started", _on_charge_windup_started)
+		_brute.connect(&"charge_started", _on_charge_started)
+		_brute.connect(&"charge_ended", _on_charge_ended)
+		_brute.connect(&"tank_detonated", _on_tank_detonated)
 		_brute.connect(&"gatling_sweep_started", _on_sweep_started)
 		_brute.connect(&"gatling_sweep_ended", _on_sweep_ended)
 		_brute.connect(&"drum_broken", _on_drum_broken)
@@ -71,17 +91,75 @@ func get_player(cue: StringName) -> AudioStreamPlayer3D:
 			return _winddown
 		&"shatter":
 			return _shatter
+		&"stomp_tell":
+			return _stomp_tell
+		&"stomp_land":
+			return _stomp_land
+		&"charge_windup":
+			return _charge_windup
+		&"charge_run":
+			return _charge_run
+		&"wall_hit":
+			return _wall_hit
+		&"tank_blast":
+			return _tank_blast
 	return null
 
 
-## Stub for the Stomp (#395 builds the move): the sound arrives in a later task.
-func play_stomp() -> void:
-	pass
+## The stomp tell then landing, for callers that drive the cues directly.
+func play_stomp(duration_s: float = 0.0) -> void:
+	_on_stomp_tell_started(duration_s if duration_s > 0.0 else Tune.data.brute_stomp_tell_s)
 
 
-## Stub for the Charge (#395 builds the move): the sound arrives in a later task.
-func play_charge() -> void:
-	pass
+## The charge wind-up then the run loop (the loop ends on `charge_ended`).
+func play_charge(duration_s: float = 0.0) -> void:
+	_on_charge_windup_started(duration_s if duration_s > 0.0 else Tune.data.brute_charge_windup_s)
+
+
+func is_charge_running() -> bool:
+	return _charge_run != null and _charge_run.playing
+
+
+## The tell lasts exactly `duration_s`: the stream is stretched (pitch) to fit the real tell.
+func _on_stomp_tell_started(duration_s: float) -> void:
+	if _stopped:
+		return
+	var len: float = _stomp_tell.stream.get_length()
+	_start(_stomp_tell, len / maxf(duration_s, 0.1))
+
+
+func _on_stomp_landed(_hit_target: bool) -> void:
+	if _stopped:
+		return
+	_stomp_tell.stop()
+	_start(_stomp_land)
+
+
+func _on_charge_windup_started(duration_s: float) -> void:
+	if _stopped:
+		return
+	_charge_run.stop()
+	_start(_charge_windup, _charge_windup.stream.get_length() / maxf(duration_s, 0.1))
+
+
+func _on_charge_started(_direction: Vector3) -> void:
+	if _stopped:
+		return
+	_charge_windup.stop()
+	_start(_charge_run)
+
+
+func _on_charge_ended(hit_wall: bool, _distance_m: float) -> void:
+	_charge_run.stop()
+	_charge_windup.stop()
+	if hit_wall and not _stopped:
+		_start(_wall_hit)
+
+
+func _on_tank_detonated(_damage: float) -> void:
+	if _stopped:
+		return
+	_start(_tank_blast)
 
 
 func _on_sweep_started(_duration_s: float) -> void:
@@ -110,22 +188,24 @@ func _on_died(_source: Node, _by_weakpoint: bool) -> void:
 	_stop_all()
 
 
-func _start(player: AudioStreamPlayer3D) -> void:
-	player.pitch_scale = _pitch
+func _start(player: AudioStreamPlayer3D, stretch: float = 1.0) -> void:
+	player.pitch_scale = _pitch * stretch
 	player.play()
-	sound_played.emit(StringName(player.name.to_lower()), player)
+	sound_played.emit(StringName(player.get_meta(&"cue", player.name.to_lower())), player)
 
 
 func _stop_all() -> void:
 	_stopped = true
-	for player: AudioStreamPlayer3D in [_presence, _fire, _winddown, _shatter]:
+	for player: AudioStreamPlayer3D in [_presence, _fire, _winddown, _shatter, _stomp_tell, _stomp_land,
+			_charge_windup, _charge_run, _wall_hit, _tank_blast]:
 		if player != null and player.playing:
 			player.stop()
 
 
 func _new_player(cue: StringName, local_pos: Vector3, volume_db: float) -> AudioStreamPlayer3D:
 	var player := AudioStreamPlayer3D.new()
-	player.name = String(cue).capitalize()
+	player.name = String(cue).capitalize().replace(" ", "")
+	player.set_meta(&"cue", cue)
 	player.stream = SynthScript.get_stream(cue)
 	player.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	player.volume_db = volume_db

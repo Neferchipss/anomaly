@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://art/env/kit_base08/b08_block_0p125x1p375x0p75_b.glb" id="1_mesh"]
+[ext_resource type="Material" path="res://art/env/kit_base08/b08_trim.tres" id="2_mat"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Convex_1"]
+points = PackedVector3Array(-0.5089, 1.7357, 0.1009, 0.5088, 0.0051, 0.0996, 0.5002, 0.0001, 0.0996, -0.5002, 1.7407, -0.1009, -0.5002, 1.7408, 0.1009, -0.5088, 1.7357, -0.1009, 0.5089, 0.005, -0.1009, 0.5002, 0, -0.1009)
+
+[node name="b08_block_0p125x1p375x0p75_b" type="StaticBody3D"]
+
+[node name="Mesh" parent="." instance=ExtResource("1_mesh")]
+
+[node name="b08_block_0p125x1p375x0p75_b" parent="Mesh" index="0"]
+material_override = ExtResource("2_mat")
+
+[node name="Col" type="CollisionShape3D" parent="."]
+shape = SubResource("Convex_1")

@@ -1,0 +1,65 @@
+# Level 4: Outpost 2, the military cordon
+
+Two greybox walks from D-003 Proposal C. Both build on the base08 kit grid (1.28 m): heights are 1.28 m steps (rim and landing `3.84 m`, gallery deck `7.68 m`), cells and gaps are multiples of it, so art can swap kit pieces in later. Both walks face `-Z`, expose `Start` / `End` `Marker3D`s and `PathWaypoints/W01..` for joining, and have an `ExitWarm` warm-white light at the exit.
+
+## C4A: The Perimeter Trench (`l4_c4a_perimeter_trench.tscn`)
+
+~228 m, 21.7 s at run speed (10.5 m/s). Street yard, a full-width ramp up to the `+3.84 m` rim, a field of concrete dragon's teeth (five staggered rows, each gapped on the walking line), a ramp down into a `1.28 m`-deep trench with sandbag chicanes between two banks of gun emplacements, a ramp back up, and the gate frame of Outpost 2 over A1's entry.
+
+- **Wreck.** `Geometry/Backdrop/WreckSilhouette` is a fog-exempt maroon silhouette behind the north wall (`WreckFrame` marks it), filling most of the sky from the trench. `WreckShadowCaster` is a shadow-only slab (no visible mesh, no collision) that, with the low north-west sun, throws a hard diagonal shadow across the rim and trench.
+- **Emplacements.** Eight `Bunker_n` boxes with `GunBarrel_n` cylinders and sandbags, every barrel pointed `-Z` at the wreck; spent brass on the ground in front.
+- **A1 placeholder.** `A1Placeholder` is a gunmetal floor and label one drop (`3.84 m`, over the `3.5 m` arena-template minimum) below the gate lip; `A1Frame` is the marker for the arena task.
+- **Story.** `StoryBeat_FailedLastStand` (a roadblock wreck and a marker post with the label `[STORY BEAT: the military's failed last stand]`). NEFER writes the story.
+- **Wayfinding.** Warm-white `ExitFrame` and `ExitWarm` at the gate, black-and-bone chevron strips (`spatial_prop_hazard_chevron.gdshader`) on each stretch of the walking line and as wall bands in the trench. Floodlights are warm white. No amber, cyan, red or acid green.
+
+## C4B: The Armory Gallery (`l4_c4b_armory_gallery.tscn`)
+
+~214 m, 20.4 s. Armory hall (racks, ammo pallets), a long ramp to a `+3.84 m` landing, a second ramp to the `+7.68 m` gallery deck along the east side of the yard, then a one-way blast chute into the yard.
+
+- **Yard placeholder.** A 58 x 48 m box west of the deck (x -64..-16, z -132..-190) with `A2Frame` and a label. Inside it, a visual preview of the yard's grapple routes: a `7 m` gantry bridge on four legs, two `6.5 m` bunker roofs, tank traps, the east munitions bunker, and `GrapplePoints/GantryHook_1..6` (`GrapplePoint` instances, `enabled = false` so they cannot be used to skip the chute; spacing 18.2 to 24.2 m, hooks at 9 to 9.5 m).
+- **Gallery.** A 1.28 m parapet, a top rail and 0.9 m-spaced bars along the west edge: a capsule cannot pass them, but the eye sees over the parapet. Two sections are blasted (bars bent back, rail kept so nobody hops it), with rubble and a fallen girder.
+- **Stubs.** `SkillTerminalStub` (D-005, with `InteractSpot`), `AmmoCrateStub_1..3` (D-006 smashables, plain boxes for now), `StoryPlaceholder_CommandBunkerStatusBoard` on the east wall, and a second `StoryBeat_FailedLastStandGallery` marker.
+- **Chute.** A `2.9 m` step down from the deck at the hatch (a jump reaches 1.6 m, so it is one-way), then an `18.8 degree` slope between black-and-bone chevron walls. `End` is on the yard floor at the chute's foot. A warm-white hatch frame marks it.
+
+## Levels lane standard
+- **Teaches / tests:** C4A: walking a defended line past dead guns, reading a gap in each tooth row. C4B: the yard before you enter it. The gantry hooks, the bunker roofs and the cover are visible from above, so the player plans the fight.
+- **Says about the world:** every gun in the cordon points at the wreck, not at us; the defenders dug in and lost. The status board and last-stand marker are the places for the story.
+- **Points to the wreck:** the wreck silhouette dominates the north sky and its shadow lies across the trench; the gate frames it.
+- **Routes:** C4A one line with gaps and chicanes; C4B hall, two ramps, deck, chute. No dead ends.
+- **Navigation reads:** floor chevrons, warm-white exit frames and lights, light-and-shadow. No reserved gameplay colours.
+
+Tests: `game/tests/test_level4_walks.gd` (load, containment from every waypoint in 8 directions, floor under waypoints, 18-27 s by waypoint length and by a measured capsule run, warm-white exit, no reserved colours, the stubs, the 6 gantry hooks, one-way chute, fence).
+
+## A2 — The Killing Yard (`l4_a2_killing_yard.tscn`, task #450)
+
+Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck blows open on Wave 3. Controller `l4_a2_killing_yard.gd` (`KillingYardController`), arena id `l4_a2_killing_yard`, 4 waves (`l4_a2_wave_1..4.tres`).
+
+```
+                         N   (ExitDoor BlastShutter @ x=-6; wreck backdrop beyond)
+      +------------------------------------------------------+
+      | W-bunker roof (+6.5)  traps    N-bunker roof (+6.0)  |
+      |  GP_WestBunker      GP_GantryW   GP_GantryE  GP_NorthBunker   [roof slab]
+ W    |        ====== rail-gantry deck (+7.0, 34 m) ======    |==[N shutter]=+--------------+
+      |                                                      |   [pier]     |  east bunker |  E
+      |   ramp->SW terrace (+3.25)        SE terrace (+3.25) |==[S shutter]=+  15 m annex  |
+      +---------------------[ENTRY +3.5 m drop-in]-----------+--------------+
+                         S   (PlayerSpawn on the +3.5 m overlook)
+```
+
+**Tiers.** `0 m` yard floor and annex; `+3.25 m` SW/SE terraces (ramped); `+6.0/6.5 m` bunker roofs (`Ledge_WestBunker`, `Ledge_NorthBunker`, satchel blast-jump shortcuts, sit under `Geometry/SatchelLedges`); `+7.0 m` armoured rail-gantry deck (grapple/satchel only). Walls are 18.5 m tall with inward lips (`>= 10 m` above the gantry).
+
+**Grapple hooks (6, `GrapplePoints/`).** `Grapple_GantryWest/East` (20 m apart, one is visible from the entry), `Grapple_WestBunker`, `Grapple_NorthBunker`, `Grapple_SWTerrace`, `Grapple_SETerrace`; every hook has a neighbour 18–24 m away and a sight line from walkable ground within 25 m.
+
+**Cover.** 7 open-backed `2.2 m` tank traps (`Geometry/TankTraps`), 6 `1.1 m` barriers + 2 `1.1 m` crates (`Geometry/Cover`), the `2.2 m` annex centre block (the flank loop circles it).
+
+**The Wave 3 shift.** On `Events.wave_started(arena, 3)` the controller calls `open_bunker()`: the `AnnexRoof` slab stops being visible/solid and `BunkerNorthShutter` + `BunkerSouthShutter` (`BlastShutter`s scaled `3 × 1.5`, `7.2 × 4.2 m` clear, `listen_to_arena_events = false`) lift. The yard grows from `x = 29` to `x = 44`; the two openings + the centre block make a flank loop; `HealthLarge_AnnexCache`, two `Satchel_AnnexCache*` and `AmmoVolley_AnnexCache` sit inside (unreachable while shut). `Arena.arena_reset` re-locks everything (`_on_arena_reset`).
+
+**Waves** (chutes are out of the entry's sight line; one enemy per marker per wave):
+| Wave | Enemies | Notes |
+|---|---|---|
+| 1 | 8 Claws | wall chutes + SW/SE-front chutes |
+| 2 | 4 Claws, 3 Pouncers (2 from the bunker roofs), 2 Kites | no Brute/Herald yet |
+| 3 | Brute + Herald (from `brute_bunker_north` / `herald_bunker_south` inside the annex), 2 Kites, 2 Pouncers, 4 Claws | the bunker opens as this wave starts; the only wave with Brute + Herald |
+| 4 | 7 Claws, 3 Pouncers, 2 Kites | no Brute/Herald, so at most 1 of each is alive at any time (Wave 4 starts at `<= 20 %` left, which may still include Wave 3's pair) |
+
+`l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.

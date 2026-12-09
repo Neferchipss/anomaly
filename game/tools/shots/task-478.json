@@ -1,0 +1,18 @@
+{
+  "scene": "res://enemies/herald/proof/herald_death_proof.tscn",
+  "clip": {
+    "name": "task-478-herald-crown-kill",
+    "direct": true,
+    "duration_s": 2.6,
+    "fps": 15,
+    "width": 640,
+    "skip_s": 0.3
+  },
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 10,
+  "shots": [
+    { "name": "task-478-mid-topple", "position": [9.0, 3.0, 2.0], "look_at": [0.0, 2.2, 0.0], "fov": 55, "settle_frames": 75 }
+  ]
+}
