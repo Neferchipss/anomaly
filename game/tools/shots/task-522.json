@@ -1,0 +1,15 @@
+{
+  "scene": "res://enemies/scrap_kite/proof/scrap_kite_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 90,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-522-from-below-10m", "position": [0.0, 1.7, 0.0], "look_at": [-9.0, 6.6, -5.0], "fov": 68.0 },
+    { "name": "task-522-side", "position": [43.6, 2.7, 0.0], "look_at": [40.0, 2.7, 0.0], "fov": 44.0 },
+    { "name": "task-522-three-quarter", "position": [42.6, 3.5, -2.8], "look_at": [40.0, 2.6, 0.0], "fov": 46.0 },
+    { "name": "task-522-front-spread", "position": [40.0, 2.75, -3.3], "look_at": [40.0, 2.7, 0.0], "fov": 40.0 },
+    { "name": "task-522-mid-flap", "position": [-8.0, 3.2, -0.5], "look_at": [-9.0, 6.8, -5.0], "fov": 48.0 }
+  ]
+}
