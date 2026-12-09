@@ -174,7 +174,9 @@ function single(PR, VERDICT) {
   // append-style docs: both sides' new lines are kept (kb guides gain gotcha bullets from many tasks)
   const UNION_OK = (f) => /(^|\/)INDEX\.md$/.test(f) || /^swarm\/lanes\/[a-z0-9-]+\.md$/.test(f) || /^kb\/.+\.md$/.test(f) || f === 'CREDITS.md'
     // every task appends its own fields here; the build check re-imports and re-tests the merged result
-    || /^game\/core\/tuning\.(gd|tres)$/.test(f);
+    || /^game\/core\/tuning\.(gd|tres)$/.test(f)
+    // per-level notes and the music prompt book: every task appends its own section (#503, #496 sent back for these alone)
+    || /^game\/levels\/[^/]+\/README\.md$/.test(f) || f === 'game/audio/music/SUNO-PROMPTS.md';
 
   const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
   const git = (...a) => sh('git', ['-C', WT, ...a]);

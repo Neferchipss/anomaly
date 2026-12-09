@@ -198,6 +198,91 @@ func test_vibration_follows_events_on_gamepad_only() -> void:
 		Events.remove_user_signal(&"parry_succeeded")
 
 
+class FakeEnemy extends Node3D:
+	signal stomp_landed(hit_target: bool)
+	signal blast_fired(hit_target: bool)
+
+
+class FakeKite extends Node3D:
+	signal harpoon_thrown(harpoon: Node3D)
+
+
+func test_rumble_events() -> void:
+	var world: Node3D = await _world()
+	var look: Look = world.get_node("Player/Look")
+	look.using_gamepad = true
+	var vibration: Node = look.get_node("Vibration")
+	var got: Array[StringName] = []
+	vibration.connect(&"rumbled", func(preset: StringName) -> void: got.append(preset))
+	var player: Node3D = world.get_node("Player")
+	var near: Vector3 = player.global_position
+	var enemy := FakeEnemy.new()
+	enemy.add_to_group(&"enemies")
+	world.add_child(enemy)
+	var reach := 5.0 + 4.0
+
+	Events.explosion.emit(near + Vector3(reach - 0.5, 0.0, 0.0), 5.0, 10.0, null)
+	_expect_rumbles(got, [&"strong"], "explosion inside radius + 4 m")
+	await _clear(got, vibration)
+	Events.explosion.emit(near + Vector3(reach + 0.5, 0.0, 0.0), 5.0, 10.0, null)
+	_expect_rumbles(got, [], "far explosion")
+	enemy.stomp_landed.emit(false)
+	enemy.blast_fired.emit(false)
+	_expect_rumbles(got, [], "stomp and blast that missed")
+	enemy.stomp_landed.emit(true)
+	_expect_rumbles(got, [&"strong"], "stomp that hit")
+	await _clear(got, vibration)
+	enemy.blast_fired.emit(true)
+	_expect_rumbles(got, [&"strong"], "blast that hit")
+	await _clear(got, vibration)
+	# the damage arrives just before the stomp signal: still one rumble
+	Events.player_damaged.emit(25.0, 75.0, enemy)
+	enemy.stomp_landed.emit(true)
+	await _ticks(2)
+	_expect_rumbles(got, [&"strong"], "stomp damage plus signal")
+	await _clear(got, vibration)
+	Events.player_damaged.emit(10.0, 90.0, enemy)
+	await _ticks(2)
+	_expect_rumbles(got, [], "small non-harpoon hit")
+	Events.player_damaged.emit(10.0, 90.0, FakeKite.new())
+	await _ticks(2)
+	_expect_rumbles(got, [&"short"], "harpoon hit")
+	await _clear(got, vibration)
+	Events.player_damaged.emit(20.0, 70.0, null)
+	await _ticks(2)
+	_expect_rumbles(got, [&"short"], "big hit")
+	await _clear(got, vibration)
+	# a late enemy is hooked too
+	var late := FakeEnemy.new()
+	world.add_child(late)
+	late.stomp_landed.emit(true)
+	_expect_rumbles(got, [&"strong"], "enemy added later")
+	await _clear(got, vibration)
+
+	var old_strength: float = Tune.data.vibration_strength
+	Tune.data.vibration_strength = 0.0
+	Events.explosion.emit(near, 5.0, 10.0, null)
+	enemy.stomp_landed.emit(true)
+	Events.player_damaged.emit(30.0, 70.0, null)
+	await _ticks(2)
+	_expect_rumbles(got, [], "strength 0")
+	Tune.data.vibration_strength = old_strength
+	_done(world)
+
+
+func _clear(got: Array[StringName], vibration: Node) -> void:
+	await _ticks(2)
+	got.clear()
+	# so a short rumble is not swallowed by the strong one just before
+	vibration._strong_until_ms = 0
+
+
+func _expect_rumbles(got: Array[StringName], want: Array[StringName], what: String) -> void:
+	if got != want:
+		fail("%s: expected %s, got %s" % [what, want, got])
+	got.clear()
+
+
 func _shape(raw: Vector2, curve: int) -> Vector2:
 	return Look.shape_stick(raw, 0.15, 0.05, curve, 2.0)
 
