@@ -166,7 +166,7 @@ func get_arm_anchor() -> Node3D:
 
 ## 0..1 charge wind-up: head and shoulders drop, front hooves scrape the ground. Not cyan.
 func set_charge_windup(progress: float) -> void:
-	_pose_pitch = -0.16 * clampf(progress, 0.0, 1.0)
+	_pose_pitch = -0.26 * clampf(progress, 0.0, 1.0)
 	rotation.x = _pose_pitch
 	_scrape = sin(progress * 48.0) * 0.5 * clampf(progress * 3.0, 0.0, 1.0)
 
