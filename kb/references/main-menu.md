@@ -1,5 +1,8 @@
 # Comic / FPS Main Menu & Level Select
-Used by: #128
+Used by: #128, #334
+
+## Level select (#334)
+ULTRAKILL's hierarchy (below) in our cards: every level is one row, always listed, with its state readable without hovering. Mark on the left (play triangle, check, padlock), state badge on the right (`READY`, `BEST m:ss`, `LOCKED`, `NOT BUILT YET`). Locked rows are dark and dimmed; focus on them shows only a red border, so red fill always means "press to play".
 
 ## References
 | Game | Where | Why it's good |
