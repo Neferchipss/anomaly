@@ -1,0 +1,73 @@
+{
+  "scene": "res://levels/level1/l1_a2_windmill_basin.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {
+      "name": "task-342-beauty",
+      "position": [
+        7.5,
+        2.4,
+        12.6
+      ],
+      "look_at": [
+        -0.6,
+        6.6,
+        -3.0
+      ],
+      "fov": 80,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-342-after-overlook-eye",
+      "position": [
+        0.0,
+        5.2,
+        15.2
+      ],
+      "look_at": [
+        1.5,
+        4.2,
+        -16.0
+      ],
+      "fov": 72,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-342-after-basin-eye",
+      "position": [
+        -6.8,
+        1.7,
+        9.8
+      ],
+      "look_at": [
+        1.5,
+        3.8,
+        -11.0
+      ],
+      "fov": 74,
+      "input_hold": {
+        "move_forward": 1.2
+      },
+      "settle_frames": 90
+    },
+    {
+      "name": "task-342-after-topdown",
+      "position": [
+        0.0,
+        38.0,
+        14.0
+      ],
+      "look_at": [
+        0.0,
+        0.0,
+        -1.5
+      ],
+      "fov": 62,
+      "settle_frames": 25
+    }
+  ]
+}
