@@ -472,6 +472,10 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
 @export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
+## Metres below its spawn height at which an enemy counts as fallen out of the world and is put back at its chute.
+@export_range(5.0, 200.0, 1.0) var enemy_fall_limit_m: float = 30.0
+## Seconds an enemy may make no progress (moved < 1 m, target > 6 m away) before it is put back at its chute.
+@export_range(3.0, 60.0, 0.5) var enemy_stuck_time_s: float = 12.0
 
 @export_subgroup("Presence Audio")
 ## Maximum simultaneous enemy positional presence loops so dense packs (8+ enemies) stay readable.
