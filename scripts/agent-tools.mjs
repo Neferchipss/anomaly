@@ -11,7 +11,7 @@
 //   node scripts/agent-tools.mjs test         run the headless Godot tests
 //   node scripts/agent-tools.mjs capture      render proof shots (and optional clips) from game/tools/shots/task-<n>.json, upload them, print the URLs
 //   node scripts/agent-tools.mjs clip         render animated proof clip(s) from game/tools/shots/clip-<n>.json or task-<n>.json, encode GIF/MP4, upload, print embed
-//   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "file": "...blend", "script": "...py" } (not on PATH? BLENDER_BIN, else newest Program Files install)
+//   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "script": "...py", "file": "...blend" (optional) }, factory startup (not on PATH? BLENDER_BIN, else newest Program Files install)
 //   node scripts/agent-tools.mjs botrun       run headless bot balance runs: botrun <scene> [--runs N] (or .swarm/botrun.json)
 //   node scripts/agent-tools.mjs submit       checkpoint + open/update the PR from .swarm/pr.md + set status:review
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
@@ -551,8 +551,9 @@ switch (cmd) {
   }
   case 'blender': {
     const b = JSON.parse(read('blender.json'));
-    if (!b.file || !b.script) die('.swarm/blender.json needs "file" and "script"');
-    console.log(run('blender', ['-b', b.file, '--python', b.script]));
+    if (!b.script) die('.swarm/blender.json needs "script" (and "file" to open an existing .blend)');
+    // --factory-startup: user add-ons on the host can fail to import and kill the run before the script starts (#361)
+    console.log(run('blender', ['-b', '--factory-startup', ...(b.file ? [b.file] : []), '--python', b.script]));
     break;
   }
   case 'botrun':
