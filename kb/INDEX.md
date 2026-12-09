@@ -53,3 +53,4 @@ Notes in `research/`, one per `type:research` task, named `<issue-number>-<topic
 - Hit a gotcha that cost you time? Add it to the matching guide (or lane file) **in the same PR**. One line is enough.
 - No guide for something that keeps coming up? Add one and a line to this index. Keep guides under ~150 lines.
 - A guide that agents follow step by step every time should become a skill; tell the orchestrator in your PR notes.
+- `kb/references/team-art-sources.md`: the team artists' Jackal, Brute and base08 kit sources, and the rule that the game builds from them
