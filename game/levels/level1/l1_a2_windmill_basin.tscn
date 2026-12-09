@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/l1_a2_windmill_basin.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="11_hud"]
 [ext_resource type="Shader" path="res://art/env/level1/windmill_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level1/windmill_basin_prop.gd" id="21_prop"]
+[ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="23_cistern"]
 
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="22_chevron"]
 [sub_resource type="ShaderMaterial" id="sand_floor_mat"]
@@ -1001,6 +1002,58 @@ glb_path = "res://art/env/level1/wb_debris_b.glb"
 transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 1.9, 3.5, 20.8)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level1/wb_debris_a.glb"
+
+[node name="CisternKit" type="Node3D" parent="Dressing"]
+
+[node name="Shared0" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.4, 0, -2.6)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+
+[node name="Shared1" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.2, 0, 3)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+
+[node name="Shared2" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -2.6, 0, 11)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+
+[node name="Shared3" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 3.4, 0, -11.2)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+
+[node name="Shared4" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, 10.2, 0, -8)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+
+[node name="Shared5" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.4, 0, -4.4)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/drain_grate.glb"
+
+[node name="Shared6" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 3.6, 0, 4.6)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/drain_grate.glb"
+
+[node name="Shared7" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -9.4, 0, -12.9)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+
+[node name="Shared8" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, -9, 0, 13)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+
+[node name="Shared9" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, 9.6, 0, 12.7)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
 
 [node name="NorthBreachShutter" parent="." instance=ExtResource("3_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)

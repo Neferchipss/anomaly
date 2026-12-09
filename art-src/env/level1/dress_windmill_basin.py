@@ -161,13 +161,25 @@ for i, (piece, pos, yaw) in enumerate([
         ("wb_debris_a", (1.9, 3.5, 20.8), 25)]):
     prop(debris, "Pile%d" % i, piece, pos, yaw)
 
+# shared with the Dry Cistern kit (#335): walk-over litter, drains, rubble at the wall feet
+shared = group("CisternKit")
+for i, (piece, pos, yaw) in enumerate([
+        ("floor_scatter_a", (-8.4, 0, -2.6), 0), ("floor_scatter_b", (8.2, 0, 3.0), 90),
+        ("floor_scatter_a", (-2.6, 0, 11.0), 200), ("floor_scatter_b", (3.4, 0, -11.2), 40),
+        ("floor_scatter_a", (10.2, 0, -8.0), 130), ("drain_grate", (-3.4, 0, -4.4), 20),
+        ("drain_grate", (3.6, 0, 4.6), -15), ("rubble_cluster_a", (-9.4, 0, -12.9), 30),
+        ("rubble_cluster_b", (-9.0, 0, 13.0), 160), ("rubble_cluster_a", (9.6, 0, 12.7), -120)]):
+    prop(shared, "Shared%d" % i, piece, pos, yaw)
+    nodes[-1] = nodes[-1].replace('ExtResource("21_prop")', 'ExtResource("23_cistern")')
+
 prop("Geometry/CentralTurbine/TurbineRotor", "Wheel", "wb_mill_wheel", scale=(0.86, 0.86, 1))
 wheel = nodes.pop()
 text = text.replace('\n\n[node name="Cover" type="Node3D" parent="Geometry"]',
                     "\n\n" + wheel + '\n\n[node name="Cover" type="Node3D" parent="Geometry"]', 1)
 
 ext = ('[ext_resource type="Shader" path="res://art/env/level1/windmill_surface.gdshader" id="20_surface"]\n'
-       '[ext_resource type="Script" path="res://art/env/level1/windmill_basin_prop.gd" id="21_prop"]\n')
+       '[ext_resource type="Script" path="res://art/env/level1/windmill_basin_prop.gd" id="21_prop"]\n'
+       '[ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="23_cistern"]\n')
 text = text.replace("\n[sub_resource", ext + "\n[sub_resource", 1)
 text = text.replace('[node name="NorthBreachShutter"', "\n\n".join(nodes) + '\n\n[node name="NorthBreachShutter"', 1)
 # locked-exit wayfinding (DESIGN.md arena rules): black-and-bone chevrons that ride the exit slab
