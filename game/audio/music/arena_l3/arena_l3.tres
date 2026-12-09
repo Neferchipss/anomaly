@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MusicTrackSet" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://audio/music/music_track_set.gd" id="1_track_set"]
+[ext_resource type="Resource" path="res://audio/music/arena_l1/arena_l1.tres" id="2_fallback"]
+
+[resource]
+script = ExtResource("1_track_set")
+track_id = &"arena_l3"
+display_name = "Arena combat, level 3 (street)"
+bpm = 160.0
+beats_per_bar = 4
+loop_bars = 16
+is_placeholder = true
+recipe_path = "res://audio/music/arena_l3/arena_l3.prompt.md"
+licence = "No audio yet: plays arena_l1 until the Suno files are in this folder. See arena_l3.prompt.md"
+audio_folder = "res://audio/music/arena_l3"
+fallback = ExtResource("2_fallback")

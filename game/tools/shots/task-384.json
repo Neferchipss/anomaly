@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level2/l2_a2_hanging_derrick.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-384-topdown", "position": [0, 56, 0.5], "look_at": [0, 0, 0], "fov": 52 },
+    { "name": "task-384-yard-floor", "position": [0, 1.7, 14], "look_at": [0, 6, -4], "fov": 74 },
+    { "name": "task-384-jib-landing", "position": [-8.5, 7.7, -5.5], "look_at": [6, 1.5, 8], "fov": 74 }
+  ]
+}
