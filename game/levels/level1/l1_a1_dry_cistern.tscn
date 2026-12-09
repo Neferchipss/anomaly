@@ -9,57 +9,103 @@
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="8_hud"]
 
-[sub_resource type="StandardMaterial3D" id="ground_mat"]
-albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
-roughness = 0.95
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic_shader"]
+[ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="prop_script"]
+[ext_resource type="Shader" path="res://art/env/level1/cistern_surface.gdshader" id="surface_shader"]
 
-[sub_resource type="StandardMaterial3D" id="channel_mat"]
-albedo_color = Color(0.6353, 0.5490, 0.4431, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ground_mat"]
+shader = ExtResource("surface_shader")
+shader_parameter/albedo_color = Color(0.760, 0.650, 0.500, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.1
+shader_parameter/crack_strength = 0.85
+shader_parameter/tide_strength = 0.9
 
-[sub_resource type="StandardMaterial3D" id="channel_curb_mat"]
-albedo_color = Color(0.4510, 0.4314, 0.4078, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="channel_mat"]
+shader = ExtResource("surface_shader")
+shader_parameter/albedo_color = Color(0.600, 0.500, 0.390, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.1
+shader_parameter/crack_strength = 0.9
+shader_parameter/crack_cell_m = 0.55
+shader_parameter/tide_strength = 0.7
 
-[sub_resource type="StandardMaterial3D" id="conduit_mat"]
-albedo_color = Color(0.1490, 0.1569, 0.1725, 1)
-roughness = 0.85
+[sub_resource type="ShaderMaterial" id="channel_curb_mat"]
+shader = ExtResource("comic_shader")
+shader_parameter/albedo_color = Color(0.4510, 0.4314, 0.4078, 1)
+shader_parameter/roughness_value = 0.94
+shader_parameter/specular_strength = 0.1
 
-[sub_resource type="StandardMaterial3D" id="terrace_mat"]
-albedo_color = Color(0.6980, 0.5843, 0.4275, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="conduit_mat"]
+shader = ExtResource("comic_shader")
+shader_parameter/albedo_color = Color(0.1490, 0.1569, 0.1725, 1)
+shader_parameter/roughness_value = 0.85
+shader_parameter/specular_strength = 0.1
 
-[sub_resource type="StandardMaterial3D" id="ramp_mat"]
-albedo_color = Color(0.7294, 0.6275, 0.4941, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="terrace_mat"]
+shader = ExtResource("surface_shader")
+shader_parameter/albedo_color = Color(0.700, 0.590, 0.440, 1)
+shader_parameter/roughness_value = 0.94
+shader_parameter/specular_strength = 0.1
+shader_parameter/crack_strength = 0.5
+shader_parameter/crack_cell_m = 0.8
 
-[sub_resource type="StandardMaterial3D" id="wall_lower_mat"]
-albedo_color = Color(0.3137, 0.3255, 0.3451, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ramp_mat"]
+shader = ExtResource("surface_shader")
+shader_parameter/albedo_color = Color(0.730, 0.630, 0.490, 1)
+shader_parameter/roughness_value = 0.94
+shader_parameter/specular_strength = 0.1
+shader_parameter/crack_strength = 0.35
+shader_parameter/mortar_strength = 0.4
 
-[sub_resource type="StandardMaterial3D" id="wall_upper_mat"]
-albedo_color = Color(0.5882, 0.5255, 0.4510, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="wall_lower_mat"]
+shader = ExtResource("surface_shader")
+shader_parameter/albedo_color = Color(0.630, 0.550, 0.460, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.1
+shader_parameter/mortar_strength = 0.55
 
-[sub_resource type="StandardMaterial3D" id="pier_mat"]
-albedo_color = Color(0.2902, 0.3020, 0.3216, 1)
-roughness = 0.93
+[sub_resource type="ShaderMaterial" id="wall_upper_mat"]
+shader = ExtResource("surface_shader")
+shader_parameter/albedo_color = Color(0.760, 0.670, 0.550, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.1
+shader_parameter/mortar_strength = 0.5
 
-[sub_resource type="StandardMaterial3D" id="pier_cap_mat"]
-albedo_color = Color(0.5412, 0.4745, 0.4000, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="pier_mat"]
+shader = ExtResource("comic_shader")
+shader_parameter/albedo_color = Color(0.200, 0.170, 0.160, 1)
+shader_parameter/roughness_value = 0.93
+shader_parameter/specular_strength = 0.1
 
-[sub_resource type="StandardMaterial3D" id="archway_bright_mat"]
-albedo_color = Color(0.9294, 0.8784, 0.7922, 1)
-roughness = 0.90
+[sub_resource type="ShaderMaterial" id="pier_cap_mat"]
+shader = ExtResource("comic_shader")
+shader_parameter/albedo_color = Color(0.240, 0.210, 0.190, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.1
 
-[sub_resource type="StandardMaterial3D" id="sluice_mat"]
-albedo_color = Color(0.2157, 0.2275, 0.2471, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="archway_bright_mat"]
+shader = ExtResource("surface_shader")
+shader_parameter/albedo_color = Color(0.9294, 0.8784, 0.7922, 1)
+shader_parameter/roughness_value = 0.90
+shader_parameter/specular_strength = 0.1
+shader_parameter/mortar_strength = 0.22
+shader_parameter/tide_strength = 0.0
 
-[sub_resource type="StandardMaterial3D" id="survey_rim_mat"]
-albedo_color = Color(0.6510, 0.5686, 0.4706, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="sluice_mat"]
+shader = ExtResource("surface_shader")
+shader_parameter/albedo_color = Color(0.330, 0.300, 0.290, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.1
+shader_parameter/mortar_strength = 0.6
+shader_parameter/tide_strength = 0.5
+
+[sub_resource type="ShaderMaterial" id="survey_rim_mat"]
+shader = ExtResource("surface_shader")
+shader_parameter/albedo_color = Color(0.660, 0.570, 0.470, 1)
+shader_parameter/roughness_value = 0.94
+shader_parameter/specular_strength = 0.1
+shader_parameter/crack_strength = 0.25
 
 [sub_resource type="StandardMaterial3D" id="wreck_mat"]
 albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
@@ -77,6 +123,11 @@ size = Vector3(0.05, 0.004, 24)
 [sub_resource type="BoxMesh" id="grid_line_z"]
 material = SubResource("grid_mat")
 size = Vector3(28, 0.004, 0.05)
+
+[sub_resource type="ShaderMaterial" id="gate_void_mat"]
+shader = ExtResource("comic_shader")
+shader_parameter/albedo_color = Color(0.13, 0.11, 0.11, 1)
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(26, 3, 6.2)
@@ -677,43 +728,765 @@ transform = Transform3D(0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 0, 0, 1, 7,
 size = Vector3(32, 6.5, 6.5)
 material = SubResource("wreck_mat")
 
-[node name="GridLines" type="Node3D" parent="Geometry"]
+[node name="Dressing" type="Node3D" parent="."]
 
-[node name="XMinus10" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.004, 0)
-mesh = SubResource("grid_line_x")
+[node name="Panel_W_0" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.97, 0, -11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
 
-[node name="XMinus5" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.004, 0)
-mesh = SubResource("grid_line_x")
+[node name="Panel_W_1" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.97, 0, -8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
 
-[node name="X5" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.004, 0)
-mesh = SubResource("grid_line_x")
+[node name="Panel_W_2" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.97, 0, -6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
 
-[node name="X10" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.004, 0)
-mesh = SubResource("grid_line_x")
+[node name="Panel_W_3" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.97, 0, -3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
 
-[node name="ZMinus8" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -8)
-mesh = SubResource("grid_line_z")
+[node name="Panel_W_4" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.97, 0, 3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
 
-[node name="ZMinus4" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -4)
-mesh = SubResource("grid_line_z")
+[node name="Panel_W_5" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.97, 0, 6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
 
-[node name="Z0" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0)
-mesh = SubResource("grid_line_z")
+[node name="Panel_W_6" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.97, 0, 8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
 
-[node name="Z4" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 4)
-mesh = SubResource("grid_line_z")
+[node name="Panel_W_7" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.97, 0, 11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
 
-[node name="Z8" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 8)
-mesh = SubResource("grid_line_z")
+[node name="Panel_E_8" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.97, 0, -11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_E_9" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.97, 0, -8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_E_10" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.97, 0, -6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
+
+[node name="Panel_E_11" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.97, 0, -3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_E_12" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.97, 0, 3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_E_13" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.97, 0, 6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
+
+[node name="Panel_E_14" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.97, 0, 8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_E_15" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.97, 0, 11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_N_16" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -13.6, 0, -11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
+
+[node name="Panel_N_17" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -10.8, 0, -11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_N_18" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -8, 0, -11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_N_19" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -5.9, 0, -11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
+
+[node name="Panel_N_20" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 5.9, 0, -11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_N_21" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8, 0, -11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_N_22" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 10.8, 0, -11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
+
+[node name="Panel_N_23" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 13.6, 0, -11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_S_24" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.6, 0, 11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_S_25" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.8, 0, 11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
+
+[node name="Panel_S_26" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 0, 11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_S_27" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.9, 0, 11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_S_28" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.9, 0, 11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
+
+[node name="Panel_S_29" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8, 0, 11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_S_30" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.8, 0, 11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_a.glb"
+
+[node name="Panel_S_31" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13.6, 0, 11.97)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_panel_cracked.glb"
+
+[node name="PipeW_-11" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -13.55, 2.2, -11)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="PipeE_-11" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.55, 2.2, -11)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="PipeW_-8.6" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -13.55, 2.2, -8.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="PipeE_-8.6" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.55, 2.2, -8.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="PipeElbowW" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -13.55, 2.2, -7)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_elbow.glb"
+
+[node name="PipeElbowE" type="Node3D" parent="Dressing"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.55, 2.2, -7)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_elbow.glb"
+
+[node name="SluiceGate_SW" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.5, 0, 11.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/sluice_gate_stuck.glb"
+
+[node name="SluiceGate_SE" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.5, 0, 11.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/sluice_gate_stuck.glb"
+
+[node name="PumpHead" type="Node3D" parent="Dressing"]
+transform = Transform3D(4.59243e-17, 0, 0.75, 0, 0.75, 0, -0.75, 0, 4.59243e-17, 13, 1.5, 7.4)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pump_head_broken.glb"
+
+[node name="DeadTree_NW" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, 1.5, -11.3)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/dead_tree_a.glb"
+
+[node name="DeadTree_Overlook" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.9, 3.5, 12.4)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="Rubble1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.886327, 0, 0.156283, 0, 0.9, 0, -0.156283, 0, 0.886327, -7.2, 0, 11.1)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+
+[node name="Rubble2" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.307818, 0, 0.845723, 0, 0.9, 0, -0.845723, 0, 0.307818, 7.6, 0, 11.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+
+[node name="Rubble3" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.845723, 0, -0.307818, 0, 0.9, 0, 0.307818, 0, -0.845723, -7.4, 0, -11.3)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+
+[node name="Rubble4" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.45, 0, 0.779423, 0, 0.9, 0, -0.779423, 0, -0.45, 7.4, 0, -11.3)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+
+[node name="Rubble5" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.68944, 0, 0.578509, 0, 0.9, 0, -0.578509, 0, 0.68944, -13.2, 0, -1)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+
+[node name="Rubble6" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.45, 0, -0.779423, 0, 0.9, 0, 0.779423, 0, 0.45, 13.2, 0, 1.4)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+
+[node name="Cover_NW" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -5.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/cover_pier_masonry.glb"
+
+[node name="Cover_NE" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -5.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/cover_pier_housing.glb"
+
+[node name="Cover_SW" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 3.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/cover_pier_housing.glb"
+
+[node name="Cover_SE" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 3.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/cover_pier_masonry.glb"
+
+[node name="Cover_TroughW" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, -0.4)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/cover_trough.glb"
+
+[node name="Cover_TroughE" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.2, 0, -0.4)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/cover_trough.glb"
+
+[node name="LedgeW0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 4.9, -11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 4.9, -11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 4.9, -8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 4.9, -8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW2" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 4.9, -6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE2" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 4.9, -6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW3" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 4.9, -3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE3" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 4.9, -3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW4" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 4.9, 3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE4" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 4.9, 3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW5" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 4.9, 6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE5" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 4.9, 6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW6" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 4.9, 8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE6" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 4.9, 8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW7" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 4.9, 11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE7" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 4.9, 11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN8" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.9, 4.9, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS8" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 4.9, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN9" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.9, 4.9, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS9" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 4.9, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN10" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10.8, 4.9, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS10" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 4.9, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN11" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.8, 4.9, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS11" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 4.9, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN12" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.6, 4.9, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS12" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 4.9, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN13" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.6, 4.9, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS13" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 4.9, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW14" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 8.35, -11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE14" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 8.35, -11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW15" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 8.35, -8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE15" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 8.35, -8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW16" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 8.35, -6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE16" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 8.35, -6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW17" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 8.35, -3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE17" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 8.35, -3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW18" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 8.35, 3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE18" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 8.35, 3.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW19" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 8.35, 6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE19" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 8.35, 6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW20" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 8.35, 8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE20" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 8.35, 8.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeW21" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 8.35, 11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeE21" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 8.35, 11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN22" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.9, 8.35, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS22" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 8.35, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN23" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.9, 8.35, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS23" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 8.35, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN24" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10.8, 8.35, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS24" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 8.35, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN25" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.8, 8.35, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS25" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 8.35, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN26" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.6, 8.35, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS26" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 8.35, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeN27" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.6, 8.35, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="LedgeS27" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 8.35, 12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/wall_ledge.glb"
+
+[node name="SluiceGate_North" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, -8, 3, -11.62)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/sluice_gate_stuck.glb"
+
+[node name="PumpShelf_North" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 2.8, -12)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pump_shelf.glb"
+
+[node name="PumpHead_North" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1.55, 0, 0, 0, 1.55, 0, 0, 0, -1.55, 8, 2.8, -10.7)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pump_head_broken.glb"
+
+[node name="RiserN0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 7.6, 7.9, -11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserN1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 7.6, 10.2, -11.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserW0_0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, -13.55, 3.7, -4.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserE0_0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 13.55, 3.7, -3.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserW0_1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, -13.55, 3.7, 3.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserE0_1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 13.55, 3.7, 4.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserW1_0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, -13.55, 6.1, -4.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserE1_0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 13.55, 6.1, -3.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserW1_1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, -13.55, 6.1, 3.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserE1_1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 13.55, 6.1, 4.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserW2_0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, -13.55, 8.5, -4.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserE2_0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 13.55, 8.5, -3.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserW2_1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, -13.55, 8.5, 3.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="RiserE2_1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 13.55, 8.5, 4.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/pipe_run_straight.glb"
+
+[node name="DeadTree_NE" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.91925, 0, 0.77135, 0, 1.2, 0, -0.77135, 0, -0.91925, 13, 1.5, -11.3)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="Scatter0" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.61514, 0, 0.78842, 0, 1, 0, -0.78842, 0, 0.61514, -7.5, 0, -6.5)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+outline = false
+
+[node name="Scatter1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.13464, 0, -0.99089, 0, 1, 0, 0.99089, 0, 0.13464, -2.4, 0, -9.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+outline = false
+
+[node name="Scatter2" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.97574, 0, -0.21894, 0, 1, 0, 0.21894, 0, -0.97574, 2.8, 0, -8.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+outline = false
+
+[node name="Scatter3" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.69312, 0, -0.72082, 0, 1, 0, 0.72082, 0, 0.69312, 7, 0, -4.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+outline = false
+
+[node name="Scatter4" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.04703, 0, -0.99889, 0, 1, 0, 0.99889, 0, 0.04703, -6.6, 0, -2.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+outline = false
+
+[node name="Scatter5" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.66469, 0, -0.74712, 0, 1, 0, 0.74712, 0, -0.66469, 2.2, 0, -1.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+outline = false
+
+[node name="Scatter6" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.08114, 0, -0.9967, 0, 1, 0, 0.9967, 0, -0.08114, -2.5, 0, 1.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+outline = false
+
+[node name="Scatter7" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.99349, 0, 0.11389, 0, 1, 0, -0.11389, 0, 0.99349, 6.6, 0, 2.4)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+outline = false
+
+[node name="Scatter8" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.99898, 0, 0.04523, 0, 1, 0, -0.04523, 0, -0.99898, -9.5, 0, 4)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+outline = false
+
+[node name="Scatter9" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.88244, 0, 0.47042, 0, 1, 0, -0.47042, 0, -0.88244, 9.8, 0, -2.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+outline = false
+
+[node name="Scatter10" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.99895, 0, 0.04577, 0, 1, 0, -0.04577, 0, -0.99895, -7, 0, 7.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+outline = false
+
+[node name="Scatter11" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.61702, 0, 0.78695, 0, 1, 0, -0.78695, 0, -0.61702, -2, 0, 5.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+outline = false
+
+[node name="Scatter12" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.98453, 0, 0.17524, 0, 1, 0, -0.17524, 0, -0.98453, 3.2, 0, 8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+outline = false
+
+[node name="Scatter13" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.78145, 0, -0.62397, 0, 1, 0, 0.62397, 0, -0.78145, 7.8, 0, 6.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+outline = false
+
+[node name="Scatter14" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.99987, 0, -0.01622, 0, 1, 0, 0.01622, 0, 0.99987, -10.5, 0, -1.8)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+outline = false
+
+[node name="Drain0" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0.012, -3)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/drain_grate.glb"
+outline = false
+
+[node name="Drain1" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.012, 5.6)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/drain_grate.glb"
+outline = false
+
+[node name="Drain2" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0.012, -10.2)
+script = ExtResource("prop_script")
+glb_path = "res://art/env/level1/drain_grate.glb"
+outline = false
+
+[node name="SluiceOpening_North" type="CSGBox3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.75, -11.88)
+size = Vector3(3.3, 1.5, 0.08)
+material = SubResource("gate_void_mat")
 
 [node name="PickupSpots" type="Node3D" parent="."]
 
