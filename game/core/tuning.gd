@@ -65,6 +65,9 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var health_drop_weakpoint_chance: float = 0.35
 ## How far under a killed enemy the floor is looked for; none found, no drop.
 @export_range(1.0, 200.0, 1.0) var health_drop_floor_search_m: float = 50.0
+## A pistol weakpoint kill drops this many rifle rounds, or volley shells, whichever gun is emptier.
+@export_range(1, 1000, 1) var ammo_drop_rifle_rounds: int = 20
+@export_range(1, 500, 1) var ammo_drop_volley_shells: int = 4
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
@@ -358,6 +361,10 @@ extends Resource
 @export_range(0.1, 5.0, 0.1) var herald_crown_break_stagger_s: float = 1.0
 ## Cables stay snapped this long after a Rage Burst.
 @export_range(0.5, 10.0, 0.1) var herald_burst_snap_s: float = 4.0
+## Visual only: how far a Herald cable hangs below its straight line, as a share of its length.
+@export_range(0.0, 0.3, 0.01) var herald_cable_sag: float = 0.08
+## Visual only: speed of the pale pulse that runs along a cable to its ally.
+@export_range(1.0, 40.0, 0.5) var herald_cable_pulse_speed: float = 10.0
 ## Close horn blast: starts when the player is within `herald_blast_trigger_m`.
 @export_range(1.0, 10.0, 0.5) var herald_blast_trigger_m: float = 4.0
 @export_range(0.2, 2.0, 0.05) var herald_blast_tell_s: float = 0.7
@@ -894,6 +901,18 @@ extends Resource
 @export_range(-24.0, 6.0, 0.5) var brute_audio_winddown_db: float = -2.0
 ## Level (dB) of the feed-drum shatter: the loudest Brute sound.
 @export_range(-24.0, 6.0, 0.5) var brute_audio_shatter_db: float = 3.0
+## Level (dB) of the stomp tell (a falling hydraulic groan): audible behind the player at 8 m (#475).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_stomp_tell_db: float = 2.0
+## Level (dB) of the stomp landing (thud and crack).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_stomp_land_db: float = 4.0
+## Level (dB) of the Charge wind-up (diesel gunned, hoof scrape).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_charge_windup_db: float = 2.0
+## Level (dB) of the Charge run loop (diesel roar, grinding hooves).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_charge_run_db: float = 2.0
+## Level (dB) of the wall crunch when a Charge ends against a wall.
+@export_range(-24.0, 9.0, 0.5) var brute_audio_wall_hit_db: float = 5.0
+## Level (dB) of the rear tank blast: the loudest Brute sound.
+@export_range(-24.0, 9.0, 0.5) var brute_audio_tank_blast_db: float = 6.0
 ## Fixed per-Brute pitch spread (+/- fraction), so two Brutes don't beat in unison.
 @export_range(0.0, 0.2, 0.005) var brute_audio_pitch_spread: float = 0.05
 ## Distance (m) at which a Brute sound plays at its own level: large, it is a heavy source.
@@ -927,3 +946,21 @@ extends Resource
 @export_range(1.0, 20.0, 0.5) var boss_arm_jab_hit_radius_m: float = 3.0
 ## Seconds the torn-loose arm takes to fall and go still.
 @export_range(0.2, 5.0, 0.1) var boss_arm_tear_fall_s: float = 1.5
+
+@export_group("Herald Audio", "herald_audio_")
+## Level (dB) of the stilt-hiss + feedback-hum presence loop (#474).
+@export_range(-40.0, 6.0, 0.5) var herald_audio_presence_db: float = -4.0
+## Level (dB) of the cable snap (attach, removed, burst).
+@export_range(-24.0, 6.0, 0.5) var herald_audio_cable_db: float = -1.0
+## Level (dB) of the rising feedback howl during the blast tell.
+@export_range(-24.0, 6.0, 0.5) var herald_audio_tell_db: float = 0.0
+## Level (dB) of the horn blast.
+@export_range(-24.0, 6.0, 0.5) var herald_audio_blast_db: float = 3.0
+## Level (dB) of the blown-speaker shriek when the crown breaks.
+@export_range(-24.0, 6.0, 0.5) var herald_audio_crown_db: float = 3.0
+## Fixed per-Herald pitch spread (+/- fraction).
+@export_range(0.0, 0.2, 0.005) var herald_audio_pitch_spread: float = 0.03
+## Distance (m) at which a Herald sound plays at its own level.
+@export_range(1.0, 40.0, 0.5) var herald_audio_unit_size_m: float = 14.0
+## Distance (m) past which the Herald is not heard.
+@export_range(10.0, 120.0, 1.0) var herald_audio_max_distance_m: float = 70.0

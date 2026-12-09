@@ -53,6 +53,8 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 | Traversal ambience (`TraversalAmbience`) | `game/audio/ambience/traversal_ambience.tscn` + `.gd`, `ambience_synth.gd` | Wind loop + random knock/skitter/groan on the `Ambience` bus (sends to `SFX`); fades on `arena_started`/`arena_cleared`; `Tune.data.ambience_*`; set `wreck_offset` per level. Not yet placed in any level |
 | Traversal ambience demo & proof | `game/audio/ambience/demo/ambience_demo.tscn` | Keys `1`/`2` lock/clear; draws 30 s of the mix and saves it to `proof_out/` (`game/tools/shots/task-328.json`) |
 
+| Skill-tree effects (#526) | `game/vfx/skills/` (`deadeye_streak`, `deadeye_pierce`, `domino_ripple`, `comet_shockwave`, `second_round_glint` `.tscn`; shared `skill_fx.gd`), `game/shaders/vfx/spatial_vfx_skill_fx.gdshader`, `game/audio/skills/skill_sfx_synth.gd` | Self-freeing, not wired to gameplay: `show_streak(count)`, `play(from, to)`, `play(at, radius_m)`, `play()`. Proof stage `game/vfx/dev/skill_vfx_demo.tscn` (`task-526.json`). A spatial shader that writes `POSITION` in one `vertex()` branch must write it in all of them |
+
 ## Planned structure
 | Thing | Where |
 |---|---|

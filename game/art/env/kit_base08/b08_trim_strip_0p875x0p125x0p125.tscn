@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://art/env/kit_base08/b08_trim_strip_0p875x0p125x0p125.glb" id="1_mesh"]
+[ext_resource type="Material" path="res://art/env/kit_base08/b08_trim.tres" id="2_mat"]
+
+[node name="b08_trim_strip_0p875x0p125x0p125" type="StaticBody3D"]
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" parent="." instance=ExtResource("1_mesh")]
+
+[node name="b08_trim_strip_0p875x0p125x0p125" parent="Mesh" index="0"]
+material_override = ExtResource("2_mat")

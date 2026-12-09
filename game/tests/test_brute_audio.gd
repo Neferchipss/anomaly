@@ -1,6 +1,6 @@
 extends RefCounted
 ## Headless tests for the Brute's sounds (#413): presence loop from spawn to death, fire loop with a
-## wind-down on the sweep signals, the drum shatter, and the stomp / charge stubs.
+## wind-down on the sweep signals and the drum shatter. The newer moves are in test_brute_audio_moves.gd.
 
 const BruteScene := preload("res://enemies/brute/brute.tscn")
 const AudioScript := preload("res://audio/brute_audio.gd")
@@ -143,15 +143,15 @@ func test_wind_down_is_silent_for_a_brute_that_died_mid_sweep() -> void:
 	_cleanup(world)
 
 
-func test_stomp_and_charge_stubs_exist_and_are_silent() -> void:
+func test_stomp_and_charge_helpers_play_their_first_cue() -> void:
 	var world := _make_world()
 	var brute: Node3D = _spawn(world)
 	await _tree().physics_frame
 	var audio: AudioScript = brute.get_node("BruteAudio")
-	_check(audio.has_method(&"play_stomp") and audio.has_method(&"play_charge"), "stubs missing")
 	audio.play_stomp()
+	_check(audio.get_player(&"stomp_tell").playing, "play_stomp should start the stomp tell")
 	audio.play_charge()
-	_check(not audio.is_fire_playing() and not audio.get_player(&"shatter").playing, "stubs must stay silent for now")
+	_check(audio.get_player(&"charge_windup").playing, "play_charge should start the wind-up")
 	_cleanup(world)
 
 
