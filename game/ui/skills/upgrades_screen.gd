@@ -56,7 +56,7 @@ var sfx: Node
 
 var _root: Control
 var _cards: Dictionary = {}  # id -> Button
-var _parts: Dictionary = {}  # id -> {name, cost, effect, state: Label}
+var _parts: Dictionary = {}  # id -> {name, cost, effect, locks (forks), state: Label}
 var _states: Dictionary = {}  # id -> &"owned" | &"available" | &"locked"
 var _styles: Dictionary = {}  # state -> {normal, hover, pressed: StyleBoxFlat}
 var _points_label: Label
@@ -142,7 +142,7 @@ func _on_card_pressed(id: StringName) -> void:
 
 
 func _on_refund_pressed() -> void:
-	if (_owned_ids()).is_empty() or not skills.call(&"is_open"):
+	if _owned_ids().is_empty() or not skills.call(&"is_open"):
 		_play(&"play_denied")
 		return
 	skills.call(&"refund_all")
@@ -232,6 +232,8 @@ func _paint(id: StringName, state: StringName, line: String) -> void:
 	(parts["name"] as Label).add_theme_color_override(&"font_color", MUTED if dim else PAPER)
 	(parts["effect"] as Label).add_theme_color_override(&"font_color", MUTED if dim else PAPER)
 	(parts["cost"] as Label).add_theme_color_override(&"font_color", MUTED if dim else TAN)
+	if parts["locks"] != null:
+		(parts["locks"] as Label).add_theme_color_override(&"font_color", PAPER if state == OWNED else TAN)
 	var status: Label = parts["state"]
 	status.text = line
 	status.add_theme_color_override(&"font_color", PAPER if state == OWNED else TAN)
@@ -395,11 +397,13 @@ func _build_card(parent: Container, id: StringName, height: float) -> void:
 		effect.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		effect.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	lines.add_child(effect)
+	var locks: Label = null
 	if is_fork:
-		lines.add_child(_label("Locks %s" % _name_of(def["fork_with"]), 12, TAN))
+		locks = _label("Locks %s" % _name_of(def["fork_with"]), 12, TAN)
+		lines.add_child(locks)
 	var status := _label("", 12, TAN)
 	lines.add_child(status)
-	_parts[id] = {"name": title, "cost": cost, "effect": effect, "state": status}
+	_parts[id] = {"name": title, "cost": cost, "effect": effect, "locks": locks, "state": status}
 
 
 ## Explicit d-pad / stick neighbours: five visual rows per column (fork pair, then four cards),
