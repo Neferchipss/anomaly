@@ -41,9 +41,12 @@ func test_claw_wears_the_glb() -> void:
 		var hitbox: Node3D = claw.get_node(^"MaskHitbox") as Node3D
 		if centre.distance_to(hitbox.position) > 0.08:
 			fail("MaskHitbox %s is not centred on the mask %s" % [hitbox.position, centre])
+		var gore_was: bool = Tune.data.gore_enabled
+		Tune.data.gore_enabled = true
 		visual.call(&"play_death", true)
-		if mask.visible or not (parts["head"] as MeshInstance3D).visible:
-			fail("a mask kill should pop the mask and leave the face under it")
+		Tune.data.gore_enabled = gore_was
+		if mask.visible or (parts["head"] as MeshInstance3D).visible:
+			fail("a mask kill should pop the mask and gib the head")
 
 	tree.root.remove_child(claw)
 	claw.free()

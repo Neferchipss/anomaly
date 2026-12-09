@@ -43,6 +43,15 @@ func _ready() -> void:
 			claw.get_node(^"MaskHitbox").call(&"hit", 8.0, null)
 			_mask_hit_visual = visual
 
+	# A fifth one in front, just killed through the mask.
+	var killed: Node3D = ClawScene.instantiate()
+	killed.set("ai_enabled", false)
+	killed.set("auto_cleanup_on_death", false)
+	killed.position = Vector3(0.0, 0.05, 4.6)
+	killed.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	add_child(killed)
+	killed.get_node(^"MaskHitbox").call(&"hit", 60.0, null)
+
 
 func _process(_delta: float) -> void:
 	if _mask_hit_visual != null:

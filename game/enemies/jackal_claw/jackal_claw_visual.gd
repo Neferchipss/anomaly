@@ -228,7 +228,7 @@ func trigger_hit_flash(is_weakpoint: bool) -> void:
 		_set_mask_glow(MASK_GLOW_HIT)
 
 
-## Plays death visual: weakpoint kills pop the amber mask (mask gib).
+## Plays death visual: weakpoint kills pop the amber mask and, with gore on, gib the head.
 func play_death(by_weakpoint: bool) -> void:
 	_dead = true
 	_tell_active = false
@@ -238,6 +238,8 @@ func play_death(by_weakpoint: bool) -> void:
 		_mask_popped = true
 		if _mask_group != null:
 			_mask_group.visible = false
+			if Tune.data.gore_enabled:
+				_head_pivot.visible = false
 	_update_tell_visuals()
 
 
