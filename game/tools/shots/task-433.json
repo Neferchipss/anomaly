@@ -8,9 +8,11 @@
   "shots": [
     {
       "name": "task-433-overview",
-      "position": [0, 560, -290],
-      "look_at": [0, 0, -291],
-      "fov": 70
+      "spawn_scene": "res://tools/shots/task_433_route.tscn",
+      "spawn_position": [0, 0, 0],
+      "focus_offset": [0, 620, -292],
+      "focus_look_at_offset": [0, 0, -293],
+      "fov": 60
     },
     {
       "name": "task-433-breach-overlook",
