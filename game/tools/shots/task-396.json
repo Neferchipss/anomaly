@@ -9,6 +9,6 @@
     { "name": "task-396-2-rear", "position": [0.0, 2.8, 9.5], "look_at": [0.0, 2.0, 0.0], "fov": 36 },
     { "name": "task-396-3-threequarter", "position": [6.0, 3.2, -7.0], "look_at": [0.0, 2.0, 0.0], "fov": 36 },
     { "name": "task-396-4-front-20m", "position": [0.0, 2.2, -20.0], "look_at": [0.0, 2.1, 0.0], "fov": 30 },
-    { "name": "task-396-5-broken", "position": [19.0, 3.4, -6.5], "look_at": [12.0, 2.1, 0.0], "fov": 36 }
+    { "name": "task-396-5-broken", "position": [4.0, 3.4, -4.5], "look_at": [12.0, 2.3, 0.0], "fov": 36 }
   ]
 }
