@@ -1,0 +1,71 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://enemies/brute/brute.gd" id="1_brute"]
+[ext_resource type="Script" path="res://enemies/brute/brute_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="3_damageable"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://enemies/base/enemy_weakpoint_hurtbox.gd" id="5_weakpoint"]
+
+[sub_resource type="CapsuleShape3D" id="body_capsule"]
+radius = 1.0
+height = 3.4
+
+[sub_resource type="SphereShape3D" id="drum_sphere"]
+radius = 0.5
+
+[node name="Brute" type="CharacterBody3D"]
+floor_constant_speed = true
+floor_snap_length = 0.3
+script = ExtResource("1_brute")
+hit_center_height_m = 1.9
+stagger_indicator_height_m = 4.2
+visual_root_path = NodePath("VisualRoot")
+apply_stagger_root_tilt = false
+knockback_resistance = 0.9
+
+[node name="Damageable" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_damageable")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.3)
+shape = SubResource("body_capsule")
+
+[node name="BodyHurtbox" type="Area3D" parent="." node_paths=PackedStringArray("damageable")]
+unique_name_in_owner = true
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+damageable = NodePath("../Damageable")
+is_weakpoint = false
+
+[node name="BodyHurtboxCollision" type="CollisionShape3D" parent="BodyHurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.3)
+shape = SubResource("body_capsule")
+
+[node name="NavAgent" type="NavigationAgent3D" parent="."]
+unique_name_in_owner = true
+path_desired_distance = 0.6
+target_desired_distance = 0.6
+radius = 1.1
+height = 3.4
+
+[node name="VisualRoot" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_visual")
+
+[node name="DrumHitbox" type="StaticBody3D" parent="." node_paths=PackedStringArray("damageable")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 3.05, -0.55)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("5_weakpoint")
+damageable = NodePath("../Damageable")
+is_weakpoint = true
+weakpoint_id = &"feed_drum"
+break_health = 400.0
+
+[node name="DrumCollision" type="CollisionShape3D" parent="DrumHitbox"]
+unique_name_in_owner = true
+shape = SubResource("drum_sphere")

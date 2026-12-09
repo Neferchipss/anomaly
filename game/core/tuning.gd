@@ -284,6 +284,26 @@ extends Resource
 ## Short forward step-in lunge speed during each active swipe.
 @export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
 
+@export_group("Brute")
+@export_range(100.0, 5000.0, 10.0) var brute_max_health: float = 1200.0
+@export_range(0.5, 8.0, 0.1) var brute_walk_speed: float = 2.2
+@export_range(1.0, 30.0, 0.5) var brute_accel_mps2: float = 6.0
+@export_range(0.2, 6.0, 0.1) var brute_turn_speed_rad: float = 1.4
+## Gatling works while the player is between these distances; the Brute walks in/backs off to stay inside.
+@export_range(4.0, 20.0, 0.5) var brute_hold_min_m: float = 8.0
+@export_range(8.0, 40.0, 0.5) var brute_hold_max_m: float = 20.0
+@export_range(0.3, 3.0, 0.05) var brute_gatling_spinup_s: float = 1.0
+@export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 1.6
+@export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 70.0
+@export_range(0.02, 0.3, 0.01) var brute_gatling_tick_s: float = 0.07
+@export_range(1.0, 40.0, 0.5) var brute_gatling_damage: float = 4.0
+## Half-width of one tracer's hit cone, in degrees.
+@export_range(0.5, 10.0, 0.1) var brute_gatling_hit_cone_deg: float = 2.5
+@export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
+@export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
+## Weakpoint damage on the shoulder feed drum that breaks it for good.
+@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
+
 @export_group("Jackal Pouncer")
 @export_range(1.0, 500.0, 1.0) var pouncer_health: float = 40.0
 @export_range(1.0, 25.0, 0.1) var pouncer_run_speed: float = 9.0
@@ -693,3 +713,31 @@ extends Resource
 @export var ambience_groan_interval_s: Vector2 = Vector2(25.0, 40.0)
 ## Random wait (s, min..max) before the first groan of a level.
 @export var ambience_groan_first_s: Vector2 = Vector2(6.0, 12.0)
+
+@export_group("Jackal Claw Audio", "jackal_claw_audio_")
+## Level (dB) of the chase snarl: quiet, it only says "something is coming" (#366).
+@export_range(-40.0, 0.0, 0.5) var jackal_claw_audio_snarl_db: float = -13.0
+## Level (dB) of the swipe wind-up: the loudest Claw sound.
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_windup_db: float = 0.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_swipe_db: float = -6.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_hit_db: float = -2.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_parried_db: float = -6.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_pain_db: float = -8.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_pain_weak_db: float = -3.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_death_db: float = -3.0
+## Snarls heard at once across the whole pack.
+@export_range(0, 8, 1) var jackal_claw_audio_max_snarls: int = 3
+## Random wait (s, min..max) between one Jackal's snarls.
+@export var jackal_claw_audio_snarl_interval_s: Vector2 = Vector2(1.6, 4.5)
+## Shortest gap (s) between one Jackal's yelps, so full-auto doesn't machine-gun them.
+@export_range(0.0, 1.0, 0.01) var jackal_claw_audio_pain_gap_s: float = 0.22
+## Fixed per-Jackal voice pitch spread (+/- fraction).
+@export_range(0.0, 0.2, 0.005) var jackal_claw_audio_voice_spread: float = 0.07
+## Random pitch (+/- fraction) added on every play.
+@export_range(0.0, 0.2, 0.005) var jackal_claw_audio_pitch_jitter: float = 0.04
+## Random volume (+/- dB) added on every play.
+@export_range(0.0, 6.0, 0.25) var jackal_claw_audio_volume_jitter_db: float = 1.5
+## Distance (m) at which a Claw sound plays at its own level.
+@export_range(1.0, 30.0, 0.5) var jackal_claw_audio_unit_size_m: float = 7.0
+## Distance (m) past which a Claw is not heard.
+@export_range(5.0, 80.0, 1.0) var jackal_claw_audio_max_distance_m: float = 36.0
