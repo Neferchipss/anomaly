@@ -7,6 +7,7 @@ enum HitStyle {
 	NORMAL,
 	WEAKPOINT,
 	RAGE,
+	RESISTED,
 }
 
 ## Art-bible colours (`kb/art-bible.md`): ink outline, off-white body, hot amber weakpoint, Rage red edge.
@@ -15,6 +16,10 @@ const COLOR_BODY := Color("f4ecdf")
 const COLOR_WEAKPOINT := Color("ffb21f")
 const COLOR_RAGE_CORE := Color("fff4d6")
 const COLOR_RAGE_EDGE := Color("ff2d3a")
+## Resisted body hit on a cabled enemy: desaturated neutral grey (art-bible neutrals).
+const COLOR_RESISTED := Color("8c8c8c")
+const RESISTED_SIZE_FACTOR := 0.7
+const RESISTED_TAG := "RESISTED"
 
 ## Base typography authored for 1280x720 (`kb/references/damage-numbers.md`).
 const BODY_FONT_SIZE := 38
@@ -45,12 +50,15 @@ var total_damage: float = 0.0
 var hit_count: int = 0
 var is_weakpoint: bool = false
 var is_rage_shot: bool = false
+var is_resisted: bool = false
 var style: HitStyle = HitStyle.NORMAL
 var elapsed_s: float = 0.0
 var time_since_last_hit_s: float = 0.0
 var label: Label
+var tag_label: Label
 
 var _label_settings: LabelSettings
+var _tag_settings: LabelSettings
 var _scatter_x: float = 0.0
 var _drift_dir: float = 1.0
 var _tilt_rad: float = 0.0
@@ -72,6 +80,16 @@ func _init() -> void:
 	label.label_settings = _label_settings
 	add_child(label)
 
+	_tag_settings = LabelSettings.new()
+	tag_label = Label.new()
+	tag_label.name = "Tag"
+	tag_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag_label.label_settings = _tag_settings
+	tag_label.text = RESISTED_TAG
+	tag_label.visible = false
+	add_child(tag_label)
+
 
 ## Resets this pooled popup for a brand-new hit.
 func start_hit(
@@ -80,6 +98,7 @@ func start_hit(
 	p_damage: float,
 	p_is_weakpoint: bool,
 	p_is_rage_shot: bool,
+	p_is_resisted: bool,
 	p_scatter_sign: float,
 	p_viewport_scale: float,
 	p_user_scale: float,
@@ -90,6 +109,7 @@ func start_hit(
 	hit_count = 1
 	is_weakpoint = p_is_weakpoint
 	is_rage_shot = p_is_rage_shot
+	is_resisted = p_is_resisted
 	elapsed_s = 0.0
 	time_since_last_hit_s = 0.0
 	_pop_elapsed_s = 0.0
@@ -109,6 +129,7 @@ func merge_hit(
 	p_damage: float,
 	p_is_weakpoint: bool,
 	p_is_rage_shot: bool,
+	_p_is_resisted: bool,
 	p_viewport_scale: float,
 	p_user_scale: float,
 ) -> void:
@@ -179,7 +200,9 @@ func get_outline_color() -> Color:
 
 
 func _refresh_style() -> void:
-	if is_rage_shot:
+	if is_resisted and not is_weakpoint and not is_rage_shot:
+		style = HitStyle.RESISTED
+	elif is_rage_shot:
 		style = HitStyle.RAGE
 	elif is_weakpoint:
 		style = HitStyle.WEAKPOINT
@@ -209,6 +232,14 @@ func _refresh_style() -> void:
 			shadow_px = 4.0
 			shadow_blur = 3
 			tilt_deg = 5.5
+		HitStyle.RESISTED:
+			_label_settings.font_color = COLOR_RESISTED
+			_label_settings.outline_color = COLOR_INK
+			base_size = roundi(BODY_FONT_SIZE * RESISTED_SIZE_FACTOR)
+			base_outline = roundi(BODY_OUTLINE_SIZE * RESISTED_SIZE_FACTOR)
+			shadow_px = 2.0
+			shadow_blur = 1
+			tilt_deg = 2.5
 		HitStyle.RAGE:
 			_label_settings.font_color = COLOR_WEAKPOINT if is_weakpoint else COLOR_RAGE_CORE
 			_label_settings.outline_color = COLOR_RAGE_EDGE
@@ -229,6 +260,15 @@ func _refresh_style() -> void:
 	label.text = str(maxi(1, roundi(total_damage)))
 	label.reset_size()
 	label.position = -label.size * 0.5
+
+	tag_label.visible = style == HitStyle.RESISTED
+	if tag_label.visible:
+		_tag_settings.font_color = COLOR_RESISTED
+		_tag_settings.outline_color = COLOR_INK
+		_tag_settings.font_size = maxi(8, roundi(16.0 * combined_scale))
+		_tag_settings.outline_size = maxi(2, roundi(6.0 * combined_scale))
+		tag_label.reset_size()
+		tag_label.position = Vector2(-tag_label.size.x * 0.5, label.position.y + label.size.y - 4.0 * combined_scale)
 
 
 func _apply_animation() -> void:
