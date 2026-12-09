@@ -4,6 +4,8 @@
 //   node scripts/merge-pr.mjs <pr> "<one-line verdict>"        merge (see below)
 //   node scripts/merge-pr.mjs <pr> --sync-only                 only bring the branch up to date with main
 //   node scripts/merge-pr.mjs --batch <pr> <pr> ... --verdict-file <json>   merge several in order
+//   node scripts/merge-pr.mjs --auto-lowrisk                  merge every green low-risk PR (rule trial #573)
+//   node scripts/merge-pr.mjs --self-test                     check the low-risk rule on fixed examples
 //   add --dry to any of these: print the decision per PR, change nothing
 //
 // Back to back (#569): `main` no longer requires branches to be up to date, so a PR that GitHub can merge
@@ -29,8 +31,26 @@ const vfIdx = argv.indexOf('--verdict-file');
 const VERDICT_FILE = vfIdx >= 0 ? argv[vfIdx + 1] : null;
 const plain = argv.filter((a, i) => !a.startsWith('--') && !(vfIdx >= 0 && i === vfIdx + 1));
 const SELF = import.meta.filename;
+const TRIAL = 573;
 
-if (BATCH) batch();
+// ---- low-risk rule (rule trial #573): no game risk, so no orchestrator review ----
+// Every file inside a decision's ballots/ or proposals/, a decision's research.md, or kb/** (not the art bible),
+// and the task is type:council or type:research, or the PR only touches kb/**. Anything else never is.
+const LOWRISK_FILE = (f) => /^design\/decisions\/D-\d+[^/]*\/(ballots|proposals)\/[^/]+$/.test(f)
+  || /^design\/decisions\/D-\d+[^/]*\/research\.md$/.test(f)
+  || (/^kb\//.test(f) && f !== 'kb/art-bible.md');
+function lowRisk(files, taskLabels) {
+  if (!files.length) return 'no files';
+  const out = files.filter((f) => !LOWRISK_FILE(f));
+  if (out.length) return `touches ${out.slice(0, 3).join(', ')}${out.length > 3 ? ` +${out.length - 3}` : ''}`;
+  const kbOnly = files.every((f) => f.startsWith('kb/'));
+  if (!kbOnly && !taskLabels.some((l) => l === 'type:council' || l === 'type:research')) return 'task is not type:council / type:research';
+  return null; // low-risk
+}
+
+if (argv.includes('--self-test')) selfTest();
+else if (argv.includes('--auto-lowrisk')) autoLowRisk();
+else if (BATCH) batch();
 else {
   const PR = Number(plain[0]);
   const VERDICT = plain.slice(1).join(' ').trim();
@@ -39,6 +59,86 @@ else {
     process.exit(1);
   }
   single(PR, VERDICT);
+}
+
+function selfTest() {
+  const C = ['type:council'];
+  const cases = [
+    [['design/decisions/D-006-fun-layer/ballots/nefer-voter-claude-1.md'], C, true],
+    [['design/decisions/D-006-fun-layer/proposals/A.md'], C, true],
+    [['design/decisions/D-005-skill-tree/research.md'], ['type:research'], true],
+    [['kb/guides/godot-rules.md'], ['type:feature'], true],
+    [['kb/art-bible.md'], ['type:research'], false],
+    [['design/decisions/D-006-fun-layer/ballots/x.md', 'game/player/player.gd'], C, false], // mixed: never
+    [['design/decisions/D-006-fun-layer/brief.md'], C, false],
+    [['design/DESIGN.md'], C, false],
+    [['design/decisions/D-006-fun-layer/proposals/A.md'], ['type:feature'], false],
+    [['kb/x.md', 'scripts/merge-pr.mjs'], C, false],
+  ];
+  let bad = 0;
+  for (const [files, labels, want] of cases) {
+    const got = lowRisk(files, labels) === null;
+    if (got !== want) bad++;
+    console.log(`${got === want ? 'ok  ' : 'FAIL'} ${want ? 'low-risk ' : 'excluded '} ${files.join(' + ')} [${labels}]`);
+  }
+  console.log(bad ? `${bad} failed` : 'all passed');
+  process.exit(bad ? 1 : 0);
+}
+
+// ---- auto-lowrisk: merge green low-risk PRs without a review (rule trial #573) ----
+function autoLowRisk() {
+  const gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const prs = JSON.parse(gh('pr', 'list', '--state', 'open', '--limit', '100', '--json', 'number,title,body,files,statusCheckRollup,isDraft'));
+  const labelsOf = new Map();
+  const taskLabels = (n) => {
+    if (!n) return [];
+    if (!labelsOf.has(n)) { try { labelsOf.set(n, JSON.parse(gh('issue', 'view', String(n), '--json', 'labels')).labels.map((l) => l.name)); } catch { labelsOf.set(n, []); } }
+    return labelsOf.get(n);
+  };
+  const green = (rollup) => {
+    const latest = new Map();
+    for (const c of (rollup || []).filter((x) => x.name)) {
+      const prev = latest.get(c.name);
+      if (!prev || String(c.startedAt || '') > String(prev.startedAt || '')) latest.set(c.name, c);
+    }
+    const runs = [...latest.values()];
+    if (runs.length < 2 || !runs.every((c) => c.status === 'COMPLETED' || c.state)) return 'checks pending';
+    const bad = runs.filter((c) => !['SUCCESS', 'NEUTRAL', 'SKIPPED'].includes(c.conclusion || c.state));
+    return bad.length ? `checks failed (${bad.map((c) => c.name).join(', ')})` : null;
+  };
+  const picks = []; const lines = [];
+  const proposals = new Map(); // decision folder -> [{pr, ok}]
+  for (const pr of prs.sort((a, b) => a.number - b.number)) {
+    const files = pr.files.map((f) => f.path);
+    const task = Number(/(?:closes|fixes|resolves)\s+#(\d+)/i.exec(pr.body || '')?.[1] || 0);
+    let why = pr.isDraft ? 'draft' : lowRisk(files, taskLabels(task));
+    if (why) { lines.push(`#${pr.number}: excluded: ${why}`); continue; }
+    why = green(pr.statusCheckRollup);
+    const dec = /^design\/decisions\/([^/]+)\/proposals\//.exec(files[0])?.[1];
+    if (dec && files.every((f) => f.startsWith(`design/decisions/${dec}/proposals/`))) {
+      if (!proposals.has(dec)) proposals.set(dec, []);
+      proposals.get(dec).push({ pr, why });
+      continue;
+    }
+    if (why) { lines.push(`#${pr.number}: low-risk, waiting: ${why}`); continue; }
+    picks.push(pr); lines.push(`#${pr.number}: merge (low-risk, green): ${pr.title.slice(0, 60)}`);
+  }
+  // blind rule: a council's proposals merge only all together, once all three are open and green
+  for (const [dec, list] of proposals) {
+    const ready = list.length >= 3 && list.every((x) => !x.why);
+    for (const { pr, why } of list) {
+      if (ready) { picks.push(pr); lines.push(`#${pr.number}: merge (proposal ${dec}, all ${list.length} green together)`); }
+      else lines.push(`#${pr.number}: proposal ${dec}, held: ${list.length} of 3 open${why ? `, this one ${why}` : ', this one green'}`);
+    }
+  }
+  console.log(lines.join('\n'));
+  if (!picks.length) { console.log('nothing to merge'); return; }
+  const verdict = `auto: low-risk (rule trial #${TRIAL})`;
+  const vf = join(resolve(import.meta.dirname, '..'), '.git-auto-lowrisk.json');
+  if (DRY) { console.log(`would merge: ${picks.map((p) => `#${p.number}`).join(' ')}`); return; }
+  writeFileSync(vf, JSON.stringify(Object.fromEntries(picks.map((p) => [String(p.number), verdict]))));
+  const r = spawnSync(process.execPath, [SELF, '--batch', ...picks.map((p) => String(p.number)), '--verdict-file', vf], { encoding: 'utf8', stdio: 'inherit' });
+  process.exit(r.status ?? 1);
 }
 
 // ---- batch: one child per PR, so one PR's exit never stops the rest ----
