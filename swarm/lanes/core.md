@@ -39,6 +39,7 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 - `input-actions`: 22 actions in `game/project.godot` (`move_*`, `look_*`, `jump`, `fire`, `reload`, `mode_*`, `parry`, `grapple`, `satchel`, `rage`, `dash`, `pause`).
 
 ## Gotchas
+- `Skills` (`game/autoload/skills.gd`, data in `game/core/skill_tree.gd`) saves to `user://skills_headless.cfg` in headless runs, deleted at start. A test that needs its own state sets `save_path` on a fresh instance before adding it to the tree. A new level arena named `l<level>_a<n>_*` pays 1 point automatically; still add it to `SkillTree.ARENA_POINTS`.
 - Autoloads in `project.godot` ARE loaded on `SceneTree.root` when running `godot --headless --path game --script res://tests/run_all.gd` (verified on Godot 4.6.2).
 - On a fresh checkout without `.godot/global_script_class_cache.cfg` (e.g. CI running `--headless --script`), an autoload script typing a property directly with a custom `class_name` (e.g. `var data: Tuning`) fails to parse. Use `const TuningScript := preload("res://core/tuning.gd")` for the type annotation instead.
 - `game/project.godot` sets `renderer/rendering_method.web="gl_compatibility"` so desktop stays Forward+ while the Web export builds cleanly for GitHub Pages.
