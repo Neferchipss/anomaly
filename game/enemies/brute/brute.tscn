@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="3_damageable"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="4_hurtbox"]
 [ext_resource type="Script" path="res://enemies/base/enemy_weakpoint_hurtbox.gd" id="5_weakpoint"]
+[ext_resource type="Script" path="res://audio/brute_audio.gd" id="6_audio"]
 
 [sub_resource type="CapsuleShape3D" id="body_capsule"]
 radius = 1.0
@@ -87,3 +88,6 @@ break_health = 300.0
 [node name="TankCollision" type="CollisionShape3D" parent="TankHitbox"]
 unique_name_in_owner = true
 shape = SubResource("tank_sphere")
+
+[node name="BruteAudio" type="Node" parent="."]
+script = ExtResource("6_audio")
