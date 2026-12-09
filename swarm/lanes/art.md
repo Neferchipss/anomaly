@@ -43,6 +43,7 @@ A "set" = base colour, normal, and packed occlusion/roughness/metallic. Target i
 ## What exists
 | Asset | Source | Export | Notes |
 |---|---|---|---|
+| Level 1 walks kit (#343) | `art-src/env/level1/walks_kit.blend` (built by `build_walks_kit.py`; `dress_walks.py` places it) | `game/art/env/level1/*.glb` | 16 pieces, 120–844 tris; placed with `dry_cistern_prop.gd` (#335), so keep its material names. Open bmesh surfaces: check winding, an inverted face renders as solid ink |
 | Jackal Claw (fodder) sculpt | `design/refs/concept/fodder-jackal-*` | | concept, colour sheet and a Blender sculpt exist; earlier retopo work outside this repo |
 | Brute (centaur gunner) | `design/refs/concept/slide-11-*` | | silhouettes, line art, sculpt |
 | Multi-F Gun (hero FP weapon) | `art-src/weapons/multi_f/multi_f.blend` (+ 2K textures) | `game/art/weapons/multi_f.glb` | 17,596 tris, 83.2% quads, 13 `snake_case` parts, wired into `multi_f.tscn` (#66) |

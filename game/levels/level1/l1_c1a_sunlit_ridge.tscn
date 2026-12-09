@@ -1,48 +1,84 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=26 format=3]
 
-[sub_resource type="StandardMaterial3D" id="mat_sand"]
-albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
-roughness = 0.95
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
+[ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="kit"]
 
-[sub_resource type="StandardMaterial3D" id="mat_tan"]
-albedo_color = Color(0.6980, 0.5843, 0.4275, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="mat_sand"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_rock_dark"]
-albedo_color = Color(0.5176, 0.4235, 0.3255, 1)
-roughness = 0.96
+[sub_resource type="ShaderMaterial" id="mat_tan"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.6980, 0.5843, 0.4275, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_slate"]
-albedo_color = Color(0.3137, 0.3255, 0.3451, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="mat_rock_dark"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.5412, 0.4392, 0.3216, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_slate_dark"]
-albedo_color = Color(0.2078, 0.2196, 0.2392, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="mat_slate"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.5529, 0.5176, 0.4667, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_chalk"]
-albedo_color = Color(0.9020, 0.8627, 0.7961, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="mat_slate_dark"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.3608, 0.3529, 0.3608, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_buggy_body"]
-albedo_color = Color(0.6353, 0.5255, 0.3961, 1)
-roughness = 0.88
+[sub_resource type="ShaderMaterial" id="mat_chalk"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.9020, 0.8627, 0.7961, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_rubber"]
-albedo_color = Color(0.1490, 0.1451, 0.1569, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="mat_buggy_body"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.6353, 0.5255, 0.3961, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_crate_wood"]
-albedo_color = Color(0.8471, 0.7608, 0.6157, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="mat_rubber"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.1647, 0.1529, 0.1608, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_crate_slat"]
-albedo_color = Color(0.7647, 0.6549, 0.4824, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="mat_crate_wood"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.7882, 0.6784, 0.5216, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="StandardMaterial3D" id="mat_iron"]
-albedo_color = Color(0.1765, 0.1647, 0.1843, 1)
-roughness = 0.86
+[sub_resource type="ShaderMaterial" id="mat_crate_slat"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.6471, 0.5412, 0.3922, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
+
+[sub_resource type="ShaderMaterial" id="mat_iron"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.2275, 0.2118, 0.2196, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
 [sub_resource type="StandardMaterial3D" id="mat_wreck_body"]
 albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
@@ -54,9 +90,12 @@ albedo_color = Color(0.1529, 0.0824, 0.0784, 1)
 roughness = 0.95
 disable_fog = true
 
-[sub_resource type="StandardMaterial3D" id="mat_skid"]
-albedo_color = Color(0.4549, 0.3882, 0.3137, 1)
-roughness = 0.98
+[sub_resource type="ShaderMaterial" id="mat_skid"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.6392, 0.5490, 0.4392, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.05
+shader_parameter/shadow_tint_strength = 0.6
 
 [sub_resource type="CylinderMesh" id="mesh_wheel"]
 material = SubResource("mat_rubber")
@@ -102,6 +141,9 @@ fog_light_color = Color(0.82, 0.56, 0.44, 1)
 fog_density = 0.28
 fog_depth_begin = 40.0
 fog_depth_end = 180.0
+
+[sub_resource type="BoxMesh" id="mesh_rut"]
+size = Vector3(1, 0.01, 1)
 
 [node name="L1C1ASunlitRidge" type="Node3D"]
 
@@ -205,16 +247,19 @@ size = Vector3(0.8, 1.8, 13)
 material = SubResource("mat_slate")
 
 [node name="RoadSlab01" type="CSGBox3D" parent="Geometry/Floors"]
+visible = false
 transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, 2.5, 0.02, -38)
 size = Vector3(4.5, 0.08, 11)
 material = SubResource("mat_tan")
 
 [node name="RoadSlab02" type="CSGBox3D" parent="Geometry/Floors"]
+visible = false
 transform = Transform3D(0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, 0.996195, 7.8, 0.02, -88)
 size = Vector3(4.5, 0.08, 12)
 material = SubResource("mat_tan")
 
 [node name="RoadSlab03" type="CSGBox3D" parent="Geometry/Floors"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -135)
 size = Vector3(5.2, 0.08, 16)
 material = SubResource("mat_tan")
@@ -631,3 +676,1182 @@ transform = Transform3D(0.866025, -0.5, 0, 0.5, 0.866025, 0, 0, 0, 1, 26, 22, 12
 cast_shadow = 0
 size = Vector3(8, 46, 8)
 material = SubResource("mat_wreck_body")
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="cliff_face_a_001" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 0.9, 0, 0.9375, 0, 0, -3.82, 0, -20.25)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_002" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 0.9, 0, 0.9375, 0, 0, -3.82, 0, -12.75)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_003" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 0.9, 0, 0.9375, 0, 0, -3.82, 0, -5.25)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_004" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 0.9, 0, 0.9375, 0, 0, -3.82, 0, 2.25)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="dead_brush_b_005" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.8059, 0, 0.24171, 0, 0.84137, 0, -0.24171, 0, -0.8059, -3.05, 0, -21.6249)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="ridge_boulders_b_006" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.92571, 0, 0.14014, 0, 0.93626, 0, -0.14014, 0, 0.92571, -3.05, 0, -15.9582)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="dead_brush_b_007" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.24785, 0, 0.80196, 0, 0.83939, 0, -0.80196, 0, 0.24785, -3.05, 0, -10.4155)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="ridge_boulders_b_008" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1.13572, 0, 0.16259, 0, 1.1473, 0, -0.16259, 0, -1.13572, -3.05, 0, -6.43639)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="cliff_face_b_009" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 0.8, 0, 0.76, 0, -1.08333, 0, 0, 3.82, 0, -15.6667)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_010" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 0.8, 0, 0.76, 0, -1.08333, 0, 0, 3.82, 0, -7)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_011" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 0.8, 0, 0.76, 0, -1.08333, 0, 0, 3.82, 0, 1.66667)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="dead_brush_a_012" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1.15581, 0, -0.18703, 0, 1.17084, 0, 0.18703, 0, -1.15581, 3.05, 0, -16.3247)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="dead_brush_a_013" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.67585, 0, 0.62861, 0, 0.923, 0, -0.62861, 0, 0.67585, 3.05, 0, -12.3123)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="dead_brush_a_014" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.15103, 0, -1.07566, 0, 1.08621, 0, 1.07566, 0, -0.15103, 3.05, 0, -6.04529)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="cliff_face_a_015" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.21089, 0, -0.7795, 0, 1.04, 0, 0.91347, 0, -0.17996, 0.00867, 0, -47.505)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_016" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.21089, 0, -0.7795, 0, 1.04, 0, 0.91347, 0, -0.17996, -1.67846, 0, -40.1972)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_017" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.21089, 0, -0.7795, 0, 1.04, 0, 0.91347, 0, -0.17996, -3.3656, 0, -32.8895)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_018" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.21089, 0, -0.7795, 0, 1.04, 0, 0.91347, 0, -0.17996, -5.05273, 0, -25.5817)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="dead_brush_a_019" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.75784, 0, -0.68614, 0, 1.0223, 0, 0.68614, 0, 0.75784, 0.74454, 0, -47.2694)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="dead_brush_a_020" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.17875, 0, -1.04712, 0, 1.06227, 0, 1.04712, 0, 0.17875, -0.06125, 0, -43.7792)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="dead_brush_b_021" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.74723, 0, 0.74912, 0, 1.05808, 0, -0.74912, 0, 0.74723, -1.4424, 0, -37.7968)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_022" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.09106, 0, 0.80599, 0, 0.81111, 0, -0.80599, 0, 0.09106, -2.51216, 0, -33.1631)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="ridge_boulders_b_023" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.23557, 0, 1.02837, 0, 1.055, 0, -1.02837, 0, -0.23557, -3.36543, 0, -29.4672)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="ridge_boulders_b_024" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.87235, 0, -0.36489, 0, 0.94559, 0, 0.36489, 0, 0.87235, -4.56287, 0, -24.2805)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="cliff_face_b_025" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 1.2, 0, 1, 0, 0, -0.42, 0, -98)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_026" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 1.2, 0, 1, 0, 0, -0.42, 0, -90)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_027" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 1.2, 0, 1, 0, 0, -0.42, 0, -82)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_028" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 1.2, 0, 1, 0, 0, -0.42, 0, -74)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_029" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 1.2, 0, 1, 0, 0, -0.42, 0, -66)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_030" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 1.2, 0, 1, 0, 0, -0.42, 0, -58)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_031" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -0.8, 0, 1.2, 0, 1, 0, 0, -0.42, 0, -50)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="ridge_boulders_b_032" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.14418, 0, -0.34278, 0, 1.19443, 0, 0.34278, 0, 1.14418, 0.35, 0, -98.7471)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="dead_brush_b_033" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.02063, 0, -0.71143, 0, 1.24412, 0, 0.71143, 0, 1.02063, 0.35, 0, -93.0473)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="ridge_boulders_b_034" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.90235, 0, 0.49244, 0, 1.02797, 0, -0.49244, 0, 0.90235, 0.35, 0, -88.9646)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="dead_brush_a_035" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.56412, 0, -1.10098, 0, 1.23709, 0, 1.10098, 0, -0.56412, 0.35, 0, -84.3487)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="dead_brush_a_036" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.86343, 0, 0.86601, 0, 1.2229, 0, -0.86601, 0, -0.86343, 0.35, 0, -78.7938)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="dead_brush_b_037" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.12531, 0, -0.01128, 0, 1.12536, 0, 0.01128, 0, 1.12531, 0.35, 0, -73.3202)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_a_038" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.49907, 0, -1.08211, 0, 1.19165, 0, 1.08211, 0, -0.49907, 0.35, 0, -68.0634)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="ridge_boulders_b_039" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.60209, 0, -0.63206, 0, 0.87294, 0, 0.63206, 0, 0.60209, 0.35, 0, -63.5252)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="dead_brush_a_040" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.41899, 0, 0.70238, 0, 0.81786, 0, -0.70238, 0, -0.41899, 0.35, 0, -58.0414)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="dead_brush_b_041" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.00268, 0, 0.17311, 0, 1.01752, 0, -0.17311, 0, 1.00268, 0.35, 0, -54.4634)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_a_042" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.7328, 0, 0.83835, 0, 1.11347, 0, -0.83835, 0, 0.7328, 0.35, 0, -48.1495)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="cliff_face_a_043" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.32352, 0, -0.77274, 0, 0.7, 0, 1.20741, 0, 0.20706, 0.74661, 0, -58.2536)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="ridge_boulders_b_044" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.86635, 0, -0.76741, 0, 1.15736, 0, 0.76741, 0, 0.86635, 0.71902, 0, -61.3316)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="dead_brush_b_045" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.41197, 0, 1.13413, 0, 1.20663, 0, -1.13413, 0, -0.41197, 2.12199, 0, -56.0957)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="cliff_face_b_046" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.19411, 0, -0.77274, 0, 0.76, 0, 0.72444, 0, -0.20706, 1.41966, 0, -92.6183)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_047" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.19411, 0, -0.77274, 0, 0.76, 0, 0.72444, 0, -0.20706, -0.13326, 0, -86.8227)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="dead_brush_a_048" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.055, 0, -0.60156, 0, 1.21445, 0, 0.60156, 0, 1.055, 2.41657, 0, -93.3637)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"
+
+[node name="dead_brush_b_049" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.86003, 0, 0.06978, 0, 0.86286, 0, -0.06978, 0, 0.86003, 0.63733, 0, -86.7235)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="cliff_face_a_050" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.21168, 0, -0.77624, 0, 1.04, 0, 0.84901, 0, 0.19354, -4.80711, 0, -122.57)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_051" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.21168, 0, -0.77624, 0, 1.04, 0, 0.84901, 0, 0.19354, -3.11366, 0, -115.778)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_052" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.21168, 0, -0.77624, 0, 1.04, 0, 0.84901, 0, 0.19354, -1.42021, 0, -108.986)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_053" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.21168, 0, -0.77624, 0, 1.04, 0, 0.84901, 0, 0.19354, 0.27325, 0, -102.194)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="dead_brush_b_054" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.64255, 0, 0.52767, 0, 0.83145, 0, -0.52767, 0, -0.64255, -4.22253, 0, -123.409)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="ridge_boulders_b_055" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.23774, 0, 0.76396, 0, 0.8001, 0, -0.76396, 0, 0.23774, -3.08216, 0, -118.835)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="ridge_boulders_b_056" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.2233, 0, -1.09558, 0, 1.11811, 0, 1.09558, 0, 0.2233, -1.92919, 0, -114.21)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="dead_brush_b_057" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.41951, 0, -1.07243, 0, 1.15157, 0, 1.07243, 0, -0.41951, -0.51252, 0, -108.529)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="ridge_boulders_b_058" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.46225, 0, 0.90652, 0, 1.01757, 0, -0.90652, 0, -0.46225, 0.63529, 0, -103.925)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="cliff_face_b_059" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.27046, 0, -0.18117, 0, 0.7, 0, 0.07247, 0, -0.67615, 1.23552, 0, -53.4153)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_b_060" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.27046, 0, 0.18117, 0, 0.76, 0, -0.07247, 0, -0.67615, -1.70797, 0, -84.3459)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_061" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.5, 0, 0, 0, 0.9, 0, -0, 0, 0.8, 0, 0, 4.95)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="shaft_panel_062" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 0.71, 0, 1.08, 0, 0, -5.02, 0, -124.2)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_063" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 0.71, 0, 1.08, 0, 0, -5.02, 0, -128.5)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_064" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 0.71, 0, 1.08, 0, 0, -5.02, 0, -132.8)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_065" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 0.71, 0, 1.08, 0, 0, -5.02, 0, -137.1)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_066" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 0.71, 0, 1.08, 0, 0, -5.02, 0, -141.4)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_067" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1, 0, 0.71, 0, 1.08, 0, 0, -5.02, 0, -145.7)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="rubble_cluster_a_068" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 0.6, 0, 0.6, 0, -0.6, 0, 0, -4.4, 0, -122)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+
+[node name="shaft_panel_069" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 0.71, 0, -1.08, 0, 0, 5.02, 0, -124.2)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_070" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 0.71, 0, -1.08, 0, 0, 5.02, 0, -128.5)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_071" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 0.71, 0, -1.08, 0, 0, 5.02, 0, -132.8)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_072" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 0.71, 0, -1.08, 0, 0, 5.02, 0, -137.1)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_073" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 0.71, 0, -1.08, 0, 0, 5.02, 0, -141.4)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="shaft_panel_074" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 0.71, 0, -1.08, 0, 0, 5.02, 0, -145.7)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="rubble_cluster_a_075" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 0.6, 0, 0.6, 0, -0.6, 0, 0, 4.4, 0, -130)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+
+[node name="fence_posts_run_076" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 11.626, 0.95, -42.6675)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_077" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 10.0731, 0.95, -36.8719)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_078" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 8.52014, 0.95, -31.0763)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_079" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 6.96722, 0.95, -25.2808)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="cliff_face_a_080" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.25882, 0, -1.15911, 0, 0.2, 0, 0.96593, 0, -0.31058, 12.4297, -2, -41.4168)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_081" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.25882, 0, -1.15911, 0, 0.2, 0, 0.96593, 0, -0.31058, 10.3591, -2, -33.6894)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_082" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.25882, 0, -1.15911, 0, 0.2, 0, 0.96593, 0, -0.31058, 8.28856, -2, -25.962)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="dead_brush_b_083" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.1067, 0, 0.88658, 0, 0.89297, 0, -0.88658, 0, 0.1067, 10.7308, 0, -43.3836)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_084" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.32058, 0, -0.80476, 0, 0.86626, 0, 0.80476, 0, 0.32058, 9.19173, 0, -37.6396)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_085" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.09478, 0, 0.96473, 0, 0.96938, 0, -0.96473, 0, -0.09478, 7.99602, 0, -33.1772)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_086" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.80381, 0, 0.02728, 0, 0.80427, 0, -0.02728, 0, 0.80381, 6.56803, 0, -27.8479)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="fence_posts_run_087" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 0.91667, 13.6, 0.95, -70.25)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_088" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 0.91667, 13.6, 0.95, -64.75)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_089" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 0.91667, 13.6, 0.95, -59.25)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_090" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 0.91667, 13.6, 0.95, -53.75)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="cliff_face_b_091" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1.2, 0, 0.2, 0, 0.91667, 0, 0, 14.7, -2, -69.3333)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_092" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1.2, 0, 0.2, 0, 0.91667, 0, 0, 14.7, -2, -62)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_093" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1.2, 0, 0.2, 0, 0.91667, 0, 0, 14.7, -2, -54.6667)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="dead_brush_b_094" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.40108, 0, 0.8148, 0, 0.90816, 0, -0.8148, 0, -0.40108, 12.55, 0, -69.9691)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_095" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.81991, 0, -0.43158, 0, 0.92656, 0, 0.43158, 0, -0.81991, 12.55, 0, -64.7608)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_096" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.47573, 0, 0.6634, 0, 0.81634, 0, -0.6634, 0, -0.47573, 12.55, 0, -58.3525)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="fence_posts_run_097" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 0.91667, 13.6, 0.95, -97.25)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_098" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 0.91667, 13.6, 0.95, -91.75)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_099" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 0.91667, 13.6, 0.95, -86.25)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_100" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 0.91667, 13.6, 0.95, -80.75)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="cliff_face_a_101" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1.2, 0, 0.2, 0, 0.91667, 0, 0, 14.7, -2, -96.3333)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_102" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1.2, 0, 0.2, 0, 0.91667, 0, 0, 14.7, -2, -89)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_103" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, -1.2, 0, 0.2, 0, 0.91667, 0, 0, 14.7, -2, -81.6667)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="dead_brush_b_104" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.68494, 0, -0.50787, 0, 0.85269, 0, 0.50787, 0, -0.68494, 12.55, 0, -97.6492)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_105" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.60675, 0, 0.52486, 0, 0.80226, 0, -0.52486, 0, -0.60675, 12.55, 0, -90.5954)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="ridge_boulders_b_106" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.86245, 0, 0.59046, 0, 1.04521, 0, -0.59046, 0, 0.86245, 12.55, 0, -84.7782)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/ridge_boulders_b.glb"
+
+[node name="fence_posts_run_107" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.95106, 0, 0.32189, 0, 1, 0, -0.30902, 0, 0.99068, 6.99807, 0.95, -120.947)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_108" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.95106, 0, 0.32189, 0, 1, 0, -0.30902, 0, 0.99068, 8.92943, 0.95, -115.003)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_109" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.95106, 0, 0.32189, 0, 1, 0, -0.30902, 0, 0.99068, 10.8608, 0.95, -109.059)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_110" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.95106, 0, 0.32189, 0, 1, 0, -0.30902, 0, 0.99068, 12.7921, 0.95, -103.115)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="cliff_face_b_111" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.32189, 0, -1.14127, 0, 0.2, 0, 0.99068, 0, 0.37082, 8.36613, -2, -120.296)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="cliff_face_a_112" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.32189, 0, -1.14127, 0, 0.2, 0, 0.99068, 0, 0.37082, 10.9413, -2, -112.371)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_a.glb"
+
+[node name="cliff_face_b_113" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.32189, 0, -1.14127, 0, 0.2, 0, 0.99068, 0, 0.37082, 13.5164, -2, -104.445)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/cliff_face_b.glb"
+
+[node name="dead_brush_b_114" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.976, 0, 0.34303, 0, 1.03452, 0, -0.34303, 0, -0.976, 5.98368, 0, -120.671)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_115" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.33518, 0, 0.72967, 0, 0.80297, 0, -0.72967, 0, -0.33518, 7.77908, 0, -115.145)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_116" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.43899, 0, -0.65732, 0, 0.79043, 0, 0.65732, 0, -0.43899, 8.90097, 0, -111.693)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_brush_b_117" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.74723, 0, -0.14784, 0, 0.76171, 0, 0.14784, 0, 0.74723, 10.897, 0, -105.549)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_b.glb"
+
+[node name="dead_field_tile_118" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -14)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_119" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -26)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_120" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -38)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_121" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -50)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_122" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -62)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_123" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -74)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_124" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -86)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_125" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -98)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_126" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -110)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_127" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -122)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_128" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -134)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_129" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -1.1, -146)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_130" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -14)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_131" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -26)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_132" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -38)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_133" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -50)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_134" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -62)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_135" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -74)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_136" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -86)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_137" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -98)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_138" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -110)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_139" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -122)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_140" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -134)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_141" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -1.1, -146)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_142" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -14)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_143" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -26)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_144" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -38)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_145" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -50)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_146" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -62)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_147" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -74)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_148" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -86)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_149" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -98)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_150" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -110)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_151" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -122)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_152" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -134)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_153" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, -1.1, -146)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_154" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -14)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_155" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -26)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_156" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -38)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_157" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -50)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_158" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -62)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_159" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -74)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_160" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -86)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_161" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -98)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_162" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -110)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_163" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -122)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_164" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -134)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_165" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, -1.1, -146)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_166" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -14)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_167" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -26)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_168" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -38)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_169" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -50)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_170" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -62)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_171" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -74)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_172" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -86)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_173" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -98)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_174" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -110)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_175" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -122)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_176" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -134)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="dead_field_tile_177" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67, -1.1, -146)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_field_tile.glb"
+outline = false
+
+[node name="wreck_pickup_178" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1.03923, 0, 0.6, 0, 1.2, 0, -0.6, 0, -1.03923, 18.5, -1, -66)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/wreck_pickup.glb"
+
+[node name="wreck_hauler_179" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1.08065, 0, -0.39332, 0, 1.15, 0, 0.39332, 0, -1.08065, 21, -1, -97)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/wreck_hauler.glb"
+
+[node name="wreck_pickup_180" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1.08329, 0, 0.19101, 0, 1.1, 0, -0.19101, 0, -1.08329, 40, -1, -122)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/wreck_pickup.glb"
+
+[node name="dead_tree_b_181" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1.27436, 0, -0.45942, 0, 1.35464, 0, 0.45942, 0, -1.27436, 17.5, -1.1, -38)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="dead_tree_b_182" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.51936, 0, 1.2465, 0, 1.35037, 0, -1.2465, 0, 0.51936, 36, -1.1, -70)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="dead_tree_b_183" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.17702, 0, 0.09614, 0, 1.18094, 0, -0.09614, 0, 1.17702, 21, -1.1, -76)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="dead_tree_a_184" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.26631, 0, -0.91674, 0, 0.95464, 0, 0.91674, 0, 0.26631, 48, -1.1, -104)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_a.glb"
+
+[node name="dead_tree_b_185" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.26072, 0, 0.48622, 0, 1.35123, 0, -0.48622, 0, 1.26072, 18, -1.1, -122)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="dead_tree_a_186" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.17566, 0, 0.95176, 0, 0.96784, 0, -0.95176, 0, -0.17566, 33, -1.1, -132)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_a.glb"
+
+[node name="dead_tree_a_187" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.03129, 0, -0.32111, 0, 1.08012, 0, 0.32111, 0, 1.03129, 58, -1.1, -56)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_a.glb"
+
+[node name="fence_posts_run_188" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 25, -1, -26)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_189" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 25, -1, -40)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_190" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 25, -1, -54)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_191" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 25, -1, -68)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_192" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 25, -1, -82)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_193" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 25, -1, -96)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_194" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 25, -1, -110)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_195" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 25, -1, -124)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_196" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 49, -1, -26)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_197" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 49, -1, -40)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_198" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 49, -1, -54)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_199" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 49, -1, -68)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_200" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 49, -1, -82)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_201" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 49, -1, -96)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_202" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 49, -1, -110)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="fence_posts_run_203" type="Node3D" parent="Dressing"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, -0, 0, 1.2, 49, -1, -124)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/fence_posts_run.glb"
+
+[node name="dead_tree_b_204" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.08255, 0, -1.29738, 0, 1.3, 0, 1.29738, 0, -0.08255, 16.5, -1.1, -30)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="dead_tree_b_205" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.59916, 0, -1.15369, 0, 1.3, 0, 1.15369, 0, 0.59916, 17, -1.1, -48)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="dead_tree_b_206" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.81455, 0, -1.01317, 0, 1.3, 0, 1.01317, 0, 0.81455, 16, -1.1, -82)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="dead_tree_b_207" type="Node3D" parent="Dressing"]
+transform = Transform3D(-1.294, 0, 0.12478, 0, 1.3, 0, -0.12478, 0, -1.294, 17.5, -1.1, -112)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_tree_b.glb"
+
+[node name="Rut_208" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.36, 0, 0, 0, 1, 0, -0, 0, -22, 0.85, 0.012, -13)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_209" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.36, 0, 0, 0, 1, 0, -0, 0, -22, -0.85, 0.012, -13)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_210" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.34925, 0, 6, 0, 1, 0, -0.08731, 0, -24, 3.82462, 0.012, -35.7938)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_211" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.34925, 0, 6, 0, 1, 0, -0.08731, 0, -24, 2.17538, 0.012, -36.2062)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_212" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.35806, 0, 2.5, 0, 1, 0, -0.0373, 0, -24, 8.09543, 0.012, -59.9119)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_213" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.35806, 0, 2.5, 0, 1, 0, -0.0373, 0, -24, 6.40457, 0.012, -60.0881)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_214" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.35894, 0, -2, 0, 1, 0, 0.02761, 0, -26, 8.3475, 0.012, -85.0652)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_215" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.35894, 0, -2, 0, 1, 0, 0.02761, 0, -26, 6.6525, 0.012, -84.9348)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_216" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.35221, 0, -5.5, 0, 1, 0, 0.07451, 0, -26, 4.5816, 0.012, -111.176)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_217" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.35221, 0, -5.5, 0, 1, 0, 0.07451, 0, -26, 2.9184, 0.012, -110.824)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_218" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.35959, 0, -1, 0, 1, 0, 0.01712, 0, -21, 1.34904, 0.012, -134.54)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="Rut_219" type="MeshInstance3D" parent="Dressing"]
+transform = Transform3D(-0.35959, 0, -1, 0, 1, 0, 0.01712, 0, -21, -0.34904, 0.012, -134.46)
+cast_shadow = 0
+mesh = SubResource("mesh_rut")
+surface_material_override/0 = SubResource("mat_skid")
+
+[node name="rubble_cluster_b_220" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.61284, 0, 0.51423, 0, 0.8, 0, -0.51423, 0, 0.61284, -6.4, -3, -156)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+
+[node name="dead_brush_a_221" type="Node3D" parent="Dressing"]
+transform = Transform3D(0.30782, 0, 0.84572, 0, 0.9, 0, -0.84572, 0, 0.30782, 6.5, -3, -151)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/dead_brush_a.glb"

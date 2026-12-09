@@ -37,3 +37,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Enemy positional audio cues | [enemy-audio-cues](enemy-audio-cues.md) | Left 4 Dead, DOOM Eternal, ULTRAKILL | #231 (Jackal Claw & Pouncer loops, `EnemyAudioLoopPool`) |
 | Quiet traversal ambience (wind bed & one-shots) | [traversal-ambience](traversal-ambience.md) | Dune: Awakening, Half-Life 2 (Source soundscapes) | #328 |
 | Traversal connectors & landmark framing | [traversal-connectors](traversal-connectors.md) | Half-Life 2, DOOM Eternal, ULTRAKILL, The Level Design Book | #283 (Level 1 walks: C1A & C1B) |
+| Level 1 walks art (ridge track, dry siphon culvert) | [level1-walks-art](level1-walks-art.md) | Dust Bowl farm photos, inverted siphons, Half-Life 2 Route Kanal, Borderlands | #343 |
