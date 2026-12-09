@@ -1,0 +1,251 @@
+{
+  "counted_at": "2026-12-09T18:18:58.607Z",
+  "outcome": "winner",
+  "winner": "A",
+  "pass_score": 60,
+  "quorum": "degraded",
+  "tie_note": null,
+  "weights": {
+    "pillars": 3,
+    "fit": 2,
+    "fun": 3,
+    "buildable": 2,
+    "clarity": 1
+  },
+  "voters": [
+    {
+      "id": "nefer-voter-claude-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-3",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-4",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-5",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-6",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "A",
+      "score": 82.2,
+      "fit": 4.2,
+      "ballots": 6
+    },
+    {
+      "p": "C",
+      "score": 76.5,
+      "fit": 4.5,
+      "ballots": 6
+    },
+    {
+      "p": "B",
+      "score": 67,
+      "fit": 4,
+      "ballots": 6
+    }
+  ],
+  "matrix": {
+    "A": {
+      "nefer-voter-claude-1": 70,
+      "nefer-voter-claude-2": 80,
+      "nefer-voter-claude-3": 84,
+      "nefer-voter-claude-4": 84,
+      "nefer-voter-claude-5": 91,
+      "nefer-voter-claude-6": 84
+    },
+    "B": {
+      "nefer-voter-claude-1": 68,
+      "nefer-voter-claude-2": 75,
+      "nefer-voter-claude-3": 64,
+      "nefer-voter-claude-4": 70,
+      "nefer-voter-claude-5": 57,
+      "nefer-voter-claude-6": 68
+    },
+    "C": {
+      "nefer-voter-claude-1": 86,
+      "nefer-voter-claude-2": 70,
+      "nefer-voter-claude-3": 80,
+      "nefer-voter-claude-4": 75,
+      "nefer-voter-claude-5": 80,
+      "nefer-voter-claude-6": 68
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "nefer-voter-claude-1-C1",
+      "to": "C",
+      "change": "Guarantee satchels in phase 3: checkpoint restores set satchels to at least 2 and one rim station always rotates to satchel during phase 3",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-1-C2",
+      "to": "C",
+      "change": "Heart open beat starts at 5 s with a 1 s audio/visual warning before closing; closed-beat valve hits count at 25%",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-1-C3",
+      "to": "C",
+      "change": "Phase gates get a ~4 s damage window plus a full health/ammo/satchel refill from the chutes",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-1-C4",
+      "to": "C",
+      "change": "Eye beam telegraph uses bone-white chevrons, not red, so colour meanings stay distinct",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-1",
+      "to": "A",
+      "change": "Move the Cable Anchors from 18-20 m to at most 16 m (or grapple-reachable from the catwalk) so the satchel jump has margin; keep the 4 s damage window.",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-2",
+      "to": "B",
+      "change": "Lower the Throat Cell to at most 14 m from the start, and widen the Core Heart window after Jaw Crush from ~2 s to ~3 s.",
+      "by": "nefer-voter-claude-2",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-3",
+      "to": "C",
+      "change": "Give the Phase 2 Heart a second verb (a grapple or satchel job during the closed beat) so the player is not just waiting, and drop the Hook grab on crane points.",
+      "by": "nefer-voter-claude-2",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-1",
+      "to": "A",
+      "change": "Ship Phase 3's core as a static hanging core that lowers with each cable cut; the pendulum swing is a stretch task, not base scope",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-2",
+      "to": "A",
+      "change": "Cap Phase 2 at three simultaneous hazards (slag, plasma bolt, adds); drop the petal saws unless a greybox playtest finds the phase too easy",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-3",
+      "to": "A",
+      "change": "Phase checkpoints restore at least 50 HP and 1 satchel (borrowed from C)",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-4-A1",
+      "to": "A",
+      "change": "Build Phase 3 with a static hanging core first: the core sways only on a fixed, telegraphed 2-point arc, not free pendulum physics. Rope-swing physics is a stretch goal after the cable cuts work.",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-4-A2",
+      "to": "A",
+      "change": "Cap fodder in Phases 2 and 3 at 3 adds alive, and no Brute while the core is airborne, so boss attacks and adds never fight over the attack-token cap.",
+      "by": "nefer-voter-claude-4",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-4-A3",
+      "to": "A",
+      "change": "Checkpoint restores guarantee at least 50 HP and 1 satchel (as in Proposal C), so a Phase 3 restart without satchels cannot soft-lock the cable anchors.",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-4-C1",
+      "to": "C",
+      "change": "Move the Arm Couplings to ~14 m, above hook height, so Phase 1 needs a satchel blast-jump and every tool is used.",
+      "by": "nefer-voter-claude-4",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-5-A1",
+      "to": "A",
+      "change": "Move the four Cable Anchors from 18-20 m to 16-18 m so a 10 m hook plus the ~8 m satchel jump reaches them with margin; the jump stays required.",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-5-A2",
+      "to": "A",
+      "change": "Cap fodder to one heavy add (Brute) per phase and no Kites in Phase 2; and when cutting, cut the petal saws before the pendulum swing.",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-5-C1",
+      "to": "C",
+      "change": "Phase 2: the Heart's open beat moves between the four plinth shutters each cycle, so the player has to change position every beat instead of waiting at one spot.",
+      "by": "nefer-voter-claude-5",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-6-1",
+      "to": "A",
+      "change": "Lower the Cable Anchors to 15-17 m so hook (10 m) + satchel jump (8 m) clears them with at least 1 m margin",
+      "by": "nefer-voter-claude-6",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-6-2",
+      "to": "A",
+      "change": "Phase checkpoints respawn with at least 50 HP and 1 satchel (C's floor)",
+      "by": "nefer-voter-claude-6",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-6-3",
+      "to": "A",
+      "change": "Build the static hanging core first; add the Phase 3 pendulum swing as a later polish task",
+      "by": "nefer-voter-claude-6",
+      "support": 1,
+      "passed": false
+    }
+  ],
+  "problems": []
+}
