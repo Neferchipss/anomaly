@@ -176,6 +176,7 @@ function single(PR, VERDICT) {
     // every task appends its own fields here; the build check re-imports and re-tests the merged result
     || /^game\/core\/tuning\.(gd|tres)$/.test(f)
     // per-level notes and the music prompt book: every task appends its own section (#503, #496 sent back for these alone)
+    || f === 'game/autoload/events.gd' /* signal declarations only: every task appends its own */
     || /^game\/levels\/[^/]+\/README\.md$/.test(f) || f === 'game/audio/music/SUNO-PROMPTS.md';
 
   const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
@@ -243,7 +244,8 @@ function single(PR, VERDICT) {
 
   // full: merge main in even without a conflict (only after GitHub said BEHIND)
   async function sync(branch, full) {
-    git('fetch', '-q', 'origin', branch, 'main');
+    // worktrees share refs: a fetch racing another worktree's fetch fails with "incorrect old value provided"; retry
+    for (let i = 1; ; i++) { try { git('fetch', '-q', 'origin', branch, 'main'); break; } catch (e) { if (i >= 4) throw e; await sleep(3000 * i); } }
     tryGit('merge', '--abort');
     git('checkout', '-q', '-f', '--detach', `origin/${branch}`);
     git('clean', '-qfd');
