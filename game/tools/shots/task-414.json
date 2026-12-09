@@ -1,0 +1,17 @@
+{
+  "scene": "res://levels/level2/l2_a2_hanging_derrick.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-414-after-topdown", "position": [0, 56, 0.5], "look_at": [0, 0, 0], "fov": 52 },
+    { "name": "task-414-after-yard-floor", "position": [0, 1.7, 14], "look_at": [0, 6, -4], "fov": 74 },
+    { "name": "task-414-after-jib-landing", "position": [-8.5, 7.7, -5.5], "look_at": [6, 1.5, 8], "fov": 74 },
+    { "name": "task-414-after-beauty", "position": [-3.5, 1.7, 6.5], "look_at": [0, 11, -2], "fov": 84 },
+    { "name": "task-414-after-chute", "position": [-13.0, 1.7, 0.0], "look_at": [-17.1, 1.4, 0.0], "fov": 74 },
+    { "name": "task-414-after-wreck", "position": [0, 17.5, 16], "look_at": [0, 18.5, -100], "fov": 68 },
+    { "name": "task-414-after-nest", "position": [-2.0, 7.2, 2.5], "look_at": [-5.0, 10.0, -3.0], "fov": 60 }
+  ]
+}
