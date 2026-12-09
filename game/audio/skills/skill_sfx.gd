@@ -7,7 +7,7 @@ extends Node
 ## (e.g. a direct headless run without an import) it falls back to the same synth in memory.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/skills/skill_sfx_synth.gd")
+const SynthScript := preload("res://audio/skills/skill_ui_sfx_synth.gd")
 
 ## Emitted whenever a sound starts, with the sound id and the player that carries it.
 signal sound_played(sound_id: StringName, player: AudioStreamPlayer)

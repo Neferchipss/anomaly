@@ -2,7 +2,7 @@ extends SceneTree
 ## Rewrites the four skill-tree WAVs from the synth:
 ## `godot --headless --path game --script res://audio/skills/bake.gd`
 
-const Synth := preload("res://audio/skills/skill_sfx_synth.gd")
+const Synth := preload("res://audio/skills/skill_ui_sfx_synth.gd")
 
 
 func _initialize() -> void:

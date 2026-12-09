@@ -3,7 +3,7 @@ extends SceneTree
 ## `godot --headless --path game --script res://audio/skills/waveform_proof.gd`
 ## Writes `res://proof_out/task-525-skill-sfx-waveforms.png` (needs no GPU: pure Image drawing).
 
-const Synth := preload("res://audio/skills/skill_sfx_synth.gd")
+const Synth := preload("res://audio/skills/skill_ui_sfx_synth.gd")
 const W := 960
 const ROW_H := 150
 const COLORS: Dictionary = {

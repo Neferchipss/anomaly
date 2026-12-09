@@ -3,7 +3,7 @@ extends RefCounted
 ## and the four sounds meet the length / peak / loudness limits.
 
 const SkillSfxScene := preload("res://audio/skills/skill_sfx.tscn")
-const SynthScript := preload("res://audio/skills/skill_sfx_synth.gd")
+const SynthScript := preload("res://audio/skills/skill_ui_sfx_synth.gd")
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 
 var _failed: Array[String] = []
