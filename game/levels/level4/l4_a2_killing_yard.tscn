@@ -618,6 +618,12 @@ use_collision = true
 size = Vector3(6, 2.2, 6)
 material = SubResource("m_trap")
 
+[node name="AnnexRoof" type="CSGBox3D" parent="Geometry/AnnexProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.2, 5.7, 0)
+use_collision = true
+size = Vector3(14, 0.6, 24)
+material = SubResource("m_wall_lower")
+
 [node name="AnnexCrateA" type="CSGBox3D" parent="Geometry/Cover"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.4, 0.55, -8)
 use_collision = true

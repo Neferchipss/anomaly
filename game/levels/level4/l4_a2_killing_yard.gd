@@ -24,6 +24,7 @@ var _bunker_open: bool = false
 @onready var _arena: ArenaScript = get_node_or_null(^"Arena") as ArenaScript
 @onready var _shutter_north: BlastShutterScript = get_node_or_null(^"BunkerNorthShutter") as BlastShutterScript
 @onready var _shutter_south: BlastShutterScript = get_node_or_null(^"BunkerSouthShutter") as BlastShutterScript
+@onready var _annex_roof: CSGBox3D = get_node_or_null(^"Geometry/AnnexProps/AnnexRoof") as CSGBox3D
 
 
 func _ready() -> void:
@@ -59,19 +60,31 @@ func _on_wave_started(started_arena_id: StringName, wave: int) -> void:
 	if _arena == null or started_arena_id != _arena.resolved_arena_id():
 		return
 	if wave == bunker_wave_index and not _bunker_open:
-		_open_bunker()
+		open_bunker()
 	_trigger_wave_chute_tells(wave - 1)
 
 
-func _open_bunker() -> void:
+## Blows the east bunker open (roof slab gone, both shutters lifting). `instant` skips the shutter animation.
+func open_bunker(instant: bool = false) -> void:
 	_bunker_open = true
+	_set_annex_roof(false)
 	for shutter: BlastShutterScript in get_bunker_shutters():
-		shutter.unlock()
+		shutter.unlock(instant)
 	bunker_opened.emit()
+
+
+## The tremor blows the bunker's roof slab off: it stops being solid and visible, so the open yard
+## reads as having grown from above. Restored on arena reset.
+func _set_annex_roof(present: bool) -> void:
+	if _annex_roof == null:
+		return
+	_annex_roof.visible = present
+	_annex_roof.use_collision = present
 
 
 func _on_arena_reset() -> void:
 	_bunker_open = false
+	_set_annex_roof(true)
 	for shutter: BlastShutterScript in get_bunker_shutters():
 		shutter.lock(true)
 

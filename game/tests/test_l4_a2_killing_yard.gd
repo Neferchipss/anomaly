@@ -164,6 +164,11 @@ func test_waves_composition_and_chutes() -> void:
 
 func test_lockdown_four_waves_bunker_only_on_wave_3_and_clear() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
+	# A Herald leaked by an earlier suite would make ours reject itself ("max 1 Herald alive").
+	for stray: Node in tree.get_nodes_in_group(&"herald"):
+		if is_instance_valid(stray):
+			stray.get_parent().remove_child(stray)
+			stray.free()
 	var scene: Node3D = await _load_scene(tree)
 	if scene == null:
 		fail("failed to load %s" % SCENE_PATH)
@@ -265,9 +270,17 @@ func test_containment_before_and_after_expansion() -> void:
 		["terrace_se", Vector3(24.0, 3.3, 19.0), Vector3(1, 0, 1)]]
 	await _run_probes(tree, scene, probe_names_before, -30.5, 30.5, -26.0, 27.0, "before")
 	# After: open both shutters instantly. The yard grew 15 m: still contained.
-	for n: String in ["BunkerNorthShutter", "BunkerSouthShutter"]:
-		scene.get_node(n).call("unlock", true)
+	var roof_q := PhysicsRayQueryParameters3D.create(Vector3(37.0, 17.0, 0.0), Vector3(37.0, -2.0, 4.5))
+	var roof_hit: Dictionary = space.intersect_ray(roof_q)
+	if roof_hit.is_empty() or (roof_hit["position"] as Vector3).y < 5.0:
+		fail("the closed bunker should be roofed (ray from above must hit the roof slab)")
+	scene.call("open_bunker", true)
 	await _ticks(tree, 6)
+	var open_hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(37.0, 17.0, 0.0), Vector3(37.0, -2.0, 4.5)))
+	if open_hit.is_empty() or (open_hit["position"] as Vector3).y > 3.0:
+		fail("the blown-open bunker should have no roof (ray from above must reach the floor)")
+	if not bool(scene.call("is_bunker_open")):
+		fail("controller should report the bunker open")
 	_check_rays(space, Vector3(0.0, y, 0.0), 60.0, "after (yard centre)")
 	_check_rays(space, Vector3(37.0, y, 0.0), 30.0, "after (annex centre)")
 	for zc: float in [-8.4, 8.4]:
