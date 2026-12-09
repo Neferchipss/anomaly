@@ -29,6 +29,3 @@ Exits (`ExitWarm`, the two frames, terminal and cache lights) are neutral warm w
 - **Points to the wreck:** you are inside it; furnace light ahead, cables converging down to it, then the glowing core under the bridge and arches shuddering toward the boss hall.
 - **Routes:** each walk is a single line (connector pieces); C5B has a landing with two sides (terminal / cache). No dead ends.
 - **Navigation reads:** the ember glow at the end of each view, rib arches marching toward it, and warm-white frames at each exit; no HUD arrows, no reserved colours.
-
-## Art pass (#605)
-Both walks wear the wreck look: dark steel, rust and soot, braided black siphon cables and an ember crust on the furnace and core. One `WreckDressing` node per scene (`res://art/env/level5/l5_dress_intake.gd` / `l5_dress_catwalk.gd`) retextures the greybox boxes and adds visual-only meshes; no collision, group or waypoint moved. See `kb/references/level5-wreck-walks.md` (Art pass).
