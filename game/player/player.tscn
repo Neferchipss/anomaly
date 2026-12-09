@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://player/abilities/rage_dash.gd" id="11_dash"]
 [ext_resource type="Script" path="res://player/abilities/rage_burst.gd" id="12_burst"]
 [ext_resource type="Script" path="res://player/abilities/satchel.gd" id="13_satchel"]
+
+[ext_resource type="Script" path="res://player/tool_unlocks.gd" id="14_tools"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -33,6 +35,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 current = true
 
 [node name="MultiF" parent="Camera" instance=ExtResource("2_gun")]
+
+[node name="ToolUnlocks" type="Node" parent="."]
+script = ExtResource("14_tools")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("3_health")

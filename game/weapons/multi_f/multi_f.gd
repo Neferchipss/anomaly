@@ -171,7 +171,7 @@ func is_rage_burst_active() -> bool:
 ## Equips a mode at once (no transform delay) and cancels a reload. Unknown modes are ignored.
 func set_mode(id: StringName) -> void:
 	for mode: WeaponMode in modes:
-		if mode.id == id and mode != _mode:
+		if mode.id == id and mode != _mode and _mode_allowed(mode):
 			_equip(mode, 0.0)
 			return
 
@@ -180,7 +180,7 @@ func set_mode(id: StringName) -> void:
 ## Unknown modes and the currently equipped mode are ignored.
 func switch_mode(id: StringName) -> void:
 	for mode: WeaponMode in modes:
-		if mode.id == id and mode != _mode:
+		if mode.id == id and mode != _mode and _mode_allowed(mode):
 			_equip(mode, Tune.data.mode_switch_s)
 			return
 
@@ -190,9 +190,18 @@ func cycle_mode(step: int) -> void:
 	if modes.size() <= 1 or step == 0:
 		return
 	var current_idx: int = modes.find(_mode)
-	var next_idx: int = posmod(current_idx + step, modes.size())
-	if next_idx != current_idx:
+	var next_idx: int = current_idx
+	for i: int in modes.size():
+		next_idx = posmod(next_idx + step, modes.size())
+		if _mode_allowed(modes[next_idx]):
+			break
+	if next_idx != current_idx and _mode_allowed(modes[next_idx]):
 		_equip(modes[next_idx], Tune.data.mode_switch_s)
+
+
+## Contract `tool-unlocks`: the volley gun stays out of reach until it is unlocked.
+func _mode_allowed(mode: WeaponMode) -> bool:
+	return mode.id != &"volley" or ToolUnlocks.allows(self, &"volley")
 
 
 ## Magazine and reserve of every mode, for a checkpoint.
