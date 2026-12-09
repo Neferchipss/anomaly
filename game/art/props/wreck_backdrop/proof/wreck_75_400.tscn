@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="1_wreck"]
+
+[node name="WreckBackdrop" instance=ExtResource("1_wreck")]
+scale_factor = 0.75
+view_distance_m = 400.0
