@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://enemies/scrap_kite/scrap_kite.gd" id="1_kite"]
 [ext_resource type="Script" path="res://enemies/scrap_kite/scrap_kite_visual.gd" id="2_visual"]
-[ext_resource type="Script" path="res://enemies/scrap_kite/kite_audio.gd" id="3_audio"]
+[ext_resource type="Script" path="res://audio/kite_audio.gd" id="3_audio"]
 [ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="4_damageable"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="5_hurtbox"]
 [ext_resource type="PackedScene" path="res://audio/scrap_kite_audio.tscn" id="6_sfx"]
