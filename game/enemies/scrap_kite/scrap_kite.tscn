@@ -1,0 +1,49 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://enemies/scrap_kite/scrap_kite.gd" id="1_kite"]
+[ext_resource type="Script" path="res://enemies/scrap_kite/scrap_kite_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://enemies/scrap_kite/kite_audio.gd" id="3_audio"]
+[ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="4_damageable"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="5_hurtbox"]
+
+[sub_resource type="BoxShape3D" id="body_collision"]
+size = Vector3(0.8, 1.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="body_hit"]
+size = Vector3(0.6, 0.5, 1.4)
+
+[node name="ScrapKite" type="CharacterBody3D"]
+script = ExtResource("1_kite")
+auto_cleanup_on_death = false
+hit_center_height_m = 0.1
+stagger_indicator_height_m = 1.6
+apply_gravity = false
+visual_root_path = NodePath("VisualRoot")
+apply_stagger_root_tilt = false
+
+[node name="Damageable" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4_damageable")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+shape = SubResource("body_collision")
+
+[node name="BodyHurtbox" type="Area3D" parent="." node_paths=PackedStringArray("damageable")]
+unique_name_in_owner = true
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("5_hurtbox")
+damageable = NodePath("../Damageable")
+is_weakpoint = false
+
+[node name="BodyHurtboxCollision" type="CollisionShape3D" parent="BodyHurtbox"]
+shape = SubResource("body_hit")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_visual")
+
+[node name="KiteAudio" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_audio")
