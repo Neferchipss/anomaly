@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
@@ -13,12 +13,17 @@
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
+[ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
+[ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="21_prop"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.26, 0.23, 0.21, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 0
+shader_parameter/albedo_color = Color(0.4157, 0.3569, 0.3216, 1)
+shader_parameter/accent_color = Color(0.5255, 0.3137, 0.2275, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_floor_stripe"]
 shader = ExtResource("comic")
@@ -27,75 +32,127 @@ shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.1
 
 [sub_resource type="ShaderMaterial" id="m_wall"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.3, 0.26, 0.24, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 1
+shader_parameter/albedo_color = Color(0.5412, 0.3843, 0.2863, 1)
+shader_parameter/accent_color = Color(0.3725, 0.2902, 0.2745, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_wall_hi"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.22, 0.19, 0.18, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.3647, 0.2902, 0.2588, 1)
+shader_parameter/accent_color = Color(0.4784, 0.2941, 0.2118, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_crush"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.16, 0.15, 0.16, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.2471, 0.2196, 0.2157, 1)
+shader_parameter/accent_color = Color(0.2902, 0.2275, 0.2039, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_crush_cap"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.42, 0.36, 0.22, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.4275, 0.4235, 0.4235, 1)
+shader_parameter/accent_color = Color(0.3529, 0.3333, 0.3333, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_cont_a"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.52, 0.24, 0.17, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.5569, 0.2941, 0.2000, 1)
+shader_parameter/accent_color = Color(0.4275, 0.2275, 0.1647, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_cont_b"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.22, 0.32, 0.38, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.3020, 0.4157, 0.4235, 1)
+shader_parameter/accent_color = Color(0.2431, 0.3333, 0.3373, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_cont_c"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.55, 0.42, 0.2, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.6588, 0.5176, 0.2902, 1)
+shader_parameter/accent_color = Color(0.5255, 0.4078, 0.2275, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_cont_d"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.36, 0.38, 0.3, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.3020, 0.4157, 0.4235, 1)
+shader_parameter/accent_color = Color(0.2431, 0.3333, 0.3373, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_ramp"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.34, 0.3, 0.27, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 2
+shader_parameter/albedo_color = Color(0.4353, 0.3608, 0.2980, 1)
+shader_parameter/accent_color = Color(0.3529, 0.2902, 0.2431, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_cover"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.45, 0.33, 0.2, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.4275, 0.2980, 0.2275, 1)
+shader_parameter/accent_color = Color(0.3333, 0.2275, 0.1765, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="m_alcove"]
-shader = ExtResource("comic")
-shader_parameter/albedo_color = Color(0.6, 0.52, 0.42, 1)
-shader_parameter/roughness_value = 0.93
-shader_parameter/specular_strength = 0.1
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 1
+shader_parameter/albedo_color = Color(0.6275, 0.5412, 0.4157, 1)
+shader_parameter/accent_color = Color(0.4941, 0.4157, 0.3294, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_wreck"]
 albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
 roughness = 0.95
 disable_fog = true
+
+[sub_resource type="StandardMaterial3D" id="exit_warm_mat"]
+albedo_color = Color(0.95, 0.91, 0.82, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.9569, 0.8784, 1)
+emission_energy_multiplier = 0.25
+
+[sub_resource type="BoxMesh" id="exit_box_pillarl"]
+material = SubResource("exit_warm_mat")
+size = Vector3(0.36, 3.5, 0.14)
+
+[sub_resource type="BoxMesh" id="exit_box_pillarr"]
+material = SubResource("exit_warm_mat")
+size = Vector3(0.36, 3.5, 0.14)
+
+[sub_resource type="BoxMesh" id="exit_box_lintel"]
+material = SubResource("exit_warm_mat")
+size = Vector3(4.1, 0.34, 0.14)
 
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(11, 3, 4)
@@ -435,6 +492,318 @@ material = SubResource("m_wreck")
 transform = Transform3D(0.9397, 0.342, 0, -0.342, 0.9397, 0, 0, 0, 1, 7, 48, -153)
 size = Vector3(32, 6.5, 6.5)
 material = SubResource("m_wreck")
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="Containers" type="Node3D" parent="Dressing"]
+
+[node name="NW1_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.25, 0, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_rust.glb"
+
+[node name="NW1_1" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.75, 0, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="NE1_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.75, 0, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="NE1_1" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.25, 0, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_ochre.glb"
+
+[node name="SW1_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -14.25, 0, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_ochre.glb"
+
+[node name="SW1_1" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -8.75, 0, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="SE1_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 8.75, 0, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="SE1_1" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 14.25, 0, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_rust.glb"
+
+[node name="NW2_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(0.90809, 0, 0, 0, 1, 0, -0, 0, 1, -14.5, 2.6, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="SE2_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-0.90809, 0, 0, 0, 1, 0, -0, 0, -1, 14.5, 2.6, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_ochre.glb"
+
+[node name="CrusherBlocks" type="Node3D" parent="Dressing"]
+
+[node name="PressHead_W" type="Node3D" parent="Dressing/CrusherBlocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_press_head.glb"
+
+[node name="PressHead_E" type="Node3D" parent="Dressing/CrusherBlocks"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 6.2, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_press_head.glb"
+
+[node name="CrusherWalls" type="Node3D" parent="Dressing"]
+
+[node name="PlatenNorth" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 5.4, -14.98)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_crusher_wall.glb"
+
+[node name="PlatenWest" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, 1, 0, 0.9, 0, -0.88, 0, 0, -16.98, 5.4, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_crusher_wall.glb"
+
+[node name="PlatenEast" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, -1, 0, 0.9, 0, 0.88, 0, 0, 16.98, 5.4, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_crusher_wall.glb"
+
+[node name="Bay0" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.41176, 0, 0, -16.98, 0, -6.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_wall_bay.glb"
+
+[node name="Bay1" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.41176, 0, 0, -16.98, 0, 6.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_wall_bay.glb"
+
+[node name="Bay2" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.41176, 0, 0, 16.98, 0, -6.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_wall_bay.glb"
+
+[node name="Bay3" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.41176, 0, 0, 16.98, 0, 6.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_wall_bay.glb"
+
+[node name="Cover" type="Node3D" parent="Dressing"]
+
+[node name="LowCover_N" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -6.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_S" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 0, 6.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_W" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.125, 0, 0, -12, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_E" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.125, 0, 0, 12, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_NWi" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(0.875, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 0, -6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_SEi" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(-0.875, 0, 0, 0, 1, 0, -0, 0, -1, 12.5, 0, 6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="Ladders" type="Node3D" parent="Dressing"]
+
+[node name="Ladder0" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.9, 0, -8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder1" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.9, 0, -8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder2" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -15.9, 0, 8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder3" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15.9, 0, 8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder4" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.2, 2.6, -8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder5" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 16.2, 2.6, 8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="ScrapPiles" type="Node3D" parent="Dressing"]
+
+[node name="Pile0" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0, 0, 0.6, 0, 0.6, 0, -0.6, 0, 0, -16.1, 0, -8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_a.glb"
+
+[node name="Pile1" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0, 0, -0.6, 0, 0.6, 0, 0.6, 0, 0, 16.1, 0, 8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_b.glb"
+
+[node name="Pile2" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, -0, 0, 0.55, -4.6, 0, -14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_a.glb"
+
+[node name="Pile3" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, -0, 0, 0.55, 4.6, 0, -14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_b.glb"
+
+[node name="Pile4" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0, 0, 0.5, 0, 0.5, 0, -0.5, 0, 0, -16.1, 0, 5.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_b.glb"
+
+[node name="Pile5" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0, 0, -0.5, 0, 0.5, 0, 0.5, 0, 0, 16.1, 0, -5.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_a.glb"
+
+[node name="ChuteHoods" type="Node3D" parent="Dressing"]
+
+[node name="West_a" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.1, 0, -2.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="West_b" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.1, 0, 2.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="East_a" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15.1, 0, -2.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="East_b" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15.1, 0, 2.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="NERoof" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15.1, 2.6, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="SWRoof" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.1, 2.6, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="Cables" type="Node3D" parent="Dressing"]
+
+[node name="Span0" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(0, -0, 3.4, 0, 2.2, 0, -1, 0, 0, -17, 13.6, -8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="Span1" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(0, -0, 3.4, 0, 2.2, 0, -1, 0, 0, -17, 13.6, 0.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="Span2" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(0, -0, 3.4, 0, 2.2, 0, -1, 0, 0, -17, 13.6, 8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="SpanHigh" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(0, -0, 3.4, 0, 1.2, 0, -1, 0, 0, -17, 15.2, -4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="WreckBundleW" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(-0.99796, 0.04632, -0.8, 0, 5.95587, 1.53, 0.06377, 0.72487, -12.52, -6, 15.7, -14.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="WreckBundleE" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(-0.99971, 0.01743, -0.3, 0, 5.95572, 1.53, 0.02395, 0.7274, -12.52, 5, 15.7, -14.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="Hooks" type="Node3D" parent="Dressing"]
+
+[node name="HookW" type="Node3D" parent="Dressing/Hooks"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -9, 12.2333, -8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_hook_plate.glb"
+
+[node name="HookE" type="Node3D" parent="Dressing/Hooks"]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 9, 12.2333, 0.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_hook_plate.glb"
+
+[node name="HookS" type="Node3D" parent="Dressing/Hooks"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3, 11.7948, 8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_hook_plate.glb"
+
+[node name="Cages" type="Node3D" parent="Dressing"]
+
+[node name="CageSW" type="Node3D" parent="Dressing/Cages"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -11.6, 2.606, 13.9)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cage_half.glb"
+
+[node name="CageNE" type="Node3D" parent="Dressing/Cages"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.6, 2.606, -13.9)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cage_half.glb"
+
+[node name="ExitFrame" type="Node3D" parent="Dressing"]
+
+[node name="PillarL" type="MeshInstance3D" parent="Dressing/ExitFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.88, 1.75, -14.92)
+mesh = SubResource("exit_box_pillarl")
+
+[node name="PillarR" type="MeshInstance3D" parent="Dressing/ExitFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.88, 1.75, -14.92)
+mesh = SubResource("exit_box_pillarr")
+
+[node name="Lintel" type="MeshInstance3D" parent="Dressing/ExitFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.33, -14.92)
+mesh = SubResource("exit_box_lintel")
+
+[node name="ExitWayfindingLight" type="OmniLight3D" parent="Dressing/ExitFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -12.8)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2.0
+omni_range = 9.0
 
 [node name="GrapplePoints" type="Node3D" parent="."]
 
