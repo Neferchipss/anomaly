@@ -1,0 +1,54 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://levels/level1/level_1.gd" id="1_level"]
+[ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_c1a_sunlit_ridge.tscn" id="3_ridge"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_a1_dry_cistern.tscn" id="4_a1"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_c1b_siphon_culvert.tscn" id="5_culvert"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_a2_windmill_basin.tscn" id="6_a2"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_c2_exit_connector.tscn" id="7_exit"]
+[ext_resource type="PackedScene" path="res://audio/ambience/traversal_ambience.tscn" id="8_ambience"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
+[ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
+
+[sub_resource type="BoxShape3D" id="exit_shape"]
+size = Vector3(6, 4, 2)
+
+[node name="Level1" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+
+[node name="Ridge" parent="." instance=ExtResource("3_ridge")]
+
+[node name="A1DryCistern" parent="." instance=ExtResource("4_a1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -171.5)
+
+[node name="Culvert" parent="." instance=ExtResource("5_culvert")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -197)
+
+[node name="A2WindmillBasin" parent="." instance=ExtResource("6_a2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -414.6)
+
+[node name="ExitConnector" parent="." instance=ExtResource("7_exit")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 18.935, -10, -431.535)
+
+[node name="LevelExit" type="Area3D" parent="."]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 31.38, -8, -443.98)
+script = ExtResource("2_exit")
+required_arena_ids = Array[StringName]([&"l1_a1_dry_cistern", &"l1_a2_windmill_basin"])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LevelExit"]
+shape = SubResource("exit_shape")
+
+[node name="TraversalAmbience" parent="." instance=ExtResource("8_ambience")]
+
+[node name="Player" parent="." instance=ExtResource("9_player")]
+
+[node name="HUD" parent="." instance=ExtResource("10_hud")]
+
+[node name="DeathScreen" parent="." instance=ExtResource("11_death")]
+
+[node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]

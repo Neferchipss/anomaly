@@ -12,7 +12,7 @@ const TuningScript := preload("res://core/tuning.gd")
 enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS }
 
 ## Level 1's entry scene. Swap this when the stitched Level 1 exists.
-const LEVEL_1_SCENE := "res://levels/level1/l1_a1_dry_cistern.tscn"
+const LEVEL_1_SCENE := "res://levels/level1/level_1.tscn"
 
 ## In `Progress.LEVELS` order. An empty or missing scene shows as "Not built yet".
 const LEVEL_CATALOG: Array[Dictionary] = [
@@ -33,6 +33,7 @@ const COL_CREAM := Color("f4ecdf")
 const COL_CHARCOAL := Color("312b2d")
 
 const PLAY_SCENE_CANDIDATES: Array[String] = [
+	LEVEL_1_SCENE,
 	"res://levels/test/arena_demo.tscn",
 	"res://levels/arena_demo.tscn",
 	"res://levels/test/test_arena.tscn",
