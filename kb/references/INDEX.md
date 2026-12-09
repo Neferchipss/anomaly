@@ -57,3 +57,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Brute (heavy gunner, breakable drum) | [brute](brute.md) | DOOM Eternal Arachnotron + Mancubus, ULTRAKILL, Gears of War | #375 |
 | Slanted Bazaar set dressing (L3 A1 market street) | [level3-slanted-bazaar-art](level3-slanted-bazaar-art.md) | Kowloon Walled City, Rocinha rooftops, Chernobyl vehicle fields, Varosha, Makoko plank walkways, Half-Life 2 | #408 (Level 3 A1 art) |
 | Overpass Plaza set dressing (L3 A2 collapsed interchange) | [level3-overpass-plaza-art](level3-overpass-plaza-art.md) | Cypress Street Viaduct, Hanshin Expressway collapse, Morandi Bridge, Cheonggyecheon, Gotthard tunnel portal, Tohoku tsunami vehicles | #415 (Level 3 A2 art) |
+| Boss audio tells | [boss-audio](boss-audio.md) | Sekiro, Elden Ring, Psychonauts | #559 |
