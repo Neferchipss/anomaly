@@ -26,7 +26,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Device in use (for glyphs) | `game/ui/hud/input_device.gd` | `%InputDevice` in the HUD, signal `changed(gamepad)`; a new prompt gets a `set_gamepad()` call in `hud.gd` |
 | InputMap key/gamepad glyph helper | `game/ui/hud/input_glyphs.gd` | `InputGlyphs.get_action_label(&"action")` strips `(Physical)` and works headless |
 | HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD + state emitters (`state_full`, `state_hurt`, `state_rage_ready`, `state_rage_active`), fed through the bus |
-| Main menu + level select + options | `game/ui/menu/main_menu.tscn` | Comic-book title screen over a live 3D wasteland `SubViewport` (`wasteland_backdrop.tscn`) + `comic_page_overlay.gd`, KBM/mouse/gamepad navigation, **Play**, **Demos / Arenas** (playable test scenes), **Options** synced live to `Tune.data`, and **Quit** |
+| Main menu + level select + options | `game/ui/menu/main_menu.tscn` | Comic-book title screen over a live 3D wasteland `SubViewport` (`wasteland_backdrop.tscn`) + `comic_page_overlay.gd`, KBM/mouse/gamepad navigation, **Play**, **Level select** (5 rows, `level_row_button.gd`, reads `Progress`; scenes in `LEVEL_CATALOG` / `LEVEL_1_SCENE`, set `menu.progress` in tests and proofs), **Dev arenas** (playable test scenes, nodes still named `Demos*`), **Options** synced live to `Tune.data`, and **Quit** |
 | Main menu proof drivers | `game/ui/menu/proof/` | `Node3D` drivers (`state_demos.tscn`, `state_options.tscn`) spawned by `screenshot_rig.tscn` to capture each menu subpanel |
 | Damage numbers | `game/ui/damage_numbers/damage_numbers.tscn` | `CanvasLayer` instanced by `hud.tscn`, so a level with the HUD already has it (don't add a second one). Hears `Events.hit_landed` only; merges rapid hits per target (0.4 s), weakpoint amber, Rage huge, honours `Tune.data.damage_numbers_enabled` / `_scale`. Engine default font (the HUD's) with a thick ink outline |
 | Damage numbers proof | `game/ui/damage_numbers/proof/damage_numbers_proof.tscn` | `range_demo.tscn` + damage numbers; fires pistol and rifle at body and head by itself, for `agent-tools clip` |
@@ -55,6 +55,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed, `player_died`), `input-actions` (core), `restart` (group `&"death_screen"`, `Events.restart_requested`, `Events.player_respawned`).
 
 ## Gotchas
+- `test_main_menu.gd` pins the main column's up/down order (Play, Dev arenas, Options, Quit), and the PR guard rejects edits to existing tests: a new main button goes beside one of them (as Level select does), unless the task has `guard:ok`.
 - `agent-tools capture` reads `game/tools/shots/task-<n>.json` (allowed by the PR guard so the proof capture spec stays reproducible).
 - `screenshot_rig.gd` captures in `_physics_process`; for `spawn_scene` UI/`CanvasLayer` shots, use `settle_frames >= 4` (2 frames can grab the previous shot's Vulkan framebuffer).
 - The project has no stretch mode: a HUD or overlay must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `crosshair.gd`).
