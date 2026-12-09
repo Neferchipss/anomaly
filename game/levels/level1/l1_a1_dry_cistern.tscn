@@ -1,0 +1,783 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://levels/arena/arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="2_door"]
+[ext_resource type="Resource" path="res://levels/level1/l1_a1_wave_1.tres" id="3_wave1"]
+[ext_resource type="Resource" path="res://levels/level1/l1_a1_wave_2.tres" id="4_wave2"]
+[ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="5_health_small"]
+[ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="6_ammo_rifle"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="7_player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="8_hud"]
+
+[sub_resource type="StandardMaterial3D" id="ground_mat"]
+albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="channel_mat"]
+albedo_color = Color(0.6353, 0.5490, 0.4431, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="channel_curb_mat"]
+albedo_color = Color(0.4510, 0.4314, 0.4078, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="conduit_mat"]
+albedo_color = Color(0.1490, 0.1569, 0.1725, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="terrace_mat"]
+albedo_color = Color(0.6980, 0.5843, 0.4275, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="ramp_mat"]
+albedo_color = Color(0.7294, 0.6275, 0.4941, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="wall_lower_mat"]
+albedo_color = Color(0.3137, 0.3255, 0.3451, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="wall_upper_mat"]
+albedo_color = Color(0.5882, 0.5255, 0.4510, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="pier_mat"]
+albedo_color = Color(0.2902, 0.3020, 0.3216, 1)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="pier_cap_mat"]
+albedo_color = Color(0.5412, 0.4745, 0.4000, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="archway_bright_mat"]
+albedo_color = Color(0.9294, 0.8784, 0.7922, 1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="sluice_mat"]
+albedo_color = Color(0.2157, 0.2275, 0.2471, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="survey_rim_mat"]
+albedo_color = Color(0.6510, 0.5686, 0.4706, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="wreck_mat"]
+albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
+roughness = 0.95
+disable_fog = true
+
+[sub_resource type="StandardMaterial3D" id="grid_mat"]
+albedo_color = Color(0.5882, 0.5098, 0.4157, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="grid_line_x"]
+material = SubResource("grid_mat")
+size = Vector3(0.05, 0.004, 24)
+
+[sub_resource type="BoxMesh" id="grid_line_z"]
+material = SubResource("grid_mat")
+size = Vector3(28, 0.004, 0.05)
+
+[sub_resource type="BoxShape3D" id="trigger_shape"]
+size = Vector3(26, 3, 6.2)
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
+sky_horizon_color = Color(0.8510, 0.4039, 0.2627, 1)
+ground_bottom_color = Color(0.7569, 0.6745, 0.5686, 1)
+ground_horizon_color = Color(0.7569, 0.6745, 0.5686, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.84, 0.76, 0.68, 1)
+ambient_light_energy = 0.52
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.76, 0.58, 0.48, 1)
+fog_depth_begin = 40.0
+fog_depth_end = 180.0
+
+[node name="L1A1DryCistern" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.939693, 0.283548, -0.191255, 0, 0.559193, 0.829038, 0.34202, -0.779041, 0.52547, 0, 20, 0)
+light_color = Color(1, 0.92, 0.80, 1)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_max_distance = 110.0
+
+[node name="ArchwaySunBounce" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -13.2)
+light_color = Color(1, 0.956, 0.878, 1)
+light_energy = 1.6
+omni_range = 11.0
+omni_attenuation = 1.3
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 16.5)
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floors" type="Node3D" parent="Geometry"]
+
+[node name="ArenaFloor" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(36, 1, 34)
+material = SubResource("ground_mat")
+
+[node name="ExitFloor" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -20.5)
+use_collision = true
+size = Vector3(12, 1, 10)
+material = SubResource("ground_mat")
+
+[node name="SurveyOverlookBlock" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 12.6)
+use_collision = true
+size = Vector3(9, 3.5, 2.2)
+material = SubResource("survey_rim_mat")
+
+[node name="EntryAlcoveFloor" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 16.7)
+use_collision = true
+size = Vector3(9, 1, 6.4)
+material = SubResource("survey_rim_mat")
+
+[node name="DryCentralChannel" type="Node3D" parent="Geometry"]
+
+[node name="ChannelBed" type="CSGBox3D" parent="Geometry/DryCentralChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+size = Vector3(6.4, 0.012, 24)
+material = SubResource("channel_mat")
+
+[node name="ChannelCurbWest" type="CSGBox3D" parent="Geometry/DryCentralChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0.025, 0)
+size = Vector3(0.35, 0.05, 24)
+material = SubResource("channel_curb_mat")
+
+[node name="ChannelCurbEast" type="CSGBox3D" parent="Geometry/DryCentralChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0.025, 0)
+size = Vector3(0.35, 0.05, 24)
+material = SubResource("channel_curb_mat")
+
+[node name="SiphonConduitMain" type="CSGBox3D" parent="Geometry/DryCentralChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2.1)
+size = Vector3(0.45, 0.1, 27)
+material = SubResource("conduit_mat")
+
+[node name="SiphonConduitCollarS" type="CSGBox3D" parent="Geometry/DryCentralChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 6)
+size = Vector3(0.7, 0.12, 0.45)
+material = SubResource("channel_curb_mat")
+
+[node name="SiphonConduitCollarMid" type="CSGBox3D" parent="Geometry/DryCentralChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -1)
+size = Vector3(0.7, 0.12, 0.45)
+material = SubResource("channel_curb_mat")
+
+[node name="SiphonConduitCollarN" type="CSGBox3D" parent="Geometry/DryCentralChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -8)
+size = Vector3(0.7, 0.12, 0.45)
+material = SubResource("channel_curb_mat")
+
+[node name="ArchwaySunlitFloor" type="CSGBox3D" parent="Geometry/DryCentralChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -13.6)
+size = Vector3(8.8, 0.02, 4.4)
+material = SubResource("archway_bright_mat")
+
+[node name="Walls" type="Node3D" parent="Geometry"]
+
+[node name="WestWallNorthLower" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.5, -7.4)
+use_collision = true
+size = Vector3(1, 5, 11.2)
+material = SubResource("wall_lower_mat")
+
+[node name="WestWallNorthUpper" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 9.5, -7.4)
+use_collision = true
+size = Vector3(1, 9, 11.2)
+material = SubResource("wall_upper_mat")
+
+[node name="WestWallSouthLower" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.5, 7.4)
+use_collision = true
+size = Vector3(1, 5, 11.2)
+material = SubResource("wall_lower_mat")
+
+[node name="WestWallSouthUpper" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 9.5, 7.4)
+use_collision = true
+size = Vector3(1, 9, 11.2)
+material = SubResource("wall_upper_mat")
+
+[node name="WestWallSluiceHeader" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 8.4, 0)
+use_collision = true
+size = Vector3(1, 11.2, 3.6)
+material = SubResource("wall_upper_mat")
+
+[node name="WestSluiceHood" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 3.1, 0)
+size = Vector3(0.6, 0.6, 4.2)
+material = SubResource("sluice_mat")
+
+[node name="WestSluiceBack" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 1.6, 0)
+use_collision = true
+size = Vector3(0.8, 3.2, 4.4)
+material = SubResource("sluice_mat")
+
+[node name="WestSluiceNorth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.6, -2)
+use_collision = true
+size = Vector3(3.2, 3.2, 0.4)
+material = SubResource("sluice_mat")
+
+[node name="WestSluiceSouth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.6, 2)
+use_collision = true
+size = Vector3(3.2, 3.2, 0.4)
+material = SubResource("sluice_mat")
+
+[node name="WestSluiceRoof" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3, 0)
+use_collision = true
+size = Vector3(3.2, 0.4, 4.4)
+material = SubResource("sluice_mat")
+
+[node name="EastWallNorthLower" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.5, -7.4)
+use_collision = true
+size = Vector3(1, 5, 11.2)
+material = SubResource("wall_lower_mat")
+
+[node name="EastWallNorthUpper" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 9.5, -7.4)
+use_collision = true
+size = Vector3(1, 9, 11.2)
+material = SubResource("wall_upper_mat")
+
+[node name="EastWallSouthLower" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.5, 7.4)
+use_collision = true
+size = Vector3(1, 5, 11.2)
+material = SubResource("wall_lower_mat")
+
+[node name="EastWallSouthUpper" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 9.5, 7.4)
+use_collision = true
+size = Vector3(1, 9, 11.2)
+material = SubResource("wall_upper_mat")
+
+[node name="EastWallSluiceHeader" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 8.4, 0)
+use_collision = true
+size = Vector3(1, 11.2, 3.6)
+material = SubResource("wall_upper_mat")
+
+[node name="EastSluiceHood" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 3.1, 0)
+size = Vector3(0.6, 0.6, 4.2)
+material = SubResource("sluice_mat")
+
+[node name="EastSluiceBack" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 1.6, 0)
+use_collision = true
+size = Vector3(0.8, 3.2, 4.4)
+material = SubResource("sluice_mat")
+
+[node name="EastSluiceNorth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.6, -2)
+use_collision = true
+size = Vector3(3.2, 3.2, 0.4)
+material = SubResource("sluice_mat")
+
+[node name="EastSluiceSouth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.6, 2)
+use_collision = true
+size = Vector3(3.2, 3.2, 0.4)
+material = SubResource("sluice_mat")
+
+[node name="EastSluiceRoof" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 3, 0)
+use_collision = true
+size = Vector3(3.2, 0.4, 4.4)
+material = SubResource("sluice_mat")
+
+[node name="SouthWallWestLower" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 2.5, 12.5)
+use_collision = true
+size = Vector3(10.5, 5, 1)
+material = SubResource("wall_lower_mat")
+
+[node name="SouthWallWestUpper" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 9.5, 12.5)
+use_collision = true
+size = Vector3(10.5, 9, 1)
+material = SubResource("wall_upper_mat")
+
+[node name="SouthWallEastLower" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 2.5, 12.5)
+use_collision = true
+size = Vector3(10.5, 5, 1)
+material = SubResource("wall_lower_mat")
+
+[node name="SouthWallEastUpper" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 9.5, 12.5)
+use_collision = true
+size = Vector3(10.5, 9, 1)
+material = SubResource("wall_upper_mat")
+
+[node name="SurveySideWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 8.75, 13.1)
+use_collision = true
+size = Vector3(0.6, 10.5, 2.2)
+material = SubResource("wall_upper_mat")
+
+[node name="SurveySideWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 8.75, 13.1)
+use_collision = true
+size = Vector3(0.6, 10.5, 2.2)
+material = SubResource("wall_upper_mat")
+
+[node name="EntryFrameWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 8.75, 13.5)
+use_collision = true
+size = Vector3(3, 10.5, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="EntryFrameEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 8.75, 13.5)
+use_collision = true
+size = Vector3(3, 10.5, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="EntryFrameHeader" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.35, 13.5)
+use_collision = true
+size = Vector3(3.6, 7.3, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="EntryAlcoveWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 5.5, 16.7)
+use_collision = true
+size = Vector3(0.8, 4, 6.4)
+material = SubResource("wall_lower_mat")
+
+[node name="EntryAlcoveWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 5.5, 16.7)
+use_collision = true
+size = Vector3(0.8, 4, 6.4)
+material = SubResource("wall_lower_mat")
+
+[node name="EntryAlcoveWallBack" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 19.7)
+use_collision = true
+size = Vector3(9.6, 4, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="EntryAlcoveCeiling" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 16.7)
+use_collision = true
+size = Vector3(9.6, 0.6, 6.8)
+material = SubResource("wall_lower_mat")
+
+[node name="NorthWallWestLower" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 2.5, -12.5)
+use_collision = true
+size = Vector3(10.5, 5, 1)
+material = SubResource("wall_lower_mat")
+
+[node name="NorthWallWestUpper" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 8.25, -12.5)
+use_collision = true
+size = Vector3(10.5, 6.5, 1)
+material = SubResource("wall_upper_mat")
+
+[node name="NorthWallEastLower" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 2.5, -12.5)
+use_collision = true
+size = Vector3(10.5, 5, 1)
+material = SubResource("wall_lower_mat")
+
+[node name="NorthWallEastUpper" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 8.25, -12.5)
+use_collision = true
+size = Vector3(10.5, 6.5, 1)
+material = SubResource("wall_upper_mat")
+
+[node name="NorthArchLintel" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.3, -12.5)
+use_collision = true
+size = Vector3(9, 1.4, 1.2)
+material = SubResource("archway_bright_mat")
+
+[node name="NorthArchJambWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.35, 2.8, -12.1)
+size = Vector3(0.45, 5.6, 0.7)
+material = SubResource("archway_bright_mat")
+
+[node name="NorthArchJambEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 2.8, -12.1)
+size = Vector3(0.45, 5.6, 0.7)
+material = SubResource("archway_bright_mat")
+
+[node name="NorthCrestBeam1" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.15, -12.5)
+use_collision = true
+size = Vector3(30, 0.4, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="NorthCrestBeam2" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, -12.5)
+use_collision = true
+size = Vector3(30, 0.4, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="NorthCrestBeam3" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.85, -12.5)
+use_collision = true
+size = Vector3(30, 0.4, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="ArchwaySideWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 7, -14.1)
+use_collision = true
+size = Vector3(0.6, 14, 4.2)
+material = SubResource("archway_bright_mat")
+
+[node name="ArchwaySideWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 7, -14.1)
+use_collision = true
+size = Vector3(0.6, 14, 4.2)
+material = SubResource("archway_bright_mat")
+
+[node name="ExitWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 7, -15.8)
+use_collision = true
+size = Vector3(3, 14, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="ExitWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 7, -15.8)
+use_collision = true
+size = Vector3(3, 14, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="ExitWallHeader" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, -15.8)
+use_collision = true
+size = Vector3(3.6, 8.4, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="ExitCrestBeam1" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.15, -15.8)
+use_collision = true
+size = Vector3(9.6, 0.4, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="ExitCrestBeam2" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, -15.8)
+use_collision = true
+size = Vector3(9.6, 0.4, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="ExitCrestBeam3" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.85, -15.8)
+use_collision = true
+size = Vector3(9.6, 0.4, 0.8)
+material = SubResource("wall_lower_mat")
+
+[node name="WallRibWestN" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, 7, -6.5)
+size = Vector3(0.4, 14, 0.9)
+material = SubResource("wall_lower_mat")
+
+[node name="WallRibWestS" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, 7, 6.5)
+size = Vector3(0.4, 14, 0.9)
+material = SubResource("wall_lower_mat")
+
+[node name="WallRibEastN" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 7, -6.5)
+size = Vector3(0.4, 14, 0.9)
+material = SubResource("wall_lower_mat")
+
+[node name="WallRibEastS" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 7, 6.5)
+size = Vector3(0.4, 14, 0.9)
+material = SubResource("wall_lower_mat")
+
+[node name="TierHalfRimTerraces" type="Node3D" parent="Geometry"]
+
+[node name="NWRimTerrace" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 0.75, -8.9)
+use_collision = true
+size = Vector3(3.8, 1.5, 6.2)
+material = SubResource("terrace_mat")
+
+[node name="NWRampSouth" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(1, 0, 0, 0, 0.923077, -0.384615, 0, 0.384615, 0.923077, -12, 0.565385, -4.076923)
+use_collision = true
+size = Vector3(3.2, 0.4, 3.9)
+material = SubResource("ramp_mat")
+
+[node name="NWRampEast" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(0.923077, 0.384615, 0, -0.384615, 0.923077, 0, 0, 0, 1, -8.476923, 0.565385, -10.3)
+use_collision = true
+size = Vector3(3.9, 0.4, 3)
+material = SubResource("ramp_mat")
+
+[node name="NERimTerrace" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0.75, -8.9)
+use_collision = true
+size = Vector3(3.8, 1.5, 6.2)
+material = SubResource("terrace_mat")
+
+[node name="NERampSouth" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(1, 0, 0, 0, 0.923077, -0.384615, 0, 0.384615, 0.923077, 12, 0.565385, -4.076923)
+use_collision = true
+size = Vector3(3.2, 0.4, 3.9)
+material = SubResource("ramp_mat")
+
+[node name="NERampWest" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(0.923077, -0.384615, 0, 0.384615, 0.923077, 0, 0, 0, 1, 8.476923, 0.565385, -10.3)
+use_collision = true
+size = Vector3(3.9, 0.4, 3)
+material = SubResource("ramp_mat")
+
+[node name="SWRimTerrace" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 0.75, 8.9)
+use_collision = true
+size = Vector3(3.8, 1.5, 6.2)
+material = SubResource("terrace_mat")
+
+[node name="SWRampNorth" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(1, 0, 0, 0, 0.923077, 0.384615, 0, -0.384615, 0.923077, -12, 0.565385, 4.076923)
+use_collision = true
+size = Vector3(3.2, 0.4, 3.9)
+material = SubResource("ramp_mat")
+
+[node name="SWRampEast" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(0.923077, 0.384615, 0, -0.384615, 0.923077, 0, 0, 0, 1, -8.476923, 0.565385, 10.3)
+use_collision = true
+size = Vector3(3.9, 0.4, 3)
+material = SubResource("ramp_mat")
+
+[node name="SERimTerrace" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0.75, 8.9)
+use_collision = true
+size = Vector3(3.8, 1.5, 6.2)
+material = SubResource("terrace_mat")
+
+[node name="SERampNorth" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(1, 0, 0, 0, 0.923077, 0.384615, 0, -0.384615, 0.923077, 12, 0.565385, 4.076923)
+use_collision = true
+size = Vector3(3.2, 0.4, 3.9)
+material = SubResource("ramp_mat")
+
+[node name="SERampWest" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
+transform = Transform3D(0.923077, -0.384615, 0, 0.384615, 0.923077, 0, 0, 0, 1, 8.476923, 0.565385, 10.3)
+use_collision = true
+size = Vector3(3.9, 0.4, 3)
+material = SubResource("ramp_mat")
+
+[node name="SpillwayPiers" type="Node3D" parent="Geometry"]
+
+[node name="Pier_NW" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.025, -5.2)
+use_collision = true
+size = Vector3(1.6, 2.05, 2.6)
+material = SubResource("pier_mat")
+
+[node name="Pier_NW_Cap" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.125, -5.2)
+use_collision = true
+size = Vector3(1.8, 0.15, 2.8)
+material = SubResource("pier_cap_mat")
+
+[node name="Pier_NE" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.025, -5.2)
+use_collision = true
+size = Vector3(1.6, 2.05, 2.6)
+material = SubResource("pier_mat")
+
+[node name="Pier_NE_Cap" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.125, -5.2)
+use_collision = true
+size = Vector3(1.8, 0.15, 2.8)
+material = SubResource("pier_cap_mat")
+
+[node name="Pier_SW" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.025, 3.6)
+use_collision = true
+size = Vector3(1.6, 2.05, 2.6)
+material = SubResource("pier_mat")
+
+[node name="Pier_SW_Cap" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.125, 3.6)
+use_collision = true
+size = Vector3(1.8, 0.15, 2.8)
+material = SubResource("pier_cap_mat")
+
+[node name="Pier_SE" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.025, 3.6)
+use_collision = true
+size = Vector3(1.6, 2.05, 2.6)
+material = SubResource("pier_mat")
+
+[node name="Pier_SE_Cap" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.125, 3.6)
+use_collision = true
+size = Vector3(1.8, 0.15, 2.8)
+material = SubResource("pier_cap_mat")
+
+[node name="BaffleLow_West" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0.55, -0.4)
+use_collision = true
+size = Vector3(0.9, 1.1, 2.6)
+material = SubResource("pier_cap_mat")
+
+[node name="BaffleLow_East" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.55, -0.4)
+use_collision = true
+size = Vector3(0.9, 1.1, 2.6)
+material = SubResource("pier_cap_mat")
+
+[node name="WreckLandmark" type="Node3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -130)
+
+[node name="MainHullSpire" type="CSGBox3D" parent="Geometry/WreckLandmark"]
+transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -5, 34, 0)
+size = Vector3(14, 68, 12)
+material = SubResource("wreck_mat")
+
+[node name="SpiderLegWest" type="CSGBox3D" parent="Geometry/WreckLandmark"]
+transform = Transform3D(0.766044, 0.642788, 0, -0.642788, 0.766044, 0, 0, 0, 1, -28, 24, 5)
+size = Vector3(6, 52, 6)
+material = SubResource("wreck_mat")
+
+[node name="SpiderLegEast" type="CSGBox3D" parent="Geometry/WreckLandmark"]
+transform = Transform3D(0.819152, -0.573576, 0, 0.573576, 0.819152, 0, 0, 0, 1, 22, 26, 6)
+size = Vector3(6, 54, 6)
+material = SubResource("wreck_mat")
+
+[node name="UpperRibArch" type="CSGBox3D" parent="Geometry/WreckLandmark"]
+transform = Transform3D(0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 0, 0, 1, 7, 48, -3)
+size = Vector3(32, 6.5, 6.5)
+material = SubResource("wreck_mat")
+
+[node name="GridLines" type="Node3D" parent="Geometry"]
+
+[node name="XMinus10" type="MeshInstance3D" parent="Geometry/GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.004, 0)
+mesh = SubResource("grid_line_x")
+
+[node name="XMinus5" type="MeshInstance3D" parent="Geometry/GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.004, 0)
+mesh = SubResource("grid_line_x")
+
+[node name="X5" type="MeshInstance3D" parent="Geometry/GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.004, 0)
+mesh = SubResource("grid_line_x")
+
+[node name="X10" type="MeshInstance3D" parent="Geometry/GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.004, 0)
+mesh = SubResource("grid_line_x")
+
+[node name="ZMinus8" type="MeshInstance3D" parent="Geometry/GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -8)
+mesh = SubResource("grid_line_z")
+
+[node name="ZMinus4" type="MeshInstance3D" parent="Geometry/GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -4)
+mesh = SubResource("grid_line_z")
+
+[node name="Z0" type="MeshInstance3D" parent="Geometry/GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0)
+mesh = SubResource("grid_line_z")
+
+[node name="Z4" type="MeshInstance3D" parent="Geometry/GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 4)
+mesh = SubResource("grid_line_z")
+
+[node name="Z8" type="MeshInstance3D" parent="Geometry/GridLines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 8)
+mesh = SubResource("grid_line_z")
+
+[node name="PickupSpots" type="Node3D" parent="."]
+
+[node name="HealthSmall_NWRim" parent="PickupSpots" instance=ExtResource("5_health_small")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 1.5, -10)
+
+[node name="HealthSmall_SERim" parent="PickupSpots" instance=ExtResource("5_health_small")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 1.5, 10)
+
+[node name="HealthSmall_NorthRim" parent="PickupSpots" instance=ExtResource("5_health_small")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0, -10.8)
+
+[node name="AmmoRifle_NERim" parent="PickupSpots" instance=ExtResource("6_ammo_rifle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 1.5, -10)
+
+[node name="AmmoRifle_SWRim" parent="PickupSpots" instance=ExtResource("6_ammo_rifle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 1.5, 10)
+
+[node name="Arena" type="Node3D" parent="."]
+script = ExtResource("1_arena")
+arena_id = &"l1_a1_dry_cistern"
+waves = Array[Resource]([ExtResource("3_wave1"), ExtResource("4_wave2")])
+
+[node name="TriggerVolume" type="Area3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 8.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Arena/TriggerVolume"]
+shape = SubResource("trigger_shape")
+
+[node name="CheckpointSpawn" type="Marker3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 9.2)
+
+[node name="Doors" type="Node3D" parent="Arena"]
+
+[node name="EntranceDoor" parent="Arena/Doors" instance=ExtResource("2_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 13.5)
+
+[node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("2_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.8)
+start_locked = true
+
+[node name="SpawnPoints" type="Node3D" parent="Arena"]
+
+[node name="jackal_claw_archway_west" type="Marker3D" parent="Arena/SpawnPoints"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.6, 0.05, -13.2)
+
+[node name="jackal_claw_archway_east" type="Marker3D" parent="Arena/SpawnPoints"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.6, 0.05, -13.2)
+
+[node name="jackal_claw_sluice_west_north" type="Marker3D" parent="Arena/SpawnPoints"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.2, 0.05, -0.9)
+
+[node name="jackal_claw_sluice_west_south" type="Marker3D" parent="Arena/SpawnPoints"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.2, 0.05, 0.9)
+
+[node name="jackal_claw_sluice_east_north" type="Marker3D" parent="Arena/SpawnPoints"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.2, 0.05, -0.9)
+
+[node name="jackal_claw_sluice_east_south" type="Marker3D" parent="Arena/SpawnPoints"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.2, 0.05, 0.9)
+
+[node name="Enemies" type="Node3D" parent="Arena"]
+
+[node name="Player" parent="." instance=ExtResource("7_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 16.5)
+
+[node name="HUD" parent="." instance=ExtResource("8_hud")]

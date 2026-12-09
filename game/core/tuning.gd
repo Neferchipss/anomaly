@@ -351,6 +351,22 @@ extends Resource
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
 @export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
 
+@export_subgroup("Presence Audio")
+## Maximum simultaneous enemy positional presence loops so dense packs (8+ enemies) stay readable.
+@export_range(0, 16, 1) var enemy_audio_max_loops: int = 3
+## Quiet mix volume (dB) on the SFX bus for enemy presence loops (sits under gunfire and tells).
+@export_range(-40.0, 0.0, 0.5) var enemy_audio_loop_volume_db: float = -10.0
+## 3D inverse-distance reference radius (m) for enemy presence loops.
+@export_range(1.0, 30.0, 0.5) var enemy_audio_loop_unit_size_m: float = 5.5
+## Distance (m) beyond which distant enemy presence loops are attenuated out of the mix.
+@export_range(5.0, 80.0, 1.0) var enemy_audio_loop_max_distance_m: float = 28.0
+## Symmetric per-enemy pitch jitter (+/- fraction around 1.0) so same-type loops never flange.
+@export_range(0.0, 0.2, 0.005) var enemy_audio_loop_pitch_jitter: float = 0.06
+## Distance advantage (m) a waiting enemy needs over an active same-type looper to steal its slot.
+@export_range(0.0, 10.0, 0.1) var enemy_audio_switch_hysteresis_m: float = 1.5
+## Interval (seconds) between pool distance re-evaluations while enemies move.
+@export_range(0.02, 1.0, 0.01) var enemy_audio_pool_refresh_s: float = 0.10
+
 @export_group("Arena")
 ## Fraction of the current wave left alive that triggers the next wave (~20%).
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
@@ -643,3 +659,23 @@ extends Resource
 @export_range(0.0, 15.0, 0.25) var satchel_throw_loft_mps: float = 2.0
 ## Gravity (m/s^2) acting on a thrown satchel in flight.
 @export_range(1.0, 100.0, 0.5) var satchel_gravity_mps2: float = 22.0
+
+@export_group("Traversal Ambience", "ambience_")
+## Trim (dB) of the looping wind bed between arenas (#328).
+@export_range(-30.0, 0.0, 0.5) var ambience_wind_db: float = -12.0
+## Trim (dB) of the metal knock and debris skitter one-shots.
+@export_range(-30.0, 0.0, 0.5) var ambience_oneshot_db: float = -6.0
+## Trim (dB) of the distant wreck groan.
+@export_range(-30.0, 0.0, 0.5) var ambience_groan_db: float = -5.0
+## Fade to silence (s) on `Events.arena_started`.
+@export_range(0.1, 5.0, 0.1) var ambience_fade_out_s: float = 1.5
+## Fade back in (s) on `Events.arena_cleared`.
+@export_range(0.1, 10.0, 0.1) var ambience_fade_in_s: float = 3.0
+## Random wait (s, min..max) between loose sheet metal knocks.
+@export var ambience_knock_interval_s: Vector2 = Vector2(5.0, 13.0)
+## Random wait (s, min..max) between debris skitters.
+@export var ambience_skitter_interval_s: Vector2 = Vector2(7.0, 18.0)
+## Random wait (s, min..max) between wreck groans; never shorter than 25 s.
+@export var ambience_groan_interval_s: Vector2 = Vector2(25.0, 40.0)
+## Random wait (s, min..max) before the first groan of a level.
+@export var ambience_groan_first_s: Vector2 = Vector2(6.0, 12.0)
