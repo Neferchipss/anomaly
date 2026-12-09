@@ -81,7 +81,11 @@ static func count_alive(tree: SceneTree) -> int:
 	return n
 
 
+const DEATH_FREE_S := 3.5
+
+
 func _ready() -> void:
+	auto_cleanup_on_death = false
 	if max_health <= 0.0:
 		max_health = Tune.data.herald_max_health
 	# Max 1 Herald alive: a second one never spawns (it is removed again straight away).
@@ -290,8 +294,14 @@ func _on_stagger_ended() -> void:
 		_state = State.HOLD
 
 
-func _on_died(_source: Node, _by_weakpoint: bool) -> void:
+func _on_died(_source: Node, by_weakpoint: bool) -> void:
 	_cancel_blast()
+	if _visual != null and not _rejected_duplicate:
+		# The topple needs the whole body: keep it until the fall and pieces are done (#478).
+		_visual.play_death(by_weakpoint)
+	if not _rejected_duplicate:
+		# Own cleanup (auto_cleanup_on_death is off): topple + pieces last ~1.2 s, freed by 3.5 s.
+		get_tree().create_timer(DEATH_FREE_S).timeout.connect(queue_free)
 	_state = State.DEAD
 	_ai_velocity = Vector3.ZERO
 	_clear_all_cables(&"herald_died", false)
