@@ -11,6 +11,9 @@ extends Node
 ##   - `Events.rage_activated()`: `rage_peak` (a full mix) replaces the other layers
 ##   - `Events.rage_ended()`: back to the active waves (or ambience)
 ##   - `Events.arena_cleared(arena_id)`: fades out combat layers and returns to `ambience`
+##
+## With `play_ambience_layer = false` (a level with its own traversal sound) nothing plays outside
+## fights: no `ambience` stem, and Rage only brings `rage_peak` while an arena is running.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const MusicTrackSetScript := preload("res://audio/music/music_track_set.gd")
@@ -31,6 +34,8 @@ signal layers_changed(active_layers: Array[StringName])
 @export var track_set: MusicTrackSetScript = null
 ## Starts the synchronized player automatically on `_ready()`.
 @export var auto_play: bool = true
+## Off when something else owns the sound outside fights (`TraversalAmbience` in Level 1).
+@export var play_ambience_layer: bool = true
 
 ## Human-readable status string of the most recent signal transition (used by proof HUD).
 var last_event_label: String = "AMBIENCE (OUTSIDE FIGHT)"
@@ -109,7 +114,7 @@ func reset_to_ambience(immediate: bool = false) -> void:
 	if immediate:
 		last_fade_duration_s = 0.0
 		for i: int in range(_layer_names.size()):
-			var goal: float = 1.0 if i == 0 else 0.0
+			var goal: float = 1.0 if i == 0 and play_ambience_layer else 0.0
 			_current_gains[i] = goal
 			_target_gains[i] = goal
 			_fade_rates[i] = 0.0
@@ -288,15 +293,16 @@ func _recompute_targets(requested_fade_s: float) -> void:
 	var active_wave_layers: int = clampi(_current_wave, 0, _wave_layer_count) if _in_combat else 0
 	var previous_active: Array[StringName] = get_active_layers()
 	var any_moving: bool = false
+	var rage_audible: bool = _rage_active and (_in_combat or play_ambience_layer)
 
 	for i: int in range(_layer_names.size()):
 		var desired: float = 0.0
 		if i == _rage_layer_index:
-			desired = 1.0 if _rage_active else 0.0
-		elif _rage_active:
+			desired = 1.0 if rage_audible else 0.0
+		elif rage_audible:
 			desired = 0.0
 		elif i == 0:
-			desired = 0.0 if _in_combat else 1.0
+			desired = 1.0 if play_ambience_layer and not _in_combat else 0.0
 		else:
 			desired = 1.0 if i <= active_wave_layers else 0.0
 
