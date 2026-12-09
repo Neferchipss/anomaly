@@ -6,7 +6,7 @@
   "initial_settle_frames": 20,
   "default_settle_frames": 20,
   "shots": [
-    { "name": "task-629-lineup", "position": [0, 2.2, 8.5], "look_at": [0, 0.7, 0.4], "fov": 60 },
-    { "name": "task-629-lineup-high", "position": [0, 4.8, 7.0], "look_at": [0, 0.5, 0.6], "fov": 60 }
+    { "name": "task-629-lineup", "position": [0, 1.9, 6.4], "look_at": [0, 0.6, 0.4], "fov": 52 },
+    { "name": "task-629-lineup-high", "position": [0, 4.2, 5.4], "look_at": [0, 0.4, 0.8], "fov": 52 }
   ]
 }

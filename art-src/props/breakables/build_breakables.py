@@ -135,8 +135,8 @@ def rivet_mark(c, scale=1.0):
     for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         o = c + Vector((sx * 0.075 * scale, sy * 0.075 * scale, 0.02 * scale))
         tube(o, o + Vector((0, 0, 0.03 * scale)), 0.022 * scale, "bk_iron", sides=5)
-    box((0.13 * scale, 0.026 * scale, 0.02 * scale), c + Vector((0, 0, 0.032 * scale)), "bk_iron")
-    box((0.026 * scale, 0.13 * scale, 0.02 * scale), c + Vector((0, 0, 0.032 * scale)), "bk_iron")
+    for ang in (math.pi / 4, -math.pi / 4):   # an X, not a plus: a plus reads as a medical cross
+        box((0.15 * scale, 0.026 * scale, 0.02 * scale), c + Vector((0, 0, 0.032 * scale)), "bk_iron", rot=(0, 0, ang))
 
 
 def rivet_mark_flat(c, scale=1.0):
@@ -146,8 +146,8 @@ def rivet_mark_flat(c, scale=1.0):
     for sx, sz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         o = c + Vector((sx * 0.075 * scale, 0.02 * scale, sz * 0.075 * scale))
         tube(o, o + Vector((0, 0.03 * scale, 0)), 0.022 * scale, "bk_iron", sides=5)
-    box((0.13 * scale, 0.02 * scale, 0.026 * scale), c + Vector((0, 0.032 * scale, 0)), "bk_iron")
-    box((0.026 * scale, 0.02 * scale, 0.13 * scale), c + Vector((0, 0.032 * scale, 0)), "bk_iron")
+    for ang in (math.pi / 4, -math.pi / 4):
+        box((0.15 * scale, 0.02 * scale, 0.026 * scale), c + Vector((0, 0.032 * scale, 0)), "bk_iron", rot=(0, ang, 0))
 
 
 def ring_tyre(c, R, r, mat, rot_x=0.0, segs=9):

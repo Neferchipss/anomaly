@@ -18,9 +18,9 @@ func _ready() -> void:
 			p.kind = KINDS[i]
 			p.broken = row == 1
 			var y := lamp_height if KINDS[i] == "lamp" else 0.0
-			p.position = origin + Vector3(x, y, 1.6 if row == 1 else -0.8)
+			p.position = origin + Vector3(x + (0.5 if row == 1 else 0.0), y, 1.5 if row == 1 else -0.6)
 			add_child(p)
 	var mark: Node3D = PROP.new()
 	mark.kind = "rivet_mark"
-	mark.position = origin + Vector3(0, 0.9, 3.4)
+	mark.position = origin + Vector3(0, 0.45, 3.0)
 	add_child(mark)
