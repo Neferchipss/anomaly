@@ -900,3 +900,21 @@ extends Resource
 @export_range(1.0, 40.0, 0.5) var brute_audio_unit_size_m: float = 14.0
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
+
+@export_group("Herald Audio", "herald_audio_")
+## Level (dB) of the stilt-hiss + feedback-hum presence loop (#474).
+@export_range(-40.0, 6.0, 0.5) var herald_audio_presence_db: float = -4.0
+## Level (dB) of the cable snap (attach, removed, burst).
+@export_range(-24.0, 6.0, 0.5) var herald_audio_cable_db: float = -1.0
+## Level (dB) of the rising feedback howl during the blast tell.
+@export_range(-24.0, 6.0, 0.5) var herald_audio_tell_db: float = 0.0
+## Level (dB) of the horn blast.
+@export_range(-24.0, 6.0, 0.5) var herald_audio_blast_db: float = 3.0
+## Level (dB) of the blown-speaker shriek when the crown breaks.
+@export_range(-24.0, 6.0, 0.5) var herald_audio_crown_db: float = 3.0
+## Fixed per-Herald pitch spread (+/- fraction).
+@export_range(0.0, 0.2, 0.005) var herald_audio_pitch_spread: float = 0.03
+## Distance (m) at which a Herald sound plays at its own level.
+@export_range(1.0, 40.0, 0.5) var herald_audio_unit_size_m: float = 14.0
+## Distance (m) past which the Herald is not heard.
+@export_range(10.0, 120.0, 1.0) var herald_audio_max_distance_m: float = 70.0
