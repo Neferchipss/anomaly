@@ -50,3 +50,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Jackal Pouncer model (slim sibling, two back pressure bottles) | [jackal-pouncer-model](jackal-pouncer-model.md) | our Claw sheet + D-001 parts swap, scuba cylinders, greyhound, Borderlands 2 | #377 |
 | Exit connector dressing (dead run-off channel) | [level1-exit-connector-art](level1-exit-connector-art.md) | TxDOT siphons, Dust Bowl farms, Half-Life 2 Route Kanal | #371 (Level 1 exit art) |
 | Brute (heavy gunner, breakable drum) | [brute](brute.md) | DOOM Eternal Arachnotron + Mancubus, ULTRAKILL, Gears of War | #375 |
+| Slanted Bazaar set dressing (L3 A1 market street) | [level3-slanted-bazaar-art](level3-slanted-bazaar-art.md) | Kowloon Walled City, Rocinha rooftops, Chernobyl vehicle fields, Varosha, Makoko plank walkways, Half-Life 2 | #408 (Level 3 A1 art) |
