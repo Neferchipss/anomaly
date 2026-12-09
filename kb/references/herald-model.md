@@ -1,7 +1,18 @@
 # Herald model (3.5 m stilt-walking preacher, crown of loudspeaker horns)
-Used by: #443. Behaviour and numbers live in [herald.md](herald.md); this page is only about what the model looks like.
+Used by: #443, replaced by NEFER's approved Higgsfield model in #521 (see the top section). Behaviour and numbers live in [herald.md](herald.md); this page is only about what the model looks like.
 
 D-001 lists the Herald as an AI-made design, so there is no team sculpt: the model is built from the design text (gaunt, piston stilts, stiff bone-white tarpaulin, 4–5 horns) plus the references below. Sources were chosen from their page titles and summaries; no third-party image is stored here and no footage was watched.
+
+## #521: NEFER's approved model (current)
+The #443 procedural model is replaced. `game/art/enemies/herald/herald.glb` is now NEFER's Higgsfield model (Hunyuan3D v3 from his picked concept: gas mask, piston stilts, layered bone-white robe, cables from the hands, fan of loudspeaker horns), unchanged in design, proportions and palette.
+- **Build:** `art-src/enemies/herald/build_herald_higgsfield.py` (+ `split_lib.py`, `parts_rules.py`). Source `higgsfield-herald.glb` is downloaded to `.swarm/src/` (release `art-sources`), not in git. Scaled to 3.5 m, rotated to face +Y, cut at the *loose pieces* (nothing is sliced) into parts, each collapse-decimated with UVs kept so the source normal/ORM maps still fit, textures downsized 4K -> 2K. No re-bake: the UVs are the source's.
+- **Parts (tris):** `body` 8,200, `stilt_l` 1,149, `stilt_r` 1,149, `horn_crown` 4,600 (shown total 15,098, 3.50 m tall, feet at z = 0), `horn_crown_broken` 574 (hidden by default: ragged stumps plus loose shards). No `tarp_*` panels: the robe is part of `body` (they were optional and no code uses them).
+- **Pivots:** `body` and the stilts at the hip (z = 1.50 m, where the legs meet the robe; the old model had 1.85), crown at the horn hub (z = 3.04 m, child of `body`).
+- **Amber:** only `horn_crown` / `horn_crown_broken` use material `herald_horn` (amber-tinted copy of the albedo atlas `herald_horn_albedo.png` + amber `#ffb21f` emission); the viewer's emissive hook keys on that name. The rest is the source's bone, gunmetal and dusty purple.
+- **Proof side by side:** `art-src/enemies/herald/proof_side_by_side.png` (source left, in-game comic shader right). Rebuild by running the script, not by editing the `.blend`.
+- Viewer gotcha: a capture shot with `spawn_scene` adds on top of the scene's own Herald; spawn the broken viewer away from the origin (`task-521.json` uses z = 50).
+
+(Sections below describe the superseded #443 build.)
 
 ## References
 | Reference | Where | What we take |

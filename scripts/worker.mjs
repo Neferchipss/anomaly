@@ -70,7 +70,7 @@ function run(cmd, args, opts = {}) {
   }
 }
 const gh = (args, opts) => run('gh', args, opts);
-const ghJson = (args) => JSON.parse(gh(args) || 'null');
+const ghJson = (args, opts) => JSON.parse(gh(args, opts) || 'null');
 const git = (dir, args, opts) => run('git', ['-C', dir, ...args], opts);
 
 const REPO = arg('repo') || process.env.GITHUB_REPOSITORY || (() => {
@@ -189,6 +189,21 @@ async function claim(issue) {
   if (winner !== ME) {
     gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--remove-label', `agent:${ME}`], { allowFail: true });
     log(`lost #${issue.number} to ${winner}`);
+    // the "winner" may have backed off too (#522): if nobody holds the task a moment later, put it back
+    await sleep(2000 + Math.random() * 4000);
+    const after = labelsOf(ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels'], { allowFail: true }) || {});
+    if (after.includes('status:claimed') && !after.some((l) => l.startsWith('agent:'))) {
+      gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--remove-label', 'status:claimed', '--add-label', 'status:ready'], { allowFail: true });
+      const url = gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body', `Claim race: reset to ready\n\n${SIGN}`], { allowFail: true });
+      // both losers can get here at once: the later comment is deleted, so one remains
+      const id = Number(/issuecomment-(\d+)/.exec(url || '')?.[1]);
+      const comments = id ? ghJson(['api', `repos/${REPO}/issues/${issue.number}/comments`, '--paginate'], { allowFail: true }) || [] : [];
+      const mine = comments.find((c) => c.id === id);
+      if (mine && comments.some((c) => c.id < id && c.body.startsWith('Claim race:') && Date.parse(mine.created_at) - Date.parse(c.created_at) < MIN)) {
+        gh(['api', '-X', 'DELETE', `repos/${REPO}/issues/comments/${id}`], { allowFail: true });
+      }
+      log(`#${issue.number} was left with no owner: reset to ready`);
+    }
     return false;
   }
   return true;
