@@ -17,7 +17,7 @@ const LEVEL_1_SCENE := "res://levels/level1/level_1.tscn"
 ## In `Progress.LEVELS` order. An empty or missing scene shows as "Not built yet".
 const LEVEL_CATALOG: Array[Dictionary] = [
 	{"name": "Abandoned Outskirts", "path": LEVEL_1_SCENE},
-	{"name": "Outpost 1", "path": ""},
+	{"name": "Outpost 1", "path": "res://levels/level2/level_2.tscn"},
 	{"name": "The Street", "path": ""},
 	{"name": "Outpost 2", "path": ""},
 	{"name": "Inside the Factory", "path": ""},
