@@ -16,6 +16,8 @@ var motion_locked: bool = false
 
 var _launch_airborne: bool = false
 var _ground_excess_rate: float = 0.0
+## Feet height at the last physics tick on a floor; NAN until first known. Falling `player_fall_death_depth_m` below it kills.
+var _last_floor_y: float = NAN
 
 @onready var _camera: Camera3D = %Camera
 
@@ -25,6 +27,7 @@ func _ready() -> void:
 	_camera.position.y = Tune.data.player_eye_height_m
 	_camera.fov = Tune.data.player_fov_deg
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Events.player_respawned.connect(func() -> void: _last_floor_y = global_position.y)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -79,6 +82,19 @@ func _physics_process(delta: float) -> void:
 		floor_snap_length = saved_snap
 	if not is_on_floor() and not is_on_ceiling():
 		velocity.y -= half_fall
+	_check_fall_death()
+
+
+## Dies through the normal path once the feet are `player_fall_death_depth_m` below the last floor stood on.
+func _check_fall_death() -> void:
+	if is_on_floor() or is_nan(_last_floor_y):
+		_last_floor_y = global_position.y
+		return
+	var health: Node = get_node_or_null(^"Health")
+	if health == null or health.is_dead:
+		return
+	if _last_floor_y - global_position.y > Tune.data.player_fall_death_depth_m:
+		health.apply_damage(health.health, null)
 
 
 ## Contract `player-motion`: sets player velocity directly; pointing upward lifts off the floor this frame.
