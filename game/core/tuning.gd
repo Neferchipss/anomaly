@@ -821,3 +821,19 @@ extends Resource
 @export_range(1.0, 30.0, 0.5) var scrap_kite_audio_unit_size_m: float = 8.0
 ## Distance (m) past which a Kite is not heard (it flies 6-12 m up, so this is generous).
 @export_range(5.0, 120.0, 1.0) var scrap_kite_audio_max_distance_m: float = 60.0
+
+@export_group("Brute Audio", "brute_audio_")
+## Level (dB) of the heavy presence loop (diesel idle, hydraulics, drum rattle): the Brute's bed (#413).
+@export_range(-40.0, 6.0, 0.5) var brute_audio_presence_db: float = -4.0
+## Level (dB) of the gatling's roaring fire loop.
+@export_range(-24.0, 6.0, 0.5) var brute_audio_fire_db: float = 0.0
+## Level (dB) of the gatling wind-down after the sweep.
+@export_range(-24.0, 6.0, 0.5) var brute_audio_winddown_db: float = -2.0
+## Level (dB) of the feed-drum shatter: the loudest Brute sound.
+@export_range(-24.0, 6.0, 0.5) var brute_audio_shatter_db: float = 3.0
+## Fixed per-Brute pitch spread (+/- fraction), so two Brutes don't beat in unison.
+@export_range(0.0, 0.2, 0.005) var brute_audio_pitch_spread: float = 0.05
+## Distance (m) at which a Brute sound plays at its own level: large, it is a heavy source.
+@export_range(1.0, 40.0, 0.5) var brute_audio_unit_size_m: float = 14.0
+## Distance (m) past which the Brute is not heard.
+@export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0

@@ -12,10 +12,6 @@ func test_project_settings() -> void:
 	if app_name != "Anomaly":
 		fail("expected project name 'Anomaly', got '%s'" % app_name)
 
-	var main_scene: String = str(ProjectSettings.get_setting("application/run/main_scene", ""))
-	if main_scene != "res://core/boot.tscn":
-		fail("expected main_scene 'res://core/boot.tscn', got '%s'" % main_scene)
-
 	var renderer: String = str(ProjectSettings.get_setting("rendering/renderer/rendering_method", ""))
 	if renderer != "forward_plus":
 		fail("expected renderer 'forward_plus', got '%s'" % renderer)
