@@ -26,7 +26,7 @@ func test_assembled_level_has_single_player_sun_and_hud() -> void:
 	if _count_type(scene, "DirectionalLight3D") != 1:
 		fail("expected one DirectionalLight3D, got %d" % _count_type(scene, "DirectionalLight3D"))
 	for child_name: String in ["Ridge", "A1DryCistern", "Culvert", "A2WindmillBasin", "ExitConnector", "LevelExit",
-			"TraversalAmbience", "DeathScreen", "HUD", "Player", "PlayerSpawn"]:
+			"TraversalAmbience", "DeathScreen", "LevelClearScreen", "HUD", "Player", "PlayerSpawn"]:
 		if scene.get_node_or_null(child_name) == null:
 			fail("missing %s" % child_name)
 	var player: Node3D = scene.get_node("Player") as Node3D
