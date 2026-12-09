@@ -240,6 +240,8 @@ Master **guitar** stem only. *Differs:* tight palm-muted riffs on the low A that
 
 ### 5. `wave3`: the climax
 Master stems **piano + other**. *Differs:* cold brass-like synth stabs and snare rolls; the "full yard at once" layer.
+This arena has 4 waves: there is no separate `wave4` file (the layer set has `wave3` for "wave 3 and later", as in L1–L3), so waves 3 and 4 both play `wave3`; wave 4 is carried by the arena's own enemy pressure and Rage.
+
 
 ### 6. `rage` (complete mix)
 *Cover* of the chosen master, whole mix. *Differs:* the march turns into a stampede: blast-beat drums and a screaming lead, still at 180 BPM.
@@ -293,6 +295,8 @@ Master **guitar** stem only. *Differs:* the heaviest riffs yet: slow, wide drop-
 
 ### 5. `wave3`: the climax
 Master stems **piano + other**. *Differs:* grinding synth, steel clang and metal percussion; the "machine at full power" layer.
+This arena has 4 waves: there is no separate `wave4` file (waves 3 and 4 both play `wave3`), same as `arena_l4`.
+
 
 ### 6. `rage` (complete mix)
 *Cover* of the chosen master, whole mix. *Differs:* a siren lead and blast beats over the half-time chugs; the fastest, heaviest file in the game short of the boss.
