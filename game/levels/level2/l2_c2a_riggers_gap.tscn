@@ -1,0 +1,312 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
+[ext_resource type="Script" path="res://levels/level2/l2_c2a_riggers_gap.gd" id="2_script"]
+
+[sub_resource type="StandardMaterial3D" id="m_rust"]
+albedo_color = Color(0.45, 0.27, 0.17, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="m_tin"]
+albedo_color = Color(0.55, 0.5, 0.44, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="m_dark"]
+albedo_color = Color(0.16, 0.15, 0.16, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="m_ground"]
+albedo_color = Color(0.5, 0.4, 0.3, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="m_cable"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="m_chalk"]
+albedo_color = Color(0.85, 0.8, 0.7, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="m_girder"]
+albedo_color = Color(0.33, 0.22, 0.15, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="m_warm"]
+albedo_color = Color(1.0, 0.94, 0.82, 1)
+roughness = 0.92
+emission_enabled = true
+emission = Color(1, 0.94, 0.82, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="m_wreck"]
+albedo_color = Color(0.23, 0.13, 0.11, 1)
+roughness = 0.92
+disable_fog = true
+
+[sub_resource type="SphereShape3D" id="shape_pickup"]
+radius = 1.6
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.30, 0.42, 0.46, 1)
+sky_horizon_color = Color(0.85, 0.52, 0.32, 1)
+ground_horizon_color = Color(0.55, 0.45, 0.36, 1)
+ground_bottom_color = Color(0.4, 0.33, 0.27, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.72, 0.62, 1)
+ambient_light_energy = 0.6
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.78, 0.55, 0.42, 1)
+fog_density = 0.2
+fog_depth_begin = 50.0
+fog_depth_end = 220.0
+
+[node name="L2C2ARiggersGap" type="Node3D"]
+script = ExtResource("2_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.86603, 0, -0.5, -0.35355, 0.70711, -0.61237, 0.35355, 0.70711, 0.61237, 20, 40, -80)
+light_color = Color(1, 0.9, 0.78, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 220.0
+
+[node name="Start" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="End" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -194)
+
+[node name="PathWaypoints" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="W01_YardRun" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+
+[node name="W02_ScrapBend" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -52)
+
+[node name="W03_RiggerPerch" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, -72)
+
+[node name="W04_TakeoffLip" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -108)
+
+[node name="W05_Landing" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -156)
+
+[node name="W06_ExitRun" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -178)
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floors" type="Node3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="StartYard" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -55)
+use_collision = true
+size = Vector3(30, 1, 118)
+material = SubResource("m_ground")
+
+[node name="TakeoffLip" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -110)
+use_collision = true
+size = Vector3(30, 1, 8)
+material = SubResource("m_tin")
+
+[node name="PerchDeck" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.25, -72)
+use_collision = true
+size = Vector3(10, 0.5, 9)
+material = SubResource("m_rust")
+
+[node name="TrenchFloor" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11.5, -131)
+use_collision = true
+size = Vector3(30, 1, 34)
+material = SubResource("m_dark")
+
+[node name="MissRamp" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 0.95144, -0.30782, 0, 0.30782, 0.95144, 7, -5.82, -131)
+use_collision = true
+size = Vector3(10, 0.6, 35.73513677041127)
+material = SubResource("m_ground")
+
+[node name="TrenchWallNear" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, -114.25)
+use_collision = true
+size = Vector3(30, 12, 0.5)
+material = SubResource("m_rust")
+
+[node name="TrenchWallFarWest" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -6, -147.75)
+use_collision = true
+size = Vector3(17, 12, 0.5)
+material = SubResource("m_rust")
+
+[node name="TrenchWallFarEast" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, -6, -147.75)
+use_collision = true
+size = Vector3(3, 12, 0.5)
+material = SubResource("m_rust")
+
+[node name="Landing" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -172.5)
+use_collision = true
+size = Vector3(30, 1, 49)
+material = SubResource("m_tin")
+
+[node name="Walls" type="Node3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="WallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 2, -96)
+use_collision = true
+size = Vector3(1, 36, 208)
+material = SubResource("m_rust")
+
+[node name="WallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 2, -96)
+use_collision = true
+size = Vector3(1, 36, 208)
+material = SubResource("m_rust")
+
+[node name="WallBack" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4.5)
+use_collision = true
+size = Vector3(32, 36, 1)
+material = SubResource("m_rust")
+
+[node name="WallExit" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -197.5)
+use_collision = true
+size = Vector3(32, 36, 1)
+material = SubResource("m_rust")
+
+[node name="Story" type="Node3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="FallenRigger" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, -6, 0.8, -73)
+size = Vector3(1.8, 0.4, 0.7)
+material = SubResource("m_chalk")
+
+[node name="RiggerScaffold" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(0.97815, 0.20791, 0, -0.20791, 0.97815, 0, 0, 0, 1, -10.5, 3, -75)
+size = Vector3(0.4, 5, 0.4)
+material = SubResource("m_girder")
+
+[node name="RiggerSpool" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.2, -69.5)
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("m_dark")
+
+[node name="WarningTally" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3, -40)
+size = Vector3(0.2, 3, 6)
+material = SubResource("m_chalk")
+
+[node name="Pylon1" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -130)
+size = Vector3(1.2, 16, 1.2)
+material = SubResource("m_girder")
+
+[node name="Pylon2" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -148)
+size = Vector3(1.2, 14, 1.2)
+material = SubResource("m_girder")
+
+[node name="DeadCable0" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 13, -62)
+size = Vector3(0.25, 0.25, 16)
+material = SubResource("m_cable")
+
+[node name="DeadCable1" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 12, -74)
+size = Vector3(0.25, 0.25, 16)
+material = SubResource("m_cable")
+
+[node name="DeadCable2" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 11, -86)
+size = Vector3(0.25, 0.25, 16)
+material = SubResource("m_cable")
+
+[node name="DeadCable3" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 10, -98)
+size = Vector3(0.25, 0.25, 16)
+material = SubResource("m_cable")
+
+[node name="TetherCable" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 0.95106, -0.30902, 0, 0.30902, 0.95106, 6, 24, -150)
+size = Vector3(0.6, 0.6, 140)
+material = SubResource("m_cable")
+
+[node name="ExitFrame" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -197.2)
+size = Vector3(5, 7, 0.3)
+material = SubResource("m_warm")
+
+[node name="Backdrop" type="Node3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="WreckSilhouette" type="Node3D" parent="Geometry/Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -420)
+
+[node name="Hull" type="CSGBox3D" parent="Geometry/Backdrop/WreckSilhouette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 48, 0)
+size = Vector3(96.0, 96.0, 32.0)
+material = SubResource("m_wreck")
+
+[node name="Rib" type="CSGBox3D" parent="Geometry/Backdrop/WreckSilhouette"]
+transform = Transform3D(0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 0, 0, 1, -35.2, 64, 0)
+size = Vector3(12.8, 128.0, 22.400000000000002)
+material = SubResource("m_wreck")
+
+[node name="Spine" type="CSGBox3D" parent="Geometry/Backdrop/WreckSilhouette"]
+transform = Transform3D(0.99452, -0.10453, 0, 0.10453, 0.99452, 0, 0, 0, 1, 28.8, 60.8, 0)
+size = Vector3(9.600000000000001, 121.60000000000001, 19.200000000000003)
+material = SubResource("m_wreck")
+
+[node name="GrapplePickup" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.9, -72)
+
+[node name="Shape" type="CollisionShape3D" parent="GrapplePickup"]
+shape = SubResource("shape_pickup")
+
+[node name="PickupSpool" type="CSGBox3D" parent="GrapplePickup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(0.5, 0.5, 0.9)
+material = SubResource("m_chalk")
+
+[node name="PickupWarm" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, -72)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 1.2
+omni_range = 8
+
+[node name="ExitWarm" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -192)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2.0
+omni_range = 14
+
+[node name="GrapplePoints" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Hook1" parent="GrapplePoints" instance=ExtResource("1_grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -130)
+
+[node name="Hook2" parent="GrapplePoints" instance=ExtResource("1_grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -148)
+
