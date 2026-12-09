@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Compositor" path="res://shaders/comic/comic_compositor.tres" id="1_comp"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.56, 0.58, 0.6, 1)
+
+[sub_resource type="PlaneMesh" id="floor_mesh"]
+size = Vector2(160, 160)
+
+[sub_resource type="StandardMaterial3D" id="floor_mat"]
+albedo_color = Color(0.46, 0.47, 0.48, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="wall_mesh"]
+
+[node name="CoreStage" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+compositor = ExtResource("1_comp")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.66, 2.62, 0)
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 1.12
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("floor_mesh")
+surface_material_override/0 = SubResource("floor_mat")
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+transform = Transform3D(80, 0, 0, 0, 30, 0, 0, 0, 1, 0, 15, 22)
+mesh = SubResource("wall_mesh")
+surface_material_override/0 = SubResource("floor_mat")
