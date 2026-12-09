@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## Every gameplay number comes from `Tune.data` (contract `tuning`), every input from contract `input-actions`.
 ## Contract `player-motion`: abilities live under `Player/Abilities`, call `launch()`, or set `motion_locked`.
 
+const ProgressScript := preload("res://player/progress.gd")
+
 ## False while dead: no moving, looking or jumping.
 var input_enabled: bool = true
 ## True while an ability (e.g. grapple or dash) owns motion: skips normal WASD, jump, gravity and
@@ -19,6 +21,7 @@ var _ground_excess_rate: float = 0.0
 
 
 func _ready() -> void:
+	ProgressScript.shared()  # listens for level_completed from here on
 	_camera.position.y = Tune.data.player_eye_height_m
 	_camera.fov = Tune.data.player_fov_deg
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

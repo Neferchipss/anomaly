@@ -11,7 +11,7 @@
 //   node scripts/agent-tools.mjs test         run the headless Godot tests
 //   node scripts/agent-tools.mjs capture      render proof shots (and optional clips) from game/tools/shots/task-<n>.json, upload them, print the URLs
 //   node scripts/agent-tools.mjs clip         render animated proof clip(s) from game/tools/shots/clip-<n>.json or task-<n>.json, encode GIF/MP4, upload, print embed
-//   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "file": "...blend", "script": "...py" }
+//   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "file": "...blend", "script": "...py" } (not on PATH? BLENDER_BIN, else newest Program Files install)
 //   node scripts/agent-tools.mjs botrun       run headless bot balance runs: botrun <scene> [--runs N] (or .swarm/botrun.json)
 //   node scripts/agent-tools.mjs submit       checkpoint + open/update the PR from .swarm/pr.md + set status:review
 //   node scripts/agent-tools.mjs block        set status:blocked with the reason in .swarm/blocked.md
@@ -20,15 +20,26 @@ import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } fr
 import { execFileSync, spawnSync } from 'node:child_process';
 import { dirname, join, delimiter } from 'node:path';
 
-// Godot not on PATH (e.g. a worker restarted from a plain shell)? Add GODOT_BIN's folder or C:\Tools\Godot (#300).
-if (spawnSync('godot', ['--version'], { stdio: 'ignore' }).status !== 0) {
-  const bin = process.env.GODOT_BIN || '';
-  const dir = bin ? (/\.exe$/i.test(bin) ? dirname(bin) : bin) : 'C:\\Tools\\Godot';
-  if (existsSync(dir)) {
+// Tool not on PATH (e.g. a worker restarted from a plain shell)? Add <TOOL>_BIN's folder or the usual install folder.
+function addToPathIfMissing(tool, envBin, fallbackDir) {
+  if (spawnSync(tool, ['--version'], { stdio: 'ignore' }).status === 0) return;
+  const bin = process.env[envBin] || '';
+  const dir = bin ? (/\.exe$/i.test(bin) ? dirname(bin) : bin) : fallbackDir();
+  if (dir && existsSync(dir)) {
     const key = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
     process.env[key] = `${dir}${delimiter}${process.env[key] || ''}`;
   }
 }
+function newestBlenderDir() {
+  const root = 'C:\\Program Files\\Blender Foundation';
+  if (!existsSync(root)) return '';
+  const newest = readdirSync(root)
+    .filter((n) => n.startsWith('Blender ') && existsSync(join(root, n, 'blender.exe')))
+    .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))[0];
+  return newest ? join(root, newest) : '';
+}
+addToPathIfMissing('godot', 'GODOT_BIN', () => 'C:\\Tools\\Godot'); // #300
+addToPathIfMissing('blender', 'BLENDER_BIN', newestBlenderDir); // #324
 
 const cwd = process.cwd();
 const sw = (f) => join(cwd, '.swarm', f);
