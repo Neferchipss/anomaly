@@ -50,6 +50,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Scrap Kite voice & foley | [scrap-kite-audio](scrap-kite-audio.md) | ULTRAKILL Drone/Virtue, Left 4 Dead, ratchet/winch mechanics, stick-slip friction | #398 (`ScrapKiteAudio`) |
 | Jackal Pouncer voice (hiss, crouch whistle, leap, bottle burst) | [jackal-pouncer-audio](jackal-pouncer-audio.md) | Left 4 Dead Hunter, ULTRAKILL Filth & Cerberus, pressure-vessel failure (patent) | #383 (`JackalPouncerAudio`) |
 | Jackal Pouncer model (slim sibling, two back pressure bottles) | [jackal-pouncer-model](jackal-pouncer-model.md) | our Claw sheet + D-001 parts swap, scuba cylinders, greyhound, Borderlands 2 | #377 |
+| Herald model (stilt-walking preacher, loudspeaker-horn crown) | [herald-model](herald-model.md) | stilt walkers, horn loudspeakers, tarpaulin, Halo Chieftain headgear, our Herald design | #443 |
 | Exit connector dressing (dead run-off channel) | [level1-exit-connector-art](level1-exit-connector-art.md) | TxDOT siphons, Dust Bowl farms, Half-Life 2 Route Kanal | #371 (Level 1 exit art) |
 | Brute (heavy gunner, breakable drum) | [brute](brute.md) | DOOM Eternal Arachnotron + Mancubus, ULTRAKILL, Gears of War | #375 |
 | Slanted Bazaar set dressing (L3 A1 market street) | [level3-slanted-bazaar-art](level3-slanted-bazaar-art.md) | Kowloon Walled City, Rocinha rooftops, Chernobyl vehicle fields, Varosha, Makoko plank walkways, Half-Life 2 | #408 (Level 3 A1 art) |
