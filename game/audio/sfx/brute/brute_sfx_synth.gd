@@ -6,8 +6,17 @@ extends RefCounted
 
 const SAMPLE_RATE := 22050
 
-const CUES: Array[StringName] = [&"presence", &"fire", &"winddown", &"shatter"]
-const LOOPS: Array[StringName] = [&"presence", &"fire"]
+const CUES: Array[StringName] = [
+	&"presence", &"fire", &"winddown", &"shatter",
+	&"stomp_tell", &"stomp_land", &"charge_windup", &"charge_run", &"wall_hit", &"tank_blast",
+]
+const LOOPS: Array[StringName] = [&"presence", &"fire", &"charge_run"]
+
+## Length the stomp tell is built at (`brute_stomp_tell_s`); `BruteAudio` stretches it to the real tell.
+const STOMP_TELL_S := 0.8
+const CHARGE_WINDUP_S := 0.6
+const CHARGE_RUN_LENGTH_S := 1.0
+const CHARGE_STRIDE_HZ := 3.0
 
 static var _cache: Dictionary = {}
 
@@ -42,6 +51,18 @@ static func build(cue: StringName) -> AudioStreamWAV:
 			return _winddown(rng)
 		&"shatter":
 			return _shatter(rng)
+		&"stomp_tell":
+			return _stomp_tell(rng)
+		&"stomp_land":
+			return _stomp_land(rng)
+		&"charge_windup":
+			return _charge_windup(rng)
+		&"charge_run":
+			return _charge_run(rng)
+		&"wall_hit":
+			return _wall_hit(rng)
+		&"tank_blast":
+			return _tank_blast(rng)
 	return null
 
 
@@ -192,6 +213,163 @@ static func _shatter(rng: RandomNumberGenerator) -> AudioStreamWAV:
 		s += spray.step(noise) * 2.0 * clampf(t / 0.05, 0.0, 1.0) * exp(-t / 0.28)
 		s += _clank(t - 1.12, 760.0) * 0.45 + _clank(t - 1.31, 1130.0) * 0.30 + _clank(t - 1.46, 620.0) * 0.22
 		out[i] = tanh(s * 0.9)
+	return _finish(out, 0.94, true)
+
+
+## Stomp tell: a hydraulic leg winding up. A strained saw groan FALLS 190 -> 55 Hz (the gatling whine
+## climbs), over a slowing ratchet of pistons and a pressurised hiss that swells, then a cut-off held
+## breath right before the landing. Low and noisy, so it never reads as the whine.
+static func _stomp_tell(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	var out := _buffer(STOMP_TELL_S)
+	var strain := _Resonator.new(520.0, 0.985)
+	var hiss := _Resonator.new(2600.0, 0.95)
+	var phase: float = 0.0
+	var next_click: float = 0.0
+	var click_t: float = 99.0
+	var click := _Resonator.new(1400.0, 0.97)
+	for i: int in out.size():
+		var t: float = float(i) / SAMPLE_RATE
+		var x: float = t / STOMP_TELL_S
+		var noise: float = rng.randf_range(-1.0, 1.0)
+		phase += TAU * lerpf(190.0, 55.0, pow(x, 0.7)) / SAMPLE_RATE
+		var saw: float = fposmod(phase / TAU, 1.0) * 2.0 - 1.0
+		var env: float = minf(x * 8.0, 1.0) * (0.55 + 0.45 * x)
+		var s: float = (saw * 0.45 + sin(phase) * 0.5) * env
+		s += strain.step(noise) * 3.0 * (0.3 + x) * (0.6 + 0.4 * sin(TAU * lerpf(7.0, 3.0, x) * t))
+		s += hiss.step(noise) * 2.5 * pow(x, 1.5)
+		if t >= next_click:
+			next_click = t + lerpf(0.045, 0.16, x)
+			click_t = 0.0
+		if click_t < 0.05:
+			s += click.step(noise) * 6.0 * exp(-click_t / 0.012) * 0.8
+		click_t += 1.0 / SAMPLE_RATE
+		out[i] = tanh(s * 1.4)
+	return _finish(out, 0.9, true)
+
+
+## Stomp landing: a sub thud (90 -> 28 Hz), a hard crack on top, a rattle of debris and a short
+## metal ring of the plating shaking.
+static func _stomp_land(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	var out := _buffer(0.9)
+	var crack := _Resonator.new(2400.0, 0.94)
+	var slab := _Resonator.new(210.0, 0.99)
+	var grit := _Resonator.new(4200.0, 0.95)
+	var boom: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / SAMPLE_RATE
+		var noise: float = rng.randf_range(-1.0, 1.0)
+		boom += TAU * lerpf(90.0, 28.0, minf(t / 0.3, 1.0)) / SAMPLE_RATE
+		var s: float = sin(boom) * exp(-t / 0.2) * 1.8 * minf(t / 0.002, 1.0)
+		s += crack.step(noise) * 10.0 * exp(-t / 0.012) + noise * exp(-t / 0.004) * 0.9
+		s += slab.step(noise) * 4.0 * exp(-t / 0.08)
+		s += grit.step(noise) * 3.0 * exp(-t / 0.15) * clampf((t - 0.03) / 0.03, 0.0, 1.0)
+		s += _clank(t - 0.07, 330.0) * 0.5 + _clank(t - 0.22, 470.0) * 0.25
+		out[i] = tanh(s * 0.9)
+	return _finish(out, 0.94, true)
+
+
+## Charge wind-up: the diesel is gunned (pulse rate and pitch climb 12 -> 34 Hz, 45 -> 95 Hz) while
+## a hoof drags and scrapes the deck, ending on a roar that hands over to the run loop.
+static func _charge_windup(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	var out := _buffer(CHARGE_WINDUP_S)
+	var rasp := _Resonator.new(700.0, 0.98)
+	var scrape := _Resonator.new(3000.0, 0.96)
+	var phase: float = 0.0
+	var pulse_phase: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / SAMPLE_RATE
+		var x: float = t / CHARGE_WINDUP_S
+		var noise: float = rng.randf_range(-1.0, 1.0)
+		phase += TAU * lerpf(45.0, 95.0, x * x) / SAMPLE_RATE
+		pulse_phase += lerpf(12.0, 34.0, x) / SAMPLE_RATE
+		var pulse: float = pow(1.0 - fposmod(pulse_phase, 1.0), 3.0)
+		var s: float = (sin(phase) * 0.5 + sin(phase * 2.0) * 0.25) * (0.5 + 0.5 * pulse)
+		s += rasp.step(noise) * 4.0 * (0.2 + 0.8 * x) * (0.4 + 0.6 * pulse)
+		# hoof drag: three scrapes, each a burst of grit
+		for k: int in 3:
+			var dt: float = t - (0.04 + 0.19 * k)
+			if dt >= 0.0 and dt < 0.14:
+				s += scrape.step(noise) * 3.0 * exp(-dt / 0.05)
+		out[i] = tanh(s * 1.5 * minf(t / 0.02, 1.0))
+	return _finish(out, 0.9, true)
+
+
+## Charge run loop: a roaring diesel (high chug on a 60 Hz drone) under grinding hooves, a heavy
+## footfall thud at 3 Hz and scraping metal. Every periodic part fits the 1 s loop exactly.
+static func _charge_run(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	var n: int = int(CHARGE_RUN_LENGTH_S * SAMPLE_RATE)
+	var blend: int = int(LOOP_BLEND_S * SAMPLE_RATE)
+	var out := PackedFloat32Array()
+	out.resize(n + blend)
+	var rasp := _Resonator.new(850.0, 0.98)
+	var grind := _Resonator.new(2300.0, 0.97)
+	var steps: int = int(CHARGE_STRIDE_HZ * CHARGE_RUN_LENGTH_S)
+	var amps: Array[float] = []
+	for k: int in steps:
+		amps.append(rng.randf_range(0.8, 1.0))
+	for i: int in out.size():
+		var t: float = float(i) / SAMPLE_RATE
+		var tw: float = fposmod(t, CHARGE_RUN_LENGTH_S)
+		var noise: float = rng.randf_range(-1.0, 1.0)
+		var s: float = sin(TAU * 60.0 * tw) * 0.4 + sin(TAU * 120.0 * tw) * 0.25 + sin(TAU * 180.0 * tw) * 0.12
+		var chug: float = pow(maxf(0.0, sin(TAU * 24.0 * tw)), 2.0)
+		s *= 0.6 + 0.6 * chug
+		s += rasp.step(noise) * 3.0 * (0.4 + 0.6 * chug)
+		var beat: float = tw * CHARGE_STRIDE_HZ
+		var ph: float = fposmod(beat, 1.0) / CHARGE_STRIDE_HZ
+		var k: int = int(beat) % steps
+		s += (sin(TAU * lerpf(95.0, 40.0, minf(ph / 0.06, 1.0)) * ph) * 1.3 + noise * 0.4) * exp(-ph / 0.05) * amps[k]
+		s += grind.step(noise) * 2.5 * (0.3 + 0.7 * exp(-ph / 0.12))
+		out[i] = tanh(s * 1.3)
+	return _finish(_loop_from(out, n, blend), 0.92, false)
+
+
+## Charge ends against a wall: a huge metal crunch. Body slam thud, a screech of tearing plate,
+## a shower of bent-metal clanks and a long groan as the plating settles.
+static func _wall_hit(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	var out := _buffer(1.5)
+	var crack := _Resonator.new(2800.0, 0.93)
+	var crunch := _Resonator.new(1200.0, 0.975)
+	var tear := _Resonator.new(4800.0, 0.96)
+	var boom: float = 0.0
+	var groan: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / SAMPLE_RATE
+		var noise: float = rng.randf_range(-1.0, 1.0)
+		boom += TAU * lerpf(80.0, 30.0, minf(t / 0.25, 1.0)) / SAMPLE_RATE
+		var s: float = sin(boom) * exp(-t / 0.18) * 1.6 * minf(t / 0.002, 1.0)
+		s += crack.step(noise) * 9.0 * exp(-t / 0.015) + noise * exp(-t / 0.005)
+		s += crunch.step(noise) * 6.0 * exp(-t / 0.14) * (0.6 + 0.4 * sin(TAU * 31.0 * t))
+		s += tear.step(noise) * 3.5 * exp(-t / 0.25) * clampf(t / 0.02, 0.0, 1.0)
+		groan += TAU * lerpf(210.0, 120.0, minf(t / 1.2, 1.0)) / SAMPLE_RATE
+		s += sin(groan) * 0.25 * exp(-t / 0.5) * clampf((t - 0.08) / 0.1, 0.0, 1.0)
+		s += _clank(t - 0.10, 640.0) * 0.5 + _clank(t - 0.19, 910.0) * 0.4 \
+			+ _clank(t - 0.33, 520.0) * 0.3 + _clank(t - 0.52, 1300.0) * 0.22
+		out[i] = tanh(s * 0.9)
+	return _finish(out, 0.94, true)
+
+
+## The rear tank goes: an instant pressure crack, a huge sub boom, a long roaring gas blast that
+## falls in pitch and a burning flutter and scatter of tank shards at the tail.
+static func _tank_blast(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	var out := _buffer(2.0)
+	var crack := _Resonator.new(2000.0, 0.94)
+	var roar := _Resonator.new(520.0, 0.985)
+	var roar_hi := _Resonator.new(1900.0, 0.97)
+	var hiss := _Resonator.new(5200.0, 0.95)
+	var boom: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / SAMPLE_RATE
+		var noise: float = rng.randf_range(-1.0, 1.0)
+		boom += TAU * lerpf(70.0, 24.0, minf(t / 0.5, 1.0)) / SAMPLE_RATE
+		var s: float = sin(boom) * exp(-t / 0.35) * 2.0 * minf(t / 0.002, 1.0)
+		s += crack.step(noise) * 11.0 * exp(-t / 0.02) + noise * exp(-t / 0.008) * 1.1
+		var gas: float = exp(-t / 0.5) * clampf(t / 0.015, 0.0, 1.0)
+		s += roar.step(noise) * 7.0 * gas + roar_hi.step(noise) * 3.0 * gas * exp(-t / 0.3)
+		s += hiss.step(noise) * 2.0 * exp(-t / 0.7) * clampf(t / 0.05, 0.0, 1.0)
+		s += _clank(t - 0.18, 430.0) * 0.5 + _clank(t - 0.35, 780.0) * 0.4 \
+			+ _clank(t - 0.62, 560.0) * 0.3 + _clank(t - 0.95, 1050.0) * 0.2
+		out[i] = tanh(s * 0.85)
 	return _finish(out, 0.94, true)
 
 
