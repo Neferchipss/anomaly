@@ -41,9 +41,11 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 - `input-actions`: 22 actions in `game/project.godot` (`move_*`, `look_*`, `jump`, `fire`, `reload`, `mode_*`, `parry`, `grapple`, `satchel`, `rage`, `dash`, `pause`).
 
 ## Gotchas
+- `Skills` (`game/autoload/skills.gd`, data in `game/core/skill_tree.gd`) saves to `user://skills_headless.cfg` in headless runs, deleted at start. A test that needs its own state sets `save_path` on a fresh instance before adding it to the tree. A new level arena named `l<level>_a<n>_*` pays 1 point automatically; still add it to `SkillTree.ARENA_POINTS`.
 - `export_windows.mjs` (its import step) rewrites many tracked `game/art/**.import` files: `git checkout -- game/art` before committing.
 - Autoloads in `project.godot` ARE loaded on `SceneTree.root` when running `godot --headless --path game --script res://tests/run_all.gd` (verified on Godot 4.6.2).
 - On a fresh checkout without `.godot/global_script_class_cache.cfg` (e.g. CI running `--headless --script`), an autoload script typing a property directly with a custom `class_name` (e.g. `var data: Tuning`) fails to parse. Use `const TuningScript := preload("res://core/tuning.gd")` for the type annotation instead.
 - `game/project.godot` sets `renderer/rendering_method.web="gl_compatibility"` so desktop stays Forward+ while the Web export builds cleanly for GitHub Pages.
 - Gamepad `rage` binds both `JOY_BUTTON_LEFT_STICK` (L3) and `JOY_BUTTON_RIGHT_STICK` (R3) for UI prompt discovery, but Godot's `InputMap` ORs events in an action — M2 gameplay code must require both L3 and R3 held simultaneously when activating Rage from a gamepad.
 - Semi-auto Multi-F modes (`pistol`, `volley`) poll `Input.is_action_just_pressed(&"fire")` while `rifle` polls `Input.is_action_pressed(&"fire")`: scripted/bot input drivers must alternate release/press on semi-auto modes and release all pressed actions on teardown so later headless tests never inherit stuck inputs.
+- A test that spawns its own `Skills` node must mute the real autoload's `Events` handlers (`_set_real_listening` in `game/tests/test_skills.gd`), or every signal and point is counted twice.
