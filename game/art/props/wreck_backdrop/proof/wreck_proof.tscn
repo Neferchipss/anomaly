@@ -1,0 +1,81 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Compositor" path="res://shaders/comic/comic_compositor.tres" id="1_comic"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
+sky_horizon_color = Color(0.851, 0.4039, 0.2627, 1)
+ground_bottom_color = Color(0.7569, 0.6745, 0.5686, 1)
+ground_horizon_color = Color(0.851, 0.4039, 0.2627, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.84, 0.74, 0.66, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.4353, 0.451, 0.4627, 1)
+fog_sky_affect = 0.0
+fog_depth_begin = 40.0
+fog_depth_end = 180.0
+
+[sub_resource type="StandardMaterial3D" id="mat_sand"]
+albedo_color = Color(0.757, 0.675, 0.569, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_scrap"]
+albedo_color = Color(0.584, 0.396, 0.267, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_control"]
+albedo_color = Color(0.278, 0.133, 0.129, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="mesh_ground"]
+material = SubResource("mat_sand")
+size = Vector2(2000, 2000)
+
+[sub_resource type="BoxMesh" id="mesh_unit"]
+material = SubResource("mat_scrap")
+
+[sub_resource type="BoxMesh" id="mesh_control"]
+material = SubResource("mat_control")
+
+[node name="WreckProof" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+compositor = ExtResource("1_comic")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 20, 0)
+light_color = Color(1, 0.92, 0.82, 1)
+light_energy = 1.25
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh_ground")
+
+[node name="ShackLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(7, 0, 0, 0, 5, 0, 0, 0, 5, -17, 2.5, -26)
+mesh = SubResource("mesh_unit")
+
+[node name="PoleLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 12, 0, 0, 0, 0.5, -6, 6, -30)
+mesh = SubResource("mesh_unit")
+
+[node name="CoverRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(5, 0, 0, 0, 2.2, 0, 0, 0, 2, 12, 1.1, -22)
+mesh = SubResource("mesh_unit")
+
+[node name="Control150m" type="MeshInstance3D" parent="."]
+transform = Transform3D(7, 0, 0, 0, 30, 0, 0, 0, 7, 48, 15, -150)
+mesh = SubResource("mesh_control")
+
+[node name="Control400m" type="MeshInstance3D" parent="."]
+transform = Transform3D(20, 0, 0, 0, 90, 0, 0, 0, 20, -175, 45, -400)
+mesh = SubResource("mesh_control")

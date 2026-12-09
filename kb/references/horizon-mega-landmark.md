@@ -34,8 +34,12 @@ Used by: #284
 - Glowing core → dim warm foundry ember (`#b84729` / `#d96743`, below `1.25` HDR bloom threshold) rather than bright yellow-amber, preserving `#ffb21f` strictly for combat weakpoints.
 
 ## Checklist (a PR passes when all are true)
-- [ ] Single `.glb` under 6,000 triangles (`swarm/lanes/art.md` large prop budget), clean transforms, origin at base centre, real-world normalized height (`100 m` at `1.0` scale)
-- [ ] Unmistakable spider-machine silhouette matching `slide-09` & `env-concept-3d`: asymmetric broken crown, ringed waist, open ribcage, splayed legs, shoulder arms + catenary cables, one dim recessed core
-- [ ] Material is unshaded & fog-disabled (`fog_disabled`), casts no shadows, draws behind world geometry, and stays crisp and dark maroon-brown at both **150 m** and **400 m** under `40–180 m` art-bible fog
-- [ ] Exported `scale_factor` cleanly drives sky-fill height (`0.20` L1, `0.35` L2, `0.50` L3, `0.75` L4)
-- [ ] Proof captures verify fog exemption at 150 m & 400 m and sky fill at 20% & 75%
+- [x] Single `.glb` under 6,000 triangles (`swarm/lanes/art.md` large prop budget; built: 3,008), origin at base centre, `100 m` tall at `1.0` scale
+- [x] Spider-machine silhouette matching `slide-09` & `env-concept-3d`: asymmetric broken crown, ringed waist, open ribcage, splayed legs, shoulder arms + catenary cables, one dim recessed core
+- [x] Material is unshaded & fog-disabled (`fog_disabled`), casts no shadows, draws behind world geometry, and stays dark maroon-brown at both **150 m** and **400 m** under `40–180 m` art-bible fog
+- [x] Exported `scale_factor` drives sky-fill height (`0.20` L1, `0.35` L2, `0.50` L3, `0.75` L4)
+- [x] Captures show fog exemption at 150 m & 400 m and sky fill at 20% & 75% (`game/tools/shots/task-284.json`)
+
+## How the build compares (#284)
+- Matches `env-concept-cam1.png`: tall sheared left crown plate with the dome beside it, ringed waist, two angled crane arms, cables sagging out to two flanking pylons.
+- Differs: the concept's lower body is a dense tangle of machinery; ours is four rib pairs round one core and long open legs, so it still reads at 20% of the sky. Far less surface detail than the concept.

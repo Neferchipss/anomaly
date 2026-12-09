@@ -72,7 +72,7 @@ def blob(centre, radius, mat, subdiv=2, squash=(1, 1, 1)):
 # --- splayed spider legs (0 .. 0.42 H) ---
 for side in (-1, 1):
     for foot_x, foot_y, knee_x, knee_y, knee_z, r in ((72, -26, 52, -17, 37, 1.0), (50, 34, 35, 24, 42, 0.75)):
-        hip = (side * 15, knee_y * 0.25, 27)
+        hip = (side * 21, knee_y * 0.25, 27)
         knee = (side * knee_x, knee_y, knee_z)
         ankle = (side * (foot_x - 3), foot_y * 0.95, 9)
         foot = (side * foot_x, foot_y, 0)
@@ -92,13 +92,14 @@ for i, (dx, dz, h) in enumerate(((0, 0, 17), (4, 0, 12), (8, -1, 15), (-4, -1, 9
 drum(8, 15, 7, 15, 10)
 drum(15, 18, 17, 17, 10)
 drum(43, 47, 16, 13, 10)
-plate([(-9, 17), (9, 17), (12, 30), (8, 44), (-8, 44), (-12, 30)], 8, 12, INK)  # dark back wall
-tube([(0, 11, 18), (0, 11, 43)], [3.5, 3.5], 6)
+plate([(-6, 17), (6, 17), (7, 30), (5, 44), (-5, 44), (-7, 30)], 8, 12, INK)  # dark back wall
+tube([(0, 11, 18), (0, 11, 43)], [3.5, 3.5], 6)  # spine
+# four rib pairs hooking from the spine round to the front; the gaps show sky and core
 for side in (-1, 1):
-    for y, w in ((-11, 19.0), (-4, 22.5), (5, 21.0)):
-        arc = [(side * 8, y * 0.8, 44.5), (side * w * 0.82, y, 40), (side * w, y * 1.05, 31),
-               (side * w * 0.86, y, 22), (side * 10, y * 0.85, 16.5)]
-        tube(arc, [2.1, 1.9, 1.75, 1.6, 1.5], 5)
+    for z, w in ((22.5, 16.0), (29.5, 21.0), (36.5, 21.5), (43.0, 17.0)):
+        arc = [(side * 2, 11, z + 2), (side * w * 0.68, 7, z + 2.5), (side * w, -2, z - 0.5),
+               (side * w * 0.86, -9, z - 5), (side * 7.5, -11, z - 7)]
+        tube(arc, [1.9, 1.85, 1.7, 1.45, 0.6], 5)
 blob((0, -1, 30), 6.2, CORE, 2)
 blob((0, -5.6, 30), 2.6, EMBER, 1, (1, 0.6, 1))
 for ang in (35, 145, 215, 325):  # struts holding the core
@@ -159,6 +160,9 @@ cable((-12, 2, 88), (-44, -3, 59), 6, 0.7, 10)
 cable((13, 2, 74), (44, -3, 59), 5, 0.7, 10)
 
 # --- finish ---
+for v in bm.verts:  # widen the crown so it still reads at 20% of the sky
+    if v.co.z > 65 and abs(v.co.x) < 25:
+        v.co.x *= 1.3
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 top = max(v.co.z for v in bm.verts)
 low = min(v.co.z for v in bm.verts)
