@@ -72,4 +72,7 @@ signal explosion(origin: Vector3, radius: float, force: float, source: Node)
 ## `kind` uses StringName values: `&"health"`, `&"ammo_rifle"`, `&"ammo_volley"`, `&"satchel"`.
 @warning_ignore("unused_signal")
 signal pickup_collected(kind: StringName, amount: float)
+## Contract `tool-unlocks`: `&"grapple"`, `&"volley"` or `&"satchel"`, once per tool.
+@warning_ignore("unused_signal")
+signal tool_unlocked(tool: StringName)
 

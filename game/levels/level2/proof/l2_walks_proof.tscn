@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/level2/l2_c2a_riggers_gap.tscn" id="1_a"]
+[ext_resource type="PackedScene" path="res://levels/level2/l2_c2b_cable_catwalk.tscn" id="2_b"]
+
+[node name="L2WalksProof" type="Node3D"]
+
+[node name="C2A" parent="." instance=ExtResource("1_a")]
+
+[node name="C2B" parent="." instance=ExtResource("2_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 0)
