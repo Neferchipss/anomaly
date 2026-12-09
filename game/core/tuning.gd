@@ -900,3 +900,37 @@ extends Resource
 @export_range(1.0, 40.0, 0.5) var brute_audio_unit_size_m: float = 14.0
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
+
+# --- Boss siphon cables (D-004 Phase 3, task #556) ---------------------------------------------
+## Health of the amber anchor where a cable meets the ring girder.
+@export_range(50.0, 5000.0, 10.0) var boss_cable_anchor_health: float = 400.0
+## Rigid cylinder segments per cable.
+@export_range(4, 20, 1) var boss_cable_segments: int = 10
+## Visual thickness of a cable (m).
+@export_range(0.1, 1.0, 0.05) var boss_cable_thickness_m: float = 0.32
+## Default drop from the anchor to the core when the controller sets no core point (m).
+@export_range(4.0, 30.0, 0.5) var boss_cable_hang_m: float = 14.0
+## The groan and tightening before a pendulum swing.
+@export_range(0.3, 4.0, 0.1) var boss_cable_groan_s: float = 1.5
+## How far a taut cable's segments shake sideways (m).
+@export_range(0.0, 0.5, 0.01) var boss_cable_taut_shake_m: float = 0.06
+## Cyan flash on the cable tip before a lash (D-004: 0.5 s).
+@export_range(0.1, 2.0, 0.05) var boss_cable_lash_tell_s: float = 0.5
+## Time to swing the tip out to the floor, then to whip across it.
+@export_range(0.05, 1.5, 0.05) var boss_cable_lash_swing_s: float = 0.3
+@export_range(0.05, 1.5, 0.05) var boss_cable_lash_whip_s: float = 0.35
+## Half-length of the whip's path across the floor, through the player (m).
+@export_range(2.0, 20.0, 0.5) var boss_cable_lash_reach_m: float = 7.0
+## The whip hits a player this close (horizontally) to the tip (m).
+@export_range(0.5, 5.0, 0.1) var boss_cable_lash_hit_radius_m: float = 1.8
+@export_range(0.0, 100.0, 1.0) var boss_cable_lash_damage: float = 22.0
+## Time the tip lies on the floor after a lash before it is hauled back up.
+@export_range(0.1, 3.0, 0.1) var boss_cable_lash_recover_s: float = 0.8
+## A parried lash severs the last segment and hits the anchor for this much (not multiplied).
+@export_range(0.0, 1000.0, 5.0) var boss_cable_parry_anchor_damage: float = 120.0
+## The core staggers this long when an anchor is destroyed (the controller applies it).
+@export_range(0.1, 5.0, 0.1) var boss_cable_cut_stagger_s: float = 1.5
+## Time for a cut cable to fall and lie slack on the floor.
+@export_range(0.2, 3.0, 0.1) var boss_cable_fall_s: float = 0.9
+## A player whose feet are this far above the floor clears the whip (jump over it).
+@export_range(0.2, 3.0, 0.1) var boss_cable_lash_clear_height_m: float = 1.0
