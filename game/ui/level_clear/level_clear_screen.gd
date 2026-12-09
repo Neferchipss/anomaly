@@ -1,0 +1,209 @@
+class_name LevelClearScreen
+extends CanvasLayer
+## Comic "LEVEL CLEAR" card, same pause and mouse handling as `DeathScreen`.
+## Instance it in a level. Opens on `Events.level_completed`, never over the death screen.
+
+signal opened()
+signal main_menu_requested()
+signal next_level_requested(scene_path: String)
+
+const DESIGN_SIZE := Vector2(1280.0, 720.0)
+const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
+const GROUP_DEATH_SCREEN := &"death_screen"
+const LEVEL_NAMES: Dictionary[StringName, String] = {&"level_1": "Abandoned Outskirts"}
+## Level id -> entry scene of the level after it. Empty until Level 2 exists.
+const NEXT_LEVEL_SCENES: Dictionary[StringName, String] = {}
+const COMING_SOON_TEXT := "NEXT LEVEL · COMING SOON"
+const OPEN_ANIM_S := 0.18
+const SLAM_START_SCALE := Vector2(1.35, 1.35)
+
+## Set false in headless tests so the runner tree is not replaced.
+@export var allow_scene_change: bool = true
+
+var _is_open: bool = false
+var _next_scene: String = ""
+var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
+var _has_saved_mouse_mode: bool = false
+
+@onready var _root: Control = %Root
+@onready var _backdrop: ColorRect = %Backdrop
+@onready var _card: PanelContainer = %Card
+@onready var _level_name: Label = %LevelNameLabel
+@onready var _time: Label = %TimeLabel
+@onready var _best: Label = %BestLabel
+@onready var _new_best: Label = %NewBestLabel
+@onready var _next_button: Button = %NextLevelButton
+@onready var _menu_button: Button = %MainMenuButton
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Progress.shared()  # must be listening so the best time includes this run
+	Events.level_completed.connect(_on_level_completed)
+	_next_button.pressed.connect(go_to_next_level)
+	_menu_button.pressed.connect(go_to_main_menu)
+	for button: Button in [_next_button, _menu_button]:
+		# Godot draws "focus" over the text, so the focused look is swapped into "normal".
+		var focused := button.get_theme_stylebox(&"hover").duplicate() as StyleBoxFlat
+		focused.border_width_left = 10
+		button.set_meta(&"focused", focused)
+		button.set_meta(&"normal", button.get_theme_stylebox(&"normal"))
+		button.focus_entered.connect(_style_button.bind(button, &"focused"))
+		button.focus_exited.connect(_style_button.bind(button, &"normal"))
+		button.mouse_entered.connect(_on_button_mouse_entered.bind(button))
+	get_viewport().size_changed.connect(_fit_to_viewport)
+	_fit_to_viewport()
+	_root.visible = false
+
+
+func _exit_tree() -> void:
+	if not _is_open:
+		return
+	_is_open = false
+	get_tree().paused = false
+	if _has_saved_mouse_mode:
+		Input.mouse_mode = _previous_mouse_mode
+
+
+func _input(event: InputEvent) -> void:
+	if not _is_open:
+		return
+	# The pause menu must not open over the card.
+	if event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	var ours: bool = focused == _next_button or focused == _menu_button
+	var up: bool = event.is_action_pressed(&"ui_up") or (event is InputEventKey and event.is_action_pressed(&"move_forward"))
+	var down: bool = event.is_action_pressed(&"ui_down") or (event is InputEventKey and event.is_action_pressed(&"move_back"))
+	# Controller mappings without A / D-pad on the ui_* actions still work (as on the death screen).
+	var pad := event as InputEventJoypadButton
+	if pad != null and pad.pressed:
+		up = up or pad.button_index == JOY_BUTTON_DPAD_UP
+		down = down or pad.button_index == JOY_BUTTON_DPAD_DOWN
+		if pad.button_index == JOY_BUTTON_A and ours and not InputMap.event_is_action(event, &"ui_accept"):
+			get_viewport().set_input_as_handled()
+			(focused as Button).pressed.emit()
+			return
+	if up or down:
+		# Two buttons: either direction goes to the other one, if it can be pressed.
+		var other: Button = _next_button if focused == _menu_button else _menu_button
+		if not ours:
+			_focus_first()
+		elif not other.disabled:
+			other.grab_focus()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"ui_accept") and not ours:
+		_focus_first()
+		get_viewport().set_input_as_handled()
+
+
+func is_open() -> bool:
+	return _is_open
+
+
+func open(level_id: StringName, time_sec: float) -> void:
+	if _is_open or _death_screen_up():
+		return
+	_is_open = true
+	_previous_mouse_mode = Input.mouse_mode
+	_has_saved_mouse_mode = true
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	var best: float = Progress.shared().best_time(level_id)
+	_level_name.text = String(LEVEL_NAMES.get(level_id, String(level_id).capitalize())).to_upper()
+	_time.text = format_time(time_sec)
+	_best.text = format_time(best)
+	_new_best.visible = time_sec > 0.0 and best != Progress.NO_TIME and time_sec <= best
+
+	_next_scene = NEXT_LEVEL_SCENES.get(level_id, "")
+	_next_button.disabled = _next_scene.is_empty()
+	_next_button.focus_mode = Control.FOCUS_NONE if _next_button.disabled else Control.FOCUS_ALL
+	_next_button.text = COMING_SOON_TEXT if _next_button.disabled else "NEXT LEVEL"
+
+	_root.visible = true
+	_focus_first()
+	_play_slam()
+	opened.emit()
+
+
+func go_to_next_level() -> void:
+	if not _is_open or _next_scene.is_empty():
+		return
+	next_level_requested.emit(_next_scene)
+	_leave(_next_scene)
+
+
+func go_to_main_menu() -> void:
+	if not _is_open:
+		return
+	main_menu_requested.emit()
+	_leave(MAIN_MENU_SCENE_PATH)
+
+
+## `m:ss`, or dashes when there is no time.
+static func format_time(seconds: float) -> String:
+	if seconds < 0.0:
+		return "--:--"
+	var whole: int = int(seconds)
+	return "%d:%02d" % [floori(whole / 60.0), whole % 60]
+
+
+func apply_viewport_size(view: Vector2) -> void:
+	var factor: float = minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y)
+	if factor <= 0.0:
+		return
+	_root.scale = Vector2(factor, factor)
+	_root.size = view / factor
+
+
+func _fit_to_viewport() -> void:
+	apply_viewport_size(get_viewport().get_visible_rect().size)
+
+
+func _leave(scene_path: String) -> void:
+	_is_open = false
+	# Do not restore a captured mouse when the old level is torn down.
+	_has_saved_mouse_mode = false
+	_root.visible = false
+	get_tree().paused = false
+	if allow_scene_change:
+		get_tree().change_scene_to_file(scene_path)
+
+
+func _death_screen_up() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(GROUP_DEATH_SCREEN):
+		if node.has_method(&"is_open") and node.call(&"is_open"):
+			return true
+	return false
+
+
+func _focus_first() -> void:
+	(_menu_button if _next_button.disabled else _next_button).grab_focus()
+
+
+## The card drops in oversized and hits the page.
+func _play_slam() -> void:
+	_card.pivot_offset = _card.get_combined_minimum_size() * 0.5
+	_card.scale = SLAM_START_SCALE
+	_card.modulate.a = 0.0
+	_backdrop.modulate.a = 0.0
+	var tween: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
+	tween.tween_property(_card, ^"scale", Vector2.ONE, OPEN_ANIM_S).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_card, ^"modulate:a", 1.0, OPEN_ANIM_S * 0.5)
+	tween.tween_property(_backdrop, ^"modulate:a", 1.0, OPEN_ANIM_S)
+
+
+func _style_button(button: Button, style: StringName) -> void:
+	button.add_theme_stylebox_override(&"normal", button.get_meta(style) as StyleBox)
+
+
+func _on_button_mouse_entered(button: Button) -> void:
+	if _is_open and not button.disabled:
+		button.grab_focus()
+
+
+func _on_level_completed(level_id: StringName, time_sec: float) -> void:
+	# Deferred so Progress has saved this run whichever of us connected first.
+	open.call_deferred(level_id, time_sec)
