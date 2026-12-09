@@ -46,8 +46,9 @@ let SIGN = `— ${ME} (${MODEL_LABEL})`;
 let myTiers = tiersOf(MODEL);
 const DRY = flag('dry'), ONCE = flag('once');
 const EXIT_IDLE = flag('exit-when-idle') || Boolean(me.ballots_only); // voters stop when no ballot is left
+// a reload (see reloadIfRunnerChanged) passes the session end through SWARM_END_AT so the --hours budget carries over
 const HOURS = Number(arg('hours') || cfg.session_hours);
-const END = Date.now() + HOURS * 3_600_000;
+const END = Number(process.env.SWARM_END_AT) > Date.now() ? Number(process.env.SWARM_END_AT) : Date.now() + HOURS * 3_600_000;
 const MIN = 60_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
@@ -409,6 +410,31 @@ function adoptModel(ids, note) {
   else log(`model: ${MODEL_LABEL} (${MODEL_SOURCE}${MODEL_ID ? `, ${MODEL_ID}` : ''})`);
 }
 
+// ---------- pick up runner changes between tasks (#600) ----------
+const RUNNER_FILES = ['scripts/worker.mjs', 'scripts/agent-tools.mjs', 'scripts/pr-guard.mjs', 'swarm/agents.json'];
+// pure decision: reload only when the runner holds no task (held = a task kept through a usage limit) and main changed a runner file
+const shouldReload = ({ held, changed, dry = false, once = false }) => !held && !dry && !once && Boolean(changed);
+const START_SHA = (!DRY && !flag('no-reload')) ? git(root, ['rev-parse', 'HEAD'], { allowFail: true }) : null;
+function runnerChangedOnMain() {
+  if (!START_SHA) return false;
+  if (git(root, ['fetch', '-q', 'origin', 'main'], { allowFail: true }) === null) return false; // offline: try again after the next task
+  // git diff --quiet exits 1 on a difference: run() maps that to null with allowFail, any success means "no change"
+  return git(root, ['diff', '--quiet', START_SHA, 'origin/main', '--', ...RUNNER_FILES], { allowFail: true }) === null;
+}
+// returns a promise that settles when the re-spawned runner exits, or null when no reload happened
+function reloadIfRunnerChanged(held) {
+  if (!START_SHA || !shouldReload({ held, changed: held ? false : runnerChangedOnMain(), once: ONCE })) return null;
+  log(`runner changed on main: reloading (${Math.max(0, Math.round((END - Date.now()) / MIN))} min of the session left)`);
+  try { git(root, ['checkout', '-q', '--detach', 'origin/main']); } catch (e) { log(`reload skipped, checkout failed: ${String(e.message).slice(0, 200)}`); return null; }
+  return new Promise((res) => {
+    const child = spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', detached: false, env: { ...process.env, SWARM_END_AT: String(END) } });
+    process.removeAllListeners('SIGINT');
+    process.on('SIGINT', () => { child.kill('SIGINT'); });
+    child.on('exit', (code) => res(code ?? 0));
+    child.on('error', (e) => { log(`reload failed: ${e.message}`); res(1); });
+  });
+}
+
 // ---------- main loop ----------
 async function main() {
   for (const [cmd, a] of [['git', ['--version']], ['gh', ['auth', 'status']]]) {
@@ -477,6 +503,8 @@ ${cs.map((c) => c.body).join('\n\n---\n\n')}
     if (outcome === 'paused') held = { ...task, resumedFromHold: true, labels: [...(task.labels || []), { name: `agent:${ME}` }] };
     heartbeat();
     if (ONCE) break;
+    const reloaded = reloadIfRunnerChanged(held);
+    if (reloaded) { if (hbTimer) clearInterval(hbTimer); process.exit(await reloaded); }
   }
   if (hbTimer) clearInterval(hbTimer);
   log('session over');
