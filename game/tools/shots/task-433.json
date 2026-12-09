@@ -8,7 +8,7 @@
   "shots": [
     {
       "name": "task-433-overview",
-      "spawn_scene": "res://tools/shots/task_433_route.tscn",
+      "spawn_scene": "res://levels/level3/proof/task_433_route.tscn",
       "spawn_position": [0, 0, 0],
       "focus_offset": [0, 620, -292],
       "focus_look_at_offset": [0, 0, -293],
