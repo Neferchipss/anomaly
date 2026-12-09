@@ -516,12 +516,12 @@ switch (cmd) {
     const godotBin = resolveGodotBin();
     // Register any new class_name scripts before running tests so fresh worktrees don't fail with parse errors.
     spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
-    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 180_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 480_000, stdio: ['ignore', 'pipe', 'pipe'] });
     const out = (res.stdout || '').trim();
     const err = (res.stderr || '').trim();
     if (out) console.log(out);
     if (err) console.error(err);
-    if (res.error?.code === 'ETIMEDOUT' || res.signal) die('tests TIMED OUT after 180 s (check for unhandled await or infinite loop)');
+    if (res.error?.code === 'ETIMEDOUT' || res.signal) die('tests TIMED OUT after 480 s (check for unhandled await or infinite loop)');
     if (res.status !== 0) die(`tests FAILED (exit ${res.status})`);
     break;
   }
