@@ -116,7 +116,7 @@ ambient_light_source = 2
 ambient_light_color = Color(0.7, 0.45, 0.42, 1)
 ambient_light_energy = 0.55
 
-[node name="L5BossHeart" type="Node3D"]
+[node name="L5BossHeart" type="Node3D" groups=["boss_stage"]]
 script = ExtResource("1_ctrl")
 fodder_scene = ExtResource("14_claw")
 

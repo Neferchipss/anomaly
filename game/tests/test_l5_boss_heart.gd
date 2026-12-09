@@ -31,6 +31,8 @@ func test_layout_and_hooks() -> void:
 		fail("root is not a BossHeartStage")
 		_cleanup(tree, scene)
 		return
+	if tree.get_first_node_in_group(&"boss_stage") != stage:
+		fail("stage is not in group boss_stage (boss contract)")
 	var hooks: Array[Node3D] = stage.get_grapple_hooks()
 	if hooks.size() != 8:
 		fail("expected 8 grapple hooks, got %d" % hooks.size())

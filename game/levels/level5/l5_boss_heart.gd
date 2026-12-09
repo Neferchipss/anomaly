@@ -6,6 +6,7 @@ extends Node3D
 ## parents its rig under `BossAnchor` and drives `start_phase(n)` / `spawn_wave(...)`.
 ##
 ## Hooks for the boss task:
+## - Group `boss_stage` (set on the scene root): how the `BossController` finds the stage (`boss` contract).
 ## - `BossAnchor` (Marker3D, empty): where the boss sits (plinth top, 1.5 m).
 ## - `phase_changed(phase)`: emitted by `start_phase`. Phases are 1-based.
 ## - `spawn_wave_requested(count, chutes)` then `fodder_spawned(enemy)`: fodder from the 4 rim chutes.
