@@ -27,3 +27,20 @@ The Brute (D-001): ~1200 HP centaur, walks toward you, sweeps a gatling after a 
 - [ ] The spin-up glow reads white-hot, not cyan, at 10 m, and the drum reads amber.
 - [ ] A spin-up always precedes a sweep.
 - [ ] The broken drum looks broken (stump, no amber glow on the destroyed drum body) yet still amber at the stump.
+
+## Model (#396)
+The concept art decides **what** it is (`design/refs/concept/slide-11-character-concept*`, the Brute sheet by Spandan Dash: silhouettes, line art, sculpt render); the references below only raise the bar for how the hardware reads. No third-party image is stored. Chosen from page text, not compared side by side beyond our own renders.
+
+| Reference | Where | What we take |
+|---|---|---|
+| Our Brute sheet (silhouettes, line art, sculpt render) | `design/refs/concept/slide-11-character-concept.png` and `-img3.png` | Centaur proportions: a deep barrel body on four columns, the human torso rising from its front, gatling arm held forward, a drum on the shoulder, a tall tank on the rump, a mohawk. Hind legs bend backwards at the hock |
+| M134 Minigun / rotary cannon | https://en.wikipedia.org/wiki/M134_Minigun | Six barrels on a rotating cluster inside one housing, with clamp rings along the barrels and a flexible ammo feed from a separate box. We split `gatling_barrel` (spins) from `gatling_arm` (housing + feed hose) and put the feed hose between the drum and the breech so the drum reads as the ammo source |
+| Draft horse (Shire) | https://en.wikipedia.org/wiki/Draft_horse | Heavy bone: a very deep barrel, thick short cannon bones, large round hooves. Our legs are fat armoured columns with a wide cannon and a big flat foot, not a thin deer leg, so the Brute reads slow and heavy |
+| Gas cylinder | https://en.wikipedia.org/wiki/Gas_cylinder | A pressure tank reads from a long cylinder, domed ends, strap bands and a small valve on top. The rear tank is exactly that, upright on the rump |
+| Welded plate armour (our team plate, `art-src/enemies/brute/team_sculpt/`) | the Brute.fbx chest plate | One big shield-shaped plate with raised pads and embossed panels, kept as the chest armour; relief comes from the bake, the cage only has the silhouette and big forms |
+
+### What we built (our values)
+- ~3.1 m at the shoulder (crest to 4.4 m), 4.6 m long, feet on z = 0, faces +Y in Blender (Godot -Z). Rigid parts with pivots at the joints: `body`, `torso`, `head`, `leg_fl/fr/rl/rr`, `gatling_arm`, `gatling_barrel`, `feed_drum`, `feed_drum_stump`, `rear_tank`, `rear_tank_burst`.
+- Only `feed_drum` and `rear_tank` use the amber material `brute_amber` (`#ffb21f`). `feed_drum_stump` and `rear_tank_burst` are the dark broken versions, hidden by default: they carry the glb extra `hidden_by_default = true` and the wiring task must set `visible = false` on them (glTF has no visibility flag in this export). `game/art/enemies/brute/brute_viewer.gd` shows how.
+- The team plate was retopologized to a 40 x 14 quad shell (`plate_cage` in `build_brute.py`: raycast-conformed to the sculpt, rim stitched shut) and its normal + AO baked from the 327k sculpt onto its own UV island. The 327k mesh is not stored in the `.blend`.
+- Checklist: [ ] amber only on drum and tank, no cyan / rage red / acid green; [ ] drum and gatling read from the front at 20 m, the tank from behind; [ ] 15k–25k tris, 1 x 2K set; [ ] loads headless through `glb_loader.gd`.
