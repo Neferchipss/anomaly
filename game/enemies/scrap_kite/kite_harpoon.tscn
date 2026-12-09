@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://enemies/scrap_kite/kite_harpoon.gd" id="1_harpoon"]
+[ext_resource type="Script" path="res://combat/parryable_attack.gd" id="2_attack"]
+[ext_resource type="Script" path="res://enemies/base/parry_tell.gd" id="3_tell"]
+
+[node name="KiteHarpoon" type="Node3D"]
+script = ExtResource("1_harpoon")
+radius_m = 0.2
+
+[node name="Attack" type="Node" parent="."]
+script = ExtResource("2_attack")
+kind = 1
+damage = 15.0
+
+[node name="ParryTell" type="Node3D" parent="."]
+script = ExtResource("3_tell")
+glint_size_m = 0.9

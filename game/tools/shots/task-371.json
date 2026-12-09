@@ -1,0 +1,12 @@
+{
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-371-after-door-looking-in", "spawn_scene": "res://tmp_exit_proof.tscn", "spawn_position": [0,0,0], "focus_offset": [0.0,1.7,1.0], "focus_look_at_offset": [0.0,2.0,-20.0], "fov": 68},
+    {"name": "task-371-after-halfway-gate", "spawn_scene": "res://tmp_exit_proof.tscn", "spawn_position": [0,0,0], "focus_offset": [0.6,1.7,-9.5], "focus_look_at_offset": [0.0,2.2,-20.0], "fov": 68},
+    {"name": "task-371-after-beauty", "spawn_scene": "res://tmp_exit_proof.tscn", "spawn_position": [0,0,0], "focus_offset": [-2.8,1.5,-4.0], "focus_look_at_offset": [1.0,2.4,-19.0], "fov": 60}
+  ]
+}
