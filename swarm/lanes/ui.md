@@ -32,6 +32,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Damage numbers proof | `game/ui/damage_numbers/proof/damage_numbers_proof.tscn` | `range_demo.tscn` + damage numbers; fires pistol and rifle at body and head by itself, for `agent-tools clip` |
 | Death screen (restart arena / main menu) | `game/ui/death/death_screen.tscn` | Instance in a level (`PROCESS_MODE_ALWAYS`, layer 25, group `&"death_screen"`). Opens on `Events.player_died` (pauses tree + releases mouse), emits `Events.restart_requested` on Restart arena, closes on `Events.player_respawned`, or unpauses + keeps mouse visible and loads `main_menu.tscn` |
 | Death screen proof scene | `game/ui/death/proof/death_proof.tscn` | Test arena + 0-HP HUD + `DeathScreen` opened via deferred `Events.player_died` |
+| Level clear card | `game/ui/level_clear/level_clear_screen.tscn` | Instance in a level next to the death screen (layer 24). Opens on `Events.level_completed`, pauses, frees the mouse; skipped while the death screen is open. Level names and next-level scenes are `const` maps in the script. Proof: `level_clear/proof/` |
 
 ## Planned structure
 | Thing | Where |
@@ -58,6 +59,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `agent-tools capture` reads `game/tools/shots/task-<n>.json` (allowed by the PR guard so the proof capture spec stays reproducible).
 - `screenshot_rig.gd` captures in `_physics_process`; for `spawn_scene` UI/`CanvasLayer` shots, use `settle_frames >= 4` (2 frames can grab the previous shot's Vulkan framebuffer).
 - The project has no stretch mode: a HUD or overlay must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `crosshair.gd`).
+- A new `class_name` is unknown to the headless tests until `godot --headless --path game --import` has run once. A proof that emits `level_completed` must swap `Progress._shared` for its own file first, or it writes the real save.
 - `game/tools/shots/task-<n>.json` is allowed in PRs by `scripts/pr-guard.mjs` (`ALWAYS` list) so proof capture specs can stay committed with the PR.
 - The project has no stretch mode: a HUD or menu must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` / `main_menu.gd`). Use `PRESET_TOP_LEFT` on a root `Control` if setting `size = view` directly in `_ready()` so Godot does not warn about non-equal opposite anchors.
 - In Godot 4, `Button`'s `"focus"` stylebox draws **on top of button text**; keep `"focus"` as `StyleBoxEmpty` and swap `"normal"` in `focus_entered`/`focus_exited` so focused buttons stay readable with solid fill colours.

@@ -34,5 +34,6 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Gun sound layering (shots & mode switch) | [gun-sound-layering](gun-sound-layering.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #242 |
 | Damage numbers | [damage-numbers](damage-numbers.md) | Fortnite, Borderlands 3 | #69 |
 | Death screen (retry overlay) | [death-screen](death-screen.md) | Hi-Fi RUSH, ULTRAKILL, our pause menu ink style | #230 |
+| Level clear card (end-of-level results) | [level-clear](level-clear.md) | Neon White, ULTRAKILL | #337 |
 | Enemy positional audio cues | [enemy-audio-cues](enemy-audio-cues.md) | Left 4 Dead, DOOM Eternal, ULTRAKILL | #231 (Jackal Claw & Pouncer loops, `EnemyAudioLoopPool`) |
 | Quiet traversal ambience (wind bed & one-shots) | [traversal-ambience](traversal-ambience.md) | Dune: Awakening, Half-Life 2 (Source soundscapes) | #328 |
