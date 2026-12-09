@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level4/l4_a2_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-604-after-entry", "position": [0.0, 5.0, 26.5], "look_at": [6.0, 3.0, -10.0], "fov": 80, "settle_frames": 20},
+    {"name": "task-604-after-gantry", "position": [-14.0, 9.2, 0.0], "look_at": [14.0, 6.0, -4.0], "fov": 80, "settle_frames": 20},
+    {"name": "task-604-after-annex", "position": [42.0, 2.6, 10.0], "look_at": [33.0, 3.0, -6.0], "fov": 85, "settle_frames": 130}
+  ]
+}

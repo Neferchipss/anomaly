@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[node name="BalanceProof" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.08, 0.1, 1)
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 1240.0
+offset_bottom = 700.0
+theme_override_font_sizes/font_size = 26
+text = "BALANCE computed vs target (default tuning)
+  claw WP TTK rifle      0.10 s    (<= 0.6)
+  claw body TTK rifle    0.40 s    (1.0-2.0)   KNOWN GAP (warn)
+  brute WP path pistol   3.00 s    (4.5-8)     KNOWN GAP (warn)
+  brute body TTK pistol  16.00 s   (>= 15)
+  rage full bar          1000 dmg  (about 1000)
+  WP advantage L1A1W1    75%       (>= 35)
+
+Scratch tuning: jackal_claw_max_health 60 -> 240
+FAIL balance/test_balance_targets.gd::test_claw_weakpoint_ttk_rifle
+  Jackal Claw weakpoint TTK (assault rifle) is 0.70 s, target <= 0.6 s"
