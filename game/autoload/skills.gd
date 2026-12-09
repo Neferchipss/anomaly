@@ -1,0 +1,274 @@
+extends Node
+## D-005 skill tree state (autoload `Skills`), contract `skills` (#5): points, owned nodes,
+## the spending window and the save. Node effects live in other lanes and ask `owns(id)` at trigger time.
+## Saved to `user://skills.cfg` (headless runs use `user://skills_headless.cfg`, deleted at start).
+
+const SkillTreeScript := preload("res://core/skill_tree.gd")
+const PATH := "user://skills.cfg"
+const HEADLESS_PATH := "user://skills_headless.cfg"
+const SECTION := "skills"
+
+## Where this instance saves. Tests set it before adding the node to the tree.
+var save_path: String = ""
+
+## Owned node id -> true.
+var _owned: Dictionary = {}
+## Source id -> points it paid (each pays once per save).
+var _paid: Dictionary = {}
+var _open: bool = true
+## Highest level reached (an arena of it started, or the level before it was completed).
+var _level_reached: int = 1
+## Picks held at the last `arena_started`; only valid while that arena is running.
+var _arena_picks: Array[StringName] = []
+var _arena_picks_valid: bool = false
+
+
+func _ready() -> void:
+	if save_path == "":
+		var headless: bool = DisplayServer.get_name() == "headless"
+		# Headless runs (tests, bots) must never touch the player's own save.
+		if headless and FileAccess.file_exists(HEADLESS_PATH):
+			DirAccess.remove_absolute(HEADLESS_PATH)
+		save_path = HEADLESS_PATH if headless else PATH
+	_load()
+	Events.arena_started.connect(_on_arena_started)
+	Events.arena_cleared.connect(_on_arena_cleared)
+	Events.level_completed.connect(_on_level_completed)
+	Events.restart_requested.connect(_on_restart_requested)
+
+
+func owns(id: StringName) -> bool:
+	return _owned.has(id)
+
+
+func owned_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in _owned:
+		out.append(id)
+	return out
+
+
+func points_earned() -> int:
+	var total: int = 0
+	for source: StringName in _paid:
+		total += int(_paid[source])
+	return total
+
+
+func points_free() -> int:
+	return points_earned() - _points_spent()
+
+
+func is_open() -> bool:
+	return _open
+
+
+## Forks open from the start of Level 3 (A §3).
+func forks_open() -> bool:
+	return _level_reached >= SkillTreeScript.FORKS_OPEN_FROM_LEVEL
+
+
+func can_buy(id: StringName) -> bool:
+	var def: Dictionary = SkillTreeScript.get_def(id)
+	if def.is_empty() or not _open or owns(id):
+		return false
+	if points_free() < int(def["cost"]):
+		return false
+	var column: StringName = def["column"]
+	var row: int = int(def["row"])
+	if row == 2 and not _owns_row(column, 1):
+		return false
+	if row == SkillTreeScript.FORK_ROW:
+		if not forks_open() or _owned_in_column(column) < SkillTreeScript.FORK_NEEDS_OWNED:
+			return false
+		var other: StringName = def["fork_with"]
+		if other != &"" and owns(other):
+			return false
+	# The story has not handed over this node's tool yet: it shows locked.
+	return is_tool_available(def["needs_tool"])
+
+
+func buy(id: StringName) -> bool:
+	if not can_buy(id):
+		return false
+	_owned[id] = true
+	_save()
+	_announce_change()
+	return true
+
+
+## Gives every point back. Only while the tree is open.
+func refund_all() -> void:
+	if not _open or _owned.is_empty():
+		return
+	_owned.clear()
+	_save()
+	_announce_change()
+
+
+## Pays `amount` points for `source_id` once per save. False if it already paid (or amount <= 0).
+func award(source_id: StringName, amount: int) -> bool:
+	if amount <= 0 or _paid.has(source_id):
+		return false
+	_paid[source_id] = amount
+	_save()
+	Events.skill_point_awarded.emit(source_id, amount)
+	_emit_points()
+	return true
+
+
+## Whether a tool-gated node can be used right now (A §2: otherwise it is shown locked).
+## `grapple` and `satchel` come from the player's `ToolUnlocks` (contract `tool-unlocks`);
+## `rage` is available while the player's `Rage` node is processing (a level that does not give Rage
+## yet turns it off). With no player in the scene (menus), everything counts as available, like
+## `ToolUnlocks.allows` for a bare rig. An empty tool means no gate.
+func is_tool_available(tool: StringName) -> bool:
+	if tool == &"":
+		return true
+	var player: Node = _find_player()
+	if player == null:
+		return true
+	if tool == &"rage":
+		var rage: Node = player.get_node_or_null(^"Rage")
+		return rage != null and rage.can_process() and rage.is_physics_processing()
+	var unlocks: Node = player.get_node_or_null(^"ToolUnlocks")
+	if unlocks == null:
+		return true
+	return bool(unlocks.call(&"is_unlocked", tool))
+
+
+func _find_player() -> Node:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return null
+	var grouped: Node = tree.get_first_node_in_group(&"player")
+	if grouped != null:
+		return grouped
+	var scene: Node = tree.current_scene
+	if scene == null:
+		return null
+	var found: Array[Node] = scene.find_children("*", "Player", true, false)
+	return found[0] if not found.is_empty() else null
+
+
+func _points_spent() -> int:
+	var total: int = 0
+	for id: StringName in _owned:
+		total += int(SkillTreeScript.get_def(id).get("cost", 0))
+	return total
+
+
+func _owned_in_column(column: StringName) -> int:
+	var count: int = 0
+	for id: StringName in _owned:
+		if SkillTreeScript.get_def(id).get("column") == column:
+			count += 1
+	return count
+
+
+func _owns_row(column: StringName, row: int) -> bool:
+	for id: StringName in _owned:
+		var def: Dictionary = SkillTreeScript.get_def(id)
+		if def.get("column") == column and int(def.get("row", 0)) == row:
+			return true
+	return false
+
+
+func _announce_change() -> void:
+	Events.skills_changed.emit()
+	_emit_points()
+
+
+func _emit_points() -> void:
+	Events.skill_points_changed.emit(points_earned(), points_free())
+
+
+func _set_open(value: bool) -> void:
+	if _open == value:
+		return
+	_open = value
+	Events.skills_open_changed.emit(_open)
+
+
+func _reach_level(level: int) -> void:
+	if level > _level_reached:
+		_level_reached = level
+		_save()
+
+
+func _on_arena_started(arena_id: StringName) -> void:
+	_reach_level(SkillTreeScript.level_of_arena(arena_id))
+	_arena_picks = owned_ids()
+	_arena_picks_valid = true
+	_set_open(false)
+
+
+func _on_arena_cleared(arena_id: StringName) -> void:
+	_arena_picks_valid = false
+	_set_open(true)
+	award(StringName("arena:" + String(arena_id)), SkillTreeScript.arena_points(arena_id))
+
+
+func _on_level_completed(level_id: StringName, _time_sec: float) -> void:
+	_arena_picks_valid = false
+	_set_open(true)
+	# Finishing level N is standing at the start of level N + 1.
+	var digits: String = String(level_id).trim_prefix("level_")
+	if digits.is_valid_int():
+		_reach_level(digits.to_int() + 1)
+	award(StringName("level:" + String(level_id)), SkillTreeScript.level_points(level_id))
+
+
+## A death brings back the picks held when the arena started.
+func _on_restart_requested() -> void:
+	if not _arena_picks_valid:
+		return
+	_owned.clear()
+	for id: StringName in _arena_picks:
+		_owned[id] = true
+	_save()
+	_announce_change()
+
+
+func _load() -> void:
+	var cfg := ConfigFile.new()
+	# A damaged save is expected input: keep the parser quiet and start over.
+	var printing: bool = Engine.print_error_messages
+	Engine.print_error_messages = false
+	var err: Error = cfg.load(save_path)
+	Engine.print_error_messages = printing
+	if err != OK:
+		return
+	var owned: Variant = cfg.get_value(SECTION, "owned", [])
+	if owned is Array:
+		for item: Variant in owned:
+			if (item is String or item is StringName) and not SkillTreeScript.get_def(StringName(item)).is_empty():
+				_owned[StringName(item)] = true
+	var paid: Variant = cfg.get_value(SECTION, "paid", {})
+	if paid is Dictionary:
+		for key: Variant in paid:
+			var amount: Variant = (paid as Dictionary)[key]
+			if (key is String or key is StringName) and amount is int and amount > 0:
+				_paid[StringName(key)] = amount
+	var reached: Variant = cfg.get_value(SECTION, "level_reached", 1)
+	if reached is int:
+		_level_reached = clampi(reached, 1, 5)
+	# More picks than points can't happen from play; a hand-edited save starts the tree over.
+	if _points_spent() > points_earned():
+		_owned.clear()
+
+
+func _save() -> void:
+	var cfg := ConfigFile.new()
+	var owned: Array[String] = []
+	for id: StringName in _owned:
+		owned.append(String(id))
+	var paid: Dictionary = {}
+	for source: StringName in _paid:
+		paid[String(source)] = _paid[source]
+	cfg.set_value(SECTION, "owned", owned)
+	cfg.set_value(SECTION, "paid", paid)
+	cfg.set_value(SECTION, "level_reached", _level_reached)
+	var err: Error = cfg.save(save_path)
+	if err != OK:
+		push_warning("Skills: could not save %s (error %d)" % [save_path, err])
