@@ -1,0 +1,55 @@
+{
+  "scene": "res://levels/level5/l5_c5a_breach_intake.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-446-c5a-down-the-intake",
+      "position": [0.0, 2.0, -46.0],
+      "look_at": [0.0, -12.0, -230.0],
+      "fov": 75
+    },
+    {
+      "name": "task-446-c5a-overview",
+      "position": [-9.0, 15.0, -46.0],
+      "look_at": [4.0, -10.0, -140.0],
+      "fov": 80
+    },
+    {
+      "name": "task-446-c5a-piston-hall",
+      "position": [0.0, -7.0, -118.0],
+      "look_at": [0.0, 0.0, -170.0],
+      "fov": 80
+    },
+    {
+      "name": "task-446-c5b-overview",
+      "spawn_scene": "res://levels/level5/l5_c5b_spine_catwalk.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [-38.0, 24.0, -20.0],
+      "focus_look_at_offset": [0.0, 6.0, -140.0],
+      "fov": 80,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-446-c5b-terminal-landing",
+      "spawn_scene": "res://levels/level5/l5_c5b_spine_catwalk.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [0.0, 9.0, -70.0],
+      "focus_look_at_offset": [0.0, 7.0, -112.0],
+      "fov": 75,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-446-c5b-to-boss-hall",
+      "spawn_scene": "res://levels/level5/l5_c5b_spine_catwalk.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [0.0, 15.5, -150.0],
+      "focus_look_at_offset": [0.0, 19.0, -230.0],
+      "fov": 75,
+      "settle_frames": 20
+    }
+  ]
+}
