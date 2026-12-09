@@ -46,6 +46,7 @@ A "set" = base colour, normal, and packed occlusion/roughness/metallic. Target i
 | Jackal Claw (fodder) sculpt | `design/refs/concept/fodder-jackal-*` | | concept, colour sheet and a Blender sculpt exist; earlier retopo work outside this repo |
 | Brute (centaur gunner) | `design/refs/concept/slide-11-*` | | silhouettes, line art, sculpt |
 | Multi-F Gun (hero FP weapon) | `art-src/weapons/multi_f/multi_f.blend` (+ 2K textures) | `game/art/weapons/multi_f.glb` | 17,596 tris, 83.2% quads, 13 `snake_case` parts, wired into `multi_f.tscn` (#66) |
+| Windmill Basin kit (Level 1 A2) | `art-src/env/level1/` (`build_windmill_kit.py` + `.blend`) | `game/art/env/level1/wb_*.glb` | 13 pieces; `windmill_basin_prop.gd` gives comic shader + ink hull, no collision; `windmill_surface.gdshader` (generated) paints greybox boxes (#342) |
 
 ## Rules
 - **References first** (NEFER's quality standard): before building, check `kb/references/` or research games that do this really well, write the breakdown, match its quality in our style, compare side by side (`kb/guides/references.md`). The PR's References section is checked.
@@ -54,6 +55,7 @@ A "set" = base colour, normal, and packed occlusion/roughness/metallic. Target i
 - Proof: turntable render or in-game capture, plus a wireframe shot when topology was the point.
 
 ## Gotchas
+- **Dressing a greybox arena:** keep the CSG collision boxes and give them a world-space pattern `ShaderMaterial` (no UVs, no moved collision); lay thin collision-free kit shells over cover. Capture the "before" shots first.
 - **Godot 4.6 headless `.glb` loading without `--import`**: running `godot --headless` tests or `screenshot_rig.tscn` on a fresh checkout where the editor hasn't run `--import` returns `null` for `load("res://...glb")`. Use `res://art/weapons/glb_loader.gd` (`ResourceLoader.load` first, `GLTFDocument.append_from_buffer` fallback) so `.glb` scenes work in both the Editor and headless CI/capture runs.
 - **Check paint in Godot, not only in Blender**: metallic around 0.5 plus strong baked occlusion made the Multi-F's gunmetal render near black (no reflections to light a metal). Keep metallic low (about 0.2 or less on painted metal) and occlusion to crevices.
 - **Horizon backdrops** (`wreck_backdrop.gdshader`): `fog_disabled` alone is not enough. Also squash clip depth in `vertex()` (`POSITION.z *= 0.001`, reverse-Z) so the world always draws in front; that depth also falls under the comic outline pass's sky epsilon, so no fog-tinted ink lands on it.
