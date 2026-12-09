@@ -16,6 +16,8 @@ const MAX_POOL_SIZE := 32
 var _active: Array[DamageNumberScript] = []
 var _pool: Array[DamageNumberScript] = []
 var _by_target: Dictionary[int, DamageNumberScript] = {}
+## Resisted popups are tracked apart so they never merge with normal ones.
+var _resisted_by_target: Dictionary[int, DamageNumberScript] = {}
 var _viewport_scale: float = 1.0
 var _scatter_flip: float = 1.0
 
@@ -71,6 +73,7 @@ func clear_all() -> void:
 	for i: int in range(_active.size() - 1, -1, -1):
 		_retire(i)
 	_by_target.clear()
+	_resisted_by_target.clear()
 	set_process(false)
 
 
@@ -85,8 +88,11 @@ func _acquire() -> DamageNumberScript:
 func _retire(active_index: int) -> void:
 	var popup: DamageNumberScript = _active[active_index]
 	_active.remove_at(active_index)
-	if popup.target_id != 0 and _by_target.get(popup.target_id) == popup:
-		_by_target.erase(popup.target_id)
+	if popup.target_id != 0:
+		if _by_target.get(popup.target_id) == popup:
+			_by_target.erase(popup.target_id)
+		if _resisted_by_target.get(popup.target_id) == popup:
+			_resisted_by_target.erase(popup.target_id)
 	popup.visible = false
 	if _pool.size() < MAX_POOL_SIZE:
 		_pool.append(popup)
@@ -134,18 +140,20 @@ func _on_hit_landed(
 		return
 
 	var target_id: int = target.get_instance_id() if target != null else 0
+	var resisted: bool = not is_weakpoint and is_resisted_target(target)
+	var by_target: Dictionary[int, DamageNumberScript] = _resisted_by_target if resisted else _by_target
 	var user_scale: float = _user_scale()
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var fallback_pos: Vector2 = _fallback_screen_pos()
 
-	if target_id != 0 and _by_target.has(target_id):
-		var existing: DamageNumberScript = _by_target[target_id]
+	if target_id != 0 and by_target.has(target_id):
+		var existing: DamageNumberScript = by_target[target_id]
 		if is_instance_valid(existing) and existing.can_merge(merge_window_s):
-			existing.merge_hit(point, damage, is_weakpoint, is_rage_shot, _viewport_scale, user_scale)
+			existing.merge_hit(point, damage, is_weakpoint, is_rage_shot, resisted, _viewport_scale, user_scale)
 			existing.update_screen_position(camera, fallback_pos)
 			set_process(true)
 			return
-		_by_target.erase(target_id)
+		by_target.erase(target_id)
 
 	var popup: DamageNumberScript = _acquire()
 	_scatter_flip = -_scatter_flip
@@ -155,6 +163,7 @@ func _on_hit_landed(
 		damage,
 		is_weakpoint,
 		is_rage_shot,
+		resisted,
 		_scatter_flip,
 		_viewport_scale,
 		user_scale,
@@ -162,5 +171,16 @@ func _on_hit_landed(
 	popup.update_screen_position(camera, fallback_pos)
 	_active.append(popup)
 	if target_id != 0:
-		_by_target[target_id] = popup
+		by_target[target_id] = popup
 	set_process(true)
+
+
+## True when `target` (or the enemy that owns it) takes reduced body damage right now
+## (`body_damage_scale < 1.0`, e.g. a Herald-cabled enemy).
+static func is_resisted_target(target: Node) -> bool:
+	var node: Node = target
+	while node != null and is_instance_valid(node):
+		if &"body_damage_scale" in node:
+			return float(node.get(&"body_damage_scale")) < 1.0
+		node = node.get_parent()
+	return false

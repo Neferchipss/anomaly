@@ -1,0 +1,32 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://art/env/kit_base08/b08_block_3x2p625x1p125_c.glb" id="1_mesh"]
+[ext_resource type="Material" path="res://art/env/kit_base08/b08_trim.tres" id="2_mat"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(1.42, 0.1371, 3.84)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(0.6857, 3.1482, 3.84)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(0.6857, 0.2682, 3.84)
+
+[node name="b08_block_3x2p625x1p125_c" type="StaticBody3D"]
+
+[node name="Mesh" parent="." instance=ExtResource("1_mesh")]
+
+[node name="b08_block_3x2p625x1p125_c" parent="Mesh" index="0"]
+material_override = ExtResource("2_mat")
+
+[node name="Col1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0686, -0)
+shape = SubResource("Box_1")
+
+[node name="Col2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3671, 1.7112, -0)
+shape = SubResource("Box_2")
+
+[node name="Col3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3186, 3.1512, -0)
+shape = SubResource("Box_3")
