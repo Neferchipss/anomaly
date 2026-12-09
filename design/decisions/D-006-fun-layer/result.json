@@ -1,0 +1,251 @@
+{
+  "counted_at": "2026-12-09T21:38:50.063Z",
+  "outcome": "winner",
+  "winner": "C",
+  "pass_score": 60,
+  "quorum": "degraded",
+  "tie_note": "Top two within 3 points: decided head-to-head (3–3), then by fit.",
+  "weights": {
+    "pillars": 2,
+    "fit": 3,
+    "fun": 3,
+    "buildable": 2,
+    "clarity": 1
+  },
+  "voters": [
+    {
+      "id": "nefer-voter-claude-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-3",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-4",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-5",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-6",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "C",
+      "score": 71.6,
+      "fit": 4.2,
+      "ballots": 6
+    },
+    {
+      "p": "A",
+      "score": 72.7,
+      "fit": 3.8,
+      "ballots": 6
+    },
+    {
+      "p": "B",
+      "score": 70.1,
+      "fit": 4,
+      "ballots": 6
+    }
+  ],
+  "matrix": {
+    "A": {
+      "nefer-voter-claude-1": 77,
+      "nefer-voter-claude-2": 64,
+      "nefer-voter-claude-3": 77,
+      "nefer-voter-claude-4": 77,
+      "nefer-voter-claude-5": 70,
+      "nefer-voter-claude-6": 70
+    },
+    "B": {
+      "nefer-voter-claude-1": 89,
+      "nefer-voter-claude-2": 45,
+      "nefer-voter-claude-3": 57,
+      "nefer-voter-claude-4": 84,
+      "nefer-voter-claude-5": 66,
+      "nefer-voter-claude-6": 80
+    },
+    "C": {
+      "nefer-voter-claude-1": 61,
+      "nefer-voter-claude-2": 75,
+      "nefer-voter-claude-3": 86,
+      "nefer-voter-claude-4": 68,
+      "nefer-voter-claude-5": 82,
+      "nefer-voter-claude-6": 57
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "nefer-voter-claude-1-B1",
+      "to": "B",
+      "change": "Cut Salvage to ~16 props per level, meter full at ~13",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-1-B2",
+      "to": "B",
+      "change": "Revisit offers 'arenas cleared' or 'arenas live'; Bad Ideas work in both",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-1-B3",
+      "to": "B",
+      "change": "Enemy idle gags on dormant enemies only; awake enemies stay clean and readable",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-1",
+      "to": "C",
+      "change": "Marks pay the level's skill point at 2 of 3 instead of any one; lower back to any one if first runs fall short of D-005's expected bonus points",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-2",
+      "to": "C",
+      "change": "Add chalk marks of the player's own deaths that reappear on an arena wall on re-entry (cosmetic decal, dry gag)",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-3",
+      "to": "C",
+      "change": "Art bible note: the Secret padlock is a distinct static-prop glyph so its amber weakpoint is not read as an enemy target",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-2-4",
+      "to": "C",
+      "change": "Tool Secrets in L1-L3 need a tool the player does not own at that level, so a Revisit has something new to reach",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-1",
+      "to": "C",
+      "change": "Mercy-class runs still count Marks and finds; only the new skill point and badges are blocked",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-2",
+      "to": "C",
+      "change": "A fall in any secret route puts the player back on the last safe ledge at no cost (instant retry)",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-3",
+      "to": "C",
+      "change": "Drop The Dump micro-level and the enemies-lane dormant-pose task; art places dormant gags as props",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-3-4",
+      "to": "C",
+      "change": "Ledger hints name a tool only once the player owns that tool",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-4-1",
+      "to": "B",
+      "change": "Cut Salvage to ~16 props per level (meter full at ~12): 30 is too heavy for the art lane and invites counter-hunting",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-4-2",
+      "to": "B",
+      "change": "Rename 'The Ledger' to avoid the clash with C's name, and make Revisit the first cut if it slips past M5 (replay full levels instead)",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-4-3",
+      "to": "A",
+      "change": "State that Hard modifiers are first-run-legal only if they never make the level easier, and name the DESIGN 'no dead ends' exception for stashes",
+      "by": "nefer-voter-claude-4",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-5-1",
+      "to": "C",
+      "change": "Give each level a cosmetic Gun Charm for completing its 5 Remnants (as A and B do), so the Remnants mark has a reward even when the point was already paid by Salvage.",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-5-2",
+      "to": "C",
+      "change": "Add an optional Revisit toggle 'arenas already cleared' (from B), off by default, so a third run can cost about a minute; the point and Marks still count once.",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-5-3",
+      "to": "C",
+      "change": "Give the amber padlock a unique shape and ink rim so it cannot be read as an enemy weakpoint, and make the dormant enemy poses a could-have, not part of M3-M5.",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-6-1",
+      "to": "B",
+      "change": "Cut Salvage to about 16 marked props per level with the meter full at 12; keep the 12-prop art kit",
+      "by": "nefer-voter-claude-6",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-6-2",
+      "to": "B",
+      "change": "Revisit has a toggle: arenas cleared (default) or arenas live",
+      "by": "nefer-voter-claude-6",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "nefer-voter-claude-6-3",
+      "to": "B",
+      "change": "Add one visible-but-sealed Deep Crack (L2, needs satchel) seen on the first run, to give a first-run reason to return",
+      "by": "nefer-voter-claude-6",
+      "support": 0,
+      "passed": false
+    }
+  ],
+  "problems": []
+}

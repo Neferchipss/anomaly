@@ -242,7 +242,6 @@ Master **guitar** stem only. *Differs:* tight palm-muted riffs on the low A that
 Master stems **piano + other**. *Differs:* cold brass-like synth stabs and snare rolls; the "full yard at once" layer.
 This arena has 4 waves: there is no separate `wave4` file (the layer set has `wave3` for "wave 3 and later", as in L1–L3), so waves 3 and 4 both play `wave3`; wave 4 is carried by the arena's own enemy pressure and Rage.
 
-
 ### 6. `rage` (complete mix)
 *Cover* of the chosen master, whole mix. *Differs:* the march turns into a stampede: blast-beat drums and a screaming lead, still at 180 BPM.
 - **Style:** `extreme industrial thrash metal, frantic blast-beat 180 BPM in A phrygian, double-kick drums, screaming siren lead guitar, drop-A distorted chugs, explosive maximum intensity, huge tight modern mix`
@@ -297,7 +296,6 @@ Master **guitar** stem only. *Differs:* the heaviest riffs yet: slow, wide drop-
 Master stems **piano + other**. *Differs:* grinding synth, steel clang and metal percussion; the "machine at full power" layer.
 This arena has 4 waves: there is no separate `wave4` file (waves 3 and 4 both play `wave3`), same as `arena_l4`.
 
-
 ### 6. `rage` (complete mix)
 *Cover* of the chosen master, whole mix. *Differs:* a siren lead and blast beats over the half-time chugs; the fastest, heaviest file in the game short of the boss.
 - **Style:** `extreme industrial metal, frantic blast-beat 192 BPM in E phrygian, double-kick drums, screaming siren lead guitar, huge drop-E distorted chugs and sub bass, explosive maximum intensity, huge tight modern mix`
@@ -311,3 +309,115 @@ As for `arena_l1`, stretched to **exactly 20.000 s**: `rubberband=tempo=SECTION/
 | | Date | Suno song | Plan | Notes |
 |---|---|---|---|---|
 | (none yet) | | | free, v6-mini | NEFER generates up to 3 masters, then ambience and Rage from the chosen one |
+
+---
+
+## boss_heart: the final boss (Heart of the Wreck, D-004 proposal A)
+
+One master song, three phases, a finisher and an ending. **State: no audio yet.** The boss is three verbs (Strip, Climb, Cut), so the music changes with each verb, but it is one fight in one hall: **one tempo and one key for every file**, so every switch can land on a bar line.
+
+### Targets
+| Property | Target |
+|---|---|
+| Tempo | **128 BPM**, steady, 4/4, no tempo changes in any file (within 1 BPM). Phase 3 feels fastest through double-time drums and 16th-note riffing at the same 128 BPM, never through a different BPM |
+| Key | **E Phrygian, drop D tuning**, every file. Horn drone on E. Phase 3 lifts by register (lead an octave up), not by key change |
+| Loop | 16 bars = 30.000 s = 1,440,000 samples at 48 kHz, cut on bar boundaries (bar = 1.875 s) |
+| Loudness / vocals | as `arena_l1` (-14 to -10 LUFS full mix, peak below -1 dBFS, no vocals) |
+| Intensity ladder | P1 < P2 < P3 (RMS at game trims); the finisher is the loudest moment, the end drone the quietest |
+| Plan | free, v6-mini, no Max Mode. As in `arena_l1`: no Exclude field and no Instrumental switch, so leave the lyrics box empty and keep the Exclude terms out of the style text (say what you want instead). The Exclude lines below are for when the field exists |
+
+Sound of the fight: the wreck's heart waking up. A colossal horn like a ship's foghorn, hull groans, drop-tuned chugs, steam and hydraulic percussion. Cold and huge, not fast, until Phase 3.
+
+### Files and how each is made
+| File | Used for | Made how |
+|---|---|---|
+| `boss_p1.ogg` | Phase 1 Strip: heavy, slow-feel, horn-led | **Master** (section 1). Also split locally with Demucs (see `arena_l1`) into `boss_p1_low` (drums+bass), `boss_p1_horn` (piano+other: horn, drone, FX) and `boss_p1_gtr` (guitar) |
+| `boss_p2.ogg` | Phase 2 Climb: P1 plus the riff layer | *Cover* of the master, full mix |
+| `boss_p3.ogg` | Phase 3 Cut: fastest, highest | *Cover* of the master, full mix |
+| `boss_finisher.ogg` | the iris finish: the build, one-shot, ~15 s | *Cover* of the master, ends on a hard final hit |
+| `boss_finisher_hit.ogg` | the killing blow, one-shot, ≤2 s | the final hit, cut from the same take as `boss_finisher` |
+| `boss_end.ogg` | the silence after: low drone, loops | *Cover* of the master, ambient |
+
+Covers only approximately keep the master's tempo and key, so **never stack P1 stems with a P2/P3 cover**. Each phase file plays alone, and a switch is a crossfade on a bar line. Reject any take more than ~2% off 128 BPM or off E Phrygian. Cutting files: as in `arena_l1`, with `SECTION = 64 × 60 / 128 = 30.0` s (no stretch needed at exactly 128 BPM) and `atrim=end_sample=1440000`; `loop=true`, `beat_count=64` in each loop's `.ogg.import` (not the finisher).
+
+### 1. `boss_p1`: Phase 1, Strip (master)
+Heavy, slow-feel, horn-led.
+- **Style:** `industrial doom metal, heavy slow-feel half-time groove at 128 BPM in E phrygian, drop-D crushing guitars and sub bass, colossal ship-horn lead and hull groans, hydraulic steam percussion, menacing and enormous, huge tight modern mix`
+- **Exclude:** `vocals, choir, orchestral, fast`
+- **Structure tags:**
+```
+[Intro]
+[Main Riff]
+[Main Riff]
+[Build]
+[Main Riff]
+[Main Riff]
+[Breakdown]
+[Main Riff]
+[Outro]
+```
+- **Variation B:** `sludge metal, lumbering half-time stomp at 128 BPM in E phrygian, drop-D fuzz guitars and rumbling bass, deep brass horn blasts over slow chords, clanking anvil hits, ominous and gigantic, huge tight modern mix`
+- **Variation C (v6-wild, for contrast):** `industrial metal, massive slow march at 128 BPM in E phrygian, down-tuned grinding riffs, foghorn synth lead, pounding metal-pipe drums, dread and weight, huge tight modern mix`
+
+### 2. `boss_p2`: Phase 2, Climb (adds the riff layer)
+D-004 proposal A: "a riff layer joins" when the petals fall. The horn and drone stay; the new thing is a **driving chugging riff and a grinding lead** over tighter, straighter drums. *Cover* of the chosen master.
+- **Style:** `industrial groove metal, driving 128 BPM in E phrygian, deep horn drone underneath, relentless drop-D chugging riff with grinding lead guitar, tight straight drums, rising tension, huge tight modern mix`
+- **Exclude:** `vocals, choir, orchestral, slow`
+- **Structure tags:** `[Main Riff]` `[Main Riff]` `[Build]` `[Main Riff]` `[Main Riff]`
+- **Variation B:** `industrial thrash groove, 128 BPM in E phrygian, chugging gallop riff over a held horn drone, clanking metal percussion, climbing intensity, huge tight modern mix`
+- **Variation C (v6-wild):** `mechanical groove metal, 128 BPM in E phrygian, staccato machine-gun riff and siren-like lead over the horn, hammering drums, escalating, huge tight modern mix`
+
+### 3. `boss_p3`: Phase 3, Cut (fastest, highest)
+The core tears free and the hall swings. Same 128 BPM and key, but **double-time drums, 16th-note riffing and the lead an octave up**: it feels twice as fast and is the highest in pitch. The horn is gone; hull groans stay as texture.
+- **Style:** `extreme industrial metal, double-time double-kick drums at 128 BPM in E phrygian, frantic 16th-note drop-D riffs, screaming high lead guitar an octave up, chaotic metal percussion, maximum intensity, huge tight modern mix`
+- **Exclude:** `vocals, choir, orchestral, half-time, fade out`
+- **Structure tags:** `[Main Riff]` `[Solo]` `[Main Riff]` `[Solo]` `[Main Riff]`
+- **Variation B:** `blackened industrial metal, blast-beat drums at 128 BPM in E phrygian, tremolo-picked riffs, high shrieking siren lead, clanging machinery, frantic and relentless, huge tight modern mix`
+- **Variation C (v6-wild):** `cyber metal, hyperspeed double-time at 128 BPM in E phrygian, glitchy chugs and a soaring high lead, crashing metal percussion, desperate climax, huge tight modern mix`
+
+### 4. `boss_finisher`: the iris finish (stinger, ~15-20 s, one-shot)
+Plays when the iris opens for the last Rage shot. Holding breath, then one hit. The iris is open only 6 s and the player can kill at any moment in it, so the take is cut in two: the build (`boss_finisher`) and the hit (`boss_finisher_hit`), which fires on the kill.
+- **Style:** `epic industrial metal climax, 128 BPM in E phrygian, rising pounding drums, ascending guitar and horn swell building to one massive final hit, then abrupt stop, huge tight modern mix`
+- **Exclude:** `vocals, choir, fade out, long outro`
+- **Structure tags:** `[Build]` `[Climax]` `[End]`
+- **Variation B:** `cinematic metal, 128 BPM in E phrygian, accelerating drum roll and rising horn over a held guitar chord, ending on one crushing hit`
+- **Variation C (v6-wild):** `industrial metal riser, 128 BPM in E phrygian, escalating chugs and metal percussion into a huge final impact`
+- Cut `boss_finisher` to end just before the final hit. Cut `boss_finisher_hit` from the hit onwards, at most 2 s, trimmed hard (no long tail), so the silence after it is real.
+
+### 5. `boss_end`: the silence after (loop)
+The wreck is scrap. Almost nothing: a dying low drone and metal ticks.
+- **Style:** `dark ambient drone, very slow, E phrygian, low fading machinery hum, distant metal ticks and settling scrap, empty cavernous hall, hollow and quiet`
+- **Exclude:** `drums, guitar, vocals, melody`
+- **Structure tags:** `[Ambient]` `[Ambient]`
+- **Variation B:** `sparse industrial ambient, low E drone, dripping slag and creaking metal, vast silence`
+- **Variation C (v6-wild):** `post-apocalyptic ambient, deep sub drone in E, faint wind through an empty factory, stillness`
+- Cut a 30.000 s loop with a clean seam (a drone needs no beat grid).
+
+### Layer plan (for the music system)
+Keyed to the `boss` contract events (`Events.boss_started`, `boss_phase_changed(phase)`, `boss_window(seconds)`, `boss_defeated()`) and `Tune.data.boss_*`. On the boss stage, boss music **replaces `CombatMusic`**: no wave or Rage music layers there (Rage keeps its screen effect).
+
+| State / event | Plays | Transition |
+|---|---|---|
+| `boss_started` (phase 0, hall goes crimson) | `boss_p1_horn` alone (horn + drone) | 1.0 s fade in |
+| `boss_phase_changed(1)` Strip | `boss_p1_low` + `boss_p1_horn` + `boss_p1_gtr` (the `boss_p1` stems) | the **music drop**: drums and guitars hit on the first bar line after the signal (≤ 1.875 s) |
+| `boss_window(s)` after Phase 1 (4 s) | `boss_p1_horn` only, -3 dB | `boss_p1_low` and `_gtr` fade out in 0.5 s: drums out, horn and drone hang (the breath) |
+| `boss_phase_changed(2)` Climb | `boss_p2` full mix | crossfade 1 bar from the horn bed, start `boss_p2` at its bar 1: the riff layer joins |
+| `boss_window(s)` after Phase 2 (4 s) | `boss_p2` ducks -9 dB, fades to silence over the window | hull groan SFX owns the gap; no stem split for P2, so a duck instead of a stem drop |
+| `boss_phase_changed(3)` Cut | `boss_p3` full mix | hard cut on a bar line with a 0.5 s crossfade: fastest and highest |
+| `boss_weakpoint_destroyed(_, 0)` in phase 3 (4th cable cut, the iris opens) | `boss_finisher` replaces `boss_p3`, one-shot | immediate, 0.5 s crossfade (no wait for a bar line). If it ends and the boss is still alive, `boss_p3` returns |
+| `boss_defeated` | stop everything instantly, play `boss_finisher_hit`, then **1.5 s true silence**, then `boss_end` fades in over 4 s and loops | the silence is part of the music; never restart `boss_end` if it already plays |
+| `restart_requested` in Phase 2 or 3 | that phase's file from bar 1 | matches the contract's checkpoint rule |
+
+All switches land on a bar line (1.875 s) except the finisher and `boss_defeated`. Volumes through `Tune.data.music_*`. File names are fixed: `game/audio/music/boss_heart/{boss_p1,boss_p1_low,boss_p1_horn,boss_p1_gtr,boss_p2,boss_p3,boss_finisher,boss_finisher_hit,boss_end}.ogg`. Until Suno files exist, use placeholder loops from `tools/make_placeholders.gd`.
+
+### Reference tracks (real bosses whose music changes with phases)
+Breakdown and sources: `kb/references/boss-phase-music.md`. **No mm:ss timestamps:** no source I found states them and agents can't listen, so each change is given as the in-fight cue. NEFER: add the timestamp if you listen.
+| Track | Where it changes | What we take |
+|---|---|---|
+| Dark Souls III, "Soul of Cinder" | start of phase 2: Gwyn's theme from the first Dark Souls comes in ([wiki, Trivia](https://darksouls3.wiki.fextralife.com/Soul+of+Cinder)) | the change of phase is a change of musical voice the player can't miss |
+| Metal Gear Rising: Revengeance, boss themes | the arrangement builds through the fight; the vocals arrive at the end ([Wikipedia](https://en.wikipedia.org/wiki/Music_of_Metal_Gear_Rising:_Revengeance)) | hold one element back for the end: our high lead and the finisher hit |
+
+### Record
+| | Date | Suno song | Plan | Notes |
+|---|---|---|---|---|
+| (none yet) | | | free, v6-mini | NEFER generates up to 3 masters of `boss_p1`, the council picks one, then P2, P3, finisher and end are made as Covers of it |
