@@ -205,6 +205,7 @@ func reset() -> void:
 
 func _can_target() -> bool:
 	return not is_pulling() \
+			and ToolUnlocks.allows(self, &"grapple") \
 			and is_instance_valid(_player) and _player.input_enabled \
 			and is_instance_valid(_camera) and _camera.is_inside_tree() \
 			and not is_on_global_cooldown()
