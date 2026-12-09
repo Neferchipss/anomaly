@@ -10,7 +10,7 @@ Skeleton (5 bones, rigid skinning, every part is 100% one bone):
         knuckle (y 11.5..14) amber knuckle drum (ONLY amber), clamps, four fingers
     piston (pivot (0,3.4,1.9)) rod: rotates + stretches to follow the elbow bracket (computed per key)
 Actions (24 fps): idle, slam, sweep, jab, retract, die (die ends in the torn-out pose, the arm hanging off the wall).
-Palette (zone 5): crimson #8a4545, teal-grey iron #3a4a4c, maroon #281819, tan #cda67d, rust #956544, rod #8fa3a3.
+Palette (zone 5): crimson #8a4545, teal-grey iron #3a4a4c, maroon #281819, tan #cda67d, rust #6a3c3e, rod #8fa3a3.
 Amber #ffb21f is used on the knuckle drum only; no cyan, rage red or acid green.
 """
 import math
@@ -32,7 +32,7 @@ V = Vector
 
 COLORS = {
     "crimson": "#8a4545", "iron": "#3a4a4c", "maroon": "#281819", "tan": "#cda67d",
-    "rust": "#956544", "rod": "#8fa3a3", "black": "#14100f", "amber": "#ffb21f",
+    "rust": "#6a3c3e", "rod": "#8fa3a3", "black": "#14100f", "amber": "#ffb21f",
 }
 ROUGH = {"crimson": 0.8, "iron": 0.7, "maroon": 0.85, "tan": 0.9, "rust": 0.8, "rod": 0.35, "black": 0.9, "amber": 0.5}
 METAL = {"crimson": 0.1, "iron": 0.2, "maroon": 0.1, "tan": 0.0, "rust": 0.15, "rod": 0.3, "black": 0.1, "amber": 0.0}
@@ -174,8 +174,8 @@ def build_parts():
         L = 1.2 + 1.5 * rng.random()
         e = V((x * 1.5, -0.5 - L, z * 1.5))
         mat = "black" if i % 3 else "maroon"
-        cyl(p, (x, -0.5, z), e, 0.17, 0.12, 8, mat)
-        cyl(p, e, e + V((0, -0.2, 0)), 0.14, 0.04, 8, "rust")
+        cyl(p, (x, -0.5, z), e, 0.26, 0.18, 8, mat)
+        cyl(p, e, e + V((0, -0.25, 0)), 0.22, 0.05, 8, "rust")
     for i in range(6):
         ang = i / 6 * math.tau
         x, z = math.cos(ang) * 2.7, math.sin(ang) * 2.7
@@ -210,7 +210,7 @@ def build_parts():
     cyl(p, (0, 3.4, 1.9), (0, 3.7, 1.9), 0.3, 0.3, 14, "iron")
 
     # ---- wrist: drum + palm
-    p = new("wrist", "wrist")
+    p = new("palm", "wrist")
     drum_x(p, 9.2, 0, 3.2, 1.1, "iron")
     for sx in (-1, 1):
         cyl(p, (sx * 1.65, 9.2, 0), (sx * 1.9, 9.2, 0), 1.22, 1.22, 20, "maroon")
@@ -226,10 +226,10 @@ def build_parts():
 
     # ---- knuckle: the amber joint is the only amber on the model
     p = new("knuckle_joint", "knuckle")
-    drum_x(p, 11.7, 0, 4.1, 1.12, "amber", 24)
+    drum_x(p, 11.7, 0, 4.5, 1.45, "amber", 24)
     for sx in (-1, 1):
-        cyl(p, (sx * 2.05, 11.7, 0), (sx * 2.4, 11.7, 0), 1.26, 1.26, 20, "iron")
-        bolt(p, (sx * 2.4, 11.7, 0), (sx, 0, 0), "rust", 0.28, 0.2)
+        cyl(p, (sx * 2.25, 11.7, 0), (sx * 2.5, 11.7, 0), 0.7, 0.7, 20, "iron")
+        bolt(p, (sx * 2.5, 11.7, 0), (sx, 0, 0), "rust", 0.28, 0.2)
 
     p = new("fist", "knuckle")
     xs = (-1.5, -0.5, 0.5, 1.5)
@@ -242,7 +242,7 @@ def build_parts():
     for i in range(6):
         bolt(p, (-1.9 + i * 0.76, 12.35, 1.1), (0, 0, 1), "rust", 0.16, 0.18)
     for sx in (-1, 1):
-        box(p, (sx * 2.1, 12.2, 0), (0.28, 1.6, 1.5), "iron", 0.06, 1)
+        box(p, (sx * 2.1, 13.0, 0), (0.28, 0.9, 1.5), "iron", 0.06, 1)
     return parts
 
 
@@ -474,9 +474,9 @@ def build_actions(rig):
         8: {"shoulder": (3, 0, 4, 0, 0.3, 0), "elbow": (-4, 0, -3, 0, 0, 0), "wrist": (3, 0, 0, 0, 0, 0)},
         16: {"shoulder": (12, 0, -5, 0, 0.6, 0.4), "elbow": (14, 0, 4, 0, 0, 0), "wrist": (8, 0, 0, 0, 0, 0), "knuckle": (6, 0, 0, 0, 0, 0)},
         26: {"shoulder": (14, 0, 6, 0, 1.0, 0.6), "elbow": (18, 0, -4, 0, 0, 0), "wrist": (10, 0, 0, 0, 0, 0), "knuckle": (8, 0, 0, 0, 0, 0)},
-        52: {"shoulder": (-26, 0, 4, 0, 1.6, -1.2), "elbow": (-18, 0, 3, 0, 0, 0), "wrist": (-14, 0, 0, 0, 0, 0), "knuckle": (-10, 0, 0, 0, 0, 0)},
-        62: {"shoulder": (-22, 0, 3, 0, 1.4, -1.0), "elbow": (-14, 0, 2, 0, 0, 0), "wrist": (-12, 0, 0, 0, 0, 0), "knuckle": (-8, 0, 0, 0, 0, 0)},
-        90: {"shoulder": (-25, 0, 4, 0, 1.5, -1.0), "elbow": (-16, 0, 3, 0, 0, 0), "wrist": (-13, 0, 0, 0, 0, 0), "knuckle": (-9, 0, 0, 0, 0, 0)},
+        52: {"shoulder": (-31, 0, 4, 0, 3.8, -0.8), "elbow": (-13, 0, 3, 0, 0, 0), "wrist": (-11, 0, 0, 0, 0, 0), "knuckle": (-7, 0, 0, 0, 0, 0)},
+        62: {"shoulder": (-26, 0, 3, 0, 3.5, -0.7), "elbow": (-10, 0, 2, 0, 0, 0), "wrist": (-9, 0, 0, 0, 0, 0), "knuckle": (-5, 0, 0, 0, 0, 0)},
+        90: {"shoulder": (-29, 0, 4, 0, 3.7, -0.8), "elbow": (-12, 0, 3, 0, 0, 0), "wrist": (-10, 0, 0, 0, 0, 0), "knuckle": (-6, 0, 0, 0, 0, 0)},
     }))
     return acts
 

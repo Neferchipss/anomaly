@@ -25,7 +25,7 @@ environment = SubResource("env")
 compositor = ExtResource("3_comp")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.66, 2.62, 0)
+rotation = Vector3(-0.66, -2.2, 0)
 light_color = Color(1, 0.94, 0.86, 1)
 light_energy = 1.12
 shadow_enabled = true
