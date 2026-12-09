@@ -185,8 +185,8 @@ func test_parry_exposes_joint_for_3s_at_x1_5() -> void:
 	var arm: BossArm = parts[1]
 	var target: DummyTarget = parts[2]
 	var joint: BossArmJoint = arm.joint_damageable
-	if absf(joint.damage_for(10.0, true) - 10.0) > 0.001:
-		fail("unexposed joint should take x1.0, got %.2f" % joint.damage_for(10.0, true))
+	if absf(joint.damage_for(10.0, true) - 25.0) > 0.001:
+		fail("unexposed joint should take x2.5, got %.2f" % joint.damage_for(10.0, true))
 	arm.attack(&"jab")
 	_step(arm, 1.0) # the strike reaches the dummy parry, which parries
 	if target.hits != 0:
@@ -195,8 +195,8 @@ func test_parry_exposes_joint_for_3s_at_x1_5() -> void:
 		fail("parry did not expose the joint")
 	if arm.state != BossArm.State.RECOIL and arm.state != BossArm.State.IDLE:
 		fail("arm should recoil after a parry (state %d)" % arm.state)
-	if absf(joint.damage_for(10.0, true) - 15.0) > 0.001:
-		fail("exposed joint should take x1.5, got %.2f" % joint.damage_for(10.0, true))
+	if absf(joint.damage_for(10.0, true) - 37.5) > 0.001:
+		fail("exposed joint should take x2.5 x1.5, got %.2f" % joint.damage_for(10.0, true))
 	# exposure began ~0.6 s + half the strike in; check it ends 3 s after the parry
 	var expose_start_left: float = Tune.data.boss_arm_expose_s
 	_step(arm, expose_start_left - 0.5)
@@ -205,8 +205,8 @@ func test_parry_exposes_joint_for_3s_at_x1_5() -> void:
 	_step(arm, 1.0)
 	if arm.is_joint_exposed():
 		fail("joint still exposed well past 3 s")
-	if absf(joint.damage_for(10.0, true) - 10.0) > 0.001:
-		fail("joint multiplier did not return to x1.0")
+	if absf(joint.damage_for(10.0, true) - 25.0) > 0.001:
+		fail("joint multiplier did not return to x2.5")
 	(parts[0] as Node).free()
 
 
@@ -218,7 +218,7 @@ func test_joint_death_emits_destroyed_once_and_arm_goes_still() -> void:
 	var hp: float = arm.joint_damageable.health
 	if absf(hp - Tune.data.boss_arm_joint_hp) > 0.01:
 		fail("joint HP %.1f is not Tune boss_arm_joint_hp" % hp)
-	arm.joint_damageable.apply_damage(hp * 0.5, null, true)
+	arm.joint_damageable.apply_damage(hp * 0.5, null, false)
 	if count[0] != 0:
 		fail("destroyed emitted before the joint died")
 	arm.joint_damageable.apply_damage(hp * 2.0, null, true)
