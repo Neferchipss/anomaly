@@ -23,28 +23,86 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # LFS: fetch only what the build needs (game/**, not art-src/**), from a cache when unchanged.
       - uses: actions/checkout@v4
-        with: { lfs: true }
+        with: { lfs: false }
 
       - name: No Godot project yet
         if: hashFiles('game/project.godot') == ''
         run: echo "No game/project.godot yet, milestone 1 creates it. Nothing to build, check passes."
 
-      - name: Install Godot + export templates
+      - name: Compute cache keys
         if: hashFiles('game/project.godot') != ''
+        id: keys
+        run: |
+          echo "lfs=$(git lfs ls-files -l -I 'game/**' | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
+          # every .import file plus the source asset it belongs to (git blob ids: LFS pointers carry the content hash)
+          {
+            git ls-files 'game/**/*.import'
+            git ls-files 'game/**/*.import' | sed 's/\.import$//'
+          } | sort -u | xargs -d '\n' git ls-files -s -- | sha256sum | cut -c1-32 > import.key
+          echo "import=$(cat import.key)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache LFS objects
+        if: hashFiles('game/project.godot') != ''
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ steps.keys.outputs.lfs }}
+          restore-keys: lfs-
+
+      - name: Pull LFS files for game/
+        if: hashFiles('game/project.godot') != ''
+        run: git lfs pull --include="game/**"
+
+      - name: Cache Godot + export templates
+        if: hashFiles('game/project.godot') != ''
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-bin
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}
+
+      - name: Install Godot + export templates
+        if: hashFiles('game/project.godot') != '' && steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           V="${GODOT_VERSION}-${GODOT_CHANNEL}"
           BASE="https://github.com/godotengine/godot-builds/releases/download/${V}"
           curl -sSL -o godot.zip "${BASE}/Godot_v${V}_linux.x86_64.zip"
           curl -sSL -o tpl.tpz "${BASE}/Godot_v${V}_export_templates.tpz"
-          unzip -q godot.zip && mv "Godot_v${V}_linux.x86_64" /usr/local/bin/godot
+          mkdir -p "$HOME/godot-bin"
+          unzip -q godot.zip && mv "Godot_v${V}_linux.x86_64" "$HOME/godot-bin/godot"
           mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_CHANNEL}"
           unzip -q tpl.tpz -d /tmp/tpl
           mv /tmp/tpl/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_CHANNEL}/"
 
+      - name: Put Godot on PATH
+        if: hashFiles('game/project.godot') != ''
+        run: |
+          chmod +x "$HOME/godot-bin/godot"
+          echo "$HOME/godot-bin" >> "$GITHUB_PATH"
+
+      # Only assets whose source changed re-import; the rest come from the cache.
+      - name: Cache Godot imports
+        if: hashFiles('game/project.godot') != ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            game/.godot/imported
+            game/.godot/uid_cache.bin
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ steps.keys.outputs.import }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+
       - name: Import project (fails on script/parse errors)
         if: hashFiles('game/project.godot') != ''
-        run: godot --headless --path "$PROJECT_DIR" --import 2>&1 | tee import.log; ! grep -E "SCRIPT ERROR|Parse Error" import.log
+        run: |
+          set -o pipefail
+          START=$(date +%s)
+          godot --headless --path "$PROJECT_DIR" --import 2>&1 | tee import.log
+          echo "Import took $(( $(date +%s) - START )) s, $(wc -l < import.log) log lines, $(grep -ci 'reimport\|importing' import.log || true) import lines"
+          ! grep -E "SCRIPT ERROR|Parse Error" import.log
 
       - name: Run headless tests
         if: hashFiles('game/project.godot') != '' && hashFiles('game/tests/run_all.gd') != ''
