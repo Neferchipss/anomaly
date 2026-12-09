@@ -34,6 +34,11 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Gun sound layering (shots & mode switch) | [gun-sound-layering](gun-sound-layering.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #242 |
 | Damage numbers | [damage-numbers](damage-numbers.md) | Fortnite, Borderlands 3 | #69 |
 | Death screen (retry overlay) | [death-screen](death-screen.md) | Hi-Fi RUSH, ULTRAKILL, our pause menu ink style | #230 |
+| Level clear card (end-of-level results) | [level-clear](level-clear.md) | Neon White, ULTRAKILL | #337 |
+| Horizon mega-landmark (fog-exempt wreck) | [horizon-mega-landmark](horizon-mega-landmark.md) | Half-Life 2 (Citadel), Sable, our `slide-09` & `env-concept-3d` | #284 |
 | Enemy positional audio cues | [enemy-audio-cues](enemy-audio-cues.md) | Left 4 Dead, DOOM Eternal, ULTRAKILL | #231 (Jackal Claw & Pouncer loops, `EnemyAudioLoopPool`) |
+| Level 1 Dry Cistern dressing | [level1-dry-cistern-art](level1-dry-cistern-art.md) | LA River channel, Chand Baori, irrigation pump houses, Sable | #335 |
 | Quiet traversal ambience (wind bed & one-shots) | [traversal-ambience](traversal-ambience.md) | Dune: Awakening, Half-Life 2 (Source soundscapes) | #328 |
 | Jackal Claw model (mask, scrap harness, claw arms) | [jackal-claw-model](jackal-claw-model.md) | our concept sheet & sculpt, jackal anatomy, M17/GP-5 masks, Mad Max 2, Borderlands 2 | #340 |
+| Traversal connectors & landmark framing | [traversal-connectors](traversal-connectors.md) | Half-Life 2, DOOM Eternal, ULTRAKILL, The Level Design Book | #283 (Level 1 walks: C1A & C1B) |
+| Compact desert courtyard & pack breach | [level1-windmill-basin](level1-windmill-basin.md) | DOOM Eternal, The Level Design Book, ULTRAKILL, Half-Life 2 | #282 (Level 1 A2) |
