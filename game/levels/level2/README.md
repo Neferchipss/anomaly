@@ -6,7 +6,7 @@ Greybox walks from design proposal C (`design/decisions/D-003-level-structure/pr
 ## C2A: The Rigger's Gap (`l2_c2a_riggers_gap.tscn`, ~190 m, ~19 s walk + the swing)
 - **Beat:** yard run past dead cables and a painted tally wall (`Story/WarningTally`) to a fallen rigger's perch (`PerchDeck`, +0.5 m, `GrapplePickup` `Area3D` with a warm light). Taking the pickup gives the grapple. Then the Takeoff lip, a 34 m trench, and a landing with a warm-lit exit frame. The wreck silhouette (`Geometry/Backdrop`) shows above the exit wall.
 - **The gap:** `Hook1` is 16 m past the lip, `Hook2` is 18 m past `Hook1`; both hang on dead pylons. A missed swing drops 11 m onto the trench floor; `MissRamp` (18 degrees, 10 m wide) walks back up to the landing.
-- **Grapple unlock:** no grapple-unlock flag or signal exists in the project yet. The scene root (`L2C2ARiggersGap`) keeps a scene-local `grapple_unlocked: bool` and a `grapple_granted` signal, set by `grant_grapple()` when the player body (a `CharacterBody3D` with `launch`) enters `GrapplePickup`. When a real unlock contract lands, replace the body of `grant_grapple()`.
+- **Grapple unlock:** the gap uses `ToolPickup` (`GrapplePickup`, `tool = &"grapple"`, contract `tool-unlocks`); `_ready` calls `start_with([])` on the player's `ToolUnlocks`, so the grapple stays locked until the pickup is touched.
 
 ## C2B: The Cable Catwalk (`l2_c2b_cable_catwalk.tscn`, ~220 m, ~21 s)
 - **Beat:** a long yard run to a dead crane arm (`Geometry/Crane/DeadCraneArm`, visual only), two hooks up the arm (`Hook1` 17 m from the base, `Hook2` ~20 m further at the tip), then a catwalk 15 m up between humming conduits. There is no walkable route up; the grapple is the way.
