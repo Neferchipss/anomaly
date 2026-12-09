@@ -8,7 +8,7 @@ Arena 2 reference breakdown: `kb/references/level1-windmill-basin.md` (plus `kb/
 
 ## Arena 2 — The Windmill Basin (`l1_a2_windmill_basin.tscn`)
 
-An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`, `7 m` corner chamfers) anchored by a central creaking rusted wind-turbine pylon whose slow rotating 3-blade rotor sweeps a crisp moving shadow across figure-8 dunes. Built for Level 1's grounded kit (Pistol + Assault Rifle; zero grapple or satchel required) to unlock **Rage** organically and pay it off against a breaching 7-Claw pack.
+An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`, `7 m` corner chamfers) anchored by a central dressed broken farm windmill (#342): a many-bladed wheel on a lattice tower over a stone well head. The wheel turns slowly and sweeps a crisp moving shadow across figure-8 dunes. Built for Level 1's grounded kit (Pistol + Assault Rifle; zero grapple or satchel required) to unlock **Rage** organically and pay it off against a breaching 7-Claw pack.
 
 ### Layout & Two Tiers
 
@@ -40,7 +40,7 @@ An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`
 | **Tier 1** | `+2.4 m` | **West Dune Ridge** & **East Dune Ridge** (asymmetric flanking terraces) | Bidirectional `3.4 m`-wide walkable sand ramps (`~24–25°`) on both North and South ends; open drop-offs into center | Elevated weakpoint sightlines onto Claw masks across the dunes, quick flank resets, rim small-health perches |
 
 - **Containment:** Perimeter walls rise to `13.0 m` (`10.6 m` above the `+2.4 m` Tier-1 ridges, exceeding the `>= 10 m` rule). The `+3.5 m` South Entry Overlook is a one-way drop-in (`> 1.6 m` jump height) sealed behind by `EntranceDoor`; the Wave 3 North Breach Bay is a fully walled and roofed pen (`4.2 m` ceiling), so containment holds even after the north shutter opens.
-- **Rotating Turbine Blade Shadow:** `TurbineRotor` (hub at `Y = 10.6 m`, `6.2 m` blades, lowest tip clearance `4.4 m`) rotates slowly at `0.38 rad/s` (~16.5 s/rev) with zero physics collision and zero damage, sweeping a moving shadow across the central figure-8 lanes.
+- **Rotating Windmill Wheel Shadow:** `TurbineRotor` (the many-bladed `Wheel`; hub at `Y = 10.6 m`, `6.2 m` blades, lowest tip clearance `4.4 m`) rotates slowly at `0.38 rad/s` (~16.5 s/rev) with zero physics collision and zero damage, sweeping a moving shadow across the central figure-8 lanes.
 
 ---
 
@@ -70,6 +70,21 @@ An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`
 3. **How it points to the wreck:** From the `+3.5 m` South Entry Overlook, the fog-exempt maroon-brown Wreck silhouette rises over the north rim just right of the turbine hub, on the same side as the severed black floor siphon cable and the sunlit NE `ExitDoor`.
 4. **Its routes:** Dual-lobe **figure-8** sand lanes (`>= 5 m` clearance around the central `2.2 m` pylon base) paired with asymmetric West and East `+2.4 m` dune ridges; every pocket has **>= 2 exits** (bidirectional North and South walkable ramps plus open inner drop-offs, chamfered octagon walls, and open-backed `1.1 m` / `2.2 m` maneuver cover with zero dead ends).
 5. **How navigation reads:** Purely through architecture, luminance, and landmark — zero HUD arrows and zero reserved gameplay colours (`#ffb21f`, `#36f0ff`, `#ff2d3a`, `#9dff4a`) on geometry: the dark recessed North Breach Shutter reads as a hostile monster bay, while the warm-white (`#fff4e0`) sunlit NE portal frames the Wreck on the horizon and the severed black floor cable guides the eye straight out once cleared.
+
+---
+
+## The assembled level (`level_1.tscn`)
+
+`level_1.tscn` (script `level_1.gd`, `Level1`) instances the finished pieces whole, with no copied geometry, in play order:
+
+1. `Ridge` (C1A Sunlit Ridge), then `A1DryCistern`, `Culvert` (C1B), `A2WindmillBasin`, `ExitConnector` (`l1_c2_exit_connector.tscn`), stitched down the `-Z` axis by their transforms.
+2. `LevelExit` (an `Area3D` with `level_exit.gd`), then `TraversalAmbience`, `Player`, `HUD`, `DeathScreen`, `LevelClearScreen`. `PlayerSpawn` is a marker at the start of the Ridge.
+
+**What `_enter_tree` strips.** Each piece was built stand-alone, so before the pieces enter the tree `Level1` frees (per the `STRIP` table) what only makes sense alone: every piece's own `WorldEnvironment` and `DirectionalLight3D` except the Ridge's; the stand-alone `Player`, `HUD` and `PlayerSpawn` of A1 and A2; the closet walls used as spawn rooms (`EntryAlcoveWallBack`, `EntryTunnelBack`); the culvert's fake `A2BasinPreviewFloor`; and the duplicate distant wrecks (all but the Windmill Basin's `WreckLandmark`, which the ambience groans point at). Piece scene files are untouched.
+
+**The single sun.** Because the other pieces lose their light and environment, the Ridge's `DirectionalLight3D` and `WorldEnvironment` light and sky the whole level.
+
+**Exit.** `ExitConnector` leads from the Windmill Basin to `LevelExit`. `LevelExit` stays shut until `Events.arena_cleared` has fired for every id in `required_arena_ids` (`l1_a1_dry_cistern`, `l1_a2_windmill_basin`). The player then walking in emits `Events.level_completed(&"level_1", time_sec)` once, which shows the LEVEL CLEAR card.
 
 ---
 
