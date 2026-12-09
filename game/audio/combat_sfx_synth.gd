@@ -219,6 +219,204 @@ static func build_body_hit() -> AudioStreamWAV:
 	return _finalize_stream(samples, 0.68)
 
 
+# ---------------------------------------------------------------------------------------------
+# Jackal Pouncer (#383): pressurised-gas voice. Hiss, rising whistle, whoosh, thud, yelp, burst.
+# All noise is high-passed first so the family stays airy and bright next to the Claw's low growl.
+# ---------------------------------------------------------------------------------------------
+
+const POUNCER_LOOP_S := 1.6
+const POUNCER_LOOP_XFADE_S := 0.12
+
+
+## Seamless valve hiss for a circling Pouncer: bright gas leak with a 3.1 Hz valve flutter and a faint
+## 1180 Hz bottle ring. Mono, `LOOP_FORWARD`, no fade-out.
+static func build_pouncer_hiss_loop() -> AudioStreamWAV:
+	var count: int = int(round(POUNCER_LOOP_S * SAMPLE_RATE))
+	var xfade: int = int(round(POUNCER_LOOP_XFADE_S * SAMPLE_RATE))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x48495353 # "HISS"
+	var body := PackedFloat32Array()
+	body.resize(count + xfade)
+	var inv_sr: float = 1.0 / float(SAMPLE_RATE)
+	var p1: float = 0.0
+	var p2: float = 0.0
+	var lp: float = 0.0
+	for i: int in count + xfade:
+		var t: float = float(i) * inv_sr
+		var n: float = rng.randf_range(-1.0, 1.0)
+		var hp: float = n - p1
+		p1 = n
+		var hp2: float = hp - p2
+		p2 = hp
+		lp += 0.55 * (hp2 - lp) # tame the very top so it reads as gas, not static
+		var flutter: float = 0.62 + 0.38 * sin(TAU * 5.0 * t / POUNCER_LOOP_S)
+		var ring: float = sin(TAU * 1180.0 * t) * 0.05 * flutter
+		body[i] = lp * 0.45 * flutter + ring
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	for i: int in count:
+		samples[i] = body[i]
+	# equal-power blend of the overrun into the head so the noise has no seam
+	for i: int in xfade:
+		var w: float = float(i) / float(xfade)
+		samples[i] = body[i] * sin(w * PI * 0.5) + body[count + i] * cos(w * PI * 0.5)
+	var wav: AudioStreamWAV = _finalize_stream(samples, 0.6, false)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = count
+	return wav
+
+
+## The crouch tell: a whistle rising two octaves (700 -> 2800 Hz) over exactly `duration_s`, swelling
+## to the take-off. Rises and grows where the parry chime decays, so the two never blur.
+static func build_pouncer_whistle(duration_s: float) -> AudioStreamWAV:
+	var count: int = maxi(int(round(duration_s * SAMPLE_RATE)), 64)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x57485354 # "WHST"
+	var inv_sr: float = 1.0 / float(SAMPLE_RATE)
+	var phase: float = 0.0
+	var prev: float = 0.0
+	for i: int in count:
+		var u: float = float(i) / float(count)
+		phase += TAU * 700.0 * pow(4.0, u) * inv_sr
+		var attack: float = minf(float(i) * inv_sr / 0.008, 1.0)
+		var swell: float = lerpf(0.30, 1.0, u * u)
+		var n: float = rng.randf_range(-1.0, 1.0)
+		var breath: float = (n - prev) * 0.5
+		prev = n
+		var tone: float = sin(phase) + 0.22 * sin(phase * 2.0) * u
+		samples[i] = (tone * 0.8 + breath * 0.14 * (0.5 + u)) * swell * attack
+	return _finalize_stream(samples, 0.86)
+
+
+## Leap whoosh (~0.42 s): band-passed air whose centre rises then falls as the body passes.
+static func build_pouncer_whoosh() -> AudioStreamWAV:
+	var count: int = int(round(0.42 * SAMPLE_RATE))
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x57484F4F # "WHOO"
+	var lo: float = 0.0
+	var hi: float = 0.0
+	for i: int in count:
+		var u: float = float(i) / float(count)
+		var centre: float = 500.0 + 1700.0 * sin(PI * u)
+		var a_hi: float = clampf(TAU * centre * 1.6 / float(SAMPLE_RATE), 0.0, 0.95)
+		var a_lo: float = clampf(TAU * centre * 0.6 / float(SAMPLE_RATE), 0.0, 0.95)
+		var n: float = rng.randf_range(-1.0, 1.0)
+		hi += a_hi * (n - hi)
+		lo += a_lo * (n - lo)
+		var env: float = pow(sin(PI * clampf(u * 1.15, 0.0, 1.0)), 1.4)
+		samples[i] = (hi - lo) * env * 2.2
+	return _finalize_stream(samples, 0.7)
+
+
+## Landing (~0.3 s): paw thud, claws scraping grit and a hollow bottle clink.
+static func build_pouncer_landing() -> AudioStreamWAV:
+	var count: int = int(round(0.30 * SAMPLE_RATE))
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x4C414E44 # "LAND"
+	var inv_sr: float = 1.0 / float(SAMPLE_RATE)
+	var lp: float = 0.0
+	var prev: float = 0.0
+	for i: int in count:
+		var t: float = float(i) * inv_sr
+		var n: float = rng.randf_range(-1.0, 1.0)
+		lp += 0.12 * (n - lp)
+		var hp: float = (n - prev) * 0.5
+		prev = n
+		var thud_phase: float = TAU * (42.0 * t + 56.0 * 0.03 * (1.0 - exp(-t / 0.03)))
+		var thud: float = sin(thud_phase) * exp(-t / 0.05) * 0.75
+		var scrape: float = hp * exp(-t / 0.06) * 0.22 * (0.7 + 0.3 * sin(TAU * 70.0 * t))
+		var clink: float = (sin(TAU * 1180.0 * t) * 0.16 + sin(TAU * 1770.0 * t) * 0.10) * exp(-t / 0.06)
+		var dust: float = lp * exp(-t / 0.03) * 0.6
+		samples[i] = tanh((thud + scrape + clink + dust) * 1.2) * minf(t / 0.001, 1.0)
+	return _finalize_stream(samples, 0.74)
+
+
+## Parry-stagger yelp (~0.34 s): an up-down bark of gas through a tight throat plus a leaking puff.
+static func build_pouncer_yelp() -> AudioStreamWAV:
+	var count: int = int(round(0.34 * SAMPLE_RATE))
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x59454C50 # "YELP"
+	var inv_sr: float = 1.0 / float(SAMPLE_RATE)
+	var phase: float = 0.0
+	var prev: float = 0.0
+	for i: int in count:
+		var t: float = float(i) * inv_sr
+		var u: float = t / 0.34
+		var f: float = 820.0 + 900.0 * sin(PI * minf(u * 1.6, 1.0) * 0.5) - 520.0 * clampf((u - 0.45) / 0.55, 0.0, 1.0)
+		phase += TAU * f * inv_sr
+		var env: float = minf(t / 0.006, 1.0) * exp(-t / 0.14)
+		var n: float = rng.randf_range(-1.0, 1.0)
+		var hp: float = (n - prev) * 0.5
+		prev = n
+		var voice: float = (sin(phase) + 0.5 * sin(phase * 2.0 + 0.8) + 0.25 * sin(phase * 3.0)) * env * 0.5
+		samples[i] = voice + hp * 0.22 * exp(-t / 0.09)
+	return _finalize_stream(samples, 0.8)
+
+
+## Pressure-bottle burst (~0.62 s), the loudest and sharpest Pouncer cue: a 3 ms crack, a ringing
+## thin-wall bang (1180/1770/2950 Hz), a hard low punch and a bright gas spray that hangs on.
+static func build_pouncer_bottle_burst() -> AudioStreamWAV:
+	var count: int = int(round(0.62 * SAMPLE_RATE))
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x42555253 # "BURS"
+	var inv_sr: float = 1.0 / float(SAMPLE_RATE)
+	var prev: float = 0.0
+	var prev2: float = 0.0
+	for i: int in count:
+		var t: float = float(i) * inv_sr
+		var n: float = rng.randf_range(-1.0, 1.0)
+		var hp: float = n - prev
+		prev = n
+		var hp2: float = hp - prev2
+		prev2 = hp
+		var crack: float = hp * exp(-t / 0.0026) * 0.95
+		var bang: float = (
+			sin(TAU * 1180.0 * t) * 0.40 * exp(-t / 0.11)
+			+ sin(TAU * 1770.0 * t) * 0.34 * exp(-t / 0.085)
+			+ sin(TAU * 2950.0 * t) * 0.26 * exp(-t / 0.06)
+		)
+		var punch_phase: float = TAU * (46.0 * t + 90.0 * 0.025 * (1.0 - exp(-t / 0.025)))
+		var punch: float = tanh(sin(punch_phase) * 1.5) * exp(-t / 0.05) * 0.62
+		var spray: float = hp2 * 0.34 * exp(-t / 0.22) * (0.8 + 0.2 * sin(TAU * 31.0 * t))
+		samples[i] = tanh((crack + bang + punch + spray) * 1.25) * minf(t / 0.0006, 1.0)
+	return _finalize_stream(samples, 0.95)
+
+
+## Death (~0.8 s): the last of the gas venting out as its pitch sags, ending on a dull drop.
+static func build_pouncer_death() -> AudioStreamWAV:
+	var count: int = int(round(0.80 * SAMPLE_RATE))
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x44454144 # "DEAD"
+	var inv_sr: float = 1.0 / float(SAMPLE_RATE)
+	var phase: float = 0.0
+	var prev: float = 0.0
+	for i: int in count:
+		var t: float = float(i) * inv_sr
+		var u: float = t / 0.80
+		phase += TAU * lerpf(1500.0, 260.0, pow(u, 0.6)) * inv_sr
+		var n: float = rng.randf_range(-1.0, 1.0)
+		var hp: float = (n - prev) * 0.5
+		prev = n
+		var tone: float = sin(phase) * exp(-t / 0.28) * 0.45
+		var vent: float = hp * exp(-t / 0.35) * 0.4
+		var drop: float = sin(TAU * 52.0 * t) * exp(-t / 0.08) * 0.5 * minf(t / 0.002, 1.0)
+		samples[i] = tanh((tone + vent + drop) * 1.1) * minf(t / 0.003, 1.0)
+	return _finalize_stream(samples, 0.78)
+
+
 ## Decodes a 16-bit mono `AudioStreamWAV` into normalized floats (-1..1) and acoustic metrics
 ## (`sample_count`, `duration_s`, `peak`, `rms`, `zero_crossing_hz`, `envelope_bins`).
 static func analyze_stream(stream: AudioStreamWAV, bin_count: int = 64) -> Dictionary:
@@ -280,9 +478,9 @@ static func analyze_stream(stream: AudioStreamWAV, bin_count: int = 64) -> Dicti
 	return result
 
 
-static func _finalize_stream(samples: PackedFloat32Array, target_peak: float) -> AudioStreamWAV:
+static func _finalize_stream(samples: PackedFloat32Array, target_peak: float, fade_out: bool = true) -> AudioStreamWAV:
 	var count: int = samples.size()
-	var fade_samples: int = mini(int(round(FADE_OUT_S * SAMPLE_RATE)), count)
+	var fade_samples: int = mini(int(round(FADE_OUT_S * SAMPLE_RATE)), count) if fade_out else 0
 	var fade_start: int = count - fade_samples
 	for i: int in fade_samples:
 		var t: float = float(i) / float(maxi(fade_samples - 1, 1))
