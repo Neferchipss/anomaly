@@ -303,6 +303,36 @@ extends Resource
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
 @export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
+## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
+@export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.6
+@export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
+## A charge that hits nothing ends after this distance.
+@export_range(5.0, 40.0, 0.5) var brute_charge_max_m: float = 15.0
+## Stun after hitting a wall or pier: the rear tank is exposed.
+@export_range(0.5, 6.0, 0.1) var brute_charge_stun_s: float = 2.0
+@export_range(1.0, 200.0, 1.0) var brute_charge_damage: float = 35.0
+@export_range(0.5, 4.0, 0.1) var brute_charge_hit_radius_m: float = 1.7
+@export_range(0.5, 10.0, 0.1) var brute_charge_cooldown_s: float = 4.0
+## Charges start between these distances (closer than the stomp range it stomps instead).
+@export_range(4.0, 30.0, 0.5) var brute_charge_min_m: float = 5.0
+@export_range(6.0, 40.0, 0.5) var brute_charge_trigger_m: float = 22.0
+## Barrel backhand: cyan tell, parryable, front arc only.
+@export_range(1.0, 6.0, 0.1) var brute_backhand_range_m: float = 3.0
+@export_range(30.0, 180.0, 1.0) var brute_backhand_arc_deg: float = 110.0
+@export_range(0.2, 2.0, 0.05) var brute_backhand_tell_s: float = 0.6
+@export_range(1.0, 200.0, 1.0) var brute_backhand_damage: float = 30.0
+@export_range(0.2, 4.0, 0.05) var brute_backhand_parry_stagger_s: float = 1.0
+@export_range(0.5, 8.0, 0.1) var brute_melee_cooldown_s: float = 1.8
+## Stomp: ground-ring tell, not parryable, knocks the player back.
+@export_range(1.0, 8.0, 0.1) var brute_stomp_range_m: float = 4.0
+@export_range(0.2, 2.0, 0.05) var brute_stomp_tell_s: float = 0.8
+@export_range(1.0, 200.0, 1.0) var brute_stomp_damage: float = 25.0
+@export_range(1.0, 30.0, 0.5) var brute_stomp_knockback_mps: float = 11.0
+## Rear tank weakpoint: this much weakpoint damage detonates it.
+@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 300.0
+## Detonation damage as a share of the Brute's max health.
+@export_range(0.0, 1.0, 0.01) var brute_tank_blast_fraction: float = 0.25
+@export_range(0.5, 8.0, 0.1) var brute_tank_stagger_s: float = 3.0
 
 @export_group("Jackal Pouncer")
 @export_range(1.0, 500.0, 1.0) var pouncer_health: float = 40.0
