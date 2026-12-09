@@ -53,7 +53,8 @@ function render(d) {
   DATA = d;
   $('demo-flag').hidden = !d.demo;
   $('paused').hidden = !d.paused;
-  $('updated').textContent = d.live_at ? `Live · checked ${ago(d.live_at)}` : `Updated ${ago(d.generated_at)}`;
+  const pausedUntil = typeof LIVE !== 'undefined' && LIVE.paused > Date.now() ? LIVE.paused : 0;
+  $('updated').textContent = pausedUntil ? `Live updates paused until ${fmtTime(new Date(pausedUntil).toISOString())} (GitHub limit)` : d.live_at ? `Live · checked ${ago(d.live_at)}` : `Updated ${ago(d.generated_at)}`;
 
   const tasks = allTasks(d);
   const { perDay, start, doneN } = pace(d);
@@ -436,7 +437,13 @@ function orchState(o) {
 }
 function renderOrchestrator(d) {
   const o = d.orchestrator;
-  if (!o?.last_seen) return '';
+  if (!o?.last_seen) { // never hide the card: say what we don't know
+    const paused = typeof LIVE !== 'undefined' && LIVE.paused > Date.now();
+    return `<article class="badge orch fam-claude waiting" aria-label="Orchestrator: status unknown">
+      <div class="badge-top"><span class="badge-name">Orchestrator</span><span class="badge-kind">model unknown</span></div>
+      <div class="badge-body"><div class="badge-state"><i></i>Orchestrator: status unknown${paused ? ' (live updates paused)' : ''}</div>
+        <div class="badge-alive">Plans the tasks, reviews and merges. Not counted as a worker.</div></div></article>`;
+  }
   const s = orchState(o);
   return `<article class="badge orch fam-claude ${s.k}" aria-label="Orchestrator: ${esc(s.word)}">
       <div class="badge-top"><span class="badge-name">Orchestrator</span><span class="badge-kind">${esc(o.model || 'model unknown')}</span></div>
@@ -637,13 +644,24 @@ let deepLinked = false;
 let BASE = null; // last status.json; live.js overlays fresh GitHub data on it
 async function refreshLive() {
   if (!BASE || typeof withLive !== 'function') return;
-  try { render(await withLive(BASE)); } catch (e) { console.warn('live update skipped:', e.message); }
+  if (document.visibilityState !== 'visible') return; // nobody's looking: don't spend the API budget
+  try { render(await withLive(BASE)); } catch (e) {
+    console.warn('live update skipped:', e.message);
+    if (e.limited) render(BASE); // show the paused label and the fallback orchestrator card
+  }
+}
+let lastLive = 0;
+function tickLive() {
+  if (document.visibilityState !== 'visible' || Date.now() - lastLive < LIVE.every - 1000) return;
+  lastLive = Date.now();
+  refreshLive();
 }
 async function load() {
   try {
     const r = await fetch(`status.json?t=${Date.now()}`, { cache: 'no-store' });
     BASE = await r.json();
     render(BASE);
+    if (document.visibilityState === 'visible') lastLive = Date.now();
     await refreshLive();
     const m = /task=(\d+)/.exec(location.hash);
     if (m && !deepLinked) { deepLinked = true; openTask(Number(m[1])); }
@@ -655,5 +673,6 @@ async function load() {
   }
 }
 load();
-setInterval(load, 5 * 60_000);       // the full picture (stats, councils, details) from status.json
-setInterval(refreshLive, 30_000);    // who's working on what, straight from GitHub
+setInterval(load, 10 * 60_000);      // the full picture (stats, councils, details) from status.json
+setInterval(tickLive, 30_000);       // who's working on what, from GitHub every 3 min, only while the tab is visible
+document.addEventListener('visibilitychange', tickLive);
