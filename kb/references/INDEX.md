@@ -16,6 +16,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Options menu & rebinding | [options-menu](options-menu.md) | DOOM Eternal, Borderlands 3 | #174 |
 | Pause menu | [pause-menu](pause-menu.md) | DOOM Eternal, Borderlands 3, Forgive Me Father 2, our slide 6 mock-up | #102 |
 | Grapple point readability | [grapple-point](grapple-point.md) | DOOM Eternal, Ghostrunner, Titanfall 2, Sekiro | #99 |
+| Boss siphon cable and ceiling anchor | [siphon-cable-boss](siphon-cable-boss.md) | Shadow of the Colossus, Hollow Knight, Half-Life 2, Borderlands | #562 |
 | Arena lock-in & waves | [arena-lockin-waves](arena-lockin-waves.md) | DOOM Eternal, ULTRAKILL, Forgive Me Father 2 | #74 |
 | Vertical combat arenas & grapple chains | [combat-arena-verticality](combat-arena-verticality.md) | DOOM Eternal (Cultist Base Pit, Super Gore Nest Courtyard), ULTRAKILL (5-1, 5-3) | #173 |
 | Combat movement & parry feel | [combat-movement-feel.md](combat-movement-feel.md) | Titanfall 2, DOOM Eternal, Ghostrunner, TF2, ULTRAKILL, Sekiro | #103 (M2 grapple, satchel, dash, parry) |
@@ -58,4 +59,5 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Slanted Bazaar set dressing (L3 A1 market street) | [level3-slanted-bazaar-art](level3-slanted-bazaar-art.md) | Kowloon Walled City, Rocinha rooftops, Chernobyl vehicle fields, Varosha, Makoko plank walkways, Half-Life 2 | #408 (Level 3 A1 art) |
 | Brute model (centaur gunner, shoulder drum, rear tank) | [brute](brute.md#model-396) | slide-11 concept, M134 minigun, draft horse, gas cylinder | #396 |
 | Overpass Plaza set dressing (L3 A2 collapsed interchange) | [level3-overpass-plaza-art](level3-overpass-plaza-art.md) | Cypress Street Viaduct, Hanshin Expressway collapse, Morandi Bridge, Cheonggyecheon, Gotthard tunnel portal, Tohoku tsunami vehicles | #415 (Level 3 A2 art) |
+| Killing Yard set dressing (L4 A2 militarised yard + bunker) | [level4-killing-yard-art](level4-killing-yard-art.md) | Dragon's teeth, Hesco/sandbag emplacements, perimeter floodlight rigs, blast-wall compounds | #604 (Level 4 A2 art) |
 | Boss pips HUD (no health bar) | [boss-pips-hud](boss-pips-hud.md) | Shadow of the Colossus, Hades/Elden Ring bars, Cuphead phases | #557 |
