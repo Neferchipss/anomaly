@@ -22,3 +22,13 @@ Pause card widened to 760 px, same slanted crimson ribbon, ink borders and halft
 - [x] Readable at 1280×720 and 2560×1440
 - [x] No reserved gameplay colours
 - [x] Keyboard and gamepad reach every control (focus scrolls the bindings list)
+
+## Audio volumes (#539)
+| Source | Where | What it sets |
+|---|---|---|
+| Guidelines | [Game Accessibility Guidelines: separate volume controls](https://gameaccessibilityguidelines.com/provide-separate-volume-controls-or-mutes-for-effects-speech-and-background-music/) | Effects and music are controlled or muted separately, so one never has to drown the other. It names the Diablo 3, Killer Instinct and StarCraft II audio options as good examples (their screens were not viewed for this task). |
+
+What we take: one slider per bus (Master, Music, Sound effects, Interface), shown as a percentage, 0 mutes, changes apply at once. Same row builder, frame and focus as the other sliders.
+
+- [x] Music can be turned down or muted without touching gunfire
+- [x] Values survive a restart
