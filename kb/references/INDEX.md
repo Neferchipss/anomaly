@@ -45,3 +45,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Compact desert courtyard & pack breach | [level1-windmill-basin](level1-windmill-basin.md) | DOOM Eternal, The Level Design Book, ULTRAKILL, Half-Life 2 | #282 (Level 1 A2) |
 | Windmill Basin set dressing (dead irrigation basin) | [level1-windmill-basin-art](level1-windmill-basin-art.md) | Real farm wind pumps, stock tanks, cracked irrigation linings | #342 (Level 1 A2 art) |
 | Jackal Claw voice & foley | [jackal-claw-audio](jackal-claw-audio.md) | spotted hyena calls, metal/servo foley, Left 4 Dead, ULTRAKILL | #366 (`JackalClawAudio`) |
+| Jackal Pouncer model (slim sibling, two back pressure bottles) | [jackal-pouncer-model](jackal-pouncer-model.md) | our Claw sheet + D-001 parts swap, scuba cylinders, greyhound, Borderlands 2 | #377 |
