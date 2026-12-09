@@ -693,3 +693,31 @@ extends Resource
 @export var ambience_groan_interval_s: Vector2 = Vector2(25.0, 40.0)
 ## Random wait (s, min..max) before the first groan of a level.
 @export var ambience_groan_first_s: Vector2 = Vector2(6.0, 12.0)
+
+@export_group("Jackal Claw Audio", "jackal_claw_audio_")
+## Level (dB) of the chase snarl: quiet, it only says "something is coming" (#366).
+@export_range(-40.0, 0.0, 0.5) var jackal_claw_audio_snarl_db: float = -13.0
+## Level (dB) of the swipe wind-up: the loudest Claw sound.
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_windup_db: float = 0.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_swipe_db: float = -6.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_hit_db: float = -2.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_parried_db: float = -6.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_pain_db: float = -8.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_pain_weak_db: float = -3.0
+@export_range(-24.0, 6.0, 0.5) var jackal_claw_audio_death_db: float = -3.0
+## Snarls heard at once across the whole pack.
+@export_range(0, 8, 1) var jackal_claw_audio_max_snarls: int = 3
+## Random wait (s, min..max) between one Jackal's snarls.
+@export var jackal_claw_audio_snarl_interval_s: Vector2 = Vector2(1.6, 4.5)
+## Shortest gap (s) between one Jackal's yelps, so full-auto doesn't machine-gun them.
+@export_range(0.0, 1.0, 0.01) var jackal_claw_audio_pain_gap_s: float = 0.22
+## Fixed per-Jackal voice pitch spread (+/- fraction).
+@export_range(0.0, 0.2, 0.005) var jackal_claw_audio_voice_spread: float = 0.07
+## Random pitch (+/- fraction) added on every play.
+@export_range(0.0, 0.2, 0.005) var jackal_claw_audio_pitch_jitter: float = 0.04
+## Random volume (+/- dB) added on every play.
+@export_range(0.0, 6.0, 0.25) var jackal_claw_audio_volume_jitter_db: float = 1.5
+## Distance (m) at which a Claw sound plays at its own level.
+@export_range(1.0, 30.0, 0.5) var jackal_claw_audio_unit_size_m: float = 7.0
+## Distance (m) past which a Claw is not heard.
+@export_range(5.0, 80.0, 1.0) var jackal_claw_audio_max_distance_m: float = 36.0

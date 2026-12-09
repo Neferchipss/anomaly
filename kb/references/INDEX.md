@@ -41,3 +41,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Quiet traversal ambience (wind bed & one-shots) | [traversal-ambience](traversal-ambience.md) | Dune: Awakening, Half-Life 2 (Source soundscapes) | #328 |
 | Traversal connectors & landmark framing | [traversal-connectors](traversal-connectors.md) | Half-Life 2, DOOM Eternal, ULTRAKILL, The Level Design Book | #283 (Level 1 walks: C1A & C1B) |
 | Compact desert courtyard & pack breach | [level1-windmill-basin](level1-windmill-basin.md) | DOOM Eternal, The Level Design Book, ULTRAKILL, Half-Life 2 | #282 (Level 1 A2) |
+| Jackal Claw voice & foley | [jackal-claw-audio](jackal-claw-audio.md) | spotted hyena calls, metal/servo foley, Left 4 Dead, ULTRAKILL | #366 (`JackalClawAudio`) |
