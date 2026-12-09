@@ -304,7 +304,7 @@ function single(PR, VERDICT) {
   }
 
   async function main() {
-    const pr = JSON.parse(gh('pr', 'view', String(PR), '--json', 'headRefName,state'));
+    const pr = JSON.parse(gh('pr', 'view', String(PR), '--json', 'headRefName,state,title'));
     if (pr.state !== 'OPEN') decide(`not open (${pr.state})`, 1);
     const branch = pr.headRefName;
     if (!SYNC_ONLY) { const red = mainIsRed(); if (red) decide(`blocked: main is red since ${red}; fix main first (PROTOCOL → Broken main)`, 3); }
@@ -322,7 +322,8 @@ function single(PR, VERDICT) {
       gh('pr', 'comment', String(PR), '--body', `<!-- swarm:review verdict=pass sha=${head} -->\n${VERDICT}\n\n${SIG}`);
       // run from the detached merge worktree, so gh never tries to switch a local checkout off the deleted branch
       // --match-head-commit: never merge a commit other than the one the marker names
-      try { sh('gh', ['pr', 'merge', String(PR), '--squash', '--delete-branch', '--match-head-commit', head], { cwd: WT }); } catch (e) {
+      try { // the squash commit is titled from the PR, never from a worker's leftover commit message (#632 landed as "proposal A: ...")
+      sh('gh', ['pr', 'merge', String(PR), '--squash', '--delete-branch', '--match-head-commit', head, '--subject', `${pr.title} (#${PR})`], { cwd: WT }); } catch (e) {
         const st = JSON.parse(gh('pr', 'view', String(PR), '--json', 'state,mergeStateStatus'));
         if (st.state !== 'MERGED') {
           log(`merge attempt ${attempt} failed (${st.mergeStateStatus}): ${String(e.stderr || e.message).split('\n')[0]}`);
