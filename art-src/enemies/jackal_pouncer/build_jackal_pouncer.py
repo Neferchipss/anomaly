@@ -1,6 +1,6 @@
 """Builds the Jackal Pouncer (fodder B): the Claw's slim indigo-violet sibling with two tall back pressure bottles.
 
-Made FROM the Claw's builders: this script loads `../jackal_claw/build_jackal_claw.py` (minus its main), swaps the
+Made FROM the Claw's builders: this script loads `claw_builders_legacy.py` (the Claw's old procedural builders, kept here for it; the Claw itself now comes from the team sculpt, #438; minus its main), swaps the
 palette, drops the mane and the machine claw arms, slims torso/legs/head, and adds short forearm claws and the bottles.
 Rigid parts, pivots at the joints, named for what `jackal_pouncer_visual.gd` drives:
   body > head, arm_l, arm_r, bottle_l, bottle_r ; leg_l, leg_r
@@ -20,7 +20,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 
-with open(os.path.join(ROOT, "art-src", "enemies", "jackal_claw", "build_jackal_claw.py"), encoding="utf8") as fh:
+with open(os.path.join(HERE, "claw_builders_legacy.py"), encoding="utf8") as fh:
     SRC = fh.read()
 SRC = SRC[:SRC.index("\ntry:\n    main()")]
 head_src, rest = SRC.split("def paint_material", 1)
