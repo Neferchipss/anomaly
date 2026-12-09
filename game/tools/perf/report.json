@@ -1,0 +1,91 @@
+{
+	"arenas": [
+		{
+			"arena": "l2_a1_crusher_pit",
+			"avg_ms": 6.48880587419643,
+			"cleared": true,
+			"draw_calls_avg": 1616.83461489979,
+			"draw_calls_max": 3481,
+			"frames": 7933,
+			"low1_ms": 35.2087875,
+			"nodes_max": 1039,
+			"process_ms_avg": 9.79491730744999,
+			"scene": "res://levels/level2/l2_a1_crusher_pit.tscn",
+			"worst_ms": 525.816
+		},
+		{
+			"arena": "l3_a1_slanted_bazaar",
+			"avg_ms": 6.50223280649297,
+			"cleared": false,
+			"draw_calls_avg": 2791.30830841521,
+			"draw_calls_max": 4934,
+			"frames": 9364,
+			"low1_ms": 31.1525638297872,
+			"nodes_max": 1261,
+			"process_ms_avg": 11.8479658265697,
+			"scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
+			"worst_ms": 640.571
+		},
+		{
+			"arena": "l2_a2_hanging_derrick",
+			"avg_ms": 6.35215242687914,
+			"cleared": false,
+			"draw_calls_avg": 1372.38704266695,
+			"draw_calls_max": 2851,
+			"frames": 9539,
+			"low1_ms": 27.94640625,
+			"nodes_max": 1262,
+			"process_ms_avg": 14.8466869692842,
+			"scene": "res://levels/level2/l2_a2_hanging_derrick.tscn",
+			"worst_ms": 525.956
+		},
+		{
+			"arena": "l1_a1_dry_cistern",
+			"avg_ms": 6.73726697150898,
+			"cleared": true,
+			"draw_calls_avg": 1460.92771720014,
+			"draw_calls_max": 2100,
+			"frames": 5686,
+			"low1_ms": 27.7943157894737,
+			"nodes_max": 894,
+			"process_ms_avg": 10.1937249384452,
+			"scene": "res://levels/level1/l1_a1_dry_cistern.tscn",
+			"worst_ms": 503.825
+		},
+		{
+			"arena": "l3_a2_overpass_plaza",
+			"avg_ms": 6.2169196229475,
+			"cleared": false,
+			"draw_calls_avg": 1381.78309345226,
+			"draw_calls_max": 2488,
+			"frames": 9866,
+			"low1_ms": 25.6621414141414,
+			"nodes_max": 1270,
+			"process_ms_avg": 11.9285206770738,
+			"scene": "res://levels/level3/l3_a2_overpass_plaza.tscn",
+			"worst_ms": 568.031
+		},
+		{
+			"arena": "l1_a2_windmill_basin",
+			"avg_ms": 6.23114226718976,
+			"cleared": false,
+			"draw_calls_avg": 1611.08259343382,
+			"draw_calls_max": 2746,
+			"frames": 9686,
+			"low1_ms": 18.6732164948454,
+			"nodes_max": 941,
+			"process_ms_avg": 15.9290587445804,
+			"scene": "res://levels/level1/l1_a2_windmill_basin.tscn",
+			"worst_ms": 379.76
+		}
+	],
+	"budget_ms": 16.7,
+	"meta": {
+		"date": "2026-12-09",
+		"godot": "4.6.2-stable (official)",
+		"gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+		"max_duration_s": 60.0,
+		"renderer": "forward_plus (vulkan)",
+		"window": "1152x648"
+	}
+}
