@@ -1,0 +1,42 @@
+{
+  "scene": "res://levels/level4/l4_c4a_perimeter_trench.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-445-c4a-overview", "position": [0.0, 170.0, -118.0], "look_at": [0.0, 0.0, -118.0], "fov": 70, "settle_frames": 20},
+    {"name": "task-445-c4a-climb", "position": [0.0, 2.0, -4.0], "look_at": [0.0, 7.0, -60.0], "fov": 80, "settle_frames": 20},
+    {"name": "task-445-c4a-shadow", "position": [4.0, 6.2, -50.0], "look_at": [-2.0, 3.5, -104.0], "fov": 78, "settle_frames": 20},
+    {"name": "task-445-c4a-trench", "position": [0.0, 3.3, -118.0], "look_at": [0.0, 12.0, -190.0], "fov": 80, "settle_frames": 20},
+    {"name": "task-445-c4a-gate", "position": [0.0, 5.6, -190.0], "look_at": [0.0, 12.0, -250.0], "fov": 80, "settle_frames": 20},
+    {
+      "name": "task-445-c4b-overview",
+      "spawn_scene": "res://levels/level4/l4_c4b_armory_gallery.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [-30.0, 175.0, -96.0],
+      "focus_look_at_offset": [-30.0, 0.0, -96.0],
+      "fov": 70,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-445-c4b-gallery-looking-into-yard",
+      "spawn_scene": "res://levels/level4/l4_c4b_armory_gallery.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [-13.5, 10.8, -146.0],
+      "focus_look_at_offset": [-34.0, 0.5, -158.0],
+      "fov": 80,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-445-c4b-chute",
+      "spawn_scene": "res://levels/level4/l4_c4b_armory_gallery.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [-1.0, 9.4, -170.0],
+      "focus_look_at_offset": [-24.0, 4.0, -178.0],
+      "fov": 80,
+      "settle_frames": 20
+    }
+  ]
+}
