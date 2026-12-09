@@ -773,3 +773,27 @@ extends Resource
 @export_range(1.0, 30.0, 0.5) var jackal_claw_audio_unit_size_m: float = 7.0
 ## Distance (m) past which a Claw is not heard.
 @export_range(5.0, 80.0, 1.0) var jackal_claw_audio_max_distance_m: float = 36.0
+
+@export_group("Jackal Pouncer Audio", "jackal_pouncer_audio_")
+## Level (dB) of the circling hiss: a quiet bed (#383).
+@export_range(-40.0, 0.0, 0.5) var jackal_pouncer_audio_idle_db: float = -14.0
+## Level (dB) of the crouch whistle: the loudest tell, so the jump is heard coming.
+@export_range(-24.0, 6.0, 0.5) var jackal_pouncer_audio_whistle_db: float = 0.0
+@export_range(-24.0, 6.0, 0.5) var jackal_pouncer_audio_whoosh_db: float = -5.0
+@export_range(-24.0, 6.0, 0.5) var jackal_pouncer_audio_landing_db: float = -4.0
+@export_range(-24.0, 6.0, 0.5) var jackal_pouncer_audio_parried_db: float = -5.0
+## Louder than every other Pouncer cue and than a normal hit.
+@export_range(-24.0, 6.0, 0.5) var jackal_pouncer_audio_burst_db: float = 3.0
+@export_range(-24.0, 6.0, 0.5) var jackal_pouncer_audio_death_db: float = -4.0
+## Circling hisses heard at once across the pack; the nearest win.
+@export_range(0, 8, 1) var jackal_pouncer_audio_max_idle_loops: int = 2
+## Fixed per-Pouncer voice pitch spread (+/- fraction).
+@export_range(0.0, 0.2, 0.005) var jackal_pouncer_audio_voice_spread: float = 0.06
+## Random pitch (+/- fraction) added on every one-shot.
+@export_range(0.0, 0.2, 0.005) var jackal_pouncer_audio_pitch_jitter: float = 0.04
+## Random volume (+/- dB) added on every one-shot.
+@export_range(0.0, 6.0, 0.25) var jackal_pouncer_audio_volume_jitter_db: float = 1.0
+## Distance (m) at which a Pouncer sound plays at its own level.
+@export_range(1.0, 30.0, 0.5) var jackal_pouncer_audio_unit_size_m: float = 7.0
+## Distance (m) past which a Pouncer is not heard.
+@export_range(5.0, 80.0, 1.0) var jackal_pouncer_audio_max_distance_m: float = 36.0
