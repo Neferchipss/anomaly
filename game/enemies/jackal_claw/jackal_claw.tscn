@@ -58,7 +58,7 @@ script = ExtResource("2_visual")
 
 [node name="MaskHitbox" type="StaticBody3D" parent="." node_paths=PackedStringArray("damageable")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, -0.50)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.39, -0.47)
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("5_weakpoint")
