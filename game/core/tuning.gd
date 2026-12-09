@@ -358,6 +358,10 @@ extends Resource
 @export_range(0.1, 5.0, 0.1) var herald_crown_break_stagger_s: float = 1.0
 ## Cables stay snapped this long after a Rage Burst.
 @export_range(0.5, 10.0, 0.1) var herald_burst_snap_s: float = 4.0
+## Visual only: how far a Herald cable hangs below its straight line, as a share of its length.
+@export_range(0.0, 0.3, 0.01) var herald_cable_sag: float = 0.08
+## Visual only: speed of the pale pulse that runs along a cable to its ally.
+@export_range(1.0, 40.0, 0.5) var herald_cable_pulse_speed: float = 10.0
 ## Close horn blast: starts when the player is within `herald_blast_trigger_m`.
 @export_range(1.0, 10.0, 0.5) var herald_blast_trigger_m: float = 4.0
 @export_range(0.2, 2.0, 0.05) var herald_blast_tell_s: float = 0.7

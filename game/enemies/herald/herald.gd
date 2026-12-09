@@ -12,6 +12,7 @@ extends "res://enemies/base/enemy_base.gd"
 
 const HeraldVisualScript := preload("res://enemies/herald/herald_visual.gd")
 
+const HeraldCableScript := preload("res://enemies/herald/herald_cable.gd")
 const GROUP_ENEMIES := &"enemies"
 const GROUP_HERALD := &"herald"
 const GROUP_KITE := &"scrap_kite"
@@ -358,8 +359,8 @@ func _remove_cable(ally: Node, reason: StringName, stagger: bool) -> void:
 				ally.disconnect(&"died", callable)
 	var line: Variant = _lines.get(ally)
 	_lines.erase(ally)
-	if line is Node and is_instance_valid(line):
-		(line as Node).queue_free()
+	if line is HeraldCableScript and is_instance_valid(line):
+		(line as HeraldCableScript).snap()
 	if stagger and is_instance_valid(ally) and ally.has_method(&"apply_stagger"):
 		ally.call(&"apply_stagger", Tune.data.herald_crown_break_stagger_s)
 	cable_removed.emit(ally, reason)
@@ -389,21 +390,10 @@ func _on_rage_burst(_position: Vector3, _radius: float) -> void:
 
 func _make_line() -> MeshInstance3D:
 	if _cable_mat == null:
-		_cable_mat = StandardMaterial3D.new()
-		_cable_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_cable_mat.albedo_color = CABLE_COLOR
-	var line := MeshInstance3D.new()
-	line.name = "Cable"
-	line.top_level = true
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = CABLE_RADIUS_M
-	cyl.bottom_radius = CABLE_RADIUS_M
-	cyl.height = 1.0
-	cyl.radial_segments = 6
-	cyl.rings = 1
-	line.mesh = cyl
-	line.material_override = _cable_mat
-	line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_cable_mat = HeraldCableScript.make_material()
+	var line := HeraldCableScript.new()
+	line.setup(_cable_mat, float(_lines.size()) * 0.37)
+	line.set_endpoints(get_cable_origin(), _ally_anchor(_cabled.back() as Node3D))
 	add_child(line)
 	return line
 
@@ -414,18 +404,9 @@ func _update_cable_lines() -> void:
 	var from: Vector3 = get_cable_origin()
 	for ally: Variant in _lines.keys():
 		var line: Variant = _lines[ally]
-		if not (line is MeshInstance3D) or not is_instance_valid(line) or not is_instance_valid(ally):
+		if not (line is HeraldCableScript) or not is_instance_valid(line) or not is_instance_valid(ally):
 			continue
-		var to: Vector3 = _ally_anchor(ally as Node3D)
-		var dir: Vector3 = to - from
-		var length: float = dir.length()
-		if length < 0.01:
-			continue
-		var up: Vector3 = dir / length
-		var ref: Vector3 = Vector3.RIGHT if absf(up.dot(Vector3.RIGHT)) < 0.9 else Vector3.FORWARD
-		var x: Vector3 = ref.cross(up).normalized()
-		var z: Vector3 = x.cross(up)
-		(line as MeshInstance3D).global_transform = Transform3D(Basis(x, up * length, z), from + dir * 0.5)
+		(line as HeraldCableScript).set_endpoints(from, _ally_anchor(ally as Node3D))
 
 
 func _ally_anchor(ally: Node3D) -> Vector3:
