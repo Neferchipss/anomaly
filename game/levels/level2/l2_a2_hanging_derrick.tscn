@@ -1,5 +1,6 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=34 format=3]
 
+[ext_resource type="Script" path="res://levels/level2/arena_hook_unlock.gd" id="unlock"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter"]
@@ -511,6 +512,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 2.4, 5)
 [node name="Grapple_ExitGate" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -15.8)
 enabled = false
+
+[node name="ExitHookUnlock" type="Node" parent="GrapplePoints"]
+script = ExtResource("unlock")
+arena_id = &"l2_a2_hanging_derrick"
+target = NodePath("../Grapple_ExitGate")
 
 [node name="PickupSpots" type="Node3D" parent="."]
 

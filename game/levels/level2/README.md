@@ -40,3 +40,42 @@ Greybox, 34 x 30 m, 3 tiers: pit floor `0 m`, container-roof balconies `+2.6 m` 
 - **Points to the wreck:** the dark maroon wreck silhouette rises behind the north exit; the exit shutter and the sky above the north wall draw the eye there.
 - **Routes:** floor figure-8 around the crusher blocks, four ramps to the roofs, hook chain around the ring, drop-down from any roof; two exits from every pocket.
 - **Navigation:** hazard-stripe floor paint leads toward the north shutter, the entry is the only way in, grapple rings read against the container roofs.
+
+## A2 — The Hanging Derrick (`l2_a2_hanging_derrick.tscn`, task #384)
+
+Open-sky salvage yard, 40 x 36 m footprint (38 x 34 m playable), ~12 m vertical range: floor `0 m`, berm tops `+2.4 m`, jib landing deck `+6 m`, jib hooks `+10.6 m`. A 10 m derrick (mast at the centre, 3 angled jib arms) overlooks the yard. Script-free CSG; arena id `l2_a2_hanging_derrick`. One small script, `arena_hook_unlock.gd`, flips the exit hook on at `Events.arena_cleared`.
+
+```
+              N  (exit BlastShutter, x=0; exit hook on the high gate)
+   +-------------[ ]-------------+
+   | Berm_NW   Jib1 . Jib2  Berm_NE |   berms 6.5 x 7 m, 2.4 m tall, ramps on two sides
+   |   (landing deck +6 m)      |   chutes on W/E walls (floor) and on the berm faces
+   |  stack_W  [DERRICK] stack_E |   stacks / base 2.2 m, low covers 1.1 m
+   | Berm_SW      Jib3    Berm_SE |
+   +-------------[ ]-------------+
+              S  (entry alcove +3.5 m, one-way drop, EntranceDoor)
+```
+
+**Flow.** Drop off the `+3.5 m` entry lip (above the jump height, `EntranceDoor` closes behind) into the yard; `TriggerVolume` locks the arena and starts Wave 1. Clearing Wave 3 lifts the north `BlastShutter` and enables the exit hook on the high gate.
+
+**Waves** (`l2_a2_wave_1..3.tres`, spawns from out-of-view `SpawnChute`s only):
+| Wave | Enemies | Pressure from |
+|---|---|---|
+| 1 | 5 `JackalClaw` | W/E wall chutes and the north-west chute: a pincer on the yard floor |
+| 2 | 2 `JackalPouncer` + 4 `JackalClaw` | Pouncers crouch on the NE and SW berm tops and leap across the yard; Claws pin the player on the floor |
+| 3 | 3 `JackalPouncer` + 4 `JackalClaw` | Third Pouncer on the NW berm; the jib hooks are the way off the floor |
+
+**Routes.** 6 `GrapplePoint`s: three on the jib tips (`(-9.5, 10.6, -5.5)`, `(9.5, 10.6, -5.5)`, `(0, 10.6, 11)`, 19 m apart), two on berms, and the exit hook on the high gate (`enabled = false` until the arena is cleared). Eight ramps climb the berms; the jib landing deck is reached by grapple. Floor loop is a figure-8 around the derrick base and the two scrap stacks. Every pocket has at least two exits; no dead ends. Cover is only 1.1 m (low covers) or 2.2 m (stacks, derrick base), freestanding and open-backed.
+
+**Kites (later task).** `KiteOrbit1` `(-8.5, 9, 8)` and `KiteOrbit2` `(8.5, 9, 0)` are 9 m up over open ground the jibs overlook; the waves carry no Kites yet.
+
+**Pickups.** Health on the outer rim (SW and NE corners) and on the jib landing deck; rifle ammo on the NW and SE berms.
+
+**Containment.** Walls rise to `16.5 m`, at least 10 m above the highest walkable tier (the `+6 m` landing deck), on every side including over the entry alcove and exit stub.
+
+### Levels lane standard
+- **Teaches:** swinging between hooks to cross the yard and reach high ground, while Pouncers leap from berm tops.
+- **World story:** a salvage yard under a rusted derrick crane whose jibs once lifted wrecks off the berms.
+- **Points to the wreck:** the dark maroon wreck silhouette rises behind the north exit; the exit gate hook lights up when the fight ends.
+- **Routes:** floor figure-8, berm ramps, jib hook ring, drop-down from any height; two exits from every pocket.
+- **Navigation:** hazard-stripe floor paint leads north; hooks read against the sky.
