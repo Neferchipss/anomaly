@@ -22,9 +22,21 @@ const LOOK := {
 	"cp_cable": Color("1d1819"),
 	"cp_plate": Color("704739"),
 	"cp_wood": Color("8b7656"),
+	# Hanging Derrick kit (#414)
+	"dd_lattice": Color("7a4f39"),
+	"dd_lattice_dark": Color("3c2e2a"),
+	"dd_tarp_rust": Color("9a5b3c"),
+	"dd_tarp_sand": Color("b9a27a"),
+	"dd_tarp_teal": Color("5f7b78"),
+	"dd_stick": Color("5a4636"),
+	"dd_ballast": Color("4b4642"),
+	"dd_tire": Color("262021"),
+	"dd_car_a": Color("7c4a37"),
+	"dd_car_b": Color("5d6e6a"),
+	"dd_car_c": Color("9a7a46"),
 }
-## Thin runs that would turn to noise under an outline hull.
-const NO_INK := ["cp_streak"]
+## Thin runs that would turn to noise under an outline hull (rust streaks, torn cloth).
+const NO_INK := ["cp_streak", "dd_tarp_rust", "dd_tarp_sand", "dd_tarp_teal"]
 
 @export_file("*.glb") var glb_path: String = ""
 
