@@ -14,6 +14,21 @@ Used by: #177, the Kite build tasks (`lane:art`, `lane:enemies`, `lane:feel`). D
 
 Gaps: the task also names Titanfall drones and Sekiro birds. The [Titanfall wiki](https://titanfall.wiki.gg/wiki/Plasma_Drone) only says plasma drones are light air support for infantry (nothing on tells or deaths), and no readable page was found for a Sekiro bird-type enemy. Nothing below rests on either.
 
+## Model
+Used by: #382 (the Kite model). References for the look of the build, chosen from what each page describes; no third-party image is stored here. The enemy script (#374) and the swap-in are separate tasks.
+
+| Reference | Where | What we take |
+|---|---|---|
+| Vultures (Old World vultures, e.g. lappet-faced) | https://en.wikipedia.org/wiki/Vulture | Carrion-bird silhouette: very broad wings with splayed "finger" feathers at the tips, a small bald head on a long neck with a hooked beak, a ruff of ragged feathers at the neck base. We turn the finger feathers into bone spars poking past ragged sail edges and the ruff into scrap-cloth spikes |
+| Junk rig (battened sails of Chinese junks) | https://en.wikipedia.org/wiki/Junk_rig | A sail stiffened by full-length battens reads as a hinged, foldable panel with ribs, not cloth: each wing panel is a solid thin shell with bone battens over it and a ragged trailing edge, so it stays a readable shape at 20 m |
+| Winch (drum, flanges, pawl and crank) | https://en.wikipedia.org/wiki/Winch | Harpoon hardware that reads as machinery: a wide drum between two flange discs, a side crank handle and wound cable. The `harpoon_winch` is that, in rust and dark metal, mounted under the chin |
+| Our own Scrap Kite sizes (this file, Build notes) | Size and silhouette above | 2.5 m wingspan, 0.6 m core hanging below on two short struts, 1.2 m harpoon with a 0.3 m head |
+
+### What we take into the model
+- **Silhouette first:** two broad swept wings with a ragged edge, a long head and beak, a ball hanging under the body. The core is the only round, amber thing; every other shape is a plate, rod or spike.
+- **Hinged rigid parts, pivots at the joints** (`body`, `head`, `wing_l_inner`, `wing_l_outer`, `wing_r_inner`, `wing_r_outer`, `tail`, `harpoon_winch`, `harpoon`, `lift_core`): rust hinge barrels sit at the shoulder and the elbow, so rotating a part about its node origin looks like a joint, not a bend.
+- **Colour blocks:** near-black sails with a slightly lighter patch panel, bone ribs, beak and leading edges, rust joints and scraps, dark metal harpoon. Amber `#ffb21f` only on the core; the harpoon's cyan is added in code.
+
 ## What makes them good
 - **One bright spot carries the state.** The Drone's front light turns red just before it fires its three orbs. The Virtue gives a wind-up sound plus a pink glow. The player watches one point, not the whole body.
 - **Colour means a rule.** ULTRAKILL: yellow flash = parryable, blue = not; ranged parries get a bigger 8-point spark than melee (4-point). Ours is cyan only; no cyan = move.
