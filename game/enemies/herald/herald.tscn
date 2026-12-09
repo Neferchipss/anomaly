@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://enemies/herald/herald.gd" id="1_herald"]
 [ext_resource type="Script" path="res://enemies/herald/herald_visual.gd" id="2_visual"]
 [ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="3_damageable"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="4_hurtbox"]
 [ext_resource type="Script" path="res://enemies/base/enemy_weakpoint_hurtbox.gd" id="5_weakpoint"]
+[ext_resource type="Script" path="res://audio/herald_audio.gd" id="6_audio"]
 
 [sub_resource type="CapsuleShape3D" id="body_capsule"]
 radius = 0.5
@@ -69,3 +70,6 @@ break_health = 150.0
 [node name="CrownCollision" type="CollisionShape3D" parent="CrownHitbox"]
 unique_name_in_owner = true
 shape = SubResource("crown_sphere")
+
+[node name="HeraldAudio" type="Node" parent="."]
+script = ExtResource("6_audio")

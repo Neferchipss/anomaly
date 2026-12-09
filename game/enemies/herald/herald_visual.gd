@@ -22,6 +22,15 @@ var _lean_target: float = 0.0
 var _amber_mat: StandardMaterial3D
 var _body_meshes: Array[MeshInstance3D] = []
 var _flash_left: float = 0.0
+var _dying: bool = false
+var _death_nodes: Array[Node] = []
+
+const DEATH_PIECE_LIFE_S := 3.0
+const TOPPLE_BUCKLE_S := 0.3
+const TOPPLE_FALL_S := 0.7
+const CROWN_BURST_S := 0.25
+const INK := Color(0.078, 0.063, 0.071, 1.0) # #141012
+const SPARK := Color(1.0, 0.93, 0.7, 1.0)
 
 
 func _ready() -> void:
@@ -116,7 +125,7 @@ func flash(_is_weakpoint: bool) -> void:
 
 
 func update_pose(delta: float, moving: float) -> void:
-	if body == null:
+	if body == null or _dying:
 		return
 	_lean = lerpf(_lean, _lean_target, clampf(delta * 12.0, 0.0, 1.0))
 	body.rotation.x = -_lean
@@ -172,3 +181,140 @@ func _add_mesh(parent: Node3D, node_name: String, mesh: Mesh, pos: Vector3, colo
 	parent.add_child(mi)
 	_body_meshes.append(mi)
 	return mi
+
+
+func _exit_tree() -> void:
+	for n: Node in _death_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	_death_nodes.clear()
+
+
+func is_dying() -> bool:
+	return _dying
+
+
+## Death (#478): the stilts buckle and the Herald topples forward like a felled tower while the
+## horns break off and bounce. A crown (weakpoint) kill bursts the horns first, in ink and sparks
+## (ink only with gore on), then the body falls. Total ~1.2 s; every piece is freed within 4 s.
+func play_death(by_weakpoint: bool) -> void:
+	if _dying or body == null:
+		return
+	_dying = true
+	_flash_left = 0.0
+	var delay: float = 0.0
+	if by_weakpoint:
+		_burst_horns()
+		delay = CROWN_BURST_S
+	else:
+		_drop_horns()
+	var tw: Tween = create_tween()
+	tw.tween_interval(delay)
+	# Buckle: stilts fold, torso drops and tips a little.
+	tw.set_parallel(true)
+	tw.tween_property(stilt_l, "rotation:x", -0.5, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(stilt_r, "rotation:x", 0.35, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(body, "position:y", -0.45, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(self, "rotation:x", -0.2, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
+	tw.set_parallel(false)
+	# Fall forward about the feet, accelerating, with a small rebound on impact.
+	tw.tween_property(self, "rotation:x", -PI * 0.5, TOPPLE_FALL_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(self, "rotation:x", -PI * 0.5 + 0.06, 0.08)
+	tw.tween_property(self, "rotation:x", -PI * 0.5, 0.08)
+
+
+func _horn_nodes() -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if horn_crown == null:
+		return out
+	for c: Node in horn_crown.get_children():
+		if c is MeshInstance3D:
+			out.append(c as MeshInstance3D)
+	return out
+
+
+func _world_root() -> Node:
+	return get_tree().root if is_inside_tree() else null
+
+
+## Each horn becomes a short-lived RigidBody3D that is freed after DEATH_PIECE_LIFE_S.
+func _drop_horns() -> void:
+	var root: Node = _world_root()
+	if root == null or horn_crown == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for horn: MeshInstance3D in _horn_nodes():
+		var rb := RigidBody3D.new()
+		rb.top_level = false
+		var shape := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 0.12
+		shape.shape = sphere
+		rb.add_child(shape)
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = horn.mesh
+		mesh.material_override = horn.material_override
+		rb.add_child(mesh)
+		root.add_child(rb)
+		rb.global_transform = horn.global_transform
+		rb.linear_velocity = Vector3(rng.randf_range(-2.0, 2.0), rng.randf_range(2.0, 4.5), rng.randf_range(-2.0, 2.0))
+		rb.angular_velocity = Vector3(rng.randf_range(-6.0, 6.0), rng.randf_range(-6.0, 6.0), rng.randf_range(-6.0, 6.0))
+		rb.physics_material_override = _bouncy()
+		_death_nodes.append(rb)
+		_free_later(rb, DEATH_PIECE_LIFE_S)
+	horn_crown.visible = false
+
+
+func _bouncy() -> PhysicsMaterial:
+	var pm := PhysicsMaterial.new()
+	pm.bounce = 0.5
+	pm.friction = 0.6
+	return pm
+
+
+## Crown kill: the horns fly off in a spray of sparks and (gore on) ink.
+func _burst_horns() -> void:
+	_drop_horns()
+	var root: Node = _world_root()
+	if root == null:
+		return
+	var at: Vector3 = get_crown_world_position()
+	_death_particles(root, at, SPARK, 18, 0.06, &"herald_death_sparks", true)
+	if Tune.data.gore_enabled:
+		_death_particles(root, at, INK, 24, 0.1, &"herald_death_ink", false)
+
+
+func _death_particles(root: Node, at: Vector3, color: Color, amount: int, size: float,
+		group: StringName, emissive: bool) -> void:
+	var p := CPUParticles3D.new()
+	p.add_to_group(group)
+	p.one_shot = true
+	p.emitting = true
+	p.amount = amount
+	p.lifetime = 0.7
+	p.explosiveness = 1.0
+	p.direction = Vector3.UP
+	p.spread = 180.0
+	p.initial_velocity_min = 3.0
+	p.initial_velocity_max = 7.0
+	p.gravity = Vector3(0.0, -12.0, 0.0)
+	var m := SphereMesh.new()
+	m.radius = size
+	m.height = size * 2.0
+	p.mesh = m
+	var mat := _flat_mat(color)
+	if emissive:
+		mat.emission_enabled = true
+		mat.emission = color
+	p.material_override = mat
+	root.add_child(p)
+	p.global_position = at
+	_death_nodes.append(p)
+	_free_later(p, DEATH_PIECE_LIFE_S)
+
+
+func _free_later(node: Node, seconds: float) -> void:
+	get_tree().create_timer(seconds).timeout.connect(func() -> void:
+		if is_instance_valid(node):
+			node.queue_free())
