@@ -1,0 +1,13 @@
+{
+  "scene": "res://ui/hud/proof/hud_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-557-phase1-4-dots", "spawn_scene": "res://ui/hud/proof/state_boss_phase1.tscn", "spawn_position": [0, 0, 10], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 2.0, -20], "fov": 68, "settle_frames": 15 },
+    { "name": "task-557-phase2-1-dot", "spawn_scene": "res://ui/hud/proof/state_boss_phase2.tscn", "spawn_position": [0, 0, 10], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 2.0, -20], "fov": 68, "settle_frames": 15 },
+    { "name": "task-557-phase3", "spawn_scene": "res://ui/hud/proof/state_boss_phase3.tscn", "spawn_position": [0, 0, 10], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 2.0, -20], "fov": 68, "settle_frames": 15 }
+  ]
+}
