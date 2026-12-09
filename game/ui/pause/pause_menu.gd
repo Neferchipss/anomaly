@@ -7,6 +7,7 @@ extends CanvasLayer
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const ACTION_PAUSE := &"pause"
 const SettingsScript := preload("res://ui/options/settings.gd")
+const SkillFeatsScript := preload("res://ui/skills/skill_feats.gd")
 
 const SENSITIVITY_MIN: float = 0.01
 const SENSITIVITY_MAX: float = 1.0
@@ -27,6 +28,8 @@ var _is_open: bool = false
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _has_saved_mouse_mode: bool = false
 var _syncing_ui: bool = false
+## Level whose feat is shown; empty means "work it out from the running scene".
+var level_id: StringName = &""
 
 @onready var _root: Control = %Root
 @onready var _sensitivity_slider: HSlider = %SensitivitySlider
@@ -37,6 +40,7 @@ var _syncing_ui: bool = false
 @onready var _restart_button: Button = %RestartButton
 @onready var _options_button: Button = %OptionsButton
 @onready var _options_menu: CanvasLayer = %OptionsMenu
+@onready var _feat_label: Label = %FeatLabel
 
 
 func _ready() -> void:
@@ -101,6 +105,7 @@ func set_paused(paused: bool) -> void:
 		_previous_mouse_mode = Input.mouse_mode
 		_has_saved_mouse_mode = true
 		sync_from_tuning()
+		refresh_feat()
 		if _root != null:
 			_root.visible = true
 		if tree != null:
@@ -120,6 +125,22 @@ func set_paused(paused: bool) -> void:
 		resumed.emit()
 
 	pause_changed.emit(_is_open)
+
+
+## The feat line: this level's feat and whether `Skills` has paid it.
+func refresh_feat() -> void:
+	var id: StringName = level_id
+	if id == &"":
+		var scene: Node = get_tree().current_scene if is_inside_tree() else null
+		id = SkillFeatsScript.level_id_for_path(scene.scene_file_path if scene != null else "")
+	var text: String = SkillFeatsScript.feat_text(id)
+	if SkillFeatsScript.has_feat(id):
+		var earned: bool = SkillFeatsScript.is_earned(id)
+		text = "FEAT: %s  ·  %s" % [text, "EARNED" if earned else "NOT YET"]
+		_feat_label.add_theme_color_override(&"font_color", Color("8fc46a") if earned else Color("d2bb8d"))
+	else:
+		text = "FEAT: " + text
+	_feat_label.text = text
 
 
 func open_options() -> void:
