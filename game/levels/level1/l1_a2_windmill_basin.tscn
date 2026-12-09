@@ -11,42 +11,91 @@
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="9_ammo_rifle"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="10_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="11_hud"]
+[ext_resource type="Shader" path="res://art/env/level1/windmill_surface.gdshader" id="20_surface"]
+[ext_resource type="Script" path="res://art/env/level1/windmill_basin_prop.gd" id="21_prop"]
+[ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="23_cistern"]
 
-[sub_resource type="StandardMaterial3D" id="sand_floor_mat"]
-albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
-roughness = 0.95
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="22_chevron"]
+[sub_resource type="ShaderMaterial" id="sand_floor_mat"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 0
+shader_parameter/albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
+shader_parameter/accent_color = Color(0.8118, 0.7333, 0.5961, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="dune_mat"]
-albedo_color = Color(0.7216, 0.6235, 0.4863, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="dune_mat"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.7255, 0.6353, 0.4941, 1)
+shader_parameter/accent_color = Color(0.6275, 0.5294, 0.3882, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="terrace_mat"]
-albedo_color = Color(0.698, 0.5843, 0.4275, 1)
-roughness = 0.93
+[sub_resource type="ShaderMaterial" id="terrace_mat"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.6706, 0.5765, 0.4392, 1)
+shader_parameter/accent_color = Color(0.5765, 0.4784, 0.3569, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="wall_lower_mat"]
-albedo_color = Color(0.3137, 0.3255, 0.3451, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="wall_lower_mat"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 1
+shader_parameter/albedo_color = Color(0.6588, 0.5882, 0.4902, 1)
+shader_parameter/accent_color = Color(0.4353, 0.3961, 0.3569, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="wall_upper_mat"]
-albedo_color = Color(0.549, 0.4706, 0.3843, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="wall_upper_mat"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 2
+shader_parameter/albedo_color = Color(0.5490, 0.4157, 0.3137, 1)
+shader_parameter/accent_color = Color(0.4431, 0.4235, 0.4078, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="cover_low_mat"]
-albedo_color = Color(0.4902, 0.4196, 0.3451, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="cover_low_mat"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 1
+shader_parameter/albedo_color = Color(0.4314, 0.3843, 0.3294, 1)
+shader_parameter/accent_color = Color(0.3529, 0.3176, 0.2863, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="cover_high_mat"]
-albedo_color = Color(0.2745, 0.2863, 0.3059, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="cover_high_mat"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 4
+shader_parameter/albedo_color = Color(0.4157, 0.3765, 0.3529, 1)
+shader_parameter/accent_color = Color(0.5216, 0.3529, 0.2549, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="pylon_mat"]
-albedo_color = Color(0.2549, 0.2627, 0.2784, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="pylon_mat"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 4
+shader_parameter/albedo_color = Color(0.3608, 0.3529, 0.3608, 1)
+shader_parameter/accent_color = Color(0.4863, 0.3255, 0.2392, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="blade_mat"]
-albedo_color = Color(0.4157, 0.3373, 0.2706, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="plank_mat"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 5
+shader_parameter/albedo_color = Color(0.5216, 0.4431, 0.3529, 1)
+shader_parameter/accent_color = Color(0.4157, 0.3529, 0.2824, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
 [sub_resource type="StandardMaterial3D" id="exit_warm_mat"]
 albedo_color = Color(0.95, 0.91, 0.82, 1)
@@ -64,32 +113,12 @@ disable_fog = true
 albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
 roughness = 0.95
 
-[sub_resource type="StandardMaterial3D" id="grid_mat"]
-albedo_color = Color(0.6118, 0.5333, 0.4353, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="chevron_mat"]
+shader = ExtResource("22_chevron")
 
-[sub_resource type="BoxMesh" id="grid_line_x"]
-material = SubResource("grid_mat")
-size = Vector3(0.06, 0.004, 28)
-
-[sub_resource type="BoxMesh" id="grid_line_z"]
-material = SubResource("grid_mat")
-size = Vector3(32, 0.004, 0.06)
-
-[sub_resource type="CylinderMesh" id="rotor_hub_mesh"]
-material = SubResource("pylon_mat")
-top_radius = 0.55
-bottom_radius = 0.55
-height = 0.7
-radial_segments = 12
-
-[sub_resource type="BoxMesh" id="rotor_blade_mesh"]
-material = SubResource("blade_mat")
-size = Vector3(0.85, 6.2, 0.14)
-
-[sub_resource type="BoxMesh" id="rotor_spar_mesh"]
-material = SubResource("pylon_mat")
-size = Vector3(0.22, 6.0, 0.22)
+[sub_resource type="BoxMesh" id="chevron_band"]
+material = SubResource("chevron_mat")
+size = Vector3(3.5, 0.62, 0.43)
 
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(16, 3, 5.2)
@@ -143,7 +172,7 @@ material = SubResource("sand_floor_mat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 17.8)
 use_collision = true
 size = Vector3(6.8, 1, 8.8)
-material = SubResource("terrace_mat")
+material = SubResource("plank_mat")
 
 [node name="NorthBayFloor" type="CSGBox3D" parent="Geometry/Floors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -17.5)
@@ -522,60 +551,14 @@ height = 4.2
 sides = 8
 material = SubResource("pylon_mat")
 
-[node name="PylonNacelle" type="CSGBox3D" parent="Geometry/CentralTurbine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 10.6, 0.25)
-size = Vector3(1.8, 1.7, 3.4)
-material = SubResource("pylon_mat")
-
-[node name="PylonTailVane" type="CSGBox3D" parent="Geometry/CentralTurbine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 11.1, -2.5)
-size = Vector3(0.25, 1.8, 2.2)
-material = SubResource("blade_mat")
-
-[node name="PylonEmblemPlacard" type="CSGBox3D" parent="Geometry/CentralTurbine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.25)
-size = Vector3(1.4, 0.9, 0.1)
-material = SubResource("terrace_mat")
-
 [node name="TurbineRotor" type="Node3D" parent="Geometry/CentralTurbine"]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 10.6, 2.15)
 
-[node name="HubCap" type="MeshInstance3D" parent="Geometry/CentralTurbine/TurbineRotor"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-mesh = SubResource("rotor_hub_mesh")
-
-[node name="BladePivot1" type="Node3D" parent="Geometry/CentralTurbine/TurbineRotor"]
-
-[node name="BladeMesh" type="MeshInstance3D" parent="Geometry/CentralTurbine/TurbineRotor/BladePivot1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
-mesh = SubResource("rotor_blade_mesh")
-
-[node name="SparMesh" type="MeshInstance3D" parent="Geometry/CentralTurbine/TurbineRotor/BladePivot1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -0.1)
-mesh = SubResource("rotor_spar_mesh")
-
-[node name="BladePivot2" type="Node3D" parent="Geometry/CentralTurbine/TurbineRotor"]
-transform = Transform3D(-0.5, -0.866025, 0, 0.866025, -0.5, 0, 0, 0, 1, 0, 0, 0)
-
-[node name="BladeMesh" type="MeshInstance3D" parent="Geometry/CentralTurbine/TurbineRotor/BladePivot2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
-mesh = SubResource("rotor_blade_mesh")
-
-[node name="SparMesh" type="MeshInstance3D" parent="Geometry/CentralTurbine/TurbineRotor/BladePivot2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -0.1)
-mesh = SubResource("rotor_spar_mesh")
-
-[node name="BladePivot3" type="Node3D" parent="Geometry/CentralTurbine/TurbineRotor"]
-transform = Transform3D(-0.5, 0.866025, 0, -0.866025, -0.5, 0, 0, 0, 1, 0, 0, 0)
-
-[node name="BladeMesh" type="MeshInstance3D" parent="Geometry/CentralTurbine/TurbineRotor/BladePivot3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
-mesh = SubResource("rotor_blade_mesh")
-
-[node name="SparMesh" type="MeshInstance3D" parent="Geometry/CentralTurbine/TurbineRotor/BladePivot3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -0.1)
-mesh = SubResource("rotor_spar_mesh")
+[node name="Wheel" type="Node3D" parent="Geometry/CentralTurbine/TurbineRotor"]
+transform = Transform3D(0.86, 0, 0, 0, 0.86, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_mill_wheel.glb"
 
 [node name="Cover" type="Node3D" parent="Geometry"]
 
@@ -666,47 +649,411 @@ transform = Transform3D(0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 0, 0, 1, 4,
 size = Vector3(19, 4, 4)
 material = SubResource("wreck_mat")
 
-[node name="GridLines" type="Node3D" parent="Geometry"]
+[node name="Dressing" type="Node3D" parent="."]
 
-[node name="XMinus10" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.004, 0)
-mesh = SubResource("grid_line_x")
+[node name="Windmill" type="Node3D" parent="Dressing"]
 
-[node name="XMinus5" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.004, 0)
-mesh = SubResource("grid_line_x")
+[node name="Tower" type="Node3D" parent="Dressing/Windmill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_mill_tower.glb"
 
-[node name="X0" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0)
-mesh = SubResource("grid_line_x")
+[node name="WellHead" type="Node3D" parent="Dressing/Windmill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wellhead.glb"
 
-[node name="X5" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.004, 0)
-mesh = SubResource("grid_line_x")
+[node name="Cover" type="Node3D" parent="Dressing"]
 
-[node name="X10" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.004, 0)
-mesh = SubResource("grid_line_x")
+[node name="TankNW" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0, -6.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_tank_high.glb"
 
-[node name="ZMinus10" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -10)
-mesh = SubResource("grid_line_z")
+[node name="TankNE" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 6.2, 0, -6.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_tank_high.glb"
 
-[node name="ZMinus5" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -5)
-mesh = SubResource("grid_line_z")
+[node name="TroughNorth" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(1.125, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -8.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_trough_low.glb"
 
-[node name="Z0" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0)
-mesh = SubResource("grid_line_z")
+[node name="TroughSW" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -5.6, 0, 6.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_trough_low.glb"
 
-[node name="Z5" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 5)
-mesh = SubResource("grid_line_z")
+[node name="TroughSE" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.6, 0, 6.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_trough_low.glb"
 
-[node name="Z10" type="MeshInstance3D" parent="Geometry/GridLines"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 10)
-mesh = SubResource("grid_line_z")
+[node name="TroughWestRidge" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(0, 0, 0.88235, 0, 1, 0, -1.1875, 0, 0, -10.1, 2.4, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_trough_low.glb"
+
+[node name="TroughEastRidge" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(0, 0, -0.88235, 0, 1, 0, 1.1875, 0, 0, 10.1, 2.4, 0.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_trough_low.glb"
+
+[node name="Crates" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -8.8, 0, 11.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_crates.glb"
+
+[node name="Walls" type="Node3D" parent="Dressing"]
+
+[node name="West0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.02941, 0, 0, -16, 0, 5.25)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="West1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.02941, 0, 0, -16, 0, 1.75)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="West2" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.02941, 0, 0, -16, 0, -1.75)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_b.glb"
+
+[node name="West3" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.02941, 0, 0, -16, 0, -5.25)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="East0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.02941, 0, 0, 16, 0, -5.25)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="East1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.02941, 0, 0, 16, 0, -1.75)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_b.glb"
+
+[node name="East2" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.02941, 0, 0, 16, 0, 1.75)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="East3" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.02941, 0, 0, 16, 0, 5.25)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="NorthW0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(1.01471, 0, 0, 0, 1, 0, -0, 0, 1, -7.475, 0, -14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_b.glb"
+
+[node name="NorthW1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(1.01471, 0, 0, 0, 1, 0, -0, 0, 1, -4.025, 0, -14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="NorthE0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(1.01471, 0, 0, 0, 1, 0, -0, 0, 1, 4.025, 0, -14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="NorthE1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(1.01471, 0, 0, 0, 1, 0, -0, 0, 1, 7.475, 0, -14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_b.glb"
+
+[node name="SouthW0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.92647, 0, 0, 0, 1, 0, -0, 0, -1, -4.475, 0, 14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="SouthW1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.92647, 0, 0, 0, 1, 0, -0, 0, -1, -7.625, 0, 14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="SouthE0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.92647, 0, 0, 0, 1, 0, -0, 0, -1, 7.625, 0, 14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_b.glb"
+
+[node name="SouthE1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.92647, 0, 0, 0, 1, 0, -0, 0, -1, 4.475, 0, 14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="ChamferNW0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0.67938, 0, 0.70711, 0, 1, 0, -0.67938, 0, 0.70711, -14.8099, 0, -8.19012)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="ChamferNW1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0.67938, 0, 0.70711, 0, 1, 0, -0.67938, 0, 0.70711, -12.5, 0, -10.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_b.glb"
+
+[node name="ChamferNW2" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0.67938, 0, 0.70711, 0, 1, 0, -0.67938, 0, 0.70711, -10.1901, 0, -12.8099)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="ChamferSW0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.67938, 0, 0.70711, 0, 1, 0, -0.67938, 0, -0.70711, -10.1901, 0, 12.8099)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="ChamferSW1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.67938, 0, 0.70711, 0, 1, 0, -0.67938, 0, -0.70711, -12.5, 0, 10.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_b.glb"
+
+[node name="ChamferSW2" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.67938, 0, 0.70711, 0, 1, 0, -0.67938, 0, -0.70711, -14.8099, 0, 8.19012)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="ChamferSE0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.67938, 0, -0.70711, 0, 1, 0, 0.67938, 0, -0.70711, 14.8099, 0, 8.19012)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="ChamferSE1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.67938, 0, -0.70711, 0, 1, 0, 0.67938, 0, -0.70711, 12.5, 0, 10.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_b.glb"
+
+[node name="ChamferSE2" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(-0.67938, 0, -0.70711, 0, 1, 0, 0.67938, 0, -0.70711, 10.1901, 0, 12.8099)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="ExitL0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0.49913, 0, -0.70711, 0, 1, 0, 0.49913, 0, 0.70711, 9.8837, 0, -13.1163)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_a.glb"
+
+[node name="ExitR0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0.49913, 0, -0.70711, 0, 1, 0, 0.49913, 0, 0.70711, 15.1163, 0, -7.8837)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_wall_bay_b.glb"
+
+[node name="Pipes" type="Node3D" parent="Dressing"]
+
+[node name="Run0" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.98, 4.2, 4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Run1" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.98, 4.2, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Run2" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.98, 4.2, -4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Run3" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.98, 4, -2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Run4" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.98, 4, 2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Run5" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.8, 3.6, -13.98)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Run6" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -11.3545, 3.6, -11.6172)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Run7" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -14.1829, 3.6, -8.7888)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Run8" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, -12.4859, 3.4, 10.4859)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Run9" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, 12.4859, 3.4, 10.4859)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_run.glb"
+
+[node name="Drop0" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, -14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_drop.glb"
+
+[node name="Drop1" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, -14.0556, 0, 8.94437)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_drop.glb"
+
+[node name="Drop2" type="Node3D" parent="Dressing/Pipes"]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, 14.0556, 0, 8.94437)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_pipe_drop.glb"
+
+[node name="Fences" type="Node3D" parent="Dressing"]
+
+[node name="Fence0" type="Node3D" parent="Dressing/Fences"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.94, 2.4, 2.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_fence.glb"
+
+[node name="Fence1" type="Node3D" parent="Dressing/Fences"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.94, 2.4, -2.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_fence.glb"
+
+[node name="Fence2" type="Node3D" parent="Dressing/Fences"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.94, 2.4, -2.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_fence.glb"
+
+[node name="Fence3" type="Node3D" parent="Dressing/Fences"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.94, 2.4, 2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_fence.glb"
+
+[node name="Fence4" type="Node3D" parent="Dressing/Fences"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -12.8818, 0, -10.0333)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_fence.glb"
+
+[node name="Fence5" type="Node3D" parent="Dressing/Fences"]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, 11.0434, 0, 11.8718)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_fence.glb"
+
+[node name="Fence6" type="Node3D" parent="Dressing/Fences"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -6.4, 0, 13.94)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_fence.glb"
+
+[node name="Debris" type="Node3D" parent="Dressing"]
+
+[node name="Pile0" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -3, 0, 1.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_a.glb"
+
+[node name="Pile1" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, 2.7, 0, -2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_b.glb"
+
+[node name="Pile2" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -13.6, 0, -8.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_a.glb"
+
+[node name="Pile3" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, -13.2, 0, 8.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_b.glb"
+
+[node name="Pile4" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(-0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, -0.86603, 13.4, 0, 8.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_b.glb"
+
+[node name="Pile5" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.4, 0, 13.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_a.glb"
+
+[node name="Pile6" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -4.2, 0, -13.3)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_a.glb"
+
+[node name="Pile7" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 4.4, 0, -13.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_b.glb"
+
+[node name="Pile8" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.1, 2.4, -3.9)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_a.glb"
+
+[node name="Pile9" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.2, 2.4, 4.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_b.glb"
+
+[node name="Pile10" type="Node3D" parent="Dressing/Debris"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 1.9, 3.5, 20.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level1/wb_debris_a.glb"
+
+[node name="CisternKit" type="Node3D" parent="Dressing"]
+
+[node name="Shared0" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.4, 0, -2.6)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+
+[node name="Shared1" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.2, 0, 3)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+
+[node name="Shared2" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -2.6, 0, 11)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+
+[node name="Shared3" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 3.4, 0, -11.2)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_b.glb"
+
+[node name="Shared4" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, 10.2, 0, -8)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/floor_scatter_a.glb"
+
+[node name="Shared5" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.4, 0, -4.4)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/drain_grate.glb"
+
+[node name="Shared6" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 3.6, 0, 4.6)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/drain_grate.glb"
+
+[node name="Shared7" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -9.4, 0, -12.9)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+
+[node name="Shared8" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, -9, 0, 13)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+
+[node name="Shared9" type="Node3D" parent="Dressing/CisternKit"]
+transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, 9.6, 0, 12.7)
+script = ExtResource("23_cistern")
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
 
 [node name="NorthBreachShutter" parent="." instance=ExtResource("3_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
@@ -754,6 +1101,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 16.5)
 [node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("3_door")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 12.5, 0, -10.5)
 start_locked = true
+
+[node name="LockedChevrons" type="MeshInstance3D" parent="Arena/Doors/ExitDoor/Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("chevron_band")
 
 [node name="SpawnPoints" type="Node3D" parent="Arena"]
 
