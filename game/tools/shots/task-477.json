@@ -1,0 +1,19 @@
+{
+  "scene": "res://enemies/herald/proof/herald_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 40,
+  "shots": [
+    { "name": "task-477-sagging-cables", "position": [0.0, 2.4, -3.0], "look_at": [0.5, 2.2, 9.0], "fov": 60, "settle_frames": 8 }
+  ],
+  "clip": {
+    "name": "task-477-cable-snap",
+    "duration_s": 3.0,
+    "fps": 15,
+    "width": 640,
+    "position": [0.0, 2.4, -3.0],
+    "look_at": [0.5, 2.2, 9.0],
+    "fov": 60
+  }
+}
