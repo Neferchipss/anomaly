@@ -41,6 +41,10 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Quiet traversal ambience (wind bed & one-shots) | [traversal-ambience](traversal-ambience.md) | Dune: Awakening, Half-Life 2 (Source soundscapes) | #328 |
 | Jackal Claw model (mask, scrap harness, claw arms) | [jackal-claw-model](jackal-claw-model.md) | our concept sheet & sculpt, jackal anatomy, M17/GP-5 masks, Mad Max 2, Borderlands 2 | #340 |
 | Traversal connectors & landmark framing | [traversal-connectors](traversal-connectors.md) | Half-Life 2, DOOM Eternal, ULTRAKILL, The Level Design Book | #283 (Level 1 walks: C1A & C1B) |
+| Level 1 walks art (ridge track, dry siphon culvert) | [level1-walks-art](level1-walks-art.md) | Dust Bowl farm photos, inverted siphons, Half-Life 2 Route Kanal, Borderlands | #343 |
 | Compact desert courtyard & pack breach | [level1-windmill-basin](level1-windmill-basin.md) | DOOM Eternal, The Level Design Book, ULTRAKILL, Half-Life 2 | #282 (Level 1 A2) |
 | Windmill Basin set dressing (dead irrigation basin) | [level1-windmill-basin-art](level1-windmill-basin-art.md) | Real farm wind pumps, stock tanks, cracked irrigation linings | #342 (Level 1 A2 art) |
 | Jackal Claw voice & foley | [jackal-claw-audio](jackal-claw-audio.md) | spotted hyena calls, metal/servo foley, Left 4 Dead, ULTRAKILL | #366 (`JackalClawAudio`) |
+| Jackal Pouncer model (slim sibling, two back pressure bottles) | [jackal-pouncer-model](jackal-pouncer-model.md) | our Claw sheet + D-001 parts swap, scuba cylinders, greyhound, Borderlands 2 | #377 |
+| Exit connector dressing (dead run-off channel) | [level1-exit-connector-art](level1-exit-connector-art.md) | TxDOT siphons, Dust Bowl farms, Half-Life 2 Route Kanal | #371 (Level 1 exit art) |
+| Brute (heavy gunner, breakable drum) | [brute](brute.md) | DOOM Eternal Arachnotron + Mancubus, ULTRAKILL, Gears of War | #375 |

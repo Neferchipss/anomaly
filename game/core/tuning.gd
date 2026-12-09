@@ -284,6 +284,26 @@ extends Resource
 ## Short forward step-in lunge speed during each active swipe.
 @export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
 
+@export_group("Brute")
+@export_range(100.0, 5000.0, 10.0) var brute_max_health: float = 1200.0
+@export_range(0.5, 8.0, 0.1) var brute_walk_speed: float = 2.2
+@export_range(1.0, 30.0, 0.5) var brute_accel_mps2: float = 6.0
+@export_range(0.2, 6.0, 0.1) var brute_turn_speed_rad: float = 1.4
+## Gatling works while the player is between these distances; the Brute walks in/backs off to stay inside.
+@export_range(4.0, 20.0, 0.5) var brute_hold_min_m: float = 8.0
+@export_range(8.0, 40.0, 0.5) var brute_hold_max_m: float = 20.0
+@export_range(0.3, 3.0, 0.05) var brute_gatling_spinup_s: float = 1.0
+@export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 1.6
+@export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 70.0
+@export_range(0.02, 0.3, 0.01) var brute_gatling_tick_s: float = 0.07
+@export_range(1.0, 40.0, 0.5) var brute_gatling_damage: float = 4.0
+## Half-width of one tracer's hit cone, in degrees.
+@export_range(0.5, 10.0, 0.1) var brute_gatling_hit_cone_deg: float = 2.5
+@export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
+@export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
+## Weakpoint damage on the shoulder feed drum that breaks it for good.
+@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
+
 @export_group("Jackal Pouncer")
 @export_range(1.0, 500.0, 1.0) var pouncer_health: float = 40.0
 @export_range(1.0, 25.0, 0.1) var pouncer_run_speed: float = 9.0

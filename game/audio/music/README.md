@@ -2,6 +2,8 @@
 
 `res://audio/combat_music.tscn` (`CombatMusic`) plays one theme: five looping files started together
 (`AudioStreamSynchronized`), with only their volumes changing as the fight changes.
+In a level with its own traversal sound (Level 1), set `play_ambience_layer = false`: the "outside fights"
+row below then stays silent, and Rage is only heard while an arena is locked.
 
 ## Themes
 | Theme | Folder | Tempo | Key | Loop | State |
