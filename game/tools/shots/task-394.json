@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level3/l3_a2_overpass_plaza.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-394-topdown", "position": [0.0, 52.0, 3.0], "look_at": [0.0, 0.0, 0.0], "fov": 62, "settle_frames": 20},
+    {"name": "task-394-pier-facing-tunnel", "position": [-4.6, 1.7, -4.2], "look_at": [0.0, 1.7, -19.0], "fov": 72, "settle_frames": 20},
+    {"name": "task-394-overpass-deck", "position": [-9.0, 8.2, 0.0], "look_at": [6.0, 3.0, -8.0], "fov": 72, "settle_frames": 20}
+  ]
+}

@@ -1,5 +1,5 @@
 # Vertical Combat Arenas, Grapple Chains & Sightline Flow
-Used by: #173 (M2 combat arena)
+Used by: #173 (M2 combat arena), #394 (L3 A2 Overpass Plaza)
 
 ## References
 | Game | Arena | Where | Why it's good |
