@@ -45,10 +45,12 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Compact desert courtyard & pack breach | [level1-windmill-basin](level1-windmill-basin.md) | DOOM Eternal, The Level Design Book, ULTRAKILL, Half-Life 2 | #282 (Level 1 A2) |
 | Windmill Basin set dressing (dead irrigation basin) | [level1-windmill-basin-art](level1-windmill-basin-art.md) | Real farm wind pumps, stock tanks, cracked irrigation linings | #342 (Level 1 A2 art) |
 | Crusher Pit set dressing (scrap compactor bed, container ring) | [level2-crusher-pit-art](level2-crusher-pit-art.md) | Scrap balers (HYDAC, Enerpat), intermodal containers, scrapyards, overhead cable runs | #400 (Level 2 A1 art) |
+| Hanging Derrick set dressing (rusted derrick crane yard, siphon cables, Kite nests) | [level2-hanging-derrick-art](level2-hanging-derrick-art.md) | Derricks, lattice crawler cranes, scrapyards, catenary power lines, black kite nests, tarp rigging | #414 (Level 2 A2 art) |
 | Jackal Claw voice & foley | [jackal-claw-audio](jackal-claw-audio.md) | spotted hyena calls, metal/servo foley, Left 4 Dead, ULTRAKILL | #366 (`JackalClawAudio`) |
 | Scrap Kite voice & foley | [scrap-kite-audio](scrap-kite-audio.md) | ULTRAKILL Drone/Virtue, Left 4 Dead, ratchet/winch mechanics, stick-slip friction | #398 (`ScrapKiteAudio`) |
 | Jackal Pouncer voice (hiss, crouch whistle, leap, bottle burst) | [jackal-pouncer-audio](jackal-pouncer-audio.md) | Left 4 Dead Hunter, ULTRAKILL Filth & Cerberus, pressure-vessel failure (patent) | #383 (`JackalPouncerAudio`) |
 | Jackal Pouncer model (slim sibling, two back pressure bottles) | [jackal-pouncer-model](jackal-pouncer-model.md) | our Claw sheet + D-001 parts swap, scuba cylinders, greyhound, Borderlands 2 | #377 |
+| Herald model (stilt-walking preacher, loudspeaker-horn crown) | [herald-model](herald-model.md) | stilt walkers, horn loudspeakers, tarpaulin, Halo Chieftain headgear, our Herald design | #443 |
 | Exit connector dressing (dead run-off channel) | [level1-exit-connector-art](level1-exit-connector-art.md) | TxDOT siphons, Dust Bowl farms, Half-Life 2 Route Kanal | #371 (Level 1 exit art) |
 | Brute (heavy gunner, breakable drum) | [brute](brute.md) | DOOM Eternal Arachnotron + Mancubus, ULTRAKILL, Gears of War | #375 |
 | Slanted Bazaar set dressing (L3 A1 market street) | [level3-slanted-bazaar-art](level3-slanted-bazaar-art.md) | Kowloon Walled City, Rocinha rooftops, Chernobyl vehicle fields, Varosha, Makoko plank walkways, Half-Life 2 | #408 (Level 3 A1 art) |
