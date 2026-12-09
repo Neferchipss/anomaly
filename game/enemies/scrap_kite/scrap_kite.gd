@@ -7,7 +7,7 @@ extends EnemyBase
 ## enemies (never the player) within 3 m of where it lands; killing it any other way just drops it.
 
 const VisualScript := preload("res://enemies/scrap_kite/scrap_kite_visual.gd")
-const AudioScript := preload("res://enemies/scrap_kite/kite_audio.gd")
+const AudioScript := preload("res://audio/kite_audio.gd")
 const HarpoonScene := preload("res://enemies/scrap_kite/kite_harpoon.tscn")
 const BurstScript := preload("res://enemies/jackal_pouncer/pouncer_burst.gd")
 

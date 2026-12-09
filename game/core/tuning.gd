@@ -303,6 +303,36 @@ extends Resource
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
 @export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
+## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
+@export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.6
+@export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
+## A charge that hits nothing ends after this distance.
+@export_range(5.0, 40.0, 0.5) var brute_charge_max_m: float = 15.0
+## Stun after hitting a wall or pier: the rear tank is exposed.
+@export_range(0.5, 6.0, 0.1) var brute_charge_stun_s: float = 2.0
+@export_range(1.0, 200.0, 1.0) var brute_charge_damage: float = 35.0
+@export_range(0.5, 4.0, 0.1) var brute_charge_hit_radius_m: float = 1.7
+@export_range(0.5, 10.0, 0.1) var brute_charge_cooldown_s: float = 4.0
+## Charges start between these distances (closer than the stomp range it stomps instead).
+@export_range(4.0, 30.0, 0.5) var brute_charge_min_m: float = 5.0
+@export_range(6.0, 40.0, 0.5) var brute_charge_trigger_m: float = 22.0
+## Barrel backhand: cyan tell, parryable, front arc only.
+@export_range(1.0, 6.0, 0.1) var brute_backhand_range_m: float = 3.0
+@export_range(30.0, 180.0, 1.0) var brute_backhand_arc_deg: float = 110.0
+@export_range(0.2, 2.0, 0.05) var brute_backhand_tell_s: float = 0.6
+@export_range(1.0, 200.0, 1.0) var brute_backhand_damage: float = 30.0
+@export_range(0.2, 4.0, 0.05) var brute_backhand_parry_stagger_s: float = 1.0
+@export_range(0.5, 8.0, 0.1) var brute_melee_cooldown_s: float = 1.8
+## Stomp: ground-ring tell, not parryable, knocks the player back.
+@export_range(1.0, 8.0, 0.1) var brute_stomp_range_m: float = 4.0
+@export_range(0.2, 2.0, 0.05) var brute_stomp_tell_s: float = 0.8
+@export_range(1.0, 200.0, 1.0) var brute_stomp_damage: float = 25.0
+@export_range(1.0, 30.0, 0.5) var brute_stomp_knockback_mps: float = 11.0
+## Rear tank weakpoint: this much weakpoint damage detonates it.
+@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 300.0
+## Detonation damage as a share of the Brute's max health.
+@export_range(0.0, 1.0, 0.01) var brute_tank_blast_fraction: float = 0.25
+@export_range(0.5, 8.0, 0.1) var brute_tank_stagger_s: float = 3.0
 
 @export_group("Jackal Pouncer")
 @export_range(1.0, 500.0, 1.0) var pouncer_health: float = 40.0
@@ -797,3 +827,43 @@ extends Resource
 @export_range(1.0, 30.0, 0.5) var jackal_pouncer_audio_unit_size_m: float = 7.0
 ## Distance (m) past which a Pouncer is not heard.
 @export_range(5.0, 80.0, 1.0) var jackal_pouncer_audio_max_distance_m: float = 36.0
+
+@export_group("Scrap Kite Audio", "scrap_kite_audio_")
+## Level (dB) of the circling creak: a bed that still carries to 12 m below (#398).
+@export_range(-40.0, 0.0, 0.5) var scrap_kite_audio_circle_db: float = -9.0
+## Level (dB) of the winch ratchet: the loudest Kite tell, so the throw is heard coming.
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_tell_db: float = 0.0
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_throw_db: float = -4.0
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_impact_db: float = -2.0
+## Louder than the impact: the parried harpoon ringing the lift core.
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_clang_db: float = 2.0
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_core_break_db: float = -2.0
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_crash_db: float = 0.0
+## Crash of a Kite shot down by body damage (core intact): quieter than the core crash.
+@export_range(-24.0, 6.0, 0.5) var scrap_kite_audio_crash_soft_db: float = -8.0
+## Fixed per-Kite pitch spread (+/- fraction), so three Kites don't creak in unison.
+@export_range(0.0, 0.2, 0.005) var scrap_kite_audio_voice_spread: float = 0.06
+## Random pitch (+/- fraction) added on every one-shot.
+@export_range(0.0, 0.2, 0.005) var scrap_kite_audio_pitch_jitter: float = 0.04
+## Random volume (+/- dB) added on every one-shot.
+@export_range(0.0, 6.0, 0.25) var scrap_kite_audio_volume_jitter_db: float = 1.0
+## Distance (m) at which a Kite sound plays at its own level.
+@export_range(1.0, 30.0, 0.5) var scrap_kite_audio_unit_size_m: float = 8.0
+## Distance (m) past which a Kite is not heard (it flies 6-12 m up, so this is generous).
+@export_range(5.0, 120.0, 1.0) var scrap_kite_audio_max_distance_m: float = 60.0
+
+@export_group("Brute Audio", "brute_audio_")
+## Level (dB) of the heavy presence loop (diesel idle, hydraulics, drum rattle): the Brute's bed (#413).
+@export_range(-40.0, 6.0, 0.5) var brute_audio_presence_db: float = -4.0
+## Level (dB) of the gatling's roaring fire loop.
+@export_range(-24.0, 6.0, 0.5) var brute_audio_fire_db: float = 0.0
+## Level (dB) of the gatling wind-down after the sweep.
+@export_range(-24.0, 6.0, 0.5) var brute_audio_winddown_db: float = -2.0
+## Level (dB) of the feed-drum shatter: the loudest Brute sound.
+@export_range(-24.0, 6.0, 0.5) var brute_audio_shatter_db: float = 3.0
+## Fixed per-Brute pitch spread (+/- fraction), so two Brutes don't beat in unison.
+@export_range(0.0, 0.2, 0.005) var brute_audio_pitch_spread: float = 0.05
+## Distance (m) at which a Brute sound plays at its own level: large, it is a heavy source.
+@export_range(1.0, 40.0, 0.5) var brute_audio_unit_size_m: float = 14.0
+## Distance (m) past which the Brute is not heard.
+@export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0

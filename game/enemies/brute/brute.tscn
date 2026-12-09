@@ -1,14 +1,18 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://enemies/brute/brute.gd" id="1_brute"]
 [ext_resource type="Script" path="res://enemies/brute/brute_visual.gd" id="2_visual"]
 [ext_resource type="Script" path="res://enemies/base/enemy_damageable.gd" id="3_damageable"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="4_hurtbox"]
 [ext_resource type="Script" path="res://enemies/base/enemy_weakpoint_hurtbox.gd" id="5_weakpoint"]
+[ext_resource type="Script" path="res://audio/brute_audio.gd" id="6_audio"]
 
 [sub_resource type="CapsuleShape3D" id="body_capsule"]
 radius = 1.0
 height = 3.4
+
+[sub_resource type="SphereShape3D" id="tank_sphere"]
+radius = 0.7
 
 [sub_resource type="SphereShape3D" id="drum_sphere"]
 radius = 0.5
@@ -69,3 +73,21 @@ break_health = 400.0
 [node name="DrumCollision" type="CollisionShape3D" parent="DrumHitbox"]
 unique_name_in_owner = true
 shape = SubResource("drum_sphere")
+
+[node name="TankHitbox" type="StaticBody3D" parent="." node_paths=PackedStringArray("damageable")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 1.55)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("5_weakpoint")
+damageable = NodePath("../Damageable")
+is_weakpoint = true
+weakpoint_id = &"rear_tank"
+break_health = 300.0
+
+[node name="TankCollision" type="CollisionShape3D" parent="TankHitbox"]
+unique_name_in_owner = true
+shape = SubResource("tank_sphere")
+
+[node name="BruteAudio" type="Node" parent="."]
+script = ExtResource("6_audio")
