@@ -215,7 +215,7 @@ def build_parts():
     for sx in (-1, 1):
         cyl(p, (sx * 1.65, 9.2, 0), (sx * 1.9, 9.2, 0), 1.22, 1.22, 20, "maroon")
         bolt(p, (sx * 1.9, 9.2, 0), (sx, 0, 0), "rust", 0.28, 0.2)
-    box(p, (0, 10.45, 0), (3.2, 2.6, 2.8), "crimson", 0.18, 2)
+    box(p, (0, 10.2, 0), (3.2, 2.0, 2.8), "crimson", 0.18, 2)
     box(p, (0, 10.5, 1.45), (2.4, 1.8, 0.2), "iron", 0.05, 1)
     for sx in (-1, 1):
         box(p, (sx * 1.62, 10.5, 0), (0.1, 1.8, 0.9), "tan", 0.02, 1)
@@ -226,16 +226,16 @@ def build_parts():
 
     # ---- knuckle: the amber joint is the only amber on the model
     p = new("knuckle_joint", "knuckle")
-    drum_x(p, 11.6, 0, 2.5, 0.95, "amber", 24)
+    drum_x(p, 11.7, 0, 4.1, 1.12, "amber", 24)
     for sx in (-1, 1):
-        cyl(p, (sx * 1.3, 11.6, 0), (sx * 1.6, 11.6, 0), 1.12, 1.12, 20, "iron")
-        bolt(p, (sx * 1.6, 11.6, 0), (sx, 0, 0), "rust", 0.26, 0.2)
+        cyl(p, (sx * 2.05, 11.7, 0), (sx * 2.4, 11.7, 0), 1.26, 1.26, 20, "iron")
+        bolt(p, (sx * 2.4, 11.7, 0), (sx, 0, 0), "rust", 0.28, 0.2)
 
     p = new("fist", "knuckle")
     xs = (-1.5, -0.5, 0.5, 1.5)
     for i, x in enumerate(xs):
-        box(p, (x, 12.9, -0.05), (0.88, 2.5, 1.7), "crimson", 0.14, 2, taper=(0.92, 0.82))
-        box(p, (x, 14.0, -0.1), (0.9, 0.6, 1.4), "tan", 0.12, 2)
+        box(p, (x, 13.1, -0.05), (0.88, 1.9, 1.7), "crimson", 0.14, 2, taper=(0.92, 0.82))
+        box(p, (x, 14.0, -0.1), (0.9, 0.6, 1.4), "iron", 0.12, 2)
         box(p, (x, 12.6, 0.0), (0.92, 0.12, 1.8), "maroon", 0.03, 1)
     box(p, (0, 12.35, 0.95), (4.0, 0.9, 0.3), "iron", 0.08, 1)
     box(p, (0, 12.1, -0.95), (4.0, 0.9, 0.3), "iron", 0.08, 1)
@@ -295,8 +295,10 @@ def make_atlas():
 def save_image(name, arr, colorspace):
     os.makedirs(TEXDIR, exist_ok=True)
     img = bpy.data.images.new(name, 2048, 2048, alpha=False)
-    img.pixels.foreach_set(arr.ravel())
     img.colorspace_settings.name = colorspace
+    img.pixels.foreach_set(np.ascontiguousarray(arr, dtype=np.float32).ravel())
+    img.update()
+    assert img.pixels[3 * 4 + 0] + img.pixels[3 * 4 + 1] + img.pixels[3 * 4 + 2] > 0, "texture pixels did not land"
     img.filepath_raw = os.path.join(TEXDIR, name + ".png")
     img.file_format = "PNG"
     img.save()

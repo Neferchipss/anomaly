@@ -59,8 +59,10 @@ func _comic_material(source: BaseMaterial3D) -> ShaderMaterial:
 	if source.resource_name == "piston_knuckle":
 		mat.set_shader_parameter(&"emissive_enabled", not torn)
 		mat.set_shader_parameter(&"emissive_color", AMBER)
-		mat.set_shader_parameter(&"emissive_energy", 0.06)
+		mat.set_shader_parameter(&"emissive_energy", 0.0)
 		mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+		if not torn:
+			mat.set_shader_parameter(&"albedo_color", Color(0.78, 0.74, 0.7))  # the comic bands brighten amber to yellow otherwise
 		if torn:
 			mat.set_shader_parameter(&"albedo_color", Color(0.25, 0.2, 0.2))
 	return mat
