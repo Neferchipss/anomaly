@@ -7,9 +7,16 @@ extends "res://enemies/base/enemy_base.gd"
 ## The amber shoulder feed drum (x2.5 weakpoint) breaks for good after
 ## `Tune.data.brute_drum_break_damage` weakpoint damage: the gatling never fires again and the
 ## stump stays a x2.5 weakpoint. `drum_broken` is emitted so part 2 can hook the Charge onto it.
-## Part 2 adds Charge, stomp, backhand and the rear tank weakpoint.
+## Part 2 (#395): once the drum is gone the Brute CHARGES (0.6 s lowered-head wind-up, then a straight
+## run at where the player was; a wall or pier stops it with a 2 s stun, a miss ends after ~15 m).
+## Up close it BACKHANDS with the barrel (cyan tell, parryable, front arc) or STOMPS (red ground
+## ring, not parryable, knocks the player back). The amber rear tank detonates after
+## `brute_tank_break_damage` weakpoint damage for a share of max health plus a long stagger, and
+## stays a x2.5 weakpoint. Melee moves use the melee attack token and never start off-screen.
+## The gatling sweep raycasts against world geometry, so cover blocks the damage.
 
 const BruteVisualScript := preload("res://enemies/brute/brute_visual.gd")
+const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
 const BruteWhineScript := preload("res://enemies/brute/brute_whine.gd")
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 
@@ -19,11 +26,24 @@ const DRUM_ID := &"feed_drum"
 const NAV_REFRESH_S := 0.15
 const BACKOFF_SPEED_SCALE := 0.7
 const MUZZLE_LOCAL := Vector3(0.9, 2.45, -2.5)
+const TANK_ID := &"rear_tank"
+## Physics layer of level geometry that blocks gatling tracers.
+const COVER_MASK := 1
+const CHEST_HEIGHT_M := 0.9
+const RECOVER_S := 0.7
+const CHARGE_MISS_RECOVER_S := 1.2
+## Final slice of a tell during which the Brute stops turning (so a sidestep works).
+const TELL_LOCK_S := 0.15
 
 enum State {
 	WALK,
 	SPINUP,
 	SWEEP,
+	CHARGE_WINDUP,
+	CHARGE,
+	BACKHAND_TELL,
+	STOMP_TELL,
+	RECOVER,
 	STAGGERED,
 	DEAD,
 }
@@ -36,6 +56,19 @@ signal gatling_sweep_ended()
 signal gatling_fired(sweep_yaw: float, hit_target: bool)
 ## The feed drum broke for good (part 2 hooks the Charge onto this).
 signal drum_broken()
+## The charge wind-up began (lowered head, scraping feet; not cyan).
+signal charge_windup_started(duration_s: float)
+signal charge_started(direction: Vector3)
+## The charge ended: `hit_wall` true when it was stopped by geometry (the Brute is stunned).
+signal charge_ended(hit_wall: bool, distance_m: float)
+signal backhand_tell_started(duration_s: float)
+## The backhand swing arrived; `hit_target` is false when it was parried or whiffed.
+signal backhand_swung()
+signal backhand_parried(parrier: Node, stagger_s: float)
+signal stomp_tell_started(duration_s: float)
+signal stomp_landed(hit_target: bool)
+## The rear tank blew: `damage` was dealt to the Brute itself.
+signal tank_detonated(damage: float)
 
 @export var target_path: NodePath = NodePath("")
 ## Disables autonomous movement/attacking when false (staged inspection, tests).
@@ -57,10 +90,20 @@ var _target: Node3D
 var _ai_velocity: Vector3 = Vector3.ZERO
 var _nav_refresh_left: float = 0.0
 var _whine: AudioStreamPlayer3D
+var _melee_cooldown_left: float = 0.0
+var _charge_cooldown_left: float = 0.0
+var _charge_dir: Vector3 = Vector3.ZERO
+var _charge_travelled: float = 0.0
+var _charge_hit_player: bool = false
+var _tank_is_detonated: bool = false
+var _charges_started: int = 0
+var _backhand_attack: ParryableAttackScript
+var _hit_checked: bool = false
 
 @onready var _nav_agent: NavigationAgent3D = %NavAgent
 @onready var _visual: BruteVisualScript = %VisualRoot as BruteVisualScript
 @onready var _drum_hitbox: Node = %DrumHitbox
+@onready var _tank_hitbox: Node = %TankHitbox
 
 
 func _ready() -> void:
@@ -76,6 +119,12 @@ func _ready() -> void:
 		_drum_hitbox.set(&"break_health", Tune.data.brute_drum_break_damage)
 		_drum_hitbox.set(&"stays_weakpoint_when_broken", true)
 		_drum_hitbox.connect(&"weakpoint_broken", _on_drum_hitbox_broken)
+	if _tank_hitbox != null:
+		_tank_hitbox.set(&"weakpoint_id", TANK_ID)
+		_tank_hitbox.set(&"break_health", Tune.data.brute_tank_break_damage)
+		_tank_hitbox.set(&"stays_weakpoint_when_broken", true)
+		_tank_hitbox.connect(&"weakpoint_broken", _on_tank_hitbox_broken)
+	_setup_melee()
 	_whine = AudioStreamPlayer3D.new()
 	_whine.name = "SpinupWhine"
 	_whine.stream = BruteWhineScript.build(Tune.data.brute_gatling_spinup_s)
@@ -94,9 +143,14 @@ func _physics_process(delta: float) -> void:
 	if not is_dead:
 		if _cooldown_left > 0.0:
 			_cooldown_left = maxf(0.0, _cooldown_left - delta)
+		_melee_cooldown_left = maxf(0.0, _melee_cooldown_left - delta)
+		_charge_cooldown_left = maxf(0.0, _charge_cooldown_left - delta)
 		if not is_instance_valid(_target):
 			_target = _find_player_target()
+	var before: Vector3 = global_position
 	super._physics_process(delta)
+	if not is_dead and _state == State.CHARGE:
+		_after_charge_move(before)
 	if _visual != null:
 		var speed_ratio: float = 0.0
 		if not is_dead:
@@ -133,11 +187,6 @@ func is_sweeping() -> bool:
 	return _state == State.SWEEP
 
 
-## The Brute's gatling attack is never parryable (D-001).
-func is_parryable() -> bool:
-	return false
-
-
 func get_spinups_started() -> int:
 	return _spinups_started
 
@@ -152,6 +201,73 @@ func get_shots_fired() -> int:
 
 func get_drum_hitbox() -> Node:
 	return _drum_hitbox
+
+
+func get_tank_hitbox() -> Node:
+	return _tank_hitbox
+
+
+func is_tank_detonated() -> bool:
+	return _tank_is_detonated
+
+
+func get_charges_started() -> int:
+	return _charges_started
+
+
+func is_charging() -> bool:
+	return _state == State.CHARGE
+
+
+func is_charge_winding_up() -> bool:
+	return _state == State.CHARGE_WINDUP
+
+
+func is_stomping() -> bool:
+	return _state == State.STOMP_TELL
+
+
+func is_backhanding() -> bool:
+	return _state == State.BACKHAND_TELL
+
+
+func get_backhand_attack() -> ParryableAttackScript:
+	return _backhand_attack
+
+
+## True only while the cyan backhand tell is live. The gatling, charge and stomp are never parryable.
+func is_parryable() -> bool:
+	return _state == State.BACKHAND_TELL and _backhand_attack != null and _backhand_attack.is_live() and not is_dead
+
+
+## Direct parry hook (the player's parry normally goes through `ParryableAttack`).
+func try_parry(parrier: Node = null) -> bool:
+	if not is_parryable():
+		return false
+	_backhand_attack.disarm()
+	var stagger_s: float = Tune.data.brute_backhand_parry_stagger_s
+	apply_stagger(stagger_s, Tune.data.parry_weakpoint_mult)
+	backhand_parried.emit(parrier, stagger_s)
+	return true
+
+
+## Starts a charge now (proof scenes, tests). Same gates as the AI: drum broken, melee token.
+func start_charge_now() -> bool:
+	if is_dead or is_staggered() or not _drum_is_broken or _state != State.WALK:
+		return false
+	return _try_begin_charge()
+
+
+func start_backhand_now() -> bool:
+	if is_dead or is_staggered() or _state != State.WALK:
+		return false
+	return _try_begin_backhand()
+
+
+func start_stomp_now() -> bool:
+	if is_dead or is_staggered() or _state != State.WALK:
+		return false
+	return _try_begin_stomp()
 
 
 func get_visual() -> BruteVisualScript:
@@ -181,6 +297,16 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 			_tick_spinup(delta)
 		State.SWEEP:
 			_tick_sweep(delta)
+		State.CHARGE_WINDUP:
+			_tick_charge_windup(delta)
+		State.CHARGE:
+			_tick_charge(delta)
+		State.BACKHAND_TELL:
+			_tick_backhand(delta)
+		State.STOMP_TELL:
+			_tick_stomp(delta)
+		State.RECOVER:
+			_tick_recover(delta)
 		_:
 			_steer(Vector3.ZERO, delta)
 	return _ai_velocity
@@ -193,6 +319,7 @@ func _on_damaged(_amount: float, _source: Node, is_weakpoint: bool) -> void:
 
 func _on_stagger_started(_duration_s: float, _extra_wp_mult: float) -> void:
 	_abort_gatling()
+	_cancel_melee()
 	_state = State.STAGGERED
 	_ai_velocity = Vector3.ZERO
 
@@ -204,6 +331,7 @@ func _on_stagger_ended() -> void:
 
 func _on_died(_source: Node, by_weakpoint: bool) -> void:
 	_abort_gatling()
+	_cancel_melee()
 	_state = State.DEAD
 	_ai_velocity = Vector3.ZERO
 	if _visual != null:
@@ -214,6 +342,8 @@ func _on_drum_hitbox_broken(_weakpoint_id: StringName) -> void:
 	if _drum_is_broken:
 		return
 	_drum_is_broken = true
+	# A beat of its own before the first charge, so the player can react to the new phase.
+	_charge_cooldown_left = Tune.data.brute_charge_cooldown_s
 	# The gatling is gone for good: cancel anything in progress and give the token back.
 	if _state == State.SPINUP or _state == State.SWEEP:
 		_abort_gatling()
@@ -257,19 +387,29 @@ func _tick_walk(delta: float) -> void:
 	var dist: float = flat.length()
 	var dir: Vector3 = flat.normalized() if dist > 0.01 else Vector3.ZERO
 
+	if _melee_cooldown_left <= 0.0 and dist <= tune.brute_stomp_range_m:
+		if _try_close_attack(dist):
+			_steer(Vector3.ZERO, delta)
+			return
+	if _drum_is_broken and _charge_cooldown_left <= 0.0 \
+			and dist >= tune.brute_charge_min_m and dist <= tune.brute_charge_trigger_m:
+		if _try_begin_charge():
+			_steer(Vector3.ZERO, delta)
+			return
 	if not _drum_is_broken and _cooldown_left <= 0.0 and dist <= tune.brute_gatling_range_m:
 		if _try_begin_gatling():
 			_steer(Vector3.ZERO, delta)
 			return
 
 	var desired := Vector3.ZERO
-	if dist > tune.brute_hold_max_m:
+	if _drum_is_broken:
+		# No gatling left: close in on the player for the charge and the melee moves.
+		if dist > tune.brute_stomp_range_m * 0.7:
+			desired = _nav_dir(_target.global_position, delta, dir) * tune.brute_walk_speed * 0.8
+	elif dist > tune.brute_hold_max_m:
 		desired = _nav_dir(_target.global_position, delta, dir) * tune.brute_walk_speed
 	elif dist < tune.brute_hold_min_m:
 		desired = -dir * tune.brute_walk_speed * BACKOFF_SPEED_SCALE
-	elif _drum_is_broken:
-		# Part 1 has no melee: a Brute without its gatling just keeps walking in.
-		desired = _nav_dir(_target.global_position, delta, dir) * tune.brute_walk_speed * 0.6
 	_steer(desired, delta)
 	if dir != Vector3.ZERO:
 		_face(dir, delta, 1.0)
@@ -342,6 +482,8 @@ func _fire_tick() -> void:
 	_shots_fired += 1
 	var yaw: float = rotation.y + _sweep_offset
 	var hit: bool = _line_hits_target(yaw)
+	if hit and is_line_blocked_by_cover(get_muzzle_position(), _target.global_position + Vector3.UP * CHEST_HEIGHT_M):
+		hit = false
 	if hit and _target.has_method(&"apply_damage"):
 		_target.call(&"apply_damage", Tune.data.brute_gatling_damage, self)
 	gatling_fired.emit(yaw, hit)
@@ -361,6 +503,299 @@ func _line_hits_target(yaw: float) -> bool:
 	var line := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var cos_a: float = clampf(line.dot(to_t / dist), -1.0, 1.0)
 	return acos(cos_a) <= deg_to_rad(tune.brute_gatling_hit_cone_deg)
+
+
+## True when level geometry (a wall, a 2.2 m pier) sits between `from` and `to`. Characters and
+## bodies that move do not count as cover.
+func is_line_blocked_by_cover(from: Vector3, to: Vector3) -> bool:
+	if not is_inside_tree():
+		return false
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	for _i: int in 4:
+		var query := PhysicsRayQueryParameters3D.create(from, to, COVER_MASK, exclude)
+		var result: Dictionary = space.intersect_ray(query)
+		if result.is_empty():
+			return false
+		var collider: Object = result.get("collider")
+		if collider is CharacterBody3D or collider is RigidBody3D:
+			exclude.append(result.get("rid") as RID)
+			continue
+		return true
+	return false
+
+
+# --- Part 2: melee moves -------------------------------------------------------------------
+
+func _setup_melee() -> void:
+	_backhand_attack = ParryableAttackScript.new()
+	_backhand_attack.name = "BackhandAttack"
+	_backhand_attack.kind = ParryableAttackScript.Kind.MELEE
+	_backhand_attack.damage = Tune.data.brute_backhand_damage
+	_backhand_attack.stagger_s = Tune.data.brute_backhand_parry_stagger_s
+	_backhand_attack.attacker = self
+	_backhand_attack.parried.connect(_on_backhand_parried)
+	add_child(_backhand_attack)
+	if _visual != null and _visual.get_arm_anchor() != null:
+		var tell := ParryTellScript.new()
+		tell.name = "BarrelParryTell"
+		tell.glint_size_m = 1.1
+		tell.target_meshes.assign(_visual.get_barrel_arm_meshes())
+		_visual.get_arm_anchor().add_child(tell)
+		tell.position = MUZZLE_LOCAL - BruteVisualScript.ARM_PIVOT + Vector3(0.0, 0.0, 0.8)
+		register_parry_tell(tell)
+
+
+## Drops every melee move in progress (stagger, death): tells off, swing disarmed, stance reset.
+func _cancel_melee() -> void:
+	if _backhand_attack != null:
+		_backhand_attack.disarm()
+	stop_parry_tell()
+	release_attack_token()
+	if _visual != null:
+		_visual.clear_attack_pose()
+
+
+func _flat_to_target() -> Vector3:
+	if not is_instance_valid(_target):
+		return Vector3.ZERO
+	var v: Vector3 = _target.global_position - global_position
+	v.y = 0.0
+	return v
+
+
+## Degrees between the Brute's facing and the player.
+func _angle_to_target_deg() -> float:
+	var flat: Vector3 = _flat_to_target()
+	if flat.length_squared() < 0.0001:
+		return 0.0
+	var forward := Vector3(-global_basis.z.x, 0.0, -global_basis.z.z).normalized()
+	return rad_to_deg(forward.angle_to(flat.normalized()))
+
+
+func _try_close_attack(dist: float) -> bool:
+	var tune := Tune.data
+	var front: bool = _angle_to_target_deg() <= tune.brute_backhand_arc_deg * 0.5
+	if dist <= tune.brute_backhand_range_m and front:
+		return _try_begin_backhand()
+	return _try_begin_stomp()
+
+
+func _begin_timed(state: State, duration_s: float) -> void:
+	_state = state
+	_state_duration = duration_s
+	_state_timer = duration_s
+	_hit_checked = false
+
+
+func _face_target(delta: float) -> void:
+	var flat: Vector3 = _flat_to_target()
+	if flat.length_squared() > 0.001 and _state_timer > TELL_LOCK_S:
+		_face(flat.normalized(), delta, 1.0)
+
+
+func _tick_progress(delta: float) -> float:
+	_state_timer -= delta
+	return 1.0 - clampf(_state_timer / maxf(0.001, _state_duration), 0.0, 1.0)
+
+
+func _try_begin_charge() -> bool:
+	if not request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera()):
+		return false
+	_begin_timed(State.CHARGE_WINDUP, Tune.data.brute_charge_windup_s)
+	charge_windup_started.emit(_state_duration)
+	return true
+
+
+func _tick_charge_windup(delta: float) -> void:
+	_steer(Vector3.ZERO, delta)
+	_face_target(delta)
+	var progress: float = _tick_progress(delta)
+	if _visual != null:
+		_visual.set_charge_windup(progress)
+	request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera())
+	if not has_attack_token(AttackTokenPoolScript.AttackKind.MELEE):
+		_cancel_melee()
+		_state = State.WALK
+		return
+	if _state_timer <= 0.0:
+		_begin_charge_run()
+
+
+func _begin_charge_run() -> void:
+	var flat: Vector3 = _flat_to_target()
+	if flat.length_squared() < 0.01:
+		flat = Vector3(-global_basis.z.x, 0.0, -global_basis.z.z)
+	_charge_dir = flat.normalized()
+	_charge_travelled = 0.0
+	_charge_hit_player = false
+	_state = State.CHARGE
+	_charges_started += 1
+	rotation.y = atan2(-_charge_dir.x, -_charge_dir.z)
+	if _visual != null:
+		_visual.set_charge_windup(0.0)
+		_visual.set_charging(true)
+	charge_started.emit(_charge_dir)
+
+
+func _tick_charge(delta: float) -> void:
+	var tune := Tune.data
+	_ai_velocity = _charge_dir * tune.brute_charge_speed_mps
+	# The wind-up already checked the screen; a charge in flight keeps its lease untouched.
+	if _charge_hit_player or not is_instance_valid(_target):
+		return
+	var flat: Vector3 = _flat_to_target()
+	var close: bool = flat.length() <= tune.brute_charge_hit_radius_m
+	var ahead: bool = flat.dot(_charge_dir) > -0.3
+	if close and ahead and absf(_target.global_position.y - global_position.y) < 2.5:
+		_charge_hit_player = true
+		_hit_target_with_charge()
+		_end_charge(false)
+
+
+func _hit_target_with_charge() -> void:
+	var tune := Tune.data
+	if _target.has_method(&"apply_damage"):
+		_target.call(&"apply_damage", tune.brute_charge_damage, self)
+	if _target.has_method(&"launch"):
+		_target.call(&"launch", _charge_dir * tune.brute_stomp_knockback_mps + Vector3.UP * 4.0)
+
+
+## Runs after the physics step while charging: wall/pier contact or the 15 m cap end the run.
+func _after_charge_move(before: Vector3) -> void:
+	_charge_travelled += Vector2(global_position.x - before.x, global_position.z - before.z).length()
+	for i: int in get_slide_collision_count():
+		var hit: KinematicCollision3D = get_slide_collision(i)
+		var collider: Object = hit.get_collider()
+		if collider == _target:
+			continue
+		if absf(hit.get_normal().y) < 0.5 and hit.get_normal().dot(_charge_dir) < -0.3:
+			_end_charge(true)
+			return
+	if _charge_travelled >= Tune.data.brute_charge_max_m:
+		_end_charge(false)
+
+
+func _end_charge(hit_wall: bool) -> void:
+	var distance: float = _charge_travelled
+	var tune := Tune.data
+	_charge_cooldown_left = tune.brute_charge_cooldown_s
+	_ai_velocity = Vector3.ZERO
+	if _visual != null:
+		_visual.set_charging(false)
+	if hit_wall:
+		# Stunned against the wall: apply_stagger resets the stance and gives the token back.
+		charge_ended.emit(true, distance)
+		apply_stagger(tune.brute_charge_stun_s)
+		return
+	release_attack_token()
+	if _visual != null:
+		_visual.clear_attack_pose()
+	_begin_timed(State.RECOVER, CHARGE_MISS_RECOVER_S)
+	charge_ended.emit(false, distance)
+
+
+func _try_begin_backhand() -> bool:
+	if not request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera()):
+		return false
+	_begin_timed(State.BACKHAND_TELL, Tune.data.brute_backhand_tell_s)
+	_backhand_attack.damage = Tune.data.brute_backhand_damage
+	_backhand_attack.stagger_s = Tune.data.brute_backhand_parry_stagger_s
+	_backhand_attack.arm()
+	start_parry_tell(_state_duration, 0)
+	backhand_tell_started.emit(_state_duration)
+	return true
+
+
+func _tick_backhand(delta: float) -> void:
+	_steer(Vector3.ZERO, delta)
+	_face_target(delta)
+	var progress: float = _tick_progress(delta)
+	if _visual != null:
+		_visual.set_backhand_tell(progress)
+	if _state_timer > 0.0:
+		return
+	stop_parry_tell()
+	var tune := Tune.data
+	var in_reach: bool = _flat_to_target().length() <= tune.brute_backhand_range_m * 1.3 \
+			and _angle_to_target_deg() <= tune.brute_backhand_arc_deg * 0.6
+	if _visual != null:
+		_visual.backhand_strike()
+	if in_reach and is_instance_valid(_target):
+		_backhand_attack.strike(_target, global_position)
+	else:
+		_backhand_attack.disarm()
+	backhand_swung.emit()
+	release_attack_token()
+	_melee_cooldown_left = tune.brute_melee_cooldown_s
+	_begin_timed(State.RECOVER, RECOVER_S)
+
+
+func _on_backhand_parried(by: Node) -> void:
+	# The player's Parry already staggered us (`ParryableAttack.stagger_s`); tidy up the tell.
+	stop_parry_tell()
+	_melee_cooldown_left = Tune.data.brute_melee_cooldown_s
+	backhand_parried.emit(by, Tune.data.brute_backhand_parry_stagger_s)
+
+
+func _try_begin_stomp() -> bool:
+	if not request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera()):
+		return false
+	_begin_timed(State.STOMP_TELL, Tune.data.brute_stomp_tell_s)
+	stomp_tell_started.emit(_state_duration)
+	return true
+
+
+func _tick_stomp(delta: float) -> void:
+	_steer(Vector3.ZERO, delta)
+	var progress: float = _tick_progress(delta)
+	var tune := Tune.data
+	if _visual != null:
+		_visual.set_stomp_tell(progress, tune.brute_stomp_range_m)
+	if _state_timer > 0.0:
+		return
+	var hit: bool = false
+	if is_instance_valid(_target):
+		var flat: Vector3 = _flat_to_target()
+		var grounded: bool = _target.global_position.y - global_position.y < 1.5
+		if flat.length() <= tune.brute_stomp_range_m and grounded:
+			hit = true
+			if _target.has_method(&"apply_damage"):
+				_target.call(&"apply_damage", tune.brute_stomp_damage, self)
+			if _target.has_method(&"launch"):
+				var away: Vector3 = flat.normalized() if flat.length_squared() > 0.01 else -global_basis.z
+				_target.call(&"launch", away * tune.brute_stomp_knockback_mps + Vector3.UP * 3.5)
+	if _visual != null:
+		_visual.stomp_slam()
+		_visual.set_stomp_ring(0.0, 0.0)
+	release_attack_token()
+	_melee_cooldown_left = tune.brute_melee_cooldown_s * 1.5
+	_begin_timed(State.RECOVER, RECOVER_S)
+	stomp_landed.emit(hit)
+
+
+func _tick_recover(delta: float) -> void:
+	_steer(Vector3.ZERO, delta)
+	if _tick_progress(delta) >= 1.0 or _state_timer <= 0.0:
+		_state = State.WALK
+		if _visual != null:
+			_visual.clear_attack_pose()
+
+
+## Rear tank: ~300 weakpoint damage blows it for a share of max health and a long stagger.
+func _on_tank_hitbox_broken(_weakpoint_id: StringName) -> void:
+	if _tank_is_detonated or is_dead:
+		return
+	_tank_is_detonated = true
+	var blast: float = get_effective_max_health() * Tune.data.brute_tank_blast_fraction
+	if _visual != null:
+		_visual.detonate_tank()
+	var dealt: float = 0.0
+	if damageable != null:
+		dealt = damageable.apply_damage(blast, self, false)
+	tank_detonated.emit(dealt)
+	if not is_dead:
+		apply_stagger(Tune.data.brute_tank_stagger_s)
 
 
 func _nav_dir(goal: Vector3, delta: float, fallback: Vector3) -> Vector3:
