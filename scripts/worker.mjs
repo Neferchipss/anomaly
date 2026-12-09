@@ -229,7 +229,8 @@ const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your 
 - \`node scripts/agent-tools.mjs test\`: runs the headless Godot tests
 - \`node scripts/agent-tools.mjs capture\`: renders proof shots from game/tools/shots/task-<n>.json, uploads them, prints the image links
 - \`node scripts/agent-tools.mjs blender\`: runs Blender headless with .swarm/blender.json { "file", "script" }
-- \`node scripts/agent-tools.mjs submit\`: commits, pushes and opens the PR from .swarm/pr.md, sets status:review
+- \`node scripts/agent-tools.mjs precheck --task <n> --body .swarm/pr.md\`: runs the PR guard's rules on your branch and PR body draft; resets stray generated \`*.import\`/\`*.uid\`/\`.godot\` files from other lanes to origin/main; lists anything else it would fail. Run it before \`gh pr create\` and before every push to an open PR, and fix every line it prints
+- \`node scripts/agent-tools.mjs submit\`: runs precheck (refuses on failure), then commits, pushes and opens the PR from .swarm/pr.md, sets status:review
 - \`node scripts/agent-tools.mjs block\`: blocked, with .swarm/blocked.md (a **Blocked:** line)
 - \`node scripts/agent-tools.mjs infeasible\`: can't be done, with .swarm/infeasible.md (**Infeasible / Evidence / Closest possible**)`;
 const TOOLS_ONLY = (issue) => `# Your commands (the ONLY ones you can run)
@@ -262,7 +263,7 @@ ${agentCfg.tools_mode === 'agent-tools' ? TOOLS_ONLY(issue) : TOOLS_OPTIONAL}
 The Contracts thread (#5, signal/field/action names you must use exactly) and the Decisions thread are copied into \`.swarm/contracts.md\` and \`.swarm/decisions.md\`: read them instead of the issues.
 1. ${rules}, then swarm/PROTOCOL.md and swarm/GROWTH.md. ${type === 'council' ? 'This is a council task: read swarm/COUNCIL.md and the brief in design/decisions/.' : `Then kb/INDEX.md${lane ? ` and swarm/lanes/${lane}.md` : ''}.`}
 2. Post your status comment on #${issue.number} (format in PROTOCOL → Status comment) with your Plan, and keep its **Now:** line current.
-3. Push your branch after every finished Plan step.
+3. Push your branch after every finished Plan step. Before you open a PR (\`gh pr create\`) and before each push to an open PR, run \`node scripts/agent-tools.mjs precheck --task ${issue.number} --body <your PR body file>\` and fix what it lists (empty References, changed existing test, missing Learned line, out-of-lane files). The task is not accepted for \`status:review\` while precheck fails.
 4. Finish with ONE of:
    - a PR from \`.github/pull_request_template.md\` (Closes #${issue.number}, a real Proof image, a Learned line), then set \`status:review\` on the issue;
    - \`status:blocked\` with a **Blocked:** line, if you need something from another lane or the orchestrator;
@@ -325,6 +326,23 @@ function finish(issue, started, result, attempt) {
     : L.includes('outcome:infeasible') ? 'infeasible'
     : L.includes('status:review') ? 'review'
     : L.includes('status:blocked') ? 'blocked' : 'released';
+  // a task never stays in review while the guard's rules fail: run precheck on the PR body and send it back to the worker
+  if (outcome === 'review' && fresh.state !== 'CLOSED' && !L.includes('outcome:infeasible')) {
+    const bodyFile = join(wt, '.swarm', 'pr-final.md');
+    const prs = ghJson(['pr', 'list', '--repo', REPO, '--state', 'open', '--json', 'headRefName,body']) || [];
+    const mine = prs.find((p) => p.headRefName.startsWith(`task/${issue.number}-`));
+    if (mine) {
+      writeFileSync(bodyFile, mine.body || '');
+      let failed = null;
+      try { execFileSync('node', ['scripts/agent-tools.mjs', 'precheck', '--task', String(issue.number), '--body', bodyFile], { cwd: wt, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
+      catch (e) { failed = String(e.stdout || e.stderr || e.message).trim(); }
+      if (failed) {
+        gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--remove-label', 'status:review'], { allowFail: true });
+        gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body', `Not in review yet: \`precheck\` (the guard's rules) fails on this branch.\n\n${failed.slice(0, 1500)}\n\nFix these, run \`node scripts/agent-tools.mjs precheck\` until it passes, then submit again.\n${SIGN}`], { allowFail: true });
+        outcome = 'released';
+      }
+    }
+  }
   // only a run that stopped short can have hit a usage limit: a finished run's log may mention "quota" or contain "429" in an id
   const quotaHit = outcome === 'released' && (cfg.quota_patterns[me.kind] || []).some((p) => new RegExp(p, 'i').test(result.tail.slice(-4000)));
   if (quotaHit) { quotaUntil = parseReset(result.tail) || Date.now() + cfg.quota_backoff_minutes * MIN; recheckModel = true; }

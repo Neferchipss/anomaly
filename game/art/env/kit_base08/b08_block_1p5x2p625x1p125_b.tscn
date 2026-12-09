@@ -1,0 +1,88 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="PackedScene" path="res://art/env/kit_base08/b08_block_1p5x2p625x1p125_b.glb" id="1_mesh"]
+[ext_resource type="Material" path="res://art/env/kit_base08/b08_trim.tres" id="2_mat"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(1.42, 0.1173, 0.1173)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(0.1173, 3.2853, 1.8027)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(0.8333, 0.1173, 1.8027)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(0.4693, 0.1173, 0.0427)
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(1.408, 3.168, 0.1173)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(0.1173, 3.168, 0.1173)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(0.704, 0.2347, 0.1173)
+
+[sub_resource type="BoxShape3D" id="Box_8"]
+size = Vector3(0.1173, 0.2347, 1.6853)
+
+[sub_resource type="BoxShape3D" id="Box_9"]
+size = Vector3(1.1733, 0.2347, 0.0427)
+
+[sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(0.4693, 0.1173, 1.76)
+
+[sub_resource type="BoxShape3D" id="Box_11"]
+size = Vector3(0.704, 0.1173, 1.6427)
+
+[node name="b08_block_1p5x2p625x1p125_b" type="StaticBody3D"]
+
+[node name="Mesh" parent="." instance=ExtResource("1_mesh")]
+
+[node name="b08_block_1p5x2p625x1p125_b" parent="Mesh" index="0"]
+material_override = ExtResource("2_mat")
+
+[node name="Col1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0587, 0.9013)
+shape = SubResource("Box_1")
+
+[node name="Col2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6513, 1.6427, -0.0587)
+shape = SubResource("Box_2")
+
+[node name="Col3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2933, 0.0587, -0.0587)
+shape = SubResource("Box_3")
+
+[node name="Col4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.358, 0.0587, -0.9387)
+shape = SubResource("Box_4")
+
+[node name="Col5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006, 1.7013, 0.9013)
+shape = SubResource("Box_5")
+
+[node name="Col6" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6393, 1.7013, 0.784)
+shape = SubResource("Box_6")
+
+[node name="Col7" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2287, 3.168, 0.784)
+shape = SubResource("Box_7")
+
+[node name="Col8" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6393, 3.168, -0.1173)
+shape = SubResource("Box_8")
+
+[node name="Col9" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006, 3.168, -0.9387)
+shape = SubResource("Box_9")
+
+[node name="Col10" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.358, 3.2267, -0.0373)
+shape = SubResource("Box_10")
+
+[node name="Col11" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2287, 3.2267, -0.096)
+shape = SubResource("Box_11")
