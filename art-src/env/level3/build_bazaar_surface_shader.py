@@ -3,7 +3,7 @@ world-space patterns, so the greybox collision boxes can wear surfaces without U
 
 Run:  python art-src/env/level3/build_bazaar_surface_shader.py   (re-run if the comic shader changes)
 surface_kind: 0 asphalt, 1 patched plaster, 2 corrugated sheet, 3 planks, 4 rusted bus metal,
-5 tar-paper roof, 6 crate slats.
+5 tar-paper roof, 6 crate slats, 7 poured concrete (#415).
 """
 import os
 
@@ -127,6 +127,22 @@ vec3 pattern(vec3 base, vec3 p, vec3 n, float px) {
 		float edge = min(abs(fract(q.x + 0.5) - 0.5) * 2.1, abs(fract(q.y + 0.5) - 0.5) * 1.7);
 		col = mix(col, ink_color, ink_line(edge, 0.014, px) * step(0.7, cell) * 0.8);
 		col = mix(col, ink_color, step(0.78, vnoise(p.xz * 0.5 + 2.0)) * 0.3);
+	} else if (surface_kind == 7) {
+		// poured concrete (#415): formwork panel joints, tie-rod dimples, rain streaks, spalled patches, hairline cracks
+		vec2 q = vec2(uv.x / 2.4, uv.y / 1.2);
+		float panel = hash21(floor(q) + 21.0);
+		col *= 0.9 + 0.2 * panel;
+		float joint = min(abs(fract(q.x + 0.5) - 0.5) * 2.4, abs(fract(q.y + 0.5) - 0.5) * 1.2);
+		col = mix(col, ink_color, ink_line(joint, 0.014, px) * 0.7);
+		vec2 tie = abs(fract(vec2(uv.x / 0.8 + 0.5, uv.y / 0.6 + 0.5)) - 0.5) * vec2(0.8, 0.6);
+		col = mix(col, ink_color, (1.0 - smoothstep(0.02, 0.045, length(tie))) * 0.55 * step(0.35, panel));
+		float streak = step(0.66, vnoise(vec2(uv.x * 4.0, uv.y * 0.2)));
+		col = mix(col, ink_color, streak * 0.24 * smoothstep(0.2, 4.0, uv.y));
+		float spall = step(0.74, vnoise(uv * 0.55 + 7.0));
+		col = mix(col, accent_color, spall * 0.7);
+		float crack = abs(vnoise(uv * vec2(0.7, 0.5)) - 0.5);
+		col = mix(col, ink_color, ink_line(crack, 0.007, px) * step(0.55, vnoise(uv * 0.19)) * 0.75);
+		col = mix(col, ink_color, (1.0 - smoothstep(0.0, 1.0, p.y)) * 0.4);
 	} else {
 		// crates: slats on every face
 		float slat = abs(fract((flat_top ? p.x : p.y) / 0.32 + 0.5) - 0.5) * 0.32;
