@@ -493,8 +493,22 @@ extends Resource
 @export_range(0.0, 100.0, 0.5) var rage_drain_per_s: float = 5.0
 @export_range(0.0, 100.0, 1.0) var rage_drain_floor: float = 50.0
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
-## Total damage of the Rage shot before the weakpoint multiplier, split across its pellets (D-002).
+## Total damage of the Rage shot before the weakpoint multiplier, split across its rounds/pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
+## Stagger duration (seconds) applied to any enemy hit by a Rage shot.
+@export_range(0.0, 10.0, 0.05) var rage_shot_stagger_s: float = 1.0
+## Maximum distinct enemies pierced along one line by the Pistol Rage shot (200 each, 500 on weakpoint).
+@export_range(1, 16, 1) var rage_pistol_pierce_count: int = 3
+## Number of rounds fired by the Assault Rifle Rage burst (`rage_shot_damage / rounds` each = 20).
+@export_range(1, 64, 1) var rage_rifle_burst_rounds: int = 10
+## Total duration (seconds) over which the Assault Rifle Rage burst fires all its rounds.
+@export_range(0.0, 5.0, 0.01) var rage_rifle_burst_duration_s: float = 0.3
+## Tight spread (degrees) for tracking-friendly Assault Rifle Rage burst rounds.
+@export_range(0.0, 45.0, 0.05) var rage_rifle_spread_deg: float = 0.5
+## Number of pellets fired by the Volley Rage shot (`rage_shot_damage / pellets` each = 12.5).
+@export_range(1, 64, 1) var rage_volley_pellets: int = 16
+## Wider cone half-angle (degrees) for the Volley Rage shot (wider than `volley_spread_deg` 6.0).
+@export_range(0.0, 45.0, 0.1) var rage_volley_spread_deg: float = 11.0
 @export_range(1.0, 30.0, 0.5) var rage_dash_distance_m: float = 7.0
 @export_range(0.05, 1.0, 0.01) var rage_dash_time_s: float = 0.15
 ## From the start of one dash to the next.
