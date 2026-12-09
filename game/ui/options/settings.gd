@@ -135,6 +135,8 @@ func reset_section(section: String) -> void:
 
 
 func load_and_apply() -> void:
+	# At game start only Master exists; saved volumes need their buses first.
+	AudioBuses.ensure_loaded()
 	_values.clear()
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:

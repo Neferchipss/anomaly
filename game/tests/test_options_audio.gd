@@ -52,6 +52,21 @@ func test_volume_drives_bus() -> void:
 	_cleanup(s)
 
 
+## At game start only Master exists: a saved volume must still reach its bus.
+func test_saved_volume_applies_before_audio_loads_buses() -> void:
+	AudioBuses.ensure_loaded()
+	var a := _fresh()
+	a.set_value(&"music_volume", 50)
+	AudioServer.set_bus_layout(AudioBusLayout.new())
+	var b := SettingsScript.new(TEST_PATH)
+	b.load_and_apply()
+	AudioBuses.ensure_loaded()  # what the game's audio does later
+	var bus: int = AudioServer.get_bus_index(&"Music")
+	if bus == -1 or not is_equal_approx(AudioServer.get_bus_volume_db(bus), linear_to_db(0.5)):
+		fail("saved Music volume was lost when the buses loaded after Settings")
+	_cleanup(a)
+
+
 func test_missing_bus_is_skipped() -> void:
 	AudioBuses.ensure_loaded()
 	var s := _fresh()
