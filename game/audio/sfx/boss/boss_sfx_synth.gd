@@ -19,6 +19,7 @@ const CUES: Array[StringName] = [
 ]
 ## The triad every chime is made of (Hz): G6, D7, G7 (the player's parry chime).
 const CHIME_PARTIALS: Array[float] = [1568.0, 2349.3, 3136.0]
+const CHIME_BAND_HZ := 25.0 ## `chime_ratio` counts the energy this close to each partial
 
 static var _cache: Dictionary = {}
 
@@ -88,17 +89,23 @@ static func chime_ratio(wav: AudioStreamWAV) -> float:
 	if total < 0.000001:
 		return 0.0
 	var tonal: float = 0.0
+	# a decaying bell is not a single DFT bin: sum the orthogonal DFT bins within CHIME_BAND_HZ of
+	# each partial (Parseval: mean square = 2/n^2 * sum |X_k|^2 over the positive bins)
+	var df: float = float(wav.mix_rate) / float(n)
 	for f: float in CHIME_PARTIALS:
-		var w: float = TAU * f / float(wav.mix_rate)
-		var coeff: float = 2.0 * cos(w)
-		var s1: float = 0.0
-		var s2: float = 0.0
-		for i: int in n:
-			var s0: float = xs[i] + coeff * s1 - s2
-			s2 = s1
-			s1 = s0
-		var power: float = s1 * s1 + s2 * s2 - coeff * s1 * s2
-		tonal += 2.0 * power / (float(n) * float(n))
+		var k0: int = maxi(int(floor((f - CHIME_BAND_HZ) / df)), 1)
+		var k1: int = int(ceil((f + CHIME_BAND_HZ) / df))
+		for k: int in range(k0, k1 + 1):
+			var w: float = TAU * float(k) / float(n)
+			var coeff: float = 2.0 * cos(w)
+			var s1: float = 0.0
+			var s2: float = 0.0
+			for i: int in n:
+				var s0: float = xs[i] + coeff * s1 - s2
+				s2 = s1
+				s1 = s0
+			var power: float = s1 * s1 + s2 * s2 - coeff * s1 * s2
+			tonal += 2.0 * power / (float(n) * float(n))
 	return clampf(tonal / total, 0.0, 1.0)
 
 
