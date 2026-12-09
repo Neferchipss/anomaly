@@ -3,11 +3,10 @@
   "output_dir": "res://proof_out",
   "width": 1280,
   "height": 720,
-  "initial_settle_frames": 20,
-  "default_settle_frames": 20,
+  "initial_settle_frames": 30,
   "shots": [
-    {"name": "task-448-overview", "position": [0.0, 20.5, 26.0], "look_at": [0.0, 1.0, -8.0], "fov": 85, "settle_frames": 20},
-    {"name": "task-448-gallery", "position": [-24.0, 8.2, 8.0], "look_at": [-2.0, 3.0, -6.0], "fov": 80, "settle_frames": 20},
-    {"name": "task-448-grapple-point", "position": [0.0, 10.0, 25.5], "look_at": [-8.0, 6.0, -10.0], "fov": 80, "settle_frames": 20}
+    { "name": "task-448-1-overview", "position": [0.0, 20.5, 26.0], "look_at": [0.0, 2.0, -4.0], "fov": 80 },
+    { "name": "task-448-2-gallery", "position": [-18.0, 8.2, 20.0], "look_at": [6.0, 3.0, -8.0], "fov": 75 },
+    { "name": "task-448-3-grapple-point", "position": [15.5, 9.0, 15.5], "look_at": [-6.0, 4.0, -8.0], "fov": 80 }
   ]
 }
