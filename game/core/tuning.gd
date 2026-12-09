@@ -337,6 +337,38 @@ extends Resource
 @export_range(0.0, 60.0, 0.5) var pouncer_explosion_force: float = 12.0
 @export_range(0.05, 2.0, 0.05) var pouncer_burst_vfx_s: float = 0.4
 
+@export_group("Scrap Kite")
+## ~150 HP (D-001): 2 pistol core hits, or one reflected harpoon (60 x 2.5).
+@export_range(10.0, 1000.0, 1.0) var kite_health: float = 150.0
+## Altitude above the player's feet and distance from the player while circling (D-001: 6-12 m).
+@export_range(2.0, 30.0, 0.5) var kite_altitude_min_m: float = 6.0
+@export_range(2.0, 30.0, 0.5) var kite_altitude_max_m: float = 12.0
+@export_range(2.0, 30.0, 0.5) var kite_orbit_min_m: float = 6.0
+@export_range(2.0, 40.0, 0.5) var kite_orbit_max_m: float = 12.0
+## Under an arena ceiling the Kite stays this far below it.
+@export_range(0.0, 5.0, 0.1) var kite_ceiling_margin_m: float = 1.5
+@export_range(0.5, 12.0, 0.1) var kite_drift_speed: float = 4.0
+@export_range(1.0, 40.0, 0.5) var kite_accel_mps2: float = 8.0
+@export_range(0.0, 1.0, 0.05) var kite_bob_m: float = 0.2
+@export_range(0.5, 6.0, 0.1) var kite_bob_period_s: float = 2.0
+@export_range(0.0, 10.0, 0.05) var kite_first_attack_delay_s: float = 1.5
+@export_range(0.5, 12.0, 0.1) var kite_attack_cooldown_s: float = 3.5
+## Stop (wings snap flat) + wind-up; the cyan tell and the ratchet last stop + wind-up (~0.9 s).
+@export_range(0.05, 1.0, 0.05) var kite_stop_s: float = 0.2
+@export_range(0.1, 2.0, 0.05) var kite_windup_s: float = 0.7
+@export_range(0.2, 4.0, 0.05) var kite_recovery_s: float = 1.2
+@export_range(2.0, 60.0, 0.5) var kite_harpoon_speed: float = 18.0
+@export_range(1.0, 100.0, 1.0) var kite_harpoon_damage: float = 15.0
+## Own gravity while crashing, half the player's.
+@export_range(2.0, 40.0, 0.5) var kite_fall_gravity_mps2: float = 14.0
+@export_range(0.0, 6.0, 0.1) var kite_fall_spin_turns_per_s: float = 1.5
+## Crash after a core kill: damages enemies only, never the player.
+@export_range(0.5, 12.0, 0.1) var kite_crash_radius_m: float = 3.0
+@export_range(1.0, 500.0, 1.0) var kite_crash_damage: float = 60.0
+@export_range(0.0, 60.0, 0.5) var kite_crash_force: float = 10.0
+## Wreck pieces stay this long before the corpse is freed.
+@export_range(0.5, 20.0, 0.5) var kite_wreck_s: float = 5.0
+
 @export_group("Enemies")
 ## Fallback max health when an enemy scene leaves `max_health` at 0.
 @export_range(1.0, 10000.0, 1.0) var enemy_default_health: float = 60.0
