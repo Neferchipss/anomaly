@@ -61,4 +61,5 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Overpass Plaza set dressing (L3 A2 collapsed interchange) | [level3-overpass-plaza-art](level3-overpass-plaza-art.md) | Cypress Street Viaduct, Hanshin Expressway collapse, Morandi Bridge, Cheonggyecheon, Gotthard tunnel portal, Tohoku tsunami vehicles | #415 (Level 3 A2 art) |
 | Killing Yard set dressing (L4 A2 militarised yard + bunker) | [level4-killing-yard-art](level4-killing-yard-art.md) | Dragon's teeth, Hesco/sandbag emplacements, perimeter floodlight rigs, blast-wall compounds | #604 (Level 4 A2 art) |
 | Boss pips HUD (no health bar) | [boss-pips-hud](boss-pips-hud.md) | Shadow of the Colossus, Hades/Elden Ring bars, Cuphead phases | #557 |
+| Furnace Exhaust Vent (L5 steam hazard) | [furnace-vent](furnace-vent.md) | Gamedeveloper telegraphing, ULTRAKILL, DOOM Eternal hazards | #447 |
 | Skill tree sounds (buy clunk, refund ratchet, point-earned chime, deny knock) | [skill-tree-audio](skill-tree-audio.md) | Hades Mirror, Borderlands 2, Dead Cells forge, Sekiro | #525 (`SkillSfx`) |
