@@ -659,3 +659,23 @@ extends Resource
 @export_range(0.0, 15.0, 0.25) var satchel_throw_loft_mps: float = 2.0
 ## Gravity (m/s^2) acting on a thrown satchel in flight.
 @export_range(1.0, 100.0, 0.5) var satchel_gravity_mps2: float = 22.0
+
+@export_group("Traversal Ambience", "ambience_")
+## Trim (dB) of the looping wind bed between arenas (#328).
+@export_range(-30.0, 0.0, 0.5) var ambience_wind_db: float = -12.0
+## Trim (dB) of the metal knock and debris skitter one-shots.
+@export_range(-30.0, 0.0, 0.5) var ambience_oneshot_db: float = -6.0
+## Trim (dB) of the distant wreck groan.
+@export_range(-30.0, 0.0, 0.5) var ambience_groan_db: float = -5.0
+## Fade to silence (s) on `Events.arena_started`.
+@export_range(0.1, 5.0, 0.1) var ambience_fade_out_s: float = 1.5
+## Fade back in (s) on `Events.arena_cleared`.
+@export_range(0.1, 10.0, 0.1) var ambience_fade_in_s: float = 3.0
+## Random wait (s, min..max) between loose sheet metal knocks.
+@export var ambience_knock_interval_s: Vector2 = Vector2(5.0, 13.0)
+## Random wait (s, min..max) between debris skitters.
+@export var ambience_skitter_interval_s: Vector2 = Vector2(7.0, 18.0)
+## Random wait (s, min..max) between wreck groans; never shorter than 25 s.
+@export var ambience_groan_interval_s: Vector2 = Vector2(25.0, 40.0)
+## Random wait (s, min..max) before the first groan of a level.
+@export var ambience_groan_first_s: Vector2 = Vector2(6.0, 12.0)

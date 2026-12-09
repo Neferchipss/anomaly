@@ -10,6 +10,8 @@ const BUS_MASTER := &"Master"
 const BUS_MUSIC := &"Music"
 const BUS_SFX := &"SFX"
 const BUS_UI := &"UI"
+## Traversal ambience (#328). Sends to `SFX`, so the effects volume covers it.
+const BUS_AMBIENCE := &"Ambience"
 const REQUIRED_BUSES: Array[StringName] = [BUS_MUSIC, BUS_SFX, BUS_UI]
 const LAYOUT_PATH := "res://audio/bus_layout.tres"
 
@@ -28,6 +30,8 @@ static func ensure_loaded() -> bool:
 
 	_ensure_master_limiter()
 	_ensure_sfx_dynamics()
+	if find_bus_index(BUS_AMBIENCE) == -1:
+		AudioServer.set_bus_send(_ensure_bus_fallback(BUS_AMBIENCE), BUS_SFX)
 	return find_bus_index(BUS_SFX) != -1
 
 
