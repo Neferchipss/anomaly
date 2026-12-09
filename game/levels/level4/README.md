@@ -33,5 +33,3 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 | 4 | 7 Claws, 3 Pouncers, 2 Kites | no Brute/Herald, so at most 1 of each is alive at any time (Wave 4 starts at `<= 20 %` left, which may still include Wave 3's pair) |
 
 `l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.
-
-**Dressing (#604).** Everything visual lives under one `Dressing` node (Gantry, Walls, Cover, Bunker, Roofs, Lights, Annex, Floor): base08 kit pieces plus the few primitives the kit lacks, all through `res://art/env/level4/yard_prop.gd` (visual only, no collision). The greybox materials now use the kit's weathered trim shader. Switch the whole thing off with `$Dressing.visible = false`; the annex roof plating sits under `AnnexRoof` so it goes with the slab. Regenerate with `art-src/env/level4/dress_killing_yard.py` on a greybox copy. Breakdown: `kb/references/level4-killing-yard-art.md`.
