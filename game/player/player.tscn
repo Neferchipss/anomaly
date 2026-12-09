@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://player/abilities/satchel.gd" id="13_satchel"]
 
 [ext_resource type="Script" path="res://player/tool_unlocks.gd" id="14_tools"]
+[ext_resource type="Script" path="res://pickups/ammo_drops.gd" id="15_ammodrops"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -44,6 +45,9 @@ script = ExtResource("3_health")
 
 [node name="HealthDrops" type="Node" parent="."]
 script = ExtResource("9_drops")
+
+[node name="AmmoDrops" type="Node" parent="."]
+script = ExtResource("15_ammodrops")
 
 [node name="Look" type="Node" parent="."]
 script = ExtResource("4_look")
