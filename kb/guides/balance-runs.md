@@ -82,3 +82,11 @@ Run at least 5–10 runs per profile (e.g. `accuracy=0.60, weakpoint=0.35` for d
 | **Mode usage** (no mode `< 15%` of kills) | `kills_per_mode` share across all arenas in a level. |
 
 **Reminder (`design/BALANCE.md`):** bots measure relative tuning shifts and catch broken encounters, unwinnable waves, and ammo starvation. Human playtests stay the final word on game feel.
+
+## 5. Math targets: `game/tests/balance/test_balance_targets.gd`
+
+Pure computation from `Tune.data` (100% hits, no travel time, no scenes); runs inside `run_all.gd` in well under 2 s. To add a target:
+1. Write a `static func check_<name>(t: Tuning) -> String` that returns `""` when the target holds, otherwise a message naming the target and the computed number (`"... is %.2f s, target <= 0.6 s"`). Reuse `fire_time`, `rifle_ttk`, `shots_to_deal`; add a helper next to them if you need a new calculation.
+2. Add `func test_<name>() -> void: _verdict("<name>", check_<name>(Tune.data))`, and a line to `test_known_gaps_are_printed_table` so the number appears in the output.
+3. If the target is already broken, add `"<name>": {computed, target, note}` to `KNOWN_GAPS`: the check then prints `WARN KNOWN GAP` and passes. Do not change tuning in the same PR; the orchestrator opens a balance pass. When a pass fixes it, delete the entry (the test prints a `NOTE` when a gap closes).
+4. Prove it can fail: change one number in a scratch copy of `tuning.tres`, run the tests, paste the failing line in the PR, then revert.
