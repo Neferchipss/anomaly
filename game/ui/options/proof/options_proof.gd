@@ -31,6 +31,8 @@ func _process(_delta: float) -> void:
 	match _state:
 		0, 1, 2, 3:
 			options.show_tab(_state)
+		6:
+			options.show_tab(4)  # AUDIO
 		4:
 			options.show_tab(1)
 			options.start_rebind(&"jump", &"kbm")

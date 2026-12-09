@@ -8,7 +8,7 @@
 //             --body-file pr.md [--pr-labels guard:ok] [--title "D-001 Ballot: ..."]
 import { readFileSync, appendFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -61,7 +61,10 @@ async function gather() {
   };
 }
 
-const { files, issueLabels, prLabels, body, issueTitle, issueBody, issueNumber } = await gather();
+// The checks as a function, so `agent-tools precheck` runs the same rules a worker's PR will face.
+// files: [{status:'A'|'M'|'D', path}], issueLabels: the task's labels (null = no linked task), prLabels: the PR's labels,
+// body: the PR body (draft), issueTitle/issueBody: the task. Returns { fails, notes, lane, type, okLabel }.
+export function checkPr({ files, issueLabels, prLabels = [], body = '', issueTitle = '', issueBody = '' }) {
 const fails = [], notes = [];
 const okLabel = prLabels.includes('guard:ok');
 
@@ -124,13 +127,21 @@ else if (!/nothing new/i.test(learned)) {
   const cited = /[\w./-]+\.(md|gd|json|tscn)/.exec(learned)?.[0];
   if (cited && !files.some((f) => f.path === cited || f.path.endsWith(cited))) notes.push(`Learned cites ${cited}, which this PR doesn't change.`);
 }
+  return { fails, notes, lane, type, okLabel };
+}
 
-const lines = [
-  `## PR guard: ${fails.length ? 'FAIL' : 'PASS'}`,
-  `Task: ${issueNumber ? `#${issueNumber} ` : ''}${issueTitle || '(none)'} · scope: ${lane ? `lane:${lane}` : type || 'none'}${okLabel ? ' · guard:ok' : ''} · ${files.length} files`,
-  ...fails.map((f) => `- ❌ ${f}`),
-  ...notes.map((n) => `- ⚠️ ${n}`),
-];
-console.log(lines.join('\n'));
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
-process.exit(fails.length ? 1 : 0);
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) {
+  const g = await gather();
+  const { files, issueLabels, prLabels, issueTitle, issueNumber } = g;
+  const { fails, notes, lane, type, okLabel } = checkPr(g);
+  const lines = [
+    `## PR guard: ${fails.length ? 'FAIL' : 'PASS'}`,
+    `Task: ${issueNumber ? `#${issueNumber} ` : ''}${issueTitle || '(none)'} · scope: ${lane ? `lane:${lane}` : type || 'none'}${okLabel ? ' · guard:ok' : ''} · ${files.length} files`,
+    ...fails.map((f) => `- ❌ ${f}`),
+    ...notes.map((n) => `- ⚠️ ${n}`),
+  ];
+  console.log(lines.join('\n'));
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+  process.exit(fails.length ? 1 : 0);
+}
