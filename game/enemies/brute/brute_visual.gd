@@ -19,6 +19,10 @@ const WHITE_HOT := Color("#fff4e0")
 
 const DRUM_POS := Vector3(0.78, 3.05, -0.55)
 const MUZZLE_POS := Vector3(0.9, 2.45, -2.5)
+const TANK_POS := Vector3(0, 2.25, 1.55)
+const ARM_PIVOT := Vector3(0.82, 2.6, -0.9)
+const SCORCH := Color("#2a1f1a")
+const STOMP_RING := Color("#ff4a1c")
 
 var _body_meshes: Array[MeshInstance3D] = []
 var _legs: Array[Node3D] = []
@@ -31,6 +35,21 @@ var _sparks: CPUParticles3D
 var _mat_barrel: StandardMaterial3D
 var _mat_drum: StandardMaterial3D
 var _mat_stump: StandardMaterial3D
+var _mat_tank: StandardMaterial3D
+var _arm_pivot: Node3D
+var _arm_meshes: Array[MeshInstance3D] = []
+var _tank_mesh: MeshInstance3D
+var _tank_blast: CPUParticles3D
+var _tank_light: OmniLight3D
+var _tank_detonated: bool = false
+var _tank_flash_left: float = 0.0
+var _ring_group: Node3D
+var _ring_edge: MeshInstance3D
+var _ring_disk: MeshInstance3D
+var _ring_mat: StandardMaterial3D
+var _slam_left: float = 0.0
+var _pose_pitch: float = 0.0
+var _scrape: float = 0.0
 
 var _walk_phase: float = 0.0
 var _spin_speed: float = 0.0
@@ -67,12 +86,18 @@ func update_pose(delta: float, speed_ratio: float) -> void:
 	_walk_phase += delta * (1.5 + speed_ratio * 4.5)
 	for i: int in _legs.size():
 		var swing: float = sin(_walk_phase + (PI if i % 3 != 0 else 0.0)) * 0.35 * speed_ratio
-		_legs[i].rotation.x = swing
+		_legs[i].rotation.x = swing + (_scrape if i == 0 else (-_scrape if i == 1 else 0.0))
 	if _barrels_pivot != null:
 		_barrels_pivot.rotate_z(_spin_speed * delta)
 	if _drum_flash_left > 0.0:
 		_drum_flash_left = maxf(_drum_flash_left - delta, 0.0)
 		_refresh_drum_emission()
+	if _tank_flash_left > 0.0:
+		_tank_flash_left = maxf(_tank_flash_left - delta, 0.0)
+		_refresh_tank_emission()
+	if _slam_left > 0.0:
+		_slam_left = maxf(_slam_left - delta, 0.0)
+		rotation.x = lerpf(0.0, _pose_pitch, _slam_left / 0.15)
 
 
 ## `level` 0..1: barrels heat toward white-hot and spin faster as the gatling spools up.
@@ -121,6 +146,99 @@ func trigger_hit_flash(is_weakpoint: bool) -> void:
 	if is_weakpoint and not _drum_broken:
 		_drum_flash_left = 0.14
 		_refresh_drum_emission()
+	if is_weakpoint:
+		_tank_flash_left = 0.14
+		_refresh_tank_emission()
+
+
+func is_tank_detonated() -> bool:
+	return _tank_detonated
+
+
+## Meshes of the barrel arm (the cyan backhand tell wraps these).
+func get_barrel_arm_meshes() -> Array[MeshInstance3D]:
+	return _arm_meshes
+
+
+func get_arm_anchor() -> Node3D:
+	return _arm_pivot
+
+
+## 0..1 charge wind-up: head and shoulders drop, front hooves scrape the ground. Not cyan.
+func set_charge_windup(progress: float) -> void:
+	_pose_pitch = -0.16 * clampf(progress, 0.0, 1.0)
+	rotation.x = _pose_pitch
+	_scrape = sin(progress * 48.0) * 0.5 * clampf(progress * 3.0, 0.0, 1.0)
+
+
+## Running flat out, head low.
+func set_charging(active: bool) -> void:
+	_pose_pitch = -0.12 if active else 0.0
+	rotation.x = _pose_pitch
+
+
+## Back to the neutral stance (after a charge, backhand or stomp).
+func clear_attack_pose() -> void:
+	_pose_pitch = 0.0
+	_scrape = 0.0
+	_slam_left = 0.0
+	rotation.x = 0.0
+	_arm_pivot.rotation = Vector3.ZERO
+	set_stomp_ring(0.0, 0.0)
+
+
+## 0..1 backhand wind-up: the barrel arm swings out and back.
+func set_backhand_tell(progress: float) -> void:
+	_arm_pivot.rotation.y = -0.9 * clampf(progress, 0.0, 1.0)
+
+
+## The barrel arm whips across the front.
+func backhand_strike() -> void:
+	var tw := create_tween()
+	tw.tween_property(_arm_pivot, "rotation:y", 1.0, 0.12)
+	tw.tween_interval(0.12)
+	tw.tween_property(_arm_pivot, "rotation:y", 0.0, 0.25)
+
+
+## 0..1 stomp wind-up: the front rears up while a red ground ring grows out to `radius_m`.
+func set_stomp_tell(progress: float, radius_m: float) -> void:
+	_pose_pitch = 0.3 * clampf(progress, 0.0, 1.0)
+	rotation.x = _pose_pitch
+	set_stomp_ring(progress, radius_m)
+
+
+func stomp_slam() -> void:
+	_slam_left = 0.15
+	_pose_pitch = 0.3
+
+
+## `progress` 0 hides the ring; the edge sweeps outward and the disk marks the danger area.
+func set_stomp_ring(progress: float, radius_m: float) -> void:
+	_ring_group.visible = progress > 0.0
+	if progress <= 0.0:
+		return
+	var r: float = maxf(radius_m, 0.1)
+	_ring_edge.scale = Vector3(r * progress, 1.0, r * progress)
+	_ring_disk.scale = Vector3(r, 1.0, r)
+	_ring_mat.albedo_color.a = 0.15 + 0.2 * progress
+
+
+## The rear tank goes up: blast, flash, and a scorched stump that is still a x2.5 weakpoint.
+func detonate_tank() -> void:
+	if _tank_detonated:
+		return
+	_tank_detonated = true
+	_tank_mesh.scale = Vector3(0.65, 0.65, 0.65)
+	_mat_tank.albedo_color = SCORCH
+	_tank_flash_left = 0.0
+	_mat_tank.emission_energy_multiplier = 0.45
+	_tank_blast.restart()
+	_tank_blast.emitting = true
+	_tank_light.visible = true
+	_tank_light.light_energy = 14.0
+	var tw := create_tween()
+	tw.tween_property(_tank_light, "light_energy", 0.0, 0.5)
+	tw.tween_callback(func() -> void: _tank_light.visible = false)
 
 
 func play_death(_by_weakpoint: bool) -> void:
@@ -144,6 +262,13 @@ func _apply_heat() -> void:
 	_heat_light.light_energy = _heat * 6.0
 
 
+func _refresh_tank_emission() -> void:
+	if _mat_tank == null or _tank_detonated:
+		return
+	var flash: float = clampf(_tank_flash_left / 0.14, 0.0, 1.0)
+	_mat_tank.emission_energy_multiplier = lerpf(0.65, 3.8, flash)
+
+
 func _refresh_drum_emission() -> void:
 	if _mat_drum == null:
 		return
@@ -161,6 +286,10 @@ func _build_rig() -> void:
 	_mat_drum.emission_enabled = true
 	_mat_drum.emission = AMBER_EMISSION
 	_mat_drum.emission_energy_multiplier = 0.65
+	_mat_tank = _make_mat(AMBER, 0.03)
+	_mat_tank.emission_enabled = true
+	_mat_tank.emission = AMBER_EMISSION
+	_mat_tank.emission_energy_multiplier = 0.65
 	_mat_stump = _make_mat(STUMP_AMBER, 0.03)
 	_mat_stump.emission_enabled = true
 	_mat_stump.emission = AMBER_EMISSION
@@ -169,9 +298,10 @@ func _build_rig() -> void:
 	# Lower (horse) body, 3 m long.
 	_add_box(self, "LowerBody", Vector3(1.5, 1.1, 3.0), Vector3(0, 1.45, 0.45), hide)
 	_add_box(self, "Haunch", Vector3(1.6, 1.2, 1.1), Vector3(0, 1.55, 1.5), hide_dark)
-	# Rear tank placeholder (part 2 makes it a weakpoint): steel cylinder across the back.
-	var tank := _add_cyl(self, "RearTank", 0.42, 1.2, Vector3(0, 2.25, 1.55), steel, true)
+	# Rear tank (amber weakpoint): cylinder across the back.
+	var tank := _add_cyl(self, "RearTank", 0.42, 1.2, TANK_POS, _mat_tank, false)
 	tank.rotation.z = deg_to_rad(90.0)
+	_tank_mesh = tank
 	_add_box(self, "TankStrap", Vector3(0.2, 0.9, 1.0), Vector3(0, 2.15, 1.55), armor)
 	# Four legs.
 	for lx: float in [-0.6, 0.6]:
@@ -190,17 +320,22 @@ func _build_rig() -> void:
 	_add_box(self, "Visor", Vector3(0.4, 0.1, 0.1), Vector3(0, 3.5, -1.12), steel)
 	# Left arm (idle) and right gatling arm.
 	_add_box(self, "LeftArm", Vector3(0.35, 1.0, 0.35), Vector3(-0.85, 2.4, -0.9), hide)
-	_add_box(self, "RightArm", Vector3(0.4, 0.5, 1.0), Vector3(0.82, 2.45, -1.2), armor)
-	# Gatling: housing plus a spinning cluster of 6 barrels.
-	_add_box(self, "GatlingHousing", Vector3(0.5, 0.5, 0.7), Vector3(0.9, 2.45, -1.85), steel)
+	_arm_pivot = Node3D.new()
+	_arm_pivot.name = "ArmPivot"
+	_arm_pivot.position = ARM_PIVOT
+	add_child(_arm_pivot)
+	_arm_meshes.append(_add_box(_arm_pivot, "RightArm", Vector3(0.4, 0.5, 1.0), Vector3(0.82, 2.45, -1.2) - ARM_PIVOT, armor))
+	# Gatling: housing plus a spinning cluster of 6 barrels (all on the arm pivot, for the backhand).
+	_arm_meshes.append(_add_box(_arm_pivot, "GatlingHousing", Vector3(0.5, 0.5, 0.7), Vector3(0.9, 2.45, -1.85) - ARM_PIVOT, steel))
 	_barrels_pivot = Node3D.new()
 	_barrels_pivot.name = "Barrels"
-	_barrels_pivot.position = Vector3(0.9, 2.45, -2.3)
-	add_child(_barrels_pivot)
+	_barrels_pivot.position = Vector3(0.9, 2.45, -2.3) - ARM_PIVOT
+	_arm_pivot.add_child(_barrels_pivot)
 	for i: int in 6:
 		var a: float = TAU * float(i) / 6.0
 		var b := _add_cyl(_barrels_pivot, "Barrel", 0.06, 0.9, Vector3(cos(a) * 0.17, sin(a) * 0.17, 0.0), _mat_barrel, false)
 		b.rotation.x = deg_to_rad(90.0)
+		_arm_meshes.append(b)
 	_heat_light = OmniLight3D.new()
 	_heat_light.name = "HeatLight"
 	_heat_light.position = MUZZLE_POS + Vector3(0, 0, 0.4)
@@ -248,6 +383,8 @@ func _build_rig() -> void:
 	_sparks.mesh = spark_mesh
 	_sparks.position = DRUM_POS
 	add_child(_sparks)
+	_build_tank_fx()
+	_build_stomp_ring()
 	# Tracer beam along the current sweep line (starts at the muzzle, 30 m long toward -Z).
 	var tracer_mat := StandardMaterial3D.new()
 	tracer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -269,6 +406,82 @@ func _build_rig() -> void:
 	beam_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_tracer.add_child(beam_mi)
 	add_child(_tracer)
+
+
+func _build_tank_fx() -> void:
+	_tank_blast = CPUParticles3D.new()
+	_tank_blast.name = "TankBlast"
+	_tank_blast.emitting = false
+	_tank_blast.one_shot = true
+	_tank_blast.amount = 48
+	_tank_blast.lifetime = 0.8
+	_tank_blast.explosiveness = 1.0
+	_tank_blast.direction = Vector3.UP
+	_tank_blast.spread = 100.0
+	_tank_blast.initial_velocity_min = 4.0
+	_tank_blast.initial_velocity_max = 9.0
+	_tank_blast.gravity = Vector3(0, -10, 0)
+	var blast_mesh := BoxMesh.new()
+	blast_mesh.size = Vector3(0.18, 0.18, 0.18)
+	var blast_mat := StandardMaterial3D.new()
+	blast_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	blast_mat.albedo_color = Color("#ffd24a")
+	blast_mat.emission_enabled = true
+	blast_mat.emission = Color("#ff7b00")
+	blast_mat.emission_energy_multiplier = 4.0
+	blast_mesh.material = blast_mat
+	_tank_blast.mesh = blast_mesh
+	_tank_blast.position = TANK_POS
+	add_child(_tank_blast)
+	_tank_light = OmniLight3D.new()
+	_tank_light.name = "TankLight"
+	_tank_light.position = TANK_POS + Vector3(0, 0.6, 0.4)
+	_tank_light.light_color = AMBER
+	_tank_light.omni_range = 9.0
+	_tank_light.visible = false
+	add_child(_tank_light)
+
+
+## Stomp ground ring: red-orange (never cyan, never weakpoint amber), flat on the floor.
+func _build_stomp_ring() -> void:
+	_ring_group = Node3D.new()
+	_ring_group.name = "StompRing"
+	_ring_group.visible = false
+	_ring_group.position = Vector3(0, 0.06, 0)
+	add_child(_ring_group)
+	_ring_mat = StandardMaterial3D.new()
+	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ring_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_ring_mat.albedo_color = Color(STOMP_RING.r, STOMP_RING.g, STOMP_RING.b, 0.3)
+	var disk_mesh := CylinderMesh.new()
+	disk_mesh.top_radius = 1.0
+	disk_mesh.bottom_radius = 1.0
+	disk_mesh.height = 0.02
+	disk_mesh.radial_segments = 48
+	disk_mesh.material = _ring_mat
+	_ring_disk = MeshInstance3D.new()
+	_ring_disk.name = "Disk"
+	_ring_disk.mesh = disk_mesh
+	_ring_disk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ring_group.add_child(_ring_disk)
+	var edge_mat := StandardMaterial3D.new()
+	edge_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	edge_mat.albedo_color = STOMP_RING
+	edge_mat.emission_enabled = true
+	edge_mat.emission = STOMP_RING
+	edge_mat.emission_energy_multiplier = 2.5
+	var edge_mesh := TorusMesh.new()
+	edge_mesh.inner_radius = 0.94
+	edge_mesh.outer_radius = 1.0
+	edge_mesh.rings = 48
+	edge_mesh.ring_segments = 6
+	edge_mesh.material = edge_mat
+	_ring_edge = MeshInstance3D.new()
+	_ring_edge.name = "Edge"
+	_ring_edge.mesh = edge_mesh
+	_ring_edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ring_group.add_child(_ring_edge)
 
 
 func _make_mat(albedo: Color, outline_grow: float) -> StandardMaterial3D:
