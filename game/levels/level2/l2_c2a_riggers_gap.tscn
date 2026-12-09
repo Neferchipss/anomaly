@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
 [ext_resource type="Script" path="res://levels/level2/l2_c2a_riggers_gap.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="3_toolpickup"]
 
 [sub_resource type="StandardMaterial3D" id="m_rust"]
 albedo_color = Color(0.45, 0.27, 0.17, 1)
@@ -42,9 +43,6 @@ emission_energy_multiplier = 2.0
 albedo_color = Color(0.23, 0.13, 0.11, 1)
 roughness = 0.92
 disable_fog = true
-
-[sub_resource type="SphereShape3D" id="shape_pickup"]
-radius = 1.6
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.30, 0.42, 0.46, 1)
@@ -278,16 +276,9 @@ transform = Transform3D(0.99452, -0.10453, 0, 0.10453, 0.99452, 0, 0, 0, 1, 28.8
 size = Vector3(9.600000000000001, 121.60000000000001, 19.200000000000003)
 material = SubResource("m_wreck")
 
-[node name="GrapplePickup" type="Area3D" parent="."]
+[node name="GrapplePickup" parent="." instance=ExtResource("3_toolpickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.9, -72)
-
-[node name="Shape" type="CollisionShape3D" parent="GrapplePickup"]
-shape = SubResource("shape_pickup")
-
-[node name="PickupSpool" type="CSGBox3D" parent="GrapplePickup"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-size = Vector3(0.5, 0.5, 0.9)
-material = SubResource("m_chalk")
+tool = &"grapple"
 
 [node name="PickupWarm" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, -72)

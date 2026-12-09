@@ -202,6 +202,130 @@ As for `arena_l1`, stretched to **exactly 24.000 s**: `rubberband=tempo=SECTION/
 |---|---|---|---|---|
 | (none yet) | | | free, v6-mini | NEFER generates up to 3 masters, then ambience and Rage from the chosen one |
 
+---
+
+## arena_l4: arena combat, level 4 (the military outpost)
+
+Same stems and workflow. **State: no audio yet**; there is no `arena_l4.tres` and no folder yet (a later task adds them with the files). This task writes the prompts only.
+**vs Level 3:** faster again (160 → 180 BPM), and the drums march instead of gallop: a snare-on-the-beat military cadence with double-kick under it, in a lower key with a cold brass-like synth in the distance.
+
+### Targets
+| Property | Target | vs Level 3 |
+|---|---|---|
+| Tempo | 180 BPM, steady, 4/4, straight, snare cadence on 2 and 4 with rolls on bar ends (no tempo changes) | faster than 160 |
+| Key | A Phrygian, **drop A** tuning (low A string) | a step lower than F# / drop B |
+| Loop | 16 bars = 21.333 s = 1,024,000 samples at 48 kHz, cut on bar boundaries | shorter loop |
+| Loudness / vocals | as `arena_l1` (-14 to -10 LUFS, peak below -1 dBFS, no vocals) | same |
+| Intensity (RMS at game trims) | ambience < wave1 < wave1+2 < wave1+2+3 < wave1+2+3+4 < rage; `wave1` as dense as L3's `wave1` | same ladder, wider and colder |
+
+Why it fits: a concrete bunker yard under the wreck's shadow. A marching snare and tight double-kick sound like a disciplined line holding the last wall, and the Herald/Brute mix of the Killing Yard gets a pulse to read against.
+
+### 1. Master (source of `wave1`–`wave4`)
+*Differs from L3:* martial snare cadence and a ceremonial, brass-like synth line instead of street-level gallops.
+- **Style:** `industrial thrash metal, fast marching 180 BPM in A phrygian, drop-A tuned palm-muted guitars, martial snare cadence and double-kick drums, cold brass-like synth stabs, disciplined menacing militarism, huge tight modern mix`
+- **Exclude:** `vocals, choir, orchestral`
+- **Structure tags:** as `arena_l1`
+
+### 2. `ambience`
+*Differs from L3:* wind through concrete and a distant slow drum, instead of city rumble.
+- **Style:** `dark industrial ambient, slow 180 BPM pulse in A phrygian, deep sub drone, distant marching drum and radio static, howling wind through concrete bunkers, the shadow of something huge overhead, wide cinematic space`
+- **Exclude:** `distorted guitar, vocals, fast drums`
+- **Structure tags:** `[Ambient]` `[Ambient]`
+
+### 3. `wave1`: the fight starts
+Master stems **drums + bass**. *Differs:* the marching snare and double-kick from the first bar, bass locked to the kick.
+
+### 4. `wave2`: it gets heavier
+Master **guitar** stem only. *Differs:* tight palm-muted riffs on the low A that stop and start with the cadence, instead of L3's continuous 16th gallops.
+
+### 5. `wave3`: the climax
+Master stems **piano + other**. *Differs:* cold brass-like synth stabs and snare rolls; the "full yard at once" layer.
+
+### 6. `wave4`: the last wave (4-wave arena only)
+Master **guitar** stem again, shifted one octave up; no new generation, so it stays sample-aligned and in key. *Differs:* a high, shrill doubling of the march riff; the "last wall" layer.
+Add `rubberband=pitch=2.0` to the guitar cut (same `START` and `SECTION` as `wave2`), file `wave4.ogg`:
+```
+ffmpeg -ss START -t SECTION -i guitar.wav -af "aresample=48000,rubberband=tempo=SECTION/21.333333:pitch=2.0,apad,atrim=end_sample=1024000" -c:a libvorbis -q:a 6 wave4.ogg
+```
+The track set needs four `wave_layers` entries (`CombatMusic` takes as many as are listed); a 3-wave arena using this set never turns the fourth on. Not heard yet: if the shifted stem sounds thin or warbles, leave `wave4` out and wave 4 keeps the `wave3` stack.
+
+### 7. `rage` (complete mix)
+*Cover* of the chosen master, whole mix. *Differs:* the march turns into a stampede: blast-beat drums and a screaming lead, still at 180 BPM.
+- **Style:** `extreme industrial thrash metal, frantic blast-beat 180 BPM in A phrygian, double-kick drums, screaming siren lead guitar, drop-A distorted chugs, explosive maximum intensity, huge tight modern mix`
+- **Exclude:** `vocals, half-time, fade out`
+- **Structure tags:** `[Main Riff]` `[Solo]` `[Main Riff]` `[Solo]`
+
+### Cutting the files
+As for `arena_l1`, stretched to **exactly 21.333333 s**: `rubberband=tempo=SECTION/21.333333`, `atrim=end_sample=1024000`. Reject takes more than ~2% off 180 BPM; v6-mini drifts fast takes, so measure (and consider 90 BPM half-time mis-detection). `loop=true`, `beat_count=64` in each `.ogg.import`.
+
+### Record
+| | Date | Suno song | Plan | Notes |
+|---|---|---|---|---|
+| (none yet) | | | free, v6-mini | NEFER generates up to 3 masters, then ambience and Rage from the chosen one |
+
+---
+
+## arena_l5: arena combat, level 5 (inside the wreck)
+
+Same stems and workflow. **State: no audio yet**; there is no `arena_l5.tres` and no folder yet. The boss (D-004) is not covered.
+**vs Level 4:** faster again (180 → 192 BPM) and the lowest-tuned track so far (drop A → drop E), with the heaviest riffs short of the boss: slow half-time chugs over a fast double-kick, and furnace-and-anvil industrial clang replacing the military cadence.
+
+### Targets
+| Property | Target | vs Level 4 |
+|---|---|---|
+| Tempo | 192 BPM, steady, 4/4, straight; guitars play half-time (96 BPM feel) over the fast kick (no tempo changes) | faster than 180 |
+| Key | E Phrygian, **drop E** tuning (extended-range, low E) | a fourth lower than A |
+| Loop | 16 bars = 20.000 s = 960,000 samples at 48 kHz, cut on bar boundaries | shortest loop |
+| Loudness / vocals | as `arena_l1` (-14 to -10 LUFS, peak below -1 dBFS, no vocals) | same |
+| Intensity (RMS at game trims) | ambience < wave1 < wave1+2 < wave1+2+3 < wave1+2+3+4 < rage; each step as loud as or louder than L4's | the highest ladder before the boss |
+
+Why it fits: the Furnace Foundry is an enclosed hall of pistons, steam vents and furnace light, with 4 waves and two Brutes. Half-time riffs give the weight of the machine, and the fast kick underneath keeps pressure on. The vent tell (1.5 s) is easy to hear against a steady clang.
+
+### 1. Master (source of `wave1`–`wave4`)
+*Differs from L4:* half-time crushing riffs and piston-like industrial clang instead of a thrash march.
+- **Style:** `industrial doom-thrash metal, crushing 192 BPM in E phrygian with half-time chugs, drop-E tuned extended-range guitars, thunderous double-kick drums, steel anvil clang and piston hiss percussion, furnace-hot menacing mechanical power, huge tight modern mix`
+- **Exclude:** `vocals, choir, orchestral`
+- **Structure tags:** as `arena_l1`
+
+### 2. `ambience`
+*Differs from L4:* furnace roar and slow piston groans instead of wind and a distant drum.
+- **Style:** `dark industrial ambient, slow 192 BPM pulse in E phrygian, deep sub drone, distant furnace roar, slow piston thuds and steam hiss, enclosed hot steel interior, wide cinematic space`
+- **Exclude:** `distorted guitar, vocals, fast drums`
+- **Structure tags:** `[Ambient]` `[Ambient]`
+
+### 3. `wave1`: the fight starts
+Master stems **drums + bass**. *Differs:* thunderous double-kick with steady anvil-hit accents, sub bass holding the low E.
+
+### 4. `wave2`: it gets heavier
+Master **guitar** stem only. *Differs:* the heaviest riffs yet: slow, wide drop-E chugs with long open-string sustain, half-time against the kick.
+
+### 5. `wave3`: the climax
+Master stems **piano + other**. *Differs:* grinding synth, steel clang and metal percussion; the "machine at full power" layer.
+
+### 6. `wave4`: the last wave (4-wave arena only)
+Master **guitar** stem again, shifted one octave up; no new generation, so it stays sample-aligned and in key. *Differs:* a screaming high doubling over the slow drop-E chugs; the "furnace overload" layer.
+Add `rubberband=pitch=2.0` to the guitar cut (same `START` and `SECTION` as `wave2`), file `wave4.ogg`:
+```
+ffmpeg -ss START -t SECTION -i guitar.wav -af "aresample=48000,rubberband=tempo=SECTION/20.0:pitch=2.0,apad,atrim=end_sample=960000" -c:a libvorbis -q:a 6 wave4.ogg
+```
+The track set needs four `wave_layers` entries (`CombatMusic` takes as many as are listed); a 3-wave arena using this set never turns the fourth on. Not heard yet: if the shifted stem sounds thin or warbles, leave `wave4` out and wave 4 keeps the `wave3` stack.
+
+### 7. `rage` (complete mix)
+*Cover* of the chosen master, whole mix. *Differs:* a siren lead and blast beats over the half-time chugs; the fastest, heaviest file in the game short of the boss.
+- **Style:** `extreme industrial metal, frantic blast-beat 192 BPM in E phrygian, double-kick drums, screaming siren lead guitar, huge drop-E distorted chugs and sub bass, explosive maximum intensity, huge tight modern mix`
+- **Exclude:** `vocals, half-time, fade out`
+- **Structure tags:** `[Main Riff]` `[Solo]` `[Main Riff]` `[Solo]`
+
+### Cutting the files
+As for `arena_l1`, stretched to **exactly 20.000 s**: `rubberband=tempo=SECTION/20.0`, `atrim=end_sample=960000`. Reject takes more than ~2% off 192 BPM; Suno may lock to 96 BPM half-time, so check the kick, not only the beat tracker. `loop=true`, `beat_count=64` in each `.ogg.import`.
+
+### Record
+| | Date | Suno song | Plan | Notes |
+|---|---|---|---|---|
+| (none yet) | | | free, v6-mini | NEFER generates up to 3 masters, then ambience and Rage from the chosen one |
+
+---
+
 ## boss_heart: the final boss (Heart of the Wreck, D-004 proposal A)
 
 One master song, three phases, a finisher and an ending. **State: no audio yet.** The boss is three verbs (Strip, Climb, Cut), so the music changes with each verb, but it is one fight in one hall: **one tempo and one key for every file**, so every switch can land on a bar line.
