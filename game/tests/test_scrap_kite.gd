@@ -64,6 +64,30 @@ func test_health_and_amber_core_weakpoint() -> void:
 	_cleanup(root)
 
 
+func test_wears_the_glb_model_with_all_ten_parts() -> void:
+	var root := _make_arena()
+	var kite := _spawn(root, Vector3(0.0, 8.0, -10.0), false)
+	await _physics_frames(3)
+	var visual: ScrapKiteVisual = kite.get_visual()
+	var model: Node = visual.get_model()
+	if model == null or model.get_child_count() == 0:
+		fail("the Kite's visual must load scrap_kite.glb")
+	else:
+		for part_name: String in ScrapKiteVisual.PART_NAMES:
+			if not model.find_child(part_name, true, false) is MeshInstance3D:
+				fail("scrap_kite.glb is missing part %s" % part_name)
+		var core: Node3D = kite.find_child("LiftCore", true, false)
+		var lift_core: Node = model.find_child("lift_core", true, false)
+		if core == null or core.get_parent() != lift_core:
+			fail("the amber core hitbox must sit on lift_core")
+		var harpoon: Node = model.find_child("harpoon", true, false)
+		if visual.get_harpoon_meshes().size() != 1 or visual.get_harpoon_meshes()[0] != harpoon:
+			fail("the harpoon tell must glow on the real harpoon mesh")
+		if visual.get_body_meshes().is_empty() or visual.get_body_meshes().has(lift_core):
+			fail("body meshes are the real parts, without the core")
+	_cleanup(root)
+
+
 func test_orbit_height_and_distance_stay_in_band() -> void:
 	var root := _make_arena()
 	var target := _target(root)
