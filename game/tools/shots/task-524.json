@@ -1,5 +1,5 @@
 {
-  "scene": "res://tools/airborne_proof.tscn",
+  "scene": "res://player/dev/airborne_proof.tscn",
   "output_dir": "res://proof_out",
   "width": 1280,
   "height": 720,
