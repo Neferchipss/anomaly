@@ -1,0 +1,10 @@
+{
+  "scene": "res://art/enemies/scrap_kite/scrap_kite_viewer.tscn",
+  "output_dir": "res://proof_out",
+  "width": 900,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "shots": [
+    { "name": "task-407-kite-textured", "position": [3.2, 4.0, -3.6], "look_at": [0.0, 3.0, 0.0], "fov": 38 }
+  ]
+}
