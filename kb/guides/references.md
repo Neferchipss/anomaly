@@ -11,6 +11,7 @@ NEFER (2026-12-07): **"The VFX needs to look good."** Agents don't invent their 
 - Search for **who does it best**, not just any example: "best blood effects in games", "<effect> breakdown", "<game> VFX breakdown", GDC talks, 80.lv / ArtStation / Real Time VFX forum breakdowns, developer interviews, slow-motion gameplay clips.
 - Pick **2–3 references**, at least one from a game with a stylised or comic look close to ours (FMF2 itself, Hi-Fi Rush, Borderlands, Ultrakill, Mad World, Dusk…) and at most one from a realistic game (DOOM Eternal, Mortal Kombat 1, Dead Space, Sekiro…), chosen for timing and feel.
 - Prefer sources with a **timestamp** you can point to (video URL + `t=`), or a written breakdown.
+- **Search, don't recall.** Claude workers have `WebSearch` and `WebFetch`; use them. A References section written "from memory" (no link, no timestamp, no named article) is sent back with `reference` (tonight: #626, #635, #618). Each reference needs a URL; say in one line what you took from it and how ours compares.
 
 ## 3. Break it down: what makes it good
 Write `kb/references/<topic>.md` (template below). Measure, don't describe vaguely:
