@@ -78,7 +78,7 @@ Greybox traversal connectors (zone 1 palette plus the fog-exempt dark maroon-bro
 
 ## Connector Scenes & Join Contract
 
-Both connectors are self-contained traversal pieces with **no enemies, no locks/doors, and no dead ends**. Each root exposes direct `Marker3D` children named `Start` and `End` (both facing `-Z`) so the assembled Level 1 scene can chain `C1A.End → A1.Start` and `A1.End → C1B.Start → A2.Start`, plus `PathWaypoints` tracing the walkable centerline.
+Both connectors are self-contained traversal pieces with **no enemies, no locks/doors, and no dead ends**. Each root exposes direct `Marker3D` children named `Start` and `End` (both facing `-Z`) so the assembled Level 1 scene can chain C1A → A1 → C1B → A2 (A1 has no `Start`/`End` nodes: it uses `PlayerSpawn` and `ExitDoor`), plus `PathWaypoints` tracing the walkable centerline.
 
 | Scene | Role | `Start` | `End` | Walked path | Pure sprint @ `10.5 m/s` | Natural walk |
 |---|---|---|---|---:|---:|---:|
