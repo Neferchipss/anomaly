@@ -167,8 +167,8 @@ func test_play_and_demo_scenes_load_cleanly() -> void:
 	menu.set("allow_scene_change", false)
 
 	var play_path: String = String(menu.call("get_play_scene_path"))
-	if not (play_path.ends_with("test_arena.tscn") or play_path.ends_with("arena_demo.tscn")):
-		fail("Play scene should resolve to test_arena.tscn or arena_demo.tscn, got '%s'" % play_path)
+	if not play_path.ends_with("levels/level1/level_1.tscn"):
+		fail("Play scene should resolve to levels/level1/level_1.tscn, got '%s'" % play_path)
 
 	var launched: Array[String] = []
 	menu.connect("scene_launch_requested", func(path: String) -> void: launched.append(path))
