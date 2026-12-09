@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://ui/hud/input_device.gd" id="8"]
 [ext_resource type="PackedScene" path="res://ui/damage_numbers/damage_numbers.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://ui/hud/boss_pips.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://ui/story/story_captions.tscn" id="11"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 26.0
@@ -189,3 +190,5 @@ size_flags_vertical = 8
 label_settings = SubResource("reserve")
 
 [node name="DamageNumbers" parent="." instance=ExtResource("9")]
+
+[node name="StoryCaptions" parent="." instance=ExtResource("11")]

@@ -34,6 +34,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Death screen proof scene | `game/ui/death/proof/death_proof.tscn` | Test arena + 0-HP HUD + `DeathScreen` opened via deferred `Events.player_died` |
 | Level clear card | `game/ui/level_clear/level_clear_screen.tscn` | Instance in a level next to the death screen (layer 24). Opens on `Events.level_completed`, pauses, frees the mouse; skipped while the death screen is open. Level names and next-level scenes are `const` maps in the script. Proof: `level_clear/proof/` |
 
+| Story captions | `game/ui/story/story_captions.tscn` | Instanced by `hud.tscn`. After load it scans for nodes with meta `story_beat`; within 7 m of the camera the beat's caption fades in bottom-centre (4 s, 0.3 s fades, queues, once per run). Text is `story_lines.tres` (`lines`: marker node name -> text, NEFER edits it), falling back to the marker's meta. Option `story_captions` (Gameplay). Proof: `story/proof/` |
+
 ## Planned structure
 | Thing | Where |
 |---|---|

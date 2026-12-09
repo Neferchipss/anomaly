@@ -29,6 +29,7 @@ const DEFAULTS: Dictionary = {
 	&"gore": ["gameplay", true],
 	&"damage_numbers": ["gameplay", true],
 	&"damage_number_size": ["gameplay", "m"],
+	&"story_captions": ["gameplay", true],
 	&"fov": ["video", null],
 	&"master_volume": ["audio", 100],
 	&"music_volume": ["audio", 100],
