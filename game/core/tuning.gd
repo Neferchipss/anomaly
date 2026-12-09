@@ -901,6 +901,18 @@ extends Resource
 @export_range(-24.0, 6.0, 0.5) var brute_audio_winddown_db: float = -2.0
 ## Level (dB) of the feed-drum shatter: the loudest Brute sound.
 @export_range(-24.0, 6.0, 0.5) var brute_audio_shatter_db: float = 3.0
+## Level (dB) of the stomp tell (a falling hydraulic groan): audible behind the player at 8 m (#475).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_stomp_tell_db: float = 2.0
+## Level (dB) of the stomp landing (thud and crack).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_stomp_land_db: float = 4.0
+## Level (dB) of the Charge wind-up (diesel gunned, hoof scrape).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_charge_windup_db: float = 2.0
+## Level (dB) of the Charge run loop (diesel roar, grinding hooves).
+@export_range(-24.0, 9.0, 0.5) var brute_audio_charge_run_db: float = 2.0
+## Level (dB) of the wall crunch when a Charge ends against a wall.
+@export_range(-24.0, 9.0, 0.5) var brute_audio_wall_hit_db: float = 5.0
+## Level (dB) of the rear tank blast: the loudest Brute sound.
+@export_range(-24.0, 9.0, 0.5) var brute_audio_tank_blast_db: float = 6.0
 ## Fixed per-Brute pitch spread (+/- fraction), so two Brutes don't beat in unison.
 @export_range(0.0, 0.2, 0.005) var brute_audio_pitch_spread: float = 0.05
 ## Distance (m) at which a Brute sound plays at its own level: large, it is a heavy source.
