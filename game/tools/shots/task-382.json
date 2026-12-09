@@ -1,0 +1,13 @@
+{
+  "scene": "res://art/enemies/scrap_kite/scrap_kite_viewer.tscn",
+  "output_dir": "res://proof_out",
+  "width": 900,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "shots": [
+    { "name": "task-382-1-below", "position": [0.0, 0.2, -1.6], "look_at": [0.0, 3.0, 0.0], "fov": 70 },
+    { "name": "task-382-2-side", "position": [4.0, 3.0, 0.0], "look_at": [0.0, 3.0, -0.1], "fov": 36 },
+    { "name": "task-382-3-threequarter", "position": [3.2, 4.0, -3.6], "look_at": [0.0, 3.0, 0.0], "fov": 38 },
+    { "name": "task-382-4-top", "position": [0.0, 6.4, -0.5], "look_at": [0.0, 3.0, 0.0], "fov": 40 }
+  ]
+}
