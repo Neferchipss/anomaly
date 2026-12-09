@@ -45,6 +45,7 @@ var last_fade_duration_s: float = 0.0
 var _sync_player: AudioStreamPlayer = null
 var _sync_stream: AudioStreamSynchronized = null
 var _resolved_track_set: MusicTrackSetScript = null
+var _requested_track_set: MusicTrackSetScript = null
 
 var _layer_names: Array[StringName] = []
 var _layer_indices: Dictionary = {} # StringName -> int
@@ -210,8 +211,14 @@ func get_audio_player() -> AudioStreamPlayer:
 	return _sync_player
 
 
+## The theme whose files are playing (the fallback while the requested theme has no audio yet).
 func get_track_set() -> MusicTrackSetScript:
 	return _resolved_track_set
+
+
+## The theme this controller was set up with (`track_set`), whether or not its audio exists yet.
+func get_requested_track_set() -> MusicTrackSetScript:
+	return _requested_track_set
 
 
 func _setup_audio_player() -> void:
@@ -225,7 +232,9 @@ func _setup_audio_player() -> void:
 	_sync_player.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_MUSIC)
 
 
-func _load_track_set(source: MusicTrackSetScript) -> void:
+func _load_track_set(requested: MusicTrackSetScript) -> void:
+	_requested_track_set = requested
+	var source: MusicTrackSetScript = requested.resolve() as MusicTrackSetScript
 	_resolved_track_set = source
 	var wave_count: int = _resolved_track_set.wave_layers.size()
 	_wave_layer_count = wave_count

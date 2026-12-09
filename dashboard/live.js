@@ -48,13 +48,24 @@ async function withLive(base) {
 
   // heartbeats: one comment per worker (<!-- swarm:heartbeat id=... -->), its edit time is the last sign of life
   const beats = {};
+  let orch = null;
   for (const c of comments) {
     const id = /<!-- swarm:heartbeat id=([\w-]+) -->/.exec(c.body || '')?.[1];
-    if (!id || id === 'orchestrator') continue;
+    if (!id) continue;
+    if (id === 'orchestrator') { // not a worker: shown on its own card, never counted as an agent
+      // each orchestrator restart may post a fresh comment: the most recently edited one is the live one
+      if (orch && orch.last_seen >= c.updated_at) continue;
+      const q = /quota:\s*limited until\s*(\S+)/i.exec(c.body)?.[1] || null;
+      orch = { last_seen: c.updated_at, model: /^model:\s*(.+)$/m.exec(c.body)?.[1]?.trim() || null,
+        cycle: /^cycle:\s*(.+)$/m.exec(c.body)?.[1]?.trim() || null,
+        limited: Boolean(q && new Date(q) > Date.now()), quota_until: q };
+      continue;
+    }
     const until = /quota:\s*limited until\s*(\S+)/i.exec(c.body)?.[1] || null;
     beats[id] = { last_seen: c.updated_at, model: /^model:\s*(.+)$/m.exec(c.body)?.[1]?.trim() || null,
       limited: Boolean(until && new Date(until) > Date.now()), quota_until: until };
   }
+  if (orch) d.orchestrator = orch;
   const agents = [...(d.agents || [])];
   for (const [id, b] of Object.entries(beats)) {
     if (!agents.some((a) => a.id === id)) agents.push({ id, person: id.split('-')[0].toUpperCase(), kind: KIND(b.model), model_label: b.model, merged: 0, first_try: 0, done_count: 0, unlisted: true });
