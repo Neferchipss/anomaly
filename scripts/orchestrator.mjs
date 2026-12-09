@@ -129,12 +129,16 @@ async function detect() {
 async function main() {
   if (!DRY && run('gh', ['auth', 'status'], { allowFail: true }) === null) { console.error('gh is not logged in (kb/guides/worker-setup-windows.md step 2)'); process.exit(2); }
   if (!DRY) await detect();
-  heartbeat();
-  if (!DRY) setInterval(() => heartbeat(), cfg.heartbeat_minutes * MIN);
+  // a failed heartbeat (network) is logged and retried next interval; it never ends the session (same as worker.mjs)
+  const safeHeartbeat = (extra) => { try { heartbeat(extra); } catch (e) { log(`heartbeat failed, will retry: ${String(e.message).slice(0, 200)}`); } };
+  safeHeartbeat();
+  if (!DRY) setInterval(() => safeHeartbeat(), cfg.heartbeat_minutes * MIN);
   let last = null, lastCycle = 0;
   while (Date.now() < END) {
     if (quotaUntil > Date.now()) { log(`usage limit: waiting until ${new Date(quotaUntil).toLocaleTimeString()}`); await sleep(Math.min(quotaUntil - Date.now(), 10 * MIN)); continue; }
-    const s = snapshot();
+    // a failed board read (GitHub unreachable) waits one poll and tries again instead of ending the session
+    let s;
+    try { s = snapshot(); } catch (e) { log(`board read failed, will retry: ${String(e.message).slice(0, 200)}`); await sleep(O.poll_minutes * MIN); continue; }
     startVoters(s.ballotsOpen);
     const changes = last ? [...s.items].filter(([k, v]) => last.items.get(k)?.key !== v.key).map(([, v]) => v.text)
       .concat([...last.items.keys()].filter((k) => !s.items.has(k)).map((k) => `${k} closed or merged`)) : [...s.items.values()].map((v) => v.text);
@@ -146,10 +150,10 @@ async function main() {
       : s.ready < O.min_ready ? `only ${s.ready} ready tasks (target ${O.min_ready})` : quietFor >= O.max_quiet_minutes ? `${Math.round(quietFor)} min since the last cycle` : null;
     if (!reason) { await sleep(O.poll_minutes * MIN); continue; }
     if (DRY) { log(`would wake: ${reason}`); console.log('\n----- prompt -----\n' + prompt(changes, s, reason)); process.exit(0); }
-    freshCheckout();
+    try { freshCheckout(); } catch (e) { log(`checkout refresh failed, will retry: ${String(e.message).slice(0, 200)}`); await sleep(O.poll_minutes * MIN); continue; }
     const logFile = join(logs, `${new Date().toISOString().replace(/[:.]/g, '-')}.log`);
     log(`cycle: ${reason}`);
-    heartbeat(`cycle: ${reason}`);
+    safeHeartbeat(`cycle: ${reason}`);
     const started = Date.now();
     const { code, out } = await spawnCli(O.command, [...O.args, ...modelArgs], {
       cwd: wt, stdin: prompt(changes, s, reason), timeoutMs: O.cycle_timeout_minutes * MIN,
@@ -160,9 +164,9 @@ async function main() {
     const hit = code !== 0 && (cfg.quota_patterns.claude || []).some((p) => new RegExp(p, 'i').test(out.slice(-4000)));
     if (hit) { quotaUntil = parseReset(out) || Date.now() + cfg.quota_backoff_minutes * MIN; log('usage limit reached'); }
     log(`cycle done in ${Math.round((Date.now() - started) / MIN)} min (exit ${code}). Log: ${logFile}`);
-    last = snapshot(); // what the orchestrator itself changed doesn't wake it again
+    try { last = snapshot(); } catch (e) { log(`board read failed after the cycle: ${String(e.message).slice(0, 200)}`); } // what the orchestrator itself changed doesn't wake it again
     lastCycle = Date.now();
-    heartbeat();
+    safeHeartbeat();
     if (ONCE) break;
     await sleep(O.poll_minutes * MIN);
   }
