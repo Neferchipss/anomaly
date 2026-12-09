@@ -476,6 +476,10 @@ async function precheck(bodyFile) {
     files = diff();
     res = check(files);
   }
+  // a protected file the task's own "Touches:" line names is the orchestrator's call (guard:ok), not something the worker can fix
+  const touches = (/^\s*Touches:\s*(.+)$/im.exec(issue.body || '')?.[1] || '').split(',').map((s) => s.trim().replace(/^`|`$/g, ''));
+  const waiting = res.fails.filter((m) => /^Protected file (\S+):/.test(m) && touches.includes(/^Protected file (\S+):/.exec(m)[1]));
+  if (waiting.length) { res.fails = res.fails.filter((m) => !waiting.includes(m)); res.notes.push(...waiting.map((m) => `${m} (named in the task's Touches: the orchestrator adds guard:ok)`)); }
   for (const m of res.notes) console.log(`note: ${m}`);
   if (res.fails.length) {
     console.log(`PRECHECK FAIL (the guard would fail this PR):\n${res.fails.map((m) => `- ${m}`).join('\n')}`);
