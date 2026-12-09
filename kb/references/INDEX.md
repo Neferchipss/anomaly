@@ -65,3 +65,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Boss pips HUD (no health bar) | [boss-pips-hud](boss-pips-hud.md) | Shadow of the Colossus, Hades/Elden Ring bars, Cuphead phases | #557 |
 | Furnace Exhaust Vent (L5 steam hazard) | [furnace-vent](furnace-vent.md) | Gamedeveloper telegraphing, ULTRAKILL, DOOM Eternal hazards | #447 |
 | Skill tree sounds (buy clunk, refund ratchet, point-earned chime, deny knock) | [skill-tree-audio](skill-tree-audio.md) | Hades Mirror, Borderlands 2, Dead Cells forge, Sekiro | #525 (`SkillSfx`) |
+| Checkpoint Rampart (L4 A1, buffer on a bridge) | [level4-checkpoint-rampart](level4-checkpoint-rampart.md) | ULTRAKILL Idol + Hookpoints, DOOM Eternal Buff Totem | #449 |
