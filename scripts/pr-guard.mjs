@@ -84,12 +84,11 @@ if (type === 'council') {
   else fails.push('Council task title must start with its D-number.');
 }
 if (type === 'research') scope.push('game/spikes/**');
-if (growth || type === 'council' || !lane) {
-  // the task lists extra paths: "Touches: scripts/enemy-kit.mjs, game/enemies/kit/**"
-  const t = /^\s*Touches:\s*(.+)$/im.exec(issueBody)?.[1];
-  if (t) scope.push(...t.split(',').map((s) => s.trim().replace(/^`|`$/g, '')).filter(Boolean));
-  else if (growth || (!lane && type !== 'council')) notes.push('No "Touches:" line in the task: only kb/ and CREDITS.md are in scope.');
-}
+// The task (written by the orchestrator) may list extra paths: "Touches: scripts/enemy-kit.mjs, game/enemies/kit/**".
+// Lane tasks use it for a named cross-lane file (e.g. an art task dressing one level scene). Protected files still need guard:ok.
+const touches = /^\s*Touches:\s*(.+)$/im.exec(issueBody || '')?.[1];
+if (touches) scope.push(...touches.split(',').map((s) => s.trim().replace(/^`|`$/g, '')).filter(Boolean));
+else if (growth || (!lane && type !== 'council')) notes.push('No "Touches:" line in the task: only kb/ and CREDITS.md are in scope.');
 
 for (const f of files) {
   const p = f.path;
