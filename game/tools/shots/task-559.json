@@ -1,0 +1,10 @@
+{
+  "scene": "res://audio/proof/boss_audio_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 40,
+  "shots": [
+    { "name": "task-559-boss-sound-set", "position": [0.0, 0.0, 5.0], "look_at": [0.0, 0.0, 0.0], "fov": 55 }
+  ]
+}
