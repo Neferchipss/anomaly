@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 
 ## Handles a `satchel` button press: throws when none is live, or detonates (buffered during arming).
 func press() -> bool:
-	if _player == null or not _player.input_enabled:
+	if _player == null or not _player.input_enabled or not ToolUnlocks.allows(self, &"satchel"):
 		return false
 	if has_live_charge():
 		if _live_charge.is_armed():
@@ -103,7 +103,7 @@ func set_satchel_count(count: int) -> void:
 
 ## Throws one satchel charge if none is out, cooldown is ready, and ammo > 0.
 func throw_charge() -> bool:
-	if _player == null or not _player.input_enabled:
+	if _player == null or not _player.input_enabled or not ToolUnlocks.allows(self, &"satchel"):
 		return false
 	if has_live_charge() or _cooldown_left > 0.0 or satchel_count <= 0:
 		return false

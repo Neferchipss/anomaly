@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-385-topdown", "position": [0.0, 46.0, 4.0], "look_at": [0.0, 0.0, 0.0], "fov": 62, "settle_frames": 20},
+    {"name": "task-385-street", "position": [-2.0, 1.7, 13.0], "look_at": [0.5, 2.0, -20.0], "fov": 70, "settle_frames": 20},
+    {"name": "task-385-bridge", "position": [0.0, 6.2, 8.8], "look_at": [-1.0, 3.0, -16.0], "fov": 70, "settle_frames": 20}
+  ]
+}

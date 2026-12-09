@@ -1,0 +1,19 @@
+{
+  "scene": "res://levels/level1/l1_a1_dry_cistern.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "shots": [
+    {
+      "name": "task-370-wave1-spawned",
+      "spawn_scene": "res://player/player.tscn",
+      "spawn_position": [0, 0.05, 8.6],
+      "spawn_rotation_deg": [0, 0, 0],
+      "position": [0, 9, 14],
+      "look_at": [0, 0, -5],
+      "fov": 70,
+      "settle_frames": 40
+    }
+  ]
+}
