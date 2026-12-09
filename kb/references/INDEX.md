@@ -35,3 +35,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Damage numbers | [damage-numbers](damage-numbers.md) | Fortnite, Borderlands 3 | #69 |
 | Death screen (retry overlay) | [death-screen](death-screen.md) | Hi-Fi RUSH, ULTRAKILL, our pause menu ink style | #230 |
 | Enemy positional audio cues | [enemy-audio-cues](enemy-audio-cues.md) | Left 4 Dead, DOOM Eternal, ULTRAKILL | #231 (Jackal Claw & Pouncer loops, `EnemyAudioLoopPool`) |
+| Level 1 Dry Cistern dressing | [level1-dry-cistern-art](level1-dry-cistern-art.md) | LA River channel, Chand Baori, irrigation pump houses, Sable | #335 |

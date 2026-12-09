@@ -45,6 +45,7 @@ A "set" = base colour, normal, and packed occlusion/roughness/metallic. Target i
 |---|---|---|---|
 | Jackal Claw (fodder) sculpt | `design/refs/concept/fodder-jackal-*` | | concept, colour sheet and a Blender sculpt exist; earlier retopo work outside this repo |
 | Brute (centaur gunner) | `design/refs/concept/slide-11-*` | | silhouettes, line art, sculpt |
+| Dry Cistern kit (L1 A1) | `art-src/env/level1/build_kit.py` -> `dry_cistern_kit.blend` | `game/art/env/level1/*.glb` | 10 flat-colour pieces (panels with waterline, pump head, pipes, sluice gate, rubble, dead trees), all under 1.3k tris; `dry_cistern_prop.gd` loads a glb and swaps in the comic shader + ink pass by material name; visual only, no collision (#335) |
 | Multi-F Gun (hero FP weapon) | `art-src/weapons/multi_f/multi_f.blend` (+ 2K textures) | `game/art/weapons/multi_f.glb` | 17,596 tris, 83.2% quads, 13 `snake_case` parts, wired into `multi_f.tscn` (#66) |
 
 ## Rules
