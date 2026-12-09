@@ -34,6 +34,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Death screen proof scene | `game/ui/death/proof/death_proof.tscn` | Test arena + 0-HP HUD + `DeathScreen` opened via deferred `Events.player_died` |
 | Level clear card | `game/ui/level_clear/level_clear_screen.tscn` | Instance in a level next to the death screen (layer 24). Opens on `Events.level_completed`, pauses, frees the mouse; skipped while the death screen is open. Level names and next-level scenes are `const` maps in the script. Proof: `level_clear/proof/` |
 
+| Speedrun timer | `game/ui/hud/speedrun_timer.tscn` | Child of `hud.tscn` (`%SpeedrunTimer`, group `speedrun_timer`). Off by default (`Settings` key `speedrun_timer_enabled`, Options > Gameplay). Counts from HUD ready, stops on `level_completed` and adopts its `time_sec` (same value as the card). `arena_cleared` records splits `A1`, `A2`... and shows one for 2 s. Proof: `hud/proof/speedrun_proof.tscn`. In a proof driver, swap `Settings._shared` in `_init`, not `_ready` (children are ready first) |
+
 ## Planned structure
 | Thing | Where |
 |---|---|

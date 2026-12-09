@@ -33,6 +33,7 @@ const ROWS: Dictionary = {
 		[&"gore", "GORE", "toggle"],
 		[&"damage_numbers", "DAMAGE NUMBERS", "toggle"],
 		[&"damage_number_size", "DAMAGE NUMBER SIZE", "toggle"],
+		[&"speedrun_timer_enabled", "SPEEDRUN TIMER", "toggle"],
 	],
 	"VIDEO": [
 		[&"fov", "FIELD OF VIEW", "slider", 1.0],

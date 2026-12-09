@@ -29,6 +29,7 @@ const DEFAULTS: Dictionary = {
 	&"gore": ["gameplay", true],
 	&"damage_numbers": ["gameplay", true],
 	&"damage_number_size": ["gameplay", "m"],
+	&"speedrun_timer_enabled": ["gameplay", false],
 	&"fov": ["video", null],
 }
 const TUNE_FIELDS: Dictionary = {
