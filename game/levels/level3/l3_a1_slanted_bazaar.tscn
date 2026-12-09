@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="hs"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="ar"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_volley_pickup.tscn" id="av"]
+[ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="combat_music"]
+[ext_resource type="Resource" path="res://audio/music/arena_l3/arena_l3.tres" id="track_set"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 
@@ -790,6 +792,10 @@ transform = Transform3D(-1, 0, 0, 0, 0.99897, -0.04541, 0, -0.04541, -0.99897, 6
 transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, -8, 4.99484, 10.78432)
 
 [node name="Enemies" type="Node3D" parent="Arena"]
+
+[node name="CombatMusic" parent="." instance=ExtResource("combat_music")]
+track_set = ExtResource("track_set")
+play_ambience_layer = false
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.67699, 25.81426)

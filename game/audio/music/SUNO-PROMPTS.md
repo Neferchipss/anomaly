@@ -97,3 +97,107 @@ ffmpeg -ss START -t SECTION -i drums.wav -ss START -t SECTION -i bass.wav -filte
 Songs are at `https://suno.com/song/<id>`. Chosen by council D-007 (`design/decisions/D-007-arena-l1-music/result.md`): proposal A, with ambience_2 instead of ambience_1. All five voters asked for that swap; NEFER applied it (2026-12-09).
 
 Free-plan songs are licensed for personal, **non-commercial** use only. Anomaly is a non-commercial college project (NEFER, 2026-12-08), so they may ship in it. If the game is ever sold or monetised, regenerate every track on a paid plan first. `CREDITS.md` lists each track as made with Suno (free plan).
+
+---
+
+## arena_l2: arena combat, level 2 (the junkyard)
+
+Same stems, names and workflow as `arena_l1` (master song → Demucs stems → `ambience` and `rage` as *Cover*s). Only the targets and the style text change. **State: no audio yet**; until NEFER generates these, `arena_l2.tres` plays the `arena_l1` files.
+
+### Targets
+| Property | Target | vs Level 1 |
+|---|---|---|
+| Tempo | 120 BPM, steady, 4/4, **swung** (triplet shuffle on hats and snare ghosts) | slower and looser than 140 straight: room for clank |
+| Key | C Phrygian, drop C tuning | a step lower and sludgier than D |
+| Loop | 16 bars = 32.000 s = 1,536,000 samples at 48 kHz, cut on bar boundaries | longer loop, same bar count |
+| Loudness / vocals | as `arena_l1` (-14 to -10 LUFS, peak below -1 dBFS, no vocals) | same |
+| Intensity (RMS at game trims) | ambience < wave1 < wave1+2 < wave1+2+3 < rage | same ladder; every step lower in tempo but thicker in mid-range clank |
+
+Why it fits: the Crusher Pit and Derrick are heavy machines in a graveyard. A lurching shuffle with anvil and chain hits sounds like the yard working, and it leaves the player the beat to swing the grapple on.
+
+### 1. Master (source of `wave1`, `wave2`, `wave3`)
+*Differs from L1:* swung half-time groove and metallic percussion instead of a straight driving 140 chug.
+- **Style:** `industrial sludge metal, lurching swung groove at 120 BPM in C phrygian, drop-C grinding guitars and fuzzy bass, anvil hits and chain clank percussion, heavy mechanical menace, huge tight modern mix`
+- **Exclude:** `vocals, choir, orchestral`
+- **Structure tags:** as `arena_l1` (`[Intro]`, `[Main Riff]` ×2, `[Build]`, `[Main Riff]` ×2, `[Breakdown]`, `[Main Riff]`, `[Outro]`)
+
+### 2. `ambience`
+*Differs from L1:* machinery drones and slow creaks instead of wind.
+- **Style:** `dark industrial ambient, slow 120 BPM pulse in C phrygian, low machinery drone, distant metal groans and rusty chain creaks, ominous scrapyard air, wide cinematic space`
+- **Exclude:** `drums, distorted guitar, vocals`
+- **Structure tags:** `[Ambient]` `[Ambient]`
+
+### 3. `wave1`: the fight starts
+Master stems **drums + bass**. *Differs:* shuffle kick and snare with anvil-hit accents, grinding fuzz bass.
+
+### 4. `wave2`: it gets heavier
+Master **guitar** stem only. *Differs:* slow, detuned chugs with open-string drag, lower than L1's gallop.
+
+### 5. `wave3`: the climax
+Master stems **piano + other** (synth, percussion, FX). *Differs:* clanking metal percussion and a grinding synth, not L1's cold synth riff.
+
+### 6. `rage` (complete mix)
+*Cover* of the chosen master, whole mix. *Differs:* it stays at 120 BPM but plays heavy double-time kicks and screaming lead, so Rage lands as "the crusher comes down", not a speed-up.
+- **Style:** `extreme industrial sludge metal, heavy swung 120 BPM in C phrygian with double-kick drums, screaming siren lead guitar, crushing fuzz bass and clanging anvils, explosive maximum intensity, huge tight modern mix`
+- **Exclude:** `vocals, half-time, fade out`
+- **Structure tags:** `[Main Riff]` `[Solo]` `[Main Riff]` `[Solo]`
+
+### Cutting the files
+As in `arena_l1`'s *Exporting stems and cutting the files*, with `SECTION = 64 × 60 / BPM` and the loop stretched to **exactly 32.000 s**: `rubberband=tempo=SECTION/32.0`, `atrim=end_sample=1536000`. Reject takes more than ~2% off 120 BPM. In each `.ogg.import` keep `loop=true`, `beat_count=64`.
+
+### Record
+| | Date | Suno song | Plan | Notes |
+|---|---|---|---|---|
+| (none yet) | | | free, v6-mini | NEFER generates up to 3 masters, then ambience and Rage from the chosen one |
+
+---
+
+## arena_l3: arena combat, level 3 (the street)
+
+Same stems and workflow. **State: no audio yet**; until NEFER generates these, `arena_l3.tres` plays the `arena_l1` files.
+
+### Targets
+| Property | Target | vs Level 1 |
+|---|---|---|
+| Tempo | 160 BPM, steady, 4/4, straight, no swing | faster and denser than 140 |
+| Key | F# Phrygian, **drop B** tuning (low B string) | much lower: the extra low end the Brute needs |
+| Loop | 16 bars = 24.000 s = 1,152,000 samples at 48 kHz, cut on bar boundaries | shorter loop |
+| Loudness / vocals | as `arena_l1` | same |
+| Intensity (RMS at game trims) | ambience < wave1 < wave1+2 < wave1+2+3 < rage; `wave1` already as dense as L1's `wave1+2` | denser at every step |
+
+Why it fits: Level 3 is a dense street with fast enemies and a Brute with heavy hits. Quick double-kick drums keep the pressure on, and sub-bass under the guitar makes every Brute step feel like it lands on the beat.
+
+### 1. Master (source of `wave1`, `wave2`, `wave3`)
+*Differs from L1:* faster, busier drums and a bass that sits an octave and a half lower.
+- **Style:** `modern industrial metal, fast relentless 160 BPM in F# phrygian, drop-B tuned guitars, thundering sub bass, double-kick drums and dense gallop riffs, cold synth stabs, urgent street-level aggression, huge tight modern mix`
+- **Exclude:** `vocals, choir, orchestral`
+- **Structure tags:** as `arena_l1`
+
+### 2. `ambience`
+*Differs from L1:* city rumble and a slow low pulse instead of wasteland wind.
+- **Style:** `dark industrial ambient, slow 160 BPM pulse in F# phrygian, deep sub drone, distant sirens and echoing concrete rumble, tense abandoned city, wide cinematic space`
+- **Exclude:** `drums, distorted guitar, vocals`
+- **Structure tags:** `[Ambient]` `[Ambient]`
+
+### 3. `wave1`: the fight starts
+Master stems **drums + bass**. *Differs:* double-kick drive and a heavy sub-bass line from the first bar.
+
+### 4. `wave2`: it gets heavier
+Master **guitar** stem only. *Differs:* tight, palm-muted 16th gallops on the low B, faster than L1's chug.
+
+### 5. `wave3`: the climax
+Master stems **piano + other**. *Differs:* sharp synth stabs and fast hi-hat or percussion runs; the busiest layer.
+
+### 6. `rage` (complete mix)
+*Cover* of the chosen master, whole mix. *Differs:* blast-beat drums and a shrieking lead at 160 BPM on top of the sub; the fastest, heaviest file in the game.
+- **Style:** `extreme industrial metal, frantic blast-beat 160 BPM in F# phrygian, double-kick drums, screaming siren lead guitar, huge distorted sub bass, explosive maximum intensity, huge tight modern mix`
+- **Exclude:** `vocals, half-time, fade out`
+- **Structure tags:** `[Main Riff]` `[Solo]` `[Main Riff]` `[Solo]`
+
+### Cutting the files
+As for `arena_l1`, stretched to **exactly 24.000 s**: `rubberband=tempo=SECTION/24.0`, `atrim=end_sample=1152000`. Reject takes more than ~2% off 160 BPM; v6-mini tends to drift fast takes, so measure. Keep `loop=true`, `beat_count=64` in each `.ogg.import`.
+
+### Record
+| | Date | Suno song | Plan | Notes |
+|---|---|---|---|---|
+| (none yet) | | | free, v6-mini | NEFER generates up to 3 masters, then ambience and Rage from the chosen one |
