@@ -1,6 +1,7 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_c5a_breach_intake.gd" id="script"]
+[ext_resource type="Script" path="res://art/env/level5/l5_dress_intake.gd" id="dress"]
 
 [sub_resource type="StandardMaterial3D" id="m_steel"]
 albedo_color = Color(0.13, 0.135, 0.15, 1)
@@ -989,3 +990,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -150)
 
 [node name="W04_Overlook" type="Marker3D" parent="PathWaypoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -16, -200)
+
+[node name="WreckDressing" type="Node3D" parent="."]
+script = ExtResource("dress")

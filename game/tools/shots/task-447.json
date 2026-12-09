@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/test/furnace_vent_phases.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-447-idle", "position": [-6, 2.2, 6.5], "look_at": [-6, 1.2, 0], "fov": 60 },
+    { "name": "task-447-tell", "position": [0, 2.2, 6.5], "look_at": [0, 1.4, 0], "fov": 60 },
+    { "name": "task-447-active", "position": [6, 3.2, 13], "look_at": [6, 3.2, 0], "fov": 62 }
+  ]
+}

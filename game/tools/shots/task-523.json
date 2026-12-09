@@ -1,0 +1,8 @@
+{
+  "scene": "res://tools/skills_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "shots": [ { "name": "task-523-skills-brain", "position": [0, 0, 5], "look_at": [0, 0, 0], "settle_frames": 10 } ]
+}
