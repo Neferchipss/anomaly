@@ -957,3 +957,13 @@ extends Resource
 @export_range(-40.0, 0.0, 0.5) var player_footstep_land_soft_db: float = -22.0
 ## Landing level (dB) at the full fall speed.
 @export_range(-40.0, 6.0, 0.5) var player_footstep_land_hard_db: float = -6.0
+
+## Skill tree, Marksman forks (#530, D-005 proposal A §3).
+## Deadeye: pistol weakpoint hits in a row that load the piercing shot.
+@export_range(1, 10, 1) var skill_deadeye_streak_needed: int = 3
+## Deadeye: enemies the loaded shot pierces (at normal damage).
+@export_range(1, 16, 1) var skill_deadeye_pierce_count: int = 3
+## Domino: radius (m) around a fodder weakpoint kill in which other fodder are staggered.
+@export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
+## Domino: stagger time (s) given to those fodder.
+@export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
