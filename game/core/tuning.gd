@@ -1070,6 +1070,15 @@ extends Resource
 @export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
 ## Domino: stagger time (s) given to those fodder.
 @export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
+## Skill tree, Skyline forks (#532, D-005 proposal A §3).
+## Comet: radius (m) around a grapple/blast landing in which fodder are knocked down.
+@export_range(0.5, 12.0, 0.1) var skill_comet_radius_m: float = 4.0
+## Comet: knockdown (stagger) time (s) given to that fodder. No damage.
+@export_range(0.1, 3.0, 0.05) var skill_comet_knockdown_s: float = 0.8
+## Comet: seconds before it can trigger again.
+@export_range(0.5, 30.0, 0.5) var skill_comet_cooldown_s: float = 4.0
+## Hawk: volley full-damage range (m) while airborne from a grapple or blast (normally `volley_falloff_start_m`).
+@export_range(0.0, 30.0, 0.5) var skill_hawk_volley_range_m: float = 9.5
 @export_group("Fun layer", "fun_")
 ## Hits a marked prop (crate, drum, lamp, jar, junk) takes to break. Any blast breaks it at once.
 @export_range(1, 10, 1) var fun_marked_hits: int = 1

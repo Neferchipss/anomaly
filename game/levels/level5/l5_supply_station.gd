@@ -10,6 +10,9 @@ extends Node3D
 @export var start_index: int = 0
 ## Seconds between a pickup being taken and the next one appearing.
 @export_range(1.0, 120.0, 0.5) var respawn_s: float = 18.0
+## Marks the rim station that keeps one kind (a satchel) always on during the boss fight (#563):
+## the stage looks it up with `get_satchel_station()`. Give it a one-entry `pickup_scenes` and a short `respawn_s`.
+@export var always_on: bool = false
 ## Pedestal spin in radians per second (a slow turn so the station reads as live).
 @export var spin_rad_per_s: float = 0.6
 
