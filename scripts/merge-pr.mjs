@@ -176,6 +176,7 @@ function single(PR, VERDICT) {
     // every task appends its own fields here; the build check re-imports and re-tests the merged result
     || /^game\/core\/tuning\.(gd|tres)$/.test(f)
     // per-level notes and the music prompt book: every task appends its own section (#503, #496 sent back for these alone)
+    || f === 'game/autoload/events.gd' /* signal declarations only: every task appends its own */
     || /^game\/levels\/[^/]+\/README\.md$/.test(f) || f === 'game/audio/music/SUNO-PROMPTS.md';
 
   const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
@@ -243,7 +244,8 @@ function single(PR, VERDICT) {
 
   // full: merge main in even without a conflict (only after GitHub said BEHIND)
   async function sync(branch, full) {
-    git('fetch', '-q', 'origin', branch, 'main');
+    // worktrees share refs: a fetch racing another worktree's fetch fails with "incorrect old value provided"; retry
+    for (let i = 1; ; i++) { try { git('fetch', '-q', 'origin', branch, 'main'); break; } catch (e) { if (i >= 4) throw e; await sleep(3000 * i); } }
     tryGit('merge', '--abort');
     git('checkout', '-q', '-f', '--detach', `origin/${branch}`);
     git('clean', '-qfd');
@@ -304,7 +306,7 @@ function single(PR, VERDICT) {
   }
 
   async function main() {
-    const pr = JSON.parse(gh('pr', 'view', String(PR), '--json', 'headRefName,state'));
+    const pr = JSON.parse(gh('pr', 'view', String(PR), '--json', 'headRefName,state,title'));
     if (pr.state !== 'OPEN') decide(`not open (${pr.state})`, 1);
     const branch = pr.headRefName;
     if (!SYNC_ONLY) { const red = mainIsRed(); if (red) decide(`blocked: main is red since ${red}; fix main first (PROTOCOL → Broken main)`, 3); }
@@ -322,7 +324,8 @@ function single(PR, VERDICT) {
       gh('pr', 'comment', String(PR), '--body', `<!-- swarm:review verdict=pass sha=${head} -->\n${VERDICT}\n\n${SIG}`);
       // run from the detached merge worktree, so gh never tries to switch a local checkout off the deleted branch
       // --match-head-commit: never merge a commit other than the one the marker names
-      try { sh('gh', ['pr', 'merge', String(PR), '--squash', '--delete-branch', '--match-head-commit', head], { cwd: WT }); } catch (e) {
+      try { // the squash commit is titled from the PR, never from a worker's leftover commit message (#632 landed as "proposal A: ...")
+      sh('gh', ['pr', 'merge', String(PR), '--squash', '--delete-branch', '--match-head-commit', head, '--subject', `${pr.title} (#${PR})`], { cwd: WT }); } catch (e) {
         const st = JSON.parse(gh('pr', 'view', String(PR), '--json', 'state,mergeStateStatus'));
         if (st.state !== 'MERGED') {
           log(`merge attempt ${attempt} failed (${st.mergeStateStatus}): ${String(e.stderr || e.message).split('\n')[0]}`);
