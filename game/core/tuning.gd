@@ -71,6 +71,8 @@ extends Resource
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
+## Seconds before a satchel pickup placed in the level returns after being taken (DESIGN: Satchel charge).
+@export_range(1.0, 120.0, 1.0) var satchel_pickup_respawn_s: float = 20.0
 
 @export_group("Dev")
 @export_range(0.0, 1000.0, 1.0) var dev_hazard_dps: float = 10.0
