@@ -1,0 +1,72 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/enemy_counter.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+content_margin_left = 22.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+bg_color = Color(0.157, 0.094, 0.098, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.475, 0.239, 0.239, 1)
+skew = Vector2(0.18, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 3
+
+[sub_resource type="LabelSettings" id="left"]
+font_size = 30
+font_color = Color(0.957, 0.925, 0.875, 1)
+outline_size = 6
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="LabelSettings" id="wave"]
+font_size = 16
+font_color = Color(0.957, 0.925, 0.875, 1)
+outline_size = 4
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="EnemyCounter" type="Control"]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 96.0
+offset_right = -36.0
+offset_bottom = 168.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("frame")
+
+[node name="Lines" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="LeftLabel" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "LEFT: 0"
+label_settings = SubResource("left")
+horizontal_alignment = 2
+
+[node name="WaveLabel" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "WAVE 1"
+label_settings = SubResource("wave")
+horizontal_alignment = 2
