@@ -34,6 +34,8 @@ extends Resource
 ## Rim of the stick that already counts as full deflection.
 @export_range(0.0, 0.5, 0.01) var look_stick_deadzone_outer: float = 0.05
 @export_enum("Linear", "Exponential") var look_stick_curve: int = 1
+## Pitch is flipped for the mouse and the right stick (Options > Invert Y).
+@export var look_invert_y: bool = false
 ## Power applied to the deflection by the exponential curve.
 @export_range(1.0, 4.0, 0.1) var look_stick_exponent: float = 2.0
 ## Stick or trigger travel that makes the gamepad the active device.
