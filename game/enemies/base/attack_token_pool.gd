@@ -14,6 +14,27 @@ enum AttackKind {
 
 signal token_granted(attacker: Node3D, kind: AttackKind)
 signal token_released(attacker: Node3D, kind: AttackKind)
+signal slots_reassigned(count: int)
+
+## Fan-out rule (#699): ground enemies take a bearing slot around the player and steer to a
+## point `STANDOFF_M` out on it before closing in, so a pack surrounds instead of queuing.
+const SLOT_COUNT := 6
+const STANDOFF_M := 4.0
+const REASSIGN_INTERVAL_S := 0.5
+const APPROACHER_STALE_S := 1.0
+## Cost (radians of bearing) added per enemy already on a slot, so a pack spreads out.
+const OCCUPANCY_COST := 2.0
+## Slot preference costs, indexed by slot number (0 = in front of the player, then every 60 deg).
+const FRONT_PREFERENCE: Array[float] = [0.0, 0.15, 0.5, 0.8, 0.5, 0.15]
+const FLANK_PREFERENCE: Array[float] = [0.5, 0.0, 0.0, 0.5, 0.0, 0.0]
+
+enum SlotRole {
+	FRONT,
+	FLANK,
+}
+
+## Pool-clock seconds of every full reassignment, for tests and debugging.
+var reassign_times: Array[float] = []
 
 
 class TokenLease:
@@ -31,6 +52,10 @@ class TokenLease:
 @export var allow_when_no_camera: bool = true
 
 var _leases: Array[TokenLease] = []
+var _clock_s: float = 0.0
+var _last_assign_s: float = -999.0
+var _slot_of: Dictionary = {}  # enemy instance id -> slot index
+var _approachers: Dictionary = {}  # enemy instance id -> {node, role, seen}
 
 
 func _ready() -> void:
@@ -40,6 +65,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_prune_and_advance(delta)
+
+
+func _physics_process(delta: float) -> void:
+	_clock_s += delta
 
 
 ## Returns the existing pool in `tree`, or creates and attaches one automatically.
@@ -200,3 +229,97 @@ func _prune_and_advance(delta: float) -> void:
 
 func _on_attacker_tree_exiting(attacker: Node3D) -> void:
 	release_token(attacker)
+
+
+## World-space bearing (radians, atan2(x, z)) of `slot` for `target`; slot 0 is the player's front.
+func get_slot_bearing(target: Node3D, slot: int) -> float:
+	var front: Vector3 = -target.global_basis.z
+	var base: float = atan2(front.x, front.z)
+	return base + TAU * float(posmod(slot, SLOT_COUNT)) / float(SLOT_COUNT)
+
+
+## Slot currently assigned to `enemy`, or -1.
+func get_slot(enemy: Node3D) -> int:
+	return int(_slot_of.get(enemy.get_instance_id(), -1))
+
+
+## Registers `enemy` as approaching `target` and returns its point on its slot bearing,
+## `distance_m` from the target (default `STANDOFF_M`). Slots are re-assigned at most every
+## `REASSIGN_INTERVAL_S`; a newcomer inside that window just takes the cheapest slot.
+func get_approach_point(enemy: Node3D, target: Node3D, role: SlotRole, distance_m: float = STANDOFF_M) -> Vector3:
+	var id: int = enemy.get_instance_id()
+	_approachers[id] = {"node": enemy, "role": role, "seen": _clock_s}
+	if _clock_s - _last_assign_s >= REASSIGN_INTERVAL_S:
+		_reassign(target)
+	elif not _slot_of.has(id):
+		_slot_of[id] = _best_slot_for(enemy, role, target, _occupancy())
+	var bearing: float = get_slot_bearing(target, int(_slot_of[id]))
+	var tp: Vector3 = target.global_position
+	return Vector3(tp.x + sin(bearing) * distance_m, enemy.global_position.y, tp.z + cos(bearing) * distance_m)
+
+
+func _occupancy() -> Array[int]:
+	var occ: Array[int] = []
+	occ.resize(SLOT_COUNT)
+	occ.fill(0)
+	for id: int in _slot_of:
+		occ[int(_slot_of[id])] += 1
+	return occ
+
+
+func _slot_cost(enemy: Node3D, role: SlotRole, target: Node3D, slot: int, occ: Array[int]) -> float:
+	var rel: Vector3 = enemy.global_position - target.global_position
+	var enemy_bearing: float = atan2(rel.x, rel.z)
+	var diff: float = absf(wrapf(enemy_bearing - get_slot_bearing(target, slot), -PI, PI))
+	var pref: Array[float] = FRONT_PREFERENCE if role == SlotRole.FRONT else FLANK_PREFERENCE
+	return diff + pref[slot] + OCCUPANCY_COST * float(occ[slot])
+
+
+func _best_slot_for(enemy: Node3D, role: SlotRole, target: Node3D, occ: Array[int]) -> int:
+	var best: int = 0
+	var best_cost: float = INF
+	for slot: int in SLOT_COUNT:
+		var c: float = _slot_cost(enemy, role, target, slot, occ)
+		if c < best_cost:
+			best_cost = c
+			best = slot
+	return best
+
+
+## Full pass: drops stale/dead approachers, then hands out slots cheapest (enemy, slot) pair first,
+## so each slot goes to whoever is closest to it.
+func _reassign(target: Node3D) -> void:
+	_last_assign_s = _clock_s
+	var pending: Array[Dictionary] = []
+	for id: int in _approachers.keys():
+		var entry: Dictionary = _approachers[id]
+		var node: Node3D = entry["node"] as Node3D if is_instance_valid(entry["node"]) else null
+		var stale: bool = _clock_s - float(entry["seen"]) > APPROACHER_STALE_S
+		if node == null or stale or (node.has_method(&"is_alive") and not bool(node.call(&"is_alive"))):
+			_approachers.erase(id)
+			_slot_of.erase(id)
+			continue
+		pending.append(entry)
+	var live_count: int = pending.size()
+	var occ: Array[int] = []
+	occ.resize(SLOT_COUNT)
+	occ.fill(0)
+	var new_slots: Dictionary = {}
+	while not pending.is_empty():
+		var best_i: int = 0
+		var best_slot: int = 0
+		var best_cost: float = INF
+		for i: int in pending.size():
+			var e: Dictionary = pending[i]
+			for slot: int in SLOT_COUNT:
+				var c: float = _slot_cost(e["node"], e["role"], target, slot, occ)
+				if c < best_cost:
+					best_cost = c
+					best_i = i
+					best_slot = slot
+		new_slots[(pending[best_i]["node"] as Node3D).get_instance_id()] = best_slot
+		occ[best_slot] += 1
+		pending.remove_at(best_i)
+	_slot_of = new_slots
+	reassign_times.append(_clock_s)
+	slots_reassigned.emit(live_count)
