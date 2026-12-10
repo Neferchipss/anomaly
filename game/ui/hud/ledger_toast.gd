@@ -15,7 +15,6 @@ const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MARK_TEXT := "MARK! +1 POINT"
 const INK := Color(0.078, 0.063, 0.071, 1)
 const PAPER := Color(0.957, 0.925, 0.875, 1)
-const MARK_GOLD := Color(1.0, 0.8, 0.25, 1)
 
 ## Replaceable for tests. `ledger` needs `get_level(level_id) -> Dictionary`; `catalog` is
 ## `remnant_id -> {name, caption?}` (defaults to the Remnant catalog; an empty or missing caption
@@ -190,9 +189,10 @@ func _fill(entry: Dictionary) -> void:
 		child.queue_free()
 	var is_mark: bool = entry["mark"]
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(INK, 0.92)
-	style.border_color = MARK_GOLD if is_mark else PAPER
-	style.set_border_width_all(3)
+	# Mark flash: inverted paper panel with a thick ink border (no reserved amber/cyan/red).
+	style.bg_color = Color(PAPER, 0.96) if is_mark else Color(INK, 0.92)
+	style.border_color = INK if is_mark else PAPER
+	style.set_border_width_all(6 if is_mark else 3)
 	style.skew = Vector2(0.18, 0.0)
 	style.content_margin_left = 22.0
 	style.content_margin_right = 20.0
@@ -210,8 +210,8 @@ func _fill(entry: Dictionary) -> void:
 	title.text = entry["title"]
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.add_theme_font_size_override(&"font_size", 26)
-	title.add_theme_color_override(&"font_color", MARK_GOLD if is_mark else PAPER)
-	title.add_theme_color_override(&"font_outline_color", INK)
+	title.add_theme_color_override(&"font_color", INK if is_mark else PAPER)
+	title.add_theme_color_override(&"font_outline_color", PAPER if is_mark else INK)
 	title.add_theme_constant_override(&"outline_size", 6)
 	lines.add_child(title)
 	if String(entry["caption"]) != "":
@@ -229,7 +229,7 @@ func _fill(entry: Dictionary) -> void:
 		lines.add_child(caption)
 	if is_mark and panel.is_inside_tree():
 		var tween: Tween = panel.create_tween().set_loops(3)
-		tween.tween_property(panel, "modulate", Color(1.6, 1.4, 0.8), 0.1)
+		tween.tween_property(panel, "modulate", Color(0.55, 0.55, 0.55), 0.1)
 		tween.tween_property(panel, "modulate", Color.WHITE, 0.1)
 
 
