@@ -55,6 +55,7 @@ func _open(data: Dictionary, skills: FakeSkills) -> Control:
 	var root: Node = (Engine.get_main_loop() as SceneTree).root
 	root.add_child(fake)
 	root.add_child(page)
+	await (Engine.get_main_loop() as SceneTree).process_frame
 	page.call(&"open", &"level_1", "Abandoned Outskirts")
 	return page
 
@@ -77,7 +78,7 @@ func _count(page: Node, node_name: String) -> int:
 
 func test_found_and_missing_render() -> void:
 	var skills := FakeSkills.new()
-	var page: Control = _open(_data(["a", "b", "c"], ["l1_boot", "l1_work_card"], {}, [], {}), skills)
+	var page: Control = await _open(_data(["a", "b", "c"], ["l1_boot", "l1_work_card"], {}, [], {}), skills)
 	# 12 + 5 + 2 + 1 slots.
 	var found: int = _count(page, "Found")
 	var missing: int = _count(page, "Missing")
@@ -98,7 +99,7 @@ func test_found_and_missing_render() -> void:
 
 func test_remnant_names_and_hints_come_from_catalog() -> void:
 	var skills := FakeSkills.new()
-	var page: Control = _open(_data([], ["l1_boot"], {}, [], {}), skills)
+	var page: Control = await _open(_data([], ["l1_boot"], {}, [], {}), skills)
 	var names: Array[String] = []
 	for n: Node in page.find_children("NameLabel", "Label", true, false):
 		names.append((n as Label).text)
@@ -124,7 +125,7 @@ func test_remnant_names_and_hints_come_from_catalog() -> void:
 func test_tool_icon_only_when_owned() -> void:
 	var skills := FakeSkills.new()
 	var data: Dictionary = _data([], [], {"grapple": true}, [], {})
-	var page: Control = _open(data, skills)
+	var page: Control = await _open(data, skills)
 	if page.find_children("ToolIcon", "Label", true, false).size() != 0:
 		fail("tool icon must stay hidden while the tool is not owned")
 	skills.owned_tools.append(&"grapple")
@@ -137,7 +138,7 @@ func test_tool_icon_only_when_owned() -> void:
 
 func test_point_earned_only_when_paid() -> void:
 	var skills := FakeSkills.new()
-	var page: Control = _open(_data([], ["l1_boot"], {}, [], {"remnants": true}), skills)
+	var page: Control = await _open(_data([], ["l1_boot"], {}, [], {"remnants": true}), skills)
 	if page.find_child("PointEarnedLabel", true, false) != null:
 		fail("unpaid Mark must not say Point earned")
 	skills.paid[&"fun:level_1"] = 1
@@ -150,7 +151,7 @@ func test_point_earned_only_when_paid() -> void:
 
 func test_back_action_closes_and_returns() -> void:
 	var skills := FakeSkills.new()
-	var page: Control = _open(_data([], [], {}, [], {}), skills)
+	var page: Control = await _open(_data([], [], {}, [], {}), skills)
 	var closed: Array[bool] = []
 	page.connect(&"closed", func() -> void: closed.append(true))
 	if not page.visible:
