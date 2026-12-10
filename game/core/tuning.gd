@@ -997,6 +997,17 @@ extends Resource
 ## Landing level (dB) at the full fall speed.
 @export_range(-40.0, 6.0, 0.5) var player_footstep_land_hard_db: float = -6.0
 
+@export_group("Fun layer", "fun_layer_")
+## Distance (m) from the player inside which an unfound Remnant pulses (#653).
+@export_range(1.0, 30.0, 0.5) var fun_layer_remnant_pulse_range_m: float = 6.0
+## Remnant pulses per second.
+@export_range(0.1, 5.0, 0.1) var fun_layer_remnant_pulse_hz: float = 0.9
+## Extra size of a Remnant at the top of its pulse (fraction).
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_pulse_scale: float = 0.18
+## Strength of the bone-white glow at the top of the pulse.
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_pulse_glow: float = 0.18
+## How see-through an already found Remnant is (0 solid, 1 invisible).
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_ghost_transparency: float = 0.82
 ## Skill tree, Marksman forks (#530, D-005 proposal A §3).
 ## Deadeye: pistol weakpoint hits in a row that load the piercing shot.
 @export_range(1, 10, 1) var skill_deadeye_streak_needed: int = 3
