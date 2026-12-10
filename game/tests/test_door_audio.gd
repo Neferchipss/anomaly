@@ -65,6 +65,45 @@ func test_no_sound_without_doors_and_after_leaving_the_tree() -> void:
 	_check(Events.arena_started.get_connections().filter(func(c: Dictionary) -> bool: return c["callable"].get_object() == audio).is_empty() if is_instance_valid(audio) else true, "listener must disconnect")
 
 
+func test_real_arena_doors_are_mounted_and_only_the_changed_door_sounds() -> void:
+	var world := Node3D.new()
+	_tree().root.add_child(world)
+	var scene: PackedScene = load("res://levels/arena/arena_door.tscn")
+	var a: Node3D = scene.instantiate()
+	var b: Node3D = scene.instantiate()
+	world.add_child(a)
+	world.add_child(b)
+	_check(a.is_in_group(DoorAudioScript.DOOR_GROUP) and b.is_in_group(DoorAudioScript.DOOR_GROUP), "real ArenaDoor must be in group arena_door")
+	var audio_a: DoorAudioScript = a.get_node_or_null("DoorAudio")
+	var audio_b: DoorAudioScript = b.get_node_or_null("DoorAudio")
+	_check(audio_a != null and audio_b != null, "ArenaDoor scene must contain a DoorAudio")
+	if audio_a == null or audio_b == null:
+		world.get_parent().remove_child(world)
+		world.free()
+		return
+	_played.clear()
+	audio_a.sound_played.connect(func(kind: StringName, door: Node3D, p: AudioStreamPlayer3D) -> void:
+		_played.append([kind, door, p]))
+	audio_b.sound_played.connect(func(kind: StringName, door: Node3D, p: AudioStreamPlayer3D) -> void:
+		_played.append([kind, door, p]))
+	# Arena A locks only door a, then announces itself: door b (another arena) stays silent.
+	a.call(&"lock")
+	Events.arena_started.emit(&"a1")
+	_check(_played.size() == 1 and _played[0][0] == &"lock" and _played[0][1] == a, "only the locked door a must grind, got %d" % _played.size())
+	# A second arena starting must not grind door a again.
+	b.call(&"lock")
+	_played.clear()
+	Events.arena_started.emit(&"a2")
+	_check(_played.size() == 1 and _played[0][1] == b, "door a must not replay its lock sound")
+	# Arena A clears: it unlocks a; b is still locked and stays silent.
+	_played.clear()
+	a.call(&"unlock")
+	Events.arena_cleared.emit(&"a1")
+	_check(_played.size() == 1 and _played[0][0] == &"unlock" and _played[0][1] == a, "only door a must clang open")
+	world.get_parent().remove_child(world)
+	world.free()
+
+
 func test_sounds_are_audible_and_distinct() -> void:
 	var lock: Dictionary = CombatSynth.analyze_stream(DoorAudioScript.build_lock())
 	var open: Dictionary = CombatSynth.analyze_stream(DoorAudioScript.build_unlock())

@@ -4,7 +4,11 @@ extends Node
 ## `Events.arena_started` / `Events.arena_cleared` and plays at every door in group `arena_door`.
 ## Lock: a heavy grind that lands in a thud as the slab closes. Unlock: a light clang of the latch
 ## and a rising servo whine. Synthesised at runtime (cached), on the `SFX` bus, 3D with max 40 m.
-## It never edits the door. NOTE: `ArenaDoor` is not in group `arena_door` yet (core lane follow-up).
+## It never edits the door.
+## Mounted: `arena_door.tscn` has one `DoorAudio` child and `ArenaDoor` joins group `arena_door`. A
+## `DoorAudio` whose parent is such a door is "local": it plays only on that door, and only when the
+## door really changed (lock after the arena locked it, open only after it had been locked), so
+## several arenas in one level never grind each other's doors.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 
@@ -24,10 +28,17 @@ signal sound_played(kind: StringName, door: Node3D, player: AudioStreamPlayer3D)
 static var _cache: Dictionary = {}
 
 var _players: Dictionary = {} # door instance id -> {lock, unlock}
+var _local_door: Node3D = null
+var _sounded_locked := false
 
 
 func _ready() -> void:
 	AudioBusesScript.ensure_loaded()
+	var parent: Node = get_parent()
+	# A child's _ready runs before its parent's, so the door is not in the group yet: test the methods.
+	if parent is Node3D and parent.has_method(&"is_locked") and parent.has_method(&"unlock"):
+		_local_door = parent as Node3D
+		_sounded_locked = bool(_local_door.get(&"start_locked"))
 	Events.arena_started.connect(_on_arena_started)
 	Events.arena_cleared.connect(_on_arena_cleared)
 
@@ -40,10 +51,20 @@ func _exit_tree() -> void:
 
 
 func _on_arena_started(_arena_id: StringName) -> void:
+	if _local_door != null:
+		if bool(_local_door.call(&"is_locked")) and not _sounded_locked:
+			_sounded_locked = true
+			_play_at(&"lock", _local_door)
+		return
 	_play_all(&"lock")
 
 
 func _on_arena_cleared(_arena_id: StringName) -> void:
+	if _local_door != null:
+		if _sounded_locked and not bool(_local_door.call(&"is_locked")):
+			_sounded_locked = false
+			_play_at(&"unlock", _local_door)
+		return
 	_play_all(&"unlock")
 
 
