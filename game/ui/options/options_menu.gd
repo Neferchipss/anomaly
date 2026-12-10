@@ -34,6 +34,7 @@ const ROWS: Dictionary = {
 		[&"damage_numbers", "DAMAGE NUMBERS", "toggle"],
 		[&"damage_number_size", "DAMAGE NUMBER SIZE", "toggle"],
 		[&"story_captions", "STORY CAPTIONS", "toggle"],
+		[&"impact_feel", "CAMERA SHAKE AND HIT-STOP", "slider", 5.0],
 	],
 	"VIDEO": [
 		[&"fov", "FIELD OF VIEW", "slider", 1.0],
@@ -248,7 +249,7 @@ func _slider_text(key: StringName, value: float) -> String:
 		&"mouse_sensitivity": return "%.2f" % value
 		&"stick_look_speed": return "%d°/s" % roundi(value)
 		&"fov": return "%d°" % roundi(value)
-		&"aim_assist", &"master_volume", &"music_volume", &"sfx_volume", &"ui_volume":
+		&"aim_assist", &"impact_feel", &"master_volume", &"music_volume", &"sfx_volume", &"ui_volume":
 			return "%d%%" % roundi(value)
 	return "%d%%" % roundi(value * 100.0)
 
