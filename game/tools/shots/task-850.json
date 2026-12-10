@@ -1,0 +1,14 @@
+{
+  "scene": "res://enemies/boss/boss_core_hall_proof_0.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1100,
+  "height": 800,
+  "initial_settle_frames": 90,
+  "shots": [
+    { "name": "task-850-1-closed", "position": [0, 9, 24], "look_at": [0, 7, 0], "fov": 60, "settle_frames": 10 },
+    { "name": "task-850-2-petals-off", "spawn_scene": "res://enemies/boss/boss_core_hall_proof_1.tscn",
+      "spawn_position": [400, 0, 0], "focus_offset": [0.0, 10.0, 24.0], "focus_look_at_offset": [0.0, 8.0, 0.0], "fov": 60, "settle_frames": 90 },
+    { "name": "task-850-3-iris-open", "spawn_scene": "res://enemies/boss/boss_core_hall_proof_2.tscn",
+      "spawn_position": [800, 0, 0], "focus_offset": [0.0, 8.0, 14.0], "focus_look_at_offset": [0.0, 7.0, 0.0], "fov": 60, "settle_frames": 90 }
+  ]
+}

@@ -78,8 +78,9 @@ func test_earned_line_once_then_already_earned_and_skip_shows_all() -> void:
 		fail("first clear should show the earned line, got '%s'" % point.text)
 	if marks.visible_ratio >= 1.0:
 		fail("the strip should animate in, not start complete")
-	var menu := screen.get_node("%MainMenuButton") as Button
-	if menu.disabled or not menu.has_focus():
+	# the first usable button has focus (Next Level once level 2 exists, #671), not always Main Menu
+	var focused := screen.get_viewport().gui_get_focus_owner() as Button
+	if focused == null or focused.disabled or not screen.is_ancestor_of(focused):
 		fail("buttons must work from the first frame")
 	var confirm := InputEventAction.new()
 	confirm.action = &"ui_accept"

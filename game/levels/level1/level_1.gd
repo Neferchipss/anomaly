@@ -23,6 +23,9 @@ const STRIP: Dictionary = {
 	&"Ridge": ["Geometry/VistaBackdrop/WreckSilhouette"],
 }
 
+## The Ledger reads this when a prop under this node reports Salvage.
+var level_id: StringName = &"level_1"
+
 @export var ambience_path: NodePath = NodePath("TraversalAmbience")
 ## The one wreck kept (the Windmill Basin's). The ambience groans come from it.
 @export var wreck_path: NodePath = NodePath("A2WindmillBasin/Geometry/WreckLandmark")

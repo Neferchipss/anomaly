@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="6_ammo_rifle"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="8_hud"]
+[ext_resource type="PackedScene" path="res://systems/breakable/cover_crate.tscn" id="9_cover"]
 
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic_shader"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="prop_script"]
@@ -693,17 +694,23 @@ use_collision = true
 size = Vector3(1.8, 0.15, 2.8)
 material = SubResource("pier_cap_mat")
 
-[node name="BaffleLow_West" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0.55, -0.4)
-use_collision = true
-size = Vector3(0.9, 1.1, 2.6)
-material = SubResource("pier_cap_mat")
+[node name="CoverCrates" type="Node3D" parent="Geometry"]
 
-[node name="BaffleLow_East" type="CSGBox3D" parent="Geometry/SpillwayPiers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.55, -0.4)
-use_collision = true
-size = Vector3(0.9, 1.1, 2.6)
-material = SubResource("pier_cap_mat")
+[node name="West1" parent="Geometry/CoverCrates" instance=ExtResource("9_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, -0.95)
+arena_id = &"l1_a1_dry_cistern"
+
+[node name="West2" parent="Geometry/CoverCrates" instance=ExtResource("9_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, 0.15)
+arena_id = &"l1_a1_dry_cistern"
+
+[node name="East1" parent="Geometry/CoverCrates" instance=ExtResource("9_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, -0.95)
+arena_id = &"l1_a1_dry_cistern"
+
+[node name="East2" parent="Geometry/CoverCrates" instance=ExtResource("9_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, 0.15)
+arena_id = &"l1_a1_dry_cistern"
 
 [node name="WreckLandmark" type="Node3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -130)
@@ -994,16 +1001,6 @@ glb_path = "res://art/env/level1/cover_pier_housing.glb"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 3.6)
 script = ExtResource("prop_script")
 glb_path = "res://art/env/level1/cover_pier_masonry.glb"
-
-[node name="Cover_TroughW" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0, -0.4)
-script = ExtResource("prop_script")
-glb_path = "res://art/env/level1/cover_trough.glb"
-
-[node name="Cover_TroughE" type="Node3D" parent="Dressing"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.2, 0, -0.4)
-script = ExtResource("prop_script")
-glb_path = "res://art/env/level1/cover_trough.glb"
 
 [node name="LedgeW0" type="Node3D" parent="Dressing"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 4.9, -11.6)
