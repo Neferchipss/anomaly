@@ -9,7 +9,7 @@ const SKIP_DIRS: Array[String] = ["proof", "dev"]
 ## Scenes that cannot be instantiated alone: path -> one-line reason.
 const SKIP: Dictionary = {
 	"res://levels/level5/l5_phase_proof.tscn":
-		"screenshot driver, not shipped; run alone it segfaults Godot at exit (see #694)",
+		"screenshot driver, not shipped; run alone it segfaults Godot at exit (#807)",
 }
 ## Engine messages caused by running headless, not by the scene.
 const IGNORED_ERRORS: Array[String] = [
