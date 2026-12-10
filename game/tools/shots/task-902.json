@@ -1,0 +1,10 @@
+{
+  "scene": "res://levels/level3/level_3.tscn",
+  "output_dir": "res://proof_out",
+  "settle_frames": 30,
+  "shots": [
+    { "name": "task-902-yard", "position": [-6.5, 1.7, -1.5], "look_at": [-12.2, 0.4, -7.5], "fov": 60 },
+    { "name": "task-902-breach", "position": [10.0, -4.0, -372.0], "look_at": [12.6, -5.3, -358.5], "fov": 60 },
+    { "name": "task-902-plaza", "position": [4.0, -2.2, -541.0], "look_at": [-17.0, -5.3, -527.6], "fov": 75 }
+  ]
+}
