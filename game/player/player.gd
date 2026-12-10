@@ -21,6 +21,8 @@ var _launch_airborne: bool = false
 var _cause: StringName = &"ground"
 var _air_time_s: float = 0.0
 var _ground_excess_rate: float = 0.0
+## Feet height at the last physics tick on a floor; NAN until first known. Falling `player_fall_death_depth_m` below it kills.
+var _last_floor_y: float = NAN
 
 @onready var _camera: Camera3D = %Camera
 
@@ -32,6 +34,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Events.grapple_started.connect(_on_grapple_started)
 	Events.player_respawned.connect(_clear_air)
+	Events.player_respawned.connect(func() -> void: _last_floor_y = global_position.y)
 
 
 func _on_grapple_started(_point: Node3D) -> void:
@@ -78,7 +81,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# screen_relative: unscaled pixels, so sensitivity doesn't change with the window size
 		var motion: Vector2 = (event as InputEventMouseMotion).screen_relative
-		look(Vector2(motion.x, -motion.y) * Tune.data.player_mouse_sensitivity_deg)
+		mouse_look(motion)
 	elif event is InputEventMouseButton and event.is_pressed():
 		# web builds only capture on a click
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -130,6 +133,19 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor() and not is_on_ceiling():
 		velocity.y -= half_fall
 	_track_air(delta, left_ground_now)
+	_check_fall_death()
+
+
+## Dies through the normal path once the feet are `player_fall_death_depth_m` below the last floor stood on.
+func _check_fall_death() -> void:
+	if is_on_floor() or is_nan(_last_floor_y):
+		_last_floor_y = global_position.y
+		return
+	var health: Node = get_node_or_null(^"Health")
+	if health == null or health.is_dead:
+		return
+	if _last_floor_y - global_position.y > Tune.data.player_fall_death_depth_m:
+		health.apply_damage(health.health, null)
 
 
 ## Contract `player-motion`: sets player velocity directly; pointing upward lifts off the floor this frame.
@@ -154,6 +170,12 @@ func add_satchels(amount: int) -> int:
 	if satchel != null and satchel.has_method(&"add_satchels"):
 		return int(satchel.call(&"add_satchels", amount))
 	return 0
+
+
+## Mouse motion in pixels turns the view; Invert Y flips the pitch.
+func mouse_look(motion: Vector2) -> void:
+	var pitch: float = motion.y if Tune.data.look_invert_y else -motion.y
+	look(Vector2(motion.x, pitch) * Tune.data.player_mouse_sensitivity_deg)
 
 
 ## Turns by `degrees` (x: right, y: up). Yaw turns the body, pitch only the camera.

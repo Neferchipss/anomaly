@@ -45,6 +45,7 @@ func _ready() -> void:
 		var cable := get_node("Cable%d" % i) as BossCable
 		cable.part_id = StringName("anchor_%d" % i)
 		cable.cut.connect(_on_cable_cut.bind(i))
+		cable.set_core_point(to_global(Vector3(0.0, 3.0, 0.0)))
 		cables.append(cable)
 	core = get_node("Core") as BossCore
 	core.valve_destroyed.connect(_on_valve_destroyed)

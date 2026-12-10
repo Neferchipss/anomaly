@@ -1,0 +1,20 @@
+{
+  "start": "res://levels/level1/level_1.tscn",
+  "max_total_s": 120,
+  "steps": [
+    {"kind": "wait", "s": 1.0},
+    {"kind": "teleport", "pos": [0, -2.5, -150]},
+    {"kind": "wait", "s": 0.8},
+    {"kind": "mark", "label": "arena_approach"},
+    {"kind": "press", "action": "move", "dir": "forward", "hold_s": 2.5},
+    {"kind": "mark", "label": "arena_entered"},
+    {"kind": "press", "action": "mode_rifle", "hold_s": 0.05},
+    {"kind": "loop", "for_s": 60, "steps": [
+      {"kind": "press", "action": "fire", "hold_s": 0.9, "nowait": true},
+      {"kind": "look_at", "group": "enemy", "pick": "nearest", "over_s": 0.25, "track_s": 0.9},
+      {"kind": "ui_press", "button_path": "%RestartButton", "optional": true},
+      {"kind": "wait", "s": 0.1}
+    ]},
+    {"kind": "mark", "label": "after_60s"}
+  ]
+}
