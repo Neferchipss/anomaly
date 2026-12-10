@@ -5,6 +5,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 
 | Topic | Breakdown | References (games) | Used by |
 |---|---|---|---|
+| Secrets: padlock and tool pockets | [secrets](secrets.md) | Super Metroid, Hollow Knight, DOOM (2016) | #651 |
 | Ledger finds: tick, latch, stamp | [ledger-audio](ledger-audio.md) | Hollow Knight, Hades | #660 |
 | Comic-book / ink shading | [comic-shading.md](comic-shading.md) | Forgive Me Father 2, Hi-Fi RUSH, Borderlands 3, Sable, MadWorld, Guilty Gear Xrd | #10 |
 | HUD ammo / weapon panel | [hud-ammo-panel](hud-ammo-panel.md) | our slide 6 mock-up, Helldivers (counter-example) | #17 |
