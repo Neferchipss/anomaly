@@ -20,7 +20,7 @@ const LEVEL_CATALOG: Array[Dictionary] = [
 	{"name": "Abandoned Outskirts", "path": LEVEL_1_SCENE},
 	{"name": "Outpost 1", "path": "res://levels/level2/level_2.tscn"},
 	{"name": "The Street", "path": LEVEL_3_SCENE},
-	{"name": "Outpost 2", "path": ""},
+	{"name": "Outpost 2", "path": "res://levels/level4/level_4.tscn"},
 	{"name": "Inside the Factory", "path": ""},
 ]
 
