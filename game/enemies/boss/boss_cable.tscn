@@ -1,6 +1,44 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://enemies/boss/boss_cable.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/boss/boss_cable.gd" id="1_cable"]
+[ext_resource type="Script" path="res://combat/damageable.gd" id="2_dmg"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="3_hurt"]
+[ext_resource type="Script" path="res://combat/parryable_attack.gd" id="4_attack"]
+[ext_resource type="Script" path="res://enemies/base/parry_tell.gd" id="5_tell"]
+
+[sub_resource type="SphereShape3D" id="anchor_shape"]
+radius = 1.0
+
+[sub_resource type="SphereMesh" id="anchor_mesh"]
+radius = 0.8
+height = 1.6
+radial_segments = 16
+rings = 8
 
 [node name="BossCable" type="Node3D"]
-script = ExtResource("1")
+script = ExtResource("1_cable")
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("2_dmg")
+
+[node name="Anchor" type="Area3D" parent="." node_paths=PackedStringArray("damageable")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3_hurt")
+damageable = NodePath("../Damageable")
+is_weakpoint = true
+
+[node name="AnchorShape" type="CollisionShape3D" parent="Anchor"]
+shape = SubResource("anchor_shape")
+
+[node name="AnchorMesh" type="MeshInstance3D" parent="Anchor"]
+mesh = SubResource("anchor_mesh")
+
+[node name="Attack" type="Node" parent="."]
+script = ExtResource("4_attack")
+kind = 0
+
+[node name="ParryTell" type="Node3D" parent="."]
+script = ExtResource("5_tell")
+
+[node name="Segments" type="Node3D" parent="."]

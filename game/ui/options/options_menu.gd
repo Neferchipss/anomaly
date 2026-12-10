@@ -15,6 +15,10 @@ const PAPER := Color("f4ecdf")
 const TAN := Color("d2bb8d")
 const CRIMSON := Color("b8265a")
 const CRIMSON_HI := Color("d83a71")
+## How long RESET TAB stays armed after the first press.
+const RESET_ARM_SECONDS := 3.0
+const BUTTON_FONT_COLORS: Array[String] = ["font_color", "font_hover_color", "font_focus_color",
+	"font_pressed_color", "font_hover_pressed_color"]
 
 const TABS: Array[String] = ["CONTROLS", "BINDINGS", "GAMEPLAY", "VIDEO", "AUDIO"]
 ## Per tab: [key, label, kind, step]
@@ -63,7 +67,9 @@ var _controls: Dictionary = {}  # key -> HSlider or Button
 var _value_labels: Dictionary = {}  # key -> Label
 var _bind_buttons: Dictionary = {}  # "action/device" -> Button
 var _back_button: Button
-var _reset_button: Button
+var _reset_buttons: Array[Button] = []  # one per tab, in TABS order
+var _armed_reset: Button
+var _armed_left: float = 0.0
 var _prompt: Control
 var _prompt_title: Label
 var _prompt_body: Label
@@ -110,11 +116,13 @@ func close() -> void:
 	if not _root.visible:
 		return
 	cancel_rebind()
+	_disarm_reset()
 	_root.visible = false
 	closed.emit()
 
 
 func show_tab(index: int) -> void:
+	_disarm_reset()
 	_tab = wrapi(index, 0, TABS.size())
 	for i: int in range(TABS.size()):
 		_pages[i].visible = i == _tab
@@ -224,6 +232,14 @@ func _capture(event: InputEvent) -> void:
 		usable = absf((event as InputEventJoypadMotion).axis_value) > 0.6
 	if usable:
 		offer_event(event)
+
+
+func _process(delta: float) -> void:
+	if _armed_reset == null:
+		return
+	_armed_left -= delta
+	if _armed_left <= 0.0:
+		_disarm_reset()
 
 
 func _on_settings_changed(_key: StringName) -> void:
@@ -374,14 +390,11 @@ func _build() -> void:
 		else:
 			for row: Array in ROWS[tab_name]:
 				_build_row(list, row)
+		_build_reset_row(list)
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override(&"separation", 14)
 	column.add_child(footer)
-	_reset_button = _button("RESET TO DEFAULTS")
-	_reset_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_reset_button.pressed.connect(_on_reset_pressed)
-	footer.add_child(_reset_button)
 	_back_button = _button("BACK")
 	_back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_back_button.pressed.connect(close)
@@ -390,11 +403,35 @@ func _build() -> void:
 	_build_prompt()
 
 
-func _on_reset_pressed() -> void:
+func _build_reset_row(list: VBoxContainer) -> void:
+	var button := _button("RESET TAB")
+	button.pressed.connect(_on_reset_pressed.bind(button))
+	list.add_child(button)
+	_reset_buttons.append(button)
+
+
+## First press arms the row, a second press while armed resets the open tab.
+func _on_reset_pressed(button: Button) -> void:
+	if _armed_reset != button:
+		_disarm_reset()
+		_armed_reset = button
+		_armed_left = RESET_ARM_SECONDS
+		for color_name: String in BUTTON_FONT_COLORS:
+			button.add_theme_color_override(color_name, CRIMSON_HI)
+		return
+	_disarm_reset()
 	if TABS[_tab] == "BINDINGS":
 		settings.reset_bindings()
 	else:
 		settings.reset_section(TABS[_tab].to_lower())
+
+
+func _disarm_reset() -> void:
+	if _armed_reset == null:
+		return
+	for color_name: String in BUTTON_FONT_COLORS:
+		_armed_reset.remove_theme_color_override(color_name)
+	_armed_reset = null
 
 
 func _build_row(list: VBoxContainer, row: Array) -> void:
@@ -560,8 +597,7 @@ func _make_theme() -> Theme:
 			box.draw_center = false
 			box.set_expand_margin_all(3)
 		theme.set_stylebox(style_name, "Button", box)
-	for color_name: String in ["font_color", "font_hover_color", "font_focus_color",
-			"font_pressed_color", "font_hover_pressed_color"]:
+	for color_name: String in BUTTON_FONT_COLORS:
 		theme.set_color(color_name, "Button", PAPER)
 	theme.set_color("font_outline_color", "Button", INK)
 	theme.set_constant("outline_size", "Button", 5)
