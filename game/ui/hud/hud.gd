@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Combat HUD: health segments, segmented Rage bar, active Multi-F mode/ammo, satchel count,
-## grapple/Rage prompts and dot crosshair.
+## grapple/Rage prompts, mode crosshair and weapon audio.
 ## Fed only by the `Events` bus (contract `event-bus`, #5).
 
 const HealthPanelScript := preload("res://ui/hud/health_panel.gd")
@@ -30,6 +30,7 @@ var _ammo: Dictionary[StringName, Vector2i] = {}
 @onready var _satchel_counter: SatchelCounterScript = %SatchelCounter
 @onready var _grapple_prompt: GrapplePromptScript = %GrapplePrompt
 @onready var _input_device: InputDeviceScript = %InputDevice
+@onready var _tool_get_card: ToolGetCard = %ToolGetCard
 @onready var _mode_label: Label = %ModeLabel
 @onready var _mag_label: Label = %MagLabel
 @onready var _reserve_label: Label = %ReserveLabel
@@ -126,3 +127,4 @@ func _on_grapple_target_changed(point: Node3D) -> void:
 func _on_device_changed(gamepad: bool) -> void:
 	_grapple_prompt.set_gamepad(gamepad)
 	_rage_bar.set_gamepad(gamepad)
+	_tool_get_card.set_gamepad(gamepad)
