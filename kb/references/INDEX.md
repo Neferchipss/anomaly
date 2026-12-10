@@ -69,3 +69,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Furnace Exhaust Vent (L5 steam hazard) | [furnace-vent](furnace-vent.md) | Gamedeveloper telegraphing, ULTRAKILL, DOOM Eternal hazards | #447 |
 | Skill tree sounds (buy clunk, refund ratchet, point-earned chime, deny knock) | [skill-tree-audio](skill-tree-audio.md) | Hades Mirror, Borderlands 2, Dead Cells forge, Sekiro | #525 (`SkillSfx`) |
 | Skill tree screen (columns, fork pairs, locked reasons) | [skill-tree-screen](skill-tree-screen.md) | Hades Mirror, Ultrakill shop, Sekiro | #527 |
+| Bad Ideas menu (cheat/modifier toggles) | [bad-ideas-menu](bad-ideas-menu.md) | Celeste Assist Mode, Hades Pact of Punishment | #658 |
