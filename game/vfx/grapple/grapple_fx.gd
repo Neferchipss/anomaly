@@ -68,7 +68,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_disconnect_events()
 	_stop_all_audio()
-	_restore_camera(_bound_camera)
+	_restore_camera(_bound_camera if is_instance_valid(_bound_camera) else null)
 	_bound_camera = null
 
 
@@ -273,7 +273,8 @@ func _resolve_camera() -> Camera3D:
 func _sync_bound_camera() -> Camera3D:
 	var resolved: Camera3D = _resolve_camera()
 	if resolved != _bound_camera:
-		_restore_camera(_bound_camera)
+		# The bound camera may belong to a level that was just freed (this node can outlive levels).
+		_restore_camera(_bound_camera if is_instance_valid(_bound_camera) else null)
 		_bound_camera = resolved
 		_applied_fov_offset_deg = 0.0
 		_last_written_camera_fov = -1.0
