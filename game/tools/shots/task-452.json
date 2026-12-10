@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level5/l5_a1_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-452-overview", "position": [0.0, 50.0, 8.0], "look_at": [0.0, 0.0, -2.0], "fov": 62, "settle_frames": 40},
+    {"name": "task-452-upper-ring-vents", "position": [1.8, 10.5, 8.0], "look_at": [0.0, 2.0, -11.0], "fov": 84, "settle_frames": 40},
+    {"name": "task-452-ring-to-ledge", "position": [-19.0, 7.6, 14.0], "look_at": [8.0, 4.0, -4.0], "fov": 80, "settle_frames": 30}
+  ]
+}

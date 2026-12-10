@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level4/l4_a1_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-449-overview", "position": [0, 52, 6], "look_at": [0, 0, 0], "fov": 50 },
+    { "name": "task-449-entry-bridge-herald", "position": [0, 1.75, 12.0], "look_at": [0, 7.0, 0], "fov": 78 },
+    { "name": "task-449-side", "position": [-14.5, 5.0, 12.5], "look_at": [0.5, 4.5, 0], "fov": 70 }
+  ]
+}
