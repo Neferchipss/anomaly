@@ -1,0 +1,15 @@
+{
+  "scene": "res://ui/menu/main_menu.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-655-level-card",
+      "spawn_scene": "res://ui/menu/proof/state_levels.tscn",
+      "settle_frames": 20
+    }
+  ]
+}

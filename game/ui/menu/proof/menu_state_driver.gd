@@ -29,6 +29,19 @@ func _apply_panel() -> void:
 			cfg.set_value("level_1", "best_time", 161.4)
 			cfg.save(PROOF_SAVE)
 			menu.set("progress", Progress.new(PROOF_SAVE))
+			# Two levels at different progress: a private Ledger, never the player's save.
+			var ledger: Node = load("res://autoload/ledger.gd").new()
+			ledger.autosave = false
+			for i: int in range(10):
+				ledger.report_salvage(&"level_1", StringName("s%d" % i))
+			for i: int in range(3):
+				ledger.report_remnant(&"level_1", StringName("r%d" % i))
+			ledger.report_secret(&"level_1", &"open", false)
+			ledger.report_contraband(&"level_1", &"dump")
+			for i: int in range(4):
+				ledger.report_salvage(&"level_2", StringName("s%d" % i))
+			ledger.report_remnant(&"level_2", &"r0")
+			menu.set("ledger", ledger)
 			menu.call("open_levels")
 		_:
 			if menu.has_method("open_main"):
