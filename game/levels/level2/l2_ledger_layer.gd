@@ -49,11 +49,13 @@ func _swap_slab(host: Node, holder: Node3D, slab: CSGBox3D, path: String, arena_
 		crate.name = "Cover_%s_%d" % [slab.name, i]
 		crate.level_id = LEVEL_ID
 		crate.arena_id = arena_id
-		holder.add_child(crate)
 		var offset: float = (float(i) + 0.5) * step - length / 2.0
 		# a Breakable's origin is its bottom centre; the slab's centre is half its height up
 		var at: Vector3 = axis * offset + Vector3.DOWN * (slab.size.y / 2.0)
-		crate.global_transform = Transform3D(slab.global_basis, slab.global_transform * at)
+		# placed before it enters the tree, so the physics body never sits at the origin on its first step
+		var world := Transform3D(slab.global_basis, slab.global_transform * at)
+		crate.transform = holder.global_transform.affine_inverse() * world
+		holder.add_child(crate)
 	slab.use_collision = false
 	slab.visible = false
 	var dressing := host.get_node_or_null(NodePath(path.replace("/Geometry/", "/Dressing/"))) as Node3D
