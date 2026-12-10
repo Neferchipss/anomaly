@@ -65,7 +65,7 @@ var _joint_mat: StandardMaterial3D
 
 func _ready() -> void:
 	_joint_layer = joint_hurtbox.collision_layer
-	joint_damageable.max_health = Tune.data.boss_arm_joint_hp
+	joint_damageable.max_health = Tune.data.boss_joint_hp
 	joint_damageable.died.connect(_on_joint_died)
 	jab_attack.damage = Tune.data.boss_arm_jab_damage
 	jab_attack.attacker = self
@@ -155,9 +155,9 @@ func is_parryable(kind: StringName) -> bool:
 
 func tell_seconds(kind: StringName) -> float:
 	match kind:
-		&"slam": return Tune.data.boss_arm_slam_tell_s
-		&"sweep": return Tune.data.boss_arm_sweep_tell_s
-		&"jab": return Tune.data.boss_arm_jab_tell_s
+		&"slam": return Tune.data.boss_slam_tell_s
+		&"sweep": return Tune.data.boss_sweep_tell_s
+		&"jab": return Tune.data.boss_jab_tell_s
 	return 0.0
 
 

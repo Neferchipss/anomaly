@@ -216,8 +216,8 @@ func test_joint_death_emits_destroyed_once_and_arm_goes_still() -> void:
 	var count: Array[int] = [0]
 	arm.destroyed.connect(func() -> void: count[0] += 1)
 	var hp: float = arm.joint_damageable.health
-	if absf(hp - Tune.data.boss_arm_joint_hp) > 0.01:
-		fail("joint HP %.1f is not Tune boss_arm_joint_hp" % hp)
+	if absf(hp - Tune.data.boss_joint_hp) > 0.01:
+		fail("joint HP %.1f is not Tune boss_joint_hp" % hp)
 	arm.joint_damageable.apply_damage(hp * 0.5, null, false)
 	if count[0] != 0:
 		fail("destroyed emitted before the joint died")
