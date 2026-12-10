@@ -160,6 +160,10 @@ func test_herald_cables_three_claws_below() -> void:
 			if dmg != null:
 				dmg.call(&"apply_damage", 5000.0, player, false)
 		await _ticks(tree, 6)
+	var guard_ticks: int = 0
+	while int(arena.call("get_pending_spawn_count")) > 0 and guard_ticks < 300:  # chute tells + stagger (#753)
+		guard_ticks += 1
+		await _ticks(tree, 1)
 	var herald: Herald = null
 	for e: Node in _living(enemies):
 		if e is Herald:
