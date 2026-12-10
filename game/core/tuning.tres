@@ -466,3 +466,7 @@ skill_deadeye_streak_needed = 3
 skill_deadeye_pierce_count = 3
 skill_domino_radius_m = 3.0
 skill_domino_stagger_s = 0.6
+skill_comet_radius_m = 4.0
+skill_comet_knockdown_s = 0.8
+skill_comet_cooldown_s = 4.0
+skill_hawk_volley_range_m = 9.5
