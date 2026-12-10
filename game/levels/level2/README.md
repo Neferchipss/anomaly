@@ -81,12 +81,12 @@ Open-sky salvage yard, 40 x 36 m footprint (38 x 34 m playable), ~12 m vertical 
 | Wave | Enemies | Pressure from |
 |---|---|---|
 | 1 | 5 `JackalClaw` | W/E wall chutes and the north-west chute: a pincer on the yard floor |
-| 2 | 2 `JackalPouncer` + 4 `JackalClaw` | Pouncers crouch on the NE and SW berm tops and leap across the yard; Claws pin the player on the floor |
-| 3 | 3 `JackalPouncer` + 4 `JackalClaw` | Third Pouncer on the NW berm; the jib hooks are the way off the floor |
+| 2 | 2 `JackalPouncer` + 4 `JackalClaw` + 1 `ScrapKite` | Pouncers crouch on the NE and SW berm tops and leap across the yard; Claws pin the player on the floor; the **Kite debuts** here, circling from `KiteOrbit1` (#751) |
+| 3 | 3 `JackalPouncer` + 4 `JackalClaw` + 2 `ScrapKite` | Third Pouncer on the NW berm; Kites from `KiteOrbit1` and `KiteOrbit2`; the jib hooks are the way off the floor |
 
 **Routes.** 6 `GrapplePoint`s: three on the jib tips (`(-9.5, 10.6, -5.5)`, `(9.5, 10.6, -5.5)`, `(0, 10.6, 11)`, 19 m apart), two on berms, and the exit hook on the high gate (`enabled = false` until the arena is cleared). Eight ramps climb the berms; the jib landing deck is reached by grapple. Floor loop is a figure-8 around the derrick base and the two scrap stacks. Every pocket has at least two exits; no dead ends. Cover is only 1.1 m (low covers) or 2.2 m (stacks, derrick base), freestanding and open-backed.
 
-**Kites (later task).** `KiteOrbit1` `(-8.5, 9, 8)` and `KiteOrbit2` `(8.5, 9, 0)` are 9 m up over open ground the jibs overlook; the waves carry no Kites yet.
+**Kites (#751).** `KiteOrbit1` `(-8.5, 9, 8)` and `KiteOrbit2` `(8.5, 9, 0)` are 9 m up over open ground the jibs overlook. Wave 2 spawns 1 Kite at `KiteOrbit1`, Wave 3 spawns 2 (`KiteOrbit1`, `KiteOrbit2`): the Kite debuts here, as DESIGN says. The wave files name them `../KiteOrbit1` because the Arena resolves marker paths relative to itself.
 
 **Pickups.** Health on the outer rim (SW and NE corners) and on the jib landing deck; rifle ammo on the NW and SE berms.
 

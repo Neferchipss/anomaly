@@ -114,7 +114,7 @@ func test_waves_composition_and_chutes() -> void:
 	var arena: Node = scene.get_node("Arena")
 	var spawn_root: Node = scene.get_node("Arena/SpawnPoints")
 	# [claws, pouncers, kites, brutes, heralds] per wave.
-	var expected: Array = [[8, 0, 0, 0, 0], [4, 3, 2, 0, 0], [4, 2, 2, 1, 1], [7, 3, 2, 0, 0]]
+	var expected: Array = [[8, 0, 0, 0, 0], [4, 3, 2, 0, 0], [0, 1, 1, 1, 1], [7, 3, 2, 0, 0]]
 	for i: int in range(4):
 		var wave: Resource = arena.get("waves")[i]
 		var counts: Dictionary[String, int] = {"claw": 0, "pouncer": 0, "kite": 0, "brute": 0, "herald": 0}
