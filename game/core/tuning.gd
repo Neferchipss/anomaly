@@ -773,6 +773,8 @@ extends Resource
 @export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
 
 @export_group("Satchel")
+## A parry kill drops a satchel at most once per this many seconds (DESIGN.md → Parry).
+@export_range(0.0, 120.0, 0.5) var satchel_parry_drop_cooldown_s: float = 15.0
 ## Maximum satchels the player can carry (DESIGN.md, D-002).
 @export_range(1, 20, 1) var satchel_max: int = 3
 ## Satchels carried at the start of a level (DESIGN.md, D-002).

@@ -108,6 +108,14 @@ func _fly_back(delta: float) -> void:
 func _hit_shooter(weakpoint: Node3D) -> void:
 	var amount: float = Tune.data.parry_reflect_damage
 	var source: Node = _holder if is_instance_valid(_holder) else null
+	# `SatchelDrops` reads this while the kill is announced
+	_shooter.set_meta(AttackScript.REFLECTED_HIT_META, true)
+	_deal_reflect(weakpoint, amount, source)
+	if is_instance_valid(_shooter):
+		_shooter.remove_meta(AttackScript.REFLECTED_HIT_META)
+
+
+func _deal_reflect(weakpoint: Node3D, amount: float, source: Node) -> void:
 	if weakpoint != null:
 		weakpoint.call(&"hit", amount, source)
 		return
