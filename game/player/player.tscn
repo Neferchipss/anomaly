@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://player/tool_unlocks.gd" id="14_tools"]
 [ext_resource type="Script" path="res://pickups/ammo_drops.gd" id="15_ammodrops"]
 [ext_resource type="PackedScene" path="res://audio/player/player_movement_audio.tscn" id="16_moveaudio"]
+[ext_resource type="PackedScene" path="res://vfx/impact_feel/camera_feel.tscn" id="17_camerafeel"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -35,6 +36,8 @@ shape = SubResource("capsule")
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 current = true
+
+[node name="CameraFeel" parent="Camera" instance=ExtResource("17_camerafeel")]
 
 [node name="MultiF" parent="Camera" instance=ExtResource("2_gun")]
 

@@ -341,18 +341,18 @@ func _request_hitstop(base_duration_s: float) -> void:
 	if _hitstop_cooldown_remaining_s > 0.0:
 		return
 
-	_pre_hitstop_time_scale = Engine.time_scale if Engine.time_scale > 0.0 else 1.0
+	_pre_hitstop_time_scale = Hurtbox.base_time_scale() if Hurtbox.base_time_scale() > 0.0 else 1.0
 	is_hitstop_active = true
 	hitstop_remaining_s = duration_s
 	_hitstop_cooldown_remaining_s = tune.hitstop_cooldown_s
-	Engine.time_scale = clampf(tune.hitstop_time_scale, 0.01, 1.0)
+	Hurtbox.begin_slow(clampf(tune.hitstop_time_scale, 0.01, 1.0))
 	hitstop_trigger_count += 1
 
 
 func _end_hitstop() -> void:
 	if not is_hitstop_active:
 		return
-	Engine.time_scale = _pre_hitstop_time_scale if _pre_hitstop_time_scale > 0.0 else 1.0
+	Hurtbox.end_slow()
 	is_hitstop_active = false
 	hitstop_remaining_s = 0.0
 
