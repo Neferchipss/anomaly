@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="Script" path="res://ui/hud/crosshair.gd" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/boss_pips.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://ui/story/story_captions.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://ui/hud/speedrun_timer.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 26.0
@@ -205,3 +206,5 @@ label_settings = SubResource("reserve")
 [node name="DamageNumbers" parent="." instance=ExtResource("9")]
 
 [node name="StoryCaptions" parent="." instance=ExtResource("12")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("13")]

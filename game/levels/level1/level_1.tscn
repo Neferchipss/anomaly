@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/level_1.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="15_claw_audio"]
 [ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="16_pouncer_audio"]
+[ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(6, 4, 2)
@@ -54,6 +55,8 @@ play_ambience_layer = false
 [node name="JackalClawAudio" parent="." instance=ExtResource("15_claw_audio")]
 
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("16_pouncer_audio")]
+
+[node name="LandingDust" parent="." instance=ExtResource("99_landing_dust")]
 
 [node name="Player" parent="." instance=ExtResource("9_player")]
 
