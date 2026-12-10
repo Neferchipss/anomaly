@@ -4,9 +4,19 @@ extends Node3D
 
 const LEVEL := preload("res://levels/level4/level_4.tscn")
 const LINE_Y := 40.0
+## The route is only drawn for a camera higher than this (the overview).
+const ROUTE_VISIBLE_ABOVE_Y := 100.0
+
+var _route := Node3D.new()
+
+
+func _process(_delta: float) -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	_route.visible = cam != null and cam.global_position.y > ROUTE_VISIBLE_ABOVE_Y
 
 
 func _ready() -> void:
+	add_child(_route)
 	var level: Node3D = LEVEL.instantiate()
 	add_child(level)
 	for hidden: String in ["HUD", "DeathScreen", "LevelClearScreen"]:
@@ -40,9 +50,9 @@ func _ready() -> void:
 		segment.mesh = box
 		segment.material_override = material
 		segment.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(segment)
+		_route.add_child(segment)
 		segment.look_at_from_position((from + to) * 0.5, to, Vector3.UP)
-	_add_label("1 TRENCH (spawn)", points[0])
+	_add_label("1 TRENCH (spawn)", points[0] + Vector3(0, 0, -40))
 	_add_label("2 RAMPART", a1.global_position)
 	_add_label("3 GALLERY", (level.get_node("C4BArmoryGallery") as Node3D).to_global(Vector3(0, 0, -100)))
 	_add_label("4 KILLING YARD", a2.global_position)
@@ -65,4 +75,4 @@ func _add_label(text: String, at: Vector3) -> void:
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.position = Vector3(at.x + 24.0, LINE_Y + 2.0, at.z)
-	add_child(label)
+	_route.add_child(label)
