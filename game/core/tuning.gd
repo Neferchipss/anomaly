@@ -617,6 +617,12 @@ extends Resource
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its rounds/pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
+## Second Round (D-005): damage of the bonus Rage shot (weakpoints scale by `weakpoint_multiplier`: 100 -> 250).
+@export_range(1.0, 2000.0, 1.0) var skill_second_round_damage: float = 100.0
+## Embers (D-005): weakpoint kills inside one Rage needed ...
+@export_range(1, 20, 1) var skill_embers_kills: int = 3
+## ... for the meter to restart here instead of 0 when that Rage ends.
+@export_range(0.0, 100.0, 1.0) var skill_embers_restart: float = 30.0
 ## Stagger duration (seconds) applied to any enemy hit by a Rage shot.
 @export_range(0.0, 10.0, 0.05) var rage_shot_stagger_s: float = 1.0
 ## Maximum distinct enemies pierced along one line by the Pistol Rage shot (200 each, 500 on weakpoint).
@@ -1002,3 +1008,23 @@ extends Resource
 @export_range(4, 200, 1) var bad_idea_pinata_chips: int = 40
 ## Ink Only: grey value where paper turns to ink (higher = more black).
 @export_range(0.1, 0.9, 0.01) var bad_idea_ink_threshold: float = 0.46
+@export_group("Fun layer", "fun_layer_")
+## Distance (m) from the player inside which an unfound Remnant pulses (#653).
+@export_range(1.0, 30.0, 0.5) var fun_layer_remnant_pulse_range_m: float = 6.0
+## Remnant pulses per second.
+@export_range(0.1, 5.0, 0.1) var fun_layer_remnant_pulse_hz: float = 0.9
+## Extra size of a Remnant at the top of its pulse (fraction).
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_pulse_scale: float = 0.18
+## Strength of the bone-white glow at the top of the pulse.
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_pulse_glow: float = 0.18
+## How see-through an already found Remnant is (0 solid, 1 invisible).
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_ghost_transparency: float = 0.82
+## Skill tree, Marksman forks (#530, D-005 proposal A §3).
+## Deadeye: pistol weakpoint hits in a row that load the piercing shot.
+@export_range(1, 10, 1) var skill_deadeye_streak_needed: int = 3
+## Deadeye: enemies the loaded shot pierces (at normal damage).
+@export_range(1, 16, 1) var skill_deadeye_pierce_count: int = 3
+## Domino: radius (m) around a fodder weakpoint kill in which other fodder are staggered.
+@export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
+## Domino: stagger time (s) given to those fodder.
+@export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6

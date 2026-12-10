@@ -1,0 +1,128 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_wood_dark.tres" id="m1"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_paint_light.tres" id="m2"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_ink.tres" id="m3"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_tin.tres" id="m4"]
+[ext_resource type="Script" path="res://art/props/signs/sign_text.gd" id="txt"]
+
+[sub_resource type="BoxMesh" id="s0"]
+material = ExtResource("m1")
+size = Vector3(2.000, 0.120, 0.300)
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("m2")
+size = Vector3(0.700, 0.550, 0.040)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("m3")
+size = Vector3(0.500, 0.060, 0.020)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("m4")
+size = Vector3(0.700, 0.550, 0.040)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("m3")
+size = Vector3(0.500, 0.060, 0.020)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("m2")
+size = Vector3(0.700, 0.550, 0.040)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("m3")
+size = Vector3(0.500, 0.060, 0.020)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("m4")
+size = Vector3(0.700, 0.550, 0.040)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = ExtResource("m3")
+size = Vector3(0.500, 0.060, 0.020)
+
+[sub_resource type="BoxMesh" id="s9"]
+material = ExtResource("m2")
+size = Vector3(0.700, 0.550, 0.040)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("m3")
+size = Vector3(0.500, 0.060, 0.020)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = ExtResource("m2")
+size = Vector3(1.400, 0.500, 0.050)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = ExtResource("m1")
+size = Vector3(0.100, 0.900, 0.100)
+
+[node name="Sign05" type="Node3D"]
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.060, 0.000)
+mesh = SubResource("s0")
+
+[node name="Plate0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9903, -0.1392, -0.0000, 0.1392, 0.9903, 0.0000, 0.0000, -0.0000, 1.0000, -0.700, 0.550, 0.100)
+mesh = SubResource("s1")
+
+[node name="Mark0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9903, -0.1392, -0.0000, 0.1392, 0.9903, 0.0000, 0.0000, -0.0000, 1.0000, -0.700, 0.550, 0.140)
+mesh = SubResource("s2")
+
+[node name="Plate1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9962, 0.0872, 0.0000, -0.0872, 0.9962, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.620, 0.110)
+mesh = SubResource("s3")
+
+[node name="Mark1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9962, 0.0872, 0.0000, -0.0872, 0.9962, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.620, 0.150)
+mesh = SubResource("s4")
+
+[node name="Plate2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9986, -0.0523, -0.0000, 0.0523, 0.9986, 0.0000, 0.0000, -0.0000, 1.0000, 0.700, 0.500, 0.120)
+mesh = SubResource("s5")
+
+[node name="Mark2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9986, -0.0523, -0.0000, 0.0523, 0.9986, 0.0000, 0.0000, -0.0000, 1.0000, 0.700, 0.500, 0.160)
+mesh = SubResource("s6")
+
+[node name="Plate3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9848, 0.1736, 0.0000, -0.1736, 0.9848, 0.0000, 0.0000, -0.0000, 1.0000, -0.350, 1.200, 0.130)
+mesh = SubResource("s7")
+
+[node name="Mark3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9848, 0.1736, 0.0000, -0.1736, 0.9848, 0.0000, 0.0000, -0.0000, 1.0000, -0.350, 1.200, 0.170)
+mesh = SubResource("s8")
+
+[node name="Plate4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9781, -0.2079, -0.0000, 0.2079, 0.9781, 0.0000, 0.0000, -0.0000, 1.0000, 0.350, 1.150, 0.140)
+mesh = SubResource("s9")
+
+[node name="Mark4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9781, -0.2079, -0.0000, 0.2079, 0.9781, 0.0000, 0.0000, -0.0000, 1.0000, 0.350, 1.150, 0.180)
+mesh = SubResource("s10")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 1.850, 0.080)
+mesh = SubResource("s11")
+
+[node name="TopPost" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 1.500, 0.000)
+mesh = SubResource("s12")
+
+[node name="Text" type="Label3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 1.850, 0.110)
+pixel_size = 0.0025
+modulate = Color(0.078, 0.063, 0.071, 1)
+outline_modulate = Color(0.910, 0.863, 0.753, 1)
+outline_size = 0
+shaded = false
+font_size = 72
+autowrap_mode = 3
+width = 540.0
+horizontal_alignment = 1
+line_spacing = -6.0
+script = ExtResource("txt")
+text_key = "sign_05"
