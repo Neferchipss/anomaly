@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/l1_a2_windmill_basin.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="23_cistern"]
 
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="22_chevron"]
+[ext_resource type="PackedScene" path="res://systems/breakable/cover_crate.tscn" id="cover_crate_628"]
 [sub_resource type="ShaderMaterial" id="sand_floor_mat"]
 shader = ExtResource("20_surface")
 shader_parameter/surface_kind = 0
@@ -1141,3 +1142,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.05, -17.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 19.6)
 
 [node name="HUD" parent="." instance=ExtResource("11_hud")]
+
+[node name="CoverCrates" type="Node3D" parent="."]
+
+[node name="CoverCrate_1" parent="CoverCrates" instance=ExtResource("cover_crate_628")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.5, -1.5)
+arena_id = &"l1_a2_windmill_basin"
+
+[node name="CoverCrate_2" parent="CoverCrates" instance=ExtResource("cover_crate_628")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.5, 1.5)
+arena_id = &"l1_a2_windmill_basin"
