@@ -617,6 +617,12 @@ extends Resource
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its rounds/pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
+## Second Round (D-005): damage of the bonus Rage shot (weakpoints scale by `weakpoint_multiplier`: 100 -> 250).
+@export_range(1.0, 2000.0, 1.0) var skill_second_round_damage: float = 100.0
+## Embers (D-005): weakpoint kills inside one Rage needed ...
+@export_range(1, 20, 1) var skill_embers_kills: int = 3
+## ... for the meter to restart here instead of 0 when that Rage ends.
+@export_range(0.0, 100.0, 1.0) var skill_embers_restart: float = 30.0
 ## Stagger duration (seconds) applied to any enemy hit by a Rage shot.
 @export_range(0.0, 10.0, 0.05) var rage_shot_stagger_s: float = 1.0
 ## Maximum distinct enemies pierced along one line by the Pistol Rage shot (200 each, 500 on weakpoint).
@@ -642,6 +648,14 @@ extends Resource
 @export_range(0.0, 10.0, 0.1) var rage_burst_stagger_s: float = 1.5
 ## `force` of the `Events.explosion` the Burst emits.
 @export_range(0.0, 100.0, 0.5) var rage_burst_knockback_mps: float = 18.0
+## D-005 Slow Burn: replaces `rage_drain_delay_s`.
+@export_range(0.0, 60.0, 0.5) var skill_slow_burn_drain_delay_s: float = 10.0
+## D-005 Riposte: replaces `rage_gain_parry`.
+@export_range(0.0, 100.0, 0.5) var skill_riposte_parry_gain: float = 12.0
+## D-005 Aftershock: replaces `rage_burst_radius_m`.
+@export_range(1.0, 50.0, 0.5) var skill_aftershock_burst_radius_m: float = 10.0
+## D-005 Aftershock: replaces `herald_burst_snap_s` for the Burst.
+@export_range(0.5, 10.0, 0.1) var skill_aftershock_cable_snap_s: float = 6.0
 
 @export_group("Grapple FX")
 ## Peak intensity (0..1.5) of comic radial speed lines while grappling, scaled by `impact_feel_intensity`.
@@ -920,11 +934,32 @@ extends Resource
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
 
-@export_group("Boss Core")
-## Each of the 3 valves, before the weakpoint multiplier is applied to hits.
-@export var boss_valve_hp: float = 400.0
-## The iris: one 500 Rage-shot weakpoint hit kills it.
-@export var boss_iris_hp: float = 500.0
+@export_group("Final boss", "boss_")
+## D-004 final boss (`BossController`, contract `boss`, #553). HP values are starting guesses for a balance pass:
+## a pistol shot is ~20 (x2.5 on a weakpoint = ~50), so a joint is ~6 hits, a valve ~8, an anchor ~5, the iris ~12 (or one Rage shot).
+## Damage window between phases (s): the stun where the next phase's weakpoints glow for free Rage.
+@export_range(1.0, 10.0, 0.1) var boss_window_s: float = 4.0
+## How long the core's iris stays open after the 4th cable is cut (s).
+@export_range(1.0, 15.0, 0.1) var boss_iris_open_s: float = 6.0
+@export_range(10.0, 5000.0, 10.0) var boss_joint_hp: float = 300.0
+@export_range(10.0, 5000.0, 10.0) var boss_valve_hp: float = 400.0
+@export_range(10.0, 5000.0, 10.0) var boss_anchor_hp: float = 250.0
+@export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 600.0
+## Height of the cable anchors at the ring girder (m); DESIGN says 16-17.
+@export_range(10.0, 22.0, 0.5) var boss_anchor_height_m: float = 16.5
+## Arm attack tells (s) from DESIGN.md: slam circle 1.2, sweep wind-up 1.0, cyan jab 0.6.
+@export_range(0.2, 3.0, 0.05) var boss_slam_tell_s: float = 1.2
+@export_range(0.2, 3.0, 0.05) var boss_sweep_tell_s: float = 1.0
+@export_range(0.2, 3.0, 0.05) var boss_jab_tell_s: float = 0.6
+## Time after the tell the arm spends striking and recovering (s) before the next arm may attack.
+@export_range(0.2, 4.0, 0.05) var boss_arm_recover_s: float = 0.8
+## Pause between one arm attack ending and the next starting (s).
+@export_range(0.0, 6.0, 0.1) var boss_arm_gap_s: float = 1.5
+## Seconds into Phase 1 after which a second arm may attack at once ("a second joins late").
+@export_range(10.0, 120.0, 1.0) var boss_second_arm_after_s: float = 50.0
+## Gap between core attacks in Phase 2 (plasma) and Phase 3 (breath, cable lash) (s).
+@export_range(1.0, 15.0, 0.1) var boss_core_attack_gap_s: float = 5.0
+@export_group("Boss Core", "boss_core_")
 ## Height of valve 0 above the plinth; valves 1 and 2 are valve_step higher.
 @export var boss_core_valve_y_m: float = 9.4
 ## Height difference between valves (valves sit 9.4 to 11 m up).

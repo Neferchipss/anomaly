@@ -24,6 +24,7 @@ func _ready() -> void:
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
 	Events.player_died.connect(cancel)
+	Events.enemy_killed.connect(_on_enemy_killed)
 
 
 func _physics_process(delta: float) -> void:
@@ -106,6 +107,12 @@ func _finish() -> void:
 	# a dash never slows a faster launch down
 	_player.launch(_direction * maxf(Tune.data.rage_dash_exit_speed_mps, _entry_speed))
 	ended.emit()
+
+
+## D-005 Blood Rush: during Rage, a weakpoint kill resets the dash cooldown.
+func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
+	if by_weakpoint and rage_active and Skills.owns(&"blood_rush"):
+		rearm()
 
 
 func _on_rage_activated() -> void:
