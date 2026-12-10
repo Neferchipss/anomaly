@@ -60,6 +60,8 @@ Tests that need a scene tree (physics, navigation, timers) instantiate the scene
 godot --headless --path game --script res://tests/run_all.gd
 ```
 Or via the agent tool: `node scripts/agent-tools.mjs test`.
+
+**Workers don't run the whole suite locally** (2026-12-11): run `node scripts/agent-tools.mjs test --changed`, which picks the tests related to the branch's diff vs `origin/main` (changed/added `test_*.gd`, and tests whose file name holds a changed file's name or folder, or whose text holds its `res://` path or `class_name`) and prints why it chose each. Add `--only test_a.gd,test_b*.gd` for tests the task names (agy: `.swarm/test-only.txt`). Both set `TEST_ONLY` (comma-separated names or globs) for `run_all.gd`; by hand: `TEST_ONLY=test_boot.gd godot --headless --path game --script res://tests/run_all.gd`. CI runs the whole suite in 4 shards on every PR; a CI failure on your PR is yours to fix.
 Exit code 0 = all passed. On Windows, also read the last line (`N/N passed`), since headless exit codes there can be unreliable.
 
 ## Verified behaviour (Godot 4.6.2)
