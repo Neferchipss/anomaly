@@ -51,6 +51,7 @@ var _t: float = 0.0
 var _tell_s: float = 0.0
 var _strike_s: float = 0.0
 var _resolved: bool = false
+var _driven: bool = false
 var _expose_left: float = 0.0
 var _slam_point := Vector3.ZERO
 var _sweep_dir := Vector3.FORWARD
@@ -104,9 +105,11 @@ func is_attacking() -> bool:
 	return is_busy()
 
 
-## The arm advances itself in `_physics_process`; kept so the controller can drive it either way.
-func advance(_delta: float) -> void:
-	pass
+## The controller steps the arm with this; once it does, the arm stops stepping itself in
+## `_physics_process` so time is never counted twice.
+func advance(delta: float) -> void:
+	_driven = true
+	_step(delta)
 
 
 ## Shows or hides the joint's hit area (the controller opens it only while it wants it shootable).
@@ -126,6 +129,12 @@ func retire() -> void:
 	_tear_t = Tune.data.boss_arm_tear_fall_s
 	_tick_tear(0.0)
 	joint_hurtbox.set_deferred(&"collision_layer", 0)
+
+
+## Test helper: a lethal hit on the joint through the damage contract.
+func kill_weakpoint() -> void:
+	if state != State.DEAD:
+		joint_damageable.apply_damage(1.0e6, null, true)
 
 
 func is_busy() -> bool:
@@ -192,6 +201,11 @@ func attack(kind: StringName) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if not _driven:
+		_step(delta)
+
+
+func _step(delta: float) -> void:
 	_tick_exposure(delta)
 	match state:
 		State.TELL:
