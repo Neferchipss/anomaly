@@ -184,6 +184,12 @@ func _emit_points() -> void:
 	Events.skill_points_changed.emit(points_earned(), points_free())
 
 
+## Opens the tree again. The main menu calls it: this autoload outlives a locked arena fight
+## when the player leaves through the death screen.
+func reopen() -> void:
+	_set_open(true)
+
+
 func _set_open(value: bool) -> void:
 	if _open == value:
 		return

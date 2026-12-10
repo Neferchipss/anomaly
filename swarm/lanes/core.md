@@ -41,6 +41,8 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 - `input-actions`: 22 actions in `game/project.godot` (`move_*`, `look_*`, `jump`, `fire`, `reload`, `mode_*`, `parry`, `grapple`, `satchel`, `rage`, `dash`, `pause`).
 
 ## Gotchas
+- `game/tests/test_level_wiring.gd` checks every `level_N.tscn` and `lN_aK_*` / boss scene for the player, HUD, screens, pause, music, combat audio and VFX. A new global part goes in its `REQUIRED`; an unmerged one in `KNOWN_PENDING` with the open issue and a file that issue's fix adds (the exception ends when that file exists).
+- The full suite no longer finishes inside the 480 s limit of `agent-tools.mjs test` on NEFER's laptop (2026-12-10); CI runs it in 4 shards. To run one test locally, call it from a proof scene and `capture` it (`game/tools/proof/wiring_proof.tscn`).
 - `Skills` (`game/autoload/skills.gd`, data in `game/core/skill_tree.gd`) saves to `user://skills_headless.cfg` in headless runs, deleted at start. A test that needs its own state sets `save_path` on a fresh instance before adding it to the tree. A new level arena named `l<level>_a<n>_*` pays 1 point automatically; still add it to `SkillTree.ARENA_POINTS`.
 - `export_windows.mjs` (its import step) rewrites many tracked `game/art/**.import` files: `git checkout -- game/art` before committing.
 - Autoloads in `project.godot` ARE loaded on `SceneTree.root` when running `godot --headless --path game --script res://tests/run_all.gd` (verified on Godot 4.6.2).
