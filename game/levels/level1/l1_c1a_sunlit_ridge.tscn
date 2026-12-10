@@ -1859,7 +1859,6 @@ glb_path = "res://art/env/level1/dead_brush_a.glb"
 
 [node name="BreadcrumbLamps" type="Node3D" parent="."]
 script = ExtResource("breadcrumb")
-arena_ids = Array[StringName]([&"l1_a1_dry_cistern"])
 
 [node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -3.0)

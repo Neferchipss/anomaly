@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/hud/proof/enemy_counter_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 2560,
+  "height": 1440,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-689-fight-1440p", "position": [0.0, 1.7, 9.0], "look_at": [0.0, 1.5, -6.0], "fov": 90, "settle_frames": 20}
+  ]
+}

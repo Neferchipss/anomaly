@@ -44,6 +44,8 @@ let recheckModel = false;
 let MODEL = CONFIGURED, MODEL_LABEL = modelLabel(CONFIGURED), MODEL_ID = null, MODEL_SOURCE = 'configured';
 let SIGN = `— ${ME} (${MODEL_LABEL})`;
 let myTiers = tiersOf(MODEL);
+// largest task size this worker claims: agents.json → workers[].max_size, else its model's max_size ("small" = size:small only)
+const MAX_SIZE = me.max_size || roster.models?.[CONFIGURED]?.max_size || null;
 const DRY = flag('dry'), ONCE = flag('once');
 const EXIT_IDLE = flag('exit-when-idle') || Boolean(me.ballots_only); // voters stop when no ballot is left
 // a reload (see reloadIfRunnerChanged) passes the session end through SWARM_END_AT so the --hours budget carries over
@@ -58,6 +60,7 @@ const log = (...a) => console.log(`[${new Date().toLocaleTimeString()}] ${ME}:`,
 const IS_WIN = process.platform === 'win32';
 // network blips (GitHub timeouts, resets) are retried with backoff instead of ending the session
 const NETWORK_ERR = /TLS handshake timeout|i\/o timeout|timed out|ECONNRESET|connection reset|could not resolve host|unexpected EOF|HTTP 50[234]|Bad Gateway|Service Unavailable/i;
+const LOCK_ERR = /could not lock config file|Unable to create '[^']*\.lock'|index\.lock': File exists|cannot lock ref/i;
 function run(cmd, args, opts = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -65,6 +68,8 @@ function run(cmd, args, opts = {}) {
     } catch (e) {
       const msg = (e.stderr || e.message).toString().trim();
       if (attempt < 4 && NETWORK_ERR.test(msg)) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5000 * attempt); continue; }
+      // many workers share one .git: two writing its config or a ref at once collide on the lock file (#871); wait a moment and retry
+      if (attempt < 6 && LOCK_ERR.test(msg)) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500 + Math.floor(Math.random() * 1500) * attempt); continue; }
       if (opts.allowFail) return null;
       throw new Error(`${cmd} ${args.join(' ')} failed: ${msg.slice(0, 400)}`);
     }
@@ -157,12 +162,14 @@ async function chooseTask() {
   const openNums = new Set(open.map((i) => i.number));
   const ready = open.filter((i) => labelsOf(i).includes('status:ready'));
   const prefer = await preferredLanes();
-  const tools = new Set([...(machine.extra_tools || []), ...(agentCfg.capabilities || [])]);
+  const tools = new Set([...(machine.extra_tools || []), ...(agentCfg.capabilities || []), ...(me.tools || [])]); // me.tools: per-worker tools in agents.json (tool:sfx, 2026-12-10)
   const ok = (i) => {
     const deps = /depends on\s*:?\s*((?:#\d+[\s,and]*)+)/i.exec(i.body || '');
     if (deps && [...deps[1].matchAll(/#(\d+)/g)].some((m) => openNums.has(Number(m[1])))) return false;
     const need = labelsOf(i).filter((l) => l.startsWith('tool:')).map((l) => l.slice(5));
     if (need.some((t) => !tools.has(t))) return false;
+    // small-work workers (max_size "small", e.g. the Haiku tier) claim ONLY size:small tasks (speed-up 2026-12-11)
+    if (MAX_SIZE === 'small' && !labelsOf(i).includes('size:small')) return false;
     if (!myTiers.includes(tierOf(i))) return false;
     if (labelsOf(i).includes('type:council') && !councilAllowed(i, open)) return false;
     // ballots go to voter workers only (agents.json → council, NEFER 2026-12-07); voters take nothing else
@@ -174,7 +181,9 @@ async function chooseTask() {
     const L = labelsOf(i), lane = pick(i, 'lane:');
     // judgment-capable workers take judgment work first, so execution work is left for the execution-only workers
     const tj = myTiers.includes('judgment') && tierOf(i) === 'execution' ? 0.5 : 0;
-    const tier = (L.includes('priority:high') ? 0 : L.includes('resume') ? 1 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj;
+    // everyone else takes size:small work last at the same priority, so the stronger models go to the harder work
+    const ts = MAX_SIZE !== 'small' && L.includes('size:small') ? 0.25 : 0;
+    const tier = (L.includes('priority:high') ? 0 : L.includes('resume') ? 1 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj + ts;
     return [tier, i.createdAt];
   };
   const cands = ready.filter(ok).sort((a, b) => { const [ta, ca] = rank(a), [tb, cb] = rank(b); return ta - tb || ca.localeCompare(cb); });
@@ -210,6 +219,65 @@ async function claim(issue) {
   return true;
 }
 
+// ---------- freeing a task branch from a stale worktree (#676); `--check-worktree` runs the scripted check ----------
+// release / pause: abort an unfinished merge or rebase, then detach so the branch is free for the next worker.
+// `git` is (dir, args, opts) => output|null (allowFail semantics). Returns the steps it ran, in order.
+function freeBranch(git, dir) {
+  const steps = [];
+  for (const [name, args] of [['merge --abort', ['merge', '--abort']], ['rebase --abort', ['rebase', '--abort']], ['checkout --detach', ['checkout', '-q', '--detach']]]) {
+    git(dir, args, { allowFail: true });
+    steps.push(name);
+  }
+  return steps;
+}
+
+// `git worktree list --porcelain` -> [{ path, branch }] (branch null when detached)
+function parseWorktrees(porcelain) {
+  return String(porcelain || '').split(/\r?\n\r?\n/).map((blk) => {
+    const path = /^worktree (.+)$/m.exec(blk)?.[1];
+    const branch = /^branch refs\/heads\/(.+)$/m.exec(blk)?.[1] || null;
+    return path ? { path: path.trim(), branch } : null;
+  }).filter(Boolean);
+}
+
+const usedByPath = (msg) => /(?:is already used by worktree|is already checked out) at '([^']+)'/.exec(String(msg))?.[1] || null;
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+
+// pure decision for the "already used by worktree at <path>" failure:
+//   detach  = the other worktree belongs to a worker that holds no claim on this task
+//   release = it belongs to a worker that holds the task (or to no known worker): never touch it
+function otherWorktreeAction({ path, porcelain, workerIds, issueLabels, me }) {
+  const wanted = norm(path);
+  const entry = parseWorktrees(porcelain).find((w) => norm(w.path) === wanted);
+  const owner = [...workerIds].sort((a, b) => b.length - a.length).find((id) => wanted.split('/').pop() === id.toLowerCase());
+  if (!entry || !owner || owner === me) return { action: 'release', owner: owner || null, reason: 'not another known worker\'s worktree' };
+  if (issueLabels.includes(`agent:${owner}`)) return { action: 'release', owner, reason: `${owner} holds the task` };
+  return { action: 'detach', owner, path: entry.path };
+}
+
+function worktreeCheck() {
+  let bad = 0;
+  const ok = (name, cond) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}`); if (!cond) bad++; };
+  const calls = [];
+  const steps = freeBranch((dir, args) => { calls.push(`${dir}:${args.join(' ')}`); return ''; }, '/wt/a');
+  ok('release: aborts merge, aborts rebase, then detaches, in that order',
+    steps.join(',') === 'merge --abort,rebase --abort,checkout --detach' && calls[0] === '/wt/a:merge --abort' && calls[2] === '/wt/a:checkout -q --detach');
+  const porcelain = 'worktree C:/work/main\nHEAD abc\nbranch refs/heads/main\n\nworktree C:/work/swarm/nefer-claude-11\nHEAD def\nbranch refs/heads/task/482-x\n';
+  const ids = ['nefer-claude-1', 'nefer-claude-11', 'nefer-claude-9'];
+  const path = usedByPath("fatal: 'task/482-x' is already used by worktree at 'C:/work/swarm/nefer-claude-11'");
+  ok('error text gives the other worktree path', path === 'C:/work/swarm/nefer-claude-11');
+  const base = { path, porcelain, workerIds: ids, me: 'nefer-claude-9' };
+  const a = otherWorktreeAction({ ...base, issueLabels: ['status:claimed', 'agent:nefer-claude-9'] });
+  ok('already used, owner holds no claim: detach that worktree', a.action === 'detach' && a.owner === 'nefer-claude-11');
+  const b = otherWorktreeAction({ ...base, issueLabels: ['status:claimed', 'agent:nefer-claude-11'] });
+  ok('already used, owner holds the claim: release, never touch it', b.action === 'release');
+  const c = otherWorktreeAction({ ...base, path: 'C:/elsewhere/manual', issueLabels: [] });
+  ok('already used by an unknown checkout: release', c.action === 'release');
+  const d = otherWorktreeAction({ ...base, path: 'C:/work/swarm/nefer-claude-1', porcelain: porcelain + '\nworktree C:/work/swarm/nefer-claude-1\nbranch refs/heads/task/482-x\n', issueLabels: ['agent:nefer-claude-11'] });
+  ok('worker id matching is exact (claude-1 is not claude-11)', d.action === 'detach' && d.owner === 'nefer-claude-1');
+  process.exit(bad ? 1 : 0);
+}
+
 // ---------- worktree: one checkout per worker, so two workers on a machine never collide ----------
 const base = resolve(root, cfg.workdir);
 const wt = join(base, ME);
@@ -230,7 +298,18 @@ function prepareWorktree(issue) {
   const existing = git(wt, ['branch', '-r', '--list', `origin/task/${issue.number}-*`]).split('\n').map((s) => s.trim()).filter(Boolean)[0];
   if (existing) {
     const local = existing.replace(/^origin\//, '');
-    git(wt, ['checkout', '-B', local, existing]);
+    try { git(wt, ['checkout', '-B', local, existing]); }
+    catch (e) {
+      // another worktree still holds the branch (a worker stopped mid-task, #676): free it when its worker holds no claim, retry once
+      const other = usedByPath(e.message);
+      if (!other) throw e;
+      const labels = labelsOf(ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels']) || {});
+      const d = otherWorktreeAction({ path: other, porcelain: git(wt, ['worktree', 'list', '--porcelain'], { allowFail: true }), workerIds: roster.workers.map((w) => w.id), issueLabels: labels, me: ME });
+      if (d.action !== 'detach') throw new Error(`${local} is held by the worktree at ${other} (${d.reason}); releasing the claim`);
+      log(`${local} was held by ${d.owner}'s worktree with no claim: freeing it`);
+      freeBranch(git, d.path);
+      git(wt, ['checkout', '-B', local, existing]);
+    }
     return local;
   }
   git(wt, ['checkout', '--detach', 'origin/main']);
@@ -242,7 +321,8 @@ const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your 
 - \`node scripts/agent-tools.mjs sync\`: fetches \`origin/main\` and merges it into your task branch (keeps main's \`*.uid\`/\`*.import\` automatically; on conflicts prints the files, then run \`sync\` a second time after removing markers to complete the merge)
 - \`node scripts/agent-tools.mjs status\`: posts .swarm/status.md as your status comment (Plan checklist, **Now:**, **Log**)
 - \`node scripts/agent-tools.mjs checkpoint\`: commits everything and pushes your branch (.swarm/commit.txt = message, optional)
-- \`node scripts/agent-tools.mjs test\`: runs the headless Godot tests
+- \`node scripts/agent-tools.mjs test --changed\`: runs only the headless Godot tests related to your branch's changes (changed/added tests, and tests naming or referencing a changed script, scene or folder); prints which it chose. Run it before every push to a PR. Do NOT run the whole suite (\`test\` alone) locally: it is too slow, and CI runs it in 4 shards on your PR
+- \`node scripts/agent-tools.mjs test --only test_a.gd,test_b.gd\`: runs just these test files (names or globs); add \`--changed\` to run both sets (if you can only type exact commands: list them in .swarm/test-only.txt and run \`test --changed\`)
 - \`node scripts/agent-tools.mjs capture\`: renders proof shots from game/tools/shots/task-<n>.json, uploads them, prints the image links
 - \`node scripts/agent-tools.mjs blender\`: runs Blender headless with .swarm/blender.json { "file", "script" }
 - \`node scripts/agent-tools.mjs precheck --task <n> --body .swarm/pr.md\`: runs the PR guard's rules on your branch and PR body draft; resets stray generated \`*.import\`/\`*.uid\`/\`.godot\` files from other lanes to origin/main; lists anything else it would fail. Run it before \`gh pr create\` and before every push to an open PR, and fix every line it prints
@@ -279,7 +359,7 @@ ${agentCfg.tools_mode === 'agent-tools' ? TOOLS_ONLY(issue) : TOOLS_OPTIONAL}
 The Contracts thread (#5, signal/field/action names you must use exactly) and the Decisions thread are copied into \`.swarm/contracts.md\` and \`.swarm/decisions.md\`: read them instead of the issues.
 1. ${rules}, then swarm/PROTOCOL.md and swarm/GROWTH.md. ${type === 'council' ? 'This is a council task: read swarm/COUNCIL.md and the brief in design/decisions/.' : `Then kb/INDEX.md${lane ? ` and swarm/lanes/${lane}.md` : ''}.`}
 2. Post your status comment on #${issue.number} (format in PROTOCOL → Status comment) with your Plan, and keep its **Now:** line current.
-3. Push your branch after every finished Plan step. Before you open a PR (\`gh pr create\`) and before each push to an open PR, run \`node scripts/agent-tools.mjs precheck --task ${issue.number} --body <your PR body file>\` and fix what it lists (empty References, changed existing test, missing Learned line, out-of-lane files). The task is not accepted for \`status:review\` while precheck fails.
+3. Push your branch after every finished Plan step. Tests: run \`node scripts/agent-tools.mjs test --changed\` (plus \`--only <file>\` for any test the task names) before pushing; a new test must first be seen to FAIL without your fix, then pass. Never run the whole suite locally: CI runs it in 4 shards on your PR, and if CI fails on your PR, fixing it is part of this task. Before you open a PR (\`gh pr create\`) and before each push to an open PR, run \`node scripts/agent-tools.mjs precheck --task ${issue.number} --body <your PR body file>\` and fix what it lists (empty References, changed existing test, missing Learned line, out-of-lane files). The task is not accepted for \`status:review\` while precheck fails.
 4. Finish with ONE of:
    - a PR from \`.github/pull_request_template.md\` (Closes #${issue.number}, a real Proof image, a Learned line), then set \`status:review\` on the issue;
    - \`status:blocked\` with a **Blocked:** line, if you need something from another lane or the orchestrator;
@@ -332,7 +412,8 @@ function runAgent(prompt, issue, attempt) {
   });
 }
 
-function finish(issue, started, result, attempt) {
+const RESCOPE_AFTER = 2; // failed or blocked attempts before a task goes back to the orchestrator (speed-up 2026-12-11)
+function finish(issue, started, result, attempt, priorFails = 0) {
   const minutes = Math.round((Date.now() - started) / MIN);
   const seen = parseModelIds(result.head || '').ids;
   if (seen.length) adoptModel(seen, ''); // the run itself says which model served it
@@ -362,7 +443,14 @@ function finish(issue, started, result, attempt) {
   // only a run that stopped short can have hit a usage limit: a finished run's log may mention "quota" or contain "429" in an id
   const quotaHit = outcome === 'released' && (cfg.quota_patterns[me.kind] || []).some((p) => new RegExp(p, 'i').test(result.tail.slice(-4000)));
   if (quotaHit) { quotaUntil = parseReset(result.tail) || Date.now() + cfg.quota_backoff_minutes * MIN; recheckModel = true; }
-  if (outcome === 'released') {
+  // the second failed or blocked attempt: stop retrying, the orchestrator re-scopes (splits, clarifies or re-tiers) the task
+  const rescope = !quotaHit && (outcome === 'released' || outcome === 'blocked') && priorFails + 1 >= RESCOPE_AFTER;
+  if (rescope) {
+    const drop = [`agent:${ME}`, 'status:claimed', 'status:ready', 'resume'].filter((l) => L.includes(l));
+    gh(['issue', 'edit', String(issue.number), '--repo', REPO, ...(drop.length ? ['--remove-label', drop.join(',')] : []), '--add-label', 'status:blocked,needs:rescope'], { allowFail: true });
+    log(`#${issue.number}: ${priorFails + 1} failed/blocked attempts → status:blocked + needs:rescope`);
+    gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body', `Two attempts failed: sent to the orchestrator to re-scope.${outcome === 'released' ? ` (This attempt: ${result.code === 0 ? 'agent stopped before review' : `agent exit ${result.code}`} after ${minutes} min; the branch, if pushed, has the work so far.)` : ''}\n${SIGN}`], { allowFail: true });
+  } else if (outcome === 'released') {
     const keep = quotaHit && quotaUntil - Date.now() <= cfg.keep_claim_if_reset_within_minutes * MIN;
     if (!keep) {
       gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--remove-label', `agent:${ME},status:claimed`, '--add-label', 'status:ready,resume'], { allowFail: true });
@@ -373,7 +461,8 @@ function finish(issue, started, result, attempt) {
     `<!-- swarm:metrics worker=${ME} model=${MODEL} model_id=${MODEL_ID || 'unknown'} attempt=${attempt} minutes=${minutes} outcome=${outcome} quota_hits=${quotaHit ? 1 : 0} exit=${result.code} -->\n_Runner: attempt ${attempt}, ${minutes} min, ${outcome}._\n${SIGN}`], { allowFail: true });
   log(`#${issue.number} → ${outcome} after ${minutes} min${quotaHit ? ' (usage limit)' : ''}. Log: ${result.logFile}`);
   // let go of the task branch: git allows a branch in only one worktree, and another worker may take this task next
-  if (outcome !== 'paused') git(wt, ['checkout', '-q', '--detach'], { allowFail: true });
+  // an unfinished merge or rebase is aborted first, or it keeps the branch held (#676); pushed work stays on the remote branch
+  if (outcome !== 'paused') freeBranch(git, wt); // a paused task is resumed by this worker from its held branch
   return { outcome, quotaHit };
 }
 
@@ -490,6 +579,7 @@ async function main() {
     let branch;
     try { branch = prepareWorktree(task); } catch (e) {
       log(`worktree failed: ${e.message}`);
+      gh(['issue', 'comment', String(task.number), '--repo', REPO, '--body', `Released by ${ME}'s runner: could not set up the task branch (${String(e.message).slice(0, 300)}).\n${SIGN}`], { allowFail: true });
       gh(['issue', 'edit', String(task.number), '--repo', REPO, '--remove-label', `agent:${ME},status:claimed`, '--add-label', 'status:ready'], { allowFail: true });
       await sleep(cfg.idle_poll_minutes * MIN); continue;
     }
@@ -510,11 +600,14 @@ ${cs.map((c) => c.body).join('\n\n---\n\n')}
 `);
       } catch (e) { log(`could not copy ${title}: ${String(e.message).slice(0, 120)}`); }
     }
-    const attempt = 1 + (ghJson(['api', `repos/${REPO}/issues/${task.number}/comments`, '--paginate']) || []).filter((c) => (c.body || '').includes('<!-- swarm:metrics')).length;
+    const metrics = (ghJson(['api', `repos/${REPO}/issues/${task.number}/comments`, '--paginate']) || []).map((c) => c.body || '').filter((b) => b.includes('<!-- swarm:metrics'));
+    const attempt = 1 + metrics.length;
+    // earlier attempts that failed (released without a usage limit) or ended blocked: the re-scope rule counts these
+    const priorFails = metrics.filter((b) => /outcome=(released|blocked)\b/.test(b) && !/quota_hits=[1-9]/.test(b)).length;
     heartbeat(`task: #${task.number}`);
     const started = Date.now();
     const result = await runAgent(buildPrompt(task, branch), task, attempt);
-    const { outcome } = finish(task, started, result, attempt);
+    const { outcome } = finish(task, started, result, attempt, priorFails);
     if (outcome === 'paused') held = { ...task, resumedFromHold: true, labels: [...(task.labels || []), { name: `agent:${ME}` }] };
     heartbeat();
     if (ONCE) break;
@@ -524,4 +617,5 @@ ${cs.map((c) => c.body).join('\n\n---\n\n')}
   if (hbTimer) clearInterval(hbTimer);
   log('session over');
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+if (flag('check-worktree')) worktreeCheck();
+else main().catch((e) => { console.error(e); process.exit(1); });

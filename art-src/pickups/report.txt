@@ -1,0 +1,5 @@
+health_small.glb: 176 tris, 0.46 x 0.28 x 0.42 m
+health_large.glb: 176 tris, 0.67 x 0.40 x 0.62 m
+ammo_rifle.glb: 1136 tris, 0.86 x 0.43 x 0.41 m
+ammo_volley.glb: 608 tris, 0.62 x 0.62 x 0.68 m
+satchel.glb: 288 tris, 0.54 x 0.35 x 0.66 m

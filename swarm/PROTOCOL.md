@@ -28,10 +28,12 @@ The repo is **public**. Never commit tokens, keys, `.env` files or anything pers
 | `guard:ok` | set only by the orchestrator: lets a PR touch protected files |
 | `tier:execution` | fully specified: any worker may claim it. **No tier label = judgment**: only models with the `judgment` tier (see Task tiers) |
 | `priority:high` | claimed before anything else (visual fixes, broken builds) |
+| `size:small` | small mechanical task with a clear, testable right answer, set by the orchestrator: credits and doc text, renames, adding tests for existing behaviour, small data and tuning edits the task specifies exactly, label and UI text strings. **Never** features, AI, physics, shaders, animation, refactors, level dressing or visual-taste work (prop placement, layout, composition, UI look, VFX). Also gets `tier:execution`. Workers with `max_size: "small"` in `swarm/agents.json` (the Haiku tier) claim **only** these; every other worker takes them last at the same priority |
+| `needs:rescope` | set by the runner with `status:blocked` when a task's second attempt fails or ends blocked ("Two attempts failed: sent to the orchestrator to re-scope."). The orchestrator splits, clarifies or re-tiers it, then removes the label and sets `status:ready` |
 | `source:sweep` | filed by the orchestrator from a visual sweep |
 | `resume` | released from a worker that went offline; continue on its existing branch |
 | `playtest` | a human playtest report for the orchestrator to triage |
-| `tool:<name>` | the task needs a tool only some workers have: `tool:rigging` (machine `extra_tools`), `tool:imagegen` (agent `capabilities` in `swarm/runner.json`: the Antigravity workers' Nano Banana, see `kb/guides/image-generation.md`) |
+| `tool:<name>` | the task needs a tool only some workers have: `tool:rigging` (machine `extra_tools`), `tool:imagegen` (agent `capabilities` in `swarm/runner.json`: the Antigravity workers' Nano Banana, see `kb/guides/image-generation.md`), `tool:sfx` (a worker's own `tools` in `swarm/agents.json`: the audio workers that wire the ElevenLabs sound files into the game) |
 | `asset:hero` | art task for an asset seen up close; gets hand-quality retopology and a bigger budget (see `swarm/lanes/art.md`) |
 
 Closed issue = done.
@@ -232,6 +234,8 @@ Laptops sleep, CLIs crash, quotas run out mid-task. Work must survive that.
 
 **Taking over a `resume` task.** Check out the existing branch instead of starting fresh and run `node scripts/agent-tools.mjs sync` first so you are up to date with `origin/main`. Read the old status comment's plan and log, then post your own status comment (the newest one is the one the dashboard shows) and continue from the first unticked step. Remove `resume` once you've pushed.
 
+**Two failed attempts.** When a task's second attempt ends released (not a usage limit) or blocked, the runner stops re-queuing it: `status:blocked` + `needs:rescope` instead of `status:ready` + `resume`. The orchestrator re-scopes it before anyone tries again.
+
 **The original worker comes back** and finds its task released: it does not push to that branch. It pushes any local work to `task/<n>-<name>-orphan-<id>`, mentions it in a comment on the issue, and picks a new task. The new owner decides whether anything there is worth taking.
 
 ## Broken main
@@ -301,7 +305,9 @@ On claim, the worker posts ONE comment on the issue and keeps editing it. It mus
 - Log timestamps are ISO-8601 UTC.
 
 ## Tests
-Where a "Done when" line can be checked by a machine, the task includes a headless Godot test for it under `game/tests/`. The build check runs every test on every PR. Things only a human can judge (feel, looks) go to a milestone playtest instead.
+Where a "Done when" line can be checked by a machine, the task includes a headless Godot test for it under `game/tests/`. The build check runs every test on every PR (the whole suite, in 4 shards). Things only a human can judge (feel, looks) go to a milestone playtest instead.
+
+**Locally, workers run only the related tests, never the whole suite** (2026-12-11): `node scripts/agent-tools.mjs test --changed` before pushing (it picks the tests related to the branch's diff vs `origin/main` and prints which), plus `--only <file,...>` for any test the task names. A new test must first be seen to fail without the fix. If CI fails on your PR, fixing it is part of your task.
 
 ## Pause switch
 Adding the label `swarm:paused` to the heartbeat issue stops all claiming. Workers finish or abandon their current step, push their branch, keep sending heartbeats, and claim nothing until the label is removed. The orchestrator or a human uses this when something is going wrong.
@@ -336,3 +342,4 @@ Every PR uses `.github/pull_request_template.md`. The orchestrator rejects PRs t
 - break a contract, or change one without a Contracts update,
 - change how the lane works without updating its lane file,
 - have no **Learned** line, or a **Quality gate** FAIL without an explanation.
+- add a scene, effect, sound or UI the player should see or hear that nothing in the real game instances (a level, the player scene, an autoload or the HUD, reachable from `main_menu.tscn`). A proof or dev scene alone is not "in the game"; either wire it in or name the follow-up task that does (#702: six effect systems shipped this way and the build had no gunfire effects).

@@ -1,6 +1,8 @@
 extends Node3D
 ## Proof capture helper: spawns inside HudProof and drives the HUD via the Events bus.
 
+const SettingsScript := preload("res://ui/options/settings.gd")
+
 @export var mode: StringName = &"rifle"
 @export var in_mag: int = 40
 @export var reserve: int = 200
@@ -11,11 +13,18 @@ extends Node3D
 @export var damage_delay_frames: int = 0
 @export var rage: float = 0.0
 @export var activate_rage: bool = false
+@export var reduce_flashing: bool = false
+@export var override_reduce_flashing: bool = false
 
 var _frames_left: int = -1
+var _prev_reduce_flashing: bool = false
 
 
 func _ready() -> void:
+	if override_reduce_flashing:
+		var s := SettingsScript.shared()
+		_prev_reduce_flashing = s.get_value(&"reduce_flashing") == true
+		s.set_value(&"reduce_flashing", reduce_flashing)
 	Events.weapon_mode_changed.emit(mode)
 	Events.ammo_changed.emit(mode, in_mag, reserve)
 	Events.player_health_changed.emit(health, max_health)
@@ -35,6 +44,11 @@ func _ready() -> void:
 			set_physics_process(true)
 	else:
 		set_physics_process(false)
+
+
+func _exit_tree() -> void:
+	if override_reduce_flashing and SettingsScript._shared != null:
+		SettingsScript._shared.set_value(&"reduce_flashing", _prev_reduce_flashing)
 
 
 func _physics_process(_delta: float) -> void:

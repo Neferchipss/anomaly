@@ -107,6 +107,9 @@ func _hit(target: Node3D, centre: Vector3) -> void:
 	if is_instance_valid(target) and target.has_method(&"apply_stagger"):
 		# 1.0: the Burst adds no weakpoint bonus of its own
 		target.call(&"apply_stagger", Tune.data.rage_burst_stagger_s, 1.0)
+		var rage: Node = _player.get_node_or_null(^"Rage")
+		if rage != null:
+			rage.call(&"mark_cold_read", target)
 
 
 func _destroy_projectiles(centre: Vector3, radius: float) -> void:
