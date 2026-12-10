@@ -81,6 +81,9 @@ func _initialize() -> void:
 		if not (suite is RefCounted):
 			suite.free()
 		timings.append([Time.get_ticks_msec() - file_start, rel_path])
+		# isolation: no test file may leave an input action held for the next one (#809)
+		for action: StringName in InputMap.get_actions():
+			Input.action_release(action)
 
 	timings.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	print("--- test file wall time, slowest first ---")
