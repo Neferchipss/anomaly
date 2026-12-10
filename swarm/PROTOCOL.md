@@ -247,6 +247,8 @@ Branch protection requires PRs to be up to date with `main` and the build check 
 
 Fixing forward is allowed only if the fix is one obvious line; otherwise revert first, then fix.
 
+The fix PR is titled `#<issue> Broken main: <what>` (or `Revert ...`) on an `orch/` branch: `merge-pr.mjs` lets only those through while main is red; everything else waits.
+
 ## Third-party assets
 Anything not made by the swarm (sounds, textures, fonts, models, code snippets) needs:
 - a licence that allows it: **CC0** preferred; **CC-BY** fine with credit; nothing "non-commercial", "no derivatives" or of unknown origin;
