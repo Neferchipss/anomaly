@@ -101,6 +101,11 @@ func set_satchel_count(count: int) -> void:
 	_announce()
 
 
+## Raises the carried count to `count` (clamped to the maximum); never lowers it.
+func top_up_satchels(count: int) -> void:
+	set_satchel_count(maxi(count, satchel_count))
+
+
 ## Throws one satchel charge if none is out, cooldown is ready, and ammo > 0.
 func throw_charge() -> bool:
 	if _player == null or not _player.input_enabled or not ToolUnlocks.allows(self, &"satchel"):
