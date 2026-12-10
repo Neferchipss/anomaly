@@ -39,3 +39,13 @@ What we take: one slider per bus (Master, Music, Sound effects, Interface), show
 | ULTRAKILL | [wiki](https://ultrakill.wiki.gg/wiki/Parry), breakdown in [fps-impact-juice](fps-impact-juice.md) | A single screen-shake accessibility slider (0–200%). |
 
 What we take: one slider on Gameplay for the shared multiplier, 0 is off. Unlike ULTRAKILL ours stops at 100%: the menu only turns the effect down.
+
+## Reset tab (#690)
+| Source | Where | What it sets |
+|---|---|---|
+| Guidelines | [Xbox Accessibility Guideline 115: error messages and destructive actions](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/115) | Let players confirm a destructive action; don't require a button hold to confirm it. Its Grounded example resets settings to "Factory Default". |
+
+What we take: the reset is two separate presses (no hold), scoped to the open tab. The armed state is the same button with a crimson label, no pop-up, and it clears after 3 s.
+
+- [x] One press never changes a setting
+- [x] Keyboard and gamepad reach and press it on every tab
