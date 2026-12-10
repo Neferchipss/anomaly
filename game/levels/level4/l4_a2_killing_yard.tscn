@@ -1,4 +1,4 @@
-[gd_scene load_steps=62 format=3]
+[gd_scene load_steps=63 format=3]
 
 [ext_resource type="Script" path="res://levels/level4/l4_a2_killing_yard.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="18_wreck"]
 [ext_resource type="Script" path="res://art/env/level4/yard_prop.gd" id="20_prop"]
 [ext_resource type="Shader" path="res://art/env/kit_base08/b08_trim.gdshader" id="21_b08"]
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l4_breadcrumb"]
 
 [sub_resource type="ShaderMaterial" id="m_asphalt"]
 shader = ExtResource("21_b08")
@@ -855,6 +856,46 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0.05, -8.4)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0.05, 8.4)
 
 [node name="Enemies" type="Node3D" parent="Arena"]
+
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("l4_breadcrumb")
+arena_ids = Array[StringName]([&"l4_a2_killing_yard"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -25.4)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.9, -27.0)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -28.6)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.9, -30.0)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -6, 4.1, -27.6)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.5
+spot_range = 5.0
+spot_angle = 38.0
+shadow_enabled = false
 
 [node name="Player" parent="." instance=ExtResource("15_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 28.2)
