@@ -90,4 +90,17 @@ signal boss_weakpoint_destroyed(part_id: StringName, remaining_in_phase: int)
 signal boss_window(seconds: float)
 @warning_ignore("unused_signal")
 signal boss_defeated()
+## Contract `skills` (#5): the D-005 skill tree, emitted by the `Skills` autoload.
+## Points earned or spent changed.
+@warning_ignore("unused_signal")
+signal skill_points_changed(earned: int, free: int)
+## Any buy, refund or restore.
+@warning_ignore("unused_signal")
+signal skills_changed()
+## A source (`&"arena:<id>"`, `&"level:<id>"`, `&"feat:<id>"`, ...) paid points for the first time on this save.
+@warning_ignore("unused_signal")
+signal skill_point_awarded(source_id: StringName, amount: int)
+## The tree opened or closed for changes.
+@warning_ignore("unused_signal")
+signal skills_open_changed(open: bool)
 
