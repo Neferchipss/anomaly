@@ -210,12 +210,12 @@ func kill_valve(index: int) -> void:
 	if not _petals_down:
 		drop_petals()
 	_valve_health[index].locked = false
-	_valve_health[index].damage_for(_valve_health[index].health * 10.0, true)
+	_valve_health[index].apply_damage(_valve_health[index].health * 10.0, self, true)
 
 
 func kill_iris() -> void:
 	_iris_health.locked = false
-	_iris_health.damage_for(_iris_health.health * 10.0, true)
+	_iris_health.apply_damage(_iris_health.health * 10.0, self, true)
 
 
 # ---- queries --------------------------------------------------------------------------------
