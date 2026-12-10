@@ -58,6 +58,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Exit connector dressing (dead run-off channel) | [level1-exit-connector-art](level1-exit-connector-art.md) | TxDOT siphons, Dust Bowl farms, Half-Life 2 Route Kanal | #371 (Level 1 exit art) |
 | Brute (heavy gunner, breakable drum) | [brute](brute.md) | DOOM Eternal Arachnotron + Mancubus, ULTRAKILL, Gears of War | #375 |
 | Slanted Bazaar set dressing (L3 A1 market street) | [level3-slanted-bazaar-art](level3-slanted-bazaar-art.md) | Kowloon Walled City, Rocinha rooftops, Chernobyl vehicle fields, Varosha, Makoko plank walkways, Half-Life 2 | #408 (Level 3 A1 art) |
+| Boss Core model (reactor heart, armour petals, vent valves, iris) | [boss-core](boss-core.md) | reactor pressure vessel, blast furnace hearth, relief/gate valve, optical iris diaphragm, DOOM Eternal Icon of Sin | #561 |
 | Boss Piston Arm model (14 m hydraulic fist) | [boss-piston-arm](boss-piston-arm.md) | Excavator arm, hydraulic cylinder, hydraulic press, industrial robot joint | #560 |
 | Brute model (centaur gunner, shoulder drum, rear tank) | [brute](brute.md#model-396) | slide-11 concept, M134 minigun, draft horse, gas cylinder | #396 |
 | Overpass Plaza set dressing (L3 A2 collapsed interchange) | [level3-overpass-plaza-art](level3-overpass-plaza-art.md) | Cypress Street Viaduct, Hanshin Expressway collapse, Morandi Bridge, Cheonggyecheon, Gotthard tunnel portal, Tohoku tsunami vehicles | #415 (Level 3 A2 art) |
