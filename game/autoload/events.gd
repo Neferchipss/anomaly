@@ -76,6 +76,16 @@ signal pickup_collected(kind: StringName, amount: float)
 @warning_ignore("unused_signal")
 signal tool_unlocked(tool: StringName)
 
+## D-006 Ledger signals (#627). `kind` is `&"salvage"`, `&"remnant"`, `&"secret"` or `&"contraband"`.
+@warning_ignore("unused_signal")
+signal ledger_item_found(level_id: StringName, kind: StringName, item_id: StringName)
+## `mark` is `&"salvage"`, `&"remnants"` or `&"secret"`. Fires once per Mark per save.
+@warning_ignore("unused_signal")
+signal ledger_mark_completed(level_id: StringName, mark: StringName)
+## A level's first Mark: the one that pays the skill point. Fires once per level per save.
+@warning_ignore("unused_signal")
+signal ledger_first_mark(level_id: StringName, mark: StringName)
+
 ## Contract `boss` (#553): the D-004 final boss. `weakpoints_per_phase` is [4, 3, 4]; the iris finisher is not counted.
 @warning_ignore("unused_signal")
 signal boss_started(weakpoints_per_phase: Array[int])
