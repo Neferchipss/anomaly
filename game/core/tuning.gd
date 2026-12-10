@@ -642,6 +642,14 @@ extends Resource
 @export_range(0.0, 10.0, 0.1) var rage_burst_stagger_s: float = 1.5
 ## `force` of the `Events.explosion` the Burst emits.
 @export_range(0.0, 100.0, 0.5) var rage_burst_knockback_mps: float = 18.0
+## D-005 Slow Burn: replaces `rage_drain_delay_s`.
+@export_range(0.0, 60.0, 0.5) var skill_slow_burn_drain_delay_s: float = 10.0
+## D-005 Riposte: replaces `rage_gain_parry`.
+@export_range(0.0, 100.0, 0.5) var skill_riposte_parry_gain: float = 12.0
+## D-005 Aftershock: replaces `rage_burst_radius_m`.
+@export_range(1.0, 50.0, 0.5) var skill_aftershock_burst_radius_m: float = 10.0
+## D-005 Aftershock: replaces `herald_burst_snap_s` for the Burst.
+@export_range(0.5, 10.0, 0.1) var skill_aftershock_cable_snap_s: float = 6.0
 
 @export_group("Grapple FX")
 ## Peak intensity (0..1.5) of comic radial speed lines while grappling, scaled by `impact_feel_intensity`.
