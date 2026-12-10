@@ -85,6 +85,16 @@ func test_level_clear_screen_has_an_upgrades_button() -> void:
 		var exists: bool = ResourceLoader.exists(LevelClearScreen.UPGRADES_SCENE_PATH)
 		if button.disabled == exists:
 			fail("the button is enabled exactly when upgrades_screen.tscn exists")
+		# A stand-in that, like the real screen, is hidden until open().
+		screen.upgrades_scene_path = "res://tests/fixtures/hidden_until_open_screen.tscn"
+		var opened: Node = screen.open_upgrades()
+		if opened == null or not (opened as Control).visible:
+			fail("Upgrades button must open a visible screen")
+		else:
+			opened.emit_signal(&"closed")
+			await tree.process_frame
+			if is_instance_valid(opened) and not opened.is_queued_for_deletion():
+				fail("the screen must be freed when it closes")
 	screen.get_parent().remove_child(screen)
 	screen.free()
 	tree.paused = false

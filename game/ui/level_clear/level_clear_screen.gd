@@ -25,6 +25,8 @@ var _is_open: bool = false
 var _next_scene: String = ""
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _has_saved_mouse_mode: bool = false
+## Scene the Upgrades button opens (tests swap in a stand-in).
+var upgrades_scene_path: String = UPGRADES_SCENE_PATH
 
 @onready var _root: Control = %Root
 @onready var _backdrop: ColorRect = %Backdrop
@@ -122,7 +124,7 @@ func open(level_id: StringName, time_sec: float) -> void:
 	_next_button.disabled = _next_scene.is_empty()
 	_next_button.focus_mode = Control.FOCUS_NONE if _next_button.disabled else Control.FOCUS_ALL
 	_next_button.text = COMING_SOON_TEXT if _next_button.disabled else "NEXT LEVEL"
-	_upgrades_button.disabled = not ResourceLoader.exists(UPGRADES_SCENE_PATH)
+	_upgrades_button.disabled = not ResourceLoader.exists(upgrades_scene_path)
 	_upgrades_button.focus_mode = Control.FOCUS_NONE if _upgrades_button.disabled else Control.FOCUS_ALL
 
 	_root.visible = true
@@ -139,16 +141,22 @@ func go_to_next_level() -> void:
 
 
 ## Opens the Upgrades screen over the card (once `ui/skills/upgrades_screen.tscn` exists).
-func open_upgrades() -> void:
-	if not _is_open or not ResourceLoader.exists(UPGRADES_SCENE_PATH):
-		return
-	var packed := load(UPGRADES_SCENE_PATH) as PackedScene
+func open_upgrades() -> Node:
+	if not _is_open or not ResourceLoader.exists(upgrades_scene_path):
+		return null
+	var packed := load(upgrades_scene_path) as PackedScene
 	if packed == null:
-		return
+		return null
 	var screen: Node = packed.instantiate()
-	if screen.has_signal(&"closed"):
-		screen.connect(&"closed", _focus_first)
 	add_child(screen)
+	# The Upgrades screen builds itself hidden and only shows on open().
+	if screen.has_method(&"open"):
+		screen.call(&"open")
+	if screen.has_signal(&"closed"):
+		screen.connect(&"closed", func() -> void:
+			screen.queue_free()
+			_focus_first())
+	return screen
 
 
 func go_to_main_menu() -> void:
