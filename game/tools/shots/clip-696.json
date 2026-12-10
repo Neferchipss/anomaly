@@ -1,0 +1,12 @@
+{
+  "clip": {
+    "name": "coyote-late-jump",
+    "scene": "res://player/dev/coyote_demo.tscn",
+    "spawn_scene": "res://player/player.tscn",
+    "spawn_position": [0, 0.05, 0],
+    "use_scene_camera": true,
+    "duration_s": 2.4,
+    "input_hold": { "move_forward": 2.4 },
+    "timeline": [ { "at": 0.62, "tap": "jump" } ]
+  }
+}

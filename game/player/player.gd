@@ -21,6 +21,8 @@ var _launch_airborne: bool = false
 var _cause: StringName = &"ground"
 var _air_time_s: float = 0.0
 var _ground_excess_rate: float = 0.0
+var _coyote_left_s: float = 0.0  # time left to still jump after walking off a ledge
+var _jump_buffer_left_s: float = 0.0  # a jump pressed this recently fires on landing
 
 @onready var _camera: Camera3D = %Camera
 
@@ -111,9 +113,21 @@ func _physics_process(delta: float) -> void:
 	velocity.x = flat.x
 	velocity.z = flat.z
 
-	if grounded and input_enabled and Input.is_action_just_pressed(&"jump"):
+	# coyote time and jump buffer: forgiveness for a jump 1-2 frames off; never a double jump,
+	# and a grapple release or blast flight keeps its old behaviour (launch()/jump zero the coyote)
+	if grounded:
+		_coyote_left_s = tune.coyote_time_s
+	else:
+		_coyote_left_s = maxf(0.0, _coyote_left_s - delta)
+	_jump_buffer_left_s = maxf(0.0, _jump_buffer_left_s - delta)
+	if input_enabled and Input.is_action_just_pressed(&"jump") \
+			and _cause != &"grapple" and _cause != &"blast":
+		_jump_buffer_left_s = tune.jump_buffer_s
+	if input_enabled and _jump_buffer_left_s > 0.0 and (grounded or _coyote_left_s > 0.0):
 		velocity.y = sqrt(2.0 * tune.player_gravity_mps2 * tune.player_jump_height_m)
 		grounded = false
+		_coyote_left_s = 0.0
+		_jump_buffer_left_s = 0.0
 		_ground_excess_rate = 0.0
 		_begin_air(&"jump")
 		left_ground_now = true
@@ -136,6 +150,7 @@ func _physics_process(delta: float) -> void:
 ## `cause` (contract `player-airborne`): `&"grapple"`, `&"blast"` or the default `&"other"`.
 func launch(launch_velocity: Vector3, cause: StringName = &"other") -> void:
 	velocity = launch_velocity
+	_coyote_left_s = 0.0
 	_launch_airborne = launch_velocity.y > 0.0
 	if _launch_airborne or not is_on_floor() or cause != &"other":
 		_begin_air(cause)

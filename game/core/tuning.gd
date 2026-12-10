@@ -7,6 +7,8 @@ extends Resource
 @export_range(1.0, 1000.0, 1.0) var player_max_health: float = 100.0
 @export_range(0.5, 50.0, 0.1) var player_run_speed: float = 10.5
 @export_range(0.1, 20.0, 0.05) var player_jump_height_m: float = 1.6
+@export_range(0.0, 0.5, 0.01) var coyote_time_s: float = 0.10
+@export_range(0.0, 0.5, 0.01) var jump_buffer_s: float = 0.12
 @export_range(0.0, 1.0, 0.05) var player_air_control: float = 0.7
 @export_range(0.5, 4.0, 0.05) var player_eye_height_m: float = 1.7
 @export_range(1.0, 100.0, 0.5) var player_gravity_mps2: float = 28.0
