@@ -21,7 +21,7 @@ Rebuild from the repo root: run `game/tools/proof/sam3d_build.py` with `node scr
 | wheelbarrow | 0.70 × 0.62 × 1.40 | 5800 | 1024² | box |
 | oil_lantern | 0.23 × 0.35 × 0.17 | 2900 | 512² | none |
 
-Total: 66,096 tris; five 512² and nine 1024² textures (about 7 MB of VRAM with mipmaps).
+Total: 66,796 tris; five 512² and nine 1024² textures (about 7 MB of VRAM with mipmaps).
 
 - `padlock` and `furnace_vent` match the greybox `SecretPadlock` (0.7 m tall) and `FurnaceVent` (3 m square, height squashed to 0.35 m). Neither is wired in. The padlock's amber lens is its weakpoint, so use it only for that.
 - `gas_cylinders` and `toolbox` were repainted from red to rust: red is reserved for Rage (`kb/art-bible.md`).
