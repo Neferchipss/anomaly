@@ -1,0 +1,49 @@
+{
+  "scene": "res://levels/level5/l5_c5a_breach_intake.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-605-after-c5a-entry", "position": [0.0, 1.7, -2.0], "look_at": [0.0, 4.0, -60.0], "fov": 75 },
+    { "name": "task-605-after-c5a-mid", "position": [0.0, -8.3, -128.0], "look_at": [0.0, -10.0, -190.0], "fov": 75 },
+    { "name": "task-605-after-c5a-exit", "position": [0.0, -14.3, -208.0], "look_at": [0.0, -24.0, -262.0], "fov": 75 },
+    {
+      "name": "task-605-after-c5b-entry",
+      "spawn_scene": "res://levels/level5/l5_c5b_spine_catwalk.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [0.0, 1.75, -2.0],
+      "focus_look_at_offset": [0.0, 6.0, -70.0],
+      "fov": 75,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-605-after-c5b-mid",
+      "spawn_scene": "res://levels/level5/l5_c5b_spine_catwalk.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [0.0, 7.75, -100.0],
+      "focus_look_at_offset": [0.0, 8.0, -170.0],
+      "fov": 75,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-605-after-c5b-exit",
+      "spawn_scene": "res://levels/level5/l5_c5b_spine_catwalk.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [0.0, 15.75, -192.0],
+      "focus_look_at_offset": [0.0, 16.0, -240.0],
+      "fov": 75,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-605-after-c5b-core-down",
+      "spawn_scene": "res://levels/level5/l5_c5b_spine_catwalk.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [3.4, 13.6, -150.0],
+      "focus_look_at_offset": [11.0, -6.0, -172.0],
+      "fov": 80,
+      "settle_frames": 20
+    }
+  ]
+}
