@@ -1,0 +1,86 @@
+extends RefCounted
+## Every playtest scenario (res://tools/playtest/scenarios/*.json) parses, uses known step kinds, and only presses
+## actions that exist in the InputMap (#705).
+
+const SCENARIO_DIR := "res://tools/playtest/scenarios"
+const STEP_KINDS: Array[String] = [
+	"wait", "wait_event", "press", "look", "look_at", "teleport", "set_prop", "ui_press", "mark", "log_group", "loop",
+]
+const MOVE_DIRS: Array[String] = ["forward", "back", "left", "right"]
+
+var _failed: Array[String] = []
+
+
+func fail(msg: String) -> void:
+	_failed.append(msg)
+
+
+func _scenario_files() -> Array[String]:
+	var found: Array[String] = []
+	var dir: DirAccess = DirAccess.open(SCENARIO_DIR)
+	if dir == null:
+		return found
+	for f: String in dir.get_files():
+		if f.ends_with(".json"):
+			found.append(SCENARIO_DIR.path_join(f))
+	found.sort()
+	return found
+
+
+func test_the_five_scenarios_exist() -> void:
+	var names: Array[String] = []
+	for p: String in _scenario_files():
+		names.append(p.get_file().get_basename())
+	for want: String in ["menu_to_level1", "grapple_course", "weapons", "arena_fight", "satchel_rage"]:
+		if not names.has(want):
+			fail("missing scenario %s.json" % want)
+
+
+func test_every_scenario_parses_and_presses_real_actions() -> void:
+	for path: String in _scenario_files():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if typeof(parsed) != TYPE_DICTIONARY:
+			fail("%s is not a JSON object" % path)
+			continue
+		var scenario: Dictionary = parsed
+		var start: String = str(scenario.get("start", ""))
+		if start != "main_menu" and not ResourceLoader.exists(start):
+			fail("%s: start '%s' is not 'main_menu' or an existing scene" % [path.get_file(), start])
+		if not (scenario.get("steps") is Array) or (scenario["steps"] as Array).is_empty():
+			fail("%s has no steps" % path.get_file())
+			continue
+		_check_steps(path.get_file(), scenario["steps"] as Array)
+
+
+func _check_steps(file: String, steps: Array) -> void:
+	for i: int in steps.size():
+		if not (steps[i] is Dictionary):
+			fail("%s step %d is not an object" % [file, i])
+			continue
+		var step: Dictionary = steps[i]
+		var kind: String = str(step.get("kind", ""))
+		if not STEP_KINDS.has(kind):
+			fail("%s step %d: unknown kind '%s'" % [file, i, kind])
+			continue
+		match kind:
+			"press":
+				var action: String = str(step.get("action", ""))
+				if action == "move":
+					if not MOVE_DIRS.has(str(step.get("dir", "forward"))):
+						fail("%s step %d: bad move dir '%s'" % [file, i, str(step.get("dir"))])
+				elif not InputMap.has_action(StringName(action)):
+					fail("%s step %d: press action '%s' is not in the InputMap" % [file, i, action])
+			"look_at":
+				if not step.has("group") and not step.has("node_path"):
+					fail("%s step %d: look_at needs a group or node_path" % [file, i])
+			"loop":
+				if not (step.get("steps") is Array):
+					fail("%s step %d: loop needs steps" % [file, i])
+				else:
+					_check_steps(file, step["steps"] as Array)
+			"teleport":
+				if not step.has("pos") and not step.has("to_group"):
+					fail("%s step %d: teleport needs pos or to_group" % [file, i])
+			"ui_press":
+				if str(step.get("button_path", "")) == "":
+					fail("%s step %d: ui_press needs button_path" % [file, i])
