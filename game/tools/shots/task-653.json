@@ -1,0 +1,13 @@
+{
+  "scene": "res://pickups/remnant/dev/remnant_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "shots": [
+    { "name": "task-653-1-10m", "position": [0, 1.7, 10], "look_at": [0.6, 0.7, 0], "fov": 68, "settle_frames": 20 },
+    { "name": "task-653-2-5m-pulsing", "position": [0, 1.7, 5], "look_at": [0.6, 0.7, 0], "fov": 68, "settle_frames": 34 },
+    { "name": "task-653-walk-into-it", "position": [0, 1.7, 0.2], "look_at": [0.6, 0.7, -2], "fov": 68, "settle_frames": 20 },
+    { "name": "task-653-3-picked-up", "position": [0, 1.7, 3], "look_at": [0.6, 0.7, 0], "fov": 68, "settle_frames": 20 }
+  ]
+}

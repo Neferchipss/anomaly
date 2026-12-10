@@ -13,6 +13,7 @@ const GROUP_DEATH_SCREEN := &"death_screen"
 const LEVEL_NAMES: Dictionary[StringName, String] = {&"level_1": "Abandoned Outskirts"}
 ## Level id -> entry scene of the level after it. Empty until Level 2 exists.
 const NEXT_LEVEL_SCENES: Dictionary[StringName, String] = {}
+const UPGRADES_SCENE_PATH := "res://ui/skills/upgrades_screen.tscn"
 const COMING_SOON_TEXT := "NEXT LEVEL · COMING SOON"
 const OPEN_ANIM_S := 0.18
 const SLAM_START_SCALE := Vector2(1.35, 1.35)
@@ -24,6 +25,8 @@ var _is_open: bool = false
 var _next_scene: String = ""
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _has_saved_mouse_mode: bool = false
+## Scene the Upgrades button opens (tests swap in a stand-in).
+var upgrades_scene_path: String = UPGRADES_SCENE_PATH
 
 @onready var _root: Control = %Root
 @onready var _backdrop: ColorRect = %Backdrop
@@ -33,6 +36,7 @@ var _has_saved_mouse_mode: bool = false
 @onready var _best: Label = %BestLabel
 @onready var _new_best: Label = %NewBestLabel
 @onready var _next_button: Button = %NextLevelButton
+@onready var _upgrades_button: Button = %UpgradesButton
 @onready var _menu_button: Button = %MainMenuButton
 
 
@@ -41,8 +45,9 @@ func _ready() -> void:
 	Progress.shared()  # must be listening so the best time includes this run
 	Events.level_completed.connect(_on_level_completed)
 	_next_button.pressed.connect(go_to_next_level)
+	_upgrades_button.pressed.connect(open_upgrades)
 	_menu_button.pressed.connect(go_to_main_menu)
-	for button: Button in [_next_button, _menu_button]:
+	for button: Button in _buttons():
 		# Godot draws "focus" over the text, so the focused look is swapped into "normal".
 		var focused := button.get_theme_stylebox(&"hover").duplicate() as StyleBoxFlat
 		focused.border_width_left = 10
@@ -73,7 +78,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var focused: Control = get_viewport().gui_get_focus_owner()
-	var ours: bool = focused == _next_button or focused == _menu_button
+	var ours: bool = focused is Button and _buttons().has(focused)
 	var up: bool = event.is_action_pressed(&"ui_up") or (event is InputEventKey and event.is_action_pressed(&"move_forward"))
 	var down: bool = event.is_action_pressed(&"ui_down") or (event is InputEventKey and event.is_action_pressed(&"move_back"))
 	# Controller mappings without A / D-pad on the ui_* actions still work (as on the death screen).
@@ -86,12 +91,10 @@ func _input(event: InputEvent) -> void:
 			(focused as Button).pressed.emit()
 			return
 	if up or down:
-		# Two buttons: either direction goes to the other one, if it can be pressed.
-		var other: Button = _next_button if focused == _menu_button else _menu_button
 		if not ours:
 			_focus_first()
-		elif not other.disabled:
-			other.grab_focus()
+		else:
+			_focus_step(focused as Button, 1 if down else -1)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"ui_accept") and not ours:
 		_focus_first()
@@ -121,6 +124,8 @@ func open(level_id: StringName, time_sec: float) -> void:
 	_next_button.disabled = _next_scene.is_empty()
 	_next_button.focus_mode = Control.FOCUS_NONE if _next_button.disabled else Control.FOCUS_ALL
 	_next_button.text = COMING_SOON_TEXT if _next_button.disabled else "NEXT LEVEL"
+	_upgrades_button.disabled = not ResourceLoader.exists(upgrades_scene_path)
+	_upgrades_button.focus_mode = Control.FOCUS_NONE if _upgrades_button.disabled else Control.FOCUS_ALL
 
 	_root.visible = true
 	_focus_first()
@@ -133,6 +138,25 @@ func go_to_next_level() -> void:
 		return
 	next_level_requested.emit(_next_scene)
 	_leave(_next_scene)
+
+
+## Opens the Upgrades screen over the card (once `ui/skills/upgrades_screen.tscn` exists).
+func open_upgrades() -> Node:
+	if not _is_open or not ResourceLoader.exists(upgrades_scene_path):
+		return null
+	var packed := load(upgrades_scene_path) as PackedScene
+	if packed == null:
+		return null
+	var screen: Node = packed.instantiate()
+	add_child(screen)
+	# The Upgrades screen builds itself hidden and only shows on open().
+	if screen.has_method(&"open"):
+		screen.call(&"open")
+	if screen.has_signal(&"closed"):
+		screen.connect(&"closed", func() -> void:
+			screen.queue_free()
+			_focus_first())
+	return screen
 
 
 func go_to_main_menu() -> void:
@@ -177,6 +201,21 @@ func _death_screen_up() -> bool:
 		if node.has_method(&"is_open") and node.call(&"is_open"):
 			return true
 	return false
+
+
+func _buttons() -> Array[Button]:
+	return [_next_button, _upgrades_button, _menu_button]
+
+
+## Moves focus to the next (or previous) button that can be pressed, wrapping round.
+func _focus_step(from: Button, dir: int) -> void:
+	var list: Array[Button] = _buttons()
+	var at: int = list.find(from)
+	for step in range(1, list.size()):
+		var candidate: Button = list[posmod(at + dir * step, list.size())]
+		if not candidate.disabled:
+			candidate.grab_focus()
+			return
 
 
 func _focus_first() -> void:

@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://pickups/remnant/dev/remnant_proof.gd" id="1_proof"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.27, 0.23, 0.22, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.5, 0.5, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="StandardMaterial3D" id="floor_mat"]
+albedo_color = Color(0.33, 0.27, 0.23, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="floor_mesh"]
+material = SubResource("floor_mat")
+size = Vector2(60, 60)
+
+[node name="RemnantProof" type="Node3D"]
+script = ExtResource("1_proof")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 6, 0)
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("floor_mesh")
