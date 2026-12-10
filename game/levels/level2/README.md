@@ -99,6 +99,8 @@ Open-sky salvage yard, 40 x 36 m footprint (38 x 34 m playable), ~12 m vertical 
 - **Routes:** floor figure-8, berm ramps, jib hook ring, drop-down from any height; two exits from every pocket.
 - **Navigation:** hazard-stripe floor paint leads north; hooks read against the sky.
 
+## Exit lamps (#829)
+Both arenas have a `BreadcrumbLamps` node (`level1/breadcrumb_lamps.gd`, reused) in the exit stub: 4 warm-white `#fff4e0` `OmniLight3D` lamps (`Lamp01..04`, alternating x = ±1.4, y 0.9) leading out past the shutter, plus one downward `ExitGlow` `SpotLight3D`; no shadows; `arena_ids` = that arena's id. They stay dim until `Events.arena_cleared` for the arena, then fade up as the shutter opens. 5 lights per arena. Test `test_l2_exit_lamps.gd`.
 
 ## Junkyard dressing (`l2_junk_dressing.tscn`, task #901)
 
