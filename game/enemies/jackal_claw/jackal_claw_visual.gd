@@ -15,9 +15,25 @@ const GLB_PATH := "res://art/enemies/jackal_claw/jackal_claw.glb"
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
 const MASK_MATERIAL_NAME := "jackal_mask"
 const OUTLINE_GROW_M := 0.012
-const MASK_GLOW_IDLE := 0.06
-const MASK_GLOW_STAGGERED := 0.35
-const MASK_GLOW_HIT := 1.1
+## Eye + seam glow (#926): the eyes must still read at 20 m, so idle is already warm.
+const MASK_GLOW_IDLE := 0.7
+const MASK_GLOW_STAGGERED := 1.5
+const MASK_GLOW_HIT := 2.4
+## Mask zones (#926), painted per triangle: crimson crown, teal face plate, amber eyes, amber seams.
+const MASK_CROWN_CRIMSON := Color("#c23a6e")
+const MASK_PLATE_TEAL := Color("#3f8f8a")
+const MASK_ZONE_CROWN := 0
+const MASK_ZONE_PLATE := 1
+const MASK_ZONE_EYE := 2
+const MASK_ZONE_SEAM := 3
+const MASK_ZONE_COUNT := 4
+const MASK_ZONE_PX := 16
+## Zone rules in the `mask` mesh's local space (snout toward -Z, crown up).
+const MASK_CROWN_Y := 0.150
+const MASK_SEAM_HALF_M := 0.010
+const MASK_EYE_X := 0.062
+const MASK_EYE_CENTRE := Vector2(0.135, -0.215) # (y, z)
+const MASK_EYE_RADIUS_M := 0.042
 
 const TORSO_REST_DEG := Vector3(-18.0, 0.0, 0.0)
 const HEAD_REST_DEG := Vector3(14.0, 0.0, 0.0)
@@ -309,6 +325,8 @@ func _build_rig() -> void:
 	_left_claw_meshes.assign([parts[3]])
 	_right_claw_meshes.assign([parts[4]])
 
+	_zone_mask_mesh(parts[2])
+
 	# Per Claw, so one mask flashes alone.
 	var materials: Dictionary = {} # source Material -> ShaderMaterial
 	for part: MeshInstance3D in parts:
@@ -348,6 +366,10 @@ func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
 	if source.resource_name == MASK_MATERIAL_NAME:
+		var zones: Array[Texture2D] = _make_mask_zone_textures()
+		mat.set_shader_parameter(&"albedo_color", Color.WHITE)
+		mat.set_shader_parameter(&"albedo_texture", zones[0])
+		mat.set_shader_parameter(&"emissive_mask", zones[1])
 		mat.set_shader_parameter(&"emissive_enabled", true)
 		mat.set_shader_parameter(&"emissive_color", WEAKPOINT_AMBER)
 		mat.set_shader_parameter(&"emissive_energy", MASK_GLOW_IDLE)
@@ -361,6 +383,65 @@ func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	ink.albedo_color = INK_COLOR
 	mat.next_pass = ink
 	return mat
+
+
+## Zone of a triangle by its centroid, in the mask mesh's local space.
+static func mask_zone_for(c: Vector3) -> int:
+	var eye_d: float = Vector2(c.y, c.z).distance_to(MASK_EYE_CENTRE)
+	if absf(c.x) > MASK_EYE_X - 0.03 and absf(c.x) < MASK_EYE_X + 0.03 and eye_d < MASK_EYE_RADIUS_M:
+		return MASK_ZONE_EYE
+	if absf(c.y - MASK_CROWN_Y) < MASK_SEAM_HALF_M:
+		return MASK_ZONE_SEAM
+	return MASK_ZONE_CROWN if c.y > MASK_CROWN_Y else MASK_ZONE_PLATE
+
+
+## Albedo palette and emission mask: one 16 px block per zone, sampled by per-triangle UVs.
+static func _make_mask_zone_textures() -> Array[Texture2D]:
+	var albedo := Image.create(MASK_ZONE_PX * MASK_ZONE_COUNT, MASK_ZONE_PX, false, Image.FORMAT_RGB8)
+	var glow := Image.create(MASK_ZONE_PX * MASK_ZONE_COUNT, MASK_ZONE_PX, false, Image.FORMAT_RGB8)
+	var colours: Array[Color] = [MASK_CROWN_CRIMSON, MASK_PLATE_TEAL, WEAKPOINT_AMBER, WEAKPOINT_AMBER]
+	for z: int in MASK_ZONE_COUNT:
+		var lit: bool = z >= MASK_ZONE_EYE
+		albedo.fill_rect(Rect2i(z * MASK_ZONE_PX, 0, MASK_ZONE_PX, MASK_ZONE_PX), colours[z])
+		glow.fill_rect(Rect2i(z * MASK_ZONE_PX, 0, MASK_ZONE_PX, MASK_ZONE_PX), Color.WHITE if lit else Color.BLACK)
+	return [ImageTexture.create_from_image(albedo), ImageTexture.create_from_image(glow)]
+
+
+## Re-cuts the mask into per-triangle zones (UVs into the zone palette) so the crown, plate,
+## eyes and seams take their colours with no new art file. The rigged model gets the same
+## slots by keeping the `jackal_mask` material name.
+func _zone_mask_mesh(mask: MeshInstance3D) -> void:
+	var src: ArrayMesh = mask.mesh as ArrayMesh
+	if src == null or src.get_surface_count() == 0:
+		return
+	var arr: Array = src.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	if idx.is_empty():
+		idx = PackedInt32Array(range(verts.size()))
+	var out_v := PackedVector3Array()
+	var out_n := PackedVector3Array()
+	var out_uv := PackedVector2Array()
+	for t: int in idx.size() / 3:
+		var a: int = idx[t * 3]
+		var b: int = idx[t * 3 + 1]
+		var c: int = idx[t * 3 + 2]
+		var zone: int = mask_zone_for((verts[a] + verts[b] + verts[c]) / 3.0)
+		var uv := Vector2((float(zone) + 0.5) / float(MASK_ZONE_COUNT), 0.5)
+		for i: int in [a, b, c]:
+			out_v.append(verts[i])
+			out_n.append(norms[i] if norms.size() > i else Vector3.UP)
+			out_uv.append(uv)
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = out_v
+	out[Mesh.ARRAY_NORMAL] = out_n
+	out[Mesh.ARRAY_TEX_UV] = out_uv
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	mesh.surface_set_material(0, src.surface_get_material(0))
+	mask.mesh = mesh
 
 
 ## Anchor for the shared `ParryTell` starburst glint.
