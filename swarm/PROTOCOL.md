@@ -31,7 +31,7 @@ The repo is **public**. Never commit tokens, keys, `.env` files or anything pers
 | `source:sweep` | filed by the orchestrator from a visual sweep |
 | `resume` | released from a worker that went offline; continue on its existing branch |
 | `playtest` | a human playtest report for the orchestrator to triage |
-| `tool:<name>` | the task needs a tool only some workers have: `tool:rigging` (machine `extra_tools`), `tool:imagegen` (agent `capabilities` in `swarm/runner.json`: the Antigravity workers' Nano Banana, see `kb/guides/image-generation.md`) |
+| `tool:<name>` | the task needs a tool only some workers have: `tool:rigging` (machine `extra_tools`), `tool:imagegen` (agent `capabilities` in `swarm/runner.json`: the Antigravity workers' Nano Banana, see `kb/guides/image-generation.md`), `tool:sfx` (a worker's own `tools` in `swarm/agents.json`: the audio workers that wire the ElevenLabs sound files into the game) |
 | `asset:hero` | art task for an asset seen up close; gets hand-quality retopology and a bigger budget (see `swarm/lanes/art.md`) |
 
 Closed issue = done.
@@ -336,3 +336,4 @@ Every PR uses `.github/pull_request_template.md`. The orchestrator rejects PRs t
 - break a contract, or change one without a Contracts update,
 - change how the lane works without updating its lane file,
 - have no **Learned** line, or a **Quality gate** FAIL without an explanation.
+- add a scene, effect, sound or UI the player should see or hear that nothing in the real game instances (a level, the player scene, an autoload or the HUD, reachable from `main_menu.tscn`). A proof or dev scene alone is not "in the game"; either wire it in or name the follow-up task that does (#702: six effect systems shipped this way and the build had no gunfire effects).
