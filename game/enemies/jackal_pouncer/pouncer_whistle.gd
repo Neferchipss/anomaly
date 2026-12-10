@@ -6,11 +6,11 @@ extends AudioStreamPlayer3D
 const MIX_RATE := 22050
 ## Baked by `res://audio/sfx/jackal_pouncer/bake.gd`: tell length in seconds, stream.
 const WHISTLES: Array[Array] = [
-	[0.5, preload("res://audio/sfx/jackal_pouncer/whistle_short.wav")],
-	[0.7, preload("res://audio/sfx/jackal_pouncer/whistle_normal.wav")],
-	[1.0, preload("res://audio/sfx/jackal_pouncer/whistle_long.wav")],
+	[0.5, preload("res://audio/sfx/jackal_pouncer/whistle_short.res")],
+	[0.7, preload("res://audio/sfx/jackal_pouncer/whistle_normal.res")],
+	[1.0, preload("res://audio/sfx/jackal_pouncer/whistle_long.res")],
 ]
-const CHIME: AudioStreamWAV = preload("res://audio/sfx/jackal_pouncer/chime.wav")
+const CHIME: AudioStreamWAV = preload("res://audio/sfx/jackal_pouncer/chime.res")
 
 
 func play_rising(duration_s: float) -> void:

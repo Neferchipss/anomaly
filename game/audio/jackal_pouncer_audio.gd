@@ -13,20 +13,20 @@ const DamageableScript := preload("res://combat/damageable.gd")
 
 ## Baked cues (#786): the one place that names the files, so the sound pass (#732) swaps them in one edit.
 ## Nothing here is synthesized while playing; rebake with `res://audio/sfx/jackal_pouncer/bake.gd`.
-const HISS_STREAM: AudioStreamWAV = preload("res://audio/sfx/jackal_pouncer/hiss.wav")
+const HISS_STREAM: AudioStreamWAV = preload("res://audio/sfx/jackal_pouncer/hiss.res")
 const CUE_STREAMS: Dictionary = {
-	&"chime": preload("res://audio/sfx/jackal_pouncer/chime.wav"),
-	&"whoosh": preload("res://audio/sfx/jackal_pouncer/whoosh.wav"),
-	&"landing": preload("res://audio/sfx/jackal_pouncer/landing.wav"),
-	&"parried": preload("res://audio/sfx/jackal_pouncer/yelp.wav"),
-	&"burst": preload("res://audio/sfx/jackal_pouncer/bottle_burst.wav"),
-	&"death": preload("res://audio/sfx/jackal_pouncer/death.wav"),
+	&"chime": preload("res://audio/sfx/jackal_pouncer/chime.res"),
+	&"whoosh": preload("res://audio/sfx/jackal_pouncer/whoosh.res"),
+	&"landing": preload("res://audio/sfx/jackal_pouncer/landing.res"),
+	&"parried": preload("res://audio/sfx/jackal_pouncer/yelp.res"),
+	&"burst": preload("res://audio/sfx/jackal_pouncer/bottle_burst.res"),
+	&"death": preload("res://audio/sfx/jackal_pouncer/death.res"),
 }
 ## Whistles baked for three tell lengths (seconds); a tell plays the nearest one.
 const WHISTLE_STREAMS: Array[Array] = [
-	[0.5, preload("res://audio/sfx/jackal_pouncer/whistle_short.wav")],
-	[0.7, preload("res://audio/sfx/jackal_pouncer/whistle_normal.wav")],
-	[1.0, preload("res://audio/sfx/jackal_pouncer/whistle_long.wav")],
+	[0.5, preload("res://audio/sfx/jackal_pouncer/whistle_short.res")],
+	[0.7, preload("res://audio/sfx/jackal_pouncer/whistle_normal.res")],
+	[1.0, preload("res://audio/sfx/jackal_pouncer/whistle_long.res")],
 ]
 
 const POUNCER_GROUP := &"jackal_pouncer"

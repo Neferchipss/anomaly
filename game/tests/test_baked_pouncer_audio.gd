@@ -47,7 +47,7 @@ func test_whistle_for_any_tell_length_is_one_of_three_baked_streams() -> void:
 	_check(seen.size() == 3, "expected exactly 3 baked whistles, got %d" % seen.size())
 	_check(audio.get_whistle_stream(0.7).get_length() > 0.65 and audio.get_whistle_stream(0.7).get_length() < 0.75,
 		"the normal whistle must match the 0.7 s tune tell")
-	_check(audio.get_whistle_stream(Tune.data.pouncer_tell_s).resource_path.ends_with("whistle_normal.wav"),
+	_check(audio.get_whistle_stream(Tune.data.pouncer_tell_s).resource_path.ends_with("whistle_normal.res"),
 		"today's tune tell must use the normal whistle")
 	audio.free()
 

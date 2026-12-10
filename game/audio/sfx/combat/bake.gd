@@ -1,5 +1,5 @@
 extends SceneTree
-## Rewrites the combat cue WAVs from the synth (#786), so the level load never synthesizes them:
+## Rewrites the combat cue AudioStreamWAV resources (`.res`, lossless, loop kept, no import step) from the synth (#786), so the level load never synthesizes them:
 ## `godot --headless --path game --script res://audio/sfx/combat/bake.gd`
 
 const Synth := preload("res://audio/combat_sfx_synth.gd")
@@ -15,7 +15,7 @@ func _initialize() -> void:
 		&"body_hit": Synth.build_body_hit(),
 	}
 	for cue: StringName in cues:
-		var path: String = "%s/%s.wav" % [DIR, cue]
-		var err: Error = (cues[cue] as AudioStreamWAV).save_to_wav(path)
+		var path: String = "%s/%s.res" % [DIR, cue]
+		var err: Error = ResourceSaver.save(cues[cue] as AudioStreamWAV, path)
 		print("%s %s" % [path, error_string(err)])
 	quit()

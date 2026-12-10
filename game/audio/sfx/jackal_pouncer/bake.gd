@@ -1,8 +1,6 @@
 extends SceneTree
-## Rewrites the Jackal Pouncer WAVs from the synth (#786), so the game never synthesizes them:
+## Rewrites the Jackal Pouncer AudioStreamWAV resources (`.res`, lossless, loop kept, no import step) from the synth (#786), so the game never synthesizes them:
 ## `godot --headless --path game --script res://audio/sfx/jackal_pouncer/bake.gd`
-## After baking, run `godot --headless --path game --import` and keep each `.wav.import` at `compress/mode=0`
-## (the default QOA changes the peak and drops the loop); `hiss.wav.import` also needs `edit/loop_mode=2`.
 ## The whistle is baked for three tell lengths (short / normal / long); the Pouncer plays the nearest.
 
 const Synth := preload("res://audio/combat_sfx_synth.gd")
@@ -25,7 +23,7 @@ func _initialize() -> void:
 	for cue: StringName in WHISTLE_TELLS:
 		cues[cue] = Synth.build_pouncer_whistle(WHISTLE_TELLS[cue])
 	for cue: StringName in cues:
-		var path: String = "%s/%s.wav" % [DIR, cue]
-		var err: Error = (cues[cue] as AudioStreamWAV).save_to_wav(path)
+		var path: String = "%s/%s.res" % [DIR, cue]
+		var err: Error = ResourceSaver.save(cues[cue] as AudioStreamWAV, path)
 		print("%s %s" % [path, error_string(err)])
 	quit()

@@ -15,11 +15,11 @@ const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
 
 ## Baked cues: the one place that names the files, so the sound pass (#732) swaps them in one edit.
-const STREAM_PARRY_CLANG: AudioStreamWAV = preload("res://audio/sfx/combat/parry_clang.wav")
-const STREAM_PARRY_CHIME: AudioStreamWAV = preload("res://audio/sfx/combat/parry_chime.wav")
-const STREAM_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/weakpoint_hit.wav")
-const STREAM_RAGE_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/rage_weakpoint_hit.wav")
-const STREAM_BODY_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/body_hit.wav")
+const STREAM_PARRY_CLANG: AudioStreamWAV = preload("res://audio/sfx/combat/parry_clang.res")
+const STREAM_PARRY_CHIME: AudioStreamWAV = preload("res://audio/sfx/combat/parry_chime.res")
+const STREAM_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/weakpoint_hit.res")
+const STREAM_RAGE_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/rage_weakpoint_hit.res")
+const STREAM_BODY_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/body_hit.res")
 
 const CUE_PARRY_CLANG := &"parry_clang"
 const CUE_PARRY_CHIME := &"parry_chime"
