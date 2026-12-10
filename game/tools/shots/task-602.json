@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level4/level_4_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-602-overview", "position": [-17.0, 560.0, -246.0], "look_at": [-30.0, 0.0, -246.0], "fov": 31},
+    {"name": "task-602-exit", "position": [-90.5, 2.4, -449.0], "look_at": [-106.0, 2.2, -449.0], "fov": 75},
+    {"name": "task-602-yard-from-gallery", "position": [-14.7, 13.2, -445.5], "look_at": [-63.0, 3.0, -455.0], "fov": 80}
+  ]
+}
