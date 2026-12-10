@@ -23,6 +23,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Health panel (4×25 segments + damage flash) | `game/ui/hud/health_panel.tscn` | Bottom-left slanted comic panel with partial segment fills |
 | Rage bar (4 segments + 50% notch + prompts) | `game/ui/hud/rage_bar.tscn` | Bottom-center; flashes at 100, reads bound key from `InputMap`, active state between `rage_activated` and `rage_ended` |
 | Satchel counter and grapple prompt | `game/ui/hud/satchel_counter.tscn`, `grapple_prompt.tscn` | Children of `hud.tscn`; `satchels_changed` / `grapple_target_changed`. Hidden until the signal says otherwise |
+| Enemy counter (`LEFT: N`, `WAVE 2/3`) | `game/ui/hud/enemy_counter.tscn` | `%EnemyCounter`, top right under the speedrun timer. `arena_started` to `arena_cleared`, hidden in the boss fight. The bus has no wave size or total, so it reads the matching `Arena`'s getters; without one it counts groups `enemy` / `enemies`. Proof: `hud/proof/enemy_counter_proof.tscn` |
 | Device in use (for glyphs) | `game/ui/hud/input_device.gd` | `%InputDevice` in the HUD, signal `changed(gamepad)`; a new prompt gets a `set_gamepad()` call in `hud.gd` |
 | InputMap key/gamepad glyph helper | `game/ui/hud/input_glyphs.gd` | `InputGlyphs.get_action_label(&"action")` strips `(Physical)` and works headless |
 | HUD proof scenes | `game/ui/hud/proof/` | Test arena + HUD + state emitters (`state_full`, `state_hurt`, `state_rage_ready`, `state_rage_active`), fed through the bus |
