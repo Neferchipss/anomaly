@@ -3,7 +3,7 @@ extends Node3D
 ## Warm work-lamp breadcrumbs along a Level 1 connector walk.
 ##
 ## Child `OmniLight3D`s (the lamps) and `SpotLight3D`s (an exit glow) sit dim
-## until `Events.arena_cleared` fires for one of `arena_ids`, then ease up to
+## (lit at once when `arena_ids` is empty) until `Events.arena_cleared` fires for one of `arena_ids`, then ease up to
 ## their lit energy. Each OmniLight3D also gets a small emissive lamp housing so
 ## the lamp reads even when its light is dim. No text, no arrows.
 
@@ -12,11 +12,12 @@ const LIT_ENERGY := 1.2
 const EXIT_DIM_ENERGY := 0.5
 const EXIT_LIT_ENERGY := 1.4
 const FADE_S := 1.6
-## Warm work-lamp orange. Kept >= 0.22 away from every reserved gameplay colour
-## (weakpoint amber #ffb21f in particular) so it never reads as a weakpoint.
-const LAMP_COLOR := Color(1.0, 0.45, 0.16, 1.0)
+## Warm-white wayfinding light (#fff4e0), the colour DESIGN gives exits. It is far
+## from every reserved gameplay colour, so it never reads as a weakpoint.
+const LAMP_COLOR := Color("#fff4e0")
 
-## Arena ids whose clear lights this walk. Empty = any arena clear.
+## Arena ids whose clear lights this walk. Empty = lit from the start and stays on
+## (a walk before any fight, such as C1A).
 @export var arena_ids: Array[StringName] = []
 
 var lit: bool = false
@@ -28,6 +29,8 @@ func _ready() -> void:
 		if child is OmniLight3D:
 			_add_housing(child as OmniLight3D)
 	_apply(0.0)
+	if arena_ids.is_empty():
+		light_up(true)
 	if not Events.arena_cleared.is_connected(_on_arena_cleared):
 		Events.arena_cleared.connect(_on_arena_cleared)
 
@@ -65,6 +68,7 @@ func _apply(t: float) -> void:
 	for child: Node in get_children():
 		if child is OmniLight3D:
 			var o: OmniLight3D = child as OmniLight3D
+			o.light_color = LAMP_COLOR
 			o.light_energy = lerpf(DIM_ENERGY, LIT_ENERGY, t)
 			o.shadow_enabled = false
 			var housing: MeshInstance3D = o.get_node_or_null("Housing") as MeshInstance3D
@@ -73,6 +77,7 @@ func _apply(t: float) -> void:
 				mat.emission_energy_multiplier = lerpf(0.5, 2.4, t)
 		elif child is SpotLight3D:
 			var s: SpotLight3D = child as SpotLight3D
+			s.light_color = LAMP_COLOR
 			s.light_energy = lerpf(EXIT_DIM_ENERGY, EXIT_LIT_ENERGY, t)
 			s.shadow_enabled = false
 
