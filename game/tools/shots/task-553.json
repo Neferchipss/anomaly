@@ -1,0 +1,16 @@
+{
+  "scene": "res://enemies/boss/boss_debug.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-553-phase2-climb",
+      "position": [0.0, 10.0, 34.0],
+      "look_at": [0.0, 8.0, 0.0],
+      "fov": 70
+    }
+  ]
+}

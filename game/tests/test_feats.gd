@@ -1,0 +1,261 @@
+extends RefCounted
+## Headless tests for `FeatTracker` (#535): one skill-point feat per level, paid once through `Skills.award`.
+## Each test uses its own `Skills` node and feat save in `user://`, so the real saves stay untouched.
+
+const SkillsScript := preload("res://autoload/skills.gd")
+const FeatScript := preload("res://player/feats/feat_tracker.gd")
+const SKILLS_PATH := "user://feats_test_skills.cfg"
+const FEATS_PATH := "user://feats_test_feats.cfg"
+
+const BRUTE_SRC := """extends Node3D
+signal drum_broken()
+signal tank_detonated(damage: float)
+"""
+const HERALD_SRC := """extends Node3D
+signal damaged(amount: float, source: Node, is_weakpoint: bool)
+"""
+
+var _failed: Array[String] = []
+
+
+func fail(msg: String) -> void:
+	_failed.append(msg)
+
+
+func _root() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root
+
+
+func _clean() -> void:
+	DirAccess.remove_absolute(SKILLS_PATH)
+	DirAccess.remove_absolute(FEATS_PATH)
+
+
+func _make_skills() -> Node:
+	var skills: Node = SkillsScript.new()
+	skills.set(&"save_path", SKILLS_PATH)
+	_root().add_child(skills)
+	# The real autoload hears the same Events; keep it out of the count.
+	var real: Node = _root().get_node_or_null(^"Skills")
+	if real != null:
+		for pair: Array in [[Events.level_completed, &"_on_level_completed"]]:
+			var sig: Signal = pair[0]
+			var handler := Callable(real, pair[1])
+			if sig.is_connected(handler):
+				sig.disconnect(handler)
+	return skills
+
+
+func _restore_real() -> void:
+	var real: Node = _root().get_node_or_null(^"Skills")
+	if real != null and not Events.level_completed.is_connected(Callable(real, &"_on_level_completed")):
+		Events.level_completed.connect(Callable(real, &"_on_level_completed"))
+
+
+func _make_tracker(level: StringName, skills: Node) -> Node:
+	var tracker: Node = FeatScript.new()
+	tracker.set(&"level_id", level)
+	tracker.set(&"save_path", FEATS_PATH)
+	tracker.set(&"skills", skills)
+	_root().add_child(tracker)
+	return tracker
+
+
+func _drop(nodes: Array, keep_saves: bool = false) -> void:
+	for node: Variant in nodes:
+		if is_instance_valid(node):
+			(node as Node).get_parent().remove_child(node)
+			(node as Node).free()
+	if not keep_saves:
+		_clean()
+	_restore_real()
+
+
+func _paid(skills: Node, level: StringName) -> bool:
+	# `award` refuses a repeat, so a refused award means the feat paid already.
+	return not skills.call(&"award", StringName("feat:" + String(level)), 1)
+
+
+func _kills(n: int, by_weakpoint: bool) -> void:
+	for i: int in n:
+		var dummy := Node.new()
+		Events.enemy_killed.emit(dummy, by_weakpoint)
+		dummy.free()
+
+
+func test_l1_pays_at_half_weakpoint_kills() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_1", skills)
+	_kills(2, true)
+	_kills(2, false)
+	Events.level_completed.emit(&"level_1", 60.0)
+	if not _paid(skills, &"level_1"):
+		fail("L1: 2 of 4 kills by weakpoint (50%) should pay")
+	if not tracker.call(&"status", &"level_1")["done"]:
+		fail("L1: status should say done")
+	_drop([tracker, skills])
+
+
+func test_l1_fails_at_49_percent() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_1", skills)
+	_kills(49, true)
+	_kills(51, false)
+	Events.level_completed.emit(&"level_1", 60.0)
+	if _paid(skills, &"level_1"):
+		fail("L1: 49% weakpoint kills must not pay")
+	if tracker.call(&"status", &"level_1")["done"]:
+		fail("L1: status must not say done at 49%")
+	_drop([tracker, skills])
+
+
+func test_l1_pays_only_when_the_level_completes() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_1", skills)
+	_kills(4, true)
+	if _paid(skills, &"level_1"):
+		fail("L1 is judged at level_completed, not before")
+	_drop([tracker, skills])
+
+
+func test_l2_pays_on_the_third_parry() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_2", skills)
+	Events.parry_succeeded.emit(null)
+	Events.parry_succeeded.emit(null)
+	if _paid(skills, &"level_2"):
+		fail("L2: two parries must not pay")
+	Events.parry_succeeded.emit(null)
+	if not _paid(skills, &"level_2"):
+		fail("L2: the third parry pays at once")
+	_drop([tracker, skills])
+
+
+func test_l3_needs_both_brute_weakpoints() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_3", skills)
+	var brute: Node3D = _mock(BRUTE_SRC, &"brute")
+	brute.emit_signal(&"drum_broken")
+	brute.emit_signal(&"drum_broken")
+	if _paid(skills, &"level_3"):
+		fail("L3: the drum alone must not pay")
+	brute.emit_signal(&"tank_detonated", 100.0)
+	if not _paid(skills, &"level_3"):
+		fail("L3: drum and tank broken pays at once")
+	_drop([tracker, brute, skills])
+
+
+func test_l4_pays_for_a_clean_weakpoint_kill() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_4", skills)
+	var herald: Node3D = _mock(HERALD_SRC, &"herald")
+	herald.emit_signal(&"damaged", 40.0, null, true)
+	Events.enemy_killed.emit(herald, true)
+	if not _paid(skills, &"level_4"):
+		fail("L4: a weakpoint-only Herald kill pays")
+	_drop([tracker, herald, skills])
+
+
+func test_l4_fails_after_one_body_hit() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_4", skills)
+	var herald: Node3D = _mock(HERALD_SRC, &"herald")
+	herald.emit_signal(&"damaged", 10.0, null, false)
+	herald.emit_signal(&"damaged", 40.0, null, true)
+	Events.enemy_killed.emit(herald, true)
+	if _paid(skills, &"level_4"):
+		fail("L4: one body hit on that Herald must spoil the feat")
+	# A second, clean Herald still counts.
+	var second: Node3D = _mock(HERALD_SRC, &"herald")
+	Events.enemy_killed.emit(second, true)
+	if not _paid(skills, &"level_4"):
+		fail("L4: another Herald killed cleanly pays")
+	_drop([tracker, herald, second, skills])
+
+
+func test_l5_pays_without_dying_and_fails_after_a_death() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_5", skills)
+	Events.player_died.emit()
+	Events.level_completed.emit(&"level_5", 300.0)
+	if _paid(skills, &"level_5"):
+		fail("L5: finishing after a death must not pay")
+	_drop([tracker, skills])
+	skills = _make_skills()
+	tracker = _make_tracker(&"level_5", skills)
+	Events.level_completed.emit(&"level_5", 300.0)
+	if not _paid(skills, &"level_5"):
+		fail("L5: a deathless clear pays")
+	_drop([tracker, skills])
+
+
+func test_a_feat_never_pays_twice_across_a_save_reload() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_2", skills)
+	for i: int in 3:
+		Events.parry_succeeded.emit(null)
+	var earned: int = int(skills.call(&"points_earned"))
+	# More parries after payment change nothing.
+	Events.parry_succeeded.emit(null)
+	_drop([tracker, skills], true)
+	# Reload: same saves, fresh nodes. The feat is done and a new run of parries pays nothing more.
+	skills = SkillsScript.new()
+	skills.set(&"save_path", SKILLS_PATH)
+	_root().add_child(skills)
+	tracker = _make_tracker(&"level_2", skills)
+	if int(skills.call(&"points_earned")) != earned or earned != 1:
+		fail("L2: expected 1 point kept across reload, got %d then %d" % [earned, skills.call(&"points_earned")])
+	if not tracker.call(&"status", &"level_2")["done"]:
+		fail("L2: status should still say done after a reload")
+	for i: int in 3:
+		Events.parry_succeeded.emit(null)
+	if int(skills.call(&"points_earned")) != 1:
+		fail("L2: paid twice across a save reload")
+	_drop([tracker, skills])
+
+
+func test_feats_only_count_in_their_own_level() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_3", skills)
+	for i: int in 3:
+		Events.parry_succeeded.emit(null)
+	if _paid(skills, &"level_2") or _paid(skills, &"level_3"):
+		fail("parries in level 3 must not pay the level 2 feat")
+	_drop([tracker, skills])
+
+
+func test_status_text_for_every_level() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_2", skills)
+	for id: StringName in [&"level_1", &"level_2", &"level_3", &"level_4", &"level_5"]:
+		var st: Dictionary = tracker.call(&"status", id)
+		if String(st.get("text", "")) == "" or st.get("done", true) != false:
+			fail("status(%s) should have text and not be done: %s" % [id, st])
+	_drop([tracker, skills])
+
+
+func _mock(source: String, group: StringName) -> Node3D:
+	var script := GDScript.new()
+	script.source_code = source
+	script.reload()
+	var node := Node3D.new()
+	node.set_script(script)
+	node.add_to_group(group)
+	_root().add_child(node)
+	# `FeatTracker` hooks nodes already in the group when it starts or after `node_added` (deferred);
+	# connect it directly here since tests do not wait a frame.
+	for t: Node in _root().get_children():
+		if t is FeatTracker:
+			t.call(&"_watch", node)
+	return node

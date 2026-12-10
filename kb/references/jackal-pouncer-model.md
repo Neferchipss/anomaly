@@ -1,5 +1,8 @@
 # Jackal Pouncer model (fodder B: the Claw's slim sibling with two back pressure bottles)
-Used by: #377
+Used by: #377, #484
+
+## Current source: the team Claw mesh (#484)
+The game model is derived from `art-src/enemies/jackal_claw/jackal_claw.blend` by `art-src/enemies/jackal_pouncer/build_pouncer_from_claw.py` (what changed: that folder's README). Slim x-scale on body/legs/head, mask merged into the head, machine claws scaled to 0.58 as arms, albedo recoloured, bottles modelled with flat materials, 11,162 tris. Gotchas: the Claw object origins are the joints, so build in world space then shift to the new pivots; decimate after slimming (UVs ride along); untextured materials work with the visual script (it falls back to `albedo_color`). The notes below describe the earlier procedural build.
 
 The Pouncer is made from the Claw's model (`kb/references/jackal-claw-model.md`) so the pair read as one family;
 the references below only decide what changes. No third-party image is stored here.

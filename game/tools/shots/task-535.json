@@ -1,0 +1,10 @@
+{
+  "scene": "res://player/feats/feat_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 10,
+  "shots": [
+    { "name": "task-535-feats", "position": [0, 0, 0], "look_at": [0, 0, -1], "fov": 65, "settle_frames": 10 }
+  ]
+}

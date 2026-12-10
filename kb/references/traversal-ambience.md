@@ -34,3 +34,32 @@ Knocks and skitters are more frequent than the 15-45 s example because arena gap
 - [x] Groan never closer than 25 s apart
 - [x] Silent during arenas
 - [ ] Judged by ear in a level next to the music's ambience layer (playtest)
+
+---
+
+# Level 2 and Level 3 beds (#487)
+Used by: #487. Studied from written sources only (2026-12-10); nobody has compared recordings by ear yet.
+Beds: `game/audio/ambience/ambience_bed_synth.gd`, picked per level with `TraversalAmbience.bed`.
+
+## Level 2: the junkyard
+| Reference | Where | What we take |
+|---|---|---|
+| Half-Life 2 Ravenholm / canal soundscapes (Source `playrandom` of metal creaks and distant machinery) | [TWHL soundscape tutorial](https://twhl.info/index.php/wiki/view/102) (same page as above) | Industrial places are one quiet bed plus rare, far, randomly placed machine sounds; the crusher is a slow thump every 7-18 s, never rhythmic |
+| Dune: Awakening wreck fields | [sound team interview](https://www.asoundeffect.com/dune-awakening-game-audio/) | Metal under wind: thin whistling instead of sand hiss; big objects get their own distance layer |
+| Dark Souls / Bloodborne high-wire areas (general community write-ups of creaking rope and chain sound) | not read directly | Cable creak is a stick-slip squeal with a gliding pitch, not a loop |
+
+Ours: bed = high resonant whistle through scrap with a ringing sheet-metal band (little rumble). One-shots: cable creak (3 takes, 1.2-2.4 s), distant crusher (2 takes, 3.2 s, low-passed thumps and an echo), Scrap Kite cry far off (2 takes, 18-40 s apart, thin falling whistle), wreck groan (Level 1's, from the Derrick direction).
+
+## Level 3: the dead street
+| Reference | Where | What we take |
+|---|---|---|
+| The Last of Us / Metro style ruined-city ambience (general write-ups: wind in cloth, far gunfire reverb) | not read directly | Gunfire is far, flat and echoed; it must read as someone else's war, not a threat to walk to |
+| Dune: Awakening | [sound team interview](https://www.asoundeffect.com/dune-awakening-game-audio/) | The wreck grows louder as you get nearer: same hull, brighter and 4 dB louder here |
+| Half-Life 2 (Source soundscapes) | [TWHL tutorial](https://twhl.info/index.php/wiki/view/102) | One looping bed plus randomly timed, pitched, placed one-shots; the broken PA is the "random wait" one |
+
+Ours: bed = duller wind, cloth rustle, faint 100 Hz hum of dead wiring (-1.5 dB). One-shots: tarp flap (3 takes, ragged cloth snaps), broken PA (2 takes, buzz, stuck tone, dropouts, crackle), gunfire echo (3 takes, 18-40 s apart, cracks with two echoes), nearer wreck groan (2 takes, +4 dB).
+
+## Checklist
+- [x] Own bed and 4 one-shot layers per level, different from Level 1 and from each other
+- [x] Fade out on `arena_started`, in on `arena_cleared` (headless test, both beds)
+- [ ] Judged by ear in each level (playtest)

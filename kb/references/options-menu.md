@@ -22,3 +22,20 @@ Pause card widened to 760 px, same slanted crimson ribbon, ink borders and halft
 - [x] Readable at 1280×720 and 2560×1440
 - [x] No reserved gameplay colours
 - [x] Keyboard and gamepad reach every control (focus scrolls the bindings list)
+
+## Audio volumes (#539)
+| Source | Where | What it sets |
+|---|---|---|
+| Guidelines | [Game Accessibility Guidelines: separate volume controls](https://gameaccessibilityguidelines.com/provide-separate-volume-controls-or-mutes-for-effects-speech-and-background-music/) | Effects and music are controlled or muted separately, so one never has to drown the other. It names the Diablo 3, Killer Instinct and StarCraft II audio options as good examples (their screens were not viewed for this task). |
+
+What we take: one slider per bus (Master, Music, Sound effects, Interface), shown as a percentage, 0 mutes, changes apply at once. Same row builder, frame and focus as the other sliders.
+
+- [x] Music can be turned down or muted without touching gunfire
+- [x] Values survive a restart
+
+## Camera shake and hit-stop (#612)
+| Source | Where | What it sets |
+|---|---|---|
+| ULTRAKILL | [wiki](https://ultrakill.wiki.gg/wiki/Parry), breakdown in [fps-impact-juice](fps-impact-juice.md) | A single screen-shake accessibility slider (0–200%). |
+
+What we take: one slider on Gameplay for the shared multiplier, 0 is off. Unlike ULTRAKILL ours stops at 100%: the menu only turns the effect down.

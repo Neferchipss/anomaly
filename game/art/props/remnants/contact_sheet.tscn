@@ -1,0 +1,33 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://art/props/remnants/contact_sheet.gd" id="1_sheet"]
+[ext_resource type="Compositor" path="res://shaders/comic/comic_compositor.tres" id="2_comp"]
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="3_shader"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.85, 0.5, 0.35, 1)
+
+[sub_resource type="PlaneMesh" id="floor_mesh"]
+size = Vector2(40, 40)
+
+[sub_resource type="ShaderMaterial" id="floor_mat"]
+shader = ExtResource("3_shader")
+shader_parameter/albedo_color = Color(0.6, 0.5, 0.38, 1)
+
+[node name="RemnantsContactSheet" type="Node3D"]
+script = ExtResource("1_sheet")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+compositor = ExtResource("2_comp")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.7, -0.5, 0)
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 1.12
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("floor_mesh")
+surface_material_override/0 = SubResource("floor_mat")
