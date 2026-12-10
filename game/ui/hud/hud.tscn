@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://ui/hud/enemy_counter.tscn" id="14"]
 
+[ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhp"]
+
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 26.0
 content_margin_top = 8.0
@@ -225,3 +227,6 @@ label_settings = SubResource("reserve")
 [node name="StoryCaptions" parent="." instance=ExtResource("12")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("13")]
+
+[node name="LowHealthWarning" type="CanvasLayer" parent="."]
+script = ExtResource("lowhp")
