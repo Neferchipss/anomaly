@@ -5,6 +5,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 
 | Topic | Breakdown | References (games) | Used by |
 |---|---|---|---|
+| Ledger finds: tick, latch, stamp | [ledger-audio](ledger-audio.md) | Hollow Knight, Hades | #660 |
 | Comic-book / ink shading | [comic-shading.md](comic-shading.md) | Forgive Me Father 2, Hi-Fi RUSH, Borderlands 3, Sable, MadWorld, Guilty Gear Xrd | #10 |
 | HUD ammo / weapon panel | [hud-ammo-panel](hud-ammo-panel.md) | our slide 6 mock-up, Helldivers (counter-example) | #17 |
 | HUD health & Rage | [hud-health-rage](hud-health-rage.md) | our slides 5–6 mock-ups, Forgive Me Father 2, DOOM Eternal, ULTRAKILL | #72 |
@@ -51,6 +52,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Crusher Pit set dressing (scrap compactor bed, container ring) | [level2-crusher-pit-art](level2-crusher-pit-art.md) | Scrap balers (HYDAC, Enerpat), intermodal containers, scrapyards, overhead cable runs | #400 (Level 2 A1 art) |
 | Hanging Derrick set dressing (rusted derrick crane yard, siphon cables, Kite nests) | [level2-hanging-derrick-art](level2-hanging-derrick-art.md) | Derricks, lattice crawler cranes, scrapyards, catenary power lines, black kite nests, tarp rigging | #414 (Level 2 A2 art) |
 | Level 2 walks art (Rigger's Gap crane rig, Cable Catwalk) | [level2-walks-art](level2-walks-art.md) | Gantry cranes, catenary cables, intermodal container stacks, Half-Life 2 Route Kanal, Borderlands | #485 |
+| Level 3 walks art (Shanty Overpass, Blast Breach barricade) | [level3-walks-art](level3-walks-art.md) | Kowloon Walled City, shanty towns, Dharavi, barricades, Jersey barriers, Half-Life 2 Route Kanal | #486 |
 | Jackal Claw voice & foley | [jackal-claw-audio](jackal-claw-audio.md) | spotted hyena calls, metal/servo foley, Left 4 Dead, ULTRAKILL | #366 (`JackalClawAudio`) |
 | Scrap Kite voice & foley | [scrap-kite-audio](scrap-kite-audio.md) | ULTRAKILL Drone/Virtue, Left 4 Dead, ratchet/winch mechanics, stick-slip friction | #398 (`ScrapKiteAudio`) |
 | Jackal Pouncer voice (hiss, crouch whistle, leap, bottle burst) | [jackal-pouncer-audio](jackal-pouncer-audio.md) | Left 4 Dead Hunter, ULTRAKILL Filth & Cerberus, pressure-vessel failure (patent) | #383 (`JackalPouncerAudio`) |
@@ -72,3 +74,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Skill tree sounds (buy clunk, refund ratchet, point-earned chime, deny knock) | [skill-tree-audio](skill-tree-audio.md) | Hades Mirror, Borderlands 2, Dead Cells forge, Sekiro | #525 (`SkillSfx`) |
 | Remnant props (D-006) | [remnant-props.md](remnant-props.md) | The Last of Us Part II, Return of the Obra Dinn, Disco Elysium | #654 |
 | Skill tree screen (columns, fork pairs, locked reasons) | [skill-tree-screen](skill-tree-screen.md) | Hades Mirror, Ultrakill shop, Sekiro | #527 |
+| Bad Ideas menu (cheat/modifier toggles) | [bad-ideas-menu](bad-ideas-menu.md) | Celeste Assist Mode, Hades Pact of Punishment | #658 |

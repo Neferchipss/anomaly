@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://vfx/boss/boss_feel_proof.gd" id="1"]
+
+[node name="BossFeelProof" type="Node3D"]
+script = ExtResource("1")

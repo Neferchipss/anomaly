@@ -59,6 +59,7 @@ var _applied_pos_offset: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
+	add_to_group(&"camera_feel")
 	_last_ticks_usec = Time.get_ticks_usec()
 	_connect_events()
 	_sync_bound_camera()
