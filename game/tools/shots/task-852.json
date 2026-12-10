@@ -19,6 +19,13 @@
       "look_at": [10.0, 15.5, 10.0],
       "fov": 60.0,
       "settle_frames": 10
+    },
+    {
+      "name": "task-852-cut-cable-floor",
+      "position": [8.0, 9.0, 3.0],
+      "look_at": [-4.0, 0.0, 12.0],
+      "fov": 75.0,
+      "settle_frames": 10
     }
   ]
 }

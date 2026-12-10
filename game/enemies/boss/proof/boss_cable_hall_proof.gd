@@ -17,6 +17,9 @@ func _ready() -> void:
 	var boss: Node3D = load("res://enemies/boss/boss_heart.tscn").instantiate()
 	hall.add_child(boss)
 	await get_tree().process_frame
+	# The controller drives its cables (taut, reset, retire); freeze it so the posed states hold.
+	boss.set_process(false)
+	boss.set_physics_process(false)
 	var cables: Array[BossCable] = []
 	_collect(hall, cables)
 	cables.sort_custom(func(a: BossCable, b: BossCable) -> bool: return a.name < b.name)
