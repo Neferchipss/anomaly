@@ -12,7 +12,7 @@ func _ready() -> void:
 		add_child(arena)
 		if scene == A2:
 			arena.position.x = 200.0
-		for n: String in ["Player", "HUD", "DirectionalLight3D"]:
+		for n: String in ["Player", "HUD"]:
 			var node: Node = arena.get_node_or_null(n)
 			if node != null:
 				arena.remove_child(node)
