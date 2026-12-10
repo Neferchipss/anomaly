@@ -164,9 +164,7 @@ transform = Transform3D(0.939693, 0.283548, -0.191255, 0, 0.559193, 0.829038, 0.
 light_color = Color(1, 0.92, 0.80, 1)
 light_energy = 1.25
 shadow_enabled = true
-directional_shadow_mode = 1
-directional_shadow_fade_start = 0.8
-directional_shadow_max_distance = 60.0
+directional_shadow_max_distance = 110.0
 
 [node name="ArchwaySunBounce" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -13.2)
