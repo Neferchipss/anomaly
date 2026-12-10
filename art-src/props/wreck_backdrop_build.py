@@ -1,4 +1,7 @@
-"""Builds art-src/props/wreck_backdrop.blend and game/art/props/wreck_backdrop/wreck_backdrop.glb.
+"""SUPERSEDED (#947): the horizon wreck is now the team's robot, built by art-src/props/wreck_team/build_wreck_team.py.
+Running this script would overwrite wreck_backdrop.glb with the old 3k-tri blockout; kept for reference only.
+
+Builds art-src/props/wreck_backdrop.blend and game/art/props/wreck_backdrop/wreck_backdrop.glb.
 
 Run from the repo root:  blender -b --factory-startup --python art-src/props/wreck_backdrop_build.py
 Z up, front faces -Y (Godot +Z), origin at base centre, peak at exactly 100 m.

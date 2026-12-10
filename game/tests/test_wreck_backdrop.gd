@@ -28,6 +28,8 @@ func test_model_is_in_budget_and_ignores_fog() -> void:
 	if meshes.is_empty():
 		fail("no mesh loaded from wreck_backdrop.glb")
 	var triangles := 0
+	var bounds := AABB()
+	var first := true
 	for node: Node in meshes:
 		var mesh_node := node as MeshInstance3D
 		for i: int in mesh_node.mesh.get_surface_count():
@@ -36,10 +38,13 @@ func test_model_is_in_budget_and_ignores_fog() -> void:
 			var material := mesh_node.get_surface_override_material(i) as ShaderMaterial
 			if material == null or not material.shader.code.contains("fog_disabled"):
 				fail("surface %d does not use the fog-exempt shader" % i)
-		var height: float = mesh_node.mesh.get_aabb().size.y
-		if absf(height - wreck.MODEL_HEIGHT_M) > 0.5:
-			fail("model is %.1f m tall, the sky share assumes %.1f" % [height, wreck.MODEL_HEIGHT_M])
-	if triangles > 6000:
-		fail("%d triangles, budget is 6000" % triangles)
+		bounds = mesh_node.mesh.get_aabb() if first else bounds.merge(mesh_node.mesh.get_aabb())
+		first = false
+	# The model is joined per material zone, so the height is that of all zones together.
+	if absf(bounds.size.y - wreck.MODEL_HEIGHT_M) > 0.5:
+		fail("model is %.1f m tall, the sky share assumes %.1f" % [bounds.size.y, wreck.MODEL_HEIGHT_M])
+	# Horizon hero budget (#947): the team robot, 25k-35k triangles.
+	if triangles > 35000 or triangles < 25000:
+		fail("%d triangles, budget is 25000-35000" % triangles)
 	wreck.get_parent().remove_child(wreck)
 	wreck.free()
