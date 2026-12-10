@@ -21,6 +21,7 @@ const EnemyPresenceAudioScript := preload("res://enemies/base/enemy_presence_aud
 
 const ENEMY_GROUP := &"enemy"
 const WEAKPOINT_AMBER := Color(1.0, 0.6980, 0.1216, 1.0) # #ffb21f
+const STAGGER_HALO_BONE := Color(0.9373, 0.9020, 0.8235, 1.0) # #efe6d2
 const INK_DARK := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012
 const BODY_FLASH_COLOR := Color(1.0, 0.96, 0.88, 1.0)
 const STAGGER_RECOIL_PITCH_RAD := 0.28
@@ -663,9 +664,10 @@ func _ensure_stagger_indicator() -> void:
 	ring_mesh.rings = 20
 	ring_mesh.ring_segments = 10
 
+	# Bone-white, not amber: the weakpoint must be the only amber on a staggered enemy.
 	var amber_mat := StandardMaterial3D.new()
 	amber_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	amber_mat.albedo_color = WEAKPOINT_AMBER
+	amber_mat.albedo_color = STAGGER_HALO_BONE
 
 	var ink_mat := StandardMaterial3D.new()
 	ink_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -693,9 +695,9 @@ func _ensure_stagger_indicator() -> void:
 
 	# Three chunky comic diamond stars orbiting the stagger halo with dark ink hulls.
 	var star_mesh := PrismMesh.new()
-	star_mesh.size = Vector3(0.15, 0.18, 0.12)
+	star_mesh.size = Vector3(0.075, 0.09, 0.06)
 	var star_ink_mesh := PrismMesh.new()
-	star_ink_mesh.size = Vector3(0.20, 0.23, 0.17)
+	star_ink_mesh.size = Vector3(0.12, 0.14, 0.105)
 	for i: int in 3:
 		var angle: float = (TAU / 3.0) * float(i)
 		var star_pivot := Node3D.new()
