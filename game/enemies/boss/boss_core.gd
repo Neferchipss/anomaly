@@ -50,6 +50,9 @@ var _iris_timer: float = 0.0
 var _iris_amount: float = 0.0
 var _iris_dead: bool = false
 var _valve_dead: Array[bool] = [false, false, false]
+var _valves_enabled: bool = true
+var _petal_rest: Array[Transform3D] = []
+var _petal_tweens: Array[Tween] = []
 
 var _body: Node3D
 var _shell: MeshInstance3D
@@ -93,6 +96,7 @@ func drop_petals() -> void:
 		var end_origin: Vector3 = global_position + out * ring + Vector3.UP * 0.25
 		var end_basis: Basis = from.basis * Basis(Vector3.RIGHT, deg_to_rad(90.0))
 		var tween: Tween = petal.create_tween()
+		_petal_tweens.append(tween)
 		tween.tween_method(_fall_petal.bind(petal, from, end_origin, end_basis), 0.0, 1.0,
 				Tune.data.boss_core_petal_fall_s)
 	petals_dropped.emit()
@@ -134,6 +138,84 @@ func open_iris(s: float) -> void:
 	_iris_timer = s
 	_iris_health.locked = false
 	_iris_box.set(&"collision_layer", WEAKPOINT_LAYER)
+
+
+# ---- controller API (BossController, #553) --------------------------------------------------
+
+func petals_down() -> bool:
+	return _petals_down
+
+
+func is_attacking() -> bool:
+	return _state != State.IDLE
+
+
+func hang_height() -> float:
+	return get_hang_height()
+
+
+## Shows or hides the valves as targets: while off they take no damage (Phase 1, petals on).
+func set_valves_enabled(on: bool) -> void:
+	_valves_enabled = on
+	for i: int in VALVE_COUNT:
+		_valve_health[i].locked = not on or _valve_dead[i]
+
+
+## The controller's per-frame call. The core ticks itself in `_physics_process`, so this does nothing.
+func advance(_delta: float) -> void:
+	pass
+
+
+## Petals back on, valves and iris restored (checkpoint resume at the start of Phase 2).
+func reset() -> void:
+	for tween: Tween in _petal_tweens:
+		if tween != null and tween.is_valid():
+			tween.kill()
+	_petal_tweens.clear()
+	_petals_down = false
+	for i: int in PETAL_COUNT:
+		_petals[i].reparent(_body, false)
+		_petals[i].transform = _petal_rest[i]
+		_petals[i].visible = true
+	for i: int in VALVE_COUNT:
+		_valve_dead[i] = false
+		_valve_health[i].max_health = Tune.data.boss_valve_hp
+		_valve_boxes[i].set(&"collision_layer", WEAKPOINT_LAYER)
+		_valves[i].visible = true
+		var mesh: MeshInstance3D = _valves[i].get_node_or_null(^"Vent") as MeshInstance3D
+		if mesh != null:
+			mesh.material_override = _amber_mat
+	set_valves_enabled(false)
+	_iris_dead = false
+	_iris_timer = 0.0
+	_iris_health.max_health = Tune.data.boss_iris_hp
+	_iris_health.locked = true
+	_iris_box.set(&"collision_layer", 0)
+	_state = State.IDLE
+	_show_flame(false)
+	_end_attack()
+
+
+## Petals gone and valves dead without events (debug start at Phase 3).
+func retire_valves() -> void:
+	drop_petals()
+	for i: int in VALVE_COUNT:
+		_valve_dead[i] = true
+		_valve_health[i].locked = true
+		_valve_boxes[i].set(&"collision_layer", 0)
+		_valves[i].visible = false
+
+
+func kill_valve(index: int) -> void:
+	if not _petals_down:
+		drop_petals()
+	_valve_health[index].locked = false
+	_valve_health[index].damage_for(_valve_health[index].health * 10.0, true)
+
+
+func kill_iris() -> void:
+	_iris_health.locked = false
+	_iris_health.damage_for(_iris_health.health * 10.0, true)
 
 
 # ---- queries --------------------------------------------------------------------------------
@@ -446,6 +528,7 @@ func _build_petals(radius: float, center_y: float) -> void:
 		pivot.add_child(slab)
 		_body.add_child(pivot)
 		_petals.append(pivot)
+		_petal_rest.append(pivot.transform)
 
 
 func _build_valves() -> void:
@@ -460,7 +543,7 @@ func _build_valves() -> void:
 		_body.add_child(valve)
 		var health := PartDamageable.new()
 		health.name = "Health"
-		health.max_health = Tune.data.boss_core_valve_hp
+		health.max_health = Tune.data.boss_valve_hp
 		valve.add_child(health)
 		health.died.connect(_on_valve_died.bind(i))
 		var stem := MeshInstance3D.new()
@@ -494,7 +577,7 @@ func _build_iris(radius: float, center_y: float) -> void:
 	_body.add_child(_iris)
 	_iris_health = PartDamageable.new()
 	_iris_health.name = "Health"
-	_iris_health.max_health = Tune.data.boss_core_iris_hp
+	_iris_health.max_health = Tune.data.boss_iris_hp
 	_iris_health.locked = true
 	_iris.add_child(_iris_health)
 	_iris_health.died.connect(_on_iris_died)

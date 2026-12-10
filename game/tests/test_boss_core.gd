@@ -57,7 +57,7 @@ func test_parried_bolt_damages_nearest_valve() -> void:
 	if after >= before:
 		fail("the parried bolt did not damage the nearest valve (%d): %s -> %s" % [expected_index, before, after])
 	for i: int in 3:
-		if i != expected_index and core.get_valve_health(i).health < Tune.data.boss_core_valve_hp:
+		if i != expected_index and core.get_valve_health(i).health < Tune.data.boss_valve_hp:
 			fail("valve %d was hurt but is not the nearest" % i)
 	_cleanup(root)
 
@@ -213,6 +213,29 @@ func _add_player(root: Node3D, pos: Vector3) -> DummyPlayer:
 	root.add_child(player)
 	player.add_to_group(&"player")
 	return player
+
+
+func test_controller_api_reset_retire_and_enable() -> void:
+	var root := _make_arena_root()
+	var core: BossCore = _add_core(root)
+	core.set_valves_enabled(false)
+	if core.get_valve_health(0).damage_for(100.0, true) != 0.0:
+		fail("a disabled valve took damage")
+	core.set_valves_enabled(true)
+	if core.get_valve_health(0).damage_for(100.0, true) <= 0.0:
+		fail("an enabled valve took no damage")
+	core.drop_petals()
+	await _frames(60)
+	core.reset()
+	if core.petals_down() or core.valves_alive() != 3 or core.get_petals()[0].get_parent() == null:
+		fail("reset did not restore petals and valves")
+	core.retire_valves()
+	if core.valves_alive() != 0 or not core.petals_down():
+		fail("retire_valves left valves alive or petals on")
+	core.advance(0.016)
+	if core.is_attacking():
+		fail("core attacking while idle")
+	_cleanup(root)
 
 
 func _make_arena_root() -> Node3D:

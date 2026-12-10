@@ -922,9 +922,9 @@ extends Resource
 
 @export_group("Boss Core")
 ## Each of the 3 valves, before the weakpoint multiplier is applied to hits.
-@export var boss_core_valve_hp: float = 400.0
+@export var boss_valve_hp: float = 400.0
 ## The iris: one 500 Rage-shot weakpoint hit kills it.
-@export var boss_core_iris_hp: float = 500.0
+@export var boss_iris_hp: float = 500.0
 ## Height of valve 0 above the plinth; valves 1 and 2 are valve_step higher.
 @export var boss_core_valve_y_m: float = 9.4
 ## Height difference between valves (valves sit 9.4 to 11 m up).
