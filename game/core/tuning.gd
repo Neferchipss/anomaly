@@ -997,6 +997,17 @@ extends Resource
 ## Landing level (dB) at the full fall speed.
 @export_range(-40.0, 6.0, 0.5) var player_footstep_land_hard_db: float = -6.0
 
+@export_group("Bad Ideas")
+## Red Ink Everywhere: extra red particles per enemy kill.
+@export_range(4, 200, 1) var bad_idea_red_ink_particles: int = 48
+## Red Ink Everywhere: extra red floor/wall decals per kill (ray-cast, skipped when nothing is hit).
+@export_range(0, 12, 1) var bad_idea_red_ink_decals: int = 6
+## Seconds the Looks effects (red ink decals, scrap chips) stay before they are freed.
+@export_range(0.5, 60.0, 0.5) var bad_idea_look_life_s: float = 8.0
+## Pinata Dead: scrap chips per enemy kill (visual only).
+@export_range(4, 200, 1) var bad_idea_pinata_chips: int = 40
+## Ink Only: grey value where paper turns to ink (higher = more black).
+@export_range(0.1, 0.9, 0.01) var bad_idea_ink_threshold: float = 0.46
 @export_group("Fun layer", "fun_layer_")
 ## Distance (m) from the player inside which an unfound Remnant pulses (#653).
 @export_range(1.0, 30.0, 0.5) var fun_layer_remnant_pulse_range_m: float = 6.0
