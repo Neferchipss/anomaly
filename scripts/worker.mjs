@@ -444,7 +444,7 @@ function finish(issue, started, result, attempt) {
   log(`#${issue.number} → ${outcome} after ${minutes} min${quotaHit ? ' (usage limit)' : ''}. Log: ${result.logFile}`);
   // let go of the task branch: git allows a branch in only one worktree, and another worker may take this task next
   // an unfinished merge or rebase is aborted first, or it keeps the branch held (#676); pushed work stays on the remote branch
-  freeBranch(git, wt);
+  if (outcome !== 'paused') freeBranch(git, wt); // a paused task is resumed by this worker from its held branch
   return { outcome, quotaHit };
 }
 
