@@ -82,10 +82,24 @@ func _exit_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(ACTION_PAUSE, false):
+		# The death screen and the level-clear card own the pause action while open.
+		if not _is_open and _blocking_screen_up():
+			return
 		toggle_pause()
 		var viewport: Viewport = get_viewport()
 		if viewport != null:
 			viewport.set_input_as_handled()
+
+
+func _blocking_screen_up() -> bool:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return false
+	for group: StringName in [&"death_screen", &"level_clear_screen"]:
+		for node: Node in tree.get_nodes_in_group(group):
+			if node.has_method(&"is_open") and node.call(&"is_open"):
+				return true
+	return false
 
 
 func is_menu_open() -> bool:

@@ -1,0 +1,17 @@
+{
+  "scene": "res://enemies/jackal_claw/proof/fan_out_paths_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 6,
+  "shots": [
+    {
+      "name": "task-699-fan-out-paths-topdown",
+      "position": [0.0, 24.0, 0.01],
+      "look_at": [0.0, 0.0, 0.0],
+      "fov": 55.0,
+      "settle_frames": 300
+    }
+  ]
+}
