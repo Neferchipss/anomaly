@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/hud/proof/speedrun_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 6,
+  "shots": [
+    { "name": "task-482-speedrun-timer", "position": [0, -1, -150], "look_at": [0, -6, -171], "fov": 70 }
+  ]
+}

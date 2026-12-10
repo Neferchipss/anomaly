@@ -617,6 +617,12 @@ extends Resource
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its rounds/pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
+## Second Round (D-005): damage of the bonus Rage shot (weakpoints scale by `weakpoint_multiplier`: 100 -> 250).
+@export_range(1.0, 2000.0, 1.0) var skill_second_round_damage: float = 100.0
+## Embers (D-005): weakpoint kills inside one Rage needed ...
+@export_range(1, 20, 1) var skill_embers_kills: int = 3
+## ... for the meter to restart here instead of 0 when that Rage ends.
+@export_range(0.0, 100.0, 1.0) var skill_embers_restart: float = 30.0
 ## Stagger duration (seconds) applied to any enemy hit by a Rage shot.
 @export_range(0.0, 10.0, 0.05) var rage_shot_stagger_s: float = 1.0
 ## Maximum distinct enemies pierced along one line by the Pistol Rage shot (200 each, 500 on weakpoint).
@@ -642,6 +648,14 @@ extends Resource
 @export_range(0.0, 10.0, 0.1) var rage_burst_stagger_s: float = 1.5
 ## `force` of the `Events.explosion` the Burst emits.
 @export_range(0.0, 100.0, 0.5) var rage_burst_knockback_mps: float = 18.0
+## D-005 Slow Burn: replaces `rage_drain_delay_s`.
+@export_range(0.0, 60.0, 0.5) var skill_slow_burn_drain_delay_s: float = 10.0
+## D-005 Riposte: replaces `rage_gain_parry`.
+@export_range(0.0, 100.0, 0.5) var skill_riposte_parry_gain: float = 12.0
+## D-005 Aftershock: replaces `rage_burst_radius_m`.
+@export_range(1.0, 50.0, 0.5) var skill_aftershock_burst_radius_m: float = 10.0
+## D-005 Aftershock: replaces `herald_burst_snap_s` for the Burst.
+@export_range(0.5, 10.0, 0.1) var skill_aftershock_cable_snap_s: float = 6.0
 
 @export_group("Grapple FX")
 ## Peak intensity (0..1.5) of comic radial speed lines while grappling, scaled by `impact_feel_intensity`.
@@ -982,3 +996,13 @@ extends Resource
 @export_range(-40.0, 0.0, 0.5) var player_footstep_land_soft_db: float = -22.0
 ## Landing level (dB) at the full fall speed.
 @export_range(-40.0, 6.0, 0.5) var player_footstep_land_hard_db: float = -6.0
+
+## Skill tree, Marksman forks (#530, D-005 proposal A §3).
+## Deadeye: pistol weakpoint hits in a row that load the piercing shot.
+@export_range(1, 10, 1) var skill_deadeye_streak_needed: int = 3
+## Deadeye: enemies the loaded shot pierces (at normal damage).
+@export_range(1, 16, 1) var skill_deadeye_pierce_count: int = 3
+## Domino: radius (m) around a fodder weakpoint kill in which other fodder are staggered.
+@export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
+## Domino: stagger time (s) given to those fodder.
+@export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
