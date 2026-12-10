@@ -14,6 +14,7 @@ func test_level_completed_pauses_shows_times_and_main_menu_requests_the_menu() -
 	var tree := Engine.get_main_loop() as SceneTree
 	Progress.shared().reset()
 	var screen: LevelClearScreen = await _spawn()
+	screen.scene_exists = func(_path: String) -> bool: return false  # next scene "not merged"
 	var menu_requests: Array[int] = [0]
 	screen.main_menu_requested.connect(func() -> void: menu_requests[0] += 1)
 
@@ -78,6 +79,7 @@ func test_never_shows_while_the_death_screen_is_up() -> void:
 func test_gamepad_a_presses_the_focused_button() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var screen: LevelClearScreen = await _spawn()
+	screen.scene_exists = func(_path: String) -> bool: return false  # next scene "not merged"
 	var menu_requests: Array[int] = [0]
 	screen.main_menu_requested.connect(func() -> void: menu_requests[0] += 1)
 	Events.level_completed.emit(&"level_1", 50.0)
@@ -93,6 +95,43 @@ func test_gamepad_a_presses_the_focused_button() -> void:
 	if menu_requests[0] != 1:
 		fail("gamepad A must press Main menu once, got %d" % menu_requests[0])
 	_despawn(screen)
+
+
+func test_every_level_offers_the_next_or_coming_soon() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var names := {&"level_1": "ABANDONED OUTSKIRTS", &"level_2": "OUTPOST 1", &"level_3": "THE STREET", &"level_4": "OUTPOST 2"}
+	var targets := {
+		&"level_1": "res://levels/level2/level_2.tscn", &"level_2": "res://levels/level3/level_3.tscn",
+		&"level_3": "res://levels/level4/level_4.tscn", &"level_4": "res://levels/level5/level_5.tscn"}
+	for id: StringName in names:
+		for exists: bool in [true, false]:
+			var screen: LevelClearScreen = await _spawn()
+			screen.scene_exists = func(_path: String) -> bool: return exists
+			var asked: Array[String] = []
+			screen.next_level_requested.connect(func(path: String) -> void: asked.append(path))
+			screen.open(id, 30.0)
+			_expect_text(screen, "%LevelNameLabel", names[id])
+			var next := screen.get_node("%NextLevelButton") as Button
+			if exists:
+				if next.disabled or next.text != "NEXT LEVEL":
+					fail("%s: button must be live when the scene exists" % id)
+				next.pressed.emit()
+				if asked != [targets[id]]:
+					fail("%s: next_level_requested must carry %s, got %s" % [id, targets[id], asked])
+			else:
+				if not next.disabled or next.text != LevelClearScreen.COMING_SOON_TEXT:
+					fail("%s: must say COMING SOON when the scene is missing" % id)
+				next.pressed.emit()
+				if not asked.is_empty():
+					fail("%s: a disabled button must not request a level" % id)
+			_despawn(screen)
+	if LevelClearScreen.LEVEL_NAMES.get(&"level_5", "") != "Inside the Factory":
+		fail("level_5 needs its name")
+	var last: LevelClearScreen = await _spawn()
+	last.open(LevelClearScreen.ENDING_LEVEL, 30.0)
+	if last.is_open() or tree.paused:
+		fail("level_5 must open no card")
+	_despawn(last)
 
 
 func _expect_text(screen: Node, path: String, expected: String) -> void:

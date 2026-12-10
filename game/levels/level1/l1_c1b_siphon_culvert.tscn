@@ -1,9 +1,10 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="kit"]
 
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="breadcrumb"]
 
 [sub_resource type="ShaderMaterial" id="mat_concrete_floor"]
 shader = ExtResource("comic")
@@ -1515,3 +1516,217 @@ glb_path = "res://art/env/level1/dead_tree_b.glb"
 transform = Transform3D(1.96962, 0, 0.3473, 0, 2, 0, -0.3473, 0, 1.96962, -19, -4, -232)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/ridge_boulders_a.glb"
+
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("breadcrumb")
+arena_ids = Array[StringName]([&"l1_a1_dry_cistern"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -3.0)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -9.5)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -16.0)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -22.5)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp05" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.24, 0.9, -28.99)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp06" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.57, 0.9, -35.41)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp07" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.9, -41.83)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp08" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -48.25)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp09" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.81, 0.9, -54.67)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp10" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.62, 0.9, -61.09)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp11" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -67.53)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp12" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.9, -74.03)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp13" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -80.53)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp14" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.9, -87.03)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp15" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -93.53)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp16" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.9, -100.03)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp17" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.99, 0.9, -106.45)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp18" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.21, 0.9, -112.76)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp19" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 0.9, -119.07)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp20" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.06, 0.9, -125.37)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp21" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -131.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp22" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -138.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp23" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -144.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp24" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -151.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp25" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -157.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp26" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -164.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp27" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -170.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp28" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -177.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp29" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -183.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp30" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -190.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false

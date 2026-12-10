@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://player/dev/restart_loadout_proof.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2_a"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_p"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="4_h"]
+
+[node name="RestartLoadoutProof" type="Node3D"]
+script = ExtResource("1_s")
+
+[node name="TestArena" parent="." instance=ExtResource("2_a")]
+
+[node name="Player" parent="." instance=ExtResource("3_p")]
+
+[node name="Hud" parent="." instance=ExtResource("4_h")]

@@ -157,7 +157,7 @@ async function chooseTask() {
   const openNums = new Set(open.map((i) => i.number));
   const ready = open.filter((i) => labelsOf(i).includes('status:ready'));
   const prefer = await preferredLanes();
-  const tools = new Set([...(machine.extra_tools || []), ...(agentCfg.capabilities || [])]);
+  const tools = new Set([...(machine.extra_tools || []), ...(agentCfg.capabilities || []), ...(me.tools || [])]); // me.tools: per-worker tools in agents.json (tool:sfx, 2026-12-10)
   const ok = (i) => {
     const deps = /depends on\s*:?\s*((?:#\d+[\s,and]*)+)/i.exec(i.body || '');
     if (deps && [...deps[1].matchAll(/#(\d+)/g)].some((m) => openNums.has(Number(m[1])))) return false;
