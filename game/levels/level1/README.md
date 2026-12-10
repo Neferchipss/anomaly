@@ -256,3 +256,28 @@ A new player should never wonder where to go after a fight. Every connector (`l1
 | C2 Exit Connector | 4 + `ExitGlow` | `l1_a2_windmill_basin` |
 
 Notes: C1A comes before any fight, so it stays dim until the first clear and is the "way back to the start" for nobody; it exists so every walk reads the same. Spacing `<= 8 m` over `157 m` / `199 m` walks needs 26 / 30 lamps, so the brief's "4 to 6 lamps per connector" only fits the short C2 (see the PR). Test: `game/tests/test_level1_breadcrumbs.gd`.
+
+---
+
+## The Ledger layer (#630, `l1_ledger.tscn`)
+
+Instanced as `Ledger` in `level_1.tscn`. Global coordinates. Test `test_level1_ledger.gd`; proof `proof/ledger_proof.tscn` + `tools/shots/task-630.json`.
+
+| # | Prop | Where | Why there |
+|---|---|---|---|
+| 1 | crate | Ridge vista, by the east parapet | First thing off the cleft: teaches "marked things break" with no pressure |
+| 2 | junk | Ridge, the buggy spill | The fleeing family's cargo; draws the eye to the story beat |
+| 3 | drum | Ridge, east parapet bend | Pulls the walker to the ravine view of the wreck |
+| 4 | crate | Ridge, beside the scrap crate and arch | Last smash before the one-way drop |
+| 5, 6 | jar, crate | Dry Cistern NW and SE rim terraces | Rewards running the figure-8 loop |
+| 7 | lamp | Culvert entry, over the severed cable | Teaches looking up before the skylight |
+| 8 | drum | Culvert, opposite the cracked bulkhead | Marks the Level 3 revisit spot |
+| 9 | jar | Culvert survey ledge | Smashed while reading Arena 2 |
+| 10 | crate | Windmill Basin west dune ridge | The height route's reward |
+| 11, 12 | crate, jar | Inside the Secret pocket | Pay for finding it |
+
+**Secret `l1_open`:** an iron pump closet in the south-west corner of the culvert's skylight chamber, behind the severed cable. The padlock on its post (north of the door) opens it on a weakpoint hit only. Ground level, so there is no jump to miss. `Secret/RemnantSpot` is the placeholder for a Remnant.
+
+**Toys (unmarked, no reward):** a sign on the vista and the dormant jackal shell in the lower culvert fall flat when shot, then creak back up (`toy_prop.gd`).
+
+**Arena cover:** the Cistern's two side troughs, the Basin's two south troughs and its crate stack are rows of 1.1 m cover crates (12 in all, `arena_id` set; ammo only, 2 drops per arena). The Basin's north apron and dune parapets stay stone.

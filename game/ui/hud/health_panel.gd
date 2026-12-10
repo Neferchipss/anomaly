@@ -3,8 +3,13 @@ extends PanelContainer
 ## Bottom-left comic-book health panel: 4 segments of 25 HP with partial fill and red damage flash.
 ## Driven only by Events.player_health_changed and Events.player_damaged (wired by hud.gd).
 
+const SettingsScript := preload("res://ui/options/settings.gd")
+
 const SEGMENT_COUNT := 4
 const DAMAGE_FLASH_DURATION_S := 0.35
+const REDUCED_FLASH_FADE_IN_S := 0.35
+const REDUCED_FLASH_FADE_OUT_S := 0.35
+const REDUCED_FLASH_MAX_ALPHA := 0.5
 const COL_TEXT := Color("f4ecdf")
 const COL_CRITICAL := Color("d96743")
 const COL_BORDER_NORMAL := Color("b8265a")
@@ -16,6 +21,8 @@ var _health: float = 100.0
 var _max_health: float = 100.0
 var _segment_fills: Array[float] = [1.0, 1.0, 1.0, 1.0]
 var _damage_flash_alpha: float = 0.0
+var _damage_fading_in: bool = false
+var _reduce_flashing: bool = false
 var _panel_style: StyleBoxFlat
 
 @onready var _value_label: Label = %HealthValueLabel
@@ -28,16 +35,35 @@ func _ready() -> void:
 	if style is StyleBoxFlat:
 		_panel_style = (style as StyleBoxFlat).duplicate() as StyleBoxFlat
 		add_theme_stylebox_override("panel", _panel_style)
+	var s := SettingsScript.shared()
+	_reduce_flashing = s.get_value(&"reduce_flashing") == true
+	if not s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.connect(_on_settings_changed)
 	set_process(false)
 	_recompute_segments()
 	_refresh()
 
 
+func _exit_tree() -> void:
+	var s := SettingsScript._shared
+	if s != null and s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.disconnect(_on_settings_changed)
+
+
 func _process(delta: float) -> void:
+	if _damage_fading_in:
+		_damage_flash_alpha = minf(REDUCED_FLASH_MAX_ALPHA, _damage_flash_alpha + delta * (REDUCED_FLASH_MAX_ALPHA / REDUCED_FLASH_FADE_IN_S))
+		if _damage_flash_alpha >= REDUCED_FLASH_MAX_ALPHA - 0.0001:
+			_damage_flash_alpha = REDUCED_FLASH_MAX_ALPHA
+			_damage_fading_in = false
+		_refresh()
+		return
 	if _damage_flash_alpha <= 0.0:
 		set_process(false)
 		return
-	_damage_flash_alpha = maxf(0.0, _damage_flash_alpha - delta / DAMAGE_FLASH_DURATION_S)
+	var fade_out_s: float = REDUCED_FLASH_FADE_OUT_S if _reduce_flashing else DAMAGE_FLASH_DURATION_S
+	var peak: float = REDUCED_FLASH_MAX_ALPHA if _reduce_flashing else 1.0
+	_damage_flash_alpha = maxf(0.0, _damage_flash_alpha - delta * (peak / fade_out_s))
 	_refresh()
 	if _damage_flash_alpha <= 0.0:
 		set_process(false)
@@ -51,7 +77,12 @@ func set_health(health: float, max_health: float) -> void:
 
 
 func trigger_damage_flash() -> void:
-	_damage_flash_alpha = 1.0
+	if _reduce_flashing:
+		_damage_fading_in = true
+		_damage_flash_alpha = minf(_damage_flash_alpha, REDUCED_FLASH_MAX_ALPHA)
+	else:
+		_damage_fading_in = false
+		_damage_flash_alpha = 1.0
 	set_process(true)
 	_refresh()
 
@@ -91,11 +122,24 @@ func get_partial_segment_count() -> int:
 
 
 func is_damage_flashing() -> bool:
-	return _damage_flash_alpha > 0.0
+	return _damage_flash_alpha > 0.0 or _damage_fading_in
 
 
 func get_damage_flash_alpha() -> float:
 	return _damage_flash_alpha
+
+
+func _on_settings_changed(key: StringName) -> void:
+	if key != &"reduce_flashing":
+		return
+	_reduce_flashing = SettingsScript.shared().get_value(&"reduce_flashing") == true
+	if _reduce_flashing and _damage_flash_alpha > REDUCED_FLASH_MAX_ALPHA:
+		_damage_flash_alpha = REDUCED_FLASH_MAX_ALPHA
+		_damage_fading_in = false
+	elif not _reduce_flashing and _damage_fading_in:
+		_damage_fading_in = false
+		_damage_flash_alpha = 1.0
+	_refresh()
 
 
 func _recompute_segments() -> void:
