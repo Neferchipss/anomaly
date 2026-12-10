@@ -58,6 +58,7 @@ const log = (...a) => console.log(`[${new Date().toLocaleTimeString()}] ${ME}:`,
 const IS_WIN = process.platform === 'win32';
 // network blips (GitHub timeouts, resets) are retried with backoff instead of ending the session
 const NETWORK_ERR = /TLS handshake timeout|i\/o timeout|timed out|ECONNRESET|connection reset|could not resolve host|unexpected EOF|HTTP 50[234]|Bad Gateway|Service Unavailable/i;
+const LOCK_ERR = /could not lock config file|Unable to create '[^']*\.lock'|index\.lock': File exists|cannot lock ref/i;
 function run(cmd, args, opts = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -65,6 +66,8 @@ function run(cmd, args, opts = {}) {
     } catch (e) {
       const msg = (e.stderr || e.message).toString().trim();
       if (attempt < 4 && NETWORK_ERR.test(msg)) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5000 * attempt); continue; }
+      // many workers share one .git: two writing its config or a ref at once collide on the lock file (#871); wait a moment and retry
+      if (attempt < 6 && LOCK_ERR.test(msg)) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500 + Math.floor(Math.random() * 1500) * attempt); continue; }
       if (opts.allowFail) return null;
       throw new Error(`${cmd} ${args.join(' ')} failed: ${msg.slice(0, 400)}`);
     }
