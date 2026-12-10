@@ -91,6 +91,7 @@
             "command(node scripts/agent-tools.mjs status)",
             "command(node scripts/agent-tools.mjs checkpoint)",
             "command(node scripts/agent-tools.mjs test)",
+            "command(node scripts/agent-tools.mjs test --changed)",
             "command(node scripts/agent-tools.mjs capture)",
             "command(node scripts/agent-tools.mjs clip)",
             "command(node scripts/agent-tools.mjs blender)",
@@ -124,10 +125,14 @@
     ]
   },
   "models": {
-    "_note": "Extra CLI args that select each model. Claude Code accepts the aliases opus/sonnet. Antigravity ids from `agy models` (2026-12-07); the suffix is the effort level (low|medium|high|xhigh): higher = better work, faster use of the limit.",
+    "_note": "Extra CLI args that select each model. Claude Code accepts the aliases opus/sonnet/haiku (haiku served claude-haiku-5-5, checked 2026-12-11). Antigravity ids from `agy models` (2026-12-07); the suffix is the effort level (low|medium|high|xhigh): higher = better work, faster use of the limit.",
     "opus": [
       "--model",
       "opus"
+    ],
+    "haiku": [
+      "--model",
+      "haiku"
     ],
     "sonnet": {
       "claude": [

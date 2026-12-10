@@ -34,6 +34,16 @@ const CABLE_COLOR := Color(0.09, 0.075, 0.1, 1.0)
 const TAUT_COLOR := Color(0.3, 0.27, 0.32, 1.0)
 const TELL_SEGMENTS := 2
 const FLOOR_LIE_M := 0.16
+const MODEL := "res://art/enemies/boss/siphon_cable.glb"
+## The model's hanging segment is this long (m), top at y=0, hanging down -Y.
+const MODEL_SEGMENT_M := 1.5
+## Width scale of the model's segment collar so ten of them read as one cable (see `boss_cable_thickness_m`).
+const MODEL_WIDTH_SCALE := 0.45
+const DEAD_ANCHOR := Color(0.12, 0.1, 0.1)
+
+## Meshes pulled out of the glb once and shared by every cable: `segment`, `end_clamp`, `anchor`,
+## `anchor_broken` (name -> Mesh). Empty if the model cannot load.
+static var _model_meshes: Dictionary = {}
 
 @export var part_id: StringName = &"anchor_0"
 
@@ -60,6 +70,7 @@ var _points: PackedVector3Array = PackedVector3Array()
 var _fall_from: PackedVector3Array = PackedVector3Array()
 var _fall_to: PackedVector3Array = PackedVector3Array()
 var _segments: Array[MeshInstance3D] = []
+var _end_clamp: MeshInstance3D
 var _cable_mat: StandardMaterial3D
 var _anchor_mat: StandardMaterial3D
 ## The amber weakpoint hurtbox (alias of `$Anchor`, for the boss controller).
@@ -94,6 +105,46 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	advance(delta)
+
+
+## The shared meshes of `siphon_cable.glb` (loaded once, the same resources for every cable).
+static func get_model_meshes() -> Dictionary:
+	if not _model_meshes.is_empty():
+		return _model_meshes
+	var root: Node = _load_model()
+	if root == null:
+		return _model_meshes
+	for pair: Array in [["segment", "siphon_segment"], ["end_clamp", "siphon_end_clamp"],
+			["anchor", "siphon_anchor"], ["anchor_broken", "siphon_anchor_broken"]]:
+		var src: MeshInstance3D = root.find_child(pair[1], true, false) as MeshInstance3D
+		if src != null:
+			_model_meshes[pair[0]] = src.mesh
+	root.free()
+	return _model_meshes
+
+
+static func _load_model() -> Node:
+	if ResourceLoader.exists(MODEL, "PackedScene"):
+		var packed: PackedScene = ResourceLoader.load(MODEL, "PackedScene") as PackedScene
+		if packed != null:
+			return packed.instantiate()
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(MODEL)
+	if bytes.is_empty():
+		return null
+	var doc: GLTFDocument = GLTFDocument.new()
+	var state: GLTFState = GLTFState.new()
+	if doc.append_from_buffer(bytes, MODEL.get_base_dir(), state) != OK:
+		return null
+	return doc.generate_scene(state)
+
+
+## Index of the surface of `mesh` whose material is called `material_name` (-1 if none).
+static func surface_index(mesh: Mesh, material_name: String) -> int:
+	for i: int in mesh.get_surface_count():
+		var mat: Material = mesh.surface_get_material(i)
+		if mat != null and mat.resource_name == material_name:
+			return i
+	return -1
 
 
 # --- public API (contract `boss`) -----------------------------------------------------------------
@@ -145,6 +196,7 @@ func reset() -> void:
 		seg.visible = true
 	_anchor_mat.albedo_color = AMBER
 	_anchor_mat.emission_enabled = true
+	_show_live_anchor()
 	_enter(State.HANG)
 	_tip = _core_end()
 	_pose_chain()
@@ -337,8 +389,11 @@ func _on_anchor_died(_source: Node, _by_weakpoint: bool) -> void:
 	for child: Node in _anchor.get_children():
 		if child is CollisionShape3D:
 			(child as CollisionShape3D).set_deferred(&"disabled", true)
-	_anchor_mat.albedo_color = Color(0.12, 0.1, 0.1)
+	_anchor_mat.albedo_color = DEAD_ANCHOR
 	_anchor_mat.emission_enabled = false
+	var models: Dictionary = get_model_meshes()
+	if models.has("anchor_broken"):
+		_anchor_mesh.mesh = models["anchor_broken"]
 	_fall_from = _points.duplicate()
 	_fall_to = _slack_pose()
 	_enter(State.FALL)
@@ -433,6 +488,8 @@ func _pose_chain() -> void:
 
 func _apply_points() -> void:
 	var thin: float = 1.0 - 0.3 * _taut_amount
+	var modelled: bool = get_model_meshes().has("segment")
+	var width: float = thin * (MODEL_WIDTH_SCALE if modelled else 1.0)
 	for i: int in _segments.size():
 		var mesh: MeshInstance3D = _segments[i]
 		if not mesh.visible:
@@ -447,34 +504,74 @@ func _apply_points() -> void:
 		var ref: Vector3 = Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.95 else Vector3.RIGHT
 		var x: Vector3 = y.cross(ref).normalized()
 		var z: Vector3 = x.cross(y)
-		mesh.global_transform = Transform3D(Basis(x * thin, y * seg_len, z * thin), (a + b) * 0.5)
+		if modelled:
+			# the model hangs down -Y from its origin: flip so its length runs a -> b
+			mesh.global_transform = Transform3D(
+					Basis(x * width, -y * seg_len / MODEL_SEGMENT_M, z * width), a)
+		else:
+			mesh.global_transform = Transform3D(Basis(x * width, y * seg_len, z * width), (a + b) * 0.5)
+	if _end_clamp != null:
+		var live: int = _segments.size() - _severed
+		var tail: Vector3 = _points[live]
+		var dir: Vector3 = tail - _points[live - 1]
+		if dir.length() > 0.001:
+			dir = dir.normalized()
+			var ref2: Vector3 = Vector3.FORWARD if absf(dir.dot(Vector3.FORWARD)) < 0.95 else Vector3.RIGHT
+			var cx: Vector3 = dir.cross(ref2).normalized()
+			_end_clamp.global_transform = Transform3D(
+					Basis(cx * MODEL_WIDTH_SCALE, -dir * 0.8, cx.cross(dir) * MODEL_WIDTH_SCALE), tail)
 
 
 func _build_visuals() -> void:
 	var thick: float = Tune.data.boss_cable_thickness_m
+	var models: Dictionary = get_model_meshes()
 	_cable_mat = StandardMaterial3D.new()
 	_cable_mat.albedo_color = CABLE_COLOR
 	_cable_mat.roughness = 0.55
-	var cyl: CylinderMesh = CylinderMesh.new()
-	cyl.top_radius = thick * 0.5
-	cyl.bottom_radius = thick * 0.5
-	cyl.height = 1.0
-	cyl.radial_segments = 8
-	cyl.rings = 1
+	var seg_mesh: Mesh = models.get("segment", null)
+	if seg_mesh == null:
+		var cyl: CylinderMesh = CylinderMesh.new()
+		cyl.top_radius = thick * 0.5
+		cyl.bottom_radius = thick * 0.5
+		cyl.height = 1.0
+		cyl.radial_segments = 8
+		cyl.rings = 1
+		seg_mesh = cyl
+	var cable_surface: int = surface_index(seg_mesh, "siphon_cable")
 	for i: int in Tune.data.boss_cable_segments:
 		var mesh: MeshInstance3D = MeshInstance3D.new()
 		mesh.name = "Segment%d" % i
-		mesh.mesh = cyl
-		mesh.material_override = _cable_mat
+		mesh.mesh = seg_mesh
+		if seg_mesh is CylinderMesh:
+			mesh.material_override = _cable_mat
+		elif cable_surface >= 0:
+			mesh.set_surface_override_material(cable_surface, _cable_mat) # taut tint on the rope only
 		_segment_root.add_child(mesh)
 		_segments.append(mesh)
+	if models.has("end_clamp"):
+		_end_clamp = MeshInstance3D.new()
+		_end_clamp.name = "EndClamp"
+		_end_clamp.mesh = models["end_clamp"]
+		_segment_root.add_child(_end_clamp)
 	_points.resize(_segments.size() + 1)
 	_anchor_mat = StandardMaterial3D.new()
 	_anchor_mat.albedo_color = AMBER
 	_anchor_mat.emission_enabled = true
 	_anchor_mat.emission = AMBER_EMISSION
 	_anchor_mat.emission_energy_multiplier = 0.55
-	_anchor_mesh.material_override = _anchor_mat
+	_show_live_anchor()
+
+
+## The modelled anchor with its amber weakpoint surface (primitive sphere if the glb is missing).
+func _show_live_anchor() -> void:
+	var models: Dictionary = get_model_meshes()
+	if models.has("anchor"):
+		_anchor_mesh.mesh = models["anchor"]
+		var idx: int = surface_index(models["anchor"], "siphon_weakpoint")
+		if idx >= 0:
+			_anchor_mesh.set_surface_override_material(idx, _anchor_mat)
+	else:
+		_anchor_mesh.material_override = _anchor_mat
 
 
 func _update_anchor_glow() -> void:
@@ -493,7 +590,9 @@ func set_weakpoint_enabled(on: bool) -> void:
 	if _cut_done:
 		return
 	_anchor.collision_layer = 4 if on else 0
-	_anchor.visible = on
+	# the modelled housing stays; only the amber weakpoint goes dark when it cannot be shot
+	_anchor_mat.emission_enabled = on
+	_anchor_mat.albedo_color = AMBER if on else DEAD_ANCHOR
 
 
 ## Kills the anchor through the damage contract (what a lethal shot does).

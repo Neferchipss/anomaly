@@ -7,6 +7,7 @@ extends Control
 const ComicButtonScript := preload("res://ui/menu/comic_button.gd")
 const DemoEntryButtonScript := preload("res://ui/menu/demo_entry_button.gd")
 const LevelRowScript := preload("res://ui/menu/level_row_button.gd")
+const LedgerPageScene := preload("res://ui/ledger/ledger_page.tscn")
 const CreditsScreenScene := preload("res://ui/menu/credits_screen.tscn")
 const TuningScript := preload("res://core/tuning.gd")
 
@@ -103,6 +104,8 @@ var ledger: Node
 ## before the menu enters the tree.
 var skills: Node
 var _level_rows: Array[LevelRowScript] = []
+var _ledger_page: Control
+var _ledger_return: Control
 
 var _active_subpanel: Subpanel = Subpanel.NONE
 var _demo_entries: Array[Dictionary] = []
@@ -396,8 +399,26 @@ func _populate_levels() -> void:
 		var path: String = String(LEVEL_CATALOG[i]["path"])
 		row.configure("%d %s" % [i + 1, LEVEL_CATALOG[i]["name"]], "", "", path)
 		row.pressed.connect(launch_scene.bind(path))
+		row.ledger_requested.connect(open_ledger_page.bind(row))
 		_levels_list.add_child(row)
 		_level_rows.append(row)
+
+
+## Opens the Ledger page for a level row (its Ledger button). Back returns focus to that button.
+func open_ledger_page(_level_id: StringName, row: LevelRowScript) -> void:
+	if _ledger_page == null:
+		_ledger_page = LedgerPageScene.instantiate()
+		_ledger_page.set("ledger", ledger)
+		_ledger_page.set("skills", skills)
+		add_child(_ledger_page)
+		_ledger_page.connect(&"closed", _on_ledger_page_closed)
+	_ledger_return = row.ledger_button
+	_ledger_page.call(&"open", row.level_id, row.entry_title)
+
+
+func _on_ledger_page_closed() -> void:
+	if _ledger_return != null and is_instance_valid(_ledger_return) and _ledger_return.is_visible_in_tree():
+		_ledger_return.grab_focus()
 
 
 func _refresh_levels() -> void:
@@ -491,6 +512,12 @@ func _wire_levels_focus() -> void:
 		items[i].focus_neighbor_top = items[i].get_path_to(prev_ctrl)
 		items[i].focus_neighbor_bottom = items[i].get_path_to(next_ctrl)
 		items[i].focus_neighbor_left = items[i].get_path_to(_level_select_button)
+		if items[i] is LevelRowScript and not (items[i] as LevelRowScript).disabled:
+			var lb: Button = (items[i] as LevelRowScript).ledger_button
+			items[i].focus_neighbor_right = items[i].get_path_to(lb)
+			lb.focus_neighbor_left = lb.get_path_to(items[i])
+			lb.focus_neighbor_top = lb.get_path_to(prev_ctrl)
+			lb.focus_neighbor_bottom = lb.get_path_to(next_ctrl)
 	_level_select_button.focus_neighbor_right = _level_select_button.get_path_to(items[0])
 
 

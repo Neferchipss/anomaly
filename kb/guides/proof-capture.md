@@ -71,6 +71,8 @@ node scripts/agent-tools.mjs clip
 ```
 (`node scripts/agent-tools.mjs capture` also processes `"clip"` / `"clips"` in `task-<n>.json` alongside any `"shots"`.)
 
+**A bare or frozen enemy means its script does not compile** (verified Godot 4.6.2, 2026-12-10): Godot still instantiates the scene, as a plain node with no script, visual or AI. The clip rig exits 1 and names the node; read the `Parse Error` above it. `screenshot_rig` has no such check.
+
 ### What `clip` does
 1. Launches Godot with `--rendering-driver vulkan --fixed-fps <capture_fps> --write-movie` so every frame advances deterministically regardless of GPU frame time.
 2. Uses `game/tools/clip_rig.tscn` whenever camera motion (`orbit`, `position`→`end_position`, `look_at`→`end_look_at`, `rotation_deg`→`end_rotation_deg`), target following (`spawn_scene` / `focus_path` + `focus_offset`), or scripted input (`input_hold`, `timeline`) is configured; otherwise launches `scene` directly.
