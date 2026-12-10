@@ -47,7 +47,8 @@ func try_activate() -> bool:
 
 ## Awards Rage for a successful parry.
 func register_parry() -> void:
-	_add_gain(Tune.data.rage_gain_parry)
+	_add_gain(Tune.data.skill_riposte_parry_gain if Skills.owns(&"riposte") \
+			else Tune.data.rage_gain_parry)
 
 
 ## What a checkpoint needs to remember.
@@ -78,8 +79,10 @@ func step(delta: float) -> void:
 		return
 	var prev_time: float = _time_since_gain
 	_time_since_gain += delta
-	if _time_since_gain > tune.rage_drain_delay_s + TIME_EPSILON:
-		var drain_dt: float = _time_since_gain - maxf(prev_time, tune.rage_drain_delay_s)
+	var delay_s: float = tune.skill_slow_burn_drain_delay_s if Skills.owns(&"slow_burn") \
+			else tune.rage_drain_delay_s
+	if _time_since_gain > delay_s + TIME_EPSILON:
+		var drain_dt: float = _time_since_gain - maxf(prev_time, delay_s)
 		_set_meter(maxf(floor_value, meter - tune.rage_drain_per_s * drain_dt))
 
 
