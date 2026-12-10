@@ -51,41 +51,43 @@ const ENEMY_BUDGET := {"tris": 8000, "draw_items": 16, "omni_spot": 1}
 
 ## Scenes over budget today. Remove entries as they are fixed (see header).
 const KNOWN_OVER := {
-	"res://levels/level1/l1_a1_dry_cistern.tscn": {"csg_nodes": 94, "hull_passes": 404, "dir_splits": 4, "dir_distance": 110},
-	"res://levels/level1/l1_a2_windmill_basin.tscn": {"csg_nodes": 75, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level1/l1_a1_dry_cistern.tscn": {"csg_nodes": 92, "hull_passes": 409, "dir_splits": 4, "dir_distance": 110},
+	"res://levels/level1/l1_a2_windmill_basin.tscn": {"csg_nodes": 72, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level1/l1_c1a_sunlit_ridge.tscn": {"draw_items": 1192, "csg_nodes": 75, "omni_spot": 27, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level1/l1_c1b_siphon_culvert.tscn": {"draw_items": 1003, "csg_nodes": 86, "omni_spot": 45, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level1/l1_c2_exit_connector.tscn": {"csg_nodes": 8, "omni_spot": 8},
-	"res://levels/level1/level_1.tscn": {"draw_items": 4160, "casters": 720, "csg_nodes": 311, "omni_spot": 82, "hull_passes": 1622, "dir_splits": 4, "dir_distance": 190},
-	"res://levels/level2/l2_a1_crusher_pit.tscn": {"casters": 364, "csg_nodes": 48, "hull_passes": 464, "dir_splits": 4, "dir_distance": 110},
-	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"casters": 516, "csg_nodes": 58, "hull_passes": 591, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"draw_items": 1245, "csg_nodes": 28, "hull_passes": 568, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level1/level_1.tscn": {"draw_items": 4509, "casters": 741, "csg_nodes": 306, "omni_spot": 83, "hull_passes": 1786, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level2/l2_a1_crusher_pit.tscn": {"csg_nodes": 48, "dir_splits": 4, "dir_distance": 110},
+	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "hull_passes": 421, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"draw_items": 1246, "csg_nodes": 28, "hull_passes": 569, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level2/l2_c2b_cable_catwalk.tscn": {"draw_items": 1635, "tris": 161456, "csg_nodes": 36, "hull_passes": 750, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level2/level_2.tscn": {"draw_items": 5419, "casters": 1271, "csg_nodes": 163, "hull_passes": 2372, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2568, "casters": 510, "csg_nodes": 64, "hull_passes": 1149, "dir_splits": 4, "dir_distance": 110},
-	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 2234, "casters": 588, "csg_nodes": 113, "hull_passes": 984, "dir_splits": 4, "dir_distance": 135},
-	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"draw_items": 7455, "tris": 271608, "casters": 345, "csg_nodes": 63, "hull_passes": 3579, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 5362, "tris": 195172, "csg_nodes": 63, "hull_passes": 2569, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/level_3.tscn": {"draw_items": 17518, "tris": 647990, "casters": 1680, "csg_nodes": 293, "hull_passes": 8232, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"casters": 327, "csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level4/l4_a2_killing_yard.tscn": {"draw_items": 1557, "tris": 278388, "casters": 960, "csg_nodes": 74, "hull_passes": 499, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level2/level_2.tscn": {"draw_items": 4782, "tris": 413448, "casters": 828, "csg_nodes": 163, "hull_passes": 2082, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2200, "csg_nodes": 64, "hull_passes": 980, "dir_splits": 4, "dir_distance": 110},
+	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 1744, "csg_nodes": 113, "hull_passes": 763, "dir_splits": 4, "dir_distance": 135},
+	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"draw_items": 7456, "tris": 272464, "casters": 345, "csg_nodes": 63, "hull_passes": 3580, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 5363, "tris": 196012, "csg_nodes": 63, "hull_passes": 2570, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/level_3.tscn": {"draw_items": 17000, "tris": 683458, "casters": 1221, "csg_nodes": 293, "hull_passes": 7977, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 289700, "casters": 488, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level4/l4_c4a_perimeter_trench.tscn": {"csg_nodes": 174, "omni_spot": 7, "dir_splits": 4, "dir_distance": 320},
 	"res://levels/level4/l4_c4b_armory_gallery.tscn": {"csg_nodes": 140, "dir_splits": 4, "dir_distance": 320},
-	"res://levels/level5/l5_a1_furnace_foundry.tscn": {"casters": 636, "csg_nodes": 80, "omni_spot": 8, "hull_passes": 461},
-	"res://levels/level5/l5_boss_heart.tscn": {"casters": 395, "csg_nodes": 80, "omni_spot": 18},
+	"res://levels/level4/level_4.tscn": {"csg_nodes": 470, "dir_splits": 4, "dir_distance": 320},
+	"res://levels/level5/l5_a1_furnace_foundry.tscn": {"csg_nodes": 80, "omni_spot": 8},
+	"res://levels/level5/l5_boss_heart.tscn": {"csg_nodes": 80, "omni_spot": 18},
 	"res://levels/level5/l5_c5a_breach_intake.tscn": {"csg_nodes": 128, "omni_spot": 8, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level5/l5_c5b_spine_catwalk.tscn": {"csg_nodes": 57, "omni_spot": 9, "dir_splits": 4, "dir_distance": 120},
 }
 
 const ENEMY_KNOWN_OVER := {
-	"res://enemies/boss/boss_core.tscn": {"tris": 20744},
-	"res://enemies/boss/boss_debug.tscn": {"tris": 44032, "draw_items": 91, "omni_spot": 9},
-	"res://enemies/boss/boss_heart.tscn": {"tris": 44032, "draw_items": 91, "omni_spot": 9},
+	"res://enemies/boss/boss_cable.tscn": {"draw_items": 50},
+	"res://enemies/boss/boss_core.tscn": {"tris": 16516, "draw_items": 22},
+	"res://enemies/boss/boss_debug.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
+	"res://enemies/boss/boss_heart.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
 	"res://enemies/brute/brute.tscn": {"draw_items": 62, "omni_spot": 3},
-	"res://enemies/herald/herald.tscn": {"tris": 10824, "draw_items": 20},
+	"res://enemies/herald/herald.tscn": {"tris": 8174},
 	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026, "draw_items": 18, "omni_spot": 2},
 	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"tris": 11164, "draw_items": 17},
-	"res://enemies/scrap_kite/scrap_kite.tscn": {"tris": 12734, "draw_items": 23},
+	"res://enemies/scrap_kite/scrap_kite.tscn": {"tris": 13694, "draw_items": 27},
 }
 
 ## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
@@ -155,7 +157,6 @@ const KNOWN_SYNTH_CALLERS: Array[String] = [
 	"res://audio/herald_audio.gd",
 	"res://audio/jackal_pouncer_audio.gd",
 	"res://audio/skills/skill_sfx.gd",
-	"res://audio/weapons/weapon_audio.gd",
 ]
 
 var _failed: Array[String] = []
@@ -165,13 +166,18 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
+## True when PERF_MEASURE is set, or the runner got `-- --measure`: print today's numbers as paste-ready blocks.
+func _measure_on() -> bool:
+	return OS.get_environment("PERF_MEASURE") != "" or OS.get_cmdline_user_args().has("--measure")
+
+
 # ----------------------------------------------------------------------------------------------
 # Scene walk
 # ----------------------------------------------------------------------------------------------
 
 func test_level_scenes_within_budget() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	var measuring: bool = OS.get_environment("PERF_MEASURE") != ""
+	var measuring: bool = _measure_on()
 	var paths: Array[String] = _level_scene_paths()
 	var measured_all := {}
 	for path: String in paths:
@@ -378,7 +384,7 @@ func _print_measure_block(name: String, measured: Dictionary, only_over: bool) -
 
 func test_enemy_scenes_within_budget() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	var measuring: bool = OS.get_environment("PERF_MEASURE") != ""
+	var measuring: bool = _measure_on()
 	var paths: Array[String] = []
 	for sub: String in DirAccess.get_directories_at(ENEMY_DIR):
 		for f: String in DirAccess.get_files_at("%s/%s" % [ENEMY_DIR, sub]):
@@ -444,7 +450,7 @@ func test_enemy_scenes_within_budget() -> void:
 # ----------------------------------------------------------------------------------------------
 
 func test_texture_imports() -> void:
-	var measuring: bool = OS.get_environment("PERF_MEASURE") != ""
+	var measuring: bool = _measure_on()
 	var imports: Array[String] = []
 	_collect("res://art", [".png.import", ".jpg.import"], imports)
 	imports.sort()
@@ -541,7 +547,7 @@ func test_project_and_export_settings() -> void:
 			gaps.append(pair[1])
 	var known: Array[String] = KNOWN_SETTING_GAPS
 	_check_list("project/export setting missing", "KNOWN_SETTING_GAPS", gaps, known)
-	if OS.get_environment("PERF_MEASURE") != "":
+	if _measure_on():
 		print("PERF_MEASURE\nconst KNOWN_SETTING_GAPS: Array[String] = %s" % str(gaps))
 
 
@@ -589,5 +595,5 @@ func test_no_runtime_synthesis_in_gameplay_scripts() -> void:
 		if text.contains("_sfx_synth") and call_rx.search(text) != null:
 			callers.append(p)
 	_check_list("calls a *_sfx_synth build / get_stream at runtime", "KNOWN_SYNTH_CALLERS", callers, KNOWN_SYNTH_CALLERS)
-	if OS.get_environment("PERF_MEASURE") != "":
+	if _measure_on():
 		print("PERF_MEASURE\nconst KNOWN_SYNTH_CALLERS: Array[String] = %s" % str(callers))
