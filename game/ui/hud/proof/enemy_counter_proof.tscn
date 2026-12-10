@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/proof/enemy_counter_proof.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_a1_dry_cistern.tscn" id="2"]
+
+[node name="EnemyCounterProof" type="Node3D"]
+script = ExtResource("1")
+
+[node name="A1DryCistern" parent="." instance=ExtResource("2")]
