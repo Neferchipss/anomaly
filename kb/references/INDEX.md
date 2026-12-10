@@ -76,3 +76,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Skill tree screen (columns, fork pairs, locked reasons) | [skill-tree-screen](skill-tree-screen.md) | Hades Mirror, Ultrakill shop, Sekiro | #527 |
 | Smash feel (instant break, debris, need-based drops, 3 m collect) | [smash-feel](smash-feel.md) | Half-Life 2 crates, Borderlands loot pops, DOOM Eternal barrels (from memory) | #628 |
 | Bad Ideas menu (cheat/modifier toggles) | [bad-ideas-menu](bad-ideas-menu.md) | Celeste Assist Mode, Hades Pact of Punishment | #658 |
+| Checkpoint Rampart (L4 A1, buffer on a bridge) | [level4-checkpoint-rampart](level4-checkpoint-rampart.md) | ULTRAKILL Idol + Hookpoints, DOOM Eternal Buff Totem | #449 |
