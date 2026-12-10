@@ -920,6 +920,31 @@ extends Resource
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
 
+@export_group("Final boss", "boss_")
+## D-004 final boss (`BossController`, contract `boss`, #553). HP values are starting guesses for a balance pass:
+## a pistol shot is ~20 (x2.5 on a weakpoint = ~50), so a joint is ~6 hits, a valve ~8, an anchor ~5, the iris ~12 (or one Rage shot).
+## Damage window between phases (s): the stun where the next phase's weakpoints glow for free Rage.
+@export_range(1.0, 10.0, 0.1) var boss_window_s: float = 4.0
+## How long the core's iris stays open after the 4th cable is cut (s).
+@export_range(1.0, 15.0, 0.1) var boss_iris_open_s: float = 6.0
+@export_range(10.0, 5000.0, 10.0) var boss_joint_hp: float = 300.0
+@export_range(10.0, 5000.0, 10.0) var boss_valve_hp: float = 400.0
+@export_range(10.0, 5000.0, 10.0) var boss_anchor_hp: float = 250.0
+@export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 600.0
+## Height of the cable anchors at the ring girder (m); DESIGN says 16-17.
+@export_range(10.0, 22.0, 0.5) var boss_anchor_height_m: float = 16.5
+## Arm attack tells (s) from DESIGN.md: slam circle 1.2, sweep wind-up 1.0, cyan jab 0.6.
+@export_range(0.2, 3.0, 0.05) var boss_slam_tell_s: float = 1.2
+@export_range(0.2, 3.0, 0.05) var boss_sweep_tell_s: float = 1.0
+@export_range(0.2, 3.0, 0.05) var boss_jab_tell_s: float = 0.6
+## Time after the tell the arm spends striking and recovering (s) before the next arm may attack.
+@export_range(0.2, 4.0, 0.05) var boss_arm_recover_s: float = 0.8
+## Pause between one arm attack ending and the next starting (s).
+@export_range(0.0, 6.0, 0.1) var boss_arm_gap_s: float = 1.5
+## Seconds into Phase 1 after which a second arm may attack at once ("a second joins late").
+@export_range(10.0, 120.0, 1.0) var boss_second_arm_after_s: float = 50.0
+## Gap between core attacks in Phase 2 (plasma) and Phase 3 (breath, cable lash) (s).
+@export_range(1.0, 15.0, 0.1) var boss_core_attack_gap_s: float = 5.0
 @export_group("Herald Audio", "herald_audio_")
 ## Level (dB) of the stilt-hiss + feedback-hum presence loop (#474).
 @export_range(-40.0, 6.0, 0.5) var herald_audio_presence_db: float = -4.0
@@ -937,3 +962,23 @@ extends Resource
 @export_range(1.0, 40.0, 0.5) var herald_audio_unit_size_m: float = 14.0
 ## Distance (m) past which the Herald is not heard.
 @export_range(10.0, 120.0, 1.0) var herald_audio_max_distance_m: float = 70.0
+
+## Player movement sounds (#607): footsteps, jump clank, landing thump.
+## Distance (m) travelled on the ground per footstep.
+@export_range(1.0, 8.0, 0.1) var player_footstep_stride_m: float = 3.2
+## Peak level (dB) of a footstep; quiet so gunfire stays on top.
+@export_range(-40.0, 0.0, 0.5) var player_footstep_db: float = -18.0
+## Footstep pitch jitter (+/- fraction).
+@export_range(0.0, 0.2, 0.005) var player_footstep_pitch_jitter: float = 0.04
+## Ground speed (m/s) under which no steps play.
+@export_range(0.0, 5.0, 0.1) var player_footstep_min_speed_mps: float = 1.0
+## Level (dB) of the jump take-off clank.
+@export_range(-40.0, 0.0, 0.5) var player_footstep_jump_db: float = -14.0
+## Fall speed (m/s) under which a landing makes no sound.
+@export_range(0.0, 10.0, 0.1) var player_footstep_land_min_mps: float = 4.0
+## Fall speed (m/s) at and above which a landing is at full level (a blast jump).
+@export_range(5.0, 40.0, 0.5) var player_footstep_land_max_mps: float = 14.0
+## Landing level (dB) just over the minimum fall speed.
+@export_range(-40.0, 0.0, 0.5) var player_footstep_land_soft_db: float = -22.0
+## Landing level (dB) at the full fall speed.
+@export_range(-40.0, 6.0, 0.5) var player_footstep_land_hard_db: float = -6.0

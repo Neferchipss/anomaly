@@ -19,6 +19,9 @@ config/icon="res://icon.svg"
 
 Events="*res://autoload/events.gd"
 Tune="*res://autoload/tune.gd"
+Ledger="*res://autoload/ledger.gd"
+
+Skills="*res://autoload/skills.gd"
 
 [input]
 
