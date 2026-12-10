@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level5/l5_a1_furnace_foundry.tscn",
+  "output_dir": "res://proof_out",
+  "width": 960,
+  "height": 540,
+  "initial_settle_frames": 30,
+  "shots": [
+    { "name": "task-904-after-vent-idle", "position": [-13.2, 3.2, -7.8], "look_at": [-13.5, 0.2, -12], "fov": 55, "settle_frames": 10 },
+    { "name": "task-904-after-vent-tell", "position": [-13.2, 3.2, -7.8], "look_at": [-13.5, 0.2, -12], "fov": 55, "settle_frames": 190 },
+    { "name": "task-904-after-vent-active", "position": [-13, 4.5, -5.5], "look_at": [-13.5, 1.5, -12], "fov": 60, "settle_frames": 90 }
+  ]
+}
