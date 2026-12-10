@@ -27,6 +27,7 @@ func test_deadeye_three_weak_hits_load_a_shot_that_pierces_exactly_three() -> vo
 	_setup_world()
 	var claws: Array[Node3D] = _claw_line([6.0, 9.0, 12.0, 15.0])
 	await _ticks(4)
+	_buff(claws)
 	_aim_at_mask(claws[0])
 	for i: int in 3:
 		await _shoot()
@@ -57,6 +58,7 @@ func test_deadeye_streak_resets_on_miss_and_on_body_hit() -> void:
 	_setup_world()
 	var claws: Array[Node3D] = _claw_line([6.0])
 	await _ticks(4)
+	_buff(claws)
 	_aim_at_mask(claws[0])
 	await _shoot()
 	await _shoot()
@@ -89,12 +91,13 @@ func test_deadeye_not_owned_changes_nothing() -> void:
 	var claws: Array[Node3D] = _claw_line([6.0, 9.0, 12.0])
 	await _ticks(4)
 	_aim_at_mask(claws[0])
+	_buff(claws)
 	for _i: int in 4:
 		await _shoot()
 	if int(_gun.get(&"_deadeye_streak")) != 0:
 		fail("without Deadeye the streak must stay 0, got %s" % _gun.get(&"_deadeye_streak"))
 	if _damage_taken(claws[1]) > 0.0 or _damage_taken(claws[2]) > 0.0:
-		fail("without Deadeye no shot pierces")
+		fail("without Deadeye no shot pierces %s" % [_healths(claws)])
 	await _cleanup()
 
 
@@ -204,6 +207,14 @@ func _cleanup() -> void:
 
 ## Claws in a straight line behind the first one; high health so weakpoint shots don't kill.
 ## `distances` are metres from the player.
+## Re-applies the high health once the claws have run `_ready` (the first spawn in a process resets it).
+func _buff(claws: Array[Node3D]) -> void:
+	for claw: Node3D in claws:
+		var dmg: DamageableScript = DamageableScript.find_on(claw)
+		dmg.max_health = BIG_HEALTH
+		dmg.health = BIG_HEALTH
+
+
 func _claw_line(distances: Array) -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for d: Variant in distances:
