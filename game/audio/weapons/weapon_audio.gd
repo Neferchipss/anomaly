@@ -9,30 +9,49 @@ extends Node
 ## voices so rapid fire never clips.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/weapons/weapon_sfx_synth.gd")
 
 const MODE_PISTOL := &"pistol"
 const MODE_RIFLE := &"rifle"
 const MODE_VOLLEY := &"volley"
 const MODE_SWITCH := &"mode_switch"
+const KEY_DRY := &"dry_fire"
 
-const SWITCH_MODE_PITCH_BIAS: Dictionary = {
-	MODE_PISTOL: 1.04,
-	MODE_RIFLE: 1.00,
-	MODE_VOLLEY: 0.92,
+## Recorded ElevenLabs takes (#843): `<TAKE_DIR>/<id>_NN.ogg`, NN from 01. Keyed by mode / cue.
+const TAKE_DIR := "res://audio/sfx/weapons"
+const TAKE_IDS: Dictionary = {
+	MODE_PISTOL: "sfx_weapon_pistol_fire",
+	MODE_RIFLE: "sfx_weapon_rifle_fire",
+	MODE_VOLLEY: "sfx_weapon_volley_fire",
+	MODE_SWITCH: "sfx_weapon_mode_switch",
+	KEY_DRY: "sfx_weapon_dry_fire",
 }
+const RELOAD_TAKE_IDS: Dictionary = {
+	MODE_PISTOL: "sfx_weapon_reload_pistol",
+	MODE_RIFLE: "sfx_weapon_reload_rifle",
+	MODE_VOLLEY: "sfx_weapon_reload_volley",
+}
+const MAX_TAKES := 8
+## Largest pitch swing the player may hear (task #843: +-3%).
+const MAX_PITCH_JITTER: float = 0.03
+const RELOAD_VOLUME_DB: float = -3.0
+const DRY_VOLUME_DB: float = -5.0
 
 const MAX_AUTO_TRIM_DB: float = 4.5
 
 @export_group("Overrides")
-## Optional stream overrides; when null, loads baked WAVs from `res://audio/sfx/weapons/`.
+## Optional stream overrides (one stream, no takes); when null, loads the takes from `res://audio/sfx/weapons/`.
 @export var pistol_stream: AudioStream = null
 @export var rifle_stream: AudioStream = null
 @export var volley_stream: AudioStream = null
 @export var mode_switch_stream: AudioStream = null
 
-var _streams: Dictionary = {} # StringName -> AudioStream
-var _durations_s: Dictionary = {} # StringName -> float
+var _streams: Dictionary = {} # StringName -> AudioStream (the take played last, or take 1 before any play)
+var _takes: Dictionary = {} # StringName -> Array[AudioStream]; reload keys are "reload_<mode>"
+var _last_take: Dictionary = {} # StringName -> int index of the take played last
+var _reload_player: AudioStreamPlayer = null
+var _dry_player: AudioStreamPlayer = null
+var _reload_play_count: int = 0
+var _dry_play_count: int = 0
 var _shot_pool: Array[AudioStreamPlayer] = []
 var _voice_start_s: PackedFloat64Array = PackedFloat64Array()
 var _voice_end_s: PackedFloat64Array = PackedFloat64Array()
@@ -65,6 +84,12 @@ func _ready() -> void:
 	_build_voice_pool()
 	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
+	# Placed under the gun (`multi_f.tscn`) it also hears reloads and dry clicks; reload and
+	# dry fire have no `Events` signal, so they come straight from the parent.
+	var gun: Node = get_parent()
+	if gun != null and gun.has_signal(&"reload_started"):
+		gun.connect(&"reload_started", _on_reload_started)
+		gun.connect(&"dry_fired", _on_dry_fired)
 
 
 func _exit_tree() -> void:
@@ -72,6 +97,12 @@ func _exit_tree() -> void:
 		Events.weapon_fired.disconnect(_on_weapon_fired)
 	if Events.weapon_mode_changed.is_connected(_on_weapon_mode_changed):
 		Events.weapon_mode_changed.disconnect(_on_weapon_mode_changed)
+	var gun: Node = get_parent()
+	if gun != null and gun.has_signal(&"reload_started"):
+		if gun.is_connected(&"reload_started", _on_reload_started):
+			gun.disconnect(&"reload_started", _on_reload_started)
+		if gun.is_connected(&"dry_fired", _on_dry_fired):
+			gun.disconnect(&"dry_fired", _on_dry_fired)
 
 
 ## Returns the `AudioStream` bound to `&"pistol"`, `&"rifle"`, or `&"volley"`.
@@ -82,6 +113,27 @@ func get_stream_for_mode(mode: StringName) -> AudioStream:
 ## Returns the `AudioStream` played on `Events.weapon_mode_changed`.
 func get_mode_switch_stream() -> AudioStream:
 	return _streams.get(MODE_SWITCH, null) as AudioStream
+
+
+## Every loaded take for a mode (`&"pistol"`...), `&"mode_switch"`, `&"dry_fire"` or `&"reload_<mode>"`.
+func get_takes(key: StringName) -> Array:
+	return _takes.get(key, [])
+
+
+func get_reload_play_count() -> int:
+	return _reload_play_count
+
+
+func get_dry_play_count() -> int:
+	return _dry_play_count
+
+
+func get_reload_player() -> AudioStreamPlayer:
+	return _reload_player
+
+
+func get_dry_player() -> AudioStreamPlayer:
+	return _dry_player
 
 
 func get_last_played_mode() -> StringName:
@@ -150,6 +202,12 @@ func reset_stats() -> void:
 		_voice_end_s[i] = 0.0
 	if _switch_player != null:
 		_switch_player.stop()
+	if _reload_player != null:
+		_reload_player.stop()
+	if _dry_player != null:
+		_dry_player.stop()
+	_reload_play_count = 0
+	_dry_play_count = 0
 	_pool_cursor = 0
 	_last_mode_announced = &""
 	_last_played_mode = &""
@@ -169,31 +227,62 @@ func reset_stats() -> void:
 # ---------------------------------------------------------------------------
 
 func _load_streams() -> void:
-	_streams[MODE_PISTOL] = pistol_stream if pistol_stream != null else _load_or_synth(MODE_PISTOL)
-	_streams[MODE_RIFLE] = rifle_stream if rifle_stream != null else _load_or_synth(MODE_RIFLE)
-	_streams[MODE_VOLLEY] = volley_stream if volley_stream != null else _load_or_synth(MODE_VOLLEY)
-	_streams[MODE_SWITCH] = mode_switch_stream if mode_switch_stream != null else _load_or_synth(MODE_SWITCH)
+	var overrides: Dictionary = {
+		MODE_PISTOL: pistol_stream, MODE_RIFLE: rifle_stream,
+		MODE_VOLLEY: volley_stream, MODE_SWITCH: mode_switch_stream,
+	}
+	for key: StringName in TAKE_IDS:
+		var override: AudioStream = overrides.get(key, null) as AudioStream
+		_register_takes(key, [override] if override != null else _load_takes(str(TAKE_IDS[key])))
+	for mode: StringName in RELOAD_TAKE_IDS:
+		_register_takes(_reload_key(mode), _load_takes(str(RELOAD_TAKE_IDS[mode])))
 
-	for id: StringName in _streams:
-		var st: AudioStream = _streams[id] as AudioStream
-		_durations_s[id] = st.get_length() if st != null else 0.25
+
+func _reload_key(mode: StringName) -> StringName:
+	return StringName("reload_%s" % mode)
 
 
-func _load_or_synth(sound_id: StringName) -> AudioStream:
-	var wav_path: String = str(SynthScript.WAV_PATHS.get(sound_id, ""))
-	if wav_path != "":
-		# Prefer Godot's imported AudioStreamWAV when available.
-		if ResourceLoader.exists(wav_path):
-			var imported: Resource = ResourceLoader.load(wav_path)
-			if imported is AudioStream:
-				return imported as AudioStream
-		# Fallback to direct WAV file decode (works on fresh checkouts before --import).
-		var abs_path: String = ProjectSettings.globalize_path(wav_path)
-		if FileAccess.file_exists(abs_path):
-			var wav_direct: AudioStreamWAV = AudioStreamWAV.load_from_file(abs_path)
-			if wav_direct != null and not wav_direct.data.is_empty():
-				return wav_direct
-	return SynthScript.build_stream(sound_id)
+func _register_takes(key: StringName, takes: Array) -> void:
+	_takes[key] = takes
+	_last_take[key] = -1
+	if not takes.is_empty():
+		_streams[key] = takes[0]
+
+
+## Loads `<id>_01.ogg`, `<id>_02.ogg`... Prefers the imported resource; reads the file directly
+## on a fresh checkout before `--import` has run.
+func _load_takes(sound_id: String) -> Array:
+	var takes: Array = []
+	for n: int in range(1, MAX_TAKES + 1):
+		var path: String = "%s/%s_%02d.ogg" % [TAKE_DIR, sound_id, n]
+		var stream: AudioStream = null
+		if ResourceLoader.exists(path):
+			stream = ResourceLoader.load(path) as AudioStream
+		if stream == null and FileAccess.file_exists(ProjectSettings.globalize_path(path)):
+			stream = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path(path))
+		if stream == null:
+			break
+		takes.append(stream)
+	return takes
+
+
+## A random take that is never the one played last (when there are two or more).
+func _pick_take(key: StringName) -> AudioStream:
+	var takes: Array = _takes.get(key, [])
+	if takes.is_empty():
+		return null
+	var idx: int = 0
+	if takes.size() > 1:
+		var last: int = int(_last_take.get(key, -1))
+		if last < 0:
+			idx = _rng.randi_range(0, takes.size() - 1)
+		else:
+			idx = _rng.randi_range(0, takes.size() - 2)
+			if idx >= last:
+				idx += 1
+	_last_take[key] = idx
+	_streams[key] = takes[idx]
+	return takes[idx] as AudioStream
 
 
 func _build_voice_pool() -> void:
@@ -216,13 +305,23 @@ func _build_voice_pool() -> void:
 	_switch_player.bus = _sfx_bus
 	add_child(_switch_player)
 
+	_reload_player = AudioStreamPlayer.new()
+	_reload_player.name = "ReloadPlayer"
+	_reload_player.bus = _sfx_bus
+	add_child(_reload_player)
+
+	_dry_player = AudioStreamPlayer.new()
+	_dry_player.name = "DryFirePlayer"
+	_dry_player.bus = _sfx_bus
+	add_child(_dry_player)
+
 
 # ---------------------------------------------------------------------------
 # Event handlers (contract `event-bus` #5)
 # ---------------------------------------------------------------------------
 
 func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -> void:
-	var stream: AudioStream = _streams.get(mode, null) as AudioStream
+	var stream: AudioStream = _pick_take(mode)
 	if stream == null or _shot_pool.is_empty():
 		return
 
@@ -246,7 +345,7 @@ func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -
 	player.volume_db = vol_db
 	player.play(0.0)
 
-	var duration_s: float = float(_durations_s.get(mode, 0.25)) / maxf(pitch, 0.25)
+	var duration_s: float = stream.get_length() / maxf(pitch, 0.25)
 	_voice_start_s[slot] = now_s
 	_voice_end_s[slot] = now_s + duration_s
 
@@ -264,14 +363,16 @@ func _on_weapon_mode_changed(mode: StringName) -> void:
 	if mode == _last_mode_announced:
 		return
 	_last_mode_announced = mode
+	# A reload in progress is cancelled by the switch: cut its sound too.
+	if _reload_player != null:
+		_reload_player.stop()
 
-	var stream: AudioStream = _streams.get(MODE_SWITCH, null) as AudioStream
+	var stream: AudioStream = _pick_take(MODE_SWITCH)
 	if stream == null or _switch_player == null:
 		return
 
-	var base_pitch: float = float(SWITCH_MODE_PITCH_BIAS.get(mode, 1.0))
-	var jitter: float = Tune.data.weapon_audio_switch_pitch_jitter if Tune.data != null else 0.03
-	var pitch: float = _roll_pitch(MODE_SWITCH, base_pitch, jitter)
+	var jitter: float = minf(Tune.data.weapon_audio_switch_pitch_jitter if Tune.data != null else 0.03, MAX_PITCH_JITTER)
+	var pitch: float = _roll_pitch(MODE_SWITCH, 1.0, jitter)
 	var vol_db: float = Tune.data.weapon_audio_switch_volume_db if Tune.data != null else -4.0
 
 	_switch_player.bus = _sfx_bus
@@ -287,6 +388,38 @@ func _on_weapon_mode_changed(mode: StringName) -> void:
 	_last_played_volume_db = vol_db
 	_last_played_bus = _sfx_bus
 	_last_played_player = _switch_player
+
+
+## The gun started a reload (`MultiF.reload_started`): the mode's reload sound, one voice.
+func _on_reload_started(mode: StringName) -> void:
+	var stream: AudioStream = _pick_take(_reload_key(mode))
+	if stream == null or _reload_player == null:
+		return
+	_play_one_shot(_reload_player, stream, RELOAD_VOLUME_DB, KEY_DRY)
+	_reload_play_count += 1
+
+
+## The trigger was pulled on an empty magazine (`MultiF.dry_fired`).
+func _on_dry_fired(_mode: StringName) -> void:
+	var stream: AudioStream = _pick_take(KEY_DRY)
+	if stream == null or _dry_player == null:
+		return
+	_play_one_shot(_dry_player, stream, DRY_VOLUME_DB, KEY_DRY)
+	_dry_play_count += 1
+
+
+func _play_one_shot(player: AudioStreamPlayer, stream: AudioStream, volume_db: float, pitch_key: StringName) -> void:
+	var pitch: float = _roll_pitch(pitch_key, 1.0, MAX_PITCH_JITTER)
+	player.bus = _sfx_bus
+	player.stream = stream
+	player.pitch_scale = pitch
+	player.volume_db = volume_db
+	player.play(0.0)
+	_last_played_stream = stream
+	_last_played_pitch = pitch
+	_last_played_volume_db = volume_db
+	_last_played_bus = _sfx_bus
+	_last_played_player = player
 
 
 # ---------------------------------------------------------------------------
@@ -351,16 +484,16 @@ func _base_volume_db_for_mode(mode: StringName) -> float:
 
 func _pitch_jitter_for_mode(mode: StringName) -> float:
 	if Tune.data == null:
-		return 0.04
+		return MAX_PITCH_JITTER
+	var jitter: float = MAX_PITCH_JITTER
 	match mode:
 		MODE_PISTOL:
-			return Tune.data.weapon_audio_pistol_pitch_jitter
+			jitter = Tune.data.weapon_audio_pistol_pitch_jitter
 		MODE_RIFLE:
-			return Tune.data.weapon_audio_rifle_pitch_jitter
+			jitter = Tune.data.weapon_audio_rifle_pitch_jitter
 		MODE_VOLLEY:
-			return Tune.data.weapon_audio_volley_pitch_jitter
-		_:
-			return 0.04
+			jitter = Tune.data.weapon_audio_volley_pitch_jitter
+	return minf(jitter, MAX_PITCH_JITTER)
 
 
 func _now_s() -> float:

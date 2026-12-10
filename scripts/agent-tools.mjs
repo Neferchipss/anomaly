@@ -8,7 +8,9 @@
 //   node scripts/agent-tools.mjs sync         fetch origin/main and merge into your task branch (keeps main's *.uid/*.import; re-run after resolving conflict markers to finish)
 //   node scripts/agent-tools.mjs status       post/update the status comment from .swarm/status.md
 //   node scripts/agent-tools.mjs checkpoint   commit everything and push the task branch (message: .swarm/commit.txt, optional)
-//   node scripts/agent-tools.mjs test         run the headless Godot tests
+//   node scripts/agent-tools.mjs test         run the headless Godot tests (whole suite: CI does this; locally use one of:)
+//   node scripts/agent-tools.mjs test --changed           only the tests related to the branch's diff vs origin/main (--base <ref> to change it)
+//   node scripts/agent-tools.mjs test --only <a,b>        only these test files (names or globs, e.g. test_boot.gd,test_enemy_*); combines with --changed
 //   node scripts/agent-tools.mjs capture      render proof shots (and optional clips) from game/tools/shots/task-<n>.json, upload them, print the URLs
 //   node scripts/agent-tools.mjs clip         render animated proof clip(s) from game/tools/shots/clip-<n>.json or task-<n>.json, encode GIF/MP4, upload, print embed
 //   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "script": "...py", "file": "...blend" (optional) }, factory startup (not on PATH? BLENDER_BIN, else newest Program Files install)
@@ -50,7 +52,7 @@ const read = (f, required = true) => {
 };
 function die(msg) { console.error(`agent-tools: ${msg}`); process.exit(1); }
 const cmd = process.argv[2];
-const needsTask = cmd !== 'botrun';
+const needsTask = cmd !== 'botrun' && cmd !== 'test';
 if (needsTask && !existsSync(sw('task.json'))) die('no .swarm/task.json: run inside a worker checkout started by scripts/worker.mjs');
 const T = existsSync(sw('task.json'))
   ? JSON.parse(readFileSync(sw('task.json'), 'utf8'))
@@ -155,6 +157,49 @@ function resolveGodotBin() {
     ? 'godot_console'
     : 'godot';
 }
+// `test --changed`: the tests related to this branch's diff vs origin/main (or --base <ref>), committed or not.
+// Picks changed/added game/tests/**/test_*.gd, plus tests whose file name holds a changed file's name or folder,
+// or whose text holds its res:// path or (for .gd) its class_name. Returns { tests: [rel under game/tests], why }.
+function changedTests(base) {
+  run('git', ['fetch', '-q', 'origin', 'main'], { allowFail: true });
+  const mb = run('git', ['merge-base', base, 'HEAD'], { allowFail: true }) || base;
+  const changed = [...new Set([
+    ...gitLines('diff', '--name-only', mb),
+    ...gitLines('ls-files', '--others', '--exclude-standard'),
+  ])].filter((f) => f.startsWith('game/') && !GODOT_SIDECAR_RE.test(f));
+  const all = [];
+  (function walk(dir) {
+    if (!existsSync(join(cwd, dir))) return;
+    for (const e of readdirSync(join(cwd, dir), { withFileTypes: true })) {
+      const p = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(p);
+      else if (/^test_.*\.gd$/.test(e.name)) all.push(p);
+    }
+  })('game/tests');
+  const why = new Map();
+  const add = (t, reason) => { if (!why.has(t)) why.set(t, reason); };
+  const GENERIC = new Set(['game', 'tests', 'core', 'dev', 'data', 'scripts', 'scenes', 'art', 'audio', 'tools', 'proof', 'shots', 'assets', 'textures', 'materials', 'models', 'test', 'common', 'shared', 'ui']);
+  const texts = new Map(all.map((t) => [t, readFileSync(join(cwd, t), 'utf8')]));
+  for (const f of changed) {
+    if (/^game\/tests\/(.*\/)?test_[^/]*\.gd$/.test(f)) { if (all.includes(f)) add(f, 'changed test'); continue; }
+    const res = `res://${f.slice('game/'.length)}`;
+    const stem = f.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase();
+    const folder = (f.split('/').slice(-2, -1)[0] || '').toLowerCase();
+    let cls = null;
+    if (f.endsWith('.gd') && existsSync(join(cwd, f))) cls = /^\s*class_name\s+(\w+)/m.exec(readFileSync(join(cwd, f), 'utf8'))?.[1] || null;
+    const clsRe = cls ? new RegExp(`\\b${cls}\\b`) : null;
+    for (const t of all) {
+      const name = t.split('/').pop().toLowerCase();
+      const text = texts.get(t);
+      if (text.includes(res)) add(t, `references ${res}`);
+      else if (clsRe && clsRe.test(text)) add(t, `uses class ${cls} (${f})`);
+      else if (stem.length >= 4 && name.includes(stem)) add(t, `named after ${f}`);
+      else if (folder.length >= 4 && !GENERIC.has(folder) && name.includes(folder)) add(t, `named after folder ${folder}/ (${f})`);
+    }
+  }
+  return { tests: [...why.keys()].map((t) => t.slice('game/tests/'.length)).sort(), why, changed };
+}
+
 function normalizeScenePath(raw) {
   let s = String(raw || '').trim().replace(/\\/g, '/');
   if (!s) return '';
@@ -480,6 +525,10 @@ async function precheck(bodyFile) {
   const touches = (/^\s*Touches:\s*(.+)$/im.exec(issue.body || '')?.[1] || '').split(',').map((s) => s.trim().replace(/^`|`$/g, ''));
   const waiting = res.fails.filter((m) => /^Protected file (\S+):/.test(m) && touches.includes(/^Protected file (\S+):/.exec(m)[1]));
   if (waiting.length) { res.fails = res.fails.filter((m) => !waiting.includes(m)); res.notes.push(...waiting.map((m) => `${m} (named in the task's Touches: the orchestrator adds guard:ok)`)); }
+  // a changed existing test also needs guard:ok, which only exists once the PR does: don't block opening the PR (#895).
+  // The worker explains each changed test in the PR body; the reviewer or orchestrator grants guard:ok after reading it.
+  const testEdits = res.fails.filter((m) => /^Existing test \S+ was (changed|deleted)/.test(m));
+  if (testEdits.length) { res.fails = res.fails.filter((m) => !testEdits.includes(m)); res.notes.push(...testEdits.map((m) => `${m} Open the PR anyway and add a "### Changed tests" section saying why each one changed; the orchestrator adds guard:ok after review.`)); }
   for (const m of res.notes) console.log(`note: ${m}`);
   if (res.fails.length) {
     console.log(`PRECHECK FAIL (the guard would fail this PR):\n${res.fails.map((m) => `- ${m}`).join('\n')}`);
@@ -556,10 +605,25 @@ switch (cmd) {
     break;
   case 'test': {
     if (!existsSync(join(cwd, 'game/tests/run_all.gd'))) { console.log('no game/tests/run_all.gd yet: nothing to run'); break; }
+    // --only <a,b> and/or --changed pick the files (TEST_ONLY for run_all.gd); neither = the whole suite
+    const only = (argFlag('only') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (process.argv.includes('--changed')) {
+      // agents that may only type exact commands (agy) list the extra tests their task names in .swarm/test-only.txt
+      only.push(...read('test-only.txt', false).split(/[,\s]+/).filter((t) => t && !only.includes(t)));
+      const base = argFlag('base') || 'origin/main';
+      const { tests, why, changed } = changedTests(base);
+      console.log(`test --changed: ${changed.length} changed file(s) under game/ vs ${base}; ${tests.length} related test file(s):`);
+      for (const [t, r] of why) console.log(`  ${t.slice('game/tests/'.length)}  <- ${r}`);
+      only.push(...tests.filter((t) => !only.includes(t)));
+      if (!only.length) { console.log('No related tests: nothing to run locally. CI runs the whole suite on your PR.'); break; }
+    }
+    const env = { ...process.env };
+    if (only.length) { env.TEST_ONLY = only.join(','); console.log(`TEST_ONLY=${env.TEST_ONLY}`); }
+    else console.log('Running the WHOLE suite (slow; CI runs it in 4 shards on your PR). Workers: use `test --changed` instead.');
     const godotBin = resolveGodotBin();
     // Register any new class_name scripts before running tests so fresh worktrees don't fail with parse errors.
     spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
-    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 480_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, env, encoding: 'utf8', timeout: 480_000, stdio: ['ignore', 'pipe', 'pipe'] });
     const out = (res.stdout || '').trim();
     const err = (res.stderr || '').trim();
     if (out) console.log(out);

@@ -26,6 +26,7 @@ Read this index, then only the entries your task needs. Your lane file (`swarm/l
 | [balance-runs](guides/balance-runs.md) | Running headless bot balance playthroughs (`agent-tools.mjs botrun`), reading telemetry JSON, and checking `design/BALANCE.md` targets. |
 | [image-generation](guides/image-generation.md) | Any `tool:imagegen` task: concept art, reference sheets, textures, UI art with Nano Banana; the rules (never as proof, recipe files, art bible first). |
 | [blender-to-godot](guides/blender-to-godot.md) | Any art task, or wiring an art asset into the game. |
+| [sam3d-props](sam3d-props.md) | Making simple props from one image with Meta SAM 3D: the pipeline, cost, what lifts and fails, and the game-ready step. |
 | [art-bible](art-bible.md) | **Every visual task** (art, levels, ui, feel): the look we're building toward. |
 
 ## Research — answers to specific questions
