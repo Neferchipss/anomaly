@@ -4,6 +4,8 @@ extends "res://art/env/level5/l5_dress_base.gd"
 ## conduit, black braided siphon cables that thicken toward the furnace manifold, and a caged furnace mouth.
 ## Visual only: nothing here collides and no existing node moves.
 
+const Kit := preload("res://art/env/level5/l5_kit.gd")
+
 ## Floor height along the walk: (z, y) breakpoints from the scene's ramps.
 const FLOOR_PTS: Array[Vector2] = [
 	Vector2(-40.0, 0.0), Vector2(-120.0, -10.0), Vector2(-150.0, -10.0), Vector2(-200.0, -16.0), Vector2(-228.0, -16.0),
@@ -37,6 +39,7 @@ func _dress() -> void:
 	_dress_cables()
 	_dress_furnace()
 	_dress_overlook()
+	_dress_kit()
 
 
 func _dress_ribs() -> void:
@@ -238,3 +241,61 @@ func _dress_overlook() -> void:
 	_multi(self, _box_mesh(Vector3(0.3, 2.2, 0.4)), Mats.rib_dark(), posts)
 	for sx: float in [-1.0, 1.0]:
 		_box(self, Vector3(sx * 14.8, -15.5, -214.0), Vector3(0.4, 2.2, 28.0), Mats.rib_dark())
+
+
+# ---------------------------------------------------------------- base08 kit (#857)
+
+func _to_dress(node: Node3D, local: Transform3D) -> Transform3D:
+	return global_transform.affine_inverse() * node.global_transform * local
+
+
+## The artists' rails, corners, stair runs, ducts, louvre walls, window frames and platforms along the descent.
+## Everything stays off the walking line (x = 0) and is visual only; the wreck palette replaces the kit's slate.
+func _dress_kit() -> void:
+	var put: Dictionary = {}
+	var floors: Node = scene_root.get_node("Geometry/Floors")
+	# low kit rails along both walls of the two ramps
+	for nm: String in ["IntakeRamp1", "IntakeRamp2"]:
+		var r: CSGBox3D = floors.get_node(nm) as CSGBox3D
+		for sx: float in [-1.0, 1.0]:
+			for i: int in range(int(r.size.z / 1.28) - 1):
+				Kit.add(put, "b08_catwalk_rail_1m", _to_dress(r, Kit.xf(Vector3(sx * 13.2, r.size.y * 0.5, -r.size.z * 0.5 + 1.28 * (float(i) + 1.0)))))
+	# overlook: a 2 m rail run along the drop and corners at both ends
+	var od: CSGBox3D = floors.get_node("OverlookDeck") as CSGBox3D
+	for k: int in range(10):
+		var x: float = -11.5 + k * 2.56
+		var piece: String = "b08_catwalk_rail_2m" if k % 2 == 0 else "b08_catwalk_rail_2m_b"
+		Kit.add(put, piece, _to_dress(od, Kit.xf(Vector3(x, 1.0, -od.size.z * 0.5 + 1.2), 90.0)))
+	Kit.add(put, "b08_catwalk_rail_corner", _to_dress(od, Kit.xf(Vector3(-13.6, 1.0, -od.size.z * 0.5 + 1.2), 0.0)))
+	Kit.add(put, "b08_catwalk_rail_corner_b", _to_dress(od, Kit.xf(Vector3(13.6, 1.0, -od.size.z * 0.5 + 1.2), 90.0)))
+	# the piston hall: raised plates with service stairs up to them
+	var ph: CSGBox3D = floors.get_node("PistonHallFloor") as CSGBox3D
+	var stairs: Array[String] = ["b08_stair_run_long", "b08_stair_run_short", "b08_stair_run_mid", "b08_stair_run_narrow_long", "b08_stair_run_wide_short", "b08_stair_run_wide_mid"]
+	for sx2: float in [-1.0, 1.0]:
+		Kit.add(put, "b08_platform_deck", _to_dress(ph, Kit.xf(Vector3(sx2 * 11.5, 1.0, 0.0), 0.0, 1.2)))
+		for i2: int in range(stairs.size()):
+			Kit.add(put, stairs[i2], _to_dress(ph, Kit.xf(Vector3(sx2 * 7.6, 1.0, -12.5 + i2 * 5.0), sx2 * 90.0, 1.3)))
+	# wall furniture between the ribs: ducts low, louvres and window frames higher up
+	var ducts: Array[String] = ["b08_duct_2p5x0p5x0p25", "b08_duct_2x0p375x0p625", "b08_duct_1x0p625x0p5", "b08_duct_1p25x0p5x0p25", "b08_duct_1x0p25x0p375"]
+	for k2: int in range(12):
+		var zz: float = -53.0 - 14.0 * k2
+		var fy: float = _floor_y(zz)
+		for sx3: float in [-1.0, 1.0]:
+			var wx: float = sx3 * 14.2
+			var face: float = 0.0 if sx3 < 0.0 else 180.0
+			Kit.add(put, ducts[(k2 + int(sx3 + 1.0)) % ducts.size()], Kit.xf(Vector3(wx, fy + 0.1, zz + 2.0), face, 1.8))
+			match k2 % 4:
+				0: Kit.add(put, "b08_window_frame_wide", Kit.xf(Vector3(wx, fy + 11.0, zz), face, 2.2))
+				1: Kit.add(put, "b08_louvre_wall", Kit.xf(Vector3(wx, fy + 10.0, zz), face, 2.4))
+				2: Kit.add(put, "b08_window_frame_square", Kit.xf(Vector3(wx, fy + 11.0, zz), face, 2.2))
+				3: Kit.add(put, "b08_louvre_wall_b", Kit.xf(Vector3(wx, fy + 10.0, zz), face, 2.4))
+	var mats: Dictionary = {}
+	for piece2: String in put:
+		if piece2.contains("duct") or piece2.contains("louvre") or piece2.contains("window"):
+			mats[piece2] = Mats.wall_dark()
+		elif piece2.contains("stair") or piece2.contains("platform"):
+			mats[piece2] = Mats.rib_dark()
+	var holder := Node3D.new()
+	holder.name = "KitDress"
+	add_child(holder)
+	Kit.flush(holder, put, Mats.rib(), mats, 140.0)
