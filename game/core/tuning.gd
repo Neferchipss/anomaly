@@ -43,7 +43,17 @@ extends Resource
 ## 0 turns it off, 1 is full slowdown and pull. Controllers only.
 @export_range(0.0, 1.0, 0.05) var aim_assist_strength: float = 0.5
 ## Look speed multiplier over an enemy at full strength.
-@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown: float = 0.5
+@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown_min: float = 0.7
+## Old name of `aim_assist_slowdown_min`.
+var aim_assist_slowdown: float:
+	get:
+		return aim_assist_slowdown_min
+	set(value):
+		aim_assist_slowdown_min = value
+## Tracking: the reticle must be within this many degrees of a living hurtbox.
+@export_range(0.0, 15.0, 0.5) var aim_assist_track_cone_deg: float = 4.0
+## Tracking: share of the target's own angular velocity added to the look at full strength.
+@export_range(0.0, 2.0, 0.05) var aim_assist_track_gain: float = 0.6
 @export_range(0.0, 30.0, 0.5) var aim_assist_cone_deg: float = 6.0
 ## Pull toward a weakpoint, degrees per second at full strength.
 @export_range(0.0, 180.0, 1.0) var aim_assist_pull_deg_s: float = 30.0
