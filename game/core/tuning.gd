@@ -801,6 +801,10 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 5.0, 0.05) var grapple_cooldown_s: float = 0.0
 ## Seconds before the same grapple point can be targeted again after a pull (D-002).
 @export_range(0.0, 10.0, 0.1) var grapple_same_point_cooldown_s: float = 2.0
+## Most line-of-sight checks one target scan may make (hooks nearest the crosshair first).
+@export_range(1, 32, 1) var grapple_los_checks_max: int = 8
+## Hooks farther than this show as out of range without a line-of-sight check.
+@export_range(5.0, 100.0, 0.5) var grapple_state_scan_range_m: float = 40.0
 ## Press buffer window so mid-air chaining fires on the first valid tick.
 @export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
 ## Outward vertical FOV kick during a grapple pull.
