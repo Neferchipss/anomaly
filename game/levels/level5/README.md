@@ -33,6 +33,15 @@ No boss ships here. The stage exposes:
 - `spawn_wave(count, scene)` for the boss to send any enemy scene out of the chutes. `end_fight()` unseals the shutter. `reset_fight()` runs on `Events.player_respawned` (clears fodder, reopens the shutter, resets stations).
 - NodePath exports for every part (`boss_anchor_path`, `entry_shutter_path`, `spawn_chutes_path`, `grapple_points_path`, `supply_stations_path`, `enemies_path`, `fight_trigger_path`) so the boss scene can re-point them; `get_grapple_hooks()`, `get_spawn_chutes()`, `get_supply_stations()`.
 
+### Phase behaviour (D-004, task #563)
+`start_phase(n)` (called by `BossController` through group `boss_stage`, or by hand) now also drives:
+- **Wall sockets** `WallSockets/Socket_0..3`: arm mounts in the `r 22` wall under the gallery at `y 2.2`, on the 22.5 / 112.5 / 202.5 / 292.5 deg diagonals between the chutes, `-Z` toward the core (`get_wall_sockets()`). An arm reaches `arm_reach_m` (15 m) in front of its socket and cannot come out of the wall: the gallery slab (`y < 6.5`, `r > 22`) is solid, so the outer 2 m of the catwalk (`r 26..28`) is out of reach (tested with rays).
+- **Ring anchors** `RingAnchors/Anchor_0..3` at `y 16.5` (`Tune.boss_anchor_height_m`), straight above `Hook_1/3/5/7`, on a non-colliding `AnchorGirder`. Hook (`y 10`) + satchel blast jump (8 m) = `18 m`, so each clears its anchor by 1.5 m (`get_ring_anchors()`).
+- **Slag (Phase 2 only):** `SlagFloor` glows over `r 6.6..22`; `is_slag_at(p)` is true for feet below `slag_height_m` (0.4) on the floor ring, except ramp strips. Fin tops, gallery, plinth, ramps and the air (hooks) are safe. `slag_dps` 14, in 0.25 s bites. 8 `SlagGeyser`s (`l5_slag_geyser.gd`) cycle rest, **1.5 s orange crack glow**, 1.2 s column (45 dps), staggered so about two are up at once. Phases 1, 3, `end_fight()` and `reset_fight()` drain it (`slag_changed(active)`).
+- **Refills:** on `Events.boss_window` the stage restores full health, full ammo reserves and `satchel_max` satchels (`drop_refill()`, `refill_dropped(player)`). `GalleryStation_3` is a satchel-only rim station (`always_on`, 6 s respawn): `get_satchel_station()`.
+- **Adds as `ArenaWave` `.tres`** (`phase_waves[phase]`, one enemy per chute, 4 max): P1 `l5_boss_wave_p1` 2 Claws + 2 Pouncers; P2 `l5_boss_wave_p2` 1 Brute + 3 Kites (they clamp under the 22 m ceiling themselves); P3 `l5_boss_wave_p3` 2 Pouncers + 2 Claws, then `late_wave_phase3` (`l5_boss_wave_p3_late`, 1 Brute) after `late_wave_delay_s` (35 s). `step(delta)` runs the slag, geysers and that timer (`_process` calls it).
+- Test `test_l5_boss_phases.gd`; proof driver `l5_phase_proof.tscn` (`task-563.json`).
+
 ### Levels lane standard
 - **Teaches / tests:** everything at once: orbit the hall by grapple while the boss works, drop to the floor lanes for cover-as-movement behind fins, blast-jump to the gallery for height.
 - **Says about the world:** the reactor chamber at the heart of the wreck; the siphon cables all end on a glowing plinth where something is about to wake.
@@ -69,3 +78,27 @@ Exits (`ExitWarm`, the two frames, terminal and cache lights) are neutral warm w
 - **Points to the wreck:** you are inside it; furnace light ahead, cables converging down to it, then the glowing core under the bridge and arches shuddering toward the boss hall.
 - **Routes:** each walk is a single line (connector pieces); C5B has a landing with two sides (terminal / cache). No dead ends.
 - **Navigation reads:** the ember glow at the end of each view, rib arches marching toward it, and warm-white frames at each exit; no HUD arrows, no reserved colours.
+
+## A1 — The Furnace Foundry (`l5_a1_furnace_foundry.tscn`, `l5_a1_furnace_foundry.gd`, #452)
+
+Enclosed turbine hall, `42 × 36 m`, ceiling underside `15 m`, 4 waves, every enemy type. Everything is CSG greybox generated into one scene; walls/ceiling are closed, so containment holds on every tier.
+
+- **Tiers.** `0 m` floor annulus; recessed slag pit (`-3 m`, walkable, two `3 m`-rise exit ramps `PitRampWest/East`); **two concentric catwalk rings at `6.0 m`** (`Geometry/Rings`: `OuterRing*` 2.5 m wide, `InnerRing*` 2.5 m wide, joined by `ConnectorWest/East`); **4 narrow pit bridges** at `6.0 m` (`Geometry/Bridges`, 1.6 m wide, two along X, two along Z); `RampWest/East` (26.6°) carry the floor up to the outer ring. Entry alcove is at ring height (`PlayerSpawn` `(0, 6, 27.5)`), so the fight opens on the catwalk looking across the pit; the exit `BlastShutter` (`(-15, 0, -18.2)`, 2.4 m) is on the north wall with a closed stub behind it where the connector joins later.
+- **Trusses.** 4 girders at `13.0–14.2 m` (`Geometry/Trusses`). `FurnaceFoundryController` holds every live Kite at `10–11.8 m` over the hall floor. Tune's Kite band (`6–12 m`, D-001) is measured from the player's feet, so on its own it would carry a Kite to `13.5 m` between the trusses when the player stands on a ring; the global value is not changed.
+- **Grapple hooks (5, `GrapplePoints/`).** Hang from the trusses at `11.5 m`: `Grapple_North_West/East` (20 m apart), `Grapple_West/East`, `Grapple_Entry` (visible from the spawn). Each has a neighbour `18–24 m` away.
+- **Satchel ledges (2, `Geometry/SatchelLedges`).** `Ledge_SouthWest/East`, top `6.5 m`, flush with the outer ring's south inner edge: a blast jump from the floor lands on them, they cost a satchel, and they hold the large health and a rifle ammo pickup.
+- **Furnace vents (2).** `Vent_NorthWest` `(-13.5, 0, -12)` and `Vent_NorthEast` `(13.5, 0, -12)` (the #447 `FurnaceVent` prop, staggered by 3.5 s) on the north floor rim, between the chutes and the pit, in reach of satchel blasts from the rings and the floor. `FurnaceFoundryController.get_vents()` returns them.
+- **Chutes.** 8 floor `SpawnChute`s on the walls (out of the entry's sight line), 4 Kite chutes on cantilevered brackets at `9 m` under the north/south rings, and three `1.5×` scaled chutes (`brute_w`, `brute_e`, `herald_n`) because a Brute (3.4 m) and Herald (3.5 m) do not fit the stock casing.
+- **Waves** (`l5_a1_wave_1..4.tres`, one enemy per marker per wave):
+| Wave | Enemies | Notes |
+|---|---|---|
+| 1 | 6 Claws, 2 Kites | Kites debut under the trusses |
+| 2 | **Brute #1** (`brute_w`), 3 Claws, 2 Pouncers | `advance_ratio_override = 0.25` so the Brute alone does not hold Wave 3 back |
+| 3 | Herald (`herald_n`), 4 Claws, 2 Pouncers, 2 Kites | the only Herald; Brute #1 may still be alive |
+| 4 | **Brute #2** (`brute_e`), 5 Claws, 3 Pouncers, 2 Kites | the only wave where 2 Brutes may be alive at once |
+
+- **Lighting.** The surface shader ignores ambient light, so the hall is keyed by one unshadowed neutral `DirectionalLight3D` (tops, sides and walls fall in different comic bands), with soft steel omni fill and the ember pit glow.
+
+Test: `game/tests/test_l5_a1_furnace_foundry.gd`. `l5_a1_proof.tscn/.gd` hold both vents in their active phase (and hide the slab) for `game/tools/shots/task-452.json`.
+
+**Levels lane standard.** *Teaches/tests:* the final exam: every tool and every enemy at once; the vents and the two Brutes force blast-jumps and grapple routes. *World:* the foundry is where the siphon cables end: they drop from the ceiling into the slag pit. *Points to the wreck:* you are inside it; the pit glow and cables converge below the rings. *Routes:* two ring loops, 4 bridges, 2 ramps, 2 satchel ledges, grapple hooks; no dead ends (every ring has 2 ways down). *Navigation reads:* warm-white exit light at the north shutter; ember pit glow is dressing only.

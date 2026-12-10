@@ -236,6 +236,20 @@ func restore_ammo(snapshot: Dictionary) -> void:
 		Events.ammo_changed.emit(id, saved.x, saved.y)
 
 
+## Like `restore_ammo`, but never takes rounds away: each magazine and reserve ends at the larger of
+## what the player holds and what the snapshot has (`-1`, infinite, counts as largest).
+func top_up_ammo(snapshot: Dictionary) -> void:
+	var merged: Dictionary = {}
+	for id: StringName in snapshot:
+		if not _ammo.has(id):
+			continue
+		var saved: Vector2i = snapshot[id]
+		var have_reserve: int = _ammo[id].reserve
+		var reserve: int = -1 if (saved.y < 0 or have_reserve < 0) else maxi(saved.y, have_reserve)
+		merged[id] = Vector2i(maxi(saved.x, _ammo[id].in_mag), reserve)
+	restore_ammo(merged)
+
+
 ## Fills the current magazine from reserve at once (a parry's reward), ending any reload.
 func refill_mag() -> void:
 	_finish_reload()
@@ -330,6 +344,8 @@ func _shoot() -> void:
 	var aim_basis: Basis = aim.global_basis.orthonormalized()
 	var pellet_count: int = maxi(_mode.pellets(), 1)
 	var spread: float = _mode.spread_deg()
+	if _mode.id == &"rifle" and _hawk_airborne():
+		spread = 0.0  # Hawk: dead-steady rifle in mid-air
 	var directions: Array[Vector3] = []
 	directions.resize(pellet_count)
 	for i: int in pellet_count:
@@ -503,7 +519,19 @@ func _shoot_rage_volley() -> void:
 func _damage_at_distance(base_damage: float, distance_m: float, is_rage_shot: bool) -> float:
 	if is_rage_shot:
 		return base_damage
+	if _mode.id == &"volley" and _hawk_airborne():
+		# Hawk: full damage out to `skill_hawk_volley_range_m`, then the same falloff end and floor
+		var t: float = clampf(inverse_lerp(Tune.data.skill_hawk_volley_range_m, Tune.data.volley_falloff_end_m, distance_m), 0.0, 1.0)
+		return base_damage * lerpf(1.0, Tune.data.volley_falloff_min, t)
 	return base_damage * _mode.falloff(distance_m)
+
+
+## Hawk (D-005 A §3): owned, and the player is airborne from a grapple or blast right now.
+func _hawk_airborne() -> bool:
+	if _holder == null or not _holder.has_method(&"airborne_cause"):
+		return false
+	var cause: StringName = _holder.call(&"airborne_cause")
+	return (cause == &"grapple" or cause == &"blast") and Skills.owns(&"hawk")
 
 
 ## The first thing a bullet stops on. It passes through areas that aren't targets, and through the

@@ -14,6 +14,12 @@
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="12_comic"]
 [ext_resource type="Script" path="res://levels/level5/l5_supply_station.gd" id="13_station"]
 [ext_resource type="PackedScene" path="res://enemies/jackal_claw/jackal_claw.tscn" id="14_claw"]
+[ext_resource type="Script" path="res://levels/level5/l5_slag_geyser.gd" id="15_geyser"]
+[ext_resource type="Script" path="res://levels/arena/arena_wave.gd" id="16_wavescript"]
+[ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p1.tres" id="17_w1"]
+[ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p2.tres" id="18_w2"]
+[ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p3.tres" id="19_w3"]
+[ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p3_late.tres" id="20_w3late"]
 
 [sub_resource type="ShaderMaterial" id="m_shell"]
 shader = ExtResource("12_comic")
@@ -97,6 +103,12 @@ emission_energy_multiplier = 1.6
 albedo_color = Color(0.7, 0.62, 0.46, 1)
 roughness = 0.9
 
+[sub_resource type="StandardMaterial3D" id="m_slag"]
+albedo_color = Color(0.32, 0.07, 0.02, 1)
+emission_enabled = true
+emission = Color(1, 0.42, 0.08, 1)
+emission_energy_multiplier = 1.8
+
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(7, 3, 2.4)
 
@@ -118,6 +130,8 @@ ambient_light_energy = 0.55
 
 [node name="L5BossHeart" type="Node3D" groups=["boss_stage"]]
 script = ExtResource("1_ctrl")
+phase_waves = Array[ExtResource("16_wavescript")]([null, ExtResource("17_w1"), ExtResource("18_w2"), ExtResource("19_w3")])
+late_wave_phase3 = ExtResource("20_w3late")
 fodder_scene = ExtResource("14_claw")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -672,9 +686,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 [node name="GalleryStation_3" type="Node3D" parent="SupplyStations"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3757, 6.5, -22.635)
 script = ExtResource("13_station")
-pickup_scenes = Array[PackedScene]([ExtResource("8_av"), ExtResource("5_hs"), ExtResource("7_ar"), ExtResource("9_sat")])
-start_index = 3
-respawn_s = 18
+pickup_scenes = Array[PackedScene]([ExtResource("9_sat")])
+start_index = 0
+respawn_s = 6
+always_on = true
 
 [node name="Pedestal" type="CSGCylinder3D" parent="SupplyStations/GalleryStation_3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
@@ -760,3 +775,140 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 31.2)
 
 [node name="HUD" parent="." instance=ExtResource("11_hud")]
+
+[node name="WallSockets" type="Node3D" parent="."]
+
+[node name="Socket_0" type="Marker3D" parent="WallSockets"]
+transform = Transform3D(0.38268, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.38268, 20.3254, 2.2, 8.419)
+
+[node name="Port" type="CSGBox3D" parent="WallSockets/Socket_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
+size = Vector3(4, 3.4, 0.3)
+material = SubResource("m_stub")
+
+[node name="Socket_1" type="Marker3D" parent="WallSockets"]
+transform = Transform3D(0.92388, 0, -0.38268, 0, 1, 0, 0.38268, 0, 0.92388, -8.419, 2.2, 20.3254)
+
+[node name="Port" type="CSGBox3D" parent="WallSockets/Socket_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
+size = Vector3(4, 3.4, 0.3)
+material = SubResource("m_stub")
+
+[node name="Socket_2" type="Marker3D" parent="WallSockets"]
+transform = Transform3D(-0.38268, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.38268, -20.3254, 2.2, -8.419)
+
+[node name="Port" type="CSGBox3D" parent="WallSockets/Socket_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
+size = Vector3(4, 3.4, 0.3)
+material = SubResource("m_stub")
+
+[node name="Socket_3" type="Marker3D" parent="WallSockets"]
+transform = Transform3D(-0.92388, 0, 0.38268, 0, 1, 0, -0.38268, 0, -0.92388, 8.419, 2.2, -20.3254)
+
+[node name="Port" type="CSGBox3D" parent="WallSockets/Socket_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
+size = Vector3(4, 3.4, 0.3)
+material = SubResource("m_stub")
+
+[node name="RingAnchors" type="Node3D" parent="."]
+
+[node name="Anchor_0" type="Marker3D" parent="RingAnchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0312, 16.5, 18.0312)
+
+[node name="Lug" type="CSGBox3D" parent="RingAnchors/Anchor_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+size = Vector3(0.9, 0.8, 0.9)
+material = SubResource("m_station")
+
+[node name="Anchor_1" type="Marker3D" parent="RingAnchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0312, 16.5, 18.0312)
+
+[node name="Lug" type="CSGBox3D" parent="RingAnchors/Anchor_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+size = Vector3(0.9, 0.8, 0.9)
+material = SubResource("m_station")
+
+[node name="Anchor_2" type="Marker3D" parent="RingAnchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0312, 16.5, -18.0312)
+
+[node name="Lug" type="CSGBox3D" parent="RingAnchors/Anchor_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+size = Vector3(0.9, 0.8, 0.9)
+material = SubResource("m_station")
+
+[node name="Anchor_3" type="Marker3D" parent="RingAnchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0312, 16.5, -18.0312)
+
+[node name="Lug" type="CSGBox3D" parent="RingAnchors/Anchor_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+size = Vector3(0.9, 0.8, 0.9)
+material = SubResource("m_station")
+
+[node name="AnchorGirder" type="CSGTorus3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.85, 0)
+inner_radius = 25.15
+outer_radius = 25.85
+sides = 48
+ring_sides = 6
+material = SubResource("m_girder")
+
+[node name="Slag" type="Node3D" parent="."]
+
+[node name="SlagFloor" type="CSGCombiner3D" parent="Slag"]
+visible = false
+
+[node name="Disc" type="CSGCylinder3D" parent="Slag/SlagFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+radius = 22.0
+height = 0.06
+sides = 64
+material = SubResource("m_slag")
+
+[node name="Hole" type="CSGCylinder3D" parent="Slag/SlagFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+operation = 2
+radius = 6.6
+height = 0.5
+sides = 64
+
+[node name="Geysers" type="Node3D" parent="Slag"]
+
+[node name="Geyser_0" type="Node3D" parent="Slag/Geysers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7007, 0, 4.0183)
+script = ExtResource("15_geyser")
+start_offset_s = 0.0
+
+[node name="Geyser_1" type="Node3D" parent="Slag/Geysers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0183, 0, 9.7007)
+script = ExtResource("15_geyser")
+start_offset_s = 1.5
+
+[node name="Geyser_2" type="Node3D" parent="Slag/Geysers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7007, 0, -4.0183)
+script = ExtResource("15_geyser")
+start_offset_s = 3.0
+
+[node name="Geyser_3" type="Node3D" parent="Slag/Geysers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0183, 0, -9.7007)
+script = ExtResource("15_geyser")
+start_offset_s = 4.5
+
+[node name="Geyser_4" type="Node3D" parent="Slag/Geysers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8689, 0, 4.7882)
+script = ExtResource("15_geyser")
+start_offset_s = 0.75
+
+[node name="Geyser_5" type="Node3D" parent="Slag/Geysers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7882, 0, 17.8689)
+script = ExtResource("15_geyser")
+start_offset_s = 2.25
+
+[node name="Geyser_6" type="Node3D" parent="Slag/Geysers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8689, 0, -4.7882)
+script = ExtResource("15_geyser")
+start_offset_s = 3.75
+
+[node name="Geyser_7" type="Node3D" parent="Slag/Geysers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7882, 0, -17.8689)
+script = ExtResource("15_geyser")
+start_offset_s = 5.25

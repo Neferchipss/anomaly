@@ -1,0 +1,48 @@
+{
+  "start": "res://levels/level2/level_2.tscn",
+  "max_total_s": 150,
+  "steps": [
+    {"kind": "wait", "s": 1.0},
+    {"kind": "teleport", "pos": [-6, 1.2, -68]},
+    {"kind": "wait", "s": 0.6},
+    {"kind": "press", "action": "move", "dir": "forward", "hold_s": 1.2},
+    {"kind": "wait", "s": 0.5},
+    {"kind": "mark", "label": "0_grapple_picked_up"},
+
+    {"kind": "teleport", "pos": [0, 1.0, -106]},
+    {"kind": "wait", "s": 1.0},
+    {"kind": "look_at", "node_path": "Level2/RiggersGap/GrapplePoints/Hook1", "over_s": 0.5},
+    {"kind": "mark", "label": "1_hook1_edge_of_range_24m"},
+    {"kind": "press", "action": "grapple", "hold_s": 0.1},
+    {"kind": "mark", "label": "1_pulling"},
+    {"kind": "wait_event", "name": "grapple_ended", "timeout_s": 3},
+    {"kind": "look_at", "node_path": "Level2/RiggersGap/GrapplePoints/Hook2", "over_s": 0.2},
+    {"kind": "mark", "label": "2_hook2_aimed_in_flight"},
+    {"kind": "press", "action": "grapple", "hold_s": 0.1},
+    {"kind": "wait_event", "name": "grapple_ended", "timeout_s": 3},
+    {"kind": "press", "action": "move", "dir": "forward", "hold_s": 1.0, "nowait": true},
+    {"kind": "wait", "s": 2.0},
+    {"kind": "mark", "label": "2_landed_far_side"},
+
+    {"kind": "teleport", "pos": [0, 1.0, -104]},
+    {"kind": "wait", "s": 1.5},
+    {"kind": "look_at", "node_path": "Level2/RiggersGap/GrapplePoints/Hook1", "over_s": 0.5},
+    {"kind": "mark", "label": "3_hook1_just_out_of_range_26m"},
+    {"kind": "press", "action": "grapple", "hold_s": 0.1},
+    {"kind": "wait", "s": 1.0},
+    {"kind": "mark", "label": "3_nothing_happened"},
+
+    {"kind": "teleport", "pos": [0, -2.0, -340]},
+    {"kind": "wait", "s": 1.5},
+    {"kind": "log_group", "group": "grapple_point"},
+    {"kind": "look_at", "node_path": "Level2/CableCatwalk/GrapplePoints/Hook1", "over_s": 0.5},
+    {"kind": "mark", "label": "4_catwalk_hook1_aimed"},
+    {"kind": "press", "action": "grapple", "hold_s": 0.1},
+    {"kind": "wait_event", "name": "grapple_ended", "timeout_s": 3},
+    {"kind": "look_at", "node_path": "Level2/CableCatwalk/GrapplePoints/Hook2", "over_s": 0.2},
+    {"kind": "press", "action": "grapple", "hold_s": 0.1},
+    {"kind": "wait_event", "name": "grapple_ended", "timeout_s": 3},
+    {"kind": "wait", "s": 2.0},
+    {"kind": "mark", "label": "5_catwalk_hook2_landed"}
+  ]
+}

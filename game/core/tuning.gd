@@ -24,6 +24,8 @@ extends Resource
 
 ## Seconds from dying to restarting at the checkpoint; the screen fades out over it.
 @export_range(0.1, 10.0, 0.1) var player_death_delay_s: float = 1.2
+## Falling this far below the last floor stood on counts as a death.
+@export_range(5.0, 200.0, 1.0) var player_fall_death_depth_m: float = 35.0
 @export_range(0.0, 5.0, 0.05) var player_respawn_fade_s: float = 0.4
 
 @export_group("Controller look")
@@ -32,6 +34,8 @@ extends Resource
 ## Rim of the stick that already counts as full deflection.
 @export_range(0.0, 0.5, 0.01) var look_stick_deadzone_outer: float = 0.05
 @export_enum("Linear", "Exponential") var look_stick_curve: int = 1
+## Pitch is flipped for the mouse and the right stick (Options > Invert Y).
+@export var look_invert_y: bool = false
 ## Power applied to the deflection by the exponential curve.
 @export_range(1.0, 4.0, 0.1) var look_stick_exponent: float = 2.0
 ## Stick or trigger travel that makes the gamepad the active device.
@@ -41,7 +45,17 @@ extends Resource
 ## 0 turns it off, 1 is full slowdown and pull. Controllers only.
 @export_range(0.0, 1.0, 0.05) var aim_assist_strength: float = 0.5
 ## Look speed multiplier over an enemy at full strength.
-@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown: float = 0.5
+@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown_min: float = 0.7
+## Old name of `aim_assist_slowdown_min`.
+var aim_assist_slowdown: float:
+	get:
+		return aim_assist_slowdown_min
+	set(value):
+		aim_assist_slowdown_min = value
+## Tracking: the reticle must be within this many degrees of a living hurtbox.
+@export_range(0.0, 15.0, 0.5) var aim_assist_track_cone_deg: float = 4.0
+## Tracking: share of the target's own angular velocity added to the look at full strength.
+@export_range(0.0, 2.0, 0.05) var aim_assist_track_gain: float = 0.6
 @export_range(0.0, 30.0, 0.5) var aim_assist_cone_deg: float = 6.0
 ## Pull toward a weakpoint, degrees per second at full strength.
 @export_range(0.0, 180.0, 1.0) var aim_assist_pull_deg_s: float = 30.0
@@ -296,12 +310,16 @@ extends Resource
 @export_range(4.0, 20.0, 0.5) var brute_hold_min_m: float = 8.0
 @export_range(8.0, 40.0, 0.5) var brute_hold_max_m: float = 20.0
 @export_range(0.3, 3.0, 0.05) var brute_gatling_spinup_s: float = 1.0
-@export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 1.6
-@export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 70.0
+@export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 2.0
+@export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 40.0
+@export_range(5.0, 120.0, 1.0) var brute_gatling_track_deg_s: float = 30.0
+## Reaction of the sweep centre: it closes this fraction of its error to the player per second
+## (lower = a strafing player outruns the stream).
+@export_range(0.2, 10.0, 0.1) var brute_gatling_track_gain: float = 1.0
 @export_range(0.02, 0.3, 0.01) var brute_gatling_tick_s: float = 0.07
 @export_range(1.0, 40.0, 0.5) var brute_gatling_damage: float = 4.0
 ## Half-width of one tracer's hit cone, in degrees.
-@export_range(0.5, 10.0, 0.1) var brute_gatling_hit_cone_deg: float = 2.5
+@export_range(0.5, 10.0, 0.1) var brute_gatling_hit_cone_deg: float = 4.0
 @export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
@@ -395,7 +413,15 @@ extends Resource
 @export_range(0.2, 3.0, 0.05) var pouncer_leap_s: float = 0.75
 @export_range(1.0, 100.0, 0.5) var pouncer_leap_gravity_mps2: float = 28.0
 @export_range(1.0, 100.0, 1.0) var pouncer_leap_damage: float = 18.0
-@export_range(0.5, 5.0, 0.1) var pouncer_hit_reach_m: float = 1.6
+@export_range(0.5, 5.0, 0.1) var pouncer_hit_reach_m: float = 2.0
+## The leap aims at where a moving player will be: this fraction of the way along their flight-time path.
+@export_range(0.0, 1.0, 0.05) var pouncer_lead_factor: float = 0.5
+## Sideways correction (m/s) a Pouncer may steer in the air toward a strafing player.
+@export_range(0.0, 15.0, 0.5) var pouncer_homing_mps: float = 4.0
+## Fraction of the flight, from take-off, during which that homing works.
+@export_range(0.0, 1.0, 0.05) var pouncer_homing_frac: float = 0.6
+## The thwip and parry chime sound this long before the predicted contact.
+@export_range(0.05, 0.5, 0.01) var pouncer_chime_lead_s: float = 0.15
 ## Standing still after landing.
 @export_range(0.0, 3.0, 0.05) var pouncer_recovery_s: float = 0.6
 ## Spin time between a bottle bursting and the explosion.
@@ -938,6 +964,28 @@ extends Resource
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
 
+@export_group("Boss Arm", "boss_arm_")
+## Weakpoint multiplier on the joint while a parried jab has it exposed.
+@export_range(1.0, 5.0, 0.1) var boss_arm_joint_exposed_multiplier: float = 1.5
+## Seconds the joint stays exposed after a parried jab.
+@export_range(0.5, 10.0, 0.1) var boss_arm_expose_s: float = 3.0
+## Seconds the arm recoils after a parried jab.
+@export_range(0.1, 3.0, 0.05) var boss_arm_recoil_s: float = 0.8
+@export_range(0.05, 1.0, 0.05) var boss_arm_slam_strike_s: float = 0.2
+@export_range(0.2, 10.0, 0.1) var boss_arm_slam_radius_m: float = 3.5
+@export_range(1.0, 300.0, 1.0) var boss_arm_slam_damage: float = 40.0
+@export_range(0.2, 4.0, 0.05) var boss_arm_sweep_swing_s: float = 1.2
+@export_range(30.0, 270.0, 5.0) var boss_arm_sweep_arc_deg: float = 150.0
+@export_range(0.2, 3.0, 0.05) var boss_arm_sweep_height_m: float = 1.1
+@export_range(2.0, 30.0, 0.5) var boss_arm_sweep_reach_min_m: float = 4.0
+@export_range(4.0, 40.0, 0.5) var boss_arm_sweep_reach_max_m: float = 14.0
+@export_range(1.0, 300.0, 1.0) var boss_arm_sweep_damage: float = 30.0
+@export_range(0.05, 1.0, 0.05) var boss_arm_jab_strike_s: float = 0.15
+@export_range(1.0, 300.0, 1.0) var boss_arm_jab_damage: float = 35.0
+@export_range(1.0, 20.0, 0.5) var boss_arm_jab_hit_radius_m: float = 3.0
+## Seconds the torn-loose arm takes to fall and go still.
+@export_range(0.2, 5.0, 0.1) var boss_arm_tear_fall_s: float = 1.5
+
 @export_group("Final boss", "boss_")
 ## D-004 final boss (`BossController`, contract `boss`, #553). HP values are starting guesses for a balance pass:
 ## a pistol shot is ~20 (x2.5 on a weakpoint = ~50), so a joint is ~6 hits, a valve ~8, an anchor ~5, the iris ~12 (or one Rage shot).
@@ -963,6 +1011,80 @@ extends Resource
 @export_range(10.0, 120.0, 1.0) var boss_second_arm_after_s: float = 50.0
 ## Gap between core attacks in Phase 2 (plasma) and Phase 3 (breath, cable lash) (s).
 @export_range(1.0, 15.0, 0.1) var boss_core_attack_gap_s: float = 5.0
+@export_group("Boss Core", "boss_core_")
+## Height of valve 0 above the plinth; valves 1 and 2 are valve_step higher.
+@export var boss_core_valve_y_m: float = 9.4
+## Height difference between valves (valves sit 9.4 to 11 m up).
+@export var boss_core_valve_step_m: float = 0.8
+## Valve ring radius on top of the core.
+@export var boss_core_valve_ring_radius_m: float = 1.5
+## Cyan core flash before the bolt leaves.
+@export var boss_core_plasma_tell_s: float = 0.9
+## Plasma bolt speed: slow and large.
+@export var boss_core_plasma_speed_mps: float = 9.0
+## Plasma orb radius.
+@export var boss_core_plasma_radius_m: float = 0.8
+## Plasma bolt damage when it lands.
+@export var boss_core_plasma_damage: float = 30.0
+## Parried bolt damage to a valve, before the x2.5 weakpoint multiplier.
+@export var boss_core_plasma_reflect_damage: float = 100.0
+## Iris snaps wide, roar and white glow, before the flame.
+@export var boss_core_breath_tell_s: float = 1.0
+## How long the flame cone burns.
+@export var boss_core_breath_flame_s: float = 1.2
+## Seconds between flame damage ticks.
+@export var boss_core_breath_tick_s: float = 0.2
+## Damage per flame tick to a being inside the cone.
+@export var boss_core_breath_tick_damage: float = 8.0
+## Flame cone length.
+@export var boss_core_breath_range_m: float = 26.0
+## Flame cone half angle.
+@export var boss_core_breath_half_angle_deg: float = 20.0
+## Distance from the core at which the dropped petals lie.
+@export var boss_core_petal_ring_radius_m: float = 9.0
+## How long the petals take to fall to the floor ring.
+@export var boss_core_petal_fall_s: float = 0.8
+## How fast the core rises or lowers to a new hang height.
+@export var boss_core_hang_speed_mps: float = 4.0
+## How fast the core turns its iris toward the player.
+@export var boss_core_turn_deg_s: float = 80.0
+## Height of the core's centre above the plinth.
+@export var boss_core_body_center_y_m: float = 6.0
+## Core shell radius.
+@export var boss_core_body_radius_m: float = 4.5
+
+@export_group("Boss Cable", "boss_cable_")
+## Rigid cylinder segments per cable.
+@export_range(4, 20, 1) var boss_cable_segments: int = 10
+## Visual thickness of a cable (m).
+@export_range(0.1, 1.0, 0.05) var boss_cable_thickness_m: float = 0.32
+## Default drop from the anchor to the core when the controller sets no core point (m).
+@export_range(4.0, 30.0, 0.5) var boss_cable_hang_m: float = 14.0
+## The groan and tightening before a pendulum swing.
+@export_range(0.3, 4.0, 0.1) var boss_cable_groan_s: float = 1.5
+## How far a taut cable's segments shake sideways (m).
+@export_range(0.0, 0.5, 0.01) var boss_cable_taut_shake_m: float = 0.06
+## Cyan flash on the cable tip before a lash (D-004: 0.5 s).
+@export_range(0.1, 2.0, 0.05) var boss_cable_lash_tell_s: float = 0.5
+## Time to swing the tip out to the floor, then to whip across it.
+@export_range(0.05, 1.5, 0.05) var boss_cable_lash_swing_s: float = 0.3
+@export_range(0.05, 1.5, 0.05) var boss_cable_lash_whip_s: float = 0.35
+## Half-length of the whip's path across the floor, through the player (m).
+@export_range(2.0, 20.0, 0.5) var boss_cable_lash_reach_m: float = 7.0
+## The whip hits a player this close (horizontally) to the tip (m).
+@export_range(0.5, 5.0, 0.1) var boss_cable_lash_hit_radius_m: float = 1.8
+@export_range(0.0, 100.0, 1.0) var boss_cable_lash_damage: float = 22.0
+## Time the tip lies on the floor after a lash before it is hauled back up.
+@export_range(0.1, 3.0, 0.1) var boss_cable_lash_recover_s: float = 0.8
+## A parried lash severs the last segment and hits the anchor for this much (not multiplied).
+@export_range(0.0, 1000.0, 5.0) var boss_cable_parry_anchor_damage: float = 120.0
+## The core staggers this long when an anchor is destroyed (the controller applies it).
+@export_range(0.1, 5.0, 0.1) var boss_cable_cut_stagger_s: float = 1.5
+## Time for a cut cable to fall and lie slack on the floor.
+@export_range(0.2, 3.0, 0.1) var boss_cable_fall_s: float = 0.9
+## A player whose feet are this far above the floor clears the whip (jump over it).
+@export_range(0.2, 3.0, 0.1) var boss_cable_lash_clear_height_m: float = 1.0
+
 @export_group("Herald Audio", "herald_audio_")
 ## Level (dB) of the stilt-hiss + feedback-hum presence loop (#474).
 @export_range(-40.0, 6.0, 0.5) var herald_audio_presence_db: float = -4.0
@@ -1032,3 +1154,42 @@ extends Resource
 @export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
 ## Domino: stagger time (s) given to those fodder.
 @export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
+## Skill tree, Skyline forks (#532, D-005 proposal A §3).
+## Comet: radius (m) around a grapple/blast landing in which fodder are knocked down.
+@export_range(0.5, 12.0, 0.1) var skill_comet_radius_m: float = 4.0
+## Comet: knockdown (stagger) time (s) given to that fodder. No damage.
+@export_range(0.1, 3.0, 0.05) var skill_comet_knockdown_s: float = 0.8
+## Comet: seconds before it can trigger again.
+@export_range(0.5, 30.0, 0.5) var skill_comet_cooldown_s: float = 4.0
+## Hawk: volley full-damage range (m) while airborne from a grapple or blast (normally `volley_falloff_start_m`).
+@export_range(0.0, 30.0, 0.5) var skill_hawk_volley_range_m: float = 9.5
+@export_group("Fun layer", "fun_")
+## Hits a marked prop (crate, drum, lamp, jar, junk) takes to break. Any blast breaks it at once.
+@export_range(1, 10, 1) var fun_marked_hits: int = 1
+## Hits an arena cover crate takes to break. One blast breaks it.
+@export_range(1, 10, 1) var fun_cover_hits: int = 2
+## A blast breaks a prop whose origin is within the blast radius plus this much.
+@export_range(0.0, 3.0, 0.1) var fun_blast_reach_m: float = 0.6
+## A crate or jar drops small health instead of ammo while the player has less than this.
+@export_range(1.0, 200.0, 1.0) var fun_drop_health_below_hp: float = 50.0
+## A drop is collected from this far (its pickup area is widened to it), so nobody sweeps for loot.
+@export_range(0.5, 10.0, 0.5) var fun_drop_collect_m: float = 3.0
+## Most ammo drops cover crates give per arena.
+@export_range(0, 10, 1) var fun_arena_cover_drop_cap: int = 2
+## Radius (m) of the fire (drum) or ink (lamp) burst. It hurts enemies only.
+@export_range(0.5, 10.0, 0.1) var fun_burst_radius_m: float = 3.5
+## Damage the burst deals to each enemy in its radius.
+@export_range(0.0, 500.0, 1.0) var fun_burst_damage: float = 60.0
+## Debris pieces thrown per break (planks, bone chips, ink flecks).
+@export_range(0, 40, 1) var fun_debris_count: int = 12
+## Seconds debris and burst puffs last.
+@export_range(0.2, 5.0, 0.1) var fun_debris_life_s: float = 1.4
+@export_group("Secret kit", "secret_kit_")
+## Seconds the pocket door takes to slide open.
+@export_range(0.1, 5.0, 0.1) var secret_kit_door_open_s: float = 0.7
+## A satchel blast opens a vent plate when it goes off within its radius plus this many metres of the plate.
+@export_range(0.0, 5.0, 0.1) var secret_kit_vent_reach_m: float = 1.5
+## Hit points of a padlock weakpoint (it never dies; the first weakpoint hit opens the pocket).
+@export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
+## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
+@export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)

@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/level_clear/proof/level_clear_proof.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="4"]
+
+[node name="LevelClearProof" type="Node3D"]
+script = ExtResource("1")
+level_id = &"level_4"
+
+[node name="Arena" parent="." instance=ExtResource("2")]
+process_mode = 1
+
+[node name="Hud" parent="." instance=ExtResource("3")]
+process_mode = 1
+
+[node name="LevelClearScreen" parent="." instance=ExtResource("4")]

@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/skills/proof/skill_prompts_proof.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="3"]
+
+[node name="PromptProof" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Arena" parent="." instance=ExtResource("2")]
+process_mode = 1
+
+[node name="Hud" parent="." instance=ExtResource("3")]
+process_mode = 1
