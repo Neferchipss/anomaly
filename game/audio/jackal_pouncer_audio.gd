@@ -10,6 +10,7 @@ extends Node
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const SynthScript := preload("res://audio/combat_sfx_synth.gd")
 const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
+const WhistleScript := preload("res://enemies/jackal_pouncer/pouncer_whistle.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 
 const POUNCER_GROUP := &"jackal_pouncer"
@@ -18,7 +19,7 @@ const LOOP_FADE_S := 0.15
 const SILENT_DB := -60.0
 ## Voices per one-shot cue.
 const POOL_SIZES := {
-	&"whistle": 3, &"whoosh": 3, &"landing": 3, &"parried": 2, &"burst": 4, &"death": 3,
+	&"whistle": 3, &"chime": 3, &"whoosh": 3, &"landing": 3, &"parried": 2, &"burst": 4, &"death": 3,
 }
 
 signal sound_played(cue: StringName, pouncer: Node, player: AudioStreamPlayer3D)
@@ -60,6 +61,7 @@ func _ready() -> void:
 	var bus: StringName = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_hiss = SynthScript.build_pouncer_hiss_loop()
 	_streams = {
+		&"chime": WhistleScript.build_chime(),
 		&"whoosh": SynthScript.build_pouncer_whoosh(),
 		&"landing": SynthScript.build_pouncer_landing(),
 		&"parried": SynthScript.build_pouncer_yelp(),
@@ -154,6 +156,7 @@ func _on_node_added(node: Node) -> void:
 	var id: int = node.get_instance_id()
 	_link(pounce, node.tell_started, _on_tell.bind(pounce))
 	_link(pounce, node.leap_started, _on_leap.bind(pounce))
+	_link(pounce, node.parry_chime, _on_chime.bind(pounce))
 	_link(pounce, node.landed, _on_landed.bind(pounce))
 	_link(pounce, node.parried, _on_parried.bind(pounce))
 	_link(pounce, node.bottle_burst, _on_bottle_burst.bind(pounce))
@@ -202,13 +205,18 @@ func _on_leap(_landing_point: Vector3, pounce: Pounce) -> void:
 	_play(&"whoosh", pounce, Tune.data.jackal_pouncer_audio_whoosh_db)
 
 
+## The thwip and parry chime, just before contact: the cue the parry is timed by.
+func _on_chime(_contact_in_s: float, pounce: Pounce) -> void:
+	_play(&"chime", pounce, Tune.data.jackal_pouncer_audio_whistle_db)
+
+
 func _on_landed(pounce: Pounce) -> void:
 	_silence(pounce, [&"whoosh"])
 	_play(&"landing", pounce, Tune.data.jackal_pouncer_audio_landing_db)
 
 
 func _on_parried(_parrier: Node, _stagger_s: float, pounce: Pounce) -> void:
-	_silence(pounce, [&"whistle", &"whoosh"])
+	_silence(pounce, [&"whistle", &"chime", &"whoosh"])
 	_play(&"parried", pounce, Tune.data.jackal_pouncer_audio_parried_db)
 
 

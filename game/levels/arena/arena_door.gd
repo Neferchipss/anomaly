@@ -20,6 +20,7 @@ var _tween: Tween
 
 
 func _ready() -> void:
+	add_to_group(&"arena_door")
 	_slab.sync_to_physics = false
 	if start_locked:
 		lock(true)

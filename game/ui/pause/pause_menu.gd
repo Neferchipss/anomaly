@@ -14,6 +14,8 @@ const SENSITIVITY_MAX: float = 1.0
 const FOV_MIN: float = 40.0
 const FOV_MAX: float = 100.0
 
+const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
+
 const INK_COLOR := Color("141012")
 const GRABBER_FILL := Color("f4ecdf")
 const GRABBER_HOVER_FILL := Color("d2bb8d")
@@ -21,6 +23,8 @@ const GRABBER_HOVER_FILL := Color("d2bb8d")
 signal pause_changed(is_paused: bool)
 signal resumed()
 signal restarted()
+signal main_menu_requested()
+signal quit_requested()
 signal sensitivity_changed(value: float)
 signal fov_changed(value: float)
 
@@ -33,6 +37,14 @@ var _has_saved_mouse_mode: bool = false
 var _syncing_ui: bool = false
 ## Level whose feat is shown; empty means "work it out from the running scene".
 var level_id: StringName = &""
+## Tests set this false so YES on MAIN MENU / QUIT does not leave the test scene.
+var allow_scene_change: bool = true
+var _confirm_root: Control
+var _confirm_label: Label
+var _confirm_yes: Button
+var _confirm_no: Button
+var _confirm_action: StringName = &""
+var _confirm_return_focus: Button
 
 @onready var _root: Control = %Root
 @onready var _sensitivity_slider: HSlider = %SensitivitySlider
@@ -41,6 +53,9 @@ var level_id: StringName = &""
 @onready var _fov_value_label: Label = %FovValueLabel
 @onready var _resume_button: Button = %ResumeButton
 @onready var _restart_button: Button = %RestartButton
+@onready var _restart_level_button: Button = %RestartLevelButton
+@onready var _main_menu_button: Button = %MainMenuButton
+@onready var _quit_button: Button = %QuitButton
 @onready var _options_button: Button = %OptionsButton
 @onready var _options_menu: CanvasLayer = %OptionsMenu
 @onready var _feat_label: Label = %FeatLabel
@@ -55,7 +70,11 @@ func _ready() -> void:
 	# The screen's own `_ready` ran first and took the autoload; hand it ours.
 	_upgrades_screen.skills = skills
 	SettingsScript.shared()  # loads and applies saved settings
+	if not OS.has_feature("pc"):
+		_quit_button.queue_free()
+		_quit_button = null
 	_configure_sliders()
+	_build_confirm()
 	_connect_signals()
 	_setup_focus_chain()
 
@@ -81,6 +100,11 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_confirm_open():
+		if event.is_action_pressed(&"ui_cancel", false) or event.is_action_pressed(ACTION_PAUSE, false):
+			close_confirm()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(ACTION_PAUSE, false):
 		# The death screen and the level-clear card own the pause action while open.
 		if not _is_open and _blocking_screen_up():
@@ -138,6 +162,7 @@ func set_paused(paused: bool) -> void:
 		if _resume_button != null and is_inside_tree():
 			_resume_button.grab_focus()
 	else:
+		close_confirm(false)
 		_options_menu.close()
 		_upgrades_screen.close()
 		if _root != null:
@@ -204,6 +229,14 @@ func _refresh_upgrades_entry() -> void:
 	var open: bool = skills.is_open()
 	_upgrades_button.disabled = not open
 	_upgrades_button.text = "UPGRADES" if open else "UPGRADES · LOCKED IN A FIGHT"
+	_restart_button.disabled = open  # the tree is closed exactly while an arena fight is on
+
+
+## RESTART ARENA: the death screen's respawn path.
+func restart_arena() -> void:
+	set_paused(false)
+	restarted.emit()
+	Events.restart_requested.emit()
 
 
 func restart_scene() -> Error:
@@ -213,6 +246,136 @@ func restart_scene() -> Error:
 	if tree == null or tree.current_scene == null:
 		return ERR_UNCONFIGURED
 	return tree.reload_current_scene()
+
+
+func go_to_main_menu() -> Error:
+	var tree: SceneTree = get_tree()
+	set_paused(false)
+	if tree != null:
+		tree.paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	main_menu_requested.emit()
+	if not ResourceLoader.exists(MAIN_MENU_SCENE_PATH):
+		push_error("PauseMenu: main menu scene not found: %s" % MAIN_MENU_SCENE_PATH)
+		return ERR_FILE_NOT_FOUND
+	if not allow_scene_change or tree == null:
+		return OK
+	return tree.change_scene_to_file(MAIN_MENU_SCENE_PATH)
+
+
+func quit_to_desktop() -> void:
+	quit_requested.emit()
+	if allow_scene_change and get_tree() != null:
+		get_tree().quit()
+
+
+func is_confirm_open() -> bool:
+	return _confirm_root != null and _confirm_root.visible
+
+
+## Asks first. `action` is `restart_level`, `main_menu` or `quit`.
+func open_confirm(action: StringName) -> void:
+	var texts: Dictionary = {
+		&"restart_level": "RESTART THE LEVEL?\nThis run's progress is lost.",
+		&"main_menu": "BACK TO THE MAIN MENU?\nThis run's progress is lost.",
+		&"quit": "QUIT TO DESKTOP?\nThis run's progress is lost.",
+	}
+	if not texts.has(action):
+		return
+	_confirm_action = action
+	_confirm_return_focus = get_viewport().gui_get_focus_owner() as Button if is_inside_tree() else null
+	_confirm_label.text = str(texts[action])
+	_confirm_root.visible = true
+	_confirm_no.grab_focus()
+
+
+func close_confirm(restore_focus: bool = true) -> void:
+	if _confirm_root == null or not _confirm_root.visible:
+		return
+	_confirm_root.visible = false
+	_confirm_action = &""
+	if restore_focus and _confirm_return_focus != null and is_instance_valid(_confirm_return_focus) and _is_open:
+		_confirm_return_focus.grab_focus()
+
+
+func _on_confirm_yes() -> void:
+	var action: StringName = _confirm_action
+	close_confirm(false)
+	match action:
+		&"restart_level":
+			restart_scene()
+		&"main_menu":
+			go_to_main_menu()
+		&"quit":
+			quit_to_desktop()
+
+
+func _build_confirm() -> void:
+	_confirm_root = Control.new()
+	_confirm_root.name = "Confirm"
+	_confirm_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_confirm_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_confirm_root.visible = false
+	_root.add_child(_confirm_root)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.078, 0.063, 0.071, 0.6)
+	_confirm_root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_confirm_root.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(460, 0)
+	panel.add_theme_stylebox_override(&"panel", %Card.get_theme_stylebox(&"panel"))
+	center.add_child(panel)
+	var margin := MarginContainer.new()
+	for side: String in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 20)
+	margin.add_child(box)
+	_confirm_label = Label.new()
+	_confirm_label.name = "ConfirmLabel"
+	_confirm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_confirm_label.add_theme_font_size_override(&"font_size", 24)
+	_confirm_label.add_theme_color_override(&"font_color", Color("f4ecdf"))
+	_confirm_label.add_theme_color_override(&"font_outline_color", INK_COLOR)
+	_confirm_label.add_theme_constant_override(&"outline_size", 6)
+	box.add_child(_confirm_label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 16)
+	box.add_child(row)
+	_confirm_yes = _make_confirm_button("YES", &"ConfirmYes")
+	_confirm_no = _make_confirm_button("NO", &"ConfirmNo")
+	row.add_child(_confirm_yes)
+	row.add_child(_confirm_no)
+	_confirm_yes.focus_neighbor_right = _confirm_yes.get_path_to(_confirm_no)
+	_confirm_no.focus_neighbor_left = _confirm_no.get_path_to(_confirm_yes)
+	_confirm_yes.focus_neighbor_left = NodePath(".")
+	_confirm_no.focus_neighbor_right = NodePath(".")
+	_confirm_yes.focus_neighbor_top = NodePath(".")
+	_confirm_yes.focus_neighbor_bottom = NodePath(".")
+	_confirm_no.focus_neighbor_top = NodePath(".")
+	_confirm_no.focus_neighbor_bottom = NodePath(".")
+	_confirm_yes.pressed.connect(_on_confirm_yes)
+	_confirm_no.pressed.connect(close_confirm)
+
+
+func _make_confirm_button(text: String, node_name: StringName) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 48)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override(&"font_size", 22)
+	b.add_theme_constant_override(&"outline_size", 5)
+	b.add_theme_color_override(&"font_outline_color", INK_COLOR)
+	for style: String in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(style, _resume_button.get_theme_stylebox(style))
+	b.add_theme_stylebox_override("focus", _restart_button.get_theme_stylebox("focus"))
+	return b
 
 
 func set_mouse_sensitivity(value: float) -> void:
@@ -274,7 +437,11 @@ func _configure_sliders() -> void:
 
 func _connect_signals() -> void:
 	_resume_button.pressed.connect(_on_resume_pressed)
-	_restart_button.pressed.connect(_on_restart_pressed)
+	_restart_button.pressed.connect(restart_arena)
+	_restart_level_button.pressed.connect(open_confirm.bind(&"restart_level"))
+	_main_menu_button.pressed.connect(open_confirm.bind(&"main_menu"))
+	if _quit_button != null:
+		_quit_button.pressed.connect(open_confirm.bind(&"quit"))
 	_options_button.pressed.connect(open_options)
 	_options_menu.closed.connect(_on_options_closed)
 	_upgrades_button.pressed.connect(open_upgrades)
@@ -284,18 +451,16 @@ func _connect_signals() -> void:
 
 
 func _setup_focus_chain() -> void:
-	_sensitivity_slider.focus_neighbor_top = _restart_button.get_path()
 	_sensitivity_slider.focus_neighbor_bottom = _fov_slider.get_path()
 	_fov_slider.focus_neighbor_top = _sensitivity_slider.get_path()
-	_fov_slider.focus_neighbor_bottom = _resume_button.get_path()
-	_resume_button.focus_neighbor_top = _fov_slider.get_path()
-	_resume_button.focus_neighbor_bottom = _upgrades_button.get_path()
-	_upgrades_button.focus_neighbor_top = _resume_button.get_path()
-	_upgrades_button.focus_neighbor_bottom = _options_button.get_path()
-	_options_button.focus_neighbor_top = _upgrades_button.get_path()
-	_options_button.focus_neighbor_bottom = _restart_button.get_path()
-	_restart_button.focus_neighbor_top = _options_button.get_path()
-	_restart_button.focus_neighbor_bottom = _sensitivity_slider.get_path()
+	var order: Array[Button] = [_resume_button, _upgrades_button, _options_button, _restart_button, _restart_level_button, _main_menu_button]
+	if _quit_button != null:
+		order.append(_quit_button)
+	_fov_slider.focus_neighbor_bottom = order[0].get_path()
+	_sensitivity_slider.focus_neighbor_top = order[order.size() - 1].get_path()
+	for i: int in range(order.size()):
+		order[i].focus_neighbor_top = order[i - 1].get_path() if i > 0 else _fov_slider.get_path()
+		order[i].focus_neighbor_bottom = order[i + 1].get_path() if i < order.size() - 1 else _sensitivity_slider.get_path()
 
 
 func _fit_to_viewport() -> void:
@@ -334,10 +499,6 @@ func _make_grabber_texture(fill: Color, border: Color) -> ImageTexture:
 
 func _on_resume_pressed() -> void:
 	resume()
-
-
-func _on_restart_pressed() -> void:
-	restart_scene()
 
 
 func _on_sensitivity_slider_changed(value: float) -> void:
