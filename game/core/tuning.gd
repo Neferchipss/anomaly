@@ -1177,6 +1177,17 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
 ## Domino: stagger time (s) given to those fodder.
 @export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
+
+## Skill tree, Skyline movement nodes (#531, D-005 proposal A §3).
+## Hang Time: seconds a weakpoint hit in the air holds your fall (once per jump or grapple).
+@export_range(0.05, 2.0, 0.05) var skill_hang_time_s: float = 0.25
+## Quick Winch: seconds the same grapple point stays locked instead of `grapple_same_point_cooldown_s`.
+@export_range(0.0, 10.0, 0.1) var skill_quick_winch_relock_s: float = 0.8
+## Wind Loader: stowed reload time (s) while flying off a grapple or blast.
+@export_range(0.1, 10.0, 0.1) var skill_wind_loader_reload_s: float = 0.8
+## Return Charge and the parry satchel drop share this limit (s) between satchel refunds.
+@export_range(1.0, 120.0, 1.0) var skill_return_charge_limit_s: float = 15.0
+
 ## Skill tree, Skyline forks (#532, D-005 proposal A §3).
 ## Comet: radius (m) around a grapple/blast landing in which fodder are knocked down.
 @export_range(0.5, 12.0, 0.1) var skill_comet_radius_m: float = 4.0
