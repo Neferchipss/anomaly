@@ -5,9 +5,10 @@ extends Node3D
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const ChuteScene := preload("res://levels/props/spawn_chute.tscn")
 
-var _claw: EnemyBase
+var _claw: Node3D
 var _t: float = 0.0
-var _launched: bool = false
+var _ticks: int = 0
+var _log: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -41,10 +42,11 @@ func _ready() -> void:
 	chute.rotation_degrees.y = 90.0
 	add_child(chute)
 
-	_claw = ClawScene.instantiate() as EnemyBase
-	_claw.position = Vector3(-1.0, 0.0, 1.2)
+	var raw: Node = ClawScene.instantiate()
+	_claw = raw as Node3D
+	_claw.position = Vector3(2.5, 0.0, 1.2)
 	add_child(_claw)
-	_claw.set_spawn_position(Vector3(-3.5, 0.0, 1.2))
+	_claw.call("set_spawn_position", Vector3(-3.5, 0.0, 1.2))
 
 	var cam := Camera3D.new()
 	cam.position = Vector3(0.0, 3.0, 11.0)
@@ -54,8 +56,20 @@ func _ready() -> void:
 	cam.current = true
 
 
+func _flush() -> void:
+	var f := FileAccess.open("res://proof_out/proof611_log.txt", FileAccess.WRITE)
+	f.store_string("\n".join(_log))
+	f.close()
+
+
 func _physics_process(delta: float) -> void:
 	_t += delta
-	if not _launched and _t > 1.0 and is_instance_valid(_claw):
-		_launched = true
-		_claw.apply_knockback(Vector3(14.0, 6.0, 0.0), self)
+	_ticks += 1
+	if is_instance_valid(_claw):
+		# Blast: a sustained shove off the right edge of the ledge (like a satchel).
+		if _t > 1.0 and _t < 1.6:
+			_claw.call("apply_knockback", Vector3(6.0, 1.2, 0.0), self)
+		if _ticks % 6 == 0:
+			_log.append("t=%.2f pos=%s rec=%s" % [_t, _claw.global_position, _claw.call("is_recovering")])
+	if _ticks % 60 == 0:
+		_flush()
