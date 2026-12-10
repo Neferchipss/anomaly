@@ -8,6 +8,7 @@ extends Node3D
 
 const LEVEL_ID := &"level_2"
 const CoverCrateScene := preload("res://systems/breakable/cover_crate.tscn")
+const PropArt := preload("res://art/props/breakables/breakable_prop.gd")
 const CRATE_M := 1.1
 ## Arena id -> slab paths (from the parent Level 2) swapped for cover crates.
 const COVER_SLABS := {
@@ -36,6 +37,10 @@ func _ready() -> void:
 			var slab := host.get_node_or_null(NodePath(path)) as CSGBox3D
 			if slab != null:
 				_swap_slab(host, holder, slab, path, arena_id)
+	for group: String in ["Breakables", "Secrets", "Signs", "Remnants"]:
+		var node: Node = get_node_or_null(NodePath(group))
+		if node != null:
+			_no_shadows(node)
 
 
 func _swap_slab(host: Node, holder: Node3D, slab: CSGBox3D, path: String, arena_id: StringName) -> void:
@@ -49,6 +54,14 @@ func _swap_slab(host: Node, holder: Node3D, slab: CSGBox3D, path: String, arena_
 		crate.name = "Cover_%s_%d" % [slab.name, i]
 		crate.level_id = LEVEL_ID
 		crate.arena_id = arena_id
+		# one plain kit crate, no ink pass and no hidden broken twin: thirty of them are most of the budget
+		crate.use_kit_art = false
+		var art: Node3D = PropArt.new()
+		art.kind = "crate"
+		art.outline = false
+		art.name = "Visual"
+		art.scale = Vector3.ONE * (1.1 / 0.9)
+		crate.add_child(art)
 		var offset: float = (float(i) + 0.5) * step - length / 2.0
 		# a Breakable's origin is its bottom centre; the slab's centre is half its height up
 		var at: Vector3 = axis * offset + Vector3.DOWN * (slab.size.y / 2.0)
@@ -60,4 +73,11 @@ func _swap_slab(host: Node, holder: Node3D, slab: CSGBox3D, path: String, arena_
 	slab.visible = false
 	var dressing := host.get_node_or_null(NodePath(path.replace("/Geometry/", "/Dressing/"))) as Node3D
 	if dressing != null:
-		dressing.visible = false
+		# freed, not hidden: a hidden mesh still counts against the level's perf budget
+		dressing.queue_free()
+
+
+## Perf trim (the level is on a tight render budget): small props throw no shadows.
+func _no_shadows(root: Node) -> void:
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

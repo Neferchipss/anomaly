@@ -123,7 +123,7 @@ Instanced as `Ledger` in `level_2.tscn`; `L2LedgerLayer` (`l2_ledger_layer.gd`) 
 
 **Tool Secret `l2_tool`:** a shut pocket cantilevered off the east edge of the Cable Catwalk deck, in the gap between the two east rails. A dead hook hangs over the deck centre; shooting the grapple at it opens the door (the hook is inert until the grapple is owned, and the grapple is handed over at the Rigger's Gap perch, so the first walk shows a shut door and a dark hook). Holds `l2_contraband` and `l2_dog_tag`. The deck has rails and the pocket is a dead end, so a missed hook costs nothing; a fall from the deck is the player's fall death.
 
-**Cover:** the Crusher Pit's N/S/W/E low covers and the Derrick's N/S/NW/NE low covers become rows of 1.1 m `cover_crate` Breakables (`arena_id` set, unmarked, ammo only). The CSG slabs stay in the arena scenes (their tests are unchanged) but stop colliding and hide.
+**Cover:** the Crusher Pit's N/S/W/E low covers and the Derrick's N/S/NW/NE low covers become rows of 1.1 m `cover_crate` Breakables (`arena_id` set, unmarked, ammo only). The CSG slabs stay in the arena scenes (their tests are unchanged) but stop colliding and hide; the slabs' glb dressing is freed. Level 2 sits right at its perf allowlist (`test_perf_budget`), so each cover crate gets one plain kit crate (no ink pass, no hidden broken twin; the debris burst covers the break) and every Ledger prop, Remnant, Secret and sign casts no shadow.
 
 **Signs:** `sign_01` at the Gap start, `sign_02` at the Gap landing, `sign_03` and a dinner-table tableau in the Catwalk yard. All in connectors, none in a combat sight line; text is the kit's placeholders.
 
