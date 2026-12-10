@@ -219,6 +219,7 @@ enemy_audio_loop_pitch_jitter = 0.06
 enemy_audio_switch_hysteresis_m = 1.5
 enemy_audio_pool_refresh_s = 0.1
 arena_wave_advance_ratio = 0.2
+arena_spawn_stagger_s = 0.25
 arena_door_close_s = 0.3
 arena_door_open_s = 0.5
 blast_shutter_open_time_s = 0.5

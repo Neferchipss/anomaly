@@ -241,21 +241,21 @@ Per NEFER's binding **Meaningful and Well-Designed** standard (`design/VISION.md
 
 ## Breadcrumb lighting (#700)
 
-A new player should never wonder where to go after a fight. Every connector (`l1_c1a_sunlit_ridge`, `l1_c1b_siphon_culvert`, `l1_c2_exit_connector`) carries one `BreadcrumbLamps` node (`breadcrumb_lamps.gd`, `class_name BreadcrumbLamps`) holding a trail of warm work lamps from `Start` to `End`. No text, no arrows, no new art.
+A new player should never wonder where to go after a fight. Every connector (`l1_c1a_sunlit_ridge`, `l1_c1b_siphon_culvert`, `l1_c2_exit_connector`) carries one `BreadcrumbLamps` node (`breadcrumb_lamps.gd`, `class_name BreadcrumbLamps`) holding a trail of warm-white work lamps from `Start` to `End`. No text, no arrows, no new art.
 
 | Node | What it is |
 |---|---|
-| `BreadcrumbLamps` | `Node3D` with `arena_ids: Array[StringName]`. Listens to `Events.arena_cleared`; when one of `arena_ids` clears (empty = any clear) it eases every lamp from dim to lit over `FADE_S` (1.6 s). `lit` is the state; `light_up(instant)` and `lamps()` are the test hooks |
-| `BreadcrumbLamps/Lamp01..NN` | `OmniLight3D`, orange `#ff7329` (kept `>= 0.22` away from weakpoint amber `#ffb21f` so it never reads as a weakpoint), `omni_range` 5 m, `shadow_enabled = false`, energy **0.4 dim / 1.2 lit**. Placed on alternate sides of the walkable centerline, 0.9 m up, at most 8 m apart (3D distance); first lamp near `Start`, last near `End`. At `_ready` each gets a small emissive `Housing` mesh (no shadows, no collision) |
+| `BreadcrumbLamps` | `Node3D` with `arena_ids: Array[StringName]`. Listens to `Events.arena_cleared`; when one of `arena_ids` clears (empty = any clear) it eases every lamp from dim to lit over `FADE_S` (1.6 s). **Empty `arena_ids` = lit instantly at `_ready` and stays on** (C1A, the walk before any fight). `lit` is the state; `light_up(instant)` and `lamps()` are the test hooks |
+| `BreadcrumbLamps/Lamp01..NN` | `OmniLight3D`, warm-white `#fff4e0` (set by the script constant `LAMP_COLOR` on every lamp, housing and `ExitGlow`; DESIGN reserves no amber/orange for wayfinding, so it can't read as weakpoint amber `#ffb21f`), `omni_range` 5 m, `shadow_enabled = false`, energy **0.4 dim / 1.2 lit**. Placed on alternate sides of the walkable centerline, 0.9 m up, at most 8 m apart (3D distance); first lamp near `Start`, last near `End`. At `_ready` each gets a small emissive `Housing` mesh (no shadows, no collision) |
 | `BreadcrumbLamps/ExitGlow` | C2 only: a faint downward `SpotLight3D` over the level exit (energy 0.5 dim / 1.4 lit, no shadows) |
 
 | Connector | Lamps | Lit by |
 |---|---:|---|
-| C1A Sunlit Ridge | 26 | `l1_a1_dry_cistern` |
+| C1A Sunlit Ridge | 26 | always lit (`arena_ids = []`) |
 | C1B Siphon Culvert | 30 | `l1_a1_dry_cistern` |
 | C2 Exit Connector | 4 + `ExitGlow` | `l1_a2_windmill_basin` |
 
-Notes: C1A comes before any fight, so it stays dim until the first clear and is the "way back to the start" for nobody; it exists so every walk reads the same. Spacing `<= 8 m` over `157 m` / `199 m` walks needs 26 / 30 lamps, so the brief's "4 to 6 lamps per connector" only fits the short C2 (see the PR). Test: `game/tests/test_level1_breadcrumbs.gd`.
+Notes: C1A comes before any fight, so its lamps are lit from the first frame: the first walk is the only walk anyone takes there. Spacing `<= 8 m` over `157 m` / `199 m` walks needs 26 / 30 lamps, so the brief's "4 to 6 lamps per connector" only fits the short C2 (see the PR). Test: `game/tests/test_level1_breadcrumbs.gd`.
 
 ---
 

@@ -173,6 +173,10 @@ func test_lockdown_waves_and_clear() -> void:
 	if not bool(arena.call("is_active")) or not bool(entrance.call("is_locked")) or not bool(exit_door.call("is_locked")):
 		fail("dropping into the street should lock both doors")
 	for wave_i: int in range(3):
+		var guard_ticks: int = 0
+		while int(arena.call("get_pending_spawn_count")) > 0 and guard_ticks < 300:  # chute tells + stagger (#753)
+			guard_ticks += 1
+			await _ticks(tree, 1)
 		var living: Array[Node] = []
 		for e: Node in enemies.get_children():
 			if not e.is_queued_for_deletion() and not bool(e.get("is_dead")):

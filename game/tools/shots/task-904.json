@@ -1,0 +1,10 @@
+{
+  "scene": "res://levels/level1/level_1.tscn",
+  "output_dir": "res://proof_out",
+  "width": 960,
+  "height": 540,
+  "initial_settle_frames": 60,
+  "shots": [
+    { "name": "task-904-after-padlock", "position": [-6.9, -4.8, -269.9], "look_at": [-8.35, -5.05, -270.75], "fov": 55, "settle_frames": 20 }
+  ]
+}
