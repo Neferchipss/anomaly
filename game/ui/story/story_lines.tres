@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StoryLines" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/story/story_lines.gd" id="1_lines"]
+
+[resource]
+script = ExtResource("1_lines")
+lines = {
+"StoryBeat_TheWreckWakesUp": "[STORY BEAT: The Wreck Wakes Up]",
+"StoryBeat_WhatTheWreckWasHarvesting": "[STORY BEAT: what the wreck was harvesting]"
+}
