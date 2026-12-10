@@ -41,7 +41,11 @@ class Ammo:
 var _mode: WeaponMode
 var _ammo: Dictionary[StringName, Ammo] = {}
 var _reload_left: float = 0.0
+## A reload announced on `Events` is running (`_reload_left` is already spent when it finishes).
+var _reload_active: bool = false
 var _switch_left: float = 0.0
+## Empty with no reserve: seconds until the gun swaps to a mode that has ammo (-1 when not waiting).
+var _empty_swap_left: float = -1.0
 ## Quick Hands: seconds left of the faster switch after a weakpoint kill.
 var _quick_hands_left: float = 0.0
 var _wheel_handled_frame: int = -1
@@ -126,11 +130,16 @@ func _physics_process(delta: float) -> void:
 		if _reload_left <= TIME_EPSILON:
 			_finish_reload()
 	_handle_mode_input()
+	_tick_empty_swap(delta)
 	if _rage_burst_left > 0:
 		_step_rage_burst(delta)
 		return
 	if Input.is_action_just_pressed(&"reload"):
 		reload()
+	# Volley: a trigger press cancels its long reload when the magazine still has rounds
+	if _reload_left > 0.0 and _mode.id == &"volley" and _ammo[_mode.id].in_mag > 0 \
+			and Input.is_action_just_pressed(&"fire"):
+		_cancel_reload()
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
 	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
@@ -139,6 +148,10 @@ func _physics_process(delta: float) -> void:
 	elif can_fire and _ammo[_mode.id].in_mag <= 0 and not _rage_shot_ready \
 			and Input.is_action_just_pressed(&"fire"):
 		dry_fired.emit(_mode.id)
+		if _ammo[_mode.id].reserve != 0:
+			reload()
+		else:
+			_empty_swap_left = Tune.data.empty_swap_delay_s
 
 
 func current_mode() -> StringName:
@@ -256,7 +269,8 @@ func ammo_snapshot() -> Dictionary:
 ## Puts back an `ammo_snapshot()`, cancelling any reload or active Rage burst and clearing the fire cooldowns.
 func restore_ammo(snapshot: Dictionary) -> void:
 	_cancel_rage_burst()
-	_reload_left = 0.0
+	_cancel_reload()
+	_empty_swap_left = -1.0
 	for id: StringName in snapshot:
 		var saved: Vector2i = snapshot[id]
 		_ammo[id].in_mag = saved.x
@@ -291,7 +305,9 @@ func reload() -> void:
 			or ammo.in_mag >= _mode.mag_size() or ammo.reserve == 0:
 		return
 	_reload_left = _mode.reload_s()
+	_reload_active = true
 	reload_started.emit(_mode.id)
+	Events.reload_started.emit(_mode.id, _reload_left)
 
 
 func _handle_mode_input() -> void:
@@ -317,19 +333,54 @@ func _find_mode(id: StringName) -> WeaponMode:
 
 func _equip(mode: WeaponMode, delay_s: float) -> void:
 	_cancel_rage_burst()
+	_cancel_reload()
 	_ammo[_mode.id].stow_left = Tune.data.stowed_reload_s
 	_mode = mode
 	_ammo[_mode.id].stow_left = 0.0
-	_reload_left = 0.0
+	_empty_swap_left = -1.0
 	_switch_left = maxf(delay_s, 0.0)
 	_update_visual(_switch_left)
 	_announce()
 
 
+## Ends a running reload without filling the magazine.
+func _cancel_reload() -> void:
+	_reload_left = 0.0
+	if not _reload_active:
+		return
+	_reload_active = false
+	Events.reload_cancelled.emit(_mode.id)
+
+
+## After an empty press with no reserve, swaps to the next allowed mode that has ammo.
+func _tick_empty_swap(delta: float) -> void:
+	if _empty_swap_left < 0.0:
+		return
+	var ammo: Ammo = _ammo[_mode.id]
+	if ammo.in_mag > 0 or ammo.reserve != 0:
+		_empty_swap_left = -1.0
+		return
+	_empty_swap_left -= delta
+	if _empty_swap_left > TIME_EPSILON:
+		return
+	_empty_swap_left = -1.0
+	var start: int = modes.find(_mode)
+	for i: int in range(1, modes.size()):
+		var candidate: WeaponMode = modes[posmod(start + i, modes.size())]
+		var candidate_ammo: Ammo = _ammo[candidate.id]
+		if _mode_allowed(candidate) and (candidate_ammo.in_mag > 0 or candidate_ammo.reserve != 0):
+			_equip(candidate, _switch_delay_s())
+			return
+
+
 func _finish_reload() -> void:
+	var was_reloading: bool = _reload_active
+	_reload_active = false
 	_reload_left = 0.0
 	_fill_magazine(_mode)
 	_announce_ammo()
+	if was_reloading:
+		Events.reload_finished.emit(_mode.id)
 
 
 ## Wind Loader (D-005 A §3): stowed modes reload faster while flying off a grapple or blast.
