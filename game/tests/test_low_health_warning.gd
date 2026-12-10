@@ -93,3 +93,20 @@ func test_impact_feel_zero_kills_pulse_but_not_heartbeat() -> void:
 	Tune.data.impact_feel_intensity = prev
 	_drop(w)
 	_drop(w2)
+
+
+func test_hud_mounts_exactly_one_warning_that_reacts() -> void:
+	var hud: Node = (load("res://ui/hud/hud.tscn") as PackedScene).instantiate()
+	_tree().root.add_child(hud)
+	var found: Array[Node] = []
+	for n: Node in hud.find_children("*", "CanvasLayer", true, false):
+		if n.get_script() == WarningScript:
+			found.append(n)
+	_check(found.size() == 1, "expected exactly one LowHealthWarning in the HUD, got %d" % found.size())
+	if found.size() == 1:
+		found[0].set("auto_step", false)
+		Events.player_health_changed.emit(10.0, 100.0)
+		_check(bool(found[0].call(&"is_on")), "HUD warning did not react to player_health_changed")
+		Events.player_health_changed.emit(100.0, 100.0)
+	_tree().root.remove_child(hud)
+	hud.free()

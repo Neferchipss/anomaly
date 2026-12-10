@@ -8,17 +8,78 @@
   "shots": [
     {
       "name": "task-692-full-health",
-      "position": [0.0, 1.7, 6.0],
-      "look_at": [0.0, 1.7, -10.0],
+      "position": [
+        0.0,
+        1.7,
+        6.0
+      ],
+      "look_at": [
+        0.0,
+        1.7,
+        -10.0
+      ],
       "fov": 68.0,
       "settle_frames": 10
     },
     {
-      "name": "task-692-low-health",
-      "position": [0.0, 1.7, 6.0],
-      "look_at": [0.0, 1.7, -10.0],
+      "name": "task-692-low-health-1",
+      "position": [
+        0.0,
+        1.7,
+        6.0
+      ],
+      "look_at": [
+        0.0,
+        1.7,
+        -10.0
+      ],
+      "fov": 68.0,
+      "settle_frames": 40
+    },
+    {
+      "name": "task-692-low-health-2",
+      "position": [
+        0.0,
+        1.7,
+        6.0
+      ],
+      "look_at": [
+        0.0,
+        1.7,
+        -10.0
+      ],
       "fov": 68.0,
       "settle_frames": 50
+    },
+    {
+      "name": "task-692-low-health-3",
+      "position": [
+        0.0,
+        1.7,
+        6.0
+      ],
+      "look_at": [
+        0.0,
+        1.7,
+        -10.0
+      ],
+      "fov": 68.0,
+      "settle_frames": 60
+    },
+    {
+      "name": "task-692-low-health-4",
+      "position": [
+        0.0,
+        1.7,
+        6.0
+      ],
+      "look_at": [
+        0.0,
+        1.7,
+        -10.0
+      ],
+      "fov": 68.0,
+      "settle_frames": 70
     }
   ]
 }

@@ -1,8 +1,8 @@
 extends Node3D
-## Proof scene for #692: the test arena plus the low-health warning. Health is 100 until frame 60,
+## Proof scene for #692: the test arena plus the real HUD (which mounts the low-health warning). Health is 100 until frame 60,
 ## then drops to 20 (the vignette and heartbeat start).
 
-const WarningScript := preload("res://vfx/low_health/low_health_warning.gd")
+const HudScene := preload("res://ui/hud/hud.tscn")
 
 var _frames: int = 0
 
@@ -10,7 +10,7 @@ var _frames: int = 0
 func _ready() -> void:
 	var arena: Node = load("res://levels/test/test_arena.tscn").instantiate()
 	add_child(arena)
-	add_child(WarningScript.new())
+	add_child(HudScene.instantiate()) # the real HUD, which mounts the LowHealthWarning
 	Events.player_health_changed.emit(100.0, 100.0)
 
 

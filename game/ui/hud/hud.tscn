@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="Script" path="res://ui/hud/crosshair.gd" id="2"]
@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://ui/story/story_captions.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://ui/hud/speedrun_timer.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
+
+[ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhp"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 26.0
@@ -208,3 +210,6 @@ label_settings = SubResource("reserve")
 [node name="StoryCaptions" parent="." instance=ExtResource("12")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("13")]
+
+[node name="LowHealthWarning" type="CanvasLayer" parent="."]
+script = ExtResource("lowhp")
