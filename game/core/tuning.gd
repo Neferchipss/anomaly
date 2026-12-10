@@ -492,6 +492,8 @@ extends Resource
 @export_group("Arena")
 ## Fraction of the current wave left alive that triggers the next wave (~20%).
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
+## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
+@export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
 ## Seconds for an arena lock-in door slab to slide closed on entry.
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
