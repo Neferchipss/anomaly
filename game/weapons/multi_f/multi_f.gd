@@ -257,6 +257,20 @@ func restore_ammo(snapshot: Dictionary) -> void:
 		Events.ammo_changed.emit(id, saved.x, saved.y)
 
 
+## Like `restore_ammo`, but never takes rounds away: each magazine and reserve ends at the larger of
+## what the player holds and what the snapshot has (`-1`, infinite, counts as largest).
+func top_up_ammo(snapshot: Dictionary) -> void:
+	var merged: Dictionary = {}
+	for id: StringName in snapshot:
+		if not _ammo.has(id):
+			continue
+		var saved: Vector2i = snapshot[id]
+		var have_reserve: int = _ammo[id].reserve
+		var reserve: int = -1 if (saved.y < 0 or have_reserve < 0) else maxi(saved.y, have_reserve)
+		merged[id] = Vector2i(maxi(saved.x, _ammo[id].in_mag), reserve)
+	restore_ammo(merged)
+
+
 ## Fills the current magazine from reserve at once (a parry's reward, or Chain Feed), ending any reload.
 func refill_mag() -> void:
 	_finish_reload()

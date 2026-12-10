@@ -1035,6 +1035,38 @@ extends Resource
 ## Core shell radius.
 @export var boss_core_body_radius_m: float = 4.5
 
+@export_group("Boss Cable", "boss_cable_")
+## Rigid cylinder segments per cable.
+@export_range(4, 20, 1) var boss_cable_segments: int = 10
+## Visual thickness of a cable (m).
+@export_range(0.1, 1.0, 0.05) var boss_cable_thickness_m: float = 0.32
+## Default drop from the anchor to the core when the controller sets no core point (m).
+@export_range(4.0, 30.0, 0.5) var boss_cable_hang_m: float = 14.0
+## The groan and tightening before a pendulum swing.
+@export_range(0.3, 4.0, 0.1) var boss_cable_groan_s: float = 1.5
+## How far a taut cable's segments shake sideways (m).
+@export_range(0.0, 0.5, 0.01) var boss_cable_taut_shake_m: float = 0.06
+## Cyan flash on the cable tip before a lash (D-004: 0.5 s).
+@export_range(0.1, 2.0, 0.05) var boss_cable_lash_tell_s: float = 0.5
+## Time to swing the tip out to the floor, then to whip across it.
+@export_range(0.05, 1.5, 0.05) var boss_cable_lash_swing_s: float = 0.3
+@export_range(0.05, 1.5, 0.05) var boss_cable_lash_whip_s: float = 0.35
+## Half-length of the whip's path across the floor, through the player (m).
+@export_range(2.0, 20.0, 0.5) var boss_cable_lash_reach_m: float = 7.0
+## The whip hits a player this close (horizontally) to the tip (m).
+@export_range(0.5, 5.0, 0.1) var boss_cable_lash_hit_radius_m: float = 1.8
+@export_range(0.0, 100.0, 1.0) var boss_cable_lash_damage: float = 22.0
+## Time the tip lies on the floor after a lash before it is hauled back up.
+@export_range(0.1, 3.0, 0.1) var boss_cable_lash_recover_s: float = 0.8
+## A parried lash severs the last segment and hits the anchor for this much (not multiplied).
+@export_range(0.0, 1000.0, 5.0) var boss_cable_parry_anchor_damage: float = 120.0
+## The core staggers this long when an anchor is destroyed (the controller applies it).
+@export_range(0.1, 5.0, 0.1) var boss_cable_cut_stagger_s: float = 1.5
+## Time for a cut cable to fall and lie slack on the floor.
+@export_range(0.2, 3.0, 0.1) var boss_cable_fall_s: float = 0.9
+## A player whose feet are this far above the floor clears the whip (jump over it).
+@export_range(0.2, 3.0, 0.1) var boss_cable_lash_clear_height_m: float = 1.0
+
 @export_group("Herald Audio", "herald_audio_")
 ## Level (dB) of the stilt-hiss + feedback-hum presence loop (#474).
 @export_range(-40.0, 6.0, 0.5) var herald_audio_presence_db: float = -4.0
@@ -1113,3 +1145,24 @@ extends Resource
 @export_range(0.5, 30.0, 0.5) var skill_comet_cooldown_s: float = 4.0
 ## Hawk: volley full-damage range (m) while airborne from a grapple or blast (normally `volley_falloff_start_m`).
 @export_range(0.0, 30.0, 0.5) var skill_hawk_volley_range_m: float = 9.5
+@export_group("Fun layer", "fun_")
+## Hits a marked prop (crate, drum, lamp, jar, junk) takes to break. Any blast breaks it at once.
+@export_range(1, 10, 1) var fun_marked_hits: int = 1
+## Hits an arena cover crate takes to break. One blast breaks it.
+@export_range(1, 10, 1) var fun_cover_hits: int = 2
+## A blast breaks a prop whose origin is within the blast radius plus this much.
+@export_range(0.0, 3.0, 0.1) var fun_blast_reach_m: float = 0.6
+## A crate or jar drops small health instead of ammo while the player has less than this.
+@export_range(1.0, 200.0, 1.0) var fun_drop_health_below_hp: float = 50.0
+## A drop is collected from this far (its pickup area is widened to it), so nobody sweeps for loot.
+@export_range(0.5, 10.0, 0.5) var fun_drop_collect_m: float = 3.0
+## Most ammo drops cover crates give per arena.
+@export_range(0, 10, 1) var fun_arena_cover_drop_cap: int = 2
+## Radius (m) of the fire (drum) or ink (lamp) burst. It hurts enemies only.
+@export_range(0.5, 10.0, 0.1) var fun_burst_radius_m: float = 3.5
+## Damage the burst deals to each enemy in its radius.
+@export_range(0.0, 500.0, 1.0) var fun_burst_damage: float = 60.0
+## Debris pieces thrown per break (planks, bone chips, ink flecks).
+@export_range(0, 40, 1) var fun_debris_count: int = 12
+## Seconds debris and burst puffs last.
+@export_range(0.2, 5.0, 0.1) var fun_debris_life_s: float = 1.4

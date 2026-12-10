@@ -1,0 +1,33 @@
+{
+  "start": "res://levels/level1/level_1.tscn",
+  "max_total_s": 120,
+  "steps": [
+    {"kind": "wait", "s": 1.0},
+    {"kind": "teleport", "pos": [0, -2.5, -150]},
+    {"kind": "wait", "s": 0.8},
+    {"kind": "press", "action": "move", "dir": "forward", "hold_s": 2.5},
+    {"kind": "wait", "s": 4.0},
+    {"kind": "mark", "label": "enemies_spawned"},
+    {"kind": "look_at", "group": "enemy", "pick": "nearest", "over_s": 0.4, "y_offset": 0.0},
+    {"kind": "look", "yaw_deg": 0, "pitch_deg": -8, "over_s": 0.2},
+    {"kind": "press", "action": "satchel", "hold_s": 0.08},
+    {"kind": "mark", "label": "satchel_thrown"},
+    {"kind": "wait", "s": 1.0},
+    {"kind": "press", "action": "satchel", "hold_s": 0.08},
+    {"kind": "mark", "label": "satchel_detonated"},
+    {"kind": "wait", "s": 1.5},
+
+    {"kind": "set_prop", "node_path": "Level1/Player/Rage", "prop": "meter", "value": 100.0},
+    {"kind": "wait", "s": 0.5},
+    {"kind": "mark", "label": "rage_meter_full_setup"},
+    {"kind": "press", "action": "rage", "hold_s": 0.1},
+    {"kind": "mark", "label": "rage_triggered"},
+    {"kind": "press", "action": "mode_rifle", "hold_s": 0.05},
+    {"kind": "loop", "for_s": 8, "steps": [
+      {"kind": "press", "action": "fire", "hold_s": 0.9, "nowait": true},
+      {"kind": "look_at", "group": "enemy", "pick": "nearest", "over_s": 0.25, "track_s": 0.9},
+      {"kind": "wait", "s": 0.1}
+    ]},
+    {"kind": "mark", "label": "rage_fight_end"}
+  ]
+}
