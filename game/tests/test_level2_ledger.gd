@@ -24,7 +24,11 @@ func _load(tree: SceneTree) -> Node3D:
 func _free(tree: SceneTree, node: Node) -> void:
 	tree.root.remove_child(node)
 	tree.current_scene = null
-	node.queue_free()
+	node.free()
+	# let the physics server drop this level's bodies: a Player left overlapping the next test's Player at
+	# the same spawn gets depenetrated ~0.95 m sideways
+	for i: int in 3:
+		await tree.physics_frame
 
 
 func _all(node: Node, out: Array, type_script: Script) -> void:
@@ -100,7 +104,7 @@ func test_the_ledger_counts() -> void:
 		fail("expected the l2_contraband in the Tool Secret")
 	elif not tools.is_empty() and not tools[0].is_ancestor_of(contraband[0]):
 		fail("the Contraband belongs inside the Tool Secret pocket")
-	_free(tree, scene)
+	await _free(tree, scene)
 
 
 func test_nothing_is_buried_in_geometry() -> void:
@@ -134,7 +138,7 @@ func test_nothing_is_buried_in_geometry() -> void:
 		var ray := PhysicsRayQueryParameters3D.create(item.global_position + Vector3.UP * 0.5, item.global_position + Vector3.DOWN * 1.2)
 		if space.intersect_ray(ray).is_empty():
 			fail("%s floats: no floor under %s" % [item.name, str(item.global_position)])
-	_free(tree, scene)
+	await _free(tree, scene)
 
 
 func test_the_padlock_and_the_dead_hook_open_their_pockets() -> void:
@@ -162,7 +166,7 @@ func test_the_padlock_and_the_dead_hook_open_their_pockets() -> void:
 	Events.grapple_started.emit(hook)
 	if not hooked.is_open:
 		fail("hooking the dead hook did not open l2_tool")
-	_free(tree, scene)
+	await _free(tree, scene)
 
 
 func test_cover_crates_take_over_their_slabs() -> void:
@@ -179,4 +183,4 @@ func test_cover_crates_take_over_their_slabs() -> void:
 	crate.apply_damage(10.0, null)
 	if not crate.is_broken:
 		fail("two hits should break a cover crate")
-	_free(tree, scene)
+	await _free(tree, scene)
