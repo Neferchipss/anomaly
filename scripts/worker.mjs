@@ -561,6 +561,7 @@ async function main() {
     let branch;
     try { branch = prepareWorktree(task); } catch (e) {
       log(`worktree failed: ${e.message}`);
+      gh(['issue', 'comment', String(task.number), '--repo', REPO, '--body', `Released by ${ME}'s runner: could not set up the task branch (${String(e.message).slice(0, 300)}).\n${SIGN}`], { allowFail: true });
       gh(['issue', 'edit', String(task.number), '--repo', REPO, '--remove-label', `agent:${ME},status:claimed`, '--add-label', 'status:ready'], { allowFail: true });
       await sleep(cfg.idle_poll_minutes * MIN); continue;
     }
