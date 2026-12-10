@@ -6,7 +6,8 @@ extends Node3D
 ## - the parts' signals (`boss` contract): `BossArm.attack_started(kind)` / `destroyed`,
 ##   `BossCable.cut`, `BossCore.attack_started(kind)` ...
 ## - the `boss_*` events on the `Events` bus: phase horn, core crash, end silence.
-## Sounds come from `boss_sfx_synth.gd` (built once, cached), played on the `SFX` bus.
+## Sounds are baked WAVs (written by `audio/sfx/boss/bake.gd`), preloaded, played on the `SFX` bus.
+## Every cue is a one-shot (no loops).
 ##
 ## **Chime rule:** the parryable tells (knuckle jab, plasma bolt, cable lash) play the chime family
 ## (`jab_chime`, `plasma_chime`, `lash_chime`); no other tell ever does (`TELL_CUES`, `CHIME_CUES`).
@@ -17,7 +18,26 @@ extends Node3D
 ## Everything is also reachable through `play_cue()`.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/sfx/boss/boss_sfx_synth.gd")
+## Cue -> baked WAV: the one place to point at other files (the ElevenLabs pass, #732, swaps them here).
+const STREAMS: Dictionary = {
+	&"slam_windup": preload("res://audio/sfx/boss/slam_windup.wav"),
+	&"slam_impact": preload("res://audio/sfx/boss/slam_impact.wav"),
+	&"sweep_horn": preload("res://audio/sfx/boss/sweep_horn.wav"),
+	&"jab_chime": preload("res://audio/sfx/boss/jab_chime.wav"),
+	&"arm_tear": preload("res://audio/sfx/boss/arm_tear.wav"),
+	&"petals_drop": preload("res://audio/sfx/boss/petals_drop.wav"),
+	&"geyser_crack": preload("res://audio/sfx/boss/geyser_crack.wav"),
+	&"plasma_chime": preload("res://audio/sfx/boss/plasma_chime.wav"),
+	&"flame_roar": preload("res://audio/sfx/boss/flame_roar.wav"),
+	&"cable_groan": preload("res://audio/sfx/boss/cable_groan.wav"),
+	&"lash_chime": preload("res://audio/sfx/boss/lash_chime.wav"),
+	&"lash_crack": preload("res://audio/sfx/boss/lash_crack.wav"),
+	&"cable_cut": preload("res://audio/sfx/boss/cable_cut.wav"),
+	&"iris_open": preload("res://audio/sfx/boss/iris_open.wav"),
+	&"core_crash": preload("res://audio/sfx/boss/core_crash.wav"),
+	&"phase_horn": preload("res://audio/sfx/boss/phase_horn.wav"),
+	&"end_silence": preload("res://audio/sfx/boss/end_silence.wav"),
+}
 
 ## Attack kind (the `attack_started` argument) -> the cue of its tell.
 const TELL_CUES: Dictionary = {
@@ -235,7 +255,7 @@ func _on_defeated() -> void:
 func _play_at(cue: StringName, at: Vector3) -> AudioStreamPlayer3D:
 	if _silenced:
 		return null
-	var stream: AudioStreamWAV = SynthScript.get_stream(cue) if cue in SynthScript.CUES else null
+	var stream: AudioStreamWAV = STREAMS.get(cue)
 	if stream == null:
 		push_warning("BossAudio: unknown cue %s" % cue)
 		return null
