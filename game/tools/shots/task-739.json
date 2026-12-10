@@ -8,13 +8,13 @@
   "shots": [
     {
       "name": "task-739-low-ammo",
-      "spawn_scene": "res://ui/hud/proof/proof_ammo_low.tscn",
+      "spawn_scene": "res://weapons/multi_f/proof/proof_ammo_low.tscn",
       "spawn_position": [0, 0, 0],
       "settle_frames": 10
     },
     {
       "name": "task-739-empty-swap",
-      "spawn_scene": "res://ui/hud/proof/proof_ammo_empty.tscn",
+      "spawn_scene": "res://weapons/multi_f/proof/proof_ammo_empty.tscn",
       "spawn_position": [0, 0, 0],
       "settle_frames": 10
     }
