@@ -240,6 +240,12 @@ layout_mode = 2
 text = "SCRAP WASTELAND  //  COMIC FPS"
 label_settings = SubResource("masthead_sub")
 
+[node name="GlobalLedgerLabel" type="Label" parent="MenuRoot/LeftColumn/MastheadPanel/MastheadBody"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Remnants 0/25 · Contraband 0/7"
+label_settings = SubResource("masthead_sub")
+
 [node name="NavSpacer" type="Control" parent="MenuRoot/LeftColumn"]
 custom_minimum_size = Vector2(0, 26)
 layout_mode = 2

@@ -328,6 +328,24 @@ theme_override_colors/font_disabled_color = Color(0.824, 0.733, 0.553, 0.75)
 theme_override_styles/disabled = SubResource("btn_secondary_pressed")
 text = "NEXT LEVEL"
 
+[node name="UpgradesButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus_empty")
+text = "UPGRADES"
+
 [node name="MainMenuButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
