@@ -403,7 +403,15 @@ extends Resource
 @export_range(0.2, 3.0, 0.05) var pouncer_leap_s: float = 0.75
 @export_range(1.0, 100.0, 0.5) var pouncer_leap_gravity_mps2: float = 28.0
 @export_range(1.0, 100.0, 1.0) var pouncer_leap_damage: float = 18.0
-@export_range(0.5, 5.0, 0.1) var pouncer_hit_reach_m: float = 1.6
+@export_range(0.5, 5.0, 0.1) var pouncer_hit_reach_m: float = 2.0
+## The leap aims at where a moving player will be: this fraction of the way along their flight-time path.
+@export_range(0.0, 1.0, 0.05) var pouncer_lead_factor: float = 0.5
+## Sideways correction (m/s) a Pouncer may steer in the air toward a strafing player.
+@export_range(0.0, 15.0, 0.5) var pouncer_homing_mps: float = 4.0
+## Fraction of the flight, from take-off, during which that homing works.
+@export_range(0.0, 1.0, 0.05) var pouncer_homing_frac: float = 0.6
+## The thwip and parry chime sound this long before the predicted contact.
+@export_range(0.05, 0.5, 0.01) var pouncer_chime_lead_s: float = 0.15
 ## Standing still after landing.
 @export_range(0.0, 3.0, 0.05) var pouncer_recovery_s: float = 0.6
 ## Spin time between a bottle bursting and the explosion.
