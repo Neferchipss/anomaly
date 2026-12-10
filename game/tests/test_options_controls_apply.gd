@@ -58,8 +58,7 @@ func test_each_key_sets_its_tune_field() -> void:
 
 
 func test_invert_y_flips_mouse_pitch() -> void:
-	var player: Player = PlayerScene.instantiate()
-	Engine.get_main_loop().root.add_child(player)
+	var player: Player = await _player()
 	var cam: Node3D = player.get_node("Camera")
 	var saved: bool = Tune.data.look_invert_y
 	Tune.data.look_invert_y = false
@@ -73,12 +72,11 @@ func test_invert_y_flips_mouse_pitch() -> void:
 	if normal <= 0.0 or not is_equal_approx(inverted, -normal):
 		fail("invert should flip pitch: %s vs %s" % [normal, inverted])
 	Tune.data.look_invert_y = saved
-	player.free()
+	player.get_parent().free()
 
 
 func test_vibration_off_starts_nothing() -> void:
-	var player: Player = PlayerScene.instantiate()
-	Engine.get_main_loop().root.add_child(player)
+	var player: Player = await _player()
 	var look: Node = player.get_node("Look")
 	look.using_gamepad = true
 	var vib: Node = look.get_node("Vibration")
@@ -94,9 +92,21 @@ func test_vibration_off_starts_nothing() -> void:
 	if count[0] != 1:
 		fail("vibration on should rumble")
 	Tune.data.vibration_strength = saved
-	player.free()
+	player.get_parent().free()
 
 
 func _fresh() -> Settings:
 	DirAccess.remove_absolute(TEST_PATH)
 	return SettingsScript.new(TEST_PATH)
+
+
+func _player() -> Player:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node3D.new()
+	var player: Player = PlayerScene.instantiate()
+	world.add_child(player)
+	tree.root.add_child(world)
+	player.set_physics_process(false)
+	player.get_node("Look").set_process(false)
+	await tree.process_frame
+	return player

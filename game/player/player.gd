@@ -156,13 +156,13 @@ func add_satchels(amount: int) -> int:
 	return 0
 
 
-## Turns by `degrees` (x: right, y: up). Yaw turns the body, pitch only the camera.
 ## Mouse motion in pixels turns the view; Invert Y flips the pitch.
 func mouse_look(motion: Vector2) -> void:
 	var pitch: float = motion.y if Tune.data.look_invert_y else -motion.y
 	look(Vector2(motion.x, pitch) * Tune.data.player_mouse_sensitivity_deg)
 
 
+## Turns by `degrees` (x: right, y: up). Yaw turns the body, pitch only the camera.
 func look(degrees: Vector2) -> void:
 	rotation.y = wrapf(rotation.y - deg_to_rad(degrees.x), -PI, PI)
 	var limit: float = deg_to_rad(Tune.data.player_pitch_limit_deg)
