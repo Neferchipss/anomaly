@@ -5,7 +5,7 @@ extends Node3D
 ## The level select proof reads its own file, never the player's save.
 const PROOF_SAVE := "user://progress_proof.cfg"
 
-@export_enum("main", "demos", "options", "levels") var target_panel: String = "main"
+@export_enum("main", "demos", "options", "levels", "credits", "credits_scrolled") var target_panel: String = "main"
 
 
 func _ready() -> void:
@@ -43,6 +43,12 @@ func _apply_panel() -> void:
 			ledger.report_remnant(&"level_2", &"r0")
 			menu.set("ledger", ledger)
 			menu.call("open_levels")
+		"credits", "credits_scrolled":
+			menu.call("open_credits")
+			if target_panel == "credits_scrolled":
+				await get_tree().process_frame
+				await get_tree().process_frame
+				menu.call("get_credits_screen").call("scroll_by", 1100.0)
 		_:
 			if menu.has_method("open_main"):
 				menu.call("open_main")
