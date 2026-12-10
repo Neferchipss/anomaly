@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="2_door"]
@@ -12,7 +12,6 @@
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic_shader"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="prop_script"]
 [ext_resource type="Shader" path="res://art/env/level1/cistern_surface.gdshader" id="surface_shader"]
-[ext_resource type="PackedScene" path="res://systems/breakable/cover_crate.tscn" id="cover_crate_628"]
 
 [sub_resource type="ShaderMaterial" id="ground_mat"]
 shader = ExtResource("surface_shader")
@@ -1555,13 +1554,3 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.2, 0.05, 0.9)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 16.5)
 
 [node name="HUD" parent="." instance=ExtResource("8_hud")]
-
-[node name="CoverCrates" type="Node3D" parent="."]
-
-[node name="CoverCrate_1" parent="CoverCrates" instance=ExtResource("cover_crate_628")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.5, -1.5)
-arena_id = &"l1_a1_dry_cistern"
-
-[node name="CoverCrate_2" parent="CoverCrates" instance=ExtResource("cover_crate_628")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.5, 1.5)
-arena_id = &"l1_a1_dry_cistern"
