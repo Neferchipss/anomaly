@@ -48,6 +48,7 @@ const ARENA_POINTS: Dictionary[StringName, int] = {
 	&"l3_a2_overpass_plaza": 1,
 	&"l4_a1_checkpoint_rampart": 1,
 	&"l4_a2_killing_yard": 1,
+	&"l5_a1_furnace_foundry": 1,
 	&"arena_demo": 0,
 	&"m2_arena": 0,
 }
