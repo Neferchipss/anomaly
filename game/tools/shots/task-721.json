@@ -1,0 +1,24 @@
+{
+  "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {
+      "name": "task-721-l3a1-topdown-satchel-bottom-end",
+      "position": [3.8, 22.0, -17.5],
+      "look_at": [3.8, -0.9, -20.3],
+      "fov": 60,
+      "settle_frames": 25
+    },
+    {
+      "name": "task-721-l3a1-topdown-arena",
+      "position": [0.0, 55.0, 0.5],
+      "look_at": [0.0, 0.0, -0.5],
+      "fov": 62,
+      "settle_frames": 25
+    }
+  ]
+}
