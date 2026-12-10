@@ -34,6 +34,8 @@ extends Resource
 ## Rim of the stick that already counts as full deflection.
 @export_range(0.0, 0.5, 0.01) var look_stick_deadzone_outer: float = 0.05
 @export_enum("Linear", "Exponential") var look_stick_curve: int = 1
+## Pitch is flipped for the mouse and the right stick (Options > Invert Y).
+@export var look_invert_y: bool = false
 ## Power applied to the deflection by the exponential curve.
 @export_range(1.0, 4.0, 0.1) var look_stick_exponent: float = 2.0
 ## Stick or trigger travel that makes the gamepad the active device.
@@ -308,12 +310,16 @@ extends Resource
 @export_range(4.0, 20.0, 0.5) var brute_hold_min_m: float = 8.0
 @export_range(8.0, 40.0, 0.5) var brute_hold_max_m: float = 20.0
 @export_range(0.3, 3.0, 0.05) var brute_gatling_spinup_s: float = 1.0
-@export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 1.6
-@export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 70.0
+@export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 2.0
+@export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 40.0
+@export_range(5.0, 120.0, 1.0) var brute_gatling_track_deg_s: float = 30.0
+## Reaction of the sweep centre: it closes this fraction of its error to the player per second
+## (lower = a strafing player outruns the stream).
+@export_range(0.2, 10.0, 0.1) var brute_gatling_track_gain: float = 1.0
 @export_range(0.02, 0.3, 0.01) var brute_gatling_tick_s: float = 0.07
 @export_range(1.0, 40.0, 0.5) var brute_gatling_damage: float = 4.0
 ## Half-width of one tracer's hit cone, in degrees.
-@export_range(0.5, 10.0, 0.1) var brute_gatling_hit_cone_deg: float = 2.5
+@export_range(0.5, 10.0, 0.1) var brute_gatling_hit_cone_deg: float = 4.0
 @export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
@@ -407,7 +413,15 @@ extends Resource
 @export_range(0.2, 3.0, 0.05) var pouncer_leap_s: float = 0.75
 @export_range(1.0, 100.0, 0.5) var pouncer_leap_gravity_mps2: float = 28.0
 @export_range(1.0, 100.0, 1.0) var pouncer_leap_damage: float = 18.0
-@export_range(0.5, 5.0, 0.1) var pouncer_hit_reach_m: float = 1.6
+@export_range(0.5, 5.0, 0.1) var pouncer_hit_reach_m: float = 2.0
+## The leap aims at where a moving player will be: this fraction of the way along their flight-time path.
+@export_range(0.0, 1.0, 0.05) var pouncer_lead_factor: float = 0.5
+## Sideways correction (m/s) a Pouncer may steer in the air toward a strafing player.
+@export_range(0.0, 15.0, 0.5) var pouncer_homing_mps: float = 4.0
+## Fraction of the flight, from take-off, during which that homing works.
+@export_range(0.0, 1.0, 0.05) var pouncer_homing_frac: float = 0.6
+## The thwip and parry chime sound this long before the predicted contact.
+@export_range(0.05, 0.5, 0.01) var pouncer_chime_lead_s: float = 0.15
 ## Standing still after landing.
 @export_range(0.0, 3.0, 0.05) var pouncer_recovery_s: float = 0.6
 ## Spin time between a bottle bursting and the explosion.
@@ -1166,3 +1180,12 @@ extends Resource
 @export_range(0, 40, 1) var fun_debris_count: int = 12
 ## Seconds debris and burst puffs last.
 @export_range(0.2, 5.0, 0.1) var fun_debris_life_s: float = 1.4
+@export_group("Secret kit", "secret_kit_")
+## Seconds the pocket door takes to slide open.
+@export_range(0.1, 5.0, 0.1) var secret_kit_door_open_s: float = 0.7
+## A satchel blast opens a vent plate when it goes off within its radius plus this many metres of the plate.
+@export_range(0.0, 5.0, 0.1) var secret_kit_vent_reach_m: float = 1.5
+## Hit points of a padlock weakpoint (it never dies; the first weakpoint hit opens the pocket).
+@export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
+## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
+@export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)

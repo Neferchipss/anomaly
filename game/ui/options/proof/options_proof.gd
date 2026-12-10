@@ -1,6 +1,6 @@
 extends Node3D
 ## Proof capture only: test arena + the real pause menu with Options open. Each shot's
-## camera x (0..5) picks the state, so one spec captures every section.
+## camera x (0..7) picks the state, so one spec captures every section.
 
 const SettingsScript := preload("res://ui/options/settings.gd")
 
@@ -33,6 +33,10 @@ func _process(_delta: float) -> void:
 			options.show_tab(_state)
 		6:
 			options.show_tab(4)  # AUDIO
+		7:
+			options.show_tab(0)
+			options._reset_buttons[0].grab_focus()
+			options._reset_buttons[0].pressed.emit()  # armed
 		4:
 			options.show_tab(1)
 			options.start_rebind(&"jump", &"kbm")
