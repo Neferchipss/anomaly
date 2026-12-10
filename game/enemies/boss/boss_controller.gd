@@ -1,0 +1,323 @@
+class_name BossController
+extends Node3D
+## The brain of the D-004 final boss, the Heart of the Wreck (contract `boss`, #553).
+## Phases: 0 intro, 1 Strip (4 arm joints), window, 2 Climb (3 valves), window, 3 Cut (4 cable
+## anchors, then the iris opens for `boss_iris_open_s`), 4 defeated. One arm attacks at a time in
+## Phase 1 (a second joins after `boss_second_arm_after_s`). A death in Phase 2 or 3 resumes at the
+## start of that phase. All time runs through `advance(delta)`, so tests step it by hand
+## (`auto_advance = false`); in the game `_process` calls it.
+
+const WEAKPOINTS_PER_PHASE: Array[int] = [4, 3, 4]
+const ARM_KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
+
+## Tests turn this off and call `advance()` themselves.
+@export var auto_advance: bool = true
+
+var arms: Array[BossArm] = []
+var cables: Array[BossCable] = []
+var core: BossCore
+
+var _phase: int = 0
+## While a damage window runs: the phase it leads to. 0 otherwise.
+var _next_phase: int = 0
+var _window_left: float = 0.0
+## Weakpoints left per phase, index = phase - 1.
+var _remaining: Array[int] = [4, 3, 4]
+## Start of the latest Phase 2 or 3 reached; a restart resumes there. 0 = none yet.
+var _checkpoint: int = 0
+var _iris_stage: bool = false
+var _phase_time: float = 0.0
+var _arm_gap_left: float = 0.0
+var _arm_cursor: int = 0
+var _kind_cursor: int = 0
+var _core_gap_left: float = 0.0
+var _core_cursor: int = 0
+
+
+func _ready() -> void:
+	for i: int in 4:
+		var arm := get_node("Arm%d" % i) as BossArm
+		arm.part_id = StringName("arm_%d" % i)
+		# arms reach toward the core (their local -Z), whatever the heart is rotated to
+		arm.look_at(core_target_for(arm), Vector3.UP)
+		arm.destroyed.connect(_on_weakpoint_destroyed.bind(arm.part_id, 1))
+		arms.append(arm)
+		var cable := get_node("Cable%d" % i) as BossCable
+		cable.part_id = StringName("anchor_%d" % i)
+		cable.cut.connect(_on_cable_cut.bind(i))
+		cables.append(cable)
+	core = get_node("Core") as BossCore
+	core.valve_destroyed.connect(_on_valve_destroyed)
+	core.iris_killed.connect(_on_iris_killed)
+	Events.restart_requested.connect(_on_restart_requested)
+
+
+## The point an arm faces: the heart's axis at the arm's own height.
+func core_target_for(arm: Node3D) -> Vector3:
+	return to_global(Vector3(0.0, arm.position.y, 0.0))
+
+
+func _exit_tree() -> void:
+	if Events.restart_requested.is_connected(_on_restart_requested):
+		Events.restart_requested.disconnect(_on_restart_requested)
+
+
+func _process(delta: float) -> void:
+	if auto_advance:
+		advance(delta)
+
+
+## 0 intro, 1 Strip, 2 Climb, 3 Cut, 4 defeated. During a damage window it is still the phase just finished.
+func current_phase() -> int:
+	return _phase
+
+
+## Called by the stage when the player drops in: announces the fight and starts Phase 1.
+func begin() -> void:
+	if _phase != 0:
+		return
+	Events.boss_started.emit(WEAKPOINTS_PER_PHASE.duplicate())
+	start_phase(1)
+
+
+## Debug and checkpoint resume: jumps to the start of phase `n` (1 to 4) with that phase's
+## weakpoints at full health and the earlier phases' parts gone.
+func start_phase(n: int) -> void:
+	n = clampi(n, 1, 4)
+	_next_phase = 0
+	_window_left = 0.0
+	_iris_stage = false
+	for i: int in 3:
+		if i + 1 >= n:
+			_remaining[i] = WEAKPOINTS_PER_PHASE[i]
+	_reset_parts_for(n)
+	_enter_phase(n)
+
+
+func checkpoint_phase() -> int:
+	return _checkpoint
+
+
+func is_in_window() -> bool:
+	return _next_phase != 0
+
+
+func window_left() -> float:
+	return _window_left
+
+
+## Weakpoints still to destroy in `phase` (1 to 3).
+func remaining_in_phase(phase: int) -> int:
+	return _remaining[clampi(phase, 1, 3) - 1]
+
+
+func is_iris_stage() -> bool:
+	return _iris_stage
+
+
+## Number of arms mid-attack right now.
+func arms_attacking() -> int:
+	var count: int = 0
+	for arm: BossArm in arms:
+		if arm.is_attacking():
+			count += 1
+	return count
+
+
+func advance(delta: float) -> void:
+	if _phase == 0 or _phase == 4:
+		return
+	for arm: BossArm in arms:
+		arm.advance(delta)
+	for cable: BossCable in cables:
+		cable.advance(delta)
+	core.advance(delta)
+	if _window_left > 0.0:
+		_window_left -= delta
+		if _window_left <= 0.0:
+			_end_window()
+		return
+	_phase_time += delta
+	match _phase:
+		1:
+			_update_arms(delta)
+		2:
+			_update_core(delta)
+		3:
+			if _iris_stage:
+				if not core.is_iris_open():
+					core.open_iris(Tune.data.boss_iris_open_s) # missed it: it opens again
+			else:
+				_update_core(delta)
+
+
+# --- phases --------------------------------------------------------------------------------
+
+func _enter_phase(n: int) -> void:
+	_phase = n
+	_phase_time = 0.0
+	_arm_gap_left = 1.0
+	_core_gap_left = Tune.data.boss_core_attack_gap_s
+	if n == 2 or n == 3:
+		_checkpoint = n
+	_enable_weakpoints(n)
+	Events.boss_phase_changed.emit(n)
+	_call_stage(n)
+	if n == 4:
+		Events.boss_defeated.emit()
+
+
+## Brings every part into the state phase `n` expects, for a fresh start (debug or checkpoint).
+func _reset_parts_for(n: int) -> void:
+	if n >= 2:
+		for arm: BossArm in arms:
+			arm.retire()
+	if n == 2 or n == 3:
+		core.reset()
+		for cable: BossCable in cables:
+			cable.reset()
+	if n == 3:
+		core.retire_valves()
+	if n == 4:
+		core.retire_valves()
+		for cable: BossCable in cables:
+			cable.retire()
+
+
+## Makes the weakpoints of phase `n` shootable and arms/cables behave for it.
+func _enable_weakpoints(n: int) -> void:
+	match n:
+		1:
+			for arm: BossArm in arms:
+				arm.set_active(true)
+				arm.set_weakpoint_enabled(true)
+		2:
+			core.drop_petals()
+			core.set_valves_enabled(true)
+		3:
+			core.set_hang_height(_hang_for_cuts())
+			for cable: BossCable in cables:
+				cable.set_taut(true)
+				cable.set_weakpoint_enabled(true)
+
+
+func _hang_for_cuts() -> float:
+	return 8.0 - 1.5 * float(4 - _remaining[2])
+
+
+func _begin_window(next: int) -> void:
+	_next_phase = next
+	_window_left = Tune.data.boss_window_s
+	for arm: BossArm in arms:
+		arm.set_active(false)
+	Events.boss_window.emit(_window_left)
+	# the next phase's weakpoints glow during the window: free damage, and Rage
+	_enable_weakpoints(next)
+
+
+func _end_window() -> void:
+	var next: int = _next_phase
+	_next_phase = 0
+	_window_left = 0.0
+	_enter_phase(next)
+	if next <= 3 and _remaining[next - 1] <= 0:
+		_phase_cleared(next) # everything was already shot during the window
+
+
+func _phase_cleared(phase: int) -> void:
+	if phase == _phase and _next_phase == 0:
+		match phase:
+			1, 2:
+				_begin_window(phase + 1)
+			3:
+				_iris_stage = true
+				core.set_hang_height(0.0)
+				core.open_iris(Tune.data.boss_iris_open_s)
+	# a phase cleared during its lead-in window waits for `_end_window()`
+
+
+func _call_stage(n: int) -> void:
+	if not is_inside_tree():
+		return
+	var stage: Node = get_tree().get_first_node_in_group(&"boss_stage")
+	if stage != null and stage.has_method(&"start_phase"):
+		stage.call(&"start_phase", n)
+
+
+# --- weakpoints ----------------------------------------------------------------------------
+
+func _on_weakpoint_destroyed(part_id: StringName, phase: int) -> void:
+	# only the live phase, or the one a window leads into, counts
+	var live: bool = phase == _phase and _next_phase == 0
+	if not live and phase != _next_phase:
+		return
+	_remaining[phase - 1] = maxi(_remaining[phase - 1] - 1, 0)
+	Events.boss_weakpoint_destroyed.emit(part_id, _remaining[phase - 1])
+	if _remaining[phase - 1] == 0:
+		_phase_cleared(phase)
+
+
+func _on_valve_destroyed(index: int) -> void:
+	_on_weakpoint_destroyed(StringName("valve_%d" % index), 2)
+
+
+func _on_cable_cut(index: int) -> void:
+	_on_weakpoint_destroyed(StringName("anchor_%d" % index), 3)
+	if _phase == 3:
+		core.set_hang_height(_hang_for_cuts())
+
+
+func _on_iris_killed() -> void:
+	if _phase != 3 or not _iris_stage:
+		return
+	Events.boss_weakpoint_destroyed.emit(&"iris", 0)
+	start_phase(4)
+
+
+func _on_restart_requested() -> void:
+	# Phase 1 has the normal arena restart; only 2 and 3 have a checkpoint
+	if _phase == 4 or _checkpoint < 2:
+		return
+	start_phase(_checkpoint)
+
+
+# --- attacks -------------------------------------------------------------------------------
+
+## Phase 1: one arm at a time (two after `boss_second_arm_after_s`), round robin over living arms.
+func _update_arms(delta: float) -> void:
+	var allowed: int = 2 if _phase_time >= Tune.data.boss_second_arm_after_s else 1
+	if arms_attacking() >= allowed:
+		return
+	_arm_gap_left -= delta
+	if _arm_gap_left > 0.0:
+		return
+	for step: int in 4:
+		var arm: BossArm = arms[(_arm_cursor + step) % 4]
+		if arm.is_destroyed() or arm.is_attacking():
+			continue
+		_arm_cursor = (_arm_cursor + step + 1) % 4
+		arm.attack(ARM_KINDS[_kind_cursor % ARM_KINDS.size()])
+		_kind_cursor += 1
+		_arm_gap_left = Tune.data.boss_arm_gap_s
+		return
+
+
+## Phase 2: plasma bolts. Phase 3: furnace breath, then a cable lash, alternating.
+func _update_core(delta: float) -> void:
+	if core.is_attacking():
+		return
+	_core_gap_left -= delta
+	if _core_gap_left > 0.0:
+		return
+	_core_gap_left = Tune.data.boss_core_attack_gap_s
+	if _phase == 2:
+		core.attack(&"plasma")
+		return
+	_core_cursor += 1
+	if _core_cursor % 2 == 1:
+		core.attack(&"breath")
+		return
+	for cable: BossCable in cables:
+		if not cable.is_cut():
+			cable.lash()
+			return
