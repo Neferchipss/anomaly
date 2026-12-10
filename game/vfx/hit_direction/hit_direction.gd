@@ -1,23 +1,27 @@
 class_name HitDirection
 extends Control
-## Comic hit-direction indicator: a slanted ink-and-red wedge on the screen edge pointing at
+## Comic hit-direction indicator: a slanted ink-and-cream wedge on the screen edge pointing at
 ## whoever hurt the player (#722). Listens only to `Events.player_damaged`.
 ## Bearing is relative to the active camera yaw: 0 = ahead (top), 90 = right, 180 = behind (bottom).
 ## Wedges live in the outer 12 percent of the screen so the center third and crosshair stay clear.
 
 const INK := Color("141012")
-const SIGNAL_RED := Color("ff2d3a")
+## Cream fill with an ink outline: the Rage border is signal red, so the wedge must not be.
+const CREAM := Color("f4ecd8")
 const LIFETIME_S := 0.6
 const MAX_WEDGES := 3
 const EDGE_INSET := 0.02  ## fraction of the screen side between the wedge base and the border
 const WEDGE_DEPTH := 0.09  ## fraction of the screen side the wedge reaches inward (inset + depth < 12 %)
 const WEDGE_HALF_WIDTH := 0.045  ## fraction of the shorter screen side
 const WEDGE_SKEW := 0.35  ## tip slant along the border, in wedge-depths
-const INK_GROW_PX := 4.0
+const INK_GROW_PX := 5.0
 const REDUCED_ALPHA := 0.4
+const MIN_DAMAGE_STRENGTH := 0.45  ## a tiny hit stays readable
+const FULL_DAMAGE := 30.0  ## damage at which the wedge is at full strength
 
 var _bearings: Array[float] = []
 var _lives: Array[float] = []
+var _powers: Array[float] = []
 
 
 func _ready() -> void:
@@ -33,6 +37,7 @@ func _process(delta: float) -> void:
 		if _lives[i] <= 0.0:
 			_lives.remove_at(i)
 			_bearings.remove_at(i)
+			_powers.remove_at(i)
 		i -= 1
 	queue_redraw()
 	if _lives.is_empty():
@@ -69,11 +74,20 @@ func strength() -> float:
 	return REDUCED_ALPHA if Tune.data.impact_feel_intensity <= 0.0 else 1.0
 
 
-func _on_player_damaged(_amount: float, _health_left: float, source: Node) -> void:
-	show_hit_from(source)
+## Opacity multiplier for a hit of `amount` damage: small hit faint, big hit strong, never invisible.
+static func damage_strength(amount: float) -> float:
+	return lerpf(MIN_DAMAGE_STRENGTH, 1.0, clampf(amount / FULL_DAMAGE, 0.0, 1.0))
 
 
-func show_hit_from(source: Node) -> void:
+func wedge_power(index: int) -> float:
+	return _powers[index]
+
+
+func _on_player_damaged(amount: float, _health_left: float, source: Node) -> void:
+	show_hit_from(source, amount)
+
+
+func show_hit_from(source: Node, amount: float = FULL_DAMAGE) -> void:
 	if source == null or not is_instance_valid(source) or not (source is Node3D):
 		return
 	var cam: Camera3D = get_viewport().get_camera_3d()
@@ -82,15 +96,17 @@ func show_hit_from(source: Node) -> void:
 	var bearing: float = bearing_deg(cam.global_transform, (source as Node3D).global_position)
 	if is_nan(bearing):
 		return
-	add_wedge(bearing)
+	add_wedge(bearing, amount)
 
 
-func add_wedge(bearing: float) -> void:
+func add_wedge(bearing: float, amount: float = FULL_DAMAGE) -> void:
 	_bearings.append(bearing)
 	_lives.append(LIFETIME_S)
+	_powers.append(damage_strength(amount))
 	while _lives.size() > MAX_WEDGES:
 		_bearings.remove_at(0)
 		_lives.remove_at(0)
+		_powers.remove_at(0)
 	set_process(true)
 	queue_redraw()
 
@@ -100,7 +116,7 @@ func _draw() -> void:
 		return
 	for i in _lives.size():
 		var fade: float = clampf(_lives[i] / LIFETIME_S, 0.0, 1.0)
-		_draw_wedge(_bearings[i], fade * strength())
+		_draw_wedge(_bearings[i], fade * strength() * _powers[i])
 
 
 ## Triangle for `bearing`: base near the screen border, tip slanted inward.
@@ -148,5 +164,5 @@ func _draw_wedge(bearing: float, alpha: float) -> void:
 	var grown := PackedVector2Array()
 	for p: Vector2 in pts:
 		grown.append(p + (p - center).normalized() * INK_GROW_PX)
-	draw_colored_polygon(grown, Color(INK.r, INK.g, INK.b, 0.85 * alpha))
-	draw_colored_polygon(pts, Color(SIGNAL_RED.r, SIGNAL_RED.g, SIGNAL_RED.b, 0.9 * alpha))
+	draw_colored_polygon(grown, Color(INK.r, INK.g, INK.b, 0.95 * alpha))
+	draw_colored_polygon(pts, Color(CREAM.r, CREAM.g, CREAM.b, 0.95 * alpha))

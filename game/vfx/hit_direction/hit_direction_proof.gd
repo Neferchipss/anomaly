@@ -13,6 +13,7 @@ var _t: float = 0.0
 func _ready() -> void:
 	add_child(ARENA.instantiate())
 	add_child(HUD.instantiate())
+	Events.rage_activated.emit()  # Rage border on: the wedge must stay distinct from it
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = CapsuleMesh.new()
 	_marker = mesh
@@ -24,4 +25,4 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _t >= 0.2:
 		_t = 0.0
-		Events.player_damaged.emit(10.0, 80.0, _marker)
+		Events.player_damaged.emit(30.0, 80.0, _marker)

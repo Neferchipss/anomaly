@@ -118,3 +118,23 @@ func test_reduced_feel_dims() -> void:
 	if not is_equal_approx(node.strength(), 1.0):
 		fail("normal intensity is full strength")
 	node.free()
+
+
+func test_damage_scales_strength() -> void:
+	var small: float = HitDirection.damage_strength(2.0)
+	var big: float = HitDirection.damage_strength(40.0)
+	if small < 0.4 or small >= big:
+		fail("a small hit is faint but readable and weaker than a big one: %f vs %f" % [small, big])
+	if not is_equal_approx(big, 1.0):
+		fail("a big hit is full strength, got %f" % big)
+	var node := HitDirection.new()
+	node.add_wedge(90.0, 2.0)
+	node.add_wedge(90.0, 40.0)
+	if node.wedge_power(0) >= node.wedge_power(1):
+		fail("wedge power follows the damage amount")
+	node.free()
+
+
+func test_wedge_is_not_rage_red() -> void:
+	if HitDirection.CREAM.r < 0.9 or HitDirection.CREAM.g < 0.8:
+		fail("the wedge fill is cream, not the Rage red")
