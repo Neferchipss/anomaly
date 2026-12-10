@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="1_sh"]
+[ext_resource type="Texture2D" path="res://art/props/remnants/remnant_palette.png" id="2_pal"]
+[ext_resource type="Texture2D" path="res://art/props/remnants/remnant_glow_mask.png" id="3_mask"]
+
+[resource]
+resource_name = "remnant_trim"
+shader = ExtResource("1_sh")
+shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_pal")
+shader_parameter/roughness_value = 0.9
+shader_parameter/specular_strength = 0.15
+shader_parameter/halftone_enabled = true
+shader_parameter/emissive_enabled = true
+shader_parameter/emissive_color = Color(0.94, 0.9, 0.78, 1)
+shader_parameter/emissive_energy = 0.0
+shader_parameter/emissive_lighting_weight = 0.0
+shader_parameter/emissive_mask = ExtResource("3_mask")

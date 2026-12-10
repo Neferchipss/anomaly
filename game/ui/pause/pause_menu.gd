@@ -24,6 +24,9 @@ signal restarted()
 signal sensitivity_changed(value: float)
 signal fov_changed(value: float)
 
+## The `Skills` the Upgrades entry reads; empty = the autoload. Tests and proofs set their own.
+var skills: Node
+
 var _is_open: bool = false
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _has_saved_mouse_mode: bool = false
@@ -41,10 +44,16 @@ var level_id: StringName = &""
 @onready var _options_button: Button = %OptionsButton
 @onready var _options_menu: CanvasLayer = %OptionsMenu
 @onready var _feat_label: Label = %FeatLabel
+@onready var _upgrades_button: Button = %UpgradesButton
+@onready var _upgrades_screen: CanvasLayer = %UpgradesScreen
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if skills == null:
+		skills = Skills
+	# The screen's own `_ready` ran first and took the autoload; hand it ours.
+	_upgrades_screen.skills = skills
 	SettingsScript.shared()  # loads and applies saved settings
 	_configure_sliders()
 	_connect_signals()
@@ -106,6 +115,7 @@ func set_paused(paused: bool) -> void:
 		_has_saved_mouse_mode = true
 		sync_from_tuning()
 		refresh_feat()
+		_refresh_upgrades_entry()
 		if _root != null:
 			_root.visible = true
 		if tree != null:
@@ -115,6 +125,7 @@ func set_paused(paused: bool) -> void:
 			_resume_button.grab_focus()
 	else:
 		_options_menu.close()
+		_upgrades_screen.close()
 		if _root != null:
 			_root.visible = false
 		if tree != null:
@@ -155,6 +166,29 @@ func _on_options_closed() -> void:
 	sync_from_tuning()
 	_root.visible = true
 	_options_button.grab_focus()
+
+
+## Opens the skill tree over the pause menu. Does nothing while `Skills` is closed (in a fight).
+func open_upgrades() -> void:
+	if not skills.is_open():
+		return
+	pause()
+	_root.visible = false
+	_upgrades_screen.open()
+
+
+func _on_upgrades_closed() -> void:
+	if not _is_open:
+		return
+	_root.visible = true
+	_upgrades_button.grab_focus()
+
+
+## Greyed in a fight, with the reason on the button itself.
+func _refresh_upgrades_entry() -> void:
+	var open: bool = skills.is_open()
+	_upgrades_button.disabled = not open
+	_upgrades_button.text = "UPGRADES" if open else "UPGRADES · LOCKED IN A FIGHT"
 
 
 func restart_scene() -> Error:
@@ -228,6 +262,8 @@ func _connect_signals() -> void:
 	_restart_button.pressed.connect(_on_restart_pressed)
 	_options_button.pressed.connect(open_options)
 	_options_menu.closed.connect(_on_options_closed)
+	_upgrades_button.pressed.connect(open_upgrades)
+	_upgrades_screen.closed.connect(_on_upgrades_closed)
 	_sensitivity_slider.value_changed.connect(_on_sensitivity_slider_changed)
 	_fov_slider.value_changed.connect(_on_fov_slider_changed)
 
@@ -238,8 +274,10 @@ func _setup_focus_chain() -> void:
 	_fov_slider.focus_neighbor_top = _sensitivity_slider.get_path()
 	_fov_slider.focus_neighbor_bottom = _resume_button.get_path()
 	_resume_button.focus_neighbor_top = _fov_slider.get_path()
-	_resume_button.focus_neighbor_bottom = _options_button.get_path()
-	_options_button.focus_neighbor_top = _resume_button.get_path()
+	_resume_button.focus_neighbor_bottom = _upgrades_button.get_path()
+	_upgrades_button.focus_neighbor_top = _resume_button.get_path()
+	_upgrades_button.focus_neighbor_bottom = _options_button.get_path()
+	_options_button.focus_neighbor_top = _upgrades_button.get_path()
 	_options_button.focus_neighbor_bottom = _restart_button.get_path()
 	_restart_button.focus_neighbor_top = _options_button.get_path()
 	_restart_button.focus_neighbor_bottom = _sensitivity_slider.get_path()

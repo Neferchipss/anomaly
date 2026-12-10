@@ -45,6 +45,12 @@ var _transform_tween: Tween
 ## The body holding the gun: the damage source, never hit by its own shots.
 var _holder: CollisionObject3D
 var _rage_shot_ready: bool = false
+## Second Round (D-005): the loaded shot is the bonus one (scaled), it loads once per activation.
+var _bonus_loaded: bool = false
+var _bonus_used: bool = false
+var _rage_scale: float = 1.0
+## True while a Rage shot's hit is being applied, so a kill it causes can be told apart.
+var _applying_rage_hit: bool = false
 var _rage_burst_left: int = 0
 var _rage_burst_timer: float = 0.0
 var _rage_burst_interval: float = 0.0
@@ -76,6 +82,7 @@ func _ready() -> void:
 	_update_visual(0.0)
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
+	Events.enemy_killed.connect(_on_enemy_killed)
 	# deferred, so a HUD that enters the tree after the player still hears it
 	_announce.call_deferred()
 
@@ -307,6 +314,10 @@ func _shoot() -> void:
 	var is_rage_shot: bool = _rage_shot_ready
 	_rage_shot_ready = false
 	if is_rage_shot:
+		_rage_scale = 1.0
+		if _bonus_loaded:
+			_rage_scale = Tune.data.skill_second_round_damage / Tune.data.rage_shot_damage
+			_bonus_loaded = false
 		_shoot_rage()
 		return
 	_ammo[_mode.id].in_mag -= 1
@@ -529,6 +540,23 @@ func _damage(
 	is_rage_shot: bool,
 	staggered: Array[Node] = [],
 ) -> void:
+	if is_rage_shot:
+		amount *= _rage_scale
+		_applying_rage_hit = true
+		_damage_hit(body, point, normal, amount, is_rage_shot, staggered)
+		_applying_rage_hit = false
+		return
+	_damage_hit(body, point, normal, amount, is_rage_shot, staggered)
+
+
+func _damage_hit(
+	body: Node,
+	point: Vector3,
+	normal: Vector3,
+	amount: float,
+	is_rage_shot: bool,
+	staggered: Array[Node],
+) -> void:
 	var source: Node = _holder if _holder != null else self
 	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
@@ -642,7 +670,33 @@ func _announce_ammo() -> void:
 
 func _on_rage_activated() -> void:
 	_rage_shot_ready = true
+	_bonus_loaded = false
+	_bonus_used = false
+	_rage_scale = 1.0
+
+
+## Second Round: a weakpoint kill by the Rage shot loads a half-strength one, once per activation.
+func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
+	if not (_applying_rage_hit and by_weakpoint) or _bonus_used or _rage_shot_ready:
+		return
+	if not Skills.owns(&"second_round"):
+		return
+	_bonus_used = true
+	_bonus_loaded = true
+	_rage_shot_ready = true
+	_play_second_round_glint()
+
+
+func _play_second_round_glint() -> void:
+	var path := "res://vfx/skills/second_round_glint.tscn"
+	if not ResourceLoader.exists(path):
+		return
+	var fx: Node = (load(path) as PackedScene).instantiate()
+	_muzzle.add_child(fx)
+	if fx.has_method(&"play"):
+		fx.call(&"play")
 
 
 func _on_rage_ended() -> void:
 	_rage_shot_ready = false
+	_bonus_loaded = false

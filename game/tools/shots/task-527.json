@@ -1,0 +1,28 @@
+{
+  "scene": "res://levels/test/test_arena.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {
+      "name": "task-527-upgrades-mixed",
+      "spawn_scene": "res://ui/skills/proof/state_mixed.tscn",
+      "position": [0, 1.7, 13.5],
+      "look_at": [0, 1.64, 2.0]
+    },
+    {
+      "name": "task-527-fork-locked",
+      "spawn_scene": "res://ui/skills/proof/state_fork.tscn",
+      "position": [0, 1.7, 13.5],
+      "look_at": [0, 1.64, 2.0]
+    },
+    {
+      "name": "task-527-pause-greyed",
+      "spawn_scene": "res://ui/skills/proof/state_fight.tscn",
+      "position": [0, 1.7, 13.5],
+      "look_at": [0, 1.64, 2.0]
+    }
+  ]
+}
