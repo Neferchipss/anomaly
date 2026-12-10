@@ -3,28 +3,54 @@ extends Control
 ## Peripheral comic-book screen-edge overlay for player damage flashes and active Rage.
 ## Draws strictly along the outer screen border so the crosshair and center third stay clear.
 
+const SettingsScript := preload("res://ui/options/settings.gd")
+
 const INK := Color("141012")
 const RAGE_RED := Color("ff2d3a")
 const DAMAGE_FLASH_DURATION_S := 0.35
+const REDUCED_FLASH_FADE_IN_S := 0.35
+const REDUCED_FLASH_FADE_OUT_S := 0.35
+const REDUCED_FLASH_MAX_ALPHA := 0.5
 const DAMAGE_BORDER_PX := 26.0
 const RAGE_BORDER_PX := 16.0
 const CORNER_SIZE_PX := 46.0
 const RAGE_PULSE_HZ := 1.5
+const REDUCED_RAGE_PULSE_HZ := 1.0
 
 var _damage_alpha: float = 0.0
+var _damage_fading_in: bool = false
 var _rage_active: bool = false
 var _rage_time: float = 0.0
+var _reduce_flashing: bool = false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s := SettingsScript.shared()
+	_reduce_flashing = s.get_value(&"reduce_flashing") == true
+	if not s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.connect(_on_settings_changed)
 	set_process(false)
+
+
+func _exit_tree() -> void:
+	var s := SettingsScript._shared
+	if s != null and s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.disconnect(_on_settings_changed)
 
 
 func _process(delta: float) -> void:
 	var keep_running: bool = false
-	if _damage_alpha > 0.0:
-		_damage_alpha = maxf(0.0, _damage_alpha - delta / DAMAGE_FLASH_DURATION_S)
+	if _damage_fading_in:
+		_damage_alpha = minf(REDUCED_FLASH_MAX_ALPHA, _damage_alpha + delta * (REDUCED_FLASH_MAX_ALPHA / REDUCED_FLASH_FADE_IN_S))
+		if _damage_alpha >= REDUCED_FLASH_MAX_ALPHA - 0.0001:
+			_damage_alpha = REDUCED_FLASH_MAX_ALPHA
+			_damage_fading_in = false
+		keep_running = true
+	elif _damage_alpha > 0.0:
+		var fade_out_s: float = REDUCED_FLASH_FADE_OUT_S if _reduce_flashing else DAMAGE_FLASH_DURATION_S
+		var peak: float = REDUCED_FLASH_MAX_ALPHA if _reduce_flashing else 1.0
+		_damage_alpha = maxf(0.0, _damage_alpha - delta * (peak / fade_out_s))
 		if _damage_alpha > 0.0:
 			keep_running = true
 	if _rage_active:
@@ -43,7 +69,12 @@ func _draw() -> void:
 
 
 func trigger_damage_flash() -> void:
-	_damage_alpha = 1.0
+	if _reduce_flashing:
+		_damage_fading_in = true
+		_damage_alpha = minf(_damage_alpha, REDUCED_FLASH_MAX_ALPHA)
+	else:
+		_damage_fading_in = false
+		_damage_alpha = 1.0
 	set_process(true)
 	queue_redraw()
 
@@ -61,7 +92,7 @@ func set_rage_active(active: bool) -> void:
 
 
 func is_damage_flashing() -> bool:
-	return _damage_alpha > 0.0
+	return _damage_alpha > 0.0 or _damage_fading_in
 
 
 func get_damage_alpha() -> float:
@@ -70,6 +101,23 @@ func get_damage_alpha() -> float:
 
 func is_rage_active() -> bool:
 	return _rage_active
+
+
+func get_rage_pulse_hz() -> float:
+	return REDUCED_RAGE_PULSE_HZ if _reduce_flashing else RAGE_PULSE_HZ
+
+
+func _on_settings_changed(key: StringName) -> void:
+	if key != &"reduce_flashing":
+		return
+	_reduce_flashing = SettingsScript.shared().get_value(&"reduce_flashing") == true
+	if _reduce_flashing and _damage_alpha > REDUCED_FLASH_MAX_ALPHA:
+		_damage_alpha = REDUCED_FLASH_MAX_ALPHA
+		_damage_fading_in = false
+	elif not _reduce_flashing and _damage_fading_in:
+		_damage_fading_in = false
+		_damage_alpha = 1.0
+	queue_redraw()
 
 
 func _draw_damage_frame() -> void:
@@ -94,10 +142,12 @@ func _draw_rage_frame() -> void:
 	var h: float = size.y
 	if w <= 0.0 or h <= 0.0:
 		return
-	var pulse: float = 0.5 + 0.5 * sin(_rage_time * TAU * RAGE_PULSE_HZ)
+	var hz: float = get_rage_pulse_hz()
+	var pulse: float = 0.5 + 0.5 * sin(_rage_time * TAU * hz)
 	var band: float = RAGE_BORDER_PX + 4.0 * pulse
-	var outer_ink := Color(INK.r, INK.g, INK.b, 0.9)
-	var rage_col := Color(RAGE_RED.r, RAGE_RED.g, RAGE_RED.b, 0.55 + 0.25 * pulse)
+	var opacity_scale: float = REDUCED_FLASH_MAX_ALPHA if _reduce_flashing else 1.0
+	var outer_ink := Color(INK.r, INK.g, INK.b, 0.9 * opacity_scale)
+	var rage_col := Color(RAGE_RED.r, RAGE_RED.g, RAGE_RED.b, (0.55 + 0.25 * pulse) * opacity_scale)
 	# Outer ink border + inner Rage red comic strip.
 	draw_rect(Rect2(0.0, 0.0, w, band), rage_col)
 	draw_rect(Rect2(0.0, h - band, w, band), rage_col)
