@@ -996,3 +996,35 @@ extends Resource
 @export_range(-40.0, 0.0, 0.5) var player_footstep_land_soft_db: float = -22.0
 ## Landing level (dB) at the full fall speed.
 @export_range(-40.0, 6.0, 0.5) var player_footstep_land_hard_db: float = -6.0
+
+@export_group("Bad Ideas")
+## Red Ink Everywhere: extra red particles per enemy kill.
+@export_range(4, 200, 1) var bad_idea_red_ink_particles: int = 48
+## Red Ink Everywhere: extra red floor/wall decals per kill (ray-cast, skipped when nothing is hit).
+@export_range(0, 12, 1) var bad_idea_red_ink_decals: int = 6
+## Seconds the Looks effects (red ink decals, scrap chips) stay before they are freed.
+@export_range(0.5, 60.0, 0.5) var bad_idea_look_life_s: float = 8.0
+## Pinata Dead: scrap chips per enemy kill (visual only).
+@export_range(4, 200, 1) var bad_idea_pinata_chips: int = 40
+## Ink Only: grey value where paper turns to ink (higher = more black).
+@export_range(0.1, 0.9, 0.01) var bad_idea_ink_threshold: float = 0.46
+@export_group("Fun layer", "fun_layer_")
+## Distance (m) from the player inside which an unfound Remnant pulses (#653).
+@export_range(1.0, 30.0, 0.5) var fun_layer_remnant_pulse_range_m: float = 6.0
+## Remnant pulses per second.
+@export_range(0.1, 5.0, 0.1) var fun_layer_remnant_pulse_hz: float = 0.9
+## Extra size of a Remnant at the top of its pulse (fraction).
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_pulse_scale: float = 0.18
+## Strength of the bone-white glow at the top of the pulse.
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_pulse_glow: float = 0.18
+## How see-through an already found Remnant is (0 solid, 1 invisible).
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_ghost_transparency: float = 0.82
+## Skill tree, Marksman forks (#530, D-005 proposal A §3).
+## Deadeye: pistol weakpoint hits in a row that load the piercing shot.
+@export_range(1, 10, 1) var skill_deadeye_streak_needed: int = 3
+## Deadeye: enemies the loaded shot pierces (at normal damage).
+@export_range(1, 16, 1) var skill_deadeye_pierce_count: int = 3
+## Domino: radius (m) around a fodder weakpoint kill in which other fodder are staggered.
+@export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
+## Domino: stagger time (s) given to those fodder.
+@export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
