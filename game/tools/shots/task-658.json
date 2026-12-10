@@ -1,0 +1,13 @@
+{
+  "scene": "res://systems/bad_ideas/dev/bad_ideas_dev.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "shots": [
+    { "name": "task-658-all-off", "position": [0, 2.2, 4.5], "look_at": [0, 1, -2], "settle_frames": 30 },
+    { "name": "task-658-ink-only", "position": [0, 2.2, 4.5], "look_at": [0, 1, -2], "settle_frames": 30 },
+    { "name": "task-658-red-ink", "position": [0, 2.2, 4.5], "look_at": [0, 1, -2], "settle_frames": 30 },
+    { "name": "task-658-pinata-dead", "position": [0, 2.2, 4.5], "look_at": [0, 1, -2], "settle_frames": 30 }
+  ]
+}

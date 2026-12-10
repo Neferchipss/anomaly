@@ -1,0 +1,16 @@
+{
+  "scene": "res://art/props/signs/proof/signs_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    {"name": "task-659-signs-01-03", "position": [3, 1.5, 5], "look_at": [3, 1.1, 0], "fov": 60},
+    {"name": "task-659-signs-04-06", "position": [12, 1.5, 5], "look_at": [12, 1.1, 0], "fov": 60},
+    {"name": "task-659-signs-07-09", "position": [21, 1.5, 5], "look_at": [21, 1.1, 0], "fov": 60},
+    {"name": "task-659-signs-10-12", "position": [30, 1.5, 5], "look_at": [30, 1.1, 0], "fov": 60},
+    {"name": "task-659-tableaus-a", "position": [4.75, 2.0, -3], "look_at": [4.75, 0.9, -9], "fov": 60},
+    {"name": "task-659-tableaus-b", "position": [15.75, 2.0, -3], "look_at": [15.75, 0.9, -9], "fov": 60}
+  ]
+}

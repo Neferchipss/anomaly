@@ -1,0 +1,145 @@
+class_name BossPips
+extends Control
+## Final-boss progress (D-004): no health bar, just three phase pips and, under the current
+## pip, one dot per weakpoint still alive in that phase. Hidden until `boss_started`.
+## Hears only the `boss_*` events (contract `boss`, #5). The `on_*` handlers are public so a
+## test can drive a whole fight by hand, and the signals are connected only when the bus has
+## them, so the HUD still loads before the boss controller task adds them.
+
+const COL_INK := Color("141012")
+const COL_FILL := Color("c1ac91")
+const COL_HIGHLIGHT := Color("f4ecdf")
+const COL_EMPTY := Color("281819")
+const COL_BORDER := Color("b82659")
+const PHASES := 3
+const SKEW := 0.18
+const PIP_SIZE := Vector2(64.0, 18.0)
+const PIP_GAP := 14.0
+const DOT_RADIUS := 6.0
+const DOT_GAP := 9.0
+const DOT_ROW_TOP := 30.0
+const FADE_SECONDS := 0.6
+
+var _per_phase: Array[int] = []
+var _current: int = 0 ## 1..3 while fighting, 4 once defeated, 0 before the fight
+var _alive: int = 0
+var _tween: Tween
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+	_connect_if_present(&"boss_started", on_boss_started)
+	_connect_if_present(&"boss_phase_changed", on_boss_phase_changed)
+	_connect_if_present(&"boss_weakpoint_destroyed", on_boss_weakpoint_destroyed)
+	_connect_if_present(&"boss_defeated", on_boss_defeated)
+
+
+func _connect_if_present(signal_name: StringName, handler: Callable) -> void:
+	if Events.has_signal(signal_name):
+		Events.connect(signal_name, handler)
+
+
+func on_boss_started(weakpoints_per_phase: Array) -> void:
+	_per_phase.clear()
+	for n: Variant in weakpoints_per_phase:
+		_per_phase.append(int(n))
+	if _tween:
+		_tween.kill()
+	modulate.a = 1.0
+	_current = 1
+	_alive = _count_for(1)
+	visible = true
+	queue_redraw()
+
+
+func on_boss_phase_changed(phase: int) -> void:
+	if _current == 0:
+		return
+	_current = clampi(phase, 1, PHASES + 1)
+	_alive = _count_for(_current)
+	queue_redraw()
+
+
+func on_boss_weakpoint_destroyed(_part_id: StringName, remaining_in_phase: int) -> void:
+	if _current == 0:
+		return
+	_alive = clampi(remaining_in_phase, 0, _count_for(_current))
+	queue_redraw()
+
+
+func on_boss_defeated() -> void:
+	if _current == 0:
+		return
+	_current = PHASES + 1
+	_alive = 0
+	queue_redraw()
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(self, "modulate:a", 0.0, FADE_SECONDS)
+	_tween.tween_callback(func() -> void: visible = false)
+
+
+func pip_count() -> int:
+	return PHASES
+
+
+## Pips already completed (filled).
+func filled_pips() -> int:
+	return clampi(_current - 1, 0, PHASES) if _current > 0 else 0
+
+
+## 1..3 for the highlighted pip, 0 when none.
+func current_pip() -> int:
+	return _current if _current >= 1 and _current <= PHASES else 0
+
+
+func dots_alive() -> int:
+	return _alive
+
+
+func dots_total() -> int:
+	return _count_for(_current)
+
+
+func _count_for(phase: int) -> int:
+	if phase < 1 or phase > _per_phase.size():
+		return 0
+	return _per_phase[phase - 1]
+
+
+func _pip_x(i: int) -> float:
+	var total: float = PIP_SIZE.x * PHASES + PIP_GAP * (PHASES - 1)
+	return (size.x - total) * 0.5 + float(i) * (PIP_SIZE.x + PIP_GAP)
+
+
+func _draw() -> void:
+	if _current == 0:
+		return
+	var lean: float = PIP_SIZE.y * SKEW
+	for i: int in range(PHASES):
+		var x: float = _pip_x(i)
+		var pts := PackedVector2Array([
+			Vector2(x + lean, 0.0), Vector2(x + PIP_SIZE.x, 0.0),
+			Vector2(x + PIP_SIZE.x - lean, PIP_SIZE.y), Vector2(x, PIP_SIZE.y),
+		])
+		var phase: int = i + 1
+		var done: bool = phase < _current
+		var is_current: bool = phase == _current
+		draw_colored_polygon(pts, COL_FILL if done else (COL_HIGHLIGHT if is_current else COL_EMPTY))
+		pts.append(pts[0])
+		draw_polyline(pts, COL_BORDER if is_current else COL_INK, 4.0 if is_current else 3.0)
+	if current_pip() == 0:
+		return
+	var n: int = _count_for(_current)
+	var cx: float = _pip_x(_current - 1) + PIP_SIZE.x * 0.5
+	var row_w: float = float(n) * DOT_RADIUS * 2.0 + float(maxi(n - 1, 0)) * DOT_GAP
+	for d: int in range(n):
+		var c := Vector2(cx - row_w * 0.5 + DOT_RADIUS + float(d) * (DOT_RADIUS * 2.0 + DOT_GAP), DOT_ROW_TOP)
+		if d < _alive:
+			draw_circle(c, DOT_RADIUS, COL_HIGHLIGHT)
+			draw_arc(c, DOT_RADIUS, 0.0, TAU, 20, COL_INK, 2.5)
+		else:
+			draw_circle(c, DOT_RADIUS - 1.5, COL_EMPTY)
+			draw_arc(c, DOT_RADIUS - 1.5, 0.0, TAU, 20, COL_INK, 2.0)

@@ -1,0 +1,248 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_wood.tres" id="m1"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_wood_dark.tres" id="m2"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_cloth.tres" id="m3"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_paint_light.tres" id="m4"]
+
+[sub_resource type="BoxMesh" id="s0"]
+material = ExtResource("m1")
+size = Vector3(2.600, 0.080, 1.000)
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("m2")
+size = Vector3(0.100, 0.740, 0.800)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("m2")
+size = Vector3(0.100, 0.740, 0.800)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("m3")
+size = Vector3(0.900, 0.020, 1.020)
+
+[sub_resource type="CylinderMesh" id="s4"]
+material = ExtResource("m4")
+top_radius = 0.100
+bottom_radius = 0.100
+height = 0.020
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s5"]
+material = ExtResource("m4")
+top_radius = 0.100
+bottom_radius = 0.100
+height = 0.020
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s6"]
+material = ExtResource("m4")
+top_radius = 0.100
+bottom_radius = 0.100
+height = 0.020
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s7"]
+material = ExtResource("m4")
+top_radius = 0.100
+bottom_radius = 0.100
+height = 0.020
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s8"]
+material = ExtResource("m4")
+top_radius = 0.100
+bottom_radius = 0.100
+height = 0.020
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s9"]
+material = ExtResource("m4")
+top_radius = 0.100
+bottom_radius = 0.100
+height = 0.020
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.050, 0.400)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.450, 0.040)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.450, 0.300)
+
+[sub_resource type="BoxMesh" id="s13"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.050, 0.400)
+
+[sub_resource type="BoxMesh" id="s14"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.450, 0.040)
+
+[sub_resource type="BoxMesh" id="s15"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.450, 0.300)
+
+[sub_resource type="BoxMesh" id="s16"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.050, 0.400)
+
+[sub_resource type="BoxMesh" id="s17"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.450, 0.040)
+
+[sub_resource type="BoxMesh" id="s18"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.450, 0.300)
+
+[sub_resource type="BoxMesh" id="s19"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.050, 0.400)
+
+[sub_resource type="BoxMesh" id="s20"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.450, 0.040)
+
+[sub_resource type="BoxMesh" id="s21"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.450, 0.300)
+
+[sub_resource type="BoxMesh" id="s22"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.050, 0.400)
+
+[sub_resource type="BoxMesh" id="s23"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.450, 0.040)
+
+[sub_resource type="BoxMesh" id="s24"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.450, 0.300)
+
+[sub_resource type="BoxMesh" id="s25"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.050, 0.400)
+
+[sub_resource type="BoxMesh" id="s26"]
+material = ExtResource("m2")
+size = Vector3(0.400, 0.450, 0.040)
+
+[node name="DinnerTable" type="Node3D"]
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.780, 0.000)
+mesh = SubResource("s0")
+
+[node name="LegA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -1.100, 0.370, 0.000)
+mesh = SubResource("s1")
+
+[node name="LegB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 1.100, 0.370, 0.000)
+mesh = SubResource("s2")
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.100, 0.830, 0.000)
+mesh = SubResource("s3")
+
+[node name="Plate00" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.800, 0.840, -0.280)
+mesh = SubResource("s4")
+
+[node name="Plate01" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.800, 0.840, 0.280)
+mesh = SubResource("s5")
+
+[node name="Plate10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.840, -0.280)
+mesh = SubResource("s6")
+
+[node name="Plate11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.840, 0.280)
+mesh = SubResource("s7")
+
+[node name="Plate20" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.800, 0.840, -0.280)
+mesh = SubResource("s8")
+
+[node name="Plate21" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.800, 0.840, 0.280)
+mesh = SubResource("s9")
+
+[node name="ChairASeat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.800, 0.450, -0.750)
+mesh = SubResource("s10")
+
+[node name="ChairABack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.800, 0.700, -0.950)
+mesh = SubResource("s11")
+
+[node name="ChairALegs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.800, 0.220, -0.750)
+mesh = SubResource("s12")
+
+[node name="ChairBSeat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.450, -0.750)
+mesh = SubResource("s13")
+
+[node name="ChairBBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.700, -0.950)
+mesh = SubResource("s14")
+
+[node name="ChairBLegs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.220, -0.750)
+mesh = SubResource("s15")
+
+[node name="ChairCSeat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.800, 0.450, -0.750)
+mesh = SubResource("s16")
+
+[node name="ChairCBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.800, 0.700, -0.950)
+mesh = SubResource("s17")
+
+[node name="ChairCLegs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.800, 0.220, -0.750)
+mesh = SubResource("s18")
+
+[node name="ChairDSeat" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, -1.0000, -0.800, 0.450, 0.750)
+mesh = SubResource("s19")
+
+[node name="ChairDBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, -1.0000, -0.800, 0.700, 0.950)
+mesh = SubResource("s20")
+
+[node name="ChairDLegs" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, -1.0000, -0.800, 0.220, 0.750)
+mesh = SubResource("s21")
+
+[node name="ChairESeat" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, -1.0000, 0.800, 0.450, 0.750)
+mesh = SubResource("s22")
+
+[node name="ChairEBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, -1.0000, 0.800, 0.700, 0.950)
+mesh = SubResource("s23")
+
+[node name="ChairELegs" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, -1.0000, 0.800, 0.220, 0.750)
+mesh = SubResource("s24")
+
+[node name="ChairKnockedSeat" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, -0.0000, 0.3420, 0.9397, 0.0000, 0.9397, -0.3420, 0.000, 0.220, 1.000)
+mesh = SubResource("s25")
+
+[node name="ChairKnockedBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, -0.0000, 0.9962, 0.0872, 0.0000, 0.0872, -0.9962, 0.000, 0.080, 1.350)
+mesh = SubResource("s26")

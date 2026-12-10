@@ -33,6 +33,10 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Death screen (restart arena / main menu) | `game/ui/death/death_screen.tscn` | Instance in a level (`PROCESS_MODE_ALWAYS`, layer 25, group `&"death_screen"`). Opens on `Events.player_died` (pauses tree + releases mouse), emits `Events.restart_requested` on Restart arena, closes on `Events.player_respawned`, or unpauses + keeps mouse visible and loads `main_menu.tscn` |
 | Death screen proof scene | `game/ui/death/proof/death_proof.tscn` | Test arena + 0-HP HUD + `DeathScreen` opened via deferred `Events.player_died` |
 | Level clear card | `game/ui/level_clear/level_clear_screen.tscn` | Instance in a level next to the death screen (layer 24). Opens on `Events.level_completed`, pauses, frees the mouse; skipped while the death screen is open. Level names and next-level scenes are `const` maps in the script. Proof: `level_clear/proof/` |
+| Upgrades screen (D-005 skill tree) | `game/ui/skills/upgrades_screen.tscn` | Child of `PauseMenu` (layer 21); `open()` / `close()` / `closed`. Reads only `SkillTree` + `Skills`; set `skills` before adding to use a private save (tests, `skills/proof/`) |
+
+| Story captions | `game/ui/story/story_captions.tscn` | Instanced by `hud.tscn`. After load it scans for nodes with meta `story_beat`; within 7 m of the camera the beat's caption fades in bottom-centre (4 s, 0.3 s fades, queues, once per run). Text is `story_lines.tres` (`lines`: marker node name -> text, NEFER edits it), falling back to the marker's meta. Option `story_captions` (Gameplay). Proof: `story/proof/` |
+| Speedrun timer | `game/ui/hud/speedrun_timer.tscn` | Child of `hud.tscn` (`%SpeedrunTimer`, group `speedrun_timer`). Off by default (`Settings` key `speedrun_timer_enabled`, Options > Gameplay). Counts from HUD ready, stops on `level_completed` and adopts its `time_sec` (same value as the card). `arena_cleared` records splits `A1`, `A2`... and shows one for 2 s. Proof: `hud/proof/speedrun_proof.tscn`. In a proof driver, swap `Settings._shared` in `_init`, not `_ready` (children are ready first) |
 
 ## Planned structure
 | Thing | Where |
@@ -57,6 +61,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 
 ## Gotchas
 - `test_main_menu.gd` pins the main column's up/down order (Play, Dev arenas, Options, Quit), and the PR guard rejects edits to existing tests: a new main button goes beside one of them (as Level select does), unless the task has `guard:ok`.
+- Headless d-pad tests: `get_tree().root.push_input()` an `InputEventAction` for `ui_*` to move focus synchronously (`Input.parse_input_event` waits a frame).
 - `agent-tools capture` reads `game/tools/shots/task-<n>.json` (allowed by the PR guard so the proof capture spec stays reproducible).
 - `screenshot_rig.gd` captures in `_physics_process`; for `spawn_scene` UI/`CanvasLayer` shots, use `settle_frames >= 4` (2 frames can grab the previous shot's Vulkan framebuffer).
 - The project has no stretch mode: a HUD or overlay must scale itself from 1280×720 (see `_fit_to_viewport` in `hud.gd` and `crosshair.gd`).
@@ -71,3 +76,6 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - The bus has no "current state" query: whoever emits ammo and mode must emit once **after** the HUD is in the tree (the weapon, e.g. with `call_deferred`), or the panel shows `--`.
 - `project.godot` stores keyboard bindings in `InputEventKey.physical_keycode` (`keycode == 0`), so `ev.as_text()` returns `"Q (Physical)"`; use `InputGlyphs.get_action_label()` (falls back to `physical_keycode` when headless `DisplayServer` returns `KEY_NONE`).
 - Full-screen pause/death overlays that save/restore `Input.mouse_mode` in `_exit_tree()` must clear their saved-mode flag before `change_scene_to_file(main_menu)` so tearing down the old level does not revert the cursor to `MOUSE_MODE_CAPTURED`; mark open-animation tweens `Tween.TWEEN_PAUSE_PROCESS` so they animate while `SceneTree.paused == true`.
+- At game start only the `Master` audio bus exists (`project.godot` sets no bus layout). Anything in UI that sets `Music`/`SFX`/`UI` bus state must call `AudioBuses.ensure_loaded()` first, as `Settings.load_and_apply()` does, or it is silently skipped.
+- `Settings.TUNE_FIELDS` values are in Tune units; a menu value in other units needs a `TUNE_SCALES` entry (`impact_feel` 100 = 1.0).
+- The "Camera shake and hit-stop" slider only reaches code that reads `Tune.data.impact_feel_intensity`. As of #612, `Hurtbox.hit_stop` (weakpoint, parry) does not, and no level instances `vfx/impact_feel/camera_feel.tscn`.

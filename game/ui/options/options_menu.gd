@@ -16,7 +16,7 @@ const TAN := Color("d2bb8d")
 const CRIMSON := Color("b8265a")
 const CRIMSON_HI := Color("d83a71")
 
-const TABS: Array[String] = ["CONTROLS", "BINDINGS", "GAMEPLAY", "VIDEO"]
+const TABS: Array[String] = ["CONTROLS", "BINDINGS", "GAMEPLAY", "VIDEO", "AUDIO"]
 ## Per tab: [key, label, kind, step]
 const ROWS: Dictionary = {
 	"CONTROLS": [
@@ -33,9 +33,18 @@ const ROWS: Dictionary = {
 		[&"gore", "GORE", "toggle"],
 		[&"damage_numbers", "DAMAGE NUMBERS", "toggle"],
 		[&"damage_number_size", "DAMAGE NUMBER SIZE", "toggle"],
+		[&"story_captions", "STORY CAPTIONS", "toggle"],
+		[&"speedrun_timer_enabled", "SPEEDRUN TIMER", "toggle"],
+		[&"impact_feel", "CAMERA SHAKE AND HIT-STOP", "slider", 5.0],
 	],
 	"VIDEO": [
 		[&"fov", "FIELD OF VIEW", "slider", 1.0],
+	],
+	"AUDIO": [
+		[&"master_volume", "MASTER", "slider", 1],
+		[&"music_volume", "MUSIC", "slider", 1],
+		[&"sfx_volume", "SOUND EFFECTS", "slider", 1],
+		[&"ui_volume", "INTERFACE", "slider", 1],
 	],
 }
 const TEXTS: Dictionary = {"linear": "LINEAR", "exponential": "EXPONENTIAL", "s": "S", "m": "M", "l": "L"}
@@ -241,7 +250,8 @@ func _slider_text(key: StringName, value: float) -> String:
 		&"mouse_sensitivity": return "%.2f" % value
 		&"stick_look_speed": return "%d°/s" % roundi(value)
 		&"fov": return "%d°" % roundi(value)
-		&"aim_assist": return "%d%%" % roundi(value)
+		&"aim_assist", &"impact_feel", &"master_volume", &"music_volume", &"sfx_volume", &"ui_volume":
+			return "%d%%" % roundi(value)
 	return "%d%%" % roundi(value * 100.0)
 
 

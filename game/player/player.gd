@@ -14,7 +14,12 @@ var input_enabled: bool = true
 ## Mouse and stick look still work.
 var motion_locked: bool = false
 
+## Contract `player-airborne`: cleared on landing; for once-per-jump/grapple effects.
+var air_actions_used: Dictionary = {}
+
 var _launch_airborne: bool = false
+var _cause: StringName = &"ground"
+var _air_time_s: float = 0.0
 var _ground_excess_rate: float = 0.0
 ## Feet height at the last physics tick on a floor; NAN until first known. Falling `player_fall_death_depth_m` below it kills.
 var _last_floor_y: float = NAN
@@ -27,7 +32,47 @@ func _ready() -> void:
 	_camera.position.y = Tune.data.player_eye_height_m
 	_camera.fov = Tune.data.player_fov_deg
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Events.grapple_started.connect(_on_grapple_started)
+	Events.player_respawned.connect(_clear_air)
 	Events.player_respawned.connect(func() -> void: _last_floor_y = global_position.y)
+
+
+func _on_grapple_started(_point: Node3D) -> void:
+	_begin_air(&"grapple")
+
+
+func _clear_air() -> void:
+	_cause = &"ground"
+	_air_time_s = 0.0
+	air_actions_used.clear()
+
+
+func _begin_air(cause: StringName) -> void:
+	if _cause == &"ground":
+		_air_time_s = 0.0
+		_cause = cause
+	elif cause != &"other":
+		_cause = cause  # a later jump/grapple/blast re-labels the flight; a plain fall or dash doesn't
+
+
+## Contract `player-airborne`: `&"ground"`, `&"jump"`, `&"grapple"`, `&"blast"` or `&"other"`.
+func airborne_cause() -> StringName:
+	return _cause
+
+
+func _track_air(delta: float, left_ground_now: bool) -> void:
+	if _cause != &"ground":
+		_air_time_s += delta
+	if left_ground_now:
+		return
+	if is_on_floor():
+		if _cause != &"ground":
+			var landed_cause: StringName = _cause
+			var air_time: float = _air_time_s
+			_clear_air()
+			Events.player_landed.emit(landed_cause, global_position, air_time)
+	elif _cause == &"ground":
+		_begin_air(&"other")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -45,10 +90,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if motion_locked:
 		_ground_excess_rate = 0.0
+		if _cause != &"ground":
+			_air_time_s += delta
 		return
 
 	var tune := Tune.data
 	var launched_up: bool = _launch_airborne
+	var left_ground_now: bool = launched_up
 	_launch_airborne = false
 	var grounded: bool = is_on_floor() and not launched_up
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back") \
@@ -70,6 +118,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = sqrt(2.0 * tune.player_gravity_mps2 * tune.player_jump_height_m)
 		grounded = false
 		_ground_excess_rate = 0.0
+		_begin_air(&"jump")
+		left_ground_now = true
 
 	# half the gravity before moving and half after, so the apex matches jump/launch physics at any tick rate
 	var half_fall: float = 0.0 if grounded else tune.player_gravity_mps2 * delta * 0.5
@@ -82,6 +132,7 @@ func _physics_process(delta: float) -> void:
 		floor_snap_length = saved_snap
 	if not is_on_floor() and not is_on_ceiling():
 		velocity.y -= half_fall
+	_track_air(delta, left_ground_now)
 	_check_fall_death()
 
 
@@ -98,9 +149,12 @@ func _check_fall_death() -> void:
 
 
 ## Contract `player-motion`: sets player velocity directly; pointing upward lifts off the floor this frame.
-func launch(launch_velocity: Vector3) -> void:
+## `cause` (contract `player-airborne`): `&"grapple"`, `&"blast"` or the default `&"other"`.
+func launch(launch_velocity: Vector3, cause: StringName = &"other") -> void:
 	velocity = launch_velocity
 	_launch_airborne = launch_velocity.y > 0.0
+	if _launch_airborne or not is_on_floor() or cause != &"other":
+		_begin_air(cause)
 	_ground_excess_rate = 0.0
 
 

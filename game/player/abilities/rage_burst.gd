@@ -46,7 +46,9 @@ func try_burst() -> bool:
 		return false
 	used = true
 	var centre: Vector3 = _player.global_position + Vector3.UP * CENTRE_M
-	var radius: float = Tune.data.rage_burst_radius_m
+	var aftershock: bool = Skills.owns(&"aftershock")
+	var radius: float = Tune.data.skill_aftershock_burst_radius_m if aftershock \
+			else Tune.data.rage_burst_radius_m
 	_destroy_projectiles(centre, radius)
 	for target: Node in _targets(centre, radius):
 		_hit(target as Node3D, centre)
@@ -54,8 +56,18 @@ func try_burst() -> bool:
 	Events.explosion.emit(centre, radius, Tune.data.rage_burst_knockback_mps, _player)
 	_show_ring(centre, radius)
 	burst.emit(centre, radius)
-	Events.rage_burst.emit(centre, radius)
+	_announce(centre, radius, aftershock)
 	return true
+
+
+## Emits `Events.rage_burst`. D-005 Aftershock also keeps Herald cables snapped longer: the Herald
+## reads `herald_burst_snap_s` while handling the signal, so the longer time is there only for the emit.
+func _announce(centre: Vector3, radius: float, aftershock: bool) -> void:
+	var usual_snap_s: float = Tune.data.herald_burst_snap_s
+	if aftershock:
+		Tune.data.herald_burst_snap_s = Tune.data.skill_aftershock_cable_snap_s
+	Events.rage_burst.emit(centre, radius)
+	Tune.data.herald_burst_snap_s = usual_snap_s
 
 
 ## Everything hurtable with a collider inside the sphere, once each.

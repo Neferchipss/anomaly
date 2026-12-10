@@ -232,7 +232,16 @@ Two layers:
    - **Balance guard:** no node raises damage per hit; no node may change a kill time by more than `BALANCE.md`'s 25% (largest: Hawk ~+19%, Second Round 250 ≈ 21% of a Brute); D-002's "no Rage gain or extension while active" is untouched; Domino and Comet are fodder-only, under 1 s; run speed, air control, parry window and health are never in the tree. If one fork side is picked in over 75% of runs, tune its numbers.
    - **Cut order if needed:** Hawk and Domino (their forks become single capstones), then the feats (their points move to D-006), then the harder-difficulty points. If playtests show swapping every arena, limit respec to the end-of-level screen.
 
-3. **A fun layer** (NEFER: like the LEGO Batman games but grim, not goofy) _(council: D-006, `design/decisions/D-006-fun-layer/`)_: smashable props that pay out, collectibles from the dead world, secrets reachable with later tools, unlockable grim modifiers. It feeds the skill tree's points; it lives mostly between arenas so fights keep their pace.
+3. **A fun layer** (NEFER: like the LEGO Batman games but grim, not goofy; **decided by council D-006**, proposal C "the Ledger", [result](decisions/D-006-fun-layer/result.md), [proposal C](decisions/D-006-fun-layer/proposals/C.md) for full rationale; quorum degraded (Claude voters only), pending NEFER ok). It lives mostly between arenas so fights keep their pace.
+   - **The Ledger, per level:** **Salvage** (12 marked props that break, wearing a bone-white ink rivet decal; a tally, never a currency), **Remnants** (5 belongings of the dead, 25 in all, one-line captions by NEFER), **Secrets** (2: one open on the first run, often behind an amber-weakpoint padlock; one gated by a later tool, seen shut on the first run).
+   - **Points:** finishing any **one** Mark (Salvage 10/12, Remnants 3/5, or the open Secret) pays that level's **1 skill point** (D-005's fun-layer point; 5 in all). Only the first Mark pays.
+   - **Smashing:** only marked props and arena cover crates break (crates after 2 hits or a blast; ammo drop, max 2 per arena). Drops auto-collect within 3 m. Debris is planks, bone chips, ink flecks; a comic word flashes 0.3 s.
+   - **Revisits:** any finished level replays from level select with current tools; arenas never get easier; no backtracking inside a level.
+   - **Bad Ideas** (modifiers from Contraband in Tool Secrets, completed levels only): **Looks** (Ink Only, Red Ink Everywhere, Pinata Dead) disable nothing; **Mercy** (Hot Volley, Spare Parts) make the run "Borrowed Time" (no points, Marks or badges); **Spite** (Dead Weight, Paper Skin) count normally and earn a badge.
+   - **Dark humour:** dry signs, aftermath tableaus in connectors, dormant-only enemy gags; never in a combat sight line, at most 8 words, no reserved colours. UI one-liners need NEFER's approval.
+   - **Tracking:** level card `Salvage 7/12 · Remnants 3/5 · Secrets 1/2 · Contraband · ● Point`, a Ledger page with silhouette hints, a results line under 5 s.
+   - **Ship first (M3, L1):** Breakable + marked props + cover crates, Salvage tally, L1 open Secret, Ledger autoload, one-line level card. M4: Remnants, point award, grapple Secrets, Looks. M5–6: satchel Secrets, Mercy, Spite, the Dump (could-have).
+   - **Cut order:** the Dump, then Mercy and Spite (keep Looks), then the Remnant diorama, then Remnants down to 3 per level.
 
 Story beats: _(NEFER)_.
 

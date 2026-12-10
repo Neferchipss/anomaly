@@ -1,0 +1,12 @@
+{
+  "scene": "res://player/skills/dev/deadeye_domino_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 10,
+  "shots": [
+    { "name": "task-530-1-deadeye-armed", "position": [3.2, 2.2, 3.0], "look_at": [-0.5, 1.2, -9.0], "fov": 62, "settle_frames": 250 },
+    { "name": "task-530-2-deadeye-pierce", "position": [3.2, 2.2, 3.0], "look_at": [-0.5, 1.2, -9.0], "fov": 62, "settle_frames": 230 },
+    { "name": "task-530-3-domino-ripple", "position": [5.0, 3.0, -1.0], "look_at": [-4.5, 0.8, -9.5], "fov": 62, "settle_frames": 300 }
+  ]
+}
