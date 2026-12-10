@@ -1,0 +1,101 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_brute.tres" id="m1"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_husk.tres" id="m2"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_metal.tres" id="m3"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_ink.tres" id="m4"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_tin.tres" id="m5"]
+
+[sub_resource type="BoxMesh" id="s0"]
+material = ExtResource("m1")
+size = Vector3(1.800, 1.000, 2.400)
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("m2")
+size = Vector3(1.400, 0.700, 1.200)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("m1")
+size = Vector3(0.300, 0.400, 0.300)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("m1")
+size = Vector3(0.300, 0.400, 0.300)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("m1")
+size = Vector3(0.300, 0.400, 0.300)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("m1")
+size = Vector3(0.300, 0.400, 0.300)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("m3")
+size = Vector3(0.900, 0.700, 0.080)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("m4")
+size = Vector3(0.700, 0.500, 0.020)
+
+[sub_resource type="CylinderMesh" id="s8"]
+material = ExtResource("m3")
+top_radius = 0.150
+bottom_radius = 0.150
+height = 1.100
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="s9"]
+material = ExtResource("m5")
+size = Vector3(0.800, 0.040, 0.500)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("m3")
+size = Vector3(0.600, 0.120, 0.120)
+
+[node name="BruteOven" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.900, 0.000)
+mesh = SubResource("s0")
+
+[node name="Hump" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 1.700, -0.400)
+mesh = SubResource("s1")
+
+[node name="Leg0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.700, 0.200, -0.950)
+mesh = SubResource("s2")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.700, 0.200, -0.950)
+mesh = SubResource("s3")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.700, 0.200, 0.950)
+mesh = SubResource("s4")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.700, 0.200, 0.950)
+mesh = SubResource("s5")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.900, 1.230)
+mesh = SubResource("s6")
+
+[node name="Opening" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.900, 1.275)
+mesh = SubResource("s7")
+
+[node name="Chimney" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.350, 2.500, -0.600)
+mesh = SubResource("s8")
+
+[node name="Rack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.150, 1.500)
+mesh = SubResource("s9")
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, 0.3420, 0.0000, -0.3420, 0.9397, 0.0000, 0.0000, -0.0000, 1.0000, -1.000, 1.100, 0.400)
+mesh = SubResource("s10")
