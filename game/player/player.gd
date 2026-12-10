@@ -78,7 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# screen_relative: unscaled pixels, so sensitivity doesn't change with the window size
 		var motion: Vector2 = (event as InputEventMouseMotion).screen_relative
-		look(Vector2(motion.x, -motion.y) * Tune.data.player_mouse_sensitivity_deg)
+		mouse_look(motion)
 	elif event is InputEventMouseButton and event.is_pressed():
 		# web builds only capture on a click
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -157,6 +157,12 @@ func add_satchels(amount: int) -> int:
 
 
 ## Turns by `degrees` (x: right, y: up). Yaw turns the body, pitch only the camera.
+## Mouse motion in pixels turns the view; Invert Y flips the pitch.
+func mouse_look(motion: Vector2) -> void:
+	var pitch: float = motion.y if Tune.data.look_invert_y else -motion.y
+	look(Vector2(motion.x, pitch) * Tune.data.player_mouse_sensitivity_deg)
+
+
 func look(degrees: Vector2) -> void:
 	rotation.y = wrapf(rotation.y - deg_to_rad(degrees.x), -PI, PI)
 	var limit: float = deg_to_rad(Tune.data.player_pitch_limit_deg)
