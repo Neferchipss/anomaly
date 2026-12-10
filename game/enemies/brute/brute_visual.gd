@@ -30,6 +30,7 @@ var _barrels_pivot: Node3D
 var _drum_group: Node3D
 var _stump_group: Node3D
 var _heat_light: OmniLight3D
+const INK_DUST := Color(0.08, 0.063, 0.071)
 var _tracer: Node3D
 var _sparks: CPUParticles3D
 var _mat_barrel: StandardMaterial3D
@@ -43,6 +44,8 @@ var _tank_blast: CPUParticles3D
 var _tank_light: OmniLight3D
 var _tank_detonated: bool = false
 var _tank_flash_left: float = 0.0
+var _streak: MeshInstance3D
+var _streak_mat: StandardMaterial3D
 var _ring_group: Node3D
 var _ring_edge: MeshInstance3D
 var _ring_disk: MeshInstance3D
@@ -171,6 +174,42 @@ func set_charge_windup(progress: float) -> void:
 	_scrape = sin(progress * 48.0) * 0.5 * clampf(progress * 3.0, 0.0, 1.0)
 
 
+## Thin ink-dust quad on the floor along the charge line (wind-up only). Created on demand and
+## freed when `active` goes false. `progress` 0..1 fades it in.
+func set_charge_streak(active: bool, length_m: float, progress: float) -> void:
+	if not active:
+		if _streak != null:
+			_streak.queue_free()
+			_streak = null
+			_streak_mat = null
+		return
+	if _streak == null:
+		_streak_mat = StandardMaterial3D.new()
+		_streak_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_streak_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_streak_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_streak_mat.albedo_color = Color(INK_DUST.r, INK_DUST.g, INK_DUST.b, 0.0)
+		var quad := QuadMesh.new()
+		quad.orientation = PlaneMesh.FACE_Y
+		quad.size = Vector2(1.6, maxf(length_m, 1.0))
+		quad.material = _streak_mat
+		_streak = MeshInstance3D.new()
+		_streak.name = "ChargeStreak"
+		_streak.mesh = quad
+		_streak.top_level = true
+		_streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_streak)
+	# Lay it flat on the floor under the Brute, running along its facing (unaffected by the head-drop pitch).
+	var fwd := Vector3(-global_basis.z.x, 0.0, -global_basis.z.z)
+	if fwd.length_squared() < 0.0001:
+		fwd = Vector3.FORWARD
+	fwd = fwd.normalized()
+	var origin: Vector3 = global_position
+	_streak.global_transform = Transform3D(Basis(Vector3.UP, atan2(-fwd.x, -fwd.z)),
+			Vector3(origin.x, 0.05, origin.z) + fwd * (length_m * 0.5))
+	_streak_mat.albedo_color.a = 0.3 + 0.45 * clampf(progress, 0.0, 1.0)
+
+
 ## Running flat out, head low.
 func set_charging(active: bool) -> void:
 	_pose_pitch = -0.12 if active else 0.0
@@ -179,6 +218,7 @@ func set_charging(active: bool) -> void:
 
 ## Back to the neutral stance (after a charge, backhand or stomp).
 func clear_attack_pose() -> void:
+	set_charge_streak(false, 0.0, 0.0)
 	_pose_pitch = 0.0
 	_scrape = 0.0
 	_slam_left = 0.0

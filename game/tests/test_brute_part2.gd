@@ -1,6 +1,6 @@
 extends RefCounted
 ## Headless tests for the Brute, part 2 (Task #395): no Charge before the drum breaks, a Charge into
-## a wall stuns for 2 s (a miss ends after ~15 m), the backhand is parryable and the stomp is not,
+## a wall stuns for 2 s (a miss ends after ~26 m), the backhand is parryable and the stomp is not,
 ## the rear tank detonates at ~300 weakpoint damage for ~25% HP and a 3 s stagger, and the gatling
 ## sweep is blocked by a pier or wall between the muzzle and the player.
 
@@ -64,8 +64,8 @@ func test_charge_into_wall_stuns_for_2s() -> void:
 	while ended.is_empty() and guard < 60 * 6:
 		await _physics_frames(1)
 		guard += 1
-	if absf(windup[0] - 0.6) > 0.05:
-		fail("charge wind-up should be ~0.6 s, got %s" % windup[0])
+	if absf(windup[0] - 0.8) > 0.05:
+		fail("charge wind-up should be ~0.8 s, got %s" % windup[0])
 	if ended.is_empty():
 		fail("the charge never ended")
 		_cleanup(root)
@@ -83,7 +83,7 @@ func test_charge_into_wall_stuns_for_2s() -> void:
 	_cleanup(root)
 
 
-func test_charge_that_misses_ends_after_about_15m() -> void:
+func test_charge_that_misses_ends_after_about_26m() -> void:
 	var root := _make_arena_root()
 	var target := _add_target(root, Vector3(0.0, 0.0, -12.0))
 	var brute: Node3D = BruteScene.instantiate()
@@ -108,10 +108,10 @@ func test_charge_that_misses_ends_after_about_15m() -> void:
 		if bool(ended[0][0]):
 			fail("a charge across an empty arena should not report a wall hit")
 		var d: float = float(ended[0][1])
-		if d < 14.0 or d > 16.5:
-			fail("a miss should end after ~15 m, ran %s" % d)
-		if bool(brute.call(&"is_staggered")):
-			fail("a charge that hits nothing must not stun the Brute")
+		if d < 25.0 or d > 27.5:
+			fail("a miss should end after ~26 m, ran %s" % d)
+		if float(brute.call(&"get_stagger_remaining_s")) > 1.6:
+			fail("a charge that hits nothing must not stun the Brute (only the 1.5 s skid)")
 	_cleanup(root)
 
 
