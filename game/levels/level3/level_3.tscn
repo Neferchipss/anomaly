@@ -107,6 +107,7 @@ required_arena_ids = Array[StringName]([&"l3_a1_slanted_bazaar", &"l3_a2_overpas
 shape = SubResource("exit_shape")
 
 [node name="TraversalAmbience" parent="." instance=ExtResource("8_ambience")]
+bed = &"dead_street"
 
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 track_set = ExtResource("14_trackset")
