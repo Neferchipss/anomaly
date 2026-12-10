@@ -1,10 +1,10 @@
-"""Game-budget pass for the Brute (#848): opens the full-detail brute.blend (~21k tris, NOT saved back), decimates
-each rigid part to a per-part triangle budget so the visible model is <= 8,000 tris, and exports brute.glb.
-Pivots, names, parents, materials, UVs and the 2K texture set are untouched. The stump and the burst variants are
-already tiny and stay as they are.
+"""Game-budget pass for the Brute (#848): opens the full-detail art-src/enemies/brute/brute.blend (~21k tris, NOT saved
+back), decimates each rigid part to a per-part triangle budget so the visible model is <= 8,000 tris, and exports
+game/art/enemies/brute/brute.glb. Pivots, names, parents, materials, UVs and the 2K texture set are untouched. The
+stump and the burst variants are already tiny and stay as they are.
 
-Run:  node scripts/agent-tools.mjs blender  with .swarm/blender.json
-      { "file": "art-src/enemies/brute/brute.blend", "script": "art-src/enemies/brute/optimise_brute.py" }
+Run:  node scripts/agent-tools.mjs blender  with .swarm/blender.json (write it first, the tool reuses the last one)
+      { "file": "art-src/enemies/brute/brute.blend", "script": "game/enemies/brute/art_tools/optimise_brute.py" }
 """
 import os
 import sys
@@ -13,6 +13,7 @@ import traceback
 import bmesh
 import bpy
 
+# The repo root is found from the opened .blend (art-src/enemies/brute/brute.blend).
 HERE = os.path.dirname(os.path.abspath(bpy.data.filepath)) if bpy.data.filepath else os.getcwd()
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 GLB = os.path.join(ROOT, "game", "art", "enemies", "brute", "brute.glb")
