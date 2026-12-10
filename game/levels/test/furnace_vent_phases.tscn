@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/test/furnace_vent_loop.tscn" id="1_loop"]
+[ext_resource type="PackedScene" path="res://levels/props/furnace_vent.tscn" id="2_vent"]
+
+[node name="FurnaceVentPhases" instance=ExtResource("1_loop")]
+
+[node name="Vent" parent="." index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 0)
+hold_phase = true
+
+[node name="VentTell" parent="." index="4" instance=ExtResource("2_vent")]
+hold_phase = true
+start_phase = 1
+start_offset_s = 0.8
+
+[node name="VentActive" parent="." index="5" instance=ExtResource("2_vent")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+hold_phase = true
+start_phase = 2
+start_offset_s = 0.9
