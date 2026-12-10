@@ -1,0 +1,13 @@
+{
+  "scene": "res://vfx/boss/boss_feel_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 4,
+  "shots": [
+    { "name": "task-564-before", "position": [0.0, 7.0, 30.0], "look_at": [0.0, 4.0, 0.0], "fov": 68.0, "settle_frames": 10 },
+    { "name": "task-564-slowmo", "position": [0.0, 7.0, 30.0], "look_at": [0.0, 4.0, 0.0], "fov": 68.0, "input_hold": { "jump": 0.04 }, "settle_frames": 8 },
+    { "name": "task-564-after", "position": [0.0, 7.0, 30.0], "look_at": [0.0, 4.0, 0.0], "fov": 68.0, "settle_frames": 150 }
+  ]
+}

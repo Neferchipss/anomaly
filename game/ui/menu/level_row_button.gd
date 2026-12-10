@@ -10,6 +10,23 @@ const COL_BG_LOCKED := Color("1f1a1cf0")
 const COL_BORDER_LOCKED := Color("4a4245ff")
 const COL_MARK_LOCKED := Color("8d8488")
 
+## Ledger card text (UI labels, not story: reword here).
+const LABEL_SALVAGE := "Salvage"
+const LABEL_REMNANTS := "Remnants"
+const LABEL_SECRETS := "Secrets"
+const LABEL_CONTRABAND := "Contraband"
+const LABEL_POINT := "Point"
+const SEP := " · "
+const TICK := " ✓"
+const BOX_EMPTY := "▢"
+const BOX_FULL := "■"
+const PIP_LIT := "●"
+const PIP_OFF := "○"
+const LABEL_GLOBAL_REMNANTS := "Remnants"
+const LABEL_GLOBAL_CONTRABAND := "Contraband"
+## Contraband in the whole game: 5 Tool Secrets, the Dump, a 100% Ledger.
+const CONTRABAND_TOTAL := 7
+
 var level_id: StringName
 var state: State = State.LOCKED
 
@@ -48,6 +65,39 @@ func set_level_state(new_state: State, best_sec: float, previous: int) -> void:
 			configure(entry_title, "LOCKED", hint + ".", scene_path)
 			tooltip_text = hint
 	_apply_state()
+
+
+## The one-line level card from `Ledger.get_level()` data.
+## "Salvage 7/12 · Remnants 3/5 ✓ · Secrets 1/2 · Contraband ▢ · ● Point"
+static func format_card(data: Dictionary) -> String:
+	var marks: Dictionary = data.get("marks", {})
+	var parts: Array[String] = [
+		"%s %d/%d%s" % [LABEL_SALVAGE, int(data.get("salvage", 0)), int(data.get("salvage_total", 12)), TICK if marks.get("salvage", false) else ""],
+		"%s %d/%d%s" % [LABEL_REMNANTS, int(data.get("remnants", 0)), int(data.get("remnants_total", 5)), TICK if marks.get("remnants", false) else ""],
+		"%s %d/%d%s" % [LABEL_SECRETS, int(data.get("secrets", 0)), int(data.get("secrets_total", 2)), TICK if marks.get("secret", false) else ""],
+		"%s %s" % [LABEL_CONTRABAND, BOX_FULL if int(data.get("contraband", 0)) > 0 else BOX_EMPTY],
+		"%s %s" % [PIP_LIT if data.get("mark_done", false) else PIP_OFF, LABEL_POINT],
+	]
+	return SEP.join(parts)
+
+
+## "Remnants 8/25 · Contraband 2/7" summed over `Progress.LEVELS`; `ledger` needs `get_level()`.
+static func format_global(ledger: Object) -> String:
+	var remnants := 0
+	var contraband := 0
+	for id: StringName in Progress.LEVELS:
+		var d: Dictionary = ledger.get_level(id)
+		remnants += int(d.get("remnants", 0))
+		contraband += int(d.get("contraband", 0))
+	return "%s %d/%d%s%s %d/%d" % [LABEL_GLOBAL_REMNANTS, remnants, Progress.LEVELS.size() * 5, SEP, LABEL_GLOBAL_CONTRABAND, contraband, CONTRABAND_TOTAL]
+
+
+## Shows the card on open or finished rows (locked rows keep their unlock hint).
+func set_ledger(data: Dictionary) -> void:
+	if state == State.OPEN or state == State.FINISHED:
+		entry_description = format_card(data)
+		if _desc_label != null:
+			_desc_label.text = entry_description
 
 
 func is_locked() -> bool:

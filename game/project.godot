@@ -22,6 +22,7 @@ Tune="*res://autoload/tune.gd"
 Ledger="*res://autoload/ledger.gd"
 
 Skills="*res://autoload/skills.gd"
+BadIdeas="*res://systems/bad_ideas/bad_ideas.gd"
 
 [input]
 

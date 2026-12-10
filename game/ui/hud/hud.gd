@@ -9,6 +9,7 @@ const ScreenEdgeFxScript := preload("res://ui/hud/screen_edge_fx.gd")
 const SatchelCounterScript := preload("res://ui/hud/satchel_counter.gd")
 const GrapplePromptScript := preload("res://ui/hud/grapple_prompt.gd")
 const InputDeviceScript := preload("res://ui/hud/input_device.gd")
+const SkillPointPromptScript := preload("res://ui/skills/skill_point_prompt.gd")
 
 ## The layout is authored at this size and scaled to the window.
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -45,6 +46,7 @@ func _ready() -> void:
 	Events.satchels_changed.connect(_on_satchels_changed)
 	Events.grapple_target_changed.connect(_on_grapple_target_changed)
 	_input_device.changed.connect(_on_device_changed)
+	add_child(SkillPointPromptScript.new())
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 	_refresh()

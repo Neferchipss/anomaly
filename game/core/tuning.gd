@@ -959,6 +959,48 @@ extends Resource
 @export_range(10.0, 120.0, 1.0) var boss_second_arm_after_s: float = 50.0
 ## Gap between core attacks in Phase 2 (plasma) and Phase 3 (breath, cable lash) (s).
 @export_range(1.0, 15.0, 0.1) var boss_core_attack_gap_s: float = 5.0
+@export_group("Boss Core", "boss_core_")
+## Height of valve 0 above the plinth; valves 1 and 2 are valve_step higher.
+@export var boss_core_valve_y_m: float = 9.4
+## Height difference between valves (valves sit 9.4 to 11 m up).
+@export var boss_core_valve_step_m: float = 0.8
+## Valve ring radius on top of the core.
+@export var boss_core_valve_ring_radius_m: float = 1.5
+## Cyan core flash before the bolt leaves.
+@export var boss_core_plasma_tell_s: float = 0.9
+## Plasma bolt speed: slow and large.
+@export var boss_core_plasma_speed_mps: float = 9.0
+## Plasma orb radius.
+@export var boss_core_plasma_radius_m: float = 0.8
+## Plasma bolt damage when it lands.
+@export var boss_core_plasma_damage: float = 30.0
+## Parried bolt damage to a valve, before the x2.5 weakpoint multiplier.
+@export var boss_core_plasma_reflect_damage: float = 100.0
+## Iris snaps wide, roar and white glow, before the flame.
+@export var boss_core_breath_tell_s: float = 1.0
+## How long the flame cone burns.
+@export var boss_core_breath_flame_s: float = 1.2
+## Seconds between flame damage ticks.
+@export var boss_core_breath_tick_s: float = 0.2
+## Damage per flame tick to a being inside the cone.
+@export var boss_core_breath_tick_damage: float = 8.0
+## Flame cone length.
+@export var boss_core_breath_range_m: float = 26.0
+## Flame cone half angle.
+@export var boss_core_breath_half_angle_deg: float = 20.0
+## Distance from the core at which the dropped petals lie.
+@export var boss_core_petal_ring_radius_m: float = 9.0
+## How long the petals take to fall to the floor ring.
+@export var boss_core_petal_fall_s: float = 0.8
+## How fast the core rises or lowers to a new hang height.
+@export var boss_core_hang_speed_mps: float = 4.0
+## How fast the core turns its iris toward the player.
+@export var boss_core_turn_deg_s: float = 80.0
+## Height of the core's centre above the plinth.
+@export var boss_core_body_center_y_m: float = 6.0
+## Core shell radius.
+@export var boss_core_body_radius_m: float = 4.5
+
 @export_group("Herald Audio", "herald_audio_")
 ## Level (dB) of the stilt-hiss + feedback-hum presence loop (#474).
 @export_range(-40.0, 6.0, 0.5) var herald_audio_presence_db: float = -4.0
@@ -996,3 +1038,44 @@ extends Resource
 @export_range(-40.0, 0.0, 0.5) var player_footstep_land_soft_db: float = -22.0
 ## Landing level (dB) at the full fall speed.
 @export_range(-40.0, 6.0, 0.5) var player_footstep_land_hard_db: float = -6.0
+
+@export_group("Bad Ideas")
+## Red Ink Everywhere: extra red particles per enemy kill.
+@export_range(4, 200, 1) var bad_idea_red_ink_particles: int = 48
+## Red Ink Everywhere: extra red floor/wall decals per kill (ray-cast, skipped when nothing is hit).
+@export_range(0, 12, 1) var bad_idea_red_ink_decals: int = 6
+## Seconds the Looks effects (red ink decals, scrap chips) stay before they are freed.
+@export_range(0.5, 60.0, 0.5) var bad_idea_look_life_s: float = 8.0
+## Pinata Dead: scrap chips per enemy kill (visual only).
+@export_range(4, 200, 1) var bad_idea_pinata_chips: int = 40
+## Ink Only: grey value where paper turns to ink (higher = more black).
+@export_range(0.1, 0.9, 0.01) var bad_idea_ink_threshold: float = 0.46
+@export_group("Fun layer", "fun_layer_")
+## Distance (m) from the player inside which an unfound Remnant pulses (#653).
+@export_range(1.0, 30.0, 0.5) var fun_layer_remnant_pulse_range_m: float = 6.0
+## Remnant pulses per second.
+@export_range(0.1, 5.0, 0.1) var fun_layer_remnant_pulse_hz: float = 0.9
+## Extra size of a Remnant at the top of its pulse (fraction).
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_pulse_scale: float = 0.18
+## Strength of the bone-white glow at the top of the pulse.
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_pulse_glow: float = 0.18
+## How see-through an already found Remnant is (0 solid, 1 invisible).
+@export_range(0.0, 1.0, 0.01) var fun_layer_remnant_ghost_transparency: float = 0.82
+## Skill tree, Marksman forks (#530, D-005 proposal A §3).
+## Deadeye: pistol weakpoint hits in a row that load the piercing shot.
+@export_range(1, 10, 1) var skill_deadeye_streak_needed: int = 3
+## Deadeye: enemies the loaded shot pierces (at normal damage).
+@export_range(1, 16, 1) var skill_deadeye_pierce_count: int = 3
+## Domino: radius (m) around a fodder weakpoint kill in which other fodder are staggered.
+@export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
+## Domino: stagger time (s) given to those fodder.
+@export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
+## Skill tree, Skyline forks (#532, D-005 proposal A §3).
+## Comet: radius (m) around a grapple/blast landing in which fodder are knocked down.
+@export_range(0.5, 12.0, 0.1) var skill_comet_radius_m: float = 4.0
+## Comet: knockdown (stagger) time (s) given to that fodder. No damage.
+@export_range(0.1, 3.0, 0.05) var skill_comet_knockdown_s: float = 0.8
+## Comet: seconds before it can trigger again.
+@export_range(0.5, 30.0, 0.5) var skill_comet_cooldown_s: float = 4.0
+## Hawk: volley full-damage range (m) while airborne from a grapple or blast (normally `volley_falloff_start_m`).
+@export_range(0.0, 30.0, 0.5) var skill_hawk_volley_range_m: float = 9.5

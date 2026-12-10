@@ -35,6 +35,7 @@ func _ready() -> void:
 	Events.arena_cleared.connect(_on_arena_cleared)
 	Events.level_completed.connect(_on_level_completed)
 	Events.restart_requested.connect(_on_restart_requested)
+	Events.ledger_first_mark.connect(_on_ledger_first_mark)
 
 
 func owns(id: StringName) -> bool:
@@ -217,6 +218,11 @@ func _on_level_completed(level_id: StringName, _time_sec: float) -> void:
 	if digits.is_valid_int():
 		_reach_level(digits.to_int() + 1)
 	award(StringName("level:" + String(level_id)), SkillTreeScript.level_points(level_id))
+
+
+## D-006 fun layer: a level's first Ledger Mark pays one point (`award` keeps it to once per save).
+func _on_ledger_first_mark(level_id: StringName, _mark: StringName) -> void:
+	award(StringName("fun:" + String(level_id)), 1)
 
 
 ## A death brings back the picks held when the arena started.

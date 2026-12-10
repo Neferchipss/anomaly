@@ -16,6 +16,8 @@ const TRANSFORM_PITCH_RAD := -0.35
 const GOLDEN_ANGLE_RAD := 2.399963229728653
 ## Extra weakpoint multiplier passed to `apply_stagger` on Rage hits (`1.0` preserves any existing parry bonus).
 const RAGE_STAGGER_WP_MULT := 1.0
+const DEADEYE_STREAK_SCENE := "res://vfx/skills/deadeye_streak.tscn"
+const DEADEYE_PIERCE_SCENE := "res://vfx/skills/deadeye_pierce.tscn"
 
 
 class Ammo:
@@ -55,6 +57,8 @@ var _rage_burst_left: int = 0
 var _rage_burst_timer: float = 0.0
 var _rage_burst_interval: float = 0.0
 var _rage_burst_round_damage: float = 0.0
+## Deadeye (#530): pistol weakpoint hits in a row; the shot after enough of them pierces.
+var _deadeye_streak: int = 0
 
 @onready var _viewmodel: Node3D = %Viewmodel
 @onready var _muzzle: Marker3D = %Muzzle
@@ -326,6 +330,8 @@ func _shoot() -> void:
 	var aim_basis: Basis = aim.global_basis.orthonormalized()
 	var pellet_count: int = maxi(_mode.pellets(), 1)
 	var spread: float = _mode.spread_deg()
+	if _mode.id == &"rifle" and _hawk_airborne():
+		spread = 0.0  # Hawk: dead-steady rifle in mid-air
 	var directions: Array[Vector3] = []
 	directions.resize(pellet_count)
 	for i: int in pellet_count:
@@ -336,12 +342,62 @@ func _shoot() -> void:
 	_announce_ammo()
 
 	var base_amount: float = _mode.damage()
+	var deadeye: bool = _mode.id == &"pistol" and pellet_count == 1 and Skills.owns(&"deadeye")
+	if not deadeye:
+		_deadeye_streak = 0
+	elif _deadeye_streak >= Tune.data.skill_deadeye_streak_needed:
+		_deadeye_streak = 0
+		_shoot_deadeye_pierce(origin, directions[0], base_amount)
+		return
+	var weak_hit: bool = false
 	for direction: Vector3 in directions:
 		var hit: Dictionary = _cast(origin, direction)
 		if hit.is_empty() or not is_instance_valid(hit["collider"]):
 			continue
 		var amount: float = _damage_at_distance(base_amount, origin.distance_to(hit["position"]), false)
+		weak_hit = _is_weak_collider(hit["collider"])
 		_damage(hit["collider"], hit["position"], hit["normal"], amount, false)
+	if deadeye:
+		_deadeye_streak = _deadeye_streak + 1 if weak_hit else 0
+		if _deadeye_streak > 0:
+			_spawn_skill_fx(DEADEYE_STREAK_SCENE, "show_streak", [_deadeye_streak], true)
+
+
+## Deadeye's loaded pistol shot: one line through up to `skill_deadeye_pierce_count` enemies, each
+## taking the normal pistol damage for its distance (weakpoints still multiply).
+func _shoot_deadeye_pierce(origin: Vector3, direction: Vector3, base_amount: float) -> void:
+	var hits: Array[Dictionary] = _cast_pierce(origin, direction, maxi(Tune.data.skill_deadeye_pierce_count, 1))
+	var end: Vector3 = origin + direction * Tune.data.weapon_range_m
+	for hit: Dictionary in hits:
+		var collider: Node = hit["collider"]
+		if not is_instance_valid(collider):
+			continue
+		end = hit["position"]
+		var amount: float = _damage_at_distance(base_amount, origin.distance_to(hit["position"]), false)
+		_damage(collider, hit["position"], hit["normal"], amount, false)
+	_spawn_skill_fx(DEADEYE_PIERCE_SCENE, "play", [_muzzle.global_position, end], false)
+
+
+static func _is_weak_collider(collider: Node) -> bool:
+	var hurtbox := collider as HurtboxScript
+	if hurtbox != null:
+		return hurtbox.is_weakpoint
+	return collider.get(&"is_weakpoint") == true
+
+
+## Plays a skill effect scene if it exists (#526); `at_muzzle` puts it at the gun, facing the player.
+func _spawn_skill_fx(path: String, method: StringName, args: Array, at_muzzle: bool) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var fx: Node = (load(path) as PackedScene).instantiate()
+	var tree := get_tree()
+	var parent: Node = tree.current_scene if tree.current_scene != null else tree.root
+	parent.add_child(fx)
+	var fx_3d := fx as Node3D
+	if at_muzzle and fx_3d != null:
+		fx_3d.global_transform = Transform3D((get_parent() as Node3D).global_basis.orthonormalized(), _muzzle.global_position + Vector3(0.0, 0.06, 0.0))
+	if fx.has_method(method):
+		fx.callv(method, args)
 
 
 func _shoot_rage() -> void:
@@ -449,7 +505,19 @@ func _shoot_rage_volley() -> void:
 func _damage_at_distance(base_damage: float, distance_m: float, is_rage_shot: bool) -> float:
 	if is_rage_shot:
 		return base_damage
+	if _mode.id == &"volley" and _hawk_airborne():
+		# Hawk: full damage out to `skill_hawk_volley_range_m`, then the same falloff end and floor
+		var t: float = clampf(inverse_lerp(Tune.data.skill_hawk_volley_range_m, Tune.data.volley_falloff_end_m, distance_m), 0.0, 1.0)
+		return base_damage * lerpf(1.0, Tune.data.volley_falloff_min, t)
 	return base_damage * _mode.falloff(distance_m)
+
+
+## Hawk (D-005 A §3): owned, and the player is airborne from a grapple or blast right now.
+func _hawk_airborne() -> bool:
+	if _holder == null or not _holder.has_method(&"airborne_cause"):
+		return false
+	var cause: StringName = _holder.call(&"airborne_cause")
+	return (cause == &"grapple" or cause == &"blast") and Skills.owns(&"hawk")
 
 
 ## The first thing a bullet stops on. It passes through areas that aren't targets, and through the
