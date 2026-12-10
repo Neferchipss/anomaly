@@ -649,11 +649,10 @@ size = Vector3(2.8, 0.2, 0.3)
 material = SubResource("m_exit_warm")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.86603, 0, -0.5, -0.35355, 0.70711, -0.61237, 0.35355, 0.70711, 0.61237, 0, 40, 0)
-light_color = Color(1, 0.62, 0.38, 1)
-light_energy = 0.0
-shadow_enabled = true
-directional_shadow_max_distance = 120.0
+transform = Transform3D(0.86603, -0.40958, 0.28679, 0, 0.57358, 0.81915, -0.5, -0.70941, 0.49673, 0, 40, 0)
+light_color = Color(0.86, 0.87, 0.92, 1)
+light_energy = 0.9
+shadow_enabled = false
 
 [node name="ExitWayfindingLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 3.6, -21.5)
@@ -670,25 +669,25 @@ omni_range = 17.0
 [node name="SteelFill_1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, -8)
 light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 2.6
+light_energy = 1.0
 omni_range = 30.0
 
 [node name="SteelFill_2" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, -8)
 light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 2.6
+light_energy = 1.0
 omni_range = 30.0
 
 [node name="SteelFill_3" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, 8)
 light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 2.6
+light_energy = 1.0
 omni_range = 30.0
 
 [node name="SteelFill_4" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, 8)
 light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 2.6
+light_energy = 1.0
 omni_range = 30.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]

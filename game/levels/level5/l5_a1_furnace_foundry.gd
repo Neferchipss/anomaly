@@ -3,16 +3,25 @@ extends Node3D
 ## Level 5 Arena 1 (The Furnace Foundry) scene controller.
 ## Fires each `SpawnChute` tell (0.7 s clang + dust) as its wave starts. The two `FurnaceVent`s run
 ## by themselves on staggered cycles (`Vent_NorthWest` / `Vent_NorthEast`); this script never touches them.
+## Also holds this hall's Kites at 10-12 m: a Kite measures its own band (6-12 m) from the player's
+## feet, which from a 6 m ring would carry it up between the trusses.
 
 const ArenaScript := preload("res://levels/arena/arena.gd")
 const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
 const ArenaWaveSpawnScript := preload("res://levels/arena/arena_wave_spawn.gd")
 const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 
+## Kite height over the hall floor (y = 0). The top stays 1.2 m under the trusses (13 m).
+const KITE_MIN_Y := 10.0
+const KITE_MAX_Y := 11.8
+## Faster than the Kite's own 3 m/s climb, so it cannot drift out of the band.
+const KITE_CORRECT_MPS := 6.0
+
 @onready var _arena: ArenaScript = get_node_or_null(^"Arena") as ArenaScript
 
 
 func _ready() -> void:
+	process_physics_priority = 1  # after the Kites have moved
 	if not Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.connect(_on_wave_started)
 
@@ -20,6 +29,18 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.disconnect(_on_wave_started)
+
+
+func _physics_process(delta: float) -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"scrap_kite"):
+		var kite := node as Node3D
+		# A shot-down Kite has to fall.
+		if kite == null or not is_ancestor_of(kite) or kite.get("is_dead") == true:
+			continue
+		var y: float = kite.global_position.y
+		var wanted: float = clampf(y, KITE_MIN_Y, KITE_MAX_Y)
+		if not is_equal_approx(y, wanted):
+			kite.global_position.y = move_toward(y, wanted, KITE_CORRECT_MPS * delta)
 
 
 ## The two furnace vents, west one first.

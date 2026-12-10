@@ -401,33 +401,29 @@ func test_kites_stay_under_ceiling_and_trusses() -> void:
 		fail("failed to load %s" % SCENE_PATH)
 		return
 	var player: Node3D = scene.get_node("Player")
-	player.global_position = Vector3(0.0, 0.05, 8.0)
 	var kites: Array[Node3D] = []
 	for pos: Vector3 in [Vector3(-9.0, 9.0, -12.0), Vector3(9.0, 9.0, -12.0), Vector3(0.0, 9.0, 4.0)]:
 		var k: Node3D = KiteScene.instantiate() as Node3D
 		scene.get_node("Arena/Enemies").add_child(k)
 		k.global_position = pos
+		k.call("set_target", player)  # headless has no current_scene for the Kite to search
 		kites.append(k)
-	var max_y: float = -99.0
-	var max_alt: float = -99.0
-	var min_alt: float = 99.0
-	for t: int in range(480):
-		await _ticks(tree, 1)
-		if t < 120:
-			continue
-		for k: Node3D in kites:
-			if not is_instance_valid(k) or k.is_queued_for_deletion() or k.get("is_dead") == true:
+	# A Kite measures its band from the player's feet, so check from the floor and from a 6 m ring.
+	for spot: Vector3 in [Vector3(0.0, 0.05, 12.0), Vector3(0.0, 6.05, 8.25)]:
+		var min_y: float = 99.0
+		var max_y: float = -99.0
+		for t: int in range(480):
+			player.global_position = spot
+			await _ticks(tree, 1)
+			if t < 150:
 				continue
-			max_y = maxf(max_y, k.global_position.y)
-			var alt: float = float(k.call("get_altitude_m"))
-			max_alt = maxf(max_alt, alt)
-			min_alt = minf(min_alt, alt)
-	if max_y > CEILING_Y - 1.0:
-		fail("a Kite flew to y=%.2f, too close to the %.0f m ceiling" % [max_y, CEILING_Y])
-	if max_alt > 12.0:
-		fail("a Kite climbed to %.2f m above the floor, the Kite band tops out at 12 m" % max_alt)
-	if min_alt < 5.0:
-		fail("a Kite dropped to %.2f m above the floor" % min_alt)
+			for k: Node3D in kites:
+				if not is_instance_valid(k) or k.is_queued_for_deletion() or k.get("is_dead") == true:
+					continue
+				min_y = minf(min_y, k.global_position.y)
+				max_y = maxf(max_y, k.global_position.y)
+		if min_y < 9.9 or max_y > 12.05:
+			fail("player at y=%.0f: Kites flew %.2f..%.2f m, the arena band is 10..12 m" % [spot.y, min_y, max_y])
 	_cleanup(tree, scene)
 
 
