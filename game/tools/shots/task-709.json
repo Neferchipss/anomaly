@@ -1,13 +1,13 @@
 {
   "scene": "res://ui/menu/main_menu.tscn",
   "output_dir": "res://proof_out",
-  "width": 2560,
-  "height": 1440,
+  "width": 1280,
+  "height": 720,
   "initial_settle_frames": 20,
   "default_settle_frames": 10,
   "shots": [
     {
-      "name": "task-709-options-2560x1440",
+      "name": "task-709-options-1280x720",
       "spawn_scene": "res://ui/menu/proof/state_options.tscn",
       "settle_frames": 20
     }
