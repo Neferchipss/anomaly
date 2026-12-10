@@ -145,6 +145,9 @@ func test_cold_read_needs_the_node() -> void:
 
 func _setup(owned: Array) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
+	# a suite that ran before this one must not leave the world paused or in slow motion
+	tree.paused = false
+	Engine.time_scale = 1.0
 	var skills: Node = tree.root.get_node(^"Skills")
 	_owned_before = (skills.get(&"_owned") as Dictionary).duplicate()
 	var picks: Dictionary = {}
