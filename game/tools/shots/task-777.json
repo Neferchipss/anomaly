@@ -1,0 +1,16 @@
+{
+  "scene": "res://levels/level3/l3_c3a_shanty_overpass.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-777-l3-shanty-overpass-heaviest-corridor",
+      "position": [0, 6, 20],
+      "look_at": [0, 4, 0],
+      "fov": 70
+    }
+  ]
+}

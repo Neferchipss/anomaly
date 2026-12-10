@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://levels/level2/level_2.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="Resource" path="res://audio/music/arena_l2/arena_l2.tres" id="14_set"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+[ext_resource type="PackedScene" path="res://levels/level2/l2_junk_dressing.tscn" id="98_junk"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(6, 4, 2)
@@ -47,6 +48,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.5, -246.8)
 
 [node name="A2HangingDerrick" parent="." instance=ExtResource("6_a2")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36, 8, -442.8)
+
+[node name="JunkDressing" parent="." instance=ExtResource("98_junk")]
 
 [node name="GapExitWalls" type="Node3D" parent="."]
 

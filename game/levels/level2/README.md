@@ -98,3 +98,8 @@ Open-sky salvage yard, 40 x 36 m footprint (38 x 34 m playable), ~12 m vertical 
 - **Points to the wreck:** the dark maroon wreck silhouette rises behind the north exit; the exit gate hook lights up when the fight ends.
 - **Routes:** floor figure-8, berm ramps, jib hook ring, drop-down from any height; two exits from every pocket.
 - **Navigation:** hazard-stripe floor paint leads north; hooks read against the sky.
+
+
+## Junkyard dressing (`l2_junk_dressing.tscn`, task #901)
+
+SAM 3D props from `art/props/sam3d/` (tyre_stack, scrap_pile, pallet_stack, cable_spool, jerry_can, wheelbarrow) in 9 clusters of 2-5 (33 placements), instanced once into `level_2.tscn` as `JunkDressing` (world coordinates, groups `RiggersGap`, `Catwalk`, `A1`, `A2`). Connector clusters sit against the container walls at 8.5-10.5 m from the walking line; arena clusters sit in pit/yard corners outside the chute-to-chute fight lanes and the 9 m arena core. Instance reuse only (each prop = 2 draw items: surface + ink pass). The kit container stacks have no collider, so the test checks their boxes too. Test `test_l2_dressing.gd`; proof `proof/l2_dressing_proof.tscn` + `game/tools/shots/task-901.json`.
