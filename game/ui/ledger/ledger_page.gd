@@ -18,7 +18,6 @@ const PAPER := Color("f4ecdf")
 const BONE := Color("d9d2c3")
 const BONE_DIM := Color("8f8a80")
 const TAN := Color("d2bb8d")
-const RED := Color("ff2d3a")
 const SALVAGE_SLOTS := 12
 const LABEL_TITLE := "Ledger"
 const LABEL_CLOSE := "Back"
@@ -46,7 +45,7 @@ func _ready() -> void:
 	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color("1b1517")
-	box.border_color = RED
+	box.border_color = TAN
 	box.set_border_width_all(4)
 	box.set_content_margin_all(18)
 	_panel.add_theme_stylebox_override("panel", box)
@@ -182,7 +181,7 @@ func _build_header(data: Dictionary) -> void:
 	card.name = "CardLabel"
 	_body.add_child(card)
 	if data.get("mark_done", false) and _point_paid():
-		var earned := _label(LABEL_POINT_EARNED, 16, RED)
+		var earned := _label(LABEL_POINT_EARNED, 16, TAN)
 		earned.name = "PointEarnedLabel"
 		_body.add_child(earned)
 
