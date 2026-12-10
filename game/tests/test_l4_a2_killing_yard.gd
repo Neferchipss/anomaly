@@ -1,7 +1,7 @@
 extends RefCounted
 ## Headless tests for Level 4 Arena 2: The Killing Yard (Task #450).
 ## Scene loads, 4 waves in order, the east bunker opens only when Wave 3 starts, exits open on clear,
-## at most 1 Brute and 1 Herald alive, containment holds before and after the expansion, 6 grapple hooks
+## at most 1 Brute and 1 Herald alive, containment holds before and after the expansion, 8 grapple hooks
 ## 18-24 m apart with one visible from the entry, two satchel ledges reachable by a scripted blast-jump.
 
 const SCENE_PATH := "res://levels/level4/l4_a2_killing_yard.tscn"
@@ -329,8 +329,8 @@ func test_grapple_points_and_line_of_sight() -> void:
 	var points: Array[Node3D] = []
 	for n: Node in scene.get_node("GrapplePoints").get_children():
 		points.append(n as Node3D)
-	if points.size() != 6:
-		fail("expected 6 grapple hooks, got %d" % points.size())
+	if points.size() != 8:
+		fail("expected 8 grapple hooks, got %d" % points.size())
 	for p: Node3D in points:
 		if not p.is_in_group(&"grapple_point"):
 			fail("%s is not a GrapplePoint" % p.name)
