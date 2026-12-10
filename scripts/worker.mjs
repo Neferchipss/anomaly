@@ -18,6 +18,7 @@ import { dirname, join, resolve } from 'node:path';
 import { tiersOf, sitsOnCouncil, modelLabel, modelFromId, currentModel } from './roster.mjs';
 const familyOf = (model) => roster.models?.[model]?.family || null;
 import { qWin, parseReset, parseModelIds } from './agent-cli.mjs';
+import { freeBranch, usedByPath, otherWorktreeAction } from './worktree-release.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(root, 'swarm/runner.json'), 'utf8'));
@@ -230,7 +231,18 @@ function prepareWorktree(issue) {
   const existing = git(wt, ['branch', '-r', '--list', `origin/task/${issue.number}-*`]).split('\n').map((s) => s.trim()).filter(Boolean)[0];
   if (existing) {
     const local = existing.replace(/^origin\//, '');
-    git(wt, ['checkout', '-B', local, existing]);
+    try { git(wt, ['checkout', '-B', local, existing]); }
+    catch (e) {
+      // another worktree still holds the branch (a worker stopped mid-task, #676): free it when its worker holds no claim, retry once
+      const other = usedByPath(e.message);
+      if (!other) throw e;
+      const labels = labelsOf(ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels']) || {});
+      const d = otherWorktreeAction({ path: other, porcelain: git(wt, ['worktree', 'list', '--porcelain'], { allowFail: true }), workerIds: roster.workers.map((w) => w.id), issueLabels: labels, me: ME });
+      if (d.action !== 'detach') throw new Error(`${local} is held by the worktree at ${other} (${d.reason}); releasing the claim`);
+      log(`${local} was held by ${d.owner}'s worktree with no claim: freeing it`);
+      freeBranch(git, d.path);
+      git(wt, ['checkout', '-B', local, existing]);
+    }
     return local;
   }
   git(wt, ['checkout', '--detach', 'origin/main']);
@@ -373,7 +385,8 @@ function finish(issue, started, result, attempt) {
     `<!-- swarm:metrics worker=${ME} model=${MODEL} model_id=${MODEL_ID || 'unknown'} attempt=${attempt} minutes=${minutes} outcome=${outcome} quota_hits=${quotaHit ? 1 : 0} exit=${result.code} -->\n_Runner: attempt ${attempt}, ${minutes} min, ${outcome}._\n${SIGN}`], { allowFail: true });
   log(`#${issue.number} → ${outcome} after ${minutes} min${quotaHit ? ' (usage limit)' : ''}. Log: ${result.logFile}`);
   // let go of the task branch: git allows a branch in only one worktree, and another worker may take this task next
-  if (outcome !== 'paused') git(wt, ['checkout', '-q', '--detach'], { allowFail: true });
+  // an unfinished merge or rebase is aborted first, or it keeps the branch held (#676); pushed work stays on the remote branch
+  freeBranch(git, wt);
   return { outcome, quotaHit };
 }
 
@@ -426,7 +439,7 @@ function adoptModel(ids, note) {
 }
 
 // ---------- pick up runner changes between tasks (#600) ----------
-const RUNNER_FILES = ['scripts/worker.mjs', 'scripts/agent-tools.mjs', 'scripts/pr-guard.mjs', 'swarm/agents.json'];
+const RUNNER_FILES = ['scripts/worker.mjs', 'scripts/worktree-release.mjs', 'scripts/agent-tools.mjs', 'scripts/pr-guard.mjs', 'swarm/agents.json'];
 // pure decision: reload only when the runner holds no task (held = a task kept through a usage limit) and main changed a runner file
 const shouldReload = ({ held, changed, dry = false, once = false }) => !held && !dry && !once && Boolean(changed);
 const START_SHA = (!DRY && !flag('no-reload')) ? git(root, ['rev-parse', 'HEAD'], { allowFail: true }) : null;
