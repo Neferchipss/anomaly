@@ -18,6 +18,7 @@ Everything in the game that the swarm did not make itself. Added in the same PR 
 | Brute sculpt | `art-src/enemies/brute/team_sculpt/Brute.fbx` (#436) | NEFER's team artists | Project original (licence to be confirmed by NEFER) | Source for the Brute game model (#396) |
 | base08 modular environment kit (665 pieces, trim-sheet textures) | `art-src/env/kit_base08/base08.blend` (#436) | NEFER's team artists | Project original (licence to be confirmed by NEFER) | Building kit for the arenas and walks |
 | Horizon wreck model (the giant robot) | `game/art/props/wreck_backdrop/wreck_backdrop.glb`, built by `art-src/props/wreck_team/build_wreck_team.py` from `art-src/concept/environment/NewConcept.fbx` (#947) | Anomaly art team (concept: Aarya Chavan) | Project original (licence to be confirmed by NEFER) | Robot extracted from the team environment scene and decimated to ~29k tris; four flat wreck materials |
+| SAM 3D props (26): `art-src/props/sam3d/` and `game/art/props/sam3d/` | Level props and dressing (#898, #924) | Made with Higgsfield image generation (model `nano_banana_2_1`), lifted to 3D with Meta SAM 3D Objects via Higgsfield | Higgsfield Plus plan output (commercial use per the plan); check terms before release | Prompts and job ids are in `art-src/props/sam3d/README.md`. Meta SAM 3D: https://ai.meta.com/sam3d/ |
 
 ## Tools
 Made with Godot Engine (MIT), Blender (GPL), and AI agents (Claude, Gemini).
