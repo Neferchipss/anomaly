@@ -6,10 +6,20 @@ extends "res://pickups/pickup.gd"
 ## Multi-F mode id (`&"rifle"` or `&"volley"`).
 @export var weapon_mode: StringName = &"rifle"
 
+## Set for a Scavenger drop: the pickup homes in on this node's feet, through the air.
+var fly_to: Node3D
+
 
 func _init() -> void:
 	pickup_kind = &"ammo_rifle"
 	amount_field = &"pickup_rifle_ammo"
+
+
+func _physics_process(delta: float) -> void:
+	if is_instance_valid(fly_to):
+		global_position = global_position.move_toward(
+				fly_to.global_position, Tune.data.skill_scavenger_fly_speed_mps * delta)
+	super(delta)
 
 
 func _try_collect(body: Node3D, amount: float) -> bool:
