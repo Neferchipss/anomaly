@@ -14,6 +14,8 @@ static var _shared: Progress
 var path: String
 ## Completed level id -> best time in seconds (NO_TIME if none).
 var _best: Dictionary[StringName, float] = {}
+## Tools whose "GOT THE ..." card has been shown (#833), saved with the rest.
+var tools_shown: Array[StringName] = []
 
 
 static func shared() -> Progress:
@@ -46,8 +48,20 @@ func best_time(level_id: StringName) -> float:
 	return _best.get(level_id, NO_TIME)
 
 
+func has_shown_tool(tool: StringName) -> bool:
+	return tools_shown.has(tool)
+
+
+func mark_tool_shown(tool: StringName) -> void:
+	if tools_shown.has(tool):
+		return
+	tools_shown.append(tool)
+	_save()
+
+
 func reset() -> void:
 	_best.clear()
+	tools_shown.clear()
 	_save()
 
 
@@ -60,6 +74,11 @@ func _load() -> void:
 	Engine.print_error_messages = printing
 	if err != OK:
 		return
+	var shown: Variant = cfg.get_value("tools", "shown", [])
+	if shown is Array or shown is PackedStringArray:
+		for entry: Variant in shown:
+			if (entry is String or entry is StringName) and not tools_shown.has(StringName(entry)):
+				tools_shown.append(StringName(entry))
 	for id: StringName in LEVELS:
 		var done: Variant = cfg.get_value(id, "completed", false)
 		if not (done is bool and done):
@@ -73,6 +92,10 @@ func _save() -> void:
 	for id: StringName in _best:
 		cfg.set_value(id, "completed", true)
 		cfg.set_value(id, "best_time", _best[id])
+	var shown: PackedStringArray = PackedStringArray()
+	for tool: StringName in tools_shown:
+		shown.append(String(tool))
+	cfg.set_value("tools", "shown", shown)
 	var err: Error = cfg.save(path)
 	if err != OK:
 		push_warning("Progress: could not save %s (error %d)" % [path, err])
