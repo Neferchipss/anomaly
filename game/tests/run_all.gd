@@ -81,6 +81,10 @@ func _initialize() -> void:
 		if not (suite is RefCounted):
 			suite.free()
 		timings.append([Time.get_ticks_msec() - file_start, rel_path])
+		# isolation: no test file may leave an input action held for the next one (#809)
+		for action: StringName in InputMap.get_actions():
+			Input.action_release(action)
+		_reset_shared_state()
 
 	timings.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	print("--- test file wall time, slowest first ---")
@@ -104,3 +108,21 @@ func _collect_test_files(dir_path: String, results: Array[String]) -> void:
 
 	for sub_dir: String in dir.get_directories():
 		_collect_test_files(dir_path.path_join(sub_dir), results)
+
+
+## Between test files: autoload state a test changed must not reach the next file (#816).
+## Tune.data is the cached tuning.tres, so a test that sets a field changes it for everyone after it.
+func _reset_shared_state() -> void:
+	var tune: Node = root.get_node_or_null(^"Tune")
+	if tune != null:
+		tune.set("data", ResourceLoader.load("res://core/tuning.tres", "", ResourceLoader.CACHE_MODE_IGNORE))
+	var skills: Node = root.get_node_or_null(^"Skills")
+	if skills != null:
+		(skills.get("_owned") as Dictionary).clear()
+		(skills.get("_paid") as Dictionary).clear()
+		(skills.get("_arena_picks") as Array).clear()
+		skills.set("_arena_picks_valid", false)
+		skills.set("_open", true)
+		skills.set("_level_reached", 1)
+	Engine.time_scale = 1.0
+	paused = false
