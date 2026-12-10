@@ -55,7 +55,8 @@ func _on_node_added(node: Node) -> void:
 		return
 	_local_copies[path] = int(_local_copies[path]) + 1
 	node.tree_exited.connect(_on_local_copy_exited.bind(path), CONNECT_ONE_SHOT)
-	_set_active.call_deferred(path)
+	# park at once (not deferred): a local copy must never share a frame with ours
+	_set_active(path)
 
 
 func _on_local_copy_exited(path: String) -> void:

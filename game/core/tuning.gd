@@ -1055,7 +1055,7 @@ extends Resource
 ## Level (dB) of the jump take-off clank.
 @export_range(-40.0, 0.0, 0.5) var player_footstep_jump_db: float = -14.0
 ## Fall speed (m/s) under which a landing makes no sound.
-@export_range(0.0, 10.0, 0.1) var player_footstep_land_min_mps: float = 4.0
+@export_range(0.0, 10.0, 0.1) var player_footstep_land_min_mps: float = 3.0
 ## Fall speed (m/s) at and above which a landing is at full level (a blast jump).
 @export_range(5.0, 40.0, 0.5) var player_footstep_land_max_mps: float = 14.0
 ## Landing level (dB) just over the minimum fall speed.

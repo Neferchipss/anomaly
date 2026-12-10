@@ -56,6 +56,7 @@ var _resolved_audio_bus: StringName = &"Master"
 
 
 func _ready() -> void:
+	add_to_group(&"grapple_fx") # the player grapple skips its own FOV kick while this is mounted
 	_ensure_mouse_ignore()
 	_configure_audio()
 	_connect_events()
