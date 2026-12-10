@@ -1,0 +1,379 @@
+extends RefCounted
+## Headless tests for the boss stage's phase behaviour (Task #563): slag only in Phase 2, geyser
+## timing, refills on the damage window, the always-on satchel station, the per-phase add waves,
+## ring-girder anchor reachability and the arms' reach against the outer 2 m of the catwalk.
+
+const SCENE_PATH := "res://levels/level5/l5_boss_heart.tscn"
+const GALLERY_Y := 6.5
+
+var _failed: Array[String] = []
+
+
+func fail(msg: String) -> void:
+	_failed.append(msg)
+
+
+func test_slag_only_in_phase_2() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	var player: Node3D = stage.get_node("Player")
+	var health: Node = player.get_node("Health")
+	var floor_pt := Vector3(12.0, 0.05, 3.0)
+	if stage.is_slag_active() or stage.is_slag_at(floor_pt):
+		fail("slag is on before any phase")
+	stage.start_phase(1)
+	if stage.is_slag_at(floor_pt):
+		fail("Phase 1 must have no slag")
+	stage.start_phase(2)
+	if not stage.is_slag_active() or not stage.is_slag_at(floor_pt):
+		fail("Phase 2 must flood the floor ring with slag")
+	if not (stage.get_node("Slag/SlagFloor") as Node3D).visible:
+		fail("the slag floor must glow (be visible) in Phase 2")
+	# Safe ground in Phase 2: gallery, fin tops, ramps, the plinth, the air (hooks, satchel jumps).
+	var safe: Dictionary = {
+		"gallery": Vector3(25.0, GALLERY_Y + 0.05, 0.0),
+		"fin top": Vector3(17.5, 1.15, 0.0),
+		"ramp": Vector3(9.9, 0.2, 9.9),
+		"plinth": Vector3(2.0, 1.55, 0.0),
+		"hook": stage.get_grapple_hooks()[0].global_position,
+		"air": Vector3(12.0, 1.5, 3.0),
+		"wall side": Vector3(22.6, 0.05, 0.0),
+	}
+	for label: String in safe:
+		if stage.is_slag_at(safe[label]):
+			fail("%s must be safe from slag" % label)
+	# Standing in it hurts, a bite at a time.
+	player.global_position = floor_pt
+	var before: float = health.health
+	stage.set_process(false)
+	for _i: int in range(6):
+		stage.step(0.1)
+	if not (health.health < before - 5.0):
+		fail("slag did not hurt a player on the floor (%.1f -> %.1f)" % [before, health.health])
+	# Off the slag: no damage.
+	player.global_position = Vector3(25.0, GALLERY_Y + 0.05, 0.0)
+	before = health.health
+	for _i: int in range(10):
+		stage.step(0.1)
+	if health.health < before - 0.01:
+		fail("the catwalk hurt the player")
+	stage.start_phase(3)
+	if stage.is_slag_active() or stage.is_slag_at(floor_pt):
+		fail("Phase 3 must have no slag")
+	if (stage.get_node("Slag/SlagFloor") as Node3D).visible:
+		fail("slag floor still visible in Phase 3")
+	stage.start_phase(2)
+	stage.end_fight()
+	stage.reset_fight()
+	if stage.is_slag_active():
+		fail("reset must drain the slag")
+	_cleanup(tree, stage)
+
+
+func test_geyser_tell_then_column() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	stage.set_process(false)
+	var geysers: Array[SlagGeyser] = stage.get_geysers()
+	if geysers.size() < 6:
+		fail("expected 6+ slag geysers, got %d" % geysers.size())
+		_cleanup(tree, stage)
+		return
+	for g: SlagGeyser in geysers:
+		if g.is_running():
+			fail("%s runs before Phase 2" % g.name)
+	stage.start_phase(2)
+	var g0: SlagGeyser = geysers[0]
+	var tell_time: float = 0.0
+	var saw_active: bool = false
+	var dt: float = 0.05
+	for _i: int in range(400):
+		g0.step(dt)
+		if g0.is_telling():
+			tell_time += dt
+		elif g0.is_active():
+			saw_active = true
+			break
+	if not saw_active:
+		fail("geyser never reached its column")
+	if absf(tell_time - 1.5) > 0.15:
+		fail("geyser tell lasted %.2f s, want 1.5" % tell_time)
+	if not g0.column_contains(g0.global_position + Vector3(0.0, 1.0, 0.0)):
+		fail("column must hold a point 1 m above the vent")
+	if g0.column_contains(g0.global_position + Vector3(5.0, 1.0, 0.0)):
+		fail("column must not reach 5 m sideways")
+	# Not every geyser is up at the same time.
+	var up: int = 0
+	for g: SlagGeyser in geysers:
+		if g.is_active() or g.is_telling():
+			up += 1
+	if up >= geysers.size():
+		fail("all geysers fire together")
+	stage.start_phase(3)
+	for g: SlagGeyser in geysers:
+		if g.is_running():
+			fail("%s still runs in Phase 3" % g.name)
+	_cleanup(tree, stage)
+
+
+func test_refill_on_boss_window_and_satchel_station() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	var player: Node3D = stage.get_node("Player")
+	var health: Node = player.get_node("Health")
+	var gun: Node = player.get_node("Camera/MultiF")
+	var satchel: Node = player.get_node("Abilities/Satchel")
+	health.apply_damage(70.0, null)
+	satchel.set_satchel_count(0)
+	var empty: Dictionary = {}
+	for id: StringName in gun.ammo_snapshot():
+		empty[id] = Vector2i(0, 0)
+	gun.restore_ammo(empty)
+	var dropped: Array[int] = [0]
+	stage.refill_dropped.connect(func(_p: Node3D) -> void: dropped[0] += 1)
+	Events.boss_window.emit(Tune.data.boss_window_s)
+	if dropped[0] != 1:
+		fail("boss_window should drop one refill, got %d" % dropped[0])
+	if health.health < Tune.data.player_max_health - 0.01:
+		fail("refill did not restore full health (%.1f)" % health.health)
+	if satchel.get_satchel_count() != Tune.data.satchel_max:
+		fail("refill did not restore satchels (%d)" % satchel.get_satchel_count())
+	for mode: StringName in [&"rifle", &"volley"]:
+		var snap: Vector2i = gun.ammo_snapshot()[mode]
+		if snap.y != gun.reserve_max(mode):
+			fail("%s reserve %d, want full %d" % [mode, snap.y, gun.reserve_max(mode)])
+	# One rim station is always on, and comes back fast.
+	var st: SupplyStation = stage.get_satchel_station()
+	if st == null:
+		fail("no always-on satchel rim station")
+	else:
+		if st.global_position.y < GALLERY_Y - 0.1:
+			fail("the satchel station must be on the rim")
+		var first: Node3D = st.get_pickup()
+		if first == null or str(first.get("pickup_kind")) != "satchel":
+			fail("the rim station must hold a satchel")
+		else:
+			st.respawn_s = 0.5
+			first.emit_signal(&"collected", 1.0)
+			first.queue_free()
+			await _ticks(tree, 2)
+			if st.has_pickup():
+				fail("station should be empty right after the pickup is taken")
+			await _ticks(tree, 45)
+			var second: Node3D = st.get_pickup()
+			if second == null or str(second.get("pickup_kind")) != "satchel":
+				fail("the satchel station did not put a satchel back out")
+	_cleanup(tree, stage)
+
+
+func test_add_waves_per_phase() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	stage.set_process(false)
+	var expect: Dictionary = {
+		1: {"claw": 2, "pouncer": 2},
+		2: {"brute": 1, "kite": 3},
+		3: {"pouncer": 2, "claw": 2},
+	}
+	for phase: int in expect:
+		var spawned: Array[Node3D] = []
+		var cb := func(e: Node3D) -> void: spawned.append(e)
+		stage.fodder_spawned.connect(cb)
+		stage.start_phase(phase)
+		await _ticks(tree, 80)
+		stage.fodder_spawned.disconnect(cb)
+		var counts: Dictionary = {}
+		for e: Node3D in spawned:
+			var kind: String = _kind_of(e)
+			counts[kind] = int(counts.get(kind, 0)) + 1
+		if counts != expect[phase]:
+			fail("Phase %d adds %s, want %s" % [phase, str(counts), str(expect[phase])])
+		for e: Node3D in spawned:
+			if not is_instance_valid(e):
+				continue
+			if e.global_position.y > 21.5:
+				fail("Phase %d add %s above the ceiling (y %.1f)" % [phase, e.name, e.global_position.y])
+		for e: Node in stage.get_node("Enemies").get_children():
+			e.queue_free()
+		await _ticks(tree, 2)
+	# Phase 3: one Brute, late.
+	stage.late_wave_delay_s = 2.0
+	stage.begin_fight(stage.get_node("Player"))
+	await _ticks(tree, 2)
+	var requests: Array[int] = []
+	stage.spawn_wave_requested.connect(func(n: int, _c: Array) -> void: requests.append(n))
+	stage.start_phase(3)
+	stage.step(1.0)
+	if requests != [4]:
+		fail("Phase 3 should open with one 4-add wave, got %s" % str(requests))
+	stage.step(1.5)
+	if requests != [4, 1]:
+		fail("Phase 3 should send one late Brute after the delay, got %s" % str(requests))
+	stage.step(5.0)
+	if requests.size() != 2:
+		fail("the late Brute must come only once, got %s" % str(requests))
+	_cleanup(tree, stage)
+
+
+func test_anchor_reachability() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	var anchors: Array[Marker3D] = stage.get_ring_anchors()
+	var hooks: Array[Node3D] = stage.get_grapple_hooks()
+	if anchors.size() != 4:
+		fail("expected 4 ring anchors, got %d" % anchors.size())
+	var g: float = Tune.data.player_gravity_mps2
+	var blast: float = Tune.data.satchel_blast_jump_m
+	var space: PhysicsDirectSpaceState3D = stage.get_world_3d().direct_space_state
+	for a: Marker3D in anchors:
+		var y: float = a.global_position.y
+		if absf(y - Tune.data.boss_anchor_height_m) > 0.01 or y < 16.0 or y > 17.0:
+			fail("%s at y=%.2f, want %.1f (16 to 17)" % [a.name, y, Tune.data.boss_anchor_height_m])
+		var best_margin: float = -99.0
+		var best_hook: String = ""
+		for h: Node3D in hooks:
+			var flat: float = Vector2(h.global_position.x - a.global_position.x, h.global_position.z - a.global_position.z).length()
+			if flat > 3.0:
+				continue
+			var apex: float = await _blast_apex(tree, stage, h.global_position, sqrt(2.0 * g * blast))
+			var margin: float = apex - y
+			if margin > best_margin:
+				best_margin = margin
+				best_hook = h.name
+			var from: Vector3 = h.global_position + Vector3(0.0, 1.0, 0.0)
+			var q := PhysicsRayQueryParameters3D.create(from, a.global_position)
+			q.collide_with_areas = false
+			if not space.intersect_ray(q).is_empty():
+				fail("something solid between %s and %s" % [h.name, a.name])
+		if best_hook == "":
+			fail("%s has no hook within 3 m of straight below it" % a.name)
+		elif best_margin < 1.0:
+			fail("%s: hook %s + blast jump clears it by only %.2f m (want 1.0+)" % [a.name, best_hook, best_margin])
+		if y + 1.0 > 10.0 + blast:
+			fail("%s is above hook height + satchel blast jump - 1 m" % a.name)
+	_cleanup(tree, stage)
+
+
+func test_arms_cannot_reach_outer_catwalk() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	var sockets: Array[Marker3D] = stage.get_wall_sockets()
+	if sockets.size() != 4:
+		fail("expected 4 wall sockets, got %d" % sockets.size())
+	var space: PhysicsDirectSpaceState3D = stage.get_world_3d().direct_space_state
+	var chute_angles: Array[float] = []
+	for c: SpawnChute in stage.get_spawn_chutes():
+		chute_angles.append(atan2(c.global_position.z, c.global_position.x))
+	var reach: float = stage.arm_reach_m
+	var floor_reach: int = 0
+	for s: Marker3D in sockets:
+		var flat := Vector2(s.global_position.x, s.global_position.z)
+		if absf(flat.length() - 22.0) > 0.3:
+			fail("%s is %.1f m from the axis, want the wall at 22" % [s.name, flat.length()])
+		var toward: Vector3 = -s.global_transform.basis.z
+		var inward := Vector3(-flat.x, 0.0, -flat.y).normalized()
+		if toward.dot(inward) < 0.99:
+			fail("%s does not face the core" % s.name)
+		var ang: float = atan2(s.global_position.z, s.global_position.x)
+		for ca: float in chute_angles:
+			if absf(wrapf(ang - ca, -PI, PI)) < deg_to_rad(30.0):
+				fail("%s is within 30 deg of a chute" % s.name)
+		var mouth: Vector3 = s.global_position + toward * 0.5
+		# The outer 2 m of the catwalk (r 26 to 28) is out of every arm's reach.
+		for i: int in range(72):
+			var a: float = TAU * float(i) / 72.0
+			for r: float in [26.0, 27.0, 28.0]:
+				var p := Vector3(cos(a) * r, GALLERY_Y + 0.1, sin(a) * r)
+				if mouth.distance_to(p) <= reach and _clear(space, mouth, p):
+					fail("%s reaches catwalk point r=%.0f, %.0f deg" % [s.name, r, rad_to_deg(a)])
+		# Control: it does reach the floor ring in front of it.
+		var floor_p := Vector3(flat.normalized().x * 9.0, 0.3, flat.normalized().y * 9.0)
+		if mouth.distance_to(floor_p) <= reach and _clear(space, mouth, floor_p):
+			floor_reach += 1
+	if floor_reach < 4:
+		fail("only %d of 4 sockets reach the floor ring (check is vacuous otherwise)" % floor_reach)
+	_cleanup(tree, stage)
+
+
+## Highest feet height reached by a capsule launched straight up from `feet` at `vy` (a satchel blast
+## jump from a hook), stepped like the player body.
+func _blast_apex(tree: SceneTree, stage: Node3D, feet: Vector3, vy: float) -> float:
+	var probe := CharacterBody3D.new()
+	var col := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.4
+	cap.height = 1.8
+	col.shape = cap
+	col.position = Vector3(0.0, 0.9, 0.0)
+	probe.add_child(col)
+	stage.add_child(probe)
+	probe.global_position = feet
+	var g: float = Tune.data.player_gravity_mps2
+	var dt: float = 1.0 / 60.0
+	var vel := Vector3(0.0, vy, 0.0)
+	var top: float = feet.y
+	for _i: int in range(240):
+		vel.y -= g * dt
+		probe.velocity = vel
+		probe.move_and_slide()
+		vel.y = probe.velocity.y
+		top = maxf(top, probe.global_position.y)
+		if vel.y < 0.0:
+			break
+	probe.queue_free()
+	await tree.physics_frame
+	return top
+
+
+func _kind_of(e: Node) -> String:
+	var path: String = e.scene_file_path
+	for kind: String in ["claw", "pouncer", "brute", "kite"]:
+		if path.contains(kind):
+			return kind
+	return path.get_file()
+
+
+func _clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.collide_with_areas = false
+	var hit: Dictionary = space.intersect_ray(q)
+	if hit.is_empty():
+		return true
+	return (hit["position"] as Vector3).distance_to(to) <= 0.15
+
+
+func _load_stage(tree: SceneTree) -> BossHeartStage:
+	var packed: PackedScene = load(SCENE_PATH) as PackedScene
+	if packed == null:
+		fail("failed to load %s" % SCENE_PATH)
+		return null
+	var inst: BossHeartStage = packed.instantiate() as BossHeartStage
+	if inst == null:
+		fail("root is not a BossHeartStage")
+		return null
+	tree.root.add_child(inst)
+	await _ticks(tree, 4)
+	return inst
+
+
+func _cleanup(tree: SceneTree, node: Node) -> void:
+	if node.get_parent() == tree.root:
+		tree.root.remove_child(node)
+	node.free()
+
+
+func _ticks(tree: SceneTree, count: int) -> void:
+	for _i: int in range(count):
+		await tree.physics_frame
