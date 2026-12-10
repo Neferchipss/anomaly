@@ -66,6 +66,8 @@ const RANGES: Dictionary = {
 	&"sfx_volume": [0, 100],
 	&"ui_volume": [0, 100],
 }
+## Damage number size choice -> `Tune.data.damage_numbers_scale`.
+const DAMAGE_NUMBER_SCALES: Dictionary = {"s": 0.75, "m": 1.0, "l": 1.4}
 const CHOICES: Dictionary = {
 	&"response_curve": ["linear", "exponential"],
 	&"damage_number_size": ["s", "m", "l"],
@@ -137,6 +139,7 @@ func reset_section(section: String) -> void:
 		if TUNE_FIELDS.has(key):
 			Tune.data.set(TUNE_FIELDS[key], _tune_defaults[key])
 			_apply_camera(key)
+		_apply_gameplay(key, DEFAULTS[key][1])
 		settings_changed.emit(key)
 	save()
 
@@ -328,6 +331,18 @@ func _apply(key: StringName) -> void:
 		var scale: float = TUNE_SCALES.get(key, 1.0)
 		Tune.data.set(TUNE_FIELDS[key], _values[key] / scale)
 		_apply_camera(key)
+	_apply_gameplay(key, _values[key])
+
+
+## Gameplay toggles that the gore and damage number code reads from `Tune.data`.
+func _apply_gameplay(key: StringName, value: Variant) -> void:
+	match key:
+		&"gore":
+			Tune.data.gore_enabled = bool(value)
+		&"damage_numbers":
+			Tune.data.damage_numbers_enabled = bool(value)
+		&"damage_number_size":
+			Tune.data.damage_numbers_scale = DAMAGE_NUMBER_SCALES.get(value, 1.0)
 
 
 func _from_tune(key: StringName, value: float) -> Variant:
