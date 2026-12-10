@@ -1,0 +1,103 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Compositor" path="res://shaders/comic/comic_compositor.tres" id="comic"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_concrete.tres" id="ground"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_01.tscn" id="p0"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_02.tscn" id="p1"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_03.tscn" id="p2"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_04.tscn" id="p3"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_05.tscn" id="p4"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_06.tscn" id="p5"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_07.tscn" id="p6"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_08.tscn" id="p7"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_09.tscn" id="p8"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_10.tscn" id="p9"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_11.tscn" id="p10"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_12.tscn" id="p11"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_dinner_table.tscn" id="p12"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_sign_barricade.tscn" id="p13"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_posed_jackal_shell.tscn" id="p14"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_brute_oven.tscn" id="p15"]
+
+[sub_resource type="ProceduralSkyMaterial" id="skym"]
+sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
+sky_horizon_color = Color(0.851, 0.4039, 0.2627, 1)
+ground_bottom_color = Color(0.7569, 0.6745, 0.5686, 1)
+ground_horizon_color = Color(0.851, 0.4039, 0.2627, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("skym")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.84, 0.74, 0.66, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="PlaneMesh" id="gm"]
+material = ExtResource("ground")
+size = Vector2(60, 40)
+
+[node name="SignsProof" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+compositor = ExtResource("comic")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 20, 0)
+light_color = Color(1, 0.92, 0.82, 1)
+light_energy = 1.25
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -4)
+mesh = SubResource("gm")
+
+[node name="Sign01" parent="." instance=ExtResource("p0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 0, 0.00)
+
+[node name="Sign02" parent="." instance=ExtResource("p1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.00, 0, 0.00)
+
+[node name="Sign03" parent="." instance=ExtResource("p2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.00, 0, 0.00)
+
+[node name="Sign04" parent="." instance=ExtResource("p3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.00, 0, 0.00)
+
+[node name="Sign05" parent="." instance=ExtResource("p4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.00, 0, 0.00)
+
+[node name="Sign06" parent="." instance=ExtResource("p5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.00, 0, 0.00)
+
+[node name="Sign07" parent="." instance=ExtResource("p6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.00, 0, 0.00)
+
+[node name="Sign08" parent="." instance=ExtResource("p7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.00, 0, 0.00)
+
+[node name="Sign09" parent="." instance=ExtResource("p8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.00, 0, 0.00)
+
+[node name="Sign10" parent="." instance=ExtResource("p9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.00, 0, 0.00)
+
+[node name="Sign11" parent="." instance=ExtResource("p10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.00, 0, 0.00)
+
+[node name="Sign12" parent="." instance=ExtResource("p11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.00, 0, 0.00)
+
+[node name="Tableau_dinner_table" parent="." instance=ExtResource("p12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.00, 0, -9.00)
+
+[node name="Tableau_sign_barricade" parent="." instance=ExtResource("p13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.50, 0, -9.00)
+
+[node name="Tableau_posed_jackal_shell" parent="." instance=ExtResource("p14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.00, 0, -9.00)
+
+[node name="Tableau_brute_oven" parent="." instance=ExtResource("p15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.50, 0, -9.00)

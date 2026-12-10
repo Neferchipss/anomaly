@@ -51,10 +51,11 @@ async function gather() {
   if (n) {
     // the API sometimes fails once (tonight: "No linked task" on PRs that had one); retry before giving up
     for (let i = 1; i <= 4 && !issue; i++) {
-      const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/issues/${n}`, {
-        headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
-      }).catch(() => null);
-      if (r?.ok) issue = await r.json(); else await new Promise((res) => setTimeout(res, 2000 * i));
+      // odd tries with the job token, even tries without it (public repo: an anonymous read works when the token is throttled)
+      const headers = { Accept: 'application/vnd.github+json', ...(i % 2 ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) };
+      const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/issues/${n}`, { headers }).catch((e) => ({ ok: false, status: String(e.message) }));
+      if (r?.ok) issue = await r.json();
+      else { console.error(`issue #${n} lookup try ${i}: ${r?.status} ${r?.headers?.get?.('x-ratelimit-remaining') ?? ''}`); await new Promise((res) => setTimeout(res, 2000 * i)); }
     }
   }
   return {

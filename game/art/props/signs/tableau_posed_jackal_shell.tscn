@@ -1,0 +1,105 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_wood_dark.tres" id="m1"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_husk.tres" id="m2"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_husk_trim.tres" id="m3"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_ink.tres" id="m4"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_bone.tres" id="m5"]
+
+[sub_resource type="BoxMesh" id="s0"]
+material = ExtResource("m1")
+size = Vector3(0.800, 0.500, 0.800)
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("m2")
+size = Vector3(0.600, 0.700, 0.400)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("m3")
+size = Vector3(0.500, 0.300, 0.050)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("m2")
+size = Vector3(0.550, 0.200, 0.500)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("m2")
+size = Vector3(0.360, 0.340, 0.340)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("m3")
+size = Vector3(0.400, 0.400, 0.060)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("m4")
+size = Vector3(0.220, 0.050, 0.020)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("m2")
+size = Vector3(0.140, 0.500, 0.140)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = ExtResource("m2")
+size = Vector3(0.140, 0.500, 0.140)
+
+[sub_resource type="BoxMesh" id="s9"]
+material = ExtResource("m5")
+size = Vector3(0.070, 0.070, 0.500)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("m5")
+size = Vector3(0.140, 0.100, 0.100)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = ExtResource("m5")
+size = Vector3(0.140, 0.100, 0.100)
+
+[node name="PosedJackalShell" type="Node3D"]
+
+[node name="Crate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.250, 0.000)
+mesh = SubResource("s0")
+
+[node name="Torso" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 0.9903, 0.1392, 0.0000, -0.1392, 0.9903, 0.000, 0.850, 0.000)
+mesh = SubResource("s1")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 0.9903, 0.1392, 0.0000, -0.1392, 0.9903, 0.000, 0.950, 0.220)
+mesh = SubResource("s2")
+
+[node name="Legs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.550, 0.300)
+mesh = SubResource("s3")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9903, 0.1392, 0.0000, -0.1392, 0.9903, 0.0000, 0.0000, -0.0000, 1.0000, 0.020, 1.400, 0.060)
+mesh = SubResource("s4")
+
+[node name="Mask" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9903, 0.1392, 0.0000, -0.1392, 0.9903, 0.0000, 0.0000, -0.0000, 1.0000, 0.020, 1.400, 0.260)
+mesh = SubResource("s5")
+
+[node name="Eye" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9903, 0.1392, 0.0000, -0.1392, 0.9903, 0.0000, 0.0000, -0.0000, 1.0000, 0.020, 1.430, 0.300)
+mesh = SubResource("s6")
+
+[node name="ArmL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9962, 0.0755, -0.0436, -0.0872, 0.8627, -0.4981, 0.0000, 0.5000, 0.8660, -0.400, 0.850, 0.150)
+mesh = SubResource("s7")
+
+[node name="ArmR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9962, -0.0298, 0.0819, 0.0872, 0.3407, -0.9361, 0.0000, 0.9397, 0.3420, 0.400, 1.000, 0.300)
+mesh = SubResource("s8")
+
+[node name="Bone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.400, 1.080, 0.550)
+mesh = SubResource("s9")
+
+[node name="BoneEndA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.400, 1.080, 0.820)
+mesh = SubResource("s10")
+
+[node name="BoneEndB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.400, 1.080, 0.280)
+mesh = SubResource("s11")
