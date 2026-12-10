@@ -1,6 +1,8 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://pickups/ammo_pickup.gd" id="1_pickup"]
+[ext_resource type="PackedScene" path="res://art/pickups/ammo_rifle.glb" id="2_model"]
+[ext_resource type="Texture2D" path="res://art/pickups/pickup_palette.png" id="3_palette"]
 
 [sub_resource type="StandardMaterial3D" id="ink_outline"]
 cull_mode = 1
@@ -9,43 +11,16 @@ albedo_color = Color(0.078, 0.063, 0.071, 1)
 grow = true
 grow_amount = 0.026
 
-[sub_resource type="StandardMaterial3D" id="ink_outline_thin"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.078, 0.063, 0.071, 1)
-grow = true
-grow_amount = 0.018
-
-[sub_resource type="StandardMaterial3D" id="crate_mat"]
+[sub_resource type="StandardMaterial3D" id="pickup_mat"]
 next_pass = SubResource("ink_outline")
 diffuse_mode = 3
 specular_mode = 1
-albedo_color = Color(0.13, 0.75, 0.92, 1)
+albedo_texture = ExtResource("3_palette")
 roughness = 0.88
+texture_filter = 0
 emission_enabled = true
-emission = Color(0.13, 0.75, 0.92, 1)
 emission_energy_multiplier = 0.25
-
-[sub_resource type="StandardMaterial3D" id="lid_mat"]
-next_pass = SubResource("ink_outline_thin")
-diffuse_mode = 3
-specular_mode = 1
-albedo_color = Color(0.08, 0.52, 0.72, 1)
-roughness = 0.88
-emission_enabled = true
-emission = Color(0.08, 0.52, 0.72, 1)
-emission_energy_multiplier = 0.2
-
-[sub_resource type="StandardMaterial3D" id="strap_mat"]
-next_pass = SubResource("ink_outline_thin")
-diffuse_mode = 3
-specular_mode = 1
-albedo_color = Color(0.15, 0.14, 0.17, 1)
-roughness = 0.92
-
-[sub_resource type="StandardMaterial3D" id="accent_mat"]
-shading_mode = 0
-albedo_color = Color(0.72, 0.96, 1, 1)
+emission_texture = ExtResource("3_palette")
 
 [sub_resource type="StandardMaterial3D" id="ring_outer_mat"]
 shading_mode = 0
@@ -54,30 +29,6 @@ albedo_color = Color(0.078, 0.063, 0.071, 1)
 [sub_resource type="StandardMaterial3D" id="ring_inner_mat"]
 shading_mode = 0
 albedo_color = Color(0.15, 0.78, 0.95, 1)
-
-[sub_resource type="BoxMesh" id="crate_mesh"]
-material = SubResource("crate_mat")
-size = Vector3(0.84, 0.42, 0.44)
-
-[sub_resource type="BoxMesh" id="lid_mesh"]
-material = SubResource("lid_mat")
-size = Vector3(0.9, 0.1, 0.48)
-
-[sub_resource type="BoxMesh" id="strap_mesh"]
-material = SubResource("strap_mat")
-size = Vector3(0.09, 0.46, 0.47)
-
-[sub_resource type="BoxMesh" id="accent_mesh"]
-material = SubResource("accent_mat")
-size = Vector3(0.32, 0.12, 0.46)
-
-[sub_resource type="BoxMesh" id="handle_top"]
-material = SubResource("strap_mat")
-size = Vector3(0.42, 0.07, 0.09)
-
-[sub_resource type="BoxMesh" id="handle_post"]
-material = SubResource("strap_mat")
-size = Vector3(0.07, 0.14, 0.09)
 
 [sub_resource type="CylinderMesh" id="ring_outer"]
 material = SubResource("ring_outer_mat")
@@ -120,33 +71,8 @@ mesh = SubResource("ring_inner")
 [node name="Visual" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
 
-[node name="Crate" type="MeshInstance3D" parent="Visual"]
-mesh = SubResource("crate_mesh")
+[node name="Model" parent="Visual" instance=ExtResource("2_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0)
 
-[node name="Lid" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
-mesh = SubResource("lid_mesh")
-
-[node name="StrapLeft" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.02, 0)
-mesh = SubResource("strap_mesh")
-
-[node name="StrapRight" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.02, 0)
-mesh = SubResource("strap_mesh")
-
-[node name="AccentPlate" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
-mesh = SubResource("accent_mesh")
-
-[node name="HandleTop" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
-mesh = SubResource("handle_top")
-
-[node name="HandleLeft" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.175, 0.27, 0)
-mesh = SubResource("handle_post")
-
-[node name="HandleRight" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.27, 0)
-mesh = SubResource("handle_post")
+[node name="ammo_rifle" parent="Visual/Model" index="0"]
+material_override = SubResource("pickup_mat")

@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://ui/hud/input_device.gd" id="8"]
 [ext_resource type="PackedScene" path="res://ui/damage_numbers/damage_numbers.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://ui/hud/boss_pips.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://vfx/hit_direction/hit_direction.tscn" id="hitdir"]
 [ext_resource type="PackedScene" path="res://ui/story/story_captions.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://ui/hud/speedrun_timer.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
@@ -69,6 +70,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3")
+
+[node name="HitDirection" parent="Root" instance=ExtResource("hitdir")]
+unique_name_in_owner = true
 
 [node name="Crosshair" type="Control" parent="Root"]
 layout_mode = 1
