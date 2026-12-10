@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level4/level_4.tscn",
+  "output_dir": "res://proof_out",
+  "width": 960,
+  "height": 540,
+  "initial_settle_frames": 60,
+  "shots": [
+    { "name": "task-903-trench-nook", "position": [1.2, 2.6, -116.5], "look_at": [-3.6, 1.6, -122.5], "fov": 55, "settle_frames": 20 },
+    { "name": "task-903-rim-cluster", "position": [5.5, 5.6, -50.0], "look_at": [13.0, 4.3, -61.5], "fov": 60, "settle_frames": 20 },
+    { "name": "task-903-deck-cache", "position": [5.0, 13.2, -408.0], "look_at": [13.4, 12.0, -418.5], "fov": 60, "settle_frames": 20 }
+  ]
+}
