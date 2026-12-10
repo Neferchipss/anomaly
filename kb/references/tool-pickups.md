@@ -14,6 +14,9 @@ Used by: #860
 - Flat palette swatches, comic shader, ink hull; parts at least 2 cm thick so ink does not swallow them.
 
 ## Checklist
-- [ ] The three silhouettes differ from the front and from the side (they spin)
-- [ ] Reads at 15 m in game
-- [ ] One surface, at most 3,000 tris each
+- [x] The three silhouettes differ from the front and from the side (they spin)
+- [x] Reads at 15 m in game
+- [x] One surface, at most 3,000 tris each (1,428 / 868 / 852)
+
+## Gotcha (#860)
+**Levels build stands around pickup spots.** The Shanty Overpass has a solid 0.9 m `SupplyCrateBase` (no collision) around its volley pickup that swallowed a model centred at 0.7 m. Models now sit with their base `FLOAT_BASE_M` (0.6 m) above the pickup origin. Capture every placed spot, not only a lineup.
