@@ -1,0 +1,24 @@
+{
+  "scene": "res://ui/level_clear/proof/level_clear_proof_l2.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    {
+      "name": "task-601-after-level-2",
+      "position": [
+        0,
+        1.8,
+        15
+      ],
+      "look_at": [
+        0,
+        2,
+        -6
+      ],
+      "fov": 68
+    }
+  ]
+}
