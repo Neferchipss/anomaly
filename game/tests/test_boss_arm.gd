@@ -238,3 +238,27 @@ func test_joint_death_emits_destroyed_once_and_arm_goes_still() -> void:
 	if arm.active:
 		fail("a destroyed arm was reactivated")
 	(parts[0] as Node).free()
+
+
+func test_controller_api() -> void:
+	var parts: Array = _make()
+	var arm: BossArm = parts[1]
+	if arm.is_attacking():
+		fail("idle arm reports is_attacking")
+	arm.attack(&"sweep")
+	if not arm.is_attacking():
+		fail("is_attacking false during a sweep")
+	arm.advance(1.0) # must not skew the arm's own clock
+	arm.set_weakpoint_enabled(false)
+	if arm.joint_hurtbox.collision_layer != 0:
+		fail("set_weakpoint_enabled(false) left the joint shootable")
+	arm.set_weakpoint_enabled(true)
+	if arm.joint_hurtbox.collision_layer == 0:
+		fail("set_weakpoint_enabled(true) did not restore the joint")
+	arm.part_id = &"arm_2"
+	var count: Array[int] = [0]
+	arm.destroyed.connect(func() -> void: count[0] += 1)
+	arm.retire()
+	if not arm.is_destroyed() or count[0] != 0:
+		fail("retire must mark the arm destroyed without emitting destroyed")
+	(parts[0] as Node).free()

@@ -39,6 +39,9 @@ const KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
 @onready var circle: MeshInstance3D = $SlamCircle
 @onready var audio: AudioStreamPlayer3D = $Audio
 
+## The part id the controller reports in events, e.g. `&"arm_2"`.
+@export var part_id: StringName = &"arm_0"
+
 var target: Node3D
 var state: State = State.RETRACTED
 var current_kind: StringName = &""
@@ -54,10 +57,13 @@ var _sweep_dir := Vector3.FORWARD
 var _sweep_prev_deg: float = 0.0
 var _hit_this_attack: bool = false
 var _tear_t: float = 0.0
+var _weakpoint_enabled: bool = true
+var _joint_layer: int = 0
 var _joint_mat: StandardMaterial3D
 
 
 func _ready() -> void:
+	_joint_layer = joint_hurtbox.collision_layer
 	joint_damageable.max_health = Tune.data.boss_arm_joint_hp
 	joint_damageable.died.connect(_on_joint_died)
 	jab_attack.damage = Tune.data.boss_arm_jab_damage
@@ -91,6 +97,35 @@ func set_active(on: bool) -> void:
 ## Pulls the arm back into the wall now (cancels any attack).
 func retract() -> void:
 	set_active(false)
+
+
+## Controller API (the #553 stub's names), thin wrappers over this arm's own methods.
+func is_attacking() -> bool:
+	return is_busy()
+
+
+## The arm advances itself in `_physics_process`; kept so the controller can drive it either way.
+func advance(_delta: float) -> void:
+	pass
+
+
+## Shows or hides the joint's hit area (the controller opens it only while it wants it shootable).
+func set_weakpoint_enabled(on: bool) -> void:
+	if state == State.DEAD:
+		return
+	_weakpoint_enabled = on
+	joint_hurtbox.collision_layer = _joint_layer if on else 0
+
+
+## Marks the arm gone without events (debug start at a later phase).
+func retire() -> void:
+	if state == State.DEAD:
+		return
+	retract()
+	state = State.DEAD
+	_tear_t = Tune.data.boss_arm_tear_fall_s
+	_tick_tear(0.0)
+	joint_hurtbox.set_deferred(&"collision_layer", 0)
 
 
 func is_busy() -> bool:
