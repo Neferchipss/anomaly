@@ -17,3 +17,6 @@ Written from the model's knowledge of these games; no footage was re-watched or 
 
 ## Not done
 - No slam sound, no per-stat count-up, no rank.
+
+## Next level
+- NEXT LEVEL is live only when the next level scene file exists; otherwise the button says COMING SOON. Level 5 opens no card (it ends on its own ending screen).

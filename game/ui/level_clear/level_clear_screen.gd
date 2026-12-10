@@ -10,9 +10,22 @@ signal next_level_requested(scene_path: String)
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
 const GROUP_DEATH_SCREEN := &"death_screen"
-const LEVEL_NAMES: Dictionary[StringName, String] = {&"level_1": "Abandoned Outskirts"}
-## Level id -> entry scene of the level after it. Empty until Level 2 exists.
-const NEXT_LEVEL_SCENES: Dictionary[StringName, String] = {}
+const LEVEL_NAMES: Dictionary[StringName, String] = {
+	&"level_1": "Abandoned Outskirts",
+	&"level_2": "Outpost 1",
+	&"level_3": "The Street",
+	&"level_4": "Outpost 2",
+	&"level_5": "Inside the Factory",
+}
+## Level id -> entry scene of the level after it. `ENDING_LEVEL` has no entry.
+const NEXT_LEVEL_SCENES: Dictionary[StringName, String] = {
+	&"level_1": "res://levels/level2/level_2.tscn",
+	&"level_2": "res://levels/level3/level_3.tscn",
+	&"level_3": "res://levels/level4/level_4.tscn",
+	&"level_4": "res://levels/level5/level_5.tscn",
+}
+## The last level ends on its own ending screen, so it opens no card.
+const ENDING_LEVEL := &"level_5"
 const UPGRADES_SCENE_PATH := "res://ui/skills/upgrades_screen.tscn"
 const COMING_SOON_TEXT := "NEXT LEVEL · COMING SOON"
 const OPEN_ANIM_S := 0.18
@@ -20,6 +33,8 @@ const SLAM_START_SCALE := Vector2(1.35, 1.35)
 
 ## Set false in headless tests so the runner tree is not replaced.
 @export var allow_scene_change: bool = true
+## Decides whether a next-level scene can be offered. Tests swap it.
+var scene_exists: Callable = ResourceLoader.exists
 
 var _is_open: bool = false
 var _next_scene: String = ""
@@ -106,7 +121,7 @@ func is_open() -> bool:
 
 
 func open(level_id: StringName, time_sec: float) -> void:
-	if _is_open or _death_screen_up():
+	if _is_open or level_id == ENDING_LEVEL or _death_screen_up():
 		return
 	_is_open = true
 	_previous_mouse_mode = Input.mouse_mode
@@ -121,6 +136,9 @@ func open(level_id: StringName, time_sec: float) -> void:
 	_new_best.visible = time_sec > 0.0 and best != Progress.NO_TIME and time_sec <= best
 
 	_next_scene = NEXT_LEVEL_SCENES.get(level_id, "")
+	# Only offered once its scene file exists, so Levels 4 and 5 light up when they merge.
+	if not _next_scene.is_empty() and not bool(scene_exists.call(_next_scene)):
+		_next_scene = ""
 	_next_button.disabled = _next_scene.is_empty()
 	_next_button.focus_mode = Control.FOCUS_NONE if _next_button.disabled else Control.FOCUS_ALL
 	_next_button.text = COMING_SOON_TEXT if _next_button.disabled else "NEXT LEVEL"
