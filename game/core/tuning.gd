@@ -137,6 +137,11 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
 ## A put-away mode's magazine refills from its reserve after this long.
 @export_range(0.0, 30.0, 0.1) var stowed_reload_s: float = 2.0
+## Empty-gun feedback (#739): a dry gun with no reserve swaps to a mode with ammo after this long.
+@export_range(0.0, 2.0, 0.05) var empty_swap_delay_s: float = 0.25
+## The ammo count pulses at or below this share of the magazine, at `low_ammo_pulse_hz`.
+@export_range(0.0, 1.0, 0.05) var low_ammo_fraction: float = 0.25
+@export_range(0.5, 10.0, 0.5) var low_ammo_pulse_hz: float = 3.0
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## Real seconds the game almost freezes on a weakpoint hit (0 turns it off).
 @export_range(0.0, 0.5, 0.005) var weakpoint_hitstop_s: float = 0.04

@@ -1,0 +1,22 @@
+{
+  "scene": "res://levels/level1/level_1.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 6,
+  "shots": [
+    {
+      "name": "task-739-low-ammo",
+      "spawn_scene": "res://ui/hud/proof/proof_ammo_low.tscn",
+      "spawn_position": [0, 0, 0],
+      "settle_frames": 10
+    },
+    {
+      "name": "task-739-empty-swap",
+      "spawn_scene": "res://ui/hud/proof/proof_ammo_empty.tscn",
+      "spawn_position": [0, 0, 0],
+      "settle_frames": 10
+    }
+  ]
+}
