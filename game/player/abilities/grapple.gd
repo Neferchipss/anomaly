@@ -157,7 +157,7 @@ func release_early() -> bool:
 	last_exit_velocity = release_vel
 	_start_cooldowns(point)
 	_player.motion_locked = false
-	_player.launch(release_vel)
+	_player.launch(release_vel, &"grapple")
 	_hide_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
@@ -363,7 +363,7 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
 
 	_start_cooldowns(point)
 	_player.motion_locked = false
-	_player.launch(exit_vel)
+	_player.launch(exit_vel, &"grapple")
 	_hide_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
