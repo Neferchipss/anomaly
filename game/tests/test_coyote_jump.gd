@@ -11,7 +11,7 @@ func fail(msg: String) -> void:
 
 
 func test_coyote_jump_succeeds_at_005_fails_at_015() -> void:
-	for case: Array in [[1, true], [9, false]]:
+	for case: Array in [[1, true], [7, false]]:
 		var world: Node3D = await _world(0.05)
 		var player: Player = world.get_node("Player") as Player
 		_floor_shape(world).disabled = true  # the ledge is gone
