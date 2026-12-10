@@ -93,6 +93,12 @@ var _dead: bool = false
 var _hit_flash_left: float = 0.0
 
 
+# Shared across Claws so a spawn doesn't rebuild paint or meshes (about 45 ms).
+static var _mask_tex_cache: Array[Texture2D] = []
+static var _head_palette_tex: Texture2D = null
+static var _reuv_cache: Dictionary = {} # source ArrayMesh -> re-UV'd ArrayMesh
+
+
 func _ready() -> void:
 	_build_rig()
 
@@ -374,12 +380,14 @@ func _build_rig() -> void:
 ## The head under the comic shader: crimson crown and skull, teal muzzle, tan neck (palette UVs).
 func _make_head_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	var mat: ShaderMaterial = _make_model_mat(source)
-	var palette := Image.create(3, 1, false, Image.FORMAT_RGB8)
-	palette.set_pixel(0, 0, MASK_CROWN_CRIMSON)
-	palette.set_pixel(1, 0, MASK_PLATE_TEAL)
-	palette.set_pixel(2, 0, SKIN_TAN)
+	if _head_palette_tex == null:
+		var palette := Image.create(3, 1, false, Image.FORMAT_RGB8)
+		palette.set_pixel(0, 0, MASK_CROWN_CRIMSON)
+		palette.set_pixel(1, 0, MASK_PLATE_TEAL)
+		palette.set_pixel(2, 0, SKIN_TAN)
+		_head_palette_tex = ImageTexture.create_from_image(palette)
 	mat.set_shader_parameter(&"albedo_color", Color.WHITE)
-	mat.set_shader_parameter(&"albedo_texture", ImageTexture.create_from_image(palette))
+	mat.set_shader_parameter(&"albedo_texture", _head_palette_tex)
 	return mat
 
 
@@ -396,7 +404,7 @@ func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
 	if source.resource_name == MASK_MATERIAL_NAME:
-		var zones: Array[Texture2D] = _make_mask_textures()
+		var zones: Array[Texture2D] = mask_textures()
 		mat.set_shader_parameter(&"albedo_color", Color.WHITE)
 		mat.set_shader_parameter(&"albedo_texture", zones[0])
 		mat.set_shader_parameter(&"emissive_mask", zones[1])
@@ -443,6 +451,13 @@ static func mask_zone_colour(zone: int) -> Color:
 	return WEAKPOINT_AMBER
 
 
+## The paint textures, built once and shared by every Claw (each Claw keeps its own material).
+static func mask_textures() -> Array[Texture2D]:
+	if _mask_tex_cache.is_empty():
+		_mask_tex_cache = _make_mask_textures()
+	return _mask_tex_cache
+
+
 ## Albedo and emission paint of the mask, one pixel per mm-ish of the head's front view.
 static func _make_mask_textures() -> Array[Texture2D]:
 	var albedo := Image.create(MASK_TEX_PX_W, MASK_TEX_PX_H, false, Image.FORMAT_RGB8)
@@ -471,6 +486,9 @@ func _reuv_mesh(mi: MeshInstance3D, uv_for: Callable) -> void:
 	var src: ArrayMesh = mi.mesh as ArrayMesh
 	if src == null or src.get_surface_count() == 0:
 		return
+	if _reuv_cache.has(src):
+		mi.mesh = _reuv_cache[src]
+		return
 	var arr: Array = src.surface_get_arrays(0)
 	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
@@ -498,6 +516,7 @@ func _reuv_mesh(mi: MeshInstance3D, uv_for: Callable) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
 	mesh.surface_set_material(0, src.surface_get_material(0))
+	_reuv_cache[src] = mesh
 	mi.mesh = mesh
 
 

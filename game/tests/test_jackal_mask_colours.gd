@@ -80,3 +80,31 @@ func test_mask_colours_and_glow() -> void:
 
 	tree.root.remove_child(claw)
 	claw.free()
+
+
+func test_second_claw_reuses_paint_and_meshes() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var claws: Array[Node3D] = []
+	for i: int in 2:
+		var c: Node3D = ClawScene.instantiate()
+		c.set("ai_enabled", false)
+		tree.root.add_child(c)
+		claws.append(c)
+	await tree.process_frame
+	var mats: Array[ShaderMaterial] = []
+	var meshes: Array[Mesh] = []
+	for c: Node3D in claws:
+		var m := c.get_node(^"VisualRoot").find_child("mask", true, false) as MeshInstance3D
+		mats.append(m.get_surface_override_material(0) as ShaderMaterial)
+		meshes.append(m.mesh)
+	if mats[0] == mats[1]:
+		fail("each Claw needs its own mask material so one flashes alone")
+	if mats[0].get_shader_parameter(&"albedo_texture") != mats[1].get_shader_parameter(&"albedo_texture"):
+		fail("the mask albedo texture should be shared between Claws")
+	if mats[0].get_shader_parameter(&"emissive_mask") != mats[1].get_shader_parameter(&"emissive_mask"):
+		fail("the mask emission texture should be shared between Claws")
+	if meshes[0] != meshes[1]:
+		fail("the re-UV'd mask mesh should be shared between Claws")
+	for c: Node3D in claws:
+		tree.root.remove_child(c)
+		c.free()
