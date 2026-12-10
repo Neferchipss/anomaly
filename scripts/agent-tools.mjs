@@ -480,6 +480,10 @@ async function precheck(bodyFile) {
   const touches = (/^\s*Touches:\s*(.+)$/im.exec(issue.body || '')?.[1] || '').split(',').map((s) => s.trim().replace(/^`|`$/g, ''));
   const waiting = res.fails.filter((m) => /^Protected file (\S+):/.test(m) && touches.includes(/^Protected file (\S+):/.exec(m)[1]));
   if (waiting.length) { res.fails = res.fails.filter((m) => !waiting.includes(m)); res.notes.push(...waiting.map((m) => `${m} (named in the task's Touches: the orchestrator adds guard:ok)`)); }
+  // a changed existing test also needs guard:ok, which only exists once the PR does: don't block opening the PR (#895).
+  // The worker explains each changed test in the PR body; the reviewer or orchestrator grants guard:ok after reading it.
+  const testEdits = res.fails.filter((m) => /^Existing test \S+ was (changed|deleted)/.test(m));
+  if (testEdits.length) { res.fails = res.fails.filter((m) => !testEdits.includes(m)); res.notes.push(...testEdits.map((m) => `${m} Open the PR anyway and add a "### Changed tests" section saying why each one changed; the orchestrator adds guard:ok after review.`)); }
   for (const m of res.notes) console.log(`note: ${m}`);
   if (res.fails.length) {
     console.log(`PRECHECK FAIL (the guard would fail this PR):\n${res.fails.map((m) => `- ${m}`).join('\n')}`);
