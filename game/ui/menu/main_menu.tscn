@@ -303,12 +303,24 @@ text = "OPTIONS"
 script = ExtResource("4")
 font_size_px = 25
 
-[node name="QuitButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(324, 54)
+[node name="QuitRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 layout_mode = 2
-size_flags_horizontal = 0
+theme_override_constants/separation = 18
+
+[node name="QuitButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/QuitRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 54)
+layout_mode = 2
 text = "QUIT"
+script = ExtResource("4")
+secondary_style = true
+font_size_px = 24
+
+[node name="CreditsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/QuitRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 54)
+layout_mode = 2
+text = "CREDITS"
 script = ExtResource("4")
 secondary_style = true
 font_size_px = 24
