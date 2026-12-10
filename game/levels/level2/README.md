@@ -135,3 +135,7 @@ Instanced as `Ledger` in `level_2.tscn`; `L2LedgerLayer` (`l2_ledger_layer.gd`) 
 - **Navigation:** the dead hook glows only once the grapple is owned; the padlock sits in the open on the yard wall.
 
 Gotcha: in a `.tscn` `Transform3D(a, b, c, d, e, f, g, h, i, ox, oy, oz)` the nine numbers are the basis **rows**. A `SecretPocket` whose alcove should run toward world `+X` (door facing `-X`) needs `Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, ...)`; the transposed matrix turns the alcove the wrong way. A proof shot from where the player stands caught it.
+
+## Junkyard dressing (`l2_junk_dressing.tscn`, task #901)
+
+SAM 3D props from `art/props/sam3d/` (tyre_stack, scrap_pile, pallet_stack, cable_spool, jerry_can, wheelbarrow) in 9 clusters of 2-5 (33 placements), instanced once into `level_2.tscn` as `JunkDressing` (world coordinates, groups `RiggersGap`, `Catwalk`, `A1`, `A2`). Connector clusters sit against the container walls at 8.5-10.5 m from the walking line; arena clusters sit in pit/yard corners outside the chute-to-chute fight lanes and the 9 m arena core. Instance reuse only (each prop = 2 draw items: surface + ink pass). The kit container stacks have no collider, so the test checks their boxes too. Test `test_l2_dressing.gd`; proof `proof/l2_dressing_proof.tscn` + `game/tools/shots/task-901.json`.

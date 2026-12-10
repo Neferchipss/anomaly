@@ -1,5 +1,13 @@
 # Level 5 — Inside the Factory
 
+## The assembled level (`level_5.tscn`, `level_5.gd`, #603)
+
+Order: C5A Breach Intake (origin) -> A1 Furnace Foundry at `(0, -22, -258.4)` (its entry alcove floor meets the Intake's overlook deck at `y -16`) -> C5B Spine Catwalk at `(-15, -22, -289.8)` (its landing starts where the Foundry's exit stub ends) -> `l5_boss_heart.tscn` at `(-15, -14.5, -564.8)` (its entry stub meets the Catwalk's top deck, `y 14` local). Pieces are instanced whole; `Level5.STRIP` removes what only makes sense stand-alone (extra Player/HUD/spawns/environments, the Intake's side walls + rail + catch floor, the Foundry's alcove back wall and exit-stub end cap, the Catwalk's back/far walls). Patch nodes close the joints again: `IntakeWalls` (side walls shortened to the alcove, end wall with the alcove opening), `CatwalkPatch/BackWall` (behind the landing, opening for the stub), `CatwalkPatch/DeckEnd` (far wall with a 2.4 x 2.8 doorway into the boss hall tunnel). `_open_boss_tunnel()` cuts the boss stub's 0.6 m outer cap at runtime (the boss scene file is not edited).
+- No `LevelExit`: the level ends when the boss dies. **`Level5.complete_level()`** emits `Events.level_completed(&"level_5", time_sec)` once and ignores later calls (returns true only on the call that emitted). The boss task (#565) connects the boss's death to it.
+- Spawn at the Intake's yard. Death inside the Foundry restarts that arena (its own checkpoint). No ambience yet (the Level 4/5 ambience task adds it); `CombatMusic` uses the default track set.
+- Test `game/tests/test_level_5.gd`; proof driver `level_5_proof.tscn` (`task-603.json`: roofs hidden, route dotted).
+- Gotcha: the Catwalk's art dressing (`art/env/level5/l5_dress_catwalk.gd`) looks up `Geometry/Floors/TopDeck` and friends, so never strip those nodes; patch around them instead.
+
 ## Boss stage: the Heart of the Wreck (`l5_boss_heart.tscn`, task #448)
 
 Greybox, 56 m across (hall radius 29 m, walls 1 m thick), 22 m ceiling. Controller `l5_boss_heart.gd` (`class_name BossHeartStage`), supply stations `l5_supply_station.gd` (`SupplyStation`). Test: `game/tests/test_l5_boss_heart.gd`.
