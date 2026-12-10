@@ -74,5 +74,6 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Skill tree sounds (buy clunk, refund ratchet, point-earned chime, deny knock) | [skill-tree-audio](skill-tree-audio.md) | Hades Mirror, Borderlands 2, Dead Cells forge, Sekiro | #525 (`SkillSfx`) |
 | Remnant props (D-006) | [remnant-props.md](remnant-props.md) | The Last of Us Part II, Return of the Obra Dinn, Disco Elysium | #654 |
 | Skill tree screen (columns, fork pairs, locked reasons) | [skill-tree-screen](skill-tree-screen.md) | Hades Mirror, Ultrakill shop, Sekiro | #527 |
+| Smash feel (instant break, debris, need-based drops, 3 m collect) | [smash-feel](smash-feel.md) | Half-Life 2 crates, Borderlands loot pops, DOOM Eternal barrels (from memory) | #628 |
 | Bad Ideas menu (cheat/modifier toggles) | [bad-ideas-menu](bad-ideas-menu.md) | Celeste Assist Mode, Hades Pact of Punishment | #658 |
 | Checkpoint Rampart (L4 A1, buffer on a bridge) | [level4-checkpoint-rampart](level4-checkpoint-rampart.md) | ULTRAKILL Idol + Hookpoints, DOOM Eternal Buff Totem | #449 |
