@@ -15,6 +15,9 @@ extends Node3D
 signal cut
 ## A lash tell started (`lash()` was accepted).
 signal lash_started
+## Audio/controller aliases (contract `boss`): `lashed` fires with `lash_started`, `taut_changed` on `set_taut`.
+signal lashed
+signal taut_changed(on: bool)
 signal lash_parried
 signal lash_landed
 ## The lash is over and the tip is back up.
@@ -58,6 +61,8 @@ var _fall_to: PackedVector3Array = PackedVector3Array()
 var _segments: Array[MeshInstance3D] = []
 var _cable_mat: StandardMaterial3D
 var _anchor_mat: StandardMaterial3D
+## The amber weakpoint hurtbox (alias of `$Anchor`, for the boss controller).
+var anchor: Area3D
 
 @onready var _damageable: Damageable = $Damageable
 @onready var _anchor: Area3D = $Anchor
@@ -68,6 +73,7 @@ var _anchor_mat: StandardMaterial3D
 
 
 func _ready() -> void:
+	anchor = _anchor
 	_damageable.max_health = Tune.data.boss_cable_anchor_health
 	_damageable.damaged.connect(_on_anchor_damaged)
 	_damageable.died.connect(_on_anchor_died)
@@ -105,13 +111,16 @@ func lash(target: Node3D = null) -> void:
 			tip_meshes.append(_segments[idx])
 	_tell.start_tell(Tune.data.boss_cable_lash_tell_s, tip_meshes)
 	lash_started.emit()
+	lashed.emit()
 
 
 ## The groan and tightening before the pendulum swing. `false` lets the cable go loose again.
 func set_taut(on: bool) -> void:
 	if _cut_done:
 		return
-	_taut = on
+	if on != _taut:
+		_taut = on
+		taut_changed.emit(on)
 
 
 ## Controller hook: puts the cable back to a fresh, intact, hanging state (anchor at full health).
@@ -469,3 +478,17 @@ func _update_anchor_glow() -> void:
 func _enter(next: State) -> void:
 	state = next
 	_state_t = 0.0
+
+
+## Controller hook: the anchor can only be shot while the phase has it live.
+func set_weakpoint_enabled(on: bool) -> void:
+	if _cut_done:
+		return
+	_anchor.collision_layer = 4 if on else 0
+	_anchor.visible = on
+
+
+## Kills the anchor through the damage contract (what a lethal shot does).
+func kill_weakpoint() -> void:
+	if _damageable.health > 0.0:
+		_damageable.apply_damage(_damageable.health, null, true)
