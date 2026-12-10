@@ -34,6 +34,8 @@ var _mode: WeaponMode
 var _ammo: Dictionary[StringName, Ammo] = {}
 var _reload_left: float = 0.0
 var _switch_left: float = 0.0
+## Quick Hands: seconds left of the faster switch after a weakpoint kill.
+var _quick_hands_left: float = 0.0
 var _wheel_handled_frame: int = -1
 var _viewmodel_rest: Vector3 = Vector3.ZERO
 var _barrel: Node3D
@@ -76,6 +78,7 @@ func _ready() -> void:
 	_update_visual(0.0)
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
+	Events.enemy_killed.connect(_on_enemy_killed)
 	# deferred, so a HUD that enters the tree after the player still hears it
 	_announce.call_deferred()
 
@@ -96,6 +99,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	for mode: WeaponMode in modes:
 		_tick_mode(mode, delta)
+	_quick_hands_left = maxf(_quick_hands_left - delta, 0.0)
 	if _switch_left > 0.0:
 		_switch_left -= delta
 		if _switch_left <= TIME_EPSILON:
@@ -176,12 +180,12 @@ func set_mode(id: StringName) -> void:
 			return
 
 
-## Switches to `id` with the `mode_switch_s` transform delay, cancelling any reload.
+## Switches to `id` with the transform delay (`_switch_delay_s`), cancelling any reload.
 ## Unknown modes and the currently equipped mode are ignored.
 func switch_mode(id: StringName) -> void:
 	for mode: WeaponMode in modes:
 		if mode.id == id and mode != _mode and _mode_allowed(mode):
-			_equip(mode, Tune.data.mode_switch_s)
+			_equip(mode, _switch_delay_s())
 			return
 
 
@@ -196,7 +200,24 @@ func cycle_mode(step: int) -> void:
 		if _mode_allowed(modes[next_idx]):
 			break
 	if next_idx != current_idx and _mode_allowed(modes[next_idx]):
-		_equip(modes[next_idx], Tune.data.mode_switch_s)
+		_equip(modes[next_idx], _switch_delay_s())
+
+
+## `mode_switch_s`, or Quick Hands' shorter time inside its window.
+func _switch_delay_s() -> float:
+	if _quick_hands_left > TIME_EPSILON and Skills.owns(&"quick_hands"):
+		return Tune.data.skill_quick_hands_switch_s
+	return Tune.data.mode_switch_s
+
+
+## Marksman nodes (D-005) that reward a weakpoint kill.
+func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
+	if not by_weakpoint:
+		return
+	if Skills.owns(&"quick_hands"):
+		_quick_hands_left = Tune.data.skill_quick_hands_window_s
+	if Skills.owns(&"chain_feed"):
+		refill_mag()
 
 
 ## Contract `tool-unlocks`: the volley gun stays out of reach until it is unlocked.
@@ -225,7 +246,7 @@ func restore_ammo(snapshot: Dictionary) -> void:
 		Events.ammo_changed.emit(id, saved.x, saved.y)
 
 
-## Fills the current magazine from reserve at once (a parry's reward), ending any reload.
+## Fills the current magazine from reserve at once (a parry's reward, or Chain Feed), ending any reload.
 func refill_mag() -> void:
 	_finish_reload()
 

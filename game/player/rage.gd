@@ -8,6 +8,8 @@ extends Node
 
 ## Summed physics deltas can land slightly above or below an exact duration.
 const TIME_EPSILON := 0.0001
+## Set on an enemy for as long as a stagger from a parry or the Burst lasts (Cold Read).
+const COLD_READ_META := &"cold_read_stagger"
 
 ## Current meter value in `[0, Tune.data.rage_max]`.
 var meter: float = 0.0
@@ -48,6 +50,16 @@ func try_activate() -> bool:
 ## Awards Rage for a successful parry.
 func register_parry() -> void:
 	_add_gain(Tune.data.rage_gain_parry)
+
+
+## Called by the parry and the Burst right after they stagger `target`, so Cold Read can tell their
+## stagger from any other. The mark goes when that stagger ends.
+func mark_cold_read(target: Node) -> void:
+	if target == null or target.has_meta(COLD_READ_META) or not _is_staggered(target):
+		return
+	target.set_meta(COLD_READ_META, true)
+	if target.has_signal(&"stagger_ended"):
+		target.connect(&"stagger_ended", target.remove_meta.bind(COLD_READ_META), CONNECT_ONE_SHOT)
 
 
 ## What a checkpoint needs to remember.
@@ -119,7 +131,7 @@ func _on_player_died() -> void:
 
 ## `damage` is what the hit actually deals, so overkill is already left out.
 func _on_hit_landed(
-	_target: Node,
+	target: Node,
 	_point: Vector3,
 	_normal: Vector3,
 	damage: float,
@@ -127,4 +139,12 @@ func _on_hit_landed(
 	_is_rage_shot: bool,
 ) -> void:
 	if is_weakpoint and not gain_blocked:
-		_add_gain(damage * Tune.data.rage_gain_per_weakpoint_damage)
+		var amount: float = damage * Tune.data.rage_gain_per_weakpoint_damage
+		if Skills.owns(&"cold_read") and target != null and target.has_meta(COLD_READ_META) \
+				and _is_staggered(target):
+			amount *= Tune.data.skill_cold_read_rage_mult
+		_add_gain(amount)
+
+
+func _is_staggered(target: Node) -> bool:
+	return target.has_method(&"is_staggered") and bool(target.call(&"is_staggered"))
