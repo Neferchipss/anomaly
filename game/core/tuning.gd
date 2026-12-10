@@ -86,6 +86,16 @@ var aim_assist_slowdown: float:
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
 
+## D-005 Quick Hands: for this long after a weakpoint kill, a mode switch takes the shorter time.
+@export_range(0.0, 10.0, 0.1) var skill_quick_hands_window_s: float = 1.5
+@export_range(0.0, 5.0, 0.01) var skill_quick_hands_switch_s: float = 0.2
+## D-005 Scavenger: the pistol weakpoint-kill drop is this big instead, and flies to the player.
+@export_range(1, 1000, 1) var skill_scavenger_rifle_rounds: int = 25
+@export_range(1, 500, 1) var skill_scavenger_volley_shells: int = 5
+@export_range(1.0, 60.0, 0.5) var skill_scavenger_fly_speed_mps: float = 14.0
+## D-005 Cold Read: Rage from a weakpoint hit on a parry- or Burst-staggered enemy is multiplied by this.
+@export_range(1.0, 5.0, 0.05) var skill_cold_read_rage_mult: float = 1.5
+
 @export_group("Dev")
 @export_range(0.0, 1000.0, 1.0) var dev_hazard_dps: float = 10.0
 @export_range(0.05, 5.0, 0.05) var dev_hazard_tick_s: float = 0.5
@@ -498,6 +508,10 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
 @export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
+## Metres below its spawn height at which an enemy counts as fallen out of the world and is put back at its chute.
+@export_range(5.0, 200.0, 1.0) var enemy_fall_limit_m: float = 30.0
+## Seconds an enemy may make no progress (moved < 1 m, target > 6 m away) before it is put back at its chute.
+@export_range(3.0, 60.0, 0.5) var enemy_stuck_time_s: float = 12.0
 
 @export_subgroup("Presence Audio")
 ## Maximum simultaneous enemy positional presence loops so dense packs (8+ enemies) stay readable.
