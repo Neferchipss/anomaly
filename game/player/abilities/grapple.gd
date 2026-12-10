@@ -467,8 +467,11 @@ func _sample_arc_velocity(u: float) -> Vector3:
 func _start_cooldowns(point: Node3D) -> void:
 	var tune := Tune.data
 	_global_cooldown_left = maxf(tune.grapple_cooldown_s, 0.0)
-	if is_instance_valid(point) and tune.grapple_same_point_cooldown_s > 0.0:
-		_point_cooldowns[point.get_instance_id()] = tune.grapple_same_point_cooldown_s
+	var relock_s: float = tune.grapple_same_point_cooldown_s
+	if Skills.owns(&"quick_winch"):  # D-005 A §3, asked at the moment the point locks
+		relock_s = minf(relock_s, tune.skill_quick_winch_relock_s)
+	if is_instance_valid(point) and relock_s > 0.0:
+		_point_cooldowns[point.get_instance_id()] = relock_s
 
 
 func _tick_cooldowns(delta: float) -> void:
