@@ -78,10 +78,14 @@ var _state: State = State.WALK
 var _state_timer: float = 0.0
 var _state_duration: float = 0.0
 var _cooldown_left: float = 0.0
+## How much the sweep slows at the centre of its arc (0 = constant speed).
+const SWEEP_DWELL := 0.3
+
 var _tick_left: float = 0.0
 var _sweep_center_yaw: float = 0.0
 var _sweep_dir: float = 1.0
 var _sweep_offset: float = 0.0
+var _aim_yaw: float = 0.0
 var _drum_is_broken: bool = false
 var _spinups_started: int = 0
 var _sweeps_started: int = 0
@@ -450,8 +454,9 @@ func _begin_sweep() -> void:
 		var rel: Vector3 = _target.global_position - global_position
 		var local: Vector3 = global_basis.inverse() * rel
 		_sweep_dir = -1.0 if local.x > 0.0 else 1.0
-	_sweep_center_yaw = 0.0
-	_sweep_offset = -_sweep_dir * deg_to_rad(tune.brute_gatling_arc_deg) * 0.5
+	_sweep_center_yaw = _bearing_to_target_yaw()
+	_aim_yaw = _sweep_center_yaw - _sweep_dir * deg_to_rad(tune.brute_gatling_arc_deg) * 0.5
+	_sweep_offset = wrapf(_aim_yaw - rotation.y, -PI, PI)
 	_sweeps_started += 1
 	gatling_sweep_started.emit(_state_duration)
 
@@ -462,7 +467,18 @@ func _tick_sweep(delta: float) -> void:
 	_state_timer -= delta
 	var t: float = 1.0 - clampf(_state_timer / maxf(0.001, _state_duration), 0.0, 1.0)
 	var arc: float = deg_to_rad(tune.brute_gatling_arc_deg)
-	_sweep_offset = _sweep_center_yaw + _sweep_dir * (t - 0.5) * arc
+	# Tracking sweep: the centre follows the player's bearing, the aim chases (centre + sweep
+	# position) and never turns faster than brute_gatling_track_deg_s.
+	var bearing: float = _bearing_to_target_yaw(_sweep_center_yaw)
+	var center_step: float = deg_to_rad(tune.brute_gatling_track_deg_s) * delta
+	var center_err: float = wrapf(bearing - _sweep_center_yaw, -PI, PI) * tune.brute_gatling_track_gain * delta
+	_sweep_center_yaw = wrapf(_sweep_center_yaw + clampf(center_err, -center_step, center_step), -PI, PI)
+	# The stream dwells a little in the middle of the arc (slowest at the centre).
+	var eased_t: float = t + SWEEP_DWELL * sin(TAU * t) / TAU
+	var desired: float = _sweep_center_yaw + _sweep_dir * (eased_t - 0.5) * arc
+	var max_step: float = deg_to_rad(tune.brute_gatling_track_deg_s) * delta
+	_aim_yaw = wrapf(_aim_yaw + clampf(wrapf(desired - _aim_yaw, -PI, PI), -max_step, max_step), -PI, PI)
+	_sweep_offset = wrapf(_aim_yaw - rotation.y, -PI, PI)
 	if _visual != null:
 		_visual.set_firing(true, _sweep_offset)
 	_tick_left -= delta
@@ -478,9 +494,20 @@ func _tick_sweep(delta: float) -> void:
 		gatling_sweep_ended.emit()
 
 
+## World yaw from the Brute to the target (`fallback` when there is none).
+func _bearing_to_target_yaw(fallback: float = 0.0) -> float:
+	if not is_instance_valid(_target):
+		return fallback
+	var flat: Vector3 = _target.global_position - global_position
+	flat.y = 0.0
+	if flat.length_squared() < 0.0001:
+		return fallback
+	return atan2(-flat.x, -flat.z)
+
+
 func _fire_tick() -> void:
 	_shots_fired += 1
-	var yaw: float = rotation.y + _sweep_offset
+	var yaw: float = _aim_yaw
 	var hit: bool = _line_hits_target(yaw)
 	if hit and is_line_blocked_by_cover(get_muzzle_position(), _target.global_position + Vector3.UP * CHEST_HEIGHT_M):
 		hit = false
