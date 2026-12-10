@@ -1,0 +1,11 @@
+{
+  "scene": "res://systems/breakable/dev/breakable_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "shots": [
+    { "name": "task-628-before", "position": [0, 1.9, 3.5], "look_at": [0, 1.0, -2], "fov": 62, "settle_frames": 3 },
+    { "name": "task-628-after", "position": [0, 1.9, 3.5], "look_at": [0, 1.0, -2], "fov": 62, "settle_frames": 55 }
+  ]
+}

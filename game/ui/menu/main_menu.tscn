@@ -1,9 +1,10 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://ui/menu/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/menu/wasteland_backdrop.tscn" id="2"]
 [ext_resource type="Script" path="res://ui/menu/comic_page_overlay.gd" id="3"]
 [ext_resource type="Script" path="res://ui/menu/comic_button.gd" id="4"]
+[ext_resource type="PackedScene" path="res://ui/skills/upgrades_screen.tscn" id="5_upgrades"]
 
 [sub_resource type="StyleBoxFlat" id="masthead_card"]
 content_margin_left = 24.0
@@ -275,6 +276,15 @@ text = "LEVEL SELECT"
 script = ExtResource("4")
 font_size_px = 24
 
+[node name="UpgradesButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(348, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "UPGRADES"
+script = ExtResource("4")
+font_size_px = 25
+
 [node name="DemosButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(348, 56)
@@ -293,12 +303,24 @@ text = "OPTIONS"
 script = ExtResource("4")
 font_size_px = 25
 
-[node name="QuitButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(324, 54)
+[node name="QuitRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 layout_mode = 2
-size_flags_horizontal = 0
+theme_override_constants/separation = 18
+
+[node name="QuitButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/QuitRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 54)
+layout_mode = 2
 text = "QUIT"
+script = ExtResource("4")
+secondary_style = true
+font_size_px = 24
+
+[node name="CreditsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/QuitRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 54)
+layout_mode = 2
+text = "CREDITS"
 script = ExtResource("4")
 secondary_style = true
 font_size_px = 24
@@ -637,3 +659,6 @@ layout_mode = 2
 text = "ANOMALY  //  FRONT-END"
 horizontal_alignment = 2
 label_settings = SubResource("footer_text")
+
+[node name="UpgradesScreen" parent="." instance=ExtResource("5_upgrades")]
+unique_name_in_owner = true

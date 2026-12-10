@@ -31,6 +31,7 @@ const DEFAULTS: Dictionary = {
 	&"damage_number_size": ["gameplay", "m"],
 	&"story_captions": ["gameplay", true],
 	&"speedrun_timer_enabled": ["gameplay", false],
+	&"reduce_flashing": ["gameplay", false],
 	&"impact_feel": ["gameplay", null],
 	&"fov": ["video", null],
 	&"master_volume": ["audio", 100],
@@ -53,6 +54,10 @@ const TUNE_FIELDS: Dictionary = {
 }
 ## Menu units per Tune unit, where they differ (camera shake and hit-stop: 100 % = 1.0).
 const TUNE_SCALES: Dictionary = {&"impact_feel": 100.0}
+## Controls keys that write a Tune field through `_apply_controls`.
+const CONTROL_KEYS: Array[StringName] = [
+	&"invert_y", &"deadzone_inner", &"deadzone_outer", &"aim_assist", &"vibration", &"response_curve",
+]
 const RANGES: Dictionary = {
 	&"mouse_sensitivity": [0.01, 1.0],
 	&"stick_look_speed": [30.0, 720.0],
@@ -137,6 +142,8 @@ func reset_section(section: String) -> void:
 		if TUNE_FIELDS.has(key):
 			Tune.data.set(TUNE_FIELDS[key], _tune_defaults[key])
 			_apply_camera(key)
+		if CONTROL_KEYS.has(key):
+			_apply_controls(key, DEFAULTS[key][1])
 		settings_changed.emit(key)
 	save()
 
@@ -322,12 +329,31 @@ func _sanitize(key: StringName, value: Variant) -> Variant:
 
 
 func _apply(key: StringName) -> void:
+	if CONTROL_KEYS.has(key):
+		_apply_controls(key, _values[key])
 	if VOLUME_BUSES.has(key):
 		_apply_volume(key, _values[key])
 	if TUNE_FIELDS.has(key):
 		var scale: float = TUNE_SCALES.get(key, 1.0)
 		Tune.data.set(TUNE_FIELDS[key], _values[key] / scale)
 		_apply_camera(key)
+
+
+func _apply_controls(key: StringName, value: Variant) -> void:
+	var tune := Tune.data
+	match key:
+		&"invert_y":
+			tune.look_invert_y = bool(value)
+		&"deadzone_inner":
+			tune.look_stick_deadzone_inner = float(value)
+		&"deadzone_outer":
+			tune.look_stick_deadzone_outer = float(value)
+		&"aim_assist":
+			tune.aim_assist_strength = float(value) / 100.0
+		&"vibration":
+			tune.vibration_strength = 1.0 if bool(value) else 0.0
+		&"response_curve":
+			tune.look_stick_curve = CHOICES[key].find(value)
 
 
 func _from_tune(key: StringName, value: float) -> Variant:

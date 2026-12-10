@@ -183,6 +183,7 @@ func _parry(attack: AttackScript, attacker: Node3D) -> void:
 	var rage: Node = _player.get_node_or_null(^"Rage")
 	if rage != null and rage.has_method(&"register_parry"):
 		rage.call(&"register_parry")
+		rage.call(&"mark_cold_read", who)
 	var gun: Node = _camera.get_node_or_null(^"MultiF")
 	if gun != null:
 		gun.call(&"refill_mag")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/level_3.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://levels/level3/l3_a1_slanted_bazaar.tscn" id="4_a1"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_c3b_blast_breach.tscn" id="5_breach"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_a2_overpass_plaza.tscn" id="6_a2"]
+[ext_resource type="PackedScene" path="res://levels/level3/l3_ledger_layer.tscn" id="20_ledger"]
 [ext_resource type="PackedScene" path="res://audio/ambience/traversal_ambience.tscn" id="8_ambience"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
@@ -13,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="Resource" path="res://audio/music/arena_l3/arena_l3.tres" id="14_trackset"]
+[ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4.6, 3.6, 1.5)
@@ -46,6 +48,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.82, -288.9)
 
 [node name="A2OverpassPlaza" parent="." instance=ExtResource("6_a2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.37, -544.8)
+
+[node name="L3Ledger" parent="." instance=ExtResource("20_ledger")]
 
 [node name="BreachEntry" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.8, -287.0)
@@ -112,6 +116,8 @@ bed = &"dead_street"
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 track_set = ExtResource("14_trackset")
 play_ambience_layer = false
+
+[node name="LandingDust" parent="." instance=ExtResource("99_landing_dust")]
 
 [node name="Player" parent="." instance=ExtResource("9_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)

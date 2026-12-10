@@ -1,5 +1,5 @@
 # Vertical Combat Arenas, Grapple Chains & Sightline Flow
-Used by: #173 (M2 combat arena), #394 (L3 A2 Overpass Plaza)
+Used by: #173 (M2 combat arena), #394 (L3 A2 Overpass Plaza), #452 (L5 A1 Furnace Foundry: the sunken pit and perimeter catwalks of "The Pit", in an enclosed hall)
 
 ## References
 | Game | Arena | Where | Why it's good |
