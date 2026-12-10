@@ -1,0 +1,283 @@
+extends RefCounted
+## Headless tests for the final boss controller (Task #553, contract `boss`): phase order with stub
+## kills, the boss_* events and their values, one arm attacking at a time in Phase 1, the 4 s damage
+## window, the stage hand-off and checkpoint resume. Time is stepped by hand (`auto_advance = false`).
+
+const HeartScene := preload("res://enemies/boss/boss_heart.tscn")
+
+var _failed: Array[String] = []
+var _log: Array = []
+
+
+class FakeStage:
+	extends Node
+	var phases: Array[int] = []
+
+	func start_phase(n: int) -> void:
+		phases.append(n)
+
+
+func fail(msg: String) -> void:
+	_failed.append(msg)
+
+
+func _make_heart() -> BossController:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var heart: BossController = HeartScene.instantiate()
+	heart.auto_advance = false
+	tree.root.add_child(heart)
+	return heart
+
+
+func _free(heart: Node) -> void:
+	heart.get_parent().remove_child(heart)
+	heart.free()
+
+
+## Steps the clock in 0.1 s ticks.
+func _run(heart: BossController, seconds: float) -> void:
+	var ticks: int = roundi(seconds / 0.1)
+	for _i: int in ticks:
+		heart.advance(0.1)
+
+
+func _kill_arms(heart: BossController) -> void:
+	for arm: BossArm in heart.arms:
+		arm.kill_weakpoint()
+
+
+func _kill_valves(heart: BossController) -> void:
+	for i: int in 3:
+		heart.core.kill_valve(i)
+
+
+func _kill_cables(heart: BossController) -> void:
+	for cable: BossCable in heart.cables:
+		cable.kill_weakpoint()
+
+
+func _listen() -> void:
+	_log.clear()
+	Events.boss_started.connect(func(w: Array[int]) -> void: _log.append(["started", w]))
+	Events.boss_phase_changed.connect(func(p: int) -> void: _log.append(["phase", p]))
+	Events.boss_weakpoint_destroyed.connect(
+			func(id: StringName, left: int) -> void: _log.append(["weak", id, left]))
+	Events.boss_window.connect(func(s: float) -> void: _log.append(["window", s]))
+	Events.boss_defeated.connect(func() -> void: _log.append(["defeated"]))
+
+
+func _unlisten() -> void:
+	for sig: Signal in [Events.boss_started, Events.boss_phase_changed,
+			Events.boss_weakpoint_destroyed, Events.boss_window, Events.boss_defeated]:
+		for conn: Dictionary in sig.get_connections():
+			sig.disconnect(conn["callable"])
+
+
+func _events(kind: String) -> Array:
+	return _log.filter(func(e: Array) -> bool: return e[0] == kind)
+
+
+func test_phase_order_events_and_values() -> void:
+	_listen()
+	var heart := _make_heart()
+	if heart.current_phase() != 0:
+		fail("a new boss starts at phase 0 (intro), got %d" % heart.current_phase())
+	heart.begin()
+	var started: Array = _events("started")
+	if started.size() != 1 or started[0][1] != [4, 3, 4]:
+		fail("boss_started must fire once with [4, 3, 4], got %s" % str(started))
+	if heart.current_phase() != 1:
+		fail("begin() should start Phase 1 (Strip), got %d" % heart.current_phase())
+
+	# Phase 1: four joints
+	for i: int in 4:
+		heart.arms[i].kill_weakpoint()
+	if not heart.is_in_window():
+		fail("the 4th joint should open the damage window")
+	var weak: Array = _events("weak")
+	var expect: Array = [[&"arm_0", 3], [&"arm_1", 2], [&"arm_2", 1], [&"arm_3", 0]]
+	for i: int in 4:
+		if weak.size() <= i or weak[i][1] != expect[i][0] or weak[i][2] != expect[i][1]:
+			fail("weakpoint event %d should be %s, got %s" % [i, str(expect[i]), str(weak[i] if weak.size() > i else null)])
+	_run(heart, 4.1)
+	if heart.current_phase() != 2:
+		fail("after the window Phase 2 (Climb) should run, got %d" % heart.current_phase())
+
+	# Phase 2: three valves
+	for i: int in 3:
+		heart.core.kill_valve(i)
+	_run(heart, 4.1)
+	if heart.current_phase() != 3:
+		fail("after the second window Phase 3 (Cut) should run, got %d" % heart.current_phase())
+
+	# Phase 3: four anchors, then the iris
+	for i: int in 4:
+		heart.cables[i].kill_weakpoint()
+	if not heart.is_iris_stage() or not heart.core.is_iris_open():
+		fail("the 4th cut should open the iris")
+	if not _events("defeated").is_empty():
+		fail("the boss must not be defeated before the iris dies")
+	heart.core.kill_iris()
+	if heart.current_phase() != 4:
+		fail("killing the iris should end at phase 4, got %d" % heart.current_phase())
+
+	var phases: Array = _events("phase").map(func(e: Array) -> int: return e[1])
+	if phases != [1, 2, 3, 4]:
+		fail("boss_phase_changed order should be [1, 2, 3, 4], got %s" % str(phases))
+	if _events("defeated").size() != 1:
+		fail("boss_defeated should fire exactly once, got %d" % _events("defeated").size())
+	var ids: Array = _events("weak").map(func(e: Array) -> StringName: return e[1])
+	var want: Array = [&"arm_0", &"arm_1", &"arm_2", &"arm_3", &"valve_0", &"valve_1",
+			&"valve_2", &"anchor_0", &"anchor_1", &"anchor_2", &"anchor_3", &"iris"]
+	if ids != want:
+		fail("destroyed part ids should be %s, got %s" % [str(want), str(ids)])
+	var last_valve: Array = _events("weak")[6]
+	if last_valve[2] != 0:
+		fail("the last valve should report 0 remaining, got %d" % last_valve[2])
+	_unlisten()
+	_free(heart)
+
+
+func test_window_lasts_four_seconds() -> void:
+	_listen()
+	var heart := _make_heart()
+	heart.begin()
+	_kill_arms(heart)
+	var windows: Array = _events("window")
+	if windows.size() != 1 or not is_equal_approx(float(windows[0][1]), 4.0):
+		fail("boss_window should fire once with 4.0, got %s" % str(windows))
+	if not is_equal_approx(Tune.data.boss_window_s, 4.0) or not is_equal_approx(Tune.data.boss_iris_open_s, 6.0):
+		fail("tuning window should be 4.0 s and iris open 6.0 s")
+	_run(heart, 3.8)
+	if not heart.is_in_window() or heart.current_phase() != 1:
+		fail("still inside the window at 3.8 s (phase %d)" % heart.current_phase())
+	if heart.arms_attacking() != 0:
+		fail("no arm attacks during the window")
+	_run(heart, 0.3)
+	if heart.is_in_window() or heart.current_phase() != 2:
+		fail("the window should be over by 4.1 s (phase %d)" % heart.current_phase())
+	# the iris stays open for 6 s
+	_kill_valves(heart)
+	_run(heart, 4.1)
+	_kill_cables(heart)
+	_run(heart, 5.8)
+	if not heart.core.is_iris_open():
+		fail("iris still open at 5.8 s")
+	_run(heart, 0.3)
+	# it was never shot, so it opens again rather than soft-locking the fight
+	if not heart.core.is_iris_open() or heart.current_phase() != 3:
+		fail("a missed iris should open again (phase %d)" % heart.current_phase())
+	_unlisten()
+	_free(heart)
+
+
+func test_only_one_arm_attacks_at_a_time_in_phase_1() -> void:
+	var heart := _make_heart()
+	var started: Array[StringName] = []
+	for arm: BossArm in heart.arms:
+		arm.attack_started.connect(func(kind: StringName) -> void: started.append(kind))
+	heart.begin()
+	var worst: int = 0
+	var t: float = 0.0
+	while t < 40.0:
+		heart.advance(0.1)
+		t += 0.1
+		worst = maxi(worst, heart.arms_attacking())
+	if worst != 1:
+		fail("exactly one arm should attack at a time early in Phase 1, peak was %d" % worst)
+	if started.size() < 4:
+		fail("arms should keep attacking over 40 s, saw %d attacks" % started.size())
+	for kind: StringName in started:
+		if not [&"slam", &"sweep", &"jab"].has(kind):
+			fail("unknown arm attack kind %s" % kind)
+	# arms alone retire: a destroyed arm never attacks again
+	heart.arms[0].kill_weakpoint()
+	heart.arms[1].kill_weakpoint()
+	heart.arms[2].kill_weakpoint()
+	for step: int in 100:
+		heart.advance(0.1)
+		for i: int in 3:
+			if heart.arms[i].is_attacking():
+				fail("destroyed arm %d must never attack again" % i)
+				break
+	_free(heart)
+
+
+func test_stage_is_told_each_phase() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var stage := FakeStage.new()
+	stage.add_to_group(&"boss_stage")
+	tree.root.add_child(stage)
+	var heart := _make_heart()
+	heart.begin()
+	_kill_arms(heart)
+	_run(heart, 4.1)
+	_kill_valves(heart)
+	_run(heart, 4.1)
+	if stage.phases != [1, 2, 3]:
+		fail("stage.start_phase should get 1, 2, 3, got %s" % str(stage.phases))
+	_free(heart)
+	tree.root.remove_child(stage)
+	stage.free()
+
+
+func test_checkpoint_resume_lands_in_the_right_phase() -> void:
+	var heart := _make_heart()
+	heart.begin()
+	# Phase 1: no checkpoint, the normal arena restart handles it
+	Events.restart_requested.emit()
+	if heart.current_phase() != 1 or heart.remaining_in_phase(1) != 4:
+		fail("a restart in Phase 1 leaves the controller alone (phase %d)" % heart.current_phase())
+
+	_kill_arms(heart)
+	_run(heart, 4.1)
+	heart.core.kill_valve(0)
+	heart.core.kill_valve(1)
+	Events.restart_requested.emit()
+	if heart.current_phase() != 2:
+		fail("a restart in Phase 2 resumes Phase 2, got %d" % heart.current_phase())
+	if heart.remaining_in_phase(2) != 3:
+		fail("Phase 2 valves come back at full count, got %d left" % heart.remaining_in_phase(2))
+	for arm: BossArm in heart.arms:
+		if not arm.is_destroyed():
+			fail("arms stay gone after a Phase 2 resume")
+
+	_kill_valves(heart)
+	_run(heart, 4.1)
+	heart.cables[0].kill_weakpoint()
+	heart.cables[1].kill_weakpoint()
+	Events.restart_requested.emit()
+	if heart.current_phase() != 3 or heart.remaining_in_phase(3) != 4:
+		fail("a restart in Phase 3 resumes Phase 3 with 4 anchors (phase %d, %d left)" % [heart.current_phase(), heart.remaining_in_phase(3)])
+	if heart.cables[0].is_cut() or heart.cables[1].is_cut():
+		fail("cut cables are restored on a Phase 3 resume")
+	if heart.core.is_iris_open():
+		fail("the iris is shut again on a Phase 3 resume")
+
+	# a restart while the window after Phase 2 is open resumes Phase 2 (the checkpoint held)
+	heart.start_phase(2)
+	_kill_valves(heart)
+	if not heart.is_in_window():
+		fail("window expected after the valves")
+	Events.restart_requested.emit()
+	if heart.current_phase() != 2 or heart.is_in_window():
+		fail("restart inside the window resumes Phase 2 (phase %d)" % heart.current_phase())
+
+	# after defeat a restart does nothing
+	heart.start_phase(3)
+	_kill_cables(heart)
+	heart.core.kill_iris()
+	Events.restart_requested.emit()
+	if heart.current_phase() != 4:
+		fail("a defeated boss stays defeated, got phase %d" % heart.current_phase())
+	_free(heart)
+
+
+func test_start_phase_debug_jump() -> void:
+	var heart := _make_heart()
+	heart.start_phase(3)
+	if heart.current_phase() != 3 or heart.remaining_in_phase(3) != 4:
+		fail("start_phase(3) should start Phase 3 with 4 anchors")
+	if heart.checkpoint_phase() != 3:
+		fail("start_phase(3) sets the checkpoint to 3, got %d" % heart.checkpoint_phase())
+	_free(heart)
