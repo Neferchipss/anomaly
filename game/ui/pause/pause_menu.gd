@@ -144,9 +144,10 @@ func refresh_feat() -> void:
 	if id == &"":
 		var scene: Node = get_tree().current_scene if is_inside_tree() else null
 		id = SkillFeatsScript.level_id_for_path(scene.scene_file_path if scene != null else "")
-	var text: String = SkillFeatsScript.feat_text(id)
-	if SkillFeatsScript.has_feat(id):
-		var earned: bool = SkillFeatsScript.is_earned(id)
+	var status: Dictionary = SkillFeatsScript.status(id)
+	var text: String = str(status["text"])
+	if bool(status["has_feat"]):
+		var earned: bool = bool(status["done"])
 		text = "FEAT: %s  ·  %s" % [text, "EARNED" if earned else "NOT YET"]
 		_feat_label.add_theme_color_override(&"font_color", Color("8fc46a") if earned else Color("d2bb8d"))
 	else:

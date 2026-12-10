@@ -56,8 +56,10 @@ func test_pause_screen_shows_each_levels_feat_and_earned_state() -> void:
 		menu.refresh_feat()
 		if not label.text.contains(expected[id]) or not label.text.contains("NOT YET"):
 			fail("%s feat line wrong: %s" % [id, label.text])
-	var skills: Node = tree.root.get_node("Skills")
-	skills.call(&"award", &"feat:level_2", 1)
+	# No live tracker in this rig, so "earned" comes from the tracker's own save of paid feats.
+	var cfg := ConfigFile.new()
+	cfg.set_value(FeatTracker.SECTION, "done", ["level_2"])
+	cfg.save(FeatTracker.HEADLESS_PATH)
 	menu.level_id = &"level_2"
 	menu.refresh_feat()
 	if not label.text.contains("EARNED"):
@@ -66,6 +68,7 @@ func test_pause_screen_shows_each_levels_feat_and_earned_state() -> void:
 	menu.refresh_feat()
 	if not label.text.contains(FeatsScript.NO_FEAT_TEXT):
 		fail("a level with no feat needs the fallback: %s" % label.text)
+	DirAccess.remove_absolute(FeatTracker.HEADLESS_PATH)
 	menu.get_parent().remove_child(menu)
 	menu.free()
 
