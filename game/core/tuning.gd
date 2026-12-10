@@ -45,7 +45,17 @@ extends Resource
 ## 0 turns it off, 1 is full slowdown and pull. Controllers only.
 @export_range(0.0, 1.0, 0.05) var aim_assist_strength: float = 0.5
 ## Look speed multiplier over an enemy at full strength.
-@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown: float = 0.5
+@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown_min: float = 0.7
+## Old name of `aim_assist_slowdown_min`.
+var aim_assist_slowdown: float:
+	get:
+		return aim_assist_slowdown_min
+	set(value):
+		aim_assist_slowdown_min = value
+## Tracking: the reticle must be within this many degrees of a living hurtbox.
+@export_range(0.0, 15.0, 0.5) var aim_assist_track_cone_deg: float = 4.0
+## Tracking: share of the target's own angular velocity added to the look at full strength.
+@export_range(0.0, 2.0, 0.05) var aim_assist_track_gain: float = 0.6
 @export_range(0.0, 30.0, 0.5) var aim_assist_cone_deg: float = 6.0
 ## Pull toward a weakpoint, degrees per second at full strength.
 @export_range(0.0, 180.0, 1.0) var aim_assist_pull_deg_s: float = 30.0
@@ -75,6 +85,16 @@ extends Resource
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
+
+## D-005 Quick Hands: for this long after a weakpoint kill, a mode switch takes the shorter time.
+@export_range(0.0, 10.0, 0.1) var skill_quick_hands_window_s: float = 1.5
+@export_range(0.0, 5.0, 0.01) var skill_quick_hands_switch_s: float = 0.2
+## D-005 Scavenger: the pistol weakpoint-kill drop is this big instead, and flies to the player.
+@export_range(1, 1000, 1) var skill_scavenger_rifle_rounds: int = 25
+@export_range(1, 500, 1) var skill_scavenger_volley_shells: int = 5
+@export_range(1.0, 60.0, 0.5) var skill_scavenger_fly_speed_mps: float = 14.0
+## D-005 Cold Read: Rage from a weakpoint hit on a parry- or Burst-staggered enemy is multiplied by this.
+@export_range(1.0, 5.0, 0.05) var skill_cold_read_rage_mult: float = 1.5
 
 @export_group("Dev")
 @export_range(0.0, 1000.0, 1.0) var dev_hazard_dps: float = 10.0
@@ -1170,3 +1190,12 @@ extends Resource
 @export_range(0, 40, 1) var fun_debris_count: int = 12
 ## Seconds debris and burst puffs last.
 @export_range(0.2, 5.0, 0.1) var fun_debris_life_s: float = 1.4
+@export_group("Secret kit", "secret_kit_")
+## Seconds the pocket door takes to slide open.
+@export_range(0.1, 5.0, 0.1) var secret_kit_door_open_s: float = 0.7
+## A satchel blast opens a vent plate when it goes off within its radius plus this many metres of the plate.
+@export_range(0.0, 5.0, 0.1) var secret_kit_vent_reach_m: float = 1.5
+## Hit points of a padlock weakpoint (it never dies; the first weakpoint hit opens the pocket).
+@export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
+## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
+@export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)

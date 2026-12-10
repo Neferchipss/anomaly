@@ -7,9 +7,10 @@ extends Control
 const ComicButtonScript := preload("res://ui/menu/comic_button.gd")
 const DemoEntryButtonScript := preload("res://ui/menu/demo_entry_button.gd")
 const LevelRowScript := preload("res://ui/menu/level_row_button.gd")
+const CreditsScreenScene := preload("res://ui/menu/credits_screen.tscn")
 const TuningScript := preload("res://core/tuning.gd")
 
-enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS }
+enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS, CREDITS }
 
 ## Level 1's entry scene. Swap this when the stitched Level 1 exists.
 const LEVEL_1_SCENE := "res://levels/level1/level_1.tscn"
@@ -20,7 +21,7 @@ const LEVEL_CATALOG: Array[Dictionary] = [
 	{"name": "Abandoned Outskirts", "path": LEVEL_1_SCENE},
 	{"name": "Outpost 1", "path": "res://levels/level2/level_2.tscn"},
 	{"name": "The Street", "path": LEVEL_3_SCENE},
-	{"name": "Outpost 2", "path": ""},
+	{"name": "Outpost 2", "path": "res://levels/level4/level_4.tscn"},
 	{"name": "Inside the Factory", "path": ""},
 ]
 
@@ -79,6 +80,7 @@ const CAPTION_BY_BUTTON: Dictionary[StringName, String] = {
 	&"UpgradesButton": "SPEND SKILL POINTS ON THE SKILL TREE",
 	&"DemosButton": "DEVELOPER TEST ROOMS & MECHANIC DEMOS",
 	&"OptionsButton": "TUNE MOUSE SENSITIVITY, FOV & STICK SPEED",
+	&"CreditsButton": "WHO MADE ANOMALY, WITH WHAT",
 	&"QuitButton": "EXIT ANOMALY TO DESKTOP",
 }
 
@@ -120,6 +122,8 @@ var _last_launch_path: String = ""
 @onready var _demos_button: ComicButtonScript = %DemosButton
 @onready var _options_button: ComicButtonScript = %OptionsButton
 @onready var _quit_button: ComicButtonScript = %QuitButton
+@onready var _credits_button: ComicButtonScript = %CreditsButton
+var _credits_screen: CreditsScreen
 @onready var _caption_label: Label = %ActionCaptionLabel
 @onready var _demos_panel: PanelContainer = %DemosPanel
 @onready var _demos_list: VBoxContainer = %DemosList
@@ -141,6 +145,11 @@ var _last_launch_path: String = ""
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
+
+	_credits_screen = CreditsScreenScene.instantiate() as CreditsScreen
+	_credits_screen.name = "CreditsScreen"
+	add_child(_credits_screen)
+	_credits_screen.closed.connect(_on_credits_closed)
 
 	if skills == null:
 		skills = Skills
@@ -173,6 +182,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var return_target: Control = _options_button
 			if _active_subpanel == Subpanel.DEMOS:
 				return_target = _demos_button
+			elif _active_subpanel == Subpanel.CREDITS:
+				return_target = _credits_button
 			elif _active_subpanel == Subpanel.LEVELS:
 				return_target = _level_select_button
 			open_main()
@@ -202,6 +213,8 @@ func open_main() -> void:
 	_demos_panel.visible = false
 	_options_panel.visible = false
 	_levels_panel.visible = false
+	if _credits_screen != null:
+		_credits_screen.visible = false
 	subpanel_changed.emit(_active_subpanel)
 
 
@@ -250,6 +263,17 @@ func open_levels() -> void:
 			break
 	target.grab_focus()
 	subpanel_changed.emit(_active_subpanel)
+
+
+func open_credits() -> void:
+	open_main()
+	_active_subpanel = Subpanel.CREDITS
+	_credits_screen.open()
+	subpanel_changed.emit(_active_subpanel)
+
+
+func get_credits_screen() -> CreditsScreen:
+	return _credits_screen
 
 
 ## Opens the skill tree over the menu; focus comes back to the button on `closed`.
@@ -419,6 +443,7 @@ func _connect_signals() -> void:
 	_demos_button.pressed.connect(_on_demos_pressed)
 	_options_button.pressed.connect(_on_options_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
+	_credits_button.pressed.connect(open_credits)
 	_demos_back_button.pressed.connect(_on_demos_back_pressed)
 	_options_back_button.pressed.connect(_on_options_back_pressed)
 	_reset_options_button.pressed.connect(_on_reset_options_pressed)
@@ -427,7 +452,7 @@ func _connect_signals() -> void:
 	_fov_slider.value_changed.connect(_on_fov_slider_changed)
 	_stick_slider.value_changed.connect(_on_stick_slider_changed)
 
-	for btn: ComicButtonScript in [_play_button, _level_select_button, _upgrades_button, _demos_button, _options_button, _quit_button]:
+	for btn: ComicButtonScript in [_play_button, _level_select_button, _upgrades_button, _demos_button, _options_button, _quit_button, _credits_button]:
 		btn.focus_entered.connect(_on_primary_focus_entered.bind(StringName(btn.name)))
 
 
@@ -447,6 +472,12 @@ func _wire_primary_focus() -> void:
 	_level_select_button.focus_neighbor_bottom = _level_select_button.get_path_to(_upgrades_button)
 	_upgrades_button.focus_neighbor_top = _upgrades_button.get_path_to(_level_select_button)
 	_upgrades_button.focus_neighbor_bottom = _upgrades_button.get_path_to(_demos_button)
+
+	# Credits shares Quit's row: left/right between them, up/down as Quit.
+	_quit_button.focus_neighbor_right = _quit_button.get_path_to(_credits_button)
+	_credits_button.focus_neighbor_left = _credits_button.get_path_to(_quit_button)
+	_credits_button.focus_neighbor_top = _credits_button.get_path_to(_options_button)
+	_credits_button.focus_neighbor_bottom = _credits_button.get_path_to(_play_button)
 
 
 func _wire_levels_focus() -> void:
@@ -631,6 +662,11 @@ func _on_quit_pressed() -> void:
 
 func _on_demo_entry_pressed(path: String) -> void:
 	launch_scene(path)
+
+
+func _on_credits_closed() -> void:
+	open_main()
+	_credits_button.grab_focus()
 
 
 func _on_demos_back_pressed() -> void:
