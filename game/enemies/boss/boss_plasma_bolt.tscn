@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://enemies/boss/boss_plasma_bolt.gd" id="1"]
+[ext_resource type="Script" path="res://combat/parryable_attack.gd" id="2"]
+
+[node name="BossPlasmaBolt" type="Node3D"]
+script = ExtResource("1")
+radius_m = 0.8
+
+[node name="Attack" type="Node" parent="."]
+script = ExtResource("2")
+kind = 1
+damage = 30.0

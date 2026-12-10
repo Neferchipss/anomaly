@@ -1,0 +1,17 @@
+{
+  "scene": "res://ui/story/proof/breach_intake_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 40,
+  "shots": [
+    {
+      "name": "task-608-breach-intake-caption",
+      "position": [0.0, -8.0, -146.0],
+      "look_at": [0.0, -9.0, -170.0],
+      "fov": 75,
+      "settle_frames": 90
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+ "scene": "res://enemies/boss/boss_core_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1280,
+ "height": 720,
+ "initial_settle_frames": 30,
+ "default_settle_frames": 20,
+ "shots": [
+  {"name": "task-555-petals-on", "position": [-24.0, 8.0, 34.0], "look_at": [-24.0, 6.0, 0.0], "fov": 60},
+  {"name": "task-555-plasma-tell-cyan", "position": [0.0, 8.0, 34.0], "look_at": [0.0, 6.0, 0.0], "fov": 60},
+  {"name": "task-555-iris-open", "position": [24.0, 7.0, 30.0], "look_at": [24.0, 6.0, 0.0], "fov": 55}
+ ]
+}

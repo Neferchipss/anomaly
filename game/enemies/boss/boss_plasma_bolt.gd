@@ -1,0 +1,44 @@
+class_name BossPlasmaBolt
+extends ParryableProjectile
+## The Core's plasma orb (contract `boss`, `parryable`). Parried, it does not go back to the Core
+## but into the nearest live valve (`BossCore.nearest_live_valve_hitbox`), and damages it.
+
+## Weakpoint colliders sit on layer 3 (bit 4); the orb flies through them.
+const WEAKPOINT_LAYER_BIT := 4
+
+var core: Node
+
+
+func _hits_wall(from: Vector3, to: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collision_mask = 0xFFFFFFFF & ~WEAKPOINT_LAYER_BIT
+	var skipped: Array[RID] = []
+	for body: Node in [_shooter, _target]:
+		if is_instance_valid(body) and body is CollisionObject3D:
+			skipped.append((body as CollisionObject3D).get_rid())
+	query.exclude = skipped
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _fly_back(delta: float) -> void:
+	var valve: Node3D = null
+	if is_instance_valid(core) and core.has_method(&"nearest_live_valve_hitbox"):
+		valve = core.call(&"nearest_live_valve_hitbox", global_position) as Node3D
+	if valve == null:
+		super._fly_back(delta)
+		return
+	var speed: float = velocity.length()
+	var step: float = speed * delta
+	if global_position.distance_to(valve.global_position) > maxf(step, radius_m):
+		velocity = global_position.direction_to(valve.global_position) * speed
+		global_position += velocity * delta
+		return
+	# reflected damage never fills Rage (D-002), even on a weakpoint
+	var rage: Node = _holder.get_node_or_null(^"Rage") if is_instance_valid(_holder) else null
+	if rage != null:
+		rage.set(&"gain_blocked", true)
+	valve.call(&"hit", Tune.data.boss_core_plasma_reflect_damage,
+			_holder if is_instance_valid(_holder) else null)
+	if rage != null:
+		rage.set(&"gain_blocked", false)
+	queue_free()
