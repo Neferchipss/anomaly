@@ -29,6 +29,9 @@ const DEFAULTS: Dictionary = {
 	&"gore": ["gameplay", true],
 	&"damage_numbers": ["gameplay", true],
 	&"damage_number_size": ["gameplay", "m"],
+	&"story_captions": ["gameplay", true],
+	&"speedrun_timer_enabled": ["gameplay", false],
+	&"impact_feel": ["gameplay", null],
 	&"fov": ["video", null],
 	&"master_volume": ["audio", 100],
 	&"music_volume": ["audio", 100],
@@ -46,13 +49,17 @@ const TUNE_FIELDS: Dictionary = {
 	&"mouse_sensitivity": &"player_mouse_sensitivity_deg",
 	&"stick_look_speed": &"player_stick_look_speed_deg",
 	&"fov": &"player_fov_deg",
+	&"impact_feel": &"impact_feel_intensity",
 }
+## Menu units per Tune unit, where they differ (camera shake and hit-stop: 100 % = 1.0).
+const TUNE_SCALES: Dictionary = {&"impact_feel": 100.0}
 const RANGES: Dictionary = {
 	&"mouse_sensitivity": [0.01, 1.0],
 	&"stick_look_speed": [30.0, 720.0],
 	&"deadzone_inner": [0.0, 0.5],
 	&"deadzone_outer": [0.0, 0.3],
 	&"aim_assist": [0, 100],
+	&"impact_feel": [0, 100],
 	&"fov": [40.0, 100.0],
 	&"master_volume": [0, 100],
 	&"music_volume": [0, 100],
@@ -97,7 +104,7 @@ func _init(file_path: String = PATH) -> void:
 
 func get_default(key: StringName) -> Variant:
 	if TUNE_FIELDS.has(key):
-		return _tune_defaults[key]
+		return _from_tune(key, _tune_defaults[key])
 	return DEFAULTS[key][1]
 
 
@@ -106,7 +113,7 @@ func get_value(key: StringName) -> Variant:
 		return _values[key]
 	# Unsaved look/FOV values follow Tune, which stays the source gameplay reads.
 	if TUNE_FIELDS.has(key):
-		return Tune.data.get(TUNE_FIELDS[key])
+		return _from_tune(key, Tune.data.get(TUNE_FIELDS[key]))
 	return DEFAULTS[key][1]
 
 
@@ -310,7 +317,7 @@ func _sanitize(key: StringName, value: Variant) -> Variant:
 		return value if CHOICES[key].has(value) else DEFAULTS[key][1]
 	if RANGES.has(key):
 		var clamped: float = clampf(float(value), RANGES[key][0], RANGES[key][1])
-		return roundi(clamped) if key == &"aim_assist" or VOLUME_BUSES.has(key) else clamped
+		return roundi(clamped) if key in [&"aim_assist", &"impact_feel"] or VOLUME_BUSES.has(key) else clamped
 	return bool(value)
 
 
@@ -318,8 +325,13 @@ func _apply(key: StringName) -> void:
 	if VOLUME_BUSES.has(key):
 		_apply_volume(key, _values[key])
 	if TUNE_FIELDS.has(key):
-		Tune.data.set(TUNE_FIELDS[key], _values[key])
+		var scale: float = TUNE_SCALES.get(key, 1.0)
+		Tune.data.set(TUNE_FIELDS[key], _values[key] / scale)
 		_apply_camera(key)
+
+
+func _from_tune(key: StringName, value: float) -> Variant:
+	return roundi(value * TUNE_SCALES[key]) if TUNE_SCALES.has(key) else value
 
 
 func _apply_camera(key: StringName) -> void:

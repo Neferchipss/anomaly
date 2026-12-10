@@ -13,12 +13,13 @@ enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS }
 
 ## Level 1's entry scene. Swap this when the stitched Level 1 exists.
 const LEVEL_1_SCENE := "res://levels/level1/level_1.tscn"
+const LEVEL_3_SCENE := "res://levels/level3/level_3.tscn"
 
 ## In `Progress.LEVELS` order. An empty or missing scene shows as "Not built yet".
 const LEVEL_CATALOG: Array[Dictionary] = [
 	{"name": "Abandoned Outskirts", "path": LEVEL_1_SCENE},
 	{"name": "Outpost 1", "path": "res://levels/level2/level_2.tscn"},
-	{"name": "The Street", "path": ""},
+	{"name": "The Street", "path": LEVEL_3_SCENE},
 	{"name": "Outpost 2", "path": ""},
 	{"name": "Inside the Factory", "path": ""},
 ]
@@ -93,6 +94,8 @@ signal quit_requested()
 
 ## What the level select reads. Left null it is `Progress.shared()`; tests and proofs set their own.
 var progress: Progress
+## What the level cards read. Left null it is the `Ledger` autoload; tests and proofs set their own.
+var ledger: Node
 var _level_rows: Array[LevelRowScript] = []
 
 var _active_subpanel: Subpanel = Subpanel.NONE
@@ -101,6 +104,7 @@ var _demo_buttons: Array[DemoEntryButtonScript] = []
 var _syncing_options: bool = false
 var _last_launch_path: String = ""
 
+@onready var _global_ledger_label: Label = %GlobalLedgerLabel
 @onready var _menu_root: Control = %MenuRoot
 @onready var _play_button: ComicButtonScript = %PlayButton
 @onready var _level_select_button: ComicButtonScript = %LevelSelectButton
@@ -136,6 +140,8 @@ func _ready() -> void:
 	_populate_levels()
 	_style_sliders()
 	_connect_signals()
+	Events.ledger_item_found.connect(_on_ledger_item_found)
+	refresh_ledger()
 	_wire_primary_focus()
 	_wire_options_focus()
 	_sync_options_from_tune()
@@ -221,6 +227,7 @@ func open_levels() -> void:
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(&"LevelSelectButton", "")
 	_refresh_levels()
+	refresh_ledger()
 	_wire_levels_focus()
 	var target: Control = _levels_back_button
 	for row: LevelRowScript in _level_rows:
@@ -352,6 +359,20 @@ func _refresh_levels() -> void:
 			else:
 				state = LevelRowScript.State.OPEN
 		row.set_level_state(state, save.best_time(row.level_id), i)
+
+
+## Re-reads the Ledger into every row card and the global line.
+func refresh_ledger() -> void:
+	var source: Node = ledger if ledger != null else Ledger
+	if source == null:
+		return
+	for row: LevelRowScript in _level_rows:
+		row.set_ledger(source.get_level(row.level_id))
+	_global_ledger_label.text = LevelRowScript.format_global(source)
+
+
+func _on_ledger_item_found(_level_id: StringName, _kind: StringName, _item_id: StringName) -> void:
+	refresh_ledger()
 
 
 func _connect_signals() -> void:
