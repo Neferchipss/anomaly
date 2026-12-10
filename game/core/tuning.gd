@@ -936,6 +936,28 @@ extends Resource
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
 
+@export_group("Boss Arm", "boss_arm_")
+## Weakpoint multiplier on the joint while a parried jab has it exposed.
+@export_range(1.0, 5.0, 0.1) var boss_arm_joint_exposed_multiplier: float = 1.5
+## Seconds the joint stays exposed after a parried jab.
+@export_range(0.5, 10.0, 0.1) var boss_arm_expose_s: float = 3.0
+## Seconds the arm recoils after a parried jab.
+@export_range(0.1, 3.0, 0.05) var boss_arm_recoil_s: float = 0.8
+@export_range(0.05, 1.0, 0.05) var boss_arm_slam_strike_s: float = 0.2
+@export_range(0.2, 10.0, 0.1) var boss_arm_slam_radius_m: float = 3.5
+@export_range(1.0, 300.0, 1.0) var boss_arm_slam_damage: float = 40.0
+@export_range(0.2, 4.0, 0.05) var boss_arm_sweep_swing_s: float = 1.2
+@export_range(30.0, 270.0, 5.0) var boss_arm_sweep_arc_deg: float = 150.0
+@export_range(0.2, 3.0, 0.05) var boss_arm_sweep_height_m: float = 1.1
+@export_range(2.0, 30.0, 0.5) var boss_arm_sweep_reach_min_m: float = 4.0
+@export_range(4.0, 40.0, 0.5) var boss_arm_sweep_reach_max_m: float = 14.0
+@export_range(1.0, 300.0, 1.0) var boss_arm_sweep_damage: float = 30.0
+@export_range(0.05, 1.0, 0.05) var boss_arm_jab_strike_s: float = 0.15
+@export_range(1.0, 300.0, 1.0) var boss_arm_jab_damage: float = 35.0
+@export_range(1.0, 20.0, 0.5) var boss_arm_jab_hit_radius_m: float = 3.0
+## Seconds the torn-loose arm takes to fall and go still.
+@export_range(0.2, 5.0, 0.1) var boss_arm_tear_fall_s: float = 1.5
+
 @export_group("Final boss", "boss_")
 ## D-004 final boss (`BossController`, contract `boss`, #553). HP values are starting guesses for a balance pass:
 ## a pistol shot is ~20 (x2.5 on a weakpoint = ~50), so a joint is ~6 hits, a valve ~8, an anchor ~5, the iris ~12 (or one Rage shot).
