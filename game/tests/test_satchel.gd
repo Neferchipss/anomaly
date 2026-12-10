@@ -187,9 +187,9 @@ func test_linear_falloff_los_and_knockback() -> void:
 	var radius: float = Tune.data.satchel_radius_m
 	var peak: float = Tune.data.satchel_damage
 
-	# Near target (1.0 m), mid target (3.0 m), out-of-range target (6.0 m).
+	# Near target (1.0 m, in the core), mid target (4.4 m, past it), out-of-range target (6.0 m).
 	var near_t: StaticBody3D = _make_damageable_target(Vector3(1.0, 1.0, 0.0), 200.0)
-	var mid_t: StaticBody3D = _make_damageable_target(Vector3(-3.0, 1.0, 0.0), 200.0)
+	var mid_t: StaticBody3D = _make_damageable_target(Vector3(-4.4, 1.0, 0.0), 200.0)
 	var far_t: StaticBody3D = _make_damageable_target(Vector3(6.0, 1.0, 0.0), 200.0)
 	# Occluded target (2.0 m behind a thick wall at z = -1.0).
 	var blocker: StaticBody3D = _make_box_body(Vector3(4.0, 4.0, 0.4), Vector3(0.0, 1.5, -1.0))
@@ -238,8 +238,9 @@ func test_linear_falloff_los_and_knockback() -> void:
 	_check(satchel.detonate(), "detonate() failed")
 	await _ticks(2)
 
-	var expected_near: float = peak * (1.0 - 1.0 / radius)
-	var expected_mid: float = peak * (1.0 - 3.0 / radius)
+	var core: float = Tune.data.satchel_core_radius_m
+	var expected_near: float = peak
+	var expected_mid: float = lerpf(peak, Tune.data.satchel_edge_damage, (4.4 - core) / (radius - core))
 	var near_taken: float = 200.0 - near_dmg.health
 	var mid_taken: float = 200.0 - DAMAGEABLE_SCRIPT.find_on(mid_t).health
 	var far_taken: float = 200.0 - DAMAGEABLE_SCRIPT.find_on(far_t).health

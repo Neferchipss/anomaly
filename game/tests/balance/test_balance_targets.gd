@@ -21,9 +21,9 @@ const MAX_NODE_KILL_TIME_CHANGE := 0.25
 ## Values are the numbers measured when this file was written (task #614).
 const KNOWN_GAPS := {
 	"claw_body_ttk_rifle": {
-		"computed": "0.40 s",
+		"computed": "0.80 s",
 		"target": "1.0-2.0 s (about 1.5 s)",
-		"note": "60 HP / 12 dmg = 5 rounds at 10/s",
+		"note": "90 HP / 10 dmg = 9 rounds at 10/s",
 	},
 	"brute_weakpoint_path_pistol": {
 		"computed": "3.00 s",

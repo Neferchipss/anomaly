@@ -69,12 +69,20 @@ func test_multi_f_mask_shot_hits_weakpoint_and_kills_once() -> void:
 
 	await _shoot_pistol()
 
+	var mask_damage: float = Tune.data.pistol_damage * Tune.data.weakpoint_multiplier
 	if _hits.size() != 1:
 		fail("expected exactly 1 hit_landed for mask shot, got %d: %s" % [_hits.size(), _hits])
 	else:
 		var h: Array = _hits[0]
-		if h[0] != claw or not bool(h[4]) or not is_equal_approx(float(h[3]), Tune.data.jackal_claw_max_health):
-			fail("expected weakpoint hit on claw for %.1f dmg, got %s" % [Tune.data.jackal_claw_max_health, h])
+		if h[0] != claw or not bool(h[4]) or not is_equal_approx(float(h[3]), mask_damage):
+			fail("expected weakpoint hit on claw for %.1f dmg, got %s" % [mask_damage, h])
+	if not _kills.is_empty():
+		fail("one pistol mask shot must not kill a Claw: %s" % [_kills])
+
+	# The second mask shot finishes it.
+	_aim_player_at(player, mask.global_position)
+	await _ticks(2)
+	await _shoot_pistol()
 
 	if _kills.size() != 1 or _kills[0] != [claw, true]:
 		fail("expected exactly 1 enemy_killed(claw, true), got %s" % [_kills])
@@ -106,16 +114,17 @@ func test_multi_f_body_shot_hits_body_not_weakpoint() -> void:
 			fail("expected non-weakpoint body hit on claw for %.1f dmg, got %s" % [expected_body, h])
 
 	if not _kills.is_empty():
-		fail("single body shot should not kill a 60 HP Jackal Claw: %s" % [_kills])
+		fail("single body shot should not kill a Jackal Claw: %s" % [_kills])
 	if not is_equal_approx(float(claw.get(&"health")), Tune.data.jackal_claw_max_health - expected_body):
 		fail("expected %.1f HP left after body shot, got %s" % [
 			Tune.data.jackal_claw_max_health - expected_body, claw.get(&"health")])
 
-	# Second body shot finishes the Claw with by_weakpoint=false and emits enemy_killed once.
+	# The third body shot finishes the Claw with by_weakpoint=false and emits enemy_killed once.
+	await _shoot_pistol()
 	_hits.clear()
 	await _shoot_pistol()
 	if _hits.size() != 1 or bool(_hits[0][4]):
-		fail("second body shot hit_landed unexpected: %s" % [_hits])
+		fail("third body shot hit_landed unexpected: %s" % [_hits])
 	if _kills.size() != 1 or _kills[0] != [claw, false]:
 		fail("expected exactly 1 enemy_killed(claw, false), got %s" % [_kills])
 

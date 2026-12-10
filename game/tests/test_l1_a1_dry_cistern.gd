@@ -153,10 +153,11 @@ func test_two_waves_real_jackal_claws_and_door_lockin() -> void:
 			if claw is Node3D and (claw as Node3D).global_position.z > -11.0:
 				fail("Wave 1 JackalClaw %s did not spawn inside the North archway (z=%.2f)" % [claw.name, (claw as Node3D).global_position.z])
 
-		# Kill both Wave 1 Claws via mask weakpoint hits (30 * 2.5 = 75 >= 60 HP).
+		# Kill both Wave 1 Claws via two pistol mask hits each (2 x 75 >= 90 HP).
 		for claw: Node in w1:
 			var mask: Node = claw.get_node_or_null(^"MaskHitbox")
 			if mask != null:
+				mask.call(&"hit", Tune.data.pistol_damage, player)
 				mask.call(&"hit", Tune.data.pistol_damage, player)
 		await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 		await _ticks(tree, 4)

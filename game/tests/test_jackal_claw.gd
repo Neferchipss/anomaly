@@ -49,14 +49,15 @@ func test_hp_and_speed_from_tuning() -> void:
 
 	var body_hb: Node = claw.get_node(^"BodyHurtbox")
 	var dealt1: float = float(body_hb.call(&"hit", 30.0, null))
-	if not is_equal_approx(dealt1, 30.0) or not is_equal_approx(float(claw.get("health")), 30.0):
-		fail("expected body hit to deal 30 and leave 30 HP, got dealt=%s hp=%s" % [dealt1, claw.get("health")])
+	if not is_equal_approx(dealt1, 30.0) or not is_equal_approx(float(claw.get("health")), expected_hp - 30.0):
+		fail("expected body hit to deal 30, got dealt=%s hp=%s" % [dealt1, claw.get("health")])
+	body_hb.call(&"hit", 30.0, null)
 	if not killed_events.is_empty():
-		fail("body hit at half HP should not emit enemy_killed")
+		fail("two 30 dmg body hits should not emit enemy_killed")
 
 	var dealt2: float = float(body_hb.call(&"hit", 30.0, null))
 	if not is_equal_approx(dealt2, 30.0) or not bool(claw.get("is_dead")):
-		fail("expected second 30 dmg body hit to kill, got dealt=%s dead=%s" % [dealt2, claw.get("is_dead")])
+		fail("expected third 30 dmg body hit to kill, got dealt=%s dead=%s" % [dealt2, claw.get("is_dead")])
 	if killed_events.size() != 1 or killed_events[0] != false:
 		fail("expected one enemy_killed(claw, false), got %s" % [killed_events])
 
@@ -89,7 +90,7 @@ func test_mask_weakpoint_multiplier_kill_and_signals() -> void:
 			killed_records.append(by_wp)
 	Events.enemy_killed.connect(on_killed)
 
-	# 10 * 2.5 = 25 damage -> 35 HP left.
+	# 10 * 2.5 = 25 damage -> 65 HP left.
 	var mult: float = Tune.data.weakpoint_multiplier
 	var dealt1: float = float(mask.call(&"hit", 10.0, null))
 	if not is_equal_approx(dealt1, 10.0 * mult):
@@ -99,10 +100,10 @@ func test_mask_weakpoint_multiplier_kill_and_signals() -> void:
 	if dmg_records.size() != 1 or not bool(dmg_records[0]["is_weakpoint"]):
 		fail("expected claw.damaged with is_weakpoint=true, got %s" % [dmg_records])
 
-	# 20 * 2.5 = 50 -> clamped to 35 remaining HP -> kills with by_weakpoint=true.
-	var dealt2: float = float(mask.call(&"hit", 20.0, null))
-	if not is_equal_approx(dealt2, 35.0):
-		fail("expected killing mask hit to clamp dealt to remaining 35.0, got %s" % dealt2)
+	# 40 * 2.5 = 100 -> clamped to the 65 remaining HP -> kills with by_weakpoint=true.
+	var dealt2: float = float(mask.call(&"hit", 40.0, null))
+	if not is_equal_approx(dealt2, Tune.data.jackal_claw_max_health - 10.0 * mult):
+		fail("expected killing mask hit to clamp dealt to the remaining HP, got %s" % dealt2)
 	if not bool(claw.get("is_dead")):
 		fail("expected JackalClaw to be dead after lethal mask weakpoint hit")
 	if killed_records.size() != 1 or killed_records[0] != true:
@@ -145,10 +146,13 @@ func test_mask_hitbox_raycast_kills_with_pistol_damage() -> void:
 			killed_by_wp[0] = by_wp
 	Events.enemy_killed.connect(on_killed)
 
-	# Pistol shot (30 dmg) × 2.5 = 75 >= 60 HP -> 1-shot mask kill.
+	# Pistol shot (30 dmg) × 2.5 = 75 of 90 HP -> the second mask shot kills.
+	hit["collider"].call(&"hit", Tune.data.pistol_damage, null)
+	if bool(claw.get("is_dead")):
+		fail("one pistol mask shot must not kill a Claw")
 	hit["collider"].call(&"hit", Tune.data.pistol_damage, null)
 	if not bool(claw.get("is_dead")) or not killed_by_wp[0]:
-		fail("expected 30 dmg pistol shot on MaskHitbox to kill via weakpoint")
+		fail("expected the second pistol mask shot to kill via weakpoint")
 
 	await _real_seconds(Tune.data.weakpoint_hitstop_s + 0.06)
 	Events.enemy_killed.disconnect(on_killed)

@@ -114,6 +114,7 @@ func test_domino_staggers_nearby_fodder_only() -> void:
 		_spawn(HERALD_SCENE, Vector3(-2.5, 0.0, -7.5)),
 	]
 	await _ticks(4)
+	_wound(victim)
 	_aim_at_mask(victim)
 	await _shoot()
 	await _ticks(3)
@@ -140,6 +141,7 @@ func test_domino_needs_a_weakpoint_kill_and_ownership() -> void:
 	var victim: Node3D = _spawn(CLAW_SCENE, Vector3(0.0, 0.0, -6.0))
 	var near_claw: Node3D = _spawn(CLAW_SCENE, Vector3(1.5, 0.0, -6.0))
 	await _ticks(4)
+	_wound(victim)
 	_aim_at_mask(victim)
 	await _shoot()
 	await _ticks(3)
@@ -154,6 +156,7 @@ func test_domino_needs_a_weakpoint_kill_and_ownership() -> void:
 	victim = _spawn(CLAW_SCENE, Vector3(0.0, 0.0, -6.0))
 	near_claw = _spawn(CLAW_SCENE, Vector3(1.5, 0.0, -6.0))
 	await _ticks(4)
+	_wound(victim)
 	_aim_at(victim.global_position + Vector3(0.0, 0.55, 0.0))
 	await _shoot()
 	await _shoot()
@@ -203,6 +206,11 @@ func _cleanup() -> void:
 		_world.get_parent().remove_child(_world)
 		_world.free()
 	_world = null
+
+
+## Leaves the Claw on 60 HP: one pistol mask shot or two body shots finish it.
+func _wound(claw: Node3D) -> void:
+	DamageableScript.find_on(claw).health = 60.0
 
 
 ## Claws in a straight line behind the first one; high health so weakpoint shots don't kill.

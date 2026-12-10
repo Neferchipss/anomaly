@@ -83,8 +83,8 @@ func test_rifle_shots_per_second_while_held() -> void:
 	Input.action_release(&"fire")
 	if _shots.size() != 20:
 		fail("rifle fired %d shots in 2 s, expected 20" % _shots.size())
-	if not is_equal_approx(_dummy.get("damage_taken"), 20 * 12.0):
-		fail("dummy took %s, expected 240" % _dummy.get("damage_taken"))
+	if not is_equal_approx(_dummy.get("damage_taken"), 20 * 10.0):
+		fail("dummy took %s, expected 200" % _dummy.get("damage_taken"))
 	await _ticks(30)
 	if _shots.size() != 20:
 		fail("kept firing after release")

@@ -1,7 +1,7 @@
 extends Node
 ## Satchel charge ability (`Player/Abilities/Satchel`, DESIGN → Satchel charge, D-002).
 ## Press `satchel` (G / LT) to throw a sticky charge; press again (including mid-air) to detonate.
-## Damages Damageables in range with linear falloff and line of sight (never weakpoint, never
+## Damages Damageables in range (full inside the core, linear outside it) with line of sight (never weakpoint, never
 ## self-damage), pushes bodies via `Events.explosion`, and launches the player for a blast jump.
 
 signal thrown(charge: Node3D)
@@ -217,7 +217,7 @@ func _apply_blast_damage_and_impulse(
 		var target: Node3D = _damage_target(collider)
 		if target != null and not _is_player_node(target) and not damaged_targets.has(target):
 			var dist: float = _distance_to_target(origin, target)
-			if dist < radius and _has_line_of_sight_to_target(space, los_origin, target, charge_rid):
+			if dist <= radius + 0.001 and _has_line_of_sight_to_target(space, los_origin, target, charge_rid):
 				damaged_targets.append(target)
 				_damage_target_with_falloff(target, origin, los_origin, dist, radius, peak_damage)
 
@@ -243,8 +243,10 @@ func _damage_target_with_falloff(
 	radius: float,
 	peak_damage: float,
 ) -> void:
-	var falloff: float = clampf(1.0 - (dist / radius), 0.0, 1.0)
-	var raw_damage: float = peak_damage * falloff
+	# full damage inside the core, then linear down to `satchel_edge_damage` at the rim
+	var core: float = clampf(Tune.data.satchel_core_radius_m, 0.0, radius)
+	var t: float = clampf((dist - core) / maxf(radius - core, 0.001), 0.0, 1.0)
+	var raw_damage: float = lerpf(peak_damage, Tune.data.satchel_edge_damage, t)
 	if raw_damage <= 0.0:
 		return
 

@@ -194,8 +194,9 @@ func test_blast_hurts_enemies_not_player() -> void:
 		fail("expected one explosion, got %d" % blasts[0])
 	if not mate.is_dead:
 		fail("pouncer 2 m away should die in the blast")
-	if not bool(claw.get("is_dead")):
-		fail("claw 1.5 m away should die in the blast")
+	var claw_left: float = Tune.data.jackal_claw_max_health - Tune.data.pouncer_explosion_damage
+	if not is_equal_approx(float(claw.get("health")), claw_left):
+		fail("claw 1.5 m away should take the blast and keep %.0f HP, has %s" % [claw_left, claw.get("health")])
 	if not is_equal_approx(far.health, Tune.data.pouncer_health):
 		fail("pouncer 9 m away must be untouched")
 	if player.damage_taken != 0.0:

@@ -86,7 +86,7 @@ extends Resource
 @export_range(0.0, 45.0, 0.1) var pistol_spread_deg: float = 0.0
 
 @export_group("Assault Rifle")
-@export_range(0.0, 1000.0, 0.5) var rifle_damage: float = 12.0
+@export_range(0.0, 1000.0, 0.5) var rifle_damage: float = 10.0
 @export_range(0.1, 60.0, 0.1) var rifle_fire_rate: float = 10.0
 @export_range(1, 500, 1) var rifle_mag_size: int = 40
 @export_range(-1, 5000, 1) var rifle_reserve_max: int = 160
@@ -103,7 +103,7 @@ extends Resource
 @export_range(1, 500, 1) var volley_mag_size: int = 6
 @export_range(-1, 5000, 1) var volley_reserve_max: int = 24
 @export_range(0.05, 10.0, 0.05) var volley_reload_s: float = 2.0
-@export_range(0.0, 45.0, 0.1) var volley_spread_deg: float = 6.0
+@export_range(0.0, 45.0, 0.1) var volley_spread_deg: float = 4.5
 @export_range(0.0, 1000.0, 0.5) var volley_falloff_start_m: float = 8.0
 @export_range(0.0, 1000.0, 0.5) var volley_falloff_end_m: float = 15.0
 @export_range(0.0, 1.0, 0.05) var volley_falloff_min: float = 0.25
@@ -256,7 +256,7 @@ extends Resource
 @export_range(1.0, 5.0, 0.1) var parry_weakpoint_mult: float = 1.5
 
 @export_group("Jackal Claw")
-@export_range(10.0, 500.0, 1.0) var jackal_claw_max_health: float = 60.0
+@export_range(10.0, 500.0, 1.0) var jackal_claw_max_health: float = 90.0
 ## Slightly slower than `player_run_speed` (10.5 m/s) so packs pressure without becoming un-kiteable.
 @export_range(1.0, 25.0, 0.1) var jackal_claw_run_speed: float = 8.2
 @export_range(2.0, 80.0, 0.5) var jackal_claw_accel_mps2: float = 28.0
@@ -777,8 +777,12 @@ extends Resource
 @export_range(1, 20, 1) var satchel_max: int = 3
 ## Satchels carried at the start of a level (DESIGN.md, D-002).
 @export_range(0, 20, 1) var satchel_start: int = 2
-## Peak blast damage at centre with linear falloff over `satchel_radius_m` (D-002: 80; never weakpoint).
-@export_range(0.0, 1000.0, 1.0) var satchel_damage: float = 80.0
+## Blast damage inside `satchel_core_radius_m` (#743: 95; never weakpoint).
+@export_range(0.0, 1000.0, 1.0) var satchel_damage: float = 95.0
+## Damage at the rim of `satchel_radius_m`, reached linearly from the edge of the core.
+@export_range(0.0, 1000.0, 1.0) var satchel_edge_damage: float = 40.0
+## Full-damage radius (m) of the blast.
+@export_range(0.0, 30.0, 0.25) var satchel_core_radius_m: float = 3.75
 ## Blast radius in metres for damage, knockback and blast jumping (DESIGN.md).
 @export_range(0.5, 30.0, 0.25) var satchel_radius_m: float = 5.0
 ## Target blast-jump apex (m) when detonating at the player's feet (~21.2 m/s at g=28).

@@ -17,7 +17,7 @@ func fail(msg: String) -> void:
 
 
 func test_rifle_falloff() -> void:
-	await _check_falloff(&"rifle", {10.0: 12.0, 15.0: 12.0, 22.5: 9.0, 30.0: 6.0, 50.0: 6.0})
+	await _check_falloff(&"rifle", {10.0: 10.0, 15.0: 10.0, 22.5: 7.5, 30.0: 5.0, 50.0: 5.0})
 
 
 func test_volley_falloff() -> void:
@@ -51,8 +51,8 @@ func test_falloff_applies_to_hurtbox_hits() -> void:
 	await _tap(&"fire")
 	Tune.data.rifle_spread_deg = spread
 	var lost: float = before - float(health.get("health"))
-	if _hits.is_empty() or absf(_hits[0] - 6.0) > 0.02 or absf(lost - 6.0) > 0.02:
-		fail("hurtbox at 30 m reported %s and lost %s, expected 6" % [_hits, lost])
+	if _hits.is_empty() or absf(_hits[0] - 5.0) > 0.02 or absf(lost - 5.0) > 0.02:
+		fail("hurtbox at 30 m reported %s and lost %s, expected 5" % [_hits, lost])
 	_done()
 
 
