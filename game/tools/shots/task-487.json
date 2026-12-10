@@ -1,0 +1,11 @@
+{
+  "scene": "res://audio/ambience/demo/bed_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 6,
+  "shots": [
+    { "name": "task-487-beds", "position": [0.0, 1.7, 4.0], "look_at": [0.0, 1.7, 0.0], "settle_frames": 6 }
+  ]
+}

@@ -1,0 +1,59 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="ink"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.078, 0.063, 0.071, 1)
+grow = true
+grow_amount = 0.012
+
+[sub_resource type="StandardMaterial3D" id="bone_mat"]
+next_pass = SubResource("ink")
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.92, 0.89, 0.81, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="dark_mat"]
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.15, 0.13, 0.16, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="plate"]
+material = SubResource("bone_mat")
+size = Vector3(0.18, 0.24, 0.035)
+
+[sub_resource type="BoxMesh" id="hole"]
+material = SubResource("dark_mat")
+size = Vector3(0.045, 0.045, 0.045)
+
+[sub_resource type="BoxMesh" id="stamp"]
+material = SubResource("dark_mat")
+size = Vector3(0.11, 0.018, 0.045)
+
+[sub_resource type="TorusMesh" id="loop"]
+material = SubResource("bone_mat")
+inner_radius = 0.035
+outer_radius = 0.052
+
+[node name="Placeholder" type="Node3D"]
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+mesh = SubResource("plate")
+
+[node name="Hole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("hole")
+
+[node name="Stamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+mesh = SubResource("stamp")
+
+[node name="Stamp2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.065, 0)
+mesh = SubResource("stamp")
+
+[node name="Loop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.15, 0)
+mesh = SubResource("loop")

@@ -1,0 +1,33 @@
+{
+  "scene": "res://levels/test/test_arena.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-528-prompt",
+      "spawn_scene": "res://ui/skills/proof/prompt_proof.tscn",
+      "position": [0.0, 1.7, 15.0],
+      "look_at": [0.0, 1.7, -20.0],
+      "fov": 68,
+      "settle_frames": 12
+    },
+    {
+      "name": "task-528-pause-feat",
+      "spawn_scene": "res://ui/skills/proof/pause_feat_proof.tscn",
+      "position": [0.0, 1.7, 15.0],
+      "look_at": [0.0, 1.7, -20.0],
+      "fov": 68,
+      "settle_frames": 12
+    },
+    {
+      "name": "task-528-level-clear",
+      "spawn_scene": "res://ui/level_clear/proof/level_clear_proof.tscn",
+      "position": [0.0, 1.7, 15.0],
+      "look_at": [0.0, 1.7, -20.0],
+      "fov": 68,
+      "settle_frames": 12
+    }
+  ]
+}
