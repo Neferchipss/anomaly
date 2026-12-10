@@ -133,3 +133,6 @@ Health (`health_small`) on three rooftops; ammo (`ammo_rifle_pickup` + `ammo_vol
 ## Exit lamps (task #830)
 
 `BreadcrumbLamps` (the Level 1 script, `levels/level1/breadcrumb_lamps.gd`, warm-white `#fff4e0`, no shadows) sits at each arena's exit stub: 4 lamps in a line leading out of the exit opening plus one `ExitGlow` spot (5 lights per arena). Dim until `Events.arena_cleared` for the arena id, then they fade up. A1 `l3_a1_slanted_bazaar`: lamps on the exit corridor axis (x 0, z -23.4 to -27.2). A2 `l3_a2_overpass_plaza`: lamps in the exit stub (x +8, z -20.4 to -24.7); it follows the arena clear, not `NorthTunnelShutter`. Test: `game/tests/test_l3_exit_lamps.gd`.
+## Street dressing (#902)
+
+`l3_street_dressing.tscn` (instanced as `StreetDressing` in `level_3.tscn`, level-space positions) holds 27 SAM 3D props (gas cylinders, toolboxes, oil lanterns, wheelbarrows, pallet stacks, jerry cans) in clusters of 2-4 against the street walls and arena rims: entry-yard stash and barrow, plaza swap, breach cart, and four camps in the Overpass Plaza corners. Test `test_l3_dressing.gd` raycasts each onto the floor, checks fight-lane and light clearance, and caps the added draw items. Re-place a prop by editing its transform; keep it >= 2 m off the chute-to-centre lanes.

@@ -1,0 +1,599 @@
+extends RefCounted
+## Perf budget ratchet (#777). Runs headless, no GPU: it counts what a scene WOULD cost the renderer.
+##
+## How the ratchet works
+## - BUDGET is the target per piece kind (arena / corridor / boss / level). Every scene must end up under it.
+## - KNOWN_OVER lists the scenes that are over budget TODAY, with today's measured number per counter.
+##   A scene passes while each counter is at or under its allowlisted number. It FAILS if a counter goes
+##   more than GROWTH_TOLERANCE (10%) above it (the game got heavier; the message prints the number to paste),
+##   or if a scene within budget goes over it, or if an entry is stale (the counter is now within BUDGET, or the
+##   scene is gone): then the entry must be deleted.
+## - The same pattern covers enemy scenes (ENEMY_KNOWN_OVER), texture imports (KNOWN_LOSSLESS,
+##   KNOWN_OVERSIZE), project / export settings (KNOWN_SETTING_GAPS) and runtime synthesis (KNOWN_SYNTH_CALLERS).
+##
+## How a perf task removes its entries
+## 1. Make the speed-up. 2. Run this test: it prints "NOTE: lower ..." lines for every number that dropped and
+##    "stale" failures for every counter now within budget. 3. Lower the numbers / delete the entries it names
+##    (never raise one: a raise needs a reason in the PR). The numbers can only go down.
+##
+## Print today's numbers as a ready-to-paste KNOWN_OVER block:  PERF_MEASURE=1 godot --headless ... run_all.gd
+
+## A piece already over budget may grow by up to this fraction over its allowlisted number before the test
+## fails, so legitimate level / boss work does not force every PR to edit the allowlist. A piece at or under
+## budget that goes over it fails at once. Shrinking is always welcome (and noted).
+const GROWTH_TOLERANCE := 0.10
+
+const LEVEL_GLOB_DIR := "res://levels"
+const ENEMY_DIR := "res://enemies"
+
+## Counter names (keys of a measurement and of BUDGET / KNOWN_OVER entries).
+const COUNTERS: Array[String] = [
+	"draw_items", "tris", "casters", "csg_nodes", "trimesh", "omni_spot", "shadowed_lights",
+	"hull_passes", "cpu_particles", "dir_splits", "dir_distance",
+]
+
+## Target per piece kind. Missing key = no limit for that kind.
+const BUDGET := {
+	"arena": {"draw_items": 1500, "tris": 250000},
+	"corridor": {"draw_items": 800, "tris": 120000},
+	"boss": {"draw_items": 1000},
+	# Assembled level_N.tscn (all its pieces together). Not in the audit's table: sized as a few pieces' worth.
+	"level": {"draw_items": 3000, "tris": 400000, "casters": 600, "trimesh": 20, "omni_spot": 30,
+		"hull_passes": 800, "cpu_particles": 1200},
+}
+## Same for every kind.
+const BUDGET_ALL := {
+	"shadowed_lights": 0, "omni_spot": 6, "hull_passes": 400, "casters": 300, "csg_nodes": 0, "trimesh": 10,
+	"dir_splits": 2, "dir_distance": 60, "cpu_particles": 600,
+}
+
+const ENEMY_BUDGET := {"tris": 8000, "draw_items": 16, "omni_spot": 1}
+
+## Scenes over budget today. Remove entries as they are fixed (see header).
+const KNOWN_OVER := {
+	"res://levels/level1/l1_a1_dry_cistern.tscn": {"csg_nodes": 92, "hull_passes": 409, "dir_splits": 4, "dir_distance": 110},
+	"res://levels/level1/l1_a2_windmill_basin.tscn": {"csg_nodes": 72, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level1/l1_c1a_sunlit_ridge.tscn": {"draw_items": 1192, "csg_nodes": 75, "omni_spot": 27, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level1/l1_c1b_siphon_culvert.tscn": {"draw_items": 1003, "csg_nodes": 86, "omni_spot": 45, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level1/l1_c2_exit_connector.tscn": {"csg_nodes": 8, "omni_spot": 8},
+	"res://levels/level1/level_1.tscn": {"draw_items": 4509, "casters": 741, "csg_nodes": 306, "omni_spot": 83, "hull_passes": 1786, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level2/l2_a1_crusher_pit.tscn": {"csg_nodes": 48, "dir_splits": 4, "dir_distance": 110},
+	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "hull_passes": 421, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"draw_items": 1246, "csg_nodes": 28, "hull_passes": 569, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level2/l2_c2b_cable_catwalk.tscn": {"draw_items": 1635, "tris": 161456, "csg_nodes": 36, "hull_passes": 750, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level2/level_2.tscn": {"draw_items": 4782, "tris": 413448, "casters": 828, "csg_nodes": 163, "hull_passes": 2082, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2200, "csg_nodes": 64, "hull_passes": 980, "dir_splits": 4, "dir_distance": 110},
+	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 1744, "csg_nodes": 113, "hull_passes": 763, "dir_splits": 4, "dir_distance": 135},
+	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"draw_items": 7456, "tris": 272464, "casters": 345, "csg_nodes": 63, "hull_passes": 3580, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 5363, "tris": 196012, "csg_nodes": 63, "hull_passes": 2570, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/level_3.tscn": {"draw_items": 17000, "tris": 683458, "casters": 1221, "csg_nodes": 293, "hull_passes": 7977, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 289700, "casters": 488, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level4/l4_c4a_perimeter_trench.tscn": {"csg_nodes": 174, "omni_spot": 7, "dir_splits": 4, "dir_distance": 320},
+	"res://levels/level4/l4_c4b_armory_gallery.tscn": {"csg_nodes": 140, "dir_splits": 4, "dir_distance": 320},
+	"res://levels/level4/level_4.tscn": {"csg_nodes": 470, "dir_splits": 4, "dir_distance": 320},
+	"res://levels/level5/l5_a1_furnace_foundry.tscn": {"csg_nodes": 80, "omni_spot": 8},
+	"res://levels/level5/l5_boss_heart.tscn": {"csg_nodes": 80, "omni_spot": 18},
+	"res://levels/level5/l5_c5a_breach_intake.tscn": {"csg_nodes": 128, "omni_spot": 8, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level5/l5_c5b_spine_catwalk.tscn": {"csg_nodes": 57, "omni_spot": 9, "dir_splits": 4, "dir_distance": 120},
+}
+
+const ENEMY_KNOWN_OVER := {
+	"res://enemies/boss/boss_cable.tscn": {"draw_items": 50},
+	"res://enemies/boss/boss_core.tscn": {"tris": 16516, "draw_items": 22},
+	"res://enemies/boss/boss_debug.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
+	"res://enemies/boss/boss_heart.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
+	"res://enemies/brute/brute.tscn": {"draw_items": 62, "omni_spot": 3},
+	"res://enemies/herald/herald.tscn": {"tris": 8174},
+	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026, "draw_items": 18, "omni_spot": 2},
+	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"tris": 11164, "draw_items": 17},
+	"res://enemies/scrap_kite/scrap_kite.tscn": {"tris": 13694, "draw_items": 27},
+}
+
+## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
+const KNOWN_LOSSLESS: Array[String] = [
+	"res://art/enemies/boss/core_core_albedo.png",
+	"res://art/enemies/boss/core_core_normal.png",
+	"res://art/enemies/boss/core_core_orm.png",
+	"res://art/enemies/boss/piston_arm_piston_arm_albedo.png",
+	"res://art/enemies/boss/piston_arm_piston_arm_normal.png",
+	"res://art/enemies/boss/piston_arm_piston_arm_orm.png",
+	"res://art/enemies/herald/herald_herald_albedo.png",
+	"res://art/enemies/herald/herald_herald_horn_albedo.png",
+	"res://art/enemies/herald/herald_herald_normal.png",
+	"res://art/enemies/herald/herald_herald_orm.png",
+	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_albedo.png",
+	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_normal.png",
+	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_orm.png",
+	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_albedo.png",
+	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_normal.png",
+	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_orm.png",
+	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_albedo.png",
+	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_normal.png",
+	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_orm.png",
+	"res://art/env/kit_base08/textures/b08_orange_grunge.png",
+	"res://art/env/kit_base08/textures/b08_slate.png",
+	"res://art/env/kit_base08/textures/b08_trim_normal.png",
+	"res://art/props/remnants/remnant_glow_mask.png",
+	"res://art/props/remnants/remnant_palette.png",
+	"res://art/weapons/multi_f_multi_f_albedo.png",
+	"res://art/weapons/multi_f_multi_f_normal.png",
+	"res://art/weapons/multi_f_multi_f_orm.png",
+]
+
+## Textures over 1024 px under art/enemies/ (boss excluded).
+const KNOWN_OVERSIZE: Array[String] = [
+	"res://art/enemies/herald/herald_herald_albedo.png",
+	"res://art/enemies/herald/herald_herald_horn_albedo.png",
+	"res://art/enemies/herald/herald_herald_normal.png",
+	"res://art/enemies/herald/herald_herald_orm.png",
+	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_albedo.png",
+	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_normal.png",
+	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_orm.png",
+	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_albedo.png",
+	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_normal.png",
+	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_orm.png",
+	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_albedo.png",
+	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_normal.png",
+	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_orm.png",
+]
+
+## Project / export-preset gaps present today. Ids: "dir_shadow_size_web", "soft_shadow_web",
+## "export_exclude_tests", "export_exclude_dev", "export_exclude_proof".
+const KNOWN_SETTING_GAPS: Array[String] = [
+	"dir_shadow_size_web",
+	"soft_shadow_web",
+	"export_exclude_tests",
+	"export_exclude_dev",
+	"export_exclude_proof",
+]
+
+## Gameplay scripts that call a *_sfx_synth.gd build / get_stream today (synthesis should happen at load time
+## in one singleton instead). Remove when moved.
+const KNOWN_SYNTH_CALLERS: Array[String] = [
+	"res://audio/boss_audio.gd",
+	"res://audio/brute_audio.gd",
+	"res://audio/combat_audio.gd",
+	"res://audio/herald_audio.gd",
+	"res://audio/jackal_pouncer_audio.gd",
+	"res://audio/skills/skill_sfx.gd",
+]
+
+var _failed: Array[String] = []
+
+
+func fail(msg: String) -> void:
+	_failed.append(msg)
+
+
+## True when PERF_MEASURE is set, or the runner got `-- --measure`: print today's numbers as paste-ready blocks.
+func _measure_on() -> bool:
+	return OS.get_environment("PERF_MEASURE") != "" or OS.get_cmdline_user_args().has("--measure")
+
+
+# ----------------------------------------------------------------------------------------------
+# Scene walk
+# ----------------------------------------------------------------------------------------------
+
+func test_level_scenes_within_budget() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var measuring: bool = _measure_on()
+	var paths: Array[String] = _level_scene_paths()
+	var measured_all := {}
+	for path: String in paths:
+		var m: Dictionary = await _measure_scene(tree, path)
+		if m.is_empty():
+			fail("%s: could not be loaded and instantiated" % path)
+			continue
+		measured_all[path] = m
+		_check_scene(path, _kind_of(path), m)
+	for known_path: String in KNOWN_OVER:
+		if not measured_all.has(known_path):
+			fail("KNOWN_OVER has an entry for %s, but that scene no longer exists: remove the entry" % known_path)
+	if measuring:
+		_print_measure_block("KNOWN_OVER", measured_all, true)
+
+
+func _grow_limit(allowed: int) -> int:
+	return int(floor(allowed * (1.0 + GROWTH_TOLERANCE)))
+
+
+func _check_scene(path: String, kind: String, m: Dictionary) -> void:
+	var limits: Dictionary = BUDGET_ALL.duplicate()
+	limits.merge(BUDGET.get(kind, {}), true)
+	var known: Dictionary = KNOWN_OVER.get(path, {})
+	for counter: String in known:
+		if not limits.has(counter) or not m.has(counter):
+			fail("%s: KNOWN_OVER names unknown counter '%s'" % [path, counter])
+	for counter: String in limits:
+		var value: int = int(m[counter])
+		var limit: int = int(limits[counter])
+		if known.has(counter):
+			var allowed: int = int(known[counter])
+			if value <= limit:
+				fail("%s: %s is %d, within the budget of %d, so its KNOWN_OVER entry (%d) is stale: remove it" % [path, counter, value, limit, allowed])
+			elif value > _grow_limit(allowed):
+				fail("%s: %s is %d, more than %d%% over its allowlisted %d (budget %d): the scene got heavier. Paste: \"%s\": %d" % [path, counter, value, int(GROWTH_TOLERANCE * 100), allowed, limit, counter, value])
+			elif value < allowed:
+				print("NOTE: lower KNOWN_OVER[%s].%s from %d to %d" % [path, counter, allowed, value])
+		elif value > limit:
+			fail("%s: %s is %d, over the budget of %d" % [path, counter, value, limit])
+
+
+func _level_scene_paths() -> Array[String]:
+	var out: Array[String] = []
+	var dir: DirAccess = DirAccess.open(LEVEL_GLOB_DIR)
+	if dir == null:
+		return out
+	var subs: PackedStringArray = dir.get_directories()
+	subs.sort()
+	for sub: String in subs:
+		if not sub.begins_with("level"):
+			continue
+		var files: PackedStringArray = DirAccess.get_files_at("%s/%s" % [LEVEL_GLOB_DIR, sub])
+		var sorted: Array = Array(files)
+		sorted.sort()
+		for f: String in sorted:
+			if not f.ends_with(".tscn") or "proof" in f:
+				continue
+			var is_piece: bool = f.begins_with("l") and f.length() > 2 and f[1].is_valid_int() and f[2] == "_"
+			var is_level: bool = f.begins_with("level_")
+			if is_piece or is_level:
+				out.append("%s/%s/%s" % [LEVEL_GLOB_DIR, sub, f])
+	return out
+
+
+func _kind_of(path: String) -> String:
+	var f: String = path.get_file().get_basename()
+	if f.begins_with("level_"):
+		return "level"
+	if "boss" in f:
+		return "boss"
+	var rx := RegEx.new()
+	rx.compile("_a\\d")
+	if rx.search(f) != null:
+		return "arena"
+	rx.compile("_c\\d")
+	if rx.search(f) != null:
+		return "corridor"
+	return "corridor"
+
+
+func _measure_scene(tree: SceneTree, path: String) -> Dictionary:
+	var packed: Resource = load(path)
+	if not (packed is PackedScene):
+		return {}
+	var inst: Node = (packed as PackedScene).instantiate()
+	if inst == null:
+		return {}
+	tree.root.add_child(inst)
+	await tree.process_frame
+	await tree.process_frame
+	var m: Dictionary = measure_tree(inst)
+	tree.root.remove_child(inst)
+	inst.free()
+	await tree.process_frame
+	return m
+
+
+## Counts what the node's subtree would cost to render. Public so other tests can reuse it.
+static func measure_tree(root: Node) -> Dictionary:
+	var m := {}
+	for c: String in COUNTERS:
+		m[c] = 0
+	_walk(root, m)
+	return m
+
+
+static func _walk(node: Node, m: Dictionary) -> void:
+	if node is CSGShape3D:
+		m["csg_nodes"] += 1
+		var csg := node as CSGShape3D
+		if csg.is_root_shape():
+			for entry: Variant in csg.get_meshes():
+				if entry is Array and (entry as Array).size() >= 2 and (entry as Array)[1] is Mesh:
+					var cm: Mesh = (entry as Array)[1]
+					m["draw_items"] += cm.get_surface_count()
+					m["tris"] += cm.get_faces().size() / 3
+	elif node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh != null:
+			_count_mesh(mi, mi.mesh, 1, m)
+	elif node is MultiMeshInstance3D:
+		var mmi := node as MultiMeshInstance3D
+		if mmi.multimesh != null and mmi.multimesh.mesh != null:
+			_count_mesh(mmi, mmi.multimesh.mesh, 1, m, true)
+	elif node is CollisionShape3D:
+		if (node as CollisionShape3D).shape is ConcavePolygonShape3D:
+			m["trimesh"] += 1
+	elif node is DirectionalLight3D:
+		var dl := node as DirectionalLight3D
+		if dl.shadow_enabled:
+			var splits: int = 1 if dl.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL else (2 if dl.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS else 4)
+			m["dir_splits"] = maxi(int(m["dir_splits"]), splits)
+			m["dir_distance"] = maxi(int(m["dir_distance"]), int(ceil(dl.directional_shadow_max_distance)))
+	elif node is OmniLight3D or node is SpotLight3D:
+		m["omni_spot"] += 1
+		if (node as Light3D).shadow_enabled:
+			m["shadowed_lights"] += 1
+	elif node is CPUParticles3D:
+		m["cpu_particles"] += (node as CPUParticles3D).amount
+	for child: Node in node.get_children():
+		_walk(child, m)
+
+
+static func _count_mesh(inst: GeometryInstance3D, mesh: Mesh, _unused: int, m: Dictionary, multi: bool = false) -> void:
+	var mult: int = 1
+	if multi:
+		mult = maxi(1, (inst as MultiMeshInstance3D).multimesh.visible_instance_count if (inst as MultiMeshInstance3D).multimesh.visible_instance_count >= 0 else (inst as MultiMeshInstance3D).multimesh.instance_count)
+	var surfaces: int = mesh.get_surface_count()
+	var tris: int = mesh.get_faces().size() / 3
+	var passes: int = 0
+	for s: int in surfaces:
+		var mat: Material = null
+		if inst is MeshInstance3D:
+			mat = (inst as MeshInstance3D).get_active_material(s)
+		else:
+			mat = mesh.surface_get_material(s)
+		if inst.material_override != null:
+			mat = inst.material_override
+		var depth: int = 0
+		var next: Material = mat.next_pass if mat != null else null
+		while next != null and depth < 8:
+			depth += 1
+			next = next.next_pass
+		passes += depth
+	# A multimesh is one draw per surface for all its instances; triangles are per instance.
+	m["draw_items"] += surfaces + passes
+	m["hull_passes"] += passes
+	m["tris"] += tris * mult
+	if inst.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		m["casters"] += 1
+
+
+func _print_measure_block(name: String, measured: Dictionary, only_over: bool) -> void:
+	var lines: Array[String] = ["const %s := {" % name]
+	var paths: Array = measured.keys()
+	paths.sort()
+	for path: String in paths:
+		var m: Dictionary = measured[path]
+		var limits: Dictionary = BUDGET_ALL.duplicate()
+		limits.merge(BUDGET.get(_kind_of(path), {}), true)
+		var parts: Array[String] = []
+		for c: String in COUNTERS:
+			if limits.has(c) and int(m[c]) > int(limits[c]):
+				parts.append("\"%s\": %d" % [c, int(m[c])])
+		if only_over and parts.is_empty():
+			continue
+		lines.append("\t\"%s\": {%s}," % [path, ", ".join(parts)])
+	lines.append("}")
+	print("PERF_MEASURE\n" + "\n".join(lines))
+	var all_lines: Array[String] = []
+	for path: String in paths:
+		var m2: Dictionary = measured[path]
+		var parts2: Array[String] = []
+		for c: String in COUNTERS:
+			parts2.append("%s=%d" % [c, int(m2[c])])
+		all_lines.append("PERF_ALL %s %s" % [path.trim_prefix("res://levels/"), " ".join(parts2)])
+	print("\n".join(all_lines))
+
+
+# ----------------------------------------------------------------------------------------------
+# Enemy scenes
+# ----------------------------------------------------------------------------------------------
+
+func test_enemy_scenes_within_budget() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var measuring: bool = _measure_on()
+	var paths: Array[String] = []
+	for sub: String in DirAccess.get_directories_at(ENEMY_DIR):
+		for f: String in DirAccess.get_files_at("%s/%s" % [ENEMY_DIR, sub]):
+			if f.ends_with(".tscn") and not ("proof" in f):
+				paths.append("%s/%s/%s" % [ENEMY_DIR, sub, f])
+	paths.sort()
+	var measured_all := {}
+	for path: String in paths:
+		var packed: Resource = load(path)
+		if not (packed is PackedScene):
+			fail("%s: could not be loaded" % path)
+			continue
+		var t0: int = Time.get_ticks_usec()
+		var a: Node = (packed as PackedScene).instantiate()
+		var first_ms: float = (Time.get_ticks_usec() - t0) / 1000.0
+		a.free()
+		t0 = Time.get_ticks_usec()
+		var inst: Node = (packed as PackedScene).instantiate()
+		var second_ms: float = (Time.get_ticks_usec() - t0) / 1000.0
+		if second_ms > 16.0:
+			print("WARNING: %s second instantiation took %.1f ms (first %.1f ms; budget 16 ms; timing only warns)" % [path, second_ms, first_ms])
+		tree.root.add_child(inst)
+		var m: Dictionary = measure_tree(inst)
+		await tree.process_frame
+		if is_instance_valid(inst):
+			# a scene that frees itself (projectiles) is measured as built; others again after one frame
+			m = measure_tree(inst)
+			tree.root.remove_child(inst)
+			inst.free()
+		await tree.process_frame
+		measured_all[path] = m
+		var known: Dictionary = ENEMY_KNOWN_OVER.get(path, {})
+		for counter: String in ENEMY_BUDGET:
+			var value: int = int(m[counter])
+			var limit: int = int(ENEMY_BUDGET[counter])
+			if known.has(counter):
+				var allowed: int = int(known[counter])
+				if value <= limit:
+					fail("%s: %s is %d, within the budget of %d, so its ENEMY_KNOWN_OVER entry (%d) is stale: remove it" % [path, counter, value, limit, allowed])
+				elif value > _grow_limit(allowed):
+					fail("%s: %s is %d, more than %d%% over its allowlisted %d (budget %d). Paste: \"%s\": %d" % [path, counter, value, int(GROWTH_TOLERANCE * 100), allowed, limit, counter, value])
+			elif value > limit:
+				fail("%s: %s is %d, over the enemy budget of %d" % [path, counter, value, limit])
+	for known_path: String in ENEMY_KNOWN_OVER:
+		if not measured_all.has(known_path):
+			fail("ENEMY_KNOWN_OVER has an entry for %s, but that scene no longer exists: remove the entry" % known_path)
+	if measuring:
+		var lines: Array[String] = ["const ENEMY_KNOWN_OVER := {"]
+		for path: String in measured_all:
+			var m3: Dictionary = measured_all[path]
+			var parts: Array[String] = []
+			for c: String in ENEMY_BUDGET:
+				if int(m3[c]) > int(ENEMY_BUDGET[c]):
+					parts.append("\"%s\": %d" % [c, int(m3[c])])
+			if not parts.is_empty():
+				lines.append("\t\"%s\": {%s}," % [path, ", ".join(parts)])
+		lines.append("}")
+		print("PERF_MEASURE\n" + "\n".join(lines))
+
+
+# ----------------------------------------------------------------------------------------------
+# Texture import settings
+# ----------------------------------------------------------------------------------------------
+
+func test_texture_imports() -> void:
+	var measuring: bool = _measure_on()
+	var imports: Array[String] = []
+	_collect("res://art", [".png.import", ".jpg.import"], imports)
+	imports.sort()
+	var users: String = _reference_blob()
+	var lossless: Array[String] = []
+	var oversize: Array[String] = []
+	for imp: String in imports:
+		var tex: String = imp.trim_suffix(".import")
+		var cfg := ConfigFile.new()
+		if cfg.load(imp) != OK:
+			fail("%s: could not parse" % imp)
+			continue
+		var mode: int = int(cfg.get_value("params", "compress/mode", 0))
+		var base: String = tex.get_file().get_basename()
+		var glb_sibling: bool = false
+		for f: String in DirAccess.get_files_at(tex.get_base_dir()):
+			if f.ends_with(".glb"):
+				glb_sibling = true
+				break
+		var referenced: bool = glb_sibling or (base in users)
+		if mode != 2 and referenced:
+			lossless.append(tex)
+		if tex.begins_with("res://art/enemies/") and not tex.begins_with("res://art/enemies/boss/"):
+			var size: Vector2i = _png_size(tex)
+			if maxi(size.x, size.y) > 1024:
+				oversize.append(tex)
+	_check_list("texture is not VRAM-compressed (compress/mode != 2)", "KNOWN_LOSSLESS", lossless, KNOWN_LOSSLESS)
+	_check_list("enemy texture is over 1024 px", "KNOWN_OVERSIZE", oversize, KNOWN_OVERSIZE)
+	if measuring:
+		print("PERF_MEASURE\nconst KNOWN_LOSSLESS: Array[String] = %s\nconst KNOWN_OVERSIZE: Array[String] = %s" % [str(lossless), str(oversize)])
+
+
+func _png_size(path: String) -> Vector2i:
+	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return Vector2i.ZERO
+	f.big_endian = true
+	f.seek(16)
+	var w: int = f.get_32()
+	var h: int = f.get_32()
+	return Vector2i(w, h)
+
+
+func _reference_blob() -> String:
+	var files: Array[String] = []
+	_collect("res://", [".tscn", ".tres"], files)
+	var parts: PackedStringArray = PackedStringArray()
+	for p: String in files:
+		if p.begins_with("res://tests/") or p.begins_with("res://.godot"):
+			continue
+		parts.append(FileAccess.get_file_as_string(p))
+	return "\n".join(parts)
+
+
+func _check_list(what: String, list_name: String, found: Array[String], known: Array[String]) -> void:
+	for p: String in found:
+		if not known.has(p):
+			fail("%s: %s (new offender)" % [p, what])
+	for p: String in known:
+		if not found.has(p):
+			fail("%s is in %s but no longer an offender: remove it" % [p, list_name])
+
+
+func _collect(dir_path: String, suffixes: Array, out: Array[String]) -> void:
+	var dir: DirAccess = DirAccess.open(dir_path)
+	if dir == null:
+		return
+	for f: String in dir.get_files():
+		for s: String in suffixes:
+			if f.ends_with(s):
+				out.append(dir_path.path_join(f))
+				break
+	for d: String in dir.get_directories():
+		if d.begins_with("."):
+			continue
+		_collect(dir_path.path_join(d), suffixes, out)
+
+
+# ----------------------------------------------------------------------------------------------
+# Project settings and export preset
+# ----------------------------------------------------------------------------------------------
+
+func test_project_and_export_settings() -> void:
+	var gaps: Array[String] = []
+	var project: String = FileAccess.get_file_as_string("res://project.godot")
+	if not _has_setting(project, "directional_shadow/size.web"):
+		gaps.append("dir_shadow_size_web")
+	if not _has_setting(project, "soft_shadow_filter_quality.web"):
+		gaps.append("soft_shadow_web")
+	var presets: String = FileAccess.get_file_as_string("res://export_presets.cfg")
+	var exclude: PackedStringArray = _web_exclude_filter(presets)
+	for pair: Array in [["tests/*", "export_exclude_tests"], ["*/dev/*", "export_exclude_dev"], ["*/proof/*", "export_exclude_proof"]]:
+		if not (pair[0] in exclude):
+			gaps.append(pair[1])
+	var known: Array[String] = KNOWN_SETTING_GAPS
+	_check_list("project/export setting missing", "KNOWN_SETTING_GAPS", gaps, known)
+	if _measure_on():
+		print("PERF_MEASURE\nconst KNOWN_SETTING_GAPS: Array[String] = %s" % str(gaps))
+
+
+func _has_setting(project: String, key_part: String) -> bool:
+	for line: String in project.split("\n"):
+		if line.contains(key_part) and line.contains("="):
+			return true
+	return false
+
+
+func _web_exclude_filter(presets: String) -> PackedStringArray:
+	var in_web: bool = false
+	for line: String in presets.split("\n"):
+		var l: String = line.strip_edges()
+		if l.begins_with("[preset.") and not l.contains("options"):
+			in_web = false
+		if l.begins_with("name=") and l.contains("\"Web\""):
+			in_web = true
+		if in_web and l.begins_with("exclude_filter="):
+			var raw: String = l.trim_prefix("exclude_filter=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+			var out := PackedStringArray()
+			for piece: String in raw.split(","):
+				out.append(piece.strip_edges())
+			return out
+	return PackedStringArray()
+
+
+# ----------------------------------------------------------------------------------------------
+# No runtime synthesis
+# ----------------------------------------------------------------------------------------------
+
+func test_no_runtime_synthesis_in_gameplay_scripts() -> void:
+	var scripts: Array[String] = []
+	_collect("res://", [".gd"], scripts)
+	scripts.sort()
+	var call_rx := RegEx.new()
+	call_rx.compile("\\.(build\\w*|get_stream)\\(")
+	var callers: Array[String] = []
+	for p: String in scripts:
+		var rel: String = p.trim_prefix("res://")
+		if rel.begins_with("tests/") or rel.begins_with("tools/") or ("/dev/" in rel) or ("proof" in rel) \
+				or rel.get_file() == "bake.gd" or rel.ends_with("_sfx_synth.gd") or rel.ends_with("_synth.gd"):
+			continue
+		var text: String = FileAccess.get_file_as_string(p)
+		if text.contains("_sfx_synth") and call_rx.search(text) != null:
+			callers.append(p)
+	_check_list("calls a *_sfx_synth build / get_stream at runtime", "KNOWN_SYNTH_CALLERS", callers, KNOWN_SYNTH_CALLERS)
+	if _measure_on():
+		print("PERF_MEASURE\nconst KNOWN_SYNTH_CALLERS: Array[String] = %s" % str(callers))
