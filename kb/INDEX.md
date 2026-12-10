@@ -27,6 +27,7 @@ Read this index, then only the entries your task needs. Your lane file (`swarm/l
 | [image-generation](guides/image-generation.md) | Any `tool:imagegen` task: concept art, reference sheets, textures, UI art with Nano Banana; the rules (never as proof, recipe files, art bible first). |
 | [blender-to-godot](guides/blender-to-godot.md) | Any art task, or wiring an art asset into the game. |
 | [art-bible](art-bible.md) | **Every visual task** (art, levels, ui, feel): the look we're building toward. |
+| [character-animation-pipeline](character-animation-pipeline.md) | Rigging, skinning, coded animation, tube hair and hair physics for any character (`tools/rig/`), the player-view review checklist, and wiring the rigged GLB into Godot. UniRig/SkinTokens steps: `tool:rigging` (NEFER's PC). |
 
 ## Research — answers to specific questions
 Notes in `research/`, one per `type:research` task, named `<issue-number>-<topic>.md`. Template: [research/_TEMPLATE.md](research/_TEMPLATE.md).
