@@ -86,6 +86,20 @@ signal ledger_mark_completed(level_id: StringName, mark: StringName)
 @warning_ignore("unused_signal")
 signal ledger_first_mark(level_id: StringName, mark: StringName)
 
+## Contract `boss` (#553): the D-004 final boss. `weakpoints_per_phase` is [4, 3, 4]; the iris finisher is not counted.
+@warning_ignore("unused_signal")
+signal boss_started(weakpoints_per_phase: Array[int])
+## 1 Strip, 2 Climb, 3 Cut, 4 defeated.
+@warning_ignore("unused_signal")
+signal boss_phase_changed(phase: int)
+## `part_id`: arm_0..arm_3, valve_0..valve_2, anchor_0..anchor_3 or iris (StringNames).
+@warning_ignore("unused_signal")
+signal boss_weakpoint_destroyed(part_id: StringName, remaining_in_phase: int)
+## The damage window between phases, in seconds.
+@warning_ignore("unused_signal")
+signal boss_window(seconds: float)
+@warning_ignore("unused_signal")
+signal boss_defeated()
 ## Contract `skills` (#5): the D-005 skill tree, emitted by the `Skills` autoload.
 ## Points earned or spent changed.
 @warning_ignore("unused_signal")
