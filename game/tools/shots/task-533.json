@@ -1,0 +1,10 @@
+{
+  "scene": "res://player/dev/redline_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "shots": [
+    { "name": "task-533-redline", "position": [-7.0, 30.0, 0.1], "rotation_deg": [-90, 0, 0], "fov": 45, "settle_frames": 10 }
+  ]
+}
