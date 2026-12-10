@@ -10,17 +10,43 @@ const GROUP_NAME: StringName = &"grapple_point"
 const HIGHLIGHT_COLOR: Color = Color(0.6157, 1.0, 0.2902, 1.0) # #9dff4a (art bible)
 const IDLE_CORE_COLOR: Color = Color(0.3059, 0.3647, 0.3216, 1.0) # muted industrial sage-slate
 const IDLE_ACCENT_COLOR: Color = Color(0.9333, 0.9098, 0.8471, 1.0) # #eee8d8 high-value chalk
+## Thin corner brackets for a queued hook (thinner than the lock-on brackets, same acid green).
+const QUEUED_SHADER_CODE: String = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, skip_vertex_transform;
+uniform vec4 bracket_color : source_color = vec4(0.6157, 1.0, 0.2902, 1.0);
+void vertex() {
+	vec3 view_center = (VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0)).xyz;
+	float dist = length(view_center);
+	float shrink = (dist > 0.001) ? (max(dist - 0.44, 0.1) / dist) : 1.0;
+	VERTEX = view_center * shrink + vec3(VERTEX.xy * shrink, 0.0);
+}
+void fragment() {
+	vec2 q = abs((UV - 0.5) * 2.0);
+	float corner = 0.74;
+	float arm = 0.22;
+	float t = 0.016;
+	bool on_h = q.y > corner - t && q.y < corner + t && q.x > corner - arm && q.x < corner + t;
+	bool on_v = q.x > corner - t && q.x < corner + t && q.y > corner - arm && q.y < corner + t;
+	if (!(on_h || on_v)) { discard; }
+	ALBEDO = bracket_color.rgb;
+}
+"""
 const DISABLED_CORE_COLOR: Color = Color(0.1176, 0.1059, 0.1255, 1.0) # inert charcoal
 const DISABLED_ACCENT_COLOR: Color = Color(0.2431, 0.2275, 0.2510, 1.0) # dulled iron
 
 @export var enabled: bool = true:
 	set(value):
 		enabled = value
-		if not enabled and _highlighted:
+		if not enabled:
 			_highlighted = false
+			_queued = false
 		_apply_visual_state()
+		_apply_queued_marker()
 
 var _highlighted: bool = false
+var _queued: bool = false
+var _queued_marker: MeshInstance3D = null
 var _pulse_time: float = 0.0
 var _ready_done: bool = false
 
@@ -63,10 +89,45 @@ func set_highlighted(on: bool) -> void:
 	if not _highlighted:
 		_pulse_time = 0.0
 	_apply_visual_state()
+	_apply_queued_marker()
 
 
 func is_highlighted() -> bool:
 	return _highlighted
+
+
+## Marks this hook as the next one held by the grapple queue: thin acid-green brackets,
+## drawn only while not highlighted (the lock-on look wins). Cleared when consumed or dropped.
+func set_queued(on: bool) -> void:
+	var next_state: bool = on and enabled
+	if next_state == _queued and _ready_done:
+		return
+	_queued = next_state
+	_apply_queued_marker()
+
+
+func is_queued() -> bool:
+	return _queued
+
+
+func _apply_queued_marker() -> void:
+	if not _queued and _queued_marker == null:
+		return
+	if _queued_marker == null:
+		var shader := Shader.new()
+		shader.code = QUEUED_SHADER_CODE
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1.95, 1.95)
+		quad.material = mat
+		_queued_marker = MeshInstance3D.new()
+		_queued_marker.name = "QueuedBrackets"
+		_queued_marker.mesh = quad
+		_queued_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_queued_marker)
+	# the lock-on look wins while this hook is also the aimed target
+	_queued_marker.visible = _queued and not _highlighted
 
 
 func _prepare_unique_materials() -> void:

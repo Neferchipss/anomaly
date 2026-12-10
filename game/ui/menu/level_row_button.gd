@@ -27,7 +27,13 @@ const LABEL_GLOBAL_CONTRABAND := "Contraband"
 ## Contraband in the whole game: 5 Tool Secrets, the Dump, a 100% Ledger.
 const CONTRABAND_TOTAL := 7
 
+## Emitted when the row's Ledger button is pressed (mouse, key or gamepad accept).
+signal ledger_requested(level_id: StringName)
+
+const LABEL_LEDGER := "Ledger"
+
 var level_id: StringName
+var ledger_button: Button
 var state: State = State.LOCKED
 
 var _style_locked: StyleBoxFlat
@@ -43,6 +49,7 @@ func _ready() -> void:
 	_content.add_theme_constant_override("margin_bottom", 7)
 	_title_label.uppercase = true
 	custom_minimum_size = Vector2(0.0, 66.0)
+	_build_ledger_button()
 	_apply_state()
 
 
@@ -100,6 +107,21 @@ func set_ledger(data: Dictionary) -> void:
 			_desc_label.text = entry_description
 
 
+## The Ledger button sits inside the row's right edge, beside the card, never in the main column.
+func _build_ledger_button() -> void:
+	ledger_button = Button.new()
+	ledger_button.name = "LedgerButton"
+	ledger_button.text = LABEL_LEDGER
+	ledger_button.focus_mode = Control.FOCUS_ALL
+	ledger_button.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	ledger_button.offset_left = -130.0
+	ledger_button.offset_right = -14.0
+	ledger_button.offset_top = -19.0
+	ledger_button.offset_bottom = 19.0
+	ledger_button.pressed.connect(func() -> void: ledger_requested.emit(level_id))
+	add_child(ledger_button)
+
+
 func is_locked() -> bool:
 	return state == State.LOCKED or state == State.NOT_BUILT
 
@@ -113,6 +135,8 @@ static func format_time(seconds: float) -> String:
 
 func _apply_state() -> void:
 	disabled = is_locked()
+	if ledger_button != null:
+		ledger_button.visible = not disabled
 	mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
 	if _content != null:
 		_content.modulate = Color(1.0, 1.0, 1.0, 0.55) if disabled else Color.WHITE

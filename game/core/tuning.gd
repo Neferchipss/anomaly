@@ -508,6 +508,10 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
 @export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
+## Metres below its spawn height at which an enemy counts as fallen out of the world and is put back at its chute.
+@export_range(5.0, 200.0, 1.0) var enemy_fall_limit_m: float = 30.0
+## Seconds an enemy may make no progress (moved < 1 m, target > 6 m away) before it is put back at its chute.
+@export_range(3.0, 60.0, 0.5) var enemy_stuck_time_s: float = 12.0
 
 @export_subgroup("Presence Audio")
 ## Maximum simultaneous enemy positional presence loops so dense packs (8+ enemies) stay readable.
@@ -528,6 +532,8 @@ var aim_assist_slowdown: float:
 @export_group("Arena")
 ## Fraction of the current wave left alive that triggers the next wave (~20%).
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
+## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
+@export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
 ## Seconds for an arena lock-in door slab to slide closed on entry.
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
