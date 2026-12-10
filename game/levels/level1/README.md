@@ -236,3 +236,23 @@ Per NEFER's binding **Meaningful and Well-Designed** standard (`design/VISION.md
    - Pure luminance and silhouette contrast: shadowed sandstone cleft → sun-drenched ridge → dark-framed ruin arch framing a bright sunset sky gap (C1A); dark slate culvert → bright sunlit skylight shaft → blinding sunset sky gap and warm-white `#fff4e0` outflow bounce on the survey ledge (C1B). Zero amber (`#ffb21f`), cyan (`#36f0ff`), red (`#ff2d3a`), or acid green (`#9dff4a`) appear anywhere in either scene.
 
 **Audio on the level root:** `level_1.tscn` instances `CombatMusic`, `CombatAudio`, `JackalClawAudio` and `JackalPouncerAudio` (`res://audio/`), so gunfire, hits, Claws and Pouncers are heard; each finds its own targets.
+
+---
+
+## Breadcrumb lighting (#700)
+
+A new player should never wonder where to go after a fight. Every connector (`l1_c1a_sunlit_ridge`, `l1_c1b_siphon_culvert`, `l1_c2_exit_connector`) carries one `BreadcrumbLamps` node (`breadcrumb_lamps.gd`, `class_name BreadcrumbLamps`) holding a trail of warm work lamps from `Start` to `End`. No text, no arrows, no new art.
+
+| Node | What it is |
+|---|---|
+| `BreadcrumbLamps` | `Node3D` with `arena_ids: Array[StringName]`. Listens to `Events.arena_cleared`; when one of `arena_ids` clears (empty = any clear) it eases every lamp from dim to lit over `FADE_S` (1.6 s). `lit` is the state; `light_up(instant)` and `lamps()` are the test hooks |
+| `BreadcrumbLamps/Lamp01..NN` | `OmniLight3D`, orange `#ff7329` (kept `>= 0.22` away from weakpoint amber `#ffb21f` so it never reads as a weakpoint), `omni_range` 5 m, `shadow_enabled = false`, energy **0.4 dim / 1.2 lit**. Placed on alternate sides of the walkable centerline, 0.9 m up, at most 8 m apart (3D distance); first lamp near `Start`, last near `End`. At `_ready` each gets a small emissive `Housing` mesh (no shadows, no collision) |
+| `BreadcrumbLamps/ExitGlow` | C2 only: a faint downward `SpotLight3D` over the level exit (energy 0.5 dim / 1.4 lit, no shadows) |
+
+| Connector | Lamps | Lit by |
+|---|---:|---|
+| C1A Sunlit Ridge | 26 | `l1_a1_dry_cistern` |
+| C1B Siphon Culvert | 30 | `l1_a1_dry_cistern` |
+| C2 Exit Connector | 4 + `ExitGlow` | `l1_a2_windmill_basin` |
+
+Notes: C1A comes before any fight, so it stays dim until the first clear and is the "way back to the start" for nobody; it exists so every walk reads the same. Spacing `<= 8 m` over `157 m` / `199 m` walks needs 26 / 30 lamps, so the brief's "4 to 6 lamps per connector" only fits the short C2 (see the PR). Test: `game/tests/test_level1_breadcrumbs.gd`.

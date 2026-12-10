@@ -1,0 +1,8 @@
+{
+  "scene": "res://levels/level1/proof/breadcrumb_proof.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-700-culvert-before", "position": [0, 1.7, -2], "look_at": [-3, 1.4, -60], "settle_frames": 10 },
+    { "name": "task-700-culvert-after", "position": [0, 1.7, -2], "look_at": [-3, 1.4, -60], "settle_frames": 320 }
+  ]
+}
