@@ -1,0 +1,12 @@
+{
+  "scene": "res://art/props/breakables/breakables_lineup.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 800,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-629-lineup", "position": [0, 1.9, 6.4], "look_at": [0, 0.6, 0.4], "fov": 52 },
+    { "name": "task-629-lineup-high", "position": [0, 4.2, 5.4], "look_at": [0, 0.4, 0.8], "fov": 52 }
+  ]
+}

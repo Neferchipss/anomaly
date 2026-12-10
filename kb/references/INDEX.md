@@ -49,6 +49,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Windmill Basin set dressing (dead irrigation basin) | [level1-windmill-basin-art](level1-windmill-basin-art.md) | Real farm wind pumps, stock tanks, cracked irrigation linings | #342 (Level 1 A2 art) |
 | Crusher Pit set dressing (scrap compactor bed, container ring) | [level2-crusher-pit-art](level2-crusher-pit-art.md) | Scrap balers (HYDAC, Enerpat), intermodal containers, scrapyards, overhead cable runs | #400 (Level 2 A1 art) |
 | Hanging Derrick set dressing (rusted derrick crane yard, siphon cables, Kite nests) | [level2-hanging-derrick-art](level2-hanging-derrick-art.md) | Derricks, lattice crawler cranes, scrapyards, catenary power lines, black kite nests, tarp rigging | #414 (Level 2 A2 art) |
+| Level 2 walks art (Rigger's Gap crane rig, Cable Catwalk) | [level2-walks-art](level2-walks-art.md) | Gantry cranes, catenary cables, intermodal container stacks, Half-Life 2 Route Kanal, Borderlands | #485 |
 | Jackal Claw voice & foley | [jackal-claw-audio](jackal-claw-audio.md) | spotted hyena calls, metal/servo foley, Left 4 Dead, ULTRAKILL | #366 (`JackalClawAudio`) |
 | Scrap Kite voice & foley | [scrap-kite-audio](scrap-kite-audio.md) | ULTRAKILL Drone/Virtue, Left 4 Dead, ratchet/winch mechanics, stick-slip friction | #398 (`ScrapKiteAudio`) |
 | Jackal Pouncer voice (hiss, crouch whistle, leap, bottle burst) | [jackal-pouncer-audio](jackal-pouncer-audio.md) | Left 4 Dead Hunter, ULTRAKILL Filth & Cerberus, pressure-vessel failure (patent) | #383 (`JackalPouncerAudio`) |
@@ -64,5 +65,8 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Boss audio tells | [boss-audio](boss-audio.md) | Sekiro, Elden Ring, Psychonauts | #559 |
 | Killing Yard set dressing (L4 A2 militarised yard + bunker) | [level4-killing-yard-art](level4-killing-yard-art.md) | Dragon's teeth, Hesco/sandbag emplacements, perimeter floodlight rigs, blast-wall compounds | #604 (Level 4 A2 art) |
 | Boss pips HUD (no health bar) | [boss-pips-hud](boss-pips-hud.md) | Shadow of the Colossus, Hades/Elden Ring bars, Cuphead phases | #557 |
+| Multi-phase boss rhythm (phases, damage windows) | [boss-phase-rhythm](boss-phase-rhythm.md) | ULTRAKILL Gabriel, DOOM Eternal Icon of Sin, Furi | #553 (`BossController`) |
+| Breakable props (crate, drum, lamp, jar, junk + the bone-white rivet mark) | [breakables](breakables.md) | HL2/DOOM Eternal breakable archetypes, Borderlands/Hi-Fi Rush graphic marks, FMF2 ink silhouettes (from memory) | #629 |
 | Furnace Exhaust Vent (L5 steam hazard) | [furnace-vent](furnace-vent.md) | Gamedeveloper telegraphing, ULTRAKILL, DOOM Eternal hazards | #447 |
 | Skill tree sounds (buy clunk, refund ratchet, point-earned chime, deny knock) | [skill-tree-audio](skill-tree-audio.md) | Hades Mirror, Borderlands 2, Dead Cells forge, Sekiro | #525 (`SkillSfx`) |
+| Skill tree screen (columns, fork pairs, locked reasons) | [skill-tree-screen](skill-tree-screen.md) | Hades Mirror, Ultrakill shop, Sekiro | #527 |
