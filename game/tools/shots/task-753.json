@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level4/l4_a2_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-753-tell-no-enemy-yet", "position": [10.0, 78.0, 6.0], "look_at": [10.0, 0.0, 0.0], "fov": 52, "settle_frames": 222},
+    {"name": "task-753-enemies-after-tell", "position": [10.0, 78.0, 6.0], "look_at": [10.0, 0.0, 0.0], "fov": 52, "settle_frames": 60}
+  ]
+}
