@@ -1,0 +1,9 @@
+{
+  "scene": "res://tools/proof/sam3d_lineup_batch2.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-927-lineup", "position": [0, 3.6, 7.4], "look_at": [-0.5, 0.3, -0.2], "fov": 55 },
+    { "name": "task-927-crates", "position": [2.2, 2.2, 2.6], "look_at": [2.2, 0.4, -1.8], "fov": 50 },
+    { "name": "task-927-barrier", "position": [-5.0, 1.8, 1.4], "look_at": [-5.0, 0.4, -1.8], "fov": 50 }
+  ]
+}
