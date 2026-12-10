@@ -153,9 +153,7 @@ const KNOWN_SETTING_GAPS: Array[String] = [
 const KNOWN_SYNTH_CALLERS: Array[String] = [
 	"res://audio/boss_audio.gd",
 	"res://audio/brute_audio.gd",
-	"res://audio/combat_audio.gd",
 	"res://audio/herald_audio.gd",
-	"res://audio/jackal_pouncer_audio.gd",
 	"res://audio/skills/skill_sfx.gd",
 ]
 

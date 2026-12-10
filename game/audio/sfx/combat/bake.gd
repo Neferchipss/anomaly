@@ -1,0 +1,21 @@
+extends SceneTree
+## Rewrites the combat cue WAVs from the synth (#786), so the level load never synthesizes them:
+## `godot --headless --path game --script res://audio/sfx/combat/bake.gd`
+
+const Synth := preload("res://audio/combat_sfx_synth.gd")
+const DIR := "res://audio/sfx/combat"
+
+
+func _initialize() -> void:
+	var cues := {
+		&"parry_clang": Synth.build_parry_clang(),
+		&"parry_chime": Synth.build_parry_chime(),
+		&"weakpoint_hit": Synth.build_weakpoint_hit(false),
+		&"rage_weakpoint_hit": Synth.build_weakpoint_hit(true),
+		&"body_hit": Synth.build_body_hit(),
+	}
+	for cue: StringName in cues:
+		var path: String = "%s/%s.wav" % [DIR, cue]
+		var err: Error = (cues[cue] as AudioStreamWAV).save_to_wav(path)
+		print("%s %s" % [path, error_string(err)])
+	quit()

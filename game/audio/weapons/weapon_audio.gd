@@ -45,6 +45,7 @@ const MAX_AUTO_TRIM_DB: float = 4.5
 @export var volley_stream: AudioStream = null
 @export var mode_switch_stream: AudioStream = null
 
+var _missing_cues: Array[StringName] = [] # cues with no take on disk (a shipped build has none)
 var _streams: Dictionary = {} # StringName -> AudioStream (the take played last, or take 1 before any play)
 var _takes: Dictionary = {} # StringName -> Array[AudioStream]; reload keys are "reload_<mode>"
 var _last_take: Dictionary = {} # StringName -> int index of the take played last
@@ -118,6 +119,11 @@ func get_mode_switch_stream() -> AudioStream:
 ## Every loaded take for a mode (`&"pistol"`...), `&"mode_switch"`, `&"dry_fire"` or `&"reload_<mode>"`.
 func get_takes(key: StringName) -> Array:
 	return _takes.get(key, [])
+
+
+## Cues that found no take file. Empty in every build we ship; the test `test_baked_pouncer_audio.gd` keeps it so.
+func get_missing_cues() -> Array[StringName]:
+	return _missing_cues
 
 
 func get_reload_play_count() -> int:
@@ -243,6 +249,10 @@ func _reload_key(mode: StringName) -> StringName:
 
 
 func _register_takes(key: StringName, takes: Array) -> void:
+	if takes.is_empty():
+		# never synthesized as a stand-in (#786): a missing file is a content bug to fix, not to paper over
+		_missing_cues.append(key)
+		push_warning("WeaponAudio: no take file for cue '%s' in %s" % [key, TAKE_DIR])
 	_takes[key] = takes
 	_last_take[key] = -1
 	if not takes.is_empty():

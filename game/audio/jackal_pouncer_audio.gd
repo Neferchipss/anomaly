@@ -8,10 +8,26 @@ extends Node
 ## the same tick as the cyan tell, and is exactly as long as the tell.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/combat_sfx_synth.gd")
 const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
-const WhistleScript := preload("res://enemies/jackal_pouncer/pouncer_whistle.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
+
+## Baked cues (#786): the one place that names the files, so the sound pass (#732) swaps them in one edit.
+## Nothing here is synthesized while playing; rebake with `res://audio/sfx/jackal_pouncer/bake.gd`.
+const HISS_STREAM: AudioStreamWAV = preload("res://audio/sfx/jackal_pouncer/hiss.wav")
+const CUE_STREAMS: Dictionary = {
+	&"chime": preload("res://audio/sfx/jackal_pouncer/chime.wav"),
+	&"whoosh": preload("res://audio/sfx/jackal_pouncer/whoosh.wav"),
+	&"landing": preload("res://audio/sfx/jackal_pouncer/landing.wav"),
+	&"parried": preload("res://audio/sfx/jackal_pouncer/yelp.wav"),
+	&"burst": preload("res://audio/sfx/jackal_pouncer/bottle_burst.wav"),
+	&"death": preload("res://audio/sfx/jackal_pouncer/death.wav"),
+}
+## Whistles baked for three tell lengths (seconds); a tell plays the nearest one.
+const WHISTLE_STREAMS: Array[Array] = [
+	[0.5, preload("res://audio/sfx/jackal_pouncer/whistle_short.wav")],
+	[0.7, preload("res://audio/sfx/jackal_pouncer/whistle_normal.wav")],
+	[1.0, preload("res://audio/sfx/jackal_pouncer/whistle_long.wav")],
+]
 
 const POUNCER_GROUP := &"jackal_pouncer"
 const BODY_HEIGHT_M := 1.2
@@ -25,7 +41,6 @@ const POOL_SIZES := {
 signal sound_played(cue: StringName, pouncer: Node, player: AudioStreamPlayer3D)
 
 var _hiss: AudioStreamWAV
-var _whistles: Dictionary = {} # tell duration in ms -> AudioStreamWAV
 var _streams: Dictionary = {} # cue -> AudioStreamWAV (everything but the whistle)
 var _pools: Dictionary = {} # cue -> Array[Voice]
 var _loops: Array[Loop] = []
@@ -59,15 +74,8 @@ func _ready() -> void:
 	process_physics_priority = 100
 	_rng.randomize()
 	var bus: StringName = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
-	_hiss = SynthScript.build_pouncer_hiss_loop()
-	_streams = {
-		&"chime": WhistleScript.build_chime(),
-		&"whoosh": SynthScript.build_pouncer_whoosh(),
-		&"landing": SynthScript.build_pouncer_landing(),
-		&"parried": SynthScript.build_pouncer_yelp(),
-		&"burst": SynthScript.build_pouncer_bottle_burst(),
-		&"death": SynthScript.build_pouncer_death(),
-	}
+	_hiss = HISS_STREAM
+	_streams = CUE_STREAMS
 	for cue: StringName in POOL_SIZES:
 		var pool: Array[Voice] = []
 		for i: int in POOL_SIZES[cue]:
@@ -137,12 +145,13 @@ func get_stream(cue: StringName) -> AudioStreamWAV:
 	return _streams.get(cue)
 
 
-## The whistle stream built for a tell of `duration_s` (cached).
+## The baked whistle whose length is nearest a tell of `duration_s`.
 func get_whistle_stream(duration_s: float) -> AudioStreamWAV:
-	var key: int = int(round(duration_s * 1000.0))
-	if not _whistles.has(key):
-		_whistles[key] = SynthScript.build_pouncer_whistle(float(key) / 1000.0)
-	return _whistles[key]
+	var best: Array = WHISTLE_STREAMS[0]
+	for entry: Array in WHISTLE_STREAMS:
+		if absf(entry[0] - duration_s) < absf(best[0] - duration_s):
+			best = entry
+	return best[1]
 
 
 func _on_node_added(node: Node) -> void:
