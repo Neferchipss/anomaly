@@ -89,6 +89,7 @@ func _ready() -> void:
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.enemy_killed.connect(_on_marksman_kill)
 	# deferred, so a HUD that enters the tree after the player still hears it
 	_announce.call_deferred()
 
@@ -221,7 +222,7 @@ func _switch_delay_s() -> float:
 
 
 ## Marksman nodes (D-005) that reward a weakpoint kill.
-func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
+func _on_marksman_kill(_enemy: Node, by_weakpoint: bool) -> void:
 	if not by_weakpoint:
 		return
 	if Skills.owns(&"quick_hands"):
