@@ -1,0 +1,18 @@
+{
+  "scene": "res://player/dev/coyote_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "default_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-696-ledge",
+      "spawn_position": [0, 0, 5],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 1.2, -20],
+      "fov": 68,
+      "settle_frames": 10
+    }
+  ]
+}
