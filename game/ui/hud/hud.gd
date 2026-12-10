@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Combat HUD: health segments, segmented Rage bar, active Multi-F mode/ammo, satchel count,
-## grapple/Rage prompts and dot crosshair.
+## grapple/Rage prompts, mode crosshair and weapon audio.
 ## Fed only by the `Events` bus (contract `event-bus`, #5).
 
 const HealthPanelScript := preload("res://ui/hud/health_panel.gd")
