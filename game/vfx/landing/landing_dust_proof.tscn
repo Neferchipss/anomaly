@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://vfx/landing/landing_dust_proof.gd" id="1_proof"]
+[ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="2_dust"]
+
+[sub_resource type="BoxMesh" id="Box_floor"]
+size = Vector3(30, 0.2, 12)
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 1
+background_color = Color(0.55, 0.72, 0.85, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.8, 0.8, 1)
+
+[node name="LandingDustProof" type="Node3D"]
+script = ExtResource("1_proof")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("Box_floor")
+
+[node name="LandingDust" parent="." instance=ExtResource("2_dust")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7, 0.7, 0, -0.7, 0.7, 0, 5, 0)
