@@ -1,0 +1,36 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/sam3d/cable_spool.glb" id="1_glb"]
+[ext_resource type="Texture2D" path="res://art/props/sam3d/textures/cable_spool.png" id="2_tex"]
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="3_comic"]
+
+[sub_resource type="StandardMaterial3D" id="ink"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.0784, 0.0627, 0.0706, 1)
+grow = true
+grow_amount = 0.012
+
+[sub_resource type="ShaderMaterial" id="surface"]
+next_pass = SubResource("ink")
+shader = ExtResource("3_comic")
+shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_tex")
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.804, 1.100, 0.980)
+
+[node name="CableSpool" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_glb")]
+
+[node name="cable_spool" parent="Model" index="0"]
+surface_material_override/0 = SubResource("surface")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.550, 0)
+shape = SubResource("shape")
+
+[editable path="Model"]
