@@ -48,6 +48,8 @@ var _swipe_hit_checked: bool = false
 var _target: Node3D
 var _last_slot_position: Vector3 = Vector3.ZERO
 var _ai_velocity: Vector3 = Vector3.ZERO
+## True once this Claw has reached its fan-out standoff point (#699) and may close in.
+var _standoff_reached: bool = false
 
 @onready var _nav_agent: NavigationAgent3D = %NavAgent
 @onready var _visual: JackalClawVisualScript = %VisualRoot as JackalClawVisualScript
@@ -272,9 +274,20 @@ func _tick_chase(delta: float) -> void:
 
 	var slot_pos: Vector3 = _compute_half_ring_slot()
 	_last_slot_position = slot_pos
-	var move_goal: Vector3 = _resolve_navigation_waypoint(slot_pos, delta)
+	var steer_goal: Vector3 = slot_pos
+	var pool: AttackTokenPoolScript = get_attack_token_pool()
+	if dist_to_target > AttackTokenPoolScript.STANDOFF_M + 4.0:
+		_standoff_reached = false
+	if pool != null and not _standoff_reached:
+		var standoff: Vector3 = pool.get_approach_point(self, _target, AttackTokenPoolScript.SlotRole.FRONT)
+		var standoff_gap: float = Vector2(standoff.x - global_position.x, standoff.z - global_position.z).length()
+		if standoff_gap < 1.0 or dist_to_target <= AttackTokenPoolScript.STANDOFF_M:
+			_standoff_reached = true
+		else:
+			steer_goal = standoff
+	var move_goal: Vector3 = _resolve_navigation_waypoint(steer_goal, delta)
 	var to_goal := Vector3(move_goal.x - global_position.x, 0.0, move_goal.z - global_position.z)
-	var dist_to_slot: float = Vector2(slot_pos.x - global_position.x, slot_pos.z - global_position.z).length()
+	var dist_to_slot: float = Vector2(steer_goal.x - global_position.x, steer_goal.z - global_position.z).length()
 
 	var desired_dir := Vector3.ZERO
 	if dist_to_slot > SLOT_ARRIVE_TOLERANCE_M and to_goal.length_squared() > 0.0004:
