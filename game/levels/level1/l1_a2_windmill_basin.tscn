@@ -14,6 +14,7 @@
 [ext_resource type="Shader" path="res://art/env/level1/windmill_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level1/windmill_basin_prop.gd" id="21_prop"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="23_cistern"]
+[ext_resource type="PackedScene" path="res://systems/breakable/cover_crate.tscn" id="24_cover"]
 
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="22_chevron"]
 [sub_resource type="ShaderMaterial" id="sand_floor_mat"]
@@ -580,17 +581,39 @@ use_collision = true
 size = Vector3(3.6, 1.1, 0.85)
 material = SubResource("cover_low_mat")
 
-[node name="CoverLow_SW_Wall" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.55, 6.8)
-use_collision = true
-size = Vector3(3.2, 1.1, 0.85)
-material = SubResource("cover_low_mat")
+[node name="CoverCrates" type="Node3D" parent="Geometry"]
 
-[node name="CoverLow_SE_Wall" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.55, 6.8)
-use_collision = true
-size = Vector3(3.2, 1.1, 0.85)
-material = SubResource("cover_low_mat")
+[node name="SW1" parent="Geometry/CoverCrates" instance=ExtResource("24_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, 6.8)
+arena_id = &"l1_a2_windmill_basin"
+
+[node name="SW2" parent="Geometry/CoverCrates" instance=ExtResource("24_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, 6.8)
+arena_id = &"l1_a2_windmill_basin"
+
+[node name="SW3" parent="Geometry/CoverCrates" instance=ExtResource("24_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 6.8)
+arena_id = &"l1_a2_windmill_basin"
+
+[node name="SE1" parent="Geometry/CoverCrates" instance=ExtResource("24_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 6.8)
+arena_id = &"l1_a2_windmill_basin"
+
+[node name="SE2" parent="Geometry/CoverCrates" instance=ExtResource("24_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 6.8)
+arena_id = &"l1_a2_windmill_basin"
+
+[node name="SE3" parent="Geometry/CoverCrates" instance=ExtResource("24_cover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0, 6.8)
+arena_id = &"l1_a2_windmill_basin"
+
+[node name="Stack1" parent="Geometry/CoverCrates" instance=ExtResource("24_cover")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -9.28, 0, 11.52)
+arena_id = &"l1_a2_windmill_basin"
+
+[node name="Stack2" parent="Geometry/CoverCrates" instance=ExtResource("24_cover")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -8.32, 0, 12.08)
+arena_id = &"l1_a2_windmill_basin"
 
 [node name="CoverLow_WestDuneParapet" type="CSGBox3D" parent="Geometry/Cover"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 2.95, 0)
@@ -619,12 +642,6 @@ radius = 0.22
 height = 13.5
 sides = 8
 material = SubResource("cable_mat")
-
-[node name="AbandonedCrateStackSW" type="CSGBox3D" parent="Geometry/StoryProps"]
-transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -8.8, 0.55, 11.8)
-use_collision = true
-size = Vector3(2.2, 1.1, 1.2)
-material = SubResource("terrace_mat")
 
 [node name="WreckLandmark" type="Node3D" parent="Geometry"]
 transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 30, 0, -96)
@@ -680,16 +697,6 @@ transform = Transform3D(1.125, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -8.4)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level1/wb_trough_low.glb"
 
-[node name="TroughSW" type="Node3D" parent="Dressing/Cover"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -5.6, 0, 6.8)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level1/wb_trough_low.glb"
-
-[node name="TroughSE" type="Node3D" parent="Dressing/Cover"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.6, 0, 6.8)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level1/wb_trough_low.glb"
-
 [node name="TroughWestRidge" type="Node3D" parent="Dressing/Cover"]
 transform = Transform3D(0, 0, 0.88235, 0, 1, 0, -1.1875, 0, 0, -10.1, 2.4, 0)
 script = ExtResource("21_prop")
@@ -699,11 +706,6 @@ glb_path = "res://art/env/level1/wb_trough_low.glb"
 transform = Transform3D(0, 0, -0.88235, 0, 1, 0, 1.1875, 0, 0, 10.1, 2.4, 0.4)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level1/wb_trough_low.glb"
-
-[node name="Crates" type="Node3D" parent="Dressing/Cover"]
-transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -8.8, 0, 11.8)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level1/wb_crates.glb"
 
 [node name="Walls" type="Node3D" parent="Dressing"]
 
