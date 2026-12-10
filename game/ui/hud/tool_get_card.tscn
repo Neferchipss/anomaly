@@ -12,14 +12,14 @@ border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(1, 0.78, 0.2, 1)
+border_color = Color(0.957, 0.925, 0.875, 1)
 skew = Vector2(0.18, 0)
 shadow_color = Color(0.078, 0.063, 0.071, 1)
 shadow_size = 4
 
 [sub_resource type="LabelSettings" id="title"]
 font_size = 34
-font_color = Color(1, 0.78, 0.2, 1)
+font_color = Color(0.957, 0.925, 0.875, 1)
 outline_size = 8
 outline_color = Color(0.078, 0.063, 0.071, 1)
 
