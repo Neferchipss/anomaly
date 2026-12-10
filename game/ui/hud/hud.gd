@@ -55,6 +55,9 @@ func _ready() -> void:
 	_mag_label.get_parent().get_parent().add_child(_status_label)
 	if _mag_label.label_settings != null:
 		_mag_base_color = _mag_label.label_settings.font_color
+	# The status line makes the ammo panel 20 px taller; lift the satchel counter clear of it.
+	_satchel_counter.offset_top -= 30.0
+	_satchel_counter.offset_bottom -= 30.0
 	Events.reload_started.connect(_on_reload_started)
 	Events.reload_finished.connect(_on_reload_ended)
 	Events.reload_cancelled.connect(_on_reload_ended)

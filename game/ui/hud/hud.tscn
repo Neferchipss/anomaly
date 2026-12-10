@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/crosshair/crosshair.tscn" id="2"]
@@ -16,8 +16,10 @@
 [ext_resource type="PackedScene" path="res://ui/hud/speedrun_timer.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://ui/hud/enemy_counter.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://ui/hud/tool_get_card.tscn" id="toolcard"]
 
 [ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhp"]
+[ext_resource type="PackedScene" path="res://vfx/parry/parry_feedback.tscn" id="parryfx"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 26.0
@@ -143,9 +145,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -276.0
-offset_top = -222.0
+offset_top = -192.0
 offset_right = -36.0
-offset_bottom = -174.0
+offset_bottom = -144.0
 grow_horizontal = 0
 grow_vertical = 0
 
@@ -217,9 +219,14 @@ layout_mode = 2
 size_flags_vertical = 8
 label_settings = SubResource("reserve")
 
+[node name="ParryFeedback" parent="." instance=ExtResource("parryfx")]
+
 [node name="DamageNumbers" parent="." instance=ExtResource("9")]
 
 [node name="StoryCaptions" parent="." instance=ExtResource("12")]
+
+[node name="ToolGetCard" parent="." instance=ExtResource("toolcard")]
+unique_name_in_owner = true
 
 [node name="PauseMenu" parent="." instance=ExtResource("13")]
 
