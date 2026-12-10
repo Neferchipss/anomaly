@@ -60,10 +60,13 @@ Tests that need a scene tree (physics, navigation, timers) instantiate the scene
 godot --headless --path game --script res://tests/run_all.gd
 ```
 Or via the agent tool: `node scripts/agent-tools.mjs test`.
+
+**Workers don't run the whole suite locally** (2026-12-11): run `node scripts/agent-tools.mjs test --changed`, which picks the tests related to the branch's diff vs `origin/main` (changed/added `test_*.gd`, and tests whose file name holds a changed file's name or folder, or whose text holds its `res://` path or `class_name`) and prints why it chose each. Add `--only test_a.gd,test_b*.gd` for tests the task names (agy: `.swarm/test-only.txt`). Both set `TEST_ONLY` (comma-separated names or globs) for `run_all.gd`; by hand: `TEST_ONLY=test_boot.gd godot --headless --path game --script res://tests/run_all.gd`. CI runs the whole suite in 4 shards on every PR; a CI failure on your PR is yours to fix.
 Exit code 0 = all passed. On Windows, also read the last line (`N/N passed`), since headless exit codes there can be unreliable.
 
 ## Verified behaviour (Godot 4.6.2)
 - **Autoloads are available** under `--headless --script res://tests/run_all.gd`: Godot 4.6.2 loads `[autoload]` singletons onto `SceneTree.root` before `_initialize()` runs.
 - **Async tests work** inside `RefCounted` test suites: use `var tree := Engine.get_main_loop() as SceneTree`, attach test nodes to `tree.root`, `await tree.process_frame`, and always `remove_child` + `free()` before returning so there are no orphan leaks.
 - **The full suite takes ~240 s** (349 tests, 2026-12-09), over the 180 s limit in `agent-tools.mjs test`, which then reports TIMED OUT. Until that limit is raised, run the Godot command above with a longer timeout and check for `N/N passed`.
+- **A test can catch engine errors** with a `Logger` subclass and `OS.add_logger` / `OS.remove_logger` (see `test_scene_smoke.gd`, which loads every scene under `levels`, `enemies`, `ui`, `pickups`, `vfx`; put screenshot drivers in `proof/` or `dev/` to stay out of it).
 - **`ConfigFile.load` prints an engine error on a damaged file.** Where a bad file is expected input (save data), set `Engine.print_error_messages = false` around the load and restore it.

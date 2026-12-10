@@ -1,0 +1,10 @@
+{
+  "scene": "res://pickups/dev/scavenger_proof.tscn",
+  "clip": {
+    "name": "task-529-scavenger",
+    "duration_s": 2.4,
+    "fps": 15,
+    "width": 640,
+    "direct": true
+  }
+}

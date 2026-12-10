@@ -30,8 +30,8 @@ signal burned_up(enemy: Node)
 const SAMPLE_RATE: int = 22050
 const WHITE_HOT := Color(1.0, 0.985, 0.94, 1.0)
 const INK := Color(0.0784, 0.0627, 0.0706, 1.0)
-const STEEL := Color(0.245, 0.24, 0.26, 1.0)
-const BONE := Color(0.86, 0.84, 0.78, 1.0)
+## Half the width of the opening inside the model's frame (`Housing`, furnace_vent.tscn).
+const OPENING_HALF_M: float = 1.05
 const PLAYER_TICK_S: float = 0.25
 const INSTANT_DAMAGE: float = 1.0e9
 
@@ -281,11 +281,15 @@ func _update_visuals(_delta: float) -> void:
 	var rattle: float = 0.0
 	if phase == Phase.TELL:
 		rattle = sin(_time_s * 62.0) * 0.035 * (0.5 + phase_time_s / maxf(tell_s, 0.001))
-	var half_w: float = 0.55 + open * 0.75
-	_shutter_l.position = Vector3(-half_w + rattle, 0.28, 0.0)
-	_shutter_r.position = Vector3(half_w - rattle, 0.28, 0.0)
+	# the leaves draw back into the frame: their outer edges stay put and they narrow
+	var shut: float = maxf(1.0 - open, 0.05)
+	var centre_x: float = OPENING_HALF_M * (1.0 - shut * 0.5)
+	_shutter_l.scale.x = shut
+	_shutter_r.scale.x = shut
+	_shutter_l.position = Vector3(-centre_x + rattle, 0.08, 0.0)
+	_shutter_r.position = Vector3(centre_x - rattle, 0.08, 0.0)
 
-	var glow_w: float = open * 1.1
+	var glow_w: float = open * OPENING_HALF_M * 2.0
 	_glow_slit.visible = open > 0.01
 	_glow_slit.scale = Vector3(maxf(glow_w, 0.01), 1.0, 1.0)
 
@@ -377,25 +381,18 @@ func _add_cylinder(node_name: String, radius: float, mat: Material) -> MeshInsta
 
 
 func _build_visuals() -> void:
-	var steel: StandardMaterial3D = _mat_steel(STEEL)
+	# the frame and grate bars are the `Housing` model; everything here sits under the bars
 	var dark: StandardMaterial3D = _mat_steel(Color(0.12, 0.115, 0.13, 1.0))
-	# housing: a low steel curb around the vent mouth, with a bone-white lip so the mouth reads
-	_add_box(self, "CurbN", Vector3(3.0, 0.3, 0.35), Vector3(0.0, 0.15, -1.325), steel)
-	_add_box(self, "CurbS", Vector3(3.0, 0.3, 0.35), Vector3(0.0, 0.15, 1.325), steel)
-	_add_box(self, "CurbW", Vector3(0.35, 0.3, 2.3), Vector3(-1.325, 0.15, 0.0), steel)
-	_add_box(self, "CurbE", Vector3(0.35, 0.3, 2.3), Vector3(1.325, 0.15, 0.0), steel)
-	_add_box(self, "Pit", Vector3(2.3, 0.04, 2.3), Vector3(0.0, 0.02, 0.0), dark)
-	var lip: StandardMaterial3D = _mat_unshaded(BONE)
-	_add_box(self, "LipN", Vector3(3.0, 0.03, 0.06), Vector3(0.0, 0.31, -1.18), lip)
-	_add_box(self, "LipS", Vector3(3.0, 0.03, 0.06), Vector3(0.0, 0.31, 1.18), lip)
+	_add_box(self, "Pit", Vector3(2.3, 0.02, 2.3), Vector3(0.0, 0.01, 0.0), dark)
 
-	# two sliding shutter leaves
+	# two shutter leaves
 	var leaf: StandardMaterial3D = _mat_steel(Color(0.33, 0.32, 0.35, 1.0))
-	_shutter_l = _add_box(self, "ShutterL", Vector3(1.1, 0.12, 2.1), Vector3(-0.55, 0.28, 0.0), leaf)
-	_shutter_r = _add_box(self, "ShutterR", Vector3(1.1, 0.12, 2.1), Vector3(0.55, 0.28, 0.0), leaf)
+	var leaf_size := Vector3(OPENING_HALF_M, 0.05, OPENING_HALF_M * 2.0)
+	_shutter_l = _add_box(self, "ShutterL", leaf_size, Vector3(-OPENING_HALF_M * 0.5, 0.08, 0.0), leaf)
+	_shutter_r = _add_box(self, "ShutterR", leaf_size, Vector3(OPENING_HALF_M * 0.5, 0.08, 0.0), leaf)
 
-	# white-hot slit between the leaves
-	_glow_slit = _add_box(self, "GlowSlit", Vector3(1.0, 0.02, 2.0), Vector3(0.0, 0.2, 0.0), _mat_unshaded(WHITE_HOT))
+	# white-hot slit between the leaves (1 m wide, scaled to the opening)
+	_glow_slit = _add_box(self, "GlowSlit", Vector3(1.0, 0.02, 2.0), Vector3(0.0, 0.04, 0.0), _mat_unshaded(WHITE_HOT))
 
 	# tell jets: thin pale plume
 	_jets = _add_cylinder("TellJets", 0.22, _mat_unshaded(WHITE_HOT, 0.6))

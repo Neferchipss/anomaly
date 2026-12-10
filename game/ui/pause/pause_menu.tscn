@@ -38,9 +38,9 @@ shadow_offset = Vector2(5, 5)
 
 [sub_resource type="StyleBoxFlat" id="settings_panel"]
 content_margin_left = 20.0
-content_margin_top = 18.0
+content_margin_top = 10.0
 content_margin_right = 20.0
-content_margin_bottom = 18.0
+content_margin_bottom = 10.0
 bg_color = Color(0.11, 0.086, 0.102, 0.96)
 border_width_left = 6
 border_width_top = 3
@@ -264,13 +264,13 @@ script = ExtResource("2_halftone")
 [node name="Margin" type="MarginContainer" parent="Root/Center/Card"]
 layout_mode = 2
 theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 26
+theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_bottom = 18
 
 [node name="Content" type="VBoxContainer" parent="Root/Center/Card/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 10
 
 [node name="HeaderPanel" type="PanelContainer" parent="Root/Center/Card/Margin/Content"]
 layout_mode = 2
@@ -306,7 +306,7 @@ theme_override_styles/panel = SubResource("settings_panel")
 
 [node name="SettingsList" type="VBoxContainer" parent="Root/Center/Card/Margin/Content/SettingsBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="SensitivityGroup" type="VBoxContainer" parent="Root/Center/Card/Margin/Content/SettingsBox/SettingsList"]
 layout_mode = 2
@@ -380,11 +380,11 @@ theme_override_styles/grabber_area_highlight = SubResource("slider_fill_highligh
 
 [node name="Buttons" type="VBoxContainer" parent="Root/Center/Card/Margin/Content"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="ResumeButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
 theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
@@ -401,7 +401,7 @@ text = "RESUME"
 
 [node name="UpgradesButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
 theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
@@ -420,7 +420,7 @@ text = "UPGRADES"
 
 [node name="OptionsButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
 theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
@@ -437,20 +437,79 @@ text = "OPTIONS"
 
 [node name="RestartButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
 theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
 theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
 theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_disabled_color = Color(0.56, 0.51, 0.53, 1)
 theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("btn_secondary_normal")
 theme_override_styles/hover = SubResource("btn_secondary_hover")
 theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/disabled = SubResource("btn_secondary_pressed")
 theme_override_styles/focus = SubResource("btn_focus")
-text = "RESTART"
+text = "RESTART ARENA"
+
+[node name="RestartLevelButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_disabled_color = Color(0.56, 0.51, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/disabled = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "RESTART LEVEL"
+
+[node name="MainMenuButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_disabled_color = Color(0.56, 0.51, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/disabled = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "MAIN MENU"
+
+[node name="QuitButton" type="Button" parent="Root/Center/Card/Margin/Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_disabled_color = Color(0.56, 0.51, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/disabled = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "QUIT TO DESKTOP"
 
 [node name="OptionsMenu" parent="." instance=ExtResource("3_options")]
 unique_name_in_owner = true

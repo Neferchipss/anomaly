@@ -20,6 +20,12 @@ const DEADEYE_STREAK_SCENE := "res://vfx/skills/deadeye_streak.tscn"
 const DEADEYE_PIERCE_SCENE := "res://vfx/skills/deadeye_pierce.tscn"
 
 
+## A reload of the current mode just started (heard by the child `WeaponAudio`, #843).
+signal reload_started(mode: StringName)
+## The trigger was pulled on an empty magazine and nothing fired (heard as a dry click, #843).
+signal dry_fired(mode: StringName)
+
+
 class Ammo:
 	var in_mag: int
 	var reserve: int
@@ -36,6 +42,8 @@ var _mode: WeaponMode
 var _ammo: Dictionary[StringName, Ammo] = {}
 var _reload_left: float = 0.0
 var _switch_left: float = 0.0
+## Quick Hands: seconds left of the faster switch after a weakpoint kill.
+var _quick_hands_left: float = 0.0
 var _wheel_handled_frame: int = -1
 var _viewmodel_rest: Vector3 = Vector3.ZERO
 var _barrel: Node3D
@@ -87,6 +95,7 @@ func _ready() -> void:
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.enemy_killed.connect(_on_marksman_kill)
 	# deferred, so a HUD that enters the tree after the player still hears it
 	_announce.call_deferred()
 
@@ -107,6 +116,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	for mode: WeaponMode in modes:
 		_tick_mode(mode, delta)
+	_quick_hands_left = maxf(_quick_hands_left - delta, 0.0)
 	if _switch_left > 0.0:
 		_switch_left -= delta
 		if _switch_left <= TIME_EPSILON:
@@ -123,9 +133,12 @@ func _physics_process(delta: float) -> void:
 		reload()
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
-	if trigger and _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0 \
-			and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
+	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
+	if trigger and can_fire and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
 		_shoot()
+	elif can_fire and _ammo[_mode.id].in_mag <= 0 and not _rage_shot_ready \
+			and Input.is_action_just_pressed(&"fire"):
+		dry_fired.emit(_mode.id)
 
 
 func current_mode() -> StringName:
@@ -187,12 +200,12 @@ func set_mode(id: StringName) -> void:
 			return
 
 
-## Switches to `id` with the `mode_switch_s` transform delay, cancelling any reload.
+## Switches to `id` with the transform delay (`_switch_delay_s`), cancelling any reload.
 ## Unknown modes and the currently equipped mode are ignored.
 func switch_mode(id: StringName) -> void:
 	for mode: WeaponMode in modes:
 		if mode.id == id and mode != _mode and _mode_allowed(mode):
-			_equip(mode, Tune.data.mode_switch_s)
+			_equip(mode, _switch_delay_s())
 			return
 
 
@@ -207,7 +220,24 @@ func cycle_mode(step: int) -> void:
 		if _mode_allowed(modes[next_idx]):
 			break
 	if next_idx != current_idx and _mode_allowed(modes[next_idx]):
-		_equip(modes[next_idx], Tune.data.mode_switch_s)
+		_equip(modes[next_idx], _switch_delay_s())
+
+
+## `mode_switch_s`, or Quick Hands' shorter time inside its window.
+func _switch_delay_s() -> float:
+	if _quick_hands_left > TIME_EPSILON and Skills.owns(&"quick_hands"):
+		return Tune.data.skill_quick_hands_switch_s
+	return Tune.data.mode_switch_s
+
+
+## Marksman nodes (D-005) that reward a weakpoint kill.
+func _on_marksman_kill(_enemy: Node, by_weakpoint: bool) -> void:
+	if not by_weakpoint:
+		return
+	if Skills.owns(&"quick_hands"):
+		_quick_hands_left = Tune.data.skill_quick_hands_window_s
+	if Skills.owns(&"chain_feed"):
+		refill_mag()
 
 
 ## Contract `tool-unlocks`: the volley gun stays out of reach until it is unlocked.
@@ -250,7 +280,7 @@ func top_up_ammo(snapshot: Dictionary) -> void:
 	restore_ammo(merged)
 
 
-## Fills the current magazine from reserve at once (a parry's reward), ending any reload.
+## Fills the current magazine from reserve at once (a parry's reward, or Chain Feed), ending any reload.
 func refill_mag() -> void:
 	_finish_reload()
 
@@ -261,6 +291,7 @@ func reload() -> void:
 			or ammo.in_mag >= _mode.mag_size() or ammo.reserve == 0:
 		return
 	_reload_left = _mode.reload_s()
+	reload_started.emit(_mode.id)
 
 
 func _handle_mode_input() -> void:

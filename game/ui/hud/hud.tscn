@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/crosshair/crosshair.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://audio/weapons/weapon_audio.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://audio/weapons/weapon_audio.tscn" id="wpnaudio"]
 [ext_resource type="Script" path="res://ui/hud/screen_edge_fx.gd" id="3"]
 [ext_resource type="PackedScene" path="res://ui/hud/health_panel.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/hud/rage_bar.tscn" id="5"]
@@ -11,9 +11,13 @@
 [ext_resource type="Script" path="res://ui/hud/input_device.gd" id="8"]
 [ext_resource type="PackedScene" path="res://ui/damage_numbers/damage_numbers.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://ui/hud/boss_pips.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://vfx/hit_direction/hit_direction.tscn" id="hitdir"]
 [ext_resource type="PackedScene" path="res://ui/story/story_captions.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://ui/hud/speedrun_timer.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://ui/hud/enemy_counter.tscn" id="14"]
+
+[ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhp"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 26.0
@@ -70,9 +74,12 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3")
 
+[node name="HitDirection" parent="Root" instance=ExtResource("hitdir")]
+unique_name_in_owner = true
+
 [node name="Crosshair" parent="Root" instance=ExtResource("2")]
 
-[node name="WeaponAudio" parent="Root" instance=ExtResource("14")]
+[node name="WeaponAudio" parent="Root" instance=ExtResource("wpnaudio")]
 
 [node name="HealthPanel" parent="Root" instance=ExtResource("4")]
 unique_name_in_owner = true
@@ -154,6 +161,18 @@ offset_right = -36.0
 offset_bottom = 90.0
 grow_horizontal = 0
 
+[node name="EnemyCounter" parent="Root" instance=ExtResource("14")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 96.0
+offset_right = -36.0
+offset_bottom = 168.0
+grow_horizontal = 0
+
 [node name="AmmoPanel" type="PanelContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 3
@@ -203,3 +222,6 @@ label_settings = SubResource("reserve")
 [node name="StoryCaptions" parent="." instance=ExtResource("12")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("13")]
+
+[node name="LowHealthWarning" type="CanvasLayer" parent="."]
+script = ExtResource("lowhp")
