@@ -332,13 +332,28 @@ func _finish_reload() -> void:
 	_announce_ammo()
 
 
+## Wind Loader (D-005 A §3): stowed modes reload faster while flying off a grapple or blast.
+func _stow_speed() -> float:
+	var player: Player = null
+	var up: Node = get_parent()
+	while up != null and player == null:
+		player = up as Player
+		up = up.get_parent()
+	if player == null or not Skills.owns(&"wind_loader"):
+		return 1.0
+	var cause: StringName = player.airborne_cause()
+	if cause != &"grapple" and cause != &"blast":
+		return 1.0
+	return maxf(Tune.data.stowed_reload_s / maxf(Tune.data.skill_wind_loader_reload_s, 0.01), 1.0)
+
+
 func _tick_mode(mode: WeaponMode, delta: float) -> void:
 	var ammo: Ammo = _ammo[mode.id]
 	if ammo.cooldown > TIME_EPSILON:
 		ammo.cooldown -= delta
 	if ammo.stow_left <= 0.0:
 		return
-	ammo.stow_left -= delta
+	ammo.stow_left -= delta * _stow_speed()
 	if ammo.stow_left <= TIME_EPSILON:
 		ammo.stow_left = 0.0
 		if _fill_magazine(mode):
