@@ -1,0 +1,64 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_metal.tres" id="m1"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_tin.tres" id="m2"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_paint_light.tres" id="m3"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_wood_dark.tres" id="m4"]
+[ext_resource type="Script" path="res://art/props/signs/sign_text.gd" id="txt"]
+
+[sub_resource type="CylinderMesh" id="s0"]
+material = ExtResource("m1")
+top_radius = 0.300
+bottom_radius = 0.300
+height = 0.900
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("m2")
+top_radius = 0.310
+bottom_radius = 0.310
+height = 0.060
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("m3")
+size = Vector3(1.000, 0.700, 0.050)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("m4")
+size = Vector3(0.060, 0.500, 0.060)
+
+[node name="Sign08" type="Node3D"]
+
+[node name="Drum" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.450, 0.000)
+mesh = SubResource("s0")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.880, 0.000)
+mesh = SubResource("s1")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 1.300, 0.000)
+mesh = SubResource("s2")
+
+[node name="Stake" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.950, -0.020)
+mesh = SubResource("s3")
+
+[node name="Text" type="Label3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 1.300, 0.030)
+pixel_size = 0.0025
+modulate = Color(0.078, 0.063, 0.071, 1)
+outline_modulate = Color(0.910, 0.863, 0.753, 1)
+outline_size = 0
+shaded = false
+font_size = 80
+autowrap_mode = 3
+width = 360.0
+horizontal_alignment = 1
+line_spacing = -6.0
+script = ExtResource("txt")
+text_key = "sign_08"

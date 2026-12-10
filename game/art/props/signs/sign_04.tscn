@@ -1,0 +1,278 @@
+[gd_scene load_steps=37 format=3]
+
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_concrete.tres" id="m1"]
+[ext_resource type="Material" path="res://art/props/signs/mats/sign_ink.tres" id="m2"]
+
+[sub_resource type="BoxMesh" id="s0"]
+material = ExtResource("m1")
+size = Vector3(2.400, 1.500, 0.200)
+
+[sub_resource type="BoxMesh" id="s1"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s2"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s3"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s4"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s5"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.025, 0.015)
+
+[sub_resource type="BoxMesh" id="s6"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s7"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s8"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s9"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s10"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.025, 0.015)
+
+[sub_resource type="BoxMesh" id="s11"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s12"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s13"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s14"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s15"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.025, 0.015)
+
+[sub_resource type="BoxMesh" id="s16"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s17"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s18"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s19"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s20"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.025, 0.015)
+
+[sub_resource type="BoxMesh" id="s21"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s22"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s23"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s24"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s25"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.025, 0.015)
+
+[sub_resource type="BoxMesh" id="s26"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s27"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s28"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s29"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s30"]
+material = ExtResource("m2")
+size = Vector3(0.300, 0.025, 0.015)
+
+[sub_resource type="BoxMesh" id="s31"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s32"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.280, 0.015)
+
+[sub_resource type="BoxMesh" id="s33"]
+material = ExtResource("m2")
+size = Vector3(0.025, 0.120, 0.015)
+
+[node name="Sign04" type="Node3D"]
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.750, 0.000)
+mesh = SubResource("s0")
+
+[node name="Tally0_0_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -1.000, 1.050, 0.108)
+mesh = SubResource("s1")
+
+[node name="Tally0_0_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.930, 1.050, 0.108)
+mesh = SubResource("s2")
+
+[node name="Tally0_0_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.860, 1.050, 0.108)
+mesh = SubResource("s3")
+
+[node name="Tally0_0_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.790, 1.050, 0.108)
+mesh = SubResource("s4")
+
+[node name="Slash0_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5736, 0.8192, 0.0000, -0.8192, 0.5736, 0.0000, 0.0000, -0.0000, 1.0000, -0.895, 1.050, 0.116)
+mesh = SubResource("s5")
+
+[node name="Tally0_1_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.500, 1.050, 0.108)
+mesh = SubResource("s6")
+
+[node name="Tally0_1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.430, 1.050, 0.108)
+mesh = SubResource("s7")
+
+[node name="Tally0_1_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.360, 1.050, 0.108)
+mesh = SubResource("s8")
+
+[node name="Tally0_1_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.290, 1.050, 0.108)
+mesh = SubResource("s9")
+
+[node name="Slash0_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5736, 0.8192, 0.0000, -0.8192, 0.5736, 0.0000, 0.0000, -0.0000, 1.0000, -0.395, 1.050, 0.116)
+mesh = SubResource("s10")
+
+[node name="Tally0_2_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 1.050, 0.108)
+mesh = SubResource("s11")
+
+[node name="Tally0_2_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.070, 1.050, 0.108)
+mesh = SubResource("s12")
+
+[node name="Tally0_2_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.140, 1.050, 0.108)
+mesh = SubResource("s13")
+
+[node name="Tally0_2_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.210, 1.050, 0.108)
+mesh = SubResource("s14")
+
+[node name="Slash0_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5736, 0.8192, 0.0000, -0.8192, 0.5736, 0.0000, 0.0000, -0.0000, 1.0000, 0.105, 1.050, 0.116)
+mesh = SubResource("s15")
+
+[node name="Tally0_3_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.500, 1.050, 0.108)
+mesh = SubResource("s16")
+
+[node name="Tally0_3_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.570, 1.050, 0.108)
+mesh = SubResource("s17")
+
+[node name="Tally0_3_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.640, 1.050, 0.108)
+mesh = SubResource("s18")
+
+[node name="Tally0_3_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.710, 1.050, 0.108)
+mesh = SubResource("s19")
+
+[node name="Slash0_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5736, 0.8192, 0.0000, -0.8192, 0.5736, 0.0000, 0.0000, -0.0000, 1.0000, 0.605, 1.050, 0.116)
+mesh = SubResource("s20")
+
+[node name="Tally1_0_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -1.000, 0.550, 0.108)
+mesh = SubResource("s21")
+
+[node name="Tally1_0_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.930, 0.550, 0.108)
+mesh = SubResource("s22")
+
+[node name="Tally1_0_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.860, 0.550, 0.108)
+mesh = SubResource("s23")
+
+[node name="Tally1_0_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.790, 0.550, 0.108)
+mesh = SubResource("s24")
+
+[node name="Slash1_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5736, 0.8192, 0.0000, -0.8192, 0.5736, 0.0000, 0.0000, -0.0000, 1.0000, -0.895, 0.550, 0.116)
+mesh = SubResource("s25")
+
+[node name="Tally1_1_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.500, 0.550, 0.108)
+mesh = SubResource("s26")
+
+[node name="Tally1_1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.430, 0.550, 0.108)
+mesh = SubResource("s27")
+
+[node name="Tally1_1_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.360, 0.550, 0.108)
+mesh = SubResource("s28")
+
+[node name="Tally1_1_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.290, 0.550, 0.108)
+mesh = SubResource("s29")
+
+[node name="Slash1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5736, 0.8192, 0.0000, -0.8192, 0.5736, 0.0000, 0.0000, -0.0000, 1.0000, -0.395, 0.550, 0.116)
+mesh = SubResource("s30")
+
+[node name="TallyLast0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.000, 0.550, 0.108)
+mesh = SubResource("s31")
+
+[node name="TallyLast1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.070, 0.550, 0.108)
+mesh = SubResource("s32")
+
+[node name="TallyLast2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, 0.140, 0.480, 0.108)
+mesh = SubResource("s33")
