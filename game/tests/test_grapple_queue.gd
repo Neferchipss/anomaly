@@ -163,6 +163,46 @@ func test_queue_dropped_on_cut_rope() -> void:
 	_teardown()
 
 
+func test_demo_chains_three_hooks_with_early_presses() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var starts: Array[String] = []
+	var start_ticks: Array[int] = []
+	var end_ticks: Array[int] = []
+	var tick := [0]
+	var on_start := func(point: Node3D) -> void:
+		starts.append(String(point.name))
+		start_ticks.append(tick[0])
+	var on_end := func() -> void: end_ticks.append(tick[0])
+	var demo: Node3D = load("res://player/dev/grapple_demo.tscn").instantiate() as Node3D
+	tree.root.add_child(demo)
+	Events.grapple_started.connect(on_start)
+	Events.grapple_ended.connect(on_end)
+	demo.call(&"start_chain3")
+	var grapple: Node = demo.get_node(^"Player/Abilities/Grapple")
+	var queued: Array[String] = []
+	var queued_ticks: int = 0
+	for i: int in 180:
+		await tree.physics_frame
+		tick[0] += 1
+		var next: Node3D = grapple.queued_point
+		if next != null:
+			queued_ticks += 1
+			if not queued.has(String(next.name)):
+				queued.append(String(next.name))
+	_check(queued == ["GrappleFarPlatform", "GrappleHighVantage"] and queued_ticks >= 12,
+			"demo presses were not held mid-pull: %s for %d ticks" % [str(queued), queued_ticks])
+	Events.grapple_started.disconnect(on_start)
+	Events.grapple_ended.disconnect(on_end)
+	_check(starts == ["GrappleMidSwing", "GrappleFarPlatform", "GrappleHighVantage"],
+			"demo did not chain the three hooks, got %s" % str(starts))
+	if start_ticks.size() == 3 and end_ticks.size() >= 2:
+		for i: int in 2:
+			_check(start_ticks[i + 1] - end_ticks[i] <= 2,
+					"hook %d did not start on arrival from the queued press" % (i + 2))
+	demo.get_parent().remove_child(demo)
+	demo.free()
+
+
 func _setup() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	_saved_same_point_cd = Tune.data.grapple_same_point_cooldown_s

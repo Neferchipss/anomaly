@@ -10,6 +10,8 @@ const LOS_END_MARGIN_M := 0.15
 const ARC_NORM := 6.75
 const OBSTRUCT_PROGRESS_RATIO := 0.25
 const OBSTRUCT_TICKS := 2
+## The mid-pull scan for the next hook runs at 10 Hz (perf, #777); a press rescans at once.
+const PULL_SCAN_INTERVAL_S := 0.1
 
 const ROPE_COLOR := Color(0.6157, 1.0, 0.2902, 1.0) # #9dff4a (art bible)
 const INK_COLOR := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012 (art bible)
@@ -17,7 +19,8 @@ const ROPE_HAND_OFFSET := Vector3(-0.34, -0.24, -0.45)
 const ROPE_RADIUS_M := 0.022
 const ROPE_OUTLINE_GROW := 0.014
 
-## Currently highlighted candidate in sight, or `null` when nothing is targetable (or while pulling).
+## Currently highlighted candidate in sight, or `null` when nothing is targetable.
+## While pulling this is the next hook (never `active_point`).
 var current_target: Node3D = null
 ## Point currently being pulled toward, or `null` when idle.
 var active_point: Node3D = null
@@ -36,6 +39,7 @@ var _obstructed_ticks: int = 0
 var _global_cooldown_left: float = 0.0
 var _point_cooldowns: Dictionary[int, float] = {}
 var _buffer_left: float = 0.0
+var _scan_left: float = 0.0
 var _queued_point: Node3D = null
 
 ## Hook a press made during the current pull is holding for arrival (read-only), or `null`.
@@ -82,8 +86,10 @@ func step(delta: float) -> void:
 		_buffer_left = maxf(Tune.data.grapple_input_buffer_s, 0.0)
 
 	if is_pulling():
-		# keep scanning mid-pull so the next hook lights up; a press then is held, not dropped
-		refresh_target()
+		# keep scanning so the next hook lights up; a press then is held, not dropped
+		_scan_left -= delta
+		if pressed or _scan_left <= TIME_EPSILON:
+			refresh_target()
 		if pressed:
 			_try_queue()
 		_drop_queue_if_dead()
@@ -124,6 +130,7 @@ func point_cooldown_left(point: Node3D) -> float:
 ## Scans group `grapple_point`, updates highlights on every point, and emits
 ## `Events.grapple_target_changed` whenever the candidate changes.
 func refresh_target() -> Node3D:
+	_scan_left = PULL_SCAN_INTERVAL_S
 	var points: Array[Node] = get_tree().get_nodes_in_group(GRAPPLE_GROUP)
 	var best: Node3D = null
 	if _can_scan():
@@ -319,6 +326,7 @@ func _start_pull(point: Node3D) -> void:
 	_pull_arc_height = tune.grapple_arc_height_m * arc_scale
 	_pull_elapsed = 0.0
 	_obstructed_ticks = 0
+	_scan_left = 0.0 # look for the next hook on the first pull tick
 
 	for node: Node in get_tree().get_nodes_in_group(GRAPPLE_GROUP):
 		if is_instance_valid(node) and node.has_method(&"set_highlighted"):
