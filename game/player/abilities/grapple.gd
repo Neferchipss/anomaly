@@ -36,6 +36,12 @@ var _obstructed_ticks: int = 0
 var _global_cooldown_left: float = 0.0
 var _point_cooldowns: Dictionary[int, float] = {}
 var _buffer_left: float = 0.0
+var _queued_point: Node3D = null
+
+## Hook a press made during the current pull is holding for arrival (read-only), or `null`.
+var queued_point: Node3D:
+	get:
+		return _queued_point if is_instance_valid(_queued_point) else null
 
 var _fov_offset_deg: float = 0.0
 var _rope: MeshInstance3D = null
@@ -76,6 +82,11 @@ func step(delta: float) -> void:
 		_buffer_left = maxf(Tune.data.grapple_input_buffer_s, 0.0)
 
 	if is_pulling():
+		# keep scanning mid-pull so the next hook lights up; a press then is held, not dropped
+		refresh_target()
+		if pressed:
+			_try_queue()
+		_drop_queue_if_dead()
 		_step_pull(delta)
 		return
 
@@ -115,7 +126,7 @@ func point_cooldown_left(point: Node3D) -> float:
 func refresh_target() -> Node3D:
 	var points: Array[Node] = get_tree().get_nodes_in_group(GRAPPLE_GROUP)
 	var best: Node3D = null
-	if _can_target():
+	if _can_scan():
 		best = _pick_best_target(points)
 
 	for node: Node in points:
@@ -153,6 +164,7 @@ func release_early() -> bool:
 	var release_vel: Vector3 = cur_vel + Vector3.UP * tune.grapple_early_release_lift_mps
 	var point: Node3D = active_point
 	active_point = null
+	_clear_queue()
 	last_arrival_velocity = cur_vel
 	last_exit_velocity = release_vel
 	_start_cooldowns(point)
@@ -170,6 +182,7 @@ func cut_rope() -> void:
 		return
 	var point: Node3D = active_point
 	active_point = null
+	_clear_queue()
 	_start_cooldowns(point)
 	if is_instance_valid(_player):
 		_player.motion_locked = false
@@ -182,6 +195,7 @@ func cut_rope() -> void:
 func reset() -> void:
 	var was_pulling: bool = is_pulling()
 	active_point = null
+	_clear_queue()
 	_global_cooldown_left = 0.0
 	_point_cooldowns.clear()
 	_buffer_left = 0.0
@@ -204,8 +218,12 @@ func reset() -> void:
 
 
 func _can_target() -> bool:
-	return not is_pulling() \
-			and ToolUnlocks.allows(self, &"grapple") \
+	return not is_pulling() and _can_scan()
+
+
+## Scanning is allowed during a pull too (the next hook lights up); starting a pull is not.
+func _can_scan() -> bool:
+	return ToolUnlocks.allows(self, &"grapple") \
 			and is_instance_valid(_player) and _player.input_enabled \
 			and is_instance_valid(_camera) and _camera.is_inside_tree() \
 			and not is_on_global_cooldown()
@@ -231,6 +249,8 @@ func _pick_best_target(points: Array[Node]) -> Node3D:
 		if pt == null or not is_instance_valid(pt) or not pt.is_inside_tree():
 			continue
 		if pt.get_world_3d() != world:
+			continue
+		if pt == active_point:
 			continue
 		if &"enabled" in pt and not bool(pt.get(&"enabled")):
 			continue
@@ -355,6 +375,8 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
 	var point: Node3D = active_point
 	active_point = null
 	last_arrival_velocity = arrival_vel
+	var queued: Node3D = queued_point
+	_clear_queue()
 
 	var exit_vel: Vector3 = arrival_vel * tune.grapple_exit_speed_scale
 	if not obstructed and tune.grapple_exit_hop_mps > 0.0:
@@ -366,7 +388,55 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
 	_player.launch(exit_vel, &"grapple")
 	_hide_rope()
 	Events.grapple_ended.emit()
+	# a press held during the pull starts the next one on arrival (not after a blocked pull)
+	if queued != null and not obstructed and _queued_still_valid(queued):
+		_start_pull(queued)
+		return
 	refresh_target()
+
+
+## A press during a pull with a highlighted next hook holds it until arrival (queue, not redirect).
+func _try_queue() -> void:
+	var next: Node3D = current_target if is_instance_valid(current_target) else null
+	if next == null or next == active_point:
+		return
+	if next == _queued_point:
+		return
+	_clear_queue()
+	_queued_point = next
+	if next.has_method(&"set_queued"):
+		next.call(&"set_queued", true)
+	_buffer_left = 0.0
+
+
+func _clear_queue() -> void:
+	if is_instance_valid(_queued_point) and _queued_point.has_method(&"set_queued"):
+		_queued_point.call(&"set_queued", false)
+	_queued_point = null
+
+
+func _drop_queue_if_dead() -> void:
+	if _queued_point == null:
+		return
+	if not is_instance_valid(_queued_point) or not _queued_point.is_inside_tree() \
+			or (&"enabled" in _queued_point and not bool(_queued_point.get(&"enabled"))):
+		_clear_queue()
+
+
+## At arrival: still enabled, unlocked, in range and in line of sight (aim cone not required).
+func _queued_still_valid(point: Node3D) -> bool:
+	if not is_instance_valid(point) or not point.is_inside_tree():
+		return false
+	if &"enabled" in point and not bool(point.get(&"enabled")):
+		return false
+	if not _can_scan() or is_point_locked(point):
+		return false
+	var origin: Vector3 = _camera.global_position
+	var dist: float = origin.distance_to(point.global_position)
+	var tune := Tune.data
+	if dist < tune.grapple_min_range_m or dist > tune.grapple_range_m or dist <= TIME_EPSILON:
+		return false
+	return _has_line_of_sight(origin, point)
 
 
 func _sample_arc(u: float) -> Vector3:

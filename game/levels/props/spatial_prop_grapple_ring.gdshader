@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, skip_vertex_transform;
 
 group_uniforms state;
 uniform float highlighted : hint_range(0.0, 1.0) = 0.0;
+uniform float queued : hint_range(0.0, 1.0) = 0.0; // thin brackets: next hook held for after this pull
 uniform float pulse_time = 0.0;
 
 group_uniforms colours;
@@ -80,6 +81,18 @@ void fragment() {
 		d_lock_fill = min(d_brackets, d_arcs);
 	}
 
+	// Queued: four thin corner brackets only (thinner than the lock-on brackets), acid green.
+	if (queued > 0.01 && highlighted < 0.5) {
+		float qc = 0.74;
+		float q_len = 0.22;
+		float q_t = 0.016;
+		float q_center = qc - (q_len - q_t) * 0.5;
+		float q_half = (q_len + q_t) * 0.5;
+		float d_qh = sd_box(q - vec2(q_center, qc), vec2(q_half, q_t));
+		float d_qv = sd_box(q - vec2(qc, q_center), vec2(q_t, q_half));
+		d_lock_fill = min(d_lock_fill, min(d_qh, d_qv));
+	}
+
 	float d_fill = min(d_base_fill, d_lock_fill);
 	float ink_width = mix(0.034, 0.036, highlighted);
 	float d_ink = d_fill - ink_width;
@@ -92,6 +105,10 @@ void fragment() {
 	float fill_mask = smoothstep(aa, -aa, d_fill);
 
 	vec3 active_fill = mix(idle_ring_color.rgb, highlight_color.rgb * highlight_boost, highlighted);
+	if (queued > 0.01 && highlighted < 0.5) {
+		float on_bracket = step(0.0, d_base_fill - 0.02); // away from the base ring: bracket pixels
+		active_fill = mix(active_fill, highlight_color.rgb, on_bracket * queued);
+	}
 	ALBEDO = mix(ink_color.rgb, active_fill, fill_mask);
 	ALPHA = ink_mask;
 }

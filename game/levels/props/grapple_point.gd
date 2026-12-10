@@ -16,11 +16,13 @@ const DISABLED_ACCENT_COLOR: Color = Color(0.2431, 0.2275, 0.2510, 1.0) # dulled
 @export var enabled: bool = true:
 	set(value):
 		enabled = value
-		if not enabled and _highlighted:
+		if not enabled:
 			_highlighted = false
+			_queued = false
 		_apply_visual_state()
 
 var _highlighted: bool = false
+var _queued: bool = false
 var _pulse_time: float = 0.0
 var _ready_done: bool = false
 
@@ -67,6 +69,20 @@ func set_highlighted(on: bool) -> void:
 
 func is_highlighted() -> bool:
 	return _highlighted
+
+
+## Marks this hook as the next one held by the grapple queue: thin acid-green brackets,
+## drawn only while not highlighted (the lock-on look wins). Cleared when consumed or dropped.
+func set_queued(on: bool) -> void:
+	var next_state: bool = on and enabled
+	if next_state == _queued and _ready_done:
+		return
+	_queued = next_state
+	_apply_visual_state()
+
+
+func is_queued() -> bool:
+	return _queued
 
 
 func _prepare_unique_materials() -> void:
@@ -131,6 +147,7 @@ func _apply_visual_state() -> void:
 			_signifier_ring.visible = true
 		if _ring_mat != null:
 			_ring_mat.set_shader_parameter("highlighted", 1.0)
+			_ring_mat.set_shader_parameter("queued", 0.0)
 			_ring_mat.set_shader_parameter("pulse_time", _pulse_time)
 		if _visual_root != null:
 			_visual_root.scale = Vector3.ONE * 1.06
@@ -148,6 +165,7 @@ func _apply_visual_state() -> void:
 			_signifier_ring.visible = true
 		if _ring_mat != null:
 			_ring_mat.set_shader_parameter("highlighted", 0.0)
+			_ring_mat.set_shader_parameter("queued", 1.0 if _queued else 0.0)
 			_ring_mat.set_shader_parameter("pulse_time", 0.0)
 		if _core_mesh != null:
 			_core_mesh.scale = Vector3.ONE
