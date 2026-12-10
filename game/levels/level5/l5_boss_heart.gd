@@ -15,6 +15,8 @@ extends Node3D
 const BlastShutterScript := preload("res://levels/props/blast_shutter.gd")
 const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 const SupplyStationScript := preload("res://levels/level5/l5_supply_station.gd")
+const SlagGeyserScript := preload("res://levels/level5/l5_slag_geyser.gd")
+const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
 
 ## Emitted when the player crosses the fight trigger; the entry shutter is already closing.
 signal fight_started(player: Node3D)
@@ -26,6 +28,10 @@ signal spawn_wave_requested(count: int, chutes: Array)
 signal fodder_spawned(enemy: Node3D)
 ## Emitted by `end_fight()` once the entry shutter is unsealed.
 signal fight_ended()
+## Emitted when Phase 2's slag floods the floor ring (`true`) or drains away (`false`).
+signal slag_changed(active: bool)
+## Emitted when the chutes drop the full refill in a damage window.
+signal refill_dropped(player: Node3D)
 
 ## Where the boss sits (an empty `Marker3D`).
 @export var boss_anchor_path: NodePath = ^"BossAnchor"
@@ -42,6 +48,39 @@ signal fight_ended()
 ## Area3D that starts the fight (just inside the entry, never in the doorway).
 @export var fight_trigger_path: NodePath = ^"FightTrigger"
 
+## The 4 arm mounts: markers in the wall under the gallery, -Z pointing at the core.
+@export var wall_sockets_path: NodePath = ^"WallSockets"
+## The 4 cable anchor points on the upper ring girder.
+@export var ring_anchors_path: NodePath = ^"RingAnchors"
+## Parent of the slag visual and the geysers (hidden outside Phase 2).
+@export var slag_path: NodePath = ^"Slag"
+
+@export_group("Arms")
+## How far an arm reaches out of its socket, in metres. It covers the floor ring from the wall in,
+## and it can never come out of the wall, so the outer 2 m of the catwalk stays safe.
+@export_range(5.0, 30.0, 0.5) var arm_reach_m: float = 15.0
+
+@export_group("Slag")
+## Slag covers the floor between these radii (the plinth apron is inside, the wall outside).
+@export_range(0.0, 30.0, 0.1) var slag_inner_r: float = 6.6
+@export_range(0.0, 30.0, 0.1) var slag_outer_r: float = 22.0
+## Feet below this height above the floor are in the slag; fin tops, ramps and the air are not.
+@export_range(0.05, 2.0, 0.05) var slag_height_m: float = 0.4
+## Damage per second while standing in slag (applied in `slag_tick_s` bites).
+@export_range(0.0, 100.0, 1.0) var slag_dps: float = 14.0
+@export_range(0.05, 1.0, 0.05) var slag_tick_s: float = 0.25
+## Ramps stay clear: half-width of the safe strip along each ramp's axis.
+@export_range(0.5, 4.0, 0.1) var ramp_half_width_m: float = 2.2
+
+@export_group("Adds")
+## One `ArenaWave` per phase, indexed by phase (index 0 unused). A phase with a wave sends its
+## enemies out of the chutes, one per chute (4 at most per wave). Without one, the old fodder rule
+## below applies.
+@export var phase_waves: Array[ArenaWaveScript] = []
+## Sent once in Phase 3, `late_wave_delay_s` after it starts (one Brute).
+@export var late_wave_phase3: ArenaWaveScript
+@export_range(1.0, 120.0, 1.0) var late_wave_delay_s: float = 35.0
+
 @export_group("Fodder")
 ## Fodder scene the stage spawns on its own (a boss task may pass another to `spawn_wave`).
 @export var fodder_scene: PackedScene
@@ -51,6 +90,10 @@ signal fight_ended()
 var _phase: int = 0
 var _fight_active: bool = false
 var _target: Node3D = null
+var _slag_active: bool = false
+var _slag_bite_s: float = 0.0
+var _phase_time_s: float = 0.0
+var _late_sent: bool = false
 
 @onready var _boss_anchor: Marker3D = get_node_or_null(boss_anchor_path) as Marker3D
 @onready var _entry_shutter: BlastShutterScript = get_node_or_null(entry_shutter_path) as BlastShutterScript
@@ -63,11 +106,41 @@ func _ready() -> void:
 		trigger.body_entered.connect(_on_trigger_body_entered)
 	if not Events.player_respawned.is_connected(reset_fight):
 		Events.player_respawned.connect(reset_fight)
+	if not Events.boss_window.is_connected(_on_boss_window):
+		Events.boss_window.connect(_on_boss_window)
+	_apply_slag_visuals()
 
 
 func _exit_tree() -> void:
 	if Events.player_respawned.is_connected(reset_fight):
 		Events.player_respawned.disconnect(reset_fight)
+	if Events.boss_window.is_connected(_on_boss_window):
+		Events.boss_window.disconnect(_on_boss_window)
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+## Advances the stage's own clocks: slag bites, geysers, the Phase 3 late wave. `_process` calls
+## it every frame; tests turn processing off and call it by hand.
+func step(delta: float) -> void:
+	if _fight_active:
+		_phase_time_s += delta
+	var player: Node3D = _find_player()
+	if _slag_active:
+		for g: SlagGeyserScript in get_geysers():
+			g.step(delta, player)
+		_slag_bite_s += delta
+		if _slag_bite_s >= slag_tick_s:
+			var bite: float = _slag_bite_s
+			_slag_bite_s = 0.0
+			if player != null and is_slag_at(player.global_position) and player.has_method(&"apply_damage"):
+				player.call(&"apply_damage", slag_dps * bite, self)
+	if _fight_active and _phase == 3 and not _late_sent and late_wave_phase3 != null \
+			and _phase_time_s >= late_wave_delay_s:
+		_late_sent = true
+		spawn_wave_from(late_wave_phase3)
 
 
 func get_boss_anchor() -> Marker3D:
@@ -146,6 +219,7 @@ func end_fight() -> void:
 	if not _fight_active:
 		return
 	_fight_active = false
+	_set_slag(false)
 	_cancel_chutes()
 	unseal_entry()
 	fight_ended.emit()
@@ -156,12 +230,172 @@ func end_fight() -> void:
 ## without a boss in the scene.
 func start_phase(phase: int) -> void:
 	_phase = phase
+	_phase_time_s = 0.0
+	_late_sent = false
+	_set_slag(phase == 2)
 	phase_changed.emit(phase)
+	if phase >= 0 and phase < phase_waves.size() and phase_waves[phase] != null:
+		spawn_wave_from(phase_waves[phase])
+		return
 	var count: int = 0
 	if phase >= 0 and phase < phase_fodder_counts.size():
 		count = phase_fodder_counts[phase]
 	if count > 0 and fodder_scene != null:
 		spawn_wave(count, fodder_scene)
+
+
+## Sends the enemies of an `ArenaWave` out of the chutes, one per chute in turn (at most one per
+## chute: more would put a second enemy inside the casing). Returns how many were sent.
+func spawn_wave_from(wave: ArenaWaveScript) -> int:
+	var chutes: Array[SpawnChuteScript] = get_spawn_chutes()
+	if wave == null or chutes.is_empty():
+		return 0
+	var scenes: Array[PackedScene] = []
+	for entry in wave.spawns:
+		if entry == null or not entry.is_valid():
+			continue
+		for _i: int in range(entry.count):
+			scenes.append(entry.enemy_scene)
+	if scenes.size() > chutes.size():
+		scenes.resize(chutes.size())
+	if scenes.is_empty():
+		return 0
+	spawn_wave_requested.emit(scenes.size(), chutes)
+	for i: int in range(scenes.size()):
+		_spawn_from_chute(chutes[i], scenes[i])
+	return scenes.size()
+
+
+# --- slag ---------------------------------------------------------------------------------------
+
+func is_slag_active() -> bool:
+	return _slag_active
+
+
+## True when feet at world position `p` stand in live slag: Phase 2, on the floor ring, low enough,
+## and not on a ramp strip. Fin tops, the gallery and the air (hooks, satchel jumps) are safe.
+func is_slag_at(p: Vector3) -> bool:
+	if not _slag_active:
+		return false
+	var r: float = Vector2(p.x, p.z).length()
+	if r < slag_inner_r or r > slag_outer_r or p.y > global_position.y + slag_height_m:
+		return false
+	return not _on_ramp_strip(p)
+
+
+func _on_ramp_strip(p: Vector3) -> bool:
+	var ramps: Node = get_node_or_null(^"Geometry/Ramps")
+	if ramps == null:
+		return false
+	for ramp: Node in ramps.get_children():
+		var r3 := ramp as Node3D
+		if r3 == null:
+			continue
+		var axis := Vector2(r3.global_position.x, r3.global_position.z).normalized()
+		var v := Vector2(p.x, p.z)
+		var along: float = v.dot(axis)
+		var lateral: float = absf(v.dot(Vector2(-axis.y, axis.x)))
+		if along > 6.0 and lateral <= ramp_half_width_m:
+			return true
+	return false
+
+
+func get_geysers() -> Array[SlagGeyserScript]:
+	var out: Array[SlagGeyserScript] = []
+	var root: Node = get_node_or_null(slag_path)
+	if root != null:
+		var holder: Node = root.get_node_or_null(^"Geysers")
+		if holder != null:
+			for c: Node in holder.get_children():
+				if c is SlagGeyserScript:
+					out.append(c as SlagGeyserScript)
+	return out
+
+
+func _set_slag(on: bool) -> void:
+	if on == _slag_active:
+		return
+	_slag_active = on
+	_slag_bite_s = 0.0
+	for g: SlagGeyserScript in get_geysers():
+		if on:
+			g.start()
+		else:
+			g.stop()
+	_apply_slag_visuals()
+	slag_changed.emit(on)
+
+
+func _apply_slag_visuals() -> void:
+	var root := get_node_or_null(slag_path) as Node3D
+	if root == null:
+		return
+	var floor_node := root.get_node_or_null(^"SlagFloor") as Node3D
+	if floor_node != null:
+		floor_node.visible = _slag_active
+
+
+# --- sockets, anchors, refills ---------------------------------------------------------------------
+
+## The 4 arm mounts (`Marker3D`s, -Z toward the core), on the diagonals between the chutes.
+func get_wall_sockets() -> Array[Marker3D]:
+	return _markers(wall_sockets_path)
+
+
+## The 4 cable anchor points on the upper ring girder.
+func get_ring_anchors() -> Array[Marker3D]:
+	return _markers(ring_anchors_path)
+
+
+func _markers(path: NodePath) -> Array[Marker3D]:
+	var out: Array[Marker3D] = []
+	var root: Node = get_node_or_null(path)
+	if root != null:
+		for c: Node in root.get_children():
+			if c is Marker3D:
+				out.append(c as Marker3D)
+	return out
+
+
+## The rim station that always keeps a satchel out during the fight (or null).
+func get_satchel_station() -> SupplyStationScript:
+	for s: SupplyStationScript in get_supply_stations():
+		if s.always_on:
+			return s
+	return null
+
+
+## The chutes drop a full health, ammo and satchel refill on the player. Runs on `Events.boss_window`.
+func drop_refill() -> void:
+	var player: Node3D = _find_player()
+	if player == null:
+		return
+	var health: Node = player.get_node_or_null(^"Health")
+	if health != null and health.has_method(&"heal"):
+		health.call(&"heal", Tune.data.player_max_health)
+	var gun: Node = player.get_node_or_null(^"Camera/MultiF")
+	if gun != null and gun.has_method(&"add_reserve"):
+		for mode: StringName in [&"rifle", &"volley"]:
+			gun.call(&"add_reserve", mode, 100000)
+		if gun.has_method(&"refill_mag"):
+			gun.call(&"refill_mag")
+	var satchel: Node = player.get_node_or_null(^"Abilities/Satchel")
+	if satchel != null and satchel.has_method(&"set_satchel_count"):
+		satchel.call(&"set_satchel_count", Tune.data.satchel_max)
+	refill_dropped.emit(player)
+
+
+func _on_boss_window(_seconds: float) -> void:
+	drop_refill()
+
+
+func _find_player() -> Node3D:
+	if _target != null and is_instance_valid(_target):
+		return _target
+	var p := get_node_or_null(^"Player") as Node3D
+	if p != null:
+		return p
+	return get_tree().get_first_node_in_group(&"player") as Node3D if is_inside_tree() else null
 
 
 ## Sends `count` enemies of `scene` out of the rim chutes, one per chute in turn (the boss task
@@ -186,6 +420,7 @@ func reset_fight() -> void:
 	_fight_active = false
 	_phase = 0
 	_target = null
+	_set_slag(false)
 	unseal_entry(true)
 	for s: SupplyStationScript in get_supply_stations():
 		s.reset()

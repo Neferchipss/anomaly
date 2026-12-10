@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://audio/player/player_movement_audio.tscn" id="16_moveaudio"]
 [ext_resource type="Script" path="res://player/skills/domino.gd" id="17_domino"]
 [ext_resource type="Script" path="res://player/skills/return_charge.gd" id="18_retcharge"]
+[ext_resource type="Script" path="res://player/skills/comet.gd" id="18_comet"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -61,6 +62,9 @@ script = ExtResource("17_domino")
 
 [node name="ReturnCharge" type="Node" parent="."]
 script = ExtResource("18_retcharge")
+
+[node name="Comet" type="Node" parent="."]
+script = ExtResource("18_comet")
 
 [node name="Look" type="Node" parent="."]
 script = ExtResource("4_look")
