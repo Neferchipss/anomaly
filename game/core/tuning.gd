@@ -601,8 +601,12 @@ var aim_assist_slowdown: float:
 ## Parryable only from inside this front arc (full width).
 @export var parry_arc_deg: float = 150.0
 ## Real seconds of freeze on a parry (0 turns it off).
-@export var parry_hitstop_s: float = 0.08
+@export var parry_hitstop_s: float = 0.15
 @export var parry_hitstop_time_scale: float = 0.05
+## Parry screen-edge flash (#746); the Options reduce_flashing setting also turns it off.
+@export var parry_flash_enabled: bool = true
+## Camera trauma a parry requests.
+@export var parry_trauma: float = 0.3
 @export var parry_reflect_speed_mult: float = 2.0
 ## Before the weakpoint multiplier; x2.5 kills a 150 HP Kite.
 @export var parry_reflect_damage: float = 60.0
