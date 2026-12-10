@@ -1,0 +1,15 @@
+{
+  "scene": "res://enemies/base/proof/enemy_recovery_proof.tscn",
+  "output_dir": "res://proof_out",
+  "clip": {
+    "name": "task-611-claw-recovered",
+    "duration_s": 6.0,
+    "fps": 15,
+    "width": 640,
+    "position": [0.0, 3.0, 11.0],
+    "end_position": [0.2, 3.0, 11.0],
+    "look_at": [0.0, 0.6, 0.0],
+    "end_look_at": [0.0, 0.6, 0.0],
+    "fov": 60.0
+  }
+}

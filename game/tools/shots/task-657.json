@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/test/test_arena.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "shots": [
+    {"name": "task-657-nothing", "spawn_scene": "res://ui/level_clear/proof/ledger_proof_nothing.tscn", "position": [0.0, 1.7, 15.0], "look_at": [0.0, 1.7, -20.0], "fov": 68, "settle_frames": 60},
+    {"name": "task-657-one-mark", "spawn_scene": "res://ui/level_clear/proof/ledger_proof_one_mark.tscn", "position": [0.0, 1.7, 15.0], "look_at": [0.0, 1.7, -20.0], "fov": 68, "settle_frames": 60},
+    {"name": "task-657-all-marks", "spawn_scene": "res://ui/level_clear/proof/ledger_proof_all_marks.tscn", "position": [0.0, 1.7, 15.0], "look_at": [0.0, 1.7, -20.0], "fov": 68, "settle_frames": 60}
+  ]
+}

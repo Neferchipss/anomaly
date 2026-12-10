@@ -59,9 +59,10 @@ func test_lamps_dim_at_load_lit_after_clear_and_never_cast_shadows() -> void:
 			_cleanup(tree, scene)
 			continue
 		var lamps: Array[OmniLight3D] = crumbs.lamps()
+		var expected_at_load: float = LIT if crumbs.arena_ids.is_empty() else DIM  # #828: C1A is always lit
 		for lamp: OmniLight3D in lamps:
-			if not is_equal_approx(lamp.light_energy, DIM):
-				fail("%s %s energy %.2f at load, expected %.1f" % [path, lamp.name, lamp.light_energy, DIM])
+			if not is_equal_approx(lamp.light_energy, expected_at_load):
+				fail("%s %s energy %.2f at load, expected %.1f" % [path, lamp.name, lamp.light_energy, expected_at_load])
 			if lamp.shadow_enabled:
 				fail("%s %s has shadows enabled" % [path, lamp.name])
 		# A clear of an unrelated arena must not light the walk.
@@ -102,8 +103,8 @@ func test_exit_connector_has_downward_amber_glow() -> void:
 			fail("ExitGlow does not point down (forward %s)" % forward)
 		if glow.shadow_enabled:
 			fail("ExitGlow has shadows enabled")
-		if glow.light_color.r < 0.9 or glow.light_color.b > 0.4:
-			fail("ExitGlow is not warm amber")
+		if glow.light_color.r < 0.9 or glow.light_color.b < 0.8:  # #828: warm-white, not amber
+			fail("ExitGlow is not warm white")
 	_cleanup(tree, scene)
 
 

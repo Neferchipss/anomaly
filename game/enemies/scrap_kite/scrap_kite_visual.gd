@@ -11,6 +11,8 @@ const HurtboxScript := preload("res://combat/hurtbox.gd")
 const ParryTellScript := preload("res://enemies/base/parry_tell.gd")
 const GLB_LOADER := preload("res://art/weapons/glb_loader.gd")
 const GLB_PATH := "res://art/enemies/scrap_kite/scrap_kite.glb"
+const BROKEN_GLB_PATH := "res://art/enemies/scrap_kite/scrap_kite_core_broken.glb"
+const BROKEN_PART_NAME := "lift_core_broken"
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
 
 const PART_NAMES: Array[String] = [
@@ -64,6 +66,7 @@ var _core_surface: int = -1
 var _core_mat: ShaderMaterial
 var _harpoon_mat: ShaderMaterial
 var _core_burst: bool = false
+var _broken_core: MeshInstance3D
 var _tell: ParryTellScript
 var _draw_back: float = 0.0
 
@@ -99,6 +102,15 @@ func get_core_world_position() -> Vector3:
 ## The loaded glb root (`null` when the model failed to load), for the model test.
 func get_model() -> Node3D:
 	return _model
+
+
+## The ruptured-canister mesh that replaces the intact core on burst (`null` if it failed to load).
+func get_broken_core() -> MeshInstance3D:
+	return _broken_core
+
+
+func get_core_mesh() -> MeshInstance3D:
+	return _core_mesh
 
 
 func set_pose(pose: Pose) -> void:
@@ -182,6 +194,9 @@ func burst_core() -> void:
 		return
 	_core_burst = true
 	core.apply_amber_material = false
+	if _broken_core != null:
+		_core_mesh.visible = false
+		_broken_core.visible = true
 	if _core_mat != null:
 		_core_mat.set_shader_parameter(&"emissive_enabled", false)
 		_core_mat.set_shader_parameter(&"albedo_color", INK)
@@ -219,6 +234,7 @@ func _build() -> void:
 	_core_mesh = parts["lift_core"]
 
 	_build_core()
+	_build_broken_core()
 	_build_harpoon_tell()
 	_add_wing_hurtbox(_wing_pivots[0], "L")
 	_add_wing_hurtbox(_wing_pivots[1], "R")
@@ -294,6 +310,35 @@ func _build_core() -> void:
 	shape.shape = hit_sphere
 	core.add_child(shape)
 	_core_mesh.add_child(core)
+
+
+## Loads the broken-core glb and fits it into the intact core's pivot (same parent, same
+## transform), hidden until the core bursts. The amber glow never applies to it.
+func _build_broken_core() -> void:
+	var loader: Node3D = GLB_LOADER.new()
+	loader.set("glb_path", BROKEN_GLB_PATH)
+	loader.set("disable_shadows", false)
+	add_child(loader)
+	var part := loader.find_child(BROKEN_PART_NAME, true, false) as MeshInstance3D
+	if part == null:
+		push_error("ScrapKiteVisual: %s has no part %s" % [BROKEN_GLB_PATH, BROKEN_PART_NAME])
+		loader.queue_free()
+		return
+	part.get_parent().remove_child(part)
+	loader.queue_free()
+	var shared: Dictionary = {}
+	for i: int in part.mesh.get_surface_count():
+		var source := part.mesh.surface_get_material(i) as BaseMaterial3D
+		if source == null:
+			continue
+		if not shared.has(source):
+			shared[source] = _make_model_mat(source)
+		part.set_surface_override_material(i, shared[source])
+	_core_mesh.get_parent().add_child(part)
+	part.name = BROKEN_PART_NAME
+	part.transform = _core_mesh.transform
+	part.visible = false
+	_broken_core = part
 
 
 func _sync_core_glow() -> void:
