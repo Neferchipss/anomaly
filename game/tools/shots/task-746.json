@@ -1,0 +1,11 @@
+{
+  "scene": "res://vfx/parry/parry_feedback_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 12,
+  "shots": [
+    { "name": "task-746-720p-flash-clang-full", "position": [0.0, 1.7, 0.0], "look_at": [0.0, 1.7, -10.0], "fov": 68.0, "settle_frames": 20 }
+  ]
+}
