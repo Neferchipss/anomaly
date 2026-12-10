@@ -323,7 +323,7 @@ func _apply_blast_jump(origin: Vector3, los_origin: Vector3, charge_rid: RID) ->
 	else:
 		vy = _player.velocity.y + impulse.y
 
-	_player.launch(Vector3(horiz.x, vy, horiz.z))
+	_player.launch(Vector3(horiz.x, vy, horiz.z), &"blast")
 
 
 func _damage_target(collider: Node) -> Node3D:

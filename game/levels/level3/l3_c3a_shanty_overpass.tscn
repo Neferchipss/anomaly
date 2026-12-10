@@ -1,7 +1,9 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/l3_c3a_shanty_overpass.gd" id="script"]
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="pickup"]
+[ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
+[ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
 
 [sub_resource type="StandardMaterial3D" id="m_canvas"]
 albedo_color = Color(0.62, 0.55, 0.42, 1)
@@ -11,33 +13,69 @@ roughness = 0.95
 albedo_color = Color(0.85, 0.8, 0.7, 1)
 roughness = 0.92
 
-[sub_resource type="StandardMaterial3D" id="m_concrete"]
-albedo_color = Color(0.52, 0.5, 0.47, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="m_concrete"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 7
+shader_parameter/albedo_color = Color(0.5490, 0.4980, 0.4392, 1)
+shader_parameter/accent_color = Color(0.3686, 0.3255, 0.2824, 1)
+shader_parameter/ink_color = Color(0.1804, 0.1647, 0.1412, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
 [sub_resource type="StandardMaterial3D" id="m_crack"]
 albedo_color = Color(0.07, 0.06, 0.06, 1)
 roughness = 0.95
 
-[sub_resource type="StandardMaterial3D" id="m_dark"]
-albedo_color = Color(0.16, 0.15, 0.16, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="m_dark"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 7
+shader_parameter/albedo_color = Color(0.3294, 0.2863, 0.2471, 1)
+shader_parameter/accent_color = Color(0.2275, 0.1882, 0.1569, 1)
+shader_parameter/ink_color = Color(0.1098, 0.0863, 0.0706, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="m_girder"]
-albedo_color = Color(0.33, 0.22, 0.15, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="m_girder"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 2
+shader_parameter/albedo_color = Color(0.4784, 0.3529, 0.2431, 1)
+shader_parameter/accent_color = Color(0.3647, 0.4941, 0.4784, 1)
+shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="m_ground"]
-albedo_color = Color(0.5, 0.4, 0.3, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="m_ground"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 0
+shader_parameter/albedo_color = Color(0.4157, 0.3647, 0.3216, 1)
+shader_parameter/accent_color = Color(0.7216, 0.6118, 0.4627, 1)
+shader_parameter/ink_color = Color(0.1647, 0.1255, 0.1020, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="m_rust"]
-albedo_color = Color(0.45, 0.27, 0.17, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="m_rust"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 1
+shader_parameter/albedo_color = Color(0.7882, 0.6471, 0.4902, 1)
+shader_parameter/accent_color = Color(0.6275, 0.4784, 0.3373, 1)
+shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="m_tin"]
-albedo_color = Color(0.55, 0.5, 0.44, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="m_tin"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 2
+shader_parameter/albedo_color = Color(0.5412, 0.4235, 0.3216, 1)
+shader_parameter/accent_color = Color(0.3647, 0.4941, 0.4784, 1)
+shader_parameter/ink_color = Color(0.1647, 0.1176, 0.0941, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/halftone_enabled = true
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
 albedo_color = Color(1, 0.94, 0.82, 1)
@@ -97,7 +135,7 @@ directional_shadow_max_distance = 220.0
 [node name="Backdrop" type="Node3D" parent="Geometry"]
 
 [node name="WreckSilhouette" type="Node3D" parent="Geometry/Backdrop"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -420)
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, -10, -420)
 
 [node name="Hull" type="CSGBox3D" parent="Geometry/Backdrop/WreckSilhouette"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 48, 0)
@@ -443,6 +481,1738 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.6, -205)
 use_collision = true
 size = Vector3(6, 1.2, 1)
 material = SubResource("m_dark")
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="WallStacks" type="Node3D" parent="Dressing"]
+
+[node name="stack_b_001" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99988, 0, -1.45, 0, 0, -14.99, -12.3597, -2.13928)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_002" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97486, 0, -1.45, 0, 0, -14.99, -12.3462, -7.77688)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_003" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98431, 0, -1.45, 0, 0, -14.99, -12.3468, -14.173)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_004" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97549, 0, -1.45, 0, 0, -14.99, -12.2159, -19.8608)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_005" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98284, 0, -1.45, 0, 0, -14.99, -12.3744, -25.8284)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_006" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01614, 0, -1.45, 0, 0, -14.99, -12.3679, -32.244)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_007" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01022, 0, -1.45, 0, 0, -14.99, -12.2779, -38.1322)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_008" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02439, 0, -1.45, 0, 0, -14.99, -12.3884, -44.1322)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_009" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01858, 0, -1.45, 0, 0, -14.99, -12.1805, -50.217)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_010" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97305, 0, -1.45, 0, 0, -14.99, -12.3122, -56.2436)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_011" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99018, 0, -1.45, 0, 0, -14.99, -12.411, -61.9887)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_012" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02717, 0, -1.45, 0, 0, -14.99, -12.2571, -67.7612)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_013" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00563, 0, -1.45, 0, 0, -14.99, -12.2822, -73.8289)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_014" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02377, 0, -1.45, 0, 0, -14.99, -12.3048, -79.8012)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_015" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01204, 0, -1.45, 0, 0, -14.99, -12.2682, -86.1265)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_016" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98881, 0, -1.45, 0, 0, -14.99, -12.2394, -92.1917)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_017" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02208, 0, -1.45, 0, 0, -14.99, -12.3441, -97.9972)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_018" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02649, 0, -1.45, 0, 0, -14.99, -12.3105, -104.028)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_019" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01801, 0, -1.45, 0, 0, -14.99, -12.3401, -110.063)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_020" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98044, 0, -1.45, 0, 0, -14.99, -12.2585, -116.211)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_021" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97958, 0, -1.45, 0, 0, -14.99, -12.2215, -121.926)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_022" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02222, 0, -1.45, 0, 0, -14.99, -12.4066, -128.239)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_023" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00989, 0, -1.45, 0, 0, -14.99, -12.3513, -134.163)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_024" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98455, 0, -1.45, 0, 0, -14.99, -12.3185, -140.245)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_025" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97033, 0, -1.45, 0, 0, -14.99, -12.2744, -145.969)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_026" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01133, 0, -1.45, 0, 0, -14.99, -12.2604, -152.164)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_027" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00165, 0, -1.45, 0, 0, -14.99, -12.1809, -158.054)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_028" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98805, 0, -1.45, 0, 0, -14.99, -12.3672, -163.882)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_029" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00435, 0, -1.45, 0, 0, -14.99, -12.4114, -169.878)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_030" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97747, 0, -1.45, 0, 0, -14.99, -12.2916, -176.205)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_031" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01625, 0, -1.45, 0, 0, -14.99, -12.3117, -181.836)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_032" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00838, 0, -1.45, 0, 0, -14.99, -12.4098, -187.865)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_033" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97382, 0, -1.45, 0, 0, -14.99, -3.07003, -1.98339)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_034" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97285, 0, -1.45, 0, 0, -14.99, -2.98808, -7.7636)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_035" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98187, 0, -1.45, 0, 0, -14.99, -3.08927, -14.1596)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_036" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01448, 0, -1.45, 0, 0, -14.99, -3.14188, -20.036)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_037" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99811, 0, -1.45, 0, 0, -14.99, -3.16331, -26.1901)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_038" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98776, 0, -1.45, 0, 0, -14.99, -3.20688, -32.1974)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_039" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.9904, 0, -1.45, 0, 0, -14.99, -2.99534, -37.9611)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_040" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00925, 0, -1.45, 0, 0, -14.99, -3.16808, -43.8778)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_041" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01676, 0, -1.45, 0, 0, -14.99, -3.01473, -49.7914)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_042" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98315, 0, -1.45, 0, 0, -14.99, -3.16492, -55.9415)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_043" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98437, 0, -1.45, 0, 0, -14.99, -3.08969, -62.1696)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_044" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98792, 0, -1.45, 0, 0, -14.99, -3.04258, -67.8953)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_045" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02882, 0, -1.45, 0, 0, -14.99, -3.19475, -73.8337)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_046" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99933, 0, -1.45, 0, 0, -14.99, -3.09523, -80.073)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_047" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98341, 0, -1.45, 0, 0, -14.99, -2.98365, -86.0602)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_048" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02135, 0, -1.45, 0, 0, -14.99, -3.14175, -91.7739)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_049" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98344, 0, -1.45, 0, 0, -14.99, -3.13416, -98.1683)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_050" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02533, 0, -1.45, 0, 0, -14.99, -3.07011, -103.89)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_051" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02037, 0, -1.45, 0, 0, -14.99, -3.21563, -110.058)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_052" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97075, 0, -1.45, 0, 0, -14.99, -3.06139, -115.847)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_053" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99238, 0, -1.45, 0, 0, -14.99, -3.07715, -122.035)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_054" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01285, 0, -1.45, 0, 0, -14.99, -2.988, -128.004)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_055" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02492, 0, -1.45, 0, 0, -14.99, -3.18583, -133.871)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_056" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01872, 0, -1.45, 0, 0, -14.99, -3.09086, -140.208)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_057" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02246, 0, -1.45, 0, 0, -14.99, -3.18431, -145.792)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_058" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01424, 0, -1.45, 0, 0, -14.99, -3.16677, -151.973)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_059" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98865, 0, -1.45, 0, 0, -14.99, -3.03604, -157.866)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_060" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01871, 0, -1.45, 0, 0, -14.99, -3.03033, -164.079)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_061" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00546, 0, -1.45, 0, 0, -14.99, -3.0227, -170.213)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_062" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.9995, 0, -1.45, 0, 0, -14.99, -3.01901, -175.88)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_063" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97149, 0, -1.45, 0, 0, -14.99, -3.02764, -182.01)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_064" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02973, 0, -1.45, 0, 0, -14.99, -3.02347, -187.991)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_065" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00004, 0, -1.45, 0, 0, -14.99, -3.20731, -193.841)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_066" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97973, 0, -1.45, 0, 0, -14.99, -3.06467, -199.753)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_067" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98411, 0, -1.45, 0, 0, -14.99, -3.0481, -206.197)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_068" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98444, 0, -1.45, 0, 0, -14.99, -3.14332, -212.065)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_069" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99421, 0, -1.45, 0, 0, -14.99, -3.06792, -217.862)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_070" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00172, 0, -1.45, 0, 0, -14.99, -3.00534, -223.949)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_071" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97914, 0, -1.45, 0, 0, -14.99, -3.02423, -230.167)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_072" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97053, 0, -1.45, 0, 0, -14.99, 6.12827, -2.23097)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_073" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.0271, 0, -1.45, 0, 0, -14.99, 6.08412, -7.79397)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_074" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01729, 0, -1.45, 0, 0, -14.99, 6.16965, -14.1018)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_075" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02454, 0, -1.45, 0, 0, -14.99, 6.1233, -20.1848)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_076" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01043, 0, -1.45, 0, 0, -14.99, 6.10075, -25.9726)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_077" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98035, 0, -1.45, 0, 0, -14.99, 6.12033, -31.7584)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_078" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98054, 0, -1.45, 0, 0, -14.99, 5.99716, -38.085)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_079" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02477, 0, -1.45, 0, 0, -14.99, 6.0201, -44.0976)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_080" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01801, 0, -1.45, 0, 0, -14.99, 6.15581, -49.7705)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_081" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99542, 0, -1.45, 0, 0, -14.99, 6.10511, -56.1117)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_082" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.9978, 0, -1.45, 0, 0, -14.99, 6.06576, -62.0145)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_083" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01254, 0, -1.45, 0, 0, -14.99, 6.17066, -67.9864)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_084" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02723, 0, -1.45, 0, 0, -14.99, 6.05705, -74.1469)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_085" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.0224, 0, -1.45, 0, 0, -14.99, 6.08645, -80.0154)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_086" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.9824, 0, -1.45, 0, 0, -14.99, 6.15022, -86.1601)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_087" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98156, 0, -1.45, 0, 0, -14.99, 6.11351, -91.9359)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_088" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97247, 0, -1.45, 0, 0, -14.99, 6.01149, -98.1123)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_089" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98728, 0, -1.45, 0, 0, -14.99, 6.09197, -104.196)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_090" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99177, 0, -1.45, 0, 0, -14.99, 6.09195, -110.047)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_091" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01393, 0, -1.45, 0, 0, -14.99, 6.21434, -116.07)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_092" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99376, 0, -1.45, 0, 0, -14.99, 6.15118, -121.769)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_093" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98605, 0, -1.45, 0, 0, -14.99, 5.98729, -128.119)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_094" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01354, 0, -1.45, 0, 0, -14.99, 6.02856, -133.93)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_095" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.973, 0, -1.45, 0, 0, -14.99, 6.12694, -139.764)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_096" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97703, 0, -1.45, 0, 0, -14.99, 6.12389, -146.067)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_097" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02374, 0, -1.45, 0, 0, -14.99, 6.1895, -152.219)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_098" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02006, 0, -1.45, 0, 0, -14.99, 6.08966, -158.066)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_099" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02481, 0, -1.45, 0, 0, -14.99, 6.00737, -163.89)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_100" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02821, 0, -1.45, 0, 0, -14.99, 6.19465, -170.203)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_101" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01819, 0, -1.45, 0, 0, -14.99, 6.0983, -176.237)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_102" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99077, 0, -1.45, 0, 0, -14.99, 6.14437, -181.988)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_103" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97926, 0, -1.45, 0, 0, -14.99, 6.13637, -187.968)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_104" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.984, 0, -1.45, 0, 0, -14.99, 6.1645, -193.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_105" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.9978, 0, -1.45, 0, 0, -14.99, 6.00864, -200.192)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_106" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99785, 0, -1.45, 0, 0, -14.99, 6.09441, -206.242)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_107" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97888, 0, -1.45, 0, 0, -14.99, 6.20875, -211.786)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_108" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00719, 0, -1.45, 0, 0, -14.99, 6.0789, -218.002)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_109" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97357, 0, -1.45, 0, 0, -14.99, 6.05858, -224.073)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_110" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00148, 0, -1.45, 0, 0, -14.99, 6.21049, -229.774)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_111" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02452, 0, -1.45, 0, 0, -14.99, 15.1944, -1.985)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_112" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01069, 0, -1.45, 0, 0, -14.99, 15.1814, -8.037)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_113" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02192, 0, -1.45, 0, 0, -14.99, 15.2553, -13.9678)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_114" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.0079, 0, -1.45, 0, 0, -14.99, 15.2359, -19.8853)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_115" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.0259, 0, -1.45, 0, 0, -14.99, 15.2944, -26.1321)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_116" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02491, 0, -1.45, 0, 0, -14.99, 15.3622, -31.8612)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_117" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01691, 0, -1.45, 0, 0, -14.99, 15.3762, -38.096)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_118" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01863, 0, -1.45, 0, 0, -14.99, 15.2216, -50.1929)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_119" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01075, 0, -1.45, 0, 0, -14.99, 15.2174, -79.8777)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_120" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.9916, 0, -1.45, 0, 0, -14.99, 15.4009, -85.8496)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_121" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00335, 0, -1.45, 0, 0, -14.99, 15.2055, -92.0899)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_122" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99061, 0, -1.45, 0, 0, -14.99, 15.3401, -97.7757)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_123" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.00705, 0, -1.45, 0, 0, -14.99, 15.2437, -104.092)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_124" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97156, 0, -1.45, 0, 0, -14.99, 15.1815, -134.231)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_125" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01925, 0, -1.45, 0, 0, -14.99, 15.3668, -140.25)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_126" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97241, 0, -1.45, 0, 0, -14.99, 15.3027, -146.226)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_127" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97822, 0, -1.45, 0, 0, -14.99, 15.3837, -164.084)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_128" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98503, 0, -1.45, 0, 0, -14.99, 15.3358, -170.22)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_129" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01401, 0, -1.45, 0, 0, -14.99, 15.35, -176.013)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_130" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.02163, 0, -1.45, 0, 0, -14.99, 15.2114, -182.117)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_131" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.97934, 0, -1.45, 0, 0, -14.99, 15.3461, -194.007)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_132" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.98892, 0, -1.45, 0, 0, -14.99, 15.3251, -200.22)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_133" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.99682, 0, -1.45, 0, 0, -14.99, 15.2798, -206.017)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_134" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 0.9884, 0, -1.45, 0, 0, -14.99, 15.28, -223.829)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_135" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, 1, 0, 1.01757, 0, -1.45, 0, 0, -14.99, 15.302, -229.788)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_136" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99227, 0, 1.45, 0, 0, 14.99, -12.2263, -1.91937)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_137" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97197, 0, 1.45, 0, 0, 14.99, -12.3258, -7.92323)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_138" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01991, 0, 1.45, 0, 0, 14.99, -12.1975, -14.2068)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_139" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98599, 0, 1.45, 0, 0, 14.99, -12.3928, -19.9906)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_140" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00013, 0, 1.45, 0, 0, 14.99, -12.2171, -25.968)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_141" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97143, 0, 1.45, 0, 0, 14.99, -12.22, -32.0525)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_142" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01432, 0, 1.45, 0, 0, 14.99, -12.3299, -38.1453)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_143" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.0021, 0, 1.45, 0, 0, 14.99, -12.3592, -44.0414)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_144" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99769, 0, 1.45, 0, 0, 14.99, -12.3259, -50.0354)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_145" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00252, 0, 1.45, 0, 0, 14.99, -12.2348, -56.003)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_146" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00575, 0, 1.45, 0, 0, 14.99, -12.2578, -61.8252)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_147" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99685, 0, 1.45, 0, 0, 14.99, -12.3113, -68.0709)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_148" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00597, 0, 1.45, 0, 0, 14.99, -12.2795, -74.0071)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_149" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.017, 0, 1.45, 0, 0, 14.99, -12.2716, -79.84)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_150" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01715, 0, 1.45, 0, 0, 14.99, -12.2368, -86.0307)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_151" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01531, 0, 1.45, 0, 0, 14.99, -12.278, -91.8479)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_152" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99894, 0, 1.45, 0, 0, 14.99, -12.3969, -97.8718)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_153" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98228, 0, 1.45, 0, 0, 14.99, -12.2887, -103.873)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_154" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.9921, 0, 1.45, 0, 0, 14.99, -12.3113, -109.926)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_155" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.9906, 0, 1.45, 0, 0, 14.99, -12.2491, -116.001)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_156" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.02011, 0, 1.45, 0, 0, 14.99, -12.3873, -121.912)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_157" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97903, 0, 1.45, 0, 0, 14.99, -12.206, -127.945)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_158" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00007, 0, 1.45, 0, 0, 14.99, -12.2683, -134.176)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_159" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97676, 0, 1.45, 0, 0, 14.99, -12.2913, -139.957)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_160" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00012, 0, 1.45, 0, 0, 14.99, -12.3224, -145.976)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_161" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99032, 0, 1.45, 0, 0, 14.99, -12.3127, -152.245)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_162" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99342, 0, 1.45, 0, 0, 14.99, -12.3259, -158.176)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_163" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01255, 0, 1.45, 0, 0, 14.99, -12.2485, -163.897)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_164" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.02933, 0, 1.45, 0, 0, 14.99, -12.3679, -170.229)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_165" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01564, 0, 1.45, 0, 0, 14.99, -12.2227, -175.986)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_166" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00615, 0, 1.45, 0, 0, 14.99, -12.2167, -181.982)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_167" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00082, 0, 1.45, 0, 0, 14.99, -12.1908, -187.785)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_168" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.0129, 0, 1.45, 0, 0, 14.99, -3.17198, -1.8042)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_169" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00568, 0, 1.45, 0, 0, 14.99, -3.02868, -7.98327)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_170" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.02361, 0, 1.45, 0, 0, 14.99, -3.10371, -13.8777)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_171" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98231, 0, 1.45, 0, 0, 14.99, -3.03832, -19.9437)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_172" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98516, 0, 1.45, 0, 0, 14.99, -3.00716, -25.8119)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_173" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.02581, 0, 1.45, 0, 0, 14.99, -3.00168, -31.7575)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_174" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01847, 0, 1.45, 0, 0, 14.99, -3.12508, -38.0922)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_175" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.9727, 0, 1.45, 0, 0, 14.99, -3.13367, -44.0068)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_176" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.0121, 0, 1.45, 0, 0, 14.99, -3.07905, -50.1296)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_177" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01659, 0, 1.45, 0, 0, 14.99, -3.19362, -55.8175)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_178" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00622, 0, 1.45, 0, 0, 14.99, -3.05885, -61.9475)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_179" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.02133, 0, 1.45, 0, 0, 14.99, -3.02271, -67.955)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_180" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99318, 0, 1.45, 0, 0, 14.99, -3.09711, -74.2209)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_181" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99367, 0, 1.45, 0, 0, 14.99, -2.99304, -80.104)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_182" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98613, 0, 1.45, 0, 0, 14.99, -3.0612, -86.0347)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_183" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00092, 0, 1.45, 0, 0, 14.99, -3.06341, -91.7526)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_184" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97472, 0, 1.45, 0, 0, 14.99, -3.05959, -98.1969)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_185" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01443, 0, 1.45, 0, 0, 14.99, -3.0005, -104.211)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_186" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97961, 0, 1.45, 0, 0, 14.99, -3.03695, -110.022)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_187" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01671, 0, 1.45, 0, 0, 14.99, -3.05591, -115.989)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_188" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.02856, 0, 1.45, 0, 0, 14.99, -3.10629, -122.151)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_189" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00089, 0, 1.45, 0, 0, 14.99, -3.20684, -128.062)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_190" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98071, 0, 1.45, 0, 0, 14.99, -3.16891, -134.202)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_191" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01317, 0, 1.45, 0, 0, 14.99, -3.1561, -139.868)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_192" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97081, 0, 1.45, 0, 0, 14.99, -3.09383, -146.214)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_193" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.9859, 0, 1.45, 0, 0, 14.99, -3.00512, -152.155)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_194" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98978, 0, 1.45, 0, 0, 14.99, -3.16868, -158.031)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_195" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98204, 0, 1.45, 0, 0, 14.99, -3.14479, -163.945)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_196" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.003, 0, 1.45, 0, 0, 14.99, -3.0517, -170.157)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_197" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00538, 0, 1.45, 0, 0, 14.99, -3.06609, -176.05)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_198" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99645, 0, 1.45, 0, 0, 14.99, -3.21625, -182.178)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_199" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01769, 0, 1.45, 0, 0, 14.99, -3.03247, -188.14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_200" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00917, 0, 1.45, 0, 0, 14.99, -3.09917, -194.078)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_201" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99061, 0, 1.45, 0, 0, 14.99, -3.05353, -200.019)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_202" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97021, 0, 1.45, 0, 0, 14.99, -3.03918, -206.205)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_203" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99964, 0, 1.45, 0, 0, 14.99, -3.02913, -211.814)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_204" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98307, 0, 1.45, 0, 0, 14.99, -3.04565, -218.084)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_205" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01345, 0, 1.45, 0, 0, 14.99, -3.14832, -223.92)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_206" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00171, 0, 1.45, 0, 0, 14.99, -3.02384, -229.898)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_207" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99531, 0, 1.45, 0, 0, 14.99, 6.06885, -2.16167)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_208" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98545, 0, 1.45, 0, 0, 14.99, 6.07401, -8.04696)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_209" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.0021, 0, 1.45, 0, 0, 14.99, 6.07798, -14.2221)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_210" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00437, 0, 1.45, 0, 0, 14.99, 6.15949, -19.786)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_211" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97212, 0, 1.45, 0, 0, 14.99, 6.00656, -26.015)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_212" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97766, 0, 1.45, 0, 0, 14.99, 5.98281, -32.1811)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_213" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00699, 0, 1.45, 0, 0, 14.99, 6.1854, -38.1064)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_214" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98264, 0, 1.45, 0, 0, 14.99, 6.09944, -43.762)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_215" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98023, 0, 1.45, 0, 0, 14.99, 6.08058, -49.8678)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_216" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00339, 0, 1.45, 0, 0, 14.99, 6.10674, -55.9426)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_217" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97803, 0, 1.45, 0, 0, 14.99, 6.04314, -62.2371)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_218" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97977, 0, 1.45, 0, 0, 14.99, 6.15252, -67.854)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_219" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98108, 0, 1.45, 0, 0, 14.99, 6.16265, -74.0937)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_220" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01934, 0, 1.45, 0, 0, 14.99, 6.03622, -80.0819)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_221" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01024, 0, 1.45, 0, 0, 14.99, 6.15868, -85.9986)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_222" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99693, 0, 1.45, 0, 0, 14.99, 6.17514, -92.0327)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_223" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98641, 0, 1.45, 0, 0, 14.99, 6.10325, -98.0385)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_224" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01512, 0, 1.45, 0, 0, 14.99, 6.04907, -104.222)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_225" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00241, 0, 1.45, 0, 0, 14.99, 6.20362, -109.888)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_226" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00953, 0, 1.45, 0, 0, 14.99, 5.9816, -116.037)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_227" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99934, 0, 1.45, 0, 0, 14.99, 6.1958, -121.883)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_228" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00643, 0, 1.45, 0, 0, 14.99, 6.1533, -128.17)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_229" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97209, 0, 1.45, 0, 0, 14.99, 6.20167, -134.073)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_230" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00596, 0, 1.45, 0, 0, 14.99, 6.10313, -140.167)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_231" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01651, 0, 1.45, 0, 0, 14.99, 6.04042, -145.76)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_232" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00443, 0, 1.45, 0, 0, 14.99, 6.18053, -151.778)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_233" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97731, 0, 1.45, 0, 0, 14.99, 6.17616, -157.878)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_234" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98282, 0, 1.45, 0, 0, 14.99, 5.98546, -164.231)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_235" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99303, 0, 1.45, 0, 0, 14.99, 6.02555, -169.788)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_236" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00323, 0, 1.45, 0, 0, 14.99, 6.19437, -176.136)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_237" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97805, 0, 1.45, 0, 0, 14.99, 6.07043, -181.903)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_238" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99294, 0, 1.45, 0, 0, 14.99, 6.08762, -187.902)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_239" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.9786, 0, 1.45, 0, 0, 14.99, 6.13023, -193.848)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_240" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99513, 0, 1.45, 0, 0, 14.99, 6.0429, -199.896)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_241" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.9963, 0, 1.45, 0, 0, 14.99, 6.21479, -205.89)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_242" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.9809, 0, 1.45, 0, 0, 14.99, 6.21504, -212.217)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_243" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01706, 0, 1.45, 0, 0, 14.99, 6.10858, -218.126)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_244" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98448, 0, 1.45, 0, 0, 14.99, 6.05017, -224.098)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_245" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98306, 0, 1.45, 0, 0, 14.99, 6.0674, -230.18)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_a_246" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99714, 0, 1.45, 0, 0, 14.99, 15.3739, -20)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_247" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01178, 0, 1.45, 0, 0, 14.99, 15.4104, -25.757)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_248" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00225, 0, 1.45, 0, 0, 14.99, 15.2417, -56.0506)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_c_249" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97069, 0, 1.45, 0, 0, 14.99, 15.2145, -62.0593)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_250" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.9947, 0, 1.45, 0, 0, 14.99, 15.2912, -80.12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_251" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98968, 0, 1.45, 0, 0, 14.99, 15.1916, -86.0352)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_252" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.0048, 0, 1.45, 0, 0, 14.99, 15.354, -98.104)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_253" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98092, 0, 1.45, 0, 0, 14.99, 15.2696, -104.21)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_254" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99712, 0, 1.45, 0, 0, 14.99, 15.2667, -109.864)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_255" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01263, 0, 1.45, 0, 0, 14.99, 15.1829, -116.182)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_256" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.00473, 0, 1.45, 0, 0, 14.99, 15.2647, -121.777)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_257" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97939, 0, 1.45, 0, 0, 14.99, 15.3402, -127.986)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_258" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.02493, 0, 1.45, 0, 0, 14.99, 15.2454, -133.791)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_259" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.99522, 0, 1.45, 0, 0, 14.99, 15.1927, -140.137)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_a_260" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97427, 0, 1.45, 0, 0, 14.99, 15.3476, -146.051)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_261" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.9947, 0, 1.45, 0, 0, 14.99, 15.2108, -158.041)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_b_262" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01794, 0, 1.45, 0, 0, 14.99, 15.1917, -169.99)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_263" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98265, 0, 1.45, 0, 0, 14.99, 15.2868, -188.002)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_c_264" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.97928, 0, 1.45, 0, 0, 14.99, 15.4, -200.131)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_265" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 0.98481, 0, 1.45, 0, 0, 14.99, 15.3805, -206.012)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_266" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.02695, 0, 1.45, 0, 0, 14.99, 15.1828, -218.218)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_b_267" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1, 0, 1.01072, 0, 1.45, 0, 0, 14.99, 15.2959, -229.911)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="OverpassGate" type="Node3D" parent="Dressing"]
+
+[node name="stack_b_268" type="Node3D" parent="Dressing/OverpassGate"]
+transform = Transform3D(0, 0, 1.7, 0, 1, 0, -1.9, 0, 0, -14.2, 15.3, -72)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="stack_c_269" type="Node3D" parent="Dressing/OverpassGate"]
+transform = Transform3D(0, 0, 1.7, 0, 1, 0, -1.9, 0, 0, -14.2, 24.3, -72)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="roof_litter_a_270" type="Node3D" parent="Dressing/OverpassGate"]
+transform = Transform3D(1.08757, 0, 0.50714, 0, 1.2, 0, -0.50714, 0, 1.08757, -12.3, 33.5, -72)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_roof_litter_a.glb"
+
+[node name="stack_a_271" type="Node3D" parent="Dressing/OverpassGate"]
+transform = Transform3D(0, 0, -1.7, 0, 1, 0, 1.9, 0, 0, 14.2, 15.3, -72)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_272" type="Node3D" parent="Dressing/OverpassGate"]
+transform = Transform3D(0, 0, -1.7, 0, 1, 0, 1.9, 0, 0, 14.2, 24.3, -72)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="roof_litter_a_273" type="Node3D" parent="Dressing/OverpassGate"]
+transform = Transform3D(1.08757, 0, -0.50714, 0, 1.2, 0, 0.50714, 0, 1.08757, 12.3, 33.5, -72)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_roof_litter_a.glb"
+
+[node name="billboard_wreck_274" type="Node3D" parent="Dressing/OverpassGate"]
+transform = Transform3D(0, 0, -2.2, 0, 2.2, 0, 2.2, 0, 0, 13.7, 7.5, -40)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_billboard_wreck.glb"
+
+[node name="billboard_wreck_275" type="Node3D" parent="Dressing/OverpassGate"]
+transform = Transform3D(0, 0, 1.7, 0, 1.7, 0, -1.7, 0, 0, -13.7, 9.2, -134)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_billboard_wreck.glb"
+
+[node name="LaundryCanopy" type="Node3D" parent="Dressing"]
+
+[node name="laundry_10_276" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1, 0, -0, 0, 1, 0, 12.5, -74)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="laundry_10_277" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1.1, 0, -0, 0, 1, 0, 16.1, -77)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="laundry_10_278" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1, 0, -0, 0, 1, 0, 11.8, -94)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="laundry_10_279" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1.1, 0, -0, 0, 1, 0, 15.4, -97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="laundry_10_280" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1, 0, -0, 0, 1, 0, 12.4, -124)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="laundry_10_281" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1.1, 0, -0, 0, 1, 0, 16, -127)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="laundry_10_282" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1, 0, -0, 0, 1, 0, 11.9, -144)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="laundry_10_283" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1.1, 0, -0, 0, 1, 0, 15.5, -147)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="laundry_10_284" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1, 0, -0, 0, 1, 0, 9.6, -174)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="laundry_10_285" type="Node3D" parent="Dressing/LaundryCanopy"]
+transform = Transform3D(2.9, 0, 0, 0, 1.1, 0, -0, 0, 1, 0, 13.2, -177)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_10.glb"
+
+[node name="HangingWalks" type="Node3D" parent="Dressing"]
+
+[node name="plank_bridge_286" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.9, 4.14572, -86)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="roof_litter_a_287" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(-0.61471, 0, 0.33486, 0, 0.7, 0, -0.33486, 0, -0.61471, 11.9, 4.3, -85)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_roof_litter_a.glb"
+
+[node name="laundry_8_288" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.2, 8.14417, -86)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_289" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.9, 4.17153, -97.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="cart_b_290" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 0.8, 0, 0.8, 0, -0.8, 0, 0, 12.2, 4.25, -97.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="laundry_8_291" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.2, 8.03954, -97.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_292" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.9, 4.10497, -108.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="roof_litter_b_293" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(-0.16297, 0, 0.68076, 0, 0.7, 0, -0.68076, 0, -0.16297, 11.9, 4.3, -107.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_roof_litter_b.glb"
+
+[node name="laundry_8_294" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.2, 8.05371, -108.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_295" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.9, 4.03857, -119.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="cart_b_296" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 0.8, 0, 0.8, 0, -0.8, 0, 0, 12.2, 4.25, -119.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="laundry_8_297" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.2, 8.43611, -119.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_298" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.9, 4.02366, -130.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="roof_litter_a_299" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(-0.4295, 0, 0.55275, 0, 0.7, 0, -0.55275, 0, -0.4295, 11.9, 4.3, -129.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_roof_litter_a.glb"
+
+[node name="laundry_8_300" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.2, 8.01506, -130.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_301" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.9, 4.03805, -142)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="cart_b_302" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 0.8, 0, 0.8, 0, -0.8, 0, 0, 12.2, 4.25, -142)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="laundry_8_303" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.2, 8.23288, -142)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_304" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.9, 4.01035, -86)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="roof_litter_a_305" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(-0.37103, 0, 0.59358, 0, 0.7, 0, -0.59358, 0, -0.37103, -11.9, 4.3, -85)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_roof_litter_a.glb"
+
+[node name="laundry_8_306" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.2, 8.20757, -86)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_307" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.9, 4.0522, -97.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="cart_b_308" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 0.8, 0, 0.8, 0, -0.8, 0, 0, -12.2, 4.25, -97.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="laundry_8_309" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.2, 7.99987, -97.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_310" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.9, 4.098, -108.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="roof_litter_b_311" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0.10053, 0, 0.69274, 0, 0.7, 0, -0.69274, 0, 0.10053, -11.9, 4.3, -107.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_roof_litter_b.glb"
+
+[node name="laundry_8_312" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.2, 7.92136, -108.4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_313" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.9, 4.005, -119.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="cart_b_314" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 0.8, 0, 0.8, 0, -0.8, 0, 0, -12.2, 4.25, -119.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="laundry_8_315" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.2, 7.93966, -119.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_316" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.9, 4.03814, -130.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="roof_litter_a_317" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0.03471, 0, 0.69914, 0, 0.7, 0, -0.69914, 0, 0.03471, -11.9, 4.3, -129.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_roof_litter_a.glb"
+
+[node name="laundry_8_318" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.2, 8.21962, -130.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="plank_bridge_319" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.9, 4.02943, -142)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_plank_bridge.glb"
+
+[node name="cart_b_320" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 0.8, 0, 0.8, 0, -0.8, 0, 0, -12.2, 4.25, -142)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="laundry_8_321" type="Node3D" parent="Dressing/HangingWalks"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.2, 8.09294, -142)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_laundry_8.glb"
+
+[node name="Yard" type="Node3D" parent="Dressing"]
+
+[node name="cart_b_322" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -5.81973)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="step_crate_323" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0.97995, 0, 0.19923, 0, 1, 0, -0.19923, 0, 0.97995, 12.4, 0, -9)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_step_crate.glb"
+
+[node name="cart_a_324" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.5, 0, -5.71737)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_a.glb"
+
+[node name="step_crate_325" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0.99999, 0, -0.00525, 0, 1, 0, 0.00525, 0, 0.99999, -12.4, 0, -9)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_step_crate.glb"
+
+[node name="cart_a_326" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -13.5687)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_a.glb"
+
+[node name="cart_b_327" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.5, 0, -13.5401)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="cart_b_328" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -20.4705)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="step_crate_329" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0.95739, 0, -0.28879, 0, 1, 0, 0.28879, 0, 0.95739, 12.4, 0, -24)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_step_crate.glb"
+
+[node name="cart_a_330" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.5, 0, -21.4624)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_a.glb"
+
+[node name="step_crate_331" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0.98314, 0, -0.18288, 0, 1, 0, 0.18288, 0, 0.98314, -12.4, 0, -24)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_step_crate.glb"
+
+[node name="cart_a_332" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -28.438)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_a.glb"
+
+[node name="cart_b_333" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.5, 0, -27.7052)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="cart_b_334" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.5, 0, -35.2517)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_b.glb"
+
+[node name="step_crate_335" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0.96496, 0, 0.26241, 0, 1, 0, -0.26241, 0, 0.96496, 12.4, 0, -39)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_step_crate.glb"
+
+[node name="cart_a_336" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.5, 0, -35.8915)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_cart_a.glb"
+
+[node name="step_crate_337" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(0.97154, 0, -0.23688, 0, 1, 0, 0.23688, 0, 0.97154, -12.4, 0, -39)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_step_crate.glb"
+
+[node name="tread_scar_338" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0.02, -6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_tread_scar.glb"
+
+[node name="tread_scar_339" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0.02, -20)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_tread_scar.glb"
+
+[node name="tread_scar_340" type="Node3D" parent="Dressing/Yard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0.02, -34)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_tread_scar.glb"
+
+[node name="bus_hull_a_341" type="Node3D" parent="Geometry/Story/BusHullW"]
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, -0, 0, 1.45, 0, -2.5, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_bus_hull_a.glb"
+
+[node name="bus_hull_b_342" type="Node3D" parent="Geometry/Story/BusHullE"]
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, -0, 0, 1.45, 0, -2.5, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_bus_hull_b.glb"
+
+[node name="op_barrier_343" type="Node3D" parent="Geometry/Story/PlazaBarrierW"]
+transform = Transform3D(1.62162, 0, 0, 0, 0.92308, 0, -0, 0, 1.25, 0, 0.05, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_op_barrier.glb"
+
+[node name="op_barrier_344" type="Node3D" parent="Geometry/Story/PlazaBarrierE"]
+transform = Transform3D(1.62162, 0, 0, 0, 0.92308, 0, -0, 0, 1.25, 0, 0.05, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_op_barrier.glb"
 
 [node name="PathWaypoints" type="Node3D" parent="."]
 

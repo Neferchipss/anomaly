@@ -30,6 +30,7 @@ const DEFAULTS: Dictionary = {
 	&"damage_numbers": ["gameplay", true],
 	&"damage_number_size": ["gameplay", "m"],
 	&"story_captions": ["gameplay", true],
+	&"speedrun_timer_enabled": ["gameplay", false],
 	&"impact_feel": ["gameplay", null],
 	&"fov": ["video", null],
 	&"master_volume": ["audio", 100],
