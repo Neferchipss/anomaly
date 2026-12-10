@@ -722,7 +722,7 @@ glb_path = "res://art/env/level3/l3_facade_a.glb"
 [node name="Facade1" type="Node3D" parent="Geometry/Buildings/Shanty_Wa"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.23529, 0, 0, 4.01, -1.75003, -4.2)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_a.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade2" type="Node3D" parent="Geometry/Buildings/Shanty_Wa"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.23529, 0, 0, 4.01, -1.75003, 0)
@@ -732,7 +732,7 @@ glb_path = "res://art/env/level3/l3_facade_a.glb"
 [node name="Facade3" type="Node3D" parent="Geometry/Buildings/Shanty_Wa"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.23529, 0, 0, 4.01, -1.75003, 4.2)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_a.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade4" type="Node3D" parent="Geometry/Buildings/Shanty_Wa"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.23529, 0, 0, 4.01, -1.75003, 8.4)
@@ -782,7 +782,7 @@ glb_path = "res://art/env/level3/l3_facade_b.glb"
 [node name="Facade1" type="Node3D" parent="Geometry/Buildings/Shanty_WT"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.07843, 0, 0, 4.01, -2.84997, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_b.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade2" type="Node3D" parent="Geometry/Buildings/Shanty_WT"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.07843, 0, 0, 4.01, -2.84997, 3.66667)
@@ -812,7 +812,7 @@ glb_path = "res://art/env/level3/l3_facade_a.glb"
 [node name="Facade1" type="Node3D" parent="Geometry/Buildings/Shanty_Ea"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1.32353, 0, 0, -4.01, -1.75004, -2.25)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_a.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade2" type="Node3D" parent="Geometry/Buildings/Shanty_Ea"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1.32353, 0, 0, -4.01, -1.75004, 2.25)
@@ -842,7 +842,7 @@ glb_path = "res://art/env/level3/l3_roof_litter_a.glb"
 [node name="Facade0" type="Node3D" parent="Geometry/Buildings/Shanty_Eb"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1.47059, 0, 0, -4.01, -1.74999, -2.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_b.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade1" type="Node3D" parent="Geometry/Buildings/Shanty_Eb"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1.47059, 0, 0, -4.01, -1.74999, 2.5)
