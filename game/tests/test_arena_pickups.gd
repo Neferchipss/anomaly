@@ -35,6 +35,7 @@ const CENTRAL_BONUS: Dictionary = {
 	"l2_a2_hanging_derrick": ["HealthSmall_Landing"],
 	"l3_a2_overpass_plaza": ["HealthLarge_OverpassDeck", "Satchel_OverpassEast"],
 	"l4_a2_killing_yard": ["HealthLarge_Gantry", "HealthSmall_WestBunkerRoof"],
+	"l5_a1_furnace_foundry": ["Satchel_PitFloor"],
 }
 
 var _failed: Array[String] = []
