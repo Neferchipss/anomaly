@@ -113,11 +113,11 @@ func _respawn() -> void:
 	_player.motion_locked = false
 	_player.reset_physics_interpolation()
 	_camera.rotation.x = _checkpoint_pitch
-	_gun.call(&"restore_ammo", _checkpoint_ammo)
+	_gun.call(&"top_up_ammo", _checkpoint_ammo)
 	_rage.call(&"restore", _checkpoint_rage)
 	var satchel: Node = _player.get_node_or_null(^"Abilities/Satchel")
-	if _checkpoint_satchels >= 0 and satchel != null and satchel.has_method(&"set_satchel_count"):
-		satchel.call(&"set_satchel_count", _checkpoint_satchels)
+	if _checkpoint_satchels >= 0 and satchel != null and satchel.has_method(&"top_up_satchels"):
+		satchel.call(&"top_up_satchels", _checkpoint_satchels)
 	_set_control(true)
 	_fade_to(0.0, Tune.data.player_respawn_fade_s)
 	_announce()
