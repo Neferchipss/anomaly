@@ -289,6 +289,10 @@ func test_core_kill_crashes_onto_enemies_below_not_the_player() -> void:
 	kite.crashed.connect(func(at: Vector3, hurts: bool) -> void:
 		crash["at"] = at
 		crash["hurts"] = hurts
+		# The Kite's own simulated fall time (sum of the physics deltas it was given). Counting
+		# physics frames is not enough: Engine.time_scale (hit-stop, or one left by another test)
+		# scales each tick's delta, so frames x tick length drifts from the real fall (#824).
+		crash["fall_s"] = float(kite.get("_fall_time"))
 	)
 	var core: Node = kite.find_child("LiftCore", true, false)
 	core.call(&"hit", 75.0, null)
@@ -305,8 +309,8 @@ func test_core_kill_crashes_onto_enemies_below_not_the_player() -> void:
 		fail("a core kill must crash and hurt enemies: %s" % crash)
 		_cleanup(root)
 		return
-	var fall_s: float = float(fall_frames) / float(Engine.physics_ticks_per_second)
-	if fall_s < 0.8:
+	var fall_s: float = float(crash.get("fall_s", 0.0))
+	if fall_frames < 1 or fall_s < 0.8:
 		fail("the fall must be visible for at least 0.8 s, lasted %.2f" % fall_s)
 	if not kite.is_dead:
 		fail("the Kite should be dead after landing")
