@@ -53,16 +53,24 @@ func test_weakpoint_emission_peaks_at_three_while_staggered() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var world := Node3D.new()
 	tree.root.add_child(world)
-	var enemy := (load(SCENES[0]) as PackedScene).instantiate() as EnemyBase
+	# No shipped enemy registers an EnemyWeakpoint node (they use hurtboxes), so build a bare enemy with one.
+	var enemy := EnemyBase.new()
+	var wp := EnemyWeakpoint.new()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = SphereMesh.new()
+	wp.add_child(mesh)
+	enemy.add_child(wp)
 	world.add_child(enemy)
 	await tree.physics_frame
 	enemy.apply_stagger(5.0)
 	var peak: float = 0.0
 	for i: int in 40:
 		await tree.process_frame
-		for wp in enemy.get_weakpoints():
-			if wp._amber_material != null:
-				peak = maxf(peak, wp._amber_material.emission_energy_multiplier)
+		for reg in enemy.get_weakpoints():
+			if reg._amber_material != null:
+				peak = maxf(peak, reg._amber_material.emission_energy_multiplier)
+	if enemy.get_weakpoints().is_empty():
+		fail("test enemy has no registered weakpoints")
 	if peak < 2.9 or peak > 3.05:
 		fail("weakpoint stagger emission peak should be 3.0, got %f" % peak)
 	world.queue_free()
@@ -101,9 +109,15 @@ func _meshes(root: Node) -> Array[MeshInstance3D]:
 	return out
 
 
+# Brute weakpoint visuals (amber by design) live in its VisualRoot, not under the weakpoint nodes.
+const WEAKPOINT_VISUALS: Array[String] = ["RearTank", "FeedDrum"]
+
+
 func _under_weakpoint(node: Node, root: Node) -> bool:
 	var n: Node = node
 	while n != null and n != root:
+		if String(n.name) in WEAKPOINT_VISUALS:
+			return true
 		if n is EnemyWeakpoint or n is EnemyWeakpointHurtbox:
 			return true
 		n = n.get_parent()
