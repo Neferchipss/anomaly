@@ -299,6 +299,11 @@ func test_keyboard_gamepad_mouse_navigation_and_pause_guard() -> void:
 		fail("Gamepad A on focused RestartButton should emit Events.restart_requested once, got %d" % restart_hits[0])
 
 	Events.restart_requested.disconnect(on_restart)
+	# release everything this test pressed, or later tests run with move_forward/move_back held
+	for action: StringName in [&"move_forward", &"move_back", &"pause", &"ui_up", &"ui_down", &"ui_accept"]:
+		Input.action_release(action)
+	_send_key(KEY_S, false)
+	_send_key(KEY_W, false)
 	_despawn(screen)
 	tree.root.remove_child(pause_menu)
 	pause_menu.free()
