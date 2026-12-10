@@ -1,4 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/web_render.gd" id="1_webrender"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_boot"]
 sky_top_color = Color(0.14, 0.17, 0.24, 1)
@@ -15,6 +17,7 @@ sky = SubResource("Sky_boot")
 tonemap_mode = 2
 
 [node name="Boot" type="Node3D"]
+script = ExtResource("1_webrender")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_boot")

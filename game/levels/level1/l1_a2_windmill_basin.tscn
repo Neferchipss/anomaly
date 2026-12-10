@@ -151,7 +151,9 @@ transform = Transform3D(0.8425, 0.4326, -0.3212, 0, 0.5958, 0.803, 0.5387, -0.67
 light_color = Color(1, 0.89, 0.76, 1)
 light_energy = 1.25
 shadow_enabled = true
-directional_shadow_max_distance = 120.0
+directional_shadow_mode = 1
+directional_shadow_fade_start = 0.8
+directional_shadow_max_distance = 60.0
 
 [node name="ExitWayfindingLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 3.6, -9.2)

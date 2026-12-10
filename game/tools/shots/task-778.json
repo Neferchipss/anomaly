@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level1/level_1.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-778-ridge-start", "position": [0, 2.0, 0], "look_at": [3, 0.5, -12], "fov": 68 },
+    { "name": "task-778-cistern", "position": [0, -4.8, -150], "look_at": [4, -6.0, -165], "fov": 68 }
+  ]
+}

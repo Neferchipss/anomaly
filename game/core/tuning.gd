@@ -1207,3 +1207,6 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
 ## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
 @export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)
+@export_group("Web build", "web_")
+## Share of the screen's pixels the web build renders 3D at (bilinear). 0.75 on a 150%-scaled laptop is about 1.27x the pixels of 1080p instead of 2.25x.
+@export_range(0.5, 1.0, 0.05) var web_3d_scale: float = 0.75

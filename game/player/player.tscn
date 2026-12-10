@@ -38,6 +38,7 @@ shape = SubResource("capsule")
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 current = true
+far = 300.0
 
 [node name="MultiF" parent="Camera" instance=ExtResource("2_gun")]
 

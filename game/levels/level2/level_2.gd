@@ -53,6 +53,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_ambience = get_node_or_null(ambience_path)
+	SunBudget.apply_under(self)
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
