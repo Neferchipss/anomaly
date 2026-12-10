@@ -2,6 +2,17 @@
 
 Two greybox walks from D-003 Proposal C. Both build on the base08 kit grid (1.28 m): heights are 1.28 m steps (rim and landing `3.84 m`, gallery deck `7.68 m`), cells and gaps are multiples of it, so art can swap kit pieces in later. Both walks face `-Z`, expose `Start` / `End` `Marker3D`s and `PathWaypoints/W01..` for joining, and have an `ExitWarm` warm-white light at the exit.
 
+## The level (`level_4.tscn`, task #602)
+
+Perimeter Trench `(0,0,0)` → Checkpoint Rampart `(0,3.84,-252.2)` → Armory Gallery `(0,3.84,-277)` → Killing Yard `(-63.1,0.34,-455)`, yawed 90° so it is entered walking west → `ExitRun` past the yard's north door, where `LevelExit` needs both arenas cleared. Pieces are instanced whole; `Level4.STRIP` removes stand-alone parts and the patch nodes in the scene close the joints, so a node renamed in a piece needs the matching `STRIP` line.
+
+- **Heights.** The yard's entry floor (`+3.5`) meets the gallery chute's foot, so the yard sits at `y 0.34`.
+- **Overlook.** The yard's south wall is replaced by a `7 m` wall with bars and an invisible barrier to `18 m`, so the gallery still previews the arena. Invisible barriers over the gallery fence and chute walls stop a satchel jump into the gap between them.
+- **Wreck.** One `WreckBackdrop` (`0.75` of the sky) keeps its distance and bearing from the camera. The walks' box silhouettes and the arenas' own wrecks are stripped.
+- **Music.** Uses the `arena_l3` track set until Level 4 has its own.
+
+Test `game/tests/test_level_4.gd`; proof `level_4_proof.tscn` + `game/tools/shots/task-602.json`.
+
 ## C4A: The Perimeter Trench (`l4_c4a_perimeter_trench.tscn`)
 
 ~228 m, 21.7 s at run speed (10.5 m/s). Street yard, a full-width ramp up to the `+3.84 m` rim, a field of concrete dragon's teeth (five staggered rows, each gapped on the walking line), a ramp down into a `1.28 m`-deep trench with sandbag chicanes between two banks of gun emplacements, a ramp back up, and the gate frame of Outpost 2 over A1's entry.
@@ -76,7 +87,7 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 
 **Tiers.** `0 m` yard floor and annex; `+3.25 m` SW/SE terraces (ramped); `+6.0/6.5 m` bunker roofs (`Ledge_WestBunker`, `Ledge_NorthBunker`, satchel blast-jump shortcuts, sit under `Geometry/SatchelLedges`); `+7.0 m` armoured rail-gantry deck (grapple/satchel only). Walls are 18.5 m tall with inward lips (`>= 10 m` above the gantry).
 
-**Grapple hooks (6, `GrapplePoints/`).** `Grapple_GantryWest/East` (20 m apart, one is visible from the entry), `Grapple_WestBunker`, `Grapple_NorthBunker`, `Grapple_SWTerrace`, `Grapple_SETerrace`; every hook has a neighbour 18–24 m away and a sight line from walkable ground within 25 m.
+**Grapple hooks (8, `GrapplePoints/`).** `Grapple_GantryWest/East` (20 m apart, one is visible from the entry), `Grapple_WestBunker`, `Grapple_NorthBunker`, `Grapple_SWTerrace`, `Grapple_SETerrace`, plus `Grapple_BunkerGap` (-2, 7.5, -18) and `Grapple_TerraceGap` (0, 6, 18) so no hook is a dead end (#730; every hook has 2+ others within 25 m, tested by `test_hook_neighbours.gd`); every hook has a neighbour 18–24 m away and a sight line from walkable ground within 25 m.
 
 **Cover.** 7 open-backed `2.2 m` tank traps (`Geometry/TankTraps`), 6 `1.1 m` barriers + 2 `1.1 m` crates (`Geometry/Cover`), the `2.2 m` annex centre block (the flank loop circles it).
 
