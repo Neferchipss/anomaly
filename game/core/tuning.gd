@@ -1170,3 +1170,12 @@ extends Resource
 @export_range(0, 40, 1) var fun_debris_count: int = 12
 ## Seconds debris and burst puffs last.
 @export_range(0.2, 5.0, 0.1) var fun_debris_life_s: float = 1.4
+@export_group("Secret kit", "secret_kit_")
+## Seconds the pocket door takes to slide open.
+@export_range(0.1, 5.0, 0.1) var secret_kit_door_open_s: float = 0.7
+## A satchel blast opens a vent plate when it goes off within its radius plus this many metres of the plate.
+@export_range(0.0, 5.0, 0.1) var secret_kit_vent_reach_m: float = 1.5
+## Hit points of a padlock weakpoint (it never dies; the first weakpoint hit opens the pocket).
+@export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
+## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
+@export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)
