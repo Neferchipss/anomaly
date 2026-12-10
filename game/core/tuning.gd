@@ -24,6 +24,8 @@ extends Resource
 
 ## Seconds from dying to restarting at the checkpoint; the screen fades out over it.
 @export_range(0.1, 10.0, 0.1) var player_death_delay_s: float = 1.2
+## Falling this far below the last floor stood on counts as a death.
+@export_range(5.0, 200.0, 1.0) var player_fall_death_depth_m: float = 35.0
 @export_range(0.0, 5.0, 0.05) var player_respawn_fade_s: float = 0.4
 
 @export_group("Controller look")
@@ -1104,3 +1106,12 @@ extends Resource
 @export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
 ## Domino: stagger time (s) given to those fodder.
 @export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
+## Skill tree, Skyline forks (#532, D-005 proposal A §3).
+## Comet: radius (m) around a grapple/blast landing in which fodder are knocked down.
+@export_range(0.5, 12.0, 0.1) var skill_comet_radius_m: float = 4.0
+## Comet: knockdown (stagger) time (s) given to that fodder. No damage.
+@export_range(0.1, 3.0, 0.05) var skill_comet_knockdown_s: float = 0.8
+## Comet: seconds before it can trigger again.
+@export_range(0.5, 30.0, 0.5) var skill_comet_cooldown_s: float = 4.0
+## Hawk: volley full-damage range (m) while airborne from a grapple or blast (normally `volley_falloff_start_m`).
+@export_range(0.0, 30.0, 0.5) var skill_hawk_volley_range_m: float = 9.5
