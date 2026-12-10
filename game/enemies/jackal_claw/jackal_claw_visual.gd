@@ -19,21 +19,33 @@ const OUTLINE_GROW_M := 0.012
 const MASK_GLOW_IDLE := 0.7
 const MASK_GLOW_STAGGERED := 1.5
 const MASK_GLOW_HIT := 2.4
-## Mask zones (#926), painted per triangle: crimson crown, teal face plate, amber eyes, amber seams.
+## Head and mask colours (#926), painted in the head's local space (snout toward -Z, crown up).
+## The whole upper head (crown, ears) is crimson, the muzzle is teal, the eyes and seams amber.
 const MASK_CROWN_CRIMSON := Color("#c23a6e")
 const MASK_PLATE_TEAL := Color("#3f8f8a")
 const MASK_ZONE_CROWN := 0
 const MASK_ZONE_PLATE := 1
 const MASK_ZONE_EYE := 2
 const MASK_ZONE_SEAM := 3
-const MASK_ZONE_COUNT := 4
-const MASK_ZONE_PX := 16
-## Zone rules in the `mask` mesh's local space (snout toward -Z, crown up).
-const MASK_CROWN_Y := 0.150
-const MASK_SEAM_HALF_M := 0.010
+## Front-projected paint texture over the head's local x / y box.
+const MASK_TEX_X0 := -0.16
+const MASK_TEX_X1 := 0.16
+const MASK_TEX_Y0 := 0.0
+const MASK_TEX_Y1 := 0.30
+const MASK_TEX_PX_W := 256
+const MASK_TEX_PX_H := 240
+## Eyes: almond shapes, centre x (mirrored), centre y, half width, half height.
 const MASK_EYE_X := 0.062
-const MASK_EYE_CENTRE := Vector2(0.135, -0.215) # (y, z)
-const MASK_EYE_RADIUS_M := 0.042
+const MASK_EYE_Y := 0.145
+const MASK_EYE_HALF_W := 0.046
+const MASK_EYE_HALF_H := 0.026
+## The seam runs along the crown / plate edge and down the nose bridge.
+const MASK_SEAM_Y := 0.200
+const MASK_SEAM_HALF_M := 0.0055
+## Head regions (head local space): above this y, or behind this z, the head is crimson armour.
+const HEAD_CROWN_Y := 0.235
+const HEAD_SKULL_Z := -0.16
+const HEAD_NECK_Y := 0.0
 
 const TORSO_REST_DEG := Vector3(-18.0, 0.0, 0.0)
 const HEAD_REST_DEG := Vector3(14.0, 0.0, 0.0)
@@ -325,7 +337,10 @@ func _build_rig() -> void:
 	_left_claw_meshes.assign([parts[3]])
 	_right_claw_meshes.assign([parts[4]])
 
-	_zone_mask_mesh(parts[2])
+	_reuv_mesh(parts[2], func(v: Vector3, _c: Vector3) -> Vector2: return mask_uv(v))
+	_reuv_mesh(parts[1], func(_v: Vector3, c: Vector3) -> Vector2:
+		var zone: int = head_zone_for(c)
+		return Vector2((float(zone) if zone <= MASK_ZONE_PLATE else 2.0) / 3.0 + 1.0 / 6.0, 0.5))
 
 	# Per Claw, so one mask flashes alone.
 	var materials: Dictionary = {} # source Material -> ShaderMaterial
@@ -333,6 +348,9 @@ func _build_rig() -> void:
 		for i: int in part.mesh.get_surface_count():
 			var source := part.mesh.surface_get_material(i) as BaseMaterial3D
 			if source == null:
+				continue
+			if part == parts[1]:
+				part.set_surface_override_material(i, _make_head_mat(source))
 				continue
 			if not materials.has(source):
 				materials[source] = _make_model_mat(source)
@@ -353,6 +371,18 @@ func _build_rig() -> void:
 	_update_tell_visuals()
 
 
+## The head under the comic shader: crimson crown and skull, teal muzzle, tan neck (palette UVs).
+func _make_head_mat(source: BaseMaterial3D) -> ShaderMaterial:
+	var mat: ShaderMaterial = _make_model_mat(source)
+	var palette := Image.create(3, 1, false, Image.FORMAT_RGB8)
+	palette.set_pixel(0, 0, MASK_CROWN_CRIMSON)
+	palette.set_pixel(1, 0, MASK_PLATE_TEAL)
+	palette.set_pixel(2, 0, SKIN_TAN)
+	mat.set_shader_parameter(&"albedo_color", Color.WHITE)
+	mat.set_shader_parameter(&"albedo_texture", ImageTexture.create_from_image(palette))
+	return mat
+
+
 ## The glb's painted material under the shared comic shader, with an ink hull.
 func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
@@ -366,7 +396,7 @@ func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
 	if source.resource_name == MASK_MATERIAL_NAME:
-		var zones: Array[Texture2D] = _make_mask_zone_textures()
+		var zones: Array[Texture2D] = _make_mask_textures()
 		mat.set_shader_parameter(&"albedo_color", Color.WHITE)
 		mat.set_shader_parameter(&"albedo_texture", zones[0])
 		mat.set_shader_parameter(&"emissive_mask", zones[1])
@@ -385,33 +415,60 @@ func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	return mat
 
 
-## Zone of a triangle by its centroid, in the mask mesh's local space.
-static func mask_zone_for(c: Vector3) -> int:
-	var eye_d: float = Vector2(c.y, c.z).distance_to(MASK_EYE_CENTRE)
-	if absf(c.x) > MASK_EYE_X - 0.03 and absf(c.x) < MASK_EYE_X + 0.03 and eye_d < MASK_EYE_RADIUS_M:
+## Paint zone at a point of the head's front view (x, y in the head's local space).
+static func mask_zone_at(x: float, y: float) -> int:
+	var ex: float = (absf(x) - MASK_EYE_X) / MASK_EYE_HALF_W
+	# Slanted almond: the outer corner sits higher than the inner one.
+	var ey: float = (y - MASK_EYE_Y - (absf(x) - MASK_EYE_X) * 0.35) / MASK_EYE_HALF_H
+	if ex * ex + ey * ey <= 1.0:
 		return MASK_ZONE_EYE
-	if absf(c.y - MASK_CROWN_Y) < MASK_SEAM_HALF_M:
+	if absf(y - MASK_SEAM_Y) < MASK_SEAM_HALF_M:
 		return MASK_ZONE_SEAM
-	return MASK_ZONE_CROWN if c.y > MASK_CROWN_Y else MASK_ZONE_PLATE
+	if absf(x) < MASK_SEAM_HALF_M and y < MASK_SEAM_Y and y > 0.075:
+		return MASK_ZONE_SEAM
+	return MASK_ZONE_CROWN if y > MASK_SEAM_Y else MASK_ZONE_PLATE
 
 
-## Albedo palette and emission mask: one 16 px block per zone, sampled by per-triangle UVs.
-static func _make_mask_zone_textures() -> Array[Texture2D]:
-	var albedo := Image.create(MASK_ZONE_PX * MASK_ZONE_COUNT, MASK_ZONE_PX, false, Image.FORMAT_RGB8)
-	var glow := Image.create(MASK_ZONE_PX * MASK_ZONE_COUNT, MASK_ZONE_PX, false, Image.FORMAT_RGB8)
-	var colours: Array[Color] = [MASK_CROWN_CRIMSON, MASK_PLATE_TEAL, WEAKPOINT_AMBER, WEAKPOINT_AMBER]
-	for z: int in MASK_ZONE_COUNT:
-		var lit: bool = z >= MASK_ZONE_EYE
-		albedo.fill_rect(Rect2i(z * MASK_ZONE_PX, 0, MASK_ZONE_PX, MASK_ZONE_PX), colours[z])
-		glow.fill_rect(Rect2i(z * MASK_ZONE_PX, 0, MASK_ZONE_PX, MASK_ZONE_PX), Color.WHITE if lit else Color.BLACK)
+## UV of a head-space point in the paint texture.
+static func mask_uv(p: Vector3) -> Vector2:
+	return Vector2((p.x - MASK_TEX_X0) / (MASK_TEX_X1 - MASK_TEX_X0), 1.0 - (p.y - MASK_TEX_Y0) / (MASK_TEX_Y1 - MASK_TEX_Y0))
+
+
+static func mask_zone_colour(zone: int) -> Color:
+	match zone:
+		MASK_ZONE_CROWN:
+			return MASK_CROWN_CRIMSON
+		MASK_ZONE_PLATE:
+			return MASK_PLATE_TEAL
+	return WEAKPOINT_AMBER
+
+
+## Albedo and emission paint of the mask, one pixel per mm-ish of the head's front view.
+static func _make_mask_textures() -> Array[Texture2D]:
+	var albedo := Image.create(MASK_TEX_PX_W, MASK_TEX_PX_H, false, Image.FORMAT_RGB8)
+	var glow := Image.create(MASK_TEX_PX_W, MASK_TEX_PX_H, false, Image.FORMAT_RGB8)
+	for py: int in MASK_TEX_PX_H:
+		for px: int in MASK_TEX_PX_W:
+			var x: float = lerpf(MASK_TEX_X0, MASK_TEX_X1, (float(px) + 0.5) / float(MASK_TEX_PX_W))
+			var y: float = lerpf(MASK_TEX_Y1, MASK_TEX_Y0, (float(py) + 0.5) / float(MASK_TEX_PX_H))
+			var zone: int = mask_zone_at(x, y)
+			albedo.set_pixel(px, py, mask_zone_colour(zone))
+			glow.set_pixel(px, py, Color.WHITE if zone >= MASK_ZONE_EYE else Color.BLACK)
 	return [ImageTexture.create_from_image(albedo), ImageTexture.create_from_image(glow)]
 
 
-## Re-cuts the mask into per-triangle zones (UVs into the zone palette) so the crown, plate,
-## eyes and seams take their colours with no new art file. The rigged model gets the same
-## slots by keeping the `jackal_mask` material name.
-func _zone_mask_mesh(mask: MeshInstance3D) -> void:
-	var src: ArrayMesh = mask.mesh as ArrayMesh
+## Head part of a head-space point: crimson crown / skull, teal muzzle, tan neck.
+static func head_zone_for(c: Vector3) -> int:
+	if c.y > HEAD_CROWN_Y or (c.z > HEAD_SKULL_Z and c.y > HEAD_NECK_Y):
+		return MASK_ZONE_CROWN
+	if c.z > HEAD_SKULL_Z:
+		return MASK_ZONE_SEAM + 1 # neck skin
+	return MASK_ZONE_PLATE
+
+
+## Rebuilds a mesh with per-vertex UVs from `uv_for(vertex, triangle centroid)`.
+func _reuv_mesh(mi: MeshInstance3D, uv_for: Callable) -> void:
+	var src: ArrayMesh = mi.mesh as ArrayMesh
 	if src == null or src.get_surface_count() == 0:
 		return
 	var arr: Array = src.surface_get_arrays(0)
@@ -420,6 +477,7 @@ func _zone_mask_mesh(mask: MeshInstance3D) -> void:
 	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 	if idx.is_empty():
 		idx = PackedInt32Array(range(verts.size()))
+	var off: Vector3 = mi.position if mi.name == &"mask" else Vector3.ZERO
 	var out_v := PackedVector3Array()
 	var out_n := PackedVector3Array()
 	var out_uv := PackedVector2Array()
@@ -427,12 +485,11 @@ func _zone_mask_mesh(mask: MeshInstance3D) -> void:
 		var a: int = idx[t * 3]
 		var b: int = idx[t * 3 + 1]
 		var c: int = idx[t * 3 + 2]
-		var zone: int = mask_zone_for((verts[a] + verts[b] + verts[c]) / 3.0)
-		var uv := Vector2((float(zone) + 0.5) / float(MASK_ZONE_COUNT), 0.5)
+		var centre: Vector3 = (verts[a] + verts[b] + verts[c]) / 3.0 + off
 		for i: int in [a, b, c]:
 			out_v.append(verts[i])
 			out_n.append(norms[i] if norms.size() > i else Vector3.UP)
-			out_uv.append(uv)
+			out_uv.append(uv_for.call(verts[i] + off, centre))
 	var out: Array = []
 	out.resize(Mesh.ARRAY_MAX)
 	out[Mesh.ARRAY_VERTEX] = out_v
@@ -441,7 +498,7 @@ func _zone_mask_mesh(mask: MeshInstance3D) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
 	mesh.surface_set_material(0, src.surface_get_material(0))
-	mask.mesh = mesh
+	mi.mesh = mesh
 
 
 ## Anchor for the shared `ParryTell` starburst glint.
