@@ -16,6 +16,7 @@ Everything in the game that the swarm did not make itself. Added in the same PR 
 | Jackal Claw sculpt (high-poly, mid-poly and retopo) | `art-src/enemies/jackal_claw/team_sculpt/` (#436) | NEFER's team artists | Project original (licence to be confirmed by NEFER) | Source for the Jackal Claw game model; decimated for the repo, otherwise as made |
 | Brute sculpt | `art-src/enemies/brute/team_sculpt/Brute.fbx` (#436) | NEFER's team artists | Project original (licence to be confirmed by NEFER) | Source for the Brute game model (#396) |
 | base08 modular environment kit (665 pieces, trim-sheet textures) | `art-src/env/kit_base08/base08.blend` (#436) | NEFER's team artists | Project original (licence to be confirmed by NEFER) | Building kit for the arenas and walks |
+| ElevenLabs sound effects: Jackal Claw and Jackal Pouncer voices, foley and loops (`sfx_enemy_claw_*`, `sfx_enemy_pouncer_*`) | `game/audio/sfx/enemies/` (#874) | Generated with ElevenLabs Sound Effects (prompts in `sfx/SFX-PROMPTS.md`) | ElevenLabs free-plan terms: made on the ElevenLabs free plan, NOT cleared for commercial release; regenerate on a paid plan before release | Converted from the generated MP3 takes with ffmpeg (Ogg Vorbis, 44.1 kHz, mono) |
 
 ## Tools
 Made with Godot Engine (MIT), Blender (GPL), and AI agents (Claude, Gemini).
