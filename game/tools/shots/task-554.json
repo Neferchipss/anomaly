@@ -1,0 +1,13 @@
+{
+  "scene": "res://enemies/boss/proof/boss_arm_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-554-slam-circle-tell", "position": [-18.0, 10.0, -2.0], "look_at": [-30.0, 3.0, -8.0], "fov": 75 },
+    { "name": "task-554-jab-cyan-tell", "position": [6.0, 5.0, -20.0], "look_at": [0.0, 4.0, -8.0], "fov": 65 },
+    { "name": "task-554-torn-loose", "position": [22.0, 8.0, 10.0], "look_at": [30.0, 1.0, -6.0], "fov": 65 }
+  ]
+}
