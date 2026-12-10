@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/level1/l1_a1_dry_cistern.tscn" id="1_level"]
+[ext_resource type="Script" path="res://art/props/breakables/breakables_lineup.gd" id="2_lineup"]
+
+[node name="BreakablesLevel1Still" type="Node3D"]
+
+[node name="Level" parent="." instance=ExtResource("1_level")]
+
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("2_lineup")
+spacing = 1.7
+origin = Vector3(0, 0, 8)

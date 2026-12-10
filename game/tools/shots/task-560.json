@@ -1,0 +1,93 @@
+{
+  "scene": "res://art/enemies/boss/piston_arm_stage.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "shots": [
+    {
+      "name": "task-560-1-idle",
+      "spawn_scene": "res://art/enemies/boss/piston_arm_viewer.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        -23,
+        10,
+        -12
+      ],
+      "focus_look_at_offset": [
+        0,
+        9,
+        -6
+      ],
+      "fov": 48,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-560-2-mid-slam",
+      "spawn_scene": "res://art/enemies/boss/piston_arm_viewer_slam.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        -23,
+        10,
+        -12
+      ],
+      "focus_look_at_offset": [
+        0,
+        8,
+        -6
+      ],
+      "fov": 48,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-560-3-torn-out",
+      "spawn_scene": "res://art/enemies/boss/piston_arm_viewer_torn.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        -24,
+        7,
+        -9
+      ],
+      "focus_look_at_offset": [
+        0,
+        5.5,
+        -7
+      ],
+      "fov": 50,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-560-4-floor-ring",
+      "spawn_scene": "res://art/enemies/boss/piston_arm_viewer.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        -22,
+        1.7,
+        -20
+      ],
+      "focus_look_at_offset": [
+        0,
+        8,
+        -7
+      ],
+      "fov": 68,
+      "settle_frames": 30
+    }
+  ]
+}

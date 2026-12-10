@@ -1,6 +1,7 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_c5b_spine_catwalk.gd" id="script"]
+[ext_resource type="Script" path="res://art/env/level5/l5_dress_catwalk.gd" id="dress"]
 [ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="p_HealthLarge"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="p_AmmoRifle"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_volley_pickup.tscn" id="p_AmmoVolley"]
@@ -570,3 +571,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.7, 1.4)
 
 [node name="Cache_Satchel" parent="SupplyCache" instance=ExtResource("p_Satchel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.7, -1.2)
+
+[node name="WreckDressing" type="Node3D" parent="."]
+script = ExtResource("dress")
