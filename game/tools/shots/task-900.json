@@ -1,0 +1,7 @@
+{
+  "scene": "res://tools/proof/sam3d_lineup.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-900-lineup", "position": [0, 3.9, 6.8], "look_at": [0, 0.1, -0.4], "fov": 55 }
+  ]
+}

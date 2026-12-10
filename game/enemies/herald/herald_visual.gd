@@ -1,14 +1,17 @@
 class_name HeraldVisual
 extends Node3D
-## Greybox Herald rig (#442). Parts are named so the art task can swap the model in:
+## Herald rig: `herald.glb` (#521, optimised #849) under the comic shader with an ink hull. Parts:
 ## `body`, `stilt_l`, `stilt_r`, `horn_crown` (amber, the only amber on the enemy) and
 ## `horn_crown_broken` (hidden until the crown breaks). Colours follow kb/references/herald.md.
 
-const TARP := Color(0.847, 0.812, 0.753, 1.0) # bone white #d8cfc0
-const STILT := Color(0.12, 0.10, 0.10, 1.0)
-const RUST := Color(0.584, 0.396, 0.267, 1.0) # #956544
 const AMBER := Color(1.0, 0.698, 0.1216, 1.0) # #ffb21f
 const CROWN_Y := 3.15
+const GLB_LOADER := preload("res://art/weapons/glb_loader.gd")
+const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+const GLB_PATH := "res://art/enemies/herald/herald.glb"
+const PART_NAMES: Array[String] = ["body", "stilt_l", "stilt_r", "horn_crown", "horn_crown_broken"]
+const HORN_MATERIAL_NAME := "herald_horn"
+const OUTLINE_GROW_M := 0.012
 const BLAST_LEAN_RAD := 0.44 # ~25 degrees
 
 var body: Node3D
@@ -19,7 +22,8 @@ var horn_crown_broken: Node3D
 
 var _lean: float = 0.0
 var _lean_target: float = 0.0
-var _amber_mat: StandardMaterial3D
+var _model: Node3D
+var _body_rest_y: float = 0.0
 var _body_meshes: Array[MeshInstance3D] = []
 var _flash_left: float = 0.0
 var _dying: bool = false
@@ -41,66 +45,101 @@ func _ready() -> void:
 func build() -> void:
 	if body != null:
 		return
-	body = Node3D.new()
-	body.name = "body"
-	add_child(body)
-	# Hunched torso wrapped in tarpaulin.
-	_add_mesh(body, "torso", _box(Vector3(0.7, 1.0, 0.5)), Vector3(0.0, 2.45, 0.0), TARP)
-	_add_mesh(body, "shoulders", _box(Vector3(1.0, 0.25, 0.45)), Vector3(0.0, 2.95, 0.0), TARP)
-	_add_mesh(body, "spool_l", _cyl(0.16, 0.3), Vector3(-0.55, 2.7, 0.0), RUST, Vector3(0.0, 0.0, 90.0))
-	_add_mesh(body, "spool_r", _cyl(0.16, 0.3), Vector3(0.55, 2.7, 0.0), RUST, Vector3(0.0, 0.0, 90.0))
-
-	stilt_l = _make_stilt("stilt_l", -0.22)
-	stilt_r = _make_stilt("stilt_r", 0.22)
-
-	horn_crown = Node3D.new()
-	horn_crown.name = "horn_crown"
-	horn_crown.position = Vector3(0.0, CROWN_Y, 0.0)
-	body.add_child(horn_crown)
-	_amber_mat = StandardMaterial3D.new()
-	_amber_mat.albedo_color = AMBER
-	_amber_mat.emission_enabled = true
-	_amber_mat.emission = Color(1.0, 0.482, 0.0, 1.0)
-	_amber_mat.emission_energy_multiplier = 0.55
-	for i: int in 5:
-		var yaw: float = TAU * float(i) / 5.0
-		var horn := MeshInstance3D.new()
-		horn.name = "horn%d" % i
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.2
-		cone.bottom_radius = 0.05
-		cone.height = 0.42
-		horn.mesh = cone
-		horn.material_override = _amber_mat
-		var dir := Vector3(sin(yaw), 0.0, cos(yaw))
-		horn.position = dir * 0.3 + Vector3(0.0, 0.1 * float(i % 2), 0.0)
-		horn.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, deg_to_rad(80.0))
-		horn_crown.add_child(horn)
-
-	horn_crown_broken = Node3D.new()
-	horn_crown_broken.name = "horn_crown_broken"
-	horn_crown_broken.position = Vector3(0.0, CROWN_Y, 0.0)
+	_model = GLB_LOADER.new()
+	_model.name = "Model"
+	_model.set("glb_path", GLB_PATH)
+	_model.set("disable_shadows", false)
+	add_child(_model)
+	var parts: Dictionary = {}
+	for part_name: String in PART_NAMES:
+		var part := _model.find_child(part_name, true, false) as MeshInstance3D
+		if part == null:
+			push_error("HeraldVisual: %s has no part %s" % [GLB_PATH, part_name])
+			_model.queue_free()
+			_model = null
+			return
+		parts[part_name] = part
+	_apply_materials(parts)
+	body = parts["body"]
+	stilt_l = parts["stilt_l"]
+	stilt_r = parts["stilt_r"]
+	horn_crown = parts["horn_crown"]
+	horn_crown_broken = parts["horn_crown_broken"]
 	horn_crown_broken.visible = false
-	body.add_child(horn_crown_broken)
-	var dull := Color(0.18, 0.15, 0.14, 1.0)
-	for i: int in 5:
-		var yaw: float = TAU * float(i) / 5.0
-		var stump := MeshInstance3D.new()
-		stump.name = "stump%d" % i
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.08
-		cone.bottom_radius = 0.06
-		cone.height = 0.16
-		stump.mesh = cone
-		stump.material_override = _flat_mat(dull)
-		stump.position = Vector3(sin(yaw), 0.0, cos(yaw)) * 0.18
-		horn_crown_broken.add_child(stump)
+	_body_rest_y = body.position.y
+	for part_name: String in ["body", "stilt_l", "stilt_r"]:
+		_body_meshes.append(parts[part_name])
+	_sync_hitbox()
+
+
+## The glb's materials under the shared comic shader with an ink hull. The horn material
+## (`herald_horn`, the only amber on the enemy) gets a faint amber emission.
+func _apply_materials(parts: Dictionary) -> void:
+	var shared: Dictionary = {} # source Material -> ShaderMaterial
+	for part_name: String in PART_NAMES:
+		var part: MeshInstance3D = parts[part_name]
+		for i: int in part.mesh.get_surface_count():
+			var source := part.mesh.surface_get_material(i) as BaseMaterial3D
+			if source == null:
+				continue
+			if not shared.has(source):
+				shared[source] = _make_model_mat(source)
+			part.set_surface_override_material(i, shared[source])
+
+
+func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = COMIC_SHADER
+	mat.set_shader_parameter(&"albedo_color", Color.WHITE if source.albedo_texture != null else source.albedo_color)
+	if source.albedo_texture != null:
+		mat.set_shader_parameter(&"albedo_texture", source.albedo_texture)
+	mat.set_shader_parameter(&"band_mid_brightness", 0.70)
+	mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
+	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+	mat.set_shader_parameter(&"specular_strength", 0.06)
+	mat.set_shader_parameter(&"specular_exponent", 18.0)
+	if source.resource_name == HORN_MATERIAL_NAME:
+		mat.set_shader_parameter(&"emissive_enabled", true)
+		mat.set_shader_parameter(&"emissive_color", AMBER)
+		mat.set_shader_parameter(&"emissive_energy", 0.06)
+		mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.cull_mode = BaseMaterial3D.CULL_FRONT
+	ink.grow = true
+	ink.grow_amount = OUTLINE_GROW_M
+	ink.albedo_color = INK
+	mat.next_pass = ink
+	return mat
+
+
+## The loaded glb root (`null` when it failed to load), for the model test.
+func get_model() -> Node3D:
+	return _model
+
+
+## Centre of the real crown mesh in world space.
+func _crown_centre() -> Vector3:
+	var mi := horn_crown as MeshInstance3D
+	if mi == null or mi.mesh == null:
+		return horn_crown.global_position
+	return mi.global_transform * mi.get_aabb().get_center()
+
+
+## The scene's `CrownHitbox` (a sibling of the visual root) rides on the real crown mesh.
+func _sync_hitbox() -> void:
+	if horn_crown == null or not is_inside_tree():
+		return
+	var parent := get_parent()
+	var hb := parent.get_node_or_null("CrownHitbox") as Node3D if parent != null else null
+	if hb != null:
+		hb.global_position = _crown_centre()
 
 
 ## World position the cables leave from (the horns).
 func get_crown_world_position() -> Vector3:
-	if horn_crown != null:
-		return horn_crown.global_position
+	if horn_crown != null and horn_crown.is_inside_tree():
+		return _crown_centre()
 	return global_position + Vector3(0.0, CROWN_Y, 0.0)
 
 
@@ -125,7 +164,7 @@ func flash(_is_weakpoint: bool) -> void:
 
 
 func update_pose(delta: float, moving: float) -> void:
-	if body == null or _dying:
+	if body == null or stilt_l == null or _dying:
 		return
 	_lean = lerpf(_lean, _lean_target, clampf(delta * 12.0, 0.0, 1.0))
 	body.rotation.x = -_lean
@@ -137,50 +176,13 @@ func update_pose(delta: float, moving: float) -> void:
 	var spread: float = _lean * 0.6
 	stilt_l.rotation.z = spread
 	stilt_r.rotation.z = -spread
-
-
-func _make_stilt(part_name: String, x: float) -> Node3D:
-	var pivot := Node3D.new()
-	pivot.name = part_name
-	pivot.position = Vector3(x, 1.9, 0.0)
-	add_child(pivot)
-	_add_mesh(pivot, "leg", _box(Vector3(0.1, 1.9, 0.1)), Vector3(0.0, -0.95, 0.0), STILT)
-	_add_mesh(pivot, "piston", _cyl(0.07, 0.8), Vector3(0.0, -0.5, 0.08), RUST)
-	_add_mesh(pivot, "foot", _box(Vector3(0.22, 0.08, 0.34)), Vector3(0.0, -1.88, 0.05), STILT)
-	return pivot
-
-
-func _box(size: Vector3) -> BoxMesh:
-	var m := BoxMesh.new()
-	m.size = size
-	return m
-
-
-func _cyl(radius: float, height: float) -> CylinderMesh:
-	var m := CylinderMesh.new()
-	m.top_radius = radius
-	m.bottom_radius = radius
-	m.height = height
-	return m
+	_sync_hitbox()
 
 
 func _flat_mat(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	return mat
-
-
-func _add_mesh(parent: Node3D, node_name: String, mesh: Mesh, pos: Vector3, color: Color,
-		rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation_degrees = rot_deg
-	mi.material_override = _flat_mat(color)
-	parent.add_child(mi)
-	_body_meshes.append(mi)
-	return mi
 
 
 func _exit_tree() -> void:
@@ -214,7 +216,7 @@ func play_death(by_weakpoint: bool) -> void:
 	tw.set_parallel(true)
 	tw.tween_property(stilt_l, "rotation:x", -0.5, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
 	tw.tween_property(stilt_r, "rotation:x", 0.35, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(body, "position:y", -0.45, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(body, "position:y", _body_rest_y - 0.45, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
 	tw.tween_property(self, "rotation:x", -0.2, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
 	tw.set_parallel(false)
 	# Fall forward about the feet, accelerating, with a small rebound on impact.
@@ -225,11 +227,8 @@ func play_death(by_weakpoint: bool) -> void:
 
 func _horn_nodes() -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
-	if horn_crown == null:
-		return out
-	for c: Node in horn_crown.get_children():
-		if c is MeshInstance3D:
-			out.append(c as MeshInstance3D)
+	if horn_crown is MeshInstance3D:
+		out.append(horn_crown as MeshInstance3D)
 	return out
 
 
@@ -249,12 +248,12 @@ func _drop_horns() -> void:
 		rb.top_level = false
 		var shape := CollisionShape3D.new()
 		var sphere := SphereShape3D.new()
-		sphere.radius = 0.12
+		sphere.radius = 0.3
 		shape.shape = sphere
 		rb.add_child(shape)
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = horn.mesh
-		mesh.material_override = horn.material_override
+		mesh.material_override = horn.get_surface_override_material(0)
 		rb.add_child(mesh)
 		root.add_child(rb)
 		rb.global_transform = horn.global_transform
