@@ -32,7 +32,7 @@ func fail(msg: String) -> void:
 
 func _make_cable(root: Node3D) -> BossCable:
 	var cable: BossCable = CableScene.instantiate()
-	cable.position = Vector3(0.0, 17.0, 0.0)
+	cable.position = Vector3(0.0, 0.0, 0.0)
 	root.add_child(cable)
 	cable.set_process(false)
 	cable.set_core_point(Vector3(0.0, 3.0, 0.0))
@@ -222,7 +222,7 @@ func test_retire_and_reset() -> void:
 	cable.reset()
 	if cable.is_cut() or cable.get_severed_count() != 0:
 		fail("reset() should bring the cable back intact")
-	if absf(cable.get_anchor_health() - Tune.data.boss_cable_anchor_health) > 0.01:
+	if absf(cable.get_anchor_health() - Tune.data.boss_anchor_hp) > 0.01:
 		fail("reset() should restore anchor health")
 	cable.lash(null)
 	if not cable.is_lashing():

@@ -1004,8 +1004,6 @@ extends Resource
 @export var boss_core_body_radius_m: float = 4.5
 
 @export_group("Boss Cable", "boss_cable_")
-## Health of the amber anchor where a cable meets the ring girder.
-@export_range(50.0, 5000.0, 10.0) var boss_cable_anchor_health: float = 400.0
 ## Rigid cylinder segments per cable.
 @export_range(4, 20, 1) var boss_cable_segments: int = 10
 ## Visual thickness of a cable (m).

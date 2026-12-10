@@ -1,7 +1,8 @@
 class_name BossCable
 extends Node3D
 ## One of the four black siphon cables that feed the final boss's core (D-004 Phase 3, contract
-## `boss`). Origin = the ceiling anchor at the ring girder; the other end is the core point.
+## `boss`). Origin = the cable's base on the floor; the amber `Anchor` sits
+## `boss_anchor_height_m` above it (where the cable meets the ring girder); the other end is the core point.
 ## Rigid cylinder segments only: no physics bodies, no rope or soft-body simulation.
 ##
 ## - `set_taut(true)`: the 1.5 s groan and tightening that tells the pendulum swing.
@@ -74,7 +75,9 @@ var anchor: Area3D
 
 func _ready() -> void:
 	anchor = _anchor
-	_damageable.max_health = Tune.data.boss_cable_anchor_health
+	floor_y = global_position.y
+	_anchor.position = Vector3.UP * Tune.data.boss_anchor_height_m
+	_damageable.max_health = Tune.data.boss_anchor_hp
 	_damageable.damaged.connect(_on_anchor_damaged)
 	_damageable.died.connect(_on_anchor_died)
 	_attack.attacker = self
@@ -83,7 +86,7 @@ func _ready() -> void:
 	_segment_root.top_level = true
 	_build_visuals()
 	if not _core_point.is_finite():
-		_core_point = global_position + Vector3.DOWN * Tune.data.boss_cable_hang_m
+		_core_point = _anchor_point() + Vector3.DOWN * Tune.data.boss_cable_hang_m
 	_tip = _core_end()
 	_recompute_length()
 	_pose_chain()
@@ -133,7 +136,7 @@ func reset() -> void:
 	_flash_left = 0.0
 	_attack.disarm()
 	_tell.stop_tell()
-	_damageable.max_health = Tune.data.boss_cable_anchor_health
+	_damageable.max_health = Tune.data.boss_anchor_hp
 	_damageable.health = _damageable.max_health
 	for child: Node in _anchor.get_children():
 		if child is CollisionShape3D:
@@ -273,7 +276,7 @@ func _begin_swing() -> void:
 	if target != null:
 		aim = target.global_position
 	aim.y = floor_y + FLOOR_LIE_M
-	var from_root: Vector3 = aim - global_position
+	var from_root: Vector3 = aim - _anchor_point()
 	from_root.y = 0.0
 	var across: Vector3 = Vector3.RIGHT
 	if from_root.length() > 0.01:
@@ -383,6 +386,11 @@ func _update_taut(delta: float) -> void:
 
 # --- geometry --------------------------------------------------------------------------------------
 
+## The ceiling anchor in world space: `boss_anchor_height_m` above the cable's floor base.
+func _anchor_point() -> Vector3:
+	return global_position + Vector3.UP * Tune.data.boss_anchor_height_m
+
+
 func _core_end() -> Vector3:
 	if is_instance_valid(core_target):
 		return core_target.global_position
@@ -392,14 +400,14 @@ func _core_end() -> Vector3:
 func _recompute_length() -> void:
 	if not is_inside_tree():
 		return
-	var h: float = global_position.y - floor_y
+	var h: float = Tune.data.boss_anchor_height_m
 	var needed: float = sqrt(h * h + pow(Tune.data.boss_cable_lash_reach_m, 2.0))
-	_length = maxf(global_position.distance_to(_core_end()), needed) * 1.04
+	_length = maxf(_anchor_point().distance_to(_core_end()), needed) * 1.04
 
 
 ## Points from the anchor to `_tip`: a drooping line whose sag soaks up the spare length.
 func _pose_chain() -> void:
-	var root: Vector3 = global_position
+	var root: Vector3 = _anchor_point()
 	var n: int = _segments.size()
 	var chord: float = root.distance_to(_tip)
 	var live: int = n - _severed

@@ -55,8 +55,8 @@ func _ready() -> void:
 	player.add_child(body)
 	add_child(player)
 
-	_lashing = _make_cable(Vector3(-3.0, 17.0, 0.0))
-	_cut = _make_cable(Vector3(4.0, 17.0, 0.0))
+	_lashing = _make_cable(Vector3(-3.0, 0.0, 0.0))
+	_cut = _make_cable(Vector3(4.0, 0.0, 0.0))
 	_lashing.lash(player)
 	_cut.get_node("Damageable").apply_damage(10000.0, null, true)
 
