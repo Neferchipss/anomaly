@@ -248,7 +248,19 @@ func _tick_orbit(delta: float) -> Vector3:
 
 	if is_on_wall():
 		_orbit_sign = -_orbit_sign
-	var desired: Vector3 = radial.rotated(Vector3.UP, PI * 0.5 * _orbit_sign) * tune.pouncer_orbit_speed
+	var desired: Vector3
+	var pool: AttackTokenPool = get_attack_token_pool()
+	if pool != null and dist > tune.pouncer_orbit_max_m + 1.0:
+		# Still closing in (#699): head for this Pouncer's flank slot at its own orbit radius.
+		var point: Vector3 = pool.get_approach_point(self, _target, AttackTokenPool.SlotRole.FLANK, _orbit_radius)
+		var to_point: Vector3 = point - global_position
+		to_point.y = 0.0
+		desired = to_point.normalized() * tune.pouncer_run_speed if to_point.length_squared() > 0.01 else Vector3.ZERO
+		desired += _separation() * tune.pouncer_orbit_speed
+		desired = _follow_navmesh(desired.limit_length(tune.pouncer_run_speed))
+		var approach_flat := Vector3(velocity.x, 0.0, velocity.z)
+		return approach_flat.move_toward(desired, tune.pouncer_accel_mps2 * delta)
+	desired = radial.rotated(Vector3.UP, PI * 0.5 * _orbit_sign) * tune.pouncer_orbit_speed
 	desired += radial * clampf((_orbit_radius - dist) * RADIAL_GAIN, -tune.pouncer_run_speed, tune.pouncer_run_speed)
 	desired += _separation() * tune.pouncer_orbit_speed
 	desired = desired.limit_length(tune.pouncer_run_speed)
