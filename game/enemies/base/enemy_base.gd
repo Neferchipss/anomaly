@@ -153,7 +153,7 @@ func _physics_process(delta: float) -> void:
 
 	if not _spawn_position_known:
 		set_spawn_position(global_position)
-	if _tick_recovery(delta):
+	if _tick_spawn_recovery(delta):
 		return
 
 	if _stagger_left > 0.0:
@@ -225,7 +225,8 @@ func _get_recovery_target() -> Node3D:
 
 
 ## Returns true while a recovery is in progress (the caller then skips normal motion this tick).
-func _tick_recovery(delta: float) -> bool:
+## (Not `_tick_recovery`: `JackalClaw` already uses that name for its post-swipe state.)
+func _tick_spawn_recovery(delta: float) -> bool:
 	if _recovery_cooldown_left > 0.0:
 		_recovery_cooldown_left = maxf(_recovery_cooldown_left - delta, 0.0)
 	if _recovery_tell_left >= 0.0:
