@@ -1,6 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena_door.gd" id="1_door"]
+[ext_resource type="Script" path="res://audio/sfx/door_audio.gd" id="2_audio"]
 
 [sub_resource type="StandardMaterial3D" id="frame_mat"]
 albedo_color = Color(0.1922, 0.1686, 0.1765, 1)
@@ -35,6 +36,9 @@ size = Vector3(3.6, 3.2, 0.36)
 
 [node name="ArenaDoor" type="Node3D"]
 script = ExtResource("1_door")
+
+[node name="DoorAudio" type="Node" parent="."]
+script = ExtResource("2_audio")
 
 [node name="Frame" type="Node3D" parent="."]
 

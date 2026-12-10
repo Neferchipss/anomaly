@@ -1,0 +1,20 @@
+{
+  "scene": "res://ui/menu/main_menu.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-540-credits-top",
+      "spawn_scene": "res://ui/menu/proof/state_credits.tscn",
+      "settle_frames": 20
+    },
+    {
+      "name": "task-540-credits-scrolled",
+      "spawn_scene": "res://ui/menu/proof/state_credits_scrolled.tscn",
+      "settle_frames": 24
+    }
+  ]
+}

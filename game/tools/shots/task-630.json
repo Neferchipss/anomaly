@@ -1,0 +1,14 @@
+{
+  "scene": "res://levels/level1/proof/ledger_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 400,
+  "initial_settle_frames": 60,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-630-map-1-ridge-cistern", "position": [0, 150, -95], "rotation_deg": [-90, 90, 0] },
+    { "name": "task-630-map-2-culvert-basin", "position": [0, 150, -318], "rotation_deg": [-90, 90, 0] },
+    { "name": "task-630-padlock-shut", "position": [-3.5, -4.7, -269.8], "look_at": [-9.0, -5.3, -269.8], "fov": 62 },
+    { "name": "task-630-pocket-open", "position": [-3.4, -4.7, -269.8], "look_at": [-9.0, -5.3, -269.8], "fov": 62, "settle_frames": 90 }
+  ]
+}
