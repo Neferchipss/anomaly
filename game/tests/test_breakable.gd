@@ -29,6 +29,18 @@ func test_marked_prop_breaks_in_one_hit() -> void:
 	_done()
 
 
+func test_marked_props_join_the_marked_prop_group() -> void:
+	await _setup(false)
+	var drum: Node = _prop("drum")
+	var cover: Node = _prop("cover_crate", &"a")
+	await _ticks(1)
+	if not drum.is_in_group(&"marked_prop"):
+		fail("marked drum is not in group marked_prop")
+	if cover.is_in_group(&"marked_prop"):
+		fail("cover crate must not be in group marked_prop")
+	_done()
+
+
 func test_cover_crate_takes_two_hits_not_one_per_frame() -> void:
 	await _setup(false)
 	var crate: Node = _prop("cover_crate", &"a")

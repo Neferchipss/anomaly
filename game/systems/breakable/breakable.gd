@@ -109,6 +109,8 @@ func _ready() -> void:
 			Tune.data.fun_cover_hits if kind == KIND_COVER else Tune.data.fun_marked_hits)
 	if kind == KIND_COVER:
 		marked = false
+	if marked:
+		add_to_group(&"marked_prop")
 	if get_child_count() == 0 or find_child("CollisionShape3D", false, false) == null:
 		_add_collision()
 	_visual = get_node_or_null(^"Visual") as Node3D
