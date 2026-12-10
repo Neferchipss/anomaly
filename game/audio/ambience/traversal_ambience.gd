@@ -7,8 +7,10 @@ extends Node3D
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const Synth := preload("res://audio/ambience/ambience_synth.gd")
+const Beds := preload("res://audio/ambience/ambience_bed_synth.gd")
 
 const SILENT_DB: float = -60.0
+## Level 1's one-shots. Other beds list theirs in `ambience_bed_synth.gd` (`Beds.kinds`).
 const ONE_SHOT_KINDS: Array[StringName] = [&"knock", &"skitter", &"groan"]
 ## Hard floor between wreck groans, whatever the tuning says (task #328).
 const GROAN_MIN_GAP_S: float = 25.0
@@ -18,9 +20,13 @@ signal one_shot_played(kind: StringName, stream: AudioStreamWAV, volume_db: floa
 
 ## Where the wreck sits relative to the listener (world axes); groans come from there.
 @export var wreck_offset: Vector3 = Vector3(25.0, 14.0, -80.0)
+## Which sounds play (#487): `&"outskirts"` (Level 1, default), `&"junkyard"` (Level 2) or
+## `&"dead_street"` (Level 3). Set it in the level scene.
+@export var bed: StringName = &"outskirts"
 ## 0 = new random pattern every run; any other value repeats the same pattern.
 @export var random_seed: int = 0
 
+var _kinds: Array = []
 var _rng := RandomNumberGenerator.new()
 var _wind: AudioStreamPlayer = null
 var _voices: Dictionary = {} # StringName kind -> AudioStreamPlayer3D
@@ -37,16 +43,17 @@ func _ready() -> void:
 		_rng.seed = random_seed
 	else:
 		_rng.randomize()
+	_kinds = Beds.kinds(bed)
 	var bus: StringName = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_AMBIENCE)
 
 	_wind = AudioStreamPlayer.new()
 	_wind.name = "Wind"
 	_wind.bus = bus
-	_wind.stream = Synth.streams(&"wind")[0]
+	_wind.stream = Beds.streams(bed, &"wind")[0]
 	add_child(_wind)
 
-	for kind: StringName in ONE_SHOT_KINDS:
-		Synth.streams(kind) # build now, not on first use mid-walk
+	for kind: StringName in _kinds:
+		Beds.streams(bed, kind) # build now, not on first use mid-walk
 		var voice := AudioStreamPlayer3D.new()
 		voice.name = String(kind).capitalize()
 		voice.bus = bus
@@ -93,7 +100,7 @@ func step(delta: float) -> void:
 	# Timers hold still during a fight, so nothing bunches up when it ends.
 	if _in_arena:
 		return
-	for kind: StringName in ONE_SHOT_KINDS:
+	for kind: StringName in _kinds:
 		_wait_s[kind] = float(_wait_s[kind]) - delta
 		if float(_wait_s[kind]) <= 0.0:
 			_play_one_shot(kind)
@@ -110,7 +117,7 @@ func get_wind_player() -> AudioStreamPlayer:
 
 
 func _play_one_shot(kind: StringName) -> void:
-	var variants: Array = Synth.streams(kind)
+	var variants: Array = Beds.streams(bed, kind)
 	var index: int = _rng.randi_range(0, variants.size() - 1)
 	if variants.size() > 1 and index == int(_last_variant.get(kind, -1)):
 		index = (index + 1) % variants.size()
@@ -120,7 +127,7 @@ func _play_one_shot(kind: StringName) -> void:
 	var trim: float = Tune.data.ambience_oneshot_db
 	var offset: Vector3
 	if kind == &"groan":
-		trim = Tune.data.ambience_groan_db
+		trim = Tune.data.ambience_groan_db + float(Beds.GROAN_TRIM_DB.get(bed, 0.0))
 		offset = wreck_offset
 		voice.pitch_scale = _rng.randf_range(0.92, 1.05)
 	else:
@@ -148,6 +155,8 @@ func _next_wait(kind: StringName) -> float:
 			return _pick(Tune.data.ambience_knock_interval_s)
 		&"skitter":
 			return _pick(Tune.data.ambience_skitter_interval_s)
+		&"far":
+			return _pick(Beds.FAR_INTERVAL_S)
 	return maxf(_pick(Tune.data.ambience_groan_interval_s), GROAN_MIN_GAP_S)
 
 
@@ -163,8 +172,8 @@ func _faded_db(trim_db: float) -> float:
 
 
 func _apply_volumes() -> void:
-	_wind.volume_db = _faded_db(Tune.data.ambience_wind_db)
-	for kind: StringName in ONE_SHOT_KINDS:
+	_wind.volume_db = _faded_db(Tune.data.ambience_wind_db + float(Beds.WIND_TRIM_DB.get(bed, 0.0)))
+	for kind: StringName in _kinds:
 		(_voices[kind] as AudioStreamPlayer3D).volume_db = _faded_db(float(_voice_db[kind]))
 
 
