@@ -12,7 +12,7 @@ var _web_preset: Dictionary = {
 	"dedicated_server": false,
 	"custom_features": "",
 	"export_filter": "all_resources",
-	"include_filter": "",
+	"include_filter": "CREDITS.md",
 	"exclude_filter": "",
 	"export_path": "../web/index.html",
 	"patches": PackedStringArray(),
