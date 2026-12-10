@@ -1,9 +1,10 @@
 class_name BossCore
 extends Node3D
-## The final boss's Core (contract `boss`, D-004 proposal A), greybox. Sits on the plinth wrapped in
+## The final boss's Core (contract `boss`, D-004 proposal A), built from `core.glb`. Sits on the plinth wrapped in
 ## 4 armour petals; drops them in Phase 2 and fires parryable plasma while the player climbs to its
 ## 3 valves; in Phase 3 it hangs from cables, breathes flame and finally opens its iris for a Rage
-## shot. Built in code under `Body` so the part is testable alone: `Petal0..3`, `Valve0..2`, `Iris`.
+## shot. The glb parts are regrouped under `Body` so the part is testable alone: `Petal0..3`, `Valve0..2`
+## (with `Vent` and `VentBroken`), `Iris` (hitbox pivot; the lids are the glb's `iris_lid_up/down`).
 ##
 ## Hang height: metres the core's base is lifted above the plinth (0 = sitting on it).
 ## Weakpoints are `EnemyWeakpointHurtbox` colliders (layer 3) with their own `BossPartDamageable`.
@@ -23,10 +24,15 @@ const WEAKPOINT_LAYER := 4
 const PETAL_COUNT := 4
 const VALVE_COUNT := 3
 const BREATH_EYE_HEIGHT_M := 1.0
+const MODEL_PATH := "res://art/enemies/boss/core.glb"
+## core.glb is 8.1 m tall; this scale puts its valves on the design's valve ring and height.
+const MODEL_SCALE := 1.4
+## Valve hitbox height above the valve's base: the discharge funnel.
+const VALVE_HITBOX_LIFT_M := 1.4
 ## How fast the lids snap for the breath, and how fast they open for the finish.
 const IRIS_SNAP_SPEED := 20.0
 const IRIS_SLOW_SPEED := 3.0
-const LID_TRAVEL_M := 1.5
+const LID_OPEN_DEG := 100.0
 
 signal valve_destroyed(index: int)
 signal iris_killed()
@@ -55,6 +61,8 @@ var _petal_rest: Array[Transform3D] = []
 var _petal_tweens: Array[Tween] = []
 
 var _body: Node3D
+var _model: Node3D
+var _glb: Node3D
 var _shell: MeshInstance3D
 var _shell_mat: StandardMaterial3D
 var _petals: Array[Node3D] = []
@@ -64,13 +72,12 @@ var _valve_health: Array[BossPartDamageable] = []
 var _iris: Node3D
 var _iris_health: BossPartDamageable
 var _iris_box: Node3D
-var _lid_l: MeshInstance3D
-var _lid_r: MeshInstance3D
+var _lid_up: Node3D
+var _lid_down: Node3D
 var _glow_light: OmniLight3D
 var _flame: Node3D
 var _chime: AudioStreamPlayer3D
 var _roar: AudioStreamPlayer3D
-var _amber_mat: StandardMaterial3D
 var _iris_pos_local := Vector3.ZERO
 
 
@@ -182,9 +189,7 @@ func reset() -> void:
 		_valve_health[i].max_health = Tune.data.boss_valve_hp
 		_valve_boxes[i].set(&"collision_layer", WEAKPOINT_LAYER)
 		_valves[i].visible = true
-		var mesh: MeshInstance3D = _valves[i].get_node_or_null(^"Vent") as MeshInstance3D
-		if mesh != null:
-			mesh.material_override = _amber_mat
+		_show_valve_broken(i, false)
 	set_valves_enabled(false)
 	_iris_dead = false
 	_iris_timer = 0.0
@@ -341,8 +346,8 @@ func _update_iris(delta: float) -> void:
 	var speed: float = IRIS_SNAP_SPEED if (_state == State.BREATH_TELL \
 			or _state == State.BREATH_FLAME) else IRIS_SLOW_SPEED
 	_iris_amount = move_toward(_iris_amount, 1.0 if wide else 0.0, speed * delta)
-	_lid_l.position.x = -0.7 - LID_TRAVEL_M * _iris_amount
-	_lid_r.position.x = 0.7 + LID_TRAVEL_M * _iris_amount
+	_lid_up.rotation.x = deg_to_rad(LID_OPEN_DEG) * _iris_amount
+	_lid_down.rotation.x = -deg_to_rad(LID_OPEN_DEG) * _iris_amount
 
 
 func _turn_to_target(delta: float) -> void:
@@ -406,10 +411,13 @@ func _on_valve_died(_source: Node, _by_weakpoint: bool, index: int) -> void:
 		return
 	_valve_dead[index] = true
 	_valve_boxes[index].set(&"collision_layer", 0)
-	var mesh: MeshInstance3D = _valves[index].get_node_or_null(^"Vent") as MeshInstance3D
-	if mesh != null:
-		mesh.material_override = _dark_material(Color(0.1, 0.08, 0.08))
+	_show_valve_broken(index, true)
 	valve_destroyed.emit(index)
+
+
+func _show_valve_broken(index: int, broken: bool) -> void:
+	(_valves[index].get_node(^"Vent") as Node3D).visible = not broken
+	(_valves[index].get_node(^"VentBroken") as Node3D).visible = broken
 
 
 func _on_iris_died(_source: Node, _by_weakpoint: bool) -> void:
@@ -463,45 +471,37 @@ func _show_flame(on: bool) -> void:
 	_flame.global_transform = Transform3D(Basis.looking_at(_breath_dir, up), _iris_global_position())
 
 
-# ---- greybox build --------------------------------------------------------------------------
+# ---- model build ----------------------------------------------------------------------------
 
 func _build() -> void:
-	var radius: float = Tune.data.boss_core_body_radius_m
-	var center_y: float = Tune.data.boss_core_body_center_y_m
 	_body = Node3D.new()
 	_body.name = "Body"
 	add_child(_body)
+	_model = Node3D.new()
+	_model.name = "Model"
+	_glb = _load_model()
+	_model.add_child(_glb)
+	# core.glb faces glTF -Z; the iris must face local +Z, so the model turns half a circle
+	_model.rotation.y = PI
+	_model.scale = Vector3.ONE * MODEL_SCALE
+	_body.add_child(_model)
 
-	_shell_mat = StandardMaterial3D.new()
-	_shell_mat.albedo_color = Color(0.17, 0.15, 0.16)
-	_shell_mat.metallic = 0.5
-	_shell_mat.roughness = 0.55
+	_shell = _part("body") as MeshInstance3D
+	_shell.name = "Shell"
+	var source := _shell.mesh.surface_get_material(0) as BaseMaterial3D
+	_shell_mat = source.duplicate() as BaseMaterial3D
 	_shell_mat.emission_enabled = true
 	_shell_mat.emission = SHELL_IDLE_EMISSION
 	_shell_mat.emission_energy_multiplier = 0.5
-	_shell = MeshInstance3D.new()
-	_shell.name = "Shell"
-	var sphere := SphereMesh.new()
-	sphere.radius = radius
-	sphere.height = radius * 2.0
-	_shell.mesh = sphere
-	_shell.material_override = _shell_mat
-	_shell.position.y = center_y
-	_body.add_child(_shell)
+	_shell.set_surface_override_material(0, _shell_mat)
 
-	_amber_mat = StandardMaterial3D.new()
-	_amber_mat.albedo_color = AMBER
-	_amber_mat.emission_enabled = true
-	_amber_mat.emission = AMBER_EMISSION
-	_amber_mat.emission_energy_multiplier = 0.55
-
-	_build_petals(radius, center_y)
+	_build_petals()
 	_build_valves()
-	_build_iris(radius, center_y)
+	_build_iris()
 
 	_glow_light = OmniLight3D.new()
 	_glow_light.name = "TellLight"
-	_glow_light.position = Vector3(0.0, center_y, radius + 1.0)
+	_glow_light.position = _iris.position + Vector3(0.0, 0.0, 1.0)
 	_glow_light.omni_range = 16.0
 	_glow_light.light_energy = 0.0
 	_body.add_child(_glow_light)
@@ -511,69 +511,80 @@ func _build() -> void:
 	_roar = _make_player("Roar", AudioSynth.build_roar(Tune.data.boss_core_breath_tell_s))
 
 
-func _build_petals(radius: float, center_y: float) -> void:
-	var petal_mat := _dark_material(Color(0.24, 0.21, 0.22))
+## Instances `core.glb`; falls back to reading the file when the import cache is missing (fresh
+## headless runs).
+func _load_model() -> Node3D:
+	if ResourceLoader.exists(MODEL_PATH, "PackedScene"):
+		var packed := ResourceLoader.load(MODEL_PATH, "PackedScene") as PackedScene
+		if packed != null:
+			return packed.instantiate() as Node3D
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var err: Error = doc.append_from_buffer(FileAccess.get_file_as_bytes(MODEL_PATH),
+			MODEL_PATH.get_base_dir(), state)
+	assert(err == OK, "boss_core: cannot load %s" % MODEL_PATH)
+	return doc.generate_scene(state) as Node3D
+
+
+func _part(part_name: String) -> Node3D:
+	var found := _glb.find_child(part_name, true, false) as Node3D
+	assert(found != null, "core.glb has no part named %s" % part_name)
+	return found
+
+
+## Where a glb part's origin lands in the Body's frame.
+func _body_pos(part: Node3D) -> Vector3:
+	return _model.transform * part.position
+
+
+func _build_petals() -> void:
 	for i: int in PETAL_COUNT:
-		var yaw: float = deg_to_rad(45.0 + 90.0 * float(i))
+		var part := _part("petal_%d" % i) as Node3D
+		var at: Vector3 = _body_pos(part)
 		var pivot := Node3D.new()
 		pivot.name = "Petal%d" % i
 		# local +Z points out from the core, so the petal can fall outward
-		pivot.position = Vector3(sin(yaw), 0.0, cos(yaw)) * (radius + 0.25) + Vector3.UP * center_y
-		pivot.rotation.y = yaw
-		var slab := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(4.2, radius * 1.7, 0.5)
-		slab.mesh = box
-		slab.material_override = petal_mat
-		pivot.add_child(slab)
+		pivot.position = at
+		pivot.rotation.y = atan2(at.x, at.z)
 		_body.add_child(pivot)
+		part.reparent(pivot, true)
 		_petals.append(pivot)
 		_petal_rest.append(pivot.transform)
 
 
 func _build_valves() -> void:
-	var ring: float = Tune.data.boss_core_valve_ring_radius_m
-	var base_mat := _dark_material(Color(0.12, 0.1, 0.11))
 	for i: int in VALVE_COUNT:
-		var angle: float = deg_to_rad(30.0 + 120.0 * float(i))
+		var part := _part("valve_%d" % i) as Node3D
+		var broken := _part("valve_%d_broken" % i) as Node3D
 		var valve := Node3D.new()
 		valve.name = "Valve%d" % i
-		valve.position = Vector3(cos(angle) * ring, Tune.data.boss_core_valve_y_m
-				+ Tune.data.boss_core_valve_step_m * float(i), sin(angle) * ring)
+		valve.position = _body_pos(part)
 		_body.add_child(valve)
 		var health := PartDamageable.new()
 		health.name = "Health"
 		health.max_health = Tune.data.boss_valve_hp
 		valve.add_child(health)
 		health.died.connect(_on_valve_died.bind(i))
-		var stem := MeshInstance3D.new()
-		var stem_mesh := CylinderMesh.new()
-		stem_mesh.top_radius = 0.5
-		stem_mesh.bottom_radius = 0.65
-		stem_mesh.height = 0.9
-		stem.mesh = stem_mesh
-		stem.material_override = base_mat
-		stem.position.y = -0.45
-		valve.add_child(stem)
-		var vent := MeshInstance3D.new()
-		vent.name = "Vent"
-		var vent_mesh := SphereMesh.new()
-		vent_mesh.radius = 0.5
-		vent_mesh.height = 1.0
-		vent.mesh = vent_mesh
-		vent.material_override = _amber_mat
-		valve.add_child(vent)
+		part.reparent(valve, true)
+		part.name = "Vent"
+		broken.reparent(valve, true)
+		broken.name = "VentBroken"
+		broken.visible = false
 		var box: Node3D = _make_hitbox(&"valve_%d" % i, health, SphereShape3D.new(), 0.6)
+		box.position.y = VALVE_HITBOX_LIFT_M # on the amber discharge funnel
 		valve.add_child(box)
 		_valves.append(valve)
 		_valve_health.append(health)
 		_valve_boxes.append(box)
 
 
-func _build_iris(radius: float, center_y: float) -> void:
+func _build_iris() -> void:
+	var part := _part("iris")
+	_lid_up = _part("iris_lid_up")
+	_lid_down = _part("iris_lid_down")
 	_iris = Node3D.new()
 	_iris.name = "Iris"
-	_iris.position = Vector3(0.0, center_y, radius - 0.05)
+	_iris.position = _body_pos(part)
 	_body.add_child(_iris)
 	_iris_health = PartDamageable.new()
 	_iris_health.name = "Health"
@@ -581,30 +592,6 @@ func _build_iris(radius: float, center_y: float) -> void:
 	_iris_health.locked = true
 	_iris.add_child(_iris_health)
 	_iris_health.died.connect(_on_iris_died)
-	var disc := MeshInstance3D.new()
-	disc.name = "Disc"
-	var disc_mesh := CylinderMesh.new()
-	disc_mesh.top_radius = 1.3
-	disc_mesh.bottom_radius = 1.3
-	disc_mesh.height = 0.2
-	disc.mesh = disc_mesh
-	disc.rotation_degrees.x = 90.0
-	disc.material_override = _amber_mat
-	_iris.add_child(disc)
-	var lid_mat := _dark_material(Color(0.1, 0.09, 0.1))
-	for side: int in 2:
-		var lid := MeshInstance3D.new()
-		lid.name = "LidL" if side == 0 else "LidR"
-		var lid_mesh := BoxMesh.new()
-		lid_mesh.size = Vector3(1.5, 3.0, 0.3)
-		lid.mesh = lid_mesh
-		lid.material_override = lid_mat
-		lid.position = Vector3(-0.7 if side == 0 else 0.7, 0.0, 0.2)
-		_iris.add_child(lid)
-		if side == 0:
-			_lid_l = lid
-		else:
-			_lid_r = lid
 	var cylinder := CylinderShape3D.new()
 	_iris_box = _make_hitbox(&"iris", _iris_health, cylinder, 1.3)
 	cylinder.height = 0.3
@@ -666,11 +653,3 @@ func _make_player(node_name: String, stream: AudioStream) -> AudioStreamPlayer3D
 	player.max_distance = 80.0
 	_body.add_child(player)
 	return player
-
-
-func _dark_material(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.metallic = 0.4
-	mat.roughness = 0.7
-	return mat
