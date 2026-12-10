@@ -53,9 +53,13 @@ func update(delta: float) -> void:
 	var stick: Vector2 = shape_stick(raw, tune.look_stick_deadzone_inner, tune.look_stick_deadzone_outer,
 			tune.look_stick_curve, tune.look_stick_exponent)
 	var turn: Vector2 = stick * tune.player_stick_look_speed_deg * delta
+	if tune.look_invert_y:
+		turn.y = -turn.y
 	if not using_gamepad:
 		_assist.clear()
 	else:
+		var gun: Node = _camera.get_node_or_null(^"MultiF")
+		_assist.weapon_mode = gun.call(&"current_mode") if gun != null else &""
 		_assist.scan(_camera, _player)
 		turn *= _assist.look_scale()
 		# only while the player is steering: the aim never moves on its own
