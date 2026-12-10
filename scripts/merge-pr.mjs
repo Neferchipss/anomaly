@@ -295,9 +295,17 @@ function single(PR, VERDICT) {
   }
 
   // waits until the required checks on the current head are done; exits 2 on a failure
-  async function waitForChecks() {
+  // is the PR branch missing commits that are on main? (GitHub compare API; strict mode is off, so it can be)
+  let curBranch = '';
+  function behindMain() {
+    try { return Number(gh('api', `repos/{owner}/{repo}/compare/main...${encodeURIComponent(curBranch)}`, '--jq', '.behind_by')) > 0; } catch { return false; }
+  }
+
+  async function waitForChecks(retryBehind = false) {
     for (let i = 0; i < 90; i++) {
       const c = checks();
+      // failed on a branch that is behind main: the failure may be main's (e.g. a red main since fixed). Sync once and wait for the new run (#822)
+      if (c.state === 'failed' && retryBehind && behindMain()) return null;
       if (c.state === 'failed') decide(`checks failed: ${c.bad}`, 2);
       if (c.state === 'green') return c.head;
       await sleep(10_000);
@@ -309,6 +317,7 @@ function single(PR, VERDICT) {
     const pr = JSON.parse(gh('pr', 'view', String(PR), '--json', 'headRefName,state,title'));
     if (pr.state !== 'OPEN') decide(`not open (${pr.state})`, 1);
     const branch = pr.headRefName;
+    curBranch = branch;
     if (!SYNC_ONLY) { const red = mainIsRed(); if (red) decide(`blocked: main is red since ${red}; fix main first (PROTOCOL → Broken main)`, 3); }
     if (!existsSync(WT)) sh('git', ['-C', mainRepo, 'worktree', 'add', '--detach', WT, 'origin/main']);
     let full = false;
@@ -320,7 +329,8 @@ function single(PR, VERDICT) {
         const c = checks();
         decide(c.state === 'green' ? `merge now (checks green on ${c.head.slice(0, 7)})` : c.state === 'pending' ? 'merge after checks finish (pending)' : `blocked: checks failed (${c.bad})`, 0);
       }
-      const head = await waitForChecks();
+      const head = await waitForChecks(!full);
+      if (head === null) { log('checks failed on a branch behind main: syncing with main and waiting for a fresh run'); full = true; continue; }
       gh('pr', 'comment', String(PR), '--body', `<!-- swarm:review verdict=pass sha=${head} -->\n${VERDICT}\n\n${SIG}`);
       // run from the detached merge worktree, so gh never tries to switch a local checkout off the deleted branch
       // --match-head-commit: never merge a commit other than the one the marker names
