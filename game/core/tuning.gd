@@ -296,12 +296,16 @@ extends Resource
 @export_range(4.0, 20.0, 0.5) var brute_hold_min_m: float = 8.0
 @export_range(8.0, 40.0, 0.5) var brute_hold_max_m: float = 20.0
 @export_range(0.3, 3.0, 0.05) var brute_gatling_spinup_s: float = 1.0
-@export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 1.6
-@export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 70.0
+@export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 2.0
+@export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 40.0
+@export_range(5.0, 120.0, 1.0) var brute_gatling_track_deg_s: float = 30.0
+## Reaction of the sweep centre: it closes this fraction of its error to the player per second
+## (lower = a strafing player outruns the stream).
+@export_range(0.2, 10.0, 0.1) var brute_gatling_track_gain: float = 1.0
 @export_range(0.02, 0.3, 0.01) var brute_gatling_tick_s: float = 0.07
 @export_range(1.0, 40.0, 0.5) var brute_gatling_damage: float = 4.0
 ## Half-width of one tracer's hit cone, in degrees.
-@export_range(0.5, 10.0, 0.1) var brute_gatling_hit_cone_deg: float = 2.5
+@export_range(0.5, 10.0, 0.1) var brute_gatling_hit_cone_deg: float = 4.0
 @export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
