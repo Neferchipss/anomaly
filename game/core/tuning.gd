@@ -982,3 +982,25 @@ extends Resource
 @export_range(-40.0, 0.0, 0.5) var player_footstep_land_soft_db: float = -22.0
 ## Landing level (dB) at the full fall speed.
 @export_range(-40.0, 6.0, 0.5) var player_footstep_land_hard_db: float = -6.0
+
+@export_group("Fun layer", "fun_")
+## Hits a marked prop (crate, drum, lamp, jar, junk) takes to break. Any blast breaks it at once.
+@export_range(1, 10, 1) var fun_marked_hits: int = 1
+## Hits an arena cover crate takes to break. One blast breaks it.
+@export_range(1, 10, 1) var fun_cover_hits: int = 2
+## A blast breaks a prop whose origin is within the blast radius plus this much.
+@export_range(0.0, 3.0, 0.1) var fun_blast_reach_m: float = 0.6
+## A crate or jar drops small health instead of ammo while the player has less than this.
+@export_range(1.0, 200.0, 1.0) var fun_drop_health_below_hp: float = 50.0
+## A drop is collected from this far (its pickup area is widened to it), so nobody sweeps for loot.
+@export_range(0.5, 10.0, 0.5) var fun_drop_collect_m: float = 3.0
+## Most ammo drops cover crates give per arena.
+@export_range(0, 10, 1) var fun_arena_cover_drop_cap: int = 2
+## Radius (m) of the fire (drum) or ink (lamp) burst. It hurts enemies only.
+@export_range(0.5, 10.0, 0.1) var fun_burst_radius_m: float = 3.5
+## Damage the burst deals to each enemy in its radius.
+@export_range(0.0, 500.0, 1.0) var fun_burst_damage: float = 60.0
+## Debris pieces thrown per break (planks, bone chips, ink flecks).
+@export_range(0, 40, 1) var fun_debris_count: int = 12
+## Seconds debris and burst puffs last.
+@export_range(0.2, 5.0, 0.1) var fun_debris_life_s: float = 1.4

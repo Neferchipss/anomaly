@@ -69,3 +69,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Furnace Exhaust Vent (L5 steam hazard) | [furnace-vent](furnace-vent.md) | Gamedeveloper telegraphing, ULTRAKILL, DOOM Eternal hazards | #447 |
 | Skill tree sounds (buy clunk, refund ratchet, point-earned chime, deny knock) | [skill-tree-audio](skill-tree-audio.md) | Hades Mirror, Borderlands 2, Dead Cells forge, Sekiro | #525 (`SkillSfx`) |
 | Skill tree screen (columns, fork pairs, locked reasons) | [skill-tree-screen](skill-tree-screen.md) | Hades Mirror, Ultrakill shop, Sekiro | #527 |
+| Smash feel (instant break, debris, need-based drops, 3 m collect) | [smash-feel](smash-feel.md) | Half-Life 2 crates, Borderlands loot pops, DOOM Eternal barrels (from memory) | #628 |
