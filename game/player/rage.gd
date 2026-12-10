@@ -23,11 +23,14 @@ var has_passed_floor: bool = false
 var gain_blocked: bool = false
 
 var _time_since_gain: float = 0.0
+## Weakpoint kills during the current activation (Embers).
+var _weak_kills: int = 0
 
 
 func _ready() -> void:
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.player_died.connect(_on_player_died)
+	Events.enemy_killed.connect(_on_enemy_killed)
 
 
 func _physics_process(delta: float) -> void:
@@ -42,6 +45,7 @@ func try_activate() -> bool:
 	if is_active or meter < Tune.data.rage_max - TIME_EPSILON:
 		return false
 	is_active = true
+	_weak_kills = 0
 	active_time_left = Tune.data.rage_duration_s
 	Events.rage_activated.emit()
 	return true
@@ -49,7 +53,8 @@ func try_activate() -> bool:
 
 ## Awards Rage for a successful parry.
 func register_parry() -> void:
-	_add_gain(Tune.data.rage_gain_parry)
+	_add_gain(Tune.data.skill_riposte_parry_gain if Skills.owns(&"riposte") \
+			else Tune.data.rage_gain_parry)
 
 
 ## Called by the parry and the Burst right after they stagger `target`, so Cold Read can tell their
@@ -90,8 +95,10 @@ func step(delta: float) -> void:
 		return
 	var prev_time: float = _time_since_gain
 	_time_since_gain += delta
-	if _time_since_gain > tune.rage_drain_delay_s + TIME_EPSILON:
-		var drain_dt: float = _time_since_gain - maxf(prev_time, tune.rage_drain_delay_s)
+	var delay_s: float = tune.skill_slow_burn_drain_delay_s if Skills.owns(&"slow_burn") \
+			else tune.rage_drain_delay_s
+	if _time_since_gain > delay_s + TIME_EPSILON:
+		var drain_dt: float = _time_since_gain - maxf(prev_time, delay_s)
 		_set_meter(maxf(floor_value, meter - tune.rage_drain_per_s * drain_dt))
 
 
@@ -120,11 +127,22 @@ func _end_rage() -> void:
 	active_time_left = 0.0
 	has_passed_floor = false
 	_time_since_gain = 0.0
-	_set_meter(0.0)
+	# Embers (D-005) pays only now that the spike is over (D-002: no gain while active)
+	var restart: float = 0.0
+	if _weak_kills >= Tune.data.skill_embers_kills and Skills.owns(&"embers"):
+		restart = Tune.data.skill_embers_restart
+	_weak_kills = 0
+	_set_meter(restart)
 	Events.rage_ended.emit()
 
 
+func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
+	if is_active and by_weakpoint:
+		_weak_kills += 1
+
+
 func _on_player_died() -> void:
+	_weak_kills = 0
 	if is_active:
 		_end_rage()
 
