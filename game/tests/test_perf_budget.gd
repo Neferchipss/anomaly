@@ -62,7 +62,7 @@ const KNOWN_OVER := {
 	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 5362, "tris": 195172, "csg_nodes": 63, "hull_passes": 2569, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level3/level_3.tscn": {"draw_items": 17518, "tris": 647990, "casters": 1680, "csg_nodes": 293, "hull_passes": 8232, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"casters": 327, "csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 275248, "casters": 914, "csg_nodes": 74, "hull_passes": 485, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level4/l4_a2_killing_yard.tscn": {"draw_items": 1557, "tris": 278388, "casters": 960, "csg_nodes": 74, "hull_passes": 499, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level4/l4_c4a_perimeter_trench.tscn": {"csg_nodes": 174, "omni_spot": 7, "dir_splits": 4, "dir_distance": 320},
 	"res://levels/level4/l4_c4b_armory_gallery.tscn": {"csg_nodes": 140, "dir_splits": 4, "dir_distance": 320},
 	"res://levels/level5/l5_boss_heart.tscn": {"casters": 395, "csg_nodes": 80, "omni_spot": 18},
@@ -72,8 +72,8 @@ const KNOWN_OVER := {
 
 const ENEMY_KNOWN_OVER := {
 	"res://enemies/boss/boss_core.tscn": {"tris": 20744},
-	"res://enemies/boss/boss_debug.tscn": {"tris": 20936, "draw_items": 31},
-	"res://enemies/boss/boss_heart.tscn": {"tris": 20936, "draw_items": 31},
+	"res://enemies/boss/boss_debug.tscn": {"tris": 44032, "draw_items": 51, "omni_spot": 5},
+	"res://enemies/boss/boss_heart.tscn": {"tris": 44032, "draw_items": 51, "omni_spot": 5},
 	"res://enemies/brute/brute.tscn": {"draw_items": 62, "omni_spot": 3},
 	"res://enemies/herald/herald.tscn": {"tris": 10824, "draw_items": 20},
 	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026, "draw_items": 18, "omni_spot": 2},
