@@ -21,7 +21,7 @@ const LEVEL_CATALOG: Array[Dictionary] = [
 	{"name": "Outpost 1", "path": "res://levels/level2/level_2.tscn"},
 	{"name": "The Street", "path": LEVEL_3_SCENE},
 	{"name": "Outpost 2", "path": ""},
-	{"name": "Inside the Factory", "path": ""},
+	{"name": "Inside the Factory", "path": "res://levels/level5/level_5.tscn"},
 ]
 
 ## Design resolution matching hud.gd (project has no stretch mode).
