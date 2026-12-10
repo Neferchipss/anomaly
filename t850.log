@@ -1,0 +1,2306 @@
+Godot Engine v4.6.2.stable.official.71f334935 - https://godotengine.org
+
+PASS balance/test_balance_targets.gd::test_brute_body_ttk_pistol
+WARN KNOWN GAP brute_weakpoint_path_pistol: computed 3.00 s, target 4.5-8 s (about 6 s) (drum 400 + tank 300 weakpoint damage at 75 per pistol weakpoint hit = 10 shots at 3/s) -> Brute weakpoint path (pistol, drum + tank) is 3.00 s, target 4.5-8 s (about 6 s)
+PASS balance/test_balance_targets.gd::test_brute_weakpoint_path_pistol
+WARN KNOWN GAP claw_body_ttk_rifle: computed 0.40 s, target 1.0-2.0 s (about 1.5 s) (60 HP / 12 dmg = 5 rounds at 10/s) -> Jackal Claw body TTK (assault rifle) is 0.40 s, target 1.0-2.0 s (about 1.5 s)
+PASS balance/test_balance_targets.gd::test_claw_body_ttk_rifle
+PASS balance/test_balance_targets.gd::test_claw_weakpoint_ttk_rifle
+BALANCE computed vs target:
+  claw WP TTK rifle      0.10 s   (<= 0.6)
+  claw body TTK rifle    0.40 s   (1.0-2.0)
+  brute WP path pistol   3.00 s   (4.5-8)
+  brute body TTK pistol  16.00 s   (>= 15)
+  rage full bar          1000 dmg  (about 1000)
+  WP advantage L1A1W1    75%     (>= 35)
+  KNOWN_GAPS claw_body_ttk_rifle: computed 0.40 s, target 1.0-2.0 s (about 1.5 s)
+  KNOWN_GAPS brute_weakpoint_path_pistol: computed 3.00 s, target 4.5-8 s (about 6 s)
+PASS balance/test_balance_targets.gd::test_known_gaps_are_printed_table
+PASS balance/test_balance_targets.gd::test_rage_full_bar_weakpoint_damage
+PASS balance/test_balance_targets.gd::test_skill_node_guard
+PASS balance/test_balance_targets.gd::test_weakpoint_advantage_reference_arena
+PASS test_ammo_drops.gd::test_body_kills_drop_nothing
+PASS test_ammo_drops.gd::test_both_full_drops_nothing
+PASS test_ammo_drops.gd::test_drop_refills_the_gun_and_goes_on_death
+PASS test_ammo_drops.gd::test_locked_volley_never_gets_drops
+PASS test_ammo_drops.gd::test_only_the_fuller_gun_missing_ammo_still_drops
+PASS test_ammo_drops.gd::test_pistol_weakpoint_kill_drops_rifle_when_rifle_is_emptier
+PASS test_ammo_drops.gd::test_pistol_weakpoint_kill_drops_shells_when_volley_is_emptier
+PASS test_ammo_drops.gd::test_rifle_and_volley_weakpoint_kills_drop_nothing
+PASS test_ammo_drops.gd::test_tie_goes_to_the_rifle
+PASS test_arena.gd::test_demo_standin_capsules_walk_toward_player_and_die_from_damage
+PASS test_arena.gd::test_enemy_agnostic_damageable_child_and_idempotent_deaths
+PASS test_arena.gd::test_trigger_entry_locks_doors_saves_checkpoint_and_starts_wave_1
+PASS test_arena.gd::test_wave_advance_at_20_percent_and_arena_cleared_once_and_doors_unlock
+PASS test_arena_props.gd::test_blast_shutter_blocks_player_and_grapple_until_arena_cleared_then_opens
+PASS test_arena_props.gd::test_blast_shutter_wired_into_arena_opens_once_without_double_hiss
+PASS test_arena_props.gd::test_spawn_chute_await_returns_spawned_node3d
+PASS test_arena_props.gd::test_spawn_chute_spawns_exactly_one_enemy_after_tell_and_not_before
+PASS test_arena_props.gd::test_tuning_values_and_sfx_streams
+PASS test_arena_restart.gd::test_cleared_arena_is_not_reset_on_player_respawned
+PASS test_arena_restart.gd::test_idle_arena_ignores_respawn_and_multiple_retries_restore_pickups
+PASS test_arena_restart.gd::test_respawn_during_running_arena_resets_waves_enemies_projectiles_doors_and_pickups
+PASS test_bad_ideas_looks.gd::test_can_use_only_on_finished_levels
+PASS test_bad_ideas_looks.gd::test_contraband_reported_through_the_bus
+PASS test_bad_ideas_looks.gd::test_effects_toggle_their_nodes_and_follow_the_level
+PASS test_bad_ideas_looks.gd::test_locked_until_contraband_in_order
+PASS test_bad_ideas_looks.gd::test_pinata_bursts_and_adds_no_pickups
+PASS test_bad_ideas_looks.gd::test_red_ink_respects_the_gore_toggle
+PASS test_bad_ideas_looks.gd::test_state_survives_save_and_load
+PASS test_boot.gd::test_boot_scene_has_camera_and_light
+PASS test_boot.gd::test_boot_scene_processes_frame
+PASS test_boot.gd::test_project_settings
+PASS test_boot.gd::test_web_export_preset_has_thread_support_off
+PASS test_boss_arm.gd::test_attack_started_signal_and_busy
+PASS test_boss_arm.gd::test_controller_api
+PASS test_boss_arm.gd::test_jab_unparried_hits
+PASS test_boss_arm.gd::test_joint_death_emits_destroyed_once_and_arm_goes_still
+PASS test_boss_arm.gd::test_only_jab_is_parryable
+PASS test_boss_arm.gd::test_parry_exposes_joint_for_3s_at_x1_5
+PASS test_boss_arm.gd::test_slam_hits_inside_circle_only
+PASS test_boss_arm.gd::test_sweep_hits_on_floor_and_jump_clears
+PASS test_boss_arm.gd::test_tell_times
+PASS test_boss_audio.gd::test_arm_signals_play_slam_sweep_jab_and_tear
+PASS test_boss_audio.gd::test_boss_events_play_horn_crash_and_end_silence
+PASS test_boss_audio.gd::test_cable_signals_play_groan_lash_and_cut
+PASS test_boss_audio.gd::test_chime_family_is_unmistakable_and_exclusive
+PASS test_boss_audio.gd::test_core_signals_play_plasma_breath_petals_and_iris
+[BOSS-AUDIO] slam_windup   1.25 s, peak 0.90, rms 0.279, chime 0.00
+[BOSS-AUDIO] slam_impact   1.70 s, peak 0.95, rms 0.342, chime 0.00
+[BOSS-AUDIO] sweep_horn    1.10 s, peak 0.92, rms 0.355, chime 0.00
+[BOSS-AUDIO] jab_chime     0.55 s, peak 0.90, rms 0.172, chime 0.96
+[BOSS-AUDIO] arm_tear      1.60 s, peak 0.90, rms 0.245, chime 0.00
+[BOSS-AUDIO] petals_drop   1.70 s, peak 0.90, rms 0.211, chime 0.00
+[BOSS-AUDIO] geyser_crack  1.20 s, peak 0.90, rms 0.164, chime 0.00
+[BOSS-AUDIO] plasma_chime  1.00 s, peak 0.90, rms 0.190, chime 0.98
+[BOSS-AUDIO] flame_roar    2.30 s, peak 0.92, rms 0.428, chime 0.01
+[BOSS-AUDIO] cable_groan   1.60 s, peak 0.88, rms 0.197, chime 0.00
+[BOSS-AUDIO] lash_chime    0.50 s, peak 0.90, rms 0.182, chime 0.96
+[BOSS-AUDIO] lash_crack    0.60 s, peak 0.95, rms 0.120, chime 0.00
+[BOSS-AUDIO] cable_cut     1.20 s, peak 0.92, rms 0.234, chime 0.00
+[BOSS-AUDIO] iris_open     2.10 s, peak 0.95, rms 0.362, chime 0.00
+[BOSS-AUDIO] core_crash    2.90 s, peak 0.95, rms 0.339, chime 0.00
+[BOSS-AUDIO] phase_horn    2.70 s, peak 0.92, rms 0.266, chime 0.00
+[BOSS-AUDIO] end_silence   0.90 s, peak 0.55, rms 0.141, chime 0.00
+PASS test_boss_audio.gd::test_every_required_cue_exists_and_is_a_clean_mono_one_shot
+PASS test_boss_audio.gd::test_geyser_plays_at_its_floor_point
+PASS test_boss_audio.gd::test_no_chime_on_any_non_parryable_tell
+PASS test_boss_audio.gd::test_only_parryable_attack_kinds_map_to_a_chime
+PASS test_boss_audio.gd::test_sounds_use_the_sfx_bus_and_stay_within_the_voice_cap
+PASS test_boss_controller.gd::test_checkpoint_resume_lands_in_the_right_phase
+PASS test_boss_controller.gd::test_only_one_arm_attacks_at_a_time_in_phase_1
+PASS test_boss_controller.gd::test_phase_order_events_and_values
+PASS test_boss_controller.gd::test_stage_is_told_each_phase
+PASS test_boss_controller.gd::test_start_phase_debug_jump
+PASS test_boss_controller.gd::test_window_lasts_four_seconds
+PASS test_boss_core.gd::test_breath_hits_in_cone_and_not_behind_blocker
+PASS test_boss_core.gd::test_controller_api_reset_retire_and_enable
+PASS test_boss_core.gd::test_each_valve_emits_destroyed_once
+PASS test_boss_core.gd::test_iris_closes_again_after_its_time
+PASS test_boss_core.gd::test_iris_invulnerable_until_open_then_dies_to_rage_shot
+PASS test_boss_core.gd::test_parried_bolt_damages_nearest_valve
+PASS test_boss_core.gd::test_petals_fall_to_the_floor_ring_and_lie_still
+PASS test_boss_core.gd::test_valves_sit_9_to_11_m_up_and_hang_height_lifts_the_core
+PASS test_boss_core_model.gd::test_core_uses_the_glb_parts_not_primitives
+PASS test_boss_core_model.gd::test_glb_loads_headless_with_every_named_part
+PASS test_boss_core_model.gd::test_petals_hide_one_by_one_and_the_iris_lids_open
+PASS test_boss_core_model.gd::test_valves_swap_to_broken_and_back
+PASS test_boss_feel.gd::test_crimson_rises_each_phase_and_dies_with_the_boss
+PASS test_boss_feel.gd::test_ribs_move_in_a_live_boss_and_collision_nodes_stay_put
+PASS test_boss_feel.gd::test_shake_toggle_disables_shake_and_distance_scales_it
+PASS test_boss_feel.gd::test_slow_motion_eases_in_and_restores_time_scale_after_one_second
+PASS test_boss_pips.gd::test_whole_fight_4_3_4
+PASS test_bot_runner.gd::test_telemetry_records_waves_damage_weakpoints_deaths_ammo_and_rage_from_events
+[bot_runner] RESULT_JSON_PATH=C:/Users/Taha/AppData/Roaming/Godot/app_userdata/Anomaly/telemetry/test_10s_arena_demo.json
+[bot_runner] summary run=test_10s_arena_demo cleared=false duration=10.00s dmg=520/0 acc=62.9% wp=0.0% kills=6 deaths=0 rage=0.0
+PASS test_bot_runner.gd::test_ten_second_bot_run_on_test_arena_produces_complete_telemetry
+PASS test_breakable.gd::test_a_blast_breaks_marked_and_cover_props_in_range_only
+PASS test_breakable.gd::test_broken_prop_goes_solid_free_and_hidden_when_no_art
+PASS test_breakable.gd::test_cover_crate_takes_two_hits_not_one_per_frame
+PASS test_breakable.gd::test_cover_crates_drop_ammo_only_two_per_arena
+PASS test_breakable.gd::test_crate_drops_a_pickup_collected_from_3_m
+PASS test_breakable.gd::test_drop_choice_rules
+PASS test_breakable.gd::test_drum_burst_hurts_enemies_only
+PASS test_breakable.gd::test_low_health_crate_drops_health_and_junk_drops_nothing
+PASS test_breakable.gd::test_marked_prop_breaks_in_one_hit
+PASS test_breakable.gd::test_marked_props_join_the_marked_prop_group
+PASS test_breakable.gd::test_marked_props_report_to_the_ledger_once
+PASS test_brute.gd::test_drum_break_mid_sweep_stops_fire
+PASS test_brute.gd::test_drum_breaks_at_400_and_gatling_never_fires_again
+PASS test_brute.gd::test_gatling_respects_ranged_token
+PASS test_brute.gd::test_hp_from_tuning
+PASS test_brute.gd::test_spinup_precedes_every_sweep
+PASS test_brute_audio.gd::test_drum_break_plays_the_shatter_and_ends_the_fire
+PASS test_brute_audio.gd::test_fire_loop_follows_the_sweep_with_a_wind_down
+PASS test_brute_audio.gd::test_presence_is_placeable_from_30_m
+PASS test_brute_audio.gd::test_presence_loop_is_distinct_from_claw_and_pouncer_loops
+PASS test_brute_audio.gd::test_presence_starts_on_spawn_and_stops_on_death
+[BRUTE-AUDIO] presence: 2.00 s, peak 0.850 (-1.4 dBFS), rms 0.362, zcr 138 Hz
+[BRUTE-AUDIO] fire: 1.00 s, peak 0.920 (-0.7 dBFS), rms 0.467, zcr 445 Hz
+[BRUTE-AUDIO] winddown: 1.30 s, peak 0.930 (-0.6 dBFS), rms 0.293, zcr 1709 Hz
+[BRUTE-AUDIO] shatter: 1.80 s, peak 0.940 (-0.5 dBFS), rms 0.214, zcr 1231 Hz
+[BRUTE-AUDIO] stomp_tell: 0.80 s, peak 0.900 (-0.9 dBFS), rms 0.463, zcr 851 Hz
+[BRUTE-AUDIO] stomp_land: 0.90 s, peak 0.940 (-0.5 dBFS), rms 0.299, zcr 232 Hz
+[BRUTE-AUDIO] charge_windup: 0.60 s, peak 0.900 (-0.9 dBFS), rms 0.410, zcr 740 Hz
+[BRUTE-AUDIO] charge_run: 1.00 s, peak 0.920 (-0.7 dBFS), rms 0.421, zcr 905 Hz
+[BRUTE-AUDIO] wall_hit: 1.50 s, peak 0.940 (-0.5 dBFS), rms 0.211, zcr 730 Hz
+[BRUTE-AUDIO] tank_blast: 2.00 s, peak 0.940 (-0.5 dBFS), rms 0.350, zcr 855 Hz
+PASS test_brute_audio.gd::test_sounds_are_mono_unclipped_and_loops_are_seamless
+PASS test_brute_audio.gd::test_stomp_and_charge_helpers_play_their_first_cue
+PASS test_brute_audio.gd::test_wind_down_is_silent_for_a_brute_that_died_mid_sweep
+PASS test_brute_audio_moves.gd::test_charge_signals_wind_up_run_and_stop
+[BRUTE-MOVES] stomp_tell: 0.80 s, peak 0.900 (-0.9 dBFS), rms 0.463
+[BRUTE-MOVES] stomp_land: 0.90 s, peak 0.940 (-0.5 dBFS), rms 0.299
+[BRUTE-MOVES] charge_windup: 0.60 s, peak 0.900 (-0.9 dBFS), rms 0.410
+[BRUTE-MOVES] charge_run: 1.00 s, peak 0.920 (-0.7 dBFS), rms 0.421
+[BRUTE-MOVES] wall_hit: 1.50 s, peak 0.940 (-0.5 dBFS), rms 0.211
+[BRUTE-MOVES] tank_blast: 2.00 s, peak 0.940 (-0.5 dBFS), rms 0.350
+PASS test_brute_audio_moves.gd::test_new_sounds_report_length_and_peak
+PASS test_brute_audio_moves.gd::test_stomp_signals_play_tell_then_landing
+[BRUTE-MOVES] zcr late/early: tell 1.09, whine 7.89
+PASS test_brute_audio_moves.gd::test_stomp_tell_differs_from_the_gatling_whine
+PASS test_brute_audio_moves.gd::test_stomp_tell_is_audible_behind_the_player_at_8_m
+PASS test_brute_audio_moves.gd::test_tank_detonation_plays_the_blast_and_a_dead_brute_is_silent
+PASS test_brute_audio_moves.gd::test_wall_hit_only_when_the_charge_hits_a_wall
+PASS test_brute_part2.gd::test_backhand_is_parryable_and_stomp_is_not
+PASS test_brute_part2.gd::test_charge_into_wall_stuns_for_2s
+PASS test_brute_part2.gd::test_charge_that_misses_ends_after_about_15m
+PASS test_brute_part2.gd::test_gatling_is_blocked_by_cover
+PASS test_brute_part2.gd::test_no_charge_before_drum_breaks
+PASS test_brute_part2.gd::test_rear_tank_detonates_at_300
+PASS test_claw_weakpoint_gun.gd::test_jackal_claw_extends_enemy_base_and_uses_damage_contract
+PASS test_claw_weakpoint_gun.gd::test_multi_f_body_shot_hits_body_not_weakpoint
+PASS test_claw_weakpoint_gun.gd::test_multi_f_hits_pouncer_body_and_volatile_bottle
+PASS test_claw_weakpoint_gun.gd::test_multi_f_mask_shot_hits_weakpoint_and_kills_once
+PASS test_claw_weakpoint_gun.gd::test_multi_f_reaches_weakpoint_inside_enemy_base_capsule
+PASS test_claw_weakpoint_gun.gd::test_staggered_claw_multi_f_mask_shot_uses_stagger_multiplier
+PASS test_clip_rig.gd::test_clip_rig_scene_loads
+PASS test_clip_rig.gd::test_resolve_clip_config_shapes
+PASS test_combat_audio.gd::test_exit_tree_disconnects_signals_and_test_scene_runs_cleanly
+PASS test_combat_audio.gd::test_named_buses_exist_and_players_route_to_sfx
+PASS test_combat_audio.gd::test_parry_succeeded_triggers_clang
+PASS test_combat_audio.gd::test_parryable_attack_chimes_once_per_arm_cycle_melee_and_projectile
+PASS test_combat_audio.gd::test_rapid_volley_pellets_coalesce_without_stacking
+PASS test_combat_audio.gd::test_synthesised_streams_are_valid_unclipped_and_distinct
+PASS test_combat_audio.gd::test_weakpoint_hit_sound_distinct_from_body_and_ignores_zero_damage
+PASS test_combat_music.gd::test_all_crossfades_are_smooth_and_at_most_one_second
+PASS test_combat_music.gd::test_mismatched_arena_clear_ignored_and_exit_tree_disconnects
+PASS test_combat_music.gd::test_proof_scene_loads_cleanly
+PASS test_combat_music.gd::test_rage_during_early_wave_and_outside_combat
+PASS test_combat_music.gd::test_restarted_arena_begins_at_wave_one_again
+PASS test_combat_music.gd::test_signal_sequence_activates_expected_layers_per_wave_rage_and_clear
+PASS test_combat_music.gd::test_starts_in_ambience_with_named_bus_and_recipe
+PASS test_comet_hawk.gd::test_comet_blast_landing_works_and_other_causes_do_not
+PASS test_comet_hawk.gd::test_comet_cooldown
+PASS test_comet_hawk.gd::test_comet_grapple_landing_knocks_down_fodder_in_range_only
+PASS test_comet_hawk.gd::test_comet_not_owned_changes_nothing
+PASS test_comet_hawk.gd::test_comet_plain_launch_ignored
+PASS test_comet_hawk.gd::test_comet_real_blast_jump_landing
+PASS test_comet_hawk.gd::test_hawk_rifle_has_no_spread_while_airborne_from_blast_or_grapple
+PASS test_comet_hawk.gd::test_hawk_rifle_still_spreads_on_ground_jump_and_unowned
+PASS test_comet_hawk.gd::test_hawk_volley_full_damage_to_9_5_m_only_airborne_from_grapple_or_blast
+PASS test_comic_gore.gd::test_enemy_killed_stamps_pooled_decals_with_max_limit_and_fade
+PASS test_comic_gore.gd::test_gibs_trigger_on_weakpoint_or_big_damage_and_respect_pool_and_physics
+PASS test_comic_gore.gd::test_gore_toggle_off_spawns_nothing_and_clears_active
+PASS test_comic_gore.gd::test_hit_landed_spawns_splat_burst_and_weakpoint_amber_tint
+PASS test_comic_shader.gd::test_comic_compositor_has_outline_and_grain_effects
+PASS test_comic_shader.gd::test_comic_shader_exposes_all_visible_parameters
+PASS test_comic_shader.gd::test_comic_test_scene_structure_outskirts_env_and_modes
+PASS test_controller_look.gd::test_deadzones
+PASS test_controller_look.gd::test_device_tracking
+PASS test_controller_look.gd::test_no_pull_once_collision_is_off
+PASS test_controller_look.gd::test_pull_bounded_by_cone
+PASS test_controller_look.gd::test_pull_toward_weakpoint_gamepad_only
+PASS test_controller_look.gd::test_response_curves
+PASS test_controller_look.gd::test_rumble_events
+PASS test_controller_look.gd::test_slowdown_only_over_a_target
+PASS test_controller_look.gd::test_vibration_follows_events_on_gamepad_only
+PASS test_controller_look.gd::test_wall_blocks_the_assist
+PASS test_core_plumbing.gd::test_events_autoload_declares_all_contract_signals
+PASS test_core_plumbing.gd::test_input_actions_exist_in_input_map
+PASS test_core_plumbing.gd::test_input_actions_have_kbm_and_gamepad_bindings
+PASS test_core_plumbing.gd::test_tune_autoload_and_starting_values
+PASS test_crosshair.gd::test_body_weakpoint_rage_and_kill_markers
+PASS test_crosshair.gd::test_mode_switches_update_silhouette_and_resting_gap
+PASS test_crosshair.gd::test_same_frame_priority_keeps_highest_tier
+PASS test_crosshair.gd::test_weapon_fired_bloom_kick_and_decay
+PASS test_crosshair.gd::test_zero_damage_wall_hits_ignored
+PASS test_damage.gd::test_body_hit
+PASS test_damage.gd::test_death_emits_enemy_killed_once
+[target_dummy] took 30.0 from Player, total 30.0
+[target_dummy] took 75.0 from Player, total 105.0
+PASS test_damage.gd::test_gun_hits_the_dummy_head_and_body
+PASS test_damage.gd::test_gun_reaches_a_weakpoint_inside_the_movement_body
+PASS test_damage.gd::test_overkill_does_not_go_negative
+PASS test_damage.gd::test_weakpoint_hit_is_multiplied_and_hit_stops
+PASS test_damage_numbers.gd::test_behind_camera_hit_is_hidden
+PASS test_damage_numbers.gd::test_hits_outside_merge_window_spawn_new_number_and_fade_out
+PASS test_damage_numbers.gd::test_hud_shows_damage_numbers
+PASS test_damage_numbers.gd::test_merge_re_pops_and_escalates_to_weakpoint
+PASS test_damage_numbers.gd::test_proof_scene_loads_and_processes_frame
+PASS test_damage_numbers.gd::test_rapid_hits_on_same_target_merge_into_sum
+PASS test_damage_numbers.gd::test_tuning_enabled_toggle_and_scale
+PASS test_damage_numbers.gd::test_weakpoint_and_rage_styles_escalate
+PASS test_damage_numbers.gd::test_zero_damage_wall_hit_shows_nothing
+PASS test_damage_numbers_resisted.gd::test_resisted_body_hit_is_grey_small_and_tagged
+PASS test_damage_numbers_resisted.gd::test_resisted_never_merges_with_normal_and_cable_removal_restores
+PASS test_damage_numbers_resisted.gd::test_toggle_off_spawns_nothing
+PASS test_damage_numbers_resisted.gd::test_weakpoint_and_full_scale_hits_are_not_resisted
+PASS test_deadeye_domino.gd::test_deadeye_not_owned_changes_nothing
+PASS test_deadeye_domino.gd::test_deadeye_streak_resets_on_miss_and_on_body_hit
+PASS test_deadeye_domino.gd::test_deadeye_three_weak_hits_load_a_shot_that_pierces_exactly_three
+PASS test_deadeye_domino.gd::test_domino_needs_a_weakpoint_kill_and_ownership
+PASS test_deadeye_domino.gd::test_domino_staggers_nearby_fodder_only
+PASS test_death_screen.gd::test_keyboard_gamepad_mouse_navigation_and_pause_guard
+PASS test_death_screen.gd::test_layout_scales_for_1280x720_and_2560x1440_without_overlap
+PASS test_death_screen.gd::test_main_menu_unpauses_keeps_mouse_visible_and_targets_main_menu_scene
+PASS test_death_screen.gd::test_player_died_opens_screen_pauses_tree_releases_mouse_and_focuses_restart
+PASS test_death_screen.gd::test_proof_scene_opens_death_screen_on_player_died
+PASS test_death_screen.gd::test_restart_emits_restart_requested_and_closes_on_player_respawned
+PASS test_death_screen.gd::test_restart_end_to_end_with_player_health_respawns_at_checkpoint
+PASS test_death_screen.gd::test_starts_hidden_in_death_screen_group_and_process_mode_always
+PASS test_enemy_audio_loops.gd::test_claw_and_pouncer_start_distinct_positional_loops
+PASS test_enemy_audio_loops.gd::test_eight_enemies_respect_tune_cap_diversity_and_death_handoff
+PASS test_enemy_audio_loops.gd::test_enemies_placed_in_a_level_share_one_capped_pool
+PASS test_enemy_audio_loops.gd::test_loops_stop_immediately_on_death_including_corkscrew
+PASS test_enemy_audio_loops.gd::test_proof_scene_loads_and_stages_eight_capped_enemies
+PASS test_enemy_base.gd::test_attack_token_blocks_offscreen_attackers
+PASS test_enemy_base.gd::test_attack_token_caps_melee_and_ranged
+PASS test_enemy_base.gd::test_attack_token_releases_on_stagger_and_death
+PASS test_enemy_base.gd::test_enemy_killed_emitted_once_and_clean_death_cleanup
+PASS test_enemy_base.gd::test_explosion_knockback_radial_and_falloff
+PASS test_enemy_base.gd::test_parry_tell_lifecycle_and_stagger_cancel
+PASS test_enemy_base.gd::test_proof_scene_loads_and_shows_all_four_states
+PASS test_enemy_base.gd::test_weakpoint_and_stagger_bonus_multiplier
+PASS test_enemy_flanking.gd::test_all_five_reach_melee_range_within_12_s
+PASS test_enemy_flanking.gd::test_line_of_claws_takes_spread_slots
+PASS test_enemy_flanking.gd::test_lone_claw_still_reaches_the_player
+PASS test_enemy_flanking.gd::test_reassignment_never_twice_inside_half_a_second
+ROSTER brute          body      idle       -> ok
+ROSTER brute          body      mid-attack -> ok
+ROSTER brute          weakpoint idle       -> ok
+ROSTER brute          weakpoint mid-attack -> ok
+ROSTER brute          satchel   idle       -> ok
+ROSTER brute          satchel   mid-attack -> ok
+ROSTER herald         body      idle       -> ok
+ROSTER herald         body      mid-attack -> ok
+ROSTER herald         weakpoint idle       -> ok
+ROSTER herald         weakpoint mid-attack -> ok
+ROSTER herald         satchel   idle       -> ok
+ROSTER herald         satchel   mid-attack -> ok
+ROSTER jackal_claw    body      idle       -> ok
+ROSTER jackal_claw    body      mid-attack -> ok
+ROSTER jackal_claw    weakpoint idle       -> ok
+ROSTER jackal_claw    weakpoint mid-attack -> ok
+ROSTER jackal_claw    satchel   idle       -> ok
+ROSTER jackal_claw    satchel   mid-attack -> ok
+ROSTER jackal_pouncer body      idle       -> ok
+ROSTER jackal_pouncer body      mid-attack -> ok
+ROSTER jackal_pouncer weakpoint idle       -> ok
+ROSTER jackal_pouncer weakpoint mid-attack -> ok
+ROSTER jackal_pouncer satchel   idle       -> ok
+ROSTER jackal_pouncer satchel   mid-attack -> ok
+ROSTER scrap_kite     body      idle       -> ok
+ROSTER scrap_kite     body      mid-attack -> ok
+ROSTER scrap_kite     weakpoint idle       -> ok
+ROSTER scrap_kite     weakpoint mid-attack -> ok
+ROSTER scrap_kite     satchel   idle       -> ok
+ROSTER scrap_kite     satchel   mid-attack -> ok
+PASS test_enemy_roster_lifecycle.gd::test_every_wave_enemy_dies_cleanly_in_the_arena
+PASS test_events_parry.gd::test_events_declares_parry_succeeded
+PASS test_explosion_vfx.gd::test_blast_sound_asset_exists_and_plays_on_explosion
+PASS test_explosion_vfx.gd::test_explosion_activates_one_pooled_effect_and_clears_within_0_8s
+PASS test_explosion_vfx.gd::test_low_quality_reduces_counts_and_skips_dynamic_light
+PASS test_explosion_vfx.gd::test_pool_reuses_slots_with_zero_node_allocations
+PASS test_explosion_vfx.gd::test_radius_scales_fireball_shockring_and_debris
+PASS test_explosion_vfx.gd::test_shaders_declare_ink_outline_and_halftone_erosion
+PASS test_export_presets.gd::test_web_preset_unchanged
+PASS test_export_presets.gd::test_windows_preset
+PASS test_fall_death.gd::test_20m_fall_that_lands_is_not_a_death
+PASS test_fall_death.gd::test_36m_below_last_floor_dies_once_and_restarts_with_saved_state
+PASS test_fall_death.gd::test_blast_jump_arc_is_not_a_death
+PASS test_fall_death.gd::test_depth_is_read_from_tune
+PASS test_feats.gd::test_a_feat_never_pays_twice_across_a_save_reload
+PASS test_feats.gd::test_feats_only_count_in_their_own_level
+PASS test_feats.gd::test_l1_fails_at_49_percent
+PASS test_feats.gd::test_l1_pays_at_half_weakpoint_kills
+PASS test_feats.gd::test_l1_pays_only_when_the_level_completes
+PASS test_feats.gd::test_l2_pays_on_the_third_parry
+PASS test_feats.gd::test_l3_needs_both_brute_weakpoints
+PASS test_feats.gd::test_l4_fails_after_one_body_hit
+PASS test_feats.gd::test_l4_pays_for_a_clean_weakpoint_kill
+PASS test_feats.gd::test_l5_pays_without_dying_and_fails_after_a_death
+PASS test_feats.gd::test_status_text_for_every_level
+PASS test_furnace_vent.gd::test_cycle_timings
+PASS test_furnace_vent.gd::test_exports_change_timing
+PASS test_furnace_vent.gd::test_knockback_outside_column_is_safe
+PASS test_furnace_vent.gd::test_knocked_back_claw_dies_in_active_column
+PASS test_furnace_vent.gd::test_player_pushed_up_light_damage_and_free_to_move
+PASS test_furnace_vent.gd::test_walking_claw_takes_damage_but_not_instant_death
+PASS test_grapple.gd::test_cannot_target_enemies
+PASS test_grapple.gd::test_cooldown_same_point_lock_and_global_cooldown
+PASS test_grapple.gd::test_early_jump_release_and_wall_obstruction
+PASS test_grapple.gd::test_grapple_demo_chains_two_points_in_test_arena
+PASS test_grapple.gd::test_horizontal_pull_keeps_scaled_speed_and_small_hop
+PASS test_grapple.gd::test_pull_arc_motion_lock_signals_and_exit_speed
+PASS test_grapple.gd::test_target_selection_cone_and_gamepad_cone
+PASS test_grapple.gd::test_target_selection_line_of_sight
+PASS test_grapple.gd::test_target_selection_nearest_to_centre_wins
+PASS test_grapple.gd::test_target_selection_range_and_enabled
+PASS test_grapple_fx.gd::test_chain_retrigger_and_exit_tree_cleanup
+PASS test_grapple_fx.gd::test_early_cancel_also_clears_within_0_2_s
+PASS test_grapple_fx.gd::test_external_camera_fov_overwrite_does_not_drift
+PASS test_grapple_fx.gd::test_grapple_start_and_end_within_0_2_s
+PASS test_grapple_fx.gd::test_idle_grapple_ended_is_ignored
+PASS test_grapple_fx.gd::test_impact_feel_intensity_scaling
+PASS test_grapple_fx.gd::test_proof_scene_loads_and_drives_via_events
+PASS test_grapple_fx.gd::test_scene_structure_and_mouse_ignore
+PASS test_grapple_fx.gd::test_synthesized_audio_streams_valid_and_distinct
+PASS test_grapple_fx.gd::test_tuning_fields_and_shader_contract
+PASS test_grapple_point.gd::test_arena_has_three_valid_reachable_grapple_points
+PASS test_grapple_point.gd::test_enabled_and_highlight_toggles_and_instance_isolation
+PASS test_grapple_point.gd::test_prop_scene_contract_and_group
+PASS test_gun_falloff_and_modes.gd::test_pistol_has_no_falloff_and_no_spread
+PASS test_gun_falloff_and_modes.gd::test_rage_shot_ignores_range_falloff
+PASS test_gun_falloff_and_modes.gd::test_rifle_falloff_curve_and_far_clamp
+PASS test_gun_falloff_and_modes.gd::test_stowed_mode_reloads_from_reserve_after_2s_and_emits_ammo_changed
+PASS test_gun_falloff_and_modes.gd::test_switching_cannot_skip_volley_cooldown_and_modes_keep_own_timers
+PASS test_gun_falloff_and_modes.gd::test_tuning_has_d002_falloff_reserves_and_stowed_reload
+PASS test_gun_falloff_and_modes.gd::test_volley_falloff_curve_and_far_clamp
+[target_dummy] took 12.0 from Player, total 12.0
+[target_dummy] took 12.0 from Player, total 24.0
+[target_dummy] took 12.0 from Player, total 36.0
+[target_dummy] took 12.0 from Player, total 48.0
+[target_dummy] took 12.0 from Player, total 60.0
+[target_dummy] took 12.0 from Player, total 72.0
+[target_dummy] took 12.0 from Player, total 84.0
+[target_dummy] took 12.0 from Player, total 96.0
+[target_dummy] took 12.0 from Player, total 108.0
+[target_dummy] took 12.0 from Player, total 120.0
+[target_dummy] took 12.0 from Player, total 132.0
+[target_dummy] took 12.0 from Player, total 144.0
+[target_dummy] took 12.0 from Player, total 156.0
+[target_dummy] took 12.0 from Player, total 168.0
+[target_dummy] took 12.0 from Player, total 180.0
+[target_dummy] took 12.0 from Player, total 192.0
+[target_dummy] took 12.0 from Player, total 204.0
+[target_dummy] took 12.0 from Player, total 216.0
+[target_dummy] took 12.0 from Player, total 228.0
+[target_dummy] took 12.0 from Player, total 240.0
+[test_gunfire_vfx] full-auto rifle in test_arena: shots=20 ticks=120 avg_vfx_cpu_ms=0.0605 (60fps budget=16.67ms)
+PASS test_gunfire_vfx.gd::test_full_auto_rifle_in_test_arena_holds_60fps_budget
+PASS test_gunfire_vfx.gd::test_muzzle_flash_differs_per_mode_and_snaps_off
+PASS test_gunfire_vfx.gd::test_pooled_zero_node_allocations_and_sleeps_when_idle
+PASS test_gunfire_vfx.gd::test_short_effects_survive_spawn_hitch_frame
+PASS test_gunfire_vfx.gd::test_tracers_handle_single_shots_and_volley_pellets
+PASS test_gunfire_vfx.gd::test_world_vs_damageable_impacts_are_distinct
+PASS test_health_drops.gd::test_airborne_kill_rests_on_the_floor
+PASS test_health_drops.gd::test_body_kills_never_drop
+PASS test_health_drops.gd::test_chance_one_drops_at_the_enemy
+PASS test_health_drops.gd::test_chance_zero_never_drops
+PASS test_health_drops.gd::test_default_chance_and_heal
+PASS test_health_drops.gd::test_drop_heals_the_player_and_goes_on_death
+PASS test_health_drops.gd::test_floor_is_found_past_other_bodies_and_on_ledges
+PASS test_health_drops.gd::test_no_floor_no_drop
+PASS test_health_drops.gd::test_real_jackal_claw_killed_in_the_air
+PASS test_herald.gd::test_blast_does_not_hurt_a_player_who_left_the_radius
+PASS test_herald.gd::test_cabled_claw_takes_25_percent_body_and_full_weakpoint
+PASS test_herald.gd::test_cables_at_most_3_and_never_a_kite
+PASS test_herald.gd::test_crown_break_removes_cables_and_staggers_allies_for_1s
+PASS test_herald.gd::test_horn_blast_only_fires_within_4m
+PASS test_herald.gd::test_recables_two_seconds_after_an_ally_dies_and_burst_snaps
+PASS test_herald.gd::test_second_herald_never_spawns_while_one_lives
+PASS test_herald_audio.gd::test_each_signal_plays_its_sound
+PASS test_herald_audio.gd::test_presence_is_placeable_from_30_m
+[HERALD-AUDIO] presence zcr 542 Hz vs claw 198 Hz
+[HERALD-AUDIO] presence zcr 542 Hz vs pouncer 5332 Hz
+[HERALD-AUDIO] presence zcr 542 Hz vs brute 138 Hz
+PASS test_herald_audio.gd::test_presence_loop_is_distinct_from_the_other_enemy_loops
+PASS test_herald_audio.gd::test_presence_starts_on_spawn_and_stops_on_death
+[HERALD-AUDIO] presence: 2.40 s, peak 0.850 (-1.4 dBFS), rms 0.315, zcr 542 Hz
+[HERALD-AUDIO] attach: 0.24 s, peak 0.900 (-0.9 dBFS), rms 0.193, zcr 1069 Hz
+[HERALD-AUDIO] removed: 0.35 s, peak 0.900 (-0.9 dBFS), rms 0.251, zcr 693 Hz
+[HERALD-AUDIO] tell: 0.70 s, peak 0.900 (-0.9 dBFS), rms 0.347, zcr 1220 Hz
+[HERALD-AUDIO] blast: 1.10 s, peak 0.950 (-0.4 dBFS), rms 0.313, zcr 300 Hz
+[HERALD-AUDIO] crown: 1.40 s, peak 0.950 (-0.4 dBFS), rms 0.215, zcr 1288 Hz
+PASS test_herald_audio.gd::test_sounds_are_mono_unclipped_and_the_loop_is_seamless
+PASS test_herald_death.gd::test_body_kill_topples_and_frees
+PASS test_herald_death.gd::test_crown_kill_bursts_ink_and_sparks
+PASS test_herald_death.gd::test_gore_off_spawns_no_ink
+PASS test_hook_neighbours.gd::test_every_hook_has_two_neighbours
+PASS test_hud.gd::test_ammo_changed_updates_labels
+PASS test_hud.gd::test_mode_switch_shows_that_modes_ammo
+PASS test_hud_health_rage.gd::test_health_segments_partial_remainder
+PASS test_hud_health_rage.gd::test_hud_panels_do_not_overlap_or_enter_center_third
+PASS test_hud_health_rage.gd::test_player_damaged_triggers_red_flash
+PASS test_hud_health_rage.gd::test_rage_activated_and_ended_transitions
+PASS test_hud_health_rage.gd::test_rage_changed_segments_and_ready_prompt
+PASS test_hud_health_rage.gd::test_rage_ready_prompt_reads_rebound_key_from_input_map
+PASS test_hud_satchel_prompts.gd::test_grapple_prompt_only_while_there_is_a_target
+PASS test_hud_satchel_prompts.gd::test_new_elements_clear_the_centre_third_and_other_panels
+PASS test_hud_satchel_prompts.gd::test_prompts_follow_the_device_in_use
+PASS test_hud_satchel_prompts.gd::test_rage_prompt_only_when_full_and_not_active
+PASS test_hud_satchel_prompts.gd::test_satchel_counter_hidden_until_signal_then_follows_it
+PASS test_impact_feel.gd::test_accessibility_intensity_zero_silences_all_effects
+PASS test_impact_feel.gd::test_camera_feel_binds_parent_and_viewport_camera
+PASS test_impact_feel.gd::test_explosion_trauma_scales_with_distance_and_decays_to_zero
+PASS test_impact_feel.gd::test_proof_scene_loads_and_processes_frame
+PASS test_impact_feel.gd::test_recoil_kick_direction_ordering_and_decay_per_mode
+PASS test_impact_feel.gd::test_weakpoint_kill_and_rage_shot_hitstop_timing_and_antistack
+PASS test_impact_feel.gd::test_zero_damage_hits_do_not_trigger_weakpoint_hitstop
+PASS test_input_map_audit.gd::test_every_game_action_has_keyboard_and_gamepad
+PASS test_input_map_audit.gd::test_every_used_action_exists
+PASS test_jackal_claw.gd::test_half_ring_pack_spacing_and_token_cap
+PASS test_jackal_claw.gd::test_hp_and_speed_from_tuning
+PASS test_jackal_claw.gd::test_mask_hitbox_raycast_kills_with_pistol_damage
+PASS test_jackal_claw.gd::test_mask_weakpoint_multiplier_kill_and_signals
+PASS test_jackal_claw.gd::test_parry_interrupts_swipe_staggers_and_boosts_weakpoint
+PASS test_jackal_claw.gd::test_two_swipe_telegraph_timing_and_damage
+PASS test_jackal_claw_audio.gd::test_baked_wavs_are_present_unclipped_and_wind_up_rises
+PASS test_jackal_claw_audio.gd::test_pain_weakpoint_and_death
+PASS test_jackal_claw_audio.gd::test_snarls_are_capped_varied_and_repeat
+PASS test_jackal_claw_audio.gd::test_swipe_hit_miss_and_parry_play_their_sounds
+PASS test_jackal_claw_audio.gd::test_wind_up_starts_on_the_tell_tick_for_both_swipes
+PASS test_jackal_claw_model.gd::test_parts_budget_scale_and_mask
+PASS test_jackal_claw_visual.gd::test_claw_wears_the_glb
+PASS test_jackal_pouncer.gd::test_blast_hurts_enemies_not_player
+PASS test_jackal_pouncer.gd::test_bottle_bursts_in_air
+PASS test_jackal_pouncer.gd::test_bottle_bursts_in_crouch
+PASS test_jackal_pouncer.gd::test_gun_ray_reaches_bottle_from_front_and_back
+PASS test_jackal_pouncer.gd::test_health_and_plain_bottle_hit_while_circling
+PASS test_jackal_pouncer.gd::test_leaps_take_melee_tokens_shared_with_claws
+PASS test_jackal_pouncer.gd::test_orbits_in_band_and_keeps_moving
+PASS test_jackal_pouncer.gd::test_parry_in_the_air_staggers
+PASS test_jackal_pouncer.gd::test_parryable_contract_with_player
+PASS test_jackal_pouncer.gd::test_tell_timing_parry_window_and_leap_damage
+PASS test_jackal_pouncer_audio.gd::test_bottle_burst_is_louder_and_sharper_than_a_normal_hit
+PASS test_jackal_pouncer_audio.gd::test_each_signal_plays_its_sound
+PASS test_jackal_pouncer_audio.gd::test_idle_hiss_is_a_seamless_loop_unlike_the_claws
+PASS test_jackal_pouncer_audio.gd::test_only_two_idle_loops_at_once_nearest_win
+PASS test_jackal_pouncer_audio.gd::test_whistle_starts_on_the_tell_frame_and_matches_its_length
+PASS test_jackal_pouncer_model.gd::test_glb_loaded_with_all_parts_and_hitboxes_on_bottles
+PASS test_kit_base08.gd::test_catalogue_places_every_piece
+PASS test_kit_base08.gd::test_every_piece_scene_instantiates_with_mesh_and_material
+PASS test_kit_base08.gd::test_trim_materials_use_the_kit_textures
+PASS test_l1_a1_dry_cistern.gd::test_containment_holds_walking_player_capsule_cannot_leave
+PASS test_l1_a1_dry_cistern.gd::test_scene_loads_layout_doors_and_rim_pickups
+PASS test_l1_a1_dry_cistern.gd::test_survey_drop_in_stays_one_way_from_the_south_piers
+PASS test_l1_a1_dry_cistern.gd::test_two_waves_real_jackal_claws_and_door_lockin
+PASS test_l1_a2_windmill_basin.gd::test_containment_holds_around_octagon_and_north_breach_bay
+PASS test_l1_a2_windmill_basin.gd::test_scene_loads_layout_turbine_rotation_and_rim_pickups
+PASS test_l1_a2_windmill_basin.gd::test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach
+PASS test_l2_a1_crusher_pit.gd::test_containment_and_one_way_entry
+PASS test_l2_a1_crusher_pit.gd::test_layout_doors_grapples_pickups
+PASS test_l2_a1_crusher_pit.gd::test_waves_use_real_enemies_and_chutes
+PASS test_l2_a2_hanging_derrick.gd::test_containment_and_one_way_entry
+PASS test_l2_a2_hanging_derrick.gd::test_layout_doors_grapples_pickups
+PASS test_l2_a2_hanging_derrick.gd::test_waves_use_real_enemies_and_chutes
+PASS test_l3_a1_slanted_bazaar.gd::test_containment_and_one_way_drop_in
+PASS test_l3_a1_slanted_bazaar.gd::test_grapple_chain_and_line_of_sight
+PASS test_l3_a1_slanted_bazaar.gd::test_lockdown_waves_and_clear
+PASS test_l3_a1_slanted_bazaar.gd::test_scene_layout_doors_pickups_props
+PASS test_l3_a1_slanted_bazaar.gd::test_waves_use_out_of_view_chutes_and_fight_flow
+PASS test_l3_a2_overpass_plaza.gd::test_both_ledges_reachable_by_blast_jump
+PASS test_l3_a2_overpass_plaza.gd::test_containment_and_one_way_drop_in
+PASS test_l3_a2_overpass_plaza.gd::test_grapple_points_and_line_of_sight
+PASS test_l3_a2_overpass_plaza.gd::test_lockdown_brute_tunnel_and_clear
+PASS test_l3_a2_overpass_plaza.gd::test_scene_layout_doors_pickups
+PASS test_l3_a2_overpass_plaza.gd::test_waves_composition_and_chutes
+PASS test_l4_a1_checkpoint_rampart.gd::test_containment_and_perimeter
+PASS test_l4_a1_checkpoint_rampart.gd::test_grapple_points_and_bridge_blast_jump
+PASS test_l4_a1_checkpoint_rampart.gd::test_herald_cables_three_claws_below
+PASS test_l4_a1_checkpoint_rampart.gd::test_layout_doors_cover_and_waves
+PASS test_l4_a1_checkpoint_rampart.gd::test_lockdown_both_waves_herald_on_bridge_and_clear
+PASS test_l4_a2_killing_yard.gd::test_both_ledges_reachable_by_blast_jump
+PASS test_l4_a2_killing_yard.gd::test_containment_before_and_after_expansion
+PASS test_l4_a2_killing_yard.gd::test_grapple_points_and_line_of_sight
+PASS test_l4_a2_killing_yard.gd::test_lockdown_four_waves_bunker_only_on_wave_3_and_clear
+PASS test_l4_a2_killing_yard.gd::test_scene_layout_doors_pickups
+PASS test_l4_a2_killing_yard.gd::test_waves_composition_and_chutes
+PASS test_l5_boss_heart.gd::test_containment_floor_gallery_and_orbit
+PASS test_l5_boss_heart.gd::test_entering_seals_the_shutter
+PASS test_l5_boss_heart.gd::test_floor_lanes_and_cover
+PASS test_l5_boss_heart.gd::test_four_ramps_lead_to_gallery
+PASS test_l5_boss_heart.gd::test_layout_and_hooks
+PASS test_l5_boss_heart.gd::test_start_phase_2_spawns_wave_from_chutes
+PASS test_l5_boss_heart.gd::test_supply_stations_rotate_and_respawn
+PASS test_l5_boss_phases.gd::test_add_waves_per_phase
+PASS test_l5_boss_phases.gd::test_anchor_reachability
+PASS test_l5_boss_phases.gd::test_arms_cannot_reach_outer_catwalk
+PASS test_l5_boss_phases.gd::test_geyser_tell_then_column
+PASS test_l5_boss_phases.gd::test_refill_on_boss_window_and_satchel_station
+PASS test_l5_boss_phases.gd::test_slag_only_in_phase_2
+PASS test_landing_dust.gd::test_blast_puff_is_taller_than_a_jump_puff
+PASS test_landing_dust.gd::test_landing_spawns_puffs_at_the_event_position
+PASS test_landing_dust.gd::test_puffs_clear_after_half_a_second
+PASS test_landing_dust.gd::test_short_hop_spawns_nothing
+PASS test_landing_dust.gd::test_twenty_rapid_landings_never_exceed_sixteen_puffs
+PASS test_ledger.gd::test_broken_file_starts_empty
+PASS test_ledger.gd::test_dedupe
+PASS test_ledger.gd::test_each_count
+PASS test_ledger.gd::test_mark_thresholds
+PASS test_ledger.gd::test_save_load_round_trip
+PASS test_ledger.gd::test_signals_and_first_mark_once
+PASS test_ledger_audio.gd::test_death_screen_and_boss_stinger_mute
+PASS test_ledger_audio.gd::test_each_event_picks_the_right_sound
+PASS test_ledger_audio.gd::test_empty_level_id_is_silent
+PASS test_ledger_audio.gd::test_salvage_rate_limit_holds
+PASS test_ledger_audio.gd::test_sounds_are_on_sfx_bus_within_length_and_peak
+PASS test_ledger_point.gd::test_first_mark_pays_once_per_level
+PASS test_ledger_point.gd::test_paid_point_survives_save_and_load
+level1 audio nodes: 3 found, 0 errors in 60 frames
+PASS test_level1_audio_placed.gd::test_level1_audio_nodes_placed_once_and_quiet
+PASS test_level1_breadcrumbs.gd::test_every_connector_has_a_lamp_trail_entry_to_exit
+PASS test_level1_breadcrumbs.gd::test_exit_connector_has_downward_amber_glow
+PASS test_level1_breadcrumbs.gd::test_lamps_dim_at_load_lit_after_clear_and_never_cast_shadows
+PASS test_level1_connectors.gd::test_c1a_sunlit_ridge_loads_walk_time_and_beats
+PASS test_level1_connectors.gd::test_c1b_siphon_culvert_loads_walk_time_and_teasers
+PASS test_level2_walks.gd::test_c2a_riggers_gap
+PASS test_level2_walks.gd::test_c2b_cable_catwalk
+PASS test_level3_walks.gd::test_c3a_shanty_overpass
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_demo (res://tests/test_arena.gd:323)
+       [6] test_demo_standin_capsules_walk_toward_player_and_die_from_damage (res://tests/test_arena.gd:284)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_tie_goes_to_the_rifle (res://tests/test_ammo_drops.gd:38)
+       [9] _kill (res://tests/test_ammo_drops.gd:147)
+       [10] _ticks (res://tests/test_ammo_drops.gd:171)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_demo (res://tests/test_arena.gd:323)
+       [6] test_trigger_entry_locks_doors_saves_checkpoint_and_starts_wave_1 (res://tests/test_arena.gd:23)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_enemy_agnostic_damageable_child_and_idempotent_deaths (res://tests/test_arena.gd:278)
+       [9] _ticks (res://tests/test_arena.gd:359)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_demo (res://tests/test_arena.gd:323)
+       [6] test_wave_advance_at_20_percent_and_arena_cleared_once_and_doors_unlock (res://tests/test_arena.gd:92)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_trigger_entry_locks_doors_saves_checkpoint_and_starts_wave_1 (res://tests/test_arena.gd:86)
+       [9] _ticks (res://tests/test_arena.gd:359)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_arena_restart.gd:345)
+       [6] test_cleared_arena_is_not_reset_on_player_respawned (res://tests/test_arena_restart.gd:207)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_spawn_chute_spawns_exactly_one_enemy_after_tell_and_not_before (res://tests/test_arena_props.gd:264)
+       [9] _ticks (res://tests/test_arena_props.gd:332)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_arena_restart.gd:345)
+       [6] test_idle_arena_ignores_respawn_and_multiple_retries_restore_pickups (res://tests/test_arena_restart.gd:277)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_cleared_arena_is_not_reset_on_player_respawned (res://tests/test_arena_restart.gd:271)
+       [9] _ticks (res://tests/test_arena_restart.gd:376)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Can't find overlapping bodies when monitoring is off.
+   at: get_overlapping_bodies (scene/3d/physics/area_3d.cpp:514)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://pickups/pickup.gd:53)
+ERROR: Can't find overlapping bodies when monitoring is off.
+   at: get_overlapping_bodies (scene/3d/physics/area_3d.cpp:514)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://pickups/pickup.gd:53)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_arena_restart.gd:345)
+       [6] test_respawn_during_running_arena_resets_waves_enemies_projectiles_doors_and_pickups (res://tests/test_arena_restart.gd:23)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_idle_arena_ignores_respawn_and_multiple_retries_restore_pickups (res://tests/test_arena_restart.gd:323)
+       [9] _ticks (res://tests/test_arena_restart.gd:376)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Can't find overlapping bodies when monitoring is off.
+   at: get_overlapping_bodies (scene/3d/physics/area_3d.cpp:514)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://pickups/pickup.gd:53)
+WARNING: BossAudio: unknown cue no_such_cue
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _play_at (res://audio/boss_audio.gd:240)
+       [1] play_cue (res://audio/boss_audio.gd:131)
+       [2] test_sounds_use_the_sfx_bus_and_stay_within_the_voice_cap (res://tests/test_boss_audio.gd:202)
+       [3] _initialize (res://tests/run_all.gd:66)
+       [4] test_boot_scene_processes_frame (res://tests/test_boot.gd:61)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] test_whole_fight_4_3_4 (res://tests/test_boss_pips.gd:24)
+       [6] _initialize (res://tests/run_all.gd:66)
+       [7] test_petals_hide_one_by_one_and_the_iris_lids_open (res://tests/test_boss_core_model.gd:98)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] start_run (res://tools/bot/bot_runner.gd:200)
+       [6] test_ten_second_bot_run_on_test_arena_produces_complete_telemetry (res://tests/test_bot_runner.gd:66)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_whole_fight_4_3_4 (res://tests/test_boss_pips.gd:51)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] test_proof_scene_opens_death_screen_on_player_died (res://tests/test_death_screen.gd:346)
+       [6] _initialize (res://tests/run_all.gd:66)
+       [7] test_player_died_opens_screen_pauses_tree_releases_mouse_and_focuses_restart (res://tests/test_death_screen.gd:71)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_gamepad (res://ui/hud/grapple_prompt.gd:25)
+       [5] _on_device_changed (res://ui/hud/hud.gd:127)
+       [6] _notification (res://ui/hud/hud.gd:58)
+       [7] _exit_tree (res://ui/death/death_screen.gd:69)
+       [8] test_proof_scene_opens_death_screen_on_player_died (res://tests/test_death_screen.gd:354)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] set_gamepad (res://ui/hud/rage_bar.gd:98)
+       [5] _on_device_changed (res://ui/hud/hud.gd:128)
+       [6] _notification (res://ui/hud/hud.gd:58)
+       [7] _exit_tree (res://ui/death/death_screen.gd:69)
+       [8] test_proof_scene_opens_death_screen_on_player_died (res://tests/test_death_screen.gd:354)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] test_grapple_demo_chains_two_points_in_test_arena (res://tests/test_grapple.gd:321)
+       [6] _initialize (res://tests/run_all.gd:66)
+       [7] test_early_jump_release_and_wall_obstruction (res://tests/test_grapple.gd:315)
+       [8] _ticks (res://tests/test_grapple.gd:455)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] test_proof_scene_loads_and_drives_via_events (res://tests/test_grapple_fx.gd:415)
+       [6] _initialize (res://tests/run_all.gd:66)
+       [7] test_impact_feel_intensity_scaling (res://tests/test_grapple_fx.gd:343)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] _reset_pose (res://vfx/grapple/grapple_fx_proof.gd:163)
+       [7] _setup_initial_pose (res://vfx/grapple/grapple_fx_proof.gd:133)
+       [8] _ready (res://vfx/grapple/grapple_fx_proof.gd:64)
+       [9] test_proof_scene_loads_and_drives_via_events (res://tests/test_grapple_fx.gd:415)
+       [10] _initialize (res://tests/run_all.gd:66)
+       [11] test_impact_feel_intensity_scaling (res://tests/test_grapple_fx.gd:343)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] _reset_pose (res://vfx/grapple/grapple_fx_proof.gd:163)
+       [7] trigger_stub_grapple (res://vfx/grapple/grapple_fx_proof.gd:99)
+       [8] test_proof_scene_loads_and_drives_via_events (res://tests/test_grapple_fx.gd:424)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+ERROR: Error calling deferred method: 'Node(feat_tracker.gd)::_watch_later': Cannot convert argument 1 from Object to Object.
+   at: _call_function (core/object/message_queue.cpp:222)
+SCRIPT ERROR: Cannot call method 'call' on a previously freed instance.
+   at: test_second_herald_never_spawns_while_one_lives (res://tests/test_herald.gd:196)
+   GDScript backtrace (most recent call first):
+       [0] test_second_herald_never_spawns_while_one_lives (res://tests/test_herald.gd:196)
+       [1] _frames (res://tests/test_herald.gd:300)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud.gd:35)
+       [6] test_ammo_changed_updates_labels (res://tests/test_hud.gd:13)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_gore_off_spawns_no_ink (res://tests/test_herald_death.gd:99)
+       [9] _run_kill (res://tests/test_herald_death.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud.gd:35)
+       [6] test_mode_switch_shows_that_modes_ammo (res://tests/test_hud.gd:20)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_ammo_changed_updates_labels (res://tests/test_hud.gd:16)
+       [9] _spawn (res://tests/test_hud.gd:37)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_health_rage.gd:184)
+       [6] test_health_segments_partial_remainder (res://tests/test_hud_health_rage.gd:13)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_mode_switch_shows_that_modes_ammo (res://tests/test_hud.gd:29)
+       [9] _spawn (res://tests/test_hud.gd:37)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_health_rage.gd:184)
+       [6] test_hud_panels_do_not_overlap_or_enter_center_third (res://tests/test_hud_health_rage.gd:152)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_health_segments_partial_remainder (res://tests/test_hud_health_rage.gd:45)
+       [9] _spawn (res://tests/test_hud_health_rage.gd:186)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_health_rage.gd:184)
+       [6] test_player_damaged_triggers_red_flash (res://tests/test_hud_health_rage.gd:49)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_hud_panels_do_not_overlap_or_enter_center_third (res://tests/test_hud_health_rage.gd:178)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_health_rage.gd:184)
+       [6] test_rage_activated_and_ended_transitions (res://tests/test_hud_health_rage.gd:122)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_player_damaged_triggers_red_flash (res://tests/test_hud_health_rage.gd:62)
+       [9] _spawn (res://tests/test_hud_health_rage.gd:186)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _set_state (res://ui/hud/rage_bar.gd:144)
+       [5] set_rage (res://ui/hud/rage_bar.gd:81)
+       [6] _on_rage_changed (res://ui/hud/hud.gd:105)
+       [7] test_rage_activated_and_ended_transitions (res://tests/test_hud_health_rage.gd:126)
+       [8] _spawn (res://tests/test_hud_health_rage.gd:186)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_health_rage.gd:184)
+       [6] test_rage_changed_segments_and_ready_prompt (res://tests/test_hud_health_rage.gd:66)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_rage_activated_and_ended_transitions (res://tests/test_hud_health_rage.gd:148)
+       [9] _spawn (res://tests/test_hud_health_rage.gd:186)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _set_state (res://ui/hud/rage_bar.gd:144)
+       [5] set_rage (res://ui/hud/rage_bar.gd:81)
+       [6] _on_rage_changed (res://ui/hud/hud.gd:105)
+       [7] test_rage_changed_segments_and_ready_prompt (res://tests/test_hud_health_rage.gd:82)
+       [8] _spawn (res://tests/test_hud_health_rage.gd:186)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_health_rage.gd:184)
+       [6] test_rage_ready_prompt_reads_rebound_key_from_input_map (res://tests/test_hud_health_rage.gd:102)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_rage_changed_segments_and_ready_prompt (res://tests/test_hud_health_rage.gd:97)
+       [9] _spawn (res://tests/test_hud_health_rage.gd:186)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _set_state (res://ui/hud/rage_bar.gd:144)
+       [5] set_rage (res://ui/hud/rage_bar.gd:81)
+       [6] _on_rage_changed (res://ui/hud/hud.gd:105)
+       [7] test_rage_ready_prompt_reads_rebound_key_from_input_map (res://tests/test_hud_health_rage.gd:110)
+       [8] _spawn (res://tests/test_hud_health_rage.gd:186)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_satchel_prompts.gd:119)
+       [6] test_grapple_prompt_only_while_there_is_a_target (res://tests/test_hud_satchel_prompts.gd:26)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_rage_ready_prompt_reads_rebound_key_from_input_map (res://tests/test_hud_health_rage.gd:118)
+       [9] _spawn (res://tests/test_hud_health_rage.gd:186)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] test_grapple_prompt_only_while_there_is_a_target (res://tests/test_hud_satchel_prompts.gd:31)
+       [7] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_satchel_prompts.gd:119)
+       [6] test_new_elements_clear_the_centre_third_and_other_panels (res://tests/test_hud_satchel_prompts.gd:91)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_grapple_prompt_only_while_there_is_a_target (res://tests/test_hud_satchel_prompts.gd:38)
+       [9] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] test_new_elements_clear_the_centre_third_and_other_panels (res://tests/test_hud_satchel_prompts.gd:95)
+       [7] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _set_state (res://ui/hud/rage_bar.gd:144)
+       [5] set_rage (res://ui/hud/rage_bar.gd:81)
+       [6] _on_rage_changed (res://ui/hud/hud.gd:105)
+       [7] test_new_elements_clear_the_centre_third_and_other_panels (res://tests/test_hud_satchel_prompts.gd:96)
+       [8] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_satchel_prompts.gd:119)
+       [6] test_prompts_follow_the_device_in_use (res://tests/test_hud_satchel_prompts.gd:42)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_new_elements_clear_the_centre_third_and_other_panels (res://tests/test_hud_satchel_prompts.gd:113)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] test_prompts_follow_the_device_in_use (res://tests/test_hud_satchel_prompts.gd:47)
+       [7] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _set_state (res://ui/hud/rage_bar.gd:144)
+       [5] set_rage (res://ui/hud/rage_bar.gd:81)
+       [6] _on_rage_changed (res://ui/hud/hud.gd:105)
+       [7] test_prompts_follow_the_device_in_use (res://tests/test_hud_satchel_prompts.gd:48)
+       [8] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_gamepad (res://ui/hud/grapple_prompt.gd:25)
+       [5] _on_device_changed (res://ui/hud/hud.gd:127)
+       [6] _set_gamepad (res://ui/hud/input_device.gd:30)
+       [7] _input (res://ui/hud/input_device.gd:17)
+       [8] test_prompts_follow_the_device_in_use (res://tests/test_hud_satchel_prompts.gd:58)
+       [9] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] set_gamepad (res://ui/hud/rage_bar.gd:98)
+       [5] _on_device_changed (res://ui/hud/hud.gd:128)
+       [6] _set_gamepad (res://ui/hud/input_device.gd:30)
+       [7] _input (res://ui/hud/input_device.gd:17)
+       [8] test_prompts_follow_the_device_in_use (res://tests/test_hud_satchel_prompts.gd:58)
+       [9] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_gamepad (res://ui/hud/grapple_prompt.gd:25)
+       [5] _on_device_changed (res://ui/hud/hud.gd:127)
+       [6] _set_gamepad (res://ui/hud/input_device.gd:30)
+       [7] _input (res://ui/hud/input_device.gd:23)
+       [8] test_prompts_follow_the_device_in_use (res://tests/test_hud_satchel_prompts.gd:64)
+       [9] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] set_gamepad (res://ui/hud/rage_bar.gd:98)
+       [5] _on_device_changed (res://ui/hud/hud.gd:128)
+       [6] _set_gamepad (res://ui/hud/input_device.gd:30)
+       [7] _input (res://ui/hud/input_device.gd:23)
+       [8] test_prompts_follow_the_device_in_use (res://tests/test_hud_satchel_prompts.gd:64)
+       [9] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_satchel_prompts.gd:119)
+       [6] test_rage_prompt_only_when_full_and_not_active (res://tests/test_hud_satchel_prompts.gd:72)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_prompts_follow_the_device_in_use (res://tests/test_hud_satchel_prompts.gd:68)
+       [9] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _set_state (res://ui/hud/rage_bar.gd:144)
+       [5] set_rage (res://ui/hud/rage_bar.gd:81)
+       [6] _on_rage_changed (res://ui/hud/hud.gd:105)
+       [7] test_rage_prompt_only_when_full_and_not_active (res://tests/test_hud_satchel_prompts.gd:77)
+       [8] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _spawn (res://tests/test_hud_satchel_prompts.gd:119)
+       [6] test_satchel_counter_hidden_until_signal_then_follows_it (res://tests/test_hud_satchel_prompts.gd:13)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_rage_prompt_only_when_full_and_not_active (res://tests/test_hud_satchel_prompts.gd:87)
+       [9] _spawn (res://tests/test_hud_satchel_prompts.gd:121)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l1_a1_dry_cistern.gd:336)
+       [6] test_containment_holds_walking_player_capsule_cannot_leave (res://tests/test_l1_a1_dry_cistern.gd:207)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_glb_loaded_with_all_parts_and_hitboxes_on_bottles (res://tests/test_jackal_pouncer_model.gd:43)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l1_a1_dry_cistern.gd:336)
+       [6] test_scene_loads_layout_doors_and_rim_pickups (res://tests/test_l1_a1_dry_cistern.gd:24)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_containment_holds_walking_player_capsule_cannot_leave (res://tests/test_l1_a1_dry_cistern.gd:303)
+       [9] _ticks (res://tests/test_l1_a1_dry_cistern.gd:357)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l1_a1_dry_cistern.gd:336)
+       [6] test_survey_drop_in_stays_one_way_from_the_south_piers (res://tests/test_l1_a1_dry_cistern.gd:308)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_scene_loads_layout_doors_and_rim_pickups (res://tests/test_l1_a1_dry_cistern.gd:108)
+       [9] _load_scene (res://tests/test_l1_a1_dry_cistern.gd:338)
+       [10] _ticks (res://tests/test_l1_a1_dry_cistern.gd:357)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l1_a1_dry_cistern.gd:336)
+       [6] test_two_waves_real_jackal_claws_and_door_lockin (res://tests/test_l1_a1_dry_cistern.gd:114)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_survey_drop_in_stays_one_way_from_the_south_piers (res://tests/test_l1_a1_dry_cistern.gd:328)
+       [9] _load_scene (res://tests/test_l1_a1_dry_cistern.gd:338)
+       [10] _ticks (res://tests/test_l1_a1_dry_cistern.gd:357)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l1_a2_windmill_basin.gd:319)
+       [6] test_containment_holds_around_octagon_and_north_breach_bay (res://tests/test_l1_a2_windmill_basin.gd:225)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_two_waves_real_jackal_claws_and_door_lockin (res://tests/test_l1_a1_dry_cistern.gd:202)
+       [9] _ticks (res://tests/test_l1_a1_dry_cistern.gd:357)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l1_a2_windmill_basin.gd:319)
+       [6] test_scene_loads_layout_turbine_rotation_and_rim_pickups (res://tests/test_l1_a2_windmill_basin.gd:19)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_containment_holds_around_octagon_and_north_breach_bay (res://tests/test_l1_a2_windmill_basin.gd:280)
+       [9] _ticks (res://tests/test_l1_a2_windmill_basin.gd:342)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l1_a2_windmill_basin.gd:319)
+       [6] test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach (res://tests/test_l1_a2_windmill_basin.gd:81)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_scene_loads_layout_turbine_rotation_and_rim_pickups (res://tests/test_l1_a2_windmill_basin.gd:75)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _set_state (res://ui/hud/rage_bar.gd:144)
+       [5] set_rage (res://ui/hud/rage_bar.gd:81)
+       [6] _on_rage_changed (res://ui/hud/hud.gd:105)
+       [7] _set_meter (res://player/rage.gd:110)
+       [8] _add_gain (res://player/rage.gd:103)
+       [9] _on_hit_landed (res://player/rage.gd:148)
+       [10] _kill_claw_via_weakpoint (res://tests/test_l1_a2_windmill_basin.gd:291)
+       [11] test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach (res://tests/test_l1_a2_windmill_basin.gd:168)
+       [12] _ticks (res://tests/test_l1_a2_windmill_basin.gd:342)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l2_a1_crusher_pit.gd:269)
+       [6] test_containment_and_one_way_entry (res://tests/test_l2_a1_crusher_pit.gd:181)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach (res://tests/test_l1_a2_windmill_basin.gd:220)
+       [9] _ticks (res://tests/test_l1_a2_windmill_basin.gd:342)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l2_a1_crusher_pit.gd:269)
+       [6] test_layout_doors_grapples_pickups (res://tests/test_l2_a1_crusher_pit.gd:19)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_containment_and_one_way_entry (res://tests/test_l2_a1_crusher_pit.gd:261)
+       [9] _ticks (res://tests/test_l2_a1_crusher_pit.gd:285)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l2_a1_crusher_pit.gd:269)
+       [6] test_waves_use_real_enemies_and_chutes (res://tests/test_l2_a1_crusher_pit.gd:124)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_layout_doors_grapples_pickups (res://tests/test_l2_a1_crusher_pit.gd:119)
+       [9] _load_scene (res://tests/test_l2_a1_crusher_pit.gd:271)
+       [10] _ticks (res://tests/test_l2_a1_crusher_pit.gd:285)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l2_a2_hanging_derrick.gd:288)
+       [6] test_containment_and_one_way_entry (res://tests/test_l2_a2_hanging_derrick.gd:203)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_waves_use_real_enemies_and_chutes (res://tests/test_l2_a1_crusher_pit.gd:176)
+       [9] _ticks (res://tests/test_l2_a1_crusher_pit.gd:285)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l2_a2_hanging_derrick.gd:288)
+       [6] test_layout_doors_grapples_pickups (res://tests/test_l2_a2_hanging_derrick.gd:19)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_containment_and_one_way_entry (res://tests/test_l2_a2_hanging_derrick.gd:280)
+       [9] _ticks (res://tests/test_l2_a2_hanging_derrick.gd:304)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l2_a2_hanging_derrick.gd:288)
+       [6] test_waves_use_real_enemies_and_chutes (res://tests/test_l2_a2_hanging_derrick.gd:146)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_layout_doors_grapples_pickups (res://tests/test_l2_a2_hanging_derrick.gd:141)
+       [9] _load_scene (res://tests/test_l2_a2_hanging_derrick.gd:290)
+       [10] _ticks (res://tests/test_l2_a2_hanging_derrick.gd:304)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a1_slanted_bazaar.gd:341)
+       [6] test_containment_and_one_way_drop_in (res://tests/test_l3_a1_slanted_bazaar.gd:189)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_waves_use_real_enemies_and_chutes (res://tests/test_l2_a2_hanging_derrick.gd:198)
+       [9] _ticks (res://tests/test_l2_a2_hanging_derrick.gd:304)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a1_slanted_bazaar.gd:341)
+       [6] test_grapple_chain_and_line_of_sight (res://tests/test_l3_a1_slanted_bazaar.gd:271)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_containment_and_one_way_drop_in (res://tests/test_l3_a1_slanted_bazaar.gd:266)
+       [9] _ticks (res://tests/test_l3_a1_slanted_bazaar.gd:354)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a1_slanted_bazaar.gd:341)
+       [6] test_lockdown_waves_and_clear (res://tests/test_l3_a1_slanted_bazaar.gd:150)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_grapple_chain_and_line_of_sight (res://tests/test_l3_a1_slanted_bazaar.gd:315)
+       [9] _load_scene (res://tests/test_l3_a1_slanted_bazaar.gd:343)
+       [10] _ticks (res://tests/test_l3_a1_slanted_bazaar.gd:354)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a1_slanted_bazaar.gd:341)
+       [6] test_scene_layout_doors_pickups_props (res://tests/test_l3_a1_slanted_bazaar.gd:19)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_lockdown_waves_and_clear (res://tests/test_l3_a1_slanted_bazaar.gd:184)
+       [9] _ticks (res://tests/test_l3_a1_slanted_bazaar.gd:354)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a1_slanted_bazaar.gd:341)
+       [6] test_waves_use_out_of_view_chutes_and_fight_flow (res://tests/test_l3_a1_slanted_bazaar.gd:110)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_scene_layout_doors_pickups_props (res://tests/test_l3_a1_slanted_bazaar.gd:105)
+       [9] _load_scene (res://tests/test_l3_a1_slanted_bazaar.gd:343)
+       [10] _ticks (res://tests/test_l3_a1_slanted_bazaar.gd:354)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a2_overpass_plaza.gd:420)
+       [6] test_both_ledges_reachable_by_blast_jump (res://tests/test_l3_a2_overpass_plaza.gd:348)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_waves_use_out_of_view_chutes_and_fight_flow (res://tests/test_l3_a1_slanted_bazaar.gd:145)
+       [9] _load_scene (res://tests/test_l3_a1_slanted_bazaar.gd:343)
+       [10] _ticks (res://tests/test_l3_a1_slanted_bazaar.gd:354)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a2_overpass_plaza.gd:420)
+       [6] test_containment_and_one_way_drop_in (res://tests/test_l3_a2_overpass_plaza.gd:208)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_both_ledges_reachable_by_blast_jump (res://tests/test_l3_a2_overpass_plaza.gd:383)
+       [9] _ticks (res://tests/test_l3_a2_overpass_plaza.gd:433)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a2_overpass_plaza.gd:420)
+       [6] test_grapple_points_and_line_of_sight (res://tests/test_l3_a2_overpass_plaza.gd:289)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_containment_and_one_way_drop_in (res://tests/test_l3_a2_overpass_plaza.gd:284)
+       [9] _ticks (res://tests/test_l3_a2_overpass_plaza.gd:433)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a2_overpass_plaza.gd:420)
+       [6] test_lockdown_brute_tunnel_and_clear (res://tests/test_l3_a2_overpass_plaza.gd:149)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_grapple_points_and_line_of_sight (res://tests/test_l3_a2_overpass_plaza.gd:343)
+       [9] _load_scene (res://tests/test_l3_a2_overpass_plaza.gd:422)
+       [10] _ticks (res://tests/test_l3_a2_overpass_plaza.gd:433)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a2_overpass_plaza.gd:420)
+       [6] test_scene_layout_doors_pickups (res://tests/test_l3_a2_overpass_plaza.gd:19)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_lockdown_brute_tunnel_and_clear (res://tests/test_l3_a2_overpass_plaza.gd:203)
+       [9] _ticks (res://tests/test_l3_a2_overpass_plaza.gd:433)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l3_a2_overpass_plaza.gd:420)
+       [6] test_waves_composition_and_chutes (res://tests/test_l3_a2_overpass_plaza.gd:100)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_scene_layout_doors_pickups (res://tests/test_l3_a2_overpass_plaza.gd:95)
+       [9] _load_scene (res://tests/test_l3_a2_overpass_plaza.gd:422)
+       [10] _ticks (res://tests/test_l3_a2_overpass_plaza.gd:433)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a1_checkpoint_rampart.gd:350)
+       [6] test_containment_and_perimeter (res://tests/test_l4_a1_checkpoint_rampart.gd:186)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_waves_composition_and_chutes (res://tests/test_l3_a2_overpass_plaza.gd:144)
+       [9] _load_scene (res://tests/test_l3_a2_overpass_plaza.gd:422)
+       [10] _ticks (res://tests/test_l3_a2_overpass_plaza.gd:433)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a1_checkpoint_rampart.gd:350)
+       [6] test_grapple_points_and_bridge_blast_jump (res://tests/test_l4_a1_checkpoint_rampart.gd:241)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_containment_and_perimeter (res://tests/test_l4_a1_checkpoint_rampart.gd:236)
+       [9] _ticks (res://tests/test_l4_a1_checkpoint_rampart.gd:363)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a1_checkpoint_rampart.gd:350)
+       [6] test_herald_cables_three_claws_below (res://tests/test_l4_a1_checkpoint_rampart.gd:144)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_grapple_points_and_bridge_blast_jump (res://tests/test_l4_a1_checkpoint_rampart.gd:310)
+       [9] _ticks (res://tests/test_l4_a1_checkpoint_rampart.gd:363)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a1_checkpoint_rampart.gd:350)
+       [6] test_layout_doors_cover_and_waves (res://tests/test_l4_a1_checkpoint_rampart.gd:19)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_herald_cables_three_claws_below (res://tests/test_l4_a1_checkpoint_rampart.gd:181)
+       [9] _ticks (res://tests/test_l4_a1_checkpoint_rampart.gd:363)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a1_checkpoint_rampart.gd:350)
+       [6] test_lockdown_both_waves_herald_on_bridge_and_clear (res://tests/test_l4_a1_checkpoint_rampart.gd:86)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_layout_doors_cover_and_waves (res://tests/test_l4_a1_checkpoint_rampart.gd:81)
+       [9] _load_scene (res://tests/test_l4_a1_checkpoint_rampart.gd:352)
+       [10] _ticks (res://tests/test_l4_a1_checkpoint_rampart.gd:363)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a2_killing_yard.gd:492)
+       [6] test_both_ledges_reachable_by_blast_jump (res://tests/test_l4_a2_killing_yard.gd:381)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_lockdown_both_waves_herald_on_bridge_and_clear (res://tests/test_l4_a1_checkpoint_rampart.gd:139)
+       [9] _ticks (res://tests/test_l4_a1_checkpoint_rampart.gd:363)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a2_killing_yard.gd:492)
+       [6] test_containment_before_and_after_expansion (res://tests/test_l4_a2_killing_yard.gd:250)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_both_ledges_reachable_by_blast_jump (res://tests/test_l4_a2_killing_yard.gd:414)
+       [9] _ticks (res://tests/test_l4_a2_killing_yard.gd:505)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a2_killing_yard.gd:492)
+       [6] test_grapple_points_and_line_of_sight (res://tests/test_l4_a2_killing_yard.gd:325)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_containment_before_and_after_expansion (res://tests/test_l4_a2_killing_yard.gd:320)
+       [9] _run_probes (res://tests/test_l4_a2_killing_yard.gd:455)
+       [10] _ticks (res://tests/test_l4_a2_killing_yard.gd:505)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a2_killing_yard.gd:492)
+       [6] test_lockdown_four_waves_bunker_only_on_wave_3_and_clear (res://tests/test_l4_a2_killing_yard.gd:172)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_grapple_points_and_line_of_sight (res://tests/test_l4_a2_killing_yard.gd:376)
+       [9] _load_scene (res://tests/test_l4_a2_killing_yard.gd:494)
+       [10] _ticks (res://tests/test_l4_a2_killing_yard.gd:505)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a2_killing_yard.gd:492)
+       [6] test_scene_layout_doors_pickups (res://tests/test_l4_a2_killing_yard.gd:19)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_lockdown_four_waves_bunker_only_on_wave_3_and_clear (res://tests/test_l4_a2_killing_yard.gd:245)
+       [9] _ticks (res://tests/test_l4_a2_killing_yard.gd:505)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l4_a2_killing_yard.gd:492)
+       [6] test_waves_composition_and_chutes (res://tests/test_l4_a2_killing_yard.gd:110)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_scene_layout_doors_pickups (res://tests/test_l4_a2_killing_yard.gd:105)
+       [9] _load_scene (res://tests/test_l4_a2_killing_yard.gd:494)
+       [10] _ticks (res://tests/test_l4_a2_killing_yard.gd:505)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_glyph (res://ui/hud/grapple_prompt.gd:29)
+       [4] set_target (res://ui/hud/grapple_prompt.gd:20)
+       [5] _on_grapple_target_changed (res://ui/hud/hud.gd:123)
+       [6] refresh_target (res://player/abilities/grapple.gd:128)
+       [7] step (res://player/abilities/grapple.gd:82)
+       [8] _physics_process (res://player/abilities/grapple.gd:64)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l5_boss_heart.gd:324)
+       [6] test_containment_floor_gallery_and_orbit (res://tests/test_l5_boss_heart.gd:254)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_waves_composition_and_chutes (res://tests/test_l4_a2_killing_yard.gd:162)
+       [9] _load_scene (res://tests/test_l4_a2_killing_yard.gd:494)
+       [10] _ticks (res://tests/test_l4_a2_killing_yard.gd:505)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l5_boss_heart.gd:324)
+       [6] test_entering_seals_the_shutter (res://tests/test_l5_boss_heart.gd:154)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_containment_floor_gallery_and_orbit (res://tests/test_l5_boss_heart.gd:307)
+       [9] _ticks (res://tests/test_l5_boss_heart.gd:337)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l5_boss_heart.gd:324)
+       [6] test_floor_lanes_and_cover (res://tests/test_l5_boss_heart.gd:81)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_entering_seals_the_shutter (res://tests/test_l5_boss_heart.gd:185)
+       [9] _ticks (res://tests/test_l5_boss_heart.gd:337)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l5_boss_heart.gd:324)
+       [6] test_four_ramps_lead_to_gallery (res://tests/test_l5_boss_heart.gd:115)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_floor_lanes_and_cover (res://tests/test_l5_boss_heart.gd:110)
+       [9] _load_scene (res://tests/test_l5_boss_heart.gd:326)
+       [10] _ticks (res://tests/test_l5_boss_heart.gd:337)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l5_boss_heart.gd:324)
+       [6] test_layout_and_hooks (res://tests/test_l5_boss_heart.gd:19)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_four_ramps_lead_to_gallery (res://tests/test_l5_boss_heart.gd:149)
+       [9] _ticks (res://tests/test_l5_boss_heart.gd:337)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l5_boss_heart.gd:324)
+       [6] test_start_phase_2_spawns_wave_from_chutes (res://tests/test_l5_boss_heart.gd:190)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_layout_and_hooks (res://tests/test_l5_boss_heart.gd:76)
+       [9] _load_scene (res://tests/test_l5_boss_heart.gd:326)
+       [10] _ticks (res://tests/test_l5_boss_heart.gd:337)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_scene (res://tests/test_l5_boss_heart.gd:324)
+       [6] test_supply_stations_rotate_and_respawn (res://tests/test_l5_boss_heart.gd:225)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_start_phase_2_spawns_wave_from_chutes (res://tests/test_l5_boss_heart.gd:220)
+       [9] _ticks (res://tests/test_l5_boss_heart.gd:337)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_stage (res://tests/test_l5_boss_phases.gd:366)
+       [6] test_add_waves_per_phase (res://tests/test_l5_boss_phases.gd:177)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_supply_stations_rotate_and_respawn (res://tests/test_l5_boss_heart.gd:249)
+       [9] _ticks (res://tests/test_l5_boss_heart.gd:337)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_stage (res://tests/test_l5_boss_phases.gd:366)
+       [6] test_anchor_reachability (res://tests/test_l5_boss_phases.gd:228)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_add_waves_per_phase (res://tests/test_l5_boss_phases.gd:223)
+       [9] _ticks (res://tests/test_l5_boss_phases.gd:379)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_stage (res://tests/test_l5_boss_phases.gd:366)
+       [6] test_arms_cannot_reach_outer_catwalk (res://tests/test_l5_boss_phases.gd:269)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_anchor_reachability (res://tests/test_l5_boss_phases.gd:264)
+       [9] _blast_apex (res://tests/test_l5_boss_phases.gd:337)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_stage (res://tests/test_l5_boss_phases.gd:366)
+       [6] test_geyser_tell_then_column (res://tests/test_l5_boss_phases.gd:77)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_arms_cannot_reach_outer_catwalk (res://tests/test_l5_boss_phases.gd:307)
+       [9] _load_stage (res://tests/test_l5_boss_phases.gd:368)
+       [10] _ticks (res://tests/test_l5_boss_phases.gd:379)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_stage (res://tests/test_l5_boss_phases.gd:366)
+       [6] test_refill_on_boss_window_and_satchel_station (res://tests/test_l5_boss_phases.gd:125)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_geyser_tell_then_column (res://tests/test_l5_boss_phases.gd:120)
+       [9] _load_stage (res://tests/test_l5_boss_phases.gd:368)
+       [10] _ticks (res://tests/test_l5_boss_phases.gd:379)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] _load_stage (res://tests/test_l5_boss_phases.gd:366)
+       [6] test_slag_only_in_phase_2 (res://tests/test_l5_boss_phases.gd:18)
+       [7] _initialize (res://tests/run_all.gd:66)
+       [8] test_refill_on_boss_window_and_satchel_station (res://tests/test_l5_boss_phases.gd:172)
+       [9] _ticks (res://tests/test_l5_boss_phases.gd:379)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+   at: parse_string (core/io/json.cpp:624)
+   GDScript backtrace (most recent call first):
+       [0] load_ledger (res://autoload/ledger.gd:124)
+       [1] test_broken_file_starts_empty (res://tests/test_ledger.gd:188)
+       [2] _initialize (res://tests/run_all.gd:66)
+       [3] test_puffs_clear_after_half_a_second (res://tests/test_landing_dust.gd:89)
+WARNING: Ledger: user://test_ledger.json is not a valid ledger file; starting empty.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] load_ledger (res://autoload/ledger.gd:126)
+       [1] test_broken_file_starts_empty (res://tests/test_ledger.gd:188)
+       [2] _initialize (res://tests/run_all.gd:66)
+       [3] test_puffs_clear_after_half_a_second (res://tests/test_landing_dust.gd:89)
+ERROR: Not supported by this display server.
+   at: keyboard_get_keycode_from_physical (servers/display/display_server.cpp:1211)
+   GDScript backtrace (most recent call first):
+       [0] _format_key_event (res://ui/hud/input_glyphs.gd:83)
+       [1] _find_kbm_label (res://ui/hud/input_glyphs.gd:54)
+       [2] get_action_label (res://ui/hud/input_glyphs.gd:40)
+       [3] refresh_key_prompt (res://ui/hud/rage_bar.gd:104)
+       [4] _ready (res://ui/hud/rage_bar.gd:55)
+       [5] test_level1_audio_nodes_placed_once_and_quiet (res://tests/test_level1_audio_placed.gd:41)
+       [6] _initialize (res://tests/run_all.gd:66)
+       [7] test_sounds_are_on_sfx_bus_within_length_and_peak (res://tests/test_ledger_audio.gd:106)
+       [8] _spawn (res://tests/test_ledger_audio.gd:25)
+agent-tools: tests TIMED OUT after 480 s (check for unhandled await or infinite loop)
