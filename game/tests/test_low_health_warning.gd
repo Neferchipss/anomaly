@@ -3,6 +3,7 @@ extends RefCounted
 ## and `impact_feel_intensity` = 0 zeroes the vignette pulse but not the heartbeat.
 
 const WarningScript := preload("res://vfx/low_health/low_health_warning.gd")
+const SettingsScript := preload("res://ui/options/settings.gd")
 
 var _failed: Array[String] = []
 
@@ -93,6 +94,26 @@ func test_impact_feel_zero_kills_pulse_but_not_heartbeat() -> void:
 	Tune.data.impact_feel_intensity = prev
 	_drop(w)
 	_drop(w2)
+
+
+func test_reduce_flashing_slows_and_softens_the_pulse() -> void:
+	var settings: Variant = SettingsScript.shared()
+	var prev: Variant = settings.get_value(&"reduce_flashing")
+	var prev_intensity: float = Tune.data.impact_feel_intensity
+	Tune.data.impact_feel_intensity = 1.0
+	settings.set_value(&"reduce_flashing", true)
+	var w: Node = _spawn()
+	Events.player_health_changed.emit(10.0, 100.0)
+	var peak: float = 0.0
+	for i: int in 300:
+		w.call(&"step", 1.0 / 60.0)
+		peak = maxf(peak, float(w.call(&"get_pulse_amplitude")))
+	var beats: int = int(w.call(&"get_heartbeat").get("play_count"))
+	_check(peak <= 0.5, "reduced pulse too strong: %s" % peak)
+	_check(beats >= 5 and beats <= 6, "expected 1 Hz with reduce_flashing, got %d beats in 5 s" % beats)
+	settings.set_value(&"reduce_flashing", prev)
+	Tune.data.impact_feel_intensity = prev_intensity
+	_drop(w)
 
 
 func test_hud_mounts_exactly_one_warning_that_reacts() -> void:

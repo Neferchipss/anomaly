@@ -3,15 +3,19 @@ extends CanvasLayer
 ## Low-health warning (#692): under 25% health a red comic-ink vignette pulses at ~1.2 Hz and a
 ## heartbeat thumps on the SFX bus. Both fade out over 0.5 s once health is back above 35%
 ## (hysteresis), and stop on `Events.player_died`. The pulse strength follows
-## `Tune.data.impact_feel_intensity`; the heartbeat does not.
+## `Tune.data.impact_feel_intensity`; the heartbeat does not. The Options `reduce_flashing` setting
+## slows the pulse to 1 Hz and halves its depth. The pulse peaks on the thump.
 ## `Tune.data` has no `low_health_*` fields, so the thresholds are constants here (25 / 35 %).
 
 const HeartbeatScript := preload("res://audio/player/low_health_heartbeat.gd")
+const SettingsScript := preload("res://ui/options/settings.gd")
 
 const ON_PCT := 25.0
 const OFF_PCT := 35.0
 const PULSE_HZ := 1.2
 const FADE_S := 0.5
+const REDUCED_PULSE_HZ := 1.0
+const REDUCED_PULSE_SCALE := 0.5
 
 ## Set false to drive `step()` from tests instead of `_process`.
 var auto_step: bool = true
@@ -102,23 +106,30 @@ func _set_on(value: bool) -> void:
 
 func step(delta: float) -> void:
 	var dt: float = maxf(delta, 0.0)
+	var hz: float = REDUCED_PULSE_HZ if _reduce_flashing() else PULSE_HZ
 	_amount = move_toward(_amount, 1.0 if _on else 0.0, dt / FADE_S)
 	if _on:
-		_phase += dt * PULSE_HZ
+		_phase += dt * hz
 		if _phase >= 1.0:
 			_phase = fmod(_phase, 1.0)
 			_beat_due = true
 	elif _amount > 0.0:
-		_phase = fmod(_phase + dt * PULSE_HZ, 1.0)
+		_phase = fmod(_phase + dt * hz, 1.0)
 	if _beat_due and _on:
 		_beat_due = false
 		_heartbeat.beat(_amount)
 	_apply()
 
 
+func _reduce_flashing() -> bool:
+	return SettingsScript.shared().get_value(&"reduce_flashing") == true
+
+
 func _apply() -> void:
 	var intensity: float = clampf(Tune.data.impact_feel_intensity, 0.0, 1.0)
-	var wave: float = 0.5 - 0.5 * cos(_phase * TAU)
+	if _reduce_flashing():
+		intensity *= REDUCED_PULSE_SCALE
+	var wave: float = 0.5 + 0.5 * cos(_phase * TAU)
 	_pulse = wave * intensity
 	_rect.visible = _amount > 0.0
 	_mat.set_shader_parameter("amount", _amount)
