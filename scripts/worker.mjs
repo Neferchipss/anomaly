@@ -213,6 +213,65 @@ async function claim(issue) {
   return true;
 }
 
+// ---------- freeing a task branch from a stale worktree (#676); `--check-worktree` runs the scripted check ----------
+// release / pause: abort an unfinished merge or rebase, then detach so the branch is free for the next worker.
+// `git` is (dir, args, opts) => output|null (allowFail semantics). Returns the steps it ran, in order.
+function freeBranch(git, dir) {
+  const steps = [];
+  for (const [name, args] of [['merge --abort', ['merge', '--abort']], ['rebase --abort', ['rebase', '--abort']], ['checkout --detach', ['checkout', '-q', '--detach']]]) {
+    git(dir, args, { allowFail: true });
+    steps.push(name);
+  }
+  return steps;
+}
+
+// `git worktree list --porcelain` -> [{ path, branch }] (branch null when detached)
+function parseWorktrees(porcelain) {
+  return String(porcelain || '').split(/\r?\n\r?\n/).map((blk) => {
+    const path = /^worktree (.+)$/m.exec(blk)?.[1];
+    const branch = /^branch refs\/heads\/(.+)$/m.exec(blk)?.[1] || null;
+    return path ? { path: path.trim(), branch } : null;
+  }).filter(Boolean);
+}
+
+const usedByPath = (msg) => /(?:is already used by worktree|is already checked out) at '([^']+)'/.exec(String(msg))?.[1] || null;
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+
+// pure decision for the "already used by worktree at <path>" failure:
+//   detach  = the other worktree belongs to a worker that holds no claim on this task
+//   release = it belongs to a worker that holds the task (or to no known worker): never touch it
+function otherWorktreeAction({ path, porcelain, workerIds, issueLabels, me }) {
+  const wanted = norm(path);
+  const entry = parseWorktrees(porcelain).find((w) => norm(w.path) === wanted);
+  const owner = [...workerIds].sort((a, b) => b.length - a.length).find((id) => wanted.split('/').pop() === id.toLowerCase());
+  if (!entry || !owner || owner === me) return { action: 'release', owner: owner || null, reason: 'not another known worker\'s worktree' };
+  if (issueLabels.includes(`agent:${owner}`)) return { action: 'release', owner, reason: `${owner} holds the task` };
+  return { action: 'detach', owner, path: entry.path };
+}
+
+function worktreeCheck() {
+  let bad = 0;
+  const ok = (name, cond) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}`); if (!cond) bad++; };
+  const calls = [];
+  const steps = freeBranch((dir, args) => { calls.push(`${dir}:${args.join(' ')}`); return ''; }, '/wt/a');
+  ok('release: aborts merge, aborts rebase, then detaches, in that order',
+    steps.join(',') === 'merge --abort,rebase --abort,checkout --detach' && calls[0] === '/wt/a:merge --abort' && calls[2] === '/wt/a:checkout -q --detach');
+  const porcelain = 'worktree C:/work/main\nHEAD abc\nbranch refs/heads/main\n\nworktree C:/work/swarm/nefer-claude-11\nHEAD def\nbranch refs/heads/task/482-x\n';
+  const ids = ['nefer-claude-1', 'nefer-claude-11', 'nefer-claude-9'];
+  const path = usedByPath("fatal: 'task/482-x' is already used by worktree at 'C:/work/swarm/nefer-claude-11'");
+  ok('error text gives the other worktree path', path === 'C:/work/swarm/nefer-claude-11');
+  const base = { path, porcelain, workerIds: ids, me: 'nefer-claude-9' };
+  const a = otherWorktreeAction({ ...base, issueLabels: ['status:claimed', 'agent:nefer-claude-9'] });
+  ok('already used, owner holds no claim: detach that worktree', a.action === 'detach' && a.owner === 'nefer-claude-11');
+  const b = otherWorktreeAction({ ...base, issueLabels: ['status:claimed', 'agent:nefer-claude-11'] });
+  ok('already used, owner holds the claim: release, never touch it', b.action === 'release');
+  const c = otherWorktreeAction({ ...base, path: 'C:/elsewhere/manual', issueLabels: [] });
+  ok('already used by an unknown checkout: release', c.action === 'release');
+  const d = otherWorktreeAction({ ...base, path: 'C:/work/swarm/nefer-claude-1', porcelain: porcelain + '\nworktree C:/work/swarm/nefer-claude-1\nbranch refs/heads/task/482-x\n', issueLabels: ['agent:nefer-claude-11'] });
+  ok('worker id matching is exact (claude-1 is not claude-11)', d.action === 'detach' && d.owner === 'nefer-claude-1');
+  process.exit(bad ? 1 : 0);
+}
+
 // ---------- worktree: one checkout per worker, so two workers on a machine never collide ----------
 const base = resolve(root, cfg.workdir);
 const wt = join(base, ME);
@@ -233,7 +292,18 @@ function prepareWorktree(issue) {
   const existing = git(wt, ['branch', '-r', '--list', `origin/task/${issue.number}-*`]).split('\n').map((s) => s.trim()).filter(Boolean)[0];
   if (existing) {
     const local = existing.replace(/^origin\//, '');
-    git(wt, ['checkout', '-B', local, existing]);
+    try { git(wt, ['checkout', '-B', local, existing]); }
+    catch (e) {
+      // another worktree still holds the branch (a worker stopped mid-task, #676): free it when its worker holds no claim, retry once
+      const other = usedByPath(e.message);
+      if (!other) throw e;
+      const labels = labelsOf(ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels']) || {});
+      const d = otherWorktreeAction({ path: other, porcelain: git(wt, ['worktree', 'list', '--porcelain'], { allowFail: true }), workerIds: roster.workers.map((w) => w.id), issueLabels: labels, me: ME });
+      if (d.action !== 'detach') throw new Error(`${local} is held by the worktree at ${other} (${d.reason}); releasing the claim`);
+      log(`${local} was held by ${d.owner}'s worktree with no claim: freeing it`);
+      freeBranch(git, d.path);
+      git(wt, ['checkout', '-B', local, existing]);
+    }
     return local;
   }
   git(wt, ['checkout', '--detach', 'origin/main']);
@@ -376,7 +446,8 @@ function finish(issue, started, result, attempt) {
     `<!-- swarm:metrics worker=${ME} model=${MODEL} model_id=${MODEL_ID || 'unknown'} attempt=${attempt} minutes=${minutes} outcome=${outcome} quota_hits=${quotaHit ? 1 : 0} exit=${result.code} -->\n_Runner: attempt ${attempt}, ${minutes} min, ${outcome}._\n${SIGN}`], { allowFail: true });
   log(`#${issue.number} → ${outcome} after ${minutes} min${quotaHit ? ' (usage limit)' : ''}. Log: ${result.logFile}`);
   // let go of the task branch: git allows a branch in only one worktree, and another worker may take this task next
-  if (outcome !== 'paused') git(wt, ['checkout', '-q', '--detach'], { allowFail: true });
+  // an unfinished merge or rebase is aborted first, or it keeps the branch held (#676); pushed work stays on the remote branch
+  if (outcome !== 'paused') freeBranch(git, wt); // a paused task is resumed by this worker from its held branch
   return { outcome, quotaHit };
 }
 
@@ -493,6 +564,7 @@ async function main() {
     let branch;
     try { branch = prepareWorktree(task); } catch (e) {
       log(`worktree failed: ${e.message}`);
+      gh(['issue', 'comment', String(task.number), '--repo', REPO, '--body', `Released by ${ME}'s runner: could not set up the task branch (${String(e.message).slice(0, 300)}).\n${SIGN}`], { allowFail: true });
       gh(['issue', 'edit', String(task.number), '--repo', REPO, '--remove-label', `agent:${ME},status:claimed`, '--add-label', 'status:ready'], { allowFail: true });
       await sleep(cfg.idle_poll_minutes * MIN); continue;
     }
@@ -527,4 +599,5 @@ ${cs.map((c) => c.body).join('\n\n---\n\n')}
   if (hbTimer) clearInterval(hbTimer);
   log('session over');
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+if (flag('check-worktree')) worktreeCheck();
+else main().catch((e) => { console.error(e); process.exit(1); });
