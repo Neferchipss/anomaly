@@ -1,0 +1,18 @@
+{
+  "scene": "res://vfx/dev/skill_vfx_demo.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 18,
+  "shots": [
+    {
+      "name": "task-534-second-round-glint",
+      "position": [0.0, 1.8, 5.0],
+      "look_at": [0.0, 1.7, 4.0],
+      "fov": 62,
+      "input_hold": { "mode_rifle": 0.12 },
+      "settle_frames": 18
+    }
+  ]
+}

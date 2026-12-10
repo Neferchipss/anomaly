@@ -37,6 +37,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Damage numbers | [damage-numbers](damage-numbers.md) | Fortnite, Borderlands 3 | #69 |
 | Death screen (retry overlay) | [death-screen](death-screen.md) | Hi-Fi RUSH, ULTRAKILL, our pause menu ink style | #230 |
 | Level clear card (end-of-level results) | [level-clear](level-clear.md) | Neon White, ULTRAKILL | #337 |
+| Speedrun timer (run clock and arena splits) | [speedrun-timer](speedrun-timer.md) | Celeste, LiveSplit, Neon White | #482 |
 | Horizon mega-landmark (fog-exempt wreck) | [horizon-mega-landmark](horizon-mega-landmark.md) | Half-Life 2 (Citadel), Sable, our `slide-09` & `env-concept-3d` | #284 |
 | Enemy positional audio cues | [enemy-audio-cues](enemy-audio-cues.md) | Left 4 Dead, DOOM Eternal, ULTRAKILL | #231 (Jackal Claw & Pouncer loops, `EnemyAudioLoopPool`) |
 | Level 1 Dry Cistern dressing | [level1-dry-cistern-art](level1-dry-cistern-art.md) | LA River channel, Chand Baori, irrigation pump houses, Sable | #335 |
@@ -50,6 +51,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Crusher Pit set dressing (scrap compactor bed, container ring) | [level2-crusher-pit-art](level2-crusher-pit-art.md) | Scrap balers (HYDAC, Enerpat), intermodal containers, scrapyards, overhead cable runs | #400 (Level 2 A1 art) |
 | Hanging Derrick set dressing (rusted derrick crane yard, siphon cables, Kite nests) | [level2-hanging-derrick-art](level2-hanging-derrick-art.md) | Derricks, lattice crawler cranes, scrapyards, catenary power lines, black kite nests, tarp rigging | #414 (Level 2 A2 art) |
 | Level 2 walks art (Rigger's Gap crane rig, Cable Catwalk) | [level2-walks-art](level2-walks-art.md) | Gantry cranes, catenary cables, intermodal container stacks, Half-Life 2 Route Kanal, Borderlands | #485 |
+| Level 3 walks art (Shanty Overpass, Blast Breach barricade) | [level3-walks-art](level3-walks-art.md) | Kowloon Walled City, shanty towns, Dharavi, barricades, Jersey barriers, Half-Life 2 Route Kanal | #486 |
 | Jackal Claw voice & foley | [jackal-claw-audio](jackal-claw-audio.md) | spotted hyena calls, metal/servo foley, Left 4 Dead, ULTRAKILL | #366 (`JackalClawAudio`) |
 | Scrap Kite voice & foley | [scrap-kite-audio](scrap-kite-audio.md) | ULTRAKILL Drone/Virtue, Left 4 Dead, ratchet/winch mechanics, stick-slip friction | #398 (`ScrapKiteAudio`) |
 | Jackal Pouncer voice (hiss, crouch whistle, leap, bottle burst) | [jackal-pouncer-audio](jackal-pouncer-audio.md) | Left 4 Dead Hunter, ULTRAKILL Filth & Cerberus, pressure-vessel failure (patent) | #383 (`JackalPouncerAudio`) |
@@ -58,6 +60,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Exit connector dressing (dead run-off channel) | [level1-exit-connector-art](level1-exit-connector-art.md) | TxDOT siphons, Dust Bowl farms, Half-Life 2 Route Kanal | #371 (Level 1 exit art) |
 | Brute (heavy gunner, breakable drum) | [brute](brute.md) | DOOM Eternal Arachnotron + Mancubus, ULTRAKILL, Gears of War | #375 |
 | Slanted Bazaar set dressing (L3 A1 market street) | [level3-slanted-bazaar-art](level3-slanted-bazaar-art.md) | Kowloon Walled City, Rocinha rooftops, Chernobyl vehicle fields, Varosha, Makoko plank walkways, Half-Life 2 | #408 (Level 3 A1 art) |
+| Boss Core model (reactor heart, armour petals, vent valves, iris) | [boss-core](boss-core.md) | reactor pressure vessel, blast furnace hearth, relief/gate valve, optical iris diaphragm, DOOM Eternal Icon of Sin | #561 |
 | Boss Piston Arm model (14 m hydraulic fist) | [boss-piston-arm](boss-piston-arm.md) | Excavator arm, hydraulic cylinder, hydraulic press, industrial robot joint | #560 |
 | Brute model (centaur gunner, shoulder drum, rear tank) | [brute](brute.md#model-396) | slide-11 concept, M134 minigun, draft horse, gas cylinder | #396 |
 | Overpass Plaza set dressing (L3 A2 collapsed interchange) | [level3-overpass-plaza-art](level3-overpass-plaza-art.md) | Cypress Street Viaduct, Hanshin Expressway collapse, Morandi Bridge, Cheonggyecheon, Gotthard tunnel portal, Tohoku tsunami vehicles | #415 (Level 3 A2 art) |
@@ -68,4 +71,5 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Breakable props (crate, drum, lamp, jar, junk + the bone-white rivet mark) | [breakables](breakables.md) | HL2/DOOM Eternal breakable archetypes, Borderlands/Hi-Fi Rush graphic marks, FMF2 ink silhouettes (from memory) | #629 |
 | Furnace Exhaust Vent (L5 steam hazard) | [furnace-vent](furnace-vent.md) | Gamedeveloper telegraphing, ULTRAKILL, DOOM Eternal hazards | #447 |
 | Skill tree sounds (buy clunk, refund ratchet, point-earned chime, deny knock) | [skill-tree-audio](skill-tree-audio.md) | Hades Mirror, Borderlands 2, Dead Cells forge, Sekiro | #525 (`SkillSfx`) |
+| Remnant props (D-006) | [remnant-props.md](remnant-props.md) | The Last of Us Part II, Return of the Obra Dinn, Disco Elysium | #654 |
 | Skill tree screen (columns, fork pairs, locked reasons) | [skill-tree-screen](skill-tree-screen.md) | Hades Mirror, Ultrakill shop, Sekiro | #527 |
