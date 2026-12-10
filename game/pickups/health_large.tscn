@@ -1,6 +1,8 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://pickups/health_pickup.gd" id="1_pickup"]
+[ext_resource type="PackedScene" path="res://art/pickups/health_large.glb" id="2_model"]
+[ext_resource type="Texture2D" path="res://art/pickups/pickup_palette.png" id="3_palette"]
 
 [sub_resource type="StandardMaterial3D" id="ink_outline"]
 cull_mode = 1
@@ -9,34 +11,16 @@ albedo_color = Color(0.078, 0.063, 0.071, 1)
 grow = true
 grow_amount = 0.026
 
-[sub_resource type="StandardMaterial3D" id="ink_outline_thin"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.078, 0.063, 0.071, 1)
-grow = true
-grow_amount = 0.018
-
-[sub_resource type="StandardMaterial3D" id="case_mat"]
+[sub_resource type="StandardMaterial3D" id="pickup_mat"]
 next_pass = SubResource("ink_outline")
 diffuse_mode = 3
 specular_mode = 1
-albedo_color = Color(0.16, 0.78, 0.36, 1)
+albedo_texture = ExtResource("3_palette")
 roughness = 0.88
+texture_filter = 0
 emission_enabled = true
-emission = Color(0.16, 0.78, 0.36, 1)
 emission_energy_multiplier = 0.26
-
-[sub_resource type="StandardMaterial3D" id="cross_mat"]
-next_pass = SubResource("ink_outline_thin")
-shading_mode = 0
-albedo_color = Color(0.96, 0.94, 0.9, 1)
-
-[sub_resource type="StandardMaterial3D" id="dark_mat"]
-next_pass = SubResource("ink_outline_thin")
-diffuse_mode = 3
-specular_mode = 1
-albedo_color = Color(0.15, 0.13, 0.16, 1)
-roughness = 0.92
+emission_texture = ExtResource("3_palette")
 
 [sub_resource type="StandardMaterial3D" id="ring_outer_mat"]
 shading_mode = 0
@@ -45,22 +29,6 @@ albedo_color = Color(0.078, 0.063, 0.071, 1)
 [sub_resource type="StandardMaterial3D" id="ring_inner_mat"]
 shading_mode = 0
 albedo_color = Color(0.18, 0.82, 0.38, 1)
-
-[sub_resource type="BoxMesh" id="case_mesh"]
-material = SubResource("case_mat")
-size = Vector3(0.64, 0.56, 0.34)
-
-[sub_resource type="BoxMesh" id="cross_v"]
-material = SubResource("cross_mat")
-size = Vector3(0.16, 0.4, 0.39)
-
-[sub_resource type="BoxMesh" id="cross_h"]
-material = SubResource("cross_mat")
-size = Vector3(0.4, 0.16, 0.39)
-
-[sub_resource type="BoxMesh" id="latch_mesh"]
-material = SubResource("dark_mat")
-size = Vector3(0.28, 0.08, 0.1)
 
 [sub_resource type="CylinderMesh" id="ring_outer"]
 material = SubResource("ring_outer_mat")
@@ -102,15 +70,8 @@ mesh = SubResource("ring_inner")
 [node name="Visual" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
 
-[node name="Case" type="MeshInstance3D" parent="Visual"]
-mesh = SubResource("case_mesh")
+[node name="Model" parent="Visual" instance=ExtResource("2_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
 
-[node name="CrossV" type="MeshInstance3D" parent="Visual"]
-mesh = SubResource("cross_v")
-
-[node name="CrossH" type="MeshInstance3D" parent="Visual"]
-mesh = SubResource("cross_h")
-
-[node name="Latch" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
-mesh = SubResource("latch_mesh")
+[node name="health_large" parent="Visual/Model" index="0"]
+material_override = SubResource("pickup_mat")
