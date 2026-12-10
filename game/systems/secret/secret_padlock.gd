@@ -10,7 +10,13 @@ const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
 ## The reserved weakpoint colour (art bible).
 const AMBER := Color("ffb21f")
-const IRON := Color(0.2, 0.19, 0.21)
+## Centre of the painted disc on the front of the model, in the padlock's space: the disc is at
+## (0, 0.254) on the model, and `Model` (secret_padlock.tscn) sits 0.21 below the padlock's origin.
+const WEAKPOINT_AT := Vector3(0.0, 0.044, 0.12)
+## Front face of the model's disc is at z = 0.125.
+const GLOW_Z: float = 0.127
+const DISC_RADIUS_M: float = 0.08
+const GLOW_ALPHA: float = 0.35
 
 ## The `SecretPocket` this lock opens.
 @export var pocket: NodePath
@@ -25,13 +31,14 @@ func _ready() -> void:
 	_damageable.max_health = Tune.data.secret_kit_padlock_health
 	add_child(_damageable)
 	_damageable.damaged.connect(_on_damaged)
-	# body: shackle + case; weakpoint: the amber keyhole
-	_part("Body", Vector3(0.5, 0.42, 0.22), Vector3(0, 0.0, 0), IRON, false)
-	_part("Shackle", Vector3(0.34, 0.3, 0.1), Vector3(0, 0.33, 0), IRON, false)
-	_weak = _part("Weakpoint", Vector3(0.14, 0.14, 0.06), Vector3(0, -0.02, 0.13), AMBER, true)
+	# hitboxes only, `Model` is the visual. body: shackle + case; weakpoint: the amber disc
+	_part("Body", Vector3(0.5, 0.42, 0.22), Vector3(0, 0.0, 0), false)
+	_part("Shackle", Vector3(0.34, 0.3, 0.1), Vector3(0, 0.33, 0), false)
+	_weak = _part("Weakpoint", Vector3(0.14, 0.14, 0.06), WEAKPOINT_AT, true)
+	_add_glow()
 
 
-func _part(part_name: String, size: Vector3, at: Vector3, color: Color, weak: bool) -> StaticBody3D:
+func _part(part_name: String, size: Vector3, at: Vector3, weak: bool) -> StaticBody3D:
 	var box := StaticBody3D.new()
 	box.set_script(HurtboxScript)
 	box.name = part_name
@@ -43,20 +50,31 @@ func _part(part_name: String, size: Vector3, at: Vector3, color: Color, weak: bo
 	bs.size = size
 	shape.shape = bs
 	box.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mesh.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	if weak:
-		mat.emission_enabled = true
-		mat.emission = color
-		mat.emission_energy_multiplier = 1.5
-	mesh.material_override = mat
-	box.add_child(mesh)
 	add_child(box)
 	return box
+
+
+## The reserved-amber glow laid over the painted disc; additive, so the paint still shows.
+func _add_glow() -> void:
+	var disc := CylinderMesh.new()
+	disc.top_radius = DISC_RADIUS_M
+	disc.bottom_radius = DISC_RADIUS_M
+	disc.height = 0.002
+	disc.radial_segments = 24
+	disc.rings = 0
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(AMBER, GLOW_ALPHA)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Glow"
+	mesh.mesh = disc
+	mesh.material_override = mat
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh.rotation_degrees.x = 90.0
+	mesh.position.z = GLOW_Z - WEAKPOINT_AT.z
+	_weak.add_child(mesh)
 
 
 func _on_damaged(_amount: float, _source: Node, is_weakpoint: bool) -> void:

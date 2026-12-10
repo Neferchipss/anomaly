@@ -17,6 +17,9 @@ extends Node
 ## - Declarative input driving: `input_hold: { action: seconds }` and
 ##   `timeline: [ { at, press|release|tap } ]`
 ## - `use_scene_camera: true` to keep the loaded scene's own active Camera3D
+##
+## Exits 1 if any instanced scene lost a script (it no longer compiles): Godot instantiates it
+## anyway as a bare node with no visual or AI, which records as a valid-looking clip (#897).
 
 const DEFAULT_SPEC_PATH := "res://tools/shots/clip.json"
 
@@ -72,6 +75,7 @@ func _ready() -> void:
 	_settle_frames = maxi(0, int(_cfg.get("settle_frames", 10)))
 	_record_frames = maxi(1, int(round(duration_s * float(_capture_fps))))
 
+	get_tree().node_added.connect(_check_scripts)
 	var scene_path: String = str(_cfg.get("scene", ""))
 	if scene_path != "":
 		var packed: Resource = load(scene_path)
@@ -105,6 +109,29 @@ func _ready() -> void:
 	_prepare_timeline()
 	print("[clip_rig] scene=%s settle=%d record=%d capture_fps=%d rig_cam=%s" % [
 		scene_path, _settle_frames, _record_frames, _capture_fps, str(_use_rig_camera)])
+
+
+## Node paths under `instance` that its scene file gives a script but that have none.
+static func missing_scripts(instance: Node) -> PackedStringArray:
+	var missing := PackedStringArray()
+	if instance.scene_file_path == "":
+		return missing
+	var state: SceneState = (load(instance.scene_file_path) as PackedScene).get_state()
+	for i: int in state.get_node_count():
+		for p: int in state.get_node_property_count(i):
+			if state.get_node_property_name(i, p) != &"script" or state.get_node_property_value(i, p) == null:
+				continue
+			var node: Node = instance.get_node_or_null(state.get_node_path(i))
+			if node != null and node.get_script() == null:
+				missing.append(str(state.get_node_path(i)))
+	return missing
+
+
+func _check_scripts(node: Node) -> void:
+	for path: String in missing_scripts(node):
+		push_error("[clip_rig] %s: node '%s' lost its script; fix the compile error above, the clip would be invalid" % [
+			node.scene_file_path, path])
+		get_tree().quit(1)
 
 
 static func resolve_clip_config(root_spec: Dictionary, clip_idx: int) -> Dictionary:
