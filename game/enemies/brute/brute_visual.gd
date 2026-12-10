@@ -1,44 +1,63 @@
 class_name BruteVisual
 extends Node3D
-## Greybox centaur rig for the Brute (D-001 heavy gunner), built under `VisualRoot` so `lane:art`
-## can swap in the real model later. Faces -Z. Parts: lower (horse) body with four legs, upright
-## torso, head, gatling arm with 6 barrels, shoulder feed drum (amber weakpoint), rear tank
-## placeholder (dull steel, NOT a weakpoint yet: part 2).
+## The Brute (D-001 heavy gunner) wears the art lane's `brute.glb` (#396, optimised to <= 8k tris in #848)
+## under `VisualRoot`, loaded through `glb_loader.gd` like the Jackal Claw (#341). Faces -Z. Rigid parts:
+## `body` > `leg_*`, `rear_tank`, `rear_tank_burst`; `torso` > `head`, `gatling_arm` > `gatling_barrel`,
+## `feed_drum`, `feed_drum_stump`. The feed drum and rear tank are the amber weakpoints; the stump and the
+## burst tank are their broken versions (hidden until they break).
 ##
 ## Spin-up is white-hot (`#fff4e0` glow + light), never cyan: it cannot be parried.
 
+const GLB_LOADER := preload("res://art/weapons/glb_loader.gd")
+const GLB_PATH := "res://art/enemies/brute/brute.glb"
+const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+const PART_NAMES: Array[String] = [
+	"body", "torso", "head", "leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel",
+	"feed_drum", "feed_drum_stump", "rear_tank", "rear_tank_burst",
+]
+const AMBER_MATERIAL_NAME := "brute_amber"
+const OUTLINE_GROW_M := 0.025
+const GLOW_IDLE := 0.06
+const GLOW_FLASH := 1.1
+
 const INK_COLOR := Color("#141012")
-const HIDE_DARK := Color("#4a3a33")
-const HIDE_MID := Color("#6b5547")
-const ARMOR := Color("#5d5a55")
 const STEEL := Color("#7c7f84")
 const AMBER := Color("#ffb21f")
 const AMBER_EMISSION := Color("#ff7b00")
-const STUMP_AMBER := Color("#b9700f")
 const WHITE_HOT := Color("#fff4e0")
 
-const DRUM_POS := Vector3(0.78, 3.05, -0.55)
-const MUZZLE_POS := Vector3(0.9, 2.45, -2.5)
-const TANK_POS := Vector3(0, 2.25, 1.55)
-const ARM_PIVOT := Vector3(0.82, 2.6, -0.9)
+## Fallbacks (the real values are read off the model in `_build_rig`).
+const DRUM_POS := Vector3(-0.59, 2.8, -0.57)
+const MUZZLE_POS := Vector3(-0.1, 1.85, -2.7)
+const TANK_POS := Vector3(-0.09, 1.93, 0.2)
+## Pivot of the gatling arm in the glb; `Brute` offsets its parry tell from it.
+const ARM_PIVOT := Vector3(0.522, 2.744, -0.987)
+## `Brute.MUZZLE_LOCAL`, which it uses for the tell offset.
+const TELL_MUZZLE_LOCAL := Vector3(0.9, 2.45, -2.5)
 const SCORCH := Color("#2a1f1a")
 const STOMP_RING := Color("#ff4a1c")
 
+var _model: Node3D
+var _part_drum: MeshInstance3D
+var _part_stump: MeshInstance3D
+var _part_tank: MeshInstance3D
+var _part_burst: MeshInstance3D
+var _part_barrel: MeshInstance3D
+var _arm_anchor: Node3D
+var _drum_center: Vector3 = DRUM_POS
+var _tank_center: Vector3 = TANK_POS
+var _muzzle_pos: Vector3 = MUZZLE_POS
 var _body_meshes: Array[MeshInstance3D] = []
 var _legs: Array[Node3D] = []
 var _barrels_pivot: Node3D
-var _drum_group: Node3D
-var _stump_group: Node3D
 var _heat_light: OmniLight3D
 var _tracer: Node3D
 var _sparks: CPUParticles3D
-var _mat_barrel: StandardMaterial3D
-var _mat_drum: StandardMaterial3D
-var _mat_stump: StandardMaterial3D
-var _mat_tank: StandardMaterial3D
+var _mat_barrel: ShaderMaterial
+var _mat_drum: ShaderMaterial
+var _mat_tank: ShaderMaterial
 var _arm_pivot: Node3D
 var _arm_meshes: Array[MeshInstance3D] = []
-var _tank_mesh: MeshInstance3D
 var _tank_blast: CPUParticles3D
 var _tank_light: OmniLight3D
 var _tank_detonated: bool = false
@@ -86,9 +105,9 @@ func update_pose(delta: float, speed_ratio: float) -> void:
 	_walk_phase += delta * (1.5 + speed_ratio * 4.5)
 	for i: int in _legs.size():
 		var swing: float = sin(_walk_phase + (PI if i % 3 != 0 else 0.0)) * 0.35 * speed_ratio
-		_legs[i].rotation.x = swing + (_scrape if i == 0 else (-_scrape if i == 1 else 0.0))
+		_legs[i].rotation.x = swing + (_scrape if i == 0 else (-_scrape if i == 2 else 0.0))
 	if _barrels_pivot != null:
-		_barrels_pivot.rotate_z(_spin_speed * delta)
+		_barrels_pivot.rotate_object_local(Vector3.BACK, _spin_speed * delta)
 	if _drum_flash_left > 0.0:
 		_drum_flash_left = maxf(_drum_flash_left - delta, 0.0)
 		_refresh_drum_emission()
@@ -114,7 +133,7 @@ func set_firing(active: bool, sweep_yaw: float = 0.0) -> void:
 		_spin_speed = 30.0
 		_apply_heat()
 		_tracer.visible = true
-		_tracer.position = MUZZLE_POS
+		_tracer.position = _muzzle_pos
 		_tracer.rotation = Vector3(0.0, sweep_yaw, 0.0)
 	else:
 		_tracer.visible = false
@@ -132,8 +151,8 @@ func break_drum() -> void:
 	if _drum_broken:
 		return
 	_drum_broken = true
-	_drum_group.visible = false
-	_stump_group.visible = true
+	_part_drum.visible = false
+	_part_stump.visible = true
 	_sparks.restart()
 	_sparks.emitting = true
 	_spin_speed = 0.0
@@ -161,7 +180,7 @@ func get_barrel_arm_meshes() -> Array[MeshInstance3D]:
 
 
 func get_arm_anchor() -> Node3D:
-	return _arm_pivot
+	return _arm_anchor
 
 
 ## 0..1 charge wind-up: head and shoulders drop, front hooves scrape the ground. Not cyan.
@@ -228,10 +247,9 @@ func detonate_tank() -> void:
 	if _tank_detonated:
 		return
 	_tank_detonated = true
-	_tank_mesh.scale = Vector3(0.65, 0.65, 0.65)
-	_mat_tank.albedo_color = SCORCH
+	_part_tank.visible = false
+	_part_burst.visible = true
 	_tank_flash_left = 0.0
-	_mat_tank.emission_energy_multiplier = 0.45
 	_tank_blast.restart()
 	_tank_blast.emitting = true
 	_tank_light.visible = true
@@ -254,10 +272,8 @@ func play_death(_by_weakpoint: bool) -> void:
 func _apply_heat() -> void:
 	if _mat_barrel == null:
 		return
-	_mat_barrel.emission_enabled = true
-	_mat_barrel.emission = WHITE_HOT
-	_mat_barrel.emission_energy_multiplier = _heat * 5.0
-	_mat_barrel.albedo_color = STEEL.lerp(WHITE_HOT, _heat)
+	_mat_barrel.set_shader_parameter(&"emissive_energy", _heat * 4.5)
+	_mat_barrel.set_shader_parameter(&"albedo_color", Color.WHITE.lerp(WHITE_HOT, _heat * 0.6))
 	_heat_light.visible = _heat > 0.02
 	_heat_light.light_energy = _heat * 6.0
 
@@ -266,100 +282,94 @@ func _refresh_tank_emission() -> void:
 	if _mat_tank == null or _tank_detonated:
 		return
 	var flash: float = clampf(_tank_flash_left / 0.14, 0.0, 1.0)
-	_mat_tank.emission_energy_multiplier = lerpf(0.65, 3.8, flash)
+	_mat_tank.set_shader_parameter(&"emissive_energy", lerpf(GLOW_IDLE, GLOW_FLASH, flash))
 
 
 func _refresh_drum_emission() -> void:
 	if _mat_drum == null:
 		return
 	var flash: float = clampf(_drum_flash_left / 0.14, 0.0, 1.0)
-	_mat_drum.emission_energy_multiplier = lerpf(0.65, 3.8, flash)
+	_mat_drum.set_shader_parameter(&"emissive_energy", lerpf(GLOW_IDLE, GLOW_FLASH, flash))
 
 
 func _build_rig() -> void:
-	var hide := _make_mat(HIDE_MID, 0.03)
-	var hide_dark := _make_mat(HIDE_DARK, 0.03)
-	var armor := _make_mat(ARMOR, 0.03)
-	var steel := _make_mat(STEEL, 0.025)
-	_mat_barrel = _make_mat(STEEL, 0.02)
-	_mat_drum = _make_mat(AMBER, 0.03)
-	_mat_drum.emission_enabled = true
-	_mat_drum.emission = AMBER_EMISSION
-	_mat_drum.emission_energy_multiplier = 0.65
-	_mat_tank = _make_mat(AMBER, 0.03)
-	_mat_tank.emission_enabled = true
-	_mat_tank.emission = AMBER_EMISSION
-	_mat_tank.emission_energy_multiplier = 0.65
-	_mat_stump = _make_mat(STUMP_AMBER, 0.03)
-	_mat_stump.emission_enabled = true
-	_mat_stump.emission = AMBER_EMISSION
-	_mat_stump.emission_energy_multiplier = 0.5
+	var model: Node3D = GLB_LOADER.new()
+	model.name = "Model"
+	model.set("glb_path", GLB_PATH)
+	model.set("disable_shadows", false)
+	add_child(model)
+	var parts: Dictionary = {} # part name -> MeshInstance3D
+	for part_name: String in PART_NAMES:
+		var part := model.find_child(part_name, true, false) as MeshInstance3D
+		if part == null:
+			push_error("BruteVisual: %s has no part %s" % [GLB_PATH, part_name])
+			model.queue_free()
+			return
+		parts[part_name] = part
+	_model = model
+	_part_drum = parts["feed_drum"]
+	_part_stump = parts["feed_drum_stump"]
+	_part_tank = parts["rear_tank"]
+	_part_burst = parts["rear_tank_burst"]
+	_part_barrel = parts["gatling_barrel"]
+	_arm_pivot = parts["gatling_arm"]
+	_barrels_pivot = _part_barrel
+	_part_stump.visible = false
+	_part_burst.visible = false
+	for leg_name: String in ["leg_fl", "leg_rl", "leg_fr", "leg_rr"]:
+		_legs.append(parts[leg_name])
 
-	# Lower (horse) body, 3 m long.
-	_add_box(self, "LowerBody", Vector3(1.5, 1.1, 3.0), Vector3(0, 1.45, 0.45), hide)
-	_add_box(self, "Haunch", Vector3(1.6, 1.2, 1.1), Vector3(0, 1.55, 1.5), hide_dark)
-	# Rear tank (amber weakpoint): cylinder across the back.
-	var tank := _add_cyl(self, "RearTank", 0.42, 1.2, TANK_POS, _mat_tank, false)
-	tank.rotation.z = deg_to_rad(90.0)
-	_tank_mesh = tank
-	_add_box(self, "TankStrap", Vector3(0.2, 0.9, 1.0), Vector3(0, 2.15, 1.55), armor)
-	# Four legs.
-	for lx: float in [-0.6, 0.6]:
-		for lz: float in [-0.7, 1.55]:
-			var pivot := Node3D.new()
-			pivot.name = "Leg"
-			pivot.position = Vector3(lx, 1.0, lz)
-			add_child(pivot)
-			_add_box(pivot, "Upper", Vector3(0.38, 1.0, 0.4), Vector3(0, -0.5, 0), hide_dark)
-			_add_box(pivot, "Hoof", Vector3(0.46, 0.22, 0.56), Vector3(0, -0.95, -0.04), armor)
-			_legs.append(pivot)
-	# Upright torso on the front of the lower body.
-	_add_box(self, "Torso", Vector3(1.25, 1.35, 0.85), Vector3(0, 2.55, -0.8), armor)
-	_add_box(self, "Chest", Vector3(1.0, 0.6, 0.2), Vector3(0, 2.75, -1.25), hide_dark)
-	_add_box(self, "Head", Vector3(0.5, 0.45, 0.5), Vector3(0, 3.5, -0.85), hide_dark)
-	_add_box(self, "Visor", Vector3(0.4, 0.1, 0.1), Vector3(0, 3.5, -1.12), steel)
-	# Left arm (idle) and right gatling arm.
-	_add_box(self, "LeftArm", Vector3(0.35, 1.0, 0.35), Vector3(-0.85, 2.4, -0.9), hide)
-	_arm_pivot = Node3D.new()
-	_arm_pivot.name = "ArmPivot"
-	_arm_pivot.position = ARM_PIVOT
-	add_child(_arm_pivot)
-	_arm_meshes.append(_add_box(_arm_pivot, "RightArm", Vector3(0.4, 0.5, 1.0), Vector3(0.82, 2.45, -1.2) - ARM_PIVOT, armor))
-	# Gatling: housing plus a spinning cluster of 6 barrels (all on the arm pivot, for the backhand).
-	_arm_meshes.append(_add_box(_arm_pivot, "GatlingHousing", Vector3(0.5, 0.5, 0.7), Vector3(0.9, 2.45, -1.85) - ARM_PIVOT, steel))
-	_barrels_pivot = Node3D.new()
-	_barrels_pivot.name = "Barrels"
-	_barrels_pivot.position = Vector3(0.9, 2.45, -2.3) - ARM_PIVOT
-	_arm_pivot.add_child(_barrels_pivot)
-	for i: int in 6:
-		var a: float = TAU * float(i) / 6.0
-		var b := _add_cyl(_barrels_pivot, "Barrel", 0.06, 0.9, Vector3(cos(a) * 0.17, sin(a) * 0.17, 0.0), _mat_barrel, false)
-		b.rotation.x = deg_to_rad(90.0)
-		_arm_meshes.append(b)
+	# Materials: one comic material per source (shared), own copies for the parts that glow on their own.
+	var shared: Dictionary = {}
+	for part_name: String in PART_NAMES:
+		var part: MeshInstance3D = parts[part_name]
+		for i: int in part.mesh.get_surface_count():
+			var source := part.mesh.surface_get_material(i) as BaseMaterial3D
+			if source == null:
+				continue
+			var own: bool = part_name in ["feed_drum", "rear_tank", "gatling_barrel"]
+			var mat: ShaderMaterial
+			if own:
+				mat = _make_model_mat(source, part_name)
+			else:
+				if not shared.has(source):
+					shared[source] = _make_model_mat(source, part_name)
+				mat = shared[source]
+			part.set_surface_override_material(i, mat)
+			if part_name == "feed_drum":
+				_mat_drum = mat
+			elif part_name == "rear_tank":
+				_mat_tank = mat
+			elif part_name == "gatling_barrel":
+				_mat_barrel = mat
+	for part_name: String in ["body", "torso", "head", "leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel"]:
+		_body_meshes.append(parts[part_name])
+	_arm_meshes.append(_arm_pivot)
+	_arm_meshes.append(_part_barrel)
+
+	# Real positions of the weakpoints, the muzzle and the pivots, in this node's space.
+	_drum_center = _part_center(_part_drum)
+	_tank_center = _part_center(_part_tank)
+	var barrel_box: AABB = _part_barrel.get_aabb()
+	var muzzle_local := Vector3(barrel_box.get_center().x, barrel_box.get_center().y, barrel_box.position.z)
+	_muzzle_pos = to_local(_part_barrel.to_global(muzzle_local))
+	# `Brute` places the cyan ParryTell at MUZZLE_LOCAL - ARM_PIVOT + (0, 0, 0.8) in the arm anchor's space;
+	# this anchor sits so that spot lands on the real muzzle, and it swings with the arm.
+	var anchor := Node3D.new()
+	anchor.name = "ArmAnchor"
+	_arm_pivot.add_child(anchor)
+	var wanted_in_arm: Vector3 = _arm_pivot.to_local(to_global(_muzzle_pos))
+	anchor.position = wanted_in_arm - (TELL_MUZZLE_LOCAL - ARM_PIVOT + Vector3(0.0, 0.0, 0.8))
+	_arm_anchor = anchor
+	_fit_hitboxes()
+
 	_heat_light = OmniLight3D.new()
 	_heat_light.name = "HeatLight"
-	_heat_light.position = MUZZLE_POS + Vector3(0, 0, 0.4)
+	_heat_light.position = _muzzle_pos + Vector3(0, 0, 0.4)
 	_heat_light.light_color = WHITE_HOT
 	_heat_light.omni_range = 7.0
 	_heat_light.visible = false
 	add_child(_heat_light)
-	# Shoulder feed drum (amber weakpoint) + belt to the housing.
-	_drum_group = Node3D.new()
-	_drum_group.name = "FeedDrum"
-	_drum_group.position = DRUM_POS
-	add_child(_drum_group)
-	var drum := _add_cyl(_drum_group, "Drum", 0.42, 0.55, Vector3.ZERO, _mat_drum, false)
-	drum.rotation.z = deg_to_rad(90.0)
-	_add_box(_drum_group, "Belt", Vector3(0.1, 0.1, 0.9), Vector3(0.0, -0.45, -0.65), steel)
-	# Broken stump: short dull-amber cylinder, still a x2.5 weakpoint.
-	_stump_group = Node3D.new()
-	_stump_group.name = "DrumStump"
-	_stump_group.position = DRUM_POS - Vector3(0, 0.15, 0)
-	_stump_group.visible = false
-	add_child(_stump_group)
-	var st := _add_cyl(_stump_group, "Stump", 0.24, 0.22, Vector3.ZERO, _mat_stump, false)
-	st.rotation.z = deg_to_rad(90.0)
-	_add_box(_stump_group, "Jag", Vector3(0.12, 0.3, 0.12), Vector3(0.1, 0.18, 0.05), _make_mat(HIDE_DARK, 0.02))
 	_sparks = CPUParticles3D.new()
 	_sparks.name = "BreakSparks"
 	_sparks.emitting = false
@@ -381,7 +391,7 @@ func _build_rig() -> void:
 	spark_mat.emission_energy_multiplier = 3.0
 	spark_mesh.material = spark_mat
 	_sparks.mesh = spark_mesh
-	_sparks.position = DRUM_POS
+	_sparks.position = _drum_center
 	add_child(_sparks)
 	_build_tank_fx()
 	_build_stomp_ring()
@@ -398,7 +408,7 @@ func _build_rig() -> void:
 	_tracer = Node3D.new()
 	_tracer.name = "Tracer"
 	_tracer.visible = false
-	_tracer.position = MUZZLE_POS
+	_tracer.position = _muzzle_pos
 	var beam_mi := MeshInstance3D.new()
 	beam_mi.name = "Beam"
 	beam_mi.mesh = beam
@@ -406,6 +416,79 @@ func _build_rig() -> void:
 	beam_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_tracer.add_child(beam_mi)
 	add_child(_tracer)
+
+
+## Centre of a part's mesh in this node's space.
+func _part_center(part: MeshInstance3D) -> Vector3:
+	return to_local(part.to_global(part.get_aabb().get_center()))
+
+
+## Brute's `DrumHitbox` / `TankHitbox` sit on the real drum and tank (a lone visual has no host to fit).
+func _fit_hitboxes() -> void:
+	var host := get_parent()
+	if host == null:
+		return
+	_fit_hitbox(host.get_node_or_null("DrumHitbox") as Node3D, _part_drum, _drum_center)
+	_fit_hitbox(host.get_node_or_null("TankHitbox") as Node3D, _part_tank, _tank_center)
+
+
+func _fit_hitbox(box: Node3D, part: MeshInstance3D, center: Vector3) -> void:
+	if box == null:
+		return
+	box.position = _host_space(center)
+	for child: Node in box.get_children():
+		var shape_node := child as CollisionShape3D
+		if shape_node != null and shape_node.shape is SphereShape3D:
+			var sphere := (shape_node.shape as SphereShape3D).duplicate() as SphereShape3D
+			var size: Vector3 = part.get_aabb().size
+			sphere.radius = maxf(0.3, maxf(size.x, maxf(size.y, size.z)) * 0.5)
+			shape_node.shape = sphere
+
+
+func _host_space(local_pos: Vector3) -> Vector3:
+	var host := get_parent() as Node3D
+	return host.to_local(to_global(local_pos)) if host != null else local_pos
+
+
+## Centre of the drum / tank in this node's space (the hitboxes are fitted to it).
+func get_drum_center() -> Vector3:
+	return _drum_center
+
+
+func get_tank_center() -> Vector3:
+	return _tank_center
+
+
+## The glb's painted material under the shared comic shader, with an ink hull. Amber parts glow.
+func _make_model_mat(source: BaseMaterial3D, part_name: String) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = COMIC_SHADER
+	mat.set_shader_parameter(&"albedo_color", Color.WHITE if source.albedo_texture != null else source.albedo_color)
+	if source.albedo_texture != null:
+		mat.set_shader_parameter(&"albedo_texture", source.albedo_texture)
+	mat.set_shader_parameter(&"band_mid_brightness", 0.70)
+	mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
+	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+	mat.set_shader_parameter(&"specular_strength", 0.06)
+	mat.set_shader_parameter(&"specular_exponent", 18.0)
+	if source.resource_name == AMBER_MATERIAL_NAME or part_name == "feed_drum_stump":
+		mat.set_shader_parameter(&"emissive_enabled", true)
+		mat.set_shader_parameter(&"emissive_color", AMBER_EMISSION)
+		mat.set_shader_parameter(&"emissive_energy", GLOW_IDLE)
+		mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+	elif part_name == "gatling_barrel":
+		mat.set_shader_parameter(&"emissive_enabled", true)
+		mat.set_shader_parameter(&"emissive_color", WHITE_HOT)
+		mat.set_shader_parameter(&"emissive_energy", 0.0)
+		mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.cull_mode = BaseMaterial3D.CULL_FRONT
+	ink.grow = true
+	ink.grow_amount = OUTLINE_GROW_M
+	ink.albedo_color = INK_COLOR
+	mat.next_pass = ink
+	return mat
 
 
 func _build_tank_fx() -> void:
@@ -431,11 +514,11 @@ func _build_tank_fx() -> void:
 	blast_mat.emission_energy_multiplier = 4.0
 	blast_mesh.material = blast_mat
 	_tank_blast.mesh = blast_mesh
-	_tank_blast.position = TANK_POS
+	_tank_blast.position = _tank_center
 	add_child(_tank_blast)
 	_tank_light = OmniLight3D.new()
 	_tank_light.name = "TankLight"
-	_tank_light.position = TANK_POS + Vector3(0, 0.6, 0.4)
+	_tank_light.position = _tank_center + Vector3(0, 0.6, 0.4)
 	_tank_light.light_color = AMBER
 	_tank_light.omni_range = 9.0
 	_tank_light.visible = false
@@ -482,48 +565,3 @@ func _build_stomp_ring() -> void:
 	_ring_edge.mesh = edge_mesh
 	_ring_edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ring_group.add_child(_ring_edge)
-
-
-func _make_mat(albedo: Color, outline_grow: float) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = albedo
-	mat.roughness = 0.9
-	mat.metallic = 0.05
-	var outline := StandardMaterial3D.new()
-	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	outline.cull_mode = BaseMaterial3D.CULL_FRONT
-	outline.grow = true
-	outline.grow_amount = outline_grow
-	outline.albedo_color = INK_COLOR
-	mat.next_pass = outline
-	return mat
-
-
-func _add_box(parent: Node3D, node_name: String, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.material_override = mat
-	mi.position = pos
-	parent.add_child(mi)
-	_body_meshes.append(mi)
-	return mi
-
-
-func _add_cyl(parent: Node3D, node_name: String, radius: float, height: float, pos: Vector3, mat: Material, is_body: bool) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	var cm := CylinderMesh.new()
-	cm.top_radius = radius
-	cm.bottom_radius = radius
-	cm.height = height
-	cm.radial_segments = 12
-	mi.mesh = cm
-	mi.material_override = mat
-	mi.position = pos
-	parent.add_child(mi)
-	if is_body:
-		_body_meshes.append(mi)
-	return mi
