@@ -15,6 +15,7 @@
       "command": "claude",
       "args": [
         "-p",
+        "--strict-mcp-config",
         "--permission-mode",
         "acceptEdits",
         "--allowedTools",
@@ -42,7 +43,6 @@
         "Bash(blender:*)",
         "Bash(ffmpeg:*)",
         "Bash(python:*)",
-        "mcp__blender",
         "--disallowedTools",
         "Bash(gh pr merge:*)",
         "Bash(gh api:*)",
@@ -191,6 +191,7 @@
     "command": "claude",
     "args": [
       "-p",
+      "--strict-mcp-config",
       "--permission-mode",
       "acceptEdits",
       "--allowedTools",
@@ -210,8 +211,7 @@
       "Bash(blender:*)",
       "Bash(ffmpeg:*)",
       "Bash(node:*)",
-      "Bash(python:*)",
-      "mcp__blender"
+      "Bash(python:*)"
     ]
   }
 }
