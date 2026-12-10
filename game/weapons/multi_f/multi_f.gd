@@ -20,6 +20,12 @@ const DEADEYE_STREAK_SCENE := "res://vfx/skills/deadeye_streak.tscn"
 const DEADEYE_PIERCE_SCENE := "res://vfx/skills/deadeye_pierce.tscn"
 
 
+## A reload of the current mode just started (heard by the child `WeaponAudio`, #843).
+signal reload_started(mode: StringName)
+## The trigger was pulled on an empty magazine and nothing fired (heard as a dry click, #843).
+signal dry_fired(mode: StringName)
+
+
 class Ammo:
 	var in_mag: int
 	var reserve: int
@@ -127,9 +133,12 @@ func _physics_process(delta: float) -> void:
 		reload()
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
-	if trigger and _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0 \
-			and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
+	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
+	if trigger and can_fire and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
 		_shoot()
+	elif can_fire and _ammo[_mode.id].in_mag <= 0 and not _rage_shot_ready \
+			and Input.is_action_just_pressed(&"fire"):
+		dry_fired.emit(_mode.id)
 
 
 func current_mode() -> StringName:
@@ -282,6 +291,7 @@ func reload() -> void:
 			or ammo.in_mag >= _mode.mag_size() or ammo.reserve == 0:
 		return
 	_reload_left = _mode.reload_s()
+	reload_started.emit(_mode.id)
 
 
 func _handle_mode_input() -> void:
