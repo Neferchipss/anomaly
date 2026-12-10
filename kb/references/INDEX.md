@@ -5,6 +5,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 
 | Topic | Breakdown | References (games) | Used by |
 |---|---|---|---|
+| Secrets: padlock and tool pockets | [secrets](secrets.md) | Super Metroid, Hollow Knight, DOOM (2016) | #651 |
 | Ledger finds: tick, latch, stamp | [ledger-audio](ledger-audio.md) | Hollow Knight, Hades | #660 |
 | Comic-book / ink shading | [comic-shading.md](comic-shading.md) | Forgive Me Father 2, Hi-Fi RUSH, Borderlands 3, Sable, MadWorld, Guilty Gear Xrd | #10 |
 | HUD ammo / weapon panel | [hud-ammo-panel](hud-ammo-panel.md) | our slide 6 mock-up, Helldivers (counter-example) | #17 |
@@ -77,3 +78,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Smash feel (instant break, debris, need-based drops, 3 m collect) | [smash-feel](smash-feel.md) | Half-Life 2 crates, Borderlands loot pops, DOOM Eternal barrels (from memory) | #628 |
 | Bad Ideas menu (cheat/modifier toggles) | [bad-ideas-menu](bad-ideas-menu.md) | Celeste Assist Mode, Hades Pact of Punishment | #658 |
 | Checkpoint Rampart (L4 A1, buffer on a bridge) | [level4-checkpoint-rampart](level4-checkpoint-rampart.md) | ULTRAKILL Idol + Hookpoints, DOOM Eternal Buff Totem | #449 |
+| Tool pickups (grapple, volley gun, satchel crate) | [tool-pickups](tool-pickups.md) | Team Fortress 2 silhouette design | #860 |

@@ -1,5 +1,23 @@
 # Level 3 — The Street
 
+## The Ledger map (`l3_ledger_layer.tscn`, task #663)
+
+The fun layer (D-006 proposal C) is one scene, `L3Ledger`, instanced by `level_3.tscn`; positions are in Level 3 space (z runs -Z from the start; pieces: Shanty 0 to -240, Bazaar -232 to -283, Breach -289 to -520, Plaza -526 to -564). `level_id = level_3`. Test: `game/tests/test_level3_ledger.gd`.
+
+| Where | Marked props (12) | Remnants (5) | Secrets / other |
+|---|---|---|---|
+| **C3A Shanty Overpass** | `l3_m01` crate (yard W), `l3_m02` drum (yard E), `l3_m03` crate (deck W), `l3_m04` junk (plaza end) | `l3_boot` (east side, plaza end) | sign `sign_01` (yard), `sign_02` (plaza end) |
+| **Open Secret `l3_open`** (yard, east wall, z -22) | `l3_m11` crate, `l3_m12` drum inside | | padlock on the door; the amber keyhole is the weakpoint, shooting it opens the door and the padlock drops off |
+| **A1 Slanted Bazaar** | `l3_m09` crate (west roof) | `l3_ration_tag` (east roof) | 3 cover crates = the bus-hull step crates (hits: 2, ammo only, cap per arena) |
+| **C3B Blast Breach** | `l3_m05` crate, `l3_m06` drum (ground), `l3_m07` jar (balcony), `l3_m08` crate (overlook) | `l3_wedding_wire` (balcony far end) | sign `sign_03`, tableau `tableau_sign_barricade` near the barricade |
+| **Tool Secret `l3_tool`** (Breach east wall, z -62 local) | | `l3_radio_battery` | sealed vent plate, `tool = satchel`, blast it or blast-jump into it; holds Contraband `l3_contraband` |
+| **A2 Overpass Plaza** | `l3_m10` jar (overpass deck W) | `l3_work_card` (exit corridor, east side) | 2 cover crates (new, 1.1 m, floor) |
+
+Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside arenas; 5 Remnants (2 beside the route, 2 in connectors, 1 in the Tool pocket); 2 Secrets. The cracked barricade (`l3_cracked_barricade.gd`) is on the Breach's centre-east ground route; the vent is on the east wall 12 m before it, so the two never share a wall.
+
+`l3_ledger_layer.gd`: each Bazaar `CoverCrate_A1_n` replaces a step crate CSG box (the arena test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l3_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once.
+Proof-only overlays are in `proof/task_663_*`.
+
 ## A2 — The Overpass Plaza (`l3_a2_overpass_plaza.tscn`, task #394)
 
 Greybox, 44 x 38 m, 2.5 tiers: sunken circular transit square (`0 m`), dual outer-ramp mid-terraces (`+3.25 m`), broken concrete highway overpass (`+6.5 m`) cutting East–West across the square, and two flanking satchel-shortcut ledges (`+6.0 m`, `Ledge_NW` and `Ledge_NE`). Controller `l3_a2_overpass_plaza.gd`, arena id `l3_a2_overpass_plaza`.

@@ -12,6 +12,9 @@ The #443 procedural model is replaced. `game/art/enemies/herald/herald.glb` is n
 - **Proof side by side:** `art-src/enemies/herald/proof_side_by_side.png` (source left, in-game comic shader right). Rebuild by running the script, not by editing the `.blend`.
 - Viewer gotcha: a capture shot with `spawn_scene` adds on top of the scene's own Herald; spawn the broken viewer away from the origin (`task-521.json` uses z = 50).
 
+## #849: in the game, optimised
+`HeraldVisual` now builds from `herald.glb` (glb_loader, comic shader + ink hull, `herald_horn` faint amber). The glb was collapse-decimated to **7,600 tris shown** (`body` 3,900, `horn_crown` 2,400, stilts 650 each; `horn_crown_broken` 574 hidden), one surface per part. Stilts swing on `stilt_l/r`; `CrownHitbox` and the cables follow the crown mesh centre; `break_crown()` swaps to `horn_crown_broken`. Test: `tests/test_herald_model.gd`; proof `enemies/herald/proof/herald_l4_model_proof.tscn`.
+
 (Sections below describe the superseded #443 build.)
 
 ## References
