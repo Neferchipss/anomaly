@@ -1,6 +1,9 @@
 extends SceneTree
 
 const TESTS_ROOT := "res://tests"
+# Files that are much slower than the rest get their own shard (index into TEST_SHARDS).
+# Filled from the timing table printed at the end of a run; empty = balance by index only.
+const PINNED_SHARDS := {}
 
 
 func _initialize() -> void:
@@ -8,10 +11,24 @@ func _initialize() -> void:
 	_collect_test_files(TESTS_ROOT, test_files)
 	test_files.sort()
 
+	var shards: int = maxi(1, int(OS.get_environment("TEST_SHARDS")))
+	var shard: int = int(OS.get_environment("TEST_SHARD"))
+	if shards > 1:
+		var mine: Array[String] = []
+		for i: int in test_files.size():
+			var rel: String = test_files[i].trim_prefix(TESTS_ROOT + "/")
+			var target: int = int(PINNED_SHARDS[rel]) % shards if PINNED_SHARDS.has(rel) else i % shards
+			if target == shard:
+				mine.append(test_files[i])
+		print("Shard %d/%d: %d of %d test files" % [shard, shards, mine.size(), test_files.size()])
+		test_files = mine
+
 	var failures: int = 0
 	var total: int = 0
+	var timings: Array = []
 
 	for path: String in test_files:
+		var file_start: int = Time.get_ticks_msec()
 		var rel_path: String = path.trim_prefix(TESTS_ROOT + "/")
 		var script_res: Resource = load(path)
 		if not (script_res is GDScript):
@@ -63,7 +80,12 @@ func _initialize() -> void:
 
 		if not (suite is RefCounted):
 			suite.free()
+		timings.append([Time.get_ticks_msec() - file_start, rel_path])
 
+	timings.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	print("--- test file wall time, slowest first ---")
+	for t: Array in timings:
+		print("%7d ms  %s" % [t[0], t[1]])
 	print("%d/%d passed" % [total - failures, total])
 	quit(1 if (failures > 0 or total == 0) else 0)
 

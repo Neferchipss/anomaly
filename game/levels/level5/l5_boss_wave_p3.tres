@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ArenaWave" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://levels/arena/arena_wave.gd" id="1_wave"]
+[ext_resource type="Script" path="res://levels/arena/arena_wave_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://enemies/jackal_pouncer/jackal_pouncer.tscn" id="3_pouncer"]
+[ext_resource type="PackedScene" path="res://enemies/jackal_claw/jackal_claw.tscn" id="4_claw"]
+
+[sub_resource type="Resource" id="spawn_pouncer"]
+script = ExtResource("2_spawn")
+enemy_scene = ExtResource("3_pouncer")
+count = 2
+
+[sub_resource type="Resource" id="spawn_claw"]
+script = ExtResource("2_spawn")
+enemy_scene = ExtResource("4_claw")
+count = 2
+
+[resource]
+script = ExtResource("1_wave")
+spawns = Array[Resource]([SubResource("spawn_pouncer"), SubResource("spawn_claw")])
+advance_ratio_override = -1.0
