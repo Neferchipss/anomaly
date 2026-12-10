@@ -16,7 +16,7 @@ func _ready() -> void:
 	Events.weapon_mode_changed.emit(&"rifle")
 	Events.ammo_changed.emit(&"rifle", 28, 160)
 	if show_pause:
-		var menu: PauseMenu = $PauseMenu as PauseMenu
+		var menu: PauseMenu = $Hud/PauseMenu as PauseMenu
 		menu.level_id = level_id
 		menu.call_deferred(&"pause")
 	else:

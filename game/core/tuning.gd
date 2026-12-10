@@ -26,6 +26,8 @@ extends Resource
 
 ## Seconds from dying to restarting at the checkpoint; the screen fades out over it.
 @export_range(0.1, 10.0, 0.1) var player_death_delay_s: float = 1.2
+## Falling this far below the last floor stood on counts as a death.
+@export_range(5.0, 200.0, 1.0) var player_fall_death_depth_m: float = 35.0
 @export_range(0.0, 5.0, 0.05) var player_respawn_fade_s: float = 0.4
 
 @export_group("Controller look")

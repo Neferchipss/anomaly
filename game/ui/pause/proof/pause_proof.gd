@@ -7,7 +7,7 @@ const PauseMenuScript := preload("res://ui/pause/pause_menu.gd")
 @export var in_mag: int = 28
 @export var reserve: int = 160
 
-@onready var _pause_menu: PauseMenuScript = $PauseMenu as PauseMenuScript
+@onready var _pause_menu: PauseMenuScript = $Hud/PauseMenu as PauseMenuScript
 
 
 func _ready() -> void:

@@ -23,6 +23,8 @@ var _air_time_s: float = 0.0
 var _ground_excess_rate: float = 0.0
 var _coyote_left_s: float = 0.0  # time left to still jump after walking off a ledge
 var _jump_buffer_left_s: float = 0.0  # a jump pressed this recently fires on landing
+## Feet height at the last physics tick on a floor; NAN until first known. Falling `player_fall_death_depth_m` below it kills.
+var _last_floor_y: float = NAN
 
 @onready var _camera: Camera3D = %Camera
 
@@ -34,6 +36,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Events.grapple_started.connect(_on_grapple_started)
 	Events.player_respawned.connect(_clear_air)
+	Events.player_respawned.connect(func() -> void: _last_floor_y = global_position.y)
 
 
 func _on_grapple_started(_point: Node3D) -> void:
@@ -144,6 +147,19 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor() and not is_on_ceiling():
 		velocity.y -= half_fall
 	_track_air(delta, left_ground_now)
+	_check_fall_death()
+
+
+## Dies through the normal path once the feet are `player_fall_death_depth_m` below the last floor stood on.
+func _check_fall_death() -> void:
+	if is_on_floor() or is_nan(_last_floor_y):
+		_last_floor_y = global_position.y
+		return
+	var health: Node = get_node_or_null(^"Health")
+	if health == null or health.is_dead:
+		return
+	if _last_floor_y - global_position.y > Tune.data.player_fall_death_depth_m:
+		health.apply_damage(health.health, null)
 
 
 ## Contract `player-motion`: sets player velocity directly; pointing upward lifts off the floor this frame.
