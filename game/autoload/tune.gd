@@ -9,6 +9,7 @@ var data: TuningScript = preload(TUNING_PATH) as TuningScript
 
 
 func _ready() -> void:
+	DisplayServer.window_set_title("Anomaly %s" % GameVersion.get_version())
 	if data == null:
 		push_error("Tune: failed to load %s; falling back to default Tuning resource." % TUNING_PATH)
 		data = TuningScript.new()
