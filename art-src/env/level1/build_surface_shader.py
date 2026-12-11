@@ -13,6 +13,8 @@ SRC = os.path.join(GAME, "shaders", "comic", "spatial_comic_surface.gdshader")
 DST = os.path.join(GAME, "art", "env", "level1", "cistern_surface.gdshader")
 
 UNIFORMS = """
+#include "res://art/env/level1/l1_detail.gdshaderinc"
+
 group_uniforms cistern;
 uniform vec2 block_size = vec2(1.3, 0.62);
 uniform float mortar_strength : hint_range(0.0, 1.0) = 0.5;
@@ -127,13 +129,15 @@ FRAGMENT_ALBEDO = """	vec3 wp = v_world_pos;
 	vec3 wn = normalize(v_world_normal);
 	float px = max(length(fwidth(wp)), 0.001);
 	vec3 surface_col = albedo_color.rgb * tex.rgb;
-	if (wn.y > 0.7) {
-		surface_col = floor_albedo(surface_col, wp.xz, px);
-	} else if (wn.y > -0.7) {
-		vec2 uv = abs(wn.x) > abs(wn.z) ? vec2(wp.z, wp.y) : vec2(wp.x, wp.y);
-		surface_col = wall_albedo(surface_col, uv, px);
+	if (!detail_uv_mode) {
+		if (wn.y > 0.7) {
+			surface_col = floor_albedo(surface_col, wp.xz, px);
+		} else if (wn.y > -0.7) {
+			vec2 uv = abs(wn.x) > abs(wn.z) ? vec2(wp.z, wp.y) : vec2(wp.x, wp.y);
+			surface_col = wall_albedo(surface_col, uv, px);
+		}
 	}
-	ALBEDO = surface_col;
+	ALBEDO = l1_detail(surface_col, wp, wn, UV);
 """
 
 
