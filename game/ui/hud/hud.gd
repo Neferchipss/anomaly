@@ -203,3 +203,4 @@ func _on_device_changed(gamepad: bool) -> void:
 	_grapple_prompt.set_gamepad(gamepad)
 	_rage_bar.set_gamepad(gamepad)
 	_tool_get_card.set_gamepad(gamepad)
+	_refresh()
