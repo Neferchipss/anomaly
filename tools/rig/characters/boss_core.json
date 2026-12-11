@@ -57,7 +57,6 @@
   },
 
   "export": {
-    "baked": "art-src/enemies/boss/rig/boss_core_rigged.glb",
     "runtime": "game/art/enemies/boss/boss_core_rigged_runtime.glb"
   }
 }
