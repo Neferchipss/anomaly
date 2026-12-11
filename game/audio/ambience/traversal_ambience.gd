@@ -15,6 +15,34 @@ const ONE_SHOT_KINDS: Array[StringName] = [&"knock", &"skitter", &"groan"]
 ## Hard floor between wreck groans, whatever the tuning says (task #328).
 const GROAN_MIN_GAP_S: float = 25.0
 
+## Beds made of recorded files (#606), not synth. `loop` and every `shots` id resolve to
+## `res://audio/sfx/ambience/<id>_NN.ogg` (NN = 01, 02, ...; all takes found are used). A missing id is
+## skipped with one `push_warning`. Each shot maps to (min, max) seconds between plays.
+const FILE_DIR := "res://audio/sfx/ambience/"
+const FILE_BEDS: Dictionary = {
+	&"outpost": {
+		"loop": &"sfx_amb_l4_wind_loop",
+		"shots": {
+			&"sfx_amb_l4_artillery": Vector2(20.0, 45.0),
+			&"sfx_amb_l4_radio_static": Vector2(25.0, 60.0),
+		},
+	},
+	&"wreck_interior": {
+		"loop": &"sfx_amb_l5_interior_loop",
+		"shots": {
+			&"sfx_amb_l5_cable_creak": Vector2(14.0, 35.0),
+			&"sfx_amb_l5_core_groan": Vector2(25.0, 55.0),
+		},
+	},
+}
+const WAKE_DROP_ID := &"sfx_amb_l5_wake_drop"
+## The other layers fall to this gain (linear) while the wake drop plays.
+const WAKE_DUCK_GAIN: float = 0.1
+const WAKE_DUCK_S: float = 1.5
+## How long the drop holds when its file is missing (the C5B shudder, SFX-LIST length).
+const WAKE_HOLD_FALLBACK_S: float = 6.0
+const MAX_TAKES: int = 9
+
 ## Emitted for every one-shot, after it starts playing. `volume_db` is before the fade.
 signal one_shot_played(kind: StringName, stream: AudioStreamWAV, volume_db: float, pitch: float, at: Vector3)
 
@@ -36,6 +64,13 @@ var _last_variant: Dictionary = {}
 var _gain: float = 1.0
 var _in_arena: bool = false
 var _arena_id: StringName = &""
+var _file_gaps: Dictionary = {} # StringName id -> Vector2 (file beds)
+var _file_takes: Dictionary = {} # StringName id -> Array[AudioStream] (file beds)
+var _duck: float = 1.0
+var _duck_hold_s: float = 0.0
+var _dropping: bool = false
+var _dropped: bool = false
+var _drop_voice: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -43,17 +78,23 @@ func _ready() -> void:
 		_rng.seed = random_seed
 	else:
 		_rng.randomize()
-	_kinds = Beds.kinds(bed)
+	var file_bed: bool = FILE_BEDS.has(bed)
+	_kinds = []
 	var bus: StringName = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_AMBIENCE)
 
 	_wind = AudioStreamPlayer.new()
 	_wind.name = "Wind"
 	_wind.bus = bus
-	_wind.stream = Beds.streams(bed, &"wind")[0]
 	add_child(_wind)
+	if file_bed:
+		_setup_file_bed()
+	else:
+		_kinds = Beds.kinds(bed)
+		_wind.stream = Beds.streams(bed, &"wind")[0]
 
 	for kind: StringName in _kinds:
-		Beds.streams(bed, kind) # build now, not on first use mid-walk
+		if not file_bed:
+			Beds.streams(bed, kind) # build now, not on first use mid-walk
 		var voice := AudioStreamPlayer3D.new()
 		voice.name = String(kind).capitalize()
 		voice.bus = bus
@@ -65,12 +106,14 @@ func _ready() -> void:
 		_voices[kind] = voice
 		_voice_db[kind] = 0.0
 		_wait_s[kind] = _next_wait(kind)
-	_wait_s[&"groan"] = _pick(Tune.data.ambience_groan_first_s)
+	if _wait_s.has(&"groan"):
+		_wait_s[&"groan"] = _pick(Tune.data.ambience_groan_first_s)
 
 	Events.arena_started.connect(_on_arena_started)
 	Events.arena_cleared.connect(_on_arena_cleared)
 	_apply_volumes()
-	_wind.play()
+	if _wind.stream != null:
+		_wind.play()
 
 
 func _exit_tree() -> void:
@@ -87,16 +130,17 @@ func _process(delta: float) -> void:
 
 ## Advances the fade and the one-shot timers by `delta` seconds.
 func step(delta: float) -> void:
+	_step_duck(delta)
 	var target: float = 0.0 if _in_arena else 1.0
 	if _gain != target:
 		var fade_s: float = Tune.data.ambience_fade_out_s if _in_arena else Tune.data.ambience_fade_in_s
 		_gain = move_toward(_gain, target, delta / maxf(fade_s, 0.01))
 		if absf(_gain - target) < 0.0005:
 			_gain = target
-		_apply_volumes()
 		if _gain <= 0.0:
 			for voice: AudioStreamPlayer3D in _voices.values():
 				voice.stop()
+	_apply_volumes()
 	# Timers hold still during a fight, so nothing bunches up when it ends.
 	if _in_arena:
 		return
@@ -117,7 +161,7 @@ func get_wind_player() -> AudioStreamPlayer:
 
 
 func _play_one_shot(kind: StringName) -> void:
-	var variants: Array = Beds.streams(bed, kind)
+	var variants: Array = _file_takes[kind] if _file_takes.has(kind) else Beds.streams(bed, kind)
 	var index: int = _rng.randi_range(0, variants.size() - 1)
 	if variants.size() > 1 and index == int(_last_variant.get(kind, -1)):
 		index = (index + 1) % variants.size()
@@ -157,6 +201,8 @@ func _next_wait(kind: StringName) -> float:
 			return _pick(Tune.data.ambience_skitter_interval_s)
 		&"far":
 			return _pick(Beds.FAR_INTERVAL_S)
+	if _file_gaps.has(kind):
+		return _pick(_file_gaps[kind])
 	return maxf(_pick(Tune.data.ambience_groan_interval_s), GROAN_MIN_GAP_S)
 
 
@@ -166,12 +212,15 @@ func _pick(range_s: Vector2) -> float:
 
 ## Fade in linear gain (dB tweening would sit near silence for most of the fade).
 func _faded_db(trim_db: float) -> float:
-	if _gain <= 0.001:
+	var g: float = _gain * _duck
+	if g <= 0.001:
 		return SILENT_DB
-	return maxf(SILENT_DB, trim_db + linear_to_db(_gain))
+	return maxf(SILENT_DB, trim_db + linear_to_db(g))
 
 
 func _apply_volumes() -> void:
+	if _wind == null: # not in the tree yet
+		return
 	_wind.volume_db = _faded_db(Tune.data.ambience_wind_db + float(Beds.WIND_TRIM_DB.get(bed, 0.0)))
 	for kind: StringName in _kinds:
 		(_voices[kind] as AudioStreamPlayer3D).volume_db = _faded_db(float(_voice_db[kind]))
@@ -187,3 +236,78 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 		return
 	_in_arena = false
 	_arena_id = &""
+
+
+## Loads the recorded loop and one-shots of a file bed; warns once per missing id and skips it.
+func _setup_file_bed() -> void:
+	var spec: Dictionary = FILE_BEDS[bed]
+	var loop_takes: Array = _load_takes(spec["loop"])
+	if not loop_takes.is_empty():
+		var loop: AudioStream = loop_takes[0]
+		if loop is AudioStreamOggVorbis:
+			(loop as AudioStreamOggVorbis).loop = true
+		_wind.stream = loop
+	var shots: Dictionary = spec["shots"]
+	for id: StringName in shots:
+		var takes: Array = _load_takes(id)
+		if takes.is_empty():
+			continue
+		_file_takes[id] = takes
+		_kinds.append(id)
+		_file_gaps[id] = shots[id]
+
+
+func _load_takes(id: StringName) -> Array:
+	var out: Array = []
+	for n: int in range(1, MAX_TAKES + 1):
+		var path: String = "%s%s_%02d.ogg" % [FILE_DIR, id, n]
+		if not ResourceLoader.exists(path):
+			break
+		var stream: AudioStream = load(path) as AudioStream
+		if stream != null:
+			out.append(stream)
+	if out.is_empty():
+		push_warning("TraversalAmbience: no recording for '%s' (expected %s%s_01.ogg); skipped" % [id, FILE_DIR, id])
+	return out
+
+
+## The wreck wakes (Level 5, Spine Catwalk): the other layers duck over 1.5 s, the sub-bass groan plays
+## for the length of the shudder, then everything comes back. A second call does nothing.
+func play_wake_drop() -> void:
+	if _dropped:
+		return
+	_dropped = true
+	_dropping = true
+	var hold: float = WAKE_HOLD_FALLBACK_S
+	var takes: Array = _load_takes(WAKE_DROP_ID)
+	if not takes.is_empty():
+		var stream: AudioStream = takes[0]
+		_drop_voice = AudioStreamPlayer.new()
+		_drop_voice.name = "WakeDrop"
+		_drop_voice.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_AMBIENCE)
+		_drop_voice.stream = stream
+		add_child(_drop_voice)
+		_drop_voice.play()
+		hold = maxf(stream.get_length(), WAKE_DUCK_S)
+	_duck_hold_s = hold
+
+
+func is_dropping() -> bool:
+	return _dropping
+
+
+## Gain multiplier of the wake duck: 1 = none.
+func get_duck() -> float:
+	return _duck
+
+
+func _step_duck(delta: float) -> void:
+	if not _dropped:
+		return
+	if _dropping:
+		_duck = move_toward(_duck, WAKE_DUCK_GAIN, delta * (1.0 - WAKE_DUCK_GAIN) / WAKE_DUCK_S)
+		_duck_hold_s -= delta
+		if _duck_hold_s <= 0.0:
+			_dropping = false
+	else:
+		_duck = move_toward(_duck, 1.0, delta / maxf(Tune.data.ambience_fade_in_s, 0.01))

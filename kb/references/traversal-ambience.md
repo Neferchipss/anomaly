@@ -63,3 +63,31 @@ Ours: bed = duller wind, cloth rustle, faint 100 Hz hum of dead wiring (-1.5 dB)
 - [x] Own bed and 4 one-shot layers per level, different from Level 1 and from each other
 - [x] Fade out on `arena_started`, in on `arena_cleared` (headless test, both beds)
 - [ ] Judged by ear in each level (playtest)
+
+---
+
+# Level 4 and Level 5 beds (#606)
+Used by: #606. From written sources and general knowledge only (2026-12-11); nobody has compared recordings by ear yet.
+The recorded beds arrive with #891; `TraversalAmbience` loads them as files (`bed = &"outpost"` / `&"wreck_interior"`), with no synth fallback.
+
+## Level 4: the military outpost
+| Reference | Where | What we take |
+|---|---|---|
+| Half-Life 2 Ravenholm / Nova Prospekt soundscapes (Source `playrandom` one-shots over a loop) | [TWHL soundscape tutorial](https://twhl.info/index.php/wiki/view/102) | One quiet loop (wind through concrete, floodlight hum) plus rare random one-shots; war is far away and rolls, it does not repeat on a beat |
+| The Last of Us / Metro-style military quarantine zones (general write-ups) | not read directly | Distant artillery with a long rolling echo reads as "someone else's war"; radio static is a short burst with a dying carrier, never speech |
+| Dune: Awakening | [sound team interview](https://www.asoundeffect.com/dune-awakening-game-audio/) | Keep the wreck as the big far object: artillery is aimed at it |
+
+## Level 5: inside the wreck
+| Reference | Where | What we take |
+|---|---|---|
+| Half-Life 2 Citadel / Dead Space ship interiors (general write-ups) | not read directly | Interiors are a low machine rumble with a slow rhythm (our 3.4 s piston) and rare heavy metal groans from deep inside |
+| Dune: Awakening wreck fields | [sound team interview](https://www.asoundeffect.com/dune-awakening-game-audio/) | Big metal creaks under tension (the siphon cable) are slow stick-slip sounds, not loops |
+| Wake moment: general game-audio practice of ducking the bed under a big stinger | not read directly | Duck the other layers over 1.5 s, let the sub-bass groan own the mix for the length of the shudder, then restore at the normal fade-in |
+
+Ours: `play_wake_drop()` ducks to 0.1 gain over 1.5 s, holds for the length of `sfx_amb_l5_wake_drop` (6 s until the file exists), restores at the Level 1 fade-in speed; a second call does nothing.
+
+## Checklist
+- [x] Own file bed per level; missing files skipped with one warning each
+- [x] Fade out on `arena_started`, in on `arena_cleared` (headless test, both levels)
+- [x] Wake drop ducks and restores; second call does nothing
+- [ ] Judged by ear with the recorded beds (after #891)
