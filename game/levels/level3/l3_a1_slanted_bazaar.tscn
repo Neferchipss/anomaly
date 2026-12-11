@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://levels/level3/l3_a1_wave_2.tres" id="w2"]
 [ext_resource type="Resource" path="res://levels/level3/l3_a1_wave_3.tres" id="w3"]
 [ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="hs"]
+[ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="hl"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="ar"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_volley_pickup.tscn" id="av"]
 [ext_resource type="PackedScene" path="res://pickups/satchel_pickup.tscn" id="sat"]
@@ -1135,6 +1136,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 6.28442, -20.30631)
 
 [node name="HealthSmall_WestRoofSouth" parent="PickupSpots" instance=ExtResource("hs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 4.01858, -10.6935)
+
+[node name="HealthLarge_EastRoofSouth" parent="PickupSpots" instance=ExtResource("hl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.1, -9)
 
 [node name="HealthSmall_EastRoofNorth" parent="PickupSpots" instance=ExtResource("hs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.79051, 6.28896)

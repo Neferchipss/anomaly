@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l2_breadcrumb"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://levels/level2/l2_a1_wave_2.tres" id="w2"]
 [ext_resource type="Resource" path="res://levels/level2/l2_a1_wave_3.tres" id="w3"]
 [ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="health"]
+[ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="health_large"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="ammo"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="combat_music"]
 [ext_resource type="Resource" path="res://audio/music/arena_l2/arena_l2.tres" id="track_set"]
@@ -832,6 +833,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.3, 0, 6.5)
 
 [node name="HealthSmall_TopNW" parent="PickupSpots" instance=ExtResource("health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.2, -11)
+
+[node name="HealthLarge_TopNWCorner" parent="PickupSpots" instance=ExtResource("health_large")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 5.2, -13.5)
 
 [node name="HealthSmall_TopSE" parent="PickupSpots" instance=ExtResource("health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5.2, 11)
