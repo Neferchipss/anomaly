@@ -109,13 +109,19 @@ func refund_all() -> void:
 
 ## Pays `amount` points for `source_id` once per save. False if it already paid (or amount <= 0).
 func award(source_id: StringName, amount: int) -> bool:
-	if amount <= 0 or _paid.has(source_id):
+	if amount <= 0 or _paid.has(source_id) or _borrowed_time():
 		return false
 	_paid[source_id] = amount
 	_save()
 	Events.skill_point_awarded.emit(source_id, amount)
 	_emit_points()
 	return true
+
+
+## Borrowed Time (Mercy Bad Ideas on): nothing pays and nothing is marked as paid.
+func _borrowed_time() -> bool:
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas") if is_inside_tree() else null
+	return bad_ideas != null and bool(bad_ideas.call(&"borrowed_time"))
 
 
 ## Whether a tool-gated node can be used right now (A §2: otherwise it is shown locked).
@@ -265,9 +271,47 @@ func _load() -> void:
 	var reached: Variant = cfg.get_value(SECTION, "level_reached", 1)
 	if reached is int:
 		_level_reached = clampi(reached, 1, 5)
-	# More picks than points can't happen from play; a hand-edited save starts the tree over.
-	if _points_spent() > points_earned():
-		_owned.clear()
+	_owned = _legal_picks(_owned)
+
+
+## A damaged or hand-edited save can hold picks the rules forbid. Re-check them in tree order
+## (`SkillTree.NODES`), with the same rules `can_buy` applies at purchase: a row-2 pick needs a kept
+## row-1 pick in its column, a fork needs three kept nodes in its column and forks open (level 3),
+## and of a fork's two sides only the first by tree order is kept. Picks costing more than the points
+## earned start the tree over (no picks at all). `_paid` and `_level_reached` must be loaded first.
+func _legal_picks(read: Dictionary) -> Dictionary:
+	var spent: int = 0
+	for id: StringName in read:
+		spent += int(SkillTreeScript.get_def(id).get("cost", 0))
+	if spent > points_earned():
+		return {}
+	var kept: Dictionary = {}
+	for def: Dictionary in SkillTreeScript.NODES:
+		var id: StringName = def["id"]
+		if not read.has(id):
+			continue
+		var column: StringName = def["column"]
+		var row: int = int(def["row"])
+		if row == 2 and _kept_in_column(kept, column, 1) == 0:
+			continue
+		if row == SkillTreeScript.FORK_ROW:
+			if not forks_open() or _kept_in_column(kept, column) < SkillTreeScript.FORK_NEEDS_OWNED:
+				continue
+			var other: StringName = def["fork_with"]
+			if other != &"" and kept.has(other):
+				continue
+		kept[id] = true
+	return kept
+
+
+## Kept picks in `column`; with `row` > 0, only those in that row.
+func _kept_in_column(kept: Dictionary, column: StringName, row: int = 0) -> int:
+	var count: int = 0
+	for id: StringName in kept:
+		var def: Dictionary = SkillTreeScript.get_def(id)
+		if def.get("column") == column and (row == 0 or int(def.get("row", 0)) == row):
+			count += 1
+	return count
 
 
 func _save() -> void:

@@ -32,6 +32,7 @@ var _secondary_normal: StyleBoxFlat
 var _secondary_focused: StyleBoxFlat
 
 @onready var _root: Control = %Root
+@onready var _hint_label: Label = %HintLabel
 @onready var _backdrop: ColorRect = %Backdrop
 @onready var _card: PanelContainer = %Card
 @onready var _restart_button: Button = %RestartButton
@@ -44,6 +45,8 @@ func _ready() -> void:
 		add_to_group(GROUP_DEATH_SCREEN)
 
 	_cache_button_styles()
+	InputGlyphs.watch(self, refresh_hint)
+	refresh_hint()
 	_connect_signals()
 	_setup_focus_chain()
 
@@ -364,3 +367,8 @@ func _on_button_focus_changed() -> void:
 func _on_button_mouse_entered(btn: Button) -> void:
 	if _is_open and btn != null and btn.focus_mode != Control.FOCUS_NONE:
 		btn.grab_focus()
+
+
+func refresh_hint() -> void:
+	var tree: SceneTree = get_tree()
+	_hint_label.text = InputGlyphs.menu_hint(InputGlyphs.using_gamepad(tree), InputGlyphs.active_joy_name())
