@@ -308,6 +308,30 @@ func _cleanup(tree: SceneTree, node: Node) -> void:
 	node.free()
 
 
+func test_no_spawn_chute_is_visible_from_the_entry() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node3D = await _load_scene(tree)
+	if scene == null:
+		fail("failed to load %s" % SCENE_PATH)
+		return
+	await _ticks(tree, 2)
+	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
+	var eye: Vector3 = (scene.get_node("PlayerSpawn") as Node3D).global_position + Vector3(0.0, 1.7, 0.0)
+	var chutes: int = 0
+	for chute: Node in scene.get_node("Arena/SpawnPoints").get_children():
+		var c3 := chute as Node3D
+		if c3 == null:
+			continue
+		chutes += 1
+		var opening: Vector3 = c3.global_position + Vector3(0.0, 1.2, 0.0) - c3.global_basis.z * 0.3
+		var q := PhysicsRayQueryParameters3D.create(eye, opening)
+		if space.intersect_ray(q).is_empty():
+			fail("chute %s is visible from the entry" % chute.name)
+	if chutes == 0:
+		fail("no spawn chutes found")
+	_cleanup(tree, scene)
+
+
 func _ticks(tree: SceneTree, count: int) -> void:
 	for _i: int in range(count):
 		await tree.physics_frame
