@@ -1,0 +1,94 @@
+{
+ "scene": "res://art/env/level1/l1_detail_both.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1280,
+ "height": 720,
+ "initial_settle_frames": 20,
+ "default_settle_frames": 25,
+ "shots": [
+  {
+   "name": "task-964-1-a1-wide",
+   "position": [
+    -2.2,
+    1.7,
+    7.2
+   ],
+   "look_at": [
+    0.0,
+    1.5,
+    -12.5
+   ],
+   "fov": 68
+  },
+  {
+   "name": "task-964-2-a1-wall-close",
+   "position": [
+    -8.0,
+    1.7,
+    -3.0
+   ],
+   "look_at": [
+    -13.9,
+    2.0,
+    -5.5
+   ],
+   "fov": 68
+  },
+  {
+   "name": "task-964-3-a2-wide",
+   "position": [
+    200.0,
+    1.7,
+    9.0
+   ],
+   "look_at": [
+    200.0,
+    2.0,
+    -12.0
+   ],
+   "fov": 68
+  },
+  {
+   "name": "task-964-4-a2-sides",
+   "position": [
+    194.0,
+    1.7,
+    4.0
+   ],
+   "look_at": [
+    204.0,
+    1.0,
+    -6.0
+   ],
+   "fov": 68
+  },
+  {
+   "name": "task-964-5-a1-pump",
+   "position": [
+    3.0,
+    1.7,
+    -2.0
+   ],
+   "look_at": [
+    6.0,
+    1.5,
+    -8.0
+   ],
+   "fov": 68
+  },
+  {
+   "name": "task-964-6-a2-cover",
+   "position": [
+    204.0,
+    1.7,
+    4.0
+   ],
+   "look_at": [
+    198.0,
+    1.0,
+    -4.0
+   ],
+   "fov": 68
+  }
+ ]
+}

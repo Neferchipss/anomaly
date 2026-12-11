@@ -58,6 +58,8 @@ uniform sampler2D emissive_mask : hint_default_white, filter_linear_mipmap, repe
 varying float v_view_dist;
 varying float v_emissive_factor;
 
+#include "res://art/env/level1/l1_detail.gdshaderinc"
+
 group_uniforms windmill;
 uniform int surface_kind = 0;
 uniform vec3 accent_color : source_color = vec3(0.45, 0.40, 0.35);
@@ -180,7 +182,12 @@ void vertex() {
 void fragment() {
 	vec4 tex = texture(albedo_texture, UV);
 	float px = max(length(fwidth(v_world_pos)) * 0.7, 0.001);
-	ALBEDO = pattern(albedo_color.rgb * tex.rgb, v_world_pos, normalize(v_world_normal), px);
+	vec3 wn = normalize(v_world_normal);
+	vec3 surface_col = albedo_color.rgb * tex.rgb;
+	if (!detail_uv_mode) {
+		surface_col = pattern(surface_col, v_world_pos, wn, px);
+	}
+	ALBEDO = l1_detail(surface_col, v_world_pos, wn, UV);
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
 

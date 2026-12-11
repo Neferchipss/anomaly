@@ -1,10 +1,12 @@
 extends Node3D
 ## One Dry Cistern kit piece (#335): loads a `.glb` (imported or not, same fallback as
 ## res://art/weapons/glb_loader.gd) and swaps its flat glTF materials for the shared comic
-## surface shader plus an ink outline pass. Visual only: no collision is created.
+## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Visual only: no collision is created.
 
-const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
-const INK := Color(0.0784, 0.0627, 0.0706, 1.0)
+## The cistern surface shader is the comic shader with only the albedo changed; props use it in uv mode
+## (no procedural pattern) so the trim-sheet detail (#964) can ride on the glb UVs.
+const COMIC_SHADER := preload("res://art/env/level1/cistern_surface.gdshader")
+const L1Detail := preload("res://art/env/level1/l1_detail.gd")
 const OUTLINE_GROW_M := 0.02
 
 ## Zone 1 palette (art bible): material name in the glb -> [albedo, specular_strength].
@@ -21,6 +23,8 @@ const LOOK := {
 
 @export_file("*.glb") var glb_path: String = ""
 @export var outline: bool = true
+## Hand-painted trim-sheet detail (#964); off renders the flat zone colours as before.
+@export var detail: bool = true
 
 static var _cache: Dictionary = {}
 
@@ -34,6 +38,8 @@ func _ready() -> void:
 		return
 	add_child(inst)
 	_restyle(inst)
+	if outline:
+		InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return key != "sand_drift")
 
 
 func _instantiate_glb(path: String) -> Node:
@@ -64,7 +70,9 @@ func _restyle(root: Node) -> void:
 
 
 func _material_for(key: String) -> Material:
-	var cache_key := "%s|%s" % [key, outline]
+	var piece := glb_path.get_file().get_basename()
+	var band: String = L1Detail.cistern_band(piece, key)
+	var cache_key := "%s|%s|%s" % [key, outline, band if detail else ""]
 	if _cache.has(cache_key):
 		return _cache[cache_key]
 	var look: Array = LOOK.get(key, [Color("b2956d"), 0.1])
@@ -73,13 +81,8 @@ func _material_for(key: String) -> Material:
 	m.set_shader_parameter("albedo_color", look[0])
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", look[1])
-	if outline and key != "sand_drift":
-		var ink := StandardMaterial3D.new()
-		ink.cull_mode = BaseMaterial3D.CULL_FRONT
-		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ink.albedo_color = INK
-		ink.grow = true
-		ink.grow_amount = OUTLINE_GROW_M
-		m.next_pass = ink
+	m.set_shader_parameter("detail_uv_mode", true)
+	if detail:
+		L1Detail.apply_prop(m, band)
 	_cache[cache_key] = m
 	return m

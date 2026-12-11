@@ -190,8 +190,9 @@ func _update_visual_envelope(progress: float) -> void:
 	var scale_factor: float = pop_in * crescendo
 	if _glint_mesh != null:
 		_glint_mesh.scale = Vector3.ONE * scale_factor
+		# Assigning QuadMesh.size regenerates the mesh, so only touch it when the size changed.
 		var quad: QuadMesh = _glint_mesh.mesh as QuadMesh
-		if quad != null:
+		if quad != null and not quad.size.is_equal_approx(Vector2(glint_size_m, glint_size_m)):
 			quad.size = Vector2(glint_size_m, glint_size_m)
 	_overlay_material.set_shader_parameter(&"intensity", pop_in)
 	_glint_material.set_shader_parameter(&"intensity", pop_in)

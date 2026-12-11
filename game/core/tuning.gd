@@ -516,7 +516,9 @@ var aim_assist_slowdown: float:
 ## Minimum impulse multiplier at the outer edge of an explosion's radius.
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
-@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
+@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.6
+## Seconds a dead enemy holds its hit pose (visual unchanged) before the squash starts; part of the cleanup delay.
+@export_range(0.0, 2.0, 0.05) var enemy_death_hold_s: float = 0.15
 ## Metres below its spawn height at which an enemy counts as fallen out of the world and is put back at its chute.
 @export_range(5.0, 200.0, 1.0) var enemy_fall_limit_m: float = 30.0
 ## Seconds an enemy may make no progress (moved < 1 m, target > 6 m away) before it is put back at its chute.
