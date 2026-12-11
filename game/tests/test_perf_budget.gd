@@ -51,12 +51,12 @@ const ENEMY_BUDGET := {"tris": 8000, "draw_items": 16, "omni_spot": 1}
 
 ## Scenes over budget today. Remove entries as they are fixed (see header).
 const KNOWN_OVER := {
-	"res://levels/level1/l1_a1_dry_cistern.tscn": {"csg_nodes": 92, "hull_passes": 409, "dir_splits": 4, "dir_distance": 110},
+	"res://levels/level1/l1_a1_dry_cistern.tscn": {"csg_nodes": 92, "dir_splits": 4, "dir_distance": 110},
 	"res://levels/level1/l1_a2_windmill_basin.tscn": {"csg_nodes": 72, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level1/l1_c1a_sunlit_ridge.tscn": {"draw_items": 1192, "csg_nodes": 75, "omni_spot": 27, "dir_splits": 4, "dir_distance": 190},
-	"res://levels/level1/l1_c1b_siphon_culvert.tscn": {"draw_items": 1003, "csg_nodes": 86, "omni_spot": 45, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level1/l1_c1a_sunlit_ridge.tscn": {"draw_items": 916, "csg_nodes": 75, "omni_spot": 27, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level1/l1_c1b_siphon_culvert.tscn": {"csg_nodes": 86, "omni_spot": 45, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level1/l1_c2_exit_connector.tscn": {"csg_nodes": 8, "omni_spot": 8},
-	"res://levels/level1/level_1.tscn": {"draw_items": 4509, "casters": 741, "csg_nodes": 306, "omni_spot": 83, "hull_passes": 1786, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level1/level_1.tscn": {"draw_items": 3409, "casters": 741, "csg_nodes": 306, "omni_spot": 83, "hull_passes": 1378, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level2/l2_a1_crusher_pit.tscn": {"csg_nodes": 48, "dir_splits": 4, "dir_distance": 110},
 	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "hull_passes": 421, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"draw_items": 1246, "csg_nodes": 28, "hull_passes": 569, "dir_splits": 4, "dir_distance": 220},
