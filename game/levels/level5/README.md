@@ -128,3 +128,7 @@ Enclosed turbine hall, `42 × 36 m`, ceiling underside `15 m`, 4 waves, every en
 Test: `game/tests/test_l5_a1_furnace_foundry.gd`. `l5_a1_proof.tscn/.gd` hold both vents in their active phase (and hide the slab) for `game/tools/shots/task-452.json`.
 
 **Levels lane standard.** *Teaches/tests:* the final exam: every tool and every enemy at once; the vents and the two Brutes force blast-jumps and grapple routes. *World:* the foundry is where the siphon cables end: they drop from the ceiling into the slag pit. *Points to the wreck:* you are inside it; the pit glow and cables converge below the rings. *Routes:* two ring loops, 4 bridges, 2 ramps, 2 satchel ledges, grapple hooks; no dead ends (every ring has 2 ways down). *Navigation reads:* warm-white exit light at the north shutter; ember pit glow is dressing only.
+
+## Exit lamps (#1187)
+
+`l5_exit_lamps.gd` (`L5ExitLamps`): `ExitLamps` node in the Foundry (12 floor posts, arena to exit door) and the Catwalk (10 deck-rail posts toward the boss hall door). Glow housings only, no real lights (both rooms are already over the six-light limit). Dark until `Events.arena_cleared(l5_a1_furnace_foundry)`, then switch on in order, all `#fff4e0`. Test `test_l5_exit_lamps.gd`, proof `l5_exit_lamps_proof.tscn` + `task-1187.json`.
