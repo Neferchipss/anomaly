@@ -6,3 +6,4 @@
 [node name="L1DetailProof" type="Node3D"]
 script = ExtResource("1")
 arena_scene = ExtResource("2")
+decals = "a2"

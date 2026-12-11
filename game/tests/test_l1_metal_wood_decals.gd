@@ -2,7 +2,7 @@ extends RefCounted
 ## #965: metal and wood trim bands on the Level 1 kit pieces, and the sliced decals placed in both arenas.
 
 const L1Detail := preload("res://art/env/level1/l1_detail.gd")
-const L1Decals := preload("res://levels/level1/l1_decals.gd")
+const L1Decals := preload("res://art/env/level1/l1_decals.gd")
 
 var _failed: Array[String] = []
 
@@ -62,13 +62,13 @@ func test_decals_are_placed_in_both_arenas() -> void:
 		for r: Array in rows:
 			if not ResourceLoader.exists(L1Decals.DIR % r[0]):
 				fail("%s: missing decal image %s" % [which, r[0]])
-	for n: String in ["res://levels/level1/l1_a1_dry_cistern.tscn", "res://levels/level1/l1_a2_windmill_basin.tscn"]:
+	for n: String in ["res://art/env/level1/l1_detail_proof_a1.tscn", "res://art/env/level1/l1_detail_proof_a2.tscn"]:
 		var scene := load(n) as PackedScene
 		var root: Node = scene.instantiate()
 		tree.root.add_child(root)
 		await tree.process_frame
 		await tree.process_frame
-		var holder: Node = root.get_node_or_null("Decals")
+		var holder: Node = root.find_child("Decals", true, false)
 		if holder == null:
 			fail("%s has no Decals node" % n)
 		else:

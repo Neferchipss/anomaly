@@ -4,9 +4,12 @@ extends Node3D
 ## Wiring the same call into the level scenes is a level-lane follow-up.
 
 const L1Detail := preload("res://art/env/level1/l1_detail.gd")
+const L1Decals := preload("res://art/env/level1/l1_decals.gd")
 
 @export var arena_scene: PackedScene
 @export var detail: bool = true
+## "a1" / "a2" adds that arena's decals (l1_decals.gd); "" none
+@export var decals: String = ""
 
 var _done: Dictionary = {}
 
@@ -20,6 +23,13 @@ func _ready() -> void:
 			node.queue_free()
 	if detail:
 		_walk(arena)
+	if decals != "":
+		# #965: the decals are placed here until the level lane adds an l1_decals.gd node to the arena scene
+		var d := Node3D.new()
+		d.set_script(L1Decals)
+		d.set("arena", decals)
+		d.name = "Decals"
+		arena.add_child(d)
 
 
 func _walk(n: Node) -> void:
