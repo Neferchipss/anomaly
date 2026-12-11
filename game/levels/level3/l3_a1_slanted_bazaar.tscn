@@ -184,7 +184,9 @@ transform = Transform3D(0.939693, 0.283548, -0.191255, 0, 0.559193, 0.829038, 0.
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 1.2
 shadow_enabled = true
-directional_shadow_max_distance = 110.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.2
+directional_shadow_max_distance = 60.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
