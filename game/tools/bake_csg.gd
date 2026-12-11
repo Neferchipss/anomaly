@@ -53,11 +53,8 @@ static func bake(tree: SceneTree, blockout_path: String, out_path: String, scope
 	var root: Node3D = packed.instantiate() as Node3D
 	if root == null:
 		return {"ok": false, "error": "%s root is not a Node3D" % blockout_path}
-	tree.root.add_child(root)
-	# CSG builds its shape on the next frame(s); collision too.
-	await tree.process_frame
-	await tree.process_frame
-	await tree.physics_frame
+	# The piece itself never enters the tree: its scripts must not run, or their runtime state (generated children,
+	# moved nodes) would be saved into the baked scene.
 
 	var csgs: Array[CSGShape3D] = []
 	_collect_csg(root, root, csgs)
@@ -78,13 +75,14 @@ static func bake(tree: SceneTree, blockout_path: String, out_path: String, scope
 		root.free()
 		return {"ok": false, "error": "; ".join(problems)}
 
+	var meshes: Dictionary = await _build_meshes(tree, csgs)
 	var stats := {"csg": csgs.size(), "meshes": 0, "shapes": 0, "scopes": groups.size()}
 	# Scopes first (deepest paths), the main group last, so a scope node is intact while its group is read.
 	var order: Array = groups.keys()
 	order.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	for scope: String in order:
 		var members: Array[CSGShape3D] = groups[scope]
-		var err: String = _bake_group(root, scope, members, stats)
+		var err: String = _bake_group(root, scope, members, meshes, stats)
 		if not err.is_empty():
 			root.free()
 			return {"ok": false, "error": err}
@@ -105,6 +103,38 @@ static func bake(tree: SceneTree, blockout_path: String, out_path: String, scope
 	return stats
 
 
+## The mesh each CSG shape draws, built on scratch copies in the tree (CSG builds its mesh on the next frame).
+static func _build_meshes(tree: SceneTree, csgs: Array[CSGShape3D]) -> Dictionary:
+	var scratch := Node3D.new()
+	var copies: Dictionary = {}  # instance id of the original -> copy
+	for csg: CSGShape3D in csgs:
+		var copy: CSGShape3D = csg.duplicate(Node.DUPLICATE_USE_INSTANTIATION) as CSGShape3D
+		copy.transform = Transform3D.IDENTITY
+		scratch.add_child(copy)
+		copies[csg.get_instance_id()] = copy
+	tree.root.add_child(scratch)
+	await tree.process_frame
+	await tree.process_frame
+	var out: Dictionary = {}
+	for id: int in copies:
+		var parts: Array = (copies[id] as CSGShape3D).get_meshes()
+		if parts.size() >= 2 and parts[1] is Mesh:
+			out[id] = (parts[1] as Mesh).duplicate()
+	scratch.free()
+	return out
+
+
+## Transform of `node` relative to `root`, from the stored transforms (the piece is not in the tree).
+static func _relative(node: Node3D, root: Node3D) -> Transform3D:
+	var xf: Transform3D = Transform3D.IDENTITY
+	var cur: Node = node
+	while cur != null and cur != root:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
 static func _collect_csg(node: Node, root: Node, into: Array[CSGShape3D]) -> void:
 	for child: Node in node.get_children():
 		# Only this scene's own nodes: an instanced scene (crate, door) keeps its own CSG, if any.
@@ -116,7 +146,7 @@ static func _collect_csg(node: Node, root: Node, into: Array[CSGShape3D]) -> voi
 
 
 static func _check_supported(csg: CSGShape3D) -> String:
-	var path: String = str(csg.get_path())
+	var path: String = csg.name
 	if csg.get_parent() is CSGShape3D:
 		return "%s is a child of a CSG node (only root unions are baked)" % path
 	if csg.operation != CSGShape3D.OPERATION_UNION:
@@ -145,11 +175,11 @@ static func _scope_of(root: Node, csg: Node, scopes: Array[String]) -> String:
 	return best
 
 
-static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D], stats: Dictionary) -> String:
+static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D], meshes_by_id: Dictionary, stats: Dictionary) -> String:
 	var ref: Node3D = root if scope.is_empty() else root.get_node(NodePath(scope)) as Node3D
 	if ref == null:
 		return "scope %s is not a Node3D" % scope
-	var ref_inverse: Transform3D = ref.global_transform.affine_inverse()
+	var ref_inverse: Transform3D = _relative(ref, root).affine_inverse()
 
 	# Group meshes by (material, cast_shadow), in the order they first appear.
 	var keys: Array = []
@@ -162,12 +192,11 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 	var used_names: Dictionary = {}
 
 	for csg: CSGShape3D in members:
-		var xf: Transform3D = ref_inverse * csg.global_transform
-		var meshes: Array = csg.get_meshes()
-		if meshes.size() < 2 or not (meshes[1] is Mesh):
+		var xf: Transform3D = ref_inverse * _relative(csg, root)
+		if not meshes_by_id.has(csg.get_instance_id()):
 			# A CSG with no faces draws and collides with nothing.
 			continue
-		var mesh: Mesh = meshes[1] as Mesh
+		var mesh: Mesh = meshes_by_id[csg.get_instance_id()] as Mesh
 		var material: Material = csg.get("material") as Material
 		if csg.visible:
 			var key: String = "%d|%d" % [material.get_instance_id() if material != null else 0, csg.cast_shadow]
@@ -184,7 +213,7 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 				layer = csg.collision_layer
 				mask = csg.collision_mask
 			elif layer != csg.collision_layer or mask != csg.collision_mask:
-				return "%s has a different collision layer/mask than the rest of %s" % [csg.get_path(), scope if not scope.is_empty() else "the piece"]
+				return "%s has a different collision layer/mask than the rest of %s" % [csg.name, scope if not scope.is_empty() else "the piece"]
 			var shape: Shape3D = _shape_for(csg, mesh)
 			var shape_name: String = _unique_name(csg, ref, used_names)
 			shapes.append([shape_name, xf, shape])
