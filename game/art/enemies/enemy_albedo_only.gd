@@ -13,16 +13,23 @@ func _post_import(scene: Node) -> Object:
 
 func _strip(node: Node) -> void:
 	if node is MeshInstance3D:
-		var mesh: Mesh = (node as MeshInstance3D).mesh
+		var mi := node as MeshInstance3D
+		var mesh: Mesh = mi.mesh
 		if mesh != null:
 			for i: int in mesh.get_surface_count():
-				var mat := mesh.surface_get_material(i) as BaseMaterial3D
-				if mat != null:
-					mat.normal_enabled = false
-					mat.normal_texture = null
-					mat.ao_enabled = false
-					mat.ao_texture = null
-					mat.roughness_texture = null
-					mat.metallic_texture = null
+				_clean(mesh.surface_get_material(i))
+				_clean(mi.get_surface_override_material(i))
 	for child: Node in node.get_children():
 		_strip(child)
+
+
+func _clean(m: Material) -> void:
+	var mat := m as BaseMaterial3D
+	if mat == null:
+		return
+	mat.normal_enabled = false
+	mat.normal_texture = null
+	mat.ao_enabled = false
+	mat.ao_texture = null
+	mat.roughness_texture = null
+	mat.metallic_texture = null
