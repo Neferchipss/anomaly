@@ -386,6 +386,7 @@ music_wave_layer_db = -3.0
 music_rage_peak_db = 0.0
 damage_numbers_enabled = true
 damage_numbers_scale = 1.0
+damage_number_crosshair_clear_px = 40.0
 grapple_range_m = 25.0
 grapple_min_range_m = 1.5
 grapple_aim_cone_deg = 12.0

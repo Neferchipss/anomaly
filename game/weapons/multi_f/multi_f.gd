@@ -759,6 +759,10 @@ func _damage(
 	_damage_hit(body, point, normal, amount, is_rage_shot, staggered)
 
 
+## Hot Volley asks for this many times the remaining health; `damage_for` clamps it to the health left.
+const HOT_VOLLEY_OVERKILL := 1000.0
+
+
 func _damage_hit(
 	body: Node,
 	point: Vector3,
@@ -771,6 +775,8 @@ func _damage_hit(
 	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
 		var target: Node = hurtbox.damageable.get_parent()
+		if _hot_volley_kills(target, is_rage_shot):
+			amount = hurtbox.damageable.health * HOT_VOLLEY_OVERKILL
 		var weak: bool = hurtbox.is_weakpoint
 		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
 		Events.hit_landed.emit(target, point, normal, dealt, weak, is_rage_shot)
@@ -781,6 +787,8 @@ func _damage_hit(
 	var health: DamageableScript = DamageableScript.find_on(body)
 	if body.has_method(&"apply_damage"):
 		var target: Node = _resolve_damage_target(body)
+		if _hot_volley_kills(target, is_rage_shot) and &"health" in target:
+			amount = float(target.get(&"health"))
 		Events.hit_landed.emit(body, point, normal, amount, false, is_rage_shot)
 		body.call(&"apply_damage", amount, source)
 		if is_rage_shot:
@@ -792,6 +800,16 @@ func _damage_hit(
 			_apply_rage_stagger(body, staggered)
 	else:
 		Events.hit_landed.emit(body, point, normal, 0.0, false, is_rage_shot)
+
+
+## Hot Volley (Mercy Bad Idea): a volley pellet kills a Jackal Claw or Pouncer.
+func _hot_volley_kills(target: Node, is_rage_shot: bool) -> bool:
+	if is_rage_shot or _mode.id != &"volley" or target == null:
+		return false
+	if not (target.is_in_group(&"jackal_claw") or target.is_in_group(&"jackal_pouncer")):
+		return false
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas")
+	return bad_ideas != null and bool(bad_ideas.call(&"applies", &"hot_volley"))
 
 
 func _apply_rage_stagger(target: Node, staggered: Array[Node]) -> void:
