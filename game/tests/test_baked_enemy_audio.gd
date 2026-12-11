@@ -1,5 +1,5 @@
 extends RefCounted
-## #785: the Brute, Herald and boss sounds are baked WAV files, not synthesized when the enemy
+## #785: the Brute, Herald and boss sounds are baked files, not synthesized when the enemy
 ## appears (perf audit finding 5). Instantiating them calls nothing in any `*_sfx_synth.gd`, every cue
 ## resolves to a loaded `AudioStreamWAV` with the loop mode it needs, and the cue names are unchanged.
 
@@ -45,7 +45,7 @@ func test_gameplay_scripts_never_call_a_synth() -> void:
 			"%s still synthesizes the Core cues" % path)
 
 
-func test_brute_cues_are_baked_wavs_with_the_right_loops() -> void:
+func test_brute_cues_are_recorded_oggs_with_the_right_loops() -> void:
 	var world := _make_world()
 	var brute: Node3D = BruteScene.instantiate()
 	brute.set("ai_enabled", false)
@@ -58,7 +58,7 @@ func test_brute_cues_are_baked_wavs_with_the_right_loops() -> void:
 	_cleanup(world)
 
 
-func test_herald_cues_are_baked_wavs_with_the_right_loops() -> void:
+func test_herald_cues_are_recorded_oggs_with_the_right_loops() -> void:
 	for stale: Node in _tree().get_nodes_in_group(&"herald"):
 		stale.get_parent().remove_child(stale)
 		stale.free()
@@ -101,9 +101,18 @@ func _check_cues(audio: Node, cues: Array[StringName], loops: Array[StringName],
 		if player == null:
 			continue
 		_check(String(player.bus).to_lower() == "sfx", "%s %s not on the SFX bus" % [who, cue])
-		_check_wav(player.stream, "%s/%s" % [who, cue], cue in loops)
-		_check(String(player.stream.resource_path).get_file() == "%s.wav" % cue,
-			"%s %s plays %s" % [who, cue, player.stream.resource_path])
+		_check_ogg(player.stream, "%s/%s" % [who, cue], cue in loops)
+
+
+## #876: the Brute and Herald play recorded Ogg takes now (the boss cues are still baked WAVs).
+func _check_ogg(stream: Variant, label: String, loops: bool) -> void:
+	var ogg := stream as AudioStreamOggVorbis
+	_check(ogg != null, "%s is not an AudioStreamOggVorbis" % label)
+	if ogg == null:
+		return
+	_check(ogg.get_length() > 0.05, "%s is empty" % label)
+	_check(String(ogg.resource_path).begins_with("res://audio/sfx/enemies/"), "%s is not a file under audio/sfx/enemies" % label)
+	_check(ogg.loop == loops, "%s loop flag %s, wanted %s" % [label, ogg.loop, loops])
 
 
 func _check_wav(stream: Variant, label: String, loops: bool) -> void:

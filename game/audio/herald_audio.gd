@@ -4,21 +4,25 @@ extends Node
 ## to death, an electric snap per cable attach, a slack fizz per cable removed (a Rage Burst snap
 ## reuses the attach snap pitched down), a rising feedback howl lasting the blast tell, the horn
 ## blast and a blown-speaker shriek when the crown breaks. A child of `herald.tscn`: it only listens
-## to the Herald's signals and never changes it. Sounds are baked WAVs
-## (written by `audio/sfx/herald/bake.gd`), preloaded: nothing is synthesized in game.
+## to the Herald's signals and never changes it. A speaker crackle and ping plays when it is shot.
+## Every sound is a recorded ElevenLabs take (#876): a random take, never the same twice in a row, pitch within +-3%
+## (the per-Herald spread is on top). Nothing is synthesized in game.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-## Cue -> baked WAV: the one place to point at other files (the ElevenLabs pass, #732, swaps them here).
-const STREAMS: Dictionary = {
-	&"presence": preload("res://audio/sfx/herald/presence.wav"),
-	&"attach": preload("res://audio/sfx/herald/attach.wav"),
-	&"removed": preload("res://audio/sfx/herald/removed.wav"),
-	&"tell": preload("res://audio/sfx/herald/tell.wav"),
-	&"blast": preload("res://audio/sfx/herald/blast.wav"),
-	&"crown": preload("res://audio/sfx/herald/crown.wav"),
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
+## Cue -> recorded sound id (`res://audio/sfx/enemies/<id>_NN.ogg`)
+const SOUND_IDS: Dictionary = {
+	&"presence": &"sfx_enemy_herald_presence_loop",
+	&"attach": &"sfx_enemy_herald_cable_attach",
+	&"removed": &"sfx_enemy_herald_cable_removed",
+	&"tell": &"sfx_enemy_herald_blast_tell",
+	&"blast": &"sfx_enemy_herald_blast",
+	&"crown": &"sfx_enemy_herald_crown_break",
+	&"pain": &"sfx_enemy_herald_pain",
 }
-## A WAV stores no loop settings: these cues repeat seamlessly and are set to loop in code.
+## These cues repeat seamlessly: their streams are set to loop when loaded.
 const LOOPS: Array[StringName] = [&"presence"]
+const PAIN_DB := -2.0
 
 const BODY_LOCAL := Vector3(0.0, 2.0, 0.0)
 const HORN_LOCAL := Vector3(0.0, 3.4, 0.0)
@@ -32,6 +36,9 @@ var _herald: Node3D
 var _players: Dictionary = {}
 var _pitch: float = 1.0
 var _stopped: bool = false
+var _crown_played: bool = false
+var _takes := TakesScript.new()
+var _streams: Dictionary = {} # cue -> Array[AudioStream]
 
 
 func _ready() -> void:
@@ -46,6 +53,7 @@ func _ready() -> void:
 	_make(&"tell", HORN_LOCAL, Tune.data.herald_audio_tell_db)
 	_make(&"blast", HORN_LOCAL, Tune.data.herald_audio_blast_db)
 	_make(&"crown", HORN_LOCAL, Tune.data.herald_audio_crown_db)
+	_make(&"pain", HORN_LOCAL, PAIN_DB)
 	if _herald != null:
 		_herald.connect(&"cable_attached", _on_cable_attached)
 		_herald.connect(&"cable_removed", _on_cable_removed)
@@ -53,6 +61,7 @@ func _ready() -> void:
 		_herald.connect(&"blast_tell_started", _on_blast_tell_started)
 		_herald.connect(&"blast_fired", _on_blast_fired)
 		_herald.connect(&"died", _on_died)
+		_herald.connect(&"damaged", _on_damaged)
 		if bool(_herald.get(&"is_dead")) or bool(_herald.call(&"is_rejected_duplicate")):
 			_stopped = true
 	if not _stopped:
@@ -84,12 +93,12 @@ func _on_cable_removed(_ally: Node, reason: StringName) -> void:
 
 func _on_crown_broken() -> void:
 	get_player(&"tell").stop() # the horns are blown: no blast howl, just the shriek
+	_crown_played = true
 	_start(&"crown")
 
 
 func _on_blast_tell_started(duration_s: float) -> void:
-	var length: float = _stream_for(&"tell").get_length()
-	_start(&"tell", length / maxf(duration_s, 0.05))
+	_start(&"tell", 1.0, duration_s)
 
 
 func _on_blast_fired(_hit_target: bool) -> void:
@@ -97,16 +106,35 @@ func _on_blast_fired(_hit_target: bool) -> void:
 	_start(&"blast")
 
 
+## Speaker crackle and ping; not while one is still sounding, not once it is dying (`died` follows).
+func _on_damaged(_amount: float, _source: Node, _is_weakpoint: bool) -> void:
+	if _stopped or bool(_herald.get(&"is_dead")) or float(_herald.get(&"health")) <= 0.0 or get_player(&"pain").playing:
+		return
+	_start(&"pain")
+
+
+## Dying blows the speaker: the crown sound, unless the crown already went.
 func _on_died(_source: Node, _by_weakpoint: bool) -> void:
 	_stop_all()
+	if not _crown_played:
+		_crown_played = true
+		var player: AudioStreamPlayer3D = get_player(&"crown")
+		player.stream = _takes.pick(&"crown", _streams[&"crown"])
+		player.pitch_scale = _pitch * _takes.pitch()
+		player.play()
+		sound_played.emit(&"crown", player)
 
 
-func _start(cue: StringName, pitch_mult: float = 1.0) -> void:
+## `fit_s` > 0 stretches the take (by pitch) to last that long, so the tell fills the real tell.
+func _start(cue: StringName, pitch_mult: float = 1.0, fit_s: float = 0.0) -> void:
 	if _stopped:
 		return
 	var player: AudioStreamPlayer3D = get_player(cue)
+	player.stream = _takes.pick(cue, _streams[cue])
+	if fit_s > 0.0:
+		pitch_mult *= player.stream.get_length() / maxf(fit_s, 0.05)
 	# the tell's pitch is what stretches it over the tell, so it takes no per-Herald spread
-	player.pitch_scale = pitch_mult if cue == &"tell" else _pitch * pitch_mult
+	player.pitch_scale = (1.0 if cue == &"tell" else _pitch) * pitch_mult * _takes.pitch()
 	player.play()
 	sound_played.emit(cue, player)
 
@@ -118,20 +146,11 @@ func _stop_all() -> void:
 			player.stop()
 
 
-## The baked stream for `cue`, with its loop mode set (shared, so set once).
-static func _stream_for(cue: StringName) -> AudioStreamWAV:
-	var wav: AudioStreamWAV = STREAMS[cue]
-	if cue in LOOPS and wav.loop_mode != AudioStreamWAV.LOOP_FORWARD:
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_begin = 0
-		wav.loop_end = wav.data.size() / 2
-	return wav
-
-
 func _make(cue: StringName, local_pos: Vector3, volume_db: float, polyphony: int = 1) -> void:
 	var player := AudioStreamPlayer3D.new()
 	player.name = String(cue).capitalize()
-	player.stream = _stream_for(cue)
+	_streams[cue] = TakesScript.load_takes(SOUND_IDS[cue], cue in LOOPS)
+	player.stream = _streams[cue][0] if not _streams[cue].is_empty() else null
 	player.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	player.volume_db = volume_db
 	player.max_db = volume_db # up close, 3D gain would push past the cue's own level

@@ -1,14 +1,12 @@
 extends RefCounted
-## Headless tests for the Scrap Kite's sounds (#398): baked WAVs, the circling loop (starts on
+## Headless tests for the Scrap Kite's sounds (#398): recorded takes, the circling loop (starts on
 ## spawn, stops on death), the ratchet on the tell tick, the throw whoosh and impact, the clang of a
 ## parried harpoon, and the core break and crash.
 
 const KiteScene := preload("res://enemies/scrap_kite/scrap_kite.tscn")
 const KiteScript := preload("res://enemies/scrap_kite/scrap_kite.gd")
 const AudioScript := preload("res://audio/scrap_kite_audio.gd")
-const SynthScript := preload("res://audio/sfx/scrap_kite/scrap_kite_sfx_synth.gd")
 const PoolScript := preload("res://enemies/base/attack_token_pool.gd")
-const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
 
 var _failed: Array[String] = []
 ## [cue, player, physics frame]
@@ -34,27 +32,7 @@ func _check(cond: bool, msg: String) -> void:
 		_failed.append(msg)
 
 
-func test_baked_wavs_are_present_unclipped_and_the_ratchet_accelerates() -> void:
-	var peaks: Dictionary = {}
-	for cue: StringName in SynthScript.CUES:
-		var path := "res://audio/sfx/scrap_kite/%s.wav" % cue
-		var wav: AudioStreamWAV = AudioStreamWAV.load_from_file(path)
-		if wav == null:
-			_failed.append("missing %s" % path)
-			continue
-		var info: Dictionary = CombatSynth.analyze_stream(wav)
-		_check(not wav.stereo, "%s must be mono for 3D" % path)
-		_check(info["peak"] > 0.5 and info["peak"] <= 0.97, "%s peak %.2f" % [path, info["peak"]])
-		peaks[cue] = info["peak"]
-		if cue == &"tell":
-			_check(info["duration_s"] >= 0.9 and info["duration_s"] <= 1.15, "tell is %.2f s" % info["duration_s"])
-			var clicks: Array[int] = _count_clicks(wav)
-			_check(clicks[1] > clicks[0] * 2, "ratchet must speed up: %d clicks early, %d late" % [clicks[0], clicks[1]])
-			_check(clicks[0] >= 2 and clicks[1] >= 6, "ratchet needs audible clicks, got %s" % [clicks])
-		if cue == &"circle":
-			var samples: int = wav.data.size() / 2
-			_check(absf(float(wav.data.decode_s16(0)) - float(wav.data.decode_s16((samples - 1) * 2))) < 6000.0, "loop seam")
-			_check(info["duration_s"] >= 2.0, "loop too short")
+func test_levels_keep_their_order() -> void:
 	_check(Tune.data.scrap_kite_audio_clang_db > Tune.data.scrap_kite_audio_impact_db + 2.0, "the clang must be louder than the impact")
 	_check(Tune.data.scrap_kite_audio_tell_db >= Tune.data.scrap_kite_audio_throw_db, "the tell is the loudest Kite warning")
 
@@ -76,8 +54,8 @@ func test_loop_starts_on_spawn_and_stops_on_death() -> void:
 	await _frames(2)
 	var loop: AudioStreamPlayer3D = audio.get_player(&"circle")
 	_check(audio.is_circling() and loop.playing, "the loop must play from spawn")
-	var stream := loop.stream as AudioStreamWAV
-	_check(stream != null and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "the loop must loop")
+	var stream := loop.stream as AudioStreamOggVorbis
+	_check(stream != null and stream.loop, "the loop must loop")
 	_check(String(loop.bus).to_lower() == "sfx", "loop not on the SFX bus")
 	_check(loop.max_distance >= 30.0 and loop.unit_size >= 6.0, "loop must be audible from far")
 	kite.apply_damage(500.0, null, false) # body kill: the Kite starts to fall
@@ -114,7 +92,9 @@ func test_ratchet_starts_on_the_tell_tick_and_stops_at_the_throw() -> void:
 	_check(tells.size() == 1 and tells[0][2] == tell_frame[0], "ratchet must start on the tell's frame")
 	var tell_player: AudioStreamPlayer3D = audio.get_player(&"tell")
 	_check(tell_player.stream == audio.get_stream(&"tell"), "wrong stream for the tell")
-	_check(absf(tell_player.pitch_scale / audio_pitch(audio, tell_player) - 1.0) < 0.1, "tell pitch")
+	var tell_s: float = Tune.data.kite_stop_s + Tune.data.kite_windup_s
+	var fitted: float = tell_player.stream.get_length() / (tell_player.pitch_scale / audio_pitch(audio, tell_player))
+	_check(absf(fitted - tell_s) < 0.15, "the ratchet lasts %.2f s, the tell %.2f s" % [fitted, tell_s])
 	for _i: int in 90:
 		await _frames(1)
 		if throw_frame[0] >= 0:
@@ -199,30 +179,6 @@ func test_body_kill_crash_is_quieter() -> void:
 ## The Kite's pitch spread isn't exposed; infer the base pitch from the circling loop (no stretch).
 func audio_pitch(audio: AudioScript, _player: AudioStreamPlayer3D) -> float:
 	return audio.get_player(&"circle").pitch_scale
-
-
-## Counts ratchet clicks in an early and a late window of the tell: a click is a sample over the
-## threshold after at least 3 ms below it.
-func _count_clicks(wav: AudioStreamWAV) -> Array[int]:
-	var rate: int = wav.mix_rate
-	var windows: Array = [[0.0, 0.3], [0.55, 0.85]]
-	var out: Array[int] = [0, 0]
-	var peak: float = 0.0
-	for i: int in wav.data.size() / 2:
-		peak = maxf(peak, absf(float(wav.data.decode_s16(i * 2))))
-	var quiet_run: int = 1000
-	for i: int in int(0.86 * rate):
-		var t: float = float(i) / float(rate)
-		var s: float = absf(float(wav.data.decode_s16(i * 2)))
-		if s > peak * 0.15:
-			if quiet_run >= int(0.003 * rate):
-				for w: int in 2:
-					if t >= windows[w][0] and t < windows[w][1]:
-						out[w] += 1
-			quiet_run = 0
-		else:
-			quiet_run += 1
-	return out
 
 
 func _watch(kite: KiteScript) -> AudioScript:
