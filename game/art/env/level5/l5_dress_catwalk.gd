@@ -288,7 +288,6 @@ func _dress_kit() -> void:
 		for i: int in range(1):
 			_kit_add(put, "b08_catwalk_rail_1m", _to_dress(r, _kit_xf(Vector3(sx * 3.55, r.size.y * 0.5, -r.size.z * 0.5 + 6.4 + 1.28 * float(i)))))
 	var term: CSGBox3D = _floor("TerminalLanding")
-	var exit_l: CSGBox3D = _floor("FoundryExitLanding")
 	_kit_add(put, "b08_catwalk_rail_corner_b", _to_dress(term, _kit_xf(Vector3(10.5, 0.6, -term.size.z * 0.5 + 1.0), 180.0)))
 	# service steps beside the terminal landing
 	_kit_add(put, "b08_stair_run_short", _to_dress(term, _kit_xf(Vector3(-8.0, 0.6, -term.size.z * 0.5 + 4.0), 90.0, 1.4)))

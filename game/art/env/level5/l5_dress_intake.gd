@@ -258,10 +258,6 @@ func _dress_kit() -> void:
 	for sx: float in [-1.0, 1.0]:
 		for i: int in range(1):
 			_kit_add(put, "b08_catwalk_rail_1m", _to_dress(r, _kit_xf(Vector3(sx * 13.2, r.size.y * 0.5, -r.size.z * 0.5 + 6.4 + 1.28 * float(i)))))
-	# overlook: one 2 m rail and a corner at the drop
-	var od: CSGBox3D = floors.get_node("OverlookDeck") as CSGBox3D
-	# the piston hall: service stairs up the side
-	var ph: CSGBox3D = floors.get_node("PistonHallFloor") as CSGBox3D
 	# wall furniture between the ribs: ducts low, louvres and window frames higher up
 	_kit_add(put, "b08_duct_2p5x0p5x0p25", _kit_xf(Vector3(-14.2, _floor_y(-67.0) + 0.1, -65.0), 0.0, 1.8))
 	_kit_add(put, "b08_duct_1x0p625x0p5", _kit_xf(Vector3(14.2, _floor_y(-81.0) + 0.1, -79.0), 180.0, 1.8))
