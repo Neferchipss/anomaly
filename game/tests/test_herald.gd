@@ -193,7 +193,10 @@ func test_second_herald_never_spawns_while_one_lives() -> void:
 	var alive: int = Herald.count_alive(Engine.get_main_loop() as SceneTree)
 	if alive != 1:
 		fail("expected 1 live Herald, found %d" % alive)
-	if not bool(second.call(&"is_rejected_duplicate")):
+	# A rejected duplicate frees itself (herald.gd queue_free), so a freed one counts as rejected. Calling
+	# into it here used to abort this test mid-way: no failure reported, and its arena (floor + Herald)
+	# stayed on the root, putting later suites' pickups "inside a wall" (#702, shard 0).
+	if is_instance_valid(second) and not bool(second.call(&"is_rejected_duplicate")):
 		fail("the second Herald should have been rejected")
 	if bool(first.call(&"is_rejected_duplicate")):
 		fail("the first Herald must stay")
@@ -202,7 +205,7 @@ func test_second_herald_never_spawns_while_one_lives() -> void:
 	await _frames(2)
 	var third: Node3D = _add_herald(root, false)
 	await _frames(2)
-	if bool(third.call(&"is_rejected_duplicate")):
+	if not is_instance_valid(third) or bool(third.call(&"is_rejected_duplicate")):
 		fail("a Herald may spawn once the previous one is dead")
 	_cleanup(root)
 
