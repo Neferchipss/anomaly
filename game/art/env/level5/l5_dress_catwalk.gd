@@ -285,16 +285,13 @@ func _dress_kit() -> void:
 	# Triangle budget (#796): the kit pieces are 1 k to 6 k tris each, so only a few of each go in.
 	var r: CSGBox3D = _floor("Ramp1")
 	for sx: float in [-1.0, 1.0]:
-		for i: int in range(2):
+		for i: int in range(1):
 			_kit_add(put, "b08_catwalk_rail_1m", _to_dress(r, _kit_xf(Vector3(sx * 3.55, r.size.y * 0.5, -r.size.z * 0.5 + 6.4 + 1.28 * float(i)))))
 	var term: CSGBox3D = _floor("TerminalLanding")
 	var exit_l: CSGBox3D = _floor("FoundryExitLanding")
 	_kit_add(put, "b08_catwalk_rail_corner_b", _to_dress(term, _kit_xf(Vector3(10.5, 0.6, -term.size.z * 0.5 + 1.0), 180.0)))
-	_kit_add(put, "b08_catwalk_rail_2m_b", _to_dress(term, _kit_xf(Vector3(-6.0, 0.6, -term.size.z * 0.5 + 1.0), 90.0)))
-	_kit_add(put, "b08_catwalk_rail_pocket", _to_dress(exit_l, _kit_xf(Vector3(-14.5, 1.0, exit_l.size.z * 0.5 - 1.0), 0.0)))
 	# service steps beside the terminal landing
 	_kit_add(put, "b08_stair_run_short", _to_dress(term, _kit_xf(Vector3(-8.0, 0.6, -term.size.z * 0.5 + 4.0), 90.0, 1.4)))
-	_kit_add(put, "b08_stair_run_mid", _to_dress(term, _kit_xf(Vector3(8.0, 0.6, -term.size.z * 0.5 + 8.6), -90.0, 1.4)))
 	_kit_add(put, "b08_stair_run_wide_short", _to_dress(term, _kit_xf(Vector3(-8.0, 0.6, -term.size.z * 0.5 + 13.2), 90.0, 1.4)))
 	# wall furniture on the chamber walls
 	_kit_add(put, "b08_window_frame_square", _kit_xf(Vector3(-43.0, 6.0, -41.0), 0.0, 3.4))
@@ -302,7 +299,6 @@ func _dress_kit() -> void:
 	_kit_add(put, "b08_duct_1p25x0p5x0p25", _kit_xf(Vector3(-43.0, 16.0, -85.0), 0.0, 3.0))
 	_kit_add(put, "b08_duct_1x0p625x0p125_a", _kit_xf(Vector3(43.0, 19.0, -107.0), 180.0, 3.0))
 	# one gantry platform beside the core
-	_kit_add(put, "b08_platform_deck", _kit_xf(Vector3(33.0, 10.0, -130.0), 0.0, 2.0))
 	var rail_mat: Material = Mats.rib()
 	var mats: Dictionary = {}
 	for piece: String in put:
