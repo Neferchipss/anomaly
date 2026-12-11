@@ -20,7 +20,6 @@ func test_disconnect_pauses_and_reconnect_keeps_it_paused() -> void:
 	await tree.process_frame
 	if not menu.is_menu_open() or not tree.paused:
 		fail("Pad disconnect must open the pause card and pause the tree (open=%s paused=%s)" % [menu.is_menu_open(), tree.paused])
-	tree.paused = false  # restore: the menu's own pause path is covered elsewhere
 
 	menu.resume()
 	await tree.process_frame
