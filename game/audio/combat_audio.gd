@@ -20,6 +20,8 @@ const CUE_PARRY_CHIME := &"parry_chime"
 const CUE_WEAKPOINT_HIT := &"weakpoint_hit"
 const CUE_RAGE_WEAKPOINT_HIT := &"rage_weakpoint_hit"
 const CUE_BODY_HIT := &"body_hit"
+const CUE_KILL_STING := &"kill_sting"
+const CUE_KILL_STING_WEAKPOINT := &"kill_sting_weakpoint"
 
 const PARRYABLE_GROUP := &"parryable_attack"
 const MAX_STEP_DT_S := 0.25
@@ -33,6 +35,7 @@ signal sound_played(cue: StringName, stream: AudioStreamWAV, player: AudioStream
 @export_range(1, 6, 1) var chime_pool_size: int = 3
 @export_range(1, 6, 1) var weakpoint_pool_size: int = 2
 @export_range(1, 6, 1) var body_hit_pool_size: int = 2
+@export_range(1, 6, 1) var kill_sting_pool_size: int = 2
 
 ## Live telemetry counters (inspected by headless tests and the combat audio proof HUD).
 var parry_clang_count: int = 0
@@ -40,6 +43,8 @@ var parry_chime_count: int = 0
 var weakpoint_hit_count: int = 0
 var rage_weakpoint_hit_count: int = 0
 var body_hit_count: int = 0
+var kill_sting_count: int = 0
+var weakpoint_kill_sting_count: int = 0
 var suppressed_weakpoint_count: int = 0
 var suppressed_body_count: int = 0
 var last_cue: StringName = &""
@@ -51,16 +56,20 @@ var _stream_parry_chime: AudioStreamWAV
 var _stream_weakpoint_hit: AudioStreamWAV
 var _stream_rage_weakpoint_hit: AudioStreamWAV
 var _stream_body_hit: AudioStreamWAV
+var _stream_kill_sting: AudioStreamWAV
+var _stream_kill_sting_weakpoint: AudioStreamWAV
 
 var _clang_players: Array[AudioStreamPlayer] = []
 var _chime_players: Array[AudioStreamPlayer] = []
 var _weakpoint_players: Array[AudioStreamPlayer] = []
 var _body_players: Array[AudioStreamPlayer] = []
+var _kill_players: Array[AudioStreamPlayer] = []
 
 var _clang_cursor: int = 0
 var _chime_cursor: int = 0
 var _weakpoint_cursor: int = 0
 var _body_cursor: int = 0
+var _kill_cursor: int = 0
 
 ## Instance IDs of currently-live `ParryableAttack` nodes that have already chimed this arm cycle.
 var _armed_attack_ids: Dictionary = {} # int -> bool
@@ -151,6 +160,10 @@ func get_stream(cue: StringName) -> AudioStreamWAV:
 			return _stream_rage_weakpoint_hit
 		CUE_BODY_HIT:
 			return _stream_body_hit
+		CUE_KILL_STING:
+			return _stream_kill_sting
+		CUE_KILL_STING_WEAKPOINT:
+			return _stream_kill_sting_weakpoint
 		_:
 			return null
 
@@ -162,6 +175,7 @@ func get_all_players() -> Array[AudioStreamPlayer]:
 	all.append_array(_chime_players)
 	all.append_array(_weakpoint_players)
 	all.append_array(_body_players)
+	all.append_array(_kill_players)
 	return all
 
 
@@ -172,6 +186,8 @@ func reset_telemetry() -> void:
 	weakpoint_hit_count = 0
 	rage_weakpoint_hit_count = 0
 	body_hit_count = 0
+	kill_sting_count = 0
+	weakpoint_kill_sting_count = 0
 	suppressed_weakpoint_count = 0
 	suppressed_body_count = 0
 	last_cue = &""
@@ -186,6 +202,8 @@ func _build_streams() -> void:
 	_stream_weakpoint_hit = SynthScript.build_weakpoint_hit(false)
 	_stream_rage_weakpoint_hit = SynthScript.build_weakpoint_hit(true)
 	_stream_body_hit = SynthScript.build_body_hit()
+	_stream_kill_sting = SynthScript.build_kill_sting(false)
+	_stream_kill_sting_weakpoint = SynthScript.build_kill_sting(true)
 
 
 func _build_voice_pools() -> void:
@@ -193,6 +211,7 @@ func _build_voice_pools() -> void:
 	_chime_players = _create_pool("ParryChimeVoice", chime_pool_size)
 	_weakpoint_players = _create_pool("WeakpointHitVoice", weakpoint_pool_size)
 	_body_players = _create_pool("BodyHitVoice", body_hit_pool_size)
+	_kill_players = _create_pool("KillStingVoice", kill_sting_pool_size)
 
 
 func _create_pool(prefix: String, count: int) -> Array[AudioStreamPlayer]:
@@ -211,6 +230,8 @@ func _connect_events() -> void:
 		Events.parry_succeeded.connect(_on_parry_succeeded)
 	if not Events.hit_landed.is_connected(_on_hit_landed):
 		Events.hit_landed.connect(_on_hit_landed)
+	if not Events.enemy_killed.is_connected(_on_enemy_killed):
+		Events.enemy_killed.connect(_on_enemy_killed)
 
 
 func _disconnect_events() -> void:
@@ -218,6 +239,8 @@ func _disconnect_events() -> void:
 		Events.parry_succeeded.disconnect(_on_parry_succeeded)
 	if Events.hit_landed.is_connected(_on_hit_landed):
 		Events.hit_landed.disconnect(_on_hit_landed)
+	if Events.enemy_killed.is_connected(_on_enemy_killed):
+		Events.enemy_killed.disconnect(_on_enemy_killed)
 
 
 func _play_parry_clang() -> void:
@@ -260,6 +283,22 @@ func _play_body_hit() -> void:
 	_fire_voice(player, CUE_BODY_HIT, _stream_body_hit, db, _jittered_pitch(1.0))
 	body_hit_count += 1
 	last_event_label = "BODY HIT"
+
+
+## Short kill sting: 50 ms at -6 dB; a weakpoint kill is +3 dB with a 40 ms tail.
+func _play_kill_sting(by_weakpoint: bool) -> void:
+	var player: AudioStreamPlayer = _kill_players[_kill_cursor]
+	_kill_cursor = (_kill_cursor + 1) % _kill_players.size()
+	var db: float = _tune_float(&"combat_audio_kill_sting_db", -6.0)
+	if by_weakpoint:
+		db += _tune_float(&"combat_audio_kill_sting_weakpoint_boost_db", 3.0)
+	var cue: StringName = CUE_KILL_STING_WEAKPOINT if by_weakpoint else CUE_KILL_STING
+	var stream: AudioStreamWAV = _stream_kill_sting_weakpoint if by_weakpoint else _stream_kill_sting
+	_fire_voice(player, cue, stream, db, _jittered_pitch(1.0))
+	kill_sting_count += 1
+	if by_weakpoint:
+		weakpoint_kill_sting_count += 1
+	last_event_label = "WEAKPOINT KILL STING" if by_weakpoint else "KILL STING"
 
 
 func _fire_voice(
@@ -336,3 +375,7 @@ func _on_hit_landed(
 
 	_last_body_time_s = _clock_s
 	_play_body_hit()
+
+
+func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
+	_play_kill_sting(by_weakpoint)

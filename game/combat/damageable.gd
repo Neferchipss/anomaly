@@ -5,6 +5,9 @@ extends Node
 
 signal damaged(amount: float, source: Node, is_weakpoint: bool)
 signal died(source: Node, by_weakpoint: bool)
+## Same hit as `damaged`, with the damage before it was clamped to the health left (`raw_amount`)
+## and the health left before the hit. Listeners that only want the dealt amount keep `damaged`.
+signal damaged_raw(raw_amount: float, dealt: float, health_before: float, source: Node, is_weakpoint: bool)
 
 ## Setting it refills `health`. Left at 0, it starts at `Tune.data.damageable_default_health`.
 @export_range(0.0, 100000.0, 1.0) var max_health: float = 0.0:
@@ -37,8 +40,12 @@ func _ready() -> void:
 func damage_for(amount: float, is_weakpoint := false) -> float:
 	if _dead:
 		return 0.0
-	var scaled: float = amount * (Tune.data.weakpoint_multiplier if is_weakpoint else 1.0)
-	return clampf(scaled, 0.0, health)
+	return clampf(raw_damage_for(amount, is_weakpoint), 0.0, health)
+
+
+## The damage of this hit before it is clamped to the health left (a 200 Rage shot on 60 HP: 200).
+func raw_damage_for(amount: float, is_weakpoint := false) -> float:
+	return amount * (Tune.data.weakpoint_multiplier if is_weakpoint else 1.0)
 
 
 ## `amount` is before the weakpoint multiplier. Returns the damage dealt.
@@ -46,11 +53,13 @@ func apply_damage(amount: float, source: Node, is_weakpoint := false) -> float:
 	var dealt: float = damage_for(amount, is_weakpoint)
 	if dealt <= 0.0:
 		return 0.0
+	var health_before: float = health
 	health -= dealt
 	# settled before `damaged`, so a listener that hits again can't kill twice
 	var killed: bool = health <= 0.0
 	if killed:
 		_dead = true
+	damaged_raw.emit(raw_damage_for(amount, is_weakpoint), dealt, health_before, source, is_weakpoint)
 	damaged.emit(dealt, source, is_weakpoint)
 	if killed:
 		died.emit(source, is_weakpoint)

@@ -20,7 +20,9 @@ const COLOR_INK := Color("141012")
 const COLOR_RETICLE := Color("f4ecdf")
 const COLOR_BODY_HIT := Color("f4ecdf")
 const COLOR_WEAKPOINT_HIT := Color("ffb21f")
+## Red is reserved for Rage-shot hits; normal kills are bone-white (weakpoint kills add an amber core).
 const COLOR_RAGE_KILL_HIT := Color("ff2d3a")
+const COLOR_KILL_HIT := Color("f4ecdf")
 
 const MODE_PISTOL := &"pistol"
 const MODE_RIFLE := &"rifle"
@@ -125,8 +127,10 @@ func get_hit_marker_color() -> Color:
 			return COLOR_BODY_HIT
 		HitMarkerKind.WEAKPOINT:
 			return COLOR_WEAKPOINT_HIT
-		HitMarkerKind.RAGE, HitMarkerKind.KILL:
+		HitMarkerKind.RAGE:
 			return COLOR_RAGE_KILL_HIT
+		HitMarkerKind.KILL:
+			return COLOR_KILL_HIT
 		_:
 			return Color.TRANSPARENT
 
@@ -403,7 +407,7 @@ func _draw_hit_marker(ink: float) -> void:
 			_draw_diamond(dir * spark_dist, spark_r, fill_color)
 		elif draw_kill_accent:
 			_draw_kill_barb(dir, r_out, w_out, 0.0, fill_color, false)
-			# Weakpoint kills get a crisp inner hot-amber core inside the red arms.
+			# Weakpoint kills get a crisp inner hot-amber core inside the bone-white arms.
 			if hit_marker_kind == HitMarkerKind.KILL and hit_marker_by_weakpoint:
 				var core_color: Color = COLOR_WEAKPOINT_HIT
 				core_color.a *= alpha

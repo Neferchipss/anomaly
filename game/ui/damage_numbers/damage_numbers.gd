@@ -140,6 +140,7 @@ func _on_hit_landed(
 		return
 
 	var target_id: int = target.get_instance_id() if target != null else 0
+	_watch_raw_damage(target, target_id)
 	var resisted: bool = not is_weakpoint and is_resisted_target(target)
 	var by_target: Dictionary[int, DamageNumberScript] = _resisted_by_target if resisted else _by_target
 	var user_scale: float = _user_scale()
@@ -173,6 +174,36 @@ func _on_hit_landed(
 	if target_id != 0:
 		by_target[target_id] = popup
 	set_process(true)
+
+
+## `hit_landed` carries the damage clamped to the health left, so listen to the target's own
+## `damaged_raw` (fires right after, in the same hit) for the pre-clamp number.
+func _watch_raw_damage(target: Node, target_id: int) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var health: Damageable = Damageable.find_on(target)
+	if health == null:
+		return
+	var callback: Callable = _on_damaged_raw.bind(target_id)
+	if not health.damaged_raw.is_connected(callback):
+		health.damaged_raw.connect(callback)
+
+
+func _on_damaged_raw(
+	raw_amount: float,
+	dealt: float,
+	health_before: float,
+	_source: Node,
+	_is_weakpoint: bool,
+	target_id: int,
+) -> void:
+	if not _is_enabled():
+		return
+	for by_target: Dictionary[int, DamageNumberScript] in [_by_target, _resisted_by_target]:
+		var popup: DamageNumberScript = by_target.get(target_id)
+		if popup != null and is_instance_valid(popup) and popup.time_since_last_hit_s < 0.05:
+			popup.apply_raw(raw_amount, dealt, health_before)
+			popup.update_screen_position(get_viewport().get_camera_3d(), _fallback_screen_pos())
 
 
 ## True when `target` (or the enemy that owns it) takes reduced body damage right now
