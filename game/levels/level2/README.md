@@ -135,6 +135,8 @@ Instanced as `Ledger` in `level_2.tscn`; `L2LedgerLayer` (`l2_ledger_layer.gd`) 
 - **Navigation:** the dead hook glows only once the grapple is owned; the padlock sits in the open on the yard wall.
 
 Gotcha: in a `.tscn` `Transform3D(a, b, c, d, e, f, g, h, i, ox, oy, oz)` the nine numbers are the basis **rows**. A `SecretPocket` whose alcove should run toward world `+X` (door facing `-X`) needs `Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, ...)`; the transposed matrix turns the alcove the wrong way. A proof shot from where the player stands caught it.
+## Exit lamps (#829)
+Both arenas have a `BreadcrumbLamps` node (`level1/breadcrumb_lamps.gd`, reused) in the exit stub: 4 warm-white `#fff4e0` `OmniLight3D` lamps (`Lamp01..04`, alternating x = ±1.4, y 0.9) leading out past the shutter, plus one downward `ExitGlow` `SpotLight3D`; no shadows; `arena_ids` = that arena's id. They stay dim until `Events.arena_cleared` for the arena, then fade up as the shutter opens. 5 lights per arena. Test `test_l2_exit_lamps.gd`.
 
 ## Junkyard dressing (`l2_junk_dressing.tscn`, task #901)
 
