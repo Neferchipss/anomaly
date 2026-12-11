@@ -66,6 +66,11 @@ var _rage_scale: float = 1.0
 ## True while a Rage shot's hit is being applied, so a kill it causes can be told apart.
 var _applying_rage_hit: bool = false
 var _rage_burst_left: int = 0
+## A mode switch asked for during a Rage burst; applied once the burst has finished (#740).
+var _pending_mode: WeaponMode = null
+var _fire_was_down: bool = false
+var _fire_pressed_this_tick: bool = false
+var _pending_delay_s: float = 0.0
 var _rage_burst_timer: float = 0.0
 var _rage_burst_interval: float = 0.0
 var _rage_burst_round_damage: float = 0.0
@@ -118,6 +123,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# our own edge detector: a press is "fresh" on the first tick the trigger is down, however it arrived
+	var fire_down: bool = Input.is_action_pressed(&"fire")
+	_fire_pressed_this_tick = fire_down and not _fire_was_down
+	_fire_was_down = fire_down
 	for mode: WeaponMode in modes:
 		_tick_mode(mode, delta)
 	_quick_hands_left = maxf(_quick_hands_left - delta, 0.0)
@@ -133,6 +142,7 @@ func _physics_process(delta: float) -> void:
 	_tick_empty_swap(delta)
 	if _rage_burst_left > 0:
 		_step_rage_burst(delta)
+		_apply_pending_mode()
 		return
 	if Input.is_action_just_pressed(&"reload"):
 		reload()
@@ -140,11 +150,13 @@ func _physics_process(delta: float) -> void:
 	if _reload_left > 0.0 and _mode.id == &"volley" and _ammo[_mode.id].in_mag > 0 \
 			and Input.is_action_just_pressed(&"fire"):
 		_cancel_reload()
-	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
-			else Input.is_action_just_pressed(&"fire")
+	var fresh_press: bool = _fire_pressed_this_tick or Input.is_action_just_pressed(&"fire")
+	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic else fresh_press
 	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
-	if trigger and can_fire and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
-		_shoot()
+	# the Rage shot needs a fresh press; a trigger held from before waits (normal rounds still fire)
+	var rage_now: bool = _rage_shot_ready and fresh_press
+	if trigger and can_fire and (rage_now or _ammo[_mode.id].in_mag > 0):
+		_shoot(rage_now)
 	elif can_fire and _ammo[_mode.id].in_mag <= 0 and not _rage_shot_ready \
 			and Input.is_action_just_pressed(&"fire"):
 		dry_fired.emit(_mode.id)
@@ -332,6 +344,12 @@ func _find_mode(id: StringName) -> WeaponMode:
 
 
 func _equip(mode: WeaponMode, delay_s: float) -> void:
+	if _rage_burst_left > 0:
+		# never cancel the rounds still to come: switch when the burst has finished
+		_pending_mode = mode
+		_pending_delay_s = delay_s
+		return
+	_pending_mode = null
 	_cancel_rage_burst()
 	_cancel_reload()
 	_ammo[_mode.id].stow_left = Tune.data.stowed_reload_s
@@ -341,6 +359,16 @@ func _equip(mode: WeaponMode, delay_s: float) -> void:
 	_switch_left = maxf(delay_s, 0.0)
 	_update_visual(_switch_left)
 	_announce()
+
+
+## Applies the mode switch asked for during a Rage burst, once the burst is over.
+func _apply_pending_mode() -> void:
+	if _rage_burst_left > 0 or _pending_mode == null:
+		return
+	var mode: WeaponMode = _pending_mode
+	_pending_mode = null
+	if mode != _mode and _mode_allowed(mode):
+		_equip(mode, _pending_delay_s)
 
 
 ## Ends a running reload without filling the magazine.
@@ -422,13 +450,15 @@ func _fill_magazine(mode: WeaponMode) -> bool:
 	return rounds > 0
 
 
-func _shoot() -> void:
+func _shoot(allow_rage: bool = true) -> void:
 	# adding to the leftover keeps the average rate right when it isn't a whole number of ticks
 	_ammo[_mode.id].cooldown += 1.0 / _mode.fire_rate()
 	# the Rage shot costs no ammo, ignores range falloff, staggers hits, and takes the mode's shape
-	var is_rage_shot: bool = _rage_shot_ready
-	_rage_shot_ready = false
+	var is_rage_shot: bool = _rage_shot_ready and allow_rage
 	if is_rage_shot:
+		_rage_shot_ready = false
+		Events.rage_shot_fired.emit(modes.find(_mode))
+		Events.rage_shot_spent.emit()
 		_rage_scale = 1.0
 		if _bonus_loaded:
 			_rage_scale = Tune.data.skill_second_round_damage / Tune.data.rage_shot_damage
@@ -585,6 +615,7 @@ func _fire_rage_rifle_round() -> void:
 
 
 func _cancel_rage_burst() -> void:
+	_pending_mode = null
 	_rage_burst_left = 0
 	_rage_burst_timer = 0.0
 	_rage_burst_interval = 0.0

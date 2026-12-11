@@ -35,6 +35,8 @@ const MAX_TAKES := 8
 const MAX_PITCH_JITTER: float = 0.03
 const RELOAD_VOLUME_DB: float = -3.0
 const DRY_VOLUME_DB: float = -8.0
+## The Rage boom (#740) layered under a Rage shot's normal gunshot: +6 dB.
+const RAGE_BOOM_VOLUME_DB: float = 6.0
 const MAG_IN_VOLUME_DB: float = -6.0
 
 const MAX_AUTO_TRIM_DB: float = 4.5
@@ -51,6 +53,9 @@ var _takes: Dictionary = {} # StringName -> Array[AudioStream]; reload keys are 
 var _last_take: Dictionary = {} # StringName -> int index of the take played last
 var _reload_player: AudioStreamPlayer = null
 var _dry_player: AudioStreamPlayer = null
+var _boom_player: AudioStreamPlayer = null
+var _boom_stream: AudioStreamWAV = null
+var _boom_play_count: int = 0
 var _reload_play_count: int = 0
 var _dry_play_count: int = 0
 ## The last #739 cue heard: `dry_click`, `mag_out` or `mag_in`.
@@ -88,6 +93,7 @@ func _ready() -> void:
 	_build_voice_pool()
 	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
+	Events.rage_shot_fired.connect(_on_rage_shot_fired)
 	Events.reload_finished.connect(_on_reload_finished)
 	# Placed under the gun (`multi_f.tscn`) it also hears reloads and dry clicks; reload and
 	# dry fire have no `Events` signal, so they come straight from the parent.
@@ -102,6 +108,8 @@ func _exit_tree() -> void:
 		Events.weapon_fired.disconnect(_on_weapon_fired)
 	if Events.weapon_mode_changed.is_connected(_on_weapon_mode_changed):
 		Events.weapon_mode_changed.disconnect(_on_weapon_mode_changed)
+	if Events.rage_shot_fired.is_connected(_on_rage_shot_fired):
+		Events.rage_shot_fired.disconnect(_on_rage_shot_fired)
 	if Events.reload_finished.is_connected(_on_reload_finished):
 		Events.reload_finished.disconnect(_on_reload_finished)
 	var gun: Node = get_parent()
@@ -141,6 +149,10 @@ func get_dry_play_count() -> int:
 
 func get_reload_player() -> AudioStreamPlayer:
 	return _reload_player
+
+
+func get_boom_player() -> AudioStreamPlayer:
+	return _boom_player
 
 
 func get_dry_player() -> AudioStreamPlayer:
@@ -326,6 +338,11 @@ func _build_voice_pool() -> void:
 	_dry_player.bus = _sfx_bus
 	add_child(_dry_player)
 
+	_boom_player = AudioStreamPlayer.new()
+	_boom_player.name = "RageBoomPlayer"
+	_boom_player.bus = _sfx_bus
+	add_child(_boom_player)
+
 
 # ---------------------------------------------------------------------------
 # Event handlers (contract `event-bus` #5)
@@ -409,6 +426,40 @@ func _on_reload_started(mode: StringName) -> void:
 	_play_one_shot(_reload_player, stream, RELOAD_VOLUME_DB, KEY_DRY)
 	_reload_play_count += 1
 	_last_cue = &"mag_out"
+
+
+## A Rage shot left the gun (`Events.rage_shot_fired`): the normal gunshot already plays from
+## `weapon_fired`; this adds the +6 dB boom on its own voice so it never steals a shot slot.
+func _on_rage_shot_fired(_mode: int) -> void:
+	if _boom_player == null:
+		return
+	if _boom_stream == null:
+		_boom_stream = _synth_rage_boom()
+	_play_one_shot(_boom_player, _boom_stream, RAGE_BOOM_VOLUME_DB, KEY_DRY)
+	_boom_play_count += 1
+	_last_cue = &"rage_boom"
+
+
+## Low sine drop under a damped noise crack, about 0.6 s: reads as a much bigger gun than the 3 modes.
+static func _synth_rage_boom() -> AudioStreamWAV:
+	var rate: int = 44100
+	var count: int = int(rate * 0.6)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 740
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var phase: float = 0.0
+	for i: int in count:
+		var t: float = float(i) / float(rate)
+		phase += TAU * (140.0 * exp(-t * 6.0) + 38.0) / float(rate)
+		var sample: float = exp(-t * 7.0) * sin(phase) * 0.8 \
+				+ exp(-t * 30.0) * rng.randf_range(-1.0, 1.0) * 0.5
+		data.encode_s16(i * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.data = data
+	return wav
 
 
 ## The magazine is in (`Events.reload_finished`): a short synthesised clack.

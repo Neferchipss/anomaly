@@ -17,6 +17,15 @@ signal player_respawned()
 ## `mode` uses StringName values: `&"pistol"`, `&"rifle"`, `&"volley"`.
 @warning_ignore("unused_signal")
 signal weapon_fired(mode: StringName, origin: Vector3, direction: Vector3)
+## A Rage shot left the gun (#740), sent next to `weapon_fired`. `mode` is the index of the mode in the gun's `modes`.
+@warning_ignore("unused_signal")
+signal rage_shot_fired(mode: int)
+## The loaded Rage shot was used (sent with `rage_shot_fired`).
+@warning_ignore("unused_signal")
+signal rage_shot_spent()
+## This activation's Rage Burst was used.
+@warning_ignore("unused_signal")
+signal rage_burst_spent()
 @warning_ignore("unused_signal")
 signal weapon_mode_changed(mode: StringName)
 ## `reserve` of `-1` means infinite reserve ammo.

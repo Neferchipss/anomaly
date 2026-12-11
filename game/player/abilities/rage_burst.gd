@@ -56,6 +56,7 @@ func try_burst() -> bool:
 	Events.explosion.emit(centre, radius, Tune.data.rage_burst_knockback_mps, _player)
 	_show_ring(centre, radius)
 	burst.emit(centre, radius)
+	Events.rage_burst_spent.emit()
 	_announce(centre, radius, aftershock)
 	return true
 
