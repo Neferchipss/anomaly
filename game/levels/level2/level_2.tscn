@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="Resource" path="res://audio/music/arena_l2/arena_l2.tres" id="14_set"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+[ext_resource type="PackedScene" path="res://levels/level2/l2_ledger.tscn" id="15_ledger"]
 [ext_resource type="PackedScene" path="res://levels/level2/l2_junk_dressing.tscn" id="98_junk"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
@@ -64,6 +65,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 2, -197.5)
 use_collision = true
 size = Vector3(10.6, 36, 1)
 material = SubResource("m_wall")
+
+[node name="Ledger" parent="." instance=ExtResource("15_ledger")]
 
 [node name="CatwalkPatch" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.5, -246.8)
