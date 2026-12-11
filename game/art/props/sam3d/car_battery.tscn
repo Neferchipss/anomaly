@@ -1,0 +1,29 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/sam3d/car_battery.glb" id="1_glb"]
+[ext_resource type="Texture2D" path="res://art/props/sam3d/textures/car_battery.png" id="2_tex"]
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="3_comic"]
+
+[sub_resource type="StandardMaterial3D" id="ink"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.0784, 0.0627, 0.0706, 1)
+grow = true
+grow_amount = 0.005
+
+[sub_resource type="ShaderMaterial" id="surface"]
+next_pass = SubResource("ink")
+shader = ExtResource("3_comic")
+shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_tex")
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+
+[node name="CarBattery" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_glb")]
+
+[node name="car_battery" parent="Model" index="0"]
+surface_material_override/0 = SubResource("surface")
+
+[editable path="Model"]

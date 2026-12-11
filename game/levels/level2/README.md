@@ -98,3 +98,46 @@ Open-sky salvage yard, 40 x 36 m footprint (38 x 34 m playable), ~12 m vertical 
 - **Points to the wreck:** the dark maroon wreck silhouette rises behind the north exit; the exit gate hook lights up when the fight ends.
 - **Routes:** floor figure-8, berm ramps, jib hook ring, drop-down from any height; two exits from every pocket.
 - **Navigation:** hazard-stripe floor paint leads north; hooks read against the sky.
+
+## The Ledger layer (#662, `l2_ledger.tscn`)
+
+Instanced as `Ledger` in `level_2.tscn`; `L2LedgerLayer` (`l2_ledger_layer.gd`) swaps the arenas' low cover slabs for cover crates. Global (Level 2) coordinates. Test `game/tests/test_level2_ledger.gd`; proof `proof/ledger_proof.tscn` + `tools/shots/task-662.json`. The Contraband reuses `levels/level3/l3_contraband.gd` with `level_id = &"level_2"`, `contraband_id = &"l2_contraband"`.
+
+| # | Prop (`prop_id`) | Where | Why there |
+|---|---|---|---|
+| 1 | crate `l2_m01` | Rigger's Gap yard, east of the first run | First smash, no pressure: teaches "bone-marked things break" |
+| 2 | junk `l2_m02` | Gap, scrap bend west | The yard's litter, pulls the eye toward the perch before the pickup |
+| 3 | drum `l2_m03` | Gap, Takeoff lip | Last thing before the swing: a drum to shoot, then jump |
+| 4 | crate `l2_m04` | Gap landing, west | Reward for crossing |
+| 5 | jar `l2_m05` | Crusher Pit, NW1 roof | One of two in arenas: the roof route's prize |
+| 6 | crate `l2_m06` | Cable Catwalk yard, east | Welcomes the walker into the second connector |
+| 7 | drum `l2_m07` | Catwalk yard, west of the crane base | Marks the crane the next climb needs |
+| 8 | jar `l2_m08` | Catwalk deck | Only reachable by the grapple climb |
+| 9 | crate `l2_m09` | Catwalk exit landing | Last smash before the Derrick |
+| 10 | crate `l2_m10` | Hanging Derrick, NE berm top | Second of the two in arenas |
+| 11, 12 | crate, drum | Inside `l2_open` | Pay for finding it |
+
+**Remnants (catalog `level_2`):** `l2_tin_cup` on the Crusher Pit NE1 roof, `l2_spectacles` on the Rigger's Gap trench floor (a missed swing finds it; the miss ramp walks back up), `l2_key_ring` at the Catwalk overlook window (at the end of the deck, beside the route), `l2_spoon` on the Derrick SW berm, `l2_dog_tag` inside `l2_tool`.
+
+**Open Secret `l2_open`:** an iron pocket on the east wall of the Rigger's Gap yard, opposite the perch, ground level. The padlock on its door opens only on the amber weakpoint (a body hit does nothing). Holds two marked props. Never on the critical path.
+
+**Tool Secret `l2_tool`:** a shut pocket cantilevered off the east edge of the Cable Catwalk deck, in the gap between the two east rails. A dead hook hangs over the deck centre; shooting the grapple at it opens the door (the hook is inert until the grapple is owned, and the grapple is handed over at the Rigger's Gap perch, so the first walk shows a shut door and a dark hook). Holds `l2_contraband` and `l2_dog_tag`. The deck has rails and the pocket is a dead end, so a missed hook costs nothing; a fall from the deck is the player's fall death.
+
+**Cover:** the Crusher Pit's N/S/W/E low covers and the Derrick's N/S/NW/NE low covers become rows of 1.1 m `cover_crate` Breakables (`arena_id` set, unmarked, ammo only). The CSG slabs stay in the arena scenes (their tests are unchanged) but stop colliding and hide; the slabs' glb dressing is freed. Level 2 sits right at its perf allowlist (`test_perf_budget`), so each cover crate gets one plain kit crate (no ink pass, no hidden broken twin; the debris burst covers the break) and every Ledger prop, Remnant, Secret and sign casts no shadow.
+
+**Signs:** `sign_01` at the Gap start, `sign_02` at the Gap landing, `sign_03` and a dinner-table tableau in the Catwalk yard. All in connectors, none in a combat sight line; text is the kit's placeholders.
+
+### Levels lane standard (Ledger)
+- **Teaches:** smash-the-marked-thing in the safe first yard, then the shot-and-jump rhythm at the lip; the dead hook teaches that the grapple is also a key.
+- **World story:** the Remnants are belongings of people who worked this yard (a tin cup, spectacles, a key ring, a spoon, a dog tag); the tool pocket is a rigger's locked locker over the catwalk.
+- **Points to the wreck:** the Catwalk window props and the Derrick berms sit on the sight lines toward the wreck.
+- **Routes:** every item is a detour of under 5 s from the route, nothing is on the critical path.
+- **Navigation:** the dead hook glows only once the grapple is owned; the padlock sits in the open on the yard wall.
+
+Gotcha: in a `.tscn` `Transform3D(a, b, c, d, e, f, g, h, i, ox, oy, oz)` the nine numbers are the basis **rows**. A `SecretPocket` whose alcove should run toward world `+X` (door facing `-X`) needs `Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, ...)`; the transposed matrix turns the alcove the wrong way. A proof shot from where the player stands caught it.
+## Exit lamps (#829)
+Both arenas have a `BreadcrumbLamps` node (`level1/breadcrumb_lamps.gd`, reused) in the exit stub: 4 warm-white `#fff4e0` `OmniLight3D` lamps (`Lamp01..04`, alternating x = ±1.4, y 0.9) leading out past the shutter, plus one downward `ExitGlow` `SpotLight3D`; no shadows; `arena_ids` = that arena's id. They stay dim until `Events.arena_cleared` for the arena, then fade up as the shutter opens. 5 lights per arena. Test `test_l2_exit_lamps.gd`.
+
+## Junkyard dressing (`l2_junk_dressing.tscn`, task #901)
+
+SAM 3D props from `art/props/sam3d/` (tyre_stack, scrap_pile, pallet_stack, cable_spool, jerry_can, wheelbarrow) in 9 clusters of 2-5 (33 placements), instanced once into `level_2.tscn` as `JunkDressing` (world coordinates, groups `RiggersGap`, `Catwalk`, `A1`, `A2`). Connector clusters sit against the container walls at 8.5-10.5 m from the walking line; arena clusters sit in pit/yard corners outside the chute-to-chute fight lanes and the 9 m arena core. Instance reuse only (each prop = 2 draw items: surface + ink pass). The kit container stacks have no collider, so the test checks their boxes too. Test `test_l2_dressing.gd`; proof `proof/l2_dressing_proof.tscn` + `game/tools/shots/task-901.json`.
