@@ -34,6 +34,8 @@ func _ready() -> void:
 
 ## Returns true if this prop was new.
 func report_salvage(level_id: StringName, prop_id: StringName) -> bool:
+	if _borrowed_time():
+		return false
 	var level: Dictionary = _level(level_id)
 	if not _add_unique(level["salvage"], prop_id):
 		return false
@@ -45,6 +47,8 @@ func report_salvage(level_id: StringName, prop_id: StringName) -> bool:
 
 
 func report_remnant(level_id: StringName, remnant_id: StringName) -> bool:
+	if _borrowed_time():
+		return false
 	var level: Dictionary = _level(level_id)
 	if not _add_unique(level["remnants"], remnant_id):
 		return false
@@ -57,6 +61,8 @@ func report_remnant(level_id: StringName, remnant_id: StringName) -> bool:
 
 ## The Secret Mark is the open (non-tool) Secret.
 func report_secret(level_id: StringName, secret_id: StringName, is_tool_secret: bool) -> bool:
+	if _borrowed_time():
+		return false
 	var level: Dictionary = _level(level_id)
 	var secrets: Dictionary = level["secrets"]
 	if secrets.has(String(secret_id)):
@@ -172,10 +178,15 @@ func _found(level_id: StringName, kind: StringName, item_id: StringName) -> void
 	Events.ledger_item_found.emit(level_id, kind, item_id)
 
 
-func _complete_mark(level_id: StringName, mark: StringName) -> void:
-	# Borrowed Time (Mercy Bad Ideas on): the run completes no Marks.
+## Borrowed Time (Mercy Bad Ideas on): finds are not recorded at all, so a later honest run still
+## finds them and completes the Mark.
+func _borrowed_time() -> bool:
 	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas") if is_inside_tree() else null
-	if bad_ideas != null and bool(bad_ideas.call(&"borrowed_time")):
+	return bad_ideas != null and bool(bad_ideas.call(&"borrowed_time"))
+
+
+func _complete_mark(level_id: StringName, mark: StringName) -> void:
+	if _borrowed_time():
 		return
 	var level: Dictionary = _level(level_id)
 	var marks: Array = level["marks"]

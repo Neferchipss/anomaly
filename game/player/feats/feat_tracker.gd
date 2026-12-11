@@ -194,6 +194,10 @@ func _level() -> StringName:
 func _pay(for_level: StringName) -> void:
 	if _done.has(for_level):
 		return
+	# Borrowed Time (Mercy on): Skills.award refuses, so do not mark the feat done either.
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas") if is_inside_tree() else null
+	if bad_ideas != null and bool(bad_ideas.call(&"borrowed_time")):
+		return
 	_done[for_level] = true
 	_save()
 	var bank: Node = skills if skills != null else get_node_or_null(^"/root/Skills")
