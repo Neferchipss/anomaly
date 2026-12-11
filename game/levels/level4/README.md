@@ -117,3 +117,5 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 | 4 | 7 Claws, 3 Pouncers, 2 Kites | no Brute/Herald, so at most 1 of each is alive at any time (Wave 4 starts at `<= 20 %` left, which may still include Wave 3's pair) |
 
 `l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.
+
+**Perf note (#664):** the Ledger layer adds ~24k triangles, which put the level over the 400000 budget. The eight jerry cans and two field radios in `l4_dressing.tscn` (about 2900 triangles each) were dropped; the marked drums and crates now stand in for them.
