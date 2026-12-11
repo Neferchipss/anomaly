@@ -465,7 +465,7 @@ omni_range = 60
 
 [node name="SkillTerminal" type="Node3D" parent="." groups=["skill_terminal"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 6, -106)
-metadata/d005_stub = true
+metadata/skill_terminal = true
 metadata/terminal = "last_skill_terminal"
 
 [node name="Base" type="CSGBox3D" parent="SkillTerminal"]
