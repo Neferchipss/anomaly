@@ -5,7 +5,7 @@
     "sonnet-low": { "family": "claude", "label": "Claude Sonnet (low)", "match": ["sonnet-5-5-low", "sonnet-low"], "tiers": ["judgment"], "council": true, "_note": "voter workers only: ballots at low effort" },
     "opus":     { "family": "claude", "label": "Claude Opus",     "match": ["opus"], "tiers": ["judgment", "execution"], "council": true },
     "sonnet":   { "family": "claude", "label": "Claude Sonnet",   "match": ["sonnet"], "tiers": ["judgment", "execution"], "council": true },
-    "haiku":    { "family": "claude", "label": "Claude Haiku",    "match": ["haiku"], "tiers": ["execution"], "council": false, "_note": "small work only: claims only size:small tasks (+ tier:execution), swarm/PROTOCOL.md → Labels. Haiku trial 2026-12-11 (NEFER: speed-up item 5)" },
+    "haiku":    { "family": "claude", "label": "Claude Haiku",    "match": ["haiku"], "tiers": ["execution"], "deny_lanes": ["art", "feel", "levels"], "deny_labels": ["type:art", "type:balance", "type:council", "type:research", "asset:hero", "priority:high", "resume", "needs:rescope"], "max_estimate_min": 45, "council": false, "_note": "small work only: claims only size:small tasks (+ tier:execution), swarm/PROTOCOL.md → Labels. Haiku trial 2026-12-11 (NEFER: speed-up item 5)" },
     "neon":     { "family": "gemini", "label": "Gemini Neon",     "match": ["neon"], "tiers": ["judgment", "execution"], "council": true },
     "hydrogen": { "family": "gemini", "label": "Gemini Hydrogen", "match": ["hydrogen"], "tiers": ["execution"],             "council": false },
     "carbon":   { "family": "gemini", "label": "Gemini Carbon",   "match": ["carbon"],   "tiers": ["execution"],             "council": false, "_probation": "new: swarm/GROWTH.md → New models" }
