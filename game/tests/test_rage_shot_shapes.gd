@@ -300,7 +300,7 @@ func test_all_three_rage_shapes_stagger_what_they_hit() -> void:
 	_done()
 
 
-func test_switching_mode_cancels_in_flight_rifle_rage_burst() -> void:
+func test_switching_mode_waits_for_in_flight_rifle_rage_burst() -> void:
 	if not await _setup():
 		return
 	_spawn_dummy(Vector3(0.0, 0.0, -6.0))
@@ -316,10 +316,12 @@ func test_switching_mode_cancels_in_flight_rifle_rage_burst() -> void:
 	_gun.call(&"switch_mode", &"pistol")
 	await _ticks(25)
 
-	if _shots.size() >= 10:
-		fail("switching mode mid-burst did not cancel remaining rounds (%d fired)" % _shots.size())
+	if _shots.size() < 10:
+		fail("switching mode mid-burst cancelled rounds (%d fired, want 10)" % _shots.size())
 	if bool(_gun.call(&"is_rage_burst_active")):
-		fail("rage burst still active after switching mode")
+		fail("rage burst still active after the burst finished")
+	if _gun.call(&"current_mode") != &"pistol":
+		fail("pending mode switch did not complete after the burst")
 	_done()
 
 
