@@ -497,6 +497,7 @@ const GENERATED_RE = /(^|\/)\.godot\/|\.(import|uid)$/i;
 const argFlag = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
 async function precheck(bodyFile) {
   const { checkPr } = await import('./pr-guard.mjs');
+  const { strayUids } = await import('./uid-stray.mjs');
   const n = String(argFlag('task') || T.issue);
   run('git', ['fetch', '-q', 'origin', 'main'], { allowFail: true });
   checkpoint(`#${n} precheck`, { push: false }); // commit what is there, so the diff below is the real one
@@ -509,7 +510,10 @@ async function precheck(bodyFile) {
   let files = diff();
   let res = check(files);
   // out-of-scope generated Godot files (another lane's .import/.uid, .godot/) are never real work: put them back to origin/main
-  const stray = files.filter((f) => GENERATED_RE.test(f.path) && res.fails.some((m) => m.startsWith(`${f.path} is outside`)));
+  const onMain = (p) => run('git', ['cat-file', '-e', `origin/main:${p}`], { allowFail: true }) !== null;
+  // new .uid sidecars for scripts that already exist on main are noise even inside the lane (#976); .uid for scripts the PR adds stay
+  const strayUidSet = new Set(strayUids(files, onMain).map((f) => f.path));
+  const stray = files.filter((f) => strayUidSet.has(f.path) || (GENERATED_RE.test(f.path) && res.fails.some((m) => m.startsWith(`${f.path} is outside`))));
   if (stray.length) {
     for (const f of stray) {
       if (run('git', ['cat-file', '-e', `origin/main:${f.path}`], { allowFail: true }) !== null) git('checkout', 'origin/main', '--', f.path);
