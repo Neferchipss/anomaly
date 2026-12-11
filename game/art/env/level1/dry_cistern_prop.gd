@@ -1,13 +1,12 @@
 extends Node3D
 ## One Dry Cistern kit piece (#335): loads a `.glb` (imported or not, same fallback as
 ## res://art/weapons/glb_loader.gd) and swaps its flat glTF materials for the shared comic
-## surface shader plus an ink outline pass. Visual only: no collision is created.
+## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Visual only: no collision is created.
 
 ## The cistern surface shader is the comic shader with only the albedo changed; props use it in uv mode
 ## (no procedural pattern) so the trim-sheet detail (#964) can ride on the glb UVs.
 const COMIC_SHADER := preload("res://art/env/level1/cistern_surface.gdshader")
 const L1Detail := preload("res://art/env/level1/l1_detail.gd")
-const INK := Color(0.0784, 0.0627, 0.0706, 1.0)
 const OUTLINE_GROW_M := 0.02
 
 ## Zone 1 palette (art bible): material name in the glb -> [albedo, specular_strength].
@@ -41,6 +40,8 @@ func _ready() -> void:
 	add_child(inst)
 	_restyle(inst)
 	_apply_shadows()
+	if outline:
+		InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return key != "sand_drift")
 
 
 func _instantiate_glb(path: String) -> Node:
@@ -85,14 +86,6 @@ func _material_for(key: String) -> Material:
 	m.set_shader_parameter("detail_uv_mode", true)
 	if detail:
 		L1Detail.apply_prop(m, band)
-	if outline and key != "sand_drift":
-		var ink := StandardMaterial3D.new()
-		ink.cull_mode = BaseMaterial3D.CULL_FRONT
-		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ink.albedo_color = INK
-		ink.grow = true
-		ink.grow_amount = OUTLINE_GROW_M
-		m.next_pass = ink
 	_cache[cache_key] = m
 	return m
 
