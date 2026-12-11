@@ -177,6 +177,7 @@ func to_dictionary(completed: bool = true) -> Dictionary:
 		arena_duration = maxf(0.0, end_s - _arena_start_s)
 
 	return {
+		"build": GameVersion.get_version(),
 		"schema_version": SCHEMA_VERSION,
 		"run_id": run_id,
 		"timestamp_utc": Time.get_datetime_string_from_system(true) + "Z",
