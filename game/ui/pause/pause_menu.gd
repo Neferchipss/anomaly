@@ -45,6 +45,9 @@ var _confirm_yes: Button
 var _confirm_no: Button
 var _confirm_action: StringName = &""
 var _confirm_return_focus: Button
+## Pad button pressed on the card and not yet released (`JOY_BUTTON_INVALID` = none).
+var _pad_armed: JoyButton = JOY_BUTTON_INVALID
+var _pad_armed_focus: Button
 
 @onready var _root: Control = %Root
 @onready var _sensitivity_slider: HSlider = %SensitivitySlider
@@ -100,6 +103,37 @@ func _exit_tree() -> void:
 			_has_saved_mouse_mode = false
 
 
+## A presses the focused button, B backs out: the confirm box first, then Resume. Neither is on a
+## `ui_*` action in this project. They act on release, so the press never reaches the game as a jump.
+func _input(event: InputEvent) -> void:
+	var pad := event as InputEventJoypadButton
+	if pad == null or not (pad.button_index == JOY_BUTTON_A or pad.button_index == JOY_BUTTON_B):
+		return
+	# Options and Upgrades hide the card and handle their own buttons.
+	if not _is_open or not _root.visible:
+		_pad_armed = JOY_BUTTON_INVALID
+		return
+	var action: StringName = &"ui_accept" if pad.button_index == JOY_BUTTON_A else &"ui_cancel"
+	if InputMap.event_is_action(event, action):
+		return
+	get_viewport().set_input_as_handled()
+	var focused := get_viewport().gui_get_focus_owner() as Button
+	if pad.pressed:
+		_pad_armed = pad.button_index
+		_pad_armed_focus = focused
+		return
+	if pad.button_index != _pad_armed:
+		return
+	_pad_armed = JOY_BUTTON_INVALID
+	if pad.button_index == JOY_BUTTON_B:
+		if is_confirm_open():
+			close_confirm()
+		else:
+			resume()
+	elif focused != null and focused == _pad_armed_focus and not focused.disabled:
+		focused.pressed.emit()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_confirm_open():
 		if event.is_action_pressed(&"ui_cancel", false) or event.is_action_pressed(ACTION_PAUSE, false):
@@ -148,6 +182,7 @@ func set_paused(paused: bool) -> void:
 		return
 
 	_is_open = paused
+	_pad_armed = JOY_BUTTON_INVALID
 	var tree: SceneTree = get_tree()
 	if _is_open:
 		_previous_mouse_mode = Input.mouse_mode
