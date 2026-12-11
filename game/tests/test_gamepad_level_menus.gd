@@ -301,7 +301,7 @@ func _press(button: JoyButton) -> void:
 
 ## A real push crosses the deadzone and keeps reporting as it travels, then springs back.
 func _push_stick(axis: JoyAxis, direction: float) -> void:
-	for amount: float in [0.7, 0.85, 1.0, 0.0]:
+	for amount: float in [0.7, 1.0, 0.0]:
 		var event := InputEventJoypadMotion.new()
 		event.axis = axis
 		event.axis_value = amount * direction
