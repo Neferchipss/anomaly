@@ -109,13 +109,19 @@ func refund_all() -> void:
 
 ## Pays `amount` points for `source_id` once per save. False if it already paid (or amount <= 0).
 func award(source_id: StringName, amount: int) -> bool:
-	if amount <= 0 or _paid.has(source_id):
+	if amount <= 0 or _paid.has(source_id) or _borrowed_time():
 		return false
 	_paid[source_id] = amount
 	_save()
 	Events.skill_point_awarded.emit(source_id, amount)
 	_emit_points()
 	return true
+
+
+## Borrowed Time (Mercy Bad Ideas on): nothing pays and nothing is marked as paid.
+func _borrowed_time() -> bool:
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas") if is_inside_tree() else null
+	return bad_ideas != null and bool(bad_ideas.call(&"borrowed_time"))
 
 
 ## Whether a tool-gated node can be used right now (A §2: otherwise it is shown locked).
