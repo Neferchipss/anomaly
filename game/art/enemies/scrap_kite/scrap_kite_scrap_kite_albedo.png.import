@@ -2,14 +2,11 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d07iuu1fg7rnb"
+uid="uid://j0cudsw1h6vg"
 path.s3tc="res://.godot/imported/scrap_kite_scrap_kite_albedo.png-c64ca8d7cf180891f3edb542cc80ce6f.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
-}
-generator_parameters={
-"md5": "dc36c03046db7c36ba5025e752842571"
 }
 
 [deps]
