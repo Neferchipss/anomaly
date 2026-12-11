@@ -38,6 +38,12 @@ const VALVE_CLIPS: Array[StringName] = [&"valve_vent", &"valve_vent_1", &"valve_
 ## A hit this big on a valve or the iris makes the petals brace.
 const HEAVY_HIT_DAMAGE := 40.0
 const FALL_CLIP_S := 1.5
+## The petals, iris and lids are always shown together: one merged mesh (2 draws instead of 8).
+const RIG_FRAME := "frame"
+const RIG_FRAME_PARTS: Array[String] = ["petal_0", "petal_1", "petal_2", "petal_3", "iris", "iris_lid_up",
+		"iris_lid_down"]
+## Only the big shapes get the ink outline pass; the Core stays inside its draw budget (#1014).
+const RIG_INKED_PARTS: Array[String] = ["body", "frame"]
 ## core.glb is 8.1 m tall; this scale puts its valves on the design's valve ring and height.
 const MODEL_SCALE := 1.4
 ## Valve hitbox height above the valve's base: the discharge funnel.
@@ -123,6 +129,14 @@ func _exit_tree() -> void:
 		Events.boss_phase_changed.disconnect(_on_boss_phase_changed)
 	if is_instance_valid(_rig_player):
 		_rig_player.stop()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for i: int in VALVE_COUNT: # stumps not yet shown are outside the tree: free them with the Core
+			var stump: Variant = _rig_meshes.get("valve_%d_broken" % i)
+			if is_instance_valid(stump) and (stump as Node).get_parent() == null:
+				(stump as Node).free()
 
 
 # ---- contract API ---------------------------------------------------------------------------
@@ -468,12 +482,18 @@ func _on_part_damaged(amount: float, _source: Node, _is_weakpoint: bool) -> void
 
 ## Hides the core.glb meshes and shows the rigged model in the same place: same turn and scale.
 func _build_rig() -> void:
-	for node: Node in _body.find_children("*", "MeshInstance3D", true, false):
+	var frame_meshes: Array[Node] = _body.find_children("*", "MeshInstance3D", true, false)
+	for node: Node in frame_meshes:
 		(node as MeshInstance3D).layers = 0
 		(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not ResourceLoader.exists(RIG_PATH, "PackedScene"):
 		push_warning("BossCore: %s is not imported; the Core stays undrawn" % RIG_PATH)
 		return
+	# The frame is never drawn under the rig, so it carries no mesh data either: only the valves'
+	# `Vent` meshes stay, because the hitbox placement and test_boss_core_model read them.
+	for node: Node in frame_meshes:
+		if node.name != &"Vent":
+			(node as MeshInstance3D).mesh = null
 	_rig = (ResourceLoader.load(RIG_PATH, "PackedScene") as PackedScene).instantiate() as Node3D
 	_rig.name = "Rig"
 	_rig.rotation.y = PI
@@ -486,9 +506,16 @@ func _build_rig() -> void:
 	for node: Node in _rig_skeleton.get_children():
 		if node is MeshInstance3D:
 			_rig_meshes[String(node.name).trim_suffix("_mesh")] = node
+	# Parts that are always shown together draw as one mesh per material (same skin, same bones).
+	_merge_rig_parts(RIG_FRAME, RIG_FRAME_PARTS)
+	for i: int in VALVE_COUNT:
+		_merge_rig_parts("valve_%d" % i, ["valve_%d" % i, "valve_%d_cap" % i])
 	_apply_rig_materials()
 	for i: int in VALVE_COUNT:
-		(_rig_meshes["valve_%d_broken" % i] as MeshInstance3D).visible = false
+		# A stump joins the skeleton only when its valve breaks (`_rig_show_valve`).
+		var stump := _rig_meshes["valve_%d_broken" % i] as MeshInstance3D
+		stump.visible = false
+		_rig_skeleton.remove_child(stump)
 	var idle: Animation = _rig_player.get_animation(CLIP_IDLE)
 	var glare: Animation = _rig_player.get_animation(CLIP_GLARE)
 	for bone_name: String in ["iris_lid_up", "iris_lid_down"]:
@@ -509,26 +536,29 @@ func _apply_rig_materials() -> void:
 	var shared: Dictionary = {}
 	for part_name: String in _rig_meshes:
 		var mesh_node := _rig_meshes[part_name] as MeshInstance3D
+		var inked: bool = RIG_INKED_PARTS.has(part_name)
 		for i: int in mesh_node.mesh.get_surface_count():
 			var source := mesh_node.mesh.surface_get_material(i) as BaseMaterial3D
 			if source == null:
 				continue
 			var mat: ShaderMaterial
 			if part_name == "body":
-				mat = _make_comic_mat(source)
+				mat = _make_comic_mat(source, inked)
 				mat.set_shader_parameter(&"emissive_enabled", true)
 				mat.set_shader_parameter(&"emissive_color", SHELL_IDLE_EMISSION)
 				mat.set_shader_parameter(&"emissive_energy", 0.5)
 				mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
 				_rig_shell_mat = mat
 			else:
-				if not shared.has(source):
-					shared[source] = _make_comic_mat(source)
-				mat = shared[source]
+				var key := "%d:%s" % [source.get_instance_id(), inked]
+				if not shared.has(key):
+					shared[key] = _make_comic_mat(source, inked)
+				mat = shared[key]
 			mesh_node.set_surface_override_material(i, mat)
 
 
-func _make_comic_mat(source: BaseMaterial3D) -> ShaderMaterial:
+## `inked` adds the #141012 outline pass: one more draw per surface, so only the big shapes get it.
+func _make_comic_mat(source: BaseMaterial3D, inked: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = COMIC_SHADER
 	mat.set_shader_parameter(&"albedo_color", Color.WHITE if source.albedo_texture != null else source.albedo_color)
@@ -539,6 +569,8 @@ func _make_comic_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
+	if not inked:
+		return mat
 	var ink := StandardMaterial3D.new()
 	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ink.cull_mode = BaseMaterial3D.CULL_FRONT
@@ -547,6 +579,56 @@ func _make_comic_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	ink.albedo_color = Color(0.0784, 0.0627, 0.0706, 1.0) # #141012
 	mat.next_pass = ink
 	return mat
+
+
+## Replaces the rig meshes `parts` with one mesh named `merged`: one surface per material, the parts'
+## vertices appended in order. All rig meshes share one skin and sit at the skeleton's origin, so
+## bone indices and weights carry over unchanged.
+func _merge_rig_parts(merged: String, parts: Array) -> void:
+	var skin: Skin = (_rig_meshes[parts[0]] as MeshInstance3D).skin
+	var groups: Dictionary = {} # source material -> {arrays, format}
+	var order: Array[Material] = []
+	for part: String in parts:
+		var node := _rig_meshes[part] as MeshInstance3D
+		for i: int in node.mesh.get_surface_count():
+			var source: Material = node.mesh.surface_get_material(i)
+			var arrays: Array = node.mesh.surface_get_arrays(i)
+			if not groups.has(source):
+				groups[source] = {"arrays": arrays, "format": node.mesh.surface_get_format(i)}
+				order.append(source)
+			else:
+				_append_surface(groups[source]["arrays"], arrays)
+		_rig_meshes.erase(part)
+		_rig_skeleton.remove_child(node)
+		node.free()
+	var mesh := ArrayMesh.new()
+	for source: Material in order:
+		var flags: int = int(groups[source]["format"]) & (Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, groups[source]["arrays"], [], {}, flags)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, source)
+	var merged_node := MeshInstance3D.new()
+	merged_node.name = "%s_mesh" % merged
+	merged_node.mesh = mesh
+	merged_node.skin = skin
+	_rig_skeleton.add_child(merged_node)
+	merged_node.skeleton = merged_node.get_path_to(_rig_skeleton)
+	_rig_meshes[merged] = merged_node
+
+
+static func _append_surface(into: Array, more: Array) -> void:
+	var base: int = (into[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	for k: int in Mesh.ARRAY_MAX:
+		if into[k] == null or more[k] == null:
+			continue
+		if k == Mesh.ARRAY_INDEX:
+			var idx: PackedInt32Array = into[k]
+			for v: int in (more[k] as PackedInt32Array):
+				idx.append(v + base)
+			into[k] = idx
+		else:
+			var joined: Variant = into[k]
+			joined.append_array(more[k])
+			into[k] = joined
 
 
 ## `clip`, minus the tracks of bones whose pose the game holds: fallen petals, vented valves and
@@ -622,9 +704,11 @@ func _rig_start_vent(index: int) -> void:
 func _rig_show_valve(index: int, intact: bool) -> void:
 	if _rig_player == null:
 		return
-	(_rig_meshes["valve_%d" % index] as MeshInstance3D).visible = intact
-	(_rig_meshes["valve_%d_broken" % index] as MeshInstance3D).visible = not intact
-	(_rig_meshes["valve_%d_cap" % index] as MeshInstance3D).visible = intact
+	(_rig_meshes["valve_%d" % index] as MeshInstance3D).visible = intact # body and cap, merged
+	var stump := _rig_meshes["valve_%d_broken" % index] as MeshInstance3D
+	if not intact and stump.get_parent() == null:
+		_rig_skeleton.add_child(stump)
+	stump.visible = not intact
 
 
 func _rig_glare() -> void:

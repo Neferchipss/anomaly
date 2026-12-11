@@ -109,3 +109,48 @@ func test_a_heavy_hit_braces_the_petals() -> void:
 	if not _clip(core).begins_with("petals_brace"):
 		fail("a heavy hit should play petals_brace, plays '%s'" % _clip(core))
 	_free(made[0])
+
+
+func test_a_broken_valve_swaps_its_merged_valve_for_the_stump() -> void:
+	var made: Array = _spawn()
+	var core: BossCore = made[1]
+	await _frames(3)
+	var skeleton := core.get_node("Body/Rig").find_child("Skeleton3D", true, false) as Skeleton3D
+	if skeleton.get_node_or_null(^"valve_2_broken_mesh") != null:
+		fail("an intact valve's stump should not be in the scene yet")
+	core.kill_valve(2)
+	await _frames(3)
+	var stump := skeleton.get_node_or_null(^"valve_2_broken_mesh") as MeshInstance3D
+	if stump == null or not stump.visible:
+		fail("valve 2 dying should show its broken stump")
+	var intact := skeleton.get_node_or_null(^"valve_2_mesh") as MeshInstance3D
+	if intact == null or intact.visible:
+		fail("valve 2 dying should hide its body and cap")
+	core.reset()
+	await _frames(2)
+	if stump.visible or not intact.visible:
+		fail("reset should bring the intact valve back")
+	_free(made[0])
+
+
+func test_rig_draws_as_body_frame_and_valves_with_ink_on_the_big_shapes() -> void:
+	var made: Array = _spawn()
+	var core: BossCore = made[1]
+	await _frames(3)
+	var skeleton := core.get_node("Body/Rig").find_child("Skeleton3D", true, false) as Skeleton3D
+	var names: Array[String] = []
+	for node: Node in skeleton.get_children():
+		if node is MeshInstance3D:
+			names.append(String(node.name))
+	names.sort()
+	var want: Array[String] = ["body_mesh", "frame_mesh", "valve_0_mesh", "valve_1_mesh", "valve_2_mesh"]
+	if names != want:
+		fail("rig meshes should be %s, are %s" % [want, names])
+	var frame := skeleton.get_node(^"frame_mesh") as MeshInstance3D
+	if frame.mesh.get_surface_count() != 2:
+		fail("the petals, iris and lids should merge into 2 surfaces, got %d" % frame.mesh.get_surface_count())
+	if frame.get_active_material(0).next_pass == null:
+		fail("the frame should keep its ink outline")
+	if (skeleton.get_node(^"valve_0_mesh") as MeshInstance3D).get_active_material(0).next_pass != null:
+		fail("the valves draw without the ink pass")
+	_free(made[0])
