@@ -1,7 +1,13 @@
 extends RefCounted
-## #406: the combat, Jackal Claw and Jackal Pouncer audio controllers are placed on the Level 1 root.
+## #406, #1170: the combat, Jackal Claw and Jackal Pouncer audio controllers are placed once on each of the five level roots.
 
-const LEVEL_PATH := "res://levels/level1/level_1.tscn"
+const LEVEL_PATHS: Array[String] = [
+	"res://levels/level1/level_1.tscn",
+	"res://levels/level2/level_2.tscn",
+	"res://levels/level3/level_3.tscn",
+	"res://levels/level4/level_4.tscn",
+	"res://levels/level5/level_5.tscn",
+]
 const NODES: Dictionary = {
 	"CombatAudio": "res://audio/combat_audio.tscn",
 	"JackalClawAudio": "res://audio/jackal_claw_audio.tscn",
@@ -29,11 +35,16 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
-func test_level1_audio_nodes_placed_once_and_quiet() -> void:
+func test_level_audio_nodes_placed_once_and_quiet() -> void:
+	for level_path: String in LEVEL_PATHS:
+		await _check_level(level_path)
+
+
+func _check_level(level_path: String) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	var packed := load(LEVEL_PATH) as PackedScene
+	var packed := load(level_path) as PackedScene
 	if packed == null:
-		fail("failed to load %s" % LEVEL_PATH)
+		fail("failed to load %s" % level_path)
 		return
 	var counter := ErrorCounter.new()
 	OS.add_logger(counter)
@@ -47,12 +58,12 @@ func test_level1_audio_nodes_placed_once_and_quiet() -> void:
 			if child.name == node_name:
 				matches += 1
 				if child.scene_file_path != NODES[node_name]:
-					fail("%s instances %s, expected %s" % [node_name, child.scene_file_path, NODES[node_name]])
+					fail("%s: %s instances %s, expected %s" % [level_path, node_name, child.scene_file_path, NODES[node_name]])
 		if matches != 1:
-			fail("Level1 has %d direct children named %s, expected 1" % [matches, node_name])
+			fail("%s has %d direct children named %s, expected 1" % [level_path, matches, node_name])
 	tree.root.remove_child(level)
 	level.free()
 	OS.remove_logger(counter)
 	for m: String in counter.messages:
-		fail("error pushed while Level 1 ran: %s" % m)
-	print("level1 audio nodes: %d found, %d errors in 60 frames" % [NODES.size(), counter.messages.size()])
+		fail("error pushed while %s ran: %s" % [level_path, m])
+	print("%s audio nodes: %d found, %d errors in 60 frames" % [level_path, NODES.size(), counter.messages.size()])

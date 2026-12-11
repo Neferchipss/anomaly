@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://levels/level2/level_2.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -12,6 +12,9 @@
 [ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
 [ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
+[ext_resource type="PackedScene" path="res://audio/combat_audio.tscn" id="a1_combat_audio"]
+[ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="a2_claw_audio"]
+[ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="a3_pouncer_audio"]
 [ext_resource type="Resource" path="res://audio/music/arena_l2/arena_l2.tres" id="14_set"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
 [ext_resource type="PackedScene" path="res://levels/level2/l2_ledger.tscn" id="15_ledger"]
@@ -170,3 +173,9 @@ play_ambience_layer = false
 [node name="DeathScreen" parent="." instance=ExtResource("11_death")]
 
 [node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
+
+[node name="CombatAudio" parent="." instance=ExtResource("a1_combat_audio")]
+
+[node name="JackalClawAudio" parent="." instance=ExtResource("a2_claw_audio")]
+
+[node name="JackalPouncerAudio" parent="." instance=ExtResource("a3_pouncer_audio")]
