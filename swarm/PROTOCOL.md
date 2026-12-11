@@ -107,6 +107,8 @@ Used by: systems, enemies, feel
 - A worker that needs a new or changed contract does NOT invent it: it sets `status:blocked` with `**Blocked:** needs contract: <what>`. The orchestrator answers by adding the contract, then unblocks.
 - A contract change that breaks existing code comes with a `lane:core` task to migrate it.
 
+**Proof image exceptions (2026-12-11).** A PR that only adds tests (and `.uid` files) needs no image. For a behaviour with nothing to show, the orchestrator writes `Proof: test output` in the task; the PR then pastes the passing test line (e.g. `4/4 passed`) under Proof, and the References rule is waived.
+
 ### Decisions (`swarm:decisions`), written by the orchestrator
 Every question the orchestrator settles, so nobody re-asks and Nefer can overrule.
 
