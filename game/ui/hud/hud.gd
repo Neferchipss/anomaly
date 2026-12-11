@@ -183,11 +183,13 @@ func _on_rage_changed(value: float) -> void:
 
 func _on_rage_activated() -> void:
 	_rage_bar.set_active(true)
+	_health_panel.set_rage_active(true)
 	_screen_edge_fx.set_rage_active(true)
 
 
 func _on_rage_ended() -> void:
 	_rage_bar.set_active(false)
+	_health_panel.set_rage_active(false)
 	_screen_edge_fx.set_rage_active(false)
 
 
