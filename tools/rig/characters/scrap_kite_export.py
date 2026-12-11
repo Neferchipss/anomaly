@@ -18,16 +18,16 @@ bpy.context.view_layer.objects.active = arm
 arm.animation_data.action = None
 
 
-def export(path):
+def export(path, images='AUTO'):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_animations=True, export_animation_mode='ACTIONS',
                               export_force_sampling=True, export_frame_step=1, export_def_bones=False,
-                              export_vertex_color='NONE', export_skins=True, export_apply=False)
+                              export_vertex_color='NONE', export_image_format=images, export_skins=True, export_apply=False)
     print("[export]", path)
 
 
 baked = cfg.repo_path(cfg.sub('export.baked')); runtime = cfg.repo_path(cfg.sub('export.runtime'))
-export(baked); export(runtime)
+export(baked); export(runtime, 'NONE')   # runtime: no embedded images, so Godot extracts no uncompressed PNGs (perf budget); the game binds scrap_kite_scrap_kite_*.png by material name
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(baked), f"{cfg['name']}_rigged.blend"))
 for f in (runtime,):
     bpy.ops.wm.read_factory_settings(use_empty=True)
