@@ -144,5 +144,11 @@ func _reset_shared_state() -> void:
 		skills.set("_arena_picks_valid", false)
 		skills.set("_open", true)
 		skills.set("_level_reached", 1)
+	# An attack-token pool belongs to one arena. One left in the tree (AttackTokenPool.get_for_tree()
+	# puts it on /root when there is no current scene) would be found first by every later file's enemies.
+	for pool: Node in get_nodes_in_group(&"enemy_attack_token_pool"):
+		if pool.get_parent() != null:
+			pool.get_parent().remove_child(pool)
+		pool.free()
 	Engine.time_scale = 1.0
 	paused = false
