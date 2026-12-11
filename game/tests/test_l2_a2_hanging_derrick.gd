@@ -191,6 +191,11 @@ func test_waves_use_real_enemies_and_chutes() -> void:
 				dmg.call(&"apply_damage", 500.0, player, false)
 		await _ticks(tree, 6)
 
+	# The Kites (#751) crash before they are gone: give them a moment.
+	for _wait: int in range(120):
+		if not bool(arena.call("is_active")):
+			break
+		await _ticks(tree, 6)
 	if bool(arena.call("is_active")):
 		fail("arena should be cleared after wave 3")
 	var entrance: Node = scene.get_node("Arena/Doors/EntranceDoor")
