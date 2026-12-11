@@ -219,41 +219,6 @@ static func build_body_hit() -> AudioStreamWAV:
 	return _finalize_stream(samples, 0.68)
 
 
-## Kill sting (#745): a 50 ms punch (low thump + short noise crack). The weakpoint variant adds a
-## 40 ms bright ringing tail, so it is 90 ms long.
-const KILL_STING_S := 0.050
-const KILL_STING_TAIL_S := 0.040
-
-
-static func build_kill_sting(weakpoint: bool = false) -> AudioStreamWAV:
-	var duration_s: float = KILL_STING_S + (KILL_STING_TAIL_S if weakpoint else 0.0)
-	var count: int = int(round(duration_s * SAMPLE_RATE))
-	var samples := PackedFloat32Array()
-	samples.resize(count)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 0x4B494C4C # "KILL"
-	var inv_sr: float = 1.0 / float(SAMPLE_RATE)
-	var head_n: int = int(round(KILL_STING_S * SAMPLE_RATE))
-	var prev_noise: float = 0.0
-	for i: int in count:
-		var t: float = float(i) * inv_sr
-		var attack: float = minf(t / 0.001, 1.0)
-		var noise: float = rng.randf_range(-1.0, 1.0)
-		var crack: float = (noise - prev_noise) * 0.5 * exp(-t / 0.006) * 0.5
-		prev_noise = noise
-		var thump: float = sin(TAU * (70.0 + 110.0 * exp(-t / 0.012)) * t) * exp(-t / 0.018) * 0.8
-		var v: float = thump + crack
-		if weakpoint:
-			# Ringing tail that starts under the punch and carries on past it.
-			var tail_t: float = maxf(t - 0.010, 0.0)
-			v += (sin(TAU * 1480.0 * t) * 0.5 + sin(TAU * 2210.0 * t) * 0.25) * exp(-tail_t / 0.014) * minf(t / 0.004, 1.0) * 0.45
-		# The base sting must end cleanly inside its 50 ms.
-		if not weakpoint and i >= head_n - int(0.004 * SAMPLE_RATE):
-			v *= float(head_n - i) / float(int(0.004 * SAMPLE_RATE))
-		samples[i] = tanh(v * 1.2) * attack
-	return _finalize_stream(samples, 0.7)
-
-
 # ---------------------------------------------------------------------------------------------
 # Jackal Pouncer (#383): pressurised-gas voice. Hiss, rising whistle, whoosh, thud, yelp, burst.
 # All noise is high-passed first so the family stays airy and bright next to the Claw's low growl.

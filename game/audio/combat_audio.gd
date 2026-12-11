@@ -23,6 +23,11 @@ const CUE_BODY_HIT := &"body_hit"
 const CUE_KILL_STING := &"kill_sting"
 const CUE_KILL_STING_WEAKPOINT := &"kill_sting_weakpoint"
 
+## Kill sting length: a 50 ms punch; the weakpoint variant adds a 40 ms ringing tail.
+const KILL_STING_S := 0.050
+const KILL_STING_TAIL_S := 0.040
+const SAMPLE_RATE := 44100
+
 const PARRYABLE_GROUP := &"parryable_attack"
 const MAX_STEP_DT_S := 0.25
 const PROJECTILE_CHIME_PITCH_BOOST := 1.07
@@ -202,8 +207,47 @@ func _build_streams() -> void:
 	_stream_weakpoint_hit = SynthScript.build_weakpoint_hit(false)
 	_stream_rage_weakpoint_hit = SynthScript.build_weakpoint_hit(true)
 	_stream_body_hit = SynthScript.build_body_hit()
-	_stream_kill_sting = SynthScript.build_kill_sting(false)
-	_stream_kill_sting_weakpoint = SynthScript.build_kill_sting(true)
+	_stream_kill_sting = _build_kill_sting(false)
+	_stream_kill_sting_weakpoint = _build_kill_sting(true)
+
+
+## 50 ms punch (low thump + short noise crack); `weakpoint` adds a 40 ms bright ringing tail.
+static func _build_kill_sting(weakpoint: bool) -> AudioStreamWAV:
+	var duration_s: float = KILL_STING_S + (KILL_STING_TAIL_S if weakpoint else 0.0)
+	var count: int = int(round(duration_s * SAMPLE_RATE))
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x4B494C4C # "KILL"
+	var prev_noise: float = 0.0
+	var end_fade: int = int(0.004 * SAMPLE_RATE)
+	var peak: float = 0.0
+	for i: int in count:
+		var t: float = float(i) / float(SAMPLE_RATE)
+		var noise: float = rng.randf_range(-1.0, 1.0)
+		var crack: float = (noise - prev_noise) * 0.25 * exp(-t / 0.006)
+		prev_noise = noise
+		var thump: float = sin(TAU * (70.0 + 110.0 * exp(-t / 0.012)) * t) * exp(-t / 0.018) * 0.8
+		var v: float = thump + crack
+		if weakpoint:
+			var ring: float = sin(TAU * 1480.0 * t) * 0.5 + sin(TAU * 2210.0 * t) * 0.25
+			v += ring * exp(-maxf(t - 0.010, 0.0) / 0.014) * minf(t / 0.004, 1.0) * 0.45
+		v = tanh(v * 1.2) * minf(t / 0.001, 1.0)
+		# every sting ends on a short fade, so it stops cleanly at its length
+		v *= clampf(float(count - i) / float(end_fade), 0.0, 1.0)
+		samples[i] = v
+		peak = maxf(peak, absf(v))
+	var pcm := PackedByteArray()
+	pcm.resize(count * 2)
+	var gain: float = 0.7 / peak if peak > 0.00001 else 0.0
+	for i: int in count:
+		pcm.encode_s16(i * 2, clampi(int(round(samples[i] * gain * 32767.0)), -32767, 32767))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = SAMPLE_RATE
+	wav.stereo = false
+	wav.data = pcm
+	return wav
 
 
 func _build_voice_pools() -> void:

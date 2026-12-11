@@ -19,12 +19,6 @@ func _ready() -> void:
 func damage_for(amount: float, is_weakpoint := false) -> float:
 	if _dead or amount <= 0.0:
 		return 0.0
-	return clampf(raw_damage_for(amount, is_weakpoint), 0.0, health)
-
-
-func raw_damage_for(amount: float, is_weakpoint := false) -> float:
-	if amount <= 0.0:
-		return 0.0
 	var enemy: Node = get_parent()
 	if enemy != null and enemy.has_method(&"_override_damage_for"):
 		var override: float = float(enemy.call(&"_override_damage_for", amount, is_weakpoint))
@@ -36,7 +30,7 @@ func raw_damage_for(amount: float, is_weakpoint := false) -> float:
 			mult = float(enemy.call(&"get_weakpoint_multiplier"))
 		elif not is_weakpoint and &"body_damage_scale" in enemy:
 			mult = maxf(float(enemy.get(&"body_damage_scale")), 0.0)
-	return amount * mult
+	return clampf(amount * mult, 0.0, health)
 
 
 func apply_damage(amount: float, source: Node, is_weakpoint := false) -> float:
