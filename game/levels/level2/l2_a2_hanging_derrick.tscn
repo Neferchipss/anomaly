@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Shader" path="res://art/env/level2/derrick_surface.gdshader" id="30_surface"]
+[ext_resource type="Script" path="res://levels/level2/kit_lite/crusher_pit_batch.gd" id="99_batch"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="31_prop"]
 [ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="32_wreck"]
 
@@ -560,6 +561,7 @@ size = Vector3(32, 6.5, 6.5)
 material = SubResource("m_wreck")
 
 [node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("99_batch")
 
 [node name="Crane" type="Node3D" parent="Dressing"]
 
@@ -953,11 +955,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 10.6, -5.5)
 [node name="Grapple_Jib3" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.6, 11)
 
-[node name="Grapple_BermNE" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 2.4, -4)
+[node name="Grapple_BermSE" parent="GrapplePoints" instance=ExtResource("grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 2.4, 11)
 
 [node name="Grapple_BermSW" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 2.4, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 2.4, 11)
 
 [node name="Grapple_ExitGate" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -15.8)
