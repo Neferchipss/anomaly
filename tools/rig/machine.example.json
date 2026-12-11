@@ -1,0 +1,7 @@
+{
+  "_about": "Copy outside the repo (e.g. %USERPROFILE%\\rig-machine.json), fill in, and set RIG_MACHINE to its path. Env vars RIG_BLENDER / RIG_UNIRIG / RIG_SKINTOKENS / RIG_FFMPEG win over this file. UniRig and SkinTokens need a CUDA GPU: only NEFER's PC has them (tool:rigging).",
+  "blender": "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe",
+  "unirig": "C:\\path\\to\\UniRig",
+  "skintokens": "C:\\path\\to\\SkinTokens",
+  "ffmpeg": "ffmpeg"
+}
