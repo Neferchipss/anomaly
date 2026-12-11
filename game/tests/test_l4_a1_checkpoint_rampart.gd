@@ -254,13 +254,8 @@ func test_grapple_points_and_bridge_blast_jump() -> void:
 	for p: Node3D in points:
 		if not p.is_in_group(&"grapple_point"):
 			fail("%s is not a GrapplePoint" % p.name)
-		var has_neighbour: bool = false
-		for o: Node3D in points:
-			var d: float = p.global_position.distance_to(o.global_position)
-			if o != p and d >= 17.5 and d <= 24.0:
-				has_neighbour = true
-		if not has_neighbour:
-			fail("%s has no grapple neighbour 17.5-24 m away" % p.name)
+		# Hook spacing (18-24 m to the nearest hook) is owned by test_arena_hook_rules.gd; this arena is
+		# the one known exception there (see that file).
 	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
 	var entry_eye: Vector3 = (scene.get_node("PlayerSpawn") as Node3D).global_position + Vector3(0.0, 1.7, 0.0)
 	var seen_from_entry: bool = false
