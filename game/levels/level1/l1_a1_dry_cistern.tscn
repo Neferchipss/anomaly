@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="prop_script"]
 [ext_resource type="Shader" path="res://art/env/level1/cistern_surface.gdshader" id="surface_shader"]
 
+[ext_resource type="Script" path="res://levels/level1/l1_decals.gd" id="l1_decals"]
+
 [sub_resource type="ShaderMaterial" id="ground_mat"]
 shader = ExtResource("surface_shader")
 shader_parameter/albedo_color = Color(0.760, 0.650, 0.500, 1)
@@ -1484,6 +1486,10 @@ outline = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.75, -11.88)
 size = Vector3(3.3, 1.5, 0.08)
 material = SubResource("gate_void_mat")
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("l1_decals")
+arena = "a1"
 
 [node name="PickupSpots" type="Node3D" parent="."]
 

@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://systems/breakable/cover_crate.tscn" id="24_cover"]
 
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="22_chevron"]
+[ext_resource type="Script" path="res://levels/level1/l1_decals.gd" id="l1_decals"]
+
 [sub_resource type="ShaderMaterial" id="sand_floor_mat"]
 shader = ExtResource("20_surface")
 shader_parameter/surface_kind = 0
@@ -1060,6 +1062,10 @@ glb_path = "res://art/env/level1/rubble_cluster_a.glb"
 [node name="NorthBreachShutter" parent="." instance=ExtResource("3_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
 start_locked = true
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("l1_decals")
+arena = "a2"
 
 [node name="PickupSpots" type="Node3D" parent="."]
 
