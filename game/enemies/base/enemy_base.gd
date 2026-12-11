@@ -21,6 +21,7 @@ const EnemyPresenceAudioScript := preload("res://enemies/base/enemy_presence_aud
 
 const ENEMY_GROUP := &"enemy"
 const WEAKPOINT_AMBER := Color(1.0, 0.6980, 0.1216, 1.0) # #ffb21f
+const STAGGER_HALO_BONE := Color(0.9373, 0.9020, 0.8235, 1.0) # #efe6d2
 const INK_DARK := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012
 const BODY_FLASH_COLOR := Color(1.0, 0.96, 0.88, 1.0)
 const STAGGER_RECOIL_PITCH_RAD := 0.28
@@ -121,7 +122,108 @@ var _recovery_cooldown_left: float = 0.0
 var _recovery_tell_left: float = -1.0
 
 
+# ---- Shared hot-path caches (#799) -------------------------------------------------------
+# Packmate lists, "does this nav map have regions" and the Player node are looked up by many
+# enemies every physics tick. These statics answer from a cache so a 14-enemy fight does not
+# allocate arrays or search the tree per enemy per tick.
+const GROUP_CACHE_REFRESH_FRAMES := 15 # 0.25 s at 60 physics ticks/s
+const PLAYER_SEARCH_RETRY_FRAMES := 60
+
+## Counters the hot-path test reads (how often the slow paths actually ran).
+static var group_scan_count: int = 0
+static var nav_region_query_count: int = 0
+static var player_find_child_count: int = 0
+
+static var _group_cache: Dictionary = {} # StringName -> Array
+static var _group_cache_frame: Dictionary = {} # StringName -> int
+static var _group_cache_epoch: Dictionary = {} # StringName -> int
+static var _group_epoch: int = 0
+static var _nav_has_regions: Dictionary = {} # RID -> bool
+static var _nav_signal_hooked: bool = false
+static var _player_cache: Node3D = null
+static var _player_search_frame: int = -1000000
+
+
+## Cached members of `group` (shared array: do not modify it). Rebuilt when membership was
+## flagged changed (`invalidate_group_cache`) or every 0.25 s. Callers still skip dead or
+## detached entries.
+static func get_group_cached(tree: SceneTree, group: StringName) -> Array:
+	var frame: int = Engine.get_physics_frames()
+	var cached: Variant = _group_cache.get(group, null)
+	if cached != null \
+			and int(_group_cache_epoch.get(group, -1)) == _group_epoch \
+			and frame - int(_group_cache_frame.get(group, -1000000)) < GROUP_CACHE_REFRESH_FRAMES:
+		return cached
+	group_scan_count += 1
+	var fresh: Array = tree.get_nodes_in_group(group)
+	_group_cache[group] = fresh
+	_group_cache_frame[group] = frame
+	_group_cache_epoch[group] = _group_epoch
+	return fresh
+
+
+## Drops every cached lookup (scene change, tests).
+static func reset_hot_path_caches() -> void:
+	_group_cache.clear()
+	_group_cache_frame.clear()
+	_group_cache_epoch.clear()
+	_nav_has_regions.clear()
+	_player_cache = null
+	_player_search_frame = -1000000
+
+
+## Call when a node joins or leaves a cached group so the next lookup rebuilds.
+static func invalidate_group_cache() -> void:
+	_group_epoch += 1
+
+
+## True when `nav_map` has at least one region. Cached per map; refreshed when the map syncs.
+static func nav_map_has_regions(nav_map: RID) -> bool:
+	if not nav_map.is_valid():
+		return false
+	if not _nav_signal_hooked:
+		_nav_signal_hooked = true
+		NavigationServer3D.map_changed.connect(_on_nav_map_changed)
+	if _nav_has_regions.has(nav_map):
+		return _nav_has_regions[nav_map]
+	nav_region_query_count += 1
+	var has_regions: bool = not NavigationServer3D.map_get_regions(nav_map).is_empty()
+	_nav_has_regions[nav_map] = has_regions
+	return has_regions
+
+
+static func _on_nav_map_changed(map: RID) -> void:
+	_nav_has_regions.erase(map)
+
+
+## The Player node, cached once found. The by-name tree search is a rate-limited fallback and
+## never runs again after it (or the `player` group) has succeeded.
+static func find_player_cached(tree: SceneTree) -> Node3D:
+	if tree == null:
+		return null
+	if is_instance_valid(_player_cache) and _player_cache.is_inside_tree():
+		return _player_cache
+	_player_cache = null
+	var by_group: Node3D = tree.get_first_node_in_group(&"player") as Node3D
+	if by_group != null:
+		_player_cache = by_group
+		return by_group
+	var frame: int = Engine.get_physics_frames()
+	if frame - _player_search_frame < PLAYER_SEARCH_RETRY_FRAMES:
+		return null
+	_player_search_frame = frame
+	var current_scene: Node = tree.current_scene
+	if current_scene != null:
+		player_find_child_count += 1
+		var found: Node = current_scene.find_child("Player", true, false)
+		if found is Node3D:
+			_player_cache = found as Node3D
+			return _player_cache
+	return null
+
+
 func _enter_tree() -> void:
+	invalidate_group_cache()
 	# Runs top-down before children's `_ready()`, so descendant `Hurtbox`es always find `Damageable`.
 	_ensure_damageable()
 
@@ -139,6 +241,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	invalidate_group_cache()
 	_disconnect_events()
 	release_attack_token()
 	stop_parry_tell()
@@ -631,7 +734,12 @@ func _tick_death_cleanup(delta: float) -> void:
 		return
 	_death_cleanup_left = maxf(_death_cleanup_left - delta, 0.0)
 	if _visual_root != null and _death_cleanup_total > 0.0:
-		var t: float = clampf(_death_cleanup_left / _death_cleanup_total, 0.0, 1.0)
+		var hold_s: float = minf(maxf(Tune.data.enemy_death_hold_s, 0.0), _death_cleanup_total)
+		var squash_total: float = _death_cleanup_total - hold_s
+		var elapsed: float = _death_cleanup_total - _death_cleanup_left
+		var t: float = 1.0
+		if squash_total > 0.0 and elapsed > hold_s:
+			t = clampf(1.0 - (elapsed - hold_s) / squash_total, 0.0, 1.0)
 		_visual_root.scale = _visual_rest_scale * Vector3(1.0, maxf(t, 0.08), 1.0)
 	if _death_cleanup_left <= 0.0:
 		_death_cleanup_left = -1.0
@@ -800,9 +908,10 @@ func _ensure_stagger_indicator() -> void:
 	ring_mesh.rings = 20
 	ring_mesh.ring_segments = 10
 
+	# Bone-white, not amber: the weakpoint must be the only amber on a staggered enemy.
 	var amber_mat := StandardMaterial3D.new()
 	amber_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	amber_mat.albedo_color = WEAKPOINT_AMBER
+	amber_mat.albedo_color = STAGGER_HALO_BONE
 
 	var ink_mat := StandardMaterial3D.new()
 	ink_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -830,9 +939,9 @@ func _ensure_stagger_indicator() -> void:
 
 	# Three chunky comic diamond stars orbiting the stagger halo with dark ink hulls.
 	var star_mesh := PrismMesh.new()
-	star_mesh.size = Vector3(0.15, 0.18, 0.12)
+	star_mesh.size = Vector3(0.075, 0.09, 0.06)
 	var star_ink_mesh := PrismMesh.new()
-	star_ink_mesh.size = Vector3(0.20, 0.23, 0.17)
+	star_ink_mesh.size = Vector3(0.12, 0.14, 0.105)
 	for i: int in 3:
 		var angle: float = (TAU / 3.0) * float(i)
 		var star_pivot := Node3D.new()

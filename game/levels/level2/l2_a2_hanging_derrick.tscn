@@ -1,5 +1,6 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l2_breadcrumb"]
 [ext_resource type="Script" path="res://levels/level2/arena_hook_unlock.gd" id="unlock"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
@@ -10,11 +11,13 @@
 [ext_resource type="Resource" path="res://levels/level2/l2_a2_wave_2.tres" id="w2"]
 [ext_resource type="Resource" path="res://levels/level2/l2_a2_wave_3.tres" id="w3"]
 [ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="health"]
+[ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="health_large"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="ammo"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Shader" path="res://art/env/level2/derrick_surface.gdshader" id="30_surface"]
+[ext_resource type="Script" path="res://levels/level2/kit_lite/crusher_pit_batch.gd" id="99_batch"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="31_prop"]
 [ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="32_wreck"]
 
@@ -559,6 +562,7 @@ size = Vector3(32, 6.5, 6.5)
 material = SubResource("m_wreck")
 
 [node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("99_batch")
 
 [node name="Crane" type="Node3D" parent="Dressing"]
 
@@ -952,11 +956,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 10.6, -5.5)
 [node name="Grapple_Jib3" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.6, 11)
 
-[node name="Grapple_BermNE" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 2.4, -4)
+[node name="Grapple_BermSE" parent="GrapplePoints" instance=ExtResource("grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 2.4, 11)
 
 [node name="Grapple_BermSW" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 2.4, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 2.4, 11)
 
 [node name="Grapple_ExitGate" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -15.8)
@@ -977,6 +981,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0, -14.5)
 
 [node name="HealthSmall_Landing" parent="PickupSpots" instance=ExtResource("health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 6, -4.2)
+
+[node name="HealthLarge_LandingFar" parent="PickupSpots" instance=ExtResource("health_large")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 6, -7)
 
 [node name="AmmoRifle_BermNW" parent="PickupSpots" instance=ExtResource("ammo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.4, -10.5)
@@ -1052,3 +1059,42 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 21)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]
 
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("l2_breadcrumb")
+arena_ids = Array[StringName]([&"l2_a2_hanging_derrick"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -18.6)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -20.0)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -21.4)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -22.8)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 4.0, -21.0)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.5
+spot_range = 5.0
+spot_angle = 38.0
+shadow_enabled = false

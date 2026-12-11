@@ -73,6 +73,7 @@ func _ready() -> void:
 	max_health = tune.pouncer_health
 	super._ready()
 	add_to_group(GROUP_JACKAL_POUNCER)
+	EnemyBase.invalidate_group_cache()
 	body_meshes = _visual.get_body_meshes()
 	# Spread direction and radius across a pack so they don't circle in a clump.
 	var index: int = get_tree().get_nodes_in_group(GROUP_JACKAL_POUNCER).size() - 1
@@ -284,7 +285,7 @@ func _tick_orbit(delta: float) -> Vector3:
 func _separation() -> Vector3:
 	var radius: float = Tune.data.pouncer_separation_radius_m
 	var push := Vector3.ZERO
-	for node: Node in get_tree().get_nodes_in_group(GROUP_JACKAL_POUNCER):
+	for node: Node in EnemyBase.get_group_cached(get_tree(), GROUP_JACKAL_POUNCER):
 		var mate := node as JackalPouncer
 		if mate == null or mate == self or mate.is_dead:
 			continue
@@ -299,7 +300,7 @@ func _separation() -> Vector3:
 ## Bends the wanted velocity around level geometry; unbaked arenas steer directly.
 func _follow_navmesh(desired: Vector3) -> Vector3:
 	var nav_map: RID = _nav_agent.get_navigation_map()
-	if not nav_map.is_valid() or NavigationServer3D.map_get_regions(nav_map).is_empty():
+	if not EnemyBase.nav_map_has_regions(nav_map):
 		return desired
 	_nav_agent.target_position = global_position + desired * 0.5
 	if _nav_agent.is_navigation_finished():
@@ -495,11 +496,7 @@ func _face(point: Vector3, delta: float) -> void:
 
 
 func _find_player() -> Node3D:
-	var by_group := get_tree().get_first_node_in_group(&"player") as Node3D
-	if by_group != null:
-		return by_group
-	var scene: Node = get_tree().current_scene
-	return scene.find_child("Player", true, false) as Node3D if scene != null else null
+	return EnemyBase.find_player_cached(get_tree())
 
 
 func _on_stagger_ended() -> void:

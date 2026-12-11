@@ -41,7 +41,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 | Thing | Where |
 |---|---|
 | Player scene: CharacterBody3D, camera, input | `game/player/player.tscn` |
-| Health component (reused by enemies through the contract) | `game/player/health.gd` |
+| Health component (reused by enemies through the contract) | `game/player/player_health.gd` |
 | Multi-F Gun: one scene, three mode resources (pistol, assault rifle, volley gun), transform animation | `game/weapons/multi_f/` |
 | Parry/melee, Rage, dash | `game/player/abilities/` |
 | Grapple (to grapple points only) and satchel charge | `game/player/abilities/` |
@@ -61,6 +61,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 - `event-bus`, `tuning`, `input-actions` (core); `player-motion` (systems); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
 
 ## Gotchas
+- `SatchelRefundLimit` (`satchel_refund_limit.gd`) is a `static var`, so it survives scene changes: a level change must reset it. `Satchel._ready` does (#1329); a new limit user needs the same.
 - `screenshot_rig.tscn`'s camera sits at the world origin until the first shot: a proof scene whose stand-in player follows the camera must ignore the origin, or it triggers whatever is there.
 - Tests on real physics ticks: `physics_frame` fires **before** nodes process, so also await `process_frame` to see that tick's result (`test_rage_abilities.gd` `_tick`).
 - Scripted input: `Input.action_release()` then `action_press()` in the same tick delays `is_action_just_pressed` until the script stops doing it. Press once, release when done.
@@ -86,3 +87,4 @@ Everything the player is and holds: the first-person controller and camera, heal
 - Proof GIFs under exact-command allow rules: put `"clip"` inside `game/tools/shots/task-<n>.json` and run `node scripts/agent-tools.mjs capture` (it invokes `runClips` directly when `clip` isn't in the worker's allow list). Also, for grapple arcs using `6.75 * u * (1 - u)^2`, the vertical derivative is zero at `u = 1`, keeping arrival velocity clean along the point chord before `grapple_exit_speed_scale` and hop apply.
 - `test_ledger.gd` disconnects **every** listener of the `ledger_*` signals, autoloads included, so later tests in the same run cannot rely on the real `Skills` hearing `ledger_first_mark`: give the test its own `Skills` node (`test_ledger_point.gd`).
 - **Scripted presses (demos):** `Input.action_press()` called from `_physics_process` reads as just-pressed on the *next* physics tick, so releasing and re-pressing every tick means nothing ever sees it. Press once, and assert the effect itself (e.g. `queued_point`), not a result the input buffer can also produce (#724).
+- SAM 3D prop scenes (`art/props/sam3d/`) are `StaticBody3D`s with a box collider. Used as a visual only (padlock, furnace vent), set `collision_layer = 0` and `collision_mask = 0` on the instance, or it blocks shots at the hitboxes. `capture` does not re-import assets merged since your checkout's last import (they render invisible): run `agent-tools.mjs test` first.

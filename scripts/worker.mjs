@@ -44,6 +44,8 @@ let recheckModel = false;
 let MODEL = CONFIGURED, MODEL_LABEL = modelLabel(CONFIGURED), MODEL_ID = null, MODEL_SOURCE = 'configured';
 let SIGN = `— ${ME} (${MODEL_LABEL})`;
 let myTiers = tiersOf(MODEL);
+// largest task size this worker claims: agents.json → workers[].max_size, else its model's max_size ("small" = size:small only)
+const MAX_SIZE = me.max_size || roster.models?.[CONFIGURED]?.max_size || null;
 const DRY = flag('dry'), ONCE = flag('once');
 const EXIT_IDLE = flag('exit-when-idle') || Boolean(me.ballots_only); // voters stop when no ballot is left
 // a reload (see reloadIfRunnerChanged) passes the session end through SWARM_END_AT so the --hours budget carries over
@@ -166,6 +168,16 @@ async function chooseTask() {
     if (deps && [...deps[1].matchAll(/#(\d+)/g)].some((m) => openNums.has(Number(m[1])))) return false;
     const need = labelsOf(i).filter((l) => l.startsWith('tool:')).map((l) => l.slice(5));
     if (need.some((t) => !tools.has(t))) return false;
+    // small-work workers (max_size "small", e.g. the Haiku tier) claim ONLY size:small tasks (speed-up 2026-12-11)
+    if (MAX_SIZE === 'small' && !labelsOf(i).includes('size:small')) return false;
+    // smaller models (agents.json -> models.<m>.deny_lanes / deny_labels / max_estimate_min) never claim taste work,
+    // visual lanes, hero art, re-scoped or high-stakes tasks, or anything estimated past their limit, however the task
+    // is tiered (NEFER 2026-12-11: Haiku may take medium tasks, but only what it can do well)
+    const M = roster.models?.[CONFIGURED] || {};
+    if ((M.deny_lanes || []).some((l) => labelsOf(i).includes(`lane:${l}`))) return false;
+    if ((M.deny_labels || []).some((l) => labelsOf(i).includes(l))) return false;
+    const estMin = Number(((i.body || '').match(/Estimate:\s*~?(\d+)\s*min/i) || [])[1]);
+    if (M.max_estimate_min && estMin > M.max_estimate_min) return false;
     if (!myTiers.includes(tierOf(i))) return false;
     if (labelsOf(i).includes('type:council') && !councilAllowed(i, open)) return false;
     // ballots go to voter workers only (agents.json → council, NEFER 2026-12-07); voters take nothing else
@@ -177,7 +189,9 @@ async function chooseTask() {
     const L = labelsOf(i), lane = pick(i, 'lane:');
     // judgment-capable workers take judgment work first, so execution work is left for the execution-only workers
     const tj = myTiers.includes('judgment') && tierOf(i) === 'execution' ? 0.5 : 0;
-    const tier = (L.includes('priority:high') ? 0 : L.includes('resume') ? 1 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj;
+    // everyone else takes size:small work last at the same priority, so the stronger models go to the harder work
+    const ts = MAX_SIZE !== 'small' && L.includes('size:small') ? 0.25 : 0;
+    const tier = (L.includes('priority:high') ? 0 : L.includes('resume') ? 1 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj + ts;
     return [tier, i.createdAt];
   };
   const cands = ready.filter(ok).sort((a, b) => { const [ta, ca] = rank(a), [tb, cb] = rank(b); return ta - tb || ca.localeCompare(cb); });
@@ -315,7 +329,8 @@ const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your 
 - \`node scripts/agent-tools.mjs sync\`: fetches \`origin/main\` and merges it into your task branch (keeps main's \`*.uid\`/\`*.import\` automatically; on conflicts prints the files, then run \`sync\` a second time after removing markers to complete the merge)
 - \`node scripts/agent-tools.mjs status\`: posts .swarm/status.md as your status comment (Plan checklist, **Now:**, **Log**)
 - \`node scripts/agent-tools.mjs checkpoint\`: commits everything and pushes your branch (.swarm/commit.txt = message, optional)
-- \`node scripts/agent-tools.mjs test\`: runs the headless Godot tests
+- \`node scripts/agent-tools.mjs test --changed\`: runs only the headless Godot tests related to your branch's changes (changed/added tests, and tests naming or referencing a changed script, scene or folder); prints which it chose. Run it before every push to a PR. Do NOT run the whole suite (\`test\` alone) locally: it is too slow, and CI runs it in 4 shards on your PR
+- \`node scripts/agent-tools.mjs test --only test_a.gd,test_b.gd\`: runs just these test files (names or globs); add \`--changed\` to run both sets (if you can only type exact commands: list them in .swarm/test-only.txt and run \`test --changed\`)
 - \`node scripts/agent-tools.mjs capture\`: renders proof shots from game/tools/shots/task-<n>.json, uploads them, prints the image links
 - \`node scripts/agent-tools.mjs blender\`: runs Blender headless with .swarm/blender.json { "file", "script" }
 - \`node scripts/agent-tools.mjs precheck --task <n> --body .swarm/pr.md\`: runs the PR guard's rules on your branch and PR body draft; resets stray generated \`*.import\`/\`*.uid\`/\`.godot\` files from other lanes to origin/main; lists anything else it would fail. Run it before \`gh pr create\` and before every push to an open PR, and fix every line it prints
@@ -352,7 +367,7 @@ ${agentCfg.tools_mode === 'agent-tools' ? TOOLS_ONLY(issue) : TOOLS_OPTIONAL}
 The Contracts thread (#5, signal/field/action names you must use exactly) and the Decisions thread are copied into \`.swarm/contracts.md\` and \`.swarm/decisions.md\`: read them instead of the issues.
 1. ${rules}, then swarm/PROTOCOL.md and swarm/GROWTH.md. ${type === 'council' ? 'This is a council task: read swarm/COUNCIL.md and the brief in design/decisions/.' : `Then kb/INDEX.md${lane ? ` and swarm/lanes/${lane}.md` : ''}.`}
 2. Post your status comment on #${issue.number} (format in PROTOCOL → Status comment) with your Plan, and keep its **Now:** line current.
-3. Push your branch after every finished Plan step. Before you open a PR (\`gh pr create\`) and before each push to an open PR, run \`node scripts/agent-tools.mjs precheck --task ${issue.number} --body <your PR body file>\` and fix what it lists (empty References, changed existing test, missing Learned line, out-of-lane files). The task is not accepted for \`status:review\` while precheck fails.
+3. Push your branch after every finished Plan step. Tests: run \`node scripts/agent-tools.mjs test --changed\` (plus \`--only <file>\` for any test the task names) before pushing; a new test must first be seen to FAIL without your fix, then pass. Never run the whole suite locally: CI runs it in 4 shards on your PR, and if CI fails on your PR, fixing it is part of this task. Before you open a PR (\`gh pr create\`) and before each push to an open PR, run \`node scripts/agent-tools.mjs precheck --task ${issue.number} --body <your PR body file>\` and fix what it lists (empty References, changed existing test, missing Learned line, out-of-lane files). The task is not accepted for \`status:review\` while precheck fails.
 4. Finish with ONE of:
    - a PR from \`.github/pull_request_template.md\` (Closes #${issue.number}, a real Proof image, a Learned line), then set \`status:review\` on the issue;
    - \`status:blocked\` with a **Blocked:** line, if you need something from another lane or the orchestrator;
@@ -405,7 +420,34 @@ function runAgent(prompt, issue, attempt) {
   });
 }
 
-function finish(issue, started, result, attempt) {
+// Waits for the task PR's CI and returns the failing test lines, or null when green, absent or not in review.
+async function waitForPrCi(n) {
+  const st = ghJson(['issue', 'view', String(n), '--repo', REPO, '--json', 'labels,state']);
+  if (!st || st.state === 'CLOSED' || !labelsOf(st).includes('status:review')) return null;
+  const pr = (ghJson(['pr', 'list', '--repo', REPO, '--state', 'open', '--json', 'number,headRefName']) || []).find((p) => p.headRefName.startsWith(`task/${n}-`));
+  if (!pr) return null;
+  const until = Date.now() + 35 * MIN;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, MIN));
+    const checks = ghJson(['pr', 'checks', String(pr.number), '--repo', REPO, '--json', 'name,state,link']) || [];
+    const ci = checks.filter((c) => /^(tests|build)/.test(c.name));
+    if (!ci.length || ci.some((c) => !['SUCCESS', 'FAILURE', 'SKIPPED', 'NEUTRAL', 'CANCELLED'].includes(c.state))) continue;
+    const bad = ci.filter((c) => c.state === 'FAILURE' && /^tests/.test(c.name));
+    if (!bad.length) return null;
+    const lines = new Set();
+    for (const c of bad) {
+      const run = /runs\/(\d+)/.exec(c.link || '')?.[1];
+      if (!run) continue;
+      const out = run && (() => { try { return execFileSync('gh', ['run', 'view', run, '--repo', REPO, '--log-failed'], { encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { return ''; } })();
+      for (const l of out.split('\n')) if (/\bFAIL\b|SCRIPT ERROR|Parse Error/.test(l) && !/display server/.test(l)) lines.add(l.replace(/^.*?Z /, '').slice(0, 300));
+    }
+    return [...lines].slice(0, 15).join('\n') || `${bad.map((c) => c.name).join(', ')} failed (see the PR checks)`;
+  }
+  return null; // CI too slow: leave it to the reviewer
+}
+
+const RESCOPE_AFTER = 2; // failed or blocked attempts before a task goes back to the orchestrator (speed-up 2026-12-11)
+function finish(issue, started, result, attempt, priorFails = 0) {
   const minutes = Math.round((Date.now() - started) / MIN);
   const seen = parseModelIds(result.head || '').ids;
   if (seen.length) adoptModel(seen, ''); // the run itself says which model served it
@@ -435,7 +477,14 @@ function finish(issue, started, result, attempt) {
   // only a run that stopped short can have hit a usage limit: a finished run's log may mention "quota" or contain "429" in an id
   const quotaHit = outcome === 'released' && (cfg.quota_patterns[me.kind] || []).some((p) => new RegExp(p, 'i').test(result.tail.slice(-4000)));
   if (quotaHit) { quotaUntil = parseReset(result.tail) || Date.now() + cfg.quota_backoff_minutes * MIN; recheckModel = true; }
-  if (outcome === 'released') {
+  // the second failed or blocked attempt: stop retrying, the orchestrator re-scopes (splits, clarifies or re-tiers) the task
+  const rescope = !quotaHit && (outcome === 'released' || outcome === 'blocked') && priorFails + 1 >= RESCOPE_AFTER;
+  if (rescope) {
+    const drop = [`agent:${ME}`, 'status:claimed', 'status:ready', 'resume'].filter((l) => L.includes(l));
+    gh(['issue', 'edit', String(issue.number), '--repo', REPO, ...(drop.length ? ['--remove-label', drop.join(',')] : []), '--add-label', 'status:blocked,needs:rescope'], { allowFail: true });
+    log(`#${issue.number}: ${priorFails + 1} failed/blocked attempts → status:blocked + needs:rescope`);
+    gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body', `Two attempts failed: sent to the orchestrator to re-scope.${outcome === 'released' ? ` (This attempt: ${result.code === 0 ? 'agent stopped before review' : `agent exit ${result.code}`} after ${minutes} min; the branch, if pushed, has the work so far.)` : ''}\n${SIGN}`], { allowFail: true });
+  } else if (outcome === 'released') {
     const keep = quotaHit && quotaUntil - Date.now() <= cfg.keep_claim_if_reset_within_minutes * MIN;
     if (!keep) {
       gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--remove-label', `agent:${ME},status:claimed`, '--add-label', 'status:ready,resume'], { allowFail: true });
@@ -585,11 +634,23 @@ ${cs.map((c) => c.body).join('\n\n---\n\n')}
 `);
       } catch (e) { log(`could not copy ${title}: ${String(e.message).slice(0, 120)}`); }
     }
-    const attempt = 1 + (ghJson(['api', `repos/${REPO}/issues/${task.number}/comments`, '--paginate']) || []).filter((c) => (c.body || '').includes('<!-- swarm:metrics')).length;
+    const metrics = (ghJson(['api', `repos/${REPO}/issues/${task.number}/comments`, '--paginate']) || []).map((c) => c.body || '').filter((b) => b.includes('<!-- swarm:metrics'));
+    const attempt = 1 + metrics.length;
+    // earlier attempts that failed (released without a usage limit) or ended blocked: the re-scope rule counts these
+    const priorFails = metrics.filter((b) => /outcome=(released|blocked)\b/.test(b) && !/quota_hits=[1-9]/.test(b)).length;
     heartbeat(`task: #${task.number}`);
     const started = Date.now();
-    const result = await runAgent(buildPrompt(task, branch), task, attempt);
-    const { outcome } = finish(task, started, result, attempt);
+    let result = await runAgent(buildPrompt(task, branch), task, attempt);
+    // CI gate (2026-12-11: ~30 of 50 send-backs were PRs whose own CI was already red). Before the reviewer spends a
+    // run on it, wait for this PR's checks (no model quota is used while waiting); if a test or the build failed,
+    // give the same worker one fix round with the failing lines, on the same branch.
+    const ciFail = await waitForPrCi(task.number);
+    if (ciFail) {
+      log(`#${task.number}: PR CI failed, fix round`);
+      const fixPrompt = `${buildPrompt(task, branch)}\n\n## Your PR's CI failed: fix it now\nYou already opened the PR for this task and set status:review. CI on it failed:\n\n\`\`\`\n${ciFail}\n\`\`\`\n\nFix the cause on the same branch (don't loosen a test to make it pass unless the test itself is wrong; say so in the PR), run the failing tests with \`node scripts/agent-tools.mjs test --only <file>\`, push, and keep status:review. If it isn't yours to fix (main is red, a flaky test), say so in a status comment and stop.`;
+      result = await runAgent(fixPrompt, task, `${attempt}-ci`);
+    }
+    const { outcome } = finish(task, started, result, attempt, priorFails);
     if (outcome === 'paused') held = { ...task, resumedFromHold: true, labels: [...(task.labels || []), { name: `agent:${ME}` }] };
     heartbeat();
     if (ONCE) break;

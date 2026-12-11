@@ -7,6 +7,8 @@ extends Resource
 @export_range(1.0, 1000.0, 1.0) var player_max_health: float = 100.0
 @export_range(0.5, 50.0, 0.1) var player_run_speed: float = 10.5
 @export_range(0.1, 20.0, 0.05) var player_jump_height_m: float = 1.6
+@export_range(0.0, 0.5, 0.01) var coyote_time_s: float = 0.10
+@export_range(0.0, 0.5, 0.01) var jump_buffer_s: float = 0.12
 @export_range(0.0, 1.0, 0.05) var player_air_control: float = 0.7
 @export_range(0.5, 4.0, 0.05) var player_eye_height_m: float = 1.7
 @export_range(1.0, 100.0, 0.5) var player_gravity_mps2: float = 28.0
@@ -137,17 +139,26 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
 ## A put-away mode's magazine refills from its reserve after this long.
 @export_range(0.0, 30.0, 0.1) var stowed_reload_s: float = 2.0
+## Empty-gun feedback (#739): a dry gun with no reserve swaps to a mode with ammo after this long.
+@export_range(0.0, 2.0, 0.05) var empty_swap_delay_s: float = 0.25
+## The ammo count pulses at or below this share of the magazine, at `low_ammo_pulse_hz`.
+@export_range(0.0, 1.0, 0.05) var low_ammo_fraction: float = 0.25
+@export_range(0.5, 10.0, 0.5) var low_ammo_pulse_hz: float = 3.0
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## Real seconds the game almost freezes on a weakpoint hit (0 turns it off).
 @export_range(0.0, 0.5, 0.005) var weakpoint_hitstop_s: float = 0.04
 ## Game speed during that freeze.
 @export_range(0.01, 1.0, 0.01) var weakpoint_hitstop_time_scale: float = 0.05
+## Weakpoint glow peak while its enemy is staggered (the halo is bone-white, so this is the only amber).
+@export_range(1.0, 8.0, 0.1) var weakpoint_stagger_emission: float = 3.0
 ## Health of a Damageable that sets none of its own.
 @export_range(1.0, 100000.0, 1.0) var damageable_default_health: float = 100.0
 ## How far a hitscan shot reaches.
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
 
 @export_group("Rage Overlay")
+## Gamepad Rage is L3 + R3; the second stick click must land within this many seconds of the first.
+@export_range(0.05, 0.5, 0.01) var rage_chord_window_s: float = 0.15
 ## Fallback Rage value considered 100% full when `rage_max` is not present on Tuning.
 @export_range(1.0, 1000.0, 1.0) var rage_overlay_full_value: float = 100.0
 ## Normalized Rage ratio (0..1) where the subtle ready edge pulse begins.
@@ -272,8 +283,6 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 0.2, 0.005) var hitstop_rage_weakpoint_s: float = 0.040
 @export_range(0.01, 1.0, 0.01) var hitstop_time_scale: float = 0.05
 @export_range(0.0, 1.0, 0.01) var hitstop_cooldown_s: float = 0.12
-## Shared melee attack-token cap (D-001): max simultaneous melee attackers.
-@export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
 ## Stagger duration applied to a melee attacker when parried (DESIGN.md).
 @export_range(0.2, 5.0, 0.05) var parry_stagger_s: float = 1.5
 ## Further weakpoint multiplier while a melee attacker is parry-staggered (D-002: ×1.5 on top of ×2.5).
@@ -284,7 +293,6 @@ var aim_assist_slowdown: float:
 ## Slightly slower than `player_run_speed` (10.5 m/s) so packs pressure without becoming un-kiteable.
 @export_range(1.0, 25.0, 0.1) var jackal_claw_run_speed: float = 8.2
 @export_range(2.0, 80.0, 0.5) var jackal_claw_accel_mps2: float = 28.0
-@export_range(1.0, 100.0, 0.5) var jackal_claw_gravity_mps2: float = 28.0
 @export_range(1.0, 30.0, 0.5) var jackal_claw_turn_speed_rad: float = 10.0
 ## Preferred half-ring standoff radius when a pack fans around the player.
 @export_range(1.0, 10.0, 0.1) var jackal_claw_ring_radius_m: float = 2.8
@@ -507,7 +515,9 @@ var aim_assist_slowdown: float:
 ## Minimum impulse multiplier at the outer edge of an explosion's radius.
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
-@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
+@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.6
+## Seconds a dead enemy holds its hit pose (visual unchanged) before the squash starts; part of the cleanup delay.
+@export_range(0.0, 2.0, 0.05) var enemy_death_hold_s: float = 0.15
 ## Metres below its spawn height at which an enemy counts as fallen out of the world and is put back at its chute.
 @export_range(5.0, 200.0, 1.0) var enemy_fall_limit_m: float = 30.0
 ## Seconds an enemy may make no progress (moved < 1 m, target > 6 m away) before it is put back at its chute.
@@ -532,6 +542,8 @@ var aim_assist_slowdown: float:
 @export_group("Arena")
 ## Fraction of the current wave left alive that triggers the next wave (~20%).
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
+## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
+@export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
 ## Seconds for an arena lock-in door slab to slide closed on entry.
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
@@ -592,8 +604,12 @@ var aim_assist_slowdown: float:
 ## Parryable only from inside this front arc (full width).
 @export var parry_arc_deg: float = 150.0
 ## Real seconds of freeze on a parry (0 turns it off).
-@export var parry_hitstop_s: float = 0.08
+@export var parry_hitstop_s: float = 0.15
 @export var parry_hitstop_time_scale: float = 0.05
+## Parry screen-edge flash (#746); the Options reduce_flashing setting also turns it off.
+@export var parry_flash_enabled: bool = true
+## Camera trauma a parry requests.
+@export var parry_trauma: float = 0.3
 @export var parry_reflect_speed_mult: float = 2.0
 ## Before the weakpoint multiplier; x2.5 kills a 150 HP Kite.
 @export var parry_reflect_damage: float = 60.0
@@ -769,6 +785,8 @@ var aim_assist_slowdown: float:
 @export var damage_numbers_enabled: bool = true
 ## Global scale multiplier for floating damage numbers (for the options menu).
 @export_range(0.5, 2.5, 0.05) var damage_numbers_scale: float = 1.0
+## Half-size of the square box around the screen centre that damage numbers never cover (1280x720 px).
+@export_range(0.0, 200.0, 1.0) var damage_number_crosshair_clear_px: float = 40.0
 
 @export_group("Grapple")
 ## Maximum distance from the camera to target a grapple point.
@@ -889,8 +907,6 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 1.0, 0.01) var jackal_claw_audio_pain_gap_s: float = 0.22
 ## Fixed per-Jackal voice pitch spread (+/- fraction).
 @export_range(0.0, 0.2, 0.005) var jackal_claw_audio_voice_spread: float = 0.07
-## Random pitch (+/- fraction) added on every play.
-@export_range(0.0, 0.2, 0.005) var jackal_claw_audio_pitch_jitter: float = 0.04
 ## Random volume (+/- dB) added on every play.
 @export_range(0.0, 6.0, 0.25) var jackal_claw_audio_volume_jitter_db: float = 1.5
 ## Distance (m) at which a Claw sound plays at its own level.
@@ -913,8 +929,6 @@ var aim_assist_slowdown: float:
 @export_range(0, 8, 1) var jackal_pouncer_audio_max_idle_loops: int = 2
 ## Fixed per-Pouncer voice pitch spread (+/- fraction).
 @export_range(0.0, 0.2, 0.005) var jackal_pouncer_audio_voice_spread: float = 0.06
-## Random pitch (+/- fraction) added on every one-shot.
-@export_range(0.0, 0.2, 0.005) var jackal_pouncer_audio_pitch_jitter: float = 0.04
 ## Random volume (+/- dB) added on every one-shot.
 @export_range(0.0, 6.0, 0.25) var jackal_pouncer_audio_volume_jitter_db: float = 1.0
 ## Distance (m) at which a Pouncer sound plays at its own level.
@@ -1013,8 +1027,6 @@ var aim_assist_slowdown: float:
 @export_range(0.2, 3.0, 0.05) var boss_slam_tell_s: float = 1.2
 @export_range(0.2, 3.0, 0.05) var boss_sweep_tell_s: float = 1.0
 @export_range(0.2, 3.0, 0.05) var boss_jab_tell_s: float = 0.6
-## Time after the tell the arm spends striking and recovering (s) before the next arm may attack.
-@export_range(0.2, 4.0, 0.05) var boss_arm_recover_s: float = 0.8
 ## Pause between one arm attack ending and the next starting (s).
 @export_range(0.0, 6.0, 0.1) var boss_arm_gap_s: float = 1.5
 ## Seconds into Phase 1 after which a second arm may attack at once ("a second joins late").
@@ -1022,12 +1034,6 @@ var aim_assist_slowdown: float:
 ## Gap between core attacks in Phase 2 (plasma) and Phase 3 (breath, cable lash) (s).
 @export_range(1.0, 15.0, 0.1) var boss_core_attack_gap_s: float = 5.0
 @export_group("Boss Core", "boss_core_")
-## Height of valve 0 above the plinth; valves 1 and 2 are valve_step higher.
-@export var boss_core_valve_y_m: float = 9.4
-## Height difference between valves (valves sit 9.4 to 11 m up).
-@export var boss_core_valve_step_m: float = 0.8
-## Valve ring radius on top of the core.
-@export var boss_core_valve_ring_radius_m: float = 1.5
 ## Cyan core flash before the bolt leaves.
 @export var boss_core_plasma_tell_s: float = 0.9
 ## Plasma bolt speed: slow and large.
@@ -1058,10 +1064,6 @@ var aim_assist_slowdown: float:
 @export var boss_core_hang_speed_mps: float = 4.0
 ## How fast the core turns its iris toward the player.
 @export var boss_core_turn_deg_s: float = 80.0
-## Height of the core's centre above the plinth.
-@export var boss_core_body_center_y_m: float = 6.0
-## Core shell radius.
-@export var boss_core_body_radius_m: float = 4.5
 
 @export_group("Boss Cable", "boss_cable_")
 ## Rigid cylinder segments per cable.
@@ -1164,6 +1166,17 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
 ## Domino: stagger time (s) given to those fodder.
 @export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
+
+## Skill tree, Skyline movement nodes (#531, D-005 proposal A §3).
+## Hang Time: seconds a weakpoint hit in the air holds your fall (once per jump or grapple).
+@export_range(0.05, 2.0, 0.05) var skill_hang_time_s: float = 0.25
+## Quick Winch: seconds the same grapple point stays locked instead of `grapple_same_point_cooldown_s`.
+@export_range(0.0, 10.0, 0.1) var skill_quick_winch_relock_s: float = 0.8
+## Wind Loader: stowed reload time (s) while flying off a grapple or blast.
+@export_range(0.1, 10.0, 0.1) var skill_wind_loader_reload_s: float = 0.8
+## Return Charge and the parry satchel drop share this limit (s) between satchel refunds.
+@export_range(1.0, 120.0, 1.0) var skill_return_charge_limit_s: float = 15.0
+
 ## Skill tree, Skyline forks (#532, D-005 proposal A §3).
 ## Comet: radius (m) around a grapple/blast landing in which fodder are knocked down.
 @export_range(0.5, 12.0, 0.1) var skill_comet_radius_m: float = 4.0

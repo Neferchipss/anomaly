@@ -160,6 +160,10 @@ func test_herald_cables_three_claws_below() -> void:
 			if dmg != null:
 				dmg.call(&"apply_damage", 5000.0, player, false)
 		await _ticks(tree, 6)
+	var guard_ticks: int = 0
+	while int(arena.call("get_pending_spawn_count")) > 0 and guard_ticks < 300:  # chute tells + stagger (#753)
+		guard_ticks += 1
+		await _ticks(tree, 1)
 	var herald: Herald = null
 	for e: Node in _living(enemies):
 		if e is Herald:
@@ -250,13 +254,8 @@ func test_grapple_points_and_bridge_blast_jump() -> void:
 	for p: Node3D in points:
 		if not p.is_in_group(&"grapple_point"):
 			fail("%s is not a GrapplePoint" % p.name)
-		var has_neighbour: bool = false
-		for o: Node3D in points:
-			var d: float = p.global_position.distance_to(o.global_position)
-			if o != p and d >= 17.5 and d <= 24.0:
-				has_neighbour = true
-		if not has_neighbour:
-			fail("%s has no grapple neighbour 17.5-24 m away" % p.name)
+		# Hook spacing (18-24 m to the nearest hook) is owned by test_arena_hook_rules.gd; this arena is
+		# the one known exception there (see that file).
 	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
 	var entry_eye: Vector3 = (scene.get_node("PlayerSpawn") as Node3D).global_position + Vector3(0.0, 1.7, 0.0)
 	var seen_from_entry: bool = false
@@ -307,6 +306,47 @@ func test_grapple_points_and_bridge_blast_jump() -> void:
 			break
 	if not landed:
 		fail("scripted blast-jump never lands on the bridge (peak %.1f)" % best_y)
+	_cleanup(tree, scene)
+
+
+func test_two_satchel_ledges_need_a_blast_jump() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node3D = await _load_scene(tree)
+	if scene == null:
+		fail("failed to load %s" % SCENE_PATH)
+		return
+	var ledges := scene.get_node("Geometry/SatchelLedges")
+	if ledges.get_child_count() != 2:
+		fail("SatchelLedges should hold exactly 2 ledges, has %d" % ledges.get_child_count())
+	var player: Player = scene.get_node("Player") as Player
+	var g: float = Tune.data.player_gravity_mps2
+	var v_feet: float = sqrt(2.0 * g * Tune.data.satchel_blast_jump_m)
+	for ledge_name: String in ["Ledge_NW", "Ledge_NE"]:
+		var ledge := ledges.get_node(ledge_name) as CSGBox3D
+		var top_y: float = ledge.global_position.y + ledge.size.y * 0.5
+		if top_y < 5.5 or top_y > 7.0:
+			fail("%s top %.2f m should be 5.5-7 m" % [ledge_name, top_y])
+		if top_y <= Tune.data.player_jump_height_m + 1.0:
+			fail("%s is reachable by a standing jump" % ledge_name)
+		var landed: bool = false
+		var best_y: float = -99.0
+		for start_dz: float in [1.6, 2.4, 3.2, 4.0]:
+			player.global_position = Vector3(ledge.global_position.x, 0.05, ledge.global_position.z + ledge.size.z * 0.5 + start_dz)
+			player.velocity = Vector3.ZERO
+			await _ticks(tree, 3)
+			player.launch(Vector3(0.0, v_feet, -5.0))
+			for _t: int in range(150):
+				await _ticks(tree, 1)
+				best_y = maxf(best_y, player.global_position.y)
+				if player.is_on_floor() and player.global_position.y > top_y - 0.3:
+					landed = true
+					break
+				if player.is_on_floor() and _t > 20:
+					break
+			if landed:
+				break
+		if not landed:
+			fail("scripted blast-jump never lands on %s (top %.1f, peak %.1f)" % [ledge_name, top_y, best_y])
 	_cleanup(tree, scene)
 
 

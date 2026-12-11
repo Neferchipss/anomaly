@@ -1,0 +1,11 @@
+{
+  "scene": "res://enemies/scrap_kite/proof/kite_rig_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 420,
+  "initial_settle_frames": 60,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-1004-player-view-strip", "position": [0.0, 1.7, 0.0], "look_at": [0.0, 6.2, -12.0], "fov": 24.0 }
+  ]
+}

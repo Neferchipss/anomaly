@@ -236,7 +236,7 @@ func test_lockdown_four_waves_two_brutes_only_in_wave_4() -> void:
 		max_heralds = maxi(max_heralds, heralds)
 		for e: Node in _living(enemies):
 			var is_brute: bool = String(e.scene_file_path).ends_with("brute.tscn")
-			if is_brute and wave_now < 4:
+			if is_brute and (wave_now < 4 or int(arena.call("get_pending_spawn_count")) > 0):  # wait for Brute #2's chute tell (#753)
 				continue
 			var dmg: Node = e.get_node_or_null(^"Damageable")
 			if dmg != null:

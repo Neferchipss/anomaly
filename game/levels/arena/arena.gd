@@ -11,6 +11,7 @@ const ArenaWaveSpawnScript := preload("res://levels/arena/arena_wave_spawn.gd")
 const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
 const PickupScript := preload("res://pickups/pickup.gd")
 const PlayerScript := preload("res://player/player.gd")
+const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 
 const THRESHOLD_EPSILON := 0.0001
 const ENEMY_PROJECTILE_GROUP := &"enemy_projectile"
@@ -19,6 +20,18 @@ const PICKUP_GROUP := &"pickup"
 const PICKUP_CONTAINER_NAMES: Array[StringName] = [&"Pickups", &"PickupSpots"]
 
 enum State { IDLE, ACTIVE, CLEARED }
+
+
+## A chute spawn waiting out its stagger delay and the chute tell. Counts as alive meanwhile.
+class PendingSpawn:
+	var scene: PackedScene = null
+	var chute: Node = null
+	var marker: Marker3D = null
+	var slot: int = 0
+	var delay_s: float = 0.0
+	var wave_index: int = 0
+	var started: bool = false
+	var cancelled: bool = false
 
 
 class PickupSnapshot:
@@ -77,6 +90,7 @@ var _entering_body: Node3D = null
 var _tearing_down: bool = false
 var _resetting: bool = false
 var _wave_start_pending: bool = false
+var _pending_spawns: Array[PendingSpawn] = []
 
 var _last_player_health: float = 0.0
 var _last_player_max_health: float = 0.0
@@ -169,6 +183,7 @@ func reset_arena() -> void:
 		return
 	_resetting = true
 	_wave_start_pending = false
+	_cancel_pending_spawns()
 	_clear_active_enemies()
 	_clear_enemy_projectiles()
 	_current_wave_index = -1
@@ -211,7 +226,12 @@ func get_wave_count() -> int:
 
 
 func get_alive_enemy_count() -> int:
-	return _tracked_enemies.size()
+	return _tracked_enemies.size() + _pending_spawns.size()
+
+
+## Chute spawns still waiting out their stagger delay or tell (not yet in the scene).
+func get_pending_spawn_count() -> int:
+	return _pending_spawns.size()
 
 
 func get_current_wave_alive_count() -> int:
@@ -302,47 +322,160 @@ func _start_wave(wave_index: int) -> void:
 
 	var wave: ArenaWaveScript = waves[wave_index]
 	var enemy_parent: Node = _resolve_enemy_parent()
+	var stagger_s: float = maxf(Tune.data.arena_spawn_stagger_s, 0.0)
+	var chute_counts: Dictionary[int, int] = {}
 
 	if wave != null:
 		for entry: ArenaWaveSpawnScript in wave.spawns:
 			if entry == null or not entry.is_valid():
 				continue
-			var markers: Array[Marker3D] = _resolve_markers_for_entry(entry)
+			var markers: Array[Marker3D] = _order_markers_by_view(_resolve_markers_for_entry(entry))
 			for i: int in range(entry.count):
+				var marker: Marker3D = markers[i % markers.size()] if not markers.is_empty() else null
+				var slot: int = 0
+				if not markers.is_empty():
+					@warning_ignore("integer_division")
+					slot = i / markers.size()
+				var chute: Node = _chute_for_marker(marker)
+				if chute != null:
+					var chute_id: int = chute.get_instance_id()
+					var n: int = chute_counts.get(chute_id, 0)
+					chute_counts[chute_id] = n + 1
+					var pending := PendingSpawn.new()
+					pending.scene = entry.enemy_scene
+					pending.chute = chute
+					pending.marker = marker
+					pending.slot = slot
+					pending.delay_s = float(n) * stagger_s
+					pending.wave_index = wave_index
+					_pending_spawns.append(pending)
+					_current_wave_total += 1
+					_current_wave_alive += 1
+					continue
 				var spawned: Node = entry.enemy_scene.instantiate()
 				if spawned == null:
 					continue
 				enemy_parent.add_child(spawned)
 				if spawned is Node3D:
 					var spawn_xf: Transform3D = global_transform
-					if not markers.is_empty():
-						var marker: Marker3D = markers[i % markers.size()]
-						spawn_xf = marker.global_transform
-						@warning_ignore("integer_division")
-						var slot: int = i / markers.size()
-						if slot > 0:
-							var side: float = 1.0 if (slot % 2) == 1 else -1.0
-							@warning_ignore("integer_division")
-							var step: int = (slot + 1) / 2
-							spawn_xf.origin += marker.global_basis.x * (side * float(step) * 1.1)
+					if marker != null:
+						spawn_xf = _slot_transform(marker, slot)
 					(spawned as Node3D).global_transform = spawn_xf
-				if _entering_body != null and is_instance_valid(_entering_body) and spawned.has_method(&"set_target"):
-					spawned.call(&"set_target", _entering_body)
-				_track_enemy(spawned, wave_index)
+				_arm_spawned_enemy(spawned, wave_index)
 				_current_wave_total += 1
 				_current_wave_alive += 1
 
+	set_physics_process(not _pending_spawns.is_empty())
 	Events.wave_started.emit(resolved_arena_id(), wave_index + 1)
 	_evaluate_wave_progress()
+
+
+func _slot_transform(marker: Marker3D, slot: int) -> Transform3D:
+	var xf: Transform3D = marker.global_transform
+	if slot > 0:
+		var side: float = 1.0 if (slot % 2) == 1 else -1.0
+		@warning_ignore("integer_division")
+		var step: int = (slot + 1) / 2
+		xf.origin += marker.global_basis.x * (side * float(step) * 1.1)
+	return xf
+
+
+func _arm_spawned_enemy(spawned: Node, wave_index: int) -> void:
+	if _entering_body != null and is_instance_valid(_entering_body) and spawned.has_method(&"set_target"):
+		spawned.call(&"set_target", _entering_body)
+	_track_enemy(spawned, wave_index)
+
+
+## The SpawnChute that is `marker` or its parent, if any.
+func _chute_for_marker(marker: Marker3D) -> Node:
+	if marker == null:
+		return null
+	if marker is SpawnChuteScript:
+		return marker
+	var parent_node: Node = marker.get_parent()
+	if parent_node is SpawnChuteScript:
+		return parent_node
+	return null
+
+
+## Out-of-view markers first (original order); markers inside the camera frustum after them,
+## farthest from the camera first. Without a camera the order is unchanged.
+func _order_markers_by_view(markers: Array[Marker3D]) -> Array[Marker3D]:
+	if markers.size() < 2 or not is_inside_tree():
+		return markers
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return markers
+	var hidden: Array[Marker3D] = []
+	var seen: Array[Marker3D] = []
+	for marker: Marker3D in markers:
+		if cam.is_position_in_frustum(marker.global_position):
+			seen.append(marker)
+		else:
+			hidden.append(marker)
+	var cam_pos: Vector3 = cam.global_position
+	seen.sort_custom(func(a: Marker3D, b: Marker3D) -> bool:
+		return a.global_position.distance_squared_to(cam_pos) > b.global_position.distance_squared_to(cam_pos))
+	var ordered: Array[Marker3D] = []
+	ordered.append_array(hidden)
+	ordered.append_array(seen)
+	return ordered
+
+
+func _physics_process(delta: float) -> void:
+	for pending: PendingSpawn in _pending_spawns.duplicate():
+		if pending.started or pending.cancelled:
+			continue
+		pending.delay_s -= delta
+		if pending.delay_s <= 0.0:
+			pending.started = true
+			_run_chute_spawn(pending)
+	if _pending_spawns.is_empty():
+		set_physics_process(false)
+
+
+## Plays the chute tell (`SpawnChute.spawn`), then adds and tracks the enemy.
+func _run_chute_spawn(pending: PendingSpawn) -> void:
+	var chute: SpawnChuteScript = pending.chute as SpawnChuteScript
+	var node: Node3D = await chute.spawn(pending.scene, _resolve_enemy_parent())
+	if pending.cancelled or _tearing_down or not _pending_spawns.has(pending):
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+		return
+	_pending_spawns.erase(pending)
+	if node == null:
+		# The chute could not spawn: stop counting it as alive.
+		if pending.wave_index == _current_wave_index:
+			_current_wave_total = maxi(0, _current_wave_total - 1)
+			_current_wave_alive = maxi(0, _current_wave_alive - 1)
+		_evaluate_wave_progress()
+		return
+	if pending.slot > 0:
+		node.global_position += _slot_transform(pending.marker, pending.slot).origin - pending.marker.global_position
+	_arm_spawned_enemy(node, pending.wave_index)
+	_evaluate_wave_progress()
+
+
+func _cancel_pending_spawns() -> void:
+	var cancelled: Array[PendingSpawn] = _pending_spawns.duplicate()
+	_pending_spawns.clear()
+	var chutes: Dictionary[int, Node] = {}
+	for pending: PendingSpawn in cancelled:
+		pending.cancelled = true
+		if pending.chute != null and is_instance_valid(pending.chute):
+			chutes[pending.chute.get_instance_id()] = pending.chute
+	for chute: Node in chutes.values():
+		(chute as SpawnChuteScript).cancel_pending()
+	set_physics_process(false)
 
 
 func _track_enemy(enemy: Node, wave_index: int) -> void:
 	var enemy_id: int = enemy.get_instance_id()
 	_tracked_enemies[enemy_id] = wave_index
 
-	# TODO(damage-contract): Once contract `damage` merges from the health/weakpoints task,
-	# bind strictly to the contract's `Damageable` child component and remove the stand-in
-	# `Events.enemy_killed`-only fallback if redundant.
+	# Real enemies carry a `Damageable` child whose `died` signal marks them dead. Stand-in
+	# enemies (`ArenaStandinEnemy`) have no Damageable, so the `tree_exiting` hook below is still
+	# needed as their fallback; it is not redundant.
 	var damageable_node: Node = _find_damageable(enemy)
 	if damageable_node != null:
 		_connect_died_signal(damageable_node, enemy_id)
@@ -419,7 +552,7 @@ func _evaluate_wave_progress() -> void:
 				_wave_start_pending = true
 				_start_next_wave_deferred.call_deferred(_current_wave_index + 1)
 			return
-	elif _tracked_enemies.is_empty():
+	elif _tracked_enemies.is_empty() and _pending_spawns.is_empty():
 		_clear_arena()
 
 

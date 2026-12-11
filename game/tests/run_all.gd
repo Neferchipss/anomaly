@@ -11,6 +11,26 @@ func _initialize() -> void:
 	_collect_test_files(TESTS_ROOT, test_files)
 	test_files.sort()
 
+	# TEST_ONLY: comma-separated test file names or globs (e.g. "test_boot.gd,test_enemy_*.gd" or
+	# "enemies/test_*.gd"), matched against the file name and the path under res://tests. For targeted local
+	# runs (`node scripts/agent-tools.mjs test --changed|--only`); CI leaves it empty and runs everything.
+	var only_raw: String = OS.get_environment("TEST_ONLY").strip_edges()
+	if not only_raw.is_empty():
+		var patterns: PackedStringArray = PackedStringArray()
+		for p: String in only_raw.split(",", false):
+			var pat: String = p.strip_edges().trim_prefix(TESTS_ROOT + "/").trim_prefix("game/tests/")
+			if not pat.is_empty():
+				patterns.append(pat if (pat.ends_with(".gd") or pat.contains("*")) else pat + ".gd")
+		var picked: Array[String] = []
+		for path: String in test_files:
+			var rel: String = path.trim_prefix(TESTS_ROOT + "/")
+			for pat: String in patterns:
+				if rel.matchn(pat) or rel.get_file().matchn(pat):
+					picked.append(path)
+					break
+		print("TEST_ONLY: %d of %d test files (%s)" % [picked.size(), test_files.size(), ", ".join(patterns)])
+		test_files = picked
+
 	var shards: int = maxi(1, int(OS.get_environment("TEST_SHARDS")))
 	var shard: int = int(OS.get_environment("TEST_SHARD"))
 	if shards > 1:
@@ -124,5 +144,11 @@ func _reset_shared_state() -> void:
 		skills.set("_arena_picks_valid", false)
 		skills.set("_open", true)
 		skills.set("_level_reached", 1)
+	# An attack-token pool belongs to one arena. One left in the tree (AttackTokenPool.get_for_tree()
+	# puts it on /root when there is no current scene) would be found first by every later file's enemies.
+	for pool: Node in get_nodes_in_group(&"enemy_attack_token_pool"):
+		if pool.get_parent() != null:
+			pool.get_parent().remove_child(pool)
+		pool.free()
 	Engine.time_scale = 1.0
 	paused = false

@@ -28,6 +28,8 @@ The repo is **public**. Never commit tokens, keys, `.env` files or anything pers
 | `guard:ok` | set only by the orchestrator: lets a PR touch protected files |
 | `tier:execution` | fully specified: any worker may claim it. **No tier label = judgment**: only models with the `judgment` tier (see Task tiers) |
 | `priority:high` | claimed before anything else (visual fixes, broken builds) |
+| `size:small` | small mechanical task with a clear, testable right answer, set by the orchestrator: credits and doc text, renames, adding tests for existing behaviour, small data and tuning edits the task specifies exactly, label and UI text strings. **Never** features, AI, physics, shaders, animation, refactors, level dressing or visual-taste work (prop placement, layout, composition, UI look, VFX). Also gets `tier:execution`. Workers with `max_size: "small"` in `swarm/agents.json` (the Haiku tier) claim **only** these; every other worker takes them last at the same priority |
+| `needs:rescope` | set by the runner with `status:blocked` when a task's second attempt fails or ends blocked ("Two attempts failed: sent to the orchestrator to re-scope."). The orchestrator splits, clarifies or re-tiers it, then removes the label and sets `status:ready` |
 | `source:sweep` | filed by the orchestrator from a visual sweep |
 | `resume` | released from a worker that went offline; continue on its existing branch |
 | `playtest` | a human playtest report for the orchestrator to triage |
@@ -56,11 +58,13 @@ Adding a tool or skill is a `lane:core` task, so all workers pick it up together
 - Proof for an art task is a turntable render or a capture of the asset in the game, not a screenshot of Blender.
 - An art task that has a gameplay counterpart (e.g. an enemy model for an existing enemy) only delivers the asset; wiring it in is a separate task in the gameplay lane, depending on the art task.
 
+**Smaller models' limits (2026-12-11).** A model in `swarm/agents.json` may carry `deny_lanes`, `deny_labels` and `max_estimate_min`; the runner never gives such a model a task in those lanes, with those labels, or with a larger `Estimate:`, even when it is `tier:execution`. Haiku: no art/feel/levels lanes, no taste, balance, council, research, hero-art, high-priority, resumed or re-scoped work, nothing estimated over 45 min. Mark a task `tier:execution` only when a weaker model could finish it from the text alone: exact files, exact values, a test that decides done.
+
 ### Task tiers
 Models change, so tiers belong to the **model**, not the worker: `swarm/agents.json` → `models` lists each model's tiers, and each worker's current model is one word there (or `--model` for a session). Current assignment: see `_assignment` in that file. Work is split by how much judgment it needs:
 | `tier:execution`: any worker | judgment (no tier label): workers whose model has the `judgment` tier |
 |---|---|
-| Every decision is already made in the task: exact files, scene/node names, values, contract names. One lane. Each **Done when** line is checkable by a test or a proof image. Fits in ~60 min. Examples: wire an approved HUD element to an existing signal, export a finished model to the agreed path, add a test for a written rule, place props from a layout list | Anything with open choices: architecture, game feel, AI behaviour, visual matching, cross-lane work, anything `type:council`, `type:research`, `type:tool`, `rule-trial` or `source:retro` (always judgment, whatever the label says) |
+| Every decision is already made in the task: exact files, scene/node names, values, contract names. One lane. Each **Done when** line is checkable by a test or a proof image. `Estimate:` is real agent minutes (measured, see ORCHESTRATOR.md → estimates), at most 45 for a model with `max_estimate_min`. Examples: wire an approved HUD element to an existing signal, export a finished model to the agreed path, add a test for a written rule, place props from a layout list | Anything with open choices: architecture, game feel, AI behaviour, visual matching, cross-lane work, anything `type:council`, `type:research`, `type:tool`, `rule-trial` or `source:retro` (always judgment, whatever the label says) |
 
 An execution-only worker that finds a choice the task didn't make stops and sets `status:blocked` with **Blocked: needs decision: <what>**. It never guesses. The orchestrator either answers in the task or relabels it as judgment.
 
@@ -104,6 +108,8 @@ Used by: systems, enemies, feel
 - One comment per contract, edited in place; the issue body is the index.
 - A worker that needs a new or changed contract does NOT invent it: it sets `status:blocked` with `**Blocked:** needs contract: <what>`. The orchestrator answers by adding the contract, then unblocks.
 - A contract change that breaks existing code comes with a `lane:core` task to migrate it.
+
+**Proof image exceptions (2026-12-11).** A PR that only adds tests (and `.uid` files) needs no image. For a behaviour with nothing to show, the orchestrator writes `Proof: test output` in the task; the PR then pastes the passing test line (e.g. `4/4 passed`) under Proof, and the References rule is waived.
 
 ### Decisions (`swarm:decisions`), written by the orchestrator
 Every question the orchestrator settles, so nobody re-asks and Nefer can overrule.
@@ -232,6 +238,8 @@ Laptops sleep, CLIs crash, quotas run out mid-task. Work must survive that.
 
 **Taking over a `resume` task.** Check out the existing branch instead of starting fresh and run `node scripts/agent-tools.mjs sync` first so you are up to date with `origin/main`. Read the old status comment's plan and log, then post your own status comment (the newest one is the one the dashboard shows) and continue from the first unticked step. Remove `resume` once you've pushed.
 
+**Two failed attempts.** When a task's second attempt ends released (not a usage limit) or blocked, the runner stops re-queuing it: `status:blocked` + `needs:rescope` instead of `status:ready` + `resume`. The orchestrator re-scopes it before anyone tries again.
+
 **The original worker comes back** and finds its task released: it does not push to that branch. It pushes any local work to `task/<n>-<name>-orphan-<id>`, mentions it in a comment on the issue, and picks a new task. The new owner decides whether anything there is worth taking.
 
 ## Broken main
@@ -242,6 +250,8 @@ Branch protection requires PRs to be up to date with `main` and the build check 
 4. Workers rebase their branches on the fixed `main` before their next push.
 
 Fixing forward is allowed only if the fix is one obvious line; otherwise revert first, then fix.
+
+The fix PR is titled `#<issue> Broken main: <what>` (or `Revert ...`) on an `orch/` branch: `merge-pr.mjs` lets only those through while main is red; everything else waits.
 
 ## Third-party assets
 Anything not made by the swarm (sounds, textures, fonts, models, code snippets) needs:
@@ -301,7 +311,9 @@ On claim, the worker posts ONE comment on the issue and keeps editing it. It mus
 - Log timestamps are ISO-8601 UTC.
 
 ## Tests
-Where a "Done when" line can be checked by a machine, the task includes a headless Godot test for it under `game/tests/`. The build check runs every test on every PR. Things only a human can judge (feel, looks) go to a milestone playtest instead.
+Where a "Done when" line can be checked by a machine, the task includes a headless Godot test for it under `game/tests/`. The build check runs every test on every PR (the whole suite, in 4 shards). Things only a human can judge (feel, looks) go to a milestone playtest instead.
+
+**Locally, workers run only the related tests, never the whole suite** (2026-12-11): `node scripts/agent-tools.mjs test --changed` before pushing (it picks the tests related to the branch's diff vs `origin/main` and prints which), plus `--only <file,...>` for any test the task names. A new test must first be seen to fail without the fix. If CI fails on your PR, fixing it is part of your task.
 
 ## Pause switch
 Adding the label `swarm:paused` to the heartbeat issue stops all claiming. Workers finish or abandon their current step, push their branch, keep sending heartbeats, and claim nothing until the label is removed. The orchestrator or a human uses this when something is going wrong.

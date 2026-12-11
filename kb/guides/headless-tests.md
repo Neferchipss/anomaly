@@ -60,6 +60,8 @@ Tests that need a scene tree (physics, navigation, timers) instantiate the scene
 godot --headless --path game --script res://tests/run_all.gd
 ```
 Or via the agent tool: `node scripts/agent-tools.mjs test`.
+
+**Workers don't run the whole suite locally** (2026-12-11): run `node scripts/agent-tools.mjs test --changed`, which picks the tests related to the branch's diff vs `origin/main` (changed/added `test_*.gd`, and tests whose file name holds a changed file's name or folder, or whose text holds its `res://` path or `class_name`) and prints why it chose each. Add `--only test_a.gd,test_b*.gd` for tests the task names (agy: `.swarm/test-only.txt`). Both set `TEST_ONLY` (comma-separated names or globs) for `run_all.gd`; by hand: `TEST_ONLY=test_boot.gd godot --headless --path game --script res://tests/run_all.gd`. CI runs the whole suite in 4 shards on every PR; a CI failure on your PR is yours to fix.
 Exit code 0 = all passed. On Windows, also read the last line (`N/N passed`), since headless exit codes there can be unreliable.
 
 ## Verified behaviour (Godot 4.6.2)
@@ -68,3 +70,7 @@ Exit code 0 = all passed. On Windows, also read the last line (`N/N passed`), si
 - **The full suite takes ~240 s** (349 tests, 2026-12-09), over the 180 s limit in `agent-tools.mjs test`, which then reports TIMED OUT. Until that limit is raised, run the Godot command above with a longer timeout and check for `N/N passed`.
 - **A test can catch engine errors** with a `Logger` subclass and `OS.add_logger` / `OS.remove_logger` (see `test_scene_smoke.gd`, which loads every scene under `levels`, `enemies`, `ui`, `pickups`, `vfx`; put screenshot drivers in `proof/` or `dev/` to stay out of it).
 - **`ConfigFile.load` prints an engine error on a damaged file.** Where a bad file is expected input (save data), set `Engine.print_error_messages = false` around the load and restore it.
+
+- `FileAccess.file_exists` is false for folders. A test that checks a path named in a doc must accept a folder too: `FileAccess.file_exists(p) or DirAccess.dir_exists_absolute(p)` (`game/tests/test_release_guide.gd`).
+- Singleton-ish nodes leak across test files in one process. The Herald allows one alive at a time, so a Herald left in the tree by an earlier test makes yours a rejected duplicate that never hears signals (`Events.rage_burst`). Free strays in the `herald` group before instantiating, and assert `is_rejected_duplicate()` is false. Which file ran earlier depends on the CI shard split (#995).
+- **A node added in a test reads its `_ready` on the next frame, not at `add_child`.** Test methods that call a freshly added node (a save loaded in `_ready`, `Skills`) must `await (Engine.get_main_loop() as SceneTree).process_frame` first, or the node looks empty. Running one file alone (`--only`) shows it; a shard that ran frame-yielding files earlier hides it (#1216).

@@ -125,9 +125,16 @@ func test_waves_use_out_of_view_chutes_and_fight_flow() -> void:
 				claws += count
 			elif scn.resource_path.ends_with("jackal_pouncer.tscn"):
 				pouncers += count
+			elif scn.resource_path.ends_with("scrap_kite.tscn") and i == 2:
+				pass # Kite debut (#751): aerial, spawns at the root-level KiteOrbit1 marker
 			else:
 				fail("wave %d uses an unexpected enemy %s" % [i + 1, scn.resource_path])
+			var is_kite: bool = scn.resource_path.ends_with("scrap_kite.tscn")
 			for n: StringName in entry.get("spawn_marker_names"):
+				if is_kite:
+					if spawn_root.get_node_or_null(NodePath(String(n))) == null and spawn_root.get_parent().get_node_or_null(NodePath(String(n))) == null:
+						fail("wave %d Kite marker %s not found" % [i + 1, n])
+					continue
 				var m: Node = spawn_root.get_node_or_null(NodePath(String(n)))
 				if m == null or not (m is SpawnChute):
 					fail("wave %d marker %s is not a SpawnChute" % [i + 1, n])
@@ -166,6 +173,10 @@ func test_lockdown_waves_and_clear() -> void:
 	if not bool(arena.call("is_active")) or not bool(entrance.call("is_locked")) or not bool(exit_door.call("is_locked")):
 		fail("dropping into the street should lock both doors")
 	for wave_i: int in range(3):
+		var guard_ticks: int = 0
+		while int(arena.call("get_pending_spawn_count")) > 0 and guard_ticks < 300:  # chute tells + stagger (#753)
+			guard_ticks += 1
+			await _ticks(tree, 1)
 		var living: Array[Node] = []
 		for e: Node in enemies.get_children():
 			if not e.is_queued_for_deletion() and not bool(e.get("is_dead")):
@@ -179,6 +190,11 @@ func test_lockdown_waves_and_clear() -> void:
 				dmg.call(&"apply_damage", 500.0, player, false)
 		await _ticks(tree, 6)
 	await _ticks(tree, 6)
+	# The wave-3 Kite (#751) crashes before it is gone: give it a moment.
+	for _wait: int in range(120):
+		if not bool(exit_door.call("is_locked")):
+			break
+		await _ticks(tree, 6)
 	if bool(entrance.call("is_locked")) or bool(exit_door.call("is_locked")):
 		fail("doors should unlock after wave 3 is cleared")
 	_cleanup(tree, scene)

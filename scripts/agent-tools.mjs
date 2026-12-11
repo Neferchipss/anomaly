@@ -8,7 +8,9 @@
 //   node scripts/agent-tools.mjs sync         fetch origin/main and merge into your task branch (keeps main's *.uid/*.import; re-run after resolving conflict markers to finish)
 //   node scripts/agent-tools.mjs status       post/update the status comment from .swarm/status.md
 //   node scripts/agent-tools.mjs checkpoint   commit everything and push the task branch (message: .swarm/commit.txt, optional)
-//   node scripts/agent-tools.mjs test         run the headless Godot tests
+//   node scripts/agent-tools.mjs test         run the headless Godot tests (whole suite: CI does this; locally use one of:)
+//   node scripts/agent-tools.mjs test --changed           only the tests related to the branch's diff vs origin/main (--base <ref> to change it)
+//   node scripts/agent-tools.mjs test --only <a,b>        only these test files (names or globs, e.g. test_boot.gd,test_enemy_*); combines with --changed
 //   node scripts/agent-tools.mjs capture      render proof shots (and optional clips) from game/tools/shots/task-<n>.json, upload them, print the URLs
 //   node scripts/agent-tools.mjs clip         render animated proof clip(s) from game/tools/shots/clip-<n>.json or task-<n>.json, encode GIF/MP4, upload, print embed
 //   node scripts/agent-tools.mjs blender      run Blender headless: .swarm/blender.json { "script": "...py", "file": "...blend" (optional) }, factory startup (not on PATH? BLENDER_BIN, else newest Program Files install)
@@ -20,6 +22,8 @@
 import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { dirname, join, delimiter } from 'node:path';
+// proof images go to this GitHub release; 'proofs' hit GitHub's 1000-asset limit on 2026-12-11 (its old links still work)
+const PROOF_RELEASE = 'proofs-2';
 
 // Tool not on PATH (e.g. a worker restarted from a plain shell)? Add <TOOL>_BIN's folder or the usual install folder.
 function addToPathIfMissing(tool, envBin, fallbackDir) {
@@ -50,7 +54,7 @@ const read = (f, required = true) => {
 };
 function die(msg) { console.error(`agent-tools: ${msg}`); process.exit(1); }
 const cmd = process.argv[2];
-const needsTask = cmd !== 'botrun';
+const needsTask = cmd !== 'botrun' && cmd !== 'test';
 if (needsTask && !existsSync(sw('task.json'))) die('no .swarm/task.json: run inside a worker checkout started by scripts/worker.mjs');
 const T = existsSync(sw('task.json'))
   ? JSON.parse(readFileSync(sw('task.json'), 'utf8'))
@@ -155,6 +159,49 @@ function resolveGodotBin() {
     ? 'godot_console'
     : 'godot';
 }
+// `test --changed`: the tests related to this branch's diff vs origin/main (or --base <ref>), committed or not.
+// Picks changed/added game/tests/**/test_*.gd, plus tests whose file name holds a changed file's name or folder,
+// or whose text holds its res:// path or (for .gd) its class_name. Returns { tests: [rel under game/tests], why }.
+function changedTests(base) {
+  run('git', ['fetch', '-q', 'origin', 'main'], { allowFail: true });
+  const mb = run('git', ['merge-base', base, 'HEAD'], { allowFail: true }) || base;
+  const changed = [...new Set([
+    ...gitLines('diff', '--name-only', mb),
+    ...gitLines('ls-files', '--others', '--exclude-standard'),
+  ])].filter((f) => f.startsWith('game/') && !GODOT_SIDECAR_RE.test(f));
+  const all = [];
+  (function walk(dir) {
+    if (!existsSync(join(cwd, dir))) return;
+    for (const e of readdirSync(join(cwd, dir), { withFileTypes: true })) {
+      const p = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(p);
+      else if (/^test_.*\.gd$/.test(e.name)) all.push(p);
+    }
+  })('game/tests');
+  const why = new Map();
+  const add = (t, reason) => { if (!why.has(t)) why.set(t, reason); };
+  const GENERIC = new Set(['game', 'tests', 'core', 'dev', 'data', 'scripts', 'scenes', 'art', 'audio', 'tools', 'proof', 'shots', 'assets', 'textures', 'materials', 'models', 'test', 'common', 'shared', 'ui']);
+  const texts = new Map(all.map((t) => [t, readFileSync(join(cwd, t), 'utf8')]));
+  for (const f of changed) {
+    if (/^game\/tests\/(.*\/)?test_[^/]*\.gd$/.test(f)) { if (all.includes(f)) add(f, 'changed test'); continue; }
+    const res = `res://${f.slice('game/'.length)}`;
+    const stem = f.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase();
+    const folder = (f.split('/').slice(-2, -1)[0] || '').toLowerCase();
+    let cls = null;
+    if (f.endsWith('.gd') && existsSync(join(cwd, f))) cls = /^\s*class_name\s+(\w+)/m.exec(readFileSync(join(cwd, f), 'utf8'))?.[1] || null;
+    const clsRe = cls ? new RegExp(`\\b${cls}\\b`) : null;
+    for (const t of all) {
+      const name = t.split('/').pop().toLowerCase();
+      const text = texts.get(t);
+      if (text.includes(res)) add(t, `references ${res}`);
+      else if (clsRe && clsRe.test(text)) add(t, `uses class ${cls} (${f})`);
+      else if (stem.length >= 4 && name.includes(stem)) add(t, `named after ${f}`);
+      else if (folder.length >= 4 && !GENERIC.has(folder) && name.includes(folder)) add(t, `named after folder ${folder}/ (${f})`);
+    }
+  }
+  return { tests: [...why.keys()].map((t) => t.slice('game/tests/'.length)).sort(), why, changed };
+}
+
 function normalizeScenePath(raw) {
   let s = String(raw || '').trim().replace(/\\/g, '/');
   if (!s) return '';
@@ -434,8 +481,8 @@ function runClips(resSpec, clips) {
       const enc = format === 'mp4'
         ? encodeMp4(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes })
         : encodeGif(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes });
-      run('gh', ['release', 'upload', 'proofs', join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
-      const url = `https://github.com/${T.repo}/releases/download/proofs/${outFile}`;
+      run('gh', ['release', 'upload', PROOF_RELEASE, join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
+      const url = `https://github.com/${T.repo}/releases/download/${PROOF_RELEASE}/${outFile}`;
       const mb = (enc.size / 1048576).toFixed(2);
       const embed = format === 'gif'
         ? `![proof](${url})`
@@ -450,6 +497,21 @@ function runClips(resSpec, clips) {
 // ---------- precheck: the guard's rules, run on this branch before a PR is opened or updated ----------
 const GENERATED_RE = /(^|\/)\.godot\/|\.(import|uid)$/i;
 const argFlag = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
+// A new .uid sidecar is stray when its script/shader already exists on origin/main (main owns every existing uid; #976).
+// files = [{status, path}] from the branch diff; onMain(path) says whether origin/main has that path.
+function strayUids(files, onMain) {
+  return files.filter((f) => f.status === 'A' && /\.uid$/i.test(f.path) && !onMain(f.path) && onMain(f.path.replace(/\.uid$/i, '')));
+}
+function uidSelfCheck() {
+  const main = new Set(['game/a.gd', 'game/a.gd.uid', 'game/b.gd']);
+  const got = strayUids([
+    { status: 'A', path: 'game/b.gd.uid' },   // script on main, uid new: stray
+    { status: 'A', path: 'game/new.gd.uid' }, // script added by the PR: kept
+    { status: 'M', path: 'game/a.gd.uid' },   // already on main: untouched
+  ], (p) => main.has(p)).map((f) => f.path);
+  if (got.length !== 1 || got[0] !== 'game/b.gd.uid') die(`uid self-check FAILED: ${got}`);
+  console.log('uid self-check ok');
+}
 async function precheck(bodyFile) {
   const { checkPr } = await import('./pr-guard.mjs');
   const n = String(argFlag('task') || T.issue);
@@ -464,7 +526,10 @@ async function precheck(bodyFile) {
   let files = diff();
   let res = check(files);
   // out-of-scope generated Godot files (another lane's .import/.uid, .godot/) are never real work: put them back to origin/main
-  const stray = files.filter((f) => GENERATED_RE.test(f.path) && res.fails.some((m) => m.startsWith(`${f.path} is outside`)));
+  const onMain = (p) => run('git', ['cat-file', '-e', `origin/main:${p}`], { allowFail: true }) !== null;
+  // new .uid sidecars for scripts that already exist on main are noise even inside the lane (#976); .uid for scripts the PR adds stay
+  const strayUidSet = new Set(strayUids(files, onMain).map((f) => f.path));
+  const stray = files.filter((f) => strayUidSet.has(f.path) || (GENERATED_RE.test(f.path) && res.fails.some((m) => m.startsWith(`${f.path} is outside`))));
   if (stray.length) {
     for (const f of stray) {
       if (run('git', ['cat-file', '-e', `origin/main:${f.path}`], { allowFail: true }) !== null) git('checkout', 'origin/main', '--', f.path);
@@ -494,6 +559,9 @@ async function precheck(bodyFile) {
 }
 
 switch (cmd) {
+  case 'uid-selfcheck':
+    uidSelfCheck();
+    break;
   case 'whoami':
     console.log(`${T.worker} running ${T.model}. Task #${T.issue}: ${T.title}. Branch ${T.branch}. Sign with: ${SIGN}`);
     break;
@@ -560,10 +628,25 @@ switch (cmd) {
     break;
   case 'test': {
     if (!existsSync(join(cwd, 'game/tests/run_all.gd'))) { console.log('no game/tests/run_all.gd yet: nothing to run'); break; }
+    // --only <a,b> and/or --changed pick the files (TEST_ONLY for run_all.gd); neither = the whole suite
+    const only = (argFlag('only') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (process.argv.includes('--changed')) {
+      // agents that may only type exact commands (agy) list the extra tests their task names in .swarm/test-only.txt
+      only.push(...read('test-only.txt', false).split(/[,\s]+/).filter((t) => t && !only.includes(t)));
+      const base = argFlag('base') || 'origin/main';
+      const { tests, why, changed } = changedTests(base);
+      console.log(`test --changed: ${changed.length} changed file(s) under game/ vs ${base}; ${tests.length} related test file(s):`);
+      for (const [t, r] of why) console.log(`  ${t.slice('game/tests/'.length)}  <- ${r}`);
+      only.push(...tests.filter((t) => !only.includes(t)));
+      if (!only.length) { console.log('No related tests: nothing to run locally. CI runs the whole suite on your PR.'); break; }
+    }
+    const env = { ...process.env };
+    if (only.length) { env.TEST_ONLY = only.join(','); console.log(`TEST_ONLY=${env.TEST_ONLY}`); }
+    else console.log('Running the WHOLE suite (slow; CI runs it in 4 shards on your PR). Workers: use `test --changed` instead.');
     const godotBin = resolveGodotBin();
     // Register any new class_name scripts before running tests so fresh worktrees don't fail with parse errors.
     spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
-    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, encoding: 'utf8', timeout: 480_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const res = spawnSync(godotBin, ['--headless', '--path', 'game', '--script', 'res://tests/run_all.gd'], { cwd, env, encoding: 'utf8', timeout: 480_000, stdio: ['ignore', 'pipe', 'pipe'] });
     const out = (res.stdout || '').trim();
     const err = (res.stderr || '').trim();
     if (out) console.log(out);
@@ -585,8 +668,8 @@ switch (cmd) {
       run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', 'res://tools/screenshot_rig.tscn', '--', `--spec=${spec}`]);
       const pngs = existsSync(join(cwd, 'game/proof_out')) ? readdirSync(join(cwd, 'game/proof_out')).filter((f) => f.startsWith(`task-${T.issue}-`) && f.endsWith('.png')) : [];
       if (!pngs.length) die(`no game/proof_out/task-${T.issue}-*.png produced`);
-      for (const f of pngs) run('gh', ['release', 'upload', 'proofs', join('game/proof_out', f), '--clobber', '--repo', T.repo]);
-      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/proofs/${f})   (local: game/proof_out/${f})`);
+      for (const f of pngs) run('gh', ['release', 'upload', PROOF_RELEASE, join('game/proof_out', f), '--clobber', '--repo', T.repo]);
+      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/${PROOF_RELEASE}/${f})   (local: game/proof_out/${f})`);
     }
     if (hasClips) runClips(spec, extractClips(parsed));
     break;
