@@ -56,7 +56,7 @@ const KNOWN_OVER := {
 	"res://levels/level1/l1_c1a_sunlit_ridge.tscn": {"draw_items": 1162, "csg_nodes": 75, "omni_spot": 27, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level1/l1_c1b_siphon_culvert.tscn": {"draw_items": 981, "csg_nodes": 86, "omni_spot": 45, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level1/l1_c2_exit_connector.tscn": {"csg_nodes": 8, "omni_spot": 8},
-	"res://levels/level1/level_1.tscn": {"draw_items": 4331,"csg_nodes": 306, "omni_spot": 83, "hull_passes": 1608, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level1/level_1.tscn": {"draw_items": 3185, "csg_nodes": 306, "omni_spot": 83, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level2/l2_a1_crusher_pit.tscn": {"csg_nodes": 48, "dir_splits": 4, "dir_distance": 110},
 	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "hull_passes": 421, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"draw_items": 1246, "csg_nodes": 28, "hull_passes": 569, "dir_splits": 4, "dir_distance": 220},
