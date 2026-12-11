@@ -23,6 +23,8 @@ const STRIP: Dictionary = {
 	&"Ridge": ["Geometry/VistaBackdrop/WreckSilhouette"],
 }
 
+const START_TOOLS: Array[StringName] = []
+
 ## The Ledger reads this when a prop under this node reports Salvage.
 var level_id: StringName = &"level_1"
 
@@ -50,6 +52,10 @@ func _ready() -> void:
 	_ambience = get_node_or_null(ambience_path)
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_drop_flat_shadows(self)
+	# Contract `tool-unlocks`: Level 1 starts with no tools, so the grapple pocket is seen shut on a first run.
+	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
+	if unlocks != null:
+		unlocks.call(&"start_with", START_TOOLS)
 
 
 func _process(_delta: float) -> void:
