@@ -22,14 +22,13 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 | Scripted playtest runner | `game/tools/playtest/playtest_runner.gd` + `.tscn`, `scenarios/*.json` (5 shipped), `game/tests/test_playtest_scenarios.gd` | Rendered (not headless): `godot --path game res://tools/playtest/playtest_runner.tscn -- --scenario res://tools/playtest/scenarios/<name>.json --out <abs dir>`. Plays the real game through `Input.parse_input_event` (actions, fake mouse motion, UI click) from the main menu or a level; writes `frames/`, `events.jsonl` (every `Events` signal + every input), `timings.json`, `errors.log`, `summary.md`. Step kinds are listed at the top of the script. `teleport` / `set_prop` are setup-only and logged. Level 2 starts without the grapple: walk into the pickup at (-6, 1.9, -72) first |
 | Web export preset | `game/export_presets.cfg` | Preset `"Web"`, `variant/thread_support=false` (GitHub Pages compatible) |
 | Windows release build | `game/tools/export_windows.mjs`, preset `"Windows Desktop"` | `node game/tools/export_windows.mjs` → `build/windows/Anomaly.exe` + `build/Anomaly-windows.zip` (git-ignored). Needs the Godot export templates installed; never downloads them |
+| Scene flow (start, arena, next level, restart on death) | `game/ui/menu/main_menu.gd`, `game/ui/level_clear/level_clear_screen.gd`, `game/ui/death/death_screen.gd` | No loader file: each screen calls `change_scene_to_file`. Death restarts the arena: `game/tests/test_arena_restart.gd` |
+| Save data: level progress and best times | `game/player/progress.gd` (`user://progress.cfg`) | Saves on `Events.level_completed`. Headless runs use `user://progress_headless.cfg` |
+| Save data: player settings | `game/ui/options/settings.gd` (`user://settings.cfg`) | Headless runs use `user://settings_headless.cfg` |
+| Balance math tests: TTK, DPS, Rage gain vs. the targets | `game/tests/balance/test_balance_targets.gd` | Fails a PR whose numbers break a target; `KNOWN_GAPS` warn instead |
+| Lane file path check | `game/tests/test_lane_file_paths.gd` | Every game path cited in `swarm/lanes/*.md` must exist |
 
-## Planned structure (milestone 1+)
-| Thing | Where | Why |
-|---|---|---|
-| Scene loader + arena flow (start, restart arena, next level) | `game/core/` | death restarts the current arena (DESIGN → Mechanics) |
-| Save data (level progress, settings) | `game/core/save.gd` | |
-| **Telemetry** (dev/playtest builds only): event bus → `user://telemetry/<session>.jsonl` | `game/core/telemetry.gd` | the balance loop reads it (`design/BALANCE.md`) |
-| Balance math tests: TTK, DPS, Rage gain vs. the targets | `game/tests/balance/` | fail a PR whose numbers break a target |
+Not built: a player-build telemetry file (`user://telemetry/*.jsonl` from `Events`). The balance loop reads the bot and playtest outputs above instead.
 
 ## Rules
 - Only change `game/project.godot`, `game/core/**`, `game/autoload/**` (plus `game/tests/` for new tests, `game/tools/` for the rig).
