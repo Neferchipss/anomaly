@@ -510,3 +510,4 @@ secret_kit_door_open_s = 0.7
 secret_kit_vent_reach_m = 1.5
 secret_kit_padlock_health = 100000.0
 secret_kit_pocket_size = Vector3(2.6, 2.6, 3)
+boss_end_silence_s = 4.0

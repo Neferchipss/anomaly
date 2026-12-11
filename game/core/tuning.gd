@@ -991,6 +991,10 @@ var aim_assist_slowdown: float:
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
 
+@export_group("Boss Ending", "boss_end_")
+## Seconds of real-time silence after the Heart dies before Level 5 completes and THE END opens.
+@export_range(0.5, 15.0, 0.1) var boss_end_silence_s: float = 4.0
+
 @export_group("Boss Arm", "boss_arm_")
 ## Weakpoint multiplier on the joint while a parried jab has it exposed.
 @export_range(1.0, 5.0, 0.1) var boss_arm_joint_exposed_multiplier: float = 1.5
