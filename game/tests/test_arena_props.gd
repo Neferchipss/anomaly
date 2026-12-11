@@ -196,6 +196,60 @@ func test_blast_shutter_wired_into_arena_opens_once_without_double_hiss() -> voi
 	_cleanup_node(tree, arena)
 
 
+func test_unlabelled_shutter_ignores_every_arena_cleared() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var root := Node3D.new()
+	var shutter: Node3D = BLAST_SHUTTER_SCENE.instantiate() as Node3D
+	root.add_child(shutter)
+	tree.root.add_child(root)
+	await _ticks(tree, 2)
+	Events.arena_cleared.emit(&"some_other_arena")
+	await _ticks(tree, 2)
+	if not shutter.call("is_locked"):
+		fail("Unlabelled BlastShutter opened for an unrelated arena_cleared")
+	if int(shutter.call("get_hiss_play_count")) != 0:
+		fail("Unlabelled BlastShutter hissed for an unrelated arena_cleared")
+	_cleanup_node(tree, root)
+
+
+func test_shutter_with_arena_id_opens_only_for_that_id() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var root := Node3D.new()
+	var shutter: Node3D = BLAST_SHUTTER_SCENE.instantiate() as Node3D
+	shutter.set("arena_id", &"mine")
+	root.add_child(shutter)
+	tree.root.add_child(root)
+	await _ticks(tree, 2)
+	Events.arena_cleared.emit(&"not_mine")
+	await _ticks(tree, 2)
+	if not shutter.call("is_locked"):
+		fail("BlastShutter with arena_id opened for a different arena id")
+	Events.arena_cleared.emit(&"mine")
+	await _ticks(tree, 2)
+	if shutter.call("is_locked"):
+		fail("BlastShutter with arena_id did not open for its own arena id")
+	_cleanup_node(tree, root)
+
+
+func test_shutter_inside_arena_opens_for_its_arena_only() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var arena: Node3D = ARENA_SCRIPT.new()
+	arena.set("arena_id", &"parent_arena")
+	var shutter: Node3D = BLAST_SHUTTER_SCENE.instantiate() as Node3D
+	arena.add_child(shutter)
+	tree.root.add_child(arena)
+	await _ticks(tree, 2)
+	Events.arena_cleared.emit(&"other_arena")
+	await _ticks(tree, 2)
+	if not shutter.call("is_locked"):
+		fail("BlastShutter inside an Arena opened for another arena's clear")
+	Events.arena_cleared.emit(&"parent_arena")
+	await _ticks(tree, 2)
+	if shutter.call("is_locked"):
+		fail("BlastShutter inside an Arena did not open for its parent arena")
+	_cleanup_node(tree, arena)
+
+
 func test_spawn_chute_spawns_exactly_one_enemy_after_tell_and_not_before() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var root := Node3D.new()
