@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://qhlmthutwg75"
-path="res://.godot/imported/l3_stack_b_lite.glb-f363699ce8dd14d6462d3f493630cc77.scn"
+uid="uid://bxjf82xbb3gl6"
+path="res://.godot/imported/herald.glb-f7ce6a7c1ded949ce71bc468df2ebd55.scn"
 
 [deps]
 
-source_file="res://art/env/level3/l3_stack_b_lite.glb"
-dest_files=["res://.godot/imported/l3_stack_b_lite.glb-f363699ce8dd14d6462d3f493630cc77.scn"]
+source_file="res://art/enemies/herald/herald.glb"
+dest_files=["res://.godot/imported/herald.glb-f7ce6a7c1ded949ce71bc468df2ebd55.scn"]
 
 [params]
 
