@@ -1,5 +1,21 @@
 # Level 5 — Inside the Factory
 
+## The Ledger map (`l5_ledger_layer.tscn`, task #665)
+
+The fun layer (D-006 proposal C) is one scene, `L5Ledger`, instanced by `level_5.tscn`; positions are in Level 5 space (the route runs -Z and down: Breach Intake y 0 to -16, z 0 to -228; Foundry floor y -22, z -240 to -276; Catwalk landing y -16, z -380 to -412, top deck y -8, z -476 to -532). `level_id = level_5`. Test: `game/tests/test_level5_ledger.gd`.
+
+| Where | Marked props (12) | Remnants (5) | Secrets / other |
+|---|---|---|---|
+| **C5A Breach Intake** yard + Piston Hall + Overlook | `l5_m01` crate, `l5_m02` drum (yard W), `l5_m03` lamp, `l5_m04` junk (Piston Hall), `l5_m05` jar (Overlook W) | `l5_boot` (yard E end), `l5_ration_tag` (Piston Hall W) | signs `sign_10` (yard), `sign_11` (Piston Hall); tableau `tableau_brute_oven` (Overlook E) |
+| **Open Secret `l5_open`** (yard E wall, z -22) | `l5_m11` crate, `l5_m12` drum inside | | padlock on the door; the amber keyhole is the weakpoint, shooting it opens the door and the padlock drops off |
+| **A1 Furnace Foundry** | `l5_m06` drum (W floor), `l5_m07` crate (E floor): 2 of the allowed 3 | | 4 cover crates (`CoverCrate_N1/N2/S1/S2`, 2 hits, ammo only, per-arena cap) replace the four low cover boxes; the furnace vents are untouched |
+| **C5B Spine Catwalk** landing + top deck | `l5_m08` lamp, `l5_m09` junk (landing), `l5_m10` crate (top deck W) | `l5_wedding_wire` (landing E), `l5_work_card` (top deck E) | sign `sign_12` (landing E) |
+| **Tool Secret `l5_tool`** (landing far W corner, z -407.5) | | `l5_radio_battery` | `tool = any`: a dead hook out front (grapple it) and a sealed vent plate in the door (blast it); holds Contraband `l5_contraband` |
+
+Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside the Foundry; 5 Remnants (2 in the Intake, 2 on the Catwalk, 1 in the Tool pocket; none in the arena); 2 Secrets. The Tool pocket is a self-built box in the landing's west corner, off the centre line the ramps use; nothing on the route needs it. A fall off the Catwalk is killed and respawned by the player's fall death (#610). Level 5 starts with every tool, so the `any` pocket opens to whichever you use first; the test sets an empty kit to prove both devices are inert until their tool is owned.
+
+`l5_ledger_layer.gd`: each Foundry `CoverCrate_*` replaces a CSG cover box (the Foundry test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l5_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once. Proof-only overlays are in `proof/task_665_*`.
+
 ## The assembled level (`level_5.tscn`, `level_5.gd`, #603)
 
 Order: C5A Breach Intake (origin) -> A1 Furnace Foundry at `(0, -22, -258.4)` (its entry alcove floor meets the Intake's overlook deck at `y -16`) -> C5B Spine Catwalk at `(-15, -22, -289.8)` (its landing starts where the Foundry's exit stub ends) -> `l5_boss_heart.tscn` at `(-15, -14.5, -564.8)` (its entry stub meets the Catwalk's top deck, `y 14` local). Pieces are instanced whole; `Level5.STRIP` removes what only makes sense stand-alone (extra Player/HUD/spawns/environments, the Intake's side walls + rail + catch floor, the Foundry's alcove back wall and exit-stub end cap, the Catwalk's back/far walls). Patch nodes close the joints again: `IntakeWalls` (side walls shortened to the alcove, end wall with the alcove opening), `CatwalkPatch/BackWall` (behind the landing, opening for the stub), `CatwalkPatch/DeckEnd` (far wall with a 2.4 x 2.8 doorway into the boss hall tunnel). `_open_boss_tunnel()` cuts the boss stub's 0.6 m outer cap at runtime (the boss scene file is not edited).

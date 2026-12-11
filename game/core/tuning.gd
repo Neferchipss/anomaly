@@ -7,6 +7,8 @@ extends Resource
 @export_range(1.0, 1000.0, 1.0) var player_max_health: float = 100.0
 @export_range(0.5, 50.0, 0.1) var player_run_speed: float = 10.5
 @export_range(0.1, 20.0, 0.05) var player_jump_height_m: float = 1.6
+@export_range(0.0, 0.5, 0.01) var coyote_time_s: float = 0.10
+@export_range(0.0, 0.5, 0.01) var jump_buffer_s: float = 0.12
 @export_range(0.0, 1.0, 0.05) var player_air_control: float = 0.7
 @export_range(0.5, 4.0, 0.05) var player_eye_height_m: float = 1.7
 @export_range(1.0, 100.0, 0.5) var player_gravity_mps2: float = 28.0
@@ -137,6 +139,11 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
 ## A put-away mode's magazine refills from its reserve after this long.
 @export_range(0.0, 30.0, 0.1) var stowed_reload_s: float = 2.0
+## Empty-gun feedback (#739): a dry gun with no reserve swaps to a mode with ammo after this long.
+@export_range(0.0, 2.0, 0.05) var empty_swap_delay_s: float = 0.25
+## The ammo count pulses at or below this share of the magazine, at `low_ammo_pulse_hz`.
+@export_range(0.0, 1.0, 0.05) var low_ammo_fraction: float = 0.25
+@export_range(0.5, 10.0, 0.5) var low_ammo_pulse_hz: float = 3.0
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## Real seconds the game almost freezes on a weakpoint hit (0 turns it off).
 @export_range(0.0, 0.5, 0.005) var weakpoint_hitstop_s: float = 0.04
@@ -509,7 +516,9 @@ var aim_assist_slowdown: float:
 ## Minimum impulse multiplier at the outer edge of an explosion's radius.
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
-@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
+@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.6
+## Seconds a dead enemy holds its hit pose (visual unchanged) before the squash starts; part of the cleanup delay.
+@export_range(0.0, 2.0, 0.05) var enemy_death_hold_s: float = 0.15
 ## Metres below its spawn height at which an enemy counts as fallen out of the world and is put back at its chute.
 @export_range(5.0, 200.0, 1.0) var enemy_fall_limit_m: float = 30.0
 ## Seconds an enemy may make no progress (moved < 1 m, target > 6 m away) before it is put back at its chute.
@@ -596,8 +605,12 @@ var aim_assist_slowdown: float:
 ## Parryable only from inside this front arc (full width).
 @export var parry_arc_deg: float = 150.0
 ## Real seconds of freeze on a parry (0 turns it off).
-@export var parry_hitstop_s: float = 0.08
+@export var parry_hitstop_s: float = 0.15
 @export var parry_hitstop_time_scale: float = 0.05
+## Parry screen-edge flash (#746); the Options reduce_flashing setting also turns it off.
+@export var parry_flash_enabled: bool = true
+## Camera trauma a parry requests.
+@export var parry_trauma: float = 0.3
 @export var parry_reflect_speed_mult: float = 2.0
 ## Before the weakpoint multiplier; x2.5 kills a 150 HP Kite.
 @export var parry_reflect_damage: float = 60.0
@@ -1168,6 +1181,17 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
 ## Domino: stagger time (s) given to those fodder.
 @export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
+
+## Skill tree, Skyline movement nodes (#531, D-005 proposal A §3).
+## Hang Time: seconds a weakpoint hit in the air holds your fall (once per jump or grapple).
+@export_range(0.05, 2.0, 0.05) var skill_hang_time_s: float = 0.25
+## Quick Winch: seconds the same grapple point stays locked instead of `grapple_same_point_cooldown_s`.
+@export_range(0.0, 10.0, 0.1) var skill_quick_winch_relock_s: float = 0.8
+## Wind Loader: stowed reload time (s) while flying off a grapple or blast.
+@export_range(0.1, 10.0, 0.1) var skill_wind_loader_reload_s: float = 0.8
+## Return Charge and the parry satchel drop share this limit (s) between satchel refunds.
+@export_range(1.0, 120.0, 1.0) var skill_return_charge_limit_s: float = 15.0
+
 ## Skill tree, Skyline forks (#532, D-005 proposal A §3).
 ## Comet: radius (m) around a grapple/blast landing in which fodder are knocked down.
 @export_range(0.5, 12.0, 0.1) var skill_comet_radius_m: float = 4.0

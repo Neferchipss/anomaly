@@ -34,7 +34,8 @@ const MAX_TAKES := 8
 ## Largest pitch swing the player may hear (task #843: +-3%).
 const MAX_PITCH_JITTER: float = 0.03
 const RELOAD_VOLUME_DB: float = -3.0
-const DRY_VOLUME_DB: float = -5.0
+const DRY_VOLUME_DB: float = -8.0
+const MAG_IN_VOLUME_DB: float = -6.0
 
 const MAX_AUTO_TRIM_DB: float = 4.5
 
@@ -53,6 +54,9 @@ var _reload_player: AudioStreamPlayer = null
 var _dry_player: AudioStreamPlayer = null
 var _reload_play_count: int = 0
 var _dry_play_count: int = 0
+## The last #739 cue heard: `dry_click`, `mag_out` or `mag_in`.
+var _last_cue: StringName = &""
+var _mag_in_stream: AudioStreamWAV = null
 var _shot_pool: Array[AudioStreamPlayer] = []
 var _voice_start_s: PackedFloat64Array = PackedFloat64Array()
 var _voice_end_s: PackedFloat64Array = PackedFloat64Array()
@@ -85,6 +89,7 @@ func _ready() -> void:
 	_build_voice_pool()
 	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
+	Events.reload_finished.connect(_on_reload_finished)
 	# Placed under the gun (`multi_f.tscn`) it also hears reloads and dry clicks; reload and
 	# dry fire have no `Events` signal, so they come straight from the parent.
 	var gun: Node = get_parent()
@@ -98,6 +103,8 @@ func _exit_tree() -> void:
 		Events.weapon_fired.disconnect(_on_weapon_fired)
 	if Events.weapon_mode_changed.is_connected(_on_weapon_mode_changed):
 		Events.weapon_mode_changed.disconnect(_on_weapon_mode_changed)
+	if Events.reload_finished.is_connected(_on_reload_finished):
+		Events.reload_finished.disconnect(_on_reload_finished)
 	var gun: Node = get_parent()
 	if gun != null and gun.has_signal(&"reload_started"):
 		if gun.is_connected(&"reload_started", _on_reload_started):
@@ -128,6 +135,10 @@ func get_missing_cues() -> Array[StringName]:
 
 func get_reload_play_count() -> int:
 	return _reload_play_count
+
+
+func get_last_cue() -> StringName:
+	return _last_cue
 
 
 func get_dry_play_count() -> int:
@@ -407,6 +418,41 @@ func _on_reload_started(mode: StringName) -> void:
 		return
 	_play_one_shot(_reload_player, stream, RELOAD_VOLUME_DB, KEY_DRY)
 	_reload_play_count += 1
+	_last_cue = &"mag_out"
+
+
+## The magazine is in (`Events.reload_finished`): a short synthesised clack.
+func _on_reload_finished(_mode: StringName) -> void:
+	if _reload_player == null:
+		return
+	if _mag_in_stream == null:
+		_mag_in_stream = _synth_mag_in()
+	_play_one_shot(_reload_player, _mag_in_stream, MAG_IN_VOLUME_DB, KEY_DRY)
+	_last_cue = &"mag_in"
+
+
+## Two quick damped thumps (magazine seating, then the catch), same noise-burst recipe as the other cues.
+static func _synth_mag_in() -> AudioStreamWAV:
+	var rate: int = 44100
+	var count: int = int(rate * 0.16)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 739
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for i: int in count:
+		var t: float = float(i) / float(rate)
+		var sample: float = 0.0
+		for onset: float in [0.0, 0.07]:
+			var local: float = t - onset
+			if local >= 0.0:
+				var env: float = exp(-local * 70.0)
+				sample += env * (sin(TAU * 180.0 * local) * 0.6 + rng.randf_range(-1.0, 1.0) * 0.4)
+		data.encode_s16(i * 2, int(clampf(sample * 0.7, -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.data = data
+	return wav
 
 
 ## The trigger was pulled on an empty magazine (`MultiF.dry_fired`).
@@ -416,6 +462,7 @@ func _on_dry_fired(_mode: StringName) -> void:
 		return
 	_play_one_shot(_dry_player, stream, DRY_VOLUME_DB, KEY_DRY)
 	_dry_play_count += 1
+	_last_cue = &"dry_click"
 
 
 func _play_one_shot(player: AudioStreamPlayer, stream: AudioStream, volume_db: float, pitch_key: StringName) -> void:

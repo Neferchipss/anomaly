@@ -94,11 +94,12 @@ _MACHINE_ENV = {
 
 
 def machine(key):
-    """A machine path: env var first, then the JSON file named by RIG_MACHINE, then a plain default."""
+    """A machine path: env var first, then the JSON file named by RIG_MACHINE (default ~/rig-machine.json), then a plain default."""
     env = _MACHINE_ENV.get(key)
     if env and os.environ.get(env):
         return os.environ[env]
-    mf = os.environ.get('RIG_MACHINE')
+    # RIG_MACHINE, else ~/rig-machine.json (workers started before RIG_MACHINE was set still find it)
+    mf = os.environ.get('RIG_MACHINE') or os.path.join(os.path.expanduser('~'), 'rig-machine.json')
     if mf and os.path.exists(mf):
         m = json.load(open(mf))
         if m.get(key):

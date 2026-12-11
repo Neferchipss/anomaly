@@ -1,10 +1,10 @@
 extends RefCounted
-## #900: every SAM 3D prop scene is inside its triangle and texture budget, VRAM compressed,
+## #900/#927: every SAM 3D prop scene is inside its triangle and texture budget, VRAM compressed,
 ## has the collision it needs (box or cylinder, never trimesh) and is world sized.
 
 const DIR := "res://art/props/sam3d/"
-const SMALL := ["padlock", "jerry_can", "toolbox", "field_radio", "oil_lantern"]
-const NO_COLLISION := ["oil_lantern", "toolbox", "field_radio"]
+const SMALL := ["padlock", "jerry_can", "toolbox", "field_radio", "oil_lantern", "car_battery"]
+const NO_COLLISION := ["oil_lantern", "toolbox", "field_radio", "car_battery"]
 ## name: [measured axis ("height" or "longest"), target metres] — same table as the folder's README.
 const SIZES := {
 	"padlock": ["height", 0.7],
@@ -21,6 +21,19 @@ const SIZES := {
 	"ammo_crate": ["longest", 1.0],
 	"wheelbarrow": ["longest", 1.4],
 	"oil_lantern": ["height", 0.35],
+	# batch 2 (#927)
+	"hatch": ["longest", 1.0],
+	"grapple_anchor": ["height", 0.8],
+	"sealed_vent": ["longest", 0.9],
+	"searchlight": ["height", 1.1],
+	"road_barrier": ["longest", 1.8],
+	"water_tank": ["longest", 1.8],
+	"barrel": ["height", 0.9],
+	"fuel_pump": ["height", 1.5],
+	"generator": ["longest", 1.0],
+	"crate_stack": ["longest", 1.2],
+	"tarp_bundle": ["longest", 1.0],
+	"car_battery": ["longest", 0.35],
 }
 
 var _failed: Array[String] = []
