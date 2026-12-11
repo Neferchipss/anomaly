@@ -89,14 +89,16 @@ func _soak(scene_path: String, boss_hall: bool) -> void:
 			parry_down = true
 		if boss_hall and stage != null and t >= next_wave_s:
 			next_wave_s += WAVE_EVERY_S
-			# Keep the live fodder steady: a bot that falls behind is load, not a leak.
+			# Keep the live fodder steady: a bot that falls behind (slow CI) is load, not a leak.
+			# start_phase() sends its own fodder too, so both are gated by the same live count.
 			var live: Node = stage.get("_enemies") as Node
-			if live == null or live.get_child_count() < MAX_LIVE_FODDER:
+			var live_n: int = live.get_child_count() if live != null else 0
+			if live_n < MAX_LIVE_FODDER:
 				stage.call("spawn_wave", 4)
-			var cycle: int = int(t / WAVE_EVERY_S) % 3
-			stage.call("start_phase", 1 + cycle)
-			if cycle == 2:
-				stage.call("drop_refill")
+				var cycle: int = int(t / WAVE_EVERY_S) % 3
+				stage.call("start_phase", 1 + cycle)
+				if cycle == 2:
+					stage.call("drop_refill")
 		if t >= next_sample:
 			next_sample += SAMPLE_EVERY_S
 			samples[int(round(t))] = _sample(tree, label, t)
