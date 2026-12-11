@@ -1,10 +1,11 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/l3_c3a_shanty_overpass.gd" id="script"]
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="pickup"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
 [ext_resource type="Script" path="res://levels/level3/l3_stack_batch.gd" id="22_batch"]
+[ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
 
 [sub_resource type="StandardMaterial3D" id="m_canvas"]
 albedo_color = Color(0.62, 0.55, 0.42, 1)
@@ -2263,3 +2264,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -420)
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+
+[node name="InkMerge" type="Node3D" parent="."]
+script = ExtResource("30_inkmerge")

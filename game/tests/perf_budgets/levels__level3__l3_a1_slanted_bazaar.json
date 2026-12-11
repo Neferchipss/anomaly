@@ -1,1 +1,9 @@
-{"table": "KNOWN_OVER", "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn", "counters": {"draw_items": 2090, "csg_nodes": 64, "hull_passes": 870, "dir_splits": 4, "dir_distance": 110}}
+{
+ "table": "KNOWN_OVER",
+ "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
+ "counters": {
+  "csg_nodes": 64,
+  "dir_splits": 4,
+  "dir_distance": 110
+ }
+}

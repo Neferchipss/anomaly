@@ -75,7 +75,6 @@ const ENEMY_BUDGET := {"tris": 8000, "draw_items": 16, "omni_spot": 1}
 ## arena+biggest-wave scenes over the design's arena budget (same 10% growth rule). Remove entries as they are fixed.
 const BUDGET_DIR := "res://tests/perf_budgets"
 const BUDGET_TABLES: Array[String] = ["KNOWN_OVER", "ENEMY_KNOWN_OVER", "ARENA_WAVE_KNOWN_OVER"]
-
 ## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
 const KNOWN_LOSSLESS: Array[String] = [
 	"res://art/enemies/herald/herald_herald_albedo.png",

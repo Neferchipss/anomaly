@@ -1,1 +1,11 @@
-{"table": "KNOWN_OVER", "scene": "res://levels/level3/l3_c3b_blast_breach.tscn", "counters": {"draw_items": 5318, "tris": 196012, "csg_nodes": 63, "hull_passes": 2525, "dir_splits": 4, "dir_distance": 220}}
+{
+ "table": "KNOWN_OVER",
+ "scene": "res://levels/level3/l3_c3b_blast_breach.tscn",
+ "counters": {
+  "draw_items": 2931,
+  "tris": 196012,
+  "csg_nodes": 63,
+  "dir_splits": 4,
+  "dir_distance": 220
+ }
+}
