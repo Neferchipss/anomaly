@@ -632,7 +632,12 @@ func _tick_death_cleanup(delta: float) -> void:
 		return
 	_death_cleanup_left = maxf(_death_cleanup_left - delta, 0.0)
 	if _visual_root != null and _death_cleanup_total > 0.0:
-		var t: float = clampf(_death_cleanup_left / _death_cleanup_total, 0.0, 1.0)
+		var hold_s: float = minf(maxf(Tune.data.enemy_death_hold_s, 0.0), _death_cleanup_total)
+		var squash_total: float = _death_cleanup_total - hold_s
+		var elapsed: float = _death_cleanup_total - _death_cleanup_left
+		var t: float = 1.0
+		if squash_total > 0.0 and elapsed > hold_s:
+			t = clampf(1.0 - (elapsed - hold_s) / squash_total, 0.0, 1.0)
 		_visual_root.scale = _visual_rest_scale * Vector3(1.0, maxf(t, 0.08), 1.0)
 	if _death_cleanup_left <= 0.0:
 		_death_cleanup_left = -1.0
