@@ -1,7 +1,8 @@
 [gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="1_arena"]
-[ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="2_door"]
+[ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="2_door"]
+[ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="chute_scene"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a1_wave_1.tres" id="3_wave1"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a1_wave_2.tres" id="4_wave2"]
 [ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="5_health_small"]
@@ -1520,6 +1521,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 9.2)
 
 [node name="EntranceDoor" parent="Arena/Doors" instance=ExtResource("2_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 13.5)
+start_locked = false
 
 [node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("2_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.8)
@@ -1527,23 +1529,23 @@ start_locked = true
 
 [node name="SpawnPoints" type="Node3D" parent="Arena"]
 
-[node name="jackal_claw_archway_west" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.6, 0.05, -13.2)
+[node name="jackal_claw_archway_west" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.6, 0.05, -12.6)
 
-[node name="jackal_claw_archway_east" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.6, 0.05, -13.2)
+[node name="jackal_claw_archway_east" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.6, 0.05, -12.6)
 
-[node name="jackal_claw_sluice_west_north" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.2, 0.05, -0.9)
+[node name="jackal_claw_sluice_west_north" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.0, 0.05, -1.5)
 
-[node name="jackal_claw_sluice_west_south" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.2, 0.05, 0.9)
+[node name="jackal_claw_sluice_west_south" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.0, 0.05, 1.5)
 
-[node name="jackal_claw_sluice_east_north" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.2, 0.05, -0.9)
+[node name="jackal_claw_sluice_east_north" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.0, 0.05, -1.5)
 
-[node name="jackal_claw_sluice_east_south" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.2, 0.05, 0.9)
+[node name="jackal_claw_sluice_east_south" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.0, 0.05, 1.5)
 
 [node name="Enemies" type="Node3D" parent="Arena"]
 
