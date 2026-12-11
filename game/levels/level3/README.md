@@ -87,7 +87,7 @@ Enter from the +3.5 m alcove, drop (one-way) into the throat, lockdown trigger f
 ### Wave pressure
 1. **Wave 1:** 6 Claws, three per alley (back-wall chute + side chute in each of the west and east alleys): a pincer from both sides of the street.
 2. **Wave 2:** 3 Pouncers from rooftop chutes (hidden behind stall screens) + 4 Claws from the alleys: you are hit from above while the gutter fills.
-3. **Wave 3:** 2 Pouncers + 7 Claws: the dense alley rush the Volley Gun is for.
+3. **Wave 3:** 2 Pouncers + 7 Claws + 1 Kite (`KiteOrbit1`, `../KiteOrbit1` in the wave file; #751): the dense alley rush the Volley Gun is for, with an air threat overhead.
 
 Spawn chutes (`SpawnChute`) are all out of view from the entry (tested by raycast).
 
