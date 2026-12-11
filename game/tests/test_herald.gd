@@ -241,6 +241,100 @@ func test_recables_two_seconds_after_an_ally_dies_and_burst_snaps() -> void:
 	_cleanup(root)
 
 
+func test_blast_waits_for_a_free_melee_token() -> void:
+	var root := _make_arena_root()
+	var target := _add_target(root, Vector3(0.0, 0.0, 3.0))
+	var pool := AttackTokenPool.get_for_tree(Engine.get_main_loop() as SceneTree)
+	pool.clear_all()
+	var fillers: Array[Node3D] = []
+	for i: int in Tune.data.enemy_attack_tokens_melee:
+		var f := Node3D.new()
+		root.add_child(f)
+		fillers.append(f)
+		if not pool.request_token(f, AttackTokenPool.AttackKind.MELEE):
+			fail("setup: filler %d got no token" % i)
+	var herald: Node3D = _add_herald(root, true)
+	herald.call(&"set_target", target)
+	await _frames(2)
+	await _real_seconds(0.4)
+	if int(herald.call(&"get_blast_tells_started")) != 0 or bool(herald.call(&"is_blast_telling")):
+		fail("a Herald under 4 m must not start a blast tell while the melee pool is full")
+	if herald.call(&"start_blast_now"):
+		fail("start_blast_now must be refused while the melee pool is full")
+	pool.release_token(fillers[0])
+	target.position = herald.position + Vector3(0.0, 0.0, 3.0) # it backed off while refused
+	await _real_seconds(0.3)
+	if int(herald.call(&"get_blast_tells_started")) != 1:
+		fail("the blast tell should start once a token is free")
+	if not bool(herald.call(&"has_attack_token", AttackTokenPool.AttackKind.MELEE)):
+		fail("the Herald should hold a melee token during its tell")
+	await _real_seconds(0.8)
+	target.position = herald.position + Vector3(0.0, 0.0, 12.0) # no second blast
+	await _real_seconds(1.5)
+	if int(herald.call(&"get_blasts_fired")) < 1:
+		fail("the blast should have fired")
+	if bool(herald.call(&"has_attack_token")):
+		fail("the melee token must be released after recovery")
+	pool.clear_all()
+	_cleanup(root)
+
+
+func test_blast_never_starts_off_screen() -> void:
+	var root := _make_arena_root()
+	var target := _add_target(root, Vector3(0.0, 0.0, 3.0))
+	var cam := Camera3D.new()
+	cam.name = "Camera"
+	cam.rotation.y = PI # looking +z... away from the Herald at the origin
+	target.add_child(cam)
+	cam.make_current()
+	var herald: Node3D = _add_herald(root, true)
+	herald.call(&"set_target", target)
+	await _frames(2)
+	AttackTokenPool.get_for_tree(Engine.get_main_loop() as SceneTree).clear_all()
+	var facing_away: bool = cam.is_position_behind(herald.global_position + Vector3(0, 1, 0))
+	if not facing_away:
+		cam.rotation.y = 0.0
+		facing_away = cam.is_position_behind(herald.global_position + Vector3(0, 1, 0))
+	if not facing_away:
+		fail("setup: the Herald should be behind the camera")
+	await _real_seconds(0.5)
+	if int(herald.call(&"get_blast_tells_started")) != 0:
+		fail("a Herald outside the camera frustum must not start a blast tell")
+	_cleanup(root)
+
+
+func test_herald_stays_no_nearer_than_its_farthest_claw() -> void:
+	var root := _make_arena_root()
+	var target := _add_target(root, Vector3(0.0, 0.0, 20.0))
+	var herald: Node3D = _add_herald(root, true)
+	herald.position = Vector3(0.0, 0.0, 0.0)
+	herald.call(&"set_target", target)
+	var claws: Array[Node3D] = []
+	for i: int in 3:
+		claws.append(_add_claw(root, Vector3(-7.0 + float(i) * 5.0, 0.0, -1.0)))
+	await _frames(2)
+	herald.call(&"refresh_cables_now")
+	if int(herald.call(&"get_cable_count")) != 3:
+		fail("setup: expected 3 cables")
+	# The Claws start behind the Herald; the player walks in (2 m/s from z=20 to z=12) and the
+	# Herald must back off to the Claws' line instead of standing in front of them.
+	var clock: float = 0.0
+	var tree := Engine.get_main_loop() as SceneTree
+	var closest_gap: float = 0.0
+	while clock < 5.0:
+		await tree.physics_frame
+		var dt: float = (1.0 / float(Engine.physics_ticks_per_second)) * Engine.time_scale
+		clock += dt
+		target.position.z = maxf(12.0, 20.0 - 2.0 * clock)
+		var far_claw: float = 0.0
+		for c: Node3D in claws:
+			far_claw = maxf(far_claw, c.global_position.distance_to(target.global_position))
+		closest_gap = herald.global_position.distance_to(target.global_position) - far_claw
+	if closest_gap < -0.5:
+		fail("the Herald was %.2f m nearer the player than its farthest Claw after 5 s" % -closest_gap)
+	_cleanup(root)
+
+
 func _wait_for_cables(herald: Node, count: int, timeout_s: float) -> void:
 	var waited: float = 0.0
 	while waited < timeout_s and int(herald.call(&"get_cable_count")) != count:

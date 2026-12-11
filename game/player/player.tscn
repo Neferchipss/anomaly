@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://pickups/ammo_drops.gd" id="15_ammodrops"]
 [ext_resource type="Script" path="res://player/feats/feat_tracker.gd" id="16_feats"]
 [ext_resource type="PackedScene" path="res://audio/player/player_movement_audio.tscn" id="16_moveaudio"]
+[ext_resource type="PackedScene" path="res://vfx/impact_feel/camera_feel.tscn" id="17_camerafeel"]
 [ext_resource type="Script" path="res://player/skills/domino.gd" id="17_domino"]
 [ext_resource type="Script" path="res://player/skills/return_charge.gd" id="18_retcharge"]
 [ext_resource type="Script" path="res://player/skills/comet.gd" id="18_comet"]
@@ -40,6 +41,9 @@ shape = SubResource("capsule")
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 current = true
+
+[node name="CameraFeel" parent="Camera" instance=ExtResource("17_camerafeel")]
+shake_only = true
 
 [node name="MultiF" parent="Camera" instance=ExtResource("2_gun")]
 

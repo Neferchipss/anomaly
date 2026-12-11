@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://ui/ending/proof/ending_proof.tscn" id="1"]
+
+[node name="EndingProofUnfinished" instance=ExtResource("1")]
+unfinished = Array[StringName]([&"level_2", &"level_4"])
