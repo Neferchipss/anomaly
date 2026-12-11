@@ -146,6 +146,8 @@ func _build_rig() -> void:
 			return
 		parts[part_name] = part
 
+	EnemyLod.apply(model, "jackal_pouncer", FAR_LOD_TRIS)
+
 	_torso_pivot = parts["body"]
 	_head_pivot = parts["head"]
 	_left_arm_pivot = parts["arm_l"]

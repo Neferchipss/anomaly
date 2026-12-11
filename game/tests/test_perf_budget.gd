@@ -8,6 +8,7 @@ extends RefCounted
 ##   more than GROWTH_TOLERANCE (10%) above it (the game got heavier; the message prints the number to paste),
 ##   or if a scene within budget goes over it, or if an entry is stale (the counter is now within BUDGET, or the
 ##   scene is gone): then the entry must be deleted.
+## - Enemy scenes in FAR_LOD_SCENES count their triangles at the farthest mesh LOD (see that constant).
 ## - The same pattern covers enemy scenes (ENEMY_KNOWN_OVER), texture imports (KNOWN_LOSSLESS,
 ##   KNOWN_OVERSIZE), project / export settings (KNOWN_SETTING_GAPS) and runtime synthesis (KNOWN_SYNTH_CALLERS).
 ##
@@ -80,16 +81,26 @@ const KNOWN_OVER := {
 	"res://levels/level5/l5_c5b_spine_catwalk.tscn": {"csg_nodes": 57, "omni_spot": 9, "dir_splits": 4, "dir_distance": 120},
 }
 
+## Enemy scenes whose triangles are counted at their FARTHEST mesh LOD (#1323). A crowd of these draws
+## at the far LOD beyond about 12 m (`EnemyLod`: Godot mesh LODs with the same surfaces and ink hull), so
+## the far count is what a wave costs; the close-up count stays the approved look. Other enemies (boss,
+## Brute) are still counted at full detail.
+const FAR_LOD_SCENES: Array[String] = [
+	"res://enemies/jackal_claw/jackal_claw.tscn",
+	"res://enemies/jackal_pouncer/jackal_pouncer.tscn",
+	"res://enemies/scrap_kite/scrap_kite.tscn",
+	"res://enemies/herald/herald.tscn",
+]
+
 const ENEMY_KNOWN_OVER := {
 	"res://enemies/boss/boss_cable.tscn": {"draw_items": 50},
 	"res://enemies/boss/boss_core.tscn": {"tris": 16516, "draw_items": 22},
 	"res://enemies/boss/boss_debug.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
 	"res://enemies/boss/boss_heart.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
 	"res://enemies/brute/brute.tscn": {"draw_items": 62, "omni_spot": 3},
-	"res://enemies/herald/herald.tscn": {"tris": 8174},
-	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026, "draw_items": 18, "omni_spot": 2},
-	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"tris": 11164, "draw_items": 17},
-	"res://enemies/scrap_kite/scrap_kite.tscn": {"tris": 13694, "draw_items": 27},
+	"res://enemies/jackal_claw/jackal_claw.tscn": {"draw_items": 18, "omni_spot": 2},
+	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"draw_items": 17},
+	"res://enemies/scrap_kite/scrap_kite.tscn": {"draw_items": 27},
 }
 
 ## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
@@ -272,12 +283,18 @@ func _measure_scene(tree: SceneTree, path: String) -> Dictionary:
 
 
 ## Counts what the node's subtree would cost to render. Public so other tests can reuse it.
-static func measure_tree(root: Node) -> Dictionary:
+static func measure_tree(root: Node, far_lod: bool = false) -> Dictionary:
 	var m := {}
 	for c: String in COUNTERS:
 		m[c] = 0
+	_far_lod = far_lod
 	_walk(root, m)
+	_far_lod = false
 	return m
+
+
+## Set by measure_tree(root, true): meshes count the triangles of their farthest LOD (enemy scenes only).
+static var _far_lod: bool = false
 
 
 static func _walk(node: Node, m: Dictionary) -> void:
@@ -322,7 +339,7 @@ static func _count_mesh(inst: GeometryInstance3D, mesh: Mesh, _unused: int, m: D
 	if multi:
 		mult = maxi(1, (inst as MultiMeshInstance3D).multimesh.visible_instance_count if (inst as MultiMeshInstance3D).multimesh.visible_instance_count >= 0 else (inst as MultiMeshInstance3D).multimesh.instance_count)
 	var surfaces: int = mesh.get_surface_count()
-	var tris: int = mesh.get_faces().size() / 3
+	var tris: int = EnemyLod.far_tris(mesh) if _far_lod else mesh.get_faces().size() / 3
 	var passes: int = 0
 	for s: int in surfaces:
 		var mat: Material = null
@@ -406,11 +423,11 @@ func test_enemy_scenes_within_budget() -> void:
 		if second_ms > 16.0:
 			print("WARNING: %s second instantiation took %.1f ms (first %.1f ms; budget 16 ms; timing only warns)" % [path, second_ms, first_ms])
 		tree.root.add_child(inst)
-		var m: Dictionary = measure_tree(inst)
+		var m: Dictionary = measure_tree(inst, path in FAR_LOD_SCENES)
 		await tree.process_frame
 		if is_instance_valid(inst):
 			# a scene that frees itself (projectiles) is measured as built; others again after one frame
-			m = measure_tree(inst)
+			m = measure_tree(inst, path in FAR_LOD_SCENES)
 			tree.root.remove_child(inst)
 			inst.free()
 		await tree.process_frame

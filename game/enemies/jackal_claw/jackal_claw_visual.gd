@@ -12,6 +12,8 @@ extends Node3D
 
 const GLB_LOADER := preload("res://art/weapons/glb_loader.gd")
 const GLB_PATH := "res://art/enemies/jackal_claw/jackal_claw.glb"
+## Farthest-LOD triangle ceiling for the model (#1323, `EnemyLod`).
+const FAR_LOD_TRIS := 8000
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
 const MASK_MATERIAL_NAME := "jackal_mask"
 const OUTLINE_GROW_M := 0.012
@@ -297,6 +299,8 @@ func _build_rig() -> void:
 			_rig_root = null
 			return
 		parts.append(part)
+
+	EnemyLod.apply(model, "jackal_claw", FAR_LOD_TRIS)
 
 	_torso_pivot = parts[0]
 	_head_pivot = parts[1]
