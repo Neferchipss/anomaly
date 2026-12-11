@@ -63,6 +63,9 @@ signal rage_activated()
 signal rage_ended()
 @warning_ignore("unused_signal")
 signal rage_burst(position: Vector3, radius: float)
+## The Rage shot was consumed by a fired shot (not emitted when Rage ends unused).
+@warning_ignore("unused_signal")
+signal rage_shot_fired()
 
 ## M2 ability & pickup signals (declared upfront per contract `event-bus`, #96).
 @warning_ignore("unused_signal")

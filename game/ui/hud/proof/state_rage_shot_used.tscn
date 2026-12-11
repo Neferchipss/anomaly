@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/proof/hud_state_emitter.gd" id="1"]
+
+[node name="StateRageShotUsed" type="Node3D"]
+script = ExtResource("1")
+mode = &"rifle"
+in_mag = 28
+reserve = 160
+health = 75.0
+max_health = 100.0
+rage = 72.0
+activate_rage = true
+fire_rage_shot = true

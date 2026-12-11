@@ -429,6 +429,7 @@ func _shoot() -> void:
 	var is_rage_shot: bool = _rage_shot_ready
 	_rage_shot_ready = false
 	if is_rage_shot:
+		Events.rage_shot_fired.emit()
 		_rage_scale = 1.0
 		if _bonus_loaded:
 			_rage_scale = Tune.data.skill_second_round_damage / Tune.data.rage_shot_damage

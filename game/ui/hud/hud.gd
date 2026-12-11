@@ -38,6 +38,7 @@ var _status_label: Label
 @onready var _screen_edge_fx: ScreenEdgeFxScript = %ScreenEdgeFx
 @onready var _health_panel: HealthPanelScript = %HealthPanel
 @onready var _rage_bar: RageBarScript = %RageBar
+@onready var _rage_icons: RageUnusedIcons = %RageUnusedIcons
 @onready var _satchel_counter: SatchelCounterScript = %SatchelCounter
 @onready var _grapple_prompt: GrapplePromptScript = %GrapplePrompt
 @onready var _input_device: InputDeviceScript = %InputDevice
@@ -202,5 +203,6 @@ func _on_grapple_target_changed(point: Node3D) -> void:
 func _on_device_changed(gamepad: bool) -> void:
 	_grapple_prompt.set_gamepad(gamepad)
 	_rage_bar.set_gamepad(gamepad)
+	_rage_icons.set_gamepad(gamepad)
 	_tool_get_card.set_gamepad(gamepad)
 	_refresh()

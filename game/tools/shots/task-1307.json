@@ -1,0 +1,22 @@
+{
+  "scene": "res://ui/hud/proof/hud_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "shots": [
+    {
+      "name": "task-1307-both-lit",
+      "position": [0, 2.2, 12],
+      "look_at": [0, 1.5, 0],
+      "spawn_scene": "res://ui/hud/proof/state_rage_active.tscn",
+      "settle_frames": 10
+    },
+    {
+      "name": "task-1307-shot-used",
+      "position": [0, 2.2, 12],
+      "look_at": [0, 1.5, 0],
+      "spawn_scene": "res://ui/hud/proof/state_rage_shot_used.tscn",
+      "settle_frames": 10
+    }
+  ]
+}
