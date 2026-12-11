@@ -12,6 +12,12 @@ func _post_import(scene: Node) -> Object:
 
 
 func _strip(node: Node) -> void:
+	# At post-import time the scene holds ImporterMeshInstance3D nodes (ImporterMesh), not MeshInstance3D.
+	if node is ImporterMeshInstance3D:
+		var imesh: ImporterMesh = (node as ImporterMeshInstance3D).mesh
+		if imesh != null:
+			for i: int in imesh.get_surface_count():
+				_clean(imesh.get_surface_material(i))
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		var mesh: Mesh = mi.mesh
