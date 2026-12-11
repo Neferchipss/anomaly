@@ -299,4 +299,4 @@ Where these differ from text above, these win. Bias: the smallest build that shi
 
 **Level 1 Remnants:** approved as in #1076: ration tag, boot, wedding wire, work card, radio battery.
 
-**Cut (to ship sooner):** the boss's Phase 2 petal saws; the Dump (Level 3 side room); the Level 5 "Overclock" breaker-box vault; siphon cables in Levels 2 and 4 (they stay only where built). **Level 4 Arena 2** keeps 6 grapple hooks (trim the 2 extras).
+**Cut (to ship sooner):** the boss's Phase 2 petal saws; the Level 5 "Overclock" breaker-box vault; siphon cables in Levels 2 and 4 (they stay only where built). **Level 4 Arena 2** keeps 6 grapple hooks (trim the 2 extras). **The Dump** (Level 3) stays: it was already built (#1126).
