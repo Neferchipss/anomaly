@@ -47,7 +47,6 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 |---|---|
 | HUD scene and one scene per HUD element | `game/ui/hud/` |
 | Menus (main menu, pause, death/restart) | `game/ui/menu/` |
-| Theme, fonts, icons | `game/ui/theme/` |
 
 ## Rules
 - **References first** (NEFER's quality standard): before building, check `kb/references/` or research games that do this really well, write the breakdown, match its quality in our style, compare side by side (`kb/guides/references.md`). The PR's References section is checked.
