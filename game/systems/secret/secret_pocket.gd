@@ -12,6 +12,13 @@ extends Node3D
 signal opened()
 
 const GrapplePointScene := preload("res://levels/props/grapple_point.tscn")
+const HatchScene := preload("res://art/props/sam3d/hatch.tscn")
+const SealedVentScene := preload("res://art/props/sam3d/sealed_vent.tscn")
+## Model extents (m) the scenes are fitted from: the hatch is 1 x 1 x 0.7, the vent 0.9 x 0.75 x 0.86.
+## The hatch's hinges are on its -X side (its left as you face it); the door slides up, so the
+## `Hinge` marker only records where a swing door would pivot.
+const HATCH_SIZE := Vector3(1.0, 1.0, 0.7)
+const VENT_SIZE := Vector3(0.9, 0.75, 0.86)
 const IRON := Color(0.17, 0.16, 0.18)
 ## Muted rust brown, kept well away from the reserved weakpoint amber.
 const OCHRE := Color(0.4, 0.31, 0.25)
@@ -149,8 +156,11 @@ func _build() -> void:
 	_door.name = "Door"
 	add_child(_door)
 	var door_size := Vector3(s.x, s.y, WALL_T)
-	_box(_door, door_size, Vector3(0, s.y / 2.0, WALL_T / 2.0), OCHRE, false)
-	_box(_door, Vector3(0.3, 0.3, 0.05), Vector3(-s.x / 2.0 + 0.3, s.y - 0.3, WALL_T + 0.02), BONE, false)
+	_door.add_child(_fit_model(HatchScene, HATCH_SIZE, door_size, Vector3(0, s.y / 2.0, WALL_T / 2.0), "Hatch"))
+	var hinge := Marker3D.new()
+	hinge.name = "Hinge"
+	hinge.position = Vector3(-s.x / 2.0, s.y / 2.0, WALL_T)
+	_door.add_child(hinge)
 	_door_shape = CollisionShape3D.new()
 	var ds := BoxShape3D.new()
 	ds.size = door_size
@@ -173,14 +183,24 @@ func _build() -> void:
 	add_child(light)
 
 
-## The sealed vent plate: a riveted iron plate with ochre slats, bolted shut.
+## The sealed vent plate: the SAM 3D vent cover, squashed flat into the door.
 func _build_vent() -> Node3D:
 	var plate := Node3D.new()
 	plate.name = "VentPlate"
 	plate.position = Vector3(0, 1.3, WALL_T + 0.06)
-	_box(plate, Vector3(1.1, 0.8, 0.1), Vector3.ZERO, IRON, false)
-	for i: int in 4:
-		_box(plate, Vector3(0.9, 0.06, 0.04), Vector3(0, -0.27 + i * 0.18, 0.06), OCHRE, false)
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		_box(plate, Vector3(0.08, 0.08, 0.06), Vector3(corner.x * 0.5, corner.y * 0.34, 0.07), BONE, false)
+	plate.add_child(_fit_model(SealedVentScene, VENT_SIZE, Vector3(1.1, 0.8, 0.12), Vector3.ZERO, "Model"))
 	return plate
+
+
+## `scene` stretched so its `model_size` box fills `fit`: the box's centre goes on `centre`, the
+## model's base-centre pivot ends at the bottom and its back face at the back. Collision off.
+func _fit_model(scene: PackedScene, model_size: Vector3, fit: Vector3, centre: Vector3, node_name: String) -> Node3D:
+	var model: Node3D = scene.instantiate()
+	model.name = node_name
+	var k: Vector3 = fit / model_size
+	model.scale = k
+	model.position = centre + Vector3(0.0, -fit.y / 2.0, 0.0)
+	if model is CollisionObject3D:
+		(model as CollisionObject3D).collision_layer = 0
+		(model as CollisionObject3D).collision_mask = 0
+	return model

@@ -1,0 +1,10 @@
+{
+  "scene": "res://levels/level3/level_3.tscn",
+  "output_dir": "res://proof_out",
+  "width": 960,
+  "height": 540,
+  "initial_settle_frames": 60,
+  "shots": [
+    { "name": "task-928-AFTER-vent", "position": [11.0, -3.6, -346.5], "look_at": [11.0, -4.5, -350.6], "fov": 55, "settle_frames": 20 }
+  ]
+}

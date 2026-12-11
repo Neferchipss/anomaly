@@ -55,8 +55,8 @@ var _accent_mat: StandardMaterial3D
 var _ring_mat: ShaderMaterial
 
 @onready var _core_mesh: MeshInstance3D = %CoreOrb
-@onready var _accent_band: MeshInstance3D = %AccentBand
-@onready var _accent_band_bottom: MeshInstance3D = %AccentBandBottom
+@onready var _accent_band: MeshInstance3D = get_node_or_null("%AccentBand")
+@onready var _accent_band_bottom: MeshInstance3D = get_node_or_null("%AccentBandBottom")
 @onready var _signifier_ring: MeshInstance3D = %SignifierRing
 @onready var _visual_root: Node3D = %VisualRoot
 
@@ -156,6 +156,9 @@ func _apply_visual_state() -> void:
 	if not _ready_done:
 		return
 
+	# the SAM 3D anchor is the body; the orb is a glow in the ring, lit only on lock-on
+	if _core_mesh != null:
+		_core_mesh.visible = _highlighted and enabled
 	if not enabled:
 		set_process(false)
 		if _core_mat != null:
