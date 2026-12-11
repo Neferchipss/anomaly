@@ -6,6 +6,6 @@
   "initial_settle_frames": 40,
   "default_settle_frames": 12,
   "shots": [
-    { "name": "task-1208-l1a1-large-health-perch", "position": [-6.5, 4.6, -3.5], "look_at": [-13.2, 3.4, -10.4], "fov": 62, "settle_frames": 12 }
+    { "name": "task-1208-l1a1-large-health-perch", "position": [-7.5, 4.0, -4.5], "look_at": [-13.2, 2.7, -10.4], "fov": 62, "settle_frames": 12 }
   ]
 }

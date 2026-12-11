@@ -579,16 +579,10 @@ use_collision = true
 size = Vector3(3.8, 1.5, 6.2)
 material = SubResource("terrace_mat")
 
-[node name="NWPerchStep" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 1.875, -8.4)
-use_collision = true
-size = Vector3(1.6, 0.75, 1.6)
-material = SubResource("terrace_mat")
-
 [node name="NWPerch" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 2.25, -10.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 1.875, -10.4)
 use_collision = true
-size = Vector3(1.6, 1.5, 2.4)
+size = Vector3(1.6, 0.75, 2.4)
 material = SubResource("terrace_mat")
 
 [node name="NWRampSouth" type="CSGBox3D" parent="Geometry/TierHalfRimTerraces"]
@@ -1510,7 +1504,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 1.5, 10)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0, -10.8)
 
 [node name="HealthLarge_NWPerch" parent="PickupSpots" instance=ExtResource("9_health_large")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 3, -10.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 2.25, -10.4)
 
 [node name="AmmoRifle_NERim" parent="PickupSpots" instance=ExtResource("6_ammo_rifle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 1.5, -10)
