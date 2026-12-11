@@ -24,6 +24,7 @@ const PAINT := {
 }
 
 @export var kit: String = ""
+@export var casts_shadow: bool = false
 @export var orange: bool = false
 @export_enum("none", "dragon_teeth", "sandbags", "floodlight", "emplacement") var kind: String = "none"
 @export var size: Vector3 = Vector3(1, 1, 1)
@@ -47,6 +48,7 @@ func _ready() -> void:
 				_build_floodlight()
 			"emplacement":
 				_build_emplacement()
+	_apply_shadows()
 
 
 # ---------------------------------------------------------------- kit pieces
@@ -191,3 +193,46 @@ func _build_emplacement() -> void:
 	_queue("steel", cm, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-82.0)), Vector3(0, 0.95, -0.9)))
 	_box("Shield", "steel", Vector3(1.1, 0.7, 0.08), Vector3(0, 0.95, -0.2))
 	_flush()
+
+
+## Shadow pass (#782). The sun's shadow map re-renders every caster once per split, so a kit piece
+## stays out of it unless it is a big shape: anything under SHADOW_MIN_M on every axis never casts,
+## nor do flat slabs and floor / ceiling / scatter / litter / laundry / decal / silt / rubble pieces.
+## Walls, pillars and buildings (SHADOW_BIG_M and up) keep casting so the big shapes still read.
+## `casts_shadow = true` puts the whole piece back in.
+const SHADOW_MIN_M := 1.0
+const SHADOW_BIG_M := 3.0
+const SHADOW_FLAT_M := 0.5
+const NO_SHADOW_WORDS: Array[String] = [
+	"floor", "ceiling", "scatter", "litter", "laundry", "decal", "silt", "rubble", "debris", "drift",
+]
+
+
+func _apply_shadows() -> void:
+	if casts_shadow:
+		return
+	var inv: Transform3D = global_transform.affine_inverse()
+	var scl: Vector3 = global_transform.basis.get_scale().abs()
+	for n: Node in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var box: AABB = (inv * mi.global_transform) * mi.mesh.get_aabb()
+		var dims: Vector3 = box.size * scl
+		var longest: float = maxf(dims.x, maxf(dims.y, dims.z))
+		var flat: bool = dims.y < SHADOW_FLAT_M and maxf(dims.x, dims.z) >= SHADOW_MIN_M
+		if longest < SHADOW_BIG_M or flat or _named_no_shadow(mi):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _named_no_shadow(mi: Node) -> bool:
+	var node: Node = mi
+	while node != null:
+		var lower: String = String(node.name).to_lower()
+		for w: String in NO_SHADOW_WORDS:
+			if w in lower:
+				return true
+		if node == self:
+			break
+		node = node.get_parent()
+	return false
