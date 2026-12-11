@@ -493,6 +493,20 @@ use_collision = true
 size = Vector3(5.4, 0.2, 15.4)
 material = SubResource("m_bunkerT")
 
+[node name="SatchelLedges" type="Node3D" parent="Geometry"]
+
+[node name="Ledge_NW" type="CSGBox3D" parent="Geometry/SatchelLedges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 3.1, -12.4)
+use_collision = true
+size = Vector3(6, 6.2, 3.2)
+material = SubResource("m_bunker")
+
+[node name="Ledge_NE" type="CSGBox3D" parent="Geometry/SatchelLedges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 3.1, -12.4)
+use_collision = true
+size = Vector3(6, 6.2, 3.2)
+material = SubResource("m_bunker")
+
 [node name="WatchBridge" type="Node3D" parent="Geometry"]
 
 [node name="BridgeDeck" type="CSGBox3D" parent="Geometry/WatchBridge"]
@@ -678,7 +692,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 6.1, -5.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 6, 1.5)
 
 [node name="HealthSmall_WestRim" parent="PickupSpots" instance=ExtResource("10_health_s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 0, -11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 6.2, -12.4)
 
 [node name="HealthSmall_EastRim" parent="PickupSpots" instance=ExtResource("10_health_s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 0, 11)
@@ -687,7 +701,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 0, 11)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 0, 10.5)
 
 [node name="AmmoRifle_EastRim" parent="PickupSpots" instance=ExtResource("12_ammo_r")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 0, -11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 6.2, -12.4)
 
 [node name="Satchel_SouthRim" parent="PickupSpots" instance=ExtResource("14_satchel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 11.6)
