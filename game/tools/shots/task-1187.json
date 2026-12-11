@@ -1,0 +1,14 @@
+{
+  "scene": "res://levels/level5/l5_exit_lamps_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-1187-foundry-before", "position": [-15.0, 3.4, 13.0], "look_at": [-15.0, 1.0, -18.0], "fov": 70, "settle_frames": 20},
+    {"name": "task-1187-catwalk-before", "position": [300.0, 18.5, -172.0], "look_at": [300.0, 15.0, -224.0], "fov": 70, "settle_frames": 20},
+    {"name": "task-1187-foundry-after", "position": [-15.0, 3.4, 13.0], "look_at": [-15.0, 1.0, -18.0], "fov": 70, "settle_frames": 260},
+    {"name": "task-1187-catwalk-after", "position": [300.0, 18.5, -172.0], "look_at": [300.0, 15.0, -224.0], "fov": 70, "settle_frames": 30}
+  ]
+}
