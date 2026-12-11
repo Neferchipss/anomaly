@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/proof/sam3d_lineup.gd" id="1_lineup"]
+
+[node name="Sam3dLineupBatch2" type="Node3D"]
+script = ExtResource("1_lineup")
+batch2 = true

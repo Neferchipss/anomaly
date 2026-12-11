@@ -22,6 +22,14 @@ signal weapon_mode_changed(mode: StringName)
 ## `reserve` of `-1` means infinite reserve ammo.
 @warning_ignore("unused_signal")
 signal ammo_changed(mode: StringName, in_mag: int, reserve: int)
+## A reload began; it ends with `reload_finished` after `seconds`, or `reload_cancelled` (mode switch, volley shot).
+## `mode` is a StringName like the other weapon signals.
+@warning_ignore("unused_signal")
+signal reload_started(mode: StringName, seconds: float)
+@warning_ignore("unused_signal")
+signal reload_finished(mode: StringName)
+@warning_ignore("unused_signal")
+signal reload_cancelled(mode: StringName)
 
 ## Emitted once per pellet; damage numbers merge per target.
 @warning_ignore("unused_signal")

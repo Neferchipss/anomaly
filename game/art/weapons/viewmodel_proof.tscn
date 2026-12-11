@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://art/weapons/glb_loader.gd" id="1_loader"]
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 1
+background_color = Color(0.45, 0.47, 0.5, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.8, 0.85, 1)
+ambient_light_energy = 0.6
+
+[node name="ViewmodelProof" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 5, 0)
+light_energy = 1.2
+
+[node name="Viewmodel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.102, -0.093, -0.132)
+
+[node name="Model" type="Node3D" parent="Viewmodel"]
+transform = Transform3D(0.349667, 0.000266, 0.015264, 0, 0.349947, -0.006108, -0.015267, 0.006102, 0.349614, 0, 0, 0)
+script = ExtResource("1_loader")
+glb_path = "res://art/weapons/multi_f.glb"

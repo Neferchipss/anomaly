@@ -1,0 +1,7 @@
+{
+  "scene": "res://ui/options/proof/options_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600, "height": 900,
+  "initial_settle_frames": 30,
+  "shots": [ { "name": "task-712-options", "position": [0, 2, 8], "look_at": [0, 1, 0], "settle_frames": 30 } ]
+}
