@@ -227,9 +227,9 @@ size = Vector3(41, 0.4, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingSouth" type="CSGBox3D" parent="Geometry/Rings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 16.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 16.25)
 use_collision = true
-size = Vector3(41, 0.4, 2.5)
+size = Vector3(41, 1.2, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingWest" type="CSGBox3D" parent="Geometry/Rings"]
@@ -449,7 +449,7 @@ size = Vector3(6, 10, 0.8)
 material = SubResource("m_exit_warm")
 
 [node name="AlcoveBase" type="CSGBox3D" parent="Geometry/Entry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 23.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 23.7)
 use_collision = true
 size = Vector3(6.8, 10, 13.4)
 material = SubResource("m_deck")
@@ -691,7 +691,7 @@ light_energy = 1.0
 omni_range = 30.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 27.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 27.5)
 
 [node name="KiteOrbit1" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.5, 0)
@@ -779,7 +779,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 24.5)
 [node name="Doors" type="Node3D" parent="Arena"]
 
 [node name="EntranceDoor" parent="Arena/Doors" instance=ExtResource("door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 21)
+open_offset = Vector3(0, 4.4, 0)
 
 [node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("shutter")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -18.2)
