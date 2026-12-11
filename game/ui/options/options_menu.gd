@@ -39,10 +39,17 @@ const ROWS: Dictionary = {
 		[&"damage_number_size", "DAMAGE NUMBER SIZE", "toggle"],
 		[&"story_captions", "STORY CAPTIONS", "toggle"],
 		[&"speedrun_timer_enabled", "SPEEDRUN TIMER", "toggle"],
+		[&"reduce_flashing", "REDUCE FLASHING", "toggle"],
 		[&"impact_feel", "CAMERA SHAKE AND HIT-STOP", "slider", 5.0],
 	],
 	"VIDEO": [
 		[&"fov", "FIELD OF VIEW", "slider", 1.0],
+		[&"window_mode", "WINDOW MODE", "toggle"],
+		[&"render_scale", "RENDER SCALE", "slider", 5],
+		[&"vsync", "V-SYNC", "toggle"],
+		[&"max_fps", "MAX FPS", "toggle"],
+		[&"brightness", "BRIGHTNESS", "slider", 0.05],
+		[&"quality", "QUALITY", "toggle"],
 	],
 	"AUDIO": [
 		[&"master_volume", "MASTER", "slider", 1],
@@ -51,7 +58,9 @@ const ROWS: Dictionary = {
 		[&"ui_volume", "INTERFACE", "slider", 1],
 	],
 }
-const TEXTS: Dictionary = {"linear": "LINEAR", "exponential": "EXPONENTIAL", "s": "S", "m": "M", "l": "L"}
+const TEXTS: Dictionary = {"linear": "LINEAR", "exponential": "EXPONENTIAL", "s": "S", "m": "M", "l": "L",
+	"windowed": "WINDOWED", "borderless": "BORDERLESS", "fullscreen": "FULLSCREEN",
+	"low": "LOW", "high": "HIGH", 0: "UNLIMITED"}
 const ACTION_NAMES: Dictionary = {
 	&"mode_next": "NEXT GUN MODE", &"mode_prev": "PREVIOUS GUN MODE", &"mode_pistol": "PISTOL MODE",
 	&"mode_rifle": "RIFLE MODE", &"mode_volley": "VOLLEY MODE", &"parry": "PARRY / MELEE",
@@ -265,7 +274,9 @@ func _slider_text(key: StringName, value: float) -> String:
 	match key:
 		&"mouse_sensitivity": return "%.2f" % value
 		&"stick_look_speed": return "%d°/s" % roundi(value)
-		&"fov": return "%d°" % roundi(value)
+		&"fov": return SettingsScript.fov_text(value)
+		&"render_scale": return "%d%%" % roundi(value)
+		&"brightness": return "%d%%" % roundi(value * 100.0)
 		&"aim_assist", &"impact_feel", &"master_volume", &"music_volume", &"sfx_volume", &"ui_volume":
 			return "%d%%" % roundi(value)
 	return "%d%%" % roundi(value * 100.0)
@@ -389,7 +400,8 @@ func _build() -> void:
 			_build_bindings(list)
 		else:
 			for row: Array in ROWS[tab_name]:
-				_build_row(list, row)
+				if SettingsScript.video_key_visible(row[0]):
+					_build_row(list, row)
 		_build_reset_row(list)
 
 	var footer := HBoxContainer.new()
@@ -454,7 +466,7 @@ func _build_row(list: VBoxContainer, row: Array) -> void:
 		slider.value_changed.connect(func(value: float) -> void: settings.set_value(key, value))
 		line.add_child(slider)
 		var shown := _label("", 20, PAPER)
-		shown.custom_minimum_size = Vector2(84, 0)
+		shown.custom_minimum_size = Vector2(190 if key == &"fov" else 84, 0)
 		shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(shown)
 		_controls[key] = slider

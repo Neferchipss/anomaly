@@ -50,6 +50,8 @@ Once two enemies exist, the third should reuse the base: if it doesn't fit, say 
 - `damage`, `weakpoint` (with systems), `event-bus` and `tuning` (core), `spawn-point` and `navmesh` (with levels).
 
 ## Gotchas
+- **Spawn safety net (#611):** `EnemyBase` carries a fallen (`enemy_fall_limit_m`) or stuck (`enemy_stuck_time_s`) enemy back to `spawn_position` behind the chute tell; Kite, Brute and Herald only get the fall check. An enemy that holds still on purpose for 12 s with its target over 6 m away must override `_is_recovery_exempt()`. Tests: `tests/test_enemy_recovery.gd`.
+- **New `EnemyBase` names can break a subclass:** a base method that reuses a subclass's private name (`JackalClaw._tick_recovery`) with another signature stops that subclass compiling, and it instantiates with no script. Tests built on `EnemyBase.new()` still pass, so load the real enemy scenes in a test of any base change.
 - The camera sees only 34° above a level aim (68° vertical FOV). A flyer that must be on screen to attack needs horizontal distance ≥ 1.8 × (altitude − 1.7 m); see `kb/references/scrap-kite.md`.
 - **Weakpoint hitboxes & hitscan rays:** put enemy weakpoint `StaticBody3D` hitboxes on `collision_layer = 4` (layer 3), `collision_mask = 0` so `CharacterBody3D` movement never bumps its own weakpoint while default hitscan rays (`collision_mask = all`, `collide_with_bodies = true`) strike the weakpoint before the body capsule.
 - **NavigationAgent3D fallback in bare arenas/tests:** check `NavigationServer3D.map_get_regions(nav_map).is_empty()` before using `NavigationAgent3D.get_next_path_position()` so enemies follow baked level navmeshes when present and fall back cleanly to direct steering in unbaked test arenas or headless tests.
