@@ -7,6 +7,9 @@ const SettingsScript := preload("res://ui/options/settings.gd")
 
 const INK := Color("141012")
 const RAGE_RED := Color("ff2d3a")
+## Damage flash colour while Rage is up: red on the red Rage frame would vanish (#1292).
+const RAGE_DAMAGE_CREAM := Color("f4ecd8")
+const RAGE_DAMAGE_EXTRA_PX := 22.0  ## the damage band reaches past the Rage band
 const DAMAGE_FLASH_DURATION_S := 0.35
 const REDUCED_FLASH_FADE_IN_S := 0.35
 const REDUCED_FLASH_FADE_OUT_S := 0.35
@@ -99,6 +102,18 @@ func get_damage_alpha() -> float:
 	return _damage_alpha
 
 
+## Width of the damage border strip at the current flash strength (px).
+func damage_band_px() -> float:
+	var base: float = DAMAGE_BORDER_PX + (RAGE_DAMAGE_EXTRA_PX + 4.0 if _rage_active else 0.0)
+	return base * (0.65 + 0.35 * _damage_alpha)
+
+
+## Fill colour of the damage border: Rage red normally, cream with ink while Rage is up.
+func damage_color() -> Color:
+	var base: Color = RAGE_DAMAGE_CREAM if _rage_active else RAGE_RED
+	return Color(base.r, base.g, base.b, (0.8 if _rage_active else 0.58) * _damage_alpha)
+
+
 func is_rage_active() -> bool:
 	return _rage_active
 
@@ -125,8 +140,8 @@ func _draw_damage_frame() -> void:
 	var h: float = size.y
 	if w <= 0.0 or h <= 0.0:
 		return
-	var band: float = DAMAGE_BORDER_PX * (0.65 + 0.35 * _damage_alpha)
-	var red_col := Color(RAGE_RED.r, RAGE_RED.g, RAGE_RED.b, 0.58 * _damage_alpha)
+	var band: float = damage_band_px()
+	var red_col: Color = damage_color()
 	var ink_col := Color(INK.r, INK.g, INK.b, 0.72 * _damage_alpha)
 	# Four outer border strips only — center stays completely unobstructed.
 	draw_rect(Rect2(0.0, 0.0, w, band), red_col)
