@@ -13,6 +13,10 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector, Euler
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from trim_uv import assign_metric_uv  # noqa: E402
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(os.path.join(ROOT, "..", "..", "..", "game", "art", "env", "level1"))
 
@@ -95,6 +99,7 @@ class Piece:
         ob.select_set(True)
         bpy.context.view_layer.objects.active = ob
         bpy.ops.object.material_slot_remove_unused()
+        assign_metric_uv(ob)                # #964: UVs in metres, the game picks the trim band
         tris = sum(len(p.vertices) - 2 for p in me.polygons)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, self.name + ".glb"), export_format="GLB",
                                   use_selection=True, export_yup=True, export_materials="EXPORT")
