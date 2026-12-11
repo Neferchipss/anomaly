@@ -21,7 +21,7 @@ const DEFAULTS: Dictionary = {
 	&"mouse_sensitivity": ["controls", null],
 	&"invert_y": ["controls", false],
 	&"stick_look_speed": ["controls", null],
-	&"response_curve": ["controls", "linear"],
+	&"response_curve": ["controls", "exponential"],
 	&"deadzone_inner": ["controls", 0.15],
 	&"deadzone_outer": ["controls", 0.05],
 	&"aim_assist": ["controls", 50],
