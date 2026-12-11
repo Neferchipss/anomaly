@@ -18,6 +18,7 @@ var motion_locked: bool = false
 var air_actions_used: Dictionary = {}
 
 var _launch_airborne: bool = false
+var _hang_left: float = 0.0
 var _cause: StringName = &"ground"
 var _air_time_s: float = 0.0
 var _ground_excess_rate: float = 0.0
@@ -37,6 +38,12 @@ func _ready() -> void:
 	Events.grapple_started.connect(_on_grapple_started)
 	Events.player_respawned.connect(_clear_air)
 	Events.player_respawned.connect(func() -> void: _last_floor_y = global_position.y)
+	Events.hit_landed.connect(_on_hit_landed)
+
+
+func _on_hit_landed(_target: Node, _point: Vector3, _normal: Vector3, _damage: float, is_weakpoint: bool, _rage: bool) -> void:
+	if is_weakpoint:
+		try_hang_time()
 
 
 func _on_grapple_started(_point: Node3D) -> void:
@@ -46,6 +53,7 @@ func _on_grapple_started(_point: Node3D) -> void:
 func _clear_air() -> void:
 	_cause = &"ground"
 	_air_time_s = 0.0
+	_hang_left = 0.0
 	air_actions_used.clear()
 
 
@@ -60,6 +68,19 @@ func _begin_air(cause: StringName) -> void:
 ## Contract `player-airborne`: `&"ground"`, `&"jump"`, `&"grapple"`, `&"blast"` or `&"other"`.
 func airborne_cause() -> StringName:
 	return _cause
+
+
+## Skyline Hang Time (D-005 A §3): a weakpoint hit in the air stops the fall for `skill_hang_time_s`,
+## once per jump or grapple (`air_actions_used`). No invulnerability. Returns true if it started.
+func try_hang_time() -> bool:
+	if _cause == &"ground" or motion_locked or air_actions_used.has(&"hang_time"):
+		return false
+	if not Skills.owns(&"hang_time"):
+		return false
+	air_actions_used[&"hang_time"] = true
+	_hang_left = Tune.data.skill_hang_time_s
+	velocity.y = 0.0
+	return true
 
 
 func _track_air(delta: float, left_ground_now: bool) -> void:
@@ -137,6 +158,10 @@ func _physics_process(delta: float) -> void:
 
 	# half the gravity before moving and half after, so the apex matches jump/launch physics at any tick rate
 	var half_fall: float = 0.0 if grounded else tune.player_gravity_mps2 * delta * 0.5
+	if _hang_left > 0.0:
+		_hang_left -= delta
+		half_fall = 0.0
+		velocity.y = 0.0
 	velocity.y -= half_fall
 	var saved_snap: float = floor_snap_length
 	if launched_up:
@@ -167,6 +192,7 @@ func _check_fall_death() -> void:
 func launch(launch_velocity: Vector3, cause: StringName = &"other") -> void:
 	velocity = launch_velocity
 	_coyote_left_s = 0.0
+	_hang_left = 0.0
 	_launch_airborne = launch_velocity.y > 0.0
 	if _launch_airborne or not is_on_floor() or cause != &"other":
 		_begin_air(cause)
