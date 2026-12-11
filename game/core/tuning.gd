@@ -45,7 +45,17 @@ extends Resource
 ## 0 turns it off, 1 is full slowdown and pull. Controllers only.
 @export_range(0.0, 1.0, 0.05) var aim_assist_strength: float = 0.5
 ## Look speed multiplier over an enemy at full strength.
-@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown: float = 0.5
+@export_range(0.1, 1.0, 0.05) var aim_assist_slowdown_min: float = 0.7
+## Old name of `aim_assist_slowdown_min`.
+var aim_assist_slowdown: float:
+	get:
+		return aim_assist_slowdown_min
+	set(value):
+		aim_assist_slowdown_min = value
+## Tracking: the reticle must be within this many degrees of a living hurtbox.
+@export_range(0.0, 15.0, 0.5) var aim_assist_track_cone_deg: float = 4.0
+## Tracking: share of the target's own angular velocity added to the look at full strength.
+@export_range(0.0, 2.0, 0.05) var aim_assist_track_gain: float = 0.6
 @export_range(0.0, 30.0, 0.5) var aim_assist_cone_deg: float = 6.0
 ## Pull toward a weakpoint, degrees per second at full strength.
 @export_range(0.0, 180.0, 1.0) var aim_assist_pull_deg_s: float = 30.0
@@ -75,6 +85,16 @@ extends Resource
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
+
+## D-005 Quick Hands: for this long after a weakpoint kill, a mode switch takes the shorter time.
+@export_range(0.0, 10.0, 0.1) var skill_quick_hands_window_s: float = 1.5
+@export_range(0.0, 5.0, 0.01) var skill_quick_hands_switch_s: float = 0.2
+## D-005 Scavenger: the pistol weakpoint-kill drop is this big instead, and flies to the player.
+@export_range(1, 1000, 1) var skill_scavenger_rifle_rounds: int = 25
+@export_range(1, 500, 1) var skill_scavenger_volley_shells: int = 5
+@export_range(1.0, 60.0, 0.5) var skill_scavenger_fly_speed_mps: float = 14.0
+## D-005 Cold Read: Rage from a weakpoint hit on a parry- or Burst-staggered enemy is multiplied by this.
+@export_range(1.0, 5.0, 0.05) var skill_cold_read_rage_mult: float = 1.5
 
 @export_group("Dev")
 @export_range(0.0, 1000.0, 1.0) var dev_hazard_dps: float = 10.0
@@ -117,11 +137,18 @@ extends Resource
 @export_range(0.0, 5.0, 0.05) var mode_switch_s: float = 0.35
 ## A put-away mode's magazine refills from its reserve after this long.
 @export_range(0.0, 30.0, 0.1) var stowed_reload_s: float = 2.0
+## Empty-gun feedback (#739): a dry gun with no reserve swaps to a mode with ammo after this long.
+@export_range(0.0, 2.0, 0.05) var empty_swap_delay_s: float = 0.25
+## The ammo count pulses at or below this share of the magazine, at `low_ammo_pulse_hz`.
+@export_range(0.0, 1.0, 0.05) var low_ammo_fraction: float = 0.25
+@export_range(0.5, 10.0, 0.5) var low_ammo_pulse_hz: float = 3.0
 @export_range(1.0, 10.0, 0.1) var weakpoint_multiplier: float = 2.5
 ## Real seconds the game almost freezes on a weakpoint hit (0 turns it off).
 @export_range(0.0, 0.5, 0.005) var weakpoint_hitstop_s: float = 0.04
 ## Game speed during that freeze.
 @export_range(0.01, 1.0, 0.01) var weakpoint_hitstop_time_scale: float = 0.05
+## Weakpoint glow peak while its enemy is staggered (the halo is bone-white, so this is the only amber).
+@export_range(1.0, 8.0, 0.1) var weakpoint_stagger_emission: float = 3.0
 ## Health of a Damageable that sets none of its own.
 @export_range(1.0, 100000.0, 1.0) var damageable_default_health: float = 100.0
 ## How far a hitscan shot reaches.
@@ -488,6 +515,10 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
 @export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
+## Metres below its spawn height at which an enemy counts as fallen out of the world and is put back at its chute.
+@export_range(5.0, 200.0, 1.0) var enemy_fall_limit_m: float = 30.0
+## Seconds an enemy may make no progress (moved < 1 m, target > 6 m away) before it is put back at its chute.
+@export_range(3.0, 60.0, 0.5) var enemy_stuck_time_s: float = 12.0
 
 @export_subgroup("Presence Audio")
 ## Maximum simultaneous enemy positional presence loops so dense packs (8+ enemies) stay readable.
@@ -508,6 +539,8 @@ extends Resource
 @export_group("Arena")
 ## Fraction of the current wave left alive that triggers the next wave (~20%).
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
+## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
+@export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
 ## Seconds for an arena lock-in door slab to slide closed on entry.
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
@@ -568,8 +601,12 @@ extends Resource
 ## Parryable only from inside this front arc (full width).
 @export var parry_arc_deg: float = 150.0
 ## Real seconds of freeze on a parry (0 turns it off).
-@export var parry_hitstop_s: float = 0.08
+@export var parry_hitstop_s: float = 0.15
 @export var parry_hitstop_time_scale: float = 0.05
+## Parry screen-edge flash (#746); the Options reduce_flashing setting also turns it off.
+@export var parry_flash_enabled: bool = true
+## Camera trauma a parry requests.
+@export var parry_trauma: float = 0.3
 @export var parry_reflect_speed_mult: float = 2.0
 ## Before the weakpoint multiplier; x2.5 kills a 150 HP Kite.
 @export var parry_reflect_damage: float = 60.0
@@ -1140,6 +1177,17 @@ extends Resource
 @export_range(0.5, 10.0, 0.1) var skill_domino_radius_m: float = 3.0
 ## Domino: stagger time (s) given to those fodder.
 @export_range(0.1, 3.0, 0.05) var skill_domino_stagger_s: float = 0.6
+
+## Skill tree, Skyline movement nodes (#531, D-005 proposal A §3).
+## Hang Time: seconds a weakpoint hit in the air holds your fall (once per jump or grapple).
+@export_range(0.05, 2.0, 0.05) var skill_hang_time_s: float = 0.25
+## Quick Winch: seconds the same grapple point stays locked instead of `grapple_same_point_cooldown_s`.
+@export_range(0.0, 10.0, 0.1) var skill_quick_winch_relock_s: float = 0.8
+## Wind Loader: stowed reload time (s) while flying off a grapple or blast.
+@export_range(0.1, 10.0, 0.1) var skill_wind_loader_reload_s: float = 0.8
+## Return Charge and the parry satchel drop share this limit (s) between satchel refunds.
+@export_range(1.0, 120.0, 1.0) var skill_return_charge_limit_s: float = 15.0
+
 ## Skill tree, Skyline forks (#532, D-005 proposal A §3).
 ## Comet: radius (m) around a grapple/blast landing in which fodder are knocked down.
 @export_range(0.5, 12.0, 0.1) var skill_comet_radius_m: float = 4.0

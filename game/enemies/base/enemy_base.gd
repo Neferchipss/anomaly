@@ -21,9 +21,17 @@ const EnemyPresenceAudioScript := preload("res://enemies/base/enemy_presence_aud
 
 const ENEMY_GROUP := &"enemy"
 const WEAKPOINT_AMBER := Color(1.0, 0.6980, 0.1216, 1.0) # #ffb21f
+const STAGGER_HALO_BONE := Color(0.9373, 0.9020, 0.8235, 1.0) # #efe6d2
 const INK_DARK := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012
 const BODY_FLASH_COLOR := Color(1.0, 0.96, 0.88, 1.0)
 const STAGGER_RECOIL_PITCH_RAD := 0.28
+const GROUP_PLAYER := &"player"
+## Groups of enemies that fly or hold position by design: only the fall check applies to them.
+const STUCK_EXEMPT_GROUPS: Array[StringName] = [&"scrap_kite", &"brute", &"herald"]
+const STUCK_MOVE_EPSILON_M := 1.0
+const STUCK_MIN_TARGET_DIST_M := 6.0
+const RECOVERY_COOLDOWN_S := 10.0
+const RECOVERY_CHUTE_SEARCH_M := 4.0
 
 signal damaged(amount: float, source: Node, is_weakpoint: bool)
 signal health_changed(current: float, maximum: float)
@@ -32,6 +40,8 @@ signal stagger_started(duration_s: float, extra_wp_mult: float)
 signal stagger_ended()
 signal died(source: Node, by_weakpoint: bool)
 signal knockback_applied(impulse: Vector3, source: Node)
+## Emitted after a fallen or stuck enemy was carried back to its spawn spot (health unchanged).
+signal recovered_to_spawn(position: Vector3)
 
 @export_group("Health & Damage")
 ## Max health (`0.0` falls back to `Tune.data.enemy_default_health`).
@@ -102,6 +112,15 @@ var _death_cleanup_total: float = 0.0
 var _stagger_indicator: Node3D
 var _stagger_spin_rad: float = 0.0
 
+## World position where this enemy was spawned (captured on its first physics tick, after the
+## spawner has placed it). Fell-out and stuck enemies are carried back here.
+var spawn_position: Vector3 = Vector3.ZERO
+var _spawn_position_known: bool = false
+var _stuck_anchor: Vector3 = Vector3.ZERO
+var _stuck_time_s: float = 0.0
+var _recovery_cooldown_left: float = 0.0
+var _recovery_tell_left: float = -1.0
+
 
 func _enter_tree() -> void:
 	# Runs top-down before children's `_ready()`, so descendant `Hurtbox`es always find `Damageable`.
@@ -133,6 +152,11 @@ func _physics_process(delta: float) -> void:
 		_tick_death_cleanup(delta)
 		return
 
+	if not _spawn_position_known:
+		set_spawn_position(global_position)
+	if _tick_spawn_recovery(delta):
+		return
+
 	if _stagger_left > 0.0:
 		_stagger_left = maxf(_stagger_left - delta, 0.0)
 		_tick_stagger_visual(delta)
@@ -145,6 +169,120 @@ func _physics_process(delta: float) -> void:
 			_restore_body_overlays()
 
 	_integrate_motion(delta)
+
+
+## Sets the spawn spot used by the fell-out / stuck safety net (spawners may call this explicitly).
+func set_spawn_position(pos: Vector3) -> void:
+	spawn_position = pos
+	_spawn_position_known = true
+	_stuck_anchor = global_position
+	_stuck_time_s = 0.0
+
+
+func is_recovering() -> bool:
+	return _recovery_tell_left >= 0.0
+
+
+## Carries the enemy back to `spawn_position` with the chute's dust + clang tell, keeping health.
+## Returns false when it is on cooldown (at most one recovery per 10 s) or already recovering.
+func recover_to_spawn() -> bool:
+	if is_dead or is_recovering() or _recovery_cooldown_left > 0.0 or not _spawn_position_known:
+		return false
+	_recovery_cooldown_left = RECOVERY_COOLDOWN_S
+	_recovery_tell_left = maxf(Tune.data.spawn_chute_tell_s, 0.0)
+	stop_parry_tell()
+	release_attack_token()
+	velocity = Vector3.ZERO
+	knockback_velocity = Vector3.ZERO
+	var chute: Node = _find_spawn_chute()
+	if chute != null:
+		chute.call(&"trigger_tell_preview", true)
+	return true
+
+
+## Whether the no-progress check applies (flyers, Brute and Herald only get the fall check).
+func _uses_stuck_check() -> bool:
+	if not apply_gravity:
+		return false
+	for g: StringName in STUCK_EXEMPT_GROUPS:
+		if is_in_group(g):
+			return false
+	return true
+
+
+## Subclass hook: return true while the enemy is busy for its own reasons (spawning, mid-attack, cooldown).
+func _is_recovery_exempt() -> bool:
+	return false
+
+
+func _get_recovery_target() -> Node3D:
+	if has_method(&"get_target"):
+		var t: Variant = call(&"get_target")
+		if t is Node3D and is_instance_valid(t):
+			return t as Node3D
+	if not is_inside_tree():
+		return null
+	return get_tree().get_first_node_in_group(GROUP_PLAYER) as Node3D
+
+
+## Returns true while a recovery is in progress (the caller then skips normal motion this tick).
+## (Not `_tick_recovery`: `JackalClaw` already uses that name for its post-swipe state.)
+func _tick_spawn_recovery(delta: float) -> bool:
+	if _recovery_cooldown_left > 0.0:
+		_recovery_cooldown_left = maxf(_recovery_cooldown_left - delta, 0.0)
+	if _recovery_tell_left >= 0.0:
+		_recovery_tell_left -= delta
+		velocity = Vector3.ZERO
+		if _recovery_tell_left <= 0.0:
+			_recovery_tell_left = -1.0
+			global_position = spawn_position
+			velocity = Vector3.ZERO
+			knockback_velocity = Vector3.ZERO
+			_stuck_anchor = global_position
+			_stuck_time_s = 0.0
+			recovered_to_spawn.emit(spawn_position)
+		return true
+
+	if global_position.y < spawn_position.y - Tune.data.enemy_fall_limit_m:
+		recover_to_spawn()
+		return is_recovering()
+
+	if not _uses_stuck_check():
+		return false
+	var target: Node3D = _get_recovery_target()
+	var busy: bool = is_staggered() or _is_recovery_exempt() or is_parry_tell_active() \
+			or has_attack_token() or target == null
+	if busy or target.global_position.distance_to(global_position) <= STUCK_MIN_TARGET_DIST_M:
+		_stuck_anchor = global_position
+		_stuck_time_s = 0.0
+		return false
+	if global_position.distance_to(_stuck_anchor) >= STUCK_MOVE_EPSILON_M:
+		_stuck_anchor = global_position
+		_stuck_time_s = 0.0
+		return false
+	_stuck_time_s += delta
+	if _stuck_time_s >= Tune.data.enemy_stuck_time_s:
+		_stuck_time_s = 0.0
+		recover_to_spawn()
+		return is_recovering()
+	return false
+
+
+func _find_spawn_chute() -> Node:
+	if not is_inside_tree():
+		return null
+	var best: Node = null
+	var best_d: float = RECOVERY_CHUTE_SEARCH_M
+	var stack: Array[Node] = [get_tree().root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n != self and n is Marker3D and n.has_method(&"trigger_tell_preview"):
+			var d: float = (n as Marker3D).global_position.distance_to(spawn_position)
+			if d <= best_d:
+				best_d = d
+				best = n
+		stack.append_array(n.get_children())
+	return best
 
 
 ## Effective maximum health, falling back to `Tune.data.enemy_default_health` when `max_health <= 0`.
@@ -663,9 +801,10 @@ func _ensure_stagger_indicator() -> void:
 	ring_mesh.rings = 20
 	ring_mesh.ring_segments = 10
 
+	# Bone-white, not amber: the weakpoint must be the only amber on a staggered enemy.
 	var amber_mat := StandardMaterial3D.new()
 	amber_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	amber_mat.albedo_color = WEAKPOINT_AMBER
+	amber_mat.albedo_color = STAGGER_HALO_BONE
 
 	var ink_mat := StandardMaterial3D.new()
 	ink_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -693,9 +832,9 @@ func _ensure_stagger_indicator() -> void:
 
 	# Three chunky comic diamond stars orbiting the stagger halo with dark ink hulls.
 	var star_mesh := PrismMesh.new()
-	star_mesh.size = Vector3(0.15, 0.18, 0.12)
+	star_mesh.size = Vector3(0.075, 0.09, 0.06)
 	var star_ink_mesh := PrismMesh.new()
-	star_ink_mesh.size = Vector3(0.20, 0.23, 0.17)
+	star_ink_mesh.size = Vector3(0.12, 0.14, 0.105)
 	for i: int in 3:
 		var angle: float = (TAU / 3.0) * float(i)
 		var star_pivot := Node3D.new()

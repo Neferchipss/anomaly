@@ -1,0 +1,13 @@
+{
+  "scene": "res://art/props/arena/arena_props_level1_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "shots": [
+    { "name": "task-861-1-shutters", "position": [0, 2.4, 9.0], "look_at": [0, 1.7, 1.5], "fov": 72, "settle_frames": 20 },
+    { "name": "task-861-2-closed-close", "position": [-2.2, 1.7, 5.6], "look_at": [-3.0, 1.5, 1.5], "fov": 55, "settle_frames": 10 },
+    { "name": "task-861-3-kit-frame", "position": [2.2, 2.0, 5.6], "look_at": [3.0, 1.8, 1.5], "fov": 60, "settle_frames": 10 },
+    { "name": "task-861-4-chute", "position": [6.0, 1.9, 3.0], "look_at": [11.5, 1.4, 3.0], "fov": 60, "settle_frames": 10 }
+  ]
+}

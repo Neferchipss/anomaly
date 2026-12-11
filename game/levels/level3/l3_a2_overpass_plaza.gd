@@ -8,7 +8,6 @@ const ArenaScript := preload("res://levels/arena/arena.gd")
 const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
 const ArenaWaveSpawnScript := preload("res://levels/arena/arena_wave_spawn.gd")
 const BlastShutterScript := preload("res://levels/props/blast_shutter.gd")
-const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 
 ## 1-based wave index that blasts open the north tunnel for the Brute.
 @export_range(1, 10, 1) var brute_wave_index: int = 2
@@ -47,31 +46,8 @@ func _on_wave_started(started_arena_id: StringName, wave: int) -> void:
 		return
 	if wave == brute_wave_index and _north_tunnel_shutter != null:
 		_north_tunnel_shutter.unlock()
-	_trigger_wave_chute_tells(wave - 1)
 
 
 func _on_arena_reset() -> void:
 	if _north_tunnel_shutter != null:
 		_north_tunnel_shutter.lock(true)
-
-
-func _trigger_wave_chute_tells(wave_index: int) -> void:
-	if _arena == null or wave_index < 0 or wave_index >= _arena.waves.size():
-		return
-	var wave_res: ArenaWaveScript = _arena.waves[wave_index]
-	if wave_res == null:
-		return
-	var spawns_container: Node = _arena.get_node_or_null(^"SpawnPoints")
-	if spawns_container == null:
-		return
-	var triggered: Dictionary[StringName, bool] = {}
-	for entry: ArenaWaveSpawnScript in wave_res.spawns:
-		if entry == null:
-			continue
-		for marker_name: StringName in entry.spawn_marker_names:
-			if triggered.has(marker_name):
-				continue
-			triggered[marker_name] = true
-			var node: Node = spawns_container.get_node_or_null(NodePath(String(marker_name)))
-			if node is SpawnChuteScript:
-				(node as SpawnChuteScript).trigger_tell_preview(true)

@@ -20,6 +20,12 @@ const DEADEYE_STREAK_SCENE := "res://vfx/skills/deadeye_streak.tscn"
 const DEADEYE_PIERCE_SCENE := "res://vfx/skills/deadeye_pierce.tscn"
 
 
+## A reload of the current mode just started (heard by the child `WeaponAudio`, #843).
+signal reload_started(mode: StringName)
+## The trigger was pulled on an empty magazine and nothing fired (heard as a dry click, #843).
+signal dry_fired(mode: StringName)
+
+
 class Ammo:
 	var in_mag: int
 	var reserve: int
@@ -35,7 +41,13 @@ class Ammo:
 var _mode: WeaponMode
 var _ammo: Dictionary[StringName, Ammo] = {}
 var _reload_left: float = 0.0
+## A reload announced on `Events` is running (`_reload_left` is already spent when it finishes).
+var _reload_active: bool = false
 var _switch_left: float = 0.0
+## Empty with no reserve: seconds until the gun swaps to a mode that has ammo (-1 when not waiting).
+var _empty_swap_left: float = -1.0
+## Quick Hands: seconds left of the faster switch after a weakpoint kill.
+var _quick_hands_left: float = 0.0
 var _wheel_handled_frame: int = -1
 var _viewmodel_rest: Vector3 = Vector3.ZERO
 var _barrel: Node3D
@@ -87,6 +99,7 @@ func _ready() -> void:
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.enemy_killed.connect(_on_marksman_kill)
 	# deferred, so a HUD that enters the tree after the player still hears it
 	_announce.call_deferred()
 
@@ -107,6 +120,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	for mode: WeaponMode in modes:
 		_tick_mode(mode, delta)
+	_quick_hands_left = maxf(_quick_hands_left - delta, 0.0)
 	if _switch_left > 0.0:
 		_switch_left -= delta
 		if _switch_left <= TIME_EPSILON:
@@ -116,16 +130,28 @@ func _physics_process(delta: float) -> void:
 		if _reload_left <= TIME_EPSILON:
 			_finish_reload()
 	_handle_mode_input()
+	_tick_empty_swap(delta)
 	if _rage_burst_left > 0:
 		_step_rage_burst(delta)
 		return
 	if Input.is_action_just_pressed(&"reload"):
 		reload()
+	# Volley: a trigger press cancels its long reload when the magazine still has rounds
+	if _reload_left > 0.0 and _mode.id == &"volley" and _ammo[_mode.id].in_mag > 0 \
+			and Input.is_action_just_pressed(&"fire"):
+		_cancel_reload()
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
-	if trigger and _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0 \
-			and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
+	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
+	if trigger and can_fire and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
 		_shoot()
+	elif can_fire and _ammo[_mode.id].in_mag <= 0 and not _rage_shot_ready \
+			and Input.is_action_just_pressed(&"fire"):
+		dry_fired.emit(_mode.id)
+		if _ammo[_mode.id].reserve != 0:
+			reload()
+		else:
+			_empty_swap_left = Tune.data.empty_swap_delay_s
 
 
 func current_mode() -> StringName:
@@ -187,12 +213,12 @@ func set_mode(id: StringName) -> void:
 			return
 
 
-## Switches to `id` with the `mode_switch_s` transform delay, cancelling any reload.
+## Switches to `id` with the transform delay (`_switch_delay_s`), cancelling any reload.
 ## Unknown modes and the currently equipped mode are ignored.
 func switch_mode(id: StringName) -> void:
 	for mode: WeaponMode in modes:
 		if mode.id == id and mode != _mode and _mode_allowed(mode):
-			_equip(mode, Tune.data.mode_switch_s)
+			_equip(mode, _switch_delay_s())
 			return
 
 
@@ -207,7 +233,24 @@ func cycle_mode(step: int) -> void:
 		if _mode_allowed(modes[next_idx]):
 			break
 	if next_idx != current_idx and _mode_allowed(modes[next_idx]):
-		_equip(modes[next_idx], Tune.data.mode_switch_s)
+		_equip(modes[next_idx], _switch_delay_s())
+
+
+## `mode_switch_s`, or Quick Hands' shorter time inside its window.
+func _switch_delay_s() -> float:
+	if _quick_hands_left > TIME_EPSILON and Skills.owns(&"quick_hands"):
+		return Tune.data.skill_quick_hands_switch_s
+	return Tune.data.mode_switch_s
+
+
+## Marksman nodes (D-005) that reward a weakpoint kill.
+func _on_marksman_kill(_enemy: Node, by_weakpoint: bool) -> void:
+	if not by_weakpoint:
+		return
+	if Skills.owns(&"quick_hands"):
+		_quick_hands_left = Tune.data.skill_quick_hands_window_s
+	if Skills.owns(&"chain_feed"):
+		refill_mag()
 
 
 ## Contract `tool-unlocks`: the volley gun stays out of reach until it is unlocked.
@@ -226,7 +269,8 @@ func ammo_snapshot() -> Dictionary:
 ## Puts back an `ammo_snapshot()`, cancelling any reload or active Rage burst and clearing the fire cooldowns.
 func restore_ammo(snapshot: Dictionary) -> void:
 	_cancel_rage_burst()
-	_reload_left = 0.0
+	_cancel_reload()
+	_empty_swap_left = -1.0
 	for id: StringName in snapshot:
 		var saved: Vector2i = snapshot[id]
 		_ammo[id].in_mag = saved.x
@@ -250,7 +294,7 @@ func top_up_ammo(snapshot: Dictionary) -> void:
 	restore_ammo(merged)
 
 
-## Fills the current magazine from reserve at once (a parry's reward), ending any reload.
+## Fills the current magazine from reserve at once (a parry's reward, or Chain Feed), ending any reload.
 func refill_mag() -> void:
 	_finish_reload()
 
@@ -261,6 +305,9 @@ func reload() -> void:
 			or ammo.in_mag >= _mode.mag_size() or ammo.reserve == 0:
 		return
 	_reload_left = _mode.reload_s()
+	_reload_active = true
+	reload_started.emit(_mode.id)
+	Events.reload_started.emit(_mode.id, _reload_left)
 
 
 func _handle_mode_input() -> void:
@@ -286,19 +333,69 @@ func _find_mode(id: StringName) -> WeaponMode:
 
 func _equip(mode: WeaponMode, delay_s: float) -> void:
 	_cancel_rage_burst()
+	_cancel_reload()
 	_ammo[_mode.id].stow_left = Tune.data.stowed_reload_s
 	_mode = mode
 	_ammo[_mode.id].stow_left = 0.0
-	_reload_left = 0.0
+	_empty_swap_left = -1.0
 	_switch_left = maxf(delay_s, 0.0)
 	_update_visual(_switch_left)
 	_announce()
 
 
+## Ends a running reload without filling the magazine.
+func _cancel_reload() -> void:
+	_reload_left = 0.0
+	if not _reload_active:
+		return
+	_reload_active = false
+	Events.reload_cancelled.emit(_mode.id)
+
+
+## After an empty press with no reserve, swaps to the next allowed mode that has ammo.
+func _tick_empty_swap(delta: float) -> void:
+	if _empty_swap_left < 0.0:
+		return
+	var ammo: Ammo = _ammo[_mode.id]
+	if ammo.in_mag > 0 or ammo.reserve != 0:
+		_empty_swap_left = -1.0
+		return
+	_empty_swap_left -= delta
+	if _empty_swap_left > TIME_EPSILON:
+		return
+	_empty_swap_left = -1.0
+	var start: int = modes.find(_mode)
+	for i: int in range(1, modes.size()):
+		var candidate: WeaponMode = modes[posmod(start + i, modes.size())]
+		var candidate_ammo: Ammo = _ammo[candidate.id]
+		if _mode_allowed(candidate) and (candidate_ammo.in_mag > 0 or candidate_ammo.reserve != 0):
+			_equip(candidate, _switch_delay_s())
+			return
+
+
 func _finish_reload() -> void:
+	var was_reloading: bool = _reload_active
+	_reload_active = false
 	_reload_left = 0.0
 	_fill_magazine(_mode)
 	_announce_ammo()
+	if was_reloading:
+		Events.reload_finished.emit(_mode.id)
+
+
+## Wind Loader (D-005 A §3): stowed modes reload faster while flying off a grapple or blast.
+func _stow_speed() -> float:
+	var player: Player = null
+	var up: Node = get_parent()
+	while up != null and player == null:
+		player = up as Player
+		up = up.get_parent()
+	if player == null or not Skills.owns(&"wind_loader"):
+		return 1.0
+	var cause: StringName = player.airborne_cause()
+	if cause != &"grapple" and cause != &"blast":
+		return 1.0
+	return maxf(Tune.data.stowed_reload_s / maxf(Tune.data.skill_wind_loader_reload_s, 0.01), 1.0)
 
 
 func _tick_mode(mode: WeaponMode, delta: float) -> void:
@@ -307,7 +404,7 @@ func _tick_mode(mode: WeaponMode, delta: float) -> void:
 		ammo.cooldown -= delta
 	if ammo.stow_left <= 0.0:
 		return
-	ammo.stow_left -= delta
+	ammo.stow_left -= delta * _stow_speed()
 	if ammo.stow_left <= TIME_EPSILON:
 		ammo.stow_left = 0.0
 		if _fill_magazine(mode):
