@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://levels/level4/level_4.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://audio/music/arena_l3/arena_l3.tres" id="14_set"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="15_dust"]
 [ext_resource type="PackedScene" path="res://levels/level4/l4_dressing.tscn" id="16_dress"]
+[ext_resource type="PackedScene" path="res://levels/level4/l4_ledger_layer.tscn" id="17_ledger"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4, 4, 2)
@@ -66,6 +67,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.84, -277)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -63.1, 0.34, -455)
 
 [node name="Dressing" parent="." instance=ExtResource("16_dress")]
+
+[node name="L4Ledger" parent="." instance=ExtResource("17_ledger")]
 
 [node name="TrenchPatch" type="Node3D" parent="."]
 
