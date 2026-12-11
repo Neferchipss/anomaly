@@ -23,6 +23,8 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 | Web export preset | `game/export_presets.cfg` | Preset `"Web"`, `variant/thread_support=false` (GitHub Pages compatible) |
 | Windows release build | `game/tools/export_windows.mjs`, preset `"Windows Desktop"` | `node game/tools/export_windows.mjs` → `build/windows/Anomaly.exe` + `build/Anomaly-windows.zip` (git-ignored). Needs the Godot export templates installed; never downloads them |
 
+| Telemetry autoload (`Telemetry`) | `game/autoload/telemetry.gd` | Writes one JSON line per hit/kill/damage/Rage/ammo/satchel/death/arena/wave event to `user://telemetry/<session>.jsonl` (Windows: `%APPDATA%\Godot\app_userdata\Anomaly\telemetry\`). On in debug/editor runs; in an export or headless run add `--telemetry` (release builds stay off unless given) |
+
 ## Planned structure (milestone 1+)
 | Thing | Where | Why |
 |---|---|---|
