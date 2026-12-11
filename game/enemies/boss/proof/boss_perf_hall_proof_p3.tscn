@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://enemies/boss/proof/boss_perf_hall_proof.gd" id="1_proof"]
+
+[node name="BossPerfHallProofP3" type="Node3D"]
+script = ExtResource("1_proof")
+phase = 3

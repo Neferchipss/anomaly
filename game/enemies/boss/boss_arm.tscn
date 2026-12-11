@@ -101,6 +101,7 @@ surface_material_override/0 = SubResource("Mat_Dark")
 [node name="ParryTell" type="Node3D" parent="Rig/Fist"]
 script = ExtResource("5_tell")
 glint_size_m = 2.4
+enable_light = false
 
 [node name="JabAttack" type="Node" parent="."]
 script = ExtResource("4_parry")

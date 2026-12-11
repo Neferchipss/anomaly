@@ -81,10 +81,11 @@ const KNOWN_OVER := {
 }
 
 const ENEMY_KNOWN_OVER := {
-	"res://enemies/boss/boss_cable.tscn": {"draw_items": 50},
-	"res://enemies/boss/boss_core.tscn": {"tris": 16516, "draw_items": 22},
-	"res://enemies/boss/boss_debug.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
-	"res://enemies/boss/boss_heart.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
+	# boss (#1236): the cable (14) and core draws (16) are in budget. The core's tris are its sculpt; the heart
+	# and debug scenes hold 4 arms, 4 cables and the core at once, so they stay over the one-enemy budget.
+	"res://enemies/boss/boss_core.tscn": {"tris": 14824},
+	"res://enemies/boss/boss_debug.tscn": {"tris": 46200, "draw_items": 100},
+	"res://enemies/boss/boss_heart.tscn": {"tris": 46200, "draw_items": 100},
 	"res://enemies/brute/brute.tscn": {"draw_items": 62, "omni_spot": 3},
 	"res://enemies/herald/herald.tscn": {"tris": 8174},
 	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026, "draw_items": 18, "omni_spot": 2},

@@ -153,50 +153,26 @@ light_energy = 0.5
 [node name="Light_0" type="OmniLight3D" parent="RingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6298, 15, 6.8883)
 light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
-
-[node name="Light_1" type="OmniLight3D" parent="RingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8883, 15, 16.6298)
-light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
+light_energy = 3.6
+omni_range = 26.0
 
 [node name="Light_2" type="OmniLight3D" parent="RingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8883, 15, 16.6298)
 light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
-
-[node name="Light_3" type="OmniLight3D" parent="RingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6298, 15, 6.8883)
-light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
+light_energy = 3.6
+omni_range = 26.0
 
 [node name="Light_4" type="OmniLight3D" parent="RingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6298, 15, -6.8883)
 light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
-
-[node name="Light_5" type="OmniLight3D" parent="RingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8883, 15, -16.6298)
-light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
+light_energy = 3.6
+omni_range = 26.0
 
 [node name="Light_6" type="OmniLight3D" parent="RingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8883, 15, -16.6298)
 light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
-
-[node name="Light_7" type="OmniLight3D" parent="RingLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6298, 15, -6.8883)
-light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
+light_energy = 3.6
+omni_range = 26.0
 
 [node name="EntryLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 25.5)

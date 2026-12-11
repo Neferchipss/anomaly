@@ -69,6 +69,9 @@ var _petals: Array[Node3D] = []
 var _valves: Array[Node3D] = []
 var _valve_boxes: Array[Node3D] = []
 var _valve_health: Array[BossPartDamageable] = []
+## The glb's broken-vent meshes. A `VentBroken` node holds its mesh only while that valve is broken, so
+## three hidden meshes are not carried (and counted) beside the intact ones.
+var _broken_meshes: Array[Mesh] = []
 var _iris: Node3D
 var _iris_health: BossPartDamageable
 var _iris_box: Node3D
@@ -417,7 +420,9 @@ func _on_valve_died(_source: Node, _by_weakpoint: bool, index: int) -> void:
 
 func _show_valve_broken(index: int, broken: bool) -> void:
 	(_valves[index].get_node(^"Vent") as Node3D).visible = not broken
-	(_valves[index].get_node(^"VentBroken") as Node3D).visible = broken
+	var vent_broken := _valves[index].get_node(^"VentBroken") as MeshInstance3D
+	vent_broken.visible = broken
+	vent_broken.mesh = _broken_meshes[index] if broken else null
 
 
 func _on_iris_died(_source: Node, _by_weakpoint: bool) -> void:
@@ -461,6 +466,7 @@ func _set_glow(color: Color, shell_energy: float, light_energy: float) -> void:
 	_shell_mat.emission_energy_multiplier = shell_energy
 	_glow_light.light_color = color
 	_glow_light.light_energy = light_energy
+	_glow_light.visible = light_energy > 0.0
 
 
 func _show_flame(on: bool) -> void:
@@ -504,6 +510,7 @@ func _build() -> void:
 	_glow_light.position = _iris.position + Vector3(0.0, 0.0, 1.0)
 	_glow_light.omni_range = 16.0
 	_glow_light.light_energy = 0.0
+	_glow_light.visible = false
 	_body.add_child(_glow_light)
 
 	_build_flame()
@@ -570,6 +577,8 @@ func _build_valves() -> void:
 		broken.reparent(valve, true)
 		broken.name = "VentBroken"
 		broken.visible = false
+		_broken_meshes.append((broken as MeshInstance3D).mesh)
+		(broken as MeshInstance3D).mesh = null
 		var box: Node3D = _make_hitbox(&"valve_%d" % i, health, SphereShape3D.new(), 0.6)
 		box.position.y = VALVE_HITBOX_LIFT_M # on the amber discharge funnel
 		valve.add_child(box)

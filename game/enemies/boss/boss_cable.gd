@@ -73,6 +73,9 @@ var _segments: Array[MeshInstance3D] = []
 var _end_clamp: MeshInstance3D
 var _cable_mat: StandardMaterial3D
 var _anchor_mat: StandardMaterial3D
+## Paints the anchor's joined hardware; shared by every cable (the glb's own colours).
+static var _hardware_mat: StandardMaterial3D
+var _rope_color: Color = CABLE_COLOR
 ## The amber weakpoint hurtbox (alias of `$Anchor`, for the boss controller).
 var anchor: Area3D
 
@@ -94,6 +97,7 @@ func _ready() -> void:
 	_attack.attacker = self
 	_attack.parried.connect(_on_lash_parried)
 	_attack.landed.connect(_on_lash_landed)
+	BossTellLight.attach(_tell)
 	_segment_root.top_level = true
 	_build_visuals()
 	if not _core_point.is_finite():
@@ -107,7 +111,8 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-## The shared meshes of `siphon_cable.glb` (loaded once, the same resources for every cable).
+## The shared meshes of `siphon_cable.glb` (loaded once, the same resources for every cable), each joined
+## to one surface (plus the anchor's weakpoint) by `BossCablePalette`.
 static func get_model_meshes() -> Dictionary:
 	if not _model_meshes.is_empty():
 		return _model_meshes
@@ -118,7 +123,9 @@ static func get_model_meshes() -> Dictionary:
 			["anchor", "siphon_anchor"], ["anchor_broken", "siphon_anchor_broken"]]:
 		var src: MeshInstance3D = root.find_child(pair[1], true, false) as MeshInstance3D
 		if src != null:
-			_model_meshes[pair[0]] = src.mesh
+			# the segment's surface keeps the rope's name: the taut tint is applied to it
+			var carrier: String = "siphon_cable" if pair[0] == "segment" else "siphon_hardware"
+			_model_meshes[pair[0]] = BossCablePalette.join(src.mesh, carrier)
 	root.free()
 	return _model_meshes
 
@@ -394,6 +401,7 @@ func _on_anchor_died(_source: Node, _by_weakpoint: bool) -> void:
 	var models: Dictionary = get_model_meshes()
 	if models.has("anchor_broken"):
 		_anchor_mesh.mesh = models["anchor_broken"]
+		_paint_anchor(models["anchor_broken"])
 	_fall_from = _points.duplicate()
 	_fall_to = _slack_pose()
 	_enter(State.FALL)
@@ -436,7 +444,17 @@ func _update_taut(delta: float) -> void:
 	_taut_amount = move_toward(_taut_amount, 1.0 if _taut else 0.0, delta * rate)
 	if before < 1.0 and _taut_amount >= 1.0:
 		taut_ready.emit()
-	_cable_mat.albedo_color = CABLE_COLOR.lerp(TAUT_COLOR, _taut_amount)
+	_set_rope_color(CABLE_COLOR.lerp(TAUT_COLOR, _taut_amount))
+
+
+func _set_rope_color(color: Color) -> void:
+	if color == _rope_color:
+		return
+	_rope_color = color
+	if _cable_mat.albedo_texture != null:
+		BossCablePalette.set_rope_color(_cable_mat, color)
+	else:
+		_cable_mat.albedo_color = color
 
 
 # --- geometry --------------------------------------------------------------------------------------
@@ -525,11 +543,11 @@ func _apply_points() -> void:
 func _build_visuals() -> void:
 	var thick: float = Tune.data.boss_cable_thickness_m
 	var models: Dictionary = get_model_meshes()
-	_cable_mat = StandardMaterial3D.new()
-	_cable_mat.albedo_color = CABLE_COLOR
-	_cable_mat.roughness = 0.55
 	var seg_mesh: Mesh = models.get("segment", null)
 	if seg_mesh == null:
+		_cable_mat = StandardMaterial3D.new()
+		_cable_mat.albedo_color = CABLE_COLOR
+		_cable_mat.roughness = 0.55
 		var cyl: CylinderMesh = CylinderMesh.new()
 		cyl.top_radius = thick * 0.5
 		cyl.bottom_radius = thick * 0.5
@@ -537,21 +555,20 @@ func _build_visuals() -> void:
 		cyl.radial_segments = 8
 		cyl.rings = 1
 		seg_mesh = cyl
-	var cable_surface: int = surface_index(seg_mesh, "siphon_cable")
+	else:
+		_cable_mat = BossCablePalette.material(CABLE_COLOR, 0.55)
 	for i: int in Tune.data.boss_cable_segments:
 		var mesh: MeshInstance3D = MeshInstance3D.new()
 		mesh.name = "Segment%d" % i
 		mesh.mesh = seg_mesh
-		if seg_mesh is CylinderMesh:
-			mesh.material_override = _cable_mat
-		elif cable_surface >= 0:
-			mesh.set_surface_override_material(cable_surface, _cable_mat) # taut tint on the rope only
+		_paint_chain_part(mesh)
 		_segment_root.add_child(mesh)
 		_segments.append(mesh)
 	if models.has("end_clamp"):
 		_end_clamp = MeshInstance3D.new()
 		_end_clamp.name = "EndClamp"
 		_end_clamp.mesh = models["end_clamp"]
+		_paint_chain_part(_end_clamp)
 		_segment_root.add_child(_end_clamp)
 	_points.resize(_segments.size() + 1)
 	_anchor_mat = StandardMaterial3D.new()
@@ -567,11 +584,28 @@ func _show_live_anchor() -> void:
 	var models: Dictionary = get_model_meshes()
 	if models.has("anchor"):
 		_anchor_mesh.mesh = models["anchor"]
+		_paint_anchor(models["anchor"])
 		var idx: int = surface_index(models["anchor"], "siphon_weakpoint")
 		if idx >= 0:
 			_anchor_mesh.set_surface_override_material(idx, _anchor_mat)
 	else:
 		_anchor_mesh.material_override = _anchor_mat
+
+
+## One material for the whole chain; the taut tint repaints the rope's palette pixel only.
+func _paint_chain_part(part: MeshInstance3D) -> void:
+	if part.mesh is CylinderMesh:
+		part.material_override = _cable_mat
+	else:
+		part.set_surface_override_material(0, _cable_mat)
+
+
+func _paint_anchor(mesh: Mesh) -> void:
+	if _hardware_mat == null:
+		_hardware_mat = BossCablePalette.material()
+	for i: int in _anchor_mesh.get_surface_override_material_count():
+		_anchor_mesh.set_surface_override_material(i, null)
+	_anchor_mesh.set_surface_override_material(0, _hardware_mat)
 
 
 func _update_anchor_glow() -> void:

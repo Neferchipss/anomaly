@@ -72,6 +72,7 @@ func _ready() -> void:
 	jab_attack.parried.connect(_on_jab_parried)
 	jab_attack.landed.connect(func(_who: Node) -> void: _hit_this_attack = true)
 	parry_tell.target_meshes = [fist_mesh]
+	BossTellLight.attach(parry_tell)
 	circle.top_level = true
 	circle.visible = false
 	_joint_mat = joint_mesh.get_active_material(0) as StandardMaterial3D
