@@ -13,15 +13,13 @@ import rigcfg, meshparts as MP
 
 cfg = rigcfg.load()
 NAME = cfg.sub('objects.body', cfg['name'])          # the working mesh object's name
-src_col = bpy.data.collections.get(cfg.sub('source.collection', 'Collection'))
-SCENE_ONLY = src_col is None or not src_col.all_objects      # game-mesh files (the Pouncer) keep their parts in the scene root
+src_col = bpy.data.collections[cfg.sub('source.collection', 'Collection')]
 # Exclude every other top-level collection first: sculpt files hold drivers/relations across collections, and the
 # Jackal's Cube_0081 sits 1.7 m lower (under the floor, wrecking the height scale) unless the others are excluded.
-if not SCENE_ONLY:
-    for lc in bpy.context.view_layer.layer_collection.children:
-        lc.exclude = (lc.name != src_col.name)
-    bpy.context.view_layer.update()
-objs = [o for o in (sorted(bpy.context.scene.objects, key=lambda o: o.name) if SCENE_ONLY else src_col.all_objects) if o.type == 'MESH']
+for lc in bpy.context.view_layer.layer_collection.children:
+    lc.exclude = (lc.name != src_col.name)
+bpy.context.view_layer.update()
+objs = [o for o in src_col.all_objects if o.type == 'MESH']
 skip = set(cfg.sub('source.skip_objects', []))
 # ---- 1. drop exact duplicates (same vertex count, position and size)
 seen, keep = {}, []
@@ -77,27 +75,18 @@ if glb and os.path.exists(glb):
     off = Vector(((slo.x + shi.x - glo.x - ghi.x) / 2, (slo.y + shi.y - glo.y - ghi.y) / 2, slo.z - glo.z))
     verts, polys, uvs, imgs = [], [], [], []
     for o in gl:
-        d = o.data; uvl = d.uv_layers.active.data if d.uv_layers.active else None
+        d = o.data; uvl = d.uv_layers.active.data; mat = d.materials[0] if d.materials else None
+        img = next((n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE'), None) if mat and mat.node_tree else None
         d.calc_loop_triangles()
-
-        def mat_look(mat):         # texture image, or the flat base colour for untextured parts (the Pouncer's bottles)
-            if not (mat and mat.node_tree): return None
-            img = next((n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE'), None)
-            if img: return img
-            bsdf = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-            return tuple(bsdf.inputs['Base Color'].default_value) if bsdf else None
-        looks = [mat_look(m) for m in d.materials] or [None]
         for lt in d.loop_triangles:
             base = len(verts)
             for li in lt.loops:
-                verts.append(o.matrix_world @ d.vertices[d.loops[li].vertex_index].co + off)
-                uvs.append(uvl[li].uv.copy() if uvl else Vector((0, 0)))
-            polys.append((base, base + 1, base + 2)); imgs.append(looks[min(lt.material_index, len(looks) - 1)])
+                verts.append(o.matrix_world @ d.vertices[d.loops[li].vertex_index].co + off); uvs.append(uvl[li].uv.copy())
+            polys.append((base, base + 1, base + 2)); imgs.append(img)
     bvh = BVHTree.FromPolygons(verts, polys); pix = {}
 
     def sample(img, uv):
         if img is None: return (0.7, 0.7, 0.7, 1)
-        if isinstance(img, tuple): return img
         if img.name not in pix: pix[img.name] = (list(img.pixels), img.size[0], img.size[1])
         p, w, h = pix[img.name]
         i = ((int((uv.y % 1.0) * h) % h) * w + int((uv.x % 1.0) * w) % w) * 4
@@ -121,16 +110,6 @@ for c in list(bpy.data.collections):
     if c.name != 'work': bpy.data.collections.remove(c)
 MP.purge()
 # ---- 7. UniRig input (before the prep hook, as in the Jackal run: the skeleton is predicted on the plain sculpt pose)
-# mesh.unirig_skip_parts: props that are rigid on one bone anyway (the Pouncer's back bottles) are left out of the UniRig input,
-# because UniRig grows extra limb chains into tall add-ons (52 bones instead of 22). The full mesh is restored afterwards.
-skip_ids = cfg.part_ids(cfg.sub('mesh.unirig_skip_parts', []))
-full_me = None
-if skip_ids:
-    full_me = me.copy()
-    bm = bmesh.new(); bm.from_mesh(me); lay = bm.faces.layers.int['part']
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[lay] in skip_ids], context='FACES')
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
-    bm.to_mesh(me); bm.free(); me.update()
 bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
 bpy.ops.export_scene.gltf(filepath=cfg.work('unirig_input.glb'), use_selection=True)
 bpy.ops.wm.obj_export(filepath=cfg.work('unirig_input.obj'), export_selected_objects=True, export_materials=False,
@@ -138,8 +117,6 @@ bpy.ops.wm.obj_export(filepath=cfg.work('unirig_input.obj'), export_selected_obj
 lo, hi = MP.bounds([v.co for v in me.vertices])
 json.dump(dict(lo=list(lo), hi=list(hi)), open(cfg.work('unirig_input_bounds.json'), 'w'))
 MP.save(cfg, 'unirig_input')                  # what UniRig sees: skeleton_score.py scores against this mesh
-if full_me is not None:
-    ob.data = full_me; bpy.data.meshes.remove(me); me = full_me; me.name = NAME
 # ---- 8. character prep hook (mesh edits before rigging; may write landmarks.json for bone_cleanup)
 hook = cfg.sub('hooks.after_decimate')
 if hook:

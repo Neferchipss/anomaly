@@ -1,15 +1,14 @@
 {
-  "_about": "Jackal Pouncer (fodder B): same skeleton layout and bone names as the Jackal Claw (jackal_claw.json), no hair, no held weapon. Source = the game mesh jackal_pouncer.blend (parts live in the scene root, not in a collection).",
+  "_about": "Jackal Pouncer (fodder B): same skeleton layout and bone names as the Jackal Claw (jackal_claw.json), no hair, no held weapon. Source = the game mesh jackal_pouncer.blend, prepared by jackal_pouncer_prep_source.py (parts into a collection, flat parts get UV+image). Step 2 is jackal_pouncer_skeleton.py: UniRig predicted 30-46 bones on this mesh, so the 22 joints are hand-placed.",
   "name": "jackal_pouncer",
   "work_dir": ".swarm/rig/jackal_pouncer",
   "objects": { "body": "jackal_pouncer", "rig": "jackal_pouncer_rig" },
 
-  "source": { "blend": "art-src/enemies/jackal_pouncer/jackal_pouncer.blend", "collection": "Collection" },
+  "source": { "blend": ".swarm/rig/jackal_pouncer/jackal_pouncer_source.blend", "collection": "Collection" },
   "mesh": {
     "height_m": 1.989, "rotate_z_deg": 0, "floor_to_zero": false,
     "target_tris": 11000,
-    "unirig_skip_parts": ["bottle_l", "bottle_r"],
-    "colour_from_glb": "game/art/enemies/jackal_pouncer/jackal_pouncer.glb"
+    "colour_from_glb": ".swarm/rig/jackal_pouncer/jackal_pouncer_colour.glb"
   },
 
   "skeleton": {
