@@ -41,7 +41,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 | Thing | Where |
 |---|---|
 | Player scene: CharacterBody3D, camera, input | `game/player/player.tscn` |
-| Health component (reused by enemies through the contract) | `game/player/health.gd` |
+| Health component (reused by enemies through the contract) | `game/player/player_health.gd` |
 | Multi-F Gun: one scene, three mode resources (pistol, assault rifle, volley gun), transform animation | `game/weapons/multi_f/` |
 | Parry/melee, Rage, dash | `game/player/abilities/` |
 | Grapple (to grapple points only) and satchel charge | `game/player/abilities/` |
