@@ -252,41 +252,26 @@ func _to_dress(node: Node3D, local: Transform3D) -> Transform3D:
 func _dress_kit() -> void:
 	var put: Dictionary = {}
 	var floors: Node = scene_root.get_node("Geometry/Floors")
-	# low kit rails along both walls of the two ramps
-	for nm: String in ["IntakeRamp1", "IntakeRamp2"]:
-		var r: CSGBox3D = floors.get_node(nm) as CSGBox3D
-		for sx: float in [-1.0, 1.0]:
-			for i: int in range(int(r.size.z / 1.28) - 1):
-				_kit_add(put, "b08_catwalk_rail_1m", _to_dress(r, _kit_xf(Vector3(sx * 13.2, r.size.y * 0.5, -r.size.z * 0.5 + 1.28 * (float(i) + 1.0)))))
-	# overlook: a 2 m rail run along the drop and corners at both ends
+	# Triangle budget (#796): the kit pieces are 1 k to 6 k tris each, so only a few of each go in. Visual only.
+	# low kit rails along the outer wall edge of the first ramp
+	var r: CSGBox3D = floors.get_node("IntakeRamp1") as CSGBox3D
+	for sx: float in [-1.0, 1.0]:
+		for i: int in range(2):
+			_kit_add(put, "b08_catwalk_rail_1m", _to_dress(r, _kit_xf(Vector3(sx * 13.2, r.size.y * 0.5, -r.size.z * 0.5 + 6.4 + 1.28 * float(i)))))
+	# overlook: one 2 m rail and a corner at the drop
 	var od: CSGBox3D = floors.get_node("OverlookDeck") as CSGBox3D
-	for k: int in range(10):
-		var x: float = -11.5 + k * 2.56
-		var piece: String = "b08_catwalk_rail_2m" if k % 2 == 0 else "b08_catwalk_rail_2m_b"
-		_kit_add(put, piece, _to_dress(od, _kit_xf(Vector3(x, 1.0, -od.size.z * 0.5 + 1.2), 90.0)))
+	_kit_add(put, "b08_catwalk_rail_2m", _to_dress(od, _kit_xf(Vector3(-11.5, 1.0, -od.size.z * 0.5 + 1.2), 90.0)))
 	_kit_add(put, "b08_catwalk_rail_corner", _to_dress(od, _kit_xf(Vector3(-13.6, 1.0, -od.size.z * 0.5 + 1.2), 0.0)))
-	_kit_add(put, "b08_catwalk_rail_corner_b", _to_dress(od, _kit_xf(Vector3(13.6, 1.0, -od.size.z * 0.5 + 1.2), 90.0)))
-	# the piston hall: raised plates with service stairs up to them
+	# the piston hall: service stairs up the side
 	var ph: CSGBox3D = floors.get_node("PistonHallFloor") as CSGBox3D
-	var stairs: Array[String] = ["b08_stair_run_long", "b08_stair_run_short", "b08_stair_run_mid", "b08_stair_run_narrow_long", "b08_stair_run_wide_short", "b08_stair_run_wide_mid"]
-	for sx2: float in [-1.0, 1.0]:
-		_kit_add(put, "b08_platform_deck", _to_dress(ph, _kit_xf(Vector3(sx2 * 11.5, 1.0, 0.0), 0.0, 1.2)))
-		for i2: int in range(stairs.size()):
-			_kit_add(put, stairs[i2], _to_dress(ph, _kit_xf(Vector3(sx2 * 7.6, 1.0, -12.5 + i2 * 5.0), sx2 * 90.0, 1.3)))
+	_kit_add(put, "b08_stair_run_long", _to_dress(ph, _kit_xf(Vector3(-7.6, 1.0, -8.0), -90.0, 1.3)))
+	_kit_add(put, "b08_stair_run_narrow_long", _to_dress(ph, _kit_xf(Vector3(7.6, 1.0, 6.0), 90.0, 1.3)))
 	# wall furniture between the ribs: ducts low, louvres and window frames higher up
-	var ducts: Array[String] = ["b08_duct_2p5x0p5x0p25", "b08_duct_2x0p375x0p625", "b08_duct_1x0p625x0p5", "b08_duct_1p25x0p5x0p25", "b08_duct_1x0p25x0p375"]
-	for k2: int in range(12):
-		var zz: float = -53.0 - 14.0 * k2
-		var fy: float = _floor_y(zz)
-		for sx3: float in [-1.0, 1.0]:
-			var wx: float = sx3 * 14.2
-			var face: float = 0.0 if sx3 < 0.0 else 180.0
-			_kit_add(put, ducts[(k2 + int(sx3 + 1.0)) % ducts.size()], _kit_xf(Vector3(wx, fy + 0.1, zz + 2.0), face, 1.8))
-			match k2 % 4:
-				0: _kit_add(put, "b08_window_frame_wide", _kit_xf(Vector3(wx, fy + 11.0, zz), face, 2.2))
-				1: _kit_add(put, "b08_louvre_wall", _kit_xf(Vector3(wx, fy + 10.0, zz), face, 2.4))
-				2: _kit_add(put, "b08_window_frame_square", _kit_xf(Vector3(wx, fy + 11.0, zz), face, 2.2))
-				3: _kit_add(put, "b08_louvre_wall_b", _kit_xf(Vector3(wx, fy + 10.0, zz), face, 2.4))
+	_kit_add(put, "b08_duct_2p5x0p5x0p25", _kit_xf(Vector3(-14.2, _floor_y(-67.0) + 0.1, -65.0), 0.0, 1.8))
+	_kit_add(put, "b08_duct_1x0p625x0p5", _kit_xf(Vector3(14.2, _floor_y(-81.0) + 0.1, -79.0), 180.0, 1.8))
+	_kit_add(put, "b08_duct_1x0p25x0p375", _kit_xf(Vector3(-14.2, _floor_y(-109.0) + 0.1, -107.0), 0.0, 1.8))
+	_kit_add(put, "b08_window_frame_wide", _kit_xf(Vector3(-14.2, _floor_y(-53.0) + 11.0, -53.0), 0.0, 2.2))
+	_kit_add(put, "b08_louvre_wall_b", _kit_xf(Vector3(14.2, _floor_y(-95.0) + 10.0, -95.0), 180.0, 2.4))
 	var mats: Dictionary = {}
 	for piece2: String in put:
 		if piece2.contains("duct") or piece2.contains("louvre") or piece2.contains("window"):

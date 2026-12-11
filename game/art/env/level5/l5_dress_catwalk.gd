@@ -282,56 +282,27 @@ func _to_dress(node: Node3D, local: Transform3D) -> Transform3D:
 ## stays off the walking line (x = 0) and is visual only; the wreck palette replaces the kit's slate trim.
 func _dress_kit() -> void:
 	var put: Dictionary = {}
-	# low kit rails along the inner edge of both ramps and the top deck
-	for nm: String in ["Ramp1", "Ramp2"]:
-		var r: CSGBox3D = _floor(nm)
-		for sx: float in [-1.0, 1.0]:
-			for i: int in range(int(r.size.z / 1.28) - 1):
-				var z: float = -r.size.z * 0.5 + 1.28 * (float(i) + 1.0)
-				_kit_add(put, "b08_catwalk_rail_1m", _to_dress(r, _kit_xf(Vector3(sx * 3.55, r.size.y * 0.5, z))))
-	var deck: CSGBox3D = _floor("TopDeck")
-	var exit_l: CSGBox3D = _floor("FoundryExitLanding")
+	# Triangle budget (#796): the kit pieces are 1 k to 6 k tris each, so only a few of each go in.
+	var r: CSGBox3D = _floor("Ramp1")
+	for sx: float in [-1.0, 1.0]:
+		for i: int in range(2):
+			_kit_add(put, "b08_catwalk_rail_1m", _to_dress(r, _kit_xf(Vector3(sx * 3.55, r.size.y * 0.5, -r.size.z * 0.5 + 6.4 + 1.28 * float(i)))))
 	var term: CSGBox3D = _floor("TerminalLanding")
-	for sx2: float in [-1.0, 1.0]:
-		for i2: int in range(int(deck.size.z / 1.28) - 1):
-			_kit_add(put, "b08_catwalk_rail_1m", _to_dress(deck, _kit_xf(Vector3(sx2 * 7.5, 0.6, -deck.size.z * 0.5 + 1.28 * (float(i2) + 1.0)))))
-		for i3: int in range(int(term.size.z / 1.28) - 2):
-			_kit_add(put, "b08_catwalk_rail_1m", _to_dress(term, _kit_xf(Vector3(sx2 * 10.5, 0.6, -term.size.z * 0.5 + 1.28 * (float(i3) + 1.5)))))
-		for i4: int in range(int(exit_l.size.z / 1.28) - 2):
-			_kit_add(put, "b08_catwalk_rail_1m", _to_dress(exit_l, _kit_xf(Vector3(sx2 * 14.5, 1.0, -exit_l.size.z * 0.5 + 1.28 * (float(i4) + 1.5)))))
-		# landing end rails (2 m runs) and the four kinds of corner
-		for k: int in range(3):
-			var x: float = sx2 * (4.6 + 2.56 * k)
-			_kit_add(put, "b08_catwalk_rail_2m", _to_dress(term, _kit_xf(Vector3(x, 0.6, term.size.z * 0.5 - 1.0), 90.0)))
-			_kit_add(put, "b08_catwalk_rail_2m_b", _to_dress(term, _kit_xf(Vector3(x, 0.6, -term.size.z * 0.5 + 1.0), 90.0)))
-		var yaw: float = 0.0 if sx2 < 0.0 else 90.0
-		_kit_add(put, "b08_catwalk_rail_corner", _to_dress(term, _kit_xf(Vector3(sx2 * 10.5, 0.6, term.size.z * 0.5 - 1.0), yaw)))
-		_kit_add(put, "b08_catwalk_rail_corner_b", _to_dress(term, _kit_xf(Vector3(sx2 * 10.5, 0.6, -term.size.z * 0.5 + 1.0), yaw + 90.0)))
-		_kit_add(put, "b08_catwalk_rail_corner_c", _to_dress(deck, _kit_xf(Vector3(sx2 * 7.5, 0.6, -deck.size.z * 0.5 + 1.0), yaw + 90.0)))
-		_kit_add(put, "b08_catwalk_rail_pocket", _to_dress(exit_l, _kit_xf(Vector3(sx2 * 14.5, 1.0, exit_l.size.z * 0.5 - 1.0), yaw)))
-	# stair runs: service steps either side of the terminal landing
-	var stairs: Array[String] = ["b08_stair_run_long", "b08_stair_run_short", "b08_stair_run_mid", "b08_stair_run_narrow_long", "b08_stair_run_wide_short", "b08_stair_run_wide_mid"]
-	for sx3: float in [-1.0, 1.0]:
-		for i5: int in range(stairs.size()):
-			_kit_add(put, stairs[i5], _to_dress(term, _kit_xf(Vector3(sx3 * 8.0, 0.6, -term.size.z * 0.5 + 4.0 + i5 * 4.6), -sx3 * 90.0, 1.4)))
-	# wall furniture on the chamber walls, between the pipe stacks
-	var ducts: Array[String] = ["b08_duct_2p5x0p5x0p25", "b08_duct_2x0p375x0p625", "b08_duct_1x0p625x0p5", "b08_duct_1p25x0p5x0p25", "b08_duct_1x0p25x0p375"]
-	for k2: int in range(11):
-		var zz: float = -19.0 - 22.0 * k2
-		for sx4: float in [-1.0, 1.0]:
-			var wx: float = sx4 * 43.0
-			var face: float = 0.0 if sx4 < 0.0 else 180.0
-			match k2 % 4:
-				0: _kit_add(put, "b08_window_frame_wide", _kit_xf(Vector3(wx, 6.0, zz), face, 3.4))
-				1: _kit_add(put, "b08_window_frame_square", _kit_xf(Vector3(wx, 6.0, zz), face, 3.4))
-				2: _kit_add(put, "b08_louvre_wall", _kit_xf(Vector3(wx, 24.0, zz), face, 3.4))
-				3: _kit_add(put, "b08_louvre_wall_b", _kit_xf(Vector3(wx, 24.0, zz), face, 3.4))
-			_kit_add(put, ducts[(k2 + int(sx4 + 1.0)) % ducts.size()], _kit_xf(Vector3(wx, 16.0 + (k2 % 3) * 3.0, zz + 6.0), face, 3.0))
-	# gantry platforms beside the core
-	for sx5: float in [-1.0, 1.0]:
-		for pz: float in [-130.0, -190.0]:
-			_kit_add(put, "b08_platform_deck", _kit_xf(Vector3(sx5 * 33.0, 10.0, pz), 0.0, 2.0))
-		_kit_add(put, "b08_platform_walled", _kit_xf(Vector3(sx5 * 33.0, -34.0, -160.0), 0.0, 1.3))
+	var exit_l: CSGBox3D = _floor("FoundryExitLanding")
+	_kit_add(put, "b08_catwalk_rail_corner_b", _to_dress(term, _kit_xf(Vector3(10.5, 0.6, -term.size.z * 0.5 + 1.0), 180.0)))
+	_kit_add(put, "b08_catwalk_rail_2m_b", _to_dress(term, _kit_xf(Vector3(-6.0, 0.6, -term.size.z * 0.5 + 1.0), 90.0)))
+	_kit_add(put, "b08_catwalk_rail_pocket", _to_dress(exit_l, _kit_xf(Vector3(-14.5, 1.0, exit_l.size.z * 0.5 - 1.0), 0.0)))
+	# service steps beside the terminal landing
+	_kit_add(put, "b08_stair_run_short", _to_dress(term, _kit_xf(Vector3(-8.0, 0.6, -term.size.z * 0.5 + 4.0), 90.0, 1.4)))
+	_kit_add(put, "b08_stair_run_mid", _to_dress(term, _kit_xf(Vector3(8.0, 0.6, -term.size.z * 0.5 + 8.6), -90.0, 1.4)))
+	_kit_add(put, "b08_stair_run_wide_short", _to_dress(term, _kit_xf(Vector3(-8.0, 0.6, -term.size.z * 0.5 + 13.2), 90.0, 1.4)))
+	# wall furniture on the chamber walls
+	_kit_add(put, "b08_window_frame_square", _kit_xf(Vector3(-43.0, 6.0, -41.0), 0.0, 3.4))
+	_kit_add(put, "b08_louvre_wall", _kit_xf(Vector3(43.0, 24.0, -63.0), 180.0, 3.4))
+	_kit_add(put, "b08_duct_1p25x0p5x0p25", _kit_xf(Vector3(-43.0, 16.0, -85.0), 0.0, 3.0))
+	_kit_add(put, "b08_duct_1x0p625x0p125_a", _kit_xf(Vector3(43.0, 19.0, -107.0), 180.0, 3.0))
+	# one gantry platform beside the core
+	_kit_add(put, "b08_platform_deck", _kit_xf(Vector3(33.0, 10.0, -130.0), 0.0, 2.0))
 	var rail_mat: Material = Mats.rib()
 	var mats: Dictionary = {}
 	for piece: String in put:
