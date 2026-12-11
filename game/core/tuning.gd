@@ -1231,3 +1231,6 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
 ## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
 @export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)
+@export_group("Boss title card", "boss_title_card_")
+## Seconds the final boss's comic title card stays up after `boss_started`.
+@export_range(0.5, 5.0, 0.1) var boss_title_card_s: float = 2.0

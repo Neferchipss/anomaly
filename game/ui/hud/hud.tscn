@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/crosshair/crosshair.tscn" id="2"]
@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://ui/hud/enemy_counter.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://ui/hud/tool_get_card.tscn" id="toolcard"]
+[ext_resource type="PackedScene" path="res://ui/hud/boss_title_card.tscn" id="bosstitle"]
 
 [ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhp"]
 [ext_resource type="PackedScene" path="res://vfx/parry/parry_feedback.tscn" id="parryfx"]
@@ -121,6 +122,13 @@ offset_top = 24.0
 offset_right = 120.0
 offset_bottom = 76.0
 grow_horizontal = 2
+
+[node name="BossTitleCard" parent="Root" instance=ExtResource("bosstitle")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 
 [node name="GrapplePrompt" parent="Root" instance=ExtResource("7")]
 unique_name_in_owner = true
