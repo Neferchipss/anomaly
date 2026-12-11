@@ -67,8 +67,7 @@ const ARENA_WAVE_LIMITS := {
 ## Arena+wave scenes over the design's arena budget today (1,500 draw items, 250k tris), with the measured number
 ## (same 10% growth rule as KNOWN_OVER). Remove an entry when the arena gets under budget.
 const ARENA_WAVE_KNOWN_OVER := {
-	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2303, "tris": 318538},
-	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 1870},
+	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 1595, "tris": 318506},
 	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 454082},
 }
 
