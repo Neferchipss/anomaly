@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_boss_heart.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="2_shutter"]
@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p2.tres" id="18_w2"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p3.tres" id="19_w3"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p3_late.tres" id="20_w3late"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_boss_oculi.tscn" id="21_oculi"]
 
 [sub_resource type="ShaderMaterial" id="m_shell"]
 shader = ExtResource("12_comic")
@@ -111,6 +112,10 @@ emission_energy_multiplier = 1.8
 
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(7, 3, 2.4)
+
+[sub_resource type="CylinderShape3D" id="lid_shape"]
+height = 1.0
+radius = 3.7
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.03, 0.02, 0.03, 1)
@@ -248,6 +253,36 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.9, 29.7)
 operation = 2
 size = Vector3(2.4, 2.8, 5.4)
 material = SubResource("m_stub")
+
+[node name="OculusEast" type="CSGCylinder3D" parent="Geometry/Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 22.75, 0)
+operation = 2
+radius = 3.5
+height = 2.0
+sides = 32
+material = SubResource("m_girder")
+
+[node name="OculusWest" type="CSGCylinder3D" parent="Geometry/Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 22.75, 0)
+operation = 2
+radius = 3.5
+height = 2.0
+sides = 32
+material = SubResource("m_girder")
+
+[node name="OculusLids" type="Node3D" parent="Geometry"]
+
+[node name="LidEast" type="StaticBody3D" parent="Geometry/OculusLids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 22.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/OculusLids/LidEast"]
+shape = SubResource("lid_shape")
+
+[node name="LidWest" type="StaticBody3D" parent="Geometry/OculusLids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 22.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/OculusLids/LidWest"]
+shape = SubResource("lid_shape")
 
 [node name="Floor" type="Node3D" parent="Geometry"]
 
@@ -768,6 +803,8 @@ material = SubResource("m_station")
 
 [node name="Slot" type="Marker3D" parent="SupplyStations/FloorStation_3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="Oculi" parent="." instance=ExtResource("21_oculi")]
 
 [node name="Enemies" type="Node3D" parent="."]
 

@@ -1,0 +1,13 @@
+{
+  "scene": "res://enemies/boss/boss_core_hall_proof_0.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-1115-1-east-oculus", "position": [14.0, 1.7, 6.0], "look_at": [17.5, 22.0, 0.0], "fov": 55},
+    {"name": "task-1115-2-west-oculus", "position": [-14.0, 1.7, -6.0], "look_at": [-17.5, 22.0, 0.0], "fov": 55},
+    {"name": "task-1115-3-wide-both-and-core", "position": [0.0, 1.7, 21.0], "look_at": [0.0, 6.4, 12.2], "fov": 78}
+  ]
+}
