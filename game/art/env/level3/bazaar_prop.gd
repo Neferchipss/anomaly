@@ -62,7 +62,7 @@ func _ready() -> void:
 	InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return not key.ends_with("_nl"))
 
 
-func _instantiate_glb(path: String) -> Node:
+static func _instantiate_glb(path: String) -> Node:
 	if ResourceLoader.exists(path, "PackedScene"):
 		var packed := ResourceLoader.load(path, "PackedScene") as PackedScene
 		if packed != null:
@@ -89,7 +89,7 @@ func _restyle(root: Node) -> void:
 		_restyle(c)
 
 
-func _material_for(key: String) -> Material:
+static func _material_for(key: String) -> Material:
 	if _cache.has(key):
 		return _cache[key]
 	var m := ShaderMaterial.new()

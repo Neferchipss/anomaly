@@ -66,7 +66,7 @@ const KNOWN_OVER := {
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2090, "csg_nodes": 64, "hull_passes": 870, "dir_splits": 4, "dir_distance": 110},
 	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 1744, "csg_nodes": 113, "hull_passes": 763, "dir_splits": 4, "dir_distance": 135},
 	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"draw_items": 7306, "tris": 272464, "casters": 306, "csg_nodes": 63, "hull_passes": 3430, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 5318, "tris": 196012, "csg_nodes": 63, "hull_passes": 2525, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/l3_c3b_blast_breach.tscn": {"tris": 172651, "csg_nodes": 63, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level3/level_3.tscn": {"draw_items": 16749, "tris": 796554, "casters": 826, "csg_nodes": 293, "hull_passes": 7699, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level5/level_5.tscn": {"omni_spot": 43, "csg_nodes": 341, "dir_splits": 4, "dir_distance": 120},  # #883 Level 5, over budget: optimise (see #967)
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
