@@ -25,7 +25,8 @@ const PROTECTED = [
 ];
 
 const globRe = (g) => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/?/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
-const matches = (path, globs) => globs.some((g) => globRe(g).test(path));
+// a Touches entry ending in '/' means everything under that folder (2026-12-11: 'game/art/' rejected game/art/env/...)
+const matches = (path, globs) => globs.some((g) => globRe(g.endsWith('/') ? `${g}**` : g).test(path));
 const section = (body, name) => {
   const m = new RegExp(`###\\s*${name}[ \\t]*\\n([\\s\\S]*?)(?=\\n###|$)`, 'i').exec((body || '').replace(/\r\n/g, '\n'));
   return m ? m[1].replace(/<!--[\s\S]*?-->/g, '').trim() : '';
@@ -116,10 +117,17 @@ for (const f of files) {
 const proofRaw = section(body, 'Proof');
 const hasImg = /!\[[^\]]*\]\([^)\s]+\)|<img[^>]+src=/i.test(proofRaw);
 // a proof image shows the game: required when the PR changes it (docs, research notes and tooling show their result in the diff)
-const touchesGame = files.some((f) => /^(game|art-src)\//.test(f.path));
-if (!hasImg && touchesGame && type !== 'council') fails.push('No Proof image in the PR body (this PR changes the game).');
+// tests and Godot .uid metadata change nothing the player sees: a PR of only those needs no image (2026-12-11:
+// four finished Haiku test tasks blocked here). The orchestrator can also waive it for a behaviour with nothing to
+// show (e.g. pause on pad disconnect) by writing "Proof: test output" in the task; the PR then pastes the test result.
+const touchesGame = files.some((f) => /^(game|art-src)\//.test(f.path) && !f.path.startsWith('game/tests/') && !f.path.endsWith('.uid'));
+const proofWaived = /^\s*Proof:\s*test output\b/im.test(issueBody || '');
+if (!hasImg && touchesGame && type !== 'council') {
+  if (proofWaived && /\b\d+\/\d+ passed\b/.test(proofRaw)) notes.push('Proof image waived by the task ("Proof: test output"); the test result is pasted.');
+  else fails.push(`No Proof image in the PR body (this PR changes the game)${proofWaived ? '; the task waives the image: paste the test result line (e.g. "4/4 passed") under Proof instead' : ''}.`);
+}
 const REF_LANES = ['feel', 'art', 'ui', 'enemies', 'levels'];
-if (REF_LANES.includes(lane) && !['council', 'balance', 'research'].includes(type)) {
+if (REF_LANES.includes(lane) && !['council', 'balance', 'research'].includes(type) && !proofWaived && touchesGame) {
   const refs = section(body, 'References');
   if (!refs || /^n\/?a\b/i.test(refs.trim())) fails.push('Empty "References" section: work the player sees or hears needs references from games that do it well (kb/guides/references.md).');
   else if (!/https?:\/\/|kb\/references\//.test(refs)) fails.push('"References" names no link or kb/references/ breakdown.');
