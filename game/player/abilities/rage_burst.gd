@@ -12,12 +12,16 @@ const ProjectileScript := preload("res://combat/parryable_projectile.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
 const CENTRE_M := 1.0
 const MAX_COLLIDERS := 256
+## Set on an enemy while the Burst's stagger lasts: a weakpoint kill then always drops health.
+const STAGGERED_META := &"rage_burst_staggered"
 
 var rage_active := false
 ## True once this activation's Burst has been used.
 var used := false
 
 var _activated_frame: int = -1
+## Enemies carrying `STAGGERED_META`.
+var _marked: Array[Node] = []
 
 @onready var _player: Player = owner as Player
 
@@ -28,7 +32,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"rage"):
+	_clear_ended_marks()
+	if RageChord.just_pressed():
 		try_burst()
 
 
@@ -106,6 +111,26 @@ func _hit(target: Node3D, centre: Vector3) -> void:
 		var rage: Node = _player.get_node_or_null(^"Rage")
 		if rage != null:
 			rage.call(&"mark_cold_read", target)
+		_mark_staggered(target)
+
+
+func _mark_staggered(target: Node) -> void:
+	if target.has_method(&"is_staggered") and target.call(&"is_staggered"):
+		target.set_meta(STAGGERED_META, true)
+		if not _marked.has(target):
+			_marked.append(target)
+
+
+## Polled, not `stagger_ended`: `EnemyBase` never emits it when a stagger with no weakpoint bonus
+## (the Burst's) runs out. A kill is announced within the hit, so the mark is still there for it.
+func _clear_ended_marks() -> void:
+	for i: int in range(_marked.size() - 1, -1, -1):
+		var target: Variant = _marked[i]
+		if is_instance_valid(target) and target.call(&"is_staggered"):
+			continue
+		if is_instance_valid(target):
+			target.remove_meta(STAGGERED_META)
+		_marked.remove_at(i)
 
 
 func _destroy_projectiles(centre: Vector3, radius: float) -> void:

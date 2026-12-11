@@ -37,11 +37,11 @@ Everything the player is and holds: the first-person controller and camera, heal
 | Breakable props (D-006 C, #628) | `game/systems/breakable/` (`breakable.gd`, `breakable.tscn`, `cover_crate.tscn`), test `game/tests/test_breakable.gd`, demo `dev/breakable_demo.tscn` | A `StaticBody3D` any scene can use: `kind` crate/drum/lamp/jar/junk/cover_crate. Shots reach it through `apply_damage(amount, source)` (one hit per physics frame, so volley pellets count once); `Events.explosion` breaks it in `radius + fun_blast_reach_m`. Marked = 1 hit, cover crate 2 (`Tune.data.fun_*`). Swaps to the kit's `_broken` art, throws debris, drops by kind (crate/jar: ammo for the emptier gun via `AmmoDrops._emptier_mode`, or small health under 50 HP; drum/lamp: fire/ink burst, enemies only; junk: tally only), pickups collect from 3 m, cover crates drop ammo only, 2 per `arena_id` (budget resets on `Events.arena_started`). Marked props call `Ledger.report_salvage(level_id, prop_id)`; `broken(prop)` signal is the hook for sound and comic words. Placing `cover_crate.tscn` in Level 1's arenas is a levels-lane edit (not done here). |
 | Bad Ideas, Looks class (#658) | `game/systems/bad_ideas/bad_ideas.gd` (autoload `BadIdeas`), effects `ink_only_effect.gd`, `red_ink_effect.gd`, `pinata_effect.gd`; dev `dev/bad_ideas_dev.tscn`; test `game/tests/test_bad_ideas_looks.gd` | `unlocked(id)` / `active()` / `set_active(id, on)` / `can_use(level_id)`; the first three Ledger Contraband unlock `ink_only`, `red_ink`, `pinata_dead` in order, later ones are stored. Effect nodes exist only while active and `can_use` (Progress). Saves `user://bad_ideas.json` (headless: `bad_ideas_headless.json`). Red ink reads `Tune.data.gore_enabled`; numbers are `Tune.data.bad_idea_*`. A test that adds the node must await one frame so `_ready` runs. |
 
-## Planned structure
+## Structure
 | Thing | Where |
 |---|---|
 | Player scene: CharacterBody3D, camera, input | `game/player/player.tscn` |
-| Health component (reused by enemies through the contract) | `game/player/health.gd` |
+| Health component (reused by enemies through the contract) | `game/player/player_health.gd` |
 | Multi-F Gun: one scene, three mode resources (pistol, assault rifle, volley gun), transform animation | `game/weapons/multi_f/` |
 | Parry/melee, Rage, dash | `game/player/abilities/` |
 | Grapple (to grapple points only) and satchel charge | `game/player/abilities/` |
@@ -61,6 +61,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 - `event-bus`, `tuning`, `input-actions` (core); `player-motion` (systems); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
 
 ## Gotchas
+- `SatchelRefundLimit` (`satchel_refund_limit.gd`) is a `static var`, so it survives scene changes: a level change must reset it. `Satchel._ready` does (#1329); a new limit user needs the same.
 - `screenshot_rig.tscn`'s camera sits at the world origin until the first shot: a proof scene whose stand-in player follows the camera must ignore the origin, or it triggers whatever is there.
 - Tests on real physics ticks: `physics_frame` fires **before** nodes process, so also await `process_frame` to see that tick's result (`test_rage_abilities.gd` `_tick`).
 - Scripted input: `Input.action_release()` then `action_press()` in the same tick delays `is_action_just_pressed` until the script stops doing it. Press once, release when done.
@@ -87,3 +88,4 @@ Everything the player is and holds: the first-person controller and camera, heal
 - `test_ledger.gd` disconnects **every** listener of the `ledger_*` signals, autoloads included, so later tests in the same run cannot rely on the real `Skills` hearing `ledger_first_mark`: give the test its own `Skills` node (`test_ledger_point.gd`).
 - **Scripted presses (demos):** `Input.action_press()` called from `_physics_process` reads as just-pressed on the *next* physics tick, so releasing and re-pressing every tick means nothing ever sees it. Press once, and assert the effect itself (e.g. `queued_point`), not a result the input buffer can also produce (#724).
 - SAM 3D prop scenes (`art/props/sam3d/`) are `StaticBody3D`s with a box collider. Used as a visual only (padlock, furnace vent), set `collision_layer = 0` and `collision_mask = 0` on the instance, or it blocks shots at the hitboxes. `capture` does not re-import assets merged since your checkout's last import (they render invisible): run `agent-tools.mjs test` first.
+- Don't rely on `EnemyBase.stagger_ended` for a stagger with no weakpoint bonus (Rage Burst passes 1.0): `end_stagger()` stays silent when it runs out (#1072). Also, signal connections ignore bound arguments, so a second `target.remove_meta.bind(...)` on the same signal is rejected as a duplicate.

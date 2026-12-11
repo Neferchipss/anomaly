@@ -50,6 +50,7 @@ var _pad_armed: JoyButton = JOY_BUTTON_INVALID
 var _pad_armed_focus: Button
 
 @onready var _root: Control = %Root
+@onready var _hint_label: Label = %HintLabel
 @onready var _sensitivity_slider: HSlider = %SensitivitySlider
 @onready var _sensitivity_value_label: Label = %SensitivityValueLabel
 @onready var _fov_slider: HSlider = %FovSlider
@@ -81,6 +82,8 @@ func _ready() -> void:
 	_build_confirm()
 	_connect_signals()
 	_setup_focus_chain()
+	InputGlyphs.watch(self, refresh_hint)
+	refresh_hint()
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
@@ -159,6 +162,25 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 	if connected or _is_open or _blocking_screen_up():
 		return
+	pause()
+
+
+## Alt-tab, Win key or a notification takes the window's focus: pause so the fight never runs on
+## unseen. Regaining focus never resumes; the player presses Resume. Skipped headless, where the
+## window never had focus (tests call `_on_window_focus_lost` directly).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		return
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	_on_window_focus_lost()
+
+
+func _on_window_focus_lost() -> void:
+	if _is_open or _blocking_screen_up():
+		return
+	# Drop queued input so no key or click from before the alt-tab lands after Resume.
+	Input.flush_buffered_events()
 	pause()
 
 
@@ -566,3 +588,8 @@ func _on_fov_slider_changed(value: float) -> void:
 	if _syncing_ui:
 		return
 	set_fov(value)
+
+
+func refresh_hint() -> void:
+	var gamepad: bool = InputGlyphs.using_gamepad(get_tree())
+	_hint_label.text = InputGlyphs.get_action_label(&"pause", gamepad, InputGlyphs.active_joy_name())

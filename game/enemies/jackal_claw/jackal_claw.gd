@@ -50,6 +50,9 @@ var _last_slot_position: Vector3 = Vector3.ZERO
 var _ai_velocity: Vector3 = Vector3.ZERO
 ## True once this Claw has reached its fan-out standoff point (#699) and may close in.
 var _standoff_reached: bool = false
+## The single cyan bounce light both claws' tells share (#1233), and the tell it is following.
+var _tell_light: OmniLight3D
+var _tell_light_source: ParryTellScript
 
 @onready var _nav_agent: NavigationAgent3D = %NavAgent
 @onready var _visual: JackalClawVisualScript = %VisualRoot as JackalClawVisualScript
@@ -78,6 +81,7 @@ func _physics_process(delta: float) -> void:
 			_target = _find_player_target()
 
 	super._physics_process(delta)
+	_tick_tell_light()
 
 	if _visual != null:
 		if is_dead:
@@ -219,7 +223,10 @@ func _setup_visual_components() -> void:
 		tell_right.name = "RightClawParryTell"
 		tell_right.glint_size_m = 0.72
 		tell_right.target_meshes.assign(_visual.get_right_claw_meshes())
+		tell_right.enable_light = false
 		right_anchor.add_child(tell_right)
+		JackalClawVisualScript.make_glint_lazy(tell_right)
+		_connect_tell_light(tell_right, right_anchor)
 		register_parry_tell(tell_right)
 
 	var left_anchor: Node3D = _visual.get_left_claw_tell_anchor()
@@ -228,8 +235,43 @@ func _setup_visual_components() -> void:
 		tell_left.name = "LeftClawParryTell"
 		tell_left.glint_size_m = 0.72
 		tell_left.target_meshes.assign(_visual.get_left_claw_meshes())
+		tell_left.enable_light = false
 		left_anchor.add_child(tell_left)
+		JackalClawVisualScript.make_glint_lazy(tell_left)
+		_connect_tell_light(tell_left, left_anchor)
 		register_parry_tell(tell_left)
+
+
+## One cyan bounce light serves both claws (#1233, 1 omni/spot per enemy): it hops to the claw whose
+## tell is running and follows the same pop-in / crescendo as the tell's own light did.
+func _connect_tell_light(tell: ParryTellScript, anchor: Node3D) -> void:
+	if _tell_light == null:
+		_tell_light = OmniLight3D.new()
+		_tell_light.name = "ParryLight"
+		_tell_light.light_color = ParryTellScript.PARRY_CYAN
+		_tell_light.omni_range = 2.8
+		_tell_light.light_energy = 2.2
+		_tell_light.shadow_enabled = false
+		_tell_light.visible = false
+		anchor.add_child(_tell_light)
+	tell.tell_started.connect(func(_duration_s: float) -> void:
+		_tell_light_source = tell
+		_tell_light.reparent(anchor, false)
+		_tell_light.visible = true
+		_tick_tell_light())
+	tell.tell_ended.connect(func(_completed: bool) -> void:
+		if _tell_light_source == tell:
+			_tell_light_source = null
+			_tell_light.visible = false)
+
+
+func _tick_tell_light() -> void:
+	if _tell_light_source == null or not is_instance_valid(_tell_light_source):
+		return
+	var progress: float = _tell_light_source.get_progress()
+	var pop_in: float = clampf(progress / 0.15, 0.45, 1.0)
+	var crescendo: float = 1.0 + 0.25 * clampf((progress - 0.65) / 0.35, 0.0, 1.0)
+	_tell_light.light_energy = 2.2 * pop_in * crescendo
 
 
 func _tick_state_machine(delta: float) -> void:
