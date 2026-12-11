@@ -107,7 +107,8 @@ func _die() -> void:
 
 func _respawn() -> void:
 	is_dead = false
-	health = _checkpoint_health
+	# DESIGN → Respawn health: a death never restarts the player below the floor (50% of max).
+	health = maxf(_checkpoint_health, Tune.data.player_max_health * Tune.data.respawn_health_floor_frac)
 	_player.global_transform = _checkpoint_transform
 	_player.velocity = Vector3.ZERO
 	_player.motion_locked = false
