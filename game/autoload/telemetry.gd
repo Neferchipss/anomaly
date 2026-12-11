@@ -262,6 +262,7 @@ func _on_arena_started(arena_id: StringName) -> void:
 func _on_arena_cleared(arena_id: StringName) -> void:
 	log_event("arena_clear", {"id": String(arena_id)})
 	_log_ammo("arena_cleared")
+	current_arena = ""
 
 
 func _on_wave_started(arena_id: StringName, wave: int) -> void:

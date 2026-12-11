@@ -128,3 +128,19 @@ func test_on_off_rules() -> void:
 	var t := _real()
 	if t != null and DisplayServer.get_name() == "headless" and not ("--telemetry" in OS.get_cmdline_args()) and t.enabled:
 		fail("default in a headless run must be off")
+
+
+func test_arena_is_empty_after_the_arena_is_cleared() -> void:
+	var t := _begin()
+	if t == null:
+		return
+	Events.arena_started.emit(&"l1_a1_test")
+	Events.arena_cleared.emit(&"l1_a1_test")
+	Events.player_died.emit()
+	t.stop()
+	for l: String in _lines():
+		var d: Dictionary = JSON.parse_string(l)
+		if d.get("ev") == "death" and d.get("arena") != "":
+			fail("arena should be empty between arenas, got %s" % [d.get("arena")])
+		if d.get("ev") == "arena_clear" and d.get("arena") != "l1_a1_test":
+			fail("arena_clear line should still carry its arena")
