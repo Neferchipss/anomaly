@@ -193,7 +193,8 @@ func test_second_herald_never_spawns_while_one_lives() -> void:
 	var alive: int = Herald.count_alive(Engine.get_main_loop() as SceneTree)
 	if alive != 1:
 		fail("expected 1 live Herald, found %d" % alive)
-	if not bool(second.call(&"is_rejected_duplicate")):
+	# A rejected duplicate frees itself, so a freed one counts as rejected.
+	if is_instance_valid(second) and not bool(second.call(&"is_rejected_duplicate")):
 		fail("the second Herald should have been rejected")
 	if bool(first.call(&"is_rejected_duplicate")):
 		fail("the first Herald must stay")
