@@ -22,29 +22,29 @@ func test_scene_loads_layout_turbine_rotation_and_rim_pickups() -> void:
 		return
 
 	# Footprint >= 32x28 m octagon floor.
-	var floor_box: CSGBox3D = scene.get_node_or_null("Geometry/Floors/BasinFloor") as CSGBox3D
+	var floor_box: CollisionShape3D = _baked_box(scene, "BasinFloor")
 	if floor_box == null:
 		fail("missing Geometry/Floors/BasinFloor")
-	elif floor_box.size.x < 32.0 or floor_box.size.z < 28.0:
-		fail("BasinFloor smaller than 32x28 m: %s" % str(floor_box.size))
+	elif _box_size(floor_box).x < 32.0 or _box_size(floor_box).z < 28.0:
+		fail("BasinFloor smaller than 32x28 m: %s" % str(_box_size(floor_box)))
 
 	# Two walkable tiers: floor (0 m) and Tier-1 West/East dune ridges (+2.4 m).
-	var west_deck: CSGBox3D = scene.get_node_or_null("Geometry/Tier1DuneRidges/WestDuneDeck") as CSGBox3D
-	var east_deck: CSGBox3D = scene.get_node_or_null("Geometry/Tier1DuneRidges/EastDuneDeck") as CSGBox3D
+	var west_deck: CollisionShape3D = _baked_box(scene, "WestDuneDeck")
+	var east_deck: CollisionShape3D = _baked_box(scene, "EastDuneDeck")
 	if west_deck == null or east_deck == null:
 		fail("missing Tier-1 WestDuneDeck or EastDuneDeck")
 	else:
-		var west_top: float = west_deck.global_position.y + west_deck.size.y * 0.5
-		var east_top: float = east_deck.global_position.y + east_deck.size.y * 0.5
+		var west_top: float = west_deck.global_position.y + _box_size(west_deck).y * 0.5
+		var east_top: float = east_deck.global_position.y + _box_size(east_deck).y * 0.5
 		if west_top < 2.0 or east_top < 2.0:
 			fail("Tier-1 dune decks too low (west=%.2f m, east=%.2f m)" % [west_top, east_top])
 
 	# Entry drop-in overlook is strictly higher than a plain jump.
-	var overlook: CSGBox3D = scene.get_node_or_null("Geometry/Floors/EntryOverlookFloor") as CSGBox3D
+	var overlook: CollisionShape3D = _baked_box(scene, "EntryOverlookFloor")
 	if overlook == null:
 		fail("missing Geometry/Floors/EntryOverlookFloor")
 	else:
-		var overlook_top: float = overlook.global_position.y + overlook.size.y * 0.5
+		var overlook_top: float = overlook.global_position.y + _box_size(overlook).y * 0.5
 		if overlook_top <= Tune.data.player_jump_height_m + 1.0:
 			fail("EntryOverlookFloor (%.2f m) is not a one-way drop-in above jump height (%.2f m)" % [overlook_top, Tune.data.player_jump_height_m])
 
@@ -370,3 +370,12 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 
 func _on_wave_started(arena_id: StringName, wave: int) -> void:
 	_wave_events.append([arena_id, wave])
+
+
+## The baked piece keeps each CSG box as a BoxShape3D under BakedCollision, named like the CSG node was.
+func _baked_box(scene: Node, node_name: String) -> CollisionShape3D:
+	return scene.get_node_or_null("BakedCollision/%s" % node_name) as CollisionShape3D
+
+
+func _box_size(shape_node: CollisionShape3D) -> Vector3:
+	return (shape_node.shape as BoxShape3D).size

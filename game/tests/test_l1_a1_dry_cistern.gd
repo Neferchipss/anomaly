@@ -56,12 +56,12 @@ func test_scene_loads_layout_doors_and_rim_pickups() -> void:
 		fail("missing Geometry/SpillwayPiers")
 	else:
 		for pier_name: String in ["Pier_NW", "Pier_NE", "Pier_SW", "Pier_SE"]:
-			var pier: CSGBox3D = piers_node.get_node_or_null(pier_name) as CSGBox3D
-			var cap: CSGBox3D = piers_node.get_node_or_null("%s_Cap" % pier_name) as CSGBox3D
+			var pier: CollisionShape3D = _baked_box(scene, pier_name)
+			var cap: CollisionShape3D = _baked_box(scene, "%s_Cap" % pier_name)
 			if pier == null or cap == null:
 				fail("missing spillway pier %s or cap" % pier_name)
 			else:
-				var top_y: float = cap.global_position.y + cap.size.y * 0.5
+				var top_y: float = cap.global_position.y + _box_size(cap).y * 0.5
 				if not is_equal_approx(top_y, 2.2):
 					fail("%s top height expected 2.2 m, got %.2f m" % [pier_name, top_y])
 
@@ -71,11 +71,11 @@ func test_scene_loads_layout_doors_and_rim_pickups() -> void:
 		fail("missing Geometry/TierHalfRimTerraces")
 	else:
 		for t_name: String in ["NWRimTerrace", "NERimTerrace", "SWRimTerrace", "SERimTerrace"]:
-			var box: CSGBox3D = terraces.get_node_or_null(t_name) as CSGBox3D
+			var box: CollisionShape3D = _baked_box(scene, t_name)
 			if box == null:
 				fail("missing rim terrace %s" % t_name)
 			else:
-				var top_y: float = box.global_position.y + box.size.y * 0.5
+				var top_y: float = box.global_position.y + _box_size(box).y * 0.5
 				if not is_equal_approx(top_y, 1.5):
 					fail("%s top expected 1.5 m, got %.2f m" % [t_name, top_y])
 
@@ -310,18 +310,18 @@ func test_survey_drop_in_stays_one_way_from_the_south_piers() -> void:
 		fail("failed to load %s" % SCENE_PATH)
 		return
 
-	var overlook: CSGBox3D = scene.get_node("Geometry/Floors/SurveyOverlookBlock")
-	var lip_y: float = overlook.global_position.y + overlook.size.y * 0.5
-	var lip_z: float = overlook.global_position.z - overlook.size.z * 0.5
+	var overlook: CollisionShape3D = _baked_box(scene, "SurveyOverlookBlock")
+	var lip_y: float = overlook.global_position.y + _box_size(overlook).y * 0.5
+	var lip_z: float = overlook.global_position.z - _box_size(overlook).z * 0.5
 	var g: float = Tune.data.player_gravity_mps2
 	var jump_vel: float = sqrt(2.0 * g * Tune.data.player_jump_height_m)
 	for pier_name: String in ["Pier_SW_Cap", "Pier_SE_Cap"]:
-		var cap: CSGBox3D = scene.get_node("Geometry/SpillwayPiers/%s" % pier_name)
-		var rise: float = lip_y - (cap.global_position.y + cap.size.y * 0.5)
+		var cap: CollisionShape3D = _baked_box(scene, pier_name)
+		var rise: float = lip_y - (cap.global_position.y + _box_size(cap).y * 0.5)
 		# Time until a running jump off the pier falls back below the lip.
 		var air_s: float = (jump_vel + sqrt(jump_vel * jump_vel - 2.0 * g * rise)) / g
 		var reach: float = Tune.data.player_run_speed * air_s
-		var gap: float = lip_z - (cap.global_position.z + cap.size.z * 0.5) - 2.0 * CAPSULE_RADIUS_M
+		var gap: float = lip_z - (cap.global_position.z + _box_size(cap).z * 0.5) - 2.0 * CAPSULE_RADIUS_M
 		if gap < reach + 0.4:
 			fail("%s can reach the survey lip: gap %.2f m, jump reach %.2f m" % [pier_name, gap, reach])
 
@@ -389,3 +389,12 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 
 func _on_wave_started(arena_id: StringName, wave: int) -> void:
 	_wave_events.append([arena_id, wave])
+
+
+## The baked piece keeps each CSG box as a BoxShape3D under BakedCollision, named like the CSG node was.
+func _baked_box(scene: Node, node_name: String) -> CollisionShape3D:
+	return scene.get_node_or_null("BakedCollision/%s" % node_name) as CollisionShape3D
+
+
+func _box_size(shape_node: CollisionShape3D) -> Vector3:
+	return (shape_node.shape as BoxShape3D).size
