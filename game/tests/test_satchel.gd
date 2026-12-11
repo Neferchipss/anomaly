@@ -342,8 +342,12 @@ func test_push_throws_claw_and_never_moves_brute() -> void:
 	var claw_start: Vector3 = claw.global_position
 	var brute_start: Vector3 = brute.global_position
 
-	Events.explosion.emit(origin, Tune.data.satchel_radius_m, Tune.data.satchel_knockback_force, player)
-	claw.apply_stagger(Tune.data.satchel_fodder_stagger_s, 1.0)
+	_check(satchel.throw_charge(), "failed to spawn satchel for push test")
+	var charge: Node3D = satchel.get_live_charge()
+	charge.stick_at(origin - Vector3.UP * 0.05, Vector3.UP, null)
+	charge.global_position = origin
+	await _ticks(2)
+	_check(satchel.detonate(), "detonate() failed for push test")
 	var downed: float = 0.0
 	for i: int in 240:
 		await _ticks(1)
