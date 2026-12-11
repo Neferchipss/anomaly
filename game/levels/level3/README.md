@@ -15,6 +15,8 @@ The fun layer (D-006 proposal C) is one scene, `L3Ledger`, instanced by `level_3
 
 Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside arenas; 5 Remnants (2 beside the route, 2 in connectors, 1 in the Tool pocket); 2 Secrets. The cracked barricade (`l3_cracked_barricade.gd`) is on the Breach's centre-east ground route; the vent is on the east wall 12 m before it, so the two never share a wall.
 
+**Toys (#1125, unmarked, no reward; `Toys` node, `level1/toy_prop.gd`):** `ShantySign` (`sign_06`, Shanty east rim at z -40), `BreachShell` (dormant jackal shell, Breach floor at z -340) and `OverlookSign` (`sign_07`, Overlook west rim at z -490). Each falls flat when shot and creaks back up in under 3 s; all at least 20 m from every `SpawnChute`. Test `test_level_toys.gd`.
+
 `l3_ledger_layer.gd`: each Bazaar `CoverCrate_A1_n` replaces a step crate CSG box (the arena test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l3_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once.
 Proof-only overlays are in `proof/task_663_*`.
 

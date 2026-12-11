@@ -50,6 +50,8 @@ var ledger: Node = null
 ## `fun:<level_id>` sources paid since the last card; the "earned" line shows once per payment.
 var _fresh_points: Dictionary = {}
 var _strip_tween: Tween = null
+## The Upgrades screen while it is open over the card.
+var _upgrades: Node = null
 
 @onready var _root: Control = %Root
 @onready var _hint_label: Label = %HintLabel
@@ -101,7 +103,8 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _is_open:
+	# The Upgrades screen over the card moves its own focus and handles its own buttons.
+	if not _is_open or is_instance_valid(_upgrades):
 		return
 	# The pause menu must not open over the card.
 	if event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
@@ -114,6 +117,10 @@ func _input(event: InputEvent) -> void:
 	var ours: bool = focused is Button and _buttons().has(focused)
 	var up: bool = event.is_action_pressed(&"ui_up") or (event is InputEventKey and event.is_action_pressed(&"move_forward"))
 	var down: bool = event.is_action_pressed(&"ui_down") or (event is InputEventKey and event.is_action_pressed(&"move_back"))
+	# A stick reports all the way along its travel: one push is one step.
+	if event is InputEventJoypadMotion:
+		up = up and Input.is_action_just_pressed(&"ui_up")
+		down = down and Input.is_action_just_pressed(&"ui_down")
 	# Controller mappings without A / D-pad on the ui_* actions still work (as on the death screen).
 	var pad := event as InputEventJoypadButton
 	if pad != null and pad.pressed:
@@ -209,13 +216,18 @@ func open_upgrades() -> Node:
 		return null
 	var screen: Node = packed.instantiate()
 	add_child(screen)
+	# Its own layer (21) is under this card's.
+	if screen is CanvasLayer:
+		(screen as CanvasLayer).layer = layer + 1
 	# The Upgrades screen builds itself hidden and only shows on open().
 	if screen.has_method(&"open"):
 		screen.call(&"open")
 	if screen.has_signal(&"closed"):
+		_upgrades = screen
 		screen.connect(&"closed", func() -> void:
+			_upgrades = null
 			screen.queue_free()
-			_focus_first())
+			_upgrades_button.grab_focus())
 	return screen
 
 
