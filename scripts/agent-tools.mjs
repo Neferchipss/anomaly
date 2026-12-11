@@ -495,9 +495,23 @@ function runClips(resSpec, clips) {
 // ---------- precheck: the guard's rules, run on this branch before a PR is opened or updated ----------
 const GENERATED_RE = /(^|\/)\.godot\/|\.(import|uid)$/i;
 const argFlag = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
+// A new .uid sidecar is stray when its script/shader already exists on origin/main (main owns every existing uid; #976).
+// files = [{status, path}] from the branch diff; onMain(path) says whether origin/main has that path.
+function strayUids(files, onMain) {
+  return files.filter((f) => f.status === 'A' && /\.uid$/i.test(f.path) && !onMain(f.path) && onMain(f.path.replace(/\.uid$/i, '')));
+}
+function uidSelfCheck() {
+  const main = new Set(['game/a.gd', 'game/a.gd.uid', 'game/b.gd']);
+  const got = strayUids([
+    { status: 'A', path: 'game/b.gd.uid' },   // script on main, uid new: stray
+    { status: 'A', path: 'game/new.gd.uid' }, // script added by the PR: kept
+    { status: 'M', path: 'game/a.gd.uid' },   // already on main: untouched
+  ], (p) => main.has(p)).map((f) => f.path);
+  if (got.length !== 1 || got[0] !== 'game/b.gd.uid') die(`uid self-check FAILED: ${got}`);
+  console.log('uid self-check ok');
+}
 async function precheck(bodyFile) {
   const { checkPr } = await import('./pr-guard.mjs');
-  const { strayUids } = await import('./uid-stray.mjs');
   const n = String(argFlag('task') || T.issue);
   run('git', ['fetch', '-q', 'origin', 'main'], { allowFail: true });
   checkpoint(`#${n} precheck`, { push: false }); // commit what is there, so the diff below is the real one
@@ -543,6 +557,9 @@ async function precheck(bodyFile) {
 }
 
 switch (cmd) {
+  case 'uid-selfcheck':
+    uidSelfCheck();
+    break;
   case 'whoami':
     console.log(`${T.worker} running ${T.model}. Task #${T.issue}: ${T.title}. Branch ${T.branch}. Sign with: ${SIGN}`);
     break;
