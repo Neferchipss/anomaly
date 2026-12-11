@@ -550,49 +550,49 @@ material = SubResource("m_wall")
 [node name="Containment" type="Node3D" parent="."]
 
 [node name="Contain_West" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 7.25, 0)
 use_collision = true
-size = Vector3(1, 22, 62)
+size = Vector3(1, 22.5, 62)
 material = SubResource("m_wall")
 
 [node name="Contain_East" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 7.25, 0)
 use_collision = true
-size = Vector3(1, 22, 62)
+size = Vector3(1, 22.5, 62)
 material = SubResource("m_wall")
 
 [node name="Contain_North" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, 29.5)
 use_collision = true
-size = Vector3(28, 22, 1)
+size = Vector3(28, 22.5, 1)
 material = SubResource("m_wall")
 
 [node name="Contain_South" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, -29.5)
 use_collision = true
-size = Vector3(28, 22, 1)
+size = Vector3(28, 22.5, 1)
 material = SubResource("m_wall")
 
 [node name="Lip_West" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 17.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 18, 0)
 use_collision = true
 size = Vector3(2, 1, 60)
 material = SubResource("m_wall")
 
 [node name="Lip_East" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 17.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 18, 0)
 use_collision = true
 size = Vector3(2, 1, 60)
 material = SubResource("m_wall")
 
 [node name="Lip_North" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.5, 28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, 28)
 use_collision = true
 size = Vector3(26, 1, 2)
 material = SubResource("m_wall")
 
 [node name="Lip_South" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.5, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, -28)
 use_collision = true
 size = Vector3(26, 1, 2)
 material = SubResource("m_wall")
