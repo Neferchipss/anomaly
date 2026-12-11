@@ -30,6 +30,7 @@ func test_hit_stop_at_zero_changes_nothing_and_at_half_is_half() -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var original: float = Tune.data.impact_feel_intensity
 	var hurtbox_script: GDScript = load(HURTBOX)
+	await _real_seconds(0.3)  # let stops left running by earlier tests end, so the count is clean
 
 	Tune.data.impact_feel_intensity = 0.0
 	Engine.time_scale = 1.0

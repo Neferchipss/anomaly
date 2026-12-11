@@ -25,6 +25,10 @@ const NOISE_SEED_POS_Y := 19.4
 ## otherwise follows the active viewport Camera3D automatically.
 @export var target_camera: Camera3D = null
 
+## Player-camera mode (#650): only the trauma shake runs. No weapon recoil kick (it would rotate the
+## camera the weapons aim along) and no Rage/kill hit-stop here (Hurtbox's hit-stop covers weakpoints).
+@export var shake_only: bool = false
+
 ## Live telemetry values (read by HUD overlays and headless tests).
 var trauma: float = 0.0
 var recoil_pitch_deg: float = 0.0
@@ -321,6 +325,8 @@ func _step_hitstop(real_dt: float) -> void:
 
 
 func _request_hitstop(base_duration_s: float) -> void:
+	if shake_only:
+		return
 	var tune: Tuning = Tune.data
 	var intensity: float = maxf(tune.impact_feel_intensity, 0.0)
 	if intensity <= 0.0 or base_duration_s <= 0.0:
@@ -362,6 +368,10 @@ func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -
 	var tune: Tuning = Tune.data
 	var intensity: float = maxf(tune.impact_feel_intensity, 0.0)
 	if intensity <= 0.0:
+		return
+	if shake_only:
+		if mode == &"volley":
+			add_trauma(tune.recoil_volley_trauma)
 		return
 
 	var pitch_deg: float = 0.0
