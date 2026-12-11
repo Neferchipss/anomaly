@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://art/env/level5/boss_machine/boss_machine_viewer.gd" id="1_viewer"]
+[ext_resource type="PackedScene" path="res://art/env/level5/boss_machine/boss_machine.tscn" id="2_machine"]
+[ext_resource type="Compositor" path="res://shaders/comic/comic_compositor.tres" id="3_comp"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.09, 0.063, 0.067, 1)
+
+[node name="BossMachineViewerLater" type="Node3D"]
+script = ExtResource("1_viewer")
+time_s = 7.0
+mask = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+compositor = ExtResource("3_comp")
+
+[node name="Machine" parent="." instance=ExtResource("2_machine")]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.204, -0.979, 0, 0.979, 0.204, 0, -24, 5)
+fov = 24.0
