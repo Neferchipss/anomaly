@@ -4,7 +4,7 @@ extends Node3D
 ## (position, yaw and scale are the layout; `dress_walks.py` writes them), but 267 separate props cost ~6,700
 ## draw items. On `_ready` this node swaps them for one `MultiMeshInstance3D` per stack variant and 60 m
 ## chunk of the street (one draw per surface per chunk), using the `_lite` copy of each stack glb
-## (`art-src/env/level3/make_stack_lite.py`: same silhouette and colours, no ropes or posts, ~210 tris).
+## (`make_stack_lite.py` beside this file: same silhouette and colours, no ropes or posts, ~210 tris).
 ## Each chunk also gets one ink-outline multimesh that disappears past `HULL_RANGE_M`, like `InkHull`.
 
 const CHUNK_M := 60.0
@@ -72,7 +72,7 @@ func _template(path: String) -> Dictionary:
 	if _templates.has(path):
 		return _templates[path]
 	var out: Dictionary = {}
-	var lite_prop: Node3D = _prop_for(path.replace(".glb", "_lite.glb"))
+	var lite_prop: Node3D = _prop_for(path.get_file().replace(".glb", "_lite.glb").insert(0, "res://levels/level3/"))
 	var lite: MeshInstance3D = _first_mesh(lite_prop)
 	if lite != null:
 		var mesh: ArrayMesh = (lite.mesh as ArrayMesh).duplicate()

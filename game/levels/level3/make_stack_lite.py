@@ -1,4 +1,4 @@
-"""Builds game/art/env/level3/l3_stack_{a,b,c}_lite.glb (#1050) from the full l3_stack_*.glb.
+"""Builds game/levels/level3/l3_stack_{a,b,c}_lite.glb (#1050) from the full l3_stack_*.glb.
 
 The wall stacks are the bulk of the Shanty Overpass (267 of them, ~760 tris and 25 draw items each). The lite
 copy keeps the silhouette and every colour patch but drops what cannot be read from the walkway:
@@ -6,14 +6,14 @@ copy keeps the silhouette and every colour patch but drops what cannot be read f
  - bevelled floor slabs become plain boxes,
  - thin panels (windows, shutters, tarps, laundry, roof sheets) keep only their front / top faces,
  - the back wall keeps its front face only.
-Run:  blender -b --factory-startup --python art-src/env/level3/make_stack_lite.py   (from the repo root)
+Run:  blender -b --factory-startup --python game/levels/level3/make_stack_lite.py   (from the repo root)
 """
 import bpy
 import bmesh
 from mathutils import Vector
 
 SRC = "game/art/env/level3/l3_stack_%s.glb"
-DST = "game/art/env/level3/l3_stack_%s_lite.glb"
+DST = "game/levels/level3/l3_stack_%s_lite.glb"
 DROP_MATS = ("bz_rope", "bz_iron")
 
 
