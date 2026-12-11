@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/level_3.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://levels/level3/l3_a2_overpass_plaza.tscn" id="6_a2"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_ledger_layer.tscn" id="20_ledger"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_street_dressing.tscn" id="21_dressing"]
+[ext_resource type="PackedScene" path="res://levels/level3/dump/l3_dump.tscn" id="22_dump"]
 [ext_resource type="PackedScene" path="res://audio/ambience/traversal_ambience.tscn" id="8_ambience"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
@@ -53,6 +54,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.37, -544.8)
 [node name="L3Ledger" parent="." instance=ExtResource("20_ledger")]
 
 [node name="StreetDressing" parent="." instance=ExtResource("21_dressing")]
+
+[node name="Dump" parent="." instance=ExtResource("22_dump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -210)
 
 [node name="BreachEntry" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.8, -287.0)
