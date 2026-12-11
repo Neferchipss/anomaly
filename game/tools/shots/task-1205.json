@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level1/l1_c2_exit_connector.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-1205-exit-connector-mid", "position": [0, 2, -100], "look_at": [0, 1.5, -150] },
+    { "name": "task-1205-exit-connector-gate", "position": [0, 2, -190], "look_at": [0, 2, -236] }
+  ]
+}
