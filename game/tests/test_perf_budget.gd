@@ -60,7 +60,7 @@ const KNOWN_OVER := {
 	"res://levels/level2/l2_a1_crusher_pit.tscn": {"csg_nodes": 48, "dir_splits": 4, "dir_distance": 110},
 	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "hull_passes": 421, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"draw_items": 1246, "csg_nodes": 28, "hull_passes": 569, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level2/l2_c2b_cable_catwalk.tscn": {"draw_items": 1607, "tris": 161456, "csg_nodes": 36, "hull_passes": 722, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level2/l2_c2b_cable_catwalk.tscn": {"csg_nodes": 36, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level2/l2_junk_dressing.tscn": {"tris": 174489},  # #919 dressing, over budget: optimise (see #966)
 	"res://levels/level2/level_2.tscn": {"draw_items": 4782, "tris": 587937,"csg_nodes": 163, "hull_passes": 2082, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2090, "csg_nodes": 64, "hull_passes": 870, "dir_splits": 4, "dir_distance": 110},

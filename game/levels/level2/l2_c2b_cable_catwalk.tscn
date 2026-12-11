@@ -1,9 +1,10 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
 [ext_resource type="Script" path="res://levels/level2/l2_c2b_cable_catwalk.gd" id="2_script"]
 [ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="21_prop"]
+[ext_resource type="Script" path="res://art/env/level2/crusher_pit_batch.gd" id="22_batch"]
 
 [sub_resource type="ShaderMaterial" id="m_rust"]
 shader = ExtResource("20_surface")
@@ -407,483 +408,484 @@ light_energy = 1.4
 omni_range = 10
 
 [node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("22_batch")
 
 [node name="ScrapStacks" type="Node3D" parent="Dressing"]
 
 [node name="container_teal_001" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49956, 0, 0.04192, 0, 1, 0, -0.02096, 0, 0.99912, -10.5904, 0, -3.87928)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_002" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49996, 0, -0.0122, 0, 1, 0, 0.0061, 0, -0.99993, -10.5847, 2.7, -3.98479)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_ochre_003" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49968, 0, 0.03561, 0, 1, 0, -0.01781, 0, -0.99937, -10.6672, 0, -10.4797)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_ochre_004" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49952, 0, -0.04382, 0, 1, 0, 0.02191, 0, -0.99904, -10.6174, 0, -16.8939)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_005" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49998, 0, -0.00797, 0, 1, 0, 0.00399, 0, 0.99997, -10.7079, 0, -23.1321)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_006" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49996, 0, -0.01226, 0, 1, 0, 0.00613, 0, -0.99992, -10.5299, 0, -29.5578)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_007" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49975, 0, 0.03141, 0, 1, 0, -0.01571, 0, 0.99951, -10.663, 2.7, -29.6654)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_008" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49946, 0, 0.04658, 0, 1, 0, -0.02329, 0, -0.99891, -10.638, 0, -36.1171)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_009" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.5, 0, 0.00272, 0, 1, 0, -0.00136, 0, 1, -10.5282, 0, -42.3966)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_010" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49983, 0, 0.02601, 0, 1, 0, -0.013, 0, 0.99966, -10.4825, 2.7, -42.4156)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_011" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49956, 0, 0.04201, 0, 1, 0, -0.02101, 0, -0.99912, -10.574, 0, -48.7361)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_012" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49996, 0, -0.01206, 0, 1, 0, 0.00603, 0, 0.99993, -10.6364, 0, -55.0948)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_013" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49995, 0, -0.01392, 0, 1, 0, 0.00696, 0, 0.9999, -10.5236, 0, -61.7116)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_ochre_014" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.5, 0, -0.00377, 0, 1, 0, 0.00188, 0, -0.99999, -10.6174, 0, -67.9166)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_teal_015" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49998, 0, -0.00847, 0, 1, 0, 0.00423, 0, 0.99996, -10.6475, 2.7, -68.0982)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_016" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49999, 0, -0.00497, 0, 1, 0, 0.00248, 0, 0.99999, -10.6044, 0, -74.4888)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_017" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49971, 0, -0.03425, 0, 1, 0, 0.01712, 0, 0.99941, -10.4818, 0, -80.7012)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_018" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49997, 0, -0.01158, 0, 1, 0, 0.00579, 0, -0.99993, -10.5956, 2.7, -80.8401)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_019" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49951, 0, 0.04414, 0, 1, 0, -0.02207, 0, 0.99903, -10.6934, 0, -87.3419)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_020" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49946, 0, 0.04667, 0, 1, 0, -0.02333, 0, 0.99891, -10.6841, 2.7, -87.0745)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_teal_021" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49947, 0, -0.04607, 0, 1, 0, 0.02303, 0, 0.99894, 10.572, 0, -4.02379)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_022" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.5, 0, 0.00055, 0, 1, 0, -0.00028, 0, -1, 10.5495, 2.7, -4.12245)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_023" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49995, 0, 0.01387, 0, 1, 0, -0.00694, 0, 0.9999, 10.6326, 0, -10.3343)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_ochre_024" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49993, 0, 0.01616, 0, 1, 0, -0.00808, 0, 0.99987, 10.6302, 2.7, -10.5498)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_ochre_025" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.4998, 0, 0.02851, 0, 1, 0, -0.01425, 0, 0.99959, 10.5806, 5.4, -10.2929)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_026" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49999, 0, 0.00609, 0, 1, 0, -0.00305, 0, -0.99998, 10.5045, 0, -16.741)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_027" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.4999, 0, -0.02008, 0, 1, 0, 0.01004, 0, 0.9998, 10.6796, 0, -23.2201)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_028" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49966, 0, 0.03696, 0, 1, 0, -0.01848, 0, 0.99932, 10.5472, 2.7, -23.1454)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_029" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49989, 0, 0.02073, 0, 1, 0, -0.01036, 0, -0.99979, 10.6702, 0, -29.6626)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_030" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49998, 0, -0.00881, 0, 1, 0, 0.00441, 0, -0.99996, 10.6096, 2.7, -29.5923)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_031" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49991, 0, 0.01891, 0, 1, 0, -0.00945, 0, -0.99982, 10.6796, 0, -35.8951)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_032" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49941, 0, -0.04866, 0, 1, 0, 0.02433, 0, -0.99882, 10.6158, 2.7, -36.0618)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_033" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49992, 0, -0.01787, 0, 1, 0, 0.00893, 0, -0.99984, 10.6156, 0, -42.26)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_034" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49995, 0, -0.01425, 0, 1, 0, 0.00712, 0, 0.9999, 10.597, 0, -48.9333)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_035" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49967, 0, -0.03627, 0, 1, 0, 0.01814, 0, -0.99934, 10.7109, 0, -55.3432)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_036" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49999, 0, 0.0059, 0, 1, 0, -0.00295, 0, 0.99998, 10.5352, 2.7, -55.0744)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_037" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49971, 0, 0.03383, 0, 1, 0, -0.01691, 0, -0.99943, 10.5056, 0, -61.4832)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_ochre_038" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49976, 0, 0.03124, 0, 1, 0, -0.01562, 0, -0.99951, 10.5969, 2.7, -61.6955)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_teal_039" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49998, 0, 0.00977, 0, 1, 0, -0.00488, 0, 0.99995, 10.5424, 0, -68.0476)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_040" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49986, 0, 0.02324, 0, 1, 0, -0.01162, 0, -0.99973, 10.5363, 2.7, -67.9822)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_041" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.4999, 0, -0.01977, 0, 1, 0, 0.00989, 0, -0.9998, 10.5312, 5.4, -67.8795)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_ochre_042" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49996, 0, 0.01281, 0, 1, 0, -0.00641, 0, 0.99992, 10.6431, 0, -74.3282)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_043" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49981, 0, -0.02788, 0, 1, 0, 0.01394, 0, 0.99961, 10.6113, 0, -80.7694)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_044" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49991, 0, -0.01853, 0, 1, 0, 0.00926, 0, 0.99983, 10.5215, 2.7, -80.6549)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_045" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49941, 0, -0.04843, 0, 1, 0, 0.02422, 0, -0.99883, 10.6937, 0, -87.0868)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_046" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49999, 0, 0.00544, 0, 1, 0, -0.00272, 0, 0.99999, 10.6792, 0, -93.532)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_047" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49996, 0, -0.01198, 0, 1, 0, 0.00599, 0, 0.99993, 10.6472, 0, -100.086)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_048" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49966, 0, 0.03678, 0, 1, 0, -0.01839, 0, -0.99932, 10.6999, 2.7, -100.082)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_teal_049" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49978, 0, 0.02987, 0, 1, 0, -0.01493, 0, -0.99955, 10.6821, 5.4, -100.029)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_050" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49978, 0, 0.0298, 0, 1, 0, -0.0149, 0, 0.99956, 10.492, 0, -106.406)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_051" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49967, 0, -0.03626, 0, 1, 0, 0.01813, 0, 0.99934, 10.6853, 2.7, -106.503)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_052" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49958, 0, 0.04076, 0, 1, 0, -0.02038, 0, 0.99917, 10.5965, 0, -112.837)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_053" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49998, 0, -0.00811, 0, 1, 0, 0.00406, 0, -0.99997, 10.5746, 2.7, -112.748)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_054" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49998, 0, -0.00786, 0, 1, 0, 0.00393, 0, 0.99997, 10.5891, 5.4, -112.725)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_055" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49999, 0, 0.00593, 0, 1, 0, -0.00296, 0, 0.99998, -10.681, 0, -138.11)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_056" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49985, 0, 0.02482, 0, 1, 0, -0.01241, 0, 0.99969, -10.6873, 2.7, -138.131)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_057" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49987, 0, -0.02263, 0, 1, 0, 0.01132, 0, -0.99974, -10.6494, 0, -145.364)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_teal_058" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49953, 0, 0.04342, 0, 1, 0, -0.02171, 0, 0.99906, -10.609, 2.7, -145.594)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_059" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49978, 0, 0.02996, 0, 1, 0, -0.01498, 0, -0.99955, -10.5813, 5.4, -145.622)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_060" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49989, 0, 0.02094, 0, 1, 0, -0.01047, 0, -0.99978, -10.6483, 0, -153.113)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_061" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49944, 0, -0.04745, 0, 1, 0, 0.02373, 0, -0.99887, -10.6819, 0, -160.353)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_ochre_062" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49966, 0, 0.03707, 0, 1, 0, -0.01854, 0, 0.99931, -10.4932, 2.7, -160.489)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_teal_063" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.5, 0, -0.00124, 0, 1, 0, 0.00062, 0, 1, -10.6912, 0, -168.15)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_064" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49953, 0, 0.04341, 0, 1, 0, -0.02171, 0, -0.99906, -10.7159, 2.7, -167.961)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_065" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.5, 0, -8e-05, 0, 1, 0, 4e-05, 0, -1, -10.5176, 0, -175.403)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_teal_066" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49993, 0, -0.01711, 0, 1, 0, 0.00855, 0, -0.99985, -10.6051, 2.7, -175.64)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_067" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49983, 0, -0.02573, 0, 1, 0, 0.01286, 0, 0.99967, -10.6053, 5.4, -175.386)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_068" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.5, 0, 0.00146, 0, 1, 0, -0.00073, 0, 1, -10.6927, 0, -183.066)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_069" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49996, 0, 0.01204, 0, 1, 0, -0.00602, 0, 0.99993, -10.6072, 2.7, -182.866)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_070" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49996, 0, -0.01203, 0, 1, 0, 0.00602, 0, 0.99993, -10.697, 0, -190.468)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_071" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49982, 0, -0.02653, 0, 1, 0, 0.01327, 0, -0.99965, -10.5412, 2.7, -190.447)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_072" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49987, 0, -0.02266, 0, 1, 0, 0.01133, 0, 0.99974, -10.6014, 0, -198.066)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_073" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49999, 0, 0.00488, 0, 1, 0, -0.00244, 0, -0.99999, -10.6285, 2.7, -197.968)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_074" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49954, 0, 0.04307, 0, 1, 0, -0.02154, 0, 0.99907, -10.6662, 0, -205.524)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_075" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49997, 0, -0.01173, 0, 1, 0, 0.00587, 0, 0.99993, 10.6594, 0, -138.067)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_076" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.4997, 0, -0.03446, 0, 1, 0, 0.01723, 0, 0.99941, 10.5551, 2.7, -137.997)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_077" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49993, 0, -0.01703, 0, 1, 0, 0.00852, 0, -0.99985, 10.5689, 0, -145.558)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_078" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.4996, 0, 0.03975, 0, 1, 0, -0.01987, 0, 0.99921, 10.692, 0, -153.117)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_079" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.5, 0, -0.00011, 0, 1, 0, 6e-05, 0, 1, 10.6365, 2.7, -153.145)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_080" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49945, 0, 0.04707, 0, 1, 0, -0.02354, 0, 0.99889, 10.4866, 5.4, -152.951)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_081" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49934, 0, -0.05145, 0, 1, 0, 0.02572, 0, -0.99868, 10.5254, 0, -160.597)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_082" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49976, 0, 0.03098, 0, 1, 0, -0.01549, 0, -0.99952, 10.5244, 2.7, -160.352)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_083" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49938, 0, -0.04992, 0, 1, 0, 0.02496, 0, -0.99875, 10.5557, 0, -167.914)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_084" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.5, 0, -0.00059, 0, 1, 0, 0.0003, 0, -1, 10.7064, 2.7, -168.07)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_085" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49994, 0, -0.01604, 0, 1, 0, 0.00802, 0, -0.99987, 10.6165, 0, -175.588)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_teal_086" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49974, 0, 0.03226, 0, 1, 0, -0.01613, 0, 0.99948, 10.6546, 2.7, -175.479)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_teal_087" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49947, 0, -0.04616, 0, 1, 0, 0.02308, 0, -0.99893, 10.5597, 0, -183.029)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_088" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49986, 0, 0.02354, 0, 1, 0, -0.01177, 0, 0.99972, 10.555, 2.7, -183.013)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_089" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49973, 0, -0.03299, 0, 1, 0, 0.01649, 0, -0.99946, 10.6936, 0, -190.56)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_090" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49997, 0, -0.01162, 0, 1, 0, 0.00581, 0, 0.99993, 10.5296, 2.7, -190.452)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_teal_091" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49947, 0, -0.04602, 0, 1, 0, 0.02301, 0, 0.99894, 10.6921, 5.4, -190.389)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_rust_092" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49951, 0, -0.04409, 0, 1, 0, 0.02204, 0, -0.99903, 10.6549, 0, -198.12)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_ochre_093" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49996, 0, -0.01219, 0, 1, 0, 0.00609, 0, 0.99993, 10.5352, 2.7, -197.916)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_094" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(-0.49997, 0, 0.01159, 0, 1, 0, -0.0058, 0, -0.99993, 10.6918, 0, -205.488)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_rust_095" type="Node3D" parent="Dressing/ScrapStacks"]
 transform = Transform3D(0.49988, 0, -0.0223, 0, 1, 0, 0.01115, 0, 0.99975, 10.5565, 2.7, -205.637)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="ScrapPiles" type="Node3D" parent="Dressing"]
 
@@ -942,27 +944,27 @@ glb_path = "res://art/env/level2/cp_scrap_pile_b.glb"
 [node name="container_rust_106" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1.09, 0, 0, 0, 1.03704, 0, -0, 0, 0.98, -8, 0, -98)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_107" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(-1.09, 0, 0, 0, 1.03704, 0, -0, 0, -0.98, -8, 2.7, -98)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="container_ochre_108" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1.09, 0, 0, 0, 1.03704, 0, -0, 0, 0.98, -8, 5.4, -98)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_ochre.glb"
+glb_path = "res://art/env/level2/cp_container_ochre_lite.glb"
 
 [node name="container_rust_109" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(-1.09, 0, 0, 0, 1.03704, 0, -0, 0, -0.98, -8, 8.1, -98)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="container_teal_110" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1.09, 0, 0, 0, 1.03704, 0, -0, 0, 0.98, -8, 10.8, -98)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_teal.glb"
+glb_path = "res://art/env/level2/cp_container_teal_lite.glb"
 
 [node name="mast_111" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1.4, 0, 0, 0, 1, 0, -0, 0, 1.4, -8, 11, -98)
@@ -972,7 +974,7 @@ glb_path = "res://art/env/level2/dd_mast.glb"
 [node name="container_rust_112" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(0.45, 0, 0, 0, 1.12, 0, -0, 0, 0.4, 0, 0, -100)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_container_rust.glb"
+glb_path = "res://art/env/level2/cp_container_rust_lite.glb"
 
 [node name="jib_113" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1, 0, 0, 0, 1.76624, -1.40748, 0, 0.93832, 2.64936, 0, 19, -132)
@@ -982,19 +984,19 @@ glb_path = "res://art/env/level2/dd_jib.glb"
 [node name="cable_span_114" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1, 0, 0, 0, 0.84549, -1.2, -0, 0.53399, 1.9, 2.5, 18, -131)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_115" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(0.99705, -0.05613, -0.1, 0, 0.68153, -1.4, 0.0767, 0.72964, 1.3, -2.5, 18, -131)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="Catwalk" type="Node3D" parent="Dressing"]
 
 [node name="cable_span_116" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, -3.3, 15, -138)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_117" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, -1, 0, 0.2, 0, 1, 0, 0, -3.2, 14.4, -138)
@@ -1004,7 +1006,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_118" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, -3.3, 15, -148.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_119" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, -1, 0, 0.2, 0, 1, 0, 0, -3.2, 14.4, -148.5)
@@ -1014,7 +1016,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_120" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, -3.3, 15, -159)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_121" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, -1, 0, 0.2, 0, 1, 0, 0, -3.2, 14.4, -159)
@@ -1024,7 +1026,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_122" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, -3.3, 15, -169.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_123" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, -1, 0, 0.2, 0, 1, 0, 0, -3.2, 14.4, -169.5)
@@ -1034,7 +1036,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_124" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, -3.3, 15, -180)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_125" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, -1, 0, 0.2, 0, 1, 0, 0, -3.2, 14.4, -180)
@@ -1044,7 +1046,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_126" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, -3.3, 15, -190.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_127" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, -1, 0, 0.2, 0, 1, 0, 0, -3.2, 14.4, -190.5)
@@ -1054,7 +1056,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_128" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, -3.3, 15, -201)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_129" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, -1, 0, 0.2, 0, 1, 0, 0, -3.2, 14.4, -201)
@@ -1069,7 +1071,7 @@ glb_path = "res://art/env/level2/dd_jib.glb"
 [node name="cable_span_131" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, 3.3, 15, -138)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_132" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, 1, 0, 0.2, 0, -1, 0, 0, 3.2, 14.4, -138)
@@ -1079,7 +1081,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_133" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, 3.3, 15, -148.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_134" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, 1, 0, 0.2, 0, -1, 0, 0, 3.2, 14.4, -148.5)
@@ -1089,7 +1091,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_135" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, 3.3, 15, -159)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_136" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, 1, 0, 0.2, 0, -1, 0, 0, 3.2, 14.4, -159)
@@ -1099,7 +1101,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_137" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, 3.3, 15, -169.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_138" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, 1, 0, 0.2, 0, -1, 0, 0, 3.2, 14.4, -169.5)
@@ -1109,7 +1111,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_139" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, 3.3, 15, -180)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_140" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, 1, 0, 0.2, 0, -1, 0, 0, 3.2, 14.4, -180)
@@ -1119,7 +1121,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_141" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, 3.3, 15, -190.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_142" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, 1, 0, 0.2, 0, -1, 0, 0, 3.2, 14.4, -190.5)
@@ -1129,7 +1131,7 @@ glb_path = "res://art/env/level2/cp_ladder.glb"
 [node name="cable_span_143" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1.05, 3.3, 15, -201)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="ladder_144" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0, 1, 0, 0.2, 0, -1, 0, 0, 3.2, 14.4, -201)
@@ -1144,174 +1146,174 @@ glb_path = "res://art/env/level2/dd_jib.glb"
 [node name="cable_span_146" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.45631, 0.9, 0, 1.32355, 0.31029, -1, 0, 0, -12.2, 11.7971, -141)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_147" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.54267, -0.9, 0, 1.29055, 0.37845, 1, -0, 0, 12.2, 11.1155, -138)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_148" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.45388, 0.9, 0, 1.32438, 0.30844, -1, 0, 0, -12.2, 11.8156, -148.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_149" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.55282, -0.9, 0, 1.28623, 0.38682, 1, -0, 0, 12.2, 11.0318, -145.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_150" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.49924, 0.9, 0, 1.30796, 0.34352, -1, 0, 0, -12.2, 11.4648, -156)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_151" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.45076, -0.9, 0, 1.32545, 0.30607, 1, -0, 0, 12.2, 11.8393, -153)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_152" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.43637, 0.9, 0, 1.33026, 0.29523, -1, 0, 0, -12.2, 11.9477, -163.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_153" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.49861, -0.9, 0, 1.3082, 0.34303, 1, -0, 0, 12.2, 11.4697, -160.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_154" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.48697, 0.9, 0, 1.31258, 0.33391, -1, 0, 0, -12.2, 11.5609, -171)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_155" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.47735, -0.9, 0, 1.31611, 0.32643, 1, -0, 0, 12.2, 11.6357, -168)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_156" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.4836, 0.9, 0, 1.31382, 0.33127, -1, 0, 0, -12.2, 11.5873, -178.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_157" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.45381, -0.9, 0, 1.32441, 0.30839, 1, -0, 0, 12.2, 11.8162, -175.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_158" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.50193, 0.9, 0, 1.30693, 0.34565, -1, 0, 0, -12.2, 11.4435, -186)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_159" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.47045, -0.9, 0, 1.31859, 0.32111, 1, -0, 0, 12.2, 11.6889, -183)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_160" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.4816, 0.9, 0, 1.31456, 0.32972, -1, 0, 0, -12.2, 11.6028, -193.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_161" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.52607, -0.9, 0, 1.2974, 0.36493, 1, -0, 0, 12.2, 11.2507, -190.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_162" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.46036, 0.9, 0, 1.32215, 0.31337, -1, 0, 0, -12.2, 11.7663, -201)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_163" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.54602, -0.9, 0, 1.28913, 0.3812, 1, -0, 0, 12.2, 11.088, -198)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_164" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, -0.50089, 0.9, 0, 1.30733, 0.34482, -1, 0, 0, -12.2, 11.4518, -208.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_165" type="Node3D" parent="Dressing/Catwalk"]
 transform = Transform3D(0, 0.53208, -0.9, 0, 1.29495, 0.3698, 1, -0, 0, 12.2, 11.202, -205.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="Cables" type="Node3D" parent="Dressing"]
 
 [node name="cable_span_166" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99216, -0.01289, 0.63, 0, 2.59795, 0.2, -0.12501, 0.10229, -5, -9, 22, -20)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_167" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99984, 0.00187, 0.09, 0, 2.59792, -0.2, -0.018, -0.10388, -5, -2.7, 24, -70)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_168" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99912, -0.00305, 0.21, 0, 2.59898, 0.14, -0.04196, 0.07264, -5, -3, 22.6, -20)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_169" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99998, 0.00062, 0.03, 0, 2.59792, -0.2, -0.006, -0.10391, -5, -0.9, 24, -70)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_170" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99802, 0.00261, -0.315, 0, 2.59967, 0.08, 0.06288, 0.04143, -5, 4.5, 23.2, -20)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_171" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99996, -0.00094, -0.045, 0, 2.59792, -0.2, 0.009, -0.10391, -5, 1.35, 24, -70)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_172" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99034, 0.00143, -0.7, 0, 2.59998, 0.02, 0.13865, 0.0102, -5, 10, 23.8, -20)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_173" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.9998, -0.00208, -0.1, 0, 2.59792, -0.2, 0.02, -0.10388, -5, 3, 24, -70)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_174" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.78087, -0.01624, 0.48, 0, 0.49932, 0.04, -0.6247, 0.0203, -0.6, -2.4, 19, -142)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_175" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.78087, -0.01624, 0.48, 0, 0.49932, 0.04, -0.6247, 0.0203, -0.6, -2.4, 19, -160)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_176" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.78087, -0.01624, 0.48, 0, 0.49932, 0.04, -0.6247, 0.0203, -0.6, -2.4, 19, -178)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_177" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.78087, -0.01624, 0.48, 0, 0.49932, 0.04, -0.6247, 0.0203, -0.6, -2.4, 19, -196)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_178" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -7.3, -2.4, 20.3, -136)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="cable_span_179" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -7.3, 2.4, 20.3, -136)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level2/cp_cable_span.glb"
+glb_path = "res://art/env/level2/cp_cable_span_lite.glb"
 
 [node name="Exit" type="Node3D" parent="Dressing"]
 
