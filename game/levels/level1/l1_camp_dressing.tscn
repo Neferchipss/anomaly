@@ -1,0 +1,105 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/sam3d/crate_stack.tscn" id="1_crate"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/barrel.tscn" id="2_barrel"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/jerry_can.tscn" id="3_jerry"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/water_tank.tscn" id="4_tank"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/tarp_bundle.tscn" id="5_tarp"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/oil_lantern.tscn" id="6_lantern"]
+
+[node name="CampDressing" type="Node3D"]
+
+[node name="Ridge" type="Node3D" parent="."]
+
+[node name="Culvert" type="Node3D" parent="."]
+
+[node name="A1" type="Node3D" parent="."]
+
+[node name="A2" type="Node3D" parent="."]
+
+[node name="CrateR1" parent="Ridge" instance=ExtResource("1_crate")]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 11.2, 0, -55)
+
+[node name="BarrelR1a" parent="Ridge" instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0, -57.3)
+
+[node name="BarrelR1b" parent="Ridge" instance=ExtResource("2_barrel")]
+transform = Transform3D(0.766, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.766, 10.3, 0, -57.8)
+
+[node name="JerryR1" parent="Ridge" instance=ExtResource("3_jerry")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 9.7, 0, -55.6)
+
+[node name="TankR2" parent="Ridge" instance=ExtResource("4_tank")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.3, 0, -88)
+
+[node name="TarpR2" parent="Ridge" instance=ExtResource("5_tarp")]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, 10.9, 0, -85)
+
+[node name="JerryR2" parent="Ridge" instance=ExtResource("3_jerry")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 12.3, 0, -86.2)
+
+[node name="LanternR2" parent="Ridge" instance=ExtResource("6_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, -90.5)
+
+[node name="BarrelR3a" parent="Ridge" instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0, -65)
+
+[node name="BarrelR3b" parent="Ridge" instance=ExtResource("2_barrel")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 11.5, 0, -66.3)
+
+[node name="TarpR3" parent="Ridge" instance=ExtResource("5_tarp")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 10.4, 0, -67.6)
+
+[node name="TarpR4" parent="Ridge" instance=ExtResource("5_tarp")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 7.9, 0, -113)
+
+[node name="CrateR4" parent="Ridge" instance=ExtResource("1_crate")]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 6.6, 0, -116)
+
+[node name="LanternR4" parent="Ridge" instance=ExtResource("6_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -114.2)
+
+[node name="CrateC1" parent="Culvert" instance=ExtResource("1_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, -6.5, -205)
+
+[node name="BarrelC1" parent="Culvert" instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -6.5, -207)
+
+[node name="JerryC1" parent="Culvert" instance=ExtResource("3_jerry")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 2.2, -6.5, -208.3)
+
+[node name="TankC2" parent="Culvert" instance=ExtResource("4_tank")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.4, -6.5, -290)
+
+[node name="BarrelC2" parent="Culvert" instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3, -6.5, -287.4)
+
+[node name="LanternC2" parent="Culvert" instance=ExtResource("6_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, -6.5, -288.6)
+
+[node name="BarrelC3a" parent="Culvert" instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, -6.5, -346)
+
+[node name="BarrelC3b" parent="Culvert" instance=ExtResource("2_barrel")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 2.2, -6.5, -347.3)
+
+[node name="TarpC3" parent="Culvert" instance=ExtResource("5_tarp")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 2.2, -6.5, -344.3)
+
+[node name="CrateA1" parent="A1" instance=ExtResource("1_crate")]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, -5.8, -3, -151.5)
+
+[node name="BarrelA1" parent="A1" instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, -3, -151.8)
+
+[node name="JerryA1" parent="A1" instance=ExtResource("3_jerry")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, -3, -153.6)
+
+[node name="BarrelA2a" parent="A2" instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -10, -402.6)
+
+[node name="TarpA2" parent="A2" instance=ExtResource("5_tarp")]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, -4.6, -10, -402.2)
+
+[node name="JerryA2" parent="A2" instance=ExtResource("3_jerry")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -5.4, -10, -400.9)
