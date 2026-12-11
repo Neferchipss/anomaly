@@ -18,6 +18,7 @@ func fail(msg: String) -> void:
 
 func test_hooks_and_satchel_stay_on_all_fight() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
+	var pools_before: Array[Node] = tree.get_nodes_in_group(AttackTokenPool.POOL_GROUP)
 	var packed: PackedScene = load(SCENE_PATH) as PackedScene
 	if packed == null:
 		fail("failed to load %s" % SCENE_PATH)
@@ -68,8 +69,10 @@ func test_hooks_and_satchel_stay_on_all_fight() -> void:
 	# Death and checkpoint restore.
 	heart.start_phase(2)
 	_check(stage, hooks, "checkpoint restore to Phase 2")
-	Events.restart_requested.emit()
-	Events.player_respawned.emit()
+	# Call the two handlers directly: emitting the global Events would also wake every autoload
+	# and leak state into the tests that run after this one.
+	heart._on_restart_requested()
+	stage.reset_fight()
 	_check(stage, hooks, "after player death / respawn")
 	stage.begin_fight()
 	_check(stage, hooks, "fight re-begun after respawn")
@@ -83,6 +86,13 @@ func test_hooks_and_satchel_stay_on_all_fight() -> void:
 	for n: Node in [heart, stage]:
 		tree.root.remove_child(n)
 		n.free()
+	# Enemies spawned in the hall create a shared token pool on the root; leaving it would hand
+	# later tests (brute, attack tokens) a pool with stale leases.
+	for pool: Node in tree.get_nodes_in_group(AttackTokenPool.POOL_GROUP):
+		if not pools_before.has(pool):
+			pool.get_parent().remove_child(pool)
+			pool.free()
+	await _ticks(tree, 2)
 
 
 ## Every hook enabled, and a satchel out and not in its respawn wait.
