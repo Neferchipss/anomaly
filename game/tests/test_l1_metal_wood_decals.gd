@@ -62,7 +62,7 @@ func test_decals_are_placed_in_both_arenas() -> void:
 		for r: Array in rows:
 			if not ResourceLoader.exists(L1Decals.DIR % r[0]):
 				fail("%s: missing decal image %s" % [which, r[0]])
-	for n: String in ["res://art/env/level1/l1_detail_proof_a1.tscn", "res://art/env/level1/l1_detail_proof_a2.tscn"]:
+	for n: String in ["res://levels/level1/l1_a1_dry_cistern.tscn", "res://levels/level1/l1_a2_windmill_basin.tscn"]:
 		var scene := load(n) as PackedScene
 		var root: Node = scene.instantiate()
 		tree.root.add_child(root)

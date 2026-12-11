@@ -1,5 +1,6 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
+[ext_resource type="Script" path="res://art/env/level1/l1_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="2_door"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a1_wave_1.tres" id="3_wave1"]
@@ -155,6 +156,10 @@ fog_depth_begin = 40.0
 fog_depth_end = 180.0
 
 [node name="L1A1DryCistern" type="Node3D"]
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("decals_script")
+arena = "a1"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
