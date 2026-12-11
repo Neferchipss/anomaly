@@ -3,7 +3,6 @@
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="kit"]
 [ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="breadcrumb"]
-[ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="grapple_pt"]
 
 [sub_resource type="ShaderMaterial" id="mat_sand"]
 shader = ExtResource("comic")
@@ -30,11 +29,6 @@ material = SubResource("mat_portal")
 size = Vector3(4.15, 4.1, 0.04)
 
 [node name="L1C2ExitConnector" type="Node3D"]
-
-[node name="GrapplePoints" type="Node3D" parent="."]
-
-[node name="ExitCorridorHook" parent="GrapplePoints" instance=ExtResource("grapple_pt")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -8)
 
 [node name="Start" type="Marker3D" parent="."]
 

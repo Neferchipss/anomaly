@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://levels/level5/l5_c5a_breach_intake.gd" id="script"]
 [ext_resource type="Script" path="res://art/env/level5/l5_dress_intake.gd" id="dress"]
-[ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="grapple_pt"]
 
 [sub_resource type="StandardMaterial3D" id="m_steel"]
 albedo_color = Color(0.13, 0.135, 0.15, 1)
@@ -991,11 +990,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -150)
 
 [node name="W04_Overlook" type="Marker3D" parent="PathWaypoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -16, -200)
-
-[node name="GrapplePoints" type="Node3D" parent="."]
-
-[node name="PistonHallHook" parent="GrapplePoints" instance=ExtResource("grapple_pt")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -3, -146)
 
 [node name="WreckDressing" type="Node3D" parent="."]
 script = ExtResource("dress")
