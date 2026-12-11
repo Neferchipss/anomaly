@@ -61,13 +61,12 @@ const KNOWN_OVER := {
 	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "hull_passes": 421, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"draw_items": 1246, "csg_nodes": 28, "hull_passes": 569, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level2/l2_c2b_cable_catwalk.tscn": {"draw_items": 1635, "tris": 161456, "csg_nodes": 36, "hull_passes": 750, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level2/l2_junk_dressing.tscn": {"tris": 174489},  # #919 dressing, over budget: optimise (see #966)
-	"res://levels/level2/level_2.tscn": {"draw_items": 4782, "tris": 587937, "casters": 828, "csg_nodes": 163, "hull_passes": 2082, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level2/level_2.tscn": {"draw_items": 4782, "tris": 546673, "casters": 828, "csg_nodes": 163, "hull_passes": 2082, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2200, "csg_nodes": 64, "hull_passes": 980, "dir_splits": 4, "dir_distance": 110},
 	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 1744, "csg_nodes": 113, "hull_passes": 763, "dir_splits": 4, "dir_distance": 135},
 	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"draw_items": 7456, "tris": 272464, "casters": 345, "csg_nodes": 63, "hull_passes": 3580, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 5363, "tris": 196012, "csg_nodes": 63, "hull_passes": 2570, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/level_3.tscn": {"draw_items": 17000, "tris": 796554, "casters": 1221, "csg_nodes": 293, "hull_passes": 7977, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/level_3.tscn": {"draw_items": 17000, "tris": 782054, "casters": 1221, "csg_nodes": 293, "hull_passes": 7977, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level5/level_5.tscn": {"omni_spot": 43, "csg_nodes": 341, "dir_splits": 4, "dir_distance": 120},  # #883 Level 5, over budget: optimise (see #967)
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 289700, "casters": 488, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
