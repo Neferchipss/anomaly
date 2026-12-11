@@ -1,47 +1,16 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://enemies/boss/boss_arm.gd" id="1_arm"]
 [ext_resource type="Script" path="res://enemies/boss/boss_arm_joint.gd" id="2_joint"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="3_hurt"]
 [ext_resource type="Script" path="res://combat/parryable_attack.gd" id="4_parry"]
 [ext_resource type="Script" path="res://enemies/base/parry_tell.gd" id="5_tell"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_Steel"]
-albedo_color = Color(0.32, 0.31, 0.3, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="Mat_Dark"]
-albedo_color = Color(0.16, 0.15, 0.15, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="Mat_Amber"]
-albedo_color = Color(1, 0.698, 0.122, 1)
-emission_enabled = true
-emission = Color(1, 0.482, 0, 1)
-emission_energy_multiplier = 0.65
+[ext_resource type="PackedScene" path="res://art/enemies/boss/piston_arm.glb" id="6_model"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Circle"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(1, 1, 1, 0.8)
-
-[sub_resource type="CylinderMesh" id="Mesh_Base"]
-top_radius = 1.6
-bottom_radius = 1.6
-height = 2.0
-
-[sub_resource type="BoxMesh" id="Mesh_Upper"]
-size = Vector3(2.2, 2.2, 6)
-
-[sub_resource type="BoxMesh" id="Mesh_Fore"]
-size = Vector3(1.8, 1.8, 4.6)
-
-[sub_resource type="SphereMesh" id="Mesh_Joint"]
-radius = 0.9
-height = 1.8
-
-[sub_resource type="BoxMesh" id="Mesh_Fist"]
-size = Vector3(3, 3, 3)
 
 [sub_resource type="CylinderMesh" id="Mesh_Circle"]
 top_radius = 1.0
@@ -49,7 +18,7 @@ bottom_radius = 1.0
 height = 0.04
 
 [sub_resource type="SphereShape3D" id="Shape_Joint"]
-radius = 1.1
+radius = 1.6
 
 [node name="BossArm" type="Node3D"]
 script = ExtResource("1_arm")
@@ -57,27 +26,10 @@ script = ExtResource("1_arm")
 [node name="Rig" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 13)
 
-[node name="Base" type="MeshInstance3D" parent="Rig"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.5)
-mesh = SubResource("Mesh_Base")
-surface_material_override/0 = SubResource("Mat_Dark")
-
-[node name="Upper" type="MeshInstance3D" parent="Rig"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.2)
-mesh = SubResource("Mesh_Upper")
-surface_material_override/0 = SubResource("Mat_Steel")
-
-[node name="Forearm" type="MeshInstance3D" parent="Rig"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
-mesh = SubResource("Mesh_Fore")
-surface_material_override/0 = SubResource("Mat_Steel")
+[node name="Model" parent="Rig" instance=ExtResource("6_model")]
 
 [node name="Joint" type="Node3D" parent="Rig"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.7)
-
-[node name="JointMesh" type="MeshInstance3D" parent="Rig/Joint"]
-mesh = SubResource("Mesh_Joint")
-surface_material_override/0 = SubResource("Mat_Amber")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11.7)
 
 [node name="JointDamageable" type="Node" parent="Rig/Joint"]
 script = ExtResource("2_joint")
@@ -93,10 +45,6 @@ shape = SubResource("Shape_Joint")
 
 [node name="Fist" type="Node3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.4)
-
-[node name="FistMesh" type="MeshInstance3D" parent="Rig/Fist"]
-mesh = SubResource("Mesh_Fist")
-surface_material_override/0 = SubResource("Mat_Dark")
 
 [node name="ParryTell" type="Node3D" parent="Rig/Fist"]
 script = ExtResource("5_tell")
