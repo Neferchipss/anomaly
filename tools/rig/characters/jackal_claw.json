@@ -7,7 +7,7 @@
   "source": { "blend": "art-src/enemies/jackal_claw/team_sculpt/jackal_claw_team_sculpt.blend", "collection": "Collection" },
   "mesh": {
     "height_m": 1.75, "rotate_z_deg": 180, "floor_to_zero": false,
-    "target_tris": 30000,
+    "target_tris": 11000,
     "_target_note": "30k was the approved preview mesh; the fodder budget is 8k-15k (swarm/lanes/art.md). Set 11000 for the game build.",
     "colour_from_glb": "game/art/enemies/jackal_claw/jackal_claw.glb"
   },
@@ -67,7 +67,7 @@
     "object": "mane",
     "layout": "jackal_claw_mane.py",
     "head_parts": ["PM3D_Sphere3D1", "PM3D_Sphere3D2_2", "PM3D_Sphere3D2_1", "PM3D_Sphere3D2_3", "PM3D_Sphere3D2_4", "PM3D_Sphere3D2_5", "PM3D_Sphere3D1_5", "PM3D_Sphere3D1_1"],
-    "strands_per_role": { "hero": 5, "medium": 4, "small": 3, "frame": 3, "nape": 3 },
+    "strands_per_role": { "hero": 3, "medium": 3, "small": 3, "frame": 3, "nape": 3 },
     "tube_sides": 6, "rings": 12, "twist_deg": 20, "tip_gather_from": 0.70, "drape_max_m": 0.02,
     "chain_joints": [0.0, 0.16, 0.42, 0.70, 1.0],
     "colours": { "base": "#c8581e", "root": "#5a1e0e", "shadow": "#8a2f12", "highlight": "#e07a32" }
