@@ -6,6 +6,8 @@ extends Node3D
 ## + spawn markers, the walls of the closets used as stand-alone spawn rooms, the culvert's fake A2 floor and
 ## the duplicate distant wrecks. Piece scene files are untouched.
 
+const InkHullMerge := preload("res://levels/level1/ink_hull_merge.gd")
+
 ## Nodes (paths relative to each piece) removed from the assembled level.
 const STRIP: Dictionary = {
 	&"A1DryCistern": [
@@ -56,6 +58,7 @@ func _ready() -> void:
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
 		unlocks.call(&"start_with", START_TOOLS)
+	InkHullMerge.merge(self)
 
 
 func _process(_delta: float) -> void:

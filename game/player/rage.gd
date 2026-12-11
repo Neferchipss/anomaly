@@ -28,6 +28,7 @@ var _weak_kills: int = 0
 
 
 func _ready() -> void:
+	add_child(RageChord.new())
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.player_died.connect(_on_player_died)
 	Events.enemy_killed.connect(_on_enemy_killed)
@@ -35,7 +36,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	# a dead player can't activate: `Player/Health` turns input off
-	if get_parent().get(&"input_enabled") and Input.is_action_just_pressed(&"rage") and try_activate():
+	if get_parent().get(&"input_enabled") and RageChord.just_pressed() and try_activate():
 		return
 	step(delta)
 
