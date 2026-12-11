@@ -116,8 +116,12 @@ func throw_charge() -> bool:
 	if parent == null:
 		return false
 
-	satchel_count -= 1
-	_announce()
+	# Spare Parts (Mercy Bad Idea): throwing doesn't use one up.
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas")
+	var spare: bool = bad_ideas != null and bool(bad_ideas.call(&"applies", &"spare_parts"))
+	if not spare:
+		satchel_count -= 1
+		_announce()
 
 	var charge: ChargeScript = ChargeScene.instantiate() as ChargeScript
 	parent.add_child(charge)

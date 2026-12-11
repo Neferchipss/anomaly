@@ -25,6 +25,8 @@ const PAINT := {
 
 @export var kit: String = ""
 @export var casts_shadow: bool = false
+## Skin pieces that hug a greybox wall (plates, panels, slabs): the wall already casts the shadow (#451).
+@export var no_shadow: bool = false
 @export var orange: bool = false
 @export_enum("none", "dragon_teeth", "sandbags", "floodlight", "emplacement") var kind: String = "none"
 @export var size: Vector3 = Vector3(1, 1, 1)
@@ -210,6 +212,10 @@ const NO_SHADOW_WORDS: Array[String] = [
 
 func _apply_shadows() -> void:
 	if casts_shadow:
+		return
+	if no_shadow:
+		for n: Node in find_children("*", "MeshInstance3D", true, false):
+			(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return
 	var inv: Transform3D = global_transform.affine_inverse()
 	var scl: Vector3 = global_transform.basis.get_scale().abs()

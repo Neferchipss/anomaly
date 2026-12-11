@@ -173,6 +173,10 @@ func _found(level_id: StringName, kind: StringName, item_id: StringName) -> void
 
 
 func _complete_mark(level_id: StringName, mark: StringName) -> void:
+	# Borrowed Time (Mercy Bad Ideas on): the run completes no Marks.
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas") if is_inside_tree() else null
+	if bad_ideas != null and bool(bad_ideas.call(&"borrowed_time")):
+		return
 	var level: Dictionary = _level(level_id)
 	var marks: Array = level["marks"]
 	if marks.has(String(mark)):
