@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/level_3.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="Resource" path="res://audio/music/arena_l3/arena_l3.tres" id="14_trackset"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+[ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4.6, 3.6, 1.5)
@@ -119,6 +120,8 @@ bed = &"dead_street"
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 track_set = ExtResource("14_trackset")
 play_ambience_layer = false
+
+[node name="LedgerAudio" parent="." instance=ExtResource("97_ledger_audio")]
 
 [node name="LandingDust" parent="." instance=ExtResource("99_landing_dust")]
 
