@@ -10,12 +10,6 @@ const MIN_NEIGHBOURS := 2
 const ALLOW_LIST := {
 	"res://levels/props/grapple_point.tscn": "the prop itself: one hook by definition",
 	"res://levels/test/grapple_point_compare.tscn": "visual comparison scene, 2 hooks on purpose",
-	# Level 2 walks have only 2 hooks (Hook1/Hook2) per scene, so 1 neighbour each. Not moved in
-	# #730 (other lane's levels); needs a follow-up task to add a third hook or accept 2-hook gaps.
-	"res://levels/level2/l2_c2a_riggers_gap.tscn": "2-hook walk (follow-up needed)",
-	"res://levels/level2/l2_c2b_cable_catwalk.tscn": "2-hook walk (follow-up needed)",
-	"res://levels/level2/level_2.tscn": "assembles the 2-hook walks (follow-up needed)",
-	"res://levels/level2/proof/l2_walks_proof.tscn": "proof scene that instances the 2-hook walks",
 }
 
 var _failed: Array[String] = []

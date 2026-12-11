@@ -258,6 +258,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -130)
 size = Vector3(1.2, 16, 1.2)
 material = SubResource("m_girder")
 
+[node name="Pylon3" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 2.75, -139)
+size = Vector3(1.2, 27.5, 1.2)
+material = SubResource("m_girder")
+
 [node name="Pylon2" type="CSGBox3D" parent="Geometry/Story"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -148)
 size = Vector3(1.2, 14, 1.2)
@@ -944,3 +949,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -130)
 [node name="Hook2" parent="GrapplePoints" instance=ExtResource("1_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -148)
 
+[node name="Hook3" parent="GrapplePoints" instance=ExtResource("1_grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 16.5, -139)
