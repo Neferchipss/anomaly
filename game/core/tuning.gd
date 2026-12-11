@@ -283,8 +283,6 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 0.2, 0.005) var hitstop_rage_weakpoint_s: float = 0.040
 @export_range(0.01, 1.0, 0.01) var hitstop_time_scale: float = 0.05
 @export_range(0.0, 1.0, 0.01) var hitstop_cooldown_s: float = 0.12
-## Shared melee attack-token cap (D-001): max simultaneous melee attackers.
-@export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
 ## Stagger duration applied to a melee attacker when parried (DESIGN.md).
 @export_range(0.2, 5.0, 0.05) var parry_stagger_s: float = 1.5
 ## Further weakpoint multiplier while a melee attacker is parry-staggered (D-002: ×1.5 on top of ×2.5).
@@ -295,7 +293,6 @@ var aim_assist_slowdown: float:
 ## Slightly slower than `player_run_speed` (10.5 m/s) so packs pressure without becoming un-kiteable.
 @export_range(1.0, 25.0, 0.1) var jackal_claw_run_speed: float = 8.2
 @export_range(2.0, 80.0, 0.5) var jackal_claw_accel_mps2: float = 28.0
-@export_range(1.0, 100.0, 0.5) var jackal_claw_gravity_mps2: float = 28.0
 @export_range(1.0, 30.0, 0.5) var jackal_claw_turn_speed_rad: float = 10.0
 ## Preferred half-ring standoff radius when a pack fans around the player.
 @export_range(1.0, 10.0, 0.1) var jackal_claw_ring_radius_m: float = 2.8
@@ -912,8 +909,6 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 1.0, 0.01) var jackal_claw_audio_pain_gap_s: float = 0.22
 ## Fixed per-Jackal voice pitch spread (+/- fraction).
 @export_range(0.0, 0.2, 0.005) var jackal_claw_audio_voice_spread: float = 0.07
-## Random pitch (+/- fraction) added on every play.
-@export_range(0.0, 0.2, 0.005) var jackal_claw_audio_pitch_jitter: float = 0.04
 ## Random volume (+/- dB) added on every play.
 @export_range(0.0, 6.0, 0.25) var jackal_claw_audio_volume_jitter_db: float = 1.5
 ## Distance (m) at which a Claw sound plays at its own level.
@@ -936,8 +931,6 @@ var aim_assist_slowdown: float:
 @export_range(0, 8, 1) var jackal_pouncer_audio_max_idle_loops: int = 2
 ## Fixed per-Pouncer voice pitch spread (+/- fraction).
 @export_range(0.0, 0.2, 0.005) var jackal_pouncer_audio_voice_spread: float = 0.06
-## Random pitch (+/- fraction) added on every one-shot.
-@export_range(0.0, 0.2, 0.005) var jackal_pouncer_audio_pitch_jitter: float = 0.04
 ## Random volume (+/- dB) added on every one-shot.
 @export_range(0.0, 6.0, 0.25) var jackal_pouncer_audio_volume_jitter_db: float = 1.0
 ## Distance (m) at which a Pouncer sound plays at its own level.
@@ -1036,8 +1029,6 @@ var aim_assist_slowdown: float:
 @export_range(0.2, 3.0, 0.05) var boss_slam_tell_s: float = 1.2
 @export_range(0.2, 3.0, 0.05) var boss_sweep_tell_s: float = 1.0
 @export_range(0.2, 3.0, 0.05) var boss_jab_tell_s: float = 0.6
-## Time after the tell the arm spends striking and recovering (s) before the next arm may attack.
-@export_range(0.2, 4.0, 0.05) var boss_arm_recover_s: float = 0.8
 ## Pause between one arm attack ending and the next starting (s).
 @export_range(0.0, 6.0, 0.1) var boss_arm_gap_s: float = 1.5
 ## Seconds into Phase 1 after which a second arm may attack at once ("a second joins late").
@@ -1045,12 +1036,6 @@ var aim_assist_slowdown: float:
 ## Gap between core attacks in Phase 2 (plasma) and Phase 3 (breath, cable lash) (s).
 @export_range(1.0, 15.0, 0.1) var boss_core_attack_gap_s: float = 5.0
 @export_group("Boss Core", "boss_core_")
-## Height of valve 0 above the plinth; valves 1 and 2 are valve_step higher.
-@export var boss_core_valve_y_m: float = 9.4
-## Height difference between valves (valves sit 9.4 to 11 m up).
-@export var boss_core_valve_step_m: float = 0.8
-## Valve ring radius on top of the core.
-@export var boss_core_valve_ring_radius_m: float = 1.5
 ## Cyan core flash before the bolt leaves.
 @export var boss_core_plasma_tell_s: float = 0.9
 ## Plasma bolt speed: slow and large.
@@ -1081,10 +1066,6 @@ var aim_assist_slowdown: float:
 @export var boss_core_hang_speed_mps: float = 4.0
 ## How fast the core turns its iris toward the player.
 @export var boss_core_turn_deg_s: float = 80.0
-## Height of the core's centre above the plinth.
-@export var boss_core_body_center_y_m: float = 6.0
-## Core shell radius.
-@export var boss_core_body_radius_m: float = 4.5
 
 @export_group("Boss Cable", "boss_cable_")
 ## Rigid cylinder segments per cable.

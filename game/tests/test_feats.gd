@@ -135,6 +135,42 @@ func test_l2_pays_on_the_third_parry() -> void:
 	_drop([tracker, skills])
 
 
+func test_borrowed_time_does_not_mark_the_feat_done() -> void:
+	await (Engine.get_main_loop() as SceneTree).physics_frame  # autoloads settle
+	_clean()
+	var bi: Node = _root().get_node(^"BadIdeas")
+	bi.set("autosave", false)
+	bi.call("reset")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://feats_test_progress.cfg"))
+	var progress := Progress.new("user://feats_test_progress.cfg")
+	Events.level_completed.emit(&"level_1", 12.0)
+	bi.set("progress", progress)
+	bi.call("set_level", &"level_1")
+	for i: int in 5:
+		bi.call("on_contraband", &"level_1", StringName("c%d" % i))
+	bi.call("set_active", &"spare_parts", true)
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_2", skills)
+	var before: int = skills.call(&"points_earned")
+	for i: int in 3:
+		Events.parry_succeeded.emit(null)
+	if skills.call(&"points_earned") != before:
+		fail("L2: a Borrowed Time run paid a point")
+	if tracker.call(&"status", &"level_2")["done"]:
+		fail("L2: the feat was marked done under Borrowed Time")
+	bi.call("set_active", &"spare_parts", false)
+	for i: int in 3:
+		Events.parry_succeeded.emit(null)
+	if skills.call(&"points_earned") != before + 1:
+		fail("L2: the honest repeat did not pay 1 point")
+	_drop([tracker, skills])
+	bi.call("reset")
+	bi.set("progress", null)
+	bi.set("autosave", true)
+	bi.call("set_level", &"")
+	DirAccess.remove_absolute("user://feats_test_progress.cfg")
+
+
 func test_l3_needs_both_brute_weakpoints() -> void:
 	_clean()
 	var skills: Node = _make_skills()
