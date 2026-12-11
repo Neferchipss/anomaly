@@ -94,12 +94,6 @@ const ENEMY_KNOWN_OVER := {
 
 ## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
 const KNOWN_LOSSLESS: Array[String] = [
-	"res://art/enemies/boss/core_core_albedo.png",
-	"res://art/enemies/boss/core_core_normal.png",
-	"res://art/enemies/boss/core_core_orm.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_albedo.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_normal.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_orm.png",
 	"res://art/enemies/herald/herald_herald_albedo.png",
 	"res://art/enemies/herald/herald_herald_horn_albedo.png",
 	"res://art/enemies/herald/herald_herald_normal.png",
@@ -116,8 +110,6 @@ const KNOWN_LOSSLESS: Array[String] = [
 	"res://art/env/kit_base08/textures/b08_orange_grunge.png",
 	"res://art/env/kit_base08/textures/b08_slate.png",
 	"res://art/env/kit_base08/textures/b08_trim_normal.png",
-	"res://art/props/remnants/remnant_glow_mask.png",
-	"res://art/props/remnants/remnant_palette.png",
 ]
 
 ## Textures over 1024 px under art/enemies/ (boss excluded).
