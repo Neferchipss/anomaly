@@ -1,0 +1,7 @@
+{
+  "scene": "res://art/enemies/jackal_claw/jackal_claw_viewer.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-784-claw-10m", "position": [0, 1.6, 10], "look_at": [0, 1.0, 0], "fov": 40 }
+  ]
+}

@@ -94,25 +94,6 @@ const ENEMY_KNOWN_OVER := {
 
 ## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
 const KNOWN_LOSSLESS: Array[String] = [
-	"res://art/enemies/boss/core_core_albedo.png",
-	"res://art/enemies/boss/core_core_normal.png",
-	"res://art/enemies/boss/core_core_orm.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_albedo.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_normal.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_orm.png",
-	"res://art/enemies/herald/herald_herald_albedo.png",
-	"res://art/enemies/herald/herald_herald_horn_albedo.png",
-	"res://art/enemies/herald/herald_herald_normal.png",
-	"res://art/enemies/herald/herald_herald_orm.png",
-	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_albedo.png",
-	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_normal.png",
-	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_orm.png",
-	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_albedo.png",
-	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_normal.png",
-	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_orm.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_albedo.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_normal.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_orm.png",
 	"res://art/env/kit_base08/textures/b08_orange_grunge.png",
 	"res://art/env/kit_base08/textures/b08_slate.png",
 	"res://art/env/kit_base08/textures/b08_trim_normal.png",
@@ -125,19 +106,6 @@ const KNOWN_LOSSLESS: Array[String] = [
 
 ## Textures over 1024 px under art/enemies/ (boss excluded).
 const KNOWN_OVERSIZE: Array[String] = [
-	"res://art/enemies/herald/herald_herald_albedo.png",
-	"res://art/enemies/herald/herald_herald_horn_albedo.png",
-	"res://art/enemies/herald/herald_herald_normal.png",
-	"res://art/enemies/herald/herald_herald_orm.png",
-	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_albedo.png",
-	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_normal.png",
-	"res://art/enemies/jackal_claw/jackal_claw_jackal_claw_orm.png",
-	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_albedo.png",
-	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_normal.png",
-	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_orm.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_albedo.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_normal.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_orm.png",
 ]
 
 ## Project / export-preset gaps present today. Ids: "dir_shadow_size_web", "soft_shadow_web",
@@ -477,7 +445,12 @@ func test_texture_imports() -> void:
 			lossless.append(tex)
 		if tex.begins_with("res://art/enemies/") and not tex.begins_with("res://art/enemies/boss/"):
 			var size: Vector2i = _png_size(tex)
-			if maxi(size.x, size.y) > 1024:
+			var side: int = maxi(size.x, size.y)
+			# The effective size is what the import produces: process/size_limit shrinks a bigger source.
+			var limit: int = int(cfg.get_value("params", "process/size_limit", 0))
+			if limit > 0:
+				side = mini(side, limit)
+			if side > 1024:
 				oversize.append(tex)
 	_check_list("texture is not VRAM-compressed (compress/mode != 2)", "KNOWN_LOSSLESS", lossless, KNOWN_LOSSLESS)
 	_check_list("enemy texture is over 1024 px", "KNOWN_OVERSIZE", oversize, KNOWN_OVERSIZE)

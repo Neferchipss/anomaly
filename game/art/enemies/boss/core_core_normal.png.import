@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5c0uihnq8au4"
-path="res://.godot/imported/core_core_normal.png-fbeb823b1b45feec8a1cfec8437e4709.ctex"
+path.s3tc="res://.godot/imported/core_core_normal.png-fbeb823b1b45feec8a1cfec8437e4709.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b320e506df97fd1f3f4248ecab1d8b12"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://art/enemies/boss/core_core_normal.png"
-dest_files=["res://.godot/imported/core_core_normal.png-fbeb823b1b45feec8a1cfec8437e4709.ctex"]
+dest_files=["res://.godot/imported/core_core_normal.png-fbeb823b1b45feec8a1cfec8437e4709.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

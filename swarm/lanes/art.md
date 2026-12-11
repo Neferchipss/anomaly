@@ -40,6 +40,8 @@ Every rig task's proof shows the model in at least three test poses (arms raised
 
 A "set" = base colour, normal, and packed occlusion/roughness/metallic. Target is desktop (Forward+), but FURY's 4 GB GPU sets the ceiling: keep total texture memory modest and prefer shared trim sheets for environments.
 
+Enemy textures (#784): every `art/enemies/**/*.png.import` is `compress/mode=2` + mipmaps; non-boss ones `process/size_limit=1024` (the 2048² PNG stays as source). Non-boss enemy `.glb.import` files set `import_script/path="res://art/enemies/enemy_albedo_only.gd"`, which drops normal/ORM maps (the comic shader reads albedo only). A new enemy glb gets the same three settings; `test_enemy_textures.gd` checks them. A fresh import of `brute.glb` extracts its PNGs next to it: commit them with these settings.
+
 ## What exists
 | Asset | Source | Export | Notes |
 |---|---|---|---|
