@@ -143,7 +143,7 @@ static func slowmo_scale_at(t: float) -> float:
 func start_slowmo() -> void:
 	slowmo_left_s = SLOWMO_S
 	_owns_time_scale = true
-	Engine.time_scale = slowmo_scale_at(0.001)
+	Hurtbox.set_base_scale(slowmo_scale_at(0.001))
 
 
 ## Shake scaled by the distance from `source` to the camera (full up close, none past
@@ -209,13 +209,13 @@ func _step_slowmo(real_dt: float) -> void:
 	if slowmo_left_s <= 0.0:
 		_restore_time_scale()
 	elif _owns_time_scale:
-		Engine.time_scale = slowmo_scale_at(SLOWMO_S - slowmo_left_s)
+		Hurtbox.set_base_scale(slowmo_scale_at(SLOWMO_S - slowmo_left_s))
 
 
 func _restore_time_scale() -> void:
 	slowmo_left_s = 0.0
 	if _owns_time_scale:
-		Engine.time_scale = 1.0
+		Hurtbox.set_base_scale(1.0)
 		_owns_time_scale = false
 
 
