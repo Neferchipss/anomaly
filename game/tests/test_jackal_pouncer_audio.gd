@@ -32,14 +32,11 @@ func test_whistle_starts_on_the_tell_frame_and_matches_its_length() -> void:
 		_check(whistles[0][3] == tells[0], "whistle on frame %d, tell on %d" % [whistles[0][3], tells[0]])
 		var player: AudioStreamPlayer3D = whistles[0][2]
 		_check(String(player.bus).to_lower() == "sfx", "whistle not on the SFX bus")
-		var wav := player.stream as AudioStreamWAV
-		_check(absf(wav.get_length() - Tune.data.pouncer_tell_s) <= 0.05,
-			"whistle %.3f s, tell %.3f s" % [wav.get_length(), Tune.data.pouncer_tell_s])
-		var info: Dictionary = CombatSynth.analyze_stream(wav)
-		var bins: PackedFloat32Array = info["envelope_bins"]
-		_check(info["peak"] > 0.5 and info["peak"] < 0.95, "whistle peak %.2f" % info["peak"])
-		_check(_mean(bins, 48, 64) > _mean(bins, 0, 16), "the whistle must swell toward the take-off")
-		_check(_zcr_of_part(wav, 0.75, 1.0) > 2.5 * _zcr_of_part(wav, 0.0, 0.25), "the whistle must rise about two octaves")
+		# #874: a recorded take, stretched by pitch to last exactly as long as the tell
+		_check(player.stream is AudioStreamOggVorbis, "whistle must be the recorded take")
+		var length: float = player.stream.get_length() / player.pitch_scale
+		_check(absf(length - Tune.data.pouncer_tell_s) <= 0.05,
+			"whistle %.3f s, tell %.3f s" % [length, Tune.data.pouncer_tell_s])
 	# the placeholder whistle and the stock presence loop are ours to silence
 	await _tree().physics_frame
 	await _tree().physics_frame

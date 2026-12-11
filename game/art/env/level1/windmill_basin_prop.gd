@@ -23,6 +23,7 @@ const LOOK := {
 }
 
 @export_file("*.glb") var glb_path: String = ""
+@export var casts_shadow: bool = false
 ## Hand-painted trim-sheet detail (#964); off renders the flat zone colours as before.
 @export var detail: bool = true
 
@@ -38,6 +39,7 @@ func _ready() -> void:
 		return
 	add_child(inst)
 	_restyle(inst)
+	_apply_shadows()
 	InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return key != "wb_sand")
 
 
@@ -81,3 +83,46 @@ func _material_for(key: String) -> Material:
 	L1Detail.apply_prop(m, band)
 	_cache[cache_key] = m
 	return m
+
+
+## Shadow pass (#782). The sun's shadow map re-renders every caster once per split, so a kit piece
+## stays out of it unless it is a big shape: anything under SHADOW_MIN_M on every axis never casts,
+## nor do flat slabs and floor / ceiling / scatter / litter / laundry / decal / silt / rubble pieces.
+## Walls, pillars and buildings (SHADOW_BIG_M and up) keep casting so the big shapes still read.
+## `casts_shadow = true` puts the whole piece back in.
+const SHADOW_MIN_M := 1.0
+const SHADOW_BIG_M := 3.0
+const SHADOW_FLAT_M := 0.5
+const NO_SHADOW_WORDS: Array[String] = [
+	"floor", "ceiling", "scatter", "litter", "laundry", "decal", "silt", "rubble", "debris", "drift",
+]
+
+
+func _apply_shadows() -> void:
+	if casts_shadow:
+		return
+	var inv: Transform3D = global_transform.affine_inverse()
+	var scl: Vector3 = global_transform.basis.get_scale().abs()
+	for n: Node in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var box: AABB = (inv * mi.global_transform) * mi.mesh.get_aabb()
+		var dims: Vector3 = box.size * scl
+		var longest: float = maxf(dims.x, maxf(dims.y, dims.z))
+		var flat: bool = dims.y < SHADOW_FLAT_M and maxf(dims.x, dims.z) >= SHADOW_MIN_M
+		if longest < SHADOW_BIG_M or flat or _named_no_shadow(mi):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _named_no_shadow(mi: Node) -> bool:
+	var node: Node = mi
+	while node != null:
+		var lower: String = String(node.name).to_lower()
+		for w: String in NO_SHADOW_WORDS:
+			if w in lower:
+				return true
+		if node == self:
+			break
+		node = node.get_parent()
+	return false
