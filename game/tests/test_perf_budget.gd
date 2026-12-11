@@ -95,7 +95,7 @@ const KNOWN_OVER := {
 	"res://levels/level3/level_3.tscn": {"draw_items": 10244, "tris": 696036, "csg_nodes": 293, "hull_passes": 4520, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level5/level_5.tscn": {"omni_spot": 43, "csg_nodes": 341, "dir_splits": 4, "dir_distance": 120},  # #883 Level 5, over budget: optimise (see #967)
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 289700, "casters": 370, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 288020,"casters": 370, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level4/l4_c4a_perimeter_trench.tscn": {"csg_nodes": 174, "omni_spot": 7, "dir_splits": 4, "dir_distance": 320},
 	"res://levels/level4/l4_c4b_armory_gallery.tscn": {"csg_nodes": 140, "dir_splits": 4, "dir_distance": 320},
 	"res://levels/level4/level_4.tscn": {"csg_nodes": 470, "dir_splits": 4, "dir_distance": 320},
@@ -110,10 +110,8 @@ const ENEMY_KNOWN_OVER := {
 	"res://enemies/boss/boss_core.tscn": {"tris": 16516, "draw_items": 22},
 	"res://enemies/boss/boss_debug.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
 	"res://enemies/boss/boss_heart.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
-	"res://enemies/herald/herald.tscn": {"tris": 8174},
 	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026},
 	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"tris": 11164},
-	"res://enemies/scrap_kite/scrap_kite.tscn": {"tris": 13694, "draw_items": 27},
 }
 
 ## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
