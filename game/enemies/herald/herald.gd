@@ -566,7 +566,7 @@ func _nav_dir(goal: Vector3, delta: float, fallback: Vector3) -> Vector3:
 	if _nav_agent == null or not is_inside_tree():
 		return fallback
 	var nav_map: RID = _nav_agent.get_navigation_map()
-	if not nav_map.is_valid() or NavigationServer3D.map_get_regions(nav_map).is_empty():
+	if not EnemyBase.nav_map_has_regions(nav_map):
 		return fallback
 	_nav_refresh_left -= delta
 	if _nav_refresh_left <= 0.0 or _nav_agent.target_position.distance_squared_to(goal) > 0.16:
@@ -593,15 +593,4 @@ func _face(flat_dir: Vector3, delta: float) -> void:
 
 
 func _find_player_target() -> Node3D:
-	var tree: SceneTree = get_tree()
-	if tree == null:
-		return null
-	var by_group: Node3D = tree.get_first_node_in_group(&"player") as Node3D
-	if by_group != null:
-		return by_group
-	var current_scene: Node = tree.current_scene
-	if current_scene != null:
-		var found: Node = current_scene.find_child("Player", true, false)
-		if found is Node3D:
-			return found as Node3D
-	return null
+	return EnemyBase.find_player_cached(get_tree())
