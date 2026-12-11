@@ -9,6 +9,9 @@ extends Node
 ## Summed physics deltas can land slightly above or below an exact duration.
 const TIME_EPSILON := 0.0001
 ## Set on an enemy for as long as a stagger from a parry or the Burst lasts (Cold Read).
+const LEVEL_1 := &"level_1"
+## Level 1's arena 2: the arena built to teach Rage.
+const UNLOCK_ARENA := &"l1_a2_windmill_basin"
 const COLD_READ_META := &"cold_read_stagger"
 
 ## Current meter value in `[0, Tune.data.rage_max]`.
@@ -23,6 +26,8 @@ var has_passed_floor: bool = false
 var gain_blocked: bool = false
 
 var _time_since_gain: float = 0.0
+## False while Rage is not given yet (Level 1's first run, before the Windmill Basin locks).
+var _unlocked: bool = true
 ## Weakpoint kills during the current activation (Embers).
 var _weak_kills: int = 0
 
@@ -31,6 +36,27 @@ func _ready() -> void:
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.player_died.connect(_on_player_died)
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.arena_started.connect(_on_arena_started)
+	# D-003 C, L1 A2: Rage unlocks in the Windmill Basin on a first run of Level 1
+	if _is_level_1_first_run():
+		set_unlocked(false)
+
+
+## Locked Rage is dark: meter 0, no gain, no activation, no physics processing (so
+## `Skills.is_tool_available(&"rage")` is false). Unlocking is silent; the arena rule announces it.
+func set_unlocked(on: bool) -> void:
+	_unlocked = on
+	set_physics_process(on)
+	if not on:
+		if is_active:
+			_end_rage()
+		has_passed_floor = false
+		_time_since_gain = 0.0
+		_set_meter(0.0)
+
+
+func is_unlocked() -> bool:
+	return _unlocked
 
 
 func _physics_process(delta: float) -> void:
@@ -42,7 +68,7 @@ func _physics_process(delta: float) -> void:
 
 ## Activates Rage if the meter is full and Rage is not already active.
 func try_activate() -> bool:
-	if is_active or meter < Tune.data.rage_max - TIME_EPSILON:
+	if not _unlocked or is_active or meter < Tune.data.rage_max - TIME_EPSILON:
 		return false
 	is_active = true
 	_weak_kills = 0
@@ -74,6 +100,8 @@ func snapshot() -> float:
 
 ## Puts the meter back to a `snapshot()`, with a fresh drain delay.
 func restore(value: float) -> void:
+	if not _unlocked:
+		value = 0.0
 	has_passed_floor = value >= Tune.data.rage_drain_floor - TIME_EPSILON
 	_time_since_gain = 0.0
 	_set_meter(value)
@@ -103,7 +131,7 @@ func step(delta: float) -> void:
 
 
 func _add_gain(amount: float) -> void:
-	if is_active or amount <= 0.0:
+	if not _unlocked or is_active or amount <= 0.0:
 		return
 	_time_since_gain = 0.0
 	var next_meter: float = minf(meter + amount, Tune.data.rage_max)
@@ -134,6 +162,23 @@ func _end_rage() -> void:
 	_weak_kills = 0
 	_set_meter(restart)
 	Events.rage_ended.emit()
+
+
+func _is_level_1_first_run() -> bool:
+	var tree: SceneTree = get_tree()
+	var scene: Node = tree.current_scene if tree != null else null
+	if scene == null:
+		return false
+	var id: Variant = scene.get(&"level_id")
+	if not ((id is StringName or id is String) and String(id) != ""):
+		id = scene.name.to_lower()
+	return StringName(id) == LEVEL_1 and not Progress.shared().is_completed(LEVEL_1)
+
+
+func _on_arena_started(arena_id: StringName) -> void:
+	if arena_id == UNLOCK_ARENA and not _unlocked:
+		set_unlocked(true)
+		Events.tool_unlocked.emit(&"rage")
 
 
 func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
