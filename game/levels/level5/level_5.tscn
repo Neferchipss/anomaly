@@ -1,0 +1,117 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://levels/level5/level_5.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_c5a_breach_intake.tscn" id="3_c5a"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_a1_furnace_foundry.tscn" id="4_a1"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_c5b_spine_catwalk.tscn" id="5_c5b"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_boss_heart.tscn" id="6_boss"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_ledger_layer.tscn" id="20_ledger"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
+[ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
+[ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
+[ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+
+[sub_resource type="StandardMaterial3D" id="m_wall"]
+albedo_color = Color(0.24, 0.25, 0.27, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="m_floor"]
+albedo_color = Color(0.19, 0.19, 0.21, 1)
+roughness = 0.85
+
+[node name="Level5" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+
+[node name="C5AIntake" parent="." instance=ExtResource("3_c5a")]
+
+[node name="A1Foundry" parent="." instance=ExtResource("4_a1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -22, -258.4)
+
+[node name="C5BCatwalk" parent="." instance=ExtResource("5_c5b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -22, -289.8)
+
+[node name="BossHall" parent="." instance=ExtResource("6_boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -14.5, -564.8)
+
+[node name="L5Ledger" parent="." instance=ExtResource("20_ledger")]
+
+[node name="IntakeWalls" type="Node3D" parent="."]
+
+[node name="WallWest" type="CSGBox3D" parent="IntakeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, -14, -110.5)
+use_collision = true
+size = Vector3(1, 80, 234)
+material = SubResource("m_wall")
+
+[node name="WallEast" type="CSGBox3D" parent="IntakeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, -14, -110.5)
+use_collision = true
+size = Vector3(1, 80, 234)
+material = SubResource("m_wall")
+
+[node name="EndWallWest" type="CSGBox3D" parent="IntakeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, -14, -227.7)
+use_collision = true
+size = Vector3(13.8, 80, 0.6)
+material = SubResource("m_wall")
+
+[node name="EndWallEast" type="CSGBox3D" parent="IntakeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, -14, -227.7)
+use_collision = true
+size = Vector3(13.8, 80, 0.6)
+material = SubResource("m_wall")
+
+[node name="EndLintel" type="CSGBox3D" parent="IntakeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, -227.7)
+use_collision = true
+size = Vector3(4.4, 37, 0.6)
+material = SubResource("m_wall")
+
+[node name="CatwalkPatch" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -22, -289.8)
+
+[node name="DeckEnd" type="CSGCombiner3D" parent="CatwalkPatch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -241.5)
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="CatwalkPatch/DeckEnd"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+size = Vector3(89, 80, 1)
+material = SubResource("m_wall")
+
+[node name="Doorway" type="CSGBox3D" parent="CatwalkPatch/DeckEnd"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.4, 0)
+operation = 2
+size = Vector3(2.4, 2.8, 1.4)
+
+[node name="BackWall" type="CSGCombiner3D" parent="CatwalkPatch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="CatwalkPatch/BackWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+size = Vector3(89, 80, 0.6)
+material = SubResource("m_wall")
+
+[node name="StubOpening" type="CSGBox3D" parent="CatwalkPatch/BackWall"]
+operation = 2
+size = Vector3(5.2, 8, 1.4)
+
+[node name="CombatMusic" parent="." instance=ExtResource("13_music")]
+play_ambience_layer = false
+
+[node name="LandingDust" parent="." instance=ExtResource("99_landing_dust")]
+
+[node name="Player" parent="." instance=ExtResource("9_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+
+[node name="HUD" parent="." instance=ExtResource("10_hud")]
+
+[node name="DeathScreen" parent="." instance=ExtResource("11_death")]
+
+[node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
