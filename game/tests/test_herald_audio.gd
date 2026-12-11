@@ -79,7 +79,7 @@ func test_presence_starts_on_spawn_and_stops_on_death() -> void:
 	await _tree().physics_frame
 	var audio: AudioScript = herald.get_node("HeraldAudio")
 	_check(audio.is_presence_playing(), "presence loop did not start on spawn")
-	_check(audio.get_player(&"presence").stream == SynthScript.get_stream(&"presence"), "wrong presence stream")
+	_check(audio.get_player(&"presence").stream == AudioScript.STREAMS[&"presence"], "wrong presence stream")
 	herald.call(&"_die", null, false)
 	_check(bool(herald.get(&"is_dead")), "herald did not die")
 	_check(not audio.is_presence_playing(), "presence kept playing after death")

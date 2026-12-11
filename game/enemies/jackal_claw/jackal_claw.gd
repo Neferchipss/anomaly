@@ -58,6 +58,7 @@ var _standoff_reached: bool = false
 func _ready() -> void:
 	add_to_group(GROUP_ENEMIES)
 	add_to_group(GROUP_JACKAL_CLAW)
+	EnemyBase.invalidate_group_cache()
 	if max_health <= 0.0:
 		max_health = Tune.data.jackal_claw_max_health
 	super._ready()
@@ -502,7 +503,7 @@ func _gather_packmates() -> Array[JackalClaw]:
 		result.append(self)
 		return result
 	var target_pos: Vector3 = _target.global_position
-	for node: Node in tree.get_nodes_in_group(GROUP_JACKAL_CLAW):
+	for node: Node in EnemyBase.get_group_cached(tree, GROUP_JACKAL_CLAW):
 		if not (node is JackalClaw):
 			continue
 		var mate: JackalClaw = node as JackalClaw
@@ -522,7 +523,7 @@ func _compute_pack_separation() -> Vector3:
 	var tree: SceneTree = get_tree()
 	if tree == null or sep_radius <= 0.0:
 		return push
-	for node: Node in tree.get_nodes_in_group(GROUP_JACKAL_CLAW):
+	for node: Node in EnemyBase.get_group_cached(tree, GROUP_JACKAL_CLAW):
 		if node == self or not (node is JackalClaw):
 			continue
 		var mate: JackalClaw = node as JackalClaw
@@ -547,7 +548,7 @@ func _resolve_navigation_waypoint(goal: Vector3, delta: float) -> Vector3:
 	if _nav_agent == null or not is_inside_tree():
 		return goal
 	var nav_map: RID = _nav_agent.get_navigation_map()
-	if not nav_map.is_valid() or NavigationServer3D.map_get_regions(nav_map).is_empty():
+	if not EnemyBase.nav_map_has_regions(nav_map):
 		return goal
 	_nav_refresh_left -= delta
 	if _nav_refresh_left <= 0.0 or _nav_agent.target_position.distance_squared_to(goal) > 0.16:
@@ -579,18 +580,7 @@ func _face_direction(flat_dir: Vector3, delta: float) -> void:
 
 
 func _find_player_target() -> Node3D:
-	var tree: SceneTree = get_tree()
-	if tree == null:
-		return null
-	var by_group: Node3D = tree.get_first_node_in_group(&"player") as Node3D
-	if by_group != null:
-		return by_group
-	var current_scene: Node = tree.current_scene
-	if current_scene != null:
-		var found: Node = current_scene.find_child("Player", true, false)
-		if found is Node3D:
-			return found as Node3D
-	return null
+	return EnemyBase.find_player_cached(get_tree())
 
 
 static func _sort_pack_entry(a: Dictionary, b: Dictionary) -> bool:

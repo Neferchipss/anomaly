@@ -1,0 +1,68 @@
+{
+  "_about": "Boss Piston Arm (final boss phase 1, D-004, task #987). Rigid parts parented to bones: no UniRig, no skinning. Run: blender -b art-src/enemies/boss/piston_arm.blend --python tools/rig/characters/boss_piston_arm_prep.py -- tools/rig/characters/boss_piston_arm.json, then rig.py <this file> all --from actions --to sheets, then boss_piston_arm_export.py (see art-src/enemies/boss/rig/README.md). Blender space: Z up, the arm points +Y out of the wall, wall plate at y = 0.",
+  "name": "boss_piston_arm",
+  "work_dir": ".swarm/rig/boss_piston_arm",
+  "objects": { "body": "boss_piston_arm", "rig": "boss_piston_arm_rig" },
+
+  "source": { "blend": "art-src/enemies/boss/piston_arm.blend" },
+  "hall": { "arm_height_m": 4.5, "_note": "the arm axis sits 4.5 m above the hall floor (the joint is 3-6 m up in D-004); the preview floor is at z = -4.5" },
+
+  "bones": {
+    "mount":  { "head": [0, 0, 0],       "tail": [0, 1.0, 0],     "parent": null,      "parts": ["wall_plate", "housing", "torn_cables"] },
+    "upper":  { "head": [0, 3.4, 0],     "tail": [0, 4.5, 0],     "parent": "mount",    "parts": ["upper_arm", "piston_barrel"] },
+    "forearm": { "head": [0, 4.5, 0],    "tail": [0, 9.0, 0],     "parent": "upper",    "parts": ["forearm"] },
+    "fist":   { "head": [0, 9.0, 0],     "tail": [0, 11.5, 0],    "parent": "forearm",  "parts": ["palm", "fist"] },
+    "joint":  { "head": [0, 11.5, 0],    "tail": [0, 14.0, 0],    "parent": "fist",     "parts": ["knuckle_joint"], "weakpoint": true },
+    "piston": { "head": [0, 3.4, 1.9],   "tail": [0, 5.9, 1.9],   "parent": "upper",    "parts": ["piston_rod"] },
+    "piston_target": { "head": [0, 5.9, 1.9], "tail": [0, 6.2, 1.9], "parent": "forearm", "deform": false }
+  },
+  "controls": {
+    "constraints": [ { "bone": "piston", "type": "STRETCH_TO", "subtarget": "piston_target", "head_tail": 0.0, "volume": "NO_VOLUME" } ]
+  },
+
+  "attack_table": {
+    "_source": "design/DESIGN.md, Final boss, Attacks (phase 1). Wind-ups at 30 fps.",
+    "slam":  { "tell_s": 1.2, "tell_frames": 36, "note": "arm rises 1.2 s, then punches the floor circle" },
+    "sweep": { "tell_s": 1.0, "tell_frames": 30, "note": "1 s wind-up, then swings along the floor ring 1.1 m high" },
+    "jab":   { "tell_s": 0.6, "tell_frames": 18, "note": "knuckle flashes cyan 0.6 s (parryable), then the fast punch" }
+  },
+
+  "actions": {
+    "module": "boss_piston_arm_actions.py",
+    "chest_bone": "upper",
+    "list": [
+      { "name": "idle", "loop": true, "frames": 90 },
+      { "name": "slam", "loop": false, "frames": 84 },
+      { "name": "sweep", "loop": false, "frames": 84 },
+      { "name": "jab", "loop": false, "frames": 54 },
+      { "name": "retract", "loop": false, "frames": 66 },
+      { "name": "die", "loop": false, "frames": 84 }
+    ]
+  },
+
+  "render": {
+    "eye_height_m": 1.7, "fov_deg": 68.0,
+    "_views": "Player views from the hall floor, the arm axis 4.5 m up (preview floor z = -4.5, eye z = -2.8). Names keep the pipeline's: melee = 6 m from the resting fist, mid = 12 m, far = 19 m, flank = 12 m at 55 deg (the profile of slam and sweep), above = BELOW (the player's seat on the floor 9 m beside the arm, eye 4.5 m under its axis, looking up at it).",
+    "views": {
+      "melee": [[0, 20.0, -2.8], [0, 8.0, 1.5], 68.0, "fov"],
+      "mid":   [[0, 26.0, -2.8], [0, 8.0, 1.5], 68.0, "fov"],
+      "far":   [[0, 33.0, -2.8], [0, 8.0, 1.5], 68.0, "fov"],
+      "flank": [[9.8, 20.9, -2.8], [0, 8.0, 1.5], 68.0, "fov"],
+      "above": [[9.0, 13.0, -2.8], [0, 7.0, 2.5], 68.0, "fov"]
+    },
+    "sheet_frames": {
+      "idle": [0, 11, 22, 33, 45, 56, 67, 78],
+      "slam": [0, 12, 24, 36, 38, 40, 44, 52, 62, 84],
+      "sweep": [0, 10, 20, 30, 34, 38, 44, 52, 66, 84],
+      "jab": [0, 6, 12, 18, 19, 21, 24, 32, 42, 54],
+      "retract": [0, 6, 12, 22, 34, 46, 56, 66],
+      "die": [0, 6, 12, 20, 30, 40, 52, 66, 84]
+    }
+  },
+
+  "export": {
+    "runtime": "game/art/enemies/boss/boss_piston_arm_rigged_runtime.glb",
+    "rig_dir": "art-src/enemies/boss/rig",
+    "meshes": ["boss_piston_arm", "boss_piston_arm_joint"]
+  }
+}

@@ -9,7 +9,7 @@ Approved by NEFER on 2026-12-11 on the Jackal Claw. Worked example: `tools/rig/c
 | `skeleton` (UniRig), `skin` (SkinTokens) | CUDA GPU, the two tools with their `.venv` | **NEFER's PC only**: tasks carry `tool:rigging` |
 | all other steps | Blender 5.1, Python 3 with Pillow, ffmpeg | any worker with Blender |
 
-A rigging task is split so that only the two GPU steps wait for NEFER's PC: everything after `skin` runs from the saved `.blend` files anywhere. Machine paths come from `RIG_BLENDER`, `RIG_UNIRIG`, `RIG_SKINTOKENS`, `RIG_FFMPEG` or a file named by `RIG_MACHINE` (`tools/rig/machine.example.json`); never put them in a character config.
+A rigging task is split so that only the two GPU steps wait for NEFER's PC: everything after `skin` runs from the saved `.blend` files anywhere. Machine paths come from `RIG_BLENDER`, `RIG_UNIRIG`, `RIG_SKINTOKENS`, `RIG_FFMPEG` or a file named by `RIG_MACHINE` (`tools/rig/machine.example.json`; default `~/rig-machine.json`, which NEFER's PC has); never put them in a character config.
 
 ## Steps and commands
 New character: copy `jackal_claw.json`, rename, fill in the parts, skeleton names and actions; write `<name>_actions.py` (and a prep hook / hair layout if needed). Then:

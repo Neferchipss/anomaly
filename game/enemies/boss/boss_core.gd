@@ -507,8 +507,8 @@ func _build() -> void:
 	_body.add_child(_glow_light)
 
 	_build_flame()
-	_chime = _make_player("Chime", AudioSynth.build_chime(Tune.data.boss_core_plasma_tell_s))
-	_roar = _make_player("Roar", AudioSynth.build_roar(Tune.data.boss_core_breath_tell_s))
+	_chime = _make_player("Chime", AudioSynth.CHIME_WAV)
+	_roar = _make_player("Roar", AudioSynth.ROAR_WAV)
 
 
 ## Instances `core.glb`; falls back to reading the file when the import cache is missing (fresh
