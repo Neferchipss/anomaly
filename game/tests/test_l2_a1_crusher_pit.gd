@@ -140,6 +140,10 @@ func test_waves_use_real_enemies_and_chutes() -> void:
 
 	var expect: Array = [[4, 0], [3, 2], [4, 2]]  # [claws, pouncers] per wave
 	for w: int in range(3):
+		var guard_ticks: int = 0
+		while int(arena.call("get_pending_spawn_count")) > 0 and guard_ticks < 300:  # chute tells + stagger (#753)
+			guard_ticks += 1
+			await _ticks(tree, 1)
 		var claws := 0
 		var pouncers := 0
 		var alive: Array[Node] = []

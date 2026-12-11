@@ -318,7 +318,9 @@ function single(PR, VERDICT) {
     if (pr.state !== 'OPEN') decide(`not open (${pr.state})`, 1);
     const branch = pr.headRefName;
     curBranch = branch;
-    if (!SYNC_ONLY) { const red = mainIsRed(); if (red) decide(`blocked: main is red since ${red}; fix main first (PROTOCOL → Broken main)`, 3); }
+    // a red main blocks every merge except the fix itself: an orchestrator PR titled "#<n> Broken main: ..." (or a revert) on an orch/ branch (2026-12-11: #969 deadlocked)
+    const fixesMain = /^(#\d+ )?(Broken main:|Revert )/.test(pr.title) && branch.startsWith('orch/');
+    if (!SYNC_ONLY && !fixesMain) { const red = mainIsRed(); if (red) decide(`blocked: main is red since ${red}; fix main first (PROTOCOL → Broken main)`, 3); }
     if (!existsSync(WT)) sh('git', ['-C', mainRepo, 'worktree', 'add', '--detach', WT, 'origin/main']);
     let full = false;
     for (let attempt = 1; attempt <= 8; attempt++) {

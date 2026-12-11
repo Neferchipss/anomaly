@@ -12,6 +12,10 @@ import bpy
 import bmesh
 from mathutils import Vector
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from trim_uv import assign_metric_uv  # noqa: E402
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(ROOT, "..", "..", ".."))
 OUT = os.path.join(REPO, "game", "art", "env", "level1")
@@ -411,6 +415,7 @@ for name, objs in PIECES.items():
     bpy.ops.object.shade_flat()
     tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
     report[name] = tris
+    assign_metric_uv(obj)                # #964: UVs in metres, the game picks the trim band
     # export at the origin
     obj.location = (0, 0, 0)
     bpy.ops.object.select_all(action="DESELECT")

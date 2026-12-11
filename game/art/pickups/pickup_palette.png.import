@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://223ro71eofsy"
-path="res://.godot/imported/pickup_palette.png-30f4d42d983278bd09c0bccff9ca901a.ctex"
+path.s3tc="res://.godot/imported/pickup_palette.png-30f4d42d983278bd09c0bccff9ca901a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/pickups/pickup_palette.png"
-dest_files=["res://.godot/imported/pickup_palette.png-30f4d42d983278bd09c0bccff9ca901a.ctex"]
+dest_files=["res://.godot/imported/pickup_palette.png-30f4d42d983278bd09c0bccff9ca901a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

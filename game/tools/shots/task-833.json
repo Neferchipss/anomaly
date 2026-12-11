@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level3/level_3.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-833-grapple", "spawn_scene": "res://ui/hud/proof/state_tool_card_grapple.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 10 },
+    { "name": "task-833-volley-l3", "spawn_scene": "res://ui/hud/proof/state_tool_card_volley.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 10 },
+    { "name": "task-833-satchel-l3", "spawn_scene": "res://ui/hud/proof/state_tool_card_satchel.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 10 }
+  ]
+}
