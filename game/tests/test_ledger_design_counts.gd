@@ -37,12 +37,6 @@ const KNOWN_OFF := {
 		"secrets": 1,
 		"reason": "Level 1 places no Remnant pickups yet, and only its open padlocked Secret (test_level1_ledger expects 1); the tool-gated second Secret is not built",
 	},
-	&"level_4": {
-		"salvage": 0,
-		"remnants": 0,
-		"secrets": 0,
-		"reason": "Level 4 has no Ledger layer yet: its scene and arenas hold no marked Breakables, Remnant pickups or SecretPockets",
-	},
 }
 
 var _failed: Array[String] = []
