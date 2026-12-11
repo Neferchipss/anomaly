@@ -111,8 +111,15 @@ func _hit_shooter(weakpoint: Node3D) -> void:
 	# `SatchelDrops` reads this while the kill is announced
 	_shooter.set_meta(AttackScript.REFLECTED_HIT_META, true)
 	_deal_reflect(weakpoint, amount, source)
-	if is_instance_valid(_shooter):
+	# a shooter whose death is deferred (a Kite's crash fall) announces its kill later: keep the flag
+	if is_instance_valid(_shooter) and not _is_dying(_shooter):
 		_shooter.remove_meta(AttackScript.REFLECTED_HIT_META)
+
+
+## True while the shooter has no health left but has not announced its death yet.
+static func _is_dying(shooter: Node) -> bool:
+	var left: Variant = shooter.get(&"health")
+	return shooter.get(&"is_dead") != true and left is float and left <= 0.0
 
 
 func _deal_reflect(weakpoint: Node3D, amount: float, source: Node) -> void:
