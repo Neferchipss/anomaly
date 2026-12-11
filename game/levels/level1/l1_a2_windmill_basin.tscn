@@ -612,7 +612,7 @@ transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -9.28, 0, 
 arena_id = &"l1_a2_windmill_basin"
 
 [node name="Stack2" parent="Geometry/CoverCrates" instance=ExtResource("24_cover")]
-transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -8.32, 0, 12.08)
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -13.0, 0, 11.0)
 arena_id = &"l1_a2_windmill_basin"
 
 [node name="CoverLow_WestDuneParapet" type="CSGBox3D" parent="Geometry/Cover"]
