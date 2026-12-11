@@ -70,7 +70,7 @@ const KNOWN_OVER := {
 	"res://levels/level3/level_3.tscn": {"draw_items": 10244, "tris": 696036, "csg_nodes": 293, "hull_passes": 4520, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level5/level_5.tscn": {"omni_spot": 43, "csg_nodes": 341, "dir_splits": 4, "dir_distance": 120},  # #883 Level 5, over budget: optimise (see #967)
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 289700, "casters": 370, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 289700, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level4/l4_c4a_perimeter_trench.tscn": {"csg_nodes": 174, "omni_spot": 7, "dir_splits": 4, "dir_distance": 320},
 	"res://levels/level4/l4_c4b_armory_gallery.tscn": {"csg_nodes": 140, "dir_splits": 4, "dir_distance": 320},
 	"res://levels/level4/level_4.tscn": {"csg_nodes": 470, "dir_splits": 4, "dir_distance": 320},
