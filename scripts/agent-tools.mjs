@@ -22,6 +22,8 @@
 import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { dirname, join, delimiter } from 'node:path';
+// proof images go to this GitHub release; 'proofs' hit GitHub's 1000-asset limit on 2026-12-11 (its old links still work)
+const PROOF_RELEASE = 'proofs-2';
 
 // Tool not on PATH (e.g. a worker restarted from a plain shell)? Add <TOOL>_BIN's folder or the usual install folder.
 function addToPathIfMissing(tool, envBin, fallbackDir) {
@@ -479,8 +481,8 @@ function runClips(resSpec, clips) {
       const enc = format === 'mp4'
         ? encodeMp4(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes })
         : encodeGif(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes });
-      run('gh', ['release', 'upload', 'proofs', join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
-      const url = `https://github.com/${T.repo}/releases/download/proofs/${outFile}`;
+      run('gh', ['release', 'upload', PROOF_RELEASE, join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
+      const url = `https://github.com/${T.repo}/releases/download/${PROOF_RELEASE}/${outFile}`;
       const mb = (enc.size / 1048576).toFixed(2);
       const embed = format === 'gif'
         ? `![proof](${url})`
@@ -666,8 +668,8 @@ switch (cmd) {
       run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', 'res://tools/screenshot_rig.tscn', '--', `--spec=${spec}`]);
       const pngs = existsSync(join(cwd, 'game/proof_out')) ? readdirSync(join(cwd, 'game/proof_out')).filter((f) => f.startsWith(`task-${T.issue}-`) && f.endsWith('.png')) : [];
       if (!pngs.length) die(`no game/proof_out/task-${T.issue}-*.png produced`);
-      for (const f of pngs) run('gh', ['release', 'upload', 'proofs', join('game/proof_out', f), '--clobber', '--repo', T.repo]);
-      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/proofs/${f})   (local: game/proof_out/${f})`);
+      for (const f of pngs) run('gh', ['release', 'upload', PROOF_RELEASE, join('game/proof_out', f), '--clobber', '--repo', T.repo]);
+      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/${PROOF_RELEASE}/${f})   (local: game/proof_out/${f})`);
     }
     if (hasClips) runClips(spec, extractClips(parsed));
     break;
