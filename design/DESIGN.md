@@ -272,3 +272,31 @@ Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
 - Enemy roster incl. the 2 AI-made enemies: council D-001. Still open for NEFER: which AI tool the team uses to make them.
 - Final boss: **the wreck waking up** (NEFER): decided by council D-004 (see **Final boss**), pending NEFER ok.
 - Not answered yet (defaults in use): camera feel, death/restart rule, between-arena exploration, tone, how the story is told, accessibility.
+
+## Decided 2026-12-11 (orchestrator; NEFER delegated these calls: "take autonomy, wrap up the project fast")
+Where these differ from text above, these win. Bias: the smallest build that ships.
+
+**Controls and Rage**
+- **Skill terminals:** walk within 2 m and a prompt shows `[E] / [Square] Upgrades` (new `interact` action: E, pad Square/X). Pressing it pauses the game and opens the Upgrades tree; closing resumes. Same tree as the title screen.
+- **Rage on a gamepad:** L3 + R3 pressed together (within 0.15 s), as the controls table says; a single stick click does nothing. Keyboard unchanged.
+- **Rage Burst** needs line of sight to each enemy it hits, like the satchel (no hits through walls).
+- **Assault rifle Rage burst:** switching gun mode mid-burst cancels the remaining rounds (current behaviour; the "waits until fired" wording is retired).
+- **Rage audio:** no stinger and no heartbeat. The "2 s left" warning reuses the existing Rage-start cue, pitched down. No new audio.
+
+**Combat**
+- **Claw 2-swipe:** the first parry staggers the Claw and ends the combo (current behaviour). "Two parries" is retired.
+- **Parry hit-stop:** 0.15 s (as built in #746).
+- **Parry swing look:** a short bash with the Multi-F gun (the viewmodel), no separate blade.
+- **Respawn health:** after a death, the arena retry and the boss checkpoint start at no less than 50% health.
+
+**HUD and onboarding**
+- **Red:** Rage red also marks damage taken (hit flash, health flash, hit-direction wedge). Rage stays readable by its full-screen frame and sound; damage stays edge-only.
+- **First-use hints:** allowed. One line, shown once per save, the first time parry, satchel detonate, blast jump and dash become useful; never a pause or a tutorial screen.
+
+**Progression**
+- **No harder difficulty.** Its 4 skill points move to the first clear of the final boss, so the total stays 27.
+- **Borrowed Time (Mercy) runs** still record a best time (current behaviour).
+
+**Level 1 Remnants:** approved as in #1076: ration tag, boot, wedding wire, work card, radio battery.
+
+**Cut (to ship sooner):** the boss's Phase 2 petal saws; the Dump (Level 3 side room); the Level 5 "Overclock" breaker-box vault; siphon cables in Levels 2 and 4 (they stay only where built). **Level 4 Arena 2** keeps 6 grapple hooks (trim the 2 extras).
