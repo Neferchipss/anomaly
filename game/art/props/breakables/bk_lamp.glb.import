@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://8nsmat2lkiww"
-path="res://.godot/imported/l3_cart_b_lo.glb-5279de9fec4976b1e7dd91de7f023335.scn"
+uid="uid://gm7ec1s4xldp"
+path="res://.godot/imported/bk_lamp.glb-9f589c27893f43547467086655478dcf.scn"
 
 [deps]
 
-source_file="res://art/env/level3/l3_cart_b_lo.glb"
-dest_files=["res://.godot/imported/l3_cart_b_lo.glb-5279de9fec4976b1e7dd91de7f023335.scn"]
+source_file="res://art/props/breakables/bk_lamp.glb"
+dest_files=["res://.godot/imported/bk_lamp.glb-9f589c27893f43547467086655478dcf.scn"]
 
 [params]
 

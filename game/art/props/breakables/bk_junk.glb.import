@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://giqltasqwvxy"
-path="res://.godot/imported/l3_step_crate_lo.glb-663841f760782e4c9f20ca3f5fa2bb79.scn"
+uid="uid://coxsge2wsw8w0"
+path="res://.godot/imported/bk_junk.glb-7fc370d95f64188865b9f745805eddbd.scn"
 
 [deps]
 
-source_file="res://art/env/level3/l3_step_crate_lo.glb"
-dest_files=["res://.godot/imported/l3_step_crate_lo.glb-663841f760782e4c9f20ca3f5fa2bb79.scn"]
+source_file="res://art/props/breakables/bk_junk.glb"
+dest_files=["res://.godot/imported/bk_junk.glb-7fc370d95f64188865b9f745805eddbd.scn"]
 
 [params]
 

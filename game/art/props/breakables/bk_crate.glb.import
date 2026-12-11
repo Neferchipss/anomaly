@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d4megftyuwo12"
-path="res://.godot/imported/l3_tread_scar_lo.glb-44a57c46b15366f5a7c6db240d070108.scn"
+uid="uid://dq8ed5gshp700"
+path="res://.godot/imported/bk_crate.glb-a72336ac92e6975e721d539fa117481a.scn"
 
 [deps]
 
-source_file="res://art/env/level3/l3_tread_scar_lo.glb"
-dest_files=["res://.godot/imported/l3_tread_scar_lo.glb-44a57c46b15366f5a7c6db240d070108.scn"]
+source_file="res://art/props/breakables/bk_crate.glb"
+dest_files=["res://.godot/imported/bk_crate.glb-a72336ac92e6975e721d539fa117481a.scn"]
 
 [params]
 
