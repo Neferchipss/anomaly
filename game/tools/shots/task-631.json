@@ -1,0 +1,14 @@
+{
+  "scene": "res://vfx/comic_words/break_fx_demo.tscn",
+  "clip": {
+    "name": "task-631-break-clip",
+    "duration_s": 4.2,
+    "fps": 15,
+    "width": 640,
+    "render_width": 1280,
+    "render_height": 720,
+    "position": [0.0, 2.2, 1.0],
+    "look_at": [0.0, 1.0, -6.0],
+    "fov": 60.0
+  }
+}
