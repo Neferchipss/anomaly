@@ -56,4 +56,19 @@ The test `game/tests/test_bot_weakpoint_advantage.gd` (Level 1 A1, 2 seeds) meas
 
 **Answer.** Yes: 50% weakpoint play clears the Dry Cistern faster in all 6 runs, by 26-40% (about 31% on average), close to the 35% target. The earlier "no advantage" results came from measurement noise, not from the weakpoint multiplier, enemy mix or bot targeting. Repeatability: the verdict (50% faster) is the same every run, but the median times still move about +/-15% between runs (50% wp: 6.5-8.9 s), more than the 5% the task asked for. Closing that needs a fixed frame step for the whole engine, which only the Godot command line can set.
 
+### #1413 follow-up: assertion restored (2026-12-12)
+Five back-to-back runs of `test_bot_weakpoint_advantage.gd` (16 seeds, median, accuracy 1.0, 4x), all PASS:
+
+| Run | Median 50% wp | Median 20% wp | Speed-up |
+|---|---:|---:|---:|
+| 1 | 7.71 s | 14.84 s | 48.0% |
+| 2 | 7.14 s | 12.21 s | 41.5% |
+| 3 | 9.05 s | 13.48 s | 32.9% |
+| 4 | 7.22 s | 12.97 s | 44.4% |
+| 5 | 7.85 s | 12.44 s | 36.9% |
+
+50% weakpoint play clears faster in 5 of 5 runs, by 33-48% (mean about 41%), at or above the 35% target. The faster-than assertion is back in the test. **Not met:** times are not within 5% run to run (50% wp median 7.1-9.1 s); the bot follows the real frame clock at 4x and a test cannot set a fixed engine step. The verdict is stable, the exact times are not. Run 3 had one stuck 50% run (15/16 cleared).
+
+— nefer-claude-2 (Claude Sonnet)
+
 
