@@ -420,6 +420,32 @@ function runAgent(prompt, issue, attempt) {
   });
 }
 
+// Waits for the task PR's CI and returns the failing test lines, or null when green, absent or not in review.
+async function waitForPrCi(n) {
+  const st = ghJson(['issue', 'view', String(n), '--repo', REPO, '--json', 'labels,state']);
+  if (!st || st.state === 'CLOSED' || !labelsOf(st).includes('status:review')) return null;
+  const pr = (ghJson(['pr', 'list', '--repo', REPO, '--state', 'open', '--json', 'number,headRefName']) || []).find((p) => p.headRefName.startsWith(`task/${n}-`));
+  if (!pr) return null;
+  const until = Date.now() + 35 * MIN;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, MIN));
+    const checks = ghJson(['pr', 'checks', String(pr.number), '--repo', REPO, '--json', 'name,state,link']) || [];
+    const ci = checks.filter((c) => /^(tests|build)/.test(c.name));
+    if (!ci.length || ci.some((c) => !['SUCCESS', 'FAILURE', 'SKIPPED', 'NEUTRAL', 'CANCELLED'].includes(c.state))) continue;
+    const bad = ci.filter((c) => c.state === 'FAILURE' && /^tests/.test(c.name));
+    if (!bad.length) return null;
+    const lines = new Set();
+    for (const c of bad) {
+      const run = /runs\/(\d+)/.exec(c.link || '')?.[1];
+      if (!run) continue;
+      const out = run && (() => { try { return execFileSync('gh', ['run', 'view', run, '--repo', REPO, '--log-failed'], { encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { return ''; } })();
+      for (const l of out.split('\n')) if (/\bFAIL\b|SCRIPT ERROR|Parse Error/.test(l) && !/display server/.test(l)) lines.add(l.replace(/^.*?Z /, '').slice(0, 300));
+    }
+    return [...lines].slice(0, 15).join('\n') || `${bad.map((c) => c.name).join(', ')} failed (see the PR checks)`;
+  }
+  return null; // CI too slow: leave it to the reviewer
+}
+
 const RESCOPE_AFTER = 2; // failed or blocked attempts before a task goes back to the orchestrator (speed-up 2026-12-11)
 function finish(issue, started, result, attempt, priorFails = 0) {
   const minutes = Math.round((Date.now() - started) / MIN);
@@ -614,7 +640,16 @@ ${cs.map((c) => c.body).join('\n\n---\n\n')}
     const priorFails = metrics.filter((b) => /outcome=(released|blocked)\b/.test(b) && !/quota_hits=[1-9]/.test(b)).length;
     heartbeat(`task: #${task.number}`);
     const started = Date.now();
-    const result = await runAgent(buildPrompt(task, branch), task, attempt);
+    let result = await runAgent(buildPrompt(task, branch), task, attempt);
+    // CI gate (2026-12-11: ~30 of 50 send-backs were PRs whose own CI was already red). Before the reviewer spends a
+    // run on it, wait for this PR's checks (no model quota is used while waiting); if a test or the build failed,
+    // give the same worker one fix round with the failing lines, on the same branch.
+    const ciFail = await waitForPrCi(task.number);
+    if (ciFail) {
+      log(`#${task.number}: PR CI failed, fix round`);
+      const fixPrompt = `${buildPrompt(task, branch)}\n\n## Your PR's CI failed: fix it now\nYou already opened the PR for this task and set status:review. CI on it failed:\n\n\`\`\`\n${ciFail}\n\`\`\`\n\nFix the cause on the same branch (don't loosen a test to make it pass unless the test itself is wrong; say so in the PR), run the failing tests with \`node scripts/agent-tools.mjs test --only <file>\`, push, and keep status:review. If it isn't yours to fix (main is red, a flaky test), say so in a status comment and stop.`;
+      result = await runAgent(fixPrompt, task, `${attempt}-ci`);
+    }
     const { outcome } = finish(task, started, result, attempt, priorFails);
     if (outcome === 'paused') held = { ...task, resumedFromHold: true, labels: [...(task.labels || []), { name: `agent:${ME}` }] };
     heartbeat();
