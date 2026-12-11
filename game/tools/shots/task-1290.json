@@ -1,0 +1,11 @@
+{
+  "scene": "res://levels/level1/level_1.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 40,
+  "shots": [
+    { "name": "task-1290-parry-hint-l1", "spawn_scene": "res://ui/hud/proof/state_first_use_hint_parry.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 40 }
+  ]
+}

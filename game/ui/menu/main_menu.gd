@@ -127,6 +127,7 @@ var _credits_screen: CreditsScreen
 @onready var _demos_list: VBoxContainer = %DemosList
 @onready var _demos_back_button: ComicButtonScript = %DemosBackButton
 @onready var _options_menu: OptionsMenu = %OptionsMenu
+@onready var _version_label: Label = %VersionLabel
 
 
 func _ready() -> void:
@@ -146,6 +147,10 @@ func _ready() -> void:
 	skills.call(&"reopen")
 	# The screen's own `_ready` took the autoload; hand it ours.
 	_upgrades_screen.set("skills", skills)
+
+	_version_label.text = version_text()
+	_version_label.focus_mode = Control.FOCUS_NONE
+	_version_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	_populate_demos()
 	_populate_levels()
@@ -194,6 +199,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action(&"move_right"):
 			_handle_horizontal_key(1)
 			get_viewport().set_input_as_handled()
+
+
+## "v<version>" from `application/config/version`, or "v?" until that setting exists.
+static func version_text() -> String:
+	var version: String = str(ProjectSettings.get_setting("application/config/version", "")).strip_edges()
+	return "v" + (version if version != "" else "?")
 
 
 func open_main() -> void:

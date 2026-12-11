@@ -84,14 +84,14 @@ Greybox walks from D-003 Proposal C (task #446). Both pieces face `-Z`, expose `
 
 - **Pistons:** 12 `Piston` nodes (group `piston`) of head + shaft + collar, cycling with a slow-rise / hard-slam stroke (`PISTON_PERIOD_S = 3.4`, stroke 5 m, staggered phases; `set_time(t)` gives a deterministic pose). Visual only, no collision; the head bottom never gets closer than `8.5 m` to the floor beneath it (tested over a full cycle).
 - **Siphon cables:** 8 black cables (`Cable_L1..L4_*`, group `siphon_cable`) run along the roof from the breach and drop into the `FurnaceManifold`.
-- **Fuse banks (D-006 stub):** 8 `FuseBank*` boxes (group `fuse_bank`, meta `d006_stub`, `smashable`) against the walls beside the descent, clear of the path. They do nothing yet; the D-006 task makes them smashable.
+- **Fuse banks (salvage props):** 8 `FuseBank*` boxes (group `fuse_bank`, meta `salvage_prop`, `smashable`) against the walls beside the descent, clear of the path. They are smashable salvage props.
 - **Story beat:** `StoryBeat_WhatTheWreckWasHarvesting` (`Marker3D`, meta `story_beat = "[STORY BEAT: what the wreck was harvesting]"`) where the cables converge. NEFER writes the story.
 
 ## C5B — The Spine Catwalk (`l5_c5b_spine_catwalk.tscn`, `l5_c5b_spine_catwalk.gd`)
 
 ~223 m, ~21.2 s. Foundry exit landing → 8 m girder ramp up to `+6 m` → terminal landing → ramp up to `+14 m` → top deck → `BossHallEntryFrame` (placeholder, warm-white). 1.9 m collidable rails keep a walker on the bridge; the whole chamber is enclosed (walls, ceiling, catch floor at `-34 m`) and the glowing core sits under the bridge.
 
-- **Terminal (D-005 stub):** `SkillTerminal` (group `skill_terminal`, meta `d005_stub`) on the landing, west side.
+- **Terminal (skill terminal):** `SkillTerminal` (group `skill_terminal`, meta `skill_terminal`) on the landing, west side.
 - **Cache:** `SupplyCache` (group `supply_cache`) on the landing, east side: `health_large`, `ammo_rifle_pickup`, `ammo_volley_pickup`, `satchel_pickup`.
 - **The wreck wakes:** `WakeTrigger` (`Area3D`) near the top of the second ramp. On the player entering, `wake()` runs once: the four rib arches ahead (group `shudder_rib`) shudder and the script emits `wreck_woke`. **No music contract exists yet**, so nothing drops the music; the audio lane should connect to `wreck_woke`.
 - **Story beat:** `StoryBeat_TheWreckWakesUp` (`Marker3D`, meta `story_beat = "[STORY BEAT: The Wreck Wakes Up]"`).
@@ -129,3 +129,7 @@ Enclosed turbine hall, `42 × 36 m`, ceiling underside `15 m`, 4 waves, every en
 Test: `game/tests/test_l5_a1_furnace_foundry.gd`. `l5_a1_proof.tscn/.gd` hold both vents in their active phase (and hide the slab) for `game/tools/shots/task-452.json`.
 
 **Levels lane standard.** *Teaches/tests:* the final exam: every tool and every enemy at once; the vents and the two Brutes force blast-jumps and grapple routes. *World:* the foundry is where the siphon cables end: they drop from the ceiling into the slag pit. *Points to the wreck:* you are inside it; the pit glow and cables converge below the rings. *Routes:* two ring loops, 4 bridges, 2 ramps, 2 satchel ledges, grapple hooks; no dead ends (every ring has 2 ways down). *Navigation reads:* warm-white exit light at the north shutter; ember pit glow is dressing only.
+
+## Exit lamps (#1187)
+
+`l5_exit_lamps.gd` (`L5ExitLamps`): `ExitLamps` node in the Foundry (12 floor posts, arena to exit door) and the Catwalk (10 deck-rail posts toward the boss hall door). Glow housings only, no real lights (both rooms are already over the six-light limit). Dark until `Events.arena_cleared(l5_a1_furnace_foundry)`, then switch on in order, all `#fff4e0`. Test `test_l5_exit_lamps.gd`, proof `l5_exit_lamps_proof.tscn` + `task-1187.json`.
