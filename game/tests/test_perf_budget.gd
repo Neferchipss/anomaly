@@ -56,21 +56,21 @@ const KNOWN_OVER := {
 	"res://levels/level1/l1_c1a_sunlit_ridge.tscn": {"draw_items": 1162, "csg_nodes": 75, "omni_spot": 27, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level1/l1_c1b_siphon_culvert.tscn": {"draw_items": 981, "csg_nodes": 86, "omni_spot": 45, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level1/l1_c2_exit_connector.tscn": {"csg_nodes": 8, "omni_spot": 8},
-	"res://levels/level1/level_1.tscn": {"draw_items": 4331, "casters": 741, "csg_nodes": 306, "omni_spot": 83, "hull_passes": 1608, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level1/level_1.tscn": {"draw_items": 4331,"csg_nodes": 306, "omni_spot": 83, "hull_passes": 1608, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level2/l2_a1_crusher_pit.tscn": {"csg_nodes": 48, "dir_splits": 4, "dir_distance": 110},
 	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "hull_passes": 421, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"draw_items": 1246, "csg_nodes": 28, "hull_passes": 569, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level2/l2_c2b_cable_catwalk.tscn": {"draw_items": 1607, "tris": 161456, "csg_nodes": 36, "hull_passes": 722, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level2/l2_junk_dressing.tscn": {"tris": 174489},  # #919 dressing, over budget: optimise (see #966)
-	"res://levels/level2/level_2.tscn": {"draw_items": 4782, "tris": 587937, "casters": 828, "csg_nodes": 163, "hull_passes": 2082, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level2/level_2.tscn": {"draw_items": 4782, "tris": 587937,"csg_nodes": 163, "hull_passes": 2082, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2090, "csg_nodes": 64, "hull_passes": 870, "dir_splits": 4, "dir_distance": 110},
 	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 1744, "csg_nodes": 113, "hull_passes": 763, "dir_splits": 4, "dir_distance": 135},
-	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"draw_items": 7306, "tris": 272464, "casters": 345, "csg_nodes": 63, "hull_passes": 3430, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"draw_items": 7306, "tris": 272464, "casters": 306, "csg_nodes": 63, "hull_passes": 3430, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 5318, "tris": 196012, "csg_nodes": 63, "hull_passes": 2525, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/level_3.tscn": {"draw_items": 16749, "tris": 796554, "casters": 1221, "csg_nodes": 293, "hull_passes": 7699, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/level_3.tscn": {"draw_items": 16749, "tris": 796554, "casters": 826, "csg_nodes": 293, "hull_passes": 7699, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level5/level_5.tscn": {"omni_spot": 43, "csg_nodes": 341, "dir_splits": 4, "dir_distance": 120},  # #883 Level 5, over budget: optimise (see #967)
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 289700, "casters": 488, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 289700, "casters": 370, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level4/l4_c4a_perimeter_trench.tscn": {"csg_nodes": 174, "omni_spot": 7, "dir_splits": 4, "dir_distance": 320},
 	"res://levels/level4/l4_c4b_armory_gallery.tscn": {"csg_nodes": 140, "dir_splits": 4, "dir_distance": 320},
 	"res://levels/level4/level_4.tscn": {"csg_nodes": 470, "dir_splits": 4, "dir_distance": 320},
@@ -150,10 +150,7 @@ const KNOWN_SETTING_GAPS: Array[String] = [
 ## Gameplay scripts that call a *_sfx_synth.gd build / get_stream today (synthesis should happen at load time
 ## in one singleton instead). Remove when moved.
 const KNOWN_SYNTH_CALLERS: Array[String] = [
-	"res://audio/boss_audio.gd",
-	"res://audio/brute_audio.gd",
 	"res://audio/combat_audio.gd",
-	"res://audio/herald_audio.gd",
 	"res://audio/jackal_pouncer_audio.gd",
 	"res://audio/skills/skill_sfx.gd",
 ]
