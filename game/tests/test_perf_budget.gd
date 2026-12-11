@@ -63,11 +63,11 @@ const KNOWN_OVER := {
 	"res://levels/level2/l2_c2b_cable_catwalk.tscn": {"csg_nodes": 36, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level2/l2_junk_dressing.tscn": {"tris": 174489},  # #919 dressing, over budget: optimise (see #966)
 	"res://levels/level2/level_2.tscn": {"draw_items": 4782, "tris": 587937,"csg_nodes": 163, "hull_passes": 2082, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2090, "csg_nodes": 64, "hull_passes": 870, "dir_splits": 4, "dir_distance": 110},
-	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 1744, "csg_nodes": 113, "hull_passes": 763, "dir_splits": 4, "dir_distance": 135},
+	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"csg_nodes": 64, "dir_splits": 4, "dir_distance": 110},
+	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"csg_nodes": 113, "dir_splits": 4, "dir_distance": 135},
 	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"csg_nodes": 63, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 5318, "tris": 196012, "csg_nodes": 63, "hull_passes": 2525, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/level_3.tscn": {"draw_items": 10244, "tris": 696036, "csg_nodes": 293, "hull_passes": 4520, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 2931, "tris": 196012, "csg_nodes": 63, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level3/level_3.tscn": {"draw_items": 6486, "tris": 696036, "csg_nodes": 293, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level5/level_5.tscn": {"omni_spot": 43, "csg_nodes": 341, "dir_splits": 4, "dir_distance": 120},  # #883 Level 5, over budget: optimise (see #967)
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
 	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 289700, "casters": 370, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
