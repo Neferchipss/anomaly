@@ -557,6 +557,8 @@ func _build_visuals() -> void:
 		seg_mesh = cyl
 	else:
 		_cable_mat = BossCablePalette.material(CABLE_COLOR, 0.55)
+		# the segments are mirrored to hang a -> b: two-sided shading would light the rope from the wrong side
+		_cable_mat.cull_mode = BaseMaterial3D.CULL_BACK
 	for i: int in Tune.data.boss_cable_segments:
 		var mesh: MeshInstance3D = MeshInstance3D.new()
 		mesh.name = "Segment%d" % i
