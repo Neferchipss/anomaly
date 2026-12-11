@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://art/props/sam3d/ammo_crate.tscn" id="1_p"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/cable_spool.tscn" id="2_p"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/field_radio.tscn" id="3_p"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/gas_cylinders.tscn" id="4_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/jerry_can.tscn" id="5_p"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/sandbags.tscn" id="6_p"]
 
 [ext_resource type="Script" path="res://levels/level4/l4_dressing.gd" id="7_s"]
@@ -17,22 +18,28 @@ transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -3.6, 1.
 [node name="TrenchAmmo" parent="." instance=ExtResource("1_p")]
 transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, -3.8, 1.28, -123.6)
 
+[node name="TrenchJerry" parent="." instance=ExtResource("5_p")]
+transform = Transform3D(0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, 0.9397, -3.5, 1.28, -120.6)
+
 [node name="TrenchRadio" parent="." instance=ExtResource("3_p")]
 transform = Transform3D(-0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, -0.9397, 3.6, 1.28, -148)
 
 [node name="RimRadio" parent="." instance=ExtResource("3_p")]
 transform = Transform3D(-0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, -0.9397, -12.8, 3.84, -78.6)
 
-[node name="GateSandbags" parent="." instance=ExtResource("6_p")]
+[node name="GateJerry" parent="." instance=ExtResource("5_p")]
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 13, 3.84, -208)
 
-[node name="A1Sandbags" parent="." instance=ExtResource("6_p")]
+[node name="A1Jerry" parent="." instance=ExtResource("5_p")]
 transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, -10.8, 3.84, -261.2)
+
+[node name="HallRadio" parent="." instance=ExtResource("3_p")]
+transform = Transform3D(-0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, -0.9397, 12.5, 3.84, -283.7)
 
 [node name="DeckRadio" parent="." instance=ExtResource("3_p")]
 transform = Transform3D(-0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, -0.9848, 13.2, 11.52, -436)
 
-[node name="YardSandbags" parent="." instance=ExtResource("6_p")]
+[node name="YardJerry" parent="." instance=ExtResource("5_p")]
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -80.8, 0.34, -446)
 
 [node name="YardGas" parent="." instance=ExtResource("4_p")]
