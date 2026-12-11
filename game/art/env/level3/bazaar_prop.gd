@@ -47,6 +47,17 @@ const LOOK := {
 @export_file("*.glb") var glb_path: String = ""
 
 static var _cache: Dictionary = {}
+static var _kit_mat: ShaderMaterial = null
+
+## A glb surface whose material is named this samples the shared kit palette (#794).
+const KIT_MATERIAL_NAME := "kit_palette"
+const KIT_SHADER := preload("res://art/env/kit_palette.gdshader")
+const KIT_PALETTE_PATH := "res://art/env/level3/kit_palette.png"
+## Swatch order in kit_palette.png (16 px wide each, material key -> swatch index).
+const KIT_SWATCHES: Array[String] = [
+	"bz_rust", "bz_rust_dark", "bz_glass_nl", "bz_iron", "bz_corr", "bz_corr_teal", "bz_corr_rust",
+	"bz_plank", "bz_plank_dark", "bz_tarp", "bz_cloth_a", "bz_cloth_b", "bz_cloth_c", "bz_rope",
+]
 
 
 func _ready() -> void:
@@ -82,9 +93,47 @@ func _restyle(root: Node) -> void:
 			for s: int in mi.mesh.get_surface_count():
 				var src: Material = mi.mesh.surface_get_material(s)
 				var key: String = src.resource_name if src != null else ""
-				mi.set_surface_override_material(s, _material_for(key))
+				if key == KIT_MATERIAL_NAME:
+					mi.set_surface_override_material(s, kit_material())
+				else:
+					mi.set_surface_override_material(s, _material_for(key))
 	for c: Node in root.get_children():
 		_restyle(c)
+
+
+## The one comic material every palette-kit surface shares (#794): the kit palette as albedo, the
+## same bands/halftone/ink as `_material_for`. Built once, so a whole kit is one material.
+static func kit_material() -> ShaderMaterial:
+	if _kit_mat != null:
+		return _kit_mat
+	var m := ShaderMaterial.new()
+	m.shader = KIT_SHADER
+	m.set_shader_parameter("albedo_color", Color(1, 1, 1, 1))
+	m.set_shader_parameter("albedo_texture", _load_palette())
+	m.set_shader_parameter("roughness_value", 0.92)
+	m.set_shader_parameter("specular_strength", 0.1)
+	m.next_pass = _ink_pass()
+	_kit_mat = m
+	return m
+
+
+static func _load_palette() -> Texture2D:
+	if ResourceLoader.exists(KIT_PALETTE_PATH, "Texture2D"):
+		var t := ResourceLoader.load(KIT_PALETTE_PATH, "Texture2D") as Texture2D
+		if t != null:
+			return t
+	var img := Image.load_from_file(KIT_PALETTE_PATH)
+	return ImageTexture.create_from_image(img) if img != null else null
+
+
+static func _ink_pass() -> StandardMaterial3D:
+	var ink := StandardMaterial3D.new()
+	ink.cull_mode = BaseMaterial3D.CULL_FRONT
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.albedo_color = INK
+	ink.grow = true
+	ink.grow_amount = OUTLINE_GROW_M
+	return ink
 
 
 func _material_for(key: String) -> Material:
@@ -96,12 +145,6 @@ func _material_for(key: String) -> Material:
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", 0.1)
 	if not key.ends_with("_nl"):
-		var ink := StandardMaterial3D.new()
-		ink.cull_mode = BaseMaterial3D.CULL_FRONT
-		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ink.albedo_color = INK
-		ink.grow = true
-		ink.grow_amount = OUTLINE_GROW_M
-		m.next_pass = ink
+		m.next_pass = _ink_pass()
 	_cache[key] = m
 	return m
