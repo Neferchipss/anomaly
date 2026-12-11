@@ -1,0 +1,162 @@
+extends RefCounted
+## #1398: the real HUD carries every element DESIGN.md lists (Rage bar, 4x25 health, ammo panel,
+## satchel count, grapple prompt, Rage-ready prompt, damage numbers) in real levels, and the
+## title screen has none of it. Pause and death cards open above the HUD layer.
+
+const HUD_SCRIPT := "res://ui/hud/hud.gd"
+const SCENES: Dictionary = {
+	"level_1": "res://levels/level1/level_1.tscn",
+	"level_3": "res://levels/level3/level_3.tscn",
+	"boss_hall": "res://levels/level5/level_5.tscn",
+}
+const HUD_PARTS: Array[String] = [
+	"RageBar", "HealthPanel", "AmmoPanel", "SatchelCounter", "GrapplePrompt", "DamageNumbers",
+]
+
+var _failed: Array[String] = []
+
+
+func fail(msg: String) -> void:
+	_failed.append(msg)
+
+
+func test_level_1_hud() -> void:
+	await _check_level("level_1")
+
+
+func test_level_3_hud() -> void:
+	await _check_level("level_3")
+
+
+func test_boss_hall_hud() -> void:
+	await _check_level("boss_hall")
+
+
+func test_title_screen_has_no_hud_elements() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu: Node = (load("res://ui/menu/main_menu.tscn") as PackedScene).instantiate()
+	tree.root.add_child(menu)
+	await _ticks(tree, 3)
+	if _first(menu, _is_hud) != null:
+		fail("title screen contains the HUD")
+	for part: String in HUD_PARTS:
+		if menu.find_child(part, true, false) != null:
+			fail("title screen contains HUD part %s" % part)
+	menu.queue_free()
+	await _ticks(tree, 2)
+
+
+func test_pause_and_death_cards_sit_above_the_hud() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node = (load(SCENES["level_1"]) as PackedScene).instantiate()
+	tree.root.add_child(scene)
+	await _ticks(tree, 6)
+	var hud := _first(scene, _is_hud) as CanvasLayer
+	var pause := _first(scene, func(n: Node) -> bool: return n is PauseMenu) as CanvasLayer
+	var death := _first(scene, func(n: Node) -> bool: return n is DeathScreen) as CanvasLayer
+	if hud == null or pause == null or death == null:
+		fail("level_1 lacks HUD / PauseMenu / DeathScreen")
+	else:
+		if pause.layer <= hud.layer:
+			fail("pause menu layer %d is not above the HUD layer %d" % [pause.layer, hud.layer])
+		if death.layer <= hud.layer:
+			fail("death screen layer %d is not above the HUD layer %d" % [death.layer, hud.layer])
+	scene.queue_free()
+	await _ticks(tree, 2)
+
+
+func _check_level(key: String) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node = (load(SCENES[key]) as PackedScene).instantiate()
+	tree.root.add_child(scene)
+	await _ticks(tree, 6)
+	var hud := _first(scene, _is_hud)
+	if hud == null:
+		fail("%s: no HUD" % key)
+		scene.queue_free()
+		await _ticks(tree, 2)
+		return
+
+	# Rage bar: 4 segments, and the ready prompt shows when Rage fills.
+	var rage: Node = hud.get_node_or_null("%RageBar")
+	if rage == null:
+		fail("%s: no Rage bar" % key)
+	else:
+		if rage.call(&"get_segment_fills").size() != 4:
+			fail("%s: Rage bar does not have 4 segments" % key)
+		Events.rage_changed.emit(100.0)
+		await _ticks(tree, 2)
+		if not bool(rage.call(&"is_ready_prompt_visible")):
+			fail("%s: Rage-ready prompt not shown at 100 Rage" % key)
+		Events.rage_changed.emit(0.0)
+
+	# Health: 4 segments of 25.
+	var health: Node = hud.get_node_or_null("%HealthPanel")
+	if health == null:
+		fail("%s: no health panel" % key)
+	else:
+		Events.player_health_changed.emit(100.0, 100.0)
+		if health.call(&"get_segment_fills").size() != 4:
+			fail("%s: health panel does not have 4 segments" % key)
+		if not is_equal_approx(float(health.call(&"get_max_health")) / 4.0, 25.0):
+			fail("%s: health segments are not 25 each" % key)
+
+	# Ammo panel: held mode and a count.
+	Events.weapon_mode_changed.emit(&"pistol")
+	Events.ammo_changed.emit(&"pistol", 7, 21)
+	await _ticks(tree, 1)
+	var mode: Label = hud.get_node_or_null("%ModeLabel")
+	var mag: Label = hud.get_node_or_null("%MagLabel")
+	if mode == null or mag == null:
+		fail("%s: no ammo panel labels" % key)
+	else:
+		if mode.text.strip_edges() == "":
+			fail("%s: ammo panel shows no mode" % key)
+		if mag.text.strip_edges() != "7":
+			fail("%s: ammo panel count is '%s', expected 7" % [key, mag.text])
+
+	# Satchel counter and grapple prompt exist and work.
+	var satchel: Node = hud.get_node_or_null("%SatchelCounter")
+	if satchel == null:
+		fail("%s: no satchel counter" % key)
+	else:
+		Events.satchels_changed.emit(2)
+		if not (satchel as Control).visible or int(satchel.call(&"get_count")) != 2:
+			fail("%s: satchel counter does not show 2" % key)
+	var prompt: Node = hud.get_node_or_null("%GrapplePrompt")
+	if prompt == null:
+		fail("%s: no grapple prompt" % key)
+	else:
+		var point := Node3D.new()
+		Events.grapple_target_changed.emit(point)
+		if not (prompt as Control).visible:
+			fail("%s: grapple prompt hidden with a target" % key)
+		Events.grapple_target_changed.emit(null)
+		point.free()
+
+	# Damage-number layer.
+	if hud.get_node_or_null("DamageNumbers") == null:
+		fail("%s: no damage-number layer" % key)
+
+	scene.queue_free()
+	await _ticks(tree, 2)
+
+
+func _is_hud(n: Node) -> bool:
+	var script := n.get_script() as Script
+	return script != null and script.resource_path == HUD_SCRIPT
+
+
+func _first(root: Node, pred: Callable) -> Node:
+	if pred.call(root):
+		return root
+	for child: Node in root.get_children():
+		var found: Node = _first(child, pred)
+		if found != null:
+			return found
+	return null
+
+
+func _ticks(tree: SceneTree, count: int) -> void:
+	for i: int in range(count):
+		await tree.physics_frame
