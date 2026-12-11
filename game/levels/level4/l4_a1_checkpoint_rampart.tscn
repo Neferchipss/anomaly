@@ -14,70 +14,137 @@
 [ext_resource type="PackedScene" path="res://pickups/satchel_pickup.tscn" id="14_satchel"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="15_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="16_hud"]
-[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="17_comic"]
+[ext_resource type="Shader" path="res://art/env/level4/l4_comic_detail.gdshader" id="17_comic"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_bunker_concrete.png" id="l4_tex_conc"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_ground.png" id="l4_tex_ground"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_military_steel.png" id="l4_tex_steel"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_floor_tex = ExtResource("l4_tex_ground")
+shader_parameter/detail_floor_mean = Vector3(0.3598, 0.2818, 0.1093)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 shader_parameter/albedo_color = Color(0.5, 0.5, 0.51, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_wallLo"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.34, 0.35, 0.37, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_wallHi"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.58, 0.57, 0.55, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_lip"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.24, 0.25, 0.27, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_bunker"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.47, 0.47, 0.48, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_bunkerT"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.6, 0.6, 0.6, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_bridge"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_steel")
+shader_parameter/detail_band_px = Vector2(530, 910)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3373, 0.3105, 0.1086)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.74, 0.75, 0.77, 1)
 shader_parameter/roughness_value = 0.8
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_rail"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_steel")
+shader_parameter/detail_band_px = Vector2(530, 910)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3373, 0.3105, 0.1086)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.3, 0.33, 0.37, 1)
 shader_parameter/roughness_value = 0.85
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_cover"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.43, 0.42, 0.4, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_trap"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.38, 0.39, 0.41, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.08
 
 [sub_resource type="ShaderMaterial" id="m_alcove"]
 shader = ExtResource("17_comic")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.52, 0.5, 0.46, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.08
