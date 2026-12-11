@@ -1,5 +1,5 @@
 {
-  "scene": "res://audio/dev/baked_cue_proof.tscn",
+  "scene": "res://audio/sfx/brute/baked_cue_proof.tscn",
   "output_dir": "res://proof_out",
   "width": 1280,
   "height": 720,
