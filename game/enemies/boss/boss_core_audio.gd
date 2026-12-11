@@ -1,6 +1,12 @@
 class_name BossCoreAudio
 extends RefCounted
-## Synthesized cues for the Core (no asset files): the rising plasma chime and the furnace roar.
+## The Core's two tell cues: the rising plasma chime and the furnace roar. Gameplay preloads the baked
+## WAVs below; `build_chime` / `build_roar` are for `audio/sfx/boss/bake.gd` only (never called in game).
+
+## Baked at the default tell lengths (`boss_core_plasma_tell_s` 0.9 s, `boss_core_breath_tell_s` 1.0 s).
+## The one place to point at other files (the ElevenLabs pass, #732, swaps them here).
+const CHIME_WAV: AudioStreamWAV = preload("res://audio/sfx/boss/core_chime.wav")
+const ROAR_WAV: AudioStreamWAV = preload("res://audio/sfx/boss/core_roar.wav")
 
 const SAMPLE_RATE := 22050
 

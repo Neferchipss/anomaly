@@ -191,7 +191,7 @@ func test_sounds_use_the_sfx_bus_and_stay_within_the_voice_cap() -> void:
 	_check(player != null, "no player")
 	if player != null:
 		_check(String(player.bus).to_lower() == "sfx", "bus is %s" % player.bus)
-		_check(player.stream == SynthScript.get_stream(&"core_crash"), "wrong stream")
+		_check(player.stream == AudioScript.STREAMS[&"core_crash"], "wrong stream")
 		_check(player.max_db <= 6.0, "max_db %.1f would exceed the cue level" % player.max_db)
 		_check(player.global_position.distance_to((rig["core"] as Node3D).global_position) < 0.01, "not placed at the part")
 	for i: int in 40:
