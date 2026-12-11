@@ -495,6 +495,21 @@ function runClips(resSpec, clips) {
 // ---------- precheck: the guard's rules, run on this branch before a PR is opened or updated ----------
 const GENERATED_RE = /(^|\/)\.godot\/|\.(import|uid)$/i;
 const argFlag = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
+// A new .uid sidecar is stray when its script/shader already exists on origin/main (main owns every existing uid; #976).
+// files = [{status, path}] from the branch diff; onMain(path) says whether origin/main has that path.
+function strayUids(files, onMain) {
+  return files.filter((f) => f.status === 'A' && /\.uid$/i.test(f.path) && !onMain(f.path) && onMain(f.path.replace(/\.uid$/i, '')));
+}
+function uidSelfCheck() {
+  const main = new Set(['game/a.gd', 'game/a.gd.uid', 'game/b.gd']);
+  const got = strayUids([
+    { status: 'A', path: 'game/b.gd.uid' },   // script on main, uid new: stray
+    { status: 'A', path: 'game/new.gd.uid' }, // script added by the PR: kept
+    { status: 'M', path: 'game/a.gd.uid' },   // already on main: untouched
+  ], (p) => main.has(p)).map((f) => f.path);
+  if (got.length !== 1 || got[0] !== 'game/b.gd.uid') die(`uid self-check FAILED: ${got}`);
+  console.log('uid self-check ok');
+}
 async function precheck(bodyFile) {
   const { checkPr } = await import('./pr-guard.mjs');
   const n = String(argFlag('task') || T.issue);
@@ -509,7 +524,10 @@ async function precheck(bodyFile) {
   let files = diff();
   let res = check(files);
   // out-of-scope generated Godot files (another lane's .import/.uid, .godot/) are never real work: put them back to origin/main
-  const stray = files.filter((f) => GENERATED_RE.test(f.path) && res.fails.some((m) => m.startsWith(`${f.path} is outside`)));
+  const onMain = (p) => run('git', ['cat-file', '-e', `origin/main:${p}`], { allowFail: true }) !== null;
+  // new .uid sidecars for scripts that already exist on main are noise even inside the lane (#976); .uid for scripts the PR adds stay
+  const strayUidSet = new Set(strayUids(files, onMain).map((f) => f.path));
+  const stray = files.filter((f) => strayUidSet.has(f.path) || (GENERATED_RE.test(f.path) && res.fails.some((m) => m.startsWith(`${f.path} is outside`))));
   if (stray.length) {
     for (const f of stray) {
       if (run('git', ['cat-file', '-e', `origin/main:${f.path}`], { allowFail: true }) !== null) git('checkout', 'origin/main', '--', f.path);
@@ -539,6 +557,9 @@ async function precheck(bodyFile) {
 }
 
 switch (cmd) {
+  case 'uid-selfcheck':
+    uidSelfCheck();
+    break;
   case 'whoami':
     console.log(`${T.worker} running ${T.model}. Task #${T.issue}: ${T.title}. Branch ${T.branch}. Sign with: ${SIGN}`);
     break;
