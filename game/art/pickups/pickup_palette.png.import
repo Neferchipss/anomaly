@@ -3,16 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://223ro71eofsy"
-path.s3tc="res://.godot/imported/pickup_palette.png-30f4d42d983278bd09c0bccff9ca901a.s3tc.ctex"
+path="res://.godot/imported/pickup_palette.png-30f4d42d983278bd09c0bccff9ca901a.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/pickups/pickup_palette.png"
-dest_files=["res://.godot/imported/pickup_palette.png-30f4d42d983278bd09c0bccff9ca901a.s3tc.ctex"]
+dest_files=["res://.godot/imported/pickup_palette.png-30f4d42d983278bd09c0bccff9ca901a.ctex"]
 
 [params]
 
