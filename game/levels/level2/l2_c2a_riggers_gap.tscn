@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://levels/level2/l2_c2a_riggers_gap.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="3_toolpickup"]
 [ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
+[ext_resource type="Script" path="res://levels/level2/kit_lite/crusher_pit_batch.gd" id="99_batch"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="21_prop"]
 
 [sub_resource type="ShaderMaterial" id="m_rust"]
@@ -330,6 +331,7 @@ light_energy = 2.0
 omni_range = 14
 
 [node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("99_batch")
 
 [node name="ScrapStacks" type="Node3D" parent="Dressing"]
 

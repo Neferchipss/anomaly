@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Shader" path="res://art/env/level2/derrick_surface.gdshader" id="30_surface"]
+[ext_resource type="Script" path="res://levels/level2/kit_lite/crusher_pit_batch.gd" id="99_batch"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="31_prop"]
 [ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="32_wreck"]
 
@@ -560,6 +561,7 @@ size = Vector3(32, 6.5, 6.5)
 material = SubResource("m_wreck")
 
 [node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("99_batch")
 
 [node name="Crane" type="Node3D" parent="Dressing"]
 
