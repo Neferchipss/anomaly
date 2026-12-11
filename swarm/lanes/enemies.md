@@ -32,7 +32,7 @@ Enemy scenes, their AI and attacks, weakpoints, and spawning waves in arenas. Th
 |---|---|
 | Shared enemy base: health, weakpoint areas, stagger, death, drops | `game/enemies/base/` |
 | One folder per enemy type: scene, AI script, attacks | `game/enemies/<name>/` |
-| Wave spawner, spawn points, arena wave definitions (resources) | `game/spawning/` |
+| Wave spawner, spawn points, arena wave definitions (resources) | `game/levels/arena/arena_wave_spawn.gd` |
 
 Once two enemies exist, the third should reuse the base: if it doesn't fit, say so in the PR (a retro will turn it into an **enemy kit**, swarm/GROWTH.md 3).
 

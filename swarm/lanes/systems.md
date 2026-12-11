@@ -41,7 +41,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 | Thing | Where |
 |---|---|
 | Player scene: CharacterBody3D, camera, input | `game/player/player.tscn` |
-| Health component (reused by enemies through the contract) | `game/player/health.gd` |
+| Health component (reused by enemies through the contract) | `game/player/player_health.gd` |
 | Multi-F Gun: one scene, three mode resources (pistol, assault rifle, volley gun), transform animation | `game/weapons/multi_f/` |
 | Parry/melee, Rage, dash | `game/player/abilities/` |
 | Grapple (to grapple points only) and satchel charge | `game/player/abilities/` |
@@ -61,6 +61,7 @@ Everything the player is and holds: the first-person controller and camera, heal
 - `event-bus`, `tuning`, `input-actions` (core); `player-motion` (systems); `damage`, `weakpoint` (shared with enemies); `grapple-point` (with levels).
 
 ## Gotchas
+- `SatchelRefundLimit` (`satchel_refund_limit.gd`) is a `static var`, so it survives scene changes: a level change must reset it. `Satchel._ready` does (#1329); a new limit user needs the same.
 - `screenshot_rig.tscn`'s camera sits at the world origin until the first shot: a proof scene whose stand-in player follows the camera must ignore the origin, or it triggers whatever is there.
 - Tests on real physics ticks: `physics_frame` fires **before** nodes process, so also await `process_frame` to see that tick's result (`test_rage_abilities.gd` `_tick`).
 - Scripted input: `Input.action_release()` then `action_press()` in the same tick delays `is_action_just_pressed` until the script stops doing it. Press once, release when done.
