@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://enemies/boss/boss_controller.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/boss/boss_arm.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://enemies/boss/boss_core.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://enemies/boss/boss_cable.tscn" id="4"]
+
+[ext_resource type="Script" path="res://audio/boss_audio.gd" id="5"]
 
 [node name="BossHeart" type="Node3D"]
 script = ExtResource("1")
@@ -34,3 +36,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
 
 [node name="Cable3" parent="." instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
+
+[node name="BossAudio" type="Node3D" parent="."]
+script = ExtResource("5")

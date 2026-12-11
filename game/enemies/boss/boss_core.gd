@@ -117,12 +117,10 @@ func attack(kind: StringName) -> bool:
 		&"plasma":
 			_state = State.PLASMA_TELL
 			_state_left = Tune.data.boss_core_plasma_tell_s
-			_chime.play()
 		&"breath":
 			_state = State.BREATH_TELL
 			_state_left = Tune.data.boss_core_breath_tell_s
 			_breath_dir = _iris_global_position().direction_to(_chest_of(_get_target()))
-			_roar.play()
 		_:
 			return false
 	attack_started.emit(kind)
