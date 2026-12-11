@@ -8,10 +8,24 @@ extends Node
 ## right where the whine ends. Players are children of this node, so they travel with the Brute.
 ## The stomp, the Charge and the rear tank (#475) are heard too: stomp tell + landing, charge wind-up,
 ## run loop (stops on `charge_ended`), wall crunch (only on `hit_wall`) and the tank blast.
-## Sounds come from `brute_sfx_synth.gd` (built once, cached).
+## Sounds are baked WAVs (written by `audio/sfx/brute/bake.gd`), preloaded: nothing is synthesized in game.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/sfx/brute/brute_sfx_synth.gd")
+## Cue -> baked WAV: the one place to point at other files (the ElevenLabs pass, #732, swaps them here).
+const STREAMS: Dictionary = {
+	&"presence": preload("res://audio/sfx/brute/presence.wav"),
+	&"fire": preload("res://audio/sfx/brute/fire.wav"),
+	&"winddown": preload("res://audio/sfx/brute/winddown.wav"),
+	&"shatter": preload("res://audio/sfx/brute/shatter.wav"),
+	&"stomp_tell": preload("res://audio/sfx/brute/stomp_tell.wav"),
+	&"stomp_land": preload("res://audio/sfx/brute/stomp_land.wav"),
+	&"charge_windup": preload("res://audio/sfx/brute/charge_windup.wav"),
+	&"charge_run": preload("res://audio/sfx/brute/charge_run.wav"),
+	&"wall_hit": preload("res://audio/sfx/brute/wall_hit.wav"),
+	&"tank_blast": preload("res://audio/sfx/brute/tank_blast.wav"),
+}
+## A WAV stores no loop settings: these cues repeat seamlessly and are set to loop in code.
+const LOOPS: Array[StringName] = [&"presence", &"fire", &"charge_run"]
 
 const BODY_LOCAL := Vector3(0.0, 2.0, 0.0)
 const MUZZLE_LOCAL := Vector3(0.9, 2.45, -2.5)
@@ -202,11 +216,21 @@ func _stop_all() -> void:
 			player.stop()
 
 
+## The baked stream for `cue`, with its loop mode set (shared, so set once).
+static func _stream_for(cue: StringName) -> AudioStreamWAV:
+	var wav: AudioStreamWAV = STREAMS[cue]
+	if cue in LOOPS and wav.loop_mode != AudioStreamWAV.LOOP_FORWARD:
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = wav.data.size() / 2
+	return wav
+
+
 func _new_player(cue: StringName, local_pos: Vector3, volume_db: float) -> AudioStreamPlayer3D:
 	var player := AudioStreamPlayer3D.new()
 	player.name = String(cue).capitalize().replace(" ", "")
 	player.set_meta(&"cue", cue)
-	player.stream = SynthScript.get_stream(cue)
+	player.stream = _stream_for(cue)
 	player.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	player.volume_db = volume_db
 	# up close, 3D gain would push past the cue's own level
