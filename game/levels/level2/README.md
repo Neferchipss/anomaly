@@ -127,6 +127,8 @@ Instanced as `Ledger` in `level_2.tscn`; `L2LedgerLayer` (`l2_ledger_layer.gd`) 
 
 **Signs:** `sign_01` at the Gap start, `sign_02` at the Gap landing, `sign_03` and a dinner-table tableau in the Catwalk yard. All in connectors, none in a combat sight line; text is the kit's placeholders.
 
+**Toys (#1125, unmarked, no reward; `Toys` node, `level1/toy_prop.gd`):** `YardSign` (`sign_04`, E rim at z -70), `PitShell` (dormant jackal shell, W rim at z -100) and `CatwalkSign` (`sign_05`, Catwalk yard at z -296.8). Each falls flat when shot and creaks back up in under 3 s; all at least 20 m from every `SpawnChute`, no shadows. Test `test_level_toys.gd`.
+
 ### Levels lane standard (Ledger)
 - **Teaches:** smash-the-marked-thing in the safe first yard, then the shot-and-jump rhythm at the lip; the dead hook teaches that the grapple is also a key.
 - **World story:** the Remnants are belongings of people who worked this yard (a tin cup, spectacles, a key ring, a spoon, a dog tag); the tool pocket is a rigger's locked locker over the catwalk.
