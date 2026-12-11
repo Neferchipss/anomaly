@@ -1,10 +1,12 @@
 extends Node3D
 ## One Windmill Basin kit piece (#342): loads a `.glb` (imported or not, same fallback as
 ## res://art/weapons/glb_loader.gd) and swaps its flat glTF materials for the shared comic
-## surface shader plus an ink outline pass. Visual only: no collision is created.
+## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Visual only: no collision is created.
 
-const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
-const INK := Color(0.0784, 0.0627, 0.0706, 1.0)
+## The windmill surface shader is the comic shader with only the albedo changed; props use it in uv mode
+## (no procedural pattern) so the trim-sheet detail (#964) can ride on the glb UVs.
+const COMIC_SHADER := preload("res://art/env/level1/windmill_surface.gdshader")
+const L1Detail := preload("res://art/env/level1/l1_detail.gd")
 const OUTLINE_GROW_M := 0.018
 
 ## Zone 1 palette (art bible): material name in the glb -> albedo.
@@ -21,6 +23,8 @@ const LOOK := {
 }
 
 @export_file("*.glb") var glb_path: String = ""
+## Hand-painted trim-sheet detail (#964); off renders the flat zone colours as before.
+@export var detail: bool = true
 
 static var _cache: Dictionary = {}
 
@@ -34,6 +38,7 @@ func _ready() -> void:
 		return
 	add_child(inst)
 	_restyle(inst)
+	InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return key != "wb_sand")
 
 
 func _instantiate_glb(path: String) -> Node:
@@ -63,20 +68,16 @@ func _restyle(root: Node) -> void:
 
 
 func _material_for(key: String) -> Material:
-	if _cache.has(key):
-		return _cache[key]
+	var band: String = L1Detail.windmill_band(glb_path.get_file().get_basename(), key) if detail else ""
+	var cache_key := "%s|%s" % [key, band]
+	if _cache.has(cache_key):
+		return _cache[cache_key]
 	var m := ShaderMaterial.new()
 	m.shader = COMIC_SHADER
 	m.set_shader_parameter("albedo_color", LOOK.get(key, Color("b2956d")))
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", 0.1)
-	if key != "wb_sand":
-		var ink := StandardMaterial3D.new()
-		ink.cull_mode = BaseMaterial3D.CULL_FRONT
-		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ink.albedo_color = INK
-		ink.grow = true
-		ink.grow_amount = OUTLINE_GROW_M
-		m.next_pass = ink
-	_cache[key] = m
+	m.set_shader_parameter("detail_uv_mode", true)
+	L1Detail.apply_prop(m, band)
+	_cache[cache_key] = m
 	return m
