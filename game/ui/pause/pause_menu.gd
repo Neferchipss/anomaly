@@ -78,6 +78,8 @@ func _ready() -> void:
 	_build_confirm()
 	_connect_signals()
 	_setup_focus_chain()
+	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
+		Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
 	var viewport: Viewport = get_viewport()
 	if viewport != null:
@@ -90,6 +92,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
+		Input.joy_connection_changed.disconnect(_on_joy_connection_changed)
 	if _is_open:
 		_is_open = false
 		var tree: SceneTree = get_tree()
@@ -114,6 +118,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		var viewport: Viewport = get_viewport()
 		if viewport != null:
 			viewport.set_input_as_handled()
+
+
+## A lost pad (battery, cable) pauses the fight instead of letting the player die
+## unseen. Reconnecting never unpauses: the player resumes from the card.
+func _on_joy_connection_changed(_device: int, connected: bool) -> void:
+	if connected or _is_open or _blocking_screen_up():
+		return
+	pause()
 
 
 func _blocking_screen_up() -> bool:
