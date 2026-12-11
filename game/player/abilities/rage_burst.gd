@@ -11,6 +11,9 @@ const DamageableScript := preload("res://combat/damageable.gd")
 const ProjectileScript := preload("res://combat/parryable_projectile.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
 const CENTRE_M := 1.0
+## Line of sight to a target also tries this height above its feet (as `satchel.gd`).
+const LOS_FEET_LIFT_M := 0.25
+const CHARACTER_CENTRE_M := 1.0
 const MAX_COLLIDERS := 256
 ## Placeholder shockwave, until the effect exists.
 const RING_S := 0.3
@@ -50,8 +53,10 @@ func try_burst() -> bool:
 	var radius: float = Tune.data.skill_aftershock_burst_radius_m if aftershock \
 			else Tune.data.rage_burst_radius_m
 	_destroy_projectiles(centre, radius)
+	var space := _player.get_world_3d().direct_space_state
 	for target: Node in _targets(centre, radius):
-		_hit(target as Node3D, centre)
+		if _has_line_of_sight(space, centre, target as Node3D):
+			_hit(target as Node3D, centre)
 	# knockback: enemies and props react to this themselves (contract `event-bus`)
 	Events.explosion.emit(centre, radius, Tune.data.rage_burst_knockback_mps, _player)
 	_show_ring(centre, radius)
@@ -88,6 +93,40 @@ func _targets(centre: Vector3, radius: float) -> Array[Node]:
 		if target is Node3D and target != _player and not targets.has(target):
 			targets.append(target)
 	return targets
+
+
+## Clear sight from the burst centre to the target: its centre, then a point 0.25 m above its feet,
+## as `satchel.gd` does. Only world geometry blocks; the player's and the target's own bodies don't.
+func _has_line_of_sight(space: PhysicsDirectSpaceState3D, from: Vector3, target: Node3D) -> bool:
+	var centre: Vector3 = _target_centre(target)
+	if _ray_clear(space, from, centre, target):
+		return true
+	if not centre.is_equal_approx(target.global_position):
+		return _ray_clear(space, from, target.global_position + Vector3.UP * LOS_FEET_LIFT_M, target)
+	return false
+
+
+func _ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, target: Node3D) -> bool:
+	if from.distance_squared_to(to) < 0.0001:
+		return true
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	query.exclude = [_player.get_rid()]
+	var hit: Dictionary = space.intersect_ray(query)
+	if hit.is_empty():
+		return true
+	var hit_node := hit["collider"] as Node
+	return hit_node == target or target.is_ancestor_of(hit_node)
+
+
+## Same rule as `satchel.gd`: an enemy's `get_hit_center`, else the middle of a character, else its origin.
+static func _target_centre(target: Node3D) -> Vector3:
+	if target.has_method(&"get_hit_center"):
+		return target.call(&"get_hit_center") as Vector3
+	if target is CharacterBody3D:
+		return target.global_position + Vector3.UP * CHARACTER_CENTRE_M
+	return target.global_position
 
 
 func _hit(target: Node3D, centre: Vector3) -> void:
