@@ -31,9 +31,20 @@ const CONTRABAND_TOTAL := 7
 signal ledger_requested(level_id: StringName)
 
 const LABEL_LEDGER := "Ledger"
+const LABEL_BAD_IDEAS := "Bad Ideas"
+const BadIdeasPanelScript := preload("res://ui/bad_ideas/bad_ideas_panel.gd")
+## The two buttons stack on the row's right edge when Bad Ideas shows (the row is 66 tall).
+const LEDGER_TOP_ALONE := -19.0
+const LEDGER_TOP_STACKED := -31.0
+const LEDGER_HEIGHT_ALONE := 38.0
+const BUTTON_HEIGHT_STACKED := 29.0
 
 var level_id: StringName
 var ledger_button: Button
+## Opens the Bad Ideas card; only visible on a finished level with something unlocked.
+var bad_ideas_button: Button
+## Which BadIdeas node to read. Null = the `BadIdeas` autoload (tests set their own).
+var bad_ideas: Node
 var state: State = State.LOCKED
 
 var _style_locked: StyleBoxFlat
@@ -50,6 +61,10 @@ func _ready() -> void:
 	_title_label.uppercase = true
 	custom_minimum_size = Vector2(0.0, 66.0)
 	_build_ledger_button()
+	_build_bad_ideas_button()
+	var source: Node = _bad_ideas_source()
+	if source != null and source.has_signal(&"changed") and not source.is_connected(&"changed", _apply_state):
+		source.connect(&"changed", _apply_state)
 	_apply_state()
 
 
@@ -122,6 +137,66 @@ func _build_ledger_button() -> void:
 	add_child(ledger_button)
 
 
+## Sits under the Ledger button (which moves up while this shows); pad and keys reach it with "right"
+## from the Ledger button.
+func _build_bad_ideas_button() -> void:
+	bad_ideas_button = Button.new()
+	bad_ideas_button.name = "BadIdeasButton"
+	bad_ideas_button.text = LABEL_BAD_IDEAS
+	bad_ideas_button.focus_mode = Control.FOCUS_ALL
+	bad_ideas_button.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	bad_ideas_button.offset_left = -130.0
+	bad_ideas_button.offset_right = -14.0
+	bad_ideas_button.offset_top = 2.0
+	bad_ideas_button.offset_bottom = 2.0 + BUTTON_HEIGHT_STACKED
+	bad_ideas_button.add_theme_font_size_override("font_size", 14)
+	# The menu wires the Ledger button's up, down and left; "right" reaches this button.
+	ledger_button.focus_neighbor_right = ledger_button.get_path_to(bad_ideas_button)
+	bad_ideas_button.focus_neighbor_left = bad_ideas_button.get_path_to(ledger_button)
+	bad_ideas_button.focus_neighbor_right = bad_ideas_button.get_path_to(bad_ideas_button)
+	bad_ideas_button.visible = false
+	bad_ideas_button.pressed.connect(open_bad_ideas)
+	add_child(bad_ideas_button)
+
+
+func _bad_ideas_source() -> Node:
+	if bad_ideas != null:
+		return bad_ideas
+	return Engine.get_main_loop().root.get_node_or_null("BadIdeas") if Engine.get_main_loop() is SceneTree else null
+
+
+## True on a finished level when at least one Bad Idea is unlocked.
+func bad_ideas_available() -> bool:
+	if state != State.FINISHED:
+		return false
+	var source: Node = _bad_ideas_source()
+	if source == null:
+		return false
+	for id: StringName in source.get(&"IDS"):
+		if bool(source.call(&"unlocked", id)):
+			return true
+	return false
+
+
+## Opens the Bad Ideas card for this level; closing it puts focus back on this row's button.
+func open_bad_ideas() -> void:
+	var panel: Control = BadIdeasPanelScript.new()
+	panel.set("bad_ideas", bad_ideas)
+	get_tree().root.add_child(panel)
+	panel.connect(&"closed", _on_bad_ideas_closed.bind(panel))
+	panel.call(&"open", level_id, entry_title)
+
+
+func _on_bad_ideas_closed(panel: Control) -> void:
+	if is_instance_valid(panel):
+		panel.get_parent().remove_child(panel)
+		panel.queue_free()
+	if bad_ideas_button != null and bad_ideas_button.is_visible_in_tree():
+		bad_ideas_button.grab_focus()
+	elif ledger_button != null and ledger_button.is_visible_in_tree():
+		ledger_button.grab_focus()
+
+
 func is_locked() -> bool:
 	return state == State.LOCKED or state == State.NOT_BUILT
 
@@ -137,6 +212,13 @@ func _apply_state() -> void:
 	disabled = is_locked()
 	if ledger_button != null:
 		ledger_button.visible = not disabled
+	if bad_ideas_button != null:
+		bad_ideas_button.visible = bad_ideas_available()
+		if ledger_button != null:
+			var stacked: bool = bad_ideas_button.visible
+			ledger_button.offset_top = LEDGER_TOP_STACKED if stacked else LEDGER_TOP_ALONE
+			ledger_button.offset_bottom = ledger_button.offset_top + (BUTTON_HEIGHT_STACKED if stacked else LEDGER_HEIGHT_ALONE)
+			ledger_button.add_theme_font_size_override("font_size", 14 if stacked else 16)
 	mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
 	if _content != null:
 		_content.modulate = Color(1.0, 1.0, 1.0, 0.55) if disabled else Color.WHITE
