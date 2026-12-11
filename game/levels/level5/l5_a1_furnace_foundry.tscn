@@ -708,6 +708,7 @@ start_offset_s = 3.5
 
 [node name="Grapple_North_West" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 11.5, -12)
+sealed_by_arena = &"l5_a1_furnace_foundry"
 
 [node name="Grapple_North_East" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 11.5, -12)
