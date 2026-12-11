@@ -98,7 +98,8 @@ transform = Transform3D(0.86603, 0, -0.5, -0.35355, 0.70711, -0.61237, 0.35355, 
 light_color = Color(1, 0.62, 0.38, 1)
 light_energy = 1.6
 shadow_enabled = true
-directional_shadow_max_distance = 120.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -593,28 +594,16 @@ size = Vector3(0.7, 59.02456, 0.7)
 material = SubResource("m_cable")
 
 [node name="SteelFill0" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.25, -70)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, -90)
 light_color = Color(0.86, 0.88, 0.95, 1)
-light_energy = 2.2
-omni_range = 48
-
-[node name="SteelFill1" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.25, -110)
-light_color = Color(0.86, 0.88, 0.95, 1)
-light_energy = 2.2
-omni_range = 48
+light_energy = 3.2
+omni_range = 62
 
 [node name="SteelFill2" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -150)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -170)
 light_color = Color(0.86, 0.88, 0.95, 1)
-light_energy = 2.2
-omni_range = 48
-
-[node name="SteelFill3" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -190)
-light_color = Color(0.86, 0.88, 0.95, 1)
-light_energy = 2.2
-omni_range = 48
+light_energy = 3.2
+omni_range = 62
 
 [node name="FurnaceGlow" type="CSGBox3D" parent="Geometry/Story"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -36, -288)

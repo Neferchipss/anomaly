@@ -112,7 +112,8 @@ transform = Transform3D(0.86603, 0, -0.5, -0.35355, 0.70711, -0.61237, 0.35355, 
 light_color = Color(1, 0.62, 0.38, 1)
 light_energy = 0.0
 shadow_enabled = true
-directional_shadow_max_distance = 120.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -324,16 +325,10 @@ sides = 16
 material = SubResource("m_core")
 
 [node name="CoreLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, -170)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, -160)
 light_color = Color(0.9, 0.4, 0.2, 1)
-light_energy = 6
-omni_range = 90
-
-[node name="CoreLightHigh" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -130)
-light_color = Color(0.9, 0.4, 0.2, 1)
-light_energy = 1.2
-omni_range = 50
+light_energy = 7
+omni_range = 95
 
 [node name="Arches" type="Node3D" parent="Geometry/Ribs"]
 
@@ -440,28 +435,16 @@ size = Vector3(1.2, 40, 1.4)
 material = SubResource("m_rib")
 
 [node name="SteelFill0" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -20)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, -50)
 light_color = Color(0.86, 0.88, 0.95, 1)
-light_energy = 2.6
-omni_range = 60
-
-[node name="SteelFill1" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -80)
-light_color = Color(0.86, 0.88, 0.95, 1)
-light_energy = 2.6
-omni_range = 60
+light_energy = 3.4
+omni_range = 78
 
 [node name="SteelFill2" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24.25, -140)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 27, -170)
 light_color = Color(0.86, 0.88, 0.95, 1)
-light_energy = 2.6
-omni_range = 60
-
-[node name="SteelFill3" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, -200)
-light_color = Color(0.86, 0.88, 0.95, 1)
-light_energy = 2.6
-omni_range = 60
+light_energy = 3.4
+omni_range = 78
 
 [node name="SkillTerminal" type="Node3D" parent="." groups=["skill_terminal"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 6, -106)
