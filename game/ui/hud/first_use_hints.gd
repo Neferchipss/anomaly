@@ -1,0 +1,220 @@
+class_name FirstUseHints
+extends Label
+## One-line, bottom-centre hint shown the first time parry, dash, satchel detonate or blast jump
+## matters (DESIGN → Decided 2026-12-11). Once per save (`Progress.hints_shown`), 3 s, never pauses,
+## never starts while the red damage frame flashes (it waits, up to `MAX_WAIT_S`).
+##
+## Triggers (all existing events, nothing new on the bus):
+##   parry  - a live `ParryableAttack` (cyan tell) within 8 m in front of the player, polled each frame
+##   dash   - `Events.rage_activated`
+##   satchel - the satchel's `thrown` charge sticks (`stuck_to`) away from the player
+##   blast  - that charge sticks within 2 m of the player (a throw landing at your feet)
+
+const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
+const ProgressScript := preload("res://player/progress.gd")
+
+const SHOW_SECONDS := 3.0
+const FADE_IN_S := 0.3
+const FADE_OUT_S := 0.5
+const MAX_WAIT_S := 2.0
+const PARRY_RANGE_M := 8.0
+const BLAST_RANGE_M := 2.0
+const SATCHEL_PATH := ^"Abilities/Satchel"
+
+const IDS: Array[StringName] = [&"parry", &"dash", &"satchel", &"blast"]
+
+## Replaceable for tests; defaults to the shared save.
+var progress: ProgressScript
+## Anything with `is_damage_flashing()`; the HUD gives it the screen-edge overlay.
+var flash_source: Object
+var _gamepad: bool = false
+var _current: StringName = &""
+var _time_left: float = 0.0
+var _pending: StringName = &""
+var _pending_wait: float = 0.0
+var _satchel: Node
+
+
+func _ready() -> void:
+	name = "FirstUseHints"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	anchor_left = 0.0
+	anchor_right = 1.0
+	anchor_top = 1.0
+	anchor_bottom = 1.0
+	offset_left = 0.0
+	offset_right = 0.0
+	offset_top = -146.0
+	offset_bottom = -112.0
+	add_theme_font_size_override(&"font_size", 22)
+	add_theme_color_override(&"font_color", Color("f4ecdf"))
+	add_theme_color_override(&"font_outline_color", Color("141012"))
+	add_theme_constant_override(&"outline_size", 7)
+	visible = false
+	modulate.a = 0.0
+	Events.rage_activated.connect(_on_rage_activated)
+	InputGlyphsScript.watch(self, _refresh)
+
+
+func set_gamepad(gamepad: bool) -> void:
+	_gamepad = gamepad
+	_refresh()
+
+
+func text_for(id: StringName) -> String:
+	var g: bool = _gamepad
+	match id:
+		&"parry":
+			return "[%s] PARRY THE CYAN FLASH" % InputGlyphsScript.get_action_label(&"parry", g)
+		&"dash":
+			return "[%s] DASH WHILE RAGING" % InputGlyphsScript.get_action_label(&"dash", g)
+		&"satchel":
+			return "[%s] AGAIN TO DETONATE" % InputGlyphsScript.get_action_label(&"satchel", g)
+		&"blast":
+			return "[%s] DETONATE AT YOUR FEET TO JUMP" % InputGlyphsScript.get_action_label(&"satchel", g)
+	return ""
+
+
+func is_showing() -> bool:
+	return _current != &""
+
+
+func current_id() -> StringName:
+	return _current
+
+
+func current_text() -> String:
+	return text if is_showing() else ""
+
+
+func _save() -> ProgressScript:
+	return progress if progress != null else ProgressScript.shared()
+
+
+## Shows `id` unless it was shown before, another hint is up, the game is paused, or the red frame
+## flashes (then it waits). Returns true when the hint started now.
+func try_show(id: StringName) -> bool:
+	if not IDS.has(id) or _save().has_shown_hint(id) or is_showing():
+		return false
+	if not is_inside_tree() or get_tree().paused:
+		return false
+	if _flashing():
+		if _pending == &"":
+			_pending = id
+			_pending_wait = 0.0
+		return false
+	_save().mark_hint_shown(id)
+	_current = id
+	_pending = &""
+	_time_left = SHOW_SECONDS
+	text = text_for(id)
+	visible = true
+	modulate.a = 0.0
+	return true
+
+
+func _flashing() -> bool:
+	return flash_source != null and is_instance_valid(flash_source) \
+			and bool(flash_source.call(&"is_damage_flashing"))
+
+
+func _refresh() -> void:
+	if is_showing():
+		text = text_for(_current)
+
+
+func _process(delta: float) -> void:
+	step(delta)
+	if get_tree().paused:
+		return
+	_watch_parry()
+	_watch_satchel()
+
+
+## Advances the fade and show timers; `_process` calls it, tests call it directly.
+func step(delta: float) -> void:
+	if _pending != &"" and not is_showing():
+		_pending_wait += delta
+		var id: StringName = _pending
+		if _pending_wait > MAX_WAIT_S:
+			_pending = &""
+		else:
+			try_show(id)
+	if not is_showing():
+		return
+	_time_left -= delta
+	if _time_left <= 0.0:
+		_current = &""
+		visible = false
+		modulate.a = 0.0
+		return
+	var elapsed: float = SHOW_SECONDS - _time_left
+	modulate.a = minf(minf(elapsed / FADE_IN_S, _time_left / FADE_OUT_S), 1.0)
+
+
+func _on_rage_activated() -> void:
+	try_show(&"dash")
+
+
+func _player() -> Node3D:
+	return EnemyBase.find_player_cached(get_tree())
+
+
+## True when a live cyan-tell attack is within 8 m, inside the parry arc in front of `player`.
+func parry_threat_near(player: Node3D) -> bool:
+	var half_arc: float = Tune.data.parry_arc_deg * 0.5
+	var ahead: Vector3 = -player.global_basis.z
+	ahead.y = 0.0
+	if ahead.length_squared() < 0.0001:
+		return false
+	for entry: Node in get_tree().get_nodes_in_group(&"parryable_attack"):
+		var who: Variant = entry.get(&"attacker")
+		if not (who is Node3D) or not is_instance_valid(who):
+			continue
+		var to: Vector3 = (who as Node3D).global_position - player.global_position
+		to.y = 0.0
+		if to.length() > PARRY_RANGE_M:
+			continue
+		if to.length_squared() < 0.0001 or rad_to_deg(ahead.angle_to(to)) <= half_arc:
+			return true
+	return false
+
+
+func _watch_parry() -> void:
+	if is_showing() or _save().has_shown_hint(&"parry"):
+		return
+	var player: Node3D = _player()
+	if player != null and parry_threat_near(player):
+		try_show(&"parry")
+
+
+func _watch_satchel() -> void:
+	if is_instance_valid(_satchel):
+		return
+	if _save().has_shown_hint(&"satchel") and _save().has_shown_hint(&"blast"):
+		return
+	var player: Node3D = _player()
+	if player == null:
+		return
+	_satchel = player.get_node_or_null(SATCHEL_PATH)
+	if _satchel != null and _satchel.has_signal(&"thrown"):
+		_satchel.connect(&"thrown", _on_satchel_thrown)
+
+
+func _on_satchel_thrown(charge: Node3D) -> void:
+	if charge == null:
+		return
+	if bool(charge.get(&"is_stuck")):
+		_on_charge_stuck(charge)
+	elif charge.has_signal(&"stuck_to"):
+		charge.connect(&"stuck_to", _on_charge_stuck.bind(charge).unbind(2), CONNECT_ONE_SHOT)
+
+
+func _on_charge_stuck(charge: Node3D) -> void:
+	var player: Node3D = _player()
+	if player != null and is_instance_valid(charge) \
+			and charge.global_position.distance_to(player.global_position) <= BLAST_RANGE_M:
+		if try_show(&"blast"):
+			return
+	try_show(&"satchel")
