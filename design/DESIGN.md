@@ -45,7 +45,7 @@ Density rules:
 - Story never stops play for more than 30 s, and it can be skipped.
 - Secrets, modifiers and a harder difficulty are the reasons to play again; they add time without padding the first run.
 
-## Signature mechanic: Rage _(decided by council D-002, `design/decisions/D-002-combat-rules/result.md`, pending NEFER ok)_
+## Signature mechanic: Rage _(decided by council D-002, `design/decisions/D-002-combat-rules/result.md`, approved by NEFER)_
 | Rule | Value |
 |---|---|
 | Fill | **+0.1 per point of weakpoint damage actually dealt** (about 1000 damage per bar; overkill doesn't count), **+8 per parry**. Body, blast and reflected damage give nothing |
@@ -120,7 +120,7 @@ The four effects:
 | Push | Fodder is thrown about 6 m and downed 1 s; Pouncers drop out of leaps; the Brute doesn't move |
 | Blast jump | No self-damage. About 8 m up at your feet, 3 m at the edge of the blast; adds to horizontal speed and cancels falling speed, so a second charge works mid-air |
 
-## Enemies _(decided by council D-001, `design/decisions/D-001-enemy-roster/result.md`, pending NEFER ok)_
+## Enemies _(decided by council D-001, `design/decisions/D-001-enemy-roster/result.md`, approved by NEFER)_
 Proposal A won (77.3 / 100) with passed amendment `A-1` (Scrap Kite debuts in Level 2 Arena 2, Herald debuts in Level 4 Arena 1).
 
 **Shared combat rules:** Amber `#ffb21f` = weakpoint; Cyan `#36f0ff` flash on attacking limb or projectile = parryable (no cyan = move). Attack tokens: max 2 melee and 1 ranged attack active at once; nothing starts an attack from off-screen. Every enemy type has a distinct looping audio cue.
@@ -145,7 +145,7 @@ Proposal A won (77.3 / 100) with passed amendment `A-1` (Scrap Kite debuts in Le
 - **Stowed reload:** 2 s after being put away, a mode's magazine is full (reserve permitting). Switching mid-reload loses nothing in the long run, and rotating beats standing in a reload.
 - Unchanged from before D-002: pistol reload 1.0 s, assault rifle reload 1.6 s with slight spread.
 
-## Levels _(decided by council D-003, `design/decisions/D-003-level-structure/result.md`, pending NEFER ok)_
+## Levels _(decided by council D-003, `design/decisions/D-003-level-structure/result.md`, approved by NEFER)_
 Proposal C won (90.2 / 100): **Asymmetric Escalation**, 9 distinct arenas + 1 boss stage joined by 10 purposeful 20-25 s connectors (~81% combat), first run about **20:20**. Full detail (minute-by-minute per level, secrets, story beats): `design/decisions/D-003-level-structure/proposals/C.md`; it is the reference for every level task.
 
 **Meaningful level design** (NEFER): every space has a job, every level tells the world's story through its spaces, the journey leads toward the wreck, every arena has its own identity, layouts serve the mechanics, navigation reads without UI, secrets mean something. Mood and landmark reference (not a layout): `design/refs/env-concept-3d/`.
@@ -160,7 +160,7 @@ Proposal C won (90.2 / 100): **Asymmetric Escalation**, 9 distinct arenas + 1 bo
 
 **Arena rules (every level task follows them):** figure-8 / dual-ring loops, 2 exits from every pocket, no dead ends; cover only 1.1 m or 2.2 m, open-backed; lockdown `Area3D` inside the drop-in zone fires `Events.arena_started`; outdoor walls at least 10 m above the highest walkable tier (inward lips from L3); exits sealed by a 2.4 m `BlastShutter` and `GrapplePoint.enabled = false` until `Events.arena_cleared`; 2-4 waves, next wave when 20% or fewer of the current one remain; spawns only from `SpawnChute`s out of view with a 0.7 s clang + dust tell; max 1 Herald alive, max 1 Brute per wave (2 in L5 A1 Wave 4); 3-4 grapple hooks per compact arena, 5-6 per wide one, 18-24 m apart, at least one visible from the entry; from L3 A2 each arena has two 5.5-7 m ledges with a satchel shortcut; health/ammo on outer rims and high ledges; every arena ends with a 20-25 s connector with a job. No amber, cyan, red or acid green for wayfinding; exits are lit warm-white, locked exits wear black-and-bone chevrons; the wreck is a fog-exempt backdrop that grows from ~20% of the sky (L1) to ~75% (L4). Greybox first (`game/levels/level_<n>_greybox.tscn`, passes containment and runtime checks), art dressing after.
 
-## Final boss: the Heart of the Wreck _(decided by council D-004, proposal A, [result](decisions/D-004-final-boss/result.md), [proposal A](decisions/D-004-final-boss/proposals/A.md) for full rationale; quorum degraded, pending NEFER ok)_
+## Final boss: the Heart of the Wreck _(decided by council D-004, proposal A, [result](decisions/D-004-final-boss/result.md), [proposal A](decisions/D-004-final-boss/proposals/A.md) for full rationale; quorum degraded, approved by NEFER)_
 The 130 m wreck is never fought as one body. The player is **inside its heart**; the boss is the heart's machinery, separate fightable parts hung off the boss stage's `BossAnchor`: **4 Piston Arms** punching in through the hall walls, a **Core** on the plinth wrapped in **4 Armour Petals**, and **4 Siphon Cables** (the black cables followed since Level 1) feeding it from the ceiling. Three phases, **each a different verb**: **Strip** (break the arm joints), **Climb** (grapple up to crack the core's valves), **Cut** (sever the cables while the core tears free). Scale comes from the hall moving, not from a giant mesh. About **4:00**.
 
 **Beats:** the Spine Catwalk ends, ribs shudder, lights go crimson, the core opens an eye-like iris; a 2 s title card, no cutscene, the player drops onto the floor ring. At the end the cables go slack, the crimson dies, silence: the wreck is scrap. Story text around it: _(NEFER)_.
@@ -232,7 +232,7 @@ Two layers:
    - **Balance guard:** no node raises damage per hit; no node may change a kill time by more than `BALANCE.md`'s 25% (largest: Hawk ~+19%, Second Round 250 ≈ 21% of a Brute); D-002's "no Rage gain or extension while active" is untouched; Domino and Comet are fodder-only, under 1 s; run speed, air control, parry window and health are never in the tree. If one fork side is picked in over 75% of runs, tune its numbers.
    - **Cut order if needed:** Hawk and Domino (their forks become single capstones), then the feats (their points move to D-006), then the harder-difficulty points. If playtests show swapping every arena, limit respec to the end-of-level screen.
 
-3. **A fun layer** (NEFER: like the LEGO Batman games but grim, not goofy; **decided by council D-006**, proposal C "the Ledger", [result](decisions/D-006-fun-layer/result.md), [proposal C](decisions/D-006-fun-layer/proposals/C.md) for full rationale; quorum degraded (Claude voters only), pending NEFER ok). It lives mostly between arenas so fights keep their pace.
+3. **A fun layer** (NEFER: like the LEGO Batman games but grim, not goofy; **decided by council D-006**, proposal C "the Ledger", [result](decisions/D-006-fun-layer/result.md), [proposal C](decisions/D-006-fun-layer/proposals/C.md) for full rationale; quorum degraded (Claude voters only), approved by NEFER 2026-12-11; the Remnant object list itself still awaits his OK). It lives mostly between arenas so fights keep their pace.
    - **The Ledger, per level:** **Salvage** (12 marked props that break, wearing a bone-white ink rivet decal; a tally, never a currency), **Remnants** (5 belongings of the dead, 25 in all, one-line captions by NEFER), **Secrets** (2: one open on the first run, often behind an amber-weakpoint padlock; one gated by a later tool, seen shut on the first run).
    - **Points:** finishing any **one** Mark (Salvage 10/12, Remnants 3/5, or the open Secret) pays that level's **1 skill point** (D-005's fun-layer point; 5 in all). Only the first Mark pays.
    - **Smashing:** only marked props and arena cover crates break (crates after 2 hits or a blast; ammo drop, max 2 per arena). Drops auto-collect within 3 m. Debris is planks, bone chips, ink flecks; a comic word flashes 0.3 s.
@@ -270,5 +270,5 @@ Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
 ## Open questions
 - Story, pitch, the player (NEFER, coming).
 - Enemy roster incl. the 2 AI-made enemies: council D-001. Still open for NEFER: which AI tool the team uses to make them.
-- Final boss: **the wreck waking up** (NEFER): decided by council D-004 (see **Final boss**), pending NEFER ok.
+- Final boss: **the wreck waking up** (NEFER): decided by council D-004 (see **Final boss**), approved by NEFER 2026-12-11.
 - Not answered yet (defaults in use): camera feel, death/restart rule, between-arena exploration, tone, how the story is told, accessibility.
