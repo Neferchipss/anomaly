@@ -27,7 +27,7 @@ func _ready() -> void:
 
 func _make_legacy(root: Node) -> void:
 	var ink := InkHull.ink_material(0.02)
-	for n: Node in root.find_children("InkHull", "MeshInstance3D", true, false):
+	for n: Node in root.find_children("InkHull", "MultiMeshInstance3D", true, false):
 		n.get_parent().remove_child(n)
 		n.free()
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):

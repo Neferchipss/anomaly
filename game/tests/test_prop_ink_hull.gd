@@ -56,7 +56,7 @@ func _check_hulled(prop: Node, label: String) -> void:
 	for mi: MeshInstance3D in meshes:
 		if _has_next_pass(mi):
 			fail("%s: surface still has a next_pass ink" % label)
-	for h: MeshInstance3D in hulls:
+	for h: MultiMeshInstance3D in hulls:
 		var src := h.get_parent() as MeshInstance3D
 		if not is_equal_approx(h.visibility_range_end, 35.0):
 			fail("%s: hull visibility_range_end %.1f, want 35" % [label, h.visibility_range_end])
@@ -66,7 +66,7 @@ func _check_hulled(prop: Node, label: String) -> void:
 			fail("%s: hull casts shadows" % label)
 		if h.material_override == null:
 			fail("%s: hull has no material_override" % label)
-		if src.mesh.get_surface_count() == h.mesh.get_surface_count() and h.mesh != src.mesh:
+		if src.mesh.get_surface_count() == h.multimesh.mesh.get_surface_count() and h.multimesh.mesh != src.mesh:
 			fail("%s: hull does not share the mesh" % label)
 		var count := 0
 		for c: Node in src.get_children():
@@ -92,10 +92,10 @@ func _meshes(prop: Node) -> Array[MeshInstance3D]:
 	return out
 
 
-func _hulls(prop: Node) -> Array[MeshInstance3D]:
-	var out: Array[MeshInstance3D] = []
-	for n: Node in prop.find_children("InkHull", "MeshInstance3D", true, false):
-		out.append(n as MeshInstance3D)
+func _hulls(prop: Node) -> Array[MultiMeshInstance3D]:
+	var out: Array[MultiMeshInstance3D] = []
+	for n: Node in prop.find_children("InkHull", "MultiMeshInstance3D", true, false):
+		out.append(n as MultiMeshInstance3D)
 	return out
 
 

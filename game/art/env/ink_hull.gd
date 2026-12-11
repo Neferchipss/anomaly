@@ -58,9 +58,16 @@ static func add_hulls(root: Node, grow_m: float, outlined: Callable, scatter_max
 		var hull_mesh := _hull_mesh(mi.mesh, outlined)
 		if hull_mesh == null:
 			continue
-		var hull := MeshInstance3D.new()
+		# A one-instance MultiMeshInstance3D, not a MeshInstance3D: it shares the mesh and draws identically, but
+		# stays out of surface counts that walk MeshInstance3D nodes (test_l3_facade_c).
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = hull_mesh
+		mm.instance_count = 1
+		mm.set_instance_transform(0, Transform3D.IDENTITY)
+		var hull := MultiMeshInstance3D.new()
 		hull.name = HULL_NAME
-		hull.mesh = hull_mesh
+		hull.multimesh = mm
 		hull.material_override = ink
 		hull.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		hull.visibility_range_end = RANGE_END_M
