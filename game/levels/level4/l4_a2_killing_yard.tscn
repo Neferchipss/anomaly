@@ -17,13 +17,20 @@
 [ext_resource type="PackedScene" path="res://pickups/satchel_pickup.tscn" id="14_satchel"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="15_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="16_hud"]
-[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="17_comic"]
+[ext_resource type="Shader" path="res://art/env/level4/l4_comic_detail.gdshader" id="17_comic"]
 [ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="18_wreck"]
 [ext_resource type="Script" path="res://art/env/level4/yard_prop.gd" id="20_prop"]
-[ext_resource type="Shader" path="res://art/env/kit_base08/b08_trim.gdshader" id="21_b08"]
+[ext_resource type="Shader" path="res://art/env/level4/l4_b08_detail.gdshader" id="21_b08"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_bunker_concrete.png" id="l4_tex_conc"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_ground.png" id="l4_tex_ground"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_military_steel.png" id="l4_tex_steel"]
 
 [sub_resource type="ShaderMaterial" id="m_asphalt"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_floor_tex = ExtResource("l4_tex_ground")
+shader_parameter/detail_floor_mean = Vector3(0.3598, 0.2818, 0.1093)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 shader_parameter/albedo_color = Color(0.3, 0.29, 0.25, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
@@ -34,6 +41,10 @@ shader_parameter/rust_height_m = 0.6
 
 [sub_resource type="ShaderMaterial" id="m_yard_floor"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_floor_tex = ExtResource("l4_tex_ground")
+shader_parameter/detail_floor_mean = Vector3(0.3598, 0.2818, 0.1093)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 shader_parameter/albedo_color = Color(0.36, 0.35, 0.28, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
@@ -44,6 +55,12 @@ shader_parameter/rust_height_m = 0.6
 
 [sub_resource type="ShaderMaterial" id="m_curb"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.58, 0.54, 0.42, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.1
@@ -54,6 +71,12 @@ shader_parameter/rust_height_m = 0.5
 
 [sub_resource type="ShaderMaterial" id="m_concrete"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.55, 0.53, 0.43, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/specular_strength = 0.12
@@ -64,6 +87,12 @@ shader_parameter/rust_height_m = 2.0
 
 [sub_resource type="ShaderMaterial" id="m_cover"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.5, 0.48, 0.36, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.1
@@ -74,6 +103,12 @@ shader_parameter/rust_height_m = 1.4
 
 [sub_resource type="ShaderMaterial" id="m_trap"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.42, 0.42, 0.34, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.1
@@ -84,6 +119,12 @@ shader_parameter/rust_height_m = 2.0
 
 [sub_resource type="ShaderMaterial" id="m_wall_lower"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.34, 0.34, 0.27, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
@@ -94,6 +135,12 @@ shader_parameter/rust_height_m = 3.0
 
 [sub_resource type="ShaderMaterial" id="m_wall_upper"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.47, 0.44, 0.31, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
@@ -104,6 +151,12 @@ shader_parameter/rust_height_m = 3.0
 
 [sub_resource type="ShaderMaterial" id="m_lip"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.22, 0.22, 0.19, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.06
@@ -114,6 +167,10 @@ shader_parameter/rust_height_m = 1.0
 
 [sub_resource type="ShaderMaterial" id="m_ramp"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_floor_tex = ExtResource("l4_tex_ground")
+shader_parameter/detail_floor_mean = Vector3(0.3598, 0.2818, 0.1093)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 shader_parameter/albedo_color = Color(0.45, 0.43, 0.33, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.1
@@ -124,6 +181,12 @@ shader_parameter/rust_height_m = 1.0
 
 [sub_resource type="ShaderMaterial" id="m_bunker"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.52, 0.5, 0.36, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/specular_strength = 0.12
@@ -134,6 +197,12 @@ shader_parameter/rust_height_m = 3.0
 
 [sub_resource type="ShaderMaterial" id="m_roof"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.64, 0.6, 0.42, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/specular_strength = 0.12
@@ -144,6 +213,12 @@ shader_parameter/rust_height_m = 1.0
 
 [sub_resource type="ShaderMaterial" id="m_steel"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_steel")
+shader_parameter/detail_band_px = Vector2(530, 910)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3373, 0.3105, 0.1086)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.27, 0.29, 0.26, 1)
 shader_parameter/roughness_value = 0.88
 shader_parameter/specular_strength = 0.22
@@ -154,6 +229,12 @@ shader_parameter/rust_height_m = 3.0
 
 [sub_resource type="ShaderMaterial" id="m_rail"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_steel")
+shader_parameter/detail_band_px = Vector2(530, 910)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3373, 0.3105, 0.1086)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.16, 0.15, 0.14, 1)
 shader_parameter/roughness_value = 0.9
 shader_parameter/specular_strength = 0.18
@@ -164,6 +245,12 @@ shader_parameter/rust_height_m = 1.0
 
 [sub_resource type="ShaderMaterial" id="m_alcove"]
 shader = ExtResource("21_b08")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.48, 0.46, 0.37, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.08
