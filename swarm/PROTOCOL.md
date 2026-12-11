@@ -58,6 +58,8 @@ Adding a tool or skill is a `lane:core` task, so all workers pick it up together
 - Proof for an art task is a turntable render or a capture of the asset in the game, not a screenshot of Blender.
 - An art task that has a gameplay counterpart (e.g. an enemy model for an existing enemy) only delivers the asset; wiring it in is a separate task in the gameplay lane, depending on the art task.
 
+**Smaller models' limits (2026-12-11).** A model in `swarm/agents.json` may carry `deny_lanes`, `deny_labels` and `max_estimate_min`; the runner never gives such a model a task in those lanes, with those labels, or with a larger `Estimate:`, even when it is `tier:execution`. Haiku: no art/feel/levels lanes, no taste, balance, council, research, hero-art, high-priority, resumed or re-scoped work, nothing estimated over 45 min. Mark a task `tier:execution` only when a weaker model could finish it from the text alone: exact files, exact values, a test that decides done.
+
 ### Task tiers
 Models change, so tiers belong to the **model**, not the worker: `swarm/agents.json` → `models` lists each model's tiers, and each worker's current model is one word there (or `--model` for a session). Current assignment: see `_assignment` in that file. Work is split by how much judgment it needs:
 | `tier:execution`: any worker | judgment (no tier label): workers whose model has the `judgment` tier |

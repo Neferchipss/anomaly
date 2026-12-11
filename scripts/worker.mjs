@@ -170,6 +170,14 @@ async function chooseTask() {
     if (need.some((t) => !tools.has(t))) return false;
     // small-work workers (max_size "small", e.g. the Haiku tier) claim ONLY size:small tasks (speed-up 2026-12-11)
     if (MAX_SIZE === 'small' && !labelsOf(i).includes('size:small')) return false;
+    // smaller models (agents.json -> models.<m>.deny_lanes / deny_labels / max_estimate_min) never claim taste work,
+    // visual lanes, hero art, re-scoped or high-stakes tasks, or anything estimated past their limit, however the task
+    // is tiered (NEFER 2026-12-11: Haiku may take medium tasks, but only what it can do well)
+    const M = roster.models?.[CONFIGURED] || {};
+    if ((M.deny_lanes || []).some((l) => labelsOf(i).includes(`lane:${l}`))) return false;
+    if ((M.deny_labels || []).some((l) => labelsOf(i).includes(l))) return false;
+    const estMin = Number(((i.body || '').match(/Estimate:\s*~?(\d+)\s*min/i) || [])[1]);
+    if (M.max_estimate_min && estMin > M.max_estimate_min) return false;
     if (!myTiers.includes(tierOf(i))) return false;
     if (labelsOf(i).includes('type:council') && !councilAllowed(i, open)) return false;
     // ballots go to voter workers only (agents.json → council, NEFER 2026-12-07); voters take nothing else
