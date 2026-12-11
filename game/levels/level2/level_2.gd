@@ -31,6 +31,9 @@ const STRIP: Dictionary = {
 
 const START_TOOLS: Array[StringName] = []
 
+## The Ledger reads this when a prop under this node reports Salvage.
+var level_id: StringName = &"level_2"
+
 @export var ambience_path: NodePath = NodePath("TraversalAmbience")
 ## The one wreck kept (the Derrick's). The ambience groans come from it.
 @export var wreck_path: NodePath = NodePath("A2HangingDerrick/Geometry/WreckLandmark")
