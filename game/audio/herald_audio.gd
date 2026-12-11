@@ -4,10 +4,21 @@ extends Node
 ## to death, an electric snap per cable attach, a slack fizz per cable removed (a Rage Burst snap
 ## reuses the attach snap pitched down), a rising feedback howl lasting the blast tell, the horn
 ## blast and a blown-speaker shriek when the crown breaks. A child of `herald.tscn`: it only listens
-## to the Herald's signals and never changes it. Sounds come from `herald_sfx_synth.gd` (cached).
+## to the Herald's signals and never changes it. Sounds are baked WAVs
+## (written by `audio/sfx/herald/bake.gd`), preloaded: nothing is synthesized in game.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/sfx/herald/herald_sfx_synth.gd")
+## Cue -> baked WAV: the one place to point at other files (the ElevenLabs pass, #732, swaps them here).
+const STREAMS: Dictionary = {
+	&"presence": preload("res://audio/sfx/herald/presence.wav"),
+	&"attach": preload("res://audio/sfx/herald/attach.wav"),
+	&"removed": preload("res://audio/sfx/herald/removed.wav"),
+	&"tell": preload("res://audio/sfx/herald/tell.wav"),
+	&"blast": preload("res://audio/sfx/herald/blast.wav"),
+	&"crown": preload("res://audio/sfx/herald/crown.wav"),
+}
+## A WAV stores no loop settings: these cues repeat seamlessly and are set to loop in code.
+const LOOPS: Array[StringName] = [&"presence"]
 
 const BODY_LOCAL := Vector3(0.0, 2.0, 0.0)
 const HORN_LOCAL := Vector3(0.0, 3.4, 0.0)
@@ -77,7 +88,7 @@ func _on_crown_broken() -> void:
 
 
 func _on_blast_tell_started(duration_s: float) -> void:
-	var length: float = SynthScript.get_stream(&"tell").get_length()
+	var length: float = _stream_for(&"tell").get_length()
 	_start(&"tell", length / maxf(duration_s, 0.05))
 
 
@@ -107,10 +118,20 @@ func _stop_all() -> void:
 			player.stop()
 
 
+## The baked stream for `cue`, with its loop mode set (shared, so set once).
+static func _stream_for(cue: StringName) -> AudioStreamWAV:
+	var wav: AudioStreamWAV = STREAMS[cue]
+	if cue in LOOPS and wav.loop_mode != AudioStreamWAV.LOOP_FORWARD:
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = wav.data.size() / 2
+	return wav
+
+
 func _make(cue: StringName, local_pos: Vector3, volume_db: float, polyphony: int = 1) -> void:
 	var player := AudioStreamPlayer3D.new()
 	player.name = String(cue).capitalize()
-	player.stream = SynthScript.get_stream(cue)
+	player.stream = _stream_for(cue)
 	player.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	player.volume_db = volume_db
 	player.max_db = volume_db # up close, 3D gain would push past the cue's own level
