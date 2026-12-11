@@ -118,9 +118,6 @@ const KNOWN_LOSSLESS: Array[String] = [
 	"res://art/env/kit_base08/textures/b08_trim_normal.png",
 	"res://art/props/remnants/remnant_glow_mask.png",
 	"res://art/props/remnants/remnant_palette.png",
-	"res://art/weapons/multi_f_multi_f_albedo.png",
-	"res://art/weapons/multi_f_multi_f_normal.png",
-	"res://art/weapons/multi_f_multi_f_orm.png",
 ]
 
 ## Textures over 1024 px under art/enemies/ (boss excluded).
