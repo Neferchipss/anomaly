@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="pickup"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_09.tscn" id="sg_sign_09"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_10.tscn" id="sg_sign_10"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_brute_oven.tscn" id="sg_tableau_brute_oven"]
 
 [sub_resource type="StandardMaterial3D" id="m_canvas"]
 albedo_color = Color(0.62, 0.55, 0.42, 1)
@@ -2261,3 +2264,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -420)
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign09" parent="LevelSigns" instance=ExtResource("sg_sign_09")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -12.0, 0.0, -34.0)
+
+[node name="Sign10" parent="LevelSigns" instance=ExtResource("sg_sign_10")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -6.5, 5.0, -130.0)
+
+[node name="TableauBruteOven" parent="LevelSigns" instance=ExtResource("sg_tableau_brute_oven")]
+transform = Transform3D(0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, 0.939693, 5.5, 5.0, -100.0)

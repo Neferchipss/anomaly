@@ -3,6 +3,9 @@
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="kit"]
 [ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="breadcrumb"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_01.tscn" id="sg_sign_01"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_02.tscn" id="sg_sign_02"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_dinner_table.tscn" id="sg_tableau_dinner_table"]
 
 [sub_resource type="ShaderMaterial" id="mat_sand"]
 shader = ExtResource("comic")
@@ -2041,3 +2044,14 @@ light_color = Color(1, 0.45, 0.16, 1)
 light_energy = 0.4
 omni_range = 5.0
 shadow_enabled = false
+
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign01" parent="LevelSigns" instance=ExtResource("sg_sign_01")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -2.8, 0.0, -16.0)
+
+[node name="Sign02" parent="LevelSigns" instance=ExtResource("sg_sign_02")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 11.0, 0.0, -86.0)
+
+[node name="TableauDinnerTable" parent="LevelSigns" instance=ExtResource("sg_tableau_dinner_table")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 11.5, 0.0, -62.0)

@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="3_toolpickup"]
 [ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="21_prop"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_05.tscn" id="sg_sign_05"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_06.tscn" id="sg_sign_06"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_sign_barricade.tscn" id="sg_tableau_sign_barricade"]
 
 [sub_resource type="ShaderMaterial" id="m_rust"]
 shader = ExtResource("20_surface")
@@ -942,3 +945,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -130)
 [node name="Hook2" parent="GrapplePoints" instance=ExtResource("1_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -148)
 
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign05" parent="LevelSigns" instance=ExtResource("sg_sign_05")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 11.0, 0.0, -25.0)
+
+[node name="Sign06" parent="LevelSigns" instance=ExtResource("sg_sign_06")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -11.0, 0.0, -96.0)
+
+[node name="TableauSignBarricade" parent="LevelSigns" instance=ExtResource("sg_tableau_sign_barricade")]
+transform = Transform3D(0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, 0.939693, 9.0, 0.0, -60.0)

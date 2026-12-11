@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://levels/level3/l3_cracked_barricade.gd" id="barricade"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_11.tscn" id="sg_sign_11"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_12.tscn" id="sg_sign_12"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_posed_jackal_shell.tscn" id="sg_tableau_posed_jackal_shell"]
 
 [sub_resource type="StandardMaterial3D" id="m_chalk"]
 albedo_color = Color(0.85, 0.8, 0.7, 1)
@@ -1762,3 +1765,14 @@ omni_range = 14
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign11" parent="LevelSigns" instance=ExtResource("sg_sign_11")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 9.0, 0.0, -50.0)
+
+[node name="Sign12" parent="LevelSigns" instance=ExtResource("sg_sign_12")]
+transform = Transform3D(0.939693, 0, -0.342020, 0, 1, 0, 0.342020, 0, 0.939693, -7.3, 6.5, -125.0)
+
+[node name="TableauPosedJackalShell" parent="LevelSigns" instance=ExtResource("sg_tableau_posed_jackal_shell")]
+transform = Transform3D(0.866025, 0, 0.500000, 0, 1, 0, -0.500000, 0, 0.866025, 9.0, 0.0, -85.0)

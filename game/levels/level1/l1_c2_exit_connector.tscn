@@ -3,6 +3,7 @@
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="kit"]
 [ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="breadcrumb"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_04.tscn" id="sg_sign_04"]
 
 [sub_resource type="ShaderMaterial" id="mat_sand"]
 shader = ExtResource("comic")
@@ -305,3 +306,8 @@ light_energy = 0.5
 spot_range = 5.0
 spot_angle = 38.0
 shadow_enabled = false
+
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign04" parent="LevelSigns" instance=ExtResource("sg_sign_04")]
+transform = Transform3D(0.500000, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.500000, -3.0, 0.0, -8.0)

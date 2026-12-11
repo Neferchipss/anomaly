@@ -5,6 +5,7 @@
 
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
 [ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="breadcrumb"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_03.tscn" id="sg_sign_03"]
 
 [sub_resource type="ShaderMaterial" id="mat_concrete_floor"]
 shader = ExtResource("comic")
@@ -1730,3 +1731,8 @@ light_color = Color(1, 0.45, 0.16, 1)
 light_energy = 0.4
 omni_range = 5.0
 shadow_enabled = false
+
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign03" parent="LevelSigns" instance=ExtResource("sg_sign_03")]
+transform = Transform3D(0.573576, 0, -0.819152, 0, 1, 0, 0.819152, 0, 0.573576, -10.8, 0.0, -90.0)
