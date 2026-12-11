@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/level_3.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="Resource" path="res://audio/music/arena_l3/arena_l3.tres" id="14_trackset"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+[ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="97_wreck"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4.6, 3.6, 1.5)
@@ -130,3 +131,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
 [node name="DeathScreen" parent="." instance=ExtResource("11_death")]
 
 [node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
+
+[node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -900)
+scale_factor = 0.50
+view_distance_m = 900.0
