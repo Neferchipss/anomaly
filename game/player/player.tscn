@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://player/skills/domino.gd" id="17_domino"]
 [ext_resource type="Script" path="res://player/skills/return_charge.gd" id="18_retcharge"]
 [ext_resource type="Script" path="res://player/skills/comet.gd" id="18_comet"]
+[ext_resource type="Script" path="res://vfx/rage/rage_burst_spawner.gd" id="19_burstfx"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -89,6 +90,9 @@ script = ExtResource("11_dash")
 
 [node name="RageBurst" type="Node" parent="Abilities"]
 script = ExtResource("12_burst")
+
+[node name="RageBurstVfx" type="Node" parent="Abilities"]
+script = ExtResource("19_burstfx")
 
 [node name="Grapple" type="Node" parent="Abilities"]
 script = ExtResource("10_grapple")

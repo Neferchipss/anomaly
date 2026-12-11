@@ -22,7 +22,7 @@ Used by: #1150 (the Rage Burst is an inked comic shockwave, not a flat red ring)
 - Dust skirt: scalloped sand puffs (pale `#f2d59a` and `#d3aa6a`) trailing the ring, ink-edged, thinning as the ring reaches the edge.
 - Cracks: shape 1 of the same shader; 12 jagged zig-zag lines with a red core and ink body, growing in the first 0.2 s, lingering, then eroding with the 45-degree halftone dissolve.
 - Word: a `Label3D` "BOOM" in Rage red with an ink outline, 0.3 s, one pop (big on frame 0, settles in 0.08 s). Rage red is allowed because this is Rage; never amber `#ffb21f` or cyan `#36f0ff`, which stay reserved for weakpoints and parries.
-- Spawned by `RageOverlay` (`game/vfx/rage/rage_overlay.gd`) on `Events.rage_burst`, so every level has it with no extra mount. Scene `game/vfx/rage/rage_burst_vfx.tscn`; at most 3 live, the oldest is dropped.
+- Spawned by `RageBurstSpawner` (`game/vfx/rage/rage_burst_spawner.gd`, mounted under `Abilities` in `player.tscn`) on `Events.rage_burst`, so every level with a player has it. Scene `game/vfx/rage/rage_burst_vfx.tscn`; at most 3 live, the oldest is dropped.
 
 ## Checklist (a PR passes when all are true)
 - [ ] Sized by the `radius` in the signal (8 m base, 10 m Aftershock), at the signal's position.

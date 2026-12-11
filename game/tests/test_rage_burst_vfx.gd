@@ -1,9 +1,9 @@
 extends RefCounted
 ## Headless tests for #1150: `Events.rage_burst(pos, radius)` spawns the comic shockwave (via the
-## RageOverlay every level mounts) at `pos`, sized to the radius; it frees itself; at most 3 live;
+## RageBurstSpawner that player.tscn mounts) at `pos`, sized to the radius; it frees itself; at most 3 live;
 ## `reduce_flashing` drops the word and keeps the ring.
 
-const OVERLAY_SCENE := preload("res://vfx/rage/rage_overlay.tscn")
+const PLAYER_SCENE_PATH := "res://player/player.tscn"
 const SettingsScript := preload("res://ui/options/settings.gd")
 
 var _failed: Array[String] = []
@@ -26,7 +26,7 @@ func _live() -> Array[Node]:
 
 
 func _setup() -> Node:
-	var overlay: Node = OVERLAY_SCENE.instantiate()
+	var overlay: Node = RageBurstSpawner.new()
 	_tree().root.add_child(overlay)
 	await _tree().process_frame
 	SettingsScript.shared().set_value(&"reduce_flashing", false)
@@ -105,3 +105,16 @@ func test_reduce_flashing_drops_the_word_and_keeps_the_ring() -> void:
 			if n.get_node_or_null(^"Ring") == null:
 				fail("reduce_flashing must keep the ring")
 	_teardown(overlay)
+
+
+func test_player_scene_mounts_the_spawner() -> void:
+	var state := (load(PLAYER_SCENE_PATH) as PackedScene).get_state()
+	var found := false
+	for i: int in state.get_node_count():
+		for p: int in state.get_node_property_count(i):
+			if state.get_node_property_name(i, p) == &"script":
+				var sc := state.get_node_property_value(i, p) as Script
+				if sc != null and sc.resource_path == "res://vfx/rage/rage_burst_spawner.gd":
+					found = true
+	if not found:
+		fail("player.tscn must mount RageBurstSpawner, or the Burst has no shockwave in the game")
