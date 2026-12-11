@@ -25,7 +25,8 @@ const PROTECTED = [
 ];
 
 const globRe = (g) => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/?/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
-const matches = (path, globs) => globs.some((g) => globRe(g).test(path));
+// a Touches entry ending in '/' means everything under that folder (2026-12-11: 'game/art/' rejected game/art/env/...)
+const matches = (path, globs) => globs.some((g) => globRe(g.endsWith('/') ? `${g}**` : g).test(path));
 const section = (body, name) => {
   const m = new RegExp(`###\\s*${name}[ \\t]*\\n([\\s\\S]*?)(?=\\n###|$)`, 'i').exec((body || '').replace(/\r\n/g, '\n'));
   return m ? m[1].replace(/<!--[\s\S]*?-->/g, '').trim() : '';
