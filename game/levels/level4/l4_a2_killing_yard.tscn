@@ -720,19 +720,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7.5, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 7, -15)
 
 [node name="Grapple_NorthBunker" parent="GrapplePoints" instance=ExtResource("6_grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 6.5, -20)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 6.5, -18.5)
 
 [node name="Grapple_SWTerrace" parent="GrapplePoints" instance=ExtResource("6_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 3.8, 16)
 
 [node name="Grapple_SETerrace" parent="GrapplePoints" instance=ExtResource("6_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3.8, 16)
-
-[node name="Grapple_BunkerGap" parent="GrapplePoints" instance=ExtResource("6_grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7.5, -18)
-
-[node name="Grapple_TerraceGap" parent="GrapplePoints" instance=ExtResource("6_grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 18)
 
 [node name="PickupSpots" type="Node3D" parent="."]
 

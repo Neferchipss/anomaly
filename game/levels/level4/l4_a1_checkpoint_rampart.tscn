@@ -195,7 +195,7 @@ light_energy = 2.6
 omni_range = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 17.6)
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -208,9 +208,9 @@ size = Vector3(34, 1, 28)
 material = SubResource("m_floor")
 
 [node name="AlcoveFloor" type="CSGBox3D" parent="Geometry/Floors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 16.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 16.65)
 use_collision = true
-size = Vector3(6, 1, 7)
+size = Vector3(6, 4.5, 7.3)
 material = SubResource("m_alcove")
 
 [node name="ExitStubFloor" type="CSGBox3D" parent="Geometry/Floors"]
@@ -252,9 +252,9 @@ size = Vector3(14.4, 18.6, 1.2)
 material = SubResource("m_wallLo")
 
 [node name="SouthWall_Header" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.6, 13.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.35, 13.6)
 use_collision = true
-size = Vector3(5, 14, 1.2)
+size = Vector3(5, 10.5, 1.2)
 material = SubResource("m_wallLo")
 
 [node name="NorthWall_W" type="CSGBox3D" parent="Geometry/Walls"]
@@ -312,37 +312,37 @@ size = Vector3(32, 0.8, 3)
 material = SubResource("m_lip")
 
 [node name="AlcoveWall_W" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 2.1, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 5.6, 17)
 use_collision = true
 size = Vector3(0.4, 4.2, 6.4)
 material = SubResource("m_alcove")
 
 [node name="AlcoveWall_E" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 2.1, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.6, 17)
 use_collision = true
 size = Vector3(0.4, 4.2, 6.4)
 material = SubResource("m_alcove")
 
 [node name="AlcoveBack" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 20.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, 20.2)
 use_collision = true
 size = Vector3(5.8, 4.2, 0.4)
 material = SubResource("m_alcove")
 
 [node name="AlcoveCeiling" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.9, 17)
 use_collision = true
 size = Vector3(5.8, 0.4, 6.4)
 material = SubResource("m_alcove")
 
 [node name="EntryJamb_W" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 1.8, 13.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 5.3, 13.2)
 use_collision = true
 size = Vector3(0.7, 3.6, 0.7)
 material = SubResource("m_alcove")
 
 [node name="EntryJamb_E" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 1.8, 13.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 5.3, 13.2)
 use_collision = true
 size = Vector3(0.7, 3.6, 0.7)
 material = SubResource("m_alcove")
@@ -601,10 +601,10 @@ mesh = SubResource("wreck_leg_mesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 6.4, 1.2)
 
 [node name="Grapple_RoofE_North" parent="GrapplePoints" instance=ExtResource("6_grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 6.1, -6.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 6.1, -5.4)
 
 [node name="Grapple_RoofW_North" parent="GrapplePoints" instance=ExtResource("6_grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 6.1, -6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 6.1, -5.5)
 
 [node name="PickupSpots" type="Node3D" parent="."]
 
@@ -646,7 +646,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 15.4)
 [node name="Doors" type="Node3D" parent="Arena"]
 
 [node name="EntranceDoor" parent="Arena/Doors" instance=ExtResource("3_door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 13.2)
 
 [node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("4_shutter")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13.6)
@@ -837,3 +837,127 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.2, 6, 6.3)
 script = ExtResource("prop_script")
 kind = "floodlight"
 size = Vector3(1, 2.4, 1)
+
+[node name="SmallPieces" type="Node3D" parent="."]
+
+[node name="b08_duct_1p125x0p25x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1p125x0p25x0p125"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.896, 1.55, -0.4), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.896, 1.55, 6), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.896, 1.55, 0.4)])
+
+[node name="b08_duct_1p125x0p375x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1p125x0p375x0p25"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.896, 1.05, -6)])
+
+[node name="b08_duct_1x0p25x0p375" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1x0p25x0p375"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.836, 0.1, 6)])
+
+[node name="b08_duct_1x0p625x0p5" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1x0p625x0p5"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.816, 0, -6)])
+
+[node name="b08_greeble_0p125x0p125x0p125_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p125x0p125_b"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.986, 1.35, 5.5)])
+
+[node name="b08_greeble_0p125x0p125x0p125_c" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p125x0p125_c"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.996, 1.3, 6)])
+
+[node name="b08_greeble_0p125x0p25x0p125_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p125_a"
+instances = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.926, 1.5, 0.45), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.926, 1.5, 5.15), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.926, 1.5, -0.45)])
+
+[node name="b08_greeble_0p125x0p25x0p125_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p125_b"
+instances = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.896, 0.8, 5.1)])
+
+[node name="b08_greeble_0p125x0p25x0p25_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p25_a"
+instances = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.896, 1, -6.95)])
+
+[node name="b08_greeble_0p125x0p25x0p25_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p25_b"
+instances = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.881, 1, -5.05)])
+
+[node name="b08_greeble_0p125x0p375x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p375x0p25"
+instances = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.996, 0.95, -6.95)])
+
+[node name="b08_greeble_0p25x0p125x0p25_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p125x0p25_a"
+instances = Array[Transform3D]([Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -7.996, 0.8, 6.2)])
+
+[node name="b08_greeble_0p25x0p125x0p25_c" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p125x0p25_c"
+instances = Array[Transform3D]([Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 7.996, 1.2, -5.7)])
+
+[node name="b08_greeble_0p25x0p125x0p25_e" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p125x0p25_e"
+instances = Array[Transform3D]([Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 7.996, 1.2, -6.3)])
+
+[node name="b08_greeble_0p25x0p25x0p375" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p25x0p375"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.896, 1.45, -1.3), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.896, 1.45, 6.9), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.896, 1.45, 1.3)])
+
+[node name="b08_greeble_0p375x0p375x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p375x0p375x0p25"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.856, 0.35, -6.95)])
+
+[node name="b08_pylon_post" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_pylon_post"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 7.1, 6.8), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 7.1, 6.8)])
+lite = true
+
+[node name="b08_trim_plate_0p125x0p875x0p125_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_0p125x0p875x0p125_a"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.996, 0.35, -1.3), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.996, 0.35, 6.9), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.996, 0.35, 1.3)])
+
+[node name="b08_trim_plate_0p125x0p875x0p125_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_0p125x0p875x0p125_b"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.996, 0.5, 6.8)])
+
+[node name="b08_trim_plate_0p5x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_0p5x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -7.996, 1.75, 5.45), Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -7.996, 1.75, 6.55)])
+
+[node name="b08_trim_plate_1p375x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_1p375x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.996, 4.7, -6), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.996, 4.7, 6)])
+
+[node name="b08_trim_plate_1p5x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_1p5x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.926, 1.65, -6)])
+
+[node name="b08_trim_strip_0p875x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_strip_0p875x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.996, 2.3, -6)])
+
+[node name="b08_window_frame_square" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_window_frame_square"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.956, 2.9, -6), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.956, 2.9, 6)])
+lite = true

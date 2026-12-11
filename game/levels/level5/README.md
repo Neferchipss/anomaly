@@ -14,6 +14,8 @@ The fun layer (D-006 proposal C) is one scene, `L5Ledger`, instanced by `level_5
 
 Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside the Foundry; 5 Remnants (2 in the Intake, 2 on the Catwalk, 1 in the Tool pocket; none in the arena); 2 Secrets. The Tool pocket is a self-built box in the landing's west corner, off the centre line the ramps use; nothing on the route needs it. A fall off the Catwalk is killed and respawned by the player's fall death (#610). Level 5 starts with every tool, so the `any` pocket opens to whichever you use first; the test sets an empty kit to prove both devices are inert until their tool is owned.
 
+**Toys (#1125, unmarked, no reward; `Toys` node, `level1/toy_prop.gd`):** `IntakeSign` (`sign_08`, Piston shaft east rim at z -150), `PistonShell` (dormant jackal shell, Overlook east side at z -195) and `LandingSign` (`sign_09`, Catwalk landing west rim at z -372). Each falls flat when shot and creaks back up in under 3 s; all at least 20 m from every `SpawnChute`. Test `test_level_toys.gd`.
+
 `l5_ledger_layer.gd`: each Foundry `CoverCrate_*` replaces a CSG cover box (the Foundry test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l5_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once. Proof-only overlays are in `proof/task_665_*`.
 
 ## The assembled level (`level_5.tscn`, `level_5.gd`, #603)
@@ -81,14 +83,14 @@ Greybox walks from D-003 Proposal C (task #446). Both pieces face `-Z`, expose `
 
 - **Pistons:** 12 `Piston` nodes (group `piston`) of head + shaft + collar, cycling with a slow-rise / hard-slam stroke (`PISTON_PERIOD_S = 3.4`, stroke 5 m, staggered phases; `set_time(t)` gives a deterministic pose). Visual only, no collision; the head bottom never gets closer than `8.5 m` to the floor beneath it (tested over a full cycle).
 - **Siphon cables:** 8 black cables (`Cable_L1..L4_*`, group `siphon_cable`) run along the roof from the breach and drop into the `FurnaceManifold`.
-- **Fuse banks (D-006 stub):** 8 `FuseBank*` boxes (group `fuse_bank`, meta `d006_stub`, `smashable`) against the walls beside the descent, clear of the path. They do nothing yet; the D-006 task makes them smashable.
+- **Fuse banks (salvage props):** 8 `FuseBank*` boxes (group `fuse_bank`, meta `salvage_prop`, `smashable`) against the walls beside the descent, clear of the path. They are smashable salvage props.
 - **Story beat:** `StoryBeat_WhatTheWreckWasHarvesting` (`Marker3D`, meta `story_beat = "[STORY BEAT: what the wreck was harvesting]"`) where the cables converge. NEFER writes the story.
 
 ## C5B — The Spine Catwalk (`l5_c5b_spine_catwalk.tscn`, `l5_c5b_spine_catwalk.gd`)
 
 ~223 m, ~21.2 s. Foundry exit landing → 8 m girder ramp up to `+6 m` → terminal landing → ramp up to `+14 m` → top deck → `BossHallEntryFrame` (placeholder, warm-white). 1.9 m collidable rails keep a walker on the bridge; the whole chamber is enclosed (walls, ceiling, catch floor at `-34 m`) and the glowing core sits under the bridge.
 
-- **Terminal (D-005 stub):** `SkillTerminal` (group `skill_terminal`, meta `d005_stub`) on the landing, west side.
+- **Terminal (skill terminal):** `SkillTerminal` (group `skill_terminal`, meta `skill_terminal`) on the landing, west side.
 - **Cache:** `SupplyCache` (group `supply_cache`) on the landing, east side: `health_large`, `ammo_rifle_pickup`, `ammo_volley_pickup`, `satchel_pickup`.
 - **The wreck wakes:** `WakeTrigger` (`Area3D`) near the top of the second ramp. On the player entering, `wake()` runs once: the four rib arches ahead (group `shudder_rib`) shudder and the script emits `wreck_woke`. **No music contract exists yet**, so nothing drops the music; the audio lane should connect to `wreck_woke`.
 - **Story beat:** `StoryBeat_TheWreckWakesUp` (`Marker3D`, meta `story_beat = "[STORY BEAT: The Wreck Wakes Up]"`).
