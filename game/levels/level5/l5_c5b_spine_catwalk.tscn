@@ -1,6 +1,7 @@
 [gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_c5b_spine_catwalk.gd" id="script"]
+[ext_resource type="PackedScene" path="res://levels/props/skill_terminal.tscn" id="90_skillterm"]
 [ext_resource type="Script" path="res://art/env/level5/l5_dress_catwalk.gd" id="dress"]
 [ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="p_HealthLarge"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="p_AmmoRifle"]
@@ -463,7 +464,7 @@ light_color = Color(0.86, 0.88, 0.95, 1)
 light_energy = 2.6
 omni_range = 60
 
-[node name="SkillTerminal" type="Node3D" parent="." groups=["skill_terminal"]]
+[node name="SkillTerminal" parent="." instance=ExtResource("90_skillterm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 6, -106)
 metadata/d005_stub = true
 metadata/terminal = "last_skill_terminal"
