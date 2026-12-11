@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l2_breadcrumb"]
 [ext_resource type="Script" path="res://levels/level2/arena_hook_unlock.gd" id="unlock"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://levels/level2/l2_a2_wave_2.tres" id="w2"]
 [ext_resource type="Resource" path="res://levels/level2/l2_a2_wave_3.tres" id="w3"]
 [ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="health"]
+[ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="health_large"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="ammo"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
@@ -981,6 +982,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0, -14.5)
 
 [node name="HealthSmall_Landing" parent="PickupSpots" instance=ExtResource("health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 6, -4.2)
+
+[node name="HealthLarge_LandingFar" parent="PickupSpots" instance=ExtResource("health_large")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 6, -7)
 
 [node name="AmmoRifle_BermNW" parent="PickupSpots" instance=ExtResource("ammo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.4, -10.5)
