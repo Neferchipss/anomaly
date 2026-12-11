@@ -92,21 +92,21 @@ func test_crosshair_brackets_follow_the_target_signal() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var hud: CanvasLayer = HUD_SCENE.instantiate() as CanvasLayer
 	tree.root.add_child(hud)
-	var cross: Control = hud.get_node(^"Root/Crosshair") as Control
+	var cross: Crosshair = hud.get_node(^"Root/Crosshair") as Crosshair
 	cross.set_process(false)
 	var point := Node3D.new()
 	tree.root.add_child(point)
 	_check(is_zero_approx(cross.bracket_alpha()), "brackets visible with no target")
 
 	Events.grapple_target_changed.emit(point)
-	cross.advance(0.06)
+	cross.advance_brackets(0.06)
 	_check(is_equal_approx(cross.bracket_alpha(), 1.0), "brackets not fully in after 0.06 s")
 	_check(is_equal_approx(cross.bracket_half_px(), 14.0), "brackets did not snap to 14 px")
 
 	Events.grapple_target_changed.emit(null)
-	cross.advance(0.05)
+	cross.advance_brackets(0.05)
 	_check(cross.bracket_alpha() > 0.0, "brackets cut instead of fading")
-	cross.advance(0.05)
+	cross.advance_brackets(0.05)
 	_check(is_zero_approx(cross.bracket_alpha()), "brackets still visible 0.1 s after the loss")
 
 	point.free()

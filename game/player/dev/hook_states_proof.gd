@@ -3,7 +3,7 @@ extends Node3D
 ## `-- ` no args needed; used by `tools/shots/task-725.json`.
 
 const POINT_SCENE := preload("res://levels/props/grapple_point.tscn")
-const CrosshairScript := preload("res://ui/hud/crosshair.gd")
+const CROSSHAIR_SCENE := preload("res://ui/crosshair/crosshair.tscn")
 const LOOKS: Array = [
 	[&"out_of_range", "OUT OF RANGE / BLOCKED"],
 	[&"in_range", "IN RANGE"],
@@ -39,18 +39,35 @@ func _ready() -> void:
 	add_child(layer)
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	for i: int in 2:
-		var cross: Control = CrosshairScript.new()
-		cross.position = Vector2(size.x * (0.35 + 0.3 * i), size.y * 0.78)
-		cross.scale = Vector2.ONE * 4.0
-		layer.add_child(cross)
+		# the live crosshair is a full-screen layer, so each one renders in its own
+		# sub-viewport and a 80 px window around the dot is shown at 3x
+		var sub := SubViewport.new()
+		sub.size = Vector2i(1280, 720)
+		sub.transparent_bg = true
+		sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(sub)
+		var cross: Crosshair = CROSSHAIR_SCENE.instantiate() as Crosshair
+		sub.add_child(cross)
 		if i == 1:
 			var held := Node3D.new()
 			add_child(held)
 			cross.set_grapple_target(held)
+			cross.advance_brackets(0.2)
+			cross.get_node(^"Root/Reticle").queue_redraw()
+		var atlas := AtlasTexture.new()
+		atlas.atlas = sub.get_texture()
+		atlas.region = Rect2(600.0, 320.0, 80.0, 80.0)
+		var view := TextureRect.new()
+		view.texture = atlas
+		view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		view.size = Vector2(240.0, 240.0)
+		view.stretch_mode = TextureRect.STRETCH_SCALE
+		view.position = Vector2(size.x * (0.35 + 0.3 * i) - 120.0, size.y * 0.78 - 120.0)
+		layer.add_child(view)
 		var text := Label.new()
-		text.text = ["CROSSHAIR, NO TARGET (4x)", "CROSSHAIR, TARGET HELD (4x)"][i]
+		text.text = ["CROSSHAIR, NO TARGET (3x)", "CROSSHAIR, TARGET HELD (3x)"][i]
 		text.add_theme_font_size_override(&"font_size", 20)
-		text.position = cross.position + Vector2(-140.0, 75.0)
+		text.position = view.position + Vector2(-20.0, 245.0)
 		layer.add_child(text)
 
 

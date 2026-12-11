@@ -8,7 +8,6 @@ const RageBarScript := preload("res://ui/hud/rage_bar.gd")
 const ScreenEdgeFxScript := preload("res://ui/hud/screen_edge_fx.gd")
 const SatchelCounterScript := preload("res://ui/hud/satchel_counter.gd")
 const GrapplePromptScript := preload("res://ui/hud/grapple_prompt.gd")
-const CrosshairScript := preload("res://ui/hud/crosshair.gd")
 const InputDeviceScript := preload("res://ui/hud/input_device.gd")
 const SkillPointPromptScript := preload("res://ui/skills/skill_point_prompt.gd")
 
@@ -41,7 +40,6 @@ var _status_label: Label
 @onready var _rage_bar: RageBarScript = %RageBar
 @onready var _satchel_counter: SatchelCounterScript = %SatchelCounter
 @onready var _grapple_prompt: GrapplePromptScript = %GrapplePrompt
-@onready var _crosshair: CrosshairScript = %Root.get_node(^"Crosshair")
 @onready var _input_device: InputDeviceScript = %InputDevice
 @onready var _tool_get_card: ToolGetCard = %ToolGetCard
 @onready var _mode_label: Label = %ModeLabel
@@ -199,7 +197,6 @@ func _on_satchels_changed(count: int) -> void:
 
 func _on_grapple_target_changed(point: Node3D) -> void:
 	_grapple_prompt.set_target(point)
-	_crosshair.set_grapple_target(point)
 
 
 func _on_device_changed(gamepad: bool) -> void:
