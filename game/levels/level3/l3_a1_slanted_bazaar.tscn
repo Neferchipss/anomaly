@@ -1166,8 +1166,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.67699, 25.81426)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.39732, -2.52013)
 
 [node name="Arena" type="Node3D" parent="."]
-
-[node name="Arena" type="Node3D" parent="."]
 script = ExtResource("arena")
 arena_id = &"l3_a1_slanted_bazaar"
 waves = Array[Resource]([ExtResource("w1"), ExtResource("w2"), ExtResource("w3")])
