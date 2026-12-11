@@ -673,6 +673,14 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 100.0, 0.5) var rage_drain_per_s: float = 5.0
 @export_range(0.0, 100.0, 1.0) var rage_drain_floor: float = 50.0
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
+## `Events.rage_ending` goes out this many seconds before Rage runs out.
+@export_range(0.0, 10.0, 0.1) var rage_end_warning_s: float = 2.0
+## Rage heartbeat (#1172): seconds between beats; the warning halves it.
+@export_range(0.2, 2.0, 0.01) var rage_audio_beat_interval_s: float = 0.5
+## Level of the Rage heartbeat on the SFX bus (the low-health one sits at 0 dB).
+@export_range(-24.0, 12.0, 0.5) var rage_audio_db: float = 4.0
+## Pitch of the heartbeat during the ending warning.
+@export_range(1.0, 2.0, 0.05) var rage_audio_warning_pitch: float = 1.3
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its rounds/pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
 ## Second Round (D-005): damage of the bonus Rage shot (weakpoints scale by `weakpoint_multiplier`: 100 -> 250).
