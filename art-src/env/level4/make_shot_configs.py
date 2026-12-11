@@ -7,9 +7,9 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 SHOTS = [
-    ("a1-west", [-4, 1.7, 6], [-16, 1.8, -4]),
-    ("a2-west", [188, 1.7, 0], [171, 2, 0]),
-    ("a2-floor", [200, 1.7, 12], [192, 0.3, 2]),
+    ("a1-west", [2, 1.7, 10], [-5, 1.0, -1]),
+    ("a2-west", [186, 7, -8], [171, 2, -9]),
+    ("a2-floor", [214, 7, 6], [199, 0, -4]),
 ]
 
 
