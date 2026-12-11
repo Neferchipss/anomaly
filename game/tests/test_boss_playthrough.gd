@@ -119,6 +119,7 @@ func test_boss_attacks_wait_for_the_shared_attack_tokens() -> void:
 			fail("test setup: no melee token for the fodder")
 		fodder.append(n)
 	var heart: BossController = _make_heart(tree)
+	await _ticks(tree, 2)
 	heart.begin()
 	for _i: int in range(25):
 		heart.advance(0.1)
