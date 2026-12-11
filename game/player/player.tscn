@@ -22,7 +22,7 @@
 [ext_resource type="Script" path="res://player/skills/domino.gd" id="17_domino"]
 [ext_resource type="Script" path="res://player/skills/return_charge.gd" id="18_retcharge"]
 [ext_resource type="Script" path="res://player/skills/comet.gd" id="18_comet"]
-[ext_resource type="Script" path="res://vfx/rage/rage_burst_spawner.gd" id="19_burstfx"]
+[ext_resource type="PackedScene" path="res://audio/rage/rage_audio.tscn" id="19_rageaudio"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -91,9 +91,6 @@ script = ExtResource("11_dash")
 [node name="RageBurst" type="Node" parent="Abilities"]
 script = ExtResource("12_burst")
 
-[node name="RageBurstVfx" type="Node" parent="Abilities"]
-script = ExtResource("19_burstfx")
-
 [node name="Grapple" type="Node" parent="Abilities"]
 script = ExtResource("10_grapple")
 
@@ -104,3 +101,5 @@ script = ExtResource("13_satchel")
 script = ExtResource("8_rage")
 
 [node name="MovementAudio" parent="." instance=ExtResource("16_moveaudio")]
+
+[node name="RageAudio" parent="." instance=ExtResource("19_rageaudio")]

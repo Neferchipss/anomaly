@@ -29,6 +29,10 @@ var _marked: Array[Node] = []
 func _ready() -> void:
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
+	# The shockwave's look (#1150): listens to Events.rage_burst, so every level with a player has it.
+	var look := RageBurstSpawner.new()
+	look.name = "RageBurstVfx"
+	add_child(look)
 
 
 func _physics_process(_delta: float) -> void:
