@@ -53,7 +53,9 @@ func test_primary_focus_navigation_and_subpanels() -> void:
 	var quit_btn: Button = menu.get_node("%QuitButton") as Button
 
 	# Verify full vertical focus neighbor wrap-around for keyboard/gamepad D-pad & stick.
-	var expected_order: Array[Control] = [play_btn, demos_btn, options_btn, quit_btn]
+	var level_btn: Control = menu.get_node("%LevelSelectButton") as Control
+	var upgrades_btn: Control = menu.get_node("%UpgradesButton") as Control
+	var expected_order: Array[Control] = [play_btn, level_btn, upgrades_btn, demos_btn, options_btn, quit_btn]
 	for i: int in range(expected_order.size()):
 		var cur: Control = expected_order[i]
 		var want_next: Control = expected_order[(i + 1) % expected_order.size()]

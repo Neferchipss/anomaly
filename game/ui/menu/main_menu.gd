@@ -72,7 +72,7 @@ const DEMO_CATALOG: Array[Dictionary] = [
 ]
 
 const CAPTION_BY_BUTTON: Dictionary[StringName, String] = {
-	&"PlayButton": "DROP INTO THE PLAYABLE ARENA",
+	&"PlayButton": "PICK UP WHERE YOU LEFT OFF",
 	&"LevelSelectButton": "PICK A LEVEL & SEE YOUR BEST TIMES",
 	&"UpgradesButton": "SPEND SKILL POINTS ON THE SKILL TREE",
 	&"DemosButton": "DEVELOPER TEST ROOMS & MECHANIC DEMOS",
@@ -107,6 +107,14 @@ var _active_subpanel: Subpanel = Subpanel.NONE
 var _demo_entries: Array[Dictionary] = []
 var _demo_buttons: Array[DemoEntryButtonScript] = []
 var _last_launch_path: String = ""
+## What PLAY does now: &"new", &"continue" or &"again", and the level index it starts.
+var _play_mode: StringName = &"new"
+var _play_level_index: int = 0
+var _play_caption: String = "START THE CLIMB"
+## Dev arenas are for developers: debug builds or the `--demos` flag.
+var _demos_enabled: bool = false
+## Tests only: 1 forces the DEMOS entry on, 0 forces it off, -1 uses `demos_visible()`.
+var _force_demos: int = -1
 
 @onready var _global_ledger_label: Label = %GlobalLedgerLabel
 @onready var _menu_root: Control = %MenuRoot
@@ -147,12 +155,16 @@ func _ready() -> void:
 	# The screen's own `_ready` took the autoload; hand it ours.
 	_upgrades_screen.set("skills", skills)
 
+	_demos_enabled = demos_visible() if _force_demos < 0 else _force_demos == 1
+	if not _demos_enabled:
+		_remove_demos_entry()
 	_populate_demos()
 	_populate_levels()
 	_connect_signals()
 	Events.ledger_item_found.connect(_on_ledger_item_found)
 	refresh_ledger()
 	refresh_upgrades_entry()
+	refresh_play_entry()
 	_wire_primary_focus()
 
 	get_viewport().size_changed.connect(_fit_to_viewport)
@@ -168,7 +180,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return  # OptionsMenu handles its own cancel and emits `closed`.
 		if _active_subpanel != Subpanel.NONE:
 			var return_target: Control = _options_button
-			if _active_subpanel == Subpanel.DEMOS:
+			if _active_subpanel == Subpanel.DEMOS and _demos_enabled:
 				return_target = _demos_button
 			elif _active_subpanel == Subpanel.CREDITS:
 				return_target = _credits_button
@@ -198,7 +210,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open_main() -> void:
 	_active_subpanel = Subpanel.NONE
-	_demos_panel.visible = false
+	if _demos_enabled:
+		_demos_panel.visible = false
 	_levels_panel.visible = false
 	if _credits_screen != null:
 		_credits_screen.visible = false
@@ -206,6 +219,8 @@ func open_main() -> void:
 
 
 func open_demos() -> void:
+	if not _demos_enabled:
+		return
 	_active_subpanel = Subpanel.DEMOS
 	_demos_panel.visible = true
 	_levels_panel.visible = false
@@ -221,7 +236,8 @@ func open_demos() -> void:
 
 func open_options() -> void:
 	_active_subpanel = Subpanel.OPTIONS
-	_demos_panel.visible = false
+	if _demos_enabled:
+		_demos_panel.visible = false
 	_levels_panel.visible = false
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(&"OptionsButton", "")
@@ -231,7 +247,8 @@ func open_options() -> void:
 
 func open_levels() -> void:
 	_active_subpanel = Subpanel.LEVELS
-	_demos_panel.visible = false
+	if _demos_enabled:
+		_demos_panel.visible = false
 	_levels_panel.visible = true
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(&"LevelSelectButton", "")
@@ -278,9 +295,50 @@ func get_active_subpanel() -> Subpanel:
 	return _active_subpanel
 
 
+## True in debug builds or with the `--demos` command-line flag.
+static func demos_visible() -> bool:
+	return OS.is_debug_build() or "--demos" in OS.get_cmdline_args() or "--demos" in OS.get_cmdline_user_args()
+
+
+func has_demos_entry() -> bool:
+	return _demos_enabled
+
+
+## Reads the save and sets the PLAY label, caption and target level.
+func refresh_play_entry() -> void:
+	var save: Progress = progress if progress != null else Progress.shared()
+	var first_open: int = -1
+	var any_done: bool = false
+	for i: int in range(Progress.LEVELS.size()):
+		var id: StringName = Progress.LEVELS[i]
+		if save.is_completed(id):
+			any_done = true
+		elif first_open < 0 and save.is_unlocked(id):
+			first_open = i
+	if first_open >= 0 and any_done:
+		_play_mode = &"continue"
+		_play_level_index = first_open
+		_play_button.text = "CONTINUE · LEVEL %d" % (first_open + 1)
+	elif first_open >= 0:
+		_play_mode = &"new"
+		_play_level_index = 0
+		_play_button.text = "NEW GAME"
+	else:
+		_play_mode = &"again"
+		_play_level_index = 0
+		_play_button.text = "PLAY AGAIN"
+	_play_caption = "START THE CLIMB" if _play_mode == &"new" else "PICK UP WHERE YOU LEFT OFF"
+	if _caption_label != null and _play_button.has_focus():
+		_caption_label.text = _play_caption
+
+
 func get_play_scene_path() -> String:
 	if play_scene_override != "" and ResourceLoader.exists(play_scene_override):
 		return play_scene_override
+	if _play_level_index > 0 and _play_level_index < LEVEL_CATALOG.size():
+		var level_path: String = String(LEVEL_CATALOG[_play_level_index]["path"])
+		if ResourceLoader.exists(level_path):
+			return level_path
 	for candidate: String in PLAY_SCENE_CANDIDATES:
 		if ResourceLoader.exists(candidate):
 			return candidate
@@ -320,9 +378,25 @@ func _fit_to_viewport() -> void:
 	_menu_root.size = view / factor
 
 
+## Takes the DEMOS button and panel out of the tree (and so out of the focus chain).
+func _remove_demos_entry() -> void:
+	for node: Node in [_demos_button, _demos_panel]:
+		if node.get_parent() != null:
+			node.get_parent().remove_child(node)
+
+
+func _exit_tree() -> void:
+	if not _demos_enabled:
+		for node: Node in [_demos_button, _demos_panel]:
+			if is_instance_valid(node) and node.get_parent() == null:
+				node.free()
+
+
 func _populate_demos() -> void:
 	_demo_entries.clear()
 	_demo_buttons.clear()
+	if not _demos_enabled:
+		return
 	for child: Node in _demos_list.get_children():
 		child.queue_free()
 
@@ -414,33 +488,35 @@ func _connect_signals() -> void:
 	_upgrades_button.pressed.connect(open_upgrades)
 	_upgrades_screen.connect(&"closed", _on_upgrades_closed)
 	Events.skill_points_changed.connect(_on_skill_points_changed)
-	_demos_button.pressed.connect(_on_demos_pressed)
+	if _demos_enabled:
+		_demos_button.pressed.connect(_on_demos_pressed)
+		_demos_back_button.pressed.connect(_on_demos_back_pressed)
 	_options_button.pressed.connect(_on_options_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_credits_button.pressed.connect(open_credits)
-	_demos_back_button.pressed.connect(_on_demos_back_pressed)
 	_options_menu.closed.connect(_on_options_closed)
 
-	for btn: ComicButtonScript in [_play_button, _level_select_button, _upgrades_button, _demos_button, _options_button, _quit_button, _credits_button]:
+	var primaries: Array[ComicButtonScript] = [_play_button, _level_select_button, _upgrades_button, _options_button, _quit_button, _credits_button]
+	if _demos_enabled:
+		primaries.append(_demos_button)
+	for btn: ComicButtonScript in primaries:
 		btn.focus_entered.connect(_on_primary_focus_entered.bind(StringName(btn.name)))
 
 
 func _wire_primary_focus() -> void:
-	var stack: Array[Control] = [_play_button, _demos_button, _options_button, _quit_button]
+	var stack: Array[Control] = [_play_button, _level_select_button, _upgrades_button]
+	if _demos_enabled:
+		stack.append(_demos_button)
+	stack.append_array([_options_button, _quit_button])
 	for i: int in range(stack.size()):
 		var prev_ctrl: Control = stack[(i - 1 + stack.size()) % stack.size()]
 		var next_ctrl: Control = stack[(i + 1) % stack.size()]
 		stack[i].focus_neighbor_top = stack[i].get_path_to(prev_ctrl)
 		stack[i].focus_neighbor_bottom = stack[i].get_path_to(next_ctrl)
 
-	# Level select shares Play's row: left/right between them, up/down as Play.
+	# Play and Level select also answer left/right (they used to share a row).
 	_play_button.focus_neighbor_right = _play_button.get_path_to(_level_select_button)
 	_level_select_button.focus_neighbor_left = _level_select_button.get_path_to(_play_button)
-	_level_select_button.focus_neighbor_top = _level_select_button.get_path_to(_quit_button)
-	# Upgrades sits under Level select; Play still steps straight to Dev arenas.
-	_level_select_button.focus_neighbor_bottom = _level_select_button.get_path_to(_upgrades_button)
-	_upgrades_button.focus_neighbor_top = _upgrades_button.get_path_to(_level_select_button)
-	_upgrades_button.focus_neighbor_bottom = _upgrades_button.get_path_to(_demos_button)
 
 	# Credits shares Quit's row: left/right between them, up/down as Quit.
 	_quit_button.focus_neighbor_right = _quit_button.get_path_to(_credits_button)
@@ -504,6 +580,9 @@ func _handle_horizontal_key(dir: int) -> void:
 
 
 func _on_primary_focus_entered(button_name: StringName) -> void:
+	if button_name == &"PlayButton" and _caption_label != null:
+		_caption_label.text = _play_caption
+		return
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(button_name, "")
 
