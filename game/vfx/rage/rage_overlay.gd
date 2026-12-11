@@ -13,6 +13,9 @@ enum State {
 }
 
 const _EPSILON: float = 0.0005
+const BURST_VFX_SCENE := preload("res://vfx/rage/rage_burst_vfx.tscn")
+## Most Burst shockwaves alive at once; the oldest is dropped for a new one.
+const MAX_BURST_VFX := 3
 
 var _state: State = State.OFF
 var _rage_value: float = 0.0
@@ -25,6 +28,8 @@ var _burst_amount: float = 0.0
 var _sim_time: float = 0.0
 var _pulse_phase_ready: float = 0.0
 var _pulse_phase_active: float = 0.0
+## Shared by every overlay, so the cap of live shockwaves holds even with two overlays in the tree.
+static var _burst_vfx: Array[Node3D] = []
 
 @onready var _root: Control = %Root
 @onready var _effect_rect: ColorRect = %EffectRect
@@ -125,6 +130,8 @@ func _connect_events() -> void:
 		Events.rage_activated.connect(_on_rage_activated)
 	if not Events.rage_ended.is_connected(_on_rage_ended):
 		Events.rage_ended.connect(_on_rage_ended)
+	if not Events.rage_burst.is_connected(_on_rage_burst):
+		Events.rage_burst.connect(_on_rage_burst)
 
 
 func _disconnect_events() -> void:
@@ -136,6 +143,8 @@ func _disconnect_events() -> void:
 		Events.rage_activated.disconnect(_on_rage_activated)
 	if Events.rage_ended.is_connected(_on_rage_ended):
 		Events.rage_ended.disconnect(_on_rage_ended)
+	if Events.rage_burst.is_connected(_on_rage_burst):
+		Events.rage_burst.disconnect(_on_rage_burst)
 
 
 func _ensure_mouse_ignore() -> void:
@@ -260,3 +269,22 @@ func _on_rage_activated() -> void:
 func _on_rage_ended() -> void:
 	_is_active = false
 	_wake_and_refresh()
+
+
+## The Burst's shockwave (#1150), sized to the real radius (Aftershock's is bigger).
+func _on_rage_burst(at: Vector3, radius: float) -> void:
+	_burst_vfx.assign(_burst_vfx.filter(func(fx: Node3D) -> bool: return is_instance_valid(fx) and not fx.is_queued_for_deletion()))
+	for live: Node3D in _burst_vfx:
+		# a second overlay hearing the same Burst must not draw it twice
+		if live.global_position == at and is_equal_approx(float(live.get(&"radius_m")), maxf(radius, 0.5)) \
+				and is_zero_approx(float(live.get(&"age_s"))):
+			return
+	while _burst_vfx.size() >= MAX_BURST_VFX:
+		var oldest: Node3D = _burst_vfx.pop_front()
+		oldest.queue_free()
+	var parent: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	var fx := BURST_VFX_SCENE.instantiate() as Node3D
+	parent.add_child(fx)
+	fx.global_position = at
+	fx.call(&"play", radius)
+	_burst_vfx.append(fx)
