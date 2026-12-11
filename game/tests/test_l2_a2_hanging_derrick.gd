@@ -73,9 +73,11 @@ func test_layout_doors_grapples_pickups() -> void:
 		if d < 18.0 or d > 24.0:
 			fail("%s -> next jib spacing %.1f m outside 18-24" % [jibs[i].name, d])
 	for a: Node3D in gps:
+		if not bool(a.get("enabled")):
+			continue  # the disabled exit hook is not a hook until the clear; test_arena_hook_rules.gd owns the rule
 		var has_partner := false
 		for b: Node3D in gps:
-			if a == b:
+			if a == b or not bool(b.get("enabled")):
 				continue
 			var dd: float = a.global_position.distance_to(b.global_position)
 			if dd >= 18.0 and dd <= 24.0:
