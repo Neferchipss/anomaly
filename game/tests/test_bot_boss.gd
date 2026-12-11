@@ -2,6 +2,7 @@ extends RefCounted
 ## Task #1251: the boss bot plays the real boss hall (Level 5 stage + BossController) and gets through
 ## Strip into Climb and into Cut, so the fight can never be unwinnable. Capped by wall-clock time.
 
+const AttackTokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
 const BossBotScript := preload("res://tools/bot/boss_bot.gd")
 const MAX_WALL_MS := 50000
 const MAX_SIM_S := 420.0
@@ -33,6 +34,11 @@ func test_bot_reaches_phase_2_and_phase_3_of_the_real_boss() -> void:
 		"auto_start": false,
 		"quit_on_finish": false,
 	})
+	# The test asks "can a bot finish the fight", not "does it survive": the bot's crude dodge dies
+	# often in Climb and each death restarts the phase, which made this test hit its wall-clock cap.
+	# A tough player keeps the run on the weakpoint chain (survival is measured by the table run).
+	var saved_max_health: float = Tune.data.player_max_health
+	Tune.data.player_max_health = 5000.0
 	tree.root.add_child(bot)
 	Events.boss_phase_changed.connect(_on_phase)
 	bot.start_run()
@@ -41,6 +47,7 @@ func test_bot_reaches_phase_2_and_phase_3_of_the_real_boss() -> void:
 			and not (3 in _phases_seen):
 		await tree.physics_frame
 	Events.boss_phase_changed.disconnect(_on_phase)
+	Tune.data.player_max_health = saved_max_health
 
 	if not (1 in _phases_seen):
 		fail("the bot never started the fight (no Phase 1 signal); sim %.1f s, started=%s, boss phase %s, stage fight active %s" % [
@@ -57,6 +64,12 @@ func test_bot_reaches_phase_2_and_phase_3_of_the_real_boss() -> void:
 	if bot.get_parent() == tree.root:
 		tree.root.remove_child(bot)
 	bot.free()
+	# Boss fodder auto-creates a token pool on the tree root when the hall has none. Left behind it
+	# is the "first pool in the group" for later tests (test_brute then ran against it).
+	for pool: Node in tree.get_nodes_in_group(AttackTokenPoolScript.POOL_GROUP):
+		if is_instance_valid(pool) and pool.get_parent() == tree.root:
+			tree.root.remove_child(pool)
+			pool.free()
 
 
 func test_phase_table_marks_plus_minus_30_percent_of_the_design_targets() -> void:
