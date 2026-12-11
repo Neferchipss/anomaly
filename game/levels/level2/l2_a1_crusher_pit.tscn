@@ -202,6 +202,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 18)
 
 [node name="Walls" type="Node3D" parent="Geometry"]
 
+[node name="NE1_RoofScreen" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 3.7, -9.5)
+use_collision = true
+size = Vector3(3, 2.2, 0.4)
+material = SubResource("m_cont_b")
+
 [node name="Containers" type="Node3D" parent="Geometry"]
 
 [node name="Ramps" type="Node3D" parent="Geometry"]

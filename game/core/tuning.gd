@@ -157,6 +157,8 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
 
 @export_group("Rage Overlay")
+## Gamepad Rage is L3 + R3; the second stick click must land within this many seconds of the first.
+@export_range(0.05, 0.5, 0.01) var rage_chord_window_s: float = 0.15
 ## Fallback Rage value considered 100% full when `rage_max` is not present on Tuning.
 @export_range(1.0, 1000.0, 1.0) var rage_overlay_full_value: float = 100.0
 ## Normalized Rage ratio (0..1) where the subtle ready edge pulse begins.

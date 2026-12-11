@@ -80,13 +80,9 @@ func reset() -> void:
 
 
 func _load() -> void:
-	var cfg := ConfigFile.new()
-	# A damaged save is expected input: keep the parser quiet and start over.
-	var printing: bool = Engine.print_error_messages
-	Engine.print_error_messages = false
-	var err: Error = cfg.load(path)
-	Engine.print_error_messages = printing
-	if err != OK:
+	# A damaged save is expected input: start over quietly.
+	var cfg: ConfigFile = SafeSave.read_config(path)
+	if cfg == null:
 		return
 	var shown: Variant = cfg.get_value("tools", "shown", [])
 	if shown is Array or shown is PackedStringArray:
@@ -119,9 +115,7 @@ func _save() -> void:
 	for hint: StringName in hints_shown:
 		hints.append(String(hint))
 	cfg.set_value("hints", "shown", hints)
-	var err: Error = cfg.save(path)
-	if err != OK:
-		push_warning("Progress: could not save %s (error %d)" % [path, err])
+	SafeSave.write_config(cfg, path)
 
 
 func _on_level_completed(level_id: StringName, time_sec: float) -> void:
