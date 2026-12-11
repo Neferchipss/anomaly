@@ -12,6 +12,8 @@ TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "textures")
 BANDS = {
     "wall": ("l4_trim_bunker_concrete", 530, 1010),
     "plate": ("l4_trim_military_steel", 530, 910),
+    "hardware": ("l4_trim_military_steel", 940, 1115),  # latches and hinges, props (#1032)
+    "sack": ("l4_trim_sandbag_canvas", 0, 480),  # four courses of bags (#1032)
 }
 
 
