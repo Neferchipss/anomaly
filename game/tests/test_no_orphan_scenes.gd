@@ -63,6 +63,10 @@ func test_combat_fx_runtime_children_and_guard() -> void:
 	_check(fx != null, "CombatFx autoload is not on the root")
 	if fx == null:
 		return
+	# A targeted run can reach this test before the autoload's first frame. Wait whole frames, not for
+	# `ready`: right after `ready` the root is still setting up children and refuses add_child.
+	while not fx.is_node_ready():
+		await tree.process_frame
 	# (Earlier suites may have a local copy in the tree, which parks the matching child: only check ownership.)
 	_check(fx._owned.size() == fx.EFFECT_SCENES.size(), "CombatFx owns %d effects, expected %d" % [fx._owned.size(), fx.EFFECT_SCENES.size()])
 	# A local copy (proof / dev scene) takes over: the autoload's copy steps aside, then returns.
@@ -93,9 +97,20 @@ func _collect_scenes(dir_path: String, out: Array[String]) -> void:
 			continue
 		_collect_scenes(dir_path.path_join(sub), out)
 	for file: String in dir.get_files():
-		# `*_proof.tscn` / `*_demo.tscn` are proof and dev scenes even when they sit beside the real thing.
-		if file.ends_with(".tscn") and not file.ends_with("_proof.tscn") and not file.ends_with("_demo.tscn"):
+		# `*_proof.tscn` / `*_demo.tscn` (and numbered variants like `option_proof_0.tscn`) are proof and
+		# dev scenes even when they sit beside the real thing.
+		if file.ends_with(".tscn") and not _is_proof_or_demo(file.get_basename()):
 			out.append(dir_path.path_join(file))
+
+
+func _is_proof_or_demo(basename: String) -> bool:
+	for tag: String in ["_proof", "_demo"]:
+		if basename.ends_with(tag):
+			return true
+		var at: int = basename.rfind(tag + "_")
+		if at >= 0 and basename.substr(at + tag.length() + 1).is_valid_int():
+			return true
+	return false
 
 
 ## Text of every non-test, non-dev, non-proof .gd/.tscn/.tres plus project.godot.
