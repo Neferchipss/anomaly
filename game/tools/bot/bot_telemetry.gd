@@ -41,14 +41,17 @@ var _has_mode_announced: bool = false
 var _ammo_used_per_mode: Dictionary = {}
 var _shots_fired_per_mode: Dictionary = {}
 var _kills_per_mode: Dictionary = {}
+var _ammo_low_modes: Dictionary = {} # mode -> true once its ammo fell to the "low" line (#1321)
+var _ammo_empty_modes: Dictionary = {} # mode -> true while it has nothing left
+var _all_modes_empty: bool = false
+var _satchels_used: int = 0
+var _last_satchels: int = -1
 
 # Final boss (BossController signals): when each phase began, when each damage window opened.
 var _boss_started_s: float = -1.0
 var _boss_phase_start_s: Dictionary = {} # phase (int) -> time (float)
 var _boss_window_start_s: Dictionary = {} # phase just finished (int) -> time (float)
 var _boss_defeated_s: float = -1.0
-var _satchels_used: int = 0
-var _satchels_last: int = -1
 
 var _last_rage: float = 0.0
 var _has_rage_sample: bool = false
@@ -90,13 +93,16 @@ func reset() -> void:
 	_ammo_used_per_mode = _empty_mode_counts()
 	_shots_fired_per_mode = _empty_mode_counts()
 	_kills_per_mode = _empty_mode_counts()
+	_ammo_low_modes.clear()
+	_ammo_empty_modes.clear()
+	_all_modes_empty = false
+	_satchels_used = 0
+	_last_satchels = -1
 
 	_boss_started_s = -1.0
 	_boss_phase_start_s.clear()
 	_boss_window_start_s.clear()
 	_boss_defeated_s = -1.0
-	_satchels_used = 0
-	_satchels_last = -1
 
 	_last_rage = 0.0
 	_has_rage_sample = false
@@ -124,6 +130,7 @@ func connect_events() -> void:
 	Events.boss_phase_changed.connect(_on_boss_phase_changed)
 	Events.boss_window.connect(_on_boss_window)
 	Events.boss_defeated.connect(_on_boss_defeated)
+	Events.ammo_changed.connect(_on_ammo_changed)
 	Events.satchels_changed.connect(_on_satchels_changed)
 
 
@@ -161,6 +168,8 @@ func disconnect_events() -> void:
 		Events.boss_window.disconnect(_on_boss_window)
 	if Events.boss_defeated.is_connected(_on_boss_defeated):
 		Events.boss_defeated.disconnect(_on_boss_defeated)
+	if Events.ammo_changed.is_connected(_on_ammo_changed):
+		Events.ammo_changed.disconnect(_on_ammo_changed)
 	if Events.satchels_changed.is_connected(_on_satchels_changed):
 		Events.satchels_changed.disconnect(_on_satchels_changed)
 
@@ -227,6 +236,7 @@ func to_dictionary(completed: bool = true) -> Dictionary:
 		arena_duration = maxf(0.0, end_s - _arena_start_s)
 
 	return {
+		"build": GameVersion.get_version(),
 		"schema_version": SCHEMA_VERSION,
 		"run_id": run_id,
 		"timestamp_utc": Time.get_datetime_string_from_system(true) + "Z",
@@ -262,6 +272,9 @@ func to_dictionary(completed: bool = true) -> Dictionary:
 		"rage_peak": _round3(_rage_peak),
 		"rage_activations": _rage_activations,
 		"boss": boss_report() if _boss_started_s >= 0.0 else {},
+		"ammo_low_modes": _ammo_low_modes.keys(),
+		"all_modes_empty": _all_modes_empty,
+		"satchels_used": _satchels_used,
 	}
 
 
@@ -436,8 +449,33 @@ func _on_boss_window(_seconds: float) -> void:
 func _on_boss_defeated() -> void:
 	_boss_defeated_s = _elapsed_s
 
+## A mode is "low" at <= 25% of its full load (mag + reserve). A mode with an unlimited reserve
+## (pistol, `*_reserve_max = -1`) is low when its magazine is at <= 25%, and is never empty.
+const LOW_AMMO_FRACTION := 0.25
 
+
+func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
+	var key: String = String(mode)
+	var mag_size: int = 1
+	var reserve_max: int = -1
+	if Tune.data != null:
+		mag_size = maxi(int(Tune.data.get("%s_mag_size" % key)), 1)
+		reserve_max = int(Tune.data.get("%s_reserve_max" % key))
+	var unlimited: bool = reserve_max < 0 or reserve < 0
+	var have: int = in_mag if unlimited else in_mag + reserve
+	var full: int = mag_size if unlimited else mag_size + reserve_max
+	if float(have) <= float(full) * LOW_AMMO_FRACTION:
+		_ammo_low_modes[key] = true
+	if not unlimited and have <= 0:
+		_ammo_empty_modes[key] = true
+	else:
+		_ammo_empty_modes.erase(key)
+	if _ammo_empty_modes.size() >= DEFAULT_MODES.size():
+		_all_modes_empty = true
+
+
+## A drop in the carried count is a satchel thrown (pickups only raise it).
 func _on_satchels_changed(count: int) -> void:
-	if _satchels_last >= 0 and count < _satchels_last:
-		_satchels_used += _satchels_last - count
-	_satchels_last = count
+	if _last_satchels >= 0 and count < _last_satchels:
+		_satchels_used += _last_satchels - count
+	_last_satchels = count
