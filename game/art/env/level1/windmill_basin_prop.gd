@@ -1,10 +1,9 @@
 extends Node3D
 ## One Windmill Basin kit piece (#342): loads a `.glb` (imported or not, same fallback as
 ## res://art/weapons/glb_loader.gd) and swaps its flat glTF materials for the shared comic
-## surface shader plus an ink outline pass. Visual only: no collision is created.
+## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Visual only: no collision is created.
 
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
-const INK := Color(0.0784, 0.0627, 0.0706, 1.0)
 const OUTLINE_GROW_M := 0.018
 
 ## Zone 1 palette (art bible): material name in the glb -> albedo.
@@ -34,6 +33,7 @@ func _ready() -> void:
 		return
 	add_child(inst)
 	_restyle(inst)
+	InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return key != "wb_sand")
 
 
 func _instantiate_glb(path: String) -> Node:
@@ -70,13 +70,5 @@ func _material_for(key: String) -> Material:
 	m.set_shader_parameter("albedo_color", LOOK.get(key, Color("b2956d")))
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", 0.1)
-	if key != "wb_sand":
-		var ink := StandardMaterial3D.new()
-		ink.cull_mode = BaseMaterial3D.CULL_FRONT
-		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ink.albedo_color = INK
-		ink.grow = true
-		ink.grow_amount = OUTLINE_GROW_M
-		m.next_pass = ink
 	_cache[key] = m
 	return m
