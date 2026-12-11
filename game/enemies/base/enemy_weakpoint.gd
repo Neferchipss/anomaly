@@ -36,7 +36,6 @@ signal weakpoint_broken(weakpoint_id: StringName)
 @export var apply_amber_material: bool = true
 @export_range(0.0, 8.0, 0.1) var base_emission: float = 0.65
 @export_range(1.0, 10.0, 0.1) var flash_emission: float = 3.8
-@export_range(1.0, 8.0, 0.1) var stagger_emission: float = 2.1
 
 var weakpoint_damage_taken: float = 0.0
 var is_broken: bool = false
@@ -332,7 +331,7 @@ func _refresh_material() -> void:
 	var target_energy: float = base_emission
 	if _stagger_boost:
 		var pulse: float = 0.5 + 0.5 * sin(_pulse_time * 12.0)
-		target_energy = lerpf(base_emission * 1.4, stagger_emission, pulse)
+		target_energy = lerpf(base_emission * 1.4, Tune.data.weakpoint_stagger_emission, pulse)
 	if flash_ratio > 0.0:
 		target_energy = maxf(target_energy, lerpf(base_emission, flash_emission, flash_ratio))
 
