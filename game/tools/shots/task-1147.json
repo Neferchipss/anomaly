@@ -6,6 +6,6 @@
   "initial_settle_frames": 60,
   "default_settle_frames": 10,
   "shots": [
-    { "name": "task-1147-trench-after", "position": [0.0, 1.7, 0.0], "look_at": [0.0, 1.0, -14.0], "fov": 70.0 }
+    { "name": "task-1147-trench-before", "position": [0.0, 1.7, 0.0], "look_at": [0.0, 1.0, -14.0], "fov": 70.0 }
   ]
 }
