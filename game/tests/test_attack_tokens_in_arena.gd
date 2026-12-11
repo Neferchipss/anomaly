@@ -125,6 +125,12 @@ func _kill(enemy: Node, source: Node) -> void:
 func _finish(tree: SceneTree, scene: Node) -> void:
 	if _pool != null and _pool.token_granted.is_connected(_on_token_granted):
 		_pool.token_granted.disconnect(_on_token_granted)
+	# get_for_tree() made this pool on /root (no current scene in tests). Free it, or every later
+	# test file's enemies find it first and ignore their own arena's pool (test_brute ranged token).
+	if _pool != null and is_instance_valid(_pool) and not scene.is_ancestor_of(_pool):
+		_pool.get_parent().remove_child(_pool)
+		_pool.free()
+	_pool = null
 	if scene.get_parent() == tree.root:
 		tree.root.remove_child(scene)
 	scene.free()
