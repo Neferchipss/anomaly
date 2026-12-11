@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Combat HUD: health segments, segmented Rage bar, active Multi-F mode/ammo, satchel count,
-## grapple/Rage prompts and dot crosshair.
+## grapple/Rage prompts, mode crosshair and weapon audio.
 ## Fed only by the `Events` bus (contract `event-bus`, #5).
 
 const HealthPanelScript := preload("res://ui/hud/health_panel.gd")
@@ -23,6 +23,17 @@ const MODE_NAMES: Dictionary[StringName, String] = {
 var _mode: StringName = &""
 ## Last (in_mag, reserve) heard per mode, so a mode switch shows it at once.
 var _ammo: Dictionary[StringName, Vector2i] = {}
+## Bone-white, not amber: amber is reserved for weakpoints (#739).
+const LOW_AMMO_COLOR := Color("f4ecdf")
+const MAG_SIZE_KEYS: Dictionary[StringName, StringName] = {
+	&"pistol": &"pistol_mag_size",
+	&"rifle": &"rifle_mag_size",
+	&"volley": &"volley_mag_size",
+}
+var _reloading: bool = false
+var _pulse_time: float = 0.0
+var _mag_base_color: Color = Color.WHITE
+var _status_label: Label
 
 @onready var _root: Control = %Root
 @onready var _screen_edge_fx: ScreenEdgeFxScript = %ScreenEdgeFx
@@ -32,12 +43,27 @@ var _ammo: Dictionary[StringName, Vector2i] = {}
 @onready var _grapple_prompt: GrapplePromptScript = %GrapplePrompt
 @onready var _crosshair: CrosshairScript = %Root.get_node(^"Crosshair")
 @onready var _input_device: InputDeviceScript = %InputDevice
+@onready var _tool_get_card: ToolGetCard = %ToolGetCard
 @onready var _mode_label: Label = %ModeLabel
 @onready var _mag_label: Label = %MagLabel
 @onready var _reserve_label: Label = %ReserveLabel
 
 
 func _ready() -> void:
+	_status_label = Label.new()
+	_status_label.name = "AmmoStatus"
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_status_label.add_theme_font_size_override(&"font_size", 14)
+	_status_label.add_theme_color_override(&"font_color", LOW_AMMO_COLOR)
+	_mag_label.get_parent().get_parent().add_child(_status_label)
+	if _mag_label.label_settings != null:
+		_mag_base_color = _mag_label.label_settings.font_color
+	# The status line makes the ammo panel 20 px taller; lift the satchel counter clear of it.
+	_satchel_counter.offset_top -= 30.0
+	_satchel_counter.offset_bottom -= 30.0
+	Events.reload_started.connect(_on_reload_started)
+	Events.reload_finished.connect(_on_reload_ended)
+	Events.reload_cancelled.connect(_on_reload_ended)
 	Events.ammo_changed.connect(_on_ammo_changed)
 	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
 	Events.player_health_changed.connect(_on_player_health_changed)
@@ -74,10 +100,59 @@ func _refresh() -> void:
 	if not _ammo.has(_mode):
 		_mag_label.text = "--"
 		_reserve_label.text = "/ --"
+		_status_label.text = ""
 		return
 	var ammo: Vector2i = _ammo[_mode]
 	_mag_label.text = str(ammo.x)
 	_reserve_label.text = "/ %s" % ("∞" if ammo.y < 0 else str(ammo.y))
+	_status_label.text = status_text()
+	if not is_mag_pulsing():
+		_set_mag_color(_mag_base_color)
+
+
+## "RELOADING", "EMPTY - SWAP" (no rounds anywhere), "R RELOAD" (empty magazine), or "".
+func status_text() -> String:
+	if not _ammo.has(_mode):
+		return ""
+	var ammo: Vector2i = _ammo[_mode]
+	if _reloading:
+		return "RELOADING"
+	if ammo.x <= 0 and ammo.y == 0:
+		return "EMPTY - SWAP"
+	if ammo.x <= 0:
+		return "%s RELOAD" % InputGlyphs.get_action_label(&"reload", _input_device.using_gamepad)
+	return ""
+
+
+## True while the ammo count pulses: at or below `low_ammo_fraction` of the magazine.
+func is_mag_pulsing() -> bool:
+	if not _ammo.has(_mode) or not MAG_SIZE_KEYS.has(_mode):
+		return false
+	var mag_size: int = int(Tune.data.get(MAG_SIZE_KEYS[_mode]))
+	return _ammo[_mode].x <= int(floor(mag_size * Tune.data.low_ammo_fraction))
+
+
+func _process(delta: float) -> void:
+	if not is_mag_pulsing():
+		return
+	_pulse_time += delta
+	var wave: float = 0.5 + 0.5 * sin(TAU * Tune.data.low_ammo_pulse_hz * _pulse_time)
+	_set_mag_color(LOW_AMMO_COLOR.darkened(0.55).lerp(LOW_AMMO_COLOR, wave))
+
+
+func _set_mag_color(color: Color) -> void:
+	_mag_label.add_theme_color_override(&"font_color", color)
+
+
+func _on_reload_started(mode: StringName, _seconds: float) -> void:
+	if mode == _mode:
+		_reloading = true
+		_refresh()
+
+
+func _on_reload_ended(_mode_id: StringName) -> void:
+	_reloading = false
+	_refresh()
 
 
 func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
@@ -91,6 +166,7 @@ func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
 
 func _on_weapon_mode_changed(mode: StringName) -> void:
 	_mode = mode
+	_reloading = false
 	_refresh()
 
 
@@ -129,3 +205,4 @@ func _on_grapple_target_changed(point: Node3D) -> void:
 func _on_device_changed(gamepad: bool) -> void:
 	_grapple_prompt.set_gamepad(gamepad)
 	_rage_bar.set_gamepad(gamepad)
+	_tool_get_card.set_gamepad(gamepad)

@@ -1,0 +1,117 @@
+{
+  "_about": "Worked example: the Jackal Claw run approved by NEFER on 2026-12-11 (art-src/enemies/jackal_claw/rig/CODED-ANIM-REPORT.md). Paths are repo-relative. Parts are named by the team sculpt's object names.",
+  "name": "jackal_claw",
+  "work_dir": ".swarm/rig/jackal_claw",
+  "objects": { "body": "jackal", "rig": "jackal_rig" },
+
+  "source": { "blend": "art-src/enemies/jackal_claw/team_sculpt/jackal_claw_team_sculpt.blend", "collection": "Collection" },
+  "mesh": {
+    "height_m": 1.75, "rotate_z_deg": 180, "floor_to_zero": false,
+    "target_tris": 11000,
+    "_target_note": "30k was the approved preview mesh; the fodder budget is 8k-15k (swarm/lanes/art.md). Set 11000 for the game build.",
+    "colour_from_glb": "game/art/enemies/jackal_claw/jackal_claw.glb"
+  },
+  "hooks": { "after_decimate": "jackal_claw_prep.py" },
+  "grip": {
+    "wrist_R": [0.555, 0.135, 0.80], "hand_tip_R": [0.658, 0.215, 0.615], "peg_side": 1.0,
+    "claw_parts": ["Cylinder_0131", "Plane_0022.001", "PM3D_Sphere3D1_6", "PM3D_Sphere3D1_7", "PM3D_Cylinder3D1_2"],
+    "cylinder_parts": ["Cylinder_0121", "Cylinder_0111", "Cube_0101", "Cube_0091"],
+    "rod_parts": ["Cube_0111", "Cube_0061"],
+    "block_parts": ["Cube_0101", "Cube_0091"],
+    "peg_part": ["PM3D_Cylinder3D1_2"], "gauntlet_part": ["Cylinder_0131"], "hand_part": ["PM3D_Sphere3D1_2.002"],
+    "blade_parts": ["PM3D_Sphere3D1_6", "PM3D_Sphere3D1_7"]
+  },
+
+  "skeleton": {
+    "seeds": [12345, 777, 4242],
+    "expect_bones": 22,
+    "names": {
+      "bone_0": "hips", "bone_1": "spine_01", "bone_2": "spine_02", "bone_3": "spine_03", "bone_4": "neck", "bone_5": "head",
+      "bone_6": "clavicle_L", "bone_7": "upperarm_L", "bone_8": "forearm_L", "bone_9": "hand_L",
+      "bone_10": "clavicle_R", "bone_11": "upperarm_R", "bone_12": "forearm_R", "bone_13": "hand_R",
+      "bone_14": "thigh_L", "bone_15": "shin_L", "bone_16": "foot_L", "bone_17": "toe_L",
+      "bone_18": "thigh_R", "bone_19": "shin_R", "bone_20": "foot_R", "bone_21": "toe_R"
+    },
+    "head_tip": [0, 0.16, 1.66],
+    "feet": { "zmax": 0.12, "ankle_min_z": 0.14, "ankle_frac": 0.35, "ball_frac": 0.72, "ball_z": 0.065, "tip_z": 0.06 },
+    "hand_from_landmarks": true,
+    "extra_bones": [
+      { "name": "pack_socket_{s}", "head": "pack_socket", "tail_offset": [0, 0, 0.06], "parent": "spine_03", "deform": false },
+      { "name": "piston_rod_{s}", "head": "pack_socket", "tail": "rod_bot", "parent": "spine_03" },
+      { "name": "piston_cyl_{s}", "head": "cyl_socket", "tail": "cyl_mouth", "parent": "hand_{s}" }
+    ]
+  },
+
+  "skin": {
+    "organic_parts": ["PM3D_Cylinder3D1_1", "PM3D_Sphereinder3D1_2", "PM3D_Sphere3D1", "PM3D_Sphere3D1_1", "PM3D_Sphere3D1_3", "PM3D_Sphereinder3D1_4", "PM3D_Sphere3D1_2.002", "torso2.001"],
+    "rigid_to_bone": { "spine_03": ["Cylinder_0101", "Cylinder_0071", "PM3D_Cube3D1", "PM3D_Cylinder3D1"] },
+    "rigid_to_side_bone": {
+      "hand": ["Cylinder_0131", "Plane_0022.001", "PM3D_Sphere3D1_6", "PM3D_Sphere3D1_7", "PM3D_Cylinder3D1_2"],
+      "piston_cyl": ["Cylinder_0121", "Cylinder_0111", "Cube_0101", "Cube_0091"],
+      "piston_rod": ["Cube_0111", "Cube_0061"]
+    },
+    "side_min_abs_x": 0.3,
+    "fist": { "part": "PM3D_Sphere3D1_2.002", "radius": 0.25, "blend_m": 0.035, "start_m": -0.015 },
+    "smooth_repeat": 3, "smooth_factor": 0.5, "limit": 4
+  },
+
+  "controls": {
+    "leg_ik": true,
+    "constraints": [
+      { "bone": "piston_cyl_{s}", "type": "DAMPED_TRACK", "subtarget": "pack_socket_{s}" },
+      { "bone": "piston_rod_{s}", "type": "STRETCH_TO", "subtarget": "piston_cyl_{s}", "head_tail": 1.0, "volume": "NO_VOLUME" }
+    ]
+  },
+
+  "hair": {
+    "object": "mane",
+    "layout": "jackal_claw_mane.py",
+    "head_parts": ["PM3D_Sphere3D1", "PM3D_Sphere3D2_2", "PM3D_Sphere3D2_1", "PM3D_Sphere3D2_3", "PM3D_Sphere3D2_4", "PM3D_Sphere3D2_5", "PM3D_Sphere3D1_5", "PM3D_Sphere3D1_1"],
+    "strands_per_role": { "hero": 3, "medium": 3, "small": 3, "frame": 3, "nape": 3 },
+    "tube_sides": 6, "rings": 12, "twist_deg": 20, "tip_gather_from": 0.70, "drape_max_m": 0.02,
+    "chain_joints": [0.0, 0.16, 0.42, 0.70, 1.0],
+    "colours": { "base": "#c8581e", "root": "#5a1e0e", "shadow": "#8a2f12", "highlight": "#e07a32" }
+  },
+  "hair_physics": {
+    "root_hz": 3.0, "tip_hz": 1.1, "zeta": 0.35, "max_speed": 5.0, "passes": 3, "substeps": 8,
+    "lock_radius": 0.022, "kick": 0.5, "swing_cap_deg": [0, 18, 40, 58, 72],
+    "ride_dist": 0.10, "ride_max": { "head": 0.45, "neck": 1.0 },
+    "spheres": [
+      ["head", [0, 0.12, 1.56], 0.11], ["neck", [0, -0.02, 1.40], 0.085], ["spine_03", [0, 0.05, 1.25], 0.15],
+      ["spine_03", [0, -0.14, 1.30], 0.12], ["spine_03", [-0.46, -0.30, 1.40], 0.13], ["spine_03", [0.46, -0.30, 1.40], 0.13],
+      ["spine_03", [-0.46, -0.30, 1.20], 0.07], ["spine_03", [0.46, -0.30, 1.20], 0.07], ["spine_03", [0, -0.30, 1.18], 0.10]
+    ],
+    "capsules": [
+      ["neck", "bone", "bone", 0.07],
+      ["spine_03", [0, -0.05, 1.38], [-0.24, -0.02, 1.27], 0.06], ["spine_03", [0, -0.05, 1.38], [0.24, -0.02, 1.27], 0.06],
+      ["upperarm_L", "bone", "bone", 0.07], ["upperarm_R", "bone", "bone", 0.07]
+    ]
+  },
+
+  "actions": {
+    "module": "jackal_claw_actions.py",
+    "chest_bone": "spine_03",
+    "list": [
+      { "name": "idle", "loop": true, "frames": 75, "sim_loops": 3 },
+      { "name": "run", "loop": true, "frames": 20, "sim_loops": 4, "travel_mps": 2.475, "cycle_frames": 20, "footfalls": [0, 10] },
+      { "name": "claw_attack", "loop": false, "frames": 40, "settle_frames": 45 }
+    ],
+    "_missing": "hit_react, stagger, death (and the 2-swipe combo DESIGN.md asks for): follow-up tasks"
+  },
+
+  "render": {
+    "eye_height_m": 1.7, "fov_deg": 68.0, "aim_height_m": 1.1,
+    "tells": [ { "action": "claw_attack", "bone": "hand_R", "frames": [4, 16], "offset": [0, 0.8, 0] } ],
+    "sheet_frames": {
+      "idle": [0, 9, 18, 27, 37, 46, 55, 64],
+      "run": [0, 2, 5, 8, 10, 12, 15, 18],
+      "claw_attack": [0, 4, 8, 12, 16, 17, 18, 20, 25, 31, 36, 40]
+    }
+  },
+
+  "export": {
+    "baked": "art-src/enemies/jackal_claw/rig/jackal_claw_rigged_v4.glb",
+    "runtime": "art-src/enemies/jackal_claw/rig/jackal_claw_rigged_v4_runtime.glb",
+    "preview_only": ["mane_hull"]
+  }
+}

@@ -13,6 +13,10 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from trim_uv import assign_metric_uv  # noqa: E402
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(ROOT, "..", "..", ".."))
 OUT = os.path.join(REPO, "game", "art", "env", "level1")
@@ -390,6 +394,7 @@ for name, objs in PIECES.items():
     obj = bpy.context.view_layer.objects.active
     obj.name = name
     obj.data.name = name
+    assign_metric_uv(obj)  # #964: UVs in metres, the game picks the trim band
     obj.data.calc_loop_triangles()
     print("TRIS %s %d" % (name, len(obj.data.loop_triangles)))
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB",

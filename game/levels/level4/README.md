@@ -98,7 +98,7 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 |---|---|---|
 | 1 | 8 Claws | wall chutes + SW/SE-front chutes |
 | 2 | 4 Claws, 3 Pouncers (2 from the bunker roofs), 2 Kites | no Brute/Herald yet |
-| 3 | Brute + Herald (from `brute_bunker_north` / `herald_bunker_south` inside the annex), 2 Kites, 2 Pouncers, 4 Claws | the bunker opens as this wave starts; the only wave with Brute + Herald |
+| 3 | Brute + Herald (from `brute_bunker_north` / `herald_bunker_south` inside the annex), 1 Kite (`chute_n1`), 1 Pouncer (`pouncer_west_roof`) (#751: only 2 escorts, the Brute and Herald are the new threats) | the bunker opens as this wave starts; the only wave with Brute + Herald |
 | 4 | 7 Claws, 3 Pouncers, 2 Kites | no Brute/Herald, so at most 1 of each is alive at any time (Wave 4 starts at `<= 20 %` left, which may still include Wave 3's pair) |
 
 `l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.

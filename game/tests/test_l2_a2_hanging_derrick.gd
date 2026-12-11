@@ -161,6 +161,10 @@ func test_waves_use_real_enemies_and_chutes() -> void:
 
 	var expect: Array = [[5, 0], [4, 2], [4, 3]]  # [claws, pouncers] per wave
 	for w: int in range(3):
+		var guard_ticks: int = 0
+		while int(arena.call("get_pending_spawn_count")) > 0 and guard_ticks < 300:  # chute tells + stagger (#753)
+			guard_ticks += 1
+			await _ticks(tree, 1)
 		var claws := 0
 		var pouncers := 0
 		var alive: Array[Node] = []
@@ -187,6 +191,11 @@ func test_waves_use_real_enemies_and_chutes() -> void:
 				dmg.call(&"apply_damage", 500.0, player, false)
 		await _ticks(tree, 6)
 
+	# The Kites (#751) crash before they are gone: give them a moment.
+	for _wait: int in range(120):
+		if not bool(arena.call("is_active")):
+			break
+		await _ticks(tree, 6)
 	if bool(arena.call("is_active")):
 		fail("arena should be cleared after wave 3")
 	var entrance: Node = scene.get_node("Arena/Doors/EntranceDoor")
