@@ -1,0 +1,48 @@
+{
+ "scene": "res://art/env/ink_hull_proof_legacy.tscn",
+ "output_dir": "res://proof_out",
+ "shots": [
+  {
+   "name": "task-793-before-5m",
+   "position": [
+    0,
+    1.4,
+    0
+   ],
+   "look_at": [
+    0,
+    1.0,
+    -5
+   ],
+   "fov": 40
+  },
+  {
+   "name": "task-793-before-15m",
+   "position": [
+    0,
+    1.4,
+    0
+   ],
+   "look_at": [
+    0,
+    1.0,
+    -15
+   ],
+   "fov": 40
+  },
+  {
+   "name": "task-793-before-30m",
+   "position": [
+    0,
+    1.4,
+    0
+   ],
+   "look_at": [
+    0,
+    1.0,
+    -30
+   ],
+   "fov": 40
+  }
+ ]
+}
