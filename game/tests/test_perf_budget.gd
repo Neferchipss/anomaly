@@ -8,7 +8,6 @@ extends RefCounted
 ##   more than GROWTH_TOLERANCE (10%) above it (the game got heavier; the message prints the number to paste),
 ##   or if a scene within budget goes over it, or if an entry is stale (the counter is now within BUDGET, or the
 ##   scene is gone): then the entry must be deleted.
-## - Enemy scenes in FAR_LOD_SCENES count their triangles at the farthest mesh LOD (see that constant).
 ## - The same pattern covers enemy scenes (ENEMY_KNOWN_OVER), texture imports (KNOWN_LOSSLESS,
 ##   KNOWN_OVERSIZE), project / export settings (KNOWN_SETTING_GAPS) and runtime synthesis (KNOWN_SYNTH_CALLERS).
 ##
@@ -16,6 +15,10 @@ extends RefCounted
 ## 1. Make the speed-up. 2. Run this test: it prints "NOTE: lower ..." lines for every number that dropped and
 ##    "stale" failures for every counter now within budget. 3. Lower the numbers / delete the entries it names
 ##    (never raise one: a raise needs a reason in the PR). The numbers can only go down.
+##
+## Enemy scenes are counted at their FARTHEST mesh LOD (#1323): a wave of enemies is mostly far away, and the
+## Claw, Pouncer, Kite and Herald build their lower LODs in `EnemyLod` (Godot's mesh LOD, same surfaces and
+## ink hull, so no outline swap). Close up they draw the approved full mesh. Arena / level scenes count full meshes.
 ##
 ## Print today's numbers as a ready-to-paste KNOWN_OVER block:  PERF_MEASURE=1 godot --headless ... run_all.gd
 
@@ -30,7 +33,7 @@ const ENEMY_DIR := "res://enemies"
 ## Counter names (keys of a measurement and of BUDGET / KNOWN_OVER entries).
 const COUNTERS: Array[String] = [
 	"draw_items", "tris", "casters", "csg_nodes", "trimesh", "omni_spot", "shadowed_lights",
-	"hull_passes", "cpu_particles", "dir_splits", "dir_distance",
+	"hull_passes", "cpu_particles", "dir_splits", "dir_distance", "decals", "gpu_particles",
 ]
 
 ## Target per piece kind. Missing key = no limit for that kind.
@@ -40,12 +43,37 @@ const BUDGET := {
 	"boss": {"draw_items": 1000},
 	# Assembled level_N.tscn (all its pieces together). Not in the audit's table: sized as a few pieces' worth.
 	"level": {"draw_items": 3000, "tris": 400000, "casters": 600, "trimesh": 20, "omni_spot": 30,
-		"hull_passes": 800, "cpu_particles": 1200},
+		"hull_passes": 800, "cpu_particles": 1200, "decals": 256, "gpu_particles": 1200},
 }
 ## Same for every kind.
 const BUDGET_ALL := {
 	"shadowed_lights": 0, "omni_spot": 6, "hull_passes": 400, "casters": 300, "csg_nodes": 0, "trimesh": 10,
 	"dir_splits": 2, "dir_distance": 60, "cpu_particles": 600,
+	# #1223: Decal nodes (the gore pool alone allows 48) and GPUParticles3D particles (sum of `amount`).
+	"decals": 64, "gpu_particles": 600,
+}
+
+## #1223: an arena plus its biggest wave (every enemy of the wave with the most enemies, added to the arena)
+## is held to the design's arena budget (`BUDGET["arena"]`) and to its own limit below.
+const ARENA_WAVE_COUNTERS: Array[String] = ["draw_items", "tris", "casters", "cpu_particles", "gpu_particles", "decals"]
+## Per arena: measured arena+wave value plus 10% (paste from PERF_MEASURE=1).
+const ARENA_WAVE_LIMITS := {
+	"res://levels/level1/l1_a1_dry_cistern.tscn": {"draw_items": 1128, "tris": 162483},
+	"res://levels/level1/l1_a2_windmill_basin.tscn": {"draw_items": 1047, "tris": 209442},
+	"res://levels/level2/l2_a1_crusher_pit.tscn": {"draw_items": 1019, "tris": 174006},
+	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"draw_items": 1391, "tris": 234726},
+	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2533, "tris": 350391},
+	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 2057, "tris": 226388},
+	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"draw_items": 444, "tris": 116804},
+	"res://levels/level4/l4_a2_killing_yard.tscn": {"draw_items": 1194, "tris": 499490},
+	"res://levels/level5/l5_a1_furnace_foundry.tscn": {"draw_items": 831, "tris": 236207},
+}
+## Arena+wave scenes over the design's arena budget today (1,500 draw items, 250k tris), with the measured number
+## (same 10% growth rule as KNOWN_OVER). Remove an entry when the arena gets under budget.
+const ARENA_WAVE_KNOWN_OVER := {
+	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2303, "tris": 318538},
+	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 1870},
+	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 454082},
 }
 
 const ENEMY_BUDGET := {"tris": 8000, "draw_items": 16, "omni_spot": 1}
@@ -57,13 +85,13 @@ const KNOWN_OVER := {
 	"res://levels/level1/l1_c1a_sunlit_ridge.tscn": {"draw_items": 1162, "csg_nodes": 75, "omni_spot": 27, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level1/l1_c1b_siphon_culvert.tscn": {"draw_items": 981, "csg_nodes": 86, "omni_spot": 45, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level1/l1_c2_exit_connector.tscn": {"csg_nodes": 8, "omni_spot": 8},
-	"res://levels/level1/level_1.tscn": {"draw_items": 4331,"csg_nodes": 306, "omni_spot": 83, "hull_passes": 1608, "dir_splits": 4, "dir_distance": 190},
+	"res://levels/level1/level_1.tscn": {"draw_items": 3185, "csg_nodes": 306, "omni_spot": 83, "dir_splits": 4, "dir_distance": 190},
 	"res://levels/level2/l2_a1_crusher_pit.tscn": {"csg_nodes": 48, "dir_splits": 4, "dir_distance": 110},
-	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "hull_passes": 421, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"draw_items": 1246, "csg_nodes": 28, "hull_passes": 569, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "dir_splits": 4, "dir_distance": 120},
+	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"csg_nodes": 28, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level2/l2_c2b_cable_catwalk.tscn": {"csg_nodes": 36, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level2/l2_junk_dressing.tscn": {"tris": 174489},  # #919 dressing, over budget: optimise (see #966)
-	"res://levels/level2/level_2.tscn": {"draw_items": 4782, "tris": 587937,"csg_nodes": 163, "hull_passes": 2082, "dir_splits": 4, "dir_distance": 220},
+	"res://levels/level2/level_2.tscn": {"tris": 574923, "csg_nodes": 163, "dir_splits": 4, "dir_distance": 220},
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2090, "csg_nodes": 64, "hull_passes": 870, "dir_splits": 4, "dir_distance": 110},
 	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"draw_items": 1744, "csg_nodes": 113, "hull_passes": 763, "dir_splits": 4, "dir_distance": 135},
 	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"csg_nodes": 63, "dir_splits": 4, "dir_distance": 220},
@@ -81,36 +109,16 @@ const KNOWN_OVER := {
 	"res://levels/level5/l5_c5b_spine_catwalk.tscn": {"csg_nodes": 57, "omni_spot": 9, "dir_splits": 4, "dir_distance": 120},
 }
 
-## Enemy scenes whose triangles are counted at their FARTHEST mesh LOD (#1323). A crowd of these draws
-## at the far LOD beyond about 12 m (`EnemyLod`: Godot mesh LODs with the same surfaces and ink hull), so
-## the far count is what a wave costs; the close-up count stays the approved look. Other enemies (boss,
-## Brute) are still counted at full detail.
-const FAR_LOD_SCENES: Array[String] = [
-	"res://enemies/jackal_claw/jackal_claw.tscn",
-	"res://enemies/jackal_pouncer/jackal_pouncer.tscn",
-	"res://enemies/scrap_kite/scrap_kite.tscn",
-	"res://enemies/herald/herald.tscn",
-]
-
 const ENEMY_KNOWN_OVER := {
 	"res://enemies/boss/boss_cable.tscn": {"draw_items": 50},
 	"res://enemies/boss/boss_core.tscn": {"tris": 16516, "draw_items": 22},
 	"res://enemies/boss/boss_debug.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
 	"res://enemies/boss/boss_heart.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
-	"res://enemies/brute/brute.tscn": {"draw_items": 62, "omni_spot": 3},
-	"res://enemies/jackal_claw/jackal_claw.tscn": {"draw_items": 18, "omni_spot": 2},
-	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"draw_items": 17},
 	"res://enemies/scrap_kite/scrap_kite.tscn": {"draw_items": 27},
 }
 
 ## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
 const KNOWN_LOSSLESS: Array[String] = [
-	"res://art/enemies/boss/core_core_albedo.png",
-	"res://art/enemies/boss/core_core_normal.png",
-	"res://art/enemies/boss/core_core_orm.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_albedo.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_normal.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_orm.png",
 	"res://art/enemies/herald/herald_herald_albedo.png",
 	"res://art/enemies/herald/herald_herald_horn_albedo.png",
 	"res://art/enemies/herald/herald_herald_normal.png",
@@ -127,8 +135,6 @@ const KNOWN_LOSSLESS: Array[String] = [
 	"res://art/env/kit_base08/textures/b08_orange_grunge.png",
 	"res://art/env/kit_base08/textures/b08_slate.png",
 	"res://art/env/kit_base08/textures/b08_trim_normal.png",
-	"res://art/props/remnants/remnant_glow_mask.png",
-	"res://art/props/remnants/remnant_palette.png",
 ]
 
 ## Textures over 1024 px under art/enemies/ (boss excluded).
@@ -198,6 +204,144 @@ func test_level_scenes_within_budget() -> void:
 			fail("KNOWN_OVER has an entry for %s, but that scene no longer exists: remove the entry" % known_path)
 	if measuring:
 		_print_measure_block("KNOWN_OVER", measured_all, true)
+
+
+## #1223: 100 Decal nodes and a pile of GPUParticles3D must fail the budget; a handful must not.
+func test_decal_and_gpu_particle_counters_fail_the_budget() -> void:
+	var heavy := Node3D.new()
+	for i: int in 100:
+		heavy.add_child(Decal.new())
+	for i: int in 5:
+		var gp := GPUParticles3D.new()
+		gp.amount = 200
+		heavy.add_child(gp)
+	var m: Dictionary = measure_tree(heavy)
+	heavy.free()
+	if int(m["decals"]) != 100 or int(m["gpu_particles"]) != 1000:
+		fail("measure_tree should count 100 decals and 1000 GPU particles, got %s / %s" % [m["decals"], m["gpu_particles"]])
+	var probe = get_script().new()
+	probe._check_scene("res://levels/test/fake_arena.tscn", "arena", m)
+	var text: String = " ".join(probe._failed)
+	if not text.contains("decals is 100") or not text.contains("gpu_particles is 1000"):
+		fail("100 decals + 1000 GPU particles should fail the arena budget, got: %s" % text)
+	var light := Node3D.new()
+	for i: int in 10:
+		light.add_child(Decal.new())
+	var small := GPUParticles3D.new()
+	small.amount = 50
+	light.add_child(small)
+	var probe2 = get_script().new()
+	probe2._check_scene("res://levels/test/fake_arena.tscn", "arena", measure_tree(light))
+	light.free()
+	if not probe2._failed.is_empty():
+		fail("10 decals + 50 GPU particles should pass, got: %s" % " ".join(probe2._failed))
+
+
+func test_arena_with_biggest_wave_within_budget() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var measured_all := {}
+	var enemy_cache := {}
+	for path: String in _level_scene_paths():
+		if _kind_of(path) != "arena":
+			continue
+		var m: Dictionary = await _measure_scene(tree, path)
+		if m.is_empty():
+			fail("%s: could not be loaded and instantiated" % path)
+			continue
+		var wave_path: String = _biggest_wave_path(path)
+		if wave_path == "":
+			fail("%s: no *_wave_N.tres next to it" % path)
+			continue
+		var wave: Resource = load(wave_path)
+		for spawn: Variant in (wave.get("spawns") as Array):
+			var scene: PackedScene = (spawn as Resource).get("enemy_scene")
+			var count: int = int((spawn as Resource).get("count"))
+			if scene == null:
+				continue
+			if not enemy_cache.has(scene.resource_path):
+				var inst: Node = scene.instantiate()
+				tree.root.add_child(inst)
+				await tree.process_frame
+				enemy_cache[scene.resource_path] = measure_tree(inst) if is_instance_valid(inst) else {}
+				if is_instance_valid(inst):
+					tree.root.remove_child(inst)
+					inst.free()
+				await tree.process_frame
+			var em: Dictionary = enemy_cache[scene.resource_path]
+			for c: String in COUNTERS:
+				if c in ["dir_splits", "dir_distance"] or not em.has(c):
+					continue
+				m[c] = int(m[c]) + int(em[c]) * count
+		measured_all[path] = m
+		_check_arena_wave(path, wave_path, m)
+	for p: String in ARENA_WAVE_LIMITS:
+		if not measured_all.has(p):
+			fail("ARENA_WAVE_LIMITS has an entry for %s, but that arena (or its waves) no longer exists: remove it" % p)
+	for p: String in ARENA_WAVE_KNOWN_OVER:
+		if not measured_all.has(p):
+			fail("ARENA_WAVE_KNOWN_OVER has an entry for %s, but that arena no longer exists: remove it" % p)
+	var paths: Array = measured_all.keys()
+	paths.sort()
+	for p: String in paths:
+		var parts: Array[String] = []
+		for c: String in ARENA_WAVE_COUNTERS:
+			parts.append("%s=%d" % [c, int(measured_all[p][c])])
+		print("PERF_ARENA_WAVE %s %s" % [p.trim_prefix("res://levels/"), " ".join(parts)])
+	if _measure_on():
+		var lim: Array[String] = ["const ARENA_WAVE_LIMITS := {"]
+		var over: Array[String] = ["const ARENA_WAVE_KNOWN_OVER := {"]
+		for p: String in paths:
+			var parts2: Array[String] = []
+			var parts3: Array[String] = []
+			for c: String in ["draw_items", "tris"]:
+				var v: int = int(measured_all[p][c])
+				parts2.append("\"%s\": %d" % [c, _grow_limit(v)])
+				if v > int(BUDGET["arena"][c]):
+					parts3.append("\"%s\": %d" % [c, v])
+			lim.append("\t\"%s\": {%s}," % [p, ", ".join(parts2)])
+			if not parts3.is_empty():
+				over.append("\t\"%s\": {%s}," % [p, ", ".join(parts3)])
+		lim.append("}")
+		over.append("}")
+		print("PERF_MEASURE\n" + "\n".join(lim) + "\n" + "\n".join(over))
+
+
+## The wave file of the same arena (`l1_a1_*.tscn` -> `l1_a1_wave_*.tres`) with the most enemies.
+func _biggest_wave_path(arena_path: String) -> String:
+	var prefix: String = arena_path.get_file().get_basename().substr(0, 5) + "_wave_"
+	var best: String = ""
+	var best_n: int = -1
+	for f: String in DirAccess.get_files_at(arena_path.get_base_dir()):
+		if f.begins_with(prefix) and f.ends_with(".tres"):
+			var w: Resource = load("%s/%s" % [arena_path.get_base_dir(), f])
+			var n: int = 0
+			if w != null and w.has_method("total_count"):
+				n = int(w.call("total_count"))
+			if n > best_n:
+				best_n = n
+				best = "%s/%s" % [arena_path.get_base_dir(), f]
+	return best
+
+
+func _check_arena_wave(path: String, wave_path: String, m: Dictionary) -> void:
+	var limits: Dictionary = ARENA_WAVE_LIMITS.get(path, {})
+	var known: Dictionary = ARENA_WAVE_KNOWN_OVER.get(path, {})
+	if limits.is_empty():
+		fail("%s (with %s): no ARENA_WAVE_LIMITS entry. Paste from PERF_MEASURE=1" % [path, wave_path.get_file()])
+		return
+	for c: String in limits:
+		if int(m[c]) > int(limits[c]):
+			fail("%s with its biggest wave (%s): %s is %d, over its limit %d" % [path, wave_path.get_file(), c, int(m[c]), int(limits[c])])
+	var design: Dictionary = BUDGET["arena"]
+	for c: String in design:
+		var v: int = int(m[c])
+		if known.has(c):
+			if v <= int(design[c]):
+				fail("%s with wave: %s is %d, within the arena budget %d, so its ARENA_WAVE_KNOWN_OVER entry is stale: remove it" % [path, c, v, int(design[c])])
+			elif v > _grow_limit(int(known[c])):
+				fail("%s with wave: %s is %d, more than 10%% over its allowlisted %d. Paste: \"%s\": %d" % [path, c, v, int(known[c]), c, v])
+		elif v > int(design[c]):
+			fail("%s with its biggest wave: %s is %d, over the arena budget %d (add to ARENA_WAVE_KNOWN_OVER)" % [path, c, v, int(design[c])])
 
 
 func _grow_limit(allowed: int) -> int:
@@ -283,18 +427,12 @@ func _measure_scene(tree: SceneTree, path: String) -> Dictionary:
 
 
 ## Counts what the node's subtree would cost to render. Public so other tests can reuse it.
-static func measure_tree(root: Node, far_lod: bool = false) -> Dictionary:
+static func measure_tree(root: Node) -> Dictionary:
 	var m := {}
 	for c: String in COUNTERS:
 		m[c] = 0
-	_far_lod = far_lod
 	_walk(root, m)
-	_far_lod = false
 	return m
-
-
-## Set by measure_tree(root, true): meshes count the triangles of their farthest LOD (enemy scenes only).
-static var _far_lod: bool = false
 
 
 static func _walk(node: Node, m: Dictionary) -> void:
@@ -330,8 +468,22 @@ static func _walk(node: Node, m: Dictionary) -> void:
 			m["shadowed_lights"] += 1
 	elif node is CPUParticles3D:
 		m["cpu_particles"] += (node as CPUParticles3D).amount
+	elif node is GPUParticles3D:
+		m["gpu_particles"] += (node as GPUParticles3D).amount
+	elif node is Decal:
+		m["decals"] += 1
 	for child: Node in node.get_children():
 		_walk(child, m)
+
+
+## The enemies whose visuals build far LODs (`EnemyLod`); the boss and Brute still count their full meshes.
+const FAR_LOD_ENEMIES: Array[String] = [
+	"res://enemies/jackal_claw/jackal_claw.tscn", "res://enemies/jackal_pouncer/jackal_pouncer.tscn",
+	"res://enemies/scrap_kite/scrap_kite.tscn", "res://enemies/herald/herald.tscn",
+]
+
+## True while one of those scenes is measured: meshes count their farthest LOD (see the header).
+static var _count_far_lod: bool = false
 
 
 static func _count_mesh(inst: GeometryInstance3D, mesh: Mesh, _unused: int, m: Dictionary, multi: bool = false) -> void:
@@ -339,7 +491,7 @@ static func _count_mesh(inst: GeometryInstance3D, mesh: Mesh, _unused: int, m: D
 	if multi:
 		mult = maxi(1, (inst as MultiMeshInstance3D).multimesh.visible_instance_count if (inst as MultiMeshInstance3D).multimesh.visible_instance_count >= 0 else (inst as MultiMeshInstance3D).multimesh.instance_count)
 	var surfaces: int = mesh.get_surface_count()
-	var tris: int = EnemyLod.far_tris(mesh) if _far_lod else mesh.get_faces().size() / 3
+	var tris: int = EnemyLod.far_tris(mesh) if _count_far_lod else mesh.get_faces().size() / 3
 	var passes: int = 0
 	for s: int in surfaces:
 		var mat: Material = null
@@ -423,13 +575,15 @@ func test_enemy_scenes_within_budget() -> void:
 		if second_ms > 16.0:
 			print("WARNING: %s second instantiation took %.1f ms (first %.1f ms; budget 16 ms; timing only warns)" % [path, second_ms, first_ms])
 		tree.root.add_child(inst)
-		var m: Dictionary = measure_tree(inst, path in FAR_LOD_SCENES)
+		_count_far_lod = path in FAR_LOD_ENEMIES
+		var m: Dictionary = measure_tree(inst)
 		await tree.process_frame
 		if is_instance_valid(inst):
 			# a scene that frees itself (projectiles) is measured as built; others again after one frame
-			m = measure_tree(inst, path in FAR_LOD_SCENES)
+			m = measure_tree(inst)
 			tree.root.remove_child(inst)
 			inst.free()
+		_count_far_lod = false
 		await tree.process_frame
 		measured_all[path] = m
 		var known: Dictionary = ENEMY_KNOWN_OVER.get(path, {})

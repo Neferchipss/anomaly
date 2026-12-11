@@ -1114,22 +1114,22 @@ omni_range = 9.0
 [node name="GrapplePoints" type="Node3D" parent="."]
 
 [node name="Grapple_1_EastTower" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 8.00991, 17.6545)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 8.00991, 18.6)
 
 [node name="Grapple_2_WestTower" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 7.85098, 14.15811)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0, 7.85098, 15.2)
 
 [node name="Grapple_3_EastPerch" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 7.19257, -0.32694)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 7.19257, -0.32694)
 
 [node name="Grapple_4_WestPerch" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7.01094, -4.32281)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 7.01094, -3.0)
 
 [node name="Grapple_5_EastPerchSouth" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.37524, -18.30837)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 6.37524, -19.0)
 
 [node name="Grapple_6_WestPerchSouth" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 6.28442, -20.30631)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 6.28442, -20.8)
 
 [node name="PickupSpots" type="Node3D" parent="."]
 

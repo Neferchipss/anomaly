@@ -194,6 +194,27 @@ func update_pose(delta: float, speed_ratio: float) -> void:
 	_update_tell_visuals()
 
 
+## Keeps a `ParryTell`'s glint quad out of the scene's draw items while the tell is idle (#1233):
+## the quad mesh is only held between `tell_started` and `tell_ended`. Packs of Claws and Pouncers
+## stay at the 16-item enemy budget; the glint itself looks and animates exactly as before.
+static func make_glint_lazy(tell: ParryTell) -> void:
+	if tell.is_node_ready():
+		_hold_glint_only_while_active(tell)
+	else:
+		tell.ready.connect(_hold_glint_only_while_active.bind(tell), CONNECT_ONE_SHOT)
+
+
+static func _hold_glint_only_while_active(tell: ParryTell) -> void:
+	var glint := tell.get_node_or_null("ParryGlint") as MeshInstance3D
+	if glint == null:
+		return
+	var quad: Mesh = glint.mesh
+	if not tell.is_active():
+		glint.mesh = null
+	tell.tell_started.connect(func(_duration_s: float) -> void: glint.mesh = quad)
+	tell.tell_ended.connect(func(_completed: bool) -> void: glint.mesh = null)
+
+
 ## Sets the parryable cyan (#36f0ff) swipe telegraph state on the attacking claw arm.
 func set_swipe_tell(active: bool, swipe_index: int = 1, progress: float = 0.0) -> void:
 	_tell_active = active
