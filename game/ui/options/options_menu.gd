@@ -89,6 +89,8 @@ var _tab: int = 0
 var _listen_action: StringName = &""
 var _listen_device: StringName = &""
 var _pending_event: InputEvent
+var _hint: Label
+var _hint_device: Node
 
 
 func _ready() -> void:
@@ -96,6 +98,8 @@ func _ready() -> void:
 	if settings == null:
 		settings = SettingsScript.shared()
 	_build()
+	_hint_device = MenuHints.track(self, settings, _refresh_hint)
+	_refresh_hint(false)
 	settings.settings_changed.connect(_on_settings_changed)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
@@ -251,6 +255,12 @@ func _process(delta: float) -> void:
 		_disarm_reset()
 
 
+func _refresh_hint(gamepad: bool) -> void:
+	# tabs: the pad's shoulder buttons only on a pad; keys have no tab action but the mouse
+	var tabs: String = "LB / RB: TABS    " if gamepad else ""
+	_hint.text = tabs + MenuHints.line([[&"ui_cancel", "BACK"]], gamepad)
+
+
 func _on_settings_changed(_key: StringName) -> void:
 	_refresh()
 
@@ -367,7 +377,8 @@ func _build() -> void:
 	var header_row := HBoxContainer.new()
 	header.add_child(header_row)
 	header_row.add_child(_label("OPTIONS", 34, PAPER, true))
-	header_row.add_child(_label("LB / RB: TABS    ESC / B: BACK", 14, TAN))
+	_hint = _label("", 14, TAN)
+	header_row.add_child(_hint)
 
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override(&"separation", 10)
