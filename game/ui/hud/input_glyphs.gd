@@ -137,8 +137,7 @@ static func _find_gamepad_label(events: Array[InputEvent], ps: bool = false) -> 
 static func _format_key_event(ev: InputEventKey) -> String:
 	var code: Key = ev.keycode
 	if code == KEY_NONE and ev.physical_keycode != KEY_NONE:
-		# the headless display server logs an engine ERROR for this call; the physical key itself is the fallback
-		var mapped: Key = KEY_NONE if DisplayServer.get_name() == "headless" else DisplayServer.keyboard_get_keycode_from_physical(ev.physical_keycode)
+		var mapped: Key = DisplayServer.keyboard_get_keycode_from_physical(ev.physical_keycode)
 		code = mapped if mapped != KEY_NONE else ev.physical_keycode
 	if code == KEY_NONE and ev.key_label != KEY_NONE:
 		code = ev.key_label

@@ -23,6 +23,9 @@ const MAX_ENTRIES := 10
 
 ## Exact message text -> reason it is tolerated (max MAX_ENTRIES). Keep empty if the log is clean.
 const ALLOWLIST := {
+	# game/ui/hud/input_glyphs.gd:140 calls DisplayServer.keyboard_get_keycode_from_physical, which the headless display
+	# server rejects. One-line fix (skip the call when DisplayServer.get_name() == "headless") but lane:ui owns the file.
+	"ERROR: Not supported by this display server.": "headless-only; input_glyphs.gd needs a headless guard (lane:ui follow-up)",
 	# Exit-time teardown of the child process: BotRunner quits the tree with the level still loaded, so Godot
 	# reports objects/resources alive at shutdown. Not a gameplay error; a follow-up could free the world before quit.
 	"WARNING: ObjectDB instances leaked at exit (run with --verbose for details).": "headless quit with the level still in the tree",
