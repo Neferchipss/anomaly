@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://585xejnau8xm"
-path="res://.godot/imported/cp_cable_span_lite.glb-3b276c2d517b8aca6a66e4e5c48c0509.scn"
+uid="uid://gm7ec1s4xldp"
+path="res://.godot/imported/bk_lamp.glb-9f589c27893f43547467086655478dcf.scn"
 
 [deps]
 
-source_file="res://art/env/level2/cp_cable_span_lite.glb"
-dest_files=["res://.godot/imported/cp_cable_span_lite.glb-3b276c2d517b8aca6a66e4e5c48c0509.scn"]
+source_file="res://art/props/breakables/bk_lamp.glb"
+dest_files=["res://.godot/imported/bk_lamp.glb-9f589c27893f43547467086655478dcf.scn"]
 
 [params]
 

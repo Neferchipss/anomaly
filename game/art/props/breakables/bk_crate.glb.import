@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://blgs7045lbgld"
-path="res://.godot/imported/cp_container_ochre_lite.glb-d4967863f6d5cd27a5d4dde24870a195.scn"
+uid="uid://dq8ed5gshp700"
+path="res://.godot/imported/bk_crate.glb-a72336ac92e6975e721d539fa117481a.scn"
 
 [deps]
 
-source_file="res://art/env/level2/cp_container_ochre_lite.glb"
-dest_files=["res://.godot/imported/cp_container_ochre_lite.glb-d4967863f6d5cd27a5d4dde24870a195.scn"]
+source_file="res://art/props/breakables/bk_crate.glb"
+dest_files=["res://.godot/imported/bk_crate.glb-a72336ac92e6975e721d539fa117481a.scn"]
 
 [params]
 

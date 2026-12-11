@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bjxjl60w5qur4"
-path="res://.godot/imported/cp_container_rust_lite.glb-a565f768611a5c9cec557617dc3e6d3f.scn"
+uid="uid://coxsge2wsw8w0"
+path="res://.godot/imported/bk_junk.glb-7fc370d95f64188865b9f745805eddbd.scn"
 
 [deps]
 
-source_file="res://art/env/level2/cp_container_rust_lite.glb"
-dest_files=["res://.godot/imported/cp_container_rust_lite.glb-a565f768611a5c9cec557617dc3e6d3f.scn"]
+source_file="res://art/props/breakables/bk_junk.glb"
+dest_files=["res://.godot/imported/bk_junk.glb-7fc370d95f64188865b9f745805eddbd.scn"]
 
 [params]
 

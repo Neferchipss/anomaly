@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://mjojytbp877a"
-path="res://.godot/imported/cp_container_teal_lite.glb-414f648e592e92a7b71dd7fd97e9c71a.scn"
+uid="uid://bd41x2spcq0uq"
+path="res://.godot/imported/herald.glb-f7ce6a7c1ded949ce71bc468df2ebd55.scn"
 
 [deps]
 
-source_file="res://art/env/level2/cp_container_teal_lite.glb"
-dest_files=["res://.godot/imported/cp_container_teal_lite.glb-414f648e592e92a7b71dd7fd97e9c71a.scn"]
+source_file="res://art/enemies/herald/herald.glb"
+dest_files=["res://.godot/imported/herald.glb-f7ce6a7c1ded949ce71bc468df2ebd55.scn"]
 
 [params]
 
