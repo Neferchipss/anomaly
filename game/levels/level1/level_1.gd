@@ -50,6 +50,9 @@ func _ready() -> void:
 	_ambience = get_node_or_null(ambience_path)
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_drop_flat_shadows(self)
+	var unlocks: ToolUnlocks = get_node_or_null(^"Player/ToolUnlocks") as ToolUnlocks
+	if unlocks != null:
+		unlocks.start_with(ToolUnlocks.earned_tools(Progress.shared()))
 
 
 func _process(_delta: float) -> void:
