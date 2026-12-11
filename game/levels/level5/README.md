@@ -14,6 +14,8 @@ The fun layer (D-006 proposal C) is one scene, `L5Ledger`, instanced by `level_5
 
 Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside the Foundry; 5 Remnants (2 in the Intake, 2 on the Catwalk, 1 in the Tool pocket; none in the arena); 2 Secrets. The Tool pocket is a self-built box in the landing's west corner, off the centre line the ramps use; nothing on the route needs it. A fall off the Catwalk is killed and respawned by the player's fall death (#610). Level 5 starts with every tool, so the `any` pocket opens to whichever you use first; the test sets an empty kit to prove both devices are inert until their tool is owned.
 
+**Toys (#1125, unmarked, no reward; `Toys` node, `level1/toy_prop.gd`):** `IntakeSign` (`sign_08`, Piston shaft east rim at z -150), `PistonShell` (dormant jackal shell, Overlook east side at z -195) and `LandingSign` (`sign_09`, Catwalk landing west rim at z -372). Each falls flat when shot and creaks back up in under 3 s; all at least 20 m from every `SpawnChute`. Test `test_level_toys.gd`.
+
 `l5_ledger_layer.gd`: each Foundry `CoverCrate_*` replaces a CSG cover box (the Foundry test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l5_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once. Proof-only overlays are in `proof/task_665_*`.
 
 ## The assembled level (`level_5.tscn`, `level_5.gd`, #603)

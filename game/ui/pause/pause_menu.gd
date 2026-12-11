@@ -50,6 +50,7 @@ var _pad_armed: JoyButton = JOY_BUTTON_INVALID
 var _pad_armed_focus: Button
 
 @onready var _root: Control = %Root
+@onready var _hint_label: Label = %HintLabel
 @onready var _sensitivity_slider: HSlider = %SensitivitySlider
 @onready var _sensitivity_value_label: Label = %SensitivityValueLabel
 @onready var _fov_slider: HSlider = %FovSlider
@@ -81,6 +82,8 @@ func _ready() -> void:
 	_build_confirm()
 	_connect_signals()
 	_setup_focus_chain()
+	InputGlyphs.watch(self, refresh_hint)
+	refresh_hint()
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
@@ -566,3 +569,8 @@ func _on_fov_slider_changed(value: float) -> void:
 	if _syncing_ui:
 		return
 	set_fov(value)
+
+
+func refresh_hint() -> void:
+	var gamepad: bool = InputGlyphs.using_gamepad(get_tree())
+	_hint_label.text = InputGlyphs.get_action_label(&"pause", gamepad, InputGlyphs.active_joy_name())

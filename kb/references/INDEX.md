@@ -82,3 +82,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Checkpoint Rampart (L4 A1, buffer on a bridge) | [level4-checkpoint-rampart](level4-checkpoint-rampart.md) | ULTRAKILL Idol + Hookpoints, DOOM Eternal Buff Totem | #449 |
 | Tool pickups (grapple, volley gun, satchel crate) | [tool-pickups](tool-pickups.md) | Team Fortress 2 silhouette design | #860 |
 | Scale through openings (huge machine seen in part) | [scale-through-openings](scale-through-openings.md) | Shadow of the Colossus, Half-Life 2 | #1115 |
+| Rage dash look: speed lines, FOV kick, ground trail | [rage-dash](rage-dash.md) | DOOM Eternal, Hi-Fi RUSH, Spider-Verse | #1151 |
