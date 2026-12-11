@@ -16,6 +16,8 @@ var path: String
 var _best: Dictionary[StringName, float] = {}
 ## Tools whose "GOT THE ..." card has been shown (#833), saved with the rest.
 var tools_shown: Array[StringName] = []
+## First-use hints already shown (`parry`, `dash`, `satchel`, `blast`), saved with the rest.
+var hints_shown: Array[StringName] = []
 
 
 static func shared() -> Progress:
@@ -59,9 +61,21 @@ func mark_tool_shown(tool: StringName) -> void:
 	_save()
 
 
+func has_shown_hint(hint: StringName) -> bool:
+	return hints_shown.has(hint)
+
+
+func mark_hint_shown(hint: StringName) -> void:
+	if hints_shown.has(hint):
+		return
+	hints_shown.append(hint)
+	_save()
+
+
 func reset() -> void:
 	_best.clear()
 	tools_shown.clear()
+	hints_shown.clear()
 	_save()
 
 
@@ -79,6 +93,11 @@ func _load() -> void:
 		for entry: Variant in shown:
 			if (entry is String or entry is StringName) and not tools_shown.has(StringName(entry)):
 				tools_shown.append(StringName(entry))
+	var hints: Variant = cfg.get_value("hints", "shown", [])
+	if hints is Array or hints is PackedStringArray:
+		for entry: Variant in hints:
+			if (entry is String or entry is StringName) and not hints_shown.has(StringName(entry)):
+				hints_shown.append(StringName(entry))
 	for id: StringName in LEVELS:
 		var done: Variant = cfg.get_value(id, "completed", false)
 		if not (done is bool and done):
@@ -96,6 +115,10 @@ func _save() -> void:
 	for tool: StringName in tools_shown:
 		shown.append(String(tool))
 	cfg.set_value("tools", "shown", shown)
+	var hints: PackedStringArray = PackedStringArray()
+	for hint: StringName in hints_shown:
+		hints.append(String(hint))
+	cfg.set_value("hints", "shown", hints)
 	var err: Error = cfg.save(path)
 	if err != OK:
 		push_warning("Progress: could not save %s (error %d)" % [path, err])
