@@ -5,9 +5,9 @@
   "initial_settle_frames": 30,
   "default_settle_frames": 40,
   "shots": [
-    {"name": "task-1042-level1-start", "spawn_scene": "res://levels/level1/level_1.tscn", "spawn_position": [0, 0, 0], "position": [0, 1.7, -1], "look_at": [0, 25, -700], "fov": 68},
-    {"name": "task-1042-level2-start", "spawn_scene": "res://levels/level2/level_2.tscn", "spawn_position": [0, 0, 0], "position": [0, 1.7, -1], "look_at": [0, 40, -700], "fov": 68},
-    {"name": "task-1042-level3-start", "spawn_scene": "res://levels/level3/level_3.tscn", "spawn_position": [0, 0, 0], "position": [0, 1.7, -1], "look_at": [0, 50, -900], "fov": 68},
-    {"name": "task-1042-level4-start", "spawn_scene": "res://levels/level4/level_4.tscn", "spawn_position": [0, 0, 0], "position": [0, 1.7, -1], "look_at": [0, 80, -700], "fov": 68}
+    {"name": "task-1042-level1-start", "spawn_scene": "res://levels/level1/level_1.tscn", "spawn_position": [0, 0, 0], "focus_offset": [0, 1.7, -1], "focus_look_at_offset": [0, 60, -700], "fov": 68},
+    {"name": "task-1042-level2-start", "spawn_scene": "res://levels/level2/level_2.tscn", "spawn_position": [0, 0, 0], "focus_offset": [0, 1.7, -1], "focus_look_at_offset": [0, 100, -700], "fov": 68},
+    {"name": "task-1042-level3-start", "spawn_scene": "res://levels/level3/level_3.tscn", "spawn_position": [0, 0, 0], "focus_offset": [0, 1.7, -1], "focus_look_at_offset": [0, 180, -900], "fov": 68},
+    {"name": "task-1042-level4-start", "spawn_scene": "res://levels/level4/level_4.tscn", "spawn_position": [0, 0, 0], "focus_offset": [0, 1.7, -1], "focus_look_at_offset": [0, 250, -700], "fov": 68}
   ]
 }

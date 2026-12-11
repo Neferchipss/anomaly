@@ -74,6 +74,6 @@ play_ambience_layer = false
 [node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
 
 [node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -700)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 75, -700)
 scale_factor = 0.20
 view_distance_m = 700.0
