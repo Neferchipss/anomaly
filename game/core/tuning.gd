@@ -512,6 +512,8 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 100.0, 0.5) var enemy_knockback_friction_mps2: float = 24.0
 ## Minimum upward direction component when an explosion knocks back a grounded enemy.
 @export_range(0.0, 1.0, 0.05) var enemy_explosion_upward_bias: float = 0.35
+## Enemies with `knockback_resistance` at or above this (Brute 0.9, Herald 0.6) take no explosion push at all.
+@export_range(0.0, 1.0, 0.05) var enemy_heavy_knockback_resistance: float = 0.6
 ## Minimum impulse multiplier at the outer edge of an explosion's radius.
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
@@ -856,7 +858,7 @@ var aim_assist_slowdown: float:
 ## Cap on horizontal velocity (m/s) after additive blast-jump boost.
 @export_range(5.0, 60.0, 0.5) var satchel_max_horiz_mps: float = 26.0
 ## Knockback force emitted on `Events.explosion` and applied to physics bodies (~6 m fodder throw).
-@export_range(0.0, 60.0, 0.5) var satchel_knockback_force: float = 16.0
+@export_range(0.0, 60.0, 0.5) var satchel_knockback_force: float = 19.5
 ## Stagger/downed duration (s) applied to fodder enemies surviving a satchel blast (DESIGN.md, D-002).
 @export_range(0.0, 5.0, 0.1) var satchel_fodder_stagger_s: float = 1.0
 ## Cooldown (s) after detonation before the next satchel can be thrown (DESIGN.md, D-002).

@@ -32,11 +32,6 @@ const LEVELS := {
 ## A level whose measured count differs from DESIGN.md. Key = level id, value = { count name: measured, "reason": why }.
 ## Each entry must match what the level holds right now (a stale entry fails the test).
 const KNOWN_OFF := {
-	&"level_1": {
-		"remnants": 0,
-		"secrets": 1,
-		"reason": "Level 1 places no Remnant pickups yet, and only its open padlocked Secret (test_level1_ledger expects 1); the tool-gated second Secret is not built",
-	},
 	&"level_4": {
 		"salvage": 0,
 		"remnants": 0,
