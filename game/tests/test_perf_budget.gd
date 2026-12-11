@@ -87,8 +87,8 @@ const ENEMY_KNOWN_OVER := {
 	"res://enemies/boss/boss_heart.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
 	"res://enemies/brute/brute.tscn": {"draw_items": 62, "omni_spot": 3},
 	"res://enemies/herald/herald.tscn": {"tris": 8174},
-	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026, "draw_items": 18, "omni_spot": 2},
-	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"tris": 11164, "draw_items": 17},
+	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026},
+	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"tris": 11164},
 	"res://enemies/scrap_kite/scrap_kite.tscn": {"tris": 13694, "draw_items": 27},
 }
 
