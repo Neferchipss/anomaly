@@ -16,6 +16,7 @@ const LABEL_REMNANTS := "Remnants"
 const LABEL_SECRETS := "Secrets"
 const LABEL_CONTRABAND := "Contraband"
 const LABEL_POINT := "Point"
+const BADGE_MARK := "◆"
 const SEP := " · "
 const TICK := " ✓"
 const BOX_EMPTY := "▢"
@@ -85,7 +86,15 @@ static func format_card(data: Dictionary) -> String:
 		"%s %s" % [LABEL_CONTRABAND, BOX_FULL if int(data.get("contraband", 0)) > 0 else BOX_EMPTY],
 		"%s %s" % [PIP_LIT if data.get("mark_done", false) else PIP_OFF, LABEL_POINT],
 	]
+	for badge: Variant in data.get("badges", []):
+		parts.append("%s %s" % [BADGE_MARK, badge_name(StringName(str(badge)))])
 	return SEP.join(parts)
+
+
+## "Paper Skin" for `paper_skin`: the idea's display name, else its id tidied up.
+static func badge_name(id: StringName) -> String:
+	var names: Dictionary = {&"dead_weight": "Dead Weight", &"paper_skin": "Paper Skin"}
+	return String(names.get(id, String(id).capitalize()))
 
 
 ## "Remnants 8/25 · Contraband 2/7" summed over `Progress.LEVELS`; `ledger` needs `get_level()`.
@@ -102,7 +111,11 @@ static func format_global(ledger: Object) -> String:
 ## Shows the card on open or finished rows (locked rows keep their unlock hint).
 func set_ledger(data: Dictionary) -> void:
 	if state == State.OPEN or state == State.FINISHED:
-		entry_description = format_card(data)
+		var card: Dictionary = data.duplicate()
+		var ideas: Node = Engine.get_main_loop().root.get_node_or_null(^"BadIdeas") if Engine.get_main_loop() is SceneTree else null
+		if not card.has("badges") and ideas != null and ideas.has_method(&"badges"):
+			card["badges"] = ideas.call(&"badges", level_id)
+		entry_description = format_card(card)
 		if _desc_label != null:
 			_desc_label.text = entry_description
 
