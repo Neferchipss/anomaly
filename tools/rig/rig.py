@@ -36,22 +36,12 @@ PLAN = {
 }
 
 
-# rig_type "hinge" (rigid parts parented to bones, no skin): hinge -> actions -> render -> sheets -> export
-HINGE_STEPS = ['hinge', 'actions', 'render', 'sheets', 'export']
-HINGE_PLAN = {
-    'hinge': ('blender', 'hinge.py', None), 'actions': ('blender', 'actions.py', 'hinge'),
-    'render': ('blender', 'render.py', 'actions'), 'sheets': ('python', 'sheets.py', None),
-    'export': ('blender', 'hinge_export.py', 'actions'),
-}
-
-
 def run(cfg, step, extra):
-    hinge = cfg.get('rig_type') == 'hinge'
-    kind, script, stage = (HINGE_PLAN if hinge else PLAN)[step]
-    has_hair = bool(cfg.get('hair')) and not hinge
-    if not has_hair and step in ('hair', 'hair_bake') and not hinge:
+    kind, script, stage = PLAN[step]
+    has_hair = bool(cfg.get('hair'))
+    if not has_hair and step in ('hair', 'hair_bake'):
         print(f"[rig] {step}: no hair in the config, skipped"); return
-    if not has_hair and not hinge:                    # without hair the chain skips those two stages
+    if not has_hair:                                  # without hair the chain skips those two stages
         stage = {'hair': 'controls', 'hair_baked': 'actions'}.get(stage, stage)
     path = os.path.join(rigcfg.RIG_DIR, 'steps', script)
     if kind == 'python':
@@ -68,13 +58,12 @@ def main():
         sys.exit(__doc__)
     cfg = rigcfg.load(sys.argv[1]); step = sys.argv[2]; extra = sys.argv[3:]
     if step != 'all':
-        if step not in (HINGE_PLAN if cfg.get('rig_type') == 'hinge' else PLAN): sys.exit(f"unknown step {step}; steps: {', '.join(STEPS)}")
+        if step not in PLAN: sys.exit(f"unknown step {step}; steps: {', '.join(STEPS)}")
         return run(cfg, step, extra)
-    steps = HINGE_STEPS if cfg.get('rig_type') == 'hinge' else STEPS
-    a = steps.index(extra[extra.index('--from') + 1]) if '--from' in extra else 0
-    b = steps.index(extra[extra.index('--to') + 1]) if '--to' in extra else len(steps) - 1
+    a = STEPS.index(extra[extra.index('--from') + 1]) if '--from' in extra else 0
+    b = STEPS.index(extra[extra.index('--to') + 1]) if '--to' in extra else len(STEPS) - 1
     actions = [x['name'] for x in cfg.sub('actions.list', [])]
-    for step in steps[a:b + 1]:
+    for step in STEPS[a:b + 1]:
         if step in ('render', 'sheets'):
             for act in actions:
                 for preset in ('player_views', 'secondary'):

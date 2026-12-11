@@ -2,7 +2,7 @@
 # Takes the team's already-split part objects, builds one armature from the config's `hinge.bones` and parents every
 # part to its bone (BONE parenting = rigid, no weights). Also bakes the albedo texture into a 'Col' colour layer so
 # render.py's comic look has colours to work with (the texture and materials stay on the part for the game export).
-# Run: blender -b <source.blend> --python tools/rig/steps/hinge.py -- <character.json>
+# Run: blender -b <source.blend> --python tools/rig/characters/scrap_kite_hinge.py -- <character.json>
 # Out: <name>_hinge.blend
 import bpy, os, sys
 import numpy as np

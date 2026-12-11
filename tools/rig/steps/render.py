@@ -121,7 +121,6 @@ for m_ in MESHES:
     if m_.name == hull_name:                       # per-clump outline hull: ink only
         m_.data.materials.clear(); m_.data.materials.append(ink); continue
     is_hair = m_.name == hair_name
-    for pl in m_.data.polygons: pl.material_index = 0           # a part with 2 materials (the Kite core) must not hit the ink slot
     m_.data.materials.clear(); m_.data.materials.append(hair_mat() if is_hair else body_mat); m_.data.materials.append(ink)
     if 'ink' not in m_.modifiers:
         so = m_.modifiers.new('ink', 'SOLIDIFY')
@@ -143,7 +142,7 @@ def flat_mat(name, col):
 
 
 if 'ground' not in bpy.data.objects:
-    bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, cfg.sub('render.ground_z', 0.0))); g = bpy.context.object; g.name = 'ground'
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0)); g = bpy.context.object; g.name = 'ground'
     g.data.materials.append(flat_mat('ground_mat', (0.83, 0.55, 0.30, 1)))
 # ---------------- ground stripes scroll at the run speed, so planted feet can be judged for sliding
 run = next((a for a in cfg.sub('actions.list', []) if a['name'] == ACTION and a.get('travel_mps')), None)
@@ -152,7 +151,7 @@ if run and 'stripes' not in bpy.data.objects:
     stripes = bpy.data.objects.new('stripes', None); sc.collection.objects.link(stripes)
     sm = flat_mat('stripe_mat', (0.62, 0.36, 0.18, 1)); spacing = speed * L / 2
     for i in range(-40, 41):
-        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, i * spacing, cfg.sub('render.ground_z', 0.0) + 0.002))
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, i * spacing, 0.002))
         s = bpy.context.object; s.scale = (6, 0.10, 1); s.data.materials.append(sm); s.parent = stripes
     stripes.animation_data_create()
     stripes.location = (0, 0, 0); stripes.keyframe_insert('location', index=1, frame=0)

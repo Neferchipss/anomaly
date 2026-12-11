@@ -5,7 +5,7 @@ Rigid-hinge rig, no skin (design/DESIGN.md: "rigid-hinged junk carrion bird, no 
 
 Rebuild (Blender 5.1, from the repo root; `RIG_BLENDER` set per `tools/rig/machine.example.json`):
 ```
-python tools/rig/rig.py tools/rig/characters/scrap_kite.json all     # hinge, actions, render, sheets, export
+python tools/rig/characters/scrap_kite_build.py all     # hinge, actions, render, sheets, export (rig.py's skin chain does not apply)
 ```
 Bones: `root` (body, bob/pitch/roll) > `neck` > `head`; `wing_{L,R}_shoulder` > `wing_{L,R}_elbow`; `tail_01`;
 `harpoon_winch`; `harpoon` (draws back along its own Y); `lift_core` (hangs from its top, pendulum, weakpoint, always visible).

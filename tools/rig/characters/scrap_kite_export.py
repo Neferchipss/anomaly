@@ -1,7 +1,7 @@
 # Export for rigid-hinge characters (rig_type "hinge"): armature + the bone-parented parts, every action, textures and
 # materials kept by name (the game swaps in the comic shader by material name, as the Kite visual script does today).
 # The preview-only 'Col' colour layer is dropped. Every bone is sampled so the glTF has plain TRS tracks.
-# Run: blender -b <work>/<name>_actions.blend --python tools/rig/steps/hinge_export.py -- <character.json>
+# Run: blender -b <work>/<name>_actions.blend --python tools/rig/characters/scrap_kite_export.py -- <character.json>
 # Out: export.baked (kept next to the sources) and export.runtime (the game's GLB); VERIFY lines from a re-import.
 import bpy, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
