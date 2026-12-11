@@ -1,0 +1,67 @@
+{
+  "_about": "Jackal Pouncer (fodder B): same skeleton layout and bone names as the Jackal Claw (jackal_claw.json), no hair, no held weapon. Source = the game mesh jackal_pouncer.blend (parts live in the scene root, not in a collection).",
+  "name": "jackal_pouncer",
+  "work_dir": ".swarm/rig/jackal_pouncer",
+  "objects": { "body": "jackal_pouncer", "rig": "jackal_pouncer_rig" },
+
+  "source": { "blend": "art-src/enemies/jackal_pouncer/jackal_pouncer.blend", "collection": "Collection" },
+  "mesh": {
+    "height_m": 1.989, "rotate_z_deg": 0, "floor_to_zero": false,
+    "target_tris": 11000,
+    "unirig_skip_parts": ["bottle_l", "bottle_r"],
+    "colour_from_glb": "game/art/enemies/jackal_pouncer/jackal_pouncer.glb"
+  },
+
+  "skeleton": {
+    "seeds": [12345, 777, 4242],
+    "expect_bones": 22,
+    "names": {
+      "bone_0": "hips", "bone_1": "spine_01", "bone_2": "spine_02", "bone_3": "spine_03", "bone_4": "neck", "bone_5": "head",
+      "bone_6": "clavicle_L", "bone_7": "upperarm_L", "bone_8": "forearm_L", "bone_9": "hand_L",
+      "bone_10": "clavicle_R", "bone_11": "upperarm_R", "bone_12": "forearm_R", "bone_13": "hand_R",
+      "bone_14": "thigh_L", "bone_15": "shin_L", "bone_16": "foot_L", "bone_17": "toe_L",
+      "bone_18": "thigh_R", "bone_19": "shin_R", "bone_20": "foot_R", "bone_21": "toe_R"
+    },
+    "head_tip": [0, 0.34, 1.72],
+    "feet": { "zmax": 0.12, "ankle_min_z": 0.14, "ankle_frac": 0.35, "ball_frac": 0.72, "ball_z": 0.065, "tip_z": 0.06 }
+  },
+
+  "skin": {
+    "organic_parts": ["arm_l", "arm_r", "body", "head", "leg_l", "leg_r"],
+    "rigid_to_bone": { "spine_03": ["bottle_l", "bottle_r"] },
+    "smooth_repeat": 3, "smooth_factor": 0.5, "limit": 4
+  },
+
+  "controls": { "leg_ik": true },
+
+  "actions": {
+    "module": "jackal_pouncer_actions.py",
+    "chest_bone": "spine_03",
+    "list": [
+      { "name": "idle", "loop": true, "frames": 75 },
+      { "name": "run", "loop": true, "frames": 16, "travel_mps": 4.0, "cycle_frames": 16, "footfalls": [0, 8] },
+      { "name": "pounce", "loop": false, "frames": 66 },
+      { "name": "stagger", "loop": false, "frames": 45 },
+      { "name": "hit_react", "loop": false, "frames": 8 },
+      { "name": "death", "loop": false, "frames": 40 }
+    ]
+  },
+
+  "render": {
+    "eye_height_m": 1.7, "fov_deg": 68.0, "aim_height_m": 1.0,
+    "tells": [ { "action": "pounce", "bone": "head", "frames": [1, 21], "offset": [0, 0.3, 0.1] } ],
+    "sheet_frames": {
+      "idle": [0, 9, 18, 27, 37, 46, 55, 64],
+      "run": [0, 2, 4, 6, 8, 10, 12, 14],
+      "pounce": [0, 6, 12, 18, 21, 24, 27, 33, 40, 46, 50, 62],
+      "stagger": [0, 4, 8, 14, 22, 32, 40, 45],
+      "hit_react": [0, 1, 2, 3, 4, 6, 8],
+      "death": [0, 5, 10, 15, 20, 28, 34, 40]
+    }
+  },
+
+  "export": {
+    "baked": "art-src/enemies/jackal_pouncer/rig/jackal_pouncer_rigged.glb",
+    "runtime": "game/art/enemies/jackal_pouncer/jackal_pouncer_rigged_runtime.glb"
+  }
+}
