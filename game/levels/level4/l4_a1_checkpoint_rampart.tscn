@@ -1,7 +1,7 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://art/env/level4/yard_prop.gd" id="prop_script"]
-[ext_resource type="Shader" path="res://art/env/kit_base08/b08_trim.gdshader" id="b08_trim"]
+[ext_resource type="Shader" path="res://art/env/level4/l4_b08_detail.gdshader" id="b08_trim"]
 [ext_resource type="Script" path="res://levels/level4/l4_a1_checkpoint_rampart.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="3_door"]
@@ -16,10 +16,24 @@
 [ext_resource type="PackedScene" path="res://pickups/satchel_pickup.tscn" id="14_satchel"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="15_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="16_hud"]
-[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="17_comic"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_bunker_concrete.png" id="l4_tex_conc"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_ground.png" id="l4_tex_ground"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_military_steel.png" id="l4_tex_steel"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_01.png" id="l4_dec_01"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_02.png" id="l4_dec_02"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_03.png" id="l4_dec_03"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_04.png" id="l4_dec_04"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_05.png" id="l4_dec_05"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_08.png" id="l4_dec_08"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_11.png" id="l4_dec_11"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_15.png" id="l4_dec_15"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_floor_tex = ExtResource("l4_tex_ground")
+shader_parameter/detail_floor_mean = Vector3(0.3598, 0.2818, 0.1093)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 shader_parameter/albedo_color = Color(0.5, 0.5, 0.51, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
@@ -30,6 +44,12 @@ shader_parameter/rust_height_m = 0.6
 
 [sub_resource type="ShaderMaterial" id="m_wallLo"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.34, 0.35, 0.37, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
@@ -40,6 +60,12 @@ shader_parameter/rust_height_m = 3.0
 
 [sub_resource type="ShaderMaterial" id="m_wallHi"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.58, 0.57, 0.55, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/specular_strength = 0.08
@@ -50,6 +76,12 @@ shader_parameter/rust_height_m = 3.0
 
 [sub_resource type="ShaderMaterial" id="m_lip"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.24, 0.25, 0.27, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.08
@@ -60,6 +92,12 @@ shader_parameter/rust_height_m = 1.0
 
 [sub_resource type="ShaderMaterial" id="m_bunker"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.47, 0.47, 0.48, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.08
@@ -70,6 +108,12 @@ shader_parameter/rust_height_m = 3.0
 
 [sub_resource type="ShaderMaterial" id="m_bunkerT"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.6, 0.6, 0.6, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/specular_strength = 0.08
@@ -80,6 +124,12 @@ shader_parameter/rust_height_m = 1.0
 
 [sub_resource type="ShaderMaterial" id="m_bridge"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_steel")
+shader_parameter/detail_band_px = Vector2(530, 910)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3373, 0.3105, 0.1086)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.74, 0.75, 0.77, 1)
 shader_parameter/roughness_value = 0.8
 shader_parameter/specular_strength = 0.08
@@ -90,6 +140,12 @@ shader_parameter/rust_height_m = 1.0
 
 [sub_resource type="ShaderMaterial" id="m_rail"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_steel")
+shader_parameter/detail_band_px = Vector2(530, 910)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3373, 0.3105, 0.1086)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.3, 0.33, 0.37, 1)
 shader_parameter/roughness_value = 0.85
 shader_parameter/specular_strength = 0.08
@@ -100,6 +156,12 @@ shader_parameter/rust_height_m = 1.0
 
 [sub_resource type="ShaderMaterial" id="m_cover"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.43, 0.42, 0.4, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.08
@@ -110,6 +172,12 @@ shader_parameter/rust_height_m = 1.4
 
 [sub_resource type="ShaderMaterial" id="m_trap"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.38, 0.39, 0.41, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.08
@@ -120,6 +188,12 @@ shader_parameter/rust_height_m = 2.0
 
 [sub_resource type="ShaderMaterial" id="m_alcove"]
 shader = ExtResource("b08_trim")
+shader_parameter/detail_tex = ExtResource("l4_tex_conc")
+shader_parameter/detail_band_px = Vector2(530, 1010)
+shader_parameter/detail_ppm = 220.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4159, 0.3764, 0.2518)
+shader_parameter/detail_strength = 0.7
 shader_parameter/albedo_color = Color(0.52, 0.5, 0.46, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/specular_strength = 0.08
@@ -427,6 +501,20 @@ use_collision = true
 size = Vector3(5.4, 0.2, 15.4)
 material = SubResource("m_bunkerT")
 
+[node name="SatchelLedges" type="Node3D" parent="Geometry"]
+
+[node name="Ledge_NW" type="CSGBox3D" parent="Geometry/SatchelLedges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 3.1, -12.4)
+use_collision = true
+size = Vector3(6, 6.2, 3.2)
+material = SubResource("m_bunker")
+
+[node name="Ledge_NE" type="CSGBox3D" parent="Geometry/SatchelLedges"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 3.1, -12.4)
+use_collision = true
+size = Vector3(6, 6.2, 3.2)
+material = SubResource("m_bunker")
+
 [node name="WatchBridge" type="Node3D" parent="Geometry"]
 
 [node name="BridgeDeck" type="CSGBox3D" parent="Geometry/WatchBridge"]
@@ -612,7 +700,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 6.1, -5.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 6, 1.5)
 
 [node name="HealthSmall_WestRim" parent="PickupSpots" instance=ExtResource("10_health_s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 0, -11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 6.2, -11.2)
 
 [node name="HealthSmall_EastRim" parent="PickupSpots" instance=ExtResource("10_health_s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 0, 11)
@@ -621,7 +709,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 0, 11)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 0, 10.5)
 
 [node name="AmmoRifle_EastRim" parent="PickupSpots" instance=ExtResource("12_ammo_r")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 0, -11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 6.2, -11.2)
 
 [node name="Satchel_SouthRim" parent="PickupSpots" instance=ExtResource("14_satchel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 11.6)
@@ -961,3 +1049,77 @@ script = ExtResource("prop_script")
 kit = "b08_window_frame_square"
 instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.956, 2.9, -6), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.956, 2.9, 6)])
 lite = true
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="WestBullets" type="Decal" parent="Decals"]
+position = Vector3(-15.9, 1.6, -4)
+rotation = Vector3(0, 0, -1.5708)
+size = Vector3(1.8, 0.8, 1.8)
+texture_albedo = ExtResource("l4_dec_03")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="EastCrater" type="Decal" parent="Decals"]
+position = Vector3(15.9, 2.3, 3)
+rotation = Vector3(0, 0, 1.5708)
+size = Vector3(2.6, 0.8, 2.6)
+texture_albedo = ExtResource("l4_dec_15")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="SouthScorch" type="Decal" parent="Decals"]
+position = Vector3(-6, 1.4, 12.9)
+rotation = Vector3(-1.5708, 0, 0)
+size = Vector3(2.8, 0.8, 2.8)
+texture_albedo = ExtResource("l4_dec_01")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="NorthBullets" type="Decal" parent="Decals"]
+position = Vector3(6, 1.5, -12.9)
+rotation = Vector3(1.5708, 0, 0)
+size = Vector3(1.8, 0.8, 1.8)
+texture_albedo = ExtResource("l4_dec_04")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="WestBunkerBullets" type="Decal" parent="Decals"]
+position = Vector3(-7.9, 1.6, -3)
+rotation = Vector3(0, 0, -1.5708)
+size = Vector3(1.5, 0.8, 1.5)
+texture_albedo = ExtResource("l4_dec_05")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="EastBunkerGrime" type="Decal" parent="Decals"]
+position = Vector3(7.6, 0.3, 4)
+rotation = Vector3(0, 0, 0)
+size = Vector3(2.2, 0.8, 2.2)
+texture_albedo = ExtResource("l4_dec_11")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="LaneTread" type="Decal" parent="Decals"]
+position = Vector3(0, 0.3, 4)
+rotation = Vector3(0, 0.3491, 0)
+size = Vector3(3.6, 0.8, 3.6)
+texture_albedo = ExtResource("l4_dec_08")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="CentreScorch" type="Decal" parent="Decals"]
+position = Vector3(3, 0.3, -6)
+rotation = Vector3(0, 0, 0)
+size = Vector3(2.8, 0.8, 2.8)
+texture_albedo = ExtResource("l4_dec_02")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
