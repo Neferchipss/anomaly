@@ -473,9 +473,9 @@ func _track_enemy(enemy: Node, wave_index: int) -> void:
 	var enemy_id: int = enemy.get_instance_id()
 	_tracked_enemies[enemy_id] = wave_index
 
-	# TODO(damage-contract): Once contract `damage` merges from the health/weakpoints task,
-	# bind strictly to the contract's `Damageable` child component and remove the stand-in
-	# `Events.enemy_killed`-only fallback if redundant.
+	# Real enemies carry a `Damageable` child whose `died` signal marks them dead. Stand-in
+	# enemies (`ArenaStandinEnemy`) have no Damageable, so the `tree_exiting` hook below is still
+	# needed as their fallback; it is not redundant.
 	var damageable_node: Node = _find_damageable(enemy)
 	if damageable_node != null:
 		_connect_died_signal(damageable_node, enemy_id)
