@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/sam3d/gas_cylinders.tscn" id="1_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/barrel.tscn" id="2_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/fuel_pump.tscn" id="3_p"]
+
+[node name="FoundryDressing" type="Node3D"]
+
+[node name="SECylinders" parent="." instance=ExtResource("1_p")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 16.600, -22.000, -241.100)
+
+[node name="SEBarrel" parent="." instance=ExtResource("2_p")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 12.800, -22.000, -241.400)
+
+[node name="SEPump" parent="." instance=ExtResource("3_p")]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 14.600, -22.000, -241.500)
