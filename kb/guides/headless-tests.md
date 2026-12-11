@@ -70,3 +70,5 @@ Exit code 0 = all passed. On Windows, also read the last line (`N/N passed`), si
 - **The full suite takes ~240 s** (349 tests, 2026-12-09), over the 180 s limit in `agent-tools.mjs test`, which then reports TIMED OUT. Until that limit is raised, run the Godot command above with a longer timeout and check for `N/N passed`.
 - **A test can catch engine errors** with a `Logger` subclass and `OS.add_logger` / `OS.remove_logger` (see `test_scene_smoke.gd`, which loads every scene under `levels`, `enemies`, `ui`, `pickups`, `vfx`; put screenshot drivers in `proof/` or `dev/` to stay out of it).
 - **`ConfigFile.load` prints an engine error on a damaged file.** Where a bad file is expected input (save data), set `Engine.print_error_messages = false` around the load and restore it.
+
+- Singleton-ish nodes leak across test files in one process. The Herald allows one alive at a time, so a Herald left in the tree by an earlier test makes yours a rejected duplicate that never hears signals (`Events.rage_burst`). Free strays in the `herald` group before instantiating, and assert `is_rejected_duplicate()` is false. Which file ran earlier depends on the CI shard split (#995).

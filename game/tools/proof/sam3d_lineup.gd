@@ -1,5 +1,5 @@
 extends Node3D
-## Proof scene for #900: the fourteen SAM 3D props in two rows with a 1.8 m capsule for scale,
+## Proof scene for #900 (set batch2 for #927's twelve): the fourteen SAM 3D props in two rows with a 1.8 m capsule for scale,
 ## under the same sun, sky and ambient as the other art lineups. The ink outline is each scene's
 ## own inverted-hull pass (what level props use).
 
@@ -11,10 +11,18 @@ const ROWS := [
 	[-1.8, [["furnace_vent", -5.6], ["gas_cylinders", -3.1], ["cable_spool", -1.4],
 		["scrap_pile", 0.4], ["tyre_stack", 2.2], ["pallet_stack", 3.9], ["wheelbarrow", 5.4]]],
 ]
+## #927: the twelve batch-2 props, two rows of six.
+const ROWS_BATCH2 := [
+	[1.4, [["hatch", -4.6], ["grapple_anchor", -3.1], ["sealed_vent", -1.9], ["searchlight", -0.6],
+		["barrel", 0.7], ["car_battery", 1.7]]],
+	[-1.8, [["road_barrier", -5.0], ["water_tank", -2.8], ["fuel_pump", -0.9], ["generator", 0.5],
+		["crate_stack", 2.2], ["tarp_bundle", 4.0]]],
+]
+@export var batch2 := false
 
 
 func _ready() -> void:
-	for row: Array in ROWS:
+	for row: Array in (ROWS_BATCH2 if batch2 else ROWS):
 		for entry: Array in row[1]:
 			var prop := (load(DIR + entry[0] + ".tscn") as PackedScene).instantiate() as Node3D
 			prop.position = Vector3(entry[1], 0.0, row[0])
@@ -26,7 +34,7 @@ func _ready() -> void:
 	mesh.radius = 0.3
 	mesh.height = 1.8
 	capsule.mesh = mesh
-	capsule.position = Vector3(4.0, 0.9, 2.6)
+	capsule.position = Vector3(3.0 if batch2 else 4.0, 0.9, 2.6)
 	add_child(capsule)
 
 	var sky_material := ProceduralSkyMaterial.new()

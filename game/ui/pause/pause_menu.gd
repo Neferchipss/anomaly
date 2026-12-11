@@ -51,6 +51,7 @@ var _confirm_return_focus: Button
 @onready var _sensitivity_value_label: Label = %SensitivityValueLabel
 @onready var _fov_slider: HSlider = %FovSlider
 @onready var _fov_value_label: Label = %FovValueLabel
+var _fov_axes_label: Label
 @onready var _resume_button: Button = %ResumeButton
 @onready var _restart_button: Button = %RestartButton
 @onready var _restart_level_button: Button = %RestartLevelButton
@@ -419,6 +420,11 @@ func sync_from_tuning() -> void:
 
 
 func _configure_sliders() -> void:
+	# Same "68° V (103° H)" text as Options, under the slider (the value label keeps the bare number).
+	_fov_axes_label = Label.new()
+	_fov_axes_label.label_settings = _fov_value_label.label_settings
+	_fov_axes_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_fov_slider.get_parent().add_child(_fov_axes_label)
 	var grabber_normal: ImageTexture = _make_grabber_texture(GRABBER_FILL, INK_COLOR)
 	var grabber_highlight: ImageTexture = _make_grabber_texture(GRABBER_HOVER_FILL, INK_COLOR)
 
@@ -483,6 +489,8 @@ func _update_sensitivity_label(value: float) -> void:
 func _update_fov_label(value: float) -> void:
 	if _fov_value_label != null:
 		_fov_value_label.text = "%d°" % roundi(value)
+	if _fov_axes_label != null:
+		_fov_axes_label.text = SettingsScript.fov_text(value)
 
 
 func _make_grabber_texture(fill: Color, border: Color) -> ImageTexture:

@@ -1,10 +1,14 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/level_5.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_c5a_breach_intake.tscn" id="3_c5a"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_a1_furnace_foundry.tscn" id="4_a1"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_c5b_spine_catwalk.tscn" id="5_c5b"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_boss_heart.tscn" id="6_boss"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_ledger_layer.tscn" id="20_ledger"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_intake_dressing.tscn" id="30_dint"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_foundry_dressing.tscn" id="31_dfou"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_catwalk_dressing.tscn" id="32_dcat"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
 [ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
@@ -36,6 +40,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -22, -289.8)
 
 [node name="BossHall" parent="." instance=ExtResource("6_boss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -14.5, -564.8)
+
+[node name="L5Ledger" parent="." instance=ExtResource("20_ledger")]
+
+[node name="IntakeDressing" parent="." instance=ExtResource("30_dint")]
+
+[node name="FoundryDressing" parent="." instance=ExtResource("31_dfou")]
+
+[node name="CatwalkDressing" parent="." instance=ExtResource("32_dcat")]
 
 [node name="IntakeWalls" type="Node3D" parent="."]
 
