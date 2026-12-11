@@ -129,3 +129,7 @@ Health (`health_small`) on three rooftops; ammo (`ammo_rifle_pickup` + `ammo_vol
 - **Points to the wreck:** the wreck silhouette down C3A's avenue; C3B ends looking down on the Brute's plaza.
 - **Routes:** C3A single line; C3B three (blast the barricade, blast-jump the balcony, side stair).
 - **Navigation reads:** ramps and warm-white exits; cracked chalk lines mark the barricade.
+
+## Street dressing (#902)
+
+`l3_street_dressing.tscn` (instanced as `StreetDressing` in `level_3.tscn`, level-space positions) holds 27 SAM 3D props (gas cylinders, toolboxes, oil lanterns, wheelbarrows, pallet stacks, jerry cans) in clusters of 2-4 against the street walls and arena rims: entry-yard stash and barrow, plaza swap, breach cart, and four camps in the Overpass Plaza corners. Test `test_l3_dressing.gd` raycasts each onto the floor, checks fight-lane and light clearance, and caps the added draw items. Re-place a prop by editing its transform; keep it >= 2 m off the chute-to-centre lanes.
