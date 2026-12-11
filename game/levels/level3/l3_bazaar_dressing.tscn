@@ -1,6 +1,6 @@
 [gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://levels/level3/l3_a1_bazaar_dressing.gd" id="0_s"]
+[ext_resource type="Script" path="res://levels/level3/l3_bazaar_dressing.gd" id="0_s"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/gas_cylinders.tscn" id="1_p"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/jerry_can.tscn" id="2_p"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/oil_lantern.tscn" id="3_p"]
