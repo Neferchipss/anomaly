@@ -130,8 +130,28 @@ static func shared() -> Settings:
 
 func _init(file_path: String = PATH) -> void:
 	path = file_path
+	ensure_pad_ui_buttons()
 	for key: StringName in TUNE_FIELDS:
 		_tune_defaults[key] = Tune.data.get(TUNE_FIELDS[key])
+
+
+## Godot 4.6's built-in `ui_accept` / `ui_cancel` have no gamepad button (checked headless: only
+## Enter, Space and Escape), so a pad could not press or back out of any menu. This puts A on
+## `ui_accept` and B on `ui_cancel` once, for every screen; screens just listen for `ui_cancel`.
+## Safe to call again.
+static func ensure_pad_ui_buttons() -> void:
+	for pair: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		var action: StringName = pair[0]
+		if not InputMap.has_action(action):
+			continue
+		var has_pad: bool = false
+		for ev: InputEvent in InputMap.action_get_events(action):
+			if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == pair[1]:
+				has_pad = true
+		if not has_pad:
+			var pad := InputEventJoypadButton.new()
+			pad.button_index = pair[1]
+			InputMap.action_add_event(action, pad)
 
 
 ## "68° V (103° H)": vertical FOV in degrees plus the horizontal one at `aspect` (width / height).
