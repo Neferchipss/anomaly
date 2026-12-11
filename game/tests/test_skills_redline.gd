@@ -115,12 +115,19 @@ func test_aftershock_widens_the_burst_to_10_m_only_when_owned() -> void:
 func test_aftershock_keeps_herald_cables_snapped_6_s_only_when_owned() -> void:
 	for owned: bool in [false, true]:
 		await _setup([&"aftershock"] if owned else [])
+		# Max 1 Herald alive: one leaked by an earlier test in this process would make ours a
+		# rejected duplicate that never hears the Burst. Clear strays first.
+		for stray: Node in _tree().get_nodes_in_group(&"herald"):
+			if is_instance_valid(stray):
+				stray.get_parent().remove_child(stray)
+				stray.free()
 		var herald: Node3D = HERALD.instantiate()
 		herald.set(&"ai_enabled", false)
 		herald.set(&"apply_gravity", false)
 		herald.position = Vector3(0.0, 0.0, -30.0)
 		_world.add_child(herald)
 		herald.set_physics_process(false)
+		_check(not bool(herald.call(&"is_rejected_duplicate")), "the Herald was rejected as a duplicate")
 		_use_burst()
 		var want: float = 6.0 if owned else 4.0
 		var left: float = herald.get(&"_burst_snap_left")
