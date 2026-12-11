@@ -1,6 +1,6 @@
-extends SceneTree
+extends Node
 ## Runs the bot on all nine arenas and compares what it measured with the BALANCE.md targets (#1321).
-##   godot --headless --path game -s res://tools/bot/balance_check.gd [-- --runs=1 --time-scale=4]
+##   godot --headless --path game res://tools/bot/balance_check.tscn [-- --time-scale=4 --arena=res://...]
 ## Prints one table, PASS / MISS per target. The numbers come from `BotTelemetry` (one JSON per run);
 ## `evaluate()` and `format_table()` are static so a test can feed them any telemetry.
 
@@ -36,7 +36,7 @@ const DEFAULT_TIME_SCALE := 4.0
 const COLUMNS: Array[String] = ["Kills share", "Dmg taken", "Ammo", "Satchels", "Deaths"]
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	_main.call_deferred()
 
 
@@ -48,10 +48,10 @@ func _main() -> void:
 			time_scale = float(arg.substr("--time-scale=".length()))
 		elif arg.begins_with("--arena="):
 			scenes = [arg.substr("--arena=".length())]
-	await process_frame
+	await get_tree().process_frame
 	var runs: Array = []
 	for scene: String in scenes:
-		var data: Dictionary = await run_arena(self, scene, {"time_scale": time_scale})
+		var data: Dictionary = await run_arena(get_tree(), scene, {"time_scale": time_scale})
 		print("[balance_check] %s: dmg=%.0f deaths=%d satchels=%d cleared=%s %.0fs" % [
 			scene.get_file().get_basename(), float(data.get("damage_taken", 0.0)),
 			int(data.get("deaths", 0)), int(data.get("satchels_used", 0)),
@@ -59,7 +59,7 @@ func _main() -> void:
 		runs.append(data)
 	var result: Dictionary = evaluate(runs)
 	print(format_table(result))
-	quit(0)
+	get_tree().quit(0)
 
 
 ## One bot run on `scene`; returns its telemetry dictionary ({} if it never finished).
