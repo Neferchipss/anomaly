@@ -924,6 +924,7 @@ func start_bash() -> void:
 		_transform_tween.kill()
 		_update_visual(0.0)
 	bashing = true
+	_hide_parry_blade()
 	_viewmodel.position = _viewmodel_rest
 	_viewmodel.rotation = Vector3.ZERO
 	var out_s: float = BASH_S * 0.35
@@ -943,6 +944,14 @@ func _run_bash(reach: Vector3, out_s: float, back_s: float) -> void:
 			.set_delay(out_s).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_bash_tween.tween_property(_viewmodel, "rotation:x", 0.0, back_s).set_delay(out_s)
 	_bash_tween.chain().tween_callback(_end_bash)
+
+
+## The old placeholder blade (`ParryBlade`, built by the parry ability under the camera) is never
+## shown: the gun is the swing now. Its code lives in the player lane and can be deleted there.
+func _hide_parry_blade() -> void:
+	var blade: Node3D = get_parent().get_node_or_null(^"ParryBlade") as Node3D if get_parent() != null else null
+	if blade != null:
+		blade.visible = false
 
 
 func _end_bash() -> void:

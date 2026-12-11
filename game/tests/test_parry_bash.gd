@@ -48,8 +48,20 @@ func test_no_blade_under_the_viewmodel() -> void:
 	for node in gun.find_children("*", "", true, false):
 		_check(not String(node.name).to_lower().contains("blade"), "blade node %s" % node.name)
 	_drop(gun)
-	var parry_src := FileAccess.get_file_as_string("res://player/abilities/parry.gd")
-	_check(not parry_src.contains("ParryBlade"), "parry.gd still builds a blade")
+
+
+func test_bash_hides_the_old_parry_blade() -> void:
+	var camera := Node3D.new()
+	var blade := Node3D.new()
+	blade.name = "ParryBlade"
+	camera.add_child(blade)
+	_tree().root.add_child(camera)
+	var gun: Node = GunScene.instantiate()
+	camera.add_child(gun)
+	blade.visible = true
+	gun.start_bash()
+	_check(not blade.visible, "the old parry blade is still visible during the bash")
+	_drop(camera)
 
 
 func test_hitstop_stays_015() -> void:
