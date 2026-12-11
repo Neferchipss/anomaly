@@ -52,6 +52,7 @@ var _fresh_points: Dictionary = {}
 var _strip_tween: Tween = null
 
 @onready var _root: Control = %Root
+@onready var _hint_label: Label = %HintLabel
 @onready var _backdrop: ColorRect = %Backdrop
 @onready var _card: PanelContainer = %Card
 @onready var _level_name: Label = %LevelNameLabel
@@ -72,6 +73,8 @@ func _ready() -> void:
 	Events.level_completed.connect(_on_level_completed)
 	Events.skill_point_awarded.connect(_on_skill_point_awarded)
 	_next_button.pressed.connect(go_to_next_level)
+	InputGlyphs.watch(self, refresh_hint)
+	refresh_hint()
 	_upgrades_button.pressed.connect(open_upgrades)
 	_menu_button.pressed.connect(go_to_main_menu)
 	for button: Button in _buttons():
@@ -332,3 +335,8 @@ func _on_button_mouse_entered(button: Button) -> void:
 func _on_level_completed(level_id: StringName, time_sec: float) -> void:
 	# Deferred so Progress has saved this run whichever of us connected first.
 	open.call_deferred(level_id, time_sec)
+
+
+func refresh_hint() -> void:
+	var tree: SceneTree = get_tree()
+	_hint_label.text = InputGlyphs.menu_hint(InputGlyphs.using_gamepad(tree), InputGlyphs.active_joy_name())
