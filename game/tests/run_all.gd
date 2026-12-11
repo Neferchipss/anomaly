@@ -5,6 +5,10 @@ const TESTS_ROOT := "res://tests"
 # Filled from the timing table printed at the end of a run; empty = balance by index only.
 const PINNED_SHARDS := {}
 
+# /root's children before the first test file runs: the autoloads. Anything else on /root after a file
+# finishes was left there by that file and is freed before the next one (#1424).
+var _root_baseline: Array[Node] = []
+
 
 func _initialize() -> void:
 	var test_files: Array[String] = []
@@ -46,6 +50,7 @@ func _initialize() -> void:
 	var failures: int = 0
 	var total: int = 0
 	var timings: Array = []
+	_root_baseline.assign(root.get_children())
 
 	for path: String in test_files:
 		var file_start: int = Time.get_ticks_msec()
@@ -104,6 +109,7 @@ func _initialize() -> void:
 		# isolation: no test file may leave an input action held for the next one (#809)
 		for action: StringName in InputMap.get_actions():
 			Input.action_release(action)
+		_free_root_leaks(rel_path)
 		_reset_shared_state()
 
 	timings.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
@@ -128,6 +134,19 @@ func _collect_test_files(dir_path: String, results: Array[String]) -> void:
 
 	for sub_dir: String in dir.get_directories():
 		_collect_test_files(dir_path.path_join(sub_dir), results)
+
+
+## Between test files: a node a test file added under /root and never freed must not reach the next file.
+## A leaked StaticBody3D, for example, blocks every later file's physics queries. Each leak is printed so the
+## file that left it is named in the CI log, then freed.
+func _free_root_leaks(rel_path: String) -> void:
+	for child: Node in root.get_children():
+		if child in _root_baseline or child == current_scene:
+			continue
+		if not child.is_queued_for_deletion():
+			print("LEAK %s: %s" % [rel_path, child.get_path()])
+		root.remove_child(child)
+		child.free()
 
 
 ## Between test files: autoload state a test changed must not reach the next file (#816).

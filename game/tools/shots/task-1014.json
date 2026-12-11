@@ -1,0 +1,429 @@
+{
+ "scene": "res://enemies/boss/boss_core_clips_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 540,
+ "initial_settle_frames": 90,
+ "shots": [
+  {
+   "name": "task-1014-01-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-01-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-02-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 44
+  },
+  {
+   "name": "task-1014-02-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-03-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 14
+  },
+  {
+   "name": "task-1014-03-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-04-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 86
+  },
+  {
+   "name": "task-1014-04-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-05-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 8
+  },
+  {
+   "name": "task-1014-05-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-06-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 8
+  },
+  {
+   "name": "task-1014-06-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-07-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 34
+  },
+  {
+   "name": "task-1014-07-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-08-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 114
+  },
+  {
+   "name": "task-1014-08-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-09-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 14
+  },
+  {
+   "name": "task-1014-09-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-10-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 24
+  },
+  {
+   "name": "task-1014-10-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-11-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 124
+  },
+  {
+   "name": "task-1014-11-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-12-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 14
+  },
+  {
+   "name": "task-1014-12-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-13-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 19
+  },
+  {
+   "name": "task-1014-13-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  },
+  {
+   "name": "task-1014-14-floor",
+   "position": [
+    0,
+    1.7,
+    16
+   ],
+   "look_at": [
+    0,
+    6,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 29
+  },
+  {
+   "name": "task-1014-14-hook",
+   "position": [
+    0,
+    10,
+    12
+   ],
+   "look_at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 68,
+   "settle_frames": 6
+  }
+ ]
+}
