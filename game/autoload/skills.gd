@@ -18,7 +18,7 @@ var _paid: Dictionary = {}
 var _open: bool = true
 ## Highest level reached (an arena of it started, or the level before it was completed).
 var _level_reached: int = 1
-## Picks held at the last `arena_started`; only valid while that arena is running.
+## Picks held at the last `arena_started` / `boss_started`; only valid while that fight is running.
 var _arena_picks: Array[StringName] = []
 var _arena_picks_valid: bool = false
 
@@ -34,6 +34,8 @@ func _ready() -> void:
 	Events.arena_started.connect(_on_arena_started)
 	Events.arena_cleared.connect(_on_arena_cleared)
 	Events.level_completed.connect(_on_level_completed)
+	Events.boss_started.connect(_on_boss_started)
+	Events.boss_defeated.connect(_on_boss_defeated)
 	Events.restart_requested.connect(_on_restart_requested)
 	Events.ledger_first_mark.connect(_on_ledger_first_mark)
 
@@ -211,9 +213,7 @@ func _reach_level(level: int) -> void:
 
 func _on_arena_started(arena_id: StringName) -> void:
 	_reach_level(SkillTreeScript.level_of_arena(arena_id))
-	_arena_picks = owned_ids()
-	_arena_picks_valid = true
-	_set_open(false)
+	_lock_for_fight()
 
 
 func _on_arena_cleared(arena_id: StringName) -> void:
@@ -237,7 +237,23 @@ func _on_ledger_first_mark(level_id: StringName, _mark: StringName) -> void:
 	award(StringName("fun:" + String(level_id)), 1)
 
 
-## A death brings back the picks held when the arena started.
+## The boss fight locks the tree like an arena but sends no `arena_started`, and pays nothing (D-005).
+func _on_boss_started(_weakpoints_per_phase: Array[int]) -> void:
+	_lock_for_fight()
+
+
+func _on_boss_defeated() -> void:
+	_arena_picks_valid = false
+	_set_open(true)
+
+
+func _lock_for_fight() -> void:
+	_arena_picks = owned_ids()
+	_arena_picks_valid = true
+	_set_open(false)
+
+
+## A death brings back the picks held when the arena or boss fight started.
 func _on_restart_requested() -> void:
 	if not _arena_picks_valid:
 		return
