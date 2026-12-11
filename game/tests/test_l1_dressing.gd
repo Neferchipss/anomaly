@@ -59,9 +59,14 @@ func test_dressing_is_placed_clean() -> void:
 	var instances := {}
 	for p: Node3D in props:
 		instances[_kind(p)] = int(instances.get(_kind(p), 0)) + 1
+	# The level is close to its tri budget, so only the light props are repeated; at least two kinds
+	# must be placed in several clusters (instance reuse).
+	var reused := 0
 	for k: String in instances:
-		if int(instances[k]) < 2:
-			fail("prop %s is placed once; instance reuse means it is placed in several clusters" % k)
+		if int(instances[k]) >= 2:
+			reused += 1
+	if reused < 2:
+		fail("only %d prop kinds are placed in several clusters; want at least 2 (instance reuse)" % reused)
 
 	var exclude: Array[RID] = []
 	for body: Node in dressing.find_children("*", "CollisionObject3D", true, false):
