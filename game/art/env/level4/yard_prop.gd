@@ -8,6 +8,7 @@ extends Node3D
 ## collision box the piece wraps, so a layout nudge only has to change one number.
 
 const KIT_DIR := "res://art/env/kit_base08/"
+const LITE_DIR := "res://levels/level4/kit_lite/"
 const TRIM_SHADER := preload("res://art/env/kit_base08/b08_trim.gdshader")
 const TRIM_SLATE := preload("res://art/env/kit_base08/b08_trim.tres")
 const TRIM_ORANGE := preload("res://art/env/kit_base08/b08_trim_orange.tres")
@@ -25,9 +26,15 @@ const PAINT := {
 
 @export var kit: String = ""
 @export var casts_shadow: bool = false
+## Skin pieces that hug a greybox wall (plates, panels, slabs): the wall already casts the shadow (#451).
+@export var no_shadow: bool = false
 @export var orange: bool = false
 @export_enum("none", "dragon_teeth", "sandbags", "floodlight", "emplacement") var kind: String = "none"
 @export var size: Vector3 = Vector3(1, 1, 1)
+## Small kit pieces (#858): when set, `kit` draws once per transform as ONE MultiMesh (one draw call, no shadows).
+@export var instances: Array[Transform3D] = []
+## Use the collapsed copy in `res://levels/level4/kit_lite/` (`make_kit_lite.py`) of a piece too heavy to repeat.
+@export var lite: bool = false
 
 static var _paint_cache: Dictionary = {}
 var _batches: Dictionary = {}
@@ -35,6 +42,9 @@ var _batches: Dictionary = {}
 
 func _ready() -> void:
 	if get_child_count() > 0:
+		return
+	if not instances.is_empty():
+		_build_batch()
 		return
 	if not kit.is_empty():
 		_build_kit()
@@ -74,6 +84,30 @@ func _build_kit() -> void:
 	for n: Node in [inst] + inst.find_children("*", "MeshInstance3D", true, false):
 		if n is MeshInstance3D:
 			(n as MeshInstance3D).material_override = mat
+
+
+func _build_batch() -> void:
+	var path := LITE_DIR + kit + "_lite.glb" if lite else KIT_DIR + kit + ".glb"
+	var packed := load(path) as PackedScene
+	if packed == null:
+		push_error("yard_prop: failed to load %s" % path)
+		return
+	var source: Node = packed.instantiate()
+	var meshes: Array[Node] = source.find_children("*", "MeshInstance3D", true, false)
+	var mi := (source if source is MeshInstance3D else meshes[0]) as MeshInstance3D
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mi.mesh
+	mm.instance_count = instances.size()
+	for i: int in instances.size():
+		mm.set_instance_transform(i, instances[i])
+	source.free()
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "Batch"
+	batch.multimesh = mm
+	batch.material_override = TRIM_ORANGE if orange else TRIM_SLATE
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(batch)
 
 
 # ---------------------------------------------------------------- primitive pieces
@@ -142,7 +176,7 @@ func _build_teeth() -> void:
 	for i: int in range(count):
 		var cm := CylinderMesh.new()
 		cm.radial_segments = 4
-		cm.rings = 1
+		cm.rings = 0
 		cm.height = tooth_h
 		var half_diag: float = minf(tooth_w, d) * 0.7071
 		cm.bottom_radius = half_diag
@@ -190,6 +224,8 @@ func _build_emplacement() -> void:
 	cm.top_radius = 0.09
 	cm.bottom_radius = 0.11
 	cm.height = 2.2
+	cm.radial_segments = 10 # the default 64 x 4 rings cost 768 triangles per barrel (#858)
+	cm.rings = 0
 	_queue("steel", cm, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-82.0)), Vector3(0, 0.95, -0.9)))
 	_box("Shield", "steel", Vector3(1.1, 0.7, 0.08), Vector3(0, 0.95, -0.2))
 	_flush()
@@ -210,6 +246,10 @@ const NO_SHADOW_WORDS: Array[String] = [
 
 func _apply_shadows() -> void:
 	if casts_shadow:
+		return
+	if no_shadow:
+		for n: Node in find_children("*", "MeshInstance3D", true, false):
+			(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return
 	var inv: Transform3D = global_transform.affine_inverse()
 	var scl: Vector3 = global_transform.basis.get_scale().abs()
