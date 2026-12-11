@@ -111,19 +111,13 @@ const ENEMY_KNOWN_OVER := {
 	"res://enemies/boss/boss_debug.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
 	"res://enemies/boss/boss_heart.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
 	"res://enemies/herald/herald.tscn": {"tris": 8174},
-	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026, "draw_items": 18, "omni_spot": 2},
-	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"tris": 11164, "draw_items": 17},
+	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026},
+	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"tris": 11164},
 	"res://enemies/scrap_kite/scrap_kite.tscn": {"tris": 13694, "draw_items": 27},
 }
 
 ## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
 const KNOWN_LOSSLESS: Array[String] = [
-	"res://art/enemies/boss/core_core_albedo.png",
-	"res://art/enemies/boss/core_core_normal.png",
-	"res://art/enemies/boss/core_core_orm.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_albedo.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_normal.png",
-	"res://art/enemies/boss/piston_arm_piston_arm_orm.png",
 	"res://art/enemies/herald/herald_herald_albedo.png",
 	"res://art/enemies/herald/herald_herald_horn_albedo.png",
 	"res://art/enemies/herald/herald_herald_normal.png",
@@ -140,8 +134,6 @@ const KNOWN_LOSSLESS: Array[String] = [
 	"res://art/env/kit_base08/textures/b08_orange_grunge.png",
 	"res://art/env/kit_base08/textures/b08_slate.png",
 	"res://art/env/kit_base08/textures/b08_trim_normal.png",
-	"res://art/props/remnants/remnant_glow_mask.png",
-	"res://art/props/remnants/remnant_palette.png",
 ]
 
 ## Textures over 1024 px under art/enemies/ (boss excluded).
