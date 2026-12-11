@@ -786,6 +786,8 @@ var aim_assist_slowdown: float:
 @export var damage_numbers_enabled: bool = true
 ## Global scale multiplier for floating damage numbers (for the options menu).
 @export_range(0.5, 2.5, 0.05) var damage_numbers_scale: float = 1.0
+## Half-size of the square box around the screen centre that damage numbers never cover (1280x720 px).
+@export_range(0.0, 200.0, 1.0) var damage_number_crosshair_clear_px: float = 40.0
 
 @export_group("Grapple")
 ## Maximum distance from the camera to target a grapple point.
