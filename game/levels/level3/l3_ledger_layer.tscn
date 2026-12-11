@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/l3_ledger_layer.gd" id="script"]
 [ext_resource type="PackedScene" path="res://systems/breakable/breakable.tscn" id="brk"]
@@ -11,6 +11,10 @@
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_02.tscn" id="sign2"]
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_03.tscn" id="sign3"]
 [ext_resource type="PackedScene" path="res://art/props/signs/tableau_sign_barricade.tscn" id="tab"]
+[ext_resource type="Script" path="res://levels/level1/toy_prop.gd" id="toy_script"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_06.tscn" id="t_a"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_posed_jackal_shell.tscn" id="t_b"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_07.tscn" id="t_c"]
 
 [sub_resource type="BoxShape3D" id="cover_a1"]
 size = Vector3(1.6, 1.1, 1.6)
@@ -196,3 +200,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -5.82, -307)
 
 [node name="Tableau_BarricadeWatch" parent="Signs" instance=ExtResource("tab")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -5.82, -388.9)
+
+[node name="Toys" type="Node3D" parent="."]
+
+[node name="ShantySign" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -40)
+script = ExtResource("toy_script")
+
+[node name="Visual" parent="Toys/ShantySign" instance=ExtResource("t_a")]
+
+[node name="BreachShell" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, -5.82, -340)
+script = ExtResource("toy_script")
+hit_size = Vector3(1, 1.6, 0.8)
+
+[node name="Visual" parent="Toys/BreachShell" instance=ExtResource("t_b")]
+
+[node name="OverlookSign" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, -1.82, -490)
+script = ExtResource("toy_script")
+
+[node name="Visual" parent="Toys/OverlookSign" instance=ExtResource("t_c")]
