@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="2_door"]
@@ -14,6 +14,14 @@
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic_shader"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="prop_script"]
 [ext_resource type="Shader" path="res://art/env/level1/cistern_surface.gdshader" id="surface_shader"]
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="chevron_shader"]
+
+[sub_resource type="ShaderMaterial" id="chevron_mat"]
+shader = ExtResource("chevron_shader")
+
+[sub_resource type="BoxMesh" id="chevron_band"]
+material = SubResource("chevron_mat")
+size = Vector3(3.5, 0.62, 0.43)
 
 [sub_resource type="ShaderMaterial" id="ground_mat"]
 shader = ExtResource("surface_shader")
@@ -1534,6 +1542,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 13.5)
 [node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("2_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.8)
 start_locked = true
+
+[node name="LockedChevrons" type="MeshInstance3D" parent="Arena/Doors/ExitDoor/Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("chevron_band")
 
 [node name="SpawnPoints" type="Node3D" parent="Arena"]
 
