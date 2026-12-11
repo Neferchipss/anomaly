@@ -145,25 +145,30 @@ func _build() -> void:
 	_blade = Node3D.new()
 	_blade.name = "Blade"
 	add_child(_blade)
-	var hub := MeshInstance3D.new()
+	# One mesh, two surfaces (hub, teeth): 2 draw items per saw, not 9, and no shadow (perf budget).
+	var blade_mesh := ArrayMesh.new()
 	var disc := CylinderMesh.new()
 	disc.top_radius = blade_radius_m
 	disc.bottom_radius = blade_radius_m
 	disc.height = 0.12
-	hub.mesh = disc
-	hub.material_override = _mat(HULL, false)
-	hub.position.y = 0.3
-	_blade.add_child(hub)
+	var hub_st := SurfaceTool.new()
+	hub_st.append_from(disc, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.3, 0.0)))
+	hub_st.set_material(_mat(HULL, false))
+	hub_st.commit(blade_mesh)
+	var box := BoxMesh.new()
+	box.size = Vector3(0.45, 0.14, 0.3)
+	var teeth_st := SurfaceTool.new()
 	for i: int in 8:
-		var tooth := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.45, 0.14, 0.3)
-		tooth.mesh = box
-		tooth.material_override = _mat(RED, true)
 		var a: float = TAU * float(i) / 8.0
-		tooth.position = Vector3(cos(a), 0.3, sin(a)) * blade_radius_m
-		tooth.rotation.y = -a
-		_blade.add_child(tooth)
+		var at := Vector3(cos(a), 0.3, sin(a)) * blade_radius_m
+		teeth_st.append_from(box, 0, Transform3D(Basis(Vector3.UP, -a), at))
+	teeth_st.set_material(_mat(RED, true))
+	teeth_st.commit(blade_mesh)
+	var blade := MeshInstance3D.new()
+	blade.name = "BladeMesh"
+	blade.mesh = blade_mesh
+	blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_blade.add_child(blade)
 	var shape := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
 	cyl.radius = blade_radius_m

@@ -16,6 +16,9 @@ const PHASE_TARGETS_S: Array[float] = [80.0, 90.0, 70.0]
 const TOKEN_STARVE_S := 3.0
 ## Where the plinth top sits above the stage floor (the saws live on the floor).
 const PLINTH_TOP_M := 1.5
+## Where the cables meet the core: the reactor-heart shell's centre, metres above the Core's `Body`
+## origin (#850 model). Was the tuning field `boss_core_body_center_y_m`, deleted as unread in #1220.
+const CABLE_ATTACH_Y_M := 4.8
 
 ## Tests turn this off and call `advance()` themselves.
 @export var auto_advance: bool = true
@@ -67,7 +70,7 @@ func _ready() -> void:
 	# the cables hang from the core's centre, wherever the core has glided to
 	var attach := Marker3D.new()
 	attach.name = "CableAttach"
-	attach.position = Vector3(0.0, Tune.data.boss_core_body_center_y_m, 0.0)
+	attach.position = Vector3(0.0, CABLE_ATTACH_Y_M, 0.0)
 	core.get_node("Body").add_child(attach)
 	for cable: BossCable in cables:
 		cable.core_target = attach
