@@ -7,6 +7,9 @@ const SkillTreeScript := preload("res://core/skill_tree.gd")
 const PATH := "user://skills.cfg"
 const HEADLESS_PATH := "user://skills_headless.cfg"
 const SECTION := "skills"
+## DESIGN.md Points (Decided 2026-12-11): the first clear of the final boss pays the 4 points once
+## meant for a harder difficulty. `award` keeps it to once per save and refuses it under Borrowed Time.
+const BOSS_CLEAR_POINTS := 4
 
 ## Where this instance saves. Tests set it before adding the node to the tree.
 var save_path: String = ""
@@ -36,6 +39,7 @@ func _ready() -> void:
 	Events.level_completed.connect(_on_level_completed)
 	Events.restart_requested.connect(_on_restart_requested)
 	Events.ledger_first_mark.connect(_on_ledger_first_mark)
+	Events.boss_defeated.connect(_on_boss_defeated)
 
 
 func owns(id: StringName) -> bool:
@@ -235,6 +239,11 @@ func _on_level_completed(level_id: StringName, _time_sec: float) -> void:
 ## D-006 fun layer: a level's first Ledger Mark pays one point (`award` keeps it to once per save).
 func _on_ledger_first_mark(level_id: StringName, _mark: StringName) -> void:
 	award(StringName("fun:" + String(level_id)), 1)
+
+
+## DESIGN.md Points: the final boss pays once (the boss itself pays no arena points, D-005).
+func _on_boss_defeated() -> void:
+	award(&"boss_clear", BOSS_CLEAR_POINTS)
 
 
 ## A death brings back the picks held when the arena started.
