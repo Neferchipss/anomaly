@@ -1,0 +1,156 @@
+{
+  "start": "res://levels/level3/level_3.tscn",
+  "max_total_s": 120,
+  "steps": [
+    {
+      "kind": "wait",
+      "s": 1
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        0,
+        -2.4,
+        -239.5
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 3
+    },
+    {
+      "kind": "mark",
+      "label": "bazaar_entered"
+    },
+    {
+      "kind": "press",
+      "action": "mode_volley",
+      "hold_s": 0.05
+    },
+    {
+      "kind": "look_at",
+      "group": "brute",
+      "pick": "nearest",
+      "over_s": 0.5,
+      "y_offset": 1.2
+    },
+    {
+      "kind": "press",
+      "action": "fire",
+      "hold_s": 0.08,
+      "repeat": 3,
+      "interval_s": 1.0
+    },
+    {
+      "kind": "mark",
+      "label": "brute_rear_tank_hit"
+    },
+    {
+      "kind": "press",
+      "action": "satchel",
+      "hold_s": 0.08
+    },
+    {
+      "kind": "mark",
+      "label": "satchel_thrown"
+    },
+    {
+      "kind": "wait",
+      "s": 1
+    },
+    {
+      "kind": "press",
+      "action": "satchel",
+      "hold_s": 0.08
+    },
+    {
+      "kind": "mark",
+      "label": "satchel_detonated"
+    },
+    {
+      "kind": "wait",
+      "s": 1
+    },
+    {
+      "kind": "look_at",
+      "group": "brute",
+      "pick": "nearest",
+      "over_s": 0.5,
+      "y_offset": 1.2
+    },
+    {
+      "kind": "loop",
+      "for_s": 10,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.5,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "brute",
+          "pick": "nearest",
+          "over_s": 0.25,
+          "y_offset": 1.2,
+          "track_s": 0.5
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "brute_killed"
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        0,
+        -5.0,
+        -285
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 1
+    },
+    {
+      "kind": "look",
+      "yaw_deg": 0,
+      "pitch_deg": -60,
+      "over_s": 0.3
+    },
+    {
+      "kind": "press",
+      "action": "satchel",
+      "hold_s": 0.08
+    },
+    {
+      "kind": "wait",
+      "s": 0.6
+    },
+    {
+      "kind": "press",
+      "action": "jump",
+      "hold_s": 0.1,
+      "nowait": true
+    },
+    {
+      "kind": "press",
+      "action": "satchel",
+      "hold_s": 0.08
+    },
+    {
+      "kind": "wait",
+      "s": 1.0
+    },
+    {
+      "kind": "mark",
+      "label": "blast_jump_ledge"
+    }
+  ]
+}

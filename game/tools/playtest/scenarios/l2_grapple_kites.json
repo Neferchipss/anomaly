@@ -1,0 +1,196 @@
+{
+  "start": "res://levels/level2/level_2.tscn",
+  "max_total_s": 120,
+  "steps": [
+    {
+      "kind": "wait",
+      "s": 1
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        -6,
+        1.2,
+        -68
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 0.6
+    },
+    {
+      "kind": "press",
+      "action": "move",
+      "hold_s": 1.2,
+      "dir": "forward"
+    },
+    {
+      "kind": "wait",
+      "s": 0.5
+    },
+    {
+      "kind": "mark",
+      "label": "grapple_picked_up"
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        0,
+        1.0,
+        -106
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 1
+    },
+    {
+      "kind": "look_at",
+      "node_path": "Level2/RiggersGap/GrapplePoints/Hook1",
+      "over_s": 0.4
+    },
+    {
+      "kind": "press",
+      "action": "grapple",
+      "hold_s": 0.1
+    },
+    {
+      "kind": "wait_event",
+      "name": "grapple_ended",
+      "timeout_s": 3
+    },
+    {
+      "kind": "look_at",
+      "node_path": "Level2/RiggersGap/GrapplePoints/Hook2",
+      "over_s": 0.4
+    },
+    {
+      "kind": "press",
+      "action": "grapple",
+      "hold_s": 0.1
+    },
+    {
+      "kind": "wait_event",
+      "name": "grapple_ended",
+      "timeout_s": 3
+    },
+    {
+      "kind": "wait",
+      "s": 1.5
+    },
+    {
+      "kind": "mark",
+      "label": "grapple_hooks_crossed"
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        23,
+        9.6,
+        -442.8
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 1.5
+    },
+    {
+      "kind": "mark",
+      "label": "derrick_entered"
+    },
+    {
+      "kind": "press",
+      "action": "mode_pistol",
+      "hold_s": 0.05
+    },
+    {
+      "kind": "look_at",
+      "group": "scrap_kite",
+      "pick": "nearest",
+      "over_s": 0.5,
+      "y_offset": 0.0
+    },
+    {
+      "kind": "loop",
+      "for_s": 6,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.5,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "scrap_kite",
+          "pick": "nearest",
+          "over_s": 0.25,
+          "y_offset": 0.0,
+          "track_s": 0.5
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "kite_lift_core_hit"
+    },
+    {
+      "kind": "look_at",
+      "group": "jackal_pouncer",
+      "pick": "nearest",
+      "over_s": 0.4,
+      "y_offset": 0.5
+    },
+    {
+      "kind": "loop",
+      "for_s": 6,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "parry",
+          "hold_s": 0.15
+        },
+        {
+          "kind": "wait",
+          "s": 0.6
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "pouncer_leap_parried"
+    },
+    {
+      "kind": "loop",
+      "for_s": 6,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.5,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "enemy",
+          "pick": "nearest",
+          "over_s": 0.25,
+          "y_offset": 0.0,
+          "track_s": 0.5
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "enemy_killed"
+    }
+  ]
+}

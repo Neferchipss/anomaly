@@ -27,11 +27,14 @@ func _scenario_files() -> Array[String]:
 	return found
 
 
-func test_the_five_scenarios_exist() -> void:
+func test_the_nine_scenarios_exist() -> void:
 	var names: Array[String] = []
 	for p: String in _scenario_files():
 		names.append(p.get_file().get_basename())
-	for want: String in ["menu_to_level1", "grapple_course", "weapons", "arena_fight", "satchel_rage"]:
+	for want: String in [
+		"menu_to_level1", "grapple_course", "weapons", "arena_fight", "satchel_rage",
+		"l2_grapple_kites", "l3_brute_volley", "l4_herald_yard", "l5_foundry_boss",
+	]:
 		if not names.has(want):
 			fail("missing scenario %s.json" % want)
 
@@ -50,6 +53,26 @@ func test_every_scenario_parses_and_presses_real_actions() -> void:
 			fail("%s has no steps" % path.get_file())
 			continue
 		_check_steps(path.get_file(), scenario["steps"] as Array)
+
+
+func test_level_scenarios_start_on_their_level_stay_under_120s_and_mark_proof() -> void:
+	var starts: Dictionary = {
+		"l2_grapple_kites": "level_2.tscn", "l3_brute_volley": "level_3.tscn",
+		"l4_herald_yard": "level_4.tscn", "l5_foundry_boss": "level_5.tscn",
+	}
+	for sc: String in starts:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SCENARIO_DIR.path_join(sc + ".json")))
+		if typeof(parsed) != TYPE_DICTIONARY:
+			fail("%s did not parse" % sc)
+			continue
+		var scenario: Dictionary = parsed
+		if not str(scenario.get("start", "")).ends_with(str(starts[sc])):
+			fail("%s must start at %s" % [sc, starts[sc]])
+		if float(scenario.get("max_total_s", 999.0)) > 120.0:
+			fail("%s max_total_s is over 120" % sc)
+		var steps: Array = scenario.get("steps", [])
+		if steps.is_empty() or str((steps[steps.size() - 1] as Dictionary).get("kind", "")) != "mark":
+			fail("%s must end with a mark step" % sc)
 
 
 func _check_steps(file: String, steps: Array) -> void:

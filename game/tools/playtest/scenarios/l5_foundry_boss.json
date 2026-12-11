@@ -1,0 +1,136 @@
+{
+  "start": "res://levels/level5/level_5.tscn",
+  "max_total_s": 120,
+  "steps": [
+    {
+      "kind": "wait",
+      "s": 1
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        0,
+        -14.5,
+        -242
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 3
+    },
+    {
+      "kind": "mark",
+      "label": "foundry_entered"
+    },
+    {
+      "kind": "set_prop",
+      "node_path": "Level5/Player/Rage",
+      "prop": "meter",
+      "value": 100.0
+    },
+    {
+      "kind": "wait",
+      "s": 0.5
+    },
+    {
+      "kind": "press",
+      "action": "rage",
+      "hold_s": 0.1
+    },
+    {
+      "kind": "mark",
+      "label": "rage_triggered"
+    },
+    {
+      "kind": "press",
+      "action": "mode_rifle",
+      "hold_s": 0.05
+    },
+    {
+      "kind": "look_at",
+      "group": "brute",
+      "pick": "nearest",
+      "over_s": 0.5,
+      "y_offset": 0.8
+    },
+    {
+      "kind": "loop",
+      "for_s": 10,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.5,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "brute",
+          "pick": "nearest",
+          "over_s": 0.25,
+          "y_offset": 0.8,
+          "track_s": 0.5
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "foundry_brute_hit"
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        -15,
+        -6.5,
+        -539.8
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 3
+    },
+    {
+      "kind": "mark",
+      "label": "boss_hall_entered"
+    },
+    {
+      "kind": "look_at",
+      "group": "enemy",
+      "pick": "nearest",
+      "over_s": 0.6,
+      "y_offset": 0.0
+    },
+    {
+      "kind": "loop",
+      "for_s": 12,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.5,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "enemy",
+          "pick": "nearest",
+          "over_s": 0.25,
+          "y_offset": 0.0,
+          "track_s": 0.5
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "arm_joint_broken"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "start": "res://levels/level4/level_4.tscn",
+  "max_total_s": 120,
+  "steps": [
+    {
+      "kind": "wait",
+      "s": 1
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        -43.6,
+        1.84,
+        -455
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 3
+    },
+    {
+      "kind": "mark",
+      "label": "killing_yard_entered"
+    },
+    {
+      "kind": "press",
+      "action": "mode_rifle",
+      "hold_s": 0.05
+    },
+    {
+      "kind": "look_at",
+      "group": "herald",
+      "pick": "nearest",
+      "over_s": 0.6,
+      "y_offset": 3.0
+    },
+    {
+      "kind": "loop",
+      "for_s": 10,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.5,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "herald",
+          "pick": "nearest",
+          "over_s": 0.25,
+          "y_offset": 3.0,
+          "track_s": 0.5
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "herald_horn_crown_hit"
+    },
+    {
+      "kind": "set_prop",
+      "node_path": "Level4/Player/Rage",
+      "prop": "meter",
+      "value": 100.0
+    },
+    {
+      "kind": "wait",
+      "s": 0.5
+    },
+    {
+      "kind": "press",
+      "action": "rage",
+      "hold_s": 0.1
+    },
+    {
+      "kind": "mark",
+      "label": "rage_burst"
+    },
+    {
+      "kind": "wait",
+      "s": 1.5
+    },
+    {
+      "kind": "look_at",
+      "group": "herald",
+      "pick": "nearest",
+      "over_s": 0.5,
+      "y_offset": 1.0
+    },
+    {
+      "kind": "loop",
+      "for_s": 8,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.5,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "enemy",
+          "pick": "nearest",
+          "over_s": 0.25,
+          "y_offset": 0.0,
+          "track_s": 0.5
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "cables_snapped_herald_down"
+    }
+  ]
+}
