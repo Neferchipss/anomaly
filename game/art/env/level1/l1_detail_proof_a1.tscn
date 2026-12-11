@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://art/env/level1/l1_detail_proof.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_a1_dry_cistern.tscn" id="2"]
+
+[node name="L1DetailProof" type="Node3D"]
+script = ExtResource("1")
+arena_scene = ExtResource("2")

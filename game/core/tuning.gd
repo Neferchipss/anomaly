@@ -7,6 +7,8 @@ extends Resource
 @export_range(1.0, 1000.0, 1.0) var player_max_health: float = 100.0
 @export_range(0.5, 50.0, 0.1) var player_run_speed: float = 10.5
 @export_range(0.1, 20.0, 0.05) var player_jump_height_m: float = 1.6
+@export_range(0.0, 0.5, 0.01) var coyote_time_s: float = 0.10
+@export_range(0.0, 0.5, 0.01) var jump_buffer_s: float = 0.12
 @export_range(0.0, 1.0, 0.05) var player_air_control: float = 0.7
 @export_range(0.5, 4.0, 0.05) var player_eye_height_m: float = 1.7
 @export_range(1.0, 100.0, 0.5) var player_gravity_mps2: float = 28.0
@@ -514,7 +516,9 @@ var aim_assist_slowdown: float:
 ## Minimum impulse multiplier at the outer edge of an explosion's radius.
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
-@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.25
+@export_range(0.0, 5.0, 0.05) var enemy_death_cleanup_delay_s: float = 0.6
+## Seconds a dead enemy holds its hit pose (visual unchanged) before the squash starts; part of the cleanup delay.
+@export_range(0.0, 2.0, 0.05) var enemy_death_hold_s: float = 0.15
 ## Metres below its spawn height at which an enemy counts as fallen out of the world and is put back at its chute.
 @export_range(5.0, 200.0, 1.0) var enemy_fall_limit_m: float = 30.0
 ## Seconds an enemy may make no progress (moved < 1 m, target > 6 m away) before it is put back at its chute.

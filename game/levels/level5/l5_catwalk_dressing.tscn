@@ -1,0 +1,44 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/sam3d/generator.tscn" id="1_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/car_battery.tscn" id="2_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/cable_spool.tscn" id="3_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/fuel_pump.tscn" id="4_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/barrel.tscn" id="5_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/searchlight.tscn" id="6_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/gas_cylinders.tscn" id="7_p"]
+
+[node name="CatwalkDressing" type="Node3D"]
+
+[node name="LandGen" parent="." instance=ExtResource("1_p")]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -26.000, -22.000, -309.800)
+
+[node name="LandBattery" parent="." instance=ExtResource("2_p")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -24.700, -22.000, -309.200)
+
+[node name="LandSpool" parent="." instance=ExtResource("3_p")]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -26.000, -22.000, -312.000)
+
+[node name="LandPump" parent="." instance=ExtResource("4_p")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -4.000, -22.000, -309.800)
+
+[node name="LandBarrel" parent="." instance=ExtResource("5_p")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, -4.200, -22.000, -312.200)
+
+[node name="TermLight" parent="." instance=ExtResource("6_p")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -5.600, -16.000, -396.500)
+
+[node name="TermBarrelA" parent="." instance=ExtResource("5_p")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -5.800, -16.000, -399.000)
+
+[node name="TermCylinders" parent="." instance=ExtResource("7_p")]
+transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, -5.700, -16.000, -401.000)
+
+[node name="DeckGen" parent="." instance=ExtResource("1_p")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -8.900, -8.000, -484.000)
+
+[node name="DeckSpool" parent="." instance=ExtResource("3_p")]
+transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, -8.800, -8.000, -486.400)
+
+[node name="DeckBattery" parent="." instance=ExtResource("2_p")]
+transform = Transform3D(0.08716, 0, -0.99619, 0, 1, 0, 0.99619, 0, 0.08716, -9.400, -8.000, -482.400)
