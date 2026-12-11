@@ -87,7 +87,7 @@ Enter from the +3.5 m alcove, drop (one-way) into the throat, lockdown trigger f
 ### Wave pressure
 1. **Wave 1:** 6 Claws, three per alley (back-wall chute + side chute in each of the west and east alleys): a pincer from both sides of the street.
 2. **Wave 2:** 3 Pouncers from rooftop chutes (hidden behind stall screens) + 4 Claws from the alleys: you are hit from above while the gutter fills.
-3. **Wave 3:** 2 Pouncers + 7 Claws: the dense alley rush the Volley Gun is for.
+3. **Wave 3:** 2 Pouncers + 7 Claws + 1 Kite (`KiteOrbit1`, `../KiteOrbit1` in the wave file; #751): the dense alley rush the Volley Gun is for, with an air threat overhead.
 
 Spawn chutes (`SpawnChute`) are all out of view from the entry (tested by raycast).
 
@@ -133,3 +133,7 @@ Health (`health_small`) on three rooftops; ammo (`ammo_rifle_pickup` + `ammo_vol
 ## Street dressing (#902)
 
 `l3_street_dressing.tscn` (instanced as `StreetDressing` in `level_3.tscn`, level-space positions) holds 27 SAM 3D props (gas cylinders, toolboxes, oil lanterns, wheelbarrows, pallet stacks, jerry cans) in clusters of 2-4 against the street walls and arena rims: entry-yard stash and barrow, plaza swap, breach cart, and four camps in the Overpass Plaza corners. Test `test_l3_dressing.gd` raycasts each onto the floor, checks fight-lane and light clearance, and caps the added draw items. Re-place a prop by editing its transform; keep it >= 2 m off the chute-to-centre lanes.
+
+### Bazaar dressing (#990)
+
+`l3_bazaar_dressing.tscn` (instanced as `Props/BazaarDressing` in the Bazaar, which carries the street slab's 2.6 degree tilt so props sit at local y 0) holds 13 SAM 3D props in five camps: west and east top corners, an east-wall barrow, and both bottom corners against the end wall. Gotchas: the three diagonal bus hulls and the chute-to-centre lanes (roof chutes at z -20 cross the west wall around z -12) leave only those wall stretches free; the Bazaar is at 299 of the 300-caster budget, so every extra prop needs another one removed or shadow-free. Test `test_l3_a1_bazaar_dressing.gd`.
