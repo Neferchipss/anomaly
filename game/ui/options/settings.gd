@@ -34,6 +34,12 @@ const DEFAULTS: Dictionary = {
 	&"reduce_flashing": ["gameplay", false],
 	&"impact_feel": ["gameplay", null],
 	&"fov": ["video", null],
+	&"window_mode": ["video", "windowed"],
+	&"render_scale": ["video", 100],
+	&"vsync": ["video", true],
+	&"max_fps": ["video", 0],
+	&"brightness": ["video", 1.0],
+	&"quality": ["video", "high"],
 	&"master_volume": ["audio", 100],
 	&"music_volume": ["audio", 100],
 	&"sfx_volume": ["audio", 100],
@@ -66,6 +72,8 @@ const RANGES: Dictionary = {
 	&"aim_assist": [0, 100],
 	&"impact_feel": [0, 100],
 	&"fov": [40.0, 100.0],
+	&"render_scale": [50, 100],
+	&"brightness": [0.8, 1.2],
 	&"master_volume": [0, 100],
 	&"music_volume": [0, 100],
 	&"sfx_volume": [0, 100],
@@ -76,7 +84,20 @@ const DAMAGE_NUMBER_SCALES: Dictionary = {"s": 0.75, "m": 1.0, "l": 1.4}
 const CHOICES: Dictionary = {
 	&"response_curve": ["linear", "exponential"],
 	&"damage_number_size": ["s", "m", "l"],
+	&"window_mode": ["windowed", "borderless", "fullscreen"],
+	&"max_fps": [30, 60, 120, 144, 0],
+	&"quality": ["low", "high"],
 }
+## Video rows with no effect in a browser build.
+const WEB_HIDDEN_KEYS: Array[StringName] = [&"window_mode", &"vsync", &"max_fps"]
+## Window mode choice -> `DisplayServer.WindowMode`.
+const WINDOW_MODES: Dictionary = {
+	"windowed": DisplayServer.WINDOW_MODE_WINDOWED,
+	"borderless": DisplayServer.WINDOW_MODE_FULLSCREEN,
+	"fullscreen": DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN,
+}
+const META_SHADOW := &"_quality_shadow"
+const META_BRIGHTNESS := &"_brightness_base"
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
 	&"look_up", &"look_down", &"look_left", &"look_right",
@@ -90,6 +111,10 @@ static var _shared: Settings
 var path: String
 var _values: Dictionary = {}
 var _tune_defaults: Dictionary = {}
+## Last values handed to the engine (tests read these where headless ignores the call).
+var applied_window_mode: int = -1
+var applied_vsync_mode: int = -1
+var _tree_hooked: bool = false
 
 
 static func shared() -> Settings:
@@ -107,6 +132,25 @@ func _init(file_path: String = PATH) -> void:
 	path = file_path
 	for key: StringName in TUNE_FIELDS:
 		_tune_defaults[key] = Tune.data.get(TUNE_FIELDS[key])
+
+
+## "68° V (103° H)": vertical FOV in degrees plus the horizontal one at `aspect` (width / height).
+## Without an aspect it uses the main viewport, and 16:9 when there is none.
+static func fov_text(vfov_deg: float, aspect: float = 0.0) -> String:
+	if aspect <= 0.0:
+		aspect = 16.0 / 9.0
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree != null and tree.root != null:
+			var size: Vector2 = tree.root.get_visible_rect().size
+			if size.y > 0.0:
+				aspect = size.x / size.y
+	var hfov: float = rad_to_deg(2.0 * atan(tan(deg_to_rad(vfov_deg) * 0.5) * aspect))
+	return "%d° V (%d° H)" % [roundi(vfov_deg), roundi(hfov)]
+
+
+## Rows of the Video tab that exist on this platform.
+static func video_key_visible(key: StringName, web: bool = OS.has_feature("web")) -> bool:
+	return not (web and WEB_HIDDEN_KEYS.has(key))
 
 
 func get_default(key: StringName) -> Variant:
@@ -145,6 +189,7 @@ func reset_section(section: String) -> void:
 			Tune.data.set(TUNE_FIELDS[key], _tune_defaults[key])
 			_apply_camera(key)
 		_apply_gameplay(key, DEFAULTS[key][1])
+		_apply_video(key, DEFAULTS[key][1])
 		if CONTROL_KEYS.has(key):
 			_apply_controls(key, DEFAULTS[key][1])
 		settings_changed.emit(key)
@@ -327,7 +372,7 @@ func _sanitize(key: StringName, value: Variant) -> Variant:
 		return value if CHOICES[key].has(value) else DEFAULTS[key][1]
 	if RANGES.has(key):
 		var clamped: float = clampf(float(value), RANGES[key][0], RANGES[key][1])
-		return roundi(clamped) if key in [&"aim_assist", &"impact_feel"] or VOLUME_BUSES.has(key) else clamped
+		return roundi(clamped) if key in [&"aim_assist", &"impact_feel", &"render_scale"] or VOLUME_BUSES.has(key) else clamped
 	return bool(value)
 
 
@@ -341,6 +386,7 @@ func _apply(key: StringName) -> void:
 		Tune.data.set(TUNE_FIELDS[key], _values[key] / scale)
 		_apply_camera(key)
 	_apply_gameplay(key, _values[key])
+	_apply_video(key, _values[key])
 
 
 ## Gameplay toggles that the gore and damage number code reads from `Tune.data`.
@@ -392,3 +438,87 @@ func _apply_volume(key: StringName, percent: Variant) -> void:
 	var linear: float = float(percent) / 100.0
 	AudioServer.set_bus_mute(bus, linear <= 0.0)
 	AudioServer.set_bus_volume_db(bus, linear_to_db(linear))
+
+
+# --- Video ------------------------------------------------------------------
+
+func _apply_video(key: StringName, value: Variant) -> void:
+	match key:
+		&"window_mode":
+			applied_window_mode = WINDOW_MODES.get(value, DisplayServer.WINDOW_MODE_WINDOWED)
+			if not OS.has_feature("web"):
+				DisplayServer.window_set_mode(applied_window_mode)
+		&"render_scale":
+			var tree := Engine.get_main_loop() as SceneTree
+			if tree != null and tree.root != null:
+				tree.root.scaling_3d_scale = float(value) / 100.0
+		&"vsync":
+			applied_vsync_mode = DisplayServer.VSYNC_ENABLED if bool(value) else DisplayServer.VSYNC_DISABLED
+			if not OS.has_feature("web"):
+				DisplayServer.window_set_vsync_mode(applied_vsync_mode)
+		&"max_fps":
+			Engine.max_fps = int(value)
+		&"brightness", &"quality":
+			_hook_tree()
+			_apply_scene_video()
+
+
+## Applies brightness and quality to everything in the running scene.
+func _apply_scene_video() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return
+	_apply_scene_node(tree.root)
+
+
+func _apply_scene_node(node: Node) -> void:
+	if node is WorldEnvironment:
+		apply_brightness_to(node as WorldEnvironment)
+	elif node is Light3D:
+		apply_quality_to(node as Light3D)
+	for child: Node in node.get_children():
+		_apply_scene_node(child)
+
+
+## Scales the environment's own brightness by the setting; 1.0 gives the scene back untouched.
+func apply_brightness_to(world: WorldEnvironment) -> void:
+	var env: Environment = world.environment
+	if env == null:
+		return
+	if not env.has_meta(META_BRIGHTNESS):
+		env.set_meta(META_BRIGHTNESS, [env.adjustment_enabled, env.adjustment_brightness])
+	var base: Array = env.get_meta(META_BRIGHTNESS)
+	var factor: float = float(get_value(&"brightness"))
+	if is_equal_approx(factor, 1.0):
+		env.adjustment_enabled = base[0]
+		env.adjustment_brightness = base[1]
+	else:
+		env.adjustment_enabled = true
+		env.adjustment_brightness = base[1] * factor
+
+
+## Low quality turns the light's shadows off; high gives back what the scene had.
+func apply_quality_to(light: Light3D) -> void:
+	if not light.has_meta(META_SHADOW):
+		light.set_meta(META_SHADOW, light.shadow_enabled)
+	light.shadow_enabled = bool(light.get_meta(META_SHADOW)) and get_value(&"quality") != "low"
+
+
+func _hook_tree() -> void:
+	if _tree_hooked:
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	_tree_hooked = true
+	tree.node_added.connect(_on_node_added)
+
+
+func _on_node_added(node: Node) -> void:
+	if node is WorldEnvironment:
+		# The environment resource may be assigned after the node enters the tree.
+		(func() -> void:
+			if is_instance_valid(node):
+				apply_brightness_to(node as WorldEnvironment)).call_deferred()
+	elif node is Light3D:
+		apply_quality_to(node as Light3D)
