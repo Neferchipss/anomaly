@@ -66,11 +66,8 @@ var _rage_scale: float = 1.0
 ## True while a Rage shot's hit is being applied, so a kill it causes can be told apart.
 var _applying_rage_hit: bool = false
 var _rage_burst_left: int = 0
-## A mode switch asked for during a Rage burst; applied once the burst has finished (#740).
-var _pending_mode: WeaponMode = null
 var _fire_was_down: bool = false
 var _fire_pressed_this_tick: bool = false
-var _pending_delay_s: float = 0.0
 var _rage_burst_timer: float = 0.0
 var _rage_burst_interval: float = 0.0
 var _rage_burst_round_damage: float = 0.0
@@ -142,7 +139,6 @@ func _physics_process(delta: float) -> void:
 	_tick_empty_swap(delta)
 	if _rage_burst_left > 0:
 		_step_rage_burst(delta)
-		_apply_pending_mode()
 		return
 	if Input.is_action_just_pressed(&"reload"):
 		reload()
@@ -344,12 +340,6 @@ func _find_mode(id: StringName) -> WeaponMode:
 
 
 func _equip(mode: WeaponMode, delay_s: float) -> void:
-	if _rage_burst_left > 0:
-		# never cancel the rounds still to come: switch when the burst has finished
-		_pending_mode = mode
-		_pending_delay_s = delay_s
-		return
-	_pending_mode = null
 	_cancel_rage_burst()
 	_cancel_reload()
 	_ammo[_mode.id].stow_left = Tune.data.stowed_reload_s
@@ -359,16 +349,6 @@ func _equip(mode: WeaponMode, delay_s: float) -> void:
 	_switch_left = maxf(delay_s, 0.0)
 	_update_visual(_switch_left)
 	_announce()
-
-
-## Applies the mode switch asked for during a Rage burst, once the burst is over.
-func _apply_pending_mode() -> void:
-	if _rage_burst_left > 0 or _pending_mode == null:
-		return
-	var mode: WeaponMode = _pending_mode
-	_pending_mode = null
-	if mode != _mode and _mode_allowed(mode):
-		_equip(mode, _pending_delay_s)
 
 
 ## Ends a running reload without filling the magazine.
@@ -615,7 +595,6 @@ func _fire_rage_rifle_round() -> void:
 
 
 func _cancel_rage_burst() -> void:
-	_pending_mode = null
 	_rage_burst_left = 0
 	_rage_burst_timer = 0.0
 	_rage_burst_interval = 0.0

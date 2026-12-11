@@ -1,6 +1,5 @@
 extends RefCounted
-## Headless tests for Task #740: the Rage shot needs a fresh trigger press, a mode switch never
-## cancels a started Rage burst, the new events fire, and the boom cue plays on a Rage shot only.
+## Headless tests for Task #740: the Rage shot needs a fresh trigger press, the new events fire, and the boom cue plays on a Rage shot only.
 
 const PLAYER := "res://player/player.tscn"
 const WEAPON_AUDIO_SCENE := preload("res://audio/weapons/weapon_audio.tscn")
@@ -45,28 +44,6 @@ func test_held_trigger_does_not_spend_rage_shot_but_a_fresh_press_does() -> void
 	if bool(_gun.call(&"is_rage_shot_ready")):
 		fail("Rage shot still ready after the fresh press")
 	print("RAGE_LOG ", _log)
-	_done()
-
-
-func test_mode_switch_during_rage_burst_waits_and_keeps_all_ten_rounds() -> void:
-	if not await _setup():
-		return
-	_gun.call(&"set_mode", &"rifle")
-	await _ticks(2)
-	await _activate_rage()
-	_reset_counts()
-	await _tap(&"fire")
-	await _ticks(2)
-	if not bool(_gun.call(&"is_rage_burst_active")):
-		fail("expected the Rage burst to still be running")
-	await _tap(&"mode_pistol")
-	if _gun.call(&"current_mode") != &"rifle":
-		fail("mode switched in the middle of the burst")
-	await _ticks(40)
-	if _shots != Tune.data.rage_rifle_burst_rounds:
-		fail("expected %d burst rounds, got %d" % [Tune.data.rage_rifle_burst_rounds, _shots])
-	if _gun.call(&"current_mode") != &"pistol":
-		fail("the requested switch never completed, mode is %s" % _gun.call(&"current_mode"))
 	_done()
 
 
