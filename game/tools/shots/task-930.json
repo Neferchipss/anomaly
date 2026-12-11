@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level5/proof/l5_dressing_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-930-yard", "position": [8.2, 1.6, -4.2], "look_at": [13.2, 0.5, -9.2], "fov": 65 },
+    { "name": "task-930-hall", "position": [8.4, -8.4, -121.0], "look_at": [13.0, -9.4, -126.0], "fov": 65 },
+    { "name": "task-930-landing", "position": [-21.0, -20.5, -305.5], "look_at": [-26.0, -21.3, -310.5], "fov": 65 }
+  ]
+}

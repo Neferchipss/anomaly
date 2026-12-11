@@ -1,0 +1,47 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/sam3d/generator.tscn" id="1_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/cable_spool.tscn" id="2_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/car_battery.tscn" id="3_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/fuel_pump.tscn" id="4_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/gas_cylinders.tscn" id="5_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/barrel.tscn" id="6_p"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/searchlight.tscn" id="7_p"]
+
+[node name="IntakeDressing" type="Node3D"]
+
+[node name="YardGen" parent="." instance=ExtResource("1_p")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 13.400, 0.000, -8.000)
+
+[node name="YardSpool" parent="." instance=ExtResource("2_p")]
+transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, 13.200, 0.000, -10.600)
+
+[node name="YardBattery" parent="." instance=ExtResource("3_p")]
+transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 12.000, 0.000, -8.400)
+
+[node name="YardPump" parent="." instance=ExtResource("4_p")]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -13.300, 0.000, -17.500)
+
+[node name="YardCylinders" parent="." instance=ExtResource("5_p")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -13.400, 0.000, -20.000)
+
+[node name="YardBarrel" parent="." instance=ExtResource("6_p")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -11.900, 0.000, -19.400)
+
+[node name="HallLight" parent="." instance=ExtResource("7_p")]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 13.400, -10.000, -124.500)
+
+[node name="HallGen" parent="." instance=ExtResource("1_p")]
+transform = Transform3D(-0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, -0.17365, 13.400, -10.000, -127.000)
+
+[node name="HallBattery" parent="." instance=ExtResource("3_p")]
+transform = Transform3D(-0.08716, 0, -0.99619, 0, 1, 0, 0.99619, 0, -0.08716, 12.200, -10.000, -126.000)
+
+[node name="OverlookBarrelA" parent="." instance=ExtResource("6_p")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -13.300, -16.000, -222.000)
+
+[node name="OverlookBarrelB" parent="." instance=ExtResource("6_p")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -12.000, -16.000, -223.200)
+
+[node name="OverlookCylinders" parent="." instance=ExtResource("5_p")]
+transform = Transform3D(0.25882, 0, 0.96593, 0, 1, 0, -0.96593, 0, 0.25882, -13.500, -16.000, -219.500)
