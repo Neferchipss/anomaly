@@ -1,0 +1,10 @@
+{
+  "scene": "res://enemies/jackal_claw/proof/claw_death_hold_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 700,
+  "initial_settle_frames": 40,
+  "shots": [
+    { "name": "task-755-death-strip", "position": [0, 1.2, 7.5], "look_at": [0, 0.9, 0], "fov": 40, "settle_frames": 20 }
+  ]
+}
