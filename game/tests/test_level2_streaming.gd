@@ -3,7 +3,7 @@ extends RefCounted
 ## boundaries leaves the current and neighbouring pieces on, hides pieces two away, and brings them back intact.
 
 const SCENE_PATH := "res://levels/level2/level_2.tscn"
-const PIECES: Array[String] = ["RiggersGap", "A1CrusherPit", "CableCatwalk", "A2HangingDerrick"]
+const PIECES: Array[String] = ["A2HangingDerrick", "A1SlantedBazaar", "A2OverpassPlaza"]
 
 var _failed: Array[String] = []
 
@@ -19,45 +19,44 @@ func test_walking_the_route_switches_pieces() -> void:
 		fail("failed to load level 2")
 		return
 	var player: Node3D = level.get_node("Player") as Node3D
-	var a1: Node3D = level.get_node("A1CrusherPit") as Node3D
-	var a2: Node3D = level.get_node("A2HangingDerrick") as Node3D
-	_expect(level, [true, true, false, false], "start")
-	var a1_nodes: int = _count(a1)
-	var a2_nodes: int = _count(a2)
-	var a1_arena: Arena = a1.get_node("Arena") as Arena
-	var door: Node = a1.get_node("Arena/Doors/ExitDoor")
+	var derrick: Node3D = level.get_node("A2HangingDerrick") as Node3D
+	var bazaar: Node3D = level.get_node("A1SlantedBazaar") as Node3D
+	var plaza: Node3D = level.get_node("A2OverpassPlaza") as Node3D
+	_expect(level, [true, true, false], "start")
+	var derrick_nodes: int = _count(derrick)
+	var plaza_nodes: int = _count(plaza)
+	var arena: Arena = derrick.get_node("Arena") as Arena
+	var door: Node = derrick.get_node("Arena/Doors/ExitDoor")
 	var door_before: String = _state_of(door)
-	var cat: Node3D = level.get_node("CableCatwalk") as Node3D
-	var run: Node3D = level.get_node("ExitRun") as Node3D
-	# Route points, in order, with the pieces that must be on there.
+	# Route points, in order, with the pieces that must be on there (both sides of each join).
 	var walk: Array = [
-		["gap", Vector3(0, 1.0, -100.0), [true, true, false, false]],
-		["gap end", Vector3(0, 1.0, -230.0), [true, true, false, false]],
-		["A1", a1.to_global(Vector3(0, 1.0, 0)), [true, true, true, false]],
-		["catwalk", cat.to_global(Vector3(0, 1.0, -40.0)), [false, true, true, true]],
-		["catwalk landing", cat.to_global(Vector3(8, 16.0, -196.0)), [false, true, true, true]],
-		["A2", a2.to_global(Vector3(0, 1.0, 0)), [false, false, true, true]],
-		["exit run", run.to_global(Vector3(0, 1.0, -33.0)), [false, false, true, true]],
+		["Derrick", Vector3(0, 1.0, 0), [true, true, false]],
+		["Derrick side of join 1", Vector3(0, 1.0, -23.0), [true, true, false]],
+		["Bazaar side of join 1", Vector3(0, 1.0, -26.0), [true, true, true]],
+		["Bazaar side of join 2", Vector3(0, -3.0, -79.0), [true, true, true]],
+		["Plaza side of join 2", Vector3(0, -3.0, -82.0), [false, true, true]],
+		["exit corridor", Vector3(8, -7.5, -140.0), [false, true, true]],
 	]
 	for step: Array in walk:
 		await _move(tree, player, step[1])
 		_expect(level, step[2], "in %s" % step[0])
-	if a1.visible or a1.process_mode != Node.PROCESS_MODE_DISABLED:
-		fail("A1 should be hidden and disabled from the exit run")
-	if not (level.get_node("ExitRun") as Node3D).visible:
-		fail("the exit run must stay on")
-	var wreck: Node3D = level.get_node_or_null("WreckLandmark") as Node3D
-	if wreck == null or not wreck.is_visible_in_tree():
-		fail("wreck landmark must stay visible")
-	# Back to A1: it is on again with the same content and door state.
-	await _move(tree, player, a1.to_global(Vector3(0, 1.0, 0)))
-	_expect(level, [true, true, true, false], "back in A1")
-	if _count(a1) != a1_nodes or _count(a2) != a2_nodes:
+	if derrick.visible or derrick.process_mode != Node.PROCESS_MODE_DISABLED:
+		fail("the Derrick should be hidden and disabled from the exit corridor")
+	if not (level.get_node("ExitCorridor") as Node3D).visible:
+		fail("the exit corridor must stay on")
+	for kept: String in ["WreckLandmark", "DirectionalLight3D"]:
+		var node: Node3D = level.get_node_or_null(kept) as Node3D
+		if node == null or not node.is_visible_in_tree():
+			fail("%s must stay visible" % kept)
+	# Back to the Derrick: it is on again with the same content and door state.
+	await _move(tree, player, Vector3(0, 1.0, 0))
+	_expect(level, [true, true, false], "back in the Derrick")
+	if _count(derrick) != derrick_nodes or _count(plaza) != plaza_nodes:
 		fail("piece node counts changed by streaming")
-	if a1_arena.get_state() != Arena.State.IDLE:
-		fail("A1 arena state changed by streaming")
+	if arena.get_state() != Arena.State.IDLE:
+		fail("Derrick arena state changed by streaming")
 	if _state_of(door) != door_before:
-		fail("A1 exit door changed: %s -> %s" % [door_before, _state_of(door)])
+		fail("Derrick exit door changed: %s -> %s" % [door_before, _state_of(door)])
 	_cleanup(tree, level)
 
 
@@ -68,12 +67,12 @@ func test_active_arena_stays_on() -> void:
 		fail("failed to load level 2")
 		return
 	var player: Node3D = level.get_node("Player") as Node3D
-	var a1: Node3D = level.get_node("A1CrusherPit") as Node3D
-	(a1.get_node("Arena") as Arena).start_arena(player)
-	var a2: Node3D = level.get_node("A2HangingDerrick") as Node3D
-	await _move(tree, player, a2.to_global(Vector3(0, 1.0, 0)))
-	if not a1.visible or a1.process_mode == Node.PROCESS_MODE_DISABLED:
-		fail("A1 must stay on while its arena is active")
+	var derrick: Node3D = level.get_node("A2HangingDerrick") as Node3D
+	(derrick.get_node("Arena") as Arena).start_arena(player)
+	var plaza: Node3D = level.get_node("A2OverpassPlaza") as Node3D
+	await _move(tree, player, plaza.to_global(Vector3(0, 1.0, 0)))
+	if not derrick.visible or derrick.process_mode == Node.PROCESS_MODE_DISABLED:
+		fail("the Derrick must stay on while its arena is active")
 	_cleanup(tree, level)
 
 
@@ -90,7 +89,8 @@ func test_dressing_has_visibility_ranges() -> void:
 		var dressing: Node = level.get_node_or_null("%s/Dressing" % piece_name)
 		if dressing != null:
 			roots.append(dressing)
-	roots.append(level.get_node("JunkDressing"))
+	for extra: String in ["JunkDressing", "StreetDressing"]:
+		roots.append(level.get_node(extra))
 	for root: Node in roots:
 		for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
 			if String(n.name).begins_with("InkHull"):

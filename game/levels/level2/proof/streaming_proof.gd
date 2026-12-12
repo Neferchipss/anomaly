@@ -1,5 +1,5 @@
 extends Node3D
-## #780 proof: Level 2 with the player standing in A1. `culled = false` shows the level as it was before
+## #780 proof: Level 2 with the player standing in the Derrick (the first arena). `culled = false` shows the level as it was before
 ## (every piece on, no visibility ranges). Prints what is live and what the renderer drew.
 
 @export var culled: bool = true
@@ -11,13 +11,13 @@ var _frames: int = 0
 func _ready() -> void:
 	_level = (load("res://levels/level2/level_2.tscn") as PackedScene).instantiate() as Node3D
 	add_child(_level)
-	var a1: Node3D = _level.get_node("A1CrusherPit") as Node3D
+	var derrick: Node3D = _level.get_node("A2HangingDerrick") as Node3D
 	var player: Node3D = _level.get_node("Player") as Node3D
-	player.global_position = a1.to_global(Vector3(0, 0.2, 4.0))
+	player.global_position = derrick.to_global(Vector3(0, 0.2, 8.0))
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	(_level.get_node("HUD") as CanvasLayer).visible = false
-	# the exit shutter is hidden in both shots so the view runs on into the Cable Catwalk
-	(_level.get_node("A1CrusherPit/Arena/Doors/ExitDoor") as Node3D).visible = false
+	# the exit shutter is hidden in both shots so the view runs on into the Bazaar
+	(_level.get_node("A2HangingDerrick/Arena/Doors/ExitDoor") as Node3D).visible = false
 	if culled:
 		return
 	_level.set_process(false)

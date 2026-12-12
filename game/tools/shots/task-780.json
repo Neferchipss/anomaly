@@ -5,7 +5,7 @@
   "initial_settle_frames": 10,
   "default_settle_frames": 90,
   "shots": [
-    {"name": "task-780-before", "spawn_scene": "res://levels/level2/proof/streaming_proof_before.tscn", "spawn_position": [0, 0, 0], "focus_offset": [0, 0.5, -252], "focus_look_at_offset": [0, -1.5, -360], "fov": 75},
-    {"name": "task-780-after", "spawn_scene": "res://levels/level2/proof/streaming_proof_after.tscn", "spawn_position": [0, 0, 0], "focus_offset": [0, 0.5, -252], "focus_look_at_offset": [0, -1.5, -360], "fov": 75}
+    {"name": "task-780-before", "spawn_scene": "res://levels/level2/proof/streaming_proof_before.tscn", "spawn_position": [0, 0, 0], "focus_offset": [0, 2.2, -6], "focus_look_at_offset": [0, 0.5, -100], "fov": 75},
+    {"name": "task-780-after", "spawn_scene": "res://levels/level2/proof/streaming_proof_after.tscn", "spawn_position": [0, 0, 0], "focus_offset": [0, 2.2, -6], "focus_look_at_offset": [0, 0.5, -100], "fov": 75}
   ]
 }
