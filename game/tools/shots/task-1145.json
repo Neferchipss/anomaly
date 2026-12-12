@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level2/l2_c2a_riggers_gap.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-1145-after-yard", "position": [0, 2.0, -8], "look_at": [-12, 3, -30], "fov": 70 },
+    { "name": "task-1145-after-perch", "position": [-4, 3.0, -64], "look_at": [8, 4, -90], "fov": 70 },
+    { "name": "task-1145-after-lip", "position": [0, 2.0, -104], "look_at": [0, 6, -140], "fov": 70 }
+  ]
+}
