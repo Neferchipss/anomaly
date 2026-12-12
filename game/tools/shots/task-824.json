@@ -1,0 +1,13 @@
+{
+  "scene": "res://enemies/scrap_kite/proof/scrap_kite_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 90,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-824-orbit", "position": [0.0, 1.7, 16.0], "look_at": [0.0, 7.5, -4.0], "fov": 68.0 },
+    { "name": "task-824-wing-spread-tell", "position": [40.5, 2.2, 8.2], "look_at": [41.0, 2.5, 0.5], "fov": 55.0 },
+    { "name": "task-824-crash", "position": [79.8, 2.4, 11.0], "look_at": [80.0, 2.5, 0.0], "fov": 60.0 }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "scene": "res://levels/level4/l4_a1_checkpoint_rampart.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    {
+      "name": "task-1206-ledges",
+      "position": [0, 11, 13],
+      "look_at": [0, 4.5, -12],
+      "fov": 85
+    }
+  ]
+}

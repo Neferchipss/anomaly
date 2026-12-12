@@ -13,6 +13,9 @@ enum Kind { MELEE, PROJECTILE }
 
 ## Every live attack is in this group.
 const GROUP := &"parryable_attack"
+## Meta flags on an enemy that `SatchelDrops` reads: staggered by a parry / hit by a reflected shot.
+const PARRY_STAGGER_META := &"parry_staggered"
+const REFLECTED_HIT_META := &"reflected_hit"
 ## Child of a player that decides what happens to a strike.
 const DEFENDER_PATH := ^"Abilities/Parry"
 
