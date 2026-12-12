@@ -23,35 +23,10 @@ const REQUIRED: Dictionary = {
 }
 # The Comet shockwave (#702's sixth) is spawned on demand by `player/skills/comet.gd`, so it needs no mount.
 
-## Open issues whose fix is not merged yet. `merged_when` is a file that fix adds: once it exists, the
-## exception ends by itself and anything the fix left unmounted fails. Delete the entry afterwards.
-## `parts` are excused in every scene (or only in `level`'s folder).
-const KNOWN_PENDING: Array[Dictionary] = [
-	{
-		"issue": 702,
-		"merged_when": "res://tests/test_no_orphan_scenes.gd",
-		"parts": ["CombatAudio", "GunfireVfx", "ExplosionVfx", "GoreVfx", "GrappleFx", "RageOverlay"],
-	},
-	{
-		"issue": 708,
-		"merged_when": "res://tests/test_pause_in_levels.gd",
-		"parts": ["PauseMenu"],
-	},
-	{
-		"issue": 602,
-		"merged_when": "res://levels/level4/level_4.tscn",
-		"level": 4,
-		"parts": ["DeathScreen", "CombatMusic"],
-		"catalog": "Outpost 2",
-	},
-	{
-		"issue": 603,
-		"merged_when": "res://levels/level5/level_5.tscn",
-		"level": 5,
-		"parts": ["DeathScreen", "CombatMusic"],
-		"catalog": "Inside the Factory",
-	},
-]
+## Empty on purpose: every level is held to the full part list. To excuse a part while its fix is open, add
+## {"issue": n, "merged_when": "res://file/the/fix/adds", "parts": [...]} (optional "level": n, "catalog": name);
+## the entry ends by itself once `merged_when` exists. Delete it afterwards.
+const KNOWN_PENDING: Array[Dictionary] = []
 
 ## Not holes: scene -> parts it is meant to go without.
 const EXEMPT: Dictionary = {
