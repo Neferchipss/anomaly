@@ -122,7 +122,7 @@ Health (`health_small`) on three rooftops; ammo (`ammo_rifle_pickup` + `ammo_vol
 - **Job:** hand the player the **satchel charge** and teach its two uses. `SatchelPickup` is a `tool_pickup.tscn` (`tool = &"satchel"`) beside the collapsed roadblock. The level root's kit on entry is `[grapple, volley]` (`apply_entry_tools`).
 - **Story beat:** the road was sealed behind sheet metal when the wreck came down; the cracks are chalked. The overlook ends at a torn billboard looking down on the plaza floor, where the Brute placeholder stands (`A2Frame` marks the arena).
 - **How it teaches:** (1) the barricade straight ahead is the only thing the satchel opens: bullets and melee leave it; (2) the balcony top is 6.5 m, out of reach of a jump (1.6 m) but inside the ~8 m blast-jump: stand against its face, blast at your feet, steer in. **Fallback:** a side stair on the west wall reaches the same balcony, whose far end ramps down to the street, so a player without the satchel (or who dislikes it) never dead-ends.
-- **Secrets:** `SecretBillboardCatwalk` (Marker3D) marks where the billboard catwalk relic goes; the Overclock Breach secret is a later task.
+- **Secrets:** `SecretBillboardCatwalk` (Marker3D) marks where the billboard catwalk relic goes.
 - **Navigation:** the exit frame and `ExitWarm` are warm white; no reserved colours. Tests: `game/tests/test_level3_walks.gd`.
 
 ### Levels lane standard (both connectors)
@@ -131,6 +131,16 @@ Health (`health_small`) on three rooftops; ammo (`ammo_rifle_pickup` + `ammo_vol
 - **Points to the wreck:** the wreck silhouette down C3A's avenue; C3B ends looking down on the Brute's plaza.
 - **Routes:** C3A single line; C3B three (blast the barricade, blast-jump the balcony, side stair).
 - **Navigation reads:** ramps and warm-white exits; cracked chalk lines mark the barricade.
+
+## The Dump (`dump/l3_dump.tscn`, task #1126)
+
+D-006's could-have smash room: a 7 x 16 m junk shed against the east wall of C3A's end plaza (level space `x 7..14`, `z -210..-226`), door facing the street at `z -213`, well off the centre line. `level_3.tscn` instances it as `Dump`; deleting that node removes the whole feature.
+
+- **Rule:** the 60 s clock starts when you step in (or break something). Break all 30 props in time and the Contraband `l3_dump` appears. Out of time: leave and step in again for fresh props and clock.
+- **Props:** `junk`, `drum` and `lamp` only, `marked = false` (no supply drops, no Salvage). Two screens make a zigzag, so some are only reachable by moving.
+- **Cost:** the street only holds the shed shell. The room is built the first time you come within 4 m of the door and hidden when you leave.
+- **Test:** `game/tests/test_l3_dump.gd`. **Proof:** `tools/shots/task-1126.json` drives `dump/proof/l3_dump_proof.tscn`.
+- **Levels lane standard:** tests fast target clearing on the move; says people piled what they could not carry; the shed sits in the wreck-facing avenue's side, never blocking the view; one door, one room; a bone frame and a bare bulb mark the way in, no reserved colours.
 
 ## Street dressing (#902)
 

@@ -5,10 +5,20 @@ extends "res://pickups/pickup.gd"
 ## when present so charges are never wasted at max capacity; until that ability is attached,
 ## any living player can collect it and broadcast `Events.pickup_collected(&"satchel", amount)`.
 
+## A pickup placed in the level returns after `Tune.data.satchel_pickup_respawn_s`. Turn off for
+## drops spawned by enemies, which stay one-shot.
+@export var respawns: bool = true
+
 
 func _init() -> void:
 	pickup_kind = &"satchel"
 	amount_field = &"pickup_satchel_amount"
+
+
+func respawn_delay_s() -> float:
+	if not respawns or Tune.data == null:
+		return 0.0
+	return Tune.data.satchel_pickup_respawn_s
 
 
 func _try_collect(body: Node3D, amount: float) -> bool:
