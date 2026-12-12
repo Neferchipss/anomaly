@@ -1,0 +1,270 @@
+{
+  "start": "res://levels/level3/level_3.tscn",
+  "max_total_s": 120,
+  "steps": [
+    {
+      "kind": "wait",
+      "s": 1.0
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level3/Player/ToolUnlocks",
+      "method": "unlock",
+      "args": [
+        "volley"
+      ]
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level3/Player/ToolUnlocks",
+      "method": "unlock",
+      "args": [
+        "satchel"
+      ]
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        0,
+        -3.8,
+        -530.3
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 2.0
+    },
+    {
+      "kind": "mark",
+      "label": "plaza_entered"
+    },
+    {
+      "kind": "call_method",
+      "group": "enemies",
+      "all": true,
+      "method": "apply_damage",
+      "args": [
+        9999.0
+      ]
+    },
+    {
+      "kind": "wait_event",
+      "name": "wave_started",
+      "timeout_s": 8
+    },
+    {
+      "kind": "wait",
+      "s": 2.0
+    },
+    {
+      "kind": "call_method",
+      "group": "jackal_claw",
+      "all": true,
+      "method": "apply_damage",
+      "args": [
+        9999.0
+      ]
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level3/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "teleport",
+      "to_group": "brute",
+      "local_offset": [
+        0,
+        1,
+        8
+      ]
+    },
+    {
+      "kind": "press",
+      "action": "mode_volley",
+      "hold_s": 0.05
+    },
+    {
+      "kind": "call_method",
+      "group": "brute",
+      "all": true,
+      "method": "apply_stagger",
+      "args": [
+        3.0,
+        1.0
+      ]
+    },
+    {
+      "kind": "loop",
+      "for_s": 14,
+      "steps": [
+        {
+          "kind": "call_method",
+          "group": "brute",
+          "all": true,
+          "method": "apply_stagger",
+          "args": [
+            3.0,
+            1.0
+          ]
+        },
+        {
+          "kind": "teleport",
+          "to_group": "brute",
+          "local_offset": [
+            0,
+            1,
+            5
+          ]
+        },
+        {
+          "kind": "look_at",
+          "group": "brute",
+          "pick": "nearest",
+          "child": "TankHitbox",
+          "over_s": 0.1
+        },
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.08
+        },
+        {
+          "kind": "wait",
+          "s": 0.9
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "brute_rear_tank_hit"
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level3/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "teleport",
+      "to_group": "brute",
+      "local_offset": [
+        0,
+        1,
+        5
+      ]
+    },
+    {
+      "kind": "look_at",
+      "group": "brute",
+      "pick": "nearest",
+      "over_s": 0.2,
+      "y_offset": 0.0
+    },
+    {
+      "kind": "press",
+      "action": "satchel",
+      "hold_s": 0.08
+    },
+    {
+      "kind": "wait",
+      "s": 0.4
+    },
+    {
+      "kind": "mark",
+      "label": "satchel_thrown"
+    },
+    {
+      "kind": "wait",
+      "s": 0.6
+    },
+    {
+      "kind": "press",
+      "action": "satchel",
+      "hold_s": 0.08
+    },
+    {
+      "kind": "wait",
+      "s": 0.3
+    },
+    {
+      "kind": "mark",
+      "label": "satchel_detonated"
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level3/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level3/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        0,
+        -5,
+        -285
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 1.0
+    },
+    {
+      "kind": "look",
+      "yaw_deg": 0,
+      "pitch_deg": -80,
+      "over_s": 0.3
+    },
+    {
+      "kind": "press",
+      "action": "satchel",
+      "hold_s": 0.08
+    },
+    {
+      "kind": "wait",
+      "s": 0.5
+    },
+    {
+      "kind": "press",
+      "action": "jump",
+      "hold_s": 0.1,
+      "nowait": true
+    },
+    {
+      "kind": "press",
+      "action": "satchel",
+      "hold_s": 0.08
+    },
+    {
+      "kind": "wait",
+      "s": 0.3
+    },
+    {
+      "kind": "mark",
+      "label": "blast_jump_airborne"
+    },
+    {
+      "kind": "wait",
+      "s": 1.0
+    },
+    {
+      "kind": "mark",
+      "label": "blast_jump_landed"
+    }
+  ]
+}
