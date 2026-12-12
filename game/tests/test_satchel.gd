@@ -339,6 +339,9 @@ func test_push_throws_claw_and_never_moves_brute() -> void:
 	brute.position = Vector3(-1.0, 0.05, 0.0)
 	world.add_child(brute)
 	await _ticks(10)
+	# Inside the core the blast kills a 60 HP Claw (#1554); extra current HP keeps it alive to measure
+	# the throw, while its max stays 60 so it still counts as fodder for the down.
+	DAMAGEABLE_SCRIPT.find_on(claw).health = 200.0
 	var claw_start: Vector3 = claw.global_position
 	var brute_start: Vector3 = brute.global_position
 

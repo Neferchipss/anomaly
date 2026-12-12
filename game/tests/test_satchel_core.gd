@@ -37,6 +37,15 @@ func test_charge_in_a_claw_ring_kills_the_ring() -> void:
 		if health.health > 0.0:
 			alive += 1
 	_check(alive == 0, "%d of %d Claws in the %.1f m ring survived" % [alive, RING_CLAWS, RING_RADIUS_M])
+
+	# Play on past the corpses being freed: nothing may still be holding on to them.
+	var cleanup_s: float = Tune.data.enemy_death_cleanup_delay_s
+	await _ticks(int(ceil(cleanup_s * float(Engine.physics_ticks_per_second))) + 30)
+	var left: int = 0
+	for i: int in claws.size():
+		if is_instance_valid(claws[i]):
+			left += 1
+	_check(left == 0, "%d dead Claws were never freed" % left)
 	_teardown(world)
 
 
