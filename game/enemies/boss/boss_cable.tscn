@@ -40,5 +40,6 @@ kind = 0
 
 [node name="ParryTell" type="Node3D" parent="."]
 script = ExtResource("5_tell")
+enable_light = false
 
 [node name="Segments" type="Node3D" parent="."]
