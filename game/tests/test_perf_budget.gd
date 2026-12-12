@@ -121,9 +121,6 @@ const KNOWN_OVERSIZE: Array[String] = [
 const KNOWN_SETTING_GAPS: Array[String] = [
 	"dir_shadow_size_web",
 	"soft_shadow_web",
-	"export_exclude_tests",
-	"export_exclude_dev",
-	"export_exclude_proof",
 ]
 
 ## Gameplay scripts that call a *_sfx_synth.gd build / get_stream today (synthesis should happen at load time
