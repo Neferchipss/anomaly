@@ -29,6 +29,14 @@ func _make_heart() -> BossController:
 	return heart
 
 
+## Run alone (or first), the file starts before the tree has processed a frame, so a heart added in
+## `_make_heart` may not have run `_ready` yet (#1663). Wait until it has.
+func _wait_ready(heart: Node) -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	while not heart.is_node_ready():
+		await tree.process_frame
+
+
 func _free(heart: Node) -> void:
 	heart.get_parent().remove_child(heart)
 	heart.free()
@@ -141,6 +149,7 @@ func test_phase_order_events_and_values() -> void:
 func test_window_lasts_four_seconds() -> void:
 	_listen()
 	var heart := _make_heart()
+	await _wait_ready(heart)
 	heart.begin()
 	_kill_arms(heart)
 	var windows: Array = _events("window")
@@ -173,6 +182,7 @@ func test_window_lasts_four_seconds() -> void:
 
 func test_only_one_arm_attacks_at_a_time_in_phase_1() -> void:
 	var heart := _make_heart()
+	await _wait_ready(heart)
 	var started: Array[StringName] = []
 	for arm: BossArm in heart.arms:
 		arm.attack_started.connect(func(kind: StringName) -> void: started.append(kind))
@@ -209,6 +219,7 @@ func test_stage_is_told_each_phase() -> void:
 	stage.add_to_group(&"boss_stage")
 	tree.root.add_child(stage)
 	var heart := _make_heart()
+	await _wait_ready(heart)
 	heart.begin()
 	_kill_arms(heart)
 	_run(heart, 4.1)
