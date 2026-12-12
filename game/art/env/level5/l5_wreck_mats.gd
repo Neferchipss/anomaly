@@ -5,6 +5,7 @@ extends RefCounted
 
 const SURFACE := preload("res://art/env/level5/wreck_surface.gdshader")
 const EMBER := preload("res://art/env/level5/wreck_ember.gdshader")
+const Detail := preload("res://art/env/level5/l5_detail.gd")
 
 const K_WALL := 0
 const K_FLOOR := 1
@@ -20,8 +21,8 @@ const SOOT := Color(0.045, 0.04, 0.045)
 static var _cache: Dictionary = {}
 
 
-static func surface(kind: int, base: Color, accent: Color = RUST, rust: float = 0.55, cable_len: float = 10.0) -> ShaderMaterial:
-	var key: String = "s%d|%s|%s|%.2f|%.1f" % [kind, base.to_html(), accent.to_html(), rust, cable_len]
+static func surface(kind: int, base: Color, accent: Color = RUST, rust: float = 0.55, cable_len: float = 10.0, band: String = "", ground: bool = false) -> ShaderMaterial:
+	var key: String = "s%d|%s|%s|%.2f|%.1f|%s|%s" % [kind, base.to_html(), accent.to_html(), rust, cable_len, band, ground]
 	if _cache.has(key):
 		return _cache[key] as ShaderMaterial
 	var m := ShaderMaterial.new()
@@ -40,6 +41,7 @@ static func surface(kind: int, base: Color, accent: Color = RUST, rust: float = 
 	m.set_shader_parameter("shadow_tint", Color(0.05, 0.04, 0.045))
 	m.set_shader_parameter("shadow_tint_strength", 0.3)
 	m.set_shader_parameter("specular_strength", 0.12)
+	Detail.apply(m, band, ground)
 	_cache[key] = m
 	return m
 
@@ -57,15 +59,15 @@ static func ember(energy: float = 2.4, scale: float = 0.16) -> ShaderMaterial:
 
 
 static func wall() -> ShaderMaterial:
-	return surface(K_WALL, Color(0.30, 0.31, 0.34))
+	return surface(K_WALL, Color(0.30, 0.31, 0.34), RUST, 0.55, 10.0, "plates")
 
 
 static func wall_dark() -> ShaderMaterial:
-	return surface(K_WALL, Color(0.20, 0.205, 0.23))
+	return surface(K_WALL, Color(0.20, 0.205, 0.23), RUST, 0.55, 10.0, "plates")
 
 
 static func floor_plate() -> ShaderMaterial:
-	return surface(K_FLOOR, Color(0.32, 0.32, 0.35))
+	return surface(K_FLOOR, Color(0.32, 0.32, 0.35), RUST, 0.55, 10.0, "plain", true)
 
 
 ## Open grating; `glow` > 0 makes the gaps glow ember (something burns below).
@@ -82,7 +84,7 @@ static func grate(glow: float = 0.0) -> ShaderMaterial:
 
 
 static func rib() -> ShaderMaterial:
-	return surface(K_RIB, Color(0.17, 0.175, 0.20))
+	return surface(K_RIB, Color(0.17, 0.175, 0.20), RUST, 0.55, 10.0, "bolts")
 
 
 static func rib_dark() -> ShaderMaterial:
@@ -98,7 +100,12 @@ static func piston() -> ShaderMaterial:
 
 
 static func rusty() -> ShaderMaterial:
-	return surface(K_WALL, Color(0.34, 0.22, 0.16), Color(0.42, 0.20, 0.10), 0.9)
+	return surface(K_WALL, Color(0.34, 0.22, 0.16), Color(0.42, 0.20, 0.10), 0.9, 10.0, "plain")
+
+
+## The dressers' own wall plate boxes: they model the plates, so only the plain band.
+static func plate() -> ShaderMaterial:
+	return surface(K_WALL, Color(0.20, 0.205, 0.23), RUST, 0.55, 10.0, "plain")
 
 
 ## Braided black rubber. `length_m` scales the weave along the cable.
