@@ -1,13 +1,12 @@
 {
-  "scene": "res://levels/level1/l1_a1_dry_cistern.tscn",
+  "scene": "res://levels/level1/l1_a2_windmill_basin.tscn",
   "output_dir": "res://proof_out",
   "width": 1600,
   "height": 900,
   "initial_settle_frames": 40,
   "default_settle_frames": 40,
   "shots": [
-    {"name": "task-1085-a1-dropin", "position": [0.0, 5.2, 13.0], "look_at": [0.0, 1.5, -14.0], "fov": 75, "settle_frames": 30},
-    {"name": "task-1085-a1-sluice-west", "position": [6.0, 2.0, 2.0], "look_at": [-14.0, 1.2, 0.0], "fov": 70, "settle_frames": 30},
-    {"name": "task-1085-a1-archway-tell", "position": [0.0, 2.0, 2.0], "look_at": [0.0, 1.2, -13.0], "fov": 60, "settle_frames": 55, "input_hold": {"move_forward": 1.2}}
+    {"name": "task-1085-a2-dropin", "position": [0.0, 4.5, 14.0], "look_at": [0.0, 2.0, -15.0], "fov": 72, "settle_frames": 25},
+    {"name": "task-1085-a2-north-bay", "position": [0.0, 2.2, 0.0], "look_at": [0.0, 1.8, -15.0], "fov": 68, "settle_frames": 25}
   ]
 }
