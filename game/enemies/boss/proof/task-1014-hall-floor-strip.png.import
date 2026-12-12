@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1umsvpw73gdx"
-path="res://.godot/imported/brute_brute_albedo.png-9292b5f06afcc880ae87d93cd789b526.ctex"
+uid="uid://0gvpocdj0nrh"
+path="res://.godot/imported/task-1014-hall-floor-strip.png-c7e3e2ae771581c71eb1a2c0eb7b5137.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "af2d606f5a9c5227c3c7b53b0b44f48c"
 }
 
 [deps]
 
-source_file="res://art/enemies/brute/brute_brute_albedo.png"
-dest_files=["res://.godot/imported/brute_brute_albedo.png-9292b5f06afcc880ae87d93cd789b526.ctex"]
+source_file="res://enemies/boss/proof/task-1014-hall-floor-strip.png"
+dest_files=["res://.godot/imported/task-1014-hall-floor-strip.png-c7e3e2ae771581c71eb1a2c0eb7b5137.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cad2vlrpjhon6"
-path="res://.godot/imported/brute_brute_orm.png-ff51379eaedbc1c656bbdae8b6639db3.ctex"
+uid="uid://7p2wccy161gw"
+path="res://.godot/imported/task-1014-grapple-10m-strip.png-315cfba5499baf72a5fe29dd00ee62a6.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "b45d44f5e73cbe15cb1719366a372f6e"
 }
 
 [deps]
 
-source_file="res://art/enemies/brute/brute_brute_orm.png"
-dest_files=["res://.godot/imported/brute_brute_orm.png-ff51379eaedbc1c656bbdae8b6639db3.ctex"]
+source_file="res://enemies/boss/proof/task-1014-grapple-10m-strip.png"
+dest_files=["res://.godot/imported/task-1014-grapple-10m-strip.png-315cfba5499baf72a5fe29dd00ee62a6.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
