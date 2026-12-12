@@ -10,8 +10,11 @@ extends Node
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
-const WhistleScript := preload("res://enemies/jackal_pouncer/pouncer_whistle.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
+
+## The parry chime is the one synthesised cue; it is baked (#786) so nothing is built while playing.
+## Rebake with `res://audio/sfx/jackal_pouncer/bake.gd`.
+const CHIME_STREAM: AudioStreamWAV = preload("res://audio/sfx/jackal_pouncer/chime.res")
 
 const POUNCER_GROUP := &"jackal_pouncer"
 const BODY_HEIGHT_M := 1.2
@@ -75,7 +78,7 @@ func _ready() -> void:
 		_streams[cue] = TakesScript.load_takes(SOUND_IDS[cue])
 	# THE PARRY CHIME: the only sound allowed at G6/D7/G7. It stays synthesised and is not one of the
 	# recorded ids; no recorded Jackal take may ring on those notes (checked in #874, see the PR).
-	_streams[&"chime"] = [WhistleScript.build_chime()]
+	_streams[&"chime"] = [CHIME_STREAM]
 	for cue: StringName in POOL_SIZES:
 		var pool: Array[Voice] = []
 		for i: int in POOL_SIZES[cue]:
