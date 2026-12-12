@@ -7,7 +7,6 @@ extends EnemyBase
 ## enemies (never the player) within 3 m of where it lands; killing it any other way just drops it.
 
 const VisualScript := preload("res://enemies/scrap_kite/scrap_kite_visual.gd")
-const AudioScript := preload("res://audio/kite_audio.gd")
 const HarpoonScene := preload("res://enemies/scrap_kite/kite_harpoon.tscn")
 const BurstScript := preload("res://enemies/jackal_pouncer/pouncer_burst.gd")
 
@@ -86,7 +85,6 @@ var _fall_time: float = 0.0
 var _crash_hurts_enemies: bool = false
 var _killer: Node
 var _shadow: MeshInstance3D
-var _spawn_point: Vector3 = Vector3.ZERO
 var _last_wanted_altitude: float = 9.0
 var _blocked_for: float = 0.0
 var _blocked_anchor: Vector3 = Vector3.INF
@@ -98,14 +96,12 @@ var _goal_radius: float = 10.0
 var _goal_altitude: float = 9.0
 
 @onready var _visual: VisualScript = %VisualRoot as VisualScript
-@onready var _audio: AudioScript = %KiteAudio as AudioScript
 
 
 func _ready() -> void:
 	var tune := Tune.data
 	max_health = tune.kite_health
 	super._ready()
-	_spawn_point = global_position
 	add_to_group(GROUP_SCRAP_KITE)
 	body_meshes = _visual.get_body_meshes()
 	# Spread altitude, radius and direction across several Kites so they don't stack.
@@ -120,7 +116,6 @@ func _ready() -> void:
 		_target = get_node_or_null(target_path) as Node3D
 	if _target == null:
 		_target = _find_player()
-	_audio.play_flight()
 
 
 func _exit_tree() -> void:
@@ -183,7 +178,6 @@ func start_harpoon() -> bool:
 	_visual.set_pose(VisualScript.Pose.SPREAD)
 	_visual.set_harpoon_lit(true)
 	start_parry_tell(duration)
-	_audio.play_ratchet(duration)
 	tell_started.emit(duration)
 	return true
 
@@ -374,14 +368,16 @@ func _repick_orbit_point() -> void:
 
 ## A spot straight above the spawn point, as high as the ceiling leaves room for.
 func _fallback_point() -> Vector3:
-	var top: float = _spawn_point.y + FALLBACK_LIFT_M
+	# spawn_position is captured on the first physics tick, after the spawner has placed the Kite.
+	var spawn: Vector3 = spawn_position
+	var top: float = spawn.y + FALLBACK_LIFT_M
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(_spawn_point, _spawn_point + Vector3.UP * FALLBACK_LIFT_M * 2.0)
+	var query := PhysicsRayQueryParameters3D.create(spawn, spawn + Vector3.UP * FALLBACK_LIFT_M * 2.0)
 	query.exclude = [get_rid()]
 	var hit: Dictionary = space.intersect_ray(query)
 	if not hit.is_empty():
 		top = minf(top, (hit.position as Vector3).y - Tune.data.kite_ceiling_margin_m)
-	return Vector3(_spawn_point.x, maxf(top, _spawn_point.y), _spawn_point.z)
+	return Vector3(spawn.x, maxf(top, spawn.y), spawn.z)
 
 
 func _goal_velocity(delta: float) -> Vector3:
@@ -416,7 +412,8 @@ func _wanted_altitude(dist: float, delta: float) -> float:
 ## Height of the first static ceiling over this spot, or INF in an open arena.
 func _find_ceiling_y() -> float:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var from := Vector3(global_position.x, _floor_y() + 0.5, global_position.z)
+	# Start at the Kite itself (or the player's floor, if higher): a slab below the Kite is not a ceiling.
+	var from := Vector3(global_position.x, maxf(_floor_y() + 0.5, global_position.y), global_position.z)
 	var excluded: Array[RID] = [get_rid()]
 	for _i: int in 4:
 		var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * CEILING_RAY_M)
@@ -471,7 +468,6 @@ func _start_crash(source: Node, by_core: bool) -> void:
 	_fall_velocity = Vector3(velocity.x * 0.25, 0.0, velocity.z * 0.25)
 	_fall_time = 0.0
 	_enter(State.CRASH, 0.0)
-	_audio.stop_flight()
 	if by_core:
 		_visual.burst_core()
 		_visual.set_pose(VisualScript.Pose.CRASH)
@@ -496,7 +492,6 @@ func _land() -> void:
 	var tune := Tune.data
 	var impact: Vector3 = global_position
 	_hide_shadow()
-	_audio.stop_ratchet()
 	var hurts: bool = _crash_hurts_enemies
 	var wreck: SceneTreeTimer = get_tree().create_timer(tune.kite_wreck_s)
 	_ensure_damageable()
@@ -573,14 +568,11 @@ func _spawn_burst(at: Vector3, radius: float) -> void:
 
 func _on_died(_source: Node, _by_weakpoint: bool) -> void:
 	_cancel_attack()
-	_audio.stop_flight()
 
 
 ## Drops the tell, the ratchet and the ranged token.
 func _cancel_attack() -> void:
 	stop_parry_tell()
-	if _audio != null:
-		_audio.stop_ratchet()
 	if _visual != null:
 		_visual.set_harpoon_lit(false)
 		_visual.set_harpoon_visible(true)
