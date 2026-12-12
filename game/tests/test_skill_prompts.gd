@@ -38,6 +38,34 @@ func test_prompt_shows_the_amount_and_frees_itself() -> void:
 	prompt.free()
 
 
+## #1702: a point earned mid-fight waits for the clear instead of flashing while Upgrades is locked.
+func test_prompt_waits_until_the_fight_is_over() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var prompt: CanvasLayer = PromptScript.new()
+	tree.root.add_child(prompt)
+	await tree.process_frame
+	Events.arena_started.emit(&"l1_a1_dry_cistern")
+	await tree.process_frame
+	if Skills.is_open():
+		fail("arena_started must lock the tree for this test")
+	Events.skill_point_awarded.emit(&"feat:test_1702", 3)
+	await tree.process_frame
+	if prompt.active_count() != 0:
+		fail("a point earned mid-fight must not show yet, got %d prompts" % prompt.active_count())
+	Events.arena_cleared.emit(&"l1_a1_dry_cistern")
+	await tree.process_frame
+	var texts: Array[String] = []
+	for label: Label in prompt.find_children("Text", "Label", true, false):
+		texts.append(label.text)
+	if not texts.has(PromptScript.prompt_text(3)):
+		fail("the held prompt must show on the clear, got %s" % [texts])
+	if prompt.active_count() < 1:
+		fail("the clear must show at least the held prompt")
+	Skills.reopen()
+	prompt.get_parent().remove_child(prompt)
+	prompt.free()
+
+
 func test_pause_screen_shows_each_levels_feat_and_earned_state() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var menu: PauseMenu = PauseScene.instantiate() as PauseMenu
