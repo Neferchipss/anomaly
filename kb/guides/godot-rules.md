@@ -57,3 +57,6 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 
 ## Review will flag
 Untyped code · node lookups in `_process` · deep inheritance · editor-connected signals · string compares where an enum or `StringName` fits · dictionaries for structured data · god-object autoloads · forgetting `queue_free()`.
+
+## Time limits
+A limit kept with `Time.get_ticks_msec()` runs on while the game is paused. Count it down from a pausable node's `_physics_process` delta.

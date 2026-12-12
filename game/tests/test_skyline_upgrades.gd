@@ -113,13 +113,13 @@ func test_return_charge_pays_on_blast_weakpoint_kill_and_shares_the_15s_limit() 
 	Events.enemy_killed.emit(_player, true)
 	if satchel.call(&"get_satchel_count") != 2:
 		fail("second refund inside 15 s must not pay")
-	LimitScript.clock_offset_s += Tune.data.skill_return_charge_limit_s + 0.1
+	LimitScript.advance(Tune.data.skill_return_charge_limit_s + 0.1)
 	Events.enemy_killed.emit(_player, true)
 	if satchel.call(&"get_satchel_count") != 3:
 		fail("after 15 s it pays again")
 	# the parry drop claims the same limit, so Return Charge must not pay inside it
 	satchel.call(&"set_satchel_count", 1)
-	LimitScript.clock_offset_s += Tune.data.skill_return_charge_limit_s + 0.1
+	LimitScript.advance(Tune.data.skill_return_charge_limit_s + 0.1)
 	if not LimitScript.try_claim():
 		fail("parry drop should be able to claim")
 	Events.enemy_killed.emit(_player, true)
