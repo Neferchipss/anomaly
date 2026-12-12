@@ -30,7 +30,10 @@ env:
 jobs:
   tests:
     name: tests (shard ${{ matrix.shard }})
-    runs-on: ubuntu-latest
+    # Local runners (NEFER 2026-12-12): 6 self-hosted Linux runners (WSL on NEFER's laptop, label anomaly-local).
+    # The orchestrator heartbeat sets repo variable CI_LOCAL to 'on' while some of them are online and idle, else
+    # 'off'; a job picks its runner when it is queued, so jobs only go local when a local runner can take them.
+    runs-on: ${{ vars.CI_LOCAL == 'on' && fromJSON('["self-hosted","linux","anomaly-local"]') || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -57,7 +60,7 @@ jobs:
           echo "import=$(cat import.key)" >> "$GITHUB_OUTPUT"
 
       - name: Cache LFS objects
-        if: hashFiles('game/project.godot') != ''
+        if: hashFiles('game/project.godot') != '' && runner.environment == 'github-hosted'
         uses: actions/cache@v4
         with:
           path: .git/lfs
@@ -69,7 +72,7 @@ jobs:
         run: git lfs pull --include="game/**"
 
       - name: Cache Godot + export templates
-        if: hashFiles('game/project.godot') != ''
+        if: hashFiles('game/project.godot') != '' && runner.environment == 'github-hosted'
         id: godot-cache
         uses: actions/cache@v4
         with:
@@ -81,6 +84,9 @@ jobs:
       - name: Install Godot + export templates
         if: hashFiles('game/project.godot') != '' && steps.godot-cache.outputs.cache-hit != 'true'
         run: |
+          exec 9>"$HOME/.godot-install.lock" && flock 9   # local runners share one home: one installer at a time
+          if [ -x "$HOME/godot-bin/godot" ] && "$HOME/godot-bin/godot" --version | grep -q "^${GODOT_VERSION}.${GODOT_CHANNEL}"; then echo "Godot already installed"; exit 0; fi
+          rm -rf "$HOME/godot-bin" godot.zip tpl.tpz /tmp/tpl
           V="${GODOT_VERSION}-${GODOT_CHANNEL}"
           BASE="https://github.com/godotengine/godot-builds/releases/download/${V}"
           curl -sSL -o godot.zip "${BASE}/Godot_v${V}_linux.x86_64.zip"
@@ -98,8 +104,14 @@ jobs:
           echo "$HOME/godot-bin" >> "$GITHUB_PATH"
 
       # Only assets whose source changed re-import; the rest come from the cache.
+      - name: Restore Godot imports (local runner)
+        if: hashFiles('game/project.godot') != '' && runner.environment == 'self-hosted'
+        run: |
+          C="$HOME/import-cache/$RUNNER_NAME"
+          if [ -d "$C/imported" ]; then mkdir -p game/.godot && cp -a "$C/imported" game/.godot/ && cp -a "$C/uid_cache.bin" game/.godot/ 2>/dev/null || true; fi
+
       - name: Cache Godot imports
-        if: hashFiles('game/project.godot') != ''
+        if: hashFiles('game/project.godot') != '' && runner.environment == 'github-hosted'
         uses: actions/cache@v4
         with:
           path: |
@@ -116,6 +128,12 @@ jobs:
           godot --headless --path "$PROJECT_DIR" --import 2>&1 | tee import.log
           echo "Import took $(( $(date +%s) - START )) s, $(wc -l < import.log) log lines, $(grep -ci 'reimport\|importing' import.log || true) import lines"
           ! grep -E "SCRIPT ERROR|Parse Error" import.log
+
+      - name: Keep Godot imports (local runner)
+        if: hashFiles('game/project.godot') != '' && runner.environment == 'self-hosted'
+        run: |
+          C="$HOME/import-cache/$RUNNER_NAME"
+          rm -rf "$C" && mkdir -p "$C" && cp -a game/.godot/imported "$C/" && cp -a game/.godot/uid_cache.bin "$C/" 2>/dev/null || true
 
       - name: Run headless tests
         if: hashFiles('game/project.godot') != '' && hashFiles('game/tests/run_all.gd') != ''
