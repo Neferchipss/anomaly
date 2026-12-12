@@ -160,6 +160,11 @@ func _should_defer_death_on_hit(amount: float, _source: Node, is_weakpoint: bool
 	return is_weakpoint and amount > 0.0 and is_bottle_volatile()
 
 
+## True while a burst bottle corkscrews the Pouncer toward its blast: the death lands then.
+func is_death_pending() -> bool:
+	return not is_dead and _state == State.CORKSCREW
+
+
 func _on_damaged(_amount: float, source: Node, is_weakpoint: bool) -> void:
 	if is_weakpoint and is_bottle_volatile():
 		_burst_source = source
