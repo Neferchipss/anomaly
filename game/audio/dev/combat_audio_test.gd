@@ -261,7 +261,7 @@ func _build_hud() -> void:
 		var cue_id: StringName = entry[0]
 		var title_text: String = entry[1]
 		var col: Color = entry[2]
-		var stream: AudioStreamWAV = combat_audio.get_stream(cue_id) if combat_audio != null else null
+		var stream: AudioStreamWAV = (combat_audio.get_stream(cue_id) as AudioStreamWAV) if combat_audio != null else null
 		var info: Dictionary = SynthScript.analyze_stream(stream, 60)
 
 		var row := HBoxContainer.new()
@@ -350,7 +350,7 @@ func _refresh_hud() -> void:
 func _update_badge(cue_id: StringName, count: int) -> void:
 	if not _cue_badges.has(cue_id):
 		return
-	var stream: AudioStreamWAV = combat_audio.get_stream(cue_id)
+	var stream: AudioStreamWAV = combat_audio.get_stream(cue_id) as AudioStreamWAV
 	var info: Dictionary = SynthScript.analyze_stream(stream, 16)
 	var lbl: Label = _cue_badges[cue_id] as Label
 	lbl.text = "%d ms | %d Hz | x%d" % [
@@ -360,7 +360,7 @@ func _update_badge(cue_id: StringName, count: int) -> void:
 	]
 
 
-func _on_sound_played(cue: StringName, _stream: AudioStreamWAV, _player: AudioStreamPlayer) -> void:
+func _on_sound_played(cue: StringName, _stream: AudioStream, _player: Node) -> void:
 	var plot_key: StringName = CombatAudioScript.CUE_WEAKPOINT_HIT if cue == CombatAudioScript.CUE_RAGE_WEAKPOINT_HIT else cue
 	if _plots.has(plot_key):
 		(_plots[plot_key] as WaveformPlotScript).pulse()
