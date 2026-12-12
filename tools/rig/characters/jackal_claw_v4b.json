@@ -94,18 +94,21 @@
     "list": [
       { "name": "idle", "loop": true, "frames": 75, "sim_loops": 3 },
       { "name": "run", "loop": true, "frames": 20, "sim_loops": 4, "travel_mps": 2.475, "cycle_frames": 20, "footfalls": [0, 10] },
-      { "name": "claw_attack", "loop": false, "frames": 40, "settle_frames": 45 }
+      { "name": "claw_combo", "loop": false, "frames": 66, "settle_frames": 45 }
     ],
     "_missing": "hit_react, stagger, death (and the 2-swipe combo DESIGN.md asks for): follow-up tasks"
   },
 
   "render": {
     "eye_height_m": 1.7, "fov_deg": 68.0, "aim_height_m": 1.1,
-    "tells": [ { "action": "claw_attack", "bone": "hand_R", "frames": [4, 16], "offset": [0, 0.8, 0] } ],
+    "tells": [
+      { "action": "claw_combo", "name": "tell", "bone": "hand_R", "frames": [4, 19], "offset": [0, 0.8, 0] },
+      { "action": "claw_combo", "name": "tell2", "bone": "hand_L", "frames": [31, 46], "offset": [0, 0.8, 0] }
+    ],
     "sheet_frames": {
       "idle": [0, 9, 18, 27, 37, 46, 55, 64],
       "run": [0, 2, 5, 8, 10, 12, 15, 18],
-      "claw_attack": [0, 4, 8, 12, 16, 17, 18, 20, 25, 31, 36, 40]
+      "claw_combo": [0, 4, 10, 19, 21, 27, 31, 36, 46, 48, 54, 66]
     }
   },
 

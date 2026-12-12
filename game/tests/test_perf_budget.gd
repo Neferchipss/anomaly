@@ -18,6 +18,10 @@ extends RefCounted
 ##    "stale" failures for every counter now within budget. 3. Lower the numbers / delete the entries it names (edit the scene's file in game/tests/perf_budgets/)
 ##    (never raise one: a raise needs a reason in the PR). The numbers can only go down.
 ##
+## Enemy scenes are counted at their FARTHEST mesh LOD (#1323): a wave of enemies is mostly far away, and the
+## Claw, Pouncer, Kite and Herald build their lower LODs in `EnemyLod` (Godot's mesh LOD, same surfaces and
+## ink hull, so no outline swap). Close up they draw the approved full mesh. Arena / level scenes count full meshes.
+##
 ## Print today's numbers as per-file JSON for game/tests/perf_budgets/:  PERF_MEASURE=1 godot --headless ... run_all.gd
 
 ## A piece already over budget may grow by up to this fraction over its allowlisted number before the test
@@ -528,12 +532,22 @@ static func _walk(node: Node, m: Dictionary) -> void:
 		_walk(child, m)
 
 
+## The enemies whose visuals build far LODs (`EnemyLod`); the boss and Brute still count their full meshes.
+const FAR_LOD_ENEMIES: Array[String] = [
+	"res://enemies/jackal_claw/jackal_claw.tscn", "res://enemies/jackal_pouncer/jackal_pouncer.tscn",
+	"res://enemies/scrap_kite/scrap_kite.tscn", "res://enemies/herald/herald.tscn",
+]
+
+## True while one of those scenes is measured: meshes count their farthest LOD (see the header).
+static var _count_far_lod: bool = false
+
+
 static func _count_mesh(inst: GeometryInstance3D, mesh: Mesh, _unused: int, m: Dictionary, multi: bool = false) -> void:
 	var mult: int = 1
 	if multi:
 		mult = maxi(1, (inst as MultiMeshInstance3D).multimesh.visible_instance_count if (inst as MultiMeshInstance3D).multimesh.visible_instance_count >= 0 else (inst as MultiMeshInstance3D).multimesh.instance_count)
 	var surfaces: int = mesh.get_surface_count()
-	var tris: int = mesh.get_faces().size() / 3
+	var tris: int = EnemyLod.far_tris(mesh) if _count_far_lod else mesh.get_faces().size() / 3
 	var passes: int = 0
 	for s: int in surfaces:
 		var mat: Material = null
@@ -616,6 +630,7 @@ func test_enemy_scenes_within_budget() -> void:
 		if second_ms > 16.0:
 			print("WARNING: %s second instantiation took %.1f ms (first %.1f ms; budget 16 ms; timing only warns)" % [path, second_ms, first_ms])
 		tree.root.add_child(inst)
+		_count_far_lod = path in FAR_LOD_ENEMIES
 		var m: Dictionary = measure_tree(inst)
 		await tree.process_frame
 		if is_instance_valid(inst):
@@ -623,6 +638,7 @@ func test_enemy_scenes_within_budget() -> void:
 			m = measure_tree(inst)
 			tree.root.remove_child(inst)
 			inst.free()
+		_count_far_lod = false
 		await tree.process_frame
 		measured_all[path] = m
 		var known: Dictionary = _known("ENEMY_KNOWN_OVER").get(path, {})

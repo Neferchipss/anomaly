@@ -60,9 +60,9 @@ const EXPECTED_BUDGET_S := {
 ## Levels allowed to miss the 15% band, with the gap measured when this test was written
 ## (seconds outside the band, negative = too short). Fix the level, then delete the entry.
 ## Measured by the first run of this test; the test fails if a gap moves by more than GAP_SLACK_S.
-const KNOWN_GAPS := {2: -3.0, 3: -24.0, 4: -55.0}
+const KNOWN_GAPS := {3: -24.0, 4: -55.0}
 ## Whole-run shortfall vs the 1,080 s floor, same rule (null-equivalent 0.0 = no known gap).
-const KNOWN_RUN_GAP_S := -31.0
+const KNOWN_RUN_GAP_S := 0.0
 const GAP_SLACK_S := 2.0
 
 var _failed: Array[String] = []
