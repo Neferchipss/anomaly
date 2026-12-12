@@ -26,7 +26,7 @@ func test_icons_follow_shot_burst_and_end() -> void:
 
 	Events.rage_activated.emit()
 	_expect(icons, true, true, "Rage on")
-	Events.rage_shot_fired.emit()
+	Events.rage_shot_spent.emit()
 	_expect(icons, false, true, "shot fired")
 	Events.rage_burst.emit(Vector3.ZERO, 5.0)
 	_expect(icons, false, false, "burst used")

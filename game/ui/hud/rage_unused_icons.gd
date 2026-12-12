@@ -2,7 +2,7 @@ class_name RageUnusedIcons
 extends Control
 ## Two comic-ink icons by the Rage bar, shown only while Rage is active: the Rage shot
 ## (lit until fired or Rage ends) and the Burst (lit until used). Bone-white and Rage red only.
-## Driven by Events.rage_activated, rage_shot_fired, rage_burst and rage_ended.
+## Driven by Events.rage_activated, rage_shot_spent, rage_burst and rage_ended.
 
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
 
@@ -23,7 +23,7 @@ var _gamepad: bool = false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Events.rage_activated.connect(_on_rage_activated)
-	Events.rage_shot_fired.connect(_on_rage_shot_fired)
+	Events.rage_shot_spent.connect(_on_rage_shot_spent)
 	Events.rage_burst.connect(_on_rage_burst)
 	Events.rage_ended.connect(_on_rage_ended)
 	refresh_key_prompt()
@@ -58,7 +58,7 @@ func _on_rage_activated() -> void:
 	_refresh()
 
 
-func _on_rage_shot_fired() -> void:
+func _on_rage_shot_spent() -> void:
 	_shot_unused = false
 	_refresh()
 

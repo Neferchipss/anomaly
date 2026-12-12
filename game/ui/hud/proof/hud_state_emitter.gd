@@ -35,7 +35,7 @@ func _ready() -> void:
 		Events.rage_activated.emit()
 		Events.rage_changed.emit(rage)
 		if fire_rage_shot:
-			Events.rage_shot_fired.emit()
+			Events.rage_shot_spent.emit()
 	else:
 		Events.rage_changed.emit(rage)
 	if trigger_damage:
