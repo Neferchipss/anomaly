@@ -1,12 +1,13 @@
 class_name BreakFx
 extends Node
-## Smash feel for Breakable props (#631, `kb/references/smash-feel.md`, D-006 proposal C). Drop one
-## `break_fx.tscn` in a level: it hooks the `broken` signal of every Breakable in the tree (and of
+## Smash feel for Breakable props (#631, `kb/references/smash-feel.md`, D-006 proposal C). Mounted in
+## every level by `CombatFx`, as a child of its `combat_audio.tscn`: levels place nothing. It hooks the `broken` signal of every Breakable in the tree (and of
 ## each one added later) and never edits them. On a break it
 ## - plays the material's crunch (`audio/sfx/breakables/break_<material>.wav`) at the prop, 3D, on `SFX`;
 ## - flashes a comic word ("KRAK", "CLANG", "SMASH"...) for `WORD_LIFE_S` at the prop's screen point:
 ##   ink outline, off-white body, a hard pop-in and a tilt. It is pushed out of the crosshair's
 ##   screen radius (`CROSSHAIR_CLEAR_FRAC` of the viewport height) so it never covers the aim point.
+## With several copies in the tree (a proof or test scene's own), only the last in tree order answers.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const SynthScript := preload("res://audio/sfx/breakables/break_sfx_synth.gd")
@@ -32,6 +33,7 @@ const WORDS := {
 	"junk": "CLUNK",
 }
 const SOUND_DB := -3.0
+const GROUP := &"break_fx"
 
 ## A break was handled: the prop, the material cue and the word shown ("" when it was off screen).
 signal break_shown(prop: Node, material: StringName, word: String)
@@ -71,6 +73,7 @@ static func _box_gap(offset: Vector2, half: Vector2) -> float:
 
 func _ready() -> void:
 	_rng.randomize()
+	add_to_group(GROUP)
 	for material: StringName in SynthScript.MATERIALS:
 		_streams[material] = _load_wav("%s/break_%s.wav" % [SFX_DIR, material])
 	_layer = CanvasLayer.new()
@@ -126,6 +129,9 @@ func _on_node_added(node: Node) -> void:
 
 
 func _on_broken(prop: Node) -> void:
+	# `CombatFx` parks its copy outside the tree while a local `combat_audio` exists
+	if not is_inside_tree() or get_tree().get_nodes_in_group(GROUP).back() != self:
+		return
 	var kind: String = prop.get(&"kind")
 	var material: StringName = SynthScript.material_for(kind)
 	var at: Vector3 = (prop as Node3D).global_position + Vector3.UP * 0.4

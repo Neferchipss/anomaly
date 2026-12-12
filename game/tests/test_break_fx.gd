@@ -7,6 +7,8 @@ const BreakFxScript := preload("res://vfx/comic_words/break_fx.gd")
 const BreakableScript := preload("res://systems/breakable/breakable.gd")
 const SynthScript := preload("res://audio/sfx/breakables/break_sfx_synth.gd")
 const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
+const LEVEL_1 := "res://levels/level1/level_1.tscn"
+const LedgerScript := preload("res://autoload/ledger.gd")
 
 var _failed: Array[String] = []
 var _world: Node3D
@@ -140,7 +142,81 @@ func test_a_prop_behind_the_player_shows_no_word_but_still_sounds() -> void:
 	_teardown()
 
 
+## The game mounts it through the `CombatFx` autoload: a level places nothing itself, and breaking one
+## of Level 1's own props makes the sound and the word.
+func test_a_prop_broken_in_a_real_level_sounds_and_flashes_a_word() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var mounted: Node = await _mounted_fx()
+	if mounted == null:
+		fail("CombatFx mounts no BreakFx: no level would sound or show a word")
+		return
+	var level := (load(LEVEL_1) as PackedScene).instantiate() as Node3D
+	tree.root.add_child(level)
+	await _frames(3)
+	var prop := level.find_child("RidgeDrumParapet", true, false) as Node3D
+	var book: Node = LedgerScript.new()
+	book.set(&"save_path", "user://test_break_fx_ledger.cfg")
+	prop.set(&"ledger", book)
+	var camera := Camera3D.new()
+	level.add_child(camera)
+	camera.global_position = prop.global_position + Vector3(3.0, 1.5, 5.0)
+	camera.look_at(prop.global_position + Vector3(3.0, 1.0, 0.0))
+	camera.current = true
+	var seen: Array[Array] = []
+	var on_shown := func(p: Node, m: StringName, w: String) -> void: seen.append([p, m, w])
+	mounted.connect(&"break_shown", on_shown)
+	prop.call(&"apply_damage", 5.0, null)
+	await _frames(1)
+	if seen != [[prop, &"metal", "CLANG"]]:
+		fail("the drum broke in Level 1 with %s" % [seen])
+	var sounding: Array = mounted.get_children().filter(func(n: Node) -> bool:
+		return n is AudioStreamPlayer3D and (n as AudioStreamPlayer3D).stream != null)
+	if sounding.size() != 1:
+		fail("expected 1 break sound playing, got %d" % sounding.size())
+	if (mounted.call(&"active_words") as Array).size() != 1:
+		fail("no word on screen for a prop broken in Level 1")
+	mounted.disconnect(&"break_shown", on_shown)
+	await _wait(0.45)
+	tree.root.remove_child(level)
+	level.free()
+	book.free()
+
+
+## A proof or test scene with its own copy must not get two sounds and two words per break.
+func test_a_local_copy_takes_over_from_the_mounted_one() -> void:
+	var mounted: Node = await _mounted_fx()
+	if mounted == null:
+		fail("CombatFx mounts no BreakFx")
+		return
+	await _setup()
+	var from_mounted: Array[String] = []
+	var on_shown := func(_p: Node, _m: StringName, w: String) -> void: from_mounted.append(w)
+	mounted.connect(&"break_shown", on_shown)
+	var prop: Node = _prop("crate", Vector3(-4.0, 0.0, -6.0))
+	await _frames(2)
+	prop.call(&"apply_damage", 5.0, null)
+	await _frames(1)
+	if (_fx.call(&"active_words") as Array).size() != 1:
+		fail("the local copy showed no word")
+	if not from_mounted.is_empty():
+		fail("the mounted BreakFx doubled the local copy: %s" % [from_mounted])
+	mounted.disconnect(&"break_shown", on_shown)
+	_teardown()
+
+
 # --- helpers ---------------------------------------------------------------
+
+## The BreakFx inside the running `CombatFx` autoload, or null.
+func _mounted_fx() -> Node:
+	var fx: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"CombatFx")
+	if fx == null:
+		return null
+	while not fx.is_node_ready():
+		await _frames(1)
+	for node: Node in fx.find_children("*", "Node", true, false):
+		if node.get_script() == BreakFxScript:
+			return node
+	return null
 
 func _setup() -> void:
 	var tree := Engine.get_main_loop() as SceneTree

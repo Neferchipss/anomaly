@@ -55,12 +55,14 @@ Measured by `bake.gd` (mono, 44.1 kHz, 16-bit; normalised to one peak so the mix
 Playback: `AudioStreamPlayer3D` at the prop, `SFX` bus, -3 dB with `max_db` capped to the same so a close break is not louder than the cue, pitch jitter +/-5 %.
 
 ### The crosshair rule
-The word is centred on the prop's screen point, then pushed out along the line from the screen centre until it is `0.2 x viewport height` away (144 px at 720p). A prop dead ahead (the usual case: the player shot it) puts its word above the aim point. Props behind the camera or off screen show no word but still play the sound. `test_break_fx.gd` sweeps a screen grid on three sizes and also breaks a prop dead ahead.
+The word is centred on the prop's screen point, then pushed out along the line from the screen centre until its box (label size x 1.6 plus the 18 px rise) is `0.2 x viewport height` away (144 px at 720p). A prop dead ahead (the usual case: the player shot it) puts its word above the aim point. Props behind the camera or off screen show no word but still play the sound. `test_break_fx.gd` sweeps a screen grid on three sizes and also breaks a prop dead ahead.
 
 ### Compared with our proof
 `game/vfx/comic_words/break_fx_demo.tscn` (clip `task-631-break-clip`): KRAK and CLANG read at 6 m on a plain floor. The lettering is Godot's default font (the art bible has not chosen the UI font), so compare shapes, not letterforms. Not done: a side-by-side with a game clip, and the final display font.
 
+### Mounted
+`break_fx.tscn` is a child of `game/audio/combat_audio.tscn`, which the `CombatFx` autoload puts in every level, so levels place nothing. A proof or test copy later in the tree takes over (no double sound or word).
+
 ### Open
-- Mount `break_fx.tscn` in each level (a level or core task; the feel lane may not edit levels). Until then nothing plays in the game.
 - The numbers are constants in `break_fx.gd`, not `Tune.data.*`: `core/tuning.gd` is outside this task's folders.
 - Replace the synth with recorded takes if the council wants more bite; the file names are the contract.
