@@ -3,8 +3,10 @@ extends RefCounted
 ## hall restarts at that phase with the health, per-mode ammo and satchels held when it started, and
 ## with at least 1 satchel. Covers the Phase 2 and Phase 3 checkpoints, and the 0-satchel case.
 
+const HeartScene := preload("res://enemies/boss/boss_heart.tscn")
 const SCENE_PATH := "res://levels/level5/l5_boss_heart.tscn"
 
+var _heart: BossController
 var _failed: Array[String] = []
 
 
@@ -44,18 +46,17 @@ func _run_restart_case(tree: SceneTree, checkpoint: int, satchels_held: int, lab
 	var satchel: Node = player.get_node("Abilities/Satchel")
 
 	# Known loadout, held when the checkpoint phase starts.
-	stage.start_phase(2)
+	_heart.begin()
+	_heart.start_phase(2)
 	health.health = 40.0
 	gun.restore_ammo({&"pistol": Vector2i(5, -1), &"rifle": Vector2i(7, 30), &"volley": Vector2i(2, 6)})
 	satchel.set_satchel_count(satchels_held)
-	if checkpoint == 3:
-		stage.start_phase(3)
+	_heart.start_phase(checkpoint) # the checkpoint is saved as the phase starts
 	var want_health: float = health.health
 	var want_ammo: Dictionary = gun.ammo_snapshot()
 	var want_satchels: int = maxi(satchels_held, 1)
 
 	# Spend everything and die.
-	stage.start_phase(3 if checkpoint == 3 else 2)
 	satchel.set_satchel_count(0)
 	gun.restore_ammo({&"pistol": Vector2i(0, -1), &"rifle": Vector2i(0, 0), &"volley": Vector2i(0, 0)})
 	health.health = 5.0
@@ -82,6 +83,7 @@ func _run_restart_case(tree: SceneTree, checkpoint: int, satchels_held: int, lab
 
 	tree.root.remove_child(screen)
 	screen.free()
+	_cleanup(tree, _heart)
 	_cleanup(tree, stage)
 	await _ticks(tree, 2)
 
@@ -96,6 +98,9 @@ func _load_stage(tree: SceneTree) -> BossHeartStage:
 		fail("root is not a BossHeartStage")
 		return null
 	tree.root.add_child(inst)
+	_heart = HeartScene.instantiate()
+	_heart.auto_advance = false
+	tree.root.add_child(_heart)
 	await _ticks(tree, 4)
 	return inst
 
