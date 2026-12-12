@@ -25,6 +25,7 @@ const ROW_ACTIONS := {
 	"Throw satchel / detonate": ["satchel"],
 	"Activate Rage": ["rage"],
 	"Dash (Rage only)": ["dash"],
+	"Interact (skill terminals)": ["interact"],
 }
 
 const MOUSE_LABELS := {1: "LMB", 2: "RMB", 4: "Mouse wheel", 5: "Mouse wheel"}
@@ -153,14 +154,28 @@ func test_guide_explains_retrying_ledger_terminals_and_bad_ideas() -> void:
 			fail("the guide has no '%s' section" % want)
 
 
-## The text of one "## " section, without its heading, or "" if the guide has none.
-static func _section_text(text: String, heading: String) -> String:
-	var out: Array[String] = []
+## #1705: the Interact row is in the table, and the retry section states the health floor and the boss phases.
+func test_guide_has_interact_and_the_retry_health_floor() -> void:
+	var labels: Array[String] = []
+	for row: Dictionary in _control_rows(_guide_text()):
+		labels.append(row["label"])
+	if not labels.has("Interact (skill terminals)"):
+		fail("the Controls table has no 'Interact (skill terminals)' row")
+	var retry := _section(_guide_text(), "## Dying and retrying")
+	var percent := "%d%%" % roundi(Tune.data.respawn_health_floor_frac * 100.0)
+	if not retry.contains(percent):
+		fail("the retry section must state the %s health floor: %s" % [percent, retry])
+	if not retry.to_lower().contains("boss") or not retry.to_lower().contains("phase"):
+		fail("the retry section must say the boss fight restarts from the start of a phase")
+
+
+## The text under `heading`, up to the next "## " heading.
+static func _section(text: String, heading: String) -> String:
+	var out: PackedStringArray = []
 	var inside := false
 	for line: String in text.split("\n"):
-		var t := line.strip_edges()
-		if t.begins_with("## "):
-			inside = t == heading
+		if line.strip_edges().begins_with("## "):
+			inside = line.strip_edges() == heading
 			continue
 		if inside:
 			out.append(line)
@@ -188,7 +203,7 @@ func test_tool_and_parry_sections_state_the_tuned_numbers() -> void:
 		["## Parry", "once every %s seconds" % _num(t.satchel_parry_drop_cooldown_s), "satchel_parry_drop_cooldown_s"],
 	]
 	for check: Array in checks:
-		var section := _section_text(text, check[0])
+		var section := _section(text, check[0])
 		if section.is_empty():
 			continue # reported by test_guide_explains_retrying_ledger_terminals_and_bad_ideas
 		if not section.contains(check[1]):
