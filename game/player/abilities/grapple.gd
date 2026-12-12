@@ -546,6 +546,8 @@ func _rearm_dash() -> void:
 func _update_fov(delta: float) -> void:
 	if not is_instance_valid(_camera):
 		return
+	if get_tree().has_group(&"grapple_fx"):
+		return # GrappleFx owns the FOV kick (#702); writing it here too kicked twice
 	var tune := Tune.data
 	var target_offset: float = tune.grapple_fov_kick_deg if is_pulling() else 0.0
 	if is_equal_approx(_fov_offset_deg, target_offset):

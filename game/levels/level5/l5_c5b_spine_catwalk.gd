@@ -1,7 +1,7 @@
 class_name L5C5BSpineCatwalk
 extends Node3D
 ## Level 5 walk C5B (#446): the Spine Catwalk. A girder bridge rises from the Foundry exit to the boss
-## hall entry; a landing halfway holds the last skill terminal (D-005 stub, group `skill_terminal`)
+## hall entry; a landing halfway holds the last skill terminal (skill terminal, group `skill_terminal`)
 ## and a health/ammo/satchel cache (group `supply_cache`). Walking into `WakeTrigger` makes the rib
 ## arches ahead (group `shudder_rib`) shudder and emits `wreck_woke` once: the music lane drops the
 ## music on it (no music contract exists yet).
