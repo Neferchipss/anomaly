@@ -341,6 +341,12 @@ func _living_children(container: Node) -> Array[Node]:
 func _ticks(tree: SceneTree, count: int) -> void:
 	for i: int in range(count):
 		await tree.physics_frame
+	# Claws now drop out of SpawnChutes after a 0.7 s tell: let pending chute spawns land (#1085).
+	for arena: Node in tree.root.find_children("Arena", "Node", true, false):
+		var guard: int = 0
+		while arena.has_method(&"get_pending_spawn_count") and int(arena.call(&"get_pending_spawn_count")) > 0 and guard < 300:
+			guard += 1
+			await tree.physics_frame
 
 
 func _connect_events() -> void:

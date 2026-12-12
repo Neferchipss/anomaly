@@ -58,6 +58,8 @@ func test_last_wave_respects_tokens_and_onscreen_rule() -> void:
 		_finish(tree, scene)
 		return
 
+	# The last wave now drops out of the north bay chutes, ~20 m from the entrance: walk into the arena so it engages (#1085).
+	player.global_position = Vector3(0.0, 0.05, -2.0)
 	var sim_s: float = 0.0
 	var frames: int = 0
 	var max_melee: int = 0
@@ -154,3 +156,9 @@ func _finish(tree: SceneTree, scene: Node) -> void:
 func _ticks(tree: SceneTree, count: int) -> void:
 	for i: int in range(count):
 		await tree.physics_frame
+	# Claws drop out of SpawnChutes after a 0.7 s tell: let pending chute spawns land (#1085).
+	for arena: Node in tree.root.find_children("Arena", "Node", true, false):
+		var wait: int = 0
+		while arena.has_method(&"get_pending_spawn_count") and int(arena.call(&"get_pending_spawn_count")) > 0 and wait < 300:
+			wait += 1
+			await tree.physics_frame

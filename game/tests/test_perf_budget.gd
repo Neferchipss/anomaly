@@ -60,8 +60,8 @@ const BUDGET_ALL := {
 const ARENA_WAVE_COUNTERS: Array[String] = ["draw_items", "tris", "casters", "cpu_particles", "gpu_particles", "decals"]
 ## Per arena: measured arena+wave value plus 10% (paste from PERF_MEASURE=1).
 const ARENA_WAVE_LIMITS := {
-	"res://levels/level1/l1_a1_dry_cistern.tscn": {"draw_items": 1128, "tris": 162483},
-	"res://levels/level1/l1_a2_windmill_basin.tscn": {"draw_items": 1047, "tris": 209442},
+	"res://levels/level1/l1_a1_dry_cistern.tscn": {"draw_items": 1143, "tris": 162483},
+	"res://levels/level1/l1_a2_windmill_basin.tscn": {"draw_items": 1113, "tris": 210766},
 	"res://levels/level2/l2_a1_crusher_pit.tscn": {"draw_items": 1019, "tris": 174006},
 	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"draw_items": 1391, "tris": 234726},
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 2533, "tris": 350391},

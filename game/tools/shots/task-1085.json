@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level1/l1_a2_windmill_basin.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 40,
+  "shots": [
+    {"name": "task-1085-a2-dropin", "position": [0.0, 4.5, 14.0], "look_at": [0.0, 2.0, -15.0], "fov": 72, "settle_frames": 25},
+    {"name": "task-1085-a2-north-bay", "position": [0.0, 2.2, 0.0], "look_at": [0.0, 1.8, -15.0], "fov": 68, "settle_frames": 25}
+  ]
+}
