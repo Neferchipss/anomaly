@@ -106,6 +106,9 @@ func _check_scenery(p: Node3D, label: String) -> void:
 			fail("%s holds an attack token" % label)
 		if pool.active_count(AttackTokenPool.AttackKind.MELEE) + pool.active_count(AttackTokenPool.AttackKind.RANGED) != 0:
 			fail("%s uses an attack token" % label)
+		if pool.get_parent() == p.get_tree().root:
+			pool.get_parent().remove_child(pool)
+			pool.free()
 
 
 func _walk(n: Node, label: String) -> void:
