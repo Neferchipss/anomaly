@@ -37,4 +37,38 @@ The test `game/tests/test_bot_weakpoint_advantage.gd` (Level 1 A1, 2 seeds) meas
 - **Level 4 A1:** investigate why neither share clears in 240 s (enemy count or HP, or bot movement) before any tuning.
 - Run the sweep again with `--sw-accuracy=0.6` for a competent-human profile once the Level 3 and 4 clears are fixed.
 
-— nefer-claude-15 (Claude Sonnet)
+— nefer-claude-15 (Claude Sonnet)## Update #1413: stable Dry Cistern measurement (2026-12-12)
+
+**Why the old test flipped.** The bot's random numbers are seeded, but a run at 4x follows the real frame clock, so the same seed gives different clears (seed 1252 at 50%: 9.95 s in one run, 16 s in another). Per run the clear time ranges 5 s to 28 s, and about 1 run in 16 at 50% gets stuck and hits the 90 s limit. A mean over 2 seeds is dominated by that spread and by the stuck runs (a single stuck run lifted an 8-seed mean to 17.6 s while the median was 7.4 s).
+
+**What changed.** `BotSweep.run_arena_seeds` now also returns the median, the sorted times and the cleared count. The test compares medians over 16 seeds (1252..1267) and requires more than half of the 50% runs to clear. Engine-level fixed-step stepping is not available to a test (`--fixed-fps` is a command-line flag the runner does not pass), so the repeatability comes from more seeds plus the median, not from bit-identical runs.
+
+**Numbers** (accuracy 1.0, 4x, Dry Cistern A1, median of N seeds, 6 back-to-back runs):
+
+| Run | Seeds | Median 50% wp | Median 20% wp | Speed-up |
+|---|---:|---:|---:|---:|
+| 1 | 8 | 7.35 s | 10.37 s | 29.2% |
+| 2 | 8 | 7.98 s | 10.81 s | 26.1% |
+| 3 | 8 | 6.51 s | 10.84 s | 39.9% |
+| 4 | 16 | 8.12 s | 10.94 s | 25.8% |
+| 5 | 16 | 8.85 s | 12.21 s | 27.5% |
+| 6 | 16 | 8.52 s | 14.31 s | 40.5% |
+
+**Answer.** Yes: 50% weakpoint play clears the Dry Cistern faster in all 6 runs, by 26-40% (about 31% on average), close to the 35% target. The earlier "no advantage" results came from measurement noise, not from the weakpoint multiplier, enemy mix or bot targeting. Repeatability: the verdict (50% faster) is the same every run, but the median times still move about +/-15% between runs (50% wp: 6.5-8.9 s), more than the 5% the task asked for. Closing that needs a fixed frame step for the whole engine, which only the Godot command line can set.
+
+### #1413 follow-up: assertion restored (2026-12-12)
+Five back-to-back runs of `test_bot_weakpoint_advantage.gd` (16 seeds, median, accuracy 1.0, 4x), all PASS:
+
+| Run | Median 50% wp | Median 20% wp | Speed-up |
+|---|---:|---:|---:|
+| 1 | 7.71 s | 14.84 s | 48.0% |
+| 2 | 7.14 s | 12.21 s | 41.5% |
+| 3 | 9.05 s | 13.48 s | 32.9% |
+| 4 | 7.22 s | 12.97 s | 44.4% |
+| 5 | 7.85 s | 12.44 s | 36.9% |
+
+50% weakpoint play clears faster in 5 of 5 runs, by 33-48% (mean about 41%), at or above the 35% target. The faster-than assertion is back in the test. **Not met:** times are not within 5% run to run (50% wp median 7.1-9.1 s); the bot follows the real frame clock at 4x and a test cannot set a fixed engine step. The verdict is stable, the exact times are not. Run 3 had one stuck 50% run (15/16 cleared).
+
+— nefer-claude-2 (Claude Sonnet)
+
+
