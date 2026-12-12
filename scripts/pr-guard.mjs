@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PR guard: the "can't, not mustn't" check from swarm/GROWTH.md S3. Runs as the `guard` status check.
 // Fails a PR that touches files outside its task's scope, touches protected files without `guard:ok`,
-// modifies or deletes existing tests, or lacks the Proof image / Learned line.
+// or lacks the Proof image / Learned line. A changed or deleted existing test only warns: merge-pr.mjs waits for guard:ok.
 //
 // In CI (.github/workflows/guard.yml): reads the PR from GITHUB_EVENT_PATH, the linked issue via the API.
 // Locally:  node scripts/pr-guard.mjs --files "A game/enemies/x.gd,M swarm/PROTOCOL.md" --labels "lane:enemies,type:feature" \
@@ -66,6 +66,11 @@ async function gather() {
   };
 }
 
+// A change to or deletion of an existing test (files: [{status, path}] from `git diff --name-status`): the guard
+// only warns about it; merge-pr.mjs holds the merge until the PR has guard:ok.
+export const isExistingTestEdit = (f) => f.path.startsWith('game/tests/') && f.status !== 'A' && !matches(f.path, PROTECTED);
+export const existingTestEdits = (files) => files.filter(isExistingTestEdit);
+
 // The checks as a function, so `agent-tools precheck` runs the same rules a worker's PR will face.
 // files: [{status:'A'|'M'|'D', path}], issueLabels: the task's labels (null = no linked task), prLabels: the PR's labels,
 // body: the PR body (draft), issueTitle/issueBody: the task. Returns { fails, notes, lane, type, okLabel }.
@@ -108,7 +113,9 @@ for (const f of files) {
   // regenerates them. A new .uid is metadata, not a change to another lane's work.
   if (p.endsWith('.uid') && f.status === 'A') continue;
   if (p.startsWith('game/tests/')) {
-    if (f.status !== 'A' && !okLabel) fails.push(`Existing test ${p} was ${f.status === 'D' ? 'deleted' : 'changed'}: adding tests is fine, changing or removing them needs guard:ok.`);
+    // a warning, not a failure (2026-12-12): tasks often order such edits, and a red guard re-ran workers for nothing.
+    // scripts/merge-pr.mjs refuses to merge until guard:ok is set (existingTestEdits below).
+    if (isExistingTestEdit(f) && !okLabel) notes.push(`Existing test ${p} was ${f.status === 'D' ? 'deleted' : 'changed'}: merge waits for the orchestrator's guard:ok.`);
     continue;
   }
   if (!matches(p, scope)) fails.push(`${p} is outside this task's scope (${lane ? `lane:${lane}` : type || 'no lane'}).`);

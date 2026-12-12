@@ -182,16 +182,21 @@ func test_volley_rage_fires_16_pellets_of_12_5_in_wider_cone_and_costs_no_ammo()
 		fail("volley Rage shot expected 16 pellet hits, got %d" % _hits.size())
 	var total: float = 0.0
 	var widest_deg: float = 0.0
-	var cam_pos: Vector3 = _camera.global_position
+	# Measure the cone from where the shot left and where it aimed (`weapon_fired`), not from the camera now:
+	# the shot's own shake (CameraFeel, #650) has moved the camera by a few cm, which reads as ~0.3 deg here.
+	var origin: Vector3 = _shots[0][1] if not _shots.is_empty() else Vector3.ZERO
+	var aim: Vector3 = _shots[0][2] if not _shots.is_empty() else Vector3.FORWARD
+	if _shots.size() != 1:
+		fail("volley Rage shot expected 1 weapon_fired event, got %d" % _shots.size())
 	for hit: Array in _hits:
 		if hit[0] != target or not bool(hit[5]) or not is_equal_approx(float(hit[3]), 12.5):
 			fail("volley Rage pellet expected 12.5 damage on target with is_rage_shot=true, got %s" % [hit])
 		total += float(hit[3])
-		var dir: Vector3 = ((hit[1] as Vector3) - cam_pos).normalized()
-		widest_deg = maxf(widest_deg, rad_to_deg(dir.angle_to(Vector3.FORWARD)))
+		var dir: Vector3 = ((hit[1] as Vector3) - origin).normalized()
+		widest_deg = maxf(widest_deg, rad_to_deg(dir.angle_to(aim)))
 	if not is_equal_approx(total, 200.0):
 		fail("volley Rage total %.1f, expected 200.0" % total)
-	if widest_deg <= Tune.data.volley_spread_deg + 0.5:
+	if widest_deg <=Tune.data.volley_spread_deg + 0.5:
 		fail("volley Rage widest angle %.2f deg is not wider than normal volley %.2f deg" % [
 			widest_deg, Tune.data.volley_spread_deg])
 	if widest_deg > Tune.data.rage_volley_spread_deg + 0.15:
