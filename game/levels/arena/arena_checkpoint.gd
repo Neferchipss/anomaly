@@ -1,7 +1,7 @@
 class_name ArenaCheckpoint
 extends Resource
 ## Snapshot saved when the player enters an `Arena`.
-## Exposed by `Arena` for the death/restart task (restart itself is not implemented here).
+## Exposed by `Arena` for the death/restart flow, which reads `spawn_transform` to respawn the player.
 
 @export var arena_id: StringName = &""
 ## World transform where the player should respawn on arena restart.

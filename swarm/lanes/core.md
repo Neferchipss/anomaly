@@ -22,14 +22,14 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 | Scripted playtest runner | `game/tools/playtest/playtest_runner.gd` + `.tscn`, `scenarios/*.json` (5 shipped), `game/tests/test_playtest_scenarios.gd` | Rendered (not headless): `godot --path game res://tools/playtest/playtest_runner.tscn -- --scenario res://tools/playtest/scenarios/<name>.json --out <abs dir>`. Plays the real game through `Input.parse_input_event` (actions, fake mouse motion, UI click) from the main menu or a level; writes `frames/`, `events.jsonl` (every `Events` signal + every input), `timings.json`, `errors.log`, `summary.md`. Step kinds are listed at the top of the script. `teleport` / `set_prop` are setup-only and logged. Level 2 starts without the grapple: walk into the pickup at (-6, 1.9, -72) first |
 | Web export preset | `game/export_presets.cfg` | Preset `"Web"`, `variant/thread_support=false` (GitHub Pages compatible) |
 | Windows release build | `game/tools/export_windows.mjs`, preset `"Windows Desktop"` | `node game/tools/export_windows.mjs` → `build/windows/Anomaly.exe` + `build/Anomaly-windows.zip` (git-ignored). Needs the Godot export templates installed; never downloads them |
+| Windows export smoke test | `game/tools/smoke_windows.mjs`, `game/core/smoke_boot.tscn` | `node game/tools/export_windows.mjs --smoke` runs `Anomaly.exe -- --smoke` (the `Tune` autoload switches to the smoke scene): title, then Level 1 for ~10 s. PASS/FAIL, exit 0/1; log in `build/smoke.log` |
+| Scene flow (start, arena, next level, restart on death) | `game/ui/menu/main_menu.gd`, `game/ui/level_clear/level_clear_screen.gd`, `game/ui/death/death_screen.gd` | No loader file: each screen calls `change_scene_to_file`. Death restarts the arena: `game/tests/test_arena_restart.gd` |
+| Save data: level progress and best times | `game/player/progress.gd` (`user://progress.cfg`) | Saves on `Events.level_completed`. Headless runs use `user://progress_headless.cfg` |
+| Save data: player settings | `game/ui/options/settings.gd` (`user://settings.cfg`) | Headless runs use `user://settings_headless.cfg` |
+| Balance math tests: TTK, DPS, Rage gain vs. the targets | `game/tests/balance/test_balance_targets.gd` | Fails a PR whose numbers break a target; `KNOWN_GAPS` warn instead |
+| Lane file path check | `game/tests/test_lane_file_paths.gd` | Every game path cited in `swarm/lanes/*.md` must exist |
 
-## Planned structure (milestone 1+)
-| Thing | Where | Why |
-|---|---|---|
-| Scene loader + arena flow (start, restart arena, next level) | `game/core/` | death restarts the current arena (DESIGN → Mechanics) |
-| Save data (level progress, settings) | `game/core/save.gd` | |
-| **Telemetry** (dev/playtest builds only): event bus → `user://telemetry/<session>.jsonl` | `game/core/telemetry.gd` | the balance loop reads it (`design/BALANCE.md`) |
-| Balance math tests: TTK, DPS, Rage gain vs. the targets | `game/tests/balance/` | fail a PR whose numbers break a target |
+Not built: a player-build telemetry file (`user://telemetry/*.jsonl` from `Events`). The balance loop reads the bot and playtest outputs above instead.
 
 ## Rules
 - Only change `game/project.godot`, `game/core/**`, `game/autoload/**` (plus `game/tests/` for new tests, `game/tools/` for the rig).
@@ -42,6 +42,7 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 - `input-actions`: 22 actions in `game/project.godot` (`move_*`, `look_*`, `jump`, `fire`, `reload`, `mode_*`, `parry`, `grapple`, `satchel`, `rage`, `dash`, `pause`).
 
 ## Gotchas
+- `game/tests/test_tuning_fields_used.gd` fails on any `@export` of `Tuning` that no `.gd`/`.tscn`/`.tres` outside `core/tuning.*` and `tests/` mentions. Weapon modes build names at runtime (`"%s_%s" % [id, field]`), so `pistol_`/`rifle_`/`volley_` fields count as used when `weapons/multi_f/weapon_mode.gd` quotes the key. A knob kept for later goes in `ALLOWED_UNUSED` with a reason.
 - `game/tests/test_level_wiring.gd` checks every `level_N.tscn` and `lN_aK_*` / boss scene for the player, HUD, screens, pause, music, combat audio and VFX. A new global part goes in its `REQUIRED`; an unmerged one in `KNOWN_PENDING` with the open issue and a file that issue's fix adds (the exception ends when that file exists).
 - The full suite no longer finishes inside the 480 s limit of `agent-tools.mjs test` on NEFER's laptop (2026-12-10); CI runs it in 4 shards. Locally run only the tests your change touches: `agent-tools.mjs test --changed` (picks them from the diff vs origin/main) or `test --only test_a.gd,test_b*.gd` (sets `TEST_ONLY` for `run_all.gd`).
 - `Skills` (`game/autoload/skills.gd`, data in `game/core/skill_tree.gd`) saves to `user://skills_headless.cfg` in headless runs, deleted at start. A test that needs its own state sets `save_path` on a fresh instance before adding it to the tree. A new level arena named `l<level>_a<n>_*` pays 1 point automatically; still add it to `SkillTree.ARENA_POINTS`.
@@ -52,3 +53,6 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 - Gamepad `rage` binds both `JOY_BUTTON_LEFT_STICK` (L3) and `JOY_BUTTON_RIGHT_STICK` (R3) for UI prompt discovery, but Godot's `InputMap` ORs events in an action — M2 gameplay code must require both L3 and R3 held simultaneously when activating Rage from a gamepad.
 - Semi-auto Multi-F modes (`pistol`, `volley`) poll `Input.is_action_just_pressed(&"fire")` while `rifle` polls `Input.is_action_pressed(&"fire")`: scripted/bot input drivers must alternate release/press on semi-auto modes and release all pressed actions on teardown so later headless tests never inherit stuck inputs.
 - A test that spawns its own `Skills` node must mute the real autoload's `Events` handlers (`_set_real_listening` in `game/tests/test_skills.gd`), or every signal and point is counted twice.
+- `CREDITS.md` exists twice (repo root and `game/CREDITS.md`) and `test_credits_screen.gd` requires them byte-identical: edit `game/CREDITS.md`, then copy it over the root file. Every new shipped asset folder goes in `ASSET_FOLDERS` in `game/tests/test_credits_cover_assets.gd` with its row.
+- The boss fight sends no `Events.arena_started` / `arena_cleared`, only `boss_started` / `boss_defeated`: anything that must treat it as a fight (the `Skills` lock, #1112) connects both pairs.
+- Perf budget numbers (the scenes known to be over budget) live one JSON file per scene in `game/tests/perf_budgets/`, read by `test_perf_budget.gd`: to lower or delete an entry, edit the scene's file there, never the .gd (so perf PRs for different scenes don't conflict). `PERF_MEASURE=1` prints each file's name and JSON.
