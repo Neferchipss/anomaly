@@ -51,6 +51,52 @@ func test_whole_fight_4_3_4() -> void:
 	hud.free()
 
 
+## #1578: a valve broken during a phase 1 damage window leaves phase 1's dots alone, and phase 2
+## starts with the count the boss sent for it.
+func test_next_phase_part_counts_for_its_own_phase() -> void:
+	var hud: Node = await _spawn_hud()
+	var pips: BossPips = hud.get_node("%BossPips")
+	var counts: Array[int] = [4, 3, 4]
+	_drive(pips, &"boss_started", [counts], &"on_boss_started")
+	_drive(pips, &"boss_weakpoint_destroyed", [&"arm_0", 3], &"on_boss_weakpoint_destroyed")
+	_drive(pips, &"boss_weakpoint_destroyed", [&"valve_0", 2], &"on_boss_weakpoint_destroyed")
+	_check(pips, 1, 0, 3, 4, "phase1 after a valve in the window")
+	_drive(pips, &"boss_phase_changed", [2], &"on_boss_phase_changed")
+	_check(pips, 2, 1, 2, 3, "phase2 keeps the valve broken in the window")
+	_drive(pips, &"boss_weakpoint_destroyed", [&"iris", 1], &"on_boss_weakpoint_destroyed")
+	_check(pips, 2, 1, 1, 3, "an id with no phase prefix counts for the current phase")
+	_free_hud(hud)
+
+
+func test_second_boss_started_resets_every_phase() -> void:
+	var hud: Node = await _spawn_hud()
+	var pips: BossPips = hud.get_node("%BossPips")
+	var counts: Array[int] = [4, 3, 4]
+	_drive(pips, &"boss_started", [counts], &"on_boss_started")
+	_drive(pips, &"boss_weakpoint_destroyed", [&"arm_0", 1], &"on_boss_weakpoint_destroyed")
+	_drive(pips, &"boss_weakpoint_destroyed", [&"valve_0", 0], &"on_boss_weakpoint_destroyed")
+	_drive(pips, &"boss_weakpoint_destroyed", [&"anchor_0", 2], &"on_boss_weakpoint_destroyed")
+	_drive(pips, &"boss_started", [counts], &"on_boss_started")
+	_check(pips, 1, 0, 4, 4, "phase1 after a restart")
+	for phase: int in [2, 3]:
+		_drive(pips, &"boss_phase_changed", [phase], &"on_boss_phase_changed")
+		_check(pips, phase, phase - 1, counts[phase - 1], counts[phase - 1], "phase%d after a restart" % phase)
+	_free_hud(hud)
+
+
+func _spawn_hud() -> Node:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var hud: Node = HUD.instantiate()
+	tree.root.add_child(hud)
+	await tree.process_frame
+	return hud
+
+
+func _free_hud(hud: Node) -> void:
+	hud.get_parent().remove_child(hud)
+	hud.free()
+
+
 ## Emits on the bus when it carries the boss signal, otherwise calls the handler directly.
 func _drive(pips: BossPips, sig: StringName, args: Array, handler: StringName) -> void:
 	if Events.has_signal(sig):
