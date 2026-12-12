@@ -119,6 +119,11 @@ func refresh() -> void:
 	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_close_button.pressed.connect(close)
 	_body.add_child(_close_button)
+	# The page sits over the main menu, whose buttons stay visible behind it: no pad direction may
+	# move focus off Back onto one of them (#1559, same as the Credits screen's Back).
+	for property: StringName in [&"focus_neighbor_left", &"focus_neighbor_right", &"focus_neighbor_top",
+			&"focus_neighbor_bottom", &"focus_next", &"focus_previous"]:
+		_close_button.set(property, NodePath("."))
 
 
 ## Each slot: { "found": bool, "name": String, "hint": String, "tool": StringName (Secrets only) }.
