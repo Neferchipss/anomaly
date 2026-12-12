@@ -29,6 +29,7 @@ const STRIP: Dictionary = {
 	&"A2OverpassPlaza": [
 		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn",
 		"Geometry/Walls/AlcoveWallBack", "Geometry/Walls/ExitStubBack", "Geometry/WreckLandmark",
+		"Geometry/Walls/NorthWallEastLower", "Geometry/Walls/NorthWallEastUpper",
 	],
 }
 
@@ -156,9 +157,34 @@ func _ready() -> void:
 	_ambience = get_node_or_null(ambience_path)
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_drop_flat_shadows(self)
+	_setup_loopback()
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
 		unlocks.call(&"start_with", START_TOOLS)
+
+
+## Side task (#1515): behind the Plaza's exit a ramp climbs to a shutter in the Plaza's north wall that opens
+## onto the NE satchel ledge. It is black-and-bone chevrons while locked; stepping on the release pad opens it
+## and lights the doorway warm white.
+func _setup_loopback() -> void:
+	var shutter: Node = get_node_or_null(^"Loopback/LoopbackShutter")
+	var pad: Area3D = get_node_or_null(^"Loopback/ReleasePad") as Area3D
+	if shutter == null or pad == null:
+		return
+	pad.body_entered.connect(func(body: Node3D) -> void:
+		if body.is_in_group(&"player"):
+			open_loopback())
+
+
+## Opens the loop-back shutter and lights it. Safe to call twice.
+func open_loopback() -> void:
+	var shutter: Node = get_node_or_null(^"Loopback/LoopbackShutter")
+	if shutter == null or not shutter.call(&"is_locked"):
+		return
+	shutter.call(&"unlock")
+	var lamp: Light3D = get_node_or_null(^"Loopback/OpenLight") as Light3D
+	if lamp != null:
+		lamp.light_energy = 2.0
 
 
 func _process(_delta: float) -> void:
