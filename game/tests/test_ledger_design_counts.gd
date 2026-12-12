@@ -32,6 +32,12 @@ const LEVELS := {
 ## A level whose measured count differs from DESIGN.md. Key = level id, value = { count name: measured, "reason": why }.
 ## Each entry must match what the level holds right now (a stale entry fails the test).
 const KNOWN_OFF := {
+	&"level_2": {
+		"salvage": 3,
+		"remnants": 3,
+		"secrets": 0,
+		"reason": "#1510: Level 2 holds only what its three arenas held; #1517 sets the new per-level totals",
+	},
 	&"level_4": {
 		"salvage": 0,
 		"remnants": 0,
