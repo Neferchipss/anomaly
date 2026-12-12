@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://systems/breakable/breakable.tscn" id="1_brk"]
 [ext_resource type="PackedScene" path="res://systems/secret/secret_pocket.tscn" id="2_pocket"]
@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://levels/level1/toy_prop.gd" id="4_toy"]
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_01.tscn" id="5_sign"]
 [ext_resource type="PackedScene" path="res://art/props/signs/tableau_posed_jackal_shell.tscn" id="6_shell"]
+
+[ext_resource type="PackedScene" path="res://pickups/remnant/remnant_pickup.tscn" id="7_rem"]
+[ext_resource type="Script" path="res://levels/level3/l3_contraband.gd" id="8_contra"]
 
 [sub_resource type="StandardMaterial3D" id="iron"]
 albedo_color = Color(0.17, 0.16, 0.18, 1)
@@ -86,6 +89,45 @@ shape = SubResource("post_shape")
 
 [node name="RemnantSpot" type="Marker3D" parent="Secret"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.1, -6.48, -268.95)
+
+[node name="ToolPocket" parent="Secret" instance=ExtResource("2_pocket")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.6, 0, -76)
+level_id = &"level_1"
+secret_id = &"l1_tool"
+tool = &"grapple"
+
+[node name="Contraband" type="Area3D" parent="Secret/ToolPocket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -2)
+script = ExtResource("8_contra")
+level_id = &"level_1"
+contraband_id = &"l1_contraband"
+
+[node name="PocketRemnant" parent="Secret/ToolPocket" instance=ExtResource("7_rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -2)
+level_id = &"level_1"
+remnant_id = &"l1_radio_battery"
+
+[node name="Remnants" type="Node3D" parent="."]
+
+[node name="R1_RationTag" parent="Remnants" instance=ExtResource("7_rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -66)
+level_id = &"level_1"
+remnant_id = &"l1_ration_tag"
+
+[node name="R2_Boot" parent="Remnants" instance=ExtResource("7_rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -118)
+level_id = &"level_1"
+remnant_id = &"l1_boot"
+
+[node name="R3_WeddingWire" parent="Remnants" instance=ExtResource("7_rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.86, -10, -443.4)
+level_id = &"level_1"
+remnant_id = &"l1_wedding_wire"
+
+[node name="R4_WorkCard" parent="Remnants" instance=ExtResource("7_rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, -6.5, -338.5)
+level_id = &"level_1"
+remnant_id = &"l1_work_card"
 
 [node name="Toys" type="Node3D" parent="."]
 

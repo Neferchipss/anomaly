@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_a1_furnace_foundry.gd" id="ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://art/env/kit_base08/b08_trim.gdshader" id="b08"]
+[ext_resource type="Script" path="res://levels/level5/l5_exit_lamps.gd" id="exitlamps"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("b08")
@@ -145,6 +146,9 @@ ambient_light_energy = 1.4
 fog_enabled = true
 fog_light_color = Color(0.2, 0.17, 0.16, 1)
 fog_density = 0.004
+
+[sub_resource type="BoxMesh" id="m_exit_lamp"]
+size = Vector3(0.24, 1.0, 0.24)
 
 [node name="L5A1FurnaceFoundry" type="Node3D"]
 script = ExtResource("ctrl")
@@ -667,28 +671,16 @@ light_energy = 3.0
 omni_range = 17.0
 
 [node name="SteelFill_1" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, 0)
 light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 1.0
-omni_range = 30.0
+light_energy = 1.6
+omni_range = 36.0
 
 [node name="SteelFill_2" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, 0)
 light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 1.0
-omni_range = 30.0
-
-[node name="SteelFill_3" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, 8)
-light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 1.0
-omni_range = 30.0
-
-[node name="SteelFill_4" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, 8)
-light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 1.0
-omni_range = 30.0
+light_energy = 1.6
+omni_range = 36.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 27.5)
@@ -708,6 +700,7 @@ start_offset_s = 3.5
 
 [node name="Grapple_North_West" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 11.5, -12)
+sealed_by_arena = &"l5_a1_furnace_foundry"
 
 [node name="Grapple_North_East" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 11.5, -12)
@@ -840,3 +833,54 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 27.5)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]
 
+[node name="ExitLamps" type="Node3D" parent="."]
+script = ExtResource("exitlamps")
+arena_ids = Array[StringName]([&"l5_a1_furnace_foundry"])
+
+[node name="Lamp01" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 8)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp02" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, 8)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp03" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 3)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp04" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, 3)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp05" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -2)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp06" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -2)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp07" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -7)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp08" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -7)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp09" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -12)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp10" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -12)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp11" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -17.6)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp12" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -17.6)
+mesh = SubResource("m_exit_lamp")

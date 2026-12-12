@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_boss_heart.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="2_shutter"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://enemies/jackal_claw/jackal_claw.tscn" id="14_claw"]
 [ext_resource type="Script" path="res://levels/level5/l5_slag_geyser.gd" id="15_geyser"]
 [ext_resource type="Script" path="res://levels/arena/arena_wave.gd" id="16_wavescript"]
+[ext_resource type="Script" path="res://vfx/boss/boss_feel.gd" id="21_feel"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p1.tres" id="17_w1"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p2.tres" id="18_w2"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p3.tres" id="19_w3"]
@@ -137,7 +138,7 @@ fodder_scene = ExtResource("14_claw")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
 
-[node name="CoreLight" type="OmniLight3D" parent="."]
+[node name="CoreLight" type="OmniLight3D" parent="." groups=["boss_hall_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
 light_color = Color(1, 0.28, 0.16, 1)
 light_energy = 5.0
@@ -150,25 +151,25 @@ light_energy = 0.5
 
 [node name="RingLights" type="Node3D" parent="."]
 
-[node name="Light_0" type="OmniLight3D" parent="RingLights"]
+[node name="Light_0" type="OmniLight3D" parent="RingLights" groups=["boss_hall_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6298, 15, 6.8883)
 light_color = Color(1, 0.4, 0.25, 1)
 light_energy = 3.6
 omni_range = 26.0
 
-[node name="Light_2" type="OmniLight3D" parent="RingLights"]
+[node name="Light_2" type="OmniLight3D" parent="RingLights" groups=["boss_hall_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8883, 15, 16.6298)
 light_color = Color(1, 0.4, 0.25, 1)
 light_energy = 3.6
 omni_range = 26.0
 
-[node name="Light_4" type="OmniLight3D" parent="RingLights"]
+[node name="Light_4" type="OmniLight3D" parent="RingLights" groups=["boss_hall_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6298, 15, -6.8883)
 light_color = Color(1, 0.4, 0.25, 1)
 light_energy = 3.6
 omni_range = 26.0
 
-[node name="Light_6" type="OmniLight3D" parent="RingLights"]
+[node name="Light_6" type="OmniLight3D" parent="RingLights" groups=["boss_hall_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8883, 15, -16.6298)
 light_color = Color(1, 0.4, 0.25, 1)
 light_energy = 3.6
@@ -369,7 +370,7 @@ material = SubResource("m_fin")
 
 [node name="CraneRail" type="Node3D" parent="Geometry"]
 
-[node name="Girder" type="CSGTorus3D" parent="Geometry/CraneRail"]
+[node name="Girder" type="CSGTorus3D" parent="Geometry/CraneRail" groups=["boss_girder"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.2, 0)
 inner_radius = 25.15
 outer_radius = 25.85
@@ -435,122 +436,122 @@ material = SubResource("m_girder")
 
 [node name="WallRibs" type="Node3D" parent="Geometry"]
 
-[node name="Rib_00" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_00" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.9914, 0, -0.1305, 0, 1, 0, 0.1305, 0, 0.9914, 27.463, 14.25, 3.6156)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_01" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_01" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.9239, 0, -0.3827, 0, 1, 0, 0.3827, 0, 0.9239, 25.5915, 14.25, 10.6003)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_02" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_02" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.7934, 0, -0.6088, 0, 1, 0, 0.6088, 0, 0.7934, 21.9759, 14.25, 16.8627)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_03" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_03" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.6088, 0, -0.7934, 0, 1, 0, 0.7934, 0, 0.6088, 16.8627, 14.25, 21.9759)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_04" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_04" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.3827, 0, -0.9239, 0, 1, 0, 0.9239, 0, 0.3827, 10.6003, 14.25, 25.5915)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_05" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_05" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.1305, 0, -0.9914, 0, 1, 0, 0.9914, 0, 0.1305, 3.6156, 14.25, 27.463)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_06" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_06" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.1305, 0, -0.9914, 0, 1, 0, 0.9914, 0, -0.1305, -3.6156, 14.25, 27.463)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_07" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_07" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.3827, 0, -0.9239, 0, 1, 0, 0.9239, 0, -0.3827, -10.6003, 14.25, 25.5915)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_08" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_08" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.6088, 0, -0.7934, 0, 1, 0, 0.7934, 0, -0.6088, -16.8627, 14.25, 21.9759)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_09" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_09" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.7934, 0, -0.6088, 0, 1, 0, 0.6088, 0, -0.7934, -21.9759, 14.25, 16.8627)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_10" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_10" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.9239, 0, -0.3827, 0, 1, 0, 0.3827, 0, -0.9239, -25.5915, 14.25, 10.6003)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_11" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_11" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.9914, 0, -0.1305, 0, 1, 0, 0.1305, 0, -0.9914, -27.463, 14.25, 3.6156)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_12" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_12" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.9914, 0, 0.1305, 0, 1, 0, -0.1305, 0, -0.9914, -27.463, 14.25, -3.6156)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_13" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_13" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.9239, 0, 0.3827, 0, 1, 0, -0.3827, 0, -0.9239, -25.5915, 14.25, -10.6003)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_14" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_14" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.7934, 0, 0.6088, 0, 1, 0, -0.6088, 0, -0.7934, -21.9759, 14.25, -16.8627)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_15" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_15" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.6088, 0, 0.7934, 0, 1, 0, -0.7934, 0, -0.6088, -16.8627, 14.25, -21.9759)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_16" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_16" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.3827, 0, 0.9239, 0, 1, 0, -0.9239, 0, -0.3827, -10.6003, 14.25, -25.5915)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_17" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_17" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(-0.1305, 0, 0.9914, 0, 1, 0, -0.9914, 0, -0.1305, -3.6156, 14.25, -27.463)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_18" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_18" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.1305, 0, 0.9914, 0, 1, 0, -0.9914, 0, 0.1305, 3.6156, 14.25, -27.463)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_19" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_19" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.3827, 0, 0.9239, 0, 1, 0, -0.9239, 0, 0.3827, 10.6003, 14.25, -25.5915)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_20" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_20" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.6088, 0, 0.7934, 0, 1, 0, -0.7934, 0, 0.6088, 16.8627, 14.25, -21.9759)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_21" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_21" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.7934, 0, 0.6088, 0, 1, 0, -0.6088, 0, 0.7934, 21.9759, 14.25, -16.8627)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_22" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_22" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.9239, 0, 0.3827, 0, 1, 0, -0.3827, 0, 0.9239, 25.5915, 14.25, -10.6003)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
 
-[node name="Rib_23" type="CSGBox3D" parent="Geometry/WallRibs"]
+[node name="Rib_23" type="CSGBox3D" parent="Geometry/WallRibs" groups=["boss_rib"]]
 transform = Transform3D(0.9914, 0, 0.1305, 0, 1, 0, -0.1305, 0, 0.9914, 27.463, 14.25, -3.6156)
 size = Vector3(0.5, 15.5, 0.7)
 material = SubResource("m_rib")
@@ -820,7 +821,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
 size = Vector3(0.9, 0.8, 0.9)
 material = SubResource("m_station")
 
-[node name="AnchorGirder" type="CSGTorus3D" parent="."]
+[node name="AnchorGirder" type="CSGTorus3D" parent="." groups=["boss_girder"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.85, 0)
 inner_radius = 25.15
 outer_radius = 25.85
@@ -888,3 +889,6 @@ start_offset_s = 3.75
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7882, 0, -17.8689)
 script = ExtResource("15_geyser")
 start_offset_s = 5.25
+
+[node name="BossFeel" type="Node" parent="."]
+script = ExtResource("21_feel")
