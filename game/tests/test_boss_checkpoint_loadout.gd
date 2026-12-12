@@ -52,7 +52,7 @@ func _run_restart_case(tree: SceneTree, checkpoint: int, satchels_held: int, lab
 	gun.restore_ammo({&"pistol": Vector2i(5, -1), &"rifle": Vector2i(7, 30), &"volley": Vector2i(2, 6)})
 	satchel.set_satchel_count(satchels_held)
 	_heart.start_phase(checkpoint) # the checkpoint is saved as the phase starts
-	var want_health: float = health.health
+	var want_health: float = maxf(health.health, Tune.data.player_max_health * Tune.data.respawn_health_floor_frac)
 	var want_ammo: Dictionary = gun.ammo_snapshot()
 	var want_satchels: int = maxi(satchels_held, 1)
 
@@ -81,6 +81,55 @@ func _run_restart_case(tree: SceneTree, checkpoint: int, satchels_held: int, lab
 	if satchel.get_satchel_count() != want_satchels:
 		fail("%s: %d satchels after restart, want %d" % [label, satchel.get_satchel_count(), want_satchels])
 
+	tree.root.remove_child(screen)
+	screen.free()
+	_cleanup(tree, _heart)
+	_cleanup(tree, stage)
+	await _ticks(tree, 2)
+
+
+func test_alive_restart_keeps_phase_start_loadout() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	var screen := Node.new()
+	screen.add_to_group(&"death_screen")
+	tree.root.add_child(screen)
+	var health: Node = stage.get_node("Player/Health")
+	_heart.begin()
+	health.health = 80.0
+	_heart.start_phase(2)
+	health.health = 5.0
+	Events.restart_requested.emit()
+	await _ticks(tree, 2)
+	if absf(health.health - 80.0) > 0.01:
+		fail("alive restart gave %.1f HP, want the phase-start 80" % health.health)
+	tree.root.remove_child(screen)
+	screen.free()
+	_cleanup(tree, _heart)
+	_cleanup(tree, stage)
+	await _ticks(tree, 2)
+
+
+func test_low_checkpoint_restores_the_floor() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	var screen := Node.new()
+	screen.add_to_group(&"death_screen")
+	tree.root.add_child(screen)
+	var health: Node = stage.get_node("Player/Health")
+	_heart.begin()
+	health.health = 20.0
+	_heart.start_phase(2)
+	health.apply_damage(9999.0, null)
+	await _ticks(tree, 2)
+	Events.restart_requested.emit()
+	await _ticks(tree, 2)
+	if absf(health.health - Tune.data.player_max_health * Tune.data.respawn_health_floor_frac) > 0.01:
+		fail("a 20 HP checkpoint restored %.1f, want the 50%% floor" % health.health)
 	tree.root.remove_child(screen)
 	screen.free()
 	_cleanup(tree, _heart)
