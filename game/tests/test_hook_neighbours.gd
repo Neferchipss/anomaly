@@ -17,6 +17,8 @@ const ALLOW_LIST := {
 const MIN_NEIGHBOURS_OVERRIDE := {
 	"res://levels/level4/l4_a2_killing_yard.tscn": 1,
 	"res://levels/level4/level_4.tscn": 1,
+	# Level 3 holds the Killing Yard since #1511, and the assembled scene is checked as a whole.
+	"res://levels/level3/level_3.tscn": 1,
 }
 
 var _failed: Array[String] = []

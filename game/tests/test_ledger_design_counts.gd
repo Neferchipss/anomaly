@@ -32,6 +32,12 @@ const LEVELS := {
 ## A level whose measured count differs from DESIGN.md. Key = level id, value = { count name: measured, "reason": why }.
 ## Each entry must match what the level holds right now (a stale entry fails the test).
 const KNOWN_OFF := {
+	&"level_3": {
+		"salvage": 2,
+		"remnants": 0,
+		"secrets": 0,
+		"reason": "#1511 regrouped Level 3 (Rampart, Yard, Foundry); only the Foundry's Ledger props came with it, #1517 gives the new levels their totals",
+	},
 	&"level_4": {
 		"salvage": 0,
 		"remnants": 0,

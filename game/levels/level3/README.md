@@ -1,4 +1,10 @@
-# Level 3 — The Street
+# Level 3
+
+## The assembled level (`level_3.tscn`, #1511)
+
+DESIGN "Levels: 3 levels + the boss": **A1 Checkpoint Rampart → A2 Killing Yard → A1 Furnace Foundry → exit** (into the boss stage). Pieces from `level4/` and `level5/`, instanced whole and joined door to door (links 13 and 16 m); `Level3.STRIP` removes stand-alone extras, `Seams` and `ExitRun` close the openings. Positions: Rampart `(0, 8.5, -19.6)`, Yard `(0, 5, -71.5)`, Foundry `(-6, 0, -133)` (at y 0 because its Kite band is world height). The Ledger layer is the Foundry part of `l5_ledger_layer.tscn` (totals: #1517). Test `test_level_3.gd`, shots `task-1511.json`.
+
+The sections below describe the street pieces (Shanty, Bazaar, Breach, Plaza, Dump, dressing, Ledger layer) that left this level; the Bazaar and Plaza move to Level 2 (#1510). "Level 3 space" in them means the old assembly, kept as `game/tests/fixtures/l3_street_assembly.tscn`.
 
 ## The Ledger map (`l3_ledger_layer.tscn`, task #663)
 

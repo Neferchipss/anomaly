@@ -53,6 +53,13 @@ const KNOWN_PENDING: Array[Dictionary] = [
 	},
 ]
 
+## #1511 took the Bazaar and Plaza out of Level 3; #1510 puts them in Level 2, whose root then supplies these parts.
+## The excuse ends by itself as soon as `level_2.tscn` names the scene.
+const MOVING_TO_LEVEL_2: Dictionary = {
+	"res://levels/level3/l3_a1_slanted_bazaar.tscn": ["DeathScreen"],
+	"res://levels/level3/l3_a2_overpass_plaza.tscn": ["DeathScreen", "CombatMusic"],
+}
+
 ## Not holes: scene -> parts it is meant to go without.
 const EXEMPT: Dictionary = {
 	# The M2 playtest arena: no menu entry or level loads it; without a death screen it auto-respawns
@@ -108,6 +115,10 @@ func test_every_level_and_arena_scene_is_wired() -> void:
 			if not is_root and REQUIRED[part].get("roots_only", false):
 				continue
 			if part in EXEMPT.get(path, []):
+				continue
+			if part in MOVING_TO_LEVEL_2.get(path, []) \
+					and not FileAccess.get_file_as_string("res://levels/level2/level_2.tscn").contains(path):
+				waiting.append("%s (#1510)" % part)
 				continue
 			var issue: int = _pending_issue(path, part)
 			if issue > 0:
