@@ -1,0 +1,14 @@
+{
+  "scene": "res://levels/level1/proof/l1_onboarding_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 90,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-1508-path-start", "position": [0, 3.0, 8], "look_at": [0, 0.5, -45], "fov": 70 },
+    { "name": "task-1508-targets", "position": [0, 2.5, -45], "look_at": [0, 1.0, -75], "fov": 70 },
+    { "name": "task-1508-claw-beat", "position": [0, 2.6, -92], "look_at": [0, 0.5, -122], "fov": 70 },
+    { "name": "task-1508-exit-doorway", "position": [0, 0.5, -118], "look_at": [0, -1.5, -142], "fov": 70 }
+  ]
+}
