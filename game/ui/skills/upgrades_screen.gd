@@ -62,6 +62,10 @@ var _styles: Dictionary = {}  # state -> {normal, hover, pressed: StyleBoxFlat}
 var _points_label: Label
 var _refund_button: Button
 var _back_button: Button
+var _hint: Label
+## Left null it is `Settings.shared()`; tests set their own.
+var settings: Settings
+var _hint_device: Node
 
 
 func _ready() -> void:
@@ -71,14 +75,22 @@ func _ready() -> void:
 	if ResourceLoader.exists(SFX_PATH):
 		sfx = (load(SFX_PATH) as PackedScene).instantiate()
 		add_child(sfx)
+	if settings == null:
+		settings = Settings.shared()
 	_build_styles()
 	_build()
+	_hint_device = MenuHints.track(self, settings, _refresh_hint)
+	_refresh_hint(false)
 	_setup_focus()
 	Events.skills_changed.connect(_refresh)
 	Events.skill_points_changed.connect(_on_points_changed)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 	_root.visible = false
+
+
+func _refresh_hint(gamepad: bool) -> void:
+	_hint.text = MenuHints.line([[&"ui_accept", "BUY"], [&"ui_cancel", "BACK"]], gamepad)
 
 
 func is_open() -> bool:
@@ -321,9 +333,9 @@ func _build() -> void:
 	page.add_child(footer)
 	_refund_button = _footer_button(footer, "RefundButton", "REFUND ALL (FREE)")
 	_refund_button.pressed.connect(_on_refund_pressed)
-	var hint := _label("A / ENTER: BUY    B / ESC: BACK", 14, TAN, true)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_child(hint)
+	_hint = _label("", 14, TAN, true)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_child(_hint)
 	_back_button = _footer_button(footer, "BackButton", "BACK")
 	_back_button.pressed.connect(close)
 
