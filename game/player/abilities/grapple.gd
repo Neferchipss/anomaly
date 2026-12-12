@@ -13,11 +13,22 @@ const OBSTRUCT_TICKS := 2
 ## The mid-pull scan for the next hook runs at 10 Hz (perf, #777); a press rescans at once.
 const PULL_SCAN_INTERVAL_S := 0.1
 
+## A press this far outside the aim cone (x the cone) finds no candidate and never buffers.
+const BUFFER_CONE_MULT := 1.5
+const FLICK_LENGTH_M := 3.0
+const FLICK_TIME_S := 0.12
+const FLASH_TIME_S := 0.1
+const CLACK_DB := -12.0
+const AIM_GROUP := &"grapple_ability"
+
 const ROPE_COLOR := Color(0.6157, 1.0, 0.2902, 1.0) # #9dff4a (art bible)
 const INK_COLOR := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012 (art bible)
 const ROPE_HAND_OFFSET := Vector3(-0.34, -0.24, -0.45)
 const ROPE_RADIUS_M := 0.022
 const ROPE_OUTLINE_GROW := 0.014
+
+## A press found nothing to hook: `reason` is `&"too_far"`, `&"blocked"`, `&"locked"` or `&"none"`.
+signal press_failed(reason: StringName)
 
 ## Currently highlighted candidate in sight, or `null` when nothing is targetable.
 ## While pulling this is the next hook (never `active_point`).
@@ -52,6 +63,10 @@ var last_scan_los_checks: int = 0
 
 var _fov_offset_deg: float = 0.0
 var _rope: MeshInstance3D = null
+var _flick_left: float = 0.0
+var _flash_left: float = 0.0
+var _flash_point: Node3D = null
+var _clack_player: AudioStreamPlayer = null
 
 @onready var _player: Player = owner as Player
 @onready var _camera: Camera3D = _player.get_node(^"Camera") as Camera3D
@@ -64,6 +79,7 @@ func _ready() -> void:
 	if dash != null:
 		# a dash cuts the rope (D-002); `started` fires before the dash takes `motion_locked`
 		dash.connect(&"started", cut_rope.unbind(1))
+	add_to_group(AIM_GROUP)
 	_build_rope()
 
 
@@ -71,6 +87,9 @@ func _process(delta: float) -> void:
 	_update_fov(delta)
 	if is_pulling():
 		_update_rope()
+	elif _flick_left > 0.0:
+		_flick_left = maxf(0.0, _flick_left - delta)
+		_update_flick()
 
 
 func _physics_process(delta: float) -> void:
@@ -85,7 +104,9 @@ func step(delta: float) -> void:
 
 	var pressed: bool = is_instance_valid(_player) and _player.input_enabled \
 			and Input.is_action_just_pressed(&"grapple")
-	if pressed:
+	if _flash_left > 0.0:
+		_flash_left = maxf(0.0, _flash_left - delta)
+	if pressed and not _cone_candidates(BUFFER_CONE_MULT).is_empty():
 		_buffer_left = maxf(Tune.data.grapple_input_buffer_s, 0.0)
 
 	if is_pulling():
@@ -104,6 +125,8 @@ func step(delta: float) -> void:
 	if pressed or _buffer_left > 0.0:
 		if try_grapple():
 			_buffer_left = 0.0
+		elif pressed:
+			_fail_press()
 
 
 func is_pulling() -> bool:
@@ -147,7 +170,7 @@ func refresh_target() -> Node3D:
 		var pt := node as Node3D
 		var locked: bool = pt != null and is_point_locked(pt)
 		var state: StringName = &"out_of_range"
-		if node == best:
+		if node == best or (node == _flash_point and _flash_left > 0.0):
 			state = &"target"
 		elif locked:
 			state = &"locked"
@@ -164,6 +187,109 @@ func refresh_target() -> Node3D:
 		Events.grapple_target_changed.emit(current_target)
 
 	return current_target
+
+
+## Hooks (enabled, not enemies) within `mult` x the aim cone of the crosshair, at any distance.
+func _cone_candidates(mult: float) -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	if not is_instance_valid(_camera) or not _camera.is_inside_tree() or not is_inside_tree():
+		return found
+	var tune := Tune.data
+	var origin: Vector3 = _camera.global_position
+	var forward: Vector3 = -_camera.global_basis.z.normalized()
+	var using_pad: bool = is_instance_valid(_look) and bool(_look.get(&"using_gamepad"))
+	var cone: float = deg_to_rad(
+			tune.grapple_aim_cone_gamepad_deg if using_pad else tune.grapple_aim_cone_deg) * mult
+	var world: World3D = _camera.get_world_3d()
+	for node: Node in get_tree().get_nodes_in_group(GRAPPLE_GROUP):
+		var pt := node as Node3D
+		if pt == null or not is_instance_valid(pt) or not pt.is_inside_tree() or pt == active_point:
+			continue
+		if pt.get_world_3d() != world:
+			continue
+		if &"enabled" in pt and not bool(pt.get(&"enabled")):
+			continue
+		if pt.is_in_group(&"enemies") or pt.get_node_or_null(^"Damageable") != null:
+			continue
+		var to_point: Vector3 = pt.global_position - origin
+		if to_point.length() <= TIME_EPSILON:
+			continue
+		if forward.angle_to(to_point) <= cone + TIME_EPSILON:
+			found.append(pt)
+	return found
+
+
+## Why a press hit nothing: the worst blocker among hooks in the cone (RELOADING > BLOCKED > TOO FAR).
+func _diagnose_press() -> Dictionary:
+	var tune := Tune.data
+	var max_range: float = minf(tune.grapple_range_m, tune.grapple_state_scan_range_m)
+	var origin: Vector3 = _camera.global_position
+	var best_rank: int = 0
+	var reason: StringName = &"none"
+	var culprit: Node3D = null
+	for pt: Node3D in _cone_candidates(1.0):
+		var rank: int = 0
+		var r: StringName = &"none"
+		var dist: float = origin.distance_to(pt.global_position)
+		if is_point_locked(pt) or is_on_global_cooldown():
+			rank = 3
+			r = &"locked"
+		elif dist > max_range or dist < tune.grapple_min_range_m:
+			rank = 1
+			r = &"too_far"
+		elif not _has_line_of_sight(origin, pt):
+			rank = 2
+			r = &"blocked"
+		if rank > best_rank:
+			best_rank = rank
+			reason = r
+			culprit = pt
+	return {"reason": reason, "point": culprit}
+
+
+func _fail_press() -> void:
+	if not is_instance_valid(_camera) or not _camera.is_inside_tree():
+		return
+	var info: Dictionary = _diagnose_press()
+	var point: Node3D = info["point"] as Node3D
+	if point != null:
+		_flash_point = point
+		_flash_left = FLASH_TIME_S
+		_set_point_state(point, &"target")
+	_flick_left = FLICK_TIME_S
+	_update_flick()
+	_play_clack()
+	press_failed.emit(info["reason"] as StringName)
+
+
+func _play_clack() -> void:
+	if _clack_player == null:
+		_clack_player = AudioStreamPlayer.new()
+		_clack_player.name = "ClackPlayer"
+		_clack_player.stream = GrappleSfxSynth.get_clack_stream()
+		_clack_player.volume_db = CLACK_DB
+		_clack_player.bus = &"sfx" if AudioServer.get_bus_index(&"sfx") >= 0 else &"Master"
+		add_child(_clack_player)
+	_clack_player.play()
+
+
+func is_clack_playing() -> bool:
+	return _clack_player != null and _clack_player.playing
+
+
+func is_flicking() -> bool:
+	return _flick_left > 0.0
+
+
+## Visual only: a 3 m rope along the crosshair, retracting toward the hand.
+func _update_flick() -> void:
+	if _rope == null or not is_instance_valid(_camera) or is_pulling():
+		return
+	var start: Vector3 = _camera.global_transform * ROPE_HAND_OFFSET
+	var forward: Vector3 = -_camera.global_basis.z.normalized()
+	var aim_end: Vector3 = _camera.global_position + forward * FLICK_LENGTH_M
+	var k: float = clampf(_flick_left / FLICK_TIME_S, 0.0, 1.0)
+	_place_rope(start, start.lerp(aim_end, k))
 
 
 func _set_point_state(node: Node, state: StringName) -> void:
@@ -595,8 +721,10 @@ func _build_rope() -> void:
 func _update_rope() -> void:
 	if _rope == null or not is_instance_valid(_camera) or not is_instance_valid(active_point):
 		return
-	var start: Vector3 = _camera.global_transform * ROPE_HAND_OFFSET
-	var end: Vector3 = active_point.global_position
+	_place_rope(_camera.global_transform * ROPE_HAND_OFFSET, active_point.global_position)
+
+
+func _place_rope(start: Vector3, end: Vector3) -> void:
 	var delta_vec: Vector3 = end - start
 	var length: float = delta_vec.length()
 	if length < 0.05:
@@ -613,5 +741,6 @@ func _update_rope() -> void:
 
 
 func _hide_rope() -> void:
+	_flick_left = 0.0
 	if _rope != null:
 		_rope.visible = false
