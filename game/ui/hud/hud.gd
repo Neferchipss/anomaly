@@ -35,6 +35,8 @@ var _pulse_time: float = 0.0
 var _mag_base_color: Color = Color.WHITE
 var _status_label: Label
 var _hints: FirstUseHintsScript
+## The pause menu (a child of this HUD) is open.
+var _pause_open: bool = false
 
 @onready var _root: Control = %Root
 @onready var _screen_edge_fx: ScreenEdgeFxScript = %ScreenEdgeFx
@@ -78,6 +80,11 @@ func _ready() -> void:
 	_refresh_rage_visibility.call_deferred()
 	Events.satchels_changed.connect(_on_satchels_changed)
 	Events.grapple_target_changed.connect(_on_grapple_target_changed)
+	Events.player_died.connect(_on_player_died_or_respawned)
+	Events.player_respawned.connect(_on_player_died_or_respawned)
+	var pause_menu: Node = get_node_or_null(^"PauseMenu")
+	if pause_menu != null and pause_menu.has_signal(&"pause_changed"):
+		pause_menu.connect(&"pause_changed", _on_pause_changed)
 	_input_device.changed.connect(_on_device_changed)
 	add_child(SkillPointPromptScript.new())
 	_hints = FirstUseHintsScript.new()
@@ -92,6 +99,44 @@ func _notification(what: int) -> void:
 	# keys can be rebound in the pause menu while a prompt is on screen
 	if what == NOTIFICATION_UNPAUSED and is_node_ready():
 		_on_device_changed(_input_device.using_gamepad)
+
+
+## True while the pause menu or the death screen covers the HUD. Their backdrops are
+## translucent, so the HUD parts are hidden rather than left showing through, dimmed (#1398).
+func is_covered_by_menu() -> bool:
+	return _pause_open or _death_screen_open()
+
+
+func _death_screen_open() -> bool:
+	if not is_inside_tree():
+		return false
+	for screen: Node in get_tree().get_nodes_in_group(&"death_screen"):
+		if screen.has_method(&"is_open") and bool(screen.call(&"is_open")):
+			return true
+	return false
+
+
+func _on_pause_changed(is_paused: bool) -> void:
+	_pause_open = is_paused
+	_update_menu_cover()
+
+
+func _on_player_died_or_respawned() -> void:
+	# The death screen opens and closes on these same signals; look once its handler has run.
+	_update_menu_cover.call_deferred()
+
+
+## Hides the combat HUD (Rage bar, health, ammo, satchels, prompts, crosshair) and the
+## damage numbers while a menu covers them, and shows them again when it closes.
+## Runs from signals, so it works while the tree is paused.
+func _update_menu_cover() -> void:
+	if not is_inside_tree():
+		return
+	var shown: bool = not is_covered_by_menu()
+	_root.visible = shown
+	var numbers: CanvasLayer = get_node_or_null(^"DamageNumbers") as CanvasLayer
+	if numbers != null:
+		numbers.visible = shown
 
 
 func _fit_to_viewport() -> void:
