@@ -23,9 +23,10 @@ The Claw gap stays in `KNOWN_GAPS`; the Brute entry is removed, so a miss is now
 ## Health accounting (checked in `brute.gd` / `enemy_weakpoint.gd`)
 
 Weakpoint damage is dealt to health in full, and the tank blast is 25% of max health (300 of 1200).
-- At the thresholds: 500 + 390 + 300 blast = 1190, so a full-health Brute (1200) survives with 10 HP. A test pins this with hits of exactly 500 and 390.
-- With real pistol hits (75 each) the overkill adds up: 7 x 75 + 6 x 75 = 975, plus the 300 blast = 1275. The pistol weakpoint path therefore kills a Brute on the last tank shot, in about 5 s. That fits "weakpoints about 6 s" as a kill time, but "breaking both never kills by itself" only holds for exact-threshold damage. Avoiding it would need 12 shots or fewer (under 4.5 s) or a Brute above about 1300 HP; neither was in scope.
+- 7 pistol hits (525) break the drum and leave the Brute at 675 HP.
+- 6 more on the tank (450) leave 225 HP and detonate it; the 300 blast then kills the Brute.
+- So the pistol weakpoint path is a kill: 975 + 300 = 1275 over 1200 HP, on the 13th shot, in about 5 s. That is the intended result (orchestrator decision on PR #1692): the "weakpoints about 6 s" target in `design/BALANCE.md` is a time to kill, and it replaces the task's "breaking both doesn't kill" requirement. `test_brute_part2.gd` pins this sequence with real pistol damage.
 
 ## Rage per Brute
 
-`rage_gain_per_weakpoint_damage` = 0.1 per damage (full bar about 1000). Breaking both parts: old 700 weakpoint damage = 70 Rage; new 890 = 89 Rage at the thresholds, 975 = 97.5 Rage with pistol overkill. A Brute's weakpoints now nearly fill the bar on their own.
+`rage_gain_per_weakpoint_damage` = 0.1 per damage (full bar about 1000). Breaking both parts with the pistol: old 10 hits = 750 weakpoint damage = 75 Rage; new 13 hits = 975 = 97.5 Rage. A Brute's weakpoints now nearly fill the bar on their own.

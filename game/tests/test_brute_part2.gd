@@ -230,7 +230,7 @@ func test_rear_tank_detonates_at_390() -> void:
 	_cleanup(root)
 
 
-func test_breaking_drum_then_tank_leaves_a_full_health_brute_alive() -> void:
+func test_13_pistol_weakpoint_hits_break_drum_then_tank_and_kill() -> void:
 	var root := _make_arena_root()
 	var target := _add_target(root, Vector3(0.0, 0.0, -12.0))
 	var brute: Node3D = BruteScene.instantiate()
@@ -240,24 +240,30 @@ func test_breaking_drum_then_tank_leaves_a_full_health_brute_alive() -> void:
 	await _frames(2)
 	var drum: Node = brute.call(&"get_drum_hitbox")
 	var tank: Node = brute.call(&"get_tank_hitbox")
-	# Exactly the thresholds (x2.5): drum 6 x 75 + 50 = 500, tank 5 x 75 + 15 = 390.
+	var shot: float = Tune.data.pistol_damage
 	for i in 6:
-		drum.call(&"hit", 30.0, null)
+		drum.call(&"hit", shot, null)
 		await _real_seconds(0.08)
-	drum.call(&"hit", 20.0, null)
+	if bool(brute.call(&"is_drum_broken")):
+		fail("the drum should survive 6 pistol hits")
+	drum.call(&"hit", shot, null)
 	await _real_seconds(0.08)
 	if not bool(brute.call(&"is_drum_broken")):
-		fail("drum should be broken at 500 weakpoint damage")
+		fail("the 7th pistol hit should break the drum")
+	if float(brute.get("health")) <= 0.0:
+		fail("the Brute should be alive after the drum breaks")
+	brute.call(&"end_stagger")
 	for i in 5:
-		tank.call(&"hit", 30.0, null)
+		tank.call(&"hit", shot, null)
 		await _real_seconds(0.08)
-	tank.call(&"hit", 6.0, null)
+	if bool(brute.call(&"is_tank_detonated")) or float(brute.get("health")) <= 0.0:
+		fail("after 5 tank hits the tank should be intact and the Brute alive")
+	tank.call(&"hit", shot, null)
 	await _real_seconds(0.08)
 	if not bool(brute.call(&"is_tank_detonated")):
-		fail("tank should have detonated at 390 weakpoint damage")
-	var health: float = float(brute.get("health"))
-	if health <= 0.0 or absf(health - 10.0) > 1.0:
-		fail("breaking drum and tank must not kill a full-health Brute (health %s)" % health)
+		fail("the 6th pistol hit should detonate the tank")
+	if float(brute.get("health")) > 0.0:
+		fail("the tank blast should kill the Brute (health %s)" % brute.get("health"))
 	_cleanup(root)
 
 
