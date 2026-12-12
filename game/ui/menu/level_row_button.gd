@@ -152,13 +152,13 @@ func _build_bad_ideas_button() -> void:
 	bad_ideas_button.offset_top = PAIR_TOP
 	bad_ideas_button.offset_bottom = PAIR_BOTTOM
 	bad_ideas_button.add_theme_font_size_override("font_size", PAIR_FONT_SIZE)
+	add_child(bad_ideas_button)
 	# The menu wires the Ledger button's up, down and left; "right" reaches this button.
 	ledger_button.focus_neighbor_right = ledger_button.get_path_to(bad_ideas_button)
 	bad_ideas_button.focus_neighbor_left = bad_ideas_button.get_path_to(ledger_button)
 	bad_ideas_button.focus_neighbor_right = bad_ideas_button.get_path_to(bad_ideas_button)
 	bad_ideas_button.visible = false
 	bad_ideas_button.pressed.connect(open_bad_ideas)
-	add_child(bad_ideas_button)
 
 
 func _bad_ideas_source() -> Node:
