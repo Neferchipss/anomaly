@@ -22,29 +22,29 @@ func test_scene_loads_layout_turbine_rotation_and_rim_pickups() -> void:
 		return
 
 	# Footprint >= 32x28 m octagon floor.
-	var floor_box: CSGBox3D = scene.get_node_or_null("Geometry/Floors/BasinFloor") as CSGBox3D
+	var floor_box: CollisionShape3D = _baked_box(scene, "BasinFloor")
 	if floor_box == null:
 		fail("missing Geometry/Floors/BasinFloor")
-	elif floor_box.size.x < 32.0 or floor_box.size.z < 28.0:
-		fail("BasinFloor smaller than 32x28 m: %s" % str(floor_box.size))
+	elif _box_size(floor_box).x < 32.0 or _box_size(floor_box).z < 28.0:
+		fail("BasinFloor smaller than 32x28 m: %s" % str(_box_size(floor_box)))
 
 	# Two walkable tiers: floor (0 m) and Tier-1 West/East dune ridges (+2.4 m).
-	var west_deck: CSGBox3D = scene.get_node_or_null("Geometry/Tier1DuneRidges/WestDuneDeck") as CSGBox3D
-	var east_deck: CSGBox3D = scene.get_node_or_null("Geometry/Tier1DuneRidges/EastDuneDeck") as CSGBox3D
+	var west_deck: CollisionShape3D = _baked_box(scene, "WestDuneDeck")
+	var east_deck: CollisionShape3D = _baked_box(scene, "EastDuneDeck")
 	if west_deck == null or east_deck == null:
 		fail("missing Tier-1 WestDuneDeck or EastDuneDeck")
 	else:
-		var west_top: float = west_deck.global_position.y + west_deck.size.y * 0.5
-		var east_top: float = east_deck.global_position.y + east_deck.size.y * 0.5
+		var west_top: float = west_deck.global_position.y + _box_size(west_deck).y * 0.5
+		var east_top: float = east_deck.global_position.y + _box_size(east_deck).y * 0.5
 		if west_top < 2.0 or east_top < 2.0:
 			fail("Tier-1 dune decks too low (west=%.2f m, east=%.2f m)" % [west_top, east_top])
 
 	# Entry drop-in overlook is strictly higher than a plain jump.
-	var overlook: CSGBox3D = scene.get_node_or_null("Geometry/Floors/EntryOverlookFloor") as CSGBox3D
+	var overlook: CollisionShape3D = _baked_box(scene, "EntryOverlookFloor")
 	if overlook == null:
 		fail("missing Geometry/Floors/EntryOverlookFloor")
 	else:
-		var overlook_top: float = overlook.global_position.y + overlook.size.y * 0.5
+		var overlook_top: float = overlook.global_position.y + _box_size(overlook).y * 0.5
 		if overlook_top <= Tune.data.player_jump_height_m + 1.0:
 			fail("EntryOverlookFloor (%.2f m) is not a one-way drop-in above jump height (%.2f m)" % [overlook_top, Tune.data.player_jump_height_m])
 
@@ -372,17 +372,39 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 func _on_wave_started(arena_id: StringName, wave: int) -> void:
 	_wave_events.append([arena_id, wave])
 
+
+## The baked piece keeps each CSG box as a BoxShape3D under BakedCollision, named like the CSG node was.
+func _baked_box(scene: Node, node_name: String) -> CollisionShape3D:
+	return scene.get_node_or_null("BakedCollision/%s" % node_name) as CollisionShape3D
+
+
+func _box_size(shape_node: CollisionShape3D) -> Vector3:
+	return (shape_node.shape as BoxShape3D).size
+
+
+## Names of the CSG boxes under `parent_path` in the CSG source this piece is baked from (the baked piece keeps
+## each one as `BakedCollision/<name>`, see `_baked_box`).
+func _blockout_children(parent_path: String) -> Array[String]:
+	var names: Array[String] = []
+	var src: Node = (load("res://levels/level1/blockout/%s_blockout.tscn" % ARENA_ID) as PackedScene).instantiate()
+	var parent: Node = src.get_node_or_null(parent_path)
+	if parent != null:
+		for c: Node in parent.get_children():
+			if c is CSGBox3D:
+				names.append(String(c.name))
+	src.free()
+	return names
+
+
 ## Task #1174: cover heights (1.1 m or 2.2 m, measured from the surface each piece stands on) and
 ## the grapple-hook rules from DESIGN.md (Arena rules): 18-24 m from the nearest neighbour, one visible from the entry.
 func _check_cover_and_hooks(tree: SceneTree, scene: Node3D) -> void:
 	var heights: Array[String] = []
 	var covers: Array[Dictionary] = []
-	var cover_root: Node = scene.get_node_or_null("Geometry/Cover")
-	if cover_root != null:
-		for c: Node in cover_root.get_children():
-			var box := c as CSGBox3D
-			if box != null:
-				covers.append({"n": String(c.name), "h": box.size.y, "top": box.global_position.y + box.size.y * 0.5})
+	for cover_name: String in _blockout_children("Geometry/Cover"):
+		var box: CollisionShape3D = _baked_box(scene, cover_name)
+		if box != null:
+			covers.append({"n": cover_name, "h": _box_size(box).y, "top": box.global_position.y + _box_size(box).y * 0.5})
 	var crates: Node = scene.get_node_or_null("Geometry/CoverCrates")
 	if crates != null:
 		for c2: Node in crates.get_children():

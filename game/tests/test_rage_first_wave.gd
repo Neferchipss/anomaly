@@ -50,7 +50,8 @@ func _read_arena_wave_paths(arena_path: String) -> Array[String]:
 	var re_ext := RegEx.create_from_string("\\[ext_resource[^\\]]*path=\"([^\"]+)\"[^\\]]*id=\"([^\"]+)\"")
 	for m: RegExMatch in re_ext.search_all(text):
 		ids[m.get_string(2)] = m.get_string(1)
-	var re_waves := RegEx.create_from_string("(?m)^waves = Array\\[Resource\\]\\(\\[(.*)\\]\\)")
+	# A scene saved by Godot 4.6 (a baked piece) types the list by script: `Array[ExtResource("..")]([...])`.
+	var re_waves := RegEx.create_from_string("(?m)^waves = Array\\[[^\\n]*?\\]\\(\\[(.*)\\]\\)")
 	var wm: RegExMatch = re_waves.search(text)
 	if wm == null:
 		fail("%s has no waves list" % arena_path)
