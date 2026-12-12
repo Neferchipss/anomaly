@@ -15,6 +15,9 @@ const PART_NAMES: Array[String] = [
 	"body", "torso", "head", "leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel",
 	"feed_drum", "feed_drum_stump", "rear_tank", "rear_tank_burst",
 ]
+## Only these parts get the ink hull (each hull is one more draw; enemy draw budget, #1235). Legs, barrel and the
+## broken variants go without; the hull still reads the silhouette at 20 m.
+const INKED_PARTS: Array[String] = ["body", "torso", "head", "gatling_arm", "feed_drum", "rear_tank"]
 const AMBER_MATERIAL_NAME := "brute_amber"
 const OUTLINE_GROW_M := 0.025
 const GLOW_IDLE := 0.06
@@ -336,9 +339,10 @@ func _build_rig() -> void:
 			if own:
 				mat = _make_model_mat(source, part_name)
 			else:
-				if not shared.has(source):
-					shared[source] = _make_model_mat(source, part_name)
-				mat = shared[source]
+				var key: String = "%d_%s" % [source.get_instance_id(), part_name in INKED_PARTS]
+				if not shared.has(key):
+					shared[key] = _make_model_mat(source, part_name)
+				mat = shared[key]
 			part.set_surface_override_material(i, mat)
 			if part_name == "feed_drum":
 				_mat_drum = mat
@@ -486,6 +490,8 @@ func _make_model_mat(source: BaseMaterial3D, part_name: String) -> ShaderMateria
 		mat.set_shader_parameter(&"emissive_color", WHITE_HOT)
 		mat.set_shader_parameter(&"emissive_energy", 0.0)
 		mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+	if not part_name in INKED_PARTS:
+		return mat
 	var ink := StandardMaterial3D.new()
 	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ink.cull_mode = BaseMaterial3D.CULL_FRONT

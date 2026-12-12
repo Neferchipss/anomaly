@@ -97,6 +97,9 @@ const KNOWN_LOSSLESS: Array[String] = [
 
 ## Textures over 1024 px under art/enemies/ (boss excluded).
 const KNOWN_OVERSIZE: Array[String] = [
+	"res://art/enemies/brute/brute_brute_albedo.png",
+	"res://art/enemies/brute/brute_brute_normal.png",
+	"res://art/enemies/brute/brute_brute_orm.png",
 	"res://art/enemies/herald/herald_herald_albedo.png",
 	"res://art/enemies/herald/herald_herald_horn_albedo.png",
 	"res://art/enemies/herald/herald_herald_normal.png",
