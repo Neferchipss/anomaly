@@ -323,7 +323,8 @@ func _tune_f(key: StringName, fallback: float) -> float:
 
 func _is_part(node: Node) -> bool:
 	return node.has_signal(&"attack_started") or node.has_signal(&"cut") or node.has_signal(&"destroyed") \
-		or node.has_signal(&"iris_killed") or node.has_signal(&"valve_destroyed")
+		or node.has_signal(&"iris_killed") or node.has_signal(&"valve_destroyed") \
+		or node.has_signal(&"geyser_started")
 
 
 func _bind(source: Object, signal_name: StringName, handler: Callable) -> void:

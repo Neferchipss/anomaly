@@ -57,6 +57,7 @@ signal valve_destroyed(index: int)
 signal iris_killed()
 signal attack_started(kind: StringName)
 signal petals_dropped()
+signal iris_opened()
 ## A plasma bolt left the Core (tests and the controller follow it from here).
 signal bolt_fired(bolt: Node3D)
 ## One flame tick reached `target`.
@@ -202,6 +203,7 @@ func open_iris(s: float) -> void:
 	_iris_timer = s
 	_iris_health.locked = false
 	_iris_box.set(&"collision_layer", WEAKPOINT_LAYER)
+	iris_opened.emit()
 
 
 # ---- controller API (BossController, #553) --------------------------------------------------
