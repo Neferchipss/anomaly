@@ -1,0 +1,55 @@
+{
+ "scene": "res://levels/level3/l3_c3a_shanty_overpass.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1280,
+ "height": 720,
+ "initial_settle_frames": 20,
+ "default_settle_frames": 20,
+ "shots": [
+  {
+   "name": "task-1050-after-start",
+   "position": [
+    0,
+    1.7,
+    -3
+   ],
+   "look_at": [
+    -6,
+    3,
+    -40
+   ],
+   "fov": 70,
+   "settle_frames": 20
+  },
+  {
+   "name": "task-1050-after-mid",
+   "position": [
+    0,
+    1.8,
+    -110
+   ],
+   "look_at": [
+    5,
+    4,
+    -150
+   ],
+   "fov": 70,
+   "settle_frames": 20
+  },
+  {
+   "name": "task-1050-after-deck",
+   "position": [
+    0,
+    6.5,
+    -60
+   ],
+   "look_at": [
+    -8,
+    2,
+    -95
+   ],
+   "fov": 70,
+   "settle_frames": 20
+  }
+ ]
+}

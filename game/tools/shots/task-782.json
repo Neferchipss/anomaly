@@ -1,0 +1,16 @@
+{
+  "scene": "res://levels/level3/l3_a2_overpass_plaza.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-782-l3-plaza-shadows",
+      "position": [0, 7, 17],
+      "look_at": [0, 3, -6],
+      "fov": 75
+    }
+  ]
+}

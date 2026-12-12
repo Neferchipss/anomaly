@@ -58,13 +58,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1)
 [node name="C4APerimeterTrench" parent="." instance=ExtResource("3_c4a")]
 
 [node name="A1CheckpointRampart" parent="." instance=ExtResource("4_a1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.84, -252.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -252.2)
 
 [node name="C4BArmoryGallery" parent="." instance=ExtResource("5_c4b")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.84, -277)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -277)
 
 [node name="A2KillingYard" parent="." instance=ExtResource("6_a2")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -63.1, 0.34, -455)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -63.1, -3.16, -455)
 
 [node name="Dressing" parent="." instance=ExtResource("16_dress")]
 
@@ -101,7 +101,7 @@ size = Vector3(5.8, 9, 0.6)
 material = SubResource("m_wall")
 
 [node name="GalleryPatch" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.84, -277)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -277)
 
 [node name="EntryWallWest" type="CSGBox3D" parent="GalleryPatch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.35, 8, 4.75)
@@ -188,7 +188,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 13.4, -174.6)
 shape = SubResource("chute_shape")
 
 [node name="YardOverlook" type="Node3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -63.1, 0.34, -455)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -63.1, -3.16, -455)
 
 [node name="WallWest" type="CSGBox3D" parent="YardOverlook"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 3.25, 24.6)
@@ -215,7 +215,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.3, 12.5, 24.6)
 shape = SubResource("overlook_shape")
 
 [node name="ExitRun" type="Node3D" parent="."]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -63.1, 0.34, -455)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -63.1, -3.16, -455)
 
 [node name="Floor" type="CSGBox3D" parent="ExitRun"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.5, -37.2)
