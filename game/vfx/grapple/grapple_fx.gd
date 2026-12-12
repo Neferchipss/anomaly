@@ -60,6 +60,7 @@ func _ready() -> void:
 	_ensure_mouse_ignore()
 	_configure_audio()
 	_connect_events()
+	_connect_scene_changed()
 	_sync_bound_camera()
 	_sync_tuning_uniforms()
 	_apply_shader_state()
@@ -68,6 +69,9 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_disconnect_events()
+	var tree: SceneTree = get_tree()
+	if tree != null and tree.scene_changed.is_connected(stop_all):
+		tree.scene_changed.disconnect(stop_all)
 	_stop_all_audio()
 	_restore_camera(_bound_camera if is_instance_valid(_bound_camera) else null)
 	_bound_camera = null
@@ -136,6 +140,27 @@ func get_state() -> State:
 	return _state
 
 
+## Ends every grapple look and sound at once, silently: no arrival sound, speed lines and
+## FOV kick at 0, flight loop stopped (#1552). The FX lives in the `CombatFx` autoload, so it
+## outlives the level; a freed grapple never sends `grapple_ended`.
+func stop_all() -> void:
+	_is_grappling = false
+	_grapple_point = null
+	_active_amount = 0.0
+	_burst_amount = 0.0
+	_fov_offset_deg = 0.0
+	_loop_fade_progress = 0.0
+	_focus_uv = Vector2(0.5, 0.5)
+	_stop_all_audio()
+	if _loop_player != null:
+		_loop_player.volume_db = _LOOP_SILENT_DB
+	_restore_camera(_bound_camera if is_instance_valid(_bound_camera) else null)
+	_bound_camera = null
+	_update_state()
+	_apply_shader_state()
+	set_process(false)
+
+
 func is_grappling() -> bool:
 	return _is_grappling
 
@@ -187,6 +212,13 @@ func _connect_events() -> void:
 		Events.grapple_started.connect(_on_grapple_started)
 	if not Events.grapple_ended.is_connected(_on_grapple_ended):
 		Events.grapple_ended.connect(_on_grapple_ended)
+
+
+## Leaving a level (death restart, next level, title, Restart Level) swaps the current scene (#1552).
+func _connect_scene_changed() -> void:
+	var tree: SceneTree = get_tree()
+	if tree != null and not tree.scene_changed.is_connected(stop_all):
+		tree.scene_changed.connect(stop_all)
 
 
 func _disconnect_events() -> void:

@@ -430,3 +430,67 @@ func test_proof_scene_loads_and_drives_via_events() -> void:
 			fail("proof scene GrappleFx did not clear within 0.20 s of grapple_ended")
 
 	_cleanup_node(proof)
+
+
+## Swaps the current scene the way a level exit does, so `SceneTree.scene_changed` fires (#1552).
+## The runner's own current scene (if any) is set aside first so the swap can't free it.
+func _change_scene(tree: SceneTree) -> void:
+	var previous: Node = tree.current_scene
+	tree.current_scene = null
+	var next_level := Node3D.new()
+	next_level.name = "NextLevelStub"
+	tree.change_scene_to_node(next_level)
+	await tree.scene_changed
+	await tree.process_frame
+	tree.current_scene = previous
+	if is_instance_valid(next_level):
+		next_level.get_parent().remove_child(next_level)
+		next_level.free()
+
+
+func test_scene_change_mid_pull_stops_wind_and_speed_lines_silently() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var cam := Camera3D.new()
+	cam.fov = 68.0
+	tree.root.add_child(cam)
+	var anchor := Node3D.new()
+	anchor.position = Vector3(0.0, 4.0, -10.0)
+	tree.root.add_child(anchor)
+	var fx: GrappleFxScript = _spawn_fx()
+	if fx == null:
+		_cleanup_node(anchor)
+		_cleanup_node(cam)
+		return
+	fx.target_camera = cam
+	await tree.process_frame
+	var prev_intensity: float = float(Tune.data.impact_feel_intensity)
+	Tune.data.impact_feel_intensity = 1.0
+
+	Events.grapple_started.emit(anchor)
+	_step_fx(fx, float(Tune.data.grapple_fx_fade_in_s) + 0.08)
+	if not fx.is_grappling() or not fx.is_flight_loop_playing() or not fx.is_overlay_visible():
+		fail("setup: grapple should be pulling with the wind loop and speed lines on")
+	var arrivals_before: int = fx.arrival_sound_count
+
+	# the grapple is freed with the level: no grapple_ended ever comes
+	await _change_scene(tree)
+	if fx.is_grappling():
+		fail("still grappling after leaving the level")
+	if fx.is_flight_loop_playing():
+		fail("grapple wind loop still playing after leaving the level")
+	if fx.is_overlay_visible() or fx.get_active_amount() > 0.0 or fx.get_burst_amount() > 0.0:
+		fail("speed lines still drawn after leaving the level")
+	if fx.get_fov_offset_deg() != 0.0 or absf(cam.fov - 68.0) > 0.01:
+		fail("FOV kick left on after leaving the level: offset %s, fov %s" % [str(fx.get_fov_offset_deg()), str(cam.fov)])
+	if fx.arrival_sound_count != arrivals_before:
+		fail("leaving the level played the arrival sound")
+	if fx.get_state() != GrappleFxScript.State.IDLE:
+		fail("grapple FX state %d after leaving the level (want IDLE)" % fx.get_state())
+	_step_fx(fx, 0.5)
+	if fx.is_flight_loop_playing() or fx.is_overlay_visible():
+		fail("grapple wind or speed lines came back after the scene change")
+
+	Tune.data.impact_feel_intensity = prev_intensity
+	_cleanup_node(fx)
+	_cleanup_node(anchor)
+	_cleanup_node(cam)
