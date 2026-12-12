@@ -52,7 +52,7 @@ signal run_finished(telemetry: Dictionary, output_path: String)
 @export_range(0.0, 2.0, 0.05) var reaction_time_s: float = 0.25
 @export_range(0.2, 10.0, 0.1) var cover_dwell_s: float = 1.6
 @export_range(0.5, 10.0, 0.25) var mode_switch_cooldown_s: float = 2.0
-@export_range(1.0, 20.0, 0.5) var mode_rotate_interval_s: float = 5.0
+@export_range(1.0, 20.0, 0.5) var mode_rotate_interval_s: float = 3.0
 
 var _running: bool = false
 var _finished: bool = false
@@ -86,7 +86,8 @@ var _shot_aim_wp: bool = false
 var _shot_miss_side: float = 1.0
 var _shot_miss_extra_deg: float = 4.0
 var _mode_switch_cd: float = 0.0
-var _mode_held_s: float = 0.0
+var _rotation_mode: StringName = &"pistol" # the mode whose turn it is (#1540)
+var _rotation_s: float = 0.0 # seconds of fighting spent on that turn
 var _fire_held_last_tick: bool = false
 var _ammo_state: Dictionary = {} # StringName -> Vector2i(in_mag, reserve)
 var _current_mode: StringName = &"pistol"
@@ -164,7 +165,8 @@ func start_run() -> void:
 	_current_target = null
 	_reaction_left = reaction_time_s
 	_mode_switch_cd = 0.0
-	_mode_held_s = 0.0
+	_rotation_mode = &"pistol"
+	_rotation_s = 0.0
 	_fire_held_last_tick = false
 	_ammo_state.clear()
 	_current_mode = &"pistol"
@@ -278,6 +280,10 @@ func _physics_process(delta: float) -> void:
 	if not _running:
 		return
 
+	# A hit-stop ends by writing 1.0 (`Hurtbox`), which would leave the rest of the run unscaled.
+	if _applied_time_scale and is_equal_approx(Engine.time_scale, 1.0):
+		Engine.time_scale = time_scale
+
 	if _settle_left > 0:
 		_settle_left -= 1
 		return
@@ -306,7 +312,6 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_mode_switch_cd = maxf(0.0, _mode_switch_cd - delta)
-	_mode_held_s += delta
 
 	_step_arena_entry(delta)
 	var target_info: Dictionary = _acquire_target(delta)
@@ -474,12 +479,13 @@ func _step_combat(delta: float, target: Node3D, has_los: bool, target_dist: floa
 		_fire_held_last_tick = false
 		return
 
-	# 2. Switch mode when completely dry, or by target distance / periodic rotation.
+	# 2. Switch mode when completely dry, by periodic rotation, or by target distance when under attack.
+	if target != null and has_los:
+		_rotation_s += delta
 	var desired_mode: StringName = _choose_weapon_mode(mode, in_mag, res, target_dist)
 	if desired_mode != mode and not switching:
 		_trigger_mode_switch(desired_mode)
 		_mode_switch_cd = mode_switch_cooldown_s
-		_mode_held_s = 0.0
 		Input.action_release(&"fire")
 		_fire_held_last_tick = false
 		return
@@ -577,25 +583,26 @@ func _choose_weapon_mode(current: StringName, in_mag: int, res: int, target_dist
 	if _mode_switch_cd > 0.0:
 		return current
 
-	# Distance-based mode preference.
-	var preferred: StringName = current
-	if target_dist <= VOLLEY_RANGE_M and _mode_has_ammo(&"volley"):
-		preferred = &"volley"
-	elif target_dist <= RIFLE_MAX_RANGE_M and _mode_has_ammo(&"rifle"):
-		preferred = &"rifle"
-	elif target_dist < INF:
-		preferred = &"pistol"
-
-	# Periodically rotate modes so balance runs exercise all three modes.
-	if preferred == current and _mode_held_s >= mode_rotate_interval_s:
+	# Rotation: after the interval the turn passes to the next mode with ammo, so every mode gets used.
+	if _rotation_s >= mode_rotate_interval_s or not _mode_has_ammo(_rotation_mode):
 		var order: Array[StringName] = [&"pistol", &"rifle", &"volley"]
-		var idx: int = order.find(current)
+		var idx: int = order.find(_rotation_mode)
 		for step: int in range(1, order.size()):
 			var next_mode: StringName = order[(idx + step) % order.size()]
 			if _mode_has_ammo(next_mode):
-				return next_mode
+				_rotation_mode = next_mode
+				break
+		_rotation_s = 0.0
 
-	return preferred
+	# Under attack (an enemy on top of the bot) the distance rules pick the mode.
+	if target_dist < ENEMY_TOO_CLOSE_M:
+		if _mode_has_ammo(&"volley"):
+			return &"volley"
+		if _mode_has_ammo(&"rifle"):
+			return &"rifle"
+		return &"pistol"
+
+	return _rotation_mode if _mode_has_ammo(_rotation_mode) else current
 
 
 func _mode_has_ammo(mode: StringName) -> bool:

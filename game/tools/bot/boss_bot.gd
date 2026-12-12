@@ -42,6 +42,8 @@ const BLAST_EVERY_S := 10.0
 const STRAFE_LEG_S := 4.0
 ## Seconds between the player dying and the bot pressing "restart" on its stand-in death screen.
 const RESTART_DELAY_S := 1.0
+## Seconds on one gun mode before this bot tries the next one.
+const BOSS_ROTATE_INTERVAL_S := 5.0
 
 enum Blast { IDLE, DETONATE_JUMP, AIRBORNE, DETONATE_THROW }
 
@@ -75,6 +77,7 @@ var grapples_used_in_phase: int = 0
 ## Prints phase changes and deaths while it runs (`--verbose`).
 var verbose: bool = false
 var _last_damage_source: String = ""
+var _mode_held_s: float = 0.0
 
 
 func _init() -> void:
@@ -520,6 +523,33 @@ func _get_target_aim_point(target: Node3D, prefer_weakpoint: bool) -> Vector3:
 
 func _is_fodder(node: Node3D) -> bool:
 	return _enemies_container != null and _enemies_container.is_ancestor_of(node)
+
+
+## The boss's weakpoints are far off, so this bot keeps picking by range: the arena runner's
+## turn-taking (#1540) would spend Volley's turns out of its reach and never get past Climb.
+func _choose_weapon_mode(current: StringName, in_mag: int, res: int, target_dist: float) -> StringName:
+	if (in_mag <= 0 and res == 0) or _mode_switch_cd > 0.0:
+		return super._choose_weapon_mode(current, in_mag, res, target_dist)
+
+	var preferred: StringName = current
+	if target_dist <= VOLLEY_RANGE_M and _mode_has_ammo(&"volley"):
+		preferred = &"volley"
+	elif target_dist <= RIFLE_MAX_RANGE_M and _mode_has_ammo(&"rifle"):
+		preferred = &"rifle"
+	elif target_dist < INF:
+		preferred = &"pistol"
+
+	if preferred == current and _mode_held_s >= BOSS_ROTATE_INTERVAL_S:
+		var order: Array[StringName] = [&"pistol", &"rifle", &"volley"]
+		var idx: int = order.find(current)
+		for step: int in range(1, order.size()):
+			var next_mode: StringName = order[(idx + step) % order.size()]
+			if _mode_has_ammo(next_mode):
+				preferred = next_mode
+				break
+	if preferred != current:
+		_mode_held_s = 0.0
+	return preferred
 
 
 # --- movement ------------------------------------------------------------------------------------
