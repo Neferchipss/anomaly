@@ -101,6 +101,31 @@ func test_wall_shields_an_enemy_from_the_crash() -> void:
 	_cleanup(root)
 
 
+## An enemy's armour plate (Claw mask, Brute drum and tank, Herald crown) is a StaticBody3D, but never a wall.
+func test_an_enemy_weakpoint_in_between_does_not_block_the_crash() -> void:
+	var root := _make_arena()
+	var enemy := DummyEnemy.new()
+	enemy.position = Vector3(2.0, 0.0, 0.0)
+	root.add_child(enemy)
+	var plate := EnemyWeakpoint.create_static_body() as Node3D
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.3, 4.0, 6.0)
+	shape.shape = box
+	plate.add_child(shape)
+	plate.position = Vector3(1.2, 2.0, 0.0)
+	root.add_child(plate)
+	var kite: KiteScript = KiteScene.instantiate()
+	kite.ai_enabled = false
+	kite.position = Vector3(0.0, 8.0, 0.0)
+	root.add_child(kite)
+	await _physics_frames(3)
+	kite.call(&"_crash_damage", Vector3(0.0, 0.3, 0.0), Vector3(0.0, 1.0, 0.0))
+	if not is_equal_approx(enemy.damage_taken, Tune.data.kite_crash_damage):
+		fail("an enemy behind an enemy weakpoint took %s, want %s" % [enemy.damage_taken, Tune.data.kite_crash_damage])
+	_cleanup(root)
+
+
 func _health(enemy: EnemyBase) -> float:
 	var dmg: Node = enemy.damageable
 	if dmg != null and &"health" in dmg:
