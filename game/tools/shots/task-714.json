@@ -1,0 +1,13 @@
+{
+  "scene": "res://pickups/proof/satchel_respawn_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 4,
+  "shots": [
+    { "name": "task-714-1-available", "position": [0.0, 0.6, 2.2], "look_at": [0.0, 0.3, 0.0], "fov": 55.0, "settle_frames": 2 },
+    { "name": "task-714-2-taken-hidden", "position": [0.0, 0.6, 2.2], "look_at": [0.0, 0.3, 0.0], "fov": 55.0, "settle_frames": 30 },
+    { "name": "task-714-3-popped-back", "position": [0.0, 0.6, 2.2], "look_at": [0.0, 0.3, 0.0], "fov": 55.0, "settle_frames": 14 }
+  ]
+}

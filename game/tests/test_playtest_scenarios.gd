@@ -4,7 +4,7 @@ extends RefCounted
 
 const SCENARIO_DIR := "res://tools/playtest/scenarios"
 const STEP_KINDS: Array[String] = [
-	"wait", "wait_event", "press", "look", "look_at", "teleport", "set_prop", "ui_press", "mark", "log_group", "loop",
+	"wait", "wait_event", "press", "look", "look_at", "teleport", "set_prop", "call_method", "ui_press", "mark", "log_group", "loop",
 ]
 const MOVE_DIRS: Array[String] = ["forward", "back", "left", "right"]
 
@@ -35,6 +35,15 @@ func test_the_nine_scenarios_exist() -> void:
 		"menu_to_level1", "grapple_course", "weapons", "arena_fight", "satchel_rage",
 		"l2_grapple_kites", "l3_brute_volley", "l4_herald_yard", "l5_foundry_boss",
 	]:
+		if not names.has(want):
+			fail("missing scenario %s.json" % want)
+
+
+func test_the_flow_scenarios_exist() -> void:
+	var names: Array[String] = []
+	for p: String in _scenario_files():
+		names.append(p.get_file().get_basename())
+	for want: String in ["pause_options_resume", "die_restart_clear", "l5_boss_heart"]:
 		if not names.has(want):
 			fail("missing scenario %s.json" % want)
 
@@ -101,9 +110,13 @@ func _check_steps(file: String, steps: Array) -> void:
 					fail("%s step %d: loop needs steps" % [file, i])
 				else:
 					_check_steps(file, step["steps"] as Array)
+			"call_method":
+				if (not step.has("node_path") and not step.has("group")) or str(step.get("method", "")) == "":
+					fail("%s step %d: call_method needs node_path or group, and method" % [file, i])
 			"teleport":
 				if not step.has("pos") and not step.has("to_group"):
 					fail("%s step %d: teleport needs pos or to_group" % [file, i])
 			"ui_press":
-				if str(step.get("button_path", "")) == "":
-					fail("%s step %d: ui_press needs button_path" % [file, i])
+				if str(step.get("button_path", "")) == "" and str(step.get("button_text", "")) == "" \
+						and str(step.get("row_label", "")) == "":
+					fail("%s step %d: ui_press needs button_path, button_text or row_label" % [file, i])
