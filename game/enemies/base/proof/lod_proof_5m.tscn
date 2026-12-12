@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://enemies/base/proof/lod_proof.gd" id="1"]
+
+[node name="LodProof5m" type="Node3D"]
+script = ExtResource("1")
+distance_m = 5.0
