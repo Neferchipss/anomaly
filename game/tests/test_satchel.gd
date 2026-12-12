@@ -319,6 +319,66 @@ func test_no_self_damage_and_blast_jump_apex() -> void:
 	Events.player_damaged.disconnect(dmg_listener)
 	_teardown(world)
 
+const CLAW_SCENE := preload("res://enemies/jackal_claw/jackal_claw.tscn")
+const POUNCER_SCENE := preload("res://enemies/jackal_pouncer/jackal_pouncer.tscn")
+const BRUTE_SCENE := preload("res://enemies/brute/brute.tscn")
+
+
+## DESIGN: fodder thrown ~6 m and downed 1 s; the Brute doesn't move.
+func test_push_throws_claw_and_never_moves_brute() -> void:
+	var world: Node3D = await _make_world()
+	var player: Player = world.get_node(^"Player") as Player
+	var satchel: Node = player.get_node(^"Abilities/Satchel")
+	player.position = Vector3(0.0, 0.05, 40.0)
+	var origin := Vector3(0.0, 0.3, 0.0)
+
+	var claw: EnemyBase = CLAW_SCENE.instantiate() as EnemyBase
+	claw.position = Vector3(2.0, 0.05, 0.0)
+	world.add_child(claw)
+	var brute: EnemyBase = BRUTE_SCENE.instantiate() as EnemyBase
+	brute.position = Vector3(-1.0, 0.05, 0.0)
+	world.add_child(brute)
+	await _ticks(10)
+	var claw_start: Vector3 = claw.global_position
+	var brute_start: Vector3 = brute.global_position
+
+	_check(satchel.throw_charge(), "failed to spawn satchel for push test")
+	var charge: Node3D = satchel.get_live_charge()
+	charge.stick_at(origin - Vector3.UP * 0.05, Vector3.UP, null)
+	charge.global_position = origin
+	await _ticks(2)
+	_check(satchel.detonate(), "detonate() failed for push test")
+	var downed: float = 0.0
+	for i: int in 240:
+		await _ticks(1)
+		if claw.is_staggered():
+			downed += 1.0 / 60.0
+	var moved: float = Vector2(claw.global_position.x - claw_start.x, claw.global_position.z - claw_start.z).length()
+	_check(moved >= 5.0 and moved <= 7.0, "Claw 2 m from the blast travels 5-7 m (was %.2f)" % moved)
+	_check(absf(downed - 1.0) <= 0.1, "Claw is downed 1.0 s (was %.2f)" % downed)
+	var brute_moved: float = brute.global_position.distance_to(brute_start)
+	_check(brute_moved <= 0.05, "Brute 1 m away stays within 0.05 m (moved %.3f)" % brute_moved)
+	_teardown(world)
+
+
+func test_leaping_pouncer_loses_the_leap() -> void:
+	var world: Node3D = await _make_world()
+	var player: Player = world.get_node(^"Player") as Player
+	player.position = Vector3(0.0, 0.05, 40.0)
+	var pouncer: EnemyBase = POUNCER_SCENE.instantiate() as EnemyBase
+	pouncer.position = Vector3(2.0, 0.05, 0.0)
+	world.add_child(pouncer)
+	await _ticks(10)
+	# Put it mid-leap towards -x.
+	pouncer.set(&"_leap_velocity", Vector3(-12.0, 4.0, 0.0))
+	pouncer.call(&"_enter", pouncer.State.LEAP, 1.0)
+	await _ticks(3)
+	_check(pouncer.get(&"_state") == pouncer.State.LEAP, "setup: pouncer is leaping")
+	Events.explosion.emit(Vector3(4.0, 0.3, 0.0), Tune.data.satchel_radius_m, Tune.data.satchel_knockback_force, player)
+	await _ticks(2)
+	_check(pouncer.get(&"_state") != pouncer.State.LEAP, "blast ends the leap")
+	_teardown(world)
+
 
 func _make_world() -> Node3D:
 	var tree := Engine.get_main_loop() as SceneTree

@@ -1,0 +1,55 @@
+{
+  "scene": "res://vfx/boss/boss_feel_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 4,
+  "shots": [
+    {
+      "name": "task-1121-before-wake",
+      "settle_frames": 10,
+      "position": [
+        0.0,
+        7.0,
+        30.0
+      ],
+      "look_at": [
+        0.0,
+        4.0,
+        0.0
+      ],
+      "fov": 68.0
+    },
+    {
+      "name": "task-1121-wake-shudder",
+      "settle_frames": 38,
+      "position": [
+        0.0,
+        7.0,
+        30.0
+      ],
+      "look_at": [
+        0.0,
+        4.0,
+        0.0
+      ],
+      "fov": 68.0
+    },
+    {
+      "name": "task-1121-phase3-lamps",
+      "settle_frames": 110,
+      "position": [
+        0.0,
+        7.0,
+        30.0
+      ],
+      "look_at": [
+        0.0,
+        4.0,
+        0.0
+      ],
+      "fov": 68.0
+    }
+  ]
+}

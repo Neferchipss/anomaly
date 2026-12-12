@@ -35,8 +35,8 @@ const STRIP: Dictionary = {
 const BAR_SPACING_M := 1.6
 
 @export var wreck_path: NodePath = NodePath("WreckBackdrop")
-## Horizontal direction from the player to the wreck (north-west: ahead on the walks and in the yard).
-@export var wreck_direction: Vector3 = Vector3(-0.6, 0.0, -0.8)
+## Horizontal direction from the player to the wreck (straight ahead, -Z, the same direction as every other level).
+@export var wreck_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
 
 var _wreck: Node3D = null
 

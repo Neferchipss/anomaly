@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://art/env/level4/yard_prop.gd" id="prop_script"]
 [ext_resource type="Shader" path="res://art/env/level4/l4_b08_detail.gdshader" id="b08_trim"]
@@ -19,6 +19,15 @@
 [ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_bunker_concrete.png" id="l4_tex_conc"]
 [ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_ground.png" id="l4_tex_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_military_steel.png" id="l4_tex_steel"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_01.png" id="l4_dec_01"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_02.png" id="l4_dec_02"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_03.png" id="l4_dec_03"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_04.png" id="l4_dec_04"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_05.png" id="l4_dec_05"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_08.png" id="l4_dec_08"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_11.png" id="l4_dec_11"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_15.png" id="l4_dec_15"]
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l4_breadcrumb"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("b08_trim")
@@ -757,6 +766,46 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.85, 6, -3)
 
 [node name="Enemies" type="Node3D" parent="Arena"]
 
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("l4_breadcrumb")
+arena_ids = Array[StringName]([&"l4_a1_checkpoint_rampart"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -14.6)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -16.2)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -17.8)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -19.2)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 3.9, -17)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.5
+spot_range = 5.0
+spot_angle = 38.0
+shadow_enabled = false
+
 [node name="Player" parent="." instance=ExtResource("15_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 17.6)
 
@@ -1041,3 +1090,77 @@ script = ExtResource("prop_script")
 kit = "b08_window_frame_square"
 instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.956, 2.9, -6), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.956, 2.9, 6)])
 lite = true
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="WestBullets" type="Decal" parent="Decals"]
+position = Vector3(-15.9, 1.6, -4)
+rotation = Vector3(0, 0, -1.5708)
+size = Vector3(1.8, 0.8, 1.8)
+texture_albedo = ExtResource("l4_dec_03")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="EastCrater" type="Decal" parent="Decals"]
+position = Vector3(15.9, 2.3, 3)
+rotation = Vector3(0, 0, 1.5708)
+size = Vector3(2.6, 0.8, 2.6)
+texture_albedo = ExtResource("l4_dec_15")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="SouthScorch" type="Decal" parent="Decals"]
+position = Vector3(-6, 1.4, 12.9)
+rotation = Vector3(-1.5708, 0, 0)
+size = Vector3(2.8, 0.8, 2.8)
+texture_albedo = ExtResource("l4_dec_01")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="NorthBullets" type="Decal" parent="Decals"]
+position = Vector3(6, 1.5, -12.9)
+rotation = Vector3(1.5708, 0, 0)
+size = Vector3(1.8, 0.8, 1.8)
+texture_albedo = ExtResource("l4_dec_04")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="WestBunkerBullets" type="Decal" parent="Decals"]
+position = Vector3(-7.9, 1.6, -3)
+rotation = Vector3(0, 0, -1.5708)
+size = Vector3(1.5, 0.8, 1.5)
+texture_albedo = ExtResource("l4_dec_05")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="EastBunkerGrime" type="Decal" parent="Decals"]
+position = Vector3(7.6, 0.3, 4)
+rotation = Vector3(0, 0, 0)
+size = Vector3(2.2, 0.8, 2.2)
+texture_albedo = ExtResource("l4_dec_11")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="LaneTread" type="Decal" parent="Decals"]
+position = Vector3(0, 0.3, 4)
+rotation = Vector3(0, 0.3491, 0)
+size = Vector3(3.6, 0.8, 3.6)
+texture_albedo = ExtResource("l4_dec_08")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="CentreScorch" type="Decal" parent="Decals"]
+position = Vector3(3, 0.3, -6)
+rotation = Vector3(0, 0, 0)
+size = Vector3(2.8, 0.8, 2.8)
+texture_albedo = ExtResource("l4_dec_02")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
