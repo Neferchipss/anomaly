@@ -1,1 +1,1 @@
-{"table": "KNOWN_OVER", "scene": "res://levels/level1/level_1.tscn", "counters": {"draw_items": 3185, "csg_nodes": 306, "omni_spot": 61, "tris": 401470}, "note": "#1042: the horizon wreck pushed the assembled level over 400000 on top of the camp dressing; #947 the 29k-tri team wreck keeps it just over"}
+{"table": "KNOWN_OVER", "scene": "res://levels/level1/level_1.tscn", "counters": {"csg_nodes": 157}}
