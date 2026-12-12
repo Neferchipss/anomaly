@@ -8,15 +8,15 @@ const PINNED_SHARDS := {}
 # least-loaded shard, so every shard takes about as long; files missing from the table count as the median.
 const TIMINGS_PATH := "res://tests/shard_timings.json"
 
-# A test whose script error is a real bug in game code outside game/tests/ (its own task, not fixed in the
-# runner's PR): "file.gd::test_method" -> reason. Such a test prints WARN instead of FAIL for its script error (#1667).
-const COMPOSITOR_PREDELETE := "game bug: CompositorComicOutline/CompositorComicGrain._notification(PREDELETE) calls _cleanup_compute() on a null instance when the effect is freed (shaders/comic/compositor_comic_outline.gd:56, compositor_comic_grain.gd:28)"
+# Script errors that are real bugs in game code outside game/tests/ (each needs its own task, not a fix in the
+# runner's PR), keyed by the .gd line that raises them: such an error prints WARN instead of FAIL wherever it shows,
+# in a test method or between files (#1667). A key can also be a test name ("file.gd::test_method"): then every
+# script error in that test warns.
+const COMPOSITOR_PREDELETE := "game bug: CompositorComicOutline/CompositorComicGrain._notification(PREDELETE) calls _cleanup_compute() on a null instance when the effect is freed"
 const KNOWN_SCRIPT_ERRORS := {
-	"test_comic_shader.gd::test_comic_compositor_has_outline_and_grain_effects": COMPOSITOR_PREDELETE,
-	"test_crosshair.gd::test_body_weakpoint_rage_and_kill_markers": COMPOSITOR_PREDELETE,
-	"test_options_quality.gd::test_quality_drives_effects_and_comic_passes": COMPOSITOR_PREDELETE,
-	"test_signs_tableaus.gd::test_proof_scene_loads": COMPOSITOR_PREDELETE,
-	"test_bot_runner.gd::test_ten_second_bot_run_on_test_arena_produces_complete_telemetry": "game bug: SatchelCharge._follow_stuck_body compares stuck_body.get(&\"is_dead\") == true, but ArenaStandinEnemy.is_dead is a method, so get() returns a Callable and the compare errors every frame (player/abilities/satchel_charge.gd:166)",
+	"res://shaders/comic/compositor_comic_outline.gd:56": COMPOSITOR_PREDELETE,
+	"res://shaders/comic/compositor_comic_grain.gd:28": COMPOSITOR_PREDELETE,
+	"res://player/abilities/satchel_charge.gd:166": "game bug: SatchelCharge._follow_stuck_body compares stuck_body.get(&\"is_dead\") == true, but ArenaStandinEnemy.is_dead is a method, so get() returns a Callable and the compare errors every frame",
 }
 
 # /root's children before the first test file runs: the autoloads. Anything else on /root after a file
@@ -184,12 +184,14 @@ func _initialize() -> void:
 			if failed_list is Array:
 				(failed_list as Array).clear()
 
-			_script_errors.take()
+			if _fail_outside_test("before %s::%s" % [rel_path, method_name]):
+				failures += 1
+				total += 1
 
 			await suite.call(method_name)
 
 			var test_name: String = "%s::%s" % [rel_path, method_name]
-			var script_errors: PackedStringArray = _script_errors.take()
+			var script_errors: PackedStringArray = _unknown_errors(_script_errors.take(), test_name)
 			var script_error: String = ""
 			if not script_errors.is_empty():
 				var first: String = "script error: %s" % script_errors[0]
@@ -222,6 +224,9 @@ func _initialize() -> void:
 			Input.action_release(action)
 		_free_root_leaks(rel_path)
 		_reset_shared_state()
+		# let the frame end so nodes this file queue_free()d are deleted before the next file runs: a queued
+		# level out of the tree still hears the next file's Events and errors (#1667)
+		await process_frame
 
 	if _fail_outside_test("after the last test file"):
 		failures += 1
@@ -236,10 +241,33 @@ func _initialize() -> void:
 	quit(1 if (failures > 0 or total == 0) else 0)
 
 
+## Prints one WARN per KNOWN_SCRIPT_ERRORS line that raised errors in `context`, and returns the other errors.
+func _unknown_errors(errors: PackedStringArray, context: String) -> PackedStringArray:
+	var rest: PackedStringArray = PackedStringArray()
+	var known_counts: Dictionary = {}
+	for e: String in errors:
+		var known: String = ""
+		for key: String in KNOWN_SCRIPT_ERRORS:
+			if not key.contains("::") and e.contains("(%s in " % key):
+				known = key
+				break
+		if known.is_empty():
+			rest.append(e)
+		elif not known_counts.has(known):
+			known_counts[known] = [e, 1]
+		else:
+			known_counts[known][1] += 1
+	for key: String in known_counts:
+		var first: String = known_counts[key][0]
+		var count: int = known_counts[key][1]
+		print("WARN %s — known script error (x%d): %s — %s" % [context, count, first, KNOWN_SCRIPT_ERRORS[key]])
+	return rest
+
+
 ## A script error recorded outside any test method (loading a file, `_init`, cleanup between files): prints one
 ## FAIL with the first error and returns true, so the caller counts it as one failed test.
 func _fail_outside_test(where: String) -> bool:
-	var errors: PackedStringArray = _script_errors.take()
+	var errors: PackedStringArray = _unknown_errors(_script_errors.take(), "outside a test, %s" % where)
 	if errors.is_empty():
 		return false
 	var more: String = (" (+%d more)" % (errors.size() - 1)) if errors.size() > 1 else ""
