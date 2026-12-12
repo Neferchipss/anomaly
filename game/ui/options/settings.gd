@@ -21,7 +21,7 @@ const DEFAULTS: Dictionary = {
 	&"mouse_sensitivity": ["controls", null],
 	&"invert_y": ["controls", false],
 	&"stick_look_speed": ["controls", null],
-	&"response_curve": ["controls", "linear"],
+	&"response_curve": ["controls", "exponential"],
 	&"deadzone_inner": ["controls", 0.15],
 	&"deadzone_outer": ["controls", 0.05],
 	&"aim_assist": ["controls", 50],
@@ -31,8 +31,15 @@ const DEFAULTS: Dictionary = {
 	&"damage_number_size": ["gameplay", "m"],
 	&"story_captions": ["gameplay", true],
 	&"speedrun_timer_enabled": ["gameplay", false],
+	&"reduce_flashing": ["gameplay", false],
 	&"impact_feel": ["gameplay", null],
 	&"fov": ["video", null],
+	&"window_mode": ["video", "windowed"],
+	&"render_scale": ["video", 100],
+	&"vsync": ["video", true],
+	&"max_fps": ["video", 0],
+	&"brightness": ["video", 1.0],
+	&"quality": ["video", "high"],
 	&"master_volume": ["audio", 100],
 	&"music_volume": ["audio", 100],
 	&"sfx_volume": ["audio", 100],
@@ -53,6 +60,10 @@ const TUNE_FIELDS: Dictionary = {
 }
 ## Menu units per Tune unit, where they differ (camera shake and hit-stop: 100 % = 1.0).
 const TUNE_SCALES: Dictionary = {&"impact_feel": 100.0}
+## Controls keys that write a Tune field through `_apply_controls`.
+const CONTROL_KEYS: Array[StringName] = [
+	&"invert_y", &"deadzone_inner", &"deadzone_outer", &"aim_assist", &"vibration", &"response_curve",
+]
 const RANGES: Dictionary = {
 	&"mouse_sensitivity": [0.01, 1.0],
 	&"stick_look_speed": [30.0, 720.0],
@@ -61,15 +72,34 @@ const RANGES: Dictionary = {
 	&"aim_assist": [0, 100],
 	&"impact_feel": [0, 100],
 	&"fov": [40.0, 100.0],
+	&"render_scale": [50, 100],
+	&"brightness": [0.8, 1.2],
 	&"master_volume": [0, 100],
 	&"music_volume": [0, 100],
 	&"sfx_volume": [0, 100],
 	&"ui_volume": [0, 100],
 }
+## Damage number size choice -> `Tune.data.damage_numbers_scale`.
+const DAMAGE_NUMBER_SCALES: Dictionary = {"s": 0.75, "m": 1.0, "l": 1.4}
 const CHOICES: Dictionary = {
 	&"response_curve": ["linear", "exponential"],
 	&"damage_number_size": ["s", "m", "l"],
+	&"window_mode": ["windowed", "borderless", "fullscreen"],
+	&"max_fps": [30, 60, 120, 144, 0],
+	&"quality": ["low", "high"],
 }
+## Video rows with no effect in a browser build.
+const WEB_HIDDEN_KEYS: Array[StringName] = [&"window_mode", &"vsync", &"max_fps"]
+## Window mode choice -> `DisplayServer.WindowMode`.
+const WINDOW_MODES: Dictionary = {
+	"windowed": DisplayServer.WINDOW_MODE_WINDOWED,
+	"borderless": DisplayServer.WINDOW_MODE_FULLSCREEN,
+	"fullscreen": DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN,
+}
+const META_SHADOW := &"_quality_shadow"
+const META_BRIGHTNESS := &"_brightness_base"
+const META_LOW_QUALITY := &"_quality_low_base"
+const META_COMIC := &"_quality_comic_base"
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
 	&"look_up", &"look_down", &"look_left", &"look_right",
@@ -83,6 +113,10 @@ static var _shared: Settings
 var path: String
 var _values: Dictionary = {}
 var _tune_defaults: Dictionary = {}
+## Last values handed to the engine (tests read these where headless ignores the call).
+var applied_window_mode: int = -1
+var applied_vsync_mode: int = -1
+var _tree_hooked: bool = false
 
 
 static func shared() -> Settings:
@@ -100,6 +134,25 @@ func _init(file_path: String = PATH) -> void:
 	path = file_path
 	for key: StringName in TUNE_FIELDS:
 		_tune_defaults[key] = Tune.data.get(TUNE_FIELDS[key])
+
+
+## "68° V (103° H)": vertical FOV in degrees plus the horizontal one at `aspect` (width / height).
+## Without an aspect it uses the main viewport, and 16:9 when there is none.
+static func fov_text(vfov_deg: float, aspect: float = 0.0) -> String:
+	if aspect <= 0.0:
+		aspect = 16.0 / 9.0
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree != null and tree.root != null:
+			var size: Vector2 = tree.root.get_visible_rect().size
+			if size.y > 0.0:
+				aspect = size.x / size.y
+	var hfov: float = rad_to_deg(2.0 * atan(tan(deg_to_rad(vfov_deg) * 0.5) * aspect))
+	return "%d° V (%d° H)" % [roundi(vfov_deg), roundi(hfov)]
+
+
+## Rows of the Video tab that exist on this platform.
+static func video_key_visible(key: StringName, web: bool = OS.has_feature("web")) -> bool:
+	return not (web and WEB_HIDDEN_KEYS.has(key))
 
 
 func get_default(key: StringName) -> Variant:
@@ -137,10 +190,16 @@ func reset_section(section: String) -> void:
 		if TUNE_FIELDS.has(key):
 			Tune.data.set(TUNE_FIELDS[key], _tune_defaults[key])
 			_apply_camera(key)
+		_apply_gameplay(key, DEFAULTS[key][1])
+		_apply_video(key, DEFAULTS[key][1])
+		if CONTROL_KEYS.has(key):
+			_apply_controls(key, DEFAULTS[key][1])
 		settings_changed.emit(key)
 	save()
 
 
+## Loads the file, then applies it. A missing, empty or unparseable file leaves every setting at its
+## default. A value of the wrong type or outside its range gets the default for that one setting only.
 func load_and_apply() -> void:
 	# At game start only Master exists; saved volumes need their buses first.
 	AudioBuses.ensure_loaded()
@@ -151,20 +210,18 @@ func load_and_apply() -> void:
 	for key: StringName in DEFAULTS:
 		var section: String = SECTION_PREFIX + DEFAULTS[key][0]
 		if cfg.has_section_key(section, key):
-			_values[key] = _sanitize(key, cfg.get_value(section, key))
+			var raw: Variant = cfg.get_value(section, key)
+			_values[key] = _sanitize(key, raw) if _is_valid(key, raw) else get_default(key)
 			_apply(key)
 	for action: StringName in ACTIONS:
 		for device: StringName in [KBM, PAD]:
 			var entry := "%s/%s" % [action, device]
 			if cfg.has_section_key(SECTION_PREFIX + "bindings", entry):
-				var events: Array[InputEvent] = []
-				for code: String in cfg.get_value(SECTION_PREFIX + "bindings", entry):
-					var ev: InputEvent = decode_event(code)
-					if ev != null:
-						events.append(ev)
-				_set_events(action, device, events)
+				_load_binding(cfg.get_value(SECTION_PREFIX + "bindings", entry), action, device)
 
 
+## Writes `<path>.tmp` first and renames it over the file only when the write worked, so a failed
+## or interrupted save never leaves the real file half-written.
 func save() -> Error:
 	var cfg := ConfigFile.new()
 	var err: Error = cfg.load(path)
@@ -181,7 +238,84 @@ func save() -> Error:
 			var now: PackedStringArray = _encode_all(get_events(action, device))
 			if now != _encode_all(default_events(action, device)):
 				cfg.set_value(SECTION_PREFIX + "bindings", "%s/%s" % [action, device], now)
-	return cfg.save(path)
+	var tmp: String = path + ".tmp"
+	var write_err: Error = cfg.save(tmp)
+	if write_err != OK:
+		_remove_if_exists(tmp)
+		return write_err
+	var swap_err: Error = DirAccess.rename_absolute(tmp, path)
+	if swap_err != OK and FileAccess.file_exists(path):
+		# Some platforms refuse to rename over an existing file: remove the old one and try again.
+		DirAccess.remove_absolute(path)
+		swap_err = DirAccess.rename_absolute(tmp, path)
+	if swap_err != OK:
+		_remove_if_exists(tmp)
+	return swap_err
+
+
+static func _remove_if_exists(file_path: String) -> void:
+	if FileAccess.file_exists(file_path):
+		DirAccess.remove_absolute(file_path)
+
+
+## True when a value read from the file has the right type and sits inside the setting's
+## range (`RANGES`) or choices (`CHOICES`). Anything else is a bool setting with a non-bool value.
+func _is_valid(key: StringName, value: Variant) -> bool:
+	if CHOICES.has(key):
+		return CHOICES[key].has(value)
+	if RANGES.has(key):
+		if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+			return false
+		var number: float = float(value)
+		return number >= RANGES[key][0] and number <= RANGES[key][1]
+	return typeof(value) == TYPE_BOOL
+
+
+## One action's saved codes for one device. Codes that name no real key or button, codes for the
+## other device and repeats are dropped. A non-empty list with nothing usable left gives the default.
+func _load_binding(raw: Variant, action: StringName, device: StringName) -> void:
+	if typeof(raw) != TYPE_PACKED_STRING_ARRAY and typeof(raw) != TYPE_ARRAY:
+		_set_events(action, device, default_events(action, device))
+		return
+	var events: Array[InputEvent] = []
+	var seen := PackedStringArray()
+	var listed: int = 0
+	for code: Variant in raw:
+		listed += 1
+		if typeof(code) != TYPE_STRING:
+			continue
+		var ev: InputEvent = decode_event(code)
+		if ev == null or device_of(ev) != device or not _is_real_event(ev):
+			continue
+		var clean_code: String = encode_event(ev)
+		if seen.has(clean_code):
+			continue
+		seen.append(clean_code)
+		events.append(ev)
+	if events.is_empty() and listed > 0:
+		events = default_events(action, device)
+	_set_events(action, device, events)
+
+
+## True for a key, mouse button, joypad button or stick direction the engine knows.
+static func _is_real_event(ev: InputEvent) -> bool:
+	if ev is InputEventKey:
+		var key_code: int = (ev as InputEventKey).physical_keycode
+		# Unicode characters (below 0x110000) or special keys (1 << 22 up to 1 << 23); anything else names no key.
+		if key_code <= 0 or (key_code >= 0x110000 and (key_code < (1 << 22) or key_code >= (1 << 23))):
+			return false
+		var key_name: String = OS.get_keycode_string(key_code as Key)
+		return key_name != "" and OS.find_keycode_from_string(key_name) == key_code
+	if ev is InputEventMouseButton:
+		var mouse_button: int = (ev as InputEventMouseButton).button_index
+		return mouse_button >= MOUSE_BUTTON_LEFT and mouse_button <= MOUSE_BUTTON_XBUTTON2
+	if ev is InputEventJoypadButton:
+		var pad_button: int = (ev as InputEventJoypadButton).button_index
+		return pad_button >= JOY_BUTTON_A and pad_button < JOY_BUTTON_MAX
+	if ev is InputEventJoypadMotion:
+		var axis: int = (ev as InputEventJoypadMotion).axis
+		return axis >= JOY_AXIS_LEFT_X and axis < JOY_AXIS_MAX
+	return false
 
 
 # --- Bindings ---------------------------------------------------------------
@@ -317,17 +451,49 @@ func _sanitize(key: StringName, value: Variant) -> Variant:
 		return value if CHOICES[key].has(value) else DEFAULTS[key][1]
 	if RANGES.has(key):
 		var clamped: float = clampf(float(value), RANGES[key][0], RANGES[key][1])
-		return roundi(clamped) if key in [&"aim_assist", &"impact_feel"] or VOLUME_BUSES.has(key) else clamped
+		return roundi(clamped) if key in [&"aim_assist", &"impact_feel", &"render_scale"] or VOLUME_BUSES.has(key) else clamped
 	return bool(value)
 
 
 func _apply(key: StringName) -> void:
+	if CONTROL_KEYS.has(key):
+		_apply_controls(key, _values[key])
 	if VOLUME_BUSES.has(key):
 		_apply_volume(key, _values[key])
 	if TUNE_FIELDS.has(key):
 		var scale: float = TUNE_SCALES.get(key, 1.0)
 		Tune.data.set(TUNE_FIELDS[key], _values[key] / scale)
 		_apply_camera(key)
+	_apply_gameplay(key, _values[key])
+	_apply_video(key, _values[key])
+
+
+## Gameplay toggles that the gore and damage number code reads from `Tune.data`.
+func _apply_gameplay(key: StringName, value: Variant) -> void:
+	match key:
+		&"gore":
+			Tune.data.gore_enabled = bool(value)
+		&"damage_numbers":
+			Tune.data.damage_numbers_enabled = bool(value)
+		&"damage_number_size":
+			Tune.data.damage_numbers_scale = DAMAGE_NUMBER_SCALES.get(value, 1.0)
+
+
+func _apply_controls(key: StringName, value: Variant) -> void:
+	var tune := Tune.data
+	match key:
+		&"invert_y":
+			tune.look_invert_y = bool(value)
+		&"deadzone_inner":
+			tune.look_stick_deadzone_inner = float(value)
+		&"deadzone_outer":
+			tune.look_stick_deadzone_outer = float(value)
+		&"aim_assist":
+			tune.aim_assist_strength = float(value) / 100.0
+		&"vibration":
+			tune.vibration_strength = 1.0 if bool(value) else 0.0
+		&"response_curve":
+			tune.look_stick_curve = CHOICES[key].find(value)
 
 
 func _from_tune(key: StringName, value: float) -> Variant:
@@ -351,3 +517,128 @@ func _apply_volume(key: StringName, percent: Variant) -> void:
 	var linear: float = float(percent) / 100.0
 	AudioServer.set_bus_mute(bus, linear <= 0.0)
 	AudioServer.set_bus_volume_db(bus, linear_to_db(linear))
+
+
+# --- Video ------------------------------------------------------------------
+
+func _apply_video(key: StringName, value: Variant) -> void:
+	match key:
+		&"window_mode":
+			applied_window_mode = WINDOW_MODES.get(value, DisplayServer.WINDOW_MODE_WINDOWED)
+			if not OS.has_feature("web"):
+				DisplayServer.window_set_mode(applied_window_mode)
+		&"render_scale":
+			var tree := Engine.get_main_loop() as SceneTree
+			if tree != null and tree.root != null:
+				tree.root.scaling_3d_scale = float(value) / 100.0
+		&"vsync":
+			applied_vsync_mode = DisplayServer.VSYNC_ENABLED if bool(value) else DisplayServer.VSYNC_DISABLED
+			if not OS.has_feature("web"):
+				DisplayServer.window_set_vsync_mode(applied_vsync_mode)
+		&"max_fps":
+			Engine.max_fps = int(value)
+		&"brightness", &"quality":
+			_hook_tree()
+			_apply_scene_video()
+
+
+## Applies brightness and quality to everything in the running scene.
+func _apply_scene_video() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return
+	_apply_scene_node(tree.root)
+
+
+func _apply_scene_node(node: Node) -> void:
+	if node is WorldEnvironment:
+		apply_brightness_to(node as WorldEnvironment)
+		apply_quality_to_compositor((node as WorldEnvironment).compositor)
+	elif node is Light3D:
+		apply_quality_to(node as Light3D)
+	elif node is Camera3D:
+		apply_quality_to_compositor((node as Camera3D).compositor)
+	else:
+		apply_quality_to_vfx(node)
+	for child: Node in node.get_children():
+		_apply_scene_node(child)
+
+
+## Scales the environment's own brightness by the setting; 1.0 gives the scene back untouched.
+func apply_brightness_to(world: WorldEnvironment) -> void:
+	var env: Environment = world.environment
+	if env == null:
+		return
+	if not env.has_meta(META_BRIGHTNESS):
+		env.set_meta(META_BRIGHTNESS, [env.adjustment_enabled, env.adjustment_brightness])
+	var base: Array = env.get_meta(META_BRIGHTNESS)
+	var factor: float = float(get_value(&"brightness"))
+	if is_equal_approx(factor, 1.0):
+		env.adjustment_enabled = base[0]
+		env.adjustment_brightness = base[1]
+	else:
+		env.adjustment_enabled = true
+		env.adjustment_brightness = base[1] * factor
+
+
+## Low quality turns the light's shadows off; high gives back what the scene had.
+func apply_quality_to(light: Light3D) -> void:
+	if not light.has_meta(META_SHADOW):
+		light.set_meta(META_SHADOW, light.shadow_enabled)
+	light.shadow_enabled = bool(light.get_meta(META_SHADOW)) and get_value(&"quality") != "low"
+
+
+## Low quality cheapens an explosion, gore or gunfire effect; high gives back what it had.
+func apply_quality_to_vfx(node: Node) -> void:
+	if not (node is ExplosionVfx or node is GoreVfx or node is GunfireVfx):
+		return
+	if not node.has_meta(META_LOW_QUALITY):
+		node.set_meta(META_LOW_QUALITY, node.get(&"low_quality"))
+	node.set(&"low_quality", bool(node.get_meta(META_LOW_QUALITY)) or get_value(&"quality") == "low")
+
+
+## Low quality switches the comic grain pass off and the outline to its cheap preset (the outline
+## stays on, so the comic look reads); high gives the compositor back as the scene had it.
+func apply_quality_to_compositor(compositor: Compositor) -> void:
+	if compositor == null:
+		return
+	var low: bool = get_value(&"quality") == "low"
+	for effect: CompositorEffect in compositor.compositor_effects:
+		if effect == null:
+			continue
+		if effect is CompositorComicGrain:
+			var grain := effect as CompositorComicGrain
+			if not grain.has_meta(META_COMIC):
+				grain.set_meta(META_COMIC, grain.grain_enabled)
+			grain.grain_enabled = bool(grain.get_meta(META_COMIC)) and not low
+		elif effect is CompositorComicOutline:
+			var outline := effect as CompositorComicOutline
+			if not outline.has_meta(META_COMIC):
+				outline.set_meta(META_COMIC, outline.quality_preset)
+			outline.quality_preset = CompositorComicOutline.QualityPreset.LOW_ROBERTS_CROSS if low \
+					else int(outline.get_meta(META_COMIC))
+
+
+func _hook_tree() -> void:
+	if _tree_hooked:
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	_tree_hooked = true
+	tree.node_added.connect(_on_node_added)
+
+
+func _on_node_added(node: Node) -> void:
+	if node is WorldEnvironment:
+		# The environment resource may be assigned after the node enters the tree.
+		(func() -> void:
+			if is_instance_valid(node):
+				apply_brightness_to(node as WorldEnvironment)
+				apply_quality_to_compositor((node as WorldEnvironment).compositor)).call_deferred()
+	elif node is Light3D:
+		apply_quality_to(node as Light3D)
+	elif node is Camera3D:
+		apply_quality_to_compositor((node as Camera3D).compositor)
+	else:
+		apply_quality_to_vfx(node)

@@ -1,9 +1,11 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://ui/menu/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/menu/wasteland_backdrop.tscn" id="2"]
 [ext_resource type="Script" path="res://ui/menu/comic_page_overlay.gd" id="3"]
 [ext_resource type="Script" path="res://ui/menu/comic_button.gd" id="4"]
+[ext_resource type="PackedScene" path="res://ui/skills/upgrades_screen.tscn" id="5_upgrades"]
+[ext_resource type="PackedScene" path="res://ui/options/options_menu.tscn" id="5_options"]
 
 [sub_resource type="StyleBoxFlat" id="masthead_card"]
 content_margin_left = 24.0
@@ -79,19 +81,6 @@ shadow_color = Color(0.0784, 0.0627, 0.0706, 1)
 shadow_size = 4
 shadow_offset = Vector2(4, 4)
 
-[sub_resource type="StyleBoxFlat" id="option_row_box"]
-content_margin_left = 18.0
-content_margin_top = 12.0
-content_margin_right = 18.0
-content_margin_bottom = 12.0
-bg_color = Color(0.1922, 0.1686, 0.1765, 0.92)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.0784, 0.0627, 0.0706, 1)
-skew = Vector2(0.08, 0)
-
 [sub_resource type="LabelSettings" id="masthead_title"]
 font_size = 74
 font_color = Color(0.9569, 0.9255, 0.8745, 1)
@@ -125,18 +114,6 @@ font_color = Color(0.8235, 0.7333, 0.5529, 1)
 outline_size = 4
 outline_color = Color(0.0784, 0.0627, 0.0706, 1)
 
-[sub_resource type="LabelSettings" id="option_name"]
-font_size = 19
-font_color = Color(0.9569, 0.9255, 0.8745, 1)
-outline_size = 5
-outline_color = Color(0.0784, 0.0627, 0.0706, 1)
-
-[sub_resource type="LabelSettings" id="option_val"]
-font_size = 19
-font_color = Color(0.8510, 0.4039, 0.2627, 1)
-outline_size = 5
-outline_color = Color(0.0784, 0.0627, 0.0706, 1)
-
 [sub_resource type="LabelSettings" id="issue_stamp"]
 font_size = 14
 font_color = Color(0.9569, 0.9255, 0.8745, 1)
@@ -148,6 +125,12 @@ font_size = 14
 font_color = Color(0.8235, 0.7333, 0.5529, 1)
 outline_size = 4
 outline_color = Color(0.0784, 0.0627, 0.0706, 1)
+
+[sub_resource type="LabelSettings" id="version_tag"]
+font_size = 14
+font_color = Color(0.9569, 0.9255, 0.8745, 0.6)
+outline_size = 4
+outline_color = Color(0.0784, 0.0627, 0.0706, 0.6)
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -211,7 +194,7 @@ offset_left = 44.0
 offset_top = 42.0
 offset_right = 458.0
 offset_bottom = 656.0
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="MastheadPanel" type="PanelContainer" parent="MenuRoot/LeftColumn"]
 layout_mode = 2
@@ -247,33 +230,44 @@ text = "Remnants 0/25 · Contraband 0/7"
 label_settings = SubResource("masthead_sub")
 
 [node name="NavSpacer" type="Control" parent="MenuRoot/LeftColumn"]
-custom_minimum_size = Vector2(0, 26)
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="PrimaryButtons" type="VBoxContainer" parent="MenuRoot/LeftColumn"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 
-[node name="PlayRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+[node name="PlayRow" type="VBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 layout_mode = 2
 theme_override_constants/separation = 18
 
 [node name="PlayButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(146, 62)
+custom_minimum_size = Vector2(348, 58)
 layout_mode = 2
-text = "PLAY"
+size_flags_horizontal = 0
+text = "NEW GAME"
 script = ExtResource("4")
 font_size_px = 30
 
 [node name="LevelSelectButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(232, 62)
+custom_minimum_size = Vector2(348, 56)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "LEVEL SELECT"
 script = ExtResource("4")
-font_size_px = 24
+font_size_px = 25
+
+[node name="UpgradesButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(348, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "UPGRADES"
+script = ExtResource("4")
+font_size_px = 25
 
 [node name="DemosButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 unique_name_in_owner = true
@@ -293,12 +287,24 @@ text = "OPTIONS"
 script = ExtResource("4")
 font_size_px = 25
 
-[node name="QuitButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(324, 54)
+[node name="QuitRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 layout_mode = 2
-size_flags_horizontal = 0
+theme_override_constants/separation = 18
+
+[node name="QuitButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/QuitRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 54)
+layout_mode = 2
 text = "QUIT"
+script = ExtResource("4")
+secondary_style = true
+font_size_px = 24
+
+[node name="CreditsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/QuitRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 54)
+layout_mode = 2
+text = "CREDITS"
 script = ExtResource("4")
 secondary_style = true
 font_size_px = 24
@@ -389,173 +395,6 @@ script = ExtResource("4")
 secondary_style = true
 font_size_px = 21
 
-[node name="OptionsPanel" type="PanelContainer" parent="MenuRoot"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -708.0
-offset_top = -268.0
-offset_right = -44.0
-offset_bottom = 262.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_styles/panel = SubResource("subpanel_box")
-
-[node name="OptionsBody" type="VBoxContainer" parent="MenuRoot/OptionsPanel"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="OptionsHeader" type="PanelContainer" parent="MenuRoot/OptionsPanel/OptionsBody"]
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("subpanel_header")
-
-[node name="OptionsTitleLabel" type="Label" parent="MenuRoot/OptionsPanel/OptionsBody/OptionsHeader"]
-layout_mode = 2
-text = "OPTIONS // CONTROLS & CAMERA"
-label_settings = SubResource("subpanel_title")
-
-[node name="OptionsHintLabel" type="Label" parent="MenuRoot/OptionsPanel/OptionsBody"]
-layout_mode = 2
-text = "CHANGES SYNC LIVE TO TUNE.DATA BEFORE LAUNCHING."
-label_settings = SubResource("subpanel_hint")
-
-[node name="SensRow" type="PanelContainer" parent="MenuRoot/OptionsPanel/OptionsBody"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_styles/panel = SubResource("option_row_box")
-
-[node name="SensBox" type="VBoxContainer" parent="MenuRoot/OptionsPanel/OptionsBody/SensRow"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="SensHeader" type="HBoxContainer" parent="MenuRoot/OptionsPanel/OptionsBody/SensRow/SensBox"]
-layout_mode = 2
-
-[node name="SensNameLabel" type="Label" parent="MenuRoot/OptionsPanel/OptionsBody/SensRow/SensBox/SensHeader"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "MOUSE SENSITIVITY"
-label_settings = SubResource("option_name")
-
-[node name="SensValueLabel" type="Label" parent="MenuRoot/OptionsPanel/OptionsBody/SensRow/SensBox/SensHeader"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "0.12 °/px"
-horizontal_alignment = 2
-label_settings = SubResource("option_val")
-
-[node name="SensSlider" type="HSlider" parent="MenuRoot/OptionsPanel/OptionsBody/SensRow/SensBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 2
-min_value = 0.02
-max_value = 0.5
-step = 0.01
-value = 0.12
-
-[node name="FovRow" type="PanelContainer" parent="MenuRoot/OptionsPanel/OptionsBody"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_styles/panel = SubResource("option_row_box")
-
-[node name="FovBox" type="VBoxContainer" parent="MenuRoot/OptionsPanel/OptionsBody/FovRow"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="FovHeader" type="HBoxContainer" parent="MenuRoot/OptionsPanel/OptionsBody/FovRow/FovBox"]
-layout_mode = 2
-
-[node name="FovNameLabel" type="Label" parent="MenuRoot/OptionsPanel/OptionsBody/FovRow/FovBox/FovHeader"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "VERTICAL FOV"
-label_settings = SubResource("option_name")
-
-[node name="FovValueLabel" type="Label" parent="MenuRoot/OptionsPanel/OptionsBody/FovRow/FovBox/FovHeader"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "68° V  (100° H)"
-horizontal_alignment = 2
-label_settings = SubResource("option_val")
-
-[node name="FovSlider" type="HSlider" parent="MenuRoot/OptionsPanel/OptionsBody/FovRow/FovBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 2
-min_value = 50.0
-max_value = 95.0
-step = 1.0
-value = 68.0
-
-[node name="StickRow" type="PanelContainer" parent="MenuRoot/OptionsPanel/OptionsBody"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_styles/panel = SubResource("option_row_box")
-
-[node name="StickBox" type="VBoxContainer" parent="MenuRoot/OptionsPanel/OptionsBody/StickRow"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="StickHeader" type="HBoxContainer" parent="MenuRoot/OptionsPanel/OptionsBody/StickRow/StickBox"]
-layout_mode = 2
-
-[node name="StickNameLabel" type="Label" parent="MenuRoot/OptionsPanel/OptionsBody/StickRow/StickBox/StickHeader"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "GAMEPAD LOOK SPEED"
-label_settings = SubResource("option_name")
-
-[node name="StickValueLabel" type="Label" parent="MenuRoot/OptionsPanel/OptionsBody/StickRow/StickBox/StickHeader"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "180 °/s"
-horizontal_alignment = 2
-label_settings = SubResource("option_val")
-
-[node name="StickSlider" type="HSlider" parent="MenuRoot/OptionsPanel/OptionsBody/StickRow/StickBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 2
-min_value = 60.0
-max_value = 360.0
-step = 5.0
-value = 180.0
-
-[node name="OptionsSpacer" type="Control" parent="MenuRoot/OptionsPanel/OptionsBody"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="OptionsFooter" type="HBoxContainer" parent="MenuRoot/OptionsPanel/OptionsBody"]
-layout_mode = 2
-theme_override_constants/separation = 16
-alignment = 2
-
-[node name="ResetOptionsButton" type="Button" parent="MenuRoot/OptionsPanel/OptionsBody/OptionsFooter"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(228, 48)
-layout_mode = 2
-text = "RESET DEFAULTS"
-script = ExtResource("4")
-secondary_style = true
-font_size_px = 20
-
-[node name="OptionsBackButton" type="Button" parent="MenuRoot/OptionsPanel/OptionsBody/OptionsFooter"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 48)
-layout_mode = 2
-text = "BACK"
-script = ExtResource("4")
-secondary_style = true
-font_size_px = 21
-
 [node name="LevelsPanel" type="PanelContainer" parent="MenuRoot"]
 unique_name_in_owner = true
 visible = false
@@ -627,9 +466,10 @@ grow_vertical = 0
 mouse_filter = 2
 
 [node name="ControlsHintLabel" type="Label" parent="MenuRoot/FooterBar"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "[W/S · ↑↓ · D-PAD] NAVIGATE     [ENTER · SPACE · A] SELECT     [ESC · B] BACK"
+text = "NAVIGATE / SELECT / BACK"
 label_settings = SubResource("footer_text")
 
 [node name="BuildTagLabel" type="Label" parent="MenuRoot/FooterBar"]
@@ -637,3 +477,29 @@ layout_mode = 2
 text = "ANOMALY  //  FRONT-END"
 horizontal_alignment = 2
 label_settings = SubResource("footer_text")
+
+[node name="VersionLabel" type="Label" parent="MenuRoot"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -216.0
+offset_top = -78.0
+offset_right = -16.0
+offset_bottom = -56.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+text = "v?"
+horizontal_alignment = 2
+vertical_alignment = 2
+label_settings = SubResource("version_tag")
+
+[node name="UpgradesScreen" parent="." instance=ExtResource("5_upgrades")]
+unique_name_in_owner = true
+
+[node name="OptionsMenu" parent="." instance=ExtResource("5_options")]
+unique_name_in_owner = true

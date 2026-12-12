@@ -17,11 +17,28 @@ signal player_respawned()
 ## `mode` uses StringName values: `&"pistol"`, `&"rifle"`, `&"volley"`.
 @warning_ignore("unused_signal")
 signal weapon_fired(mode: StringName, origin: Vector3, direction: Vector3)
+## A Rage shot left the gun (#740), sent next to `weapon_fired`. `mode` is the index of the mode in the gun's `modes`.
+@warning_ignore("unused_signal")
+signal rage_shot_fired(mode: int)
+## The loaded Rage shot was used (sent with `rage_shot_fired`).
+@warning_ignore("unused_signal")
+signal rage_shot_spent()
+## This activation's Rage Burst was used.
+@warning_ignore("unused_signal")
+signal rage_burst_spent()
 @warning_ignore("unused_signal")
 signal weapon_mode_changed(mode: StringName)
 ## `reserve` of `-1` means infinite reserve ammo.
 @warning_ignore("unused_signal")
 signal ammo_changed(mode: StringName, in_mag: int, reserve: int)
+## A reload began; it ends with `reload_finished` after `seconds`, or `reload_cancelled` (mode switch, volley shot).
+## `mode` is a StringName like the other weapon signals.
+@warning_ignore("unused_signal")
+signal reload_started(mode: StringName, seconds: float)
+@warning_ignore("unused_signal")
+signal reload_finished(mode: StringName)
+@warning_ignore("unused_signal")
+signal reload_cancelled(mode: StringName)
 
 ## Emitted once per pellet; damage numbers merge per target.
 @warning_ignore("unused_signal")
@@ -51,6 +68,12 @@ signal level_completed(level_id: StringName, time_sec: float)
 signal rage_changed(value: float)
 @warning_ignore("unused_signal")
 signal rage_activated()
+## Once per activation, `Tune.data.rage_end_warning_s` before Rage runs out (#1172).
+@warning_ignore("unused_signal")
+signal rage_ending()
+## Same moment as `rage_ending`, for the HUD flash and the tick cue (#741).
+@warning_ignore("unused_signal")
+signal rage_ending_soon()
 @warning_ignore("unused_signal")
 signal rage_ended()
 @warning_ignore("unused_signal")

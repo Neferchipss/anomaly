@@ -5,11 +5,35 @@ const TESTS_ROOT := "res://tests"
 # Filled from the timing table printed at the end of a run; empty = balance by index only.
 const PINNED_SHARDS := {}
 
+# /root's children before the first test file runs: the autoloads. Anything else on /root after a file
+# finishes was left there by that file and is freed before the next one (#1424).
+var _root_baseline: Array[Node] = []
+
 
 func _initialize() -> void:
 	var test_files: Array[String] = []
 	_collect_test_files(TESTS_ROOT, test_files)
 	test_files.sort()
+
+	# TEST_ONLY: comma-separated test file names or globs (e.g. "test_boot.gd,test_enemy_*.gd" or
+	# "enemies/test_*.gd"), matched against the file name and the path under res://tests. For targeted local
+	# runs (`node scripts/agent-tools.mjs test --changed|--only`); CI leaves it empty and runs everything.
+	var only_raw: String = OS.get_environment("TEST_ONLY").strip_edges()
+	if not only_raw.is_empty():
+		var patterns: PackedStringArray = PackedStringArray()
+		for p: String in only_raw.split(",", false):
+			var pat: String = p.strip_edges().trim_prefix(TESTS_ROOT + "/").trim_prefix("game/tests/")
+			if not pat.is_empty():
+				patterns.append(pat if (pat.ends_with(".gd") or pat.contains("*")) else pat + ".gd")
+		var picked: Array[String] = []
+		for path: String in test_files:
+			var rel: String = path.trim_prefix(TESTS_ROOT + "/")
+			for pat: String in patterns:
+				if rel.matchn(pat) or rel.get_file().matchn(pat):
+					picked.append(path)
+					break
+		print("TEST_ONLY: %d of %d test files (%s)" % [picked.size(), test_files.size(), ", ".join(patterns)])
+		test_files = picked
 
 	var shards: int = maxi(1, int(OS.get_environment("TEST_SHARDS")))
 	var shard: int = int(OS.get_environment("TEST_SHARD"))
@@ -26,6 +50,7 @@ func _initialize() -> void:
 	var failures: int = 0
 	var total: int = 0
 	var timings: Array = []
+	_root_baseline.assign(root.get_children())
 
 	for path: String in test_files:
 		var file_start: int = Time.get_ticks_msec()
@@ -81,6 +106,11 @@ func _initialize() -> void:
 		if not (suite is RefCounted):
 			suite.free()
 		timings.append([Time.get_ticks_msec() - file_start, rel_path])
+		# isolation: no test file may leave an input action held for the next one (#809)
+		for action: StringName in InputMap.get_actions():
+			Input.action_release(action)
+		_free_root_leaks(rel_path)
+		_reset_shared_state()
 
 	timings.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	print("--- test file wall time, slowest first ---")
@@ -104,3 +134,40 @@ func _collect_test_files(dir_path: String, results: Array[String]) -> void:
 
 	for sub_dir: String in dir.get_directories():
 		_collect_test_files(dir_path.path_join(sub_dir), results)
+
+
+## Between test files: a node a test file added under /root and never freed must not reach the next file.
+## A leaked StaticBody3D, for example, blocks every later file's physics queries. Each leak is printed so the
+## file that left it is named in the CI log, then freed.
+func _free_root_leaks(rel_path: String) -> void:
+	for child: Node in root.get_children():
+		if child in _root_baseline or child == current_scene:
+			continue
+		if not child.is_queued_for_deletion():
+			print("LEAK %s: %s" % [rel_path, child.get_path()])
+		root.remove_child(child)
+		child.free()
+
+
+## Between test files: autoload state a test changed must not reach the next file (#816).
+## Tune.data is the cached tuning.tres, so a test that sets a field changes it for everyone after it.
+func _reset_shared_state() -> void:
+	var tune: Node = root.get_node_or_null(^"Tune")
+	if tune != null:
+		tune.set("data", ResourceLoader.load("res://core/tuning.tres", "", ResourceLoader.CACHE_MODE_IGNORE))
+	var skills: Node = root.get_node_or_null(^"Skills")
+	if skills != null:
+		(skills.get("_owned") as Dictionary).clear()
+		(skills.get("_paid") as Dictionary).clear()
+		(skills.get("_arena_picks") as Array).clear()
+		skills.set("_arena_picks_valid", false)
+		skills.set("_open", true)
+		skills.set("_level_reached", 1)
+	# An attack-token pool belongs to one arena. One left in the tree (AttackTokenPool.get_for_tree()
+	# puts it on /root when there is no current scene) would be found first by every later file's enemies.
+	for pool: Node in get_nodes_in_group(&"enemy_attack_token_pool"):
+		if pool.get_parent() != null:
+			pool.get_parent().remove_child(pool)
+		pool.free()
+	Engine.time_scale = 1.0
+	paused = false

@@ -27,6 +27,8 @@ enum State {
 
 signal tell_started(duration_s: float)
 signal leap_started(landing_point: Vector3)
+## The thwip and parry chime cue, `chime_lead_s` before the predicted contact; the parry window is armed too.
+signal parry_chime(contact_in_s: float)
 signal leap_struck(hit_target: bool)
 signal landed()
 signal parried(parrier: Node, stagger_s: float)
@@ -51,6 +53,13 @@ var _orbit_sign: float = 1.0
 var _orbit_radius: float = 10.0
 var _leap_velocity: Vector3 = Vector3.ZERO
 var _leap_has_hit: bool = false
+var _leap_flat_dir: Vector3 = Vector3.FORWARD
+var _leap_flight_s: float = 0.75
+var _predicted_contact_s: float = 0.0
+var _chime_at_s: float = 0.0
+var _chime_sent: bool = true
+## Largest sideways speed the air homing has added so far this leap (m/s); tests read it.
+var _max_homing_mps: float = 0.0
 var _burst_source: Node
 var _target: Node3D
 
@@ -64,6 +73,7 @@ func _ready() -> void:
 	max_health = tune.pouncer_health
 	super._ready()
 	add_to_group(GROUP_JACKAL_POUNCER)
+	EnemyBase.invalidate_group_cache()
 	body_meshes = _visual.get_body_meshes()
 	# Spread direction and radius across a pack so they don't circle in a clump.
 	var index: int = get_tree().get_nodes_in_group(GROUP_JACKAL_POUNCER).size() - 1
@@ -197,9 +207,12 @@ func _integrate_motion(delta: float) -> void:
 	# Leap: our own ballistic arc, half the gravity either side of the move so it lands on the mark.
 	var half_fall: float = Tune.data.pouncer_leap_gravity_mps2 * delta * 0.5
 	_leap_velocity.y -= half_fall
+	_steer_in_air()
 	velocity = _leap_velocity
 	move_and_slide()
 	_leap_velocity.y -= half_fall
+	if not _chime_sent and _state_time >= _chime_at_s:
+		_send_chime()
 	_try_leap_hit()
 	var touched_down: bool = _state_time >= LAND_CHECK_DELAY_S and is_on_floor()
 	if touched_down or _state_time >= Tune.data.pouncer_leap_s * 2.0:
@@ -248,7 +261,19 @@ func _tick_orbit(delta: float) -> Vector3:
 
 	if is_on_wall():
 		_orbit_sign = -_orbit_sign
-	var desired: Vector3 = radial.rotated(Vector3.UP, PI * 0.5 * _orbit_sign) * tune.pouncer_orbit_speed
+	var desired: Vector3
+	var pool: AttackTokenPool = get_attack_token_pool()
+	if pool != null and dist > tune.pouncer_orbit_max_m + 1.0:
+		# Still closing in (#699): head for this Pouncer's flank slot at its own orbit radius.
+		var point: Vector3 = pool.get_approach_point(self, _target, AttackTokenPool.SlotRole.FLANK, _orbit_radius)
+		var to_point: Vector3 = point - global_position
+		to_point.y = 0.0
+		desired = to_point.normalized() * tune.pouncer_run_speed if to_point.length_squared() > 0.01 else Vector3.ZERO
+		desired += _separation() * tune.pouncer_orbit_speed
+		desired = _follow_navmesh(desired.limit_length(tune.pouncer_run_speed))
+		var approach_flat := Vector3(velocity.x, 0.0, velocity.z)
+		return approach_flat.move_toward(desired, tune.pouncer_accel_mps2 * delta)
+	desired = radial.rotated(Vector3.UP, PI * 0.5 * _orbit_sign) * tune.pouncer_orbit_speed
 	desired += radial * clampf((_orbit_radius - dist) * RADIAL_GAIN, -tune.pouncer_run_speed, tune.pouncer_run_speed)
 	desired += _separation() * tune.pouncer_orbit_speed
 	desired = desired.limit_length(tune.pouncer_run_speed)
@@ -260,7 +285,7 @@ func _tick_orbit(delta: float) -> Vector3:
 func _separation() -> Vector3:
 	var radius: float = Tune.data.pouncer_separation_radius_m
 	var push := Vector3.ZERO
-	for node: Node in get_tree().get_nodes_in_group(GROUP_JACKAL_POUNCER):
+	for node: Node in EnemyBase.get_group_cached(get_tree(), GROUP_JACKAL_POUNCER):
 		var mate := node as JackalPouncer
 		if mate == null or mate == self or mate.is_dead:
 			continue
@@ -275,7 +300,7 @@ func _separation() -> Vector3:
 ## Bends the wanted velocity around level geometry; unbaked arenas steer directly.
 func _follow_navmesh(desired: Vector3) -> Vector3:
 	var nav_map: RID = _nav_agent.get_navigation_map()
-	if not nav_map.is_valid() or NavigationServer3D.map_get_regions(nav_map).is_empty():
+	if not EnemyBase.nav_map_has_regions(nav_map):
 		return desired
 	_nav_agent.target_position = global_position + desired * 0.5
 	if _nav_agent.is_navigation_finished():
@@ -289,10 +314,22 @@ func _start_leap() -> void:
 	var tune := Tune.data
 	var flight: float = maxf(0.05, tune.pouncer_leap_s)
 	var landing: Vector3 = _target.global_position
+	# Lead a moving player: aim part of the way along where they are headed during the flight.
+	var run: Vector3 = _target_flat_velocity()
+	landing += run * (tune.pouncer_lead_factor * flight)
 	_leap_velocity = (landing - global_position) / flight
 	_leap_velocity.y += 0.5 * tune.pouncer_leap_gravity_mps2 * flight
 	knockback_velocity = Vector3.ZERO
 	_leap_has_hit = false
+	_leap_flight_s = flight
+	var flat := Vector3(_leap_velocity.x, 0.0, _leap_velocity.z)
+	_leap_flat_dir = flat.normalized() if flat.length_squared() > 0.0001 else -global_basis.z
+	_max_homing_mps = 0.0
+	# Contact comes when the flat distance, less the hit reach, is flown at the leap's flat speed.
+	var flat_gap: float = Vector2(landing.x - global_position.x, landing.z - global_position.z).length()
+	_predicted_contact_s = clampf((flat_gap - tune.pouncer_hit_reach_m) / maxf(0.1, flat.length()), 0.0, flight)
+	_chime_at_s = maxf(0.0, _predicted_contact_s - tune.pouncer_chime_lead_s)
+	_chime_sent = false
 	parryable = true
 	if leap_attack != null:
 		leap_attack.damage = tune.pouncer_leap_damage
@@ -301,6 +338,54 @@ func _start_leap() -> void:
 	_visual.set_crouch(false)
 	_visual.set_leaping(true)
 	leap_started.emit(landing)
+
+
+## Flat velocity of the target, 0 for anything that isn't moving by itself.
+func _target_flat_velocity() -> Vector3:
+	if not is_instance_valid(_target):
+		return Vector3.ZERO
+	var v: Variant = _target.get(&"velocity")
+	if v is Vector3:
+		return Vector3((v as Vector3).x, 0.0, (v as Vector3).z)
+	return Vector3.ZERO
+
+
+## Early in the flight the leap bends sideways toward where the target is heading, at most
+## `pouncer_homing_mps` (it never speeds up or slows down along the line of the leap).
+func _steer_in_air() -> void:
+	var tune := Tune.data
+	var remaining: float = _leap_flight_s - _state_time
+	if tune.pouncer_homing_mps <= 0.0 or _state_time > _leap_flight_s * tune.pouncer_homing_frac or remaining < 0.1:
+		return
+	if not is_instance_valid(_target):
+		return
+	var aim: Vector3 = _target.global_position + _target_flat_velocity() * (tune.pouncer_lead_factor * remaining)
+	var needed: Vector3 = (aim - global_position) / remaining
+	var side: Vector3 = _leap_flat_dir.cross(Vector3.UP)
+	var base_side: float = _leap_velocity.dot(side)
+	# The sideways part of `_leap_velocity` (relative to the take-off heading) is capped at the homing speed.
+	var want: float = clampf(needed.dot(side), -tune.pouncer_homing_mps, tune.pouncer_homing_mps)
+	_leap_velocity += side * (want - base_side)
+	_max_homing_mps = maxf(_max_homing_mps, absf(_leap_velocity.dot(side)))
+
+
+func _send_chime() -> void:
+	_chime_sent = true
+	if leap_attack != null:
+		leap_attack.arm()
+	parryable = true
+	_whistle.play_chime()
+	parry_chime.emit(_predicted_contact_s - _state_time)
+
+
+## Seconds into the flight at which contact is predicted (0 outside a leap).
+func get_predicted_contact_s() -> float:
+	return _predicted_contact_s if _state == State.LEAP else 0.0
+
+
+## Largest sideways homing speed used in the current/last leap (m/s).
+func get_max_homing_mps() -> float:
+	return _max_homing_mps
 
 
 func _try_leap_hit() -> void:
@@ -353,6 +438,7 @@ func _explode() -> void:
 
 	var burst: BurstScript = BurstScript.new()
 	burst.radius_m = tune.pouncer_explosion_radius_m
+	burst.bottle_flight_s = 0.4
 	get_parent().add_child(burst)
 	burst.global_position = origin
 
@@ -411,11 +497,7 @@ func _face(point: Vector3, delta: float) -> void:
 
 
 func _find_player() -> Node3D:
-	var by_group := get_tree().get_first_node_in_group(&"player") as Node3D
-	if by_group != null:
-		return by_group
-	var scene: Node = get_tree().current_scene
-	return scene.find_child("Player", true, false) as Node3D if scene != null else null
+	return EnemyBase.find_player_cached(get_tree())
 
 
 func _on_stagger_ended() -> void:

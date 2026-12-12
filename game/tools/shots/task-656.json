@@ -1,0 +1,12 @@
+{
+  "scene": "res://ui/ledger/proof/ledger_page_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-656-ledger-1280", "settle_frames": 30 },
+    { "name": "task-656-ledger-2560", "settle_frames": 40 }
+  ]
+}

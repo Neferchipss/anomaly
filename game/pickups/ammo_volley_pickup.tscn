@@ -1,6 +1,8 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://pickups/ammo_pickup.gd" id="1_pickup"]
+[ext_resource type="PackedScene" path="res://art/pickups/ammo_volley.glb" id="2_model"]
+[ext_resource type="Texture2D" path="res://art/pickups/pickup_palette.png" id="3_palette"]
 
 [sub_resource type="StandardMaterial3D" id="ink_outline"]
 cull_mode = 1
@@ -9,43 +11,16 @@ albedo_color = Color(0.078, 0.063, 0.071, 1)
 grow = true
 grow_amount = 0.024
 
-[sub_resource type="StandardMaterial3D" id="ink_outline_thin"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.078, 0.063, 0.071, 1)
-grow = true
-grow_amount = 0.018
-
-[sub_resource type="StandardMaterial3D" id="shell_red_mat"]
+[sub_resource type="StandardMaterial3D" id="pickup_mat"]
 next_pass = SubResource("ink_outline")
 diffuse_mode = 3
 specular_mode = 1
-albedo_color = Color(0.92, 0.2, 0.14, 1)
-roughness = 0.86
+albedo_texture = ExtResource("3_palette")
+roughness = 0.88
+texture_filter = 0
 emission_enabled = true
-emission = Color(0.92, 0.2, 0.14, 1)
 emission_energy_multiplier = 0.28
-
-[sub_resource type="StandardMaterial3D" id="brass_mat"]
-next_pass = SubResource("ink_outline_thin")
-diffuse_mode = 3
-specular_mode = 1
-albedo_color = Color(0.92, 0.72, 0.2, 1)
-roughness = 0.78
-emission_enabled = true
-emission = Color(0.92, 0.72, 0.2, 1)
-emission_energy_multiplier = 0.18
-
-[sub_resource type="StandardMaterial3D" id="collar_mat"]
-next_pass = SubResource("ink_outline_thin")
-diffuse_mode = 3
-specular_mode = 1
-albedo_color = Color(0.14, 0.12, 0.15, 1)
-roughness = 0.92
-
-[sub_resource type="StandardMaterial3D" id="band_mat"]
-shading_mode = 0
-albedo_color = Color(0.96, 0.91, 0.84, 1)
+emission_texture = ExtResource("3_palette")
 
 [sub_resource type="StandardMaterial3D" id="ring_outer_mat"]
 shading_mode = 0
@@ -54,35 +29,6 @@ albedo_color = Color(0.078, 0.063, 0.071, 1)
 [sub_resource type="StandardMaterial3D" id="ring_inner_mat"]
 shading_mode = 0
 albedo_color = Color(0.94, 0.22, 0.16, 1)
-
-[sub_resource type="CylinderMesh" id="hull_mesh"]
-material = SubResource("shell_red_mat")
-top_radius = 0.125
-bottom_radius = 0.125
-height = 0.56
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="brass_mesh"]
-material = SubResource("brass_mat")
-top_radius = 0.132
-bottom_radius = 0.132
-height = 0.2
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="cap_mesh"]
-material = SubResource("collar_mat")
-top_radius = 0.08
-bottom_radius = 0.08
-height = 0.04
-radial_segments = 12
-
-[sub_resource type="BoxMesh" id="collar_mesh"]
-material = SubResource("collar_mat")
-size = Vector3(0.56, 0.14, 0.56)
-
-[sub_resource type="BoxMesh" id="band_mesh"]
-material = SubResource("band_mat")
-size = Vector3(0.58, 0.04, 0.58)
 
 [sub_resource type="CylinderMesh" id="ring_outer"]
 material = SubResource("ring_outer_mat")
@@ -125,68 +71,8 @@ mesh = SubResource("ring_inner")
 [node name="Visual" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
 
-[node name="ShellFL" type="Node3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.145, 0, 0.145)
+[node name="Model" parent="Visual" instance=ExtResource("2_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
 
-[node name="Hull" type="MeshInstance3D" parent="Visual/ShellFL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-mesh = SubResource("hull_mesh")
-
-[node name="Brass" type="MeshInstance3D" parent="Visual/ShellFL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
-mesh = SubResource("brass_mesh")
-
-[node name="Cap" type="MeshInstance3D" parent="Visual/ShellFL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
-mesh = SubResource("cap_mesh")
-
-[node name="ShellFR" type="Node3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.145, 0, 0.145)
-
-[node name="Hull" type="MeshInstance3D" parent="Visual/ShellFR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-mesh = SubResource("hull_mesh")
-
-[node name="Brass" type="MeshInstance3D" parent="Visual/ShellFR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
-mesh = SubResource("brass_mesh")
-
-[node name="Cap" type="MeshInstance3D" parent="Visual/ShellFR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
-mesh = SubResource("cap_mesh")
-
-[node name="ShellBL" type="Node3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.145, 0, -0.145)
-
-[node name="Hull" type="MeshInstance3D" parent="Visual/ShellBL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-mesh = SubResource("hull_mesh")
-
-[node name="Brass" type="MeshInstance3D" parent="Visual/ShellBL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
-mesh = SubResource("brass_mesh")
-
-[node name="Cap" type="MeshInstance3D" parent="Visual/ShellBL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
-mesh = SubResource("cap_mesh")
-
-[node name="ShellBR" type="Node3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.145, 0, -0.145)
-
-[node name="Hull" type="MeshInstance3D" parent="Visual/ShellBR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-mesh = SubResource("hull_mesh")
-
-[node name="Brass" type="MeshInstance3D" parent="Visual/ShellBR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
-mesh = SubResource("brass_mesh")
-
-[node name="Cap" type="MeshInstance3D" parent="Visual/ShellBR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
-mesh = SubResource("cap_mesh")
-
-[node name="Collar" type="MeshInstance3D" parent="Visual"]
-mesh = SubResource("collar_mesh")
-
-[node name="CollarBand" type="MeshInstance3D" parent="Visual"]
-mesh = SubResource("band_mesh")
+[node name="ammo_volley" parent="Visual/Model" index="0"]
+material_override = SubResource("pickup_mat")

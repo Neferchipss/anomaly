@@ -18,10 +18,13 @@
 // 3. Waits for the required checks on the PR's current head (returns at once when they're already green).
 // 4. Posts the review marker for that exact head sha, squash-merges, deletes the branch. If GitHub still
 //    says BEHIND (strict mode back on), it updates the branch and tries again.
-// Exit code: 0 merged (or synced, or dry run), 2 sent back / checks failed, 3 main is red, 1 error.
+// 2a. Holds (does not merge, does not send back) a PR that changes or deletes an existing test on main until it has
+//    `guard:ok`: the guard only warns about such edits (2026-12-12), so this is where the label is enforced.
+// Exit code: 0 merged (or synced, or dry run), 2 sent back / checks failed, 3 main is red, 4 waiting for guard:ok, 1 error.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { existingTestEdits } from './pr-guard.mjs';
 
 const argv = process.argv.slice(2);
 const DRY = argv.includes('--dry');
@@ -149,7 +152,7 @@ function batch() {
     console.error('usage: node scripts/merge-pr.mjs --batch <pr> <pr> ... --verdict-file <json {"<pr>": "<verdict>"}> [--dry]');
     process.exit(1);
   }
-  const NAMES = { 0: DRY ? 'dry run' : 'merged', 1: 'error', 2: 'sent back / checks failed', 3: 'blocked: main is red' };
+  const NAMES = { 0: DRY ? 'dry run' : 'merged', 1: 'error', 2: 'sent back / checks failed', 3: 'blocked: main is red', 4: 'waiting for guard:ok' };
   const summary = [];
   for (const pr of prs) {
     const v = verdicts[String(pr)];
@@ -278,6 +281,18 @@ function single(PR, VERDICT) {
     return 'as-is';
   }
 
+  // existing tests on main that the PR (checked out in WT by sync) changes or deletes, while it lacks guard:ok:
+  // hold the merge. No send-back and no relabel: the task stays as it is until the orchestrator adds the label.
+  function guardOkGate() {
+    const files = git('diff', '--name-status', '--no-renames', 'origin/main...HEAD').split('\n').filter(Boolean)
+      .map((l) => { const [st, ...p] = l.split('\t'); return { status: st[0], path: p.join('\t') }; });
+    const edits = existingTestEdits(files).filter((f) => tryGit('cat-file', '-e', `origin/main:${f.path}`) !== null);
+    if (!edits.length) return;
+    const labels = JSON.parse(gh('pr', 'view', String(PR), '--json', 'labels')).labels.map((l) => l.name);
+    if (labels.includes('guard:ok')) return;
+    decide(`waiting for guard:ok: it ${edits.some((f) => f.status === 'D') ? 'changes or deletes' : 'changes'} existing test(s) ${edits.map((f) => f.path).join(', ')}; not merged, not sent back`, 4);
+  }
+
   // the PR's required checks on its current head: {head, state: green|pending|failed, bad}
   function checks() {
     const v = JSON.parse(gh('pr', 'view', String(PR), '--json', 'headRefOid,statusCheckRollup'));
@@ -295,9 +310,17 @@ function single(PR, VERDICT) {
   }
 
   // waits until the required checks on the current head are done; exits 2 on a failure
-  async function waitForChecks() {
+  // is the PR branch missing commits that are on main? (GitHub compare API; strict mode is off, so it can be)
+  let curBranch = '';
+  function behindMain() {
+    try { return Number(gh('api', `repos/{owner}/{repo}/compare/main...${encodeURIComponent(curBranch)}`, '--jq', '.behind_by')) > 0; } catch { return false; }
+  }
+
+  async function waitForChecks(retryBehind = false) {
     for (let i = 0; i < 90; i++) {
       const c = checks();
+      // failed on a branch that is behind main: the failure may be main's (e.g. a red main since fixed). Sync once and wait for the new run (#822)
+      if (c.state === 'failed' && retryBehind && behindMain()) return null;
       if (c.state === 'failed') decide(`checks failed: ${c.bad}`, 2);
       if (c.state === 'green') return c.head;
       await sleep(10_000);
@@ -309,18 +332,23 @@ function single(PR, VERDICT) {
     const pr = JSON.parse(gh('pr', 'view', String(PR), '--json', 'headRefName,state,title'));
     if (pr.state !== 'OPEN') decide(`not open (${pr.state})`, 1);
     const branch = pr.headRefName;
-    if (!SYNC_ONLY) { const red = mainIsRed(); if (red) decide(`blocked: main is red since ${red}; fix main first (PROTOCOL → Broken main)`, 3); }
+    curBranch = branch;
+    // a red main blocks every merge except the fix itself: an orchestrator PR titled "#<n> Broken main: ..." (or a revert) on an orch/ branch (2026-12-11: #969 deadlocked)
+    const fixesMain = /^(#\d+ )?(Broken main:|Revert )/.test(pr.title) && branch.startsWith('orch/');
+    if (!SYNC_ONLY && !fixesMain) { const red = mainIsRed(); if (red) decide(`blocked: main is red since ${red}; fix main first (PROTOCOL → Broken main)`, 3); }
     if (!existsSync(WT)) sh('git', ['-C', mainRepo, 'worktree', 'add', '--detach', WT, 'origin/main']);
     let full = false;
     for (let attempt = 1; attempt <= 8; attempt++) {
       const how = await sync(branch, full);
       if (SYNC_ONLY) process.exit(0);
+      guardOkGate();
       if (DRY) {
         if (how === 'update') process.exit(0);
         const c = checks();
         decide(c.state === 'green' ? `merge now (checks green on ${c.head.slice(0, 7)})` : c.state === 'pending' ? 'merge after checks finish (pending)' : `blocked: checks failed (${c.bad})`, 0);
       }
-      const head = await waitForChecks();
+      const head = await waitForChecks(!full);
+      if (head === null) { log('checks failed on a branch behind main: syncing with main and waiting for a fresh run'); full = true; continue; }
       gh('pr', 'comment', String(PR), '--body', `<!-- swarm:review verdict=pass sha=${head} -->\n${VERDICT}\n\n${SIG}`);
       // run from the detached merge worktree, so gh never tries to switch a local checkout off the deleted branch
       // --match-head-commit: never merge a commit other than the one the marker names

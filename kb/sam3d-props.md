@@ -1,0 +1,50 @@
+# Simple props with SAM 3D (Meta)
+
+How we made 26 dressing and gameplay props from single images with Meta SAM 3D, what lifts well, what fails, and the game-ready step. Source: `art-src/props/sam3d/README.md` (batches 1 and 2). Raw lifts live in `art-src/props/sam3d/`; game files in `game/art/props/sam3d/`. Built in #898 and #924; game-ready in #900.
+
+Reference: Meta SAM 3D Objects, https://ai.meta.com/sam3d/
+
+## Pipeline
+1. **Source image.** Generate one image per prop with the Higgsfield `nano_banana_2_1` image job. Use a 3/4 view, slightly high, the object about 70% of frame, one whole object, centred, plain mid-grey background (road_barrier_v2 used white), no text. Save as `src/<name>.png`.
+2. **Lift.** Run the `sam_3_3d` job on that image with `export_textured_glb` on. Pass the image job id. Give it a **short plain noun prompt** naming the whole object (see below). Save the GLB as `glb/<name>.glb`. If it fails, retry with another one-word prompt; failed lifts are free.
+3. **Check render.** Render four views (front, three-quarter, side, back) plus a strip, and look at them before using the prop. The README names these `renders/<name>_{front,three_quarter,side,back,strip}.png`; in the repo they sit beside the sources as `<name>_check.png`.
+4. **Game-ready.** See the last section.
+
+## Cost
+- About **1.5 credits per image** and **1 credit per lift**.
+- **Failed lifts are refunded** (within about 15 to 30 seconds), so retrying a failed lift with a different prompt costs nothing. A new image costs 1.5.
+- Batch 1 spent 45 credits (391.5 to 346.5). Batch 2 spent 34.5 (346.5 to 312.0): 15 images at 1.5 plus 12 successful lifts at 1.
+
+## What lifts well
+- **Chunky, closed, solid shapes**: boxes, crates, barrels, tanks, batteries, sacks, blocks, cylinders with closed ends.
+- Every boxy, chunky batch-2 redo lifted.
+- Rated **good** in the README: padlock, furnace vent, sandbags, jerry can, gas cylinders, cable spool, field radio, scrap pile, tyre stack, pallet stack, ammo crate, wheelbarrow, oil lantern, hatch (batch 2), grapple anchor (batch 2), sealed vent (batch 2), searchlight (batch 2), water tank (batch 2), barrel, fuel pump, generator, tarp bundle, car battery.
+- Rated **usable with fixes**: toolbox (tools lost, trays split), crate stack (open tops), road barrier (a slit down its length).
+
+## What fails
+- **Flat plates**: the batch-1 hatch door, anchor plate and vent disc all failed.
+- **Thin or open structures**: the batch-1 tripod failed.
+- **Stilts and tripods**: thin legs get dropped. The batch-1 water tank lost its steel stilts, platform and railing and lifted only the drum and ladder. Put tanks on blocks instead (the batch-2 water tank lies on two saddle blocks and works).
+- **Open tops**: the crate stack lifts open-topped (hollow from above). Keep the camera low or cap the tops.
+- **Lifts with no prompt**: 8 of 8 no-prompt lifts failed in batch 2, including easy subjects (crate stack, barrel, generator, fuel pump) that then succeeded on the first try with a short noun. **Always give a prompt.**
+- **Vague or odd nouns**: the tarp failed with "bundle" and worked with "sack"; the road barrier failed with "road barrier" and "barrier" and worked with "block".
+- **Some images fail with every prompt**: round or extruded shapes that read as ambiguous objects (an open-top cylinder tank, a dome-capped pipe stub, a beam-on-two-feet barricade). Change the subject into a common object (a riveted box with a round cover; a tank lying on saddle blocks) rather than re-framing the same design.
+
+**It is not the framing, background or file.** The same failing image also failed after padding, cropping, mirroring, a background swap, re-uploading as a fresh file, and with `export_textured_glb` off.
+
+## Prompts that worked
+Use one everyday noun that names the whole silhouette: "barrel", "box", "tank", "battery", "sack", "block", "generator", "fuel pump". Short prompts with a strong head noun also worked: "steel hatch box", "anchor block with ring", "searchlight on box base", "stack of wooden crates".
+
+## Game-ready step (#900)
+`game/tools/proof/sam3d_build.py` turns each raw lift into a game mesh and texture. Per prop it:
+- **Scales** the lift to a world size (base on the floor), on one chosen axis or the longest side. Some lifts came out near 0.5 m, so scale every prop; don't trust the raw size.
+- **Welds and collapse-decimates** to a triangle target (2.9k or 5.8k to 5.9k tris).
+- **Makes new UVs** and **bakes** the original colour onto them into a 512 or 1024 px texture.
+- Exports `game/art/props/sam3d/<name>.glb` and `textures/<name>.png`, with the scene material kept outside the GLB.
+
+`game/tools/proof/sam3d_scenes.py` writes the scene files. It adds **simple collision**: a box shape per prop, a cylinder for `tyre_stack`, and none for `oil_lantern`, `toolbox` and `field_radio`.
+
+Do not keep the raw lift's UVs or normals: AI lifts have no normals and split vertices, so weld, decimate, re-UV and re-bake.
+
+## Many copies in one level (#928)
+5,800 triangles is fine for one prop and too much for one placed 20 times (grapple anchors): four arenas and four levels went over `test_perf_budget`. `game/tools/proof/sam3d_lowpoly.gd` makes a low-poly copy in Godot itself, no Blender: it keeps the lift's vertices, UVs and material and takes one of Godot's own LOD index lists (half, a quarter, an eighth of the triangles), then saves a small scene. The mesh carries meta `sam3d_source`. Side-by-side proof: `game/tools/proof/sam3d_lowpoly_compare.tscn`. Up close, the anchor's ring turns slightly six-sided at 724 tris; the hatch at 2,900 looks the same; the hatch's next step (about 1,600) breaks the mesh, so stop at half there.

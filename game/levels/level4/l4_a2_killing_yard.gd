@@ -9,7 +9,6 @@ const ArenaScript := preload("res://levels/arena/arena.gd")
 const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
 const ArenaWaveSpawnScript := preload("res://levels/arena/arena_wave_spawn.gd")
 const BlastShutterScript := preload("res://levels/props/blast_shutter.gd")
-const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 
 ## Emitted once per fight when the east bunker shutters begin to open.
 signal bunker_opened()
@@ -28,10 +27,21 @@ var _bunker_open: bool = false
 
 
 func _ready() -> void:
+	_strip_small_shadows()
 	if not Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.connect(_on_wave_started)
 	if _arena != null and not _arena.arena_reset.is_connected(_on_arena_reset):
 		_arena.arena_reset.connect(_on_arena_reset)
+
+
+## #1148: the yard's shadow pass stays under the speed budget (300 casters). Grapple-point hardware is
+## all under 0.7 m and never reads as a shadow at play distance, so it stays out of the sun's shadow map.
+func _strip_small_shadows() -> void:
+	var points: Node = get_node_or_null(^"GrapplePoints")
+	if points == null:
+		return
+	for n: Node in points.find_children("*", "MeshInstance3D", true, false):
+		(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _exit_tree() -> void:
@@ -61,7 +71,6 @@ func _on_wave_started(started_arena_id: StringName, wave: int) -> void:
 		return
 	if wave == bunker_wave_index and not _bunker_open:
 		open_bunker()
-	_trigger_wave_chute_tells(wave - 1)
 
 
 ## Blows the east bunker open (roof slab gone, both shutters lifting). `instant` skips the shutter animation.
@@ -87,25 +96,3 @@ func _on_arena_reset() -> void:
 	_set_annex_roof(true)
 	for shutter: BlastShutterScript in get_bunker_shutters():
 		shutter.lock(true)
-
-
-func _trigger_wave_chute_tells(wave_index: int) -> void:
-	if _arena == null or wave_index < 0 or wave_index >= _arena.waves.size():
-		return
-	var wave_res: ArenaWaveScript = _arena.waves[wave_index]
-	if wave_res == null:
-		return
-	var spawns_container: Node = _arena.get_node_or_null(^"SpawnPoints")
-	if spawns_container == null:
-		return
-	var triggered: Dictionary[StringName, bool] = {}
-	for entry: ArenaWaveSpawnScript in wave_res.spawns:
-		if entry == null:
-			continue
-		for marker_name: StringName in entry.spawn_marker_names:
-			if triggered.has(marker_name):
-				continue
-			triggered[marker_name] = true
-			var node: Node = spawns_container.get_node_or_null(NodePath(String(marker_name)))
-			if node is SpawnChuteScript:
-				(node as SpawnChuteScript).trigger_tell_preview(true)

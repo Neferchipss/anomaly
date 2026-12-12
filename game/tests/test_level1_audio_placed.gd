@@ -1,9 +1,9 @@
 extends RefCounted
 ## #406: the combat, Jackal Claw and Jackal Pouncer audio controllers are placed on the Level 1 root.
+## `CombatAudio` is no longer here: the `CombatFx` autoload owns it for every level (#702).
 
 const LEVEL_PATH := "res://levels/level1/level_1.tscn"
 const NODES: Dictionary = {
-	"CombatAudio": "res://audio/combat_audio.tscn",
 	"JackalClawAudio": "res://audio/jackal_claw_audio.tscn",
 	"JackalPouncerAudio": "res://audio/jackal_pouncer_audio.tscn",
 }

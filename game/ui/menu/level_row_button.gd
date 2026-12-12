@@ -27,7 +27,26 @@ const LABEL_GLOBAL_CONTRABAND := "Contraband"
 ## Contraband in the whole game: 5 Tool Secrets, the Dump, a 100% Ledger.
 const CONTRABAND_TOTAL := 7
 
+## Emitted when the row's Ledger button is pressed (mouse, key or gamepad accept).
+signal ledger_requested(level_id: StringName)
+
+const LABEL_LEDGER := "Ledger"
+const LABEL_BAD_IDEAS := "Bad Ideas"
+const BadIdeasPanelScript := preload("res://ui/bad_ideas/bad_ideas_panel.gd")
+## With Bad Ideas showing, both buttons sit side by side on the title line, between the title and the
+## tag, so neither covers the row's text. Offsets are from the row's right edge and vertical centre.
+const PAIR_TOP := -27.0
+const PAIR_BOTTOM := -3.0
+const PAIR_FONT_SIZE := 13
+const LEDGER_PAIR_X := Vector2(-248.0, -190.0)
+const BAD_IDEAS_X := Vector2(-184.0, -110.0)
+
 var level_id: StringName
+var ledger_button: Button
+## Opens the Bad Ideas card; only visible on a finished level with something unlocked.
+var bad_ideas_button: Button
+## Which BadIdeas node to read. Null = the `BadIdeas` autoload (tests set their own).
+var bad_ideas: Node
 var state: State = State.LOCKED
 
 var _style_locked: StyleBoxFlat
@@ -43,6 +62,11 @@ func _ready() -> void:
 	_content.add_theme_constant_override("margin_bottom", 7)
 	_title_label.uppercase = true
 	custom_minimum_size = Vector2(0.0, 66.0)
+	_build_ledger_button()
+	_build_bad_ideas_button()
+	var source: Node = _bad_ideas_source()
+	if source != null and source.has_signal(&"changed") and not source.is_connected(&"changed", _apply_state):
+		source.connect(&"changed", _apply_state)
 	_apply_state()
 
 
@@ -100,6 +124,81 @@ func set_ledger(data: Dictionary) -> void:
 			_desc_label.text = entry_description
 
 
+## The Ledger button sits inside the row's right edge, beside the card, never in the main column.
+func _build_ledger_button() -> void:
+	ledger_button = Button.new()
+	ledger_button.name = "LedgerButton"
+	ledger_button.text = LABEL_LEDGER
+	ledger_button.focus_mode = Control.FOCUS_ALL
+	ledger_button.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	ledger_button.offset_left = -130.0
+	ledger_button.offset_right = -14.0
+	ledger_button.offset_top = -19.0
+	ledger_button.offset_bottom = 19.0
+	ledger_button.pressed.connect(func() -> void: ledger_requested.emit(level_id))
+	add_child(ledger_button)
+
+
+## Sits right of the Ledger button (which moves onto the title line while this shows); pad and keys
+## reach it with "right" from the Ledger button.
+func _build_bad_ideas_button() -> void:
+	bad_ideas_button = Button.new()
+	bad_ideas_button.name = "BadIdeasButton"
+	bad_ideas_button.text = LABEL_BAD_IDEAS
+	bad_ideas_button.focus_mode = Control.FOCUS_ALL
+	bad_ideas_button.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	bad_ideas_button.offset_left = BAD_IDEAS_X.x
+	bad_ideas_button.offset_right = BAD_IDEAS_X.y
+	bad_ideas_button.offset_top = PAIR_TOP
+	bad_ideas_button.offset_bottom = PAIR_BOTTOM
+	bad_ideas_button.add_theme_font_size_override("font_size", PAIR_FONT_SIZE)
+	add_child(bad_ideas_button)
+	# The menu wires the Ledger button's up, down and left; "right" reaches this button.
+	ledger_button.focus_neighbor_right = ledger_button.get_path_to(bad_ideas_button)
+	bad_ideas_button.focus_neighbor_left = bad_ideas_button.get_path_to(ledger_button)
+	bad_ideas_button.focus_neighbor_right = bad_ideas_button.get_path_to(bad_ideas_button)
+	bad_ideas_button.visible = false
+	bad_ideas_button.pressed.connect(open_bad_ideas)
+
+
+func _bad_ideas_source() -> Node:
+	if bad_ideas != null:
+		return bad_ideas
+	return Engine.get_main_loop().root.get_node_or_null("BadIdeas") if Engine.get_main_loop() is SceneTree else null
+
+
+## True on a finished level when at least one Bad Idea is unlocked.
+func bad_ideas_available() -> bool:
+	if state != State.FINISHED:
+		return false
+	var source: Node = _bad_ideas_source()
+	if source == null:
+		return false
+	for id: StringName in source.get(&"IDS"):
+		if bool(source.call(&"unlocked", id)):
+			return true
+	return false
+
+
+## Opens the Bad Ideas card for this level; closing it puts focus back on this row's button.
+func open_bad_ideas() -> void:
+	var panel: Control = BadIdeasPanelScript.new()
+	panel.set("bad_ideas", bad_ideas)
+	get_tree().root.add_child(panel)
+	panel.connect(&"closed", _on_bad_ideas_closed.bind(panel))
+	panel.call(&"open", level_id, entry_title)
+
+
+func _on_bad_ideas_closed(panel: Control) -> void:
+	if is_instance_valid(panel):
+		panel.get_parent().remove_child(panel)
+		panel.queue_free()
+	if bad_ideas_button != null and bad_ideas_button.is_visible_in_tree():
+		bad_ideas_button.grab_focus()
+	elif ledger_button != null and ledger_button.is_visible_in_tree():
+		ledger_button.grab_focus()
+
+
 func is_locked() -> bool:
 	return state == State.LOCKED or state == State.NOT_BUILT
 
@@ -113,6 +212,17 @@ static func format_time(seconds: float) -> String:
 
 func _apply_state() -> void:
 	disabled = is_locked()
+	if ledger_button != null:
+		ledger_button.visible = not disabled
+	if bad_ideas_button != null:
+		bad_ideas_button.visible = bad_ideas_available()
+		if ledger_button != null:
+			var paired: bool = bad_ideas_button.visible
+			ledger_button.add_theme_font_size_override("font_size", PAIR_FONT_SIZE if paired else 16)
+			ledger_button.offset_left = LEDGER_PAIR_X.x if paired else -130.0
+			ledger_button.offset_right = LEDGER_PAIR_X.y if paired else -14.0
+			ledger_button.offset_top = PAIR_TOP if paired else -19.0
+			ledger_button.offset_bottom = PAIR_BOTTOM if paired else 19.0
 	mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
 	if _content != null:
 		_content.modulate = Color(1.0, 1.0, 1.0, 0.55) if disabled else Color.WHITE

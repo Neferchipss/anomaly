@@ -45,6 +45,7 @@ func _ready() -> void:
 		var cable := get_node("Cable%d" % i) as BossCable
 		cable.part_id = StringName("anchor_%d" % i)
 		cable.cut.connect(_on_cable_cut.bind(i))
+		cable.set_core_point(to_global(Vector3(0.0, 3.0, 0.0)))
 		cables.append(cable)
 	core = get_node("Core") as BossCore
 	core.valve_destroyed.connect(_on_valve_destroyed)
@@ -161,6 +162,8 @@ func _enter_phase(n: int) -> void:
 	if n == 2 or n == 3:
 		_checkpoint = n
 	_enable_weakpoints(n)
+	if n == 3:
+		_retire_brutes()
 	Events.boss_phase_changed.emit(n)
 	_call_stage(n)
 	if n == 4:
@@ -234,6 +237,15 @@ func _phase_cleared(phase: int) -> void:
 				core.set_hang_height(0.0)
 				core.open_iris(Tune.data.boss_iris_open_s)
 	# a phase cleared during its lead-in window waits for `_end_window()`
+
+
+## The Phase 2 Brute leaves with the Phase 2 slag: Phase 3 sends its own Brute late, and the design
+## never has two on the floor at once (#1255).
+func _retire_brutes() -> void:
+	if not is_inside_tree():
+		return
+	for brute: Node in get_tree().get_nodes_in_group(&"brute"):
+		brute.queue_free()
 
 
 func _call_stage(n: int) -> void:

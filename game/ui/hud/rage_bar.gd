@@ -4,6 +4,7 @@ extends VBoxContainer
 ## Driven only by Events.rage_changed, Events.rage_activated, and Events.rage_ended (wired by hud.gd).
 
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
+const SettingsScript := preload("res://ui/options/settings.gd")
 
 enum State { CHARGING, READY, ACTIVE }
 
@@ -11,7 +12,15 @@ const MAX_RAGE := 100.0
 const SEGMENT_COUNT := 4
 const RAGE_ACTION := &"rage"
 const READY_FLASH_HZ := 3.0
+const REDUCED_READY_PULSE_HZ := 1.0
 const ACTIVE_PULSE_HZ := 2.0
+const REDUCED_ACTIVE_PULSE_HZ := 1.0
+const REDUCED_FLASH_MAX := 0.5
+## Last seconds of Rage: the bar flashes bone-white / red at this rate (#741).
+const ENDING_FLASH_HZ := 4.0
+const REDUCED_ENDING_FLASH_HZ := 1.0
+const COL_ICON_LIT := Color("f4ecdf")
+const COL_ICON_SPENT := Color("5a5557")
 
 const COL_INK := Color("141012")
 const COL_RAGE_RED := Color("ff2d3a")
@@ -27,6 +36,10 @@ var _state: State = State.CHARGING
 var _segment_fills: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _flash_time: float = 0.0
 var _flash_amount: float = 0.0
+var _reduce_flashing: bool = false
+var _ending: bool = false
+var _shot_lit: bool = true
+var _burst_lit: bool = true
 var _frame_style: StyleBoxFlat
 var _ready_style: StyleBoxFlat
 
@@ -36,6 +49,8 @@ var _ready_style: StyleBoxFlat
 @onready var _frame_panel: PanelContainer = %RageFrame
 @onready var _segments: Control = %RageSegments
 @onready var _value_label: Label = %RageValueLabel
+@onready var _shot_icon: Label = %ShotIcon
+@onready var _burst_icon: Label = %BurstIcon
 
 
 func _ready() -> void:
@@ -50,10 +65,25 @@ func _ready() -> void:
 		if rs is StyleBoxFlat:
 			_ready_style = (rs as StyleBoxFlat).duplicate() as StyleBoxFlat
 			_ready_panel.add_theme_stylebox_override("panel", _ready_style)
+	var s := SettingsScript.shared()
+	_reduce_flashing = s.get_value(&"reduce_flashing") == true
+	if not s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.connect(_on_settings_changed)
 	set_process(false)
+	Events.rage_ending_soon.connect(_on_rage_ending_soon)
+	Events.rage_shot_spent.connect(_set_shot_lit.bind(false))
+	Events.rage_burst_spent.connect(_set_burst_lit.bind(false))
 	_recompute_segments()
 	refresh_key_prompt()
 	_refresh()
+
+
+func _exit_tree() -> void:
+	if Events.rage_ending_soon.is_connected(_on_rage_ending_soon):
+		Events.rage_ending_soon.disconnect(_on_rage_ending_soon)
+	var s := SettingsScript._shared
+	if s != null and s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.disconnect(_on_settings_changed)
 
 
 func _process(delta: float) -> void:
@@ -64,11 +94,23 @@ func _process(delta: float) -> void:
 		return
 	_flash_time += delta
 	if _state == State.READY:
-		# Crisp comic-book on/off-beat pulse so full Rage catches peripheral vision.
-		var wave: float = 0.5 + 0.5 * sin(_flash_time * TAU * READY_FLASH_HZ)
-		_flash_amount = 1.0 if wave >= 0.5 else 0.15
+		if _reduce_flashing:
+			# Smooth 0.5 s fade-in and 0.5 s fade-out (>= 0.3 s each), peaking at half opacity.
+			_flash_amount = REDUCED_FLASH_MAX * (0.5 - 0.5 * cos(_flash_time * TAU * REDUCED_READY_PULSE_HZ))
+		else:
+			# Crisp comic-book on/off-beat pulse so full Rage catches peripheral vision.
+			var wave: float = 0.5 + 0.5 * sin(_flash_time * TAU * READY_FLASH_HZ)
+			_flash_amount = 1.0 if wave >= 0.5 else 0.15
+	elif _ending:
+		if _reduce_flashing:
+			_flash_amount = REDUCED_FLASH_MAX * (0.5 - 0.5 * cos(_flash_time * TAU * REDUCED_ENDING_FLASH_HZ))
+		else:
+			_flash_amount = 1.0 if fmod(_flash_time * ENDING_FLASH_HZ, 1.0) < 0.5 else 0.0
 	else:
-		_flash_amount = 0.5 + 0.5 * sin(_flash_time * TAU * ACTIVE_PULSE_HZ)
+		if _reduce_flashing:
+			_flash_amount = REDUCED_FLASH_MAX * (0.5 - 0.5 * cos(_flash_time * TAU * REDUCED_ACTIVE_PULSE_HZ))
+		else:
+			_flash_amount = 0.5 + 0.5 * sin(_flash_time * TAU * ACTIVE_PULSE_HZ)
 	_refresh()
 
 
@@ -85,11 +127,45 @@ func set_rage(value: float) -> void:
 
 
 func set_active(active: bool) -> void:
+	_ending = false
 	if active:
 		_set_state(State.ACTIVE)
+		_set_shot_lit(true)
+		_set_burst_lit(true)
 	else:
 		var next_state: State = State.READY if _rage >= MAX_RAGE - 0.001 else State.CHARGING
 		_set_state(next_state)
+	_refresh()
+
+
+## True while the last seconds flash (between `rage_ending_soon` and the end).
+func is_ending() -> bool:
+	return _ending
+
+
+func is_shot_lit() -> bool:
+	return _shot_lit
+
+
+func is_burst_lit() -> bool:
+	return _burst_lit
+
+
+func _on_rage_ending_soon() -> void:
+	if _state != State.ACTIVE:
+		return
+	_ending = true
+	_flash_time = 0.0
+	set_process(true)
+
+
+func _set_shot_lit(lit: bool) -> void:
+	_shot_lit = lit
+	_refresh()
+
+
+func _set_burst_lit(lit: bool) -> void:
+	_burst_lit = lit
 	_refresh()
 
 
@@ -137,15 +213,28 @@ func get_ready_prompt_text() -> String:
 	return _ready_label.text if _ready_label != null else ""
 
 
+func get_flash_amount() -> float:
+	return _flash_amount
+
+
+func _on_settings_changed(key: StringName) -> void:
+	if key != &"reduce_flashing":
+		return
+	_reduce_flashing = SettingsScript.shared().get_value(&"reduce_flashing") == true
+	if _reduce_flashing and _flash_amount > REDUCED_FLASH_MAX:
+		_flash_amount = REDUCED_FLASH_MAX
+	_refresh()
+
+
 func _set_state(next_state: State) -> void:
 	_state = next_state
 	_flash_time = 0.0
 	if _state == State.READY:
 		refresh_key_prompt()
-		_flash_amount = 1.0
+		_flash_amount = 0.0 if _reduce_flashing else 1.0
 		set_process(true)
 	elif _state == State.ACTIVE:
-		_flash_amount = 0.8
+		_flash_amount = 0.0 if _reduce_flashing else 0.8
 		set_process(true)
 	else:
 		_flash_amount = 0.0
@@ -164,6 +253,12 @@ func _refresh() -> void:
 		_ready_panel.visible = (_state == State.READY)
 	if _active_panel != null:
 		_active_panel.visible = (_state == State.ACTIVE)
+	if _shot_icon != null:
+		_shot_icon.visible = _state == State.ACTIVE
+		_shot_icon.modulate = COL_ICON_LIT if _shot_lit else COL_ICON_SPENT
+	if _burst_icon != null:
+		_burst_icon.visible = _state == State.ACTIVE
+		_burst_icon.modulate = COL_ICON_LIT if _burst_lit else COL_ICON_SPENT
 	if _value_label != null:
 		_value_label.text = "%d%%" % int(roundf(_rage))
 	if _frame_style != null:

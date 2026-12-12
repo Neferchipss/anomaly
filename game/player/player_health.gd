@@ -41,6 +41,7 @@ func _ready() -> void:
 	layer.add_child(_fade)
 	add_child(layer)
 	Events.arena_started.connect(_on_arena_started)
+	add_to_group(&"player_health")
 	Events.restart_requested.connect(_on_restart_requested)
 	# deferred: the spawner may still move the player, and a HUD may not be listening yet
 	_start.call_deferred()
@@ -107,17 +108,18 @@ func _die() -> void:
 
 func _respawn() -> void:
 	is_dead = false
-	health = _checkpoint_health
+	# DESIGN → Respawn health: a death never restarts the player below the floor (50% of max).
+	health = maxf(_checkpoint_health, Tune.data.player_max_health * Tune.data.respawn_health_floor_frac)
 	_player.global_transform = _checkpoint_transform
 	_player.velocity = Vector3.ZERO
 	_player.motion_locked = false
 	_player.reset_physics_interpolation()
 	_camera.rotation.x = _checkpoint_pitch
-	_gun.call(&"restore_ammo", _checkpoint_ammo)
+	_gun.call(&"top_up_ammo", _checkpoint_ammo)
 	_rage.call(&"restore", _checkpoint_rage)
 	var satchel: Node = _player.get_node_or_null(^"Abilities/Satchel")
-	if _checkpoint_satchels >= 0 and satchel != null and satchel.has_method(&"set_satchel_count"):
-		satchel.call(&"set_satchel_count", _checkpoint_satchels)
+	if _checkpoint_satchels >= 0 and satchel != null and satchel.has_method(&"top_up_satchels"):
+		satchel.call(&"top_up_satchels", _checkpoint_satchels)
 	_set_control(true)
 	_fade_to(0.0, Tune.data.player_respawn_fade_s)
 	_announce()
@@ -146,6 +148,12 @@ func _announce() -> void:
 
 func _on_arena_started(_arena_id: StringName) -> void:
 	save_checkpoint()
+
+
+## Pause > RESTART ARENA while alive: the same respawn path the death screen uses.
+func restart_alive() -> void:
+	if not is_dead:
+		_respawn()
 
 
 func _on_restart_requested() -> void:

@@ -18,9 +18,14 @@ var motion_locked: bool = false
 var air_actions_used: Dictionary = {}
 
 var _launch_airborne: bool = false
+var _hang_left: float = 0.0
 var _cause: StringName = &"ground"
 var _air_time_s: float = 0.0
 var _ground_excess_rate: float = 0.0
+var _coyote_left_s: float = 0.0  # time left to still jump after walking off a ledge
+var _jump_buffer_left_s: float = 0.0  # a jump pressed this recently fires on landing
+## Feet height at the last physics tick on a floor; NAN until first known. Falling `player_fall_death_depth_m` below it kills.
+var _last_floor_y: float = NAN
 
 @onready var _camera: Camera3D = %Camera
 
@@ -32,6 +37,13 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Events.grapple_started.connect(_on_grapple_started)
 	Events.player_respawned.connect(_clear_air)
+	Events.player_respawned.connect(func() -> void: _last_floor_y = global_position.y)
+	Events.hit_landed.connect(_on_hit_landed)
+
+
+func _on_hit_landed(_target: Node, _point: Vector3, _normal: Vector3, _damage: float, is_weakpoint: bool, _rage: bool) -> void:
+	if is_weakpoint:
+		try_hang_time()
 
 
 func _on_grapple_started(_point: Node3D) -> void:
@@ -41,6 +53,7 @@ func _on_grapple_started(_point: Node3D) -> void:
 func _clear_air() -> void:
 	_cause = &"ground"
 	_air_time_s = 0.0
+	_hang_left = 0.0
 	air_actions_used.clear()
 
 
@@ -55,6 +68,19 @@ func _begin_air(cause: StringName) -> void:
 ## Contract `player-airborne`: `&"ground"`, `&"jump"`, `&"grapple"`, `&"blast"` or `&"other"`.
 func airborne_cause() -> StringName:
 	return _cause
+
+
+## Skyline Hang Time (D-005 A §3): a weakpoint hit in the air stops the fall for `skill_hang_time_s`,
+## once per jump or grapple (`air_actions_used`). No invulnerability. Returns true if it started.
+func try_hang_time() -> bool:
+	if _cause == &"ground" or motion_locked or air_actions_used.has(&"hang_time"):
+		return false
+	if not Skills.owns(&"hang_time"):
+		return false
+	air_actions_used[&"hang_time"] = true
+	_hang_left = Tune.data.skill_hang_time_s
+	velocity.y = 0.0
+	return true
 
 
 func _track_air(delta: float, left_ground_now: bool) -> void:
@@ -78,7 +104,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# screen_relative: unscaled pixels, so sensitivity doesn't change with the window size
 		var motion: Vector2 = (event as InputEventMouseMotion).screen_relative
-		look(Vector2(motion.x, -motion.y) * Tune.data.player_mouse_sensitivity_deg)
+		mouse_look(motion)
 	elif event is InputEventMouseButton and event.is_pressed():
 		# web builds only capture on a click
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -111,15 +137,31 @@ func _physics_process(delta: float) -> void:
 	velocity.x = flat.x
 	velocity.z = flat.z
 
-	if grounded and input_enabled and Input.is_action_just_pressed(&"jump"):
+	# coyote time and jump buffer: forgiveness for a jump 1-2 frames off; never a double jump,
+	# and a grapple release or blast flight keeps its old behaviour (launch()/jump zero the coyote)
+	if grounded:
+		_coyote_left_s = tune.coyote_time_s
+	else:
+		_coyote_left_s = maxf(0.0, _coyote_left_s - delta)
+	_jump_buffer_left_s = maxf(0.0, _jump_buffer_left_s - delta)
+	if input_enabled and Input.is_action_just_pressed(&"jump") \
+			and _cause != &"grapple" and _cause != &"blast":
+		_jump_buffer_left_s = tune.jump_buffer_s
+	if input_enabled and _jump_buffer_left_s > 0.0 and (grounded or _coyote_left_s > 0.0):
 		velocity.y = sqrt(2.0 * tune.player_gravity_mps2 * tune.player_jump_height_m)
 		grounded = false
+		_coyote_left_s = 0.0
+		_jump_buffer_left_s = 0.0
 		_ground_excess_rate = 0.0
 		_begin_air(&"jump")
 		left_ground_now = true
 
 	# half the gravity before moving and half after, so the apex matches jump/launch physics at any tick rate
 	var half_fall: float = 0.0 if grounded else tune.player_gravity_mps2 * delta * 0.5
+	if _hang_left > 0.0:
+		_hang_left -= delta
+		half_fall = 0.0
+		velocity.y = 0.0
 	velocity.y -= half_fall
 	var saved_snap: float = floor_snap_length
 	if launched_up:
@@ -130,12 +172,27 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor() and not is_on_ceiling():
 		velocity.y -= half_fall
 	_track_air(delta, left_ground_now)
+	_check_fall_death()
+
+
+## Dies through the normal path once the feet are `player_fall_death_depth_m` below the last floor stood on.
+func _check_fall_death() -> void:
+	if is_on_floor() or is_nan(_last_floor_y):
+		_last_floor_y = global_position.y
+		return
+	var health: Node = get_node_or_null(^"Health")
+	if health == null or health.is_dead:
+		return
+	if _last_floor_y - global_position.y > Tune.data.player_fall_death_depth_m:
+		health.apply_damage(health.health, null)
 
 
 ## Contract `player-motion`: sets player velocity directly; pointing upward lifts off the floor this frame.
 ## `cause` (contract `player-airborne`): `&"grapple"`, `&"blast"` or the default `&"other"`.
 func launch(launch_velocity: Vector3, cause: StringName = &"other") -> void:
 	velocity = launch_velocity
+	_coyote_left_s = 0.0
+	_hang_left = 0.0
 	_launch_airborne = launch_velocity.y > 0.0
 	if _launch_airborne or not is_on_floor() or cause != &"other":
 		_begin_air(cause)
@@ -154,6 +211,12 @@ func add_satchels(amount: int) -> int:
 	if satchel != null and satchel.has_method(&"add_satchels"):
 		return int(satchel.call(&"add_satchels", amount))
 	return 0
+
+
+## Mouse motion in pixels turns the view; Invert Y flips the pitch.
+func mouse_look(motion: Vector2) -> void:
+	var pitch: float = motion.y if Tune.data.look_invert_y else -motion.y
+	look(Vector2(motion.x, pitch) * Tune.data.player_mouse_sensitivity_deg)
 
 
 ## Turns by `degrees` (x: right, y: up). Yaw turns the body, pitch only the camera.

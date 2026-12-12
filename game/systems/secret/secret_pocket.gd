@@ -1,0 +1,207 @@
+class_name SecretPocket
+extends Node3D
+## A walk-in alcove with a door (D-006 proposal C, Secrets). Origin on the floor at the door, the
+## alcove runs toward -Z. `tool` says what opens it: `&""` a `SecretPadlock` (set its `pocket`
+## path to this node), `&"grapple"` a dead hook out front, `&"satchel"` a sealed vent plate in the
+## door, `&"any"` both. Tool devices are inert until the player owns the tool, so a first run shows
+## a shut pocket that tells you what it wants. Walking into the inside once it is open reports
+## `Ledger.report_secret(level_id, secret_id, tool != &"")` a single time.
+## Falling out of the pocket is covered by the player's fall death (#610): no second mechanism here.
+## Numbers: `Tune.data.secret_kit_*`.
+
+signal opened()
+
+const GrapplePointScene := preload("res://levels/props/grapple_point.tscn")
+## Low-poly copies of the SAM 3D lifts (tools/proof/sam3d_lowpoly.gd): half their triangles, same look.
+const HatchScene := preload("res://systems/secret/secret_hatch_model.tscn")
+const SealedVentScene := preload("res://systems/secret/secret_vent_model.tscn")
+## Model extents (m) the scenes are fitted from: the hatch is 1 x 1 x 0.7, the vent 0.9 x 0.75 x 0.86.
+## The hatch's hinges are on its -X side (its left as you face it); the door slides up, so the
+## `Hinge` marker only records where a swing door would pivot.
+const HATCH_SIZE := Vector3(1.0, 1.0, 0.7)
+const VENT_SIZE := Vector3(0.9, 0.75, 0.86)
+const IRON := Color(0.17, 0.16, 0.18)
+## Muted rust brown, kept well away from the reserved weakpoint amber.
+const OCHRE := Color(0.4, 0.31, 0.25)
+const BONE := Color(0.92, 0.89, 0.81)
+const WALL_T := 0.2
+
+@export var level_id: StringName = &""
+@export var secret_id: StringName = &""
+## `&""` (padlock), `&"grapple"`, `&"satchel"` or `&"any"`.
+@export var tool: StringName = &""
+
+## Injected by tests; the `Ledger` autoload when null.
+var ledger: Node = null
+var is_open: bool = false
+var reported: bool = false
+
+var _door: StaticBody3D
+var _door_shape: CollisionShape3D
+var _inside: Area3D
+var _hook: Node3D
+var _vent: Node3D
+
+
+func _ready() -> void:
+	_build()
+	_inside.body_entered.connect(_on_body_entered)
+	if tool == &"grapple" or tool == &"any":
+		_hook = GrapplePointScene.instantiate()
+		_hook.name = "DeadHook"
+		_hook.position = Vector3(0.0, 2.1, 2.2)
+		add_child(_hook)
+		Events.grapple_started.connect(_on_grapple_started)
+	if tool == &"satchel" or tool == &"any":
+		_vent = _build_vent()
+		_door.add_child(_vent)
+		Events.explosion.connect(_on_explosion)
+	set_physics_process(_hook != null)
+	_refresh_hook()
+
+
+func _exit_tree() -> void:
+	if Events.grapple_started.is_connected(_on_grapple_started):
+		Events.grapple_started.disconnect(_on_grapple_started)
+	if Events.explosion.is_connected(_on_explosion):
+		Events.explosion.disconnect(_on_explosion)
+
+
+func _physics_process(_delta: float) -> void:
+	_refresh_hook()
+
+
+## Slides the door up and lets the player in. Safe to call twice.
+func open() -> void:
+	if is_open:
+		return
+	is_open = true
+	_door_shape.set_deferred(&"disabled", true)
+	if _hook != null:
+		_hook.set(&"enabled", false)
+	var tween: Tween = create_tween()
+	tween.tween_property(_door, "position:y", _size().y + 0.1, Tune.data.secret_kit_door_open_s) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	opened.emit()
+	for body: Node3D in _inside.get_overlapping_bodies():
+		_on_body_entered(body)
+
+
+func _hook_owned() -> bool:
+	return Skills.is_tool_available(&"grapple")
+
+
+func _vent_owned() -> bool:
+	return Skills.is_tool_available(&"satchel")
+
+
+func _refresh_hook() -> void:
+	if _hook != null and not is_open:
+		_hook.set(&"enabled", _hook_owned())
+
+
+func _on_grapple_started(point: Node3D) -> void:
+	if point != null and point == _hook and _hook_owned():
+		open()
+
+
+func _on_explosion(origin: Vector3, radius: float, _force: float, _source: Node) -> void:
+	if _vent == null or is_open or not _vent_owned():
+		return
+	if _vent.global_position.distance_to(origin) <= radius + Tune.data.secret_kit_vent_reach_m:
+		open()
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if not is_open or reported or not (body is CharacterBody3D and body.has_method(&"launch")):
+		return
+	reported = true
+	var book: Node = ledger if ledger != null else Ledger
+	book.report_secret(level_id, secret_id, tool != &"")
+
+
+func _size() -> Vector3:
+	return Tune.data.secret_kit_pocket_size
+
+
+func _box(parent: Node3D, size: Vector3, at: Vector3, color: Color, collide := true) -> void:
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mesh.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mesh.material_override = mat
+	mesh.position = at
+	parent.add_child(mesh)
+	if collide:
+		var shape := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = size
+		shape.shape = bs
+		shape.position = at
+		parent.add_child(shape)
+
+
+func _build() -> void:
+	var s: Vector3 = _size()
+	var shell := StaticBody3D.new()
+	shell.name = "Shell"
+	add_child(shell)
+	_box(shell, Vector3(s.x, WALL_T, s.z), Vector3(0, -WALL_T / 2.0, -s.z / 2.0), IRON)
+	_box(shell, Vector3(s.x, WALL_T, s.z), Vector3(0, s.y + WALL_T / 2.0, -s.z / 2.0), IRON)
+	for side: float in [-1.0, 1.0]:
+		_box(shell, Vector3(WALL_T, s.y, s.z), Vector3(side * (s.x + WALL_T) / 2.0, s.y / 2.0, -s.z / 2.0), IRON)
+	_box(shell, Vector3(s.x, s.y, WALL_T), Vector3(0, s.y / 2.0, -s.z - WALL_T / 2.0), IRON)
+	_door = StaticBody3D.new()
+	_door.name = "Door"
+	add_child(_door)
+	var door_size := Vector3(s.x, s.y, WALL_T)
+	_door.add_child(_fit_model(HatchScene, HATCH_SIZE, door_size, Vector3(0, s.y / 2.0, WALL_T / 2.0), "Hatch"))
+	var hinge := Marker3D.new()
+	hinge.name = "Hinge"
+	hinge.position = Vector3(-s.x / 2.0, s.y / 2.0, WALL_T)
+	_door.add_child(hinge)
+	_door_shape = CollisionShape3D.new()
+	var ds := BoxShape3D.new()
+	ds.size = door_size
+	_door_shape.shape = ds
+	_door_shape.position = Vector3(0, s.y / 2.0, WALL_T / 2.0)
+	_door.add_child(_door_shape)
+	_inside = Area3D.new()
+	_inside.name = "Inside"
+	var shape := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(s.x - 0.2, s.y - 0.2, s.z - 0.4)
+	shape.shape = bs
+	_inside.position = Vector3(0, s.y / 2.0, -s.z / 2.0)
+	_inside.add_child(shape)
+	add_child(_inside)
+	var light := OmniLight3D.new()
+	light.position = Vector3(0, s.y - 0.4, -s.z / 2.0)
+	light.omni_range = s.z + 1.5
+	light.light_energy = 0.6
+	add_child(light)
+
+
+## The sealed vent plate: the SAM 3D vent cover, squashed flat into the door.
+func _build_vent() -> Node3D:
+	var plate := Node3D.new()
+	plate.name = "VentPlate"
+	plate.position = Vector3(0, 1.3, WALL_T + 0.06)
+	plate.add_child(_fit_model(SealedVentScene, VENT_SIZE, Vector3(1.1, 0.8, 0.12), Vector3.ZERO, "Model"))
+	return plate
+
+
+## `scene` stretched so its `model_size` box fills `fit`: the box's centre goes on `centre`, the
+## model's base-centre pivot ends at the bottom and its back face at the back. Collision off.
+func _fit_model(scene: PackedScene, model_size: Vector3, fit: Vector3, centre: Vector3, node_name: String) -> Node3D:
+	var model: Node3D = scene.instantiate()
+	model.name = node_name
+	var k: Vector3 = fit / model_size
+	model.scale = k
+	model.position = centre + Vector3(0.0, -fit.y / 2.0, 0.0)
+	if model is CollisionObject3D:
+		(model as CollisionObject3D).collision_layer = 0
+		(model as CollisionObject3D).collision_mask = 0
+	return model

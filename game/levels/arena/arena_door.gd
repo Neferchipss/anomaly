@@ -2,6 +2,8 @@ class_name ArenaDoor
 extends Node3D
 ## Sliding slab door that locks an `Arena` on entry and opens on clear.
 ## Uses `Tune.data.arena_door_close_s` and `Tune.data.arena_door_open_s` for slide durations.
+## Mesh nodes on the slab with "chevron" in their name are the locked marking (DESIGN, Arena rules): they show
+## while the door is locked and hide once it is fully open (the raised slab is still in view above the doorway).
 
 enum State { OPEN, CLOSING, CLOSED, OPENING }
 
@@ -20,6 +22,7 @@ var _tween: Tween
 
 
 func _ready() -> void:
+	add_to_group(&"arena_door")
 	_slab.sync_to_physics = false
 	if start_locked:
 		lock(true)
@@ -54,12 +57,14 @@ func lock(instant: bool = false) -> void:
 		_kill_tween()
 		_slab.position = Vector3.ZERO
 		_state = State.CLOSED
+		_show_chevrons(true)
 		locked.emit()
 		return
 	if _state == State.CLOSED or _state == State.CLOSING:
 		return
 	_kill_tween()
 	_state = State.CLOSING
+	_show_chevrons(true)
 	_on_lock_started()
 	var duration: float = _get_close_duration()
 	_tween = create_tween()
@@ -79,6 +84,7 @@ func unlock(instant: bool = false) -> void:
 		_kill_tween()
 		_slab.position = open_offset
 		_state = State.OPEN
+		_show_chevrons(false)
 		unlocked.emit()
 		return
 	if _state == State.OPEN or _state == State.OPENING:
@@ -92,6 +98,11 @@ func unlock(instant: bool = false) -> void:
 	_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_slab, "position", open_offset, duration)
 	_tween.finished.connect(_on_open_finished)
+
+
+func _show_chevrons(shown: bool) -> void:
+	for node: Node in _slab.find_children("*hevron*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).visible = shown
 
 
 func _get_close_duration() -> float:
@@ -125,4 +136,5 @@ func _on_close_finished() -> void:
 func _on_open_finished() -> void:
 	_tween = null
 	_state = State.OPEN
+	_show_chevrons(false)
 	unlocked.emit()

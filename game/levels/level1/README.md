@@ -236,3 +236,54 @@ Per NEFER's binding **Meaningful and Well-Designed** standard (`design/VISION.md
    - Pure luminance and silhouette contrast: shadowed sandstone cleft → sun-drenched ridge → dark-framed ruin arch framing a bright sunset sky gap (C1A); dark slate culvert → bright sunlit skylight shaft → blinding sunset sky gap and warm-white `#fff4e0` outflow bounce on the survey ledge (C1B). Zero amber (`#ffb21f`), cyan (`#36f0ff`), red (`#ff2d3a`), or acid green (`#9dff4a`) appear anywhere in either scene.
 
 **Audio on the level root:** `level_1.tscn` instances `CombatMusic`, `CombatAudio`, `JackalClawAudio` and `JackalPouncerAudio` (`res://audio/`), so gunfire, hits, Claws and Pouncers are heard; each finds its own targets.
+
+---
+
+## Breadcrumb lighting (#700)
+
+A new player should never wonder where to go after a fight. Every connector (`l1_c1a_sunlit_ridge`, `l1_c1b_siphon_culvert`, `l1_c2_exit_connector`) carries one `BreadcrumbLamps` node (`breadcrumb_lamps.gd`, `class_name BreadcrumbLamps`) holding a trail of warm-white work lamps from `Start` to `End`. No text, no arrows, no new art.
+
+| Node | What it is |
+|---|---|
+| `BreadcrumbLamps` | `Node3D` with `arena_ids: Array[StringName]`. Listens to `Events.arena_cleared`; when one of `arena_ids` clears (empty = any clear) it eases every lamp from dim to lit over `FADE_S` (1.6 s). **Empty `arena_ids` = lit instantly at `_ready` and stays on** (C1A, the walk before any fight). `lit` is the state; `light_up(instant)` and `lamps()` are the test hooks |
+| `BreadcrumbLamps/Lamp01..NN` | `OmniLight3D`, warm-white `#fff4e0` (set by the script constant `LAMP_COLOR` on every lamp, housing and `ExitGlow`; DESIGN reserves no amber/orange for wayfinding, so it can't read as weakpoint amber `#ffb21f`), `omni_range` 5 m, `shadow_enabled = false`, energy **0.4 dim / 1.2 lit**. Placed on alternate sides of the walkable centerline, 0.9 m up, at most 8 m apart (3D distance); first lamp near `Start`, last near `End`. At `_ready` each gets a small emissive `Housing` mesh (no shadows, no collision) |
+| `BreadcrumbLamps/ExitGlow` | C2 only: a faint downward `SpotLight3D` over the level exit (energy 0.5 dim / 1.4 lit, no shadows) |
+
+| Connector | Lamps | Lit by |
+|---|---:|---|
+| C1A Sunlit Ridge | 26 | always lit (`arena_ids = []`) |
+| C1B Siphon Culvert | 30 | `l1_a1_dry_cistern` |
+| C2 Exit Connector | 4 + `ExitGlow` | `l1_a2_windmill_basin` |
+
+Notes: C1A comes before any fight, so its lamps are lit from the first frame: the first walk is the only walk anyone takes there. Spacing `<= 8 m` over `157 m` / `199 m` walks needs 26 / 30 lamps, so the brief's "4 to 6 lamps per connector" only fits the short C2 (see the PR). Test: `game/tests/test_level1_breadcrumbs.gd`.
+
+---
+
+## The Ledger layer (#630, `l1_ledger.tscn`)
+
+Instanced as `Ledger` in `level_1.tscn`. Global coordinates. Test `test_level1_ledger.gd`; proof `proof/ledger_proof.tscn` + `tools/shots/task-630.json`.
+
+| # | Prop | Where | Why there |
+|---|---|---|---|
+| 1 | crate | Ridge vista, by the east parapet | First thing off the cleft: teaches "marked things break" with no pressure |
+| 2 | junk | Ridge, the buggy spill | The fleeing family's cargo; draws the eye to the story beat |
+| 3 | drum | Ridge, east parapet bend | Pulls the walker to the ravine view of the wreck |
+| 4 | crate | Ridge, beside the scrap crate and arch | Last smash before the one-way drop |
+| 5, 6 | jar, crate | Dry Cistern NW and SE rim terraces | Rewards running the figure-8 loop |
+| 7 | lamp | Culvert entry, over the severed cable | Teaches looking up before the skylight |
+| 8 | drum | Culvert, opposite the cracked bulkhead | Marks the Level 3 revisit spot |
+| 9 | jar | Culvert survey ledge | Smashed while reading Arena 2 |
+| 10 | crate | Windmill Basin west dune ridge | The height route's reward |
+| 11, 12 | crate, jar | Inside the Secret pocket | Pay for finding it |
+
+**Secret `l1_open`:** an iron pump closet in the south-west corner of the culvert's skylight chamber, behind the severed cable. The padlock on its post (north of the door) opens it on a weakpoint hit only. Ground level, so there is no jump to miss. `Secret/RemnantSpot` is the placeholder for a Remnant.
+
+**Toys (unmarked, no reward):** a sign on the vista and the dormant jackal shell in the lower culvert fall flat when shot, then creak back up (`toy_prop.gd`).
+
+**Arena cover:** the Cistern's two side troughs, the Basin's two south troughs and its crate stack are rows of 1.1 m cover crates (12 in all, `arena_id` set; ammo only, 2 drops per arena). The Basin's north apron and dune parapets stay stone.
+
+---
+
+## Scavenger camp dressing (#929, `l1_camp_dressing.tscn`)
+
+Instanced as `CampDressing` in `level_1.tscn` (global coordinates, groups `Ridge`, `Culvert`, `A1`, `A2`). 13 SAM 3D props (batch 1 and 2: barrel, jerry_can, tarp_bundle, water_tank, crate_stack, oil_lantern) in six clusters of 2-3, each an instance of the shared prop scene. The count is capped by the level's tri budget (props are 2.9k-5.8k tris each, so the cheap jerry cans and lanterns are the ones repeated). Clusters sit on the ridge's east shoulder, in the culvert, on the Cistern landing and on the Basin's south apron. Test `test_l1_dressing.gd` checks floor, footprint, walking line (PathWaypoints), arena core, chutes/doors/pickups/lamps/Ledger props, cluster size and the draw-item budget. Proof: `proof/l1_dressing_proof.tscn` + `tools/shots/task-929.json`.

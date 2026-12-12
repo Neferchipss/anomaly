@@ -1,5 +1,31 @@
 # Level 5 — Inside the Factory
 
+## The Ledger map (`l5_ledger_layer.tscn`, task #665)
+
+The fun layer (D-006 proposal C) is one scene, `L5Ledger`, instanced by `level_5.tscn`; positions are in Level 5 space (the route runs -Z and down: Breach Intake y 0 to -16, z 0 to -228; Foundry floor y -22, z -240 to -276; Catwalk landing y -16, z -380 to -412, top deck y -8, z -476 to -532). `level_id = level_5`. Test: `game/tests/test_level5_ledger.gd`.
+
+| Where | Marked props (12) | Remnants (5) | Secrets / other |
+|---|---|---|---|
+| **C5A Breach Intake** yard + Piston Hall + Overlook | `l5_m01` crate, `l5_m02` drum (yard W), `l5_m03` lamp, `l5_m04` junk (Piston Hall), `l5_m05` jar (Overlook W) | `l5_boot` (yard E end), `l5_ration_tag` (Piston Hall W) | signs `sign_10` (yard), `sign_11` (Piston Hall); tableau `tableau_brute_oven` (Overlook E) |
+| **Open Secret `l5_open`** (yard E wall, z -22) | `l5_m11` crate, `l5_m12` drum inside | | padlock on the door; the amber keyhole is the weakpoint, shooting it opens the door and the padlock drops off |
+| **A1 Furnace Foundry** | `l5_m06` drum (W floor), `l5_m07` crate (E floor): 2 of the allowed 3 | | 4 cover crates (`CoverCrate_N1/N2/S1/S2`, 2 hits, ammo only, per-arena cap) replace the four low cover boxes; the furnace vents are untouched |
+| **C5B Spine Catwalk** landing + top deck | `l5_m08` lamp, `l5_m09` junk (landing), `l5_m10` crate (top deck W) | `l5_wedding_wire` (landing E), `l5_work_card` (top deck E) | sign `sign_12` (landing E) |
+| **Tool Secret `l5_tool`** (landing far W corner, z -407.5) | | `l5_radio_battery` | `tool = any`: a dead hook out front (grapple it) and a sealed vent plate in the door (blast it); holds Contraband `l5_contraband` |
+
+Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside the Foundry; 5 Remnants (2 in the Intake, 2 on the Catwalk, 1 in the Tool pocket; none in the arena); 2 Secrets. The Tool pocket is a self-built box in the landing's west corner, off the centre line the ramps use; nothing on the route needs it. A fall off the Catwalk is killed and respawned by the player's fall death (#610). Level 5 starts with every tool, so the `any` pocket opens to whichever you use first; the test sets an empty kit to prove both devices are inert until their tool is owned.
+
+**Toys (#1125, unmarked, no reward; `Toys` node, `level1/toy_prop.gd`):** `IntakeSign` (`sign_08`, Piston shaft east rim at z -150), `PistonShell` (dormant jackal shell, Overlook east side at z -195) and `LandingSign` (`sign_09`, Catwalk landing west rim at z -372). Each falls flat when shot and creaks back up in under 3 s; all at least 20 m from every `SpawnChute`. Test `test_level_toys.gd`.
+
+`l5_ledger_layer.gd`: each Foundry `CoverCrate_*` replaces a CSG cover box (the Foundry test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l5_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once. Proof-only overlays are in `proof/task_665_*`.
+
+## The assembled level (`level_5.tscn`, `level_5.gd`, #603)
+
+Order: C5A Breach Intake (origin) -> A1 Furnace Foundry at `(0, -22, -258.4)` (its entry alcove floor meets the Intake's overlook deck at `y -16`) -> C5B Spine Catwalk at `(-15, -22, -289.8)` (its landing starts where the Foundry's exit stub ends) -> `l5_boss_heart.tscn` at `(-15, -14.5, -564.8)` (its entry stub meets the Catwalk's top deck, `y 14` local). Pieces are instanced whole; `Level5.STRIP` removes what only makes sense stand-alone (extra Player/HUD/spawns/environments, the Intake's side walls + rail + catch floor, the Foundry's alcove back wall and exit-stub end cap, the Catwalk's back/far walls). Patch nodes close the joints again: `IntakeWalls` (side walls shortened to the alcove, end wall with the alcove opening), `CatwalkPatch/BackWall` (behind the landing, opening for the stub), `CatwalkPatch/DeckEnd` (far wall with a 2.4 x 2.8 doorway into the boss hall tunnel). `_open_boss_tunnel()` cuts the boss stub's 0.6 m outer cap at runtime (the boss scene file is not edited).
+- No `LevelExit`: the level ends when the boss dies. **`Level5.complete_level()`** emits `Events.level_completed(&"level_5", time_sec)` once and ignores later calls (returns true only on the call that emitted). The boss task (#565) connects the boss's death to it.
+- Spawn at the Intake's yard. Death inside the Foundry restarts that arena (its own checkpoint). No ambience yet (the Level 4/5 ambience task adds it); `CombatMusic` uses the default track set.
+- Test `game/tests/test_level_5.gd`; proof driver `level_5_proof.tscn` (`task-603.json`: roofs hidden, route dotted).
+- Gotcha: the Catwalk's art dressing (`art/env/level5/l5_dress_catwalk.gd`) looks up `Geometry/Floors/TopDeck` and friends, so never strip those nodes; patch around them instead.
+
 ## Boss stage: the Heart of the Wreck (`l5_boss_heart.tscn`, task #448)
 
 Greybox, 56 m across (hall radius 29 m, walls 1 m thick), 22 m ceiling. Controller `l5_boss_heart.gd` (`class_name BossHeartStage`), supply stations `l5_supply_station.gd` (`SupplyStation`). Test: `game/tests/test_l5_boss_heart.gd`.
@@ -40,7 +66,7 @@ No boss ships here. The stage exposes:
 - **Slag (Phase 2 only):** `SlagFloor` glows over `r 6.6..22`; `is_slag_at(p)` is true for feet below `slag_height_m` (0.4) on the floor ring, except ramp strips. Fin tops, gallery, plinth, ramps and the air (hooks) are safe. `slag_dps` 14, in 0.25 s bites. 8 `SlagGeyser`s (`l5_slag_geyser.gd`) cycle rest, **1.5 s orange crack glow**, 1.2 s column (45 dps), staggered so about two are up at once. Phases 1, 3, `end_fight()` and `reset_fight()` drain it (`slag_changed(active)`).
 - **Refills:** on `Events.boss_window` the stage restores full health, full ammo reserves and `satchel_max` satchels (`drop_refill()`, `refill_dropped(player)`). `GalleryStation_3` is a satchel-only rim station (`always_on`, 6 s respawn): `get_satchel_station()`.
 - **Adds as `ArenaWave` `.tres`** (`phase_waves[phase]`, one enemy per chute, 4 max): P1 `l5_boss_wave_p1` 2 Claws + 2 Pouncers; P2 `l5_boss_wave_p2` 1 Brute + 3 Kites (they clamp under the 22 m ceiling themselves); P3 `l5_boss_wave_p3` 2 Pouncers + 2 Claws, then `late_wave_phase3` (`l5_boss_wave_p3_late`, 1 Brute) after `late_wave_delay_s` (35 s). `step(delta)` runs the slag, geysers and that timer (`_process` calls it).
-- Test `test_l5_boss_phases.gd`; proof driver `l5_phase_proof.tscn` (`task-563.json`).
+- Test `test_l5_boss_phases.gd`; proof driver `proof/l5_phase_proof.tscn` (`task-563.json`).
 
 ### Levels lane standard
 - **Teaches / tests:** everything at once: orbit the hall by grapple while the boss works, drop to the floor lanes for cover-as-movement behind fins, blast-jump to the gallery for height.
@@ -57,14 +83,14 @@ Greybox walks from D-003 Proposal C (task #446). Both pieces face `-Z`, expose `
 
 - **Pistons:** 12 `Piston` nodes (group `piston`) of head + shaft + collar, cycling with a slow-rise / hard-slam stroke (`PISTON_PERIOD_S = 3.4`, stroke 5 m, staggered phases; `set_time(t)` gives a deterministic pose). Visual only, no collision; the head bottom never gets closer than `8.5 m` to the floor beneath it (tested over a full cycle).
 - **Siphon cables:** 8 black cables (`Cable_L1..L4_*`, group `siphon_cable`) run along the roof from the breach and drop into the `FurnaceManifold`.
-- **Fuse banks (D-006 stub):** 8 `FuseBank*` boxes (group `fuse_bank`, meta `d006_stub`, `smashable`) against the walls beside the descent, clear of the path. They do nothing yet; the D-006 task makes them smashable.
+- **Fuse banks (salvage props):** 8 `FuseBank*` boxes (group `fuse_bank`, meta `salvage_prop`, `smashable`) against the walls beside the descent, clear of the path. They are smashable salvage props.
 - **Story beat:** `StoryBeat_WhatTheWreckWasHarvesting` (`Marker3D`, meta `story_beat = "[STORY BEAT: what the wreck was harvesting]"`) where the cables converge. NEFER writes the story.
 
 ## C5B — The Spine Catwalk (`l5_c5b_spine_catwalk.tscn`, `l5_c5b_spine_catwalk.gd`)
 
 ~223 m, ~21.2 s. Foundry exit landing → 8 m girder ramp up to `+6 m` → terminal landing → ramp up to `+14 m` → top deck → `BossHallEntryFrame` (placeholder, warm-white). 1.9 m collidable rails keep a walker on the bridge; the whole chamber is enclosed (walls, ceiling, catch floor at `-34 m`) and the glowing core sits under the bridge.
 
-- **Terminal (D-005 stub):** `SkillTerminal` (group `skill_terminal`, meta `d005_stub`) on the landing, west side.
+- **Terminal (skill terminal):** `SkillTerminal` (group `skill_terminal`, meta `skill_terminal`) on the landing, west side.
 - **Cache:** `SupplyCache` (group `supply_cache`) on the landing, east side: `health_large`, `ammo_rifle_pickup`, `ammo_volley_pickup`, `satchel_pickup`.
 - **The wreck wakes:** `WakeTrigger` (`Area3D`) near the top of the second ramp. On the player entering, `wake()` runs once: the four rib arches ahead (group `shudder_rib`) shudder and the script emits `wreck_woke`. **No music contract exists yet**, so nothing drops the music; the audio lane should connect to `wreck_woke`.
 - **Story beat:** `StoryBeat_TheWreckWakesUp` (`Marker3D`, meta `story_beat = "[STORY BEAT: The Wreck Wakes Up]"`).
@@ -78,3 +104,31 @@ Exits (`ExitWarm`, the two frames, terminal and cache lights) are neutral warm w
 - **Points to the wreck:** you are inside it; furnace light ahead, cables converging down to it, then the glowing core under the bridge and arches shuddering toward the boss hall.
 - **Routes:** each walk is a single line (connector pieces); C5B has a landing with two sides (terminal / cache). No dead ends.
 - **Navigation reads:** the ember glow at the end of each view, rib arches marching toward it, and warm-white frames at each exit; no HUD arrows, no reserved colours.
+
+## A1 — The Furnace Foundry (`l5_a1_furnace_foundry.tscn`, `l5_a1_furnace_foundry.gd`, #452)
+
+Enclosed turbine hall, `42 × 36 m`, ceiling underside `15 m`, 4 waves, every enemy type. Everything is CSG greybox generated into one scene; walls/ceiling are closed, so containment holds on every tier.
+
+- **Tiers.** `0 m` floor annulus; recessed slag pit (`-3 m`, walkable, two `3 m`-rise exit ramps `PitRampWest/East`); **two concentric catwalk rings at `6.0 m`** (`Geometry/Rings`: `OuterRing*` 2.5 m wide, `InnerRing*` 2.5 m wide, joined by `ConnectorWest/East`); **4 narrow pit bridges** at `6.0 m` (`Geometry/Bridges`, 1.6 m wide, two along X, two along Z); `RampWest/East` (26.6°) carry the floor up to the outer ring. Entry alcove is at ring height (`PlayerSpawn` `(0, 6, 27.5)`), so the fight opens on the catwalk looking across the pit; the exit `BlastShutter` (`(-15, 0, -18.2)`, 2.4 m) is on the north wall with a closed stub behind it where the connector joins later.
+- **Trusses.** 4 girders at `13.0–14.2 m` (`Geometry/Trusses`). `FurnaceFoundryController` holds every live Kite at `10–11.8 m` over the hall floor. Tune's Kite band (`6–12 m`, D-001) is measured from the player's feet, so on its own it would carry a Kite to `13.5 m` between the trusses when the player stands on a ring; the global value is not changed.
+- **Grapple hooks (5, `GrapplePoints/`).** Hang from the trusses at `11.5 m`: `Grapple_North_West/East` (20 m apart), `Grapple_West/East`, `Grapple_Entry` (visible from the spawn). Each has a neighbour `18–24 m` away.
+- **Satchel ledges (2, `Geometry/SatchelLedges`).** `Ledge_SouthWest/East`, top `6.5 m`, flush with the outer ring's south inner edge: a blast jump from the floor lands on them, they cost a satchel, and they hold the large health and a rifle ammo pickup.
+- **Furnace vents (2).** `Vent_NorthWest` `(-13.5, 0, -12)` and `Vent_NorthEast` `(13.5, 0, -12)` (the #447 `FurnaceVent` prop, staggered by 3.5 s) on the north floor rim, between the chutes and the pit, in reach of satchel blasts from the rings and the floor. `FurnaceFoundryController.get_vents()` returns them.
+- **Chutes.** 8 floor `SpawnChute`s on the walls (out of the entry's sight line), 4 Kite chutes on cantilevered brackets at `9 m` under the north/south rings, and three `1.5×` scaled chutes (`brute_w`, `brute_e`, `herald_n`) because a Brute (3.4 m) and Herald (3.5 m) do not fit the stock casing.
+- **Waves** (`l5_a1_wave_1..4.tres`, one enemy per marker per wave):
+| Wave | Enemies | Notes |
+|---|---|---|
+| 1 | 6 Claws, 2 Kites | Kites debut under the trusses |
+| 2 | **Brute #1** (`brute_w`), 3 Claws, 2 Pouncers | `advance_ratio_override = 0.25` so the Brute alone does not hold Wave 3 back |
+| 3 | Herald (`herald_n`), 4 Claws, 2 Pouncers, 2 Kites | the only Herald; Brute #1 may still be alive |
+| 4 | **Brute #2** (`brute_e`), 5 Claws, 3 Pouncers, 2 Kites | the only wave where 2 Brutes may be alive at once |
+
+- **Lighting.** The surface shader ignores ambient light, so the hall is keyed by one unshadowed neutral `DirectionalLight3D` (tops, sides and walls fall in different comic bands), with soft steel omni fill and the ember pit glow.
+
+Test: `game/tests/test_l5_a1_furnace_foundry.gd`. `l5_a1_proof.tscn/.gd` hold both vents in their active phase (and hide the slab) for `game/tools/shots/task-452.json`.
+
+**Levels lane standard.** *Teaches/tests:* the final exam: every tool and every enemy at once; the vents and the two Brutes force blast-jumps and grapple routes. *World:* the foundry is where the siphon cables end: they drop from the ceiling into the slag pit. *Points to the wreck:* you are inside it; the pit glow and cables converge below the rings. *Routes:* two ring loops, 4 bridges, 2 ramps, 2 satchel ledges, grapple hooks; no dead ends (every ring has 2 ways down). *Navigation reads:* warm-white exit light at the north shutter; ember pit glow is dressing only.
+
+## Exit lamps (#1187)
+
+`l5_exit_lamps.gd` (`L5ExitLamps`): `ExitLamps` node in the Foundry (12 floor posts, arena to exit door) and the Catwalk (10 deck-rail posts toward the boss hall door). Glow housings only, no real lights (both rooms are already over the six-light limit). Dark until `Events.arena_cleared(l5_a1_furnace_foundry)`, then switch on in order, all `#fff4e0`. Test `test_l5_exit_lamps.gd`, proof `l5_exit_lamps_proof.tscn` + `task-1187.json`.

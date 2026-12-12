@@ -30,6 +30,16 @@ const FALL_TIMEOUT_S := 6.0
 ## How far outside the orbit band a throw may still start.
 const THROW_RANGE_SLACK_M := 1.0
 const KNOCKBACK_DECAY_MPS2 := 14.0
+## Blocked-orbit recovery (#698): a Kite farther than this from where it wants to be, and moving
+## that has not moved more than `BLOCKED_MOVE_M` for `kite_blocked_time_s`, counts as blocked.
+const BLOCKED_ERROR_M := 1.0
+const BLOCKED_MOVE_M := 1.0
+const GOAL_ARRIVE_M := 1.5
+const MAX_ORBIT_REPICKS := 3
+## Angle (from where the Kite is now) and band fraction of each re-pick; the 4th block falls back.
+const REPICK_ANGLES_DEG: Array[float] = [110.0, 220.0, 160.0]
+const REPICK_ALTITUDE_FRACTIONS: Array[float] = [0.9, 0.1, 0.5]
+const FALLBACK_LIFT_M := 3.0
 
 enum State {
 	ORBIT,
@@ -49,6 +59,8 @@ signal crashed(landing_point: Vector3, hurt_enemies: bool)
 @export var target_path: NodePath = NodePath("")
 ## Stops autonomous movement and attacks (staged proof shots and tests).
 @export var ai_enabled: bool = true
+## Seconds a Kite may be blocked from where it wants to be before it picks a new orbit point (#698).
+@export_range(0.5, 10.0, 0.1) var kite_blocked_time_s: float = 2.5
 
 ## The harpoon currently in the air, if any.
 var harpoon: Node3D
@@ -70,6 +82,16 @@ var _fall_time: float = 0.0
 var _crash_hurts_enemies: bool = false
 var _killer: Node
 var _shadow: MeshInstance3D
+var _spawn_point: Vector3 = Vector3.ZERO
+var _last_wanted_altitude: float = 9.0
+var _blocked_for: float = 0.0
+var _blocked_anchor: Vector3 = Vector3.INF
+var _blocked_picks: int = 0
+var _goal_active: bool = false
+var _goal: Vector3 = Vector3.ZERO
+var _goal_is_fallback: bool = false
+var _goal_radius: float = 10.0
+var _goal_altitude: float = 9.0
 
 @onready var _visual: VisualScript = %VisualRoot as VisualScript
 @onready var _audio: AudioScript = %KiteAudio as AudioScript
@@ -79,6 +101,7 @@ func _ready() -> void:
 	var tune := Tune.data
 	max_health = tune.kite_health
 	super._ready()
+	_spawn_point = global_position
 	add_to_group(GROUP_SCRAP_KITE)
 	body_meshes = _visual.get_body_meshes()
 	# Spread altitude, radius and direction across several Kites so they don't stack.
@@ -109,7 +132,8 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		_visual.update_pose(delta, 0.0)
 		return
-	_visual.update_pose(delta, 0.0)
+	# Fly or glide by how fast it really moves (the animation follows the game, never the reverse).
+	_visual.update_pose(delta, velocity.length() / maxf(0.1, Tune.data.kite_drift_speed))
 
 
 func set_target(node: Node3D) -> void:
@@ -123,6 +147,21 @@ func get_state() -> State:
 ## Height of the Kite above the player's feet (the floor the orbit is measured from).
 func get_altitude_m() -> float:
 	return global_position.y - _floor_y()
+
+
+## The point the Kite is flying to after a block, or its own position when it is orbiting freely.
+func get_orbit_goal() -> Vector3:
+	return _goal if _goal_active else global_position
+
+
+## True while the Kite flies to the clear spot above its spawn after three failed re-picks.
+func is_goal_fallback() -> bool:
+	return _goal_active and _goal_is_fallback
+
+
+## Consecutive blocked re-picks made so far (0 once a goal is reached or the Kite moves freely).
+func get_blocked_picks() -> int:
+	return _blocked_picks
 
 
 func get_visual() -> VisualScript:
@@ -160,6 +199,8 @@ func _should_defer_death_on_hit(amount: float, _source: Node, is_weakpoint: bool
 func _on_damaged(_amount: float, source: Node, is_weakpoint: bool) -> void:
 	if _state != State.CRASH and health <= 0.0:
 		_start_crash(source, is_weakpoint)
+	elif _visual != null:
+		_visual.play_hit_react()
 
 
 func apply_stagger(duration_s: float = -1.0, extra_wp_mult: float = -1.0) -> void:
@@ -197,13 +238,16 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 	_state_time += delta
 	match _state:
 		State.ORBIT:
+			_update_blocked(delta)
 			return _tick_orbit(delta)
 		State.STOP, State.WINDUP:
 			_face(_target.global_position, delta)
 			_state_left -= delta
-			if _state == State.WINDUP:
-				var windup: float = maxf(0.001, Tune.data.kite_windup_s)
-				_visual.set_draw_back(1.0 - clampf(_state_left / windup, 0.0, 1.0))
+			# The throw clip's tell (stop + wind-up) is seeked to how far the tell has run.
+			var stop_s: float = Tune.data.kite_stop_s
+			var windup: float = maxf(0.001, Tune.data.kite_windup_s)
+			var tell_done: float = _state_time if _state == State.STOP else stop_s + windup - _state_left
+			_visual.set_tell_progress(tell_done / maxf(0.001, stop_s + windup))
 			if _state_left <= 0.0:
 				if _state == State.STOP:
 					_enter(State.WINDUP, Tune.data.kite_windup_s)
@@ -240,6 +284,8 @@ func _tick_orbit(delta: float) -> Vector3:
 	if is_on_wall():
 		_orbit_sign = -_orbit_sign
 	var drift: float = tune.kite_drift_speed
+	if _goal_active:
+		return _goal_velocity(delta)
 	var desired: Vector3 = radial.rotated(Vector3.UP, PI * 0.5 * _orbit_sign) * drift
 	desired += radial * clampf((_orbit_radius - dist) * RADIAL_GAIN, -drift, drift)
 	# Hard edges of the band: push back in whatever the orbit says.
@@ -250,8 +296,99 @@ func _tick_orbit(delta: float) -> Vector3:
 	desired = desired.limit_length(drift * 1.5)
 	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(desired, tune.kite_accel_mps2 * delta)
 
-	var wanted: float = _wanted_altitude(dist, delta) + sin(_bob_clock * TAU / maxf(0.1, tune.kite_bob_period_s)) * tune.kite_bob_m
+	_last_wanted_altitude = _wanted_altitude(dist, delta)
+	var wanted: float = _last_wanted_altitude + sin(_bob_clock * TAU / maxf(0.1, tune.kite_bob_period_s)) * tune.kite_bob_m
 	var climb: float = clampf((wanted - get_altitude_m()) * CLIMB_GAIN, -CLIMB_MAX_MPS, CLIMB_MAX_MPS)
+	return Vector3(flat.x, climb, flat.z)
+
+
+## Where this Kite wants to be: its goal after a block, else the orbit ring at its current angle.
+func _desired_point() -> Vector3:
+	if _goal_active:
+		return _goal
+	var rel := global_position - _target.global_position
+	rel.y = 0.0
+	var radial: Vector3 = rel.normalized() if rel.length() > 0.01 else Vector3.BACK
+	var point: Vector3 = _target.global_position + radial * _orbit_radius
+	point.y = _floor_y() + _last_wanted_altitude
+	return point
+
+
+## No-progress rule (#698): blocked from its desired point for `kite_blocked_time_s` means pick a
+## new orbit point (three times), then fall back to a clear spot above the spawn.
+func _update_blocked(delta: float) -> void:
+	var to_desired: Vector3 = _desired_point() - global_position
+	var error: float = to_desired.length()
+	if _goal_active and error <= GOAL_ARRIVE_M:
+		_goal_active = false
+		_goal_is_fallback = false
+		_blocked_picks = 0
+		_orbit_radius = _goal_radius
+		_base_altitude = _goal_altitude
+		_blocked_for = 0.0
+		return
+	# Blocked = away from the desired point and not getting anywhere: it has stayed within
+	# BLOCKED_MOVE_M of where the timer started (so a Kite chasing a fast player never counts).
+	if not is_finite(_blocked_anchor.x):
+		_blocked_anchor = global_position
+	var moved: bool = global_position.distance_to(_blocked_anchor) > BLOCKED_MOVE_M
+	if error <= BLOCKED_ERROR_M or moved:
+		_blocked_for = 0.0
+		_blocked_anchor = global_position
+		if not _goal_active:
+			_blocked_picks = 0
+		return
+	_blocked_for += delta
+	if _blocked_for >= kite_blocked_time_s - 0.0001:
+		_blocked_for = 0.0
+		_blocked_anchor = global_position
+		_repick_orbit_point()
+
+
+func _repick_orbit_point() -> void:
+	var tune := Tune.data
+	if _blocked_picks >= MAX_ORBIT_REPICKS:
+		_goal = _fallback_point()
+		_goal_is_fallback = true
+		_goal_active = true
+		_goal_radius = _min_throw_radius()
+		_goal_altitude = clampf(_goal.y - _floor_y(), tune.kite_altitude_min_m, tune.kite_altitude_max_m)
+		return
+	var rel := global_position - _target.global_position
+	rel.y = 0.0
+	var radial: Vector3 = rel.normalized() if rel.length() > 0.01 else Vector3.BACK
+	var angle: float = deg_to_rad(REPICK_ANGLES_DEG[_blocked_picks]) * _orbit_sign
+	var fraction: float = REPICK_ALTITUDE_FRACTIONS[_blocked_picks]
+	_goal_radius = lerpf(_min_throw_radius(), tune.kite_orbit_max_m, 0.5 if _blocked_picks != 1 else 0.2)
+	_goal_altitude = lerpf(tune.kite_altitude_min_m + tune.kite_bob_m, tune.kite_altitude_max_m - tune.kite_bob_m, fraction)
+	_goal = _target.global_position + radial.rotated(Vector3.UP, angle) * _goal_radius
+	_goal.y = _floor_y() + _goal_altitude
+	_goal_is_fallback = false
+	_goal_active = true
+	_blocked_picks += 1
+
+
+## A spot straight above the spawn point, as high as the ceiling leaves room for.
+func _fallback_point() -> Vector3:
+	var top: float = _spawn_point.y + FALLBACK_LIFT_M
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(_spawn_point, _spawn_point + Vector3.UP * FALLBACK_LIFT_M * 2.0)
+	query.exclude = [get_rid()]
+	var hit: Dictionary = space.intersect_ray(query)
+	if not hit.is_empty():
+		top = minf(top, (hit.position as Vector3).y - Tune.data.kite_ceiling_margin_m)
+	return Vector3(_spawn_point.x, maxf(top, _spawn_point.y), _spawn_point.z)
+
+
+func _goal_velocity(delta: float) -> Vector3:
+	var tune := Tune.data
+	var to_goal: Vector3 = _goal - global_position
+	var flat_goal := Vector3(to_goal.x, 0.0, to_goal.z)
+	var desired := Vector3.ZERO
+	if flat_goal.length() > 0.2:
+		desired = flat_goal.normalized() * tune.kite_drift_speed * 1.5
+	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(desired, tune.kite_accel_mps2 * delta)
+	var climb: float = clampf(to_goal.y * CLIMB_GAIN, -CLIMB_MAX_MPS, CLIMB_MAX_MPS)
 	return Vector3(flat.x, climb, flat.z)
 
 
@@ -482,6 +619,8 @@ func _enter(state: State, duration: float) -> void:
 	_state = state
 	_state_left = duration
 	_state_time = 0.0
+	_blocked_for = 0.0
+	_blocked_anchor = Vector3.INF
 
 
 func _face(point: Vector3, delta: float) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
@@ -9,14 +9,21 @@
 [ext_resource type="Resource" path="res://levels/level3/l3_a1_wave_2.tres" id="w2"]
 [ext_resource type="Resource" path="res://levels/level3/l3_a1_wave_3.tres" id="w3"]
 [ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="hs"]
+[ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="hl"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="ar"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_volley_pickup.tscn" id="av"]
+[ext_resource type="PackedScene" path="res://pickups/satchel_pickup.tscn" id="sat"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="combat_music"]
 [ext_resource type="Resource" path="res://audio/music/arena_l3/arena_l3.tres" id="track_set"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
+[ext_resource type="PackedScene" path="res://levels/level3/l3_bazaar_dressing.tscn" id="22_dress"]
+[ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
+[ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="l3tex_ground"]
+[ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_plaster_mudbrick.png" id="l3tex_trim_plaster_mudbrick"]
+[ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_tin_wood.png" id="l3tex_trim_tin_wood"]
 
 [sub_resource type="ShaderMaterial" id="m_street"]
 shader = ExtResource("20_surface")
@@ -27,6 +34,12 @@ shader_parameter/ink_color = Color(0.1647, 0.1255, 0.1020, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_floor_tex = ExtResource("l3tex_ground")
+shader_parameter/detail_floor_mean = Vector3(0.5629, 0.3381, 0.1558)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.5
+shader_parameter/pattern_strength = 0.3
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_bldg"]
 shader = ExtResource("20_surface")
@@ -37,6 +50,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_plaster_mudbrick")
+shader_parameter/detail_band_px = Vector2(6.0, 250.0)
+shader_parameter/detail_ppm = 100.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.6055, 0.3655, 0.1371)
+shader_parameter/detail_strength = 0.75
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_roof"]
 shader = ExtResource("20_surface")
@@ -57,6 +78,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(556.0, 704.0)
+shader_parameter/detail_ppm = 200.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3929, 0.2421, 0.1211)
+shader_parameter/detail_strength = 0.65
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_hull"]
 shader = ExtResource("20_surface")
@@ -87,6 +116,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(556.0, 704.0)
+shader_parameter/detail_ppm = 200.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3929, 0.2421, 0.1211)
+shader_parameter/detail_strength = 0.65
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_cart"]
 shader = ExtResource("20_surface")
@@ -97,6 +134,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(556.0, 704.0)
+shader_parameter/detail_ppm = 200.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3929, 0.2421, 0.1211)
+shader_parameter/detail_strength = 0.65
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_perch"]
 shader = ExtResource("20_surface")
@@ -107,6 +152,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(6.0, 248.0)
+shader_parameter/detail_ppm = 140.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3575, 0.2153, 0.1148)
+shader_parameter/detail_strength = 0.7
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_wall"]
 shader = ExtResource("20_surface")
@@ -117,6 +170,14 @@ shader_parameter/ink_color = Color(0.1647, 0.1176, 0.0941, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_plaster_mudbrick")
+shader_parameter/detail_band_px = Vector2(262.0, 468.0)
+shader_parameter/detail_ppm = 170.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4186, 0.1970, 0.0732)
+shader_parameter/detail_strength = 0.7
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_baffle"]
 shader = ExtResource("20_surface")
@@ -127,6 +188,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(556.0, 704.0)
+shader_parameter/detail_ppm = 200.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3929, 0.2421, 0.1211)
+shader_parameter/detail_strength = 0.65
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="StandardMaterial3D" id="m_wreck"]
 albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
@@ -548,52 +617,55 @@ material = SubResource("m_wall")
 [node name="Containment" type="Node3D" parent="."]
 
 [node name="Contain_West" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 7.25, 0)
 use_collision = true
-size = Vector3(1, 22, 62)
+size = Vector3(1, 22.5, 62)
 material = SubResource("m_wall")
 
 [node name="Contain_East" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 7.25, 0)
 use_collision = true
-size = Vector3(1, 22, 62)
+size = Vector3(1, 22.5, 62)
 material = SubResource("m_wall")
 
 [node name="Contain_North" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, 29.5)
 use_collision = true
-size = Vector3(28, 22, 1)
+size = Vector3(28, 22.5, 1)
 material = SubResource("m_wall")
 
 [node name="Contain_South" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, -29.5)
 use_collision = true
-size = Vector3(28, 22, 1)
+size = Vector3(28, 22.5, 1)
 material = SubResource("m_wall")
 
 [node name="Lip_West" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 17.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 18, 0)
 use_collision = true
 size = Vector3(2, 1, 60)
 material = SubResource("m_wall")
 
 [node name="Lip_East" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 17.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 18, 0)
 use_collision = true
 size = Vector3(2, 1, 60)
 material = SubResource("m_wall")
 
 [node name="Lip_North" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.5, 28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, 28)
 use_collision = true
 size = Vector3(26, 1, 2)
 material = SubResource("m_wall")
 
 [node name="Lip_South" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.5, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, -28)
 use_collision = true
 size = Vector3(26, 1, 2)
 material = SubResource("m_wall")
+
+[node name="BazaarDressing" parent="Props" instance=ExtResource("22_dress")]
+transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, 0, 0, 0)
 
 [node name="LaundryLines" type="Node3D" parent="Props"]
 
@@ -721,7 +793,7 @@ glb_path = "res://art/env/level3/l3_facade_a.glb"
 [node name="Facade1" type="Node3D" parent="Geometry/Buildings/Shanty_Wa"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.23529, 0, 0, 4.01, -1.75003, -4.2)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_a.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade2" type="Node3D" parent="Geometry/Buildings/Shanty_Wa"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.23529, 0, 0, 4.01, -1.75003, 0)
@@ -731,7 +803,7 @@ glb_path = "res://art/env/level3/l3_facade_a.glb"
 [node name="Facade3" type="Node3D" parent="Geometry/Buildings/Shanty_Wa"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.23529, 0, 0, 4.01, -1.75003, 4.2)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_a.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade4" type="Node3D" parent="Geometry/Buildings/Shanty_Wa"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.23529, 0, 0, 4.01, -1.75003, 8.4)
@@ -781,7 +853,7 @@ glb_path = "res://art/env/level3/l3_facade_b.glb"
 [node name="Facade1" type="Node3D" parent="Geometry/Buildings/Shanty_WT"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.07843, 0, 0, 4.01, -2.84997, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_b.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade2" type="Node3D" parent="Geometry/Buildings/Shanty_WT"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1.07843, 0, 0, 4.01, -2.84997, 3.66667)
@@ -811,7 +883,7 @@ glb_path = "res://art/env/level3/l3_facade_a.glb"
 [node name="Facade1" type="Node3D" parent="Geometry/Buildings/Shanty_Ea"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1.32353, 0, 0, -4.01, -1.75004, -2.25)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_a.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade2" type="Node3D" parent="Geometry/Buildings/Shanty_Ea"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1.32353, 0, 0, -4.01, -1.75004, 2.25)
@@ -841,7 +913,7 @@ glb_path = "res://art/env/level3/l3_roof_litter_a.glb"
 [node name="Facade0" type="Node3D" parent="Geometry/Buildings/Shanty_Eb"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1.47059, 0, 0, -4.01, -1.74999, -2.5)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_facade_b.glb"
+glb_path = "res://art/env/level3/l3_facade_c.glb"
 
 [node name="Facade1" type="Node3D" parent="Geometry/Buildings/Shanty_Eb"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1.47059, 0, 0, -4.01, -1.74999, 2.5)
@@ -1109,27 +1181,30 @@ omni_range = 9.0
 [node name="GrapplePoints" type="Node3D" parent="."]
 
 [node name="Grapple_1_EastTower" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 8.00991, 17.6545)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 8.00991, 18.6)
 
 [node name="Grapple_2_WestTower" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 7.85098, 14.15811)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0, 9.7, 15.2)
 
 [node name="Grapple_3_EastPerch" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 7.19257, -0.32694)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 7.19257, -0.32694)
 
 [node name="Grapple_4_WestPerch" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7.01094, -4.32281)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 7.01094, -3.0)
 
 [node name="Grapple_5_EastPerchSouth" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.37524, -18.30837)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 6.37524, -19.0)
 
 [node name="Grapple_6_WestPerchSouth" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 6.28442, -20.30631)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 6.28442, -20.8)
 
 [node name="PickupSpots" type="Node3D" parent="."]
 
 [node name="HealthSmall_WestRoofSouth" parent="PickupSpots" instance=ExtResource("hs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 4.01858, -10.6935)
+
+[node name="HealthLarge_EastRoofSouth" parent="PickupSpots" instance=ExtResource("hl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.1, -9)
 
 [node name="HealthSmall_EastRoofNorth" parent="PickupSpots" instance=ExtResource("hs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.79051, 6.28896)
@@ -1138,13 +1213,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.79051, 6.28896)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 4.85862, 7.78741)
 
 [node name="AmmoVolley_TopEnd" parent="PickupSpots" instance=ExtResource("av")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.65841, 14.48504)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.75, 16.5)
 
 [node name="AmmoRifle_TopEnd" parent="PickupSpots" instance=ExtResource("ar")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.65841, 14.48504)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.75, 16.5)
 
 [node name="AmmoVolley_BottomEnd" parent="PickupSpots" instance=ExtResource("av")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, -0.92178, -20.27906)
+
+[node name="Satchel_BottomEnd" parent="PickupSpots" instance=ExtResource("sat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, -0.92178, -20.27906)
 
 [node name="AmmoRifle_BottomEnd" parent="PickupSpots" instance=ExtResource("ar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -0.92178, -20.27906)
@@ -1256,3 +1334,6 @@ glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -1)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
+
+[node name="InkMerge" type="Node3D" parent="."]
+script = ExtResource("30_inkmerge")

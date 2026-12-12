@@ -1,0 +1,11 @@
+{
+  "scene": "res://levels/level4/l4_a2_killing_yard.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-730-yard-top", "position": [0.0, 60.0, 0.0], "look_at": [0.0, 0.0, -0.01], "fov": 50, "settle_frames": 20}
+  ]
+}

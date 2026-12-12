@@ -10,6 +10,12 @@ const HurtboxScript := preload("res://combat/hurtbox.gd")
 ## Summed physics deltas land a hair above or below the exact time.
 const TIME_EPSILON := 0.0001
 ## Small, because the viewmodel is drawn at about a third of its size, close to the camera.
+## The parry bash (#1291): the gun thrusts toward the crosshair and snaps back in the swing time.
+const BASH_S := 0.30
+const BASH_THRUST := Vector3(0.0, 0.02, -0.16)
+const BASH_PITCH_RAD := 0.18
+## Extra snap when a parry lands (at the hit-stop).
+const BASH_SNAP := Vector3(0.0, 0.0, -0.05)
 const TRANSFORM_DIP := Vector3(0.0, -0.025, 0.014)
 const TRANSFORM_PITCH_RAD := -0.35
 ## Golden angle in radians (`PI * (3 - sqrt(5))`) for even wide-cone Volley Rage pellets.
@@ -18,6 +24,12 @@ const GOLDEN_ANGLE_RAD := 2.399963229728653
 const RAGE_STAGGER_WP_MULT := 1.0
 const DEADEYE_STREAK_SCENE := "res://vfx/skills/deadeye_streak.tscn"
 const DEADEYE_PIERCE_SCENE := "res://vfx/skills/deadeye_pierce.tscn"
+
+
+## A reload of the current mode just started (heard by the child `WeaponAudio`, #843).
+signal reload_started(mode: StringName)
+## The trigger was pulled on an empty magazine and nothing fired (heard as a dry click, #843).
+signal dry_fired(mode: StringName)
 
 
 class Ammo:
@@ -33,9 +45,28 @@ class Ammo:
 @export var modes: Array[WeaponMode] = []
 
 var _mode: WeaponMode
+## Viewmodel recoil (#742): the kick of the last shot and the reload roll, added on top of the rest pose.
+var _kick_back_m: float = 0.0
+var _kick_pitch_rad: float = 0.0
+var _kick_yaw_rad: float = 0.0
+var _kick_settle_s: float = 0.0
+var _kick_age_s: float = 999.0
+var _kick_pump_rad: float = 0.0
+var _kick_pump_s: float = 0.0
+var _reload_roll_total_s: float = 0.0
+var _reload_roll_age_s: float = 0.0
+var _reload_roll_now_rad: float = 0.0
+var _recoil_applied_pos: Vector3 = Vector3.ZERO
+var _recoil_applied_rot: Vector3 = Vector3.ZERO
 var _ammo: Dictionary[StringName, Ammo] = {}
 var _reload_left: float = 0.0
+## A reload announced on `Events` is running (`_reload_left` is already spent when it finishes).
+var _reload_active: bool = false
 var _switch_left: float = 0.0
+## Empty with no reserve: seconds until the gun swaps to a mode that has ammo (-1 when not waiting).
+var _empty_swap_left: float = -1.0
+## Quick Hands: seconds left of the faster switch after a weakpoint kill.
+var _quick_hands_left: float = 0.0
 var _wheel_handled_frame: int = -1
 var _viewmodel_rest: Vector3 = Vector3.ZERO
 var _barrel: Node3D
@@ -44,6 +75,9 @@ var _barrel_rest: Vector3 = Vector3.ZERO
 var _barrel_half_m: float = 0.0
 var _muzzle_rest: Vector3 = Vector3.ZERO
 var _transform_tween: Tween
+var _bash_tween: Tween
+## True for the swing time after a parry press.
+var bashing: bool = false
 ## The body holding the gun: the damage source, never hit by its own shots.
 var _holder: CollisionObject3D
 var _rage_shot_ready: bool = false
@@ -54,6 +88,8 @@ var _rage_scale: float = 1.0
 ## True while a Rage shot's hit is being applied, so a kill it causes can be told apart.
 var _applying_rage_hit: bool = false
 var _rage_burst_left: int = 0
+var _fire_was_down: bool = false
+var _fire_pressed_this_tick: bool = false
 var _rage_burst_timer: float = 0.0
 var _rage_burst_interval: float = 0.0
 var _rage_burst_round_damage: float = 0.0
@@ -85,8 +121,14 @@ func _ready() -> void:
 	_mode = modes[0]
 	_update_visual(0.0)
 	Events.rage_activated.connect(_on_rage_activated)
+	Events.parry_succeeded.connect(_on_parry_succeeded)
+	_connect_parry.call_deferred()
 	Events.rage_ended.connect(_on_rage_ended)
+	Events.reload_started.connect(_on_reload_started_feel)
+	Events.reload_cancelled.connect(_on_reload_stopped_feel)
+	Events.reload_finished.connect(_on_reload_stopped_feel)
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.enemy_killed.connect(_on_marksman_kill)
 	# deferred, so a HUD that enters the tree after the player still hears it
 	_announce.call_deferred()
 
@@ -105,8 +147,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# our own edge detector: a press is "fresh" on the first tick the trigger is down, however it arrived
+	var fire_down: bool = Input.is_action_pressed(&"fire")
+	_fire_pressed_this_tick = fire_down and not _fire_was_down
+	_fire_was_down = fire_down
 	for mode: WeaponMode in modes:
 		_tick_mode(mode, delta)
+	_quick_hands_left = maxf(_quick_hands_left - delta, 0.0)
+	_step_viewmodel_recoil(delta)
 	if _switch_left > 0.0:
 		_switch_left -= delta
 		if _switch_left <= TIME_EPSILON:
@@ -116,16 +164,31 @@ func _physics_process(delta: float) -> void:
 		if _reload_left <= TIME_EPSILON:
 			_finish_reload()
 	_handle_mode_input()
+	_tick_empty_swap(delta)
 	if _rage_burst_left > 0:
 		_step_rage_burst(delta)
 		return
 	if Input.is_action_just_pressed(&"reload"):
 		reload()
+	# Volley: a trigger press cancels its long reload when the magazine still has rounds
+	if _reload_left > 0.0 and _mode.id == &"volley" and _ammo[_mode.id].in_mag > 0 \
+			and Input.is_action_just_pressed(&"fire"):
+		_cancel_reload()
+	var fresh_press: bool = _fire_pressed_this_tick or Input.is_action_just_pressed(&"fire")
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
-	if trigger and _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0 \
-			and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
-		_shoot()
+	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
+	# the Rage shot needs a fresh press; a trigger held from before waits (normal rounds still fire)
+	var rage_now: bool = _rage_shot_ready and fresh_press
+	if trigger and can_fire and (rage_now or _ammo[_mode.id].in_mag > 0):
+		_shoot(rage_now)
+	elif can_fire and _ammo[_mode.id].in_mag <= 0 and not _rage_shot_ready \
+			and Input.is_action_just_pressed(&"fire"):
+		dry_fired.emit(_mode.id)
+		if _ammo[_mode.id].reserve != 0:
+			reload()
+		else:
+			_empty_swap_left = Tune.data.empty_swap_delay_s
 
 
 func current_mode() -> StringName:
@@ -187,12 +250,12 @@ func set_mode(id: StringName) -> void:
 			return
 
 
-## Switches to `id` with the `mode_switch_s` transform delay, cancelling any reload.
+## Switches to `id` with the transform delay (`_switch_delay_s`), cancelling any reload.
 ## Unknown modes and the currently equipped mode are ignored.
 func switch_mode(id: StringName) -> void:
 	for mode: WeaponMode in modes:
 		if mode.id == id and mode != _mode and _mode_allowed(mode):
-			_equip(mode, Tune.data.mode_switch_s)
+			_equip(mode, _switch_delay_s())
 			return
 
 
@@ -207,7 +270,24 @@ func cycle_mode(step: int) -> void:
 		if _mode_allowed(modes[next_idx]):
 			break
 	if next_idx != current_idx and _mode_allowed(modes[next_idx]):
-		_equip(modes[next_idx], Tune.data.mode_switch_s)
+		_equip(modes[next_idx], _switch_delay_s())
+
+
+## `mode_switch_s`, or Quick Hands' shorter time inside its window.
+func _switch_delay_s() -> float:
+	if _quick_hands_left > TIME_EPSILON and Skills.owns(&"quick_hands"):
+		return Tune.data.skill_quick_hands_switch_s
+	return Tune.data.mode_switch_s
+
+
+## Marksman nodes (D-005) that reward a weakpoint kill.
+func _on_marksman_kill(_enemy: Node, by_weakpoint: bool) -> void:
+	if not by_weakpoint:
+		return
+	if Skills.owns(&"quick_hands"):
+		_quick_hands_left = Tune.data.skill_quick_hands_window_s
+	if Skills.owns(&"chain_feed"):
+		refill_mag()
 
 
 ## Contract `tool-unlocks`: the volley gun stays out of reach until it is unlocked.
@@ -226,7 +306,8 @@ func ammo_snapshot() -> Dictionary:
 ## Puts back an `ammo_snapshot()`, cancelling any reload or active Rage burst and clearing the fire cooldowns.
 func restore_ammo(snapshot: Dictionary) -> void:
 	_cancel_rage_burst()
-	_reload_left = 0.0
+	_cancel_reload()
+	_empty_swap_left = -1.0
 	for id: StringName in snapshot:
 		var saved: Vector2i = snapshot[id]
 		_ammo[id].in_mag = saved.x
@@ -236,7 +317,21 @@ func restore_ammo(snapshot: Dictionary) -> void:
 		Events.ammo_changed.emit(id, saved.x, saved.y)
 
 
-## Fills the current magazine from reserve at once (a parry's reward), ending any reload.
+## Like `restore_ammo`, but never takes rounds away: each magazine and reserve ends at the larger of
+## what the player holds and what the snapshot has (`-1`, infinite, counts as largest).
+func top_up_ammo(snapshot: Dictionary) -> void:
+	var merged: Dictionary = {}
+	for id: StringName in snapshot:
+		if not _ammo.has(id):
+			continue
+		var saved: Vector2i = snapshot[id]
+		var have_reserve: int = _ammo[id].reserve
+		var reserve: int = -1 if (saved.y < 0 or have_reserve < 0) else maxi(saved.y, have_reserve)
+		merged[id] = Vector2i(maxi(saved.x, _ammo[id].in_mag), reserve)
+	restore_ammo(merged)
+
+
+## Fills the current magazine from reserve at once (a parry's reward, or Chain Feed), ending any reload.
 func refill_mag() -> void:
 	_finish_reload()
 
@@ -247,6 +342,9 @@ func reload() -> void:
 			or ammo.in_mag >= _mode.mag_size() or ammo.reserve == 0:
 		return
 	_reload_left = _mode.reload_s()
+	_reload_active = true
+	reload_started.emit(_mode.id)
+	Events.reload_started.emit(_mode.id, _reload_left)
 
 
 func _handle_mode_input() -> void:
@@ -272,19 +370,69 @@ func _find_mode(id: StringName) -> WeaponMode:
 
 func _equip(mode: WeaponMode, delay_s: float) -> void:
 	_cancel_rage_burst()
+	_cancel_reload()
 	_ammo[_mode.id].stow_left = Tune.data.stowed_reload_s
 	_mode = mode
 	_ammo[_mode.id].stow_left = 0.0
-	_reload_left = 0.0
+	_empty_swap_left = -1.0
 	_switch_left = maxf(delay_s, 0.0)
 	_update_visual(_switch_left)
 	_announce()
 
 
+## Ends a running reload without filling the magazine.
+func _cancel_reload() -> void:
+	_reload_left = 0.0
+	if not _reload_active:
+		return
+	_reload_active = false
+	Events.reload_cancelled.emit(_mode.id)
+
+
+## After an empty press with no reserve, swaps to the next allowed mode that has ammo.
+func _tick_empty_swap(delta: float) -> void:
+	if _empty_swap_left < 0.0:
+		return
+	var ammo: Ammo = _ammo[_mode.id]
+	if ammo.in_mag > 0 or ammo.reserve != 0:
+		_empty_swap_left = -1.0
+		return
+	_empty_swap_left -= delta
+	if _empty_swap_left > TIME_EPSILON:
+		return
+	_empty_swap_left = -1.0
+	var start: int = modes.find(_mode)
+	for i: int in range(1, modes.size()):
+		var candidate: WeaponMode = modes[posmod(start + i, modes.size())]
+		var candidate_ammo: Ammo = _ammo[candidate.id]
+		if _mode_allowed(candidate) and (candidate_ammo.in_mag > 0 or candidate_ammo.reserve != 0):
+			_equip(candidate, _switch_delay_s())
+			return
+
+
 func _finish_reload() -> void:
+	var was_reloading: bool = _reload_active
+	_reload_active = false
 	_reload_left = 0.0
 	_fill_magazine(_mode)
 	_announce_ammo()
+	if was_reloading:
+		Events.reload_finished.emit(_mode.id)
+
+
+## Wind Loader (D-005 A §3): stowed modes reload faster while flying off a grapple or blast.
+func _stow_speed() -> float:
+	var player: Player = null
+	var up: Node = get_parent()
+	while up != null and player == null:
+		player = up as Player
+		up = up.get_parent()
+	if player == null or not Skills.owns(&"wind_loader"):
+		return 1.0
+	var cause: StringName = player.airborne_cause()
+	if cause != &"grapple" and cause != &"blast":
+		return 1.0
+	return maxf(Tune.data.stowed_reload_s / maxf(Tune.data.skill_wind_loader_reload_s, 0.01), 1.0)
 
 
 func _tick_mode(mode: WeaponMode, delta: float) -> void:
@@ -293,7 +441,7 @@ func _tick_mode(mode: WeaponMode, delta: float) -> void:
 		ammo.cooldown -= delta
 	if ammo.stow_left <= 0.0:
 		return
-	ammo.stow_left -= delta
+	ammo.stow_left -= delta * _stow_speed()
 	if ammo.stow_left <= TIME_EPSILON:
 		ammo.stow_left = 0.0
 		if _fill_magazine(mode):
@@ -311,18 +459,21 @@ func _fill_magazine(mode: WeaponMode) -> bool:
 	return rounds > 0
 
 
-func _shoot() -> void:
+func _shoot(allow_rage: bool = true) -> void:
 	# adding to the leftover keeps the average rate right when it isn't a whole number of ticks
 	_ammo[_mode.id].cooldown += 1.0 / _mode.fire_rate()
 	# the Rage shot costs no ammo, ignores range falloff, staggers hits, and takes the mode's shape
-	var is_rage_shot: bool = _rage_shot_ready
-	_rage_shot_ready = false
+	var is_rage_shot: bool = _rage_shot_ready and allow_rage
+	_kick_viewmodel(is_rage_shot)
 	if is_rage_shot:
+		_rage_shot_ready = false
+		Events.rage_shot_spent.emit()
 		_rage_scale = 1.0
 		if _bonus_loaded:
 			_rage_scale = Tune.data.skill_second_round_damage / Tune.data.rage_shot_damage
 			_bonus_loaded = false
 		_shoot_rage()
+		Events.rage_shot_fired.emit(modes.find(_mode))  # after weapon_fired so the boom replays that shot
 		return
 	_ammo[_mode.id].in_mag -= 1
 	var aim: Node3D = get_parent() as Node3D
@@ -617,6 +768,10 @@ func _damage(
 	_damage_hit(body, point, normal, amount, is_rage_shot, staggered)
 
 
+## Hot Volley asks for this many times the remaining health; `damage_for` clamps it to the health left.
+const HOT_VOLLEY_OVERKILL := 1000.0
+
+
 func _damage_hit(
 	body: Node,
 	point: Vector3,
@@ -629,6 +784,8 @@ func _damage_hit(
 	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
 		var target: Node = hurtbox.damageable.get_parent()
+		if _hot_volley_kills(target, is_rage_shot):
+			amount = hurtbox.damageable.health * HOT_VOLLEY_OVERKILL
 		var weak: bool = hurtbox.is_weakpoint
 		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
 		Events.hit_landed.emit(target, point, normal, dealt, weak, is_rage_shot)
@@ -639,6 +796,8 @@ func _damage_hit(
 	var health: DamageableScript = DamageableScript.find_on(body)
 	if body.has_method(&"apply_damage"):
 		var target: Node = _resolve_damage_target(body)
+		if _hot_volley_kills(target, is_rage_shot) and &"health" in target:
+			amount = float(target.get(&"health"))
 		Events.hit_landed.emit(body, point, normal, amount, false, is_rage_shot)
 		body.call(&"apply_damage", amount, source)
 		if is_rage_shot:
@@ -650,6 +809,16 @@ func _damage_hit(
 			_apply_rage_stagger(body, staggered)
 	else:
 		Events.hit_landed.emit(body, point, normal, 0.0, false, is_rage_shot)
+
+
+## Hot Volley (Mercy Bad Idea): a volley pellet kills a Jackal Claw or Pouncer.
+func _hot_volley_kills(target: Node, is_rage_shot: bool) -> bool:
+	if is_rage_shot or _mode.id != &"volley" or target == null:
+		return false
+	if not (target.is_in_group(&"jackal_claw") or target.is_in_group(&"jackal_pouncer")):
+		return false
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas")
+	return bad_ideas != null and bool(bad_ideas.call(&"applies", &"hot_volley"))
 
 
 func _apply_rage_stagger(target: Node, staggered: Array[Node]) -> void:
@@ -705,6 +874,8 @@ func _update_visual(delay_s: float) -> void:
 	if _transform_tween != null and _transform_tween.is_valid():
 		_transform_tween.kill()
 	if delay_s <= 0.0:
+		_recoil_applied_pos = Vector3.ZERO
+		_recoil_applied_rot = Vector3.ZERO
 		_viewmodel.position = _viewmodel_rest
 		_viewmodel.rotation = Vector3.ZERO
 		_muzzle.position = muzzle_position
@@ -724,6 +895,89 @@ func _update_visual(delay_s: float) -> void:
 	if _barrel != null:
 		_transform_tween.tween_property(_barrel, "scale", barrel_scale, delay_s)
 		_transform_tween.tween_property(_barrel, "position", barrel_position, delay_s)
+
+
+## Every per-mode kick field, named in full so the unused-tuning test (and a text search) can find each one.
+const KICK_FIELDS: Array[String] = [
+	"viewmodel_recoil_pistol_back_m", "viewmodel_recoil_pistol_pitch_deg", "viewmodel_recoil_pistol_settle_s",
+	"viewmodel_recoil_rifle_back_m", "viewmodel_recoil_rifle_pitch_deg", "viewmodel_recoil_rifle_settle_s",
+	"viewmodel_recoil_volley_back_m", "viewmodel_recoil_volley_pitch_deg", "viewmodel_recoil_volley_settle_s",
+	"viewmodel_recoil_rifle_yaw_deg", "viewmodel_recoil_volley_pump_deg",
+]
+
+
+## Starts the viewmodel kick of a shot (`viewmodel_recoil_<mode>_*`), scaled by the camera-shake option.
+func _kick_viewmodel(is_rage_shot: bool) -> void:
+	var data: Resource = Tune.data
+	var id: String = String(_mode.id)
+	var scale: float = clampf(Tune.data.impact_feel_intensity, 0.0, 2.0)
+	if is_rage_shot:
+		scale *= Tune.data.rage_shot_recoil_mult
+	_kick_back_m = float(data.get("viewmodel_recoil_%s_back_m" % id)) * scale
+	_kick_pitch_rad = deg_to_rad(float(data.get("viewmodel_recoil_%s_pitch_deg" % id))) * scale
+	_kick_settle_s = maxf(float(data.get("viewmodel_recoil_%s_settle_s" % id)), 0.01)
+	var yaw_deg: Variant = data.get("viewmodel_recoil_%s_yaw_deg" % id)
+	_kick_yaw_rad = deg_to_rad(randf_range(-1.0, 1.0) * float(yaw_deg)) * scale if yaw_deg != null else 0.0
+	var pump_deg: Variant = data.get("viewmodel_recoil_%s_pump_deg" % id)
+	_kick_pump_rad = deg_to_rad(float(pump_deg)) * scale if pump_deg != null else 0.0
+	_kick_pump_s = Tune.data.viewmodel_recoil_volley_pump_s
+	_kick_age_s = 0.0
+	_apply_viewmodel_recoil()
+
+
+func _on_reload_started_feel(_mode_id: StringName, seconds: float) -> void:
+	_reload_roll_total_s = maxf(seconds, 0.01)
+	_reload_roll_age_s = 0.0
+
+
+func _on_reload_stopped_feel(_mode_id: StringName) -> void:
+	_reload_roll_total_s = 0.0
+
+
+func _step_viewmodel_recoil(delta: float) -> void:
+	_kick_age_s += delta
+	var target_roll: float = 0.0
+	if _reload_roll_total_s > 0.0:
+		_reload_roll_age_s += delta
+		var u: float = clampf(_reload_roll_age_s / _reload_roll_total_s, 0.0, 1.0)
+		var down: float = Tune.data.viewmodel_reload_down_frac
+		var up: float = Tune.data.viewmodel_reload_up_frac
+		var amount: float = 1.0
+		if u < down:
+			amount = u / maxf(down, 0.001)
+		elif u > 1.0 - up:
+			amount = (1.0 - u) / maxf(up, 0.001)
+		target_roll = deg_to_rad(Tune.data.viewmodel_reload_roll_deg) * amount \
+				* clampf(Tune.data.impact_feel_intensity, 0.0, 2.0)
+	# a cancelled reload eases back instead of snapping
+	_reload_roll_now_rad = target_roll if _reload_roll_total_s > 0.0 \
+			else move_toward(_reload_roll_now_rad, 0.0, deg_to_rad(Tune.data.viewmodel_reload_roll_deg) * delta / 0.1)
+	_apply_viewmodel_recoil()
+
+
+## Adds the recoil on top of whatever the pose is now (a mode-switch tween writes absolute values).
+func _apply_viewmodel_recoil() -> void:
+	var pos := Vector3.ZERO
+	var rot := Vector3.ZERO
+	if _kick_age_s < _kick_settle_s:
+		var f: float = 1.0 - _kick_age_s / _kick_settle_s
+		f *= f
+		pos.z = _kick_back_m * f
+		rot.x = _kick_pitch_rad * f
+		rot.y = _kick_yaw_rad * f
+	elif _kick_pump_rad != 0.0 and _kick_age_s < _kick_settle_s + _kick_pump_s:
+		var p: float = (_kick_age_s - _kick_settle_s) / maxf(_kick_pump_s, 0.01)
+		rot.x = -_kick_pump_rad * sin(p * PI)
+	rot.z = _reload_roll_now_rad
+	if pos == _recoil_applied_pos and rot == _recoil_applied_rot:
+		return
+	_viewmodel.position += pos - _recoil_applied_pos
+	_viewmodel.rotation += rot - _recoil_applied_rot
+	_recoil_applied_pos = pos
+	_recoil_applied_rot = rot
+	if pos == Vector3.ZERO and rot == Vector3.ZERO and (_transform_tween == null or not _transform_tween.is_valid()):
+		_viewmodel.position = _viewmodel_rest
+		_viewmodel.rotation = Vector3.ZERO
 
 
 func _announce() -> void:
@@ -768,3 +1022,61 @@ func _play_second_round_glint() -> void:
 func _on_rage_ended() -> void:
 	_rage_shot_ready = false
 	_bonus_loaded = false
+
+
+func _connect_parry() -> void:
+	var parry: Node = _holder.get_node_or_null(^"Abilities/Parry") if _holder != null else null
+	if parry != null and parry.has_signal(&"swing_started") and not parry.is_connected(&"swing_started", start_bash):
+		parry.connect(&"swing_started", start_bash)
+
+
+## Plays the parry bash on the viewmodel, in any mode. Drops any fire kick or transform pose first.
+func start_bash() -> void:
+	if _bash_tween != null and _bash_tween.is_valid():
+		_bash_tween.kill()
+	if _transform_tween != null and _transform_tween.is_valid():
+		_transform_tween.kill()
+		_update_visual(0.0)
+	bashing = true
+	_hide_parry_blade()
+	_viewmodel.position = _viewmodel_rest
+	_viewmodel.rotation = Vector3.ZERO
+	var out_s: float = BASH_S * 0.35
+	_run_bash(BASH_THRUST, out_s, BASH_S - out_s)
+
+
+## Thrust out to `reach` over `out_s`, then snap back to rest over `back_s`, from wherever the gun is.
+func _run_bash(reach: Vector3, out_s: float, back_s: float) -> void:
+	if _bash_tween != null and _bash_tween.is_valid():
+		_bash_tween.kill()
+	_bash_tween = create_tween().set_ignore_time_scale(true)
+	_bash_tween.set_parallel(true)
+	_bash_tween.tween_property(_viewmodel, "position", _viewmodel_rest + reach, out_s) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_bash_tween.tween_property(_viewmodel, "rotation:x", BASH_PITCH_RAD, out_s)
+	_bash_tween.tween_property(_viewmodel, "position", _viewmodel_rest, back_s) \
+			.set_delay(out_s).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_bash_tween.tween_property(_viewmodel, "rotation:x", 0.0, back_s).set_delay(out_s)
+	_bash_tween.chain().tween_callback(_end_bash)
+
+
+## The old placeholder blade (`ParryBlade`, built by the parry ability under the camera) is never
+## shown: the gun is the swing now. Its code lives in the player lane and can be deleted there.
+func _hide_parry_blade() -> void:
+	var blade: Node3D = get_parent().get_node_or_null(^"ParryBlade") as Node3D if get_parent() != null else null
+	if blade != null:
+		blade.visible = false
+
+
+func _end_bash() -> void:
+	bashing = false
+	_viewmodel.position = _viewmodel_rest
+	_viewmodel.rotation = Vector3.ZERO
+
+
+## A parry landed: a small extra snap forward during the hit-stop.
+func _on_parry_succeeded(_attacker: Node) -> void:
+	if not bashing:
+		return
+	# lands inside the hit-stop (real time, so the snap reads at once)
+	_run_bash(BASH_THRUST + BASH_SNAP, BASH_S * 0.15, BASH_S * 0.65)

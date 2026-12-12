@@ -12,7 +12,7 @@ var _web_preset: Dictionary = {
 	"dedicated_server": false,
 	"custom_features": "",
 	"export_filter": "all_resources",
-	"include_filter": "",
+	"include_filter": "CREDITS.md",
 	"exclude_filter": "",
 	"export_path": "../web/index.html",
 	"patches": PackedStringArray(),
@@ -78,6 +78,72 @@ func test_windows_preset() -> void:
 	_expect(cfg, options, "codesign/enable", false)
 	_expect(cfg, options, "application/product_name", "Anomaly")
 	_expect(cfg, options, "application/icon", "res://icon.svg")
+
+
+# Release build filter (#1330): the player's download leaves out tests, tools, proof and dev scenes.
+const MENU_SCENE := "res://ui/menu/main_menu.tscn"
+const REQUIRED_EXCLUDES: Array[String] = ["tests/*", "tools/*", "*/proof/*", "*/dev/*", "levels/test/*", "proof_out/*"]
+
+
+func test_windows_release_filter() -> void:
+	var cfg := _load()
+	var section := _find_preset(cfg, "Windows Desktop")
+	if section.is_empty():
+		_failed.append("no Windows Desktop preset")
+		return
+	var patterns := _exclude_patterns(cfg, section)
+	for needed: String in REQUIRED_EXCLUDES:
+		if not patterns.has(needed):
+			_failed.append("Windows exclude_filter lacks %s" % needed)
+	if str(cfg.get_value(section, "include_filter", "")).find("CREDITS.md") < 0:
+		_failed.append("Windows include_filter must keep CREDITS.md")
+	# Godot lets exclude beat include, so CREDITS.md must not match any exclude pattern.
+	if _is_excluded("res://CREDITS.md", patterns):
+		_failed.append("Windows exclude_filter removes res://CREDITS.md (the credits screen reads it)")
+	for sample: String in ["res://tests/test_boot.gd", "res://tools/export_windows.mjs", "res://enemies/base/proof/x.tscn",
+			"res://combat/dev/x.tscn", "res://levels/test/x.tscn", "res://proof_out/a.png", "res://kb/readme.md"]:
+		if not _is_excluded(sample, patterns):
+			_failed.append("%s should be excluded from the Windows build" % sample)
+
+
+func test_menu_scenes_survive_filter() -> void:
+	var cfg := _load()
+	var section := _find_preset(cfg, "Windows Desktop")
+	if section.is_empty():
+		return
+	var patterns := _exclude_patterns(cfg, section)
+	var seen: Dictionary = {}
+	var queue: Array[String] = [MENU_SCENE]
+	var re := RegEx.create_from_string("\\[ext_resource [^\\]]*path=\"(res://[^\"]+)\"")
+	while not queue.is_empty():
+		var path: String = queue.pop_back()
+		if seen.has(path):
+			continue
+		seen[path] = true
+		if _is_excluded(path, patterns):
+			_failed.append("%s is reachable from the main menu but the Windows filter excludes it" % path)
+		if path.get_extension() != "tscn" and path.get_extension() != "tres":
+			continue
+		for m in re.search_all(FileAccess.get_file_as_string(path)):
+			queue.append(m.get_string(1))
+	if seen.size() < 2:
+		_failed.append("walk from %s found nothing" % MENU_SCENE)
+
+
+func _exclude_patterns(cfg: ConfigFile, section: String) -> Array[String]:
+	var out: Array[String] = []
+	for p in str(cfg.get_value(section, "exclude_filter", "")).split(",", false):
+		out.append(p.strip_edges())
+	return out
+
+
+# Godot matches each pattern against the res:// path and the path without it; `*` crosses folders.
+func _is_excluded(res_path: String, patterns: Array[String]) -> bool:
+	var rel := res_path.trim_prefix("res://")
+	for p in patterns:
+		if res_path.match(p) or rel.match(p):
+			return true
+	return false
 
 
 func _load() -> ConfigFile:

@@ -1,0 +1,501 @@
+{
+  "_about": "The Brute (task #957): centaur gunner, ~1200 HP, slow. Source = the game model art-src/enemies/brute/brute.blend (the team sculpt's torso armour plate is already part of 'torso', see art-src/enemies/brute/team_sculpt/README.md). The parts are already separate rigid shells, so there is no UniRig/SkinTokens step: rigid parts (torso, head, gatling arm, barrel, shoulder feed drum, rear tank) are each parented to one bone, 100 % rigid; the four legs are skinned to thigh/shin/hoof by distance along the leg (smooth band at the knee and at the ankle). Leg IK is solved from code (two-bone, knees forward) and keyed as FK, like the arms of the Jackal. Blender space: faces +Y, _L = -X, feet on z = 0. Bone head/tail: [x,y,z] world, '@part' = that part's origin, ['@part', dx, dy, dz] = origin plus an offset.",
+  "name": "brute",
+  "rig_type": "hinge",
+  "work_dir": ".swarm/rig/brute",
+  "objects": {
+    "body": "body",
+    "rig": "brute_rig"
+  },
+  "source": {
+    "blend": "art-src/enemies/brute/brute.blend"
+  },
+  "hinge": {
+    "drop_objects": [
+      "feed_drum_stump",
+      "rear_tank_burst"
+    ],
+    "weakpoint_parts": [
+      "feed_drum",
+      "rear_tank"
+    ],
+    "bones": [
+      {
+        "name": "root",
+        "head": [
+          0,
+          0,
+          0
+        ],
+        "tail": [
+          0,
+          0.3,
+          0
+        ],
+        "parent": null
+      },
+      {
+        "name": "body",
+        "head": [
+          -0.1,
+          -0.55,
+          1.6
+        ],
+        "tail": [
+          -0.1,
+          0.95,
+          1.6
+        ],
+        "parent": "root",
+        "part": "body"
+      },
+      {
+        "name": "rear_tank",
+        "head": "@rear_tank",
+        "tail": [
+          "@rear_tank",
+          0,
+          0,
+          0.3
+        ],
+        "parent": "body",
+        "part": "rear_tank"
+      },
+      {
+        "name": "spine",
+        "head": [
+          -0.1,
+          0.8,
+          1.85
+        ],
+        "tail": [
+          -0.1,
+          0.8,
+          2.7
+        ],
+        "parent": "body",
+        "part": "torso"
+      },
+      {
+        "name": "feed_drum",
+        "head": "@feed_drum",
+        "tail": [
+          "@feed_drum",
+          0,
+          0,
+          0.3
+        ],
+        "parent": "spine",
+        "part": "feed_drum"
+      },
+      {
+        "name": "head",
+        "head": "@head",
+        "tail": [
+          "@head",
+          0,
+          0,
+          0.85
+        ],
+        "parent": "spine",
+        "part": "head"
+      },
+      {
+        "name": "gatling",
+        "head": "@gatling_arm",
+        "tail": [
+          "@gatling_arm",
+          0,
+          0.9,
+          -0.2
+        ],
+        "parent": "spine",
+        "part": "gatling_arm"
+      },
+      {
+        "name": "barrel",
+        "head": "@gatling_barrel",
+        "tail": [
+          "@gatling_barrel",
+          0,
+          0.8,
+          0
+        ],
+        "parent": "gatling",
+        "part": "gatling_barrel"
+      }
+    ],
+    "knee_hint": [
+      0,
+      1,
+      0
+    ],
+    "legs": [
+      {
+        "id": "FL",
+        "mesh": "leg_fl",
+        "hip": [
+          -0.3,
+          0.86,
+          1.25
+        ],
+        "ankle": [
+          -0.28,
+          0.85,
+          0.2
+        ],
+        "toe": [
+          -0.28,
+          0.97,
+          0.01
+        ],
+        "l1": 0.55,
+        "l2": 0.55
+      },
+      {
+        "id": "FR",
+        "mesh": "leg_fr",
+        "hip": [
+          0.34,
+          1.0,
+          1.25
+        ],
+        "ankle": [
+          0.29,
+          0.92,
+          0.2
+        ],
+        "toe": [
+          0.29,
+          1.04,
+          0.01
+        ],
+        "l1": 0.55,
+        "l2": 0.55
+      },
+      {
+        "id": "RL",
+        "mesh": "leg_rl",
+        "hip": [
+          -0.5,
+          -0.68,
+          1.4
+        ],
+        "ankle": [
+          -0.48,
+          -0.68,
+          0.2
+        ],
+        "toe": [
+          -0.48,
+          -0.56,
+          0.01
+        ],
+        "l1": 0.667,
+        "l2": 0.667
+      },
+      {
+        "id": "RR",
+        "mesh": "leg_rr",
+        "hip": [
+          0.46,
+          -0.58,
+          1.4
+        ],
+        "ankle": [
+          0.5,
+          -0.58,
+          0.2
+        ],
+        "toe": [
+          0.5,
+          -0.46,
+          0.01
+        ],
+        "l1": 0.667,
+        "l2": 0.667
+      }
+    ],
+    "knee_band": [
+      0.38,
+      0.62
+    ],
+    "ankle_band": [
+      0.93,
+      1.07
+    ]
+  },
+  "actions": {
+    "module": "brute_actions.py",
+    "chest_bone": "spine",
+    "list": [
+      {
+        "name": "idle",
+        "loop": true,
+        "frames": 90
+      },
+      {
+        "name": "walk",
+        "loop": true,
+        "frames": 24,
+        "travel_mps": 2.2,
+        "cycle_frames": 24
+      },
+      {
+        "name": "gatling_sweep",
+        "loop": false,
+        "frames": 102
+      },
+      {
+        "name": "backhand",
+        "loop": false,
+        "frames": 52
+      },
+      {
+        "name": "stomp",
+        "loop": false,
+        "frames": 58
+      },
+      {
+        "name": "charge_windup",
+        "loop": false,
+        "frames": 18
+      },
+      {
+        "name": "charge",
+        "loop": true,
+        "frames": 14,
+        "travel_mps": 12.0,
+        "cycle_frames": 14
+      },
+      {
+        "name": "wall_stun",
+        "loop": false,
+        "frames": 60
+      },
+      {
+        "name": "hit_react",
+        "loop": false,
+        "frames": 9
+      },
+      {
+        "name": "stagger",
+        "loop": false,
+        "frames": 30
+      },
+      {
+        "name": "death",
+        "loop": false,
+        "frames": 72
+      }
+    ]
+  },
+  "render": {
+    "eye_height_m": 1.7,
+    "fov_deg": 68.0,
+    "aim_height_m": 1.9,
+    "sheet_frames": {
+      "idle": [
+        0,
+        11,
+        22,
+        34,
+        45,
+        56,
+        67,
+        78
+      ],
+      "walk": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "gatling_sweep": [
+        0,
+        15,
+        30,
+        45,
+        60,
+        75,
+        90,
+        101
+      ],
+      "backhand": [
+        0,
+        9,
+        15,
+        18,
+        20,
+        22,
+        26,
+        40
+      ],
+      "stomp": [
+        0,
+        10,
+        20,
+        26,
+        28,
+        30,
+        34,
+        50
+      ],
+      "charge_windup": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        17
+      ],
+      "charge": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "wall_stun": [
+        0,
+        2,
+        4,
+        8,
+        14,
+        24,
+        40,
+        58
+      ],
+      "hit_react": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        8
+      ],
+      "stagger": [
+        0,
+        3,
+        5,
+        10,
+        16,
+        22,
+        26,
+        29
+      ],
+      "death": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        46,
+        71
+      ]
+    },
+    "views": {
+      "melee": [
+        [
+          0.0,
+          5.4,
+          1.7
+        ],
+        [
+          0,
+          0.9,
+          1.9
+        ],
+        68.0,
+        "fov"
+      ],
+      "mid": [
+        [
+          0.0,
+          10.9,
+          1.7
+        ],
+        [
+          0,
+          0.9,
+          1.9
+        ],
+        68.0,
+        "fov"
+      ],
+      "far": [
+        [
+          0.0,
+          20.9,
+          1.7
+        ],
+        [
+          0,
+          0.9,
+          1.9
+        ],
+        68.0,
+        "fov"
+      ],
+      "flank": [
+        [
+          3.75,
+          7.395,
+          1.7
+        ],
+        [
+          0,
+          0.9,
+          1.9
+        ],
+        68.0,
+        "fov"
+      ],
+      "above": [
+        [
+          0.0,
+          9.9,
+          5.7
+        ],
+        [
+          0,
+          0.9,
+          1.9
+        ],
+        68.0,
+        "fov"
+      ]
+    },
+    "_views_note": "The Brute is 3.6 m long (muzzle at y 2.7), so the player-view distances are measured from its middle (y 0.9) plus 1.75 m: melee = muzzle 1.9 m from the camera, instead of the camera inside the barrel.",
+    "tells": [
+      {
+        "action": "backhand",
+        "bone": "barrel",
+        "frames": [
+          2,
+          18
+        ],
+        "offset": [
+          0,
+          -0.05,
+          0
+        ],
+        "name": "tell"
+      }
+    ]
+  },
+  "export": {
+    "baked": "art-src/enemies/brute/rig/brute_rigged.glb",
+    "runtime": "game/art/enemies/brute/brute_rigged_runtime.glb",
+    "preview_only": []
+  }
+}

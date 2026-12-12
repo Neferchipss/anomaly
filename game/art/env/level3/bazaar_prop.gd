@@ -1,11 +1,12 @@
 extends Node3D
 ## One Slanted Bazaar kit piece (#408): loads a `.glb` (imported or not, same fallback as
 ## res://art/weapons/glb_loader.gd) and swaps its flat glTF materials for the shared comic
-## surface shader plus an ink outline pass. Materials ending in `_nl` are flat paint and get no
+## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Materials ending in `_nl` are flat paint and get no
 ## outline. Visual only: no collision is created.
 
-const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
-const INK := Color(0.0784, 0.0627, 0.0706, 1.0)
+## The comic surface plus the painted detail uniforms; surface_kind -1 = no procedural pattern.
+const SURFACE_SHADER := preload("res://art/env/level3/bazaar_surface.gdshader")
+const L3Detail := preload("res://art/env/level3/l3_detail.gd")
 const OUTLINE_GROW_M := 0.02
 
 ## Zone 3 palette (art bible, warm sunlit shanties): material name in the glb -> albedo.
@@ -45,6 +46,7 @@ const LOOK := {
 }
 
 @export_file("*.glb") var glb_path: String = ""
+@export var casts_shadow: bool = false
 
 static var _cache: Dictionary = {}
 
@@ -58,6 +60,8 @@ func _ready() -> void:
 		return
 	add_child(inst)
 	_restyle(inst)
+	_apply_shadows()
+	InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return not key.ends_with("_nl"))
 
 
 func _instantiate_glb(path: String) -> Node:
@@ -82,26 +86,64 @@ func _restyle(root: Node) -> void:
 			for s: int in mi.mesh.get_surface_count():
 				var src: Material = mi.mesh.surface_get_material(s)
 				var key: String = src.resource_name if src != null else ""
-				mi.set_surface_override_material(s, _material_for(key))
+				mi.set_surface_override_material(s, _material_for(key, L3Detail.prop_band(glb_path.get_file(), key)))
 	for c: Node in root.get_children():
 		_restyle(c)
 
 
-func _material_for(key: String) -> Material:
-	if _cache.has(key):
-		return _cache[key]
+func _material_for(key: String, band: String) -> Material:
+	var cache_key: String = key + "/" + band
+	if _cache.has(cache_key):
+		return _cache[cache_key]
 	var m := ShaderMaterial.new()
-	m.shader = COMIC_SHADER
+	m.shader = SURFACE_SHADER
+	m.set_shader_parameter("surface_kind", -1)
+	L3Detail.apply_prop(m, band)
 	m.set_shader_parameter("albedo_color", LOOK.get(key, Color("a07f58")))
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", 0.1)
-	if not key.ends_with("_nl"):
-		var ink := StandardMaterial3D.new()
-		ink.cull_mode = BaseMaterial3D.CULL_FRONT
-		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ink.albedo_color = INK
-		ink.grow = true
-		ink.grow_amount = OUTLINE_GROW_M
-		m.next_pass = ink
-	_cache[key] = m
+	_cache[cache_key] = m
 	return m
+
+
+## Shadow pass (#782). The sun's shadow map re-renders every caster once per split, so a kit piece
+## stays out of it unless it is a big shape: anything under SHADOW_MIN_M on every axis never casts,
+## nor do flat slabs and floor / ceiling / scatter / litter / laundry / decal / silt / rubble pieces.
+## Walls, pillars and buildings (SHADOW_BIG_M and up) keep casting so the big shapes still read.
+## `casts_shadow = true` puts the whole piece back in.
+const SHADOW_MIN_M := 1.0
+const SHADOW_BIG_M := 3.0
+const SHADOW_FLAT_M := 0.5
+const NO_SHADOW_WORDS: Array[String] = [
+	"floor", "ceiling", "scatter", "litter", "laundry", "decal", "silt", "rubble", "debris", "drift",
+]
+
+
+func _apply_shadows() -> void:
+	if casts_shadow:
+		return
+	var inv: Transform3D = global_transform.affine_inverse()
+	var scl: Vector3 = global_transform.basis.get_scale().abs()
+	for n: Node in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var box: AABB = (inv * mi.global_transform) * mi.mesh.get_aabb()
+		var dims: Vector3 = box.size * scl
+		var longest: float = maxf(dims.x, maxf(dims.y, dims.z))
+		var flat: bool = dims.y < SHADOW_FLAT_M and maxf(dims.x, dims.z) >= SHADOW_MIN_M
+		if longest < SHADOW_BIG_M or flat or _named_no_shadow(mi):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _named_no_shadow(mi: Node) -> bool:
+	var node: Node = mi
+	while node != null:
+		var lower: String = String(node.name).to_lower()
+		for w: String in NO_SHADOW_WORDS:
+			if w in lower:
+				return true
+		if node == self:
+			break
+		node = node.get_parent()
+	return false

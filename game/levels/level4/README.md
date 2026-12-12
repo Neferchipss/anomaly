@@ -2,6 +2,17 @@
 
 Two greybox walks from D-003 Proposal C. Both build on the base08 kit grid (1.28 m): heights are 1.28 m steps (rim and landing `3.84 m`, gallery deck `7.68 m`), cells and gaps are multiples of it, so art can swap kit pieces in later. Both walks face `-Z`, expose `Start` / `End` `Marker3D`s and `PathWaypoints/W01..` for joining, and have an `ExitWarm` warm-white light at the exit.
 
+## The level (`level_4.tscn`, task #602)
+
+Perimeter Trench `(0,0,0)` → Checkpoint Rampart `(0,3.84,-252.2)` → Armory Gallery `(0,3.84,-277)` → Killing Yard `(-63.1,0.34,-455)`, yawed 90° so it is entered walking west → `ExitRun` past the yard's north door, where `LevelExit` needs both arenas cleared. Pieces are instanced whole; `Level4.STRIP` removes stand-alone parts and the patch nodes in the scene close the joints, so a node renamed in a piece needs the matching `STRIP` line.
+
+- **Heights.** The yard's entry floor (`+3.5`) meets the gallery chute's foot, so the yard sits at `y 0.34`.
+- **Overlook.** The yard's south wall is replaced by a `7 m` wall with bars and an invisible barrier to `18 m`, so the gallery still previews the arena. Invisible barriers over the gallery fence and chute walls stop a satchel jump into the gap between them.
+- **Wreck.** One `WreckBackdrop` (`0.75` of the sky) keeps its distance and bearing from the camera. The walks' box silhouettes and the arenas' own wrecks are stripped.
+- **Music.** Uses the `arena_l3` track set until Level 4 has its own.
+
+Test `game/tests/test_level_4.gd`; proof `level_4_proof.tscn` + `game/tools/shots/task-602.json`.
+
 ## C4A: The Perimeter Trench (`l4_c4a_perimeter_trench.tscn`)
 
 ~228 m, 21.7 s at run speed (10.5 m/s). Street yard, a full-width ramp up to the `+3.84 m` rim, a field of concrete dragon's teeth (five staggered rows, each gapped on the walking line), a ramp down into a `1.28 m`-deep trench with sandbag chicanes between two banks of gun emplacements, a ramp back up, and the gate frame of Outpost 2 over A1's entry.
@@ -30,6 +41,34 @@ Two greybox walks from D-003 Proposal C. Both build on the base08 kit grid (1.28
 
 Tests: `game/tests/test_level4_walks.gd` (load, containment from every waypoint in 8 directions, floor under waypoints, 18-27 s by waypoint length and by a measured capsule run, warm-white exit, no reserved colours, the stubs, the 6 gantry hooks, one-way chute, fence).
 
+
+## A1 — The Checkpoint Rampart (`l4_a1_checkpoint_rampart.tscn`, task #449)
+
+Greybox, 32 x 26 m, 2 tiers (`0 m` yard, `+6.0 m` bunker roofs and watch-bridge), 2 waves. Arena id `l4_a1_checkpoint_rampart`; controller `l4_a1_checkpoint_rampart.gd` only plays the chute tells.
+
+```
+                 N  (ExitDoor BlastShutter @ x=0, warm light)
+     |  W lane  | north court (sandbags) |  E lane  |
+     | +--------+                        +--------+ |
+     | | W      |==== watch-bridge ======| E      | |   bridge/roofs +6.0 m, 1.1 m parapets
+     | | bunker |   (Herald stands here) | bunker | |   hooks: bridge SW, roof W-N, roof E-N
+     | +--------+      central lane      +--------+ |   Herald chute: east roof hutch
+     |            south court (sandbags)            |
+                 S  (entry alcove, EntranceDoor, PlayerSpawn)
+```
+
+**Flow.** The player enters through the south door, sees the bridge across the lane and the bridge hook (`Grapple_Bridge_SW`, visible from the entry). Wave 1: 4 Claws from outer-lane chutes. Wave 2: the Herald comes out of the east roof hutch onto the bridge and cables 3 Claws below; their body shots do 25 %. Grapple or satchel blast-jump (`Satchel_SouthRim` on the floor) onto the bridge and break the horn crown.
+
+**Numbers.** Cover is 1.1 m (sandbags, parapets) or 2.2 m (tank traps) only. Walls reach 17.6 m with inward lips (>= 10 m above the 6.0 m tier). Hooks: 3, the bridge hook is 17.9 m from the NE roof hook, the two roof hooks 23.3 m apart. Chutes sit behind the bunkers/side walls, none visible from the entry.
+
+**Waves** (`l4_a1_wave_1..2.tres`)
+| Wave | Enemies | Chutes |
+|---|---|---|
+| 1 | 4 `JackalClaw` | `jackal_claw_w_north`, `_e_north`, `_w_mid`, `_e_mid` |
+| 2 | `Herald` + 3 `JackalClaw` | Herald: `herald_bridge_east` (roof, y=6); Claws: `_ne_bunker`, `_e_mid`, `_e_north` (all within the Herald's 15 m cable range at spawn) |
+
+**Tests / proof.** `game/tests/test_l4_a1_checkpoint_rampart.gd`; `l4_a1_proof.tscn` stages the Herald + 3 cabled Claws for `game/tools/shots/task-449.json`. The scene is generated from a script and then hand-editable; there is no navmesh (no other arena has one yet).
+
 ## A2 — The Killing Yard (`l4_a2_killing_yard.tscn`, task #450)
 
 Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck blows open on Wave 3. Controller `l4_a2_killing_yard.gd` (`KillingYardController`), arena id `l4_a2_killing_yard`, 4 waves (`l4_a2_wave_1..4.tres`).
@@ -48,7 +87,7 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 
 **Tiers.** `0 m` yard floor and annex; `+3.25 m` SW/SE terraces (ramped); `+6.0/6.5 m` bunker roofs (`Ledge_WestBunker`, `Ledge_NorthBunker`, satchel blast-jump shortcuts, sit under `Geometry/SatchelLedges`); `+7.0 m` armoured rail-gantry deck (grapple/satchel only). Walls are 18.5 m tall with inward lips (`>= 10 m` above the gantry).
 
-**Grapple hooks (6, `GrapplePoints/`).** `Grapple_GantryWest/East` (20 m apart, one is visible from the entry), `Grapple_WestBunker`, `Grapple_NorthBunker`, `Grapple_SWTerrace`, `Grapple_SETerrace`; every hook has a neighbour 18–24 m away and a sight line from walkable ground within 25 m.
+**Grapple hooks (6, `GrapplePoints/`).** `Grapple_GantryWest/East` (20 m apart, one is visible from the entry), `Grapple_WestBunker`, `Grapple_NorthBunker`, `Grapple_SWTerrace`, `Grapple_SETerrace`. The `BunkerGap` and `TerraceGap` hooks (#730) were removed in #1207: a wide arena has 5-6 hooks and every hook's nearest neighbour is 18-24 m away (`test_arena_hook_rules.gd`); every hook keeps a sight line from walkable ground within 25 m.
 
 **Cover.** 7 open-backed `2.2 m` tank traps (`Geometry/TankTraps`), 6 `1.1 m` barriers + 2 `1.1 m` crates (`Geometry/Cover`), the `2.2 m` annex centre block (the flank loop circles it).
 
@@ -59,7 +98,9 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 |---|---|---|
 | 1 | 8 Claws | wall chutes + SW/SE-front chutes |
 | 2 | 4 Claws, 3 Pouncers (2 from the bunker roofs), 2 Kites | no Brute/Herald yet |
-| 3 | Brute + Herald (from `brute_bunker_north` / `herald_bunker_south` inside the annex), 2 Kites, 2 Pouncers, 4 Claws | the bunker opens as this wave starts; the only wave with Brute + Herald |
+| 3 | Brute + Herald (from `brute_bunker_north` / `herald_bunker_south` inside the annex), 1 Kite (`chute_n1`), 1 Pouncer (`pouncer_west_roof`) (#751: only 2 escorts, the Brute and Herald are the new threats) | the bunker opens as this wave starts; the only wave with Brute + Herald |
 | 4 | 7 Claws, 3 Pouncers, 2 Kites | no Brute/Herald, so at most 1 of each is alive at any time (Wave 4 starts at `<= 20 %` left, which may still include Wave 3's pair) |
 
 `l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.
+
+**Exit lamps (#831).** Both arenas carry a `BreadcrumbLamps` node (the Level 1 script, reused) in the exit stub: `Lamp01..04` (`OmniLight3D`, zig-zag 1.4 m either side down the stub) + `ExitGlow` (`SpotLight3D` under the stub ceiling), warm white `#fff4e0`, no shadows, 5 lights per arena. `arena_ids` is that arena's id, so the lamps sit dim until `Events.arena_cleared`, then ease up as the shutter opens. Test: `game/tests/test_l4_exit_lamps.gd`.

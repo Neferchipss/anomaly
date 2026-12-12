@@ -1,101 +1,534 @@
 class_name BossArm
 extends Node3D
-## One Piston Arm of the final boss (contract `boss`, #553). Stub: a box arm with an amber `Joint`
-## weakpoint. The controller picks which arm attacks and drives `advance(delta)`.
+## One Piston Arm of the D-004 final boss (contract `boss`, #554). A self-contained greybox part the
+## BossController drives: `attack(kind)`, `set_active(on)`, `retract()`, signals `attack_started`
+## and `destroyed`. The arm points down its local -Z (out of the wall socket) and is ~14 m long.
+##
+## Attacks, all numbers in `Tune.data.boss_arm_*`:
+##  - slam:  rises (tell), a white floor circle shows the landing spot, then punches it. Not parryable.
+##  - sweep: wind-up with a low horn, then swings along the floor, `boss_arm_sweep_height_m` high
+##           (jump it). Not parryable.
+##  - jab:   the knuckle flashes cyan with a chime (`ParryableAttack`). A parry makes the arm recoil
+##           and exposes the joint for `boss_arm_expose_s` at x1.5 weakpoint damage.
+## The `Joint` is the only amber `#ffb21f` part; its death tears the arm loose (falls, goes still).
+
+signal attack_started(kind: StringName)
+## The attack's tell began; `seconds` is how long until the strike starts.
+signal tell_started(kind: StringName, seconds: float)
+## The attack's damage moment passed; `hit` says whether it hurt the target.
+signal attack_landed(kind: StringName, hit: bool)
+## The attack or recoil is over and the arm can be told to attack again.
+signal attack_finished(kind: StringName)
+signal joint_exposed(on: bool)
+signal destroyed()
+
+enum State { RETRACTED, IDLE, TELL, STRIKE, RECOIL, DEAD }
+
+const ARM_LENGTH_M := 14.0
+const RIG_HEIGHT_M := 4.0
+const HIDDEN_OFFSET_M := 13.0
+const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+const AMBER := Color("#ffb21f")
+const DIE_ANIM_S := 3.75
+const GLOW_IDLE := 0.65
+const GLOW_EXPOSED := 3.0
+const KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
+
+@onready var rig: Node3D = $Rig
+@onready var joint_damageable: BossArmJoint = $Rig/Joint/JointDamageable
+@onready var joint_hurtbox: Hurtbox = $Rig/Joint/JointHurtbox
+@onready var model: Node3D = $Rig/Model
+@onready var parry_tell: ParryTell = $Rig/Fist/ParryTell
+@onready var jab_attack: ParryableAttack = $JabAttack
+@onready var circle: MeshInstance3D = $SlamCircle
+@onready var audio: AudioStreamPlayer3D = $Audio
 
 ## The part id the controller reports in events, e.g. `&"arm_2"`.
 @export var part_id: StringName = &"arm_0"
 
-signal attack_started(kind: StringName)
-signal destroyed()
+var target: Node3D
+var state: State = State.RETRACTED
+var current_kind: StringName = &""
+var active: bool = false
 
-var joint: Area3D
-var _health: Damageable
-var _active: bool = false
-var _destroyed: bool = false
-var _retracted: bool = false
-var _attack_kind: StringName = &""
-var _attack_left: float = 0.0
+var _t: float = 0.0
+var _tell_s: float = 0.0
+var _strike_s: float = 0.0
+var _resolved: bool = false
+var _driven: bool = false
+var _expose_left: float = 0.0
+var _slam_point := Vector3.ZERO
+var _sweep_dir := Vector3.FORWARD
+var _sweep_prev_deg: float = 0.0
+var _hit_this_attack: bool = false
+var _tear_t: float = 0.0
+var _weakpoint_enabled: bool = true
+var _joint_layer: int = 0
+var _joint_mat: ShaderMaterial
+## The model's parts (`piston_arm.glb`, #851). The meshes themselves are shared by all four arms.
+var joint_mesh: MeshInstance3D
+var fist_mesh: MeshInstance3D
+var torn_mesh: MeshInstance3D
+## Where `torn_mesh` goes back when the arm tears: it stays out of the tree until then, so an intact arm
+## doesn't carry the torn cables' triangles (`test_perf_budget` counts every mesh, drawn or not).
+var _torn_parent: Node
+var _anim: AnimationPlayer
+static var _body_mat: ShaderMaterial
 
 
 func _ready() -> void:
-	BossStub.box(self, "Arm", Vector3(1.2, 1.2, 6.0), Vector3(0.0, 0.0, -3.0), BossStub.HULL)
-	joint = BossStub.weakpoint(self, "Joint", Vector3(1.0, 1.0, 1.0), Vector3(0.0, 0.0, -6.2),
-			Tune.data.boss_joint_hp)
-	_health = joint.get("damageable")
-	_health.died.connect(_on_joint_died)
-	BossStub.set_enabled(joint, false)
+	_joint_layer = joint_hurtbox.collision_layer
+	joint_damageable.max_health = Tune.data.boss_joint_hp
+	joint_damageable.died.connect(_on_joint_died)
+	jab_attack.damage = Tune.data.boss_arm_jab_damage
+	jab_attack.attacker = self
+	jab_attack.parried.connect(_on_jab_parried)
+	jab_attack.landed.connect(func(_who: Node) -> void: _hit_this_attack = true)
+	_setup_model()
+	parry_tell.target_meshes = [fist_mesh]
+	circle.top_level = true
+	circle.visible = false
+	_pose_retracted()
 
 
-## Starts an attack of `kind` (`&"slam"`, `&"sweep"` or `&"jab"`); ignored while one runs, the arm
-## is inactive or dead.
-func attack(kind: StringName) -> void:
-	if not _active or _destroyed or is_attacking():
-		return
-	_attack_kind = kind
-	_attack_left = tell_seconds(kind) + Tune.data.boss_arm_recover_s
-	attack_started.emit(kind)
+## Finds the glb's parts and gives them the comic look. The body material is one resource for all
+## arms; only the knuckle gets its own (its glow changes per arm).
+func _setup_model() -> void:
+	joint_mesh = model.find_child("knuckle_joint", true, false) as MeshInstance3D
+	fist_mesh = model.find_child("fist", true, false) as MeshInstance3D
+	torn_mesh = model.find_child("torn_cables", true, false) as MeshInstance3D
+	_anim = model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	if _body_mat == null:
+		_body_mat = _comic_material(joint_mesh.mesh.surface_get_material(0) as BaseMaterial3D, false)
+	_joint_mat = _comic_material(joint_mesh.mesh.surface_get_material(0) as BaseMaterial3D, true)
+	for mi: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := mi as MeshInstance3D
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mesh.set_surface_override_material(0, _body_mat)
+	joint_mesh.set_surface_override_material(0, _joint_mat)
+	torn_mesh.visible = false
+	_torn_parent = torn_mesh.get_parent()
+	_torn_parent.remove_child(torn_mesh)
+	_anim.play(&"idle")
 
 
-## Seconds of warning before the strike lands: slam 1.2, sweep 1.0, jab 0.6 (cyan, parryable).
-func tell_seconds(kind: StringName) -> float:
-	match kind:
-		&"slam":
-			return Tune.data.boss_slam_tell_s
-		&"sweep":
-			return Tune.data.boss_sweep_tell_s
-		_:
-			return Tune.data.boss_jab_tell_s
+func _comic_material(source: BaseMaterial3D, glow: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = COMIC_SHADER
+	mat.set_shader_parameter(&"albedo_color", Color.WHITE)
+	mat.set_shader_parameter(&"albedo_texture", source.albedo_texture)
+	mat.set_shader_parameter(&"band_mid_brightness", 0.70)
+	mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
+	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+	mat.set_shader_parameter(&"specular_strength", 0.06)
+	mat.set_shader_parameter(&"specular_exponent", 18.0)
+	if glow:
+		mat.set_shader_parameter(&"albedo_color", Color(0.78, 0.74, 0.7))
+		mat.set_shader_parameter(&"emissive_enabled", true)
+		mat.set_shader_parameter(&"emissive_color", AMBER)
+		mat.set_shader_parameter(&"emissive_energy", GLOW_IDLE)
+		mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+	return mat
 
 
-func is_attacking() -> bool:
-	return _attack_left > 0.0
+func _set_glow(energy: float) -> void:
+	if _joint_mat != null:
+		_joint_mat.set_shader_parameter(&"emissive_energy", energy)
 
 
-func is_destroyed() -> bool:
-	return _destroyed
+## The torn-out look: intact fist hidden, torn cables shown, knuckle dark, `die` pose.
+func _show_torn(k: float) -> void:
+	if fist_mesh.visible:
+		fist_mesh.visible = false
+		if torn_mesh.get_parent() == null:
+			_torn_parent.add_child(torn_mesh)
+		torn_mesh.visible = true
+		_anim.play(&"die")
+		_anim.pause()
+		_joint_mat.set_shader_parameter(&"emissive_enabled", false)
+		_joint_mat.set_shader_parameter(&"albedo_color", Color(0.25, 0.2, 0.2))
+	_anim.seek(DIE_ANIM_S * k, true)
 
 
-## An inactive arm idles and never attacks. Turning it off cancels a running attack.
+func _notification(what: int) -> void:
+	# the torn cables are out of the tree until the arm tears, so free them with the arm
+	if what == NOTIFICATION_PREDELETE and torn_mesh != null and torn_mesh.get_parent() == null:
+		torn_mesh.free()
+
+
+func set_target(node: Node3D) -> void:
+	target = node
+
+
+## Arm may attack. `false` pulls it back into the wall and cancels any attack.
 func set_active(on: bool) -> void:
-	_active = on and not _destroyed
-	if not _active:
-		_attack_left = 0.0
-
-
-## Pulls the arm back into its wall socket (stub: hides it).
-func retract() -> void:
-	_retracted = true
-	_active = false
-	_attack_left = 0.0
-	visible = false
-	BossStub.set_enabled(joint, false)
-
-
-## Shows or hides the amber joint collider.
-func set_weakpoint_enabled(on: bool) -> void:
-	if _destroyed:
+	if state == State.DEAD:
 		return
-	BossStub.set_enabled(joint, on)
+	active = on
+	if on:
+		if state == State.RETRACTED:
+			state = State.IDLE
+	else:
+		_cancel_attack()
+		state = State.RETRACTED
+
+
+## Pulls the arm back into the wall now (cancels any attack).
+func retract() -> void:
+	set_active(false)
+
+
+## Controller API (the #553 stub's names), thin wrappers over this arm's own methods.
+func is_attacking() -> bool:
+	return is_busy()
+
+
+## The controller steps the arm with this; once it does, the arm stops stepping itself in
+## `_physics_process` so time is never counted twice.
+func advance(delta: float) -> void:
+	_driven = true
+	_step(delta)
+
+
+## Shows or hides the joint's hit area (the controller opens it only while it wants it shootable).
+func set_weakpoint_enabled(on: bool) -> void:
+	if state == State.DEAD:
+		return
+	_weakpoint_enabled = on
+	joint_hurtbox.collision_layer = _joint_layer if on else 0
 
 
 ## Marks the arm gone without events (debug start at a later phase).
 func retire() -> void:
-	_destroyed = true
+	if state == State.DEAD:
+		return
 	retract()
+	state = State.DEAD
+	_tear_t = Tune.data.boss_arm_tear_fall_s
+	_tick_tear(0.0)
+	joint_hurtbox.set_deferred(&"collision_layer", 0)
 
 
 ## Test helper: a lethal hit on the joint through the damage contract.
 func kill_weakpoint() -> void:
-	BossStub.kill(joint)
+	if state != State.DEAD:
+		joint_damageable.apply_damage(1.0e6, null, true)
 
 
-func advance(delta: float) -> void:
-	if _attack_left > 0.0:
-		_attack_left = maxf(_attack_left - delta, 0.0)
+func is_busy() -> bool:
+	return state == State.TELL or state == State.STRIKE or state == State.RECOIL
 
+
+func is_destroyed() -> bool:
+	return state == State.DEAD
+
+
+func is_joint_exposed() -> bool:
+	return _expose_left > 0.0
+
+
+func is_parryable(kind: StringName) -> bool:
+	return kind == &"jab"
+
+
+func tell_seconds(kind: StringName) -> float:
+	match kind:
+		&"slam": return Tune.data.boss_slam_tell_s
+		&"sweep": return Tune.data.boss_sweep_tell_s
+		&"jab": return Tune.data.boss_jab_tell_s
+	return 0.0
+
+
+## Starts an attack (`&"slam"`, `&"sweep"` or `&"jab"`). False if the arm is inactive, busy or dead.
+func attack(kind: StringName) -> bool:
+	if not active or state != State.IDLE or not kind in KINDS:
+		return false
+	if not is_instance_valid(target):
+		target = get_tree().get_first_node_in_group(&"player") as Node3D
+	current_kind = kind
+	state = State.TELL
+	_t = 0.0
+	_tell_s = tell_seconds(kind)
+	_hit_this_attack = false
+	_resolved = false
+	var aim: Vector3 = _target_pos()
+	match kind:
+		&"slam":
+			_strike_s = Tune.data.boss_arm_slam_strike_s
+			_slam_point = Vector3(aim.x, global_position.y, aim.z)
+			circle.global_position = _slam_point + Vector3(0.0, 0.05, 0.0)
+			var r: float = Tune.data.boss_arm_slam_radius_m
+			circle.scale = Vector3(r, 1.0, r)
+			circle.visible = true
+			_play_tone(220.0, 0.5, 0.25)
+		&"sweep":
+			_strike_s = Tune.data.boss_arm_sweep_swing_s
+			var flat: Vector3 = aim - global_position
+			flat.y = 0.0
+			_sweep_dir = flat.normalized() if flat.length() > 0.01 else -global_basis.z
+			_sweep_prev_deg = -Tune.data.boss_arm_sweep_arc_deg * 0.5
+			_play_tone(70.0, _tell_s, 0.5) # low horn
+		&"jab":
+			_strike_s = Tune.data.boss_arm_jab_strike_s
+			jab_attack.arm()
+			parry_tell.start_tell(_tell_s)
+			_play_tone(1320.0, 0.35, 0.3) # chime
+	attack_started.emit(kind)
+	tell_started.emit(kind, _tell_s)
+	return true
+
+
+func _physics_process(delta: float) -> void:
+	if not _driven:
+		_step(delta)
+
+
+func _step(delta: float) -> void:
+	_tick_exposure(delta)
+	match state:
+		State.TELL:
+			_t += delta
+			_pose_tell()
+			if _t >= _tell_s:
+				state = State.STRIKE
+				_t = 0.0
+		State.STRIKE:
+			_t += delta
+			_pose_strike()
+			_update_strike()
+			if _t >= _strike_s and state == State.STRIKE:
+				_finish_attack()
+		State.RECOIL:
+			_t += delta
+			_pose_recoil()
+			if _t >= Tune.data.boss_arm_recoil_s:
+				_end_attack()
+		State.DEAD:
+			_tick_tear(delta)
+		State.RETRACTED:
+			_pose_retracted()
+		State.IDLE:
+			_pose_idle()
+
+
+# --- attack resolution -------------------------------------------------------------------------
+
+func _update_strike() -> void:
+	match current_kind:
+		&"slam":
+			if not _resolved and _t >= _strike_s * 0.5:
+				_resolved = true
+				var hit: bool = _target_in_circle() and _hurt_target(Tune.data.boss_arm_slam_damage)
+				attack_landed.emit(&"slam", hit)
+		&"sweep":
+			_update_sweep()
+		&"jab":
+			if not _resolved and _t >= _strike_s * 0.5:
+				_resolved = true
+				if _target_within_reach():
+					jab_attack.strike(target)
+				else:
+					jab_attack.disarm()
+				# a parry moves the arm to RECOIL inside strike(); the signal still reports no hit
+				attack_landed.emit(&"jab", _hit_this_attack)
+
+
+func _update_sweep() -> void:
+	var half: float = Tune.data.boss_arm_sweep_arc_deg * 0.5
+	var deg: float = lerpf(-half, half, clampf(_t / _strike_s, 0.0, 1.0))
+	if not _hit_this_attack and is_instance_valid(target):
+		var rel: Vector3 = target.global_position - global_position
+		var flat := Vector3(rel.x, 0.0, rel.z)
+		var dist: float = flat.length()
+		if dist >= Tune.data.boss_arm_sweep_reach_min_m and dist <= Tune.data.boss_arm_sweep_reach_max_m \
+				and rel.y < Tune.data.boss_arm_sweep_height_m:
+			var ang: float = rad_to_deg(_sweep_dir.signed_angle_to(flat.normalized(), Vector3.UP))
+			# `deg` is the swing's bearing from the direction the target was in when the tell began
+			if ang >= minf(_sweep_prev_deg, deg) - 6.0 and ang <= maxf(_sweep_prev_deg, deg) + 6.0:
+				_hit_this_attack = _hurt_target(Tune.data.boss_arm_sweep_damage)
+	_sweep_prev_deg = deg
+
+
+func _finish_attack() -> void:
+	if current_kind == &"sweep":
+		attack_landed.emit(&"sweep", _hit_this_attack)
+	circle.visible = false
+	jab_attack.disarm()
+	_end_attack()
+
+
+func _end_attack() -> void:
+	var kind: StringName = current_kind
+	current_kind = &""
+	state = State.IDLE if active else State.RETRACTED
+	attack_finished.emit(kind)
+
+
+func _cancel_attack() -> void:
+	circle.visible = false
+	jab_attack.disarm()
+	parry_tell.stop_tell()
+	current_kind = &""
+
+
+func _on_jab_parried(_by: Node) -> void:
+	if state == State.DEAD:
+		return
+	parry_tell.stop_tell()
+	_hit_this_attack = false
+	state = State.RECOIL
+	_t = 0.0
+	_expose_left = Tune.data.boss_arm_expose_s
+	_set_exposed(true)
+
+
+func _tick_exposure(delta: float) -> void:
+	if _expose_left <= 0.0:
+		return
+	_expose_left -= delta
+	if _expose_left <= 0.0:
+		_expose_left = 0.0
+		_set_exposed(false)
+
+
+func _set_exposed(on: bool) -> void:
+	joint_damageable.exposed = on
+	_set_glow(GLOW_EXPOSED if on else GLOW_IDLE)
+	joint_exposed.emit(on)
+
+
+func _hurt_target(amount: float) -> bool:
+	if is_instance_valid(target) and target.has_method(&"apply_damage"):
+		target.call(&"apply_damage", amount, self)
+		return true
+	return false
+
+
+func _target_pos() -> Vector3:
+	if is_instance_valid(target):
+		return target.global_position
+	return global_position + global_basis * Vector3(0.0, 0.0, -ARM_LENGTH_M)
+
+
+func _target_in_circle() -> bool:
+	if not is_instance_valid(target):
+		return false
+	var d: Vector3 = target.global_position - _slam_point
+	return Vector2(d.x, d.z).length() <= Tune.data.boss_arm_slam_radius_m and d.y < 3.0
+
+
+## The jab is flat like the slam: a target 3 m or more above the arm (the catwalk) is out of reach,
+## so the outer 2 m of the catwalk stays the refuge (#1255).
+func _target_within_reach() -> bool:
+	if not is_instance_valid(target):
+		return false
+	var rel: Vector3 = target.global_position - global_position
+	return rel.y < 3.0 and rel.length() <= ARM_LENGTH_M + Tune.data.boss_arm_jab_hit_radius_m
+
+
+# --- death -----------------------------------------------------------------------------------
 
 func _on_joint_died(_source: Node, _by_weakpoint: bool) -> void:
-	_destroyed = true
-	retract()
+	if state == State.DEAD:
+		return
+	_cancel_attack()
+	_expose_left = 0.0
+	state = State.DEAD
+	active = false
+	_tear_t = 0.0
+	joint_hurtbox.set_deferred(&"collision_layer", 0)
+	_play_tone(55.0, 1.0, 0.6)
 	destroyed.emit()
+
+
+func _tick_tear(delta: float) -> void:
+	_tear_t = minf(_tear_t + delta, Tune.data.boss_arm_tear_fall_s)
+	var k: float = _tear_t / Tune.data.boss_arm_tear_fall_s
+	var fall: float = k * k # accelerating fall, then still
+	rig.position = Vector3(0.0, lerpf(RIG_HEIGHT_M, 1.0, fall), lerpf(0.0, 3.0, fall))
+	rig.rotation = Vector3(deg_to_rad(lerpf(0.0, -20.0, fall)), 0.0, deg_to_rad(lerpf(0.0, 12.0, fall)))
+	_show_torn(k)
+
+
+# --- greybox poses (rig is the arm's pivot at the wall socket) ----------------------------------
+
+func _pose_retracted() -> void:
+	if rig == null or state == State.DEAD:
+		return
+	rig.position = Vector3(0.0, RIG_HEIGHT_M, HIDDEN_OFFSET_M)
+	rig.rotation = Vector3.ZERO
+
+
+func _pose_idle() -> void:
+	rig.position = Vector3(0.0, RIG_HEIGHT_M, 2.0)
+	rig.rotation = Vector3(deg_to_rad(8.0), 0.0, 0.0)
+
+
+func _yaw_toward(dir: Vector3) -> float:
+	var local: Vector3 = global_basis.inverse() * dir
+	return atan2(-local.x, -local.z)
+
+
+func _pose_tell() -> void:
+	var k: float = clampf(_t / maxf(_tell_s, 0.01), 0.0, 1.0)
+	match current_kind:
+		&"slam":
+			var yaw: float = _yaw_toward(_slam_point - global_position)
+			rig.position = Vector3(0.0, lerpf(RIG_HEIGHT_M, RIG_HEIGHT_M + 5.0, k), 0.0)
+			rig.rotation = Vector3(deg_to_rad(lerpf(8.0, 55.0, k)), yaw, 0.0)
+		&"sweep":
+			var half: float = deg_to_rad(Tune.data.boss_arm_sweep_arc_deg * 0.5)
+			rig.position = Vector3(0.0, lerpf(RIG_HEIGHT_M, 1.0, k), 0.0)
+			rig.rotation = Vector3(0.0, _yaw_toward(_sweep_dir) - half * k, 0.0)
+		&"jab":
+			var yaw: float = _yaw_toward(_target_pos() - global_position)
+			rig.position = Vector3(0.0, RIG_HEIGHT_M, lerpf(2.0, 5.0, k)) # cocks back
+			rig.rotation = Vector3(deg_to_rad(8.0), yaw, 0.0)
+
+
+func _pose_strike() -> void:
+	var k: float = clampf(_t / maxf(_strike_s, 0.01), 0.0, 1.0)
+	match current_kind:
+		&"slam":
+			var yaw: float = _yaw_toward(_slam_point - global_position)
+			var reach: float = Vector2(_slam_point.x - global_position.x, _slam_point.z - global_position.z).length()
+			var pitch: float = -asin(clampf((RIG_HEIGHT_M - 1.0) / ARM_LENGTH_M, 0.0, 0.9))
+			var fwd: float = maxf(reach - ARM_LENGTH_M * cos(pitch), -HIDDEN_OFFSET_M)
+			var from_pos := Vector3(0.0, RIG_HEIGHT_M + 5.0, 0.0)
+			var to_pos := Vector3(0.0, 1.0, 0.0) + Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, -fwd)
+			rig.position = from_pos.lerp(to_pos, k)
+			rig.rotation = Vector3(lerpf(deg_to_rad(55.0), pitch, k), yaw, 0.0)
+		&"sweep":
+			var half: float = Tune.data.boss_arm_sweep_arc_deg * 0.5
+			rig.position = Vector3(0.0, 1.0, 0.0)
+			rig.rotation = Vector3(0.0, _yaw_toward(_sweep_dir) + deg_to_rad(lerpf(-half, half, k)), 0.0)
+		&"jab":
+			var yaw: float = _yaw_toward(_target_pos() - global_position)
+			rig.position = Vector3(0.0, RIG_HEIGHT_M, lerpf(5.0, -3.0, k))
+			rig.rotation = Vector3(deg_to_rad(8.0), yaw, 0.0)
+
+
+func _pose_recoil() -> void:
+	var k: float = clampf(_t / maxf(Tune.data.boss_arm_recoil_s, 0.01), 0.0, 1.0)
+	rig.position = Vector3(0.0, RIG_HEIGHT_M, lerpf(7.0, 2.0, k * k))
+	rig.rotation.x = deg_to_rad(lerpf(20.0, 8.0, k))
+
+
+# --- audio -----------------------------------------------------------------------------------
+
+func _play_tone(freq: float, seconds: float, volume: float) -> void:
+	if audio == null:
+		return
+	var rate := 22050
+	var count: int = int(rate * seconds)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for i: int in count:
+		var env: float = minf(1.0, float(count - i) / float(rate) * 6.0) * minf(1.0, float(i) / 200.0)
+		data.encode_s16(i * 2, int(sin(TAU * freq * float(i) / float(rate)) * env * volume * 32000.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.data = data
+	audio.stream = wav
+	audio.play()

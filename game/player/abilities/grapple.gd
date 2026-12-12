@@ -10,6 +10,8 @@ const LOS_END_MARGIN_M := 0.15
 const ARC_NORM := 6.75
 const OBSTRUCT_PROGRESS_RATIO := 0.25
 const OBSTRUCT_TICKS := 2
+## The mid-pull scan for the next hook runs at 10 Hz (perf, #777); a press rescans at once.
+const PULL_SCAN_INTERVAL_S := 0.1
 
 const ROPE_COLOR := Color(0.6157, 1.0, 0.2902, 1.0) # #9dff4a (art bible)
 const INK_COLOR := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012 (art bible)
@@ -17,7 +19,8 @@ const ROPE_HAND_OFFSET := Vector3(-0.34, -0.24, -0.45)
 const ROPE_RADIUS_M := 0.022
 const ROPE_OUTLINE_GROW := 0.014
 
-## Currently highlighted candidate in sight, or `null` when nothing is targetable (or while pulling).
+## Currently highlighted candidate in sight, or `null` when nothing is targetable.
+## While pulling this is the next hook (never `active_point`).
 var current_target: Node3D = null
 ## Point currently being pulled toward, or `null` when idle.
 var active_point: Node3D = null
@@ -36,6 +39,16 @@ var _obstructed_ticks: int = 0
 var _global_cooldown_left: float = 0.0
 var _point_cooldowns: Dictionary[int, float] = {}
 var _buffer_left: float = 0.0
+var _scan_left: float = 0.0
+var _queued_point: Node3D = null
+
+## Hook a press made during the current pull is holding for arrival (read-only), or `null`.
+var queued_point: Node3D:
+	get:
+		return _queued_point if is_instance_valid(_queued_point) else null
+
+## Line-of-sight checks made by the last `refresh_target()` (capped by `grapple_los_checks_max`).
+var last_scan_los_checks: int = 0
 
 var _fov_offset_deg: float = 0.0
 var _rope: MeshInstance3D = null
@@ -76,6 +89,13 @@ func step(delta: float) -> void:
 		_buffer_left = maxf(Tune.data.grapple_input_buffer_s, 0.0)
 
 	if is_pulling():
+		# keep scanning so the next hook lights up; a press then is held, not dropped
+		_scan_left -= delta
+		if pressed or _scan_left <= TIME_EPSILON:
+			refresh_target()
+		if pressed:
+			_try_queue()
+		_drop_queue_if_dead()
 		_step_pull(delta)
 		return
 
@@ -110,17 +130,33 @@ func point_cooldown_left(point: Node3D) -> float:
 	return float(_point_cooldowns.get(point.get_instance_id(), 0.0))
 
 
-## Scans group `grapple_point`, updates highlights on every point, and emits
+## Scans group `grapple_point`, sets the look of every point (#725), and emits
 ## `Events.grapple_target_changed` whenever the candidate changes.
 func refresh_target() -> Node3D:
+	_scan_left = PULL_SCAN_INTERVAL_S
+	last_scan_los_checks = 0
 	var points: Array[Node] = get_tree().get_nodes_in_group(GRAPPLE_GROUP)
+	var visible: Dictionary[Node, bool] = {}
 	var best: Node3D = null
-	if _can_target():
-		best = _pick_best_target(points)
+	if _can_scan():
+		best = _scan_points(points, visible)
 
 	for node: Node in points:
-		if is_instance_valid(node) and node.has_method(&"set_highlighted"):
-			node.call(&"set_highlighted", node == best)
+		if not is_instance_valid(node):
+			continue
+		var pt := node as Node3D
+		var locked: bool = pt != null and is_point_locked(pt)
+		var state: StringName = &"out_of_range"
+		if node == best:
+			state = &"target"
+		elif locked:
+			state = &"locked"
+		elif node == active_point or visible.has(node):
+			state = &"in_range"
+		_set_point_state(node, state)
+		if locked and node.has_method(&"set_drain"):
+			node.call(&"set_drain", point_cooldown_left(pt)
+					/ maxf(Tune.data.grapple_same_point_cooldown_s, TIME_EPSILON))
 
 	var prev: Node3D = current_target if is_instance_valid(current_target) else null
 	if best != prev or (current_target != null and not is_instance_valid(current_target)):
@@ -128,6 +164,13 @@ func refresh_target() -> Node3D:
 		Events.grapple_target_changed.emit(current_target)
 
 	return current_target
+
+
+func _set_point_state(node: Node, state: StringName) -> void:
+	if node.has_method(&"set_state"):
+		node.call(&"set_state", state)
+	elif node.has_method(&"set_highlighted"):
+		node.call(&"set_highlighted", state == &"target")
 
 
 ## Starts a grapple pull toward the current candidate (refreshing if needed).
@@ -153,6 +196,7 @@ func release_early() -> bool:
 	var release_vel: Vector3 = cur_vel + Vector3.UP * tune.grapple_early_release_lift_mps
 	var point: Node3D = active_point
 	active_point = null
+	_clear_queue()
 	last_arrival_velocity = cur_vel
 	last_exit_velocity = release_vel
 	_start_cooldowns(point)
@@ -170,6 +214,7 @@ func cut_rope() -> void:
 		return
 	var point: Node3D = active_point
 	active_point = null
+	_clear_queue()
 	_start_cooldowns(point)
 	if is_instance_valid(_player):
 		_player.motion_locked = false
@@ -182,6 +227,7 @@ func cut_rope() -> void:
 func reset() -> void:
 	var was_pulling: bool = is_pulling()
 	active_point = null
+	_clear_queue()
 	_global_cooldown_left = 0.0
 	_point_cooldowns.clear()
 	_buffer_left = 0.0
@@ -196,41 +242,47 @@ func reset() -> void:
 		Events.grapple_ended.emit()
 	if is_inside_tree():
 		for node: Node in get_tree().get_nodes_in_group(GRAPPLE_GROUP):
-			if is_instance_valid(node) and node.has_method(&"set_highlighted"):
-				node.call(&"set_highlighted", false)
+			if is_instance_valid(node):
+				_set_point_state(node, &"in_range")
 	if current_target != null:
 		current_target = null
 		Events.grapple_target_changed.emit(null)
 
 
 func _can_target() -> bool:
-	return not is_pulling() \
-			and ToolUnlocks.allows(self, &"grapple") \
+	return not is_pulling() and _can_scan()
+
+
+## Scanning is allowed during a pull too (the next hook lights up); starting a pull is not.
+func _can_scan() -> bool:
+	return ToolUnlocks.allows(self, &"grapple") \
 			and is_instance_valid(_player) and _player.input_enabled \
 			and is_instance_valid(_camera) and _camera.is_inside_tree() \
 			and not is_on_global_cooldown()
 
 
-func _pick_best_target(points: Array[Node]) -> Node3D:
+## Fills `visible` with every hook in range and sight and returns the one to target.
+## Rays go to the hooks nearest the crosshair first; the rest of a crowded scan, and hooks past
+## the range, count as out of range without one.
+func _scan_points(points: Array[Node], visible: Dictionary[Node, bool]) -> Node3D:
 	var tune := Tune.data
 	var origin: Vector3 = _camera.global_position
 	var forward: Vector3 = -_camera.global_basis.z.normalized()
 	var using_pad: bool = is_instance_valid(_look) and bool(_look.get(&"using_gamepad"))
 	var cone_deg: float = tune.grapple_aim_cone_gamepad_deg if using_pad else tune.grapple_aim_cone_deg
 	var max_angle: float = deg_to_rad(cone_deg)
-	var max_range: float = tune.grapple_range_m
+	var max_range: float = minf(tune.grapple_range_m, tune.grapple_state_scan_range_m)
 	var min_range: float = tune.grapple_min_range_m
 	var world: World3D = _camera.get_world_3d()
 
-	var best: Node3D = null
-	var best_angle: float = INF
-	var best_dist: float = INF
-
+	var nearby: Array[Dictionary] = []
 	for node: Node in points:
 		var pt := node as Node3D
 		if pt == null or not is_instance_valid(pt) or not pt.is_inside_tree():
 			continue
 		if pt.get_world_3d() != world:
+			continue
+		if pt == active_point:
 			continue
 		if &"enabled" in pt and not bool(pt.get(&"enabled")):
 			continue
@@ -241,21 +293,35 @@ func _pick_best_target(points: Array[Node]) -> Node3D:
 
 		var to_point: Vector3 = pt.global_position - origin
 		var dist: float = to_point.length()
-		if dist < min_range or dist > max_range or dist <= TIME_EPSILON:
+		if dist > max_range or dist <= TIME_EPSILON:
 			continue
+		nearby.append({"point": pt, "dist": dist, "angle": forward.angle_to(to_point / dist)})
 
-		var angle: float = forward.angle_to(to_point / dist)
-		if angle > max_angle + TIME_EPSILON:
+	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a["angle"] == b["angle"]:
+			return a["dist"] < b["dist"]
+		return a["angle"] < b["angle"])
+
+	var best: Node3D = null
+	var best_angle: float = INF
+	var best_dist: float = INF
+	for entry: Dictionary in nearby:
+		if last_scan_los_checks >= tune.grapple_los_checks_max:
+			break
+		var pt: Node3D = entry["point"]
+		last_scan_los_checks += 1
+		if not _has_line_of_sight(origin, pt):
 			continue
+		visible[pt] = true
 
+		var dist: float = entry["dist"]
+		var angle: float = entry["angle"]
+		if dist < min_range or angle > max_angle + TIME_EPSILON:
+			continue
 		if angle > best_angle + TIME_EPSILON:
 			continue
 		if absf(angle - best_angle) <= TIME_EPSILON and dist >= best_dist:
 			continue
-
-		if not _has_line_of_sight(origin, pt):
-			continue
-
 		best = pt
 		best_angle = angle
 		best_dist = dist
@@ -299,6 +365,7 @@ func _start_pull(point: Node3D) -> void:
 	_pull_arc_height = tune.grapple_arc_height_m * arc_scale
 	_pull_elapsed = 0.0
 	_obstructed_ticks = 0
+	_scan_left = 0.0 # look for the next hook on the first pull tick
 
 	for node: Node in get_tree().get_nodes_in_group(GRAPPLE_GROUP):
 		if is_instance_valid(node) and node.has_method(&"set_highlighted"):
@@ -355,6 +422,8 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
 	var point: Node3D = active_point
 	active_point = null
 	last_arrival_velocity = arrival_vel
+	var queued: Node3D = queued_point
+	_clear_queue()
 
 	var exit_vel: Vector3 = arrival_vel * tune.grapple_exit_speed_scale
 	if not obstructed and tune.grapple_exit_hop_mps > 0.0:
@@ -366,7 +435,55 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
 	_player.launch(exit_vel, &"grapple")
 	_hide_rope()
 	Events.grapple_ended.emit()
+	# a press held during the pull starts the next one on arrival (not after a blocked pull)
+	if queued != null and not obstructed and _queued_still_valid(queued):
+		_start_pull(queued)
+		return
 	refresh_target()
+
+
+## A press during a pull with a highlighted next hook holds it until arrival (queue, not redirect).
+func _try_queue() -> void:
+	var next: Node3D = current_target if is_instance_valid(current_target) else null
+	if next == null or next == active_point:
+		return
+	if next == _queued_point:
+		return
+	_clear_queue()
+	_queued_point = next
+	if next.has_method(&"set_queued"):
+		next.call(&"set_queued", true)
+	_buffer_left = 0.0
+
+
+func _clear_queue() -> void:
+	if is_instance_valid(_queued_point) and _queued_point.has_method(&"set_queued"):
+		_queued_point.call(&"set_queued", false)
+	_queued_point = null
+
+
+func _drop_queue_if_dead() -> void:
+	if _queued_point == null:
+		return
+	if not is_instance_valid(_queued_point) or not _queued_point.is_inside_tree() \
+			or (&"enabled" in _queued_point and not bool(_queued_point.get(&"enabled"))):
+		_clear_queue()
+
+
+## At arrival: still enabled, unlocked, in range and in line of sight (aim cone not required).
+func _queued_still_valid(point: Node3D) -> bool:
+	if not is_instance_valid(point) or not point.is_inside_tree():
+		return false
+	if &"enabled" in point and not bool(point.get(&"enabled")):
+		return false
+	if not _can_scan() or is_point_locked(point):
+		return false
+	var origin: Vector3 = _camera.global_position
+	var dist: float = origin.distance_to(point.global_position)
+	var tune := Tune.data
+	if dist < tune.grapple_min_range_m or dist > tune.grapple_range_m or dist <= TIME_EPSILON:
+		return false
+	return _has_line_of_sight(origin, point)
 
 
 func _sample_arc(u: float) -> Vector3:
@@ -389,8 +506,11 @@ func _sample_arc_velocity(u: float) -> Vector3:
 func _start_cooldowns(point: Node3D) -> void:
 	var tune := Tune.data
 	_global_cooldown_left = maxf(tune.grapple_cooldown_s, 0.0)
-	if is_instance_valid(point) and tune.grapple_same_point_cooldown_s > 0.0:
-		_point_cooldowns[point.get_instance_id()] = tune.grapple_same_point_cooldown_s
+	var relock_s: float = tune.grapple_same_point_cooldown_s
+	if Skills.owns(&"quick_winch"):  # D-005 A §3, asked at the moment the point locks
+		relock_s = minf(relock_s, tune.skill_quick_winch_relock_s)
+	if is_instance_valid(point) and relock_s > 0.0:
+		_point_cooldowns[point.get_instance_id()] = relock_s
 
 
 func _tick_cooldowns(delta: float) -> void:
@@ -426,6 +546,8 @@ func _rearm_dash() -> void:
 func _update_fov(delta: float) -> void:
 	if not is_instance_valid(_camera):
 		return
+	if get_tree().has_group(&"grapple_fx"):
+		return # GrappleFx owns the FOV kick (#702); writing it here too kicked twice
 	var tune := Tune.data
 	var target_offset: float = tune.grapple_fov_kick_deg if is_pulling() else 0.0
 	if is_equal_approx(_fov_offset_deg, target_offset):

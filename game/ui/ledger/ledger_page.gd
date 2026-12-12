@@ -1,0 +1,349 @@
+class_name LedgerPage
+extends Control
+## D-006 proposal C section 6: one level's Ledger. Found items by name in ink, missing ones as
+## bone-white silhouettes with a one-line hint. `open(level_id, title)` / `close()`; `closed` fires.
+## Reads `Ledger.get_level` (set `ledger` / `skills` to use others, as tests do). Text comes from
+## `remnant_catalog.gd` and `ledger_hints.gd`; labels below are UI wording only.
+
+signal closed()
+
+const Catalog := preload("res://pickups/remnant/remnant_catalog.gd")
+const Hints := preload("res://ui/ledger/ledger_hints.gd")
+const LevelRowScript := preload("res://ui/menu/level_row_button.gd")
+
+const DESIGN_SIZE := Vector2(1280.0, 720.0)
+const PANEL_SIZE := Vector2(1120.0, 640.0)
+const INK := Color("141012")
+const PAPER := Color("f4ecdf")
+const BONE := Color("d9d2c3")
+const BONE_DIM := Color("8f8a80")
+const TAN := Color("d2bb8d")
+const ModelView := preload("res://ui/ledger/remnant_model_view.gd")
+## #1075 board backing per level: [backing, rim] from kb/art-bible.md -> Palette by zone (shadow, base).
+## Level 3 (The Street): ochre with a warm shadow rim (approved in #1057).
+const BOARD_COLORS := {
+	&"level_1": [Color("505358"), Color("c1ac91")],
+	&"level_2": [Color("312b2d"), Color("d2bb8d")],
+	&"level_3": [Color("d9a35b"), Color("3b2f2c")],
+	&"level_4": [Color("363a23"), Color("afb46e")],
+	&"level_5": [Color("2f393b"), Color("cda67d")],
+}
+const SALVAGE_SLOTS := 12
+const LABEL_TITLE := "Ledger"
+const LABEL_CLOSE := "Back"
+const LABEL_POINT_EARNED := "Point earned"
+const LABEL_MARKS := "Marks"
+const SECTION_SALVAGE := "Salvage"
+const SECTION_REMNANTS := "Remnants"
+const SECTION_SECRETS := "Secrets"
+const SECTION_CONTRABAND := "Contraband"
+
+var ledger: Node
+var skills: Node
+var level_id: StringName = &""
+
+var _panel: PanelContainer
+var _body: VBoxContainer
+var _close_button: Button
+var _title := ""
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_panel = PanelContainer.new()
+	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("1b1517")
+	box.border_color = TAN
+	box.set_border_width_all(4)
+	box.set_content_margin_all(18)
+	_panel.add_theme_stylebox_override("panel", box)
+	add_child(_panel)
+	_body = VBoxContainer.new()
+	_body.add_theme_constant_override("separation", 8)
+	_panel.add_child(_body)
+	get_viewport().size_changed.connect(_fit_to_viewport)
+	_fit_to_viewport()
+
+
+func open(new_level_id: StringName, title: String = "") -> void:
+	level_id = new_level_id
+	_title = title
+	refresh()
+	visible = true
+	_fit_to_viewport()
+	_close_button.grab_focus()
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+## Rebuilds every section from the current Ledger data.
+func refresh() -> void:
+	for child: Node in _body.get_children():
+		_body.remove_child(child)
+		child.queue_free()
+	var source: Node = ledger if ledger != null else Ledger
+	var data: Dictionary = source.get_level(level_id)
+	var items: Dictionary = data.get("items", {})
+	_build_header(data)
+	_body.add_child(_section(SECTION_SALVAGE, _salvage_slots(items.get("salvage", []))))
+	_body.add_child(_section(SECTION_REMNANTS, _remnant_slots(items.get("remnants", []))))
+	var lower := HBoxContainer.new()
+	lower.add_theme_constant_override("separation", 48)
+	lower.add_child(_section(SECTION_SECRETS, _secret_slots(items.get("secrets", {}))))
+	lower.add_child(_section(SECTION_CONTRABAND, _contraband_slots(items.get("contraband", []))))
+	_body.add_child(lower)
+	_close_button = Button.new()
+	_close_button.name = "CloseButton"
+	_close_button.text = LABEL_CLOSE
+	_close_button.focus_mode = Control.FOCUS_ALL
+	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_close_button.pressed.connect(close)
+	_body.add_child(_close_button)
+
+
+## Each slot: { "found": bool, "name": String, "hint": String, "tool": StringName (Secrets only) }.
+func _salvage_slots(found: Array) -> Array[Dictionary]:
+	var slots: Array[Dictionary] = []
+	for i: int in range(SALVAGE_SLOTS):
+		if i < found.size():
+			slots.append({"found": true, "name": Hints.SALVAGE_FOUND_NAME, "hint": ""})
+		else:
+			slots.append({"found": false, "name": Hints.MISSING_NAME, "hint": Hints.SALVAGE_HINT})
+	return slots
+
+
+func _remnant_slots(found: Array) -> Array[Dictionary]:
+	var slots: Array[Dictionary] = []
+	for id: StringName in Catalog.CATALOG:
+		var entry: Dictionary = Catalog.CATALOG[id]
+		if entry.get("level_id") != level_id:
+			continue
+		var have: bool = found.has(String(id))
+		slots.append({
+			"found": have,
+			"name": String(entry["name"]) if have else Hints.MISSING_NAME,
+			"hint": "" if have else String(entry["hint"]),
+			"mesh_id": String(entry.get("mesh_id", "")),
+			"model": true,
+		})
+	return slots
+
+
+## Slot 1 is the open Secret, slot 2 the Tool Secret. A found Tool Secret's id is the tool's id.
+func _secret_slots(found: Dictionary) -> Array[Dictionary]:
+	var open_found := false
+	var tool_id: StringName = &""
+	for key: Variant in found.keys():
+		if bool(found[key]):
+			tool_id = StringName(str(key))
+		else:
+			open_found = true
+	var tool_found: bool = tool_id != &""
+	return [
+		{"found": open_found, "name": Hints.SECRET_OPEN_NAME if open_found else Hints.MISSING_NAME,
+			"hint": "" if open_found else Hints.secret_hint(level_id, false)},
+		{"found": tool_found, "name": Hints.SECRET_TOOL_NAME if tool_found else Hints.MISSING_NAME,
+			"hint": "" if tool_found else Hints.secret_hint(level_id, true), "tool": tool_id},
+	]
+
+
+func _contraband_slots(found: Array) -> Array[Dictionary]:
+	var have: bool = not found.is_empty()
+	return [{"found": have, "name": Hints.CONTRABAND_NAME if have else Hints.MISSING_NAME,
+		"hint": "" if have else Hints.contraband_hint(level_id)}]
+
+
+## The tool icon only shows once `Skills.is_tool_available` says the tool is owned.
+func tool_icon_visible(slot_tool: StringName) -> bool:
+	if slot_tool == &"":
+		return false
+	var s: Node = skills if skills != null else Skills
+	return s != null and bool(s.call(&"is_tool_available", slot_tool))
+
+
+func _build_header(data: Dictionary) -> void:
+	var top := HBoxContainer.new()
+	_body.add_child(top)
+	var heading: String = "%s · %s" % [LABEL_TITLE, _title] if _title != "" else LABEL_TITLE
+	var title := _label(heading, 28, PAPER)
+	title.name = "TitleLabel"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	var marks: Dictionary = data.get("marks", {})
+	var ticks := _label("%s: %s %s · %s %s · Secret %s" % [LABEL_MARKS,
+		SECTION_SALVAGE, _tick(marks.get("salvage", false)),
+		SECTION_REMNANTS, _tick(marks.get("remnants", false)),
+		_tick(marks.get("secret", false))], 16, TAN)
+	ticks.name = "MarksLabel"
+	top.add_child(ticks)
+	var card := _label(LevelRowScript.format_card(data), 16, BONE)
+	card.name = "CardLabel"
+	_body.add_child(card)
+	if data.get("mark_done", false) and _point_paid():
+		var earned := _label(LABEL_POINT_EARNED, 16, TAN)
+		earned.name = "PointEarnedLabel"
+		_body.add_child(earned)
+
+
+func _tick(done: bool) -> String:
+	return "✓" if done else "○"
+
+
+## The first Mark pays one point under `fun:<level>` (Skills `_paid`). Without Skills, a done Mark counts.
+func _point_paid() -> bool:
+	var s: Node = skills if skills != null else Skills
+	if s == null:
+		return true
+	var paid: Variant = s.get(&"_paid")
+	if paid is Dictionary:
+		return (paid as Dictionary).has(StringName("fun:" + String(level_id)))
+	return true
+
+
+func _section(heading: String, slots: Array[Dictionary]) -> Container:
+	var v := VBoxContainer.new()
+	v.name = "Section" + heading
+	v.add_child(_label(heading, 20, PAPER))
+	var grid := GridContainer.new()
+	grid.name = "Slots"
+	match heading:
+		SECTION_SALVAGE:
+			grid.columns = 6
+		SECTION_REMNANTS:
+			grid.columns = 5
+		_:
+			grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 4)
+	if heading == SECTION_REMNANTS:
+		v.add_child(_board(grid))
+	else:
+		v.add_child(grid)
+	for slot: Dictionary in slots:
+		grid.add_child(_slot_node(slot))
+	return v
+
+
+## The Remnants board: the level's palette behind the five slots (#1075).
+func _board(grid: Control) -> Control:
+	var colors: Array = BOARD_COLORS.get(level_id, BOARD_COLORS[&"level_3"])
+	var board := PanelContainer.new()
+	board.name = "RemnantBoard"
+	var style := StyleBoxFlat.new()
+	style.bg_color = colors[0]
+	style.border_color = colors[1]
+	style.set_border_width_all(3)
+	style.set_content_margin_all(8)
+	board.add_theme_stylebox_override("panel", style)
+	board.set_meta(&"backing", colors[0])
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	board.add_child(grid)
+	return board
+
+
+func _slot_node(slot: Dictionary) -> Control:
+	var found: bool = slot["found"]
+	var node := VBoxContainer.new()
+	node.name = "Found" if found else "Missing"
+	node.set_meta(&"found", found)
+	node.custom_minimum_size = Vector2(170.0, 0.0)
+	var name_label := _label(str(slot["name"]), 15, INK if found else BONE, true)
+	name_label.name = "NameLabel"
+	node.add_child(name_label)
+	if found:
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = TAN
+		plate.set_content_margin_all(3)
+		name_label.add_theme_stylebox_override("normal", plate)
+		var tool_id: StringName = slot.get("tool", &"")
+		if tool_id != &"" and tool_icon_visible(tool_id):
+			var icon := _label("⚙", 15, TAN)
+			icon.name = "ToolIcon"
+			node.add_child(icon)
+	else:
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color("2a2326")
+		plate.border_color = BONE_DIM
+		plate.set_border_width_all(1)
+		plate.set_content_margin_all(3)
+		name_label.add_theme_stylebox_override("normal", plate)
+		var hint := _label(str(slot["hint"]), 12, BONE_DIM, true)
+		hint.name = "HintLabel"
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.custom_minimum_size = Vector2(160.0, 0.0)
+		# The same dark plate as the name, so the hint reads on every board colour.
+		hint.add_theme_stylebox_override("normal", plate)
+		node.add_child(hint)
+	if slot.get("model", false):
+		if found:
+			var art: Control = _nailed_model(str(slot.get("mesh_id", "")))
+			node.add_child(art)
+			node.move_child(art, 0)
+		else:
+			# The hint fills the space the model will take, above the name plate like a found one.
+			var shape: Label = node.get_node("HintLabel") as Label
+			shape.custom_minimum_size = Vector2(ModelView.VIEW_SIZE)
+			shape.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			shape.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			node.move_child(shape, 0)
+	return node
+
+
+## The model in its small viewport with a nail at the top. Not a focus stop.
+func _nailed_model(mesh_id: String) -> Control:
+	var holder := Control.new()
+	holder.name = "NailedModel"
+	holder.custom_minimum_size = Vector2(ModelView.VIEW_SIZE)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(ModelView.make(mesh_id))
+	var nail := Panel.new()
+	nail.name = "Nail"
+	nail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var nail_style := StyleBoxFlat.new()
+	nail_style.bg_color = BONE_DIM
+	nail_style.border_color = INK
+	nail_style.set_border_width_all(2)
+	nail_style.set_corner_radius_all(6)
+	nail.add_theme_stylebox_override("panel", nail_style)
+	nail.size = Vector2(12.0, 12.0)
+	nail.position = Vector2(ModelView.VIEW_SIZE.x * 0.5 - 6.0, 2.0)
+	holder.add_child(nail)
+	return holder
+
+
+func _label(text: String, font_size: int, color: Color, plain: bool = false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	if not plain:
+		l.add_theme_color_override("font_outline_color", INK)
+		l.add_theme_constant_override("outline_size", 4)
+	return l
+
+
+func _fit_to_viewport() -> void:
+	if _panel == null:
+		return
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	if view.x <= 0.0 or view.y <= 0.0:
+		return
+	position = Vector2.ZERO
+	size = view
+	var factor: float = minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y)
+	_panel.scale = Vector2(factor, factor)
+	_panel.size = PANEL_SIZE
+	_panel.position = (view - PANEL_SIZE * factor) * 0.5

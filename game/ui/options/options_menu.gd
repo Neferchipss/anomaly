@@ -15,6 +15,10 @@ const PAPER := Color("f4ecdf")
 const TAN := Color("d2bb8d")
 const CRIMSON := Color("b8265a")
 const CRIMSON_HI := Color("d83a71")
+## How long RESET TAB stays armed after the first press.
+const RESET_ARM_SECONDS := 3.0
+const BUTTON_FONT_COLORS: Array[String] = ["font_color", "font_hover_color", "font_focus_color",
+	"font_pressed_color", "font_hover_pressed_color"]
 
 const TABS: Array[String] = ["CONTROLS", "BINDINGS", "GAMEPLAY", "VIDEO", "AUDIO"]
 ## Per tab: [key, label, kind, step]
@@ -35,10 +39,17 @@ const ROWS: Dictionary = {
 		[&"damage_number_size", "DAMAGE NUMBER SIZE", "toggle"],
 		[&"story_captions", "STORY CAPTIONS", "toggle"],
 		[&"speedrun_timer_enabled", "SPEEDRUN TIMER", "toggle"],
+		[&"reduce_flashing", "REDUCE FLASHING", "toggle"],
 		[&"impact_feel", "CAMERA SHAKE AND HIT-STOP", "slider", 5.0],
 	],
 	"VIDEO": [
 		[&"fov", "FIELD OF VIEW", "slider", 1.0],
+		[&"window_mode", "WINDOW MODE", "toggle"],
+		[&"render_scale", "RENDER SCALE", "slider", 5],
+		[&"vsync", "V-SYNC", "toggle"],
+		[&"max_fps", "MAX FPS", "toggle"],
+		[&"brightness", "BRIGHTNESS", "slider", 0.05],
+		[&"quality", "QUALITY", "toggle"],
 	],
 	"AUDIO": [
 		[&"master_volume", "MASTER", "slider", 1],
@@ -47,7 +58,9 @@ const ROWS: Dictionary = {
 		[&"ui_volume", "INTERFACE", "slider", 1],
 	],
 }
-const TEXTS: Dictionary = {"linear": "LINEAR", "exponential": "EXPONENTIAL", "s": "S", "m": "M", "l": "L"}
+const TEXTS: Dictionary = {"linear": "LINEAR", "exponential": "EXPONENTIAL", "s": "S", "m": "M", "l": "L",
+	"windowed": "WINDOWED", "borderless": "BORDERLESS", "fullscreen": "FULLSCREEN",
+	"low": "LOW", "high": "HIGH", 0: "UNLIMITED"}
 const ACTION_NAMES: Dictionary = {
 	&"mode_next": "NEXT GUN MODE", &"mode_prev": "PREVIOUS GUN MODE", &"mode_pistol": "PISTOL MODE",
 	&"mode_rifle": "RIFLE MODE", &"mode_volley": "VOLLEY MODE", &"parry": "PARRY / MELEE",
@@ -63,7 +76,9 @@ var _controls: Dictionary = {}  # key -> HSlider or Button
 var _value_labels: Dictionary = {}  # key -> Label
 var _bind_buttons: Dictionary = {}  # "action/device" -> Button
 var _back_button: Button
-var _reset_button: Button
+var _reset_buttons: Array[Button] = []  # one per tab, in TABS order
+var _armed_reset: Button
+var _armed_left: float = 0.0
 var _prompt: Control
 var _prompt_title: Label
 var _prompt_body: Label
@@ -71,9 +86,12 @@ var _prompt_buttons: HBoxContainer
 var _swap_button: Button
 var _cancel_button: Button
 var _tab: int = 0
+var _page_rows: Array[Array] = []  # per tab: rows of focusable controls, top to bottom
 var _listen_action: StringName = &""
 var _listen_device: StringName = &""
 var _pending_event: InputEvent
+var _hint: Label
+var _hint_device: Node
 
 
 func _ready() -> void:
@@ -81,6 +99,8 @@ func _ready() -> void:
 	if settings == null:
 		settings = SettingsScript.shared()
 	_build()
+	_hint_device = MenuHints.track(self, settings, _refresh_hint)
+	_refresh_hint(false)
 	settings.settings_changed.connect(_on_settings_changed)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
@@ -110,15 +130,18 @@ func close() -> void:
 	if not _root.visible:
 		return
 	cancel_rebind()
+	_disarm_reset()
 	_root.visible = false
 	closed.emit()
 
 
 func show_tab(index: int) -> void:
+	_disarm_reset()
 	_tab = wrapi(index, 0, TABS.size())
 	for i: int in range(TABS.size()):
 		_pages[i].visible = i == _tab
 		_tab_buttons[i].set_pressed_no_signal(i == _tab)
+	_wire_back_focus()
 	_tab_buttons[_tab].grab_focus()
 
 
@@ -188,6 +211,9 @@ func _input(event: InputEvent) -> void:
 			close()
 		get_viewport().set_input_as_handled()
 		return
+	if _step_focused_slider(event):
+		get_viewport().set_input_as_handled()
+		return
 	var pad := event as InputEventJoypadButton
 	if pad == null or not pad.pressed:
 		return
@@ -195,6 +221,7 @@ func _input(event: InputEvent) -> void:
 		show_tab(_tab + (1 if pad.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1))
 		get_viewport().set_input_as_handled()
 	elif pad.button_index == JOY_BUTTON_B:
+		# Opened from the pause card, B is not on `ui_cancel` (only the title menu maps it).
 		if _listen_action != &"":
 			cancel_rebind()
 		else:
@@ -205,6 +232,25 @@ func _input(event: InputEvent) -> void:
 		if button != null:
 			button.pressed.emit()
 			get_viewport().set_input_as_handled()
+
+
+## Godot's HSlider ignores gamepad d-pad and stick events (they would only move focus away), so
+## left / right from a pad steps the focused slider here. Returns true when it did.
+func _step_focused_slider(event: InputEvent) -> bool:
+	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return false
+	var slider := get_viewport().gui_get_focus_owner() as HSlider
+	if slider == null or not _root.is_ancestor_of(slider):
+		return false
+	var direction: int = 0
+	if event.is_action_pressed(&"ui_left", true):
+		direction = -1
+	elif event.is_action_pressed(&"ui_right", true):
+		direction = 1
+	if direction == 0:
+		return false
+	slider.value += float(direction) * slider.step
+	return true
 
 
 func _capture(event: InputEvent) -> void:
@@ -224,6 +270,20 @@ func _capture(event: InputEvent) -> void:
 		usable = absf((event as InputEventJoypadMotion).axis_value) > 0.6
 	if usable:
 		offer_event(event)
+
+
+func _process(delta: float) -> void:
+	if _armed_reset == null:
+		return
+	_armed_left -= delta
+	if _armed_left <= 0.0:
+		_disarm_reset()
+
+
+func _refresh_hint(gamepad: bool) -> void:
+	# tabs: the pad's shoulder buttons only on a pad; keys have no tab action but the mouse
+	var tabs: String = "LB / RB: TABS    " if gamepad else ""
+	_hint.text = tabs + MenuHints.line([[&"ui_cancel", "BACK"]], gamepad)
 
 
 func _on_settings_changed(_key: StringName) -> void:
@@ -249,7 +309,9 @@ func _slider_text(key: StringName, value: float) -> String:
 	match key:
 		&"mouse_sensitivity": return "%.2f" % value
 		&"stick_look_speed": return "%d°/s" % roundi(value)
-		&"fov": return "%d°" % roundi(value)
+		&"fov": return SettingsScript.fov_text(value)
+		&"render_scale": return "%d%%" % roundi(value)
+		&"brightness": return "%d%%" % roundi(value * 100.0)
 		&"aim_assist", &"impact_feel", &"master_volume", &"music_volume", &"sfx_volume", &"ui_volume":
 			return "%d%%" % roundi(value)
 	return "%d%%" % roundi(value * 100.0)
@@ -340,7 +402,8 @@ func _build() -> void:
 	var header_row := HBoxContainer.new()
 	header.add_child(header_row)
 	header_row.add_child(_label("OPTIONS", 34, PAPER, true))
-	header_row.add_child(_label("LB / RB: TABS    ESC / B: BACK", 14, TAN))
+	_hint = _label("", 14, TAN)
+	header_row.add_child(_hint)
 
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override(&"separation", 10)
@@ -373,28 +436,94 @@ func _build() -> void:
 			_build_bindings(list)
 		else:
 			for row: Array in ROWS[tab_name]:
-				_build_row(list, row)
+				if SettingsScript.video_key_visible(row[0]):
+					_build_row(list, row)
+		_build_reset_row(list)
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override(&"separation", 14)
 	column.add_child(footer)
-	_reset_button = _button("RESET TO DEFAULTS")
-	_reset_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_reset_button.pressed.connect(_on_reset_pressed)
-	footer.add_child(_reset_button)
 	_back_button = _button("BACK")
 	_back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_back_button.pressed.connect(close)
 	footer.add_child(_back_button)
 
 	_build_prompt()
+	_wire_page_focus()
 
 
-func _on_reset_pressed() -> void:
+## Godot's geometric d-pad search skipped whole pages (down from the BINDINGS tab landed on BACK), so
+## each page gets an explicit chain: tab -> rows top to bottom (keeping the column) -> BACK.
+func _wire_page_focus() -> void:
+	for i: int in range(_pages.size()):
+		var list: Control = _pages[i].get_child(0).get_child(0)
+		var rows: Array[Array] = []
+		for line: Node in list.get_children():
+			var found: Array[Control] = []
+			_collect_focusable(line, found)
+			if not found.is_empty():
+				rows.append(found)
+		_page_rows.append(rows)
+		for r: int in range(rows.size()):
+			var above: Array = rows[r - 1] if r > 0 else [_tab_buttons[i]]
+			var below: Array = rows[r + 1] if r < rows.size() - 1 else [_back_button]
+			for c: int in range(rows[r].size()):
+				var control: Control = rows[r][c]
+				control.focus_neighbor_top = control.get_path_to(above[mini(c, above.size() - 1)])
+				control.focus_neighbor_bottom = control.get_path_to(below[mini(c, below.size() - 1)])
+				if rows[r].size() > 1:  # BINDINGS: keyboard / mouse beside gamepad
+					control.focus_neighbor_left = control.get_path_to(rows[r][maxi(c - 1, 0)])
+					control.focus_neighbor_right = control.get_path_to(rows[r][mini(c + 1, rows[r].size() - 1)])
+		if not rows.is_empty():
+			_tab_buttons[i].focus_neighbor_bottom = _tab_buttons[i].get_path_to(rows[0][0])
+
+
+func _collect_focusable(node: Node, found: Array[Control]) -> void:
+	var control := node as Control
+	if control != null and control.focus_mode != Control.FOCUS_NONE and control.visible:
+		found.append(control)
+	for child: Node in node.get_children():
+		_collect_focusable(child, found)
+
+
+## BACK steps up into the open tab's last row.
+func _wire_back_focus() -> void:
+	var rows: Array = _page_rows[_tab]
+	if rows.is_empty():
+		return
+	var last: Array = rows[rows.size() - 1]
+	_back_button.focus_neighbor_top = _back_button.get_path_to(last[0])
+
+
+func _build_reset_row(list: VBoxContainer) -> void:
+	var button := _button("RESET TAB")
+	button.pressed.connect(_on_reset_pressed.bind(button))
+	list.add_child(button)
+	_reset_buttons.append(button)
+
+
+## First press arms the row, a second press while armed resets the open tab.
+func _on_reset_pressed(button: Button) -> void:
+	if _armed_reset != button:
+		_disarm_reset()
+		_armed_reset = button
+		_armed_left = RESET_ARM_SECONDS
+		for color_name: String in BUTTON_FONT_COLORS:
+			button.add_theme_color_override(color_name, CRIMSON_HI)
+		return
+	_disarm_reset()
 	if TABS[_tab] == "BINDINGS":
 		settings.reset_bindings()
 	else:
 		settings.reset_section(TABS[_tab].to_lower())
+
+
+func _disarm_reset() -> void:
+	if _armed_reset == null:
+		return
+	for color_name: String in BUTTON_FONT_COLORS:
+		_armed_reset.remove_theme_color_override(color_name)
+	_armed_reset = null
 
 
 func _build_row(list: VBoxContainer, row: Array) -> void:
@@ -417,7 +546,7 @@ func _build_row(list: VBoxContainer, row: Array) -> void:
 		slider.value_changed.connect(func(value: float) -> void: settings.set_value(key, value))
 		line.add_child(slider)
 		var shown := _label("", 20, PAPER)
-		shown.custom_minimum_size = Vector2(84, 0)
+		shown.custom_minimum_size = Vector2(190 if key == &"fov" else 84, 0)
 		shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(shown)
 		_controls[key] = slider
@@ -560,8 +689,7 @@ func _make_theme() -> Theme:
 			box.draw_center = false
 			box.set_expand_margin_all(3)
 		theme.set_stylebox(style_name, "Button", box)
-	for color_name: String in ["font_color", "font_hover_color", "font_focus_color",
-			"font_pressed_color", "font_hover_pressed_color"]:
+	for color_name: String in BUTTON_FONT_COLORS:
 		theme.set_color(color_name, "Button", PAPER)
 	theme.set_color("font_outline_color", "Button", INK)
 	theme.set_constant("outline_size", "Button", 5)

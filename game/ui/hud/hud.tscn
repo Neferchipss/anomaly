@@ -1,7 +1,8 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
-[ext_resource type="Script" path="res://ui/hud/crosshair.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/crosshair/crosshair.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://audio/weapons/weapon_audio.tscn" id="wpnaudio"]
 [ext_resource type="Script" path="res://ui/hud/screen_edge_fx.gd" id="3"]
 [ext_resource type="PackedScene" path="res://ui/hud/health_panel.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/hud/rage_bar.tscn" id="5"]
@@ -10,8 +11,18 @@
 [ext_resource type="Script" path="res://ui/hud/input_device.gd" id="8"]
 [ext_resource type="PackedScene" path="res://ui/damage_numbers/damage_numbers.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://ui/hud/boss_pips.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://vfx/hit_direction/hit_direction.tscn" id="hitdir"]
 [ext_resource type="PackedScene" path="res://ui/story/story_captions.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://ui/hud/speedrun_timer.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://ui/hud/enemy_counter.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://ui/hud/tool_get_card.tscn" id="toolcard"]
+[ext_resource type="PackedScene" path="res://ui/hud/boss_title_card.tscn" id="bosstitle"]
+[ext_resource type="PackedScene" path="res://ui/hud/ledger_toast.tscn" id="ledgertoast"]
+
+[ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhp"]
+[ext_resource type="Script" path="res://ui/hud/ammo_panel.gd" id="ammopanel"]
+[ext_resource type="PackedScene" path="res://vfx/parry/parry_feedback.tscn" id="parryfx"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 26.0
@@ -29,9 +40,15 @@ shadow_color = Color(0.078, 0.063, 0.071, 1)
 shadow_size = 3
 
 [sub_resource type="LabelSettings" id="mode"]
-font_size = 18
+font_size = 12
 font_color = Color(0.957, 0.925, 0.875, 1)
-outline_size = 5
+outline_size = 4
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="LabelSettings" id="glyph"]
+font_size = 14
+font_color = Color(0.957, 0.925, 0.875, 1)
+outline_size = 4
 outline_color = Color(0.078, 0.063, 0.071, 1)
 
 [sub_resource type="LabelSettings" id="mag"]
@@ -68,15 +85,12 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3")
 
-[node name="Crosshair" type="Control" parent="Root"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-mouse_filter = 2
-script = ExtResource("2")
+[node name="HitDirection" parent="Root" instance=ExtResource("hitdir")]
+unique_name_in_owner = true
+
+[node name="Crosshair" parent="Root" instance=ExtResource("2")]
+
+[node name="WeaponAudio" parent="Root" instance=ExtResource("wpnaudio")]
 
 [node name="HealthPanel" parent="Root" instance=ExtResource("4")]
 unique_name_in_owner = true
@@ -116,6 +130,13 @@ offset_top = 24.0
 offset_right = 120.0
 offset_bottom = 76.0
 grow_horizontal = 2
+
+[node name="BossTitleCard" parent="Root" instance=ExtResource("bosstitle")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 
 [node name="GrapplePrompt" parent="Root" instance=ExtResource("7")]
 unique_name_in_owner = true
@@ -158,14 +179,27 @@ offset_right = -36.0
 offset_bottom = 90.0
 grow_horizontal = 0
 
+[node name="EnemyCounter" parent="Root" instance=ExtResource("14")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 96.0
+offset_right = -36.0
+offset_bottom = 168.0
+grow_horizontal = 0
+
 [node name="AmmoPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -276.0
+offset_left = -392.0
 offset_top = -134.0
 offset_right = -36.0
 offset_bottom = -28.0
@@ -173,35 +207,96 @@ grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("panel")
+script = ExtResource("ammopanel")
 
-[node name="Lines" type="VBoxContainer" parent="Root/AmmoPanel"]
+[node name="Body" type="HBoxContainer" parent="Root/AmmoPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = -4
+theme_override_constants/separation = 14
 
-[node name="ModeLabel" type="Label" parent="Root/AmmoPanel/Lines"]
+[node name="GunSide" type="VBoxContainer" parent="Root/AmmoPanel/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="GunIcon" type="TextureRect" parent="Root/AmmoPanel/Body/GunSide"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ModeLabel" type="Label" parent="Root/AmmoPanel/Body/GunSide"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+label_settings = SubResource("mode")
+
+[node name="MarkerRow" type="HBoxContainer" parent="Root/AmmoPanel/Body/GunSide"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ModeMarker" type="HBoxContainer" parent="Root/AmmoPanel/Body/GunSide/MarkerRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="SlotPistol" type="Panel" parent="Root/AmmoPanel/Body/GunSide/MarkerRow/ModeMarker"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SlotRifle" type="Panel" parent="Root/AmmoPanel/Body/GunSide/MarkerRow/ModeMarker"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SlotVolley" type="Panel" parent="Root/AmmoPanel/Body/GunSide/MarkerRow/ModeMarker"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SwitchGlyph" type="Label" parent="Root/AmmoPanel/Body/GunSide/MarkerRow"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("glyph")
+
+[node name="Lines" type="VBoxContainer" parent="Root/AmmoPanel/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -6
+
+[node name="MagLabel" type="Label" parent="Root/AmmoPanel/Body/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 2
-label_settings = SubResource("mode")
-
-[node name="Counts" type="HBoxContainer" parent="Root/AmmoPanel/Lines"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 2
-
-[node name="MagLabel" type="Label" parent="Root/AmmoPanel/Lines/Counts"]
-unique_name_in_owner = true
-layout_mode = 2
 label_settings = SubResource("mag")
 
-[node name="ReserveLabel" type="Label" parent="Root/AmmoPanel/Lines/Counts"]
+[node name="ReserveLabel" type="Label" parent="Root/AmmoPanel/Body/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 8
+horizontal_alignment = 2
 label_settings = SubResource("reserve")
+
+[node name="ParryFeedback" parent="." instance=ExtResource("parryfx")]
 
 [node name="DamageNumbers" parent="." instance=ExtResource("9")]
 
 [node name="StoryCaptions" parent="." instance=ExtResource("12")]
+
+[node name="ToolGetCard" parent="." instance=ExtResource("toolcard")]
+unique_name_in_owner = true
+
+[node name="LedgerToast" parent="." instance=ExtResource("ledgertoast")]
+unique_name_in_owner = true
+
+[node name="PauseMenu" parent="." instance=ExtResource("13")]
+
+[node name="LowHealthWarning" type="CanvasLayer" parent="."]
+script = ExtResource("lowhp")

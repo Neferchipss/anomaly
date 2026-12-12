@@ -2,14 +2,18 @@ class_name MainMenu
 extends Control
 ## Anomaly comic-book main menu: ANOMALY masthead over a live 3D wasteland backdrop,
 ## keyboard + mouse + gamepad navigable primary buttons, Level select (reads Progress),
-## Dev arenas, Options synced live to Tune.data, and Quit.
+## Dev arenas, the full Options screen (OptionsMenu), and Quit.
 
 const ComicButtonScript := preload("res://ui/menu/comic_button.gd")
 const DemoEntryButtonScript := preload("res://ui/menu/demo_entry_button.gd")
 const LevelRowScript := preload("res://ui/menu/level_row_button.gd")
+const SettingsScript := preload("res://ui/options/settings.gd")
+const LedgerPageScene := preload("res://ui/ledger/ledger_page.tscn")
+const CreditsScreenScene := preload("res://ui/menu/credits_screen.tscn")
 const TuningScript := preload("res://core/tuning.gd")
+const ShaderWarmupScript := preload("res://core/shader_warmup.gd")
 
-enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS }
+enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS, CREDITS }
 
 ## Level 1's entry scene. Swap this when the stitched Level 1 exists.
 const LEVEL_1_SCENE := "res://levels/level1/level_1.tscn"
@@ -20,18 +24,13 @@ const LEVEL_CATALOG: Array[Dictionary] = [
 	{"name": "Abandoned Outskirts", "path": LEVEL_1_SCENE},
 	{"name": "Outpost 1", "path": "res://levels/level2/level_2.tscn"},
 	{"name": "The Street", "path": LEVEL_3_SCENE},
-	{"name": "Outpost 2", "path": ""},
-	{"name": "Inside the Factory", "path": ""},
+	{"name": "Outpost 2", "path": "res://levels/level4/level_4.tscn"},
+	{"name": "Inside the Factory", "path": "res://levels/level5/level_5.tscn"},
 ]
 
 ## Design resolution matching hud.gd (project has no stretch mode).
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 
-const COL_INK := Color("141012")
-const COL_SUNSET := Color("d96743")
-const COL_RAGE_RED := Color("ff2d3a")
-const COL_CREAM := Color("f4ecdf")
-const COL_CHARCOAL := Color("312b2d")
 
 const PLAY_SCENE_CANDIDATES: Array[String] = [
 	LEVEL_1_SCENE,
@@ -74,10 +73,12 @@ const DEMO_CATALOG: Array[Dictionary] = [
 ]
 
 const CAPTION_BY_BUTTON: Dictionary[StringName, String] = {
-	&"PlayButton": "DROP INTO THE PLAYABLE ARENA",
+	&"PlayButton": "PICK UP WHERE YOU LEFT OFF",
 	&"LevelSelectButton": "PICK A LEVEL & SEE YOUR BEST TIMES",
+	&"UpgradesButton": "SPEND SKILL POINTS ON THE SKILL TREE",
 	&"DemosButton": "DEVELOPER TEST ROOMS & MECHANIC DEMOS",
-	&"OptionsButton": "TUNE MOUSE SENSITIVITY, FOV & STICK SPEED",
+	&"OptionsButton": "VOLUME, CONTROLS, KEY BINDINGS, GAMEPLAY & VIDEO",
+	&"CreditsButton": "WHO MADE ANOMALY, WITH WHAT",
 	&"QuitButton": "EXIT ANOMALY TO DESKTOP",
 }
 
@@ -96,13 +97,27 @@ signal quit_requested()
 var progress: Progress
 ## What the level cards read. Left null it is the `Ledger` autoload; tests and proofs set their own.
 var ledger: Node
+## The `Skills` the Upgrades button reads; left null it is the autoload. Tests and proofs set their own
+## before the menu enters the tree.
+var skills: Node
+## The pad events this menu put on `ui_accept` / `ui_cancel`, taken back when it leaves the tree.
+var _added_pad_events: Array[Array] = []
 var _level_rows: Array[LevelRowScript] = []
+var _ledger_page: Control
+var _ledger_return: Control
 
 var _active_subpanel: Subpanel = Subpanel.NONE
 var _demo_entries: Array[Dictionary] = []
 var _demo_buttons: Array[DemoEntryButtonScript] = []
-var _syncing_options: bool = false
 var _last_launch_path: String = ""
+## What PLAY does now: &"new", &"continue" or &"again", and the level index it starts.
+var _play_mode: StringName = &"new"
+var _play_level_index: int = 0
+var _play_caption: String = "START THE CLIMB"
+## Dev arenas are for developers: debug builds or the `--demos` flag.
+var _demos_enabled: bool = false
+## Tests only: 1 forces the DEMOS entry on, 0 forces it off, -1 uses `demos_visible()`.
+var _force_demos: int = -1
 
 @onready var _global_ledger_label: Label = %GlobalLedgerLabel
 @onready var _menu_root: Control = %MenuRoot
@@ -111,40 +126,74 @@ var _last_launch_path: String = ""
 @onready var _levels_panel: PanelContainer = %LevelsPanel
 @onready var _levels_list: VBoxContainer = %LevelsList
 @onready var _levels_back_button: ComicButtonScript = %LevelsBackButton
+@onready var _upgrades_button: ComicButtonScript = %UpgradesButton
+@onready var _upgrades_screen: CanvasLayer = %UpgradesScreen
 @onready var _demos_button: ComicButtonScript = %DemosButton
 @onready var _options_button: ComicButtonScript = %OptionsButton
 @onready var _quit_button: ComicButtonScript = %QuitButton
+@onready var _credits_button: ComicButtonScript = %CreditsButton
+var _credits_screen: CreditsScreen
 @onready var _caption_label: Label = %ActionCaptionLabel
 @onready var _demos_panel: PanelContainer = %DemosPanel
 @onready var _demos_list: VBoxContainer = %DemosList
 @onready var _demos_back_button: ComicButtonScript = %DemosBackButton
-@onready var _options_panel: PanelContainer = %OptionsPanel
-@onready var _sens_row: PanelContainer = %SensRow
-@onready var _sens_slider: HSlider = %SensSlider
-@onready var _sens_value_label: Label = %SensValueLabel
-@onready var _fov_row: PanelContainer = %FovRow
-@onready var _fov_slider: HSlider = %FovSlider
-@onready var _fov_value_label: Label = %FovValueLabel
-@onready var _stick_row: PanelContainer = %StickRow
-@onready var _stick_slider: HSlider = %StickSlider
-@onready var _stick_value_label: Label = %StickValueLabel
-@onready var _reset_options_button: ComicButtonScript = %ResetOptionsButton
-@onready var _options_back_button: ComicButtonScript = %OptionsBackButton
+@onready var _options_menu: OptionsMenu = %OptionsMenu
+@onready var _controls_hint: Label = %ControlsHintLabel
+## Left null it is `Settings.shared()`; tests set their own before adding the menu.
+var settings: SettingsScript
+var _hint_device: Node
+@onready var _version_label: Label = %VersionLabel
+
+
+## Godot 4.6's built-in `ui_accept` / `ui_cancel` have no gamepad button, so A and B go on them for
+## every screen under this menu. Only while it is in the tree: the in-level screens read A / B
+## themselves and break if these stay mapped.
+func _enter_tree() -> void:
+	for pair: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		var pad := InputEventJoypadButton.new()
+		pad.button_index = pair[1]
+		if not InputMap.action_has_event(pair[0], pad):
+			InputMap.action_add_event(pair[0], pad)
+			_added_pad_events.append([pair[0], pad])
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Load saved volumes, rebinds and camera settings before the first screen is shown.
+	if settings == null:
+		settings = SettingsScript.shared()
+	_hint_device = MenuHints.track(self, settings, _refresh_hint)
+	_refresh_hint(false)
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
+
+	_credits_screen = CreditsScreenScene.instantiate() as CreditsScreen
+	_credits_screen.name = "CreditsScreen"
+	add_child(_credits_screen)
+	_credits_screen.closed.connect(_on_credits_closed)
+
+	if skills == null:
+		skills = Skills
+	# The tree may have been left closed by a locked arena fight (death screen -> Main Menu).
+	skills.call(&"reopen")
+	# The screen's own `_ready` took the autoload; hand it ours.
+	_upgrades_screen.set("skills", skills)
+
+	_version_label.text = version_text()
+	_version_label.focus_mode = Control.FOCUS_NONE
+	_version_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	_demos_enabled = demos_visible() if _force_demos < 0 else _force_demos == 1
+	if not _demos_enabled:
+		_remove_demos_entry()
 
 	_populate_demos()
 	_populate_levels()
-	_style_sliders()
 	_connect_signals()
 	Events.ledger_item_found.connect(_on_ledger_item_found)
 	refresh_ledger()
+	refresh_upgrades_entry()
+	refresh_play_entry()
 	_wire_primary_focus()
-	_wire_options_focus()
-	_sync_options_from_tune()
 
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
@@ -154,11 +203,18 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
+	# Pad B is not on `ui_cancel`; the hint line promises it, so it backs out of a panel too.
+	var pad_b: bool = event is InputEventJoypadButton and event.is_pressed() \
+			and (event as InputEventJoypadButton).button_index == JOY_BUTTON_B
+	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause") or pad_b:
+		if _active_subpanel == Subpanel.OPTIONS:
+			return  # OptionsMenu handles its own cancel and emits `closed`.
 		if _active_subpanel != Subpanel.NONE:
 			var return_target: Control = _options_button
-			if _active_subpanel == Subpanel.DEMOS:
+			if _active_subpanel == Subpanel.DEMOS and _demos_enabled:
 				return_target = _demos_button
+			elif _active_subpanel == Subpanel.CREDITS:
+				return_target = _credits_button
 			elif _active_subpanel == Subpanel.LEVELS:
 				return_target = _level_select_button
 			open_main()
@@ -168,7 +224,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# Allow WASD keyboard navigation in addition to Godot's ui_* actions (arrows / D-pad / stick).
 	# Restricted to InputEventKey so gamepad sticks never double-step with ui_up/ui_down.
-	if event is InputEventKey and event.is_pressed() and not event.is_echo():
+	if _active_subpanel != Subpanel.OPTIONS and event is InputEventKey and event.is_pressed() and not event.is_echo():
 		if event.is_action(&"move_forward"):
 			_move_focus_direction(SIDE_TOP)
 			get_viewport().set_input_as_handled()
@@ -183,18 +239,33 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func _refresh_hint(gamepad: bool) -> void:
+	_controls_hint.text = MenuHints.line([
+		[[&"ui_up", &"ui_down"], "NAVIGATE"], [&"ui_accept", "SELECT"], [&"ui_cancel", "BACK"],
+	], gamepad)
+
+
+## "v<version>" from `application/config/version`, or "v?" until that setting exists.
+static func version_text() -> String:
+	var version: String = str(ProjectSettings.get_setting("application/config/version", "")).strip_edges()
+	return "v" + (version if version != "" else "?")
+
+
 func open_main() -> void:
 	_active_subpanel = Subpanel.NONE
-	_demos_panel.visible = false
-	_options_panel.visible = false
+	if _demos_enabled:
+		_demos_panel.visible = false
 	_levels_panel.visible = false
+	if _credits_screen != null:
+		_credits_screen.visible = false
 	subpanel_changed.emit(_active_subpanel)
 
 
 func open_demos() -> void:
+	if not _demos_enabled:
+		return
 	_active_subpanel = Subpanel.DEMOS
 	_demos_panel.visible = true
-	_options_panel.visible = false
 	_levels_panel.visible = false
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(&"DemosButton", "")
@@ -208,21 +279,19 @@ func open_demos() -> void:
 
 func open_options() -> void:
 	_active_subpanel = Subpanel.OPTIONS
-	_demos_panel.visible = false
-	_options_panel.visible = true
+	if _demos_enabled:
+		_demos_panel.visible = false
 	_levels_panel.visible = false
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(&"OptionsButton", "")
-	_sync_options_from_tune()
-	_wire_options_focus()
-	_sens_slider.grab_focus()
+	_options_menu.open()
 	subpanel_changed.emit(_active_subpanel)
 
 
 func open_levels() -> void:
 	_active_subpanel = Subpanel.LEVELS
-	_demos_panel.visible = false
-	_options_panel.visible = false
+	if _demos_enabled:
+		_demos_panel.visible = false
 	_levels_panel.visible = true
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(&"LevelSelectButton", "")
@@ -238,13 +307,81 @@ func open_levels() -> void:
 	subpanel_changed.emit(_active_subpanel)
 
 
+func open_credits() -> void:
+	open_main()
+	_active_subpanel = Subpanel.CREDITS
+	_credits_screen.open()
+	subpanel_changed.emit(_active_subpanel)
+
+
+func get_credits_screen() -> CreditsScreen:
+	return _credits_screen
+
+
+## Opens the skill tree over the menu; focus comes back to the button on `closed`.
+func open_upgrades() -> void:
+	_upgrades_screen.call(&"open")
+
+
+## "UPGRADES", plus the count of unspent points when there are any.
+func refresh_upgrades_entry() -> void:
+	var free: int = int(skills.call(&"points_free"))
+	_upgrades_button.text = "UPGRADES · %d" % free if free > 0 else "UPGRADES"
+
+
+func _on_upgrades_closed() -> void:
+	refresh_upgrades_entry()
+	_upgrades_button.grab_focus()
+
+
 func get_active_subpanel() -> Subpanel:
 	return _active_subpanel
+
+
+## True in debug builds or with the `--demos` command-line flag.
+static func demos_visible() -> bool:
+	return OS.is_debug_build() or "--demos" in OS.get_cmdline_args() or "--demos" in OS.get_cmdline_user_args()
+
+
+func has_demos_entry() -> bool:
+	return _demos_enabled
+
+
+## Reads the save and sets the PLAY label, caption and target level.
+func refresh_play_entry() -> void:
+	var save: Progress = progress if progress != null else Progress.shared()
+	var first_open: int = -1
+	var any_done: bool = false
+	for i: int in range(Progress.LEVELS.size()):
+		var id: StringName = Progress.LEVELS[i]
+		if save.is_completed(id):
+			any_done = true
+		elif first_open < 0 and save.is_unlocked(id):
+			first_open = i
+	if first_open >= 0 and any_done:
+		_play_mode = &"continue"
+		_play_level_index = first_open
+		_play_button.text = "CONTINUE · LEVEL %d" % (first_open + 1)
+	elif first_open >= 0:
+		_play_mode = &"new"
+		_play_level_index = 0
+		_play_button.text = "NEW GAME"
+	else:
+		_play_mode = &"again"
+		_play_level_index = 0
+		_play_button.text = "PLAY AGAIN"
+	_play_caption = "START THE CLIMB" if _play_mode == &"new" else "PICK UP WHERE YOU LEFT OFF"
+	if _caption_label != null and _play_button.has_focus():
+		_caption_label.text = _play_caption
 
 
 func get_play_scene_path() -> String:
 	if play_scene_override != "" and ResourceLoader.exists(play_scene_override):
 		return play_scene_override
+	if _play_level_index > 0 and _play_level_index < LEVEL_CATALOG.size():
+		var level_path: String = String(LEVEL_CATALOG[_play_level_index]["path"])
+		if ResourceLoader.exists(level_path):
+			return level_path
 	for candidate: String in PLAY_SCENE_CANDIDATES:
 		if ResourceLoader.exists(candidate):
 			return candidate
@@ -268,33 +405,7 @@ func launch_scene(scene_path: String) -> Error:
 	if not allow_scene_change:
 		var packed: Resource = ResourceLoader.load(scene_path)
 		return OK if packed is PackedScene else ERR_CANT_OPEN
-	return get_tree().change_scene_to_file(scene_path)
-
-
-func set_mouse_sensitivity(deg_per_px: float) -> void:
-	var clamped: float = clampf(deg_per_px, float(_sens_slider.min_value), float(_sens_slider.max_value))
-	Tune.data.player_mouse_sensitivity_deg = snappedf(clamped, 0.01)
-	_sync_options_from_tune()
-
-
-func set_fov(fov_deg: float) -> void:
-	var clamped: float = clampf(fov_deg, float(_fov_slider.min_value), float(_fov_slider.max_value))
-	Tune.data.player_fov_deg = roundf(clamped)
-	_sync_options_from_tune()
-
-
-func set_stick_look_speed(deg_per_s: float) -> void:
-	var clamped: float = clampf(deg_per_s, float(_stick_slider.min_value), float(_stick_slider.max_value))
-	Tune.data.player_stick_look_speed_deg = snappedf(clamped, 5.0)
-	_sync_options_from_tune()
-
-
-func reset_options_to_defaults() -> void:
-	var defaults := TuningScript.new()
-	Tune.data.player_mouse_sensitivity_deg = defaults.player_mouse_sensitivity_deg
-	Tune.data.player_fov_deg = defaults.player_fov_deg
-	Tune.data.player_stick_look_speed_deg = defaults.player_stick_look_speed_deg
-	_sync_options_from_tune()
+	return ShaderWarmupScript.go_to_level(get_tree(), scene_path)
 
 
 func _fit_to_viewport() -> void:
@@ -310,9 +421,28 @@ func _fit_to_viewport() -> void:
 	_menu_root.size = view / factor
 
 
+## Takes the DEMOS button and panel out of the tree (and so out of the focus chain).
+func _remove_demos_entry() -> void:
+	for node: Node in [_demos_button, _demos_panel]:
+		if node.get_parent() != null:
+			node.get_parent().remove_child(node)
+
+
+func _exit_tree() -> void:
+	for added: Array in _added_pad_events:
+		InputMap.action_erase_event(added[0], added[1])
+	_added_pad_events.clear()
+	if not _demos_enabled:
+		for node: Node in [_demos_button, _demos_panel]:
+			if is_instance_valid(node) and node.get_parent() == null:
+				node.free()
+
+
 func _populate_demos() -> void:
 	_demo_entries.clear()
 	_demo_buttons.clear()
+	if not _demos_enabled:
+		return
 	for child: Node in _demos_list.get_children():
 		child.queue_free()
 
@@ -342,8 +472,26 @@ func _populate_levels() -> void:
 		var path: String = String(LEVEL_CATALOG[i]["path"])
 		row.configure("%d %s" % [i + 1, LEVEL_CATALOG[i]["name"]], "", "", path)
 		row.pressed.connect(launch_scene.bind(path))
+		row.ledger_requested.connect(open_ledger_page.bind(row))
 		_levels_list.add_child(row)
 		_level_rows.append(row)
+
+
+## Opens the Ledger page for a level row (its Ledger button). Back returns focus to that button.
+func open_ledger_page(_level_id: StringName, row: LevelRowScript) -> void:
+	if _ledger_page == null:
+		_ledger_page = LedgerPageScene.instantiate()
+		_ledger_page.set("ledger", ledger)
+		_ledger_page.set("skills", skills)
+		add_child(_ledger_page)
+		_ledger_page.connect(&"closed", _on_ledger_page_closed)
+	_ledger_return = row.ledger_button
+	_ledger_page.call(&"open", row.level_id, row.entry_title)
+
+
+func _on_ledger_page_closed() -> void:
+	if _ledger_return != null and is_instance_valid(_ledger_return) and _ledger_return.is_visible_in_tree():
+		_ledger_return.grab_focus()
 
 
 func _refresh_levels() -> void:
@@ -371,6 +519,10 @@ func refresh_ledger() -> void:
 	_global_ledger_label.text = LevelRowScript.format_global(source)
 
 
+func _on_skill_points_changed(_earned: int, _free: int) -> void:
+	refresh_upgrades_entry()
+
+
 func _on_ledger_item_found(_level_id: StringName, _kind: StringName, _item_id: StringName) -> void:
 	refresh_ledger()
 
@@ -379,34 +531,44 @@ func _connect_signals() -> void:
 	_level_select_button.pressed.connect(_on_level_select_pressed)
 	_levels_back_button.pressed.connect(_on_levels_back_pressed)
 	_play_button.pressed.connect(_on_play_pressed)
-	_demos_button.pressed.connect(_on_demos_pressed)
+	_upgrades_button.pressed.connect(open_upgrades)
+	_upgrades_screen.connect(&"closed", _on_upgrades_closed)
+	Events.skill_points_changed.connect(_on_skill_points_changed)
+	if _demos_enabled:
+		_demos_button.pressed.connect(_on_demos_pressed)
+		_demos_back_button.pressed.connect(_on_demos_back_pressed)
 	_options_button.pressed.connect(_on_options_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
-	_demos_back_button.pressed.connect(_on_demos_back_pressed)
-	_options_back_button.pressed.connect(_on_options_back_pressed)
-	_reset_options_button.pressed.connect(_on_reset_options_pressed)
+	_credits_button.pressed.connect(open_credits)
+	_options_menu.closed.connect(_on_options_closed)
 
-	_sens_slider.value_changed.connect(_on_sens_slider_changed)
-	_fov_slider.value_changed.connect(_on_fov_slider_changed)
-	_stick_slider.value_changed.connect(_on_stick_slider_changed)
-
-	for btn: ComicButtonScript in [_play_button, _level_select_button, _demos_button, _options_button, _quit_button]:
+	var primaries: Array[ComicButtonScript] = [_play_button, _level_select_button, _upgrades_button, _options_button, _quit_button, _credits_button]
+	if _demos_enabled:
+		primaries.append(_demos_button)
+	for btn: ComicButtonScript in primaries:
 		btn.focus_entered.connect(_on_primary_focus_entered.bind(StringName(btn.name)))
 
 
 func _wire_primary_focus() -> void:
-	var stack: Array[Control] = [_play_button, _demos_button, _options_button, _quit_button]
+	var stack: Array[Control] = [_play_button, _level_select_button, _upgrades_button]
+	if _demos_enabled:
+		stack.append(_demos_button)
+	stack.append_array([_options_button, _quit_button])
 	for i: int in range(stack.size()):
 		var prev_ctrl: Control = stack[(i - 1 + stack.size()) % stack.size()]
 		var next_ctrl: Control = stack[(i + 1) % stack.size()]
 		stack[i].focus_neighbor_top = stack[i].get_path_to(prev_ctrl)
 		stack[i].focus_neighbor_bottom = stack[i].get_path_to(next_ctrl)
 
-	# Level select shares Play's row: left/right between them, up/down as Play.
+	# Play and Level select also answer left/right (they used to share a row).
 	_play_button.focus_neighbor_right = _play_button.get_path_to(_level_select_button)
 	_level_select_button.focus_neighbor_left = _level_select_button.get_path_to(_play_button)
-	_level_select_button.focus_neighbor_top = _level_select_button.get_path_to(_quit_button)
-	_level_select_button.focus_neighbor_bottom = _level_select_button.get_path_to(_demos_button)
+
+	# Credits shares Quit's row: left/right between them, up/down as Quit.
+	_quit_button.focus_neighbor_right = _quit_button.get_path_to(_credits_button)
+	_credits_button.focus_neighbor_left = _credits_button.get_path_to(_quit_button)
+	_credits_button.focus_neighbor_top = _credits_button.get_path_to(_options_button)
+	_credits_button.focus_neighbor_bottom = _credits_button.get_path_to(_play_button)
 
 
 func _wire_levels_focus() -> void:
@@ -420,6 +582,12 @@ func _wire_levels_focus() -> void:
 		items[i].focus_neighbor_top = items[i].get_path_to(prev_ctrl)
 		items[i].focus_neighbor_bottom = items[i].get_path_to(next_ctrl)
 		items[i].focus_neighbor_left = items[i].get_path_to(_level_select_button)
+		if items[i] is LevelRowScript and not (items[i] as LevelRowScript).disabled:
+			var lb: Button = (items[i] as LevelRowScript).ledger_button
+			items[i].focus_neighbor_right = items[i].get_path_to(lb)
+			lb.focus_neighbor_left = lb.get_path_to(items[i])
+			lb.focus_neighbor_top = lb.get_path_to(prev_ctrl)
+			lb.focus_neighbor_bottom = lb.get_path_to(next_ctrl)
 	_level_select_button.focus_neighbor_right = _level_select_button.get_path_to(items[0])
 
 
@@ -436,95 +604,6 @@ func _wire_demos_focus() -> void:
 		items[i].focus_neighbor_left = items[i].get_path_to(_demos_button)
 	if not items.is_empty():
 		_demos_button.focus_neighbor_right = _demos_button.get_path_to(items[0])
-
-
-func _wire_options_focus() -> void:
-	var rows: Array[Control] = [
-		_sens_slider,
-		_fov_slider,
-		_stick_slider,
-		_reset_options_button,
-		_options_back_button,
-	]
-	for i: int in range(rows.size()):
-		var prev_ctrl: Control = rows[(i - 1 + rows.size()) % rows.size()]
-		var next_ctrl: Control = rows[(i + 1) % rows.size()]
-		rows[i].focus_neighbor_top = rows[i].get_path_to(prev_ctrl)
-		rows[i].focus_neighbor_bottom = rows[i].get_path_to(next_ctrl)
-	_reset_options_button.focus_neighbor_left = _reset_options_button.get_path_to(_options_button)
-	_options_back_button.focus_neighbor_left = _options_back_button.get_path_to(_options_button)
-	_options_button.focus_neighbor_right = _options_button.get_path_to(_sens_slider)
-
-
-func _style_sliders() -> void:
-	var track := StyleBoxFlat.new()
-	track.bg_color = COL_CHARCOAL
-	track.border_color = COL_INK
-	track.set_border_width_all(3)
-	track.content_margin_top = 7.0
-	track.content_margin_bottom = 7.0
-
-	var fill_idle := StyleBoxFlat.new()
-	fill_idle.bg_color = COL_SUNSET
-	fill_idle.border_color = COL_INK
-	fill_idle.set_border_width_all(2)
-
-	var fill_hi := StyleBoxFlat.new()
-	fill_hi.bg_color = COL_RAGE_RED
-	fill_hi.border_color = COL_INK
-	fill_hi.set_border_width_all(2)
-
-	var grabber_idle: ImageTexture = _make_grabber_texture(COL_CREAM, COL_INK)
-	var grabber_hi: ImageTexture = _make_grabber_texture(COL_RAGE_RED, COL_INK)
-
-	var slider_rows: Array[Array] = [
-		[_sens_slider, _sens_row, _sens_value_label],
-		[_fov_slider, _fov_row, _fov_value_label],
-		[_stick_slider, _stick_row, _stick_value_label],
-	]
-	for pair: Array in slider_rows:
-		var slider: HSlider = pair[0] as HSlider
-		var row: PanelContainer = pair[1] as PanelContainer
-		var val_label: Label = pair[2] as Label
-		slider.add_theme_stylebox_override("slider", track)
-		slider.add_theme_stylebox_override("grabber_area", fill_idle)
-		slider.add_theme_stylebox_override("grabber_area_highlight", fill_hi)
-		slider.add_theme_icon_override("grabber", grabber_idle)
-		slider.add_theme_icon_override("grabber_highlight", grabber_hi)
-		slider.mouse_entered.connect(slider.grab_focus)
-		var val_settings: LabelSettings = val_label.label_settings.duplicate() as LabelSettings
-		val_label.label_settings = val_settings
-		var base_style: StyleBox = row.get_theme_stylebox("panel")
-		if base_style is StyleBoxFlat:
-			var row_style: StyleBoxFlat = (base_style as StyleBoxFlat).duplicate() as StyleBoxFlat
-			row.add_theme_stylebox_override("panel", row_style)
-			slider.focus_entered.connect(_on_option_row_focus.bind(row_style, val_settings, true))
-			slider.focus_exited.connect(_on_option_row_focus.bind(row_style, val_settings, false))
-
-
-func _make_grabber_texture(fill: Color, border: Color) -> ImageTexture:
-	var img := Image.create(18, 24, false, Image.FORMAT_RGBA8)
-	for y: int in range(24):
-		for x: int in range(18):
-			var is_edge: bool = x < 3 or x >= 15 or y < 3 or y >= 21
-			img.set_pixel(x, y, border if is_edge else fill)
-	return ImageTexture.create_from_image(img)
-
-
-func _sync_options_from_tune() -> void:
-	if Tune == null or Tune.data == null:
-		return
-	_syncing_options = true
-	_sens_slider.value = Tune.data.player_mouse_sensitivity_deg
-	_fov_slider.value = Tune.data.player_fov_deg
-	_stick_slider.value = Tune.data.player_stick_look_speed_deg
-	_syncing_options = false
-
-	_sens_value_label.text = "%.2f °/px" % Tune.data.player_mouse_sensitivity_deg
-	var vfov_rad: float = deg_to_rad(Tune.data.player_fov_deg)
-	var hfov_deg: float = rad_to_deg(2.0 * atan(tan(vfov_rad * 0.5) * (16.0 / 9.0)))
-	_fov_value_label.text = "%d° V  (%d° H)" % [int(roundf(Tune.data.player_fov_deg)), int(roundf(hfov_deg))]
-	_stick_value_label.text = "%d °/s" % int(roundf(Tune.data.player_stick_look_speed_deg))
 
 
 func _move_focus_direction(side: Side) -> void:
@@ -547,6 +626,9 @@ func _handle_horizontal_key(dir: int) -> void:
 
 
 func _on_primary_focus_entered(button_name: StringName) -> void:
+	if button_name == &"PlayButton" and _caption_label != null:
+		_caption_label.text = _play_caption
+		return
 	if _caption_label != null:
 		_caption_label.text = CAPTION_BY_BUTTON.get(button_name, "")
 
@@ -577,10 +659,14 @@ func _on_demos_pressed() -> void:
 
 func _on_options_pressed() -> void:
 	if _active_subpanel == Subpanel.OPTIONS:
-		open_main()
-		_options_button.grab_focus()
+		_options_menu.close()
 	else:
 		open_options()
+
+
+func _on_options_closed() -> void:
+	open_main()
+	_options_button.grab_focus()
 
 
 func _on_quit_pressed() -> void:
@@ -593,40 +679,11 @@ func _on_demo_entry_pressed(path: String) -> void:
 	launch_scene(path)
 
 
+func _on_credits_closed() -> void:
+	open_main()
+	_credits_button.grab_focus()
+
+
 func _on_demos_back_pressed() -> void:
 	open_main()
 	_demos_button.grab_focus()
-
-
-func _on_options_back_pressed() -> void:
-	open_main()
-	_options_button.grab_focus()
-
-
-func _on_reset_options_pressed() -> void:
-	reset_options_to_defaults()
-
-
-func _on_sens_slider_changed(value: float) -> void:
-	if _syncing_options:
-		return
-	set_mouse_sensitivity(value)
-
-
-func _on_fov_slider_changed(value: float) -> void:
-	if _syncing_options:
-		return
-	set_fov(value)
-
-
-func _on_stick_slider_changed(value: float) -> void:
-	if _syncing_options:
-		return
-	set_stick_look_speed(value)
-
-
-func _on_option_row_focus(row_style: StyleBoxFlat, val_settings: LabelSettings, focused: bool) -> void:
-	row_style.border_color = COL_RAGE_RED if focused else COL_INK
-	row_style.set_border_width_all(4 if focused else 3)
-	row_style.bg_color = Color("3a161ff5") if focused else Color("312b2deb")
-	val_settings.font_color = COL_CREAM if focused else COL_SUNSET

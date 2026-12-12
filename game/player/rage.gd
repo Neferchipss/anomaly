@@ -8,6 +8,10 @@ extends Node
 
 ## Summed physics deltas can land slightly above or below an exact duration.
 const TIME_EPSILON := 0.0001
+## Set on an enemy for as long as a stagger from a parry or the Burst lasts (Cold Read).
+## How often the draining display value goes out while Rage is active.
+const DISPLAY_STEP_S := 0.1
+const COLD_READ_META := &"cold_read_stagger"
 
 ## Current meter value in `[0, Tune.data.rage_max]`.
 var meter: float = 0.0
@@ -23,9 +27,14 @@ var gain_blocked: bool = false
 var _time_since_gain: float = 0.0
 ## Weakpoint kills during the current activation (Embers).
 var _weak_kills: int = 0
+## `Events.rage_ending` has gone out for this activation.
+var _ending_sent: bool = false
+## Seconds since the last draining `rage_changed` while active (#741).
+var _display_acc: float = 0.0
 
 
 func _ready() -> void:
+	add_child(RageChord.new())
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.player_died.connect(_on_player_died)
 	Events.enemy_killed.connect(_on_enemy_killed)
@@ -33,7 +42,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	# a dead player can't activate: `Player/Health` turns input off
-	if get_parent().get(&"input_enabled") and Input.is_action_just_pressed(&"rage") and try_activate():
+	if get_parent().get(&"input_enabled") and RageChord.just_pressed() and try_activate():
 		return
 	step(delta)
 
@@ -44,6 +53,8 @@ func try_activate() -> bool:
 		return false
 	is_active = true
 	_weak_kills = 0
+	_ending_sent = false
+	_display_acc = 0.0
 	active_time_left = Tune.data.rage_duration_s
 	Events.rage_activated.emit()
 	return true
@@ -53,6 +64,16 @@ func try_activate() -> bool:
 func register_parry() -> void:
 	_add_gain(Tune.data.skill_riposte_parry_gain if Skills.owns(&"riposte") \
 			else Tune.data.rage_gain_parry)
+
+
+## Called by the parry and the Burst right after they stagger `target`, so Cold Read can tell their
+## stagger from any other. The mark goes when that stagger ends.
+func mark_cold_read(target: Node) -> void:
+	if target == null or target.has_meta(COLD_READ_META) or not _is_staggered(target):
+		return
+	target.set_meta(COLD_READ_META, true)
+	if target.has_signal(&"stagger_ended"):
+		target.connect(&"stagger_ended", target.remove_meta.bind(COLD_READ_META), CONNECT_ONE_SHOT)
 
 
 ## What a checkpoint needs to remember.
@@ -76,6 +97,11 @@ func step(delta: float) -> void:
 		active_time_left -= delta
 		if active_time_left <= TIME_EPSILON:
 			_end_rage()
+		elif not _ending_sent and active_time_left <= tune.rage_end_warning_s + TIME_EPSILON:
+			_ending_sent = true
+			Events.rage_ending.emit()
+			Events.rage_ending_soon.emit()
+		_emit_display_drain(delta)
 		return
 
 	var floor_value: float = tune.rage_drain_floor if has_passed_floor else 0.0
@@ -88,6 +114,19 @@ func step(delta: float) -> void:
 	if _time_since_gain > delay_s + TIME_EPSILON:
 		var drain_dt: float = _time_since_gain - maxf(prev_time, delay_s)
 		_set_meter(maxf(floor_value, meter - tune.rage_drain_per_s * drain_dt))
+
+
+## While active the real meter stays at max; the HUD gets a value draining linearly to 0 over
+## `rage_duration_s`, every `DISPLAY_STEP_S` (display only, `meter` is untouched).
+func _emit_display_drain(delta: float) -> void:
+	if not is_active:
+		return
+	_display_acc += delta
+	if _display_acc + TIME_EPSILON < DISPLAY_STEP_S:
+		return
+	_display_acc = 0.0
+	var duration: float = maxf(Tune.data.rage_duration_s, 0.001)
+	Events.rage_changed.emit(clampf(active_time_left / duration, 0.0, 1.0) * Tune.data.rage_max)
 
 
 func _add_gain(amount: float) -> void:
@@ -137,7 +176,7 @@ func _on_player_died() -> void:
 
 ## `damage` is what the hit actually deals, so overkill is already left out.
 func _on_hit_landed(
-	_target: Node,
+	target: Node,
 	_point: Vector3,
 	_normal: Vector3,
 	damage: float,
@@ -145,4 +184,12 @@ func _on_hit_landed(
 	_is_rage_shot: bool,
 ) -> void:
 	if is_weakpoint and not gain_blocked:
-		_add_gain(damage * Tune.data.rage_gain_per_weakpoint_damage)
+		var amount: float = damage * Tune.data.rage_gain_per_weakpoint_damage
+		if Skills.owns(&"cold_read") and target != null and target.has_meta(COLD_READ_META) \
+				and _is_staggered(target):
+			amount *= Tune.data.skill_cold_read_rage_mult
+		_add_gain(amount)
+
+
+func _is_staggered(target: Node) -> bool:
+	return target.has_method(&"is_staggered") and bool(target.call(&"is_staggered"))

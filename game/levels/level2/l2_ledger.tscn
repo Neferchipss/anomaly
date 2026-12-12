@@ -1,0 +1,178 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://levels/level2/l2_ledger_layer.gd" id="script"]
+[ext_resource type="PackedScene" path="res://systems/breakable/breakable.tscn" id="brk"]
+[ext_resource type="PackedScene" path="res://pickups/remnant/remnant_pickup.tscn" id="rem"]
+[ext_resource type="PackedScene" path="res://systems/secret/secret_pocket.tscn" id="pocket"]
+[ext_resource type="PackedScene" path="res://systems/secret/secret_padlock.tscn" id="lock"]
+[ext_resource type="Script" path="res://levels/level3/l3_contraband.gd" id="contra"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_01.tscn" id="sign1"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_02.tscn" id="sign2"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_03.tscn" id="sign3"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_dinner_table.tscn" id="tab"]
+[ext_resource type="Script" path="res://levels/level1/toy_prop.gd" id="toy_script"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_04.tscn" id="t_a"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_posed_jackal_shell.tscn" id="t_b"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_05.tscn" id="t_c"]
+
+[node name="L2Ledger" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Breakables" type="Node3D" parent="."]
+
+[node name="M01_YardCrate" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -22)
+kind = "crate"
+prop_id = &"l2_m01"
+level_id = &"level_2"
+
+[node name="M02_ScrapJunk" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -48)
+kind = "junk"
+prop_id = &"l2_m02"
+level_id = &"level_2"
+
+[node name="M03_LipDrum" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -103)
+kind = "drum"
+prop_id = &"l2_m03"
+level_id = &"level_2"
+
+[node name="M04_LandingCrate" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -168)
+kind = "crate"
+prop_id = &"l2_m04"
+level_id = &"level_2"
+
+[node name="M05_PitRoofJar" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -0.9, -267.5)
+kind = "jar"
+prop_id = &"l2_m05"
+level_id = &"level_2"
+
+[node name="M06_CatwalkYardCrate" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -3.5, -313.8)
+kind = "crate"
+prop_id = &"l2_m06"
+level_id = &"level_2"
+
+[node name="M07_CatwalkYardDrum" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -3.5, -353.8)
+kind = "drum"
+prop_id = &"l2_m07"
+level_id = &"level_2"
+
+[node name="M08_DeckJar" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 11.5, -433.8)
+kind = "jar"
+prop_id = &"l2_m08"
+level_id = &"level_2"
+
+[node name="M09_LandingCrate" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 11.5, -482.8)
+kind = "crate"
+prop_id = &"l2_m09"
+level_id = &"level_2"
+
+[node name="M10_BermCrate" parent="Breakables" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 10.4, -496.3)
+kind = "crate"
+prop_id = &"l2_m10"
+level_id = &"level_2"
+
+[node name="Remnants" type="Node3D" parent="."]
+
+[node name="R1_TinCup" parent="Remnants" instance=ExtResource("rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -0.9, -267.5)
+level_id = &"level_2"
+remnant_id = &"l2_tin_cup"
+
+[node name="R2_Spectacles" parent="Remnants" instance=ExtResource("rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, -11, -131)
+level_id = &"level_2"
+remnant_id = &"l2_spectacles"
+
+[node name="R3_KeyRing" parent="Remnants" instance=ExtResource("rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 11.5, -491.5)
+level_id = &"level_2"
+remnant_id = &"l2_key_ring"
+
+[node name="R4_Spoon" parent="Remnants" instance=ExtResource("rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 10.4, -463.3)
+level_id = &"level_2"
+remnant_id = &"l2_spoon"
+
+[node name="Secrets" type="Node3D" parent="."]
+
+[node name="OpenSecret" parent="Secrets" instance=ExtResource("pocket")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.5, 0, -80)
+level_id = &"level_2"
+secret_id = &"l2_open"
+
+[node name="Padlock" parent="Secrets/OpenSecret" instance=ExtResource("lock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.35)
+pocket = NodePath("..")
+
+[node name="OpenCrate" parent="Secrets/OpenSecret" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0, -2.3)
+kind = "crate"
+prop_id = &"l2_m11"
+level_id = &"level_2"
+
+[node name="OpenDrum" parent="Secrets/OpenSecret" instance=ExtResource("brk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, -2.3)
+kind = "drum"
+prop_id = &"l2_m12"
+level_id = &"level_2"
+
+[node name="ToolSecret" parent="Secrets" instance=ExtResource("pocket")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, 11.5, -453.3)
+level_id = &"level_2"
+secret_id = &"l2_tool"
+tool = &"grapple"
+
+[node name="Contraband" type="Area3D" parent="Secrets/ToolSecret"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -2.0)
+script = ExtResource("contra")
+level_id = &"level_2"
+contraband_id = &"l2_contraband"
+
+[node name="PocketRemnant" parent="Secrets/ToolSecret" instance=ExtResource("rem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -2.0)
+level_id = &"level_2"
+remnant_id = &"l2_dog_tag"
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Sign_YardScrawl" parent="Signs" instance=ExtResource("sign1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -14)
+
+[node name="Sign_SwingChalk" parent="Signs" instance=ExtResource("sign2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -158)
+
+[node name="Sign_CraneNotice" parent="Signs" instance=ExtResource("sign3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -3.5, -343.8)
+
+[node name="Tableau_CraneMeal" parent="Signs" instance=ExtResource("tab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -3.5, -371.8)
+
+[node name="Toys" type="Node3D" parent="."]
+
+[node name="YardSign" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -70)
+script = ExtResource("toy_script")
+
+[node name="Visual" parent="Toys/YardSign" instance=ExtResource("t_a")]
+
+[node name="PitShell" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -100)
+script = ExtResource("toy_script")
+hit_size = Vector3(1, 1.6, 0.8)
+
+[node name="Visual" parent="Toys/PitShell" instance=ExtResource("t_b")]
+
+[node name="CatwalkSign" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -3.5, -333.8)
+script = ExtResource("toy_script")
+
+[node name="Visual" parent="Toys/CatwalkSign" instance=ExtResource("t_c")]

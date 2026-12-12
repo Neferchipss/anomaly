@@ -37,6 +37,7 @@ func _dress() -> void:
 	_dress_cables()
 	_dress_furnace()
 	_dress_overlook()
+	_dress_kit()
 
 
 func _dress_ribs() -> void:
@@ -77,7 +78,7 @@ func _dress_walls() -> void:
 	var wall_group := Node3D.new()
 	wall_group.name = "WallPlates"
 	add_child(wall_group)
-	_multi(wall_group, unit, Mats.wall_dark(), xf)
+	_multi(wall_group, unit, Mats.plate(), xf)
 	_multi(wall_group, unit, Mats.rusty(), xf_rust)
 
 
@@ -238,3 +239,107 @@ func _dress_overlook() -> void:
 	_multi(self, _box_mesh(Vector3(0.3, 2.2, 0.4)), Mats.rib_dark(), posts)
 	for sx: float in [-1.0, 1.0]:
 		_box(self, Vector3(sx * 14.8, -15.5, -214.0), Vector3(0.4, 2.2, 28.0), Mats.rib_dark())
+
+
+# ---------------------------------------------------------------- base08 kit (#857)
+
+func _to_dress(node: Node3D, local: Transform3D) -> Transform3D:
+	return global_transform.affine_inverse() * node.global_transform * local
+
+
+## The artists' rails, corners, stair runs, ducts, louvre walls, window frames and platforms along the descent.
+## Everything stays off the walking line (x = 0) and is visual only; the wreck palette replaces the kit's slate.
+func _dress_kit() -> void:
+	var put: Dictionary = {}
+	var floors: Node = scene_root.get_node("Geometry/Floors")
+	# Triangle budget (#796): the kit pieces are 1 k to 6 k tris each, so only a few of each go in. Visual only.
+	# low kit rails along the outer wall edge of the first ramp
+	var r: CSGBox3D = floors.get_node("IntakeRamp1") as CSGBox3D
+	for sx: float in [-1.0, 1.0]:
+		for i: int in range(1):
+			_kit_add(put, "b08_catwalk_rail_1m", _to_dress(r, _kit_xf(Vector3(sx * 13.2, r.size.y * 0.5, -r.size.z * 0.5 + 6.4 + 1.28 * float(i)))))
+	# wall furniture between the ribs: ducts low, louvres and window frames higher up
+	_kit_add(put, "b08_duct_2p5x0p5x0p25", _kit_xf(Vector3(-14.2, _floor_y(-67.0) + 0.1, -65.0), 0.0, 1.8))
+	_kit_add(put, "b08_duct_1x0p625x0p5", _kit_xf(Vector3(14.2, _floor_y(-81.0) + 0.1, -79.0), 180.0, 1.8))
+	_kit_add(put, "b08_duct_1x0p25x0p375", _kit_xf(Vector3(-14.2, _floor_y(-109.0) + 0.1, -107.0), 0.0, 1.8))
+	_kit_add(put, "b08_window_frame_wide", _kit_xf(Vector3(-14.2, _floor_y(-53.0) + 11.0, -53.0), 0.0, 2.2))
+	_kit_add(put, "b08_louvre_wall_b", _kit_xf(Vector3(14.2, _floor_y(-95.0) + 10.0, -95.0), 180.0, 2.4))
+	var mats: Dictionary = {}
+	for piece2: String in put:
+		if piece2.contains("duct") or piece2.contains("louvre") or piece2.contains("window"):
+			mats[piece2] = Mats.wall_dark()
+		elif piece2.contains("stair") or piece2.contains("platform"):
+			mats[piece2] = Mats.rib_dark()
+	var holder := Node3D.new()
+	holder.name = "KitDress"
+	add_child(holder)
+	_kit_flush(holder, put, Mats.rib(), mats, 140.0)
+
+const KIT_DIR := "res://art/env/kit_base08/"
+static var _kit_meshes: Dictionary = {}
+
+
+## A kit piece's mesh (no kit collision; the walk scenes keep their own boxes). Cached.
+func _kit_mesh(piece: String) -> Mesh:
+	if _kit_meshes.has(piece):
+		return _kit_meshes[piece] as Mesh
+	var path: String = KIT_DIR + piece + ".glb"
+	var found: Mesh = null
+	var inst: Node = null
+	if ResourceLoader.exists(path, "PackedScene"):
+		var packed := ResourceLoader.load(path, "PackedScene") as PackedScene
+		if packed != null:
+			inst = packed.instantiate()
+	if inst == null:
+		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
+		if not bytes.is_empty():
+			var doc := GLTFDocument.new()
+			var state := GLTFState.new()
+			if doc.append_from_buffer(bytes, KIT_DIR, state) == OK:
+				inst = doc.generate_scene(state)
+	if inst == null:
+		push_error("l5 kit dress: failed to load %s" % path)
+		return null
+	for n: Node in [inst] + inst.find_children("*", "MeshInstance3D", true, false):
+		if n is MeshInstance3D and found == null:
+			found = (n as MeshInstance3D).mesh
+	inst.free()
+	_kit_meshes[piece] = found
+	return found
+
+
+## Yaw (degrees), uniform scale, position.
+func _kit_xf(pos: Vector3, yaw_deg: float = 0.0, s: float = 1.0) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(yaw_deg)).scaled(Vector3(s, s, s)), pos)
+
+
+func _kit_add(put: Dictionary, piece: String, t: Transform3D) -> void:
+	if not put.has(piece):
+		put[piece] = [] as Array[Transform3D]
+	(put[piece] as Array).append(t)
+
+
+## One MultiMesh draw per piece, named after it (meta `kit_piece`; the placements ride along as `kit_xforms`
+## because the headless dummy renderer keeps no instance transforms).
+func _kit_flush(parent: Node, put: Dictionary, default_mat: Material, mats: Dictionary, view_end: float) -> void:
+	for piece: String in put:
+		var m: Mesh = _kit_mesh(piece)
+		var xforms: Array[Transform3D] = []
+		xforms.assign(put[piece] as Array)
+		if m == null or xforms.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = m
+		mm.instance_count = xforms.size()
+		for i: int in range(xforms.size()):
+			mm.set_instance_transform(i, xforms[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = piece
+		mmi.set_meta(&"kit_piece", piece)
+		mmi.set_meta(&"kit_xforms", xforms)
+		mmi.multimesh = mm
+		mmi.material_override = mats.get(piece, default_mat) as Material
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = view_end
+		parent.add_child(mmi)

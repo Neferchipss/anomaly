@@ -3,12 +3,19 @@ extends PanelContainer
 ## Bottom-left comic-book health panel: 4 segments of 25 HP with partial fill and red damage flash.
 ## Driven only by Events.player_health_changed and Events.player_damaged (wired by hud.gd).
 
+const SettingsScript := preload("res://ui/options/settings.gd")
+
 const SEGMENT_COUNT := 4
 const DAMAGE_FLASH_DURATION_S := 0.35
+const REDUCED_FLASH_FADE_IN_S := 0.35
+const REDUCED_FLASH_FADE_OUT_S := 0.35
+const REDUCED_FLASH_MAX_ALPHA := 0.5
 const COL_TEXT := Color("f4ecdf")
 const COL_CRITICAL := Color("d96743")
 const COL_BORDER_NORMAL := Color("b8265a")
 const COL_BORDER_FLASH := Color("ff2d3a")
+## Flash colour while Rage is up (red on the red Rage frame would not read).
+const COL_BORDER_FLASH_RAGE := Color("f4ecd8")
 const COL_BG_NORMAL := Color("3a0c20f0")
 const COL_BG_FLASH := Color("6e1222f5")
 
@@ -16,6 +23,9 @@ var _health: float = 100.0
 var _max_health: float = 100.0
 var _segment_fills: Array[float] = [1.0, 1.0, 1.0, 1.0]
 var _damage_flash_alpha: float = 0.0
+var _damage_fading_in: bool = false
+var _reduce_flashing: bool = false
+var _rage_active: bool = false
 var _panel_style: StyleBoxFlat
 
 @onready var _value_label: Label = %HealthValueLabel
@@ -28,16 +38,35 @@ func _ready() -> void:
 	if style is StyleBoxFlat:
 		_panel_style = (style as StyleBoxFlat).duplicate() as StyleBoxFlat
 		add_theme_stylebox_override("panel", _panel_style)
+	var s := SettingsScript.shared()
+	_reduce_flashing = s.get_value(&"reduce_flashing") == true
+	if not s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.connect(_on_settings_changed)
 	set_process(false)
 	_recompute_segments()
 	_refresh()
 
 
+func _exit_tree() -> void:
+	var s := SettingsScript._shared
+	if s != null and s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.disconnect(_on_settings_changed)
+
+
 func _process(delta: float) -> void:
+	if _damage_fading_in:
+		_damage_flash_alpha = minf(REDUCED_FLASH_MAX_ALPHA, _damage_flash_alpha + delta * (REDUCED_FLASH_MAX_ALPHA / REDUCED_FLASH_FADE_IN_S))
+		if _damage_flash_alpha >= REDUCED_FLASH_MAX_ALPHA - 0.0001:
+			_damage_flash_alpha = REDUCED_FLASH_MAX_ALPHA
+			_damage_fading_in = false
+		_refresh()
+		return
 	if _damage_flash_alpha <= 0.0:
 		set_process(false)
 		return
-	_damage_flash_alpha = maxf(0.0, _damage_flash_alpha - delta / DAMAGE_FLASH_DURATION_S)
+	var fade_out_s: float = REDUCED_FLASH_FADE_OUT_S if _reduce_flashing else DAMAGE_FLASH_DURATION_S
+	var peak: float = REDUCED_FLASH_MAX_ALPHA if _reduce_flashing else 1.0
+	_damage_flash_alpha = maxf(0.0, _damage_flash_alpha - delta * (peak / fade_out_s))
 	_refresh()
 	if _damage_flash_alpha <= 0.0:
 		set_process(false)
@@ -51,9 +80,23 @@ func set_health(health: float, max_health: float) -> void:
 
 
 func trigger_damage_flash() -> void:
-	_damage_flash_alpha = 1.0
+	if _reduce_flashing:
+		_damage_fading_in = true
+		_damage_flash_alpha = minf(_damage_flash_alpha, REDUCED_FLASH_MAX_ALPHA)
+	else:
+		_damage_fading_in = false
+		_damage_flash_alpha = 1.0
 	set_process(true)
 	_refresh()
+
+
+func set_rage_active(active: bool) -> void:
+	_rage_active = active
+	_refresh()
+
+
+func flash_color() -> Color:
+	return COL_BORDER_FLASH_RAGE if _rage_active else COL_BORDER_FLASH
 
 
 func get_health() -> float:
@@ -91,11 +134,24 @@ func get_partial_segment_count() -> int:
 
 
 func is_damage_flashing() -> bool:
-	return _damage_flash_alpha > 0.0
+	return _damage_flash_alpha > 0.0 or _damage_fading_in
 
 
 func get_damage_flash_alpha() -> float:
 	return _damage_flash_alpha
+
+
+func _on_settings_changed(key: StringName) -> void:
+	if key != &"reduce_flashing":
+		return
+	_reduce_flashing = SettingsScript.shared().get_value(&"reduce_flashing") == true
+	if _reduce_flashing and _damage_flash_alpha > REDUCED_FLASH_MAX_ALPHA:
+		_damage_flash_alpha = REDUCED_FLASH_MAX_ALPHA
+		_damage_fading_in = false
+	elif not _reduce_flashing and _damage_fading_in:
+		_damage_fading_in = false
+		_damage_flash_alpha = 1.0
+	_refresh()
 
 
 func _recompute_segments() -> void:
@@ -113,9 +169,9 @@ func _refresh() -> void:
 	if _value_label != null:
 		_value_label.text = str(int(ceilf(_health)))
 		var base_col: Color = COL_CRITICAL if critical else COL_TEXT
-		_value_label.modulate = base_col.lerp(COL_BORDER_FLASH, _damage_flash_alpha * 0.65)
+		_value_label.modulate = base_col.lerp(flash_color(), _damage_flash_alpha * 0.65)
 	if _panel_style != null:
-		_panel_style.border_color = COL_BORDER_NORMAL.lerp(COL_BORDER_FLASH, _damage_flash_alpha)
+		_panel_style.border_color = COL_BORDER_NORMAL.lerp(flash_color(), _damage_flash_alpha)
 		_panel_style.bg_color = COL_BG_NORMAL.lerp(COL_BG_FLASH, _damage_flash_alpha)
 	if _segments != null and _segments.has_method("set_state"):
 		_segments.call("set_state", _segment_fills, critical, _damage_flash_alpha)

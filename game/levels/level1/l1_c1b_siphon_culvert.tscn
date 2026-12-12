@@ -1,9 +1,10 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="kit"]
 
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="breadcrumb"]
 
 [sub_resource type="ShaderMaterial" id="mat_concrete_floor"]
 shader = ExtResource("comic")
@@ -160,7 +161,7 @@ size = Vector3(1, 0.01, 1)
 [node name="Start" type="Marker3D" parent="."]
 
 [node name="End" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -198)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -231)
 
 [node name="PathWaypoints" type="Node3D" parent="."]
 
@@ -180,10 +181,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -104)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -128)
 
 [node name="W06_BulkheadPass" type="Marker3D" parent="PathWaypoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -148)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -181)
 
 [node name="W07_ExitThreshold" type="Marker3D" parent="PathWaypoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -186)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -219)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
@@ -193,7 +194,8 @@ transform = Transform3D(0.848048, -0.329158, 0.415294, 0, 0.783693, 0.621148, -0
 light_color = Color(1, 0.92, 0.82, 1)
 light_energy = 1.3
 shadow_enabled = true
-directional_shadow_max_distance = 190.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="TunnelLights" type="Node3D" parent="."]
 
@@ -228,13 +230,13 @@ light_energy = 0.65
 omni_range = 18.0
 
 [node name="BulkheadCrackBounce" type="OmniLight3D" parent="TunnelLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.8, -144)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.8, -177)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.15
 omni_range = 10.0
 
 [node name="ExitMouthSunFlood" type="OmniLight3D" parent="TunnelLights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -184)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -217)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.4
 omni_range = 26.0
@@ -487,33 +489,33 @@ material = SubResource("mat_slate_dark")
 [node name="Section5_LowerCulvert" type="Node3D" parent="Geometry"]
 
 [node name="Floor" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -158)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -174.5)
 use_collision = true
-size = Vector3(8.4, 1, 64)
+size = Vector3(8.4, 1, 97)
 material = SubResource("mat_concrete_floor")
 
 [node name="WallWestSouth" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 2.5, -133.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 2.5, -150)
 use_collision = true
-size = Vector3(1, 5.4, 17)
+size = Vector3(1, 5.4, 50)
 material = SubResource("mat_slate")
 
 [node name="WallWestNorth" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 2.5, -168.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 2.5, -201.5)
 use_collision = true
 size = Vector3(1, 5.4, 41)
 material = SubResource("mat_slate")
 
 [node name="WallEast" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 2.5, -158)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 2.5, -174.5)
 use_collision = true
-size = Vector3(1, 5.4, 64)
+size = Vector3(1, 5.4, 97)
 material = SubResource("mat_slate")
 
 [node name="Ceiling" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -158)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -174.5)
 use_collision = true
-size = Vector3(8.6, 0.8, 62)
+size = Vector3(8.6, 0.8, 95)
 material = SubResource("mat_slate_dark")
 
 [node name="Rib01" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert"]
@@ -522,23 +524,23 @@ size = Vector3(7.2, 0.5, 0.8)
 material = SubResource("mat_slate_dark")
 
 [node name="Rib02" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, -154)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, -187)
 size = Vector3(7.2, 0.5, 0.8)
 material = SubResource("mat_slate_dark")
 
 [node name="Rib03" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, -172)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, -205)
 size = Vector3(7.2, 0.5, 0.8)
 material = SubResource("mat_slate_dark")
 
 [node name="OutflowExitFrame" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, -188.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, -221.5)
 use_collision = true
 size = Vector3(9.4, 1.3, 1.4)
 material = SubResource("mat_tan")
 
 [node name="SecretTeaser_CrackedBulkhead" type="Node3D" parent="Geometry/Section5_LowerCulvert"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 0, -145)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 0, -178)
 
 [node name="BulkheadSlab" type="CSGBox3D" parent="Geometry/Section5_LowerCulvert/SecretTeaser_CrackedBulkhead"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 2.5, 0)
@@ -606,43 +608,43 @@ material = SubResource("mat_plaster_bulkhead")
 [node name="Section6_ExitSurveyLedge" type="Node3D" parent="Geometry"]
 
 [node name="SurveyLedgeFloor" type="CSGBox3D" parent="Geometry/Section6_ExitSurveyLedge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -196)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -229)
 use_collision = true
 size = Vector3(14, 1, 14)
 material = SubResource("mat_sand_drift")
 
 [node name="SurveyWingWest" type="CSGBox3D" parent="Geometry/Section6_ExitSurveyLedge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.55, -196)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.55, -229)
 use_collision = true
 size = Vector3(1, 1.1, 14)
 material = SubResource("mat_slate")
 
 [node name="SurveyWingEast" type="CSGBox3D" parent="Geometry/Section6_ExitSurveyLedge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.55, -196)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.55, -229)
 use_collision = true
 size = Vector3(1, 1.1, 14)
 material = SubResource("mat_slate")
 
 [node name="SurveyFrontParapetWest" type="CSGBox3D" parent="Geometry/Section6_ExitSurveyLedge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.55, -202.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.55, -235.5)
 use_collision = true
 size = Vector3(4.2, 1.1, 0.9)
 material = SubResource("mat_tan")
 
 [node name="SurveyFrontParapetEast" type="CSGBox3D" parent="Geometry/Section6_ExitSurveyLedge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.55, -202.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.55, -235.5)
 use_collision = true
 size = Vector3(4.2, 1.1, 0.9)
 material = SubResource("mat_tan")
 
 [node name="SurveyDropFace" type="CSGBox3D" parent="Geometry/Section6_ExitSurveyLedge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.5, -202.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.5, -235.7)
 use_collision = true
 size = Vector3(14, 4, 0.6)
 material = SubResource("mat_slate")
 
 [node name="A2BasinPreviewFloor" type="CSGBox3D" parent="Geometry/Section6_ExitSurveyLedge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.5, -225)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.5, -258)
 cast_shadow = 0
 size = Vector3(60, 1, 46)
 material = SubResource("mat_sand_drift")
@@ -681,15 +683,15 @@ transform = Transform3D(0.970143, -0.242536, 0, 0, 0, -1, 0.242536, 0.970143, 0,
 mesh = SubResource("mesh_cable_long")
 
 [node name="CableSeg5_LowerA" type="MeshInstance3D" parent="Geometry/SeveredPowerCable"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.9, 0.24, -146)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.9, 0.24, -179)
 mesh = SubResource("mesh_cable_long")
 
 [node name="CableSeg6_LowerB" type="MeshInstance3D" parent="Geometry/SeveredPowerCable"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.9, 0.24, -182)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.9, 0.24, -215)
 mesh = SubResource("mesh_cable_long")
 
 [node name="CableSeg7_ExitDip" type="CSGBox3D" parent="Geometry/SeveredPowerCable"]
-transform = Transform3D(1, 0, 0, 0, 0.939693, 0.342020, 0, -0.342020, 0.939693, -1.9, -0.35, -201.5)
+transform = Transform3D(1, 0, 0, 0, 0.93969, 0.34202, 0, -0.34202, 0.93969, -1.9, -0.35, -234.5)
 size = Vector3(0.48, 0.48, 6.2)
 material = SubResource("mat_cable_black")
 
@@ -709,17 +711,17 @@ size = Vector3(0.76, 0.62, 0.45)
 material = SubResource("mat_cable_clamp")
 
 [node name="Clamp04" type="CSGBox3D" parent="Geometry/SeveredPowerCable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.3, -144)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.3, -177)
 size = Vector3(0.76, 0.62, 0.45)
 material = SubResource("mat_cable_clamp")
 
 [node name="Clamp05" type="CSGBox3D" parent="Geometry/SeveredPowerCable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.3, -176)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.3, -209)
 size = Vector3(0.76, 0.62, 0.45)
 material = SubResource("mat_cable_clamp")
 
 [node name="WreckSilhouetteCloser" type="Node3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -8, -295)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -8, -328)
 
 [node name="CarapaceCore" type="CSGBox3D" parent="Geometry/WreckSilhouetteCloser"]
 transform = Transform3D(0.974370, 0.224951, 0, -0.224951, 0.974370, 0, 0, 0, 1, 0, 66, 0)
@@ -979,7 +981,7 @@ script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_b.glb"
 
 [node name="culvert_segment_a_038" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -139)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -172)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_a.glb"
 
@@ -990,86 +992,86 @@ glb_path = "res://art/env/level1/silt_patch.glb"
 outline = false
 
 [node name="culvert_segment_a_040" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -151)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -184)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_a.glb"
 
 [node name="culvert_segment_a_041" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -155)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -188)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_a.glb"
 
 [node name="culvert_segment_b_042" type="Node3D" parent="Dressing"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 0, -159)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -192)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_b.glb"
 
 [node name="culvert_segment_a_043" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -163)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -196)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_a.glb"
 
 [node name="culvert_segment_a_044" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -167)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -200)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_a.glb"
 
 [node name="culvert_segment_a_045" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -171)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -204)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_a.glb"
 
 [node name="culvert_segment_b_046" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -175)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -208)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_b.glb"
 
 [node name="culvert_segment_a_047" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -179)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -212)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_a.glb"
 
 [node name="culvert_segment_a_048" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -183)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -216)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_a.glb"
 
 [node name="culvert_segment_a_049" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -187)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -220)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/culvert_segment_a.glb"
 
 [node name="silt_patch_050" type="Node3D" parent="Dressing"]
-transform = Transform3D(-0.25961, 0, 0.77338, 0, 0.81579, 0, -0.77338, 0, -0.25961, 1.56373, 0, -154)
+transform = Transform3D(-0.25961, 0, 0.77338, 0, 0.81579, 0, -0.77338, 0, -0.25961, 1.56373, 0, -187)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/silt_patch.glb"
 outline = false
 
 [node name="silt_patch_051" type="Node3D" parent="Dressing"]
-transform = Transform3D(-0.82629, 0, 0.48758, 0, 0.95942, 0, -0.48758, 0, -0.82629, 0.85945, 0, -163)
+transform = Transform3D(-0.82629, 0, 0.48758, 0, 0.95942, 0, -0.48758, 0, -0.82629, 0.85945, 0, -196)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/silt_patch.glb"
 outline = false
 
 [node name="silt_patch_052" type="Node3D" parent="Dressing"]
-transform = Transform3D(0.68286, 0, -0.00689, 0, 0.68289, 0, 0.00689, 0, 0.68286, 1.40021, 0, -172)
+transform = Transform3D(0.68286, 0, -0.00689, 0, 0.68289, 0, 0.00689, 0, 0.68286, 1.40021, 0, -205)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/silt_patch.glb"
 outline = false
 
 [node name="silt_patch_053" type="Node3D" parent="Dressing"]
-transform = Transform3D(0.78482, 0, -0.19299, 0, 0.8082, 0, 0.19299, 0, 0.78482, 0.77669, 0, -181)
+transform = Transform3D(0.78482, 0, -0.19299, 0, 0.8082, 0, 0.19299, 0, 0.78482, 0.77669, 0, -214)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/silt_patch.glb"
 outline = false
 
 [node name="shaft_panel_054" type="Node3D" parent="Dressing"]
-transform = Transform3D(0, 0, 1, 0, 0.51, 0, -1.01, 0, 0, 3.2, 0, -143)
+transform = Transform3D(0, 0, 1, 0, 0.51, 0, -1.01, 0, 0, 3.2, 0, -176)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/shaft_panel.glb"
 
 [node name="shaft_panel_055" type="Node3D" parent="Dressing"]
-transform = Transform3D(0, 0, 1, 0, 0.51, 0, -1.01, 0, 0, 3.2, 0, -147)
+transform = Transform3D(0, 0, 1, 0, 0.51, 0, -1.01, 0, 0, 3.2, 0, -180)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/shaft_panel.glb"
 
@@ -1361,157 +1363,405 @@ light_energy = 0.55
 omni_range = 9
 
 [node name="light_grate_110" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.6, 4.6, -163)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 4.6, -196)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/light_grate.glb"
 outline = false
 
 [node name="WarmSlot_111" type="OmniLight3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.6, 3.9, -163)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 3.9, -196)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.55
 omni_range = 9
 
 [node name="light_grate_112" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.6, 4.6, -180)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 4.6, -213)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/light_grate.glb"
 outline = false
 
 [node name="WarmSlot_113" type="OmniLight3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.6, 3.9, -180)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 3.9, -213)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.55
 omni_range = 9
 
 [node name="silt_patch_114" type="Node3D" parent="Dressing"]
-transform = Transform3D(0.69282, 0, 0.4, 0, 0.8, 0, -0.4, 0, 0.69282, -4.5, 0, -199)
+transform = Transform3D(0.69282, 0, 0.4, 0, 0.8, 0, -0.4, 0, 0.69282, -4.5, 0, -232)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/silt_patch.glb"
 outline = false
 
 [node name="silt_patch_115" type="Node3D" parent="Dressing"]
-transform = Transform3D(0.69282, 0, 0.4, 0, 0.8, 0, -0.4, 0, 0.69282, 4.2, 0, -193)
+transform = Transform3D(0.69282, 0, 0.4, 0, 0.8, 0, -0.4, 0, 0.69282, 4.2, 0, -226)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/silt_patch.glb"
 outline = false
 
 [node name="rubble_cluster_a_116" type="Node3D" parent="Dressing"]
-transform = Transform3D(0.65778, 0, 0.23941, 0, 0.7, 0, -0.23941, 0, 0.65778, 5.4, 0, -200.8)
+transform = Transform3D(0.65778, 0, 0.23941, 0, 0.7, 0, -0.23941, 0, 0.65778, 5.4, 0, -233.8)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/rubble_cluster_a.glb"
 
 [node name="dead_brush_a_117" type="Node3D" parent="Dressing"]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, -0, 0, 0.9, -5.4, 0, -191)
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -5.4, 0, -224)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_brush_a.glb"
 
 [node name="dead_field_tile_118" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -4, -211)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -4, -244)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_119" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -4, -223)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -4, -256)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_120" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -4, -235)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -4, -268)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_121" type="Node3D" parent="Dressing"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -4, -211)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -4, -244)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_122" type="Node3D" parent="Dressing"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -4, -223)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -4, -256)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_123" type="Node3D" parent="Dressing"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -4, -235)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -4, -268)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_124" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -4, -211)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -244)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_125" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -4, -223)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -256)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_126" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -4, -235)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -268)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_127" type="Node3D" parent="Dressing"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, -4, -211)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, -4, -244)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_128" type="Node3D" parent="Dressing"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, -4, -223)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, -4, -256)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_129" type="Node3D" parent="Dressing"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, -4, -235)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, -4, -268)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_130" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, -4, -211)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -4, -244)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_131" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, -4, -223)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -4, -256)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="dead_field_tile_132" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, -4, -235)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -4, -268)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_field_tile.glb"
 outline = false
 
 [node name="wreck_pickup_133" type="Node3D" parent="Dressing"]
-transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -11, -3.95, -219)
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -11, -3.95, -252)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/wreck_pickup.glb"
 
 [node name="dead_tree_a_134" type="Node3D" parent="Dressing"]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, -0, 0, 1.3, 9, -4, -214)
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 9, -4, -247)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_tree_a.glb"
 
 [node name="dead_tree_b_135" type="Node3D" parent="Dressing"]
-transform = Transform3D(-0.7, 0, 1.21244, 0, 1.4, 0, -1.21244, 0, -0.7, 16, -4, -228)
+transform = Transform3D(-0.7, 0, 1.21244, 0, 1.4, 0, -1.21244, 0, -0.7, 16, -4, -261)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_tree_b.glb"
 
 [node name="ridge_boulders_a_136" type="Node3D" parent="Dressing"]
-transform = Transform3D(1.96962, 0, 0.3473, 0, 2, 0, -0.3473, 0, 1.96962, -19, -4, -232)
+transform = Transform3D(1.96962, 0, 0.3473, 0, 2, 0, -0.3473, 0, 1.96962, -19, -4, -265)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/ridge_boulders_a.glb"
+
+[node name="culvert_segment_a_040_t1" type="Node3D" parent="Dressing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -164)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/culvert_segment_a.glb"
+
+[node name="silt_patch_050_t1" type="Node3D" parent="Dressing"]
+transform = Transform3D(-0.25961, 0, 0.77338, 0, 0.81579, 0, -0.77338, 0, -0.25961, 1.56373, 0, -167)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/silt_patch.glb"
+outline = false
+
+[node name="shaft_panel_055_t1" type="Node3D" parent="Dressing"]
+transform = Transform3D(0, 0, 1, 0, 0.51, 0, -1.01, 0, 0, 3.2, 0, -160)
+script = ExtResource("kit")
+glb_path = "res://art/env/level1/shaft_panel.glb"
+
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("breadcrumb")
+arena_ids = Array[StringName]([&"l1_a1_dry_cistern"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -3.0)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -9.5)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -16.0)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -22.5)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp05" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.24, 0.9, -28.99)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp06" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.57, 0.9, -35.41)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp07" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.9, -41.83)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp08" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -48.25)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp09" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.81, 0.9, -54.67)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp10" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.62, 0.9, -61.09)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp11" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -67.53)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp12" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.9, -74.03)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp13" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -80.53)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp14" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.9, -87.03)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp15" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -93.53)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp16" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.9, -100.03)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp17" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.99, 0.9, -106.45)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp18" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.21, 0.9, -112.76)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp19" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 0.9, -119.07)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp20" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.06, 0.9, -125.37)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp21" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -131.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp22" type="Marker3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.9, -137.43286)
+
+[node name="Lamp23" type="Marker3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.9, -143.07571)
+
+[node name="Lamp24" type="Marker3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.9, -148.71857)
+
+[node name="Lamp25" type="Marker3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.9, -154.36143)
+
+[node name="Lamp26" type="Marker3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.9, -160.00429)
+
+[node name="Lamp27" type="Marker3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.9, -165.64714)
+
+[node name="Lamp28" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -171.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp29" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -177.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp30" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -184.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp31" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -190.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp32" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -197.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp33" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -203.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp34" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -210.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp35" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -216.79)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Lamp36" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -223.29)
+light_color = Color(1, 0.45, 0.16, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false

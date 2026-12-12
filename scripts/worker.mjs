@@ -44,6 +44,8 @@ let recheckModel = false;
 let MODEL = CONFIGURED, MODEL_LABEL = modelLabel(CONFIGURED), MODEL_ID = null, MODEL_SOURCE = 'configured';
 let SIGN = `— ${ME} (${MODEL_LABEL})`;
 let myTiers = tiersOf(MODEL);
+// largest task size this worker claims: agents.json → workers[].max_size, else its model's max_size ("small" = size:small only)
+const MAX_SIZE = me.max_size || roster.models?.[CONFIGURED]?.max_size || null;
 const DRY = flag('dry'), ONCE = flag('once');
 const EXIT_IDLE = flag('exit-when-idle') || Boolean(me.ballots_only); // voters stop when no ballot is left
 // a reload (see reloadIfRunnerChanged) passes the session end through SWARM_END_AT so the --hours budget carries over
@@ -58,6 +60,7 @@ const log = (...a) => console.log(`[${new Date().toLocaleTimeString()}] ${ME}:`,
 const IS_WIN = process.platform === 'win32';
 // network blips (GitHub timeouts, resets) are retried with backoff instead of ending the session
 const NETWORK_ERR = /TLS handshake timeout|i\/o timeout|timed out|ECONNRESET|connection reset|could not resolve host|unexpected EOF|HTTP 50[234]|Bad Gateway|Service Unavailable/i;
+const LOCK_ERR = /could not lock config file|Unable to create '[^']*\.lock'|index\.lock': File exists|cannot lock ref/i;
 function run(cmd, args, opts = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -65,6 +68,8 @@ function run(cmd, args, opts = {}) {
     } catch (e) {
       const msg = (e.stderr || e.message).toString().trim();
       if (attempt < 4 && NETWORK_ERR.test(msg)) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5000 * attempt); continue; }
+      // many workers share one .git: two writing its config or a ref at once collide on the lock file (#871); wait a moment and retry
+      if (attempt < 6 && LOCK_ERR.test(msg)) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500 + Math.floor(Math.random() * 1500) * attempt); continue; }
       if (opts.allowFail) return null;
       throw new Error(`${cmd} ${args.join(' ')} failed: ${msg.slice(0, 400)}`);
     }
@@ -157,12 +162,22 @@ async function chooseTask() {
   const openNums = new Set(open.map((i) => i.number));
   const ready = open.filter((i) => labelsOf(i).includes('status:ready'));
   const prefer = await preferredLanes();
-  const tools = new Set([...(machine.extra_tools || []), ...(agentCfg.capabilities || [])]);
+  const tools = new Set([...(machine.extra_tools || []), ...(agentCfg.capabilities || []), ...(me.tools || [])]); // me.tools: per-worker tools in agents.json (tool:sfx, 2026-12-10)
   const ok = (i) => {
     const deps = /depends on\s*:?\s*((?:#\d+[\s,and]*)+)/i.exec(i.body || '');
     if (deps && [...deps[1].matchAll(/#(\d+)/g)].some((m) => openNums.has(Number(m[1])))) return false;
     const need = labelsOf(i).filter((l) => l.startsWith('tool:')).map((l) => l.slice(5));
     if (need.some((t) => !tools.has(t))) return false;
+    // small-work workers (max_size "small", e.g. the Haiku tier) claim ONLY size:small tasks (speed-up 2026-12-11)
+    if (MAX_SIZE === 'small' && !labelsOf(i).includes('size:small')) return false;
+    // smaller models (agents.json -> models.<m>.deny_lanes / deny_labels / max_estimate_min) never claim taste work,
+    // visual lanes, hero art, re-scoped or high-stakes tasks, or anything estimated past their limit, however the task
+    // is tiered (NEFER 2026-12-11: Haiku may take medium tasks, but only what it can do well)
+    const M = roster.models?.[CONFIGURED] || {};
+    if ((M.deny_lanes || []).some((l) => labelsOf(i).includes(`lane:${l}`))) return false;
+    if ((M.deny_labels || []).some((l) => labelsOf(i).includes(l))) return false;
+    const estMin = Number(((i.body || '').match(/Estimate:\s*~?(\d+)\s*min/i) || [])[1]);
+    if (M.max_estimate_min && estMin > M.max_estimate_min) return false;
     if (!myTiers.includes(tierOf(i))) return false;
     if (labelsOf(i).includes('type:council') && !councilAllowed(i, open)) return false;
     // ballots go to voter workers only (agents.json → council, NEFER 2026-12-07); voters take nothing else
@@ -174,7 +189,12 @@ async function chooseTask() {
     const L = labelsOf(i), lane = pick(i, 'lane:');
     // judgment-capable workers take judgment work first, so execution work is left for the execution-only workers
     const tj = myTiers.includes('judgment') && tierOf(i) === 'execution' ? 0.5 : 0;
-    const tier = (L.includes('priority:high') ? 0 : L.includes('resume') ? 1 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj;
+    // everyone else takes size:small work last at the same priority, so the stronger models go to the harder work
+    const ts = MAX_SIZE !== 'small' && L.includes('size:small') ? 0.25 : 0;
+    // sent-back work (`resume`) goes before every fresh task, so open PRs finish instead of piling up (2026-12-12: 133 open);
+    // inside each group the usual order applies
+    const sentBack = L.includes('resume') ? 0 : 10;
+    const tier = sentBack + (L.includes('priority:high') ? 0 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj + ts;
     return [tier, i.createdAt];
   };
   const cands = ready.filter(ok).sort((a, b) => { const [ta, ca] = rank(a), [tb, cb] = rank(b); return ta - tb || ca.localeCompare(cb); });
@@ -210,6 +230,65 @@ async function claim(issue) {
   return true;
 }
 
+// ---------- freeing a task branch from a stale worktree (#676); `--check-worktree` runs the scripted check ----------
+// release / pause: abort an unfinished merge or rebase, then detach so the branch is free for the next worker.
+// `git` is (dir, args, opts) => output|null (allowFail semantics). Returns the steps it ran, in order.
+function freeBranch(git, dir) {
+  const steps = [];
+  for (const [name, args] of [['merge --abort', ['merge', '--abort']], ['rebase --abort', ['rebase', '--abort']], ['checkout --detach', ['checkout', '-q', '--detach']]]) {
+    git(dir, args, { allowFail: true });
+    steps.push(name);
+  }
+  return steps;
+}
+
+// `git worktree list --porcelain` -> [{ path, branch }] (branch null when detached)
+function parseWorktrees(porcelain) {
+  return String(porcelain || '').split(/\r?\n\r?\n/).map((blk) => {
+    const path = /^worktree (.+)$/m.exec(blk)?.[1];
+    const branch = /^branch refs\/heads\/(.+)$/m.exec(blk)?.[1] || null;
+    return path ? { path: path.trim(), branch } : null;
+  }).filter(Boolean);
+}
+
+const usedByPath = (msg) => /(?:is already used by worktree|is already checked out) at '([^']+)'/.exec(String(msg))?.[1] || null;
+const norm = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+
+// pure decision for the "already used by worktree at <path>" failure:
+//   detach  = the other worktree belongs to a worker that holds no claim on this task
+//   release = it belongs to a worker that holds the task (or to no known worker): never touch it
+function otherWorktreeAction({ path, porcelain, workerIds, issueLabels, me }) {
+  const wanted = norm(path);
+  const entry = parseWorktrees(porcelain).find((w) => norm(w.path) === wanted);
+  const owner = [...workerIds].sort((a, b) => b.length - a.length).find((id) => wanted.split('/').pop() === id.toLowerCase());
+  if (!entry || !owner || owner === me) return { action: 'release', owner: owner || null, reason: 'not another known worker\'s worktree' };
+  if (issueLabels.includes(`agent:${owner}`)) return { action: 'release', owner, reason: `${owner} holds the task` };
+  return { action: 'detach', owner, path: entry.path };
+}
+
+function worktreeCheck() {
+  let bad = 0;
+  const ok = (name, cond) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}`); if (!cond) bad++; };
+  const calls = [];
+  const steps = freeBranch((dir, args) => { calls.push(`${dir}:${args.join(' ')}`); return ''; }, '/wt/a');
+  ok('release: aborts merge, aborts rebase, then detaches, in that order',
+    steps.join(',') === 'merge --abort,rebase --abort,checkout --detach' && calls[0] === '/wt/a:merge --abort' && calls[2] === '/wt/a:checkout -q --detach');
+  const porcelain = 'worktree C:/work/main\nHEAD abc\nbranch refs/heads/main\n\nworktree C:/work/swarm/nefer-claude-11\nHEAD def\nbranch refs/heads/task/482-x\n';
+  const ids = ['nefer-claude-1', 'nefer-claude-11', 'nefer-claude-9'];
+  const path = usedByPath("fatal: 'task/482-x' is already used by worktree at 'C:/work/swarm/nefer-claude-11'");
+  ok('error text gives the other worktree path', path === 'C:/work/swarm/nefer-claude-11');
+  const base = { path, porcelain, workerIds: ids, me: 'nefer-claude-9' };
+  const a = otherWorktreeAction({ ...base, issueLabels: ['status:claimed', 'agent:nefer-claude-9'] });
+  ok('already used, owner holds no claim: detach that worktree', a.action === 'detach' && a.owner === 'nefer-claude-11');
+  const b = otherWorktreeAction({ ...base, issueLabels: ['status:claimed', 'agent:nefer-claude-11'] });
+  ok('already used, owner holds the claim: release, never touch it', b.action === 'release');
+  const c = otherWorktreeAction({ ...base, path: 'C:/elsewhere/manual', issueLabels: [] });
+  ok('already used by an unknown checkout: release', c.action === 'release');
+  const d = otherWorktreeAction({ ...base, path: 'C:/work/swarm/nefer-claude-1', porcelain: porcelain + '\nworktree C:/work/swarm/nefer-claude-1\nbranch refs/heads/task/482-x\n', issueLabels: ['agent:nefer-claude-11'] });
+  ok('worker id matching is exact (claude-1 is not claude-11)', d.action === 'detach' && d.owner === 'nefer-claude-1');
+  process.exit(bad ? 1 : 0);
+}
+
 // ---------- worktree: one checkout per worker, so two workers on a machine never collide ----------
 const base = resolve(root, cfg.workdir);
 const wt = join(base, ME);
@@ -230,7 +309,18 @@ function prepareWorktree(issue) {
   const existing = git(wt, ['branch', '-r', '--list', `origin/task/${issue.number}-*`]).split('\n').map((s) => s.trim()).filter(Boolean)[0];
   if (existing) {
     const local = existing.replace(/^origin\//, '');
-    git(wt, ['checkout', '-B', local, existing]);
+    try { git(wt, ['checkout', '-B', local, existing]); }
+    catch (e) {
+      // another worktree still holds the branch (a worker stopped mid-task, #676): free it when its worker holds no claim, retry once
+      const other = usedByPath(e.message);
+      if (!other) throw e;
+      const labels = labelsOf(ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels']) || {});
+      const d = otherWorktreeAction({ path: other, porcelain: git(wt, ['worktree', 'list', '--porcelain'], { allowFail: true }), workerIds: roster.workers.map((w) => w.id), issueLabels: labels, me: ME });
+      if (d.action !== 'detach') throw new Error(`${local} is held by the worktree at ${other} (${d.reason}); releasing the claim`);
+      log(`${local} was held by ${d.owner}'s worktree with no claim: freeing it`);
+      freeBranch(git, d.path);
+      git(wt, ['checkout', '-B', local, existing]);
+    }
     return local;
   }
   git(wt, ['checkout', '--detach', 'origin/main']);
@@ -242,7 +332,8 @@ const TOOL_LIST = `- \`node scripts/agent-tools.mjs whoami\`: who you are, your 
 - \`node scripts/agent-tools.mjs sync\`: fetches \`origin/main\` and merges it into your task branch (keeps main's \`*.uid\`/\`*.import\` automatically; on conflicts prints the files, then run \`sync\` a second time after removing markers to complete the merge)
 - \`node scripts/agent-tools.mjs status\`: posts .swarm/status.md as your status comment (Plan checklist, **Now:**, **Log**)
 - \`node scripts/agent-tools.mjs checkpoint\`: commits everything and pushes your branch (.swarm/commit.txt = message, optional)
-- \`node scripts/agent-tools.mjs test\`: runs the headless Godot tests
+- \`node scripts/agent-tools.mjs test --changed\`: runs only the headless Godot tests related to your branch's changes (changed/added tests, and tests naming or referencing a changed script, scene or folder); prints which it chose. Run it before every push to a PR. Do NOT run the whole suite (\`test\` alone) locally: it is too slow, and CI runs it in 4 shards on your PR
+- \`node scripts/agent-tools.mjs test --only test_a.gd,test_b.gd\`: runs just these test files (names or globs); add \`--changed\` to run both sets (if you can only type exact commands: list them in .swarm/test-only.txt and run \`test --changed\`)
 - \`node scripts/agent-tools.mjs capture\`: renders proof shots from game/tools/shots/task-<n>.json, uploads them, prints the image links
 - \`node scripts/agent-tools.mjs blender\`: runs Blender headless with .swarm/blender.json { "file", "script" }
 - \`node scripts/agent-tools.mjs precheck --task <n> --body .swarm/pr.md\`: runs the PR guard's rules on your branch and PR body draft; resets stray generated \`*.import\`/\`*.uid\`/\`.godot\` files from other lanes to origin/main; lists anything else it would fail. Run it before \`gh pr create\` and before every push to an open PR, and fix every line it prints
@@ -279,13 +370,19 @@ ${agentCfg.tools_mode === 'agent-tools' ? TOOLS_ONLY(issue) : TOOLS_OPTIONAL}
 The Contracts thread (#5, signal/field/action names you must use exactly) and the Decisions thread are copied into \`.swarm/contracts.md\` and \`.swarm/decisions.md\`: read them instead of the issues.
 1. ${rules}, then swarm/PROTOCOL.md and swarm/GROWTH.md. ${type === 'council' ? 'This is a council task: read swarm/COUNCIL.md and the brief in design/decisions/.' : `Then kb/INDEX.md${lane ? ` and swarm/lanes/${lane}.md` : ''}.`}
 2. Post your status comment on #${issue.number} (format in PROTOCOL → Status comment) with your Plan, and keep its **Now:** line current.
-3. Push your branch after every finished Plan step. Before you open a PR (\`gh pr create\`) and before each push to an open PR, run \`node scripts/agent-tools.mjs precheck --task ${issue.number} --body <your PR body file>\` and fix what it lists (empty References, changed existing test, missing Learned line, out-of-lane files). The task is not accepted for \`status:review\` while precheck fails.
-4. Finish with ONE of:
+3. Push your branch after every finished Plan step. Tests: run \`node scripts/agent-tools.mjs test --changed\` (plus \`--only <file>\` for any test the task names) before pushing; a new test must first be seen to FAIL without your fix, then pass. Never run the whole suite locally: CI runs it in 4 shards on your PR, and if CI fails on your PR, fixing it is part of this task. Before you open a PR (\`gh pr create\`) and before each push to an open PR, run \`node scripts/agent-tools.mjs precheck --task ${issue.number} --body <your PR body file>\` and fix what it lists (empty References, missing Learned line, out-of-lane files; a changed existing test is only a note: explain it in the PR). The task is not accepted for \`status:review\` while precheck fails.
+4. **Before you open the PR**, check yourself; a miss sends the task back and costs a whole new session:
+   - every Done-when item is met (tick each one in your status comment against what you built);
+   - your new test exercises the task's own example numbers (the values the task names), not only values you picked;
+   - anything the player sees or hears is instanced from a real level, the player, the HUD or an autoload, not only from a proof scene;
+   - every file you changed is in your lane or on the task's Touches line (if not, undo it, or block);
+   - you changed existing tests only if the task names them.
+5. Finish with ONE of:
    - a PR from \`.github/pull_request_template.md\` (Closes #${issue.number}, a real Proof image, a Learned line), then set \`status:review\` on the issue;
    - \`status:blocked\` with a **Blocked:** line, if you need something from another lane or the orchestrator;
    - \`outcome:infeasible\` + \`status:blocked\` with **Infeasible / Evidence / Closest possible** lines, if it can't be done as written. That counts as done. Never fake a pass.
-5. Stay inside this task's scope. Never edit protected files (GROWTH S3), never push to main, never merge, never remove labels other than your own status changes.
-6. Stop when the task is in review, blocked or infeasible. Don't start another task: the runner does that.
+6. Stay inside this task's scope. Never edit protected files (GROWTH S3), never push to main, never merge, never remove labels other than your own status changes.
+7. Stop when the task is in review, blocked or infeasible. Don't start another task: the runner does that.
 
 Session limits: about ${cfg.task_timeout_minutes} minutes for this task. If you run out of time, push what you have and update the status comment so the next attempt can continue.`;
 }
@@ -332,7 +429,89 @@ function runAgent(prompt, issue, attempt) {
   });
 }
 
-function finish(issue, started, result, attempt) {
+// Waits for the task PR's CI and returns the failing test lines, or null when green, absent or not in review.
+async function waitForPrCi(n) {
+  const st = ghJson(['issue', 'view', String(n), '--repo', REPO, '--json', 'labels,state']);
+  if (!st || st.state === 'CLOSED' || !labelsOf(st).includes('status:review')) return null;
+  const pr = (ghJson(['pr', 'list', '--repo', REPO, '--state', 'open', '--json', 'number,headRefName']) || []).find((p) => p.headRefName.startsWith(`task/${n}-`));
+  if (!pr) return null;
+  const until = Date.now() + 35 * MIN;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, MIN));
+    const checks = ghJson(['pr', 'checks', String(pr.number), '--repo', REPO, '--json', 'name,state,link']) || [];
+    const ci = checks.filter((c) => /^(tests|build)/.test(c.name));
+    if (!ci.length || ci.some((c) => !['SUCCESS', 'FAILURE', 'SKIPPED', 'NEUTRAL', 'CANCELLED'].includes(c.state))) continue;
+    const bad = ci.filter((c) => c.state === 'FAILURE');
+    if (!bad.length) return null;
+    const lines = new Set();
+    const excerpts = [];
+    const seen = new Set(); // the test shards are jobs of one run: read each run's failed log once
+    for (const c of bad) {
+      const run = /runs\/(\d+)/.exec(c.link || '')?.[1];
+      if (!run || seen.has(run)) continue;
+      seen.add(run);
+      const out = (() => { try { return execFileSync('gh', ['run', 'view', run, '--repo', REPO, '--log-failed'], { encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { return ''; } })();
+      for (const l of out.split('\n')) if (/\bFAIL\b|SCRIPT ERROR|Parse Error/.test(l) && !/display server/.test(l)) lines.add(l.replace(/^.*?Z /, '').slice(0, 300));
+      const ex = failedLogExcerpt(out);
+      if (ex) excerpts.push(`--- ${c.name} (gh run view ${run} --log-failed, filtered tail) ---\n${ex}`);
+    }
+    // workers can't read CI logs themselves (2026-12-12: they guessed at the cause): paste the failing part, ~8 KB at most
+    const head = [...lines].slice(0, 15).join('\n') || `${bad.map((c) => c.name).join(', ')} failed (see the PR checks)`;
+    let tail = excerpts.join('\n\n');
+    const room = Math.max(2000, 8000 - head.length);
+    if (tail.length > room) tail = `${tail.slice(0, room)}\n[… cut at ~8 KB]`;
+    return tail ? `${head}\n\n${tail}` : head;
+  }
+  return null; // CI too slow: leave it to the reviewer
+}
+
+// The useful end of a `gh run view --log-failed` dump: lines that name an error, failure or assertion plus two lines
+// of context around each, last 60 of them (the plain last 60 lines when nothing matches). Job/step/time prefixes dropped.
+function failedLogExcerpt(out) {
+  const lines = String(out || '').split(/\r?\n/).map((l) => l.replace(/^[^\t]*\t[^\t]*\t/, '').replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z ?/, '').slice(0, 300)).filter((l) => l.trim());
+  if (!lines.length) return '';
+  const hit = /\b(FAIL(ED|URE)?|ERROR|Error|error|assert|Assert|expected|Expected|SCRIPT ERROR|Parse Error)\b|##\[error\]|exit code [1-9]/;
+  const keep = new Set();
+  lines.forEach((l, i) => { if (hit.test(l) && !/display server/.test(l)) for (let k = Math.max(0, i - 2); k <= Math.min(lines.length - 1, i + 2); k++) keep.add(k); });
+  const picked = keep.size ? [...keep].sort((a, b) => a - b).map((i) => lines[i]) : lines;
+  return picked.slice(-60).join('\n');
+}
+
+// A `resume` task sent back by scripts/merge-pr.mjs only because its PR conflicts with main: try `agent-tools sync`
+// without an agent session (2026-12-12: each such send-back cost a full session). Returns true when the branch is
+// merged with main, pushed and back in status:review; false (nothing pushed, merge aborted) means run the agent as usual.
+const SENT_BACK_CONFLICT = /^Sent back: PR #(\d+) needs main merged in \(code conflicts\)/;
+const NOT_A_SENDBACK = (b) => /^<!-- swarm:(metrics|status|heartbeat)/.test(b) || /^Claim race:/.test(b);
+function mechanicalResume(issue, branch) {
+  if (!branch || !labelsOf(issue).includes('resume')) return false;
+  const comments = (ghJson(['api', `repos/${REPO}/issues/${issue.number}/comments`, '--paginate'], { allowFail: true }) || []).map((c) => (c.body || '').trim());
+  const latest = comments.filter((b) => !NOT_A_SENDBACK(b)).pop() || '';
+  const prNum = SENT_BACK_CONFLICT.exec(latest)?.[1];
+  if (!prNum) return false;
+  const pr = ghJson(['pr', 'view', prNum, '--repo', REPO, '--json', 'state,headRefName'], { allowFail: true });
+  if (!pr || pr.state !== 'OPEN' || pr.headRefName !== branch) return false;
+  log(`#${issue.number}: sent back for conflicts with main only: trying agent-tools sync without an agent session`);
+  // the runner's own agent-tools (current main), run in the task checkout: it works on process.cwd()
+  const out = run('node', [join(root, 'scripts', 'agent-tools.mjs'), 'sync'], { cwd: wt, allowFail: true });
+  const merging = git(wt, ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { allowFail: true });
+  if (out === null || merging || /with conflicts/i.test(out)) {
+    git(wt, ['merge', '--abort'], { allowFail: true });
+    log(`#${issue.number}: real conflicts remain: handing it to the agent`);
+    return false;
+  }
+  if (git(wt, ['merge-base', '--is-ancestor', 'origin/main', 'HEAD'], { allowFail: true }) === null) return false;
+  if (git(wt, ['push', 'origin', `HEAD:${branch}`], { allowFail: true }) === null) return false;
+  const L = labelsOf(ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels']) || {});
+  const drop = ['status:claimed', 'resume'].filter((l) => L.includes(l));
+  // review keeps the agent: label (PROTOCOL → labels), so the task stays this worker's while it waits
+  gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--add-label', 'status:review', ...(drop.length ? ['--remove-label', drop.join(',')] : [])], { allowFail: true });
+  gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body', `Synced with main by ${ME}'s runner, no agent session: \`node scripts/agent-tools.mjs sync\` merged \`origin/main\` into \`${branch}\` with no conflicts left (the send-back was for conflicts only). Pushed; PR #${prNum} is back in review.\n${SIGN}`], { allowFail: true });
+  log(`#${issue.number}: synced and pushed without an agent session; back in review`);
+  return true;
+}
+
+const RESCOPE_AFTER = 2; // failed or blocked attempts before a task goes back to the orchestrator (speed-up 2026-12-11)
+function finish(issue, started, result, attempt, priorFails = 0) {
   const minutes = Math.round((Date.now() - started) / MIN);
   const seen = parseModelIds(result.head || '').ids;
   if (seen.length) adoptModel(seen, ''); // the run itself says which model served it
@@ -362,7 +541,14 @@ function finish(issue, started, result, attempt) {
   // only a run that stopped short can have hit a usage limit: a finished run's log may mention "quota" or contain "429" in an id
   const quotaHit = outcome === 'released' && (cfg.quota_patterns[me.kind] || []).some((p) => new RegExp(p, 'i').test(result.tail.slice(-4000)));
   if (quotaHit) { quotaUntil = parseReset(result.tail) || Date.now() + cfg.quota_backoff_minutes * MIN; recheckModel = true; }
-  if (outcome === 'released') {
+  // the second failed or blocked attempt: stop retrying, the orchestrator re-scopes (splits, clarifies or re-tiers) the task
+  const rescope = !quotaHit && (outcome === 'released' || outcome === 'blocked') && priorFails + 1 >= RESCOPE_AFTER;
+  if (rescope) {
+    const drop = [`agent:${ME}`, 'status:claimed', 'status:ready', 'resume'].filter((l) => L.includes(l));
+    gh(['issue', 'edit', String(issue.number), '--repo', REPO, ...(drop.length ? ['--remove-label', drop.join(',')] : []), '--add-label', 'status:blocked,needs:rescope'], { allowFail: true });
+    log(`#${issue.number}: ${priorFails + 1} failed/blocked attempts → status:blocked + needs:rescope`);
+    gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body', `Two attempts failed: sent to the orchestrator to re-scope.${outcome === 'released' ? ` (This attempt: ${result.code === 0 ? 'agent stopped before review' : `agent exit ${result.code}`} after ${minutes} min; the branch, if pushed, has the work so far.)` : ''}\n${SIGN}`], { allowFail: true });
+  } else if (outcome === 'released') {
     const keep = quotaHit && quotaUntil - Date.now() <= cfg.keep_claim_if_reset_within_minutes * MIN;
     if (!keep) {
       gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--remove-label', `agent:${ME},status:claimed`, '--add-label', 'status:ready,resume'], { allowFail: true });
@@ -373,7 +559,8 @@ function finish(issue, started, result, attempt) {
     `<!-- swarm:metrics worker=${ME} model=${MODEL} model_id=${MODEL_ID || 'unknown'} attempt=${attempt} minutes=${minutes} outcome=${outcome} quota_hits=${quotaHit ? 1 : 0} exit=${result.code} -->\n_Runner: attempt ${attempt}, ${minutes} min, ${outcome}._\n${SIGN}`], { allowFail: true });
   log(`#${issue.number} → ${outcome} after ${minutes} min${quotaHit ? ' (usage limit)' : ''}. Log: ${result.logFile}`);
   // let go of the task branch: git allows a branch in only one worktree, and another worker may take this task next
-  if (outcome !== 'paused') git(wt, ['checkout', '-q', '--detach'], { allowFail: true });
+  // an unfinished merge or rebase is aborted first, or it keeps the branch held (#676); pushed work stays on the remote branch
+  if (outcome !== 'paused') freeBranch(git, wt); // a paused task is resumed by this worker from its held branch
   return { outcome, quotaHit };
 }
 
@@ -490,6 +677,7 @@ async function main() {
     let branch;
     try { branch = prepareWorktree(task); } catch (e) {
       log(`worktree failed: ${e.message}`);
+      gh(['issue', 'comment', String(task.number), '--repo', REPO, '--body', `Released by ${ME}'s runner: could not set up the task branch (${String(e.message).slice(0, 300)}).\n${SIGN}`], { allowFail: true });
       gh(['issue', 'edit', String(task.number), '--repo', REPO, '--remove-label', `agent:${ME},status:claimed`, '--add-label', 'status:ready'], { allowFail: true });
       await sleep(cfg.idle_poll_minutes * MIN); continue;
     }
@@ -510,11 +698,28 @@ ${cs.map((c) => c.body).join('\n\n---\n\n')}
 `);
       } catch (e) { log(`could not copy ${title}: ${String(e.message).slice(0, 120)}`); }
     }
-    const attempt = 1 + (ghJson(['api', `repos/${REPO}/issues/${task.number}/comments`, '--paginate']) || []).filter((c) => (c.body || '').includes('<!-- swarm:metrics')).length;
+    const metrics = (ghJson(['api', `repos/${REPO}/issues/${task.number}/comments`, '--paginate']) || []).map((c) => c.body || '').filter((b) => b.includes('<!-- swarm:metrics'));
+    const attempt = 1 + metrics.length;
+    // earlier attempts that failed (released without a usage limit) or ended blocked: the re-scope rule counts these
+    const priorFails = metrics.filter((b) => /outcome=(released|blocked)\b/.test(b) && !/quota_hits=[1-9]/.test(b)).length;
     heartbeat(`task: #${task.number}`);
     const started = Date.now();
-    const result = await runAgent(buildPrompt(task, branch), task, attempt);
-    const { outcome } = finish(task, started, result, attempt);
+    // a send-back for conflicts with main only: merged and pushed by the runner, no agent session (null result)
+    const mech = mechanicalResume(task, branch);
+    let result = mech ? null : await runAgent(buildPrompt(task, branch), task, attempt);
+    // CI gate (2026-12-11: ~30 of 50 send-backs were PRs whose own CI was already red). Before the reviewer spends a
+    // run on it, wait for this PR's checks (no model quota is used while waiting); if a test or the build failed,
+    // give the same worker one fix round with the failing lines, on the same branch.
+    const ciFail = await waitForPrCi(task.number);
+    if (ciFail) {
+      log(`#${task.number}: PR CI failed, fix round`);
+      const fixPrompt = `${buildPrompt(task, branch)}\n\n## Your PR's CI failed: fix it now\nYou already opened the PR for this task and set status:review. CI on it failed:\n\n\`\`\`\n${ciFail}\n\`\`\`\n\nFix the cause on the same branch (don't loosen a test to make it pass unless the test itself is wrong; say so in the PR), run the failing tests with \`node scripts/agent-tools.mjs test --only <file>\`, push, and keep status:review. If it isn't yours to fix (main is red, a flaky test), say so in a status comment and stop.`;
+      result = await runAgent(fixPrompt, task, `${attempt}-ci`);
+    }
+    let outcome = 'review';
+    // mechanical sync with green CI: nothing ran, so no metrics comment; just let go of the branch
+    if (mech && !result) freeBranch(git, wt);
+    else ({ outcome } = finish(task, started, result, attempt, priorFails));
     if (outcome === 'paused') held = { ...task, resumedFromHold: true, labels: [...(task.labels || []), { name: `agent:${ME}` }] };
     heartbeat();
     if (ONCE) break;
@@ -524,4 +729,5 @@ ${cs.map((c) => c.body).join('\n\n---\n\n')}
   if (hbTimer) clearInterval(hbTimer);
   log('session over');
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+if (flag('check-worktree')) worktreeCheck();
+else main().catch((e) => { console.error(e); process.exit(1); });
