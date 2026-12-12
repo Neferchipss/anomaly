@@ -89,6 +89,16 @@ func _ready() -> void:
 	# The CSG nodes compute their meshes in a deferred call queued when they entered the tree; this call is queued
 	# after those, so the meshes exist when it runs.
 	_bake_csg.call_deferred()
+	_connect_wake()
+
+
+## Wires the catwalk wake to the ambience drop.
+func _connect_wake() -> void:
+	# The audio lane does not reach into the level (#606).
+	var catwalk := get_node_or_null(^"C5BCatwalk") as L5C5BSpineCatwalk
+	var ambience := get_node_or_null(^"TraversalAmbience") as TraversalAmbience
+	if catwalk != null and ambience != null:
+		catwalk.wreck_woke.connect(ambience.play_wake_drop)
 
 
 func _process(delta: float) -> void:
