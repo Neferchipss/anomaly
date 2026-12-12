@@ -510,7 +510,9 @@ func _wall_between(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3)
 		if hit.is_empty():
 			return false
 		var collider: Object = hit.get("collider")
-		if collider is StaticBody3D or collider is CSGShape3D or collider is GridMap:
+		# enemy weakpoint plates are StaticBody3D too, but an enemy never shields another
+		if not collider is EnemyWeakpointHurtbox \
+				and (collider is StaticBody3D or collider is CSGShape3D or collider is GridMap):
 			return true
 		exclude.append(hit.get("rid"))
 	return false

@@ -60,6 +60,26 @@ func test_another_enemy_in_between_does_not_block_the_blast() -> void:
 	_cleanup(root)
 
 
+## An enemy's armour plate (Claw mask, Brute drum and tank, Herald crown) is a StaticBody3D, but never a wall.
+func test_an_enemy_weakpoint_in_between_does_not_block_the_blast() -> void:
+	var root := _make_arena()
+	var pouncer := _spawn_pouncer(root, Vector3.ZERO)
+	var enemy := _spawn_dummy(root, Vector3(2.4, 0.0, 0.0))
+	var plate := EnemyWeakpoint.create_static_body() as Node3D
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.3, 4.0, 6.0)
+	shape.shape = box
+	plate.add_child(shape)
+	plate.position = Vector3(1.2, 1.5, 0.0)
+	root.add_child(plate)
+	await _physics_frames(3)
+	pouncer.call(&"_explode")
+	if not is_equal_approx(enemy.damage_taken, Tune.data.pouncer_explosion_damage):
+		fail("an enemy behind an enemy weakpoint took %s, want %s" % [enemy.damage_taken, Tune.data.pouncer_explosion_damage])
+	_cleanup(root)
+
+
 func _make_arena() -> Node3D:
 	_reset_tokens()
 	var root := Node3D.new()
