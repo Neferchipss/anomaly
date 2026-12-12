@@ -52,6 +52,12 @@ const TOY_SPOTS: Dictionary = {
 	"Ledger/Toys/YardSign": Vector3(3.4, 3.5, 23.2),
 	"L3Ledger/Toys/ShantySign": Vector3(9.4, -9.27, -143.0),
 }
+## The Level 3 Remnants carried here take the ids of the two Level 2 ones lost with the dropped connectors,
+## so they match the catalog and count for this level (#1517 settles the final totals).
+const REMNANT_IDS: Dictionary = {
+	"L3Ledger/Remnants/R2_RationTag": &"l2_tin_cup",
+	"L3Ledger/Remnants/R4_WorkCard": &"l2_spectacles",
+}
 ## Street dressing around the Plaza keeps this name prefix; the yard, road and breach clusters go.
 const PLAZA_DRESSING_PREFIX := "A2"
 
@@ -122,6 +128,10 @@ func _place_layers() -> void:
 		if item != null:
 			item.position += bazaar_shift if path in BAZAAR_ITEMS else plaza_shift
 			item.set(&"level_id", level_id)
+	for path: String in REMNANT_IDS:
+		var remnant: Node = get_node_or_null(NodePath(path))
+		if remnant != null:
+			remnant.set(&"remnant_id", REMNANT_IDS[path])
 
 	for path: String in TOY_SPOTS:
 		var toy: Node3D = get_node_or_null(NodePath(path)) as Node3D
