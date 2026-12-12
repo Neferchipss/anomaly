@@ -1,0 +1,17 @@
+{
+  "scene": "res://levels/level1/l1_a2_windmill_basin.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "shots": [
+    {
+      "name": "task-752-wave1",
+      "position": [0.0, 26.0, 18.0],
+      "look_at": [0.0, 0.0, 0.0],
+      "fov": 62,
+      "input_hold": { "move_forward": 1.2 },
+      "settle_frames": 110
+    }
+  ]
+}
