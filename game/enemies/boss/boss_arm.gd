@@ -27,13 +27,17 @@ enum State { RETRACTED, IDLE, TELL, STRIKE, RECOIL, DEAD }
 const ARM_LENGTH_M := 14.0
 const RIG_HEIGHT_M := 4.0
 const HIDDEN_OFFSET_M := 13.0
+const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+const AMBER := Color("#ffb21f")
+const DIE_ANIM_S := 3.75
+const GLOW_IDLE := 0.65
+const GLOW_EXPOSED := 3.0
 const KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
 
 @onready var rig: Node3D = $Rig
 @onready var joint_damageable: BossArmJoint = $Rig/Joint/JointDamageable
 @onready var joint_hurtbox: Hurtbox = $Rig/Joint/JointHurtbox
-@onready var joint_mesh: MeshInstance3D = $Rig/Joint/JointMesh
-@onready var fist_mesh: MeshInstance3D = $Rig/Fist/FistMesh
+@onready var model: Node3D = $Rig/Model
 @onready var parry_tell: ParryTell = $Rig/Fist/ParryTell
 @onready var jab_attack: ParryableAttack = $JabAttack
 @onready var circle: MeshInstance3D = $SlamCircle
@@ -60,7 +64,16 @@ var _hit_this_attack: bool = false
 var _tear_t: float = 0.0
 var _weakpoint_enabled: bool = true
 var _joint_layer: int = 0
-var _joint_mat: StandardMaterial3D
+var _joint_mat: ShaderMaterial
+## The model's parts (`piston_arm.glb`, #851). The meshes themselves are shared by all four arms.
+var joint_mesh: MeshInstance3D
+var fist_mesh: MeshInstance3D
+var torn_mesh: MeshInstance3D
+## Where `torn_mesh` goes back when the arm tears: it stays out of the tree until then, so an intact arm
+## doesn't carry the torn cables' triangles (`test_perf_budget` counts every mesh, drawn or not).
+var _torn_parent: Node
+var _anim: AnimationPlayer
+static var _body_mat: ShaderMaterial
 
 
 func _ready() -> void:
@@ -71,11 +84,76 @@ func _ready() -> void:
 	jab_attack.attacker = self
 	jab_attack.parried.connect(_on_jab_parried)
 	jab_attack.landed.connect(func(_who: Node) -> void: _hit_this_attack = true)
+	_setup_model()
 	parry_tell.target_meshes = [fist_mesh]
 	circle.top_level = true
 	circle.visible = false
-	_joint_mat = joint_mesh.get_active_material(0) as StandardMaterial3D
 	_pose_retracted()
+
+
+## Finds the glb's parts and gives them the comic look. The body material is one resource for all
+## arms; only the knuckle gets its own (its glow changes per arm).
+func _setup_model() -> void:
+	joint_mesh = model.find_child("knuckle_joint", true, false) as MeshInstance3D
+	fist_mesh = model.find_child("fist", true, false) as MeshInstance3D
+	torn_mesh = model.find_child("torn_cables", true, false) as MeshInstance3D
+	_anim = model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	if _body_mat == null:
+		_body_mat = _comic_material(joint_mesh.mesh.surface_get_material(0) as BaseMaterial3D, false)
+	_joint_mat = _comic_material(joint_mesh.mesh.surface_get_material(0) as BaseMaterial3D, true)
+	for mi: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := mi as MeshInstance3D
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mesh.set_surface_override_material(0, _body_mat)
+	joint_mesh.set_surface_override_material(0, _joint_mat)
+	torn_mesh.visible = false
+	_torn_parent = torn_mesh.get_parent()
+	_torn_parent.remove_child(torn_mesh)
+	_anim.play(&"idle")
+
+
+func _comic_material(source: BaseMaterial3D, glow: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = COMIC_SHADER
+	mat.set_shader_parameter(&"albedo_color", Color.WHITE)
+	mat.set_shader_parameter(&"albedo_texture", source.albedo_texture)
+	mat.set_shader_parameter(&"band_mid_brightness", 0.70)
+	mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
+	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+	mat.set_shader_parameter(&"specular_strength", 0.06)
+	mat.set_shader_parameter(&"specular_exponent", 18.0)
+	if glow:
+		mat.set_shader_parameter(&"albedo_color", Color(0.78, 0.74, 0.7))
+		mat.set_shader_parameter(&"emissive_enabled", true)
+		mat.set_shader_parameter(&"emissive_color", AMBER)
+		mat.set_shader_parameter(&"emissive_energy", GLOW_IDLE)
+		mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+	return mat
+
+
+func _set_glow(energy: float) -> void:
+	if _joint_mat != null:
+		_joint_mat.set_shader_parameter(&"emissive_energy", energy)
+
+
+## The torn-out look: intact fist hidden, torn cables shown, knuckle dark, `die` pose.
+func _show_torn(k: float) -> void:
+	if fist_mesh.visible:
+		fist_mesh.visible = false
+		if torn_mesh.get_parent() == null:
+			_torn_parent.add_child(torn_mesh)
+		torn_mesh.visible = true
+		_anim.play(&"die")
+		_anim.pause()
+		_joint_mat.set_shader_parameter(&"emissive_enabled", false)
+		_joint_mat.set_shader_parameter(&"albedo_color", Color(0.25, 0.2, 0.2))
+	_anim.seek(DIE_ANIM_S * k, true)
+
+
+func _notification(what: int) -> void:
+	# the torn cables are out of the tree until the arm tears, so free them with the arm
+	if what == NOTIFICATION_PREDELETE and torn_mesh != null and torn_mesh.get_parent() == null:
+		torn_mesh.free()
 
 
 func set_target(node: Node3D) -> void:
@@ -315,8 +393,7 @@ func _tick_exposure(delta: float) -> void:
 
 func _set_exposed(on: bool) -> void:
 	joint_damageable.exposed = on
-	if _joint_mat != null:
-		_joint_mat.emission_energy_multiplier = 3.0 if on else 0.65
+	_set_glow(GLOW_EXPOSED if on else GLOW_IDLE)
 	joint_exposed.emit(on)
 
 
@@ -370,8 +447,7 @@ func _tick_tear(delta: float) -> void:
 	var fall: float = k * k # accelerating fall, then still
 	rig.position = Vector3(0.0, lerpf(RIG_HEIGHT_M, 1.0, fall), lerpf(0.0, 3.0, fall))
 	rig.rotation = Vector3(deg_to_rad(lerpf(0.0, -20.0, fall)), 0.0, deg_to_rad(lerpf(0.0, 12.0, fall)))
-	if _joint_mat != null:
-		_joint_mat.emission_energy_multiplier = lerpf(0.65, 0.0, k)
+	_show_torn(k)
 
 
 # --- greybox poses (rig is the arm's pivot at the wall socket) ----------------------------------
