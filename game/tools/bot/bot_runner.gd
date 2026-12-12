@@ -280,6 +280,10 @@ func _physics_process(delta: float) -> void:
 	if not _running:
 		return
 
+	# A hit-stop ends by writing 1.0 (`Hurtbox`), which would leave the rest of the run unscaled.
+	if _applied_time_scale and is_equal_approx(Engine.time_scale, 1.0):
+		Engine.time_scale = time_scale
+
 	if _settle_left > 0:
 		_settle_left -= 1
 		return

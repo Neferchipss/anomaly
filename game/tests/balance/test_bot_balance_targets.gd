@@ -116,6 +116,26 @@ func test_bot_rotates_modes_every_three_seconds_unless_under_attack() -> void:
 	bot.free()
 
 
+## A hit-stop ends at exactly 1.0; the run has to get its own speed back or it never reaches its cap.
+func test_bot_run_keeps_its_time_scale_after_a_hit_stop() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var bot: Node = BotRunnerScene.instantiate()
+	bot.call("configure", {"max_duration_s": 30.0, "time_scale": 4.0, "rng_seed": 1540})
+	tree.root.add_child(bot)
+	bot.call("start_run")
+	await tree.physics_frame
+	Engine.time_scale = 1.0 # what `Hurtbox` writes when the last hit-stop ends
+	for i: int in 2:
+		await tree.physics_frame
+	if not is_equal_approx(Engine.time_scale, 4.0):
+		fail("the bot run should be back at time scale 4, got %.2f" % Engine.time_scale)
+	bot.call("stop_run", false)
+	tree.root.remove_child(bot)
+	bot.free()
+	if not is_equal_approx(Engine.time_scale, 1.0):
+		fail("stopping the run must restore time scale 1, got %.2f" % Engine.time_scale)
+
+
 func test_short_bot_run_on_two_arenas_fills_the_table() -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var runs: Array = []
