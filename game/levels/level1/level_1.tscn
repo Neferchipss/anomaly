@@ -13,7 +13,6 @@
 [ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
 [ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
-[ext_resource type="PackedScene" path="res://audio/combat_audio.tscn" id="14_combat_audio"]
 [ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="15_claw_audio"]
 [ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="16_pouncer_audio"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
@@ -56,8 +55,6 @@ shape = SubResource("exit_shape")
 
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 play_ambience_layer = false
-
-[node name="CombatAudio" parent="." instance=ExtResource("14_combat_audio")]
 
 [node name="JackalClawAudio" parent="." instance=ExtResource("15_claw_audio")]
 

@@ -1,0 +1,7 @@
+{
+  "scene": "res://tools/bot/bot_sweep_proof.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-1252-bot-sweep" }
+  ]
+}
