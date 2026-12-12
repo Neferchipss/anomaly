@@ -16,6 +16,10 @@ run/main_scene="res://ui/menu/main_menu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
+[audio]
+
+driver/output_latency.web=50
+
 [autoload]
 
 Events="*res://autoload/events.gd"

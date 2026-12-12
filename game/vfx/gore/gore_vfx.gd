@@ -67,6 +67,10 @@ var _droplet_seed: PackedFloat32Array = PackedFloat32Array()
 # --- Pooled Decal nodes for kill blood stains ---
 var _decal_root: Node3D
 var _decals: Array[Decal] = []
+## The web build (Compatibility renderer) does not draw Decal nodes, so each pooled Decal carries a flat alpha
+## quad that stands in for it there. Desktop never builds the quads.
+var use_quad_fallback: bool = OS.has_feature("web")
+var _decal_quads: Array[MeshInstance3D] = []
 var _decal_active: PackedByteArray = PackedByteArray()
 var _decal_age: PackedFloat32Array = PackedFloat32Array()
 var _decal_life: PackedFloat32Array = PackedFloat32Array()
@@ -184,6 +188,7 @@ func clear_all() -> void:
 		_decal_age[i] = 0.0
 		_decals[i].visible = false
 		_decals[i].modulate = Color(1.0, 1.0, 1.0, 1.0)
+		_sync_decal_quad(i)
 	_decal_active_count = 0
 
 	for i: int in range(_gib_cap):
@@ -367,6 +372,7 @@ func _ensure_decal_pool_capacity(needed: int) -> void:
 		decal.visible = false
 		_decal_root.add_child(decal)
 		_decals.append(decal)
+		_decal_quads.append(_make_decal_quad(decal) if use_quad_fallback else null)
 		_decal_active[i] = 0
 		_decal_age[i] = 0.0
 		_decal_life[i] = 0.0
@@ -786,6 +792,7 @@ func _place_decal(
 	decal.size = Vector3(size_m, 0.78, size_m * aspect)
 	decal.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	decal.visible = true
+	_sync_decal_quad(slot)
 
 	var life_s: float = Tune.data.gore_decal_life_s if Tune.data != null else 18.0
 	var fade_s: float = Tune.data.gore_decal_fade_s if Tune.data != null else 1.5
@@ -850,6 +857,39 @@ func _step_decals(delta: float) -> void:
 		else:
 			var t: float = clampf((age - life) / fade_s, 0.0, 1.0)
 			_decals[i].modulate.a = 1.0 - t
+		_sync_decal_quad(i)
+
+
+## A unit quad lying in the decal's XZ plane, lifted a little off the surface: the web stand-in for a Decal.
+func _make_decal_quad(decal: Decal) -> MeshInstance3D:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.orientation = PlaneMesh.FACE_Y
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_texture = decal.texture_albedo
+	var mi := MeshInstance3D.new()
+	mi.name = "WebQuad"
+	mi.mesh = quad
+	mi.material_override = mat
+	mi.position = Vector3(0.0, 0.03, 0.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	decal.add_child(mi)
+	return mi
+
+
+## Copies the decal's texture, footprint and fade onto its web quad (no-op on desktop).
+func _sync_decal_quad(i: int) -> void:
+	if i >= _decal_quads.size() or _decal_quads[i] == null:
+		return
+	var decal: Decal = _decals[i]
+	var mi: MeshInstance3D = _decal_quads[i]
+	var mat: StandardMaterial3D = mi.material_override as StandardMaterial3D
+	mat.albedo_texture = decal.texture_albedo
+	mat.albedo_color = Color(1.0, 1.0, 1.0, decal.modulate.a)
+	mi.scale = Vector3(decal.size.x, 1.0, decal.size.z)
 
 
 # ---------------------------------------------------------------------------
