@@ -83,7 +83,7 @@ func test_kite_lifts_off_and_frees_itself() -> void:
 		body.free()
 	if not kite.triggered:
 		fail("the player entering the trigger does not start the lift-off")
-	kite.step(0.5)
+	kite.step(kite.liftoff_climb_delay_s + 0.5)
 	if kite.position.y <= perch.y:
 		fail("the Kite does not rise")
 	for i: int in 80:
