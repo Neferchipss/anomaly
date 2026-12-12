@@ -147,7 +147,8 @@ func _physics_process(delta: float) -> void:
 			and Input.is_action_just_pressed(&"fire"):
 		_cancel_reload()
 	var fresh_press: bool = _fire_pressed_this_tick or Input.is_action_just_pressed(&"fire")
-	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic else fresh_press
+	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
+			else Input.is_action_just_pressed(&"fire")
 	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
 	# the Rage shot needs a fresh press; a trigger held from before waits (normal rounds still fire)
 	var rage_now: bool = _rage_shot_ready and fresh_press
@@ -437,13 +438,13 @@ func _shoot(allow_rage: bool = true) -> void:
 	var is_rage_shot: bool = _rage_shot_ready and allow_rage
 	if is_rage_shot:
 		_rage_shot_ready = false
-		Events.rage_shot_fired.emit(modes.find(_mode))
 		Events.rage_shot_spent.emit()
 		_rage_scale = 1.0
 		if _bonus_loaded:
 			_rage_scale = Tune.data.skill_second_round_damage / Tune.data.rage_shot_damage
 			_bonus_loaded = false
 		_shoot_rage()
+		Events.rage_shot_fired.emit(modes.find(_mode))  # after weapon_fired so the boom replays that shot
 		return
 	_ammo[_mode.id].in_mag -= 1
 	var aim: Node3D = get_parent() as Node3D

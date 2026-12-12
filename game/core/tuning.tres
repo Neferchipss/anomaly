@@ -340,7 +340,6 @@ skill_second_round_damage = 100.0
 skill_embers_kills = 3
 skill_embers_restart = 30.0
 rage_shot_stagger_s = 1.0
-rage_shot_recoil_mult = 2.0
 rage_pistol_pierce_count = 3
 rage_rifle_burst_rounds = 10
 rage_rifle_burst_duration_s = 0.3

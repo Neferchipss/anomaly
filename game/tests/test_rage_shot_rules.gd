@@ -76,11 +76,6 @@ func test_weapon_audio_plays_boom_on_rage_shot_only() -> void:
 	audio.free()
 
 
-func test_recoil_multiplier_is_tuned_to_two() -> void:
-	if not is_equal_approx(float(Tune.data.get(&"rage_shot_recoil_mult")), 2.0):
-		fail("rage_shot_recoil_mult should be 2.0")
-
-
 func _setup() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	_world = Node3D.new()
