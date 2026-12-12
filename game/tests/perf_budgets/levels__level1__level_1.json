@@ -1,1 +1,1 @@
-{"table": "KNOWN_OVER", "scene": "res://levels/level1/level_1.tscn", "counters": {"draw_items": 3770, "tris": 409520, "csg_nodes": 306, "omni_spot": 83}, "note": "#1042: the horizon wreck pushed the assembled level over 400000 tris; #1085: shutters and chutes add draw items"}
+{"table": "KNOWN_OVER", "scene": "res://levels/level1/level_1.tscn", "counters": {"csg_nodes": 157}}
