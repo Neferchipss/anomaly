@@ -8,6 +8,7 @@ extends Marker3D
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const PropSfxSynthScript := preload("res://levels/props/arena_prop_sfx_synth.gd")
+const PropWeld := preload("res://levels/props/prop_weld.gd")
 
 const TIME_EPSILON: float = 0.0005
 const FLAP_REST_DEG: float = 12.0
@@ -46,6 +47,10 @@ var _flap_angle_deg: float = FLAP_REST_DEG
 
 func _ready() -> void:
 	_setup_clang_audio()
+	PropWeld.weld(get_node_or_null("Model/chute_hood") as MeshInstance3D, 0.24)
+	var trim := get_node_or_null("FlapPivot/FlapTrim") as MeshInstance3D
+	if trim != null:
+		PropWeld.weld(get_node_or_null("FlapPivot/FlapPlate") as MeshInstance3D, 0.26, [trim])
 	if _flap_pivot != null:
 		_flap_pivot.rotation_degrees.x = FLAP_REST_DEG
 	set_physics_process(false)
