@@ -14,6 +14,14 @@ permissions:
   contents: read
   actions: write   # to trigger the dashboard refresh
 
+# One build per PR (or branch) at a time (2026-12-12: GitHub runs ~4 of these 5-job builds at once and the queue
+# reached 62, mostly superseded runs: a PR pushed twice built twice, and every merge queued its own full main build).
+# PRs: a new push cancels the PR's older run. main and orch/train: never cancel a running build, but keep at most one
+# waiting (GitHub drops the older pending run), so a burst of merges builds main once more, not once per merge.
+concurrency:
+  group: game-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   GODOT_VERSION: '4.6.2'   # match the editor everyone uses
   GODOT_CHANNEL: stable
