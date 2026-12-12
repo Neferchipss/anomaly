@@ -5,8 +5,9 @@ extends RefCounted
 
 const SEPARATOR := "    "
 ## Godot's built-in `ui_accept` / `ui_cancel` have no pad button, yet these screens answer pad A / B
-## themselves (see `ending_screen.gd`, `upgrades_screen.gd`). Used only when the map has none.
-const PAD_FALLBACK: Dictionary[StringName, String] = {&"ui_accept": "A", &"ui_cancel": "B"}
+## themselves (see `ending_screen.gd`, `upgrades_screen.gd`). Used only when the map has none; the
+## label follows the connected pad (A / B on Xbox, ✕ / ○ on PlayStation).
+const PAD_FALLBACK: Dictionary[StringName, JoyButton] = {&"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B}
 
 
 ## `pairs` is `[[action, verb], ...]`; an action may be an Array of actions that share one
@@ -31,7 +32,7 @@ static func glyphs(actions: Variant, gamepad: bool) -> String:
 
 static func _label(action: StringName, gamepad: bool) -> String:
 	if gamepad and PAD_FALLBACK.has(action) and not _has_pad_event(action):
-		return PAD_FALLBACK[action]
+		return InputGlyphs.pad_button_label(PAD_FALLBACK[action])
 	return InputGlyphs.get_action_label(action, gamepad)
 
 
