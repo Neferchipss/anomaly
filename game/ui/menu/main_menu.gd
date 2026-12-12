@@ -11,6 +11,7 @@ const SettingsScript := preload("res://ui/options/settings.gd")
 const LedgerPageScene := preload("res://ui/ledger/ledger_page.tscn")
 const CreditsScreenScene := preload("res://ui/menu/credits_screen.tscn")
 const TuningScript := preload("res://core/tuning.gd")
+const ShaderWarmupScript := preload("res://core/shader_warmup.gd")
 
 enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS, CREDITS }
 
@@ -404,7 +405,7 @@ func launch_scene(scene_path: String) -> Error:
 	if not allow_scene_change:
 		var packed: Resource = ResourceLoader.load(scene_path)
 		return OK if packed is PackedScene else ERR_CANT_OPEN
-	return get_tree().change_scene_to_file(scene_path)
+	return ShaderWarmupScript.go_to_level(get_tree(), scene_path)
 
 
 func _fit_to_viewport() -> void:
