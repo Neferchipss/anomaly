@@ -1,10 +1,12 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=50 format=3]
 
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Script" path="res://levels/level1/l1_onboarding.gd" id="gd"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://weapons/dev/target_dummy.tscn" id="dummy"]
+
+[ext_resource type="PackedScene" path="res://systems/breakable/breakable.tscn" id="breakable"]
 
 [sub_resource type="ShaderMaterial" id="mat_sand"]
 shader = ExtResource("comic")
@@ -56,6 +58,135 @@ fog_density = 0.28
 fog_depth_begin = 40.0
 fog_depth_end = 180.0
 
+[sub_resource type="BoxMesh" id="m_Floor"]
+material = SubResource("mat_sand")
+size = Vector3(12, 1, 116)
+
+[sub_resource type="BoxShape3D" id="s_Floor"]
+size = Vector3(12, 1, 116)
+
+[sub_resource type="BoxMesh" id="m_RampDown"]
+material = SubResource("mat_sand")
+size = Vector3(12, 1, 30.15)
+
+[sub_resource type="BoxShape3D" id="s_RampDown"]
+size = Vector3(12, 1, 30.15)
+
+[sub_resource type="BoxMesh" id="m_ExitFloor"]
+material = SubResource("mat_sand")
+size = Vector3(12, 1, 14)
+
+[sub_resource type="BoxShape3D" id="s_ExitFloor"]
+size = Vector3(12, 1, 14)
+
+[sub_resource type="BoxMesh" id="m_WallW"]
+material = SubResource("mat_rock")
+size = Vector3(0.6, 4, 112)
+
+[sub_resource type="BoxShape3D" id="s_WallW"]
+size = Vector3(0.6, 4, 112)
+
+[sub_resource type="BoxMesh" id="m_WallWRamp"]
+material = SubResource("mat_rock")
+size = Vector3(0.6, 8, 30.15)
+
+[sub_resource type="BoxShape3D" id="s_WallWRamp"]
+size = Vector3(0.6, 8, 30.15)
+
+[sub_resource type="BoxMesh" id="m_WallWExit"]
+material = SubResource("mat_rock")
+size = Vector3(0.6, 4, 12)
+
+[sub_resource type="BoxShape3D" id="s_WallWExit"]
+size = Vector3(0.6, 4, 12)
+
+[sub_resource type="BoxMesh" id="m_WallE"]
+material = SubResource("mat_rock")
+size = Vector3(0.6, 4, 112)
+
+[sub_resource type="BoxShape3D" id="s_WallE"]
+size = Vector3(0.6, 4, 112)
+
+[sub_resource type="BoxMesh" id="m_WallERamp"]
+material = SubResource("mat_rock")
+size = Vector3(0.6, 8, 30.15)
+
+[sub_resource type="BoxShape3D" id="s_WallERamp"]
+size = Vector3(0.6, 8, 30.15)
+
+[sub_resource type="BoxMesh" id="m_WallEExit"]
+material = SubResource("mat_rock")
+size = Vector3(0.6, 4, 12)
+
+[sub_resource type="BoxShape3D" id="s_WallEExit"]
+size = Vector3(0.6, 4, 12)
+
+[sub_resource type="BoxMesh" id="m_WallBack"]
+material = SubResource("mat_rock")
+size = Vector3(13.2, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="s_WallBack"]
+size = Vector3(13.2, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="m_JumpWall"]
+material = SubResource("mat_tan")
+size = Vector3(12, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="s_JumpWall"]
+size = Vector3(12, 1.1, 0.6)
+
+[sub_resource type="BoxMesh" id="m_DoorJambW"]
+material = SubResource("mat_rock")
+size = Vector3(4.6, 6, 1)
+
+[sub_resource type="BoxShape3D" id="s_DoorJambW"]
+size = Vector3(4.6, 6, 1)
+
+[sub_resource type="BoxMesh" id="m_DoorJambE"]
+material = SubResource("mat_rock")
+size = Vector3(4.6, 6, 1)
+
+[sub_resource type="BoxShape3D" id="s_DoorJambE"]
+size = Vector3(4.6, 6, 1)
+
+[sub_resource type="BoxMesh" id="m_DoorLintel"]
+material = SubResource("mat_rock")
+size = Vector3(3.6, 1.8, 1)
+
+[sub_resource type="BoxShape3D" id="s_DoorLintel"]
+size = Vector3(3.6, 1.8, 1)
+
+[sub_resource type="BoxMesh" id="m_ExitBack"]
+material = SubResource("mat_rock")
+size = Vector3(12, 6, 0.6)
+
+[sub_resource type="BoxShape3D" id="s_ExitBack"]
+size = Vector3(12, 6, 0.6)
+
+[sub_resource type="BoxMesh" id="m_Stripe0"]
+material = SubResource("mat_chalk")
+size = Vector3(3, 0.02, 0.5)
+
+[sub_resource type="BoxMesh" id="m_Stripe1"]
+material = SubResource("mat_chalk")
+size = Vector3(3, 0.02, 0.5)
+
+[sub_resource type="BoxMesh" id="m_Stripe2"]
+material = SubResource("mat_chalk")
+size = Vector3(3, 0.02, 0.5)
+
+[sub_resource type="BoxMesh" id="m_Stripe3"]
+material = SubResource("mat_chalk")
+size = Vector3(3, 0.02, 0.5)
+
+[sub_resource type="BoxMesh" id="m_Stripe4"]
+material = SubResource("mat_chalk")
+size = Vector3(3, 0.02, 0.5)
+
+[sub_resource type="BoxMesh" id="m_Stripe5"]
+material = SubResource("mat_chalk")
+size = Vector3(3, 0.02, 0.5)
+
 [node name="L1Onboarding" type="Node3D"]
 script = ExtResource("gd")
 
@@ -86,125 +217,164 @@ omni_range = 14.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
-[node name="Floor" type="CSGBox3D" parent="Geometry"]
+[node name="Floor" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 0, -0.5000, -52.0000)
-size = Vector3(12, 1, 116)
-use_collision = true
-material = SubResource("mat_sand")
 
-[node name="RampDown" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Floor"]
+mesh = SubResource("m_Floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/Floor"]
+shape = SubResource("s_Floor")
+
+[node name="RampDown" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 0.995037, 0.099504, 0, -0.099504, 0.995037, 0, -1.9975, -124.9502)
-size = Vector3(12, 1, 30.15)
-use_collision = true
-material = SubResource("mat_sand")
 
-[node name="ExitFloor" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/RampDown"]
+mesh = SubResource("m_RampDown")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/RampDown"]
+shape = SubResource("s_RampDown")
+
+[node name="ExitFloor" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 0, -3.5000, -146.5000)
-size = Vector3(12, 1, 14)
-use_collision = true
-material = SubResource("mat_sand")
 
-[node name="WallW" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ExitFloor"]
+mesh = SubResource("m_ExitFloor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/ExitFloor"]
+shape = SubResource("s_ExitFloor")
+
+[node name="WallW" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, -6.3, 2.0000, -50.0000)
-size = Vector3(0.6, 4, 112)
-use_collision = true
-material = SubResource("mat_rock")
 
-[node name="WallWRamp" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallW"]
+mesh = SubResource("m_WallW")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/WallW"]
+shape = SubResource("s_WallW")
+
+[node name="WallWRamp" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 0.995037, 0.099504, 0, -0.099504, 0.995037, -6.3, -1.0000, -125.0000)
-size = Vector3(0.6, 8, 30.15)
-use_collision = true
-material = SubResource("mat_rock")
 
-[node name="WallWExit" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallWRamp"]
+mesh = SubResource("m_WallWRamp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/WallWRamp"]
+shape = SubResource("s_WallWRamp")
+
+[node name="WallWExit" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, -6.3, -1.5000, -148.0000)
-size = Vector3(0.6, 4, 12)
-use_collision = true
-material = SubResource("mat_rock")
 
-[node name="WallE" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallWExit"]
+mesh = SubResource("m_WallWExit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/WallWExit"]
+shape = SubResource("s_WallWExit")
+
+[node name="WallE" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 6.3, 2.0000, -50.0000)
-size = Vector3(0.6, 4, 112)
-use_collision = true
-material = SubResource("mat_rock")
 
-[node name="WallERamp" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallE"]
+mesh = SubResource("m_WallE")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/WallE"]
+shape = SubResource("s_WallE")
+
+[node name="WallERamp" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 0.995037, 0.099504, 0, -0.099504, 0.995037, 6.3, -1.0000, -125.0000)
-size = Vector3(0.6, 8, 30.15)
-use_collision = true
-material = SubResource("mat_rock")
 
-[node name="WallEExit" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallERamp"]
+mesh = SubResource("m_WallERamp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/WallERamp"]
+shape = SubResource("s_WallERamp")
+
+[node name="WallEExit" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 6.3, -1.5000, -148.0000)
-size = Vector3(0.6, 4, 12)
-use_collision = true
-material = SubResource("mat_rock")
 
-[node name="WallBack" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEExit"]
+mesh = SubResource("m_WallEExit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/WallEExit"]
+shape = SubResource("s_WallEExit")
+
+[node name="WallBack" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 0, 2.0000, 3.3000)
-size = Vector3(13.2, 4, 0.6)
-use_collision = true
-material = SubResource("mat_rock")
 
-[node name="JumpWall" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallBack"]
+mesh = SubResource("m_WallBack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/WallBack"]
+shape = SubResource("s_WallBack")
+
+[node name="JumpWall" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 0, 0.5500, -36.0000)
-size = Vector3(12, 1.1, 0.6)
-use_collision = true
-material = SubResource("mat_tan")
 
-[node name="DoorJambW" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, -3.7, -1.0000, -142.5000)
-size = Vector3(4.6, 6, 1)
-use_collision = true
-material = SubResource("mat_rock")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/JumpWall"]
+mesh = SubResource("m_JumpWall")
 
-[node name="DoorJambE" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 3.7, -1.0000, -142.5000)
-size = Vector3(4.6, 6, 1)
-use_collision = true
-material = SubResource("mat_rock")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/JumpWall"]
+shape = SubResource("s_JumpWall")
 
-[node name="DoorLintel" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 0, 0.2000, -142.5000)
-size = Vector3(2.8, 3.0, 1)
-use_collision = true
-material = SubResource("mat_rock")
+[node name="DoorJambW" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, -4.1, -1.0000, -145.0000)
 
-[node name="ExitBack" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DoorJambW"]
+mesh = SubResource("m_DoorJambW")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/DoorJambW"]
+shape = SubResource("s_DoorJambW")
+
+[node name="DoorJambE" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 4.1, -1.0000, -145.0000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DoorJambE"]
+mesh = SubResource("m_DoorJambE")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/DoorJambE"]
+shape = SubResource("s_DoorJambE")
+
+[node name="DoorLintel" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 0, 1.1000, -145.0000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DoorLintel"]
+mesh = SubResource("m_DoorLintel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/DoorLintel"]
+shape = SubResource("s_DoorLintel")
+
+[node name="ExitBack" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 0, -1.0000, -154.3000)
-size = Vector3(12, 6, 0.6)
-use_collision = true
-material = SubResource("mat_rock")
 
-[node name="Stripe0" type="CSGBox3D" parent="Geometry"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/ExitBack"]
+mesh = SubResource("m_ExitBack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/ExitBack"]
+shape = SubResource("s_ExitBack")
+
+[node name="Stripe0" type="MeshInstance3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -8)
-size = Vector3(3, 0.02, 0.5)
-material = SubResource("mat_chalk")
+mesh = SubResource("m_Stripe0")
 
-[node name="Stripe1" type="CSGBox3D" parent="Geometry"]
+[node name="Stripe1" type="MeshInstance3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -12)
-size = Vector3(3, 0.02, 0.5)
-material = SubResource("mat_chalk")
+mesh = SubResource("m_Stripe1")
 
-[node name="Stripe2" type="CSGBox3D" parent="Geometry"]
+[node name="Stripe2" type="MeshInstance3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -16)
-size = Vector3(3, 0.02, 0.5)
-material = SubResource("mat_chalk")
+mesh = SubResource("m_Stripe2")
 
-[node name="Stripe3" type="CSGBox3D" parent="Geometry"]
+[node name="Stripe3" type="MeshInstance3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -20)
-size = Vector3(3, 0.02, 0.5)
-material = SubResource("mat_chalk")
+mesh = SubResource("m_Stripe3")
 
-[node name="Stripe4" type="CSGBox3D" parent="Geometry"]
+[node name="Stripe4" type="MeshInstance3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -24)
-size = Vector3(3, 0.02, 0.5)
-material = SubResource("mat_chalk")
+mesh = SubResource("m_Stripe4")
 
-[node name="Stripe5" type="CSGBox3D" parent="Geometry"]
+[node name="Stripe5" type="MeshInstance3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -28)
-size = Vector3(3, 0.02, 0.5)
-material = SubResource("mat_chalk")
+mesh = SubResource("m_Stripe5")
 
 [node name="Targets" type="Node3D" parent="."]
 
@@ -221,17 +391,65 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -62)
 
 [node name="Reload" type="Node3D" parent="Targets"]
 
-[node name="R1" parent="Targets/Reload" instance=ExtResource("dummy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -90)
+[node name="R1" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -88)
+kind = "drum"
+marked = false
+hits_to_break = 1
 
-[node name="R2" parent="Targets/Reload" instance=ExtResource("dummy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, -90)
+[node name="R2" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, -88)
+kind = "drum"
+marked = false
+hits_to_break = 1
 
-[node name="R3" parent="Targets/Reload" instance=ExtResource("dummy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, -90)
+[node name="R3" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -88)
+kind = "drum"
+marked = false
+hits_to_break = 1
 
-[node name="R4" parent="Targets/Reload" instance=ExtResource("dummy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -90)
+[node name="R4" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -88)
+kind = "drum"
+marked = false
+hits_to_break = 1
+
+[node name="R5" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -88)
+kind = "drum"
+marked = false
+hits_to_break = 1
+
+[node name="R6" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -88)
+kind = "drum"
+marked = false
+hits_to_break = 1
+
+[node name="R7" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0, -92)
+kind = "drum"
+marked = false
+hits_to_break = 1
+
+[node name="R8" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, -92)
+kind = "drum"
+marked = false
+hits_to_break = 1
+
+[node name="R9" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, -92)
+kind = "drum"
+marked = false
+hits_to_break = 1
+
+[node name="R10" parent="Targets/Reload" instance=ExtResource("breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, -92)
+kind = "drum"
+marked = false
+hits_to_break = 1
 
 [node name="ClawSpots" type="Node3D" parent="."]
 
