@@ -12,13 +12,13 @@ const LEVELS: Dictionary = {
 	"level_3": "res://levels/level3/level_3.tscn",
 	"level_4": "res://levels/level4/level_4.tscn",
 	"level_5": "res://levels/level5/level_5.tscn",
-	# The Bazaar and Plaza are in no level between #1511 and #1510: checked through the old street assembly.
-	"street": "res://tests/fixtures/l3_street_assembly.tscn",
+	# Left Level 2 in #1510 and joins Level 1 in #1509; checked on its own until then.
+	"crusher_pit": "res://levels/level2/l2_a1_crusher_pit.tscn",
 }
 const BOSS_HALL := "res://levels/level5/l5_boss_heart.tscn"
 const GRAPPLE_POINT := "res://levels/props/grapple_point.tscn"
 const SEAL_RADIUS_M: float = 8.0
-const NINE_ARENAS: int = 10 # Level 2 has three arenas since #1510
+const NINE_ARENAS: int = 9
 
 var _failed: Array[String] = []
 

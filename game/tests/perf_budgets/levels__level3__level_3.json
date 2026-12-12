@@ -2,7 +2,6 @@
  "table": "KNOWN_OVER",
  "scene": "res://levels/level3/level_3.tscn",
  "counters": {
-  "tris": 412185,
   "csg_nodes": 222
  }
 }
