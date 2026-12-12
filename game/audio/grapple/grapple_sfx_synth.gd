@@ -10,11 +10,36 @@ const SAMPLE_RATE: int = 22050
 const LAUNCH_DURATION_S: float = 0.42
 const LOOP_DURATION_S: float = 0.40
 const ARRIVAL_DURATION_S: float = 0.30
+const CLACK_DURATION_S: float = 0.06
 const PEAK_TARGET: float = 0.88
 
 static var _cached_launch: AudioStreamWAV = null
 static var _cached_loop: AudioStreamWAV = null
 static var _cached_arrival: AudioStreamWAV = null
+static var _cached_clack: AudioStreamWAV = null
+
+
+## Returns the cached dry failed-press clack (60 ms noise burst + 900 Hz click).
+static func get_clack_stream() -> AudioStreamWAV:
+	if _cached_clack == null:
+		_cached_clack = _build_clack_stream()
+	return _cached_clack
+
+
+static func _build_clack_stream() -> AudioStreamWAV:
+	var n: int = int(round(CLACK_DURATION_S * float(SAMPLE_RATE)))
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x47524B43 # "GRKC"
+	var dt: float = 1.0 / float(SAMPLE_RATE)
+	for i: int in range(n):
+		var t: float = float(i) * dt
+		var noise: float = rng.randf_range(-1.0, 1.0) * exp(-t * 130.0) * 0.8
+		var click: float = sin(TAU * 900.0 * t) * exp(-t * 90.0)
+		var tail_fade: float = clampf((CLACK_DURATION_S - t) / 0.01, 0.0, 1.0)
+		buf[i] = (noise + click) * tail_fade
+	return _finalize_wav(buf, false)
 
 
 ## Returns the cached launch clank + pneumatic whoosh stream.

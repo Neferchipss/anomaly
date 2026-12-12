@@ -122,7 +122,9 @@ func _piece(root: Node, n: Node) -> Dictionary:
 		return {}
 	var path := String(root.get_path_to(n))
 	var parts: PackedStringArray = path.to_lower().split("/")
-	if n is CollisionShape3D:
+	# A generic CollisionShape3D is named after its body, so its body is the leaf. A baked arena (#1045,
+	# tools/bake_csg.gd) keeps each old CSG piece's name on its CollisionShape3D, so that name stays the leaf.
+	if n is CollisionShape3D and String(n.name).to_lower().begins_with("collisionshape"):
 		parts.remove_at(parts.size() - 1)
 	for i: int in range(parts.size()):
 		var is_leaf: bool = i == parts.size() - 1
