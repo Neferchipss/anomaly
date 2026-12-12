@@ -5,6 +5,8 @@ extends Node
 ## It does NOT pay the skill point (waits on the skill tree, #523): listen to `Events.ledger_first_mark`.
 
 const SAVE_PATH := "user://ledger.json"
+## Headless runs (tests, bots) save here, wiped at start, so they never touch the player's own ledger.
+const HEADLESS_PATH := "user://ledger_headless.json"
 const VERSION := 1
 
 ## Fixed counts per level (D-006 section 1-3).
@@ -21,8 +23,12 @@ const MARK_SALVAGE := &"salvage"
 const MARK_REMNANTS := &"remnants"
 const MARK_SECRET := &"secret"
 
-## Where this instance saves. Tests point it elsewhere.
-var save_path: String = SAVE_PATH
+## Contraband id of the 100% Ledger award (D-006 C section 4): every level's full Ledger.
+const LEDGER_COMPLETE := &"ledger_complete"
+
+## Where this instance saves. Empty = chosen in `_ready` (headless: HEADLESS_PATH, else SAVE_PATH).
+## Tests set it before adding the node to the tree, or before `load_ledger` on a bare instance.
+var save_path: String = ""
 ## When false nothing is written to disk.
 var autosave: bool = true
 
@@ -32,6 +38,12 @@ var _levels: Dictionary = {}
 
 
 func _ready() -> void:
+	if save_path == "":
+		var headless: bool = DisplayServer.get_name() == "headless"
+		# Headless runs (tests, bots) must never touch the player's own save.
+		if headless and FileAccess.file_exists(HEADLESS_PATH):
+			DirAccess.remove_absolute(HEADLESS_PATH)
+		save_path = HEADLESS_PATH if headless else SAVE_PATH
 	load_ledger()
 
 
@@ -45,6 +57,7 @@ func report_salvage(level_id: StringName, prop_id: StringName) -> bool:
 	_found(level_id, &"salvage", prop_id)
 	if (level["salvage"] as Array).size() >= SALVAGE_MARK:
 		_complete_mark(level_id, MARK_SALVAGE)
+	_check_ledger_complete(level_id)
 	_save_if_enabled()
 	return true
 
@@ -58,6 +71,7 @@ func report_remnant(level_id: StringName, remnant_id: StringName) -> bool:
 	_found(level_id, &"remnant", remnant_id)
 	if (level["remnants"] as Array).size() >= REMNANTS_MARK:
 		_complete_mark(level_id, MARK_REMNANTS)
+	_check_ledger_complete(level_id)
 	_save_if_enabled()
 	return true
 
@@ -74,6 +88,7 @@ func report_secret(level_id: StringName, secret_id: StringName, is_tool_secret: 
 	_found(level_id, &"secret", secret_id)
 	if not is_tool_secret:
 		_complete_mark(level_id, MARK_SECRET)
+	_check_ledger_complete(level_id)
 	_save_if_enabled()
 	return true
 
@@ -84,6 +99,18 @@ func report_contraband(level_id: StringName, id: StringName) -> bool:
 		return false
 	_found(level_id, &"contraband", id)
 	_save_if_enabled()
+	return true
+
+
+## True when every level in `Progress.LEVELS` has all its Salvage, Remnants and Secrets.
+func is_ledger_complete() -> bool:
+	for id: StringName in Progress.LEVELS:
+		var level: Dictionary = _levels.get(String(id), {})
+		if level.is_empty():
+			return false
+		if (level["salvage"] as Array).size() < SALVAGE_TOTAL or (level["remnants"] as Array).size() < REMNANTS_TOTAL \
+				or (level["secrets"] as Dictionary).size() < SECRETS_TOTAL:
+			return false
 	return true
 
 
@@ -120,7 +147,7 @@ func save_ledger() -> bool:
 	return SafeSave.write_text(save_path, JSON.stringify({"version": VERSION, "levels": _levels}))
 
 
-## Replaces the in-memory state with the file's. A missing or broken file leaves an empty ledger.
+## Replaces the in-memory state with the file's. A missing, broken or other-version file leaves an empty ledger.
 func load_ledger() -> void:
 	_levels = {}
 	var parsed: Variant = SafeSave.read_json(save_path)
@@ -128,6 +155,7 @@ func load_ledger() -> void:
 		return
 	var version: Variant = (parsed as Dictionary).get("version", VERSION)
 	if not ((version is float or version is int) and int(version) == VERSION):
+		push_warning("Ledger: %s is version %s, expected %d; starting empty." % [save_path, str(version), VERSION])
 		return
 	var saved: Dictionary = (parsed as Dictionary)["levels"]
 	for key: Variant in saved.keys():
@@ -152,6 +180,7 @@ func load_ledger() -> void:
 		var first: Variant = src.get("first_mark", "")
 		level["first_mark"] = first if first is String else ""
 		_levels[str(key)] = level
+	_check_ledger_complete(Progress.LEVELS[Progress.LEVELS.size() - 1])
 
 
 func _cap(list_key: String) -> int:
@@ -188,6 +217,16 @@ func _add_unique(list: Array, id: StringName) -> bool:
 		return false
 	list.append(s)
 	return true
+
+
+## Reports the 100% Contraband once (never twice, in any level). Returns true if it was new.
+func _check_ledger_complete(level_id: StringName) -> bool:
+	if not is_ledger_complete():
+		return false
+	for level: Dictionary in _levels.values():
+		if (level["contraband"] as Array).has(String(LEDGER_COMPLETE)):
+			return false
+	return report_contraband(level_id, LEDGER_COMPLETE)
 
 
 func _found(level_id: StringName, kind: StringName, item_id: StringName) -> void:

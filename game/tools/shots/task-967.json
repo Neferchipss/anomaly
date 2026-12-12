@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level5/level_5_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 60,
+  "default_settle_frames": 40,
+  "shots": [
+    {"name": "task-967-intake", "position": [0.0, 2.2, -4.0], "look_at": [0.0, 2.0, -70.0], "fov": 75, "settle_frames": 50},
+    {"name": "task-967-foundry", "position": [0.0, -14.0, -240.0], "look_at": [0.0, -21.0, -268.0], "fov": 75, "settle_frames": 50},
+    {"name": "task-967-catwalk", "position": [-15.0, -13.5, -384.0], "look_at": [-15.0, -10.0, -440.0], "fov": 75, "settle_frames": 50}
+  ]
+}
