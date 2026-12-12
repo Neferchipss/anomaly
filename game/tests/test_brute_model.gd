@@ -36,6 +36,7 @@ func test_glb_loads_with_all_parts_and_budget() -> void:
 	var root := Node3D.new()
 	Engine.get_main_loop().root.add_child(root)
 	root.add_child(loader)
+	await root.get_tree().process_frame
 	var shown := 0
 	for part_name: String in PARTS:
 		var part := loader.find_child(part_name, true, false) as MeshInstance3D
@@ -58,6 +59,7 @@ func test_visual_getters_and_part_wiring() -> void:
 	Engine.get_main_loop().root.add_child(root)
 	var visual: BruteVisual = BruteVisualScript.new()
 	root.add_child(visual)
+	await root.get_tree().process_frame
 	if visual.find_child("Model", true, false) == null:
 		fail("BruteVisual did not load the glb model")
 	if visual.get_body_meshes().size() < 9:
@@ -97,6 +99,7 @@ func test_rest_rotations_are_identity() -> void:
 	Engine.get_main_loop().root.add_child(root)
 	var visual: BruteVisual = BruteVisualScript.new()
 	root.add_child(visual)
+	await root.get_tree().process_frame
 	for part_name: String in ["leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel"]:
 		var part := visual.find_child(part_name, true, false) as Node3D
 		if part.basis.get_euler().length() > 0.01:
