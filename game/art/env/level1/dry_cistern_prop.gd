@@ -40,6 +40,7 @@ func _ready() -> void:
 	add_child(inst)
 	_restyle(inst)
 	_apply_shadows()
+	LevelStreaming.apply_visibility_range(self)
 	if outline:
 		InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return key != "sand_drift")
 
