@@ -36,8 +36,9 @@ func test_c4a_perimeter_trench() -> void:
 			fail("C4A missing %s" % n)
 	if scene.find_child("Tooth_0_0", true, false) == null:
 		fail("C4A needs dragon's teeth")
-	if not _baked_mesh_covers(scene, "res://levels/level4/blockout/l4_c4a_perimeter_trench_blockout.tscn", "GunBarrel_0"):
-		fail("C4A needs gun emplacements")
+	for i: int in 8:
+		if not _is_gun_barrel(scene, "GunBarrel_%d" % i):
+			fail("C4A needs gun emplacements: GunBarrel_%d" % i)
 	if not _walk_route(scene, "C4A", 2.0):
 		fail("C4A: a capsule cannot walk Start to End on foot")
 	var secs: float = _measure_walk_seconds(scene)
@@ -152,26 +153,15 @@ func _check_contained(scene: Node3D, starts: Array[Vector3], label: String) -> v
 	body.free()
 
 
-## #792: the pieces are baked, so a part without collision (a gun barrel) is no node any more, only a bit of a
-## merged mesh. True when `part` of the CSG blockout sits inside the bounds of some baked mesh of `scene`.
-func _baked_mesh_covers(scene: Node3D, blockout_path: String, part: String) -> bool:
-	var root: Node3D = (load(blockout_path) as PackedScene).instantiate() as Node3D
-	var node := root.find_child(part, true, false) as Node3D
-	var found: bool = false
-	if node != null:
-		var xf: Transform3D = Transform3D.IDENTITY
-		var cur: Node = node
-		while cur != null and cur != root:
-			xf = (cur as Node3D).transform * xf
-			cur = cur.get_parent()
-		var point: Vector3 = scene.global_transform * xf.origin
-		for mi: Node in scene.find_children("*", "MeshInstance3D", true, false):
-			var m := mi as MeshInstance3D
-			if m.mesh != null and (m.global_transform * m.mesh.get_aabb()).grow(0.05).has_point(point):
-				found = true
-				break
-	root.free()
-	return found
+## #792: the pieces are baked, but a gun barrel is kept as its own mesh under its old name (bake_csg.gd `--keep`).
+## A barrel is a thin rod, 4.4 m long (its own Y axis) and at most 0.45 m across, at the height of its emplacement.
+func _is_gun_barrel(scene: Node3D, part: String) -> bool:
+	var barrel := scene.get_node_or_null("Geometry/Emplacements/%s" % part) as MeshInstance3D
+	if barrel == null or barrel.mesh == null or not barrel.visible:
+		return false
+	var size: Vector3 = barrel.mesh.get_aabb().size
+	return is_equal_approx(size.y, 4.4) and size.x <= 0.45 and size.z <= 0.45 \
+			and is_equal_approx(barrel.position.y, 5.14)
 
 
 func _check_colours(scene: Node3D, label: String) -> void:
