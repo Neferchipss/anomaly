@@ -129,6 +129,13 @@ static func _find_gamepad_label(events: Array[InputEvent], ps: bool = false) -> 
 				buttons.append("LT")
 			elif jm.axis == JOY_AXIS_TRIGGER_RIGHT:
 				buttons.append("RT")
+			elif jm.axis <= JOY_AXIS_RIGHT_Y:
+				# Same text as Options' `_event_label` (#1703).
+				var stick: String = "LS" if jm.axis <= JOY_AXIS_LEFT_Y else "RS"
+				if jm.axis == JOY_AXIS_LEFT_X or jm.axis == JOY_AXIS_RIGHT_X:
+					buttons.append(stick + (" RIGHT" if jm.axis_value > 0.0 else " LEFT"))
+				else:
+					buttons.append(stick + (" DOWN" if jm.axis_value > 0.0 else " UP"))
 	if buttons.is_empty():
 		return ""
 	return " + ".join(buttons)
