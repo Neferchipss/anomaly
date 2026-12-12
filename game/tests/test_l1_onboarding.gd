@@ -80,6 +80,36 @@ func test_player_runs_from_spawn_through_the_exit_door() -> void:
 	await tree.physics_frame
 
 
+func test_side_walls_close_the_whole_path() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node3D = await _load_piece(tree)
+	if scene == null:
+		return
+	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
+	var z: float = (scene.get_node("Start") as Marker3D).global_position.z
+	var last_z: float = (scene.get_node("End") as Marker3D).global_position.z
+	var open_at: Array[String] = []
+	while z >= last_z:
+		var down := PhysicsRayQueryParameters3D.create(Vector3(5.5, 10.0, z), Vector3(5.5, -10.0, z))
+		down.collision_mask = 1
+		var floor_hit: Dictionary = space.intersect_ray(down)
+		if floor_hit.is_empty():
+			fail("no floor at z %.1f" % z)
+			break
+		# from just inside each wall, half a metre over the floor (or the jump wall's top)
+		var y: float = (floor_hit["position"] as Vector3).y + 0.5
+		for side: float in [-1.0, 1.0]:
+			var from := Vector3(5.5 * side, y, z)
+			if _clear(space, from, Vector3(side, 0.0, 0.0)) > 0.6:
+				open_at.append("%s z %.1f" % ["W" if side < 0.0 else "E", z])
+		z -= 0.5
+	if not open_at.is_empty():
+		fail("path open to the side at: %s" % ", ".join(open_at))
+
+	scene.queue_free()
+	await tree.physics_frame
+
+
 func test_reload_beat_then_claws_one_at_a_time() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load_piece(tree)

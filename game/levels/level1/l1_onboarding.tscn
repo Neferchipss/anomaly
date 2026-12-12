@@ -81,10 +81,10 @@ size = Vector3(12, 1, 14)
 
 [sub_resource type="BoxMesh" id="m_WallW"]
 material = SubResource("mat_rock")
-size = Vector3(0.6, 4, 112)
+size = Vector3(0.6, 4, 116.5)
 
 [sub_resource type="BoxShape3D" id="s_WallW"]
-size = Vector3(0.6, 4, 112)
+size = Vector3(0.6, 4, 116.5)
 
 [sub_resource type="BoxMesh" id="m_WallWRamp"]
 material = SubResource("mat_rock")
@@ -95,17 +95,17 @@ size = Vector3(0.6, 8, 30.15)
 
 [sub_resource type="BoxMesh" id="m_WallWExit"]
 material = SubResource("mat_rock")
-size = Vector3(0.6, 4, 12)
+size = Vector3(0.6, 4, 15)
 
 [sub_resource type="BoxShape3D" id="s_WallWExit"]
-size = Vector3(0.6, 4, 12)
+size = Vector3(0.6, 4, 15)
 
 [sub_resource type="BoxMesh" id="m_WallE"]
 material = SubResource("mat_rock")
-size = Vector3(0.6, 4, 112)
+size = Vector3(0.6, 4, 116.5)
 
 [sub_resource type="BoxShape3D" id="s_WallE"]
-size = Vector3(0.6, 4, 112)
+size = Vector3(0.6, 4, 116.5)
 
 [sub_resource type="BoxMesh" id="m_WallERamp"]
 material = SubResource("mat_rock")
@@ -116,10 +116,10 @@ size = Vector3(0.6, 8, 30.15)
 
 [sub_resource type="BoxMesh" id="m_WallEExit"]
 material = SubResource("mat_rock")
-size = Vector3(0.6, 4, 12)
+size = Vector3(0.6, 4, 15)
 
 [sub_resource type="BoxShape3D" id="s_WallEExit"]
-size = Vector3(0.6, 4, 12)
+size = Vector3(0.6, 4, 15)
 
 [sub_resource type="BoxMesh" id="m_WallBack"]
 material = SubResource("mat_rock")
@@ -245,7 +245,7 @@ mesh = SubResource("m_ExitFloor")
 shape = SubResource("s_ExitFloor")
 
 [node name="WallW" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, -6.3, 2.0000, -50.0000)
+transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, -6.3, 2.0000, -52.2500)
 
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/WallW"]
 mesh = SubResource("m_WallW")
@@ -263,7 +263,7 @@ mesh = SubResource("m_WallWRamp")
 shape = SubResource("s_WallWRamp")
 
 [node name="WallWExit" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, -6.3, -1.5000, -148.0000)
+transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, -6.3, -1.5000, -146.5000)
 
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/WallWExit"]
 mesh = SubResource("m_WallWExit")
@@ -272,7 +272,7 @@ mesh = SubResource("m_WallWExit")
 shape = SubResource("s_WallWExit")
 
 [node name="WallE" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 6.3, 2.0000, -50.0000)
+transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 6.3, 2.0000, -52.2500)
 
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/WallE"]
 mesh = SubResource("m_WallE")
@@ -290,7 +290,7 @@ mesh = SubResource("m_WallERamp")
 shape = SubResource("s_WallERamp")
 
 [node name="WallEExit" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 6.3, -1.5000, -148.0000)
+transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 6.3, -1.5000, -146.5000)
 
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEExit"]
 mesh = SubResource("m_WallEExit")
