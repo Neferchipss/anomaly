@@ -1,0 +1,23 @@
+{
+  "start": "main_menu",
+  "max_total_s": 90,
+  "steps": [
+    {"kind": "wait", "s": 1.5},
+    {"kind": "mark", "label": "main_menu"},
+    {"kind": "pad_button", "button": "dpad_down", "hold_s": 0.08},
+    {"kind": "wait", "s": 0.3},
+    {"kind": "pad_button", "button": "dpad_up", "hold_s": 0.08},
+    {"kind": "wait", "s": 0.3},
+    {"kind": "pad_button", "button": "a", "hold_s": 0.1},
+    {"kind": "wait", "s": 4.0},
+    {"kind": "expect_scene", "contains": "level_1"},
+    {"kind": "mark", "label": "level1_spawn"},
+    {"kind": "pad_stick", "stick": "right", "x": 0.8, "y": 0.0, "hold_s": 0.5},
+    {"kind": "pad_stick", "stick": "right", "x": -0.8, "y": 0.0, "hold_s": 1.0},
+    {"kind": "pad_stick", "stick": "left", "x": 0.0, "y": -1.0, "hold_s": 5.0},
+    {"kind": "mark", "label": "connector_walk"},
+    {"kind": "pad_button", "button": "a", "hold_s": 0.15},
+    {"kind": "pad_stick", "stick": "left", "x": 0.0, "y": -1.0, "hold_s": 4.0},
+    {"kind": "mark", "label": "connector_end"}
+  ]
+}
