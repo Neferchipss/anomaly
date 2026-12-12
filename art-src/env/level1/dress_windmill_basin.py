@@ -171,6 +171,8 @@ for i, (piece, pos, yaw) in enumerate([
         ("rubble_cluster_b", (-9.0, 0, 13.0), 160), ("rubble_cluster_a", (9.6, 0, 12.7), -120)]):
     prop(shared, "Shared%d" % i, piece, pos, yaw)
     nodes[-1] = nodes[-1].replace('ExtResource("21_prop")', 'ExtResource("23_cistern")')
+    if piece.startswith("rubble_cluster"):  # the SAM 3D pile (#1675), same spots
+        nodes[-1] = nodes[-1].replace("res://art/env/level1/%s.glb" % piece, "res://art/props/sam3d/rubble_pile.glb")
 
 prop("Geometry/CentralTurbine/TurbineRotor", "Wheel", "wb_mill_wheel", scale=(0.86, 0.86, 1))
 wheel = nodes.pop()

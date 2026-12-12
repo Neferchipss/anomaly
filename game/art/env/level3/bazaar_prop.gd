@@ -102,6 +102,7 @@ func _material_for(key: String, band: String) -> Material:
 	m.set_shader_parameter("albedo_color", LOOK.get(key, Color("a07f58")))
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", 0.1)
+	Sam3dLook.apply(m, key)
 	_cache[cache_key] = m
 	return m
 

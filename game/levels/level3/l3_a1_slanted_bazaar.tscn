@@ -448,6 +448,7 @@ material = SubResource("m_perch")
 
 [node name="BusHull_1" type="CSGBox3D" parent="Geometry/BusHulls"]
 transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.5, 1.23509, 2.94696)
+layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
@@ -462,6 +463,7 @@ material = SubResource("m_crate")
 
 [node name="BusHull_2" type="CSGBox3D" parent="Geometry/BusHulls"]
 transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -1.7, 0.7356, -8.0417)
+layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
@@ -474,6 +476,7 @@ material = SubResource("m_crate")
 
 [node name="BusHull_3" type="CSGBox3D" parent="Geometry/BusHulls"]
 transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.8, 0.39505, -15.53396)
+layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
@@ -493,6 +496,7 @@ transform = Transform3D(0.98481, 0, 0.17365, -0.00788, 0.99897, 0.04472, -0.1734
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -502,6 +506,7 @@ transform = Transform3D(0.93969, 0, -0.34202, 0.01553, 0.99897, 0.04267, 0.34167
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -511,6 +516,7 @@ transform = Transform3D(0.90631, 0, 0.42262, -0.01919, 0.99897, 0.04115, -0.4221
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -520,6 +526,7 @@ transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, 3.7,
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -529,6 +536,7 @@ transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, -3.4
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -703,7 +711,7 @@ mesh = SubResource("bm_wreck")
 [node name="Shell" type="Node3D" parent="Geometry/BusHulls/BusHull_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_hull_a.glb"
+glb_path = "res://art/props/sam3d/wreck_bus.glb"
 
 [node name="TreadGouge" type="Node3D" parent="Geometry/BusHulls/BusHull_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, -2.61515)
@@ -718,12 +726,7 @@ glb_path = "res://art/env/level3/l3_step_crate.glb"
 [node name="Shell" type="Node3D" parent="Geometry/BusHulls/BusHull_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_hull_b.glb"
-
-[node name="TreadGouge" type="Node3D" parent="Geometry/BusHulls/BusHull_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, -2.96384)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_gouge_b.glb"
+glb_path = "res://art/props/sam3d/wreck_bus.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/BusHull_2_StepCrate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.55, 0)
@@ -733,12 +736,7 @@ glb_path = "res://art/env/level3/l3_step_crate.glb"
 [node name="Shell" type="Node3D" parent="Geometry/BusHulls/BusHull_3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_hull_a.glb"
-
-[node name="TreadGouge" type="Node3D" parent="Geometry/BusHulls/BusHull_3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, -3.13819)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_gouge_a.glb"
+glb_path = "res://art/props/sam3d/wreck_bus.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/BusHull_3_StepCrate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.55, 0)
@@ -747,23 +745,23 @@ glb_path = "res://art/env/level3/l3_step_crate.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_b.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_2"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_a.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_3"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_b.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_a.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_5"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_b.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/StallScreen_R1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
