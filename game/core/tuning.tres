@@ -417,6 +417,7 @@ satchel_max = 3
 satchel_start = 2
 satchel_damage = 80.0
 satchel_radius_m = 5.0
+satchel_core_radius_m = 3.0
 satchel_blast_jump_m = 8.0
 satchel_blast_jump_edge_m = 3.0
 satchel_self_sweetspot_m = 0.75
