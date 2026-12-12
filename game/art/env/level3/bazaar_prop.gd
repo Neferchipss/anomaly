@@ -48,7 +48,11 @@ const LOOK := {
 @export_file("*.glb") var glb_path: String = ""
 @export var casts_shadow: bool = false
 
+const FALLBACK_COLOR := Color("a07f58")
+
 static var _cache: Dictionary = {}
+static var _merged: Dictionary = {}
+static var _palette_tex: Texture2D = null
 
 
 func _ready() -> void:
@@ -83,26 +87,139 @@ func _restyle(root: Node) -> void:
 	if root is MeshInstance3D:
 		var mi := root as MeshInstance3D
 		if mi.mesh != null:
-			for s: int in mi.mesh.get_surface_count():
-				var src: Material = mi.mesh.surface_get_material(s)
-				var key: String = src.resource_name if src != null else ""
-				mi.set_surface_override_material(s, _material_for(key, L3Detail.prop_band(glb_path.get_file(), key)))
+			mi.mesh = _merged_mesh(mi.mesh)
 	for c: Node in root.get_children():
 		_restyle(c)
 
 
-func _material_for(key: String, band: String) -> Material:
-	var cache_key: String = key + "/" + band
-	if _cache.has(cache_key):
-		return _cache[cache_key]
+## #1053: a kit piece used to keep one surface (one draw, one more for its ink hull) per glb material, up to 16.
+## Every kit material is the same comic shader with only the albedo changed, so the colours now live in a tiny
+## palette texture and each mesh is rebuilt as at most two surfaces: outlined paint, and flat `_nl` paint (no ink
+## hull). Each vertex's UV points at its old material's palette texel; the shader reads albedo_color * texture, so
+## the output colour is the same.
+func _merged_mesh(src: Mesh) -> Mesh:
+	var id: int = src.get_instance_id()
+	if _merged.has(id) and _merged[id][0] == src:
+		return _merged[id][1]
+	var groups: Dictionary = {}  # "band|nl" -> group; one surface per detail band and outline mode
+	for s: int in src.get_surface_count():
+		var mat: Material = src.surface_get_material(s)
+		var key: String = mat.resource_name if mat != null else ""
+		var arrays: Array = src.surface_get_arrays(s)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if src.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES or verts.is_empty():
+			_merged[id] = [src, src]
+			return src
+		var band: String = L3Detail.prop_band(glb_path.get_file(), key)
+		var banded: bool = not band.is_empty()  # detail bands read the glb UVs (metres), so those keep their own surface
+		var gk: String = (band + "|" + key) if banded else ("|nl" if key.ends_with("_nl") else "|")
+		if not groups.has(gk):
+			groups[gk] = _new_group()
+		var g: Dictionary = groups[gk]
+		var gv: PackedVector3Array = g["v"]
+		var gn: PackedVector3Array = g["n"]
+		var guv: PackedVector2Array = g["uv"]
+		var gi: PackedInt32Array = g["i"]
+		var base: int = gv.size()
+		var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
+		gv.append_array(verts)
+		if normals is PackedVector3Array and (normals as PackedVector3Array).size() == verts.size():
+			gn.append_array(normals as PackedVector3Array)
+		else:
+			var flat := PackedVector3Array()
+			flat.resize(verts.size())
+			flat.fill(Vector3.UP)
+			gn.append_array(flat)
+		var uvs := PackedVector2Array()
+		uvs.resize(verts.size())
+		if banded:
+			var raw: Variant = arrays[Mesh.ARRAY_TEX_UV]
+			if raw is PackedVector2Array and (raw as PackedVector2Array).size() == verts.size():
+				uvs = raw as PackedVector2Array
+		else:
+			uvs.fill(Vector2((_palette_index(key) + 0.5) / float(_palette_width()), 0.5))
+		guv.append_array(uvs)
+		var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+		if idx is PackedInt32Array and not (idx as PackedInt32Array).is_empty():
+			for i: int in (idx as PackedInt32Array):
+				gi.append(i + base)
+		else:
+			for i: int in verts.size():
+				gi.append(i + base)
+		g["v"] = gv
+		g["n"] = gn
+		g["uv"] = guv
+		g["i"] = gi
+	var out := ArrayMesh.new()
+	for gk2: String in groups:
+		var g2: Dictionary = groups[gk2]
+		if (g2["i"] as PackedInt32Array).is_empty():
+			continue
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = g2["v"]
+		a[Mesh.ARRAY_NORMAL] = g2["n"]
+		a[Mesh.ARRAY_TEX_UV] = g2["uv"]
+		a[Mesh.ARRAY_INDEX] = g2["i"]
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(out.get_surface_count() - 1, _banded_material(gk2) if not gk2.begins_with("|") else _palette_material(gk2.ends_with("|nl"), ""))
+	_merged[id] = [src, out]
+	return out
+
+
+static func _new_group() -> Dictionary:
+	return {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "i": PackedInt32Array()}
+
+
+static func _palette_width() -> int:
+	return LOOK.size() + 1
+
+
+static func _palette_index(key: String) -> int:
+	return LOOK.keys().find(key) if LOOK.has(key) else LOOK.size()
+
+
+static func _palette_texture() -> Texture2D:
+	if _palette_tex == null:
+		var img := Image.create(_palette_width(), 1, false, Image.FORMAT_RGBA8)
+		for i: int in LOOK.size():
+			img.set_pixel(i, 0, LOOK[LOOK.keys()[i]])
+		img.set_pixel(LOOK.size(), 0, FALLBACK_COLOR)
+		_palette_tex = ImageTexture.create_from_image(img)
+	return _palette_tex
+
+
+func _banded_material(gk: String) -> Material:
+	var parts: PackedStringArray = gk.split("|")
+	var key: String = parts[1]
+	var ck: String = "band/" + gk
+	if _cache.has(ck):
+		return _cache[ck]
 	var m := ShaderMaterial.new()
 	m.shader = SURFACE_SHADER
 	m.set_shader_parameter("surface_kind", -1)
-	L3Detail.apply_prop(m, band)
-	m.set_shader_parameter("albedo_color", LOOK.get(key, Color("a07f58")))
+	L3Detail.apply_prop(m, parts[0])
+	m.set_shader_parameter("albedo_color", LOOK.get(key, FALLBACK_COLOR))
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", 0.1)
-	_cache[cache_key] = m
+	_cache[ck] = m
+	return m
+
+
+func _palette_material(flat_paint: bool, band: String) -> Material:
+	var ck: String = ("pal_nl/" if flat_paint else "pal/") + band
+	if _cache.has(ck):
+		return _cache[ck]
+	var m := ShaderMaterial.new()
+	m.resource_name = "bz_palette_nl" if flat_paint else "bz_palette"
+	m.shader = SURFACE_SHADER
+	m.set_shader_parameter("surface_kind", -1)
+	L3Detail.apply_prop(m, band)
+	m.set_shader_parameter("albedo_color", Color.WHITE)
+	m.set_shader_parameter("albedo_texture", _palette_texture())
+	m.set_shader_parameter("roughness_value", 0.92)
+	m.set_shader_parameter("specular_strength", 0.1)
+	_cache[ck] = m
 	return m
 
 
