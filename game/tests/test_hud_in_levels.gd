@@ -1,7 +1,8 @@
 extends RefCounted
 ## #1398: the real HUD carries every element DESIGN.md lists (Rage bar, 4x25 health, ammo panel,
 ## satchel count, grapple prompt, Rage-ready prompt, damage numbers) in real levels, and the
-## title screen has none of it. Pause and death cards open above the HUD layer.
+## title screen has none of it. Pause and death cards open above the HUD layer and hide its parts
+## while open (their backdrops are translucent).
 
 const HUD_SCRIPT := "res://ui/hud/hud.gd"
 const SCENES: Dictionary = {
@@ -63,6 +64,76 @@ func test_pause_and_death_cards_sit_above_the_hud() -> void:
 			fail("death screen layer %d is not above the HUD layer %d" % [death.layer, hud.layer])
 	scene.queue_free()
 	await _ticks(tree, 2)
+
+
+## The pause and death backdrops are translucent, so the HUD parts must be hidden under them,
+## not just drawn below them, and come back when the menu closes.
+func test_pause_menu_hides_the_hud_parts() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node = (load(SCENES["level_1"]) as PackedScene).instantiate()
+	tree.root.add_child(scene)
+	await _ticks(tree, 6)
+	var hud := _first(scene, _is_hud)
+	var pause := _first(scene, func(n: Node) -> bool: return n is PauseMenu) as PauseMenu
+	if hud == null or pause == null:
+		fail("level_1 lacks HUD / PauseMenu")
+	else:
+		_expect_parts_shown(hud, true, "before pausing")
+		pause.set_paused(true)
+		await _frames(tree, 2)
+		if not pause.is_menu_open():
+			fail("pause menu did not open")
+		_expect_parts_shown(hud, false, "pause menu open")
+		pause.set_paused(false)
+		await _frames(tree, 2)
+		_expect_parts_shown(hud, true, "after resuming")
+	tree.paused = false
+	scene.queue_free()
+	await _ticks(tree, 2)
+
+
+func test_death_screen_hides_the_hud_parts() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node = (load(SCENES["level_1"]) as PackedScene).instantiate()
+	tree.root.add_child(scene)
+	await _ticks(tree, 6)
+	var hud := _first(scene, _is_hud)
+	var death := _first(scene, func(n: Node) -> bool: return n is DeathScreen) as DeathScreen
+	if hud == null or death == null:
+		fail("level_1 lacks HUD / DeathScreen")
+	else:
+		_expect_parts_shown(hud, true, "before dying")
+		Events.player_died.emit()
+		await _frames(tree, 2)
+		if not death.is_open():
+			fail("death screen did not open")
+		_expect_parts_shown(hud, false, "death screen open")
+		Events.player_respawned.emit()
+		await _frames(tree, 2)
+		if death.is_open():
+			fail("death screen did not close on respawn")
+		_expect_parts_shown(hud, true, "after respawning")
+	tree.paused = false
+	scene.queue_free()
+	await _ticks(tree, 2)
+
+
+func _expect_parts_shown(hud: Node, shown: bool, when: String) -> void:
+	for part: String in HUD_PARTS:
+		var node: Node = hud.get_node_or_null(("%" + part) if part != "DamageNumbers" else part)
+		if node == null:
+			fail("%s: no HUD part %s" % [when, part])
+			continue
+		if node is CanvasLayer:
+			if (node as CanvasLayer).visible != shown:
+				fail("%s: HUD part %s is %s" % [when, part, "hidden" if shown else "still visible"])
+		elif shown:
+			# A part may hide itself (no grapple target, no satchels); only the HUD above it must show.
+			var parent := node.get_parent() as CanvasItem
+			if parent != null and not parent.is_visible_in_tree():
+				fail("%s: HUD part %s is hidden by the HUD" % [when, part])
+		elif (node as CanvasItem).is_visible_in_tree():
+			fail("%s: HUD part %s is still visible" % [when, part])
 
 
 func _check_level(key: String) -> void:
@@ -155,6 +226,12 @@ func _first(root: Node, pred: Callable) -> Node:
 		if found != null:
 			return found
 	return null
+
+
+## Waits on process frames, which keep coming while the tree is paused.
+func _frames(tree: SceneTree, count: int) -> void:
+	for i: int in range(count):
+		await tree.process_frame
 
 
 func _ticks(tree: SceneTree, count: int) -> void:
