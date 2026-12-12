@@ -181,7 +181,8 @@ transform = Transform3D(0.84805, -0.32916, 0.41529, 0, 0.78369, 0.62115, -0.5299
 light_color = Color(1, 0.91, 0.80, 1)
 light_energy = 1.25
 shadow_enabled = true
-directional_shadow_max_distance = 190.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="ExitWarmBounce" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -220.5)

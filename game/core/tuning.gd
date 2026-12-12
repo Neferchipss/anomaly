@@ -87,6 +87,8 @@ var aim_assist_slowdown: float:
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
+## Seconds before a satchel pickup placed in the level returns after being taken (DESIGN: Satchel charge).
+@export_range(1.0, 120.0, 1.0) var satchel_pickup_respawn_s: float = 20.0
 
 ## D-005 Quick Hands: for this long after a weakpoint kill, a mode switch takes the shorter time.
 @export_range(0.0, 10.0, 0.1) var skill_quick_hands_window_s: float = 1.5
@@ -999,6 +1001,10 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 40.0, 0.5) var brute_audio_unit_size_m: float = 14.0
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
+
+@export_group("Boss Ending", "boss_end_")
+## Seconds of real-time silence after the Heart dies before Level 5 completes and THE END opens.
+@export_range(0.5, 15.0, 0.1) var boss_end_silence_s: float = 4.0
 
 @export_group("Boss Arm", "boss_arm_")
 ## Weakpoint multiplier on the joint while a parried jab has it exposed.

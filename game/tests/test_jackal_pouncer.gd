@@ -8,6 +8,7 @@ const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const PlayerScene := preload("res://player/player.tscn")
 const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
 const PoolScript := preload("res://enemies/base/attack_token_pool.gd")
+const BurstScript := preload("res://enemies/jackal_pouncer/pouncer_burst.gd")
 
 var _failed: Array[String] = []
 
@@ -389,3 +390,26 @@ func _physics_frames(count: int) -> void:
 
 func _real_seconds(seconds: float) -> void:
 	await (Engine.get_main_loop() as SceneTree).create_timer(seconds, true, false, true).timeout
+
+
+## #1175: the burst corkscrews its bottle off, blows, and frees itself inside 1.5 s without
+## leaving a node anywhere but under itself.
+func test_burst_frees_itself_and_stays_in_its_subtree() -> void:
+	var root := _make_arena()
+	var children_before: int = root.get_child_count()
+	var burst: Node3D = BurstScript.new()
+	burst.set(&"bottle_flight_s", 0.4)
+	root.add_child(burst)
+	var tree := Engine.get_main_loop() as SceneTree
+	await _physics_frames(2)
+	if root.get_child_count() != children_before + 1:
+		fail("the burst must add exactly one node next to itself, got %d" % (root.get_child_count() - children_before))
+	var bottle: Node3D = burst.get(&"_bottle")
+	if bottle == null or not bottle.visible:
+		fail("the bottle should be flying in the first moments")
+	var started: int = Time.get_ticks_msec()
+	while is_instance_valid(burst) and not burst.is_queued_for_deletion() and Time.get_ticks_msec() - started < 1500:
+		await tree.process_frame
+	if is_instance_valid(burst) and not burst.is_queued_for_deletion():
+		fail("the burst should free itself within 1.5 s")
+	_cleanup(root)
