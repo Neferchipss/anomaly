@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://brjgo1ctk1kiv"
 path.s3tc="res://.godot/imported/road_barrier.png-69073017601be0ec045e899bf98fd3a3.s3tc.ctex"
+path.etc2="res://.godot/imported/road_barrier.png-69073017601be0ec045e899bf98fd3a3.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/road_barrier.png"
-dest_files=["res://.godot/imported/road_barrier.png-69073017601be0ec045e899bf98fd3a3.s3tc.ctex"]
+dest_files=["res://.godot/imported/road_barrier.png-69073017601be0ec045e899bf98fd3a3.s3tc.ctex", "res://.godot/imported/road_barrier.png-69073017601be0ec045e899bf98fd3a3.etc2.ctex"]
 
 [params]
 
