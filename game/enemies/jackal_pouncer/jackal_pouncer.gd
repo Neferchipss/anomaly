@@ -438,6 +438,7 @@ func _explode() -> void:
 
 	var burst: BurstScript = BurstScript.new()
 	burst.radius_m = tune.pouncer_explosion_radius_m
+	burst.bottle_flight_s = 0.4
 	get_parent().add_child(burst)
 	burst.global_position = origin
 
