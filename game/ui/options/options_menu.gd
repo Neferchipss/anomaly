@@ -64,7 +64,7 @@ const TEXTS: Dictionary = {"linear": "LINEAR", "exponential": "EXPONENTIAL", "s"
 const ACTION_NAMES: Dictionary = {
 	&"mode_next": "NEXT GUN MODE", &"mode_prev": "PREVIOUS GUN MODE", &"mode_pistol": "PISTOL MODE",
 	&"mode_rifle": "RIFLE MODE", &"mode_volley": "VOLLEY MODE", &"parry": "PARRY / MELEE",
-	&"satchel": "THROW / DETONATE SATCHEL", &"rage": "ACTIVATE RAGE",
+	&"interact": "INTERACT", &"satchel": "THROW / DETONATE SATCHEL", &"rage": "ACTIVATE RAGE",
 }
 
 var settings: SettingsScript
@@ -282,7 +282,8 @@ func _process(delta: float) -> void:
 
 func _refresh_hint(gamepad: bool) -> void:
 	# tabs: the pad's shoulder buttons only on a pad; keys have no tab action but the mouse
-	var tabs: String = "LB / RB: TABS    " if gamepad else ""
+	var tabs: String = "%s / %s: TABS    " % [Glyphs.pad_button_label(JOY_BUTTON_LEFT_SHOULDER),
+			Glyphs.pad_button_label(JOY_BUTTON_RIGHT_SHOULDER)] if gamepad else ""
 	_hint.text = tabs + MenuHints.line([[&"ui_cancel", "BACK"]], gamepad)
 
 
@@ -353,7 +354,7 @@ func _event_label(event: InputEvent) -> String:
 		return stick + (" DOWN" if motion.axis_value > 0.0 else " UP")
 	if SettingsScript.device_of(event) == SettingsScript.PAD:
 		var pad: Array[InputEvent] = [event]
-		return Glyphs._find_gamepad_label(pad)
+		return Glyphs._find_gamepad_label(pad, Glyphs.is_playstation(Glyphs.active_joy_name()))
 	var kbm: Array[InputEvent] = [event]
 	return Glyphs._find_kbm_label(kbm)
 
