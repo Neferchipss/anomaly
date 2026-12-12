@@ -95,11 +95,14 @@ func _ready() -> void:
 	_setup_streaming()
 
 
-func _setup_streaming() -> void:
-	# The wreck is seen from the whole route, so it must not switch off with the Shanty Overpass.
+## The wreck is seen from the whole route, so it leaves the Shanty Overpass just before that piece switches off.
+func _lift_wreck() -> void:
 	if _wreck != null and _wreck.get_parent() != self:
 		_wreck.reparent(self, true)
 		_wreck.name = WRECK_HOME
+
+
+func _setup_streaming() -> void:
 	var pieces: Array[Node3D] = []
 	for piece_name: String in PIECE_ORDER:
 		var piece := get_node_or_null(NodePath(piece_name)) as Node3D
@@ -123,6 +126,8 @@ func _stream_to_player() -> void:
 	var idx: int = LevelStreaming.index_for_z(_piece_starts, z)
 	if idx != _piece_index:
 		_piece_index = idx
+		if idx > 1:
+			_lift_wreck()
 		_streaming.update(idx)
 
 
