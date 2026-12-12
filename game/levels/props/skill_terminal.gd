@@ -4,7 +4,7 @@ extends Node3D
 ## The same tree and the same gate as the pause menu's Upgrades entry (`Skills.is_open()`: closed in an
 ## arena fight and in the boss fight), so nothing shows or happens while a fight is on.
 ## The look (body, screen, light) is the level's own child nodes; this node only adds the behaviour.
-## Reuses the existing `reload` action (R / pad X): an interact action would be a core change.
+## Uses the `interact` action (E / pad X) and the InteractGate, so the press does not also grapple or reload.
 
 signal opened()
 signal closed()
@@ -15,7 +15,7 @@ const PLAYER_GROUP := &"player"
 const GROUP := &"skill_terminal"
 
 ## The action that opens the tree (an existing one; see the header).
-@export var action: StringName = &"reload"
+@export var action: StringName = &"interact"
 ## The prompt shows, and the button works, within this many metres of the terminal.
 @export var use_radius_m: float = 3.2
 ## Height of the prompt above the terminal's origin.
@@ -54,12 +54,18 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	InteractGate.unregister_prompt(self)
 	if is_instance_valid(_screen):
 		_release()
 
 
 func _process(_delta: float) -> void:
-	_prompt.visible = can_use()
+	var usable: bool = can_use()
+	_prompt.visible = usable
+	if usable:
+		InteractGate.register_prompt(self)
+	else:
+		InteractGate.unregister_prompt(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
