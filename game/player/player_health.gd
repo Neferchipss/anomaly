@@ -121,8 +121,10 @@ func _die() -> void:
 
 func _respawn() -> void:
 	is_dead = false
-	# DESIGN → Respawn health: a death never restarts the player below the floor (50% of max).
-	health = maxf(_checkpoint_health, Tune.data.player_max_health * Tune.data.respawn_health_floor_frac)
+	# DESIGN → Respawn health: a death never restarts the player below the floor (50% of max), and
+	# never above the current cap, which Paper Skin lowers (#1564).
+	var floor_hp: float = Tune.data.player_max_health * Tune.data.respawn_health_floor_frac
+	health = minf(maxf(_checkpoint_health, floor_hp), max_health())
 	_player.global_transform = _checkpoint_transform
 	_player.velocity = Vector3.ZERO
 	_player.motion_locked = false
