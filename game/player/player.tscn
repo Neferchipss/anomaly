@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://player/skills/return_charge.gd" id="18_retcharge"]
 [ext_resource type="Script" path="res://player/skills/comet.gd" id="18_comet"]
 [ext_resource type="PackedScene" path="res://audio/rage/rage_audio.tscn" id="19_rageaudio"]
+[ext_resource type="Script" path="res://pickups/satchel_drops.gd" id="19_satcheldrops"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
@@ -58,6 +59,9 @@ script = ExtResource("9_drops")
 
 [node name="AmmoDrops" type="Node" parent="."]
 script = ExtResource("15_ammodrops")
+
+[node name="SatchelDrops" type="Node" parent="."]
+script = ExtResource("19_satcheldrops")
 
 [node name="FeatTracker" type="Node" parent="."]
 script = ExtResource("16_feats")
