@@ -1,0 +1,10 @@
+{
+  "scene": "res://systems/bad_ideas/dev/spite_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "shots": [
+    { "name": "task-1071-spite", "position": [0, 1.6, 3.0], "look_at": [0, 0.6, 0], "settle_frames": 30 }
+  ]
+}

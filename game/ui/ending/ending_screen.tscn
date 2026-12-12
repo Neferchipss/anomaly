@@ -292,7 +292,8 @@ theme_override_styles/focus = SubResource("btn_focus_empty")
 text = "MAIN MENU"
 
 [node name="HintLabel" type="Label" parent="Root/Center/Card/Margin/Content"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "ENTER / A: SELECT   ·   W/S / ARROWS / D-PAD: NAVIGATE"
+text = "SELECT / NAVIGATE"
 horizontal_alignment = 1
 label_settings = SubResource("hint_label")

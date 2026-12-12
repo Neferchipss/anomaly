@@ -1,0 +1,80 @@
+{
+ "scene": "res://levels/level5/l5_a1_furnace_foundry.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1920,
+ "height": 1080,
+ "initial_settle_frames": 25,
+ "default_settle_frames": 20,
+ "shots": [
+  {
+   "name": "task-1033-after-a1-hall",
+   "position": [
+    -6,
+    1.7,
+    15
+   ],
+   "look_at": [
+    4,
+    1.5,
+    -8
+   ],
+   "fov": 75
+  },
+  {
+   "name": "task-1033-after-a1-cover",
+   "position": [
+    -14,
+    1.7,
+    3
+   ],
+   "look_at": [
+    -4,
+    1.0,
+    -8
+   ],
+   "fov": 75
+  },
+  {
+   "name": "task-1033-after-c5a",
+   "spawn_scene": "res://levels/level5/l5_c5a_breach_intake.tscn",
+   "spawn_position": [
+    2000,
+    0,
+    0
+   ],
+   "focus_offset": [
+    5,
+    -8.3,
+    -124
+   ],
+   "focus_look_at_offset": [
+    -14,
+    -8,
+    -148
+   ],
+   "fov": 75,
+   "settle_frames": 25
+  },
+  {
+   "name": "task-1033-after-c5b",
+   "spawn_scene": "res://levels/level5/l5_c5b_spine_catwalk.tscn",
+   "spawn_position": [
+    4000,
+    0,
+    0
+   ],
+   "focus_offset": [
+    3,
+    15.75,
+    -185
+   ],
+   "focus_look_at_offset": [
+    -8,
+    15,
+    -215
+   ],
+   "fov": 75,
+   "settle_frames": 25
+  }
+ ]
+}
