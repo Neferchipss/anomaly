@@ -1,0 +1,11 @@
+{
+  "scene": "res://pickups/dev/burst_drop_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-1072-burst-drop-basin", "position": [-7.0, 2.6, 14.0], "look_at": [-7.0, 0.7, 8.5], "fov": 60 }
+  ]
+}

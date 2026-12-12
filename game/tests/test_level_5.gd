@@ -136,7 +136,7 @@ func test_contained_from_foundry_rings_and_route() -> void:
 	var c5b: Node3D = scene.get_node("C5BCatwalk") as Node3D
 	var boss: Node3D = scene.get_node("BossHall") as Node3D
 	var origins: Array[Vector3] = []
-	for ring: Node in a1.find_children("*Ring*", "CSGBox3D", true, false):
+	for ring: Node in a1.find_children("*Ring*", "MeshInstance3D", true, false):
 		origins.append((ring as Node3D).global_position + Vector3(0, 1.5, 0))
 	if origins.size() < 8:
 		fail("expected the Foundry's catwalk rings, found %d" % origins.size())
