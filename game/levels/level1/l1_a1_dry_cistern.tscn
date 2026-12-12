@@ -1533,7 +1533,7 @@ glb_path = "res://art/props/sam3d/rubble_pile.glb"
 [node name="Rubble5" type="Node3D" parent="Dressing" unique_id=856204084]
 transform = Transform3D(0.68944, 0, 0.578509, 0, 0.9, 0, -0.578509, 0, 0.68944, -13.2, 0, -1)
 script = ExtResource("5_l38yr")
-glb_path = "res://art/props/sam3d/rubble_pile.glb"
+glb_path = "res://art/env/level1/rubble_cluster_a.glb"
 
 [node name="Rubble6" type="Node3D" parent="Dressing" unique_id=1757937906]
 transform = Transform3D(0.45, 0, -0.779423, 0, 0.9, 0, 0.779423, 0, 0.45, 13.2, 0, 1.4)
