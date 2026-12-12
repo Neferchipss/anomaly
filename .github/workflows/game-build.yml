@@ -85,6 +85,7 @@ jobs:
       - name: Install Godot + export templates
         if: hashFiles('game/project.godot') != '' && steps.godot-cache.outputs.cache-hit != 'true'
         run: |
+          exec 9>"$HOME/.godot-install.lock" && flock 9   # local runners share one home: one installer at a time
           if [ -x "$HOME/godot-bin/godot" ] && "$HOME/godot-bin/godot" --version | grep -q "^${GODOT_VERSION}.${GODOT_CHANNEL}"; then echo "Godot already installed"; exit 0; fi
           rm -rf "$HOME/godot-bin" godot.zip tpl.tpz /tmp/tpl
           V="${GODOT_VERSION}-${GODOT_CHANNEL}"
