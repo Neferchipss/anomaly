@@ -835,6 +835,10 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 5.0, 0.05) var grapple_cooldown_s: float = 0.0
 ## Seconds before the same grapple point can be targeted again after a pull (D-002).
 @export_range(0.0, 10.0, 0.1) var grapple_same_point_cooldown_s: float = 2.0
+## Most line-of-sight checks one target scan may make (hooks nearest the crosshair first).
+@export_range(1, 32, 1) var grapple_los_checks_max: int = 8
+## Hooks farther than this show as out of range without a line-of-sight check.
+@export_range(5.0, 100.0, 0.5) var grapple_state_scan_range_m: float = 40.0
 ## Press buffer window so mid-air chaining fires on the first valid tick.
 @export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
 ## Outward vertical FOV kick during a grapple pull.
@@ -1001,6 +1005,10 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 40.0, 0.5) var brute_audio_unit_size_m: float = 14.0
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
+
+@export_group("Boss Ending", "boss_end_")
+## Seconds of real-time silence after the Heart dies before Level 5 completes and THE END opens.
+@export_range(0.5, 15.0, 0.1) var boss_end_silence_s: float = 4.0
 
 @export_group("Boss Arm", "boss_arm_")
 ## Weakpoint multiplier on the joint while a parried jab has it exposed.
@@ -1230,3 +1238,6 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
 ## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
 @export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)
+@export_group("Boss title card", "boss_title_card_")
+## Seconds the final boss's comic title card stays up after `boss_started`.
+@export_range(0.5, 5.0, 0.1) var boss_title_card_s: float = 2.0
