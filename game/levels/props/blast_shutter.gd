@@ -181,5 +181,6 @@ func _on_events_arena_cleared(cleared_id: StringName) -> void:
 	if not listen_to_arena_events:
 		return
 	var target_id: StringName = resolved_arena_id()
-	if target_id == &"" or cleared_id == target_id:
+	# A shutter with no arena of its own must not open for someone else's clear.
+	if target_id != &"" and cleared_id == target_id:
 		unlock()

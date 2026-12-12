@@ -5,11 +5,11 @@ Greybox walks from design proposal C (`design/decisions/D-003-level-structure/pr
 
 ## C2A: The Rigger's Gap (`l2_c2a_riggers_gap.tscn`, ~190 m, ~19 s walk + the swing)
 - **Beat:** yard run past dead cables and a painted tally wall (`Story/WarningTally`) to a fallen rigger's perch (`PerchDeck`, +0.5 m, `GrapplePickup` `Area3D` with a warm light). Taking the pickup gives the grapple. Then the Takeoff lip, a 34 m trench, and a landing with a warm-lit exit frame. The wreck silhouette (`Geometry/Backdrop`) shows above the exit wall.
-- **The gap:** `Hook1` is 16 m past the lip, `Hook2` is 18 m past `Hook1`; both hang on dead pylons. A missed swing drops 11 m onto the trench floor; `MissRamp` (18 degrees, 10 m wide) walks back up to the landing.
+- **The gap:** `Hook1` is 16 m past the lip, `Hook2` is 18 m past `Hook1`; both hang on dead pylons. `Hook3` (#1322) sits on a third pylon against the east wall at `(13.5, 16.5, -139)`, 18.8 m from `Hook1` and 18.3 m from `Hook2`, so a missed grab still has a second line forward. A missed swing drops 11 m onto the trench floor; `MissRamp` (18 degrees, 10 m wide) walks back up to the landing.
 - **Grapple unlock:** the gap uses `ToolPickup` (`GrapplePickup`, `tool = &"grapple"`, contract `tool-unlocks`); `_ready` calls `start_with([])` on the player's `ToolUnlocks`, so the grapple stays locked until the pickup is touched.
 
 ## C2B: The Cable Catwalk (`l2_c2b_cable_catwalk.tscn`, ~220 m, ~21 s)
-- **Beat:** a long yard run to a dead crane arm (`Geometry/Crane/DeadCraneArm`, visual only), two hooks up the arm (`Hook1` 17 m from the base, `Hook2` ~20 m further at the tip), then a catwalk 15 m up between humming conduits. There is no walkable route up; the grapple is the way.
+- **Beat:** a long yard run to a dead crane arm (`Geometry/Crane/DeadCraneArm`, visual only), two hooks up the arm (`Hook1` 17 m from the base, `Hook2` ~20 m further at the tip), with `Hook3` (#1322) on a post at `(11, 4, -129)`, 19 m from `Hook1` and 18.6 m from `Hook2` so one missed grab still has a second line, then a catwalk 15 m up between humming conduits. There is no walkable route up; the grapple is the way.
 - **Hooks for later tasks:** `SkillTerminal` (`Node3D`, D-005 hook) and `SmashableAltar` (`Node3D`, D-006 hook) sit on the deck.
 - **Overlook:** the catwalk ends at a window (8 m wide, closed by an invisible `WindowGuard` collider so the player can look but not walk out). It frames `A2Frame` (`Marker3D`, where Arena A2 will sit) with a derrick silhouette and a floor 13 m below. The exit is a warm-lit door on the east side landing; `End` is on that landing.
 
@@ -126,6 +126,8 @@ Instanced as `Ledger` in `level_2.tscn`; `L2LedgerLayer` (`l2_ledger_layer.gd`) 
 **Cover:** the Crusher Pit's N/S/W/E low covers and the Derrick's N/S/NW/NE low covers become rows of 1.1 m `cover_crate` Breakables (`arena_id` set, unmarked, ammo only). The CSG slabs stay in the arena scenes (their tests are unchanged) but stop colliding and hide; the slabs' glb dressing is freed. Level 2 sits right at its perf allowlist (`test_perf_budget`), so each cover crate gets one plain kit crate (no ink pass, no hidden broken twin; the debris burst covers the break) and every Ledger prop, Remnant, Secret and sign casts no shadow.
 
 **Signs:** `sign_01` at the Gap start, `sign_02` at the Gap landing, `sign_03` and a dinner-table tableau in the Catwalk yard. All in connectors, none in a combat sight line; text is the kit's placeholders.
+
+**Toys (#1125, unmarked, no reward; `Toys` node, `level1/toy_prop.gd`):** `YardSign` (`sign_04`, E rim at z -70), `PitShell` (dormant jackal shell, W rim at z -100) and `CatwalkSign` (`sign_05`, Catwalk yard at z -296.8). Each falls flat when shot and creaks back up in under 3 s; all at least 20 m from every `SpawnChute`, no shadows. Test `test_level_toys.gd`.
 
 ### Levels lane standard (Ledger)
 - **Teaches:** smash-the-marked-thing in the safe first yard, then the shot-and-jump rhythm at the lip; the dead hook teaches that the grapple is also a key.

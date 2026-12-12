@@ -1,0 +1,11 @@
+{
+  "scene": "res://levels/level5/proof/task_1124_ending.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 600,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-1124-the-end", "position": [0, 8, 0], "look_at": [0, 0, 0], "fov": 60, "settle_frames": 10 }
+  ]
+}

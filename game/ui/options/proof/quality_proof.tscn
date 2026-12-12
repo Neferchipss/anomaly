@@ -1,0 +1,18 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/options/proof/quality_proof.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://vfx/explosion/explosion_vfx.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://vfx/gore/gore_vfx.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://vfx/gunfire/gunfire_vfx.tscn" id="5"]
+
+[node name="QualityProof" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Arena" parent="." instance=ExtResource("2")]
+
+[node name="ExplosionVfx" parent="." instance=ExtResource("3")]
+
+[node name="GoreVfx" parent="." instance=ExtResource("4")]
+
+[node name="GunfireVfx" parent="." instance=ExtResource("5")]

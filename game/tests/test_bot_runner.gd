@@ -247,6 +247,76 @@ func test_telemetry_records_waves_damage_weakpoints_deaths_ammo_and_rage_from_ev
 		fail("expected mode_switches 2, got %d" % int(d.get("mode_switches", -1)))
 
 
+func test_telemetry_reports_balance_fields_and_fixes_rage_ammo_and_blast_kills() -> void:
+	var telemetry: RefCounted = BOT_TELEMETRY_SCRIPT.new()
+	telemetry.call("connect_events")
+	var enemy := Node.new()
+
+	telemetry.call("set_elapsed", 1.0)
+	Events.arena_started.emit(&"bal_arena")
+	Events.wave_started.emit(&"bal_arena", 1)
+	Events.weapon_mode_changed.emit(&"pistol")
+	Events.ammo_changed.emit(&"pistol", 10, 40)
+	Events.ammo_changed.emit(&"rifle", 30, 90)
+	Events.ammo_changed.emit(&"volley", 4, 12)
+	Events.player_damaged.emit(30.0, 70.0, enemy)
+	Events.satchels_changed.emit(3)
+	Events.satchels_changed.emit(2)
+	Events.satchels_changed.emit(1)
+	Events.satchels_changed.emit(2) # pickup, not a throw
+	Events.parry_succeeded.emit(enemy)
+	Events.pickup_collected.emit(&"ammo", 10.0)
+
+	# Normal shot costs ammo; gun kill credits the held mode
+	Events.weapon_fired.emit(&"pistol", Vector3.ZERO, Vector3.FORWARD)
+	Events.enemy_killed.emit(enemy, false)
+
+	# All modes run dry from t = 2 to t = 5
+	telemetry.call("set_elapsed", 2.0)
+	Events.ammo_changed.emit(&"pistol", 0, 0)
+	Events.ammo_changed.emit(&"rifle", 0, 0)
+	Events.ammo_changed.emit(&"volley", 0, 0)
+	telemetry.call("set_elapsed", 5.0)
+	Events.ammo_changed.emit(&"pistol", 5, 0)
+
+	# Wave 2: Rage on, two Rage shots cost no ammo, Burst kill is "other"
+	Events.wave_started.emit(&"bal_arena", 2)
+	Events.player_damaged.emit(40.0, 30.0, enemy)
+	Events.rage_activated.emit()
+	Events.weapon_fired.emit(&"pistol", Vector3.ZERO, Vector3.FORWARD)
+	Events.weapon_fired.emit(&"pistol", Vector3.ZERO, Vector3.FORWARD)
+	Events.rage_burst.emit(Vector3.ZERO, 5.0)
+	Events.enemy_killed.emit(enemy, false)
+	Events.rage_ended.emit()
+	Events.weapon_fired.emit(&"pistol", Vector3.ZERO, Vector3.FORWARD)
+
+	var d: Dictionary = telemetry.call("to_dictionary", true)
+	telemetry.call("disconnect_events")
+	enemy.free()
+
+	var ratios: Dictionary = d.get("min_ammo_ratio_per_mode", {}) as Dictionary
+	if not is_equal_approx(float(ratios.get("pistol", -1.0)), 0.0) or not is_equal_approx(float(ratios.get("rifle", -1.0)), 0.0):
+		fail("min_ammo_ratio_per_mode should be 0 for pistol and rifle: %s" % [ratios])
+	if not is_equal_approx(float(d.get("all_modes_empty_s", -1.0)), 3.0):
+		fail("expected all_modes_empty_s 3.0, got %s" % str(d.get("all_modes_empty_s", null)))
+	if int(d.get("satchels_thrown", -1)) != 2:
+		fail("expected satchels_thrown 2, got %s" % str(d.get("satchels_thrown", null)))
+	if int(d.get("parries", -1)) != 1:
+		fail("expected parries 1, got %s" % str(d.get("parries", null)))
+	var waves: Array = d.get("rage_activation_waves", []) as Array
+	if waves.size() != 1 or int(waves[0]) != 2:
+		fail("expected rage_activation_waves [2], got %s" % [waves])
+	var per_wave: Dictionary = d.get("damage_taken_per_wave", {}) as Dictionary
+	if not is_equal_approx(float(per_wave.get("1", -1.0)), 30.0) or not is_equal_approx(float(per_wave.get("2", -1.0)), 40.0):
+		fail("expected damage_taken_per_wave {1:30, 2:40}, got %s" % [per_wave])
+	var ammo: Dictionary = d.get("ammo_used_per_mode", {}) as Dictionary
+	if int(ammo.get("pistol", -1)) != 2:
+		fail("Rage shots must not count as ammo used (expected pistol 2), got %s" % [ammo])
+	var kills: Dictionary = d.get("kills_per_mode", {}) as Dictionary
+	if int(kills.get("pistol", -1)) != 1 or int(kills.get("other", -1)) != 1:
+		fail("expected kills pistol 1 / other 1, got %s" % [kills])
+
+
 func _cleanup(tree: SceneTree, runner: Node3D) -> void:
 	runner.call("stop_run", false)
 	if runner.get_parent() == tree.root:

@@ -19,6 +19,7 @@ Read this index, then only the entries your task needs. Your lane file (`swarm/l
 |---|---|
 | [worker-setup-windows](guides/worker-setup-windows.md) | Setting up a machine to run workers: tools, the limited GitHub token, running `scripts/worker.mjs`. For people, not agents. |
 | `scripts/agent-tools.mjs` | The fixed commands for status, syncing `main`, commits, tests, proof capture, PRs, blocked/infeasible (`node scripts/agent-tools.mjs` lists them). The only commands Antigravity workers can run. |
+| [release](guides/release.md) | Shipping the Windows game: Godot 4.6.2 and templates, the test and export commands, `CREDITS.md`, launching the build and the release checklist. |
 | [worker-quickstart](guides/worker-quickstart.md) | Your first task, or you're unsure what to do next. The whole protocol on one page. |
 | [godot-rules](guides/godot-rules.md) | Any task that touches GDScript, scenes or shaders. |
 | [proof-capture](guides/proof-capture.md) | Every task: how to make and attach the proof image your PR needs. |

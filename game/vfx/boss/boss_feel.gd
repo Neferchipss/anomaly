@@ -37,6 +37,17 @@ const CUT_TRAUMA := 0.45
 const SHAKE_RANGE_M := 40.0
 const SHAKE_FALLOFF_EXP := 1.5
 const DUST_LIFETIME_S := 2.5
+## Wake beat (boss_started): rib shudder, fast crimson, one trauma pulse.
+const WAKE_S := 1.0
+const WAKE_RIB_JITTER_M := 0.05
+const WAKE_RIB_JITTER_HZ := 22.0
+const WAKE_CRIMSON_S := 0.4
+const WAKE_TRAUMA := 0.55
+## Phase 3 lamp swing: damped pendulum offset, then settled.
+const LAMP_SWING_M := 0.9
+const LAMP_SWING_PERIOD_S := 2.6
+const LAMP_SWING_DECAY_S := 2.5
+const LAMP_SWING_TOTAL_S := 9.0
 
 @export var auto_step: bool = true
 
@@ -53,6 +64,9 @@ var _owns_time_scale: bool = false
 var _clock_s: float = 0.0
 var _pending_slams: Array[Dictionary] = [] # {at_s, source}
 var _music_muted: bool = false
+var wake_left_s: float = 0.0
+var lamp_swing_t: float = -1.0 # seconds since the swing began; < 0 = at rest
+var _light_pos_base: Dictionary = {} # instance id -> position
 var _light_base: Dictionary = {} # Light3D instance id -> {color, energy}
 var _rib_base: Dictionary = {} # instance id -> position
 var _girder_base: Dictionary = {} # instance id -> rotation
@@ -77,6 +91,7 @@ func _exit_tree() -> void:
 	_restore_time_scale()
 	_unmute_music()
 	_apply_crimson(0.0)
+	_reset_lamps()
 
 
 func _process(delta: float) -> void:
@@ -114,7 +129,11 @@ func shake_enabled() -> bool:
 func step(real_dt: float) -> void:
 	_clock_s += real_dt
 	_step_slowmo(real_dt)
-	crimson = move_toward(crimson, crimson_target, CRIMSON_FADE_PER_S * real_dt)
+	var fade: float = CRIMSON_FADE_PER_S
+	if wake_left_s > 0.0:
+		fade = maxf(fade, CRIMSON_BY_PHASE[1] / WAKE_CRIMSON_S)
+		wake_left_s = maxf(wake_left_s - real_dt, 0.0)
+	crimson = move_toward(crimson, crimson_target, fade * real_dt)
 	_apply_crimson(crimson)
 	var i: int = 0
 	while i < _pending_slams.size():
@@ -126,6 +145,7 @@ func step(real_dt: float) -> void:
 		else:
 			i += 1
 	_step_hall()
+	_step_lamps(real_dt)
 
 
 ## Time scale at `t` seconds into the slow motion (eased in, held, eased out to 1.0).
@@ -172,6 +192,11 @@ func shake_from(source: Node3D, base_trauma: float) -> void:
 func _on_boss_started(_per_phase: Array) -> void:
 	boss_alive = true
 	_unmute_music()
+	_reset_lamps()
+	wake_left_s = WAKE_S
+	crimson_target = CRIMSON_BY_PHASE[1]
+	_shift_ribs()
+	_wake_trauma()
 
 
 func _on_phase_changed(n: int) -> void:
@@ -182,10 +207,14 @@ func _on_phase_changed(n: int) -> void:
 		start_slowmo()
 	if n >= 1 and n <= 3:
 		_shift_ribs()
+	if n == 3:
+		lamp_swing_t = 0.0
 
 
 func _on_defeated() -> void:
 	boss_alive = false
+	wake_left_s = 0.0
+	_reset_lamps()
 	crimson_target = 0.0
 	_pending_slams.clear()
 	_mute_music()
@@ -250,7 +279,12 @@ func _step_hall() -> void:
 			_rib_base[id] = rib.position
 		var dir: float = 1.0 if (id & 1) == 0 else -1.0
 		var wave: float = 0.5 + 0.5 * sin(t * TAU / RIB_PERIOD_S)
-		rib.position = (_rib_base[id] as Vector3) + Vector3(dir * RIB_SHIFT_M * shift * wave, 0.0, 0.0)
+		var off := Vector3(dir * RIB_SHIFT_M * shift * wave, 0.0, 0.0)
+		if wake_left_s > 0.0:
+			var k: float = wake_left_s / WAKE_S
+			var ph: float = float(id % 13)
+			off += Vector3(sin(t * TAU * WAKE_RIB_JITTER_HZ + ph), 0.0, cos(t * TAU * WAKE_RIB_JITTER_HZ * 0.8 + ph)) * WAKE_RIB_JITTER_M * k
+		rib.position = (_rib_base[id] as Vector3) + off
 	if phase != 3:
 		return
 	for node: Node in get_tree().get_nodes_in_group(GROUP_GIRDER):
@@ -262,6 +296,55 @@ func _step_hall() -> void:
 			_girder_base[id] = g.rotation
 		var sway: float = deg_to_rad(GIRDER_SWAY_DEG) * sin(t * TAU / GIRDER_PERIOD_S + float(id % 7))
 		g.rotation = (_girder_base[id] as Vector3) + Vector3(0.0, 0.0, sway)
+
+
+func _wake_trauma() -> void:
+	if not shake_enabled():
+		return
+	last_trauma = WAKE_TRAUMA
+	trauma_sent_count += 1
+	if is_inside_tree():
+		var feel: Node = get_tree().get_first_node_in_group(GROUP_CAMERA_FEEL)
+		if feel != null and feel.has_method(&"add_trauma"):
+			feel.call(&"add_trauma", WAKE_TRAUMA)
+
+
+func _lights() -> Array[Light3D]:
+	var out: Array[Light3D] = []
+	if not is_inside_tree():
+		return out
+	for node: Node in get_tree().get_nodes_in_group(GROUP_LIGHT):
+		var l := node as Light3D
+		if l != null and not _is_collision(l):
+			out.append(l)
+	return out
+
+
+func _step_lamps(real_dt: float) -> void:
+	if lamp_swing_t < 0.0:
+		return
+	lamp_swing_t += real_dt
+	if lamp_swing_t >= LAMP_SWING_TOTAL_S:
+		_reset_lamps()
+		return
+	var env: float = exp(-lamp_swing_t / LAMP_SWING_DECAY_S)
+	for l: Light3D in _lights():
+		var id: int = l.get_instance_id()
+		if not _light_pos_base.has(id):
+			_light_pos_base[id] = l.position
+		# each lamp swings on its own heading and phase, like separate chains
+		var heading: float = float(id % 11) * 0.7
+		var swing: float = sin(lamp_swing_t * TAU / LAMP_SWING_PERIOD_S + float(id % 5) * 0.6) * env * LAMP_SWING_M
+		l.position = (_light_pos_base[id] as Vector3) + Vector3(cos(heading), 0.0, sin(heading)) * swing
+
+
+func _reset_lamps() -> void:
+	lamp_swing_t = -1.0
+	for id: int in _light_pos_base.keys():
+		var l := instance_from_id(id) as Node3D
+		if l != null:
+			l.position = _light_pos_base[id]
+	_light_pos_base.clear()
 
 
 func _shift_ribs() -> void:

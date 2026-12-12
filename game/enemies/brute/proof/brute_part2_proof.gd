@@ -44,6 +44,3 @@ func _process(delta: float) -> void:
 		var blast: CPUParticles3D = visual.get_node("TankBlast") as CPUParticles3D
 		blast.restart()
 		blast.emitting = true
-		var light: OmniLight3D = visual.get_node("TankLight") as OmniLight3D
-		light.visible = true
-		light.light_energy = 14.0
