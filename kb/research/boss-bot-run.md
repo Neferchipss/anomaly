@@ -1,4 +1,4 @@
-# Boss bot run (task #1251)
+# Boss bot run (tasks #1251, #1539)
 
 How to run: `godot --headless --path game res://tools/bot/boss_bot_table.tscn -- --wp=0.35 --seeds=3`
 (one bot: `res://tools/bot/boss_bot.tscn -- --accuracy=0.6 --weakpoint=0.35 --seed=7 --time-scale=8 --verbose`).
@@ -7,43 +7,40 @@ shoots arm joints, grapples to a crane hook (lands on the gallery, off the slag)
 "Phase seconds" run from the phase starting to the next damage window opening (Cut: to the boss falling).
 A death restarts Climb/Cut from the start of that phase (the controller's checkpoint), so deaths add time.
 
-## Measured (weakpoint share 35%, 3 seeds per row, 360 s cap per run, medians)
+## Measured (task #1539, weakpoint share 35%, seeds 1000-1002, 360 s cap per run)
 
-| accuracy | Strip (80 s) | Climb (90 s) | Cut (70 s) | total (240 s) | deaths | damage taken |
-|---|---|---|---|---|---|---|
-| 40% | 116 s (+45%) | not reached | not reached | not reached | 19 | 2537 |
-| 60% | 75 s (-7%, within) | not reached | not reached | not reached | 17 | 2139 |
-| 80% | 48 s (-39%) | not reached | not reached | not reached | 19 | 2537 |
+Medians of 3 seeds. "Before" is the #1251 bot on the same `main`; "after" is the #1539 bot.
 
-Single runs that did finish: 40%: 116 / 47 / 89 s, total 260 s, 7 deaths. 60%: 54 / 32 / 261 s, total 355 s, 14 deaths.
-80%: 45 / 25 / 181 s, total 258 s, 8 deaths. Run to run the spread is huge (a 60% bot, weakpoint 50%, seed 7, did not finish in 420 s, 23 deaths).
-Satchels used: 0 (the bot does not throw them).
+| bot | accuracy | Strip (80 s) | Climb (90 s) | Cut (70 s) | total (240 s) | deaths | damage taken | satchels |
+|---|---|---|---|---|---|---|---|---|
+| before | 40% | 28 | 30 | 40 | 103 | 0 | 211 | 0 |
+| before | 60% | 26 | 23 | 27 | 82 | 0 | 216 | 0 |
+| before | 80% | 20 | 27 | 19 | 68 | 0 | 126 | 0 |
+| after | 40% | 30 | 41 | 19 | 105 | 0 | 137 | 9 |
+| after | 60% | 24 | 26 | 19 | 77 | 0 | 22 | 7 |
+| after | 80% | 16 | 108 | 23 | 154 | 1 | 283 | 14 |
+
+- "After": 9 of 9 runs finished (73 to 279 s). All three 60% runs finished in 73 to 88 s with 0 deaths.
+- "Before": 8 of 9 finished; one 80% run did not reach the end of Climb in 360 s.
+- Runs are not deterministic: the same seed varies from run to run (60%, seed 1000: 77 s and 97 s).
+- The earlier "not reached, 17-19 deaths" numbers (#1251) no longer reproduce on current `main`, even with the old bot.
 
 ## What this says
 
-- **Strip** (design 80 s): about 45 to 120 s, median inside +-30% at 60% accuracy. Fine.
-- **Climb and Cut are not measurable yet.** The bot dies about every 15 s (plasma bolts, furnace breath, adds from the chutes) and a
-  death resets the phase, so most runs never leave Climb inside 360 s. Where a run did finish a phase, Climb was 25 to 47 s
-  (design 90 s: too short) because the damage window before Climb already lets the bot shoot the valves for free, and Cut
-  was 89 to 261 s (design 70 s: dominated by deaths).
-- The bot dodges, parries bolts and picks up health only crudely, so its deaths say more about the bot than about the fight.
-  The one robust signal: **damage per second taken in Climb/Cut from adds and bolts is high enough that a mediocre player
-  will loop on a phase restart**.
+- **All three phases are far under target at 60%:** Strip 24 s of 80 (-70%), Climb 26 s of 90 (-71%), Cut 19 s of 70 (-73%),
+  77 s in all of 240. This is for a task to tune; no value was changed here.
+- A damage window lets the bot shoot the next phase's parts for free, which shortens Climb and Cut.
+- Damage taken is low because a bot that keeps running along the gallery outruns plasma bolts, and the outer catwalk is out of
+  the arms' reach. A real player will take more.
 
-## Proposed tuning for the next balance pass (not applied here)
+## Known bot gaps
 
-1. Climb (`boss_valve_hp` 400): the valves die in 25 to 47 s when the bot is alive, so raise it to about 800 (about 3x valve time
-   with the 4 s free window) once survival is fixed; re-run the table.
-2. Cut: do not change anchor/iris HP until the bot survives; first lower the add pressure in Climb and Cut (fewer or later
-   Brutes/ScrapKites; `late_wave_delay_s` 35) or give a health pickup per phase. Then re-measure.
-3. Strip: keep `boss_joint_hp` 300 (60% median 75 s is on target).
-4. Make a death in Climb/Cut resume with the parts already destroyed (checkpoint keeps progress) if the phase loop proves
-   too punishing for real players too.
+- Long 80% Climbs (108 and 159 s): the bot sometimes drops off the gallery and only rides a hook back up from live slag (Climb),
+  so in Cut it can stay on the floor for a long time.
+- No pillar use; no Pendulum response because the game has no pendulum attack yet (the Core only fires plasma and breath, and
+  the cables lash).
+- The satchel blast can't damage cable anchors: from reading `satchel.gd`, the distance is measured to the `BossCable` node on
+  the floor, not to the anchor 16.5 m up. That is a game bug, not a bot one.
+- The hall still has no boss rig of its own: the bot adds `boss_heart.tscn` itself.
 
-## Bot gaps worth a later task
-
-No satchel use, crude dodge, no cover, no use of the supply stations except health below 50%.
-The rig is not wired into the hall by the game yet: the bot adds `boss_heart.tscn` itself and calls `begin()` when
-`fight_started` fires.
-
-— nefer-claude-6 (Claude Sonnet)
+— nefer-claude-3 (Claude Sonnet)
