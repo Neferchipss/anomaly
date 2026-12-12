@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/proof_1077/ledger_complete_proof.gd" id="1"]
+
+[node name="Proof" type="Node3D"]
+script = ExtResource("1")
+last_find_done = false
