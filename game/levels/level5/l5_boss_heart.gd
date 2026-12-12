@@ -93,6 +93,8 @@ var _loadout: Dictionary = {}
 ## True from a respawn until the end of that frame, while the controller restarts the phase.
 var _respawn_pending: bool = false
 var _fight_active: bool = false
+## True once the Heart is dead (Phase 4): the fight never starts or resets again in this level.
+var _fight_over: bool = false
 var _target: Node3D = null
 var _slag_active: bool = false
 var _slag_bite_s: float = 0.0
@@ -167,6 +169,11 @@ func is_fight_active() -> bool:
 	return _fight_active
 
 
+## True once the Heart is dead and the fight has ended for good.
+func is_fight_over() -> bool:
+	return _fight_over
+
+
 ## The 8 crane hooks in ring order (each one within grapple range of the next).
 func get_grapple_hooks() -> Array[Node3D]:
 	var hooks: Array[Node3D] = []
@@ -213,7 +220,7 @@ func unseal_entry(instant: bool = false) -> void:
 
 ## Starts the fight: seals the entry, begins phase 1. Idempotent. `body` becomes the fodder's target.
 func begin_fight(body: Node3D = null) -> void:
-	if _fight_active:
+	if _fight_active or _fight_over:
 		return
 	_fight_active = true
 	_target = body
@@ -244,6 +251,9 @@ func start_phase(phase: int) -> void:
 	if phase == 2 or phase == 3:
 		_save_loadout_checkpoint()
 	phase_changed.emit(phase)
+	if phase >= 4:
+		_finish_fight()
+		return
 	if phase >= 0 and phase < phase_waves.size() and phase_waves[phase] != null:
 		spawn_wave_from(phase_waves[phase])
 		return
@@ -252,6 +262,19 @@ func start_phase(phase: int) -> void:
 		count = phase_fodder_counts[phase]
 	if count > 0 and fodder_scene != null:
 		spawn_wave(count, fodder_scene)
+
+
+## Phase 4, the Heart is dead: "the cables go slack, the crimson dies, silence" (#1569). Nothing new
+## leaves the chutes, the live adds vanish without a kill (no rewards), the slag is off and the
+## entry opens. A death after this changes nothing.
+func _finish_fight() -> void:
+	_fight_over = true
+	_cancel_chutes()
+	if _enemies != null:
+		for e: Node in _enemies.get_children():
+			e.queue_free()
+	_set_slag(false)
+	end_fight()
 
 
 ## Phase 2 and 3 checkpoints: the health, ammo and satchels held when the phase starts. A restart
@@ -483,6 +506,8 @@ func spawn_wave(count: int, scene: PackedScene = null) -> int:
 
 ## Puts the stage back to its pre-fight state (player respawned): fodder cleared, shutter open.
 func reset_fight() -> void:
+	if _fight_over:
+		return # the Heart is dead: a respawn never brings the fight back or reseals the entry
 	_apply_loadout_checkpoint()
 	if _phase >= 2 and _phase <= 3:
 		_respawn_pending = true
@@ -515,7 +540,7 @@ func _cancel_chutes() -> void:
 
 
 func _on_trigger_body_entered(body: Node3D) -> void:
-	if _fight_active or not (body is Player):
+	if _fight_active or _fight_over or not (body is Player):
 		return
 	# body_entered fires inside the physics flush; start on the next idle frame.
 	begin_fight.call_deferred(body)
