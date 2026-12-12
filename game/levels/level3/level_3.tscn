@@ -8,17 +8,18 @@
 [ext_resource type="PackedScene" path="res://levels/level3/l3_a2_overpass_plaza.tscn" id="6_a2"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_ledger_layer.tscn" id="20_ledger"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_street_dressing.tscn" id="21_dressing"]
+[ext_resource type="PackedScene" path="res://levels/level3/dump/l3_dump.tscn" id="22_dump"]
 [ext_resource type="PackedScene" path="res://audio/ambience/traversal_ambience.tscn" id="8_ambience"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
 [ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
 [ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
-[ext_resource type="PackedScene" path="res://audio/combat_audio.tscn" id="a1_combat_audio"]
-[ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="a2_claw_audio"]
-[ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="a3_pouncer_audio"]
 [ext_resource type="Resource" path="res://audio/music/arena_l3/arena_l3.tres" id="14_trackset"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+[ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="97_wreck"]
+[ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="902_claw_audio"]
+[ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="903_pouncer_audio"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4.6, 3.6, 1.5)
@@ -56,6 +57,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.37, -544.8)
 [node name="L3Ledger" parent="." instance=ExtResource("20_ledger")]
 
 [node name="StreetDressing" parent="." instance=ExtResource("21_dressing")]
+
+[node name="Dump" parent="." instance=ExtResource("22_dump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -210)
 
 [node name="BreachEntry" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.8, -287.0)
@@ -134,8 +138,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
 
 [node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
 
-[node name="CombatAudio" parent="." instance=ExtResource("a1_combat_audio")]
+[node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -900)
+scale_factor = 0.50
+view_distance_m = 900.0
+[node name="JackalClawAudio" parent="." instance=ExtResource("902_claw_audio")]
 
-[node name="JackalClawAudio" parent="." instance=ExtResource("a2_claw_audio")]
-
-[node name="JackalPouncerAudio" parent="." instance=ExtResource("a3_pouncer_audio")]
+[node name="JackalPouncerAudio" parent="." instance=ExtResource("903_pouncer_audio")]

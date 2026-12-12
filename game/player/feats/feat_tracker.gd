@@ -194,6 +194,10 @@ func _level() -> StringName:
 func _pay(for_level: StringName) -> void:
 	if _done.has(for_level):
 		return
+	# Borrowed Time (Mercy on): Skills.award refuses, so do not mark the feat done either.
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas") if is_inside_tree() else null
+	if bad_ideas != null and bool(bad_ideas.call(&"borrowed_time")):
+		return
 	_done[for_level] = true
 	_save()
 	var bank: Node = skills if skills != null else get_node_or_null(^"/root/Skills")
@@ -202,12 +206,8 @@ func _pay(for_level: StringName) -> void:
 
 
 func _load() -> void:
-	var cfg := ConfigFile.new()
-	var printing: bool = Engine.print_error_messages
-	Engine.print_error_messages = false
-	var err: Error = cfg.load(save_path)
-	Engine.print_error_messages = printing
-	if err != OK:
+	var cfg: ConfigFile = SafeSave.read_config(save_path)
+	if cfg == null:
 		return
 	var done: Variant = cfg.get_value(SECTION, "done", [])
 	if done is Array:
@@ -222,6 +222,4 @@ func _save() -> void:
 	for id: StringName in _done:
 		done.append(String(id))
 	cfg.set_value(SECTION, "done", done)
-	var err: Error = cfg.save(save_path)
-	if err != OK:
-		push_warning("FeatTracker: could not save %s (error %d)" % [save_path, err])
+	SafeSave.write_config(cfg, save_path)

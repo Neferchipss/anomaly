@@ -1,5 +1,7 @@
 extends RefCounted
-## #406, #1170: the combat, Jackal Claw and Jackal Pouncer audio controllers are placed once on each of the five level roots.
+## #406, #1170: the Jackal Claw and Jackal Pouncer audio controllers are placed once on each of the five level roots.
+## `CombatAudio` is not placed on any level: the `CombatFx` autoload owns it for every level (#702),
+## so a level-root copy would play every weakpoint ping and parry clang twice.
 
 const LEVEL_PATHS: Array[String] = [
 	"res://levels/level1/level_1.tscn",
@@ -8,8 +10,9 @@ const LEVEL_PATHS: Array[String] = [
 	"res://levels/level4/level_4.tscn",
 	"res://levels/level5/level_5.tscn",
 ]
+## Owned by an autoload; must not also sit on a level root.
+const AUTOLOAD_OWNED: Array[String] = ["CombatAudio"]
 const NODES: Dictionary = {
-	"CombatAudio": "res://audio/combat_audio.tscn",
 	"JackalClawAudio": "res://audio/jackal_claw_audio.tscn",
 	"JackalPouncerAudio": "res://audio/jackal_pouncer_audio.tscn",
 }
@@ -61,6 +64,9 @@ func _check_level(level_path: String) -> void:
 					fail("%s: %s instances %s, expected %s" % [level_path, node_name, child.scene_file_path, NODES[node_name]])
 		if matches != 1:
 			fail("%s has %d direct children named %s, expected 1" % [level_path, matches, node_name])
+	for node_name: String in AUTOLOAD_OWNED:
+		if level.get_node_or_null(NodePath(node_name)) != null:
+			fail("%s has its own %s; the CombatFx autoload already plays it (#702)" % [level_path, node_name])
 	tree.root.remove_child(level)
 	level.free()
 	OS.remove_logger(counter)

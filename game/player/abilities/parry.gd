@@ -179,6 +179,7 @@ func _parry(attack: AttackScript, attacker: Node3D) -> void:
 		attack.parried.emit(_player)
 	elif who != null and who.has_method(&"try_parry"):
 		who.call(&"try_parry", _player)
+	_mark_parry_staggered(who)
 	var rage: Node = _player.get_node_or_null(^"Rage")
 	if rage != null and rage.has_method(&"register_parry"):
 		rage.call(&"register_parry")
@@ -191,6 +192,20 @@ func _parry(attack: AttackScript, attacker: Node3D) -> void:
 	# the bus signal belongs to lane core; forwarded as soon as it is declared
 	if Events.has_signal(BUS_SIGNAL):
 		Events.emit_signal(BUS_SIGNAL, who)
+
+
+## Flags a parried enemy for `SatchelDrops` while its stagger lasts.
+func _mark_parry_staggered(who: Node3D) -> void:
+	if who == null or not who.has_method(&"is_staggered") or not who.call(&"is_staggered"):
+		return
+	who.set_meta(AttackScript.PARRY_STAGGER_META, true)
+	if who.has_signal(&"stagger_ended") and not who.is_connected(&"stagger_ended", _clear_mark.bind(who)):
+		who.connect(&"stagger_ended", _clear_mark.bind(who), CONNECT_ONE_SHOT)
+
+
+func _clear_mark(who: Node) -> void:
+	if is_instance_valid(who):
+		who.remove_meta(AttackScript.PARRY_STAGGER_META)
 
 
 ## Hits everything damageable in the short cone ahead, once each.
