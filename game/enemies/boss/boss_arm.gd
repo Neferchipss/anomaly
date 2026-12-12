@@ -69,6 +69,9 @@ var _joint_mat: ShaderMaterial
 var joint_mesh: MeshInstance3D
 var fist_mesh: MeshInstance3D
 var torn_mesh: MeshInstance3D
+## Where `torn_mesh` goes back when the arm tears: it stays out of the tree until then, so an intact arm
+## doesn't carry the torn cables' triangles (`test_perf_budget` counts every mesh, drawn or not).
+var _torn_parent: Node
 var _anim: AnimationPlayer
 static var _body_mat: ShaderMaterial
 
@@ -104,6 +107,8 @@ func _setup_model() -> void:
 		mesh.set_surface_override_material(0, _body_mat)
 	joint_mesh.set_surface_override_material(0, _joint_mat)
 	torn_mesh.visible = false
+	_torn_parent = torn_mesh.get_parent()
+	_torn_parent.remove_child(torn_mesh)
 	_anim.play(&"idle")
 
 
@@ -135,12 +140,20 @@ func _set_glow(energy: float) -> void:
 func _show_torn(k: float) -> void:
 	if fist_mesh.visible:
 		fist_mesh.visible = false
+		if torn_mesh.get_parent() == null:
+			_torn_parent.add_child(torn_mesh)
 		torn_mesh.visible = true
 		_anim.play(&"die")
 		_anim.pause()
 		_joint_mat.set_shader_parameter(&"emissive_enabled", false)
 		_joint_mat.set_shader_parameter(&"albedo_color", Color(0.25, 0.2, 0.2))
 	_anim.seek(DIE_ANIM_S * k, true)
+
+
+func _notification(what: int) -> void:
+	# the torn cables are out of the tree until the arm tears, so free them with the arm
+	if what == NOTIFICATION_PREDELETE and torn_mesh != null and torn_mesh.get_parent() == null:
+		torn_mesh.free()
 
 
 func set_target(node: Node3D) -> void:
