@@ -7,6 +7,8 @@ extends CanvasLayer
 signal opened()
 signal main_menu_requested()
 
+## The pause menu skips focus-loss and pad-loss pauses while a node here is open (#1549).
+const GROUP := &"ending_screen"
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MAIN_MENU_SCENE_PATH := LevelClearScreen.MAIN_MENU_SCENE_PATH
 const CREDITS_SCENE := preload("res://ui/menu/credits_screen.tscn")
@@ -49,6 +51,7 @@ var _hint_device: Node
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if progress == null:
 		Progress.shared()  # must be listening so the best time includes this run
