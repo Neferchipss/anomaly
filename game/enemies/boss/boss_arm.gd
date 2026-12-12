@@ -424,7 +424,9 @@ func _floor_y_below(pos: Vector3) -> float:
 	if not is_inside_tree():
 		return global_position.y
 	var space := get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.5, pos + Vector3.DOWN * FLOOR_PROBE_M, FLOOR_MASK)
+	# Never from above the arm's own mount: the outer catwalk up there stays out of reach (test_boss_fairness.gd).
+	var from := Vector3(pos.x, minf(pos.y, global_position.y) + 0.5, pos.z)
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * FLOOR_PROBE_M, FLOOR_MASK)
 	var exclude: Array[RID] = []
 	if target is CollisionObject3D:
 		exclude.append((target as CollisionObject3D).get_rid())
