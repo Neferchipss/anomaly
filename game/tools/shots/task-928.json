@@ -1,0 +1,24 @@
+{
+ "scene": "res://tools/proof/grapple_anchor_25m_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 540,
+ "initial_settle_frames": 60,
+ "shots": [
+  {
+   "name": "task-928-anchor-25m-lit",
+   "position": [
+    0,
+    1.7,
+    25.0
+   ],
+   "look_at": [
+    0,
+    2.5,
+    0
+   ],
+   "fov": 55,
+   "settle_frames": 20
+  }
+ ]
+}
