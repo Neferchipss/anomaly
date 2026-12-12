@@ -90,6 +90,9 @@ func _ready() -> void:
 	var viewport: Viewport = get_viewport()
 	if viewport != null:
 		viewport.size_changed.connect(_fit_to_viewport)
+	var card: Control = _root.get_node_or_null("Center/Card") as Control
+	if card != null:
+		card.minimum_size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 
 	sync_from_tuning()
@@ -307,10 +310,16 @@ func restart_arena() -> void:
 	set_paused(false)
 	restarted.emit()
 	Events.restart_requested.emit()
+	# A dead player already respawned from the signal; a living one goes through the same path.
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		for h: Node in tree.get_nodes_in_group(&"player_health"):
+			h.call(&"restart_alive")
 
 
 func restart_scene() -> Error:
 	set_paused(false)
+	skills.restart_level()
 	restarted.emit()
 	var tree: SceneTree = get_tree()
 	if tree == null or tree.current_scene == null:
@@ -543,7 +552,12 @@ func _fit_to_viewport() -> void:
 	if viewport == null or _root == null:
 		return
 	var view: Vector2 = viewport.get_visible_rect().size
-	var factor: float = minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y)
+	# The card is taller than 720 design px: shrink until its last button (Quit) is on screen (#1273).
+	var card: Control = _root.get_node_or_null("Center/Card") as Control
+	var design: Vector2 = DESIGN_SIZE
+	if card != null:
+		design = DESIGN_SIZE.max(card.get_combined_minimum_size())
+	var factor: float = minf(view.x / design.x, view.y / design.y)
 	if factor <= 0.0:
 		return
 	_root.scale = Vector2(factor, factor)
