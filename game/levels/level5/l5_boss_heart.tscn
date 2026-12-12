@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_boss_heart.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="2_shutter"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://enemies/jackal_claw/jackal_claw.tscn" id="14_claw"]
 [ext_resource type="Script" path="res://levels/level5/l5_slag_geyser.gd" id="15_geyser"]
 [ext_resource type="Script" path="res://levels/arena/arena_wave.gd" id="16_wavescript"]
+[ext_resource type="Shader" path="res://levels/level5/l5_slag.gdshader" id="22_slag"]
 [ext_resource type="Script" path="res://vfx/boss/boss_feel.gd" id="21_feel"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p1.tres" id="17_w1"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p2.tres" id="18_w2"]
@@ -104,11 +105,8 @@ emission_energy_multiplier = 1.6
 albedo_color = Color(0.7, 0.62, 0.46, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="m_slag"]
-albedo_color = Color(0.32, 0.07, 0.02, 1)
-emission_enabled = true
-emission = Color(1, 0.42, 0.08, 1)
-emission_energy_multiplier = 1.8
+[sub_resource type="ShaderMaterial" id="m_slag"]
+shader = ExtResource("22_slag")
 
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(7, 3, 2.4)
