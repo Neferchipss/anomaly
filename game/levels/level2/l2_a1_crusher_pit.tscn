@@ -901,10 +901,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7, 2.6, -9.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 2.6, -9.5)
 
 [node name="Grapple_SE" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 2.6, 9.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 5.2, 9.5)
 
 [node name="Grapple_SW" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7, 2.6, 9.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 2.6, 9.5)
 
 [node name="PickupSpots" type="Node3D" parent="."]
 

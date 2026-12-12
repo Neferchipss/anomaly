@@ -7,6 +7,9 @@ const SkillTreeScript := preload("res://core/skill_tree.gd")
 const PATH := "user://skills.cfg"
 const HEADLESS_PATH := "user://skills_headless.cfg"
 const SECTION := "skills"
+## DESIGN.md Points (Decided 2026-12-11): the first clear of the final boss pays the 4 points once
+## meant for a harder difficulty. `award` keeps it to once per save and refuses it under Borrowed Time.
+const BOSS_CLEAR_POINTS := 4
 
 ## Where this instance saves. Tests set it before adding the node to the tree.
 var save_path: String = ""
@@ -202,6 +205,13 @@ func reopen() -> void:
 	_set_open(true)
 
 
+## RESTART LEVEL: the traversal before arena 1 again, with the saved tree (stale arena picks dropped).
+func restart_level() -> void:
+	_on_restart_requested()
+	_arena_picks_valid = false
+	reopen()
+
+
 func _set_open(value: bool) -> void:
 	if _open == value:
 		return
@@ -271,9 +281,11 @@ func _on_boss_started(_weakpoints_per_phase: Array[int]) -> void:
 	_lock_for_fight()
 
 
+## DESIGN.md Points: the final boss pays once (the boss itself pays no arena points, D-005).
 func _on_boss_defeated() -> void:
 	_arena_picks_valid = false
 	_set_open(true)
+	award(&"boss_clear", BOSS_CLEAR_POINTS)
 
 
 func _lock_for_fight() -> void:
