@@ -3,7 +3,6 @@
  "scene": "res://levels/level4/l4_a2_killing_yard.tscn",
  "counters": {
   "tris": 285768,
-  "casters": 345,
   "dir_splits": 4,
   "dir_distance": 120
  }
