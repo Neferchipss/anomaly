@@ -151,7 +151,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(ACTION_PAUSE, false):
-		# The death screen and the level-clear card own the pause action while open.
+		# The death screen, the level-clear card, a terminal's Upgrades and the ending card own the
+		# pause action while open.
 		if not _is_open and _blocking_screen_up():
 			return
 		toggle_pause()
@@ -191,7 +192,10 @@ func _blocking_screen_up() -> bool:
 	var tree: SceneTree = get_tree()
 	if tree == null:
 		return false
-	for group: StringName in [&"death_screen", &"level_clear_screen"]:
+	# Each of these already pauses the tree and owns the screen while open: a skill terminal's
+	# Upgrades screen and the ending card sit above the pause layer, so a card opened under them
+	# would stay behind once they close (#1549).
+	for group: StringName in [&"death_screen", &"level_clear_screen", &"skill_terminal", &"ending_screen"]:
 		for node: Node in tree.get_nodes_in_group(group):
 			if node.has_method(&"is_open") and node.call(&"is_open"):
 				return true
