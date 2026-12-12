@@ -714,7 +714,7 @@ func _end_charge(hit_wall: bool) -> void:
 	if hit_wall:
 		# Stunned against the wall: apply_stagger resets the stance and gives the token back.
 		charge_ended.emit(true, distance)
-		apply_stagger(tune.brute_charge_stun_s)
+		apply_stagger(tune.brute_charge_stun_s, 1.0)
 		return
 	release_attack_token()
 	if _visual != null:
@@ -746,7 +746,8 @@ func _tick_backhand(delta: float) -> void:
 	stop_parry_tell()
 	var tune := Tune.data
 	var in_reach: bool = _flat_to_target().length() <= tune.brute_backhand_range_m * 1.3 \
-			and _angle_to_target_deg() <= tune.brute_backhand_arc_deg * 0.6
+			and _angle_to_target_deg() <= tune.brute_backhand_arc_deg * 0.6 \
+			and absf(_target.global_position.y - global_position.y) < 2.5
 	if _visual != null:
 		_visual.backhand_strike()
 	if in_reach and is_instance_valid(_target):
@@ -820,10 +821,14 @@ func _on_tank_hitbox_broken(_weakpoint_id: StringName) -> void:
 		_visual.detonate_tank()
 	var dealt: float = 0.0
 	if damageable != null:
+		# Full body damage even while cabled: the tank is a weakpoint burst, not a body hit.
+		var prev_scale: float = body_damage_scale
+		body_damage_scale = 1.0
 		dealt = damageable.apply_damage(blast, self, false)
+		body_damage_scale = prev_scale
 	tank_detonated.emit(dealt)
 	if not is_dead:
-		apply_stagger(Tune.data.brute_tank_stagger_s)
+		apply_stagger(Tune.data.brute_tank_stagger_s, 1.0)
 
 
 func _nav_dir(goal: Vector3, delta: float, fallback: Vector3) -> Vector3:

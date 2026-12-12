@@ -372,7 +372,7 @@ func _remove_cable(ally: Node, reason: StringName, stagger: bool) -> void:
 	if line is HeraldCableScript and is_instance_valid(line):
 		(line as HeraldCableScript).snap()
 	if stagger and is_instance_valid(ally) and ally.has_method(&"apply_stagger"):
-		ally.call(&"apply_stagger", Tune.data.herald_crown_break_stagger_s)
+		ally.call(&"apply_stagger", Tune.data.herald_crown_break_stagger_s, 1.0)
 	cable_removed.emit(ally, reason)
 
 
@@ -460,13 +460,21 @@ func _tick_blast_tell(delta: float) -> void:
 		_fire_blast()
 
 
+## The horn reaches only targets within this height of the Herald (same band as the Brute charge).
+const HORN_REACH_HEIGHT_M := 2.5
+
+
+func _in_horn_height(target: Node3D) -> bool:
+	return absf(target.global_position.y - global_position.y) < HORN_REACH_HEIGHT_M
+
+
 func _fire_blast() -> void:
 	_blasts_fired += 1
 	var hit: bool = false
 	if is_instance_valid(_target):
 		var flat: Vector3 = _target.global_position - global_position
 		flat.y = 0.0
-		if flat.length() <= Tune.data.herald_blast_trigger_m:
+		if flat.length() <= Tune.data.herald_blast_trigger_m and _in_horn_height(_target):
 			hit = true
 			var away: Vector3 = flat.normalized() if flat.length_squared() > 0.0001 else -global_basis.z
 			if _target.has_method(&"apply_damage"):
@@ -539,7 +547,7 @@ func _tick_hold(delta: float) -> void:
 	var dist: float = flat.length()
 	var dir: Vector3 = flat.normalized() if dist > 0.01 else Vector3.ZERO
 
-	if dist <= tune.herald_blast_trigger_m and _blast_cooldown_left <= 0.0:
+	if dist <= tune.herald_blast_trigger_m and _blast_cooldown_left <= 0.0 and _in_horn_height(_target):
 		if _begin_blast_tell():
 			_steer(Vector3.ZERO, delta)
 			return
