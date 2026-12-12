@@ -1,0 +1,14 @@
+{
+ "scene": "res://levels/level3/level_3.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1280,
+ "height": 720,
+ "initial_settle_frames": 30,
+ "default_settle_frames": 30,
+ "shots": [
+  {"name": "task-1146-after-bazaar-street", "position": [-2.0, -3.02, -244.4], "look_at": [0.5, -2.72, -277.4], "fov": 70},
+  {"name": "task-1146-after-plaza-pier", "position": [-4.6, -3.67, -549.0], "look_at": [0.0, -3.67, -563.8], "fov": 72},
+  {"name": "task-1146-after-plaza-deck", "position": [-9.0, 2.83, -544.8], "look_at": [6.0, -2.37, -552.8], "fov": 72},
+  {"name": "task-1146-after-shanty", "position": [0.0, 1.7, -20.0], "look_at": [0.0, 1.0, -60.0], "fov": 72}
+ ]
+}
