@@ -135,9 +135,12 @@ func test_kill_marker_colours() -> void:
 	ch.free()
 
 
-func _on_sound(cue: StringName, _s: AudioStreamWAV, p: AudioStreamPlayer) -> void:
+## Records only the kill stings: a weakpoint kill also layers #844's recorded ding-pop after its sting.
+func _on_sound(cue: StringName, _s: AudioStream, p: Node) -> void:
+	if cue != CombatAudio.CUE_KILL_STING and cue != CombatAudio.CUE_KILL_STING_WEAKPOINT:
+		return
 	_cues.append(cue)
-	_dbs.append(p.volume_db)
+	_dbs.append(float(p.get(&"volume_db")))
 
 
 func test_kill_sting_plays_once_and_weakpoint_is_bigger() -> void:
@@ -153,8 +156,8 @@ func test_kill_sting_plays_once_and_weakpoint_is_bigger() -> void:
 	Events.enemy_killed.emit(null, true)
 	if _cues != [CombatAudio.CUE_KILL_STING_WEAKPOINT] or not is_equal_approx(_dbs[0], -3.0):
 		fail("expected one weakpoint sting at -3 dB, got %s %s" % [_cues, _dbs])
-	var small: AudioStreamWAV = audio.get_stream(CombatAudio.CUE_KILL_STING)
-	var big: AudioStreamWAV = audio.get_stream(CombatAudio.CUE_KILL_STING_WEAKPOINT)
+	var small: AudioStreamWAV = audio.get_stream(CombatAudio.CUE_KILL_STING) as AudioStreamWAV
+	var big: AudioStreamWAV = audio.get_stream(CombatAudio.CUE_KILL_STING_WEAKPOINT) as AudioStreamWAV
 	var small_ms: float = small.data.size() / 2.0 / small.mix_rate * 1000.0
 	var big_ms: float = big.data.size() / 2.0 / big.mix_rate * 1000.0
 	if absf(small_ms - 50.0) > 1.0 or absf(big_ms - 90.0) > 1.0:
