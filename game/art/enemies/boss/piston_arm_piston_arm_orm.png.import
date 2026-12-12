@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://6eommv76p6i8"
 path.s3tc="res://.godot/imported/piston_arm_piston_arm_orm.png-4da8a6c007b69641c51ae48024a809fd.s3tc.ctex"
-path.etc2="res://.godot/imported/piston_arm_piston_arm_orm.png-4da8a6c007b69641c51ae48024a809fd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/enemies/boss/piston_arm_piston_arm_orm.png"
-dest_files=["res://.godot/imported/piston_arm_piston_arm_orm.png-4da8a6c007b69641c51ae48024a809fd.s3tc.ctex", "res://.godot/imported/piston_arm_piston_arm_orm.png-4da8a6c007b69641c51ae48024a809fd.etc2.ctex"]
+dest_files=["res://.godot/imported/piston_arm_piston_arm_orm.png-4da8a6c007b69641c51ae48024a809fd.s3tc.ctex"]
 
 [params]
 

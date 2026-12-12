@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://beou33d28trdi"
 path.s3tc="res://.godot/imported/decals.png-41fbad4362c944d63b8a7b803ddee6e7.s3tc.ctex"
-path.etc2="res://.godot/imported/decals.png-41fbad4362c944d63b8a7b803ddee6e7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/env/level1/textures/decals.png"
-dest_files=["res://.godot/imported/decals.png-41fbad4362c944d63b8a7b803ddee6e7.s3tc.ctex", "res://.godot/imported/decals.png-41fbad4362c944d63b8a7b803ddee6e7.etc2.ctex"]
+dest_files=["res://.godot/imported/decals.png-41fbad4362c944d63b8a7b803ddee6e7.s3tc.ctex"]
 
 [params]
 
