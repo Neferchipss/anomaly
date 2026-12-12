@@ -97,6 +97,29 @@ func test_reset_puts_the_default_pad_bindings_back() -> void:
 	_close_menu(menu)
 
 
+## #1701: L3 + R3 is one Rage binding. Taking either stick gives Rage the old binding, not a lone stick.
+func test_taking_a_stick_click_moves_rage_off_both_sticks() -> void:
+	for stick: JoyButton in [JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK]:
+		var menu: OptionsMenu = await _open_menu()
+		var rage_default: Array = _codes(&"rage", &"pad")
+		var parry_old: Array = _codes(&"parry", &"pad")
+		if parry_old != ["joy:%d" % JOY_BUTTON_RIGHT_SHOULDER]:
+			fail("default parry pad should be RB: %s" % str(parry_old))
+		menu.settings.rebind(&"parry", _button(stick))
+		if _codes(&"parry", &"pad") != ["joy:%d" % stick]:
+			fail("parry not on stick %d: %s" % [stick, str(_codes(&"parry", &"pad"))])
+		var rage_now: Array = _codes(&"rage", &"pad")
+		if rage_now != parry_old:
+			fail("stick %d: rage must take parry's old binding %s, got %s" % [stick, str(parry_old), str(rage_now)])
+		for code: String in rage_now:
+			if code == "joy:%d" % JOY_BUTTON_LEFT_STICK or code == "joy:%d" % JOY_BUTTON_RIGHT_STICK:
+				fail("stick %d: rage kept a lone stick click %s" % [stick, code])
+		menu.settings.reset_bindings()
+		if _codes(&"rage", &"pad") != rage_default:
+			fail("RESET must put L3 + R3 back on rage: %s" % str(_codes(&"rage", &"pad")))
+		_close_menu(menu)
+
+
 func test_a_trigger_axis_can_be_captured_and_a_small_push_is_ignored() -> void:
 	var menu: OptionsMenu = await _open_menu()
 	menu.start_rebind(&"parry", SettingsScript.PAD)
