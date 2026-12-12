@@ -64,7 +64,7 @@ const PLAZA_ITEMS: Array[String] = [
 ## alcove and the far end of the exit corridor.
 const TOY_SPOTS: Dictionary = {
 	"Ledger/Toys/YardSign": Vector3(3.4, 3.5, 23.2),
-	"L3Ledger/Toys/ShantySign": Vector3(9.4, -9.27, -143.0),
+	"L3Ledger/Toys/ShantySign": Vector3(9.4, -9.27, -146.3), # 20 m from the Plaza Brute's spawn (test_level_signs)
 }
 ## The Level 3 Remnants carried here take the ids of the two Level 2 ones lost with the dropped connectors,
 ## so they match the catalog and count for this level (#1517 settles the final totals).
