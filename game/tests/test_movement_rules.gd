@@ -1,6 +1,5 @@
 extends RefCounted
 const BANNED: Array[StringName] = [&"sprint", &"run", &"crouch_sprint"]
-
 var _failed: Array[String] = []
 
 
