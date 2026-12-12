@@ -41,6 +41,7 @@ func _ready() -> void:
 	layer.add_child(_fade)
 	add_child(layer)
 	Events.arena_started.connect(_on_arena_started)
+	add_to_group(&"player_health")
 	Events.restart_requested.connect(_on_restart_requested)
 	# deferred: the spawner may still move the player, and a HUD may not be listening yet
 	_start.call_deferred()
@@ -107,7 +108,8 @@ func _die() -> void:
 
 func _respawn() -> void:
 	is_dead = false
-	health = _checkpoint_health
+	# DESIGN → Respawn health: a death never restarts the player below the floor (50% of max).
+	health = maxf(_checkpoint_health, Tune.data.player_max_health * Tune.data.respawn_health_floor_frac)
 	_player.global_transform = _checkpoint_transform
 	_player.velocity = Vector3.ZERO
 	_player.motion_locked = false
@@ -146,6 +148,12 @@ func _announce() -> void:
 
 func _on_arena_started(_arena_id: StringName) -> void:
 	save_checkpoint()
+
+
+## Pause > RESTART ARENA while alive: the same respawn path the death screen uses.
+func restart_alive() -> void:
+	if not is_dead:
+		_respawn()
 
 
 func _on_restart_requested() -> void:
