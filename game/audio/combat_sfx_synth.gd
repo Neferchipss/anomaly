@@ -3,7 +3,9 @@ extends RefCounted
 ## Procedural 16-bit 44.1 kHz PCM synthesizer for Anomaly's combat audio cues (#229).
 ## Produces deterministic, clip-free `AudioStreamWAV` assets tuned against
 ## `kb/references/combat-audio-feedback.md` (DOOM Eternal, ULTRAKILL, Sekiro):
-## - Parry clang: 4-layer metallic steel clash (crack + 2–5 kHz steel ring + weight thump + spark tail)
+## #844: the game plays recorded ElevenLabs takes now (`CombatAudio`). Kept: the parry chime, weakpoint
+## and body-hit builders (test_boss_audio and test_jackal_pouncer_audio compare against them as references) and
+## the Pouncer builders (task383_proof_dump); the parry clang builder is gone.
 ## - Parryable chime: bright rising metallic shing + crystalline G6/D7/G7 triad
 ## - Weakpoint hit: DOOM Eternal cork-pop chirp + ULTRAKILL A6/E7 precision ping + tight punch
 ## - Body hit: dry, muted low-mid thud for unmistakable spectral contrast
@@ -11,66 +13,6 @@ extends RefCounted
 const SAMPLE_RATE := 44100
 const MAX_INT16 := 32767.0
 const FADE_OUT_S := 0.012
-
-
-## Builds the parry success clang (Sekiro/ULTRAKILL 4-layer metallic deflect, ~0.56 s).
-static func build_parry_clang() -> AudioStreamWAV:
-	var duration_s: float = 0.56
-	var count: int = int(round(duration_s * SAMPLE_RATE))
-	var samples := PackedFloat32Array()
-	samples.resize(count)
-
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 0x50415259 # "PARY"
-	var prev_noise: float = 0.0
-
-	# Inharmonic steel-bar partials centered in the 2–5 kHz clang sweet spot.
-	var freqs := PackedFloat32Array([780.0, 2153.0, 2161.0, 3175.0, 4212.0, 5320.0])
-	var amps := PackedFloat32Array([0.30, 0.42, 0.16, 0.36, 0.24, 0.14])
-	var decays := PackedFloat32Array([0.24, 0.28, 0.26, 0.21, 0.14, 0.09])
-
-	var inv_sr: float = 1.0 / float(SAMPLE_RATE)
-	var sub_f0: float = 145.0
-	var sub_f1: float = 54.0
-	var sub_tau: float = 0.024
-
-	for i: int in count:
-		var t: float = float(i) * inv_sr
-		var attack: float = minf(t / 0.0012, 1.0)
-
-		var raw_noise: float = rng.randf_range(-1.0, 1.0)
-		var hp_noise: float = (raw_noise - prev_noise) * 0.5
-		prev_noise = raw_noise
-
-		# Layer A: instantaneous metallic transient crack + high ping spike.
-		var crack_env: float = exp(-t / 0.0024)
-		var crack: float = (
-			hp_noise * 0.65
-			+ sin(TAU * 4250.0 * t) * 0.45
-			+ sin(TAU * 6820.0 * t) * 0.30
-		) * crack_env * 0.55
-
-		# Layer B: singing inharmonic steel body with brief metallic FM bite.
-		var fm_index: float = 1.35 * exp(-t / 0.032)
-		var fm_mod: float = sin(TAU * 1340.0 * t) * fm_index
-		var body: float = 0.0
-		for p: int in freqs.size():
-			var p_env: float = exp(-t / decays[p])
-			body += sin(TAU * freqs[p] * t + fm_mod * (0.45 if p > 0 else 0.15)) * amps[p] * p_env
-
-		# Layer C: kinetic low-end weight thump (integrated pitch drop, zero bass mud).
-		var sub_phase: float = TAU * (sub_f1 * t + (sub_f0 - sub_f1) * sub_tau * (1.0 - exp(-t / sub_tau)))
-		var sub_env: float = exp(-t / 0.036)
-		var sub: float = tanh(sin(sub_phase) * 1.4) * sub_env * 0.56
-
-		# Layer D: cyan spark shimmer noise tail.
-		var spark_mod: float = 0.65 + 0.35 * sin(TAU * 92.0 * t)
-		var spark: float = hp_noise * exp(-t / 0.052) * spark_mod * 0.24
-
-		var mix: float = tanh((crack + body + sub + spark) * 1.15) * attack
-		samples[i] = mix
-
-	return _finalize_stream(samples, 0.90)
 
 
 ## Builds the parryable cyan-tell chime (ULTRAKILL bright rising glint + crystalline triad, ~0.30 s).
