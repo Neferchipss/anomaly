@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://by5rkpepyujtv"
 path.s3tc="res://.godot/imported/grapple_anchor.png-608ac1132ff386a7a70e245e74facf96.s3tc.ctex"
-path.etc2="res://.godot/imported/grapple_anchor.png-608ac1132ff386a7a70e245e74facf96.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/grapple_anchor.png"
-dest_files=["res://.godot/imported/grapple_anchor.png-608ac1132ff386a7a70e245e74facf96.s3tc.ctex", "res://.godot/imported/grapple_anchor.png-608ac1132ff386a7a70e245e74facf96.etc2.ctex"]
+dest_files=["res://.godot/imported/grapple_anchor.png-608ac1132ff386a7a70e245e74facf96.s3tc.ctex"]
 
 [params]
 
