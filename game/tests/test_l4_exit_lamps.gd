@@ -6,6 +6,11 @@ const ARENAS := {
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": &"l4_a1_checkpoint_rampart",
 	"res://levels/level4/l4_a2_killing_yard.tscn": &"l4_a2_killing_yard",
 }
+## A2 already has 3 lights, so its trail is 2 lamps to stay within the 6-light budget.
+const LAMP_COUNT := {
+	&"l4_a1_checkpoint_rampart": 4,
+	&"l4_a2_killing_yard": 2,
+}
 const MAX_LIGHTS := 5
 const DIM := 0.4
 const LIT := 1.2
@@ -37,8 +42,8 @@ func test_lamps_dim_then_lit_on_own_arena_clear() -> void:
 			continue
 		var lamps: Array[OmniLight3D] = crumbs.lamps()
 		var glow: SpotLight3D = crumbs.get_node_or_null("ExitGlow") as SpotLight3D
-		if lamps.size() != 4:
-			fail("%s has %d lamps, need 4" % [path, lamps.size()])
+		if lamps.size() != LAMP_COUNT[id]:
+			fail("%s has %d lamps, need %d" % [path, lamps.size(), LAMP_COUNT[id]])
 		if glow == null:
 			fail("%s missing ExitGlow" % path)
 			tree.root.remove_child(scene)
