@@ -32,7 +32,7 @@ const LOS_GIVE_UP_DETOUR_S := 2.5
 const ENGAGE_MAX_M := 18.0
 const REPATH_INTERVAL_S := 0.5
 const WAYPOINT_RADIUS_M := 0.6
-const STRAFE_RECOVERY_S := 0.6
+const UNSTICK_STRAFE_S := 0.6
 const GRAPPLE_AIM_S := 0.2
 const GRAPPLE_SEEK_RANGE_M := 30.0
 const UNEMBED_RAY_M := 8.0
@@ -118,8 +118,8 @@ var _path_goal: Vector3 = Vector3.ZERO
 var _no_los_s: float = 0.0
 var _detour_left: float = 0.0
 var _stuck_count: int = 0
-var _strafe_left: float = 0.0
-var _strafe_side: float = 1.0
+var _unstick_left: float = 0.0
+var _unstick_side: float = 1.0
 var _grapple_point: Node3D = null
 var _grapple_left: float = 0.0
 
@@ -263,7 +263,7 @@ func start_run() -> void:
 	_no_los_s = 0.0
 	_detour_left = 0.0
 	_stuck_count = 0
-	_strafe_left = 0.0
+	_unstick_left = 0.0
 	_grapple_point = null
 	_grapple_left = 0.0
 	_late_aim_on = false
@@ -415,7 +415,7 @@ func _step_arena_entry(delta: float) -> void:
 func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: float) -> void:
 	var goal: Vector3 = _player.global_position
 	var has_goal: bool = false
-	_strafe_left = maxf(0.0, _strafe_left - delta)
+	_unstick_left = maxf(0.0, _unstick_left - delta)
 	_detour_left = maxf(0.0, _detour_left - delta)
 	if _no_los_s >= LOS_GIVE_UP_S:
 		_no_los_s = 0.0
@@ -465,8 +465,8 @@ func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: fl
 		var away := Vector3(_player.global_position.x - target.global_position.x, 0.0, _player.global_position.z - target.global_position.z)
 		if away.length_squared() > 0.01:
 			world_dir = (world_dir * 0.4 + away.normalized() * 0.6).normalized()
-	if _strafe_left > 0.0:
-		world_dir = (world_dir * 0.25 + world_dir.cross(Vector3.UP) * _strafe_side).normalized()
+	if _unstick_left > 0.0:
+		world_dir = (world_dir * 0.25 + world_dir.cross(Vector3.UP) * _unstick_side).normalized()
 	world_dir = _avoid_drop(world_dir, goal)
 	var local_dir: Vector3 = Basis(Vector3.UP, -_player.rotation.y) * world_dir
 	_apply_axis_actions(&"move_right", &"move_left", local_dir.x)
@@ -582,8 +582,8 @@ func _check_stuck(delta: float, target: Node3D) -> void:
 		return
 	_stuck_count += 1
 	Input.action_press(&"jump", 1.0)
-	_strafe_side = 1.0 if _rng.randf() < 0.5 else -1.0
-	_strafe_left = STRAFE_RECOVERY_S
+	_unstick_side = 1.0 if _rng.randf() < 0.5 else -1.0
+	_unstick_left = UNSTICK_STRAFE_S
 	_repath_left = 0.0
 	if _stuck_count >= 2 and target != null:
 		_grapple_point = _find_grapple_toward(target)
