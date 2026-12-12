@@ -450,7 +450,7 @@ material = SubResource("m_hull")
 [node name="Cover" type="Node3D" parent="Geometry"]
 
 [node name="BusHull_1_StepCrate" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 0.39431, 0.77624, 4.96486)
+transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.25431, 0.83224, 6.19486)
 use_collision = true
 size = Vector3(1.6, 1.1, 1.6)
 material = SubResource("m_crate")
@@ -462,7 +462,7 @@ size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
 
 [node name="BusHull_2_StepCrate" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -0.59431, 0.27676, -6.0238)
+transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -1.45431, 0.33276, -4.7938)
 use_collision = true
 size = Vector3(1.6, 1.1, 1.6)
 material = SubResource("m_crate")
