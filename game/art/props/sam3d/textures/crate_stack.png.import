@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c52wx4pdmu1ys"
 path.s3tc="res://.godot/imported/crate_stack.png-184209f4cc188f937df2749bf5e0ae32.s3tc.ctex"
-path.etc2="res://.godot/imported/crate_stack.png-184209f4cc188f937df2749bf5e0ae32.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/crate_stack.png"
-dest_files=["res://.godot/imported/crate_stack.png-184209f4cc188f937df2749bf5e0ae32.s3tc.ctex", "res://.godot/imported/crate_stack.png-184209f4cc188f937df2749bf5e0ae32.etc2.ctex"]
+dest_files=["res://.godot/imported/crate_stack.png-184209f4cc188f937df2749bf5e0ae32.s3tc.ctex"]
 
 [params]
 
