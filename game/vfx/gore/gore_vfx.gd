@@ -10,6 +10,8 @@ extends Node3D
 const SHADER_INK_SPLAT := preload("res://shaders/vfx/spatial_vfx_ink_splat.gdshader")
 const SHADER_GIB := preload("res://shaders/vfx/spatial_vfx_comic_gib.gdshader")
 const SHADER_GIB_OUTLINE := preload("res://shaders/vfx/spatial_vfx_comic_gib_outline.gdshader")
+const BreakableScript := preload("res://systems/breakable/breakable.gd")
+const SecretPadlockScript := preload("res://systems/secret/secret_padlock.gd")
 
 const SHAPE_SPLAT_BURST := 0.0
 const SHAPE_INK_DROPLET := 1.0
@@ -402,6 +404,8 @@ func _on_hit_landed(
 		return
 	if not _is_gore_enabled():
 		return
+	if _is_prop(target):
+		return
 
 	var hit_normal: Vector3 = normal.normalized()
 	if hit_normal.length_squared() < 0.001:
@@ -478,6 +482,16 @@ func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 
 func _is_gore_enabled() -> bool:
 	return Tune.data.gore_enabled if Tune.data != null else true
+
+
+## Props (breakables, the secret padlock) don't bleed. The signal may carry the prop or a part of it.
+func _is_prop(target: Node) -> bool:
+	if target == null or not is_instance_valid(target):
+		return false
+	for node: Node in [target, target.get_parent(), target.owner]:
+		if node is BreakableScript or node is SecretPadlockScript:
+			return true
+	return false
 
 
 func _record_target_hit(
