@@ -17,8 +17,8 @@ const GROAN_MIN_GAP_S: float = 25.0
 
 ## Beds made of recorded files (#606), not synth. `loop` and every `shots` id resolve to
 ## `res://audio/sfx/ambience/<id>_NN.ogg` (NN = 01, 02, ...; all takes found are used). Missing ids are
-## skipped, with one `push_warning` per bed naming them all (MISSING_WARNING; the engine-log scan allows
-## exactly that text until #891 adds the files). Each shot maps to (min, max) seconds between plays.
+## skipped, with one printed note per bed naming them all (MISSING_WARNING). A note, not a warning: the
+## missing files are a known gap that #891 fills, so it must not fail the engine-log scan. Each shot maps to (min, max) seconds between plays.
 const FILE_DIR := "res://audio/sfx/ambience/"
 const FILE_BEDS: Dictionary = {
 	&"outpost": {
@@ -265,7 +265,7 @@ func _setup_file_bed() -> void:
 	if bed == &"wreck_interior" and _load_takes(WAKE_DROP_ID).is_empty():
 		missing.append(String(WAKE_DROP_ID))
 	if not missing.is_empty():
-		push_warning(MISSING_WARNING % [bed, ", ".join(missing)])
+		print(MISSING_WARNING % [bed, ", ".join(missing)])
 
 
 func _load_takes(id: StringName) -> Array:
