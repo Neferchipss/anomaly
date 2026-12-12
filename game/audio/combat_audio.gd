@@ -8,12 +8,18 @@ extends Node
 ##   `damage > 0.0`, contrasted against a muted low-mid body hit when `is_weakpoint = false`,
 ##   with real-time cooldown coalescing so rapid Volley pellets never stack into clipped noise.
 ##
-## All sounds are procedurally synthesized in `CombatSfxSynth` and routed through the named
+## All sounds are baked WAVs (#786, from `CombatSfxSynth` via `res://audio/sfx/combat/bake.gd`) and routed through the named
 ## `sfx` audio bus (`AudioBuses`). Zero per-event heap allocations.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/combat_sfx_synth.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
+
+## Baked cues: the one place that names the files, so the sound pass (#732) swaps them in one edit.
+const STREAM_PARRY_CLANG: AudioStreamWAV = preload("res://audio/sfx/combat/parry_clang.res")
+const STREAM_PARRY_CHIME: AudioStreamWAV = preload("res://audio/sfx/combat/parry_chime.res")
+const STREAM_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/weakpoint_hit.res")
+const STREAM_RAGE_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/rage_weakpoint_hit.res")
+const STREAM_BODY_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/body_hit.res")
 
 const CUE_PARRY_CLANG := &"parry_clang"
 const CUE_PARRY_CHIME := &"parry_chime"
@@ -138,7 +144,7 @@ func poll_armed_attacks() -> int:
 	return chimed_now
 
 
-## Returns the synthesized `AudioStreamWAV` for a given cue (`CUE_*`).
+## Returns the baked `AudioStreamWAV` for a given cue (`CUE_*`).
 func get_stream(cue: StringName) -> AudioStreamWAV:
 	match cue:
 		CUE_PARRY_CLANG:
@@ -181,11 +187,11 @@ func reset_telemetry() -> void:
 
 
 func _build_streams() -> void:
-	_stream_parry_clang = SynthScript.build_parry_clang()
-	_stream_parry_chime = SynthScript.build_parry_chime()
-	_stream_weakpoint_hit = SynthScript.build_weakpoint_hit(false)
-	_stream_rage_weakpoint_hit = SynthScript.build_weakpoint_hit(true)
-	_stream_body_hit = SynthScript.build_body_hit()
+	_stream_parry_clang = STREAM_PARRY_CLANG
+	_stream_parry_chime = STREAM_PARRY_CHIME
+	_stream_weakpoint_hit = STREAM_WEAKPOINT_HIT
+	_stream_rage_weakpoint_hit = STREAM_RAGE_WEAKPOINT_HIT
+	_stream_body_hit = STREAM_BODY_HIT
 
 
 func _build_voice_pools() -> void:
