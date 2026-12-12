@@ -1300,6 +1300,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 6.1, -13.5)
 
 [node name="Grapple_NE_Ledge" parent="GrapplePoints" instance=ExtResource("6_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 6.1, -13.5)
+sealed_by_arena = &"l3_a2_overpass_plaza"
 
 [node name="Grapple_SW_Terrace" parent="GrapplePoints" instance=ExtResource("6_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 3.35, 9)

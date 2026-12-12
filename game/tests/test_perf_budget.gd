@@ -3,20 +3,22 @@ extends RefCounted
 ##
 ## How the ratchet works
 ## - BUDGET is the target per piece kind (arena / corridor / boss / level). Every scene must end up under it.
-## - KNOWN_OVER lists the scenes that are over budget TODAY, with today's measured number per counter.
+## - KNOWN_OVER lists the scenes that are over budget TODAY, with today's measured number per counter. It lives
+##   one small file per scene in game/tests/perf_budgets/ (so two perf fixes never edit the same lines).
 ##   A scene passes while each counter is at or under its allowlisted number. It FAILS if a counter goes
 ##   more than GROWTH_TOLERANCE (10%) above it (the game got heavier; the message prints the number to paste),
 ##   or if a scene within budget goes over it, or if an entry is stale (the counter is now within BUDGET, or the
 ##   scene is gone): then the entry must be deleted.
-## - The same pattern covers enemy scenes (ENEMY_KNOWN_OVER), texture imports (KNOWN_LOSSLESS,
+## - The same pattern covers enemy scenes (ENEMY_KNOWN_OVER) and arena+wave scenes (ARENA_WAVE_KNOWN_OVER; same
+##   folder), and texture imports (KNOWN_LOSSLESS,
 ##   KNOWN_OVERSIZE), project / export settings (KNOWN_SETTING_GAPS) and runtime synthesis (KNOWN_SYNTH_CALLERS).
 ##
 ## How a perf task removes its entries
 ## 1. Make the speed-up. 2. Run this test: it prints "NOTE: lower ..." lines for every number that dropped and
-##    "stale" failures for every counter now within budget. 3. Lower the numbers / delete the entries it names
+##    "stale" failures for every counter now within budget. 3. Lower the numbers / delete the entries it names (edit the scene's file in game/tests/perf_budgets/)
 ##    (never raise one: a raise needs a reason in the PR). The numbers can only go down.
 ##
-## Print today's numbers as a ready-to-paste KNOWN_OVER block:  PERF_MEASURE=1 godot --headless ... run_all.gd
+## Print today's numbers as per-file JSON for game/tests/perf_budgets/:  PERF_MEASURE=1 godot --headless ... run_all.gd
 
 ## A piece already over budget may grow by up to this fraction over its allowlisted number before the test
 ## fails, so legitimate level / boss work does not force every PR to edit the allowlist. A piece at or under
@@ -64,55 +66,15 @@ const ARENA_WAVE_LIMITS := {
 	"res://levels/level4/l4_a2_killing_yard.tscn": {"draw_items": 1194, "tris": 499490},
 	"res://levels/level5/l5_a1_furnace_foundry.tscn": {"draw_items": 831, "tris": 236207},
 }
-## Arena+wave scenes over the design's arena budget today (1,500 draw items, 250k tris), with the measured number
-## (same 10% growth rule as KNOWN_OVER). Remove an entry when the arena gets under budget.
-const ARENA_WAVE_KNOWN_OVER := {
-	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"draw_items": 1595, "tris": 318506},
-	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 454082},
-}
 
 const ENEMY_BUDGET := {"tris": 8000, "draw_items": 16, "omni_spot": 1}
 
-## Scenes over budget today. Remove entries as they are fixed (see header).
-const KNOWN_OVER := {
-	"res://levels/level1/l1_a1_dry_cistern.tscn": {"csg_nodes": 92, "dir_splits": 4, "dir_distance": 110},
-	"res://levels/level1/l1_a2_windmill_basin.tscn": {"csg_nodes": 72, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level1/l1_c1a_sunlit_ridge.tscn": {"draw_items": 1162, "csg_nodes": 75, "omni_spot": 27, "dir_splits": 4, "dir_distance": 190},
-	"res://levels/level1/l1_c1b_siphon_culvert.tscn": {"draw_items": 981, "csg_nodes": 86, "omni_spot": 45, "dir_splits": 4, "dir_distance": 190},
-	"res://levels/level1/l1_c2_exit_connector.tscn": {"csg_nodes": 8, "omni_spot": 8},
-	"res://levels/level1/level_1.tscn": {"draw_items": 3185, "csg_nodes": 306, "omni_spot": 83, "dir_splits": 4, "dir_distance": 190},
-	"res://levels/level2/l2_a1_crusher_pit.tscn": {"csg_nodes": 48, "dir_splits": 4, "dir_distance": 110},
-	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"csg_nodes": 58, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level2/l2_c2a_riggers_gap.tscn": {"csg_nodes": 28, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level2/l2_c2b_cable_catwalk.tscn": {"csg_nodes": 36, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level2/l2_junk_dressing.tscn": {"tris": 174489},  # #919 dressing, over budget: optimise (see #966)
-	"res://levels/level2/level_2.tscn": {"tris": 574923, "csg_nodes": 163, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"csg_nodes": 64, "dir_splits": 4, "dir_distance": 110},
-	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"csg_nodes": 113, "dir_splits": 4, "dir_distance": 135},
-	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"csg_nodes": 63, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/l3_c3b_blast_breach.tscn": {"draw_items": 2931, "tris": 196012, "csg_nodes": 63, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level3/level_3.tscn": {"draw_items": 6486, "tris": 696036, "csg_nodes": 293, "dir_splits": 4, "dir_distance": 220},
-	"res://levels/level5/level_5.tscn": {"omni_spot": 43, "csg_nodes": 341, "dir_splits": 4, "dir_distance": 120},  # #883 Level 5, over budget: optimise (see #967)
-	"res://levels/level4/l4_a1_checkpoint_rampart.tscn": {"csg_nodes": 62, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level4/l4_a2_killing_yard.tscn": {"tris": 288020,"casters": 370, "csg_nodes": 74, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level4/l4_c4a_perimeter_trench.tscn": {"csg_nodes": 174, "omni_spot": 7, "dir_splits": 4, "dir_distance": 320},
-	"res://levels/level4/l4_c4b_armory_gallery.tscn": {"csg_nodes": 140, "dir_splits": 4, "dir_distance": 320},
-	"res://levels/level4/level_4.tscn": {"csg_nodes": 470, "dir_splits": 4, "dir_distance": 320},
-	"res://levels/level5/l5_a1_furnace_foundry.tscn": {"csg_nodes": 80, "omni_spot": 8},
-	"res://levels/level5/l5_boss_heart.tscn": {"csg_nodes": 80, "omni_spot": 18},
-	"res://levels/level5/l5_c5a_breach_intake.tscn": {"csg_nodes": 128, "omni_spot": 8, "dir_splits": 4, "dir_distance": 120},
-	"res://levels/level5/l5_c5b_spine_catwalk.tscn": {"csg_nodes": 57, "omni_spot": 9, "dir_splits": 4, "dir_distance": 120},
-}
-
-const ENEMY_KNOWN_OVER := {
-	"res://enemies/boss/boss_cable.tscn": {"draw_items": 50},
-	"res://enemies/boss/boss_core.tscn": {"tris": 16516, "draw_items": 22},
-	"res://enemies/boss/boss_debug.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
-	"res://enemies/boss/boss_heart.tscn": {"tris": 47892, "draw_items": 250, "omni_spot": 9},
-	"res://enemies/jackal_claw/jackal_claw.tscn": {"tris": 15026},
-	"res://enemies/jackal_pouncer/jackal_pouncer.tscn": {"tris": 11164},
-}
-
+## The known-over numbers (tables KNOWN_OVER, ENEMY_KNOWN_OVER, ARENA_WAVE_KNOWN_OVER) live one file per scene in
+## BUDGET_DIR: {"table": ..., "scene": "res://...", "counters": {...}, "note": optional}. Read once per test run.
+## KNOWN_OVER: scenes over budget today. ENEMY_KNOWN_OVER: enemy scenes over ENEMY_BUDGET. ARENA_WAVE_KNOWN_OVER:
+## arena+biggest-wave scenes over the design's arena budget (same 10% growth rule). Remove entries as they are fixed.
+const BUDGET_DIR := "res://tests/perf_budgets"
+const BUDGET_TABLES: Array[String] = ["KNOWN_OVER", "ENEMY_KNOWN_OVER", "ARENA_WAVE_KNOWN_OVER"]
 ## Textures a .glb / .tscn / .tres uses that are still Lossless (compress/mode 0). Remove when re-imported.
 const KNOWN_LOSSLESS: Array[String] = [
 	"res://art/enemies/herald/herald_herald_albedo.png",
@@ -168,10 +130,73 @@ const KNOWN_SYNTH_CALLERS: Array[String] = [
 ]
 
 var _failed: Array[String] = []
+var _tables: Dictionary = {}  # table name -> {scene path -> {counter -> number}}
+var _table_files: Dictionary = {}  # table name -> {scene path -> file name}
+var budget_dir: String = BUDGET_DIR
 
 
 func fail(msg: String) -> void:
 	_failed.append(msg)
+
+
+## The scene -> counters dictionary of one table, loading the budget files on first use.
+func _known(table: String) -> Dictionary:
+	if _tables.is_empty():
+		_load_budget_files()
+	return _tables.get(table, {})
+
+
+## Reads every *.json in budget_dir. A malformed file, an unknown table, a missing scene or a scene that two files
+## claim fails the test with the file name.
+func _load_budget_files() -> void:
+	for t: String in BUDGET_TABLES:
+		_tables[t] = {}
+		_table_files[t] = {}
+	var files: PackedStringArray = DirAccess.get_files_at(budget_dir)
+	if files.is_empty():
+		fail("%s: no budget files found" % budget_dir)
+	var names: Array = Array(files)
+	names.sort()
+	for fname: String in names:
+		if not fname.ends_with(".json"):
+			continue
+		var text: String = FileAccess.get_file_as_string("%s/%s" % [budget_dir, fname])
+		var data: Variant = JSON.parse_string(text)
+		if not (data is Dictionary):
+			fail("%s/%s: malformed budget file (not a JSON object)" % [budget_dir, fname])
+			continue
+		var d: Dictionary = data
+		var table: String = str(d.get("table", ""))
+		if not BUDGET_TABLES.has(table):
+			fail("%s/%s: unknown table '%s' (expected one of %s)" % [budget_dir, fname, table, ", ".join(BUDGET_TABLES)])
+			continue
+		var scene: String = str(d.get("scene", ""))
+		if scene == "" or not (d.get("counters") is Dictionary):
+			fail("%s/%s: malformed budget file (needs a scene and a counters object)" % [budget_dir, fname])
+			continue
+		if (_tables[table] as Dictionary).has(scene):
+			fail("%s/%s: %s already has an entry for %s in %s" % [budget_dir, fname, table, scene, _table_files[table][scene]])
+			continue
+		_tables[table][scene] = d["counters"]
+		_table_files[table][scene] = fname
+
+
+## The file name a scene's budget entry lives in: res://levels/level3/level_3.tscn -> levels__level3__level_3.json
+## (arena+wave entries get ".arena_wave" before ".json": a level can be in both tables).
+func _budget_file_name(table: String, scene: String) -> String:
+	var base: String = scene.trim_prefix("res://").get_basename().replace("/", "__")
+	return base + (".arena_wave" if table == "ARENA_WAVE_KNOWN_OVER" else "") + ".json"
+
+
+## What PERF_MEASURE prints per scene: the file name, then the JSON to put in it (paste-ready).
+func _budget_file_text(table: String, scene: String, counters: Dictionary) -> String:
+	return "%s/%s\n%s" % [BUDGET_DIR, _budget_file_name(table, scene), JSON.stringify({"table": table, "scene": scene, "counters": counters})]
+
+
+## The budget file of a scene entry, for messages.
+func _file_of(table: String, scene: String) -> String:
+	_known(table)
+	return "%s/%s" % [budget_dir, str((_table_files.get(table, {}) as Dictionary).get(scene, "<file>"))]
 
 
 ## True when PERF_MEASURE is set, or the runner got `-- --measure`: print today's numbers as paste-ready blocks.
@@ -195,9 +220,9 @@ func test_level_scenes_within_budget() -> void:
 			continue
 		measured_all[path] = m
 		_check_scene(path, _kind_of(path), m)
-	for known_path: String in KNOWN_OVER:
+	for known_path: String in _known("KNOWN_OVER"):
 		if not measured_all.has(known_path):
-			fail("KNOWN_OVER has an entry for %s, but that scene no longer exists: remove the entry" % known_path)
+			fail("%s: KNOWN_OVER has an entry for %s, but that scene no longer exists: delete the file" % [_file_of("KNOWN_OVER", known_path), known_path])
 	if measuring:
 		_print_measure_block("KNOWN_OVER", measured_all, true)
 
@@ -231,6 +256,36 @@ func test_decal_and_gpu_particle_counters_fail_the_budget() -> void:
 	light.free()
 	if not probe2._failed.is_empty():
 		fail("10 decals + 50 GPU particles should pass, got: %s" % " ".join(probe2._failed))
+
+
+## A malformed budget file, an unknown table and a duplicate entry each fail with the file name.
+func test_bad_budget_files_fail_with_their_file_name() -> void:
+	var dir: String = "user://perf_budget_probe"
+	DirAccess.make_dir_recursive_absolute(dir)
+	for old: String in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute("%s/%s" % [dir, old])
+	var files := {
+		"good.json": '{"table": "KNOWN_OVER", "scene": "res://a.tscn", "counters": {"tris": 5}}',
+		"broken_syntax.json": '{"table": "KNOWN_OVER", "scene": ',
+		"wrong_table.json": '{"table": "NOPE", "scene": "res://b.tscn", "counters": {}}',
+		"no_counters.json": '{"table": "KNOWN_OVER", "scene": "res://c.tscn"}',
+		"zdup.json": '{"table": "KNOWN_OVER", "scene": "res://a.tscn", "counters": {"tris": 6}}',
+	}
+	for fname: String in files:
+		var f := FileAccess.open("%s/%s" % [dir, fname], FileAccess.WRITE)
+		f.store_string(files[fname])
+		f.close()
+	var probe = get_script().new()
+	probe.budget_dir = dir
+	var known: Dictionary = probe._known("KNOWN_OVER")
+	var text: String = "\n".join(probe._failed)
+	for bad: String in ["broken_syntax.json", "wrong_table.json", "no_counters.json", "zdup.json"]:
+		if not text.contains(bad):
+			fail("a bad budget file %s should fail naming the file, got: %s" % [bad, text])
+	if not known.has("res://a.tscn") or int((known["res://a.tscn"] as Dictionary)["tris"]) != 5:
+		fail("the good budget file should be loaded, got %s" % str(known))
+	for fname: String in files:
+		DirAccess.remove_absolute("%s/%s" % [dir, fname])
 
 
 func test_arena_with_biggest_wave_within_budget() -> void:
@@ -273,9 +328,9 @@ func test_arena_with_biggest_wave_within_budget() -> void:
 	for p: String in ARENA_WAVE_LIMITS:
 		if not measured_all.has(p):
 			fail("ARENA_WAVE_LIMITS has an entry for %s, but that arena (or its waves) no longer exists: remove it" % p)
-	for p: String in ARENA_WAVE_KNOWN_OVER:
+	for p: String in _known("ARENA_WAVE_KNOWN_OVER"):
 		if not measured_all.has(p):
-			fail("ARENA_WAVE_KNOWN_OVER has an entry for %s, but that arena no longer exists: remove it" % p)
+			fail("%s: ARENA_WAVE_KNOWN_OVER has an entry for %s, but that arena no longer exists: delete the file" % [_file_of("ARENA_WAVE_KNOWN_OVER", p), p])
 	var paths: Array = measured_all.keys()
 	paths.sort()
 	for p: String in paths:
@@ -285,20 +340,19 @@ func test_arena_with_biggest_wave_within_budget() -> void:
 		print("PERF_ARENA_WAVE %s %s" % [p.trim_prefix("res://levels/"), " ".join(parts)])
 	if _measure_on():
 		var lim: Array[String] = ["const ARENA_WAVE_LIMITS := {"]
-		var over: Array[String] = ["const ARENA_WAVE_KNOWN_OVER := {"]
+		var over: Array[String] = []
 		for p: String in paths:
 			var parts2: Array[String] = []
-			var parts3: Array[String] = []
+			var over_counters := {}
 			for c: String in ["draw_items", "tris"]:
 				var v: int = int(measured_all[p][c])
 				parts2.append("\"%s\": %d" % [c, _grow_limit(v)])
 				if v > int(BUDGET["arena"][c]):
-					parts3.append("\"%s\": %d" % [c, v])
+					over_counters[c] = v
 			lim.append("\t\"%s\": {%s}," % [p, ", ".join(parts2)])
-			if not parts3.is_empty():
-				over.append("\t\"%s\": {%s}," % [p, ", ".join(parts3)])
+			if not over_counters.is_empty():
+				over.append(_budget_file_text("ARENA_WAVE_KNOWN_OVER", p, over_counters))
 		lim.append("}")
-		over.append("}")
 		print("PERF_MEASURE\n" + "\n".join(lim) + "\n" + "\n".join(over))
 
 
@@ -321,7 +375,7 @@ func _biggest_wave_path(arena_path: String) -> String:
 
 func _check_arena_wave(path: String, wave_path: String, m: Dictionary) -> void:
 	var limits: Dictionary = ARENA_WAVE_LIMITS.get(path, {})
-	var known: Dictionary = ARENA_WAVE_KNOWN_OVER.get(path, {})
+	var known: Dictionary = _known("ARENA_WAVE_KNOWN_OVER").get(path, {})
 	if limits.is_empty():
 		fail("%s (with %s): no ARENA_WAVE_LIMITS entry. Paste from PERF_MEASURE=1" % [path, wave_path.get_file()])
 		return
@@ -347,7 +401,7 @@ func _grow_limit(allowed: int) -> int:
 func _check_scene(path: String, kind: String, m: Dictionary) -> void:
 	var limits: Dictionary = BUDGET_ALL.duplicate()
 	limits.merge(BUDGET.get(kind, {}), true)
-	var known: Dictionary = KNOWN_OVER.get(path, {})
+	var known: Dictionary = _known("KNOWN_OVER").get(path, {})
 	for counter: String in known:
 		if not limits.has(counter) or not m.has(counter):
 			fail("%s: KNOWN_OVER names unknown counter '%s'" % [path, counter])
@@ -506,21 +560,20 @@ static func _count_mesh(inst: GeometryInstance3D, mesh: Mesh, _unused: int, m: D
 
 
 func _print_measure_block(name: String, measured: Dictionary, only_over: bool) -> void:
-	var lines: Array[String] = ["const %s := {" % name]
+	var lines: Array[String] = []
 	var paths: Array = measured.keys()
 	paths.sort()
 	for path: String in paths:
 		var m: Dictionary = measured[path]
 		var limits: Dictionary = BUDGET_ALL.duplicate()
 		limits.merge(BUDGET.get(_kind_of(path), {}), true)
-		var parts: Array[String] = []
+		var counters := {}
 		for c: String in COUNTERS:
 			if limits.has(c) and int(m[c]) > int(limits[c]):
-				parts.append("\"%s\": %d" % [c, int(m[c])])
-		if only_over and parts.is_empty():
+				counters[c] = int(m[c])
+		if only_over and counters.is_empty():
 			continue
-		lines.append("\t\"%s\": {%s}," % [path, ", ".join(parts)])
-	lines.append("}")
+		lines.append(_budget_file_text(name, path, counters))
 	print("PERF_MEASURE\n" + "\n".join(lines))
 	var all_lines: Array[String] = []
 	for path: String in paths:
@@ -570,7 +623,7 @@ func test_enemy_scenes_within_budget() -> void:
 			inst.free()
 		await tree.process_frame
 		measured_all[path] = m
-		var known: Dictionary = ENEMY_KNOWN_OVER.get(path, {})
+		var known: Dictionary = _known("ENEMY_KNOWN_OVER").get(path, {})
 		for counter: String in ENEMY_BUDGET:
 			var value: int = int(m[counter])
 			var limit: int = int(ENEMY_BUDGET[counter])
@@ -582,20 +635,19 @@ func test_enemy_scenes_within_budget() -> void:
 					fail("%s: %s is %d, more than %d%% over its allowlisted %d (budget %d). Paste: \"%s\": %d" % [path, counter, value, int(GROWTH_TOLERANCE * 100), allowed, limit, counter, value])
 			elif value > limit:
 				fail("%s: %s is %d, over the enemy budget of %d" % [path, counter, value, limit])
-	for known_path: String in ENEMY_KNOWN_OVER:
+	for known_path: String in _known("ENEMY_KNOWN_OVER"):
 		if not measured_all.has(known_path):
-			fail("ENEMY_KNOWN_OVER has an entry for %s, but that scene no longer exists: remove the entry" % known_path)
+			fail("%s: ENEMY_KNOWN_OVER has an entry for %s, but that scene no longer exists: delete the file" % [_file_of("ENEMY_KNOWN_OVER", known_path), known_path])
 	if measuring:
-		var lines: Array[String] = ["const ENEMY_KNOWN_OVER := {"]
+		var lines: Array[String] = []
 		for path: String in measured_all:
 			var m3: Dictionary = measured_all[path]
-			var parts: Array[String] = []
+			var counters := {}
 			for c: String in ENEMY_BUDGET:
 				if int(m3[c]) > int(ENEMY_BUDGET[c]):
-					parts.append("\"%s\": %d" % [c, int(m3[c])])
-			if not parts.is_empty():
-				lines.append("\t\"%s\": {%s}," % [path, ", ".join(parts)])
-		lines.append("}")
+					counters[c] = int(m3[c])
+			if not counters.is_empty():
+				lines.append(_budget_file_text("ENEMY_KNOWN_OVER", path, counters))
 		print("PERF_MEASURE\n" + "\n".join(lines))
 
 
