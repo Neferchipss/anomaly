@@ -266,15 +266,12 @@ func _damage_target_with_falloff(
 
 	var health: DamageableScript = DamageableScript.find_on(target)
 	if health != null:
-		var scale: float = 1.0
-		var raw_scale: Variant = target.get(&"body_damage_scale")
-		if raw_scale != null:
-			scale = maxf(float(raw_scale), 0.0)
-		var scaled: float = raw_damage * scale
-		var dealt: float = health.damage_for(scaled, false)
+		# an enemy's own Damageable applies `body_damage_scale` (Herald cables): scaling here too cut
+		# a cabled enemy's blast damage twice, to 6.25% (#1562)
+		var dealt: float = health.damage_for(raw_damage, false)
 		if dealt > 0.0:
 			Events.hit_landed.emit(target, hit_point, hit_normal, dealt, false, false)
-			health.apply_damage(scaled, _player, false)
+			health.apply_damage(raw_damage, _player, false)
 	elif target.has_method(&"apply_damage"):
 		var dealt: float = float(target.call(&"damage_for", raw_damage)) \
 				if target.has_method(&"damage_for") else raw_damage
