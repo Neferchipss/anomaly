@@ -28,6 +28,15 @@ const EXEMPT: Dictionary = {
 	"l5_boss_heart": "boss stage: its waves are boss phases (test_l5_boss_phases)",
 }
 
+## Deliberate 0.25 advance ratios, decided 2026-12-12 (orchestrator): "stem:wave number" -> reason.
+## Every other wave must advance at 0.2. Reasons come from the level READMEs.
+const KNOWN_EXCEPTIONS: Dictionary = {
+	"l3_a2_overpass_plaza:2": "0.25 so Wave 3 starts when the Claws die while the Brute lives (levels/level3/README.md, L3 A2 Wave 2)",
+	"l5_a1_furnace_foundry:2": "0.25 so Brute #1 alone does not hold Wave 3 back (levels/level5/README.md, L5 A1 Wave 2)",
+	"l5_a1_furnace_foundry:3": "0.25, documented with L5 A1 Waves 2 and 3 (levels/level5/README.md)",
+}
+const EXCEPTION_RATIO := 0.25
+
 var _failed: Array[String] = []
 
 
@@ -78,9 +87,12 @@ func _check_arena(path: String, covered: Array[String]) -> String:
 			fail("%s: empty wave slot" % label)
 			continue
 		var ratio: float = wave.resolved_advance_ratio()
-		if absf(ratio - ADVANCE_RATIO) > RATIO_EPSILON:
+		var want: float = ADVANCE_RATIO
+		if KNOWN_EXCEPTIONS.has("%s:%d" % [stem, i + 1]):
+			want = EXCEPTION_RATIO
+		if absf(ratio - want) > RATIO_EPSILON:
 			bad_ratios += 1
-			fail("%s: advance ratio %.2f, design says %.2f" % [label, ratio, ADVANCE_RATIO])
+			fail("%s: advance ratio %.2f, design says %.2f" % [label, ratio, want])
 		var heralds := 0
 		var brutes := 0
 		for spawn: ArenaWaveSpawnScript in wave.spawns:
