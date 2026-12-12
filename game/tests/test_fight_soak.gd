@@ -122,6 +122,8 @@ func _soak(scene_path: String, boss_hall: bool) -> void:
 	var nodes_warm: int = int(warm["settled"])
 	var nodes_end: int = int(last["settled"])
 	var limit: int = int(ceil(float(nodes_warm) * (1.0 + MAX_NODE_GROWTH)))
+	print("[soak] %s: settled node growth %.1f%% (%d -> %d, limit %d%%)" % [
+		label, 100.0 * float(nodes_end - nodes_warm) / float(maxi(nodes_warm, 1)), nodes_warm, nodes_end, int(MAX_NODE_GROWTH * 100.0)])
 	if nodes_end > limit:
 		fail("%s: node count grew from %d (60 s) to %d (240 s), limit %d" % [label, nodes_warm, nodes_end, limit])
 	var orphan_growth: int = int(last["orphans"]) - int(warm["orphans"])
