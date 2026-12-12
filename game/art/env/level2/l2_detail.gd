@@ -17,13 +17,25 @@ const BANDS := {
 	"plate": ["l2_trim_scrap_metal", 6.0, 252.0, 130.0, true, Vector3(0.5027, 0.3706, 0.2057), 0.7, false],
 	"corrug": ["l2_trim_scrap_metal", 264.0, 452.0, 146.0, true, Vector3(0.2868, 0.1803, 0.0980), 0.75, false],
 	"rustplate": ["l2_trim_scrap_metal", 570.0, 764.0, 120.0, true, Vector3(0.2161, 0.1140, 0.0644), 0.65, false],
+	# prop bands (#1030): narrow ones are sized so thin parts read at real scale
+	"strip": ["l2_trim_scrap_metal", 570.0, 640.0, 350.0, true, Vector3(0.2262, 0.1216, 0.0689), 0.7, false],
+	"tread": ["l2_trim_scrap_metal", 770.0, 853.0, 380.0, true, Vector3(0.0534, 0.0449, 0.0384), 0.6, false],
+	"canvas": ["l2_trim_salvage_wood", 345.0, 508.0, 110.0, true, Vector3(0.4423, 0.3236, 0.1805), 0.65, false],
+	"beam": ["l2_trim_salvage_wood", 522.0, 594.0, 290.0, true, Vector3(0.3304, 0.2177, 0.1180), 0.75, false],
+	"planks": ["l2_trim_salvage_wood", 838.0, 1015.0, 350.0, true, Vector3(0.2970, 0.1995, 0.1074), 0.75, false],
 	"ground": ["l2_ground", 0.0, 1024.0, 204.8, false, Vector3(0.5971, 0.4522, 0.2454), 0.45, true],
 }
 
-## Kit pieces already model their own plates, ribs and bolts, so their metal gets the plain rust plate band (no
-## second rib pattern). Only the glb materials listed here are textured; everything else keeps its flat colour.
-const METAL_MATS := ["cp_rust", "cp_rust_dark", "cp_plate", "cp_steel", "cp_cont_rust", "cp_cont_teal",
-	"cp_cont_ochre", "dd_car_a", "dd_car_b", "dd_car_c", "dd_lattice"]
+## Kit pieces already model their own plates, ribs and bolts, so their big metal gets the plain rust plate band (no
+## second rib pattern). Glb materials not listed here (streaks, painted bone marks, cables) keep their flat colour.
+const PROP_BANDS := {
+	"cp_rust": "rustplate", "cp_rust_dark": "rustplate", "cp_plate": "rustplate", "cp_steel": "rustplate",
+	"cp_cont_rust": "rustplate", "cp_cont_teal": "rustplate", "cp_cont_ochre": "rustplate",
+	"dd_car_a": "rustplate", "dd_car_b": "rustplate", "dd_car_c": "rustplate", "dd_lattice": "rustplate",
+	"cp_iron": "strip", "cp_hazard": "strip", "dd_lattice_dark": "strip", "dd_tire": "tread",
+	"cp_wood": "planks", "dd_stick": "beam", "dd_ballast": "plain",
+	"dd_tarp_rust": "canvas", "dd_tarp_sand": "canvas", "dd_tarp_teal": "canvas",
+}
 
 static var _tex_cache: Dictionary = {}
 
@@ -36,7 +48,7 @@ static func _tex(sheet: String) -> Texture2D:
 
 ## Band for a Level 2 glb material (LOOK key). "" = no texture.
 static func prop_band(mat: String) -> String:
-	return "rustplate" if mat in METAL_MATS else ""
+	return PROP_BANDS.get(mat, "")
 
 
 ## Sets the detail uniforms of a prop material (uv mode: the glb UVs are metres). "" leaves it off.
