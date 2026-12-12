@@ -118,6 +118,6 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 
 `l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.
 
-**Perf note (#664):** the Ledger layer adds ~24k triangles, which put the level over the 400000 budget. The eight jerry cans and two field radios in `l4_dressing.tscn` (about 2900 triangles each) were dropped; the marked drums and crates now stand in for them.
+**Perf note (#664):** the Ledger layer adds ~24k triangles, which put the level at 421603, over the 400000 budget. The `AnnexRoof` deck plates (~5800 triangles each) are now 8 wider ones (2 x 4) instead of 12 (3 x 4), covering the same area.
 
 **Exit lamps (#831).** Both arenas carry a `BreadcrumbLamps` node (the Level 1 script, reused) in the exit stub: `Lamp01..04` (`OmniLight3D`, zig-zag 1.4 m either side down the stub) + `ExitGlow` (`SpotLight3D` under the stub ceiling), warm white `#fff4e0`, no shadows, 5 lights per arena. `arena_ids` is that arena's id, so the lamps sit dim until `Events.arena_cleared`, then ease up as the shutter opens. Test: `game/tests/test_l4_exit_lamps.gd`.
