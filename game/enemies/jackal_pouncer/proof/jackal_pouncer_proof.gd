@@ -17,6 +17,7 @@ func _ready() -> void:
 	_build_orbit()
 	_build_crouch()
 	_build_burst()
+	_build_burst_strip()
 
 
 func _process(delta: float) -> void:
@@ -74,13 +75,28 @@ func _build_burst() -> void:
 	visual.rotation_degrees = Vector3(10.0, 0.0, 28.0)
 	var burst: BurstScript = BurstScript.new()
 	burst.radius_m = Tune.data.pouncer_explosion_radius_m
-	burst.frozen_progress = 0.4
+	burst.bottle_flight_s = 0.4
+	burst.frozen_progress = 0.45
 	burst.position = Vector3(82.2, 1.7, -0.8)
 	add_child(burst)
 	_claw(Vector3(80.4, 0.0, -0.2), 170.0)
 	_claw(Vector3(84.0, 0.0, -0.2), 190.0)
 	_label("1. BOTTLE BURSTS: CORKSCREW", Vector3(77.4, 4.1, 0.0))
 	_label("2. EXPLODES (3 m, ENEMIES ONLY)", Vector3(82.4, 4.7, 0.0))
+
+
+## Four held moments of the burst for the #1175 proof strip, 8 m apart from x = 120.
+func _build_burst_strip() -> void:
+	var names: Array[String] = ["1. CORKSCREW", "2. FLASH", "3. DUST", "4. FADE"]
+	var moments: Array[float] = [0.22, 0.45, 0.62, 0.9]
+	for i: int in 4:
+		var burst: BurstScript = BurstScript.new()
+		burst.radius_m = Tune.data.pouncer_explosion_radius_m
+		burst.bottle_flight_s = 0.4
+		burst.frozen_progress = moments[i]
+		burst.position = Vector3(120.0 + 8.0 * float(i), 1.5, 0.0)
+		add_child(burst)
+		_label(names[i], Vector3(120.0 + 8.0 * float(i), 3.5, 0.0))
 
 
 func _label(text: String, at: Vector3) -> void:
@@ -129,8 +145,8 @@ func _build_stage() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 	var floor_box := CSGBox3D.new()
-	floor_box.size = Vector3(160.0, 1.0, 60.0)
-	floor_box.position = Vector3(40.0, -0.5, 0.0)
+	floor_box.size = Vector3(200.0, 1.0, 60.0)
+	floor_box.position = Vector3(60.0, -0.5, 0.0)
 	floor_box.use_collision = true
 	floor_box.material = _mat(Color("#c1ac91"))
 	add_child(floor_box)

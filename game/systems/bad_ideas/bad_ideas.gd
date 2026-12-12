@@ -162,32 +162,28 @@ func on_contraband(for_level: StringName, item_id: StringName) -> void:
 
 
 func save_state() -> bool:
-	var file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
-	if file == null:
-		push_warning("BadIdeas: cannot write %s (error %d)" % [save_path, FileAccess.get_open_error()])
-		return false
 	var active_names: Array = []
 	for id: StringName in _active:
 		active_names.append(String(id))
 	var data: Dictionary = {"version": VERSION, "contraband": _contraband, "active": active_names}
-	file.store_string(JSON.stringify(data))
-	return true
+	return SafeSave.write_text(save_path, JSON.stringify(data))
 
 
 func load_state() -> void:
 	_contraband.clear()
 	_active.clear()
-	if not FileAccess.file_exists(save_path):
+	var parsed: Variant = SafeSave.read_json(save_path)
+	if not (parsed is Dictionary):
 		_refresh()
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if not (parsed is Dictionary):
-		push_warning("BadIdeas: %s is not a valid save; starting empty." % save_path)
-		return
 	var data: Dictionary = parsed
+	var version: Variant = data.get("version", VERSION)
+	if not ((version is float or version is int) and int(version) == VERSION):
+		_refresh()
+		return
 	if data.get("contraband") is Array:
 		for key: Variant in (data["contraband"] as Array):
-			if not _contraband.has(str(key)):
+			if (key is String or key is StringName) and not _contraband.has(str(key)):
 				_contraband.append(str(key))
 	if data.get("active") is Array:
 		for entry: Variant in (data["active"] as Array):
