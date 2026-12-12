@@ -1,6 +1,10 @@
 shader_type spatial;
 // Kit palette variant (#794): the comic surface shader with a nearest-filtered, non-repeating palette
 // as albedo. Meshes UV into one swatch of a small palette texture, so a whole kit is one surface.
+// Two layouts:
+//  * default (Level 3, #794): UV picks the swatch, UV2 is the face in metres for the painted trim bands.
+//  * swatch_detail (Level 1, #795): the swatch is read from UV2, UV is the face in metres,
+//    and each swatch keeps its own trim-sheet band and specular.
 // Keep the lighting, band, halftone and specular code identical to res://shaders/comic/spatial_comic_surface.gdshader.
 render_mode ambient_light_disabled;
 
@@ -57,8 +61,6 @@ uniform float emissive_energy : hint_range(0.0, 5.0, 0.05) = 1.8;
 uniform float emissive_lighting_weight : hint_range(0.0, 1.0, 0.01) = 0.0;
 uniform sampler2D emissive_mask : hint_default_white, filter_linear_mipmap, repeat_enable;
 
-varying float v_view_dist;
-varying float v_emissive_factor;
 varying flat int v_swatch;
 
 // Painted trim bands (#1057), picked per swatch so one surface keeps them all. Same maths as the uv mode of
@@ -67,18 +69,18 @@ group_uniforms kit_detail;
 uniform sampler2D sheet_0 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D sheet_1 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D sheet_2 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform int swatch_sheet[16]; // 0..2, or -1 for flat paint
-uniform vec4 swatch_band[16]; // top px, bottom px, px per metre, strength
-uniform vec4 swatch_mean[16]; // linear mean rgb, mirror v
-uniform float detail_hue : hint_range(0.0, 1.0) = 0.45;
+uniform int kit_sheet[16]; // 0..2, or -1 for flat paint
+uniform vec4 kit_band[16]; // top px, bottom px, px per metre, strength
+uniform vec4 kit_mean[16]; // linear mean rgb, mirror v
+uniform float kit_hue : hint_range(0.0, 1.0) = 0.45;
 
 vec3 kit_detail(vec3 col, int i, vec2 uv) {
-	int sheet = swatch_sheet[i];
+	int sheet = kit_sheet[i];
 	if (sheet < 0) {
 		return col;
 	}
-	vec4 b = swatch_band[i];
-	vec4 mc = swatch_mean[i];
+	vec4 b = kit_band[i];
+	vec4 mc = kit_mean[i];
 	vec2 m = vec2(uv.x, 1.0 - uv.y);
 	float band_m = max(b.y - b.x, 1.0) / b.z;
 	vec2 t = vec2(m.x * b.z / 1024.0, m.y / band_m);
@@ -98,18 +100,75 @@ vec3 kit_detail(vec3 col, int i, vec2 uv) {
 	const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
 	float l = dot(d, LW) / max(dot(mc.rgb, LW), 1e-4);
 	vec3 rgb = d / max(mc.rgb, vec3(1e-4));
-	return col * mix(vec3(1.0), min(mix(vec3(l), rgb, detail_hue), vec3(1.6)), b.w);
+	return col * mix(vec3(1.0), min(mix(vec3(l), rgb, kit_hue), vec3(1.6)), b.w);
 }
 
+#include "res://art/env/level1/l1_detail.gdshaderinc"
+
+group_uniforms swatch;
+uniform bool swatch_detail = false;
+uniform sampler2D swatch_metal_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D swatch_wood_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+// Per swatch: band (top px, bottom px, px per metre, sheet: 0 masonry, 1 metal, 2 wood, 3 ground),
+uniform vec4 swatch_band[8];
+// linear mean of the band and detail strength,
+uniform vec4 swatch_mean[8];
+// mirror v, up-facing faces only, specular strength.
+uniform vec4 swatch_opts[8];
+
+varying vec3 v_world_normal;
+varying float v_specular;
+varying float v_view_dist;
+varying float v_emissive_factor;
+
 void vertex() {
+	v_swatch = clamp(int(UV.x * 16.0), 0, 15);
+	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	v_view_dist = max(-view_pos.z, 0.0);
-	v_swatch = clamp(int(UV.x * 16.0), 0, 15);
+}
+
+// Same maths as the uv mode of l1_detail(), with the band picked by swatch.
+vec3 swatch_albedo(vec3 col, int i, vec2 uv, vec2 duv_x, vec2 duv_y, bool up) {
+	vec4 band = swatch_band[i];
+	vec4 mean_s = swatch_mean[i];
+	vec4 opts = swatch_opts[i];
+	if (mean_s.w <= 0.0 || (opts.y > 0.5 && !up)) {
+		return col;
+	}
+	float band_m = max(band.y - band.x, 1.0) / band.z;
+	vec2 t = vec2(uv.x * band.z / 1024.0, (1.0 - uv.y) / band_m);
+	float f = opts.x > 0.5 ? 1.0 - abs(fract(t.y * 0.5) * 2.0 - 1.0) : fract(t.y);
+	vec2 st = vec2(t.x, mix(band.y, band.x, f) / 1024.0);
+	float vs = (band.y - band.x) / 1024.0;
+	vec2 gx = vec2(duv_x.x * band.z / 1024.0, -duv_x.y / band_m * vs);
+	vec2 gy = vec2(duv_y.x * band.z / 1024.0, -duv_y.y / band_m * vs);
+	vec3 s;
+	if (band.w < 0.5) {
+		s = textureGrad(detail_tex, st, gx, gy).rgb;
+	} else if (band.w < 1.5) {
+		s = textureGrad(swatch_metal_tex, st, gx, gy).rgb;
+	} else if (band.w < 2.5) {
+		s = textureGrad(swatch_wood_tex, st, gx, gy).rgb;
+	} else {
+		s = textureGrad(detail_floor_tex, st, gx, gy).rgb;
+	}
+	return col * mix(vec3(1.0), l1_detail_rgb(s, mean_s.xyz), mean_s.w);
 }
 
 void fragment() {
-	vec4 tex = texture(albedo_texture, UV);
-	ALBEDO = kit_detail(albedo_color.rgb * tex.rgb, v_swatch, UV2);
+	vec4 tex = texture(albedo_texture, swatch_detail ? UV2 : UV);
+	ALBEDO = albedo_color.rgb * tex.rgb;
+	v_specular = specular_strength;
+	vec2 duv_x = dFdx(UV);
+	vec2 duv_y = dFdy(UV);
+	if (swatch_detail) {
+		int i = clamp(int(UV2.x * 16.0), 0, 7);
+		v_specular = swatch_opts[i].z;
+		ALBEDO = swatch_albedo(ALBEDO, i, UV, duv_x, duv_y, normalize(v_world_normal).y > 0.7);
+	} else {
+		ALBEDO = kit_detail(ALBEDO, v_swatch, UV2);
+	}
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
 
@@ -188,12 +247,12 @@ void light() {
 		}
 
 		// Hard-edged specular shape restricted to the lit band.
-		if (specular_strength > 0.0001) {
+		if (v_specular > 0.0001) {
 			vec3 half_vec = normalize(LIGHT + VIEW);
 			float ndoth = max(dot(NORMAL, half_vec), 0.0);
 			float spec_signal = pow(ndoth, specular_exponent) * ATTENUATION * upper_band;
 			float spec_mask = smoothstep(specular_threshold - specular_feather, specular_threshold + specular_feather, spec_signal);
-			SPECULAR_LIGHT += light_rgb * specular_color * specular_strength * spec_mask * shade_weight;
+			SPECULAR_LIGHT += light_rgb * specular_color * v_specular * spec_mask * shade_weight;
 		}
 	}
 }

@@ -52,8 +52,9 @@ func _main() -> void:
 	var runs: Array = []
 	for scene: String in scenes:
 		var data: Dictionary = await run_arena(get_tree(), scene, {"time_scale": time_scale})
-		print("[balance_check] %s: dmg=%.0f deaths=%d satchels=%d cleared=%s %.0fs" % [
-			scene.get_file().get_basename(), float(data.get("damage_taken", 0.0)),
+		print("[balance_check] %s: dmg/life=%.0f dmg=%.0f deaths=%d satchels=%d cleared=%s %.0fs" % [
+			scene.get_file().get_basename(), float(data.get("damage_taken_median_life", 0.0)),
+			float(data.get("damage_taken", 0.0)),
 			int(data.get("deaths", 0)), int(data.get("satchels_used", 0)),
 			str(data.get("arena_cleared", false)), float(data.get("arena_duration_s", 0.0))])
 		runs.append(data)
@@ -112,8 +113,12 @@ static func evaluate(runs: Array) -> Dictionary:
 	for t_var: Variant in runs:
 		var t: Dictionary = t_var as Dictionary
 		var cells: Dictionary = {}
-		var dmg: float = float(t.get("damage_taken", 0.0))
-		cells["Dmg taken"] = {"value": "%.0f HP" % dmg, "ok": dmg >= DAMAGE_MIN and dmg <= DAMAGE_MAX}
+		# The target is per life (#1540): retries after a death must not add up. The total is shown too.
+		var dmg: float = float(t.get("damage_taken_median_life", 0.0))
+		cells["Dmg taken"] = {
+			"value": "%.0f HP (sum %.0f)" % [dmg, float(t.get("damage_taken", 0.0))],
+			"ok": dmg >= DAMAGE_MIN and dmg <= DAMAGE_MAX,
+		}
 		var sat: int = int(t.get("satchels_used", 0))
 		cells["Satchels"] = {"value": "%d" % sat, "ok": sat >= MIN_SATCHELS_PER_ARENA}
 		var deaths: int = int(t.get("deaths", 0))
