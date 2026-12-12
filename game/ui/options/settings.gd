@@ -21,7 +21,7 @@ const DEFAULTS: Dictionary = {
 	&"mouse_sensitivity": ["controls", null],
 	&"invert_y": ["controls", false],
 	&"stick_look_speed": ["controls", null],
-	&"response_curve": ["controls", "linear"],
+	&"response_curve": ["controls", "exponential"],
 	&"deadzone_inner": ["controls", 0.15],
 	&"deadzone_outer": ["controls", 0.05],
 	&"aim_assist": ["controls", 50],
@@ -198,6 +198,8 @@ func reset_section(section: String) -> void:
 	save()
 
 
+## Loads the file, then applies it. A missing, empty or unparseable file leaves every setting at its
+## default. A value of the wrong type or outside its range gets the default for that one setting only.
 func load_and_apply() -> void:
 	# At game start only Master exists; saved volumes need their buses first.
 	AudioBuses.ensure_loaded()
@@ -208,20 +210,18 @@ func load_and_apply() -> void:
 	for key: StringName in DEFAULTS:
 		var section: String = SECTION_PREFIX + DEFAULTS[key][0]
 		if cfg.has_section_key(section, key):
-			_values[key] = _sanitize(key, cfg.get_value(section, key))
+			var raw: Variant = cfg.get_value(section, key)
+			_values[key] = _sanitize(key, raw) if _is_valid(key, raw) else get_default(key)
 			_apply(key)
 	for action: StringName in ACTIONS:
 		for device: StringName in [KBM, PAD]:
 			var entry := "%s/%s" % [action, device]
 			if cfg.has_section_key(SECTION_PREFIX + "bindings", entry):
-				var events: Array[InputEvent] = []
-				for code: String in cfg.get_value(SECTION_PREFIX + "bindings", entry):
-					var ev: InputEvent = decode_event(code)
-					if ev != null:
-						events.append(ev)
-				_set_events(action, device, events)
+				_load_binding(cfg.get_value(SECTION_PREFIX + "bindings", entry), action, device)
 
 
+## Writes `<path>.tmp` first and renames it over the file only when the write worked, so a failed
+## or interrupted save never leaves the real file half-written.
 func save() -> Error:
 	var cfg := ConfigFile.new()
 	var err: Error = cfg.load(path)
@@ -238,7 +238,84 @@ func save() -> Error:
 			var now: PackedStringArray = _encode_all(get_events(action, device))
 			if now != _encode_all(default_events(action, device)):
 				cfg.set_value(SECTION_PREFIX + "bindings", "%s/%s" % [action, device], now)
-	return cfg.save(path)
+	var tmp: String = path + ".tmp"
+	var write_err: Error = cfg.save(tmp)
+	if write_err != OK:
+		_remove_if_exists(tmp)
+		return write_err
+	var swap_err: Error = DirAccess.rename_absolute(tmp, path)
+	if swap_err != OK and FileAccess.file_exists(path):
+		# Some platforms refuse to rename over an existing file: remove the old one and try again.
+		DirAccess.remove_absolute(path)
+		swap_err = DirAccess.rename_absolute(tmp, path)
+	if swap_err != OK:
+		_remove_if_exists(tmp)
+	return swap_err
+
+
+static func _remove_if_exists(file_path: String) -> void:
+	if FileAccess.file_exists(file_path):
+		DirAccess.remove_absolute(file_path)
+
+
+## True when a value read from the file has the right type and sits inside the setting's
+## range (`RANGES`) or choices (`CHOICES`). Anything else is a bool setting with a non-bool value.
+func _is_valid(key: StringName, value: Variant) -> bool:
+	if CHOICES.has(key):
+		return CHOICES[key].has(value)
+	if RANGES.has(key):
+		if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+			return false
+		var number: float = float(value)
+		return number >= RANGES[key][0] and number <= RANGES[key][1]
+	return typeof(value) == TYPE_BOOL
+
+
+## One action's saved codes for one device. Codes that name no real key or button, codes for the
+## other device and repeats are dropped. A non-empty list with nothing usable left gives the default.
+func _load_binding(raw: Variant, action: StringName, device: StringName) -> void:
+	if typeof(raw) != TYPE_PACKED_STRING_ARRAY and typeof(raw) != TYPE_ARRAY:
+		_set_events(action, device, default_events(action, device))
+		return
+	var events: Array[InputEvent] = []
+	var seen := PackedStringArray()
+	var listed: int = 0
+	for code: Variant in raw:
+		listed += 1
+		if typeof(code) != TYPE_STRING:
+			continue
+		var ev: InputEvent = decode_event(code)
+		if ev == null or device_of(ev) != device or not _is_real_event(ev):
+			continue
+		var clean_code: String = encode_event(ev)
+		if seen.has(clean_code):
+			continue
+		seen.append(clean_code)
+		events.append(ev)
+	if events.is_empty() and listed > 0:
+		events = default_events(action, device)
+	_set_events(action, device, events)
+
+
+## True for a key, mouse button, joypad button or stick direction the engine knows.
+static func _is_real_event(ev: InputEvent) -> bool:
+	if ev is InputEventKey:
+		var key_code: int = (ev as InputEventKey).physical_keycode
+		# Unicode characters (below 0x110000) or special keys (1 << 22 up to 1 << 23); anything else names no key.
+		if key_code <= 0 or (key_code >= 0x110000 and (key_code < (1 << 22) or key_code >= (1 << 23))):
+			return false
+		var key_name: String = OS.get_keycode_string(key_code as Key)
+		return key_name != "" and OS.find_keycode_from_string(key_name) == key_code
+	if ev is InputEventMouseButton:
+		var mouse_button: int = (ev as InputEventMouseButton).button_index
+		return mouse_button >= MOUSE_BUTTON_LEFT and mouse_button <= MOUSE_BUTTON_XBUTTON2
+	if ev is InputEventJoypadButton:
+		var pad_button: int = (ev as InputEventJoypadButton).button_index
+		return pad_button >= JOY_BUTTON_A and pad_button < JOY_BUTTON_MAX
+	if ev is InputEventJoypadMotion:
+		var axis: int = (ev as InputEventJoypadMotion).axis
+		return axis >= JOY_AXIS_LEFT_X and axis < JOY_AXIS_MAX
+	return false
 
 
 # --- Bindings ---------------------------------------------------------------
