@@ -281,3 +281,119 @@ func test_start_phase_debug_jump() -> void:
 	if heart.checkpoint_phase() != 3:
 		fail("start_phase(3) sets the checkpoint to 3, got %d" % heart.checkpoint_phase())
 	_free(heart)
+
+
+## True when the valve or anchor can be hit at all: a shootable collider, health that takes damage
+## and the amber glow on. A part that is not live yet must be none of these.
+func _valve_live(heart: BossController, i: int) -> bool:
+	var box: Node3D = heart.core.get_valve_hitbox(i)
+	return int(box.get(&"collision_layer")) != 0 or heart.core.get_valve_health(i).damage_for(100.0, true) > 0.0 \
+			or heart.core.is_valve_lit(i)
+
+
+func _anchor_live(cable: BossCable) -> bool:
+	return cable.anchor.collision_layer != 0 or cable.is_weakpoint_lit()
+
+
+## A full-strength shot straight into the part's hurtbox (what a hitscan ray that reached it does).
+func _shoot(hurtbox: Node) -> float:
+	return float(hurtbox.call(&"hit", 100000.0, null))
+
+
+func _check_later_phases_dark(heart: BossController, where: String, valves_too: bool) -> void:
+	if valves_too:
+		for i: int in 3:
+			if _valve_live(heart, i):
+				fail("%s: valve %d is shootable or amber before the Phase 2 window" % [where, i])
+			if _shoot(heart.core.get_valve_hitbox(i)) > 0.0:
+				fail("%s: a hit on valve %d did damage before its window" % [where, i])
+		if heart.core.valves_alive() != 3 or heart.remaining_in_phase(2) != 3:
+			fail("%s: an early hit destroyed a valve (%d alive)" % [where, heart.core.valves_alive()])
+	for cable: BossCable in heart.cables:
+		if _anchor_live(cable):
+			fail("%s: %s is shootable or amber before the Phase 3 window" % [where, cable.part_id])
+		if cable.anchor.collision_layer == 0 and cable.get_anchor_health() < Tune.data.boss_anchor_hp:
+			fail("%s: %s lost health before its window" % [where, cable.part_id])
+		_shoot(cable.anchor)
+		if cable.is_cut():
+			fail("%s: a hit cut %s before its window" % [where, cable.part_id])
+	if heart.remaining_in_phase(3) != 4:
+		fail("%s: an early hit counted an anchor (%d left)" % [where, heart.remaining_in_phase(3)])
+
+
+## #1568: no part of a later phase can be damaged before the window that leads into it, so it can
+## never be destroyed early and soft-lock the fight. The fight is then finished with real hits.
+func test_later_weakpoints_are_dark_until_their_window() -> void:
+	var heart := _make_heart()
+	heart.begin()
+	_check_later_phases_dark(heart, "Phase 1 start", true)
+	_run(heart, 10.0)
+	_check_later_phases_dark(heart, "Phase 1 after 10 s", true)
+
+	# the Phase 2 window lights the valves, the anchors stay dark
+	_kill_arms(heart)
+	if not heart.is_in_window():
+		fail("the 4th joint should open the damage window")
+	for i: int in 3:
+		if not heart.core.is_valve_lit(i) or int(heart.core.get_valve_hitbox(i).get(&"collision_layer")) == 0:
+			fail("valve %d should be lit and shootable in the window before Phase 2" % i)
+	_check_later_phases_dark(heart, "Phase 1 -> 2 window", false)
+	_run(heart, 4.1)
+	_check_later_phases_dark(heart, "Phase 2", false)
+
+	# Phase 2 with real hits on the valves
+	for i: int in 3:
+		if _shoot(heart.core.get_valve_hitbox(i)) <= 0.0:
+			fail("a hit on live valve %d did no damage" % i)
+	if heart.core.valves_alive() != 0 or not heart.is_in_window():
+		fail("three valve hits should clear Phase 2 (%d alive)" % heart.core.valves_alive())
+	for cable: BossCable in heart.cables:
+		if not _anchor_live(cable) or not cable.is_weakpoint_lit():
+			fail("%s should be lit and shootable in the window before Phase 3" % cable.part_id)
+	_run(heart, 4.1)
+	if heart.current_phase() != 3:
+		fail("Phase 3 should follow the second window, got %d" % heart.current_phase())
+
+	# Phase 3 with real hits on the anchors, then the iris
+	for cable: BossCable in heart.cables:
+		_shoot(cable.anchor)
+		if not cable.is_cut():
+			fail("a hit on live %s did not cut it" % cable.part_id)
+	if not heart.is_iris_stage():
+		fail("four cut anchors should open the iris")
+	heart.core.kill_iris()
+	if heart.current_phase() != 4:
+		fail("the fight should end at phase 4, got %d" % heart.current_phase())
+	_free(heart)
+
+
+## #1568: a Phase 2 checkpoint resume brings the valves back live and keeps the anchors dark until
+## the Phase 3 window.
+func test_phase_2_resume_keeps_anchors_dark() -> void:
+	var heart := _make_heart()
+	heart.begin()
+	_kill_arms(heart)
+	_run(heart, 4.1)
+	heart.core.kill_valve(0)
+	heart._on_restart_requested()
+	if heart.current_phase() != 2:
+		fail("a restart in Phase 2 resumes Phase 2, got %d" % heart.current_phase())
+	for i: int in 3:
+		if not heart.core.is_valve_lit(i) or int(heart.core.get_valve_hitbox(i).get(&"collision_layer")) == 0:
+			fail("valve %d should be live again after the Phase 2 resume" % i)
+	_check_later_phases_dark(heart, "after a Phase 2 resume", false)
+
+	# a debug jump to Phase 2 does the same
+	heart.start_phase(3)
+	heart.start_phase(2)
+	_check_later_phases_dark(heart, "start_phase(2)", false)
+	for i: int in 3:
+		_shoot(heart.core.get_valve_hitbox(i))
+	_run(heart, 4.1)
+	if heart.current_phase() != 3:
+		fail("the resumed Phase 2 should still lead to Phase 3, got %d" % heart.current_phase())
+	for cable: BossCable in heart.cables:
+		_shoot(cable.anchor)
+	if not heart.is_iris_stage():
+		fail("the resumed fight should still reach the iris")
+	_free(heart)

@@ -38,6 +38,9 @@ const VALVE_CLIPS: Array[StringName] = [&"valve_vent", &"valve_vent_1", &"valve_
 ## A hit this big on a valve or the iris makes the petals brace.
 const HEAVY_HIT_DAMAGE := 40.0
 const FALL_CLIP_S := 1.5
+## The valve's glow surface in the rig (the amber discharge funnel) and its tint while it is not live.
+const RIG_VALVE_GLOW := "core_glow"
+const VALVE_DARK := Color(0.12, 0.1, 0.1, 1.0)
 ## The petals, iris and lids are always shown together: one merged mesh (2 draws instead of 8).
 const RIG_FRAME := "frame"
 const RIG_FRAME_PARTS: Array[String] = ["petal_0", "petal_1", "petal_2", "petal_3", "iris", "iris_lid_up",
@@ -116,6 +119,8 @@ var _rig_start_pending: bool = false
 var _lid_bones: Array[int] = []
 var _lid_closed: Array[Quaternion] = []
 var _lid_open: Array[Quaternion] = []
+var _valve_lit_mats: Dictionary = {} # valve index -> its lit glow material
+var _valve_dark_mat: ShaderMaterial
 
 
 func _ready() -> void:
@@ -213,11 +218,20 @@ func hang_height() -> float:
 	return get_hang_height()
 
 
-## Shows or hides the valves as targets: while off they take no damage (Phase 1, petals on).
+## Shows or hides the valves as targets. While off (Phase 1, and a Phase 2 resume until the controller
+## opens them) they take no damage, no shot or blast can reach them and their amber funnels go dark.
 func set_valves_enabled(on: bool) -> void:
 	_valves_enabled = on
 	for i: int in VALVE_COUNT:
 		_valve_health[i].locked = not on or _valve_dead[i]
+		if not _valve_dead[i]:
+			_valve_boxes[i].set(&"collision_layer", WEAKPOINT_LAYER if on else 0)
+		_rig_light_valve(i, on)
+
+
+## True while valve `index` shows its amber weakpoint glow (live and enabled).
+func is_valve_lit(index: int) -> bool:
+	return _valves_enabled and not _valve_dead[index]
 
 
 ## The controller's per-frame call. The core ticks itself in `_physics_process`, so this does nothing.
@@ -707,6 +721,32 @@ func _rig_show_valve(index: int, intact: bool) -> void:
 	if not intact and stump.get_parent() == null:
 		_rig_skeleton.add_child(stump)
 	stump.visible = not intact
+
+
+## The valve's amber glow surface, or a dark copy of it while the valve cannot be shot (art bible:
+## amber is for weakpoints only). Without the rig there is nothing to tint.
+func _rig_light_valve(index: int, lit: bool) -> void:
+	if _rig_player == null:
+		return
+	var node := _rig_meshes.get("valve_%d" % index) as MeshInstance3D
+	if node == null:
+		return
+	for s: int in node.mesh.get_surface_count():
+		var source: Material = node.mesh.surface_get_material(s)
+		if source == null or source.resource_name != RIG_VALVE_GLOW:
+			continue
+		var current := node.get_surface_override_material(s) as ShaderMaterial
+		if current == null:
+			continue
+		if not _valve_lit_mats.has(index):
+			_valve_lit_mats[index] = current
+		if lit:
+			node.set_surface_override_material(s, _valve_lit_mats[index])
+		else:
+			if _valve_dark_mat == null:
+				_valve_dark_mat = (_valve_lit_mats[index] as ShaderMaterial).duplicate() as ShaderMaterial
+				_valve_dark_mat.set_shader_parameter(&"albedo_color", VALVE_DARK)
+			node.set_surface_override_material(s, _valve_dark_mat)
 
 
 func _rig_glare() -> void:
