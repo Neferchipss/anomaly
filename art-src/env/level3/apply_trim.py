@@ -17,7 +17,7 @@ GROUND = ("l3_ground", "Vector3(%s)", 0.5)
 
 # by material id first, then by surface_kind; None = leave as it is (bus metal, tar-paper roof)
 BY_ID = {
-    "m_wall": "brick", "m_alcove": "teal", "m_perch": "patch", "m_girder": "strip", "m_baffle": "planks",
+    "m_wall": "brick", "m_alcove": "teal", "m_perch": "patch", "m_girder": "corrug", "m_baffle": "planks",
     "m_wall_lower": "foot", "m_curb": "foot", "m_concrete_pier": "foot", "m_concrete_deck": "foot",
     "m_concrete": "foot", "m_bus": None, "m_bus_trim": None,
 }
