@@ -142,6 +142,31 @@ func test_orbit_clamps_under_a_ceiling() -> void:
 	_cleanup(root)
 
 
+func test_kite_above_a_low_bridge_keeps_its_height() -> void:
+	var root := _make_arena()
+	# A thin slab at y 4 (underside 3.5 m) sits between the floor and the Kite at 9 m.
+	var bridge := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(6.0, 1.0, 6.0)
+	shape.shape = box
+	bridge.position = Vector3(0.0, 4.0, -10.0)
+	bridge.add_child(shape)
+	root.add_child(bridge)
+	var target := _target(root)
+	var kite := _spawn(root, Vector3(0.0, 9.0, -10.0), true)
+	kite.set_target(target)
+	kite.set("_cooldown_left", 1000.0)
+	kite.set("_base_altitude", 9.0)
+	var lowest: float = INF
+	for _i: int in 120:
+		await _physics_frames(1)
+		lowest = minf(lowest, kite.get_altitude_m())
+	if lowest < 6.0:
+		fail("kite dropped to %.2f m under a bridge at 3.5 m; it should stay at 6 m or higher" % lowest)
+	_cleanup(root)
+
+
 func test_tell_lasts_about_nine_tenths_of_a_second_then_throws() -> void:
 	var root := _make_arena()
 	var target := _target(root)
