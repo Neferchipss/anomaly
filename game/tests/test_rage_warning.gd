@@ -1,11 +1,11 @@
 extends RefCounted
 ## #1293, DESIGN → Decided 2026-12-11, "Rage audio": no stinger and no heartbeat. The "2 s left"
-## warning replays the existing Rage cue (`rage_weakpoint_hit.res`) once, pitched down (about 0.7x).
+## warning replays the existing Rage cue (`sfx_combat_hit_weakpoint_rage_01.ogg`) once, pitched down (about 0.7x).
 ## An 8 s Rage: nothing plays from RageAudio at the start, the warning plays once at t = 6 s, and a
 ## death or the end of Rage cuts it off.
 
 const PLAYER := preload("res://player/player.tscn")
-const CUE := preload("res://audio/sfx/combat/rage_weakpoint_hit.res")
+const CUE := preload("res://audio/sfx/combat/sfx_combat_hit_weakpoint_rage_01.ogg")
 const TICK := 1.0 / 60.0
 
 var _failed: Array[String] = []
@@ -35,7 +35,7 @@ func test_one_pitched_down_cue_two_seconds_before_the_end() -> void:
 	elif absf(_plays[0] - (Tune.data.rage_duration_s - 2.0)) > TICK * 1.5:
 		fail("warning at t = %.3f s, expected %.1f" % [_plays[0], Tune.data.rage_duration_s - 2.0])
 	if _voice.stream != CUE:
-		fail("the warning must reuse rage_weakpoint_hit.res, got %s" % _voice.stream)
+		fail("the warning must reuse sfx_combat_hit_weakpoint_rage_01.ogg, got %s" % _voice.stream)
 	if absf(_voice.pitch_scale - 0.7) > 0.051:
 		fail("warning pitch %.2f, expected about 0.7" % _voice.pitch_scale)
 	if _voice.playing:
