@@ -1,87 +1,55 @@
 extends Node
-## The sound of Rage (#1172). Child of `Player`. From `Events.rage_activated` to `rage_ended` it
-## repeats the low-health "lub-dub" (`LowHealthHeartbeat.build_stream()`), louder and faster; on
-## `Events.rage_ending` the beat doubles in speed and rises in pitch. Stops on death too.
-## Numbers are `Tune.data.rage_audio_*`.
+## The Rage ending warning. Child of `Player`. DESIGN → Decided 2026-12-11, "Rage audio": no stinger
+## and no heartbeat; the "2 s left" warning replays the existing Rage cue
+## (`audio/sfx/combat/rage_weakpoint_hit.res`) once, pitched down. No new or synthesised audio.
+## `Events.rage_ending` (sent `Tune.data.rage_end_warning_s` before the end) plays it; `rage_ended`
+## and a death cut it off. Volume and pitch are `Tune.data.rage_audio_db` / `rage_audio_warning_pitch`.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const HeartbeatScript := preload("res://audio/player/low_health_heartbeat.gd")
+## The existing Rage cue, reused (no new file).
+const WARNING_STREAM: AudioStream = preload("res://audio/sfx/combat/rage_weakpoint_hit.res")
 
-## Beats started since this node was created.
-var beat_count: int = 0
+## Warnings played since this node was created.
+var play_count: int = 0
 
-var _beating: bool = false
-var _warning: bool = false
-var _until_next_s: float = 0.0
 var _voice: AudioStreamPlayer
 
 
 ## Built in `_init` so it works the moment it is created.
 func _init() -> void:
 	_voice = AudioStreamPlayer.new()
-	_voice.stream = HeartbeatScript.build_stream()
+	_voice.name = "WarningVoice"
+	_voice.stream = WARNING_STREAM
 	_voice.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	add_child(_voice)
 
 
 func _ready() -> void:
-	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ending.connect(_on_rage_ending)
 	Events.rage_ended.connect(_stop)
 	Events.player_died.connect(_stop)
 
 
-func _physics_process(delta: float) -> void:
-	step(delta)
-
-
-## Advances the beat by `delta` seconds.
-func step(delta: float) -> void:
-	if not _beating:
-		return
-	_until_next_s -= delta
-	# summed deltas can stop a hair above zero
-	if _until_next_s <= 0.0001:
-		_beat()
-
-
-func is_beating() -> bool:
-	return _beating
-
-
-func is_warning() -> bool:
-	return _warning
+func _exit_tree() -> void:
+	if Events.rage_ending.is_connected(_on_rage_ending):
+		Events.rage_ending.disconnect(_on_rage_ending)
+	if Events.rage_ended.is_connected(_stop):
+		Events.rage_ended.disconnect(_stop)
+	if Events.player_died.is_connected(_stop):
+		Events.player_died.disconnect(_stop)
 
 
 func get_voice() -> AudioStreamPlayer:
 	return _voice
 
 
-func _beat() -> void:
-	var interval: float = Tune.data.rage_audio_beat_interval_s
-	_until_next_s = interval * 0.5 if _warning else interval
+func _on_rage_ending() -> void:
 	_voice.volume_db = Tune.data.rage_audio_db
-	_voice.pitch_scale = Tune.data.rage_audio_warning_pitch if _warning else 1.0
+	_voice.pitch_scale = Tune.data.rage_audio_warning_pitch
 	if _voice.is_inside_tree():
 		_voice.play()
-	beat_count += 1
-
-
-func _on_rage_activated() -> void:
-	_beating = true
-	_warning = false
-	_beat()
-
-
-## Beats at once, so the change is heard exactly when the warning goes out.
-func _on_rage_ending() -> void:
-	if not _beating:
-		return
-	_warning = true
-	_beat()
+	play_count += 1
 
 
 func _stop() -> void:
-	_beating = false
-	_warning = false
 	_voice.stop()
