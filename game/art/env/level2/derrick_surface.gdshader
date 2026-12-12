@@ -66,6 +66,9 @@ uniform vec3 ink_color : source_color = vec3(0.19, 0.15, 0.14);
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
 
+// hand-painted trim-sheet detail (#1029): albedo * mix(1, tex / mean, strength); all strengths 0 = as before
+#include "res://art/env/level2/l2_detail.gdshaderinc"
+
 float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -105,7 +108,9 @@ vec3 pattern(vec3 base, vec3 p, vec3 n, float px) {
 		col = mix(col, accent_color, step(0.6, hash21(vec2(sheet, row))));
 		col *= 0.86 + 0.22 * hash21(vec2(row, sheet) + 7.0);
 		float wave = abs(fract(uv.x / 0.28) - 0.5) * 2.0;
-		col *= mix(0.84, 1.08, smoothstep(0.35, 0.65, wave));
+		if (detail_strength <= 0.0) {
+			col *= mix(0.84, 1.08, smoothstep(0.35, 0.65, wave));  // the painted corrugation replaces it
+		}
 		float seam = min(abs(fract(uv.x / 1.7 + 0.5) - 0.5) * 1.7,
 				abs(fract((uv.y + hash21(vec2(sheet, 2.0)) * 2.0) / 2.9 + 0.5) - 0.5) * 2.9);
 		col = mix(col, ink_color, ink_line(seam, 0.025, px) * 0.8);
@@ -143,7 +148,11 @@ void vertex() {
 void fragment() {
 	vec4 tex = texture(albedo_texture, UV);
 	float px = max(length(fwidth(v_world_pos)) * 0.7, 0.001);
-	ALBEDO = pattern(albedo_color.rgb * tex.rgb, v_world_pos, normalize(v_world_normal), px);
+	vec3 surface_col = albedo_color.rgb * tex.rgb;
+	if (!detail_uv_mode) {
+		surface_col = pattern(surface_col, v_world_pos, normalize(v_world_normal), px);
+	}
+	ALBEDO = l2_detail(surface_col, v_world_pos, normalize(v_world_normal), UV);
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
 

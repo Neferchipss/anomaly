@@ -1,9 +1,10 @@
 extends Node
-## Weakpoint kills sometimes leave a small health pickup on the floor (child of `Player`, so every
-## level has it). Drops are children of this plain Node: they stay in world space, outlive the enemy
+## Weakpoint kills sometimes leave a small health pickup on the floor, and always do on an enemy
+## staggered by Rage Burst (child of `Player`, so every level has it). Drops are children of this plain Node: they stay in world space, outlive the enemy
 ## and go with the player.
 
 const PICKUP := preload("res://pickups/health_small.tscn")
+const RageBurstScript := preload("res://player/abilities/rage_burst.gd")
 ## World geometry (the default physics layer).
 const FLOOR_MASK := 1
 ## The ray starts this far above the enemy's origin, which sits on the floor for walking enemies.
@@ -17,9 +18,11 @@ func _ready() -> void:
 
 func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 	var body := enemy as Node3D
+	if not by_weakpoint or body == null:
+		return
 	var chance: float = Tune.data.health_drop_weakpoint_chance
 	# `randf()` includes 1.0, so a chance of 0 needs its own check
-	if not by_weakpoint or body == null or chance <= 0.0 or randf() > chance:
+	if not body.has_meta(RageBurstScript.STAGGERED_META) and (chance <= 0.0 or randf() > chance):
 		return
 	# the place is read now (the enemy may be freed); adding an Area3D mid-physics-callback is not allowed
 	_drop.call_deferred(body.global_position)

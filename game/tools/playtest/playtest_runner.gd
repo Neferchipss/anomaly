@@ -17,8 +17,13 @@ extends Node
 ##                                 pick: nearest (default) | farthest | nearest_unused | nth (with nth).
 ##                                 dist_min/dist_max filter by distance from the camera.
 ##   teleport {pos | to_group+offset}   setup only, logged. Moves the player body.
-##   set_prop {node_path | group, prop, value}   setup only, logged (e.g. fill the Rage meter: no debug hook exists).
-##   ui_press {button_path, optional}   real mouse click at the centre of the Control (`%UniqueName` or a path);
+##   set_prop {node_path | group, prop, value, optional}   setup only, logged (e.g. fill the Rage meter: no debug hook exists).
+##                                 optional=true skips quietly when the node isn't there.
+##   call_method {node_path | group, all, method, args, optional}   setup only, logged: calls a method on the node
+##                                 (all=true: on every node of the group). For a kill: apply_damage(9999) on enemies.
+##   ui_press {button_path | button_text | row_label, optional}   real mouse click at the centre of the Control (`%UniqueName` or a path);
+##                                 button_text: the first visible Button with exactly that text (code-built menus like Options have no names);
+##                                 row_label: the Button next to the visible Label with that text (an Options toggle row);
 ##                                 optional=true skips quietly when it isn't on screen (e.g. the death screen's restart)
 ##   pad_button {button, hold_s, repeat, interval_s, nowait}
 ##                                 InputEventJoypadButton on device 0 (a b x y lb rb back start ls rs dpad_up/down/left/right).
@@ -120,6 +125,8 @@ func _ready() -> void:
 		push_error("[playtest] running headless: there are no frames. Run rendered.")
 		get_tree().quit(1)
 		return
+	# Keep sampling frames and running steps while the game is paused (pause menu, Options).
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_parse_args()
 	if scenario_path == "" or out_dir == "":
 		push_error("[playtest] usage: -- --scenario <res://...json> --out <abs dir>")
@@ -409,6 +416,8 @@ func _do_step(i: int, step: Dictionary) -> String:
 			return _step_teleport(step)
 		"set_prop":
 			return _step_set_prop(step)
+		"call_method":
+			return _step_call_method(step)
 		"ui_press":
 			return await _step_ui_press(i, step)
 		"pad_button":
@@ -829,12 +838,41 @@ func _step_set_prop(step: Dictionary) -> String:
 		if not nodes.is_empty():
 			node = nodes[0]
 	if node == null:
+		if bool(step.get("optional", false)):
+			return "skipped (node not found)"
 		push_error("[playtest] set_prop: node not found %s" % _step_detail(step))
 		return "error: node not found"
 	var prop: String = str(step.get("prop", ""))
 	node.set(prop, step.get("value"))
 	_log_note("setup", {"text": "set_prop (setup only)", "node": str(node.get_path()), "prop": prop, "value": _ser(step.get("value"))})
 	return "ok (setup)"
+
+
+func _step_call_method(step: Dictionary) -> String:
+	var nodes: Array[Node] = []
+	if step.has("node_path"):
+		var n: Node = _find_node(str(step["node_path"]))
+		if n != null:
+			nodes.append(n)
+	elif step.has("group"):
+		for g: Node in get_tree().get_nodes_in_group(StringName(str(step["group"]))):
+			nodes.append(g)
+			if not bool(step.get("all", false)):
+				break
+	var method: StringName = StringName(str(step.get("method", "")))
+	var args: Array = step.get("args", []) as Array
+	var called: int = 0
+	for n: Node in nodes:
+		if n.has_method(method):
+			n.callv(method, args)
+			called += 1
+			_log_note("setup", {"text": "call_method (setup only)", "node": str(n.get_path()), "method": str(method)})
+	if called == 0:
+		if bool(step.get("optional", false)):
+			return "skipped (nothing to call)"
+		push_error("[playtest] call_method: no node with %s %s" % [str(method), _step_detail(step)])
+		return "error: nothing to call"
+	return "ok (setup) %d nodes" % called
 
 
 ## Observation only: writes path, position and distance to the camera of every node in a group to events.jsonl.
@@ -853,10 +891,37 @@ func _step_log_group(step: Dictionary) -> String:
 
 # ---------------------------------------------------------------- ui + marks
 
+## `button_text`: first visible Button with that text. `row_label`: the Button after the visible Label with that
+## text, in the same parent (an Options row). Searches the whole tree.
+func _find_ui_by_text(step: Dictionary) -> Control:
+	var want_button: String = str(step.get("button_text", ""))
+	var want_label: String = str(step.get("row_label", ""))
+	var stack: Array[Node] = [get_tree().root]
+	var found: Control = null
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c: Node in n.get_children():
+			stack.append(c)
+		if not (n is Control) or not (n as Control).is_visible_in_tree():
+			continue
+		if want_button != "" and n is Button and (n as Button).text == want_button:
+			if found == null or n.get_path().get_name_count() < found.get_path().get_name_count():
+				found = n as Control
+		elif want_label != "" and n is Label and (n as Label).text == want_label:
+			var parent: Node = n.get_parent()
+			for sib: Node in parent.get_children():
+				if sib is Button and sib.get_index() > n.get_index() and (sib as Control).is_visible_in_tree():
+					return sib as Control
+	return found
+
+
 func _step_ui_press(i: int, step: Dictionary) -> String:
 	var path: String = str(step.get("button_path", ""))
 	var ctrl: Control = null
-	if path.begins_with("%") and get_tree().current_scene != null:
+	if path == "":
+		path = str(step.get("button_text", step.get("row_label", "")))
+		ctrl = _find_ui_by_text(step)
+	elif path.begins_with("%") and get_tree().current_scene != null:
 		# unique names also inside instanced sub-scenes (HUD, death screen)
 		ctrl = get_tree().current_scene.find_child(path.substr(1), true, false) as Control
 	else:
@@ -867,7 +932,8 @@ func _step_ui_press(i: int, step: Dictionary) -> String:
 			return "skipped (not shown)"
 		push_error("[playtest] ui_press: no Control at '%s' (step %d)" % [path, i])
 		return "error: no control"
-	var pos: Vector2 = ctrl.get_global_rect().get_center()
+	# through the canvas transform, so a scaled or animated card is still hit in its middle
+	var pos: Vector2 = ctrl.get_global_transform_with_canvas() * (ctrl.size * 0.5)
 	_record_input(i, "ui_click", path)
 	var mv := InputEventMouseMotion.new()
 	mv.position = pos

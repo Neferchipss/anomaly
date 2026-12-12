@@ -1,0 +1,137 @@
+extends RefCounted
+## #1310: the player guide (game/HOW-TO-PLAY.md) can't drift from the real controls. Every action in its Controls
+## table exists in the InputMap, and every key or button the guide names for a row is one the default binding uses.
+## The labels are what a player reads ("LMB", "RT", "Mouse wheel"), derived from the real default events.
+
+const GUIDE_PATH := "res://HOW-TO-PLAY.md"
+const CONTROLS_HEADING := "## Controls"
+
+## Controls table row label -> the InputMap actions that row covers.
+const ROW_ACTIONS := {
+	"Move": ["move_forward", "move_back", "move_left", "move_right"],
+	"Look": ["look_up", "look_down", "look_left", "look_right"],
+	"Jump": ["jump"],
+	"Fire": ["fire"],
+	"Next / previous gun mode": ["mode_next", "mode_prev", "mode_pistol", "mode_rifle", "mode_volley"],
+	"Reload": ["reload"],
+	"Parry / melee": ["parry"],
+	"Grapple": ["grapple"],
+	"Throw satchel / detonate": ["satchel"],
+	"Activate Rage": ["rage"],
+	"Dash (Rage only)": ["dash"],
+}
+
+const MOUSE_LABELS := {1: "LMB", 2: "RMB", 4: "Mouse wheel", 5: "Mouse wheel"}
+const PAD_LABELS := {
+	0: "A", 1: "B", 2: "X", 3: "Y", 6: "Start", 7: "L3", 8: "R3", 9: "LB", 10: "RB",
+	11: "d-pad", 12: "d-pad", 13: "d-pad", 14: "d-pad",
+}
+const AXIS_LABELS := {0: "Left stick", 1: "Left stick", 2: "Right stick", 3: "Right stick", 4: "LT", 5: "RT"}
+
+var _failed: Array[String] = []
+
+
+func fail(msg: String) -> void:
+	_failed.append(msg)
+
+
+## The label a player reads for one default event, or "" if the test doesn't know how to name it.
+static func label_of(ev: InputEvent) -> String:
+	if ev is InputEventKey:
+		return OS.get_keycode_string((ev as InputEventKey).physical_keycode)
+	if ev is InputEventMouseButton:
+		return str(MOUSE_LABELS.get((ev as InputEventMouseButton).button_index, ""))
+	if ev is InputEventJoypadButton:
+		return str(PAD_LABELS.get((ev as InputEventJoypadButton).button_index, ""))
+	if ev is InputEventJoypadMotion:
+		return str(AXIS_LABELS.get((ev as InputEventJoypadMotion).axis, ""))
+	return ""
+
+
+static func _guide_text() -> String:
+	return FileAccess.get_file_as_string(GUIDE_PATH)
+
+
+## Rows of the table under "## Controls" as {label, keyboard, gamepad}. Header and separator rows are skipped.
+static func _control_rows(text: String) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var in_section := false
+	for line: String in text.split("\n"):
+		var t := line.strip_edges()
+		if t.begins_with("## "):
+			in_section = t == CONTROLS_HEADING
+			continue
+		if not in_section or not t.begins_with("|"):
+			continue
+		var cells: PackedStringArray = t.trim_prefix("|").trim_suffix("|").split("|")
+		if cells.size() != 3:
+			continue
+		var label := cells[0].strip_edges()
+		if label == "Action" or label.begins_with("---"):
+			continue
+		rows.append({"label": label, "keyboard": cells[1].strip_edges(), "gamepad": cells[2].strip_edges()})
+	return rows
+
+
+func test_guide_file_exists() -> void:
+	if not FileAccess.file_exists(GUIDE_PATH):
+		fail("game/HOW-TO-PLAY.md is missing")
+		return
+	if not _guide_text().contains(CONTROLS_HEADING):
+		fail("the guide has no '%s' section" % CONTROLS_HEADING)
+
+
+func test_controls_table_has_every_row_and_no_unknown_row() -> void:
+	var labels: Array[String] = []
+	for row: Dictionary in _control_rows(_guide_text()):
+		labels.append(row["label"])
+	for want: String in ROW_ACTIONS:
+		if not labels.has(want):
+			fail("the Controls table has no '%s' row" % want)
+	for got: String in labels:
+		if not ROW_ACTIONS.has(got):
+			fail("Controls row '%s' has no actions in test_how_to_play.gd; add it to ROW_ACTIONS" % got)
+
+
+func test_every_action_in_the_controls_table_exists_in_the_input_map() -> void:
+	InputMap.load_from_project_settings() # other suites may have changed the map at runtime
+	for label: String in ROW_ACTIONS:
+		for action: String in ROW_ACTIONS[label]:
+			if not InputMap.has_action(action):
+				fail("Controls row '%s' names action '%s', which is not in the InputMap" % [label, action])
+
+
+func test_guide_names_the_default_keys_and_buttons() -> void:
+	InputMap.load_from_project_settings()
+	var rows := {}
+	for row: Dictionary in _control_rows(_guide_text()):
+		rows[row["label"]] = row
+	for label: String in ROW_ACTIONS:
+		if not rows.has(label):
+			continue # reported by test_controls_table_has_every_row_and_no_unknown_row
+		var row: Dictionary = rows[label]
+		if label == "Look":
+			# Mouse look is not an InputMap action, so the bindings can't check it; the table must still say Mouse.
+			if not String(row["keyboard"]).contains("Mouse"):
+				fail("Controls row 'Look' should name the mouse for keyboard/mouse")
+		for action: String in ROW_ACTIONS[label]:
+			if not InputMap.has_action(action):
+				continue # reported above
+			for ev: InputEvent in InputMap.action_get_events(action):
+				var name := label_of(ev)
+				var column := "keyboard" if ev is InputEventKey or ev is InputEventMouseButton else "gamepad"
+				if name.is_empty():
+					fail("action '%s' has a default %s event this test can't name; add it to the label tables" % [action, column])
+				elif not String(row[column]).contains(name):
+					fail("guide's %s cell for '%s' does not name '%s', the default key or button for '%s'"
+						% [column, label, name, action])
+
+
+func test_pause_key_and_button_are_named_in_the_guide() -> void:
+	# Pause is not in DESIGN.md's Controls table, but the guide tells the player to open Upgrades from the pause menu.
+	InputMap.load_from_project_settings()
+	var text := _guide_text()
+	for ev: InputEvent in InputMap.action_get_events("pause"):
+		var name := label_of(ev)
+		if name.is_empty() or not text.contains(name):
+			fail("the guide does not name the default pause input '%s'" % name)
