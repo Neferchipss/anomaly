@@ -1,0 +1,69 @@
+{
+ "output_dir": "res://proof_out",
+ "width": 1280,
+ "height": 720,
+ "initial_settle_frames": 15,
+ "default_settle_frames": 18,
+ "shots": [
+  {
+   "name": "task-1054-after-start",
+   "spawn_scene": "res://levels/level2/l2_c2b_cable_catwalk.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    1.7,
+    -1.0
+   ],
+   "focus_look_at_offset": [
+    0,
+    9.0,
+    -100.0
+   ],
+   "fov": 70
+  },
+  {
+   "name": "task-1054-after-arm",
+   "spawn_scene": "res://levels/level2/l2_c2b_cable_catwalk.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    -7.0,
+    1.7,
+    -70.0
+   ],
+   "focus_look_at_offset": [
+    0,
+    13.0,
+    -125.0
+   ],
+   "fov": 70
+  },
+  {
+   "name": "task-1054-after-deck",
+   "spawn_scene": "res://levels/level2/l2_c2b_cable_catwalk.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    16.4,
+    -136.0
+   ],
+   "focus_look_at_offset": [
+    0,
+    16.0,
+    -200.0
+   ],
+   "fov": 70
+  }
+ ]
+}
