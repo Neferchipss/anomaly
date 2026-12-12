@@ -55,6 +55,15 @@ func reset() -> void:
 	_put_out_next()
 
 
+## If the pedestal is empty, cancels the pending respawn and puts the next pickup out now (#1123).
+## Does nothing when a pickup is already waiting.
+func restock_now() -> void:
+	if has_pickup():
+		return
+	_generation += 1
+	_put_out_next()
+
+
 func _put_out_next() -> void:
 	if pickup_scenes.is_empty():
 		return
