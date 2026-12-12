@@ -49,14 +49,22 @@ static func is_playstation(joy_name: String) -> bool:
 	return n.contains("ps") or n.contains("dualsense") or n.contains("dualshock")
 
 
-## Name of the first connected pad, "" without one.
+## Tests set this to fake a pad name ("PS5 Controller"); "" means read the connected pad.
+static var joy_name_override: String = ""
+
+
+## Name of the first connected pad, "" without one (or `joy_name_override` when set).
 static func active_joy_name() -> String:
+	if joy_name_override != "":
+		return joy_name_override
 	var pads: Array[int] = Input.get_connected_joypads()
 	return Input.get_joy_name(pads[0]) if not pads.is_empty() else ""
 
 
 ## One menu hint line built from the real bindings, e.g. "ENTER: SELECT   ·   W/S: NAVIGATE".
 static func menu_hint(gamepad: bool, joy_name: String = "") -> String:
+	if joy_name == "":
+		joy_name = active_joy_name()
 	var accept: String = get_action_label(&"ui_accept", gamepad, joy_name)
 	if gamepad:
 		if _find_gamepad_label(InputMap.action_get_events(&"ui_accept"), false) == "":
@@ -87,7 +95,11 @@ static func watch(node: Node, refresh: Callable) -> void:
 		dev.changed.connect(refresh.unbind(1))
 
 
+## Label for `action`. With no `joy_name`, the connected pad decides between Xbox and PlayStation
+## names (#1548), so every prompt matches the pad in the player's hands.
 static func get_action_label(action: StringName, prefer_gamepad: bool = false, joy_name: String = "") -> String:
+	if joy_name == "":
+		joy_name = active_joy_name()
 	if not InputMap.has_action(action):
 		return "?"
 	var events: Array[InputEvent] = InputMap.action_get_events(action)
@@ -116,6 +128,14 @@ static func _find_kbm_label(events: Array[InputEvent]) -> String:
 	return ""
 
 
+## Label of one pad button, PlayStation or Xbox by `joy_name` ("" = the connected pad).
+static func pad_button_label(button: JoyButton, joy_name: String = "") -> String:
+	if joy_name == "":
+		joy_name = active_joy_name()
+	var fallback: String = JOY_BUTTON_LABELS.get(button, "BTN%d" % button)
+	return PS_JOY_BUTTON_LABELS.get(button, fallback) if is_playstation(joy_name) else fallback
+
+
 static func _find_gamepad_label(events: Array[InputEvent], ps: bool = false) -> String:
 	var buttons: Array[String] = []
 	for ev: InputEvent in events:
@@ -126,9 +146,9 @@ static func _find_gamepad_label(events: Array[InputEvent], ps: bool = false) -> 
 		elif ev is InputEventJoypadMotion:
 			var jm: InputEventJoypadMotion = ev as InputEventJoypadMotion
 			if jm.axis == JOY_AXIS_TRIGGER_LEFT:
-				buttons.append("LT")
+				buttons.append("L2" if ps else "LT")
 			elif jm.axis == JOY_AXIS_TRIGGER_RIGHT:
-				buttons.append("RT")
+				buttons.append("R2" if ps else "RT")
 	if buttons.is_empty():
 		return ""
 	return " + ".join(buttons)
@@ -137,7 +157,10 @@ static func _find_gamepad_label(events: Array[InputEvent], ps: bool = false) -> 
 static func _format_key_event(ev: InputEventKey) -> String:
 	var code: Key = ev.keycode
 	if code == KEY_NONE and ev.physical_keycode != KEY_NONE:
-		var mapped: Key = DisplayServer.keyboard_get_keycode_from_physical(ev.physical_keycode)
+		# The headless display server has no keyboard layout and logs an error for this call (#1669).
+		var mapped: Key = KEY_NONE
+		if DisplayServer.get_name() != "headless":
+			mapped = DisplayServer.keyboard_get_keycode_from_physical(ev.physical_keycode)
 		code = mapped if mapped != KEY_NONE else ev.physical_keycode
 	if code == KEY_NONE and ev.key_label != KEY_NONE:
 		code = ev.key_label
