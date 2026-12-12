@@ -5,7 +5,19 @@ extends RefCounted
 const SCENARIO_DIR := "res://tools/playtest/scenarios"
 const STEP_KINDS: Array[String] = [
 	"wait", "wait_event", "press", "look", "look_at", "teleport", "set_prop", "call_method", "ui_press", "mark", "log_group", "loop",
+	"pad_button", "pad_axis", "pad_stick", "pad_look_at", "expect_scene", "expect_event",
 ]
+## Step kinds a pad scenario may use: no key, action, mouse or click steps.
+const PAD_ONLY_KINDS: Array[String] = [
+	"wait", "wait_event", "mark", "loop", "teleport", "set_prop", "log_group",
+	"pad_button", "pad_axis", "pad_stick", "pad_look_at", "expect_scene", "expect_event",
+]
+const PAD_SCENARIOS: Array[String] = ["pad_menu_to_level1", "pad_arena_fight"]
+## What the fight scenario must exercise, as the InputMap action each pad control stands for.
+const FIGHT_ACTIONS: Array[StringName] = [
+	&"move_forward", &"look_right", &"fire", &"mode_next", &"reload", &"parry", &"grapple", &"satchel",
+]
+const RunnerScript := preload("res://tools/playtest/playtest_runner.gd")
 const MOVE_DIRS: Array[String] = ["forward", "back", "left", "right"]
 
 var _failed: Array[String] = []
@@ -61,6 +73,152 @@ func test_every_scenario_parses_and_presses_real_actions() -> void:
 		_check_steps(path.get_file(), scenario["steps"] as Array)
 
 
+func _load_scenario(name: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("%s/%s.json" % [SCENARIO_DIR, name]))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		fail("%s.json is missing or not a JSON object" % name)
+		return {}
+	return parsed
+
+
+func _walk(steps: Array, out: Array[Dictionary]) -> void:
+	for s: Variant in steps:
+		if s is Dictionary:
+			out.append(s)
+			if (s as Dictionary).get("steps") is Array:
+				_walk((s as Dictionary)["steps"] as Array, out)
+
+
+func _actions_for_button(index: int) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for action: StringName in InputMap.get_actions():
+		for ev: InputEvent in InputMap.action_get_events(action):
+			if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == index:
+				found.append(action)
+	return found
+
+
+func _actions_for_axis(axis: int, value: float) -> Array[StringName]:
+	var found: Array[StringName] = []
+	if absf(value) <= 0.0:
+		return found
+	for action: StringName in InputMap.get_actions():
+		for ev: InputEvent in InputMap.action_get_events(action):
+			if ev is InputEventJoypadMotion and (ev as InputEventJoypadMotion).axis == axis \
+					and signf((ev as InputEventJoypadMotion).axis_value) == signf(value):
+				found.append(action)
+	return found
+
+
+## Every InputMap action a pad scenario drives; fails for a control that nothing in the input map is bound to.
+func _pad_actions_used(name: String) -> Array[StringName]:
+	var used: Array[StringName] = []
+	var steps: Array[Dictionary] = []
+	_walk(_load_scenario(name).get("steps", []) as Array, steps)
+	var buttons: Dictionary = RunnerScript.PAD_BUTTONS
+	var axes: Dictionary = RunnerScript.PAD_AXES
+	for step: Dictionary in steps:
+		var hits: Array[StringName] = []
+		match str(step.get("kind", "")):
+			"pad_button":
+				var b: String = str(step.get("button", ""))
+				if not buttons.has(b):
+					fail("%s: unknown pad button '%s'" % [name, b])
+					continue
+				hits = _actions_for_button(int(buttons[b]))
+				if hits.is_empty():
+					fail("%s: pad button '%s' is not bound to any action in the input map" % [name, b])
+			"pad_axis":
+				var a: String = str(step.get("axis", ""))
+				if not axes.has(a):
+					fail("%s: unknown pad axis '%s'" % [name, a])
+					continue
+				hits = _actions_for_axis(int(axes[a]), float(step.get("value", 1.0)))
+				if hits.is_empty():
+					fail("%s: pad axis '%s' is not bound to any action in the input map" % [name, a])
+			"pad_stick":
+				var left: bool = str(step.get("stick", "left")) == "left"
+				hits.append_array(_actions_for_axis(int(axes["left_x" if left else "right_x"]), float(step.get("x", 0.0))))
+				hits.append_array(_actions_for_axis(int(axes["left_y" if left else "right_y"]), float(step.get("y", 0.0))))
+				if hits.is_empty():
+					fail("%s: pad stick step %s is not bound to any action" % [name, str(step)])
+			"pad_look_at":
+				hits.append_array(_actions_for_axis(int(axes["right_x"]), 1.0))
+				hits.append_array(_actions_for_axis(int(axes["right_y"]), -1.0))
+				if hits.is_empty():
+					fail("%s: the right stick is not bound to look actions" % name)
+		for h: StringName in hits:
+			if not used.has(h):
+				used.append(h)
+	return used
+
+
+func test_pad_scenarios_only_use_pad_input() -> void:
+	for name: String in PAD_SCENARIOS:
+		var scenario: Dictionary = _load_scenario(name)
+		if scenario.is_empty():
+			continue
+		var steps: Array[Dictionary] = []
+		_walk(scenario.get("steps", []) as Array, steps)
+		var pad_inputs: int = 0
+		for step: Dictionary in steps:
+			var kind: String = str(step.get("kind", ""))
+			if not PAD_ONLY_KINDS.has(kind):
+				fail("%s: step kind '%s' is keyboard or mouse input, a pad scenario may not use it" % [name, kind])
+			if kind.begins_with("pad_"):
+				pad_inputs += 1
+		if pad_inputs == 0:
+			fail("%s has no pad steps" % name)
+
+
+func test_pad_menu_scenario_presses_a_and_ends_in_level_1() -> void:
+	var steps: Array[Dictionary] = []
+	_walk(_load_scenario("pad_menu_to_level1").get("steps", []) as Array, steps)
+	var presses_a: bool = false
+	var expects_level: bool = false
+	for step: Dictionary in steps:
+		if step.get("kind") == "pad_button" and step.get("button") == "a":
+			presses_a = true
+		if step.get("kind") == "expect_scene" and str(step.get("contains", "")).contains("level_1"):
+			expects_level = true
+	if not presses_a:
+		fail("pad_menu_to_level1 never presses A on the menu")
+	if not expects_level:
+		fail("pad_menu_to_level1 never checks that Level 1 is loaded (expect_scene level_1)")
+
+
+func test_pad_fight_drives_every_action_and_each_is_in_the_input_map() -> void:
+	var used: Array[StringName] = _pad_actions_used("pad_arena_fight")
+	var names: PackedStringArray = PackedStringArray()
+	for a: StringName in used:
+		names.append(String(a))
+	print("  pad_arena_fight drives: %s" % ", ".join(names))
+	for want: StringName in FIGHT_ACTIONS:
+		if not InputMap.has_action(want):
+			fail("action '%s' is not in the input map" % want)
+		elif not used.has(want):
+			fail("pad_arena_fight never drives '%s' with a pad control the input map binds to it" % want)
+	var steps: Array[Dictionary] = []
+	_walk(_load_scenario("pad_arena_fight").get("steps", []) as Array, steps)
+	var reports_clear: bool = false
+	for step: Dictionary in steps:
+		if step.get("kind") == "expect_event" and step.get("name") == "arena_cleared" and str(step.get("why", "")) != "":
+			reports_clear = true
+	if not reports_clear:
+		fail("pad_arena_fight must report whether the arena was cleared, with a reason (expect_event arena_cleared + why)")
+
+
+func test_runner_pad_names_map_to_real_pad_controls() -> void:
+	var buttons: Dictionary = RunnerScript.PAD_BUTTONS
+	for need: String in ["a", "b", "x", "y", "lb", "rb", "dpad_up", "dpad_down", "dpad_left", "dpad_right"]:
+		if not buttons.has(need):
+			fail("runner PAD_BUTTONS lacks '%s'" % need)
+	var axes: Dictionary = RunnerScript.PAD_AXES
+	for need: String in ["left_x", "left_y", "right_x", "right_y", "lt", "rt"]:
+		if not axes.has(need):
+			fail("runner PAD_AXES lacks '%s'" % need)
+
+
 func _check_steps(file: String, steps: Array) -> void:
 	for i: int in steps.size():
 		if not (steps[i] is Dictionary):
@@ -97,3 +255,4 @@ func _check_steps(file: String, steps: Array) -> void:
 				if str(step.get("button_path", "")) == "" and str(step.get("button_text", "")) == "" \
 						and str(step.get("row_label", "")) == "":
 					fail("%s step %d: ui_press needs button_path, button_text or row_label" % [file, i])
+
