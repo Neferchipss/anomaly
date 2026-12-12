@@ -374,8 +374,8 @@ func test_a_legal_hand_made_save_loads_unchanged() -> void:
 
 func test_tool_availability_comes_from_the_player() -> void:
 	var s: Node = _fresh()
-	if not s.call(&"is_tool_available", &"grapple") or not s.call(&"is_tool_available", &"rage"):
-		fail("with no player everything is available")
+	if s.call(&"is_tool_available", &"grapple") or s.call(&"is_tool_available", &"rage"):
+		fail("with no player a fresh save has been given no tools (#1113)")
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var player := Node3D.new()
 	player.add_to_group(&"player")

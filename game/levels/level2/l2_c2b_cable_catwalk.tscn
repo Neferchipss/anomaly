@@ -1,6 +1,7 @@
 [gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
+[ext_resource type="PackedScene" path="res://levels/props/skill_terminal.tscn" id="90_skillterm"]
 [ext_resource type="Script" path="res://levels/level2/l2_c2b_cable_catwalk.gd" id="2_script"]
 [ext_resource type="Script" path="res://levels/connector_live_preview.gd" id="23_preview"]
 [ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
@@ -404,7 +405,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -13, -270)
 size = Vector3(80, 1, 90)
 material = SubResource("m_ground")
 
-[node name="SkillTerminal" type="Node3D" parent="."]
+[node name="SkillTerminal" parent="." instance=ExtResource("90_skillterm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 15, -160)
 
 [node name="Body" type="CSGBox3D" parent="SkillTerminal"]
