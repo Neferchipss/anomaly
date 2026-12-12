@@ -42,11 +42,11 @@ func _material_for(m: StandardMaterial3D) -> Material:
 		"340,330,320": return Mats.rail()  # m_rail
 		"35,35,40": return Mats.rib_dark()  # m_cable (the real look is the sleeve)
 		"50,50,55": return Mats.rib_dark()  # m_dark
-		"420,400,380": return Mats.surface(Mats.K_WALL, Color(0.40, 0.38, 0.36))  # m_fuse
+		"420,400,380": return Mats.surface(Mats.K_WALL, Color(0.40, 0.38, 0.36), Mats.RUST, 0.55, 10.0, "frame")  # m_fuse
 		"200,210,230": return Mats.piston()  # m_piston
-		"550,380,240": return Mats.surface(Mats.K_WALL, Color(0.52, 0.36, 0.25), Color(0.40, 0.18, 0.08), 0.8)  # m_sand: hull skin in daylight
-		"200,220,250": return Mats.surface(Mats.K_WALL, Color(0.30, 0.33, 0.37))  # m_term
-		"300,280,240": return Mats.surface(Mats.K_WALL, Color(0.42, 0.40, 0.35))  # m_cache
+		"550,380,240": return Mats.surface(Mats.K_WALL, Color(0.52, 0.36, 0.25), Color(0.40, 0.18, 0.08), 0.8, 10.0, "plates", true)  # m_sand: hull skin in daylight
+		"200,220,250": return Mats.surface(Mats.K_WALL, Color(0.30, 0.33, 0.37), Mats.RUST, 0.55, 10.0, "frame")  # m_term
+		"300,280,240": return Mats.surface(Mats.K_WALL, Color(0.42, 0.40, 0.35), Mats.RUST, 0.55, 10.0, "frame")  # m_cache
 	return null
 
 

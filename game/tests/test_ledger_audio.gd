@@ -90,6 +90,38 @@ func test_death_screen_and_boss_stinger_mute() -> void:
 	a.queue_free()
 
 
+func _find_ledger_audio(root: Node, out: Array[Node]) -> void:
+	if root is LedgerAudio:
+		out.append(root)
+	for c: Node in root.get_children():
+		_find_ledger_audio(c, out)
+
+
+func test_every_level_has_exactly_one_ledger_audio_that_reacts() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var ev: Node = _events()
+	for n: int in range(1, 6):
+		var path := "res://levels/level%d/level_%d.tscn" % [n, n]
+		var level: Node = (load(path) as PackedScene).instantiate()
+		tree.root.add_child(level)
+		await tree.process_frame
+		var found: Array[Node] = []
+		_find_ledger_audio(level, found)
+		_check(found.size() == 1, "%s has %d LedgerAudio nodes, want 1" % [path, found.size()])
+		if found.size() == 1:
+			var a: LedgerAudio = found[0] as LedgerAudio
+			var lid := StringName("level_%d" % n)
+			a.step(1.0)
+			ev.ledger_item_found.emit(lid, &"salvage", &"t")
+			_check(a.last_sound == &"salvage", "%s: salvage break not heard (%s)" % [path, String(a.last_sound)])
+			ev.ledger_item_found.emit(lid, &"remnant", &"t")
+			_check(a.last_sound == &"remnant", "%s: remnant pickup not heard (%s)" % [path, String(a.last_sound)])
+			ev.ledger_mark_completed.emit(lid, &"salvage")
+			_check(a.last_sound == &"mark", "%s: point award not heard (%s)" % [path, String(a.last_sound)])
+		level.queue_free()
+		await tree.process_frame
+
+
 func test_sounds_are_on_sfx_bus_within_length_and_peak() -> void:
 	var a: Node = await _spawn()
 	for id: StringName in SynthScript.SOUND_IDS:
