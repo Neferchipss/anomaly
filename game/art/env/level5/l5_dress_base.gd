@@ -4,6 +4,7 @@ extends Node3D
 ## meshes (no collision, no moved nodes). Collision boxes, groups, metadata and waypoints are never touched.
 
 const Mats := preload("res://art/env/level5/l5_wreck_mats.gd")
+const PropUv := preload("res://art/env/level5/l5_prop_uv.gd")
 
 ## The scene root this dresser dresses.
 var scene_root: Node3D
@@ -65,12 +66,21 @@ func _retexture(root: Node) -> void:
 
 # ---------------------------------------------------------------- mesh helpers
 
+## Prop meshes get real UVs and the prop version of the material (pipes / machinery / steel bands).
+func _prop(mesh: Mesh, mat: Material) -> Array:
+	var sm := mat as ShaderMaterial
+	if sm != null and (sm.has_meta("prop_band") or String(sm.get_meta("band", "")) != ""):
+		return [PropUv.metric(mesh), Mats.as_prop(mat as ShaderMaterial)]
+	return [mesh, mat]
+
+
 func _box(parent: Node, pos: Vector3, size: Vector3, mat: Material, rot: Vector3 = Vector3.ZERO, shadow: bool = false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
-	mi.mesh = bm
-	mi.material_override = mat
+	var pm: Array = _prop(bm, mat)
+	mi.mesh = pm[0]
+	mi.material_override = pm[1]
 	mi.position = pos
 	mi.rotation = rot
 	if not shadow:
@@ -87,8 +97,9 @@ func _cyl(parent: Node, pos: Vector3, radius: float, height: float, mat: Materia
 	cm.height = height
 	cm.radial_segments = sides
 	cm.rings = 1
-	mi.mesh = cm
-	mi.material_override = mat
+	var pm: Array = _prop(cm, mat)
+	mi.mesh = pm[0]
+	mi.material_override = pm[1]
 	mi.position = pos
 	mi.rotation = rot
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -110,8 +121,9 @@ func _beam(parent: Node, a: Vector3, b: Vector3, w: float, d: float, mat: Materi
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(w, a.distance_to(b), d)
-	mi.mesh = bm
-	mi.material_override = mat
+	var pm: Array = _prop(bm, mat)
+	mi.mesh = pm[0]
+	mi.material_override = pm[1]
 	mi.transform = Transform3D(_basis_along(b - a), (a + b) * 0.5)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
@@ -128,8 +140,9 @@ func _pipe(parent: Node, a: Vector3, b: Vector3, radius: float, mat: Material, r
 	cm.height = a.distance_to(b)
 	cm.radial_segments = sides
 	cm.rings = 1
-	mi.mesh = cm
-	mi.material_override = mat
+	var pm: Array = _prop(cm, mat)
+	mi.mesh = pm[0]
+	mi.material_override = pm[1]
 	mi.transform = Transform3D(_basis_along(b - a), (a + b) * 0.5)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
@@ -139,13 +152,16 @@ func _pipe(parent: Node, a: Vector3, b: Vector3, radius: float, mat: Material, r
 func _multi(parent: Node, mesh: Mesh, mat: Material, xforms: Array[Transform3D]) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
+	# A mesh scaled per instance (the wall panels) would stretch UVs in metres: it stays in world mode.
+	var scaled: bool = xforms.any(func(t: Transform3D) -> bool: return not t.basis.get_scale().is_equal_approx(Vector3.ONE))
+	var pm: Array = [mesh, mat] if scaled else _prop(mesh, mat)
+	mm.mesh = pm[0]
 	mm.instance_count = xforms.size()
 	for i: int in range(xforms.size()):
 		mm.set_instance_transform(i, xforms[i])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = mat
+	mmi.material_override = pm[1]
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mmi)
 	return mmi
