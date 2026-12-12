@@ -24,6 +24,7 @@ Order: C5A Breach Intake (origin) -> A1 Furnace Foundry at `(0, -22, -258.4)` (i
 - No `LevelExit`: the level ends when the boss dies. **`Level5.complete_level()`** emits `Events.level_completed(&"level_5", time_sec)` once and ignores later calls (returns true only on the call that emitted). The boss task (#565) connects the boss's death to it.
 - Spawn at the Intake's yard. Death inside the Foundry restarts that arena (its own checkpoint). No ambience yet (the Level 4/5 ambience task adds it); `CombatMusic` uses the default track set.
 - Test `game/tests/test_level_5.gd`; proof driver `level_5_proof.tscn` (`task-603.json`: roofs hidden, route dotted).
+- `l5_catwalk_dressing.tscn`: set dressing for the Spine Catwalk landing (generator, car battery, cable spool, pump props); no script.
 - Gotcha: the Catwalk's art dressing (`art/env/level5/l5_dress_catwalk.gd`) looks up `Geometry/Floors/TopDeck` and friends, so never strip those nodes; patch around them instead.
 
 ## Boss stage: the Heart of the Wreck (`l5_boss_heart.tscn`, task #448)
