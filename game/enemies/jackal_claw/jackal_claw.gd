@@ -15,6 +15,9 @@ const TELL_YAW_LOCK_TAIL_S := 0.12
 const PACK_COHESION_RANGE_M := 30.0
 const SLOT_ARRIVE_TOLERANCE_M := 0.35
 const SWIPE_FRONT_DOT_MIN := 0.25
+## Highest height gap a swipe can land across (#1593): the hit check and the combo start share it,
+## so a Claw below a ledge never starts a swipe (or holds a melee token) it cannot land.
+const SWIPE_MAX_HEIGHT_GAP_M := 2.0
 
 enum State {
 	CHASE,
@@ -310,6 +313,7 @@ func _tick_chase(delta: float) -> void:
 	if (
 		_attack_cooldown <= 0.0
 		and dist_to_target <= tune.jackal_claw_attack_range_m
+		and absf(to_target.y) <= SWIPE_MAX_HEIGHT_GAP_M
 		and request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera())
 	):
 		_enter_swipe_tell(1)
@@ -402,6 +406,8 @@ func _tick_swipe_active(delta: float, swipe_index: int, next_state: State) -> vo
 		_swipe_hit_checked = true
 		var did_hit: bool = _try_hit_target()
 		swipe_struck.emit(swipe_index, did_hit)
+		if _state == State.STAGGERED:
+			return # parried as it connected (#1593): the stagger already cleared the strike visual
 
 	_state_timer -= delta
 	var progress: float = 1.0 - clampf(_state_timer / maxf(0.001, _state_duration), 0.0, 1.0)
@@ -460,7 +466,7 @@ func _try_hit_target() -> bool:
 	var to_target: Vector3 = _target.global_position - global_position
 	var flat := Vector3(to_target.x, 0.0, to_target.z)
 	var dist: float = flat.length()
-	if dist > tune.jackal_claw_hit_reach_m or absf(to_target.y) > 2.0:
+	if dist > tune.jackal_claw_hit_reach_m or absf(to_target.y) > SWIPE_MAX_HEIGHT_GAP_M:
 		return false
 	var forward := Vector3(-global_basis.z.x, 0.0, -global_basis.z.z).normalized()
 	if dist > 0.05 and forward.dot(flat.normalized()) < SWIPE_FRONT_DOT_MIN:
