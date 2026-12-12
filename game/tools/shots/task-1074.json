@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level1/proof/start_kit_base.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-1074-fresh-level1", "spawn_scene": "res://levels/level1/proof/start_kit_fresh.tscn", "settle_frames": 90 },
+    { "name": "task-1074-replay-after-level3", "spawn_scene": "res://levels/level1/proof/start_kit_replay.tscn", "settle_frames": 90 }
+  ]
+}

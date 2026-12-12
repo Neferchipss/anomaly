@@ -12,4 +12,9 @@ const TOOLS_ON_ENTRY: Array[StringName] = [&"grapple", &"volley"]
 func apply_entry_tools(player: Node) -> void:
 	var unlocks: Node = player.get_node_or_null(^"ToolUnlocks")
 	if unlocks != null:
-		unlocks.call(&"start_with", TOOLS_ON_ENTRY)
+		# A replay also brings every tool the save has earned (#1074).
+		var kit: Array[StringName] = TOOLS_ON_ENTRY.duplicate()
+		for tool: StringName in ToolUnlocks.earned_tools(Progress.shared()):
+			if not kit.has(tool):
+				kit.append(tool)
+		unlocks.call(&"start_with", kit)

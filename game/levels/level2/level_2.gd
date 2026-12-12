@@ -29,6 +29,9 @@ const STRIP: Dictionary = {
 	],
 }
 
+## The kit of a first run; a replay starts with `ToolUnlocks.earned_tools()` instead (#1074).
+const START_TOOLS: Array[StringName] = []
+
 ## The Ledger reads this when a prop under this node reports Salvage.
 var level_id: StringName = &"level_2"
 
@@ -58,7 +61,7 @@ func _ready() -> void:
 	_drop_flat_shadows(self)
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
-		unlocks.call(&"start_with", ToolUnlocks.earned_tools(Progress.shared()))
+		unlocks.call(&"start_with", START_TOOLS + ToolUnlocks.earned_tools(Progress.shared()))
 		var gap: Node = get_node_or_null(^"RiggersGap")
 		if gap != null and gap.has_signal(&"grapple_granted"):
 			gap.connect(&"grapple_granted", func() -> void: unlocks.call(&"unlock", &"grapple"))

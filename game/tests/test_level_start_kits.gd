@@ -3,6 +3,7 @@ extends RefCounted
 
 const L1 := "res://levels/level1/level_1.tscn"
 const L2 := "res://levels/level2/level_2.tscn"
+const L3 := "res://levels/level3/level_3.tscn"
 
 var _failed: Array[String] = []
 
@@ -59,6 +60,30 @@ func test_level_2_first_run_empty_and_pickup_unlocks_grapple() -> void:
 func test_level_2_replays_bring_earned_tools() -> void:
 	await _expect_kit(L2, [&"level_1", &"level_2"], [&"grapple"])
 	await _expect_kit(L2, [&"level_1", &"level_2", &"level_3"], [&"grapple", &"volley", &"satchel"])
+
+
+func test_level_3_first_run_and_replay() -> void:
+	await _expect_kit(L3, [&"level_1", &"level_2"], [&"grapple"])
+	await _expect_kit(L3, [&"level_1", &"level_2", &"level_3"], [&"grapple", &"volley", &"satchel"])
+
+
+## The breach's entry kit must not take back the volley gun picked up in the shanty.
+func test_level_3_breach_entry_keeps_earned_tools() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for case: Array in [[false, [&"grapple", &"volley"]], [true, [&"grapple", &"volley", &"satchel"]]]:
+		var done: Array[StringName] = [&"level_1", &"level_2"]
+		if case[0]:
+			done.append(&"level_3")
+		_set_progress(done)
+		var scene: Node3D = await _load(tree, L3)
+		var player: Node = scene.get_node(^"Player")
+		scene.get_node(^"BlastBreach").call(&"apply_entry_tools", player)
+		var unlocks: ToolUnlocks = player.get_node(^"ToolUnlocks") as ToolUnlocks
+		for id: StringName in ToolUnlocks.ALL:
+			if unlocks.is_unlocked(id) != (case[1] as Array).has(id):
+				fail("breach entry, level_3 done=%s: %s unlocked=%s" % [case[0], id, unlocks.is_unlocked(id)])
+		_free(tree, scene)
+		_set_progress([])
 
 
 func _expect_kit(path: String, done: Array[StringName], want: Array[StringName]) -> void:

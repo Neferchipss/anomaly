@@ -173,6 +173,7 @@ func _count_type(node: Node, type_name: String) -> int:
 
 
 func _load_scene(tree: SceneTree) -> Node3D:
+	Progress.shared().reset()
 	var packed: PackedScene = load(SCENE_PATH) as PackedScene
 	if packed == null:
 		return null
