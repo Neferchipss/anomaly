@@ -116,8 +116,11 @@ func _soak(scene_path: String, boss_hall: bool) -> void:
 	if warm.is_empty() or last.is_empty():
 		fail("%s: missing the 60 s or 240 s sample (run ended early at tick %d)" % [label, ticks])
 		return
-	var nodes_warm: int = int(warm["nodes"])
-	var nodes_end: int = int(last["nodes"])
+	# Live enemies (rigs, hit boxes, bottles) come and go with the wave phase, so the 60 s and
+	# 240 s samples can land on a big or a small wave. Debris, decals, audio players and bursts
+	# are not enemies, so they stay in the count and a real leak still shows.
+	var nodes_warm: int = int(warm["settled"])
+	var nodes_end: int = int(last["settled"])
 	var limit: int = int(ceil(float(nodes_warm) * (1.0 + MAX_NODE_GROWTH)))
 	if nodes_end > limit:
 		fail("%s: node count grew from %d (60 s) to %d (240 s), limit %d" % [label, nodes_warm, nodes_end, limit])
@@ -146,6 +149,7 @@ func _sample(tree: SceneTree, label: String, t: float) -> Dictionary:
 	_count_classes(tree.root, counts)
 	var s: Dictionary = {
 		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"settled": _count_settled(tree.root),
 		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 		"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
 	}
@@ -154,9 +158,18 @@ func _sample(tree: SceneTree, label: String, t: float) -> Dictionary:
 	var top: PackedStringArray = PackedStringArray()
 	for i: int in range(mini(TOP_CLASSES, keys.size())):
 		top.append("%s=%d" % [keys[i], counts[keys[i]]])
-	print("[soak] %s t=%3ds nodes=%d objects=%d orphans=%d top: %s" % [
-		label, int(round(t)), s["nodes"], s["objects"], s["orphans"], ", ".join(top)])
+	print("[soak] %s t=%3ds settled=%d nodes=%d objects=%d orphans=%d top: %s" % [
+		label, int(round(t)), s["settled"], s["nodes"], s["objects"], s["orphans"], ", ".join(top)])
 	return s
+
+
+func _count_settled(node: Node) -> int:
+	if node.is_in_group(&"enemy") or node.is_in_group(&"enemies"):
+		return 0
+	var n: int = 1
+	for c: Node in node.get_children():
+		n += _count_settled(c)
+	return n
 
 
 func _count_classes(node: Node, counts: Dictionary) -> void:
