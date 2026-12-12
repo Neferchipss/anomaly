@@ -5,7 +5,9 @@ extends RefCounted
 ##
 ## How it measures (orchestrator decision in #1324):
 ## - Footprint = XZ extent of the arena's floor collision: the `ArenaFloor` node, else the largest collision
-##   CSG named *Floor* / *Slab*, unless the row names its floor nodes ("floor"). Measured by casting rays down
+##   body named *Floor* / *Slab*, unless the row names its floor nodes ("floor"). A floor body is a root CSG
+##   with use_collision (blockout), or a StaticBody3D or one of its CollisionShape3D children (baked arenas,
+##   #1045: each former CSG piece is a named shape of the arena's BakedCollision body). Measured by casting rays down
 ##   on a 0.5 m grid and keeping hits on those floor bodies within the floor band (floor level to "band" m
 ##   above it), so a CSG shell (the boss hall) counts only its walkable floor and catwalk, not its roof or
 ##   entry tunnel. Compared orientation-free (sorted sides) against the table.
@@ -78,7 +80,7 @@ func test_arenas_match_design_levels_table() -> void:
 func _check_arena(row: Dictionary, scene: Node3D) -> void:
 	var id: String = row["id"]
 	var known: Dictionary = KNOWN_OFF.get(id, {})
-	var floors: Array[CSGShape3D] = _floor_bodies(row, scene)
+	var floors: Array[Node3D] = _floor_bodies(row, scene)
 	if floors.is_empty():
 		fail("%s: no floor collision found" % id)
 		return
@@ -151,45 +153,88 @@ func _verdict(id: String, key: String, ok: bool, known: Dictionary, known_matche
 	return " KNOWN_OFF (%s)" % known["reason"]
 
 
-func _floor_bodies(row: Dictionary, scene: Node3D) -> Array[CSGShape3D]:
-	var out: Array[CSGShape3D] = []
+func _floor_bodies(row: Dictionary, scene: Node3D) -> Array[Node3D]:
+	var out: Array[Node3D] = []
 	if row.has("floor"):
 		for p: String in row["floor"]:
-			var n: CSGShape3D = scene.get_node_or_null(p) as CSGShape3D
-			if n == null or not n.use_collision:
+			var n: Node3D = scene.get_node_or_null(p) as Node3D
+			if n == null or not _is_collision_body(n):
 				fail("%s: floor node %s missing or without collision" % [row["id"], p])
 				continue
 			out.append(n)
 		return out
-	var named: CSGShape3D = scene.find_child("ArenaFloor", true, false) as CSGShape3D
-	if named != null and named.use_collision:
+	var named: Node3D = scene.find_child("ArenaFloor", true, false) as Node3D
+	if named != null and _is_collision_body(named):
 		out.append(named)
 		return out
-	var best: CSGShape3D = null
+	var best: Node3D = null
 	var best_area: float = 0.0
-	for n: Node in scene.find_children("*", "CSGShape3D", true, false):
-		var csg: CSGShape3D = n as CSGShape3D
-		var lname: String = csg.name.to_lower()
-		if not csg.is_root_shape() or not csg.use_collision:
-			continue
+	for n: Node in scene.find_children("*", "Node3D", true, false):
+		var body: Node3D = n as Node3D
+		var lname: String = body.name.to_lower()
 		if not (lname.contains("floor") or lname.contains("slab")):
 			continue
-		var box: AABB = csg.global_transform * csg.get_aabb()
+		if not _is_collision_body(body):
+			continue
+		var box: AABB = _body_aabb(body)
 		var area: float = box.size.x * box.size.z
 		if area > best_area:
 			best_area = area
-			best = csg
+			best = body
 	if best != null:
 		out.append(best)
 	return out
 
 
+## A floor candidate: a root CSGShape3D with use_collision (blockout arenas), a StaticBody3D, or one
+## CollisionShape3D of a StaticBody3D (baked arenas keep each former CSG piece as a named shape of one
+## BakedCollision body, #1045). Moving bodies (AnimatableBody3D: door slabs) never count.
+func _is_collision_body(n: Node) -> bool:
+	if n is CSGShape3D:
+		return (n as CSGShape3D).is_root_shape() and (n as CSGShape3D).use_collision
+	if n is CollisionShape3D:
+		var cs: CollisionShape3D = n as CollisionShape3D
+		return not cs.disabled and cs.shape != null and _is_static_body(cs.get_parent())
+	if _is_static_body(n):
+		for c: Node in n.get_children():
+			if c is CollisionShape3D and _is_collision_body(c):
+				return true
+	return false
+
+
+func _is_static_body(n: Node) -> bool:
+	return n is StaticBody3D and not n is AnimatableBody3D
+
+
+## World AABB of a floor candidate: the CSG's mesh, or the union of its collision shapes.
+func _body_aabb(n: Node3D) -> AABB:
+	if n is CSGShape3D:
+		return n.global_transform * (n as CSGShape3D).get_aabb()
+	if n is CollisionShape3D:
+		var shape: Shape3D = (n as CollisionShape3D).shape
+		var local: AABB
+		if shape is BoxShape3D:
+			var size: Vector3 = (shape as BoxShape3D).size
+			local = AABB(-size * 0.5, size)
+		else:
+			local = shape.get_debug_mesh().get_aabb()
+		return n.global_transform * local
+	var out := AABB()
+	var first: bool = true
+	for c: Node in n.get_children():
+		if c is CollisionShape3D and _is_collision_body(c):
+			var box: AABB = _body_aabb(c as Node3D)
+			out = box if first else out.merge(box)
+			first = false
+	return out
+
+
 ## Casts down on a grid over the floor bodies and returns {"size": Vector2(x, z), "ceiling": float}.
-func _measure(scene: Node3D, floors: Array[CSGShape3D], band: float, ceiling: float) -> Dictionary:
+func _measure(scene: Node3D, floors: Array[Node3D], band: float, ceiling: float) -> Dictionary:
 	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
-	var bounds: AABB = floors[0].global_transform * floors[0].get_aabb()
-	for f: CSGShape3D in floors:
-		bounds = bounds.merge(f.global_transform * f.get_aabb())
+	var bounds: AABB = _body_aabb(floors[0])
+	for f: Node3D in floors:
+		bounds = bounds.merge(_body_aabb(f))
 	# Under a ceiling, start just below it (a shell floor's own roof would block a ray from above).
 	var start_y: float = ceiling - 0.5 if ceiling > 0.0 else bounds.end.y + 30.0
 	var lo := Vector2(INF, INF)
@@ -212,8 +257,12 @@ func _measure(scene: Node3D, floors: Array[CSGShape3D], band: float, ceiling: fl
 
 
 ## First hit on a floor body straight down from `from`, skipping every other collider; NAN y when none.
-func _floor_hit(space: PhysicsDirectSpaceState3D, floors: Array[CSGShape3D], from: Vector3, band: float) -> Vector3:
-	var q := PhysicsRayQueryParameters3D.create(from, Vector3(from.x, FLOOR_LO - 1.0, from.z))
+## A non-floor shape of the body that holds a floor shape (a baked wall) can't be excluded without
+## excluding the floor too, so the ray restarts just under that hit instead (it ignores the shape it
+## starts inside).
+func _floor_hit(space: PhysicsDirectSpaceState3D, floors: Array[Node3D], from: Vector3, band: float) -> Vector3:
+	var to := Vector3(from.x, FLOOR_LO - 1.0, from.z)
+	var q := PhysicsRayQueryParameters3D.create(from, to)
 	q.hit_back_faces = false
 	var exclude: Array[RID] = []
 	for i: int in 24:
@@ -221,12 +270,17 @@ func _floor_hit(space: PhysicsDirectSpaceState3D, floors: Array[CSGShape3D], fro
 		var r: Dictionary = space.intersect_ray(q)
 		if r.is_empty():
 			break
-		if _is_floor(floors, int(r["collider_id"])):
-			var p: Vector3 = r["position"]
+		var p: Vector3 = r["position"]
+		if _is_floor(floors, r):
 			if p.y >= FLOOR_LO and p.y <= band:
 				return p
 			break
-		exclude.append(r["rid"])
+		if _holds_floor_shape(floors, int(r["collider_id"])):
+			q.from = p + Vector3(0.0, -0.01, 0.0)
+			if q.from.y <= to.y:
+				break
+		else:
+			exclude.append(r["rid"])
 	return Vector3(NAN, NAN, NAN)
 
 
@@ -273,9 +327,25 @@ func _hooks(scene: Node3D) -> Array[Node3D]:
 	return out
 
 
-func _is_floor(floors: Array[CSGShape3D], collider_id: int) -> bool:
-	for f: CSGShape3D in floors:
-		if f.get_instance_id() == collider_id:
+## Whether a ray hit landed on a floor: the floor body itself, or (for a floor that is one shape of a body)
+## that body with the hit shape owned by that CollisionShape3D.
+func _is_floor(floors: Array[Node3D], r: Dictionary) -> bool:
+	var collider_id: int = int(r["collider_id"])
+	for f: Node3D in floors:
+		if f is CollisionShape3D:
+			var body: CollisionObject3D = f.get_parent() as CollisionObject3D
+			if body.get_instance_id() == collider_id:
+				var owner_id: int = body.shape_find_owner(int(r["shape"]))
+				if body.shape_owner_get_owner(owner_id) == f:
+					return true
+		elif f.get_instance_id() == collider_id:
+			return true
+	return false
+
+
+func _holds_floor_shape(floors: Array[Node3D], collider_id: int) -> bool:
+	for f: Node3D in floors:
+		if f is CollisionShape3D and f.get_parent().get_instance_id() == collider_id:
 			return true
 	return false
 
@@ -284,8 +354,8 @@ func _sorted(v: Vector2) -> Vector2:
 	return Vector2(maxf(v.x, v.y), minf(v.x, v.y))
 
 
-func _names(floors: Array[CSGShape3D]) -> String:
+func _names(floors: Array[Node3D]) -> String:
 	var names: PackedStringArray = PackedStringArray()
-	for f: CSGShape3D in floors:
+	for f: Node3D in floors:
 		names.append(f.name)
 	return "+".join(names)
