@@ -10,6 +10,7 @@ const VFX_SHADER_DIR := "res://shaders/vfx"
 ## Materials drawn per step: each step stays on screen for `FRAMES_PER_BATCH` frames.
 const BATCH := 32
 const FRAMES_PER_BATCH := 2
+const FADE_SEC := 0.25
 const COLUMNS := 8
 const QUAD_SIZE := 0.05
 const QUAD_DEPTH := 0.5
@@ -25,22 +26,21 @@ var drawn: Dictionary = {}
 var _running: bool = false
 
 @onready var _bar: ProgressBar = %Progress
+@onready var _panel: Control = $Panel
+@onready var _level_label: Label = %LevelNumber
+@onready var _name_label: Label = %LevelName
 
 
 static func should_run() -> bool:
 	return enabled and DisplayServer.get_name() != "headless"
 
 
-## Changes to `path` behind the loading cover. Headless or disabled: a bare scene change.
+## Changes to `path` behind the loading panel (see `SceneLoader`). Headless or disabled: a bare scene change.
 static func go_to_level(tree: SceneTree, path: String) -> Error:
-	if not should_run():
+	var loader: Node = tree.root.get_node_or_null(^"SceneLoader")
+	if loader == null or not should_run():
 		return tree.change_scene_to_file(path)
-	if not ResourceLoader.exists(path):
-		return ERR_FILE_NOT_FOUND
-	var cover: CanvasLayer = (load(SCENE_PATH) as PackedScene).instantiate()
-	tree.root.add_child(cover)
-	cover.call(&"_load_level", path)
-	return OK
+	return loader.call(&"go", path)
 
 
 ## Every spatial material under `root`, `next_pass` chains included.
@@ -195,25 +195,28 @@ func _input(_event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _load_level(path: String) -> void:
-	var tree: SceneTree = get_tree()
-	_running = true
-	tree.paused = true
-	# The cover has to reach the screen before the blocking load starts.
-	for _frame: int in range(FRAMES_PER_BATCH):
-		await tree.process_frame
-	var error: Error = tree.change_scene_to_file(path)
-	if error == OK:
-		await tree.scene_changed
-		# Last under the root, so this cover sees input before the level does.
-		tree.root.move_child(self, -1)
-		await tree.process_frame
-		await warm_up(tree.current_scene)
-	else:
-		push_error("ShaderWarmup: cannot load %s (%s)" % [path, error_string(error)])
-	_running = false
-	tree.paused = false
-	queue_free()
+func set_active(active: bool) -> void:
+	_running = active
+
+
+func set_progress(fraction: float) -> void:
+	_bar.value = 100.0 * clampf(fraction, 0.0, 1.0)
+
+
+## Fills the number and name labels. `info` is {number, name} or empty.
+func show_level(info: Dictionary) -> void:
+	_level_label.text = "LEVEL %d" % int(info["number"]) if info.has("number") else ""
+	_name_label.text = String(info.get("name", "")).to_upper()
+
+
+## Fades the panel in from clear.
+func fade_in() -> void:
+	var tween: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_panel.modulate.a = 0.0
+	tween.tween_property(_panel, "modulate:a", 1.0, FADE_SEC)
+	await tween.finished
+	# One more frame so the panel is drawn before the thread starts.
+	await get_tree().process_frame
 
 
 func _vfx_materials() -> Array[ShaderMaterial]:

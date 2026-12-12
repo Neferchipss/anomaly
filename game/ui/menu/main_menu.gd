@@ -405,7 +405,7 @@ func launch_scene(scene_path: String) -> Error:
 	if not allow_scene_change:
 		var packed: Resource = ResourceLoader.load(scene_path)
 		return OK if packed is PackedScene else ERR_CANT_OPEN
-	return ShaderWarmupScript.go_to_level(get_tree(), scene_path)
+	return SceneLoader.go(scene_path)
 
 
 func _fit_to_viewport() -> void:

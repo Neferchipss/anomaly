@@ -296,10 +296,7 @@ func _leave(scene_path: String) -> void:
 	get_tree().paused = false
 	if not allow_scene_change:
 		return
-	if scene_path == MAIN_MENU_SCENE_PATH:
-		get_tree().change_scene_to_file(scene_path)
-	else:
-		ShaderWarmupScript.go_to_level(get_tree(), scene_path)
+	SceneLoader.go(scene_path)
 
 
 func _death_screen_up() -> bool:

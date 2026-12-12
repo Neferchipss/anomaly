@@ -1,0 +1,107 @@
+extends Node
+## Autoload (#837). `go(path)` fades to the comic loading panel (the #788 `ShaderWarmup` cover),
+## loads the scene on a background thread, fills the ink bar from the load progress, swaps the
+## scene, then hands over to the shader warm-up. Replaces a frozen, synchronous scene change.
+
+const MAIN_MENU_PATH := "res://ui/menu/main_menu.tscn"
+const MENU_SCRIPT_PATH := "res://ui/menu/main_menu.gd"
+
+## Tests set this to show the panel on the headless runner. Normally the panel is skipped there.
+var force_panel: bool = false
+
+## Where a failed load goes. Tests point it at a small scene.
+var menu_path: String = MAIN_MENU_PATH
+## The panel while a load runs, else null.
+var panel: Node = null
+
+signal progress_changed(fraction: float)
+signal finished(path: String, error: Error)
+
+
+func panel_enabled() -> bool:
+	return force_panel or ShaderWarmup.should_run()
+
+
+func is_loading() -> bool:
+	return panel != null
+
+
+## {number, name} of a level scene, from the main menu catalog. Empty if it is not a level.
+static func level_title(path: String) -> Dictionary:
+	var menu: GDScript = load(MENU_SCRIPT_PATH)
+	var catalog: Array = menu.get(&"LEVEL_CATALOG") if menu != null else []
+	for i: int in range(catalog.size()):
+		if String(catalog[i].get("path", "")) == path:
+			return {"number": i + 1, "name": String(catalog[i].get("name", ""))}
+	return {}
+
+
+## Starts the load of `path` behind the panel. Returns OK when it has started (or, without the
+## panel, when the plain change succeeded). A path that does not exist goes to the main menu.
+func go(path: String) -> Error:
+	if panel != null:
+		return ERR_BUSY
+	var tree: SceneTree = get_tree()
+	if not panel_enabled():
+		if not ResourceLoader.exists(path):
+			push_error("SceneLoader: scene not found: %s, going to the main menu" % path)
+			return tree.change_scene_to_file(menu_path)
+		return tree.change_scene_to_file(path)
+	var target: String = path
+	if not ResourceLoader.exists(target):
+		push_error("SceneLoader: scene not found: %s, going to the main menu" % path)
+		target = menu_path
+	panel = (load(ShaderWarmup.SCENE_PATH) as PackedScene).instantiate()
+	tree.root.add_child(panel)
+	_run(target)
+	return OK
+
+
+func _run(path: String) -> void:
+	var tree: SceneTree = get_tree()
+	var cover: Node = panel
+	cover.call(&"show_level", level_title(path))
+	tree.paused = true
+	cover.call(&"set_active", true)
+	cover.call(&"set_progress", 0.0)
+	progress_changed.emit(0.0)
+	# Fade in; the panel reaches the screen before the thread starts.
+	await cover.call(&"fade_in")
+	var packed: PackedScene = await _load_threaded(path, cover)
+	if packed == null and path != menu_path:
+		push_error("SceneLoader: could not load %s, going to the main menu" % path)
+		packed = await _load_threaded(menu_path, cover)
+	var error: Error = ERR_CANT_OPEN
+	if packed != null:
+		error = tree.change_scene_to_packed(packed)
+	if error == OK:
+		await tree.scene_changed
+		# Last under the root, so the panel sees input before the level does.
+		tree.root.move_child(cover, -1)
+		await tree.process_frame
+		if ShaderWarmup.should_run():
+			await cover.call(&"warm_up", tree.current_scene)
+	cover.call(&"set_active", false)
+	tree.paused = false
+	panel = null
+	cover.queue_free()
+	finished.emit(path, error)
+
+
+func _load_threaded(path: String, cover: Node) -> PackedScene:
+	var tree: SceneTree = get_tree()
+	if ResourceLoader.load_threaded_request(path) != OK:
+		return null
+	var progress: Array = []
+	var status: int = ResourceLoader.load_threaded_get_status(path, progress)
+	while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		var fraction: float = progress[0] if progress.size() > 0 else 0.0
+		cover.call(&"set_progress", fraction)
+		progress_changed.emit(fraction)
+		await tree.process_frame
+		status = ResourceLoader.load_threaded_get_status(path, progress)
+	if status != ResourceLoader.THREAD_LOAD_LOADED:
+		return null
+	cover.call(&"set_progress", 1.0)
+	progress_changed.emit(1.0)
+	return ResourceLoader.load_threaded_get(path) as PackedScene

@@ -201,7 +201,7 @@ func go_to_main_menu() -> Error:
 		return OK if packed is PackedScene else ERR_CANT_OPEN
 	if tree == null:
 		return ERR_UNCONFIGURED
-	return tree.change_scene_to_file(MAIN_MENU_SCENE_PATH)
+	return SceneLoader.go(MAIN_MENU_SCENE_PATH)
 
 
 func _connect_signals() -> void:
