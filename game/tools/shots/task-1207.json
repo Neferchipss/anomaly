@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level4/l4_a2_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-1207-killing-yard-overview", "position": [0.0, 78.0, 4.0], "look_at": [0.0, 0.0, 0.0], "fov": 52, "settle_frames": 20},
+    {"name": "task-1207-gantry-from-entry", "position": [0.0, 2.2, 20.5], "look_at": [0.0, 6.0, -4.0], "fov": 80, "settle_frames": 20}
+  ]
+}

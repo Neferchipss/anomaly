@@ -18,8 +18,12 @@ const VERSION := 1
 const INK_ONLY := &"ink_only"
 const RED_INK := &"red_ink"
 const PINATA_DEAD := &"pinata_dead"
-## Unlock order for the first Contraband items.
-const IDS: Array[StringName] = [INK_ONLY, RED_INK, PINATA_DEAD]
+const HOT_VOLLEY := &"hot_volley"
+const SPARE_PARTS := &"spare_parts"
+## Unlock order for the first Contraband items (proposal C table: Looks, then Mercy; Spite comes later).
+const IDS: Array[StringName] = [INK_ONLY, RED_INK, PINATA_DEAD, HOT_VOLLEY, SPARE_PARTS]
+## Mercy ideas make the run "Borrowed Time": no skill points, Marks or badges.
+const MERCY: Array[StringName] = [HOT_VOLLEY, SPARE_PARTS]
 
 const InkOnlyScript := preload("res://systems/bad_ideas/ink_only_effect.gd")
 const RedInkScript := preload("res://systems/bad_ideas/red_ink_effect.gd")
@@ -54,6 +58,28 @@ func unlocked(id: StringName) -> bool:
 		return IDS.has(id)
 	var index: int = IDS.find(id)
 	return index >= 0 and _contraband.size() > index
+
+
+## `&"looks"`, `&"mercy"` or `&"spite"` (empty for an unknown id).
+func class_of(id: StringName) -> StringName:
+	if [INK_ONLY, RED_INK, PINATA_DEAD].has(id):
+		return &"looks"
+	if MERCY.has(id):
+		return &"mercy"
+	return &""
+
+
+## True while any active Mercy idea applies (on a finished level).
+func borrowed_time() -> bool:
+	for id: StringName in MERCY:
+		if applies(id):
+			return true
+	return false
+
+
+## Is this idea switched on AND allowed on the level in play?
+func applies(id: StringName) -> bool:
+	return _active.has(id) and can_use(current_level())
 
 
 func active() -> Array[StringName]:
@@ -136,32 +162,28 @@ func on_contraband(for_level: StringName, item_id: StringName) -> void:
 
 
 func save_state() -> bool:
-	var file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
-	if file == null:
-		push_warning("BadIdeas: cannot write %s (error %d)" % [save_path, FileAccess.get_open_error()])
-		return false
 	var active_names: Array = []
 	for id: StringName in _active:
 		active_names.append(String(id))
 	var data: Dictionary = {"version": VERSION, "contraband": _contraband, "active": active_names}
-	file.store_string(JSON.stringify(data))
-	return true
+	return SafeSave.write_text(save_path, JSON.stringify(data))
 
 
 func load_state() -> void:
 	_contraband.clear()
 	_active.clear()
-	if not FileAccess.file_exists(save_path):
+	var parsed: Variant = SafeSave.read_json(save_path)
+	if not (parsed is Dictionary):
 		_refresh()
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if not (parsed is Dictionary):
-		push_warning("BadIdeas: %s is not a valid save; starting empty." % save_path)
-		return
 	var data: Dictionary = parsed
+	var version: Variant = data.get("version", VERSION)
+	if not ((version is float or version is int) and int(version) == VERSION):
+		_refresh()
+		return
 	if data.get("contraband") is Array:
 		for key: Variant in (data["contraband"] as Array):
-			if not _contraband.has(str(key)):
+			if (key is String or key is StringName) and not _contraband.has(str(key)):
 				_contraband.append(str(key))
 	if data.get("active") is Array:
 		for entry: Variant in (data["active"] as Array):

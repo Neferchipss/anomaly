@@ -4,35 +4,32 @@ extends AudioStreamPlayer3D
 ## Pouncer calls 0.15 s before predicted contact, so the parry is timed by that, not by the whistle.
 
 const MIX_RATE := 22050
-const START_HZ := 500.0
-const END_HZ := 2000.0
+## Baked by `res://audio/sfx/jackal_pouncer/bake.gd`: tell length in seconds, stream.
+const WHISTLES: Array[Array] = [
+	[0.5, preload("res://audio/sfx/jackal_pouncer/whistle_short.res")],
+	[0.7, preload("res://audio/sfx/jackal_pouncer/whistle_normal.res")],
+	[1.0, preload("res://audio/sfx/jackal_pouncer/whistle_long.res")],
+]
+const CHIME: AudioStreamWAV = preload("res://audio/sfx/jackal_pouncer/chime.res")
 
 
 func play_rising(duration_s: float) -> void:
-	stream = _make_sweep(duration_s)
+	stream = nearest_whistle(duration_s)
 	play()
 
 
-func _make_sweep(duration_s: float) -> AudioStreamWAV:
-	var count: int = int(duration_s * MIX_RATE)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	var phase: float = 0.0
-	for i: int in count:
-		var t: float = float(i) / float(count)
-		phase += TAU * START_HZ * pow(END_HZ / START_HZ, t) / float(MIX_RATE)
-		var envelope: float = clampf(t * 12.0, 0.0, 1.0) * lerpf(0.35, 1.0, t)
-		data.encode_s16(i * 2, int(sin(phase) * envelope * 12000.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = MIX_RATE
-	wav.data = data
-	return wav
+## The baked whistle (#786) whose length is nearest `duration_s`; nothing is synthesized at the tell.
+static func nearest_whistle(duration_s: float) -> AudioStreamWAV:
+	var best: Array = WHISTLES[0]
+	for entry: Array in WHISTLES:
+		if absf(entry[0] - duration_s) < absf(best[0] - duration_s):
+			best = entry
+	return best[1]
 
 
 ## Short "thwip" (downward chirp) plus a bell-like chime, ~0.2 s: the parry cue.
 func play_chime() -> void:
-	stream = build_chime()
+	stream = CHIME
 	play()
 
 

@@ -27,8 +27,14 @@ func _ready() -> void:
 		return
 	for crate_name: String in COVER_LINKS:
 		var crate: Node = get_node_or_null(NodePath("Breakables/" + crate_name))
-		var box := host.get_node_or_null(NodePath(COVER_LINKS[crate_name])) as CSGShape3D
+		var box_path := NodePath(COVER_LINKS[crate_name])
+		var box := host.get_node_or_null(box_path) as Node3D
 		if crate == null or box == null:
 			continue
-		box.use_collision = false
-		crate.connect(&"broken", func(_prop: Node) -> void: box.visible = false)
+		if box is CSGShape3D:
+			(box as CSGShape3D).use_collision = false
+		# looked up again when it breaks: the assembled level swaps CSG boxes for baked meshes
+		crate.connect(&"broken", func(_prop: Node) -> void:
+			var b := host.get_node_or_null(box_path) as Node3D
+			if b != null:
+				b.visible = false)
