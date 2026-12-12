@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="ArenaWave" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="ArenaWave" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena_wave.gd" id="1_wave"]
 [ext_resource type="Script" path="res://levels/arena/arena_wave_spawn.gd" id="2_spawn"]
 [ext_resource type="PackedScene" path="res://enemies/jackal_claw/jackal_claw.tscn" id="3_claw"]
 [ext_resource type="PackedScene" path="res://enemies/jackal_pouncer/jackal_pouncer.tscn" id="4_pouncer"]
+[ext_resource type="PackedScene" path="res://enemies/scrap_kite/scrap_kite.tscn" id="k_kite"]
+
 [sub_resource type="Resource" id="spawn_0"]
 script = ExtResource("2_spawn")
 enemy_scene = ExtResource("4_pouncer")
@@ -16,7 +18,13 @@ enemy_scene = ExtResource("3_claw")
 count = 4
 spawn_marker_names = Array[StringName]([&"jackal_claw_west_a", &"jackal_claw_east_a", &"jackal_claw_north_w", &"jackal_claw_north_e"])
 
+[sub_resource type="Resource" id="spawn_kite"]
+script = ExtResource("2_spawn")
+enemy_scene = ExtResource("k_kite")
+count = 2
+spawn_marker_names = Array[StringName]([&"../KiteOrbit1", &"../KiteOrbit2"])
+
 [resource]
 script = ExtResource("1_wave")
-spawns = Array[Resource]([SubResource("spawn_0"), SubResource("spawn_1")])
+spawns = Array[Resource]([SubResource("spawn_0"), SubResource("spawn_1"), SubResource("spawn_kite")])
 advance_ratio_override = -1.0

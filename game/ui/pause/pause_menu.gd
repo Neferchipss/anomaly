@@ -45,12 +45,17 @@ var _confirm_yes: Button
 var _confirm_no: Button
 var _confirm_action: StringName = &""
 var _confirm_return_focus: Button
+## Pad button pressed on the card and not yet released (`JOY_BUTTON_INVALID` = none).
+var _pad_armed: JoyButton = JOY_BUTTON_INVALID
+var _pad_armed_focus: Button
 
 @onready var _root: Control = %Root
+@onready var _hint_label: Label = %HintLabel
 @onready var _sensitivity_slider: HSlider = %SensitivitySlider
 @onready var _sensitivity_value_label: Label = %SensitivityValueLabel
 @onready var _fov_slider: HSlider = %FovSlider
 @onready var _fov_value_label: Label = %FovValueLabel
+var _fov_axes_label: Label
 @onready var _resume_button: Button = %ResumeButton
 @onready var _restart_button: Button = %RestartButton
 @onready var _restart_level_button: Button = %RestartLevelButton
@@ -77,6 +82,10 @@ func _ready() -> void:
 	_build_confirm()
 	_connect_signals()
 	_setup_focus_chain()
+	InputGlyphs.watch(self, refresh_hint)
+	refresh_hint()
+	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
+		Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
 	var viewport: Viewport = get_viewport()
 	if viewport != null:
@@ -89,6 +98,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
+		Input.joy_connection_changed.disconnect(_on_joy_connection_changed)
 	if _is_open:
 		_is_open = false
 		var tree: SceneTree = get_tree()
@@ -97,6 +108,37 @@ func _exit_tree() -> void:
 		if _has_saved_mouse_mode:
 			Input.mouse_mode = _previous_mouse_mode
 			_has_saved_mouse_mode = false
+
+
+## A presses the focused button, B backs out: the confirm box first, then Resume. Neither is on a
+## `ui_*` action in this project. They act on release, so the press never reaches the game as a jump.
+func _input(event: InputEvent) -> void:
+	var pad := event as InputEventJoypadButton
+	if pad == null or not (pad.button_index == JOY_BUTTON_A or pad.button_index == JOY_BUTTON_B):
+		return
+	# Options and Upgrades hide the card and handle their own buttons.
+	if not _is_open or not _root.visible:
+		_pad_armed = JOY_BUTTON_INVALID
+		return
+	var action: StringName = &"ui_accept" if pad.button_index == JOY_BUTTON_A else &"ui_cancel"
+	if InputMap.event_is_action(event, action):
+		return
+	get_viewport().set_input_as_handled()
+	var focused := get_viewport().gui_get_focus_owner() as Button
+	if pad.pressed:
+		_pad_armed = pad.button_index
+		_pad_armed_focus = focused
+		return
+	if pad.button_index != _pad_armed:
+		return
+	_pad_armed = JOY_BUTTON_INVALID
+	if pad.button_index == JOY_BUTTON_B:
+		if is_confirm_open():
+			close_confirm()
+		else:
+			resume()
+	elif focused != null and focused == _pad_armed_focus and not focused.disabled:
+		focused.pressed.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -113,6 +155,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		var viewport: Viewport = get_viewport()
 		if viewport != null:
 			viewport.set_input_as_handled()
+
+
+## A lost pad (battery, cable) pauses the fight instead of letting the player die
+## unseen. Reconnecting never unpauses: the player resumes from the card.
+func _on_joy_connection_changed(_device: int, connected: bool) -> void:
+	if connected or _is_open or _blocking_screen_up():
+		return
+	pause()
+
+
+## Alt-tab, Win key or a notification takes the window's focus: pause so the fight never runs on
+## unseen. Regaining focus never resumes; the player presses Resume. Skipped headless, where the
+## window never had focus (tests call `_on_window_focus_lost` directly).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		return
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	_on_window_focus_lost()
+
+
+func _on_window_focus_lost() -> void:
+	if _is_open or _blocking_screen_up():
+		return
+	# Drop queued input so no key or click from before the alt-tab lands after Resume.
+	Input.flush_buffered_events()
+	pause()
 
 
 func _blocking_screen_up() -> bool:
@@ -147,6 +216,7 @@ func set_paused(paused: bool) -> void:
 		return
 
 	_is_open = paused
+	_pad_armed = JOY_BUTTON_INVALID
 	var tree: SceneTree = get_tree()
 	if _is_open:
 		_previous_mouse_mode = Input.mouse_mode
@@ -419,6 +489,11 @@ func sync_from_tuning() -> void:
 
 
 func _configure_sliders() -> void:
+	# Same "68° V (103° H)" text as Options, under the slider (the value label keeps the bare number).
+	_fov_axes_label = Label.new()
+	_fov_axes_label.label_settings = _fov_value_label.label_settings
+	_fov_axes_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_fov_slider.get_parent().add_child(_fov_axes_label)
 	var grabber_normal: ImageTexture = _make_grabber_texture(GRABBER_FILL, INK_COLOR)
 	var grabber_highlight: ImageTexture = _make_grabber_texture(GRABBER_HOVER_FILL, INK_COLOR)
 
@@ -483,6 +558,8 @@ func _update_sensitivity_label(value: float) -> void:
 func _update_fov_label(value: float) -> void:
 	if _fov_value_label != null:
 		_fov_value_label.text = "%d°" % roundi(value)
+	if _fov_axes_label != null:
+		_fov_axes_label.text = SettingsScript.fov_text(value)
 
 
 func _make_grabber_texture(fill: Color, border: Color) -> ImageTexture:
@@ -511,3 +588,8 @@ func _on_fov_slider_changed(value: float) -> void:
 	if _syncing_ui:
 		return
 	set_fov(value)
+
+
+func refresh_hint() -> void:
+	var gamepad: bool = InputGlyphs.using_gamepad(get_tree())
+	_hint_label.text = InputGlyphs.get_action_label(&"pause", gamepad, InputGlyphs.active_joy_name())

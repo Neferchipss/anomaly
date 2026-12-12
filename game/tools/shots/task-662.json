@@ -1,0 +1,16 @@
+{
+  "scene": "res://levels/level2/proof/ledger_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 500,
+  "initial_settle_frames": 60,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-662-map-1-gap-pit", "position": [18, 150, -100], "rotation_deg": [-90, 90, 0] },
+    { "name": "task-662-map-2-catwalk-derrick", "position": [18, 150, -330], "rotation_deg": [-90, 90, 0] },
+    { "name": "task-662-padlock-shut", "position": [8.6, 1.5, -80.0], "look_at": [11.5, 1.4, -80.0], "fov": 62 },
+    { "name": "task-662-pocket-open", "position": [8.4, 1.5, -80.0], "look_at": [11.5, 1.4, -80.0], "fov": 62, "settle_frames": 90 },
+    { "name": "task-662-hook-shut", "position": [-0.8, 13.0, -409.0], "look_at": [2.5, 13.6, -416.3], "fov": 66 },
+    { "name": "task-662-tool-pocket-open", "position": [-0.7, 13.0, -409.0], "look_at": [2.5, 13.6, -416.3], "fov": 66, "settle_frames": 90 }
+  ]
+}

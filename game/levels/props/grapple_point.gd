@@ -4,7 +4,8 @@ extends Node3D
 ## Root `global_position` is the attach point (where the player's feet arrive).
 ## Reads clearly at 25 m unhighlighted against industrial grey/ochre/sunset skies,
 ## and pops in reserved acid green (#9dff4a) with an expanded lock-on ring + brackets
-## when `set_highlighted(true)` is called.
+## when `set_highlighted(true)` is called. `set_state()` adds the other looks (#725): pulsing
+## chalk (in range), faded (out of range or blocked) and an ink sweep (same-point lock).
 
 const GROUP_NAME: StringName = &"grapple_point"
 const HIGHLIGHT_COLOR: Color = Color(0.6157, 1.0, 0.2902, 1.0) # #9dff4a (art bible)
@@ -34,17 +35,27 @@ void fragment() {
 """
 const DISABLED_CORE_COLOR: Color = Color(0.1176, 0.1059, 0.1255, 1.0) # inert charcoal
 const DISABLED_ACCENT_COLOR: Color = Color(0.2431, 0.2275, 0.2510, 1.0) # dulled iron
+const OUT_OF_RANGE_ALPHA: float = 0.35
+const STATES: Array[StringName] = [&"out_of_range", &"in_range", &"locked", &"target"]
 
 @export var enabled: bool = true:
 	set(value):
 		enabled = value
 		if not enabled:
-			_highlighted = false
+			_state = &"in_range"
+			_drain = 0.0
 			_queued = false
 		_apply_visual_state()
 		_apply_queued_marker()
 
-var _highlighted: bool = false
+## Exit-side hooks of a locked arena (DESIGN.md -> Arena rules): dark (`enabled = false`, the inert charcoal look,
+## no new art) from `_ready` and whenever that arena starts again (death restart), lit by its `arena_cleared`.
+## Empty = never sealed. With `seal_with_arena` the id comes from the nearest ancestor arena instead.
+@export var sealed_by_arena: StringName = &""
+@export var seal_with_arena: bool = false
+
+var _state: StringName = &"in_range"
+var _drain: float = 0.0
 var _queued: bool = false
 var _queued_marker: MeshInstance3D = null
 var _pulse_time: float = 0.0
@@ -69,31 +80,90 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_prepare_unique_materials()
 	_ready_done = true
+	var seal_id: StringName = resolved_seal_id()
+	if seal_id != &"":
+		enabled = false
+		Events.arena_started.connect(_on_seal_arena_started)
+		Events.arena_cleared.connect(_on_seal_arena_cleared)
 	_apply_visual_state()
+
+
+func _exit_tree() -> void:
+	if Events.arena_started.is_connected(_on_seal_arena_started):
+		Events.arena_started.disconnect(_on_seal_arena_started)
+	if Events.arena_cleared.is_connected(_on_seal_arena_cleared):
+		Events.arena_cleared.disconnect(_on_seal_arena_cleared)
+
+
+## The arena that seals this hook: `sealed_by_arena`, else (with `seal_with_arena`) the nearest ancestor arena's id.
+func resolved_seal_id() -> StringName:
+	if sealed_by_arena != &"":
+		return sealed_by_arena
+	if not seal_with_arena:
+		return &""
+	var cur: Node = get_parent()
+	while cur != null:
+		if cur.has_method(&"resolved_arena_id"):
+			return cur.call(&"resolved_arena_id") as StringName
+		cur = cur.get_parent()
+	return &""
+
+
+func _on_seal_arena_started(arena_id: StringName) -> void:
+	if arena_id == resolved_seal_id():
+		enabled = false
+
+
+func _on_seal_arena_cleared(arena_id: StringName) -> void:
+	if arena_id == resolved_seal_id():
+		enabled = true
 
 
 func _process(delta: float) -> void:
 	_pulse_time += delta
 	if _ring_mat != null:
 		_ring_mat.set_shader_parameter("pulse_time", _pulse_time)
-	if _core_mesh != null:
+	if _core_mesh != null and is_highlighted():
 		var pulse: float = 1.0 + 0.08 * sin(_pulse_time * 6.0)
 		_core_mesh.scale = Vector3.ONE * pulse
 
 
-func set_highlighted(on: bool) -> void:
-	var next_state: bool = on and enabled
-	if next_state == _highlighted and _ready_done:
+## `&"out_of_range"`, `&"in_range"`, `&"locked"` or `&"target"`. A disabled hook ignores it.
+func set_state(state: StringName) -> void:
+	if not enabled or state == _state:
 		return
-	_highlighted = next_state
-	if not _highlighted:
-		_pulse_time = 0.0
+	if not STATES.has(state):
+		push_warning("GrapplePoint: unknown state %s" % state)
+		return
+	_state = state
+	_pulse_time = 0.0
+	_drain = 1.0 if state == &"locked" else 0.0
 	_apply_visual_state()
 	_apply_queued_marker()
 
 
+func get_state() -> StringName:
+	return _state
+
+
+## Fraction of the same-point lock still to run (1 = just used); drawn only while locked.
+func set_drain(value: float) -> void:
+	if _state != &"locked":
+		return
+	_drain = clampf(value, 0.0, 1.0)
+	if _ring_mat != null:
+		_ring_mat.set_shader_parameter("drain", _drain)
+
+
+func set_highlighted(on: bool) -> void:
+	if on:
+		set_state(&"target")
+	elif _state == &"target":
+		set_state(&"in_range")
+
+
 func is_highlighted() -> bool:
-	return _highlighted
+	return _state == &"target"
 
 
 ## Marks this hook as the next one held by the grapple queue: thin acid-green brackets,
@@ -127,7 +197,7 @@ func _apply_queued_marker() -> void:
 		_queued_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(_queued_marker)
 	# the lock-on look wins while this hook is also the aimed target
-	_queued_marker.visible = _queued and not _highlighted
+	_queued_marker.visible = _queued and not is_highlighted()
 
 
 func _prepare_unique_materials() -> void:
@@ -174,7 +244,13 @@ func _apply_visual_state() -> void:
 			_visual_root.scale = Vector3.ONE
 		return
 
-	if _highlighted:
+	if _ring_mat != null:
+		_ring_mat.set_shader_parameter("ring_alpha",
+				OUT_OF_RANGE_ALPHA if _state == &"out_of_range" else 1.0)
+		_ring_mat.set_shader_parameter("idle_pulse", 1.0 if _state == &"in_range" else 0.0)
+		_ring_mat.set_shader_parameter("drain", _drain)
+
+	if is_highlighted():
 		set_process(true)
 		if _core_mat != null:
 			_core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -196,7 +272,8 @@ func _apply_visual_state() -> void:
 		if _visual_root != null:
 			_visual_root.scale = Vector3.ONE * 1.06
 	else:
-		set_process(false)
+		# only the in-range ring moves
+		set_process(_state == &"in_range")
 		if _core_mat != null:
 			_core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 			_core_mat.albedo_color = IDLE_CORE_COLOR

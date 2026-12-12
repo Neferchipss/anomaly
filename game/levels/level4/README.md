@@ -87,7 +87,7 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 
 **Tiers.** `0 m` yard floor and annex; `+3.25 m` SW/SE terraces (ramped); `+6.0/6.5 m` bunker roofs (`Ledge_WestBunker`, `Ledge_NorthBunker`, satchel blast-jump shortcuts, sit under `Geometry/SatchelLedges`); `+7.0 m` armoured rail-gantry deck (grapple/satchel only). Walls are 18.5 m tall with inward lips (`>= 10 m` above the gantry).
 
-**Grapple hooks (8, `GrapplePoints/`).** `Grapple_GantryWest/East` (20 m apart, one is visible from the entry), `Grapple_WestBunker`, `Grapple_NorthBunker`, `Grapple_SWTerrace`, `Grapple_SETerrace`, plus `Grapple_BunkerGap` (-2, 7.5, -18) and `Grapple_TerraceGap` (0, 6, 18) so no hook is a dead end (#730; every hook has 2+ others within 25 m, tested by `test_hook_neighbours.gd`); every hook has a neighbour 18–24 m away and a sight line from walkable ground within 25 m.
+**Grapple hooks (6, `GrapplePoints/`).** `Grapple_GantryWest/East` (20 m apart, one is visible from the entry), `Grapple_WestBunker`, `Grapple_NorthBunker`, `Grapple_SWTerrace`, `Grapple_SETerrace`. The `BunkerGap` and `TerraceGap` hooks (#730) were removed in #1207: a wide arena has 5-6 hooks and every hook's nearest neighbour is 18-24 m away (`test_arena_hook_rules.gd`); every hook keeps a sight line from walkable ground within 25 m.
 
 **Cover.** 7 open-backed `2.2 m` tank traps (`Geometry/TankTraps`), 6 `1.1 m` barriers + 2 `1.1 m` crates (`Geometry/Cover`), the `2.2 m` annex centre block (the flank loop circles it).
 
@@ -98,7 +98,9 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 |---|---|---|
 | 1 | 8 Claws | wall chutes + SW/SE-front chutes |
 | 2 | 4 Claws, 3 Pouncers (2 from the bunker roofs), 2 Kites | no Brute/Herald yet |
-| 3 | Brute + Herald (from `brute_bunker_north` / `herald_bunker_south` inside the annex), 2 Kites, 2 Pouncers, 4 Claws | the bunker opens as this wave starts; the only wave with Brute + Herald |
+| 3 | Brute + Herald (from `brute_bunker_north` / `herald_bunker_south` inside the annex), 1 Kite (`chute_n1`), 1 Pouncer (`pouncer_west_roof`) (#751: only 2 escorts, the Brute and Herald are the new threats) | the bunker opens as this wave starts; the only wave with Brute + Herald |
 | 4 | 7 Claws, 3 Pouncers, 2 Kites | no Brute/Herald, so at most 1 of each is alive at any time (Wave 4 starts at `<= 20 %` left, which may still include Wave 3's pair) |
 
 `l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.
+
+**Exit lamps (#831).** Both arenas carry a `BreadcrumbLamps` node (the Level 1 script, reused) in the exit stub: `Lamp01..04` (`OmniLight3D`, zig-zag 1.4 m either side down the stub) + `ExitGlow` (`SpotLight3D` under the stub ceiling), warm white `#fff4e0`, no shadows, 5 lights per arena. `arena_ids` is that arena's id, so the lamps sit dim until `Events.arena_cleared`, then ease up as the shutter opens. Test: `game/tests/test_l4_exit_lamps.gd`.

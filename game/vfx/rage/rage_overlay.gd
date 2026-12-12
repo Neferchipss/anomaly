@@ -12,6 +12,8 @@ enum State {
 	DEACTIVATING,
 }
 
+const RageDashFxScript := preload("res://vfx/rage/rage_dash_fx.gd")
+
 const _EPSILON: float = 0.0005
 
 var _state: State = State.OFF
@@ -36,6 +38,10 @@ func _ready() -> void:
 	_sync_tuning_uniforms()
 	_apply_shader_state()
 	set_process(false)
+	# the Rage dash look rides along, so it is in every level the overlay is (#1151)
+	var dash_fx: Node = RageDashFxScript.new()
+	dash_fx.name = "RageDashFx"
+	add_child(dash_fx)
 
 
 func _exit_tree() -> void:
@@ -260,3 +266,4 @@ func _on_rage_activated() -> void:
 func _on_rage_ended() -> void:
 	_is_active = false
 	_wake_and_refresh()
+
