@@ -1,0 +1,40 @@
+{
+  "scene": "res://levels/level2/proof/l2_dressing_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {
+      "name": "task-966-after-yard-tyres",
+      "position": [
+        -1.5,
+        1.7,
+        -9
+      ],
+      "look_at": [
+        -10.5,
+        0.7,
+        -21.5
+      ],
+      "fov": 70,
+      "settle_frames": 20
+    },
+    {
+      "name": "task-966-after-yard-pallets",
+      "position": [
+        -1,
+        1.7,
+        -27
+      ],
+      "look_at": [
+        10.5,
+        0.6,
+        -38.5
+      ],
+      "fov": 70,
+      "settle_frames": 20
+    }
+  ]
+}

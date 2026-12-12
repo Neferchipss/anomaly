@@ -11,6 +11,9 @@ extends RefCounted
 const SAMPLE_RATE := 44100
 const MAX_INT16 := 32767.0
 const FADE_OUT_S := 0.012
+## Kill sting (#745): a 50 ms punch; the weakpoint variant adds a 40 ms ringing tail.
+const KILL_STING_S := 0.050
+const KILL_STING_TAIL_S := 0.040
 
 
 ## Builds the parry success clang (Sekiro/ULTRAKILL 4-layer metallic deflect, ~0.56 s).
@@ -415,6 +418,46 @@ static func build_pouncer_death() -> AudioStreamWAV:
 		var drop: float = sin(TAU * 52.0 * t) * exp(-t / 0.08) * 0.5 * minf(t / 0.002, 1.0)
 		samples[i] = tanh((tone + vent + drop) * 1.1) * minf(t / 0.003, 1.0)
 	return _finalize_stream(samples, 0.78)
+
+
+
+## 50 ms punch (low thump + short noise crack); `weakpoint` adds a 40 ms bright ringing tail.
+static func build_kill_sting(weakpoint: bool = false) -> AudioStreamWAV:
+	var duration_s: float = KILL_STING_S + (KILL_STING_TAIL_S if weakpoint else 0.0)
+	var count: int = int(round(duration_s * SAMPLE_RATE))
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0x4B494C4C # "KILL"
+	var prev_noise: float = 0.0
+	var end_fade: int = int(0.004 * SAMPLE_RATE)
+	var peak: float = 0.0
+	for i: int in count:
+		var t: float = float(i) / float(SAMPLE_RATE)
+		var noise: float = rng.randf_range(-1.0, 1.0)
+		var crack: float = (noise - prev_noise) * 0.25 * exp(-t / 0.006)
+		prev_noise = noise
+		var thump: float = sin(TAU * (70.0 + 110.0 * exp(-t / 0.012)) * t) * exp(-t / 0.018) * 0.8
+		var v: float = thump + crack
+		if weakpoint:
+			var ring: float = sin(TAU * 1480.0 * t) * 0.5 + sin(TAU * 2210.0 * t) * 0.25
+			v += ring * exp(-maxf(t - 0.010, 0.0) / 0.014) * minf(t / 0.004, 1.0) * 0.45
+		v = tanh(v * 1.2) * minf(t / 0.001, 1.0)
+		# every sting ends on a short fade, so it stops cleanly at its length
+		v *= clampf(float(count - i) / float(end_fade), 0.0, 1.0)
+		samples[i] = v
+		peak = maxf(peak, absf(v))
+	var pcm := PackedByteArray()
+	pcm.resize(count * 2)
+	var gain: float = 0.7 / peak if peak > 0.00001 else 0.0
+	for i: int in count:
+		pcm.encode_s16(i * 2, clampi(int(round(samples[i] * gain * 32767.0)), -32767, 32767))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = SAMPLE_RATE
+	wav.stereo = false
+	wav.data = pcm
+	return wav
 
 
 ## Decodes a 16-bit mono `AudioStreamWAV` into normalized floats (-1..1) and acoustic metrics

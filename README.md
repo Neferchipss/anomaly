@@ -2,6 +2,45 @@
 
 A fast, gory comic-book shooter through a scrap wasteland built around a colossal wrecked machine: shoot its creatures' weakpoints, ride the grapple, and when the wreck wakes up, kill the world itself.
 
+## The game
+- **Weakpoints:** every enemy has glowing weakpoints. Shoot them for 2.5x damage.
+- **Grapple and satchel:** swing and pull yourself around arenas with the grapple, and throw a satchel to blast enemies or launch yourself.
+- **Rage:** fill the Rage meter, then unleash it to hit everything hard and dash.
+
+## Play it
+There is no Windows build on the Releases page yet, so build it yourself (see Run from source). The steps for exporting a build are in [kb/guides/release.md](kb/guides/release.md).
+
+Keyboard and mouse come first; a gamepad also works. Every action can be rebound.
+
+| Action | Keyboard / mouse | Gamepad |
+|---|---|---|
+| Move | WASD | Left stick |
+| Look | Mouse | Right stick |
+| Jump | Space | A |
+| Fire | LMB | RT |
+| Next / previous gun mode | Mouse wheel, or 1 / 2 / 3 | Y (cycle), d-pad |
+| Reload | R | X |
+| Parry / melee | RMB | RB |
+| Grapple | E | LB |
+| Throw satchel / detonate | G (press again to detonate) | LT |
+| Activate Rage | Q | L3 + R3 |
+| Dash (Rage only) | Shift | B |
+
+## Run from source
+1. Install Godot 4.6 (Forward+ renderer).
+2. Open `game/project.godot` in Godot.
+3. Run `game/ui/menu/main_menu.tscn`.
+
+Run the tests headless from the repo root:
+
+```
+godot --headless --path game --script res://tests/run_all.gd
+```
+
+## Credits and licence
+Credits for every asset: [CREDITS.md](CREDITS.md). The music is generated with Suno's free plan, which is licensed for non-commercial use only, and the project is a non-commercial college project.
+
+## The swarm
 Built in Godot 4.6 by a swarm of AI agents: an orchestrator plans, reviews and merges, and workers on people's machines build the tasks on this repo's board. NEFER owns the game and steers it.
 
 - **Watch it live:** https://neferchipss.github.io/anomaly/

@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level5/proof/l5_boss_feel_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-1114-phase1-dim-crimson", "position": [0.0, 1.8, 20.0], "look_at": [0.0, 14.0, -22.0], "fov": 70, "settle_frames": 40},
+    {"name": "task-1114-phase2-slowmo", "position": [0.0, 1.8, 20.0], "look_at": [0.0, 14.0, -22.0], "fov": 70, "settle_frames": 8},
+    {"name": "task-1114-phase3-full-crimson", "position": [0.0, 1.8, 20.0], "look_at": [0.0, 14.0, -22.0], "fov": 70, "settle_frames": 120}
+  ]
+}

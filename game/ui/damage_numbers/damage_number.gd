@@ -214,6 +214,34 @@ func update_screen_position(camera: Camera3D, fallback_pos: Vector2) -> void:
 	var rise_px: float = _rise_distance_px() * _viewport_scale * ease_out
 	var offset_x: float = (_scatter_x + _drift_dir * DRIFT_X_PX * ease_out) * _viewport_scale
 	position = base_pos + Vector2(offset_x, -rise_px)
+	_clear_crosshair(get_viewport_rect().size * 0.5 if is_inside_tree() else fallback_pos)
+
+
+## Screen rect the label covers right now (pop scale and tilt included, as a bounding box).
+func get_screen_rect() -> Rect2:
+	var half: Vector2 = label.size * 0.5 * scale
+	var c: float = absf(cos(rotation))
+	var s: float = absf(sin(rotation))
+	var ext := Vector2(half.x * c + half.y * s, half.x * s + half.y * c)
+	return Rect2(position - ext, ext * 2.0)
+
+
+## Slides the label sideways (along `_drift_dir`) out of the clear box around the screen centre.
+func _clear_crosshair(centre: Vector2) -> void:
+	var clear_px: float = 40.0
+	if Tune.data != null:
+		clear_px = Tune.data.damage_number_crosshair_clear_px
+	var half: float = clear_px * _viewport_scale
+	if half <= 0.0:
+		return
+	var rect: Rect2 = get_screen_rect()
+	var box := Rect2(centre - Vector2(half, half), Vector2(half, half) * 2.0)
+	if not rect.intersects(box):
+		return
+	if _drift_dir < 0.0:
+		position.x += box.position.x - rect.end.x - 1.0
+	else:
+		position.x += box.end.x - rect.position.x + 1.0
 
 
 ## Returns the label's current fill colour (helper for inspection & tests).

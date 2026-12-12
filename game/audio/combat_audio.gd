@@ -8,12 +8,20 @@ extends Node
 ##   `damage > 0.0`, contrasted against a muted low-mid body hit when `is_weakpoint = false`,
 ##   with real-time cooldown coalescing so rapid Volley pellets never stack into clipped noise.
 ##
-## All sounds are procedurally synthesized in `CombatSfxSynth` and routed through the named
+## All sounds are baked WAVs (#786, from `CombatSfxSynth` via `res://audio/sfx/combat/bake.gd`) and routed through the named
 ## `sfx` audio bus (`AudioBuses`). Zero per-event heap allocations.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/combat_sfx_synth.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
+
+## Baked cues: the one place that names the files, so the sound pass (#732) swaps them in one edit.
+const STREAM_PARRY_CLANG: AudioStreamWAV = preload("res://audio/sfx/combat/parry_clang.res")
+const STREAM_PARRY_CHIME: AudioStreamWAV = preload("res://audio/sfx/combat/parry_chime.res")
+const STREAM_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/weakpoint_hit.res")
+const STREAM_RAGE_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/rage_weakpoint_hit.res")
+const STREAM_BODY_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/body_hit.res")
+const STREAM_KILL_STING: AudioStreamWAV = preload("res://audio/sfx/combat/kill_sting.res")
+const STREAM_KILL_STING_WEAKPOINT: AudioStreamWAV = preload("res://audio/sfx/combat/kill_sting_weakpoint.res")
 
 const CUE_PARRY_CLANG := &"parry_clang"
 const CUE_PARRY_CHIME := &"parry_chime"
@@ -23,10 +31,9 @@ const CUE_BODY_HIT := &"body_hit"
 const CUE_KILL_STING := &"kill_sting"
 const CUE_KILL_STING_WEAKPOINT := &"kill_sting_weakpoint"
 
-## Kill sting length: a 50 ms punch; the weakpoint variant adds a 40 ms ringing tail.
-const KILL_STING_S := 0.050
-const KILL_STING_TAIL_S := 0.040
-const SAMPLE_RATE := 44100
+## Kill sting length: a 50 ms punch; the weakpoint variant adds a 40 ms ringing tail (built by `CombatSfxSynth`).
+const KILL_STING_S := CombatSfxSynth.KILL_STING_S
+const KILL_STING_TAIL_S := CombatSfxSynth.KILL_STING_TAIL_S
 
 const PARRYABLE_GROUP := &"parryable_attack"
 const MAX_STEP_DT_S := 0.25
@@ -152,7 +159,7 @@ func poll_armed_attacks() -> int:
 	return chimed_now
 
 
-## Returns the synthesized `AudioStreamWAV` for a given cue (`CUE_*`).
+## Returns the baked `AudioStreamWAV` for a given cue (`CUE_*`).
 func get_stream(cue: StringName) -> AudioStreamWAV:
 	match cue:
 		CUE_PARRY_CLANG:
@@ -202,52 +209,13 @@ func reset_telemetry() -> void:
 
 
 func _build_streams() -> void:
-	_stream_parry_clang = SynthScript.build_parry_clang()
-	_stream_parry_chime = SynthScript.build_parry_chime()
-	_stream_weakpoint_hit = SynthScript.build_weakpoint_hit(false)
-	_stream_rage_weakpoint_hit = SynthScript.build_weakpoint_hit(true)
-	_stream_body_hit = SynthScript.build_body_hit()
-	_stream_kill_sting = _build_kill_sting(false)
-	_stream_kill_sting_weakpoint = _build_kill_sting(true)
-
-
-## 50 ms punch (low thump + short noise crack); `weakpoint` adds a 40 ms bright ringing tail.
-static func _build_kill_sting(weakpoint: bool) -> AudioStreamWAV:
-	var duration_s: float = KILL_STING_S + (KILL_STING_TAIL_S if weakpoint else 0.0)
-	var count: int = int(round(duration_s * SAMPLE_RATE))
-	var samples := PackedFloat32Array()
-	samples.resize(count)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 0x4B494C4C # "KILL"
-	var prev_noise: float = 0.0
-	var end_fade: int = int(0.004 * SAMPLE_RATE)
-	var peak: float = 0.0
-	for i: int in count:
-		var t: float = float(i) / float(SAMPLE_RATE)
-		var noise: float = rng.randf_range(-1.0, 1.0)
-		var crack: float = (noise - prev_noise) * 0.25 * exp(-t / 0.006)
-		prev_noise = noise
-		var thump: float = sin(TAU * (70.0 + 110.0 * exp(-t / 0.012)) * t) * exp(-t / 0.018) * 0.8
-		var v: float = thump + crack
-		if weakpoint:
-			var ring: float = sin(TAU * 1480.0 * t) * 0.5 + sin(TAU * 2210.0 * t) * 0.25
-			v += ring * exp(-maxf(t - 0.010, 0.0) / 0.014) * minf(t / 0.004, 1.0) * 0.45
-		v = tanh(v * 1.2) * minf(t / 0.001, 1.0)
-		# every sting ends on a short fade, so it stops cleanly at its length
-		v *= clampf(float(count - i) / float(end_fade), 0.0, 1.0)
-		samples[i] = v
-		peak = maxf(peak, absf(v))
-	var pcm := PackedByteArray()
-	pcm.resize(count * 2)
-	var gain: float = 0.7 / peak if peak > 0.00001 else 0.0
-	for i: int in count:
-		pcm.encode_s16(i * 2, clampi(int(round(samples[i] * gain * 32767.0)), -32767, 32767))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = SAMPLE_RATE
-	wav.stereo = false
-	wav.data = pcm
-	return wav
+	_stream_parry_clang = STREAM_PARRY_CLANG
+	_stream_parry_chime = STREAM_PARRY_CHIME
+	_stream_weakpoint_hit = STREAM_WEAKPOINT_HIT
+	_stream_rage_weakpoint_hit = STREAM_RAGE_WEAKPOINT_HIT
+	_stream_body_hit = STREAM_BODY_HIT
+	_stream_kill_sting = STREAM_KILL_STING
+	_stream_kill_sting_weakpoint = STREAM_KILL_STING_WEAKPOINT
 
 
 func _build_voice_pools() -> void:
