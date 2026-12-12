@@ -1,0 +1,8 @@
+{
+  "scene": "res://levels/level1/proof/exit_signage_proof.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-1254-exit-locked", "position": [0, 1.7, -7], "look_at": [0, 2.4, -15.8], "fov": 75, "settle_frames": 30 },
+    { "name": "task-1254-exit-open", "position": [200, 1.7, -7], "look_at": [200, 2.4, -15.8], "fov": 75, "settle_frames": 30 }
+  ]
+}

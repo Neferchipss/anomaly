@@ -1,0 +1,14 @@
+{
+  "scene": "res://levels/level1/proof/remnants_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 400,
+  "initial_settle_frames": 60,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-1076-map-1-ridge-cistern", "position": [0, 150, -95], "rotation_deg": [-90, 90, 0] },
+    { "name": "task-1076-map-2-culvert-basin-exit", "position": [8, 150, -338], "rotation_deg": [-90, 90, 0] },
+    { "name": "task-1076-pocket-shut-from-route", "width": 1280, "height": 720, "position": [9.5, 1.7, -72], "look_at": [3.6, 1.6, -76], "fov": 70 },
+    { "name": "task-1076-pocket-open-contraband-remnant", "width": 1280, "height": 720, "position": [5.6, 1.5, -76], "look_at": [1.0, 0.7, -76.2], "fov": 60, "settle_frames": 90 }
+  ]
+}

@@ -19,6 +19,8 @@ var _was_grounded: bool = true
 var _travelled_m: float = 0.0
 var _variant: int = 0
 var _last_vy: float = 0.0
+## Set by a grapple-flight landing (#702): the exit hop falls no faster than the silent threshold.
+var _grapple_arrival: bool = false
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
 var _rng := RandomNumberGenerator.new()
@@ -34,6 +36,12 @@ func _ready() -> void:
 		voice.bus = bus
 		add_child(voice)
 		_voices.append(voice)
+	Events.player_landed.connect(_on_player_landed)
+
+
+## `Player` emits this in the same tick, before this node's own physics step.
+func _on_player_landed(cause: StringName, _at: Vector3, _air_time_s: float) -> void:
+	_grapple_arrival = cause == &"grapple"
 
 
 func _physics_process(delta: float) -> void:
@@ -57,6 +65,10 @@ func step(delta: float, grounded: bool, velocity: Vector3, metal: bool = false, 
 	if grounded:
 		if not _was_grounded:
 			var fall: float = -_last_vy
+			if _grapple_arrival:
+				# a perch landing is always heard, at least at the softest level
+				fall = maxf(fall, tune.player_footstep_land_min_mps)
+				_grapple_arrival = false
 			if fall >= tune.player_footstep_land_min_mps:
 				_play(&"landing", SynthScript.get_landing(), landing_db(fall), 1.0, metal)
 				played.append(&"landing")
