@@ -1,5 +1,6 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=47 format=3]
 
+[ext_resource type="Script" path="res://art/env/level3/l3_decals.gd" id="l3decals_script"]
 [ext_resource type="Script" path="res://levels/level3/l3_a2_overpass_plaza.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="3_door"]
@@ -306,6 +307,10 @@ fog_depth_end = 180.0
 
 [node name="L3A2OverpassPlaza" type="Node3D"]
 script = ExtResource("1_ctrl")
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("l3decals_script")
+arena = "a2"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
