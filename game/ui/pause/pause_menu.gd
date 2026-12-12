@@ -310,10 +310,16 @@ func restart_arena() -> void:
 	set_paused(false)
 	restarted.emit()
 	Events.restart_requested.emit()
+	# A dead player already respawned from the signal; a living one goes through the same path.
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		for h: Node in tree.get_nodes_in_group(&"player_health"):
+			h.call(&"restart_alive")
 
 
 func restart_scene() -> Error:
 	set_paused(false)
+	skills.restart_level()
 	restarted.emit()
 	var tree: SceneTree = get_tree()
 	if tree == null or tree.current_scene == null:

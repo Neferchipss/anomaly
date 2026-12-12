@@ -205,6 +205,13 @@ func reopen() -> void:
 	_set_open(true)
 
 
+## RESTART LEVEL: the traversal before arena 1 again, with the saved tree (stale arena picks dropped).
+func restart_level() -> void:
+	_on_restart_requested()
+	_arena_picks_valid = false
+	reopen()
+
+
 func _set_open(value: bool) -> void:
 	if _open == value:
 		return
