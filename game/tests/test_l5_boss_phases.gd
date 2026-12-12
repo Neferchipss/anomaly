@@ -72,6 +72,47 @@ func test_slag_only_in_phase_2() -> void:
 	_cleanup(tree, stage)
 
 
+## #1545: a broken valve clears the slag in its 120 degree sector for 15 s, then it returns.
+func test_valve_clears_slag_sector() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	stage.set_process(false)
+	stage.start_phase(2)
+	var in_0 := Vector3(12.0, 0.05, 3.0)
+	var in_1 := Vector3(-6.0, 0.05, 10.39)
+	var in_2 := Vector3(-6.0, 0.05, -10.39)
+	for p: Vector3 in [in_0, in_1, in_2]:
+		if not stage.is_slag_at(p):
+			fail("slag missing before a valve breaks at %s" % p)
+	Events.boss_weakpoint_destroyed.emit(&"valve_0", 2)
+	if stage.is_slag_at(in_0):
+		fail("valve 0's sector still has slag")
+	if not stage.is_slag_at(in_1) or not stage.is_slag_at(in_2):
+		fail("the other two sectors must keep their slag")
+	var cleared_geysers: int = 0
+	for g: SlagGeyser in stage.get_geysers():
+		if g.is_suppressed():
+			cleared_geysers += 1
+			if g.global_position.x < 0.0:
+				fail("a geyser outside the sector was suppressed")
+	if cleared_geysers == 0:
+		fail("no geyser stopped in the cleared sector")
+	stage.step(14.0)
+	if stage.is_slag_at(in_0):
+		fail("the sector came back before 15 s")
+	stage.step(1.1)
+	if not stage.is_slag_at(in_0):
+		fail("the sector did not return after 15 s")
+	Events.boss_weakpoint_destroyed.emit(&"valve_1", 2)
+	stage.reset_fight()
+	stage.start_phase(2)
+	if not stage.is_slag_at(in_1):
+		fail("reset_fight must clear the cleared sectors")
+	_cleanup(tree, stage)
+
+
 func test_geyser_tell_then_column() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var stage: BossHeartStage = await _load_stage(tree)
