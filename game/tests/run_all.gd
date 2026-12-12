@@ -10,7 +10,14 @@ const TIMINGS_PATH := "res://tests/shard_timings.json"
 
 # A test whose script error is a real bug in game code outside game/tests/ (its own task, not fixed in the
 # runner's PR): "file.gd::test_method" -> reason. Such a test prints WARN instead of FAIL for its script error (#1667).
-const KNOWN_SCRIPT_ERRORS := {}
+const COMPOSITOR_PREDELETE := "game bug: CompositorComicOutline/CompositorComicGrain._notification(PREDELETE) calls _cleanup_compute() on a null instance when the effect is freed (shaders/comic/compositor_comic_outline.gd:56, compositor_comic_grain.gd:28)"
+const KNOWN_SCRIPT_ERRORS := {
+	"test_comic_shader.gd::test_comic_compositor_has_outline_and_grain_effects": COMPOSITOR_PREDELETE,
+	"test_crosshair.gd::test_body_weakpoint_rage_and_kill_markers": COMPOSITOR_PREDELETE,
+	"test_options_quality.gd::test_quality_drives_effects_and_comic_passes": COMPOSITOR_PREDELETE,
+	"test_signs_tableaus.gd::test_proof_scene_loads": COMPOSITOR_PREDELETE,
+	"test_bot_runner.gd::test_ten_second_bot_run_on_test_arena_produces_complete_telemetry": "game bug: SatchelCharge._follow_stuck_body compares stuck_body.get(&\"is_dead\") == true, but ArenaStandinEnemy.is_dead is a method, so get() returns a Callable and the compare errors every frame (player/abilities/satchel_charge.gd:166)",
+}
 
 # /root's children before the first test file runs: the autoloads. Anything else on /root after a file
 # finishes was left there by that file and is freed before the next one (#1424).
