@@ -7,8 +7,6 @@
 [ext_resource type="PackedScene" path="res://systems/breakable/cover_crate.tscn" id="5_q1idy"]
 [ext_resource type="Script" path="res://systems/breakable/breakable.gd" id="6_gok6n"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="7_rcn6a"]
-[ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="8_30yio"]
-[ext_resource type="Script" path="res://levels/arena/arena_door.gd" id="9_hgu25"]
 [ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="10_bpa8t"]
 [ext_resource type="Script" path="res://pickups/health_pickup.gd" id="11_xun22"]
 [ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="12_fojrn"]
@@ -1391,9 +1389,8 @@ transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, 9.6, 0, 12
 script = ExtResource("7_rcn6a")
 glb_path = "res://art/env/level1/rubble_cluster_a.glb"
 
-[node name="NorthBreachShutter" type="Node3D" parent="." unique_id=1168056784 instance=ExtResource("8_30yio")]
+[node name="NorthBreachShutter" parent="." unique_id=1168056784 instance=ExtResource("shutter_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
-script = ExtResource("9_hgu25")
 start_locked = true
 
 [node name="PickupSpots" type="Node3D" parent="." unique_id=5299675]
