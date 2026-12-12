@@ -227,10 +227,16 @@ func _fill(entry: Dictionary) -> void:
 		caption.add_theme_color_override(&"font_outline_color", INK)
 		caption.add_theme_constant_override(&"outline_size", 4)
 		lines.add_child(caption)
-	if is_mark and panel.is_inside_tree():
+	# the blink is a 5 Hz strobe: Reduce flashing (#691) keeps the toast steady (#1599)
+	if is_mark and panel.is_inside_tree() and not _reduce_flashing():
 		var tween: Tween = panel.create_tween().set_loops(3)
 		tween.tween_property(panel, "modulate", Color(0.55, 0.55, 0.55), 0.1)
 		tween.tween_property(panel, "modulate", Color.WHITE, 0.1)
+
+
+func _reduce_flashing() -> bool:
+	var s: Settings = settings if settings != null else Settings.shared()
+	return s.get_value(&"reduce_flashing") == true
 
 
 func _fit_to_viewport() -> void:

@@ -13,6 +13,9 @@ enum State {
 }
 
 const RageDashFxScript := preload("res://vfx/rage/rage_dash_fx.gd")
+const SettingsScript := preload("res://ui/options/settings.gd")
+## With Reduce flashing on (#691, #1599) the ready pulse never beats faster than this.
+const REDUCED_READY_PULSE_MAX_HZ: float = 1.0
 
 const _EPSILON: float = 0.0005
 
@@ -27,6 +30,9 @@ var _burst_amount: float = 0.0
 var _sim_time: float = 0.0
 var _pulse_phase_ready: float = 0.0
 var _pulse_phase_active: float = 0.0
+## Reduce flashing (#1599): no activation burst, no active pulse, ready pulse capped at 1 Hz and the
+## shader clock frozen (it drives the ink ticks and speed lines). The red frame itself stays.
+var _reduce_flashing: bool = false
 
 @onready var _root: Control = %Root
 @onready var _effect_rect: ColorRect = %EffectRect
@@ -35,6 +41,7 @@ var _pulse_phase_active: float = 0.0
 func _ready() -> void:
 	_ensure_mouse_ignore()
 	_connect_events()
+	_connect_settings()
 	_sync_tuning_uniforms()
 	_apply_shader_state()
 	set_process(false)
@@ -46,6 +53,9 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_disconnect_events()
+	var s: Settings = SettingsScript._shared
+	if s != null and s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.disconnect(_on_settings_changed)
 
 
 func _process(delta: float) -> void:
@@ -55,9 +65,12 @@ func _process(delta: float) -> void:
 ## Advances the overlay envelope deterministically by `delta` seconds (also used by headless tests).
 func step(delta: float) -> void:
 	var dt: float = maxf(delta, 0.0)
-	_sim_time += dt
+	if not _reduce_flashing:
+		_sim_time += dt
 
 	var ready_hz: float = _tune_float(&"rage_overlay_ready_pulse_hz", 1.9)
+	if _reduce_flashing:
+		ready_hz = minf(ready_hz, REDUCED_READY_PULSE_MAX_HZ)
 	var active_hz: float = _tune_float(&"rage_overlay_active_pulse_hz", 3.6)
 	_pulse_phase_ready = fmod(_pulse_phase_ready + dt * TAU * ready_hz, TAU)
 	_pulse_phase_active = fmod(_pulse_phase_active + dt * TAU * active_hz, TAU)
@@ -116,6 +129,10 @@ func get_active_amount() -> float:
 
 func get_burst_amount() -> float:
 	return _burst_amount
+
+
+func is_reducing_flashing() -> bool:
+	return _reduce_flashing
 
 
 func is_overlay_visible() -> bool:
@@ -201,7 +218,8 @@ func _sync_tuning_uniforms() -> void:
 		return
 	mat.set_shader_parameter(&"safe_radius", _tune_float(&"rage_overlay_safe_radius", 0.62))
 	mat.set_shader_parameter(&"ready_pulse_amp", _tune_float(&"rage_overlay_ready_pulse_amp", 0.30))
-	mat.set_shader_parameter(&"active_pulse_amp", _tune_float(&"rage_overlay_active_pulse_amp", 0.14))
+	mat.set_shader_parameter(&"active_pulse_amp",
+		0.0 if _reduce_flashing else _tune_float(&"rage_overlay_active_pulse_amp", 0.14))
 	mat.set_shader_parameter(&"speedline_intensity", _tune_float(&"rage_overlay_speedline_intensity", 0.95))
 	mat.set_shader_parameter(&"speedline_cadence_hz", _tune_float(&"rage_overlay_speedline_cadence_hz", 15.0))
 	mat.set_shader_parameter(&"ink_strength", _tune_float(&"rage_overlay_ink_strength", 0.88))
@@ -258,7 +276,7 @@ func _on_rage_changed(value: float) -> void:
 
 func _on_rage_activated() -> void:
 	_is_active = true
-	_burst_amount = _tune_float(&"rage_overlay_burst_intensity", 0.85)
+	_burst_amount = 0.0 if _reduce_flashing else _tune_float(&"rage_overlay_burst_intensity", 0.85)
 	_pulse_phase_active = 0.0
 	_wake_and_refresh()
 
@@ -267,3 +285,18 @@ func _on_rage_ended() -> void:
 	_is_active = false
 	_wake_and_refresh()
 
+
+func _connect_settings() -> void:
+	var s: Settings = SettingsScript.shared()
+	_reduce_flashing = s.get_value(&"reduce_flashing") == true
+	if not s.settings_changed.is_connected(_on_settings_changed):
+		s.settings_changed.connect(_on_settings_changed)
+
+
+func _on_settings_changed(key: StringName) -> void:
+	if key != &"reduce_flashing":
+		return
+	_reduce_flashing = SettingsScript.shared().get_value(&"reduce_flashing") == true
+	if _reduce_flashing:
+		_burst_amount = 0.0
+	_wake_and_refresh()

@@ -123,6 +123,32 @@ func test_respawn_drops_stale_queue() -> void:
 	_despawn(ctx)
 
 
+func test_reduce_flashing_holds_the_mark_toast_steady() -> void:
+	# #1599: the first-Mark blink is a 5 Hz strobe; Reduce flashing skips it, and off it still blinks
+	var prev: Variant = Settings.shared().get_value(&"reduce_flashing")
+	for reduce: bool in [true, false]:
+		Settings.shared().set_value(&"reduce_flashing", reduce)
+		var ctx: Dictionary = await _spawn()
+		var toast: LedgerToast = ctx["toast"]
+		var data: Dictionary = ctx["ledger"].data
+		data["marks"]["salvage"] = true
+		Events.ledger_mark_completed.emit(L1, &"salvage")
+		var stack: Node = toast.get_node(^"%Stack")
+		var panel: CanvasItem = stack.get_child(stack.get_child_count() - 1) as CanvasItem
+		var changed: bool = false
+		for _i: int in 12:
+			await _tree().process_frame
+			if not panel.modulate.is_equal_approx(Color.WHITE):
+				changed = true
+		if reduce and changed:
+			fail("with Reduce flashing on, the Mark toast must not blink")
+		if not reduce and not changed:
+			fail("with Reduce flashing off, the Mark toast should still blink")
+		_despawn(ctx)
+		await _tree().process_frame
+	Settings.shared().set_value(&"reduce_flashing", prev)
+
+
 func test_option_off_shows_nothing() -> void:
 	var ctx: Dictionary = await _spawn()
 	var toast: LedgerToast = ctx["toast"]
