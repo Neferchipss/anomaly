@@ -55,13 +55,13 @@ prop_id = &"l5_m05"
 level_id = &"level_5"
 
 [node name="M06_FoundryDrum" parent="Breakables" instance=ExtResource("brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -22, -254.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -22, -258.4)
 kind = "drum"
 prop_id = &"l5_m06"
 level_id = &"level_5"
 
 [node name="M07_FoundryCrate" parent="Breakables" instance=ExtResource("brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, -22, -262.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, -22, -258.4)
 kind = "crate"
 prop_id = &"l5_m07"
 level_id = &"level_5"
@@ -140,7 +140,7 @@ level_id = &"level_5"
 remnant_id = &"l5_boot"
 
 [node name="R2_RationTag" parent="Remnants" instance=ExtResource("rem")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -10, -138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -10, -138)
 level_id = &"level_5"
 remnant_id = &"l5_ration_tag"
 

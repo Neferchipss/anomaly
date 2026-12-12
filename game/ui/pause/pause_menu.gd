@@ -90,6 +90,9 @@ func _ready() -> void:
 	var viewport: Viewport = get_viewport()
 	if viewport != null:
 		viewport.size_changed.connect(_fit_to_viewport)
+	var card: Control = _root.get_node_or_null("Center/Card") as Control
+	if card != null:
+		card.minimum_size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 
 	sync_from_tuning()
@@ -162,6 +165,25 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 	if connected or _is_open or _blocking_screen_up():
 		return
+	pause()
+
+
+## Alt-tab, Win key or a notification takes the window's focus: pause so the fight never runs on
+## unseen. Regaining focus never resumes; the player presses Resume. Skipped headless, where the
+## window never had focus (tests call `_on_window_focus_lost` directly).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		return
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	_on_window_focus_lost()
+
+
+func _on_window_focus_lost() -> void:
+	if _is_open or _blocking_screen_up():
+		return
+	# Drop queued input so no key or click from before the alt-tab lands after Resume.
+	Input.flush_buffered_events()
 	pause()
 
 
@@ -524,7 +546,12 @@ func _fit_to_viewport() -> void:
 	if viewport == null or _root == null:
 		return
 	var view: Vector2 = viewport.get_visible_rect().size
-	var factor: float = minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y)
+	# The card is taller than 720 design px: shrink until its last button (Quit) is on screen (#1273).
+	var card: Control = _root.get_node_or_null("Center/Card") as Control
+	var design: Vector2 = DESIGN_SIZE
+	if card != null:
+		design = DESIGN_SIZE.max(card.get_combined_minimum_size())
+	var factor: float = minf(view.x / design.x, view.y / design.y)
 	if factor <= 0.0:
 		return
 	_root.scale = Vector2(factor, factor)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_a1_furnace_foundry.gd" id="ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
@@ -18,7 +18,11 @@
 [ext_resource type="PackedScene" path="res://pickups/satchel_pickup.tscn" id="satchel"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
-[ext_resource type="Shader" path="res://art/env/kit_base08/b08_trim.gdshader" id="b08"]
+[ext_resource type="Shader" path="res://art/env/level5/l5_trim.gdshader" id="b08"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_furnace_brick.png" id="tx_brick"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_industrial_steel.png" id="tx_steel"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_ground.png" id="tx_ground"]
+[ext_resource type="Script" path="res://levels/level5/l5_exit_lamps.gd" id="exitlamps"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("b08")
@@ -29,6 +33,16 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_brick")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 150.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.2427, 0.1398, 0.0799)
+shader_parameter/detail_strength = 0.7
+shader_parameter/detail_floor_tex = ExtResource("tx_ground")
+shader_parameter/detail_floor_mean = Vector3(0.1327, 0.116, 0.0887)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_wall"]
 shader = ExtResource("b08")
@@ -39,6 +53,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_brick")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 150.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.2427, 0.1398, 0.0799)
+shader_parameter/detail_strength = 0.7
 
 [sub_resource type="ShaderMaterial" id="m_ceiling"]
 shader = ExtResource("b08")
@@ -49,6 +69,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 100.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0916, 0.1069, 0.1036)
+shader_parameter/detail_strength = 0.6
 
 [sub_resource type="ShaderMaterial" id="m_deck"]
 shader = ExtResource("b08")
@@ -59,6 +85,16 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.15
 shader_parameter/grime_amount = 0.2
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(464.0, 561.0)
+shader_parameter/detail_ppm = 240.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0737, 0.0911, 0.0936)
+shader_parameter/detail_strength = 0.65
+shader_parameter/detail_floor_tex = ExtResource("tx_ground")
+shader_parameter/detail_floor_mean = Vector3(0.1327, 0.116, 0.0887)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_grate"]
 shader = ExtResource("b08")
@@ -69,6 +105,10 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.15
 shader_parameter/grime_amount = 0.25
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_floor_tex = ExtResource("tx_ground")
+shader_parameter/detail_floor_mean = Vector3(0.1327, 0.116, 0.0887)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_post"]
 shader = ExtResource("b08")
@@ -79,6 +119,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 100.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0916, 0.1069, 0.1036)
+shader_parameter/detail_strength = 0.7
 
 [sub_resource type="ShaderMaterial" id="m_truss"]
 shader = ExtResource("b08")
@@ -89,6 +135,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(464.0, 561.0)
+shader_parameter/detail_ppm = 81.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0737, 0.0911, 0.0936)
+shader_parameter/detail_strength = 0.65
 
 [sub_resource type="ShaderMaterial" id="m_ledge"]
 shader = ExtResource("b08")
@@ -99,6 +151,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.15
 shader_parameter/grime_amount = 0.25
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_brick")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 150.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.2427, 0.1398, 0.0799)
+shader_parameter/detail_strength = 0.7
 
 [sub_resource type="ShaderMaterial" id="m_cover"]
 shader = ExtResource("b08")
@@ -109,6 +167,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(871.0, 1020.0)
+shader_parameter/detail_ppm = 135.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0666, 0.0747, 0.0716)
+shader_parameter/detail_strength = 0.75
 
 [sub_resource type="ShaderMaterial" id="m_cable"]
 shader = ExtResource("b08")
@@ -145,6 +209,9 @@ ambient_light_energy = 1.4
 fog_enabled = true
 fog_light_color = Color(0.2, 0.17, 0.16, 1)
 fog_density = 0.004
+
+[sub_resource type="BoxMesh" id="m_exit_lamp"]
+size = Vector3(0.24, 1.0, 0.24)
 
 [node name="L5A1FurnaceFoundry" type="Node3D"]
 script = ExtResource("ctrl")
@@ -227,9 +294,9 @@ size = Vector3(41, 0.4, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingSouth" type="CSGBox3D" parent="Geometry/Rings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 16.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 16.25)
 use_collision = true
-size = Vector3(41, 0.4, 2.5)
+size = Vector3(41, 1.2, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingWest" type="CSGBox3D" parent="Geometry/Rings"]
@@ -449,7 +516,7 @@ size = Vector3(6, 10, 0.8)
 material = SubResource("m_exit_warm")
 
 [node name="AlcoveBase" type="CSGBox3D" parent="Geometry/Entry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 23.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 23.7)
 use_collision = true
 size = Vector3(6.8, 10, 13.4)
 material = SubResource("m_deck")
@@ -667,31 +734,19 @@ light_energy = 3.0
 omni_range = 17.0
 
 [node name="SteelFill_1" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, 0)
 light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 1.0
-omni_range = 30.0
+light_energy = 1.6
+omni_range = 36.0
 
 [node name="SteelFill_2" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, 0)
 light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 1.0
-omni_range = 30.0
-
-[node name="SteelFill_3" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, 8)
-light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 1.0
-omni_range = 30.0
-
-[node name="SteelFill_4" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, 8)
-light_color = Color(0.82, 0.86, 0.95, 1)
-light_energy = 1.0
-omni_range = 30.0
+light_energy = 1.6
+omni_range = 36.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 27.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 27.5)
 
 [node name="KiteOrbit1" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.5, 0)
@@ -708,6 +763,7 @@ start_offset_s = 3.5
 
 [node name="Grapple_North_West" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 11.5, -12)
+sealed_by_arena = &"l5_a1_furnace_foundry"
 
 [node name="Grapple_North_East" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 11.5, -12)
@@ -779,7 +835,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 24.5)
 [node name="Doors" type="Node3D" parent="Arena"]
 
 [node name="EntranceDoor" parent="Arena/Doors" instance=ExtResource("door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 21)
+open_offset = Vector3(0, 4.4, 0)
 
 [node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("shutter")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -18.2)
@@ -839,3 +896,54 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 27.5)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]
 
+[node name="ExitLamps" type="Node3D" parent="."]
+script = ExtResource("exitlamps")
+arena_ids = Array[StringName]([&"l5_a1_furnace_foundry"])
+
+[node name="Lamp01" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 8)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp02" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, 8)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp03" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 3)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp04" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, 3)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp05" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -2)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp06" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -2)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp07" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -7)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp08" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -7)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp09" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -12)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp10" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -12)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp11" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -17.6)
+mesh = SubResource("m_exit_lamp")
+
+[node name="Lamp12" type="MeshInstance3D" parent="ExitLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -17.6)
+mesh = SubResource("m_exit_lamp")
