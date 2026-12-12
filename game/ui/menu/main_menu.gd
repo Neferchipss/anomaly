@@ -135,13 +135,20 @@ var _credits_screen: CreditsScreen
 @onready var _demos_list: VBoxContainer = %DemosList
 @onready var _demos_back_button: ComicButtonScript = %DemosBackButton
 @onready var _options_menu: OptionsMenu = %OptionsMenu
+@onready var _controls_hint: Label = %ControlsHintLabel
+## Left null it is `Settings.shared()`; tests set their own before adding the menu.
+var settings: SettingsScript
+var _hint_device: Node
 @onready var _version_label: Label = %VersionLabel
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	# Load saved volumes, rebinds and camera settings before the first screen is shown.
-	SettingsScript.shared()
+	if settings == null:
+		settings = SettingsScript.shared()
+	_hint_device = MenuHints.track(self, settings, _refresh_hint)
+	_refresh_hint(false)
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 
 	_credits_screen = CreditsScreenScene.instantiate() as CreditsScreen
@@ -181,7 +188,10 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
+	# Pad B is not on `ui_cancel`; the hint line promises it, so it backs out of a panel too.
+	var pad_b: bool = event is InputEventJoypadButton and event.is_pressed() \
+			and (event as InputEventJoypadButton).button_index == JOY_BUTTON_B
+	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause") or pad_b:
 		if _active_subpanel == Subpanel.OPTIONS:
 			return  # OptionsMenu handles its own cancel and emits `closed`.
 		if _active_subpanel != Subpanel.NONE:
@@ -212,6 +222,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action(&"move_right"):
 			_handle_horizontal_key(1)
 			get_viewport().set_input_as_handled()
+
+
+func _refresh_hint(gamepad: bool) -> void:
+	_controls_hint.text = MenuHints.line([
+		[[&"ui_up", &"ui_down"], "NAVIGATE"], [&"ui_accept", "SELECT"], [&"ui_cancel", "BACK"],
+	], gamepad)
 
 
 ## "v<version>" from `application/config/version`, or "v?" until that setting exists.
