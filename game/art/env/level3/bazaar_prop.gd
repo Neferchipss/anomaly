@@ -148,10 +148,10 @@ static func kit_material() -> ShaderMaterial:
 		sheets[i] = KIT_SHEETS.find(str(b[0]))
 		bands[i] = Vector4(b[1], b[2], b[3], b[6])
 		means[i] = Vector4(mean.x, mean.y, mean.z, 1.0 if b[4] else 0.0)
-	m.set_shader_parameter("swatch_sheet", sheets)
-	m.set_shader_parameter("swatch_band", bands)
-	m.set_shader_parameter("swatch_mean", means)
-	m.set_shader_parameter("detail_hue", L3Detail.HUE)
+	m.set_shader_parameter("kit_sheet", sheets)
+	m.set_shader_parameter("kit_band", bands)
+	m.set_shader_parameter("kit_mean", means)
+	m.set_shader_parameter("kit_hue", L3Detail.HUE)
 	_kit_mat = m
 	return m
 
