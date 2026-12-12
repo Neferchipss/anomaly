@@ -41,13 +41,13 @@ prop_id = &"l4_m04"
 level_id = &"level_4"
 
 [node name="M05_RampartDrum" parent="Breakables" instance=ExtResource("brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 3.84, -247)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.34, -247)
 kind = "drum"
 prop_id = &"l4_m05"
 level_id = &"level_4"
 
 [node name="M06_ArmoryCrate" parent="Breakables" instance=ExtResource("brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.84, -292)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.34, -292)
 kind = "crate"
 prop_id = &"l4_m06"
 level_id = &"level_4"
@@ -59,19 +59,19 @@ prop_id = &"l4_m07"
 level_id = &"level_4"
 
 [node name="M08_DeckJunk" parent="Breakables" instance=ExtResource("brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 11.52, -428)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 8.02, -428)
 kind = "junk"
 prop_id = &"l4_m08"
 level_id = &"level_4"
 
 [node name="M09_DeckCrate" parent="Breakables" instance=ExtResource("brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 11.52, -452)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 8.02, -452)
 kind = "crate"
 prop_id = &"l4_m09"
 level_id = &"level_4"
 
 [node name="M10_YardJar" parent="Breakables" instance=ExtResource("brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0.34, -470)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, -3.16, -470)
 kind = "jar"
 prop_id = &"l4_m10"
 level_id = &"level_4"
@@ -89,12 +89,12 @@ level_id = &"level_4"
 remnant_id = &"l4_spectacles"
 
 [node name="R3_KeyRing" parent="Remnants" instance=ExtResource("rem")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 3.84, -305)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.34, -305)
 level_id = &"level_4"
 remnant_id = &"l4_key_ring"
 
 [node name="R4_Spoon" parent="Remnants" instance=ExtResource("rem")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 11.52, -460)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 8.02, -460)
 level_id = &"level_4"
 remnant_id = &"l4_spoon"
 
