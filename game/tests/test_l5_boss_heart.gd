@@ -84,15 +84,17 @@ func test_floor_lanes_and_cover() -> void:
 		return
 	var tall: int = 0
 	var low: int = 0
-	for fin: Node in scene.get_node("Geometry/TurbineFins").get_children():
-		var h: float = (fin as CSGBox3D).size.y
+	# #792: the fins are baked, each a `BoxShape3D` collision shape of the same name under `BakedCollision`.
+	for fin_shape: Node in scene.find_children("Fin_*", "CollisionShape3D", true, false):
+		var fin := fin_shape as CollisionShape3D
+		var h: float = (fin.shape as BoxShape3D).size.y
 		if is_equal_approx(h, 2.2):
 			tall += 1
 		elif is_equal_approx(h, 1.1):
 			low += 1
 		else:
 			fail("fin %s height %.2f must be 1.1 or 2.2" % [fin.name, h])
-		var r: float = Vector2((fin as Node3D).global_position.x, (fin as Node3D).global_position.z).length()
+		var r: float = Vector2(fin.global_position.x, fin.global_position.z).length()
 		if r < 14.0 or r > 21.0:
 			fail("fin %s at r=%.1f is not in the outer lane" % [fin.name, r])
 	if tall < 4 or low < 4:
@@ -116,7 +118,7 @@ func test_four_ramps_lead_to_gallery() -> void:
 	if scene == null:
 		fail("failed to load %s" % SCENE_PATH)
 		return
-	var ramps: Array[Node] = scene.get_node("Geometry/Ramps").get_children()
+	var ramps: Array[Node] = scene.find_children("Ramp_*", "CollisionShape3D", true, false)  # baked (#792)
 	if ramps.size() != 4:
 		fail("expected 4 ramps, got %d" % ramps.size())
 	var probe := CharacterBody3D.new()

@@ -132,3 +132,7 @@ Test: `game/tests/test_l5_a1_furnace_foundry.gd`. `l5_a1_proof.tscn/.gd` hold bo
 ## Exit lamps (#1187)
 
 `l5_exit_lamps.gd` (`L5ExitLamps`): `ExitLamps` node in the Foundry (12 floor posts, arena to exit door) and the Catwalk (10 deck-rail posts toward the boss hall door). Glow housings only, no real lights (both rooms are already over the six-light limit). Dark until `Events.arena_cleared(l5_a1_furnace_foundry)`, then switch on in order, all `#fff4e0`. Test `test_l5_exit_lamps.gd`, proof `l5_exit_lamps_proof.tscn` + `task-1187.json`.
+
+## Baked boss hall (#792)
+
+`l5_boss_heart.tscn` is baked from `blockout/l5_boss_heart_blockout.tscn` by `game/tools/bake_csg.gd` (see the Level 4 README). The hall shell (a combiner with subtractions) is one mesh plus one trimesh; its 64-gon is turned 0.5 degrees so no radial ray runs exactly along a seam. The entry stub is open through, closed by a separate `Geometry/EntryTunnelCap` that `Level5._open_boss_tunnel()` removes. `Slag/SlagFloor` stays a node (the stage toggles `visible`). **Not baked: `l5_c5a_breach_intake` and `l5_c5b_spine_catwalk`**: the art dressers `art/env/level5/l5_dress_*.gd` read their CSG boxes by name and retexture the CSG materials, so they need an art-lane change first.

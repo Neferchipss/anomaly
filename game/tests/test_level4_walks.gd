@@ -36,7 +36,7 @@ func test_c4a_perimeter_trench() -> void:
 			fail("C4A missing %s" % n)
 	if scene.find_child("Tooth_0_0", true, false) == null:
 		fail("C4A needs dragon's teeth")
-	if scene.find_child("GunBarrel_0", true, false) == null:
+	if not _baked_mesh_covers(scene, "res://levels/level4/blockout/l4_c4a_perimeter_trench_blockout.tscn", "GunBarrel_0"):
 		fail("C4A needs gun emplacements")
 	if not _walk_route(scene, "C4A", 2.0):
 		fail("C4A: a capsule cannot walk Start to End on foot")
@@ -152,11 +152,39 @@ func _check_contained(scene: Node3D, starts: Array[Vector3], label: String) -> v
 	body.free()
 
 
+## #792: the pieces are baked, so a part without collision (a gun barrel) is no node any more, only a bit of a
+## merged mesh. True when `part` of the CSG blockout sits inside the bounds of some baked mesh of `scene`.
+func _baked_mesh_covers(scene: Node3D, blockout_path: String, part: String) -> bool:
+	var root: Node3D = (load(blockout_path) as PackedScene).instantiate() as Node3D
+	var node := root.find_child(part, true, false) as Node3D
+	var found: bool = false
+	if node != null:
+		var xf: Transform3D = Transform3D.IDENTITY
+		var cur: Node = node
+		while cur != null and cur != root:
+			xf = (cur as Node3D).transform * xf
+			cur = cur.get_parent()
+		var point: Vector3 = scene.global_transform * xf.origin
+		for mi: Node in scene.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			if m.mesh != null and (m.global_transform * m.mesh.get_aabb()).grow(0.05).has_point(point):
+				found = true
+				break
+	root.free()
+	return found
+
+
 func _check_colours(scene: Node3D, label: String) -> void:
 	var stack: Array[Node] = [scene]
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		stack.append_array(n.get_children())
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and n.name.begins_with("BakedMesh"):
+			var baked_mesh: Mesh = (n as MeshInstance3D).mesh
+			for s: int in baked_mesh.get_surface_count():
+				var bm := baked_mesh.surface_get_material(s) as StandardMaterial3D
+				if bm != null and (_reserved(bm.albedo_color) or (bm.emission_enabled and _reserved(bm.emission))):
+					fail("%s baked material on %s uses a reserved colour" % [label, n.name])
 		if n is Light3D and _reserved((n as Light3D).light_color):
 			fail("%s light %s uses a reserved colour" % [label, n.name])
 		if n is CSGShape3D:

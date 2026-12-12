@@ -102,3 +102,7 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 | 4 | 7 Claws, 3 Pouncers, 2 Kites | no Brute/Herald, so at most 1 of each is alive at any time (Wave 4 starts at `<= 20 %` left, which may still include Wave 3's pair) |
 
 `l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.
+
+## Baked pieces (#792)
+
+`l4_c4a_perimeter_trench`, `l4_c4b_armory_gallery` and `l4_a2_killing_yard` are baked by `game/tools/bake_csg.gd`: no CSG nodes, a few merged meshes (`BakedMeshes`) and one `StaticBody3D` (`BakedCollision`) of `BoxShape3D` / convex shapes named after the CSG node they came from. The CSG sources are `blockout/<piece>_blockout.tscn`: edit those, re-bake (command in the tool's header), never instance them in the game. Nodes `Level4.STRIP` removes (and the Killing Yard's `AnnexRoof`, which the controller toggles) stay their own groups (`--scope=`). To read the size of a baked box, use the `CollisionShape3D` of the same name (`test_l4_a2_killing_yard.gd`). A new CSG box in a blockout needs a re-bake; a bake re-saves instanced scenes, so check that props with `_init` defaults kept their overrides (`start_locked`, see `test_level45_baked.gd`).

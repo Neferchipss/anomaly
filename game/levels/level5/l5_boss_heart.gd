@@ -287,7 +287,16 @@ func _on_ramp_strip(p: Vector3) -> bool:
 	var ramps: Node = get_node_or_null(^"Geometry/Ramps")
 	if ramps == null:
 		return false
-	for ramp: Node in ramps.get_children():
+	var ramp_nodes: Array[Node] = ramps.get_children()
+	# Baked (#792): the ramps are the `Ramp_*` collision shapes under the stage's `BakedCollision`, each at its
+	# old transform.
+	var baked: Node = get_node_or_null(^"BakedCollision")
+	if baked != null:
+		ramp_nodes = []
+		for shape: Node in baked.get_children():
+			if String(shape.name).begins_with("Ramp_"):
+				ramp_nodes.append(shape)
+	for ramp: Node in ramp_nodes:
 		var r3 := ramp as Node3D
 		if r3 == null:
 			continue

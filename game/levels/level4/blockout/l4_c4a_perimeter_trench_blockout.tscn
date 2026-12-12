@@ -1,0 +1,1846 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://art/env/level4/yard_prop.gd" id="prop_script"]
+[ext_resource type="Shader" path="res://art/env/kit_base08/b08_trim.gdshader" id="b08_trim"]
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="ext_chev"]
+
+[sub_resource type="ShaderMaterial" id="m_concrete"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.56, 0.56, 0.55, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.21
+shader_parameter/grime_amount = 0.36
+shader_parameter/rust_height_m = 2.0
+
+
+
+[sub_resource type="ShaderMaterial" id="m_concrete_dk"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.38, 0.39, 0.4, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.06
+shader_parameter/grime_amount = 0.44
+shader_parameter/rust_height_m = 3.0
+
+
+
+[sub_resource type="ShaderMaterial" id="m_gunmetal"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.24, 0.26, 0.29, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.33
+shader_parameter/grime_amount = 0.24
+shader_parameter/rust_height_m = 3.0
+
+
+
+[sub_resource type="StandardMaterial3D" id="m_dark"]
+albedo_color = Color(0.13, 0.13, 0.14, 1)
+roughness = 0.92
+
+
+[sub_resource type="ShaderMaterial" id="m_sand"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.5, 0.46, 0.36, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.1
+shader_parameter/grime_amount = 0.2
+shader_parameter/rust_height_m = 0.6
+
+
+
+[sub_resource type="StandardMaterial3D" id="m_bone"]
+albedo_color = Color(0.88, 0.85, 0.77, 1)
+roughness = 0.92
+
+
+[sub_resource type="ShaderMaterial" id="m_ground"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.46, 0.45, 0.43, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.0
+shader_parameter/grime_amount = 0.2
+shader_parameter/rust_height_m = 0.6
+
+
+
+[sub_resource type="ShaderMaterial" id="m_olive"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.3, 0.33, 0.27, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.18
+shader_parameter/grime_amount = 0.32
+shader_parameter/rust_height_m = 1.0
+
+
+
+[sub_resource type="StandardMaterial3D" id="m_warm"]
+albedo_color = Color(1, 0.94, 0.82, 1)
+roughness = 0.92
+emission_enabled = true
+emission = Color(1, 0.94, 0.82, 1)
+emission_energy_multiplier = 2
+
+
+[sub_resource type="StandardMaterial3D" id="m_wreck"]
+albedo_color = Color(0.2, 0.12, 0.11, 1)
+roughness = 0.92
+disable_fog = true
+
+
+[sub_resource type="ShaderMaterial" id="m_chev"]
+shader = ExtResource("ext_chev")
+shader_parameter/dark_color = Color(0.094, 0.082, 0.094, 1)
+shader_parameter/bone_color = Color(0.918, 0.89, 0.812, 1)
+shader_parameter/ink_color = Color(0.078, 0.063, 0.071, 1)
+shader_parameter/stripe_period_m = 0.36
+shader_parameter/band_half_height_m = 5.0
+shader_parameter/border_width_m = 0.0
+shader_parameter/chevron_direction = 1.0
+
+
+[sub_resource type="ShaderMaterial" id="m_chev_big"]
+shader = ExtResource("ext_chev")
+shader_parameter/dark_color = Color(0.094, 0.082, 0.094, 1)
+shader_parameter/bone_color = Color(0.918, 0.89, 0.812, 1)
+shader_parameter/ink_color = Color(0.078, 0.063, 0.071, 1)
+shader_parameter/stripe_period_m = 0.64
+shader_parameter/band_half_height_m = 5.0
+shader_parameter/border_width_m = 0.0
+shader_parameter/chevron_direction = 1.0
+
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.36, 0.42, 0.48, 1)
+sky_horizon_color = Color(0.8, 0.74, 0.66, 1)
+ground_horizon_color = Color(0.5, 0.48, 0.45, 1)
+ground_bottom_color = Color(0.35, 0.34, 0.33, 1)
+
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.72, 0.74, 1)
+ambient_light_energy = 0.42
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.62, 0.6, 0.58, 1)
+fog_density = 0.2
+fog_depth_begin = 60.0
+fog_depth_end = 260.0
+
+
+[node name="L4C4APerimeterTrench" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.7947, 0.2553, -0.5507, 0, 0.9073, 0.4206, 0.607, 0.3342, -0.721, 0, 60, -60)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_max_distance = 320
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floors" type="Node3D" parent="Geometry"]
+
+[node name="Walls" type="Node3D" parent="Geometry"]
+
+[node name="Teeth" type="Node3D" parent="Geometry"]
+
+[node name="Emplacements" type="Node3D" parent="Geometry"]
+
+[node name="Lights" type="Node3D" parent="Geometry"]
+
+[node name="Story" type="Node3D" parent="Geometry"]
+
+[node name="Wayfinding" type="Node3D" parent="Geometry"]
+
+[node name="Backdrop" type="Node3D" parent="Geometry"]
+
+[node name="A1Placeholder" type="Node3D" parent="Geometry"]
+
+[node name="WreckSilhouette" type="Node3D" parent="Geometry/Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -330)
+
+[node name="Hull" type="CSGBox3D" parent="Geometry/Backdrop/WreckSilhouette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 70, 0)
+size = Vector3(230, 140, 50)
+material = SubResource("m_wreck")
+
+[node name="RibWest" type="CSGBox3D" parent="Geometry/Backdrop/WreckSilhouette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 110, 0)
+size = Vector3(22, 220, 36)
+material = SubResource("m_wreck")
+
+[node name="Spine" type="CSGBox3D" parent="Geometry/Backdrop/WreckSilhouette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 120, 0)
+size = Vector3(16, 240, 30)
+material = SubResource("m_wreck")
+
+[node name="RibEast" type="CSGBox3D" parent="Geometry/Backdrop/WreckSilhouette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 90, 0)
+size = Vector3(18, 180, 30)
+material = SubResource("m_wreck")
+
+[node name="WreckFrame" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 60, -330)
+
+[node name="WreckShadowCaster" type="CSGBox3D" parent="Geometry/Backdrop"]
+transform = Transform3D(0.8829, 0, 0.4695, 0, 1, 0, -0.4695, 0, 0.8829, -24, 18, -118)
+size = Vector3(70, 22, 3)
+material = SubResource("m_wreck")
+cast_shadow = 3
+
+[node name="Ground" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -131)
+use_collision = true
+size = Vector3(32, 1, 271)
+material = SubResource("m_ground")
+
+[node name="RampOutOfStreet" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 0.9919, -0.127, 0, 0.127, 0.9919, 0, 1.1761, -29.0952)
+use_collision = true
+size = Vector3(32, 1.5, 30.2448)
+material = SubResource("m_concrete")
+
+[node name="PlateauNorth" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.92, -72)
+use_collision = true
+size = Vector3(32, 3.84, 56)
+material = SubResource("m_concrete")
+
+[node name="BankWest" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 1.92, -148)
+use_collision = true
+size = Vector3(11.8, 3.84, 96)
+material = SubResource("m_concrete")
+
+[node name="BankEast" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 1.92, -148)
+use_collision = true
+size = Vector3(11.8, 3.84, 96)
+material = SubResource("m_concrete")
+
+[node name="TrenchFloor" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, -144)
+use_collision = true
+size = Vector3(8.4, 1.28, 88)
+material = SubResource("m_concrete_dk")
+
+[node name="RampIntoTrench" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 0.9874, 0.158, 0, -0.158, 0.9874, 0, 1.8194, -107.8815)
+use_collision = true
+size = Vector3(8.4, 1.5, 16.2035)
+material = SubResource("m_concrete")
+
+[node name="RampOutOfTrench" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 0.9944, -0.1061, 0, 0.1061, 0.9944, 0, 1.8142, -184.0795)
+use_collision = true
+size = Vector3(8.4, 1.5, 24.1361)
+material = SubResource("m_concrete")
+
+[node name="PlateauGate" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.92, -214)
+use_collision = true
+size = Vector3(32, 3.84, 36)
+material = SubResource("m_concrete")
+
+[node name="A1Floor" type="CSGBox3D" parent="Geometry/A1Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -249)
+size = Vector3(31, 0.4, 34)
+material = SubResource("m_gunmetal")
+
+[node name="A1WallNorth" type="CSGBox3D" parent="Geometry/A1Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -265.8)
+size = Vector3(31, 14, 0.5)
+material = SubResource("m_concrete_dk")
+
+[node name="A1Label" type="Label3D" parent="Geometry/A1Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -240)
+text = "ARENA 1 PLACEHOLDER: THE CHECKPOINT RAMPART"
+pixel_size = 0.03
+font_size = 64
+modulate = Color(0.92, 0.89, 0.81, 1)
+outline_size = 12
+outline_modulate = Color(0.08, 0.06, 0.07, 1)
+no_depth_test = true
+
+[node name="A1Frame" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -249)
+
+[node name="WallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.75, 8, -131)
+use_collision = true
+size = Vector3(0.5, 18, 271)
+material = SubResource("m_concrete_dk")
+
+[node name="WallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.75, 8, -131)
+use_collision = true
+size = Vector3(0.5, 18, 271)
+material = SubResource("m_concrete_dk")
+
+[node name="WallBack" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 4.75)
+use_collision = true
+size = Vector3(32, 18, 0.5)
+material = SubResource("m_concrete_dk")
+
+[node name="WallEnd" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -266.75)
+use_collision = true
+size = Vector3(32, 18, 0.5)
+material = SubResource("m_concrete_dk")
+
+[node name="GatePostWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.68, 8.96, -231)
+use_collision = true
+size = Vector3(2.56, 10.24, 2.56)
+material = SubResource("m_concrete")
+
+[node name="GatePostEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.68, 8.96, -231)
+use_collision = true
+size = Vector3(2.56, 10.24, 2.56)
+material = SubResource("m_concrete")
+
+[node name="GateLintel" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.44, -231)
+use_collision = true
+size = Vector3(17.9, 1.28, 2.56)
+material = SubResource("m_concrete")
+
+[node name="GateLintelChevron" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.54, -229.69)
+size = Vector3(12.8, 0.5, 0.05)
+material = SubResource("m_chev")
+
+[node name="GateWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 6.4, -231)
+use_collision = true
+size = Vector3(5.12, 5.12, 2.56)
+material = SubResource("m_concrete_dk")
+
+[node name="GateWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8, 6.4, -231)
+use_collision = true
+size = Vector3(5.12, 5.12, 2.56)
+material = SubResource("m_concrete_dk")
+
+[node name="GateEdgeWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.38, 7.84, -229.68)
+size = Vector3(0.12, 8, 0.12)
+material = SubResource("m_warm")
+
+[node name="GateEdgeEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.38, 7.84, -229.68)
+size = Vector3(0.12, 8, 0.12)
+material = SubResource("m_warm")
+
+[node name="ExitFrame" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.84, -229.68)
+size = Vector3(12.8, 0.12, 0.12)
+material = SubResource("m_warm")
+
+[node name="ExitWarm" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.84, -228)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2.4
+omni_range = 14
+
+[node name="Tooth_0_0" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -14.4, 4.48, -56)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_1" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -12.48, 4.48, -55.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_2" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -10.56, 4.48, -56)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_3" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -8.64, 4.48, -55.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_4" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -6.72, 4.48, -56)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_8" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0.96, 4.48, -56)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_9" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 2.88, 4.48, -55.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_10" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 4.8, 4.48, -56)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_11" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 6.72, 4.48, -55.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_12" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 8.64, 4.48, -56)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_13" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 10.56, 4.48, -55.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_14" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 12.48, 4.48, -56)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_0_15" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 14.4, 4.48, -55.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_0" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -14.4, 4.48, -62)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_1" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -12.48, 4.48, -61.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_2" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -10.56, 4.48, -62)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_3" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -8.64, 4.48, -61.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_7" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -0.96, 4.48, -61.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_8" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0.96, 4.48, -62)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_9" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 2.88, 4.48, -61.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_10" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 4.8, 4.48, -62)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_11" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 6.72, 4.48, -61.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_12" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 8.64, 4.48, -62)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_13" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 10.56, 4.48, -61.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_14" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 12.48, 4.48, -62)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_1_15" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 14.4, 4.48, -61.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_0" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -14.4, 4.48, -80)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_1" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -12.48, 4.48, -79.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_2" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -10.56, 4.48, -80)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_3" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -8.64, 4.48, -79.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_4" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -6.72, 4.48, -80)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_8" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0.96, 4.48, -80)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_9" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 2.88, 4.48, -79.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_10" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 4.8, 4.48, -80)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_11" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 6.72, 4.48, -79.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_12" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 8.64, 4.48, -80)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_13" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 10.56, 4.48, -79.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_14" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 12.48, 4.48, -80)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_2_15" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 14.4, 4.48, -79.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_0" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -14.4, 4.48, -86)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_1" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -12.48, 4.48, -85.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_2" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -10.56, 4.48, -86)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_3" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -8.64, 4.48, -85.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_4" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -6.72, 4.48, -86)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_5" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -4.8, 4.48, -85.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_6" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -2.88, 4.48, -86)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_10" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 4.8, 4.48, -86)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_11" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 6.72, 4.48, -85.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_12" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 8.64, 4.48, -86)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_13" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 10.56, 4.48, -85.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_14" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 12.48, 4.48, -86)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_3_15" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 14.4, 4.48, -85.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_0" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -14.4, 4.48, -92)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_1" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -12.48, 4.48, -91.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_2" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -10.56, 4.48, -92)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_3" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -8.64, 4.48, -91.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_4" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -6.72, 4.48, -92)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_5" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -4.8, 4.48, -91.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_6" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -2.88, 4.48, -92)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_7" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -0.96, 4.48, -91.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_11" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 6.72, 4.48, -91.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_12" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 8.64, 4.48, -92)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_13" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 10.56, 4.48, -91.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_14" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 12.48, 4.48, -92)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="Tooth_4_15" type="CSGCylinder3D" parent="Geometry/Teeth"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 14.4, 4.48, -91.6)
+use_collision = true
+radius = 0.95
+height = 1.28
+sides = 4
+cone = true
+material = SubResource("m_concrete")
+
+[node name="TrenchSandbags_0" type="CSGBox3D" parent="Geometry/Teeth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.6, -128)
+use_collision = true
+size = Vector3(3.2, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="TrenchSandbags_1" type="CSGBox3D" parent="Geometry/Teeth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.6, -138)
+use_collision = true
+size = Vector3(3.2, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="TrenchSandbags_2" type="CSGBox3D" parent="Geometry/Teeth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.6, -160)
+use_collision = true
+size = Vector3(3.2, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="TrenchSandbags_3" type="CSGBox3D" parent="Geometry/Teeth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.6, -168)
+use_collision = true
+size = Vector3(3.2, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="Bunker_0" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.8, -124)
+use_collision = true
+size = Vector3(5.12, 1.92, 3.84)
+material = SubResource("m_concrete")
+
+[node name="Slit_0" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5.14, -125.93)
+size = Vector3(2.56, 0.4, 0.06)
+material = SubResource("m_dark")
+
+[node name="GunBarrel_0" type="CSGCylinder3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -9, 5.14, -127.3)
+radius = 0.22
+height = 4.4
+sides = 8
+material = SubResource("m_gunmetal")
+
+[node name="Sandbags_0" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.16, -121.3)
+use_collision = true
+size = Vector3(5.12, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="Brass_0" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9, 3.86, -127.2)
+size = Vector3(1.2, 0.04, 0.6)
+material = SubResource("m_bone")
+
+[node name="Bunker_1" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.8, -134)
+use_collision = true
+size = Vector3(5.12, 1.92, 3.84)
+material = SubResource("m_concrete")
+
+[node name="Slit_1" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5.14, -135.93)
+size = Vector3(2.56, 0.4, 0.06)
+material = SubResource("m_dark")
+
+[node name="GunBarrel_1" type="CSGCylinder3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 9, 5.14, -137.3)
+radius = 0.22
+height = 4.4
+sides = 8
+material = SubResource("m_gunmetal")
+
+[node name="Sandbags_1" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.16, -131.3)
+use_collision = true
+size = Vector3(5.12, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="Brass_1" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 3.86, -137.2)
+size = Vector3(1.2, 0.04, 0.6)
+material = SubResource("m_bone")
+
+[node name="Bunker_2" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.8, -150)
+use_collision = true
+size = Vector3(5.12, 1.92, 3.84)
+material = SubResource("m_concrete")
+
+[node name="Slit_2" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5.14, -151.93)
+size = Vector3(2.56, 0.4, 0.06)
+material = SubResource("m_dark")
+
+[node name="GunBarrel_2" type="CSGCylinder3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -9, 5.14, -153.3)
+radius = 0.22
+height = 4.4
+sides = 8
+material = SubResource("m_gunmetal")
+
+[node name="Sandbags_2" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.16, -147.3)
+use_collision = true
+size = Vector3(5.12, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="Brass_2" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9, 3.86, -153.2)
+size = Vector3(1.2, 0.04, 0.6)
+material = SubResource("m_bone")
+
+[node name="Bunker_3" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.8, -158)
+use_collision = true
+size = Vector3(5.12, 1.92, 3.84)
+material = SubResource("m_concrete")
+
+[node name="Slit_3" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5.14, -159.93)
+size = Vector3(2.56, 0.4, 0.06)
+material = SubResource("m_dark")
+
+[node name="GunBarrel_3" type="CSGCylinder3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 9, 5.14, -161.3)
+radius = 0.22
+height = 4.4
+sides = 8
+material = SubResource("m_gunmetal")
+
+[node name="Sandbags_3" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.16, -155.3)
+use_collision = true
+size = Vector3(5.12, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="Brass_3" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 3.86, -161.2)
+size = Vector3(1.2, 0.04, 0.6)
+material = SubResource("m_bone")
+
+[node name="Bunker_4" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.8, -176)
+use_collision = true
+size = Vector3(5.12, 1.92, 3.84)
+material = SubResource("m_concrete")
+
+[node name="Slit_4" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5.14, -177.93)
+size = Vector3(2.56, 0.4, 0.06)
+material = SubResource("m_dark")
+
+[node name="GunBarrel_4" type="CSGCylinder3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -9, 5.14, -179.3)
+radius = 0.22
+height = 4.4
+sides = 8
+material = SubResource("m_gunmetal")
+
+[node name="Sandbags_4" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.16, -173.3)
+use_collision = true
+size = Vector3(5.12, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="Brass_4" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9, 3.86, -179.2)
+size = Vector3(1.2, 0.04, 0.6)
+material = SubResource("m_bone")
+
+[node name="Bunker_5" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.8, -184)
+use_collision = true
+size = Vector3(5.12, 1.92, 3.84)
+material = SubResource("m_concrete")
+
+[node name="Slit_5" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5.14, -185.93)
+size = Vector3(2.56, 0.4, 0.06)
+material = SubResource("m_dark")
+
+[node name="GunBarrel_5" type="CSGCylinder3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 9, 5.14, -187.3)
+radius = 0.22
+height = 4.4
+sides = 8
+material = SubResource("m_gunmetal")
+
+[node name="Sandbags_5" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.16, -181.3)
+use_collision = true
+size = Vector3(5.12, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="Brass_5" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 3.86, -187.2)
+size = Vector3(1.2, 0.04, 0.6)
+material = SubResource("m_bone")
+
+[node name="Bunker_6" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 4.8, -78)
+use_collision = true
+size = Vector3(5.12, 1.92, 3.84)
+material = SubResource("m_concrete")
+
+[node name="Slit_6" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 5.14, -79.93)
+size = Vector3(2.56, 0.4, 0.06)
+material = SubResource("m_dark")
+
+[node name="GunBarrel_6" type="CSGCylinder3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -11.5, 5.14, -81.3)
+radius = 0.22
+height = 4.4
+sides = 8
+material = SubResource("m_gunmetal")
+
+[node name="Sandbags_6" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 4.16, -75.3)
+use_collision = true
+size = Vector3(5.12, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="Brass_6" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 3.86, -81.2)
+size = Vector3(1.2, 0.04, 0.6)
+material = SubResource("m_bone")
+
+[node name="Bunker_7" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 4.8, -90)
+use_collision = true
+size = Vector3(5.12, 1.92, 3.84)
+material = SubResource("m_concrete")
+
+[node name="Slit_7" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 5.14, -91.93)
+size = Vector3(2.56, 0.4, 0.06)
+material = SubResource("m_dark")
+
+[node name="GunBarrel_7" type="CSGCylinder3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 11.5, 5.14, -93.3)
+radius = 0.22
+height = 4.4
+sides = 8
+material = SubResource("m_gunmetal")
+
+[node name="Sandbags_7" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 4.16, -87.3)
+use_collision = true
+size = Vector3(5.12, 0.64, 0.9)
+material = SubResource("m_sand")
+
+[node name="Brass_7" type="CSGBox3D" parent="Geometry/Emplacements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 3.86, -93.2)
+size = Vector3(1.2, 0.04, 0.6)
+material = SubResource("m_bone")
+
+[node name="MastPole_0" type="CSGCylinder3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8.34, -52)
+use_collision = true
+radius = 0.2
+height = 9
+sides = 6
+material = SubResource("m_gunmetal")
+
+[node name="MastHead_0" type="CSGBox3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.975, 12.94, -52)
+size = Vector3(1.6, 0.5, 1)
+material = SubResource("m_warm")
+
+[node name="Flood_0" type="OmniLight3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -54)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2
+omni_range = 22
+
+[node name="MastPole_1" type="CSGCylinder3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 8.34, -66)
+use_collision = true
+radius = 0.2
+height = 9
+sides = 6
+material = SubResource("m_gunmetal")
+
+[node name="MastHead_1" type="CSGBox3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.975, 12.94, -66)
+size = Vector3(1.6, 0.5, 1)
+material = SubResource("m_warm")
+
+[node name="MastPole_2" type="CSGCylinder3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8.34, -104)
+use_collision = true
+radius = 0.2
+height = 9
+sides = 6
+material = SubResource("m_gunmetal")
+
+[node name="MastHead_2" type="CSGBox3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.975, 12.94, -104)
+size = Vector3(1.6, 0.5, 1)
+material = SubResource("m_warm")
+
+[node name="Flood_2" type="OmniLight3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -106)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2
+omni_range = 22
+
+[node name="MastPole_3" type="CSGCylinder3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 8.34, -146)
+use_collision = true
+radius = 0.2
+height = 9
+sides = 6
+material = SubResource("m_gunmetal")
+
+[node name="MastHead_3" type="CSGBox3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.975, 12.94, -146)
+size = Vector3(1.6, 0.5, 1)
+material = SubResource("m_warm")
+
+[node name="Flood_3" type="OmniLight3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11.84, -148)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2
+omni_range = 22
+
+[node name="MastPole_4" type="CSGCylinder3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8.34, -180)
+use_collision = true
+radius = 0.2
+height = 9
+sides = 6
+material = SubResource("m_gunmetal")
+
+[node name="MastHead_4" type="CSGBox3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.975, 12.94, -180)
+size = Vector3(1.6, 0.5, 1)
+material = SubResource("m_warm")
+
+[node name="Flood_4" type="OmniLight3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -182)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2
+omni_range = 22
+
+[node name="MastPole_5" type="CSGCylinder3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 8.34, -208)
+use_collision = true
+radius = 0.2
+height = 9
+sides = 6
+material = SubResource("m_gunmetal")
+
+[node name="MastHead_5" type="CSGBox3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.975, 12.94, -208)
+size = Vector3(1.6, 0.5, 1)
+material = SubResource("m_warm")
+
+[node name="Flood_5" type="OmniLight3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11.84, -210)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2
+omni_range = 22
+
+[node name="MastPole_6" type="CSGCylinder3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8.34, -222)
+use_collision = true
+radius = 0.2
+height = 9
+sides = 6
+material = SubResource("m_gunmetal")
+
+[node name="MastHead_6" type="CSGBox3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.975, 12.94, -222)
+size = Vector3(1.6, 0.5, 1)
+material = SubResource("m_warm")
+
+[node name="Flood_6" type="OmniLight3D" parent="Geometry/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -224)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2
+omni_range = 22
+
+[node name="ChevronFloor_1" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(1, 0, 0, 0, 0.127, 0.9919, 0, -0.9919, 0.127, 0, 1.9498, -28.9962)
+size = Vector3(1.92, 24.1958, 0.04)
+material = SubResource("m_chev_big")
+
+[node name="ChevronFloor_2" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -3, 3.87, -57)
+size = Vector3(1.92, 20, 0.04)
+material = SubResource("m_chev_big")
+
+[node name="ChevronFloor_3" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1, 3.87, -83)
+size = Vector3(1.92, 20, 0.04)
+material = SubResource("m_chev_big")
+
+[node name="ChevronFloor_4" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(1, 0, 0, 0, -0.127, 0.9919, 0, -0.9919, -0.127, 2, 2.5898, -106.0038)
+size = Vector3(1.92, 14.1142, 0.04)
+material = SubResource("m_chev_big")
+
+[node name="ChevronFloor_5" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 1.31, -133)
+size = Vector3(1.92, 28, 0.04)
+material = SubResource("m_chev_big")
+
+[node name="ChevronFloor_6" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -2, 1.31, -161)
+size = Vector3(1.92, 16, 0.04)
+material = SubResource("m_chev_big")
+
+[node name="ChevronFloor_7" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(1, 0, 0, 0, 0.091, 0.9958, 0, -0.9958, 0.091, -2, 2.5899, -185.9973)
+size = Vector3(1.92, 22.0918, 0.04)
+material = SubResource("m_chev_big")
+
+[node name="ChevronFloor_8" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 3.87, -212)
+size = Vector3(1.92, 18, 0.04)
+material = SubResource("m_chev_big")
+
+[node name="TrenchBandWest_0" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.16, 2.58, -132)
+size = Vector3(9, 0.6, 0.05)
+material = SubResource("m_chev")
+
+[node name="TrenchBandEast_0" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.16, 2.58, -132)
+size = Vector3(9, 0.6, 0.05)
+material = SubResource("m_chev")
+
+[node name="TrenchBandWest_1" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.16, 2.58, -160)
+size = Vector3(9, 0.6, 0.05)
+material = SubResource("m_chev")
+
+[node name="TrenchBandEast_1" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.16, 2.58, -160)
+size = Vector3(9, 0.6, 0.05)
+material = SubResource("m_chev")
+
+[node name="StreetBand_0" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.46, 1, -30)
+size = Vector3(6, 0.6, 0.05)
+material = SubResource("m_chev")
+
+[node name="StreetBand_1" type="CSGBox3D" parent="Geometry/Wayfinding"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.46, 1, -40)
+size = Vector3(6, 0.6, 0.05)
+material = SubResource("m_chev")
+
+[node name="StoryBeat_FailedLastStand" type="Node3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 3.84, -104)
+
+[node name="RoadblockWreck" type="CSGBox3D" parent="Geometry/Story/StoryBeat_FailedLastStand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+use_collision = true
+size = Vector3(3.6, 1.8, 2.4)
+material = SubResource("m_olive")
+
+[node name="Marker" type="CSGBox3D" parent="Geometry/Story/StoryBeat_FailedLastStand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+size = Vector3(0.3, 3, 0.3)
+material = SubResource("m_gunmetal")
+
+[node name="Label" type="Label3D" parent="Geometry/Story/StoryBeat_FailedLastStand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+text = "[STORY BEAT: the military's failed last stand]"
+pixel_size = 0.02
+font_size = 64
+modulate = Color(0.92, 0.89, 0.81, 1)
+outline_size = 12
+outline_modulate = Color(0.08, 0.06, 0.07, 1)
+no_depth_test = true
+
+[node name="TruckWreck" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(0.9511, 0, -0.309, 0, 1, 0, 0.309, 0, 0.9511, 9.5, 1, -10)
+use_collision = true
+size = Vector3(3, 2, 7)
+material = SubResource("m_olive")
+
+[node name="TruckBed" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(0.9511, 0, -0.309, 0, 1, 0, 0.309, 0, 0.9511, 9.9, 1.6, -15)
+use_collision = true
+size = Vector3(2.8, 0.4, 3)
+material = SubResource("m_gunmetal")
+
+[node name="JerseyBarrier_0" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(0.9781, 0, -0.2079, 0, 1, 0, 0.2079, 0, 0.9781, -3, 0.64, -6)
+use_collision = true
+size = Vector3(2.56, 1.28, 0.8)
+material = SubResource("m_concrete")
+
+[node name="JerseyBarrier_1" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.64, -9)
+use_collision = true
+size = Vector3(2.56, 1.28, 0.8)
+material = SubResource("m_concrete")
+
+[node name="JerseyBarrier_2" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, 3, 0.64, -22)
+use_collision = true
+size = Vector3(2.56, 1.28, 0.8)
+material = SubResource("m_concrete")
+
+[node name="SearchlightBase" type="CSGCylinder3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 4.44, -64)
+use_collision = true
+radius = 1
+height = 1.2
+sides = 8
+material = SubResource("m_gunmetal")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1)
+
+[node name="Start" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="End" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.84, -224)
+
+[node name="PathWaypoints" type="Node3D" parent="."]
+
+[node name="W01" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
+
+[node name="W02" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.84, -44)
+
+[node name="W03" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.84, -70)
+
+[node name="W04" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.84, -96)
+
+[node name="W05" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, -116)
+
+[node name="W06" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, -150)
+
+[node name="W07" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.28, -172)
+
+[node name="W08" type="Marker3D" parent="PathWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.84, -200)
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="Walls" type="Node3D" parent="Dressing"]
+
+[node name="Gate" type="Node3D" parent="Dressing"]
+
+[node name="Trench" type="Node3D" parent="Dressing"]
+
+[node name="Emplacements" type="Node3D" parent="Dressing"]
+
+[node name="PlateW0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, -15.53, 0, -18.8)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateW1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, -15.53, 0, -65.4)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateW2" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, -15.53, 0, -112)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateW3" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, -15.53, 0, -158.6)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateW4" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, -15.53, 0, -205.2)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateE0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, 15.53, 0, -18.8)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateE1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, 15.53, 0, -65.4)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateE2" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, 15.53, 0, -112)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateE3" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, 15.53, 0, -158.6)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateE4" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -5.93903, 0, 0, 15.53, 0, -205.2)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PostW" type="Node3D" parent="Dressing/Gate"]
+transform = Transform3D(0.32626, 0, 0, 0, 1.53846, 0, -0, 0, 0.97656, -7.68, 3.84, -229.69)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="WallW" type="Node3D" parent="Dressing/Gate"]
+transform = Transform3D(0.65253, 0, 0, 0, 0.76923, 0, -0, 0, 0.97656, -12.8, 3.84, -229.69)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PostE" type="Node3D" parent="Dressing/Gate"]
+transform = Transform3D(0.32626, 0, 0, 0, 1.53846, 0, -0, 0, 0.97656, 7.68, 3.84, -229.69)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="WallE" type="Node3D" parent="Dressing/Gate"]
+transform = Transform3D(0.65253, 0, 0, 0, 0.76923, 0, -0, 0, 0.97656, 12.8, 3.84, -229.69)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="Lintel" type="Node3D" parent="Dressing/Gate"]
+transform = Transform3D(2.2813, 0, 0, 0, 0.19231, 0, -0, 0, 0.97656, 0, 12.8, -229.69)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="RevetW0" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(0, 0, 0.97656, 0, 0.38462, 0, -2.74011, 0, 0, -4.17, 1.28, -112.75)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="RevetW1" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(0, 0, 0.97656, 0, 0.38462, 0, -2.74011, 0, 0, -4.17, 1.28, -134.25)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="RevetW2" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(0, 0, 0.97656, 0, 0.38462, 0, -2.74011, 0, 0, -4.17, 1.28, -155.75)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="RevetW3" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(0, 0, 0.97656, 0, 0.38462, 0, -2.74011, 0, 0, -4.17, 1.28, -177.25)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="RevetE0" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(0, 0, 0.97656, 0, 0.38462, 0, -2.74011, 0, 0, 4.17, 1.28, -112.75)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="RevetE1" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(0, 0, 0.97656, 0, 0.38462, 0, -2.74011, 0, 0, 4.17, 1.28, -134.25)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="RevetE2" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(0, 0, 0.97656, 0, 0.38462, 0, -2.74011, 0, 0, 4.17, 1.28, -155.75)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="RevetE3" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(0, 0, 0.97656, 0, 0.38462, 0, -2.74011, 0, 0, 4.17, 1.28, -177.25)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="TrenchSandbags_0" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.6, -128)
+script = ExtResource("prop_script")
+kind = "sandbags"
+size = Vector3(3.2, 0.64, 0.9)
+
+[node name="TrenchSandbags_1" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.6, -138)
+script = ExtResource("prop_script")
+kind = "sandbags"
+size = Vector3(3.2, 0.64, 0.9)
+
+[node name="TrenchSandbags_2" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.6, -160)
+script = ExtResource("prop_script")
+kind = "sandbags"
+size = Vector3(3.2, 0.64, 0.9)
+
+[node name="TrenchSandbags_3" type="Node3D" parent="Dressing/Trench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.6, -168)
+script = ExtResource("prop_script")
+kind = "sandbags"
+size = Vector3(3.2, 0.64, 0.9)
+
+[node name="Block0" type="Node3D" parent="Dressing/Emplacements"]
+transform = Transform3D(3.62472, 0, 0, 0, 0.58822, 0, -0, 0, 0.97266, -9, 3.84, -123.933)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Block1" type="Node3D" parent="Dressing/Emplacements"]
+transform = Transform3D(3.62472, 0, 0, 0, 0.58822, 0, -0, 0, 0.97266, 9, 3.84, -133.933)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Block2" type="Node3D" parent="Dressing/Emplacements"]
+transform = Transform3D(3.62472, 0, 0, 0, 0.58822, 0, -0, 0, 0.97266, -9, 3.84, -149.933)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Block3" type="Node3D" parent="Dressing/Emplacements"]
+transform = Transform3D(3.62472, 0, 0, 0, 0.58822, 0, -0, 0, 0.97266, 9, 3.84, -157.933)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Block4" type="Node3D" parent="Dressing/Emplacements"]
+transform = Transform3D(3.62472, 0, 0, 0, 0.58822, 0, -0, 0, 0.97266, -9, 3.84, -175.933)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Block5" type="Node3D" parent="Dressing/Emplacements"]
+transform = Transform3D(3.62472, 0, 0, 0, 0.58822, 0, -0, 0, 0.97266, 9, 3.84, -183.933)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Block6" type="Node3D" parent="Dressing/Emplacements"]
+transform = Transform3D(3.62472, 0, 0, 0, 0.58822, 0, -0, 0, 0.97266, -11.5, 3.84, -77.9325)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Block7" type="Node3D" parent="Dressing/Emplacements"]
+transform = Transform3D(3.62472, 0, 0, 0, 0.58822, 0, -0, 0, 0.97266, 11.5, 3.84, -89.9325)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="SmallPieces" type="Node3D" parent="."]
+
+[node name="b08_duct_1p125x0p25x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1p125x0p25x0p125"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.321, 5.39, -123.93), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.321, 5.39, -157.93), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.321, 5.39, -175.93), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.321, 5.39, -183.93), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.016, 2.83, -146), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.016, 2.83, -149)])
+
+[node name="b08_duct_1p125x0p375x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1p125x0p375x0p25"
+instances = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.321, 4.89, -133.93)])
+
+[node name="b08_duct_1x0p25x0p375" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1x0p25x0p375"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.261, 3.94, -149.93)])
+
+[node name="b08_duct_1x0p625x0p125_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1x0p625x0p125_b"
+instances = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.8, 4.34, -229.526)])
+
+[node name="b08_duct_1x0p625x0p5" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1x0p625x0p5"
+instances = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.241, 3.84, -133.93)])
+
+[node name="b08_greeble_0p125x0p125x0p125_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p125x0p125_b"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.411, 5.19, -150.43)])
+
+[node name="b08_greeble_0p125x0p125x0p125_c" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p125x0p125_c"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.421, 5.14, -149.93)])
+
+[node name="b08_greeble_0p125x0p125x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p125x0p25"
+instances = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -11.85, 4.94, -229.626), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.75, 4.94, -229.626)])
+
+[node name="b08_greeble_0p125x0p25x0p125_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p125_a"
+instances = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.351, 5.34, -123.08), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.351, 5.34, -158.78), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.351, 5.34, -175.08), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.351, 5.34, -184.78), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.046, 2.78, -145.15), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.046, 2.78, -149.85)])
+
+[node name="b08_greeble_0p125x0p25x0p125_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p125_b"
+instances = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.321, 4.64, -150.83)])
+
+[node name="b08_greeble_0p125x0p25x0p25_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p25_a"
+instances = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.321, 4.84, -132.98)])
+
+[node name="b08_greeble_0p125x0p25x0p25_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p25_b"
+instances = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.306, 4.84, -134.88)])
+
+[node name="b08_greeble_0p125x0p375x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p375x0p25"
+instances = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.921, 4.79, -76.98), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.116, 2.23, -121.05)])
+
+[node name="b08_greeble_0p25x0p125x0p25_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p125x0p25_a"
+instances = Array[Transform3D]([Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -6.421, 4.64, -149.73)])
+
+[node name="b08_greeble_0p25x0p125x0p25_c" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p125x0p25_c"
+instances = Array[Transform3D]([Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -8.921, 5.04, -78.23), Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -4.116, 2.48, -122.3)])
+
+[node name="b08_greeble_0p25x0p125x0p25_e" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p125x0p25_e"
+instances = Array[Transform3D]([Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -8.921, 5.04, -77.63), Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -4.116, 2.48, -121.7)])
+
+[node name="b08_greeble_0p25x0p25x0p375" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p25x0p375"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.321, 5.29, -124.83), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.321, 5.29, -157.03), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.321, 5.29, -176.83), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.321, 5.29, -183.03), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.016, 2.73, -146.9), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.016, 2.73, -148.1)])
+
+[node name="b08_greeble_0p375x0p375x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p375x0p375x0p25"
+instances = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.281, 4.19, -132.98)])
+
+[node name="b08_trim_plate_0p125x0p875x0p125_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_0p125x0p875x0p125_a"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.421, 4.19, -124.83), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.421, 4.19, -157.03), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.421, 4.19, -176.83), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.421, 4.19, -183.03), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.116, 1.63, -146.9), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.116, 1.63, -148.1)])
+
+[node name="b08_trim_plate_0p125x0p875x0p125_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_0p125x0p875x0p125_b"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.421, 4.34, -149.13)])
+
+[node name="b08_trim_plate_0p5x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_0p5x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -6.421, 5.59, -150.48), Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -6.421, 5.59, -149.38)])
+
+[node name="b08_trim_plate_1p375x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_1p375x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.8, 5.29, -229.636)])
+
+[node name="b08_trim_plate_1p5x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_1p5x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.851, 5.49, -77.93), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.046, 2.93, -122)])
+
+[node name="b08_trim_strip_0p875x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_strip_0p875x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.921, 6.14, -77.93), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.116, 3.58, -122)])

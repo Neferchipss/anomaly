@@ -1,1 +1,1 @@
-{"table": "KNOWN_OVER", "scene": "res://levels/level4/level_4.tscn", "counters": {"csg_nodes": 470, "dir_splits": 4, "dir_distance": 320}}
+{"table": "KNOWN_OVER", "scene": "res://levels/level4/level_4.tscn", "counters": {"csg_nodes": 120, "tris": 400809, "dir_splits": 4, "dir_distance": 320}, "note": "#792: the baked pieces' real triangles (CSG meshes were not counted) put it 809 over"}
