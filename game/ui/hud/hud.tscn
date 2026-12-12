@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://ui/hud/enemy_counter.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://ui/hud/tool_get_card.tscn" id="toolcard"]
+[ext_resource type="PackedScene" path="res://ui/hud/ledger_toast.tscn" id="ledgertoast"]
 
 [ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhp"]
 [ext_resource type="PackedScene" path="res://vfx/parry/parry_feedback.tscn" id="parryfx"]
@@ -226,6 +227,9 @@ label_settings = SubResource("reserve")
 [node name="StoryCaptions" parent="." instance=ExtResource("12")]
 
 [node name="ToolGetCard" parent="." instance=ExtResource("toolcard")]
+unique_name_in_owner = true
+
+[node name="LedgerToast" parent="." instance=ExtResource("ledgertoast")]
 unique_name_in_owner = true
 
 [node name="PauseMenu" parent="." instance=ExtResource("13")]
