@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="15_claw_audio"]
 [ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="16_pouncer_audio"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+[ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
 [ext_resource type="PackedScene" path="res://levels/level1/l1_ledger.tscn" id="17_ledger"]
 [ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="97_wreck"]
 [ext_resource type="PackedScene" path="res://levels/level1/l1_camp_dressing.tscn" id="18_camp"]
@@ -31,23 +32,23 @@ script = ExtResource("1_level")
 [node name="Ridge" parent="." instance=ExtResource("3_ridge")]
 
 [node name="A1DryCistern" parent="." instance=ExtResource("4_a1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -171.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -246.5)
 
 [node name="Culvert" parent="." instance=ExtResource("5_culvert")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -197)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -272)
 
 [node name="A2WindmillBasin" parent="." instance=ExtResource("6_a2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -414.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -522.6)
 
 [node name="ExitConnector" parent="." instance=ExtResource("7_exit")]
-transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 18.935, -10, -431.535)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 18.935, -10, -539.535)
 
 [node name="Ledger" parent="." instance=ExtResource("17_ledger")]
 
 [node name="CampDressing" parent="." instance=ExtResource("18_camp")]
 
 [node name="LevelExit" type="Area3D" parent="."]
-transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 31.38, -8, -443.98)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 184.83, -8, -705.43)
 script = ExtResource("2_exit")
 required_arena_ids = Array[StringName]([&"l1_a1_dry_cistern", &"l1_a2_windmill_basin"])
 
@@ -62,6 +63,8 @@ play_ambience_layer = false
 [node name="JackalClawAudio" parent="." instance=ExtResource("15_claw_audio")]
 
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("16_pouncer_audio")]
+
+[node name="LedgerAudio" parent="." instance=ExtResource("97_ledger_audio")]
 
 [node name="LandingDust" parent="." instance=ExtResource("99_landing_dust")]
 
