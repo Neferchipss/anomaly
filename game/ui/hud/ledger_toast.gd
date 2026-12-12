@@ -3,10 +3,15 @@ extends CanvasLayer
 ## Top-left comic toasts for the Ledger (#834): `REMNANT 2/5 — <name>` with NEFER's caption under it,
 ## `SALVAGE 7/12`, `SECRET 1/2`, and `MARK! +1 POINT` when a level's first Mark completes (that
 ## toast flashes in place of the count it was about). 2.5 s each, at most 2 on screen, the rest queue.
-## Held back while an arena fight runs (`arena_started` .. `arena_cleared`); `player_respawned` drops
-## everything stale. Off with the same option as story captions. Hears `Events` only.
+## Held back while an arena fight runs (`arena_started` .. `arena_cleared`, also across a death: the
+## arena restarts its fight without a new `arena_started`) and while a story caption shows (same
+## corner; the stack never moves into the screen's middle). `player_respawned` drops the stale toasts
+## but keeps the fight hold; `boss_defeated` and `level_completed` end any hold (#1550). Off with the
+## same option as story captions.
 
 const RemnantCatalog := preload("res://pickups/remnant/remnant_catalog.gd")
+## `StoryCaptions.GROUP`: the captions node to hold for.
+const CAPTIONS_GROUP := &"story_captions"
 
 const SHOW_SECONDS := 2.5
 const MAX_VISIBLE := 2
@@ -22,6 +27,8 @@ const PAPER := Color(0.957, 0.925, 0.875, 1)
 var ledger: Node = null
 var catalog: Dictionary = RemnantCatalog.CATALOG
 var settings: Settings = null
+## The story captions to hold for (`is_showing() -> bool`); null = the first in `CAPTIONS_GROUP`.
+var captions: Node = null
 
 ## Entries: { title, caption, level, kind, mark, time_left, panel }.
 var _visible: Array[Dictionary] = []
@@ -44,6 +51,8 @@ func _ready() -> void:
 	Events.arena_started.connect(_on_arena_started)
 	Events.arena_cleared.connect(_on_arena_cleared)
 	Events.player_respawned.connect(_on_player_respawned)
+	Events.boss_defeated.connect(_end_holds)
+	Events.level_completed.connect(_on_level_completed)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 
@@ -60,7 +69,8 @@ func step(delta: float) -> void:
 			_visible.erase(entry)
 			(entry["panel"] as Node).queue_free()
 	_release()
-	if _visible.is_empty():
+	# Keep ticking while only a caption holds the queue, to show it the moment the caption ends.
+	if _visible.is_empty() and (_queue.is_empty() or not _fights.is_empty()):
 		set_process(false)
 
 
@@ -83,7 +93,14 @@ func queued_count() -> int:
 
 
 func is_held() -> bool:
-	return not _fights.is_empty()
+	return not _fights.is_empty() or _caption_up()
+
+
+func _caption_up() -> bool:
+	var node: Node = captions
+	if node == null and is_inside_tree():
+		node = get_tree().get_first_node_in_group(CAPTIONS_GROUP)
+	return node != null and node.has_method(&"is_showing") and bool(node.call(&"is_showing"))
 
 
 func _enabled() -> bool:
@@ -154,12 +171,22 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 
 
 func _on_player_respawned() -> void:
-	_fights.clear()
+	# The fight goes on (the arena restarts Wave 1 itself): keep its hold, drop what was waiting.
 	_queue.clear()
 	for entry: Dictionary in _visible:
 		(entry["panel"] as Node).queue_free()
 	_visible.clear()
 	set_process(false)
+
+
+func _on_level_completed(_level_id: StringName, _time_sec: float) -> void:
+	_end_holds()
+
+
+## The boss is down or the level is done: no fight can still be holding the toasts.
+func _end_holds() -> void:
+	_fights.clear()
+	_release()
 
 
 func _enqueue(entry: Dictionary) -> void:
@@ -179,6 +206,8 @@ func _release() -> void:
 		_stack.add_child(panel)
 		_fill(entry)
 		_visible.append(entry)
+		set_process(true)
+	if not _queue.is_empty() and _fights.is_empty() and _caption_up():
 		set_process(true)
 
 
