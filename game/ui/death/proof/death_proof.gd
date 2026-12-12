@@ -22,3 +22,13 @@ func _ready() -> void:
 
 func _trigger_death() -> void:
 	Events.player_died.emit()
+	_add_ps_hint()
+
+
+## Task 839 proof: under the keyboard hint, show what a PlayStation pad would read.
+func _add_ps_hint() -> void:
+	var hint: Label = get_node("DeathScreen").get_node("%HintLabel") as Label
+	var ps: Label = hint.duplicate() as Label
+	ps.unique_name_in_owner = false
+	ps.text = "PLAYSTATION PAD:  " + InputGlyphs.menu_hint(true, "PS5 Controller")
+	hint.get_parent().add_child(ps)

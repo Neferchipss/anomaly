@@ -179,6 +179,7 @@ func _build_rig() -> void:
 	var claw_meshes: Array[MeshInstance3D] = [parts["arm_l"], parts["arm_r"]]
 	tell.target_meshes = claw_meshes
 	_torso_pivot.add_child(tell)
+	make_glint_lazy(tell)
 
 
 ## The glb's amber `jackal_bottle` material: comic shader, ink hull, glows on a hit.
