@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level4/l4_exit_lamps_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-831-a1-exit-lit", "position": [0.0, 1.7, -6.0], "look_at": [0.0, 1.5, -18.0], "fov": 70, "settle_frames": 100},
+    {"name": "task-831-a2-exit-lit", "position": [194.0, 1.7, -17.0], "look_at": [194.0, 1.5, -28.0], "fov": 70, "settle_frames": 100},
+    {"name": "task-831-a2-exit-lit-east", "position": [212.0, 2.5, -14.0], "look_at": [194.0, 1.5, -27.6], "fov": 70, "settle_frames": 100}
+  ]
+}
