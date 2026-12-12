@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfbte3nepneom"
-path="res://.godot/imported/b08_orange_grunge.png-17d0d737c1866b97b5ee95788d803393.ctex"
+path.s3tc="res://.godot/imported/b08_orange_grunge.png-17d0d737c1866b97b5ee95788d803393.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/env/kit_base08/textures/b08_orange_grunge.png"
-dest_files=["res://.godot/imported/b08_orange_grunge.png-17d0d737c1866b97b5ee95788d803393.ctex"]
+dest_files=["res://.godot/imported/b08_orange_grunge.png-17d0d737c1866b97b5ee95788d803393.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
