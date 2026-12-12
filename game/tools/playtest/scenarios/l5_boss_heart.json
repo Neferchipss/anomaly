@@ -1,0 +1,23 @@
+{
+  "_note": "Level 5 today holds only the boss STAGE (l5_boss_heart.tscn): no BossHeart/BossController or title card is instanced in level_5.tscn, so the Arm Joint steps are optional and skip until the boss is wired in. The marks show what is really there.",
+  "start": "res://levels/level5/level_5.tscn",
+  "max_total_s": 90,
+  "steps": [
+    {"kind": "wait", "s": 2.0},
+    {"kind": "teleport", "pos": [-15, -14.4, -536]},
+    {"kind": "wait", "s": 1.0},
+    {"kind": "press", "action": "move", "dir": "forward", "hold_s": 3.5},
+    {"kind": "wait", "s": 1.5},
+    {"kind": "mark", "label": "boss_title_card"},
+    {"kind": "mark", "label": "boss_phase_pips_phase1_start"},
+    {"kind": "call_method", "node_path": "Level5/BossHall/BossHeart/Arm0/Rig/Joint/JointDamageable", "method": "apply_damage", "args": [99999.0, null], "optional": true},
+    {"kind": "call_method", "node_path": "Level5/BossHall/BossHeart/Arm1/Rig/Joint/JointDamageable", "method": "apply_damage", "args": [99999.0, null], "optional": true},
+    {"kind": "call_method", "node_path": "Level5/BossHall/BossHeart/Arm2/Rig/Joint/JointDamageable", "method": "apply_damage", "args": [99999.0, null], "optional": true},
+    {"kind": "call_method", "node_path": "Level5/BossHall/BossHeart/Arm3/Rig/Joint/JointDamageable", "method": "apply_damage", "args": [99999.0, null], "optional": true},
+    {"kind": "wait", "s": 1.0},
+    {"kind": "mark", "label": "boss_damage_window"},
+    {"kind": "call_method", "node_path": "Level5/BossHall", "method": "start_phase", "args": [2]},
+    {"kind": "wait", "s": 3.0},
+    {"kind": "mark", "label": "boss_phase2_change"}
+  ]
+}

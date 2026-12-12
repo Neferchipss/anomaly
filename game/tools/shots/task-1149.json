@@ -1,0 +1,15 @@
+{
+  "scene": "res://levels/level1/l1_lamps_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-1149-connector-dim", "position": [0.0, 1.9, 4.0], "look_at": [0.0, 1.4, -16.0], "fov": 68, "settle_frames": 10 },
+    { "name": "task-1149-ridge-start", "position": [300.0, 1.7, -1.5], "look_at": [301.5, 1.2, -30.0], "fov": 68, "settle_frames": 10 },
+    { "name": "task-1149-ridge-aerial", "position": [306.0, 24.0, 15.0], "look_at": [305.0, -1.0, -70.0], "fov": 70, "settle_frames": 10 },
+    { "name": "task-1149-ridge-mid", "position": [304.0, 2.2, -54.0], "look_at": [306.0, 1.2, -90.0], "fov": 68, "settle_frames": 10 },
+    { "name": "task-1149-connector-lit", "position": [0.0, 1.9, 4.0], "look_at": [0.0, 1.4, -16.0], "fov": 68, "settle_frames": 140 }
+  ]
+}
