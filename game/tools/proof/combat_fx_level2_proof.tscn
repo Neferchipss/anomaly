@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/proof/combat_fx_level2_proof.gd" id="1_proof"]
+
+[node name="CombatFxLevel2Proof" type="Node3D"]
+script = ExtResource("1_proof")
