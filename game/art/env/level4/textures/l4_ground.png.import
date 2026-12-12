@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbkbr5io2vf2n"
 path.s3tc="res://.godot/imported/l4_ground.png-851501c3d1e80ad1349fea2c9b89e949.s3tc.ctex"
-path.etc2="res://.godot/imported/l4_ground.png-851501c3d1e80ad1349fea2c9b89e949.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/env/level4/textures/l4_ground.png"
-dest_files=["res://.godot/imported/l4_ground.png-851501c3d1e80ad1349fea2c9b89e949.s3tc.ctex", "res://.godot/imported/l4_ground.png-851501c3d1e80ad1349fea2c9b89e949.etc2.ctex"]
+dest_files=["res://.godot/imported/l4_ground.png-851501c3d1e80ad1349fea2c9b89e949.s3tc.ctex"]
 
 [params]
 
