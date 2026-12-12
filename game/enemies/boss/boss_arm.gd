@@ -537,4 +537,4 @@ func _play_tone(freq: float, seconds: float, volume: float) -> void:
 
 ## Where the attack visibly starts; the shared token pool's on-screen check reads it.
 func get_attack_visibility_point() -> Vector3:
-	return fist_mesh.global_position if fist_mesh != null and fist_mesh.is_inside_tree() else global_position
+	return ($Rig/Fist as Node3D).global_position # the knuckle; the skinned `fist_mesh` sits at the socket

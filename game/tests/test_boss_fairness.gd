@@ -377,3 +377,68 @@ func test_every_token_is_released_after_phase_change_and_restart() -> void:
 	if pool.active_count(AttackTokenPool.AttackKind.MELEE) != 0 or pool.active_count(AttackTokenPool.AttackKind.RANGED) != 0:
 		fail("boss tokens survived a restart")
 	_token_cleanup(tree, rig)
+
+
+## A narrow camera 8 m to the side of `at`, looking straight at it.
+func _spot_camera(tree: SceneTree, at: Vector3, side: Vector3) -> Camera3D:
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	tree.root.add_child(cam)
+	cam.global_position = at + side.normalized() * 8.0
+	cam.look_at(at, Vector3.UP)
+	cam.make_current()
+	return cam
+
+
+func _drop_camera(tree: SceneTree, cam: Camera3D) -> void:
+	tree.root.remove_child(cam)
+	cam.free()
+
+
+func test_arm_on_screen_check_reads_the_knuckle_not_the_socket() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.physics_frame
+	var rig: Array = _token_rig(tree, 1)
+	var pool: AttackTokenPool = rig[0]
+	var heart: BossController = rig[1]
+	var arm: BossArm = heart.arms[0]
+	arm.advance(0.05) # out of the wall, idle pose
+	var socket: Vector3 = arm.rig.global_position
+	var knuckle: Vector3 = (arm.get_node("Rig/Fist") as Node3D).global_position
+	var side: Vector3 = (knuckle - socket).cross(Vector3.UP)
+
+	var cam: Camera3D = _spot_camera(tree, knuckle, side)
+	if not pool.is_attacker_on_screen(arm, cam):
+		fail("arm knuckle in view (socket out) read as off-screen")
+	_drop_camera(tree, cam)
+
+	cam = _spot_camera(tree, socket, side)
+	if pool.is_attacker_on_screen(arm, cam):
+		fail("only the arm's wall socket in view read as on-screen")
+	_drop_camera(tree, cam)
+	_token_cleanup(tree, rig)
+
+
+func test_core_on_screen_check_follows_the_hung_iris() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.physics_frame
+	var rig: Array = _token_rig(tree, 3)
+	var pool: AttackTokenPool = rig[0]
+	var heart: BossController = rig[1]
+	var core: BossCore = heart.core
+	core.set_hang_height(8.0)
+	for _i: int in 200:
+		core._physics_process(0.05)
+	var iris: Vector3 = core.get_iris_hitbox().global_position
+	var plinth: Vector3 = core.global_position + Vector3.UP
+
+	var cam: Camera3D = _spot_camera(tree, iris, Vector3.RIGHT)
+	if not pool.is_attacker_on_screen(core, cam):
+		fail("hung core in view (plinth out) read as off-screen")
+	_drop_camera(tree, cam)
+
+	cam = _spot_camera(tree, plinth, Vector3.RIGHT)
+	if pool.is_attacker_on_screen(core, cam):
+		fail("only the plinth in view read as on-screen")
+	_drop_camera(tree, cam)
+	_token_cleanup(tree, rig)

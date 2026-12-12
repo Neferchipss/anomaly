@@ -1078,4 +1078,4 @@ func _make_player(node_name: String, stream: AudioStream) -> AudioStreamPlayer3D
 
 ## Where the attack visibly starts; the shared token pool's on-screen check reads it.
 func get_attack_visibility_point() -> Vector3:
-	return global_position + Vector3(0.0, BREATH_EYE_HEIGHT_M, 0.0)
+	return _iris_global_position() # hangs with `_body`; the root stays on the plinth
