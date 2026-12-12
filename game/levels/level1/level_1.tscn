@@ -13,12 +13,13 @@
 [ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
 [ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
-[ext_resource type="PackedScene" path="res://audio/combat_audio.tscn" id="14_combat_audio"]
 [ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="15_claw_audio"]
 [ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="16_pouncer_audio"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
 [ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
 [ext_resource type="PackedScene" path="res://levels/level1/l1_ledger.tscn" id="17_ledger"]
+[ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="97_wreck"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_camp_dressing.tscn" id="18_camp"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(6, 4, 2)
@@ -44,6 +45,8 @@ transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 
 
 [node name="Ledger" parent="." instance=ExtResource("17_ledger")]
 
+[node name="CampDressing" parent="." instance=ExtResource("18_camp")]
+
 [node name="LevelExit" type="Area3D" parent="."]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 31.38, -8, -443.98)
 script = ExtResource("2_exit")
@@ -56,8 +59,6 @@ shape = SubResource("exit_shape")
 
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 play_ambience_layer = false
-
-[node name="CombatAudio" parent="." instance=ExtResource("14_combat_audio")]
 
 [node name="JackalClawAudio" parent="." instance=ExtResource("15_claw_audio")]
 
@@ -74,3 +75,8 @@ play_ambience_layer = false
 [node name="DeathScreen" parent="." instance=ExtResource("11_death")]
 
 [node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
+
+[node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 75, -700)
+scale_factor = 0.20
+view_distance_m = 700.0

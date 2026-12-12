@@ -1,0 +1,52 @@
+{
+  "scene": "res://art/env/level4/l4_detail_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {
+      "name": "task-1032-AFTER-a1-west",
+      "position": [
+        -4,
+        1.7,
+        6
+      ],
+      "look_at": [
+        -16,
+        1.8,
+        -4
+      ],
+      "fov": 80
+    },
+    {
+      "name": "task-1032-AFTER-a2-west",
+      "position": [
+        188,
+        1.7,
+        0
+      ],
+      "look_at": [
+        171,
+        2,
+        0
+      ],
+      "fov": 80
+    },
+    {
+      "name": "task-1032-AFTER-a2-floor",
+      "position": [
+        200,
+        1.7,
+        12
+      ],
+      "look_at": [
+        192,
+        0.3,
+        2
+      ],
+      "fov": 80
+    }
+  ]
+}
