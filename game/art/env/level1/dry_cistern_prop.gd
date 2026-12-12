@@ -28,7 +28,8 @@ const LOOK := {
 @export var detail: bool = true
 
 static var _cache: Dictionary = {}
-static var _kit_mats: Dictionary = {}  # outline (bool) -> shared ShaderMaterial
+static var _kit_mats: Dictionary = {}  # detail (bool) -> shared ShaderMaterial
+static var _hull_cache: Dictionary = {}  # source mesh id -> hull mesh without sand
 
 ## A glb surface whose material is named this samples the shared kit palette (#795).
 const KIT_MATERIAL_NAME := "kit_palette"
@@ -52,9 +53,43 @@ func _ready() -> void:
 	_restyle(inst)
 	_apply_shadows()
 	LevelStreaming.apply_visibility_range(self)
-	# dead_field_tile is a sand floor (one palette surface now): it never had an outline, so it gets no hull.
-	if outline and not glb_path.get_file().begins_with("dead_field_tile"):
+	if outline:
 		InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return key != "sand_drift")
+		_drop_sand_from_kit_hulls()
+
+
+## A palette piece is one surface, so InkHull cannot skip its sand by material name: swap the hull's mesh
+## for a copy without the sand-swatch triangles (cached per source mesh).
+func _drop_sand_from_kit_hulls() -> void:
+	for n: Node in find_children(InkHull.HULL_NAME, "MultiMeshInstance3D", true, false):
+		var src: Mesh = (n.get_parent() as MeshInstance3D).mesh
+		var mat: Material = src.surface_get_material(0)
+		if mat != null and mat.resource_name == KIT_MATERIAL_NAME:
+			(n as MultiMeshInstance3D).multimesh.mesh = _without_sand(src)
+
+
+static func _without_sand(src: Mesh) -> Mesh:
+	var id: int = src.get_instance_id()
+	if _hull_cache.has(id):
+		return _hull_cache[id]
+	var arrays: Array = src.surface_get_arrays(0)
+	if arrays[Mesh.ARRAY_TEX_UV2] == null:
+		return src
+	var uv2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var sand: int = KIT_SWATCHES.find("sand_drift")
+	var kept := PackedInt32Array()
+	for f: int in range(0, idx.size(), 3):
+		if int(uv2[idx[f]].x * 16.0) != sand:
+			kept.append_array(idx.slice(f, f + 3))
+	var out: Mesh = src
+	if kept.size() < idx.size():
+		arrays[Mesh.ARRAY_INDEX] = kept
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out = mesh
+	_hull_cache[id] = out
+	return out
 
 
 func _instantiate_glb(path: String) -> Node:
@@ -80,31 +115,44 @@ func _restyle(root: Node) -> void:
 				var src: Material = mi.mesh.surface_get_material(s)
 				var key: String = src.resource_name if src != null else ""
 				if key == KIT_MATERIAL_NAME:
-					mi.set_surface_override_material(s, kit_material(outline, detail))
+					mi.set_surface_override_material(s, kit_material(detail))
 				else:
 					mi.set_surface_override_material(s, _material_for(key))
 	for c: Node in root.get_children():
 		_restyle(c)
 
 
-## The comic material every palette-kit surface shares (#795): the kit palette as albedo, the same
-## bands/halftone/ink as `_material_for`. Built once per outline setting, so the whole Level 1 kit is
-## one material (two when some instances turn the ink hull off).
-static func kit_material(with_outline: bool = true, detail: bool = true) -> ShaderMaterial:
-	var cache_key := "%s|%s" % [with_outline, detail]
-	if _kit_mats.has(cache_key):
-		return _kit_mats[cache_key]
+## The comic material every palette-kit surface shares (#795): the kit palette as albedo, and per swatch
+## the same trim band (#964) and specular `_material_for` gives that material on a block-wall piece. Built
+## once per detail setting, so the whole Level 1 kit is one material.
+static func kit_material(with_detail: bool = true) -> ShaderMaterial:
+	if _kit_mats.has(with_detail):
+		return _kit_mats[with_detail]
 	var m := ShaderMaterial.new()
 	m.shader = KIT_SHADER
 	m.set_shader_parameter("albedo_color", Color(1, 1, 1, 1))
 	m.set_shader_parameter("albedo_texture", _load_palette())
 	m.set_shader_parameter("roughness_value", 0.92)
-	m.set_shader_parameter("specular_strength", 0.1)
-	if detail:
-		# World-space trim detail (#964): block courses on walls, sand on up-facing faces. The palette UVs
-		# stay swatch coordinates, so the glb's metric UV mode is off for the kit material.
-		L1Detail.apply_greybox(m, "blocks")
-	_kit_mats[cache_key] = m
+	m.set_shader_parameter("swatch_detail", true)
+	m.set_shader_parameter("detail_tex", L1Detail._tex("trim_masonry"))
+	m.set_shader_parameter("swatch_metal_tex", L1Detail._tex("trim_metal"))
+	m.set_shader_parameter("swatch_wood_tex", L1Detail._tex("trim_wood"))
+	m.set_shader_parameter("detail_floor_tex", L1Detail._tex("ground_sand"))
+	var sheets: Array[String] = ["trim_masonry", "trim_metal", "trim_wood", "ground_sand"]
+	var bands := PackedVector4Array()
+	var means := PackedVector4Array()
+	var opts := PackedVector4Array()
+	for key: String in KIT_SWATCHES:
+		# Every kit piece maps materials to bands the way a wall panel does.
+		var b: Array = L1Detail.BANDS[L1Detail.cistern_band("wall_panel_a", key)]
+		var mean: Vector3 = b[5]
+		bands.append(Vector4(b[1], b[2], b[3], sheets.find(b[0])))
+		means.append(Vector4(mean.x, mean.y, mean.z, b[6] if with_detail else 0.0))
+		opts.append(Vector4(float(b[4]), float(b[7]), LOOK[key][1], 0.0))
+	m.set_shader_parameter("swatch_band", bands)
+	m.set_shader_parameter("swatch_mean", means)
+	m.set_shader_parameter("swatch_opts", opts)
+	_kit_mats[with_detail] = m
 	return m
 
 

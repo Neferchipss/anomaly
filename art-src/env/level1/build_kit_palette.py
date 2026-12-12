@@ -1,7 +1,8 @@
 """#795: merge each Level 1 kit glb (shaft_panel, culvert_segment_a/b, dead_field_tile, wall_panel_a) into ONE surface that samples a shared palette texture.
 
 Pure Python (no numpy / Blender needed): reads the old per-material primitives, welds them into one
-primitive, adds TEXCOORD_0 pointing at the centre of the swatch for each old material, embeds the
+primitive, keeps TEXCOORD_0 (metres: the trim-sheet detail rides on it), adds TEXCOORD_1 pointing at
+the centre of the swatch for each old material, embeds the
 shared 256x16 palette (kit_palette.png) and writes the glb back.
 
 Run from the repo root:  python -I art-src/env/level1/build_kit_palette.py
@@ -86,7 +87,7 @@ def convert(name, png):
     if data[:4] != b"glTF":  # Git LFS pointer: smudge it to the real file
         data = subprocess.run(["git", "lfs", "smudge"], input=data, capture_output=True, check=True).stdout
     j, bin_ = read_glb(data)
-    pos, nrm, idx, uvs = [], [], [], []
+    pos, nrm, idx, metric, uvs = [], [], [], [], []
     for prim in j["meshes"][0]["primitives"]:
         mname = j["materials"][prim["material"]]["name"]
         sw = [p[0] for p in PALETTE].index(mname)
@@ -97,6 +98,7 @@ def convert(name, png):
         base = len(pos)
         pos += p
         nrm += n
+        metric += accessor(j, bin_, prim["attributes"]["TEXCOORD_0"])
         uvs += [(u, 0.5)] * len(p)
         idx += [base + i[0] for i in ii]
     mn = [min(v[k] for v in pos) for k in range(3)]
@@ -104,10 +106,11 @@ def convert(name, png):
     b = b"".join(struct.pack("<3f", *v) for v in pos)
     b_n = b"".join(struct.pack("<3f", *v) for v in nrm)
     b_u = b"".join(struct.pack("<2f", *v) for v in uvs)
+    b_m = b"".join(struct.pack("<2f", *v) for v in metric)
     b_i = b"".join(struct.pack("<I", i) for i in idx)
-    parts = [b, b_n, b_u, b_i, png]
+    parts = [b, b_n, b_m, b_i, png, b_u]
     views, off, blob = [], 0, b""
-    targets = [34962, 34962, 34962, 34963, None]
+    targets = [34962, 34962, 34962, 34963, None, 34962]
     for part, tg in zip(parts, targets):
         v = {"buffer": 0, "byteOffset": off, "byteLength": len(part)}
         if tg:
@@ -122,9 +125,9 @@ def convert(name, png):
         "scenes": j["scenes"],
         "nodes": j["nodes"],
         "meshes": [{"name": j["meshes"][0].get("name", name), "primitives": [{
-            "attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}, "indices": 3, "material": 0}]}],
+            "attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2, "TEXCOORD_1": 4}, "indices": 3, "material": 0}]}],
         "materials": [{"name": "kit_palette", "doubleSided": j["materials"][0].get("doubleSided", False),
-                       "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.92}}],
+                       "pbrMetallicRoughness": {"baseColorTexture": {"index": 0, "texCoord": 1}, "metallicFactor": 0.0, "roughnessFactor": 0.92}}],
         "textures": [{"sampler": 0, "source": 0}],
         "samplers": [{"magFilter": 9728, "minFilter": 9728, "wrapS": 33071, "wrapT": 33071}],
         "images": [{"name": "kit_palette", "mimeType": "image/png", "bufferView": 4}],
@@ -133,6 +136,7 @@ def convert(name, png):
             {"bufferView": 1, "componentType": 5126, "count": len(pos), "type": "VEC3"},
             {"bufferView": 2, "componentType": 5126, "count": len(pos), "type": "VEC2"},
             {"bufferView": 3, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
+            {"bufferView": 5, "componentType": 5126, "count": len(pos), "type": "VEC2"},
         ],
         "bufferViews": views,
         "buffers": [{"byteLength": len(blob)}],
