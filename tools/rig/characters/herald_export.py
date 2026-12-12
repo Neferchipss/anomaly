@@ -22,6 +22,10 @@ for act in (bpy.data.actions.get('idle'), bpy.data.actions.get('walk')):
             if pb.name.startswith(('thigh', 'shin', 'foot_L', 'foot_R', 'upperarm', 'forearm')):
                 worst = max(worst, abs(pb.length / pb.bone.length - 1.0))
 print("VERIFY max bone length change over idle+walk:", round(worst * 100, 3), "%")
+for img in bpy.data.images:     # enemy textures ship at 1024 px at most (test_perf_budget); keep their .import on compress/mode=2
+    if max(img.size) > 1024:
+        k = 1024.0 / max(img.size)
+        img.scale(round(img.size[0] * k), round(img.size[1] * k))
 for o in bpy.data.objects: o.select_set(o in [arm] + meshes)
 bpy.context.view_layer.objects.active = arm
 path = cfg.repo_path(cfg.sub('export.runtime')); os.makedirs(os.path.dirname(path), exist_ok=True)
