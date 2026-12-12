@@ -35,6 +35,9 @@ const MAX_TAKES := 8
 const MAX_PITCH_JITTER: float = 0.03
 const RELOAD_VOLUME_DB: float = -3.0
 const DRY_VOLUME_DB: float = -8.0
+## The Rage boom (#740) layered under a Rage shot's normal gunshot: +6 dB.
+const RAGE_BOOM_VOLUME_DB: float = 6.0
+const RAGE_BOOM_PITCH: float = 0.6
 const MAG_IN_VOLUME_DB: float = -6.0
 
 const MAX_AUTO_TRIM_DB: float = 4.5
@@ -46,11 +49,15 @@ const MAX_AUTO_TRIM_DB: float = 4.5
 @export var volley_stream: AudioStream = null
 @export var mode_switch_stream: AudioStream = null
 
+var _missing_cues: Array[StringName] = [] # cues with no take on disk (a shipped build has none)
 var _streams: Dictionary = {} # StringName -> AudioStream (the take played last, or take 1 before any play)
 var _takes: Dictionary = {} # StringName -> Array[AudioStream]; reload keys are "reload_<mode>"
 var _last_take: Dictionary = {} # StringName -> int index of the take played last
 var _reload_player: AudioStreamPlayer = null
 var _dry_player: AudioStreamPlayer = null
+var _boom_player: AudioStreamPlayer = null
+var _last_shot_stream: AudioStream = null # the gunshot played last; the Rage boom replays it low
+var _boom_play_count: int = 0
 var _reload_play_count: int = 0
 var _dry_play_count: int = 0
 ## The last #739 cue heard: `dry_click`, `mag_out` or `mag_in`.
@@ -86,8 +93,10 @@ func _ready() -> void:
 	_sfx_bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_load_streams()
 	_build_voice_pool()
+	_mag_in_stream = _synth_mag_in() # once at load, never mid-fight
 	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
+	Events.rage_shot_fired.connect(_on_rage_shot_fired)
 	Events.reload_finished.connect(_on_reload_finished)
 	# Placed under the gun (`multi_f.tscn`) it also hears reloads and dry clicks; reload and
 	# dry fire have no `Events` signal, so they come straight from the parent.
@@ -102,6 +111,8 @@ func _exit_tree() -> void:
 		Events.weapon_fired.disconnect(_on_weapon_fired)
 	if Events.weapon_mode_changed.is_connected(_on_weapon_mode_changed):
 		Events.weapon_mode_changed.disconnect(_on_weapon_mode_changed)
+	if Events.rage_shot_fired.is_connected(_on_rage_shot_fired):
+		Events.rage_shot_fired.disconnect(_on_rage_shot_fired)
 	if Events.reload_finished.is_connected(_on_reload_finished):
 		Events.reload_finished.disconnect(_on_reload_finished)
 	var gun: Node = get_parent()
@@ -127,6 +138,11 @@ func get_takes(key: StringName) -> Array:
 	return _takes.get(key, [])
 
 
+## Cues that found no take file. Empty in every build we ship; the test `test_baked_pouncer_audio.gd` keeps it so.
+func get_missing_cues() -> Array[StringName]:
+	return _missing_cues
+
+
 func get_reload_play_count() -> int:
 	return _reload_play_count
 
@@ -141,6 +157,10 @@ func get_dry_play_count() -> int:
 
 func get_reload_player() -> AudioStreamPlayer:
 	return _reload_player
+
+
+func get_boom_player() -> AudioStreamPlayer:
+	return _boom_player
 
 
 func get_dry_player() -> AudioStreamPlayer:
@@ -254,6 +274,10 @@ func _reload_key(mode: StringName) -> StringName:
 
 
 func _register_takes(key: StringName, takes: Array) -> void:
+	if takes.is_empty():
+		# never synthesized as a stand-in (#786): a missing file is a content bug to fix, not to paper over
+		_missing_cues.append(key)
+		push_warning("WeaponAudio: no take file for cue '%s' in %s" % [key, TAKE_DIR])
 	_takes[key] = takes
 	_last_take[key] = -1
 	if not takes.is_empty():
@@ -326,6 +350,11 @@ func _build_voice_pool() -> void:
 	_dry_player.bus = _sfx_bus
 	add_child(_dry_player)
 
+	_boom_player = AudioStreamPlayer.new()
+	_boom_player.name = "RageBoomPlayer"
+	_boom_player.bus = _sfx_bus
+	add_child(_boom_player)
+
 
 # ---------------------------------------------------------------------------
 # Event handlers (contract `event-bus` #5)
@@ -355,6 +384,7 @@ func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -
 	player.pitch_scale = pitch
 	player.volume_db = vol_db
 	player.play(0.0)
+	_last_shot_stream = stream
 
 	var duration_s: float = stream.get_length() / maxf(pitch, 0.25)
 	_voice_start_s[slot] = now_s
@@ -411,12 +441,31 @@ func _on_reload_started(mode: StringName) -> void:
 	_last_cue = &"mag_out"
 
 
+## A Rage shot left the gun (`Events.rage_shot_fired`): the normal gunshot already plays from
+## `weapon_fired`; this adds the +6 dB boom on its own voice so it never steals a shot slot.
+func _on_rage_shot_fired(_mode: int) -> void:
+	if _boom_player == null:
+		return
+	if _last_shot_stream == null:
+		return
+	_boom_player.bus = _sfx_bus
+	_boom_player.stream = _last_shot_stream
+	_boom_player.pitch_scale = RAGE_BOOM_PITCH
+	_boom_player.volume_db = RAGE_BOOM_VOLUME_DB
+	_boom_player.play(0.0)
+	_last_played_stream = _last_shot_stream
+	_last_played_pitch = RAGE_BOOM_PITCH
+	_last_played_volume_db = RAGE_BOOM_VOLUME_DB
+	_last_played_bus = _sfx_bus
+	_last_played_player = _boom_player
+	_boom_play_count += 1
+	_last_cue = &"rage_boom"
+
+
 ## The magazine is in (`Events.reload_finished`): a short synthesised clack.
 func _on_reload_finished(_mode: StringName) -> void:
 	if _reload_player == null:
 		return
-	if _mag_in_stream == null:
-		_mag_in_stream = _synth_mag_in()
 	_play_one_shot(_reload_player, _mag_in_stream, MAG_IN_VOLUME_DB, KEY_DRY)
 	_last_cue = &"mag_in"
 
