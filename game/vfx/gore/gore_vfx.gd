@@ -2,9 +2,10 @@ class_name GoreVfx
 extends Node3D
 ## Comic-book gore manager: pooled ink-splat hit bursts (amber-tinted on weakpoints),
 ## pooled projected `Decal` blood stains on nearby surfaces on kill, and pooled chunky
-## `#141012` ink-outlined 3D gibs on big kills (weakpoint or damage >= `gore_gib_damage_threshold`).
+## `#141012` ink-outlined 3D gibs on big kills: weakpoint, damage >= `gore_gib_damage_threshold`,
+## Rage shot, volley within its full-damage range, or satchel blast.
 ##
-## Driven strictly by `Events` (`hit_landed`, `enemy_killed`, `explosion`); never touches
+## Driven strictly by `Events` (`weapon_fired`, `hit_landed`, `enemy_killed`, `explosion`); never touches
 ## enemies or weapons. Respects `Tune.data.gore_enabled` for every effect.
 
 const SHADER_INK_SPLAT := preload("res://shaders/vfx/spatial_vfx_ink_splat.gdshader")
@@ -103,6 +104,12 @@ var _recent_hits: Dictionary = {} # int -> Dictionary
 var _last_explosion_frame: int = -1
 var _last_explosion_origin: Vector3 = Vector3.ZERO
 var _last_explosion_radius: float = 0.0
+## The shot being resolved (`hit_landed` follows `weapon_fired` in the same physics frame).
+var _shot_mode: StringName = &""
+var _shot_origin: Vector3 = Vector3.ZERO
+var _shot_frame: int = -1
+## Kills that didn't gib yet, for a blast announced later in the same frame (the satchel damages first).
+var _ungibbed_kills: Array[Dictionary] = []
 var _clock_s: float = 0.0
 
 # --- Inspection fields for headless tests ---
@@ -116,6 +123,7 @@ func _ready() -> void:
 	_rng.seed = 0x604E175
 	_ensure_decal_textures()
 	_build_pools()
+	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.explosion.connect(_on_explosion)
@@ -124,6 +132,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if Events.weapon_fired.is_connected(_on_weapon_fired):
+		Events.weapon_fired.disconnect(_on_weapon_fired)
 	if Events.hit_landed.is_connected(_on_hit_landed):
 		Events.hit_landed.disconnect(_on_hit_landed)
 	if Events.enemy_killed.is_connected(_on_enemy_killed):
@@ -201,6 +211,7 @@ func clear_all() -> void:
 	_gib_active_count = 0
 
 	_recent_hits.clear()
+	_ungibbed_kills.clear()
 	_last_splat_color = Color.TRANSPARENT
 	_last_gib_burst_count = 0
 	set_process(false)
@@ -389,6 +400,22 @@ func _on_explosion(origin: Vector3, radius: float, _force: float, _source: Node)
 	_last_explosion_origin = origin
 	_last_explosion_radius = radius
 
+	for kill: Dictionary in _ungibbed_kills:
+		var at: Vector3 = kill["origin"]
+		if int(kill["frame"]) != _last_explosion_frame or at.distance_to(origin) > radius + 1.5:
+			continue
+		var away: Vector3 = (at - origin).normalized() if at.distance_squared_to(origin) > 0.001 else Vector3.UP
+		_spawn_gib_burst(at, away, false)
+		set_process(true)
+		set_physics_process(true)
+	_ungibbed_kills.clear()
+
+
+func _on_weapon_fired(mode: StringName, origin: Vector3, _direction: Vector3) -> void:
+	_shot_mode = mode
+	_shot_origin = origin
+	_shot_frame = Engine.get_physics_frames()
+
 
 func _on_hit_landed(
 	target: Node,
@@ -407,7 +434,9 @@ func _on_hit_landed(
 	if hit_normal.length_squared() < 0.001:
 		hit_normal = Vector3.UP
 
-	_record_target_hit(target, point, hit_normal, damage, is_weakpoint, is_rage_shot)
+	var close_volley: bool = _shot_mode == &"volley" and _shot_frame == Engine.get_physics_frames() \
+			and _shot_origin.distance_to(point) <= Tune.data.volley_falloff_start_m
+	_record_target_hit(target, point, hit_normal, damage, is_weakpoint, is_rage_shot, close_volley)
 	_spawn_hit_splat_burst(point, hit_normal, damage, is_weakpoint, is_rage_shot)
 	set_process(true)
 
@@ -422,6 +451,7 @@ func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 	var hit_normal: Vector3 = Vector3.UP
 	var kill_damage: float = 0.0
 	var is_rage_shot: bool = false
+	var close_volley: bool = false
 	var has_hit_normal: bool = false
 
 	if not hit_info.is_empty():
@@ -429,6 +459,7 @@ func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 		hit_normal = hit_info["normal"]
 		kill_damage = float(hit_info["damage"])
 		is_rage_shot = bool(hit_info["is_rage_shot"])
+		close_volley = bool(hit_info["close_volley"])
 		has_origin = true
 		has_hit_normal = true
 
@@ -464,12 +495,15 @@ func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 		_spawn_droplet(origin, dir * spd, _rng.randf_range(0.12, 0.21), _droplet_lifetime() * _rng.randf_range(0.9, 1.25), burst_accent)
 
 	# 3. Big kill -> 4-8 chunky ink-outlined 3D gib pieces with simple physics!
-	var is_big_kill: bool = by_weakpoint or kill_damage >= gib_threshold
+	var is_big_kill: bool = by_weakpoint or kill_damage >= gib_threshold or is_rage_shot or close_volley
 	if is_big_kill:
 		var blast_dir: Vector3 = -hit_normal if has_hit_normal else Vector3.UP
 		_spawn_gib_burst(origin, blast_dir, by_weakpoint)
 	else:
 		_last_gib_burst_count = 0
+		if not _ungibbed_kills.is_empty() and int(_ungibbed_kills[0]["frame"]) != phys_frame:
+			_ungibbed_kills.clear()
+		_ungibbed_kills.append({"origin": origin, "frame": phys_frame})
 
 	set_process(true)
 	if _gib_active_count > 0:
@@ -487,6 +521,7 @@ func _record_target_hit(
 	damage: float,
 	is_weakpoint: bool,
 	is_rage_shot: bool,
+	close_volley: bool,
 ) -> void:
 	if target == null or not is_instance_valid(target):
 		return
@@ -495,6 +530,7 @@ func _record_target_hit(
 	var total_dmg: float = damage
 	var merged_weak: bool = is_weakpoint
 	var merged_rage: bool = is_rage_shot
+	var merged_volley: bool = close_volley
 	if _recent_hits.has(id):
 		var prev: Dictionary = _recent_hits[id]
 		if int(prev["frame"]) == phys_frame:
@@ -502,6 +538,7 @@ func _record_target_hit(
 			total_dmg += float(prev["damage"])
 			merged_weak = merged_weak or bool(prev["is_weakpoint"])
 			merged_rage = merged_rage or bool(prev["is_rage_shot"])
+			merged_volley = merged_volley or bool(prev["close_volley"])
 
 	if _recent_hits.size() >= HIT_CACHE_MAX and not _recent_hits.has(id):
 		_prune_hit_cache()
@@ -512,6 +549,7 @@ func _record_target_hit(
 		"damage": total_dmg,
 		"is_weakpoint": merged_weak,
 		"is_rage_shot": merged_rage,
+		"close_volley": merged_volley,
 		"frame": phys_frame,
 		"time": _clock_s,
 	}

@@ -82,6 +82,7 @@ What makes it look and sound like this game: the **FMF2-style comic rendering** 
 - `event-bus` (hits, weakpoint hits, Rage, deaths: effects react to signals), `tuning` (effect strengths).
 
 ## Gotchas
+- **Blast event order (#1579):** the satchel damages first and emits `Events.explosion` afterwards (the Rage burst and Pouncer self-blast emit first), so an effect that asks "was this kill a blast?" must also look back at same-physics-frame kills when the explosion arrives. `hit_landed` carries no weapon mode: take it from the same-frame `Events.weapon_fired`.
 - **Packed arrays inside a `Dictionary` (Godot 4.6):** `(d[key] as PackedFloat32Array).append(x)` appends to a copy and fails silently (#369: an empty plot). Use a plain `Array`, or write the packed array back.
 - **3D enemy sounds from the audio side (#366):** `AudioStreamPlayer3D.max_db` (default +3) caps `volume_db` *plus* distance gain, so a close enemy plays louder than the cue's level unless you set `max_db` per play. A Jackal swipe parried on its strike frame emits `parried` and then `swipe_struck(…, true)`: check for `State.STAGGERED` before playing a hit. `.swarm/` keeps scratch files from the worktree's earlier tasks: give new helper scripts a task-numbered name.
 - **Godot 4.6 Forward+ `CompositorEffect` implementation gotchas (verified 2026-12-07 on Godot 4.6.2):**
