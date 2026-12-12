@@ -214,6 +214,7 @@ func reset_arena() -> void:
 	_current_wave_alive = 0
 	_restore_entry_doors()
 	_restore_entry_pickups()
+	Breakable.restore_arena(get_tree(), resolved_arena_id())
 	_resetting = false
 
 	arena_reset.emit()
