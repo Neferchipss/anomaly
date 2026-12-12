@@ -2,13 +2,15 @@ extends RefCounted
 ## #1489: welds a prop part's surfaces into one, so it costs one draw and one ink-hull pass instead of one per
 ## material. The flat colours move into a small palette texture (one texel per source surface) read by the same
 ## comic surface shader, so the per-surface materials in the prop's .tscn stay the place to edit colours.
-## Bolt heads (16-triangle pieces no wider than `BOLT_MAX_M`) become 4-triangle pyramids, so Level 1's 20 props
-## stay inside the assembled level's triangle budget.
-## Unshaded source materials (the lamps) go through the shader's emissive mask.
+## Bolt heads (16-triangle pieces) are rebuilt lighter, so Level 1's 20 props stay inside the assembled level's
+## triangle budget: a 6-triangle closed pyramid, or for the tiny ones (`DOT_MAX_M`) 2 triangles that only the ink
+## hull draws, as a dot of ink.
+## StandardMaterial3D sources (the lamps, the chute's dark cavity) stay flat colour through the emissive mask.
 
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
 
 const BOLT_MAX_M := 0.105
+const DOT_MAX_M := 0.065
 const BOLT_TRIS := 16
 
 static var _cache: Dictionary = {}  # source Mesh -> welded ArrayMesh
@@ -57,9 +59,8 @@ static func _build(target: MeshInstance3D, specular: float, extras: Array[MeshIn
 				color = (mat as ShaderMaterial).get_shader_parameter(&"albedo_color")
 			elif mat is BaseMaterial3D:
 				color = (mat as BaseMaterial3D).albedo_color
-				if (mat as BaseMaterial3D).shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
-					glow_color = color
-					glow.set_pixel(texel, 0, Color.WHITE)
+				glow_color = color
+				glow.set_pixel(texel, 0, Color.WHITE)
 			if outline == null and mat != null:
 				outline = mat.next_pass
 			albedo.set_pixel(texel, 0, color)
@@ -139,7 +140,7 @@ static func _with_pyramid_bolts(arrays: Array, center: Vector3) -> Array:
 			for e: int in 3:
 				box = box.expand(points[index[t + e]])
 		if triangles.size() == BOLT_TRIS and box.size[box.get_longest_axis_index()] <= BOLT_MAX_M:
-			_add_pyramid(box, center, out_points, out_normals, out_index)
+			_add_bolt(box, center, out_points, out_normals, out_index)
 			continue
 		for t: int in triangles:
 			for e: int in 3:
@@ -158,37 +159,41 @@ static func _with_pyramid_bolts(arrays: Array, center: Vector3) -> Array:
 	return [used_points, used_normals, out_index]
 
 
-## Appends a four-sided pyramid filling `box`: its base on the side facing `center`, its tip on the other.
-static func _add_pyramid(box: AABB, center: Vector3, points: PackedVector3Array, normals: PackedVector3Array,
+## Appends a bolt head filling `box`, pointing away from `center` along the box's thinnest axis. The normals lean
+## outwards from the middle so the grown ink hull makes an even ring round it.
+static func _add_bolt(box: AABB, center: Vector3, points: PackedVector3Array, normals: PackedVector3Array,
 		index: PackedInt32Array) -> void:
 	var axis: int = box.get_shortest_axis_index()
 	var u: int = (axis + 1) % 3
 	var v: int = (axis + 2) % 3
 	var outward: float = 1.0 if box.get_center()[axis] >= center[axis] else -1.0
+	var dot: bool = box.size[box.get_longest_axis_index()] <= DOT_MAX_M
+	var out := Vector3.ZERO
+	out[axis] = outward
+	var first: int = points.size()
+	# Corners in counter-clockwise order seen from outside (u x v = +axis).
+	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var side := Vector3.ZERO
+		side[u] = c.x
+		side[v] = c.y * outward
+		var corner: Vector3 = box.get_center()
+		corner[u] += side[u] * box.size[u] * 0.5
+		corner[v] += side[v] * box.size[v] * 0.5
+		corner[axis] += outward * box.size[axis] * (0.5 if dot else -0.5)
+		points.append(corner)
+		normals.append((side.normalized() + out * 0.5).normalized())
+	if dot:
+		# Faces the mounting surface: the comic pass culls it, the ink hull (front faces culled) draws it.
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			index.append(first + i)
+		return
 	var apex: Vector3 = box.get_center()
 	apex[axis] += outward * box.size[axis] * 0.5
-	var corners: Array[Vector3] = []
-	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		var corner: Vector3 = box.get_center()
-		corner[axis] -= outward * box.size[axis] * 0.5
-		corner[u] += c.x * box.size[u] * 0.5
-		corner[v] += c.y * box.size[v] * 0.5
-		corners.append(corner)
-	for i: int in 4:
-		var a: Vector3 = corners[i]
-		var b: Vector3 = corners[(i + 1) % 4]
-		var normal: Vector3 = (b - a).cross(apex - a).normalized()
-		if normal.dot((a + b + apex) / 3.0 - box.get_center()) < 0.0:
-			normal = -normal
-		# Godot's front faces wind clockwise: the right-hand cross of the edges points away from the normal.
-		if (b - a).cross(apex - a).dot(normal) > 0.0:
-			var swap: Vector3 = a
-			a = b
-			b = swap
-		for p: Vector3 in [a, b, apex]:
-			index.append(points.size())
-			points.append(p)
-			normals.append(normal)
+	points.append(apex)
+	normals.append(out)
+	# Godot's front faces wind clockwise.
+	for i: int in [1, 0, 4, 2, 1, 4, 3, 2, 4, 0, 3, 4, 0, 1, 2, 0, 2, 3]:
+		index.append(first + i)
 
 
 static func _root(parent: Dictionary, key: Vector3i) -> Vector3i:
