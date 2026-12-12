@@ -40,9 +40,9 @@ func _all(node: Node, out: Array, type_script: Script) -> void:
 
 ## A1 Crusher Pit and A2 Hanging Derrick footprints in Level 2 space.
 func _in_arena(pos: Vector3) -> bool:
-	if absf(pos.x) <= 17.0 and pos.z >= -234.0 and pos.z <= -204.0:
+	if absf(pos.x) <= 17.0 and pos.z >= -271.0 and pos.z <= -241.0:
 		return true
-	return pos.x >= 17.0 and pos.x <= 55.0 and pos.z >= -464.0 and pos.z <= -421.0 and pos.y > 5.0
+	return pos.x >= 17.0 and pos.x <= 55.0 and pos.z >= -501.0 and pos.z <= -458.0 and pos.y > 5.0
 
 
 func test_the_ledger_counts() -> void:
