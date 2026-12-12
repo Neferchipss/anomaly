@@ -89,7 +89,9 @@ func test_scene_loads_layout_doors_and_rim_pickups() -> void:
 		for child: Node in pickups_node.get_children():
 			var kind: Variant = child.get("pickup_kind")
 			if kind == &"health":
-				health_count += 1
+				# The one large health (task #1208) is counted by test_arena_pickups.gd.
+				if child.scene_file_path != "res://pickups/health_large.tscn":
+					health_count += 1
 			elif kind == &"ammo_rifle" or kind == &"ammo_volley":
 				ammo_count += 1
 		if health_count < 2 or health_count > 3:
@@ -105,6 +107,7 @@ func test_scene_loads_layout_doors_and_rim_pickups() -> void:
 	if not grapples.is_empty():
 		fail("L1 A1 should not require grapple points on main path, found %d" % grapples.size())
 
+	await _check_cover_and_hooks(tree, scene)
 	_cleanup_node(tree, scene)
 
 
@@ -395,3 +398,68 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 
 func _on_wave_started(arena_id: StringName, wave: int) -> void:
 	_wave_events.append([arena_id, wave])
+
+## Task #1174: cover heights (1.1 m or 2.2 m, measured from the surface each piece stands on) and
+## the grapple-hook rules from DESIGN.md (Arena rules): 18-24 m from the nearest neighbour, one visible from the entry.
+func _check_cover_and_hooks(tree: SceneTree, scene: Node3D) -> void:
+	var heights: Array[String] = []
+	var covers: Array[Dictionary] = []
+	var cover_root: Node = scene.get_node_or_null("Geometry/Cover")
+	if cover_root != null:
+		for c: Node in cover_root.get_children():
+			var box := c as CSGBox3D
+			if box != null:
+				covers.append({"n": String(c.name), "h": box.size.y, "top": box.global_position.y + box.size.y * 0.5})
+	var piers_node: Node = scene.get_node_or_null("Geometry/SpillwayPiers")
+	if piers_node != null:
+		# A pier is a body plus a thin cap; its cover height is the cap top above the body's base.
+		for p: Node in piers_node.get_children():
+			var pb := p as CSGBox3D
+			var cap := piers_node.get_node_or_null("%s_Cap" % p.name) as CSGBox3D
+			if pb != null and cap != null:
+				var base: float = pb.global_position.y - pb.size.y * 0.5
+				covers.append({"n": String(p.name), "h": cap.global_position.y + cap.size.y * 0.5 - base})
+	var crates: Node = scene.get_node_or_null("Geometry/CoverCrates")
+	if crates != null:
+		for c2: Node in crates.get_children():
+			for s: Node in c2.get_children():
+				var cs := s as CollisionShape3D
+				if cs != null and cs.shape is BoxShape3D:
+					var sz: Vector3 = (cs.shape as BoxShape3D).size
+					covers.append({"n": String(c2.name), "h": sz.y, "top": cs.global_position.y + sz.y * 0.5})
+	if covers.is_empty():
+		fail("no cover pieces found to measure")
+	for cv: Dictionary in covers:
+		var h: float = cv["h"]
+		heights.append("%s=%.2f" % [cv["n"], h])
+		if absf(h - 1.1) > 0.01 and absf(h - 2.2) > 0.01:
+			fail("cover %s is %.2f m tall, expected 1.1 or 2.2" % [cv["n"], h])
+	print("[%s] cover heights (m): %s" % [ARENA_ID, ", ".join(heights)])
+
+	var gps: Array[Node3D] = []
+	for n: Node in tree.get_nodes_in_group(&"grapple_point"):
+		if scene.is_ancestor_of(n):
+			gps.append(n as Node3D)
+	if gps.is_empty():
+		print("[%s] no grapple hooks in this arena: hook spacing and entry-visibility checks skipped" % ARENA_ID)
+		return
+	var dists: Array[String] = []
+	for gp: Node3D in gps:
+		var nearest: float = INF
+		for other: Node3D in gps:
+			if other != gp:
+				nearest = minf(nearest, gp.global_position.distance_to(other.global_position))
+		dists.append("%s=%.1f" % [gp.name, nearest])
+		if gps.size() > 1 and (nearest < 18.0 or nearest > 24.0):
+			fail("hook %s nearest neighbour %.1f m, expected 18-24" % [gp.name, nearest])
+	print("[%s] hook nearest-neighbour distances (m): %s" % [ARENA_ID, ", ".join(dists)])
+	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
+	var eye: Vector3 = scene.get_node("PlayerSpawn").global_position + Vector3(0, 1.7, 0)
+	var any_visible := false
+	for gp2: Node3D in gps:
+		var q := PhysicsRayQueryParameters3D.create(eye, gp2.global_position + Vector3.UP * 0.3)
+		if space.intersect_ray(q).is_empty():
+			any_visible = true
+	if not any_visible:
+		fail("no grapple hook visible from the entry")
+

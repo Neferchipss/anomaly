@@ -6,12 +6,23 @@ extends Node3D
 ## (lit at once when `arena_ids` is empty) until `Events.arena_cleared` fires for one of `arena_ids`, then ease up to
 ## their lit energy. Each OmniLight3D also gets a small emissive lamp housing so
 ## the lamp reads even when its light is dim. No text, no arrows.
+##
+## Real lights are capped per piece (#1149; the comic shader pays for every light
+## on every pixel). A `Marker3D` child is a glow-only lamp: it gets the same
+## housing, brightened and lerped dim -> lit like the real ones, but no light.
 
 const DIM_ENERGY := 0.4
 const LIT_ENERGY := 1.2
 const EXIT_DIM_ENERGY := 0.5
 const EXIT_LIT_ENERGY := 1.4
 const FADE_S := 1.6
+## Housing emission (dim, lit) on a lamp that has a real light, and on a glow-only
+## lamp, which has to carry the trail by itself.
+const HOUSING_REAL := Vector2(0.5, 2.4)
+const HOUSING_GLOW := Vector2(1.2, 5.0)
+## Distance fade on every real light (the #798 rule): begin, length.
+const FADE_BEGIN_M := 25.0
+const FADE_LENGTH_M := 10.0
 ## Warm-white wayfinding light (#fff4e0), the colour DESIGN gives exits. It is far
 ## from every reserved gameplay colour, so it never reads as a weakpoint.
 const LAMP_COLOR := Color("#fff4e0")
@@ -26,8 +37,8 @@ var _tween: Tween
 
 func _ready() -> void:
 	for child: Node in get_children():
-		if child is OmniLight3D:
-			_add_housing(child as OmniLight3D)
+		if child is OmniLight3D or child is Marker3D:
+			_add_housing(child as Node3D)
 	_apply(0.0)
 	if arena_ids.is_empty():
 		light_up(true)
@@ -54,6 +65,15 @@ func lamps() -> Array[OmniLight3D]:
 	return out
 
 
+## Every lamp position along the trail, real light or glow-only, in scene order.
+func lamp_points() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for child: Node in get_children():
+		if child is OmniLight3D or child is Marker3D:
+			out.append(child as Node3D)
+	return out
+
+
 func _fade_to(target: float, duration: float) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
@@ -71,18 +91,32 @@ func _apply(t: float) -> void:
 			o.light_color = LAMP_COLOR
 			o.light_energy = lerpf(DIM_ENERGY, LIT_ENERGY, t)
 			o.shadow_enabled = false
-			var housing: MeshInstance3D = o.get_node_or_null("Housing") as MeshInstance3D
-			if housing != null:
-				var mat: StandardMaterial3D = housing.material_override as StandardMaterial3D
-				mat.emission_energy_multiplier = lerpf(0.5, 2.4, t)
+			_fade_distance(o)
+			_set_housing(o, HOUSING_REAL, t)
+		elif child is Marker3D:
+			_set_housing(child as Node3D, HOUSING_GLOW, t)
 		elif child is SpotLight3D:
 			var s: SpotLight3D = child as SpotLight3D
 			s.light_color = LAMP_COLOR
 			s.light_energy = lerpf(EXIT_DIM_ENERGY, EXIT_LIT_ENERGY, t)
 			s.shadow_enabled = false
+			_fade_distance(s)
 
 
-func _add_housing(lamp: OmniLight3D) -> void:
+func _fade_distance(l: Light3D) -> void:
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = FADE_BEGIN_M
+	l.distance_fade_length = FADE_LENGTH_M
+
+
+func _set_housing(lamp: Node3D, range_: Vector2, t: float) -> void:
+	var housing: MeshInstance3D = lamp.get_node_or_null("Housing") as MeshInstance3D
+	if housing != null:
+		var mat: StandardMaterial3D = housing.material_override as StandardMaterial3D
+		mat.emission_energy_multiplier = lerpf(range_.x, range_.y, t)
+
+
+func _add_housing(lamp: Node3D) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = LAMP_COLOR
 	mat.emission_enabled = true
