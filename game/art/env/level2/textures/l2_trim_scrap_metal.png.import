@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://rjrddct5n38e"
 path.s3tc="res://.godot/imported/l2_trim_scrap_metal.png-d81636c97f7460c9c802fd99b7562719.s3tc.ctex"
-path.etc2="res://.godot/imported/l2_trim_scrap_metal.png-d81636c97f7460c9c802fd99b7562719.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/env/level2/textures/l2_trim_scrap_metal.png"
-dest_files=["res://.godot/imported/l2_trim_scrap_metal.png-d81636c97f7460c9c802fd99b7562719.s3tc.ctex", "res://.godot/imported/l2_trim_scrap_metal.png-d81636c97f7460c9c802fd99b7562719.etc2.ctex"]
+dest_files=["res://.godot/imported/l2_trim_scrap_metal.png-d81636c97f7460c9c802fd99b7562719.s3tc.ctex"]
 
 [params]
 
