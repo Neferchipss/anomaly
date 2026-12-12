@@ -1,0 +1,25 @@
+{
+  "scene": "res://levels/level4/level_4_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-664-top-1-trench-start", "spawn_scene": "res://levels/level4/proof/task_664_markers.tscn", "spawn_position": [0, 0, 0],
+     "focus_offset": [0, 90, -50], "focus_look_at_offset": [0, 0, -51], "fov": 60},
+    {"name": "task-664-top-2-trench-rampart", "spawn_scene": "res://levels/level4/proof/task_664_markers.tscn", "spawn_position": [0, 0, 0],
+     "focus_offset": [0, 130, -190], "focus_look_at_offset": [0, 0, -191], "fov": 60},
+    {"name": "task-664-top-3-armory-hall", "spawn_scene": "res://levels/level4/proof/task_664_markers.tscn", "spawn_position": [0, 0, 0],
+     "focus_offset": [0, 70, -305], "focus_look_at_offset": [0, 0, -306], "fov": 60},
+    {"name": "task-664-top-4-deck-yard", "spawn_scene": "res://levels/level4/proof/task_664_markers.tscn", "spawn_position": [0, 0, 0],
+     "focus_offset": [-25, 90, -445], "focus_look_at_offset": [-25, 0, -446], "fov": 60},
+    {"name": "task-664-padlock", "position": [11, 5.4, -71.5], "look_at": [11, 5.2, -75.35], "fov": 55},
+    {"name": "task-664-tool-cue", "position": [10, 6.0, -293.5], "look_at": [10, 5.2, -300], "fov": 60},
+    {"name": "task-664-rampart-cover", "position": [0, 8.5, -236], "look_at": [0, 4.5, -250], "fov": 70},
+    {"name": "task-664-pocket-opened", "spawn_scene": "res://levels/level4/proof/task_664_open.tscn", "spawn_position": [11, 3.84, -75],
+     "focus_offset": [0, 2.0, 5.5], "focus_look_at_offset": [0, 0.8, -2], "fov": 65, "settle_frames": 90},
+    {"name": "task-664-tool-pocket-opened", "spawn_scene": "res://levels/level4/proof/task_664_open.tscn", "spawn_position": [10, 3.84, -300],
+     "focus_offset": [0, 2.0, 5.5], "focus_look_at_offset": [0, 0.8, -2], "fov": 65, "settle_frames": 90}
+  ]
+}

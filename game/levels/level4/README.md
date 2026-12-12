@@ -1,5 +1,20 @@
 # Level 4: Outpost 2, the military cordon
 
+## The Ledger map (`l4_ledger_layer.tscn`, task #664)
+
+The fun layer (D-006 proposal C) is one scene, `L4Ledger`, instanced by `level_4.tscn`; positions are in Level 4 space (route runs -Z: street yard `y 0`, trench rim `y 3.84` with the trench floor at `1.28`, Rampart `z -239..-265`, Armory hall `y 3.84` z -277..-325, gallery deck `y 11.52` z -410..-474, Killing Yard floor `y 0.34`). `level_id = level_4`. Test: `game/tests/test_level4_ledger.gd`.
+
+| Where | Marked props (12) | Remnants (5) | Secrets / other |
+|---|---|---|---|
+| **C4A Perimeter Trench** | `l4_m01` crate (street yard W), `l4_m02` drum (rim E), `l4_m03` lamp (trench floor), `l4_m04` junk (rim E, before the gate) | `l4_tin_cup` (street yard E), `l4_spectacles` (rim W, before the gate) | signs `sign_04` (street yard), `sign_05` (rim, gate chalk) |
+| **Open Secret `l4_open`** (rim E, z -75) | `l4_m11` crate, `l4_m12` drum inside | | padlock on the door; the amber keyhole is the weakpoint, shooting it opens the door and the padlock drops off |
+| **A1 Checkpoint Rampart** | `l4_m05` drum (south court): 1 of the allowed 3 | | the four sandbag slabs (`Sandbags_SW/SE/NW/NE`) become 12 cover-crate Breakables (2 hits, ammo only, per-arena drop cap) |
+| **C4B Armory Gallery** hall + deck | `l4_m06` crate, `l4_m07` lamp (hall), `l4_m08` junk, `l4_m09` crate (deck) | `l4_key_ring` (hall W), `l4_spoon` (deck E) | sign `sign_06` (hall), tableau `tableau_sign_barricade` (hall W) |
+| **A2 Killing Yard** | `l4_m10` jar (floor, SW of the yard): 2 inside arenas in all | | the six barrier slabs (`Barrier1..6`) become 12 cover-crate Breakables; the annex crates are untouched |
+| **Tool Secret `l4_tool`** (hall E wall, z -300) | | `l4_dog_tag` | `tool = any`: a dead hook out front (grapple it) and a sealed vent plate in the door (blast it); holds Contraband `l4_contraband` |
+
+Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside arenas; 5 Remnants (2 in the Trench, 2 in the Gallery, 1 in the Tool pocket; none in an arena); 2 Secrets. Both pockets are self-built boxes off the route's centre line. `l4_ledger_layer.gd` does the cover swap (each slab keeps its transform; the CSG slab stops colliding and hides, its kit-dressing twin is freed, so the arena tests still measure the slab). `l4_contraband.gd` is the Contraband pickup (stand-in art). Proof-only overlays are in `proof/task_664_*`.
+
 Two greybox walks from D-003 Proposal C. Both build on the base08 kit grid (1.28 m): heights are 1.28 m steps (rim and landing `3.84 m`, gallery deck `7.68 m`), cells and gaps are multiples of it, so art can swap kit pieces in later. Both walks face `-Z`, expose `Start` / `End` `Marker3D`s and `PathWaypoints/W01..` for joining, and have an `ExitWarm` warm-white light at the exit.
 
 ## The level (`level_4.tscn`, task #602)
@@ -102,5 +117,7 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 | 4 | 7 Claws, 3 Pouncers, 2 Kites | no Brute/Herald, so at most 1 of each is alive at any time (Wave 4 starts at `<= 20 %` left, which may still include Wave 3's pair) |
 
 `l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.
+
+**Perf note (#664):** the Ledger layer adds ~24k triangles, which put the level at 421603, over the 400000 budget. The `AnnexRoof` deck plates (~5800 triangles each) are now 8 wider ones (2 x 4) instead of 12 (3 x 4), covering the same area.
 
 **Exit lamps (#831).** Both arenas carry a `BreadcrumbLamps` node (the Level 1 script, reused) in the exit stub: `Lamp01..04` (`OmniLight3D`, zig-zag 1.4 m either side down the stub) + `ExitGlow` (`SpotLight3D` under the stub ceiling), warm white `#fff4e0`, no shadows, 5 lights per arena. `arena_ids` is that arena's id, so the lamps sit dim until `Events.arena_cleared`, then ease up as the shutter opens. Test: `game/tests/test_l4_exit_lamps.gd`.

@@ -2116,62 +2116,42 @@ script = ExtResource("20_prop")
 kit = "b08_block_1x0p625x1"
 
 [node name="Plate0_0" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, -4.66667, 0.3, -9)
+transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, -3.5, 0.3, -9)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck"
 
 [node name="Plate0_1" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, -4.66667, 0.3, -3)
+transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, -3.5, 0.3, -3)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck"
 
 [node name="Plate0_2" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, -4.66667, 0.3, 3)
+transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, -3.5, 0.3, 3)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck"
 
 [node name="Plate0_3" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, -4.66667, 0.3, 9)
+transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, -3.5, 0.3, 9)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck"
 
 [node name="Plate1_0" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, 0, 0.3, -9)
+transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, 3.5, 0.3, -9)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck"
 
 [node name="Plate1_1" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, 0, 0.3, -3)
+transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, 3.5, 0.3, -3)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck"
 
 [node name="Plate1_2" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, 0, 0.3, 3)
+transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, 3.5, 0.3, 3)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck"
 
 [node name="Plate1_3" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, 0, 0.3, 9)
-script = ExtResource("20_prop")
-kit = "b08_platform_deck"
-
-[node name="Plate2_0" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, 4.66667, 0.3, -9)
-script = ExtResource("20_prop")
-kit = "b08_platform_deck"
-
-[node name="Plate2_1" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, 4.66667, 0.3, -3)
-script = ExtResource("20_prop")
-kit = "b08_platform_deck"
-
-[node name="Plate2_2" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, 4.66667, 0.3, 3)
-script = ExtResource("20_prop")
-kit = "b08_platform_deck"
-
-[node name="Plate2_3" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
-transform = Transform3D(0.92057, 0, 0, 0, 1, 0, -0, 0, 1.18359, 4.66667, 0.3, 9)
+transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, 3.5, 0.3, 9)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck"
 
