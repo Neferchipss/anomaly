@@ -46,6 +46,53 @@ func test_blockout_pieces_keep_their_csg_source() -> void:
 		root.free()
 
 
+## The hazard chevron shader draws from each box's own object-space coordinates, so merging those boxes into one
+## mesh turns the floor chevrons into long stripes: every chevron box must stay its own BoxMesh at its own transform.
+func test_chevron_boxes_keep_their_own_object_space() -> void:
+	var seen: int = 0
+	for piece: Dictionary in PIECES:
+		var blockout: Node3D = _load(String(piece["blockout"]))
+		var baked: Node3D = _load(String(piece["baked"]))
+		if blockout == null or baked == null:
+			continue
+		var meshes: Array[Node] = baked.find_children("*", "MeshInstance3D", true, false)
+		for node: Node in blockout.find_children("*", "CSGBox3D", true, false):
+			var box := node as CSGBox3D
+			if not _is_chevron(box.material):
+				continue
+			seen += 1
+			var want: Transform3D = _to_root(box, blockout)
+			var found: bool = false
+			for candidate: Node in meshes:
+				var mi := candidate as MeshInstance3D
+				var mesh := mi.mesh as BoxMesh
+				if mesh != null and mesh.size.is_equal_approx(box.size) and _to_root(mi, baked).is_equal_approx(want) \
+						and _is_chevron(mesh.material):
+					found = true
+					break
+			if not found:
+				fail("%s: chevron box %s has no mesh of its own" % [piece["baked"], blockout.get_path_to(box)])
+		blockout.free()
+		baked.free()
+	if seen < 20:
+		fail("only %d chevron boxes found in the blockouts" % seen)
+
+
+func _is_chevron(material: Material) -> bool:
+	var shader_material := material as ShaderMaterial
+	return shader_material != null and shader_material.shader.resource_path.ends_with("hazard_chevron.gdshader")
+
+
+func _to_root(node: Node3D, root: Node) -> Transform3D:
+	var xf: Transform3D = node.transform
+	var parent: Node = node.get_parent()
+	while parent != root:
+		if parent is Node3D:
+			xf = (parent as Node3D).transform * xf
+		parent = parent.get_parent()
+	return xf
+
+
 func test_every_non_csg_node_of_the_blockout_resolves_at_the_same_path() -> void:
 	for piece: Dictionary in PIECES:
 		var blockout: Node3D = _load(String(piece["blockout"]))
