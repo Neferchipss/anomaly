@@ -58,8 +58,6 @@ func test_last_wave_respects_tokens_and_onscreen_rule() -> void:
 		_finish(tree, scene)
 		return
 
-	# The last wave now drops out of the north bay chutes, ~20 m from the entrance: walk into the arena so it engages (#1085).
-	player.global_position = Vector3(0.0, 0.05, -2.0)
 	var sim_s: float = 0.0
 	var frames: int = 0
 	var max_melee: int = 0

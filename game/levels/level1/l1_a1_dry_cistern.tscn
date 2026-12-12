@@ -1552,16 +1552,16 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.75, 0.05, -12.6)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.75, 0.05, -12.6)
 
 [node name="jackal_claw_sluice_west_north" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.0, 0.05, -1.5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.1, 0.05, -1.4)
 
 [node name="jackal_claw_sluice_west_south" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.0, 0.05, 1.5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.1, 0.05, 1.4)
 
 [node name="jackal_claw_sluice_east_north" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.0, 0.05, -1.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.1, 0.05, -1.4)
 
 [node name="jackal_claw_sluice_east_south" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.0, 0.05, 1.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.1, 0.05, 1.4)
 
 [node name="Enemies" type="Node3D" parent="Arena"]
 

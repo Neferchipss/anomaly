@@ -94,6 +94,45 @@ func test_wave_start_plays_one_clang_per_chute_before_enemy_exists() -> void:
 	_assert_ok()
 
 
+## A chute stands in front of its wall: nothing solid inside the casing, the mouth or just ahead of it,
+## and there is floor under the mouth, so a Claw never spawns half inside geometry.
+func test_chutes_stand_clear_of_level_geometry() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	# [size, centre] in chute space; the mouth faces -Z. The casing box is shrunk so flush contact passes.
+	var boxes: Dictionary = {
+		"casing": [Vector3(2.4, 2.5, 1.55), Vector3(0.0, 1.45, 0.88)],
+		"mouth": [Vector3(0.9, 1.6, 0.9), Vector3(0.0, 1.0, 0.0)],
+		"front": [Vector3(1.9, 1.6, 0.6), Vector3(0.0, 1.0, -0.8)],
+	}
+	for path: String in SCENES:
+		var scene: Node3D = await _load(tree, path)
+		if scene == null:
+			continue
+		var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
+		for chute: Node3D in scene.get_node("Arena/SpawnPoints").get_children():
+			var own: Array[RID] = [(chute.get_node("Casing") as StaticBody3D).get_rid()]
+			for key: String in boxes:
+				var shape := BoxShape3D.new()
+				shape.size = boxes[key][0]
+				var query := PhysicsShapeQueryParameters3D.new()
+				query.shape = shape
+				query.transform = chute.global_transform * Transform3D(Basis(), boxes[key][1])
+				query.exclude = own
+				query.collision_mask = 1
+				var hits: Array[String] = []
+				for hit: Dictionary in space.intersect_shape(query, 8):
+					hits.append(str(scene.get_path_to(hit["collider"])))
+				if not hits.is_empty():
+					fail("%s: chute %s %s is inside %s" % [path.get_file(), chute.name, key, hits])
+			var down := PhysicsRayQueryParameters3D.create(
+				chute.global_position + Vector3(0.0, 0.3, 0.0), chute.global_position + Vector3(0.0, -0.5, 0.0), 1)
+			down.exclude = own
+			if space.intersect_ray(down).is_empty():
+				fail("%s: chute %s has no floor under its mouth" % [path.get_file(), chute.name])
+		_cleanup(tree, scene)
+	_assert_ok()
+
+
 func _assert_ok() -> void:
 	assert(_failed.is_empty(), "\n".join(_failed))
 
