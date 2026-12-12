@@ -22,6 +22,7 @@ Eight flat swatches (bone, bone shade, rust, dark rust, ink, tan, bright bone, p
 - [x] Readable in the 3 m shot (task-654-3m)
 - [x] No reserved colours
 - [ ] Boot, key ring and dog-tag chain still read weakest; revisit if playtests miss them
+- [x] One silhouette per object (#1717): joining parts (spoon neck, chain wire through the tag hole) must overlap; a ball chain needs its wire, or it reads as loose dots
 
 ## On the Ledger board (#1075)
 One fixed 3/4 view per model, rendered once, framed to the model's bounds. A missing slot shows its hint on a dark shape where the model will go, above the "???" plate. Thin props (spectacles, spoon, chain) read small at 1280x720.
