@@ -170,6 +170,14 @@ async function chooseTask() {
     if (need.some((t) => !tools.has(t))) return false;
     // small-work workers (max_size "small", e.g. the Haiku tier) claim ONLY size:small tasks (speed-up 2026-12-11)
     if (MAX_SIZE === 'small' && !labelsOf(i).includes('size:small')) return false;
+    // smaller models (agents.json -> models.<m>.deny_lanes / deny_labels / max_estimate_min) never claim taste work,
+    // visual lanes, hero art, re-scoped or high-stakes tasks, or anything estimated past their limit, however the task
+    // is tiered (NEFER 2026-12-11: Haiku may take medium tasks, but only what it can do well)
+    const M = roster.models?.[CONFIGURED] || {};
+    if ((M.deny_lanes || []).some((l) => labelsOf(i).includes(`lane:${l}`))) return false;
+    if ((M.deny_labels || []).some((l) => labelsOf(i).includes(l))) return false;
+    const estMin = Number(((i.body || '').match(/Estimate:\s*~?(\d+)\s*min/i) || [])[1]);
+    if (M.max_estimate_min && estMin > M.max_estimate_min) return false;
     if (!myTiers.includes(tierOf(i))) return false;
     if (labelsOf(i).includes('type:council') && !councilAllowed(i, open)) return false;
     // ballots go to voter workers only (agents.json → council, NEFER 2026-12-07); voters take nothing else
@@ -183,7 +191,10 @@ async function chooseTask() {
     const tj = myTiers.includes('judgment') && tierOf(i) === 'execution' ? 0.5 : 0;
     // everyone else takes size:small work last at the same priority, so the stronger models go to the harder work
     const ts = MAX_SIZE !== 'small' && L.includes('size:small') ? 0.25 : 0;
-    const tier = (L.includes('priority:high') ? 0 : L.includes('resume') ? 1 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj + ts;
+    // sent-back work (`resume`) goes before every fresh task, so open PRs finish instead of piling up (2026-12-12: 133 open);
+    // inside each group the usual order applies
+    const sentBack = L.includes('resume') ? 0 : 10;
+    const tier = sentBack + (L.includes('priority:high') ? 0 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj + ts;
     return [tier, i.createdAt];
   };
   const cands = ready.filter(ok).sort((a, b) => { const [ta, ca] = rank(a), [tb, cb] = rank(b); return ta - tb || ca.localeCompare(cb); });
@@ -359,13 +370,19 @@ ${agentCfg.tools_mode === 'agent-tools' ? TOOLS_ONLY(issue) : TOOLS_OPTIONAL}
 The Contracts thread (#5, signal/field/action names you must use exactly) and the Decisions thread are copied into \`.swarm/contracts.md\` and \`.swarm/decisions.md\`: read them instead of the issues.
 1. ${rules}, then swarm/PROTOCOL.md and swarm/GROWTH.md. ${type === 'council' ? 'This is a council task: read swarm/COUNCIL.md and the brief in design/decisions/.' : `Then kb/INDEX.md${lane ? ` and swarm/lanes/${lane}.md` : ''}.`}
 2. Post your status comment on #${issue.number} (format in PROTOCOL → Status comment) with your Plan, and keep its **Now:** line current.
-3. Push your branch after every finished Plan step. Tests: run \`node scripts/agent-tools.mjs test --changed\` (plus \`--only <file>\` for any test the task names) before pushing; a new test must first be seen to FAIL without your fix, then pass. Never run the whole suite locally: CI runs it in 4 shards on your PR, and if CI fails on your PR, fixing it is part of this task. Before you open a PR (\`gh pr create\`) and before each push to an open PR, run \`node scripts/agent-tools.mjs precheck --task ${issue.number} --body <your PR body file>\` and fix what it lists (empty References, changed existing test, missing Learned line, out-of-lane files). The task is not accepted for \`status:review\` while precheck fails.
-4. Finish with ONE of:
+3. Push your branch after every finished Plan step. Tests: run \`node scripts/agent-tools.mjs test --changed\` (plus \`--only <file>\` for any test the task names) before pushing; a new test must first be seen to FAIL without your fix, then pass. Never run the whole suite locally: CI runs it in 4 shards on your PR, and if CI fails on your PR, fixing it is part of this task. Before you open a PR (\`gh pr create\`) and before each push to an open PR, run \`node scripts/agent-tools.mjs precheck --task ${issue.number} --body <your PR body file>\` and fix what it lists (empty References, missing Learned line, out-of-lane files; a changed existing test is only a note: explain it in the PR). The task is not accepted for \`status:review\` while precheck fails.
+4. **Before you open the PR**, check yourself; a miss sends the task back and costs a whole new session:
+   - every Done-when item is met (tick each one in your status comment against what you built);
+   - your new test exercises the task's own example numbers (the values the task names), not only values you picked;
+   - anything the player sees or hears is instanced from a real level, the player, the HUD or an autoload, not only from a proof scene;
+   - every file you changed is in your lane or on the task's Touches line (if not, undo it, or block);
+   - you changed existing tests only if the task names them.
+5. Finish with ONE of:
    - a PR from \`.github/pull_request_template.md\` (Closes #${issue.number}, a real Proof image, a Learned line), then set \`status:review\` on the issue;
    - \`status:blocked\` with a **Blocked:** line, if you need something from another lane or the orchestrator;
    - \`outcome:infeasible\` + \`status:blocked\` with **Infeasible / Evidence / Closest possible** lines, if it can't be done as written. That counts as done. Never fake a pass.
-5. Stay inside this task's scope. Never edit protected files (GROWTH S3), never push to main, never merge, never remove labels other than your own status changes.
-6. Stop when the task is in review, blocked or infeasible. Don't start another task: the runner does that.
+6. Stay inside this task's scope. Never edit protected files (GROWTH S3), never push to main, never merge, never remove labels other than your own status changes.
+7. Stop when the task is in review, blocked or infeasible. Don't start another task: the runner does that.
 
 Session limits: about ${cfg.task_timeout_minutes} minutes for this task. If you run out of time, push what you have and update the status comment so the next attempt can continue.`;
 }
@@ -410,6 +427,87 @@ function runAgent(prompt, issue, attempt) {
     child.on('close', (code) => { clearTimeout(timer); currentChild = null; resolveP({ code, tail, head, logFile }); });
     child.on('error', (e) => { clearTimeout(timer); currentChild = null; resolveP({ code: -1, tail: String(e), logFile }); });
   });
+}
+
+// Waits for the task PR's CI and returns the failing test lines, or null when green, absent or not in review.
+async function waitForPrCi(n) {
+  const st = ghJson(['issue', 'view', String(n), '--repo', REPO, '--json', 'labels,state']);
+  if (!st || st.state === 'CLOSED' || !labelsOf(st).includes('status:review')) return null;
+  const pr = (ghJson(['pr', 'list', '--repo', REPO, '--state', 'open', '--json', 'number,headRefName']) || []).find((p) => p.headRefName.startsWith(`task/${n}-`));
+  if (!pr) return null;
+  const until = Date.now() + 35 * MIN;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, MIN));
+    const checks = ghJson(['pr', 'checks', String(pr.number), '--repo', REPO, '--json', 'name,state,link']) || [];
+    const ci = checks.filter((c) => /^(tests|build)/.test(c.name));
+    if (!ci.length || ci.some((c) => !['SUCCESS', 'FAILURE', 'SKIPPED', 'NEUTRAL', 'CANCELLED'].includes(c.state))) continue;
+    const bad = ci.filter((c) => c.state === 'FAILURE');
+    if (!bad.length) return null;
+    const lines = new Set();
+    const excerpts = [];
+    const seen = new Set(); // the test shards are jobs of one run: read each run's failed log once
+    for (const c of bad) {
+      const run = /runs\/(\d+)/.exec(c.link || '')?.[1];
+      if (!run || seen.has(run)) continue;
+      seen.add(run);
+      const out = (() => { try { return execFileSync('gh', ['run', 'view', run, '--repo', REPO, '--log-failed'], { encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { return ''; } })();
+      for (const l of out.split('\n')) if (/\bFAIL\b|SCRIPT ERROR|Parse Error/.test(l) && !/display server/.test(l)) lines.add(l.replace(/^.*?Z /, '').slice(0, 300));
+      const ex = failedLogExcerpt(out);
+      if (ex) excerpts.push(`--- ${c.name} (gh run view ${run} --log-failed, filtered tail) ---\n${ex}`);
+    }
+    // workers can't read CI logs themselves (2026-12-12: they guessed at the cause): paste the failing part, ~8 KB at most
+    const head = [...lines].slice(0, 15).join('\n') || `${bad.map((c) => c.name).join(', ')} failed (see the PR checks)`;
+    let tail = excerpts.join('\n\n');
+    const room = Math.max(2000, 8000 - head.length);
+    if (tail.length > room) tail = `${tail.slice(0, room)}\n[… cut at ~8 KB]`;
+    return tail ? `${head}\n\n${tail}` : head;
+  }
+  return null; // CI too slow: leave it to the reviewer
+}
+
+// The useful end of a `gh run view --log-failed` dump: lines that name an error, failure or assertion plus two lines
+// of context around each, last 60 of them (the plain last 60 lines when nothing matches). Job/step/time prefixes dropped.
+function failedLogExcerpt(out) {
+  const lines = String(out || '').split(/\r?\n/).map((l) => l.replace(/^[^\t]*\t[^\t]*\t/, '').replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z ?/, '').slice(0, 300)).filter((l) => l.trim());
+  if (!lines.length) return '';
+  const hit = /\b(FAIL(ED|URE)?|ERROR|Error|error|assert|Assert|expected|Expected|SCRIPT ERROR|Parse Error)\b|##\[error\]|exit code [1-9]/;
+  const keep = new Set();
+  lines.forEach((l, i) => { if (hit.test(l) && !/display server/.test(l)) for (let k = Math.max(0, i - 2); k <= Math.min(lines.length - 1, i + 2); k++) keep.add(k); });
+  const picked = keep.size ? [...keep].sort((a, b) => a - b).map((i) => lines[i]) : lines;
+  return picked.slice(-60).join('\n');
+}
+
+// A `resume` task sent back by scripts/merge-pr.mjs only because its PR conflicts with main: try `agent-tools sync`
+// without an agent session (2026-12-12: each such send-back cost a full session). Returns true when the branch is
+// merged with main, pushed and back in status:review; false (nothing pushed, merge aborted) means run the agent as usual.
+const SENT_BACK_CONFLICT = /^Sent back: PR #(\d+) needs main merged in \(code conflicts\)/;
+const NOT_A_SENDBACK = (b) => /^<!-- swarm:(metrics|status|heartbeat)/.test(b) || /^Claim race:/.test(b);
+function mechanicalResume(issue, branch) {
+  if (!branch || !labelsOf(issue).includes('resume')) return false;
+  const comments = (ghJson(['api', `repos/${REPO}/issues/${issue.number}/comments`, '--paginate'], { allowFail: true }) || []).map((c) => (c.body || '').trim());
+  const latest = comments.filter((b) => !NOT_A_SENDBACK(b)).pop() || '';
+  const prNum = SENT_BACK_CONFLICT.exec(latest)?.[1];
+  if (!prNum) return false;
+  const pr = ghJson(['pr', 'view', prNum, '--repo', REPO, '--json', 'state,headRefName'], { allowFail: true });
+  if (!pr || pr.state !== 'OPEN' || pr.headRefName !== branch) return false;
+  log(`#${issue.number}: sent back for conflicts with main only: trying agent-tools sync without an agent session`);
+  // the runner's own agent-tools (current main), run in the task checkout: it works on process.cwd()
+  const out = run('node', [join(root, 'scripts', 'agent-tools.mjs'), 'sync'], { cwd: wt, allowFail: true });
+  const merging = git(wt, ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { allowFail: true });
+  if (out === null || merging || /with conflicts/i.test(out)) {
+    git(wt, ['merge', '--abort'], { allowFail: true });
+    log(`#${issue.number}: real conflicts remain: handing it to the agent`);
+    return false;
+  }
+  if (git(wt, ['merge-base', '--is-ancestor', 'origin/main', 'HEAD'], { allowFail: true }) === null) return false;
+  if (git(wt, ['push', 'origin', `HEAD:${branch}`], { allowFail: true }) === null) return false;
+  const L = labelsOf(ghJson(['issue', 'view', String(issue.number), '--repo', REPO, '--json', 'labels']) || {});
+  const drop = ['status:claimed', 'resume'].filter((l) => L.includes(l));
+  // review keeps the agent: label (PROTOCOL → labels), so the task stays this worker's while it waits
+  gh(['issue', 'edit', String(issue.number), '--repo', REPO, '--add-label', 'status:review', ...(drop.length ? ['--remove-label', drop.join(',')] : [])], { allowFail: true });
+  gh(['issue', 'comment', String(issue.number), '--repo', REPO, '--body', `Synced with main by ${ME}'s runner, no agent session: \`node scripts/agent-tools.mjs sync\` merged \`origin/main\` into \`${branch}\` with no conflicts left (the send-back was for conflicts only). Pushed; PR #${prNum} is back in review.\n${SIGN}`], { allowFail: true });
+  log(`#${issue.number}: synced and pushed without an agent session; back in review`);
+  return true;
 }
 
 const RESCOPE_AFTER = 2; // failed or blocked attempts before a task goes back to the orchestrator (speed-up 2026-12-11)
@@ -606,8 +704,22 @@ ${cs.map((c) => c.body).join('\n\n---\n\n')}
     const priorFails = metrics.filter((b) => /outcome=(released|blocked)\b/.test(b) && !/quota_hits=[1-9]/.test(b)).length;
     heartbeat(`task: #${task.number}`);
     const started = Date.now();
-    const result = await runAgent(buildPrompt(task, branch), task, attempt);
-    const { outcome } = finish(task, started, result, attempt, priorFails);
+    // a send-back for conflicts with main only: merged and pushed by the runner, no agent session (null result)
+    const mech = mechanicalResume(task, branch);
+    let result = mech ? null : await runAgent(buildPrompt(task, branch), task, attempt);
+    // CI gate (2026-12-11: ~30 of 50 send-backs were PRs whose own CI was already red). Before the reviewer spends a
+    // run on it, wait for this PR's checks (no model quota is used while waiting); if a test or the build failed,
+    // give the same worker one fix round with the failing lines, on the same branch.
+    const ciFail = await waitForPrCi(task.number);
+    if (ciFail) {
+      log(`#${task.number}: PR CI failed, fix round`);
+      const fixPrompt = `${buildPrompt(task, branch)}\n\n## Your PR's CI failed: fix it now\nYou already opened the PR for this task and set status:review. CI on it failed:\n\n\`\`\`\n${ciFail}\n\`\`\`\n\nFix the cause on the same branch (don't loosen a test to make it pass unless the test itself is wrong; say so in the PR), run the failing tests with \`node scripts/agent-tools.mjs test --only <file>\`, push, and keep status:review. If it isn't yours to fix (main is red, a flaky test), say so in a status comment and stop.`;
+      result = await runAgent(fixPrompt, task, `${attempt}-ci`);
+    }
+    let outcome = 'review';
+    // mechanical sync with green CI: nothing ran, so no metrics comment; just let go of the branch
+    if (mech && !result) freeBranch(git, wt);
+    else ({ outcome } = finish(task, started, result, attempt, priorFails));
     if (outcome === 'paused') held = { ...task, resumedFromHold: true, labels: [...(task.labels || []), { name: `agent:${ME}` }] };
     heartbeat();
     if (ONCE) break;

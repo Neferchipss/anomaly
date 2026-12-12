@@ -30,15 +30,71 @@ const JOY_BUTTON_LABELS: Dictionary[int, String] = {
 	JOY_BUTTON_DPAD_RIGHT: "D-RIGHT",
 }
 
+## PlayStation face/shoulder labels; any button not listed falls back to JOY_BUTTON_LABELS.
+const PS_JOY_BUTTON_LABELS: Dictionary[int, String] = {
+	JOY_BUTTON_A: "✕",
+	JOY_BUTTON_B: "○",
+	JOY_BUTTON_X: "□",
+	JOY_BUTTON_Y: "△",
+	JOY_BUTTON_BACK: "SHARE",
+	JOY_BUTTON_START: "OPTIONS",
+	JOY_BUTTON_LEFT_SHOULDER: "L1",
+	JOY_BUTTON_RIGHT_SHOULDER: "R1",
+}
 
-static func get_action_label(action: StringName, prefer_gamepad: bool = false) -> String:
+
+## True when a joypad name (Input.get_joy_name) looks like a PlayStation pad. Pure.
+static func is_playstation(joy_name: String) -> bool:
+	var n: String = joy_name.to_lower()
+	return n.contains("ps") or n.contains("dualsense") or n.contains("dualshock")
+
+
+## Name of the first connected pad, "" without one.
+static func active_joy_name() -> String:
+	var pads: Array[int] = Input.get_connected_joypads()
+	return Input.get_joy_name(pads[0]) if not pads.is_empty() else ""
+
+
+## One menu hint line built from the real bindings, e.g. "ENTER: SELECT   ·   W/S: NAVIGATE".
+static func menu_hint(gamepad: bool, joy_name: String = "") -> String:
+	var accept: String = get_action_label(&"ui_accept", gamepad, joy_name)
+	if gamepad:
+		if _find_gamepad_label(InputMap.action_get_events(&"ui_accept"), false) == "":
+			accept = (PS_JOY_BUTTON_LABELS if is_playstation(joy_name) else JOY_BUTTON_LABELS)[JOY_BUTTON_A]
+		return "%s: SELECT   ·   D-PAD: NAVIGATE" % accept
+	var up: String = get_action_label(&"ui_up", false, joy_name)
+	var down: String = get_action_label(&"ui_down", false, joy_name)
+	return "%s: SELECT   ·   %s / %s: NAVIGATE" % [accept, up, down]
+
+
+## The HUD's InputDevice node (group `input_device`), or null in a scene without a HUD.
+static func input_device(tree: SceneTree) -> Node:
+	return tree.get_first_node_in_group(&"input_device") if tree != null else null
+
+
+static func using_gamepad(tree: SceneTree) -> bool:
+	var dev: Node = input_device(tree)
+	return dev != null and bool(dev.get("using_gamepad"))
+
+
+## Calls `refresh` (no arguments) when bindings change or the device in use changes.
+## Connections end with the node (a freed Callable target disconnects itself).
+static func watch(node: Node, refresh: Callable) -> void:
+	var settings: Object = load("res://ui/options/settings.gd").shared()
+	settings.settings_changed.connect(refresh.unbind(1))
+	var dev: Node = input_device(node.get_tree())
+	if dev != null:
+		dev.changed.connect(refresh.unbind(1))
+
+
+static func get_action_label(action: StringName, prefer_gamepad: bool = false, joy_name: String = "") -> String:
 	if not InputMap.has_action(action):
 		return "?"
 	var events: Array[InputEvent] = InputMap.action_get_events(action)
 	if events.is_empty():
 		return "?"
 	var kbm_label: String = _find_kbm_label(events)
-	var pad_label: String = _find_gamepad_label(events)
+	var pad_label: String = _find_gamepad_label(events, is_playstation(joy_name))
 	if prefer_gamepad:
 		if pad_label != "":
 			return pad_label
@@ -60,12 +116,13 @@ static func _find_kbm_label(events: Array[InputEvent]) -> String:
 	return ""
 
 
-static func _find_gamepad_label(events: Array[InputEvent]) -> String:
+static func _find_gamepad_label(events: Array[InputEvent], ps: bool = false) -> String:
 	var buttons: Array[String] = []
 	for ev: InputEvent in events:
 		if ev is InputEventJoypadButton:
 			var jb: InputEventJoypadButton = ev as InputEventJoypadButton
-			buttons.append(JOY_BUTTON_LABELS.get(jb.button_index, "BTN%d" % jb.button_index))
+			var fallback: String = JOY_BUTTON_LABELS.get(jb.button_index, "BTN%d" % jb.button_index)
+			buttons.append(PS_JOY_BUTTON_LABELS.get(jb.button_index, fallback) if ps else fallback)
 		elif ev is InputEventJoypadMotion:
 			var jm: InputEventJoypadMotion = ev as InputEventJoypadMotion
 			if jm.axis == JOY_AXIS_TRIGGER_LEFT:
