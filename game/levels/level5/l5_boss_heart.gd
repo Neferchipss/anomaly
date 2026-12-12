@@ -244,6 +244,7 @@ func start_phase(phase: int) -> void:
 	_phase = phase
 	_phase_time_s = 0.0
 	_late_sent = false
+	_clear_all_sectors() # a checkpoint restart re-enters the phase with the slag already on
 	_set_slag(phase == 2)
 	if phase == 2 or phase == 3:
 		_save_loadout_checkpoint()
@@ -399,13 +400,26 @@ func _valve_bearing(index: int) -> float:
 
 
 func _valve_world_pos(index: int) -> Vector3:
-	if _boss_anchor != null:
-		for c: Node in _boss_anchor.get_children():
-			if c.has_method(&"get_valve_hitbox"):
-				var box := c.call(&"get_valve_hitbox", index) as Node3D
-				if box != null and is_instance_valid(box):
-					return box.global_position
+	var core: Node = _find_valve_owner(_boss_anchor)
+	if core == null and is_inside_tree():
+		core = _find_valve_owner(get_tree().root) # a rig hung beside the hall, not under the anchor
+	if core != null:
+		var box := core.call(&"get_valve_hitbox", index) as Node3D
+		if box != null and is_instance_valid(box):
+			return box.global_position
 	return Vector3.INF
+
+
+## The first node at or under `from` that has the valves: the rig's `Core`, a grandchild of the
+## anchor at the nearest.
+func _find_valve_owner(from: Node) -> Node:
+	if from == null or from.has_method(&"get_valve_hitbox"):
+		return from
+	for c: Node in from.get_children():
+		var found: Node = _find_valve_owner(c)
+		if found != null:
+			return found
+	return null
 
 
 ## Valve `index` broke: its sector of the floor ring is free of slag for `boss_valve_slag_clear_s`.

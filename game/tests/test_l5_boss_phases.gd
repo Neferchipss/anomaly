@@ -113,6 +113,50 @@ func test_valve_clears_slag_sector() -> void:
 	_cleanup(tree, stage)
 
 
+## #1545: with the real boss rig the cleared sector sits on the broken valve's side. The rig is
+## turned so the valves are nowhere near the even-thirds fallback, and hung both ways it can be:
+## under `BossAnchor` and beside the hall (as the bot does).
+func test_real_rig_valve_clears_its_own_side() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for under_anchor: bool in [true, false]:
+		var stage: BossHeartStage = await _load_stage(tree)
+		if stage == null:
+			return
+		stage.set_process(false)
+		var heart: BossController = (load("res://enemies/boss/boss_heart.tscn") as PackedScene).instantiate()
+		heart.auto_advance = false
+		heart.rotation.y = 1.9
+		if under_anchor:
+			stage.get_boss_anchor().add_child(heart)
+		else:
+			tree.root.add_child(heart)
+		while not heart.is_node_ready():
+			await tree.process_frame
+		heart.start_phase(2)
+		var valve: Vector3 = heart.core.get_valve_hitbox(0).global_position
+		var bearing: float = atan2(valve.z, valve.x)
+		# Offsets from the valve's bearing (degrees): the first three are inside its sector.
+		var offsets: Array[float] = [-50.0, 0.0, 50.0, 75.0, 180.0, -75.0]
+		var points: Array[Vector3] = []
+		var before: Array[bool] = []
+		for deg: float in offsets:
+			var a: float = bearing + deg_to_rad(deg)
+			points.append(Vector3(cos(a) * 12.0, 0.05, sin(a) * 12.0))
+			before.append(stage.is_slag_at(points[-1]))
+		heart.core.kill_valve(0)
+		if stage.get_cleared_left_s(0) <= 0.0:
+			fail("the real valve break did not clear a sector (anchor=%s)" % under_anchor)
+		for i: int in offsets.size():
+			var want: bool = before[i] and absf(offsets[i]) > 60.0
+			if stage.is_slag_at(points[i]) != want:
+				fail("anchor=%s: %d deg off the broken valve, slag=%s want %s"
+						% [under_anchor, int(offsets[i]), not want, want])
+		if not under_anchor:
+			tree.root.remove_child(heart)
+			heart.free()
+		_cleanup(tree, stage)
+
+
 func test_geyser_tell_then_column() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var stage: BossHeartStage = await _load_stage(tree)

@@ -14,8 +14,14 @@ func _ready() -> void:
 			stage.remove_child(node)
 			node.free()
 	await get_tree().physics_frame
-	stage.start_phase(2)
 	stage.set_process(false)
-	Events.boss_weakpoint_destroyed.emit(&"valve_0", 2)
+	var heart := (load("res://enemies/boss/boss_heart.tscn") as PackedScene).instantiate() as BossController
+	heart.auto_advance = false
+	stage.get_boss_anchor().add_child(heart)
+	heart.start_phase(2)
+	# turn the rig so valve 0 faces +X, towards the middle of the shot
+	var at: Vector3 = heart.core.get_valve_hitbox(0).global_position
+	heart.rotation.y = atan2(at.z, at.x)
+	heart.core.kill_valve(0)
 	for _i: int in range(30):
 		stage.step(0.1)

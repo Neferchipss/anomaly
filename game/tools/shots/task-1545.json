@@ -6,6 +6,6 @@
   "initial_settle_frames": 30,
   "default_settle_frames": 20,
   "shots": [
-    {"name": "task-1545-phase2-sector-cleared", "position": [-20.0, 19.0, 0.0], "look_at": [4.0, 0.0, 0.0], "fov": 75}
+    {"name": "task-1545-phase2-sector-cleared", "position": [19.0, 20.0, 13.0], "look_at": [6.0, 0.0, 0.0], "fov": 80}
   ]
 }
