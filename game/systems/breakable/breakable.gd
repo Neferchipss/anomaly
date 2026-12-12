@@ -241,7 +241,10 @@ func _spawn_pickup(choice: StringName) -> void:
 			pickup.set(&"amount_field", &"ammo_drop_rifle_rounds")
 		_:
 			pickup = HEALTH_PICKUP.instantiate()
-	pickup.position = global_position + Vector3.UP * 0.05
+	# The parent may be an arena placed far from the origin, so convert into its space (#1595).
+	var drop_at: Vector3 = global_position + Vector3.UP * 0.05
+	var parent_3d := get_parent() as Node3D
+	pickup.position = parent_3d.to_local(drop_at) if parent_3d != null else drop_at
 	# a drop is collected from `fun_drop_collect_m` away
 	var shape_node := pickup.get_node_or_null(^"CollisionShape3D") as CollisionShape3D
 	if shape_node != null:
