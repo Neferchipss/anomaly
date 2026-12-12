@@ -144,6 +144,24 @@ func test_every_level_catalog_entry_loads_or_is_pending() -> void:
 			fail("main menu level '%s' does not load (path '%s')" % [entry["name"], path])
 
 
+## Old to-do notes and stub tags must not come back into the game's scripts, scenes or docs.
+func test_no_old_todo_or_stub_tags_in_game() -> void:
+	# Built from parts so this file does not match its own patterns.
+	var banned: Array[String] = ["TODO(" + "damage-contract)", "d005" + "_stub", "d006" + "_stub"]
+	var stack: Array[String] = ["res://levels", "res://player", "res://enemies", "res://ui", "res://autoload", "res://combat", "res://weapons", "res://systems", "res://pickups", "res://core"]
+	while not stack.is_empty():
+		var dir: String = stack.pop_back()
+		for sub: String in DirAccess.get_directories_at(dir):
+			stack.append(dir + "/" + sub)
+		for f: String in DirAccess.get_files_at(dir):
+			if not (f.ends_with(".gd") or f.ends_with(".tscn") or f.ends_with(".md")):
+				continue
+			var text: String = FileAccess.get_file_as_string(dir + "/" + f)
+			for b: String in banned:
+				if text.contains(b):
+					fail("%s/%s still contains '%s'" % [dir, f, b])
+
+
 ## Level roots are `levelN/level_N.tscn`; arenas are `lN_aK_*` and `lN_boss_*` (not proof scenes) and `m2/*_arena`.
 func _discover(roots: Array[String], arenas: Array[String]) -> void:
 	var arena_name := RegEx.create_from_string("^(l\\d+_(a\\d+|boss)_.*|.*_arena)\\.tscn$")

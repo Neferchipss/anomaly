@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level4/l4_a2_killing_yard.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    {"name": "task-1148-after-centre", "position": [0, 2.2, 0], "look_at": [24, 1.5, 6], "fov": 75},
+    {"name": "task-1148-after-bunker-door", "position": [18, 2.2, -4], "look_at": [-6, 1.5, 4], "fov": 75}
+  ]
+}
