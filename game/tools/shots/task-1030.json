@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level2/l2_a1_crusher_pit.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-1030-a1-containers-after", "position": [-1, 1.7, -4.5], "look_at": [-11, 1.4, -10], "fov": 70 },
+    { "name": "task-1030-a1-south-after", "position": [2, 1.7, 11], "look_at": [13, 1.4, 4], "fov": 70 }
+  ]
+}
