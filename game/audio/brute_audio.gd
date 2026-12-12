@@ -7,7 +7,7 @@ extends Node
 ## Brute's own `SpinupWhine` (#375); this node starts the fire loop on the tick the sweep begins,
 ## right where the whine ends. Players are children of this node, so they travel with the Brute.
 ## The stomp, the Charge and the rear tank (#475) are heard too: stomp tell + landing, charge wind-up,
-## run loop (stops on `charge_ended`), wall crunch (only on `hit_wall`) and the tank blast.
+## run loop (stops on `charge_ended` or a stagger), wall crunch (only on `hit_wall`) and the tank blast.
 ## Walking footfalls, a clang-and-groan when shot and a collapse on death are heard too.
 ## Every sound is a recorded ElevenLabs take (#876): a random take, never the same twice in a row, pitch within +-3%
 ## (the per-Brute spread is on top). Nothing is synthesized in game.
@@ -95,6 +95,8 @@ func _ready() -> void:
 		_brute.connect(&"charge_windup_started", _on_charge_windup_started)
 		_brute.connect(&"charge_started", _on_charge_started)
 		_brute.connect(&"charge_ended", _on_charge_ended)
+		if _brute.has_signal(&"stagger_started"):
+			_brute.connect(&"stagger_started", _on_stagger_started)
 		_brute.connect(&"tank_detonated", _on_tank_detonated)
 		_brute.connect(&"gatling_sweep_started", _on_sweep_started)
 		_brute.connect(&"gatling_sweep_ended", _on_sweep_ended)
@@ -213,6 +215,13 @@ func _on_charge_ended(hit_wall: bool, _distance_m: float) -> void:
 	_charge_windup.stop()
 	if hit_wall and not _stopped:
 		_start(_wall_hit)
+
+
+## A stagger cuts the Charge short without `charge_ended` (#1601): the wind-up and run fall silent,
+## with no wall crunch. `charge_ended` is not sent from here, so a wall hit never counts twice.
+func _on_stagger_started(_duration_s: float, _extra_wp_mult: float) -> void:
+	_charge_run.stop()
+	_charge_windup.stop()
 
 
 func _on_tank_detonated(_damage: float) -> void:

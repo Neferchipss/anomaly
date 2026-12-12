@@ -39,16 +39,10 @@ const KNOWN_OFF := {
 		"reason": "#1510: Level 2 holds only what its three arenas held; #1517 sets the new per-level totals",
 	},
 	&"level_3": {
-		"salvage": 2,
+		"salvage": 4,
 		"remnants": 0,
 		"secrets": 0,
-		"reason": "#1511 regrouped Level 3 (Rampart, Yard, Foundry); only the Foundry's Ledger props came with it, #1517 gives the new levels their totals",
-	},
-	&"level_4": {
-		"salvage": 0,
-		"remnants": 0,
-		"secrets": 0,
-		"reason": "Level 4 has no Ledger layer yet: its scene and arenas hold no marked Breakables, Remnant pickups or SecretPockets",
+		"reason": "#1511 regrouped Level 3 (Rampart, Yard, Foundry); only the three arenas' Ledger props came with it, #1517 gives the new levels their totals",
 	},
 }
 
