@@ -29,7 +29,7 @@ func test_every_connector_has_a_lamp_trail_entry_to_exit() -> void:
 			fail("%s has no BreadcrumbLamps node" % path)
 			_cleanup(tree, scene)
 			continue
-		var lamps: Array[OmniLight3D] = crumbs.lamps()
+		var lamps: Array[Node3D] = crumbs.lamp_points()  # #1205: real lights + glow-only housings
 		if lamps.size() < MIN_LAMPS:
 			fail("%s has %d lamps, need >= %d" % [path, lamps.size(), MIN_LAMPS])
 		var start: Vector3 = (scene.get_node("Start") as Node3D).global_position
