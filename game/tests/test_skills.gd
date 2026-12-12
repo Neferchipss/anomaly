@@ -321,6 +321,7 @@ func _load_hand_made(owned: Array, paid: Dictionary, level_reached: int) -> Node
 	var cfg := ConfigFile.new()
 	cfg.set_value("skills", "owned", owned)
 	cfg.set_value("skills", "paid", paid)
+	cfg.set_value("skills", "format", 2)
 	cfg.set_value("skills", "level_reached", level_reached)
 	cfg.save(TEST_PATH)
 	var made: Node = _spawn()

@@ -17,7 +17,7 @@ const REMNANTS_MARK := 3
 const SECRETS_TOTAL := 2
 
 ## Levels that exist; save entries for other ids are dropped on load.
-const LEVEL_IDS: Array[String] = ["level_1", "level_2", "level_3", "level_4", "level_5"]
+const LEVEL_IDS: Array[String] = ["level_1", "level_2", "level_3"]
 
 const MARK_SALVAGE := &"salvage"
 const MARK_REMNANTS := &"remnants"
@@ -102,10 +102,10 @@ func report_contraband(level_id: StringName, id: StringName) -> bool:
 	return true
 
 
-## True when every level in `Progress.LEVELS` has all its Salvage, Remnants and Secrets.
+## True when every Ledger level (`LEVEL_IDS`, not the boss) has all its Salvage, Remnants and Secrets.
 func is_ledger_complete() -> bool:
-	for id: StringName in Progress.LEVELS:
-		var level: Dictionary = _levels.get(String(id), {})
+	for id: String in LEVEL_IDS:
+		var level: Dictionary = _levels.get(id, {})
 		if level.is_empty():
 			return false
 		if (level["salvage"] as Array).size() < SALVAGE_TOTAL or (level["remnants"] as Array).size() < REMNANTS_TOTAL \
@@ -180,7 +180,7 @@ func load_ledger() -> void:
 		var first: Variant = src.get("first_mark", "")
 		level["first_mark"] = first if first is String else ""
 		_levels[str(key)] = level
-	_check_ledger_complete(Progress.LEVELS[Progress.LEVELS.size() - 1])
+	_check_ledger_complete(StringName(LEVEL_IDS[LEVEL_IDS.size() - 1]))
 
 
 func _cap(list_key: String) -> int:

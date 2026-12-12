@@ -145,7 +145,7 @@ func test_the_open_secret_pays_one_point_and_a_tool_secret_does_not() -> void:
 	await _drop(rig)
 
 
-func test_only_the_first_mark_in_a_level_pays() -> void:
+func test_the_first_mark_pays_and_a_second_pays_in_levels_1_and_2() -> void:
 	var rig: Dictionary = await _rig()
 	var ledger: Node = rig["ledger"]
 	var skills: Node = rig["skills"]
@@ -158,12 +158,25 @@ func test_only_the_first_mark_in_a_level_pays() -> void:
 	ledger.call("report_secret", L1, &"l1_open", false)
 	if not (_mark(ledger, L1, "remnants") and _mark(ledger, L1, "secret")):
 		fail("the second and third Marks should still complete")
-	if skills.call("points_earned") != 1:
-		fail("a second Mark in the same level must pay 0, level 1 paid %d in all" % skills.call("points_earned"))
+	# #1507: level 1's second Mark pays 1 more, its third pays 0
+	if skills.call("points_earned") != 2:
+		fail("level 1 pays 1 for its first Mark and 1 for its second, paid %d in all" % skills.call("points_earned"))
 	# the next level's first Mark pays its own point
 	ledger.call("report_secret", L2, &"l2_open", false)
-	if skills.call("points_earned") != 2:
+	if skills.call("points_earned") != 3:
 		fail("level 2's first Mark should pay its own point, total %d" % skills.call("points_earned"))
+	ledger.call("report_salvage", L2, &"s0")
+	for i: int in 9:
+		ledger.call("report_salvage", L2, StringName("t%d" % i))
+	if skills.call("points_earned") != 4:
+		fail("level 2's second Mark should pay 1 more, total %d" % skills.call("points_earned"))
+	# level 3 pays only its first Mark (1); a second there pays 0
+	ledger.call("report_secret", L3, &"l3_open", false)
+	ledger.call("report_remnant", L3, &"r0")
+	ledger.call("report_remnant", L3, &"r1")
+	ledger.call("report_remnant", L3, &"r2")
+	if skills.call("points_earned") != 5:
+		fail("level 3 pays 1 for its first Mark and nothing for its second, total %d" % skills.call("points_earned"))
 	await _drop(rig)
 
 

@@ -10,6 +10,12 @@ const SECTION := "skills"
 ## DESIGN.md Points (Decided 2026-12-11): the first clear of the final boss pays the 4 points once
 ## meant for a harder difficulty. `award` keeps it to once per save and refuses it under Borrowed Time.
 const BOSS_CLEAR_POINTS := 4
+## Levels 1-3 and the boss (#1507): the boss is level 4 for progression and tools.
+const LEVEL_COUNT := 4
+## The first two levels pay a second point for their second Ledger Mark (DESIGN.md fun layer, #1507).
+const SECOND_MARK_LEVELS: Array[StringName] = [&"level_1", &"level_2"]
+## Save format written by this build (`[skills] format`). Missing = pre-#1507 (5 levels).
+const FORMAT := 2
 
 ## Where this instance saves. Tests set it before adding the node to the tree.
 var save_path: String = ""
@@ -24,6 +30,8 @@ var _level_reached: int = 1
 ## Tools the story has given this save (`grapple`, `volley`, `satchel`, `rage`) -> true. Used when no player is in
 ## the scene (title screen), so Upgrades shows nodes locked for tools not given yet (D-005).
 var _tools_given: Dictionary = {}
+## level id -> Mark names seen this save (`_on_ledger_mark_completed`).
+var _marks_seen: Dictionary = {}
 ## Picks held at the last `arena_started` / `boss_started`; only valid while that fight is running.
 var _arena_picks: Array[StringName] = []
 var _arena_picks_valid: bool = false
@@ -45,6 +53,7 @@ func _ready() -> void:
 	Events.restart_requested.connect(_on_restart_requested)
 	Events.tool_unlocked.connect(_on_tool_unlocked)
 	Events.ledger_first_mark.connect(_on_ledger_first_mark)
+	Events.ledger_mark_completed.connect(_on_ledger_mark_completed)
 
 
 func owns(id: StringName) -> bool:
@@ -220,6 +229,7 @@ func _set_open(value: bool) -> void:
 
 
 func _reach_level(level: int) -> void:
+	level = mini(level, LEVEL_COUNT)
 	if level > _level_reached:
 		_level_reached = level
 		_derive_tools_from_level()
@@ -229,11 +239,20 @@ func _reach_level(level: int) -> void:
 func _derive_tools_from_level() -> void:
 	if _level_reached >= 2:
 		_tools_given[&"rage"] = true
-	if _level_reached >= 3:
 		_tools_given[&"grapple"] = true
-	if _level_reached >= 4:
+	if _level_reached >= 3:
 		_tools_given[&"volley"] = true
 		_tools_given[&"satchel"] = true
+
+
+## The level (1-3, or 4 = boss) whose start gives `tool`; 0 for a tool no level gives.
+func _level_needed_for(tool: StringName) -> int:
+	match tool:
+		&"rage", &"grapple":
+			return 2
+		&"volley", &"satchel":
+			return 3
+	return 0
 
 
 func _give_tool(tool: StringName) -> void:
@@ -274,6 +293,18 @@ func _on_level_completed(level_id: StringName, _time_sec: float) -> void:
 ## D-006 fun layer: a level's first Ledger Mark pays one point (`award` keeps it to once per save).
 func _on_ledger_first_mark(level_id: StringName, _mark: StringName) -> void:
 	award(StringName("fun:" + String(level_id)), 1)
+
+
+## #1507: in levels 1 and 2 the second Mark pays one more point. Counts the Marks this save has seen.
+func _on_ledger_mark_completed(level_id: StringName, mark: StringName) -> void:
+	if not SECOND_MARK_LEVELS.has(level_id):
+		return
+	var marks: Array = _marks_seen.get(String(level_id), [])
+	if not marks.has(String(mark)):
+		marks.append(String(mark))
+	_marks_seen[String(level_id)] = marks
+	if marks.size() == 2:
+		award(StringName("fun2:" + String(level_id)), 1)
 
 
 ## The boss fight locks the tree like an arena but sends no `arena_started`, and pays nothing (D-005).
@@ -325,14 +356,25 @@ func _load() -> void:
 			var amount: Variant = (paid as Dictionary)[key]
 			if (key is String or key is StringName) and amount is int and amount > 0:
 				_paid[StringName(key)] = amount
+	var old_format: bool = int(cfg.get_value(SECTION, "format", 1)) < FORMAT
 	var reached: Variant = cfg.get_value(SECTION, "level_reached", 1)
 	if reached is int:
-		_level_reached = clampi(reached, 1, 5)
+		if old_format:
+			# Pre-#1507 save: old 2 -> 1, 3 -> 2, 4 -> 3, 5 -> boss (4), 1 stays.
+			reached = 4 if reached >= 5 else maxi(reached - 1, 1)
+		_level_reached = clampi(reached, 1, LEVEL_COUNT)
+	var seen: Variant = cfg.get_value(SECTION, "marks_seen", {})
+	if seen is Dictionary:
+		_marks_seen = (seen as Dictionary).duplicate()
 	var given: Variant = cfg.get_value(SECTION, "tools_given", [])
 	if given is Array:
 		for item: Variant in given:
 			if item is String or item is StringName:
-				_tools_given[StringName(item)] = true
+				var tool: StringName = StringName(item)
+				# A tool kept from an old save must still be earned at the mapped level.
+				if old_format and _level_needed_for(tool) > _level_reached:
+					continue
+				_tools_given[tool] = true
 	# Saves from before the record: derive it from how far the story got.
 	_derive_tools_from_level()
 	_owned = _legal_picks(_owned)
@@ -388,6 +430,8 @@ func _save() -> void:
 		paid[String(source)] = _paid[source]
 	cfg.set_value(SECTION, "owned", owned)
 	cfg.set_value(SECTION, "paid", paid)
+	cfg.set_value(SECTION, "format", FORMAT)
+	cfg.set_value(SECTION, "marks_seen", _marks_seen)
 	cfg.set_value(SECTION, "level_reached", _level_reached)
 	var given: Array[String] = []
 	for tool: StringName in _tools_given:

@@ -145,7 +145,7 @@ func test_boss_clear_survives_save_and_load() -> void:
 
 
 func test_design_point_sources_sum_to_27() -> void:
-	# DESIGN.md Points: arenas 9 + levels 4 + feats 5 + fun layer 5 + boss clear 4 = 27.
+	# DESIGN.md Points: arenas 9 + levels 4 (L1 1, L2 1, L3 2) + feats 5 + fun layer 5 + boss clear 4 = 27.
 	var arenas: int = 0
 	for arena: StringName in [&"l1_a1_dry_cistern", &"l1_a2_windmill_basin", &"l2_a1_crusher_pit",
 			&"l2_a2_hanging_derrick", &"l3_a1_slanted_bazaar", &"l3_a2_overpass_plaza",
@@ -154,10 +154,10 @@ func test_design_point_sources_sum_to_27() -> void:
 	if arenas != 9:
 		fail("9 arenas should pay 9 points, got %d" % arenas)
 	var levels: int = 0
-	for level: StringName in [&"level_1", &"level_2", &"level_3", &"level_4", &"level_5"]:
+	for level: StringName in [&"level_1", &"level_2", &"level_3"]:
 		levels += SkillTreeScript.level_points(level)
 	if levels != 4:
-		fail("levels should pay 4 points, got %d" % levels)
+		fail("levels should pay 4 points (1 + 1 + 2), got %d" % levels)
 	var boss: int = 4
 	var feats: int = 5
 	var fun_layer: int = 5
