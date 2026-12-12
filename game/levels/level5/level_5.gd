@@ -89,9 +89,6 @@ func _ready() -> void:
 	# The CSG nodes compute their meshes in a deferred call queued when they entered the tree; this call is queued
 	# after those, so the meshes exist when it runs.
 	_bake_csg.call_deferred()
-
-
-func _ready() -> void:
 	_connect_wake()
 
 

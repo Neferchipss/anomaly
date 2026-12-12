@@ -30,6 +30,10 @@ const ALLOWLIST := {
 	# reports objects/resources alive at shutdown. Not a gameplay error; a follow-up could free the world before quit.
 	"WARNING: ObjectDB instances leaked at exit (run with --verbose for details).": "headless quit with the level still in the tree",
 	"ERROR: N resources still in use at exit (run with --verbose for details).": "same cause: resources held by the still-loaded level at quit",
+	# Levels 4 and 5 walk ambience (#606) loads recorded files that #891 has not converted yet; one warning per bed.
+	# #891 removes both entries when the .ogg files land (the scan then fails on them as stale).
+	"WARNING: TraversalAmbience: bed 'outpost' has no recordings yet (#891), playing nothing for: sfx_amb_l4_wind_loop, sfx_amb_l4_artillery, sfx_amb_l4_radio_static": "L4 ambience recordings pending #891",
+	"WARNING: TraversalAmbience: bed 'wreck_interior' has no recordings yet (#891), playing nothing for: sfx_amb_l5_interior_loop, sfx_amb_l5_cable_creak, sfx_amb_l5_core_groan, sfx_amb_l5_wake_drop": "L5 ambience recordings pending #891",
 }
 
 

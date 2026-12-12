@@ -16,8 +16,9 @@ const ONE_SHOT_KINDS: Array[StringName] = [&"knock", &"skitter", &"groan"]
 const GROAN_MIN_GAP_S: float = 25.0
 
 ## Beds made of recorded files (#606), not synth. `loop` and every `shots` id resolve to
-## `res://audio/sfx/ambience/<id>_NN.ogg` (NN = 01, 02, ...; all takes found are used). A missing id is
-## skipped with one `push_warning`. Each shot maps to (min, max) seconds between plays.
+## `res://audio/sfx/ambience/<id>_NN.ogg` (NN = 01, 02, ...; all takes found are used). Missing ids are
+## skipped, with one `push_warning` per bed naming them all (MISSING_WARNING; the engine-log scan allows
+## exactly that text until #891 adds the files). Each shot maps to (min, max) seconds between plays.
 const FILE_DIR := "res://audio/sfx/ambience/"
 const FILE_BEDS: Dictionary = {
 	&"outpost": {
@@ -42,6 +43,8 @@ const WAKE_DUCK_S: float = 1.5
 ## How long the drop holds when its file is missing (the C5B shudder, SFX-LIST length).
 const WAKE_HOLD_FALLBACK_S: float = 6.0
 const MAX_TAKES: int = 9
+## One warning per file bed that is missing recordings: bed, then the missing ids joined by ", ".
+const MISSING_WARNING := "TraversalAmbience: bed '%s' has no recordings yet (#891), playing nothing for: %s"
 
 ## Emitted for every one-shot, after it starts playing. `volume_db` is before the fade.
 signal one_shot_played(kind: StringName, stream: AudioStreamWAV, volume_db: float, pitch: float, at: Vector3)
@@ -238,11 +241,14 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 	_arena_id = &""
 
 
-## Loads the recorded loop and one-shots of a file bed; warns once per missing id and skips it.
+## Loads the recorded loop and one-shots of a file bed; skips missing ids and warns once for the bed.
 func _setup_file_bed() -> void:
 	var spec: Dictionary = FILE_BEDS[bed]
+	var missing: PackedStringArray = PackedStringArray()
 	var loop_takes: Array = _load_takes(spec["loop"])
-	if not loop_takes.is_empty():
+	if loop_takes.is_empty():
+		missing.append(String(spec["loop"]))
+	else:
 		var loop: AudioStream = loop_takes[0]
 		if loop is AudioStreamOggVorbis:
 			(loop as AudioStreamOggVorbis).loop = true
@@ -251,10 +257,15 @@ func _setup_file_bed() -> void:
 	for id: StringName in shots:
 		var takes: Array = _load_takes(id)
 		if takes.is_empty():
+			missing.append(String(id))
 			continue
 		_file_takes[id] = takes
 		_kinds.append(id)
 		_file_gaps[id] = shots[id]
+	if bed == &"wreck_interior" and _load_takes(WAKE_DROP_ID).is_empty():
+		missing.append(String(WAKE_DROP_ID))
+	if not missing.is_empty():
+		push_warning(MISSING_WARNING % [bed, ", ".join(missing)])
 
 
 func _load_takes(id: StringName) -> Array:
@@ -266,8 +277,6 @@ func _load_takes(id: StringName) -> Array:
 		var stream: AudioStream = load(path) as AudioStream
 		if stream != null:
 			out.append(stream)
-	if out.is_empty():
-		push_warning("TraversalAmbience: no recording for '%s' (expected %s%s_01.ogg); skipped" % [id, FILE_DIR, id])
 	return out
 
 
