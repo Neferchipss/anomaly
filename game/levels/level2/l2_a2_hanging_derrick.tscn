@@ -193,7 +193,8 @@ transform = Transform3D(0.9397, 0.2835, -0.1913, 0, 0.5592, 0.829, 0.342, -0.779
 light_color = Color(1, 0.88, 0.74, 1)
 light_energy = 1.25
 shadow_enabled = true
-directional_shadow_max_distance = 120.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 21)
@@ -580,46 +581,55 @@ glb_path = "res://art/env/level2/dd_mast.glb"
 transform = Transform3D(-0.50104, 0.26289, -0.82465, 0, 0.95274, 0.30382, 0.86543, 0.1522, -0.47743, 0, 8.5, 0)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_jib.glb"
+ink_hull = false
 
 [node name="Jib1_Drop" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.5, 12.05, -5.5)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_hook_drop.glb"
+ink_hull = false
 
 [node name="Jib1_Pendant" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(-0.50104, -0.0712, -0.86054, 0, 0.99661, -0.08208, 0.86543, -0.04122, -0.49821, 0, 13.1, 0)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_pendant.glb"
+ink_hull = false
 
 [node name="Jib2" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(-0.50104, -0.26289, 0.82465, 0, 0.95274, 0.30382, -0.86543, 0.1522, -0.47743, 0, 8.5, 0)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_jib.glb"
+ink_hull = false
 
 [node name="Jib2_Drop" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.5, 12.05, -5.5)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_hook_drop.glb"
+ink_hull = false
 
 [node name="Jib2_Pendant" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(-0.50104, 0.0712, 0.86054, 0, 0.99661, -0.08208, -0.86543, -0.04122, -0.49821, 0, 13.1, 0)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_pendant.glb"
+ink_hull = false
 
 [node name="Jib3" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1, 0, 0, 0, 0.95293, 0.30382, 0, -0.3032, 0.95486, 0, 8.5, 0)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_jib.glb"
+ink_hull = false
 
 [node name="Jib3_Drop" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 12.05, 11)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_hook_drop.glb"
+ink_hull = false
 
 [node name="Jib3_Pendant" type="Node3D" parent="Dressing/Crane"]
 transform = Transform3D(1, 0, 0, 0, 0.99663, -0.08202, -0, 0.08202, 0.99665, 0, 13.1, 0)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_pendant.glb"
+ink_hull = false
 
 [node name="KiteNests" type="Node3D" parent="Dressing"]
 
@@ -780,51 +790,61 @@ glb_path = "res://art/env/level2/dd_wall_crest.glb"
 transform = Transform3D(-0.2596, 0.5927, -0.93, 0, 1.47761, 0.4, 0.96572, 0.15933, -0.25, -9.5, 12, -5.5)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="Web_J1_N" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99904, -0.02371, 0.05, 0, 1.50575, 0.41, -0.04382, 0.5405, -1.14, -9.5, 12, -5.5)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="Web_J2_E" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.2596, -0.5927, 0.93, 0, 1.47761, 0.4, -0.96572, 0.15933, -0.25, 9.5, 12, -5.5)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="Web_J2_N" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99904, 0.02371, -0.05, 0, 1.50575, 0.41, 0.04382, 0.5405, -1.14, 9.5, 12, -5.5)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="Web_J3_W" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(0.59354, 0.49099, -0.8, -0, 1.47912, 0.41, 0.8048, -0.36211, 0.59, 0, 12, 11)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="Web_J3_E" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(0.59354, -0.49099, 0.8, 0, 1.47912, 0.41, -0.8048, -0.36211, 0.59, 0, 12, 11)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="Relay_W" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.98824, 0.09053, -0.26, 0, 3.14477, 0.32, 0.15294, 0.58499, -1.68, 0, 13.1, 0)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="Relay_E" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.98824, -0.09053, 0.26, 0, 3.14477, 0.32, -0.15294, 0.58499, -1.68, 0, 13.1, 0)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="WreckRun_W" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.9982, 0.04824, -0.74, 0, 5.94582, 1.67, 0.05996, 0.80307, -12.32, -2.6, 16.3, -16.8)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="WreckRun_E" type="Node3D" parent="Dressing/Cables"]
 transform = Transform3D(-0.99994, -0.00808, 0.14, 0, 5.95775, 1.47, -0.01136, 0.71078, -12.32, 2.6, 16.3, -16.8)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_cable_span.glb"
+ink_hull = false
 
 [node name="ChuteScreens" type="Node3D" parent="Dressing"]
 
