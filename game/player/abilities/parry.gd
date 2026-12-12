@@ -36,8 +36,6 @@ var _parried_this_swing := false
 var _connected := true
 var _recovery_left: float = 0.0
 var _held: Array[Held] = []
-var _blade: Node3D
-var _blade_tween: Tween
 
 @onready var _player: Player = owner as Player
 @onready var _camera: Camera3D = _player.get_node(^"Camera")
@@ -47,7 +45,6 @@ func _ready() -> void:
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
 	Events.player_died.connect(reset)
-	_build_blade()
 
 
 func _physics_process(delta: float) -> void:
@@ -100,7 +97,6 @@ func press() -> bool:
 	_window_s = Tune.data.parry_window_rage_s if rage_active else Tune.data.parry_window_s
 	_parried_this_swing = false
 	_connected = false
-	_animate_blade()
 	swing_started.emit()
 	for held: Held in _held.duplicate():
 		_held.erase(held)
@@ -227,7 +223,7 @@ func _strike_melee() -> void:
 				or _is_walled_off(target as Node3D):
 			continue
 		done.append(target)
-		_hit_with_blade(target as Node3D)
+		_hit_with_bash(target as Node3D)
 
 
 func _in_cone(target: Node3D) -> bool:
@@ -251,7 +247,7 @@ func _is_walled_off(target: Node3D) -> bool:
 	return collider != target and not target.is_ancestor_of(collider)
 
 
-func _hit_with_blade(target: Node3D) -> void:
+func _hit_with_bash(target: Node3D) -> void:
 	var amount: float = Tune.data.melee_damage
 	var health: DamageableScript = DamageableScript.find_on(target)
 	var dealt: float = amount
@@ -280,40 +276,6 @@ func _can_stagger(target: Node) -> bool:
 		return false
 	return target.has_method(&"get_effective_max_health") \
 			and target.call(&"get_effective_max_health") <= Tune.data.melee_stagger_max_health
-
-
-## Placeholder forearm blade, until the viewmodel exists.
-func _build_blade() -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.05, 0.09, 0.55)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.75, 0.76, 0.8)
-	material.metallic = 0.6
-	material.roughness = 0.35
-	mesh.material = material
-	var blade := MeshInstance3D.new()
-	blade.mesh = mesh
-	blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	blade.position = Vector3(0.0, 0.0, -0.25)
-	_blade = Node3D.new()
-	_blade.name = "ParryBlade"
-	_blade.add_child(blade)
-	_blade.visible = false
-	_camera.add_child.call_deferred(_blade)
-
-
-func _animate_blade() -> void:
-	if _blade_tween != null:
-		_blade_tween.kill()
-	_blade.visible = true
-	_blade.position = Vector3(-0.38, -0.22, -0.45)
-	_blade.rotation = Vector3(0.1, -0.2, 0.9)
-	_blade_tween = create_tween()
-	_blade_tween.set_parallel(true)
-	_blade_tween.tween_property(_blade, ^"position", Vector3(0.16, -0.12, -0.55), Tune.data.melee_connect_s)
-	_blade_tween.tween_property(_blade, ^"rotation", Vector3(0.0, 1.0, 0.5), Tune.data.melee_connect_s)
-	_blade_tween.chain().tween_interval(Tune.data.melee_connect_s)
-	_blade_tween.chain().tween_callback(_blade.hide)
 
 
 func _on_rage_activated() -> void:
