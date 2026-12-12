@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hbyccb5rs4px"
-path="res://.godot/imported/boss_machine_T_boss_machine_palette.png-149c0b14100dc21f67e39b7189ce9ea8.ctex"
+path.s3tc="res://.godot/imported/boss_machine_T_boss_machine_palette.png-149c0b14100dc21f67e39b7189ce9ea8.s3tc.ctex"
+path.etc2="res://.godot/imported/boss_machine_T_boss_machine_palette.png-149c0b14100dc21f67e39b7189ce9ea8.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a86a38382b95a81d470de6d5eef2946c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://art/env/level5/boss_machine/boss_machine_T_boss_machine_palette.png"
-dest_files=["res://.godot/imported/boss_machine_T_boss_machine_palette.png-149c0b14100dc21f67e39b7189ce9ea8.ctex"]
+dest_files=["res://.godot/imported/boss_machine_T_boss_machine_palette.png-149c0b14100dc21f67e39b7189ce9ea8.s3tc.ctex", "res://.godot/imported/boss_machine_T_boss_machine_palette.png-149c0b14100dc21f67e39b7189ce9ea8.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
