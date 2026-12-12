@@ -30,9 +30,12 @@ var _time_since_gain: float = 0.0
 var _unlocked: bool = true
 ## Weakpoint kills during the current activation (Embers).
 var _weak_kills: int = 0
+## `Events.rage_ending` has gone out for this activation.
+var _ending_sent: bool = false
 
 
 func _ready() -> void:
+	add_child(RageChord.new())
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.player_died.connect(_on_player_died)
 	Events.enemy_killed.connect(_on_enemy_killed)
@@ -61,7 +64,7 @@ func is_unlocked() -> bool:
 
 func _physics_process(delta: float) -> void:
 	# a dead player can't activate: `Player/Health` turns input off
-	if get_parent().get(&"input_enabled") and Input.is_action_just_pressed(&"rage") and try_activate():
+	if get_parent().get(&"input_enabled") and RageChord.just_pressed() and try_activate():
 		return
 	step(delta)
 
@@ -72,6 +75,7 @@ func try_activate() -> bool:
 		return false
 	is_active = true
 	_weak_kills = 0
+	_ending_sent = false
 	active_time_left = Tune.data.rage_duration_s
 	Events.rage_activated.emit()
 	return true
@@ -116,6 +120,9 @@ func step(delta: float) -> void:
 		active_time_left -= delta
 		if active_time_left <= TIME_EPSILON:
 			_end_rage()
+		elif not _ending_sent and active_time_left <= tune.rage_end_warning_s + TIME_EPSILON:
+			_ending_sent = true
+			Events.rage_ending.emit()
 		return
 
 	var floor_value: float = tune.rage_drain_floor if has_passed_floor else 0.0
