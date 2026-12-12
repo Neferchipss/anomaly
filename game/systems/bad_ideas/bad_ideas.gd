@@ -5,7 +5,8 @@ extends Node
 ##
 ## Unlock: the first three Contraband items reported to the Ledger unlock `ink_only`, `red_ink`,
 ## `pinata_dead` in that order; later Contraband is stored for the classes not built yet.
-## Effects exist as child nodes only while the Bad Idea is active AND `can_use(level)`; they hook
+## Effects exist as child nodes only while the Bad Idea is active AND the run in play is on a level that
+## was already finished when it started (checked again on every scene change); they hook
 ## `Events.enemy_killed` and a CanvasLayer and never touch weapon, enemy or level scenes.
 ## Selection UI is a later task: call `set_active(id, on)`.
 
@@ -49,9 +50,10 @@ var _contraband: Array[String] = []
 var _active: Array[StringName] = []
 ## Badges earned: level id -> Array of idea ids.
 var _badges: Dictionary = {}
-var _snap_level: StringName = &""
-var _snap_active: Array[StringName] = []
-var _snap_applies: Array[StringName] = []
+## The run in play, captured when it starts: its level, its scene and whether that level was finished then.
+var _run_level: StringName = &""
+var _run_scene: int = 0
+var _run_finished: bool = false
 var _effects: Dictionary = {}
 
 
@@ -61,6 +63,8 @@ func _ready() -> void:
 		Events.ledger_item_found.connect(_on_ledger_item_found)
 	if not Events.level_completed.is_connected(_on_level_completed):
 		Events.level_completed.connect(_on_level_completed)
+	if not get_tree().scene_changed.is_connected(_on_scene_changed):
+		get_tree().scene_changed.connect(_on_scene_changed)
 	_refresh()
 
 
@@ -83,7 +87,7 @@ func class_of(id: StringName) -> StringName:
 	return &""
 
 
-## True while any active Mercy idea applies (on a finished level).
+## True while any active Mercy idea applies to the run in play. A first clear stays false to the end.
 func borrowed_time() -> bool:
 	for id: StringName in MERCY:
 		if applies(id):
@@ -91,9 +95,9 @@ func borrowed_time() -> bool:
 	return false
 
 
-## Is this idea switched on AND allowed on the level in play?
+## Is this idea switched on AND allowed on the run in play?
 func applies(id: StringName) -> bool:
-	return _active.has(id) and can_use(current_level())
+	return _active.has(id) and _run_allows()
 
 
 func active() -> Array[StringName]:
@@ -144,8 +148,10 @@ func current_level() -> StringName:
 	return &""
 
 
+## Starts a run on this level (tests and dev scenes; the game goes by the current scene).
 func set_level(id: StringName) -> void:
 	level_id = id
+	_start_run()
 	_refresh()
 	changed.emit()
 
@@ -229,6 +235,7 @@ func reset() -> void:
 	_active.clear()
 	_badges = {}
 	_save_if_enabled()
+	_start_run()
 	_refresh()
 	changed.emit()
 
@@ -240,25 +247,21 @@ func _on_ledger_item_found(for_level: StringName, kind: StringName, item_id: Str
 
 func _on_level_completed(finished: StringName, _time: float) -> void:
 	_award_badges(finished)
-	_refresh()
 
 
 ## A badge per Spite idea that applied when the level was finished, unless a Mercy idea was on.
-## Reads the snapshot taken while playing, because Progress may already count this finish.
 ## Never points: badges are only a mark on the level card.
 func _award_badges(finished: StringName) -> void:
-	if _snap_level != finished:
-		_take_snapshot()
-	if _snap_level != finished:
+	if not _run_allows() or _run_level != finished:
 		return
 	for id: StringName in MERCY:
-		if _snap_active.has(id):
+		if _active.has(id):
 			return
 	var key := String(finished)
 	var list: Array = _badges.get(key, [])
 	var added := false
 	for id: StringName in SPITE_IDS:
-		if _snap_applies.has(id) and not list.has(String(id)):
+		if _active.has(id) and not list.has(String(id)):
 			list.append(String(id))
 			added = true
 	if added:
@@ -267,13 +270,29 @@ func _award_badges(finished: StringName) -> void:
 		changed.emit()
 
 
-## Remembers which ideas apply to the level in play (called while playing, never after a finish).
-func _take_snapshot() -> void:
-	_snap_level = current_level()
-	_snap_active = _active.duplicate()
-	_snap_applies.clear()
-	if can_use(_snap_level):
-		_snap_applies = _active.duplicate()
+func _on_scene_changed() -> void:
+	_start_run()
+	_refresh()
+
+
+func _start_run() -> void:
+	_run_level = current_level()
+	_run_scene = _scene_id()
+	_run_finished = can_use(_run_level)
+
+
+## Was the level in play already finished when this run started? Never re-read mid-run: `Progress` records
+## a first clear before other `level_completed` listeners ask. A level or scene not captured yet (nodes
+## ask from `_ready`, before `scene_changed`) starts its run here.
+func _run_allows() -> bool:
+	if current_level() != _run_level or _scene_id() != _run_scene:
+		_start_run()
+	return debug_override or _run_finished
+
+
+func _scene_id() -> int:
+	var scene: Node = get_tree().current_scene if is_inside_tree() else null
+	return scene.get_instance_id() if scene != null else 0
 
 
 func _save_if_enabled() -> void:
@@ -285,8 +304,7 @@ func _save_if_enabled() -> void:
 func _refresh() -> void:
 	if not is_inside_tree():
 		return
-	_take_snapshot()
-	var usable: bool = can_use(current_level())
+	var usable: bool = _run_allows()
 	_sync_effect(INK_ONLY, InkOnlyScript, usable and _active.has(INK_ONLY))
 	_sync_effect(RED_INK, RedInkScript, usable and _active.has(RED_INK))
 	_sync_effect(PINATA_DEAD, PinataScript, usable and _active.has(PINATA_DEAD))
