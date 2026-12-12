@@ -8,7 +8,7 @@ const PATH := "user://skills.cfg"
 const HEADLESS_PATH := "user://skills_headless.cfg"
 const SECTION := "skills"
 ## DESIGN.md Points (Decided 2026-12-11): the first clear of the final boss pays the 4 points once
-## meant for a harder difficulty. `award` keeps it to once per save and refuses it under Borrowed Time.
+## meant for the cut hard mode. `award` keeps it to once per save and refuses it under Borrowed Time.
 const BOSS_CLEAR_POINTS := 4
 
 ## Where this instance saves. Tests set it before adding the node to the tree.
