@@ -130,11 +130,34 @@ func _ready() -> void:
 	_build_pools()
 	Events.explosion.connect(_on_explosion)
 	set_process(false)
+	_connect_level_reset()
 
 
 func _exit_tree() -> void:
 	if Events.explosion.is_connected(_on_explosion):
 		Events.explosion.disconnect(_on_explosion)
+	_disconnect_level_reset()
+
+
+## A new or restarted level starts clean: no stains, holes or gibs from the last run (#1553).
+func _connect_level_reset() -> void:
+	var tree: SceneTree = get_tree()
+	if tree != null and not tree.scene_changed.is_connected(_on_level_reset):
+		tree.scene_changed.connect(_on_level_reset)
+	if not Events.restart_requested.is_connected(_on_level_reset):
+		Events.restart_requested.connect(_on_level_reset)
+
+
+func _disconnect_level_reset() -> void:
+	var tree: SceneTree = get_tree()
+	if tree != null and tree.scene_changed.is_connected(_on_level_reset):
+		tree.scene_changed.disconnect(_on_level_reset)
+	if Events.restart_requested.is_connected(_on_level_reset):
+		Events.restart_requested.disconnect(_on_level_reset)
+
+
+func _on_level_reset() -> void:
+	clear_all()
 
 
 func _process(delta: float) -> void:
