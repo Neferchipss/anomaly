@@ -7,6 +7,7 @@ extends "res://levels/arena/arena_door.gd"
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const PropSfxSynthScript := preload("res://levels/props/arena_prop_sfx_synth.gd")
+const PropWeld := preload("res://levels/props/prop_weld.gd")
 
 signal hiss_played()
 
@@ -47,6 +48,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	_attach_model()
+	PropWeld.weld(get_node_or_null("Model/shutter_frame") as MeshInstance3D, 0.25)
+	PropWeld.weld(get_node_or_null("Slab/shutter_slab/shutter_slab_body") as MeshInstance3D, 0.27)
 	if frame_kit:
 		_use_kit_frame()
 	_setup_hiss_audio()

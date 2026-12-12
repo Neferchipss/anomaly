@@ -57,7 +57,6 @@ shading_mode = 0
 albedo_color = Color(1, 0.9569, 0.8784, 1)
 
 [sub_resource type="ShaderMaterial" id="mat_chevron_main"]
-next_pass = SubResource("mat_ink_outline")
 shader = ExtResource("2_chevron_shader")
 shader_parameter/dark_color = Color(0.094, 0.082, 0.094, 1)
 shader_parameter/bone_color = Color(0.918, 0.89, 0.812, 1)
@@ -68,7 +67,6 @@ shader_parameter/border_width_m = 0.028
 shader_parameter/chevron_direction = 1.0
 
 [sub_resource type="ShaderMaterial" id="mat_chevron_lower"]
-next_pass = SubResource("mat_ink_outline")
 shader = ExtResource("2_chevron_shader")
 shader_parameter/dark_color = Color(0.094, 0.082, 0.094, 1)
 shader_parameter/bone_color = Color(0.918, 0.89, 0.812, 1)
