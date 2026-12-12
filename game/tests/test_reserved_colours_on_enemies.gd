@@ -11,7 +11,7 @@ const ROOTS: Array[String] = ["res://enemies", "res://vfx"]
 
 ## Node names (or any ancestor's name) that may carry amber: weakpoints and their visuals.
 const AMBER_NAME_HINTS: Array[String] = [
-	"weakpoint", "hurtbox", "hitbox", "mask", "bottle", "liftcore", "lift_core", "crown", "drum",
+	"weakpoint", "knuckle", "hurtbox", "hitbox", "mask", "bottle", "liftcore", "lift_core", "crown", "drum",
 	"reartank", "rear_tank", "iris", "valve", "heart", "damagenumber", "damage_number", "stagger",
 ]
 ## Node names (or any ancestor's name) that may carry cyan: parry tells, flashes and the reflected shot.

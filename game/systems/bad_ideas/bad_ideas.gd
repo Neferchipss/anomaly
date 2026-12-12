@@ -20,10 +20,16 @@ const RED_INK := &"red_ink"
 const PINATA_DEAD := &"pinata_dead"
 const HOT_VOLLEY := &"hot_volley"
 const SPARE_PARTS := &"spare_parts"
-## Unlock order for the first Contraband items (proposal C table: Looks, then Mercy; Spite comes later).
-const IDS: Array[StringName] = [INK_ONLY, RED_INK, PINATA_DEAD, HOT_VOLLEY, SPARE_PARTS]
+## Spite class (D-006 C section 4): harder on purpose; counts normally and earns a badge.
+const DEAD_WEIGHT := &"dead_weight"
+const PAPER_SKIN := &"paper_skin"
+## Unlock order, proposal C's table order: Looks, Mercy, Spite. Contraband number n unlocks IDS[n-1].
+const IDS: Array[StringName] = [INK_ONLY, RED_INK, PINATA_DEAD, HOT_VOLLEY, SPARE_PARTS, DEAD_WEIGHT, PAPER_SKIN]
 ## Mercy ideas make the run "Borrowed Time": no skill points, Marks or badges.
 const MERCY: Array[StringName] = [HOT_VOLLEY, SPARE_PARTS]
+const SPITE_IDS: Array[StringName] = [DEAD_WEIGHT, PAPER_SKIN]
+## Display names for the level card badges.
+const NAMES: Dictionary = {DEAD_WEIGHT: "Dead Weight", PAPER_SKIN: "Paper Skin"}
 
 const InkOnlyScript := preload("res://systems/bad_ideas/ink_only_effect.gd")
 const RedInkScript := preload("res://systems/bad_ideas/red_ink_effect.gd")
@@ -41,6 +47,11 @@ var progress: Progress = null
 ## Contraband "level:id" keys in the order they were found (all of them, also past the first three).
 var _contraband: Array[String] = []
 var _active: Array[StringName] = []
+## Badges earned: level id -> Array of idea ids.
+var _badges: Dictionary = {}
+var _snap_level: StringName = &""
+var _snap_active: Array[StringName] = []
+var _snap_applies: Array[StringName] = []
 var _effects: Dictionary = {}
 
 
@@ -56,8 +67,9 @@ func _ready() -> void:
 func unlocked(id: StringName) -> bool:
 	if debug_override:
 		return IDS.has(id)
-	var index: int = IDS.find(id)
-	return index >= 0 and _contraband.size() > index
+	if not IDS.has(id):
+		return false
+	return _contraband.size() >= IDS.find(id) + 1
 
 
 ## `&"looks"`, `&"mercy"` or `&"spite"` (empty for an unknown id).
@@ -66,6 +78,8 @@ func class_of(id: StringName) -> StringName:
 		return &"looks"
 	if MERCY.has(id):
 		return &"mercy"
+	if SPITE_IDS.has(id):
+		return &"spite"
 	return &""
 
 
@@ -136,6 +150,16 @@ func set_level(id: StringName) -> void:
 	changed.emit()
 
 
+## Badges earned on a level, in the order they were earned.
+func badges(for_level: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var list: Variant = _badges.get(String(for_level), [])
+	if list is Array:
+		for entry: Variant in (list as Array):
+			out.append(StringName(str(entry)))
+	return out
+
+
 ## Is this effect running right now?
 func effect_running(id: StringName) -> bool:
 	return _effects.has(id) and is_instance_valid(_effects[id])
@@ -165,13 +189,14 @@ func save_state() -> bool:
 	var active_names: Array = []
 	for id: StringName in _active:
 		active_names.append(String(id))
-	var data: Dictionary = {"version": VERSION, "contraband": _contraband, "active": active_names}
+	var data: Dictionary = {"version": VERSION, "contraband": _contraband, "active": active_names, "badges": _badges}
 	return SafeSave.write_text(save_path, JSON.stringify(data))
 
 
 func load_state() -> void:
 	_contraband.clear()
 	_active.clear()
+	_badges = {}
 	var parsed: Variant = SafeSave.read_json(save_path)
 	if not (parsed is Dictionary):
 		_refresh()
@@ -185,6 +210,11 @@ func load_state() -> void:
 		for key: Variant in (data["contraband"] as Array):
 			if (key is String or key is StringName) and not _contraband.has(str(key)):
 				_contraband.append(str(key))
+	if data.get("badges") is Dictionary:
+		for key: Variant in (data["badges"] as Dictionary):
+			var list: Variant = (data["badges"] as Dictionary)[key]
+			if list is Array:
+				_badges[str(key)] = (list as Array).map(func(e: Variant) -> String: return str(e))
 	if data.get("active") is Array:
 		for entry: Variant in (data["active"] as Array):
 			var id := StringName(str(entry))
@@ -197,6 +227,7 @@ func load_state() -> void:
 func reset() -> void:
 	_contraband.clear()
 	_active.clear()
+	_badges = {}
 	_save_if_enabled()
 	_refresh()
 	changed.emit()
@@ -207,8 +238,42 @@ func _on_ledger_item_found(for_level: StringName, kind: StringName, item_id: Str
 		on_contraband(for_level, item_id)
 
 
-func _on_level_completed(_level: StringName, _time: float) -> void:
+func _on_level_completed(finished: StringName, _time: float) -> void:
+	_award_badges(finished)
 	_refresh()
+
+
+## A badge per Spite idea that applied when the level was finished, unless a Mercy idea was on.
+## Reads the snapshot taken while playing, because Progress may already count this finish.
+## Never points: badges are only a mark on the level card.
+func _award_badges(finished: StringName) -> void:
+	if _snap_level != finished:
+		_take_snapshot()
+	if _snap_level != finished:
+		return
+	for id: StringName in MERCY:
+		if _snap_active.has(id):
+			return
+	var key := String(finished)
+	var list: Array = _badges.get(key, [])
+	var added := false
+	for id: StringName in SPITE_IDS:
+		if _snap_applies.has(id) and not list.has(String(id)):
+			list.append(String(id))
+			added = true
+	if added:
+		_badges[key] = list
+		_save_if_enabled()
+		changed.emit()
+
+
+## Remembers which ideas apply to the level in play (called while playing, never after a finish).
+func _take_snapshot() -> void:
+	_snap_level = current_level()
+	_snap_active = _active.duplicate()
+	_snap_applies.clear()
+	if can_use(_snap_level):
+		_snap_applies = _active.duplicate()
 
 
 func _save_if_enabled() -> void:
@@ -220,6 +285,7 @@ func _save_if_enabled() -> void:
 func _refresh() -> void:
 	if not is_inside_tree():
 		return
+	_take_snapshot()
 	var usable: bool = can_use(current_level())
 	_sync_effect(INK_ONLY, InkOnlyScript, usable and _active.has(INK_ONLY))
 	_sync_effect(RED_INK, RedInkScript, usable and _active.has(RED_INK))

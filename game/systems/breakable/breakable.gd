@@ -206,6 +206,9 @@ func _level_id() -> StringName:
 # --- drops -----------------------------------------------------------------
 
 func _drop_supply(source: Node) -> void:
+	var ideas: Node = get_node_or_null(^"/root/BadIdeas")
+	if ideas != null and ideas.has_method(&"applies") and ideas.call(&"applies", &"dead_weight"):
+		return  # Dead Weight: still breaks and still counts Salvage, drops nothing
 	var player: Node = _find_player(source)
 	var gun: Node = player.get_node_or_null(^"Camera/MultiF") if player != null else null
 	var hp: float = 1.0e9

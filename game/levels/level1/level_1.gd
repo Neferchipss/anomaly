@@ -25,6 +25,9 @@ const STRIP: Dictionary = {
 	&"Ridge": ["Geometry/VistaBackdrop/WreckSilhouette"],
 }
 
+## Route order of the pieces, for section streaming (#779).
+const PIECE_ORDER: Array[String] = ["Ridge", "A1DryCistern", "Culvert", "A2WindmillBasin", "ExitConnector"]
+
 const START_TOOLS: Array[StringName] = []
 
 ## The Ledger reads this when a prop under this node reports Salvage.
@@ -33,9 +36,16 @@ var level_id: StringName = &"level_1"
 @export var ambience_path: NodePath = NodePath("TraversalAmbience")
 ## The one wreck kept (the Windmill Basin's). The ambience groans come from it.
 @export var wreck_path: NodePath = NodePath("A2WindmillBasin/Geometry/WreckLandmark")
+## Where the wreck lives once streaming has lifted it out of its piece (#779): it is the beacon seen from every piece.
+const WRECK_HOME := "WreckLandmark"
 
 var _ambience: Node = null
 var _wreck: Node3D = null
+## #779: pieces more than one away from the player's piece are hidden and not processed.
+var _streaming: LevelStreaming = null
+var _piece_starts: PackedFloat32Array = PackedFloat32Array()
+var _player: Node3D = null
+var _piece_index: int = -1
 
 
 func _enter_tree() -> void:
@@ -59,9 +69,43 @@ func _ready() -> void:
 	if unlocks != null:
 		unlocks.call(&"start_with", START_TOOLS)
 	InkHullMerge.merge(self)
+	_setup_streaming()
+
+
+func _setup_streaming() -> void:
+	# The wreck is seen from the whole route, so it must not switch off with the Windmill Basin.
+	if _wreck != null and _wreck.get_parent() != self:
+		_wreck.reparent(self, true)
+		_wreck.name = WRECK_HOME
+	var pieces: Array[Node3D] = []
+	for piece_name: String in PIECE_ORDER:
+		var piece := get_node_or_null(NodePath(piece_name)) as Node3D
+		if piece != null:
+			pieces.append(piece)
+			_piece_starts.append(piece.global_position.z)
+	_player = get_node_or_null(^"Player") as Node3D
+	_streaming = LevelStreaming.new(pieces, 1)
+	_stream_to_player()
+
+
+## The piece the player stands in (route order); the pieces beside it stay on.
+func current_piece_index() -> int:
+	return _piece_index
+
+
+## Re-evaluates the player's piece and switches the pieces if it changed (also called at level start).
+func _stream_to_player() -> void:
+	if _streaming == null:
+		return
+	var z: float = _player.global_position.z if _player != null else 0.0
+	var idx: int = LevelStreaming.index_for_z(_piece_starts, z)
+	if idx != _piece_index:
+		_piece_index = idx
+		_streaming.update(idx)
 
 
 func _process(_delta: float) -> void:
+	_stream_to_player()
 	if _ambience == null or _wreck == null:
 		return
 	var cam: Camera3D = get_viewport().get_camera_3d()

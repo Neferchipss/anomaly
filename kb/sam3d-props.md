@@ -45,3 +45,6 @@ Use one everyday noun that names the whole silhouette: "barrel", "box", "tank", 
 `game/tools/proof/sam3d_scenes.py` writes the scene files. It adds **simple collision**: a box shape per prop, a cylinder for `tyre_stack`, and none for `oil_lantern`, `toolbox` and `field_radio`.
 
 Do not keep the raw lift's UVs or normals: AI lifts have no normals and split vertices, so weld, decimate, re-UV and re-bake.
+
+## Many copies in one level (#928)
+5,800 triangles is fine for one prop and too much for one placed 20 times (grapple anchors): four arenas and four levels went over `test_perf_budget`. `game/tools/proof/sam3d_lowpoly.gd` makes a low-poly copy in Godot itself, no Blender: it keeps the lift's vertices, UVs and material and takes one of Godot's own LOD index lists (half, a quarter, an eighth of the triangles), then saves a small scene. The mesh carries meta `sam3d_source`. Side-by-side proof: `game/tools/proof/sam3d_lowpoly_compare.tscn`. Up close, the anchor's ring turns slightly six-sided at 724 tris; the hatch at 2,900 looks the same; the hatch's next step (about 1,600) breaks the mesh, so stop at half there.
