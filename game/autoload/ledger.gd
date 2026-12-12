@@ -5,6 +5,8 @@ extends Node
 ## It does NOT pay the skill point (waits on the skill tree, #523): listen to `Events.ledger_first_mark`.
 
 const SAVE_PATH := "user://ledger.json"
+## Headless runs (tests, bots) save here, wiped at start, so they never touch the player's own ledger.
+const HEADLESS_PATH := "user://ledger_headless.json"
 const VERSION := 1
 
 ## Fixed counts per level (D-006 section 1-3).
@@ -24,8 +26,9 @@ const MARK_SECRET := &"secret"
 ## Contraband id of the 100% Ledger award (D-006 C section 4): every level's full Ledger.
 const LEDGER_COMPLETE := &"ledger_complete"
 
-## Where this instance saves. Tests point it elsewhere.
-var save_path: String = SAVE_PATH
+## Where this instance saves. Empty = chosen in `_ready` (headless: HEADLESS_PATH, else SAVE_PATH).
+## Tests set it before adding the node to the tree, or before `load_ledger` on a bare instance.
+var save_path: String = ""
 ## When false nothing is written to disk.
 var autosave: bool = true
 
@@ -35,6 +38,12 @@ var _levels: Dictionary = {}
 
 
 func _ready() -> void:
+	if save_path == "":
+		var headless: bool = DisplayServer.get_name() == "headless"
+		# Headless runs (tests, bots) must never touch the player's own save.
+		if headless and FileAccess.file_exists(HEADLESS_PATH):
+			DirAccess.remove_absolute(HEADLESS_PATH)
+		save_path = HEADLESS_PATH if headless else SAVE_PATH
 	load_ledger()
 
 
@@ -138,7 +147,7 @@ func save_ledger() -> bool:
 	return SafeSave.write_text(save_path, JSON.stringify({"version": VERSION, "levels": _levels}))
 
 
-## Replaces the in-memory state with the file's. A missing or broken file leaves an empty ledger.
+## Replaces the in-memory state with the file's. A missing, broken or other-version file leaves an empty ledger.
 func load_ledger() -> void:
 	_levels = {}
 	var parsed: Variant = SafeSave.read_json(save_path)
@@ -146,6 +155,7 @@ func load_ledger() -> void:
 		return
 	var version: Variant = (parsed as Dictionary).get("version", VERSION)
 	if not ((version is float or version is int) and int(version) == VERSION):
+		push_warning("Ledger: %s is version %s, expected %d; starting empty." % [save_path, str(version), VERSION])
 		return
 	var saved: Dictionary = (parsed as Dictionary)["levels"]
 	for key: Variant in saved.keys():
