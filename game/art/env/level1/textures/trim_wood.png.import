@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgm6eqnoavkxk"
 path.s3tc="res://.godot/imported/trim_wood.png-148905879e0df2d4769e24ba9f65c999.s3tc.ctex"
+path.etc2="res://.godot/imported/trim_wood.png-148905879e0df2d4769e24ba9f65c999.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/env/level1/textures/trim_wood.png"
-dest_files=["res://.godot/imported/trim_wood.png-148905879e0df2d4769e24ba9f65c999.s3tc.ctex"]
+dest_files=["res://.godot/imported/trim_wood.png-148905879e0df2d4769e24ba9f65c999.s3tc.ctex", "res://.godot/imported/trim_wood.png-148905879e0df2d4769e24ba9f65c999.etc2.ctex"]
 
 [params]
 
