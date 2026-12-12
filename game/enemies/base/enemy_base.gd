@@ -102,6 +102,7 @@ var _presence_audio: EnemyPresenceAudioScript
 
 var _stagger_left: float = 0.0
 var _stagger_weakpoint_mult: float = 1.0
+var _staggered: bool = false
 var _body_flash_left: float = 0.0
 var _body_flash_material: StandardMaterial3D
 var _saved_body_overlays: Dictionary = {} # MeshInstance3D -> Material
@@ -461,6 +462,7 @@ func apply_stagger(duration_s: float = -1.0, extra_wp_mult: float = -1.0) -> voi
 	var dur: float = duration_s if duration_s > 0.0 else Tune.data.enemy_stagger_default_s
 	var mult: float = extra_wp_mult if extra_wp_mult > 0.0 else Tune.data.enemy_stagger_weakpoint_mult
 	var was_staggered: bool = is_staggered()
+	_staggered = true
 	_stagger_left = maxf(_stagger_left, dur) if was_staggered else dur
 	_stagger_weakpoint_mult = maxf(_stagger_weakpoint_mult, mult) if was_staggered else mult
 
@@ -485,7 +487,8 @@ func get_stagger_weakpoint_mult() -> float:
 
 ## Ends stagger immediately and restores normal posture and weakpoint glow.
 func end_stagger() -> void:
-	var was_active: bool = _stagger_left > 0.0 or _stagger_weakpoint_mult > 1.0
+	var was_active: bool = _staggered or _stagger_left > 0.0 or _stagger_weakpoint_mult > 1.0
+	_staggered = false
 	_stagger_left = 0.0
 	_stagger_weakpoint_mult = 1.0
 	_set_stagger_visual(false)
@@ -710,6 +713,7 @@ func _die(source: Node, by_weakpoint: bool) -> void:
 	release_attack_token()
 	stop_parry_tell()
 	stop_presence_audio()
+	_staggered = false
 	_stagger_left = 0.0
 	_stagger_weakpoint_mult = 1.0
 	_set_stagger_visual(false)
