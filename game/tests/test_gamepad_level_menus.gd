@@ -72,6 +72,35 @@ func test_ending_screen() -> void:
 	Progress.shared().reset()
 
 
+
+## #1559: Godot's HSlider ignores pad input; both pause card sliders step with d-pad left and right.
+func test_pause_sliders_step_with_the_d_pad() -> void:
+	var level: Node = await _load(LEVEL_1)
+	var menu: PauseMenu = level.find_children("*", "PauseMenu", true, false)[0] as PauseMenu
+	menu.allow_scene_change = false
+	await _press(JOY_BUTTON_START)
+	if not menu.is_menu_open():
+		fail("Start did not open the pause card")
+	for slider_name: String in ["%SensitivitySlider", "%FovSlider"]:
+		var slider := menu.get_node(slider_name) as HSlider
+		# Start from the middle so a step either way stays in range.
+		slider.set_value_no_signal(snappedf((slider.min_value + slider.max_value) * 0.5, slider.step))
+		slider.grab_focus()
+		await _frame()
+		var before: float = slider.value
+		await _press(JOY_BUTTON_DPAD_RIGHT)
+		if not is_equal_approx(slider.value, before + slider.step):
+			fail("d-pad right on %s: %s -> %s, want +%s" % [slider.name, before, slider.value, slider.step])
+		_expect_focus(slider, "d-pad right keeps focus on %s" % slider.name)
+		var mid: float = slider.value
+		await _press(JOY_BUTTON_DPAD_LEFT)
+		if not is_equal_approx(slider.value, mid - slider.step):
+			fail("d-pad left on %s: %s -> %s, want -%s" % [slider.name, mid, slider.value, slider.step])
+		_expect_focus(slider, "d-pad left keeps focus on %s" % slider.name)
+	menu.resume()
+	await _unload(level)
+
+
 func _walk_pause(menu: PauseMenu) -> void:
 	var resume := menu.get_node("%ResumeButton") as Button
 	var upgrades := menu.get_node("%UpgradesButton") as Button
