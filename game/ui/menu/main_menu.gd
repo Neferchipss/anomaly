@@ -99,6 +99,8 @@ var ledger: Node
 ## The `Skills` the Upgrades button reads; left null it is the autoload. Tests and proofs set their own
 ## before the menu enters the tree.
 var skills: Node
+## The pad events this menu put on `ui_accept` / `ui_cancel`, taken back when it leaves the tree.
+var _added_pad_events: Array[Array] = []
 var _level_rows: Array[LevelRowScript] = []
 var _ledger_page: Control
 var _ledger_return: Control
@@ -140,6 +142,18 @@ var _credits_screen: CreditsScreen
 var settings: SettingsScript
 var _hint_device: Node
 @onready var _version_label: Label = %VersionLabel
+
+
+## Godot 4.6's built-in `ui_accept` / `ui_cancel` have no gamepad button, so A and B go on them for
+## every screen under this menu. Only while it is in the tree: the in-level screens read A / B
+## themselves and break if these stay mapped.
+func _enter_tree() -> void:
+	for pair: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		var pad := InputEventJoypadButton.new()
+		pad.button_index = pair[1]
+		if not InputMap.action_has_event(pair[0], pad):
+			InputMap.action_add_event(pair[0], pad)
+			_added_pad_events.append([pair[0], pad])
 
 
 func _ready() -> void:
@@ -414,6 +428,9 @@ func _remove_demos_entry() -> void:
 
 
 func _exit_tree() -> void:
+	for added: Array in _added_pad_events:
+		InputMap.action_erase_event(added[0], added[1])
+	_added_pad_events.clear()
 	if not _demos_enabled:
 		for node: Node in [_demos_button, _demos_panel]:
 			if is_instance_valid(node) and node.get_parent() == null:
