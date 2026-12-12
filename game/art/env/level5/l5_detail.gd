@@ -12,6 +12,11 @@ const BANDS := {
 	"frame": ["l5_trim_industrial_steel", 871.0, 1020.0, 135.0, false, Vector3(0.0666, 0.0747, 0.0716), 0.75],
 	# inside the framed panel: grime only, no seams or rivets, for pieces that model their own plates
 	"plain": ["l5_trim_industrial_steel", 900.0, 984.0, 70.0, true, Vector3(0.0663, 0.0774, 0.0751), 0.6],
+	# l5_trim_pipes_machinery (#1034), for props with real UVs (see l5_prop_uv.gd). Means: slice_decals.gd.
+	"machine": ["l5_trim_pipes_machinery", 8.0, 232.0, 100.0, true, Vector3(0.1122, 0.1243, 0.1209), 0.65],
+	"conduit": ["l5_trim_pipes_machinery", 280.0, 385.0, 240.0, false, Vector3(0.0828, 0.0877, 0.0864), 0.7],
+	"bundle": ["l5_trim_pipes_machinery", 430.0, 500.0, 260.0, false, Vector3(0.0878, 0.0792, 0.078), 0.7],
+	"crate": ["l5_trim_pipes_machinery", 845.0, 1015.0, 120.0, true, Vector3(0.0963, 0.1135, 0.1142), 0.7],
 }
 const GROUND_MEAN := Vector3(0.1327, 0.116, 0.0887)
 const GROUND_STRENGTH := 0.45

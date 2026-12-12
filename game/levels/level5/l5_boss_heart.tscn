@@ -1,5 +1,6 @@
 [gd_scene load_steps=31 format=3]
 
+[ext_resource type="Script" path="res://art/env/level5/l5_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/level5/l5_boss_heart.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="2_shutter"]
 [ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="3_chute"]
@@ -916,3 +917,7 @@ start_offset_s = 5.25
 
 [node name="BossFeel" type="Node" parent="."]
 script = ExtResource("21_feel")
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("decals_script")
+arena = "boss"
