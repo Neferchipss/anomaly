@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="bcl_830"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_bazaar_dressing.tscn" id="22_dress"]
 [ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="l3tex_ground"]
@@ -1332,6 +1333,29 @@ glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -1)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
+
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("bcl_830")
+arena_ids = Array[StringName]([&"l3_a1_slanted_bazaar"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -0.23, -23.4)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, -0.23, -25.9)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+
+[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.87, -25.9)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.5
+spot_range = 5.0
+spot_angle = 38.0
 
 [node name="InkMerge" type="Node3D" parent="."]
 script = ExtResource("30_inkmerge")

@@ -1,0 +1,11 @@
+{
+  "scene": "res://levels/level3/l3_exit_lamps_proof.tscn",
+  "output_dir": "res://proof_out",
+  "initial_settle_frames": 30,
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    { "name": "task-830-warm", "position": [0, 1.7, -9.4], "look_at": [0, 0, -24], "settle_frames": 300 },
+    { "name": "task-830-a2-exit", "position": [203, 1.7, -7], "look_at": [208, 0.6, -22.7], "fov": 60, "settle_frames": 30 }
+  ]
+}
