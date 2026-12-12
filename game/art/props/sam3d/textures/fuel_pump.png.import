@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7uagb6t66fhg"
 path.s3tc="res://.godot/imported/fuel_pump.png-c47ec17174fbc372906e3cfa1924c667.s3tc.ctex"
-path.etc2="res://.godot/imported/fuel_pump.png-c47ec17174fbc372906e3cfa1924c667.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/fuel_pump.png"
-dest_files=["res://.godot/imported/fuel_pump.png-c47ec17174fbc372906e3cfa1924c667.s3tc.ctex", "res://.godot/imported/fuel_pump.png-c47ec17174fbc372906e3cfa1924c667.etc2.ctex"]
+dest_files=["res://.godot/imported/fuel_pump.png-c47ec17174fbc372906e3cfa1924c667.s3tc.ctex"]
 
 [params]
 
