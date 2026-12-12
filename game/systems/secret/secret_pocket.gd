@@ -12,8 +12,9 @@ extends Node3D
 signal opened()
 
 const GrapplePointScene := preload("res://levels/props/grapple_point.tscn")
-const HatchScene := preload("res://art/props/sam3d/hatch.tscn")
-const SealedVentScene := preload("res://art/props/sam3d/sealed_vent.tscn")
+## Low-poly copies of the SAM 3D lifts (tools/proof/sam3d_lowpoly.gd): half their triangles, same look.
+const HatchScene := preload("res://systems/secret/secret_hatch_model.tscn")
+const SealedVentScene := preload("res://systems/secret/secret_vent_model.tscn")
 ## Model extents (m) the scenes are fitted from: the hatch is 1 x 1 x 0.7, the vent 0.9 x 0.75 x 0.86.
 ## The hatch's hinges are on its -X side (its left as you face it); the door slides up, so the
 ## `Hinge` marker only records where a swing door would pivot.

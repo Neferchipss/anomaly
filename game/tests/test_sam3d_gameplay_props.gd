@@ -18,8 +18,11 @@ func fail(msg: String) -> void:
 
 func _uses_model(root: Node, model_name: String) -> bool:
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh_path: String = (node as MeshInstance3D).mesh.resource_path if (node as MeshInstance3D).mesh != null else ""
-		if mesh_path.begins_with(MODEL_DIR + model_name):
+		var mesh: Mesh = (node as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		# The lift's own mesh, or a low-poly copy of it (tools/proof/sam3d_lowpoly.gd tags it with its source).
+		if mesh.resource_path.begins_with(MODEL_DIR + model_name) or str(mesh.get_meta(&"sam3d_source", "")) == model_name:
 			return true
 	return false
 

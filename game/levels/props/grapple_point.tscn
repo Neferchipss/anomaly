@@ -1,8 +1,8 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://levels/props/grapple_point.gd" id="1_script"]
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_grapple_ring.gdshader" id="2_ring_shader"]
-[ext_resource type="PackedScene" path="res://art/props/sam3d/grapple_anchor.tscn" id="3_model"]
+[ext_resource type="PackedScene" path="res://levels/props/grapple_point_anchor.tscn" id="3_model"]
 
 [sub_resource type="StandardMaterial3D" id="mat_ink_outline"]
 cull_mode = 1
@@ -36,8 +36,6 @@ height = 0.16
 radial_segments = 16
 rings = 8
 
-[sub_resource type="TorusMesh" id="mesh_hidden"]
-
 [sub_resource type="QuadMesh" id="mesh_signifier_quad"]
 material = SubResource("mat_ring")
 size = Vector2(1.95, 1.95)
@@ -50,8 +48,6 @@ unique_name_in_owner = true
 
 [node name="Model" parent="VisualRoot" instance=ExtResource("3_model")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.66, 0)
-collision_layer = 0
-collision_mask = 0
 
 [node name="CoreOrb" type="MeshInstance3D" parent="VisualRoot"]
 unique_name_in_owner = true
@@ -60,12 +56,10 @@ mesh = SubResource("mesh_core")
 [node name="AccentBand" type="MeshInstance3D" parent="VisualRoot"]
 unique_name_in_owner = true
 visible = false
-mesh = SubResource("mesh_hidden")
 
 [node name="AccentBandBottom" type="MeshInstance3D" parent="VisualRoot"]
 unique_name_in_owner = true
 visible = false
-mesh = SubResource("mesh_hidden")
 
 [node name="SignifierRing" type="MeshInstance3D" parent="."]
 unique_name_in_owner = true
