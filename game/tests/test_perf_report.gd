@@ -32,6 +32,27 @@ func test_frame_stats() -> void:
 		fail("empty samples should give 0 frames")
 
 
+## #1223: the speed budget's new counters show up in the printed numbers (decals, GPU particles).
+func test_budget_counters_are_reported() -> void:
+	var budget_script: GDScript = load("res://tests/test_perf_budget.gd")
+	var node := Node3D.new()
+	node.add_child(Decal.new())
+	var gp := GPUParticles3D.new()
+	gp.amount = 32
+	node.add_child(gp)
+	var m: Dictionary = budget_script.measure_tree(node)
+	node.free()
+	var parts: Array[String] = []
+	for c: String in ["decals", "gpu_particles"]:
+		if not m.has(c):
+			fail("measure_tree has no %s counter" % c)
+		else:
+			parts.append("%s=%d" % [c, int(m[c])])
+	print("PERF_REPORT counters: %s" % " ".join(parts))
+	if int(m.get("decals", 0)) != 1 or int(m.get("gpu_particles", 0)) != 32:
+		fail("expected 1 decal and 32 GPU particles, got %s" % str(parts))
+
+
 func test_rows_sorted_worst_first() -> void:
 	var sorted: Array = PerfReportScript.sort_rows([_row("b", 10.0, 12.0), _row("a", 20.0, 30.0), _row("c", 11.0, 12.0)])
 	var names: Array[String] = []
