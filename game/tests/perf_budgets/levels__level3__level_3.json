@@ -1,0 +1,11 @@
+{
+ "table": "KNOWN_OVER",
+ "scene": "res://levels/level3/level_3.tscn",
+ "counters": {
+  "draw_items": 3267,
+  "tris": 676992,
+  "csg_nodes": 293,
+  "dir_splits": 4,
+  "dir_distance": 220
+ }
+}

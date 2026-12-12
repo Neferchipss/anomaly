@@ -11,6 +11,7 @@ const ChargeScene := preload("res://player/abilities/satchel_charge.tscn")
 const ChargeScript := preload("res://player/abilities/satchel_charge.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
+const LimitScript := preload("res://player/skills/satchel_refund_limit.gd")
 
 const THROW_SPAWN_OFFSET_M := 0.45
 const PLAYER_TORSO_HEIGHT_M := 0.9
@@ -31,6 +32,8 @@ var _cooldown_left: float = 0.0
 
 func _ready() -> void:
 	satchel_count = clampi(Tune.data.satchel_start, 0, Tune.data.satchel_max)
+	# A new level is a new player: the shared 15 s refund limit starts again (#1329).
+	LimitScript.reset()
 	Events.player_died.connect(clear_live_charge)
 	# deferred so HUD listeners entering the tree after Player still receive initial count
 	_announce.call_deferred()
@@ -116,8 +119,12 @@ func throw_charge() -> bool:
 	if parent == null:
 		return false
 
-	satchel_count -= 1
-	_announce()
+	# Spare Parts (Mercy Bad Idea): throwing doesn't use one up.
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas")
+	var spare: bool = bad_ideas != null and bool(bad_ideas.call(&"applies", &"spare_parts"))
+	if not spare:
+		satchel_count -= 1
+		_announce()
 
 	var charge: ChargeScript = ChargeScene.instantiate() as ChargeScript
 	parent.add_child(charge)

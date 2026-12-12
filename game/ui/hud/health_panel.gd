@@ -14,6 +14,8 @@ const COL_TEXT := Color("f4ecdf")
 const COL_CRITICAL := Color("d96743")
 const COL_BORDER_NORMAL := Color("b8265a")
 const COL_BORDER_FLASH := Color("ff2d3a")
+## Flash colour while Rage is up (red on the red Rage frame would not read).
+const COL_BORDER_FLASH_RAGE := Color("f4ecd8")
 const COL_BG_NORMAL := Color("3a0c20f0")
 const COL_BG_FLASH := Color("6e1222f5")
 
@@ -23,6 +25,7 @@ var _segment_fills: Array[float] = [1.0, 1.0, 1.0, 1.0]
 var _damage_flash_alpha: float = 0.0
 var _damage_fading_in: bool = false
 var _reduce_flashing: bool = false
+var _rage_active: bool = false
 var _panel_style: StyleBoxFlat
 
 @onready var _value_label: Label = %HealthValueLabel
@@ -85,6 +88,15 @@ func trigger_damage_flash() -> void:
 		_damage_flash_alpha = 1.0
 	set_process(true)
 	_refresh()
+
+
+func set_rage_active(active: bool) -> void:
+	_rage_active = active
+	_refresh()
+
+
+func flash_color() -> Color:
+	return COL_BORDER_FLASH_RAGE if _rage_active else COL_BORDER_FLASH
 
 
 func get_health() -> float:
@@ -157,9 +169,9 @@ func _refresh() -> void:
 	if _value_label != null:
 		_value_label.text = str(int(ceilf(_health)))
 		var base_col: Color = COL_CRITICAL if critical else COL_TEXT
-		_value_label.modulate = base_col.lerp(COL_BORDER_FLASH, _damage_flash_alpha * 0.65)
+		_value_label.modulate = base_col.lerp(flash_color(), _damage_flash_alpha * 0.65)
 	if _panel_style != null:
-		_panel_style.border_color = COL_BORDER_NORMAL.lerp(COL_BORDER_FLASH, _damage_flash_alpha)
+		_panel_style.border_color = COL_BORDER_NORMAL.lerp(flash_color(), _damage_flash_alpha)
 		_panel_style.bg_color = COL_BG_NORMAL.lerp(COL_BG_FLASH, _damage_flash_alpha)
 	if _segments != null and _segments.has_method("set_state"):
 		_segments.call("set_state", _segment_fills, critical, _damage_flash_alpha)

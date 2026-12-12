@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://levels/level2/l2_ledger_layer.gd" id="script"]
 [ext_resource type="PackedScene" path="res://systems/breakable/breakable.tscn" id="brk"]
@@ -10,6 +10,10 @@
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_02.tscn" id="sign2"]
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_03.tscn" id="sign3"]
 [ext_resource type="PackedScene" path="res://art/props/signs/tableau_dinner_table.tscn" id="tab"]
+[ext_resource type="Script" path="res://levels/level1/toy_prop.gd" id="toy_script"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_04.tscn" id="t_a"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_posed_jackal_shell.tscn" id="t_b"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_05.tscn" id="t_c"]
 
 [node name="L2Ledger" type="Node3D"]
 script = ExtResource("script")
@@ -151,3 +155,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -3.5, -306.8)
 
 [node name="Tableau_CraneMeal" parent="Signs" instance=ExtResource("tab")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -3.5, -334.8)
+
+[node name="Toys" type="Node3D" parent="."]
+
+[node name="YardSign" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -70)
+script = ExtResource("toy_script")
+
+[node name="Visual" parent="Toys/YardSign" instance=ExtResource("t_a")]
+
+[node name="PitShell" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -100)
+script = ExtResource("toy_script")
+hit_size = Vector3(1, 1.6, 0.8)
+
+[node name="Visual" parent="Toys/PitShell" instance=ExtResource("t_b")]
+
+[node name="CatwalkSign" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -3.5, -296.8)
+script = ExtResource("toy_script")
+
+[node name="Visual" parent="Toys/CatwalkSign" instance=ExtResource("t_c")]

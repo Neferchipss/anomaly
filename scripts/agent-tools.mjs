@@ -22,6 +22,8 @@
 import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { dirname, join, delimiter } from 'node:path';
+// proof images go to this GitHub release; 'proofs' hit GitHub's 1000-asset limit on 2026-12-11 (its old links still work)
+const PROOF_RELEASE = 'proofs-2';
 
 // Tool not on PATH (e.g. a worker restarted from a plain shell)? Add <TOOL>_BIN's folder or the usual install folder.
 function addToPathIfMissing(tool, envBin, fallbackDir) {
@@ -479,8 +481,8 @@ function runClips(resSpec, clips) {
       const enc = format === 'mp4'
         ? encodeMp4(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes })
         : encodeGif(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes });
-      run('gh', ['release', 'upload', 'proofs', join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
-      const url = `https://github.com/${T.repo}/releases/download/proofs/${outFile}`;
+      run('gh', ['release', 'upload', PROOF_RELEASE, join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
+      const url = `https://github.com/${T.repo}/releases/download/${PROOF_RELEASE}/${outFile}`;
       const mb = (enc.size / 1048576).toFixed(2);
       const embed = format === 'gif'
         ? `![proof](${url})`
@@ -495,6 +497,21 @@ function runClips(resSpec, clips) {
 // ---------- precheck: the guard's rules, run on this branch before a PR is opened or updated ----------
 const GENERATED_RE = /(^|\/)\.godot\/|\.(import|uid)$/i;
 const argFlag = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : null; };
+// A new .uid sidecar is stray when its script/shader already exists on origin/main (main owns every existing uid; #976).
+// files = [{status, path}] from the branch diff; onMain(path) says whether origin/main has that path.
+function strayUids(files, onMain) {
+  return files.filter((f) => f.status === 'A' && /\.uid$/i.test(f.path) && !onMain(f.path) && onMain(f.path.replace(/\.uid$/i, '')));
+}
+function uidSelfCheck() {
+  const main = new Set(['game/a.gd', 'game/a.gd.uid', 'game/b.gd']);
+  const got = strayUids([
+    { status: 'A', path: 'game/b.gd.uid' },   // script on main, uid new: stray
+    { status: 'A', path: 'game/new.gd.uid' }, // script added by the PR: kept
+    { status: 'M', path: 'game/a.gd.uid' },   // already on main: untouched
+  ], (p) => main.has(p)).map((f) => f.path);
+  if (got.length !== 1 || got[0] !== 'game/b.gd.uid') die(`uid self-check FAILED: ${got}`);
+  console.log('uid self-check ok');
+}
 async function precheck(bodyFile) {
   const { checkPr } = await import('./pr-guard.mjs');
   const n = String(argFlag('task') || T.issue);
@@ -509,7 +526,10 @@ async function precheck(bodyFile) {
   let files = diff();
   let res = check(files);
   // out-of-scope generated Godot files (another lane's .import/.uid, .godot/) are never real work: put them back to origin/main
-  const stray = files.filter((f) => GENERATED_RE.test(f.path) && res.fails.some((m) => m.startsWith(`${f.path} is outside`)));
+  const onMain = (p) => run('git', ['cat-file', '-e', `origin/main:${p}`], { allowFail: true }) !== null;
+  // new .uid sidecars for scripts that already exist on main are noise even inside the lane (#976); .uid for scripts the PR adds stay
+  const strayUidSet = new Set(strayUids(files, onMain).map((f) => f.path));
+  const stray = files.filter((f) => strayUidSet.has(f.path) || (GENERATED_RE.test(f.path) && res.fails.some((m) => m.startsWith(`${f.path} is outside`))));
   if (stray.length) {
     for (const f of stray) {
       if (run('git', ['cat-file', '-e', `origin/main:${f.path}`], { allowFail: true }) !== null) git('checkout', 'origin/main', '--', f.path);
@@ -525,10 +545,9 @@ async function precheck(bodyFile) {
   const touches = (/^\s*Touches:\s*(.+)$/im.exec(issue.body || '')?.[1] || '').split(',').map((s) => s.trim().replace(/^`|`$/g, ''));
   const waiting = res.fails.filter((m) => /^Protected file (\S+):/.test(m) && touches.includes(/^Protected file (\S+):/.exec(m)[1]));
   if (waiting.length) { res.fails = res.fails.filter((m) => !waiting.includes(m)); res.notes.push(...waiting.map((m) => `${m} (named in the task's Touches: the orchestrator adds guard:ok)`)); }
-  // a changed existing test also needs guard:ok, which only exists once the PR does: don't block opening the PR (#895).
+  // a changed existing test is a guard warning, not a failure (the merge waits for guard:ok, which only exists once the PR does; #895).
   // The worker explains each changed test in the PR body; the reviewer or orchestrator grants guard:ok after reading it.
-  const testEdits = res.fails.filter((m) => /^Existing test \S+ was (changed|deleted)/.test(m));
-  if (testEdits.length) { res.fails = res.fails.filter((m) => !testEdits.includes(m)); res.notes.push(...testEdits.map((m) => `${m} Open the PR anyway and add a "### Changed tests" section saying why each one changed; the orchestrator adds guard:ok after review.`)); }
+  res.notes = res.notes.map((m) => (/^Existing test \S+ was (changed|deleted)/.test(m) ? `${m} Open the PR anyway and add a "### Changed tests" section saying why each one changed.` : m));
   for (const m of res.notes) console.log(`note: ${m}`);
   if (res.fails.length) {
     console.log(`PRECHECK FAIL (the guard would fail this PR):\n${res.fails.map((m) => `- ${m}`).join('\n')}`);
@@ -539,6 +558,9 @@ async function precheck(bodyFile) {
 }
 
 switch (cmd) {
+  case 'uid-selfcheck':
+    uidSelfCheck();
+    break;
   case 'whoami':
     console.log(`${T.worker} running ${T.model}. Task #${T.issue}: ${T.title}. Branch ${T.branch}. Sign with: ${SIGN}`);
     break;
@@ -645,8 +667,8 @@ switch (cmd) {
       run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', 'res://tools/screenshot_rig.tscn', '--', `--spec=${spec}`]);
       const pngs = existsSync(join(cwd, 'game/proof_out')) ? readdirSync(join(cwd, 'game/proof_out')).filter((f) => f.startsWith(`task-${T.issue}-`) && f.endsWith('.png')) : [];
       if (!pngs.length) die(`no game/proof_out/task-${T.issue}-*.png produced`);
-      for (const f of pngs) run('gh', ['release', 'upload', 'proofs', join('game/proof_out', f), '--clobber', '--repo', T.repo]);
-      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/proofs/${f})   (local: game/proof_out/${f})`);
+      for (const f of pngs) run('gh', ['release', 'upload', PROOF_RELEASE, join('game/proof_out', f), '--clobber', '--repo', T.repo]);
+      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/${PROOF_RELEASE}/${f})   (local: game/proof_out/${f})`);
     }
     if (hasClips) runClips(spec, extractClips(parsed));
     break;
