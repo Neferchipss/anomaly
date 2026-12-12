@@ -138,7 +138,7 @@ func _exit_tree() -> void:
 	if Events.boss_phase_changed.is_connected(_on_boss_phase_changed):
 		Events.boss_phase_changed.disconnect(_on_boss_phase_changed)
 	if is_instance_valid(_rig_player):
-		_rig_player.stop()
+		_rig_player.stop(true) # keep the pose: applying the first frame to nodes already out of the tree crashes Godot
 
 
 func _notification(what: int) -> void:
