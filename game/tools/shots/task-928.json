@@ -1,128 +1,20 @@
 {
- "scene": "res://levels/level1/level_1.tscn",
+ "scene": "res://tools/proof/grapple_anchor_25m_proof.tscn",
  "output_dir": "res://proof_out",
  "width": 960,
  "height": 540,
  "initial_settle_frames": 60,
  "shots": [
   {
-   "name": "task-928-AFTER-hatch",
+   "name": "task-928-anchor-25m-lit",
    "position": [
-    -5.6,
-    -5.2,
-    -269.0
+    0,
+    1.7,
+    25.0
    ],
    "look_at": [
-    -8.6,
-    -5.4,
-    -269.0
-   ],
-   "fov": 55,
-   "settle_frames": 20
-  },
-  {
-   "name": "task-928-AFTER-grapple-near",
-   "spawn_scene": "res://levels/props/grapple_point.tscn",
-   "spawn_position": [
-    -8.0,
-    -2.9,
-    -272.0
-   ],
-   "spawn_rotation_deg": [
     0,
-    90,
-    0
-   ],
-   "focus_offset": [
-    0.0,
-    0.2,
-    3.0
-   ],
-   "focus_look_at_offset": [
-    0,
-    0,
-    0
-   ],
-   "fov": 55,
-   "settle_frames": 20
-  },
-  {
-   "name": "task-928-AFTER-grapple-far",
-   "spawn_scene": "res://levels/props/grapple_point.tscn",
-   "spawn_position": [
-    -8.0,
-    -2.9,
-    -272.0
-   ],
-   "spawn_rotation_deg": [
-    0,
-    90,
-    0
-   ],
-   "focus_offset": [
-    0.0,
-    0.2,
-    5.5
-   ],
-   "focus_look_at_offset": [
-    0,
-    0,
-    0
-   ],
-   "fov": 55,
-   "settle_frames": 20
-  },
-  {
-   "name": "task-928-AFTER-grapple-lit-25m-a",
-   "spawn_scene": "res://levels/props/grapple_point.tscn",
-   "spawn_position": [
-    -8.0,
-    -2.9,
-    -272.0
-   ],
-   "spawn_rotation_deg": [
-    0,
-    0,
-    0
-   ],
-   "spawn_call": "set_highlighted",
-   "spawn_call_arg": true,
-   "focus_offset": [
-    0.0,
-    0.2,
-    25.0
-   ],
-   "focus_look_at_offset": [
-    0,
-    0,
-    0
-   ],
-   "fov": 55,
-   "settle_frames": 20
-  },
-  {
-   "name": "task-928-AFTER-grapple-lit-25m-b",
-   "spawn_scene": "res://levels/props/grapple_point.tscn",
-   "spawn_position": [
-    -8.0,
-    -2.9,
-    -272.0
-   ],
-   "spawn_rotation_deg": [
-    0,
-    180,
-    0
-   ],
-   "spawn_call": "set_highlighted",
-   "spawn_call_arg": true,
-   "focus_offset": [
-    0.0,
-    0.2,
-    25.0
-   ],
-   "focus_look_at_offset": [
-    0,
-    0,
+    2.5,
     0
    ],
    "fov": 55,
