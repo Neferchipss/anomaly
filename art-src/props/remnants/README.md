@@ -9,3 +9,5 @@ Rebuild:
 4. Proof: `node scripts/agent-tools.mjs capture` with `game/tools/shots/task-654.json` (scene `contact_sheet.tscn`).
 
 Sizes and triangle counts: `report.txt`.
+
+Before shipping a model change, check for floating parts (#1717): every separate mesh piece must overlap a neighbour along its whole run (a top-down render hides gaps in height, so measure piece-to-piece distance, or look from two angles). `test_remnant_spoon_whole.gd` shows the one-axis version.
