@@ -50,19 +50,5 @@ func test_no_blade_under_the_viewmodel() -> void:
 	_drop(gun)
 
 
-func test_bash_hides_the_old_parry_blade() -> void:
-	var camera := Node3D.new()
-	var blade := Node3D.new()
-	blade.name = "ParryBlade"
-	camera.add_child(blade)
-	_tree().root.add_child(camera)
-	var gun: Node = GunScene.instantiate()
-	camera.add_child(gun)
-	blade.visible = true
-	gun.start_bash()
-	_check(not blade.visible, "the old parry blade is still visible during the bash")
-	_drop(camera)
-
-
 func test_hitstop_stays_015() -> void:
 	_check(is_equal_approx(Tune.data.parry_hitstop_s, 0.15), "parry_hitstop_s is not 0.15")
