@@ -281,3 +281,9 @@ Instanced as `Ledger` in `level_1.tscn`. Global coordinates. Test `test_level1_l
 **Toys (unmarked, no reward):** a sign on the vista and the dormant jackal shell in the lower culvert fall flat when shot, then creak back up (`toy_prop.gd`).
 
 **Arena cover:** the Cistern's two side troughs, the Basin's two south troughs and its crate stack are rows of 1.1 m cover crates (12 in all, `arena_id` set; ammo only, 2 drops per arena). The Basin's north apron and dune parapets stay stone.
+
+---
+
+## Scavenger camp dressing (#929, `l1_camp_dressing.tscn`)
+
+Instanced as `CampDressing` in `level_1.tscn` (global coordinates, groups `Ridge`, `Culvert`, `A1`, `A2`). 13 SAM 3D props (batch 1 and 2: barrel, jerry_can, tarp_bundle, water_tank, crate_stack, oil_lantern) in six clusters of 2-3, each an instance of the shared prop scene. The count is capped by the level's tri budget (props are 2.9k-5.8k tris each, so the cheap jerry cans and lanterns are the ones repeated). Clusters sit on the ridge's east shoulder, in the culvert, on the Cistern landing and on the Basin's south apron. Test `test_l1_dressing.gd` checks floor, footprint, walking line (PathWaypoints), arena core, chutes/doors/pickups/lamps/Ledger props, cluster size and the draw-item budget. Proof: `proof/l1_dressing_proof.tscn` + `tools/shots/task-929.json`.

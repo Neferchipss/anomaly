@@ -575,6 +575,7 @@ func _setup_melee() -> void:
 		var tell := ParryTellScript.new()
 		tell.name = "BarrelParryTell"
 		tell.glint_size_m = 1.1
+		tell.enable_light = false # the HeatLight is the Brute's only light (#1235); the cyan overlay and glint carry the tell
 		tell.target_meshes.assign(_visual.get_barrel_arm_meshes())
 		_visual.get_arm_anchor().add_child(tell)
 		tell.position = MUZZLE_LOCAL - BruteVisualScript.ARM_PIVOT + Vector3(0.0, 0.0, 0.8)

@@ -1,0 +1,17 @@
+{
+  "scene": "res://art/enemies/boss/core_stage.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1200,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "shots": [
+    { "name": "task-1237-core", "spawn_scene": "res://art/enemies/boss/core_viewer.tscn",
+      "spawn_position": [0, 0, 0], "focus_offset": [7.0, 5.0, -17.0], "focus_look_at_offset": [0.0, 4.0, 0.0], "fov": 40, "settle_frames": 30 },
+    { "name": "task-1237-core-close", "spawn_scene": "res://art/enemies/boss/core_viewer_iris_open.tscn",
+      "spawn_position": [0, 0, 0], "focus_offset": [2.2, 4.6, -7.5], "focus_look_at_offset": [0.0, 4.6, 0.0], "fov": 40, "settle_frames": 30 },
+    { "name": "task-1237-arm", "spawn_scene": "res://art/enemies/boss/piston_arm_viewer.tscn",
+      "spawn_position": [0, 0, 0], "focus_offset": [-23, 10, -12], "focus_look_at_offset": [0, 9, -6], "fov": 48, "settle_frames": 30 },
+    { "name": "task-1237-remnants", "spawn_scene": "res://art/props/remnants/contact_sheet.tscn",
+      "spawn_position": [0, 60, 0], "focus_offset": [0, 0.75, 1.15], "focus_look_at_offset": [0, 0.04, 0], "fov": 62, "settle_frames": 30 }
+  ]
+}

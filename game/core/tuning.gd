@@ -87,6 +87,8 @@ var aim_assist_slowdown: float:
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
+## Seconds before a satchel pickup placed in the level returns after being taken (DESIGN: Satchel charge).
+@export_range(1.0, 120.0, 1.0) var satchel_pickup_respawn_s: float = 20.0
 
 ## D-005 Quick Hands: for this long after a weakpoint kill, a mode switch takes the shorter time.
 @export_range(0.0, 10.0, 0.1) var skill_quick_hands_window_s: float = 1.5
@@ -157,6 +159,8 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 1000.0, 1.0) var weapon_range_m: float = 200.0
 
 @export_group("Rage Overlay")
+## Gamepad Rage is L3 + R3; the second stick click must land within this many seconds of the first.
+@export_range(0.05, 0.5, 0.01) var rage_chord_window_s: float = 0.15
 ## Fallback Rage value considered 100% full when `rage_max` is not present on Tuning.
 @export_range(1.0, 1000.0, 1.0) var rage_overlay_full_value: float = 100.0
 ## Normalized Rage ratio (0..1) where the subtle ready edge pulse begins.
@@ -281,8 +285,6 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 0.2, 0.005) var hitstop_rage_weakpoint_s: float = 0.040
 @export_range(0.01, 1.0, 0.01) var hitstop_time_scale: float = 0.05
 @export_range(0.0, 1.0, 0.01) var hitstop_cooldown_s: float = 0.12
-## Shared melee attack-token cap (D-001): max simultaneous melee attackers.
-@export_range(1, 8, 1) var enemy_max_melee_attackers: int = 2
 ## Stagger duration applied to a melee attacker when parried (DESIGN.md).
 @export_range(0.2, 5.0, 0.05) var parry_stagger_s: float = 1.5
 ## Further weakpoint multiplier while a melee attacker is parry-staggered (D-002: ×1.5 on top of ×2.5).
@@ -293,7 +295,6 @@ var aim_assist_slowdown: float:
 ## Slightly slower than `player_run_speed` (10.5 m/s) so packs pressure without becoming un-kiteable.
 @export_range(1.0, 25.0, 0.1) var jackal_claw_run_speed: float = 8.2
 @export_range(2.0, 80.0, 0.5) var jackal_claw_accel_mps2: float = 28.0
-@export_range(1.0, 100.0, 0.5) var jackal_claw_gravity_mps2: float = 28.0
 @export_range(1.0, 30.0, 0.5) var jackal_claw_turn_speed_rad: float = 10.0
 ## Preferred half-ring standoff radius when a pack fans around the player.
 @export_range(1.0, 10.0, 0.1) var jackal_claw_ring_radius_m: float = 2.8
@@ -513,6 +514,8 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 100.0, 0.5) var enemy_knockback_friction_mps2: float = 24.0
 ## Minimum upward direction component when an explosion knocks back a grounded enemy.
 @export_range(0.0, 1.0, 0.05) var enemy_explosion_upward_bias: float = 0.35
+## Enemies with `knockback_resistance` at or above this (Brute 0.9, Herald 0.6) take no explosion push at all.
+@export_range(0.0, 1.0, 0.05) var enemy_heavy_knockback_resistance: float = 0.6
 ## Minimum impulse multiplier at the outer edge of an explosion's radius.
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
@@ -672,6 +675,14 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 100.0, 0.5) var rage_drain_per_s: float = 5.0
 @export_range(0.0, 100.0, 1.0) var rage_drain_floor: float = 50.0
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
+## `Events.rage_ending` goes out this many seconds before Rage runs out.
+@export_range(0.0, 10.0, 0.1) var rage_end_warning_s: float = 2.0
+## Rage heartbeat (#1172): seconds between beats; the warning halves it.
+@export_range(0.2, 2.0, 0.01) var rage_audio_beat_interval_s: float = 0.5
+## Level of the Rage heartbeat on the SFX bus (the low-health one sits at 0 dB).
+@export_range(-24.0, 12.0, 0.5) var rage_audio_db: float = 4.0
+## Pitch of the heartbeat during the ending warning.
+@export_range(1.0, 2.0, 0.05) var rage_audio_warning_pitch: float = 1.3
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its rounds/pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
 ## Second Round (D-005): damage of the bonus Rage shot (weakpoints scale by `weakpoint_multiplier`: 100 -> 250).
@@ -786,6 +797,8 @@ var aim_assist_slowdown: float:
 @export var damage_numbers_enabled: bool = true
 ## Global scale multiplier for floating damage numbers (for the options menu).
 @export_range(0.5, 2.5, 0.05) var damage_numbers_scale: float = 1.0
+## Half-size of the square box around the screen centre that damage numbers never cover (1280x720 px).
+@export_range(0.0, 200.0, 1.0) var damage_number_crosshair_clear_px: float = 40.0
 
 @export_group("Grapple")
 ## Maximum distance from the camera to target a grapple point.
@@ -830,6 +843,8 @@ var aim_assist_slowdown: float:
 @export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
 
 @export_group("Satchel")
+## A parry kill drops a satchel at most once per this many seconds (DESIGN.md → Parry).
+@export_range(0.0, 120.0, 0.5) var satchel_parry_drop_cooldown_s: float = 15.0
 ## Maximum satchels the player can carry (DESIGN.md, D-002).
 @export_range(1, 20, 1) var satchel_max: int = 3
 ## Satchels carried at the start of a level (DESIGN.md, D-002).
@@ -853,7 +868,7 @@ var aim_assist_slowdown: float:
 ## Cap on horizontal velocity (m/s) after additive blast-jump boost.
 @export_range(5.0, 60.0, 0.5) var satchel_max_horiz_mps: float = 26.0
 ## Knockback force emitted on `Events.explosion` and applied to physics bodies (~6 m fodder throw).
-@export_range(0.0, 60.0, 0.5) var satchel_knockback_force: float = 16.0
+@export_range(0.0, 60.0, 0.5) var satchel_knockback_force: float = 19.5
 ## Stagger/downed duration (s) applied to fodder enemies surviving a satchel blast (DESIGN.md, D-002).
 @export_range(0.0, 5.0, 0.1) var satchel_fodder_stagger_s: float = 1.0
 ## Cooldown (s) after detonation before the next satchel can be thrown (DESIGN.md, D-002).
@@ -906,8 +921,6 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 1.0, 0.01) var jackal_claw_audio_pain_gap_s: float = 0.22
 ## Fixed per-Jackal voice pitch spread (+/- fraction).
 @export_range(0.0, 0.2, 0.005) var jackal_claw_audio_voice_spread: float = 0.07
-## Random pitch (+/- fraction) added on every play.
-@export_range(0.0, 0.2, 0.005) var jackal_claw_audio_pitch_jitter: float = 0.04
 ## Random volume (+/- dB) added on every play.
 @export_range(0.0, 6.0, 0.25) var jackal_claw_audio_volume_jitter_db: float = 1.5
 ## Distance (m) at which a Claw sound plays at its own level.
@@ -930,8 +943,6 @@ var aim_assist_slowdown: float:
 @export_range(0, 8, 1) var jackal_pouncer_audio_max_idle_loops: int = 2
 ## Fixed per-Pouncer voice pitch spread (+/- fraction).
 @export_range(0.0, 0.2, 0.005) var jackal_pouncer_audio_voice_spread: float = 0.06
-## Random pitch (+/- fraction) added on every one-shot.
-@export_range(0.0, 0.2, 0.005) var jackal_pouncer_audio_pitch_jitter: float = 0.04
 ## Random volume (+/- dB) added on every one-shot.
 @export_range(0.0, 6.0, 0.25) var jackal_pouncer_audio_volume_jitter_db: float = 1.0
 ## Distance (m) at which a Pouncer sound plays at its own level.
@@ -1030,8 +1041,6 @@ var aim_assist_slowdown: float:
 @export_range(0.2, 3.0, 0.05) var boss_slam_tell_s: float = 1.2
 @export_range(0.2, 3.0, 0.05) var boss_sweep_tell_s: float = 1.0
 @export_range(0.2, 3.0, 0.05) var boss_jab_tell_s: float = 0.6
-## Time after the tell the arm spends striking and recovering (s) before the next arm may attack.
-@export_range(0.2, 4.0, 0.05) var boss_arm_recover_s: float = 0.8
 ## Pause between one arm attack ending and the next starting (s).
 @export_range(0.0, 6.0, 0.1) var boss_arm_gap_s: float = 1.5
 ## Seconds into Phase 1 after which a second arm may attack at once ("a second joins late").
@@ -1039,12 +1048,6 @@ var aim_assist_slowdown: float:
 ## Gap between core attacks in Phase 2 (plasma) and Phase 3 (breath, cable lash) (s).
 @export_range(1.0, 15.0, 0.1) var boss_core_attack_gap_s: float = 5.0
 @export_group("Boss Core", "boss_core_")
-## Height of valve 0 above the plinth; valves 1 and 2 are valve_step higher.
-@export var boss_core_valve_y_m: float = 9.4
-## Height difference between valves (valves sit 9.4 to 11 m up).
-@export var boss_core_valve_step_m: float = 0.8
-## Valve ring radius on top of the core.
-@export var boss_core_valve_ring_radius_m: float = 1.5
 ## Cyan core flash before the bolt leaves.
 @export var boss_core_plasma_tell_s: float = 0.9
 ## Plasma bolt speed: slow and large.
@@ -1075,10 +1078,6 @@ var aim_assist_slowdown: float:
 @export var boss_core_hang_speed_mps: float = 4.0
 ## How fast the core turns its iris toward the player.
 @export var boss_core_turn_deg_s: float = 80.0
-## Height of the core's centre above the plinth.
-@export var boss_core_body_center_y_m: float = 6.0
-## Core shell radius.
-@export var boss_core_body_radius_m: float = 4.5
 
 @export_group("Boss Cable", "boss_cable_")
 ## Rigid cylinder segments per cable.
