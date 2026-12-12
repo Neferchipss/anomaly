@@ -266,3 +266,4 @@ func _on_rage_activated() -> void:
 func _on_rage_ended() -> void:
 	_is_active = false
 	_wake_and_refresh()
+
