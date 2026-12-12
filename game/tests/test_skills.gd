@@ -315,10 +315,67 @@ func test_a_damaged_save_starts_over() -> void:
 	_drop(s)
 
 
+## Writes a save file by hand (a damaged or edited save), then loads it into a fresh `Skills` node.
+## A new node reads its save in `_ready`, which Godot runs on the next frame, so wait one.
+func _load_hand_made(owned: Array, paid: Dictionary, level_reached: int) -> Node:
+	var cfg := ConfigFile.new()
+	cfg.set_value("skills", "owned", owned)
+	cfg.set_value("skills", "paid", paid)
+	cfg.set_value("skills", "level_reached", level_reached)
+	cfg.save(TEST_PATH)
+	var made: Node = _spawn()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	return made
+
+
+func test_a_hand_edited_save_with_both_sides_of_a_fork_keeps_the_first_side() -> void:
+	# deadeye comes before domino in the tree; both sides and three marksman nodes, at level 3.
+	var s: Node = await _load_hand_made(["quick_hands", "scavenger", "chain_feed", "deadeye", "domino"], {"t": 20}, 3)
+	if not s.call(&"owns", &"deadeye"):
+		fail("the first side of a fork (by tree order) must be kept")
+	if s.call(&"owns", &"domino"):
+		fail("the second side of a fork must be dropped on load")
+	if not s.call(&"owns", &"quick_hands") or not s.call(&"owns", &"chain_feed"):
+		fail("the other legal picks must stay")
+	_drop(s)
+
+
+func test_a_hand_edited_row_2_pick_with_no_row_1_node_in_its_column_is_dropped() -> void:
+	# chain_feed is marksman row 2; the save has no marksman row-1 node, only hang_time (skyline).
+	var s: Node = await _load_hand_made(["hang_time", "chain_feed"], {"t": 20}, 1)
+	if s.call(&"owns", &"chain_feed"):
+		fail("a row-2 pick with no row-1 pick in its column must be dropped")
+	if not s.call(&"owns", &"hang_time"):
+		fail("a legal row-1 pick must stay")
+	_drop(s)
+
+
+func test_a_hand_edited_overspent_save_loads_with_no_picks() -> void:
+	# Three nodes cost 4 points; the save earned only 3.
+	var s: Node = await _load_hand_made(["quick_hands", "scavenger", "chain_feed"], {"t": 3}, 1)
+	if not s.call(&"owned_ids").is_empty():
+		fail("an overspent save must load with no picks, got %s" % [s.call(&"owned_ids")])
+	if s.call(&"points_earned") != 3:
+		fail("points earned must still load for an overspent save")
+	_drop(s)
+
+
+func test_a_legal_hand_made_save_loads_unchanged() -> void:
+	var s: Node = await _load_hand_made(["quick_hands", "scavenger", "chain_feed", "deadeye"], {"t": 20}, 3)
+	var ids: Array = s.call(&"owned_ids")
+	var want: Array = [&"quick_hands", &"scavenger", &"chain_feed", &"deadeye"]
+	if ids.size() != want.size():
+		fail("a legal save must load unchanged, got %s" % [ids])
+	for id: StringName in want:
+		if not s.call(&"owns", id):
+			fail("a legal save must load unchanged, missing %s" % [id])
+	_drop(s)
+
+
 func test_tool_availability_comes_from_the_player() -> void:
 	var s: Node = _fresh()
-	if not s.call(&"is_tool_available", &"grapple") or not s.call(&"is_tool_available", &"rage"):
-		fail("with no player everything is available")
+	if s.call(&"is_tool_available", &"grapple") or s.call(&"is_tool_available", &"rage"):
+		fail("with no player a fresh save has been given no tools (#1113)")
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var player := Node3D.new()
 	player.add_to_group(&"player")

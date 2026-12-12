@@ -1,21 +1,44 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
+[ext_resource type="Script" path="res://art/env/level4/yard_prop.gd" id="prop_script"]
+[ext_resource type="Shader" path="res://art/env/kit_base08/b08_trim.gdshader" id="b08_trim"]
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="ext_chev"]
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="ext_grapple"]
 
-[sub_resource type="StandardMaterial3D" id="m_concrete"]
-albedo_color = Color(0.56, 0.56, 0.55, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="m_concrete"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.56, 0.56, 0.55, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.21
+shader_parameter/grime_amount = 0.36
+shader_parameter/rust_height_m = 2.0
 
 
-[sub_resource type="StandardMaterial3D" id="m_concrete_dk"]
-albedo_color = Color(0.38, 0.39, 0.4, 1)
-roughness = 0.92
+
+[sub_resource type="ShaderMaterial" id="m_concrete_dk"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.38, 0.39, 0.4, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.06
+shader_parameter/grime_amount = 0.44
+shader_parameter/rust_height_m = 3.0
 
 
-[sub_resource type="StandardMaterial3D" id="m_gunmetal"]
-albedo_color = Color(0.24, 0.26, 0.29, 1)
-roughness = 0.92
+
+[sub_resource type="ShaderMaterial" id="m_gunmetal"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.24, 0.26, 0.29, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.33
+shader_parameter/grime_amount = 0.24
+shader_parameter/rust_height_m = 3.0
+
 
 
 [sub_resource type="StandardMaterial3D" id="m_dark"]
@@ -23,9 +46,16 @@ albedo_color = Color(0.13, 0.13, 0.14, 1)
 roughness = 0.92
 
 
-[sub_resource type="StandardMaterial3D" id="m_sand"]
-albedo_color = Color(0.5, 0.46, 0.36, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="m_sand"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.5, 0.46, 0.36, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.1
+shader_parameter/grime_amount = 0.2
+shader_parameter/rust_height_m = 0.6
+
 
 
 [sub_resource type="StandardMaterial3D" id="m_bone"]
@@ -33,14 +63,28 @@ albedo_color = Color(0.88, 0.85, 0.77, 1)
 roughness = 0.92
 
 
-[sub_resource type="StandardMaterial3D" id="m_ground"]
-albedo_color = Color(0.46, 0.45, 0.43, 1)
-roughness = 0.92
+[sub_resource type="ShaderMaterial" id="m_ground"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.46, 0.45, 0.43, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.0
+shader_parameter/grime_amount = 0.2
+shader_parameter/rust_height_m = 0.6
 
 
-[sub_resource type="StandardMaterial3D" id="m_olive"]
-albedo_color = Color(0.3, 0.33, 0.27, 1)
-roughness = 0.92
+
+[sub_resource type="ShaderMaterial" id="m_olive"]
+shader = ExtResource("b08_trim")
+shader_parameter/albedo_color = Color(0.3, 0.33, 0.27, 1)
+shader_parameter/roughness_value = 0.92
+shader_parameter/specular_strength = 0.08
+shader_parameter/normal_strength = 0.0
+shader_parameter/rust_amount = 0.18
+shader_parameter/grime_amount = 0.32
+shader_parameter/rust_height_m = 1.0
+
 
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
@@ -114,7 +158,8 @@ transform = Transform3D(-0.9162, 0.1992, -0.3478, 0, 0.8678, 0.4969, 0.4008, 0.4
 light_color = Color(1, 0.93, 0.82, 1)
 light_energy = 1.4
 shadow_enabled = true
-directional_shadow_max_distance = 320
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -1080,3 +1125,171 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7.68, -176)
 [node name="W07" type="Marker3D" parent="PathWaypoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 7.68, -178)
 
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="Walls" type="Node3D" parent="Dressing"]
+
+[node name="Hall" type="Node3D" parent="Dressing"]
+
+[node name="Gallery" type="Node3D" parent="Dressing"]
+
+[node name="PlateW0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -4.20575, 0, 0, -16.03, 0, -12)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateW1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -4.20575, 0, 0, -16.03, 0, -45)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateW2" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -4.20575, 0, 0, -16.03, 0, -78)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateE0" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -4.26947, 0, 0, 15.53, 0, -12.25)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateE1" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -4.26947, 0, 0, 15.53, 0, -45.75)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateE2" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -4.26947, 0, 0, 15.53, 0, -79.25)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="PlateE3" type="Node3D" parent="Dressing/Walls"]
+transform = Transform3D(0, 0, 0.97656, 0, 1.0006, 0, -4.26947, 0, 0, 15.53, 0, -112.75)
+script = ExtResource("prop_script")
+kit = "b08_wall_6p125x0p125x5p25"
+no_shadow = true
+
+[node name="Rack0" type="Node3D" parent="Dressing/Hall"]
+transform = Transform3D(0.91498, 0, 0, 0, 0.54718, 0, -0, 0, 1.00521, -13, 0, -10)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Rack1" type="Node3D" parent="Dressing/Hall"]
+transform = Transform3D(0.91498, 0, 0, 0, 0.54718, 0, -0, 0, 1.00521, -13, 0, -15)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Rack2" type="Node3D" parent="Dressing/Hall"]
+transform = Transform3D(0.91498, 0, 0, 0, 0.54718, 0, -0, 0, 1.00521, 13, 0, -30)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Rack3" type="Node3D" parent="Dressing/Hall"]
+transform = Transform3D(0.91498, 0, 0, 0, 0.54718, 0, -0, 0, 1.00521, 13, 0, -35)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="Rack4" type="Node3D" parent="Dressing/Hall"]
+transform = Transform3D(0.91498, 0, 0, 0, 0.54718, 0, -0, 0, 1.00521, -12, 0, -38)
+script = ExtResource("prop_script")
+kit = "b08_block_3x2p625x1p125_c"
+no_shadow = true
+
+[node name="ParapetA_0" type="Node3D" parent="Dressing/Gallery"]
+transform = Transform3D(1.82292, 0, 0, 0, 0.36004, 0, -0, 0, 3.53225, -15.7, 7.68, -163.875)
+script = ExtResource("prop_script")
+kit = "b08_bunker_block_4p75x2p875x0p25"
+no_shadow = true
+
+[node name="ParapetA_1" type="Node3D" parent="Dressing/Gallery"]
+transform = Transform3D(1.82292, 0, 0, 0, 0.36004, 0, -0, 0, 3.53225, -15.7, 7.68, -142.625)
+script = ExtResource("prop_script")
+kit = "b08_bunker_block_4p75x2p875x0p25"
+no_shadow = true
+
+[node name="SmallPieces" type="Node3D" parent="."]
+
+[node name="b08_duct_1p125x0p25x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1p125x0p25x0p125"
+instances = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.246, 1.55, -30), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.396, 9.23, -137), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.396, 9.23, -163)])
+
+[node name="b08_duct_1p125x0p375x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1p125x0p375x0p25"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.876, 1.05, -27)])
+
+[node name="b08_duct_1x0p625x0p5" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_duct_1x0p625x0p5"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.796, 0, -27)])
+
+[node name="b08_greeble_0p125x0p25x0p125_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p125_a"
+instances = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.276, 1.5, -30.85), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.426, 9.18, -137.85), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.426, 9.18, -163.85)])
+
+[node name="b08_greeble_0p125x0p25x0p25_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p25_a"
+instances = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.876, 1, -27.95)])
+
+[node name="b08_greeble_0p125x0p25x0p25_b" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p25x0p25_b"
+instances = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.861, 1, -26.05)])
+
+[node name="b08_greeble_0p125x0p375x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p125x0p375x0p25"
+instances = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.346, 0.95, -14.05), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.496, 8.63, -188.95)])
+
+[node name="b08_greeble_0p25x0p125x0p25_c" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p125x0p25_c"
+instances = Array[Transform3D]([Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -12.346, 1.2, -15.3), Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 15.496, 8.88, -187.7)])
+
+[node name="b08_greeble_0p25x0p125x0p25_e" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p125x0p25_e"
+instances = Array[Transform3D]([Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -12.346, 1.2, -14.7), Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 15.496, 8.88, -188.3)])
+
+[node name="b08_greeble_0p25x0p25x0p375" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p25x0p25x0p375"
+instances = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.246, 1.45, -29.1), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.396, 9.13, -136.1), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.396, 9.13, -162.1)])
+
+[node name="b08_greeble_0p375x0p375x0p25" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_greeble_0p375x0p375x0p25"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.836, 0.35, -27.95)])
+
+[node name="b08_locker_tower" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_locker_tower"
+instances = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.346, 0, -24)])
+
+[node name="b08_trim_plate_0p125x0p875x0p125_a" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_0p125x0p875x0p125_a"
+instances = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.346, 0.35, -29.1), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.496, 8.03, -136.1), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.496, 8.03, -162.1)])
+
+[node name="b08_trim_plate_1p5x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_plate_1p5x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.276, 1.65, -15), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.426, 9.33, -188)])
+
+[node name="b08_trim_strip_0p875x0p125x0p125" type="Node3D" parent="SmallPieces"]
+script = ExtResource("prop_script")
+kit = "b08_trim_strip_0p875x0p125x0p125"
+instances = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.346, 2.3, -15), Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.496, 9.98, -188)])

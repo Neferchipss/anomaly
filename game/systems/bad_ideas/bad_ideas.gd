@@ -18,14 +18,15 @@ const VERSION := 1
 const INK_ONLY := &"ink_only"
 const RED_INK := &"red_ink"
 const PINATA_DEAD := &"pinata_dead"
+const HOT_VOLLEY := &"hot_volley"
+const SPARE_PARTS := &"spare_parts"
 ## Spite class (D-006 C section 4): harder on purpose; counts normally and earns a badge.
 const DEAD_WEIGHT := &"dead_weight"
 const PAPER_SKIN := &"paper_skin"
-## Unlock order, proposal C's table order: Looks, Mercy (#1070), Spite. Contraband number n unlocks IDS[n-1].
-const IDS: Array[StringName] = [INK_ONLY, RED_INK, PINATA_DEAD, DEAD_WEIGHT, PAPER_SKIN]
-## Contraband number that unlocks an id when it is not simply its place in `IDS` (Spite comes after
-## the two Mercy ids, so it is the 6th and 7th even while Mercy is not built).
-const UNLOCK_AT: Dictionary = {&"dead_weight": 6, &"paper_skin": 7}
+## Unlock order, proposal C's table order: Looks, Mercy, Spite. Contraband number n unlocks IDS[n-1].
+const IDS: Array[StringName] = [INK_ONLY, RED_INK, PINATA_DEAD, HOT_VOLLEY, SPARE_PARTS, DEAD_WEIGHT, PAPER_SKIN]
+## Mercy ideas make the run "Borrowed Time": no skill points, Marks or badges.
+const MERCY: Array[StringName] = [HOT_VOLLEY, SPARE_PARTS]
 const SPITE_IDS: Array[StringName] = [DEAD_WEIGHT, PAPER_SKIN]
 ## Display names for the level card badges.
 const NAMES: Dictionary = {DEAD_WEIGHT: "Dead Weight", PAPER_SKIN: "Paper Skin"}
@@ -46,8 +47,6 @@ var progress: Progress = null
 ## Contraband "level:id" keys in the order they were found (all of them, also past the first three).
 var _contraband: Array[String] = []
 var _active: Array[StringName] = []
-## Mercy class ids (#1070 fills this). A Mercy idea active at completion means no badge.
-var mercy_ids: Array[StringName] = []
 ## Badges earned: level id -> Array of idea ids.
 var _badges: Dictionary = {}
 var _snap_level: StringName = &""
@@ -70,7 +69,31 @@ func unlocked(id: StringName) -> bool:
 		return IDS.has(id)
 	if not IDS.has(id):
 		return false
-	return _contraband.size() >= int(UNLOCK_AT.get(id, IDS.find(id) + 1))
+	return _contraband.size() >= IDS.find(id) + 1
+
+
+## `&"looks"`, `&"mercy"` or `&"spite"` (empty for an unknown id).
+func class_of(id: StringName) -> StringName:
+	if [INK_ONLY, RED_INK, PINATA_DEAD].has(id):
+		return &"looks"
+	if MERCY.has(id):
+		return &"mercy"
+	if SPITE_IDS.has(id):
+		return &"spite"
+	return &""
+
+
+## True while any active Mercy idea applies (on a finished level).
+func borrowed_time() -> bool:
+	for id: StringName in MERCY:
+		if applies(id):
+			return true
+	return false
+
+
+## Is this idea switched on AND allowed on the level in play?
+func applies(id: StringName) -> bool:
+	return _active.has(id) and can_use(current_level())
 
 
 func active() -> Array[StringName]:
@@ -127,12 +150,6 @@ func set_level(id: StringName) -> void:
 	changed.emit()
 
 
-## True while this idea is on AND the level in play is a finished one (`can_use`).
-func applies(id: StringName) -> bool:
-	_take_snapshot()
-	return _snap_applies.has(id)
-
-
 ## Badges earned on a level, in the order they were earned.
 func badges(for_level: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []
@@ -169,33 +186,29 @@ func on_contraband(for_level: StringName, item_id: StringName) -> void:
 
 
 func save_state() -> bool:
-	var file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
-	if file == null:
-		push_warning("BadIdeas: cannot write %s (error %d)" % [save_path, FileAccess.get_open_error()])
-		return false
 	var active_names: Array = []
 	for id: StringName in _active:
 		active_names.append(String(id))
 	var data: Dictionary = {"version": VERSION, "contraband": _contraband, "active": active_names, "badges": _badges}
-	file.store_string(JSON.stringify(data))
-	return true
+	return SafeSave.write_text(save_path, JSON.stringify(data))
 
 
 func load_state() -> void:
 	_contraband.clear()
 	_active.clear()
 	_badges = {}
-	if not FileAccess.file_exists(save_path):
+	var parsed: Variant = SafeSave.read_json(save_path)
+	if not (parsed is Dictionary):
 		_refresh()
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if not (parsed is Dictionary):
-		push_warning("BadIdeas: %s is not a valid save; starting empty." % save_path)
-		return
 	var data: Dictionary = parsed
+	var version: Variant = data.get("version", VERSION)
+	if not ((version is float or version is int) and int(version) == VERSION):
+		_refresh()
+		return
 	if data.get("contraband") is Array:
 		for key: Variant in (data["contraband"] as Array):
-			if not _contraband.has(str(key)):
+			if (key is String or key is StringName) and not _contraband.has(str(key)):
 				_contraband.append(str(key))
 	if data.get("badges") is Dictionary:
 		for key: Variant in (data["badges"] as Dictionary):
@@ -238,7 +251,7 @@ func _award_badges(finished: StringName) -> void:
 		_take_snapshot()
 	if _snap_level != finished:
 		return
-	for id: StringName in mercy_ids:
+	for id: StringName in MERCY:
 		if _snap_active.has(id):
 			return
 	var key := String(finished)

@@ -1,0 +1,10 @@
+{
+  "clip": {
+    "name": "task-1093-damage-numbers",
+    "scene": "res://ui/damage_numbers/proof/damage_numbers_proof.tscn",
+    "direct": true,
+    "duration_s": 7.2,
+    "fps": 15,
+    "width": 640
+  }
+}

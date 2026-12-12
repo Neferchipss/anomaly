@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_ledger_layer.gd" id="script"]
 [ext_resource type="PackedScene" path="res://systems/breakable/breakable.tscn" id="brk"]
@@ -11,6 +11,10 @@
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_11.tscn" id="sign11"]
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_12.tscn" id="sign12"]
 [ext_resource type="PackedScene" path="res://art/props/signs/tableau_brute_oven.tscn" id="tab"]
+[ext_resource type="Script" path="res://levels/level1/toy_prop.gd" id="toy_script"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_08.tscn" id="t_a"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_posed_jackal_shell.tscn" id="t_b"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_09.tscn" id="t_c"]
 
 [sub_resource type="BoxShape3D" id="cover_box"]
 size = Vector3(3, 1.1, 0.8)
@@ -51,13 +55,13 @@ prop_id = &"l5_m05"
 level_id = &"level_5"
 
 [node name="M06_FoundryDrum" parent="Breakables" instance=ExtResource("brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -22, -254.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -22, -258.4)
 kind = "drum"
 prop_id = &"l5_m06"
 level_id = &"level_5"
 
 [node name="M07_FoundryCrate" parent="Breakables" instance=ExtResource("brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, -22, -262.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, -22, -258.4)
 kind = "crate"
 prop_id = &"l5_m07"
 level_id = &"level_5"
@@ -136,7 +140,7 @@ level_id = &"level_5"
 remnant_id = &"l5_boot"
 
 [node name="R2_RationTag" parent="Remnants" instance=ExtResource("rem")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -10, -138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -10, -138)
 level_id = &"level_5"
 remnant_id = &"l5_ration_tag"
 
@@ -201,3 +205,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -16, -394)
 
 [node name="Tableau_OvenWatch" parent="Signs" instance=ExtResource("tab")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -16, -221)
+
+[node name="Toys" type="Node3D" parent="."]
+
+[node name="IntakeSign" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -10, -150)
+script = ExtResource("toy_script")
+
+[node name="Visual" parent="Toys/IntakeSign" instance=ExtResource("t_a")]
+
+[node name="PistonShell" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -16, -195)
+script = ExtResource("toy_script")
+hit_size = Vector3(1, 1.6, 0.8)
+
+[node name="Visual" parent="Toys/PistonShell" instance=ExtResource("t_b")]
+
+[node name="LandingSign" type="StaticBody3D" parent="Toys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, -16, -372)
+script = ExtResource("toy_script")
+
+[node name="Visual" parent="Toys/LandingSign" instance=ExtResource("t_c")]

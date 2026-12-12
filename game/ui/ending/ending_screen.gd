@@ -42,6 +42,10 @@ var _credits: CreditsScreen
 @onready var _table: VBoxContainer = %Table
 @onready var _credits_button: Button = %CreditsButton
 @onready var _menu_button: Button = %MainMenuButton
+@onready var _hint: Label = %HintLabel
+## Left null it is `Settings.shared()`; tests set their own before adding the screen.
+var settings: Settings
+var _hint_device: Node
 
 
 func _ready() -> void:
@@ -49,6 +53,10 @@ func _ready() -> void:
 	if progress == null:
 		Progress.shared()  # must be listening so the best time includes this run
 	Events.level_completed.connect(_on_level_completed)
+	if settings == null:
+		settings = Settings.shared()
+	_hint_device = MenuHints.track(self, settings, _refresh_hint)
+	_refresh_hint(false)
 	_credits_button.pressed.connect(open_credits)
 	_menu_button.pressed.connect(go_to_main_menu)
 	for button: Button in _buttons():
@@ -76,6 +84,10 @@ func _exit_tree() -> void:
 	get_tree().paused = false
 	if _has_saved_mouse_mode:
 		Input.mouse_mode = _previous_mouse_mode
+
+
+func _refresh_hint(gamepad: bool) -> void:
+	_hint.text = MenuHints.line([[&"ui_accept", "SELECT"], [[&"ui_up", &"ui_down"], "NAVIGATE"]], gamepad)
 
 
 func _input(event: InputEvent) -> void:
@@ -107,6 +119,10 @@ func _input(event: InputEvent) -> void:
 	var ours: bool = focused is Button and _buttons().has(focused)
 	var up: bool = event.is_action_pressed(&"ui_up") or (event is InputEventKey and event.is_action_pressed(&"move_forward"))
 	var down: bool = event.is_action_pressed(&"ui_down") or (event is InputEventKey and event.is_action_pressed(&"move_back"))
+	# A stick reports all the way along its travel: one push is one step.
+	if event is InputEventJoypadMotion:
+		up = up and Input.is_action_just_pressed(&"ui_up")
+		down = down and Input.is_action_just_pressed(&"ui_down")
 	if pad != null and pad.pressed:
 		up = up or pad.button_index == JOY_BUTTON_DPAD_UP
 		down = down or pad.button_index == JOY_BUTTON_DPAD_DOWN

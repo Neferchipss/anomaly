@@ -146,6 +146,8 @@ func _build_rig() -> void:
 			return
 		parts[part_name] = part
 
+	EnemyLod.apply(model, "jackal_pouncer", FAR_LOD_TRIS)
+
 	_torso_pivot = parts["body"]
 	_head_pivot = parts["head"]
 	_left_arm_pivot = parts["arm_l"]
@@ -179,6 +181,7 @@ func _build_rig() -> void:
 	var claw_meshes: Array[MeshInstance3D] = [parts["arm_l"], parts["arm_r"]]
 	tell.target_meshes = claw_meshes
 	_torso_pivot.add_child(tell)
+	make_glint_lazy(tell)
 
 
 ## The glb's amber `jackal_bottle` material: comic shader, ink hull, glows on a hit.
