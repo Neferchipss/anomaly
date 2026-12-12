@@ -4,8 +4,6 @@
  "counters": {
   "draw_items": 2712,
   "tris": 196012,
-  "csg_nodes": 62,
-  "dir_splits": 4,
-  "dir_distance": 220
+  "csg_nodes": 63
  }
 }
