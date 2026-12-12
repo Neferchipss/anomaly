@@ -137,6 +137,50 @@ func test_low_checkpoint_restores_the_floor() -> void:
 	await _ticks(tree, 2)
 
 
+func test_paper_skin_restore_stays_under_the_cap() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var ideas: Node = tree.root.get_node("BadIdeas")
+	var was_override: bool = ideas.debug_override
+	var was_autosave: bool = ideas.autosave
+	var was_active: bool = ideas.is_active(&"paper_skin")
+	ideas.autosave = false
+	ideas.debug_override = true
+	ideas.set_active(&"paper_skin", true)
+
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage != null:
+		var screen := Node.new()
+		screen.add_to_group(&"death_screen")
+		tree.root.add_child(screen)
+		var health: Node = stage.get_node("Player/Health")
+		var cap: float = health.max_health()
+		var shown: Array[Vector2] = []
+		var on_health := func(hp: float, max_hp: float) -> void:
+			shown.append(Vector2(hp, max_hp))
+		_heart.begin()
+		health.health = 20.0
+		_heart.start_phase(2)
+		health.apply_damage(9999.0, null)
+		await _ticks(tree, 2)
+		Events.player_health_changed.connect(on_health)
+		Events.restart_requested.emit()
+		await _ticks(tree, 2)
+		Events.player_health_changed.disconnect(on_health)
+		if health.health > cap + 0.01:
+			fail("Paper Skin: restore gave %.1f HP, above the %.1f cap" % [health.health, cap])
+		if shown.is_empty() or not shown[-1].is_equal_approx(Vector2(cap, cap)):
+			fail("Paper Skin: the HUD was told %s, want %.0f of %.0f" % [shown, cap, cap])
+		tree.root.remove_child(screen)
+		screen.free()
+		_cleanup(tree, _heart)
+		_cleanup(tree, stage)
+
+	ideas.set_active(&"paper_skin", was_active)
+	ideas.debug_override = was_override
+	ideas.autosave = was_autosave
+	await _ticks(tree, 2)
+
+
 func _load_stage(tree: SceneTree) -> BossHeartStage:
 	var packed: PackedScene = load(SCENE_PATH) as PackedScene
 	if packed == null:

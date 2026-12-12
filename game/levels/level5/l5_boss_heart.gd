@@ -299,10 +299,11 @@ func _apply_loadout_checkpoint() -> void:
 	var parts: Dictionary = _loadout_parts()
 	if parts.is_empty():
 		return
-	var max_hp: float = Tune.data.player_max_health
-	var hp: float = minf(maxf(float(_loadout["health"]), max_hp * Tune.data.respawn_health_floor_frac), max_hp)
+	var cap: float = float(parts["health"].call(&"max_health")) # lower than the tuned max with Paper Skin
+	var floor_hp: float = Tune.data.player_max_health * Tune.data.respawn_health_floor_frac
+	var hp: float = minf(maxf(float(_loadout["health"]), floor_hp), cap)
 	parts["health"].set(&"health", hp)
-	Events.player_health_changed.emit(hp, max_hp)
+	Events.player_health_changed.emit(hp, cap)
 	parts["gun"].call(&"restore_ammo", _loadout["ammo"])
 	parts["satchel"].call(&"set_satchel_count", int(_loadout["satchels"]))
 
