@@ -44,6 +44,7 @@ var _hints: FirstUseHintsScript
 @onready var _grapple_prompt: GrapplePromptScript = %GrapplePrompt
 @onready var _input_device: InputDeviceScript = %InputDevice
 @onready var _tool_get_card: ToolGetCard = %ToolGetCard
+@onready var _ammo_panel: AmmoPanel = %AmmoPanel
 @onready var _mode_label: Label = %ModeLabel
 @onready var _mag_label: Label = %MagLabel
 @onready var _reserve_label: Label = %ReserveLabel
@@ -55,7 +56,7 @@ func _ready() -> void:
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_status_label.add_theme_font_size_override(&"font_size", 14)
 	_status_label.add_theme_color_override(&"font_color", LOW_AMMO_COLOR)
-	_mag_label.get_parent().get_parent().add_child(_status_label)
+	_mag_label.get_parent().add_child(_status_label)
 	if _mag_label.label_settings != null:
 		_mag_base_color = _mag_label.label_settings.font_color
 	# The status line makes the ammo panel 20 px taller; lift the satchel counter clear of it.
@@ -100,6 +101,7 @@ func _fit_to_viewport() -> void:
 
 func _refresh() -> void:
 	_mode_label.text = MODE_NAMES.get(_mode, "")
+	_ammo_panel.set_mode(_mode)
 	if not _ammo.has(_mode):
 		_mag_label.text = "--"
 		_reserve_label.text = "/ --"
@@ -208,6 +210,7 @@ func _on_grapple_target_changed(point: Node3D) -> void:
 
 func _on_device_changed(gamepad: bool) -> void:
 	_grapple_prompt.set_gamepad(gamepad)
+	_ammo_panel.set_gamepad(gamepad)
 	_rage_bar.set_gamepad(gamepad)
 	_tool_get_card.set_gamepad(gamepad)
 	_hints.set_gamepad(gamepad)

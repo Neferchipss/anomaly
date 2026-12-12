@@ -1,0 +1,9 @@
+{
+  "scene": "res://levels/level3/dump/proof/l3_dump_proof.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-1126-door", "position": [-1.5, 2.2, -202], "look_at": [8, 1.6, -214], "settle_frames": 40, "stage": "door" },
+    { "name": "task-1126-smash", "position": [8.0, 2.4, -212], "look_at": [11.8, 1.4, -218], "settle_frames": 40, "stage": "smash" },
+    { "name": "task-1126-contraband", "position": [8.2, 2.0, -211.2], "look_at": [11.6, 0.9, -215.2], "settle_frames": 60, "stage": "won" }
+  ]
+}
