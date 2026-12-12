@@ -10,6 +10,12 @@ const HurtboxScript := preload("res://combat/hurtbox.gd")
 ## Summed physics deltas land a hair above or below the exact time.
 const TIME_EPSILON := 0.0001
 ## Small, because the viewmodel is drawn at about a third of its size, close to the camera.
+## The parry bash (#1291): the gun thrusts toward the crosshair and snaps back in the swing time.
+const BASH_S := 0.30
+const BASH_THRUST := Vector3(0.0, 0.02, -0.16)
+const BASH_PITCH_RAD := 0.18
+## Extra snap when a parry lands (at the hit-stop).
+const BASH_SNAP := Vector3(0.0, 0.0, -0.05)
 const TRANSFORM_DIP := Vector3(0.0, -0.025, 0.014)
 const TRANSFORM_PITCH_RAD := -0.35
 ## Golden angle in radians (`PI * (3 - sqrt(5))`) for even wide-cone Volley Rage pellets.
@@ -69,6 +75,9 @@ var _barrel_rest: Vector3 = Vector3.ZERO
 var _barrel_half_m: float = 0.0
 var _muzzle_rest: Vector3 = Vector3.ZERO
 var _transform_tween: Tween
+var _bash_tween: Tween
+## True for the swing time after a parry press.
+var bashing: bool = false
 ## The body holding the gun: the damage source, never hit by its own shots.
 var _holder: CollisionObject3D
 var _rage_shot_ready: bool = false
@@ -112,6 +121,8 @@ func _ready() -> void:
 	_mode = modes[0]
 	_update_visual(0.0)
 	Events.rage_activated.connect(_on_rage_activated)
+	Events.parry_succeeded.connect(_on_parry_succeeded)
+	_connect_parry.call_deferred()
 	Events.rage_ended.connect(_on_rage_ended)
 	Events.reload_started.connect(_on_reload_started_feel)
 	Events.reload_cancelled.connect(_on_reload_stopped_feel)
@@ -1011,3 +1022,61 @@ func _play_second_round_glint() -> void:
 func _on_rage_ended() -> void:
 	_rage_shot_ready = false
 	_bonus_loaded = false
+
+
+func _connect_parry() -> void:
+	var parry: Node = _holder.get_node_or_null(^"Abilities/Parry") if _holder != null else null
+	if parry != null and parry.has_signal(&"swing_started") and not parry.is_connected(&"swing_started", start_bash):
+		parry.connect(&"swing_started", start_bash)
+
+
+## Plays the parry bash on the viewmodel, in any mode. Drops any fire kick or transform pose first.
+func start_bash() -> void:
+	if _bash_tween != null and _bash_tween.is_valid():
+		_bash_tween.kill()
+	if _transform_tween != null and _transform_tween.is_valid():
+		_transform_tween.kill()
+		_update_visual(0.0)
+	bashing = true
+	_hide_parry_blade()
+	_viewmodel.position = _viewmodel_rest
+	_viewmodel.rotation = Vector3.ZERO
+	var out_s: float = BASH_S * 0.35
+	_run_bash(BASH_THRUST, out_s, BASH_S - out_s)
+
+
+## Thrust out to `reach` over `out_s`, then snap back to rest over `back_s`, from wherever the gun is.
+func _run_bash(reach: Vector3, out_s: float, back_s: float) -> void:
+	if _bash_tween != null and _bash_tween.is_valid():
+		_bash_tween.kill()
+	_bash_tween = create_tween().set_ignore_time_scale(true)
+	_bash_tween.set_parallel(true)
+	_bash_tween.tween_property(_viewmodel, "position", _viewmodel_rest + reach, out_s) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_bash_tween.tween_property(_viewmodel, "rotation:x", BASH_PITCH_RAD, out_s)
+	_bash_tween.tween_property(_viewmodel, "position", _viewmodel_rest, back_s) \
+			.set_delay(out_s).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_bash_tween.tween_property(_viewmodel, "rotation:x", 0.0, back_s).set_delay(out_s)
+	_bash_tween.chain().tween_callback(_end_bash)
+
+
+## The old placeholder blade (`ParryBlade`, built by the parry ability under the camera) is never
+## shown: the gun is the swing now. Its code lives in the player lane and can be deleted there.
+func _hide_parry_blade() -> void:
+	var blade: Node3D = get_parent().get_node_or_null(^"ParryBlade") as Node3D if get_parent() != null else null
+	if blade != null:
+		blade.visible = false
+
+
+func _end_bash() -> void:
+	bashing = false
+	_viewmodel.position = _viewmodel_rest
+	_viewmodel.rotation = Vector3.ZERO
+
+
+## A parry landed: a small extra snap forward during the hit-stop.
+func _on_parry_succeeded(_attacker: Node) -> void:
+	if not bashing:
+		return
+	# lands inside the hit-stop (real time, so the snap reads at once)
+	_run_bash(BASH_THRUST + BASH_SNAP, BASH_S * 0.15, BASH_S * 0.65)
