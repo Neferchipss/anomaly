@@ -87,6 +87,7 @@ func _ready() -> void:
 	_sfx_bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_load_streams()
 	_build_voice_pool()
+	_mag_in_stream = _synth_mag_in() # once at load, never mid-fight
 	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
 	Events.reload_finished.connect(_on_reload_finished)
@@ -425,8 +426,6 @@ func _on_reload_started(mode: StringName) -> void:
 func _on_reload_finished(_mode: StringName) -> void:
 	if _reload_player == null:
 		return
-	if _mag_in_stream == null:
-		_mag_in_stream = _synth_mag_in()
 	_play_one_shot(_reload_player, _mag_in_stream, MAG_IN_VOLUME_DB, KEY_DRY)
 	_last_cue = &"mag_in"
 

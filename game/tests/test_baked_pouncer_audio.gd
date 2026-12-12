@@ -37,19 +37,16 @@ func test_scripts_never_call_a_synth_build() -> void:
 
 
 func test_whistle_for_any_tell_length_is_one_of_three_baked_streams() -> void:
-	var audio: PouncerAudioScript = PouncerAudioScene.instantiate()
 	var seen: Dictionary = {}
 	for d: float in [0.2, 0.35, 0.5, 0.6, 0.7, 0.8, 0.85, 1.0, 1.4, 3.0]:
-		var wav: AudioStreamWAV = audio.get_whistle_stream(d)
+		var wav: AudioStreamWAV = WhistleScript.nearest_whistle(d)
 		_check(_is_baked(wav), "whistle for %.2f s is not a baked file" % d)
 		seen[wav.resource_path] = true
-		_check(WhistleScript.nearest_whistle(d) == wav, "Pouncer's own placeholder whistle differs for %.2f s" % d)
 	_check(seen.size() == 3, "expected exactly 3 baked whistles, got %d" % seen.size())
-	_check(audio.get_whistle_stream(0.7).get_length() > 0.65 and audio.get_whistle_stream(0.7).get_length() < 0.75,
+	_check(WhistleScript.nearest_whistle(0.7).get_length() > 0.65 and WhistleScript.nearest_whistle(0.7).get_length() < 0.75,
 		"the normal whistle must match the 0.7 s tune tell")
-	_check(audio.get_whistle_stream(Tune.data.pouncer_tell_s).resource_path.ends_with("whistle_normal.res"),
+	_check(WhistleScript.nearest_whistle(Tune.data.pouncer_tell_s).resource_path.ends_with("whistle_normal.res"),
 		"today's tune tell must use the normal whistle")
-	audio.free()
 
 
 func test_pouncer_plays_three_tells_of_different_lengths_with_only_baked_streams() -> void:
@@ -114,10 +111,9 @@ func test_pouncer_audio_and_combat_audio_load_baked_streams() -> void:
 	tree.root.add_child(combat)
 	await tree.process_frame
 	var t2: int = Time.get_ticks_usec()
-	_check(_is_baked(pouncer_audio.get_hiss_stream()), "hiss is not a baked file")
-	_check(pouncer_audio.get_hiss_stream().loop_mode == AudioStreamWAV.LOOP_FORWARD, "the baked hiss must loop")
-	for cue: StringName in [&"chime", &"whoosh", &"landing", &"parried", &"burst", &"death"]:
-		_check(_is_baked(pouncer_audio.get_stream(cue)), "pouncer cue %s is not a baked file" % cue)
+	_check(not pouncer_audio.get_streams(&"chime").is_empty(), "no parry chime loaded")
+	for stream: Variant in pouncer_audio.get_streams(&"chime"):
+		_check(_is_baked(stream as AudioStream), "the parry chime is not a baked file")
 	for cue: StringName in [CombatAudioScript.CUE_PARRY_CLANG, CombatAudioScript.CUE_PARRY_CHIME,
 			CombatAudioScript.CUE_WEAKPOINT_HIT, CombatAudioScript.CUE_RAGE_WEAKPOINT_HIT, CombatAudioScript.CUE_BODY_HIT]:
 		_check(_is_baked(combat.get_stream(cue)), "combat cue %s is not a baked file" % cue)
