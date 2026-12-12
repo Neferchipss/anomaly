@@ -24,6 +24,7 @@ Ledger="*res://autoload/ledger.gd"
 
 Skills="*res://autoload/skills.gd"
 BadIdeas="*res://systems/bad_ideas/bad_ideas.gd"
+CombatFx="*res://core/combat_fx.tscn"
 
 [input]
 
