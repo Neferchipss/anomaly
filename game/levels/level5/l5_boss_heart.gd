@@ -17,6 +17,7 @@ const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 const SupplyStationScript := preload("res://levels/level5/l5_supply_station.gd")
 const SlagGeyserScript := preload("res://levels/level5/l5_slag_geyser.gd")
 const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
+const HeartScene := preload("res://enemies/boss/boss_heart.tscn")
 
 ## Emitted when the player crosses the fight trigger; the entry shutter is already closing.
 signal fight_started(player: Node3D)
@@ -94,6 +95,8 @@ var _slag_active: bool = false
 var _slag_bite_s: float = 0.0
 var _phase_time_s: float = 0.0
 var _late_sent: bool = false
+## The boss rig under `BossAnchor` (controller, arms, core, cables), `null` before `_ready`.
+var _heart: BossController = null
 
 @onready var _boss_anchor: Marker3D = get_node_or_null(boss_anchor_path) as Marker3D
 @onready var _entry_shutter: BlastShutterScript = get_node_or_null(entry_shutter_path) as BlastShutterScript
@@ -108,9 +111,12 @@ func _ready() -> void:
 		Events.player_respawned.connect(reset_fight)
 	if not Events.boss_window.is_connected(_on_boss_window):
 		Events.boss_window.connect(_on_boss_window)
+	if not Events.boss_defeated.is_connected(end_fight):
+		Events.boss_defeated.connect(end_fight)
 	if not Events.boss_weakpoint_destroyed.is_connected(_on_weakpoint_destroyed):
 		Events.boss_weakpoint_destroyed.connect(_on_weakpoint_destroyed)
 	_apply_slag_visuals()
+	_spawn_heart()
 
 
 func _exit_tree() -> void:
@@ -118,6 +124,8 @@ func _exit_tree() -> void:
 		Events.player_respawned.disconnect(reset_fight)
 	if Events.boss_window.is_connected(_on_boss_window):
 		Events.boss_window.disconnect(_on_boss_window)
+	if Events.boss_defeated.is_connected(end_fight):
+		Events.boss_defeated.disconnect(end_fight)
 	if Events.boss_weakpoint_destroyed.is_connected(_on_weakpoint_destroyed):
 		Events.boss_weakpoint_destroyed.disconnect(_on_weakpoint_destroyed)
 
@@ -149,6 +157,36 @@ func step(delta: float) -> void:
 
 func get_boss_anchor() -> Marker3D:
 	return _boss_anchor
+
+
+## The boss rig (a `BossController`) instanced at `BossAnchor`.
+func get_heart() -> BossController:
+	return _heart
+
+
+## Instances the Heart of the Wreck at `BossAnchor`: arms in the wall sockets, cables under the ring
+## anchors, the core on the plinth (task #565). It waits for `begin_fight`.
+func _spawn_heart() -> void:
+	if _boss_anchor == null or _heart != null:
+		return
+	var heart := HeartScene.instantiate() as BossController
+	if heart == null:
+		return
+	heart.name = "BossHeart"
+	# beside the marker, not under it: the layout test keeps `BossAnchor` an empty marker
+	heart.transform = _boss_anchor.transform
+	heart.mount(get_wall_sockets(), get_ring_anchors(), _boss_anchor.global_transform, global_position.y)
+	add_child(heart)
+	_heart = heart
+
+
+## A fresh heart for a new attempt (the old one may have lost arms or cables).
+func _respawn_heart() -> void:
+	if _heart != null and is_instance_valid(_heart):
+		_heart.get_parent().remove_child(_heart)
+		_heart.queue_free()
+	_heart = null
+	_spawn_heart()
 
 
 func get_entry_shutter() -> BlastShutterScript:
@@ -215,7 +253,10 @@ func begin_fight(body: Node3D = null) -> void:
 	_target = body
 	seal_entry()
 	fight_started.emit(body)
-	start_phase(1)
+	if _heart != null:
+		_heart.begin(body) # the controller calls back `start_phase(1)`
+	else:
+		start_phase(1)
 
 
 ## Ends the fight (boss dead): unseals the entry and stops chute tells.
@@ -233,11 +274,17 @@ func end_fight() -> void:
 ## in that phase, a wave leaves the chutes. Also the debug entry point: `start_phase(2)` works
 ## without a boss in the scene.
 func start_phase(phase: int) -> void:
+	if phase == _phase:
+		# the same phase again is a restart from its checkpoint: drop the old adds first
+		_cancel_chutes()
+		_clear_adds()
 	_phase = phase
 	_phase_time_s = 0.0
 	_late_sent = false
 	_set_slag(phase == 2)
 	phase_changed.emit(phase)
+	if _fight_active and (phase == 2 or phase == 3):
+		save_phase_checkpoint()
 	if phase >= 0 and phase < phase_waves.size() and phase_waves[phase] != null:
 		spawn_wave_from(phase_waves[phase])
 		return
@@ -433,9 +480,15 @@ func spawn_wave(count: int, scene: PackedScene = null) -> int:
 ## Puts the stage back to its pre-fight state (player respawned): fodder cleared, shutter open.
 func reset_fight() -> void:
 	_cancel_chutes()
-	if _enemies != null:
-		for e: Node in _enemies.get_children():
-			e.queue_free()
+	_clear_adds()
+	var resume: int = _heart.checkpoint_phase() if _heart != null else 0
+	if resume >= 2 and _heart.current_phase() != 4:
+		# Phase 2 and 3 have a checkpoint: the fight goes on from that phase's start, the entry stays shut
+		_fight_active = true
+		_phase = 0
+		start_phase(resume)
+		return
+	_respawn_heart()
 	_fight_active = false
 	_phase = 0
 	_target = null
@@ -443,6 +496,35 @@ func reset_fight() -> void:
 	unseal_entry(true)
 	for s: SupplyStationScript in get_supply_stations():
 		s.reset()
+
+
+func _clear_adds() -> void:
+	if _enemies != null:
+		for e: Node in _enemies.get_children():
+			e.queue_free()
+
+
+## Saves what a death in Phase 2 or 3 comes back to: the player's health, ammo and satchels as the
+## phase starts (at least one satchel, so the Climb and Cut are never unwinnable), at the rim
+## station that always holds a satchel. The respawn is on the gallery, clear of the slag.
+func save_phase_checkpoint() -> void:
+	var player: Node3D = _find_player()
+	if player == null:
+		return
+	var satchel: Node = player.get_node_or_null(^"Abilities/Satchel")
+	if satchel != null and satchel.has_method(&"get_satchel_count") \
+			and int(satchel.call(&"get_satchel_count")) < 1:
+		satchel.call(&"set_satchel_count", 1)
+	var health: Node = player.get_node_or_null(^"Health")
+	if health == null or not health.has_method(&"save_checkpoint"):
+		return
+	health.call(&"save_checkpoint")
+	var station: SupplyStationScript = get_satchel_station()
+	if station != null:
+		var rim: Vector3 = station.global_position
+		var inward := Vector3(-rim.x, 0.0, -rim.z).normalized()
+		var spot: Vector3 = rim + inward * 1.5 + Vector3.UP * 0.1
+		health.set(&"_checkpoint_transform", Transform3D(Basis.looking_at(inward, Vector3.UP), spot))
 
 
 func _spawn_from_chute(chute: SpawnChuteScript, scene: PackedScene) -> void:

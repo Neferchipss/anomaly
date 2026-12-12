@@ -9,6 +9,16 @@ extends Node3D
 
 const WEAKPOINTS_PER_PHASE: Array[int] = [4, 3, 4]
 const ARM_KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
+const SawScript := preload("res://enemies/boss/boss_floor_saw.gd")
+## Balance targets for the phase lengths, seconds from the phase start to its last weakpoint (D-004).
+const PHASE_TARGETS_S: Array[float] = [80.0, 90.0, 70.0]
+## A boss attack waits this long for a shared attack token, then goes anyway (nothing starves).
+const TOKEN_STARVE_S := 3.0
+## Where the plinth top sits above the stage floor (the saws live on the floor).
+const PLINTH_TOP_M := 1.5
+## Where the cables meet the core: the reactor-heart shell's centre, metres above the Core's `Body`
+## origin (#850 model). Was the tuning field `boss_core_body_center_y_m`, deleted as unread in #1220.
+const CABLE_ATTACH_Y_M := 4.8
 
 ## Tests turn this off and call `advance()` themselves.
 @export var auto_advance: bool = true
@@ -33,6 +43,15 @@ var _kind_cursor: int = 0
 var _core_gap_left: float = 0.0
 var _core_cursor: int = 0
 
+## One entry per finished phase: {phase, seconds, target} (balance pass; also printed).
+var phase_log: Array[Dictionary] = []
+## The petals-turned-saws of Phase 2.
+var saws: Array[BossFloorSaw] = []
+var _floor_local_y: float = -PLINTH_TOP_M
+var _token_pool: AttackTokenPool
+var _token_wait_s: float = 0.0
+var _player: Node3D
+
 
 func _ready() -> void:
 	for i: int in 4:
@@ -48,6 +67,15 @@ func _ready() -> void:
 		cable.set_core_point(to_global(Vector3(0.0, 3.0, 0.0)))
 		cables.append(cable)
 	core = get_node("Core") as BossCore
+	# the cables hang from the core's centre, wherever the core has glided to
+	var attach := Marker3D.new()
+	attach.name = "CableAttach"
+	attach.position = Vector3(0.0, CABLE_ATTACH_Y_M, 0.0)
+	core.get_node("Body").add_child(attach)
+	for cable: BossCable in cables:
+		cable.core_target = attach
+		cable.set_core_point(attach.global_position)
+	core.petals_dropped.connect(_on_petals_dropped)
 	core.valve_destroyed.connect(_on_valve_destroyed)
 	core.iris_killed.connect(_on_iris_killed)
 	Events.restart_requested.connect(_on_restart_requested)
@@ -73,10 +101,27 @@ func current_phase() -> int:
 	return _phase
 
 
+## Seats the parts in the stage (call before the heart enters the tree): arms in the wall sockets,
+## cables under the ring anchors, the core on the plinth. `anchor_xform` is the world transform the
+## heart will have; `floor_y` the stage floor's world height.
+func mount(sockets: Array[Marker3D], ring_anchors: Array[Marker3D], anchor_xform: Transform3D,
+		floor_y: float) -> void:
+	var inverse: Transform3D = anchor_xform.affine_inverse()
+	for i: int in mini(sockets.size(), 4):
+		(get_node("Arm%d" % i) as Node3D).transform = inverse * sockets[i].global_transform
+	for i: int in mini(ring_anchors.size(), 4):
+		var a: Vector3 = ring_anchors[i].global_position
+		(get_node("Cable%d" % i) as Node3D).transform = Transform3D(Basis.IDENTITY,
+				inverse * Vector3(a.x, floor_y, a.z))
+	(get_node("Core") as Node3D).transform = Transform3D.IDENTITY
+	_floor_local_y = (inverse * Vector3(0.0, floor_y, 0.0)).y
+
+
 ## Called by the stage when the player drops in: announces the fight and starts Phase 1.
-func begin() -> void:
+func begin(player: Node3D = null) -> void:
 	if _phase != 0:
 		return
+	_acquire_target(player)
 	Events.boss_started.emit(WEAKPOINTS_PER_PHASE.duplicate())
 	start_phase(1)
 
@@ -128,11 +173,15 @@ func arms_attacking() -> int:
 func advance(delta: float) -> void:
 	if _phase == 0 or _phase == 4:
 		return
+	for saw: BossFloorSaw in saws:
+		if is_instance_valid(saw):
+			saw.advance(delta, _player)
 	for arm: BossArm in arms:
 		arm.advance(delta)
 	for cable: BossCable in cables:
 		cable.advance(delta)
 	core.advance(delta)
+	_release_idle_tokens()
 	if _window_left > 0.0:
 		_window_left -= delta
 		if _window_left <= 0.0:
@@ -156,6 +205,8 @@ func advance(delta: float) -> void:
 
 func _enter_phase(n: int) -> void:
 	_phase = n
+	if n != 2:
+		_clear_saws()
 	_phase_time = 0.0
 	_arm_gap_left = 1.0
 	_core_gap_left = Tune.data.boss_core_attack_gap_s
@@ -227,8 +278,16 @@ func _end_window() -> void:
 		_phase_cleared(next) # everything was already shot during the window
 
 
+func _log_phase(phase: int) -> void:
+	var target: float = PHASE_TARGETS_S[phase - 1]
+	phase_log.append({"phase": phase, "seconds": _phase_time, "target": target})
+	print("[boss-timing] phase %d: %.1f s (target %.0f s)" % [phase, _phase_time, target])
+
+
 func _phase_cleared(phase: int) -> void:
 	if phase == _phase and _next_phase == 0:
+		if phase <= 2:
+			_log_phase(phase)
 		match phase:
 			1, 2:
 				_begin_window(phase + 1)
@@ -283,6 +342,7 @@ func _on_iris_killed() -> void:
 	if _phase != 3 or not _iris_stage:
 		return
 	Events.boss_weakpoint_destroyed.emit(&"iris", 0)
+	_log_phase(3)
 	start_phase(4)
 
 
@@ -303,15 +363,21 @@ func _update_arms(delta: float) -> void:
 	_arm_gap_left -= delta
 	if _arm_gap_left > 0.0:
 		return
+	var denied: bool = false
 	for step: int in 4:
 		var arm: BossArm = arms[(_arm_cursor + step) % 4]
 		if arm.is_destroyed() or arm.is_attacking():
+			continue
+		if not _take_token(arm, AttackTokenPool.AttackKind.MELEE):
+			denied = true
 			continue
 		_arm_cursor = (_arm_cursor + step + 1) % 4
 		arm.attack(ARM_KINDS[_kind_cursor % ARM_KINDS.size()])
 		_kind_cursor += 1
 		_arm_gap_left = Tune.data.boss_arm_gap_s
 		return
+	if denied:
+		_token_wait_s += delta
 
 
 ## Phase 2: plasma bolts. Phase 3: furnace breath, then a cable lash, alternating.
@@ -321,6 +387,11 @@ func _update_core(delta: float) -> void:
 	_core_gap_left -= delta
 	if _core_gap_left > 0.0:
 		return
+	if _phase == 2 or _core_cursor % 2 == 0:
+		# plasma and breath are ranged: they share the one ranged token with the fodder
+		if not _take_token(core, AttackTokenPool.AttackKind.RANGED):
+			_token_wait_s += delta
+			return
 	_core_gap_left = Tune.data.boss_core_attack_gap_s
 	if _phase == 2:
 		core.attack(&"plasma")
@@ -333,3 +404,102 @@ func _update_core(delta: float) -> void:
 		if not cable.is_cut():
 			cable.lash()
 			return
+
+
+# --- shared attack tokens ------------------------------------------------------------------
+
+## The arena's pool. Inside the boss stage one is made (under the stage, so it goes with it) when the
+## fodder has not made it yet; a bare heart in a test has none and attacks freely.
+func _pool() -> AttackTokenPool:
+	if _token_pool != null and is_instance_valid(_token_pool):
+		return _token_pool
+	if not is_inside_tree():
+		return null
+	var found: Node = get_tree().get_first_node_in_group(AttackTokenPool.POOL_GROUP)
+	if found is AttackTokenPool:
+		_token_pool = found as AttackTokenPool
+		return _token_pool
+	var stage: Node = get_tree().get_first_node_in_group(&"boss_stage")
+	if stage == null:
+		return null
+	_token_pool = AttackTokenPool.new()
+	_token_pool.name = "AttackTokenPool"
+	stage.add_child(_token_pool)
+	return _token_pool
+
+
+## Asks the shared pool (the same one the fodder uses) for a token before a boss attack starts.
+## When it stays refused for `TOKEN_STARVE_S` the attack goes ahead, so a frozen pool never freezes
+## the fight. The token is let go as soon as the attacker is idle again (`_release_idle_tokens`).
+func _take_token(attacker: Node3D, kind: AttackTokenPool.AttackKind) -> bool:
+	var pool: AttackTokenPool = _pool()
+	if pool == null:
+		return true
+	if pool.request_token(attacker, kind):
+		_token_wait_s = 0.0
+		return true
+	if _token_wait_s >= TOKEN_STARVE_S:
+		_token_wait_s = 0.0
+		return true
+	return false
+
+
+func _release_idle_tokens() -> void:
+	var pool: AttackTokenPool = _token_pool
+	if pool == null or not is_instance_valid(pool):
+		return
+	for arm: BossArm in arms:
+		if not arm.is_attacking():
+			pool.release_token(arm)
+	if not core.is_attacking():
+		pool.release_token(core)
+
+
+# --- Phase 2 saws, targets -----------------------------------------------------------------
+
+func _acquire_target(player: Node3D) -> void:
+	_player = player
+	if _player == null and is_inside_tree():
+		_player = get_tree().get_first_node_in_group(&"player") as Node3D
+	if _player == null:
+		return
+	for arm: BossArm in arms:
+		arm.set_target(_player)
+	core.set_target(_player)
+
+
+func _on_petals_dropped() -> void:
+	_spawn_saws()
+
+
+## Each fallen petal becomes a saw on the floor ring, circling opposite ways in turn.
+func _spawn_saws() -> void:
+	_clear_saws()
+	var petals: Array[Node3D] = core.get_petals()
+	var ring: float = Tune.data.boss_core_petal_ring_radius_m
+	for i: int in petals.size():
+		var saw: BossFloorSaw = SawScript.new()
+		saw.name = "Saw%d" % i
+		saw.petal = petals[i]
+		saw.orbit_deg_s = absf(saw.orbit_deg_s) * (1.0 if i % 2 == 0 else -1.0)
+		saw.wind_up_s = Tune.data.boss_core_petal_fall_s + 0.5
+		var out: Vector3 = core.to_local(petals[i].global_position)
+		saw.place(Vector3(0.0, _floor_local_y, 0.0), ring, atan2(out.z, out.x))
+		add_child(saw)
+		saws.append(saw)
+
+
+func _clear_saws() -> void:
+	for saw: BossFloorSaw in saws:
+		if is_instance_valid(saw):
+			saw.queue_free()
+	saws.clear()
+
+
+## Saws still turning (not broken).
+func live_saws() -> int:
+	var count: int = 0
+	for saw: BossFloorSaw in saws:
+		if is_instance_valid(saw) and not saw.is_broken():
+			count += 1
+	return count
