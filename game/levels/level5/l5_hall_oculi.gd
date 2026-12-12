@@ -16,9 +16,9 @@ const WELL_R := 8.0
 # Chain: links alternate flat / upright, so the pattern repeats every two links.
 const CHAIN_REPEAT_M := 4.8
 const CHAIN_STEPS := 5          # repeats per period: 0.5 m/s
-const GEAR_TEETH := 28
+const GEAR_TEETH := 16
 const GEAR_TIP_R := 10.5
-const GEAR_STEPS := 8           # teeth per period: about 0.4 m/s at the rim
+const GEAR_STEPS := 5           # teeth per period: about 0.7 m/s at the rim
 const PISTON_PITCH_M := 4.4
 const PISTON_STEPS := 3         # pitches per period: 0.28 m/s
 const PISTON_BOBS := 3          # strokes per period
@@ -103,7 +103,7 @@ func _build(oculus: Node3D, heading: float) -> void:
 	_chains.append(_part(machine, "Chain", _chain_mesh(), IRON_LIGHT, Vector3(0.0, 2.0, -1.9)))
 	_gears.append(_part(machine, "Gear", _gear_mesh(), IRON, Vector3(0.0, 3.4, GEAR_TIP_R + 0.2)))
 	var head: ArrayMesh = _piston_mesh()
-	for i: int in range(-2, 4):
+	for i: int in range(-1, 4):
 		var piston: MeshInstance3D = _part(machine, "Piston_%d" % (i + 2), head, IRON, Vector3(0.0, PISTON_Y, -0.4))
 		piston.set_meta(&"slot_x", float(i) * PISTON_PITCH_M)
 		_pistons.append(piston)
@@ -113,21 +113,19 @@ func _build(oculus: Node3D, heading: float) -> void:
 func _build_frame(oculus: Node3D) -> void:
 	var collar := SurfaceTool.new()
 	var lip := SurfaceTool.new()
-	var seg: int = 24
+	var seg: int = 10
 	for i: int in range(seg):
 		var a: float = TAU * float(i) / float(seg)
 		var turn := Basis(Vector3.UP, -a)
 		_box(collar, Vector3(1.0, 0.3, TAU * 4.1 / seg + 0.05), Transform3D(turn, turn * Vector3(OPENING_R + 0.55, -0.12, 0.0)))
 		_box(lip, Vector3(0.14, 0.1, TAU * 3.6 / seg + 0.02), Transform3D(turn, turn * Vector3(OPENING_R + 0.02, -0.24, 0.0)))
-		if i % 3 == 0:
-			_box(collar, Vector3(0.35, 0.2, 0.35), Transform3D(turn, turn * Vector3(OPENING_R + 0.6, -0.34, 0.0)))
 	_part(oculus, "Collar", collar.commit(), IRON_DARK, Vector3.ZERO)
 	_part(oculus, "Lip", lip.commit(), RIM, Vector3.ZERO)
 	var well := CylinderMesh.new()
 	well.top_radius = WELL_R
 	well.bottom_radius = WELL_R
 	well.height = 7.0
-	well.radial_segments = 32
+	well.radial_segments = 16
 	well.rings = 0
 	well.cap_bottom = false
 	# Seen from inside, so front faces are culled.
@@ -140,7 +138,7 @@ func _build_frame(oculus: Node3D) -> void:
 	var sheet: MeshInstance3D = _part(oculus, "Glow", glow, GLOW, Vector3(0.0, 7.6, 0.0))
 	sheet.material_override = _material(GLOW, false, 0.0)
 	var girders := SurfaceTool.new()
-	for x: float in [-3.8, 0.9, 5.2]:
+	for x: float in [-3.0, 4.0]:
 		_box(girders, Vector3(0.7, 0.5, WELL_R * 2.0), Transform3D(Basis(Vector3.UP, 0.25), Vector3(x, 7.1, 0.0)))
 	_box(girders, Vector3(WELL_R * 2.0, 0.5, 0.9), Transform3D(Basis.IDENTITY, Vector3(0.0, 6.7, 2.6)))
 	_part(oculus, "Girders", girders.commit(), IRON_DARK, Vector3.ZERO)
@@ -149,7 +147,7 @@ func _build_frame(oculus: Node3D) -> void:
 ## One long run of links along X, longer than the well is wide.
 func _chain_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
-	for i: int in range(-3, 3):
+	for i: int in range(-2, 2):
 		var x: float = float(i) * CHAIN_REPEAT_M
 		# Flat link: an open rectangle seen from below.
 		for z: float in [-0.65, 0.65]:
@@ -168,9 +166,7 @@ func _gear_mesh() -> ArrayMesh:
 		var a: float = TAU * float(i) / float(GEAR_TEETH)
 		var turn := Basis(Vector3.UP, -a)
 		var pitch: float = TAU * GEAR_TIP_R / GEAR_TEETH
-		_box(st, Vector3(1.5, 0.9, pitch * 0.55), Transform3D(turn, turn * Vector3(GEAR_TIP_R - 0.75, 0.0, 0.0)))
-		_box(st, Vector3(1.6, 0.7, pitch), Transform3D(turn, turn * Vector3(GEAR_TIP_R - 2.2, 0.0, 0.0)))
-		_box(st, Vector3(0.4, 0.3, 0.4), Transform3D(turn, turn * Vector3(GEAR_TIP_R - 2.2, -0.45, 0.0)))
+		_box(st, Vector3(3.0, 0.9, pitch * 0.6), Transform3D(turn, turn * Vector3(GEAR_TIP_R - 1.5, 0.0, 0.0)))
 	return st.commit()
 
 
@@ -178,10 +174,7 @@ func _gear_mesh() -> ArrayMesh:
 func _piston_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	_cylinder(st, 1.5, 0.9, Vector3.ZERO)
-	_cylinder(st, 0.65, 0.35, Vector3(0.0, -0.6, 0.0))
 	_cylinder(st, 0.45, 3.0, Vector3(0.0, 1.8, 0.0))
-	for a: float in [0.0, PI * 0.5]:
-		_box(st, Vector3(2.7, 0.18, 0.25), Transform3D(Basis(Vector3.UP, a), Vector3(0.0, -0.52, 0.0)))
 	return st.commit()
 
 
@@ -196,7 +189,7 @@ func _cylinder(st: SurfaceTool, radius: float, height: float, at: Vector3) -> vo
 	cyl.top_radius = radius
 	cyl.bottom_radius = radius
 	cyl.height = height
-	cyl.radial_segments = 16
+	cyl.radial_segments = 8
 	cyl.rings = 0
 	st.append_from(cyl, 0, Transform3D(Basis.IDENTITY, at))
 

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://levels/level5/l5_boss_oculi.gd" id="1_oculi"]
+[ext_resource type="Script" path="res://levels/level5/l5_hall_oculi.gd" id="1_oculi"]
 
 [node name="L5BossOculi" type="Node3D"]
 script = ExtResource("1_oculi")

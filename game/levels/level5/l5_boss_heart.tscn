@@ -21,7 +21,7 @@
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p2.tres" id="18_w2"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p3.tres" id="19_w3"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p3_late.tres" id="20_w3late"]
-[ext_resource type="PackedScene" path="res://levels/level5/l5_boss_oculi.tscn" id="21_oculi"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_hall_oculi.tscn" id="21_oculi"]
 
 [sub_resource type="ShaderMaterial" id="m_shell"]
 shader = ExtResource("12_comic")
