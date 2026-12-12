@@ -26,9 +26,6 @@ transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 9.7, 0, -55.6)
 [node name="TankR2" parent="Ridge" instance=ExtResource("4_tank")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.3, 0, -88)
 
-[node name="JerryR2" parent="Ridge" instance=ExtResource("3_jerry")]
-transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 12.3, 0, -86.2)
-
 [node name="LanternR2" parent="Ridge" instance=ExtResource("6_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, -90.5)
 
