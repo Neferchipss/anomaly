@@ -5,6 +5,8 @@ extends RefCounted
 
 const GUIDE_PATH := "res://HOW-TO-PLAY.md"
 const CONTROLS_HEADING := "## Controls"
+## #1478: the sections that explain what DESIGN.md adds on top of the controls.
+const REQUIRED_SECTIONS: Array[String] = ["## Dying and retrying", "## The Ledger", "## Skill terminals", "## Bad Ideas"]
 
 ## Controls table row label -> the InputMap actions that row covers.
 const ROW_ACTIONS := {
@@ -135,3 +137,13 @@ func test_pause_key_and_button_are_named_in_the_guide() -> void:
 		var name := label_of(ev)
 		if name.is_empty() or not text.contains(name):
 			fail("the guide does not name the default pause input '%s'" % name)
+
+
+func test_guide_explains_retrying_ledger_terminals_and_bad_ideas() -> void:
+	var headings: Array[String] = []
+	for line: String in _guide_text().split("\n"):
+		if line.strip_edges().begins_with("## "):
+			headings.append(line.strip_edges())
+	for want: String in REQUIRED_SECTIONS:
+		if not headings.has(want):
+			fail("the guide has no '%s' section" % want)
