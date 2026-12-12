@@ -29,6 +29,8 @@ extends Resource
 ## Falling this far below the last floor stood on counts as a death.
 @export_range(5.0, 200.0, 1.0) var player_fall_death_depth_m: float = 35.0
 @export_range(0.0, 5.0, 0.05) var player_respawn_fade_s: float = 0.4
+## After a death, the arena retry and the boss checkpoint restore at least this fraction of max health (DESIGN → Respawn health).
+@export_range(0.0, 1.0, 0.05) var respawn_health_floor_frac: float = 0.5
 
 @export_group("Controller look")
 ## Stick deflection ignored around the centre.
