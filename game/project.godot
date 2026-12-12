@@ -16,6 +16,10 @@ run/main_scene="res://ui/menu/main_menu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
+[audio]
+
+driver/output_latency.web=50
+
 [autoload]
 
 Events="*res://autoload/events.gd"
@@ -162,3 +166,4 @@ pause={
 
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.web="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
