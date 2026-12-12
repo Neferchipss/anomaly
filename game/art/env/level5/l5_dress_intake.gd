@@ -78,7 +78,7 @@ func _dress_walls() -> void:
 	var wall_group := Node3D.new()
 	wall_group.name = "WallPlates"
 	add_child(wall_group)
-	_multi(wall_group, unit, Mats.wall_dark(), xf)
+	_multi(wall_group, unit, Mats.plate(), xf)
 	_multi(wall_group, unit, Mats.rusty(), xf_rust)
 
 

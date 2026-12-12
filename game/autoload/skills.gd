@@ -7,6 +7,9 @@ const SkillTreeScript := preload("res://core/skill_tree.gd")
 const PATH := "user://skills.cfg"
 const HEADLESS_PATH := "user://skills_headless.cfg"
 const SECTION := "skills"
+## DESIGN.md Points (Decided 2026-12-11): the first clear of the final boss pays the 4 points once
+## meant for the cut hard mode. `award` keeps it to once per save and refuses it under Borrowed Time.
+const BOSS_CLEAR_POINTS := 4
 
 ## Where this instance saves. Tests set it before adding the node to the tree.
 var save_path: String = ""
@@ -18,6 +21,9 @@ var _paid: Dictionary = {}
 var _open: bool = true
 ## Highest level reached (an arena of it started, or the level before it was completed).
 var _level_reached: int = 1
+## Tools the story has given this save (`grapple`, `volley`, `satchel`, `rage`) -> true. Used when no player is in
+## the scene (title screen), so Upgrades shows nodes locked for tools not given yet (D-005).
+var _tools_given: Dictionary = {}
 ## Picks held at the last `arena_started` / `boss_started`; only valid while that fight is running.
 var _arena_picks: Array[StringName] = []
 var _arena_picks_valid: bool = false
@@ -37,6 +43,7 @@ func _ready() -> void:
 	Events.boss_started.connect(_on_boss_started)
 	Events.boss_defeated.connect(_on_boss_defeated)
 	Events.restart_requested.connect(_on_restart_requested)
+	Events.tool_unlocked.connect(_on_tool_unlocked)
 	Events.ledger_first_mark.connect(_on_ledger_first_mark)
 
 
@@ -129,14 +136,14 @@ func _borrowed_time() -> bool:
 ## Whether a tool-gated node can be used right now (A §2: otherwise it is shown locked).
 ## `grapple` and `satchel` come from the player's `ToolUnlocks` (contract `tool-unlocks`);
 ## `rage` is available while the player's `Rage` node is processing (a level that does not give Rage
-## yet turns it off). With no player in the scene (menus), everything counts as available, like
-## `ToolUnlocks.allows` for a bare rig. An empty tool means no gate.
+## yet turns it off). With no player in the scene (menus), the saved record of tools the story has given
+## decides. An empty tool means no gate.
 func is_tool_available(tool: StringName) -> bool:
 	if tool == &"":
 		return true
 	var player: Node = _find_player()
 	if player == null:
-		return true
+		return _tools_given.has(tool)
 	if tool == &"rage":
 		var rage: Node = player.get_node_or_null(^"Rage")
 		return rage != null and rage.can_process() and rage.is_physics_processing()
@@ -198,6 +205,13 @@ func reopen() -> void:
 	_set_open(true)
 
 
+## RESTART LEVEL: the traversal before arena 1 again, with the saved tree (stale arena picks dropped).
+func restart_level() -> void:
+	_on_restart_requested()
+	_arena_picks_valid = false
+	reopen()
+
+
 func _set_open(value: bool) -> void:
 	if _open == value:
 		return
@@ -208,10 +222,35 @@ func _set_open(value: bool) -> void:
 func _reach_level(level: int) -> void:
 	if level > _level_reached:
 		_level_reached = level
+		_derive_tools_from_level()
 		_save()
 
 
+func _derive_tools_from_level() -> void:
+	if _level_reached >= 2:
+		_tools_given[&"rage"] = true
+	if _level_reached >= 3:
+		_tools_given[&"grapple"] = true
+	if _level_reached >= 4:
+		_tools_given[&"volley"] = true
+		_tools_given[&"satchel"] = true
+
+
+func _give_tool(tool: StringName) -> void:
+	if _tools_given.has(tool):
+		return
+	_tools_given[tool] = true
+	_save()
+
+
+func _on_tool_unlocked(tool: StringName) -> void:
+	if tool in [&"grapple", &"volley", &"satchel"]:
+		_give_tool(tool)
+
+
 func _on_arena_started(arena_id: StringName) -> void:
+	if arena_id != &"l1_a1_dry_cistern":
+		_give_tool(&"rage")
 	_reach_level(SkillTreeScript.level_of_arena(arena_id))
 	_lock_for_fight()
 
@@ -242,9 +281,11 @@ func _on_boss_started(_weakpoints_per_phase: Array[int]) -> void:
 	_lock_for_fight()
 
 
+## DESIGN.md Points: the final boss pays once (the boss itself pays no arena points, D-005).
 func _on_boss_defeated() -> void:
 	_arena_picks_valid = false
 	_set_open(true)
+	award(&"boss_clear", BOSS_CLEAR_POINTS)
 
 
 func _lock_for_fight() -> void:
@@ -287,6 +328,13 @@ func _load() -> void:
 	var reached: Variant = cfg.get_value(SECTION, "level_reached", 1)
 	if reached is int:
 		_level_reached = clampi(reached, 1, 5)
+	var given: Variant = cfg.get_value(SECTION, "tools_given", [])
+	if given is Array:
+		for item: Variant in given:
+			if item is String or item is StringName:
+				_tools_given[StringName(item)] = true
+	# Saves from before the record: derive it from how far the story got.
+	_derive_tools_from_level()
 	_owned = _legal_picks(_owned)
 
 
@@ -341,6 +389,10 @@ func _save() -> void:
 	cfg.set_value(SECTION, "owned", owned)
 	cfg.set_value(SECTION, "paid", paid)
 	cfg.set_value(SECTION, "level_reached", _level_reached)
+	var given: Array[String] = []
+	for tool: StringName in _tools_given:
+		given.append(String(tool))
+	cfg.set_value(SECTION, "tools_given", given)
 	var err: Error = cfg.save(save_path)
 	if err != OK:
 		push_warning("Skills: could not save %s (error %d)" % [save_path, err])
