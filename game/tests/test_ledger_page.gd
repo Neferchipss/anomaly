@@ -124,7 +124,7 @@ func test_remnant_names_and_hints_come_from_catalog() -> void:
 
 func test_tool_icon_only_when_owned() -> void:
 	var skills := FakeSkills.new()
-	var data: Dictionary = _data([], [], {"grapple": true}, [], {})
+	var data: Dictionary = _data([], [], {"l1_tool": true}, [], {})
 	var page: Control = await _open(data, skills)
 	if page.find_children("ToolIcon", "Label", true, false).size() != 0:
 		fail("tool icon must stay hidden while the tool is not owned")
