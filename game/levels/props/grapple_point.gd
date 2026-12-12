@@ -44,6 +44,12 @@ const DISABLED_ACCENT_COLOR: Color = Color(0.2431, 0.2275, 0.2510, 1.0) # dulled
 		_apply_visual_state()
 		_apply_queued_marker()
 
+## Exit-side hooks of a locked arena (DESIGN.md -> Arena rules): dark (`enabled = false`, the inert charcoal look,
+## no new art) from `_ready` and whenever that arena starts again (death restart), lit by its `arena_cleared`.
+## Empty = never sealed. With `seal_with_arena` the id comes from the nearest ancestor arena instead.
+@export var sealed_by_arena: StringName = &""
+@export var seal_with_arena: bool = false
+
 var _highlighted: bool = false
 var _queued: bool = false
 var _queued_marker: MeshInstance3D = null
@@ -69,7 +75,43 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_prepare_unique_materials()
 	_ready_done = true
+	var seal_id: StringName = resolved_seal_id()
+	if seal_id != &"":
+		enabled = false
+		Events.arena_started.connect(_on_seal_arena_started)
+		Events.arena_cleared.connect(_on_seal_arena_cleared)
 	_apply_visual_state()
+
+
+func _exit_tree() -> void:
+	if Events.arena_started.is_connected(_on_seal_arena_started):
+		Events.arena_started.disconnect(_on_seal_arena_started)
+	if Events.arena_cleared.is_connected(_on_seal_arena_cleared):
+		Events.arena_cleared.disconnect(_on_seal_arena_cleared)
+
+
+## The arena that seals this hook: `sealed_by_arena`, else (with `seal_with_arena`) the nearest ancestor arena's id.
+func resolved_seal_id() -> StringName:
+	if sealed_by_arena != &"":
+		return sealed_by_arena
+	if not seal_with_arena:
+		return &""
+	var cur: Node = get_parent()
+	while cur != null:
+		if cur.has_method(&"resolved_arena_id"):
+			return cur.call(&"resolved_arena_id") as StringName
+		cur = cur.get_parent()
+	return &""
+
+
+func _on_seal_arena_started(arena_id: StringName) -> void:
+	if arena_id == resolved_seal_id():
+		enabled = false
+
+
+func _on_seal_arena_cleared(arena_id: StringName) -> void:
+	if arena_id == resolved_seal_id():
+		enabled = true
 
 
 func _process(delta: float) -> void:

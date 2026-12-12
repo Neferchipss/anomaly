@@ -6,7 +6,6 @@ extends Node3D
 ## reserved, so no material here uses them.
 
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
-const INK := Color(0.0784, 0.0627, 0.0706, 1.0)
 const OUTLINE_GROW_M := 0.015
 const DIR := "res://art/props/breakables/"
 
@@ -41,6 +40,8 @@ func _ready() -> void:
 		return
 	add_child(inst)
 	_restyle(inst)
+	if outline:
+		InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, _key: String) -> bool: return true, 0.0)
 
 
 func _instantiate_glb(path: String) -> Node:
@@ -80,13 +81,5 @@ func _material_for(key: String) -> Material:
 	m.set_shader_parameter("albedo_color", look[0])
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", look[1])
-	if outline:
-		var ink := StandardMaterial3D.new()
-		ink.cull_mode = BaseMaterial3D.CULL_FRONT
-		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ink.albedo_color = INK
-		ink.grow = true
-		ink.grow_amount = OUTLINE_GROW_M
-		m.next_pass = ink
 	_cache[cache_key] = m
 	return m

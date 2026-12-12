@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level4/level_4.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 60,
+  "shots": [
+    { "name": "task-903-trench-close", "position": [-0.2, 2.4, -118.2], "look_at": [-3.6, 1.0, -122.0], "fov": 60, "settle_frames": 20 },
+    { "name": "task-903-rim-close", "position": [8.8, 5.4, -56.5], "look_at": [13.0, 3.9, -61.0], "fov": 60, "settle_frames": 20 },
+    { "name": "task-903-yard-close", "position": [8.0, 5.4, -203.5], "look_at": [12.6, 3.9, -208.5], "fov": 60, "settle_frames": 20 },
+    { "name": "task-903-trench-line", "position": [0.0, 2.6, -128.0], "look_at": [3.0, 1.4, -160.0], "fov": 70, "settle_frames": 20 }
+  ]
+}
