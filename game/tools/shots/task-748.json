@@ -1,0 +1,17 @@
+{
+  "scene": "res://enemies/brute/proof/brute_charge_streak_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {
+      "name": "task-748-charge-streak",
+      "position": [-7, 4.5, 8],
+      "look_at": [0, 0.5, -6],
+      "fov": 68,
+      "settle_frames": 30
+    }
+  ]
+}

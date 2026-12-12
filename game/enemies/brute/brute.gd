@@ -31,7 +31,6 @@ const TANK_ID := &"rear_tank"
 const COVER_MASK := 1
 const CHEST_HEIGHT_M := 0.9
 const RECOVER_S := 0.7
-const CHARGE_MISS_RECOVER_S := 1.2
 ## Final slice of a tell during which the Brute stops turning (so a sidestep works).
 const TELL_LOCK_S := 0.15
 
@@ -61,6 +60,8 @@ signal charge_windup_started(duration_s: float)
 signal charge_started(direction: Vector3)
 ## The charge ended: `hit_wall` true when it was stopped by geometry (the Brute is stunned).
 signal charge_ended(hit_wall: bool, distance_m: float)
+## A dodged charge (no wall, no player hit) became a skid: the rear tank is exposed for `duration_s`.
+signal charge_skid_started(duration_s: float)
 signal backhand_tell_started(duration_s: float)
 ## The backhand swing arrived; `hit_target` is false when it was parried or whiffed.
 signal backhand_swung()
@@ -101,6 +102,7 @@ var _charge_travelled: float = 0.0
 var _charge_hit_player: bool = false
 var _tank_is_detonated: bool = false
 var _charges_started: int = 0
+var _skidding: bool = false
 var _backhand_attack: ParryableAttackScript
 var _hit_checked: bool = false
 
@@ -215,6 +217,11 @@ func is_tank_detonated() -> bool:
 	return _tank_is_detonated
 
 
+## True during the 1.5 s skid after a dodged charge (the rear tank is exposed, no stun).
+func is_skidding() -> bool:
+	return _skidding
+
+
 func get_charges_started() -> int:
 	return _charges_started
 
@@ -311,6 +318,11 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 			_tick_stomp(delta)
 		State.RECOVER:
 			_tick_recover(delta)
+		State.STAGGERED:
+			_steer(Vector3.ZERO, delta)
+			# A x1.0 skid stagger ends without EnemyBase calling `_on_stagger_ended` (no mult to reset).
+			if not is_staggered():
+				_on_stagger_ended()
 		_:
 			_steer(Vector3.ZERO, delta)
 	return _ai_velocity
@@ -329,6 +341,7 @@ func _on_stagger_started(_duration_s: float, _extra_wp_mult: float) -> void:
 
 
 func _on_stagger_ended() -> void:
+	_skidding = false
 	if not is_dead:
 		_state = State.WALK
 
@@ -641,6 +654,9 @@ func _tick_charge_windup(delta: float) -> void:
 	var progress: float = _tick_progress(delta)
 	if _visual != null:
 		_visual.set_charge_windup(progress)
+		var streak_s: float = Tune.data.brute_charge_streak_s
+		_visual.set_charge_streak(_state_timer <= streak_s, Tune.data.brute_charge_max_m, \
+				1.0 - _state_timer / maxf(0.001, streak_s))
 	request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera())
 	if not has_attack_token(AttackTokenPoolScript.AttackKind.MELEE):
 		_cancel_melee()
@@ -662,6 +678,7 @@ func _begin_charge_run() -> void:
 	rotation.y = atan2(-_charge_dir.x, -_charge_dir.z)
 	if _visual != null:
 		_visual.set_charge_windup(0.0)
+		_visual.set_charge_streak(false, 0.0, 0.0)
 		_visual.set_charging(true)
 	charge_started.emit(_charge_dir)
 
@@ -719,8 +736,15 @@ func _end_charge(hit_wall: bool) -> void:
 	release_attack_token()
 	if _visual != null:
 		_visual.clear_attack_pose()
-	_begin_timed(State.RECOVER, CHARGE_MISS_RECOVER_S)
+	if _charge_hit_player:
+		_begin_timed(State.RECOVER, RECOVER_S)
+		charge_ended.emit(false, distance)
+		return
+	# Dodged: skid to a halt with the rear tank exposed (no stun, no extra weakpoint multiplier).
+	_skidding = true
+	apply_stagger(tune.brute_charge_skid_s, 1.0)
 	charge_ended.emit(false, distance)
+	charge_skid_started.emit(tune.brute_charge_skid_s)
 
 
 func _try_begin_backhand() -> bool:
