@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="24_musdq"]
 [ext_resource type="Script" path="res://levels/level5/l5_slag_geyser.gd" id="25_nlq6m"]
 [ext_resource type="Script" path="res://vfx/boss/boss_feel.gd" id="26_lhxxr"]
+[ext_resource type="Script" path="res://art/env/level5/l5_decals.gd" id="decals_script"]
 [ext_resource type="Shader" path="res://levels/level5/l5_slag.gdshader" id="22_slag"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
@@ -1358,3 +1359,7 @@ mesh = SubResource("ArrayMesh_l0rws")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.85, 0)
 material_override = SubResource("m_girder")
 mesh = SubResource("TorusMesh_0fymc")
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("decals_script")
+arena = "boss"
