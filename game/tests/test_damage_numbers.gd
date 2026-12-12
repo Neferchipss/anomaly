@@ -64,6 +64,39 @@ func test_merge_re_pops_and_escalates_to_weakpoint() -> void:
 	_despawn(ctx)
 
 
+## #1572: a merged hit re-pops the number but doesn't restart its rise, so steady fire keeps it
+## climbing, and it still lives its full lifetime after the last hit.
+func test_merged_number_keeps_rising_and_lives_after_last_hit() -> void:
+	var ctx: Dictionary = await _spawn()
+	var dn: DamageNumbersScript = ctx["dn"]
+	var target := Node3D.new()
+	ctx["world"].add_child(target)
+	var point := Vector3(0.0, 1.5, -4.0)
+
+	Events.hit_landed.emit(target, point, Vector3.BACK, 10.0, false, false)
+	dn.advance(0.2)
+	var popup: DamageNumberScript = dn.get_active_numbers()[0]
+	var y_before: float = popup.position.y
+	Events.hit_landed.emit(target, point, Vector3.BACK, 10.0, false, false)
+	if dn.get_active_numbers().size() != 1:
+		fail("the second hit 0.2 s later should merge, got %d numbers" % dn.get_active_numbers().size())
+	if popup.position.y > y_before + 0.01:
+		fail("merging snapped the number down: y %.1f -> %.1f" % [y_before, popup.position.y])
+	dn.advance(0.2)
+	if popup.position.y >= y_before:
+		fail("the number should keep rising after a merge: y %.1f -> %.1f" % [y_before, popup.position.y])
+
+	# 0.2 s after the last hit; it lives until LIFETIME_S after that hit
+	dn.advance(DamageNumberScript.LIFETIME_S - 0.25)
+	if not dn.get_active_numbers().has(popup):
+		fail("the number should still show just before LIFETIME_S after the last hit")
+	dn.advance(0.1)
+	if dn.get_active_numbers().has(popup):
+		fail("the number should be gone LIFETIME_S after the last hit")
+
+	_despawn(ctx)
+
+
 func test_weakpoint_and_rage_styles_escalate() -> void:
 	var ctx: Dictionary = await _spawn()
 	var dn: DamageNumbersScript = ctx["dn"]

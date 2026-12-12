@@ -53,6 +53,9 @@ var is_rage_shot: bool = false
 var is_resisted: bool = false
 var style: HitStyle = HitStyle.NORMAL
 var elapsed_s: float = 0.0
+## Clock for the rise and the sideways drift. Unlike `elapsed_s` (lifetime and fade), a merged hit
+## does not reset it, so a number fed by steady fire keeps rising instead of snapping back.
+var rise_elapsed_s: float = 0.0
 var time_since_last_hit_s: float = 0.0
 var label: Label
 var tag_label: Label
@@ -111,6 +114,7 @@ func start_hit(
 	is_rage_shot = p_is_rage_shot
 	is_resisted = p_is_resisted
 	elapsed_s = 0.0
+	rise_elapsed_s = 0.0
 	time_since_last_hit_s = 0.0
 	_pop_elapsed_s = 0.0
 	_viewport_scale = maxf(p_viewport_scale, 0.25)
@@ -157,6 +161,7 @@ func can_merge(merge_window_s: float) -> bool:
 func step(delta: float, p_viewport_scale: float) -> bool:
 	_viewport_scale = maxf(p_viewport_scale, 0.25)
 	elapsed_s += delta
+	rise_elapsed_s += delta
 	time_since_last_hit_s += delta
 	_pop_elapsed_s += delta
 	if elapsed_s >= LIFETIME_S:
@@ -177,7 +182,7 @@ func update_screen_position(camera: Camera3D, fallback_pos: Vector2) -> void:
 	else:
 		visible = true
 
-	var t: float = clampf(elapsed_s / LIFETIME_S, 0.0, 1.0)
+	var t: float = clampf(rise_elapsed_s / LIFETIME_S, 0.0, 1.0)
 	var ease_out: float = 1.0 - pow(1.0 - t, 2.2)
 	var rise_px: float = _rise_distance_px() * _viewport_scale * ease_out
 	var offset_x: float = (_scatter_x + _drift_dir * DRIFT_X_PX * ease_out) * _viewport_scale
