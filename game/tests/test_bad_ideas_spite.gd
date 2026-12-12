@@ -49,7 +49,6 @@ func _end() -> void:
 	var bi: Node = _ideas()
 	for id: StringName in bi.call("active"):
 		bi.call("set_active", id, false)
-	bi.set("mercy_ids", [] as Array[StringName])
 	bi.set("progress", null)
 	bi.set("level_id", &"")
 	bi.set("autosave", true)
@@ -238,14 +237,13 @@ func test_a_mercy_idea_or_no_idea_records_no_badge() -> void:
 	var bi: Node = await _begin(L1)
 	_contraband(bi, 7)
 	bi.call("set_active", &"paper_skin", true)
-	var stand_in := &"stand_in_mercy"
-	bi.set("mercy_ids", [stand_in] as Array[StringName])
-	(bi.get("_active") as Array).append(stand_in)
+	var stand_in := &"hot_volley"
+	bi.call("set_active", stand_in, true)
 	bi.call("applies", &"paper_skin")
 	Events.level_completed.emit(L1, 30.0)
 	if not (bi.call("badges", L1) as Array).is_empty():
 		fail("a Mercy idea was active but a badge was recorded")
-	(bi.get("_active") as Array).erase(stand_in)
+	bi.call("set_active", stand_in, false)
 	bi.call("set_active", &"paper_skin", false)
 	bi.call("applies", &"paper_skin")
 	Events.level_completed.emit(L1, 30.0)
