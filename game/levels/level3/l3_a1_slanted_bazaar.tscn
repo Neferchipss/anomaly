@@ -1,5 +1,6 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
+[ext_resource type="Script" path="res://art/env/level3/l3_decals.gd" id="l3decals_script"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter"]
@@ -242,6 +243,10 @@ fog_depth_begin = 40.0
 fog_depth_end = 180.0
 
 [node name="L3A1SlantedBazaar" type="Node3D"]
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("l3decals_script")
+arena = "a1"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

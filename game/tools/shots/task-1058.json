@@ -1,0 +1,13 @@
+{
+ "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1920,
+ "height": 1080,
+ "initial_settle_frames": 30,
+ "default_settle_frames": 20,
+ "shots": [
+  { "name": "task-1058-AFTER-s1-west-wall", "position": [0.5, 3.4, -2.0], "look_at": [-5.0, 1.6, -9.0], "fov": 70 },
+  { "name": "task-1058-AFTER-s2-east-wall", "position": [-1.5, 3.5, -4.0], "look_at": [5.0, 1.4, -10.5], "fov": 70 },
+  { "name": "task-1058-AFTER-s3-stalls", "position": [0.5, 3.5, -12.0], "look_at": [-5.0, 1.2, -15.0], "fov": 70 }
+ ]
+}
