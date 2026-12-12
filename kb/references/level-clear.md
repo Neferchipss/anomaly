@@ -20,3 +20,7 @@ Written from the model's knowledge of these games; no footage was re-watched or 
 
 ## Next level
 - NEXT LEVEL is live only when the next level scene file exists; otherwise the button says COMING SOON. Level 5 opens no card (it ends on its own ending screen).
+
+## What the run paid out (#1655)
+- Lego Star Wars and Hades (named in #1655, written from model knowledge, not re-watched): the end-of-level card lists everything the run paid, in one short column, before you move on.
+- Ours: Ledger strip, then one line `+N skill points: Upgrades`, on this card and on THE END.
