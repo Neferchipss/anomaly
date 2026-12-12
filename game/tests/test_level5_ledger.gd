@@ -189,9 +189,10 @@ func test_the_padlock_the_hook_and_the_blast_open_their_pockets() -> void:
 func test_a_cover_crate_takes_over_its_cover_box() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load(tree)
-	var box := scene.get_node("A1Foundry/Geometry/Cover/Cover_N1") as CSGBox3D
+	# the assembled level bakes its CSG boxes to meshes (#967): the cover box is then a MeshInstance3D with no body
+	var box := scene.get_node("A1Foundry/Geometry/Cover/Cover_N1") as Node3D
 	var crate: Breakable = scene.get_node("L5Ledger/Breakables/CoverCrate_N1")
-	if box.use_collision:
+	if box.get_node_or_null(^"Body") != null or (box is CSGShape3D and (box as CSGShape3D).use_collision):
 		fail("the cover box still collides on its own")
 	if not box.visible:
 		fail("the cover box should show until it is broken")

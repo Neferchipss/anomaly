@@ -12,6 +12,22 @@ const LITE_DIR := "res://levels/level4/kit_lite/"
 const TRIM_SHADER := preload("res://art/env/kit_base08/b08_trim.gdshader")
 const TRIM_SLATE := preload("res://art/env/kit_base08/b08_trim.tres")
 const TRIM_ORANGE := preload("res://art/env/kit_base08/b08_trim_orange.tres")
+const DETAIL_SHADER := preload("res://art/env/level4/l4_b08_detail.gdshader")
+const TEX_DIR := "res://art/env/level4/textures/"
+
+## Hand-painted trim bands for props (#1032), same rule as the arenas (#1031): albedo = albedo_color *
+## mix(1, tex / mean(tex), strength). Kit meshes keep their UVs for the slate atlas, so the band is
+## projected per face in metres (u along the face, v up; see l4_detail.gdshaderinc), never triplanar.
+## band -> [sheet, top px, bottom px, px per metre, linear mean, strength]
+const BANDS := {
+	"wall": ["l4_trim_bunker_concrete", 530, 1010, 220.0, Vector3(0.4159, 0.3764, 0.2518), 0.7],
+	"plate": ["l4_trim_military_steel", 530, 910, 220.0, Vector3(0.3373, 0.3105, 0.1086), 0.7],
+	"hardware": ["l4_trim_military_steel", 940, 1115, 300.0, Vector3(0.3015, 0.295, 0.1099), 0.7],
+	"sack": ["l4_trim_sandbag_canvas", 0, 480, 440.0, Vector3(0.3899, 0.3034, 0.1538), 0.7],
+}
+## Kit pieces that are plain slabs/blocks get concrete; thin fittings the narrow hardware band.
+const KIT_WALL_WORDS: Array[String] = ["wall_", "block", "bunker", "gate_arch", "gatehouse", "window"]
+const KIT_HARDWARE_WORDS: Array[String] = ["rail", "post", "pylon", "greeble", "duct", "trim_", "locker"]
 
 ## Zone-4 palette (art bible: sunlit military dust). No amber, cyan, red or acid green.
 const PAINT := {
@@ -37,6 +53,7 @@ const PAINT := {
 @export var lite: bool = false
 
 static var _paint_cache: Dictionary = {}
+static var _band_cache: Dictionary = {}
 var _batches: Dictionary = {}
 
 
@@ -80,7 +97,7 @@ func _build_kit() -> void:
 		push_error("yard_prop: failed to load %s" % path)
 		return
 	add_child(inst)
-	var mat: Material = TRIM_ORANGE if orange else TRIM_SLATE
+	var mat: Material = TRIM_ORANGE if orange else _band_material(TRIM_SLATE, _kit_band(kit))
 	for n: Node in [inst] + inst.find_children("*", "MeshInstance3D", true, false):
 		if n is MeshInstance3D:
 			(n as MeshInstance3D).material_override = mat
@@ -105,9 +122,38 @@ func _build_batch() -> void:
 	var batch := MultiMeshInstance3D.new()
 	batch.name = "Batch"
 	batch.multimesh = mm
-	batch.material_override = TRIM_ORANGE if orange else TRIM_SLATE
+	batch.material_override = TRIM_ORANGE if orange else _band_material(TRIM_SLATE, _kit_band(kit))
 	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(batch)
+
+
+static func _kit_band(kit_name: String) -> String:
+	for w: String in KIT_HARDWARE_WORDS:
+		if w in kit_name:
+			return "hardware"
+	for w: String in KIT_WALL_WORDS:
+		if w in kit_name:
+			return "wall"
+	return "plate"
+
+
+## A copy of `base` on the detail twin of the b08 shader with one trim band switched on.
+static func _band_material(base: ShaderMaterial, band: String) -> ShaderMaterial:
+	var key := "%d:%s" % [base.get_instance_id(), band]
+	if _band_cache.has(key):
+		return _band_cache[key]
+	var sm := base.duplicate() as ShaderMaterial
+	sm.shader = DETAIL_SHADER
+	var b: Array = BANDS[band]
+	sm.set_shader_parameter("detail_tex", load(TEX_DIR + (b[0] as String) + ".png"))
+	sm.set_shader_parameter("detail_uv_mode", false)
+	sm.set_shader_parameter("detail_band_px", Vector2(float(b[1]), float(b[2])))
+	sm.set_shader_parameter("detail_ppm", b[3])
+	sm.set_shader_parameter("detail_mirror", true)
+	sm.set_shader_parameter("detail_mean", b[4])
+	sm.set_shader_parameter("detail_strength", b[5])
+	_band_cache[key] = sm
+	return sm
 
 
 # ---------------------------------------------------------------- primitive pieces
@@ -130,7 +176,8 @@ static func _paint(name: String) -> Material:
 		sm.set_shader_parameter("specular_strength", 0.1)
 		sm.set_shader_parameter("rust_amount", 0.3 if name.begins_with("concrete") else 0.15)
 		sm.set_shader_parameter("normal_strength", 0.0)
-		m = sm
+		var band := "sack" if name.begins_with("sack") else ("wall" if name.begins_with("concrete") else "hardware")
+		m = _band_material(sm, band)
 	_paint_cache[name] = m
 	return m
 

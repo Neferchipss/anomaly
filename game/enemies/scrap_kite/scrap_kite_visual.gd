@@ -83,6 +83,12 @@ var _harpoon_mat: ShaderMaterial
 var _core_burst: bool = false
 var _broken_core: MeshInstance3D
 var _tell: ParryTellScript
+## The ten parts' ink outline as one skinned mesh (one draw item, #1234); see `_build_ink_hull`.
+var _ink_hull: MeshInstance3D
+var _parts: Array[MeshInstance3D] = []
+
+## Hull meshes shared by every Kite, keyed by which parts are hidden.
+static var _hull_meshes: Dictionary = {}
 
 
 func _ready() -> void:
@@ -180,6 +186,7 @@ func play_hit_react() -> void:
 func set_harpoon_visible(shown: bool) -> void:
 	if _harpoon != null:
 		_harpoon.visible = shown
+		_refresh_ink_hull()
 
 
 ## Cyan glow on the harpoon while the throw is wound up.
@@ -230,6 +237,7 @@ func burst_core() -> void:
 	if _broken_core != null:
 		_core_mesh.visible = false
 		_broken_core.visible = true
+		_refresh_ink_hull()
 	if _core_mat != null:
 		_core_mat.set_shader_parameter(&"emissive_enabled", false)
 		_core_mat.set_shader_parameter(&"albedo_color", INK)
@@ -264,6 +272,7 @@ func _build() -> void:
 	_harpoon = parts["harpoon"]
 	_harpoon_meshes.append(_harpoon)
 	_core_mesh = parts["lift_core"]
+	_build_ink_hull()
 
 	_build_core()
 	_build_broken_core()
@@ -356,8 +365,8 @@ func _seek_throw(seconds: float) -> void:
 		_tree.set(&"parameters/throw/seek_request", seconds)
 
 
-## The glb's painted materials under the shared comic shader with an ink hull. The core and the
-## harpoon get their own instances so each can glow alone.
+## The glb's painted materials under the shared comic shader (their outline is `_build_ink_hull`).
+## The core and the harpoon get their own instances so each can glow alone.
 func _apply_materials(parts: Dictionary) -> void:
 	var shared: Dictionary = {} # source Material -> ShaderMaterial
 	for part_name: String in PART_NAMES:
@@ -368,7 +377,7 @@ func _apply_materials(parts: Dictionary) -> void:
 				continue
 			var mat: ShaderMaterial
 			if source.resource_name == CORE_MATERIAL_NAME:
-				_core_mat = _make_model_mat(source)
+				_core_mat = _make_model_mat(source, false)
 				_core_mat.set_shader_parameter(&"emissive_enabled", true)
 				_core_mat.set_shader_parameter(&"emissive_color", AMBER)
 				_core_mat.set_shader_parameter(&"emissive_energy", CORE_GLOW_IDLE)
@@ -376,7 +385,7 @@ func _apply_materials(parts: Dictionary) -> void:
 				_core_surface = i
 				mat = _core_mat
 			elif part_name == "harpoon":
-				_harpoon_mat = _make_model_mat(source)
+				_harpoon_mat = _make_model_mat(source, false)
 				_harpoon_mat.set_shader_parameter(&"emissive_enabled", true)
 				_harpoon_mat.set_shader_parameter(&"emissive_color", PARRY_CYAN)
 				_harpoon_mat.set_shader_parameter(&"emissive_energy", 0.0)
@@ -384,12 +393,12 @@ func _apply_materials(parts: Dictionary) -> void:
 				mat = _harpoon_mat
 			else:
 				if not shared.has(source):
-					shared[source] = _make_model_mat(source)
+					shared[source] = _make_model_mat(source, false)
 				mat = shared[source]
 			part.set_surface_override_material(i, mat)
 
 
-func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
+func _make_model_mat(source: BaseMaterial3D, outlined: bool = true) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = COMIC_SHADER
 	# The rigged runtime glb carries no texture (grey factor only): paint it with the team's albedo.
@@ -401,14 +410,96 @@ func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
+	if outlined:
+		mat.next_pass = _make_ink_mat()
+	return mat
+
+
+func _make_ink_mat() -> StandardMaterial3D:
 	var ink := StandardMaterial3D.new()
 	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ink.cull_mode = BaseMaterial3D.CULL_FRONT
 	ink.grow = true
 	ink.grow_amount = OUTLINE_GROW_M
 	ink.albedo_color = INK
-	mat.next_pass = ink
-	return mat
+	return ink
+
+
+## One outline for all the rigid parts: their triangles copied into a single mesh, each vertex
+## weighted wholly to its part's bone, so it moves exactly with the part nodes. A `next_pass` per
+## part would cost one draw item each (budget: 16 for the whole Kite).
+func _build_ink_hull() -> void:
+	var skeleton := _model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skeleton == null:
+		push_error("ScrapKiteVisual: %s has no Skeleton3D" % GLB_PATH)
+		return
+	_parts.clear()
+	var skin := Skin.new()
+	for part_name: String in PART_NAMES:
+		var part := _model.find_child(part_name, true, false) as MeshInstance3D
+		var attachment := part.get_parent() as BoneAttachment3D
+		var bone: int = skeleton.find_bone(attachment.bone_name)
+		skin.add_bind(bone, skeleton.get_bone_global_rest(bone).affine_inverse())
+		_parts.append(part)
+	_ink_hull = MeshInstance3D.new()
+	_ink_hull.name = "InkHull"
+	_ink_hull.skin = skin
+	_ink_hull.material_override = _make_ink_mat()
+	_ink_hull.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	skeleton.add_child(_ink_hull)
+	_ink_hull.skeleton = NodePath("..")
+	_refresh_ink_hull()
+
+
+## Re-picks the hull mesh so a hidden part (the thrown harpoon, the burst core) loses its outline.
+func _refresh_ink_hull() -> void:
+	if _ink_hull == null:
+		return
+	var hidden: int = 0
+	for i: int in _parts.size():
+		if not _parts[i].visible:
+			hidden |= 1 << i
+	if not _hull_meshes.has(hidden):
+		_hull_meshes[hidden] = _make_hull_mesh(hidden)
+	_ink_hull.mesh = _hull_meshes[hidden]
+
+
+func _make_hull_mesh(hidden: int) -> ArrayMesh:
+	var skeleton := _ink_hull.get_parent() as Skeleton3D
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	var indices := PackedInt32Array()
+	for i: int in _parts.size():
+		if hidden & (1 << i):
+			continue
+		var part: MeshInstance3D = _parts[i]
+		var bone: int = _ink_hull.skin.get_bind_bone(i)
+		var to_rig: Transform3D = skeleton.get_bone_global_rest(bone) * part.transform
+		var normal_basis: Basis = to_rig.basis.inverse().transposed()
+		for s: int in part.mesh.get_surface_count():
+			var arrays: Array = part.mesh.surface_get_arrays(s)
+			var base: int = verts.size()
+			var part_verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var part_normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			for v: int in part_verts.size():
+				verts.append(to_rig * part_verts[v])
+				normals.append((normal_basis * part_normals[v]).normalized())
+				bones.append_array([i, 0, 0, 0])
+				weights.append_array([1.0, 0.0, 0.0, 0.0])
+			for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+				indices.append(base + index)
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = verts
+	out[Mesh.ARRAY_NORMAL] = normals
+	out[Mesh.ARRAY_BONES] = bones
+	out[Mesh.ARRAY_WEIGHTS] = weights
+	out[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	return mesh
 
 
 ## The amber hitbox sits on `lift_core`, centred on the ball. The mesh keeps its own look: the

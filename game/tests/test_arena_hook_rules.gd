@@ -43,14 +43,17 @@ func test_hook_count_and_spacing() -> void:
 		for i in 4:
 			await tree.physics_frame
 		var hooks: Array[Node3D] = []
+		var sealed: int = 0
 		for n: Node in tree.get_nodes_in_group(&"grapple_point"):
 			if scene.is_ancestor_of(n) and n.get("enabled") == true:
 				hooks.append(n as Node3D)
+			elif scene.is_ancestor_of(n) and StringName(n.get("sealed_by_arena")) != &"":
+				sealed += 1  # #1356: arena-sealed hooks are dark at rest but still count toward the arena's total
 		var label: String = path.get_file().get_basename()
 		var lo: int = 3 if a["compact"] else 5
 		var hi: int = 4 if a["compact"] else 6
-		if hooks.size() < lo or hooks.size() > hi:
-			fail("%s has %d enabled hooks, want %d-%d" % [label, hooks.size(), lo, hi])
+		if hooks.size() + sealed < lo or hooks.size() + sealed > hi:
+			fail("%s has %d hooks (%d sealed), want %d-%d" % [label, hooks.size() + sealed, sealed, lo, hi])
 		var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
 		for h: Node3D in hooks:
 			var nearest: float = INF
