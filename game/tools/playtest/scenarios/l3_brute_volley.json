@@ -4,7 +4,7 @@
   "steps": [
     {
       "kind": "wait",
-      "s": 1.0
+      "s": 1
     },
     {
       "kind": "call_method",
@@ -32,7 +32,7 @@
     },
     {
       "kind": "wait",
-      "s": 2.0
+      "s": 2
     },
     {
       "kind": "mark",
@@ -44,7 +44,7 @@
       "all": true,
       "method": "apply_damage",
       "args": [
-        9999.0
+        9999
       ]
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "kind": "wait",
-      "s": 2.0
+      "s": 2
     },
     {
       "kind": "call_method",
@@ -62,7 +62,7 @@
       "all": true,
       "method": "apply_damage",
       "args": [
-        9999.0
+        9999
       ]
     },
     {
@@ -70,7 +70,7 @@
       "node_path": "Level3/Player/Health",
       "method": "heal",
       "args": [
-        100.0
+        100
       ]
     },
     {
@@ -93,13 +93,13 @@
       "all": true,
       "method": "apply_stagger",
       "args": [
-        3.0,
-        1.0
+        3,
+        1
       ]
     },
     {
       "kind": "loop",
-      "for_s": 14,
+      "for_s": 4,
       "steps": [
         {
           "kind": "call_method",
@@ -107,8 +107,8 @@
           "all": true,
           "method": "apply_stagger",
           "args": [
-            3.0,
-            1.0
+            3,
+            1
           ]
         },
         {
@@ -147,7 +147,7 @@
       "node_path": "Level3/Player/Health",
       "method": "heal",
       "args": [
-        100.0
+        100
       ]
     },
     {
@@ -164,7 +164,7 @@
       "group": "brute",
       "pick": "nearest",
       "over_s": 0.2,
-      "y_offset": 0.0
+      "y_offset": 0
     },
     {
       "kind": "press",
@@ -201,7 +201,7 @@
       "node_path": "Level3/Player/Health",
       "method": "heal",
       "args": [
-        100.0
+        100
       ]
     },
     {
@@ -209,7 +209,7 @@
       "node_path": "Level3/Player/Health",
       "method": "heal",
       "args": [
-        100.0
+        100
       ]
     },
     {
@@ -222,7 +222,7 @@
     },
     {
       "kind": "wait",
-      "s": 1.0
+      "s": 1
     },
     {
       "kind": "look",
@@ -260,7 +260,7 @@
     },
     {
       "kind": "wait",
-      "s": 1.0
+      "s": 1
     },
     {
       "kind": "mark",

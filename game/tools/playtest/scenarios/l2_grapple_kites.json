@@ -4,104 +4,19 @@
   "steps": [
     {
       "kind": "wait",
-      "s": 1.0
-    },
-    {
-      "kind": "teleport",
-      "pos": [
-        -6,
-        1.2,
-        -68
-      ]
-    },
-    {
-      "kind": "wait",
-      "s": 0.6
+      "s": 1
     },
     {
       "kind": "press",
       "action": "move",
       "dir": "forward",
-      "hold_s": 1.2
-    },
-    {
-      "kind": "wait",
-      "s": 0.5
-    },
-    {
-      "kind": "mark",
-      "label": "grapple_picked_up"
-    },
-    {
-      "kind": "teleport",
-      "pos": [
-        0,
-        1.0,
-        -106
-      ]
-    },
-    {
-      "kind": "wait",
-      "s": 1.0
-    },
-    {
-      "kind": "look_at",
-      "node_path": "Level2/RiggersGap/GrapplePoints/Hook1",
-      "over_s": 0.4
-    },
-    {
-      "kind": "press",
-      "action": "grapple",
-      "hold_s": 0.1
-    },
-    {
-      "kind": "wait_event",
-      "name": "grapple_ended",
-      "timeout_s": 3
-    },
-    {
-      "kind": "wait",
-      "s": 0.4
-    },
-    {
-      "kind": "look_at",
-      "node_path": "Level2/RiggersGap/GrapplePoints/Hook2",
-      "over_s": 0.6
-    },
-    {
-      "kind": "press",
-      "action": "grapple",
-      "hold_s": 0.1
-    },
-    {
-      "kind": "wait_event",
-      "name": "grapple_ended",
-      "timeout_s": 3
-    },
-    {
-      "kind": "wait",
-      "s": 1.0
-    },
-    {
-      "kind": "mark",
-      "label": "grapple_hooks_crossed"
-    },
-    {
-      "kind": "teleport",
-      "pos": [
-        23,
-        9.6,
-        -479.8
-      ]
+      "hold_s": 2.0,
+      "nowait": true
     },
     {
       "kind": "wait_event",
       "name": "arena_started",
-      "timeout_s": 3
-    },
-    {
-      "kind": "wait",
-      "s": 2.0
+      "timeout_s": 4
     },
     {
       "kind": "wait",
@@ -112,12 +27,31 @@
       "label": "derrick_entered"
     },
     {
+      "kind": "look_at",
+      "node_path": "Level2/A2HangingDerrick/GrapplePoints/Grapple_Jib1",
+      "over_s": 0.3
+    },
+    {
+      "kind": "press",
+      "action": "grapple",
+      "hold_s": 0.1
+    },
+    {
+      "kind": "wait_event",
+      "name": "grapple_ended",
+      "timeout_s": 3
+    },
+    {
+      "kind": "mark",
+      "label": "grapple_hook_ridden"
+    },
+    {
       "kind": "call_method",
       "group": "enemies",
       "all": true,
       "method": "apply_damage",
       "args": [
-        9999.0
+        9999
       ]
     },
     {
@@ -130,7 +64,7 @@
       "node_path": "Level2/Player/Health",
       "method": "heal",
       "args": [
-        100.0
+        100
       ]
     },
     {
@@ -174,7 +108,7 @@
       "all": true,
       "method": "apply_damage",
       "args": [
-        9999.0
+        9999
       ]
     },
     {
@@ -182,7 +116,7 @@
       "node_path": "Level2/Player/Health",
       "method": "heal",
       "args": [
-        100.0
+        100
       ]
     },
     {
@@ -210,14 +144,14 @@
     },
     {
       "kind": "mark",
-      "label": "pouncer_leap_parried"
+      "label": "pouncer_fought"
     },
     {
       "kind": "call_method",
       "node_path": "Level2/Player/Health",
       "method": "heal",
       "args": [
-        100.0
+        100
       ]
     },
     {
@@ -240,7 +174,7 @@
           "group": "enemies",
           "pick": "nearest",
           "over_s": 0.25,
-          "y_offset": 1.0,
+          "y_offset": 1,
           "track_s": 0.6
         },
         {
