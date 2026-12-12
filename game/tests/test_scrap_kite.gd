@@ -57,10 +57,10 @@ func test_health_and_amber_core_weakpoint() -> void:
 		fail("core hits should deal x%s" % Tune.data.weakpoint_multiplier)
 	if kite.find_child("WingHurtboxL", true, false) == null or kite.find_child("WingHurtboxR", true, false) == null:
 		fail("both wings need a hurtbox so shots don't pass through")
-	var audio: AudioStreamPlayer3D = kite.get_node(^"%KiteAudio")
-	var loop := audio.stream as AudioStreamWAV
-	if loop == null or loop.loop_mode != AudioStreamWAV.LOOP_FORWARD or not audio.playing:
-		fail("the flight loop must be a looping stream that plays on spawn")
+	if kite.get_node_or_null(^"ScrapKiteAudio") == null:
+		fail("the Kite must carry a ScrapKiteAudio child")
+	if kite.find_child("KiteAudio", true, false) != null:
+		fail("the silent KiteAudio stand-in must be gone")
 	_cleanup(root)
 
 
