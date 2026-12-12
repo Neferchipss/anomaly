@@ -485,6 +485,9 @@ static func measure_tree(root: Node) -> Dictionary:
 
 
 static func _walk(node: Node, m: Dictionary) -> void:
+	# #779: a streamed-off piece (hidden and disabled) costs no draw and no update.
+	if node is Node3D and not (node as Node3D).visible and node.process_mode == Node.PROCESS_MODE_DISABLED:
+		return
 	if node is CSGShape3D:
 		m["csg_nodes"] += 1
 		var csg := node as CSGShape3D
