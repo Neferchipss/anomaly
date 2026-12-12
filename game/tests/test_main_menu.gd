@@ -2,6 +2,7 @@ extends RefCounted
 
 const MAIN_MENU_SCENE := preload("res://ui/menu/main_menu.tscn")
 const MainMenuScript := preload("res://ui/menu/main_menu.gd")
+const EMPTY_SAVE := "user://test_main_menu_empty.cfg"
 
 var _failed: Array[String] = []
 
@@ -53,7 +54,9 @@ func test_primary_focus_navigation_and_subpanels() -> void:
 	var quit_btn: Button = menu.get_node("%QuitButton") as Button
 
 	# Verify full vertical focus neighbor wrap-around for keyboard/gamepad D-pad & stick.
-	var expected_order: Array[Control] = [play_btn, demos_btn, options_btn, quit_btn]
+	var level_btn: Control = menu.get_node("%LevelSelectButton") as Control
+	var upgrades_btn: Control = menu.get_node("%UpgradesButton") as Control
+	var expected_order: Array[Control] = [play_btn, level_btn, upgrades_btn, demos_btn, options_btn, quit_btn]
 	for i: int in range(expected_order.size()):
 		var cur: Control = expected_order[i]
 		var want_next: Control = expected_order[(i + 1) % expected_order.size()]
@@ -108,7 +111,9 @@ func test_primary_focus_navigation_and_subpanels() -> void:
 
 
 func test_play_and_demo_scenes_load_cleanly() -> void:
-	var menu: Control = await _spawn_menu()
+	# An empty save of its own: earlier tests in the run complete levels in the shared one,
+	# and then PLAY reads CONTINUE and starts a later level (#835).
+	var menu: Control = await _spawn_menu(_empty_progress())
 	menu.set("allow_scene_change", false)
 
 	var play_path: String = String(menu.call("get_play_scene_path"))
@@ -167,12 +172,20 @@ func test_menu_layout_fits_1280x720_without_overlap() -> void:
 	_despawn(menu)
 
 
-func _spawn_menu() -> Control:
+func _spawn_menu(save: Progress = null) -> Control:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var menu: Control = MAIN_MENU_SCENE.instantiate() as Control
+	if save != null:
+		menu.set("progress", save)
 	tree.root.add_child(menu)
 	await tree.process_frame
 	return menu
+
+
+func _empty_progress() -> Progress:
+	if FileAccess.file_exists(EMPTY_SAVE):
+		DirAccess.remove_absolute(EMPTY_SAVE)
+	return Progress.new(EMPTY_SAVE)
 
 
 func _despawn(menu: Node) -> void:
