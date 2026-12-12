@@ -1,0 +1,11 @@
+{
+  "scene": "res://art/enemies/scrap_kite/scrap_kite_viewer.tscn",
+  "output_dir": "res://proof_out",
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-1531-after-kite", "position": [2.2, 3.8, 2.6], "look_at": [0, 3, 0], "fov": 55 },
+    { "name": "task-1531-after-kite-runtime", "spawn_scene": "res://enemies/scrap_kite/scrap_kite.tscn", "spawn_position": [-30, 3, 0], "focus_offset": [2.2, 0.8, -2.6], "focus_look_at_offset": [0, 0, 0], "fov": 55 },
+    { "name": "task-1531-after-wall", "spawn_scene": "res://art/env/kit_base08/b08_wall_6p125x0p125x5p25.tscn", "spawn_position": [40, 0, 0], "focus_offset": [4, 3, 8], "focus_look_at_offset": [0, 3, 0], "fov": 65 },
+    { "name": "task-1531-after-wall-close", "spawn_scene": "res://art/env/kit_base08/b08_bunker_gate_wall.tscn", "spawn_position": [40, 0, 0], "focus_offset": [2, 2, 4], "focus_look_at_offset": [0, 1.8, 0], "fov": 65 }
+  ]
+}
