@@ -650,6 +650,10 @@ func _is_damageable_target(target: Node, damage: float, is_weakpoint: bool) -> b
 func _resolve_muzzle_transform(origin: Vector3, direction: Vector3) -> Transform3D:
 	if muzzle_node != null and is_instance_valid(muzzle_node) and muzzle_node.is_inside_tree():
 		return muzzle_node.global_transform
+	# The autoload instance outlives levels: search again once the cached Muzzle was freed.
+	if _cached_muzzle != null and not is_instance_valid(_cached_muzzle):
+		_cached_muzzle = null
+		_muzzle_searched = false
 	if not _muzzle_searched:
 		_muzzle_searched = true
 		var root: Node = get_tree().current_scene if get_tree() != null else null
