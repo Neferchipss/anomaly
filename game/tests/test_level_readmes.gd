@@ -43,9 +43,23 @@ func check_readme(text: String, scenes: Array[String], n: int) -> Array[String]:
 			continue
 		seen[scene_name] = true
 		if not scene_name.contains("proof") and not scenes.has(scene_name) \
-				and not FileAccess.file_exists(LEVELS_DIR + "level%d/" % n + scene_name):
+				and not _has_scene_file(LEVELS_DIR + "level%d" % n, scene_name):
 			problems.append("level%d README names %s but no such file exists" % [n, scene_name])
 	return problems
+
+
+## True if `file_name` is anywhere under `folder`: a README may name a side room in a subfolder,
+## e.g. `dump/l3_dump.tscn`.
+func _has_scene_file(folder: String, file_name: String) -> bool:
+	var dir: DirAccess = DirAccess.open(folder)
+	if dir == null:
+		return false
+	if dir.get_files().has(file_name):
+		return true
+	for sub: String in dir.get_directories():
+		if _has_scene_file(folder.path_join(sub), file_name):
+			return true
+	return false
 
 
 func test_readmes_match_scenes() -> void:
