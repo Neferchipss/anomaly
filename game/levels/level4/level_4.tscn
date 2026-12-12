@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
 [ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
+[ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="a2_claw_audio"]
+[ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="a3_pouncer_audio"]
 [ext_resource type="Resource" path="res://audio/music/arena_l3/arena_l3.tres" id="14_set"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="15_dust"]
 [ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
@@ -287,3 +289,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1)
 [node name="DeathScreen" parent="." instance=ExtResource("11_death")]
 
 [node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
+
+[node name="JackalClawAudio" parent="." instance=ExtResource("a2_claw_audio")]
+
+[node name="JackalPouncerAudio" parent="." instance=ExtResource("a3_pouncer_audio")]
