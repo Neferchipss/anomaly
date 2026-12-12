@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/test/connector_previews_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-1188-brute-from-overlook", "position": [0.0, 12.0, -224.0], "look_at": [0.0, -11.0, -256.0], "fov": 62, "settle_frames": 20},
+    {"name": "task-1188-kite-perched", "position": [402.0, 18.0, -203.0], "look_at": [400.0, 16.8, -213.6], "fov": 60, "settle_frames": 20},
+    {"name": "task-1188-kite-lifting-off", "position": [402.0, 18.0, -203.0], "look_at": [400.0, 17.5, -216.0], "fov": 60, "settle_frames": 62}
+  ]
+}

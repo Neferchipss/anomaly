@@ -127,3 +127,64 @@ func test_ribs_move_in_a_live_boss_and_collision_nodes_stay_put() -> void:
 		_tree().root.remove_child(n)
 		n.free()
 	_drop(feel)
+
+
+func test_wake_beat_shudders_ribs_snaps_crimson_and_pulses_camera() -> void:
+	var feel: Node = _spawn()
+	var cf: Node = CameraFeelScene.instantiate()
+	_tree().root.add_child(cf)
+	var rib := Node3D.new()
+	rib.add_to_group(&"boss_rib")
+	_tree().root.add_child(rib)
+	var light := OmniLight3D.new()
+	light.light_color = Color.WHITE
+	light.add_to_group(&"boss_hall_light")
+	_tree().root.add_child(light)
+	var prev: float = Tune.data.impact_feel_intensity
+	Tune.data.impact_feel_intensity = 1.0
+	Events.boss_started.emit([4, 3, 4])
+	Events.boss_phase_changed.emit(1)
+	_check(float(cf.get("trauma")) > 0.0, "no wake trauma pulse")
+	var moved: bool = false
+	for i: int in 50: # 0.5 s
+		feel.call(&"step", 0.01)
+		if rib.position.length() > 0.001:
+			moved = true
+	_check(moved, "rib did not shudder during the wake")
+	_check(absf(float(feel.get("crimson")) - 0.3) < 0.001, "crimson not at phase 1 level by 0.5 s: %s" % feel.get("crimson"))
+	for i: int in 100: # 1.5 s
+		feel.call(&"step", 0.01)
+	_check(absf(rib.position.z) < 0.0001 and absf(rib.position.x) <= 0.2001, "rib not back on its slow path by 1.5 s: %s" % rib.position)
+	# trauma off
+	cf.call(&"reset_state")
+	var sent: int = feel.get("trauma_sent_count")
+	Tune.data.impact_feel_intensity = 0.0
+	Events.boss_started.emit([4, 3, 4])
+	_check(int(feel.get("trauma_sent_count")) == sent, "wake trauma sent with the toggle off")
+	_check(float(cf.get("trauma")) == 0.0, "camera shook at 0 %")
+	Tune.data.impact_feel_intensity = prev
+	for n: Node in [cf, rib, light]:
+		_tree().root.remove_child(n)
+		n.free()
+	_drop(feel)
+
+
+func test_phase_three_swings_the_lamps_and_defeat_puts_them_back() -> void:
+	var feel: Node = _spawn()
+	var light := OmniLight3D.new()
+	light.add_to_group(&"boss_hall_light")
+	_tree().root.add_child(light)
+	light.position = Vector3(2, 6, -3)
+	var rest: Vector3 = light.position
+	Events.boss_started.emit([4, 3, 4])
+	Events.boss_phase_changed.emit(3)
+	var far: float = 0.0
+	for i: int in 100:
+		feel.call(&"step", 0.01)
+		far = maxf(far, light.position.distance_to(rest))
+	_check(far > 0.1, "lamp did not swing: %s" % far)
+	Events.boss_defeated.emit()
+	_check(light.position.distance_to(rest) < 0.01, "lamp not back at rest after defeat")
+	_tree().root.remove_child(light)
+	light.free()
+	_drop(feel)

@@ -1,0 +1,66 @@
+{
+  "scene": "res://enemies/jackal_pouncer/proof/jackal_pouncer_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 90,
+  "default_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-1175-1-corkscrew",
+      "position": [
+        120,
+        3.4,
+        11.0
+      ],
+      "look_at": [
+        120,
+        1.2,
+        0.0
+      ],
+      "fov": 34.0
+    },
+    {
+      "name": "task-1175-2-flash",
+      "position": [
+        128,
+        3.4,
+        11.0
+      ],
+      "look_at": [
+        128,
+        1.2,
+        0.0
+      ],
+      "fov": 34.0
+    },
+    {
+      "name": "task-1175-3-dust",
+      "position": [
+        136,
+        3.4,
+        11.0
+      ],
+      "look_at": [
+        136,
+        1.2,
+        0.0
+      ],
+      "fov": 34.0
+    },
+    {
+      "name": "task-1175-4-fade",
+      "position": [
+        144,
+        3.4,
+        11.0
+      ],
+      "look_at": [
+        144,
+        1.2,
+        0.0
+      ],
+      "fov": 34.0
+    }
+  ]
+}
