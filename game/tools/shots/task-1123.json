@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level5/l5_restock_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-1123-1-before-empty-station", "position": [22.6, 9.5, 17.0], "look_at": [22.635, 7.2, 9.4], "fov": 60},
+    {"name": "task-1123-2-after-joint-breaks", "position": [222.6, 9.5, 17.0], "look_at": [222.635, 7.2, 9.4], "fov": 60}
+  ]
+}

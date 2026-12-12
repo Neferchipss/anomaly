@@ -1,5 +1,6 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=34 format=3]
 
+[ext_resource type="Script" path="res://art/env/level1/l1_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="2_door"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a1_wave_1.tres" id="3_wave1"]
@@ -14,6 +15,14 @@
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic_shader"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="prop_script"]
 [ext_resource type="Shader" path="res://art/env/level1/cistern_surface.gdshader" id="surface_shader"]
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="chevron_shader"]
+
+[sub_resource type="ShaderMaterial" id="chevron_mat"]
+shader = ExtResource("chevron_shader")
+
+[sub_resource type="BoxMesh" id="chevron_band"]
+material = SubResource("chevron_mat")
+size = Vector3(3.5, 0.62, 0.43)
 
 [sub_resource type="ShaderMaterial" id="ground_mat"]
 shader = ExtResource("surface_shader")
@@ -157,6 +166,10 @@ fog_depth_end = 180.0
 
 [node name="L1A1DryCistern" type="Node3D"]
 
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("decals_script")
+arena = "a1"
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
 
@@ -165,7 +178,8 @@ transform = Transform3D(0.939693, 0.283548, -0.191255, 0, 0.559193, 0.829038, 0.
 light_color = Color(1, 0.92, 0.80, 1)
 light_energy = 1.25
 shadow_enabled = true
-directional_shadow_max_distance = 110.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="ArchwaySunBounce" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -13.2)
@@ -1534,6 +1548,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 13.5)
 [node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("2_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.8)
 start_locked = true
+
+[node name="LockedChevrons" type="MeshInstance3D" parent="Arena/Doors/ExitDoor/Slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("chevron_band")
 
 [node name="SpawnPoints" type="Node3D" parent="Arena"]
 

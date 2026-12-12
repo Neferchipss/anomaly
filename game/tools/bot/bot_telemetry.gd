@@ -58,6 +58,20 @@ var _has_rage_sample: bool = false
 var _rage_gained: float = 0.0
 var _rage_peak: float = 0.0
 var _rage_activations: int = 0
+var _rage_active: bool = false
+var _rage_activation_waves: Array[int] = []
+
+var _damage_taken_per_wave: Dictionary = {} # str(wave) -> HP
+var _ammo_total: Dictionary = {} # mode -> in_mag + reserve
+var _ammo_max: Dictionary = {} # mode -> highest total seen
+var _ammo_min_ratio: Dictionary = {} # mode -> lowest total / max seen
+var _all_empty_since_s: float = -1.0
+var _all_empty_s: float = 0.0
+var _satchels: int = -1
+var _satchels_thrown: int = 0
+var _parries: int = 0
+var _pickups: Dictionary = {} # kind -> count
+var _last_blast_frame: int = -100
 
 
 func _init() -> void:
@@ -93,6 +107,21 @@ func reset() -> void:
 	_ammo_used_per_mode = _empty_mode_counts()
 	_shots_fired_per_mode = _empty_mode_counts()
 	_kills_per_mode = _empty_mode_counts()
+	_kills_per_mode["other"] = 0
+
+	_rage_active = false
+	_rage_activation_waves.clear()
+	_damage_taken_per_wave.clear()
+	_ammo_total.clear()
+	_ammo_max.clear()
+	_ammo_min_ratio.clear()
+	_all_empty_since_s = -1.0
+	_all_empty_s = 0.0
+	_satchels = -1
+	_satchels_thrown = 0
+	_parries = 0
+	_pickups.clear()
+	_last_blast_frame = -100
 	_ammo_low_modes.clear()
 	_ammo_empty_modes.clear()
 	_all_modes_empty = false
@@ -130,8 +159,13 @@ func connect_events() -> void:
 	Events.boss_phase_changed.connect(_on_boss_phase_changed)
 	Events.boss_window.connect(_on_boss_window)
 	Events.boss_defeated.connect(_on_boss_defeated)
+	Events.rage_ended.connect(_on_rage_ended)
 	Events.ammo_changed.connect(_on_ammo_changed)
 	Events.satchels_changed.connect(_on_satchels_changed)
+	Events.parry_succeeded.connect(_on_parry_succeeded)
+	Events.pickup_collected.connect(_on_pickup_collected)
+	Events.explosion.connect(_on_explosion)
+	Events.rage_burst.connect(_on_rage_burst)
 
 
 func disconnect_events() -> void:
@@ -168,10 +202,20 @@ func disconnect_events() -> void:
 		Events.boss_window.disconnect(_on_boss_window)
 	if Events.boss_defeated.is_connected(_on_boss_defeated):
 		Events.boss_defeated.disconnect(_on_boss_defeated)
+	if Events.rage_ended.is_connected(_on_rage_ended):
+		Events.rage_ended.disconnect(_on_rage_ended)
 	if Events.ammo_changed.is_connected(_on_ammo_changed):
 		Events.ammo_changed.disconnect(_on_ammo_changed)
 	if Events.satchels_changed.is_connected(_on_satchels_changed):
 		Events.satchels_changed.disconnect(_on_satchels_changed)
+	if Events.parry_succeeded.is_connected(_on_parry_succeeded):
+		Events.parry_succeeded.disconnect(_on_parry_succeeded)
+	if Events.pickup_collected.is_connected(_on_pickup_collected):
+		Events.pickup_collected.disconnect(_on_pickup_collected)
+	if Events.explosion.is_connected(_on_explosion):
+		Events.explosion.disconnect(_on_explosion)
+	if Events.rage_burst.is_connected(_on_rage_burst):
+		Events.rage_burst.disconnect(_on_rage_burst)
 
 
 func set_elapsed(seconds: float) -> void:
@@ -235,6 +279,16 @@ func to_dictionary(completed: bool = true) -> Dictionary:
 		var end_s: float = _arena_clear_s if _arena_clear_s >= 0.0 else _elapsed_s
 		arena_duration = maxf(0.0, end_s - _arena_start_s)
 
+	var all_empty_s: float = _all_empty_s
+	if _all_empty_since_s >= 0.0:
+		all_empty_s += maxf(0.0, _elapsed_s - _all_empty_since_s)
+	var min_ratio: Dictionary = {}
+	for mode_name: String in DEFAULT_MODES:
+		min_ratio[mode_name] = _round4(float(_ammo_min_ratio.get(mode_name, 1.0)))
+	var dmg_per_wave: Dictionary = {}
+	for wave_key: String in _damage_taken_per_wave:
+		dmg_per_wave[wave_key] = _round3(float(_damage_taken_per_wave[wave_key]))
+
 	return {
 		"build": GameVersion.get_version(),
 		"schema_version": SCHEMA_VERSION,
@@ -272,6 +326,13 @@ func to_dictionary(completed: bool = true) -> Dictionary:
 		"rage_peak": _round3(_rage_peak),
 		"rage_activations": _rage_activations,
 		"boss": boss_report() if _boss_started_s >= 0.0 else {},
+		"rage_activation_waves": _rage_activation_waves.duplicate(),
+		"min_ammo_ratio_per_mode": min_ratio,
+		"all_modes_empty_s": _round3(all_empty_s),
+		"satchels_thrown": _satchels_thrown,
+		"parries": _parries,
+		"damage_taken_per_wave": dmg_per_wave,
+		"pickups_collected": _pickups.duplicate(),
 		"ammo_low_modes": _ammo_low_modes.keys(),
 		"all_modes_empty": _all_modes_empty,
 		"satchels_used": _satchels_used,
@@ -370,6 +431,8 @@ func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -
 	_shots_fired += 1
 	_pellets_fired += _pellets_for_mode(mode)
 	_shots_fired_per_mode[key] = int(_shots_fired_per_mode.get(key, 0)) + 1
+	if _rage_active:
+		return # Rage shots emit weapon_fired but cost no ammo
 	_ammo_used_per_mode[key] = int(_ammo_used_per_mode.get(key, 0)) + 1
 
 
@@ -401,12 +464,16 @@ func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
 	if by_weakpoint:
 		_weakpoint_kills += 1
 	var key: String = String(_current_mode)
+	if Engine.get_physics_frames() - _last_blast_frame <= 2:
+		key = "other" # satchel / Rage Burst blast, not the held gun
 	_kills_per_mode[key] = int(_kills_per_mode.get(key, 0)) + 1
 
 
 func _on_player_damaged(amount: float, _health_left: float, _source: Node) -> void:
 	if amount > 0.0:
 		_damage_taken += amount
+		var wkey: String = str(_current_wave)
+		_damage_taken_per_wave[wkey] = float(_damage_taken_per_wave.get(wkey, 0.0)) + amount
 
 
 func _on_player_died() -> void:
@@ -424,7 +491,58 @@ func _on_rage_changed(value: float) -> void:
 		_rage_peak = value
 
 
+func _on_rage_ended() -> void:
+	_rage_active = false
+
+
+func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
+	_note_low_ammo(mode, in_mag, reserve)
+	var key: String = String(mode)
+	var total: int = maxi(in_mag, 0) + maxi(reserve, 0)
+	_ammo_total[key] = total
+	var top: int = maxi(int(_ammo_max.get(key, 0)), total)
+	_ammo_max[key] = top
+	if top > 0:
+		var ratio: float = float(total) / float(top)
+		_ammo_min_ratio[key] = minf(float(_ammo_min_ratio.get(key, 1.0)), ratio)
+	var all_empty: bool = true
+	for mode_name: String in DEFAULT_MODES:
+		if int(_ammo_total.get(mode_name, 1)) > 0:
+			all_empty = false
+	if all_empty and _all_empty_since_s < 0.0:
+		_all_empty_since_s = _elapsed_s
+	elif not all_empty and _all_empty_since_s >= 0.0:
+		_all_empty_s += maxf(0.0, _elapsed_s - _all_empty_since_s)
+		_all_empty_since_s = -1.0
+
+
+func _on_satchels_changed(count: int) -> void:
+	if _satchels >= 0 and count < _satchels:
+		_satchels_thrown += _satchels - count
+		_satchels_used += _satchels - count
+	_satchels = count
+
+
+func _on_parry_succeeded(_attacker: Node) -> void:
+	_parries += 1
+
+
+func _on_pickup_collected(kind: StringName, _amount: float) -> void:
+	var key: String = String(kind)
+	_pickups[key] = int(_pickups.get(key, 0)) + 1
+
+
+func _on_explosion(_origin: Vector3, _radius: float, _force: float, _source: Node) -> void:
+	_last_blast_frame = Engine.get_physics_frames()
+
+
+func _on_rage_burst(_position: Vector3, _radius: float) -> void:
+	_last_blast_frame = Engine.get_physics_frames()
+
+
 func _on_rage_activated() -> void:
+	_rage_active = true
+	_rage_activation_waves.append(_current_wave)
 	_rage_activations += 1
 
 
@@ -454,7 +572,7 @@ func _on_boss_defeated() -> void:
 const LOW_AMMO_FRACTION := 0.25
 
 
-func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
+func _note_low_ammo(mode: StringName, in_mag: int, reserve: int) -> void:
 	var key: String = String(mode)
 	var mag_size: int = 1
 	var reserve_max: int = -1
@@ -472,10 +590,3 @@ func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
 		_ammo_empty_modes.erase(key)
 	if _ammo_empty_modes.size() >= DEFAULT_MODES.size():
 		_all_modes_empty = true
-
-
-## A drop in the carried count is a satchel thrown (pickups only raise it).
-func _on_satchels_changed(count: int) -> void:
-	if _last_satchels >= 0 and count < _last_satchels:
-		_satchels_used += _last_satchels - count
-	_last_satchels = count
