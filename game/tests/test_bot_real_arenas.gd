@@ -32,17 +32,16 @@ const ARENAS: Array[Dictionary] = [
 ]
 
 ## Arenas outside their range today: id -> {"measured": "<seconds or 'never cleared'>", "note": "..."}.
-## Measured at seed 12222, 60% accuracy, time_scale 8 (first run; the bot hits only 3-17% of shots in the real arenas).
+## Measured at seed 12222, 60% accuracy, time_scale 8 (#1712; hit rate 32-67%). The gun's scatter is
+## not seeded, so two runs of one arena can differ a lot.
 const KNOWN_GAPS := {
-	"l1_a1_dry_cistern": {"measured": "33.3 s (cleared)", "note": "too short: 6 kills, 0 deaths"},
-	"l1_a2_windmill_basin": {"measured": "never cleared in 320 s", "note": "16 kills, 19 deaths"},
-	"l2_a1_crusher_pit": {"measured": "never cleared in 320 s", "note": "33 kills, 6 deaths"},
+	"l1_a1_dry_cistern": {"measured": "7.8 s (cleared)", "note": "too short: 6 kills, 0 deaths"},
+	"l1_a2_windmill_basin": {"measured": "244.6 s (cleared)", "note": "just too long: 79 kills, 8 deaths"},
+	"l2_a1_crusher_pit": {"measured": "28.5 s (cleared)", "note": "too short: 15 kills, 0 deaths"},
 	"l2_a2_hanging_derrick": {"measured": "never cleared in 320 s", "note": "3 kills, 0 damage taken: bot likely cannot reach/see enemies (grapple route?)"},
-	"l3_a1_slanted_bazaar": {"measured": "never cleared in 320 s", "note": "20 kills, 1 death"},
-	"l3_a2_overpass_plaza": {"measured": "never cleared in 320 s", "note": "32 kills, 10 deaths"},
-	"l4_a1_checkpoint_rampart": {"measured": "never cleared in 320 s", "note": "3 kills, 0 damage taken: bot likely stuck/cannot reach enemies"},
-	"l4_a2_killing_yard": {"measured": "never cleared in 320 s", "note": "23 kills, 9 deaths"},
-	"l5_a1_furnace_foundry": {"measured": "never cleared in 320 s", "note": "1 kill, 15 damage taken: bot likely stuck/cannot reach enemies"},
+	"l3_a2_overpass_plaza": {"measured": "never cleared in 320 s", "note": "80 kills, 5 deaths"},
+	"l4_a2_killing_yard": {"measured": "never cleared in 320 s", "note": "36 kills, 1 death"},
+	"l5_a1_furnace_foundry": {"measured": "never cleared in 320 s", "note": "88 kills, 4 deaths"},
 }
 
 var _failed: Array[String] = []
