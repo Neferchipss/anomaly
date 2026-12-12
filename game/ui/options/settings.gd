@@ -105,7 +105,7 @@ const ACTIONS: Array[StringName] = [
 	&"look_up", &"look_down", &"look_left", &"look_right",
 	&"jump", &"fire", &"reload", &"mode_next", &"mode_prev",
 	&"mode_pistol", &"mode_rifle", &"mode_volley",
-	&"parry", &"grapple", &"satchel", &"rage", &"dash", &"pause",
+	&"parry", &"grapple", &"interact", &"satchel", &"rage", &"dash", &"pause",
 ]
 
 static var _shared: Settings
@@ -344,12 +344,18 @@ static func default_events(action: StringName, device: StringName) -> Array[Inpu
 	return found
 
 
+## `interact` shares E / pad X with Grapple and Reload on purpose (#1483): not a conflict.
+static func _shares_on_purpose(a: StringName, b: StringName) -> bool:
+	var pair: Array[StringName] = [a, b]
+	return pair.has(&"interact") and (pair.has(&"grapple") or pair.has(&"reload"))
+
+
 ## Other actions already using this input.
 func find_conflicts(action: StringName, event: InputEvent) -> Array[StringName]:
 	var code: String = encode_event(event)
 	var clashes: Array[StringName] = []
 	for other: StringName in ACTIONS:
-		if other != action and _encode_all(get_events(other, device_of(event))).has(code):
+		if other != action and not _shares_on_purpose(action, other) and _encode_all(get_events(other, device_of(event))).has(code):
 			clashes.append(other)
 	return clashes
 

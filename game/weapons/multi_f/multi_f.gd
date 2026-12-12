@@ -168,7 +168,7 @@ func _physics_process(delta: float) -> void:
 	if _rage_burst_left > 0:
 		_step_rage_burst(delta)
 		return
-	if Input.is_action_just_pressed(&"reload"):
+	if InteractGate.just_pressed(&"reload"):
 		reload()
 	# Volley: a trigger press cancels its long reload when the magazine still has rounds
 	if _reload_left > 0.0 and _mode.id == &"volley" and _ammo[_mode.id].in_mag > 0 \
