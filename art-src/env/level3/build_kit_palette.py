@@ -1,7 +1,8 @@
 """#794: merge each l3_stack_{a,b,c}.glb into ONE surface that samples a shared palette texture.
 
 Pure Python (no numpy / Blender needed): reads the old per-material primitives, welds them into one
-primitive, adds TEXCOORD_0 pointing at the centre of the swatch for each old material, embeds the
+primitive, adds TEXCOORD_0 pointing at the centre of the swatch for each old material,
+keeps the old metric UVs as TEXCOORD_1 (the painted trim bands, #1057, read them), embeds the
 shared 256x16 palette (kit_palette.png) and writes the glb back.
 
 Run from the repo root:  python -I art-src/env/level3/build_kit_palette.py
@@ -88,9 +89,9 @@ def pad4(b, p=b"\x00"):
 
 def convert(name, png, git_old):
     path = DIR + name + ".glb"
-    data = subprocess.check_output(["git", "show", "origin/main:game/art/env/level3/" + name + ".glb"]) if git_old else open(path, "rb").read()
+    data = subprocess.check_output(["git", "cat-file", "--filters", "origin/main:game/art/env/level3/" + name + ".glb"]) if git_old else open(path, "rb").read()
     j, bin_ = read_glb(data)
-    pos, nrm, idx, uvs = [], [], [], []
+    pos, nrm, idx, uvs, uv_m = [], [], [], [], []
     for prim in j["meshes"][0]["primitives"]:
         mname = j["materials"][prim["material"]]["name"]
         sw = [p[0] for p in PALETTE].index(mname)
@@ -102,6 +103,7 @@ def convert(name, png, git_old):
         pos += p
         nrm += n
         uvs += [(u, 0.5)] * len(p)
+        uv_m += accessor(j, bin_, prim["attributes"]["TEXCOORD_0"])
         idx += [base + i[0] for i in ii]
     mn = [min(v[k] for v in pos) for k in range(3)]
     mx = [max(v[k] for v in pos) for k in range(3)]
@@ -109,9 +111,10 @@ def convert(name, png, git_old):
     b_n = b"".join(struct.pack("<3f", *v) for v in nrm)
     b_u = b"".join(struct.pack("<2f", *v) for v in uvs)
     b_i = b"".join(struct.pack("<I", i) for i in idx)
-    parts = [b, b_n, b_u, b_i, png]
+    b_m = b"".join(struct.pack("<2f", *v) for v in uv_m)
+    parts = [b, b_n, b_u, b_i, png, b_m]
     views, off, blob = [], 0, b""
-    targets = [34962, 34962, 34962, 34963, None]
+    targets = [34962, 34962, 34962, 34963, None, 34962]
     for part, tg in zip(parts, targets):
         v = {"buffer": 0, "byteOffset": off, "byteLength": len(part)}
         if tg:
@@ -126,7 +129,7 @@ def convert(name, png, git_old):
         "scenes": j["scenes"],
         "nodes": j["nodes"],
         "meshes": [{"name": j["meshes"][0].get("name", name), "primitives": [{
-            "attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}, "indices": 3, "material": 0}]}],
+            "attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2, "TEXCOORD_1": 4}, "indices": 3, "material": 0}]}],
         "materials": [{"name": "kit_palette", "doubleSided": j["materials"][0].get("doubleSided", False),
                        "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.92}}],
         "textures": [{"sampler": 0, "source": 0}],
@@ -137,6 +140,7 @@ def convert(name, png, git_old):
             {"bufferView": 1, "componentType": 5126, "count": len(pos), "type": "VEC3"},
             {"bufferView": 2, "componentType": 5126, "count": len(pos), "type": "VEC2"},
             {"bufferView": 3, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
+            {"bufferView": 5, "componentType": 5126, "count": len(pos), "type": "VEC2"},
         ],
         "bufferViews": views,
         "buffers": [{"byteLength": len(blob)}],
