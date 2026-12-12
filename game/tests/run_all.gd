@@ -4,10 +4,52 @@ const TESTS_ROOT := "res://tests"
 # Files that are much slower than the rest get their own shard (index into TEST_SHARDS).
 # Filled from the timing table printed at the end of a run; empty = balance by index only.
 const PINNED_SHARDS := {}
+# Measured run time per test file (ms, from a CI run's timing table). Shards are filled slowest-first into the
+# least-loaded shard, so every shard takes about as long; files missing from the table count as the median.
+const TIMINGS_PATH := "res://tests/shard_timings.json"
 
 # /root's children before the first test file runs: the autoloads. Anything else on /root after a file
 # finishes was left there by that file and is freed before the next one (#1424).
 var _root_baseline: Array[Node] = []
+
+
+## The files of shard `shard` out of `shards`: pinned files go to their shard, the rest slowest-first into the
+## shard with the least time so far (ties: lowest index). Every shard computes the same split from the same list.
+func _balanced_shard(test_files: Array[String], shards: int, shard: int) -> Array[String]:
+	var timings: Dictionary = {}
+	if FileAccess.file_exists(TIMINGS_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TIMINGS_PATH))
+		if parsed is Dictionary:
+			timings = parsed
+	var known: Array[float] = []
+	for v: Variant in timings.values():
+		known.append(float(v))
+	known.sort()
+	var median: float = known[known.size() / 2] if not known.is_empty() else 1000.0
+	var weighted: Array = []
+	for path: String in test_files:
+		var rel: String = path.trim_prefix(TESTS_ROOT + "/")
+		weighted.append([float(timings.get(rel, median)), path])
+	weighted.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var shard_ms: Array[float] = []
+	shard_ms.resize(shards)
+	shard_ms.fill(0.0)
+	var mine: Array[String] = []
+	for item: Array in weighted:
+		var path: String = item[1]
+		var rel: String = path.trim_prefix(TESTS_ROOT + "/")
+		var target: int = 0
+		if PINNED_SHARDS.has(rel):
+			target = int(PINNED_SHARDS[rel]) % shards
+		else:
+			for i: int in shards:
+				if shard_ms[i] < shard_ms[target]:
+					target = i
+		shard_ms[target] += float(item[0])
+		if target == shard:
+			mine.append(path)
+	mine.sort()
+	return mine
 
 
 func _initialize() -> void:
@@ -39,11 +81,8 @@ func _initialize() -> void:
 	var shard: int = int(OS.get_environment("TEST_SHARD"))
 	if shards > 1:
 		var mine: Array[String] = []
-		for i: int in test_files.size():
-			var rel: String = test_files[i].trim_prefix(TESTS_ROOT + "/")
-			var target: int = int(PINNED_SHARDS[rel]) % shards if PINNED_SHARDS.has(rel) else i % shards
-			if target == shard:
-				mine.append(test_files[i])
+		for path: String in _balanced_shard(test_files, shards, shard):
+			mine.append(path)
 		print("Shard %d/%d: %d of %d test files" % [shard, shards, mine.size(), test_files.size()])
 		test_files = mine
 
