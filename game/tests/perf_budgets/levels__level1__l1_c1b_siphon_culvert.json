@@ -1,1 +1,1 @@
-{"table": "KNOWN_OVER", "scene": "res://levels/level1/l1_c1b_siphon_culvert.tscn", "counters": {"draw_items": 981, "csg_nodes": 86, "omni_spot": 45}}
+{"table": "KNOWN_OVER", "scene": "res://levels/level1/l1_c1b_siphon_culvert.tscn", "counters": {"csg_nodes": 86, "omni_spot": 45}}
