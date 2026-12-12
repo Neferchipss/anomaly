@@ -680,6 +680,7 @@ func _build_rig() -> void:
 		_end_clamp.mesh = null
 		_end_clamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_anchor_mesh.layers = 0
+	_rig_anchor.add_to_group(&"weakpoint") # it draws the amber weakpoint in the rig's place
 	_apply_rig_materials()
 
 
