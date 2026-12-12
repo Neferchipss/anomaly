@@ -87,6 +87,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -235.5)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.6
 omni_range = 14.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Dressing" type="Node3D" parent="."]
 
@@ -248,6 +251,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 9.2, -218.5)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 8
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="light_grate_031" type="Node3D" parent="Dressing"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 9.98, -224)
@@ -260,6 +266,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 9.2, -224)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 8
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="GateFill" type="MeshInstance3D" parent="Dressing"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -236.97)
@@ -313,12 +322,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 9.98, -198.5)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/light_grate.glb"
 outline = false
-
-[node name="WarmSlot_032_t1" type="OmniLight3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 9.2, -204)
-light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 0.4
-omni_range = 8
 
 [node name="shaft_panel_004_t2" type="Node3D" parent="Dressing"]
 transform = Transform3D(0, 0, -1, 0, 1.1, 0, 1, 0, 0, -3.99, 0, -179)
@@ -421,12 +424,6 @@ transform = Transform3D(-0.49351, 0, -0.62964, 0, 0.8, 0, 0.62964, 0, -0.49351, 
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_brush_b.glb"
 
-[node name="WarmSlot_030_t3" type="OmniLight3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 9.2, -158.5)
-light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 0.4
-omni_range = 8
-
 [node name="GateFill_t3" type="MeshInstance3D" parent="Dressing"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -176.97)
 cast_shadow = 0
@@ -479,12 +476,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 9.98, -138.5)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/light_grate.glb"
 outline = false
-
-[node name="WarmSlot_032_t4" type="OmniLight3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 9.2, -144)
-light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 0.4
-omni_range = 8
 
 [node name="shaft_panel_004_t5" type="Node3D" parent="Dressing"]
 transform = Transform3D(0, 0, -1, 0, 1.1, 0, 1, 0, 0, -3.99, 0, -119)
@@ -587,12 +578,6 @@ transform = Transform3D(-0.49351, 0, -0.62964, 0, 0.8, 0, 0.62964, 0, -0.49351, 
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_brush_b.glb"
 
-[node name="WarmSlot_030_t6" type="OmniLight3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 9.2, -98.5)
-light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 0.4
-omni_range = 8
-
 [node name="GateFill_t6" type="MeshInstance3D" parent="Dressing"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -116.97)
 cast_shadow = 0
@@ -645,12 +630,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 9.98, -78.5)
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/light_grate.glb"
 outline = false
-
-[node name="WarmSlot_032_t7" type="OmniLight3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 9.2, -84)
-light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 0.4
-omni_range = 8
 
 [node name="shaft_panel_004_t8" type="Node3D" parent="Dressing"]
 transform = Transform3D(0, 0, -1, 0, 1.1, 0, 1, 0, 0, -3.99, 0, -59)
@@ -753,12 +732,6 @@ transform = Transform3D(-0.49351, 0, -0.62964, 0, 0.8, 0, 0.62964, 0, -0.49351, 
 script = ExtResource("kit")
 glb_path = "res://art/env/level1/dead_brush_b.glb"
 
-[node name="WarmSlot_030_t9" type="OmniLight3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 9.2, -38.5)
-light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 0.4
-omni_range = 8
-
 [node name="GateFill_t9" type="MeshInstance3D" parent="Dressing"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -56.97)
 cast_shadow = 0
@@ -812,12 +785,6 @@ script = ExtResource("kit")
 glb_path = "res://art/env/level1/light_grate.glb"
 outline = false
 
-[node name="WarmSlot_032_t10" type="OmniLight3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 9.2, -24)
-light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 0.4
-omni_range = 8
-
 [node name="BreadcrumbLamps" type="Node3D" parent="."]
 script = ExtResource("breadcrumb")
 arena_ids = Array[StringName]([&"l1_a2_windmill_basin"])
@@ -828,265 +795,120 @@ light_color = Color(1, 0.45, 0.16, 1)
 light_energy = 0.4
 omni_range = 5.0
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
-[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp02" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -11.89189)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp03" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -17.83784)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp04" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -23.78378)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp05" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp05" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -29.72973)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp06" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp06" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -35.67568)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp07" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp07" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -41.62162)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp08" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp08" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -47.56757)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp09" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp09" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -53.51351)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp10" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp10" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -59.45946)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp11" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp11" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -65.40541)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp12" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp12" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -71.35135)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp13" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp13" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -77.2973)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp14" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp14" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -83.24324)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp15" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp15" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -89.18919)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp16" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp16" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -95.13514)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp17" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp17" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -101.08108)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp18" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp18" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -107.02703)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp19" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp19" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -112.97297)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp20" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp20" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -118.91892)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp21" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp21" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -124.86486)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp22" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp22" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -130.81081)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp23" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp23" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -136.75676)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp24" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp24" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -142.7027)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp25" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp25" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -148.64865)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp26" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp26" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -154.59459)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp27" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp27" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -160.54054)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp28" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp28" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -166.48649)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp29" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp29" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -172.43243)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp30" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp30" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -178.37838)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp31" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp31" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -184.32432)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp32" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp32" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -190.27027)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp33" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp33" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -196.21622)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp34" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp34" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -202.16216)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp35" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp35" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -208.10811)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp36" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp36" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -214.05405)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp37" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp37" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -220)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp38" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp38" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -223.6)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
 [node name="Lamp39" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -227.2)
@@ -1095,12 +917,8 @@ light_energy = 0.4
 omni_range = 5.0
 shadow_enabled = false
 
-[node name="Lamp40" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp40" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -230.8)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
 [node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 4, -232.5)
@@ -1109,3 +927,6 @@ light_energy = 0.5
 spot_range = 5.0
 spot_angle = 38.0
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0

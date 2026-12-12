@@ -29,7 +29,7 @@ func test_every_connector_has_a_lamp_trail_entry_to_exit() -> void:
 			fail("%s has no BreadcrumbLamps node" % path)
 			_cleanup(tree, scene)
 			continue
-		var lamps: Array[OmniLight3D] = crumbs.lamps()
+		var lamps: Array[Node3D] = crumbs.lamp_points()  # #1149: real lights + glow-only housings
 		if lamps.size() < MIN_LAMPS:
 			fail("%s has %d lamps, need >= %d" % [path, lamps.size(), MIN_LAMPS])
 		var start: Vector3 = (scene.get_node("Start") as Node3D).global_position
@@ -43,6 +43,16 @@ func test_every_connector_has_a_lamp_trail_entry_to_exit() -> void:
 			var gap: float = lamps[i - 1].global_position.distance_to(lamps[i].global_position)
 			if gap > MAX_SPACING_M:
 				fail("%s lamps %d and %d are %.2f m apart (max %.0f m)" % [path, i, i + 1, gap, MAX_SPACING_M])
+		if path.contains("sunlit_ridge") or path.contains("exit_connector"):
+			var real: int = 0
+			for l: Node in scene.find_children("*", "Light3D", true, false):
+				if l is OmniLight3D or l is SpotLight3D:
+					real += 1
+					var ll: Light3D = l as Light3D
+					if not ll.distance_fade_enabled or ll.distance_fade_begin != 25.0 or ll.distance_fade_length != 10.0 or ll.shadow_enabled:
+						fail("%s %s lacks distance fade 25/10 or has shadows" % [path, l.name])
+			if real > 6:
+				fail("%s has %d real lights, budget is 6" % [path, real])
 		_cleanup(tree, scene)
 
 
