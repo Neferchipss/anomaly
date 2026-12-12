@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dftatj0apewwb"
 path.s3tc="res://.godot/imported/boss_core_rigged_runtime_core_albedo.png-aa7bd98fa91662ac223e340930ac0d1e.s3tc.ctex"
+path.etc2="res://.godot/imported/boss_core_rigged_runtime_core_albedo.png-aa7bd98fa91662ac223e340930ac0d1e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/enemies/boss/boss_core_rigged_runtime_core_albedo.png"
-dest_files=["res://.godot/imported/boss_core_rigged_runtime_core_albedo.png-aa7bd98fa91662ac223e340930ac0d1e.s3tc.ctex"]
+dest_files=["res://.godot/imported/boss_core_rigged_runtime_core_albedo.png-aa7bd98fa91662ac223e340930ac0d1e.s3tc.ctex", "res://.godot/imported/boss_core_rigged_runtime_core_albedo.png-aa7bd98fa91662ac223e340930ac0d1e.etc2.ctex"]
 
 [params]
 

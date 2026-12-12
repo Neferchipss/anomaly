@@ -33,6 +33,42 @@ func test_web_exclude_filter() -> void:
 		_failed.append("herald.glb is used by herald_visual.gd and must not be excluded")
 
 
+## Godot matches each pattern against the res:// path and the path without it; `*` crosses folders.
+func _is_excluded(res_path: String, patterns: PackedStringArray) -> bool:
+	for p: String in patterns:
+		if res_path.match(p) or res_path.trim_prefix("res://").match(p):
+			return true
+	return false
+
+
+func test_web_build_drops_viewer_scripts_and_stray_proofs() -> void:
+	var ex: PackedStringArray = _web_exclude()
+	for sample: String in ["res://art/enemies/herald/herald_viewer.gd", "res://art/enemies/brute/brute_broken_proof.tscn",
+			"res://art/enemies/jackal_pouncer/jackal_claw_proof.tscn", "res://levels/test/test_arena.tscn"]:
+		if not _is_excluded(sample, ex):
+			_failed.append("%s should be excluded from the web build" % sample)
+
+
+func test_web_filter_keeps_menu_scenes() -> void:
+	var ex: PackedStringArray = _web_exclude()
+	var seen: Dictionary = {}
+	var queue: Array[String] = ["res://ui/menu/main_menu.tscn"]
+	var re := RegEx.create_from_string("\\[ext_resource [^\\]]*path=\"(res://[^\"]+)\"")
+	while not queue.is_empty():
+		var path: String = queue.pop_back()
+		if seen.has(path):
+			continue
+		seen[path] = true
+		if _is_excluded(path, ex):
+			_failed.append("%s is reachable from the main menu but the web filter excludes it" % path)
+		if path.get_extension() != "tscn" and path.get_extension() != "tres":
+			continue
+		for m: RegExMatch in re.search_all(FileAccess.get_file_as_string(path)):
+			queue.append(m.get_string(1))
+	if seen.size() < 2:
+		_failed.append("walk from the main menu found nothing")
+
+
 func test_mobile_textures_and_latency() -> void:
 	var presets: String = FileAccess.get_file_as_string("res://export_presets.cfg")
 	if not presets.contains("vram_texture_compression/for_mobile=true"):

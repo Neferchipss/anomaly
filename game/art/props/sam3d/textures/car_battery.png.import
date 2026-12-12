@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://wf1dh2qu4w6x"
 path.s3tc="res://.godot/imported/car_battery.png-01cfb856f851b5c078fe941d03337e4f.s3tc.ctex"
+path.etc2="res://.godot/imported/car_battery.png-01cfb856f851b5c078fe941d03337e4f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/car_battery.png"
-dest_files=["res://.godot/imported/car_battery.png-01cfb856f851b5c078fe941d03337e4f.s3tc.ctex"]
+dest_files=["res://.godot/imported/car_battery.png-01cfb856f851b5c078fe941d03337e4f.s3tc.ctex", "res://.godot/imported/car_battery.png-01cfb856f851b5c078fe941d03337e4f.etc2.ctex"]
 
 [params]
 

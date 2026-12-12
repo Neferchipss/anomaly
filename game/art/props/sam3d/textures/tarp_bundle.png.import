@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bksleinumjead"
 path.s3tc="res://.godot/imported/tarp_bundle.png-1b53eb39b24e9c20cb3668b32388bdd8.s3tc.ctex"
+path.etc2="res://.godot/imported/tarp_bundle.png-1b53eb39b24e9c20cb3668b32388bdd8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/tarp_bundle.png"
-dest_files=["res://.godot/imported/tarp_bundle.png-1b53eb39b24e9c20cb3668b32388bdd8.s3tc.ctex"]
+dest_files=["res://.godot/imported/tarp_bundle.png-1b53eb39b24e9c20cb3668b32388bdd8.s3tc.ctex", "res://.godot/imported/tarp_bundle.png-1b53eb39b24e9c20cb3668b32388bdd8.etc2.ctex"]
 
 [params]
 

@@ -13,7 +13,7 @@ var _web_preset: Dictionary = {
 	"custom_features": "",
 	"export_filter": "all_resources",
 	"include_filter": "CREDITS.md",
-	"exclude_filter": "tests/*,tools/*,*/dev/*,*/proof/*,proof_out/*,*_viewer*.tscn,shaders/test/*,art/enemies/brute/brute.glb",
+	"exclude_filter": "tests/*,tools/*,*/dev/*,*/proof/*,proof_out/*,*_viewer*.tscn,shaders/test/*,art/enemies/brute/brute.glb,*_viewer*.gd,*_proof.*,*_proof_*,levels/test/*",
 	"export_path": "../web/index.html",
 	"patches": PackedStringArray(),
 	"encryption_include_filters": "",

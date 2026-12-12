@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqhow8mjyeb42"
 path.s3tc="res://.godot/imported/l3_trim_tin_wood.png-8c1086c56869eed85e9ab44e2ed901f9.s3tc.ctex"
+path.etc2="res://.godot/imported/l3_trim_tin_wood.png-8c1086c56869eed85e9ab44e2ed901f9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/env/level3/textures/l3_trim_tin_wood.png"
-dest_files=["res://.godot/imported/l3_trim_tin_wood.png-8c1086c56869eed85e9ab44e2ed901f9.s3tc.ctex"]
+dest_files=["res://.godot/imported/l3_trim_tin_wood.png-8c1086c56869eed85e9ab44e2ed901f9.s3tc.ctex", "res://.godot/imported/l3_trim_tin_wood.png-8c1086c56869eed85e9ab44e2ed901f9.etc2.ctex"]
 
 [params]
 
