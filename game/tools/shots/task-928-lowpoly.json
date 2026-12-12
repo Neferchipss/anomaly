@@ -1,0 +1,12 @@
+{
+ "scene": "res://tools/proof/sam3d_lowpoly_compare.tscn",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 540,
+ "initial_settle_frames": 30,
+ "shots": [
+  {"name": "task-928-lowpoly-anchor", "position": [-3.0, 0.9, 1.9], "look_at": [-3.0, 0.4, 0.0], "fov": 50, "settle_frames": 10},
+  {"name": "task-928-lowpoly-hatch", "position": [0.0, 0.9, 2.6], "look_at": [0.0, 0.4, 0.0], "fov": 50, "settle_frames": 10},
+  {"name": "task-928-lowpoly-vent", "position": [3.0, 1.0, 2.6], "look_at": [3.0, 0.4, 0.0], "fov": 50, "settle_frames": 10}
+ ]
+}
