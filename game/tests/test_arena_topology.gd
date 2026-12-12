@@ -59,6 +59,8 @@ const KNOWN_GAPS: Dictionary = {
 	],
 }
 
+const BakeCsg := preload("res://tools/bake_csg.gd")
+
 const CELL_M := 0.8
 const CAPSULE_RADIUS_M := 0.4
 const CAPSULE_HEIGHT_M := 1.8
@@ -69,6 +71,7 @@ const MIN_POCKET_CELLS := 6 ## ~4 m2: smaller notches do not pin a player
 const DOOR_REACH_M := 3.5
 const MIN_FLOOR_NORMAL_Y := 0.7
 const COVER_MAX_TOP_M := 2.3
+const SKIM_M := 0.002 ## a ray this close to a side face runs along it (see _ray_off_face)
 
 var _failed: Array[String] = []
 
@@ -166,19 +169,20 @@ func _analyse(scene: Node3D, doors: Array[Vector3]) -> Dictionary:
 		if n is CharacterBody3D or n.is_in_group(&"player") or n.is_in_group(&"enemy"):
 			if n is CollisionObject3D:
 				excluded.append((n as CollisionObject3D).get_rid())
-		if n is CSGShape3D and (n as CSGShape3D).use_collision:
-			var wb: AABB = (n as CSGShape3D).global_transform * (n as CSGShape3D).get_aabb()
+		for piece: Array in _collidable_pieces(n, excluded):
+			var piece_node: Node3D = piece[0]
+			var wb: AABB = piece[1]
 			box = wb if first else box.merge(wb)
 			first = false
-			var lname: String = String(n.name).to_lower()
+			var lname: String = String(piece_node.name).to_lower()
 			var is_structure: bool = lname.contains("wall") or lname.contains("floor") or lname.contains("ceil") or lname.contains("roof")
 			if not is_structure and wb.size.y <= COVER_MAX_TOP_M + 1.0:
-				covers.append(n as Node3D)
+				covers.append(piece_node)
 				cover_boxes.append(wb)
 		if n.is_in_group(&"grapple_point") and n is Node3D:
 			gps.append(n as Node3D)
 	if first:
-		return {"error": "no collidable CSG geometry"}
+		return {"error": "no collidable geometry (no CSGShape3D with use_collision, no StaticBody3D baked by tools/bake_csg.gd)"}
 
 	var shape := CapsuleShape3D.new()
 	shape.radius = CAPSULE_RADIUS_M
@@ -202,6 +206,8 @@ func _analyse(scene: Node3D, doors: Array[Vector3]) -> Dictionary:
 				var q := PhysicsRayQueryParameters3D.create(Vector3(x, y, z), Vector3(x, bottom_y, z))
 				q.exclude = excluded
 				var hit: Dictionary = space.intersect_ray(q)
+				if not hit.is_empty() and _skims(hit, y):
+					hit = _ray_off_face(space, excluded, x, y, z, bottom_y)
 				if hit.is_empty():
 					break
 				var hp: Vector3 = hit.position
@@ -340,6 +346,71 @@ func _pockets(adj: Array, pos: Array[Vector3], root: int, covers: Array[Node3D],
 				break
 		pockets.append({"size": sub[f.x], "centre": centre, "choke": pos[f.y], "cover": cover, "lo": lo, "hi": hi})
 	return {"pockets": pockets, "cells": order.size() - 1, "doors": door_count, "notes": notes}
+
+
+## The collidable pieces node `n` adds, each as [node, world AABB]. The node's name and position stand for the piece
+## in "nearest cover". Two kinds of level geometry are read:
+##   - a CSGShape3D with use_collision is one piece (greybox arenas);
+##   - a StaticBody3D that tools/bake_csg.gd made from that CSG (baked arenas, #1045) gives one piece per enabled
+##     CollisionShape3D child, measured from its shape with the shape's global transform. The BakedCollision body keeps
+##     the CSG names on its shapes, so each piece is named by its shape; a baked scope body (one shape, "Shape") is
+##     named by the body, which keeps the CSG's name.
+## Other static bodies (crates, spawn chutes, props) still block the capsule through physics, as before the bake, but
+## add no bounds and no cover name, so unbaked arenas measure exactly as they did.
+func _collidable_pieces(n: Node, excluded: Array[RID]) -> Array:
+	var out: Array = []
+	if n is CSGShape3D:
+		var csg := n as CSGShape3D
+		if csg.use_collision:
+			out.append([csg, csg.global_transform * csg.get_aabb()])
+		return out
+	if not _is_baked_body(n) or excluded.has((n as StaticBody3D).get_rid()):
+		return out
+	var shapes: Array[CollisionShape3D] = []
+	for c: Node in n.get_children():
+		if c is CollisionShape3D and not (c as CollisionShape3D).disabled and (c as CollisionShape3D).shape != null:
+			shapes.append(c as CollisionShape3D)
+	for cs: CollisionShape3D in shapes:
+		var wb: AABB = cs.global_transform * cs.shape.get_debug_mesh().get_aabb()
+		out.append([cs if shapes.size() > 1 else n as Node3D, wb])
+	return out
+
+
+## A StaticBody3D written by tools/bake_csg.gd: its BakedCollision body, or a baked CSG scope (a body holding the
+## scope's BakedMesh_* meshes and its one "Shape").
+static func _is_baked_body(n: Node) -> bool:
+	if not (n is StaticBody3D):
+		return false
+	if n.name == BakeCsg.BODY_NAME:
+		return true
+	if not (n.get_node_or_null(^"Shape") is CollisionShape3D):
+		return false
+	for c: Node in n.get_children():
+		if c is MeshInstance3D and String(c.name).begins_with("BakedMesh_"):
+			return true
+	return false
+
+
+## A column that lies exactly in the side face of a solid box (baked BoxShape3D walls sit on the cell lattice) hits
+## that face at its own start, with no usable normal, at every 5 cm step down, and never reaches the floor below; a
+## hollow CSG trimesh let it through. Cast the column again from SKIM_M to each side (+x, -x, +z, -z) and keep the
+## highest hit that is not at the start, so no layer under the face is skipped. Empty when every side is empty.
+func _ray_off_face(space: PhysicsDirectSpaceState3D, excluded: Array[RID], x: float, y: float, z: float, bottom_y: float) -> Dictionary:
+	var best: Dictionary = {}
+	for off: Vector3 in [Vector3(SKIM_M, 0, 0), Vector3(-SKIM_M, 0, 0), Vector3(0, 0, SKIM_M), Vector3(0, 0, -SKIM_M)]:
+		var q := PhysicsRayQueryParameters3D.create(Vector3(x, y, z) + off, Vector3(x, bottom_y, z) + off)
+		q.exclude = excluded
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty() or _skims(hit, y):
+			continue
+		if best.is_empty() or (hit.position as Vector3).y > (best.position as Vector3).y:
+			best = hit
+	return best
+
+
+## True when a ray started at height `y` hit a side face right where it started (see _ray_off_face).
+static func _skims(hit: Dictionary, y: float) -> bool:
+	return (hit.position as Vector3).y > y - SKIM_M and (hit.normal as Vector3).y < MIN_FLOOR_NORMAL_Y
 
 
 func _on_cover_top(boxes: Array[AABB], p: Vector3) -> bool:
