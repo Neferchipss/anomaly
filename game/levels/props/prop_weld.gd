@@ -2,21 +2,27 @@ extends RefCounted
 ## #1489: welds a prop part's surfaces into one, so it costs one draw and one ink-hull pass instead of one per
 ## material. The flat colours move into a small palette texture (one texel per source surface) read by the same
 ## comic surface shader, so the per-surface materials in the prop's .tscn stay the place to edit colours.
+## Bolt heads (16-triangle pieces no wider than `BOLT_MAX_M`) become 4-triangle pyramids, so Level 1's 20 props
+## stay inside the assembled level's triangle budget.
 ## Unshaded source materials (the lamps) go through the shader's emissive mask.
 
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+
+const BOLT_MAX_M := 0.105
+const BOLT_TRIS := 16
 
 static var _cache: Dictionary = {}  # source Mesh -> welded ArrayMesh
 
 
 ## Welds `target`'s surfaces, plus those of `extras` (which are freed), into `target`. `specular` is the one
-## specular strength the welded part uses.
-static func weld(target: MeshInstance3D, specular: float, extras: Array[MeshInstance3D] = []) -> void:
+## specular strength the welded part uses; `outlined` false leaves the ink hull off.
+static func weld(target: MeshInstance3D, specular: float, extras: Array[MeshInstance3D] = [],
+		outlined: bool = true) -> void:
 	if target == null or target.mesh == null:
 		return
 	var key: Mesh = target.mesh
 	if not _cache.has(key):
-		_cache[key] = _build(target, specular, extras)
+		_cache[key] = _build(target, specular, extras, outlined)
 	for extra: MeshInstance3D in extras:
 		extra.free()
 	var mesh: ArrayMesh = _cache[key]
@@ -24,7 +30,8 @@ static func weld(target: MeshInstance3D, specular: float, extras: Array[MeshInst
 	target.set_surface_override_material(0, mesh.surface_get_material(0))
 
 
-static func _build(target: MeshInstance3D, specular: float, extras: Array[MeshInstance3D]) -> ArrayMesh:
+static func _build(target: MeshInstance3D, specular: float, extras: Array[MeshInstance3D],
+		outlined: bool) -> ArrayMesh:
 	var parts: Array[MeshInstance3D] = [target]
 	parts.append_array(extras)
 	var texels: int = 0
@@ -57,22 +64,17 @@ static func _build(target: MeshInstance3D, specular: float, extras: Array[MeshIn
 				outline = mat.next_pass
 			albedo.set_pixel(texel, 0, color)
 
-			var arrays: Array = part.mesh.surface_get_arrays(s)
+			var arrays: Array = _with_pyramid_bolts(part.mesh.surface_get_arrays(s), part.mesh.get_aabb().get_center())
 			var base: int = verts.size()
-			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var point_normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var points: PackedVector3Array = arrays[0]
+			var point_normals: PackedVector3Array = arrays[1]
 			var uv := Vector2((texel + 0.5) / texels, 0.5)
 			for i: int in points.size():
 				verts.append(xf * points[i])
 				normals.append((xf.basis * point_normals[i]).normalized())
 				uvs.append(uv)
-			var index: Variant = arrays[Mesh.ARRAY_INDEX]
-			if index == null or (index as PackedInt32Array).is_empty():
-				for i: int in points.size():
-					indices.append(base + i)
-			else:
-				for i: int in (index as PackedInt32Array):
-					indices.append(base + i)
+			for i: int in (arrays[2] as PackedInt32Array):
+				indices.append(base + i)
 			texel += 1
 
 	var material := ShaderMaterial.new()
@@ -86,7 +88,7 @@ static func _build(target: MeshInstance3D, specular: float, extras: Array[MeshIn
 		material.set_shader_parameter(&"emissive_color", glow_color)
 		material.set_shader_parameter(&"emissive_energy", 1.0)
 		material.set_shader_parameter(&"emissive_mask", ImageTexture.create_from_image(glow))
-	material.next_pass = outline
+	material.next_pass = outline if outlined else null
 
 	var out: Array = []
 	out.resize(Mesh.ARRAY_MAX)
@@ -98,3 +100,99 @@ static func _build(target: MeshInstance3D, specular: float, extras: Array[MeshIn
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
 	mesh.surface_set_material(0, material)
 	return mesh
+
+
+## [vertices, normals, indices] of one surface, with every bolt head replaced by a pyramid pointing away from
+## `center` (the mesh's middle) along the bolt's thinnest axis.
+static func _with_pyramid_bolts(arrays: Array, center: Vector3) -> Array:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var index := PackedInt32Array()
+	if arrays[Mesh.ARRAY_INDEX] != null:
+		index = arrays[Mesh.ARRAY_INDEX]
+	if index.is_empty():
+		for i: int in points.size():
+			index.append(i)
+
+	# Pieces are triangles joined by shared positions (flat shading splits the vertices).
+	var parent := {}
+	var keys: Array[Vector3i] = []
+	for p: Vector3 in points:
+		var key := Vector3i((p * 1000.0).round())
+		keys.append(key)
+		parent[key] = key
+	for t: int in range(0, index.size(), 3):
+		for e: int in [1, 2]:
+			parent[_root(parent, keys[index[t + e]])] = _root(parent, keys[index[t]])
+	var pieces := {}  # root -> first index position of each of its triangles
+	for t: int in range(0, index.size(), 3):
+		var root: Vector3i = _root(parent, keys[index[t]])
+		if not pieces.has(root):
+			pieces[root] = []
+		(pieces[root] as Array).append(t)
+
+	var out_points: PackedVector3Array = points.duplicate()
+	var out_normals: PackedVector3Array = (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
+	var out_index := PackedInt32Array()
+	for triangles: Array in pieces.values():
+		var box := AABB(points[index[int(triangles[0])]], Vector3.ZERO)
+		for t: int in triangles:
+			for e: int in 3:
+				box = box.expand(points[index[t + e]])
+		if triangles.size() == BOLT_TRIS and box.size[box.get_longest_axis_index()] <= BOLT_MAX_M:
+			_add_pyramid(box, center, out_points, out_normals, out_index)
+			continue
+		for t: int in triangles:
+			for e: int in 3:
+				out_index.append(index[t + e])
+	# The bolts' old vertices are now unused; keep only what the triangles read.
+	var remap := {}
+	var used_points := PackedVector3Array()
+	var used_normals := PackedVector3Array()
+	for i: int in out_index.size():
+		var old: int = out_index[i]
+		if not remap.has(old):
+			remap[old] = used_points.size()
+			used_points.append(out_points[old])
+			used_normals.append(out_normals[old])
+		out_index[i] = remap[old]
+	return [used_points, used_normals, out_index]
+
+
+## Appends a four-sided pyramid filling `box`: its base on the side facing `center`, its tip on the other.
+static func _add_pyramid(box: AABB, center: Vector3, points: PackedVector3Array, normals: PackedVector3Array,
+		index: PackedInt32Array) -> void:
+	var axis: int = box.get_shortest_axis_index()
+	var u: int = (axis + 1) % 3
+	var v: int = (axis + 2) % 3
+	var outward: float = 1.0 if box.get_center()[axis] >= center[axis] else -1.0
+	var apex: Vector3 = box.get_center()
+	apex[axis] += outward * box.size[axis] * 0.5
+	var corners: Array[Vector3] = []
+	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var corner: Vector3 = box.get_center()
+		corner[axis] -= outward * box.size[axis] * 0.5
+		corner[u] += c.x * box.size[u] * 0.5
+		corner[v] += c.y * box.size[v] * 0.5
+		corners.append(corner)
+	for i: int in 4:
+		var a: Vector3 = corners[i]
+		var b: Vector3 = corners[(i + 1) % 4]
+		var normal: Vector3 = (b - a).cross(apex - a).normalized()
+		if normal.dot((a + b + apex) / 3.0 - box.get_center()) < 0.0:
+			normal = -normal
+		# Godot's front faces wind clockwise: the right-hand cross of the edges points away from the normal.
+		if (b - a).cross(apex - a).dot(normal) > 0.0:
+			var swap: Vector3 = a
+			a = b
+			b = swap
+		for p: Vector3 in [a, b, apex]:
+			index.append(points.size())
+			points.append(p)
+			normals.append(normal)
+
+
+static func _root(parent: Dictionary, key: Vector3i) -> Vector3i:
+	while parent[key] != key:
+		parent[key] = parent[parent[key]]
+		key = parent[key]
+	return key

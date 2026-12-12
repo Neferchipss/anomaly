@@ -50,7 +50,7 @@ func _ready() -> void:
 	PropWeld.weld(get_node_or_null("Model/chute_hood") as MeshInstance3D, 0.24)
 	var trim := get_node_or_null("FlapPivot/FlapTrim") as MeshInstance3D
 	if trim != null:
-		PropWeld.weld(get_node_or_null("FlapPivot/FlapPlate") as MeshInstance3D, 0.26, [trim])
+		PropWeld.weld(get_node_or_null("FlapPivot/FlapPlate") as MeshInstance3D, 0.26, [trim], false)
 	if _flap_pivot != null:
 		_flap_pivot.rotation_degrees.x = FLAP_REST_DEG
 	set_physics_process(false)
