@@ -279,6 +279,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -100)
 size = Vector3(2.4, 3, 2.4)
 material = SubResource("m_dark")
 
+[node name="Hook3Post" type="CSGBox3D" parent="Geometry/Crane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.75, -129)
+size = Vector3(1.0, 3.5, 1.0)
+material = SubResource("m_girder")
+
 [node name="DeadCraneArm" type="CSGBox3D" parent="Geometry/Crane"]
 visible = false
 transform = Transform3D(1, 0, 0, 0, 0.88312, -0.46916, 0, 0.46916, 0.88312, 0, 10.5, -116)
@@ -1340,3 +1345,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.7, -114.4)
 [node name="Hook2" parent="GrapplePoints" instance=ExtResource("1_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19, -132)
 
+[node name="Hook3" parent="GrapplePoints" instance=ExtResource("1_grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 4, -129)

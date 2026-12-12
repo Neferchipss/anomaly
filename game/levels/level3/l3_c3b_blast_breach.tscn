@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/l3_c3b_blast_breach.gd" id="script"]
 [ext_resource type="Script" path="res://levels/connector_live_preview.gd" id="live_preview"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://levels/level3/l3_cracked_barricade.gd" id="barricade"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
+[ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
 
 [sub_resource type="StandardMaterial3D" id="m_chalk"]
 albedo_color = Color(0.85, 0.8, 0.7, 1)
@@ -1764,3 +1765,6 @@ omni_range = 14
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+
+[node name="InkMerge" type="Node3D" parent="."]
+script = ExtResource("30_inkmerge")
