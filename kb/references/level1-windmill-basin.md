@@ -20,7 +20,7 @@ Reuses lock-in/wave pacing from `kb/references/arena-lockin-waves.md` and vertic
   - **Tier 1 (`+2.4 m`)**: Flanking West & East dune ridges connected by bidirectional `~4.4 m`-wide walkable ramps (`~24–25°`) plus open inner drop-offs, ensuring **>= 2 exits from every pocket** and zero dead-end corners.
 - **Survey-before-lock drop-in:** Entry starts on a `+3.5 m` South overlook lip (`> 1.6 m` player jump height, one-way drop-in) so the player reads the turbine, dunes, north shutter, rim pickups, and Wreck-framed NE exit before dropping into the floor lockdown trigger.
 - **Dynamic landmark & shadow motion:** A slow rotating 3-blade wind turbine (`~0.38 rad/s`, `~16.5 s/rev`, hub at `10.6 m`, lowest tip clearance `4.4 m`) casts a bold, high-contrast hard directional shadow sweeping across the ochre sand — giving unmistakable room identity and kinetic motion without interfering with player collision or dealing damage.
-- **Climax breach choreography:** Waves 1–2 (`9 + 9 = 18` Jackal Claws = `1080` HP) supply enough weakpoint damage (`0.1` Rage per WP damage dealt) to cross the `50` Rage floor in Wave 1 (`54` max) and hit `100` full Rage right as Wave 3 triggers (`17 × 6 = 102`), slamming open the North `ArenaDoor` breach shutter for a concentrated **7-Claw pack**.
+- **Climax breach choreography:** Waves are `7 + 7 + 7` Jackal Claws (#752, D-001 "packs of 4-8"; it was `9 + 9 + 7`, too steep after arena 1's 4). Weakpoint kills alone give `42` Rage in Wave 1 (below the `50` floor), `78` when Wave 3 breaches, and `100` on the `17th` kill, a few kills into the breach.
 - **Containment & colour discipline:** Octagon walls rise to `13.0 m` (`10.6 m` above the `+2.4 m` upper rim, exceeding the `10 m` containment rule); Zone 1 *Abandoned Outskirts* palette (`#c1ac91` dusty sand, `#b2956d` tan, `#505358` slate) with zero reserved gameplay colours (`#ffb21f`, `#36f0ff`, `#ff2d3a`, `#9dff4a`) on architecture or wayfinding.
 
 ## In our style
@@ -33,5 +33,5 @@ Reuses lock-in/wave pacing from `kb/references/arena-lockin-waves.md` and vertic
 - [ ] Every pocket has `>= 2` exits (bidirectional ramps + inner drop-offs, open-backed `1.1 m` / `2.2 m` cover, chamfered corners).
 - [ ] Central turbine blades rotate slowly and cast a visible moving shadow across the dunes with zero player collision/damage.
 - [ ] One-way `+3.5 m` entry drop-in with `EntranceDoor` and `ExitDoor` lock-in, `>= 10 m` containment above the highest walkable tier, and enclosed Wave-3 north breach pen.
-- [ ] 3 waves of `JackalClaw`: Waves 1–2 (`9 + 9`) fill Rage from 0 to 100 via weakpoint kills by Wave 3; Wave 3 opens the north `ArenaDoor` shutter and unleashes a 7-Claw pack.
+- [ ] 3 waves of `JackalClaw`: Waves 1–2 (`7 + 7`) bring Rage to 78 via weakpoint kills, full early in Wave 3; Wave 3 opens the north `ArenaDoor` shutter and unleashes a 7-Claw pack.
 - [ ] Rim pickups (health + rifle ammo) pull the player to the outer edges; Zone 1 palette with no reserved gameplay colours on architecture.
