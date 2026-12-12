@@ -12,6 +12,8 @@ const TIME_EPSILON := 0.0001
 const LEVEL_1 := &"level_1"
 ## Level 1's arena 2: the arena built to teach Rage.
 const UNLOCK_ARENA := &"l1_a2_windmill_basin"
+## How often the draining display value goes out while Rage is active.
+const DISPLAY_STEP_S := 0.1
 const COLD_READ_META := &"cold_read_stagger"
 
 ## Current meter value in `[0, Tune.data.rage_max]`.
@@ -32,6 +34,8 @@ var _unlocked: bool = true
 var _weak_kills: int = 0
 ## `Events.rage_ending` has gone out for this activation.
 var _ending_sent: bool = false
+## Seconds since the last draining `rage_changed` while active (#741).
+var _display_acc: float = 0.0
 
 
 func _ready() -> void:
@@ -76,6 +80,7 @@ func try_activate() -> bool:
 	is_active = true
 	_weak_kills = 0
 	_ending_sent = false
+	_display_acc = 0.0
 	active_time_left = Tune.data.rage_duration_s
 	Events.rage_activated.emit()
 	return true
@@ -123,6 +128,8 @@ func step(delta: float) -> void:
 		elif not _ending_sent and active_time_left <= tune.rage_end_warning_s + TIME_EPSILON:
 			_ending_sent = true
 			Events.rage_ending.emit()
+			Events.rage_ending_soon.emit()
+		_emit_display_drain(delta)
 		return
 
 	var floor_value: float = tune.rage_drain_floor if has_passed_floor else 0.0
@@ -135,6 +142,19 @@ func step(delta: float) -> void:
 	if _time_since_gain > delay_s + TIME_EPSILON:
 		var drain_dt: float = _time_since_gain - maxf(prev_time, delay_s)
 		_set_meter(maxf(floor_value, meter - tune.rage_drain_per_s * drain_dt))
+
+
+## While active the real meter stays at max; the HUD gets a value draining linearly to 0 over
+## `rage_duration_s`, every `DISPLAY_STEP_S` (display only, `meter` is untouched).
+func _emit_display_drain(delta: float) -> void:
+	if not is_active:
+		return
+	_display_acc += delta
+	if _display_acc + TIME_EPSILON < DISPLAY_STEP_S:
+		return
+	_display_acc = 0.0
+	var duration: float = maxf(Tune.data.rage_duration_s, 0.001)
+	Events.rage_changed.emit(clampf(active_time_left / duration, 0.0, 1.0) * Tune.data.rage_max)
 
 
 func _add_gain(amount: float) -> void:

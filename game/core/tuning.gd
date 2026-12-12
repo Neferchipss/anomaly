@@ -241,6 +241,28 @@ var aim_assist_slowdown: float:
 ## Global accessibility intensity multiplier for camera recoil, explosion shake, and hit-stop (0 = off, 1 = default).
 @export_range(0.0, 2.0, 0.05) var impact_feel_intensity: float = 1.0
 
+@export_subgroup("Viewmodel Recoil")
+## The gun in your hands kicks per shot (#742): metres back, degrees of muzzle-up pitch, seconds to settle. Scaled by `impact_feel_intensity`.
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_pistol_back_m: float = 0.035
+@export_range(0.0, 20.0, 0.1) var viewmodel_recoil_pistol_pitch_deg: float = 5.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_pistol_settle_s: float = 0.09
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_rifle_back_m: float = 0.012
+@export_range(0.0, 20.0, 0.1) var viewmodel_recoil_rifle_pitch_deg: float = 1.2
+@export_range(0.0, 5.0, 0.1) var viewmodel_recoil_rifle_yaw_deg: float = 0.6
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_rifle_settle_s: float = 0.05
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_volley_back_m: float = 0.06
+@export_range(0.0, 30.0, 0.1) var viewmodel_recoil_volley_pitch_deg: float = 9.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_volley_settle_s: float = 0.18
+## Volley pump tilt after the shot: degrees of muzzle-down tilt over this many seconds.
+@export_range(0.0, 30.0, 0.1) var viewmodel_recoil_volley_pump_deg: float = 6.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_volley_pump_s: float = 0.25
+## A Rage shot kicks this many times harder than a normal one.
+@export_range(1.0, 5.0, 0.1) var rage_shot_recoil_mult: float = 2.0
+## Reload: roll the gun down this far over the first `down_frac` of the reload, hold, return over the last `up_frac`.
+@export_range(0.0, 45.0, 0.5) var viewmodel_reload_roll_deg: float = 20.0
+@export_range(0.05, 0.5, 0.01) var viewmodel_reload_down_frac: float = 0.3
+@export_range(0.05, 0.5, 0.01) var viewmodel_reload_up_frac: float = 0.2
+
 @export_subgroup("Recoil Kick")
 @export_range(0.0, 15.0, 0.05) var recoil_pistol_pitch_deg: float = 1.6
 @export_range(0.0, 10.0, 0.05) var recoil_pistol_roll_deg: float = 0.45
@@ -548,6 +570,8 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
 ## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
 @export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
+## Most non-chute enemies an arena instantiates per frame, so a big wave never lands in one frame (#787).
+@export_range(1, 16, 1) var arena_spawns_per_frame: int = 2
 ## Seconds for an arena lock-in door slab to slide closed on entry.
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
@@ -1238,3 +1262,6 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
 ## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
 @export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)
+@export_group("Boss title card", "boss_title_card_")
+## Seconds the final boss's comic title card stays up after `boss_started`.
+@export_range(0.5, 5.0, 0.1) var boss_title_card_s: float = 2.0

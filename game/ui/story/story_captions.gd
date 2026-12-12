@@ -1,8 +1,8 @@
 class_name StoryCaptions
 extends CanvasLayer
 ## Story captions: walk within `TRIGGER_RADIUS` of a node with meta `story_beat` and a short
-## comic bubble fades in at the bottom of the screen. Never pauses, never takes input, once per
-## level run. Text comes from `story_lines.tres` (beat id = marker node name), falling back to
+## comic bubble fades in at the top left, like a comic's narrator box. Never pauses, never takes
+## input, once per level run. Text comes from `story_lines.tres` (beat id = marker node name), falling back to
 ## the marker's own meta text. Hidden at once by Options > Gameplay > Story captions.
 
 const LINES_PATH := "res://ui/story/story_lines.tres"
