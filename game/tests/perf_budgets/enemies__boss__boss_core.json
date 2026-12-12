@@ -1,1 +1,1 @@
-{"table": "ENEMY_KNOWN_OVER", "scene": "res://enemies/boss/boss_core.tscn", "counters": {"tris": 14824}}
+{"table": "ENEMY_KNOWN_OVER", "scene": "res://enemies/boss/boss_core.tscn", "counters": {"tris": 16916, "draw_items": 18}, "note": "#1236: pinned by test_boss_core_rig (body 1+ink, frame 2+ink, 3 valves x2) plus 3 hidden Vent meshes of 2 surfaces that test_boss_core_model reads"}

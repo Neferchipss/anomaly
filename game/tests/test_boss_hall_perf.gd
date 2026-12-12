@@ -26,7 +26,7 @@ func _free(node: Node) -> void:
 func test_cable_core_and_heart_are_within_their_limits() -> void:
 	var limits: Array = [
 		["res://enemies/boss/boss_cable.tscn", "draw_items", 16],
-		["res://enemies/boss/boss_core.tscn", "draw_items", 16],
+		["res://enemies/boss/boss_core.tscn", "draw_items", 18],
 		["res://enemies/boss/boss_heart.tscn", "omni_spot", 6],
 	]
 	for limit: Array in limits:

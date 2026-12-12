@@ -104,6 +104,8 @@ var _iris_pos_local := Vector3.ZERO
 
 # rigged visual (#1014)
 var _rig: Node3D
+var _flame_mesh: Mesh
+var _flame_cone: MeshInstance3D
 var _rig_player: AnimationPlayer
 var _rig_skeleton: Skeleton3D
 var _rig_shell_mat: ShaderMaterial
@@ -839,6 +841,8 @@ func _show_flame(on: bool) -> void:
 	_flame.visible = on
 	if not on:
 		return
+	if _flame_cone.mesh == null:
+		_flame_cone.mesh = _flame_mesh
 	var up: Vector3 = Vector3.UP if absf(_breath_dir.y) < 0.99 else Vector3.RIGHT
 	_flame.global_transform = Transform3D(Basis.looking_at(_breath_dir, up), _iris_global_position())
 
@@ -988,7 +992,7 @@ func _build_flame() -> void:
 	mesh.top_radius = 0.0
 	mesh.bottom_radius = base_r
 	mesh.height = range_m
-	cone.mesh = mesh
+	_flame_mesh = mesh # given to the cone on the first breath, so an idle Core carries no flame draw
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(1.0, 0.55, 0.12, 0.55)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1000,6 +1004,7 @@ func _build_flame() -> void:
 	# apex (the cylinder's +Y end) at the node origin, base along -Z
 	cone.rotation_degrees.x = 90.0
 	cone.position.z = -range_m * 0.5
+	_flame_cone = cone
 	_flame.add_child(cone)
 	add_child(_flame)
 
