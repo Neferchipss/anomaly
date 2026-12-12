@@ -23,6 +23,8 @@ func _make(ids: Array[StringName]) -> BreadcrumbLamps:
 		l.position = Vector3(0, 0.9, -3.0 * i)
 		g.add_child(l)
 	tree.root.add_child(g)
+	if not g.is_node_ready():  # the root defers _ready while the runner is still adding tests
+		await tree.process_frame
 	return g
 
 
@@ -33,7 +35,7 @@ func _free(g: Node) -> void:
 
 
 func test_empty_arena_ids_is_lit_at_ready() -> void:
-	var g := _make([] as Array[StringName])
+	var g := await _make([] as Array[StringName])
 	if not g.lit:
 		fail("empty arena_ids group not lit at _ready")
 	for l: OmniLight3D in g.lamps():
@@ -44,7 +46,7 @@ func test_empty_arena_ids_is_lit_at_ready() -> void:
 
 func test_arena_id_is_dim_until_its_clear() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	var g := _make([&"arena_x"] as Array[StringName])
+	var g := await _make([&"arena_x"] as Array[StringName])
 	if g.lit:
 		fail("group with arena id lit at _ready")
 	for l: OmniLight3D in g.lamps():
@@ -73,7 +75,7 @@ func test_lamp_colours_are_not_orange_or_amber() -> void:
 		var ref_spread: float = ref.r - ref.b
 		if absf(spread - ref_spread) < 0.4:
 			fail("LAMP_COLOR r-b %.2f too close to %s (%.2f)" % [spread, ref.to_html(false), ref_spread])
-	var g := _make([&"a"] as Array[StringName])
+	var g := await _make([&"a"] as Array[StringName])
 	for l: OmniLight3D in g.lamps():
 		if absf((l.light_color.r - l.light_color.b) - spread) > 0.01:
 			fail("lamp light_color not LAMP_COLOR")

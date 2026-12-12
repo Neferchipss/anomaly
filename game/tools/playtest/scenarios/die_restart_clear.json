@@ -1,0 +1,31 @@
+{
+  "start": "res://levels/level1/level_1.tscn",
+  "max_total_s": 150,
+  "steps": [
+    {"kind": "wait", "s": 1.0},
+    {"kind": "teleport", "pos": [0, -2.5, -150]},
+    {"kind": "wait", "s": 0.8},
+    {"kind": "press", "action": "move", "dir": "forward", "hold_s": 2.5},
+    {"kind": "wait", "s": 1.5},
+    {"kind": "mark", "label": "arena_entered_entry_health_and_ammo"},
+    {"kind": "set_prop", "node_path": "Level1/Player/Health", "prop": "health", "value": 1.0},
+    {"kind": "wait", "s": 0.5},
+    {"kind": "mark", "label": "player_at_1_health"},
+    {"kind": "call_method", "node_path": "Level1/Player/Health", "method": "apply_damage", "args": [12.0, null]},
+    {"kind": "wait", "s": 2.0},
+    {"kind": "mark", "label": "death_screen"},
+    {"kind": "press", "action": "ui_accept", "hold_s": 0.1},
+    {"kind": "wait", "s": 3.0},
+    {"kind": "mark", "label": "arena_restarted_entry_health_and_ammo"},
+    {"kind": "wait", "s": 3.0},
+    {"kind": "call_method", "group": "enemy", "all": true, "method": "apply_damage", "args": [9999.0], "optional": true},
+    {"kind": "wait", "s": 2.5},
+    {"kind": "call_method", "group": "enemy", "all": true, "method": "apply_damage", "args": [9999.0], "optional": true},
+    {"kind": "wait", "s": 2.5},
+    {"kind": "call_method", "group": "enemy", "all": true, "method": "apply_damage", "args": [9999.0], "optional": true},
+    {"kind": "wait", "s": 2.5},
+    {"kind": "call_method", "group": "enemy", "all": true, "method": "apply_damage", "args": [9999.0], "optional": true},
+    {"kind": "wait", "s": 4.0},
+    {"kind": "mark", "label": "arena_cleared_doors_open"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level1/proof/l1_dressing_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-929-ridge-camp", "position": [6.0, 1.7, -46.0], "look_at": [11.0, 0.6, -58.0], "fov": 70, "settle_frames": 20 },
+    { "name": "task-929-ridge-tank", "position": [5.5, 1.7, -78.0], "look_at": [11.0, 0.8, -88.0], "fov": 70, "settle_frames": 20 },
+    { "name": "task-929-culvert-stores", "position": [0.0, -5.0, -196.0], "look_at": [2.4, -6.0, -207.0], "fov": 70, "settle_frames": 20 }
+  ]
+}
