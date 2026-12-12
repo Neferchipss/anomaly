@@ -21,6 +21,7 @@ func _spawn() -> Node:
 	var feel: Node = FeelScript.new()
 	feel.set("auto_step", false)
 	_tree().root.add_child(feel)
+	await _tree().process_frame # the first test runs before the tree's first frame
 	return feel
 
 
@@ -31,7 +32,7 @@ func _drop(feel: Node) -> void:
 
 
 func test_slow_motion_eases_in_and_restores_time_scale_after_one_second() -> void:
-	var feel: Node = _spawn()
+	var feel: Node = await _spawn()
 	Events.boss_phase_changed.emit(2)
 	feel.call(&"step", 0.05)
 	_check(Engine.time_scale < 0.9, "slow motion did not start: %s" % Engine.time_scale)
@@ -49,7 +50,7 @@ func test_slow_motion_eases_in_and_restores_time_scale_after_one_second() -> voi
 
 
 func test_crimson_rises_each_phase_and_dies_with_the_boss() -> void:
-	var feel: Node = _spawn()
+	var feel: Node = await _spawn()
 	var light := OmniLight3D.new()
 	light.light_color = Color.WHITE
 	light.add_to_group(&"boss_hall_light")
@@ -72,7 +73,7 @@ func test_crimson_rises_each_phase_and_dies_with_the_boss() -> void:
 
 
 func test_shake_toggle_disables_shake_and_distance_scales_it() -> void:
-	var feel: Node = _spawn()
+	var feel: Node = await _spawn()
 	var cf: Node = CameraFeelScene.instantiate()
 	_tree().root.add_child(cf)
 	var cam := Camera3D.new()
@@ -109,7 +110,7 @@ func test_shake_toggle_disables_shake_and_distance_scales_it() -> void:
 
 
 func test_ribs_move_in_a_live_boss_and_collision_nodes_stay_put() -> void:
-	var feel: Node = _spawn()
+	var feel: Node = await _spawn()
 	var rib := Node3D.new()
 	rib.add_to_group(&"boss_rib")
 	var body := StaticBody3D.new()
@@ -130,7 +131,7 @@ func test_ribs_move_in_a_live_boss_and_collision_nodes_stay_put() -> void:
 
 
 func test_wake_beat_shudders_ribs_snaps_crimson_and_pulses_camera() -> void:
-	var feel: Node = _spawn()
+	var feel: Node = await _spawn()
 	var cf: Node = CameraFeelScene.instantiate()
 	_tree().root.add_child(cf)
 	var rib := Node3D.new()
@@ -170,7 +171,7 @@ func test_wake_beat_shudders_ribs_snaps_crimson_and_pulses_camera() -> void:
 
 
 func test_phase_three_swings_the_lamps_and_defeat_puts_them_back() -> void:
-	var feel: Node = _spawn()
+	var feel: Node = await _spawn()
 	var light := OmniLight3D.new()
 	light.add_to_group(&"boss_hall_light")
 	_tree().root.add_child(light)
