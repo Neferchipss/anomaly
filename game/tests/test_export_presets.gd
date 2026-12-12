@@ -82,7 +82,8 @@ func test_windows_preset() -> void:
 
 # Release build filter (#1330): the player's download leaves out tests, tools, proof and dev scenes.
 const MENU_SCENE := "res://ui/menu/main_menu.tscn"
-const REQUIRED_EXCLUDES: Array[String] = ["tests/*", "tools/*", "*/proof/*", "*/dev/*", "levels/test/*", "proof_out/*"]
+const REQUIRED_EXCLUDES: Array[String] = ["tests/*", "tools/*", "*/proof/*", "*/dev/*", "levels/test/*", "proof_out/*",
+		"levels/m2/*", "audio/ambience/demo/*", "shaders/test/*", "*_debug.*", "*_demo.*"]
 
 
 func test_windows_release_filter() -> void:
@@ -101,7 +102,9 @@ func test_windows_release_filter() -> void:
 	if _is_excluded("res://CREDITS.md", patterns):
 		_failed.append("Windows exclude_filter removes res://CREDITS.md (the credits screen reads it)")
 	for sample: String in ["res://tests/test_boot.gd", "res://tools/export_windows.mjs", "res://enemies/base/proof/x.tscn",
-			"res://combat/dev/x.tscn", "res://levels/test/x.tscn", "res://proof_out/a.png", "res://kb/readme.md"]:
+			"res://combat/dev/x.tscn", "res://levels/test/x.tscn", "res://proof_out/a.png", "res://kb/readme.md",
+			"res://levels/m2/m2_arena.tscn", "res://audio/ambience/demo/ambience_demo.tscn", "res://shaders/test/comic_test.tscn",
+			"res://enemies/boss/boss_debug.tscn", "res://player/feats/feat_demo.gd", "res://vfx/low_health/low_health_demo.tscn"]:
 		if not _is_excluded(sample, patterns):
 			_failed.append("%s should be excluded from the Windows build" % sample)
 
