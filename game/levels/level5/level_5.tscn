@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
 [ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="11_death"]
 [ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="12_clear"]
+[ext_resource type="PackedScene" path="res://audio/ambience/traversal_ambience.tscn" id="90_ambience"]
 [ext_resource type="PackedScene" path="res://ui/ending/ending_screen.tscn" id="14_ending"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
@@ -112,6 +113,9 @@ material = SubResource("m_wall")
 [node name="StubOpening" type="CSGBox3D" parent="CatwalkPatch/BackWall"]
 operation = 2
 size = Vector3(5.2, 8, 1.4)
+
+[node name="TraversalAmbience" parent="." instance=ExtResource("90_ambience")]
+bed = &"wreck_interior"
 
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 play_ambience_layer = false
