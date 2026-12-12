@@ -17,7 +17,7 @@ extends "res://enemies/base/enemy_base.gd"
 
 const BruteVisualScript := preload("res://enemies/brute/brute_visual.gd")
 const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
-const BruteWhineScript := preload("res://enemies/brute/brute_whine.gd")
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 
 const GROUP_ENEMIES := &"enemies"
@@ -94,6 +94,8 @@ var _target: Node3D
 var _ai_velocity: Vector3 = Vector3.ZERO
 var _nav_refresh_left: float = 0.0
 var _whine: AudioStreamPlayer3D
+var _whine_pitch: float = 1.0
+var _whine_takes := TakesScript.new()
 var _melee_cooldown_left: float = 0.0
 var _charge_cooldown_left: float = 0.0
 var _charge_dir: Vector3 = Vector3.ZERO
@@ -131,7 +133,12 @@ func _ready() -> void:
 	_setup_melee()
 	_whine = AudioStreamPlayer3D.new()
 	_whine.name = "SpinupWhine"
-	_whine.stream = BruteWhineScript.build(Tune.data.brute_gatling_spinup_s)
+	# the recorded spin-up (#876), stretched by pitch to last as long as the spin-up
+	var whine_takes: Array = TakesScript.load_takes(&"sfx_enemy_brute_whine")
+	if not whine_takes.is_empty():
+		_whine.stream = whine_takes[0]
+		_whine_pitch = clampf(_whine.stream.get_length() / maxf(Tune.data.brute_gatling_spinup_s, 0.1), 0.5, 2.0)
+		_whine.pitch_scale = _whine_pitch
 	_whine.bus = AudioBusesScript.BUS_SFX
 	_whine.unit_size = 12.0
 	_whine.max_distance = 60.0
@@ -376,6 +383,7 @@ func _try_begin_gatling() -> bool:
 	_state_timer = _state_duration
 	_spinups_started += 1
 	if _whine != null:
+		_whine.pitch_scale = _whine_pitch * _whine_takes.pitch()
 		_whine.play()
 	gatling_spinup_started.emit(_state_duration)
 	return true

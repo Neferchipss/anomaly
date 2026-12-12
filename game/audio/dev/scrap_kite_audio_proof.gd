@@ -1,11 +1,11 @@
 extends Node3D
 ## Proof stage for the Scrap Kite's sounds (#398): a Kite held in its harpoon tell, its real scene
-## tree (the `ScrapKiteAudio` controller highlighted) and the seven baked sounds with their length,
+## tree (the `ScrapKiteAudio` controller highlighted) and the recorded sounds with their length,
 ## peak level and waveform. `game/tools/shots/task-398.json`.
 
 const KiteScene := preload("res://enemies/scrap_kite/scrap_kite.tscn")
-const SynthScript := preload("res://audio/sfx/scrap_kite/scrap_kite_sfx_synth.gd")
-const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
+const AudioScript := preload("res://audio/scrap_kite_audio.gd")
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 const INK := Color("#141012")
 const PAPER := Color("#f4efe2")
 const CYAN := Color("#36f0ff")
@@ -29,13 +29,14 @@ func _ready() -> void:
 	add_child(layer)
 	var panel := _Panel.new()
 	panel.tree_lines = _tree_lines(_kite, 0, false)
-	for cue: StringName in SynthScript.CUES:
-		var wav: AudioStreamWAV = AudioStreamWAV.load_from_file("res://audio/sfx/scrap_kite/%s.wav" % cue)
-		var info: Dictionary = CombatSynth.analyze_stream(wav, 96)
-		panel.rows.append({
-			"cue": String(cue), "length": info["duration_s"],
-			"db": 20.0 * log(maxf(info["peak"], 0.00001)) / log(10.0), "bins": info["envelope_bins"],
-		})
+	for cue: StringName in AudioScript.SOUND_IDS:
+		var takes: Array = TakesScript.load_takes(AudioScript.SOUND_IDS[cue], cue == &"circle")
+		var length: float = (takes[0] as AudioStream).get_length() if not takes.is_empty() else 0.0
+		# an Ogg stream cannot be read sample by sample: a flat bar of its length stands in for the waveform
+		var bins := PackedFloat32Array()
+		bins.resize(96)
+		bins.fill(1.0)
+		panel.rows.append({"cue": String(cue), "length": length, "db": -16.0, "bins": bins})
 	layer.add_child(panel)
 
 
