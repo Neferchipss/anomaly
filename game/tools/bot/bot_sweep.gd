@@ -72,18 +72,30 @@ static func speedup_pct(time_high_s: float, time_low_s: float) -> float:
 static func run_arena_seeds(tree: SceneTree, scene_path: String, weakpoint: float, accuracy: float, seed_value: int,
 		seed_count: int, max_duration_s: float, time_scale: float) -> Dictionary:
 	var total_s: float = 0.0
+	var times: Array[float] = []
+	var cleared_n: int = 0
 	var all_cleared: bool = true
 	var kills: Dictionary = {}
 	for m: StringName in MODES:
 		kills[m] = 0
 	for k: int in range(seed_count):
 		var run: Dictionary = await run_arena(tree, scene_path, weakpoint, accuracy, seed_value + k, max_duration_s, time_scale)
-		total_s += clear_time_s(run, max_duration_s)
+		var t: float = clear_time_s(run, max_duration_s)
+		total_s += t
+		times.append(t)
+		cleared_n += 1 if bool(run.get("arena_cleared", false)) else 0
 		all_cleared = all_cleared and bool(run.get("arena_cleared", false))
 		var per_mode: Dictionary = run.get("kills_per_mode", {}) as Dictionary
 		for m: StringName in MODES:
 			kills[m] = int(kills[m]) + int(per_mode.get(String(m), 0))
-	return {"time_s": total_s / float(maxi(seed_count, 1)), "cleared": all_cleared, "kills": kills}
+	times.sort()
+	var median_s: float = 0.0
+	if not times.is_empty():
+		var mid: int = times.size() / 2
+		median_s = times[mid] if times.size() % 2 == 1 else (times[mid - 1] + times[mid]) * 0.5
+	# median_s is robust to a single stuck run, which counts as the full time limit and swamps the mean.
+	return {"time_s": total_s / float(maxi(seed_count, 1)), "median_s": median_s, "cleared_n": cleared_n,
+			"times": times, "cleared": all_cleared, "kills": kills}
 
 
 ## Plays the comparison for every level in `levels`; returns {level: row} (see build_report()).
