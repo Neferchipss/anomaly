@@ -1685,47 +1685,23 @@ light_energy = 0.4
 omni_range = 5.0
 shadow_enabled = false
 
-[node name="Lamp22" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp22" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.9, -137.43286)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp23" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp23" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.9, -143.07571)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp24" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp24" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.9, -148.71857)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp25" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp25" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.9, -154.36143)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp26" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp26" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.9, -160.00429)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
-[node name="Lamp27" type="OmniLight3D" parent="BreadcrumbLamps"]
+[node name="Lamp27" type="Marker3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.9, -165.64714)
-light_color = Color(1, 0.45, 0.16, 1)
-light_energy = 0.4
-omni_range = 5.0
-shadow_enabled = false
 
 [node name="Lamp28" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -171.29)
