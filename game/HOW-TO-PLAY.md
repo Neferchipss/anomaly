@@ -35,6 +35,18 @@ Rage fills as you hit weakpoints and parry. When the bar is full, press Activate
 - **Cyan flash plus a chime** on an enemy's limb or projectile means you can parry it. Press Parry just before it hits. No cyan flash means move out of the way.
 - **Amber glow** marks a weakpoint. Hit it for 2.5 times the damage.
 
+## Grapple
+
+Press Grapple while you look at a placed grapple point within 25 m that you can see, and it pulls you to it. Press Jump during the pull to let go early and fly on. The same point locks for 2 seconds after you use it. You can shoot, reload and parry while you are pulled.
+
+## Satchel charge
+
+You carry up to 3 satchels. Throw one, then press Throw satchel again to set it off, even while it is still in flight. The blast deals 80 damage within 5 m. It does not hurt you, and a blast at your feet launches you into the air (a blast jump).
+
+## Parry
+
+A parry takes no damage, refills your current gun mode's magazine and gives 8 Rage. A parried attacker staggers, and a parried projectile flies back into the shooter's weakpoint. A parry kill drops a satchel, at most once every 15 seconds. A missed parry leaves you open for half a second.
+
 ## Upgrades
 
 Points come from play. Spend them in Upgrades between arenas. Open Upgrades from the main menu, from the pause menu (Escape or Start), or from the level-clear screen.

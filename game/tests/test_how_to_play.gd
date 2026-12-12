@@ -6,7 +6,11 @@ extends RefCounted
 const GUIDE_PATH := "res://HOW-TO-PLAY.md"
 const CONTROLS_HEADING := "## Controls"
 ## #1478: the sections that explain what DESIGN.md adds on top of the controls.
-const REQUIRED_SECTIONS: Array[String] = ["## Dying and retrying", "## The Ledger", "## Skill terminals", "## Bad Ideas"]
+const REQUIRED_SECTIONS: Array[String] = [
+	"## Dying and retrying", "## The Ledger", "## Skill terminals", "## Bad Ideas",
+	# #1662: the tools and the parry, with the numbers checked against Tune.data below.
+	"## Grapple", "## Satchel charge", "## Parry",
+]
 
 ## Controls table row label -> the InputMap actions that row covers.
 const ROW_ACTIONS := {
@@ -147,3 +151,45 @@ func test_guide_explains_retrying_ledger_terminals_and_bad_ideas() -> void:
 	for want: String in REQUIRED_SECTIONS:
 		if not headings.has(want):
 			fail("the guide has no '%s' section" % want)
+
+
+## The text of one "## " section, without its heading, or "" if the guide has none.
+static func _section_text(text: String, heading: String) -> String:
+	var out: Array[String] = []
+	var inside := false
+	for line: String in text.split("\n"):
+		var t := line.strip_edges()
+		if t.begins_with("## "):
+			inside = t == heading
+			continue
+		if inside:
+			out.append(line)
+	return "\n".join(out)
+
+
+## A Tune.data number as the guide writes it: whole numbers without ".0".
+static func _num(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return str(int(roundf(value)))
+	return str(value)
+
+
+## #1662: each number the Grapple, Satchel charge and Parry sections state is the live tuning value.
+func test_tool_and_parry_sections_state_the_tuned_numbers() -> void:
+	var t: Tuning = Tune.data
+	var text := _guide_text()
+	var checks: Array[Array] = [
+		["## Grapple", "within %s m" % _num(t.grapple_range_m), "grapple_range_m"],
+		["## Grapple", "locks for %s seconds" % _num(t.grapple_same_point_cooldown_s), "grapple_same_point_cooldown_s"],
+		["## Satchel charge", "up to %d satchels" % t.satchel_max, "satchel_max"],
+		["## Satchel charge", "%s damage" % _num(t.satchel_damage), "satchel_damage"],
+		["## Satchel charge", "within %s m" % _num(t.satchel_radius_m), "satchel_radius_m"],
+		["## Parry", "gives %s Rage" % _num(t.rage_gain_parry), "rage_gain_parry"],
+		["## Parry", "once every %s seconds" % _num(t.satchel_parry_drop_cooldown_s), "satchel_parry_drop_cooldown_s"],
+	]
+	for check: Array in checks:
+		var section := _section_text(text, check[0])
+		if section.is_empty():
+			continue # reported by test_guide_explains_retrying_ledger_terminals_and_bad_ideas
+		if not section.contains(check[1]):
+			fail("the guide's '%s' section should say '%s' (Tune.data.%s)" % [check[0], check[1], check[2]])
