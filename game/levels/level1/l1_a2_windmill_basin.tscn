@@ -1,5 +1,6 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
+[ext_resource type="Script" path="res://art/env/level1/l1_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/level1/l1_a2_windmill_basin.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="3_door"]
@@ -142,6 +143,10 @@ ambient_light_energy = 0.52
 
 [node name="WindmillBasin" type="Node3D"]
 script = ExtResource("1_ctrl")
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("decals_script")
+arena = "a2"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
