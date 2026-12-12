@@ -39,6 +39,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Damage numbers | [damage-numbers](damage-numbers.md) | Fortnite, Borderlands 3 | #69 |
 | Death screen (retry overlay) | [death-screen](death-screen.md) | Hi-Fi RUSH, ULTRAKILL, our pause menu ink style | #230 |
 | Level clear card (end-of-level results) | [level-clear](level-clear.md) | Neon White, ULTRAKILL | #337 |
+| Ending screen (campaign end: times, total, credits) | [ending-screen](ending-screen.md) | ULTRAKILL, Neon White, DOOM (2016) | #609 |
 | Speedrun timer (run clock and arena splits) | [speedrun-timer](speedrun-timer.md) | Celeste, LiveSplit, Neon White | #482 |
 | Horizon mega-landmark (fog-exempt wreck) | [horizon-mega-landmark](horizon-mega-landmark.md) | Half-Life 2 (Citadel), Sable, our `slide-09` & `env-concept-3d` | #284 |
 | Enemy positional audio cues | [enemy-audio-cues](enemy-audio-cues.md) | Left 4 Dead, DOOM Eternal, ULTRAKILL | #231 (Jackal Claw & Pouncer loops, `EnemyAudioLoopPool`) |
@@ -77,5 +78,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Skill tree screen (columns, fork pairs, locked reasons) | [skill-tree-screen](skill-tree-screen.md) | Hades Mirror, Ultrakill shop, Sekiro | #527 |
 | Smash feel (instant break, debris, need-based drops, 3 m collect) | [smash-feel](smash-feel.md) | Half-Life 2 crates, Borderlands loot pops, DOOM Eternal barrels (from memory) | #628 |
 | Bad Ideas menu (cheat/modifier toggles) | [bad-ideas-menu](bad-ideas-menu.md) | Celeste Assist Mode, Hades Pact of Punishment | #658 |
+| Level 4 walks set dressing (Trench, Gallery, Rampart from the base08 kit) | [level4-walks-art](level4-walks-art.md) | Trench revetment, checkpoint gate arch, blast-wall plates, pillbox emplacements | #451 (Level 4 walks art) |
 | Checkpoint Rampart (L4 A1, buffer on a bridge) | [level4-checkpoint-rampart](level4-checkpoint-rampart.md) | ULTRAKILL Idol + Hookpoints, DOOM Eternal Buff Totem | #449 |
 | Tool pickups (grapple, volley gun, satchel crate) | [tool-pickups](tool-pickups.md) | Team Fortress 2 silhouette design | #860 |
+| Rage dash look: speed lines, FOV kick, ground trail | [rage-dash](rage-dash.md) | DOOM Eternal, Hi-Fi RUSH, Spider-Verse | #1151 |

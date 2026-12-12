@@ -1,0 +1,14 @@
+{
+  "scene": "res://ui/menu/main_menu.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-1352-title-1920x1080",
+      "settle_frames": 20
+    }
+  ]
+}

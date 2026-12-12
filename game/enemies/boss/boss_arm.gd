@@ -340,9 +340,13 @@ func _target_in_circle() -> bool:
 	return Vector2(d.x, d.z).length() <= Tune.data.boss_arm_slam_radius_m and d.y < 3.0
 
 
+## The jab is flat like the slam: a target 3 m or more above the arm (the catwalk) is out of reach,
+## so the outer 2 m of the catwalk stays the refuge (#1255).
 func _target_within_reach() -> bool:
-	return is_instance_valid(target) \
-			and target.global_position.distance_to(global_position) <= ARM_LENGTH_M + Tune.data.boss_arm_jab_hit_radius_m
+	if not is_instance_valid(target):
+		return false
+	var rel: Vector3 = target.global_position - global_position
+	return rel.y < 3.0 and rel.length() <= ARM_LENGTH_M + Tune.data.boss_arm_jab_hit_radius_m
 
 
 # --- death -----------------------------------------------------------------------------------

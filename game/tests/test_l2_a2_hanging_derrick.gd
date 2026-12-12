@@ -73,9 +73,11 @@ func test_layout_doors_grapples_pickups() -> void:
 		if d < 18.0 or d > 24.0:
 			fail("%s -> next jib spacing %.1f m outside 18-24" % [jibs[i].name, d])
 	for a: Node3D in gps:
+		if not bool(a.get("enabled")):
+			continue  # the disabled exit hook is not a hook until the clear; test_arena_hook_rules.gd owns the rule
 		var has_partner := false
 		for b: Node3D in gps:
-			if a == b:
+			if a == b or not bool(b.get("enabled")):
 				continue
 			var dd: float = a.global_position.distance_to(b.global_position)
 			if dd >= 18.0 and dd <= 24.0:
@@ -191,6 +193,11 @@ func test_waves_use_real_enemies_and_chutes() -> void:
 				dmg.call(&"apply_damage", 500.0, player, false)
 		await _ticks(tree, 6)
 
+	# The Kites (#751) crash before they are gone: give them a moment.
+	for _wait: int in range(120):
+		if not bool(arena.call("is_active")):
+			break
+		await _ticks(tree, 6)
 	if bool(arena.call("is_active")):
 		fail("arena should be cleared after wave 3")
 	var entrance: Node = scene.get_node("Arena/Doors/EntranceDoor")
@@ -301,6 +308,30 @@ func _cleanup(tree: SceneTree, node: Node) -> void:
 	if node.get_parent() == tree.root:
 		tree.root.remove_child(node)
 	node.free()
+
+
+func test_no_spawn_chute_is_visible_from_the_entry() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node3D = await _load_scene(tree)
+	if scene == null:
+		fail("failed to load %s" % SCENE_PATH)
+		return
+	await _ticks(tree, 2)
+	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
+	var eye: Vector3 = (scene.get_node("PlayerSpawn") as Node3D).global_position + Vector3(0.0, 1.7, 0.0)
+	var chutes: int = 0
+	for chute: Node in scene.get_node("Arena/SpawnPoints").get_children():
+		var c3 := chute as Node3D
+		if c3 == null:
+			continue
+		chutes += 1
+		var opening: Vector3 = c3.global_position + Vector3(0.0, 1.2, 0.0) - c3.global_basis.z * 0.3
+		var q := PhysicsRayQueryParameters3D.create(eye, opening)
+		if space.intersect_ray(q).is_empty():
+			fail("chute %s is visible from the entry" % chute.name)
+	if chutes == 0:
+		fail("no spawn chutes found")
+	_cleanup(tree, scene)
 
 
 func _ticks(tree: SceneTree, count: int) -> void:

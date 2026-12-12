@@ -9,6 +9,10 @@ var data: TuningScript = preload(TUNING_PATH) as TuningScript
 
 
 func _ready() -> void:
+	DisplayServer.window_set_title("Anomaly %s" % GameVersion.get_version())
 	if data == null:
 		push_error("Tune: failed to load %s; falling back to default Tuning resource." % TUNING_PATH)
 		data = TuningScript.new()
+	# Release-build smoke test (game/tools/smoke_windows.mjs): `Anomaly.exe -- --smoke` runs the smoke scene.
+	if OS.get_cmdline_user_args().has("--smoke"):
+		get_tree().change_scene_to_file.call_deferred("res://core/smoke_boot.tscn")

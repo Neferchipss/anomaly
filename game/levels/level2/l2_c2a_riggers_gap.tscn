@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://levels/level2/l2_c2a_riggers_gap.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="3_toolpickup"]
 [ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
+[ext_resource type="Script" path="res://levels/level2/kit_lite/crusher_pit_batch.gd" id="99_batch"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="21_prop"]
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_05.tscn" id="sg_sign_05"]
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_06.tscn" id="sg_sign_06"]
@@ -260,6 +261,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -130)
 size = Vector3(1.2, 16, 1.2)
 material = SubResource("m_girder")
 
+[node name="Pylon3" type="CSGBox3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 2.75, -139)
+size = Vector3(1.2, 27.5, 1.2)
+material = SubResource("m_girder")
+
 [node name="Pylon2" type="CSGBox3D" parent="Geometry/Story"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -148)
 size = Vector3(1.2, 14, 1.2)
@@ -333,6 +339,7 @@ light_energy = 2.0
 omni_range = 14
 
 [node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("99_batch")
 
 [node name="ScrapStacks" type="Node3D" parent="Dressing"]
 
@@ -955,3 +962,6 @@ transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, 
 
 [node name="TableauSignBarricade" parent="LevelSigns" instance=ExtResource("sg_tableau_sign_barricade")]
 transform = Transform3D(0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, 0.939693, 9.0, 0.0, -60.0)
+
+[node name="Hook3" parent="GrapplePoints" instance=ExtResource("1_grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 16.5, -139)

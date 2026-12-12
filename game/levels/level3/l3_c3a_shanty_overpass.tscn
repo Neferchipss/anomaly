@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/l3_c3a_shanty_overpass.gd" id="script"]
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="pickup"]
@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_09.tscn" id="sg_sign_09"]
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_10.tscn" id="sg_sign_10"]
 [ext_resource type="PackedScene" path="res://art/props/signs/tableau_brute_oven.tscn" id="sg_tableau_brute_oven"]
+
+[ext_resource type="Script" path="res://levels/level3/l3_stack_batch.gd" id="22_batch"]
+[ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
 
 [sub_resource type="StandardMaterial3D" id="m_canvas"]
 albedo_color = Color(0.62, 0.55, 0.42, 1)
@@ -488,6 +491,7 @@ material = SubResource("m_dark")
 [node name="Dressing" type="Node3D" parent="."]
 
 [node name="WallStacks" type="Node3D" parent="Dressing"]
+script = ExtResource("22_batch")
 
 [node name="stack_b_001" type="Node3D" parent="Dressing/WallStacks"]
 transform = Transform3D(0, 0, 1, 0, 0.99988, 0, -1.45, 0, 0, -14.99, -12.3597, -2.13928)
@@ -2275,3 +2279,6 @@ transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 
 
 [node name="TableauBruteOven" parent="LevelSigns" instance=ExtResource("sg_tableau_brute_oven")]
 transform = Transform3D(0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, 0.939693, 5.5, 5.0, -100.0)
+
+[node name="InkMerge" type="Node3D" parent="."]
+script = ExtResource("30_inkmerge")
