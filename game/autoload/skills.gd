@@ -8,7 +8,7 @@ const PATH := "user://skills.cfg"
 const HEADLESS_PATH := "user://skills_headless.cfg"
 const SECTION := "skills"
 ## DESIGN.md Points (Decided 2026-12-11): the first clear of the final boss pays the 4 points once
-## meant for a harder difficulty. `award` keeps it to once per save and refuses it under Borrowed Time.
+## meant for the cut hard mode. `award` keeps it to once per save and refuses it under Borrowed Time.
 const BOSS_CLEAR_POINTS := 4
 
 ## Where this instance saves. Tests set it before adding the node to the tree.
@@ -393,6 +393,6 @@ func _save() -> void:
 	for tool: StringName in _tools_given:
 		given.append(String(tool))
 	cfg.set_value(SECTION, "tools_given", given)
-	var err: Error = cfg.save(save_path)
-	if err != OK:
-		push_warning("Skills: could not save %s (error %d)" % [save_path, err])
+	# Through SafeSave like the Ledger and progress saves: a crash mid-write keeps the old file.
+	if not SafeSave.write_config(cfg, save_path):
+		push_warning("Skills: could not save %s" % save_path)

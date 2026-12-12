@@ -1,5 +1,6 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=47 format=3]
 
+[ext_resource type="Script" path="res://art/env/level3/l3_decals.gd" id="l3decals_script"]
 [ext_resource type="Script" path="res://levels/level3/l3_a2_overpass_plaza.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="3_door"]
@@ -307,6 +308,10 @@ fog_depth_end = 180.0
 [node name="L3A2OverpassPlaza" type="Node3D"]
 script = ExtResource("1_ctrl")
 
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("l3decals_script")
+arena = "a2"
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
 
@@ -315,7 +320,9 @@ transform = Transform3D(0.866025, 0.353553, -0.353553, 0, 0.707107, 0.707107, 0.
 light_color = Color(1, 0.87, 0.73, 1)
 light_energy = 1.28
 shadow_enabled = true
-directional_shadow_max_distance = 135.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.2
+directional_shadow_max_distance = 60.0
 
 [node name="ExitWayfindingLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.6, -17.6)
