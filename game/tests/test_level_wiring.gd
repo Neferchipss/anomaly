@@ -58,6 +58,8 @@ const EXEMPT: Dictionary = {
 	# The M2 playtest arena: no menu entry or level loads it; without a death screen it auto-respawns
 	# (contract `restart`).
 	"res://levels/m2/m2_arena.tscn": ["DeathScreen", "CombatMusic"],
+	# Crusher Pit left Level 2 in #1510 and joins Level 1 in #1509; until then no level root mounts these.
+	"res://levels/level2/l2_a1_crusher_pit.tscn": ["DeathScreen"],
 }
 
 var _failed: Array[String] = []

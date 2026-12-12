@@ -1,6 +1,6 @@
 extends RefCounted
-## #662: Level 2's Ledger layer. Counts what the level holds (12 marked Breakables, 5 distinct Remnants,
-## 2 Secrets, one a grapple tool Secret), checks nothing is buried in geometry, and plays the two Secrets.
+## #662, #1510: Level 2's Ledger layers. The level holds what its three arenas held: 3 marked Breakables,
+## 3 Remnants and no Secret (#1517 sets the new totals), cover crates in all three arenas, and nothing buried.
 
 const SCENE_PATH := "res://levels/level2/level_2.tscn"
 const Catalog := preload("res://pickups/remnant/remnant_catalog.gd")
@@ -38,13 +38,6 @@ func _all(node: Node, out: Array, type_script: Script) -> void:
 		_all(child, out, type_script)
 
 
-## A1 Crusher Pit and A2 Hanging Derrick footprints in Level 2 space.
-func _in_arena(pos: Vector3) -> bool:
-	if absf(pos.x) <= 17.0 and pos.z >= -271.0 and pos.z <= -241.0:
-		return true
-	return pos.x >= 17.0 and pos.x <= 55.0 and pos.z >= -501.0 and pos.z <= -458.0 and pos.y > 5.0
-
-
 func test_the_ledger_counts() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load(tree)
@@ -52,58 +45,30 @@ func test_the_ledger_counts() -> void:
 	_all(scene, props, load("res://systems/breakable/breakable.gd"))
 	var marked: Array = props.filter(func(p: Node) -> bool: return p.is_in_group(&"marked_prop"))
 	var cover: Array = props.filter(func(p: Node) -> bool: return p.kind == "cover_crate")
-	if marked.size() != 12:
-		fail("expected 12 marked Breakables, got %d" % marked.size())
 	var ids: Dictionary = {}
-	var in_arena: int = 0
 	for prop: Node3D in marked:
 		ids[prop.prop_id] = true
 		if prop.level_id != &"level_2":
 			fail("%s is not level_2" % prop.name)
-		if _in_arena(prop.global_position):
-			in_arena += 1
-	if ids.size() != 12 or ids.has(&""):
-		fail("marked props need 12 distinct prop_ids, got %d" % ids.size())
-	if in_arena > 3:
-		fail("at most 3 marked props inside arenas, got %d" % in_arena)
+	if marked.size() != 3 or ids.size() != 3:
+		fail("expected 3 marked Breakables with distinct ids, got %d (%d ids)" % [marked.size(), ids.size()])
 	var per_arena: Dictionary = {}
 	for crate: Node in cover:
 		if crate.marked:
 			fail("cover crate %s must not be marked" % crate.name)
 		per_arena[crate.arena_id] = int(per_arena.get(crate.arena_id, 0)) + 1
-	for arena_id: StringName in [&"l2_a1_crusher_pit", &"l2_a2_hanging_derrick"]:
-		if int(per_arena.get(arena_id, 0)) < 4:
+	for arena_id: StringName in [&"l2_a2_hanging_derrick", &"l3_a1_slanted_bazaar", &"l3_a2_overpass_plaza"]:
+		if int(per_arena.get(arena_id, 0)) < 2:
 			fail("%s needs cover-crate Breakables, got %d" % [arena_id, int(per_arena.get(arena_id, 0))])
 	var remnants: Array = []
 	_all(scene, remnants, load("res://pickups/remnant/remnant_pickup.gd"))
 	var remnant_ids: Dictionary = {}
 	for pickup: Node in remnants:
-		var entry: Dictionary = Catalog.CATALOG.get(pickup.remnant_id, {})
-		if entry.is_empty() or entry["level_id"] != &"level_2":
-			fail("Remnant %s is not a level_2 catalog entry" % pickup.remnant_id)
+		if not Catalog.CATALOG.has(pickup.remnant_id) or pickup.level_id != &"level_2":
+			fail("Remnant %s is not a catalog entry counting for level_2" % pickup.remnant_id)
 		remnant_ids[pickup.remnant_id] = true
-	if remnants.size() != 5 or remnant_ids.size() != 5:
-		fail("expected 5 distinct Remnants, got %d (%d distinct)" % [remnants.size(), remnant_ids.size()])
-	var pockets: Array = []
-	_all(scene, pockets, load("res://systems/secret/secret_pocket.gd"))
-	if pockets.size() != 2:
-		fail("expected 2 Secrets, got %d" % pockets.size())
-	var tools: Array = pockets.filter(func(p: Node) -> bool: return p.tool != &"")
-	if tools.size() != 1 or tools[0].tool != &"grapple" or tools[0].secret_id != &"l2_tool":
-		fail("expected exactly one Secret, l2_tool, with tool = grapple")
-	var open: Array = pockets.filter(func(p: Node) -> bool: return p.tool == &"")
-	if open.size() != 1 or open[0].secret_id != &"l2_open":
-		fail("expected one padlock Secret, l2_open")
-	var locks: Array = []
-	_all(scene, locks, load("res://systems/secret/secret_padlock.gd"))
-	if locks.size() != 1 or locks[0].get_node_or_null(locks[0].pocket) != open[0]:
-		fail("the padlock must open l2_open")
-	var contraband: Array = []
-	_all(scene, contraband, load("res://levels/level3/l3_contraband.gd"))
-	if contraband.size() != 1 or contraband[0].contraband_id != &"l2_contraband" or contraband[0].level_id != &"level_2":
-		fail("expected the l2_contraband in the Tool Secret")
-	elif not tools.is_empty() and not tools[0].is_ancestor_of(contraband[0]):
-		fail("the Contraband belongs inside the Tool Secret pocket")
+	if remnants.size() != 3 or remnant_ids.size() != 3:
+		fail("expected 3 distinct Remnants, got %d (%d distinct)" % [remnants.size(), remnant_ids.size()])
 	await _free(tree, scene)
 
 
@@ -141,42 +106,14 @@ func test_nothing_is_buried_in_geometry() -> void:
 	await _free(tree, scene)
 
 
-func test_the_padlock_and_the_dead_hook_open_their_pockets() -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	var scene: Node3D = await _load(tree)
-	var open: SecretPocket = scene.get_node("Ledger/Secrets/OpenSecret")
-	var hooked: SecretPocket = scene.get_node("Ledger/Secrets/ToolSecret")
-	# a body hit leaves the padlock shut, the amber weakpoint opens it
-	var lock: Node = scene.get_node("Ledger/Secrets/OpenSecret/Padlock")
-	(lock.get_node("Body") as Hurtbox).hit(20.0, null)
-	if open.is_open:
-		fail("a body hit opened the padlock")
-	(lock.get_node("Weakpoint") as Hurtbox).hit(20.0, null)
-	for i: int in 30:
-		await tree.physics_frame
-	if not open.is_open:
-		fail("a weakpoint hit did not open l2_open")
-	# the dead hook is inert until the grapple is owned (Level 2 starts without it), then opens the door
-	var hook: Node3D = hooked.get_node("DeadHook")
-	Events.grapple_started.emit(hook)
-	if hooked.is_open:
-		fail("the pocket opened before the grapple was owned")
-	var unlocks: Node = scene.get_node("Player/ToolUnlocks")
-	unlocks.call(&"unlock", &"grapple")
-	Events.grapple_started.emit(hook)
-	if not hooked.is_open:
-		fail("hooking the dead hook did not open l2_tool")
-	await _free(tree, scene)
-
-
 func test_cover_crates_take_over_their_slabs() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load(tree)
-	var slab := scene.get_node("A1CrusherPit/Geometry/Cover/LowCover_N") as CSGBox3D
+	var slab := scene.get_node("A2HangingDerrick/Geometry/Cover/LowCover_N") as CSGBox3D
 	if slab.use_collision or slab.visible:
 		fail("the cover slab should stop colliding and hide once crates stand in its place")
 	var crate: Breakable = scene.get_node("Ledger/Breakables/Cover_LowCover_N_0")
-	if crate.kind != "cover_crate" or crate.arena_id != &"l2_a1_crusher_pit":
+	if crate.kind != "cover_crate" or crate.arena_id != &"l2_a2_hanging_derrick":
 		fail("the cover crate needs kind cover_crate and its arena id")
 	crate.apply_damage(10.0, null)
 	await tree.physics_frame

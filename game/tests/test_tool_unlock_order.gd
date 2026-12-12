@@ -7,8 +7,6 @@ extends RefCounted
 const PLAYER := "res://player/player.tscn"
 const TOOL_PICKUP := "res://pickups/tool_pickup.tscn"
 const L2_SCRIPT := "res://levels/level2/level_2.gd"
-const L3_SHANTY_SCRIPT := "res://levels/level3/l3_c3a_shanty_overpass.gd"
-const L3_BREACH_SCRIPT := "res://levels/level3/l3_c3b_blast_breach.gd"
 
 ## Level 1 has no entry script yet (#1074 gives it one). Design: pistol + assault rifle only.
 const L1_START: Array[StringName] = []
@@ -29,21 +27,13 @@ func test_story_hands_out_tools_in_design_order() -> void:
 	# Level 1: a fresh save, and the level starts with no tool
 	_unlocks.start_with(L1_START)
 	_expect_held("L1 start", [])
-	# Level 2: entry kit from the level script, then the riggers' gap grapple pickup
+	# Level 2: entry kit from the level script, then the volley and satchel pickups on its two joins
 	_unlocks.start_with(_kit(L2_SCRIPT, "START_TOOLS"))
-	_expect_held("L2 start", [])
-	await _touch_pickup(&"grapple")
-	_expect_held("after the L2 grapple pickup", [&"grapple"])
-	# Level 3: the shanty's entry kit, then the volley gun pickup in the shanty
-	_unlocks.start_with(_kit(L3_SHANTY_SCRIPT, "TOOLS_ON_ENTRY"))
-	_expect_held("L3 start", [&"grapple"])
+	_expect_held("L2 start", [&"grapple"])
 	await _touch_pickup(&"volley")
-	_expect_held("after the L3 volley pickup", [&"grapple", &"volley"])
-	# The breach's entry kit, then the satchel pickup in the breach
-	_unlocks.start_with(_kit(L3_BREACH_SCRIPT, "TOOLS_ON_ENTRY"))
-	_expect_held("breach entry", [&"grapple", &"volley"])
+	_expect_held("after the L2 volley pickup", [&"grapple", &"volley"])
 	await _touch_pickup(&"satchel")
-	_expect_held("after the L3 satchel pickup", ALL_THREE)
+	_expect_held("after the L2 satchel pickup", ALL_THREE)
 	# Levels 4 and 5 and the boss hall carry the kit on; no entry event takes anything away
 	_expect_held("L4 start", ALL_THREE)
 	_expect_held("L5 start", ALL_THREE)

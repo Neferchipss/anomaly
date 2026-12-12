@@ -1,0 +1,14 @@
+{
+  "scene": "res://levels/level2/level_2.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-1510-join1-bazaar-from-derrick", "position": [0, 1.7, -18.5], "look_at": [0, 0.5, -45], "fov": 80},
+    {"name": "task-1510-join1-derrick-from-bazaar", "position": [0, 1.9, -32], "look_at": [0, 1.0, -10], "fov": 80},
+    {"name": "task-1510-join2-plaza-from-bazaar", "position": [0, -3.9, -75.5], "look_at": [0, -5.0, -100], "fov": 80},
+    {"name": "task-1510-join2-bazaar-from-plaza", "position": [0, -4.0, -85], "look_at": [0, -4.4, -65], "fov": 80}
+  ]
+}
