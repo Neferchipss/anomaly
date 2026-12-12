@@ -1,0 +1,39 @@
+{
+  "scene": "res://levels/level5/proof/task_1356_hooks.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-1356-exit-hook-sealed",
+      "position": [
+        -6,
+        9,
+        -3
+      ],
+      "look_at": [
+        -11.5,
+        8,
+        -15
+      ],
+      "fov": 55
+    },
+    {
+      "name": "task-1356-exit-hook-lit-after-clear",
+      "position": [
+        -6,
+        9,
+        -3
+      ],
+      "look_at": [
+        -11.5,
+        8,
+        -15
+      ],
+      "fov": 55,
+      "settle_frames": 40
+    }
+  ]
+}

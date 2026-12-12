@@ -2,8 +2,8 @@ class_name ArenaStandinEnemy
 extends CharacterBody3D
 ## Moving placeholder capsule enemy for arena tests and `arena_demo.tscn`.
 ## Walks toward the player, takes hitscan damage via `apply_damage`, and emits `Events.enemy_killed`.
-## TODO(damage-contract): Replace stand-in health / `apply_damage` with a `Damageable` child
-## component once contract `damage` (health/weakpoints task) merges.
+## Keeps its own health and `apply_damage` instead of a `Damageable` child; it is a test/demo
+## placeholder, not a shipped enemy.
 
 const PlayerScript := preload("res://player/player.gd")
 const FLASH_S := 0.06
@@ -84,7 +84,7 @@ func is_dead() -> bool:
 
 
 ## Stand-in damage hook matching `MultiF`'s `apply_damage(amount, source)` call.
-## TODO(damage-contract): Move to `Damageable` child node when contract `damage` merges.
+## Handles damage directly (no `Damageable` child on this stand-in).
 func apply_damage(amount: float, source: Node) -> void:
 	if _dead or amount <= 0.0:
 		return

@@ -42,12 +42,12 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Speedrun timer | `game/ui/hud/speedrun_timer.tscn` | Child of `hud.tscn` (`%SpeedrunTimer`, group `speedrun_timer`). Off by default (`Settings` key `speedrun_timer_enabled`, Options > Gameplay). Counts from HUD ready, stops on `level_completed` and adopts its `time_sec` (same value as the card). `arena_cleared` records splits `A1`, `A2`... and shows one for 2 s. Proof: `hud/proof/speedrun_proof.tscn`. In a proof driver, swap `Settings._shared` in `_init`, not `_ready` (children are ready first) |
 | Reduce flashing accessibility option | `game/ui/options/settings.gd`, `options_menu.gd`, `hud/screen_edge_fx.gd`, `health_panel.gd`, `rage_bar.gd` | `Settings` key `reduce_flashing` (default `false`, Options > GAMEPLAY `REDUCE FLASHING`). When on, HUD damage and Rage-ready flashes fade in/out over >= 0.35 s, peak at <= 50% opacity, and screen-edge FX pulses at <= 1 Hz (capped <= 2 Hz); updates live via `settings_changed` |
 
-## Planned structure
+## Structure
 | Thing | Where |
 |---|---|
 | HUD scene and one scene per HUD element | `game/ui/hud/` |
-| Menus (main menu, pause, death/restart) | `game/ui/menu/` |
-| Theme, fonts, icons | `game/ui/theme/` |
+| Main menu, comic buttons and page overlay | `game/ui/menu/` |
+| Pause menu, death/restart screen | `game/ui/pause/`, `game/ui/death/` |
 
 ## Rules
 - **References first** (NEFER's quality standard): before building, check `kb/references/` or research games that do this really well, write the breakdown, match its quality in our style, compare side by side (`kb/guides/references.md`). The PR's References section is checked.
