@@ -47,9 +47,9 @@ func test_route_has_solid_floor_and_no_gaps() -> void:
 	var route: Array[Vector3] = [
 		Vector3(0, 0, -2),
 		scene.get_node("Ridge/End").global_position,
-		Vector3(0, -6.5, -185.0), # A1 floor
-		Vector3(0, -6.5, -197.0 - 2.0), # culvert start
-		Vector3(0, -6.5, -300.0),
+		Vector3(0, -6.5, -260.0), # A1 floor
+		Vector3(0, -6.5, -272.0 - 2.0), # culvert start
+		Vector3(0, -6.5, -375.0),
 		scene.get_node("Culvert/End").global_position,
 		scene.get_node("A2WindmillBasin").global_position + Vector3(0, 3.5, 19.0), # basin overlook
 		scene.get_node("A2WindmillBasin").global_position + Vector3(0, 0, 0), # basin centre
