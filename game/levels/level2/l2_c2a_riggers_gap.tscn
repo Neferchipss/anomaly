@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
 [ext_resource type="Script" path="res://levels/level2/l2_c2a_riggers_gap.gd" id="2_script"]
@@ -6,6 +6,8 @@
 [ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://levels/level2/kit_lite/crusher_pit_batch.gd" id="99_batch"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="21_prop"]
+[ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_ground.png" id="l2d_ground"]
+[ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="l2d_metal"]
 
 [sub_resource type="ShaderMaterial" id="m_rust"]
 shader = ExtResource("20_surface")
@@ -15,6 +17,12 @@ shader_parameter/accent_color = Color(0.3725, 0.2902, 0.2745, 1)
 shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(264.0, 452.0)
+shader_parameter/detail_ppm = 146.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2868, 0.1803, 0.0980)
+shader_parameter/detail_strength = 0.75
 
 [sub_resource type="ShaderMaterial" id="m_tin"]
 shader = ExtResource("20_surface")
@@ -33,6 +41,10 @@ shader_parameter/accent_color = Color(0.4157, 0.2510, 0.1882, 1)
 shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
+shader_parameter/detail_floor_tex = ExtResource("l2d_ground")
+shader_parameter/detail_floor_mean = Vector3(0.5971, 0.4522, 0.2454)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_ground"]
 shader = ExtResource("20_surface")
@@ -42,6 +54,10 @@ shader_parameter/accent_color = Color(0.5255, 0.3137, 0.2275, 1)
 shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
+shader_parameter/detail_floor_tex = ExtResource("l2d_ground")
+shader_parameter/detail_floor_mean = Vector3(0.5971, 0.4522, 0.2454)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_cable"]
 shader = ExtResource("20_surface")
@@ -51,6 +67,12 @@ shader_parameter/accent_color = Color(0.1686, 0.1412, 0.1490, 1)
 shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
 
 [sub_resource type="ShaderMaterial" id="m_chalk"]
 shader = ExtResource("20_surface")
@@ -60,6 +82,12 @@ shader_parameter/accent_color = Color(0.7216, 0.6784, 0.5804, 1)
 shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
 
 [sub_resource type="ShaderMaterial" id="m_girder"]
 shader = ExtResource("20_surface")
@@ -69,6 +97,12 @@ shader_parameter/accent_color = Color(0.4784, 0.2941, 0.2118, 1)
 shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
 albedo_color = Color(1.0, 0.94, 0.82, 1)
@@ -122,7 +156,7 @@ directional_shadow_max_distance = 60.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="End" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -194)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -231)
 
 [node name="PathWaypoints" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -143,7 +177,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -108)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -156)
 
 [node name="W06_ExitRun" type="Marker3D" parent="PathWaypoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -178)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -215)
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -199,24 +233,24 @@ size = Vector3(3, 12, 0.5)
 material = SubResource("m_rust")
 
 [node name="Landing" type="CSGBox3D" parent="Geometry/Floors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -172.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -191)
 use_collision = true
-size = Vector3(30, 1, 49)
+size = Vector3(30, 1, 86)
 material = SubResource("m_tin")
 
 [node name="Walls" type="Node3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="WallWest" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 2, -96)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 2, -114.5)
 use_collision = true
-size = Vector3(1, 36, 208)
+size = Vector3(1, 36, 245)
 material = SubResource("m_rust")
 
 [node name="WallEast" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 2, -96)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 2, -114.5)
 use_collision = true
-size = Vector3(1, 36, 208)
+size = Vector3(1, 36, 245)
 material = SubResource("m_rust")
 
 [node name="WallBack" type="CSGBox3D" parent="Geometry/Walls"]
@@ -226,7 +260,7 @@ size = Vector3(32, 36, 1)
 material = SubResource("m_rust")
 
 [node name="WallExit" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -197.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -234.5)
 use_collision = true
 size = Vector3(32, 36, 1)
 material = SubResource("m_rust")
@@ -290,12 +324,12 @@ size = Vector3(0.25, 0.25, 16)
 material = SubResource("m_cable")
 
 [node name="TetherCable" type="CSGBox3D" parent="Geometry/Story"]
-transform = Transform3D(1, 0, 0, 0, 0.95106, -0.30902, 0, 0.30902, 0.95106, 6, 24, -150)
-size = Vector3(0.6, 0.6, 140)
+transform = Transform3D(1, 0, 0, 0, 0.95106, -0.30902, 0, 0.30902, 0.95106, 6, 24, -168.5)
+size = Vector3(0.6, 0.6, 177)
 material = SubResource("m_cable")
 
 [node name="ExitFrame" type="CSGBox3D" parent="Geometry/Story"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -197.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -234.2)
 size = Vector3(5, 7, 0.3)
 material = SubResource("m_warm")
 
@@ -303,7 +337,7 @@ material = SubResource("m_warm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="WreckSilhouette" type="Node3D" parent="Geometry/Backdrop"]
-transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 0, -10, -420)
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 0, -10, -457)
 
 [node name="Hull" type="CSGBox3D" parent="Geometry/Backdrop/WreckSilhouette"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 48, 0)
@@ -331,7 +365,7 @@ light_energy = 1.2
 omni_range = 8
 
 [node name="ExitWarm" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -192)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -229)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.0
 omni_range = 14
@@ -666,19 +700,19 @@ glb_path = "res://art/env/level2/cp_container_rust.glb"
 ink_only = PackedStringArray("cp_cont_")
 
 [node name="container_teal_055" type="Node3D" parent="Dressing/ScrapStacks"]
-transform = Transform3D(0.49935, 0, -0.05082, 0, 1, 0, 0.02541, 0, 0.99871, -13.7168, 0, -172.117)
+transform = Transform3D(0.49935, 0, -0.05082, 0, 1, 0, 0.02541, 0, 0.99871, -13.7168, 0, -209.117)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_only = PackedStringArray("cp_cont_")
 
 [node name="container_teal_056" type="Node3D" parent="Dressing/ScrapStacks"]
-transform = Transform3D(-0.49992, 0, 0.0177, 0, 1, 0, -0.00885, 0, -0.99984, -13.6615, 0, -181.006)
+transform = Transform3D(-0.49992, 0, 0.0177, 0, 1, 0, -0.00885, 0, -0.99984, -13.6615, 0, -218.006)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_only = PackedStringArray("cp_cont_")
 
 [node name="container_teal_057" type="Node3D" parent="Dressing/ScrapStacks"]
-transform = Transform3D(0.49999, 0, -0.00457, 0, 1, 0, 0.00228, 0, 0.99999, -13.6692, 2.7, -181.037)
+transform = Transform3D(0.49999, 0, -0.00457, 0, 1, 0, 0.00228, 0, 0.99999, -13.6692, 2.7, -218.037)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_hull = false
@@ -708,19 +742,19 @@ glb_path = "res://art/env/level2/cp_container_ochre.glb"
 ink_hull = false
 
 [node name="container_teal_062" type="Node3D" parent="Dressing/ScrapStacks"]
-transform = Transform3D(0.49994, 0, 0.01575, 0, 1, 0, -0.00788, 0, 0.99988, 13.4892, 0, -176.111)
+transform = Transform3D(0.49994, 0, 0.01575, 0, 1, 0, -0.00788, 0, 0.99988, 13.4892, 0, -213.111)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_only = PackedStringArray("cp_cont_")
 
 [node name="container_ochre_063" type="Node3D" parent="Dressing/ScrapStacks"]
-transform = Transform3D(0.49958, 0, -0.04109, 0, 1, 0, 0.02054, 0, 0.99916, 13.7077, 2.7, -176.08)
+transform = Transform3D(0.49958, 0, -0.04109, 0, 1, 0, 0.02054, 0, 0.99916, 13.7077, 2.7, -213.08)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_ochre.glb"
 ink_hull = false
 
 [node name="container_teal_064" type="Node3D" parent="Dressing/ScrapStacks"]
-transform = Transform3D(0.49999, 0, -0.00607, 0, 1, 0, 0.00303, 0, 0.99998, 13.515, 0, -185.127)
+transform = Transform3D(0.49999, 0, -0.00607, 0, 1, 0, 0.00303, 0, 0.99998, 13.515, 0, -222.127)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_only = PackedStringArray("cp_cont_")
@@ -1049,7 +1083,7 @@ ink_hull = false
 [node name="Exit" type="Node3D" parent="Dressing"]
 
 [node name="exit_chevron_118" type="Node3D" parent="Dressing/Exit"]
-transform = Transform3D(2, 0, 0, 0, 2.2, 0, -0, 0, 1, 0, 0, -196.95)
+transform = Transform3D(2, 0, 0, 0, 2.2, 0, 0, 0, 1, 0, 0, -233.95)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/dd_exit_chevron.glb"
 ink_hull = false

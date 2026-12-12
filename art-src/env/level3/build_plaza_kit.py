@@ -369,6 +369,8 @@ try:
         obj = bpy.context.view_layer.objects.active
         obj.name = name
         obj.data.name = name
+        bpy.context.view_layer.update()
+        assign_metric_uv(obj)
         obj.data.calc_loop_triangles()
         print("TRIS %s %d" % (name, len(obj.data.loop_triangles)))
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB",
