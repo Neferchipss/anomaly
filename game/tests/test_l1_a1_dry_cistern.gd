@@ -89,7 +89,9 @@ func test_scene_loads_layout_doors_and_rim_pickups() -> void:
 		for child: Node in pickups_node.get_children():
 			var kind: Variant = child.get("pickup_kind")
 			if kind == &"health":
-				health_count += 1
+				# The one large health (task #1208) is counted by test_arena_pickups.gd.
+				if child.scene_file_path != "res://pickups/health_large.tscn":
+					health_count += 1
 			elif kind == &"ammo_rifle" or kind == &"ammo_volley":
 				ammo_count += 1
 		if health_count < 2 or health_count > 3:

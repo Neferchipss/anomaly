@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level1/proof/toys_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 540,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-1125-level2-toy-standing-and-flat", "position": [107.0, 2.2, 6.0], "look_at": [101.5, 0.7, 0.0], "fov": 55 },
+    { "name": "task-1125-level3-toy-standing-and-flat", "position": [207.0, 2.2, 6.0], "look_at": [201.5, 0.7, 0.0], "fov": 55 },
+    { "name": "task-1125-level5-toy-standing-and-flat", "position": [307.0, 2.2, 6.0], "look_at": [301.5, 0.7, 0.0], "fov": 55 }
+  ]
+}

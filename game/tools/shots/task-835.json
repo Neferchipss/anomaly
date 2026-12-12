@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/menu/main_menu.tscn",
+  "output_dir": "res://proof_out",
+  "width": 2560,
+  "height": 1440,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-835-continue-2560x1440", "spawn_scene": "res://ui/menu/proof/state_midgame.tscn", "settle_frames": 20 }
+  ]
+}

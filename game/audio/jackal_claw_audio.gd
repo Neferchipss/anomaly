@@ -5,11 +5,16 @@ extends Node
 ## Positional voices from fixed pools on the `SFX` bus; the wind-up starts inside the signal call.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/sfx/jackal_claw/jackal_claw_sfx_synth.gd")
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 const ClawScript := preload("res://enemies/jackal_claw/jackal_claw.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 
-const SFX_DIR := "res://audio/sfx/jackal_claw"
+## cue -> recorded sound id (`res://audio/sfx/enemies/<id>_NN.ogg`)
+const SOUND_IDS := {
+	&"snarl": &"sfx_enemy_claw_snarl", &"windup": &"sfx_enemy_claw_windup", &"swipe": &"sfx_enemy_claw_swipe",
+	&"hit": &"sfx_enemy_claw_hit", &"parried": &"sfx_enemy_claw_parried", &"pain": &"sfx_enemy_claw_pain",
+	&"pain_weak": &"sfx_enemy_claw_pain_weak", &"death": &"sfx_enemy_claw_death",
+}
 const CLAW_GROUP := &"jackal_claw"
 const MOUTH_HEIGHT_M := 1.4
 ## Voices per cue; `snarl` is sized by `Tune.data.jackal_claw_audio_max_snarls` instead.
@@ -40,7 +45,7 @@ class Claw:
 var _streams: Dictionary = {} # cue -> Array[AudioStream]
 var _pools: Dictionary = {} # cue -> Array[Voice]
 var _claws: Dictionary = {} # instance id -> Claw
-var _last_take: Dictionary = {} # cue -> int
+var _takes := TakesScript.new()
 var _clock_s: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -50,10 +55,8 @@ func _ready() -> void:
 	process_physics_priority = 100
 	_rng.randomize()
 	var bus: StringName = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
-	for cue: StringName in SynthScript.TAKES:
-		_streams[cue] = []
-		for take: int in SynthScript.TAKES[cue]:
-			_streams[cue].append(_load_wav("%s/%s_%d.wav" % [SFX_DIR, cue, take + 1]))
+	for cue: StringName in SOUND_IDS:
+		_streams[cue] = TakesScript.load_takes(SOUND_IDS[cue])
 		var size: int = Tune.data.jackal_claw_audio_max_snarls if cue == &"snarl" else POOL_SIZES[cue]
 		var pool: Array[Voice] = []
 		for i: int in size:
@@ -203,17 +206,10 @@ func _play(cue: StringName, claw: Claw, volume_db: float) -> void:
 	for other: Voice in pool: # a free voice, else the one closest to finishing
 		if other.end_s < voice.end_s:
 			voice = other
-	var takes: Array = _streams[cue]
-	var take: int = _rng.randi_range(0, takes.size() - 1)
-	if takes.size() > 1 and take == _last_take.get(cue, -1):
-		take = (take + 1) % takes.size()
-	_last_take[cue] = take
-
-	var jitter: float = Tune.data.jackal_claw_audio_pitch_jitter
 	var db_jitter: float = Tune.data.jackal_claw_audio_volume_jitter_db
 	var player: AudioStreamPlayer3D = voice.player
-	player.stream = takes[take]
-	player.pitch_scale = claw.pitch * (1.0 + _rng.randf_range(-jitter, jitter))
+	player.stream = _takes.pick(cue, _streams[cue])
+	player.pitch_scale = claw.pitch * _takes.pitch()
 	player.volume_db = volume_db + _rng.randf_range(-db_jitter, db_jitter)
 	# up close, 3D gain would push past the cue's own level
 	player.max_db = volume_db + db_jitter
@@ -253,9 +249,3 @@ func _in_earshot(claw: Node3D) -> bool:
 	return camera == null \
 		or camera.global_position.distance_to(claw.global_position) <= Tune.data.jackal_claw_audio_max_distance_m
 
-
-## A fresh checkout may not have imported the WAVs yet (feel lane gotcha).
-static func _load_wav(path: String) -> AudioStream:
-	if ResourceLoader.exists(path):
-		return load(path) as AudioStream
-	return AudioStreamWAV.load_from_file(path)
