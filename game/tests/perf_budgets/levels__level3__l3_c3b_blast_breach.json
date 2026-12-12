@@ -2,9 +2,9 @@
  "table": "KNOWN_OVER",
  "scene": "res://levels/level3/l3_c3b_blast_breach.tscn",
  "counters": {
-  "draw_items": 2931,
+  "draw_items": 2712,
   "tris": 196012,
-  "csg_nodes": 63,
+  "csg_nodes": 62,
   "dir_splits": 4,
   "dir_distance": 220
  }
