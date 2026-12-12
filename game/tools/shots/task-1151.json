@@ -1,0 +1,13 @@
+{
+  "scene": "res://vfx/rage/rage_dash_fx_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 12,
+  "shots": [
+    { "name": "task-1151-before-dash", "position": [0, 1.7, 0], "look_at": [0, 1.2, -10], "fov": 68, "settle_frames": 10 },
+    { "name": "task-1151-mid-dash", "position": [0, 1.7, 0], "look_at": [0, 1.2, -10], "fov": 68, "input_hold": { "dash": 0.05 }, "settle_frames": 6 },
+    { "name": "task-1151-after-dash-trail", "position": [0, 1.7, 0], "look_at": [0, 1.2, -10], "fov": 68, "settle_frames": 14 }
+  ]
+}

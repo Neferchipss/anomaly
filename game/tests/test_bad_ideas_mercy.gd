@@ -105,6 +105,7 @@ func test_borrowed_time_only_for_active_mercy_on_a_finished_level() -> void:
 
 
 func test_borrowed_time_pays_no_points_and_completes_no_marks() -> void:
+	await _ticks(2)  # the autoloads run _ready (load_state) on the first frame
 	_begin(L1)
 	var bi: Node = _bi()
 	_find(4)
@@ -138,6 +139,52 @@ func test_borrowed_time_pays_no_points_and_completes_no_marks() -> void:
 		fail("points did not rise after Mercy was switched off")
 
 	Events.ledger_mark_completed.disconnect(on_mark)
+	_tree().root.remove_child(skills)
+	skills.free()
+	_tree().root.remove_child(ledger)
+	ledger.free()
+	_end()
+
+
+func test_mercy_finds_do_not_steal_the_mark_from_a_later_honest_run() -> void:
+	await _ticks(2)  # the autoloads run _ready (load_state) on the first frame
+	_begin(L1)
+	var bi: Node = _bi()
+	_find(4)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SKILLS))
+	var skills: Node = SkillsScript.new()
+	skills.set("save_path", SKILLS)
+	_tree().root.add_child(skills)
+	var ledger: Node = LedgerScript.new()
+	ledger.set("save_path", LEDGER)
+	ledger.set("autosave", false)
+	_tree().root.add_child(ledger)
+	await _ticks(2)
+	var marks: Array[StringName] = []
+	var firsts: Array[StringName] = []
+	var on_mark := func(_l: StringName, m: StringName) -> void: marks.append(m)
+	var on_first := func(_l: StringName, m: StringName) -> void: firsts.append(m)
+	Events.ledger_mark_completed.connect(on_mark)
+	Events.ledger_first_mark.connect(on_first)
+
+	for mercy: bool in [true, false]:
+		bi.call("set_active", &"hot_volley", mercy)
+		for i: int in 10:
+			ledger.call("report_salvage", L1, StringName("s%d" % i))
+		for i: int in 3:
+			ledger.call("report_remnant", L1, StringName("r%d" % i))
+		ledger.call("report_secret", L1, &"sec", false)
+		if mercy and (not marks.is_empty() or not firsts.is_empty()):
+			fail("a Mark fired during Borrowed Time: %s" % [marks])
+	if marks.size() != 3:
+		fail("expected 3 Marks after the honest run, got %s" % [marks])
+	if firsts.size() != 1:
+		fail("the first-Mark event should fire once, got %s" % [firsts])
+	if skills.call("award", &"fun:level_1", 1):
+		fail("Skills should already have paid fun:level_1 for the honest run's first Mark")
+
+	Events.ledger_mark_completed.disconnect(on_mark)
+	Events.ledger_first_mark.disconnect(on_first)
 	_tree().root.remove_child(skills)
 	skills.free()
 	_tree().root.remove_child(ledger)

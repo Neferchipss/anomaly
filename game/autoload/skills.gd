@@ -21,7 +21,7 @@ var _level_reached: int = 1
 ## Tools the story has given this save (`grapple`, `volley`, `satchel`, `rage`) -> true. Used when no player is in
 ## the scene (title screen), so Upgrades shows nodes locked for tools not given yet (D-005).
 var _tools_given: Dictionary = {}
-## Picks held at the last `arena_started`; only valid while that arena is running.
+## Picks held at the last `arena_started` / `boss_started`; only valid while that fight is running.
 var _arena_picks: Array[StringName] = []
 var _arena_picks_valid: bool = false
 
@@ -37,6 +37,8 @@ func _ready() -> void:
 	Events.arena_started.connect(_on_arena_started)
 	Events.arena_cleared.connect(_on_arena_cleared)
 	Events.level_completed.connect(_on_level_completed)
+	Events.boss_started.connect(_on_boss_started)
+	Events.boss_defeated.connect(_on_boss_defeated)
 	Events.restart_requested.connect(_on_restart_requested)
 	Events.tool_unlocked.connect(_on_tool_unlocked)
 	Events.ledger_first_mark.connect(_on_ledger_first_mark)
@@ -229,9 +231,7 @@ func _on_arena_started(arena_id: StringName) -> void:
 	if arena_id != &"l1_a1_dry_cistern":
 		_give_tool(&"rage")
 	_reach_level(SkillTreeScript.level_of_arena(arena_id))
-	_arena_picks = owned_ids()
-	_arena_picks_valid = true
-	_set_open(false)
+	_lock_for_fight()
 
 
 func _on_arena_cleared(arena_id: StringName) -> void:
@@ -255,7 +255,23 @@ func _on_ledger_first_mark(level_id: StringName, _mark: StringName) -> void:
 	award(StringName("fun:" + String(level_id)), 1)
 
 
-## A death brings back the picks held when the arena started.
+## The boss fight locks the tree like an arena but sends no `arena_started`, and pays nothing (D-005).
+func _on_boss_started(_weakpoints_per_phase: Array[int]) -> void:
+	_lock_for_fight()
+
+
+func _on_boss_defeated() -> void:
+	_arena_picks_valid = false
+	_set_open(true)
+
+
+func _lock_for_fight() -> void:
+	_arena_picks = owned_ids()
+	_arena_picks_valid = true
+	_set_open(false)
+
+
+## A death brings back the picks held when the arena or boss fight started.
 func _on_restart_requested() -> void:
 	if not _arena_picks_valid:
 		return
@@ -302,9 +318,47 @@ func _load() -> void:
 	if _level_reached >= 4:
 		_tools_given[&"volley"] = true
 		_tools_given[&"satchel"] = true
-	# More picks than points can't happen from play; a hand-edited save starts the tree over.
-	if _points_spent() > points_earned():
-		_owned.clear()
+	_owned = _legal_picks(_owned)
+
+
+## A damaged or hand-edited save can hold picks the rules forbid. Re-check them in tree order
+## (`SkillTree.NODES`), with the same rules `can_buy` applies at purchase: a row-2 pick needs a kept
+## row-1 pick in its column, a fork needs three kept nodes in its column and forks open (level 3),
+## and of a fork's two sides only the first by tree order is kept. Picks costing more than the points
+## earned start the tree over (no picks at all). `_paid` and `_level_reached` must be loaded first.
+func _legal_picks(read: Dictionary) -> Dictionary:
+	var spent: int = 0
+	for id: StringName in read:
+		spent += int(SkillTreeScript.get_def(id).get("cost", 0))
+	if spent > points_earned():
+		return {}
+	var kept: Dictionary = {}
+	for def: Dictionary in SkillTreeScript.NODES:
+		var id: StringName = def["id"]
+		if not read.has(id):
+			continue
+		var column: StringName = def["column"]
+		var row: int = int(def["row"])
+		if row == 2 and _kept_in_column(kept, column, 1) == 0:
+			continue
+		if row == SkillTreeScript.FORK_ROW:
+			if not forks_open() or _kept_in_column(kept, column) < SkillTreeScript.FORK_NEEDS_OWNED:
+				continue
+			var other: StringName = def["fork_with"]
+			if other != &"" and kept.has(other):
+				continue
+		kept[id] = true
+	return kept
+
+
+## Kept picks in `column`; with `row` > 0, only those in that row.
+func _kept_in_column(kept: Dictionary, column: StringName, row: int = 0) -> int:
+	var count: int = 0
+	for id: StringName in kept:
+		var def: Dictionary = SkillTreeScript.get_def(id)
+		if def.get("column") == column and (row == 0 or int(def.get("row", 0)) == row):
+			count += 1
+	return count
 
 
 func _save() -> void:
