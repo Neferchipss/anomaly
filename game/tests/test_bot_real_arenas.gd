@@ -57,14 +57,16 @@ func test_bot_clears_every_real_arena_in_target_time() -> void:
 		print("SKIP test_bot_real_arenas: set BOT_REAL_ARENAS=1 to run the nine real arenas")
 		return
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	var rows: Array[String] = ["arena | cleared | arena_duration_s | deaths | damage_taken"]
+	var rows: Array[String] = ["arena | cleared | arena_duration_s | deaths | damage_taken | kills | hit_rate"]
 	for arena: Dictionary in ARENAS:
 		var id: String = arena["id"]
 		var data: Dictionary = await _run_arena(tree, arena["scene"], id)
 		var cleared: bool = bool(data.get("arena_cleared", false))
 		var dur: float = float(data.get("arena_duration_s", 0.0))
-		rows.append("%s | %s | %.1f | %d | %.0f" % [id, str(cleared), dur,
-			int(data.get("deaths", 0)), float(data.get("damage_taken", 0.0))])
+		rows.append("%s | %s | %.1f | %d | %.0f | %d | %.1f%%" % [id, str(cleared), dur,
+			int(data.get("deaths", 0)), float(data.get("damage_taken", 0.0)),
+			int(data.get("enemies_killed", 0)), float(data.get("accuracy", 0.0)) * 100.0])
+		print("ROW " + rows.back())
 		_verdict(id, cleared, dur, float(arena.get("max_s", MAX_S)))
 	print("\n".join(rows))
 	for id: String in KNOWN_GAPS:
