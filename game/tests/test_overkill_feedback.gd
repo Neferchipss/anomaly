@@ -9,6 +9,7 @@ const DamageNumbersScript := preload("res://ui/damage_numbers/damage_numbers.gd"
 const DamageNumberScript := preload("res://ui/damage_numbers/damage_number.gd")
 const CrosshairScript := preload("res://ui/crosshair/crosshair.gd")
 const RageScript := preload("res://player/rage.gd")
+const KITE_SCENE := "res://enemies/scrap_kite/scrap_kite.tscn"
 
 var _failed: Array[String] = []
 var _cues: Array = []
@@ -160,6 +161,66 @@ func test_kill_sting_plays_once_and_weakpoint_is_bigger() -> void:
 		fail("sting lengths should be 50 / 90 ms, got %.1f / %.1f" % [small_ms, big_ms])
 	audio.get_parent().remove_child(audio)
 	audio.free()
+
+
+## Review of #1084: a Kite defers every lethal hit (it falls, then dies), and that path must still
+## send the pre-clamp number, so a Rage kill on a real Kite shows the raw damage and OVERKILL.
+func test_rage_kill_on_a_scrap_kite_shows_raw_and_overkill() -> void:
+	var ctx: Dictionary = await _spawn_numbers()
+	var dn: DamageNumbersScript = ctx["dn"]
+	var kite: Node3D = (load(KITE_SCENE) as PackedScene).instantiate()
+	kite.set("ai_enabled", false)
+	kite.set("auto_cleanup_on_death", false)
+	kite.position = Vector3(0.0, 1.5, -4.0)
+	(ctx["world"] as Node3D).add_child(kite)
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var health: Damageable = Damageable.find_on(kite)
+	var raw: float = roundf(health.health * 3.0)
+	_shoot(kite, health, raw, false, true)
+	var active: Array[DamageNumberScript] = dn.get_active_numbers()
+	if health.health > 0.0:
+		fail("a %s Rage shot should take the Kite to 0 HP, %s left" % [raw, health.health])
+	if active.size() != 1:
+		fail("expected 1 popup on the Kite, got %d" % active.size())
+	else:
+		if active[0].label.text != "%d!" % roundi(raw):
+			fail("Kite Rage kill should show '%d!', got '%s'" % [roundi(raw), active[0].label.text])
+		if not active[0].tag_label.visible or active[0].tag_label.text != "OVERKILL":
+			fail("Kite Rage kill at 3x its health should show OVERKILL")
+	_despawn(ctx)
+
+
+## A resisted body hit and a weakpoint kill on the same target in one frame: the overkill belongs to
+## the weakpoint popup only, not to the resisted one that was touched a moment earlier.
+func test_overkill_goes_only_to_the_popup_the_hit_updated() -> void:
+	var ctx: Dictionary = await _spawn_numbers()
+	var dn: DamageNumbersScript = ctx["dn"]
+	var cabled := GDScript.new()
+	cabled.source_code = "extends Node3D\nvar body_damage_scale: float = 0.5\n"
+	cabled.reload()
+	var target := Node3D.new()
+	target.set_script(cabled)
+	var health := Damageable.new()
+	health.max_health = 60.0
+	target.add_child(health)
+	(ctx["world"] as Node3D).add_child(target)
+	_shoot(target, health, 10.0, false, false)
+	_shoot(target, health, 200.0, true, true)
+	var resisted: DamageNumberScript = null
+	var normal: DamageNumberScript = null
+	for popup: DamageNumberScript in dn.get_active_numbers():
+		if popup.is_resisted:
+			resisted = popup
+		else:
+			normal = popup
+	if resisted == null or normal == null:
+		fail("expected a resisted and a normal popup on the cabled target")
+	else:
+		if resisted.overkill_extra > 0.0 or resisted.label.text.ends_with("!"):
+			fail("the resisted body popup must not get the weakpoint kill's overkill ('%s')" % resisted.label.text)
+		if normal.overkill_extra <= 0.0 or not normal.is_overkill:
+			fail("the weakpoint kill popup should carry the overkill and OVERKILL")
+	_despawn(ctx)
 
 
 func _spawn_numbers() -> Dictionary:

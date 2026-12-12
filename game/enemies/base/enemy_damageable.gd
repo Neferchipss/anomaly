@@ -40,7 +40,11 @@ func apply_damage(amount: float, source: Node, is_weakpoint := false) -> float:
 		var dealt: float = damage_for(amount, is_weakpoint)
 		if dealt <= 0.0:
 			return 0.0
+		var health_before: float = health
+		var raw: float = raw_damage_for(amount, is_weakpoint)
 		health = maxf(health - dealt, 0.0)
+		# same order as the base class: the pre-clamp number first, then `damaged`
+		damaged_raw.emit(raw, dealt, health_before, source, is_weakpoint)
 		damaged.emit(dealt, source, is_weakpoint)
 		return dealt
 	return super.apply_damage(amount, source, is_weakpoint)
