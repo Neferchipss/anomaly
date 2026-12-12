@@ -6,6 +6,11 @@ const ARENAS := {
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn": &"l3_a1_slanted_bazaar",
 	"res://levels/level3/l3_a2_overpass_plaza.tscn": &"l3_a2_overpass_plaza",
 }
+## per arena: [lamp count, stub centre x, stub floor top y]
+const GEOM := {
+	&"l3_a1_slanted_bazaar": [2, 0.0, -1.13],
+	&"l3_a2_overpass_plaza": [3, 8.0, 0.0],
+}
 const ORANGE := Color("#ff7329")
 const AMBER := Color("#ffb21f")
 
@@ -36,8 +41,19 @@ func test_exit_lamps_dim_then_lit_on_clear() -> void:
 			scene.free()
 			continue
 		var g: BreadcrumbLamps = found[0]
-		if g.lamps().size() != 4:
-			fail("%s: expected 4 lamps, got %d" % [id, g.lamps().size()])
+		var geo: Array = GEOM[id]
+		if g.lamps().size() != int(geo[0]):
+			fail("%s: expected %d lamps, got %d" % [id, int(geo[0]), g.lamps().size()])
+		for l: OmniLight3D in g.lamps():
+			var dy: float = l.global_position.y - float(geo[2])
+			var dx: float = absf(l.global_position.x - float(geo[1]))
+			if dy < 0.8 or dy > 1.0:
+				fail("%s: %s height above floor %.2f not 0.8-1.0" % [id, l.name, dy])
+			if dx < 1.3 or dx > 1.5:
+				fail("%s: %s off-centre %.2f not 1.3-1.5" % [id, l.name, dx])
+		var gl := g.get_node_or_null("ExitGlow") as SpotLight3D
+		if gl != null and (not is_equal_approx(gl.spot_range, 5.0) or not is_equal_approx(gl.spot_angle, 38.0) or (-gl.global_transform.basis.z).y > -0.99):
+			fail("%s: ExitGlow must be 5 m / 38 deg pointing down" % id)
 		if not (g.get_node_or_null("ExitGlow") is SpotLight3D):
 			fail("%s: missing ExitGlow SpotLight3D" % id)
 			tree.root.remove_child(scene)
