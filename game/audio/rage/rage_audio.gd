@@ -1,13 +1,13 @@
 extends Node
 ## The Rage ending warning. Child of `Player`. DESIGN → Decided 2026-12-11, "Rage audio": no stinger
 ## and no heartbeat; the "2 s left" warning replays the existing Rage cue
-## (`audio/sfx/combat/rage_weakpoint_hit.res`) once, pitched down. No new or synthesised audio.
+## (`audio/sfx/combat/sfx_combat_hit_weakpoint_rage_01.ogg`) once, pitched down. No new or synthesised audio.
 ## `Events.rage_ending` (sent `Tune.data.rage_end_warning_s` before the end) plays it; `rage_ended`
 ## and a death cut it off. Volume and pitch are `Tune.data.rage_audio_db` / `rage_audio_warning_pitch`.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 ## The existing Rage cue, reused (no new file).
-const WARNING_STREAM: AudioStream = preload("res://audio/sfx/combat/rage_weakpoint_hit.res")
+const WARNING_STREAM: AudioStream = preload("res://audio/sfx/combat/sfx_combat_hit_weakpoint_rage_01.ogg")
 
 ## Warnings played since this node was created.
 var play_count: int = 0
