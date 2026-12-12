@@ -20,6 +20,9 @@ const COLOR_RAGE_EDGE := Color("ff2d3a")
 const COLOR_RESISTED := Color("8c8c8c")
 const RESISTED_SIZE_FACTOR := 0.7
 const RESISTED_TAG := "RESISTED"
+const OVERKILL_TAG := "OVERKILL"
+## Raw damage at least this many times the health left reads OVERKILL.
+const OVERKILL_RATIO := 2.0
 
 ## Base typography authored for 1280x720 (`kb/references/damage-numbers.md`).
 const BODY_FONT_SIZE := 38
@@ -51,12 +54,17 @@ var hit_count: int = 0
 var is_weakpoint: bool = false
 var is_rage_shot: bool = false
 var is_resisted: bool = false
+## Extra damage shown above the clamped total (raw minus dealt, summed over Rage hits and killing blows).
+var overkill_extra: float = 0.0
+var is_overkill: bool = false
 var style: HitStyle = HitStyle.NORMAL
 var elapsed_s: float = 0.0
 var time_since_last_hit_s: float = 0.0
 var label: Label
 var tag_label: Label
 
+var _bang: bool = false
+var _last_hit_rage: bool = false
 var _label_settings: LabelSettings
 var _tag_settings: LabelSettings
 var _scatter_x: float = 0.0
@@ -110,6 +118,10 @@ func start_hit(
 	is_weakpoint = p_is_weakpoint
 	is_rage_shot = p_is_rage_shot
 	is_resisted = p_is_resisted
+	overkill_extra = 0.0
+	is_overkill = false
+	_bang = false
+	_last_hit_rage = p_is_rage_shot
 	elapsed_s = 0.0
 	time_since_last_hit_s = 0.0
 	_pop_elapsed_s = 0.0
@@ -137,6 +149,7 @@ func merge_hit(
 	hit_count += 1
 	is_weakpoint = is_weakpoint or p_is_weakpoint
 	is_rage_shot = is_rage_shot or p_is_rage_shot
+	_last_hit_rage = p_is_rage_shot
 	world_point = world_point.lerp(p_world_point, 0.5)
 	elapsed_s = 0.0
 	time_since_last_hit_s = 0.0
@@ -146,6 +159,25 @@ func merge_hit(
 
 	_refresh_style()
 	_apply_animation()
+
+
+## Called with the pre-clamp numbers of the hit that was just announced. Rage-shot hits and killing
+## blows show the raw damage with a "!"; raw damage of 2x the health left or more adds OVERKILL.
+func apply_raw(raw_amount: float, dealt: float, health_before: float) -> void:
+	var killed: bool = health_before - dealt <= 0.0001
+	if not (_last_hit_rage or killed):
+		return
+	if raw_amount > dealt:
+		overkill_extra += raw_amount - dealt
+		_bang = true
+		if raw_amount >= health_before * OVERKILL_RATIO:
+			is_overkill = true
+	_refresh_style()
+
+
+## The number on screen: the clamped total plus the overkill part of Rage hits and killing blows.
+func get_display_damage() -> float:
+	return total_damage + overkill_extra
 
 
 ## Returns true if a follow-up hit on the same target is still inside the merge window.
@@ -285,13 +317,14 @@ func _refresh_style() -> void:
 	_label_settings.shadow_size = maxi(1, roundi(float(shadow_blur) * combined_scale))
 
 	_tilt_rad = deg_to_rad(tilt_deg * _drift_dir)
-	label.text = str(maxi(1, roundi(total_damage)))
+	label.text = str(maxi(1, roundi(get_display_damage()))) + ("!" if (is_rage_shot or _bang) else "")
 	label.reset_size()
 	label.position = -label.size * 0.5
 
-	tag_label.visible = style == HitStyle.RESISTED
+	tag_label.visible = is_overkill or style == HitStyle.RESISTED
 	if tag_label.visible:
-		_tag_settings.font_color = COLOR_RESISTED
+		tag_label.text = OVERKILL_TAG if is_overkill else RESISTED_TAG
+		_tag_settings.font_color = COLOR_WEAKPOINT if is_overkill else COLOR_RESISTED
 		_tag_settings.outline_color = COLOR_INK
 		_tag_settings.font_size = maxi(8, roundi(16.0 * combined_scale))
 		_tag_settings.outline_size = maxi(2, roundi(6.0 * combined_scale))

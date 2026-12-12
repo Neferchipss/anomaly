@@ -13,6 +13,8 @@ func _initialize() -> void:
 		&"weakpoint_hit": Synth.build_weakpoint_hit(false),
 		&"rage_weakpoint_hit": Synth.build_weakpoint_hit(true),
 		&"body_hit": Synth.build_body_hit(),
+		&"kill_sting": Synth.build_kill_sting(false),
+		&"kill_sting_weakpoint": Synth.build_kill_sting(true),
 	}
 	for cue: StringName in cues:
 		var path: String = "%s/%s.res" % [DIR, cue]
