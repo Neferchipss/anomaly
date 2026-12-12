@@ -30,6 +30,9 @@ const STRIP: Dictionary = {
 	],
 }
 
+## Baked CSG meshes with a bounding box diagonal under this (metres) do not cast shadows.
+const SHADOW_MIN_SIZE_M: float = 8.0
+
 ## Level id sent to `Events.level_completed`.
 @export var level_id: StringName = &"level_5"
 
@@ -49,6 +52,12 @@ func _enter_tree() -> void:
 				victim.get_parent().remove_child(victim)
 				victim.free()
 	_open_boss_tunnel()
+
+
+func _ready() -> void:
+	# The CSG nodes compute their meshes in a deferred call queued when they entered the tree; this call is queued
+	# after those, so the meshes exist when it runs.
+	_bake_csg.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -82,3 +91,100 @@ func _open_boss_tunnel() -> void:
 	cut.size = Vector3(2.4, 2.8, 1.4)
 	cut.position = Vector3(0.0, 7.9, 32.7)
 	hall.add_child(cut)
+
+
+## Replaces every CSG shape of the assembled level with a static `MeshInstance3D` (same name, transform, visibility,
+## layers, groups and non-CSG children) and, where the CSG had `use_collision`, a `StaticBody3D` with simple shapes: a
+## `BoxShape3D` / `CylinderShape3D` for a plain box / cylinder, one baked trimesh only for the few combined shapes
+## (boss hall shell, slag floor, the two catwalk patch walls). The perf budget (#777) allows no CSG node at run time:
+## each one rebuilds a mesh and a physics body through the CPU. The piece scenes stay CSG, so they still open and edit
+## on their own; only this assembled level pays for the bake once, at load.
+func _bake_csg() -> void:
+	var roots: Array[CSGShape3D] = []
+	for n: Node in find_children("*", "CSGShape3D", true, false):
+		var csg := n as CSGShape3D
+		if csg.is_root_shape():
+			roots.append(csg)
+	for csg: CSGShape3D in roots:
+		_bake_one(csg)
+	_thin_out_shadow_casters()
+
+
+## The only shadow-casting light in the assembled level is the Intake's sun. Past the Intake (Foundry, Catwalk, boss
+## hall) the big shapes (roofs, walls, floors) still cast and block it; props under `SHADOW_MIN_SIZE_M` stop casting.
+func _thin_out_shadow_casters() -> void:
+	for piece_name: StringName in [&"A1Foundry", &"C5BCatwalk", &"BossHall"]:
+		var piece: Node = get_node_or_null(NodePath(String(piece_name)))
+		if piece == null:
+			continue
+		for n: Node in piece.find_children("*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			if mi.mesh != null and mi.mesh.get_aabb().size.length() < SHADOW_MIN_SIZE_M:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _bake_one(csg: CSGShape3D) -> void:
+	var parent: Node = csg.get_parent()
+	if parent == null:
+		return
+	var mesh: Mesh = csg.bake_static_mesh()
+	var inst := MeshInstance3D.new()
+	inst.name = csg.name
+	inst.transform = csg.transform
+	inst.visible = csg.visible
+	inst.layers = csg.layers
+	inst.cast_shadow = csg.cast_shadow
+	inst.gi_mode = csg.gi_mode
+	inst.mesh = mesh
+	# Props under 8 m across (rail posts, cable runs, fuse banks) throw no shadow: a shadow-caster draw each is what
+	# kept the assembled level over its caster budget, and nothing at that size reads in a 60 m shadow cascade.
+	if mesh != null and mesh.get_aabb().size.length() < SHADOW_MIN_SIZE_M:
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for key: StringName in csg.get_meta_list():
+		inst.set_meta(key, csg.get_meta(key))
+	for g: StringName in csg.get_groups():
+		if not String(g).begins_with("_"):
+			inst.add_to_group(g, true)
+	var body: StaticBody3D = null
+	if csg.use_collision:
+		body = StaticBody3D.new()
+		body.name = &"Body"
+		body.collision_layer = csg.collision_layer
+		body.collision_mask = csg.collision_mask
+		var cs := CollisionShape3D.new()
+		cs.name = &"Shape"
+		cs.shape = _simple_shape(csg)
+		body.add_child(cs)
+		if cs.shape == null:
+			body.free()
+			body = null
+	var index: int = csg.get_index()
+	var kids: Array[Node] = []
+	for ch: Node in csg.get_children():
+		if not (ch is CSGShape3D):
+			kids.append(ch)
+	for ch: Node in kids:
+		csg.remove_child(ch)
+	parent.remove_child(csg)
+	csg.free()
+	parent.add_child(inst)
+	parent.move_child(inst, index)
+	if body != null:
+		inst.add_child(body)
+	for ch: Node in kids:
+		inst.add_child(ch)
+
+
+## Collision for a baked CSG root: a plain primitive keeps a primitive; a combined shape gets its baked trimesh.
+func _simple_shape(csg: CSGShape3D) -> Shape3D:
+	var combined: bool = not csg.find_children("*", "CSGShape3D", false, false).is_empty()
+	if not combined and csg is CSGBox3D:
+		var box := BoxShape3D.new()
+		box.size = (csg as CSGBox3D).size
+		return box
+	if not combined and csg is CSGCylinder3D and not (csg as CSGCylinder3D).cone:
+		var cyl := CylinderShape3D.new()
+		cyl.radius = (csg as CSGCylinder3D).radius
+		cyl.height = (csg as CSGCylinder3D).height
+		return cyl
+	return csg.bake_collision_shape()
