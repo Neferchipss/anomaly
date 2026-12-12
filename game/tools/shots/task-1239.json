@@ -1,0 +1,89 @@
+{
+ "output_dir": "res://proof_out",
+ "width": 1280,
+ "height": 720,
+ "initial_settle_frames": 15,
+ "default_settle_frames": 18,
+ "shots": [
+  {
+   "name": "task-1239-before-derrick",
+   "spawn_scene": "res://levels/level2/l2_a2_hanging_derrick.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    3.0,
+    -2.0
+   ],
+   "focus_look_at_offset": [
+    0,
+    5.0,
+    -25.0
+   ],
+   "fov": 70
+  },
+  {
+   "name": "task-1239-before-gap",
+   "spawn_scene": "res://levels/level2/l2_c2a_riggers_gap.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    1.7,
+    -1.0
+   ],
+   "focus_look_at_offset": [
+    0,
+    6.0,
+    -60.0
+   ],
+   "fov": 70
+  },
+  {
+   "name": "task-1239-after-derrick",
+   "spawn_scene": "res://levels/level2/l2_a2_hanging_derrick.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    3.0,
+    -2.0
+   ],
+   "focus_look_at_offset": [
+    0,
+    5.0,
+    -25.0
+   ],
+   "fov": 70
+  },
+  {
+   "name": "task-1239-after-gap",
+   "spawn_scene": "res://levels/level2/l2_c2a_riggers_gap.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    1.7,
+    -1.0
+   ],
+   "focus_look_at_offset": [
+    0,
+    6.0,
+    -60.0
+   ],
+   "fov": 70
+  }
+ ]
+}

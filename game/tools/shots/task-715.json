@@ -1,0 +1,7 @@
+{
+  "scene": "res://tools/proof/parry_satchel_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600, "height": 900,
+  "initial_settle_frames": 200,
+  "shots": [ { "name": "task-715-parry-kill-satchel", "position": [2.5, 1.8, 1.0], "look_at": [0, 0.3, -2.4], "settle_frames": 10 } ]
+}
