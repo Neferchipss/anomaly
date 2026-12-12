@@ -2,8 +2,8 @@ extends RefCounted
 
 const C1A_SCENE_PATH := "res://levels/level1/l1_c1a_sunlit_ridge.tscn"
 const C1B_SCENE_PATH := "res://levels/level1/l1_c1b_siphon_culvert.tscn"
-const MAX_WALK_SECONDS := 30.0
-const MIN_PATH_METERS := 50.0
+const MAX_WALK_SECONDS := 25.0
+const MIN_PATH_METERS := 210.0
 const GRAPPLE_GROUP := &"grapple_point"
 
 # Reserved gameplay colours (kb/art-bible.md): never used on connector wayfinding or lights.

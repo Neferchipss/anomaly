@@ -24,6 +24,7 @@ Order: C5A Breach Intake (origin) -> A1 Furnace Foundry at `(0, -22, -258.4)` (i
 - No `LevelExit`: the level ends when the boss dies. **`Level5.complete_level()`** emits `Events.level_completed(&"level_5", time_sec)` once and ignores later calls (returns true only on the call that emitted). The boss task (#565) connects the boss's death to it.
 - Spawn at the Intake's yard. Death inside the Foundry restarts that arena (its own checkpoint). No ambience yet (the Level 4/5 ambience task adds it); `CombatMusic` uses the default track set.
 - Test `game/tests/test_level_5.gd`; proof driver `level_5_proof.tscn` (`task-603.json`: roofs hidden, route dotted).
+- `l5_catwalk_dressing.tscn`: set dressing for the Spine Catwalk landing (generator, car battery, cable spool, pump props); no script.
 - Gotcha: the Catwalk's art dressing (`art/env/level5/l5_dress_catwalk.gd`) looks up `Geometry/Floors/TopDeck` and friends, so never strip those nodes; patch around them instead.
 
 ## Boss stage: the Heart of the Wreck (`l5_boss_heart.tscn`, task #448)
@@ -66,7 +67,7 @@ No boss ships here. The stage exposes:
 - **Slag (Phase 2 only):** `SlagFloor` glows over `r 6.6..22`; `is_slag_at(p)` is true for feet below `slag_height_m` (0.4) on the floor ring, except ramp strips. Fin tops, gallery, plinth, ramps and the air (hooks) are safe. `slag_dps` 14, in 0.25 s bites. 8 `SlagGeyser`s (`l5_slag_geyser.gd`) cycle rest, **1.5 s orange crack glow**, 1.2 s column (45 dps), staggered so about two are up at once. Phases 1, 3, `end_fight()` and `reset_fight()` drain it (`slag_changed(active)`).
 - **Refills:** on `Events.boss_window` the stage restores full health, full ammo reserves and `satchel_max` satchels (`drop_refill()`, `refill_dropped(player)`). `GalleryStation_3` is a satchel-only rim station (`always_on`, 6 s respawn): `get_satchel_station()`.
 - **Adds as `ArenaWave` `.tres`** (`phase_waves[phase]`, one enemy per chute, 4 max): P1 `l5_boss_wave_p1` 2 Claws + 2 Pouncers; P2 `l5_boss_wave_p2` 1 Brute + 3 Kites (they clamp under the 22 m ceiling themselves); P3 `l5_boss_wave_p3` 2 Pouncers + 2 Claws, then `late_wave_phase3` (`l5_boss_wave_p3_late`, 1 Brute) after `late_wave_delay_s` (35 s). `step(delta)` runs the slag, geysers and that timer (`_process` calls it).
-- Test `test_l5_boss_phases.gd`; proof driver `l5_phase_proof.tscn` (`task-563.json`).
+- Test `test_l5_boss_phases.gd`; proof driver `proof/l5_phase_proof.tscn` (`task-563.json`).
 
 ### Levels lane standard
 - **Teaches / tests:** everything at once: orbit the hall by grapple while the boss works, drop to the floor lanes for cover-as-movement behind fins, blast-jump to the gallery for height.

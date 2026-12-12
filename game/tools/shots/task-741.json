@@ -1,0 +1,37 @@
+{
+  "scene": "res://ui/hud/proof/hud_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 15,
+  "default_settle_frames": 15,
+  "shots": [
+    {
+      "name": "task-741-rage-start",
+      "spawn_scene": "res://ui/hud/proof/state_rage_countdown_start.tscn",
+      "spawn_position": [0, 0, 10],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 2.0, -20],
+      "fov": 68,
+      "settle_frames": 15
+    },
+    {
+      "name": "task-741-rage-4s-shot-spent",
+      "spawn_scene": "res://ui/hud/proof/state_rage_countdown_mid.tscn",
+      "spawn_position": [0, 0, 10],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 2.0, -20],
+      "fov": 68,
+      "settle_frames": 15
+    },
+    {
+      "name": "task-741-rage-last-2s-both-spent",
+      "spawn_scene": "res://ui/hud/proof/state_rage_countdown_end.tscn",
+      "spawn_position": [0, 0, 10],
+      "focus_offset": [0, 1.7, 0],
+      "focus_look_at_offset": [0, 2.0, -20],
+      "fov": 68,
+      "settle_frames": 15
+    }
+  ]
+}

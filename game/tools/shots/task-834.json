@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level1/level_1.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-834-remnant-l1", "spawn_scene": "res://ui/hud/proof/state_ledger_toast_remnant.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 10 },
+    { "name": "task-834-mark-l1", "spawn_scene": "res://ui/hud/proof/state_ledger_toast_mark.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 10 }
+  ]
+}

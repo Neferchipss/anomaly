@@ -362,6 +362,7 @@ try:
         obj.name = name
         obj.data.name = name
         obj.data.calc_loop_triangles()
+        assign_metric_uv(obj)  # #1029: after the triangle count, UVs only; the count does not change
         print("TRIS %s %d" % (name, len(obj.data.loop_triangles)))
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB",
                                   use_selection=True, export_apply=True, export_yup=True)

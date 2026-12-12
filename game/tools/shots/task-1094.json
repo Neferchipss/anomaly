@@ -1,0 +1,12 @@
+{
+  "scene": "res://ui/hud/proof/hud_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 2560,
+  "height": 1440,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-1094-pistol-1440", "spawn_scene": "res://ui/hud/proof/state_ammo_pistol.tscn", "position": [0, 2.5, 9], "look_at": [0, 2, 0], "fov": 60, "settle_frames": 10 },
+    { "name": "task-1094-rifle-1440", "spawn_scene": "res://ui/hud/proof/state_full.tscn", "position": [0, 2.5, 9], "look_at": [0, 2, 0], "fov": 60, "settle_frames": 10 }
+  ]
+}

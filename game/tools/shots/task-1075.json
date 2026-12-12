@@ -1,0 +1,14 @@
+{
+  "scene": "res://ui/ledger/proof/remnant_wall_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 40,
+  "shots": [
+    { "name": "task-1075-l1-2of5-1280", "settle_frames": 40 },
+    { "name": "task-1075-l1-2of5-2560", "settle_frames": 50 },
+    { "name": "task-1075-l2-5of5-1280", "settle_frames": 50 },
+    { "name": "task-1075-l2-5of5-2560", "settle_frames": 50 }
+  ]
+}

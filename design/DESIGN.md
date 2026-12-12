@@ -43,9 +43,9 @@ Density rules:
 - Arenas last 1.5–3 min (the big one up to 4); traversal between arenas 20–30 s at most, and it always has a job (a view of the wreck, a secret, a grapple route); no backtracking on the main path.
 - Something new every ~2 minutes: a tool, an enemy, an arena gimmick or a combination the player hasn't faced.
 - Story never stops play for more than 30 s, and it can be skipped.
-- Secrets, modifiers and a harder difficulty are the reasons to play again; they add time without padding the first run.
+- Secrets and modifiers are the reasons to play again; they add time without padding the first run.
 
-## Signature mechanic: Rage _(decided by council D-002, `design/decisions/D-002-combat-rules/result.md`, pending NEFER ok)_
+## Signature mechanic: Rage _(decided by council D-002, `design/decisions/D-002-combat-rules/result.md`, approved by NEFER)_
 | Rule | Value |
 |---|---|
 | Fill | **+0.1 per point of weakpoint damage actually dealt** (about 1000 damage per bar; overkill doesn't count), **+8 per parry**. Body, blast and reflected damage give nothing |
@@ -55,12 +55,12 @@ Density rules:
 | Duration | 8 s. No gain and no extension while active, so it can't chain |
 
 The four effects:
-1. **Rage shot.** The next trigger pull deals a fixed **200 damage** (500 on a weakpoint) and staggers. It costs no ammo, ignores range falloff and waits until fired or Rage ends. The mode sets its shape: **pistol** = one line that pierces 3 enemies; **assault rifle** = 10 tracking-friendly rounds of 20 in 0.3 s; **volley** = 16 pellets of 12.5 in a wide cone.
+1. **Rage shot.** The next trigger pull deals a fixed **200 damage** (500 on a weakpoint) and staggers. It costs no ammo, ignores range falloff and stays loaded until fired or Rage ends; switching gun mode mid-burst cancels an assault rifle burst's remaining rounds. The mode sets its shape: **pistol** = one line that pierces 3 enemies; **assault rifle** = 10 tracking-friendly rounds of 20 in 0.3 s; **volley** = 16 pellets of 12.5 in a wide cone.
 2. **Dash** (`dash`): 7 m in 0.15 s, 0.5 s cooldown, ground or air. No invulnerability.
 3. **Parry:** window 0.15 → **0.30 s** and a miss has no lockout.
 4. **Special, Rage Burst** (`rage` again, once per activation): 8 m shockwave, 40 damage, 1.5 s stagger, destroys enemy projectiles, snaps Herald cables for 4 s. It deliberately leaves a 60 HP Claw alive: it sets up a harvest instead of doing it for you. Weakpoint kills on Burst-staggered enemies always drop small health.
 
-**Feedback:** the HUD bar flashes and a riff stinger plays when full; during Rage, ink at the screen edges, colour shift, heartbeat, top music layer; a distinct icon while the shot and the Burst are unused; an audio warning 2 s before the end.
+**Feedback:** the HUD bar flashes when full; during Rage, ink at the screen edges, colour shift, top music layer; a distinct icon while the shot and the Burst are unused; an audio warning 2 s before the end (the Rage-start cue replayed pitched down).
 
 ## Controls
 **Keyboard and mouse first**; controller supported from milestone 3 with controller-friendly features (NEFER). Every action is rebindable on both.
@@ -89,14 +89,14 @@ The four effects:
 | Difficulty | **Default tuned to a sweet spot between medium and hard** (NEFER): every hit avoidable with a readable tell, arenas cleared on the first or second try by a competent FPS player. Playtests tune toward it. | all |
 | Gore | **Yes** (NEFER): comic-book gore drawn in the art style: ink-splat blood decals, gibs on big kills (Rage shot, close volley, satchel), enemies break apart at destroyed weakpoints. A gore toggle in options. | 3 |
 | Arenas | Doors lock on entry; 2–4 waves, 1.5–3 min per arena (see Length and pacing); next wave spawns when ~20% of the current one is left. Ammo/health/satchel pickups placed at the arena edges, plus drops. | all |
-| Death | Restart at the start of the current arena, with the ammo/health you had when you entered it. | — |
+| Death | Restart at the start of the current arena, with the ammo/health you had when you entered it, and at least 50% health. | — |
 | Damage numbers | **Like Fortnite** (NEFER): every hit shows the damage dealt as a number popping from the hit point. Weakpoint hits are bigger, amber (the weakpoint colour) and punchier; Rage-shot hits are huge. Rapid hits on one enemy (assault rifle, volley pellets) merge into one rising number instead of a cloud. Comic-lettering style. Toggle and size in options. | 1 |
 | Balance | **Agents test and balance continuously** (NEFER): measurable targets, telemetry, bot runs and balance passes in `design/BALANCE.md`. Numbers change freely toward the targets; rules change only by council or NEFER. | all |
 
 ### Parry / melee (D-002)
 - **The swing starts on the press.** The parry window is its first 0.15 s; the melee hit connects at 0.12 s, so melee never waits to find out whether you parried. A hit that reaches you up to 0.05 s before the press can still be parried (it is held that long).
 - **Parryable:** only attacks with the **cyan flash plus a chime** on the limb or projectile, arriving within the front 150°. No cyan means move.
-- **Success:** no damage, no recovery (press again at once, so the Claw's 2-swipe is two parries; swipes must be ≥ 0.2 s apart), 0.08 s hit-stop, clang, +8 Rage, and **the current mode's magazine refills from reserve**.
+- **Success:** no damage, no recovery (press again at once, the first parry of a Claw's 2-swipe staggers it and ends the combo), 0.15 s hit-stop, clang, +8 Rage, and **the current mode's magazine refills from reserve**.
   - Melee or leap: attacker staggers 1.5 s (Brute 1.0 s) and its weakpoints take a further ×1.5.
   - Projectile: reflected into the shooter's weakpoint (a harpoon kills a Kite).
 - **Parry kill** (an enemy dies while parry-staggered or to its own reflected shot): **drops a satchel**, at most once every 15 s.
@@ -120,7 +120,7 @@ The four effects:
 | Push | Fodder is thrown about 6 m and downed 1 s; Pouncers drop out of leaps; the Brute doesn't move |
 | Blast jump | No self-damage. About 8 m up at your feet, 3 m at the edge of the blast; adds to horizontal speed and cancels falling speed, so a second charge works mid-air |
 
-## Enemies _(decided by council D-001, `design/decisions/D-001-enemy-roster/result.md`, pending NEFER ok)_
+## Enemies _(decided by council D-001, `design/decisions/D-001-enemy-roster/result.md`, approved by NEFER)_
 Proposal A won (77.3 / 100) with passed amendment `A-1` (Scrap Kite debuts in Level 2 Arena 2, Herald debuts in Level 4 Arena 1).
 
 **Shared combat rules:** Amber `#ffb21f` = weakpoint; Cyan `#36f0ff` flash on attacking limb or projectile = parryable (no cyan = move). Attack tokens: max 2 melee and 1 ranged attack active at once; nothing starts an attack from off-screen. Every enemy type has a distinct looping audio cue.
@@ -145,7 +145,7 @@ Proposal A won (77.3 / 100) with passed amendment `A-1` (Scrap Kite debuts in Le
 - **Stowed reload:** 2 s after being put away, a mode's magazine is full (reserve permitting). Switching mid-reload loses nothing in the long run, and rotating beats standing in a reload.
 - Unchanged from before D-002: pistol reload 1.0 s, assault rifle reload 1.6 s with slight spread.
 
-## Levels _(decided by council D-003, `design/decisions/D-003-level-structure/result.md`, pending NEFER ok)_
+## Levels _(decided by council D-003, `design/decisions/D-003-level-structure/result.md`, approved by NEFER)_
 Proposal C won (90.2 / 100): **Asymmetric Escalation**, 9 distinct arenas + 1 boss stage joined by 10 purposeful 20-25 s connectors (~81% combat), first run about **20:20**. Full detail (minute-by-minute per level, secrets, story beats): `design/decisions/D-003-level-structure/proposals/C.md`; it is the reference for every level task.
 
 **Meaningful level design** (NEFER): every space has a job, every level tells the world's story through its spaces, the journey leads toward the wreck, every arena has its own identity, layouts serve the mechanics, navigation reads without UI, secrets mean something. Mood and landmark reference (not a layout): `design/refs/env-concept-3d/`.
@@ -160,7 +160,7 @@ Proposal C won (90.2 / 100): **Asymmetric Escalation**, 9 distinct arenas + 1 bo
 
 **Arena rules (every level task follows them):** figure-8 / dual-ring loops, 2 exits from every pocket, no dead ends; cover only 1.1 m or 2.2 m, open-backed; lockdown `Area3D` inside the drop-in zone fires `Events.arena_started`; outdoor walls at least 10 m above the highest walkable tier (inward lips from L3); exits sealed by a 2.4 m `BlastShutter` and `GrapplePoint.enabled = false` until `Events.arena_cleared`; 2-4 waves, next wave when 20% or fewer of the current one remain; spawns only from `SpawnChute`s out of view with a 0.7 s clang + dust tell; max 1 Herald alive, max 1 Brute per wave (2 in L5 A1 Wave 4); 3-4 grapple hooks per compact arena, 5-6 per wide one, 18-24 m apart, at least one visible from the entry; from L3 A2 each arena has two 5.5-7 m ledges with a satchel shortcut; health/ammo on outer rims and high ledges; every arena ends with a 20-25 s connector with a job. No amber, cyan, red or acid green for wayfinding; exits are lit warm-white, locked exits wear black-and-bone chevrons; the wreck is a fog-exempt backdrop that grows from ~20% of the sky (L1) to ~75% (L4). Greybox first (`game/levels/level_<n>_greybox.tscn`, passes containment and runtime checks), art dressing after.
 
-## Final boss: the Heart of the Wreck _(decided by council D-004, proposal A, [result](decisions/D-004-final-boss/result.md), [proposal A](decisions/D-004-final-boss/proposals/A.md) for full rationale; quorum degraded, pending NEFER ok)_
+## Final boss: the Heart of the Wreck _(decided by council D-004, proposal A, [result](decisions/D-004-final-boss/result.md), [proposal A](decisions/D-004-final-boss/proposals/A.md) for full rationale; quorum degraded, approved by NEFER)_
 The 130 m wreck is never fought as one body. The player is **inside its heart**; the boss is the heart's machinery, separate fightable parts hung off the boss stage's `BossAnchor`: **4 Piston Arms** punching in through the hall walls, a **Core** on the plinth wrapped in **4 Armour Petals**, and **4 Siphon Cables** (the black cables followed since Level 1) feeding it from the ceiling. Three phases, **each a different verb**: **Strip** (break the arm joints), **Climb** (grapple up to crack the core's valves), **Cut** (sever the cables while the core tears free). Scale comes from the hall moving, not from a giant mesh. About **4:00**.
 
 **Beats:** the Spine Catwalk ends, ribs shudder, lights go crimson, the core opens an eye-like iris; a 2 s title card, no cutscene, the player drops onto the floor ring. At the end the cables go slack, the crimson dies, silence: the wreck is scrap. Story text around it: _(NEFER)_.
@@ -181,7 +181,6 @@ The 130 m wreck is never fought as one body. The player is **inside its heart**;
 | 1 | **Knuckle jab**: fast punch at the player | knuckle flashes **cyan** + chime, 0.6 s | **yes**: arm recoils, joint exposed 3 s at ×1.5 | parry, then pistol the joint |
 | 2 | **Slag geyser**: columns burst from the floor ring | 1.5 s orange glow in floor cracks | no | stay on hooks and catwalk |
 | 2 | **Plasma bolt**: slow large orb from the core | **cyan** core flash, rising chime, 0.9 s | **yes**: reflects into a valve for a free hit | parry it on purpose |
-| 2 | **Petal saws**: the 4 fallen petals spin along the floor ring | grinding, sparks | no | avoid, or satchel them |
 | 3 | **Pendulum swing**: the core swings across the hall at head height | that side's cable anchors go taut and groan 1.5 s | no | grapple over, or go to the far side |
 | 3 | **Cable lash**: a cable whips across the floor | **cyan** flash on the cable tip, 0.5 s | **yes**: severs that cable's last segment for bonus damage | parry it |
 | 3 | **Furnace breath**: flame cone from the core | iris snaps wide, 1 s roar + white glow | no | behind a pillar, or blast-jump out |
@@ -196,7 +195,7 @@ One arm attacks at a time in Phase 1 (a second joins late). **Adds** from the 4 
 | **Cable Anchor** | 4 | where each cable meets the ring girder (A: 18–20 m) | **grapple to a hook, then satchel blast-jump**, shoot the anchor | the cable drops; the core hangs lower and swings shorter; 1.5 s stagger |
 | **Core Iris** | 1 | centre of the core, open only at the end | after the 4th cut the core crashes onto the plinth, iris open 6 s | **Rage shot** (500 on a weakpoint) or pistol: the finish |
 
-Every tool is demanded: pistol (joints, valves, anchors), assault rifle (fodder, petal saws), volley (Brute rear tank, iris up close), parry (jab, bolt, lash), grapple (everything), satchel (anchors, the valve jump), Rage (the finish; Rage Burst clears saws and fodder).
+Every tool is demanded: pistol (joints, valves, anchors), assault rifle (fodder), volley (Brute rear tank, iris up close), parry (jab, bolt, lash), grapple (everything), satchel (anchors, the valve jump), Rage (the finish; Rage Burst clears fodder).
 
 **Arena** (the existing L5 boss stage, unchanged): 56×56 m, 22 m ceiling, 8 crane hooks at 10 m, 6.5 m catwalk, 4 chutes, `BossAnchor` at the centre. Arms come from 4 wall sockets on the diagonals between the chutes; they reach the floor ring but not the outer 2 m of the catwalk, so the catwalk is the refuge and the route to the hooks. Hooks stay enabled all fight. Rim stations: ammo and health in the phase windows and from weakpoint kills; **one satchel station always on**; parry kills drop satchels (D-002). Slag floor only in Phase 2.
 
@@ -204,9 +203,9 @@ Every tool is demanded: pistol (joints, valves, anchors), assault rifle (fodder,
 
 **Build:** separate parts, no giant skinned mesh. Piston Arm: 1 rig (~5 bones, 6 animations: idle, slam, sweep, jab, retract, die), 4 mirrored instances, joint collider is the weakpoint. Core: static mesh + 4 petals + 3 valves + iris, AnimationPlayer/tweens. Cables: 4 segmented rigid chains (rigid-segment rule, like Kite and Herald), anchors are weakpoint colliders. Hall dressing reuses the L5 boss stage and the base08 kit. Everything except the `BossController` can be built and tested alone as a greybox.
 
-**Checkpoints:** at the start of Phase 2 and Phase 3, restoring the health, ammo and satchels held at that moment; Phase 1 uses the normal arena restart. D-005: the boss pays no skill points.
+**Checkpoints:** at the start of Phase 2 and Phase 3, restoring the health, ammo and satchels held at that moment; Phase 1 uses the normal arena restart. The boss pays its 4 points once, on the first clear.
 
-**Cut order (proposal A):** Phase 3 pendulum swing first (keep the cuts with a static hanging core), then the Phase 2 petal saws, then the Phase 2 Kites; if too long, 3 arm joints instead of 4; if too hard, longer stun windows and no Phase 2 Brute.
+**Cut order (proposal A):** Phase 3 pendulum swing first (keep the cuts with a static hanging core), then the Phase 2 Kites; if too long, 3 arm joints instead of 4; if too hard, longer stun windows and no Phase 2 Brute.
 
 **Build notes (orchestrator, technical, from the ballots; NEFER may overrule):**
 - **Static hanging core first.** Phase 3 is built with a static core that hangs lower with each cut; the pendulum swing is a later task (A's own first cut; 3 of 6 voters asked for it).
@@ -218,7 +217,7 @@ Every tool is demanded: pistol (joints, valves, anchors), assault rifle (fodder,
 Two layers:
 1. **Tools unlock with the story** (proposed): pistol + assault rifle from the start, grapple in level 2, volley gun + satchel in level 3, Rage from level 1, arena 2.
 2. **A skill tree** (NEFER, 2026-12-07; **decided by council D-005**, proposal A, [result](decisions/D-005-skill-tree/result.md), [proposal A](decisions/D-005-skill-tree/proposals/A.md) for full rationale): points earned in play, spent between arenas on upgrades to the tools the player has. Nodes fire on what the player *does*; none adds damage per hit or health.
-   - **Points:** one currency, whole skill points; every source pays once per save (no farming). Arena cleared: 2 each in L1–L4, 1 in L5 (boss pays nothing) = 9. Level finished (L1–L4): 1 each = 4. One **feat** per level, shown on the pause screen = 5 (L1 at least half your kills by weakpoint; L2 parry 3 attacks; L3 break both Brute weakpoints; L4 kill a Herald by weakpoint damage only; L5 clear it without dying). Fun layer (D-006 decides how): 1 per level = 5. First clear of L2–L5 on a harder difficulty: 1 each = 4 (if no harder difficulty ships, a second feat in L2–L5 instead). **Total 27.** Guaranteed (what arenas are tuned for): entering L2 3, L3 6, L4 9, L5 12, boss 13; a typical first run ends near 16.
+   - **Points:** one currency, whole skill points; every source pays once per save (no farming). Arena cleared: 2 each in L1–L4, 1 in L5 = 9 (the boss pays its 4 points once, on the first clear: the 4 counted below). Level finished (L1–L4): 1 each = 4. One **feat** per level, shown on the pause screen = 5 (L1 at least half your kills by weakpoint; L2 parry 3 attacks; L3 break both Brute weakpoints; L4 kill a Herald by weakpoint damage only; L5 clear it without dying). Fun layer (D-006 decides how): 1 per level = 5. No harder difficulty. The 4 points are paid on the first clear of the final boss (total stays 27). **Total 27.** Guaranteed (what arenas are tuned for): entering L2 3, L3 6, L4 9, L5 12, boss 13; a typical first run ends near 16.
    - **When and where:** pause menu → Upgrades, open from `arena_cleared` until the next `arena_started`, greyed out in a fight; a short "point earned" prompt on the clear, nothing opens by itself. The end-of-level screen and D-003's three terminals open the same tree. **Respec is free and full whenever the tree is open**; a death restores the picks held at arena entry; level select uses the current tree. A node whose tool the story hasn't given yet shows locked with that tool's name. Controller: three columns, d-pad/stick snaps between cards, fork pairs side by side, no cursor.
    - **Costs:** row 1 = 1, row 2 = 2, fork = 3. Row 2 needs one row-1 node in its column; a fork needs three nodes in its column and opens from the start of L3; taking one side of a fork locks the other.
 
@@ -230,9 +229,9 @@ Two layers:
 
    - L1 never shows an empty menu: four nodes need no tool, and the Rage nodes open in Arena 2. All 27 points buy 15 of 18 nodes.
    - **Balance guard:** no node raises damage per hit; no node may change a kill time by more than `BALANCE.md`'s 25% (largest: Hawk ~+19%, Second Round 250 ≈ 21% of a Brute); D-002's "no Rage gain or extension while active" is untouched; Domino and Comet are fodder-only, under 1 s; run speed, air control, parry window and health are never in the tree. If one fork side is picked in over 75% of runs, tune its numbers.
-   - **Cut order if needed:** Hawk and Domino (their forks become single capstones), then the feats (their points move to D-006), then the harder-difficulty points. If playtests show swapping every arena, limit respec to the end-of-level screen.
+   - **Cut order if needed:** Hawk and Domino (their forks become single capstones), then the feats (their points move to D-006). If playtests show swapping every arena, limit respec to the end-of-level screen.
 
-3. **A fun layer** (NEFER: like the LEGO Batman games but grim, not goofy; **decided by council D-006**, proposal C "the Ledger", [result](decisions/D-006-fun-layer/result.md), [proposal C](decisions/D-006-fun-layer/proposals/C.md) for full rationale; quorum degraded (Claude voters only), pending NEFER ok). It lives mostly between arenas so fights keep their pace.
+3. **A fun layer** (NEFER: like the LEGO Batman games but grim, not goofy; **decided by council D-006**, proposal C "the Ledger", [result](decisions/D-006-fun-layer/result.md), [proposal C](decisions/D-006-fun-layer/proposals/C.md) for full rationale; quorum degraded (Claude voters only), approved by NEFER 2026-12-11; the Remnant object list itself still awaits his OK). It lives mostly between arenas so fights keep their pace.
    - **The Ledger, per level:** **Salvage** (12 marked props that break, wearing a bone-white ink rivet decal; a tally, never a currency), **Remnants** (5 belongings of the dead, 25 in all, one-line captions by NEFER), **Secrets** (2: one open on the first run, often behind an amber-weakpoint padlock; one gated by a later tool, seen shut on the first run).
    - **Points:** finishing any **one** Mark (Salvage 10/12, Remnants 3/5, or the open Secret) pays that level's **1 skill point** (D-005's fun-layer point; 5 in all). Only the first Mark pays.
    - **Smashing:** only marked props and arena cover crates break (crates after 2 hits or a blast; ammo drop, max 2 per arena). Drops auto-collect within 3 m. Debris is planks, bone chips, ink flecks; a comic word flashes 0.3 s.
@@ -254,7 +253,7 @@ See `kb/art-bible.md` for visuals: FMF2-like comic-book rendering, desktop rende
 ## Scope
 | Must have | Should have | Could have | Won't have |
 |---|---|---|---|
-| 5 levels, all mechanics above, 5 enemy types, **final boss (the wreck waking up)**, HUD, menus, save progress per level, **skill tree**, **fun layer (D-006)**, comic rendering, gore (with toggle), metal soundtrack, **controller support with aim assist** | Extra difficulty settings around the default | Speedrun timer | Multiplayer, web build as a target |
+| 5 levels, all mechanics above, 5 enemy types, **final boss (the wreck waking up)**, HUD, menus, save progress per level, **skill tree**, **fun layer (D-006)**, comic rendering, gore (with toggle), metal soundtrack, **controller support with aim assist** | — | Speedrun timer | Multiplayer, web build as a target |
 
 ## Milestones
 Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
@@ -270,7 +269,7 @@ Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
 ## Open questions
 - Story, pitch, the player (NEFER, coming).
 - Enemy roster incl. the 2 AI-made enemies: council D-001. Still open for NEFER: which AI tool the team uses to make them.
-- Final boss: **the wreck waking up** (NEFER): decided by council D-004 (see **Final boss**), pending NEFER ok.
+- Final boss: **the wreck waking up** (NEFER): decided by council D-004 (see **Final boss**), approved by NEFER 2026-12-11.
 - Not answered yet (defaults in use): camera feel, death/restart rule, between-arena exploration, tone, how the story is told, accessibility.
 
 ## Decided 2026-12-11 (orchestrator; NEFER delegated these calls: "take autonomy, wrap up the project fast")

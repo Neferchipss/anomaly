@@ -71,6 +71,9 @@ signal rage_activated()
 ## Once per activation, `Tune.data.rage_end_warning_s` before Rage runs out (#1172).
 @warning_ignore("unused_signal")
 signal rage_ending()
+## Same moment as `rage_ending`, for the HUD flash and the tick cue (#741).
+@warning_ignore("unused_signal")
+signal rage_ending_soon()
 @warning_ignore("unused_signal")
 signal rage_ended()
 @warning_ignore("unused_signal")

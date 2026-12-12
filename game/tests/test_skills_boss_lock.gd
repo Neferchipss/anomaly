@@ -1,6 +1,7 @@
 extends RefCounted
 ## The final boss fight locks the skill tree like an arena (#1112, D-005): `boss_started` closes it,
-## a death restores the entry picks, `boss_defeated` opens it, and the boss pays no points.
+## a death restores the entry picks, `boss_defeated` opens it, and the boss pays no arena
+## points, only the 4 of its first clear (#1289).
 
 const SkillsScript := preload("res://autoload/skills.gd")
 const TEST_PATH := "user://skills_boss_lock_test.cfg"
@@ -70,8 +71,8 @@ func test_the_boss_fight_locks_the_tree_and_a_death_restores_the_entry_picks() -
 	Events.boss_defeated.emit()
 	if not s.call(&"is_open"):
 		fail("boss_defeated must open the tree")
-	if s.call(&"points_earned") != earned:
-		fail("the boss pays no points: %d before, %d after" % [earned, s.call(&"points_earned")])
+	if s.call(&"points_earned") != earned + SkillsScript.BOSS_CLEAR_POINTS:
+		fail("the boss pays only its first-clear 4 points: %d before, %d after" % [earned, s.call(&"points_earned")])
 	# The snapshot is gone: a later restart keeps what is bought after the fight.
 	s.call(&"buy", &"scavenger")
 	Events.restart_requested.emit()

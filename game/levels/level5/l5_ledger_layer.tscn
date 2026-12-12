@@ -140,7 +140,7 @@ level_id = &"level_5"
 remnant_id = &"l5_boot"
 
 [node name="R2_RationTag" parent="Remnants" instance=ExtResource("rem")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -10, -138)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -10, -138)
 level_id = &"level_5"
 remnant_id = &"l5_ration_tag"
 

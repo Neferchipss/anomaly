@@ -14,10 +14,6 @@ const DESIGN_AFFORDABLE := 15
 const DESIGN_TOOL_FREE_L1 := 4
 ## Guaranteed points on entering L2, L3, L4, L5 and the boss.
 const DESIGN_GUARANTEED := [3, 6, 9, 12, 13]
-## KNOWN GAP (expected-failure note): DESIGN says "first clear of L2-L5 on a harder difficulty: 1 each = 4".
-## No harder difficulty or second feat is built, so nothing pays these 4 points yet. The test adds them as a
-## named constant to reach 27; when they ship, pay them in `_pay_level` and set this to 0.
-const KNOWN_UNBUILT_HARDER_POINTS := 4
 
 var _failed: Array[String] = []
 
@@ -71,9 +67,10 @@ func test_every_source_adds_up_to_27_points() -> void:
 	var s: Node = _spawn()
 	for level: int in range(1, 6):
 		_pay_level(s, level)
+	s.call(&"_on_boss_defeated")
 	var built: int = int(s.call(&"points_earned"))
-	if built + KNOWN_UNBUILT_HARDER_POINTS != DESIGN_TOTAL:
-		fail("built sources pay %d (+%d unbuilt harder-difficulty), design says %d in all" % [built, KNOWN_UNBUILT_HARDER_POINTS, DESIGN_TOTAL])
+	if built != DESIGN_TOTAL:
+		fail("all sources pay %d, design says %d in all" % [built, DESIGN_TOTAL])
 	_drop(s)
 
 

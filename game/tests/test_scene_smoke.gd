@@ -7,15 +7,9 @@ const ROOTS: Array[String] = [
 ]
 const SKIP_DIRS: Array[String] = ["proof", "dev"]
 ## Scenes that cannot be instantiated alone: path -> one-line reason.
-const SKIP: Dictionary = {
-	"res://levels/level5/l5_phase_proof.tscn":
-		"screenshot driver, not shipped; run alone it segfaults Godot at exit (#807)",
-}
+const SKIP: Dictionary = {}
 ## Engine messages caused by running headless, not by the scene.
-const IGNORED_ERRORS: Array[String] = [
-	# HUD key prompts ask the display server for the keyboard layout.
-	"keyboard_get_keycode_from_physical",
-]
+const IGNORED_ERRORS: Array[String] = []
 
 var _failed: Array[String] = []
 ## Holding every loaded scene keeps shared models and textures cached.

@@ -72,6 +72,7 @@ func test_scene_loads_layout_turbine_rotation_and_rim_pickups() -> void:
 				if maxf(absf(p.x), absf(p.z)) < 9.5:
 					fail("pickup %s at %s is not placed on the outer rim" % [child.name, str(p)])
 
+	await _check_cover_and_hooks(tree, scene)
 	_cleanup_node(tree, scene)
 
 
@@ -95,12 +96,13 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 	if int(arena.call("get_wave_count")) != 3:
 		fail("expected exactly 3 waves, got %d" % int(arena.call("get_wave_count")))
 
-	# Check Wave 3 resource explicitly defines 7 Claws.
+	# Check each wave resource explicitly defines 7 Claws.
 	var waves: Array = arena.get("waves") as Array
 	if waves.size() == 3:
-		var w3_total: int = int(waves[2].call("total_count"))
-		if w3_total != 7:
-			fail("Wave 3 resource expected 7 Claws, got %d" % w3_total)
+		for w: int in range(3):
+			var total: int = int(waves[w].call("total_count"))
+			if total != 7:
+				fail("Wave %d resource expected 7 Claws, got %d" % [w + 1, total])
 
 	# Initial door states before drop-in.
 	if entrance.call("is_locked"):
@@ -126,8 +128,8 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 
 	# Wave 1 spawns real JackalClaws; kill all but 1 via weakpoints -> Wave 2 starts, Rage < 100.
 	var w1: Array[Node] = _living_children(enemies_container)
-	if w1.size() < 6:
-		fail("Wave 1 expected >= 6 JackalClaws, got %d" % w1.size())
+	if w1.size() != 7:
+		fail("Wave 1 expected exactly 7 JackalClaws, got %d" % w1.size())
 		_cleanup_node(tree, scene)
 		_disconnect_events()
 		return
@@ -159,10 +161,12 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 	for straggler: Node in w1_stragglers:
 		_kill_claw_via_weakpoint(straggler, player)
 	await _ticks(tree, 2)
-	if float(rage.get("meter")) < Tune.data.rage_drain_floor:
-		fail("Wave 1 weakpoint kills should cross rage_drain_floor (%.1f), got %.1f" % [Tune.data.rage_drain_floor, float(rage.get("meter"))])
+	var rage_per_kill: float = Tune.data.jackal_claw_max_health * Tune.data.rage_gain_per_weakpoint_damage
+	var w1_rage: float = minf(rage_per_kill * w1.size(), Tune.data.rage_max)
+	if absf(float(rage.get("meter")) - w1_rage) > 0.01:
+		fail("Wave 1 weakpoint kills expected %.1f Rage, got %.1f" % [w1_rage, float(rage.get("meter"))])
 
-	# Push Wave 2 to its 20% threshold via weakpoint kills -> Rage hits 100 AND Wave 3 breaches north shutter with 7 Claws.
+	# Push Wave 2 to its 20% threshold via weakpoint kills -> Wave 3 breaches north shutter with 7 Claws.
 	var w2_advance_kills: int = w2.size() - floori(float(w2.size()) * Tune.data.arena_wave_advance_ratio)
 	for i: int in range(w2_advance_kills):
 		_kill_claw_via_weakpoint(w2[i], player)
@@ -170,8 +174,10 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 
 	if int(arena.call("get_current_wave")) != 3:
 		fail("Wave 3 did not start at 20%% threshold; wave=%d" % int(arena.call("get_current_wave")))
-	if float(rage.get("meter")) < Tune.data.rage_max - 0.01:
-		fail("Weakpoint kills across Waves 1-2 did not fill Rage to 100 by Wave 3 (got %.1f)" % float(rage.get("meter")))
+	var kills: int = w1.size() + w2_advance_kills
+	var breach_rage: float = minf(rage_per_kill * kills, Tune.data.rage_max)
+	if absf(float(rage.get("meter")) - breach_rage) > 0.01:
+		fail("expected %.1f Rage at the Wave 3 breach, got %.1f" % [breach_rage, float(rage.get("meter"))])
 	if breach_shutter.call("is_locked"):
 		fail("NorthBreachShutter did not unlock when Wave 3 started")
 
@@ -190,6 +196,18 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 				fail("Wave 3 spawned non-JackalClaw node: %s" % claw.name)
 			if claw is Node3D and (claw as Node3D).global_position.z >= -14.0:
 				fail("Wave 3 Claw %s did not spawn behind NorthBreachShutter (z=%.2f)" % [claw.name, (claw as Node3D).global_position.z])
+
+	# Rage fills in the first Wave 3 kills, with no carryover and no parries.
+	for claw: Node in w2_stragglers + w3:
+		if float(rage.get("meter")) >= Tune.data.rage_max - 0.01:
+			break
+		_kill_claw_via_weakpoint(claw, player)
+		kills += 1
+	await _ticks(tree, 2)
+	var kills_to_full: int = ceili(Tune.data.rage_max / rage_per_kill - 0.001)
+	if float(rage.get("meter")) < Tune.data.rage_max - 0.01 or kills != kills_to_full:
+		fail("Rage should be full on kill %d, got %.1f after %d kills" % [kills_to_full, float(rage.get("meter")), kills])
+	print("[%s] Rage: Wave 1 %.0f, at breach %.0f, full on kill %d" % [ARENA_ID, w1_rage, breach_rage, kills])
 
 	# Verify arena reset re-locks NorthBreachShutter cleanly, then clear all 3 waves to verify arena_cleared.
 	arena.call("reset_arena")
@@ -370,3 +388,59 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 
 func _on_wave_started(arena_id: StringName, wave: int) -> void:
 	_wave_events.append([arena_id, wave])
+
+## Task #1174: cover heights (1.1 m or 2.2 m, measured from the surface each piece stands on) and
+## the grapple-hook rules from DESIGN.md (Arena rules): 18-24 m from the nearest neighbour, one visible from the entry.
+func _check_cover_and_hooks(tree: SceneTree, scene: Node3D) -> void:
+	var heights: Array[String] = []
+	var covers: Array[Dictionary] = []
+	var cover_root: Node = scene.get_node_or_null("Geometry/Cover")
+	if cover_root != null:
+		for c: Node in cover_root.get_children():
+			var box := c as CSGBox3D
+			if box != null:
+				covers.append({"n": String(c.name), "h": box.size.y, "top": box.global_position.y + box.size.y * 0.5})
+	var crates: Node = scene.get_node_or_null("Geometry/CoverCrates")
+	if crates != null:
+		for c2: Node in crates.get_children():
+			for s: Node in c2.get_children():
+				var cs := s as CollisionShape3D
+				if cs != null and cs.shape is BoxShape3D:
+					var sz: Vector3 = (cs.shape as BoxShape3D).size
+					covers.append({"n": String(c2.name), "h": sz.y, "top": cs.global_position.y + sz.y * 0.5})
+	if covers.is_empty():
+		fail("no cover pieces found to measure")
+	for cv: Dictionary in covers:
+		var h: float = cv["h"]
+		heights.append("%s=%.2f" % [cv["n"], h])
+		if absf(h - 1.1) > 0.01 and absf(h - 2.2) > 0.01:
+			fail("cover %s is %.2f m tall, expected 1.1 or 2.2" % [cv["n"], h])
+	print("[%s] cover heights (m): %s" % [ARENA_ID, ", ".join(heights)])
+
+	var gps: Array[Node3D] = []
+	for n: Node in tree.get_nodes_in_group(&"grapple_point"):
+		if scene.is_ancestor_of(n):
+			gps.append(n as Node3D)
+	if gps.is_empty():
+		print("[%s] no grapple hooks in this arena: hook spacing and entry-visibility checks skipped" % ARENA_ID)
+		return
+	var dists: Array[String] = []
+	for gp: Node3D in gps:
+		var nearest: float = INF
+		for other: Node3D in gps:
+			if other != gp:
+				nearest = minf(nearest, gp.global_position.distance_to(other.global_position))
+		dists.append("%s=%.1f" % [gp.name, nearest])
+		if gps.size() > 1 and (nearest < 18.0 or nearest > 24.0):
+			fail("hook %s nearest neighbour %.1f m, expected 18-24" % [gp.name, nearest])
+	print("[%s] hook nearest-neighbour distances (m): %s" % [ARENA_ID, ", ".join(dists)])
+	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
+	var eye: Vector3 = scene.get_node("PlayerSpawn").global_position + Vector3(0, 1.7, 0)
+	var any_visible := false
+	for gp2: Node3D in gps:
+		var q := PhysicsRayQueryParameters3D.create(eye, gp2.global_position + Vector3.UP * 0.3)
+		if space.intersect_ray(q).is_empty():
+			any_visible = true
+	if not any_visible:
+		fail("no grapple hook visible from the entry")
+

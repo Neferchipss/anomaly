@@ -1,0 +1,7 @@
+{
+  "scene": "res://levels/level2/l2_a1_crusher_pit.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-1449-l2a1-entry-view", "position": [0, 1.6, 10.5], "look_at": [12.2, 4.0, 9.5], "settle_frames": 6 }
+  ]
+}

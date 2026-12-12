@@ -5,6 +5,8 @@ extends Resource
 
 @export_group("Player")
 @export_range(1.0, 1000.0, 1.0) var player_max_health: float = 100.0
+## Paper Skin (Bad Idea, Spite): the one health segment you get, in HP.
+@export_range(1.0, 100.0, 1.0) var bad_idea_paper_skin_hp: float = 25.0
 @export_range(0.5, 50.0, 0.1) var player_run_speed: float = 10.5
 @export_range(0.1, 20.0, 0.05) var player_jump_height_m: float = 1.6
 @export_range(0.0, 0.5, 0.01) var coyote_time_s: float = 0.10
@@ -29,6 +31,8 @@ extends Resource
 ## Falling this far below the last floor stood on counts as a death.
 @export_range(5.0, 200.0, 1.0) var player_fall_death_depth_m: float = 35.0
 @export_range(0.0, 5.0, 0.05) var player_respawn_fade_s: float = 0.4
+## After a death, the arena retry and the boss checkpoint restore at least this fraction of max health (DESIGN → Respawn health).
+@export_range(0.0, 1.0, 0.05) var respawn_health_floor_frac: float = 0.5
 
 @export_group("Controller look")
 ## Stick deflection ignored around the centre.
@@ -241,6 +245,28 @@ var aim_assist_slowdown: float:
 ## Global accessibility intensity multiplier for camera recoil, explosion shake, and hit-stop (0 = off, 1 = default).
 @export_range(0.0, 2.0, 0.05) var impact_feel_intensity: float = 1.0
 
+@export_subgroup("Viewmodel Recoil")
+## The gun in your hands kicks per shot (#742): metres back, degrees of muzzle-up pitch, seconds to settle. Scaled by `impact_feel_intensity`.
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_pistol_back_m: float = 0.035
+@export_range(0.0, 20.0, 0.1) var viewmodel_recoil_pistol_pitch_deg: float = 5.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_pistol_settle_s: float = 0.09
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_rifle_back_m: float = 0.012
+@export_range(0.0, 20.0, 0.1) var viewmodel_recoil_rifle_pitch_deg: float = 1.2
+@export_range(0.0, 5.0, 0.1) var viewmodel_recoil_rifle_yaw_deg: float = 0.6
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_rifle_settle_s: float = 0.05
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_volley_back_m: float = 0.06
+@export_range(0.0, 30.0, 0.1) var viewmodel_recoil_volley_pitch_deg: float = 9.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_volley_settle_s: float = 0.18
+## Volley pump tilt after the shot: degrees of muzzle-down tilt over this many seconds.
+@export_range(0.0, 30.0, 0.1) var viewmodel_recoil_volley_pump_deg: float = 6.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_volley_pump_s: float = 0.25
+## A Rage shot kicks this many times harder than a normal one.
+@export_range(1.0, 5.0, 0.1) var rage_shot_recoil_mult: float = 2.0
+## Reload: roll the gun down this far over the first `down_frac` of the reload, hold, return over the last `up_frac`.
+@export_range(0.0, 45.0, 0.5) var viewmodel_reload_roll_deg: float = 20.0
+@export_range(0.05, 0.5, 0.01) var viewmodel_reload_down_frac: float = 0.3
+@export_range(0.05, 0.5, 0.01) var viewmodel_reload_up_frac: float = 0.2
+
 @export_subgroup("Recoil Kick")
 @export_range(0.0, 15.0, 0.05) var recoil_pistol_pitch_deg: float = 1.6
 @export_range(0.0, 10.0, 0.05) var recoil_pistol_roll_deg: float = 0.45
@@ -345,10 +371,14 @@ var aim_assist_slowdown: float:
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
 @export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
 ## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
-@export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.6
+@export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.8
 @export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
-## A charge that hits nothing ends after this distance.
-@export_range(5.0, 40.0, 0.5) var brute_charge_max_m: float = 15.0
+## A charge that hits nothing ends after this distance (trigger distance + 4 m, so it always reaches you).
+@export_range(5.0, 40.0, 0.5) var brute_charge_max_m: float = 26.0
+## Dodged charge (no wall, no player hit): the Brute skids and the rear tank stays exposed this long.
+@export_range(0.5, 4.0, 0.1) var brute_charge_skid_s: float = 1.5
+## The ink-dust streak on the floor along the locked charge line shows for the last part of the wind-up.
+@export_range(0.2, 1.5, 0.05) var brute_charge_streak_s: float = 0.6
 ## Stun after hitting a wall or pier: the rear tank is exposed.
 @export_range(0.5, 6.0, 0.1) var brute_charge_stun_s: float = 2.0
 @export_range(1.0, 200.0, 1.0) var brute_charge_damage: float = 35.0
@@ -548,6 +578,8 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
 ## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
 @export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
+## Most non-chute enemies an arena instantiates per frame, so a big wave never lands in one frame (#787).
+@export_range(1, 16, 1) var arena_spawns_per_frame: int = 2
 ## Seconds for an arena lock-in door slab to slide closed on entry.
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
@@ -677,12 +709,10 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
 ## `Events.rage_ending` goes out this many seconds before Rage runs out.
 @export_range(0.0, 10.0, 0.1) var rage_end_warning_s: float = 2.0
-## Rage heartbeat (#1172): seconds between beats; the warning halves it.
-@export_range(0.2, 2.0, 0.01) var rage_audio_beat_interval_s: float = 0.5
-## Level of the Rage heartbeat on the SFX bus (the low-health one sits at 0 dB).
+## Level of the Rage ending warning on the SFX bus (DESIGN → Rage audio: the Rage cue, pitched down).
 @export_range(-24.0, 12.0, 0.5) var rage_audio_db: float = 4.0
-## Pitch of the heartbeat during the ending warning.
-@export_range(1.0, 2.0, 0.05) var rage_audio_warning_pitch: float = 1.3
+## Pitch of the Rage ending warning: the existing Rage cue played lower.
+@export_range(0.3, 1.0, 0.05) var rage_audio_warning_pitch: float = 0.7
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its rounds/pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
 ## Second Round (D-005): damage of the bonus Rage shot (weakpoints scale by `weakpoint_multiplier`: 100 -> 250).
@@ -835,6 +865,10 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 5.0, 0.05) var grapple_cooldown_s: float = 0.0
 ## Seconds before the same grapple point can be targeted again after a pull (D-002).
 @export_range(0.0, 10.0, 0.1) var grapple_same_point_cooldown_s: float = 2.0
+## Most line-of-sight checks one target scan may make (hooks nearest the crosshair first).
+@export_range(1, 32, 1) var grapple_los_checks_max: int = 8
+## Hooks farther than this show as out of range without a line-of-sight check.
+@export_range(5.0, 100.0, 0.5) var grapple_state_scan_range_m: float = 40.0
 ## Press buffer window so mid-air chaining fires on the first valid tick.
 @export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
 ## Outward vertical FOV kick during a grapple pull.
@@ -1234,3 +1268,6 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
 ## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
 @export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)
+@export_group("Boss title card", "boss_title_card_")
+## Seconds the final boss's comic title card stays up after `boss_started`.
+@export_range(0.5, 5.0, 0.1) var boss_title_card_s: float = 2.0

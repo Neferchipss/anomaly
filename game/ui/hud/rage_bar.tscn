@@ -125,6 +125,20 @@ layout_mode = 2
 text = "RAGE"
 label_settings = SubResource("caption")
 
+[node name="ShotIcon" type="Label" parent="RageFrame/FrameBody/Header"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = " [SHOT] "
+label_settings = SubResource("caption")
+
+[node name="BurstIcon" type="Label" parent="RageFrame/FrameBody/Header"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = " [BURST] "
+label_settings = SubResource("caption")
+
 [node name="Spacer" type="Control" parent="RageFrame/FrameBody/Header"]
 layout_mode = 2
 size_flags_horizontal = 3

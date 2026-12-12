@@ -29,6 +29,8 @@ var _flash_left: float = 0.0
 var _dying: bool = false
 var _death_nodes: Array[Node] = []
 
+## Farthest-LOD triangle ceiling for the model (#1323, `EnemyLod`).
+const FAR_LOD_TRIS := 6000
 const DEATH_PIECE_LIFE_S := 3.0
 const TOPPLE_BUCKLE_S := 0.3
 const TOPPLE_FALL_S := 0.7
@@ -59,6 +61,7 @@ func build() -> void:
 			_model = null
 			return
 		parts[part_name] = part
+	EnemyLod.apply(_model, "herald", FAR_LOD_TRIS)
 	_apply_materials(parts)
 	body = parts["body"]
 	stilt_l = parts["stilt_l"]

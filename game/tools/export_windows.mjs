@@ -4,7 +4,7 @@
 //   node game/tools/export_windows.mjs --smoke   then smoke-test the exe (game/tools/smoke_windows.mjs): title, then Level 1 for ~10 s; prints PASS or FAIL, exit 0 or 1
 // Needs Godot (GODOT_BIN, else PATH, else C:\Tools\Godot) and its export templates. Never downloads anything.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,6 +55,11 @@ function runGodot(args) {
 runGodot(['--import']); // a fresh checkout has no imported assets yet
 const res = runGodot(['--export-release', 'Windows Desktop']);
 if (res.status !== 0 || !existsSync(exe)) die(`export failed (exit ${res.status}); see Godot's output above.`);
+
+// The player guide ships next to the exe. Godot exports only resources, so copy it by hand.
+const guide = join(game, 'HOW-TO-PLAY.md');
+if (!existsSync(guide)) die('game/HOW-TO-PLAY.md is missing; the zip must ship the player guide.');
+copyFileSync(guide, join(outDir, 'HOW-TO-PLAY.md'));
 
 // Windows ships bsdtar, which writes zip files; name it by path so Git Bash's GNU tar isn't picked up.
 const zipped = process.platform === 'win32'

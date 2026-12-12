@@ -12,7 +12,9 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 SRC = os.path.join(REPO, "game", "shaders", "comic", "spatial_comic_surface.gdshader")
 OUT = os.path.join(REPO, "game", "art", "env", "level5", "wreck_surface.gdshader")
 
-PATTERNS = """group_uniforms wreck;
+PATTERNS = """#include "res://art/env/level1/l1_detail.gdshaderinc"
+
+group_uniforms wreck;
 uniform int surface_kind = 0;
 uniform vec3 accent_color : source_color = vec3(0.30, 0.15, 0.09);
 uniform vec3 ink_color : source_color = vec3(0.045, 0.04, 0.045);
@@ -48,22 +50,23 @@ float rivet(vec2 p, float s, float r, float px) {
 	return 1.0 - smoothstep(r - px, r + px, length(q));
 }
 
-vec3 plate_pattern(vec3 base, vec2 uv, vec2 plate, float px, float seed) {
+// `drawn` is 0 where a painted band (l1_detail) already draws the plates: no second seam/rivet pattern.
+vec3 plate_pattern(vec3 base, vec2 uv, vec2 plate, float px, float seed, float drawn) {
 	float row = floor(uv.y / plate.y);
 	vec2 puv = vec2(uv.x + hash21(vec2(row, seed)) * plate.x, uv.y);
 	vec2 cell = floor(puv / plate);
 	vec2 f = fract(puv / plate);
-	vec3 col = base * (0.82 + 0.3 * hash21(cell + seed));
+	vec3 col = base * mix(1.0, 0.82 + 0.3 * hash21(cell + seed), drawn);
 	vec2 e = min(f, 1.0 - f) * plate;
 	float edge = min(e.x, e.y);
-	col = mix(col, ink_color, ink_line(edge, 0.035, px) * 0.9);
+	col = mix(col, ink_color, ink_line(edge, 0.035, px) * 0.9 * drawn);
 	// rivets along the plate borders
 	float rv = rivet(puv, 0.55, 0.05, px) * (1.0 - smoothstep(0.16, 0.22, edge)) * step(0.06, edge);
-	col = mix(col, base * 1.5, rv * 0.8);
+	col = mix(col, base * 1.5, rv * 0.8 * drawn);
 	// rust pools low on each plate and streaks that run down from the top seam
 	float pool = smoothstep(0.45, 0.8, vnoise(puv * vec2(0.5, 0.35) + seed) + (0.5 - f.y) * 0.35);
 	float streak = smoothstep(0.62, 0.78, vnoise(vec2(puv.x * 3.1, puv.y * 0.18) + seed)) * (1.0 - f.y);
-	col = mix(col, accent_color, clamp(pool * 0.55 + streak * 0.5, 0.0, 1.0) * rust_amount * 1.4);
+	col = mix(col, accent_color, clamp(pool * 0.55 + streak * 0.5, 0.0, 1.0) * rust_amount * mix(0.6, 1.4, drawn));
 	return col;
 }
 
@@ -72,17 +75,19 @@ vec3 pattern(vec3 base, vec3 p, vec3 n, float px) {
 	vec2 side = normalize(vec2(-n.z, n.x) + vec2(1e-5, 0.0));
 	vec2 uv = flat_top ? p.xz : vec2(dot(p.xz, side), p.y);
 	vec3 col = base;
+	float strength = n.y > 0.7 ? detail_floor_strength : detail_strength;
+	float drawn = strength > 0.0 ? 0.0 : 1.0;
 	if (surface_kind == 0) {
-		col = plate_pattern(base, uv, vec2(3.6, 4.2), px, 1.0);
+		col = plate_pattern(base, uv, vec2(3.6, 4.2), px, 1.0, drawn);
 		// soot: ceilings and the upper walls blacken
 		float soot = smoothstep(0.25, 0.9, vnoise(uv * 0.22 + 5.0)) * 0.5 + (n.y < -0.5 ? 0.4 : 0.0);
 		col = mix(col, ink_color, clamp(soot, 0.0, 0.85));
 	} else if (surface_kind == 1) {
-		col = plate_pattern(base, uv, vec2(2.4, 2.4), px, 3.0);
+		col = plate_pattern(base, uv, vec2(2.4, 2.4), px, 3.0, drawn);
 		// diamond tread
 		vec2 d = vec2(uv.x + uv.y, uv.x - uv.y) / 0.26;
 		float tread = min(abs(fract(d.x) - 0.5), abs(fract(d.y) - 0.5));
-		col = mix(col, base * 1.35, (1.0 - smoothstep(0.07, 0.14, tread)) * 0.5 * (flat_top ? 1.0 : 0.0));
+		col = mix(col, base * 1.35, (1.0 - smoothstep(0.07, 0.14, tread)) * 0.5 * drawn * (flat_top ? 1.0 : 0.0));
 		col = mix(col, ink_color, smoothstep(0.62, 0.8, vnoise(uv * 0.5 + 9.0)) * 0.55);
 	} else if (surface_kind == 2) {
 		// open grating: 0.32 m cells, bars 0.07 m, dark gaps
@@ -95,10 +100,10 @@ vec3 pattern(vec3 base, vec3 p, vec3 n, float px) {
 	} else if (surface_kind == 3) {
 		// rib/girder: near-black steel, vertical rolling grooves, bolt rows, rusty feet, soot
 		float groove = abs(fract(uv.x / 0.5 + 0.5) - 0.5) * 0.5;
-		col *= 0.9 + 0.2 * smoothstep(0.02, 0.1, groove);
+		col *= mix(1.0, 0.9 + 0.2 * smoothstep(0.02, 0.1, groove), drawn);
 		float seam_d = abs(fract(uv.y / 3.0 + 0.5) - 0.5) * 3.0;
-		col = mix(col, ink_color, ink_line(seam_d, 0.03, px) * 0.9);
-		col = mix(col, base * 1.9, rivet(uv, 0.7, 0.045, px) * 0.7 * (seam_d < 0.3 ? 1.0 : 0.0));
+		col = mix(col, ink_color, ink_line(seam_d, 0.03, px) * 0.9 * drawn);
+		col = mix(col, base * 1.9, rivet(uv, 0.7, 0.045, px) * 0.7 * drawn * (seam_d < 0.3 ? 1.0 : 0.0));
 		col = mix(col, accent_color, smoothstep(0.55, 0.75, vnoise(vec2(uv.x * 2.0, uv.y * 0.25) + 4.0)) * rust_amount * 0.7);
 	} else if (surface_kind == 4) {
 		float wear = vnoise(uv * 0.9 + 1.0);
@@ -147,7 +152,8 @@ text = text.replace(
     "\tif (surface_kind == 6) {\n"
     "\t\tALBEDO = braid(albedo_color.rgb * tex.rgb, v_uv);\n"
     "\t} else {\n"
-    "\t\tALBEDO = pattern(albedo_color.rgb * tex.rgb, v_world_pos, normalize(v_world_normal), px);\n"
+    "\t\tvec3 wn = normalize(v_world_normal);\n"
+    "\t\tALBEDO = l1_detail(pattern(albedo_color.rgb * tex.rgb, v_world_pos, wn, px), v_world_pos, wn, v_uv);\n"
     "\t}\n"
     "\tif (surface_kind == 2 && gap_glow > 0.0) {\n"
     "\t\tvec2 gg = abs(fract(v_world_pos.xz / 0.32 + 0.5) - 0.5) * 0.32;\n"

@@ -7,7 +7,7 @@ const C5A := "res://levels/level5/l5_c5a_breach_intake.tscn"
 const C5B := "res://levels/level5/l5_c5b_spine_catwalk.tscn"
 const PLAYER := "res://player/player.tscn"
 const MAX_WALK_SECONDS := 25.0
-const MIN_WALK_SECONDS := 18.0
+const MIN_WALK_SECONDS := 20.0
 ## Reserved gameplay colours (kb/art-bible.md): never used for wayfinding lights or glowing exits.
 const RESERVED: Array[Color] = [
 	Color(1.0, 0.698, 0.1216), Color(0.2118, 0.9412, 1.0), Color(1.0, 0.1765, 0.2275), Color(0.6157, 1.0, 0.2902),

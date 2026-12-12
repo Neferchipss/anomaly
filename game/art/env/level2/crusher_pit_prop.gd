@@ -3,7 +3,10 @@ extends Node3D
 ## res://art/weapons/glb_loader.gd) and swaps its flat glTF materials for the shared comic
 ## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Visual only: no collision is created.
 
-const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+## crusher_surface is the comic shader plus world-space patterns; props use it in uv mode (no pattern) so the
+## trim-sheet detail (#1029) rides on the glb UVs.
+const COMIC_SHADER := preload("res://art/env/level2/crusher_surface.gdshader")
+const L2Detail := preload("res://art/env/level2/l2_detail.gd")
 const OUTLINE_GROW_M := 0.018
 
 ## Zone 2 palette (art bible): material name in the glb -> albedo. Reserved colours are never used.
@@ -38,6 +41,8 @@ const LOOK := {
 const NO_INK := ["cp_streak", "dd_tarp_rust", "dd_tarp_sand", "dd_tarp_teal"]
 
 @export_file("*.glb") var glb_path: String = ""
+## Hand-painted trim-sheet detail (#1029); off renders the flat zone colours as before.
+@export var detail: bool = true
 @export var casts_shadow: bool = false
 ## Ink outline budget (#1145). `ink_hull = false` gives the piece no outline (thin or stacked pieces whose
 ## silhouette another outlined prop already draws). `ink_only` lists material-name prefixes: when set, only
@@ -100,14 +105,17 @@ func _restyle(root: Node) -> void:
 
 
 func _material_for(key: String) -> Material:
-	if _cache.has(key):
-		return _cache[key]
+	var band: String = L2Detail.prop_band(key) if detail else ""
+	var cache_key := "%s|%s" % [key, band]
+	if _cache.has(cache_key):
+		return _cache[cache_key]
 	var m := ShaderMaterial.new()
 	m.shader = COMIC_SHADER
 	m.set_shader_parameter("albedo_color", LOOK.get(key, Color("8a5a3e")))
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", 0.1)
-	_cache[key] = m
+	L2Detail.apply_prop(m, band)
+	_cache[cache_key] = m
 	return m
 
 
