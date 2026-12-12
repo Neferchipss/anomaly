@@ -1279,7 +1279,9 @@ script = ExtResource("26_lhxxr")
 
 [node name="BakedCollision" type="StaticBody3D" parent="." unique_id=566982182]
 
-[node name="Hall" type="CollisionShape3D" parent="BakedCollision" unique_id=698775509]
+[node name="Hall" type="StaticBody3D" parent="Geometry" unique_id=698775510]
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Hall" unique_id=698775509]
 shape = SubResource("ConcavePolygonShape3D_5cp11")
 
 [node name="PlinthBase" type="CollisionShape3D" parent="BakedCollision" unique_id=1247372359]
