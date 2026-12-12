@@ -88,6 +88,9 @@ var _petals: Array[Node3D] = []
 var _valves: Array[Node3D] = []
 var _valve_boxes: Array[Node3D] = []
 var _valve_health: Array[BossPartDamageable] = []
+## The glb's broken-vent meshes. A `VentBroken` node holds its mesh only while that valve is broken, so
+## three hidden meshes are not carried (and counted) beside the intact ones.
+var _broken_meshes: Array[Mesh] = []
 var _iris: Node3D
 var _iris_health: BossPartDamageable
 var _iris_box: Node3D
@@ -101,6 +104,8 @@ var _iris_pos_local := Vector3.ZERO
 
 # rigged visual (#1014)
 var _rig: Node3D
+var _flame_mesh: Mesh
+var _flame_cone: MeshInstance3D
 var _rig_player: AnimationPlayer
 var _rig_skeleton: Skeleton3D
 var _rig_shell_mat: ShaderMaterial
@@ -780,7 +785,9 @@ func _on_valve_died(_source: Node, _by_weakpoint: bool, index: int) -> void:
 
 func _show_valve_broken(index: int, broken: bool) -> void:
 	(_valves[index].get_node(^"Vent") as Node3D).visible = not broken
-	(_valves[index].get_node(^"VentBroken") as Node3D).visible = broken
+	var vent_broken := _valves[index].get_node(^"VentBroken") as MeshInstance3D
+	vent_broken.visible = broken
+	vent_broken.mesh = _broken_meshes[index] if broken else null
 
 
 func _on_iris_died(_source: Node, _by_weakpoint: bool) -> void:
@@ -824,6 +831,7 @@ func _set_glow(color: Color, shell_energy: float, light_energy: float) -> void:
 	_shell_mat.emission_energy_multiplier = shell_energy
 	_glow_light.light_color = color
 	_glow_light.light_energy = light_energy
+	_glow_light.visible = light_energy > 0.0
 	if _rig_shell_mat != null:
 		_rig_shell_mat.set_shader_parameter(&"emissive_color", color)
 		_rig_shell_mat.set_shader_parameter(&"emissive_energy", shell_energy)
@@ -833,6 +841,8 @@ func _show_flame(on: bool) -> void:
 	_flame.visible = on
 	if not on:
 		return
+	if _flame_cone.mesh == null:
+		_flame_cone.mesh = _flame_mesh
 	var up: Vector3 = Vector3.UP if absf(_breath_dir.y) < 0.99 else Vector3.RIGHT
 	_flame.global_transform = Transform3D(Basis.looking_at(_breath_dir, up), _iris_global_position())
 
@@ -871,6 +881,7 @@ func _build() -> void:
 	_glow_light.position = _iris.position + Vector3(0.0, 0.0, 1.0)
 	_glow_light.omni_range = 16.0
 	_glow_light.light_energy = 0.0
+	_glow_light.visible = false
 	_body.add_child(_glow_light)
 
 	_build_flame()
@@ -937,6 +948,8 @@ func _build_valves() -> void:
 		broken.reparent(valve, true)
 		broken.name = "VentBroken"
 		broken.visible = false
+		_broken_meshes.append((broken as MeshInstance3D).mesh)
+		(broken as MeshInstance3D).mesh = null
 		var box: Node3D = _make_hitbox(&"valve_%d" % i, health, SphereShape3D.new(), 0.6)
 		box.position.y = VALVE_HITBOX_LIFT_M # on the amber discharge funnel
 		valve.add_child(box)
@@ -979,7 +992,7 @@ func _build_flame() -> void:
 	mesh.top_radius = 0.0
 	mesh.bottom_radius = base_r
 	mesh.height = range_m
-	cone.mesh = mesh
+	_flame_mesh = mesh # given to the cone on the first breath, so an idle Core carries no flame draw
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(1.0, 0.55, 0.12, 0.55)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -991,6 +1004,7 @@ func _build_flame() -> void:
 	# apex (the cylinder's +Y end) at the node origin, base along -Z
 	cone.rotation_degrees.x = 90.0
 	cone.position.z = -range_m * 0.5
+	_flame_cone = cone
 	_flame.add_child(cone)
 	add_child(_flame)
 

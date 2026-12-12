@@ -86,6 +86,7 @@ func _ready() -> void:
 	jab_attack.landed.connect(func(_who: Node) -> void: _hit_this_attack = true)
 	_setup_model()
 	parry_tell.target_meshes = [fist_mesh]
+	BossTellLight.attach(parry_tell)
 	circle.top_level = true
 	circle.visible = false
 	_pose_retracted()
