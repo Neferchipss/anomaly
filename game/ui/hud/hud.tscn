@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://ui/hud/enemy_counter.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://ui/hud/tool_get_card.tscn" id="toolcard"]
+[ext_resource type="PackedScene" path="res://ui/hud/rage_unused_icons.tscn" id="rageicons"]
 [ext_resource type="PackedScene" path="res://ui/hud/boss_title_card.tscn" id="bosstitle"]
 [ext_resource type="PackedScene" path="res://ui/hud/ledger_toast.tscn" id="ledgertoast"]
 
@@ -130,6 +131,21 @@ offset_top = 24.0
 offset_right = 120.0
 offset_bottom = 76.0
 grow_horizontal = 2
+
+[node name="RageUnusedIcons" parent="Root" instance=ExtResource("rageicons")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -196.0
+offset_right = 80.0
+offset_bottom = -142.0
+grow_horizontal = 2
+grow_vertical = 0
 
 [node name="BossTitleCard" parent="Root" instance=ExtResource("bosstitle")]
 unique_name_in_owner = true

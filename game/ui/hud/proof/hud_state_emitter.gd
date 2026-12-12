@@ -13,6 +13,7 @@ const SettingsScript := preload("res://ui/options/settings.gd")
 @export var damage_delay_frames: int = 0
 @export var rage: float = 0.0
 @export var activate_rage: bool = false
+@export var fire_rage_shot: bool = false
 @export var reduce_flashing: bool = false
 @export var override_reduce_flashing: bool = false
 
@@ -33,6 +34,8 @@ func _ready() -> void:
 		Events.rage_changed.emit(100.0)
 		Events.rage_activated.emit()
 		Events.rage_changed.emit(rage)
+		if fire_rage_shot:
+			Events.rage_shot_spent.emit()
 	else:
 		Events.rage_changed.emit(rage)
 	if trigger_damage:
