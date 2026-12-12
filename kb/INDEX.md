@@ -38,6 +38,7 @@ Notes in `research/`, one per `type:research` task, named `<issue-number>-<topic
 | Note | Question |
 |---|---|
 | [10-comic-shader](research/10-comic-shader.md) | Best comic-book shading references and Godot 4.6 Forward+ implementation plan (outlines, 3-band lighting, halftones, art-bible starting values, risks) |
+| [brute-ttk-balance](research/brute-ttk-balance.md) | Brute drum 400 to 500 and tank 300 to 390: weakpoint path 3.0 s to 5.0 s, health accounting, Rage per Brute |
 | [32-enemy-roster](research/32-enemy-roster.md) | How arena shooters build enemy rosters (pointer to the D-001 research) and which sites refuse automated reading |
 | [106-combat-rules](research/106-combat-rules.md) | How fast arena FPS games structure combat rules, resource loops, parry, grapple, blast-jumping, Rage modes, and weapon switching (pointer to D-002 research) |
 | [108-level-structure](research/108-level-structure.md) | How compact movement-shooter campaigns structure levels, arena pacing, verticality, sightlines, lock-ins, and navigation (pointer to D-003 research) |

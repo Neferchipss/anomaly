@@ -369,7 +369,7 @@ var aim_assist_slowdown: float:
 @export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
-@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
+@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 500.0
 ## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
 @export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.8
 @export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
@@ -400,7 +400,7 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 200.0, 1.0) var brute_stomp_damage: float = 25.0
 @export_range(1.0, 30.0, 0.5) var brute_stomp_knockback_mps: float = 11.0
 ## Rear tank weakpoint: this much weakpoint damage detonates it.
-@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 300.0
+@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 390.0
 ## Detonation damage as a share of the Brute's max health.
 @export_range(0.0, 1.0, 0.01) var brute_tank_blast_fraction: float = 0.25
 @export_range(0.5, 8.0, 0.1) var brute_tank_stagger_s: float = 3.0
