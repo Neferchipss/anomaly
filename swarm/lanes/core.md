@@ -37,9 +37,9 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 |---|---|---|
 | Scene loader + arena flow (start, restart arena, next level) | `game/core/` | death restarts the current arena (DESIGN → Mechanics) |
 | Save data (level progress, settings) | `game/core/save.gd` | |
-| **Telemetry** (dev/playtest builds only): event bus → `user://telemetry/<session>.jsonl` | `game/core/telemetry.gd` | the balance loop reads it (`design/BALANCE.md`) |
+| **Telemetry** (dev/playtest builds only): event bus → `user://telemetry/<session>.jsonl` | `game/autoload/telemetry.gd` | the balance loop reads it (`design/BALANCE.md`) |
 | Balance math tests: TTK, DPS, Rage gain vs. the targets | `game/tests/balance/` | fail a PR whose numbers break a target |
-Not built: a player-build telemetry file (`user://telemetry/*.jsonl` from `Events`). The balance loop reads the bot and playtest outputs above instead.
+Player-build telemetry is built: see the `Telemetry` autoload row above.
 
 ## Rules
 - Only change `game/project.godot`, `game/core/**`, `game/autoload/**` (plus `game/tests/` for new tests, `game/tools/` for the rig).
