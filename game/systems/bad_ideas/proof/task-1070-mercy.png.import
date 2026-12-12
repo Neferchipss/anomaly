@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b855o6l5idoam"
-path="res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.ctex"
+uid="uid://cpd4b067y82c5"
+path="res://.godot/imported/task-1070-mercy.png-c81aa4c1c88e94ebb780ac5d87641426.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "b384b3bc699af8c09eea22086fb55a00"
 }
 
 [deps]
 
-source_file="res://art/enemies/brute/brute_brute_normal.png"
-dest_files=["res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.ctex"]
+source_file="res://systems/bad_ideas/proof/task-1070-mercy.png"
+dest_files=["res://.godot/imported/task-1070-mercy.png-c81aa4c1c88e94ebb780ac5d87641426.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
