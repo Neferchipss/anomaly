@@ -51,7 +51,7 @@ static func surface(kind: int, base: Color, accent: Color = RUST, rust: float = 
 ## (pipes, machinery, bundles) when `prop_band` is given. Cached. Materials with no band come back unchanged.
 static func as_prop(m: ShaderMaterial, prop_band: String = "") -> ShaderMaterial:
 	var band: String = prop_band if prop_band != "" else String(m.get_meta("prop_band", m.get_meta("band", "")))
-	if band == "":
+	if band == "" or m.get_shader_parameter("detail_uv_mode") == true:
 		return m
 	var key: String = "p%d|%s" % [m.get_instance_id(), band]
 	if _cache.has(key):
@@ -123,8 +123,14 @@ static func piston() -> ShaderMaterial:
 	return as_prop_default(surface(K_PISTON, Color(0.40, 0.42, 0.46)), "bundle")
 
 
+## Rusty plates: the plain band (grime only), they are not pipes.
 static func rusty() -> ShaderMaterial:
-	return as_prop_default(surface(K_WALL, Color(0.34, 0.22, 0.16), Color(0.42, 0.20, 0.10), 0.9, 10.0, "plain"), "conduit")
+	return surface(K_WALL, Color(0.34, 0.22, 0.16), Color(0.42, 0.20, 0.10), 0.9, 10.0, "plain")
+
+
+## Rusty pipes: the same colour with the conduit band. Only for round meshes with real UVs.
+static func rusty_pipe() -> ShaderMaterial:
+	return as_prop(rusty(), "conduit")
 
 
 ## The dressers' own wall plate boxes: they model the plates, so only the plain band.

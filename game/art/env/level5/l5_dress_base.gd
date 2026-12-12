@@ -152,7 +152,9 @@ func _pipe(parent: Node, a: Vector3, b: Vector3, radius: float, mat: Material, r
 func _multi(parent: Node, mesh: Mesh, mat: Material, xforms: Array[Transform3D]) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var pm: Array = _prop(mesh, mat)
+	# A mesh scaled per instance (the wall panels) would stretch UVs in metres: it stays in world mode.
+	var scaled: bool = xforms.any(func(t: Transform3D) -> bool: return not t.basis.get_scale().is_equal_approx(Vector3.ONE))
+	var pm: Array = [mesh, mat] if scaled else _prop(mesh, mat)
 	mm.mesh = pm[0]
 	mm.instance_count = xforms.size()
 	for i: int in range(xforms.size()):

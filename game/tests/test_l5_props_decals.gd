@@ -121,3 +121,40 @@ func test_decals_load_in_the_real_arenas() -> void:
 		if count < 7:
 			fail("%s: only %d Decal nodes" % [n, count])
 		root.queue_free()
+
+
+## The dressed walls of the real walks: the wall panels are one unit box scaled per instance, so UVs in
+## metres would stretch the texture; they stay in world mode. The pipe band only goes on round meshes.
+func test_wall_panels_and_plates_are_not_stretched_or_piped() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for n: String in ["res://levels/level5/l5_c5a_breach_intake.tscn", "res://levels/level5/l5_c5b_spine_catwalk.tscn"]:
+		var root: Node = (load(n) as PackedScene).instantiate()
+		tree.root.add_child(root)
+		await tree.process_frame
+		var wall: Node = root.find_child("WallPlates", true, false)
+		if wall == null:
+			fail("%s: no WallPlates" % n)
+		else:
+			for c: Node in wall.get_children():
+				var mmi := c as MultiMeshInstance3D
+				if mmi == null or not (mmi.multimesh.mesh is BoxMesh) or (mmi.multimesh.mesh as BoxMesh).size != Vector3.ONE:
+					continue  # the pipe stacks
+				if (mmi.material_override as ShaderMaterial).get_shader_parameter("detail_uv_mode") == true:
+					fail("%s: scaled wall panels are in uv mode (stretched)" % n)
+		var conduit_top: float = Detail.BANDS["conduit"][1]
+		var piped := 0
+		for c2: Node in root.find_children("*", "MeshInstance3D", true, false):
+			var mi := c2 as MeshInstance3D
+			var sm := mi.material_override as ShaderMaterial
+			if sm == null or sm.get_shader_parameter("detail_uv_mode") != true:
+				continue
+			if (sm.get_shader_parameter("detail_band_px") as Vector2).x != conduit_top:
+				continue
+			piped += 1
+			var s: Vector3 = mi.mesh.get_aabb().size
+			if absf(s.x - s.z) > 0.1 * maxf(s.x, s.z):
+				fail("%s: the pipe band is on a plate of size %s" % [n, str(s)])
+				break
+		if piped == 0:
+			fail("%s: no pipe wears the pipe band" % n)
+		root.queue_free()
