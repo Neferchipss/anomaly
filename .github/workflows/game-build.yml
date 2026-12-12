@@ -140,15 +140,23 @@ jobs:
           exit 1
 
       # LFS: fetch only what the build needs (game/**, not art-src/**), from a cache when unchanged.
+      # PRs stop here (2026-12-12): the tests job already imported the project in every shard, and only main
+      # uses the web export (/play). Re-doing checkout, LFS, import and export cost ~5-8 runner-minutes per PR
+      # while the build queue was 60 deep. main still exports, so an export break shows on main's build.
+      - name: PR build gate passed
+        if: github.event_name == 'pull_request'
+        run: echo "All test shards passed; the web export runs on main only."
+
       - uses: actions/checkout@v4
+        if: github.event_name != 'pull_request'
         with: { lfs: false }
 
       - name: No Godot project yet
-        if: hashFiles('game/project.godot') == ''
+        if: github.event_name != 'pull_request' && (hashFiles('game/project.godot') == '')
         run: echo "No game/project.godot yet, milestone 1 creates it. Nothing to build, check passes."
 
       - name: Compute cache keys
-        if: hashFiles('game/project.godot') != ''
+        if: github.event_name != 'pull_request' && (hashFiles('game/project.godot') != '')
         id: keys
         run: |
           echo "lfs=$(git lfs ls-files -l -I 'game/**' | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
@@ -160,7 +168,7 @@ jobs:
           echo "import=$(cat import.key)" >> "$GITHUB_OUTPUT"
 
       - name: Cache LFS objects
-        if: hashFiles('game/project.godot') != ''
+        if: github.event_name != 'pull_request' && (hashFiles('game/project.godot') != '')
         uses: actions/cache@v4
         with:
           path: .git/lfs
@@ -168,11 +176,11 @@ jobs:
           restore-keys: lfs-
 
       - name: Pull LFS files for game/
-        if: hashFiles('game/project.godot') != ''
+        if: github.event_name != 'pull_request' && (hashFiles('game/project.godot') != '')
         run: git lfs pull --include="game/**"
 
       - name: Cache Godot + export templates
-        if: hashFiles('game/project.godot') != ''
+        if: github.event_name != 'pull_request' && (hashFiles('game/project.godot') != '')
         id: godot-cache
         uses: actions/cache@v4
         with:
@@ -182,7 +190,7 @@ jobs:
           key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}
 
       - name: Install Godot + export templates
-        if: hashFiles('game/project.godot') != '' && steps.godot-cache.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && (hashFiles('game/project.godot') != '' && steps.godot-cache.outputs.cache-hit != 'true')
         run: |
           V="${GODOT_VERSION}-${GODOT_CHANNEL}"
           BASE="https://github.com/godotengine/godot-builds/releases/download/${V}"
@@ -195,14 +203,14 @@ jobs:
           mv /tmp/tpl/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_CHANNEL}/"
 
       - name: Put Godot on PATH
-        if: hashFiles('game/project.godot') != ''
+        if: github.event_name != 'pull_request' && (hashFiles('game/project.godot') != '')
         run: |
           chmod +x "$HOME/godot-bin/godot"
           echo "$HOME/godot-bin" >> "$GITHUB_PATH"
 
       # Only assets whose source changed re-import; the rest come from the cache.
       - name: Cache Godot imports
-        if: hashFiles('game/project.godot') != ''
+        if: github.event_name != 'pull_request' && (hashFiles('game/project.godot') != '')
         uses: actions/cache@v4
         with:
           path: |
@@ -212,7 +220,7 @@ jobs:
           restore-keys: godot-import-${{ env.GODOT_VERSION }}-
 
       - name: Import project (fails on script/parse errors)
-        if: hashFiles('game/project.godot') != ''
+        if: github.event_name != 'pull_request' && (hashFiles('game/project.godot') != '')
         run: |
           set -o pipefail
           START=$(date +%s)
@@ -221,7 +229,7 @@ jobs:
           ! grep -E "SCRIPT ERROR|Parse Error" import.log
 
       - name: Export web build
-        if: hashFiles('game/export_presets.cfg') != ''
+        if: github.event_name != 'pull_request' && (hashFiles('game/export_presets.cfg') != '')
         run: |
           mkdir -p web
           godot --headless --path "$PROJECT_DIR" --export-release "Web" "$GITHUB_WORKSPACE/web/index.html"
