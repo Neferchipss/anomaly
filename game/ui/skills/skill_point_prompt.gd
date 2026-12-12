@@ -1,13 +1,16 @@
 class_name SkillPointPrompt
 extends CanvasLayer
 ## "+2 skill points: Upgrades in the pause menu" toast. Hears `Events.skill_point_awarded`,
-## sits top-centre (clear of the crosshair, health, ammo and Rage), lasts ~3 s, stacks.
+## sits top-centre under the boss pips (clear of the crosshair, health, ammo and Rage), lasts ~3 s,
+## stacks.
 ## Nothing opens by itself.
 
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const SHOW_S := 3.0
 const FADE_S := 0.35
-const MAX_STACK := 4
+## Three rows under the boss pips end above the screen's middle third; a fourth would not.
+const MAX_STACK := 3
+const TOP_Y := 84.0
 const INK := Color(0.078, 0.063, 0.071, 1)
 const CREAM := Color(0.957, 0.925, 0.875, 1)
 const MAGENTA := Color(0.722, 0.149, 0.353, 1)
@@ -92,4 +95,4 @@ func _fit_to_viewport() -> void:
 	_root.scale = Vector2(factor, factor)
 	_root.size = view / factor
 	_stack.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
-	_stack.position.y = 40.0
+	_stack.position.y = TOP_Y
