@@ -16,6 +16,8 @@ const RADIAL_GAIN := 2.0
 ## How far outside the orbit band a leap may still start.
 const LEAP_RANGE_SLACK_M := 1.0
 const LAND_CHECK_DELAY_S := 0.2
+## The leap is checked for walls along a line this high above the Pouncer and the target (#1658).
+const MELEE_LINE_HEIGHT_M := 1.0
 
 enum State {
 	ORBIT,
@@ -394,6 +396,9 @@ func _try_leap_hit() -> void:
 	var to_target: Vector3 = _target.global_position - global_position
 	if Vector2(to_target.x, to_target.z).length() > Tune.data.pouncer_hit_reach_m or absf(to_target.y) > 2.0:
 		return
+	# Blocked: no hit yet, so the leap can still land on you once you are in the open.
+	if _leap_blocked_by_wall():
+		return
 	_leap_has_hit = true
 	if leap_attack != null:
 		leap_attack.damage = Tune.data.pouncer_leap_damage
@@ -401,6 +406,28 @@ func _try_leap_hit() -> void:
 	else:
 		_target.call(&"apply_damage", Tune.data.pouncer_leap_damage, self)
 		leap_struck.emit(true)
+
+
+## True when level geometry (a StaticBody3D, CSG or GridMap wall) sits between this Pouncer and the
+## target, cast 1 m up at both ends. Characters, hurtboxes and other moving bodies never block (#1658).
+func _leap_blocked_by_wall() -> bool:
+	if not is_inside_tree() or not is_instance_valid(_target):
+		return false
+	var up := Vector3.UP * MELEE_LINE_HEIGHT_M
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	if _target is CollisionObject3D:
+		exclude.append((_target as CollisionObject3D).get_rid())
+	for _i: int in 8:
+		var query := PhysicsRayQueryParameters3D.create(global_position + up, _target.global_position + up, 0xFFFFFFFF, exclude)
+		var result: Dictionary = space.intersect_ray(query)
+		if result.is_empty():
+			return false
+		var collider: Object = result.get("collider")
+		if collider is StaticBody3D or collider is CSGShape3D or collider is GridMap:
+			return true
+		exclude.append(result.get("rid") as RID)
+	return false
 
 
 func _land() -> void:
