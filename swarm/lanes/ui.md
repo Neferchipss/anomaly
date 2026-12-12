@@ -35,18 +35,19 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Death screen (restart arena / main menu) | `game/ui/death/death_screen.tscn` | Instance in a level (`PROCESS_MODE_ALWAYS`, layer 25, group `&"death_screen"`). Opens on `Events.player_died` (pauses tree + releases mouse), emits `Events.restart_requested` on Restart arena, closes on `Events.player_respawned`, or unpauses + keeps mouse visible and loads `main_menu.tscn` |
 | Death screen proof scene | `game/ui/death/proof/death_proof.tscn` | Test arena + 0-HP HUD + `DeathScreen` opened via deferred `Events.player_died` |
 | Level clear card | `game/ui/level_clear/level_clear_screen.tscn` | Instance in a level next to the death screen (layer 24). Opens on `Events.level_completed`, pauses, frees the mouse; skipped while the death screen is open. Level names and next-level scenes are `const` maps in the script. Proof: `level_clear/proof/` |
+| Ending screen | `game/ui/ending/ending_screen.tscn` | For Level 5 only, next to the death screen (layer 24). Opens once on `level_completed(&"level_5")`; times from `Progress` (tests set `progress`), line from `story_lines.tres` key `ending`, own `CreditsScreen` child. Pad B is not on `ui_cancel`: handle `JOY_BUTTON_B` yourself. Proof: `ending/proof/` |
 | Upgrades screen (D-005 skill tree) | `game/ui/skills/upgrades_screen.tscn` | Child of `PauseMenu` (layer 21); `open()` / `close()` / `closed`. Reads only `SkillTree` + `Skills`; set `skills` before adding to use a private save (tests, `skills/proof/`) |
 
 | Story captions | `game/ui/story/story_captions.tscn` | Instanced by `hud.tscn`. After load it scans for nodes with meta `story_beat`; within 7 m of the camera the beat's caption fades in bottom-centre (4 s, 0.3 s fades, queues, once per run). Text is `story_lines.tres` (`lines`: marker node name -> text, NEFER edits it), falling back to the marker's meta. Option `story_captions` (Gameplay). Proof: `story/proof/` |
 | Speedrun timer | `game/ui/hud/speedrun_timer.tscn` | Child of `hud.tscn` (`%SpeedrunTimer`, group `speedrun_timer`). Off by default (`Settings` key `speedrun_timer_enabled`, Options > Gameplay). Counts from HUD ready, stops on `level_completed` and adopts its `time_sec` (same value as the card). `arena_cleared` records splits `A1`, `A2`... and shows one for 2 s. Proof: `hud/proof/speedrun_proof.tscn`. In a proof driver, swap `Settings._shared` in `_init`, not `_ready` (children are ready first) |
 | Reduce flashing accessibility option | `game/ui/options/settings.gd`, `options_menu.gd`, `hud/screen_edge_fx.gd`, `health_panel.gd`, `rage_bar.gd` | `Settings` key `reduce_flashing` (default `false`, Options > GAMEPLAY `REDUCE FLASHING`). When on, HUD damage and Rage-ready flashes fade in/out over >= 0.35 s, peak at <= 50% opacity, and screen-edge FX pulses at <= 1 Hz (capped <= 2 Hz); updates live via `settings_changed` |
 
-## Planned structure
+## Structure
 | Thing | Where |
 |---|---|
 | HUD scene and one scene per HUD element | `game/ui/hud/` |
-| Menus (main menu, pause, death/restart) | `game/ui/menu/` |
-| Theme, fonts, icons | `game/ui/theme/` |
+| Main menu, comic buttons and page overlay | `game/ui/menu/` |
+| Pause menu, death/restart screen | `game/ui/pause/`, `game/ui/death/` |
 
 ## Rules
 - **References first** (NEFER's quality standard): before building, check `kb/references/` or research games that do this really well, write the breakdown, match its quality in our style, compare side by side (`kb/guides/references.md`). The PR's References section is checked.
@@ -83,3 +84,4 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `Settings.TUNE_FIELDS` values are in Tune units; a menu value in other units needs a `TUNE_SCALES` entry (`impact_feel` 100 = 1.0).
 - The "Camera shake and hit-stop" slider only reaches code that reads `Tune.data.impact_feel_intensity`. As of #612, `Hurtbox.hit_stop` (weakpoint, parry) does not, and no level instances `vfx/impact_feel/camera_feel.tscn`.
 - A GDScript runtime error inside a `test_*` method aborts it with `_failed` still empty, so `run_all.gd` prints PASS: when watching a new test fail, check the output for `SCRIPT ERROR` too.
+- Pad A and B are on no `ui_*` action here (`ui_accept` / `ui_cancel` are keyboard only): every screen handles them itself, or the button is dead on a controller. A screen that steps focus from `_input` must also require `Input.is_action_just_pressed` for stick motion, or one push moves several steps. `test_gamepad_level_menus.gd` walks the in-level screens with pad events only.

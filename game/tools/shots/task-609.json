@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/ending/proof/ending_proof_unfinished.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-609-ending-unfinished", "position": [0, 1.8, 15], "look_at": [0, 2, -6], "fov": 68 }
+  ]
+}

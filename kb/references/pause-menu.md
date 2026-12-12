@@ -26,3 +26,6 @@ Used by: #102
 - [x] Heavy `#141012` ink borders, flat fills, hard comic drop shadows, and high-contrast `#f4ecdf` text with ink outlines
 - [x] Uses zero reserved gameplay colours (`#ffb21f`, `#36f0ff`, `#ff2d3a`, `#9dff4a`)
 - [x] Instant `pause` toggle with `PROCESS_MODE_ALWAYS`, clean mouse capture release/restore, live `Tune.data` + camera FOV updates, and safe standalone operation
+
+## Controller (#1088)
+Console pause screens: A confirms, B backs out one level (confirm box, then Resume), focus returns to the button that opened a sub-screen. Ours acts on release so the press never reaches the game.

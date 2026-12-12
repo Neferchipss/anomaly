@@ -8,26 +8,13 @@ extends Node
 ## the same tick as the cyan tell, and is exactly as long as the tell.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 
-## Baked cues (#786): the one place that names the files, so the sound pass (#732) swaps them in one edit.
-## Nothing here is synthesized while playing; rebake with `res://audio/sfx/jackal_pouncer/bake.gd`.
-const HISS_STREAM: AudioStreamWAV = preload("res://audio/sfx/jackal_pouncer/hiss.res")
-const CUE_STREAMS: Dictionary = {
-	&"chime": preload("res://audio/sfx/jackal_pouncer/chime.res"),
-	&"whoosh": preload("res://audio/sfx/jackal_pouncer/whoosh.res"),
-	&"landing": preload("res://audio/sfx/jackal_pouncer/landing.res"),
-	&"parried": preload("res://audio/sfx/jackal_pouncer/yelp.res"),
-	&"burst": preload("res://audio/sfx/jackal_pouncer/bottle_burst.res"),
-	&"death": preload("res://audio/sfx/jackal_pouncer/death.res"),
-}
-## Whistles baked for three tell lengths (seconds); a tell plays the nearest one.
-const WHISTLE_STREAMS: Array[Array] = [
-	[0.5, preload("res://audio/sfx/jackal_pouncer/whistle_short.res")],
-	[0.7, preload("res://audio/sfx/jackal_pouncer/whistle_normal.res")],
-	[1.0, preload("res://audio/sfx/jackal_pouncer/whistle_long.res")],
-]
+## The parry chime is the one synthesised cue; it is baked (#786) so nothing is built while playing.
+## Rebake with `res://audio/sfx/jackal_pouncer/bake.gd`.
+const CHIME_STREAM: AudioStreamWAV = preload("res://audio/sfx/jackal_pouncer/chime.res")
 
 const POUNCER_GROUP := &"jackal_pouncer"
 const BODY_HEIGHT_M := 1.2
@@ -35,13 +22,24 @@ const LOOP_FADE_S := 0.15
 const SILENT_DB := -60.0
 ## Voices per one-shot cue.
 const POOL_SIZES := {
-	&"whistle": 3, &"chime": 3, &"whoosh": 3, &"landing": 3, &"parried": 2, &"burst": 4, &"death": 3,
+	&"whistle": 3, &"chime": 3, &"whoosh": 3, &"landing": 3, &"parried": 2, &"burst": 4, &"death": 3, &"pain": 3,
 }
+## Cue -> recorded sound id (`res://audio/sfx/enemies/<id>_NN.ogg`). The parry chime is not one of them.
+const SOUND_IDS := {
+	&"whistle": &"sfx_enemy_pouncer_whistle", &"whoosh": &"sfx_enemy_pouncer_whoosh",
+	&"landing": &"sfx_enemy_pouncer_landing", &"parried": &"sfx_enemy_pouncer_yelp",
+	&"burst": &"sfx_enemy_pouncer_bottle_burst", &"death": &"sfx_enemy_pouncer_death",
+	&"pain": &"sfx_enemy_pouncer_pain",
+}
+const HISS_ID := &"sfx_enemy_pouncer_hiss_loop"
+## Body-shot squeal level (dB); same as the Claw's `jackal_claw_audio_pain_db`.
+const PAIN_DB := -8.0
 
 signal sound_played(cue: StringName, pouncer: Node, player: AudioStreamPlayer3D)
 
-var _hiss: AudioStreamWAV
-var _streams: Dictionary = {} # cue -> AudioStreamWAV (everything but the whistle)
+var _hiss: AudioStream
+var _takes := TakesScript.new()
+var _streams: Dictionary = {} # cue -> Array[AudioStream] (takes), or the chime stream
 var _pools: Dictionary = {} # cue -> Array[Voice]
 var _loops: Array[Loop] = []
 var _pouncers: Dictionary = {} # instance id -> Pounce
@@ -74,8 +72,13 @@ func _ready() -> void:
 	process_physics_priority = 100
 	_rng.randomize()
 	var bus: StringName = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
-	_hiss = HISS_STREAM
-	_streams = CUE_STREAMS
+	var hiss_takes: Array = TakesScript.load_takes(HISS_ID, true)
+	_hiss = hiss_takes[0] if not hiss_takes.is_empty() else null
+	for cue: StringName in SOUND_IDS:
+		_streams[cue] = TakesScript.load_takes(SOUND_IDS[cue])
+	# THE PARRY CHIME: the only sound allowed at G6/D7/G7. It stays synthesised and is not one of the
+	# recorded ids; no recorded Jackal take may ring on those notes (checked in #874, see the PR).
+	_streams[&"chime"] = [CHIME_STREAM]
 	for cue: StringName in POOL_SIZES:
 		var pool: Array[Voice] = []
 		for i: int in POOL_SIZES[cue]:
@@ -137,21 +140,13 @@ func tracked_count() -> int:
 	return _pouncers.size()
 
 
-func get_hiss_stream() -> AudioStreamWAV:
+func get_hiss_stream() -> AudioStream:
 	return _hiss
 
 
-func get_stream(cue: StringName) -> AudioStreamWAV:
-	return _streams.get(cue)
-
-
-## The baked whistle whose length is nearest a tell of `duration_s`.
-func get_whistle_stream(duration_s: float) -> AudioStreamWAV:
-	var best: Array = WHISTLE_STREAMS[0]
-	for entry: Array in WHISTLE_STREAMS:
-		if absf(entry[0] - duration_s) < absf(best[0] - duration_s):
-			best = entry
-	return best[1]
+## The recorded takes of `cue`.
+func get_streams(cue: StringName) -> Array:
+	return _streams.get(cue, [])
 
 
 func _on_node_added(node: Node) -> void:
@@ -170,6 +165,7 @@ func _on_node_added(node: Node) -> void:
 	_link(pounce, node.parried, _on_parried.bind(pounce))
 	_link(pounce, node.bottle_burst, _on_bottle_burst.bind(pounce))
 	if pounce.damageable != null:
+		_link(pounce, pounce.damageable.damaged, _on_damaged.bind(pounce))
 		_link(pounce, pounce.damageable.died, _on_died.bind(pounce))
 	_link(pounce, node.tree_exiting, _detach.bind(id))
 	_pouncers[id] = pounce
@@ -190,7 +186,7 @@ func _detach(id: int) -> void:
 		var sig: Signal = link[0]
 		if sig.is_connected(link[1]):
 			sig.disconnect(link[1])
-	_silence(pounce, [&"whistle", &"whoosh", &"landing", &"parried", &"burst"])
+	_silence(pounce, [&"whistle", &"whoosh", &"landing", &"parried", &"burst", &"pain"])
 	_release_loop(pounce, true)
 	_pouncers.erase(id)
 
@@ -207,7 +203,7 @@ func _silence_stock_audio(pounce: Pounce) -> void:
 
 
 func _on_tell(duration_s: float, pounce: Pounce) -> void:
-	_play(&"whistle", pounce, Tune.data.jackal_pouncer_audio_whistle_db, get_whistle_stream(duration_s))
+	_play(&"whistle", pounce, Tune.data.jackal_pouncer_audio_whistle_db, duration_s)
 
 
 func _on_leap(_landing_point: Vector3, pounce: Pounce) -> void:
@@ -234,8 +230,24 @@ func _on_bottle_burst(_weakpoint_id: StringName, pounce: Pounce) -> void:
 	_play(&"burst", pounce, Tune.data.jackal_pouncer_audio_burst_db)
 
 
+## A body shot: a short squeal, not while the bottle's own burst or the death cry speaks.
+func _on_damaged(_amount: float, _source: Node, _is_weakpoint: bool, pounce: Pounce) -> void:
+	if pounce.damageable.health <= 0.0 or (pounce.node as PouncerScript).is_dead:
+		return # `died` follows
+	if _pain_busy(pounce):
+		return
+	_play(&"pain", pounce, PAIN_DB)
+
+
+func _pain_busy(pounce: Pounce) -> bool:
+	for voice: Voice in _pools[&"pain"]:
+		if voice.pouncer == pounce.node and voice.end_s > _clock_s:
+			return true
+	return false
+
+
 func _on_died(_source: Node, _by_weakpoint: bool, pounce: Pounce) -> void:
-	_silence(pounce, [&"whistle", &"whoosh"])
+	_silence(pounce, [&"whistle", &"whoosh", &"pain"])
 	_release_loop(pounce, true)
 	_play(&"death", pounce, Tune.data.jackal_pouncer_audio_death_db)
 
@@ -323,18 +335,21 @@ func _release_loop(pounce: Pounce, immediately: bool) -> void:
 				loop.player.stop()
 
 
-func _play(cue: StringName, pounce: Pounce, volume_db: float, stream: AudioStreamWAV = null) -> void:
+## `fit_s` > 0 stretches the take by pitch so it lasts exactly that long (the whistle is the tell's countdown).
+func _play(cue: StringName, pounce: Pounce, volume_db: float, fit_s: float = 0.0) -> void:
 	var pool: Array[Voice] = _pools[cue]
 	var voice: Voice = pool[0]
 	for other: Voice in pool: # a free voice, else the one closest to finishing
 		if other.end_s < voice.end_s:
 			voice = other
-	var jitter: float = Tune.data.jackal_pouncer_audio_pitch_jitter
 	var db_jitter: float = Tune.data.jackal_pouncer_audio_volume_jitter_db
 	var player: AudioStreamPlayer3D = voice.player
-	player.stream = stream if stream != null else _streams[cue]
-	# the whistle's pitch is the countdown to take-off: keep it exact, vary only the voice
-	player.pitch_scale = pounce.pitch if cue == &"whistle" else pounce.pitch * (1.0 + _rng.randf_range(-jitter, jitter))
+	player.stream = _takes.pick(cue, _streams[cue])
+	# the whistle's pitch is the countdown to take-off: keep it exact, vary only the take
+	if fit_s > 0.0:
+		player.pitch_scale = player.stream.get_length() / fit_s
+	else:
+		player.pitch_scale = pounce.pitch * _takes.pitch()
 	player.volume_db = volume_db + _rng.randf_range(-db_jitter, db_jitter)
 	# up close, 3D gain would push past the cue's own level
 	player.max_db = volume_db + db_jitter
