@@ -25,6 +25,10 @@ const NOISE_SEED_POS_Y := 19.4
 ## otherwise follows the active viewport Camera3D automatically.
 @export var target_camera: Camera3D = null
 
+## Player-camera mode (#650): only the trauma shake runs. No weapon recoil kick (it would rotate the
+## camera the weapons aim along) and no Rage/kill hit-stop here (Hurtbox's hit-stop covers weakpoints).
+@export var shake_only: bool = false
+
 ## Live telemetry values (read by HUD overlays and headless tests).
 var trauma: float = 0.0
 var recoil_pitch_deg: float = 0.0
@@ -60,12 +64,16 @@ var _applied_pos_offset: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group(&"camera_feel")
+	if not Events.player_died.is_connected(_on_player_died):
+		Events.player_died.connect(_on_player_died)
 	_last_ticks_usec = Time.get_ticks_usec()
 	_connect_events()
 	_sync_bound_camera()
 
 
 func _exit_tree() -> void:
+	if Events.player_died.is_connected(_on_player_died):
+		Events.player_died.disconnect(_on_player_died)
 	_disconnect_events()
 	_end_hitstop()
 	_restore_camera(_bound_camera)
@@ -321,6 +329,8 @@ func _step_hitstop(real_dt: float) -> void:
 
 
 func _request_hitstop(base_duration_s: float) -> void:
+	if shake_only:
+		return
 	var tune: Tuning = Tune.data
 	var intensity: float = maxf(tune.impact_feel_intensity, 0.0)
 	if intensity <= 0.0 or base_duration_s <= 0.0:
@@ -342,18 +352,25 @@ func _request_hitstop(base_duration_s: float) -> void:
 	if _hitstop_cooldown_remaining_s > 0.0:
 		return
 
-	_pre_hitstop_time_scale = Engine.time_scale if Engine.time_scale > 0.0 else 1.0
+	_pre_hitstop_time_scale = Hurtbox.base_time_scale() if Hurtbox.base_time_scale() > 0.0 else 1.0
 	is_hitstop_active = true
 	hitstop_remaining_s = duration_s
 	_hitstop_cooldown_remaining_s = tune.hitstop_cooldown_s
-	Engine.time_scale = clampf(tune.hitstop_time_scale, 0.01, 1.0)
+	Hurtbox.begin_slow(clampf(tune.hitstop_time_scale, 0.01, 1.0))
 	hitstop_trigger_count += 1
+
+
+## Death: nothing may keep the game slow into the death screen or the restart.
+func _on_player_died() -> void:
+	is_hitstop_active = false
+	hitstop_remaining_s = 0.0
+	Hurtbox.reset_time_scale()
 
 
 func _end_hitstop() -> void:
 	if not is_hitstop_active:
 		return
-	Engine.time_scale = _pre_hitstop_time_scale if _pre_hitstop_time_scale > 0.0 else 1.0
+	Hurtbox.end_slow()
 	is_hitstop_active = false
 	hitstop_remaining_s = 0.0
 
@@ -362,6 +379,10 @@ func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -
 	var tune: Tuning = Tune.data
 	var intensity: float = maxf(tune.impact_feel_intensity, 0.0)
 	if intensity <= 0.0:
+		return
+	if shake_only:
+		if mode == &"volley":
+			add_trauma(tune.recoil_volley_trauma)
 		return
 
 	var pitch_deg: float = 0.0

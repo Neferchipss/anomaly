@@ -9,8 +9,10 @@ const DamageableScript := preload("res://combat/damageable.gd")
 @export var is_weakpoint: bool = false
 
 ## Hit-stops still running; only the last one to end restores the speed.
+const MAX_INTENSITY_SCALE := 1.5
 static var _stops: int = 0
-static var _speed_before: float = 1.0
+static var _stop_scales: Array[float] = []
+static var _base_scale: float = 1.0
 
 
 func _ready() -> void:
@@ -37,19 +39,56 @@ func hit(amount: float, source: Node) -> float:
 
 
 ## Almost freezes the game for `seconds` of real time. Overlapping stops (weakpoint, parry) share
-## one count, so the speed comes back only when the last one ends.
+## one count, so the speed comes back only when the last one ends. The duration is scaled by the
+## Options "Camera shake and hit-stop" slider (`impact_feel_intensity`): 0 does nothing at all.
 static func hit_stop(tree: SceneTree, seconds: float, time_scale: float) -> void:
+	seconds *= clampf(Tune.data.impact_feel_intensity, 0.0, MAX_INTENSITY_SCALE)
 	if seconds <= 0.0:
 		return
-	if _stops == 0:
-		_speed_before = Engine.time_scale
-	_stops += 1
-	Engine.time_scale = time_scale
+	begin_slow(time_scale)
 	# real time: the timer must not be slowed by the stop it ends
-	tree.create_timer(seconds, true, false, true).timeout.connect(_end_hit_stop)
+	tree.create_timer(seconds, true, false, true).timeout.connect(end_slow)
 
 
-static func _end_hit_stop() -> void:
+## Starts one slow-down on the shared stack (CameraFeel's kill and Rage hit-stops use it too).
+static func begin_slow(time_scale: float) -> void:
+	_stops += 1
+	_stop_scales.append(time_scale)
+	_apply()
+
+
+## Ends one slow-down (the oldest one); with none left the speed is the base scale again.
+static func end_slow() -> void:
+	if _stops <= 0:
+		return
 	_stops -= 1
-	if _stops == 0:
-		Engine.time_scale = _speed_before
+	_stop_scales.pop_front()
+	_apply()
+
+
+## The slow motion's scale (BossFeel drives it). Hit-stops multiply on top of it.
+static func set_base_scale(scale: float) -> void:
+	_base_scale = scale
+	_apply()
+
+
+## The one place `Engine.time_scale` is written: base scale x the lowest active hit-stop scale.
+static func _apply() -> void:
+	var s: float = _base_scale
+	if not _stop_scales.is_empty():
+		s *= _stop_scales.min()
+	Engine.time_scale = s if (_stops > 0 or _base_scale != 1.0) else 1.0
+
+
+## Drops every hit-stop and the base scale: back to exactly 1.0 (death, restart, level change,
+## quit to title, pause, a freed scene).
+static func reset_time_scale() -> void:
+	_stops = 0
+	_stop_scales.clear()
+	_base_scale = 1.0
+	Engine.time_scale = 1.0
+
+
+## The speed the game runs at when no hit-stop is on.
+static func base_time_scale() -> float:
+	return _base_scale

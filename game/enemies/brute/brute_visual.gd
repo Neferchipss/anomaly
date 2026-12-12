@@ -56,10 +56,10 @@ var _sparks: CPUParticles3D
 var _mat_barrel: ShaderMaterial
 var _mat_drum: ShaderMaterial
 var _mat_tank: ShaderMaterial
+var _mat_burst: ShaderMaterial
 var _arm_pivot: Node3D
 var _arm_meshes: Array[MeshInstance3D] = []
 var _tank_blast: CPUParticles3D
-var _tank_light: OmniLight3D
 var _tank_detonated: bool = false
 var _tank_flash_left: float = 0.0
 var _ring_group: Node3D
@@ -233,6 +233,10 @@ func stomp_slam() -> void:
 
 ## `progress` 0 hides the ring; the edge sweeps outward and the disk marks the danger area.
 func set_stomp_ring(progress: float, radius_m: float) -> void:
+	if _ring_group == null:
+		if progress <= 0.0:
+			return
+		_build_stomp_ring() # built on the first stomp: a ring that is never drawn costs no items at spawn
 	_ring_group.visible = progress > 0.0
 	if progress <= 0.0:
 		return
@@ -252,11 +256,11 @@ func detonate_tank() -> void:
 	_tank_flash_left = 0.0
 	_tank_blast.restart()
 	_tank_blast.emitting = true
-	_tank_light.visible = true
-	_tank_light.light_energy = 14.0
-	var tw := create_tween()
-	tw.tween_property(_tank_light, "light_energy", 0.0, 0.5)
-	tw.tween_callback(func() -> void: _tank_light.visible = false)
+	if _mat_burst != null: # emissive flash, no light (enemy budget: one light)
+		_mat_burst.set_shader_parameter(&"emissive_enabled", true)
+		_mat_burst.set_shader_parameter(&"emissive_energy", 14.0)
+		var tw := create_tween()
+		tw.tween_property(_mat_burst, "shader_parameter/emissive_energy", GLOW_IDLE, 0.5)
 
 
 func play_death(_by_weakpoint: bool) -> void:
@@ -327,7 +331,7 @@ func _build_rig() -> void:
 			var source := part.mesh.surface_get_material(i) as BaseMaterial3D
 			if source == null:
 				continue
-			var own: bool = part_name in ["feed_drum", "rear_tank", "gatling_barrel"]
+			var own: bool = part_name in ["feed_drum", "rear_tank", "rear_tank_burst", "gatling_barrel"]
 			var mat: ShaderMaterial
 			if own:
 				mat = _make_model_mat(source, part_name)
@@ -340,6 +344,8 @@ func _build_rig() -> void:
 				_mat_drum = mat
 			elif part_name == "rear_tank":
 				_mat_tank = mat
+			elif part_name == "rear_tank_burst":
+				_mat_burst = mat
 			elif part_name == "gatling_barrel":
 				_mat_barrel = mat
 	for part_name: String in ["body", "torso", "head", "leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel"]:
@@ -394,7 +400,6 @@ func _build_rig() -> void:
 	_sparks.position = _drum_center
 	add_child(_sparks)
 	_build_tank_fx()
-	_build_stomp_ring()
 	# Tracer beam along the current sweep line (starts at the muzzle, 30 m long toward -Z).
 	var tracer_mat := StandardMaterial3D.new()
 	tracer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -516,13 +521,6 @@ func _build_tank_fx() -> void:
 	_tank_blast.mesh = blast_mesh
 	_tank_blast.position = _tank_center
 	add_child(_tank_blast)
-	_tank_light = OmniLight3D.new()
-	_tank_light.name = "TankLight"
-	_tank_light.position = _tank_center + Vector3(0, 0.6, 0.4)
-	_tank_light.light_color = AMBER
-	_tank_light.omni_range = 9.0
-	_tank_light.visible = false
-	add_child(_tank_light)
 
 
 ## Stomp ground ring: red-orange (never cyan, never weakpoint amber), flat on the floor.

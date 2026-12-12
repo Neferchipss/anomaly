@@ -3,7 +3,7 @@ extends Node3D
 ## Level 5 walk C5A (#446): the Breach Intake. Orange daylight, then dark steel ribs and a descent
 ## to the Furnace Foundry's upper overlook. Giant pistons cycle overhead (visual only, no collision;
 ## the lowest a head ever gets is `PISTON_MIN_CLEARANCE_M` above the floor, so they never block the
-## path). Fuse banks (group `fuse_bank`, meta `d006_stub`) are D-006 stubs.
+## path). Fuse banks (group `fuse_bank`, meta `salvage_prop`) are smashable salvage props.
 
 const PISTON_PERIOD_S := 3.4
 const PISTON_STROKE_M := 5.0
