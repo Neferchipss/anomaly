@@ -191,6 +191,7 @@ func _ready() -> void:
 	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.hit_landed.connect(_on_hit_landed)
 	set_process(false)
+	_connect_level_reset()
 
 
 func _exit_tree() -> void:
@@ -198,6 +199,28 @@ func _exit_tree() -> void:
 		Events.weapon_fired.disconnect(_on_weapon_fired)
 	if Events.hit_landed.is_connected(_on_hit_landed):
 		Events.hit_landed.disconnect(_on_hit_landed)
+	_disconnect_level_reset()
+
+
+## A new or restarted level starts clean: no stains, holes or gibs from the last run (#1553).
+func _connect_level_reset() -> void:
+	var tree: SceneTree = get_tree()
+	if tree != null and not tree.scene_changed.is_connected(_on_level_reset):
+		tree.scene_changed.connect(_on_level_reset)
+	if not Events.restart_requested.is_connected(_on_level_reset):
+		Events.restart_requested.connect(_on_level_reset)
+
+
+func _disconnect_level_reset() -> void:
+	var tree: SceneTree = get_tree()
+	if tree != null and tree.scene_changed.is_connected(_on_level_reset):
+		tree.scene_changed.disconnect(_on_level_reset)
+	if Events.restart_requested.is_connected(_on_level_reset):
+		Events.restart_requested.disconnect(_on_level_reset)
+
+
+func _on_level_reset() -> void:
+	clear_all()
 
 
 func _process(delta: float) -> void:
