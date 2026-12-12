@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://enemies/boss/boss_cable.gd" id="1_cable"]
-[ext_resource type="Script" path="res://combat/damageable.gd" id="2_dmg"]
+[ext_resource type="Script" path="res://enemies/boss/boss_part_damageable.gd" id="2_dmg"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="3_hurt"]
 [ext_resource type="Script" path="res://combat/parryable_attack.gd" id="4_attack"]
 [ext_resource type="Script" path="res://enemies/base/parry_tell.gd" id="5_tell"]

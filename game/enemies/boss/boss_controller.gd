@@ -171,14 +171,21 @@ func _enter_phase(n: int) -> void:
 
 
 ## Brings every part into the state phase `n` expects, for a fresh start (debug or checkpoint).
+## Weakpoints of later phases start dark and unshootable: `_enable_weakpoints` opens them in their
+## phase or the window before it, so none can be destroyed early and soft-lock the fight (#1568).
 func _reset_parts_for(n: int) -> void:
 	if n >= 2:
 		for arm: BossArm in arms:
 			arm.retire()
 	if n == 2 or n == 3:
-		core.reset()
+		core.reset() # valves come back disabled
 		for cable: BossCable in cables:
 			cable.reset()
+	if n == 1:
+		core.set_valves_enabled(false)
+	if n <= 2:
+		for cable: BossCable in cables:
+			cable.set_weakpoint_enabled(false)
 	if n == 3:
 		core.retire_valves()
 	if n == 4:

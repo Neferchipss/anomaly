@@ -590,9 +590,16 @@ func set_weakpoint_enabled(on: bool) -> void:
 	if _cut_done:
 		return
 	_anchor.collision_layer = 4 if on else 0
+	# no blast or stray hit reaches it either while it is not live (#1568)
+	(_damageable as BossPartDamageable).locked = not on
 	# the modelled housing stays; only the amber weakpoint goes dark when it cannot be shot
 	_anchor_mat.emission_enabled = on
 	_anchor_mat.albedo_color = AMBER if on else DEAD_ANCHOR
+
+
+## True while the anchor shows its amber weakpoint glow (the phase has it live).
+func is_weakpoint_lit() -> bool:
+	return not _cut_done and _anchor_mat != null and _anchor_mat.emission_enabled
 
 
 ## Kills the anchor through the damage contract (what a lethal shot does).
