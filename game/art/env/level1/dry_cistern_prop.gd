@@ -31,6 +31,7 @@ static var _cache: Dictionary = {}
 
 
 func _ready() -> void:
+	L1Detail.dress_arena_of(self)
 	if glb_path.is_empty() or get_child_count() > 0:
 		return
 	var inst := _instantiate_glb(glb_path)
