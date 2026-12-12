@@ -21,7 +21,7 @@ const DEFAULTS: Dictionary = {
 	&"mouse_sensitivity": ["controls", null],
 	&"invert_y": ["controls", false],
 	&"stick_look_speed": ["controls", null],
-	&"response_curve": ["controls", "linear"],
+	&"response_curve": ["controls", "exponential"],
 	&"deadzone_inner": ["controls", 0.15],
 	&"deadzone_outer": ["controls", 0.05],
 	&"aim_assist": ["controls", 50],
@@ -98,6 +98,8 @@ const WINDOW_MODES: Dictionary = {
 }
 const META_SHADOW := &"_quality_shadow"
 const META_BRIGHTNESS := &"_brightness_base"
+const META_LOW_QUALITY := &"_quality_low_base"
+const META_COMIC := &"_quality_comic_base"
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
 	&"look_up", &"look_down", &"look_left", &"look_right",
@@ -551,8 +553,13 @@ func _apply_scene_video() -> void:
 func _apply_scene_node(node: Node) -> void:
 	if node is WorldEnvironment:
 		apply_brightness_to(node as WorldEnvironment)
+		apply_quality_to_compositor((node as WorldEnvironment).compositor)
 	elif node is Light3D:
 		apply_quality_to(node as Light3D)
+	elif node is Camera3D:
+		apply_quality_to_compositor((node as Camera3D).compositor)
+	else:
+		apply_quality_to_vfx(node)
 	for child: Node in node.get_children():
 		_apply_scene_node(child)
 
@@ -581,6 +588,37 @@ func apply_quality_to(light: Light3D) -> void:
 	light.shadow_enabled = bool(light.get_meta(META_SHADOW)) and get_value(&"quality") != "low"
 
 
+## Low quality cheapens an explosion, gore or gunfire effect; high gives back what it had.
+func apply_quality_to_vfx(node: Node) -> void:
+	if not (node is ExplosionVfx or node is GoreVfx or node is GunfireVfx):
+		return
+	if not node.has_meta(META_LOW_QUALITY):
+		node.set_meta(META_LOW_QUALITY, node.get(&"low_quality"))
+	node.set(&"low_quality", bool(node.get_meta(META_LOW_QUALITY)) or get_value(&"quality") == "low")
+
+
+## Low quality switches the comic grain pass off and the outline to its cheap preset (the outline
+## stays on, so the comic look reads); high gives the compositor back as the scene had it.
+func apply_quality_to_compositor(compositor: Compositor) -> void:
+	if compositor == null:
+		return
+	var low: bool = get_value(&"quality") == "low"
+	for effect: CompositorEffect in compositor.compositor_effects:
+		if effect == null:
+			continue
+		if effect is CompositorComicGrain:
+			var grain := effect as CompositorComicGrain
+			if not grain.has_meta(META_COMIC):
+				grain.set_meta(META_COMIC, grain.grain_enabled)
+			grain.grain_enabled = bool(grain.get_meta(META_COMIC)) and not low
+		elif effect is CompositorComicOutline:
+			var outline := effect as CompositorComicOutline
+			if not outline.has_meta(META_COMIC):
+				outline.set_meta(META_COMIC, outline.quality_preset)
+			outline.quality_preset = CompositorComicOutline.QualityPreset.LOW_ROBERTS_CROSS if low \
+					else int(outline.get_meta(META_COMIC))
+
+
 func _hook_tree() -> void:
 	if _tree_hooked:
 		return
@@ -596,6 +634,11 @@ func _on_node_added(node: Node) -> void:
 		# The environment resource may be assigned after the node enters the tree.
 		(func() -> void:
 			if is_instance_valid(node):
-				apply_brightness_to(node as WorldEnvironment)).call_deferred()
+				apply_brightness_to(node as WorldEnvironment)
+				apply_quality_to_compositor((node as WorldEnvironment).compositor)).call_deferred()
 	elif node is Light3D:
 		apply_quality_to(node as Light3D)
+	elif node is Camera3D:
+		apply_quality_to_compositor((node as Camera3D).compositor)
+	else:
+		apply_quality_to_vfx(node)
