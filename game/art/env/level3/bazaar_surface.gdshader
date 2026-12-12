@@ -62,6 +62,11 @@ group_uniforms bazaar;
 uniform int surface_kind = 0;
 uniform vec3 accent_color : source_color = vec3(0.45, 0.40, 0.35);
 uniform vec3 ink_color : source_color = vec3(0.24, 0.19, 0.16);
+// how much of the procedural pattern shows (#1057: painted bands replace most of it)
+uniform float pattern_strength : hint_range(0.0, 1.0) = 1.0;
+
+// hand-painted albedo detail, Level 1's shader (#964); off until a material sets a detail strength
+#include "res://art/env/level1/l1_detail.gdshaderinc"
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
@@ -113,6 +118,9 @@ vec3 pattern(vec3 base, vec3 p, vec3 n, float px) {
 	vec2 side = normalize(vec2(-n.z, n.x) + vec2(1e-5, 0.0));
 	vec2 uv = flat_top ? p.xz : vec2(dot(p.xz, side), p.y);
 	vec3 col = base;
+	if (surface_kind < 0) {
+		return base; // kit pieces: painted detail only
+	}
 	if (surface_kind == 0) {
 		// street asphalt: dust drifts at the edges, oil stains, hairline cracks, a patched trench
 		float drift = smoothstep(3.6, 5.4, abs(p.x)) * (0.55 + 0.45 * vnoise(p.xz * 0.7));
@@ -196,7 +204,7 @@ vec3 pattern(vec3 base, vec3 p, vec3 n, float px) {
 		col *= 0.88 + 0.2 * hash21(vec2(floor((flat_top ? p.x : p.y) / 0.32), 6.0));
 		col = mix(col, ink_color, ink_line(slat, 0.012, px) * 0.8);
 	}
-	return col;
+	return mix(base, col, pattern_strength);
 }
 
 void vertex() {
@@ -209,7 +217,8 @@ void vertex() {
 void fragment() {
 	vec4 tex = texture(albedo_texture, UV);
 	float px = max(length(fwidth(v_world_pos)) * 0.7, 0.001);
-	ALBEDO = pattern(albedo_color.rgb * tex.rgb, v_world_pos, normalize(v_world_normal), px);
+	vec3 wn = normalize(v_world_normal);
+	ALBEDO = l1_detail(pattern(albedo_color.rgb * tex.rgb, v_world_pos, wn, px), v_world_pos, wn, UV);
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
 
