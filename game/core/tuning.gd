@@ -548,6 +548,8 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
 ## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
 @export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
+## Most non-chute enemies an arena instantiates per frame, so a big wave never lands in one frame (#787).
+@export_range(1, 16, 1) var arena_spawns_per_frame: int = 2
 ## Seconds for an arena lock-in door slab to slide closed on entry.
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
