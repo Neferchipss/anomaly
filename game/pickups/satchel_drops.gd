@@ -37,5 +37,6 @@ func _drop_satchel(from: Vector3) -> void:
 	if floor_point == null:
 		return
 	var pickup: Node3D = SATCHEL_PICKUP.instantiate()
+	pickup.set(&"respawns", false)
 	pickup.position = floor_point
 	add_child(pickup)

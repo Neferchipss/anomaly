@@ -135,6 +135,16 @@ Health (`health_small`) on three rooftops; ammo (`ammo_rifle_pickup` + `ammo_vol
 ## Exit lamps (task #830)
 
 `BreadcrumbLamps` (the Level 1 script, `levels/level1/breadcrumb_lamps.gd`, warm-white `#fff4e0`, no shadows) sits at each arena's exit stub: 4 lamps in a line leading out of the exit opening plus one `ExitGlow` spot (5 lights per arena). Dim until `Events.arena_cleared` for the arena id, then they fade up. A1 `l3_a1_slanted_bazaar`: lamps on the exit corridor axis (x 0, z -23.4 to -27.2). A2 `l3_a2_overpass_plaza`: lamps in the exit stub (x +8, z -20.4 to -24.7); it follows the arena clear, not `NorthTunnelShutter`. Test: `game/tests/test_l3_exit_lamps.gd`.
+## The Dump (`dump/l3_dump.tscn`, task #1126)
+
+D-006's could-have smash room: a 7 x 16 m junk shed against the east wall of C3A's end plaza (level space `x 7..14`, `z -210..-226`), door facing the street at `z -213`, well off the centre line. `level_3.tscn` instances it as `Dump`; deleting that node removes the whole feature.
+
+- **Rule:** the 60 s clock starts when you step in (or break something). Break all 30 props in time and the Contraband `l3_dump` appears. Out of time: leave and step in again for fresh props and clock.
+- **Props:** `junk`, `drum` and `lamp` only, `marked = false` (no supply drops, no Salvage). Two screens make a zigzag, so some are only reachable by moving.
+- **Cost:** the street only holds the shed shell. The room is built the first time you come within 4 m of the door and hidden when you leave.
+- **Test:** `game/tests/test_l3_dump.gd`. **Proof:** `tools/shots/task-1126.json` drives `dump/proof/l3_dump_proof.tscn`.
+- **Levels lane standard:** tests fast target clearing on the move; says people piled what they could not carry; the shed sits in the wreck-facing avenue's side, never blocking the view; one door, one room; a bone frame and a bare bulb mark the way in, no reserved colours.
+
 ## Street dressing (#902)
 
 `l3_street_dressing.tscn` (instanced as `StreetDressing` in `level_3.tscn`, level-space positions) holds 27 SAM 3D props (gas cylinders, toolboxes, oil lanterns, wheelbarrows, pallet stacks, jerry cans) in clusters of 2-4 against the street walls and arena rims: entry-yard stash and barrow, plaza swap, breach cart, and four camps in the Overpass Plaza corners. Test `test_l3_dressing.gd` raycasts each onto the floor, checks fight-lane and light clearance, and caps the added draw items. Re-place a prop by editing its transform; keep it >= 2 m off the chute-to-centre lanes.
