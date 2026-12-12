@@ -66,6 +66,8 @@ var _rage_scale: float = 1.0
 ## True while a Rage shot's hit is being applied, so a kill it causes can be told apart.
 var _applying_rage_hit: bool = false
 var _rage_burst_left: int = 0
+var _fire_was_down: bool = false
+var _fire_pressed_this_tick: bool = false
 var _rage_burst_timer: float = 0.0
 var _rage_burst_interval: float = 0.0
 var _rage_burst_round_damage: float = 0.0
@@ -118,6 +120,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# our own edge detector: a press is "fresh" on the first tick the trigger is down, however it arrived
+	var fire_down: bool = Input.is_action_pressed(&"fire")
+	_fire_pressed_this_tick = fire_down and not _fire_was_down
+	_fire_was_down = fire_down
 	for mode: WeaponMode in modes:
 		_tick_mode(mode, delta)
 	_quick_hands_left = maxf(_quick_hands_left - delta, 0.0)
@@ -140,11 +146,14 @@ func _physics_process(delta: float) -> void:
 	if _reload_left > 0.0 and _mode.id == &"volley" and _ammo[_mode.id].in_mag > 0 \
 			and Input.is_action_just_pressed(&"fire"):
 		_cancel_reload()
+	var fresh_press: bool = _fire_pressed_this_tick or Input.is_action_just_pressed(&"fire")
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
 	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
-	if trigger and can_fire and (_rage_shot_ready or _ammo[_mode.id].in_mag > 0):
-		_shoot()
+	# the Rage shot needs a fresh press; a trigger held from before waits (normal rounds still fire)
+	var rage_now: bool = _rage_shot_ready and fresh_press
+	if trigger and can_fire and (rage_now or _ammo[_mode.id].in_mag > 0):
+		_shoot(rage_now)
 	elif can_fire and _ammo[_mode.id].in_mag <= 0 and not _rage_shot_ready \
 			and Input.is_action_just_pressed(&"fire"):
 		dry_fired.emit(_mode.id)
@@ -422,18 +431,20 @@ func _fill_magazine(mode: WeaponMode) -> bool:
 	return rounds > 0
 
 
-func _shoot() -> void:
+func _shoot(allow_rage: bool = true) -> void:
 	# adding to the leftover keeps the average rate right when it isn't a whole number of ticks
 	_ammo[_mode.id].cooldown += 1.0 / _mode.fire_rate()
 	# the Rage shot costs no ammo, ignores range falloff, staggers hits, and takes the mode's shape
-	var is_rage_shot: bool = _rage_shot_ready
-	_rage_shot_ready = false
+	var is_rage_shot: bool = _rage_shot_ready and allow_rage
 	if is_rage_shot:
+		_rage_shot_ready = false
+		Events.rage_shot_spent.emit()
 		_rage_scale = 1.0
 		if _bonus_loaded:
 			_rage_scale = Tune.data.skill_second_round_damage / Tune.data.rage_shot_damage
 			_bonus_loaded = false
 		_shoot_rage()
+		Events.rage_shot_fired.emit(modes.find(_mode))  # after weapon_fired so the boom replays that shot
 		return
 	_ammo[_mode.id].in_mag -= 1
 	var aim: Node3D = get_parent() as Node3D
@@ -728,6 +739,10 @@ func _damage(
 	_damage_hit(body, point, normal, amount, is_rage_shot, staggered)
 
 
+## Hot Volley asks for this many times the remaining health; `damage_for` clamps it to the health left.
+const HOT_VOLLEY_OVERKILL := 1000.0
+
+
 func _damage_hit(
 	body: Node,
 	point: Vector3,
@@ -740,6 +755,8 @@ func _damage_hit(
 	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
 		var target: Node = hurtbox.damageable.get_parent()
+		if _hot_volley_kills(target, is_rage_shot):
+			amount = hurtbox.damageable.health * HOT_VOLLEY_OVERKILL
 		var weak: bool = hurtbox.is_weakpoint
 		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
 		Events.hit_landed.emit(target, point, normal, dealt, weak, is_rage_shot)
@@ -750,6 +767,8 @@ func _damage_hit(
 	var health: DamageableScript = DamageableScript.find_on(body)
 	if body.has_method(&"apply_damage"):
 		var target: Node = _resolve_damage_target(body)
+		if _hot_volley_kills(target, is_rage_shot) and &"health" in target:
+			amount = float(target.get(&"health"))
 		Events.hit_landed.emit(body, point, normal, amount, false, is_rage_shot)
 		body.call(&"apply_damage", amount, source)
 		if is_rage_shot:
@@ -761,6 +780,16 @@ func _damage_hit(
 			_apply_rage_stagger(body, staggered)
 	else:
 		Events.hit_landed.emit(body, point, normal, 0.0, false, is_rage_shot)
+
+
+## Hot Volley (Mercy Bad Idea): a volley pellet kills a Jackal Claw or Pouncer.
+func _hot_volley_kills(target: Node, is_rage_shot: bool) -> bool:
+	if is_rage_shot or _mode.id != &"volley" or target == null:
+		return false
+	if not (target.is_in_group(&"jackal_claw") or target.is_in_group(&"jackal_pouncer")):
+		return false
+	var bad_ideas: Node = get_node_or_null(^"/root/BadIdeas")
+	return bad_ideas != null and bool(bad_ideas.call(&"applies", &"hot_volley"))
 
 
 func _apply_rage_stagger(target: Node, staggered: Array[Node]) -> void:

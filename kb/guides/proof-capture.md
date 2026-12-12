@@ -77,7 +77,7 @@ node scripts/agent-tools.mjs clip
 1. Launches Godot with `--rendering-driver vulkan --fixed-fps <capture_fps> --write-movie` so every frame advances deterministically regardless of GPU frame time.
 2. Uses `game/tools/clip_rig.tscn` whenever camera motion (`orbit`, `position`→`end_position`, `look_at`→`end_look_at`, `rotation_deg`→`end_rotation_deg`), target following (`spawn_scene` / `focus_path` + `focus_offset`), or scripted input (`input_hold`, `timeline`) is configured; otherwise launches `scene` directly.
 3. Supersamples up to 2× (capped at 1280×720) and runs two-pass `ffmpeg` Lanczos + `palettegen`/`paletteuse` encoding to keep GIFs crisp and under 5 MB (automatically stepping down palette/fps/width if a busy clip exceeds `max_mb`).
-4. Uploads the result to the `proofs` release (`--clobber`) and prints `![proof](https://github.com/<owner>/<repo>/releases/download/proofs/task-<n>-<name>.gif)`.
+4. Uploads the result to the `proofs-2` release (`PROOF_RELEASE` in `scripts/agent-tools.mjs`; the first `proofs` release is full at GitHub's 1000-asset limit) (`--clobber`) and prints `![proof](https://github.com/<owner>/<repo>/releases/download/proofs-2/task-<n>-<name>.gif)`.
 
 ### Useful clip options
 - `format`: `"gif"` (default, embeds as `![proof](...)`) or `"mp4"` (H.264, prints `<video ...>`). Prefer `"gif"` for PR proofs so GitHub and the dashboard render it inline.
@@ -94,7 +94,7 @@ gh release upload proofs game/proof_out/task-9-chase.png --clobber
 ```
 Name files `task-<issue>-<what>.png` (or `.gif`) so they never collide. Put the returned markdown link under `### Proof` in the PR body:
 ```markdown
-![proof](https://github.com/<owner>/<repo>/releases/download/proofs/task-9-chase.png)
+![proof](https://github.com/<owner>/<repo>/releases/download/proofs-2/task-9-chase.png)
 ```
 
 ## Art tasks

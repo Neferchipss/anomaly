@@ -18,6 +18,8 @@ const STUCK_MIN_MOVE_M := 0.35
 const ENEMY_TOO_CLOSE_M := 4.5
 const VOLLEY_RANGE_M := 8.0
 const RIFLE_MAX_RANGE_M := 19.0
+const SATCHEL_THROW_RANGE_M := 9.0
+const SATCHEL_FUSE_S := 0.7
 const BOT_ACTIONS: Array[StringName] = [
 	&"move_forward",
 	&"move_back",
@@ -63,6 +65,8 @@ var _world_root: Node = null
 var _player: CharacterBody3D = null
 var _camera: Camera3D = null
 var _gun: Node = null
+var _satchel: Node = null
+var _satchel_fuse_s: float = 0.0
 var _arena: Node3D = null
 var _arena_trigger: Area3D = null
 var _arena_checkpoint_spawn: Marker3D = null
@@ -312,6 +316,7 @@ func _physics_process(delta: float) -> void:
 
 	_step_movement(delta, target, has_los, dist)
 	_step_combat(delta, target, has_los, dist)
+	_step_satchel(delta, target, has_los, dist)
 
 
 func _step_arena_entry(delta: float) -> void:
@@ -520,6 +525,24 @@ func _step_combat(delta: float, target: Node3D, has_los: bool, target_dist: floa
 	else:
 		Input.action_release(&"fire")
 		_fire_held_last_tick = false
+
+
+## Throws a satchel at a target in blast range, then detonates it once it is armed (#1321).
+## Only when a Satchel ability exists and is unlocked; the bot never used one before.
+func _step_satchel(delta: float, target: Node3D, has_los: bool, target_dist: float) -> void:
+	if _satchel == null or not is_instance_valid(_satchel):
+		return
+	if bool(_satchel.call(&"has_live_charge")):
+		_satchel_fuse_s += delta
+		if _satchel_fuse_s >= SATCHEL_FUSE_S:
+			_satchel.call(&"press")
+		return
+	_satchel_fuse_s = 0.0
+	if target == null or not has_los or target_dist > SATCHEL_THROW_RANGE_M or target_dist < 2.5:
+		return
+	if int(_satchel.call(&"get_satchel_count")) <= 0:
+		return
+	_satchel.call(&"press")
 
 
 func _trigger_reload() -> void:
@@ -770,6 +793,8 @@ func _discover_scene_nodes() -> void:
 		_gun = _camera.get_node_or_null("MultiF")
 	if _gun == null:
 		_gun = _find_gun(_player)
+	_satchel = _find_satchel(_player)
+	_satchel_fuse_s = 0.0
 
 	if _arena != null:
 		if _arena.has_method(&"resolved_arena_id"):
@@ -879,6 +904,16 @@ func _find_first_camera(root: Node) -> Camera3D:
 	return null
 
 
+func _find_satchel(root: Node) -> Node:
+	if root.has_method(&"has_live_charge") and root.has_method(&"get_satchel_count"):
+		return root
+	for child: Node in root.get_children():
+		var s: Node = _find_satchel(child)
+		if s != null:
+			return s
+	return null
+
+
 func _find_gun(root: Node) -> Node:
 	if root.has_method(&"current_mode") and root.has_method(&"reload"):
 		return root
@@ -938,6 +973,7 @@ func _clear_world(immediate: bool = false) -> void:
 	_player = null
 	_camera = null
 	_gun = null
+	_satchel = null
 	_arena = null
 	_arena_trigger = null
 	_arena_checkpoint_spawn = null

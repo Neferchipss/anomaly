@@ -72,6 +72,7 @@ func test_scene_loads_layout_turbine_rotation_and_rim_pickups() -> void:
 				if maxf(absf(p.x), absf(p.z)) < 9.5:
 					fail("pickup %s at %s is not placed on the outer rim" % [child.name, str(p)])
 
+	await _check_cover_and_hooks(tree, scene)
 	_cleanup_node(tree, scene)
 
 
@@ -370,3 +371,59 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 
 func _on_wave_started(arena_id: StringName, wave: int) -> void:
 	_wave_events.append([arena_id, wave])
+
+## Task #1174: cover heights (1.1 m or 2.2 m, measured from the surface each piece stands on) and
+## the grapple-hook rules from DESIGN.md (Arena rules): 18-24 m from the nearest neighbour, one visible from the entry.
+func _check_cover_and_hooks(tree: SceneTree, scene: Node3D) -> void:
+	var heights: Array[String] = []
+	var covers: Array[Dictionary] = []
+	var cover_root: Node = scene.get_node_or_null("Geometry/Cover")
+	if cover_root != null:
+		for c: Node in cover_root.get_children():
+			var box := c as CSGBox3D
+			if box != null:
+				covers.append({"n": String(c.name), "h": box.size.y, "top": box.global_position.y + box.size.y * 0.5})
+	var crates: Node = scene.get_node_or_null("Geometry/CoverCrates")
+	if crates != null:
+		for c2: Node in crates.get_children():
+			for s: Node in c2.get_children():
+				var cs := s as CollisionShape3D
+				if cs != null and cs.shape is BoxShape3D:
+					var sz: Vector3 = (cs.shape as BoxShape3D).size
+					covers.append({"n": String(c2.name), "h": sz.y, "top": cs.global_position.y + sz.y * 0.5})
+	if covers.is_empty():
+		fail("no cover pieces found to measure")
+	for cv: Dictionary in covers:
+		var h: float = cv["h"]
+		heights.append("%s=%.2f" % [cv["n"], h])
+		if absf(h - 1.1) > 0.01 and absf(h - 2.2) > 0.01:
+			fail("cover %s is %.2f m tall, expected 1.1 or 2.2" % [cv["n"], h])
+	print("[%s] cover heights (m): %s" % [ARENA_ID, ", ".join(heights)])
+
+	var gps: Array[Node3D] = []
+	for n: Node in tree.get_nodes_in_group(&"grapple_point"):
+		if scene.is_ancestor_of(n):
+			gps.append(n as Node3D)
+	if gps.is_empty():
+		print("[%s] no grapple hooks in this arena: hook spacing and entry-visibility checks skipped" % ARENA_ID)
+		return
+	var dists: Array[String] = []
+	for gp: Node3D in gps:
+		var nearest: float = INF
+		for other: Node3D in gps:
+			if other != gp:
+				nearest = minf(nearest, gp.global_position.distance_to(other.global_position))
+		dists.append("%s=%.1f" % [gp.name, nearest])
+		if gps.size() > 1 and (nearest < 18.0 or nearest > 24.0):
+			fail("hook %s nearest neighbour %.1f m, expected 18-24" % [gp.name, nearest])
+	print("[%s] hook nearest-neighbour distances (m): %s" % [ARENA_ID, ", ".join(dists)])
+	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
+	var eye: Vector3 = scene.get_node("PlayerSpawn").global_position + Vector3(0, 1.7, 0)
+	var any_visible := false
+	for gp2: Node3D in gps:
+		var q := PhysicsRayQueryParameters3D.create(eye, gp2.global_position + Vector3.UP * 0.3)
+		if space.intersect_ray(q).is_empty():
+			any_visible = true
+	if not any_visible:
+		fail("no grapple hook visible from the entry")
+

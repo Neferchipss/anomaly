@@ -57,17 +57,24 @@ uniform float emissive_energy : hint_range(0.0, 5.0, 0.05) = 1.8;
 uniform float emissive_lighting_weight : hint_range(0.0, 1.0, 0.01) = 0.0;
 uniform sampler2D emissive_mask : hint_default_white, filter_linear_mipmap, repeat_enable;
 
+#include "res://art/env/level1/l1_detail.gdshaderinc"
+
+varying vec3 v_world_pos;
+varying vec3 v_world_normal;
 varying float v_view_dist;
 varying float v_emissive_factor;
 
 void vertex() {
+	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	v_view_dist = max(-view_pos.z, 0.0);
 }
 
 void fragment() {
 	vec4 tex = texture(albedo_texture, UV);
-	ALBEDO = albedo_color.rgb * tex.rgb;
+	// L1 trim detail (#964): world mode, strengths 0 unless the material sets them, so other users are unchanged.
+	ALBEDO = l1_detail(albedo_color.rgb * tex.rgb, v_world_pos, normalize(v_world_normal), UV);
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
 
