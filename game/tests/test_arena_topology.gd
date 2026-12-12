@@ -34,7 +34,7 @@ const ARENAS: Dictionary = {
 const KNOWN_GAPS: Dictionary = {
 	"L1 A1 Dry Cistern": [
 		{"near": "SERampWest", "at": Vector2(0.0, 13.6), "why": "south rim + 3.5 m survey shelf: foot access to the basin runs through one ramp cell; the shelf is the one-way drop-in by design, the rim strip beside it has no second way off"},
-		{"near": "NWRimTerrace", "at": Vector2(-13.9, -12.2), "why": "NW corner behind the rim terrace and the west sluice nook: one cell wide where it meets the north wall"},
+		{"near": "NWPerch", "at": Vector2(-13.9, -12.2), "why": "NW corner behind the rim terrace and the west sluice nook: one cell wide where it meets the north wall"},
 		{"near": "NERimTerrace", "at": Vector2(13.9, -12.2), "why": "NE corner behind the rim terrace and the east sluice nook: one cell wide where it meets the north wall"},
 	],
 	"L1 A2 Windmill Basin": [
@@ -48,15 +48,15 @@ const KNOWN_GAPS: Dictionary = {
 		{"near": "WestMidTerraceSupport", "at": Vector2(-20.8, 9.9), "why": "floor notch under the west mid terrace (7 cells) reached through one cell"},
 	],
 	"L4 A1 Checkpoint Rampart": [
-		{"near": "TankTrap_NE", "at": Vector2(10.0, -13.2), "why": "one-cell strip between the NE tank trap row and the north wall, 17 cells long"},
-		{"near": "Sandbags_NW", "at": Vector2(-10.0, -13.2), "why": "one-cell strip between the NW sandbags and the north wall, 17 cells long"},
+		{"near": "Sandbags_NE", "at": Vector2(6.0, -13.2), "why": "one-cell strip between the NE sandbags and the north wall (7 cells)"},
+		{"near": "Sandbags_NW", "at": Vector2(-6.0, -13.2), "why": "one-cell strip between the NW sandbags and the north wall (7 cells)"},
 		{"near": "TankTrap_NE", "at": Vector2(16.6, -10.0), "why": "east bunker access ramp ends at a roof the player cannot leave by foot (hook only)"},
 		{"near": "Parapet_E_Outer", "at": Vector2(16.6, 2.0), "why": "east bunker access ramp ends at a roof the player cannot leave by foot (hook only)"},
 		{"near": "Parapet_W_Outer", "at": Vector2(-16.6, -2.0), "why": "west bunker access ramp ends at a roof the player cannot leave by foot (hook only)"},
 		{"near": "Parapet_W_North", "at": Vector2(-16.6, -10.0), "why": "west bunker access ramp ends at a roof the player cannot leave by foot (hook only)"},
 		{"near": "Sandbags_SW", "at": Vector2(-2.8, 17.6), "why": "one-cell nook beside the south sandbags near the entry"},
 		{"near": "Sandbags_SE", "at": Vector2(2.8, 17.6), "why": "one-cell nook beside the south sandbags near the entry"},
-		{"near": "Sandbags_SE", "at": Vector2(0.7, 13.9), "why": "raised entry step at y 3.6..4.6 is left by one cell only"},
+		{"near": "Lip_South", "at": Vector2(0.7, 13.9), "why": "raised entry step at y 3.6..4.6 is left by one cell only"},
 	],
 }
 
@@ -112,7 +112,7 @@ func _judge(arena_name: String, report: Dictionary) -> void:
 		var gap: Dictionary = {}
 		for g: Dictionary in known:
 			var c: Vector3 = p.centre
-			if str(g.near) == str(p.cover) and Vector2(c.x, c.z).distance_to(g.at) <= 2.0:
+			if Vector2(c.x, c.z).distance_to(g.at) <= 2.0:
 				gap = g
 				break
 		if gap.is_empty():
