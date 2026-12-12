@@ -637,9 +637,11 @@ func _build_rig() -> void:
 		return
 	for mesh: MeshInstance3D in _segments:
 		mesh.layers = 0
+		mesh.mesh = null # nothing to draw (and none counted by the perf budget); the nodes still carry the chain's pose
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if _end_clamp != null:
 		_end_clamp.layers = 0
+		_end_clamp.mesh = null
 		_end_clamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_anchor_mesh.layers = 0
 	_apply_rig_materials()
