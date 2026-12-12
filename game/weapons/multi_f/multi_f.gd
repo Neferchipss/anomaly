@@ -177,6 +177,11 @@ func _physics_process(delta: float) -> void:
 	var fresh_press: bool = _fire_pressed_this_tick or Input.is_action_just_pressed(&"fire")
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
+	# the Rage shot costs no ammo, so a reload never holds it back: the press that fires it cancels
+	# the reload (#1580). The fire cooldown and a mode switch still block it, as for any shot.
+	if _rage_shot_ready and fresh_press and trigger and _reload_left > 0.0 \
+			and _ammo[_mode.id].cooldown <= TIME_EPSILON and _switch_left <= 0.0:
+		_cancel_reload()
 	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
 	# the Rage shot needs a fresh press; a trigger held from before waits (normal rounds still fire)
 	var rage_now: bool = _rage_shot_ready and fresh_press
