@@ -4,12 +4,15 @@ extends Node
 
 signal changed(gamepad: bool)
 
+const GROUP: StringName = &"input_device"
+
 var using_gamepad: bool = false
 
 
 func _ready() -> void:
 	# the device is still tracked in a paused menu
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(GROUP)
 
 
 func _input(event: InputEvent) -> void:
