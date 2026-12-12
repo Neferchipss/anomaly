@@ -33,7 +33,6 @@ const ARENAS: Dictionary = {
 ## "at" is the pocket centre (x, z), matched within 2 m. All entries below were found by this test (#1190) and wait for a level task.
 const KNOWN_GAPS: Dictionary = {
 	"L1 A1 Dry Cistern": [
-		{"near": "SERampWest", "at": Vector2(0.0, 13.6), "why": "south rim + 3.5 m survey shelf: foot access to the basin runs through one ramp cell; the shelf is the one-way drop-in by design, the rim strip beside it has no second way off"},
 		{"near": "NWPerch", "at": Vector2(-13.9, -12.2), "why": "NW corner behind the rim terrace and the west sluice nook: one cell wide where it meets the north wall"},
 		{"near": "NERimTerrace", "at": Vector2(13.9, -12.2), "why": "NE corner behind the rim terrace and the east sluice nook: one cell wide where it meets the north wall"},
 	],
@@ -87,6 +86,10 @@ func test_every_arena_pocket_has_two_separate_ways_out() -> void:
 			continue
 		var scene: Node3D = packed.instantiate() as Node3D
 		tree.root.add_child(scene)
+		# Run first (TEST_ONLY), the root is not in the tree until a frame passes: door global_position would read
+		# as the origin and move the virtual OUTSIDE links, so the result would differ from a full run.
+		while not scene.is_inside_tree():
+			await tree.process_frame
 		var doors: Array[Vector3] = _remove_doors(scene)
 		for _i: int in range(4):
 			await tree.physics_frame
