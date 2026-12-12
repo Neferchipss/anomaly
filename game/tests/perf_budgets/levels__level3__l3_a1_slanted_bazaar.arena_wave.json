@@ -2,6 +2,6 @@
  "table": "ARENA_WAVE_KNOWN_OVER",
  "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
  "counters": {
-  "tris": 304624
+  "tris": 301288
  }
 }
