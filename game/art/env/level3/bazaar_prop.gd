@@ -105,6 +105,9 @@ func _restyle(root: Node) -> void:
 				mi.set_surface_override_material(0, kit_material())
 			else:
 				mi.mesh = _merged_mesh(mi.mesh)
+				# Also as overrides: l3_stack_batch.gd copies the overrides onto its MultiMesh mesh.
+				for s: int in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(s, mi.mesh.surface_get_material(s))
 	for c: Node in root.get_children():
 		_restyle(c)
 

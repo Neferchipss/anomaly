@@ -135,3 +135,29 @@ func test_three_stacks_share_one_palette_material() -> void:
 		var sm := mats[0] as ShaderMaterial
 		if sm == null or sm.get_shader_parameter("albedo_texture") == null:
 			fail("the shared stack material should be a ShaderMaterial with the palette as albedo_texture")
+
+
+## The Shanty Overpass batches its wall stacks by copying bazaar_prop's surface overrides onto a MultiMesh
+## mesh (l3_stack_batch.gd); a surface without one renders as unpainted default material.
+func test_batched_stacks_keep_their_materials() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var batch: Node3D = load("res://levels/level3/l3_stack_batch.gd").new()
+	for path: String in STACKS:
+		var prop: Node3D = BazaarProp.new()
+		prop.set("glb_path", path)
+		batch.add_child(prop)
+	tree.root.add_child(batch)
+	await tree.process_frame
+	var checked: int = 0
+	for n: Node in batch.find_children("*", "MultiMeshInstance3D", true, false):
+		if n.name == &"InkHull":
+			continue
+		var mesh: Mesh = (n as MultiMeshInstance3D).multimesh.mesh
+		for s: int in mesh.get_surface_count():
+			checked += 1
+			if mesh.surface_get_material(s) == null:
+				fail("%s surface %d: batched stack has no material" % [n.name, s])
+	if checked == 0:
+		fail("the batch built no stack meshes")
+	tree.root.remove_child(batch)
+	batch.free()
