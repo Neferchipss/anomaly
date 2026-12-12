@@ -21,6 +21,9 @@ const DOT_ROW_TOP := 30.0
 const FADE_SECONDS := 0.6
 
 var _per_phase: Array[int] = []
+## Weakpoints still alive in each phase. A hit during a damage window can break the NEXT phase's
+## part, so the count is kept per phase (picked from the part id) and shown when that phase comes.
+var _remaining: Array[int] = []
 var _current: int = 0 ## 1..3 while fighting, 4 once defeated, 0 before the fight
 var _alive: int = 0
 var _tween: Tween
@@ -44,11 +47,12 @@ func on_boss_started(weakpoints_per_phase: Array) -> void:
 	_per_phase.clear()
 	for n: Variant in weakpoints_per_phase:
 		_per_phase.append(int(n))
+	_remaining = _per_phase.duplicate()
 	if _tween:
 		_tween.kill()
 	modulate.a = 1.0
 	_current = 1
-	_alive = _count_for(1)
+	_alive = _remaining_for(1)
 	visible = true
 	queue_redraw()
 
@@ -57,15 +61,33 @@ func on_boss_phase_changed(phase: int) -> void:
 	if _current == 0:
 		return
 	_current = clampi(phase, 1, PHASES + 1)
-	_alive = _count_for(_current)
+	_alive = _remaining_for(_current)
 	queue_redraw()
 
 
-func on_boss_weakpoint_destroyed(_part_id: StringName, remaining_in_phase: int) -> void:
+func on_boss_weakpoint_destroyed(part_id: StringName, remaining_in_phase: int) -> void:
 	if _current == 0:
 		return
-	_alive = clampi(remaining_in_phase, 0, _count_for(_current))
-	queue_redraw()
+	var phase: int = phase_for_part(part_id, _current)
+	if phase < 1 or phase > _remaining.size():
+		return
+	_remaining[phase - 1] = clampi(remaining_in_phase, 0, _count_for(phase))
+	if phase == _current:
+		_alive = _remaining[phase - 1]
+		queue_redraw()
+
+
+## The phase a weakpoint belongs to, from its id: `arm_*` 1, `valve_*` 2, `anchor_*` 3; any other id
+## (the `iris` included) counts for `current`.
+static func phase_for_part(part_id: StringName, current: int) -> int:
+	var id: String = String(part_id)
+	if id.begins_with("arm_"):
+		return 1
+	if id.begins_with("valve_"):
+		return 2
+	if id.begins_with("anchor_"):
+		return 3
+	return current
 
 
 func on_boss_defeated() -> void:
@@ -101,6 +123,12 @@ func dots_alive() -> int:
 
 func dots_total() -> int:
 	return _count_for(_current)
+
+
+func _remaining_for(phase: int) -> int:
+	if phase < 1 or phase > _remaining.size():
+		return 0
+	return _remaining[phase - 1]
 
 
 func _count_for(phase: int) -> int:
