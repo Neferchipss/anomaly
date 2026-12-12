@@ -8,24 +8,37 @@ extends Node
 ## right where the whine ends. Players are children of this node, so they travel with the Brute.
 ## The stomp, the Charge and the rear tank (#475) are heard too: stomp tell + landing, charge wind-up,
 ## run loop (stops on `charge_ended`), wall crunch (only on `hit_wall`) and the tank blast.
-## Sounds are baked WAVs (written by `audio/sfx/brute/bake.gd`), preloaded: nothing is synthesized in game.
+## Walking footfalls, a clang-and-groan when shot and a collapse on death are heard too.
+## Every sound is a recorded ElevenLabs take (#876): a random take, never the same twice in a row, pitch within +-3%
+## (the per-Brute spread is on top). Nothing is synthesized in game.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-## Cue -> baked WAV: the one place to point at other files (the ElevenLabs pass, #732, swaps them here).
-const STREAMS: Dictionary = {
-	&"presence": preload("res://audio/sfx/brute/presence.wav"),
-	&"fire": preload("res://audio/sfx/brute/fire.wav"),
-	&"winddown": preload("res://audio/sfx/brute/winddown.wav"),
-	&"shatter": preload("res://audio/sfx/brute/shatter.wav"),
-	&"stomp_tell": preload("res://audio/sfx/brute/stomp_tell.wav"),
-	&"stomp_land": preload("res://audio/sfx/brute/stomp_land.wav"),
-	&"charge_windup": preload("res://audio/sfx/brute/charge_windup.wav"),
-	&"charge_run": preload("res://audio/sfx/brute/charge_run.wav"),
-	&"wall_hit": preload("res://audio/sfx/brute/wall_hit.wav"),
-	&"tank_blast": preload("res://audio/sfx/brute/tank_blast.wav"),
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
+## Cue -> recorded sound id (`res://audio/sfx/enemies/<id>_NN.ogg`)
+const SOUND_IDS: Dictionary = {
+	&"presence": &"sfx_enemy_brute_presence_loop",
+	&"fire": &"sfx_enemy_brute_fire_loop",
+	&"winddown": &"sfx_enemy_brute_winddown",
+	&"shatter": &"sfx_enemy_brute_shatter",
+	&"stomp_tell": &"sfx_enemy_brute_stomp_tell",
+	&"stomp_land": &"sfx_enemy_brute_stomp_land",
+	&"charge_windup": &"sfx_enemy_brute_charge_windup",
+	&"charge_run": &"sfx_enemy_brute_charge_run_loop",
+	&"wall_hit": &"sfx_enemy_brute_wall_hit",
+	&"tank_blast": &"sfx_enemy_brute_tank_blast",
+	&"footstep": &"sfx_enemy_brute_footstep",
+	&"pain": &"sfx_enemy_brute_pain",
+	&"death": &"sfx_enemy_brute_death",
 }
-## A WAV stores no loop settings: these cues repeat seamlessly and are set to loop in code.
+## These cues repeat seamlessly: their streams are set to loop when loaded.
 const LOOPS: Array[StringName] = [&"presence", &"fire", &"charge_run"]
+## Levels of the cues that have no `Tune` key (it is a core file).
+const FOOTSTEP_DB := 0.0
+const PAIN_DB := -2.0
+const DEATH_DB := 4.0
+## Walked distance between two footfalls.
+const STRIDE_M := 2.4
+const MIN_WALK_SPEED := 0.4
 
 const BODY_LOCAL := Vector3(0.0, 2.0, 0.0)
 const MUZZLE_LOCAL := Vector3(0.9, 2.45, -2.5)
@@ -46,8 +59,15 @@ var _charge_windup: AudioStreamPlayer3D
 var _charge_run: AudioStreamPlayer3D
 var _wall_hit: AudioStreamPlayer3D
 var _tank_blast: AudioStreamPlayer3D
+var _footstep: AudioStreamPlayer3D
+var _pain: AudioStreamPlayer3D
+var _death: AudioStreamPlayer3D
 var _pitch: float = 1.0
 var _stopped: bool = false
+var _takes := TakesScript.new()
+var _streams: Dictionary = {} # cue -> Array[AudioStream]
+var _stride_left_m: float = STRIDE_M * 0.5
+var _last_pos: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -66,6 +86,9 @@ func _ready() -> void:
 	_charge_run = _new_player(&"charge_run", BODY_LOCAL, Tune.data.brute_audio_charge_run_db)
 	_wall_hit = _new_player(&"wall_hit", Vector3(0.0, 1.5, -1.8), Tune.data.brute_audio_wall_hit_db)
 	_tank_blast = _new_player(&"tank_blast", DRUM_LOCAL, Tune.data.brute_audio_tank_blast_db)
+	_footstep = _new_player(&"footstep", Vector3.ZERO, FOOTSTEP_DB, 2)
+	_pain = _new_player(&"pain", BODY_LOCAL, PAIN_DB)
+	_death = _new_player(&"death", BODY_LOCAL, DEATH_DB)
 	if _brute != null:
 		_brute.connect(&"stomp_tell_started", _on_stomp_tell_started)
 		_brute.connect(&"stomp_landed", _on_stomp_landed)
@@ -77,6 +100,8 @@ func _ready() -> void:
 		_brute.connect(&"gatling_sweep_ended", _on_sweep_ended)
 		_brute.connect(&"drum_broken", _on_drum_broken)
 		_brute.connect(&"died", _on_died)
+		_brute.connect(&"damaged", _on_damaged)
+		_last_pos = _brute.global_position if _brute.is_inside_tree() else Vector3.ZERO
 		if bool(_brute.get(&"is_dead")):
 			_stopped = true
 	if not _stopped:
@@ -85,6 +110,21 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_stop_all()
+
+
+func _physics_process(delta: float) -> void:
+	if _brute == null or _stopped:
+		return
+	var here: Vector3 = _brute.global_position
+	var moved: float = Vector2(here.x - _last_pos.x, here.z - _last_pos.z).length()
+	_last_pos = here
+	# only a walking Brute has feet on the ground: a charge has its own loop, a knock-back is not a step
+	if int(_brute.get(&"_state")) != 0 or moved < MIN_WALK_SPEED * delta:
+		return
+	_stride_left_m -= moved
+	if _stride_left_m <= 0.0:
+		_stride_left_m = STRIDE_M
+		_start(_footstep)
 
 
 func is_presence_playing() -> bool:
@@ -117,6 +157,12 @@ func get_player(cue: StringName) -> AudioStreamPlayer3D:
 			return _wall_hit
 		&"tank_blast":
 			return _tank_blast
+		&"footstep":
+			return _footstep
+		&"pain":
+			return _pain
+		&"death":
+			return _death
 	return null
 
 
@@ -138,8 +184,7 @@ func is_charge_running() -> bool:
 func _on_stomp_tell_started(duration_s: float) -> void:
 	if _stopped:
 		return
-	var len: float = _stomp_tell.stream.get_length()
-	_start(_stomp_tell, len / maxf(duration_s, 0.1))
+	_start(_stomp_tell, duration_s)
 
 
 func _on_stomp_landed(_hit_target: bool) -> void:
@@ -153,7 +198,7 @@ func _on_charge_windup_started(duration_s: float) -> void:
 	if _stopped:
 		return
 	_charge_run.stop()
-	_start(_charge_windup, _charge_windup.stream.get_length() / maxf(duration_s, 0.1))
+	_start(_charge_windup, duration_s)
 
 
 func _on_charge_started(_direction: Vector3) -> void:
@@ -198,39 +243,45 @@ func _on_drum_broken() -> void:
 	_start(_shatter)
 
 
+## Armour clang and groan; not while one is still sounding, not once it is dying (`died` follows).
+func _on_damaged(_amount: float, _source: Node, _is_weakpoint: bool) -> void:
+	if _stopped or bool(_brute.get(&"is_dead")) or float(_brute.get(&"health")) <= 0.0 or _pain.playing:
+		return
+	_start(_pain)
+
+
 func _on_died(_source: Node, _by_weakpoint: bool) -> void:
 	_stop_all()
+	_start(_death)
 
 
-func _start(player: AudioStreamPlayer3D, stretch: float = 1.0) -> void:
-	player.pitch_scale = _pitch * stretch
+## Plays a random take of the player's cue. `fit_s` > 0 stretches it (by pitch) to last that long.
+func _start(player: AudioStreamPlayer3D, fit_s: float = 0.0) -> void:
+	var cue: StringName = player.get_meta(&"cue")
+	player.stream = _takes.pick(cue, _streams[cue])
+	var stretch: float = 1.0
+	if fit_s > 0.0:
+		stretch = player.stream.get_length() / maxf(fit_s, 0.1)
+	player.pitch_scale = _pitch * stretch * _takes.pitch()
 	player.play()
-	sound_played.emit(StringName(player.get_meta(&"cue", player.name.to_lower())), player)
+	sound_played.emit(cue, player)
 
 
 func _stop_all() -> void:
 	_stopped = true
 	for player: AudioStreamPlayer3D in [_presence, _fire, _winddown, _shatter, _stomp_tell, _stomp_land,
-			_charge_windup, _charge_run, _wall_hit, _tank_blast]:
+			_charge_windup, _charge_run, _wall_hit, _tank_blast, _footstep, _pain]:
 		if player != null and player.playing:
 			player.stop()
 
 
-## The baked stream for `cue`, with its loop mode set (shared, so set once).
-static func _stream_for(cue: StringName) -> AudioStreamWAV:
-	var wav: AudioStreamWAV = STREAMS[cue]
-	if cue in LOOPS and wav.loop_mode != AudioStreamWAV.LOOP_FORWARD:
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_begin = 0
-		wav.loop_end = wav.data.size() / 2
-	return wav
-
-
-func _new_player(cue: StringName, local_pos: Vector3, volume_db: float) -> AudioStreamPlayer3D:
+func _new_player(cue: StringName, local_pos: Vector3, volume_db: float, polyphony: int = 1) -> AudioStreamPlayer3D:
 	var player := AudioStreamPlayer3D.new()
 	player.name = String(cue).capitalize().replace(" ", "")
 	player.set_meta(&"cue", cue)
-	player.stream = _stream_for(cue)
+	_streams[cue] = TakesScript.load_takes(SOUND_IDS[cue], cue in LOOPS)
+	player.stream = _streams[cue][0] if not _streams[cue].is_empty() else null
+	player.max_polyphony = polyphony
 	player.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	player.volume_db = volume_db
 	# up close, 3D gain would push past the cue's own level
