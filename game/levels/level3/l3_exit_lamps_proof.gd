@@ -13,6 +13,13 @@ func _ready() -> void:
 		if id == A2:
 			arena.position = Vector3(200, 0, 0)
 		add_child(arena)
+		# Two players in one tree log engine errors (each FeatTracker watches the other
+		# arena), and the shot rig brings its own camera.
+		for n: String in ["Player", "HUD"]:
+			var node: Node = arena.get_node_or_null(n)
+			if node != null:
+				arena.remove_child(node)
+				node.free()
 	await get_tree().create_timer(0.4).timeout
 	# A real clear also opens the exit door (arena.gd), so the proof does too.
 	for arena: Node in get_children():
