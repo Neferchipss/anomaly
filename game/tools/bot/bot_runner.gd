@@ -36,6 +36,8 @@ const STRAFE_RECOVERY_S := 0.6
 const GRAPPLE_AIM_S := 0.2
 const GRAPPLE_SEEK_RANGE_M := 30.0
 const UNEMBED_RAY_M := 8.0
+## A target this far above the bot's feet is on another storey.
+const ABOVE_M := 2.0
 ## The gun fires after every body has moved this tick, with the aim taken just before it.
 const LATE_AIM_PRIORITY := 100
 const VANTAGE_INTERVAL_S := 1.0
@@ -385,6 +387,8 @@ func _physics_process(delta: float) -> void:
 
 	_no_los_s = 0.0 if has_los or target == null else _no_los_s + delta
 	_step_movement(delta, target, has_los, dist)
+	if not has_los and _no_los_s >= LOS_WALK_AFTER_S:
+		_seek_grapple_up(target)
 	if _step_grapple(delta):
 		return
 	_step_combat(delta, target, has_los, dist)
@@ -417,9 +421,6 @@ func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: fl
 		_no_los_s = 0.0
 		_detour_left = LOS_GIVE_UP_DETOUR_S
 		_advance_cover_point(target)
-		if target != null and target.global_position.y > _player.global_position.y + 2.0:
-			_grapple_point = _find_grapple_toward(target)
-			_grapple_left = GRAPPLE_AIM_S if _grapple_point != null else 0.0
 
 	# Before an idle arena starts, walk straight into its TriggerVolume / CheckpointSpawn.
 	if _arena != null and is_instance_valid(_arena) \
@@ -474,23 +475,39 @@ func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: fl
 	_check_stuck(delta, target)
 
 
-## The nearest reachable spot the target can be seen from (its own position when there is none),
-## looked up again once a second.
+## The nearest reachable spot the target can be seen from, looked up again once a second. For a
+## target above with no such spot: one a hook up to it can be seen from. Else the target itself.
 func _vantage_goal(target: Node3D, delta: float) -> Vector3:
 	_vantage_left -= delta
 	if _vantage_left > 0.0 and target == _vantage_target:
 		return _vantage
 	_vantage_left = VANTAGE_INTERVAL_S
 	_vantage_target = target
-	_vantage = target.global_position
-	var aim: Vector3 = _get_target_aim_point(target, false)
+	var spot: Vector3 = _nearest_spot_seeing(target.global_position, _get_target_aim_point(target, false), target)
+	if spot == Vector3.INF and _is_above(target):
+		for node: Node in get_tree().get_nodes_in_group(&"grapple_point"):
+			var hook := node as Node3D
+			if hook == null or not _world_root.is_ancestor_of(hook) \
+					or hook.global_position.y < _player.global_position.y + ABOVE_M:
+				continue
+			var found: Vector3 = _nearest_spot_seeing(hook.global_position, hook.global_position, hook)
+			if found != Vector3.INF and (spot == Vector3.INF \
+					or _flat_distance(found, _player.global_position) < _flat_distance(spot, _player.global_position)):
+				spot = found
+	_vantage = target.global_position if spot == Vector3.INF else spot
+	return _vantage
+
+
+## The reachable floor spot around `centre`, nearest to the bot, that sees `aim`; INF if none.
+func _nearest_spot_seeing(centre: Vector3, aim: Vector3, seen: Node3D) -> Vector3:
 	var floor_y: float = _floor_height()
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var best: Vector3 = Vector3.INF
 	var best_d: float = INF
 	for radius: float in VANTAGE_RADII_M:
 		for step: int in range(16):
 			var angle: float = TAU * step / 16.0
-			var spot := Vector3(target.global_position.x + cos(angle) * radius, floor_y, target.global_position.z + sin(angle) * radius)
+			var spot := Vector3(centre.x + cos(angle) * radius, floor_y, centre.z + sin(angle) * radius)
 			var d: float = _flat_distance(spot, _player.global_position)
 			if d >= best_d:
 				continue
@@ -499,11 +516,11 @@ func _vantage_goal(target: Node3D, delta: float) -> Vector3:
 			if ground.is_empty():
 				continue
 			spot = ground["position"] as Vector3
-			if _has_line_of_sight(spot + Vector3(0.0, 1.6, 0.0), aim, target) \
+			if _has_line_of_sight(spot + Vector3(0.0, 1.6, 0.0), aim, seen) \
 					and not _nav.path(_player.global_position, spot).is_empty():
 				best_d = d
-				_vantage = spot
-	return _vantage
+				best = spot
+	return best
 
 
 ## The next point to walk to on the way to `goal` (the goal itself when there is no route).
@@ -576,15 +593,37 @@ func _check_stuck(delta: float, target: Node3D) -> void:
 		_advance_cover_point(target)
 
 
-## The visible grapple point that gets the bot closest to `target`, or null.
+## A target above and unseen (a roof the bot cannot walk up to): take a hook at once.
+func _seek_grapple_up(target: Node3D) -> void:
+	if _grapple_point != null or target == null or not _is_above(target):
+		return
+	var grapple: Node = _player.get_node_or_null(^"Abilities/Grapple")
+	if grapple == null or bool(grapple.call(&"is_pulling")) or bool(grapple.call(&"is_on_global_cooldown")):
+		return
+	var point: Node3D = _find_grapple_toward(target)
+	if point == null or bool(grapple.call(&"is_point_locked", point)):
+		return
+	_grapple_point = point
+	_grapple_left = GRAPPLE_AIM_S
+
+
+func _is_above(target: Node3D) -> bool:
+	return target.global_position.y > _player.global_position.y + ABOVE_M
+
+
+## The visible grapple point that gets the bot closest to `target`, or null. For a target above,
+## any high hook helps (the Rampart's bridge hook is farther from the roof than the floor below it).
 func _find_grapple_toward(target: Node3D) -> Node3D:
 	if _camera == null or not is_instance_valid(target):
 		return null
 	var best: Node3D = null
-	var best_d: float = _player.global_position.distance_to(target.global_position) - 2.0
+	var climbing: bool = _is_above(target)
+	var best_d: float = INF if climbing else _player.global_position.distance_to(target.global_position) - 2.0
 	for node: Node in get_tree().get_nodes_in_group(&"grapple_point"):
 		var point := node as Node3D
 		if point == null or not _world_root.is_ancestor_of(point):
+			continue
+		if climbing and point.global_position.y < _player.global_position.y + ABOVE_M:
 			continue
 		var from_eye: float = _camera.global_position.distance_to(point.global_position)
 		var d: float = point.global_position.distance_to(target.global_position)
