@@ -1,6 +1,7 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://art/env/level5/l5_decals.gd" id="decals_script"]
+[ext_resource type="PackedScene" path="res://audio/boss_music.tscn" id="23_bossmusic"]
 [ext_resource type="Script" path="res://levels/level5/l5_boss_heart.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="2_shutter"]
 [ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="3_chute"]
@@ -919,3 +920,5 @@ script = ExtResource("21_feel")
 [node name="Decals" type="Node3D" parent="."]
 script = ExtResource("decals_script")
 arena = "boss"
+
+[node name="BossMusic" parent="." instance=ExtResource("23_bossmusic")]
