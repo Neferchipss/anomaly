@@ -41,6 +41,11 @@ var _has_mode_announced: bool = false
 var _ammo_used_per_mode: Dictionary = {}
 var _shots_fired_per_mode: Dictionary = {}
 var _kills_per_mode: Dictionary = {}
+var _ammo_low_modes: Dictionary = {} # mode -> true once its ammo fell to the "low" line (#1321)
+var _ammo_empty_modes: Dictionary = {} # mode -> true while it has nothing left
+var _all_modes_empty: bool = false
+var _satchels_used: int = 0
+var _last_satchels: int = -1
 
 var _last_rage: float = 0.0
 var _has_rage_sample: bool = false
@@ -111,6 +116,11 @@ func reset() -> void:
 	_parries = 0
 	_pickups.clear()
 	_last_blast_frame = -100
+	_ammo_low_modes.clear()
+	_ammo_empty_modes.clear()
+	_all_modes_empty = false
+	_satchels_used = 0
+	_last_satchels = -1
 
 	_last_rage = 0.0
 	_has_rage_sample = false
@@ -221,6 +231,7 @@ func to_dictionary(completed: bool = true) -> Dictionary:
 		dmg_per_wave[wave_key] = _round3(float(_damage_taken_per_wave[wave_key]))
 
 	return {
+		"build": GameVersion.get_version(),
 		"schema_version": SCHEMA_VERSION,
 		"run_id": run_id,
 		"timestamp_utc": Time.get_datetime_string_from_system(true) + "Z",
@@ -262,6 +273,9 @@ func to_dictionary(completed: bool = true) -> Dictionary:
 		"parries": _parries,
 		"damage_taken_per_wave": dmg_per_wave,
 		"pickups_collected": _pickups.duplicate(),
+		"ammo_low_modes": _ammo_low_modes.keys(),
+		"all_modes_empty": _all_modes_empty,
+		"satchels_used": _satchels_used,
 	}
 
 
@@ -422,6 +436,7 @@ func _on_rage_ended() -> void:
 
 
 func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
+	_note_low_ammo(mode, in_mag, reserve)
 	var key: String = String(mode)
 	var total: int = maxi(in_mag, 0) + maxi(reserve, 0)
 	_ammo_total[key] = total
@@ -444,6 +459,7 @@ func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
 func _on_satchels_changed(count: int) -> void:
 	if _satchels >= 0 and count < _satchels:
 		_satchels_thrown += _satchels - count
+		_satchels_used += _satchels - count
 	_satchels = count
 
 
@@ -468,3 +484,28 @@ func _on_rage_activated() -> void:
 	_rage_active = true
 	_rage_activation_waves.append(_current_wave)
 	_rage_activations += 1
+
+
+## A mode is "low" at <= 25% of its full load (mag + reserve). A mode with an unlimited reserve
+## (pistol, `*_reserve_max = -1`) is low when its magazine is at <= 25%, and is never empty.
+const LOW_AMMO_FRACTION := 0.25
+
+
+func _note_low_ammo(mode: StringName, in_mag: int, reserve: int) -> void:
+	var key: String = String(mode)
+	var mag_size: int = 1
+	var reserve_max: int = -1
+	if Tune.data != null:
+		mag_size = maxi(int(Tune.data.get("%s_mag_size" % key)), 1)
+		reserve_max = int(Tune.data.get("%s_reserve_max" % key))
+	var unlimited: bool = reserve_max < 0 or reserve < 0
+	var have: int = in_mag if unlimited else in_mag + reserve
+	var full: int = mag_size if unlimited else mag_size + reserve_max
+	if float(have) <= float(full) * LOW_AMMO_FRACTION:
+		_ammo_low_modes[key] = true
+	if not unlimited and have <= 0:
+		_ammo_empty_modes[key] = true
+	else:
+		_ammo_empty_modes.erase(key)
+	if _ammo_empty_modes.size() >= DEFAULT_MODES.size():
+		_all_modes_empty = true
