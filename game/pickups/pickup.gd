@@ -4,6 +4,9 @@ extends Area3D
 ## Handles gentle bob/spin, polling overlap so a player standing on it collects as soon as
 ## they have room, and emitting `Events.pickup_collected(pickup_kind, amount)`.
 
+## Seconds the return pop-in takes.
+const POP_S: float = 0.25
+
 ## Local signal for any scene or test watching a specific pickup instance.
 signal collected(amount: float)
 
@@ -26,6 +29,10 @@ var _visual: Node3D
 var _base_y: float = 0.0
 var _elapsed_s: float = 0.0
 var _phase: float = 0.0
+## Seconds left until a taken pickup returns; < 0 means it is available (or gone for good).
+var _respawn_left_s: float = -1.0
+var _visual_base_scale: Vector3 = Vector3.ONE
+var _pop_t: float = 1.0
 
 
 func _ready() -> void:
@@ -35,17 +42,30 @@ func _ready() -> void:
 	if _visual != null:
 		_base_y = _visual.position.y
 		_phase = (global_position.x + global_position.z) * 0.35
+		_visual_base_scale = _visual.scale
+	if respawn_delay_s() > 0.0:
+		Events.player_respawned.connect(restore_now)
 
 
 func _process(delta: float) -> void:
 	if _visual == null:
 		return
+	if _pop_t < 1.0:
+		_pop_t = minf(_pop_t + delta / POP_S, 1.0)
+		# Overshoot ease-out: pops past full size, then settles.
+		var k: float = _pop_t - 1.0
+		_visual.scale = _visual_base_scale * maxf(1.0 + 2.2 * k * k * k + 1.2 * k * k, 0.0)
+	elif _visual.scale != _visual_base_scale:
+		_visual.scale = _visual_base_scale
 	_elapsed_s += delta
 	_visual.position.y = _base_y + sin(_elapsed_s * bob_speed_rad + _phase) * bob_amplitude_m
 	_visual.rotate_y(spin_speed_rad * delta)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _respawn_left_s >= 0.0:
+		tick_respawn(delta)
+		return
 	var amount: float = pickup_amount()
 	if amount <= 0.0:
 		return
@@ -57,10 +77,53 @@ func _physics_process(_delta: float) -> void:
 			collected.emit(amount)
 			if pickup_kind != &"":
 				Events.pickup_collected.emit(pickup_kind, amount)
+			var delay: float = respawn_delay_s()
+			if delay > 0.0:
+				_hide_for_respawn(delay)
+				return
 			set_physics_process(false)
 			set_process(false)
 			queue_free()
 			return
+
+
+## Seconds before a taken pickup returns. 0 (default) = one-shot, freed when taken.
+func respawn_delay_s() -> float:
+	return 0.0
+
+
+## True while the pickup is visible and can be taken.
+func is_available() -> bool:
+	return _respawn_left_s < 0.0 and visible
+
+
+## Advances the return timer by `delta` seconds (called every physics frame; tests call it directly).
+func tick_respawn(delta: float) -> void:
+	if _respawn_left_s < 0.0:
+		return
+	_respawn_left_s -= delta
+	if _respawn_left_s <= 0.0:
+		restore_now()
+
+
+## Makes a taken pickup available again right away (timer end or arena restart).
+func restore_now() -> void:
+	if _respawn_left_s < 0.0 and visible:
+		return
+	_respawn_left_s = -1.0
+	visible = true
+	monitoring = true
+	set_process(true)
+	if _visual != null:
+		_pop_t = 0.0
+		_visual.scale = _visual_base_scale * 0.001
+
+
+func _hide_for_respawn(delay: float) -> void:
+	_respawn_left_s = delay
+	visible = false
+	monitoring = false
+	set_process(false)
 
 
 ## Reads the configured pickup amount from `Tune.data`.

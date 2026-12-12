@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
 [ext_resource type="PackedScene" path="res://levels/level1/l1_ledger.tscn" id="17_ledger"]
 [ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="97_wreck"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_camp_dressing.tscn" id="18_camp"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(6, 4, 2)
@@ -42,6 +43,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -414.6)
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 18.935, -10, -431.535)
 
 [node name="Ledger" parent="." instance=ExtResource("17_ledger")]
+
+[node name="CampDressing" parent="." instance=ExtResource("18_camp")]
 
 [node name="LevelExit" type="Area3D" parent="."]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 31.38, -8, -443.98)
