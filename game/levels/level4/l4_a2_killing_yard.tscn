@@ -24,6 +24,15 @@
 [ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_bunker_concrete.png" id="l4_tex_conc"]
 [ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_ground.png" id="l4_tex_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_military_steel.png" id="l4_tex_steel"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_00.png" id="l4_dec_00"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_01.png" id="l4_dec_01"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_03.png" id="l4_dec_03"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_05.png" id="l4_dec_05"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_08.png" id="l4_dec_08"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_10.png" id="l4_dec_10"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_11.png" id="l4_dec_11"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_14.png" id="l4_dec_14"]
+[ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_15.png" id="l4_dec_15"]
 
 [sub_resource type="ShaderMaterial" id="m_asphalt"]
 shader = ExtResource("21_b08")
@@ -2149,3 +2158,86 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4.5, 0.3, 9.5)
 script = ExtResource("20_prop")
 kind = "floodlight"
 size = Vector3(1, 2.4, 1)
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="WestBullets" type="Decal" parent="Decals"]
+position = Vector3(-28.9, 1.6, -10)
+rotation = Vector3(0, 0, -1.5708)
+size = Vector3(2, 0.8, 2)
+texture_albedo = ExtResource("l4_dec_03")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="WestCrater" type="Decal" parent="Decals"]
+position = Vector3(-28.9, 2.6, 10)
+rotation = Vector3(0, 0, -1.5708)
+size = Vector3(2.6, 0.8, 2.6)
+texture_albedo = ExtResource("l4_dec_15")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="SouthScorch" type="Decal" parent="Decals"]
+position = Vector3(-14, 1.3, 23.9)
+rotation = Vector3(-1.5708, 0, 0)
+size = Vector3(3, 0.8, 3)
+texture_albedo = ExtResource("l4_dec_01")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="NorthBullets" type="Decal" parent="Decals"]
+position = Vector3(15, 1.6, -23.9)
+rotation = Vector3(1.5708, 0, 0)
+size = Vector3(1.8, 0.8, 1.8)
+texture_albedo = ExtResource("l4_dec_05")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="EastBurst" type="Decal" parent="Decals"]
+position = Vector3(28.9, 2, 19)
+rotation = Vector3(0, 0, 1.5708)
+size = Vector3(2.6, 0.8, 2.6)
+texture_albedo = ExtResource("l4_dec_14")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="YardOil" type="Decal" parent="Decals"]
+position = Vector3(-12, 0.3, 6)
+rotation = Vector3(0, 0, 0)
+size = Vector3(3, 0.8, 3)
+texture_albedo = ExtResource("l4_dec_10")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="YardTread" type="Decal" parent="Decals"]
+position = Vector3(6, 0.3, -4)
+rotation = Vector3(0, 1.2217, 0)
+size = Vector3(4.5, 0.8, 4.5)
+texture_albedo = ExtResource("l4_dec_08")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="YardScorch" type="Decal" parent="Decals"]
+position = Vector3(-4, 0.3, -14)
+rotation = Vector3(0, 0, 0)
+size = Vector3(3.5, 0.8, 3.5)
+texture_albedo = ExtResource("l4_dec_00")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="EastWallGrime" type="Decal" parent="Decals"]
+position = Vector3(27.4, 0.3, 14)
+rotation = Vector3(0, 0, 0)
+size = Vector3(2.4, 0.8, 2.4)
+texture_albedo = ExtResource("l4_dec_11")
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0

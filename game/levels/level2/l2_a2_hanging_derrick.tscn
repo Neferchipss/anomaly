@@ -964,6 +964,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 2.4, 11)
 
 [node name="Grapple_ExitGate" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -15.8)
+sealed_by_arena = &"l2_a2_hanging_derrick"
 enabled = false
 
 [node name="ExitHookUnlock" type="Node" parent="GrapplePoints"]

@@ -87,6 +87,8 @@ var aim_assist_slowdown: float:
 @export_range(1, 1000, 1) var pickup_rifle_ammo: int = 40
 @export_range(1, 500, 1) var pickup_volley_ammo: int = 6
 @export_range(1, 20, 1) var pickup_satchel_amount: int = 1
+## Seconds before a satchel pickup placed in the level returns after being taken (DESIGN: Satchel charge).
+@export_range(1.0, 120.0, 1.0) var satchel_pickup_respawn_s: float = 20.0
 
 ## D-005 Quick Hands: for this long after a weakpoint kill, a mode switch takes the shorter time.
 @export_range(0.0, 10.0, 0.1) var skill_quick_hands_window_s: float = 1.5
@@ -512,6 +514,8 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 100.0, 0.5) var enemy_knockback_friction_mps2: float = 24.0
 ## Minimum upward direction component when an explosion knocks back a grounded enemy.
 @export_range(0.0, 1.0, 0.05) var enemy_explosion_upward_bias: float = 0.35
+## Enemies with `knockback_resistance` at or above this (Brute 0.9, Herald 0.6) take no explosion push at all.
+@export_range(0.0, 1.0, 0.05) var enemy_heavy_knockback_resistance: float = 0.6
 ## Minimum impulse multiplier at the outer edge of an explosion's radius.
 @export_range(0.0, 1.0, 0.05) var enemy_knockback_min_falloff: float = 0.25
 ## Seconds between death and `queue_free()` so hit/kill feedback settles cleanly.
@@ -671,6 +675,14 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 100.0, 0.5) var rage_drain_per_s: float = 5.0
 @export_range(0.0, 100.0, 1.0) var rage_drain_floor: float = 50.0
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
+## `Events.rage_ending` goes out this many seconds before Rage runs out.
+@export_range(0.0, 10.0, 0.1) var rage_end_warning_s: float = 2.0
+## Rage heartbeat (#1172): seconds between beats; the warning halves it.
+@export_range(0.2, 2.0, 0.01) var rage_audio_beat_interval_s: float = 0.5
+## Level of the Rage heartbeat on the SFX bus (the low-health one sits at 0 dB).
+@export_range(-24.0, 12.0, 0.5) var rage_audio_db: float = 4.0
+## Pitch of the heartbeat during the ending warning.
+@export_range(1.0, 2.0, 0.05) var rage_audio_warning_pitch: float = 1.3
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its rounds/pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
 ## Second Round (D-005): damage of the bonus Rage shot (weakpoints scale by `weakpoint_multiplier`: 100 -> 250).
@@ -831,6 +843,8 @@ var aim_assist_slowdown: float:
 @export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
 
 @export_group("Satchel")
+## A parry kill drops a satchel at most once per this many seconds (DESIGN.md → Parry).
+@export_range(0.0, 120.0, 0.5) var satchel_parry_drop_cooldown_s: float = 15.0
 ## Maximum satchels the player can carry (DESIGN.md, D-002).
 @export_range(1, 20, 1) var satchel_max: int = 3
 ## Satchels carried at the start of a level (DESIGN.md, D-002).
@@ -854,7 +868,7 @@ var aim_assist_slowdown: float:
 ## Cap on horizontal velocity (m/s) after additive blast-jump boost.
 @export_range(5.0, 60.0, 0.5) var satchel_max_horiz_mps: float = 26.0
 ## Knockback force emitted on `Events.explosion` and applied to physics bodies (~6 m fodder throw).
-@export_range(0.0, 60.0, 0.5) var satchel_knockback_force: float = 16.0
+@export_range(0.0, 60.0, 0.5) var satchel_knockback_force: float = 19.5
 ## Stagger/downed duration (s) applied to fodder enemies surviving a satchel blast (DESIGN.md, D-002).
 @export_range(0.0, 5.0, 0.1) var satchel_fodder_stagger_s: float = 1.0
 ## Cooldown (s) after detonation before the next satchel can be thrown (DESIGN.md, D-002).
@@ -987,6 +1001,10 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 40.0, 0.5) var brute_audio_unit_size_m: float = 14.0
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
+
+@export_group("Boss Ending", "boss_end_")
+## Seconds of real-time silence after the Heart dies before Level 5 completes and THE END opens.
+@export_range(0.5, 15.0, 0.1) var boss_end_silence_s: float = 4.0
 
 @export_group("Boss Arm", "boss_arm_")
 ## Weakpoint multiplier on the joint while a parried jab has it exposed.
