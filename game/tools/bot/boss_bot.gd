@@ -6,6 +6,9 @@ extends BotRunner
 ## anchors and finally the iris (Cut). It uses the runner's accuracy / weakpoint-share / reaction
 ## settings: a shot rolled "hit" aims at the weakpoint centre, a "weakpoint share" miss lands on the
 ## part's casing next to it (hits, but is no progress); a shot rolled "miss" misses wide.
+## It survives by the same tells a player sees (#1539): runs out of a slam circle, geyser glow or
+## furnace breath, jumps a floor sweep or lash, parries bolts and cyan swipes it faces, takes the
+## supply-station pickups, keeps moving on the gallery and blast-jumps with satchels in Climb and Cut.
 ## Telemetry comes from `BotTelemetry.boss_report()` (phase seconds, total, damage, satchels).
 
 const HALL_SCENE := "res://levels/level5/l5_boss_heart.tscn"
@@ -19,10 +22,28 @@ const CASING_OFFSET_M := 1.4
 const FODDER_PRIORITY_M := 14.0
 const GRAPPLE_MAX_TRIES := 400
 const ENTRY_FALLBACK_S := 6.0
-## Distance at which the bot presses parry on an arriving projectile (window 0.15 s at ~9 m/s).
-const PARRY_RANGE_M := 2.4
+## Gap between a bolt and the body at which the bot presses parry (window 0.15 s at ~9 m/s).
+const PARRY_GAP_M := 0.9
+## A cyan swipe is only worth parrying this close.
+const SWIPE_PARRY_M := 3.5
+## Flying adds are shot from this far: they are what hurts on the gallery.
+const FLYER_PRIORITY_M := 35.0
+## Below this share of full health the bot goes for a health pickup.
+const HEAL_BELOW := 0.7
+## Longest walk along the ring for a pickup.
+const SUPPLY_MAX_M := 45.0
+## Walking radius band on the gallery.
+const RING_MIN_M := 23.8
+const RING_MAX_M := 26.0
+const GALLERY_Y := 3.0
+## Seconds between two satchel blast-jumps.
+const BLAST_EVERY_S := 10.0
+## One leg of the ring run. Longer than a bolt flight (~2.5 s), or the bot is back where it was fired at.
+const STRAFE_LEG_S := 4.0
 ## Seconds between the player dying and the bot pressing "restart" on its stand-in death screen.
 const RESTART_DELAY_S := 1.0
+
+enum Blast { IDLE, DETONATE_JUMP, AIRBORNE, DETONATE_THROW }
 
 var _stage: Node3D = null
 var _boss: BossController = null
@@ -40,6 +61,14 @@ var _death_screen: Node = null
 var _restart_left: float = -1.0
 var _hook_tries: int = 0
 var _grappled_phase: int = 0
+var _breath_wait_s: float = -1.0
+var _swiping: Dictionary = {}
+var _jabbing: Dictionary = {}
+var _blast: Blast = Blast.IDLE
+var _blast_t: float = 0.0
+var _blast_cd: float = 0.0
+var _blast_target := Vector3.ZERO
+var _strafe_left: float = 0.0
 ## Grapples the bot started in this run.
 var grapples_used: int = 0
 var grapples_used_in_phase: int = 0
@@ -128,6 +157,12 @@ func start_run() -> void:
 	_grappled_phase = 0
 	grapples_used = 0
 	grapples_used_in_phase = 0
+	_breath_wait_s = -1.0
+	_parry_tried.clear()
+	_swiping.clear()
+	_jabbing.clear()
+	_blast = Blast.IDLE
+	_blast_cd = 0.0
 	Events.player_died.connect(_on_player_died_bot)
 	Events.player_respawned.connect(_on_player_respawned_bot)
 	Events.grapple_started.connect(_on_grapple_started)
@@ -170,6 +205,14 @@ func _wire_rig() -> void:
 	for arm: BossArm in _boss.arms:
 		arm.set_target(_player)
 	_boss.core.set_target(_player)
+	_boss.core.attack_started.connect(_on_core_attack)
+
+
+## The breath's roar and white glow: the bot starts running after its reaction time.
+func _on_core_attack(kind: StringName) -> void:
+	if kind == &"breath":
+		_breath_wait_s = reaction_time_s
+		_dodge_dir = -_dodge_dir
 
 
 func _restore_stage_phase(phase: int) -> void:
@@ -192,8 +235,13 @@ func _on_player_respawned_bot() -> void:
 	_grappled_phase = 0
 	_hook_tries = 0
 	grapples_used_in_phase = 0
-	# the stage reset itself: walk back into the fight trigger
+	# the stage reset itself: walk back into the fight trigger (starting it from outside would
+	# close the entry shutter in front of the bot)
 	_fight_started = false
+	_entry_wait_s = 0.0
+	_breath_wait_s = -1.0
+	_blast = Blast.IDLE
+	_parry_tried.clear()
 
 
 func _on_phase_print(phase: int) -> void:
@@ -263,15 +311,27 @@ func _physics_process(delta: float) -> void:
 		_reaction_left = maxf(0.0, _reaction_left - delta)
 
 	if verbose and int(_elapsed_s) != int(_elapsed_s - delta) and _boss.current_phase() >= 1:
-		print("[boss_bot] t=%.1f pos=%s tgt=%s los=%s dist=%.1f threat=%s mode=%s ammo=%s hp=%.0f" % [_elapsed_s,
+		print("[boss_bot] t=%.1f pos=%s tgt=%s los=%s dist=%.1f mode=%s hp=%.0f satchels=%d" % [_elapsed_s,
 				str(_player.global_position), target.name if target != null else "-", str(has_los), dist,
-				str(_boss_threatens()), str(_current_mode), str(_ammo_state), float(_player.get_node(^"Health").health)])
+				str(_current_mode), _health(), _satchel_count()])
 	Input.action_release(&"parry")
-	_step_parry()
+	var parrying: bool = _step_parry()
 	if _step_grapple(delta):
 		return
-	_step_stance(delta, target, has_los)
-	_step_combat(delta, target, has_los, dist)
+	_step_movement_boss(delta, target, has_los)
+	_step_blast(delta, target)
+	if not parrying: # the camera stays on what is being parried this tick
+		_step_combat(delta, target, has_los, dist)
+
+
+func _health() -> float:
+	return float(_player.get_node(^"Health").health)
+
+
+func _satchel_count() -> int:
+	if _satchel == null or not is_instance_valid(_satchel):
+		return 0
+	return int(_satchel.call(&"get_satchel_count"))
 
 
 ## Climb: once per run (and after a restart into Phase 2) the bot rides a crane hook near the valves
@@ -279,6 +339,12 @@ func _physics_process(delta: float) -> void:
 func _step_grapple(delta: float) -> bool:
 	# the window before Climb is the time to get off the floor: slag floods it when Phase 2 starts
 	var phase: int = _boss.current_phase() + (1 if _boss.is_in_window() else 0)
+	# fallen into the slag: ride a hook out again
+	if phase == 2 and _grappled_phase == 2 and _player.global_position.y < 1.0 \
+			and bool(_stage.call(&"is_slag_active")):
+		_grappled_phase = 0
+		_hook_tries = 0
+		grapples_used_in_phase = 0
 	if phase != 2 or _grappled_phase == 2:
 		return false
 	var grapple: Node = _player.get_node_or_null(^"Abilities/Grapple")
@@ -296,13 +362,23 @@ func _step_grapple(delta: float) -> bool:
 		_grappled_phase = 2
 		return false
 	var hook: Node3D = _nearest_hook_to(_boss.core.global_position + Vector3(0.0, 9.4, 0.0))
+	var fallen: bool = _player.global_position.y < 1.0
+	if fallen:
+		hook = _fallen_hook()
 	if hook == null:
 		_grappled_phase = 2
 		return false
 	Input.action_release(&"fire")
 	_aim_at_point(hook.global_position, delta, true, 0.0)
 	# walk toward the hook until it is well inside the grapple's range
-	if _player.global_position.distance_to(hook.global_position) > Tune.data.grapple_range_m - 6.0:
+	if fallen:
+		# under the ledge there is no line to the hook: step in toward the plinth
+		var here: Vector3 = _player.global_position
+		if Vector2(here.x, here.z).length() > 15.0:
+			_walk_toward(Vector3(0.0, here.y, 0.0))
+		else:
+			_release_movement_actions()
+	elif _player.global_position.distance_to(hook.global_position) > Tune.data.grapple_range_m - 6.0:
 		Input.action_press(&"move_forward", 1.0)
 	else:
 		_release_movement_actions()
@@ -315,6 +391,17 @@ func _step_grapple(delta: float) -> bool:
 			grapples_used_in_phase += 1
 			_release_movement_actions()
 	return true
+
+
+## The hooks in order of distance, moving on to the next one every half second without a pull.
+func _fallen_hook() -> Node3D:
+	var hooks: Array[Node3D] = _stage.call(&"get_grapple_hooks")
+	if hooks.is_empty():
+		return null
+	var here: Vector3 = _player.global_position
+	hooks.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return a.global_position.distance_squared_to(here) < b.global_position.distance_squared_to(here))
+	return hooks[(_hook_tries / 30) % mini(4, hooks.size())]
 
 
 func _nearest_hook_to(point: Vector3) -> Node3D:
@@ -359,8 +446,10 @@ func _pick_target(eye: Vector3) -> Dictionary:
 		return a.global_position.distance_squared_to(_player.global_position) \
 				< b.global_position.distance_squared_to(_player.global_position))
 	for enemy: Node3D in adds:
-		if enemy.global_position.distance_to(_player.global_position) > FODDER_PRIORITY_M:
-			break
+		var reach: float = FLYER_PRIORITY_M if String(enemy.scene_file_path).contains("kite") \
+				else FODDER_PRIORITY_M
+		if enemy.global_position.distance_to(_player.global_position) > reach:
+			continue
 		var pt: Vector3 = _get_fodder_point(enemy)
 		if _has_line_of_sight(eye, pt, enemy):
 			return {"node": enemy, "point": pt, "fodder": true}
@@ -435,123 +524,283 @@ func _is_fodder(node: Node3D) -> bool:
 
 # --- movement ------------------------------------------------------------------------------------
 
-## Walks along the gallery ring to a stance with a clear line to the target; in Climb, jumps to a
-## crane hook when no gallery stance sees the valves.
-func _step_stance(delta: float, target: Node3D, has_los: bool) -> void:
-	if _seek_health_pickup():
+## Tells first, then supplies, then a clear line to the target; in Climb and Cut it never stands still
+## on the gallery, so bolts fired at its spot miss.
+func _step_movement_boss(delta: float, target: Node3D, has_los: bool) -> void:
+	if _evade(delta):
 		return
-	# adds are shot where the bot stands: chasing them would walk it off the gallery
-	if target == null or _is_fodder(target):
+	if _blast != Blast.IDLE:
 		_release_movement_actions()
 		return
-	# on the gallery nothing of the boss reaches the outer 2 m; only the floor needs dodging
-	var on_gallery: bool = _player.global_position.y >= 3.0
-	if on_gallery and _boss.current_phase() >= 2 and not _boss.is_in_window():
-		_dodge(delta, false) # plasma bolts and furnace breath come at the player's spot: keep moving
+	if _seek_supply():
 		return
-	if _boss_threatens() and not on_gallery:
-		_dodge(delta, true)
-		return
-	if has_los:
+	var on_gallery: bool = _player.global_position.y >= GALLERY_Y
+	var keep_moving: bool = on_gallery and (_boss.current_phase() >= 2 or _boss.is_in_window())
+	if target != null and not _is_fodder(target) and not has_los:
+		var best: Vector3 = _best_stance(target)
+		if best.distance_to(_player.global_position) > 0.5:
+			_walk_ring_to(best)
+			return
+	if keep_moving:
+		_strafe(delta)
+	else:
 		_release_movement_actions()
-		return
-	var best: Vector3 = _best_stance(target)
-	_stance_goal = best
-	# follow the ring: a straight line to the stance would cut across the pit
+
+
+## Back and forth along the ring.
+func _strafe(delta: float) -> void:
+	_strafe_left -= delta
+	if _strafe_left <= 0.0:
+		_strafe_left = STRAFE_LEG_S
+		_dodge_dir = -_dodge_dir
+	_run_ring(_dodge_dir)
+
+
+func _run_ring(direction: float) -> void:
 	var here: Vector3 = _player.global_position
-	var da: float = wrapf(atan2(best.z, best.x) - atan2(here.z, here.x), -PI, PI)
+	var a: float = atan2(here.z, here.x) + 0.2 * direction
+	var r: float = _ring_radius(Vector2(here.x, here.z).length())
+	_walk_toward(Vector3(cos(a) * r, here.y, sin(a) * r))
+
+
+func _ring_radius(r: float) -> float:
+	return clampf(r, RING_MIN_M, RING_MAX_M) if _player.global_position.y >= GALLERY_Y else r
+
+
+## Follows the ring: a straight line to the goal would cut across the pit.
+func _walk_ring_to(point: Vector3) -> void:
+	var here: Vector3 = _player.global_position
+	var a: float = atan2(here.z, here.x)
+	var da: float = wrapf(atan2(point.z, point.x) - a, -PI, PI)
 	var ring_r: float = Vector2(here.x, here.z).length()
-	var step_a: float = atan2(here.z, here.x) + clampf(da, -0.2, 0.2)
-	var goal := Vector3(cos(step_a) * ring_r, here.y, sin(step_a) * ring_r)
-	var flat := Vector3(goal.x - here.x, 0.0, goal.z - here.z)
-	if absf(da) < 0.05:
+	if absf(da) * ring_r < 2.0:
+		_walk_toward(point)
+		return
+	var step_a: float = a + clampf(da, -0.2, 0.2)
+	var r: float = _ring_radius(ring_r)
+	_walk_toward(Vector3(cos(step_a) * r, here.y, sin(step_a) * r))
+
+
+func _walk_toward(goal: Vector3) -> void:
+	var flat := Vector3(goal.x - _player.global_position.x, 0.0, goal.z - _player.global_position.z)
+	if flat.length() < 0.3:
 		_release_movement_actions()
 		return
-	var world_dir: Vector3 = flat.normalized()
-	var local_dir: Vector3 = Basis(Vector3.UP, -_player.rotation.y) * world_dir
-	_apply_axis_actions(&"move_right", &"move_left", local_dir.x)
-	_apply_axis_actions(&"move_back", &"move_forward", local_dir.z)
-
-
-## Below half health the bot walks to a supply-station health pickup that is out and near
-## (same floor level only, so the walk never leaves the gallery). True while it is walking.
-func _seek_health_pickup() -> bool:
-	var health: Node = _player.get_node_or_null(^"Health")
-	if health == null or float(health.get("health")) >= Tune.data.player_max_health * 0.5:
-		return false
-	var best: Node3D = null
-	var best_d: float = 18.0
-	for station: Node in _stage.call(&"get_supply_stations"):
-		var pickup: Node3D = station.call(&"get_pickup") as Node3D
-		if pickup == null or not is_instance_valid(pickup) or not String(pickup.scene_file_path).contains("health"):
-			continue
-		if absf(pickup.global_position.y - _player.global_position.y) > 2.0:
-			continue
-		var d: float = pickup.global_position.distance_to(_player.global_position)
-		if d < best_d:
-			best_d = d
-			best = pickup
-	if best == null:
-		return false
-	# every metre of the way must have floor under it (the gallery has a pit beside it)
+	var dir: Vector3 = flat.normalized()
 	var here: Vector3 = _player.global_position
-	for i: int in range(1, 6):
-		if not _has_ground(here.lerp(best.global_position, float(i) / 5.0)):
-			return false
-	var flat := Vector3(best.global_position.x - _player.global_position.x, 0.0, best.global_position.z - _player.global_position.z)
-	var local_dir: Vector3 = Basis(Vector3.UP, -_player.rotation.y) * flat.normalized()
+	# never walk off the gallery: where the floor ends, head back out to the wall
+	if here.y >= GALLERY_Y and (_player as CharacterBody3D).is_on_floor() and not _has_ground(here + dir * 1.5):
+		dir = Vector3(here.x, 0.0, here.z).normalized()
+	var local_dir: Vector3 = Basis(Vector3.UP, -_player.rotation.y) * dir
 	_apply_axis_actions(&"move_right", &"move_left", local_dir.x)
 	_apply_axis_actions(&"move_back", &"move_forward", local_dir.z)
-	return true
 
 
-## Presses parry as a plasma bolt arrives (it reflects into a valve). Each bolt is tried once, and
-## the press lands with the bot's accuracy: a 40% bot mistimes more bolts than an 80% one.
-func _step_parry() -> void:
+func _walk_away_from(point: Vector3) -> void:
+	var here: Vector3 = _player.global_position
+	var out := Vector3(here.x - point.x, 0.0, here.z - point.z)
+	if out.length() < 0.1:
+		out = Vector3(-here.z, 0.0, here.x)
+	_walk_toward(here + out.normalized() * 4.0)
+
+
+# --- tells ----------------------------------------------------------------------------------------
+
+## Acts on the tells the player sees and hears. True while it owns the movement.
+func _evade(delta: float) -> bool:
+	var here: Vector3 = _player.global_position
+	# Furnace breath (iris snaps wide, roar): run along the ring, out of the cone
+	if _breath_wait_s >= 0.0:
+		if not _boss.core.is_attacking():
+			_breath_wait_s = -1.0
+		elif _breath_wait_s > 0.0:
+			_breath_wait_s = maxf(0.0, _breath_wait_s - delta)
+		else:
+			_run_ring(_dodge_dir)
+			return true
+	for arm: BossArm in _boss.arms:
+		# Slam: leave the white circle
+		if arm.current_kind == &"slam" and arm.circle.visible:
+			var c: Vector3 = arm.circle.global_position
+			if Vector2(here.x - c.x, here.z - c.z).length() < Tune.data.boss_arm_slam_radius_m + 1.5 \
+					and here.y - c.y < 3.0:
+				_walk_away_from(c)
+				return true
+		# Sweep (low horn): jump as it swings past
+		elif arm.current_kind == &"sweep" and arm.state == BossArm.State.STRIKE:
+			var rel: Vector3 = here - arm.global_position
+			if rel.y < Tune.data.boss_arm_sweep_height_m \
+					and Vector2(rel.x, rel.z).length() <= Tune.data.boss_arm_sweep_reach_max_m + 1.0:
+				Input.action_press(&"jump", 1.0)
+	# Slag geyser (orange glow in the cracks): step off it
+	if here.y < GALLERY_Y and bool(_stage.call(&"is_slag_active")):
+		for geyser: Node3D in _stage.call(&"get_geysers"):
+			if not bool(geyser.call(&"is_telling")) and not bool(geyser.call(&"is_active")):
+				continue
+			var g: Vector3 = geyser.global_position
+			if Vector2(here.x - g.x, here.z - g.z).length() < float(geyser.get(&"column_radius_m")) + 1.5 \
+					and here.y - g.y < float(geyser.get(&"column_height_m")):
+				_walk_away_from(g)
+				return true
+	# Cable lash on the floor: jump it
+	if here.y < 1.0:
+		for cable: BossCable in _boss.cables:
+			if cable.is_lashing():
+				Input.action_press(&"jump", 1.0)
+	return false
+
+
+## Parries plasma bolts, cyan jabs and cyan swipes, turned toward them (front 150 degrees). Each is
+## tried once, and the press lands with the bot's accuracy. True when it pressed this tick.
+func _step_parry() -> bool:
 	for bolt: Node in get_tree().get_nodes_in_group(&"enemy_projectile"):
 		if not (bolt is Node3D) or _parry_tried.has(bolt.get_instance_id()):
 			continue
-		if (bolt as Node3D).global_position.distance_to(_player.global_position + Vector3(0.0, 1.2, 0.0)) <= PARRY_RANGE_M:
+		var at: Vector3 = (bolt as Node3D).global_position
+		var body: Vector3 = _player.global_position
+		body.y = clampf(at.y, body.y + 0.3, body.y + 1.8)
+		var radius: Variant = bolt.get(&"radius_m")
+		var reach: float = (float(radius) if radius != null else 0.25) + 0.4
+		if at.distance_to(body) - reach <= PARRY_GAP_M:
 			_parry_tried[bolt.get_instance_id()] = true
 			if _rng.randf() < aim_accuracy:
-				Input.action_press(&"parry", 1.0)
+				return _parry_at(at)
+	for arm: BossArm in _boss.arms:
+		var striking: bool = arm.current_kind == &"jab" and arm.state == BossArm.State.STRIKE
+		var was: bool = bool(_jabbing.get(arm.part_id, false))
+		_jabbing[arm.part_id] = striking
+		if striking and not was and _player.global_position.y - arm.global_position.y < 3.0 \
+				and _rng.randf() < aim_accuracy:
+			return _parry_at(arm.parry_tell.global_position)
+	for enemy: Node3D in _find_living_enemies():
+		if not enemy.has_method(&"is_cyan_tell_active"):
+			continue
+		# the swing itself: the tell is over and it can still be parried
+		var swinging: bool = bool(enemy.call(&"is_parryable")) and not bool(enemy.call(&"is_cyan_tell_active"))
+		var was: bool = bool(_swiping.get(enemy.get_instance_id(), false))
+		_swiping[enemy.get_instance_id()] = swinging
+		if swinging and not was and enemy.global_position.distance_to(_player.global_position) <= SWIPE_PARRY_M \
+				and _rng.randf() < aim_accuracy:
+			return _parry_at(enemy.global_position + Vector3.UP)
+	return false
+
+
+func _parry_at(point: Vector3) -> bool:
+	_aim_at_point(point, 0.0, false, 0.0)
+	Input.action_press(&"parry", 1.0)
+	return true
+
+
+# --- supplies and satchels ------------------------------------------------------------------------
+
+## Walks the ring to a station pickup the bot needs: health below 70%, a satchel when it has none
+## (the always-on station) or ammo for an emptied mode. True while it is walking.
+func _seek_supply() -> bool:
+	var wanted: Array[String] = []
+	if _health() < Tune.data.player_max_health * HEAL_BELOW:
+		wanted.append("health")
+	if _satchel != null and _satchel_count() == 0 and (_boss.current_phase() >= 2 or _boss.is_in_window()):
+		wanted.append("satchel")
+	for mode: StringName in [&"rifle", &"volley"]:
+		if not _mode_has_ammo(mode):
+			wanted.append(String(mode))
+	if wanted.is_empty():
+		return false
+	var here: Vector3 = _player.global_position
+	var best: Node3D = null
+	var best_d: float = SUPPLY_MAX_M
+	for kind: String in wanted: # health first
+		for station: Node in _stage.call(&"get_supply_stations"):
+			var pickup: Node3D = station.call(&"get_pickup") as Node3D
+			if pickup == null or not String(pickup.scene_file_path).contains(kind):
+				continue
+			if absf(pickup.global_position.y - here.y) > 2.0:
+				continue
+			var at: Vector3 = pickup.global_position
+			var d: float = absf(wrapf(atan2(at.z, at.x) - atan2(here.z, here.x), -PI, PI)) \
+					* Vector2(here.x, here.z).length()
+			if d < best_d:
+				best_d = d
+				best = pickup
+		if best != null:
+			break
+	if best == null:
+		return false
+	if here.y < GALLERY_Y:
+		# the floor has the plinth in the way: only a straight walk with ground all along it
+		for i: int in range(1, 6):
+			if not _has_ground(here.lerp(best.global_position, float(i) / 5.0)):
+				return false
+		_walk_toward(best.global_position)
+	else:
+		_walk_ring_to(best.global_position)
+	return true
+
+
+## Climb and Cut: a satchel at the feet for the blast jump, then one thrown at the live valve, anchor
+## or iris from the air.
+func _step_blast(delta: float, target: Node3D) -> void:
+	_blast_cd = maxf(0.0, _blast_cd - delta)
+	if _satchel == null or not is_instance_valid(_satchel):
+		return
+	_blast_t += delta
+	var live: bool = bool(_satchel.call(&"has_live_charge"))
+	match _blast:
+		Blast.IDLE:
+			if _blast_cd > 0.0 or (_boss.current_phase() < 2 and not _boss.is_in_window()) or live:
+				return
+			if _satchel_count() <= 0 or target == null or _is_fodder(target) or _breath_wait_s >= 0.0 \
+					or not (_player as CharacterBody3D).is_on_floor() or _player.global_position.y < GALLERY_Y:
+				return
+			# at the feet, a touch toward the pit, so the blast pushes up and toward the wall
+			var here: Vector3 = _player.global_position
+			var inward: Vector3 = -Vector3(here.x, 0.0, here.z).normalized()
+			_aim_at_point(here + inward * 0.3, delta, false, 0.0)
+			if bool(_satchel.call(&"press")):
+				_release_movement_actions()
+				_blast = Blast.DETONATE_JUMP
+				_blast_t = 0.0
+		Blast.DETONATE_JUMP:
+			if not live:
+				_blast = Blast.AIRBORNE
+				_blast_t = 0.0
+			elif _blast_t >= 0.2:
+				_satchel.call(&"press")
+		Blast.AIRBORNE:
+			if _blast_t < 0.3:
+				return
+			if target == null or _is_fodder(target) or _satchel_count() <= 0:
+				_end_blast()
+				return
+			_blast_target = _boss_aim_point
+			# loft the throw by the drop over its flight
+			var flight: float = _camera.global_position.distance_to(_blast_target) / Tune.data.satchel_throw_speed_mps
+			_aim_at_point(_blast_target + Vector3.UP * 0.5 * Tune.data.satchel_gravity_mps2 * flight * flight,
+					delta, false, 0.0)
+			if bool(_satchel.call(&"press")):
+				_blast = Blast.DETONATE_THROW
+				_blast_t = 0.0
+			elif _blast_t > 1.5:
+				_end_blast()
+		Blast.DETONATE_THROW:
+			if not live:
+				_end_blast()
+				return
+			var charge: Node3D = _satchel.call(&"get_live_charge") as Node3D
+			if _blast_t >= 1.2 or (_blast_t >= 0.2 \
+					and charge.global_position.distance_to(_blast_target) < Tune.data.satchel_radius_m * 0.6):
+				_satchel.call(&"press")
+
+
+func _end_blast() -> void:
+	_blast = Blast.IDLE
+	_blast_cd = BLAST_EVERY_S
 
 
 func _has_ground(p: Vector3) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 0.5, 0.0), p + Vector3(0.0, -1.0, 0.0))
 	query.exclude = [_player.get_rid()]
 	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
-
-
-## An arm is winding up or striking, or the core is firing: the bot moves instead of standing.
-func _boss_threatens() -> bool:
-	if _boss.arms_attacking() > 0 or _boss.core.is_attacking():
-		return true
-	for cable: BossCable in _boss.cables:
-		if cable.is_lashing():
-			return true
-	return false
-
-
-## Side-steps along the ring (the circle of the slam, the arc of the sweep and the bolts are all
-## radial), and hops so a low sweep passes under the feet.
-func _dodge(delta: float, hop: bool) -> void:
-	_dodge_left -= delta
-	if _dodge_left <= 0.0:
-		_dodge_dir = -_dodge_dir
-		_dodge_left = 0.7 if hop else 2.0
-		if hop:
-			Input.action_press(&"jump", 1.0)
-	_apply_axis_actions(&"move_right", &"move_left", _dodge_dir)
-	Input.action_release(&"move_forward")
-	Input.action_release(&"move_back")
-
-
-func _fodder_close() -> bool:
-	for enemy: Node3D in _find_living_enemies():
-		if enemy.global_position.distance_to(_player.global_position) <= FODDER_PRIORITY_M:
-			return true
-	return false
 
 
 ## The ring stance nearest to the player that sees `target` (or the player's own spot).
