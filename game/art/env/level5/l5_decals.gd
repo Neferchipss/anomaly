@@ -15,9 +15,9 @@ const FADE_BEGIN_M := 45.0
 const FADE_LEN_M := 12.0
 
 const A1 := [
-	["oil_drip", Vector3(-20.98, 3.4, -4.0), Vector3.RIGHT, 1.6],
-	["oil_drip", Vector3(20.98, 3.0, 6.0), Vector3.LEFT, 1.4],
-	["crack_web", Vector3(-5.0, 3.5, -17.98), Vector3.BACK, 2.2],
+	["oil_drip", Vector3(-20.98, 3.4, 4.0), Vector3.RIGHT, 1.6],
+	["oil_drip", Vector3(20.98, 3.0, -5.0), Vector3.LEFT, 1.4],
+	["crack_web", Vector3(-4.2, 3.5, -17.98), Vector3.BACK, 2.2],
 	["crack_web", Vector3(-12.0, 2.6, 17.98), Vector3.FORWARD, 1.9],
 	["bullets_ring", Vector3(-4.0, 0.75, -11.6), Vector3.BACK, 0.9],
 	["bullets_wide", Vector3(4.0, 0.7, 12.1), Vector3.FORWARD, 0.85],

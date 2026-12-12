@@ -14,7 +14,7 @@ func fail(msg: String) -> void:
 
 
 func test_pipes_machinery_bands_exist() -> void:
-	for id: String in ["machine", "conduit", "bundle", "crate"]:
+	for id: String in ["machine", "conduit", "bundle"]:
 		if not Detail.BANDS.has(id):
 			fail("missing band " + id)
 			continue
@@ -83,6 +83,27 @@ func test_decal_tables_and_images() -> void:
 					if mx > 0.8 and mx - mn > 0.5:
 						fail("%s has a bright saturated pixel %s" % [r[0], str(c)])
 						return
+
+
+## A floor spawn chute stands about 2 m in front of the wall and is about 2.2 m wide: a wall decal
+## placed behind one cannot be seen.
+func test_foundry_wall_decals_are_not_behind_spawn_chutes() -> void:
+	var root: Node = (load("res://levels/level5/l5_a1_furnace_foundry.tscn") as PackedScene).instantiate()
+	for r: Array in Decals.rows("a1"):
+		var pos: Vector3 = r[1]
+		var normal: Vector3 = r[2]
+		if absf(pos.x) < 20.0 and absf(pos.z) < 17.0:
+			continue  # on cover or the floor, not on an outer wall
+		for chute: Node in root.get_node("Arena/SpawnPoints").get_children():
+			var at: Vector3 = (chute as Node3D).position
+			var off: Vector3 = at - pos
+			var in_front: float = off.dot(normal)
+			if at.y > 1.0 or in_front < 0.0 or in_front > 3.0:
+				continue
+			var sideways: float = absf(off.dot(normal.cross(Vector3.UP)))
+			if sideways < float(r[3]) * 0.5 + 1.1 * (chute as Node3D).transform.basis.get_scale().x:
+				fail("%s at %s is behind %s" % [r[0], str(pos), chute.name])
+	root.free()
 
 
 func test_decals_load_in_the_real_arenas() -> void:

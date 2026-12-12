@@ -7,7 +7,7 @@
  "default_settle_frames": 20,
  "shots": [
   {"name": "task-1034-after-a1-cover", "position": [-6, 1.7, -4], "look_at": [-4, 0.8, -11.6], "fov": 75},
-  {"name": "task-1034-after-a1-wall", "position": [-14, 1.7, -2], "look_at": [-21, 2.6, -4], "fov": 75},
+  {"name": "task-1034-after-a1-wall", "position": [-16.5, 1.7, 2.5], "look_at": [-21, 3, 4], "fov": 75},
   {"name": "task-1034-after-c5a-props",
    "spawn_scene": "res://levels/level5/l5_c5a_breach_intake.tscn",
    "spawn_position": [2000, 0, 0],
