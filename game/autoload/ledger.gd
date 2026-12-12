@@ -155,9 +155,7 @@ func load_ledger() -> void:
 		return
 	var version: Variant = (parsed as Dictionary).get("version", VERSION)
 	if not ((version is float or version is int) and int(version) == VERSION):
-		return
-	if int((parsed as Dictionary).get("version", -1)) != VERSION:
-		push_warning("Ledger: %s is version %s, expected %d; starting empty." % [save_path, str((parsed as Dictionary).get("version")), VERSION])
+		push_warning("Ledger: %s is version %s, expected %d; starting empty." % [save_path, str(version), VERSION])
 		return
 	var saved: Dictionary = (parsed as Dictionary)["levels"]
 	for key: Variant in saved.keys():
