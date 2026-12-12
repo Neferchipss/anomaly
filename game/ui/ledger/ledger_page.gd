@@ -18,6 +18,16 @@ const PAPER := Color("f4ecdf")
 const BONE := Color("d9d2c3")
 const BONE_DIM := Color("8f8a80")
 const TAN := Color("d2bb8d")
+const ModelView := preload("res://ui/ledger/remnant_model_view.gd")
+## #1075 board backing per level: [backing, rim] from kb/art-bible.md -> Palette by zone (shadow, base).
+## Level 3 (The Street): ochre with a warm shadow rim (approved in #1057).
+const BOARD_COLORS := {
+	&"level_1": [Color("505358"), Color("c1ac91")],
+	&"level_2": [Color("312b2d"), Color("d2bb8d")],
+	&"level_3": [Color("d9a35b"), Color("3b2f2c")],
+	&"level_4": [Color("363a23"), Color("afb46e")],
+	&"level_5": [Color("2f393b"), Color("cda67d")],
+}
 const SALVAGE_SLOTS := 12
 const LABEL_TITLE := "Ledger"
 const LABEL_CLOSE := "Back"
@@ -126,6 +136,8 @@ func _remnant_slots(found: Array) -> Array[Dictionary]:
 			"found": have,
 			"name": String(entry["name"]) if have else Hints.MISSING_NAME,
 			"hint": "" if have else String(entry["hint"]),
+			"mesh_id": String(entry.get("mesh_id", "")),
+			"model": true,
 		})
 	return slots
 
@@ -216,10 +228,30 @@ func _section(heading: String, slots: Array[Dictionary]) -> Container:
 			grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 4)
-	v.add_child(grid)
+	if heading == SECTION_REMNANTS:
+		v.add_child(_board(grid))
+	else:
+		v.add_child(grid)
 	for slot: Dictionary in slots:
 		grid.add_child(_slot_node(slot))
 	return v
+
+
+## The Remnants board: the level's palette behind the five slots (#1075).
+func _board(grid: Control) -> Control:
+	var colors: Array = BOARD_COLORS.get(level_id, BOARD_COLORS[&"level_3"])
+	var board := PanelContainer.new()
+	board.name = "RemnantBoard"
+	var style := StyleBoxFlat.new()
+	style.bg_color = colors[0]
+	style.border_color = colors[1]
+	style.set_border_width_all(3)
+	style.set_content_margin_all(8)
+	board.add_theme_stylebox_override("panel", style)
+	board.set_meta(&"backing", colors[0])
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	board.add_child(grid)
+	return board
 
 
 func _slot_node(slot: Dictionary) -> Control:
@@ -252,8 +284,44 @@ func _slot_node(slot: Dictionary) -> Control:
 		hint.name = "HintLabel"
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.custom_minimum_size = Vector2(160.0, 0.0)
+		# The same dark plate as the name, so the hint reads on every board colour.
+		hint.add_theme_stylebox_override("normal", plate)
 		node.add_child(hint)
+	if slot.get("model", false):
+		if found:
+			var art: Control = _nailed_model(str(slot.get("mesh_id", "")))
+			node.add_child(art)
+			node.move_child(art, 0)
+		else:
+			# The hint fills the space the model will take, above the name plate like a found one.
+			var shape: Label = node.get_node("HintLabel") as Label
+			shape.custom_minimum_size = Vector2(ModelView.VIEW_SIZE)
+			shape.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			shape.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			node.move_child(shape, 0)
 	return node
+
+
+## The model in its small viewport with a nail at the top. Not a focus stop.
+func _nailed_model(mesh_id: String) -> Control:
+	var holder := Control.new()
+	holder.name = "NailedModel"
+	holder.custom_minimum_size = Vector2(ModelView.VIEW_SIZE)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(ModelView.make(mesh_id))
+	var nail := Panel.new()
+	nail.name = "Nail"
+	nail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var nail_style := StyleBoxFlat.new()
+	nail_style.bg_color = BONE_DIM
+	nail_style.border_color = INK
+	nail_style.set_border_width_all(2)
+	nail_style.set_corner_radius_all(6)
+	nail.add_theme_stylebox_override("panel", nail_style)
+	nail.size = Vector2(12.0, 12.0)
+	nail.position = Vector2(ModelView.VIEW_SIZE.x * 0.5 - 6.0, 2.0)
+	holder.add_child(nail)
+	return holder
 
 
 func _label(text: String, font_size: int, color: Color, plain: bool = false) -> Label:

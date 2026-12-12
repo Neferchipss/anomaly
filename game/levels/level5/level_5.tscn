@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/level_5.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_c5a_breach_intake.tscn" id="3_c5a"]
@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://ui/ending/ending_screen.tscn" id="14_ending"]
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+[ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
 
 [sub_resource type="StandardMaterial3D" id="m_wall"]
 albedo_color = Color(0.24, 0.25, 0.27, 1)
@@ -118,6 +119,8 @@ bed = &"wreck_interior"
 
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 play_ambience_layer = false
+
+[node name="LedgerAudio" parent="." instance=ExtResource("97_ledger_audio")]
 
 [node name="LandingDust" parent="." instance=ExtResource("99_landing_dust")]
 

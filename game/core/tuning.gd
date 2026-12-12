@@ -241,6 +241,28 @@ var aim_assist_slowdown: float:
 ## Global accessibility intensity multiplier for camera recoil, explosion shake, and hit-stop (0 = off, 1 = default).
 @export_range(0.0, 2.0, 0.05) var impact_feel_intensity: float = 1.0
 
+@export_subgroup("Viewmodel Recoil")
+## The gun in your hands kicks per shot (#742): metres back, degrees of muzzle-up pitch, seconds to settle. Scaled by `impact_feel_intensity`.
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_pistol_back_m: float = 0.035
+@export_range(0.0, 20.0, 0.1) var viewmodel_recoil_pistol_pitch_deg: float = 5.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_pistol_settle_s: float = 0.09
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_rifle_back_m: float = 0.012
+@export_range(0.0, 20.0, 0.1) var viewmodel_recoil_rifle_pitch_deg: float = 1.2
+@export_range(0.0, 5.0, 0.1) var viewmodel_recoil_rifle_yaw_deg: float = 0.6
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_rifle_settle_s: float = 0.05
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_volley_back_m: float = 0.06
+@export_range(0.0, 30.0, 0.1) var viewmodel_recoil_volley_pitch_deg: float = 9.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_volley_settle_s: float = 0.18
+## Volley pump tilt after the shot: degrees of muzzle-down tilt over this many seconds.
+@export_range(0.0, 30.0, 0.1) var viewmodel_recoil_volley_pump_deg: float = 6.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_volley_pump_s: float = 0.25
+## A Rage shot kicks this many times harder than a normal one.
+@export_range(1.0, 5.0, 0.1) var rage_shot_recoil_mult: float = 2.0
+## Reload: roll the gun down this far over the first `down_frac` of the reload, hold, return over the last `up_frac`.
+@export_range(0.0, 45.0, 0.5) var viewmodel_reload_roll_deg: float = 20.0
+@export_range(0.05, 0.5, 0.01) var viewmodel_reload_down_frac: float = 0.3
+@export_range(0.05, 0.5, 0.01) var viewmodel_reload_up_frac: float = 0.2
+
 @export_subgroup("Recoil Kick")
 @export_range(0.0, 15.0, 0.05) var recoil_pistol_pitch_deg: float = 1.6
 @export_range(0.0, 10.0, 0.05) var recoil_pistol_roll_deg: float = 0.45
