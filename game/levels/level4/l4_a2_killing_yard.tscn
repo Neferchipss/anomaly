@@ -1483,62 +1483,62 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.2, 5.7, 0)
 [node name="Plate0_0" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=1210747386]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, -4.66667, 0.3, -9)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate0_1" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=1737661660]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, -4.66667, 0.3, -3)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate0_2" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=162347570]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, -4.66667, 0.3, 3)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate0_3" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=518089403]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, -4.66667, 0.3, 9)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate1_0" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=1348210446]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, 0, 0.3, -9)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate1_1" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=1743554673]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, 0, 0.3, -3)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate1_2" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=380330328]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, 0, 0.3, 3)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate1_3" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=1253149935]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, 0, 0.3, 9)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate2_0" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=1063757351]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, 4.66667, 0.3, -9)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate2_1" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=2144207997]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, 4.66667, 0.3, -3)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate2_2" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=1484291556]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, 4.66667, 0.3, 3)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Plate2_3" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=1774450976]
 transform = Transform3D(0.92057, 0, 0, 0, 1, 0, 0, 0, 1.18359, 4.66667, 0.3, 9)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="RoofFlood0" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof" unique_id=1866827839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.3, -9.5)
@@ -1836,42 +1836,42 @@ script = ExtResource("32_l3qxk")
 [node name="Deck0" type="Node3D" parent="Dressing/Gantry" unique_id=539167182]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, 0, 0, 0.58594, -14.875, 6.915, 0)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Deck1" type="Node3D" parent="Dressing/Gantry" unique_id=76946606]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, 0, 0, 0.58594, -10.625, 6.915, 0)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Deck2" type="Node3D" parent="Dressing/Gantry" unique_id=1107263223]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, 0, 0, 0.58594, -6.375, 6.915, 0)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Deck3" type="Node3D" parent="Dressing/Gantry" unique_id=2081558532]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, 0, 0, 0.58594, -2.125, 6.915, 0)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Deck4" type="Node3D" parent="Dressing/Gantry" unique_id=2103284419]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, 0, 0, 0.58594, 2.125, 6.915, 0)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Deck5" type="Node3D" parent="Dressing/Gantry" unique_id=59575835]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, 0, 0, 0.58594, 6.375, 6.915, 0)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Deck6" type="Node3D" parent="Dressing/Gantry" unique_id=543280757]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, 0, 0, 0.58594, 10.625, 6.915, 0)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="Deck7" type="Node3D" parent="Dressing/Gantry" unique_id=854369874]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, 0, 0, 0.58594, 14.875, 6.915, 0)
 script = ExtResource("6_548gr")
-kit = "b08_platform_deck"
+kit = "b08_platform_deck_lp"
 
 [node name="RailN0" type="Node3D" parent="Dressing/Gantry" unique_id=382258647]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.4516, 7, -1.42)

@@ -64,7 +64,7 @@ const TEXTS: Dictionary = {"linear": "LINEAR", "exponential": "EXPONENTIAL", "s"
 const ACTION_NAMES: Dictionary = {
 	&"mode_next": "NEXT GUN MODE", &"mode_prev": "PREVIOUS GUN MODE", &"mode_pistol": "PISTOL MODE",
 	&"mode_rifle": "RIFLE MODE", &"mode_volley": "VOLLEY MODE", &"parry": "PARRY / MELEE",
-	&"satchel": "THROW / DETONATE SATCHEL", &"rage": "ACTIVATE RAGE",
+	&"interact": "INTERACT", &"satchel": "THROW / DETONATE SATCHEL", &"rage": "ACTIVATE RAGE",
 }
 
 var settings: SettingsScript

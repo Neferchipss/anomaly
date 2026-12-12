@@ -338,3 +338,62 @@ func test_proof_scene_loads_and_reacts() -> void:
 		Events.rage_changed.emit(0.0)
 
 	_cleanup_node(proof)
+
+
+## Swaps the current scene the way a level exit does, so `SceneTree.scene_changed` fires (#1552).
+## The runner's own current scene (if any) is set aside first so the swap can't free it.
+func _change_scene(tree: SceneTree) -> void:
+	var previous: Node = tree.current_scene
+	tree.current_scene = null
+	var next_level := Node3D.new()
+	next_level.name = "NextLevelStub"
+	tree.change_scene_to_node(next_level)
+	await tree.scene_changed
+	await tree.process_frame
+	tree.current_scene = previous
+	if is_instance_valid(next_level):
+		next_level.get_parent().remove_child(next_level)
+		next_level.free()
+
+
+func test_scene_change_during_rage_clears_the_frame() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var overlay: RageOverlayScript = _spawn_overlay()
+	if overlay == null:
+		return
+	await tree.process_frame
+	Events.rage_changed.emit(100.0)
+	Events.rage_activated.emit()
+	_step_overlay(overlay, 0.3)
+	if overlay.get_state() != RageOverlayScript.State.ACTIVE or not overlay.is_overlay_visible():
+		fail("setup: Rage frame should be ACTIVE and drawn before the scene change")
+	# the player is freed with the level: no rage_ended ever comes
+	await _change_scene(tree)
+	if overlay.get_state() != RageOverlayScript.State.OFF:
+		fail("Rage frame still state %d after leaving the level (want OFF)" % overlay.get_state())
+	if overlay.is_overlay_visible() or overlay.is_rage_active():
+		fail("Rage frame still drawn after leaving the level")
+	_step_overlay(overlay, 0.5)
+	if overlay.get_state() != RageOverlayScript.State.OFF or overlay.is_overlay_visible():
+		fail("Rage frame came back after the scene change")
+	_cleanup_node(overlay)
+
+
+func test_scene_change_with_full_meter_clears_the_ready_pulse() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var overlay: RageOverlayScript = _spawn_overlay()
+	if overlay == null:
+		return
+	await tree.process_frame
+	Events.rage_changed.emit(90.0)
+	_step_overlay(overlay, 0.5)
+	if overlay.get_state() != RageOverlayScript.State.READY or not overlay.is_overlay_visible():
+		fail("setup: 90 Rage should show the ready pulse before the scene change")
+	# a new level's meter starts at 0 and sends no rage_changed
+	await _change_scene(tree)
+	if overlay.get_state() != RageOverlayScript.State.OFF or overlay.is_overlay_visible():
+		fail("ready pulse still on after leaving the level: state %d" % overlay.get_state())
+	_step_overlay(overlay, 0.5)
+	if overlay.get_ready_amount() > 0.0 or overlay.is_overlay_visible():
+		fail("ready pulse came back after the scene change")
+	_cleanup_node(overlay)
