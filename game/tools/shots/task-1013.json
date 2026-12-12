@@ -1,0 +1,12 @@
+{
+  "scene": "res://enemies/jackal_pouncer/proof/pouncer_pit_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 45,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-1013-pouncer-strip", "position": [0, 2.4, 7.0], "look_at": [0, 1.1, 0], "fov": 70 },
+    { "name": "task-1013-pouncer-crouch-close", "position": [0, 1.7, 5.0], "look_at": [0, 1.1, 0], "fov": 40 }
+  ]
+}
