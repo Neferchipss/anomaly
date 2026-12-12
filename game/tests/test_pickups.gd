@@ -122,7 +122,7 @@ func test_satchel_pickup_emits_event_and_respects_carrier_capacity() -> void:
 	var gain: int = Tune.data.pickup_satchel_amount
 	var pickup: Node3D = _spawn_pickup(SATCHEL)
 	await _ticks(5)
-	if is_instance_valid(pickup):
+	if is_instance_valid(pickup) and pickup.visible:
 		fail("satchel pickup was not consumed by player")
 	if _collected != [[&"satchel", float(gain)]]:
 		fail("expected pickup_collected [&'satchel', %.1f], got %s" % [float(gain), _collected])
@@ -143,14 +143,14 @@ func test_satchel_pickup_emits_event_and_respects_carrier_capacity() -> void:
 
 	var capped_pickup: Node3D = _spawn_pickup(SATCHEL)
 	await _ticks(10)
-	if not is_instance_valid(capped_pickup):
+	if not is_instance_valid(capped_pickup) or not capped_pickup.visible:
 		fail("satchel pickup was wasted while carrier was at max capacity")
 	if not _collected.is_empty():
 		fail("pickup_collected emitted while satchel carrier was full: %s" % [_collected])
 
 	carrier.count = 2
 	await _ticks(5)
-	if is_instance_valid(capped_pickup):
+	if is_instance_valid(capped_pickup) and capped_pickup.visible:
 		fail("satchel pickup was not consumed once satchel count dropped below max")
 	if carrier.count != 3:
 		fail("carrier satchel count %d, expected 3" % carrier.count)

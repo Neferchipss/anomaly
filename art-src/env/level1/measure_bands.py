@@ -21,6 +21,14 @@ def mean(name, y0=0, y1=1024):
     return [round(float(x), 4) for x in lin(a[y0:y1]).mean((0, 1))]
 
 
+# #965: metal and wood sheets (pixel rows picked inside the painted frames)
+METAL = {"plates": (6, 250), "corrug": (264, 468), "bolts": (484, 542), "plain": (560, 730), "tread": (752, 836), "pipe": (876, 1012)}
+WOOD = {"vplanks": (6, 244), "hplanks": (268, 456), "log": (480, 546), "canvas": (574, 762), "ends": (900, 1020)}
+
 print("ground_sand", Image.open(os.path.join(TEX, "ground_sand.png")).size, mean("ground_sand"))
 for k, b in BANDS.items():
     print(k, b, mean("trim_masonry", *b))
+for k, b in METAL.items():
+    print("metal", k, b, mean("trim_metal", *b))
+for k, b in WOOD.items():
+    print("wood", k, b, mean("trim_wood", *b))
