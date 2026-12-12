@@ -15,9 +15,11 @@ const PART_NAMES: Array[String] = [
 	"body", "torso", "head", "leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel",
 	"feed_drum", "feed_drum_stump", "rear_tank", "rear_tank_burst",
 ]
-## Only these parts get the ink hull (each hull is one more draw; enemy draw budget, #1235). Legs, barrel and the
-## broken variants go without; the hull still reads the silhouette at 20 m.
-const INKED_PARTS: Array[String] = ["body", "torso", "head", "gatling_arm", "feed_drum", "rear_tank"]
+## Only these parts get the ink hull (each hull is one more draw; enemy draw budget, #1235). Legs and the broken
+## variants go without; the hull still reads the silhouette at 20 m. `torso` includes `body` and `head`.
+const INKED_PARTS: Array[String] = ["torso", "gatling_arm", "gatling_barrel", "feed_drum", "rear_tank"]
+## These never move against each other, so at load their meshes are joined into `torso`'s (one draw, one hull).
+const MERGED_INTO_TORSO: Array[String] = ["body", "head"]
 const AMBER_MATERIAL_NAME := "brute_amber"
 const OUTLINE_GROW_M := 0.025
 const GLOW_IDLE := 0.06
@@ -42,9 +44,14 @@ const STOMP_RING := Color("#ff4a1c")
 
 var _model: Node3D
 var _part_drum: MeshInstance3D
-var _part_stump: MeshInstance3D
 var _part_tank: MeshInstance3D
-var _part_burst: MeshInstance3D
+## The broken variants are not kept as nodes (a hidden mesh still costs a draw item): on break the drum / tank
+## node takes over their mesh, transform and material.
+var _stump_mesh: Mesh
+var _stump_xform: Transform3D
+var _mat_stump: ShaderMaterial
+var _burst_mesh: Mesh
+var _burst_xform: Transform3D
 var _part_barrel: MeshInstance3D
 var _arm_anchor: Node3D
 var _drum_center: Vector3 = DRUM_POS
@@ -154,8 +161,8 @@ func break_drum() -> void:
 	if _drum_broken:
 		return
 	_drum_broken = true
-	_part_drum.visible = false
-	_part_stump.visible = true
+	_swap_part(_part_drum, _stump_mesh, _stump_xform, _mat_stump)
+	_mat_drum = null
 	_sparks.restart()
 	_sparks.emitting = true
 	_spin_speed = 0.0
@@ -254,8 +261,7 @@ func detonate_tank() -> void:
 	if _tank_detonated:
 		return
 	_tank_detonated = true
-	_part_tank.visible = false
-	_part_burst.visible = true
+	_swap_part(_part_tank, _burst_mesh, _burst_xform, _mat_burst)
 	_tank_flash_left = 0.0
 	_tank_blast.restart()
 	_tank_blast.emitting = true
@@ -315,14 +321,10 @@ func _build_rig() -> void:
 		parts[part_name] = part
 	_model = model
 	_part_drum = parts["feed_drum"]
-	_part_stump = parts["feed_drum_stump"]
 	_part_tank = parts["rear_tank"]
-	_part_burst = parts["rear_tank_burst"]
 	_part_barrel = parts["gatling_barrel"]
 	_arm_pivot = parts["gatling_arm"]
 	_barrels_pivot = _part_barrel
-	_part_stump.visible = false
-	_part_burst.visible = false
 	for leg_name: String in ["leg_fl", "leg_rl", "leg_fr", "leg_rr"]:
 		_legs.append(parts[leg_name])
 
@@ -334,7 +336,7 @@ func _build_rig() -> void:
 			var source := part.mesh.surface_get_material(i) as BaseMaterial3D
 			if source == null:
 				continue
-			var own: bool = part_name in ["feed_drum", "rear_tank", "rear_tank_burst", "gatling_barrel"]
+			var own: bool = part_name in ["feed_drum", "feed_drum_stump", "rear_tank", "rear_tank_burst", "gatling_barrel"]
 			var mat: ShaderMaterial
 			if own:
 				mat = _make_model_mat(source, part_name)
@@ -346,13 +348,27 @@ func _build_rig() -> void:
 			part.set_surface_override_material(i, mat)
 			if part_name == "feed_drum":
 				_mat_drum = mat
+			elif part_name == "feed_drum_stump":
+				_mat_stump = mat
 			elif part_name == "rear_tank":
 				_mat_tank = mat
 			elif part_name == "rear_tank_burst":
 				_mat_burst = mat
 			elif part_name == "gatling_barrel":
 				_mat_barrel = mat
-	for part_name: String in ["body", "torso", "head", "leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel"]:
+	var joined: Array[MeshInstance3D] = []
+	for part_name: String in MERGED_INTO_TORSO:
+		joined.append(parts[part_name])
+	_merge_into(parts["torso"], joined)
+	var stump: MeshInstance3D = parts["feed_drum_stump"]
+	_stump_mesh = stump.mesh
+	_stump_xform = stump.transform
+	stump.free()
+	var burst: MeshInstance3D = parts["rear_tank_burst"]
+	_burst_mesh = burst.mesh
+	_burst_xform = burst.transform
+	burst.free()
+	for part_name: String in ["torso", "leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel"]:
 		_body_meshes.append(parts[part_name])
 	_arm_meshes.append(_arm_pivot)
 	_arm_meshes.append(_part_barrel)
@@ -425,6 +441,26 @@ func _build_rig() -> void:
 	beam_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_tracer.add_child(beam_mi)
 	add_child(_tracer)
+
+
+## Joins the meshes of `others` into `host`'s single surface (all one painted material) and empties them. Their
+## nodes stay: `body` is the parent of the legs, the tank and the torso.
+func _merge_into(host: MeshInstance3D, others: Array[MeshInstance3D]) -> void:
+	var st := SurfaceTool.new()
+	st.append_from(host.mesh, 0, Transform3D.IDENTITY)
+	for other: MeshInstance3D in others:
+		st.append_from(other.mesh, 0, host.global_transform.affine_inverse() * other.global_transform)
+	var material: Material = host.get_surface_override_material(0)
+	host.mesh = st.commit()
+	host.set_surface_override_material(0, material)
+	for other: MeshInstance3D in others:
+		other.mesh = null
+
+
+func _swap_part(part: MeshInstance3D, mesh: Mesh, xform: Transform3D, mat: Material) -> void:
+	part.mesh = mesh
+	part.transform = xform
+	part.set_surface_override_material(0, mat)
 
 
 ## Centre of a part's mesh in this node's space.

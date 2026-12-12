@@ -9,6 +9,7 @@ const PARTS: Array[String] = [
 	"body", "torso", "head", "leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel",
 	"feed_drum", "feed_drum_stump", "rear_tank", "rear_tank_burst",
 ]
+const PerfBudget := preload("res://tests/test_perf_budget.gd")
 const MAX_SHOWN_TRIS := 8000
 
 var _failed: Array[String] = []
@@ -62,7 +63,8 @@ func test_visual_getters_and_part_wiring() -> void:
 	await root.get_tree().process_frame
 	if visual.find_child("Model", true, false) == null:
 		fail("BruteVisual did not load the glb model")
-	if visual.get_body_meshes().size() < 9:
+	# body + head are joined into torso (draw budget, #1235): torso, 4 legs, arm, barrel.
+	if visual.get_body_meshes().size() < 7:
 		fail("body meshes missing: %d" % visual.get_body_meshes().size())
 	if visual.get_barrel_arm_meshes().size() < 2:
 		fail("barrel arm meshes missing")
@@ -78,17 +80,17 @@ func test_visual_getters_and_part_wiring() -> void:
 	visual.update_pose(0.1, 0.0)
 	if barrel.basis.is_equal_approx(rest_basis):
 		fail("barrel did not spin")
-	var stump := visual.find_child("feed_drum_stump", true, false) as Node3D
-	var drum := visual.find_child("feed_drum", true, false) as Node3D
-	var burst := visual.find_child("rear_tank_burst", true, false) as Node3D
-	var tank := visual.find_child("rear_tank", true, false) as Node3D
-	if stump.visible or burst.visible or not drum.visible or not tank.visible:
-		fail("broken variants must start hidden")
+	var drum := visual.find_child("feed_drum", true, false) as MeshInstance3D
+	var tank := visual.find_child("rear_tank", true, false) as MeshInstance3D
+	if visual.find_child("feed_drum_stump", true, false) != null or visual.find_child("rear_tank_burst", true, false) != null:
+		fail("broken variants must cost no draw item while intact")
+	var whole_drum: Mesh = drum.mesh
+	var whole_tank: Mesh = tank.mesh
 	visual.break_drum()
-	if drum.visible or not stump.visible or not visual.is_drum_broken():
+	if drum.mesh == whole_drum or not drum.visible or not visual.is_drum_broken():
 		fail("break_drum must swap in the stump")
 	visual.detonate_tank()
-	if tank.visible or not burst.visible or not visual.is_tank_detonated():
+	if tank.mesh == whole_tank or not tank.visible or not visual.is_tank_detonated():
 		fail("detonate_tank must swap in the burst tank")
 	root.queue_free()
 
@@ -125,3 +127,15 @@ func test_hitboxes_sit_on_the_real_parts() -> void:
 		if gap > 0.1:
 			fail("%s is %.2f m off %s" % [box_name, gap, pairs[box_name]])
 	root.queue_free()
+
+
+func test_brute_scene_meets_the_enemy_draw_budget() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var brute: Node = BruteScene.instantiate()
+	brute.set("ai_enabled", false)
+	tree.root.add_child(brute)
+	await tree.process_frame
+	var m: Dictionary = PerfBudget.measure_tree(brute)
+	if int(m["draw_items"]) > 16 or int(m["tris"]) > 8000:
+		fail("brute.tscn: %d draw items (max 16), %d tris (max 8000)" % [m["draw_items"], m["tris"]])
+	brute.queue_free()
