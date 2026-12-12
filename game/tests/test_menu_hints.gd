@@ -87,6 +87,53 @@ func test_pause_hint_shows_bound_pause_key() -> void:
 	_free(menu)
 
 
+## #1548: with no pad name passed in, every prompt follows the connected pad. On a PlayStation pad
+## no label uses an Xbox button name; on an Xbox pad the labels read as before.
+func test_prompts_follow_the_connected_pad() -> void:
+	var actions: Array[StringName] = [&"reload", &"jump", &"ui_accept", &"ui_cancel", &"fire",
+			&"satchel", &"grapple", &"parry"]
+	var xbox_names: Array[String] = ["A", "B", "X", "Y", "LT", "RT", "LB", "RB"]
+	var saved: String = InputGlyphs.joy_name_override
+	InputGlyphs.joy_name_override = "PS5 Controller"
+	var ps_labels: Dictionary = {}
+	for action: StringName in actions:
+		ps_labels[action] = MenuHints.glyphs(action, true)
+	var ps_tabs: String = "%s / %s" % [InputGlyphs.pad_button_label(JOY_BUTTON_LEFT_SHOULDER),
+			InputGlyphs.pad_button_label(JOY_BUTTON_RIGHT_SHOULDER)]
+	var ps_hint: String = InputGlyphs.menu_hint(true)
+	InputGlyphs.joy_name_override = "Xbox Series Controller"
+	var xb_labels: Dictionary = {}
+	for action: StringName in actions:
+		xb_labels[action] = MenuHints.glyphs(action, true)
+	var xb_tabs: String = "%s / %s" % [InputGlyphs.pad_button_label(JOY_BUTTON_LEFT_SHOULDER),
+			InputGlyphs.pad_button_label(JOY_BUTTON_RIGHT_SHOULDER)]
+	InputGlyphs.joy_name_override = saved
+	for action: StringName in actions:
+		for token: String in _tokens(ps_labels[action]):
+			if token in xbox_names:
+				fail("on a PS5 pad %s reads '%s', an Xbox button name" % [action, ps_labels[action]])
+	if ps_labels[&"fire"] != "R2":
+		fail("fire on a PS5 pad should read R2, got '%s'" % ps_labels[&"fire"])
+	if ps_labels[&"ui_accept"] != "✕" or ps_labels[&"ui_cancel"] != "○":
+		fail("accept / back on a PS5 pad should read ✕ / ○, got '%s' / '%s'" % [
+				ps_labels[&"ui_accept"], ps_labels[&"ui_cancel"]])
+	if ps_tabs != "L1 / R1":
+		fail("the options tab hint on a PS5 pad should read L1 / R1, got '%s'" % ps_tabs)
+	if not ps_hint.begins_with("✕"):
+		fail("the menu hint on a PS5 pad should start with ✕, got '%s'" % ps_hint)
+	var expect_xbox: Dictionary = {&"jump": "A", &"ui_accept": "A", &"ui_cancel": "B", &"fire": "RT",
+			&"reload": "X"}
+	for action: StringName in expect_xbox:
+		if xb_labels[action] != expect_xbox[action]:
+			fail("on an Xbox pad %s should read %s, got '%s'" % [action, expect_xbox[action], xb_labels[action]])
+	if xb_tabs != "LB / RB":
+		fail("the options tab hint on an Xbox pad should read LB / RB, got '%s'" % xb_tabs)
+
+
+func _tokens(label: String) -> PackedStringArray:
+	return label.replace(" + ", " / ").split(" / ", false)
+
+
 func _free(node: Node) -> void:
 	if node.get_parent() != null:
 		node.get_parent().remove_child(node)
