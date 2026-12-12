@@ -12,7 +12,6 @@ const SCENES: Dictionary = {
 }
 ## What is missing today, with the issue that adds it: that task deletes its lines.
 const KNOWN_MISSING: Dictionary = {
-	&"level_1": ["remnants", "tool_secret", "contraband"], # #1076
 	&"level_4": ["salvage", "remnants", "secrets", "tool_secret", "contraband"], # #664 (no Ledger scene yet)
 }
 
