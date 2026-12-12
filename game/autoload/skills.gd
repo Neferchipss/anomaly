@@ -212,7 +212,18 @@ func _set_open(value: bool) -> void:
 func _reach_level(level: int) -> void:
 	if level > _level_reached:
 		_level_reached = level
+		_derive_tools_from_level()
 		_save()
+
+
+func _derive_tools_from_level() -> void:
+	if _level_reached >= 2:
+		_tools_given[&"rage"] = true
+	if _level_reached >= 3:
+		_tools_given[&"grapple"] = true
+	if _level_reached >= 4:
+		_tools_given[&"volley"] = true
+		_tools_given[&"satchel"] = true
 
 
 func _give_tool(tool: StringName) -> void:
@@ -311,13 +322,7 @@ func _load() -> void:
 			if item is String or item is StringName:
 				_tools_given[StringName(item)] = true
 	# Saves from before the record: derive it from how far the story got.
-	if _level_reached >= 2:
-		_tools_given[&"rage"] = true
-	if _level_reached >= 3:
-		_tools_given[&"grapple"] = true
-	if _level_reached >= 4:
-		_tools_given[&"volley"] = true
-		_tools_given[&"satchel"] = true
+	_derive_tools_from_level()
 	_owned = _legal_picks(_owned)
 
 
