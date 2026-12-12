@@ -95,6 +95,7 @@ func test_pad_only_walk_through_the_title_menus() -> void:
 	await _walk_ledger(menu, select, rows)
 	await _walk_credits(menu, quit, credits_button)
 	await _walk_options(menu, options_button)
+	await _walk_upgrades(menu, menu.get_node("%UpgradesButton") as Control, options_button)
 
 	menu.get_parent().remove_child(menu)
 	menu.free()
@@ -189,6 +190,27 @@ func _walk_credits(menu: Control, quit: Control, credits_button: Control) -> voi
 	if screen.visible:
 		fail("B should close the credits page")
 	_expect_focus(menu, credits_button, "B on credits returns to Credits")
+
+
+func _walk_upgrades(menu: Control, upgrades_button: Control, options_button: Control) -> void:
+	# Debug builds have Dev arenas between Options and the top row.
+	if not _dpad_to(menu, upgrades_button, JOY_BUTTON_DPAD_UP, 2, "up from Options to Upgrades"):
+		return
+	_button(JOY_BUTTON_A)
+	await _frames()
+	var screen: UpgradesScreen = menu.get_node("%UpgradesScreen") as UpgradesScreen
+	if not screen.is_open():
+		fail("A on Upgrades should open the skill tree")
+		return
+	var inside: Control = menu.get_viewport().gui_get_focus_owner()
+	if inside == null or not screen.is_ancestor_of(inside):
+		fail("Upgrades should open with focus on one of its controls, is on %s" % _focus_name(menu))
+	_button(JOY_BUTTON_B)
+	await _frames()
+	if screen.is_open():
+		fail("B should close Upgrades")
+	_expect_focus(menu, upgrades_button, "B from Upgrades returns to UPGRADES")
+	_dpad_to(menu, options_button, JOY_BUTTON_DPAD_DOWN, 2, "down from Upgrades back to Options")
 
 
 func _motion(axis: JoyAxis, value: float) -> InputEventJoypadMotion:

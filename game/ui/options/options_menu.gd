@@ -216,6 +216,13 @@ func _input(event: InputEvent) -> void:
 	if _listen_action == &"" and pad.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
 		show_tab(_tab + (1 if pad.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1))
 		get_viewport().set_input_as_handled()
+	elif pad.button_index == JOY_BUTTON_B:
+		# Opened from the pause card, B is not on `ui_cancel` (only the title menu maps it).
+		if _listen_action != &"":
+			cancel_rebind()
+		else:
+			close()
+		get_viewport().set_input_as_handled()
 	elif pad.button_index == JOY_BUTTON_A and not InputMap.event_is_action(event, &"ui_accept"):
 		var button := get_viewport().gui_get_focus_owner() as Button
 		if button != null:
