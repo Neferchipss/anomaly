@@ -22,13 +22,14 @@ class FakeLedger:
 
 class FakeSkills:
 	extends Node
+	var paid: Dictionary = {}
 
 	func is_tool_available(_tool: StringName) -> bool:
 		return false
 
 	func _get(property: StringName) -> Variant:
 		if property == &"_paid":
-			return {}
+			return paid
 		return null
 
 
@@ -119,4 +120,25 @@ func test_viewports_render_once() -> void:
 		var mode: int = (v as SubViewport).render_target_update_mode
 		if mode == SubViewport.UPDATE_ALWAYS or mode == SubViewport.UPDATE_WHEN_VISIBLE:
 			fail("viewport still updating every frame (mode %d)" % mode)
+	_close_down(page)
+
+
+func test_level_3_board_uses_approved_street_colours() -> void:
+	var page: Control = await _open(&"level_3", [])
+	var board: Node = page.find_child("RemnantBoard", true, false)
+	if board == null or board.get_meta(&"backing") != Color("d9a35b"):
+		fail("Level 3 board should use the Street's ochre")
+	_close_down(page)
+
+
+func test_page_fits_the_screen_with_point_earned_and_missing_remnants() -> void:
+	var page: Control = await _open(&"level_1", ["l1_boot", "l1_work_card"])
+	page.get("ledger").data["mark_done"] = true
+	page.get("skills").paid = {&"fun:level_1": true}
+	page.call(&"refresh")
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	# The panel starts 40 px down on the 720 px design screen, so 680 is all there is.
+	var height: float = (page.get_child(0) as Control).get_combined_minimum_size().y
+	if page.find_child("PointEarnedLabel", true, false) == null or height > 680.0:
+		fail("page with 'Point earned' must fit 680 px, needs %.0f" % height)
 	_close_down(page)

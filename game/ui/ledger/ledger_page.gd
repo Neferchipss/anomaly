@@ -20,11 +20,11 @@ const BONE_DIM := Color("8f8a80")
 const TAN := Color("d2bb8d")
 const ModelView := preload("res://ui/ledger/remnant_model_view.gd")
 ## #1075 board backing per level: [backing, rim] from kb/art-bible.md -> Palette by zone (shadow, base).
-## Level 3 (The Street) has no palette yet: neutral ink and bone.
+## Level 3 (The Street): ochre with a warm shadow rim (approved in #1057).
 const BOARD_COLORS := {
 	&"level_1": [Color("505358"), Color("c1ac91")],
 	&"level_2": [Color("312b2d"), Color("d2bb8d")],
-	&"level_3": [Color("141012"), Color("d9d2c3")],
+	&"level_3": [Color("d9a35b"), Color("3b2f2c")],
 	&"level_4": [Color("363a23"), Color("afb46e")],
 	&"level_5": [Color("2f393b"), Color("cda67d")],
 }
@@ -249,6 +249,7 @@ func _board(grid: Control) -> Control:
 	style.set_content_margin_all(8)
 	board.add_theme_stylebox_override("panel", style)
 	board.set_meta(&"backing", colors[0])
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	board.add_child(grid)
 	return board
 
@@ -262,9 +263,6 @@ func _slot_node(slot: Dictionary) -> Control:
 	var name_label := _label(str(slot["name"]), 15, INK if found else BONE, true)
 	name_label.name = "NameLabel"
 	node.add_child(name_label)
-	if found and slot.get("model", false):
-		node.add_child(_nailed_model(str(slot.get("mesh_id", ""))))
-		node.move_child(node.get_child(node.get_child_count() - 1), 0)
 	if found:
 		var plate := StyleBoxFlat.new()
 		plate.bg_color = TAN
@@ -286,7 +284,21 @@ func _slot_node(slot: Dictionary) -> Control:
 		hint.name = "HintLabel"
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.custom_minimum_size = Vector2(160.0, 0.0)
+		# The same dark plate as the name, so the hint reads on every board colour.
+		hint.add_theme_stylebox_override("normal", plate)
 		node.add_child(hint)
+	if slot.get("model", false):
+		if found:
+			var art: Control = _nailed_model(str(slot.get("mesh_id", "")))
+			node.add_child(art)
+			node.move_child(art, 0)
+		else:
+			# The hint fills the space the model will take, above the name plate like a found one.
+			var shape: Label = node.get_node("HintLabel") as Label
+			shape.custom_minimum_size = Vector2(ModelView.VIEW_SIZE)
+			shape.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			shape.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			node.move_child(shape, 0)
 	return node
 
 
