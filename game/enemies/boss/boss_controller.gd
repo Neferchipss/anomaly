@@ -213,6 +213,7 @@ func _begin_window(next: int) -> void:
 	_window_left = Tune.data.boss_window_s
 	for arm: BossArm in arms:
 		arm.set_active(false)
+	core.cancel_wind_up()
 	Events.boss_window.emit(_window_left)
 	# the next phase's weakpoints glow during the window: free damage, and Rage
 	_enable_weakpoints(next)
@@ -277,6 +278,7 @@ func _on_cable_cut(index: int) -> void:
 	_on_weakpoint_destroyed(StringName("anchor_%d" % index), 3)
 	if _phase == 3:
 		core.set_hang_height(_hang_for_cuts())
+	core.stagger(cables[index].get_cut_stagger_s())
 
 
 func _on_iris_killed() -> void:

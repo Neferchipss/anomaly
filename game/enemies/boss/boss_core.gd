@@ -66,6 +66,8 @@ enum State { IDLE, PLASMA_TELL, BREATH_TELL, BREATH_FLAME }
 
 var _state: State = State.IDLE
 var _state_left: float = 0.0
+## Seconds left of a cable-cut stagger: no attack starts while it runs.
+var _stagger_left: float = 0.0
 var _tick_left: float = 0.0
 var _target: Node3D
 var _breath_dir := Vector3.FORWARD
@@ -165,7 +167,7 @@ func drop_petals() -> void:
 
 ## `&"plasma"` or `&"breath"`. False when busy, or when there is nobody to aim at.
 func attack(kind: StringName) -> bool:
-	if _state != State.IDLE or _get_target() == null:
+	if _state != State.IDLE or _stagger_left > 0.0 or _get_target() == null:
 		return false
 	match kind:
 		&"plasma":
@@ -209,6 +211,27 @@ func is_attacking() -> bool:
 	return _state != State.IDLE
 
 
+## A cable was cut: the core is knocked off its attack for `seconds`. Any wind-up is cancelled and no
+## attack starts until the stagger is over.
+func stagger(seconds: float) -> void:
+	if seconds <= 0.0:
+		return
+	_stagger_left = maxf(_stagger_left, seconds)
+	cancel_wind_up()
+
+
+## Ends a plasma or breath wind-up (or a breath in progress) now. Starts no stagger.
+func cancel_wind_up() -> void:
+	if _state == State.IDLE:
+		return
+	_show_flame(false)
+	_end_attack()
+
+
+func is_staggered() -> bool:
+	return _stagger_left > 0.0
+
+
 func hang_height() -> float:
 	return get_hang_height()
 
@@ -248,6 +271,7 @@ func reset() -> void:
 	_iris_health.max_health = Tune.data.boss_iris_hp
 	_iris_health.locked = true
 	_iris_box.set(&"collision_layer", 0)
+	_stagger_left = 0.0
 	_state = State.IDLE
 	_show_flame(false)
 	_end_attack()
@@ -354,6 +378,7 @@ func _physics_process(delta: float) -> void:
 	if _rig_start_pending:
 		_rig_start_pending = false
 		_rig_rest()
+	_stagger_left = maxf(_stagger_left - delta, 0.0)
 	_body.position.y = move_toward(_body.position.y, _hang_target_m,
 			Tune.data.boss_core_hang_speed_mps * delta)
 	_update_iris(delta)

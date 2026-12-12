@@ -273,6 +273,76 @@ func test_checkpoint_resume_lands_in_the_right_phase() -> void:
 	_free(heart)
 
 
+## A bare stand-in for the player, so the core has someone to aim at.
+func _add_player() -> Node3D:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var player := Node3D.new()
+	player.position = Vector3(0.0, 0.0, 24.0)
+	player.add_to_group(&"player")
+	tree.root.add_child(player)
+	return player
+
+
+## Steps the core's own physics (its wind-ups and stagger tick there, not in `advance`).
+func _run_core(heart: BossController, seconds: float) -> void:
+	var ticks: int = roundi(seconds / 0.1)
+	for _i: int in ticks:
+		heart.core._physics_process(0.1)
+
+
+## The heart's `_ready` (arms, core, cables) only runs once it is in the tree: wait one frame.
+func _make_ready_heart() -> BossController:
+	var heart := _make_heart()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	return heart
+
+
+func test_cable_cut_staggers_the_core() -> void:
+	var player := _add_player()
+	var heart := await _make_ready_heart()
+	if heart.core == null:
+		fail("the heart did not build its core")
+		return
+	heart.start_phase(3)
+	if not heart.core.attack(&"breath"):
+		fail("the core should start a breath before the cut")
+	heart.cables[0].kill_weakpoint()
+	if heart.core.is_attacking():
+		fail("a cable cut should cancel the breath wind-up")
+	if not heart.core.is_staggered():
+		fail("a cable cut should stagger the core")
+	# 1.5 s stagger: no attack starts for that long
+	_run_core(heart, 1.4)
+	if heart.core.attack(&"breath") or heart.core.is_attacking():
+		fail("the core must start no attack during the 1.5 s stagger")
+	_run_core(heart, 0.2)
+	if not heart.core.attack(&"breath"):
+		fail("the core should attack again after the 1.5 s stagger")
+	heart.core.cancel_wind_up()
+	_free(heart)
+	player.get_parent().remove_child(player)
+	player.free()
+
+
+func test_damage_window_cancels_the_core_wind_up() -> void:
+	var player := _add_player()
+	var heart := await _make_ready_heart()
+	if heart.core == null:
+		fail("the heart did not build its core")
+		return
+	heart.start_phase(2)
+	if not heart.core.attack(&"plasma"):
+		fail("the core should start a plasma bolt in Phase 2")
+	_kill_valves(heart)
+	if not heart.is_in_window():
+		fail("the valves should open the damage window")
+	if heart.core.is_attacking():
+		fail("opening a damage window should cancel the core's wind-up")
+	_free(heart)
+	player.get_parent().remove_child(player)
+	player.free()
+
+
 func test_start_phase_debug_jump() -> void:
 	var heart := _make_heart()
 	heart.start_phase(3)
