@@ -1,0 +1,93 @@
+{
+ "output_dir": "res://proof_out",
+ "width": 1920,
+ "height": 1080,
+ "initial_settle_frames": 20,
+ "default_settle_frames": 20,
+ "shots": [
+  {
+   "name": "task-1057-after-bazaar-street",
+   "spawn_scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    -2.0,
+    1.7,
+    13.0
+   ],
+   "focus_look_at_offset": [
+    0.5,
+    2.0,
+    -20.0
+   ],
+   "fov": 70,
+   "settle_frames": 20
+  },
+  {
+   "name": "task-1057-after-bazaar-alley",
+   "spawn_scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0.5,
+    1.7,
+    0.5
+   ],
+   "focus_look_at_offset": [
+    -10.0,
+    1.5,
+    2.6
+   ],
+   "fov": 70,
+   "settle_frames": 20
+  },
+  {
+   "name": "task-1057-after-plaza",
+   "spawn_scene": "res://levels/level3/l3_a2_overpass_plaza.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    -6.0,
+    1.7,
+    -2.0
+   ],
+   "focus_look_at_offset": [
+    -13.8,
+    3.4,
+    -10.7
+   ],
+   "fov": 72,
+   "settle_frames": 20
+  },
+  {
+   "name": "task-1057-after-connector",
+   "spawn_scene": "res://levels/level3/l3_c3b_blast_breach.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    -3.0,
+    1.7,
+    -98.0
+   ],
+   "focus_look_at_offset": [
+    4.5,
+    4.2,
+    -122.0
+   ],
+   "fov": 66,
+   "settle_frames": 20
+  }
+ ]
+}
