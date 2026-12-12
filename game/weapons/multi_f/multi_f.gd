@@ -39,6 +39,19 @@ class Ammo:
 @export var modes: Array[WeaponMode] = []
 
 var _mode: WeaponMode
+## Viewmodel recoil (#742): the kick of the last shot and the reload roll, added on top of the rest pose.
+var _kick_back_m: float = 0.0
+var _kick_pitch_rad: float = 0.0
+var _kick_yaw_rad: float = 0.0
+var _kick_settle_s: float = 0.0
+var _kick_age_s: float = 999.0
+var _kick_pump_rad: float = 0.0
+var _kick_pump_s: float = 0.0
+var _reload_roll_total_s: float = 0.0
+var _reload_roll_age_s: float = 0.0
+var _reload_roll_now_rad: float = 0.0
+var _recoil_applied_pos: Vector3 = Vector3.ZERO
+var _recoil_applied_rot: Vector3 = Vector3.ZERO
 var _ammo: Dictionary[StringName, Ammo] = {}
 var _reload_left: float = 0.0
 ## A reload announced on `Events` is running (`_reload_left` is already spent when it finishes).
@@ -100,6 +113,9 @@ func _ready() -> void:
 	_update_visual(0.0)
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
+	Events.reload_started.connect(_on_reload_started_feel)
+	Events.reload_cancelled.connect(_on_reload_stopped_feel)
+	Events.reload_finished.connect(_on_reload_stopped_feel)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.enemy_killed.connect(_on_marksman_kill)
 	# deferred, so a HUD that enters the tree after the player still hears it
@@ -127,6 +143,7 @@ func _physics_process(delta: float) -> void:
 	for mode: WeaponMode in modes:
 		_tick_mode(mode, delta)
 	_quick_hands_left = maxf(_quick_hands_left - delta, 0.0)
+	_step_viewmodel_recoil(delta)
 	if _switch_left > 0.0:
 		_switch_left -= delta
 		if _switch_left <= TIME_EPSILON:
@@ -436,6 +453,7 @@ func _shoot(allow_rage: bool = true) -> void:
 	_ammo[_mode.id].cooldown += 1.0 / _mode.fire_rate()
 	# the Rage shot costs no ammo, ignores range falloff, staggers hits, and takes the mode's shape
 	var is_rage_shot: bool = _rage_shot_ready and allow_rage
+	_kick_viewmodel(is_rage_shot)
 	if is_rage_shot:
 		_rage_shot_ready = false
 		Events.rage_shot_spent.emit()
@@ -845,6 +863,8 @@ func _update_visual(delay_s: float) -> void:
 	if _transform_tween != null and _transform_tween.is_valid():
 		_transform_tween.kill()
 	if delay_s <= 0.0:
+		_recoil_applied_pos = Vector3.ZERO
+		_recoil_applied_rot = Vector3.ZERO
 		_viewmodel.position = _viewmodel_rest
 		_viewmodel.rotation = Vector3.ZERO
 		_muzzle.position = muzzle_position
@@ -864,6 +884,80 @@ func _update_visual(delay_s: float) -> void:
 	if _barrel != null:
 		_transform_tween.tween_property(_barrel, "scale", barrel_scale, delay_s)
 		_transform_tween.tween_property(_barrel, "position", barrel_position, delay_s)
+
+
+## Starts the viewmodel kick of a shot (`viewmodel_recoil_<mode>_*`), scaled by the camera-shake option.
+func _kick_viewmodel(is_rage_shot: bool) -> void:
+	var data: Resource = Tune.data
+	var id: String = String(_mode.id)
+	var scale: float = clampf(Tune.data.impact_feel_intensity, 0.0, 2.0)
+	if is_rage_shot:
+		scale *= Tune.data.rage_shot_recoil_mult
+	_kick_back_m = float(data.get("viewmodel_recoil_%s_back_m" % id)) * scale
+	_kick_pitch_rad = deg_to_rad(float(data.get("viewmodel_recoil_%s_pitch_deg" % id))) * scale
+	_kick_settle_s = maxf(float(data.get("viewmodel_recoil_%s_settle_s" % id)), 0.01)
+	var yaw_deg: Variant = data.get("viewmodel_recoil_%s_yaw_deg" % id)
+	_kick_yaw_rad = deg_to_rad(randf_range(-1.0, 1.0) * float(yaw_deg)) * scale if yaw_deg != null else 0.0
+	var pump_deg: Variant = data.get("viewmodel_recoil_%s_pump_deg" % id)
+	_kick_pump_rad = deg_to_rad(float(pump_deg)) * scale if pump_deg != null else 0.0
+	_kick_pump_s = Tune.data.viewmodel_recoil_volley_pump_s
+	_kick_age_s = 0.0
+	_apply_viewmodel_recoil()
+
+
+func _on_reload_started_feel(_mode_id: StringName, seconds: float) -> void:
+	_reload_roll_total_s = maxf(seconds, 0.01)
+	_reload_roll_age_s = 0.0
+
+
+func _on_reload_stopped_feel(_mode_id: StringName) -> void:
+	_reload_roll_total_s = 0.0
+
+
+func _step_viewmodel_recoil(delta: float) -> void:
+	_kick_age_s += delta
+	var target_roll: float = 0.0
+	if _reload_roll_total_s > 0.0:
+		_reload_roll_age_s += delta
+		var u: float = clampf(_reload_roll_age_s / _reload_roll_total_s, 0.0, 1.0)
+		var down: float = Tune.data.viewmodel_reload_down_frac
+		var up: float = Tune.data.viewmodel_reload_up_frac
+		var amount: float = 1.0
+		if u < down:
+			amount = u / maxf(down, 0.001)
+		elif u > 1.0 - up:
+			amount = (1.0 - u) / maxf(up, 0.001)
+		target_roll = deg_to_rad(Tune.data.viewmodel_reload_roll_deg) * amount \
+				* clampf(Tune.data.impact_feel_intensity, 0.0, 2.0)
+	# a cancelled reload eases back instead of snapping
+	_reload_roll_now_rad = target_roll if _reload_roll_total_s > 0.0 \
+			else move_toward(_reload_roll_now_rad, 0.0, deg_to_rad(Tune.data.viewmodel_reload_roll_deg) * delta / 0.1)
+	_apply_viewmodel_recoil()
+
+
+## Adds the recoil on top of whatever the pose is now (a mode-switch tween writes absolute values).
+func _apply_viewmodel_recoil() -> void:
+	var pos := Vector3.ZERO
+	var rot := Vector3.ZERO
+	if _kick_age_s < _kick_settle_s:
+		var f: float = 1.0 - _kick_age_s / _kick_settle_s
+		f *= f
+		pos.z = _kick_back_m * f
+		rot.x = _kick_pitch_rad * f
+		rot.y = _kick_yaw_rad * f
+	elif _kick_pump_rad != 0.0 and _kick_age_s < _kick_settle_s + _kick_pump_s:
+		var p: float = (_kick_age_s - _kick_settle_s) / maxf(_kick_pump_s, 0.01)
+		rot.x = -_kick_pump_rad * sin(p * PI)
+	rot.z = _reload_roll_now_rad
+	if pos == _recoil_applied_pos and rot == _recoil_applied_rot:
+		return
+	_viewmodel.position += pos - _recoil_applied_pos
+	_viewmodel.rotation += rot - _recoil_applied_rot
+	_recoil_applied_pos = pos
+	_recoil_applied_rot = rot
+	if pos == Vector3.ZERO and rot == Vector3.ZERO and (_transform_tween == null or not _transform_tween.is_valid()):
+		_viewmodel.position = _viewmodel_rest
+		_viewmodel.rotation = Vector3.ZERO
 
 
 func _announce() -> void:
