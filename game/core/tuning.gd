@@ -5,6 +5,8 @@ extends Resource
 
 @export_group("Player")
 @export_range(1.0, 1000.0, 1.0) var player_max_health: float = 100.0
+## Paper Skin (Bad Idea, Spite): the one health segment you get, in HP.
+@export_range(1.0, 100.0, 1.0) var bad_idea_paper_skin_hp: float = 25.0
 @export_range(0.5, 50.0, 0.1) var player_run_speed: float = 10.5
 @export_range(0.1, 20.0, 0.05) var player_jump_height_m: float = 1.6
 @export_range(0.0, 0.5, 0.01) var coyote_time_s: float = 0.10
@@ -29,6 +31,8 @@ extends Resource
 ## Falling this far below the last floor stood on counts as a death.
 @export_range(5.0, 200.0, 1.0) var player_fall_death_depth_m: float = 35.0
 @export_range(0.0, 5.0, 0.05) var player_respawn_fade_s: float = 0.4
+## After a death, the arena retry and the boss checkpoint restore at least this fraction of max health (DESIGN → Respawn health).
+@export_range(0.0, 1.0, 0.05) var respawn_health_floor_frac: float = 0.5
 
 @export_group("Controller look")
 ## Stick deflection ignored around the centre.
@@ -240,6 +244,28 @@ var aim_assist_slowdown: float:
 @export_group("Impact Feel")
 ## Global accessibility intensity multiplier for camera recoil, explosion shake, and hit-stop (0 = off, 1 = default).
 @export_range(0.0, 2.0, 0.05) var impact_feel_intensity: float = 1.0
+
+@export_subgroup("Viewmodel Recoil")
+## The gun in your hands kicks per shot (#742): metres back, degrees of muzzle-up pitch, seconds to settle. Scaled by `impact_feel_intensity`.
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_pistol_back_m: float = 0.035
+@export_range(0.0, 20.0, 0.1) var viewmodel_recoil_pistol_pitch_deg: float = 5.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_pistol_settle_s: float = 0.09
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_rifle_back_m: float = 0.012
+@export_range(0.0, 20.0, 0.1) var viewmodel_recoil_rifle_pitch_deg: float = 1.2
+@export_range(0.0, 5.0, 0.1) var viewmodel_recoil_rifle_yaw_deg: float = 0.6
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_rifle_settle_s: float = 0.05
+@export_range(0.0, 0.2, 0.001) var viewmodel_recoil_volley_back_m: float = 0.06
+@export_range(0.0, 30.0, 0.1) var viewmodel_recoil_volley_pitch_deg: float = 9.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_volley_settle_s: float = 0.18
+## Volley pump tilt after the shot: degrees of muzzle-down tilt over this many seconds.
+@export_range(0.0, 30.0, 0.1) var viewmodel_recoil_volley_pump_deg: float = 6.0
+@export_range(0.02, 1.0, 0.01) var viewmodel_recoil_volley_pump_s: float = 0.25
+## A Rage shot kicks this many times harder than a normal one.
+@export_range(1.0, 5.0, 0.1) var rage_shot_recoil_mult: float = 2.0
+## Reload: roll the gun down this far over the first `down_frac` of the reload, hold, return over the last `up_frac`.
+@export_range(0.0, 45.0, 0.5) var viewmodel_reload_roll_deg: float = 20.0
+@export_range(0.05, 0.5, 0.01) var viewmodel_reload_down_frac: float = 0.3
+@export_range(0.05, 0.5, 0.01) var viewmodel_reload_up_frac: float = 0.2
 
 @export_subgroup("Recoil Kick")
 @export_range(0.0, 15.0, 0.05) var recoil_pistol_pitch_deg: float = 1.6
@@ -548,6 +574,8 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
 ## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
 @export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
+## Most non-chute enemies an arena instantiates per frame, so a big wave never lands in one frame (#787).
+@export_range(1, 16, 1) var arena_spawns_per_frame: int = 2
 ## Seconds for an arena lock-in door slab to slide closed on entry.
 @export_range(0.05, 5.0, 0.05) var arena_door_close_s: float = 0.3
 ## Seconds for an arena lock-in door slab to slide open when the arena clears.
@@ -835,6 +863,10 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 5.0, 0.05) var grapple_cooldown_s: float = 0.0
 ## Seconds before the same grapple point can be targeted again after a pull (D-002).
 @export_range(0.0, 10.0, 0.1) var grapple_same_point_cooldown_s: float = 2.0
+## Most line-of-sight checks one target scan may make (hooks nearest the crosshair first).
+@export_range(1, 32, 1) var grapple_los_checks_max: int = 8
+## Hooks farther than this show as out of range without a line-of-sight check.
+@export_range(5.0, 100.0, 0.5) var grapple_state_scan_range_m: float = 40.0
 ## Press buffer window so mid-air chaining fires on the first valid tick.
 @export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
 ## Outward vertical FOV kick during a grapple pull.
@@ -1001,6 +1033,10 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 40.0, 0.5) var brute_audio_unit_size_m: float = 14.0
 ## Distance (m) past which the Brute is not heard.
 @export_range(10.0, 120.0, 1.0) var brute_audio_max_distance_m: float = 70.0
+
+@export_group("Boss Ending", "boss_end_")
+## Seconds of real-time silence after the Heart dies before Level 5 completes and THE END opens.
+@export_range(0.5, 15.0, 0.1) var boss_end_silence_s: float = 4.0
 
 @export_group("Boss Arm", "boss_arm_")
 ## Weakpoint multiplier on the joint while a parried jab has it exposed.
@@ -1230,3 +1266,6 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 100000.0, 1.0) var secret_kit_padlock_health: float = 100000.0
 ## Pocket size: width, height, depth in metres (walk-in alcove, inside volume).
 @export var secret_kit_pocket_size: Vector3 = Vector3(2.6, 2.6, 3.0)
+@export_group("Boss title card", "boss_title_card_")
+## Seconds the final boss's comic title card stays up after `boss_started`.
+@export_range(0.5, 5.0, 0.1) var boss_title_card_s: float = 2.0

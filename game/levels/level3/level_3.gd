@@ -20,7 +20,7 @@ const STRIP: Dictionary = {
 	],
 	&"BlastBreach": [
 		"WorldEnvironment", "DirectionalLight3D", "PlayerSpawn", "A2Frame",
-		"Geometry/Walls/WallBack", "Geometry/Floors/PlazaFloorBelow", "Geometry/Story/PlazaBrutePlaceholder",
+		"Geometry/Walls/WallBack", "Geometry/Floors/PlazaFloorBelow",
 		"Geometry/Story/ExitFrame", "Geometry/Backdrop/WreckSilhouette",
 	],
 	&"A2OverpassPlaza": [
@@ -39,6 +39,10 @@ const SHANTY_END_Z := -229.5
 ## sky from 420 m away, so at ~1000 m it needs 1000 / 420 times the size.
 const WRECK_POSITION := Vector3(0.0, -24.0, -1000.0)
 const WRECK_SCALE := 2.4
+## The overlook's Brute (#1188) walks the real plaza floor here (BlastBreach space): A2's floor top is 0.45 m above the
+## breach origin, and x -5..5 at z 1 m past the plaza centre is clear of the piers (z -6.4 and 8.2) and the overpass.
+const BRUTE_PREVIEW_PATH := "BlastBreach/Geometry/Story/PlazaBrutePatrol"
+const BRUTE_PREVIEW_POS := Vector3(-5.0, 0.45, -254.9)
 
 @export var ambience_path: NodePath = NodePath("TraversalAmbience")
 ## The one wreck kept (the Shanty Overpass' silhouette). The ambience groans come from it.
@@ -59,6 +63,9 @@ func _enter_tree() -> void:
 			if victim != null:
 				victim.get_parent().remove_child(victim)
 				victim.free()
+	var brute: Node3D = get_node_or_null(NodePath(BRUTE_PREVIEW_PATH)) as Node3D
+	if brute != null:
+		brute.position = BRUTE_PREVIEW_POS
 	_open_joins()
 	_place_wreck()
 
