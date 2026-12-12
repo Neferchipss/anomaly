@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Windows release build: exports build/windows/Anomaly.exe and zips it to build/Anomaly-windows.zip.
 //   node game/tools/export_windows.mjs
+//   node game/tools/export_windows.mjs --smoke   then smoke-test the exe (game/tools/smoke_windows.mjs): title, then Level 1 for ~10 s; prints PASS or FAIL, exit 0 or 1
 // Needs Godot (GODOT_BIN, else PATH, else C:\Tools\Godot) and its export templates. Never downloads anything.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -65,3 +66,9 @@ const size = (f) => `${(statSync(f).size / 1048576).toFixed(1)} MB`;
 console.log('\nbuild/windows/');
 for (const f of readdirSync(outDir)) console.log(`  ${f}  ${size(join(outDir, f))}`);
 console.log(`build/Anomaly-windows.zip  ${size(zip)}`);
+
+if (process.argv.includes('--smoke')) {
+  console.log('\nsmoke test of build/windows/Anomaly.exe');
+  const { smoke } = await import('./smoke_windows.mjs');
+  process.exit(await smoke());
+}

@@ -67,12 +67,6 @@ func _build_visuals() -> void:
 	_column.material_override = col_mat
 	_column.position = Vector3(0.0, column_height_m * 0.5, 0.0)
 	add_child(_column)
-	_light = OmniLight3D.new()
-	_light.name = &"Glow"
-	_light.light_color = Color(0.95, 0.25, 0.18)
-	_light.omni_range = 7.0
-	_light.position = Vector3(0.0, 1.2, 0.0)
-	add_child(_light)
 
 
 ## Starts cycling from `start_offset_s`. Idempotent.
@@ -165,6 +159,16 @@ func _apply_visuals() -> void:
 			mat.emission_energy_multiplier = 0.5 + 4.0 * glow
 	if _column != null:
 		_column.visible = _state == State.ACTIVE
-	if _light != null:
-		_light.visible = _running and _state != State.IDLE
+	# The glow lamp exists only while the geyser tells or erupts: eight idle lamps are 8 of the level's light budget.
+	if _running and _state != State.IDLE:
+		if _light == null:
+			_light = OmniLight3D.new()
+			_light.name = &"Glow"
+			_light.light_color = Color(0.95, 0.25, 0.18)
+			_light.omni_range = 7.0
+			_light.position = Vector3(0.0, 1.2, 0.0)
+			add_child(_light)
 		_light.light_energy = 0.6 + 3.0 * glow
+	elif _light != null:
+		_light.queue_free()
+		_light = null

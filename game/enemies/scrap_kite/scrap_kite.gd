@@ -132,7 +132,8 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		_visual.update_pose(delta, 0.0)
 		return
-	_visual.update_pose(delta, 0.0)
+	# Fly or glide by how fast it really moves (the animation follows the game, never the reverse).
+	_visual.update_pose(delta, velocity.length() / maxf(0.1, Tune.data.kite_drift_speed))
 
 
 func set_target(node: Node3D) -> void:
@@ -198,6 +199,8 @@ func _should_defer_death_on_hit(amount: float, _source: Node, is_weakpoint: bool
 func _on_damaged(_amount: float, source: Node, is_weakpoint: bool) -> void:
 	if _state != State.CRASH and health <= 0.0:
 		_start_crash(source, is_weakpoint)
+	elif _visual != null:
+		_visual.play_hit_react()
 
 
 func apply_stagger(duration_s: float = -1.0, extra_wp_mult: float = -1.0) -> void:
@@ -240,9 +243,11 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 		State.STOP, State.WINDUP:
 			_face(_target.global_position, delta)
 			_state_left -= delta
-			if _state == State.WINDUP:
-				var windup: float = maxf(0.001, Tune.data.kite_windup_s)
-				_visual.set_draw_back(1.0 - clampf(_state_left / windup, 0.0, 1.0))
+			# The throw clip's tell (stop + wind-up) is seeked to how far the tell has run.
+			var stop_s: float = Tune.data.kite_stop_s
+			var windup: float = maxf(0.001, Tune.data.kite_windup_s)
+			var tell_done: float = _state_time if _state == State.STOP else stop_s + windup - _state_left
+			_visual.set_tell_progress(tell_done / maxf(0.001, stop_s + windup))
 			if _state_left <= 0.0:
 				if _state == State.STOP:
 					_enter(State.WINDUP, Tune.data.kite_windup_s)
