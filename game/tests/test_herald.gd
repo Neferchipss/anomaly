@@ -235,8 +235,8 @@ func test_recables_two_seconds_after_an_ally_dies_and_burst_snaps() -> void:
 	await _wait_for_cables(herald, 3, 3.0)
 	if int(herald.call(&"get_cable_count")) != 3:
 		fail("a new ally should be cabled ~2 s after the death, count is %d" % int(herald.call(&"get_cable_count")))
-	# Rage Burst snaps every cable and keeps them down.
-	Events.rage_burst.emit(Vector3.ZERO, 8.0)
+	# Rage Burst snaps every cable and keeps them down (fired next to the Herald: it needs to reach, #1583).
+	Events.rage_burst.emit(herald.global_position + Vector3.UP, 8.0)
 	if int(herald.call(&"get_cable_count")) != 0 or not bool(herald.call(&"is_burst_snapped")):
 		fail("a Rage Burst should snap all cables")
 	await _real_seconds(0.6)
