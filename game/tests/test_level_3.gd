@@ -181,6 +181,49 @@ func test_exit_gate_emits_level_completed_once() -> void:
 	_cleanup(tree, scene)
 
 
+## Level 4's Ledger items inside the two arenas come along: the Rampart drum, the Yard jar and the cover crates.
+func test_the_level_4_arena_ledger_came_with_the_arenas() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node3D = await _load_scene(tree)
+	if scene == null:
+		fail("failed to load %s" % SCENE_PATH)
+		return
+	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
+	# prop id -> [arena piece, spot in that piece (the same spot Level 4 has it)]
+	var props: Dictionary = {
+		&"l4_m05": ["A1CheckpointRampart", Vector3(-6.5, 0.0, 5.2)],
+		&"l4_m10": ["A2KillingYard", Vector3(15.0, 0.0, 5.1)],
+	}
+	var found: Array = scene.find_children("*", "Node3D", true, false).filter(
+			func(n: Node) -> bool: return n is Breakable)
+	for id: StringName in props:
+		var matches: Array = found.filter(func(b: Breakable) -> bool: return b.prop_id == id)
+		if matches.size() != 1:
+			fail("expected one %s, got %d" % [id, matches.size()])
+			continue
+		var prop: Breakable = matches[0]
+		var want: Vector3 = (scene.get_node(props[id][0]) as Node3D).transform * (props[id][1] as Vector3)
+		if prop.global_position.distance_to(want) > 0.1:
+			fail("%s is at %s, expected %s" % [id, str(prop.global_position), str(want)])
+		if prop.level_id != &"level_3":
+			fail("%s pays into %s" % [id, prop.level_id])
+		if _ray(space, prop.global_position + Vector3(0, 1.5, 0), prop.global_position + Vector3(0, -0.5, 0)).is_empty():
+			fail("%s floats" % id)
+	var cover: Dictionary = {}
+	for crate: Breakable in found.filter(func(b: Breakable) -> bool: return b.kind == "cover_crate"):
+		if not String(crate.name).begins_with("Cover_"):
+			continue
+		cover[crate.arena_id] = int(cover.get(crate.arena_id, 0)) + 1
+		if crate.level_id != &"level_3":
+			fail("%s pays into %s" % [crate.name, crate.level_id])
+	for arena_id: StringName in [IDS[0], IDS[1]]:
+		if int(cover.get(arena_id, 0)) == 0:
+			fail("no cover crates in %s" % arena_id)
+	if (scene.get_node("A1CheckpointRampart/Geometry/Cover/Sandbags_SW") as CSGBox3D).use_collision:
+		fail("the sandbag slab still collides under its cover crates")
+	_cleanup(tree, scene)
+
+
 func _door(scene: Node3D, arena: int, door_name: String) -> Vector3:
 	return (scene.get_node(ARENAS[arena] + "/Doors/" + door_name) as Node3D).global_position
 

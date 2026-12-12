@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/level_3.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://levels/level5/l5_a1_furnace_foundry.tscn" id="5_foundry"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_ledger_layer.tscn" id="20_ledger"]
 [ext_resource type="PackedScene" path="res://levels/level4/l4_dressing.tscn" id="21_dress4"]
+[ext_resource type="PackedScene" path="res://levels/level4/l4_ledger_layer.tscn" id="23_ledger4"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_foundry_dressing.tscn" id="22_dress5"]
 [ext_resource type="PackedScene" path="res://audio/ambience/traversal_ambience.tscn" id="8_ambience"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
@@ -55,6 +56,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -133)
 
 [node name="L3Ledger" parent="." instance=ExtResource("20_ledger")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 22, 125.4)
+
+[node name="L4Ledger" parent="." instance=ExtResource("23_ledger4")]
 
 [node name="Dressing" parent="." instance=ExtResource("21_dress4")]
 

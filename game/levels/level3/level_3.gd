@@ -30,16 +30,24 @@ const STRIP: Dictionary = {
 		"Breakables/M09_LandingJunk", "Breakables/M10_DeckCrate", "Remnants", "Secrets", "Signs",
 		"Toys/PistonShell",
 	],
+	## The same for the Level 4 Ledger: only the props inside the two arenas (M05, M10, the cover crates) stay.
+	&"L4Ledger": [
+		"Breakables/M01_YardCrate", "Breakables/M02_TeethDrum", "Breakables/M03_TrenchLamp",
+		"Breakables/M04_RimJunk", "Breakables/M06_ArmoryCrate", "Breakables/M07_ArmoryLamp",
+		"Breakables/M08_DeckJunk", "Breakables/M09_DeckCrate", "Remnants", "Secrets", "Signs",
+	],
 }
 
 ## Full kit from the start.
 const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
 
-## Where the Level 4 dressing was built for, and which of its nodes (name prefix) belong to an arena kept here.
+## Where the Level 4 dressing and Ledger were built for, and which of its nodes (name prefix) belong to an arena kept here.
 const L4_PIECES: Dictionary = {
 	"A1": [&"A1CheckpointRampart", Transform3D(Basis.IDENTITY, Vector3(0.0, 0.34, -252.2))],
 	"Yard": [&"A2KillingYard", Transform3D(Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0)), Vector3(-63.1, -3.16, -455.0))],
 }
+## Which arena each kept Level 4 Ledger prop stands in.
+const L4_LEDGER_SPOTS: Dictionary = {&"M05_RampartDrum": "A1", &"M10_YardJar": "Yard"}
 ## Level-space spots (feet) for the two toys: the start alcove and the far end of the exit run, clear of every chute.
 const TOY_SPOTS: Dictionary = {
 	"IntakeSign": Vector3(-1.8, 12.0, -0.6),
@@ -73,7 +81,8 @@ func _enter_tree() -> void:
 				victim.get_parent().remove_child(victim)
 				victim.free()
 	_adopt_ledger()
-	_move_l4_dressing()
+	_move_l4_layer(get_node_or_null(^"Dressing"))
+	_move_l4_layer(get_node_or_null(^"L4Ledger/Breakables"))
 
 
 func _ready() -> void:
@@ -81,6 +90,8 @@ func _ready() -> void:
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_foundry_key = get_node_or_null(^"A1Foundry/DirectionalLight3D") as DirectionalLight3D
 	_drop_flat_shadows(self)
+	# The Level 4 Ledger makes its cover crates in its own `_ready`, so they are relabelled here, not on entry.
+	_pay_into_this_level(get_node_or_null(^"L4Ledger"))
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
 		unlocks.call(&"start_with", START_TOOLS)
@@ -114,31 +125,38 @@ func _adopt_ledger() -> void:
 	var ledger: Node = get_node_or_null(^"L3Ledger")
 	if ledger == null:
 		return
-	for prop: Node in ledger.find_children("*", "Node3D", true, false):
-		if &"level_id" in prop:
-			prop.set(&"level_id", level_id)
+	_pay_into_this_level(ledger)
 	for toy_name: String in TOY_SPOTS:
 		var toy: Node3D = ledger.get_node_or_null(NodePath("Toys/" + toy_name)) as Node3D
 		if toy != null:
 			toy.position = (ledger as Node3D).transform.affine_inverse() * (TOY_SPOTS[toy_name] as Vector3)
 
 
-## The Level 4 prop camps of the two arenas kept here move with them; the walk camps go.
-func _move_l4_dressing() -> void:
-	var dressing: Node = get_node_or_null(^"Dressing")
-	if dressing == null:
+func _pay_into_this_level(layer: Node) -> void:
+	if layer == null:
 		return
-	for prop: Node in dressing.get_children():
+	for prop: Node in layer.find_children("*", "Node3D", true, false):
+		if &"level_id" in prop:
+			prop.set(&"level_id", level_id)
+
+
+## The Level 4 props (dressing camps, Ledger) of the two arenas kept here move with them; the walk ones go.
+## Node names start with the arena they belong to ("A1...", "Yard..."), or are listed in `L4_LEDGER_SPOTS`.
+func _move_l4_layer(layer: Node) -> void:
+	if layer == null:
+		return
+	for prop: Node in layer.get_children():
 		var moved: bool = false
+		var label: String = L4_LEDGER_SPOTS.get(prop.name, String(prop.name))
 		for prefix: String in L4_PIECES:
 			var piece: Node3D = get_node_or_null(NodePath(String(L4_PIECES[prefix][0]))) as Node3D
-			if piece != null and String(prop.name).begins_with(prefix):
+			if piece != null and label.begins_with(prefix):
 				var was: Transform3D = L4_PIECES[prefix][1]
 				(prop as Node3D).transform = piece.transform * was.affine_inverse() * (prop as Node3D).transform
 				moved = true
 				break
 		if not moved:
-			dressing.remove_child(prop)
+			layer.remove_child(prop)
 			prop.free()
 
 
