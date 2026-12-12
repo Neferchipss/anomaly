@@ -1,0 +1,12 @@
+{
+  "scene": "res://enemies/brute/proof/brute_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1200,
+  "height": 800,
+  "initial_settle_frames": 60,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-1235-after-front", "position": [4.0, 3.0, -9.0], "look_at": [0.0, 2.0, 0.0], "fov": 50.0 },
+    { "name": "task-1235-after-rear", "position": [-4.0, 3.5, 9.0], "look_at": [0.0, 2.2, 0.0], "fov": 50.0 }
+  ]
+}
