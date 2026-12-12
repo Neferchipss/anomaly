@@ -29,17 +29,7 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 | Save data: player settings | `game/ui/options/settings.gd` (`user://settings.cfg`) | Headless runs use `user://settings_headless.cfg` |
 | Balance math tests: TTK, DPS, Rage gain vs. the targets | `game/tests/balance/test_balance_targets.gd` | Fails a PR whose numbers break a target; `KNOWN_GAPS` warn instead |
 | Lane file path check | `game/tests/test_lane_file_paths.gd` | Every game path cited in `swarm/lanes/*.md` must exist |
-
-| Telemetry autoload (`Telemetry`) | `game/autoload/telemetry.gd` | Writes one JSON line per hit/kill/damage/Rage/ammo/satchel/death/arena/wave event to `user://telemetry/<session>.jsonl` (Windows: `%APPDATA%\Godot\app_userdata\Anomaly\telemetry\`). On in debug/editor runs; in an export or headless run add `--telemetry` (release builds stay off unless given) |
-
-## Planned structure (milestone 1+)
-| Thing | Where | Why |
-|---|---|---|
-| Scene loader + arena flow (start, restart arena, next level) | `game/core/` | death restarts the current arena (DESIGN → Mechanics) |
-| Save data (level progress, settings) | `game/core/save.gd` | |
-| **Telemetry** (dev/playtest builds only): event bus → `user://telemetry/<session>.jsonl` | `game/autoload/telemetry.gd` | the balance loop reads it (`design/BALANCE.md`) |
-| Balance math tests: TTK, DPS, Rage gain vs. the targets | `game/tests/balance/` | fail a PR whose numbers break a target |
-Player-build telemetry is built: see the `Telemetry` autoload row above.
+| Telemetry autoload (`Telemetry`) | `game/autoload/telemetry.gd` | One JSON line per hit/kill/damage/Rage/ammo/satchel/death/arena/wave event in `user://telemetry/<session>.jsonl` (Windows: `%APPDATA%\Godot\app_userdata\Anomaly\telemetry\`). On in debug and editor runs; in an export or headless run pass `--telemetry`. Release builds stay off without the flag |
 
 ## Rules
 - Only change `game/project.godot`, `game/core/**`, `game/autoload/**` (plus `game/tests/` for new tests, `game/tools/` for the rig).
