@@ -7,18 +7,10 @@
  "default_settle_frames": 20,
  "shots": [
   {
-   "name": "task-792-boss-after",
-   "position": [
-    0,
-    9,
-    24
-   ],
-   "look_at": [
-    0,
-    5,
-    -10
-   ],
-   "fov": 80
+   "name": "task-792-boss-oculi-after",
+   "position": [0, 9, 24],
+   "look_at": [8, 20, 0],
+   "fov": 90
   }
  ]
 }
