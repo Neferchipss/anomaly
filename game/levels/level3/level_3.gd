@@ -66,6 +66,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_ambience = get_node_or_null(ambience_path)
 	_wreck = get_node_or_null(wreck_path) as Node3D
+	_drop_flat_shadows(self)
 	var player: Node = get_node_or_null(^"Player")
 	var shanty: Node = get_node_or_null(^"ShantyOverpass")
 	if player != null and shanty != null and shanty.has_method(&"apply_entry_tools"):
@@ -164,3 +165,31 @@ func _place_wreck() -> void:
 		return
 	wreck.position = WRECK_POSITION
 	wreck.scale = Vector3.ONE * WRECK_SCALE
+
+
+## #782: floors, ceilings, scatter and tiny CSG pieces stop casting into the sun's shadow map; walls and
+## cover keep casting. Per-piece pass so the piece scenes stay untouched.
+const NO_SHADOW_WORDS: Array[String] = ["floor", "ceiling", "scatter", "litter", "laundry", "decal", "silt", "rubble", "debris"]
+
+
+func _drop_flat_shadows(root: Node) -> void:
+	for n: Node in root.find_children("*", "CSGShape3D", true, false):
+		var csg := n as CSGShape3D
+		var lower: String = String(csg.name).to_lower()
+		var off: bool = false
+		for w: String in NO_SHADOW_WORDS:
+			if w in lower:
+				off = true
+		if not off and csg is CSGBox3D:
+			var s: Vector3 = (csg as CSGBox3D).size * csg.global_transform.basis.get_scale().abs()
+			off = maxf(s.x, maxf(s.y, s.z)) < 1.0
+		if off:
+			csg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var dims: Vector3 = ((mi.global_transform * mi.mesh.get_aabb()) as AABB).size
+		if maxf(dims.x, maxf(dims.y, dims.z)) < 1.0:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
