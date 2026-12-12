@@ -44,6 +44,12 @@ const WRECK_SCALE := 2.4
 const BRUTE_PREVIEW_PATH := "BlastBreach/Geometry/Story/PlazaBrutePatrol"
 const BRUTE_PREVIEW_POS := Vector3(-5.0, 0.45, -254.9)
 
+## Route order of the pieces and the world z each one starts at, for section streaming (#781).
+const PIECE_ORDER: Array[String] = ["ShantyOverpass", "A1SlantedBazaar", "BlastBreach", "A2OverpassPlaza"]
+const PIECE_STARTS: Array[float] = [0.0, -229.5, -284.4, -518.4]
+## Where the wreck lives once streaming has lifted it out of its piece: the beacon seen from every piece.
+const WRECK_HOME := "WreckLandmark"
+
 @export var ambience_path: NodePath = NodePath("TraversalAmbience")
 ## The one wreck kept (the Shanty Overpass' silhouette). The ambience groans come from it.
 @export var wreck_path: NodePath = NodePath("ShantyOverpass/Geometry/Backdrop/WreckSilhouette")
@@ -51,6 +57,11 @@ const BRUTE_PREVIEW_POS := Vector3(-5.0, 0.45, -254.9)
 var _ambience: Node = null
 var _wreck: Node3D = null
 var _breach_tools_given: bool = false
+## #781: pieces more than one away from the player's piece are hidden and not processed.
+var _streaming: LevelStreaming = null
+var _piece_starts: PackedFloat32Array = PackedFloat32Array(PIECE_STARTS)
+var _player: Node3D = null
+var _piece_index: int = -1
 
 
 func _enter_tree() -> void:
@@ -81,9 +92,42 @@ func _ready() -> void:
 	var entry: Area3D = get_node_or_null(^"BreachEntry") as Area3D
 	if entry != null:
 		entry.body_entered.connect(_on_breach_entered)
+	_setup_streaming()
+
+
+func _setup_streaming() -> void:
+	# The wreck is seen from the whole route, so it must not switch off with the Shanty Overpass.
+	if _wreck != null and _wreck.get_parent() != self:
+		_wreck.reparent(self, true)
+		_wreck.name = WRECK_HOME
+	var pieces: Array[Node3D] = []
+	for piece_name: String in PIECE_ORDER:
+		var piece := get_node_or_null(NodePath(piece_name)) as Node3D
+		if piece != null:
+			pieces.append(piece)
+	_player = get_node_or_null(^"Player") as Node3D
+	_streaming = LevelStreaming.new(pieces, 1)
+	_stream_to_player()
+
+
+## The piece the player stands in (route order); the pieces beside it stay on.
+func current_piece_index() -> int:
+	return _piece_index
+
+
+## Re-evaluates the player's piece and switches the pieces if it changed (also called at level start).
+func _stream_to_player() -> void:
+	if _streaming == null:
+		return
+	var z: float = _player.global_position.z if _player != null else 0.0
+	var idx: int = LevelStreaming.index_for_z(_piece_starts, z)
+	if idx != _piece_index:
+		_piece_index = idx
+		_streaming.update(idx)
 
 
 func _process(_delta: float) -> void:
+	_stream_to_player()
 	if _ambience == null or _wreck == null:
 		return
 	var cam: Camera3D = get_viewport().get_camera_3d()

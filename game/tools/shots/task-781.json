@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level3/l3_stream_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-781-before", "position": [0.0, -3.0, -262.0], "look_at": [0.0, -7.0, -520.0], "fov": 70, "settle_frames": 20},
+    {"name": "task-781-after", "position": [0.0, -3.0, -262.0], "look_at": [0.0, -7.0, -520.0], "fov": 70, "settle_frames": 120}
+  ]
+}

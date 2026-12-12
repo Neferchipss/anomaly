@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level3/l3_stream_proof.gd" id="1"]
+
+[node name="L3StreamProof" type="Node3D"]
+script = ExtResource("1")
