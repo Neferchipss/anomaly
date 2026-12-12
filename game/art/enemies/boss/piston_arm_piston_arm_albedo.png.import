@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cck76j72nitov"
-path="res://.godot/imported/piston_arm_piston_arm_albedo.png-f4af1d3fb3c84f784617d906dcedc6a3.ctex"
+path.s3tc="res://.godot/imported/piston_arm_piston_arm_albedo.png-f4af1d3fb3c84f784617d906dcedc6a3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "29d27a88fe5bd7c6bafb22ef848914bb"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://art/enemies/boss/piston_arm_piston_arm_albedo.png"
-dest_files=["res://.godot/imported/piston_arm_piston_arm_albedo.png-f4af1d3fb3c84f784617d906dcedc6a3.ctex"]
+dest_files=["res://.godot/imported/piston_arm_piston_arm_albedo.png-f4af1d3fb3c84f784617d906dcedc6a3.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
