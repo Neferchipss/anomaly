@@ -1,0 +1,21 @@
+{
+  "scene": "res://levels/test/test_arena.tscn",
+  "output_dir": "res://proof_out",
+  "clip": {
+    "name": "task-742-gun-kick",
+    "duration_s": 5.0,
+    "fps": 15,
+    "width": 640,
+    "spawn_scene": "res://player/player.tscn",
+    "spawn_position": [0, 0, 8],
+    "use_scene_camera": true,
+    "timeline": [
+      { "at": 0.4, "tap": "fire" },
+      { "at": 0.9, "tap": "fire" },
+      { "at": 1.4, "tap": "mode_volley" },
+      { "at": 2.2, "tap": "fire" },
+      { "at": 3.0, "tap": "mode_pistol" },
+      { "at": 3.6, "tap": "reload" }
+    ]
+  }
+}
