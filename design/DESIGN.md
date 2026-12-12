@@ -145,7 +145,24 @@ Proposal A won (77.3 / 100) with passed amendment `A-1` (Scrap Kite debuts in Le
 - **Stowed reload:** 2 s after being put away, a mode's magazine is full (reserve permitting). Switching mid-reload loses nothing in the long run, and rotating beats standing in a reload.
 - Unchanged from before D-002: pistol reload 1.0 s, assault rifle reload 1.6 s with slight spread.
 
-## Levels _(decided by council D-003, `design/decisions/D-003-level-structure/result.md`, pending NEFER ok)_
+## Levels: 3 levels + the boss _(NEFER 2026-12-12, replaces the 5-level table below)_
+The game is condensed from 5 levels into **3 levels and the boss stage**, still about **20 minutes** for a first run. **No new content except the onboarding section:** every arena, prop and enemy that exists is kept and regrouped; the 10 walk-through connectors go (their art stays as dressing on the short links). Arena order is unchanged, so tool unlocks and enemy debuts happen at the same moments as before; only the level boundaries move.
+
+| Level | Arenas, in order | Tools and debuts |
+|---|---|---|
+| 1 Outskirts to the Junkyard | **Onboarding** (new, 60-90 s) → Dry Cistern → Windmill Basin → Crusher Pit | Pistol + AR at start; Rage in Windmill Basin; grapple picked up on the link into Crusher Pit (where the Rigger's Gap was); Claw, Pouncer, Kite |
+| 2 Junkyard to the Street | Hanging Derrick (unchanged) → Slanted Bazaar → Overpass Plaza | Starts with grapple; volley gun + satchel in the Bazaar; Brute |
+| 3 Outpost into the Factory | Checkpoint Rampart → Killing Yard → Furnace Foundry | Full kit; Herald; 2 Brutes, ceiling Kites |
+| Boss | The Heart of the Wreck (`l5_boss_heart.tscn`) | its own stage after Level 3 |
+
+- **No dead walking:** arenas join through short links (at most about 8 s), built by trimming the old connector pieces; no 20-25 s connector rule any more.
+- **Side tasks, from existing pieces only:** each level has 1-2 locked gates or loop-back shortcuts (BlastShutter, GrapplePoint, satchel wall, secret hatch). Opening one connects back to an area you passed and should feel like an achievement.
+- **Onboarding** at the start of Level 1, before Dry Cistern: move, jump, aim, shoot, reload, then 2-3 lone Claws to teach the parry. Taught by the spaces and the existing first-use hints, no text walls. Built from Level 1's existing kit pieces.
+- **Skill points stay at 27 in all:** arena clears 1 each (9, unchanged); level finished L1/L2/L3 = 1/1/2; the Ledger's first Mark in each level pays 1, and a second Mark in Levels 1 and 2 pays 1 more (5); the boss 4; feats unchanged.
+- **Ledger:** each new level's Salvage, Remnants and Secrets are the union of what its arenas already hold; the Mark thresholds scale to about 60% of each level's totals. Remnant captions stay NEFER's placeholders.
+- Level ids become `level_1`, `level_2`, `level_3` and `boss`; old saves map old level 2 → 1, 3 → 2, 4 → 3, 5 → boss (reached-level and tools only).
+
+## Levels, old 5-level plan _(superseded 2026-12-12 by the table above; kept for the arena details) (decided by council D-003, `design/decisions/D-003-level-structure/result.md`, pending NEFER ok)_
 Proposal C won (90.2 / 100): **Asymmetric Escalation**, 9 distinct arenas + 1 boss stage joined by 10 purposeful 20-25 s connectors (~81% combat), first run about **20:20**. Full detail (minute-by-minute per level, secrets, story beats): `design/decisions/D-003-level-structure/proposals/C.md`; it is the reference for every level task.
 
 **Meaningful level design** (NEFER): every space has a job, every level tells the world's story through its spaces, the journey leads toward the wreck, every arena has its own identity, layouts serve the mechanics, navigation reads without UI, secrets mean something. Mood and landmark reference (not a layout): `design/refs/env-concept-3d/`.
