@@ -35,6 +35,7 @@ var _pulse_phase_active: float = 0.0
 func _ready() -> void:
 	_ensure_mouse_ignore()
 	_connect_events()
+	_connect_scene_changed()
 	_sync_tuning_uniforms()
 	_apply_shader_state()
 	set_process(false)
@@ -46,6 +47,9 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_disconnect_events()
+	var tree: SceneTree = get_tree()
+	if tree != null and tree.scene_changed.is_connected(reset):
+		tree.scene_changed.disconnect(reset)
 
 
 func _process(delta: float) -> void:
@@ -94,6 +98,23 @@ func get_state() -> State:
 	return _state
 
 
+## Drops every Rage look at once: no fade, nothing drawn, back to OFF (#1552).
+## The overlay lives in the `CombatFx` autoload, so it outlives the level and its player;
+## a freed or new player sends no `rage_ended`, and a new level's meter starts at 0 without a `rage_changed`.
+func reset() -> void:
+	_is_active = false
+	_rage_value = 0.0
+	_rage_ratio = 0.0
+	_ready_amount = 0.0
+	_active_amount = 0.0
+	_burst_amount = 0.0
+	_pulse_phase_ready = 0.0
+	_pulse_phase_active = 0.0
+	_state = State.OFF
+	_apply_shader_state()
+	set_process(false)
+
+
 func get_rage_value() -> float:
 	return _rage_value
 
@@ -131,6 +152,13 @@ func _connect_events() -> void:
 		Events.rage_activated.connect(_on_rage_activated)
 	if not Events.rage_ended.is_connected(_on_rage_ended):
 		Events.rage_ended.connect(_on_rage_ended)
+
+
+## Leaving a level (death restart, next level, title, Restart Level) swaps the current scene (#1552).
+func _connect_scene_changed() -> void:
+	var tree: SceneTree = get_tree()
+	if tree != null and not tree.scene_changed.is_connected(reset):
+		tree.scene_changed.connect(reset)
 
 
 func _disconnect_events() -> void:
