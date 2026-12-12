@@ -1,1 +1,1 @@
-{"table": "KNOWN_OVER", "scene": "res://levels/level4/level_4.tscn", "counters": {"csg_nodes": 470, "dir_splits": 4, "dir_distance": 320}}
+{"table": "KNOWN_OVER", "scene": "res://levels/level4/level_4.tscn", "counters": {"csg_nodes": 470, "dir_splits": 4, "dir_distance": 320, "tris": 421603}, "note": "#664: the Ledger layer (12 marked props with kit art, 5 Remnants, 2 pockets, signs) pushed the assembled level 21603 tris over 400000"}
