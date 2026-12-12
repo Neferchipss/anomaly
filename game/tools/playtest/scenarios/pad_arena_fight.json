@@ -1,0 +1,34 @@
+{
+  "start": "res://levels/level1/level_1.tscn",
+  "max_total_s": 150,
+  "steps": [
+    {"kind": "wait", "s": 1.0},
+    {"kind": "teleport", "pos": [0, -2.5, -150]},
+    {"kind": "wait", "s": 0.8},
+    {"kind": "mark", "label": "arena_approach"},
+    {"kind": "pad_stick", "stick": "left", "x": 0.0, "y": -1.0, "hold_s": 2.5},
+    {"kind": "pad_stick", "stick": "left", "x": 1.0, "y": 0.0, "hold_s": 0.4},
+    {"kind": "mark", "label": "arena_entered"},
+    {"kind": "pad_button", "button": "y", "hold_s": 0.08},
+    {"kind": "pad_button", "button": "x", "hold_s": 0.08},
+    {"kind": "pad_button", "button": "rb", "hold_s": 0.1},
+    {"kind": "pad_button", "button": "lb", "hold_s": 0.1},
+    {"kind": "wait", "s": 4.0},
+    {"kind": "pad_look_at", "group": "enemy", "pick": "nearest", "over_s": 0.4, "y_offset": 0.0},
+    {"kind": "pad_axis", "axis": "lt", "value": 1.0, "hold_s": 0.1},
+    {"kind": "mark", "label": "satchel_thrown"},
+    {"kind": "wait", "s": 1.0},
+    {"kind": "pad_axis", "axis": "lt", "value": 1.0, "hold_s": 0.1},
+    {"kind": "mark", "label": "satchel_detonated"},
+    {"kind": "wait", "s": 1.0},
+    {"kind": "loop", "for_s": 90, "until_event": "arena_cleared", "steps": [
+      {"kind": "pad_axis", "axis": "rt", "value": 1.0, "hold_s": 0.9, "nowait": true},
+      {"kind": "pad_look_at", "group": "enemy", "pick": "nearest", "over_s": 0.25, "track_s": 0.9},
+      {"kind": "pad_button", "button": "x", "hold_s": 0.05, "nowait": true},
+      {"kind": "pad_button", "button": "a", "hold_s": 0.05, "nowait": true},
+      {"kind": "wait", "s": 0.1}
+    ]},
+    {"kind": "expect_event", "name": "arena_cleared", "why": "enemies were still alive after 90 s of right-stick aim and RT fire, or the pad could not aim at them"},
+    {"kind": "mark", "label": "after_fight"}
+  ]
+}
