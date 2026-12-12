@@ -14,5 +14,8 @@ func _ready() -> void:
 			arena.position = Vector3(200, 0, 0)
 		add_child(arena)
 	await get_tree().create_timer(0.4).timeout
+	# A real clear also opens the exit door (arena.gd), so the proof does too.
+	for arena: Node in get_children():
+		(arena.get_node("Arena/Doors/ExitDoor") as ArenaDoor).unlock(true)
 	Events.arena_cleared.emit(StringName(A1))
 	Events.arena_cleared.emit(StringName(A2))
