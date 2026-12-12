@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_08.png" id="l4_dec_08"]
 [ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_11.png" id="l4_dec_11"]
 [ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_15.png" id="l4_dec_15"]
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l4_breadcrumb"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("b08_trim")
@@ -764,6 +765,46 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -7.5)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.85, 6, -3)
 
 [node name="Enemies" type="Node3D" parent="Arena"]
+
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("l4_breadcrumb")
+arena_ids = Array[StringName]([&"l4_a1_checkpoint_rampart"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -14.6)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -16.2)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -17.8)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -19.2)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 4.5
+shadow_enabled = false
+
+[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 3.9, -17)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.5
+spot_range = 5.0
+spot_angle = 38.0
+shadow_enabled = false
 
 [node name="Player" parent="." instance=ExtResource("15_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 17.6)

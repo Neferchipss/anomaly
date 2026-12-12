@@ -102,3 +102,5 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 | 4 | 7 Claws, 3 Pouncers, 2 Kites | no Brute/Herald, so at most 1 of each is alive at any time (Wave 4 starts at `<= 20 %` left, which may still include Wave 3's pair) |
 
 `l4_a2_proof.tscn` + `l4_a2_proof.gd` are the proof / frame-budget driver for `game/tools/shots/task-450.json` (not shipped). Test: `game/tests/test_l4_a2_killing_yard.gd`.
+
+**Exit lamps (#831).** Both arenas carry a `BreadcrumbLamps` node (the Level 1 script, reused) in the exit stub: `Lamp01..04` (`OmniLight3D`, zig-zag 1.4 m either side down the stub) + `ExitGlow` (`SpotLight3D` under the stub ceiling), warm white `#fff4e0`, no shadows, 5 lights per arena. `arena_ids` is that arena's id, so the lamps sit dim until `Events.arena_cleared`, then ease up as the shutter opens. Test: `game/tests/test_l4_exit_lamps.gd`.
