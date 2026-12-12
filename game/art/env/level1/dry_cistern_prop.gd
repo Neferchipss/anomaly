@@ -28,6 +28,17 @@ const LOOK := {
 @export var detail: bool = true
 
 static var _cache: Dictionary = {}
+static var _kit_mats: Dictionary = {}  # outline (bool) -> shared ShaderMaterial
+
+## A glb surface whose material is named this samples the shared kit palette (#795).
+const KIT_MATERIAL_NAME := "kit_palette"
+const KIT_SHADER := preload("res://art/env/kit_palette.gdshader")
+const KIT_PALETTE_PATH := "res://art/env/level1/kit_palette.png"
+## Swatch order in kit_palette.png (16 px wide each); the colours are the LOOK entries above.
+const KIT_SWATCHES: Array[String] = [
+	"concrete_bleached", "concrete_stained", "waterline_crust", "rust_dull",
+	"iron_dark", "rubble_tan", "wood_dead", "sand_drift",
+]
 
 
 func _ready() -> void:
@@ -41,7 +52,8 @@ func _ready() -> void:
 	_restyle(inst)
 	_apply_shadows()
 	LevelStreaming.apply_visibility_range(self)
-	if outline:
+	# dead_field_tile is a sand floor (one palette surface now): it never had an outline, so it gets no hull.
+	if outline and not glb_path.get_file().begins_with("dead_field_tile"):
 		InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return key != "sand_drift")
 
 
@@ -67,9 +79,42 @@ func _restyle(root: Node) -> void:
 			for s: int in mi.mesh.get_surface_count():
 				var src: Material = mi.mesh.surface_get_material(s)
 				var key: String = src.resource_name if src != null else ""
-				mi.set_surface_override_material(s, _material_for(key))
+				if key == KIT_MATERIAL_NAME:
+					mi.set_surface_override_material(s, kit_material(outline, detail))
+				else:
+					mi.set_surface_override_material(s, _material_for(key))
 	for c: Node in root.get_children():
 		_restyle(c)
+
+
+## The comic material every palette-kit surface shares (#795): the kit palette as albedo, the same
+## bands/halftone/ink as `_material_for`. Built once per outline setting, so the whole Level 1 kit is
+## one material (two when some instances turn the ink hull off).
+static func kit_material(with_outline: bool = true, detail: bool = true) -> ShaderMaterial:
+	var cache_key := "%s|%s" % [with_outline, detail]
+	if _kit_mats.has(cache_key):
+		return _kit_mats[cache_key]
+	var m := ShaderMaterial.new()
+	m.shader = KIT_SHADER
+	m.set_shader_parameter("albedo_color", Color(1, 1, 1, 1))
+	m.set_shader_parameter("albedo_texture", _load_palette())
+	m.set_shader_parameter("roughness_value", 0.92)
+	m.set_shader_parameter("specular_strength", 0.1)
+	if detail:
+		# World-space trim detail (#964): block courses on walls, sand on up-facing faces. The palette UVs
+		# stay swatch coordinates, so the glb's metric UV mode is off for the kit material.
+		L1Detail.apply_greybox(m, "blocks")
+	_kit_mats[cache_key] = m
+	return m
+
+
+static func _load_palette() -> Texture2D:
+	if ResourceLoader.exists(KIT_PALETTE_PATH, "Texture2D"):
+		var t := ResourceLoader.load(KIT_PALETTE_PATH, "Texture2D") as Texture2D
+		if t != null:
+			return t
+	var img := Image.load_from_file(KIT_PALETTE_PATH)
+	return ImageTexture.create_from_image(img) if img != null else null
 
 
 func _material_for(key: String) -> Material:

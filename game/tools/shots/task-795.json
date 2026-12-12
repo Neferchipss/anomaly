@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level1/l1_c1b_siphon_culvert.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-795-AFTER-culvert", "position": [0, 1.7, 8], "look_at": [0, 1.4, -14], "fov": 70},
+    {"name": "task-795-AFTER-wall", "position": [-4, 1.8, -67], "look_at": [-11.9, 1.5, -67.1], "fov": 70}
+  ]
+}
