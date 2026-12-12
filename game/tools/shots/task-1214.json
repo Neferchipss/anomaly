@@ -1,0 +1,12 @@
+{
+  "scene": "res://ui/options/proof/quality_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 4,
+  "default_settle_frames": 4,
+  "shots": [
+    { "name": "task-1214-high", "position": [0, 2.2, 7], "look_at": [0, 1.2, -3], "fov": 70, "settle_frames": 10 },
+    { "name": "task-1214-low", "position": [1, 2.2, 7], "look_at": [0, 1.2, -3], "fov": 70, "settle_frames": 10 }
+  ]
+}
