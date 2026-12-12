@@ -53,6 +53,25 @@ func test_three_failed_picks_fall_back_above_the_spawn() -> void:
 	_cleanup(root)
 
 
+func test_fallback_goal_uses_spawn_x_and_z_after_add_child() -> void:
+	var root := _make_arena()
+	var spawn := Vector3(3.0, 8.0, 2.0)
+	var kite := _spawn_boxed_in(root, spawn)
+	var frames: int = 0
+	while not kite.is_goal_fallback() and frames < 1200:
+		await _physics_frames(1)
+		frames += 1
+	if not kite.is_goal_fallback():
+		fail("the Kite never fell back to a clear spot (picks: %d)" % kite.get_blocked_picks())
+	else:
+		var goal: Vector3 = kite.get_orbit_goal()
+		if absf(goal.x - spawn.x) > 0.01 or absf(goal.z - spawn.z) > 0.01:
+			fail("fallback goal %s has the wrong x/z; the spawn is %s" % [goal, spawn])
+		if goal.y < spawn.y - 0.01:
+			fail("fallback goal %s is below spawn %s" % [goal, spawn])
+	_cleanup(root)
+
+
 func test_unblocked_kite_never_re_picks() -> void:
 	var root := _make_arena()
 	var target := Node3D.new()
@@ -73,7 +92,7 @@ func test_unblocked_kite_never_re_picks() -> void:
 
 
 ## A Kite in a snug solid box (floor, roof and four walls) with the target 8 m below it.
-func _spawn_boxed_in(root: Node3D) -> KiteScript:
+func _spawn_boxed_in(root: Node3D, at: Vector3 = Vector3(0.0, 8.0, 0.0)) -> KiteScript:
 	var target := Node3D.new()
 	root.add_child(target)
 	# Kite collision box spans x +-0.4, y -1.15..0.35, z +-0.75 around its origin at y = 8.
@@ -91,12 +110,13 @@ func _spawn_boxed_in(root: Node3D) -> KiteScript:
 		var box := BoxShape3D.new()
 		box.size = part[1]
 		shape.shape = box
-		body.position = part[0]
+		body.position = part[0] + Vector3(at.x, 0.0, at.z)
 		body.add_child(shape)
 		root.add_child(body)
 	var kite: KiteScript = KiteScene.instantiate()
-	kite.position = Vector3(0.0, 8.0, 0.0)
 	root.add_child(kite)
+	# Set the position after add_child, as the spawners do (_ready runs inside add_child).
+	kite.global_position = at
 	kite.set_target(target)
 	return kite
 

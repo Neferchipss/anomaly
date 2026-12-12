@@ -91,7 +91,7 @@ func _dress_pipes() -> void:
 			for i: int in range(FLOOR_PTS.size() - 1):
 				var a: Vector2 = FLOOR_PTS[i]
 				var b: Vector2 = FLOOR_PTS[i + 1]
-				_pipe(self, Vector3(x, a.y + r.x, a.x), Vector3(x, b.y + r.x, b.x), r.y, Mats.rib() if r.y > 0.4 else Mats.rusty())
+				_pipe(self, Vector3(x, a.y + r.x, a.x), Vector3(x, b.y + r.x, b.x), r.y, Mats.rib() if r.y > 0.4 else Mats.rusty_pipe())
 			# a flange collar at every breakpoint
 			for p: Vector2 in FLOOR_PTS:
 				_cyl(self, Vector3(x, p.y + r.x, p.x), r.y + 0.14, 0.35, Mats.rib_dark(), Vector3(PI * 0.5, 0.0, 0.0))
@@ -174,7 +174,7 @@ func _dress_fuse_banks() -> void:
 		_box(bank, Vector3(inward * 0.9, -0.3, -0.7), Vector3(0.14, 0.7, 0.5), Mats.rib())
 		var top_y: float = bank.global_position.y + 1.6
 		var len_m: float = ROOF_Y - top_y
-		_cyl(bank, Vector3(-inward * 0.2, 1.6 + len_m * 0.5, 0.0), 0.22, len_m, Mats.rusty())
+		_cyl(bank, Vector3(-inward * 0.2, 1.6 + len_m * 0.5, 0.0), 0.22, len_m, Mats.rusty_pipe())
 
 
 ## Black braided sleeves over the siphon cables, thin at the breach and fat where they meet the manifold.

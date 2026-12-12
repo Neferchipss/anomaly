@@ -154,19 +154,29 @@ func test_arena_still_needs_every_kill_after_a_recovery() -> void:
 	arena.waves.append(wave)
 	_world.add_child(arena)
 	arena.start_arena()
-	await _ticks(3)
+	# The arena spawns on an idle frame. After a slow frame the engine runs several physics ticks in a row
+	# first, so a fixed tick count is not enough: wait for the spawns themselves.
 	var claws: Array[EnemyBase] = []
-	for child: Node in arena.get_children():
-		if child is EnemyBase:
-			claws.append(child as EnemyBase)
+	for i: int in 120:
+		await _ticks(1)
+		claws.clear()
+		for child: Node in arena.get_children():
+			if child is EnemyBase:
+				claws.append(child as EnemyBase)
+		if claws.size() == 3:
+			break
 	if claws.size() != 3:
 		fail("arena should spawn 3 claws, got %d" % claws.size())
 		_cleanup()
 		return
 	var count: Array[int] = [0]
 	claws[0].recovered_to_spawn.connect(func(_p: Vector3) -> void: count[0] += 1)
+	await _ticks(3) # let the claws settle, so the spawn point is known
 	claws[0].global_position.y = -40.0
-	await _ticks(60)
+	for i: int in 300:
+		await _ticks(1)
+		if count[0] > 0:
+			break
 	if count[0] != 1:
 		fail("fallen arena claw was not recovered")
 	if arena.get_alive_enemy_count() != 3 or arena.is_cleared():
