@@ -35,6 +35,8 @@ var _pulse_time: float = 0.0
 var _mag_base_color: Color = Color.WHITE
 var _status_label: Label
 var _hints: FirstUseHintsScript
+## The pause menu (a child of this HUD) is open.
+var _pause_open: bool = false
 
 @onready var _root: Control = %Root
 @onready var _screen_edge_fx: ScreenEdgeFxScript = %ScreenEdgeFx
@@ -44,6 +46,7 @@ var _hints: FirstUseHintsScript
 @onready var _grapple_prompt: GrapplePromptScript = %GrapplePrompt
 @onready var _input_device: InputDeviceScript = %InputDevice
 @onready var _tool_get_card: ToolGetCard = %ToolGetCard
+@onready var _ammo_panel: AmmoPanel = %AmmoPanel
 @onready var _mode_label: Label = %ModeLabel
 @onready var _mag_label: Label = %MagLabel
 @onready var _reserve_label: Label = %ReserveLabel
@@ -55,7 +58,7 @@ func _ready() -> void:
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_status_label.add_theme_font_size_override(&"font_size", 14)
 	_status_label.add_theme_color_override(&"font_color", LOW_AMMO_COLOR)
-	_mag_label.get_parent().get_parent().add_child(_status_label)
+	_mag_label.get_parent().add_child(_status_label)
 	if _mag_label.label_settings != null:
 		_mag_base_color = _mag_label.label_settings.font_color
 	# The status line makes the ammo panel 20 px taller; lift the satchel counter clear of it.
@@ -71,8 +74,17 @@ func _ready() -> void:
 	Events.rage_changed.connect(_on_rage_changed)
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
+	Events.tool_unlocked.connect(_on_tool_unlocked)
+	_refresh_rage_visibility()
+	# the player may be built after the HUD
+	_refresh_rage_visibility.call_deferred()
 	Events.satchels_changed.connect(_on_satchels_changed)
 	Events.grapple_target_changed.connect(_on_grapple_target_changed)
+	Events.player_died.connect(_on_player_died_or_respawned)
+	Events.player_respawned.connect(_on_player_died_or_respawned)
+	var pause_menu: Node = get_node_or_null(^"PauseMenu")
+	if pause_menu != null and pause_menu.has_signal(&"pause_changed"):
+		pause_menu.connect(&"pause_changed", _on_pause_changed)
 	_input_device.changed.connect(_on_device_changed)
 	add_child(SkillPointPromptScript.new())
 	_hints = FirstUseHintsScript.new()
@@ -89,6 +101,44 @@ func _notification(what: int) -> void:
 		_on_device_changed(_input_device.using_gamepad)
 
 
+## True while the pause menu or the death screen covers the HUD. Their backdrops are
+## translucent, so the HUD parts are hidden rather than left showing through, dimmed (#1398).
+func is_covered_by_menu() -> bool:
+	return _pause_open or _death_screen_open()
+
+
+func _death_screen_open() -> bool:
+	if not is_inside_tree():
+		return false
+	for screen: Node in get_tree().get_nodes_in_group(&"death_screen"):
+		if screen.has_method(&"is_open") and bool(screen.call(&"is_open")):
+			return true
+	return false
+
+
+func _on_pause_changed(is_paused: bool) -> void:
+	_pause_open = is_paused
+	_update_menu_cover()
+
+
+func _on_player_died_or_respawned() -> void:
+	# The death screen opens and closes on these same signals; look once its handler has run.
+	_update_menu_cover.call_deferred()
+
+
+## Hides the combat HUD (Rage bar, health, ammo, satchels, prompts, crosshair) and the
+## damage numbers while a menu covers them, and shows them again when it closes.
+## Runs from signals, so it works while the tree is paused.
+func _update_menu_cover() -> void:
+	if not is_inside_tree():
+		return
+	var shown: bool = not is_covered_by_menu()
+	_root.visible = shown
+	var numbers: CanvasLayer = get_node_or_null(^"DamageNumbers") as CanvasLayer
+	if numbers != null:
+		numbers.visible = shown
+
+
 func _fit_to_viewport() -> void:
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	var factor: float = minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y)
@@ -100,6 +150,7 @@ func _fit_to_viewport() -> void:
 
 func _refresh() -> void:
 	_mode_label.text = MODE_NAMES.get(_mode, "")
+	_ammo_panel.set_mode(_mode)
 	if not _ammo.has(_mode):
 		_mag_label.text = "--"
 		_reserve_label.text = "/ --"
@@ -182,6 +233,21 @@ func _on_player_damaged(_amount: float, _health_left: float, _source: Node) -> v
 	_screen_edge_fx.trigger_damage_flash()
 
 
+## The Rage bar stays hidden while the player's Rage is locked (Level 1 before the Windmill Basin).
+func _refresh_rage_visibility() -> void:
+	var player: Node = get_tree().get_first_node_in_group(&"player")
+	if player == null and get_tree().current_scene != null:
+		var found: Array[Node] = get_tree().current_scene.find_children("*", "Player", true, false)
+		player = found[0] if not found.is_empty() else null
+	var rage: Node = player.get_node_or_null(^"Rage") if player != null else null
+	_rage_bar.visible = rage == null or not rage.has_method(&"is_unlocked") or bool(rage.call(&"is_unlocked"))
+
+
+func _on_tool_unlocked(tool: StringName) -> void:
+	if tool == &"rage":
+		_rage_bar.visible = true
+
+
 func _on_rage_changed(value: float) -> void:
 	_rage_bar.set_rage(value)
 
@@ -208,6 +274,7 @@ func _on_grapple_target_changed(point: Node3D) -> void:
 
 func _on_device_changed(gamepad: bool) -> void:
 	_grapple_prompt.set_gamepad(gamepad)
+	_ammo_panel.set_gamepad(gamepad)
 	_rage_bar.set_gamepad(gamepad)
 	_tool_get_card.set_gamepad(gamepad)
 	_hints.set_gamepad(gamepad)

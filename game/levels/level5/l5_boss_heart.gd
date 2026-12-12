@@ -88,6 +88,10 @@ signal refill_dropped(player: Node3D)
 @export var phase_fodder_counts: Array[int] = [0, 0, 4, 4, 4]
 
 var _phase: int = 0
+## Loadout saved when Phase 2 or 3 started (health, ammo, satchels); empty before.
+var _loadout: Dictionary = {}
+## True from a respawn until the end of that frame, while the controller restarts the phase.
+var _respawn_pending: bool = false
 var _fight_active: bool = false
 var _target: Node3D = null
 var _slag_active: bool = false
@@ -108,6 +112,8 @@ func _ready() -> void:
 		Events.player_respawned.connect(reset_fight)
 	if not Events.boss_window.is_connected(_on_boss_window):
 		Events.boss_window.connect(_on_boss_window)
+	if not Events.boss_weakpoint_destroyed.is_connected(_on_weakpoint_destroyed):
+		Events.boss_weakpoint_destroyed.connect(_on_weakpoint_destroyed)
 	_apply_slag_visuals()
 
 
@@ -116,6 +122,8 @@ func _exit_tree() -> void:
 		Events.player_respawned.disconnect(reset_fight)
 	if Events.boss_window.is_connected(_on_boss_window):
 		Events.boss_window.disconnect(_on_boss_window)
+	if Events.boss_weakpoint_destroyed.is_connected(_on_weakpoint_destroyed):
+		Events.boss_weakpoint_destroyed.disconnect(_on_weakpoint_destroyed)
 
 
 func _process(delta: float) -> void:
@@ -233,6 +241,8 @@ func start_phase(phase: int) -> void:
 	_phase_time_s = 0.0
 	_late_sent = false
 	_set_slag(phase == 2)
+	if phase == 2 or phase == 3:
+		_save_loadout_checkpoint()
 	phase_changed.emit(phase)
 	if phase >= 0 and phase < phase_waves.size() and phase_waves[phase] != null:
 		spawn_wave_from(phase_waves[phase])
@@ -242,6 +252,51 @@ func start_phase(phase: int) -> void:
 		count = phase_fodder_counts[phase]
 	if count > 0 and fodder_scene != null:
 		spawn_wave(count, fodder_scene)
+
+
+## Phase 2 and 3 checkpoints: the health, ammo and satchels held when the phase starts. A restart
+## brings them back, with at least 1 satchel so Phase 3 can always reach the anchors.
+func _save_loadout_checkpoint() -> void:
+	if _respawn_pending:
+		return # the phase restart after a death: keep the loadout saved at the start
+	var parts: Dictionary = _loadout_parts()
+	if parts.is_empty():
+		return
+	_loadout = {
+		"health": float(parts["health"].get(&"health")),
+		"ammo": parts["gun"].call(&"ammo_snapshot"),
+		"satchels": maxi(int(parts["satchel"].call(&"get_satchel_count")), 1),
+	}
+
+
+## Puts the saved loadout back on the player after a respawn into a phase checkpoint.
+func _apply_loadout_checkpoint() -> void:
+	if _loadout.is_empty() or _phase < 2 or _phase > 3:
+		return
+	var parts: Dictionary = _loadout_parts()
+	if parts.is_empty():
+		return
+	parts["health"].set(&"health", float(_loadout["health"]))
+	Events.player_health_changed.emit(float(_loadout["health"]), Tune.data.player_max_health)
+	parts["gun"].call(&"restore_ammo", _loadout["ammo"])
+	parts["satchel"].call(&"set_satchel_count", int(_loadout["satchels"]))
+
+
+## The player's health, gun and satchel nodes, or {} when any is missing or the player is dead.
+func _loadout_parts() -> Dictionary:
+	var player: Node3D = _find_player()
+	if player == null:
+		return {}
+	var health: Node = player.get_node_or_null(^"Health")
+	var gun: Node = player.get_node_or_null(^"Camera/MultiF")
+	var satchel: Node = player.get_node_or_null(^"Abilities/Satchel")
+	if health == null or gun == null or satchel == null or bool(health.get(&"is_dead")):
+		return {}
+	return {"health": health, "gun": gun, "satchel": satchel}
+
+
+func _clear_respawn_pending() -> void:
+	_respawn_pending = false
 
 
 ## Sends the enemies of an `ArenaWave` out of the chutes, one per chute in turn (at most one per
@@ -387,6 +442,21 @@ func drop_refill() -> void:
 
 func _on_boss_window(_seconds: float) -> void:
 	drop_refill()
+	restock_stations()
+
+
+func _on_weakpoint_destroyed(_part_id: StringName, _remaining: int) -> void:
+	restock_stations()
+
+
+## Puts a pickup out now on every empty rim station except the always-on satchel one (#1123).
+## Only while the fight is active.
+func restock_stations() -> void:
+	if not _fight_active:
+		return
+	for s: SupplyStationScript in get_supply_stations():
+		if not s.always_on:
+			s.restock_now()
 
 
 func _find_player() -> Node3D:
@@ -413,6 +483,10 @@ func spawn_wave(count: int, scene: PackedScene = null) -> int:
 
 ## Puts the stage back to its pre-fight state (player respawned): fodder cleared, shutter open.
 func reset_fight() -> void:
+	_apply_loadout_checkpoint()
+	if _phase >= 2 and _phase <= 3:
+		_respawn_pending = true
+		_clear_respawn_pending.call_deferred()
 	_cancel_chutes()
 	if _enemies != null:
 		for e: Node in _enemies.get_children():
