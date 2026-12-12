@@ -59,6 +59,10 @@ func _floor_below(from: Vector3) -> Variant:
 
 
 func _on_player_died() -> void:
-	# the arena restarts from its checkpoint, so drops earned since then go
+	restart_clear()
+
+
+## The arena restarts from its checkpoint, so drops earned since then go.
+func restart_clear() -> void:
 	for pickup: Node in get_children():
 		pickup.queue_free()
