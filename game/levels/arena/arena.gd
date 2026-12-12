@@ -13,6 +13,9 @@ const PickupScript := preload("res://pickups/pickup.gd")
 const PlayerScript := preload("res://player/player.gd")
 const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 
+## Seconds the first wave waits for the prewarm at most.
+const PREWARM_MAX_WAIT_S := 1.0
+const PREWARM_DEPTH := -200.0
 const THRESHOLD_EPSILON := 0.0001
 const ENEMY_PROJECTILE_GROUP := &"enemy_projectile"
 const PARRYABLE_ATTACK_GROUP := &"parryable_attack"
@@ -32,6 +35,14 @@ class PendingSpawn:
 	var wave_index: int = 0
 	var started: bool = false
 	var cancelled: bool = false
+
+
+## A non-chute spawn waiting for its frame (at most `Tune.data.arena_spawns_per_frame` per frame). Counts as alive meanwhile.
+class QueuedSpawn:
+	var scene: PackedScene = null
+	var marker: Marker3D = null
+	var slot: int = 0
+	var wave_index: int = 0
 
 
 class PickupSnapshot:
@@ -91,6 +102,14 @@ var _tearing_down: bool = false
 var _resetting: bool = false
 var _wave_start_pending: bool = false
 var _pending_spawns: Array[PendingSpawn] = []
+var _spawn_queue: Array[QueuedSpawn] = []
+var _prewarm_started: bool = false
+var _prewarm_done: bool = false
+## Prewarm and the per-frame spawn spread only matter with a renderer. Headless runs (tests that
+## assume a wave is in at once) skip both unless a test sets this.
+var prewarm_in_headless: bool = false
+## Off: no prewarm at all (a test that does not look at it).
+var prewarm_enabled: bool = true
 
 var _last_player_health: float = 0.0
 var _last_player_max_health: float = 0.0
@@ -104,6 +123,7 @@ func _ready() -> void:
 	_last_player_max_health = Tune.data.player_max_health
 	refresh_references()
 	_connect_bus()
+	_prewarm_enemies.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -173,6 +193,9 @@ func start_arena(entering_body: Node3D = null) -> void:
 	if waves.is_empty():
 		_clear_arena()
 		return
+	await _wait_for_prewarm()
+	if _state != State.ACTIVE or _tearing_down or _current_wave_index >= 0:
+		return
 	_start_wave(0)
 
 
@@ -226,7 +249,7 @@ func get_wave_count() -> int:
 
 
 func get_alive_enemy_count() -> int:
-	return _tracked_enemies.size() + _pending_spawns.size()
+	return _tracked_enemies.size() + _pending_spawns.size() + _spawn_queue.size()
 
 
 ## Chute spawns still waiting out their stagger delay or tell (not yet in the scene).
@@ -321,7 +344,6 @@ func _start_wave(wave_index: int) -> void:
 	_current_wave_alive = 0
 
 	var wave: ArenaWaveScript = waves[wave_index]
-	var enemy_parent: Node = _resolve_enemy_parent()
 	var stagger_s: float = maxf(Tune.data.arena_spawn_stagger_s, 0.0)
 	var chute_counts: Dictionary[int, int] = {}
 
@@ -352,22 +374,91 @@ func _start_wave(wave_index: int) -> void:
 					_current_wave_total += 1
 					_current_wave_alive += 1
 					continue
-				var spawned: Node = entry.enemy_scene.instantiate()
-				if spawned == null:
-					continue
-				enemy_parent.add_child(spawned)
-				if spawned is Node3D:
-					var spawn_xf: Transform3D = global_transform
-					if marker != null:
-						spawn_xf = _slot_transform(marker, slot)
-					(spawned as Node3D).global_transform = spawn_xf
-				_arm_spawned_enemy(spawned, wave_index)
+				var queued := QueuedSpawn.new()
+				queued.scene = entry.enemy_scene
+				queued.marker = marker
+				queued.slot = slot
+				queued.wave_index = wave_index
+				_spawn_queue.append(queued)
 				_current_wave_total += 1
 				_current_wave_alive += 1
 
-	set_physics_process(not _pending_spawns.is_empty())
+	# The first batch lands now (the wave counts as started at its first spawn); the rest follow per frame.
+	_drain_spawn_queue()
+	set_physics_process(not _pending_spawns.is_empty() or not _spawn_queue.is_empty())
 	Events.wave_started.emit(resolved_arena_id(), wave_index + 1)
 	_evaluate_wave_progress()
+
+
+## Instantiates up to `Tune.data.arena_spawns_per_frame` queued enemies, in queue order.
+func _drain_spawn_queue() -> void:
+	var budget: int = maxi(1, Tune.data.arena_spawns_per_frame)
+	if DisplayServer.get_name() == "headless" and not prewarm_in_headless:
+		budget = _spawn_queue.size()
+	var enemy_parent: Node = _resolve_enemy_parent()
+	while budget > 0 and not _spawn_queue.is_empty():
+		budget -= 1
+		var queued: QueuedSpawn = _spawn_queue.pop_front()
+		var spawned: Node = queued.scene.instantiate()
+		if spawned == null:
+			_current_wave_total = maxi(0, _current_wave_total - 1)
+			_current_wave_alive = maxi(0, _current_wave_alive - 1)
+			continue
+		enemy_parent.add_child(spawned)
+		if spawned is Node3D:
+			var spawn_xf: Transform3D = global_transform
+			if queued.marker != null and is_instance_valid(queued.marker):
+				spawn_xf = _slot_transform(queued.marker, queued.slot)
+			(spawned as Node3D).global_transform = spawn_xf
+		_arm_spawned_enemy(spawned, queued.wave_index)
+
+
+## Loads each distinct enemy scene of this arena once, out of sight, so the first real spawn is cheap
+## and its shaders are compiled. Runs once per arena, never again after a restart.
+func _prewarm_enemies() -> void:
+	if _prewarm_started:
+		return
+	_prewarm_started = true
+	if not prewarm_enabled:
+		_prewarm_done = true
+		return
+	if not is_inside_tree() or (DisplayServer.get_name() == "headless" and not prewarm_in_headless):
+		_prewarm_done = true
+		return
+	var scenes: Array[PackedScene] = []
+	for wave: ArenaWaveScript in waves:
+		if wave == null:
+			continue
+		for entry: ArenaWaveSpawnScript in wave.spawns:
+			if entry != null and entry.is_valid() and not scenes.has(entry.enemy_scene):
+				scenes.append(entry.enemy_scene)
+	var holder := Node3D.new()
+	holder.name = "PrewarmHolder"
+	holder.position = Vector3(0.0, PREWARM_DEPTH, 0.0)
+	add_child(holder)
+	for scene: PackedScene in scenes:
+		var inst: Node = scene.instantiate()
+		if inst == null:
+			continue
+		inst.set_meta(&"prewarm", true)
+		# Disabled: no AI, no attack tokens, no audio, no kills. It only draws.
+		inst.process_mode = Node.PROCESS_MODE_DISABLED
+		holder.add_child(inst)
+		if inst.is_in_group(&"enemy"):
+			inst.remove_from_group(&"enemy")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(holder):
+		holder.queue_free()
+	_prewarm_done = true
+
+
+## Holds the first wave until the prewarm is done, for at most `PREWARM_MAX_WAIT_S`.
+func _wait_for_prewarm() -> void:
+	var waited: float = 0.0
+	while not _prewarm_done and waited < PREWARM_MAX_WAIT_S and is_inside_tree():
+		await get_tree().process_frame
+		waited += get_process_delta_time()
 
 
 func _slot_transform(marker: Marker3D, slot: int) -> Transform3D:
@@ -423,6 +514,10 @@ func _order_markers_by_view(markers: Array[Marker3D]) -> Array[Marker3D]:
 
 
 func _physics_process(delta: float) -> void:
+	if not _spawn_queue.is_empty() and _state == State.ACTIVE and not _resetting:
+		_drain_spawn_queue()
+		if _spawn_queue.is_empty():
+			_evaluate_wave_progress()
 	for pending: PendingSpawn in _pending_spawns.duplicate():
 		if pending.started or pending.cancelled:
 			continue
@@ -430,7 +525,7 @@ func _physics_process(delta: float) -> void:
 		if pending.delay_s <= 0.0:
 			pending.started = true
 			_run_chute_spawn(pending)
-	if _pending_spawns.is_empty():
+	if _pending_spawns.is_empty() and _spawn_queue.is_empty():
 		set_physics_process(false)
 
 
@@ -459,6 +554,7 @@ func _run_chute_spawn(pending: PendingSpawn) -> void:
 func _cancel_pending_spawns() -> void:
 	var cancelled: Array[PendingSpawn] = _pending_spawns.duplicate()
 	_pending_spawns.clear()
+	_spawn_queue.clear()
 	var chutes: Dictionary[int, Node] = {}
 	for pending: PendingSpawn in cancelled:
 		pending.cancelled = true
@@ -552,7 +648,7 @@ func _evaluate_wave_progress() -> void:
 				_wave_start_pending = true
 				_start_next_wave_deferred.call_deferred(_current_wave_index + 1)
 			return
-	elif _tracked_enemies.is_empty() and _pending_spawns.is_empty():
+	elif _tracked_enemies.is_empty() and _pending_spawns.is_empty() and _spawn_queue.is_empty():
 		_clear_arena()
 
 
