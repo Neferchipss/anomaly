@@ -20,6 +20,7 @@ Verified for Godot 4.6.2 + `ffmpeg` on Windows with a GPU (`vulkan`), 2026-12-07
   ```
   On Windows `d3d12` also works. A window flashes open; that's expected.
 - **Check the PNG exists and open it.** Wrong framing is the usual failure; adjust and rerun. For `spawn_scene` UI/`CanvasLayer` shots (e.g. short hit-marker flashes), use `settle_frames >= 4` — `settle_frames: 2` can read the previous shot's Vulkan framebuffer before the new frame presents.
+- **Changed a texture or its `.import`? Reimport before the "after" shot** (verified Godot 4.6.2, 2026-12-12): `capture` imports only when no cache exists, so it silently renders the old texture. `agent-tools.mjs test --only <file>` runs the import first.
 | Command | Output | Use when |
 |---|---|---|
 | `node scripts/agent-tools.mjs capture` | PNG still(s) | Layout, models, materials, lighting, HUD arrangement, static before/after comparisons |
