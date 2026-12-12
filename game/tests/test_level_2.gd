@@ -74,7 +74,7 @@ func test_route_has_solid_floor_and_open_joints() -> void:
 	var run: Node3D = scene.get_node("ExitRun") as Node3D
 	var route: Array[Vector3] = []
 	# Rigger's Gap start yard and landing -> A1 alcove
-	for z: float in [-2.0, -50.0, -100.0, -156.0, -190.0, -199.0, -203.0]:
+	for z: float in [-2.0, -50.0, -100.0, -156.0, -190.0, -227.0, -236.0, -240.0]:
 		route.append(Vector3(0, 0, z))
 	route.append(a1.to_global(Vector3(0, 0, 0)))
 	for z: float in [-17.0, -19.0, -21.0]:
@@ -97,7 +97,7 @@ func test_route_has_solid_floor_and_open_joints() -> void:
 			fail("no floor under route point %s" % str(p))
 	# Joints must be open at body height: a horizontal ray across the joint hits no closet wall.
 	var joints: Array = [
-		[Vector3(0, 1.0, -190.0), Vector3(0, 1.0, -214.0)],
+		[Vector3(0, 1.0, -227.0), Vector3(0, 1.0, -251.0)],
 		[a1.to_global(Vector3(0, 1.0, -16.5)), a1.to_global(Vector3(0, 1.0, -21.5))],
 		[a1.to_global(Vector3(0, 1.0, -21.0)), cat.to_global(Vector3(0, 1.0, -20.0))],
 		[cat.to_global(Vector3(9, 16.5, -196)), a2.to_global(Vector3(0, 5.0, 18.0))],
