@@ -15,6 +15,8 @@ The fun layer (D-006 proposal C) is one scene, `L3Ledger`, instanced by `level_3
 
 Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside arenas; 5 Remnants (2 beside the route, 2 in connectors, 1 in the Tool pocket); 2 Secrets. The cracked barricade (`l3_cracked_barricade.gd`) is on the Breach's centre-east ground route; the vent is on the east wall 12 m before it, so the two never share a wall.
 
+**Toys (#1125, unmarked, no reward; `Toys` node, `level1/toy_prop.gd`):** `ShantySign` (`sign_06`, Shanty east rim at z -40), `BreachShell` (dormant jackal shell, Breach floor at z -340) and `OverlookSign` (`sign_07`, Overlook west rim at z -490). Each falls flat when shot and creaks back up in under 3 s; all at least 20 m from every `SpawnChute`. Test `test_level_toys.gd`.
+
 `l3_ledger_layer.gd`: each Bazaar `CoverCrate_A1_n` replaces a step crate CSG box (the arena test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l3_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once.
 Proof-only overlays are in `proof/task_663_*`.
 
@@ -120,7 +122,7 @@ Health (`health_small`) on three rooftops; ammo (`ammo_rifle_pickup` + `ammo_vol
 - **Job:** hand the player the **satchel charge** and teach its two uses. `SatchelPickup` is a `tool_pickup.tscn` (`tool = &"satchel"`) beside the collapsed roadblock. The level root's kit on entry is `[grapple, volley]` (`apply_entry_tools`).
 - **Story beat:** the road was sealed behind sheet metal when the wreck came down; the cracks are chalked. The overlook ends at a torn billboard looking down on the plaza floor, where the Brute placeholder stands (`A2Frame` marks the arena).
 - **How it teaches:** (1) the barricade straight ahead is the only thing the satchel opens: bullets and melee leave it; (2) the balcony top is 6.5 m, out of reach of a jump (1.6 m) but inside the ~8 m blast-jump: stand against its face, blast at your feet, steer in. **Fallback:** a side stair on the west wall reaches the same balcony, whose far end ramps down to the street, so a player without the satchel (or who dislikes it) never dead-ends.
-- **Secrets:** `SecretBillboardCatwalk` (Marker3D) marks where the billboard catwalk relic goes; the Overclock Breach secret is a later task.
+- **Secrets:** `SecretBillboardCatwalk` (Marker3D) marks where the billboard catwalk relic goes.
 - **Navigation:** the exit frame and `ExitWarm` are warm white; no reserved colours. Tests: `game/tests/test_level3_walks.gd`.
 
 ### Levels lane standard (both connectors)

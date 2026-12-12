@@ -147,12 +147,64 @@ func test_second_stick_of_the_pad_chord_does_not_burst() -> void:
 	rage.meter = Tune.data.rage_max
 	_pad(JOY_BUTTON_LEFT_STICK, true)
 	await _tick()
+	_pad(JOY_BUTTON_RIGHT_STICK, true)
+	await _tick()
+	await _tick()
+	_check(rage.is_active, "L3 then R3 did not start Rage")
+	_check(_bursts.is_empty(), "L3 then R3 burst at once")
+	_pad(JOY_BUTTON_LEFT_STICK, false)
+	_pad(JOY_BUTTON_RIGHT_STICK, false)
+	await _tick()
+	_teardown()
+
+
+func test_single_stick_click_does_nothing_on_the_pad() -> void:
+	await _setup()
+	var rage: Node = _player.get_node(^"Rage")
+	rage.meter = Tune.data.rage_max
+	_pad(JOY_BUTTON_LEFT_STICK, true)
+	await _tick()
+	await (Engine.get_main_loop() as SceneTree).create_timer(1.0).timeout
+	await _tick()
+	_check(not rage.is_active, "L3 alone for 1 s started Rage")
+	_pad(JOY_BUTTON_LEFT_STICK, false)
+	await _tick()
+	_teardown()
+
+
+func test_pad_chord_needs_the_second_click_within_the_window() -> void:
+	await _setup()
+	var tree := Engine.get_main_loop() as SceneTree
+	var rage: Node = _player.get_node(^"Rage")
+	rage.meter = Tune.data.rage_max
+	# R3 then L3 too late: nothing
+	_pad(JOY_BUTTON_RIGHT_STICK, true)
+	await tree.create_timer(0.3).timeout
+	_pad(JOY_BUTTON_LEFT_STICK, true)
+	await _tick()
+	await _tick()
+	_check(not rage.is_active, "R3 then L3 at 0.3 s started Rage")
+	_pad(JOY_BUTTON_LEFT_STICK, false)
+	_pad(JOY_BUTTON_RIGHT_STICK, false)
+	await _tick()
+	# L3 then R3 within 0.1 s: Rage starts
+	_pad(JOY_BUTTON_LEFT_STICK, true)
+	await tree.create_timer(0.1).timeout
+	_pad(JOY_BUTTON_RIGHT_STICK, true)
+	await _tick()
+	await _tick()
+	_check(rage.is_active, "L3 then R3 within 0.1 s did not start Rage")
+	_check(_bursts.is_empty(), "the activating chord also burst")
+	_pad(JOY_BUTTON_LEFT_STICK, false)
+	_pad(JOY_BUTTON_RIGHT_STICK, false)
+	await _tick()
+	# a later second chord bursts
+	_pad(JOY_BUTTON_LEFT_STICK, true)
 	await _tick()
 	_pad(JOY_BUTTON_RIGHT_STICK, true)
 	await _tick()
 	await _tick()
-	_check(rage.is_active, "L3 did not start Rage")
-	_check(_bursts.is_empty(), "L3 then R3 burst at once")
+	_check(_bursts.size() == 1, "a second chord while Rage was active did not burst")
 	_pad(JOY_BUTTON_LEFT_STICK, false)
 	_pad(JOY_BUTTON_RIGHT_STICK, false)
 	await _tick()
