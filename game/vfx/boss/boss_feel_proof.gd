@@ -12,6 +12,10 @@ var _shown: int = 1
 var _auto_fired: bool = false
 var autoplay: bool = true
 const AUTOPLAY_FRAME := 58
+## #1121: with autoplay the heart wakes at WAKE_FRAME (a shot can precede it); Phase 3 at LAMP_FRAME.
+const WAKE_FRAME := 70
+const LAMP_FRAME := 200
+var _woke: bool = false
 
 
 func _ready() -> void:
@@ -43,7 +47,8 @@ func _ready() -> void:
 	add_child(_boss)
 	var feel := FeelScript.new()
 	_boss.add_child(feel)
-	_boss.call_deferred(&"begin")
+	if not autoplay:
+		_boss.call_deferred(&"begin")
 
 
 func _process(_delta: float) -> void:
@@ -56,10 +61,13 @@ func _process(_delta: float) -> void:
 			Events.boss_phase_changed.emit(next) # visuals only: the stage does not drive the real phases
 	_prev_pressed = pressed
 	# the capture rig cannot press keys reliably: `--autoplay` fires Phase 2 on a fixed frame
-	if autoplay and not _auto_fired and Engine.get_process_frames() >= AUTOPLAY_FRAME:
+	if autoplay and not _woke and Engine.get_process_frames() >= WAKE_FRAME:
+		_woke = true
+		_boss.call(&"begin")
+	if autoplay and _woke and not _auto_fired and Engine.get_process_frames() >= LAMP_FRAME:
 		_auto_fired = true
-		_shown = 2
-		Events.boss_phase_changed.emit(2)
+		_shown = 3
+		Events.boss_phase_changed.emit(3)
 
 
 func _add_box(n: String, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:

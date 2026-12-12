@@ -64,12 +64,16 @@ var _applied_pos_offset: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group(&"camera_feel")
+	if not Events.player_died.is_connected(_on_player_died):
+		Events.player_died.connect(_on_player_died)
 	_last_ticks_usec = Time.get_ticks_usec()
 	_connect_events()
 	_sync_bound_camera()
 
 
 func _exit_tree() -> void:
+	if Events.player_died.is_connected(_on_player_died):
+		Events.player_died.disconnect(_on_player_died)
 	_disconnect_events()
 	_end_hitstop()
 	_restore_camera(_bound_camera)
@@ -354,6 +358,13 @@ func _request_hitstop(base_duration_s: float) -> void:
 	_hitstop_cooldown_remaining_s = tune.hitstop_cooldown_s
 	Hurtbox.begin_slow(clampf(tune.hitstop_time_scale, 0.01, 1.0))
 	hitstop_trigger_count += 1
+
+
+## Death: nothing may keep the game slow into the death screen or the restart.
+func _on_player_died() -> void:
+	is_hitstop_active = false
+	hitstop_remaining_s = 0.0
+	Hurtbox.reset_time_scale()
 
 
 func _end_hitstop() -> void:
