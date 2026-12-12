@@ -44,6 +44,7 @@ var _blade_tween: Tween
 
 
 func _ready() -> void:
+	add_to_group(&"parry_ability") # CombatAudio hears the swing and the melee smack through this
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
 	Events.player_died.connect(reset)

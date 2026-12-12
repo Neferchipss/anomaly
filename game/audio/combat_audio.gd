@@ -1,80 +1,112 @@
 class_name CombatAudio
 extends Node
-## Combat audio feedback controller (#229):
-## - Plays a resonant metallic clang on `Events.parry_succeeded`.
-## - Plays a crisp cyan-tell chime ONCE when any `ParryableAttack` is armed (contract `parryable`,
+## Combat audio feedback controller (#229, recorded takes since #844):
+## - Parry: clang on `Events.parry_succeeded`, swing whoosh on `Parry.swing_started`, melee smack on
+##   `Parry.melee_landed` (the Parry ability joins group `&"parry_ability"`).
+## - Plays the parryable cyan-tell chime ONCE when any `ParryableAttack` is armed (contract `parryable`,
 ##   observing group `&"parryable_attack"` without modifying other lanes' nodes).
-## - Plays a distinct weakpoint hit sound on `Events.hit_landed` with `is_weakpoint = true` and
-##   `damage > 0.0`, contrasted against a muted low-mid body hit when `is_weakpoint = false`,
-##   with real-time cooldown coalescing so rapid Volley pellets never stack into clipped noise.
+## - `Events.hit_landed` with damage: weakpoint (normal + Rage) vs a muted body hit, with real-time
+##   cooldown coalescing so rapid Volley pellets never stack. Damage 0 is a world hit: dirt, stone or
+##   metal impact picked from the surface (meta `surface`, group `surface_<kind>`, node names, or the normal).
+## - `Events.enemy_killed` by weakpoint: the kill ding-pop.
 ##
-## All sounds are baked WAVs (#786, from `CombatSfxSynth` via `res://audio/sfx/combat/bake.gd`) and routed through the named
-## `sfx` audio bus (`AudioBuses`). Zero per-event heap allocations.
+## Every sound is a recorded ElevenLabs take (`res://audio/sfx/combat/<id>_NN.ogg`); a random take that
+## is never the one played last, pitch within +-3%, on the named `sfx` bus. No synthesis at runtime.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
 
-## Baked cues: the one place that names the files, so the sound pass (#732) swaps them in one edit.
-const STREAM_PARRY_CLANG: AudioStreamWAV = preload("res://audio/sfx/combat/parry_clang.res")
-const STREAM_PARRY_CHIME: AudioStreamWAV = preload("res://audio/sfx/combat/parry_chime.res")
-const STREAM_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/weakpoint_hit.res")
-const STREAM_RAGE_WEAKPOINT_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/rage_weakpoint_hit.res")
-const STREAM_BODY_HIT: AudioStreamWAV = preload("res://audio/sfx/combat/body_hit.res")
-
 const CUE_PARRY_CLANG := &"parry_clang"
 const CUE_PARRY_CHIME := &"parry_chime"
+const CUE_PARRY_SWING := &"parry_swing"
+const CUE_MELEE_HIT := &"melee_hit"
 const CUE_WEAKPOINT_HIT := &"weakpoint_hit"
 const CUE_RAGE_WEAKPOINT_HIT := &"rage_weakpoint_hit"
 const CUE_BODY_HIT := &"body_hit"
+const CUE_KILL_WEAKPOINT := &"kill_weakpoint"
+const CUE_IMPACT_DIRT := &"impact_dirt"
+const CUE_IMPACT_STONE := &"impact_stone"
+const CUE_IMPACT_METAL := &"impact_metal"
+
+const TAKE_DIR := "res://audio/sfx/combat"
+## cue -> sound id (files `<id>_NN.ogg`).
+const TAKE_IDS: Dictionary = {
+	CUE_BODY_HIT: "sfx_combat_hit_body",
+	CUE_WEAKPOINT_HIT: "sfx_combat_hit_weakpoint",
+	CUE_RAGE_WEAKPOINT_HIT: "sfx_combat_hit_weakpoint_rage",
+	CUE_KILL_WEAKPOINT: "sfx_combat_kill_weakpoint",
+	CUE_IMPACT_DIRT: "sfx_combat_impact_dirt",
+	CUE_IMPACT_STONE: "sfx_combat_impact_stone",
+	CUE_IMPACT_METAL: "sfx_combat_impact_metal",
+	CUE_PARRY_CLANG: "sfx_combat_parry_clang",
+	CUE_PARRY_CHIME: "sfx_combat_parry_chime",
+	CUE_PARRY_SWING: "sfx_combat_parry_swing",
+	CUE_MELEE_HIT: "sfx_combat_melee_hit",
+}
+const MAX_TAKES := 8
+## Largest pitch swing the player may hear (task #844: +-3%).
+const MAX_PITCH_JITTER: float = 0.03
 
 const PARRYABLE_GROUP := &"parryable_attack"
+const PARRY_GROUP := &"parry_ability"
 const MAX_STEP_DT_S := 0.25
 const PROJECTILE_CHIME_PITCH_BOOST := 1.07
 
-## Emitted whenever a combat sound cue actually triggers on an `AudioStreamPlayer`.
-signal sound_played(cue: StringName, stream: AudioStreamWAV, player: AudioStreamPlayer)
+## Levels of the cues that have no `Tune` key (tuning.gd is a core file).
+const KILL_DB: float = -3.0
+const IMPACT_DB: float = -6.0
+const SWING_DB: float = -6.0
+const MELEE_HIT_DB: float = -3.0
+const IMPACT_COOLDOWN_S: float = 0.04
+const IMPACT_UNIT_SIZE: float = 8.0
+const IMPACT_MAX_DISTANCE: float = 70.0
+
+## Emitted whenever a combat sound cue actually triggers. `player` is an `AudioStreamPlayer`
+## (or an `AudioStreamPlayer3D` for world impacts).
+signal sound_played(cue: StringName, stream: AudioStream, player: Node)
 
 ## Pre-allocated voice counts per cue category (prevents runtime allocations and clipping).
 @export_range(1, 6, 1) var clang_pool_size: int = 2
 @export_range(1, 6, 1) var chime_pool_size: int = 3
 @export_range(1, 6, 1) var weakpoint_pool_size: int = 2
 @export_range(1, 6, 1) var body_hit_pool_size: int = 2
+@export_range(1, 8, 1) var impact_pool_size: int = 4
+@export_range(1, 6, 1) var misc_pool_size: int = 2
 
 ## Live telemetry counters (inspected by headless tests and the combat audio proof HUD).
 var parry_clang_count: int = 0
 var parry_chime_count: int = 0
+var parry_swing_count: int = 0
+var melee_hit_count: int = 0
 var weakpoint_hit_count: int = 0
 var rage_weakpoint_hit_count: int = 0
 var body_hit_count: int = 0
+var kill_count: int = 0
+var impact_count: int = 0
 var suppressed_weakpoint_count: int = 0
 var suppressed_body_count: int = 0
+var suppressed_impact_count: int = 0
 var last_cue: StringName = &""
 var last_event_label: String = "IDLE"
+var last_stream: AudioStream = null
+var last_pitch: float = 1.0
+var last_player: Node = null
 var resolved_bus: StringName = AudioBusesScript.BUS_SFX
 
-var _stream_parry_clang: AudioStreamWAV
-var _stream_parry_chime: AudioStreamWAV
-var _stream_weakpoint_hit: AudioStreamWAV
-var _stream_rage_weakpoint_hit: AudioStreamWAV
-var _stream_body_hit: AudioStreamWAV
-
-var _clang_players: Array[AudioStreamPlayer] = []
-var _chime_players: Array[AudioStreamPlayer] = []
-var _weakpoint_players: Array[AudioStreamPlayer] = []
-var _body_players: Array[AudioStreamPlayer] = []
-
-var _clang_cursor: int = 0
-var _chime_cursor: int = 0
-var _weakpoint_cursor: int = 0
-var _body_cursor: int = 0
+var _takes: Dictionary = {} # StringName cue -> Array[AudioStream]
+var _last_take: Dictionary = {} # StringName cue -> int index played last
+var _pools: Dictionary = {} # StringName pool -> Array[Node]
+var _cursors: Dictionary = {} # StringName pool -> int
 
 ## Instance IDs of currently-live `ParryableAttack` nodes that have already chimed this arm cycle.
 var _armed_attack_ids: Dictionary = {} # int -> bool
+var _hooked_parries: Dictionary = {} # int -> Node
 
 var _clock_s: float = 0.0
 var _last_ticks_usec: int = 0
 var _last_weakpoint_time_s: float = -100.0
 var _last_body_time_s: float = -100.0
+var _last_impact_time_s: float = -100.0
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -86,13 +118,15 @@ func _ready() -> void:
 	_rng.seed = 0x229C0BA7
 	_last_ticks_usec = Time.get_ticks_usec()
 	resolved_bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
-	_build_streams()
+	_load_all_takes()
 	_build_voice_pools()
 	_connect_events()
+	_hook_parries()
 
 
 func _exit_tree() -> void:
 	_disconnect_events()
+	_unhook_parries()
 	_armed_attack_ids.clear()
 
 
@@ -117,11 +151,12 @@ func step(dt: float) -> void:
 
 ## Scans group `&"parryable_attack"` (contract `parryable`) and plays the parryable chime ONCE
 ## for each newly armed `ParryableAttack`. When an attack disarms or frees, it is cleared so a
-## later `arm()` cycle chimes cleanly again.
+## later `arm()` cycle chimes cleanly again. Also hooks any Parry ability that joined the tree.
 func poll_armed_attacks() -> int:
 	var tree: SceneTree = get_tree()
 	if tree == null:
 		return 0
+	_hook_parries()
 
 	var current_ids: Dictionary = {}
 	var chimed_now: int = 0
@@ -144,69 +179,147 @@ func poll_armed_attacks() -> int:
 	return chimed_now
 
 
-## Returns the baked `AudioStreamWAV` for a given cue (`CUE_*`).
-func get_stream(cue: StringName) -> AudioStreamWAV:
-	match cue:
-		CUE_PARRY_CLANG:
-			return _stream_parry_clang
-		CUE_PARRY_CHIME:
-			return _stream_parry_chime
-		CUE_WEAKPOINT_HIT:
-			return _stream_weakpoint_hit
-		CUE_RAGE_WEAKPOINT_HIT:
-			return _stream_rage_weakpoint_hit
-		CUE_BODY_HIT:
-			return _stream_body_hit
-		_:
-			return null
+## Every loaded take for a cue (`CUE_*`), in file order.
+func get_takes(cue: StringName) -> Array:
+	return _takes.get(cue, [])
 
 
-## Returns all pre-allocated `AudioStreamPlayer` voices managed by this controller.
-func get_all_players() -> Array[AudioStreamPlayer]:
-	var all: Array[AudioStreamPlayer] = []
-	all.append_array(_clang_players)
-	all.append_array(_chime_players)
-	all.append_array(_weakpoint_players)
-	all.append_array(_body_players)
+## The take played last for a cue (take 1 before any play), or null.
+func get_stream(cue: StringName) -> AudioStream:
+	var takes: Array = _takes.get(cue, [])
+	if takes.is_empty():
+		return null
+	var idx: int = int(_last_take.get(cue, -1))
+	return takes[maxi(idx, 0)] as AudioStream
+
+
+## Returns all pre-allocated voices managed by this controller.
+func get_all_players() -> Array[Node]:
+	var all: Array[Node] = []
+	for pool: Array in _pools.values():
+		all.append_array(pool)
 	return all
+
+
+## The surface cue a zero-damage hit on `target` with `normal` would play (`CUE_IMPACT_*`).
+func surface_cue_for(target: Node, normal: Vector3) -> StringName:
+	var node: Node = target
+	var depth: int = 0
+	while node != null and depth < 5:
+		var meta: Variant = node.get_meta(&"surface", null) if node.has_meta(&"surface") else null
+		if meta != null:
+			var cue: StringName = _cue_for_kind(StringName(str(meta)))
+			if cue != &"":
+				return cue
+		for kind: StringName in [&"metal", &"stone", &"dirt"]:
+			if node.is_in_group(StringName("surface_%s" % kind)):
+				return _cue_for_kind(kind)
+		var lower: String = String(node.name).to_lower()
+		for word: String in ["metal", "steel", "scrap", "wreck", "pipe", "plate", "hull", "rust", "girder", "barrel", "container"]:
+			if lower.contains(word):
+				return CUE_IMPACT_METAL
+		for word: String in ["sand", "dirt", "ground", "terrain", "dune", "soil", "gravel"]:
+			if lower.contains(word):
+				return CUE_IMPACT_DIRT
+		for word: String in ["stone", "rock", "concrete", "wall", "brick", "pillar", "cliff", "boulder"]:
+			if lower.contains(word):
+				return CUE_IMPACT_STONE
+		node = node.get_parent()
+		depth += 1
+	# Unlabelled geometry: up-facing surfaces read as ground, the rest as masonry.
+	return CUE_IMPACT_DIRT if normal.y > 0.6 else CUE_IMPACT_STONE
 
 
 ## Resets telemetry counters and cooldown windows (does not drop signal connections).
 func reset_telemetry() -> void:
 	parry_clang_count = 0
 	parry_chime_count = 0
+	parry_swing_count = 0
+	melee_hit_count = 0
 	weakpoint_hit_count = 0
 	rage_weakpoint_hit_count = 0
 	body_hit_count = 0
+	kill_count = 0
+	impact_count = 0
 	suppressed_weakpoint_count = 0
 	suppressed_body_count = 0
+	suppressed_impact_count = 0
 	last_cue = &""
 	last_event_label = "IDLE"
 	_last_weakpoint_time_s = -100.0
 	_last_body_time_s = -100.0
+	_last_impact_time_s = -100.0
 
 
-func _build_streams() -> void:
-	_stream_parry_clang = STREAM_PARRY_CLANG
-	_stream_parry_chime = STREAM_PARRY_CHIME
-	_stream_weakpoint_hit = STREAM_WEAKPOINT_HIT
-	_stream_rage_weakpoint_hit = STREAM_RAGE_WEAKPOINT_HIT
-	_stream_body_hit = STREAM_BODY_HIT
+# ---------------------------------------------------------------------------
+# Setup
+# ---------------------------------------------------------------------------
+
+func _load_all_takes() -> void:
+	for cue: StringName in TAKE_IDS:
+		_takes[cue] = _load_takes(str(TAKE_IDS[cue]))
+		_last_take[cue] = -1
+
+
+## Loads `<id>_01.ogg`, `<id>_02.ogg`... Prefers the imported resource; reads the file directly
+## on a fresh checkout before `--import` has run.
+func _load_takes(sound_id: String) -> Array:
+	var takes: Array = []
+	for n: int in range(1, MAX_TAKES + 1):
+		var path: String = "%s/%s_%02d.ogg" % [TAKE_DIR, sound_id, n]
+		var stream: AudioStream = null
+		if ResourceLoader.exists(path):
+			stream = ResourceLoader.load(path) as AudioStream
+		if stream == null and FileAccess.file_exists(ProjectSettings.globalize_path(path)):
+			stream = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path(path))
+		if stream == null:
+			break
+		takes.append(stream)
+	return takes
+
+
+## A random take that is never the one played last (when there are two or more).
+func _pick_take(cue: StringName) -> AudioStream:
+	var takes: Array = _takes.get(cue, [])
+	if takes.is_empty():
+		return null
+	var idx: int = 0
+	if takes.size() > 1:
+		var last: int = int(_last_take.get(cue, -1))
+		if last < 0:
+			idx = _rng.randi_range(0, takes.size() - 1)
+		else:
+			idx = _rng.randi_range(0, takes.size() - 2)
+			if idx >= last:
+				idx += 1
+	_last_take[cue] = idx
+	return takes[idx] as AudioStream
 
 
 func _build_voice_pools() -> void:
-	_clang_players = _create_pool("ParryClangVoice", clang_pool_size)
-	_chime_players = _create_pool("ParryChimeVoice", chime_pool_size)
-	_weakpoint_players = _create_pool("WeakpointHitVoice", weakpoint_pool_size)
-	_body_players = _create_pool("BodyHitVoice", body_hit_pool_size)
+	_pools[&"clang"] = _create_pool("ParryClangVoice", clang_pool_size, false)
+	_pools[&"chime"] = _create_pool("ParryChimeVoice", chime_pool_size, false)
+	_pools[&"weakpoint"] = _create_pool("WeakpointHitVoice", weakpoint_pool_size, false)
+	_pools[&"body"] = _create_pool("BodyHitVoice", body_hit_pool_size, false)
+	_pools[&"misc"] = _create_pool("MiscVoice", misc_pool_size, false)
+	_pools[&"impact"] = _create_pool("ImpactVoice", impact_pool_size, true)
 
 
-func _create_pool(prefix: String, count: int) -> Array[AudioStreamPlayer]:
-	var pool: Array[AudioStreamPlayer] = []
+func _create_pool(prefix: String, count: int, positional: bool) -> Array:
+	var pool: Array = []
 	for i: int in maxi(count, 1):
-		var player := AudioStreamPlayer.new()
+		var player: Node
+		if positional:
+			var p3 := AudioStreamPlayer3D.new()
+			p3.bus = resolved_bus
+			p3.unit_size = IMPACT_UNIT_SIZE
+			p3.max_distance = IMPACT_MAX_DISTANCE
+			player = p3
+		else:
+			var p := AudioStreamPlayer.new()
+			p.bus = resolved_bus
+			player = p
 		player.name = "%s%d" % [prefix, i]
-		player.bus = resolved_bus
 		add_child(player)
 		pool.append(player)
 	return pool
@@ -217,6 +330,8 @@ func _connect_events() -> void:
 		Events.parry_succeeded.connect(_on_parry_succeeded)
 	if not Events.hit_landed.is_connected(_on_hit_landed):
 		Events.hit_landed.connect(_on_hit_landed)
+	if not Events.enemy_killed.is_connected(_on_enemy_killed):
+		Events.enemy_killed.connect(_on_enemy_killed)
 
 
 func _disconnect_events() -> void:
@@ -224,35 +339,59 @@ func _disconnect_events() -> void:
 		Events.parry_succeeded.disconnect(_on_parry_succeeded)
 	if Events.hit_landed.is_connected(_on_hit_landed):
 		Events.hit_landed.disconnect(_on_hit_landed)
+	if Events.enemy_killed.is_connected(_on_enemy_killed):
+		Events.enemy_killed.disconnect(_on_enemy_killed)
 
+
+## The Parry ability (`player/abilities/parry.gd`) has no `Events` signals for the swing and the
+## melee smack, so it joins group `parry_ability` and its own signals are connected here.
+func _hook_parries() -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	for node: Node in tree.get_nodes_in_group(PARRY_GROUP):
+		var id: int = node.get_instance_id()
+		if _hooked_parries.has(id) or not node.has_signal(&"swing_started") or not node.has_signal(&"melee_landed"):
+			continue
+		node.connect(&"swing_started", _on_parry_swing_started)
+		node.connect(&"melee_landed", _on_melee_landed)
+		_hooked_parries[id] = node
+
+
+func _unhook_parries() -> void:
+	for node: Variant in _hooked_parries.values():
+		if is_instance_valid(node):
+			if (node as Node).is_connected(&"swing_started", _on_parry_swing_started):
+				(node as Node).disconnect(&"swing_started", _on_parry_swing_started)
+			if (node as Node).is_connected(&"melee_landed", _on_melee_landed):
+				(node as Node).disconnect(&"melee_landed", _on_melee_landed)
+	_hooked_parries.clear()
+
+
+# ---------------------------------------------------------------------------
+# Cues
+# ---------------------------------------------------------------------------
 
 func _play_parry_clang() -> void:
-	var player: AudioStreamPlayer = _clang_players[_clang_cursor]
-	_clang_cursor = (_clang_cursor + 1) % _clang_players.size()
 	var db: float = _tune_float(&"combat_audio_parry_clang_db", -1.5)
-	_fire_voice(player, CUE_PARRY_CLANG, _stream_parry_clang, db, _jittered_pitch(1.0))
+	_fire(&"clang", CUE_PARRY_CLANG, db, 1.0)
 	parry_clang_count += 1
 	last_event_label = "PARRY CLANG"
 
 
 func _play_parry_chime(is_projectile: bool) -> void:
-	var player: AudioStreamPlayer = _chime_players[_chime_cursor]
-	_chime_cursor = (_chime_cursor + 1) % _chime_players.size()
 	var db: float = _tune_float(&"combat_audio_parry_chime_db", -3.0)
 	var base_pitch: float = PROJECTILE_CHIME_PITCH_BOOST if is_projectile else 1.0
-	_fire_voice(player, CUE_PARRY_CHIME, _stream_parry_chime, db, _jittered_pitch(base_pitch))
+	_fire(&"chime", CUE_PARRY_CHIME, db, base_pitch)
 	parry_chime_count += 1
 	last_event_label = "PARRYABLE CHIME (BOLT)" if is_projectile else "PARRYABLE CHIME (MELEE)"
 
 
 func _play_weakpoint_hit(is_rage_shot: bool) -> void:
-	var player: AudioStreamPlayer = _weakpoint_players[_weakpoint_cursor]
-	_weakpoint_cursor = (_weakpoint_cursor + 1) % _weakpoint_players.size()
 	var base_db: float = _tune_float(&"combat_audio_weakpoint_hit_db", -2.0)
 	var boost_db: float = _tune_float(&"combat_audio_rage_weakpoint_boost_db", 1.5) if is_rage_shot else 0.0
 	var cue: StringName = CUE_RAGE_WEAKPOINT_HIT if is_rage_shot else CUE_WEAKPOINT_HIT
-	var stream: AudioStreamWAV = _stream_rage_weakpoint_hit if is_rage_shot else _stream_weakpoint_hit
-	_fire_voice(player, cue, stream, base_db + boost_db, _jittered_pitch(1.0))
+	_fire(&"weakpoint", cue, base_db + boost_db, 1.0)
 	weakpoint_hit_count += 1
 	if is_rage_shot:
 		rage_weakpoint_hit_count += 1
@@ -260,41 +399,64 @@ func _play_weakpoint_hit(is_rage_shot: bool) -> void:
 
 
 func _play_body_hit() -> void:
-	var player: AudioStreamPlayer = _body_players[_body_cursor]
-	_body_cursor = (_body_cursor + 1) % _body_players.size()
-	var db: float = _tune_float(&"combat_audio_body_hit_db", -7.0)
-	_fire_voice(player, CUE_BODY_HIT, _stream_body_hit, db, _jittered_pitch(1.0))
+	_fire(&"body", CUE_BODY_HIT, _tune_float(&"combat_audio_body_hit_db", -7.0), 1.0)
 	body_hit_count += 1
 	last_event_label = "BODY HIT"
 
 
-func _fire_voice(
-	player: AudioStreamPlayer,
-	cue: StringName,
-	stream: AudioStreamWAV,
-	volume_db: float,
-	pitch: float,
-) -> void:
-	player.bus = resolved_bus
-	player.stream = stream
-	player.volume_db = volume_db
-	player.pitch_scale = pitch
-	player.play()
+func _play_impact(cue: StringName, point: Vector3) -> void:
+	_fire(&"impact", cue, IMPACT_DB, 1.0, point)
+	impact_count += 1
+	last_event_label = "IMPACT (%s)" % String(cue).trim_prefix("impact_").to_upper()
+
+
+## Plays one random take of `cue` on the next voice of `pool`. Positional voices sit at `point`.
+func _fire(pool: StringName, cue: StringName, volume_db: float, base_pitch: float, point: Vector3 = Vector3.ZERO) -> void:
+	var stream: AudioStream = _pick_take(cue)
+	if stream == null:
+		return
+	var voices: Array = _pools[pool]
+	var cursor: int = int(_cursors.get(pool, 0))
+	var player: Node = voices[cursor]
+	_cursors[pool] = (cursor + 1) % voices.size()
+	var pitch: float = _jittered_pitch(base_pitch)
+	player.set(&"bus", resolved_bus)
+	player.set(&"stream", stream)
+	player.set(&"volume_db", volume_db)
+	player.set(&"pitch_scale", pitch)
+	if player is Node3D:
+		(player as Node3D).global_position = point
+	player.call(&"play")
 	last_cue = cue
+	last_stream = stream
+	last_pitch = pitch
+	last_player = player
 	sound_played.emit(cue, stream, player)
 
 
 func _stop_body_voices() -> void:
-	for player: AudioStreamPlayer in _body_players:
-		if player.playing:
-			player.stop()
+	for player: Node in _pools.get(&"body", []):
+		if player.get(&"playing"):
+			player.call(&"stop")
 
 
+## Pitch within +-3% around `base_pitch` (the Bolt chime is the same file pitched up).
 func _jittered_pitch(base_pitch: float) -> float:
-	var jitter: float = clampf(_tune_float(&"combat_audio_pitch_jitter", 0.045), 0.0, 0.25)
+	var jitter: float = minf(clampf(_tune_float(&"combat_audio_pitch_jitter", MAX_PITCH_JITTER), 0.0, 0.25), MAX_PITCH_JITTER)
 	if jitter <= 0.0:
 		return base_pitch
 	return maxf(0.25, base_pitch * (1.0 + _rng.randf_range(-jitter, jitter)))
+
+
+func _cue_for_kind(kind: StringName) -> StringName:
+	match kind:
+		&"metal":
+			return CUE_IMPACT_METAL
+		&"stone":
+			return CUE_IMPACT_STONE
+		&"dirt":
+			return CUE_IMPACT_DIRT
+	return &""
 
 
 func _tune_float(field: StringName, fallback: float) -> float:
@@ -305,20 +467,51 @@ func _tune_float(field: StringName, fallback: float) -> float:
 	return fallback
 
 
+# ---------------------------------------------------------------------------
+# Event handlers
+# ---------------------------------------------------------------------------
+
 func _on_parry_succeeded(_attacker: Node) -> void:
 	_play_parry_clang()
 
 
+func _on_parry_swing_started() -> void:
+	_fire(&"misc", CUE_PARRY_SWING, SWING_DB, 1.0)
+	parry_swing_count += 1
+	last_event_label = "PARRY SWING"
+
+
+func _on_melee_landed(_target: Node) -> void:
+	# The melee hit also emits `hit_landed` (a body hit): the smack replaces it.
+	_stop_body_voices()
+	_fire(&"misc", CUE_MELEE_HIT, MELEE_HIT_DB, 1.0)
+	melee_hit_count += 1
+	last_event_label = "MELEE HIT"
+
+
+func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
+	if not by_weakpoint:
+		return
+	_fire(&"misc", CUE_KILL_WEAKPOINT, KILL_DB, 1.0)
+	kill_count += 1
+	last_event_label = "WEAKPOINT KILL"
+
+
 func _on_hit_landed(
-	_target: Node,
-	_point: Vector3,
-	_normal: Vector3,
+	target: Node,
+	point: Vector3,
+	normal: Vector3,
 	damage: float,
 	is_weakpoint: bool,
 	is_rage_shot: bool,
 ) -> void:
-	# Zero-damage world hits (walls, floor) never trigger enemy/weakpoint hit audio.
+	# Zero-damage hits are the world (walls, floor): a surface impact, never an enemy hit sound.
 	if damage <= 0.0:
+		if (_clock_s - _last_impact_time_s) < IMPACT_COOLDOWN_S:
+			suppressed_impact_count += 1
+			return
+		_last_impact_time_s = _clock_s
+		_play_impact(surface_cue_for(target, normal), point)
 		return
 
 	var wp_cooldown_s: float = maxf(_tune_float(&"combat_audio_weakpoint_cooldown_s", 0.055), 0.0)

@@ -3,7 +3,6 @@ extends RefCounted
 ## distinct weakpoint hit sound with rapid-pellet coalescing, named bus routing, and test scene).
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/combat_sfx_synth.gd")
 const CombatAudioScene := preload("res://audio/combat_audio.tscn")
 const CombatAudioScript := preload("res://audio/combat_audio.gd")
 const CombatAudioTestScene := preload("res://audio/dev/combat_audio_test.tscn")
@@ -32,58 +31,15 @@ func test_named_buses_exist_and_players_route_to_sfx() -> void:
 		var resolved: StringName = AudioBusesScript.resolve_bus_name(bus_name)
 		_check(AudioServer.get_bus_index(resolved) != -1, "Missing audio bus %s" % String(bus_name))
 
-	var players: Array[AudioStreamPlayer] = audio.get_all_players()
+	var players: Array[Node] = audio.get_all_players()
 	_check(players.size() >= 6, "Expected pre-allocated voice pool, got %d" % players.size())
-	for player: AudioStreamPlayer in players:
+	for player: Node in players:
 		_check(
-			String(player.bus).to_lower() == "sfx",
-			"Expected voice %s on sfx bus, got %s" % [player.name, String(player.bus)],
+			String(player.get(&"bus")).to_lower() == "sfx",
+			"Expected voice %s on sfx bus, got %s" % [player.name, String(player.get(&"bus"))],
 		)
 
 	_cleanup_node(audio)
-
-
-func test_synthesised_streams_are_valid_unclipped_and_distinct() -> void:
-	var clang: AudioStreamWAV = SynthScript.build_parry_clang()
-	var chime: AudioStreamWAV = SynthScript.build_parry_chime()
-	var weakpoint: AudioStreamWAV = SynthScript.build_weakpoint_hit(false)
-	var rage_wp: AudioStreamWAV = SynthScript.build_weakpoint_hit(true)
-	var body: AudioStreamWAV = SynthScript.build_body_hit()
-
-	var clang_info: Dictionary = SynthScript.analyze_stream(clang)
-	var chime_info: Dictionary = SynthScript.analyze_stream(chime)
-	var wp_info: Dictionary = SynthScript.analyze_stream(weakpoint)
-	var rage_info: Dictionary = SynthScript.analyze_stream(rage_wp)
-	var body_info: Dictionary = SynthScript.analyze_stream(body)
-
-	for pair: Array in [
-		["clang", clang_info],
-		["chime", chime_info],
-		["weakpoint", wp_info],
-		["rage_weakpoint", rage_info],
-		["body", body_info],
-	]:
-		var label: String = pair[0]
-		var info: Dictionary = pair[1]
-		_check(int(info["sample_count"]) > 1000, "%s PCM buffer unexpectedly short" % label)
-		_check(float(info["peak"]) >= 0.45 and float(info["peak"]) <= 0.96, "%s peak out of safe range: %.3f" % [label, float(info["peak"])])
-		_check(float(info["rms"]) > 0.04, "%s RMS energy too quiet: %.4f" % [label, float(info["rms"])])
-
-	# Weakpoint hit must be unmistakably brighter and longer than a dull body hit.
-	var wp_zcr: float = float(wp_info["zero_crossing_hz"])
-	var body_zcr: float = float(body_info["zero_crossing_hz"])
-	_check(
-		wp_zcr > body_zcr * 2.5,
-		"Expected weakpoint ZCR (%.0f Hz) >> body ZCR (%.0f Hz)" % [wp_zcr, body_zcr],
-	)
-	_check(
-		float(wp_info["duration_s"]) > float(body_info["duration_s"]) * 1.5,
-		"Expected weakpoint ring longer than dry body thud",
-	)
-	# Chime must be bright/high-frequency and clang must sustain longer than weakpoint hit.
-	_check(float(chime_info["zero_crossing_hz"]) > 1400.0, "Chime ZCR too low: %.0f Hz" % float(chime_info["zero_crossing_hz"]))
-	_check(float(clang_info["duration_s"]) > float(wp_info["duration_s"]) * 2.0, "Parry clang should sustain longer than weakpoint hit")
-	_check(clang.data != chime.data and weakpoint.data != body.data and weakpoint.data != clang.data, "Streams must be distinct PCM buffers")
 
 
 func test_parry_succeeded_triggers_clang() -> void:
@@ -92,8 +48,8 @@ func test_parry_succeeded_triggers_clang() -> void:
 	tree.root.add_child(audio)
 
 	var played_cues: Array[StringName] = []
-	var played_streams: Array[AudioStreamWAV] = []
-	audio.sound_played.connect(func(cue: StringName, stream: AudioStreamWAV, _p: AudioStreamPlayer) -> void:
+	var played_streams: Array[AudioStream] = []
+	audio.sound_played.connect(func(cue: StringName, stream: AudioStream, _p: Node) -> void:
 		played_cues.append(cue)
 		played_streams.append(stream)
 	)
@@ -123,7 +79,7 @@ func test_parryable_attack_chimes_once_per_arm_cycle_melee_and_projectile() -> v
 	world.add_child(audio)
 
 	var played_cues: Array[StringName] = []
-	audio.sound_played.connect(func(cue: StringName, _s: AudioStreamWAV, _p: AudioStreamPlayer) -> void:
+	audio.sound_played.connect(func(cue: StringName, _s: AudioStream, _p: Node) -> void:
 		played_cues.append(cue)
 	)
 
@@ -188,8 +144,8 @@ func test_weakpoint_hit_sound_distinct_from_body_and_ignores_zero_damage() -> vo
 	tree.root.add_child(audio)
 
 	var cues: Array[StringName] = []
-	var streams: Array[AudioStreamWAV] = []
-	audio.sound_played.connect(func(cue: StringName, stream: AudioStreamWAV, _p: AudioStreamPlayer) -> void:
+	var streams: Array[AudioStream] = []
+	audio.sound_played.connect(func(cue: StringName, stream: AudioStream, _p: Node) -> void:
 		cues.append(cue)
 		streams.append(stream)
 	)
@@ -197,10 +153,17 @@ func test_weakpoint_hit_sound_distinct_from_body_and_ignores_zero_damage() -> vo
 	var target := Node3D.new()
 	tree.root.add_child(target)
 
-	# Wall/floor zero-damage hits (even with is_weakpoint=true) must play nothing.
+	# Wall/floor zero-damage hits (even with is_weakpoint=true) play a surface impact, never a hit sound (#844).
 	Events.hit_landed.emit(target, Vector3.ZERO, Vector3.UP, 0.0, true, false)
+	audio.step(0.1)
 	Events.hit_landed.emit(target, Vector3.ZERO, Vector3.UP, 0.0, false, false)
-	_check(cues.is_empty(), "Zero-damage hits must not trigger hit audio, got %d" % cues.size())
+	_check(cues.size() == 2, "Zero-damage hits play one impact each, got %d" % cues.size())
+	for c: StringName in cues:
+		_check(String(c).begins_with("impact_"), "Zero-damage hit played %s, expected an impact" % c)
+	_check(audio.weakpoint_hit_count == 0 and audio.body_hit_count == 0, "Zero-damage hits must not count as enemy hits")
+	cues.clear()
+	streams.clear()
+	audio.step(0.1)
 
 	# Weakpoint hit with damage > 0 plays distinct weakpoint stream.
 	Events.hit_landed.emit(target, Vector3.ZERO, Vector3.UP, 75.0, true, false)
