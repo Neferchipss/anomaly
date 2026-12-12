@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level4/level_4_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-451-after-trench", "position": [0.0, 5.6, -112.0], "look_at": [2.0, 2.6, -150.0], "fov": 80},
+    {"name": "task-451-after-rampart", "position": [0.0, 6.84, -241.0], "look_at": [0.0, 8.5, -262.0], "fov": 85},
+    {"name": "task-451-after-gallery", "position": [9.0, 13.2, -405.0], "look_at": [-9.0, 11.0, -440.0], "fov": 80}
+  ]
+}

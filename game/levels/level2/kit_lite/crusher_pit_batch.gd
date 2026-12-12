@@ -102,6 +102,17 @@ func _local_to_self(node: Node3D) -> Transform3D:
 	return t
 
 
+## The ink hull is one flat colour whatever the surface, so all its surfaces go into one: one outline draw
+## per mesh instead of one per material (#1239). A single-surface mesh is returned as it is.
+static func _one_surface(hull: Mesh) -> Mesh:
+	if hull == null or hull.get_surface_count() <= 1:
+		return hull
+	var st := SurfaceTool.new()
+	for s: int in hull.get_surface_count():
+		st.append_from(hull, s, Transform3D.IDENTITY)
+	return st.commit()
+
+
 ## The restyled mesh for a glb (one MeshInstance3D at the root, no transform), or null when it is not that.
 static func _mesh_for(glb: String, proto: Node) -> Mesh:
 	if _meshes.has(glb):
@@ -130,7 +141,7 @@ static func _mesh_for(glb: String, proto: Node) -> Mesh:
 		for s: int in mesh.get_surface_count():
 			var m: Material = src.surface_get_material(s)
 			mesh.surface_set_material(s, proto._material_for(m.resource_name if m != null else ""))
-		var hull: Mesh = InkHull._hull_mesh(src, func(_s: int, key: String) -> bool: return not PROP.NO_INK.has(key))
+		var hull: Mesh = _one_surface(InkHull._hull_mesh(src, func(_s: int, key: String) -> bool: return not PROP.NO_INK.has(key)))
 		_meshes[glb] = {"mesh": mesh, "hull": hull, "rel": rel}
 		inst.free()
 		return mesh

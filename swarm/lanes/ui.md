@@ -42,12 +42,12 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Speedrun timer | `game/ui/hud/speedrun_timer.tscn` | Child of `hud.tscn` (`%SpeedrunTimer`, group `speedrun_timer`). Off by default (`Settings` key `speedrun_timer_enabled`, Options > Gameplay). Counts from HUD ready, stops on `level_completed` and adopts its `time_sec` (same value as the card). `arena_cleared` records splits `A1`, `A2`... and shows one for 2 s. Proof: `hud/proof/speedrun_proof.tscn`. In a proof driver, swap `Settings._shared` in `_init`, not `_ready` (children are ready first) |
 | Reduce flashing accessibility option | `game/ui/options/settings.gd`, `options_menu.gd`, `hud/screen_edge_fx.gd`, `health_panel.gd`, `rage_bar.gd` | `Settings` key `reduce_flashing` (default `false`, Options > GAMEPLAY `REDUCE FLASHING`). When on, HUD damage and Rage-ready flashes fade in/out over >= 0.35 s, peak at <= 50% opacity, and screen-edge FX pulses at <= 1 Hz (capped <= 2 Hz); updates live via `settings_changed` |
 
-## Planned structure
+## Structure
 | Thing | Where |
 |---|---|
 | HUD scene and one scene per HUD element | `game/ui/hud/` |
-| Menus (main menu, pause, death/restart) | `game/ui/menu/` |
-| Theme, fonts, icons | `game/ui/theme/` |
+| Main menu, comic buttons and page overlay | `game/ui/menu/` |
+| Pause menu, death/restart screen | `game/ui/pause/`, `game/ui/death/` |
 
 ## Rules
 - **References first** (NEFER's quality standard): before building, check `kb/references/` or research games that do this really well, write the breakdown, match its quality in our style, compare side by side (`kb/guides/references.md`). The PR's References section is checked.
@@ -84,3 +84,4 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `Settings.TUNE_FIELDS` values are in Tune units; a menu value in other units needs a `TUNE_SCALES` entry (`impact_feel` 100 = 1.0).
 - The "Camera shake and hit-stop" slider only reaches code that reads `Tune.data.impact_feel_intensity`. As of #612, `Hurtbox.hit_stop` (weakpoint, parry) does not, and no level instances `vfx/impact_feel/camera_feel.tscn`.
 - A GDScript runtime error inside a `test_*` method aborts it with `_failed` still empty, so `run_all.gd` prints PASS: when watching a new test fail, check the output for `SCRIPT ERROR` too.
+- Pad A and B are on no `ui_*` action here (`ui_accept` / `ui_cancel` are keyboard only): every screen handles them itself, or the button is dead on a controller. A screen that steps focus from `_input` must also require `Input.is_action_just_pressed` for stick motion, or one push moves several steps. `test_gamepad_level_menus.gd` walks the in-level screens with pad events only.
