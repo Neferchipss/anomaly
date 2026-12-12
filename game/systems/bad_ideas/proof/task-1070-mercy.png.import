@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cad2vlrpjhon6"
-path="res://.godot/imported/brute_brute_orm.png-ff51379eaedbc1c656bbdae8b6639db3.ctex"
+uid="uid://cpd4b067y82c5"
+path="res://.godot/imported/task-1070-mercy.png-c81aa4c1c88e94ebb780ac5d87641426.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/enemies/brute/brute_brute_orm.png"
-dest_files=["res://.godot/imported/brute_brute_orm.png-ff51379eaedbc1c656bbdae8b6639db3.ctex"]
+source_file="res://systems/bad_ideas/proof/task-1070-mercy.png"
+dest_files=["res://.godot/imported/task-1070-mercy.png-c81aa4c1c88e94ebb780ac5d87641426.ctex"]
 
 [params]
 

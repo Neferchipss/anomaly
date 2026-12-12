@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b855o6l5idoam"
-path="res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.ctex"
+uid="uid://7p2wccy161gw"
+path="res://.godot/imported/task-1014-grapple-10m-strip.png-315cfba5499baf72a5fe29dd00ee62a6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/enemies/brute/brute_brute_normal.png"
-dest_files=["res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.ctex"]
+source_file="res://enemies/boss/proof/task-1014-grapple-10m-strip.png"
+dest_files=["res://.godot/imported/task-1014-grapple-10m-strip.png-315cfba5499baf72a5fe29dd00ee62a6.ctex"]
 
 [params]
 
