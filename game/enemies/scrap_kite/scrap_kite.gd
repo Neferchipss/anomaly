@@ -27,6 +27,8 @@ const RETRY_S := 0.25
 const CEILING_CHECK_S := 0.3
 const CEILING_RAY_M := 40.0
 const FALL_TIMEOUT_S := 6.0
+## A falling Kite lands only on contact whose normal points at least this far up (#1582).
+const FLOOR_CONTACT_MIN_NORMAL_Y := 0.5
 ## How far outside the orbit band a throw may still start.
 const THROW_RANGE_SLACK_M := 1.0
 const KNOCKBACK_DECAY_MPS2 := 14.0
@@ -187,6 +189,11 @@ func start_harpoon() -> bool:
 func _override_damage_for(_amount: float, _is_weakpoint: bool) -> float:
 	# Once the fall has started the Kite is already as good as dead; nothing more to take.
 	return 0.0 if _state == State.CRASH else -1.0
+
+
+## True while the fall from a lethal hit is under way: the death lands with the Kite.
+func is_death_pending() -> bool:
+	return not is_dead and _state == State.CRASH
 
 
 ## A lethal hit starts the fall instead of killing outright; death completes on landing.
@@ -482,10 +489,19 @@ func _tick_crash(delta: float) -> void:
 	_fall_velocity.y -= Tune.data.kite_fall_gravity_mps2 * delta
 	velocity = _fall_velocity
 	move_and_slide()
-	if is_on_floor() or get_slide_collision_count() > 0 or _fall_time >= FALL_TIMEOUT_S:
+	if is_on_floor() or _hit_floor_like() or _fall_time >= FALL_TIMEOUT_S:
 		_land()
 		return
 	_update_shadow()
+
+
+## True when this frame's slide touched something floor-like (normal pointing up); a wall or a
+## ledge side does not count, so a falling Kite slides down it to the floor (#1582).
+func _hit_floor_like() -> bool:
+	for i: int in get_slide_collision_count():
+		if get_slide_collision(i).get_normal().y > FLOOR_CONTACT_MIN_NORMAL_Y:
+			return true
+	return false
 
 
 func _land() -> void:

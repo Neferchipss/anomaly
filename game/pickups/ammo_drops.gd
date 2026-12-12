@@ -6,14 +6,51 @@ extends "res://pickups/health_drops.gd"
 
 const RIFLE_PICKUP := preload("res://pickups/ammo_rifle_pickup.tscn")
 const VOLLEY_PICKUP := preload("res://pickups/ammo_volley_pickup.tscn")
+## Past this many remembered hits, entries for freed enemies are dropped.
+const HIT_MODE_PRUNE_AT := 64
+
+## Gun mode of each enemy's latest damaging weakpoint hit, by instance id. A death that completes
+## later (a Kite's fall, a Pouncer's corkscrew) pays for the gun that made the kill, not the one
+## held when the death lands (#1582).
+var _weakpoint_hit_mode: Dictionary = {}
+
+
+func _ready() -> void:
+	super._ready()
+	Events.hit_landed.connect(_on_hit_landed)
+
+
+func _on_hit_landed(target: Node, _point: Vector3, _normal: Vector3, damage: float,
+		is_weakpoint: bool, _is_rage_shot: bool) -> void:
+	if not is_weakpoint or damage <= 0.0 or target == null or not is_instance_valid(target):
+		return
+	var gun: Node = get_parent().get_node_or_null(^"Camera/MultiF")
+	if gun == null:
+		return
+	if _weakpoint_hit_mode.size() >= HIT_MODE_PRUNE_AT:
+		_prune_hit_modes()
+	_weakpoint_hit_mode[target.get_instance_id()] = gun.call(&"current_mode")
+
+
+func _prune_hit_modes() -> void:
+	for id: int in _weakpoint_hit_mode.keys():
+		if not is_instance_id_valid(id):
+			_weakpoint_hit_mode.erase(id)
 
 
 func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
+	var hit_mode: Variant = null
+	if enemy != null:
+		hit_mode = _weakpoint_hit_mode.get(enemy.get_instance_id())
+		_weakpoint_hit_mode.erase(enemy.get_instance_id())
 	var body := enemy as Node3D
 	if not by_weakpoint or body == null:
 		return
 	var gun: Node = get_parent().get_node_or_null(^"Camera/MultiF")
-	if gun == null or gun.call(&"current_mode") != &"pistol":
+	if gun == null:
+		return
+	var mode_at_kill: StringName = hit_mode if hit_mode != null else gun.call(&"current_mode")
+	if mode_at_kill != &"pistol":
 		return
 	var mode: StringName = _emptier_mode(gun)
 	if mode == &"":
