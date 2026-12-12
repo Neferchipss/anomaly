@@ -31,23 +31,23 @@ script = ExtResource("1_level")
 [node name="Ridge" parent="." instance=ExtResource("3_ridge")]
 
 [node name="A1DryCistern" parent="." instance=ExtResource("4_a1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -171.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -246.5)
 
 [node name="Culvert" parent="." instance=ExtResource("5_culvert")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -197)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -272)
 
 [node name="A2WindmillBasin" parent="." instance=ExtResource("6_a2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -414.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -522.6)
 
 [node name="ExitConnector" parent="." instance=ExtResource("7_exit")]
-transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 18.935, -10, -431.535)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 18.935, -10, -539.535)
 
 [node name="Ledger" parent="." instance=ExtResource("17_ledger")]
 
 [node name="CampDressing" parent="." instance=ExtResource("18_camp")]
 
 [node name="LevelExit" type="Area3D" parent="."]
-transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 31.38, -8, -443.98)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 184.83, -8, -705.43)
 script = ExtResource("2_exit")
 required_arena_ids = Array[StringName]([&"l1_a1_dry_cistern", &"l1_a2_windmill_basin"])
 
