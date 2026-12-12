@@ -17,6 +17,7 @@ Keyboard and mouse first. Every action can be rebound in the Options menu.
 | Throw satchel / detonate | G (press again to detonate) | LT |
 | Activate Rage | Q | L3 + R3 |
 | Dash (Rage only) | Shift | B |
+| Interact (skill terminals) | E | Square / X |
 
 Pause: Escape, or Start on a gamepad.
 
@@ -41,7 +42,9 @@ Points come from play. Spend them in Upgrades between arenas. Open Upgrades from
 
 ## Dying and retrying
 
-If you die, you restart at the start of the current arena. You come back with the health, ammo and satchels you had when you entered it.
+If you die, you restart at the start of the current arena. You come back with the health, ammo and satchels you had when you entered it. You always come back with at least 50% health.
+
+In the final boss fight, dying in the second or third phase restarts you from the start of that phase, with the health, ammo and satchels you had then (again, at least 50% health).
 
 ## The Ledger
 
