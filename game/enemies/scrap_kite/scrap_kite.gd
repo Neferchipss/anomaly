@@ -7,7 +7,6 @@ extends EnemyBase
 ## enemies (never the player) within 3 m of where it lands; killing it any other way just drops it.
 
 const VisualScript := preload("res://enemies/scrap_kite/scrap_kite_visual.gd")
-const AudioScript := preload("res://audio/kite_audio.gd")
 const HarpoonScene := preload("res://enemies/scrap_kite/kite_harpoon.tscn")
 const BurstScript := preload("res://enemies/jackal_pouncer/pouncer_burst.gd")
 
@@ -94,7 +93,6 @@ var _goal_radius: float = 10.0
 var _goal_altitude: float = 9.0
 
 @onready var _visual: VisualScript = %VisualRoot as VisualScript
-@onready var _audio: AudioScript = %KiteAudio as AudioScript
 
 
 func _ready() -> void:
@@ -116,7 +114,6 @@ func _ready() -> void:
 		_target = get_node_or_null(target_path) as Node3D
 	if _target == null:
 		_target = _find_player()
-	_audio.play_flight()
 
 
 func _exit_tree() -> void:
@@ -179,7 +176,6 @@ func start_harpoon() -> bool:
 	_visual.set_pose(VisualScript.Pose.SPREAD)
 	_visual.set_harpoon_lit(true)
 	start_parry_tell(duration)
-	_audio.play_ratchet(duration)
 	tell_started.emit(duration)
 	return true
 
@@ -467,7 +463,6 @@ func _start_crash(source: Node, by_core: bool) -> void:
 	_fall_velocity = Vector3(velocity.x * 0.25, 0.0, velocity.z * 0.25)
 	_fall_time = 0.0
 	_enter(State.CRASH, 0.0)
-	_audio.stop_flight()
 	if by_core:
 		_visual.burst_core()
 		_visual.set_pose(VisualScript.Pose.CRASH)
@@ -492,7 +487,6 @@ func _land() -> void:
 	var tune := Tune.data
 	var impact: Vector3 = global_position
 	_hide_shadow()
-	_audio.stop_ratchet()
 	var hurts: bool = _crash_hurts_enemies
 	var wreck: SceneTreeTimer = get_tree().create_timer(tune.kite_wreck_s)
 	_ensure_damageable()
@@ -544,14 +538,11 @@ func _spawn_burst(at: Vector3, radius: float) -> void:
 
 func _on_died(_source: Node, _by_weakpoint: bool) -> void:
 	_cancel_attack()
-	_audio.stop_flight()
 
 
 ## Drops the tell, the ratchet and the ranged token.
 func _cancel_attack() -> void:
 	stop_parry_tell()
-	if _audio != null:
-		_audio.stop_ratchet()
 	if _visual != null:
 		_visual.set_harpoon_lit(false)
 		_visual.set_harpoon_visible(true)
