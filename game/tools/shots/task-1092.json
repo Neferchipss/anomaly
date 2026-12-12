@@ -1,0 +1,12 @@
+{
+  "scene": "res://ui/hud/proof/hud_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-1092-720p", "spawn_scene": "res://ui/hud/proof/state_crowded_720.tscn", "spawn_position": [0, 0, 0], "position": [0, 2, 8], "fov": 70 },
+    { "name": "task-1092-1440p", "spawn_scene": "res://ui/hud/proof/state_crowded_1440.tscn", "spawn_position": [0, 0, 0], "fov": 70 }
+  ]
+}

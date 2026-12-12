@@ -107,13 +107,28 @@ func _wire_new_enemies(container: Node) -> void:
 
 
 func _on_token_granted(attacker: Node3D, _kind: int) -> void:
-	_record(attacker)
+	# Judge on-screen at the moment the pool grants, with the camera transform the pool just used.
+	if not is_instance_valid(attacker):
+		return
+	_starts.append([attacker.name, _on_screen(attacker)])
 
 
+## A tell signal fires some frames after its grant (the camera may have yawed since), so it is
+## judged by the grant record; only a tell with no token held at all is judged by the current view.
 func _record(enemy: Node) -> void:
 	if not is_instance_valid(enemy) or not (enemy is Node3D):
 		return
-	_starts.append([enemy.name, _pool.is_attacker_on_screen(enemy as Node3D, _cam)])
+	if _pool.has_token(enemy as Node3D):
+		return
+	_starts.append([enemy.name, _on_screen(enemy as Node3D)])
+
+
+## Independent of the pool's own check, so a pool that always says "on screen" fails this test.
+func _on_screen(enemy: Node3D) -> bool:
+	var pt: Vector3 = enemy.global_position + Vector3(0.0, 1.0, 0.0)
+	if enemy.has_method(&"get_attack_visibility_point"):
+		pt = enemy.call(&"get_attack_visibility_point") as Vector3
+	return not _cam.is_position_behind(pt) and _cam.is_position_in_frustum(pt)
 
 
 func _kill(enemy: Node, source: Node) -> void:
@@ -125,6 +140,12 @@ func _kill(enemy: Node, source: Node) -> void:
 func _finish(tree: SceneTree, scene: Node) -> void:
 	if _pool != null and _pool.token_granted.is_connected(_on_token_granted):
 		_pool.token_granted.disconnect(_on_token_granted)
+	# get_for_tree() made this pool on /root (no current scene in tests). Free it, or every later
+	# test file's enemies find it first and ignore their own arena's pool (test_brute ranged token).
+	if _pool != null and is_instance_valid(_pool) and not scene.is_ancestor_of(_pool):
+		_pool.get_parent().remove_child(_pool)
+		_pool.free()
+	_pool = null
 	if scene.get_parent() == tree.root:
 		tree.root.remove_child(scene)
 	scene.free()

@@ -267,7 +267,8 @@ required_arena_ids = Array[StringName]([&"l4_a1_checkpoint_rampart", &"l4_a2_kil
 shape = SubResource("exit_shape")
 
 [node name="WreckBackdrop" parent="." instance=ExtResource("7_wreck")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -180, -4, -240)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -700)
+view_distance_m = 700.0
 scale_factor = 0.75
 
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]

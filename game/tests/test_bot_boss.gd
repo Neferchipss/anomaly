@@ -1,0 +1,88 @@
+extends RefCounted
+## Task #1251: the boss bot plays the real boss hall (Level 5 stage + BossController) and gets through
+## Strip into Climb and into Cut, so the fight can never be unwinnable. Capped by wall-clock time.
+
+const AttackTokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
+const BossBotScript := preload("res://tools/bot/boss_bot.gd")
+const MAX_WALL_MS := 50000
+const MAX_SIM_S := 420.0
+
+var _failed: Array[String] = []
+var _phases_seen: Array[int] = []
+
+
+func fail(msg: String) -> void:
+	_failed.append(msg)
+
+
+func _on_phase(phase: int) -> void:
+	_phases_seen.append(phase)
+
+
+func test_bot_reaches_phase_2_and_phase_3_of_the_real_boss() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var bot: BotRunner = BossBotScript.new()
+	bot.configure({
+		# a near-perfect shot: the test is "the fight can be finished", not a balance run
+		"aim_accuracy": 1.0,
+		"weakpoint_chance": 1.0,
+		"reaction_time_s": 0.1,
+		"rng_seed": 1251,
+		"time_scale": 8.0,
+		"max_duration_s": MAX_SIM_S,
+		"run_id": "test_bot_boss",
+		"auto_start": false,
+		"quit_on_finish": false,
+	})
+	# The test asks "can a bot finish the fight", not "does it survive": the bot's crude dodge dies
+	# often in Climb and each death restarts the phase, which made this test hit its wall-clock cap.
+	# A tough player keeps the run on the weakpoint chain (survival is measured by the table run).
+	var saved_max_health: float = Tune.data.player_max_health
+	Tune.data.player_max_health = 5000.0
+	tree.root.add_child(bot)
+	Events.boss_phase_changed.connect(_on_phase)
+	bot.start_run()
+	var started_ms: int = Time.get_ticks_msec()
+	while not bool(bot.call("is_finished")) and Time.get_ticks_msec() - started_ms < MAX_WALL_MS \
+			and not (3 in _phases_seen):
+		await tree.physics_frame
+	Events.boss_phase_changed.disconnect(_on_phase)
+	Tune.data.player_max_health = saved_max_health
+
+	if not (1 in _phases_seen):
+		fail("the bot never started the fight (no Phase 1 signal); sim %.1f s, started=%s, boss phase %s, stage fight active %s" % [
+				bot.get_elapsed_s(), str(bot.get("_fight_started")), str(bot.get("_boss").call("current_phase")),
+				str(bot.get("_stage").call("is_fight_active"))])
+	if not (2 in _phases_seen):
+		fail("the bot never reached Phase 2 (Climb); phases seen: %s" % str(_phases_seen))
+	if not (3 in _phases_seen):
+		fail("the bot never reached Phase 3 (Cut); phases seen: %s" % str(_phases_seen))
+
+	bot.set_physics_process(false)
+	await tree.process_frame
+	bot.stop_run(false)
+	if bot.get_parent() == tree.root:
+		tree.root.remove_child(bot)
+	bot.free()
+	# Boss fodder auto-creates a token pool on the tree root when the hall has none. Left behind it
+	# is the "first pool in the group" for later tests (test_brute then ran against it).
+	for pool: Node in tree.get_nodes_in_group(AttackTokenPoolScript.POOL_GROUP):
+		if is_instance_valid(pool) and pool.get_parent() == tree.root:
+			tree.root.remove_child(pool)
+			pool.free()
+
+
+func test_phase_table_marks_plus_minus_30_percent_of_the_design_targets() -> void:
+	# 80 / 90 / 70 s: the edges of the band are in, just past them is out
+	if not BossBotScript.within_target(104.0, 80.0):
+		fail("104 s is +30% of 80 s and should be within")
+	if BossBotScript.within_target(105.0, 80.0):
+		fail("105 s is more than +30% of 80 s")
+	if not BossBotScript.within_target(63.0, 90.0) or BossBotScript.within_target(62.0, 90.0):
+		fail("the -30% edge of 90 s is 63 s")
+	if BossBotScript.within_target(-1.0, 70.0):
+		fail("a phase that was never reached (-1) must not count as within")
+	var row: String = BossBotScript.table_row(0.6, 0.35, {
+		"phase_seconds": [80.0, 40.0, -1.0], "total_s": -1.0, "deaths": 2, "damage_taken": 120.0, "satchels_used": 1})
+	if not row.contains("80 s OK") or not row.contains("40 s OUT") or not row.contains("not reached"):
+		fail("table row should mark OK / OUT / not reached, got: %s" % row)

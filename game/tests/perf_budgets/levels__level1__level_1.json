@@ -1,0 +1,1 @@
+{"table": "KNOWN_OVER", "scene": "res://levels/level1/level_1.tscn", "counters": {"draw_items": 3185, "csg_nodes": 306, "omni_spot": 83, "tris": 400324}, "note": "#1042: the horizon wreck (one low-poly model) pushed the assembled level 324 tris over 400000 on top of the camp dressing"}

@@ -12,15 +12,16 @@ const ProjectileScript := preload("res://combat/parryable_projectile.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
 const CENTRE_M := 1.0
 const MAX_COLLIDERS := 256
-## Placeholder shockwave, until the effect exists.
-const RING_S := 0.3
-const RING_COLOR := Color(1.0, 0.25, 0.12, 0.9)
+## Set on an enemy while the Burst's stagger lasts: a weakpoint kill then always drops health.
+const STAGGERED_META := &"rage_burst_staggered"
 
 var rage_active := false
 ## True once this activation's Burst has been used.
 var used := false
 
 var _activated_frame: int = -1
+## Enemies carrying `STAGGERED_META`.
+var _marked: Array[Node] = []
 
 @onready var _player: Player = owner as Player
 
@@ -28,9 +29,14 @@ var _activated_frame: int = -1
 func _ready() -> void:
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
+	# The shockwave's look (#1150): listens to Events.rage_burst, so every level with a player has it.
+	var look := RageBurstSpawner.new()
+	look.name = "RageBurstVfx"
+	add_child(look)
 
 
 func _physics_process(_delta: float) -> void:
+	_clear_ended_marks()
 	if RageChord.just_pressed():
 		try_burst()
 
@@ -54,8 +60,8 @@ func try_burst() -> bool:
 		_hit(target as Node3D, centre)
 	# knockback: enemies and props react to this themselves (contract `event-bus`)
 	Events.explosion.emit(centre, radius, Tune.data.rage_burst_knockback_mps, _player)
-	_show_ring(centre, radius)
 	burst.emit(centre, radius)
+	Events.rage_burst_spent.emit()
 	_announce(centre, radius, aftershock)
 	return true
 
@@ -110,6 +116,26 @@ func _hit(target: Node3D, centre: Vector3) -> void:
 		var rage: Node = _player.get_node_or_null(^"Rage")
 		if rage != null:
 			rage.call(&"mark_cold_read", target)
+		_mark_staggered(target)
+
+
+func _mark_staggered(target: Node) -> void:
+	if target.has_method(&"is_staggered") and target.call(&"is_staggered"):
+		target.set_meta(STAGGERED_META, true)
+		if not _marked.has(target):
+			_marked.append(target)
+
+
+## Polled, not `stagger_ended`: `EnemyBase` never emits it when a stagger with no weakpoint bonus
+## (the Burst's) runs out. A kill is announced within the hit, so the mark is still there for it.
+func _clear_ended_marks() -> void:
+	for i: int in range(_marked.size() - 1, -1, -1):
+		var target: Variant = _marked[i]
+		if is_instance_valid(target) and target.call(&"is_staggered"):
+			continue
+		if is_instance_valid(target):
+			target.remove_meta(STAGGERED_META)
+		_marked.remove_at(i)
 
 
 func _destroy_projectiles(centre: Vector3, radius: float) -> void:
@@ -122,31 +148,6 @@ func _destroy_projectiles(centre: Vector3, radius: float) -> void:
 			attack.disarm()
 		shot.remove_from_group(ProjectileScript.GROUP)
 		shot.queue_free()
-
-
-func _show_ring(centre: Vector3, radius: float) -> void:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = RING_COLOR
-	var mesh := TorusMesh.new()
-	mesh.inner_radius = 0.9
-	mesh.outer_radius = 1.0
-	mesh.rings = 64
-	mesh.material = material
-	var ring := MeshInstance3D.new()
-	ring.name = "RageBurstRing"
-	ring.mesh = mesh
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.top_level = true
-	_player.add_child(ring)
-	# below the chest, so it reads as a wave crossing the floor
-	ring.global_position = centre + Vector3.DOWN * (CENTRE_M * 0.6)
-	ring.scale = Vector3.ONE * 0.5
-	var tween: Tween = ring.create_tween().set_parallel(true)
-	tween.tween_property(ring, ^"scale", Vector3(radius, 1.0, radius), RING_S)
-	tween.tween_property(material, ^"albedo_color:a", 0.0, RING_S).set_ease(Tween.EASE_IN)
-	tween.chain().tween_callback(ring.queue_free)
 
 
 func _on_rage_activated() -> void:
