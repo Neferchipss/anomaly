@@ -25,6 +25,25 @@ const PETAL_COUNT := 4
 const VALVE_COUNT := 3
 const BREATH_EYE_HEIGHT_M := 1.0
 const MODEL_PATH := "res://art/enemies/boss/core.glb"
+## The rigged Core (#988, wired in #1014): its clips are what the player sees. `core.glb` stays under
+## it, unseen, as the frame the petal pivots, valve vents and hitboxes hang on.
+const RIG_PATH := "res://art/enemies/boss/boss_core_rigged_runtime.glb"
+const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+const RIG_SKELETON_PATH := "boss_core_rig/Skeleton3D"
+const CLIP_IDLE := &"idle"
+const CLIP_BRACE := &"petals_brace"
+const CLIP_FALL := &"petals_fall"
+const CLIP_GLARE := &"iris_glare"
+const VALVE_CLIPS: Array[StringName] = [&"valve_vent", &"valve_vent_1", &"valve_vent_2"]
+## A hit this big on a valve or the iris makes the petals brace.
+const HEAVY_HIT_DAMAGE := 40.0
+const FALL_CLIP_S := 1.5
+## The petals, iris and lids are always shown together: one merged mesh (2 draws instead of 8).
+const RIG_FRAME := "frame"
+const RIG_FRAME_PARTS: Array[String] = ["petal_0", "petal_1", "petal_2", "petal_3", "iris", "iris_lid_up",
+		"iris_lid_down"]
+## Only the big shapes get the ink outline pass; the Core stays inside its draw budget (#1014).
+const RIG_INKED_PARTS: Array[String] = ["body", "frame"]
 ## core.glb is 8.1 m tall; this scale puts its valves on the design's valve ring and height.
 const MODEL_SCALE := 1.4
 ## Valve hitbox height above the valve's base: the discharge funnel.
@@ -80,10 +99,44 @@ var _chime: AudioStreamPlayer3D
 var _roar: AudioStreamPlayer3D
 var _iris_pos_local := Vector3.ZERO
 
+# rigged visual (#1014)
+var _rig: Node3D
+var _rig_player: AnimationPlayer
+var _rig_skeleton: Skeleton3D
+var _rig_shell_mat: ShaderMaterial
+var _rig_meshes: Dictionary = {} # part name -> MeshInstance3D
+var _rig_valve_vented: Array[bool] = [false, false, false]
+var _vent_queue: Array[int] = []
+var _vent_playing: int = -1
+var _clip_busy: bool = false
+var _glaring: bool = false
+var _snapping: bool = false
+var _variant_lib: AnimationLibrary
+var _rig_start_pending: bool = false
+var _lid_bones: Array[int] = []
+var _lid_closed: Array[Quaternion] = []
+var _lid_open: Array[Quaternion] = []
+
 
 func _ready() -> void:
 	_build()
 	set_physics_process(true)
+	Events.boss_phase_changed.connect(_on_boss_phase_changed)
+
+
+func _exit_tree() -> void:
+	if Events.boss_phase_changed.is_connected(_on_boss_phase_changed):
+		Events.boss_phase_changed.disconnect(_on_boss_phase_changed)
+	if is_instance_valid(_rig_player):
+		_rig_player.stop()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for i: int in VALVE_COUNT: # stumps not yet shown are outside the tree: free them with the Core
+			var stump: Variant = _rig_meshes.get("valve_%d_broken" % i)
+			if is_instance_valid(stump) and (stump as Node).get_parent() == null:
+				(stump as Node).free()
 
 
 # ---- contract API ---------------------------------------------------------------------------
@@ -106,6 +159,7 @@ func drop_petals() -> void:
 		_petal_tweens.append(tween)
 		tween.tween_method(_fall_petal.bind(petal, from, end_origin, end_basis), 0.0, 1.0,
 				Tune.data.boss_core_petal_fall_s)
+	_rig_play(CLIP_FALL, FALL_CLIP_S / maxf(Tune.data.boss_core_petal_fall_s, 0.1))
 	petals_dropped.emit()
 
 
@@ -197,6 +251,7 @@ func reset() -> void:
 	_state = State.IDLE
 	_show_flame(false)
 	_end_attack()
+	_rig_reset()
 
 
 ## Petals gone and valves dead without events (debug start at Phase 3).
@@ -207,6 +262,9 @@ func retire_valves() -> void:
 		_valve_health[i].locked = true
 		_valve_boxes[i].set(&"collision_layer", 0)
 		_valves[i].visible = false
+		_rig_valve_vented[i] = true
+		_rig_show_valve(i, false)
+	_rig_snap_fallen()
 
 
 func kill_valve(index: int) -> void:
@@ -293,6 +351,9 @@ func is_in_breath(point: Vector3) -> bool:
 # ---- per frame ------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if _rig_start_pending:
+		_rig_start_pending = false
+		_rig_rest()
 	_body.position.y = move_toward(_body.position.y, _hang_target_m,
 			Tune.data.boss_core_hang_speed_mps * delta)
 	_update_iris(delta)
@@ -346,6 +407,7 @@ func _update_iris(delta: float) -> void:
 	_iris_amount = move_toward(_iris_amount, 1.0 if wide else 0.0, speed * delta)
 	_lid_up.rotation.x = deg_to_rad(LID_OPEN_DEG) * _iris_amount
 	_lid_down.rotation.x = -deg_to_rad(LID_OPEN_DEG) * _iris_amount
+	_rig_pose_lids()
 
 
 func _turn_to_target(delta: float) -> void:
@@ -402,6 +464,308 @@ func _launch_bolt() -> void:
 	bolt_fired.emit(bolt)
 
 
+# ---- rigged visual (#1014) ---------------------------------------------------------------------
+# The game's timing decides when; the clips only show it. Colliders, health and the petal
+# tween keep running on the core.glb frame, which is just not drawn.
+
+func _on_boss_phase_changed(phase: int) -> void:
+	if phase == 3 and is_node_ready() and not is_queued_for_deletion():
+		_rig_glare()
+
+
+func _on_part_damaged(amount: float, _source: Node, _is_weakpoint: bool) -> void:
+	if amount >= HEAVY_HIT_DAMAGE and not _petals_down:
+		_rig_play(CLIP_BRACE, 1.0, false)
+
+
+## Hides the core.glb meshes and shows the rigged model in the same place: same turn and scale.
+func _build_rig() -> void:
+	var frame_meshes: Array[Node] = _body.find_children("*", "MeshInstance3D", true, false)
+	for node: Node in frame_meshes:
+		(node as MeshInstance3D).layers = 0
+		(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not ResourceLoader.exists(RIG_PATH, "PackedScene"):
+		push_warning("BossCore: %s is not imported; the Core stays undrawn" % RIG_PATH)
+		return
+	# The frame is never drawn under the rig, so it carries no mesh data either: only the valves'
+	# `Vent` meshes stay, because the hitbox placement and test_boss_core_model read them.
+	for node: Node in frame_meshes:
+		if node.name != &"Vent":
+			(node as MeshInstance3D).mesh = null
+	_rig = (ResourceLoader.load(RIG_PATH, "PackedScene") as PackedScene).instantiate() as Node3D
+	_rig.name = "Rig"
+	_rig.rotation.y = PI
+	_rig.scale = Vector3.ONE * MODEL_SCALE
+	_body.add_child(_rig)
+	_rig_player = _rig.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_rig_skeleton = _rig.find_child("Skeleton3D", true, false) as Skeleton3D
+	_variant_lib = AnimationLibrary.new()
+	_rig_player.add_animation_library(&"v", _variant_lib) # this core's own copies; the glb's library is shared
+	for node: Node in _rig_skeleton.get_children():
+		if node is MeshInstance3D:
+			_rig_meshes[String(node.name).trim_suffix("_mesh")] = node
+	# Parts that are always shown together draw as one mesh per material (same skin, same bones).
+	_merge_rig_parts(RIG_FRAME, RIG_FRAME_PARTS)
+	for i: int in VALVE_COUNT:
+		_merge_rig_parts("valve_%d" % i, ["valve_%d" % i, "valve_%d_cap" % i])
+	_apply_rig_materials()
+	for i: int in VALVE_COUNT:
+		# A stump joins the skeleton only when its valve breaks (`_rig_show_valve`).
+		var stump := _rig_meshes["valve_%d_broken" % i] as MeshInstance3D
+		stump.visible = false
+		_rig_skeleton.remove_child(stump)
+	var idle: Animation = _rig_player.get_animation(CLIP_IDLE)
+	var glare: Animation = _rig_player.get_animation(CLIP_GLARE)
+	for bone_name: String in ["iris_lid_up", "iris_lid_down"]:
+		_lid_bones.append(_rig_skeleton.find_bone(bone_name))
+		var path := NodePath("%s:%s" % [RIG_SKELETON_PATH, bone_name])
+		_lid_closed.append(idle.rotation_track_interpolate(idle.find_track(path, Animation.TYPE_ROTATION_3D), 0.0))
+		_lid_open.append(glare.rotation_track_interpolate(glare.find_track(path, Animation.TYPE_ROTATION_3D),
+				glare.length))
+	_rig_player.animation_finished.connect(_on_rig_clip_finished)
+	for part: Node3D in [_valves[0], _valves[1], _valves[2], _iris]:
+		(part.get_node(^"Health") as Damageable).damaged.connect(_on_part_damaged)
+	_rig_start_pending = true # idle starts on the first physics frame
+
+
+## The glb's materials under the comic shader by name. The body keeps its own so the tell glow
+## (cyan, roar white) lights it alone.
+func _apply_rig_materials() -> void:
+	var shared: Dictionary = {}
+	for part_name: String in _rig_meshes:
+		var mesh_node := _rig_meshes[part_name] as MeshInstance3D
+		var inked: bool = RIG_INKED_PARTS.has(part_name)
+		for i: int in mesh_node.mesh.get_surface_count():
+			var source := mesh_node.mesh.surface_get_material(i) as BaseMaterial3D
+			if source == null:
+				continue
+			var mat: ShaderMaterial
+			if part_name == "body":
+				mat = _make_comic_mat(source, inked)
+				mat.set_shader_parameter(&"emissive_enabled", true)
+				mat.set_shader_parameter(&"emissive_color", SHELL_IDLE_EMISSION)
+				mat.set_shader_parameter(&"emissive_energy", 0.5)
+				mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+				_rig_shell_mat = mat
+			else:
+				var key := "%d:%s" % [source.get_instance_id(), inked]
+				if not shared.has(key):
+					shared[key] = _make_comic_mat(source, inked)
+				mat = shared[key]
+			mesh_node.set_surface_override_material(i, mat)
+
+
+## `inked` adds the #141012 outline pass: one more draw per surface, so only the big shapes get it.
+func _make_comic_mat(source: BaseMaterial3D, inked: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = COMIC_SHADER
+	mat.set_shader_parameter(&"albedo_color", Color.WHITE if source.albedo_texture != null else source.albedo_color)
+	if source.albedo_texture != null:
+		mat.set_shader_parameter(&"albedo_texture", source.albedo_texture)
+	mat.set_shader_parameter(&"band_mid_brightness", 0.70)
+	mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
+	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+	mat.set_shader_parameter(&"specular_strength", 0.06)
+	mat.set_shader_parameter(&"specular_exponent", 18.0)
+	if not inked:
+		return mat
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.cull_mode = BaseMaterial3D.CULL_FRONT
+	ink.grow = true
+	ink.grow_amount = 0.03
+	ink.albedo_color = Color(0.0784, 0.0627, 0.0706, 1.0) # #141012
+	mat.next_pass = ink
+	return mat
+
+
+## Replaces the rig meshes `parts` with one mesh named `merged`: one surface per material, the parts'
+## vertices appended in order. All rig meshes share one skin and sit at the skeleton's origin, so
+## bone indices and weights carry over unchanged.
+func _merge_rig_parts(merged: String, parts: Array) -> void:
+	var skin: Skin = (_rig_meshes[parts[0]] as MeshInstance3D).skin
+	var groups: Dictionary = {} # source material -> {arrays, format}
+	var order: Array[Material] = []
+	for part: String in parts:
+		var node := _rig_meshes[part] as MeshInstance3D
+		for i: int in node.mesh.get_surface_count():
+			var source: Material = node.mesh.surface_get_material(i)
+			var arrays: Array = node.mesh.surface_get_arrays(i)
+			if not groups.has(source):
+				groups[source] = {"arrays": arrays, "format": node.mesh.surface_get_format(i)}
+				order.append(source)
+			else:
+				_append_surface(groups[source]["arrays"], arrays)
+		_rig_meshes.erase(part)
+		_rig_skeleton.remove_child(node)
+		node.free()
+	var mesh := ArrayMesh.new()
+	for source: Material in order:
+		var flags: int = int(groups[source]["format"]) & (Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, groups[source]["arrays"], [], {}, flags)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, source)
+	var merged_node := MeshInstance3D.new()
+	merged_node.name = "%s_mesh" % merged
+	merged_node.mesh = mesh
+	merged_node.skin = skin
+	_rig_skeleton.add_child(merged_node)
+	merged_node.skeleton = merged_node.get_path_to(_rig_skeleton)
+	_rig_meshes[merged] = merged_node
+
+
+static func _append_surface(into: Array, more: Array) -> void:
+	var base: int = (into[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	for k: int in Mesh.ARRAY_MAX:
+		if into[k] == null or more[k] == null:
+			continue
+		if k == Mesh.ARRAY_INDEX:
+			var idx: PackedInt32Array = into[k]
+			for v: int in (more[k] as PackedInt32Array):
+				idx.append(v + base)
+			into[k] = idx
+		else:
+			var joined: Variant = into[k]
+			joined.append_array(more[k])
+			into[k] = joined
+
+
+## `clip`, minus the tracks of bones whose pose the game holds: fallen petals, vented valves and
+## (except in the glare) the lids, which follow the iris code. Cached in the player's library.
+func _variant(clip: StringName) -> StringName:
+	var frozen: PackedStringArray = []
+	if _petals_down and clip != CLIP_FALL:
+		for i: int in PETAL_COUNT:
+			frozen.append("petal_%d" % i)
+	for i: int in VALVE_COUNT:
+		if _rig_valve_vented[i]:
+			frozen.append("valve_%d" % i)
+			frozen.append("valve_%d_cap" % i)
+	if clip != CLIP_GLARE:
+		frozen.append("iris_lid_up")
+		frozen.append("iris_lid_down")
+	if frozen.is_empty():
+		return clip
+	var key := StringName("%s+%s" % [clip, "+".join(frozen)])
+	var full := StringName("v/%s" % key)
+	if _variant_lib.has_animation(key):
+		return full
+	var copy: Animation = (_rig_player.get_animation(clip) as Animation).duplicate()
+	for track: int in range(copy.get_track_count() - 1, -1, -1):
+		if frozen.has(String(copy.track_get_path(track).get_concatenated_subnames())):
+			copy.remove_track(track)
+	_variant_lib.add_animation(key, copy)
+	return full
+
+
+func _rig_rest() -> void:
+	if _rig_player == null:
+		return
+	_clip_busy = false
+	_glaring = false
+	_rig_player.speed_scale = 1.0
+	_rig_player.play(_variant(CLIP_IDLE))
+
+
+## A one-shot clip. A `forced` one cuts whatever plays; the brace only plays on an idle core.
+func _rig_play(clip: StringName, speed: float, forced: bool = true) -> void:
+	if _rig_player == null or not _rig_player.is_inside_tree():
+		return
+	if _clip_busy and not forced:
+		return
+	_clip_busy = true
+	_rig_player.speed_scale = speed
+	_play_clip_deferred.call_deferred(_variant(clip))
+
+
+## Played on the idle frame, so a clip never starts from inside a physics, signal or test step.
+func _play_clip_deferred(clip: StringName) -> void:
+	if is_instance_valid(_rig_player) and _rig_player.is_inside_tree():
+		_rig_player.play(clip)
+
+
+func _rig_vent(index: int) -> void:
+	if _rig_player == null:
+		return
+	if _vent_playing >= 0 or _glaring:
+		_vent_queue.append(index)
+		return
+	_rig_start_vent(index)
+
+
+func _rig_start_vent(index: int) -> void:
+	_vent_playing = index
+	_rig_show_valve(index, false)
+	_rig_play(VALVE_CLIPS[index], 1.0)
+
+
+## The valve's intact body and cap, or its broken stump (the cap stays gone once vented).
+func _rig_show_valve(index: int, intact: bool) -> void:
+	if _rig_player == null:
+		return
+	(_rig_meshes["valve_%d" % index] as MeshInstance3D).visible = intact # body and cap, merged
+	var stump := _rig_meshes["valve_%d_broken" % index] as MeshInstance3D
+	if not intact and stump.get_parent() == null:
+		_rig_skeleton.add_child(stump)
+	stump.visible = not intact
+
+
+func _rig_glare() -> void:
+	if _rig_player == null:
+		return
+	_glaring = true
+	_iris_amount = 1.0
+	_rig_play(CLIP_GLARE, 1.0)
+
+
+func _on_rig_clip_finished(anim_name: StringName) -> void:
+	if _snapping:
+		return
+	var finished := String(anim_name)
+	if finished.begins_with(String(CLIP_IDLE)):
+		return
+	if _vent_playing >= 0 and finished.begins_with("valve_vent"):
+		_rig_valve_vented[_vent_playing] = true
+		_vent_playing = -1
+	_clip_busy = false
+	_glaring = false
+	if not _vent_queue.is_empty():
+		_rig_start_vent(_vent_queue.pop_front())
+		return
+	_rig_rest()
+
+
+## Jumps the petals to where `petals_fall` ends (checkpoint resume and debug starts).
+func _rig_snap_fallen() -> void:
+	if _rig_player == null or not is_inside_tree():
+		return
+	_snapping = true
+	_rig_player.play(CLIP_FALL)
+	_rig_player.advance(FALL_CLIP_S) # may emit animation_finished: ignored while snapping
+	_snapping = false
+	_rig_rest()
+
+
+func _rig_reset() -> void:
+	if _rig_player == null:
+		return
+	_vent_queue.clear()
+	_vent_playing = -1
+	for i: int in VALVE_COUNT:
+		_rig_valve_vented[i] = false
+		_rig_show_valve(i, true)
+	_rig_player.play(CLIP_IDLE) # the plain clip keys every petal: they stand back up
+	_rig_player.seek(0.0, true)
+	_rig_rest()
+
+
+## The lids follow the iris amount the game computes: closed pose to the glare's open pose.
+func _rig_pose_lids() -> void:
+	if _rig_skeleton == null or _glaring:
+		return
+	for k: int in _lid_bones.size():
+		_rig_skeleton.set_bone_pose_rotation(_lid_bones[k], _lid_closed[k].slerp(_lid_open[k], _iris_amount))
+
+
 # ---- parts ----------------------------------------------------------------------------------
 
 func _on_valve_died(_source: Node, _by_weakpoint: bool, index: int) -> void:
@@ -410,6 +774,7 @@ func _on_valve_died(_source: Node, _by_weakpoint: bool, index: int) -> void:
 	_valve_dead[index] = true
 	_valve_boxes[index].set(&"collision_layer", 0)
 	_show_valve_broken(index, true)
+	_rig_vent(index)
 	valve_destroyed.emit(index)
 
 
@@ -459,6 +824,9 @@ func _set_glow(color: Color, shell_energy: float, light_energy: float) -> void:
 	_shell_mat.emission_energy_multiplier = shell_energy
 	_glow_light.light_color = color
 	_glow_light.light_energy = light_energy
+	if _rig_shell_mat != null:
+		_rig_shell_mat.set_shader_parameter(&"emissive_color", color)
+		_rig_shell_mat.set_shader_parameter(&"emissive_energy", shell_energy)
 
 
 func _show_flame(on: bool) -> void:
@@ -496,6 +864,7 @@ func _build() -> void:
 	_build_petals()
 	_build_valves()
 	_build_iris()
+	_build_rig()
 
 	_glow_light = OmniLight3D.new()
 	_glow_light.name = "TellLight"
