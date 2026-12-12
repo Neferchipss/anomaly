@@ -150,6 +150,12 @@ func _walk_ledger(menu: Control, select: Control, rows: Array[Node]) -> void:
 		fail("A on the Ledger button should open the Ledger page")
 		return
 	_expect_focus(menu, page.get("_close_button"), "Ledger page opens on Back")
+	# #1559: the title buttons stay visible behind the page; no d-pad direction may reach them.
+	for direction: JoyButton in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+		_button(direction)
+		await _frames()
+		if not _expect_focus(menu, page.get("_close_button"), "d-pad %d on the Ledger page stays on Back" % direction):
+			return
 	_button(JOY_BUTTON_B)
 	await _frames()
 	if page.visible:
