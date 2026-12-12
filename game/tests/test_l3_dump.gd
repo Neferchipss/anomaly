@@ -3,7 +3,8 @@ extends RefCounted
 ## the room is empty until you come to its door, holds 25+ unmarked Breakables, runs a 60 s clock,
 ## and gives the Contraband `l3_dump` only for a clean sweep.
 
-const SCENE_PATH := "res://levels/level3/level_3.tscn"
+## #1511: the Bazaar / Plaza street left Level 3; this is its old assembly until #1510 puts it in Level 2.
+const SCENE_PATH := "res://tests/fixtures/l3_street_assembly.tscn"
 const BREAKABLE := preload("res://systems/breakable/breakable.gd")
 ## Level-space spots: far up the street, on the doorstep and well inside the room.
 const AWAY := Vector3(0.0, 0.1, -195.0)

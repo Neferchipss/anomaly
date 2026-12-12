@@ -1,56 +1,65 @@
 class_name Level3
 extends Node3D
-## Level 3 assembled from its pieces (#433): Shanty Overpass -> A1 Slanted Bazaar -> Blast Breach -> A2 Overpass Plaza
-## -> exit corridor. Same approach as Level 1 (#338): each piece is instanced whole and, before it enters the tree,
-## this node removes what only makes sense stand-alone (extra sun / sky, own Player + HUD + spawn markers, the walls
-## that closed each piece's end, the placeholder plaza the Breach looked down on, the duplicate wrecks). Where a
-## full-width wall had to let the route through, it is split around a gap instead of removed. Piece scene files are
-## untouched. Pieces are laid end to end along -Z; their floors meet at the joins (see the `Join` notes below).
+## Level 3 (#1511, DESIGN "Levels: 3 levels + the boss"): A1 Checkpoint Rampart -> A2 Killing Yard -> A1 Furnace
+## Foundry -> exit into the boss stage. The three arenas are the Level 4 and 5 pieces instanced whole, joined door to
+## door (no walking connectors). Before they enter the tree this node removes what only makes sense stand-alone
+## (extra sky / sun, their own Player + HUD + spawn markers, the walls that closed the joins). Piece scene files are
+## untouched; `level_3.tscn` adds the small patches at the two seams and the exit run.
+##
+## The Foundry sits at y 0 (its Kite height band is in world space); the Yard is 5 m up and the Rampart 8.5 m up, so
+## each piece's exit floor meets the next one's entry floor.
 
 ## Nodes (paths relative to each piece) removed from the assembled level.
 const STRIP: Dictionary = {
-	&"ShantyOverpass": [
-		"PlayerSpawn", "Geometry/Walls/WallExit", "Geometry/Story/ExitFrame",
+	&"A1CheckpointRampart": [
+		"Player", "HUD", "PlayerSpawn", "WreckBackdrop", "Geometry/Walls/ExitStubBack",
 	],
-	&"A1SlantedBazaar": [
-		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn", "CombatMusic",
-		"Geometry/Walls/AlcoveBack", "Geometry/Walls/ExitCorridorEnd",
-		"Containment/Contain_South", "Containment/Lip_South",
-		"Containment/Contain_North", "Containment/Lip_North", "WreckBackdrop",
+	&"A2KillingYard": [
+		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn", "WreckBackdrop",
+		"Geometry/Walls/AlcoveWallBack", "Geometry/Walls/ExitStubBack",
 	],
-	&"BlastBreach": [
-		"WorldEnvironment", "DirectionalLight3D", "PlayerSpawn", "A2Frame",
-		"Geometry/Walls/WallBack", "Geometry/Floors/PlazaFloorBelow",
-		"Geometry/Story/ExitFrame", "Geometry/Backdrop/WreckSilhouette",
+	&"A1Foundry": [
+		"WorldEnvironment", "Player", "HUD", "PlayerSpawn",
+		"Geometry/Entry/AlcoveBack", "Geometry/ExitStub/StubEnd",
 	],
-	&"A2OverpassPlaza": [
-		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn",
-		"Geometry/Walls/AlcoveWallBack", "Geometry/Walls/ExitStubBack", "Geometry/WreckLandmark",
+	## The Level 5 Ledger is mostly on the dropped walks: only the Foundry's props (M06, M07, the cover crates)
+	## and two of its toys (moved, see TOY_SPOTS) come along. Level totals are #1517.
+	&"L3Ledger": [
+		"Breakables/M01_YardCrate", "Breakables/M02_YardDrum", "Breakables/M03_PistonLamp",
+		"Breakables/M04_PistonJunk", "Breakables/M05_OverlookJar", "Breakables/M08_LandingLamp",
+		"Breakables/M09_LandingJunk", "Breakables/M10_DeckCrate", "Remnants", "Secrets", "Signs",
+		"Toys/PistonShell",
 	],
 }
 
-## Half width of the gaps the route passes through (outer width of the alcove / corridor walls it meets).
-const ALCOVE_GAP_HALF := 2.7
-const CORRIDOR_GAP_HALF := 2.15
-const OVERLOOK_GAP_HALF := 3.65
-## z (level space) where the Shanty Overpass ends and the A1 alcove begins.
-const SHANTY_END_Z := -229.5
-## Where the one kept wreck stands, and how much it is scaled: the Shanty's silhouette was sized to fill ~50% of the
-## sky from 420 m away, so at ~1000 m it needs 1000 / 420 times the size.
-const WRECK_POSITION := Vector3(0.0, -24.0, -1000.0)
-const WRECK_SCALE := 2.4
-## The overlook's Brute (#1188) walks the real plaza floor here (BlastBreach space): A2's floor top is 0.45 m above the
-## breach origin, and x -5..5 at z 1 m past the plaza centre is clear of the piers (z -6.4 and 8.2) and the overpass.
-const BRUTE_PREVIEW_PATH := "BlastBreach/Geometry/Story/PlazaBrutePatrol"
-const BRUTE_PREVIEW_POS := Vector3(-5.0, 0.45, -254.9)
+## Full kit from the start.
+const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
+
+## Where the Level 4 dressing was built for, and which of its nodes (name prefix) belong to an arena kept here.
+const L4_PIECES: Dictionary = {
+	"A1": [&"A1CheckpointRampart", Transform3D(Basis.IDENTITY, Vector3(0.0, 0.34, -252.2))],
+	"Yard": [&"A2KillingYard", Transform3D(Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0)), Vector3(-63.1, -3.16, -455.0))],
+}
+## Level-space spots (feet) for the two toys: the start alcove and the far end of the exit run, clear of every chute.
+const TOY_SPOTS: Dictionary = {
+	"IntakeSign": Vector3(-1.8, 12.0, -0.6),
+	"LandingSign": Vector3(-19.6, 0.0, -168.2),
+}
+## Past this z the player is in the Foundry's alcove: its unshadowed key light comes on (the hall is enclosed, so the
+## outdoor sun alone would leave it flat).
+const FOUNDRY_SEAM_Z := -102.6
+
+## The Ledger reads this when a prop under this node reports Salvage.
+var level_id: StringName = &"level_3"
 
 @export var ambience_path: NodePath = NodePath("TraversalAmbience")
-## The one wreck kept (the Shanty Overpass' silhouette). The ambience groans come from it.
-@export var wreck_path: NodePath = NodePath("ShantyOverpass/Geometry/Backdrop/WreckSilhouette")
+@export var wreck_path: NodePath = NodePath("WreckBackdrop")
+## Horizontal direction from the player to the wreck (straight ahead, -Z, as in every other level).
+@export var wreck_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
 
 var _ambience: Node = null
 var _wreck: Node3D = null
-var _breach_tools_given: bool = false
+var _foundry_key: DirectionalLight3D = null
 
 
 func _enter_tree() -> void:
@@ -63,115 +72,74 @@ func _enter_tree() -> void:
 			if victim != null:
 				victim.get_parent().remove_child(victim)
 				victim.free()
-	var brute: Node3D = get_node_or_null(NodePath(BRUTE_PREVIEW_PATH)) as Node3D
-	if brute != null:
-		brute.position = BRUTE_PREVIEW_POS
-	_open_joins()
-	_place_wreck()
+	_adopt_ledger()
+	_move_l4_dressing()
 
 
 func _ready() -> void:
 	_ambience = get_node_or_null(ambience_path)
 	_wreck = get_node_or_null(wreck_path) as Node3D
+	_foundry_key = get_node_or_null(^"A1Foundry/DirectionalLight3D") as DirectionalLight3D
 	_drop_flat_shadows(self)
-	var player: Node = get_node_or_null(^"Player")
-	var shanty: Node = get_node_or_null(^"ShantyOverpass")
-	if player != null and shanty != null and shanty.has_method(&"apply_entry_tools"):
-		shanty.call(&"apply_entry_tools", player)
-	var entry: Area3D = get_node_or_null(^"BreachEntry") as Area3D
-	if entry != null:
-		entry.body_entered.connect(_on_breach_entered)
+	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
+	if unlocks != null:
+		unlocks.call(&"start_with", START_TOOLS)
+	_light_the_foundry()
 
 
+## The wreck is on the horizon: it keeps its distance and bearing, so it fills the same share of sky everywhere.
 func _process(_delta: float) -> void:
-	if _ambience == null or _wreck == null:
-		return
+	_light_the_foundry()
 	var cam: Camera3D = get_viewport().get_camera_3d()
-	if cam != null:
-		# The wreck is hundreds of metres away; groans would be inaudible there, so point at it from 30-80 m.
+	if cam == null or _wreck == null:
+		return
+	var ahead: Vector3 = wreck_direction.normalized() * float(_wreck.get("view_distance_m"))
+	_wreck.global_position = Vector3(cam.global_position.x, _wreck.global_position.y, cam.global_position.z) + ahead
+	if _ambience != null:
 		var to_wreck: Vector3 = _wreck.global_position - cam.global_position
 		_ambience.set("wreck_offset", to_wreck.normalized() * clampf(to_wreck.length(), 30.0, 80.0))
 
 
-## The Breach hands the player its entry kit (grapple + volley) the first time they step into it.
-func _on_breach_entered(body: Node3D) -> void:
-	if _breach_tools_given or not body.is_in_group(&"player"):
+func _light_the_foundry() -> void:
+	# The camera, not the body: it is the player's eye in play, and any other view (proof shots) sees it right too.
+	var eye: Node3D = get_viewport().get_camera_3d()
+	if eye == null:
+		eye = get_node_or_null(^"Player") as Node3D
+	if _foundry_key != null and eye != null:
+		_foundry_key.visible = eye.global_position.z < FOUNDRY_SEAM_Z
+
+
+## The Level 5 Ledger's Foundry props now pay into this level.
+func _adopt_ledger() -> void:
+	var ledger: Node = get_node_or_null(^"L3Ledger")
+	if ledger == null:
 		return
-	_breach_tools_given = true
-	var breach: Node = get_node_or_null(^"BlastBreach")
-	if breach != null and breach.has_method(&"apply_entry_tools"):
-		breach.call(&"apply_entry_tools", body)
+	for prop: Node in ledger.find_children("*", "Node3D", true, false):
+		if &"level_id" in prop:
+			prop.set(&"level_id", level_id)
+	for toy_name: String in TOY_SPOTS:
+		var toy: Node3D = ledger.get_node_or_null(NodePath("Toys/" + toy_name)) as Node3D
+		if toy != null:
+			toy.position = (ledger as Node3D).transform.affine_inverse() * (TOY_SPOTS[toy_name] as Vector3)
 
 
-## Re-cuts the walls that closed each piece's end so the route can run through to the next piece.
-func _open_joins() -> void:
-	# Shanty -> A1: the Shanty's end platform stops at the alcove; its end wall moves there with a gap for the alcove.
-	var shanty: Node = get_node_or_null(^"ShantyOverpass")
-	if shanty != null:
-		var floor_box: CSGBox3D = shanty.get_node_or_null(^"Geometry/Floors/PlazaFloor") as CSGBox3D
-		if floor_box != null:
-			var start_z: float = floor_box.position.z + floor_box.size.z * 0.5
-			floor_box.size.z = start_z - SHANTY_END_Z
-			floor_box.position.z = (start_z + SHANTY_END_Z) * 0.5
-		_add_split_wall(shanty.get_node_or_null(^"Geometry/Walls") as Node3D, "WallExit",
-				Vector3(0.0, 2.0, SHANTY_END_Z), Vector3(32.0, 40.0, 1.0), ALCOVE_GAP_HALF)
-	# A1 -> Breach: the A1 exit corridor ends in the Breach's yard; plug the rest of the Breach's back wall.
-	var a1: Node = get_node_or_null(^"A1SlantedBazaar")
-	if a1 != null:
-		for side: String in ["Containment/Contain_West", "Containment/Contain_East"]:
-			var wall: CSGBox3D = a1.get_node_or_null(NodePath(side)) as CSGBox3D
-			if wall != null:
-				# end the side containment where the corridor ends (local z -26.8) instead of 31 m past the street
-				var top_z: float = wall.position.z + wall.size.z * 0.5
-				wall.size.z = top_z + 26.8
-				wall.position.z = (top_z - 26.8) * 0.5
-	var breach: Node = get_node_or_null(^"BlastBreach")
-	if breach != null:
-		_add_split_wall(breach.get_node_or_null(^"Geometry/Walls") as Node3D, "WallBack",
-				Vector3(0.0, 2.0, 4.5), Vector3(32.0, 40.0, 1.0), CORRIDOR_GAP_HALF)
-		# The overlook rail opens onto the plaza's entry alcove.
-		_add_split_wall(breach.get_node_or_null(^"Geometry/Story") as Node3D, "OverlookRailSplit",
-				Vector3(0.0, 5.1, -229.5), Vector3(30.0, 2.2, 0.6), OVERLOOK_GAP_HALF)
-		var old_rail: Node = breach.get_node_or_null(^"Geometry/Story/OverlookRail")
-		if old_rail != null:
-			old_rail.get_parent().remove_child(old_rail)
-			old_rail.free()
-		# The side walls ran on to 310 m (through where the plaza now stands): end them at the plaza's south wall.
-		for side: String in ["Geometry/Walls/WallWest", "Geometry/Walls/WallEast"]:
-			var w: CSGBox3D = breach.get_node_or_null(NodePath(side)) as CSGBox3D
-			if w != null:
-				var back_z: float = w.position.z + w.size.z * 0.5
-				w.size.z = back_z + 236.5
-				w.position.z = (back_z - 236.5) * 0.5
-
-
-## Adds two wall boxes left and right of a centred gap (piece-local space, unrotated parents only).
-func _add_split_wall(parent: Node3D, wall_name: String, center: Vector3, size: Vector3, gap_half: float) -> void:
-	if parent == null:
+## The Level 4 prop camps of the two arenas kept here move with them; the walk camps go.
+func _move_l4_dressing() -> void:
+	var dressing: Node = get_node_or_null(^"Dressing")
+	if dressing == null:
 		return
-	var width: float = size.x * 0.5 - gap_half
-	if width <= 0.0:
-		return
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.2, 0.17, 0.15)
-	material.roughness = 1.0
-	for sign_x: int in [-1, 1]:
-		var box := CSGBox3D.new()
-		box.name = "%s_%s" % [wall_name, "W" if sign_x < 0 else "E"]
-		box.use_collision = true
-		box.size = Vector3(width, size.y, size.z)
-		box.material = material
-		box.position = Vector3(sign_x * (gap_half + width * 0.5), center.y, center.z)
-		parent.add_child(box)
-
-
-## Keeps the Shanty's wreck silhouette as the only one and moves it to the far end of the avenue.
-func _place_wreck() -> void:
-	var wreck: Node3D = get_node_or_null(wreck_path) as Node3D
-	if wreck == null:
-		return
-	wreck.position = WRECK_POSITION
-	wreck.scale = Vector3.ONE * WRECK_SCALE
+	for prop: Node in dressing.get_children():
+		var moved: bool = false
+		for prefix: String in L4_PIECES:
+			var piece: Node3D = get_node_or_null(NodePath(String(L4_PIECES[prefix][0]))) as Node3D
+			if piece != null and String(prop.name).begins_with(prefix):
+				var was: Transform3D = L4_PIECES[prefix][1]
+				(prop as Node3D).transform = piece.transform * was.affine_inverse() * (prop as Node3D).transform
+				moved = true
+				break
+		if not moved:
+			dressing.remove_child(prop)
+			prop.free()
 
 
 ## #782: floors, ceilings, scatter and tiny CSG pieces stop casting into the sun's shadow map; walls and

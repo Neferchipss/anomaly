@@ -2,7 +2,8 @@ extends RefCounted
 ## #902: Level 3's street dressing. Every SAM 3D prop stands on solid floor, outside the arena fight lanes and
 ## away from the reserved-colour lights, there are enough of them, and the extra draw items stay inside the budget.
 
-const SCENE_PATH := "res://levels/level3/level_3.tscn"
+## #1511: the Bazaar / Plaza street left Level 3; this is its old assembly until #1510 puts it in Level 2.
+const SCENE_PATH := "res://tests/fixtures/l3_street_assembly.tscn"
 const MIN_PROPS := 12
 ## Draw items the dressing may add: one per surface plus one for its ink pass, per prop (#777 gives no per-level entry).
 const DRAW_ITEM_BUDGET := 90

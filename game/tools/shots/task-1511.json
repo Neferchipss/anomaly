@@ -1,0 +1,14 @@
+{
+  "scene": "res://levels/level3/level_3.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 25,
+  "shots": [
+    {"name": "task-1511-join1-rampart-to-yard", "position": [0.0, 10.4, -34.4], "look_at": [0.0, 9.6, -50.0], "fov": 80},
+    {"name": "task-1511-join2-yard-to-foundry", "position": [-6.0, 7.0, -97.4], "look_at": [-6.0, 6.4, -115.0], "fov": 80},
+    {"name": "task-1511-join3-foundry-to-exit", "position": [-21.0, 2.0, -148.0], "look_at": [-21.0, 1.6, -169.0], "fov": 80},
+    {"name": "task-1511-join2-from-foundry", "position": [-6.0, 7.2, -116.0], "look_at": [-6.0, 6.0, -95.0], "fov": 80}
+  ]
+}
