@@ -23,6 +23,10 @@ func _root() -> Node:
 
 ## The real `Skills` autoload listens to the same `Events`; unhook it so only the test node pays.
 func _begin() -> void:
+	# Run alone, this file starts before the tree is live: wait, or no `_ready` connects anything.
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if not tree.root.is_inside_tree():
+		await tree.process_frame
 	DirAccess.remove_absolute(SKILLS_PATH)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PROGRESS))
 	var real: Node = _root().get_node_or_null(^"Skills")
@@ -63,7 +67,7 @@ func _earned(skills: Node) -> int:
 
 
 func test_first_boss_clear_pays_four() -> void:
-	_begin()
+	await _begin()
 	var skills: Node = _make_skills()
 	var paid: Array = []
 	var on_paid := func(source: StringName, amount: int) -> void: paid.append([source, amount])
@@ -80,7 +84,7 @@ func test_first_boss_clear_pays_four() -> void:
 
 
 func test_second_boss_clear_pays_nothing() -> void:
-	_begin()
+	await _begin()
 	var skills: Node = _make_skills()
 	Events.boss_defeated.emit()
 	Events.boss_defeated.emit()
@@ -90,7 +94,7 @@ func test_second_boss_clear_pays_nothing() -> void:
 
 
 func test_borrowed_time_boss_clear_pays_nothing() -> void:
-	_begin()
+	await _begin()
 	# The real BadIdeas autoload: Spare Parts on a finished level is Borrowed Time.
 	var bi: Node = _root().get_node(^"BadIdeas")
 	bi.set("autosave", false)
@@ -124,7 +128,7 @@ func test_borrowed_time_boss_clear_pays_nothing() -> void:
 
 
 func test_boss_clear_survives_save_and_load() -> void:
-	_begin()
+	await _begin()
 	var skills: Node = _make_skills()
 	Events.boss_defeated.emit()
 	_drop([skills])
