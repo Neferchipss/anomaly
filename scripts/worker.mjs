@@ -437,6 +437,10 @@ async function waitForPrCi(n) {
   if (!pr) return null;
   const until = Date.now() + 35 * MIN;
   while (Date.now() < until) {
+    // a long CI queue parks finished workers for 35 min with tasks waiting (2026-12-12): take the next task instead;
+    // a red build then goes back through the orchestrator
+    const queued = (ghJson(['run', 'list', '--repo', REPO, '--workflow', 'game-build.yml', '--status', 'queued', '--limit', '50', '--json', 'databaseId']) || []).length;
+    if (queued > 15) { log(`#${n}: ${queued} builds queued, not waiting for CI`); return null; }
     await new Promise((r) => setTimeout(r, MIN));
     const checks = ghJson(['pr', 'checks', String(pr.number), '--repo', REPO, '--json', 'name,state,link']) || [];
     const ci = checks.filter((c) => /^(tests|build)/.test(c.name));
