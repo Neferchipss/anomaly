@@ -2099,7 +2099,7 @@ distance_fade_length = 10.0
 transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -2.8, 0.0, -16.0)
 
 [node name="Sign02" parent="LevelSigns" instance=ExtResource("sg_sign_02")]
-transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 11.0, 0.0, -86.0)
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 11.0, 0.0, -161.0)
 
 [node name="TableauDinnerTable" parent="LevelSigns" instance=ExtResource("sg_tableau_dinner_table")]
-transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 11.5, 0.0, -62.0)
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 11.5, 0.0, -137.0)

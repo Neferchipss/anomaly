@@ -8,8 +8,8 @@
   "shots": [
     {
       "name": "task-854-level1-dinner-table-8m",
-      "position": [6.5, 1.7, -55.0],
-      "look_at": [11.5, 1.0, -62.0],
+      "position": [6.5, 1.7, -130.0],
+      "look_at": [11.5, 1.0, -137.0],
       "fov": 68
     }
   ]
