@@ -23,3 +23,6 @@ Real-world references for what the objects are; the art bible and our concept ar
 - [x] No amber, cyan, red or acid green on decoration; slate kit material only.
 - [x] Chutes, doors, slits, hooks and pickups are not covered.
 - [x] Before and after shots from the same three cameras.
+
+## Small pieces (#858)
+The same blast-wall / pillbox references: real bunker faces carry conduit, vent boxes, hatches and rivet plates in clusters at head height, with bare wall between them. Layout: `game/levels/level4/dress_small_pieces.py`. Slate material only (the orange reads red in shade).
