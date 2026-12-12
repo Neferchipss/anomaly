@@ -106,6 +106,28 @@ func test_rays_hit_the_baked_colliders_where_they_hit_the_blockout() -> void:
 			fail("%s: only %d of %d sample rays hit anything" % [piece["baked"], hits, SAMPLES])
 
 
+## Section streaming (#779) sets far pieces to PROCESS_MODE_DISABLED; the CSG colliders stay solid then, so the baked
+## bodies must too. Props' own bodies leave the physics space in both, so the blockout is the reference.
+func test_baked_colliders_stay_solid_when_the_piece_is_streamed_out() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for piece: Dictionary in PIECES:
+		var rays: Array = _sample_rays(piece["half"] as Vector2, String(piece["baked"]).hash())
+		var expected: Array = await _cast_all(tree, String(piece["blockout"]), rays, Node.PROCESS_MODE_DISABLED)
+		var actual: Array = await _cast_all(tree, String(piece["baked"]), rays, Node.PROCESS_MODE_DISABLED)
+		var hits: int = 0
+		for i: int in rays.size():
+			var e: Variant = expected[i]
+			var a: Variant = actual[i]
+			if e == null and a == null:
+				continue
+			if e == null or a == null or (e as Vector3).distance_to(a as Vector3) > TOLERANCE_M:
+				fail("%s ray %d streamed out: blockout %s, baked %s" % [piece["baked"], i, str(e), str(a)])
+				continue
+			hits += 1
+		if hits < SAMPLES * 3 / 4:
+			fail("%s streamed out: only %d of %d sample rays hit anything" % [piece["baked"], hits, SAMPLES])
+
+
 func _sample_rays(half: Vector2, seed_value: int) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -126,7 +148,7 @@ func _sample_rays(half: Vector2, seed_value: int) -> Array:
 
 
 ## Hit position (or null) of each ray against one freshly loaded scene.
-func _cast_all(tree: SceneTree, path: String, rays: Array) -> Array:
+func _cast_all(tree: SceneTree, path: String, rays: Array, mode: int = Node.PROCESS_MODE_INHERIT) -> Array:
 	var root: Node3D = _load(path)
 	var out: Array = []
 	if root == null:
@@ -142,6 +164,8 @@ func _cast_all(tree: SceneTree, path: String, rays: Array) -> Array:
 	tree.root.add_child(root)
 	for i: int in 4:
 		await tree.physics_frame
+	root.process_mode = mode as Node.ProcessMode
+	await tree.physics_frame
 	var space: PhysicsDirectSpaceState3D = root.get_world_3d().direct_space_state
 	for r: Variant in rays:
 		var pair: Array = r

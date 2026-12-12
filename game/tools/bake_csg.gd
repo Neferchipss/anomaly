@@ -256,6 +256,8 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 	if body != null:
 		body.collision_layer = maxi(layer, 0)
 		body.collision_mask = maxi(mask, 0)
+		# CSG collision stays solid when section streaming disables the piece; the default (REMOVE) would not.
+		body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 
 	var number: int = 0
 	for key: String in keys:

@@ -1242,6 +1242,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 16.5)
 [node name="Walls" type="Node3D" parent="Geometry" unique_id=1769690943]
 
 [node name="EntryAlcoveWallBack" type="StaticBody3D" parent="Geometry/Walls" unique_id=1289172071]
+disable_mode = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 19.7)
 
 [node name="BakedMesh_0_wall_lower_mat" type="MeshInstance3D" parent="Geometry/Walls/EntryAlcoveWallBack" unique_id=4075945]
@@ -2173,6 +2174,7 @@ script = ExtResource("20_k38d7")
 script = ExtResource("22_qu3ti")
 
 [node name="BakedCollision" type="StaticBody3D" parent="." unique_id=1541363946]
+disable_mode = 2
 
 [node name="ArenaFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=2100166598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)

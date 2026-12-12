@@ -952,6 +952,7 @@ omni_range = 10.5
 [node name="Walls" type="Node3D" parent="Geometry" unique_id=843235410]
 
 [node name="EntryTunnelBack" type="StaticBody3D" parent="Geometry/Walls" unique_id=563280597]
+disable_mode = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 22.2)
 
 [node name="BakedMesh_0_wall_lower_mat" type="MeshInstance3D" parent="Geometry/Walls/EntryTunnelBack" unique_id=823003045]
@@ -1596,6 +1597,7 @@ script = ExtResource("23_4f1x8")
 script = ExtResource("25_8p4v3")
 
 [node name="BakedCollision" type="StaticBody3D" parent="." unique_id=1457801971]
+disable_mode = 2
 
 [node name="BasinFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=613394289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
