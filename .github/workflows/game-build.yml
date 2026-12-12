@@ -149,7 +149,8 @@ jobs:
   build:
     needs: tests
     if: always()   # a skipped required check would count as passing, so always run and gate below
-    runs-on: ubuntu-latest
+    # PR gate is two echo steps: it may run on a local runner too (main exports, so main stays on GitHub).
+    runs-on: ${{ github.event_name == 'pull_request' && vars.CI_LOCAL == 'on' && fromJSON('["self-hosted","linux","anomaly-local"]') || 'ubuntu-latest' }}
     steps:
       - name: All test shards must pass
         if: needs.tests.result != 'success'
