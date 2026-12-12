@@ -115,6 +115,29 @@ func test_charge_signals_wind_up_run_and_stop() -> void:
 	_cleanup(world)
 
 
+func test_stagger_mid_charge_stops_the_run_loop() -> void:
+	# #1601: a Rage shot or Burst staggers the Brute mid-charge without `charge_ended`
+	var world := _make_world()
+	var brute: Node3D = _spawn(world)
+	await _tree().physics_frame
+	var audio: AudioScript = brute.get_node("BruteAudio")
+	brute.emit_signal(&"charge_windup_started", 0.6)
+	brute.emit_signal(&"stagger_started", 2.0, 1.0)
+	_check(not audio.get_player(&"charge_windup").playing, "wind-up kept playing after a stagger")
+	brute.emit_signal(&"charge_started", Vector3.FORWARD)
+	_check(audio.is_charge_running(), "run loop did not start on charge_started")
+	brute.emit_signal(&"stagger_started", 2.0, 1.0)
+	_check(not audio.is_charge_running(), "run loop kept looping after a stagger mid-charge")
+	_check(not audio.get_player(&"wall_hit").playing, "a stagger is not a wall crunch")
+	_check(audio.is_presence_playing(), "a stagger must not silence the Brute's presence loop")
+	# a normal charge after the stagger still starts and stops as before
+	brute.emit_signal(&"charge_started", Vector3.FORWARD)
+	_check(audio.is_charge_running(), "run loop did not start again after the stagger")
+	brute.emit_signal(&"charge_ended", false, 12.0)
+	_check(not audio.is_charge_running(), "run loop kept going after charge_ended")
+	_cleanup(world)
+
+
 func test_wall_hit_only_when_the_charge_hits_a_wall() -> void:
 	var world := _make_world()
 	var brute: Node3D = _spawn(world)
