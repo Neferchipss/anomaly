@@ -308,8 +308,9 @@ def key_ring():
         sx0, sy0 = bc[0] + 0.012 * c, bc[1] + 0.012 * s
         p.box((sx0 + ln / 2 * c, sy0 + ln / 2 * s, z), (ln, 0.012, 0.008), sw, rot=rot_z(a))
         for k in range(3):
-            tx = sx0 + (ln * 0.55 + 0.02 * k) * c - 0.009 * s
-            ty = sy0 + (ln * 0.55 + 0.02 * k) * s + 0.009 * c
+            along = min(ln * 0.55 + 0.02 * k, ln)  # past the shaft end a tooth floats free
+            tx = sx0 + along * c - 0.009 * s
+            ty = sy0 + along * s + 0.009 * c
             p.box((tx, ty, z), (0.011, 0.012, 0.008), sw, rot=rot_z(a))
     return p.finish()
 
@@ -320,8 +321,10 @@ def spoon():
             (0.027, 0.021), (0.024, 0.013), (0.012, 0.0075), (0.0, 0.0065)]
     p.lathe(prof, 12, METAL, cx=0.0, cy=0.06, sx=0.82, sy=1.0,
             sws=[METAL, METAL, METAL, BONE_SH, BONE_SH, INK, INK, INK])
-    pts = [(0.0, 0.0, 0.014), (0.0, -0.05, 0.012), (0.0, -0.09, 0.012), (0.0, -0.125, 0.02), (0.0, -0.135, 0.034)]
-    widths = [0.010, 0.0085, 0.0095, 0.012, 0.0115]
+    # the first two points run a narrow neck up into the bowl's near wall (#1717)
+    pts = [(0.0, 0.034, 0.016), (0.0, 0.018, 0.0145),
+           (0.0, 0.0, 0.014), (0.0, -0.05, 0.012), (0.0, -0.09, 0.012), (0.0, -0.125, 0.02), (0.0, -0.135, 0.034)]
+    widths = [0.0065, 0.0048, 0.010, 0.0085, 0.0095, 0.012, 0.0115]
     rings = [[Vector((-wd, y, z + 0.0016)), Vector((wd, y, z + 0.0016)), Vector((wd, y, z - 0.0016)),
               Vector((-wd, y, z - 0.0016))] for (x, y, z), wd in zip(pts, widths)]
     p.loft(rings, METAL)  # handle, bent up at the end
@@ -338,9 +341,11 @@ def dog_tag():
         p.box((0, y, t + 0.001), (bw, 0.006, 0.002), INK)
     p.box((w / 2 - 0.008, -h / 2 + 0.01, t + 0.0008), (0.016, 0.016, 0.0016), RUST, rot=rot_z(0.4))
     n = 15
+    cy = h / 2 - 0.013 + 0.05  # the loop's lowest point runs through the tag's hole
+    loop = [(0.06 * math.cos(math.tau * i / n), cy + 0.05 * math.sin(math.tau * i / n), 0.005) for i in range(n)]
+    p.tube(loop, 0.0028, 4, METAL, closed_path=True)  # the wire the balls sit on
     for i in range(n):  # ball chain, a loose loop beside the tag
-        a = math.tau * i / n
-        sx, sy, sz, r = 0.06 * math.cos(a), h / 2 + 0.045 + 0.05 * math.sin(a), 0.005, 0.0052
+        sx, sy, sz, r = *loop[i], 0.0052
         p.lathe([(0, sz - r), (r, sz - r * 0.3), (r, sz + r * 0.3), (0, sz + r)], 5,
                 METAL if i % 6 else BONE_SH, cx=sx, cy=sy)
     return p.finish()

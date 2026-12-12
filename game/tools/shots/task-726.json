@@ -1,0 +1,13 @@
+{
+  "scene": "res://ui/hud/proof/hud_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-726-too-far", "spawn_scene": "res://player/dev/state_grapple_fail_too_far.tscn", "spawn_position": [0, 0, 0], "position": [0, 2, 8], "fov": 70},
+    {"name": "task-726-blocked", "spawn_scene": "res://player/dev/state_grapple_fail_blocked.tscn", "spawn_position": [0, 0, 0], "position": [0, 2, 8], "fov": 70},
+    {"name": "task-726-reloading", "spawn_scene": "res://player/dev/state_grapple_fail_locked.tscn", "spawn_position": [0, 0, 0], "position": [0, 2, 8], "fov": 70}
+  ]
+}
