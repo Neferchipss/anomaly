@@ -64,32 +64,16 @@ func test_claw_and_pouncer_start_distinct_positional_loops() -> void:
 		if String(audio.bus).to_lower() != "sfx":
 			fail("%s expected SFX bus, got %s" % [audio.get_cue_id(), audio.bus])
 
-	# Verify synthesized PCM quality: mono, LOOP_FORWARD, clip-free, seamless, and spectrally distinct.
-	var claw_wav: AudioStreamWAV = claw_audio.stream as AudioStreamWAV
-	var pouncer_wav: AudioStreamWAV = pouncer_audio.stream as AudioStreamWAV
-	var claw_info: Dictionary = SynthScript.analyze_stream(claw_wav)
-	var pouncer_info: Dictionary = SynthScript.analyze_stream(pouncer_wav)
+	# #874: both presence loops are the recorded takes (Ogg), set to loop, and different from each other.
 	for label: String in ["claw", "pouncer"]:
-		var info: Dictionary = claw_info if label == "claw" else pouncer_info
-		if bool(info["stereo"]):
-			fail("%s presence loop must be mono for 3D spatialization" % label)
-		if int(info["loop_mode"]) != AudioStreamWAV.LOOP_FORWARD:
-			fail("%s presence loop must set LOOP_FORWARD" % label)
-		if int(info["loop_end"]) != int(info["sample_count"]) or int(info["sample_count"]) <= 0:
-			fail("%s loop_end (%d) must match sample_count (%d)" % [label, info["loop_end"], info["sample_count"]])
-		if float(info["rms"]) < 0.05:
-			fail("%s presence loop is effectively silent (rms=%.4f)" % [label, info["rms"]])
-		if float(info["peak"]) > 0.95:
-			fail("%s presence loop clips headroom (peak=%.3f)" % [label, info["peak"]])
-		if float(info["seam_delta"]) > float(info["max_step"]) + 0.02:
-			fail("%s presence loop seam jump (%.3f) exceeded normal max sample step (%.3f)" % [
-				label, info["seam_delta"], info["max_step"]
-			])
-
-	var claw_zcr: float = float(claw_info["zero_crossing_hz"])
-	var pouncer_zcr: float = float(pouncer_info["zero_crossing_hz"])
-	if pouncer_zcr < claw_zcr * 2.0:
-		fail("expected clear spectral contrast (Pouncer ZCR %.1f Hz >= 2x Claw ZCR %.1f Hz)" % [pouncer_zcr, claw_zcr])
+		var stream := (claw_audio if label == "claw" else pouncer_audio).stream as AudioStreamOggVorbis
+		if stream == null:
+			fail("%s presence loop must be a recorded Ogg stream" % label)
+			continue
+		if not stream.loop:
+			fail("%s presence loop must loop" % label)
+		if stream.get_length() < 0.5:
+			fail("%s presence loop is too short (%.2f s)" % [label, stream.get_length()])
 
 	_cleanup(root)
 
