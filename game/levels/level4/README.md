@@ -102,7 +102,7 @@ Greybox, **58 × 48 m** yard + a **15 m** east Munitions Bunker that the wreck b
 
 **Tiers.** `0 m` yard floor and annex; `+3.25 m` SW/SE terraces (ramped); `+6.0/6.5 m` bunker roofs (`Ledge_WestBunker`, `Ledge_NorthBunker`, satchel blast-jump shortcuts, sit under `Geometry/SatchelLedges`); `+7.0 m` armoured rail-gantry deck (grapple/satchel only). Walls are 18.5 m tall with inward lips (`>= 10 m` above the gantry).
 
-**Grapple hooks (8, `GrapplePoints/`).** `Grapple_GantryWest/East` (20 m apart, one is visible from the entry), `Grapple_WestBunker`, `Grapple_NorthBunker`, `Grapple_SWTerrace`, `Grapple_SETerrace`, plus `Grapple_BunkerGap` (-2, 7.5, -18) and `Grapple_TerraceGap` (0, 6, 18) so no hook is a dead end (#730; every hook has 2+ others within 25 m, tested by `test_hook_neighbours.gd`); every hook has a neighbour 18–24 m away and a sight line from walkable ground within 25 m.
+**Grapple hooks (6, `GrapplePoints/`).** `Grapple_GantryWest/East` (20 m apart, one is visible from the entry), `Grapple_WestBunker`, `Grapple_NorthBunker`, `Grapple_SWTerrace`, `Grapple_SETerrace`. The `BunkerGap` and `TerraceGap` hooks (#730) were removed in #1207: a wide arena has 5-6 hooks and every hook's nearest neighbour is 18-24 m away (`test_arena_hook_rules.gd`); every hook keeps a sight line from walkable ground within 25 m.
 
 **Cover.** 7 open-backed `2.2 m` tank traps (`Geometry/TankTraps`), 6 `1.1 m` barriers + 2 `1.1 m` crates (`Geometry/Cover`), the `2.2 m` annex centre block (the flank loop circles it).
 

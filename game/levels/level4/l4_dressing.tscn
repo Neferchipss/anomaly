@@ -24,26 +24,47 @@ transform = Transform3D(0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, 0.9397, -3.5, 1.
 [node name="TrenchRadio" parent="." instance=ExtResource("3_p")]
 transform = Transform3D(-0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, -0.9397, 3.6, 1.28, -148)
 
+[node name="RimJerry" parent="." instance=ExtResource("5_p")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 11.7, 3.84, -61)
+
 [node name="RimRadio" parent="." instance=ExtResource("3_p")]
 transform = Transform3D(-0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, -0.9397, -12.8, 3.84, -78.6)
 
-[node name="GateJerry" parent="." instance=ExtResource("5_p")]
+[node name="GateSandbags" parent="." instance=ExtResource("6_p")]
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 13, 3.84, -208)
 
+[node name="GateJerry" parent="." instance=ExtResource("5_p")]
+transform = Transform3D(0.7660, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.7660, 11.7, 3.84, -207)
+
+[node name="A1Sandbags" parent="." instance=ExtResource("6_p")]
+transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, -10.8, 0.34, -261.2)
+
 [node name="A1Jerry" parent="." instance=ExtResource("5_p")]
-transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, -10.8, 3.84, -261.2)
+transform = Transform3D(0.8660, 0, -0.5000, 0, 1, 0, 0.5000, 0, 0.8660, -8.1, 0.34, -261.6)
 
 [node name="HallRadio" parent="." instance=ExtResource("3_p")]
-transform = Transform3D(-0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, -0.9397, 12.5, 3.84, -283.7)
+transform = Transform3D(-0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, -0.9397, 12.5, 0.34, -283.7)
+
+[node name="HallJerry" parent="." instance=ExtResource("5_p")]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, -13.4, 0.34, -316.2)
+
+[node name="DeckJerry" parent="." instance=ExtResource("5_p")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 12.4, 8.02, -417.5)
 
 [node name="DeckRadio" parent="." instance=ExtResource("3_p")]
-transform = Transform3D(-0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, -0.9848, 13.2, 11.52, -436)
+transform = Transform3D(-0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, -0.9848, 13.2, 8.02, -436)
+
+[node name="YardSandbags" parent="." instance=ExtResource("6_p")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -80.8, -3.16, -446)
 
 [node name="YardJerry" parent="." instance=ExtResource("5_p")]
-transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -80.8, 0.34, -446)
+transform = Transform3D(0.8660, 0, -0.5000, 0, 1, 0, 0.5000, 0, 0.8660, -79.6, -3.16, -445.4)
+
+[node name="YardRadio" parent="." instance=ExtResource("3_p")]
+transform = Transform3D(-0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, -0.9848, -45.6, -3.16, -472)
 
 [node name="YardGas" parent="." instance=ExtResource("4_p")]
-transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, -45.6, 0.34, -470)
+transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, -45.6, -3.16, -470)
 
 [node name="YardSpool" parent="." instance=ExtResource("2_p")]
-transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -45.5, 0.34, -467.8)
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -45.5, -3.16, -467.8)
