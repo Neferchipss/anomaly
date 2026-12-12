@@ -17,11 +17,17 @@ const EDGE_MAX_M := 6.0
 ## A boundary is a wall at least this tall (rays start this far above the pickup).
 const WALL_PROBE_UP_M := 8.0
 const RAY_DIRS := 16
-## Arenas still being built, keyed by the scene file stem the finished arena will have.
-## If the scene exists, it is checked like any other; if not, the row prints as pending.
-const KNOWN_PENDING: Dictionary = {
-	"l4_a1_checkpoint_rampart": "#449 Level 4 Arena 1 (Checkpoint Rampart)",
-	"l5_a1_furnace_foundry": "#452 Level 5 Arena 1 (Furnace Foundry)",
+## Task #1208: exactly one large health per arena (DESIGN D-003 proposal C), high or exposed;
+## ammo in both halves of the arena (split at the middle of the entry-to-exit-door line).
+const LARGE_HEALTH_SCENE := "res://pickups/health_large.tscn"
+## "High": at least this far above the arena origin plane.
+const LARGE_HIGH_Y_M := 1.0
+## "Exposed": within this distance of the outer wall.
+const LARGE_EDGE_M := 4.0
+const AMMO_KINDS: Array[StringName] = [&"ammo_rifle", &"ammo_volley"]
+## Large health pickups outside the arena fight (a secret annex room), by scene stem.
+const LARGE_HEALTH_EXEMPT: Dictionary = {
+	"l4_a2_killing_yard": ["HealthLarge_AnnexCache"],
 }
 ## Stages that are not `Arena` scenes with hand-placed pickups, with the reason.
 const EXEMPT: Dictionary = {
@@ -32,7 +38,7 @@ const EXEMPT: Dictionary = {
 ## must stand on solid floor and not in a collider, but are exempt from the 6 m edge rule and do
 ## NOT count toward the minimums, so a fight never depends on a pickup in the open.
 const CENTRAL_BONUS: Dictionary = {
-	"l2_a2_hanging_derrick": ["HealthSmall_Landing"],
+	"l2_a2_hanging_derrick": ["HealthSmall_Landing", "HealthLarge_LandingFar"],
 	"l3_a2_overpass_plaza": ["HealthLarge_OverpassDeck", "Satchel_OverpassEast"],
 	"l4_a2_killing_yard": ["HealthLarge_Gantry", "HealthSmall_WestBunkerRoof"],
 	"l5_a1_furnace_foundry": ["Satchel_PitFloor"],
@@ -51,13 +57,6 @@ func test_every_arena_has_edge_pickups() -> void:
 	if scenes.size() < 7:
 		fail("expected at least 7 arena scenes in Levels 1-5, found %d" % scenes.size())
 	var rows: Array[String] = []
-	for stem: String in KNOWN_PENDING:
-		var found := false
-		for path: String in scenes:
-			if path.get_file().get_basename() == stem:
-				found = true
-		if not found:
-			rows.append("%-26s pending: %s" % [stem, KNOWN_PENDING[stem]])
 	for path: String in scenes:
 		var row: String = await _check_arena(tree, path)
 		rows.append(row)
@@ -88,16 +87,25 @@ func _check_arena(tree: SceneTree, path: String) -> String:
 		fail("%s: no Pickups / PickupSpots container" % stem)
 	else:
 		var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
+		var larges: Array[Node3D] = []
+		var ammo: Array[Node3D] = []
 		for p: Node in container.get_children():
 			if not (p is Node3D) or p.get("pickup_kind") == null:
 				continue
 			var kind: StringName = p.get("pickup_kind")
+			if kind == &"health" and p.scene_file_path == LARGE_HEALTH_SCENE \
+					and not LARGE_HEALTH_EXEMPT.get(stem, []).has(String(p.name)):
+				larges.append(p as Node3D)
+			if AMMO_KINDS.has(kind):
+				ammo.append(p as Node3D)
 			var bonus: bool = CENTRAL_BONUS.get(stem, []).has(String(p.name))
 			var at_edge: bool = _check_placement(stem, p as Node3D, kind, space, bonus)
 			if bonus or not at_edge:
 				counts[&"bonus"] += 1
 				continue
 			counts[kind if counts.has(kind) else &"other"] += 1
+		_check_large_health(stem, larges, space)
+		_check_ammo_halves(stem, scene, ammo)
 		var health: int = counts[&"health"]
 		var rifle: int = counts[&"ammo_rifle"]
 		var volley: int = counts[&"ammo_volley"]
@@ -116,6 +124,61 @@ func _check_arena(tree: SceneTree, path: String) -> String:
 	return "%-26s %5d  %5d  %6d  %7d  %6d  %8d" % [
 		stem, counts[&"health"], counts[&"ammo_rifle"], counts[&"ammo_volley"],
 		counts[&"satchel"], counts[&"other"], counts[&"bonus"]]
+
+
+## Exactly one large health, high or exposed (not a floor-level spot in the open).
+func _check_large_health(stem: String, larges: Array[Node3D], space: PhysicsDirectSpaceState3D) -> void:
+	if larges.size() != 1:
+		fail("%s: needs exactly 1 large health pickup, has %d" % [stem, larges.size()])
+		return
+	var pos: Vector3 = larges[0].global_position
+	var wall: float = _nearest_wall(pos, space)
+	if pos.y < LARGE_HIGH_Y_M and wall > LARGE_EDGE_M:
+		fail("%s: %s at %s is neither above the floor (y >= %.1f) nor within %.0f m of the outer wall (%.1f m)"
+				% [stem, larges[0].name, str(pos), LARGE_HIGH_Y_M, LARGE_EDGE_M, wall])
+
+
+## At least one ammo pickup on each side of the middle of the entry-to-exit line.
+func _check_ammo_halves(stem: String, scene: Node3D, ammo: Array[Node3D]) -> void:
+	var entry: Node3D = scene.get_node_or_null(^"PlayerSpawn") as Node3D
+	if entry == null:
+		entry = scene.get_node_or_null(^"Player") as Node3D
+	var exit_door: Node3D = scene.get_node_or_null(^"Arena/Doors/ExitDoor") as Node3D
+	if entry == null or exit_door == null:
+		fail("%s: no PlayerSpawn/Player or Arena/Doors/ExitDoor to split the arena by" % stem)
+		return
+	var a: Vector3 = entry.global_position
+	var b: Vector3 = exit_door.global_position
+	a.y = 0.0
+	b.y = 0.0
+	var axis: Vector3 = b - a
+	var mid: float = axis.length_squared() * 0.5
+	var near_entry := 0
+	var near_exit := 0
+	for p: Node3D in ammo:
+		var q: Vector3 = p.global_position
+		q.y = 0.0
+		if (q - a).dot(axis) < mid:
+			near_entry += 1
+		else:
+			near_exit += 1
+	if near_entry < 1 or near_exit < 1:
+		fail("%s: ammo must sit in both halves of the arena (entry half %d, exit half %d)"
+				% [stem, near_entry, near_exit])
+
+
+func _nearest_wall(pos: Vector3, space: PhysicsDirectSpaceState3D) -> float:
+	var nearest: float = INF
+	for i: int in range(RAY_DIRS):
+		var ang: float = TAU * float(i) / float(RAY_DIRS)
+		var dir := Vector3(cos(ang), 0.0, sin(ang))
+		var from: Vector3 = pos + Vector3(0, WALL_PROBE_UP_M, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * (EDGE_MAX_M + 20.0))
+		q.collide_with_areas = false
+		var hit: Dictionary = space.intersect_ray(q)
+		if not hit.is_empty():
+			nearest = minf(nearest, from.distance_to(hit["position"] as Vector3))
+	return nearest
 
 
 ## Returns true when the pickup counts as an edge pickup (floor, free, within the edge range).

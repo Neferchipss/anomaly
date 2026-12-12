@@ -36,8 +36,8 @@ func test_c5a_breach_intake() -> void:
 	if tree.get_nodes_in_group(&"fuse_bank").size() < 6:
 		fail("C5A needs >= 6 fuse-bank stubs along the descent")
 	for fb: Node in tree.get_nodes_in_group(&"fuse_bank"):
-		if not fb.get_meta(&"d006_stub", false):
-			fail("fuse bank %s lacks d006_stub meta" % fb.name)
+		if not fb.get_meta(&"salvage_prop", false):
+			fail("fuse bank %s lacks salvage_prop meta" % fb.name)
 	for l: String in ["L1", "L2", "L3", "L4"]:
 		var found: bool = false
 		for c: Node in tree.get_nodes_in_group(&"siphon_cable"):
@@ -92,7 +92,7 @@ func test_c5b_spine_catwalk() -> void:
 	if scene.get_node_or_null("BossHallEntryFrame") == null:
 		fail("C5B missing BossHallEntryFrame")
 	var terminal: Node = scene.get_node_or_null("SkillTerminal")
-	if terminal == null or not terminal.is_in_group(&"skill_terminal") or not terminal.get_meta(&"d005_stub", false):
+	if terminal == null or not terminal.is_in_group(&"skill_terminal") or not terminal.get_meta(&"skill_terminal", false):
 		fail("C5B needs the D-005 SkillTerminal stub")
 	var cache: Node = scene.get_node_or_null("SupplyCache")
 	if cache == null or cache.get_child_count() < 4:
