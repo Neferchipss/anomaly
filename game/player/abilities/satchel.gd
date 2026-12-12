@@ -1,8 +1,8 @@
 extends Node
 ## Satchel charge ability (`Player/Abilities/Satchel`, DESIGN → Satchel charge, D-002).
 ## Press `satchel` (G / LT) to throw a sticky charge; press again (including mid-air) to detonate.
-## Damages Damageables in range with linear falloff and line of sight (never weakpoint, never
-## self-damage), pushes bodies via `Events.explosion`, and launches the player for a blast jump.
+## Damages Damageables in range (full inside the core radius, then linear falloff) with line of
+## sight (never weakpoint, never self-damage), pushes bodies via `Events.explosion`, and launches the player for a blast jump.
 
 signal thrown(charge: Node3D)
 signal detonated(origin: Vector3, radius: float)
@@ -255,7 +255,8 @@ func _damage_target_with_falloff(
 	radius: float,
 	peak_damage: float,
 ) -> void:
-	var falloff: float = clampf(1.0 - (dist / radius), 0.0, 1.0)
+	var core: float = Tune.data.satchel_core_radius_m
+	var falloff: float = clampf((radius - dist) / maxf(radius - core, 0.001), 0.0, 1.0)
 	var raw_damage: float = peak_damage * falloff
 	if raw_damage <= 0.0:
 		return

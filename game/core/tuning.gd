@@ -881,10 +881,13 @@ var aim_assist_slowdown: float:
 @export_range(1, 20, 1) var satchel_max: int = 3
 ## Satchels carried at the start of a level (DESIGN.md, D-002).
 @export_range(0, 20, 1) var satchel_start: int = 2
-## Peak blast damage at centre with linear falloff over `satchel_radius_m` (D-002: 80; never weakpoint).
+## Peak blast damage (D-002: 80; never weakpoint): full inside `satchel_core_radius_m`, then a straight
+## line down to 0 at `satchel_radius_m`.
 @export_range(0.0, 1000.0, 1.0) var satchel_damage: float = 80.0
 ## Blast radius in metres for damage, knockback and blast jumping (DESIGN.md).
 @export_range(0.5, 30.0, 0.25) var satchel_radius_m: float = 5.0
+## Inner blast radius (m) that takes the full `satchel_damage` (#1554: a charge in a Claw ring kills it).
+@export_range(0.0, 30.0, 0.25) var satchel_core_radius_m: float = 3.0
 ## Target blast-jump apex (m) when detonating at the player's feet (~21.2 m/s at g=28).
 @export_range(1.0, 25.0, 0.25) var satchel_blast_jump_m: float = 8.0
 ## Target blast-jump apex (m) at the outer edge of the blast radius (DESIGN.md, D-002).
