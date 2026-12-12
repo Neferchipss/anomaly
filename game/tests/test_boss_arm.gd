@@ -57,6 +57,11 @@ func _make(target_pos := Vector3(0.0, 0.0, -9.0)) -> Array:
 	target.position = target_pos
 	root.add_child(target)
 	arm.set_target(target)
+	# Run alone, the file starts inside SceneTree._initialize, before the tree has processed a frame:
+	# nodes added to /root are not yet inside the tree (no _ready, @onready vars null), so attack()
+	# was refused. Wait a frame so the arm is live whatever ran before.
+	if not arm.is_inside_tree():
+		await tree.process_frame
 	arm.set_active(true)
 	return [root, arm, target]
 
@@ -81,7 +86,7 @@ func _measure_tell(arm: BossArm, kind: StringName) -> float:
 func test_tell_times() -> void:
 	var expect := {&"slam": 1.2, &"sweep": 1.0, &"jab": 0.6}
 	for kind: StringName in expect:
-		var parts: Array = _make()
+		var parts: Array = await _make()
 		var arm: BossArm = parts[1]
 		var emitted: Array[float] = []
 		arm.tell_started.connect(func(_k: StringName, s: float) -> void: emitted.append(s))
@@ -94,7 +99,7 @@ func test_tell_times() -> void:
 
 
 func test_attack_started_signal_and_busy() -> void:
-	var parts: Array = _make()
+	var parts: Array = await _make()
 	var arm: BossArm = parts[1]
 	var kinds: Array[StringName] = []
 	arm.attack_started.connect(func(k: StringName) -> void: kinds.append(k))
@@ -113,7 +118,7 @@ func test_attack_started_signal_and_busy() -> void:
 
 
 func test_only_jab_is_parryable() -> void:
-	var parts: Array = _make()
+	var parts: Array = await _make()
 	var arm: BossArm = parts[1]
 	for kind: StringName in [&"slam", &"sweep", &"jab"]:
 		var want: bool = kind == &"jab"
@@ -131,7 +136,7 @@ func test_only_jab_is_parryable() -> void:
 
 
 func test_slam_hits_inside_circle_only() -> void:
-	var parts: Array = _make()
+	var parts: Array = await _make()
 	var arm: BossArm = parts[1]
 	var target: DummyTarget = parts[2]
 	arm.attack(&"slam")
@@ -151,7 +156,7 @@ func test_slam_hits_inside_circle_only() -> void:
 
 
 func test_sweep_hits_on_floor_and_jump_clears() -> void:
-	var parts: Array = _make(Vector3(0.0, 0.0, -9.0))
+	var parts: Array = await _make(Vector3(0.0, 0.0, -9.0))
 	var arm: BossArm = parts[1]
 	var target: DummyTarget = parts[2]
 	arm.attack(&"sweep")
@@ -169,7 +174,7 @@ func test_sweep_hits_on_floor_and_jump_clears() -> void:
 
 
 func test_jab_unparried_hits() -> void:
-	var parts: Array = _make()
+	var parts: Array = await _make()
 	var arm: BossArm = parts[1]
 	var target: DummyTarget = parts[2]
 	target.parry().parry_it = false
@@ -181,7 +186,7 @@ func test_jab_unparried_hits() -> void:
 
 
 func test_parry_exposes_joint_for_3s_at_x1_5() -> void:
-	var parts: Array = _make()
+	var parts: Array = await _make()
 	var arm: BossArm = parts[1]
 	var target: DummyTarget = parts[2]
 	var joint: BossArmJoint = arm.joint_damageable
@@ -211,7 +216,7 @@ func test_parry_exposes_joint_for_3s_at_x1_5() -> void:
 
 
 func test_joint_death_emits_destroyed_once_and_arm_goes_still() -> void:
-	var parts: Array = _make()
+	var parts: Array = await _make()
 	var arm: BossArm = parts[1]
 	var count: Array[int] = [0]
 	arm.destroyed.connect(func() -> void: count[0] += 1)
@@ -241,7 +246,7 @@ func test_joint_death_emits_destroyed_once_and_arm_goes_still() -> void:
 
 
 func test_controller_api() -> void:
-	var parts: Array = _make()
+	var parts: Array = await _make()
 	var arm: BossArm = parts[1]
 	if arm.is_attacking():
 		fail("idle arm reports is_attacking")
