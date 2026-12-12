@@ -354,7 +354,7 @@ func _check_whip_hit() -> void:
 		_attack.strike(target, _tip)
 
 
-func _on_lash_parried(_by: Node) -> void:
+func _on_lash_parried(by: Node) -> void:
 	if _cut_done or not is_lashing():
 		return
 	_attack.disarm()
@@ -364,7 +364,15 @@ func _on_lash_parried(_by: Node) -> void:
 		_severed += 1
 	lash_parried.emit()
 	# bonus damage straight to the anchor (no weakpoint multiplier); may cut the cable
-	_damageable.apply_damage(Tune.data.boss_cable_parry_anchor_damage, self, false)
+	var bonus: float = Tune.data.boss_cable_parry_anchor_damage
+	var dealt: float = _damageable.damage_for(bonus, false)
+	if dealt > 0.0:
+		# the damage number pops at the anchor, like a shot (#1571); not a weakpoint hit, so no Rage
+		var at: Vector3 = _anchor.global_position
+		var from: Vector3 = (by as Node3D).global_position if by is Node3D else at + Vector3.UP
+		var normal: Vector3 = from.direction_to(at) if not from.is_equal_approx(at) else Vector3.UP
+		Events.hit_landed.emit(self, at, normal, dealt, false, false)
+	_damageable.apply_damage(bonus, self, false)
 	if not _cut_done:
 		_enter(State.RECOVER)
 
