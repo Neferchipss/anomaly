@@ -165,6 +165,25 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 	pause()
 
 
+## Alt-tab, Win key or a notification takes the window's focus: pause so the fight never runs on
+## unseen. Regaining focus never resumes; the player presses Resume. Skipped headless, where the
+## window never had focus (tests call `_on_window_focus_lost` directly).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		return
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	_on_window_focus_lost()
+
+
+func _on_window_focus_lost() -> void:
+	if _is_open or _blocking_screen_up():
+		return
+	# Drop queued input so no key or click from before the alt-tab lands after Resume.
+	Input.flush_buffered_events()
+	pause()
+
+
 func _blocking_screen_up() -> bool:
 	var tree: SceneTree = get_tree()
 	if tree == null:

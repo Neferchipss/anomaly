@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://levels/level3/l3_a1_wave_2.tres" id="w2"]
 [ext_resource type="Resource" path="res://levels/level3/l3_a1_wave_3.tres" id="w3"]
 [ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="hs"]
+[ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="hl"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="ar"]
 [ext_resource type="PackedScene" path="res://pickups/ammo_volley_pickup.tscn" id="av"]
 [ext_resource type="PackedScene" path="res://pickups/satchel_pickup.tscn" id="sat"]
@@ -19,6 +20,7 @@
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_bazaar_dressing.tscn" id="22_dress"]
+[ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
 
 [sub_resource type="ShaderMaterial" id="m_street"]
 shader = ExtResource("20_surface")
@@ -1114,27 +1116,30 @@ omni_range = 9.0
 [node name="GrapplePoints" type="Node3D" parent="."]
 
 [node name="Grapple_1_EastTower" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 8.00991, 17.6545)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 8.00991, 18.6)
 
 [node name="Grapple_2_WestTower" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 7.85098, 14.15811)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0, 7.85098, 15.2)
 
 [node name="Grapple_3_EastPerch" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 7.19257, -0.32694)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 7.19257, -0.32694)
 
 [node name="Grapple_4_WestPerch" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7.01094, -4.32281)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 7.01094, -3.0)
 
 [node name="Grapple_5_EastPerchSouth" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.37524, -18.30837)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 6.37524, -19.0)
 
 [node name="Grapple_6_WestPerchSouth" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 6.28442, -20.30631)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 6.28442, -20.8)
 
 [node name="PickupSpots" type="Node3D" parent="."]
 
 [node name="HealthSmall_WestRoofSouth" parent="PickupSpots" instance=ExtResource("hs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 4.01858, -10.6935)
+
+[node name="HealthLarge_EastRoofSouth" parent="PickupSpots" instance=ExtResource("hl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.1, -9)
 
 [node name="HealthSmall_EastRoofNorth" parent="PickupSpots" instance=ExtResource("hs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 4.79051, 6.28896)
@@ -1262,3 +1267,6 @@ glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -1)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
+
+[node name="InkMerge" type="Node3D" parent="."]
+script = ExtResource("30_inkmerge")
