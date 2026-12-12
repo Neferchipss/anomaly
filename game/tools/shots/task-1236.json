@@ -1,0 +1,8 @@
+{
+  "scene": "res://enemies/boss/proof/boss_perf_hall_proof_p1.tscn",
+  "output_dir": "res://proof_out",
+  "settle_frames": 700,
+  "shots": [
+    { "name": "task-1236-after-p1", "position": [7, 15, 20], "look_at": [0, 5, 0] }
+  ]
+}
