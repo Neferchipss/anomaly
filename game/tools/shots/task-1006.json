@@ -1,0 +1,135 @@
+{
+ "scene": "res://enemies/boss/boss_arm_hall_proof_0.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1280,
+ "height": 720,
+ "initial_settle_frames": 60,
+ "shots": [
+  {
+   "name": "task-1006-slam-1-idle",
+   "spawn_scene": "res://enemies/boss/boss_arm_hall_proof_0.tscn",
+   "spawn_position": [
+    400,
+    0,
+    0
+   ],
+   "focus_offset": [
+    -4,
+    1.7,
+    20
+   ],
+   "focus_look_at_offset": [
+    14,
+    6,
+    14
+   ],
+   "fov": 75,
+   "settle_frames": 30
+  },
+  {
+   "name": "task-1006-slam-2-rising",
+   "spawn_scene": "res://enemies/boss/boss_arm_hall_proof_1.tscn",
+   "spawn_position": [
+    800,
+    0,
+    0
+   ],
+   "focus_offset": [
+    -4,
+    1.7,
+    20
+   ],
+   "focus_look_at_offset": [
+    14,
+    6,
+    14
+   ],
+   "fov": 75,
+   "settle_frames": 30
+  },
+  {
+   "name": "task-1006-slam-3-tell-end",
+   "spawn_scene": "res://enemies/boss/boss_arm_hall_proof_2.tscn",
+   "spawn_position": [
+    1200,
+    0,
+    0
+   ],
+   "focus_offset": [
+    -4,
+    1.7,
+    20
+   ],
+   "focus_look_at_offset": [
+    14,
+    6,
+    14
+   ],
+   "fov": 75,
+   "settle_frames": 30
+  },
+  {
+   "name": "task-1006-slam-4-strike",
+   "spawn_scene": "res://enemies/boss/boss_arm_hall_proof_3.tscn",
+   "spawn_position": [
+    1600,
+    0,
+    0
+   ],
+   "focus_offset": [
+    -4,
+    1.7,
+    20
+   ],
+   "focus_look_at_offset": [
+    14,
+    6,
+    14
+   ],
+   "fov": 75,
+   "settle_frames": 30
+  },
+  {
+   "name": "task-1006-four-arms-near",
+   "spawn_scene": "res://enemies/boss/boss_arm_hall_proof_4.tscn",
+   "spawn_position": [
+    2000,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    1.7,
+    21
+   ],
+   "focus_look_at_offset": [
+    0,
+    8,
+    0
+   ],
+   "fov": 100,
+   "settle_frames": 30
+  },
+  {
+   "name": "task-1006-four-arms-far",
+   "spawn_scene": "res://enemies/boss/boss_arm_hall_proof_4.tscn",
+   "spawn_position": [
+    2400,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    1.7,
+    -21
+   ],
+   "focus_look_at_offset": [
+    0,
+    8,
+    0
+   ],
+   "fov": 100,
+   "settle_frames": 30
+  }
+ ]
+}
