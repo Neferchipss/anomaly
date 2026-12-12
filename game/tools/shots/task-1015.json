@@ -1,0 +1,14 @@
+{
+ "scene": "res://enemies/boss/proof/boss_cable_rig_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 540,
+ "initial_settle_frames": 30,
+ "shots": [
+  {"name": "task-1015-idle", "position": [17, 1.7, 17], "look_at": [6, 6, 6], "fov": 70, "settle_frames": 4},
+  {"name": "task-1015-tell", "position": [-17, 1.7, 17], "look_at": [-6, 6, 6], "fov": 70, "settle_frames": 4},
+  {"name": "task-1015-tell-close", "position": [-13, 1.7, 14], "look_at": [-10, 8, 10], "fov": 60, "settle_frames": 4},
+  {"name": "task-1015-whip", "position": [-17, 1.7, -17], "look_at": [-6, 6, -6], "fov": 70, "settle_frames": 4},
+  {"name": "task-1015-snapped", "position": [17, 1.7, -17], "look_at": [6, 6, -6], "fov": 70, "settle_frames": 4}
+ ]
+}

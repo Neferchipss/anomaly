@@ -61,7 +61,13 @@ func test_four_cables_share_one_mesh_resource() -> void:
 	var root := _make_root()
 	var cables := _make_cables(root, 4)
 	var seg_mesh: Mesh = cables[0].get_segment_meshes()[0].mesh
-	if seg_mesh == null or seg_mesh is CylinderMesh:
+	if cables[0]._rig != null:
+		# #1015: the rigged glb draws the rope; the procedural segments carry only the chain's pose and draw nothing
+		if seg_mesh != null:
+			fail("with the rig, the procedural segments draw nothing")
+		if (cables[0]._rig_body as MeshInstance3D).mesh != (cables[1]._rig_body as MeshInstance3D).mesh:
+			fail("every rig shares one mesh resource")
+	elif seg_mesh == null or seg_mesh is CylinderMesh:
 		fail("segments should use the glb mesh, not a primitive")
 	for cable: BossCable in cables:
 		for seg: MeshInstance3D in cable.get_segment_meshes():
@@ -96,6 +102,15 @@ func test_taut_tints_only_the_rope() -> void:
 	cable.set_taut(true)
 	for i: int in 80:
 		cable.advance(0.02)
+	if cable._rig != null:
+		var tinted: bool = false
+		for rig_mat: ShaderMaterial in cable._rig_cable_mats:
+			var c: Color = rig_mat.get_shader_parameter(&"albedo_color")
+			tinted = tinted or not c.is_equal_approx(BossCable.CABLE_COLOR)
+		if not tinted:
+			fail("a taut cable should lighten its rope surface")
+		_free(root)
+		return
 	var seg: MeshInstance3D = cable.get_segment_meshes()[0]
 	var idx: int = BossCable.surface_index(seg.mesh, "siphon_cable")
 	var mat := seg.get_surface_override_material(idx) as StandardMaterial3D
