@@ -7,7 +7,6 @@ signal opened()
 signal main_menu_requested()
 signal next_level_requested(scene_path: String)
 
-const ShaderWarmupScript := preload("res://core/shader_warmup.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
 const GROUP_DEATH_SCREEN := &"death_screen"

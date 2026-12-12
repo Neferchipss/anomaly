@@ -11,7 +11,6 @@ const SettingsScript := preload("res://ui/options/settings.gd")
 const LedgerPageScene := preload("res://ui/ledger/ledger_page.tscn")
 const CreditsScreenScene := preload("res://ui/menu/credits_screen.tscn")
 const TuningScript := preload("res://core/tuning.gd")
-const ShaderWarmupScript := preload("res://core/shader_warmup.gd")
 
 enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS, CREDITS }
 
