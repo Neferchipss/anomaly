@@ -226,8 +226,9 @@ func test_checkpoint_resume_lands_in_the_right_phase() -> void:
 	heart.begin()
 	# Phase 1: no checkpoint, the normal arena restart handles it
 	Events.restart_requested.emit()
-	if heart.current_phase() != 1 or heart.remaining_in_phase(1) != 4:
-		fail("a restart in Phase 1 leaves the controller alone (phase %d)" % heart.current_phase())
+	if heart.current_phase() != 0 or heart.remaining_in_phase(1) != 4:
+		fail("a restart in Phase 1 resets the controller to the intro (phase %d)" % heart.current_phase())
+	heart.begin()
 
 	_kill_arms(heart)
 	_run(heart, 4.1)
@@ -341,6 +342,42 @@ func test_damage_window_cancels_the_core_wind_up() -> void:
 	_free(heart)
 	player.get_parent().remove_child(player)
 	player.free()
+
+
+func test_restart_in_phase_1_restarts_the_fight() -> void:
+	var heart := await _make_ready_heart()
+	heart.begin()
+	heart.arms[0].kill_weakpoint()
+	heart.arms[1].kill_weakpoint()
+	_run(heart, 2.0)
+	Events.restart_requested.emit()
+	if heart.current_phase() != 0:
+		fail("a death in Phase 1 puts the boss back to the intro, got phase %d" % heart.current_phase())
+	if heart.remaining_in_phase(1) != 4:
+		fail("all 4 joints come back, got %d" % heart.remaining_in_phase(1))
+	for arm: BossArm in heart.arms:
+		if arm.is_destroyed() or arm.state != BossArm.State.IDLE:
+			fail("%s should be alive and idle, state %d" % [arm.name, arm.state])
+		if not arm.fist_mesh.visible or arm.torn_mesh.is_inside_tree():
+			fail("%s should show its fist, not torn cables" % arm.name)
+	_run(heart, 5.0)
+	if heart.arms_attacking() != 0:
+		fail("no arm attacks in the intro")
+	heart.begin()
+	if heart.current_phase() != 1:
+		fail("begin() should start Phase 1 again, got %d" % heart.current_phase())
+	await (Engine.get_main_loop() as SceneTree).process_frame # the hurtbox layer is set deferred
+	if heart.arms[0].joint_hurtbox.collision_layer == 0:
+		fail("a revived joint can be hit again")
+	# a revived arm takes damage and can be destroyed again
+	var before: float = heart.arms[0].joint_damageable.health
+	if heart.arms[0].joint_damageable.apply_damage(1.0, null) <= 0.0 \
+			or heart.arms[0].joint_damageable.health >= before:
+		fail("a revived joint takes damage")
+	heart.arms[0].kill_weakpoint()
+	if not heart.arms[0].is_destroyed() or heart.remaining_in_phase(1) != 3:
+		fail("a revived arm can be destroyed again (%d left)" % heart.remaining_in_phase(1))
+	_free(heart)
 
 
 func test_start_phase_debug_jump() -> void:

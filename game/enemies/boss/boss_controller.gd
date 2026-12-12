@@ -289,10 +289,36 @@ func _on_iris_killed() -> void:
 
 
 func _on_restart_requested() -> void:
+	if _phase == 0 or _phase == 4:
+		return
 	# Phase 1 has the normal arena restart; only 2 and 3 have a checkpoint
-	if _phase == 4 or _checkpoint < 2:
+	if _checkpoint < 2:
+		_reset_to_intro()
 		return
 	start_phase(_checkpoint)
+
+
+## Undoes a Phase 1 fight so `begin()` can start it again.
+func _reset_to_intro() -> void:
+	_phase = 0
+	_next_phase = 0
+	_window_left = 0.0
+	_checkpoint = 0
+	_iris_stage = false
+	_remaining = WEAKPOINTS_PER_PHASE.duplicate()
+	_phase_time = 0.0
+	_arm_gap_left = 0.0
+	_arm_cursor = 0
+	_kind_cursor = 0
+	_core_gap_left = 0.0
+	_core_cursor = 0
+	for arm: BossArm in arms:
+		arm.revive()
+	core.reset()
+	core.set_hang_height(0.0)
+	for cable: BossCable in cables:
+		cable.reset()
+	_retire_brutes()
 
 
 # --- attacks -------------------------------------------------------------------------------
