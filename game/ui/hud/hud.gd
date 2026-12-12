@@ -9,6 +9,7 @@ const ScreenEdgeFxScript := preload("res://ui/hud/screen_edge_fx.gd")
 const SatchelCounterScript := preload("res://ui/hud/satchel_counter.gd")
 const GrapplePromptScript := preload("res://ui/hud/grapple_prompt.gd")
 const InputDeviceScript := preload("res://ui/hud/input_device.gd")
+const FirstUseHintsScript := preload("res://ui/hud/first_use_hints.gd")
 const SkillPointPromptScript := preload("res://ui/skills/skill_point_prompt.gd")
 
 ## The layout is authored at this size and scaled to the window.
@@ -33,6 +34,7 @@ var _reloading: bool = false
 var _pulse_time: float = 0.0
 var _mag_base_color: Color = Color.WHITE
 var _status_label: Label
+var _hints: FirstUseHintsScript
 
 @onready var _root: Control = %Root
 @onready var _screen_edge_fx: ScreenEdgeFxScript = %ScreenEdgeFx
@@ -42,6 +44,7 @@ var _status_label: Label
 @onready var _grapple_prompt: GrapplePromptScript = %GrapplePrompt
 @onready var _input_device: InputDeviceScript = %InputDevice
 @onready var _tool_get_card: ToolGetCard = %ToolGetCard
+@onready var _ammo_panel: AmmoPanel = %AmmoPanel
 @onready var _mode_label: Label = %ModeLabel
 @onready var _mag_label: Label = %MagLabel
 @onready var _reserve_label: Label = %ReserveLabel
@@ -53,7 +56,7 @@ func _ready() -> void:
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_status_label.add_theme_font_size_override(&"font_size", 14)
 	_status_label.add_theme_color_override(&"font_color", LOW_AMMO_COLOR)
-	_mag_label.get_parent().get_parent().add_child(_status_label)
+	_mag_label.get_parent().add_child(_status_label)
 	if _mag_label.label_settings != null:
 		_mag_base_color = _mag_label.label_settings.font_color
 	# The status line makes the ammo panel 20 px taller; lift the satchel counter clear of it.
@@ -73,6 +76,9 @@ func _ready() -> void:
 	Events.grapple_target_changed.connect(_on_grapple_target_changed)
 	_input_device.changed.connect(_on_device_changed)
 	add_child(SkillPointPromptScript.new())
+	_hints = FirstUseHintsScript.new()
+	_hints.flash_source = _screen_edge_fx
+	_root.add_child(_hints)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 	_refresh()
@@ -95,6 +101,7 @@ func _fit_to_viewport() -> void:
 
 func _refresh() -> void:
 	_mode_label.text = MODE_NAMES.get(_mode, "")
+	_ammo_panel.set_mode(_mode)
 	if not _ammo.has(_mode):
 		_mag_label.text = "--"
 		_reserve_label.text = "/ --"
@@ -183,11 +190,13 @@ func _on_rage_changed(value: float) -> void:
 
 func _on_rage_activated() -> void:
 	_rage_bar.set_active(true)
+	_health_panel.set_rage_active(true)
 	_screen_edge_fx.set_rage_active(true)
 
 
 func _on_rage_ended() -> void:
 	_rage_bar.set_active(false)
+	_health_panel.set_rage_active(false)
 	_screen_edge_fx.set_rage_active(false)
 
 
@@ -201,5 +210,8 @@ func _on_grapple_target_changed(point: Node3D) -> void:
 
 func _on_device_changed(gamepad: bool) -> void:
 	_grapple_prompt.set_gamepad(gamepad)
+	_ammo_panel.set_gamepad(gamepad)
 	_rage_bar.set_gamepad(gamepad)
 	_tool_get_card.set_gamepad(gamepad)
+	_hints.set_gamepad(gamepad)
+	_refresh()
