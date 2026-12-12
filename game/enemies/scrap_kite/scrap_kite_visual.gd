@@ -13,6 +13,8 @@ const HurtboxScript := preload("res://combat/hurtbox.gd")
 const ParryTellScript := preload("res://enemies/base/parry_tell.gd")
 const GLB_LOADER := preload("res://art/weapons/glb_loader.gd")
 const GLB_PATH := "res://art/enemies/scrap_kite/scrap_kite_rigged_runtime.glb"
+## Farthest-LOD triangle ceiling for the model (#1323, `EnemyLod`).
+const FAR_LOD_TRIS := 7000
 const BROKEN_GLB_PATH := "res://art/enemies/scrap_kite/scrap_kite_core_broken.glb"
 const ALBEDO_TEXTURE := preload("res://art/enemies/scrap_kite/scrap_kite_scrap_kite_albedo.png")
 const BROKEN_PART_NAME := "lift_core_broken"
@@ -259,6 +261,7 @@ func _build() -> void:
 			return
 		parts[part_name] = part
 
+	EnemyLod.apply(_model, "scrap_kite", FAR_LOD_TRIS)
 	_apply_materials(parts)
 
 	for tag: String in ["l", "r"]:
@@ -531,6 +534,7 @@ func _build_broken_core() -> void:
 		return
 	part.get_parent().remove_child(part)
 	loader.queue_free()
+	EnemyLod.apply(part, "scrap_kite_core_broken", 600)
 	var shared: Dictionary = {}
 	for i: int in part.mesh.get_surface_count():
 		var source := part.mesh.surface_get_material(i) as BaseMaterial3D
