@@ -1,5 +1,6 @@
 [gd_scene load_steps=36 format=3]
 
+[ext_resource type="Script" path="res://art/env/level5/l5_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/level5/l5_a1_furnace_foundry.gd" id="ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
@@ -947,3 +948,7 @@ mesh = SubResource("m_exit_lamp")
 [node name="Lamp12" type="MeshInstance3D" parent="ExitLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -17.6)
 mesh = SubResource("m_exit_lamp")
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("decals_script")
+arena = "a1"
