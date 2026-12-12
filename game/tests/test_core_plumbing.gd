@@ -267,7 +267,7 @@ func test_input_actions_have_kbm_and_gamepad_bindings() -> void:
 			fail("action '%s' missing expected joypad button %d" % [str(action), int(joy_buttons[action])])
 
 	if not _has_joy_button(&"rage", JOY_BUTTON_LEFT_STICK) or not _has_joy_button(&"rage", JOY_BUTTON_RIGHT_STICK):
-		fail("action 'rage' missing expected L3 + R3 joypad stick buttons")
+		fail("action 'rage' missing the L3 + R3 joypad stick buttons (RageChord turns them into a chord)")
 
 	var joy_axes: Dictionary = {
 		&"move_forward": [JOY_AXIS_LEFT_Y, -1.0],

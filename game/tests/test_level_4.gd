@@ -58,7 +58,7 @@ func test_route_has_floor_open_joints_and_walls_all_round() -> void:
 	var a2: Node3D = scene.get_node("A2KillingYard") as Node3D
 	# Joints, walked in 0.5 m steps: floor underfoot, no step the player cannot take, nothing in the way.
 	var joints: Array = [
-		[c4a.to_global(Vector3(0, 3.84, -224)), a1.to_global(Vector3(0, 0, 15))],
+		[c4a.to_global(Vector3(0, 3.84, -224)), a1.to_global(Vector3(0, 3.5, 15))],
 		[a1.to_global(Vector3(0, 0, -11)), c4b.to_global(Vector3(0, 0, -4))],
 		[c4b.to_global(Vector3(-30, 0, -178)), a2.to_global(Vector3(0, 3.5, 27))],
 		[a2.to_global(Vector3(-6, 0, -22)), a2.to_global(Vector3(-6, 0, -40))],
