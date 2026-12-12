@@ -2,7 +2,6 @@
  "table": "KNOWN_OVER",
  "scene": "res://levels/level4/l4_a2_killing_yard.tscn",
  "counters": {
-  "tris": 281608,
   "csg_nodes": 74
  }
 }

@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level4/l4_a2_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-1052-gantry-from-entry", "position": [0.0, 2.2, 20.5], "look_at": [0.0, 6.0, -4.0], "fov": 80, "settle_frames": 20},
+    {"name": "task-1052-gantry-deck-level", "position": [-14.0, 8.5, 9.0], "look_at": [-2.0, 7.0, -2.0], "fov": 80, "settle_frames": 20},
+    {"name": "task-1052-west-bunker-roof", "position": [-8.0, 3.0, 8.0], "look_at": [-20.0, 5.5, -14.0], "fov": 80, "settle_frames": 20}
+  ]
+}
