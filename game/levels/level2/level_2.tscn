@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://levels/level2/level_2.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -16,6 +16,9 @@
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
 [ext_resource type="PackedScene" path="res://levels/level2/l2_ledger.tscn" id="15_ledger"]
 [ext_resource type="PackedScene" path="res://levels/level2/l2_junk_dressing.tscn" id="98_junk"]
+[ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="97_wreck"]
+[ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="902_claw_audio"]
+[ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="903_pouncer_audio"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(6, 4, 2)
@@ -170,3 +173,14 @@ play_ambience_layer = false
 [node name="DeathScreen" parent="." instance=ExtResource("11_death")]
 
 [node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
+
+[node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -700)
+scale_factor = 0.35
+view_distance_m = 700.0
+
+[node name="WreckBackdrop" parent="A2HangingDerrick" index="0"]
+visible = false
+[node name="JackalClawAudio" parent="." instance=ExtResource("902_claw_audio")]
+
+[node name="JackalPouncerAudio" parent="." instance=ExtResource("903_pouncer_audio")]
