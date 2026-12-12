@@ -39,6 +39,11 @@ const NO_INK := ["cp_streak", "dd_tarp_rust", "dd_tarp_sand", "dd_tarp_teal"]
 
 @export_file("*.glb") var glb_path: String = ""
 @export var casts_shadow: bool = false
+## Ink outline budget (#1145). `ink_hull = false` gives the piece no outline (thin or stacked pieces whose
+## silhouette another outlined prop already draws). `ink_only` lists material-name prefixes: when set, only
+## surfaces whose material starts with one of them are outlined (the body shell carries the silhouette).
+@export var ink_hull: bool = true
+@export var ink_only: PackedStringArray = PackedStringArray()
 
 static var _cache: Dictionary = {}
 
@@ -53,7 +58,19 @@ func _ready() -> void:
 	add_child(inst)
 	_restyle(inst)
 	_apply_shadows()
-	InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return not NO_INK.has(key))
+	if ink_hull:
+		InkHull.add_hulls(inst, OUTLINE_GROW_M, _is_outlined)
+
+
+func _is_outlined(_s: int, key: String) -> bool:
+	if NO_INK.has(key):
+		return false
+	if ink_only.is_empty():
+		return true
+	for prefix: String in ink_only:
+		if key.begins_with(prefix):
+			return true
+	return false
 
 
 func _instantiate_glb(path: String) -> Node:
