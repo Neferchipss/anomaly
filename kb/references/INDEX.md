@@ -81,3 +81,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Level 4 walks set dressing (Trench, Gallery, Rampart from the base08 kit) | [level4-walks-art](level4-walks-art.md) | Trench revetment, checkpoint gate arch, blast-wall plates, pillbox emplacements | #451 (Level 4 walks art) |
 | Checkpoint Rampart (L4 A1, buffer on a bridge) | [level4-checkpoint-rampart](level4-checkpoint-rampart.md) | ULTRAKILL Idol + Hookpoints, DOOM Eternal Buff Totem | #449 |
 | Tool pickups (grapple, volley gun, satchel crate) | [tool-pickups](tool-pickups.md) | Team Fortress 2 silhouette design | #860 |
+| Rage dash look: speed lines, FOV kick, ground trail | [rage-dash](rage-dash.md) | DOOM Eternal, Hi-Fi RUSH, Spider-Verse | #1151 |
