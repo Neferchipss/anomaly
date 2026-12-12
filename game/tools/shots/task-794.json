@@ -6,6 +6,6 @@
   "initial_settle_frames": 30,
   "default_settle_frames": 30,
   "shots": [
-    {"name": "task-794-BEFORE-stacks", "position": [-4, -9, -53], "look_at": [-15, -12, -53], "fov": 70}
+    {"name": "task-794-stacks", "position": [-4, -9, -53], "look_at": [-15, -12, -53], "fov": 70}
   ]
 }
