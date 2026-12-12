@@ -194,7 +194,7 @@ offset_left = 44.0
 offset_top = 42.0
 offset_right = 458.0
 offset_bottom = 656.0
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="MastheadPanel" type="PanelContainer" parent="MenuRoot/LeftColumn"]
 layout_mode = 2
@@ -230,33 +230,35 @@ text = "Remnants 0/25 · Contraband 0/7"
 label_settings = SubResource("masthead_sub")
 
 [node name="NavSpacer" type="Control" parent="MenuRoot/LeftColumn"]
-custom_minimum_size = Vector2(0, 26)
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="PrimaryButtons" type="VBoxContainer" parent="MenuRoot/LeftColumn"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 
-[node name="PlayRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+[node name="PlayRow" type="VBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 layout_mode = 2
 theme_override_constants/separation = 18
 
 [node name="PlayButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(146, 62)
+custom_minimum_size = Vector2(348, 58)
 layout_mode = 2
-text = "PLAY"
+size_flags_horizontal = 0
+text = "NEW GAME"
 script = ExtResource("4")
 font_size_px = 30
 
 [node name="LevelSelectButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(232, 62)
+custom_minimum_size = Vector2(348, 56)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "LEVEL SELECT"
 script = ExtResource("4")
-font_size_px = 24
+font_size_px = 25
 
 [node name="UpgradesButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 unique_name_in_owner = true

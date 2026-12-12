@@ -21,5 +21,6 @@ Player views are measured from the Brute's middle (it is 3.6 m long, muzzle at y
 Previews: `previews/*_sheet.png` (one row per view), `previews/walk_flank.mp4`.
 Runtime GLB: `game/art/enemies/brute/brute_rigged_runtime.glb` (21.0k tris, no embedded images: bind the brute textures by material
 name as for the current `brute.glb`).
-Not touched: AI, hitboxes, weakpoints, attack timing. Wiring it into the Brute's visual script, and the attacks (gatling,
-backhand, stomp, charge), hit_react, stagger and death are follow-up tasks.
+Attack set (#1005), timings from `Tuning`: `gatling_sweep` 3.4 s (spin-up f0-30 = 1.0 s with the barrel roll accelerating, sweep f30-90 = 2.0 s, recovery to f102; longer than 3 s on purpose, the game seeks the sections), `backhand` 1.73 s (cyan tell f2-18 = 0.6 s, strike f18-21, overshoot f24), `stomp` 1.93 s (rear up f0-24 = 0.8 s, slam lands f30 = where the game spawns the ground ring), `charge_windup` 0.6 s, `charge` loop 0.47 s at `travel_mps` 12, `wall_stun` 2.0 s (impact f3, rear end up and tank tilted out from f20 to f46, recovery after), `hit_react` 0.3 s, `stagger` 1.0 s (hold f5-22: loop it for the 3 s tank stagger), `death` 2.4 s (ends flat on the ground, last 14 frames static). Drum and tank are visible in all of them.
+Player-view sheets: `previews/<action>_player_views_sheet.png`. The tell ring in the backhand sheets is the preview stand-in for the game's ParryTell.
+Not touched: AI, hitboxes, weakpoints, attack timing. Wiring the actions into the Brute's visual script is a follow-up task.
