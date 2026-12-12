@@ -86,9 +86,12 @@ var _prompt_buttons: HBoxContainer
 var _swap_button: Button
 var _cancel_button: Button
 var _tab: int = 0
+var _page_rows: Array[Array] = []  # per tab: rows of focusable controls, top to bottom
 var _listen_action: StringName = &""
 var _listen_device: StringName = &""
 var _pending_event: InputEvent
+var _hint: Label
+var _hint_device: Node
 
 
 func _ready() -> void:
@@ -96,6 +99,8 @@ func _ready() -> void:
 	if settings == null:
 		settings = SettingsScript.shared()
 	_build()
+	_hint_device = MenuHints.track(self, settings, _refresh_hint)
+	_refresh_hint(false)
 	settings.settings_changed.connect(_on_settings_changed)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
@@ -136,6 +141,7 @@ func show_tab(index: int) -> void:
 	for i: int in range(TABS.size()):
 		_pages[i].visible = i == _tab
 		_tab_buttons[i].set_pressed_no_signal(i == _tab)
+	_wire_back_focus()
 	_tab_buttons[_tab].grab_focus()
 
 
@@ -205,6 +211,9 @@ func _input(event: InputEvent) -> void:
 			close()
 		get_viewport().set_input_as_handled()
 		return
+	if _step_focused_slider(event):
+		get_viewport().set_input_as_handled()
+		return
 	var pad := event as InputEventJoypadButton
 	if pad == null or not pad.pressed:
 		return
@@ -212,6 +221,7 @@ func _input(event: InputEvent) -> void:
 		show_tab(_tab + (1 if pad.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1))
 		get_viewport().set_input_as_handled()
 	elif pad.button_index == JOY_BUTTON_B:
+		# Opened from the pause card, B is not on `ui_cancel` (only the title menu maps it).
 		if _listen_action != &"":
 			cancel_rebind()
 		else:
@@ -222,6 +232,25 @@ func _input(event: InputEvent) -> void:
 		if button != null:
 			button.pressed.emit()
 			get_viewport().set_input_as_handled()
+
+
+## Godot's HSlider ignores gamepad d-pad and stick events (they would only move focus away), so
+## left / right from a pad steps the focused slider here. Returns true when it did.
+func _step_focused_slider(event: InputEvent) -> bool:
+	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return false
+	var slider := get_viewport().gui_get_focus_owner() as HSlider
+	if slider == null or not _root.is_ancestor_of(slider):
+		return false
+	var direction: int = 0
+	if event.is_action_pressed(&"ui_left", true):
+		direction = -1
+	elif event.is_action_pressed(&"ui_right", true):
+		direction = 1
+	if direction == 0:
+		return false
+	slider.value += float(direction) * slider.step
+	return true
 
 
 func _capture(event: InputEvent) -> void:
@@ -249,6 +278,12 @@ func _process(delta: float) -> void:
 	_armed_left -= delta
 	if _armed_left <= 0.0:
 		_disarm_reset()
+
+
+func _refresh_hint(gamepad: bool) -> void:
+	# tabs: the pad's shoulder buttons only on a pad; keys have no tab action but the mouse
+	var tabs: String = "LB / RB: TABS    " if gamepad else ""
+	_hint.text = tabs + MenuHints.line([[&"ui_cancel", "BACK"]], gamepad)
 
 
 func _on_settings_changed(_key: StringName) -> void:
@@ -367,7 +402,8 @@ func _build() -> void:
 	var header_row := HBoxContainer.new()
 	header.add_child(header_row)
 	header_row.add_child(_label("OPTIONS", 34, PAPER, true))
-	header_row.add_child(_label("LB / RB: TABS    ESC / B: BACK", 14, TAN))
+	_hint = _label("", 14, TAN)
+	header_row.add_child(_hint)
 
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override(&"separation", 10)
@@ -413,6 +449,50 @@ func _build() -> void:
 	footer.add_child(_back_button)
 
 	_build_prompt()
+	_wire_page_focus()
+
+
+## Godot's geometric d-pad search skipped whole pages (down from the BINDINGS tab landed on BACK), so
+## each page gets an explicit chain: tab -> rows top to bottom (keeping the column) -> BACK.
+func _wire_page_focus() -> void:
+	for i: int in range(_pages.size()):
+		var list: Control = _pages[i].get_child(0).get_child(0)
+		var rows: Array[Array] = []
+		for line: Node in list.get_children():
+			var found: Array[Control] = []
+			_collect_focusable(line, found)
+			if not found.is_empty():
+				rows.append(found)
+		_page_rows.append(rows)
+		for r: int in range(rows.size()):
+			var above: Array = rows[r - 1] if r > 0 else [_tab_buttons[i]]
+			var below: Array = rows[r + 1] if r < rows.size() - 1 else [_back_button]
+			for c: int in range(rows[r].size()):
+				var control: Control = rows[r][c]
+				control.focus_neighbor_top = control.get_path_to(above[mini(c, above.size() - 1)])
+				control.focus_neighbor_bottom = control.get_path_to(below[mini(c, below.size() - 1)])
+				if rows[r].size() > 1:  # BINDINGS: keyboard / mouse beside gamepad
+					control.focus_neighbor_left = control.get_path_to(rows[r][maxi(c - 1, 0)])
+					control.focus_neighbor_right = control.get_path_to(rows[r][mini(c + 1, rows[r].size() - 1)])
+		if not rows.is_empty():
+			_tab_buttons[i].focus_neighbor_bottom = _tab_buttons[i].get_path_to(rows[0][0])
+
+
+func _collect_focusable(node: Node, found: Array[Control]) -> void:
+	var control := node as Control
+	if control != null and control.focus_mode != Control.FOCUS_NONE and control.visible:
+		found.append(control)
+	for child: Node in node.get_children():
+		_collect_focusable(child, found)
+
+
+## BACK steps up into the open tab's last row.
+func _wire_back_focus() -> void:
+	var rows: Array = _page_rows[_tab]
+	if rows.is_empty():
+		return
+	var last: Array = rows[rows.size() - 1]
+	_back_button.focus_neighbor_top = _back_button.get_path_to(last[0])
 
 
 func _build_reset_row(list: VBoxContainer) -> void:

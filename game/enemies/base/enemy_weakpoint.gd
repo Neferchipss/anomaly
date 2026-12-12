@@ -11,6 +11,7 @@ const WeakpointHurtboxScript := preload("res://enemies/base/enemy_weakpoint_hurt
 
 const WEAKPOINT_AMBER := Color(1.0, 0.6980, 0.1216, 1.0) # #ffb21f
 const FLASH_HOT := Color(1.0, 0.92, 0.62, 1.0)
+const DEFAULT_BASE_EMISSION := 0.65
 const INK_DARK := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012
 
 signal weakpoint_hit(amount: float, source: Node)
@@ -34,8 +35,12 @@ signal weakpoint_broken(weakpoint_id: StringName)
 ## Keeps `is_weakpoint = true` after breaking (e.g. Brute's destroyed drum/tank stumps per D-001).
 @export var stays_weakpoint_when_broken: bool = true
 @export var apply_amber_material: bool = true
-@export_range(0.0, 8.0, 0.1) var base_emission: float = 0.65
+@export_range(0.0, 8.0, 0.1) var base_emission: float = DEFAULT_BASE_EMISSION
 @export_range(1.0, 10.0, 0.1) var flash_emission: float = 3.8
+
+## The resting amber every weakpoint shares. Never mutated: a weakpoint that lights up switches to
+## its own copy, so one enemy's flash does not light the others.
+static var _shared_amber: StandardMaterial3D
 
 var weakpoint_damage_taken: float = 0.0
 var is_broken: bool = false
@@ -45,6 +50,7 @@ var _hurtbox: WeakpointHurtboxScript
 var _hurtbox_layer: int = 4
 var _mirrored_shapes: Dictionary = {} # CollisionShape3D -> CollisionShape3D
 var _amber_material: StandardMaterial3D
+var _own_amber: StandardMaterial3D
 var _flash_left: float = 0.0
 var _flash_total: float = 0.0
 var _stagger_boost: bool = false
@@ -294,12 +300,9 @@ func _discover_visual_meshes() -> void:
 
 func _ensure_amber_material() -> void:
 	if _amber_material == null:
-		_amber_material = StandardMaterial3D.new()
-		_amber_material.albedo_color = WEAKPOINT_AMBER
-		_amber_material.roughness = 0.85
-		_amber_material.emission_enabled = true
-		_amber_material.emission = WEAKPOINT_AMBER
-		_amber_material.emission_energy_multiplier = base_emission
+		if _shared_amber == null:
+			_shared_amber = _new_amber_material()
+		_amber_material = _shared_amber
 	if _flash_light == null and is_inside_tree():
 		_flash_light = OmniLight3D.new()
 		_flash_light.name = "WeakpointAmberLight"
@@ -335,6 +338,14 @@ func _refresh_material() -> void:
 	if flash_ratio > 0.0:
 		target_energy = maxf(target_energy, lerpf(base_emission, flash_emission, flash_ratio))
 
+	var at_rest: bool = flash_ratio <= 0.0 and not _stagger_boost
+	if at_rest and is_equal_approx(target_energy, _shared_amber.emission_energy_multiplier):
+		_use_amber(_shared_amber)
+		_hide_flash_light()
+		return
+	if _own_amber == null:
+		_own_amber = _new_amber_material()
+	_use_amber(_own_amber)
 	_amber_material.emission_energy_multiplier = target_energy
 	_amber_material.albedo_color = WEAKPOINT_AMBER.lerp(FLASH_HOT, flash_ratio * 0.65)
 	_amber_material.emission = WEAKPOINT_AMBER.lerp(FLASH_HOT, flash_ratio * 0.35)
@@ -344,3 +355,29 @@ func _refresh_material() -> void:
 		_flash_light.visible = glow_active
 		if glow_active:
 			_flash_light.light_energy = 2.6 * flash_ratio if flash_ratio > 0.05 else 1.4
+
+
+func _new_amber_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = WEAKPOINT_AMBER
+	material.roughness = 0.85
+	material.emission_enabled = true
+	material.emission = WEAKPOINT_AMBER
+	# The class default of `base_emission`; a weakpoint with another value uses its own copy.
+	material.emission_energy_multiplier = DEFAULT_BASE_EMISSION
+	return material
+
+
+## Makes `material` this weakpoint's amber, on every mesh that was showing the previous one.
+func _use_amber(material: StandardMaterial3D) -> void:
+	if material == _amber_material:
+		return
+	for mesh: MeshInstance3D in visual_meshes:
+		if is_instance_valid(mesh) and mesh.material_override == _amber_material:
+			mesh.material_override = material
+	_amber_material = material
+
+
+func _hide_flash_light() -> void:
+	if _flash_light != null:
+		_flash_light.visible = false
