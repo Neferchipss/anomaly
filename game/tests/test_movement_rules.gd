@@ -25,21 +25,21 @@ func test_no_second_jump_after_jump() -> void:
 	var world: Node3D = await _world(false)
 	await _press_jump()
 	await _second_press_gains_nothing(world.get_node("Player") as Player, "after a jump")
-	_done(world)
+	await _done(world)
 
 
 func test_no_second_jump_after_coyote_walk_off() -> void:
 	var world: Node3D = await _world(true)
 	await _press_jump()  # the one allowed coyote jump
 	await _second_press_gains_nothing(world.get_node("Player") as Player, "after a coyote jump")
-	_done(world)
+	await _done(world)
 
 
 func test_no_jump_after_coyote_expired() -> void:
 	var world: Node3D = await _world(true)
 	await _ticks(int(Tune.data.coyote_time_s * 60.0) + 20)
 	await _second_press_gains_nothing(world.get_node("Player") as Player, "after coyote time ran out")
-	_done(world)
+	await _done(world)
 
 
 func _second_press_gains_nothing(player: Player, label: String) -> void:
@@ -84,6 +84,7 @@ func _ticks(count: int) -> void:
 
 
 func _done(world: Node3D) -> void:
+	await _ticks(3)
 	Input.action_release(&"jump")
 	world.get_parent().remove_child(world)
 	world.free()
