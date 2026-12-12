@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dk0jnsix5lbfo"
 path.s3tc="res://.godot/imported/gas_cylinders.png-bf13a994af3326523131266ed172943d.s3tc.ctex"
-path.etc2="res://.godot/imported/gas_cylinders.png-bf13a994af3326523131266ed172943d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/gas_cylinders.png"
-dest_files=["res://.godot/imported/gas_cylinders.png-bf13a994af3326523131266ed172943d.s3tc.ctex", "res://.godot/imported/gas_cylinders.png-bf13a994af3326523131266ed172943d.etc2.ctex"]
+dest_files=["res://.godot/imported/gas_cylinders.png-bf13a994af3326523131266ed172943d.s3tc.ctex"]
 
 [params]
 

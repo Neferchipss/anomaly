@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cngg5dimexunk"
 path.s3tc="res://.godot/imported/sealed_vent.png-997f2ef392ff495191f61fa07656430f.s3tc.ctex"
-path.etc2="res://.godot/imported/sealed_vent.png-997f2ef392ff495191f61fa07656430f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/sealed_vent.png"
-dest_files=["res://.godot/imported/sealed_vent.png-997f2ef392ff495191f61fa07656430f.s3tc.ctex", "res://.godot/imported/sealed_vent.png-997f2ef392ff495191f61fa07656430f.etc2.ctex"]
+dest_files=["res://.godot/imported/sealed_vent.png-997f2ef392ff495191f61fa07656430f.s3tc.ctex"]
 
 [params]
 

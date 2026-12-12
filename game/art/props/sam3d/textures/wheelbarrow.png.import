@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck0ib8xkb2pyl"
 path.s3tc="res://.godot/imported/wheelbarrow.png-64f15720f02bf4d6b0fc3ba76cb38f39.s3tc.ctex"
-path.etc2="res://.godot/imported/wheelbarrow.png-64f15720f02bf4d6b0fc3ba76cb38f39.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/wheelbarrow.png"
-dest_files=["res://.godot/imported/wheelbarrow.png-64f15720f02bf4d6b0fc3ba76cb38f39.s3tc.ctex", "res://.godot/imported/wheelbarrow.png-64f15720f02bf4d6b0fc3ba76cb38f39.etc2.ctex"]
+dest_files=["res://.godot/imported/wheelbarrow.png-64f15720f02bf4d6b0fc3ba76cb38f39.s3tc.ctex"]
 
 [params]
 
