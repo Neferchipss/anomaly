@@ -61,6 +61,7 @@ func try_burst() -> bool:
 	# knockback: enemies and props react to this themselves (contract `event-bus`)
 	Events.explosion.emit(centre, radius, Tune.data.rage_burst_knockback_mps, _player)
 	burst.emit(centre, radius)
+	Events.rage_burst_spent.emit()
 	_announce(centre, radius, aftershock)
 	return true
 

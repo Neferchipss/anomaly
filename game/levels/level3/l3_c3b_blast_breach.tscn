@@ -1,6 +1,7 @@
 [gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/l3_c3b_blast_breach.gd" id="script"]
+[ext_resource type="Script" path="res://levels/connector_live_preview.gd" id="live_preview"]
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="pickup"]
 [ext_resource type="Script" path="res://levels/level3/l3_cracked_barricade.gd" id="barricade"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
@@ -490,10 +491,11 @@ use_collision = true
 size = Vector3(30, 1, 80)
 material = SubResource("m_dark")
 
-[node name="PlazaBrutePlaceholder" type="CSGBox3D" parent="Geometry/Story"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8, -262)
-size = Vector3(6, 8, 4)
-material = SubResource("m_wreck")
+[node name="PlazaBrutePatrol" type="Node3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -12, -262)
+script = ExtResource("live_preview")
+kind = 0
+patrol_offset = Vector3(14, 0, 0)
 
 [node name="SecretBillboardCatwalk" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 10.5, -214)
