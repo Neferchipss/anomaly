@@ -21,6 +21,9 @@ const MARK_SALVAGE := &"salvage"
 const MARK_REMNANTS := &"remnants"
 const MARK_SECRET := &"secret"
 
+## Contraband id of the 100% Ledger award (D-006 C section 4): every level's full Ledger.
+const LEDGER_COMPLETE := &"ledger_complete"
+
 ## Where this instance saves. Tests point it elsewhere.
 var save_path: String = SAVE_PATH
 ## When false nothing is written to disk.
@@ -45,6 +48,7 @@ func report_salvage(level_id: StringName, prop_id: StringName) -> bool:
 	_found(level_id, &"salvage", prop_id)
 	if (level["salvage"] as Array).size() >= SALVAGE_MARK:
 		_complete_mark(level_id, MARK_SALVAGE)
+	_check_ledger_complete(level_id)
 	_save_if_enabled()
 	return true
 
@@ -58,6 +62,7 @@ func report_remnant(level_id: StringName, remnant_id: StringName) -> bool:
 	_found(level_id, &"remnant", remnant_id)
 	if (level["remnants"] as Array).size() >= REMNANTS_MARK:
 		_complete_mark(level_id, MARK_REMNANTS)
+	_check_ledger_complete(level_id)
 	_save_if_enabled()
 	return true
 
@@ -74,6 +79,7 @@ func report_secret(level_id: StringName, secret_id: StringName, is_tool_secret: 
 	_found(level_id, &"secret", secret_id)
 	if not is_tool_secret:
 		_complete_mark(level_id, MARK_SECRET)
+	_check_ledger_complete(level_id)
 	_save_if_enabled()
 	return true
 
@@ -84,6 +90,18 @@ func report_contraband(level_id: StringName, id: StringName) -> bool:
 		return false
 	_found(level_id, &"contraband", id)
 	_save_if_enabled()
+	return true
+
+
+## True when every level in `Progress.LEVELS` has all its Salvage, Remnants and Secrets.
+func is_ledger_complete() -> bool:
+	for id: StringName in Progress.LEVELS:
+		var level: Dictionary = _levels.get(String(id), {})
+		if level.is_empty():
+			return false
+		if (level["salvage"] as Array).size() < SALVAGE_TOTAL or (level["remnants"] as Array).size() < REMNANTS_TOTAL \
+				or (level["secrets"] as Dictionary).size() < SECRETS_TOTAL:
+			return false
 	return true
 
 
@@ -152,6 +170,7 @@ func load_ledger() -> void:
 		var first: Variant = src.get("first_mark", "")
 		level["first_mark"] = first if first is String else ""
 		_levels[str(key)] = level
+	_check_ledger_complete(Progress.LEVELS[Progress.LEVELS.size() - 1])
 
 
 func _cap(list_key: String) -> int:
@@ -188,6 +207,16 @@ func _add_unique(list: Array, id: StringName) -> bool:
 		return false
 	list.append(s)
 	return true
+
+
+## Reports the 100% Contraband once (never twice, in any level). Returns true if it was new.
+func _check_ledger_complete(level_id: StringName) -> bool:
+	if not is_ledger_complete():
+		return false
+	for level: Dictionary in _levels.values():
+		if (level["contraband"] as Array).has(String(LEDGER_COMPLETE)):
+			return false
+	return report_contraband(level_id, LEDGER_COMPLETE)
 
 
 func _found(level_id: StringName, kind: StringName, item_id: StringName) -> void:
