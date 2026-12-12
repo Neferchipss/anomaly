@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://levels/level2/level_2.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="Resource" path="res://audio/music/arena_l2/arena_l2.tres" id="14_set"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+[ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
 [ext_resource type="PackedScene" path="res://levels/level2/l2_ledger.tscn" id="15_ledger"]
 [ext_resource type="PackedScene" path="res://levels/level2/l2_junk_dressing.tscn" id="98_junk"]
 [ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="97_wreck"]
@@ -163,6 +164,8 @@ bed = &"junkyard"
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 track_set = ExtResource("14_set")
 play_ambience_layer = false
+
+[node name="LedgerAudio" parent="." instance=ExtResource("97_ledger_audio")]
 
 [node name="LandingDust" parent="." instance=ExtResource("99_landing_dust")]
 

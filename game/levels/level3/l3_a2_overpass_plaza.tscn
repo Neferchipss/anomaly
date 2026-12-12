@@ -1372,7 +1372,7 @@ listen_to_arena_events = false
 [node name="GrapplePoints" type="Node3D" parent="."]
 
 [node name="Grapple_OverpassCenter" parent="GrapplePoints" instance=ExtResource("6_grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 1.5)
 
 [node name="Grapple_NW_Ledge" parent="GrapplePoints" instance=ExtResource("6_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 6.1, -13.5)
