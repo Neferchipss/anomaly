@@ -4,7 +4,9 @@ extends Node3D
 ## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Materials ending in `_nl` are flat paint and get no
 ## outline. Visual only: no collision is created.
 
-const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+## The comic surface plus the painted detail uniforms; surface_kind -1 = no procedural pattern.
+const SURFACE_SHADER := preload("res://art/env/level3/bazaar_surface.gdshader")
+const L3Detail := preload("res://art/env/level3/l3_detail.gd")
 const OUTLINE_GROW_M := 0.02
 
 ## Zone 3 palette (art bible, warm sunlit shanties): material name in the glb -> albedo.
@@ -98,7 +100,7 @@ func _restyle(root: Node) -> void:
 				if key == KIT_MATERIAL_NAME:
 					mi.set_surface_override_material(s, kit_material())
 				else:
-					mi.set_surface_override_material(s, _material_for(key))
+					mi.set_surface_override_material(s, _material_for(key, L3Detail.prop_band(glb_path.get_file(), key)))
 	for c: Node in root.get_children():
 		_restyle(c)
 
@@ -127,15 +129,18 @@ static func _load_palette() -> Texture2D:
 	return ImageTexture.create_from_image(img) if img != null else null
 
 
-func _material_for(key: String) -> Material:
-	if _cache.has(key):
-		return _cache[key]
+func _material_for(key: String, band: String) -> Material:
+	var cache_key: String = key + "/" + band
+	if _cache.has(cache_key):
+		return _cache[cache_key]
 	var m := ShaderMaterial.new()
-	m.shader = COMIC_SHADER
+	m.shader = SURFACE_SHADER
+	m.set_shader_parameter("surface_kind", -1)
+	L3Detail.apply_prop(m, band)
 	m.set_shader_parameter("albedo_color", LOOK.get(key, Color("a07f58")))
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", 0.1)
-	_cache[key] = m
+	_cache[cache_key] = m
 	return m
 
 
