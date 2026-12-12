@@ -103,7 +103,8 @@ func step(delta: float) -> void:
 		_buffer_left = maxf(0.0, _buffer_left - delta)
 
 	var pressed: bool = is_instance_valid(_player) and _player.input_enabled \
-			and Input.is_action_just_pressed(&"grapple")
+			and Input.is_action_just_pressed(&"grapple") \
+			and ToolUnlocks.allows(self, &"grapple")
 	if _flash_left > 0.0:
 		_flash_left = maxf(0.0, _flash_left - delta)
 	if pressed and not _cone_candidates(BUFFER_CONE_MULT).is_empty():

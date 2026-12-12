@@ -117,6 +117,33 @@ func test_valid_press_still_pulls() -> void:
 	_teardown()
 
 
+func test_locked_grapple_press_does_nothing() -> void:
+	await _setup()
+	(_player.get_node(^"ToolUnlocks") as ToolUnlocks).start_with([])
+	_add_point(Vector3(0.0, 1.7, -30.0))
+	await _ticks(3)
+	_press()
+	await _ticks(2)
+	_check(_reasons.is_empty(), "locked grapple emitted press_failed %s" % str(_reasons))
+	_check(not _grapple.is_clack_playing(), "locked grapple played the clack")
+	_check(not _grapple.is_flicking(), "locked grapple flicked the rope")
+	_check(_grapple._buffer_left <= 0.0, "locked grapple buffered the press")
+	_teardown()
+
+
+func test_real_failed_press_shows_the_chip() -> void:
+	await _setup()
+	var prompt: Control = PROMPT_SCENE.instantiate()
+	_world.add_child(prompt)
+	_add_point(Vector3(0.0, 1.7, -30.0))
+	await _ticks(3)
+	_press()
+	await _ticks(2)
+	_check(prompt.visible and prompt.get_chip_text() == "TOO FAR",
+			"a real failed press did not reach the prompt, chip '%s'" % prompt.get_chip_text())
+	_teardown()
+
+
 func _press() -> void:
 	Input.action_press(&"grapple")
 	var tree := Engine.get_main_loop() as SceneTree
