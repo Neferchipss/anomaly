@@ -55,6 +55,16 @@ var hit_marker_by_weakpoint: bool = false
 ## Count of accepted hit/kill marker triggers (ignores zero-damage wall hits).
 var hit_marker_count: int = 0
 
+## Grapple-target brackets (#725): ink corners that snap in around the dot while a hook is held.
+const BRACKET_HALF_PX := 14.0
+const BRACKET_START_PX := 22.0
+const BRACKET_ARM_PX := 6.0
+const BRACKET_IN_S := 0.06
+const BRACKET_OUT_S := 0.1
+
+var _has_target: bool = false
+var _bracket_alpha: float = 0.0
+var _bracket_half: float = BRACKET_START_PX
 var _mode_pop_remaining_s: float = 0.0
 var _last_marker_frame: int = -1
 
@@ -67,6 +77,7 @@ func _ready() -> void:
 	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.grapple_target_changed.connect(set_grapple_target)
 	_reticle.draw.connect(_on_reticle_draw)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
@@ -75,6 +86,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if Events.grapple_target_changed.is_connected(set_grapple_target):
+		Events.grapple_target_changed.disconnect(set_grapple_target)
 	if Events.weapon_mode_changed.is_connected(_on_weapon_mode_changed):
 		Events.weapon_mode_changed.disconnect(_on_weapon_mode_changed)
 	if Events.weapon_fired.is_connected(_on_weapon_fired):
@@ -86,7 +99,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	var dirty: bool = false
+	var dirty: bool = advance_brackets(delta)
 
 	if bloom_px > 0.0:
 		var decay_s: float = maxf(Tune.data.crosshair_bloom_decay_s, 0.001)
@@ -107,10 +120,56 @@ func _process(delta: float) -> void:
 			hit_marker_by_weakpoint = false
 		dirty = true
 
+	var brackets_busy: bool = _has_target or _bracket_alpha > 0.0
 	if dirty:
 		_reticle.queue_redraw()
-	else:
+	elif not brackets_busy:
 		set_process(false)
+
+
+func set_grapple_target(point: Node3D) -> void:
+	_has_target = point != null
+	set_process(true)
+
+
+func bracket_alpha() -> float:
+	return _bracket_alpha
+
+
+func bracket_half_px() -> float:
+	return _bracket_half
+
+
+## Moves the brackets `delta` s toward shown (snapping inward) or hidden (fading).
+## Returns true when they changed and the reticle needs a redraw.
+func advance_brackets(delta: float) -> bool:
+	var alpha: float = move_toward(_bracket_alpha, 1.0 if _has_target else 0.0,
+			delta / (BRACKET_IN_S if _has_target else BRACKET_OUT_S))
+	var half: float = _bracket_half
+	if _has_target:
+		half = move_toward(half, BRACKET_HALF_PX,
+				(BRACKET_START_PX - BRACKET_HALF_PX) * delta / BRACKET_IN_S)
+	elif is_zero_approx(alpha):
+		half = BRACKET_START_PX
+	var changed: bool = alpha != _bracket_alpha or half != _bracket_half
+	_bracket_alpha = alpha
+	_bracket_half = half
+	return changed
+
+
+func _draw_grapple_brackets() -> void:
+	if _bracket_alpha <= 0.0:
+		return
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var at: Vector2 = corner * _bracket_half
+		var arms := PackedVector2Array([
+			at - Vector2(corner.x * BRACKET_ARM_PX, 0.0),
+			at,
+			at - Vector2(0.0, corner.y * BRACKET_ARM_PX),
+		])
+		# thin chalk rim so the ink still reads on dark walls; no reserved colours
+		_reticle.draw_polyline(arms, Color(COLOR_RETICLE, _bracket_alpha), 4.5, true)
+		_reticle.draw_polyline(arms, Color(COLOR_INK, _bracket_alpha), 2.5, true)
 
 
 ## Returns true while a hit or kill marker is visibly active.
@@ -478,6 +537,7 @@ func _on_reticle_draw() -> void:
 		_:
 			_draw_pistol(ink, pop)
 	_draw_hit_marker(ink)
+	_draw_grapple_brackets()
 
 
 func _on_weapon_mode_changed(mode: StringName) -> void:
