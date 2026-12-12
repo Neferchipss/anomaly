@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level4/level_4_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-858-after-bunker", "position": [-3.8, 6.0, -257.0], "look_at": [-8.0, 5.7, -257.6], "fov": 75},
+    {"name": "task-858-after-rampart", "position": [1.5, 8.2, -241.5], "look_at": [-8.0, 6.0, -254.0], "fov": 80},
+    {"name": "task-858-after-emplacement", "position": [-2.0, 5.6, -121.0], "look_at": [-6.5, 4.8, -124.5], "fov": 70}
+  ]
+}

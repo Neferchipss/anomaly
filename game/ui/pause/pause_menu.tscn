@@ -287,6 +287,7 @@ text = "PAUSED"
 label_settings = SubResource("title_label")
 
 [node name="HintLabel" type="Label" parent="Root/Center/Card/Margin/Content/HeaderPanel/HeaderRow"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
 text = "ESC / START"

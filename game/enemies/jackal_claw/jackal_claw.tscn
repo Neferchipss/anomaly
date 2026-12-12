@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://enemies/jackal_claw/jackal_claw.gd" id="1_claw"]
 [ext_resource type="Script" path="res://enemies/jackal_claw/jackal_claw_visual.gd" id="2_visual"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="4_hurtbox"]
 [ext_resource type="Script" path="res://enemies/base/enemy_weakpoint_hurtbox.gd" id="5_weakpoint"]
 [ext_resource type="Script" path="res://enemies/base/enemy_presence_audio.gd" id="6_presence_audio"]
+[ext_resource type="AudioStream" path="res://audio/sfx/enemies/sfx_enemy_claw_presence_loop_01.ogg" id="7_loop"]
 
 [sub_resource type="CapsuleShape3D" id="body_capsule"]
 radius = 0.42
@@ -75,3 +76,4 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 script = ExtResource("6_presence_audio")
 cue_id = &"jackal_claw"
+stream = ExtResource("7_loop")

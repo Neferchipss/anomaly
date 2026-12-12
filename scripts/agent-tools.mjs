@@ -22,6 +22,8 @@
 import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { dirname, join, delimiter } from 'node:path';
+// proof images go to this GitHub release; 'proofs' hit GitHub's 1000-asset limit on 2026-12-11 (its old links still work)
+const PROOF_RELEASE = 'proofs-2';
 
 // Tool not on PATH (e.g. a worker restarted from a plain shell)? Add <TOOL>_BIN's folder or the usual install folder.
 function addToPathIfMissing(tool, envBin, fallbackDir) {
@@ -479,8 +481,8 @@ function runClips(resSpec, clips) {
       const enc = format === 'mp4'
         ? encodeMp4(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes })
         : encodeGif(tmpAvi, outPath, { width, fps, durationS, skipS, maxBytes });
-      run('gh', ['release', 'upload', 'proofs', join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
-      const url = `https://github.com/${T.repo}/releases/download/proofs/${outFile}`;
+      run('gh', ['release', 'upload', PROOF_RELEASE, join('game/proof_out', outFile), '--clobber', '--repo', T.repo]);
+      const url = `https://github.com/${T.repo}/releases/download/${PROOF_RELEASE}/${outFile}`;
       const mb = (enc.size / 1048576).toFixed(2);
       const embed = format === 'gif'
         ? `![proof](${url})`
@@ -543,10 +545,9 @@ async function precheck(bodyFile) {
   const touches = (/^\s*Touches:\s*(.+)$/im.exec(issue.body || '')?.[1] || '').split(',').map((s) => s.trim().replace(/^`|`$/g, ''));
   const waiting = res.fails.filter((m) => /^Protected file (\S+):/.test(m) && touches.includes(/^Protected file (\S+):/.exec(m)[1]));
   if (waiting.length) { res.fails = res.fails.filter((m) => !waiting.includes(m)); res.notes.push(...waiting.map((m) => `${m} (named in the task's Touches: the orchestrator adds guard:ok)`)); }
-  // a changed existing test also needs guard:ok, which only exists once the PR does: don't block opening the PR (#895).
+  // a changed existing test is a guard warning, not a failure (the merge waits for guard:ok, which only exists once the PR does; #895).
   // The worker explains each changed test in the PR body; the reviewer or orchestrator grants guard:ok after reading it.
-  const testEdits = res.fails.filter((m) => /^Existing test \S+ was (changed|deleted)/.test(m));
-  if (testEdits.length) { res.fails = res.fails.filter((m) => !testEdits.includes(m)); res.notes.push(...testEdits.map((m) => `${m} Open the PR anyway and add a "### Changed tests" section saying why each one changed; the orchestrator adds guard:ok after review.`)); }
+  res.notes = res.notes.map((m) => (/^Existing test \S+ was (changed|deleted)/.test(m) ? `${m} Open the PR anyway and add a "### Changed tests" section saying why each one changed.` : m));
   for (const m of res.notes) console.log(`note: ${m}`);
   if (res.fails.length) {
     console.log(`PRECHECK FAIL (the guard would fail this PR):\n${res.fails.map((m) => `- ${m}`).join('\n')}`);
@@ -666,8 +667,8 @@ switch (cmd) {
       run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', 'res://tools/screenshot_rig.tscn', '--', `--spec=${spec}`]);
       const pngs = existsSync(join(cwd, 'game/proof_out')) ? readdirSync(join(cwd, 'game/proof_out')).filter((f) => f.startsWith(`task-${T.issue}-`) && f.endsWith('.png')) : [];
       if (!pngs.length) die(`no game/proof_out/task-${T.issue}-*.png produced`);
-      for (const f of pngs) run('gh', ['release', 'upload', 'proofs', join('game/proof_out', f), '--clobber', '--repo', T.repo]);
-      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/proofs/${f})   (local: game/proof_out/${f})`);
+      for (const f of pngs) run('gh', ['release', 'upload', PROOF_RELEASE, join('game/proof_out', f), '--clobber', '--repo', T.repo]);
+      for (const f of pngs) console.log(`![proof](https://github.com/${T.repo}/releases/download/${PROOF_RELEASE}/${f})   (local: game/proof_out/${f})`);
     }
     if (hasClips) runClips(spec, extractClips(parsed));
     break;
