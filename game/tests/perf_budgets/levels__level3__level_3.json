@@ -2,7 +2,8 @@
  "table": "KNOWN_OVER",
  "scene": "res://levels/level3/level_3.tscn",
  "counters": {
-  "tris": 696036,
+  "draw_items": 6486,
+  "tris": 679420,
   "csg_nodes": 293,
   "dir_splits": 4,
   "dir_distance": 220

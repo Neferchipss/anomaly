@@ -1,0 +1,12 @@
+{
+  "scene": "res://enemies/boss/proof/boss_arm_hall_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1100,
+  "height": 800,
+  "initial_settle_frames": 90,
+  "shots": [
+    { "name": "task-851-1-hall-arms", "position": [0, 8, 27], "look_at": [4, 4, 8], "fov": 80, "settle_frames": 10 },
+    { "name": "task-851-2-hall-arms-b", "position": [-6, 9, 26], "look_at": [-6, 3, 4], "fov": 75, "settle_frames": 10 },
+    { "name": "task-851-3-hall-arms-c", "position": [12, 8, 24], "look_at": [-6, 3, -8], "fov": 80, "settle_frames": 10 }
+  ]
+}

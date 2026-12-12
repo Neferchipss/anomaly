@@ -4,7 +4,9 @@ extends Node3D
 ## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Materials ending in `_nl` are flat paint and get no
 ## outline. Visual only: no collision is created.
 
-const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+## The comic surface plus the painted detail uniforms; surface_kind -1 = no procedural pattern.
+const SURFACE_SHADER := preload("res://art/env/level3/bazaar_surface.gdshader")
+const L3Detail := preload("res://art/env/level3/l3_detail.gd")
 const OUTLINE_GROW_M := 0.02
 
 ## Zone 3 palette (art bible, warm sunlit shanties): material name in the glb -> albedo.
@@ -99,7 +101,7 @@ func _merged_mesh(src: Mesh) -> Mesh:
 	var id: int = src.get_instance_id()
 	if _merged.has(id) and _merged[id][0] == src:
 		return _merged[id][1]
-	var groups: Array = [_new_group(), _new_group()]  # 0 = outlined paint, 1 = flat `_nl` paint
+	var groups: Dictionary = {}  # "band|nl" -> group; one surface per detail band and outline mode
 	for s: int in src.get_surface_count():
 		var mat: Material = src.surface_get_material(s)
 		var key: String = mat.resource_name if mat != null else ""
@@ -108,7 +110,12 @@ func _merged_mesh(src: Mesh) -> Mesh:
 		if src.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES or verts.is_empty():
 			_merged[id] = [src, src]
 			return src
-		var g: Dictionary = groups[1 if key.ends_with("_nl") else 0]
+		var band: String = L3Detail.prop_band(glb_path.get_file(), key)
+		var banded: bool = not band.is_empty()  # detail bands read the glb UVs (metres), so those keep their own surface
+		var gk: String = (band + "|" + key) if banded else ("|nl" if key.ends_with("_nl") else "|")
+		if not groups.has(gk):
+			groups[gk] = _new_group()
+		var g: Dictionary = groups[gk]
 		var gv: PackedVector3Array = g["v"]
 		var gn: PackedVector3Array = g["n"]
 		var guv: PackedVector2Array = g["uv"]
@@ -125,7 +132,12 @@ func _merged_mesh(src: Mesh) -> Mesh:
 			gn.append_array(flat)
 		var uvs := PackedVector2Array()
 		uvs.resize(verts.size())
-		uvs.fill(Vector2((_palette_index(key) + 0.5) / float(_palette_width()), 0.5))
+		if banded:
+			var raw: Variant = arrays[Mesh.ARRAY_TEX_UV]
+			if raw is PackedVector2Array and (raw as PackedVector2Array).size() == verts.size():
+				uvs = raw as PackedVector2Array
+		else:
+			uvs.fill(Vector2((_palette_index(key) + 0.5) / float(_palette_width()), 0.5))
 		guv.append_array(uvs)
 		var idx: Variant = arrays[Mesh.ARRAY_INDEX]
 		if idx is PackedInt32Array and not (idx as PackedInt32Array).is_empty():
@@ -139,8 +151,8 @@ func _merged_mesh(src: Mesh) -> Mesh:
 		g["uv"] = guv
 		g["i"] = gi
 	var out := ArrayMesh.new()
-	for gi: int in 2:
-		var g2: Dictionary = groups[gi]
+	for gk2: String in groups:
+		var g2: Dictionary = groups[gk2]
 		if (g2["i"] as PackedInt32Array).is_empty():
 			continue
 		var a: Array = []
@@ -150,7 +162,7 @@ func _merged_mesh(src: Mesh) -> Mesh:
 		a[Mesh.ARRAY_TEX_UV] = g2["uv"]
 		a[Mesh.ARRAY_INDEX] = g2["i"]
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-		out.surface_set_material(out.get_surface_count() - 1, _palette_material(gi == 1))
+		out.surface_set_material(out.get_surface_count() - 1, _banded_material(gk2) if not gk2.begins_with("|") else _palette_material(gk2.ends_with("|nl"), ""))
 	_merged[id] = [src, out]
 	return out
 
@@ -177,13 +189,32 @@ static func _palette_texture() -> Texture2D:
 	return _palette_tex
 
 
-func _palette_material(flat_paint: bool) -> Material:
-	var ck: String = "pal_nl" if flat_paint else "pal"
+func _banded_material(gk: String) -> Material:
+	var parts: PackedStringArray = gk.split("|")
+	var key: String = parts[1]
+	var ck: String = "band/" + gk
+	if _cache.has(ck):
+		return _cache[ck]
+	var m := ShaderMaterial.new()
+	m.shader = SURFACE_SHADER
+	m.set_shader_parameter("surface_kind", -1)
+	L3Detail.apply_prop(m, parts[0])
+	m.set_shader_parameter("albedo_color", LOOK.get(key, FALLBACK_COLOR))
+	m.set_shader_parameter("roughness_value", 0.92)
+	m.set_shader_parameter("specular_strength", 0.1)
+	_cache[ck] = m
+	return m
+
+
+func _palette_material(flat_paint: bool, band: String) -> Material:
+	var ck: String = ("pal_nl/" if flat_paint else "pal/") + band
 	if _cache.has(ck):
 		return _cache[ck]
 	var m := ShaderMaterial.new()
 	m.resource_name = "bz_palette_nl" if flat_paint else "bz_palette"
-	m.shader = COMIC_SHADER
+	m.shader = SURFACE_SHADER
+	m.set_shader_parameter("surface_kind", -1)
+	L3Detail.apply_prop(m, band)
 	m.set_shader_parameter("albedo_color", Color.WHITE)
 	m.set_shader_parameter("albedo_texture", _palette_texture())
 	m.set_shader_parameter("roughness_value", 0.92)
