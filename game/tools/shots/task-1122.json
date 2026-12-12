@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/hud/proof/hud_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 2560,
+  "height": 1440,
+  "initial_settle_frames": 10,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-1122-title-card-1440p", "spawn_scene": "res://ui/hud/proof/state_boss_title.tscn", "spawn_position": [0, 0, 10], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 2.0, -20], "fov": 68, "settle_frames": 10 }
+  ]
+}
