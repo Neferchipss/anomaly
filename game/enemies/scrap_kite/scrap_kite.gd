@@ -532,7 +532,19 @@ func _crash_damage(origin: Vector3) -> void:
 			var away: Vector3 = (center - origin)
 			away.y = maxf(away.y, 0.5)
 			(node as EnemyBase).apply_knockback(away.normalized() * tune.kite_crash_force, self)
+		_announce_indirect_hit(node, center, origin, tune.kite_crash_damage)
 		node.call(&"apply_damage", tune.kite_crash_damage, self)
+
+
+## Shows the damage number (#1571): `hit_landed` with what `amount` actually deals to `node`, sent
+## before the damage lands, as `rage_burst.gd` `_hit` does. Not a weakpoint hit, so no Rage.
+static func _announce_indirect_hit(node: Node, at: Vector3, from: Vector3, amount: float) -> void:
+	var dealt: float = amount
+	if node.has_method(&"damage_for"):
+		dealt = float(node.call(&"damage_for", amount))
+	if dealt > 0.0:
+		var normal: Vector3 = from.direction_to(at) if not from.is_equal_approx(at) else Vector3.UP
+		Events.hit_landed.emit(node, at, normal, dealt, false, false)
 
 
 func _spawn_burst(at: Vector3, radius: float) -> void:

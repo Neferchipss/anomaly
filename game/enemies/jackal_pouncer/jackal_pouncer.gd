@@ -454,8 +454,20 @@ func _explode() -> void:
 		if node is EnemyBase:
 			center = (node as EnemyBase).get_hit_center()
 		if center.distance_to(origin) <= tune.pouncer_explosion_radius_m and node.has_method(&"apply_damage"):
+			_announce_indirect_hit(node, center, origin, tune.pouncer_explosion_damage)
 			node.call(&"apply_damage", tune.pouncer_explosion_damage, self)
 	exploded.emit(origin)
+
+
+## Shows the damage number (#1571): `hit_landed` with what `amount` actually deals to `node`, sent
+## before the damage lands, as `rage_burst.gd` `_hit` does. Not a weakpoint hit, so no Rage.
+static func _announce_indirect_hit(node: Node, at: Vector3, from: Vector3, amount: float) -> void:
+	var dealt: float = amount
+	if node.has_method(&"damage_for"):
+		dealt = float(node.call(&"damage_for", amount))
+	if dealt > 0.0:
+		var normal: Vector3 = from.direction_to(at) if not from.is_equal_approx(at) else Vector3.UP
+		Events.hit_landed.emit(node, at, normal, dealt, false, false)
 
 
 ## Drops the tell, the whistle, the parry window and the melee token.
