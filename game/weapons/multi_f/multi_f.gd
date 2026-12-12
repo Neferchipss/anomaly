@@ -886,6 +886,15 @@ func _update_visual(delay_s: float) -> void:
 		_transform_tween.tween_property(_barrel, "position", barrel_position, delay_s)
 
 
+## Every per-mode kick field, named in full so the unused-tuning test (and a text search) can find each one.
+const KICK_FIELDS: Array[String] = [
+	"viewmodel_recoil_pistol_back_m", "viewmodel_recoil_pistol_pitch_deg", "viewmodel_recoil_pistol_settle_s",
+	"viewmodel_recoil_rifle_back_m", "viewmodel_recoil_rifle_pitch_deg", "viewmodel_recoil_rifle_settle_s",
+	"viewmodel_recoil_volley_back_m", "viewmodel_recoil_volley_pitch_deg", "viewmodel_recoil_volley_settle_s",
+	"viewmodel_recoil_rifle_yaw_deg", "viewmodel_recoil_volley_pump_deg",
+]
+
+
 ## Starts the viewmodel kick of a shot (`viewmodel_recoil_<mode>_*`), scaled by the camera-shake option.
 func _kick_viewmodel(is_rage_shot: bool) -> void:
 	var data: Resource = Tune.data
