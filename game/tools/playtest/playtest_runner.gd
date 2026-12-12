@@ -25,8 +25,17 @@ extends Node
 ##                                 button_text: the first visible Button with exactly that text (code-built menus like Options have no names);
 ##                                 row_label: the Button next to the visible Label with that text (an Options toggle row);
 ##                                 optional=true skips quietly when it isn't on screen (e.g. the death screen's restart)
+##   pad_button {button, hold_s, repeat, interval_s, nowait}
+##                                 InputEventJoypadButton on device 0 (a b x y lb rb back start ls rs dpad_up/down/left/right).
+##   pad_axis {axis, value, hold_s, nowait}   InputEventJoypadMotion (left_x left_y right_x right_y lt rt); value -1..1,
+##                                 left_y/right_y: up = -1 (the pad's own convention).
+##   pad_stick {stick: left|right, x, y, hold_s, nowait}   both axes of a stick at once.
+##   pad_look_at {group | node_path, pick, nth, dist_min, dist_max, y_offset, over_s, track_s}
+##                                 like look_at, but turns with the RIGHT STICK (closed loop on the camera error).
+##   expect_scene {contains}       fails (and the run exits 1) unless the current scene's file path contains the text.
+##   expect_event {name, why}      reports "ok" if Events.<name> fired at any time so far, else "timeout: <why>" (no failure).
 ##   mark {label}                  extra frame capture frames/mark_NN_<label>.png
-##   loop {for_s, steps}           repeat the sub-steps for for_s seconds
+##   loop {for_s, steps, until_event}   repeat the sub-steps for for_s seconds (or until Events.<until_event> has fired)
 ##   log_group {group}             observation only: write the group's node paths and positions to events.jsonl
 ## Outputs in --out: frames/NNNN.png (10 fps), events.jsonl, timings.json, errors.log, summary.md.
 
@@ -40,6 +49,19 @@ const DEFAULT_MAX_TOTAL_S := 300.0
 const MOVE_ALIASES: Dictionary = {
 	"forward": &"move_forward", "back": &"move_back", "left": &"move_left", "right": &"move_right",
 }
+## Pad names used by pad_button / pad_axis / pad_stick. The scenario test checks each one against the InputMap.
+const PAD_BUTTONS: Dictionary = {
+	"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y,
+	"back": JOY_BUTTON_BACK, "start": JOY_BUTTON_START, "ls": JOY_BUTTON_LEFT_STICK, "rs": JOY_BUTTON_RIGHT_STICK,
+	"lb": JOY_BUTTON_LEFT_SHOULDER, "rb": JOY_BUTTON_RIGHT_SHOULDER,
+	"dpad_up": JOY_BUTTON_DPAD_UP, "dpad_down": JOY_BUTTON_DPAD_DOWN,
+	"dpad_left": JOY_BUTTON_DPAD_LEFT, "dpad_right": JOY_BUTTON_DPAD_RIGHT,
+}
+const PAD_AXES: Dictionary = {
+	"left_x": JOY_AXIS_LEFT_X, "left_y": JOY_AXIS_LEFT_Y, "right_x": JOY_AXIS_RIGHT_X, "right_y": JOY_AXIS_RIGHT_Y,
+	"lt": JOY_AXIS_TRIGGER_LEFT, "rt": JOY_AXIS_TRIGGER_RIGHT,
+}
+const PAD_DEVICE := 0
 const SKIP_SIGNALS: Array[String] = [
 	"script_changed", "property_list_changed",
 ]
@@ -80,6 +102,10 @@ var _next_frame_ms: int = 0
 var _last_small: Image = null
 var _save_tasks: Array[int] = []
 var _held: Dictionary = {} # StringName action -> true
+var _pad_buttons_held: Dictionary = {} # JoyButton -> true
+var _pad_axes_held: Dictionary = {} # JoyAxis -> true
+var _failed_steps: int = 0
+var _seen_events: Dictionary = {} # signal name -> true
 var _inputs: Array[Dictionary] = []
 var _open_inputs: Array[Dictionary] = []
 var _feedback_times: Array[int] = []
@@ -192,6 +218,7 @@ func _on_event(sig_name: String, args: Array) -> void:
 	if _finished:
 		return
 	var t: int = _now_ms()
+	_seen_events[sig_name] = true
 	var ser: Array = []
 	for a: Variant in args:
 		ser.append(_ser(a))
@@ -344,9 +371,11 @@ func _run() -> void:
 		var result: String = await _do_step(i, step)
 		_step_log.append({"i": i, "kind": step.get("kind", "?"), "detail": _step_detail(step),
 			"t_start_ms": s0, "t_end_ms": _now_ms(), "result": result})
+		if result.begins_with("fail") or result.begins_with("error"):
+			_failed_steps += 1
 	_play_end_ms = _now_ms()
 	await _timeout(TRACK_WINDOW_MS / 1000.0)
-	_finish(0)
+	_finish(1 if _failed_steps > 0 else 0)
 
 
 func _frames(n: int) -> void:
@@ -391,6 +420,18 @@ func _do_step(i: int, step: Dictionary) -> String:
 			return _step_call_method(step)
 		"ui_press":
 			return await _step_ui_press(i, step)
+		"pad_button":
+			return await _step_pad_button(i, step)
+		"pad_axis":
+			return await _step_pad_axis(i, step)
+		"pad_stick":
+			return await _step_pad_stick(i, step)
+		"pad_look_at":
+			return await _step_look_at(i, step, true)
+		"expect_scene":
+			return _step_expect_scene(step)
+		"expect_event":
+			return _step_expect_event(step)
 		"mark":
 			return await _step_mark(step)
 		"log_group":
@@ -406,9 +447,10 @@ func _do_step(i: int, step: Dictionary) -> String:
 func _step_loop(i: int, step: Dictionary) -> String:
 	var end_ms: int = _now_ms() + int(float(step.get("for_s", 10.0)) * 1000.0)
 	var rounds: int = 0
-	while _now_ms() < end_ms:
+	var until: String = str(step.get("until_event", ""))
+	while _now_ms() < end_ms and (until == "" or not _seen_events.has(until)):
 		for sub: Variant in (step.get("steps", []) as Array):
-			if _now_ms() >= end_ms:
+			if _now_ms() >= end_ms or (until != "" and _seen_events.has(until)):
 				break
 			await _do_step(i, sub as Dictionary)
 		rounds += 1
@@ -425,7 +467,13 @@ func _step_wait_event(step: Dictionary) -> String:
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 	_waiting_event = ""
-	return "ok" if _waiting_event_hit else "timeout"
+	if _waiting_event_hit:
+		return "ok"
+	var why: String = "timeout: Events.%s did not fire within %.0f s" % [str(step.get("name", "")), timeout]
+	if step.has("why"):
+		why += " (%s)" % str(step["why"])
+	_log_note("note", {"text": why})
+	return why
 
 
 # ---------------------------------------------------------------- press
@@ -587,7 +635,7 @@ func _aim_error(cam: Camera3D, target_pos: Vector3) -> Vector2:
 	return Vector2(-rad_to_deg(left), rad_to_deg(up))
 
 
-func _step_look_at(i: int, step: Dictionary) -> String:
+func _step_look_at(i: int, step: Dictionary, with_stick: bool = false) -> String:
 	var cam: Camera3D = _camera()
 	if cam == null:
 		push_error("[playtest] look_at: no active camera (step %d)" % i)
@@ -601,7 +649,7 @@ func _step_look_at(i: int, step: Dictionary) -> String:
 	var y_off: float = float(step.get("y_offset", default_y))
 	_used_targets[target.get_instance_id()] = true
 	var dist: float = cam.global_position.distance_to(target.global_position)
-	_record_input(i, "look_at", "%s dist=%.1f" % [target.name, dist])
+	_record_input(i, "pad_look_at" if with_stick else "look_at", "%s dist=%.1f" % [target.name, dist])
 	_log_note("note", {"text": "look_at target", "target": str(target.get_path()), "dist_m": snappedf(dist, 0.01), "step": i})
 	var over: float = maxf(float(step.get("over_s", 0.4)), 0.02)
 	var track: float = maxf(float(step.get("track_s", 0.0)), 0.0)
@@ -614,8 +662,14 @@ func _step_look_at(i: int, step: Dictionary) -> String:
 		var dt: float = get_process_delta_time()
 		var err: Vector2 = _aim_error(cam, target.global_position + Vector3(0.0, y_off, 0.0))
 		var f: float = 1.0 if elapsed >= over else clampf(dt / maxf(over - elapsed, dt), 0.0, 1.0)
-		_send_mouse_motion(err.x * f, err.y * f)
+		if with_stick:
+			_aim_with_stick(err)
+		else:
+			_send_mouse_motion(err.x * f, err.y * f)
 		elapsed += dt
+	if with_stick:
+		_pad_motion(JOY_AXIS_RIGHT_X, 0.0)
+		_pad_motion(JOY_AXIS_RIGHT_Y, 0.0)
 	await get_tree().process_frame
 	if not is_instance_valid(target):
 		return "target gone"
@@ -623,6 +677,133 @@ func _step_look_at(i: int, step: Dictionary) -> String:
 	var res: Vector2 = _aim_error(cam, target.global_position + Vector3(0.0, y_off, 0.0))
 	_log_note("note", {"text": "look_at residual deg", "yaw": snappedf(res.x, 0.01), "pitch": snappedf(res.y, 0.01), "step": i})
 	return "ok target=%s residual=%.2f deg" % [target.name, res.length()]
+
+
+# ---------------------------------------------------------------- pad
+
+func _pad_motion(axis: JoyAxis, value: float) -> void:
+	var ev := InputEventJoypadMotion.new()
+	ev.device = PAD_DEVICE
+	ev.axis = axis
+	ev.axis_value = clampf(value, -1.0, 1.0)
+	Input.parse_input_event(ev)
+	if absf(ev.axis_value) > 0.0:
+		_pad_axes_held[axis] = true
+	else:
+		_pad_axes_held.erase(axis)
+
+
+func _pad_press(button: JoyButton, pressed: bool) -> void:
+	var ev := InputEventJoypadButton.new()
+	ev.device = PAD_DEVICE
+	ev.button_index = button
+	ev.pressed = pressed
+	ev.pressure = 1.0 if pressed else 0.0
+	Input.parse_input_event(ev)
+	if pressed:
+		_pad_buttons_held[button] = true
+	else:
+		_pad_buttons_held.erase(button)
+
+
+## Right-stick closed loop: deflection proportional to the angle error (full tilt from 10 degrees out).
+func _aim_with_stick(err: Vector2) -> void:
+	var x: float = clampf(err.x / 10.0, -1.0, 1.0)
+	var y: float = clampf(-err.y / 10.0, -1.0, 1.0) # stick up is -1
+	# stay clear of the inner dead zone so a small error still turns the camera
+	if absf(x) > 0.01:
+		x = signf(x) * maxf(absf(x), 0.35)
+	if absf(y) > 0.01:
+		y = signf(y) * maxf(absf(y), 0.35)
+	_pad_motion(JOY_AXIS_RIGHT_X, x)
+	_pad_motion(JOY_AXIS_RIGHT_Y, y)
+
+
+func _step_pad_button(i: int, step: Dictionary) -> String:
+	var name: String = str(step.get("button", ""))
+	if not PAD_BUTTONS.has(name):
+		push_error("[playtest] pad_button: unknown button '%s' (step %d)" % [name, i])
+		return "error: unknown pad button"
+	var button: JoyButton = PAD_BUTTONS[name]
+	var hold: float = float(step.get("hold_s", 0.1))
+	var repeat: int = maxi(1, int(step.get("repeat", 1)))
+	var interval: float = float(step.get("interval_s", 0.15))
+	if bool(step.get("nowait", false)):
+		_record_input(i, "pad_button", "%s down" % name)
+		_pad_press(button, true)
+		_pad_release_later(button, [], hold)
+		return "ok (nowait)"
+	for r: int in repeat:
+		_record_input(i, "pad_button", "%s down" % name)
+		_pad_press(button, true)
+		await _timeout(hold)
+		_pad_press(button, false)
+		if r < repeat - 1:
+			await _timeout(interval)
+	return "ok"
+
+
+func _step_pad_axis(i: int, step: Dictionary) -> String:
+	var name: String = str(step.get("axis", ""))
+	if not PAD_AXES.has(name):
+		push_error("[playtest] pad_axis: unknown axis '%s' (step %d)" % [name, i])
+		return "error: unknown pad axis"
+	var value: float = float(step.get("value", 1.0))
+	return await _hold_axes(i, [PAD_AXES[name]], [value], step, "%s=%.2f" % [name, value])
+
+
+func _step_pad_stick(i: int, step: Dictionary) -> String:
+	var stick: String = str(step.get("stick", "left"))
+	if stick != "left" and stick != "right":
+		push_error("[playtest] pad_stick: stick must be left or right (step %d)" % i)
+		return "error: unknown stick"
+	var ax: JoyAxis = JOY_AXIS_LEFT_X if stick == "left" else JOY_AXIS_RIGHT_X
+	var ay: JoyAxis = JOY_AXIS_LEFT_Y if stick == "left" else JOY_AXIS_RIGHT_Y
+	var x: float = float(step.get("x", 0.0))
+	var y: float = float(step.get("y", 0.0))
+	return await _hold_axes(i, [ax, ay], [x, y], step, "%s x=%.2f y=%.2f" % [stick, x, y])
+
+
+func _hold_axes(i: int, axes: Array, values: Array, step: Dictionary, label: String) -> String:
+	var hold: float = float(step.get("hold_s", 0.1))
+	_record_input(i, "pad_axis", "%s down" % label)
+	for k: int in axes.size():
+		_pad_motion(axes[k] as JoyAxis, float(values[k]))
+	if bool(step.get("nowait", false)):
+		_pad_release_later(-1, axes, hold)
+		return "ok (nowait)"
+	await _timeout(hold)
+	for a: Variant in axes:
+		_pad_motion(a as JoyAxis, 0.0)
+	return "ok"
+
+
+func _pad_release_later(button: int, axes: Array, after_s: float) -> void:
+	await _timeout(after_s)
+	if button >= 0 and _pad_buttons_held.has(button):
+		_pad_press(button as JoyButton, false)
+	for a: Variant in axes:
+		if _pad_axes_held.has(a):
+			_pad_motion(a as JoyAxis, 0.0)
+
+
+func _step_expect_event(step: Dictionary) -> String:
+	var ev_name: String = str(step.get("name", ""))
+	if _seen_events.has(ev_name):
+		return "ok Events.%s fired" % ev_name
+	var why: String = "timeout: Events.%s never fired (%s)" % [ev_name, str(step.get("why", "no reason given"))]
+	_log_note("note", {"text": why})
+	return why
+
+
+func _step_expect_scene(step: Dictionary) -> String:
+	var want: String = str(step.get("contains", ""))
+	var cs: Node = get_tree().current_scene
+	var have: String = cs.scene_file_path if cs != null else "<none>"
+	if want != "" and have.contains(want):
+		return "ok scene %s" % have
+	_log_note("note", {"text": "expect_scene failed: wanted '%s', current scene is '%s'" % [want, have]})
+	return "fail: current scene is '%s', wanted '%s'" % [have, want]
 
 
 # ---------------------------------------------------------------- setup steps
@@ -802,6 +983,10 @@ func _finish(code: int) -> void:
 	_finished = true
 	for action: StringName in _held.keys():
 		_send_action(action, false)
+	for b: Variant in _pad_buttons_held.keys():
+		_pad_press(b as JoyButton, false)
+	for a: Variant in _pad_axes_held.keys():
+		_pad_motion(a as JoyAxis, 0.0)
 	for id: int in _save_tasks:
 		WorkerThreadPool.wait_for_task_completion(id)
 	_catcher.mutex.lock()

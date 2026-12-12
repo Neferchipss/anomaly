@@ -18,6 +18,8 @@ const SWIPE_FRONT_DOT_MIN := 0.25
 ## Highest height gap a swipe can land across (#1593): the hit check and the combo start share it,
 ## so a Claw below a ledge never starts a swipe (or holds a melee token) it cannot land.
 const SWIPE_MAX_HEIGHT_GAP_M := 2.0
+## The swipe is checked for walls along a line this high above the Claw and the target (#1658).
+const MELEE_LINE_HEIGHT_M := 1.0
 
 enum State {
 	CHASE,
@@ -471,9 +473,33 @@ func _try_hit_target() -> bool:
 	var forward := Vector3(-global_basis.z.x, 0.0, -global_basis.z.z).normalized()
 	if dist > 0.05 and forward.dot(flat.normalized()) < SWIPE_FRONT_DOT_MIN:
 		return false
+	if _swipe_blocked_by_wall():
+		return false
 	if _target.has_method(&"apply_damage"):
 		_target.call(&"apply_damage", tune.jackal_claw_swipe_damage, self)
 		return true
+	return false
+
+
+## True when level geometry (a StaticBody3D, CSG or GridMap wall) sits between this Claw and the
+## target, cast 1 m up at both ends. Characters, hurtboxes and other moving bodies never block (#1658).
+func _swipe_blocked_by_wall() -> bool:
+	if not is_inside_tree() or not is_instance_valid(_target):
+		return false
+	var up := Vector3.UP * MELEE_LINE_HEIGHT_M
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	if _target is CollisionObject3D:
+		exclude.append((_target as CollisionObject3D).get_rid())
+	for _i: int in 8:
+		var query := PhysicsRayQueryParameters3D.create(global_position + up, _target.global_position + up, 0xFFFFFFFF, exclude)
+		var result: Dictionary = space.intersect_ray(query)
+		if result.is_empty():
+			return false
+		var collider: Object = result.get("collider")
+		if collider is StaticBody3D or collider is CSGShape3D or collider is GridMap:
+			return true
+		exclude.append(result.get("rid") as RID)
 	return false
 
 
