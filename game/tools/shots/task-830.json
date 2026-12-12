@@ -5,8 +5,7 @@
   "width": 1280,
   "height": 720,
   "shots": [
-    { "name": "task-830-a1-exit", "position": [0.5, 3.02, -19.38], "look_at": [0, -0.2, -24], "settle_frames": 600 },
-    { "name": "task-830-a2-exit", "position": [208, 1.7, -11.7], "look_at": [208, 1.0, -22.7], "fov": 45, "settle_frames": 30 },
-    { "name": "task-830-a2-exit-13m", "position": [209.5, 1.7, -6.2], "look_at": [208, 1.0, -22.7], "fov": 45, "settle_frames": 30 }
+    { "name": "task-830-warm", "position": [0, 1.7, -9.4], "look_at": [0, 0, -24], "settle_frames": 300 },
+    { "name": "task-830-a2-exit", "position": [203, 1.7, -7], "look_at": [208, 0.6, -22.7], "fov": 60, "settle_frames": 30 }
   ]
 }
