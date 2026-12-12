@@ -181,7 +181,20 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
+	# A presses the focused button and B backs out, also where Godot left them off `ui_accept` /
+	# `ui_cancel` (as the pause card, death screen and Upgrades already do, #1088). Options and
+	# Upgrades handle their own pad buttons in `_input`, so they never reach here (#1319).
+	var pad := event as InputEventJoypadButton
+	if pad != null and pad.pressed and pad.button_index == JOY_BUTTON_A \
+			and not InputMap.event_is_action(event, &"ui_accept"):
+		var focused := get_viewport().gui_get_focus_owner() as BaseButton
+		if focused != null and is_ancestor_of(focused) and focused.is_visible_in_tree() and not focused.disabled:
+			get_viewport().set_input_as_handled()
+			focused.pressed.emit()
+		return
+	var back_pad: bool = pad != null and pad.pressed and pad.button_index == JOY_BUTTON_B \
+			and not InputMap.event_is_action(event, &"ui_cancel")
+	if back_pad or event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		if _active_subpanel == Subpanel.OPTIONS:
 			return  # OptionsMenu handles its own cancel and emits `closed`.
 		if _active_subpanel != Subpanel.NONE:

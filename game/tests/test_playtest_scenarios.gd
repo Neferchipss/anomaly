@@ -185,11 +185,10 @@ func test_pad_menu_scenario_presses_a_and_ends_in_level_1() -> void:
 		fail("pad_menu_to_level1 never presses A on the menu")
 	if not expects_level:
 		fail("pad_menu_to_level1 never checks that Level 1 is loaded (expect_scene level_1)")
-	# Godot adds the pad button to ui_accept only when a display server decides A/B order, so a headless run has none.
+	# Godot puts pad A on ui_accept only on some display servers, so the menu presses with A itself
+	# (test_main_menu_a_presses_and_b_backs_out_without_ui_bindings).
 	if not InputMap.has_action(&"ui_accept"):
 		fail("ui_accept is missing: no menu button can be pressed")
-	elif DisplayServer.get_name() != "headless" and not _actions_for_button(JOY_BUTTON_A).has(&"ui_accept"):
-		fail("ui_accept has no pad A binding: the menu can't be played with a pad")
 
 
 func test_pad_fight_drives_every_action_and_each_is_in_the_input_map() -> void:
@@ -260,3 +259,56 @@ func _check_steps(file: String, steps: Array) -> void:
 				if str(step.get("button_path", "")) == "" and str(step.get("button_text", "")) == "" \
 						and str(step.get("row_label", "")) == "":
 					fail("%s step %d: ui_press needs button_path, button_text or row_label" % [file, i])
+
+
+## #1319: the pad menu scenario found it. Godot leaves pad A off `ui_accept` on some display servers
+## (the X11 run here), so on the title screen A did nothing. A presses the focused button, B backs out.
+func test_main_menu_a_presses_and_b_backs_out_without_ui_bindings() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu: MainMenu = (load("res://ui/menu/main_menu.tscn") as PackedScene).instantiate() as MainMenu
+	menu.allow_scene_change = false
+	menu.allow_quit = false
+	tree.root.add_child(menu)
+	await tree.process_frame
+	await tree.process_frame
+	# Make sure neither button is on a ui_* action, whatever the display server decided.
+	var removed: Array = []
+	for pair: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		for ev: InputEvent in InputMap.action_get_events(pair[0]):
+			var jb := ev as InputEventJoypadButton
+			if jb != null and jb.button_index == pair[1]:
+				InputMap.action_erase_event(pair[0], ev)
+				removed.append([pair[0], ev])
+	var launched: Array[String] = []
+	menu.scene_launch_requested.connect(func(path: String) -> void: launched.append(path))
+
+	var level_select := menu.get_node("%LevelSelectButton") as Button
+	level_select.grab_focus()
+	await _pad_press(tree, JOY_BUTTON_A)
+	if menu.get_viewport().gui_get_focus_owner() == level_select:
+		fail("A on Level select did not open the level list")
+	await _pad_press(tree, JOY_BUTTON_B)
+	if menu.get_viewport().gui_get_focus_owner() != level_select:
+		fail("B did not back out of the level list to Level select (focus on %s)" % menu.get_viewport().gui_get_focus_owner())
+
+	(menu.get_node("%PlayButton") as Button).grab_focus()
+	await _pad_press(tree, JOY_BUTTON_A)
+	if launched.is_empty():
+		fail("A on New Game launched nothing")
+
+	for r: Array in removed:
+		InputMap.action_add_event(r[0], r[1])
+	tree.root.remove_child(menu)
+	menu.free()
+	await tree.process_frame
+
+
+func _pad_press(tree: SceneTree, button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+		await tree.process_frame
+		await tree.process_frame
