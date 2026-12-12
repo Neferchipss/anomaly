@@ -16,7 +16,7 @@ const LEVELS: Dictionary = {
 const BOSS_HALL := "res://levels/level5/l5_boss_heart.tscn"
 const GRAPPLE_POINT := "res://levels/props/grapple_point.tscn"
 const SEAL_RADIUS_M: float = 8.0
-const NINE_ARENAS: int = 9
+const NINE_ARENAS: int = 10 # Level 2 has three arenas since #1510
 
 var _failed: Array[String] = []
 

@@ -1,35 +1,67 @@
 class_name Level2
 extends Node3D
-## Level 2 assembled from its pieces (#432): Rigger's Gap -> A1 Crusher Pit -> Cable Catwalk -> A2 Hanging Derrick
-## -> exit run. Same approach as `Level1`: the pieces are instanced whole and, before they enter the tree, this
-## node removes what only makes sense stand-alone (extra sun / sky, their own Player + HUD + spawn markers, the
-## closet walls at the joints, duplicate wrecks and music). Piece scene files are untouched; the patch nodes in
-## `level_2.tscn` (`GapExitWalls`, `CatwalkPatch`, `ExitRun`) close the joints again around the new openings.
+## Level 2 (#1510): A2 Hanging Derrick -> A1 Slanted Bazaar -> A2 Overpass Plaza -> exit. The arenas join
+## alcove to alcove, with no walking connectors: the Derrick's exit opens into the Bazaar's entry alcove and
+## the Bazaar's exit corridor into the Plaza's. Same approach as `Level1`: the pieces are instanced whole and,
+## before they enter the tree, this node removes what only makes sense stand-alone (extra sun / sky, own
+## Player + HUD + spawn markers, the walls that closed each joint, duplicate music and wrecks). Piece scene
+## files are untouched; `Joins` in `level_2.tscn` closes what is left open beside each doorway.
 ##
-## The player starts with no grapple (contract `tool-unlocks`: Level 2 = none until the Rigger's Gap); the
-## pickup on the perch hands it over.
+## Tools (contract `tool-unlocks`): grapple on entry (rage is on by default); the volley gun sits on the
+## first join and the satchel on the second, so both arrive where Level 3 handed them out.
+##
+## The dressing and Ledger layers are the old Level 2 and Level 3 ones. Their items are placed in the old
+## levels' space, so `_place_layers` drops whatever belonged to a dropped connector and moves the rest with
+## its arena.
 
 ## Nodes (paths relative to each piece) removed from the assembled level.
 const STRIP: Dictionary = {
-	&"RiggersGap": [
-		"Geometry/Walls/WallExit", "Geometry/Story/ExitFrame", "Geometry/Backdrop/WreckSilhouette",
-	],
-	&"A1CrusherPit": [
-		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn", "CombatMusic",
-		"Geometry/Walls/AlcoveWallBack", "Geometry/Walls/ExitWallBack", "Geometry/WreckLandmark",
-	],
-	&"CableCatwalk": [
-		"WorldEnvironment", "DirectionalLight3D",
-		"Geometry/Walls/WallBack", "Geometry/Walls/WallEast", "Geometry/Walls/ExitFrame",
-		"Geometry/Backdrop/WreckSilhouette", "Geometry/Backdrop/OverlookView",
-	],
 	&"A2HangingDerrick": [
+		"Player", "HUD", "PlayerSpawn",
+		"Geometry/Walls/ExitWallBack",
+	],
+	&"A1SlantedBazaar": [
+		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn", "CombatMusic",
+		"Geometry/Walls/AlcoveBack", "Geometry/Walls/ExitCorridorEnd",
+		"Containment/Contain_South", "Containment/Lip_South",
+		"Containment/Contain_North", "Containment/Lip_North", "WreckBackdrop",
+	],
+	&"A2OverpassPlaza": [
 		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn",
-		"Geometry/Walls/AlcoveWallBack", "Geometry/Walls/ExitWallBack",
+		"Geometry/Walls/AlcoveWallBack", "Geometry/Walls/ExitStubBack", "Geometry/WreckLandmark",
 	],
 }
 
-const START_TOOLS: Array[StringName] = []
+## Where each arena stood in the old level its layers were authored for. The new spot is the piece's own transform.
+const OLD_DERRICK := Transform3D(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(36, 8, -479.8))
+const OLD_BAZAAR_ORIGIN := Vector3(0.0, -4.72, -257.4)
+const OLD_PLAZA_ORIGIN := Vector3(0.0, -5.37, -544.8)
+## Layer items kept (all others belonged to a dropped connector). L2 items move with the Derrick.
+const DERRICK_ITEMS: Array[String] = ["Breakables/M10_BermCrate", "Remnants/R4_Spoon", "Toys/YardSign"]
+const BAZAAR_ITEMS: Array[String] = [
+	"Breakables/M09_RoofCrate", "Breakables/CoverCrate_A1_1", "Breakables/CoverCrate_A1_2",
+	"Breakables/CoverCrate_A1_3", "Remnants/R2_RationTag",
+]
+const PLAZA_ITEMS: Array[String] = [
+	"Breakables/M10_OverpassJar", "Breakables/CoverCrate_A2_1", "Breakables/CoverCrate_A2_2",
+	"Remnants/R4_WorkCard", "Toys/ShantySign",
+]
+## Toys kept from the dropped connectors (D-006), moved to the two quiet ends of the run: the Derrick's entry
+## alcove and the far end of the exit corridor.
+const TOY_SPOTS: Dictionary = {
+	"Ledger/Toys/YardSign": Vector3(3.4, 3.5, 23.2),
+	"L3Ledger/Toys/ShantySign": Vector3(9.4, -9.27, -143.0),
+}
+## The Level 3 Remnants carried here take the ids of the two Level 2 ones lost with the dropped connectors,
+## so they match the catalog and count for this level (#1517 settles the final totals).
+const REMNANT_IDS: Dictionary = {
+	"L3Ledger/Remnants/R2_RationTag": &"l2_tin_cup",
+	"L3Ledger/Remnants/R4_WorkCard": &"l2_spectacles",
+}
+## Street dressing around the Plaza keeps this name prefix; the yard, road and breach clusters go.
+const PLAZA_DRESSING_PREFIX := "A2"
+
+const START_TOOLS: Array[StringName] = [&"grapple"]
 
 ## The Ledger reads this when a prop under this node reports Salvage.
 var level_id: StringName = &"level_2"
@@ -50,8 +82,74 @@ func _enter_tree() -> void:
 		for rel: String in STRIP[piece_name]:
 			var victim: Node = piece.get_node_or_null(NodePath(rel))
 			if victim != null:
-				victim.get_parent().remove_child(victim)
-				victim.free()
+				_remove(victim)
+	_place_layers()
+
+
+func _remove(node: Node) -> void:
+	node.get_parent().remove_child(node)
+	node.free()
+
+
+func _place_layers() -> void:
+	var derrick: Node3D = get_node_or_null(^"A2HangingDerrick") as Node3D
+	var bazaar: Node3D = get_node_or_null(^"A1SlantedBazaar") as Node3D
+	var plaza: Node3D = get_node_or_null(^"A2OverpassPlaza") as Node3D
+	if derrick == null or bazaar == null or plaza == null:
+		return
+	var from_old: Transform3D = derrick.transform * OLD_DERRICK.affine_inverse()
+	var bazaar_shift: Vector3 = bazaar.position - OLD_BAZAAR_ORIGIN
+	var plaza_shift: Vector3 = plaza.position - OLD_PLAZA_ORIGIN
+
+	var junk: Node3D = get_node_or_null(^"JunkDressing") as Node3D
+	if junk != null:
+		junk.transform = from_old
+		for group: String in ["RiggersGap", "A1", "Catwalk"]:
+			var old_group: Node = junk.get_node_or_null(NodePath(group))
+			if old_group != null:
+				_remove(old_group)
+
+	var street: Node3D = get_node_or_null(^"StreetDressing") as Node3D
+	if street != null:
+		street.position = plaza_shift
+		for prop: Node in street.get_children():
+			if not String(prop.name).begins_with(PLAZA_DRESSING_PREFIX):
+				_remove(prop)
+
+	_trim_layer(get_node_or_null(^"Ledger"), DERRICK_ITEMS)
+	for path: String in DERRICK_ITEMS:
+		var item: Node3D = get_node_or_null(NodePath("Ledger/" + path)) as Node3D
+		if item != null:
+			item.transform = from_old * item.transform
+
+	_trim_layer(get_node_or_null(^"L3Ledger"), BAZAAR_ITEMS + PLAZA_ITEMS)
+	for path: String in BAZAAR_ITEMS + PLAZA_ITEMS:
+		var item: Node3D = get_node_or_null(NodePath("L3Ledger/" + path)) as Node3D
+		if item != null:
+			item.position += bazaar_shift if path in BAZAAR_ITEMS else plaza_shift
+			item.set(&"level_id", level_id)
+	for path: String in REMNANT_IDS:
+		var remnant: Node = get_node_or_null(NodePath(path))
+		if remnant != null:
+			remnant.set(&"remnant_id", REMNANT_IDS[path])
+
+	for path: String in TOY_SPOTS:
+		var toy: Node3D = get_node_or_null(NodePath(path)) as Node3D
+		if toy != null:
+			toy.position = TOY_SPOTS[path]
+
+
+## Removes every marked prop, Remnant, Secret, sign and toy of a Ledger layer that is not listed in `keep`.
+func _trim_layer(layer: Node, keep: Array[String]) -> void:
+	if layer == null:
+		return
+	for group: String in ["Breakables", "Remnants", "Secrets", "Signs", "Toys"]:
+		var holder: Node = layer.get_node_or_null(NodePath(group))
+		if holder == null:
+			continue
+		for item: Node in holder.get_children():
+			if not ("%s/%s" % [group, item.name]) in keep:
+				_remove(item)
 
 
 func _ready() -> void:
@@ -61,9 +159,6 @@ func _ready() -> void:
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
 		unlocks.call(&"start_with", START_TOOLS)
-		var gap: Node = get_node_or_null(^"RiggersGap")
-		if gap != null and gap.has_signal(&"grapple_granted"):
-			gap.connect(&"grapple_granted", func() -> void: unlocks.call(&"unlock", &"grapple"))
 
 
 func _process(_delta: float) -> void:
