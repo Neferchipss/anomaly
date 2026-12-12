@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bowbme60ygb"
 path.bptc="res://.godot/imported/remnant_palette.png-f000ee67bb9feaecbbcd200b1d570038.bptc.ctex"
-path.astc="res://.godot/imported/remnant_palette.png-f000ee67bb9feaecbbcd200b1d570038.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/remnants/remnant_palette.png"
-dest_files=["res://.godot/imported/remnant_palette.png-f000ee67bb9feaecbbcd200b1d570038.bptc.ctex", "res://.godot/imported/remnant_palette.png-f000ee67bb9feaecbbcd200b1d570038.astc.ctex"]
+dest_files=["res://.godot/imported/remnant_palette.png-f000ee67bb9feaecbbcd200b1d570038.bptc.ctex"]
 
 [params]
 
