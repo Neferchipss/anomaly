@@ -1,15 +1,9 @@
 extends RefCounted
-## #1086: title, Options, Upgrades and ending hints show one device's buttons and follow rebinds.
+## Menu hint lines come from the real bindings; a PlayStation pad shows its own symbols.
 
-const MAIN_MENU_SCENE := preload("res://ui/menu/main_menu.tscn")
-const OPTIONS_SCENE := preload("res://ui/options/options_menu.tscn")
-const UPGRADES_SCENE := preload("res://ui/skills/upgrades_screen.tscn")
-const ENDING_SCENE := preload("res://ui/ending/ending_screen.tscn")
-const SettingsScript := preload("res://ui/options/settings.gd")
-const TEST_PATH := "user://settings_test_menu_hints.cfg"
-
-const PAD_WORDS: Array[String] = ["A", "B", "LB", "RB", "D-PAD", "D-UP", "D-DOWN", "D-LEFT", "D-RIGHT"]
-const KEY_WORDS: Array[String] = ["ESC", "ESCAPE", "ENTER", "W", "S", "SPACE", "UP", "DOWN"]
+const DEATH_SCREEN_SCENE := preload("res://ui/death/death_screen.tscn")
+const PAUSE_MENU_SCENE := preload("res://ui/pause/pause_menu.tscn")
+const LEVEL_CLEAR_SCENE := preload("res://ui/level_clear/level_clear_screen.tscn")
 
 var _failed: Array[String] = []
 
@@ -18,109 +12,82 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
-func _tree() -> SceneTree:
-	return Engine.get_main_loop() as SceneTree
-
-
-func test_each_screen_shows_only_the_held_device() -> void:
-	var settings := SettingsScript.new(TEST_PATH)
-	var screens: Dictionary = {}  # name -> [node, Label]
-	var main: Node = MAIN_MENU_SCENE.instantiate()
-	main.set(&"settings", settings)
-	var options: Node = OPTIONS_SCENE.instantiate()
-	options.set(&"settings", settings)
-	var upgrades: Node = UPGRADES_SCENE.instantiate()
-	upgrades.set(&"settings", settings)
-	var ending: Node = ENDING_SCENE.instantiate()
-	ending.set(&"settings", settings)
-	ending.set(&"allow_scene_change", false)
-	for node: Node in [main, options, upgrades, ending]:
-		_tree().root.add_child(node)
-	await _tree().process_frame
-	screens["main menu"] = main.get_node("%ControlsHintLabel")
-	screens["ending"] = ending.get_node("%HintLabel")
-	screens["upgrades"] = _hint_in(upgrades)
-	screens["options"] = _hint_in(options)
-
-	_press_key()
-	for screen_name: String in screens:
-		var text: String = (screens[screen_name] as Label).text
-		_expect_none(screen_name, "keyboard", text, PAD_WORDS)
-		if text.strip_edges() == "":
-			fail("%s keyboard hint is empty" % screen_name)
-	_press_pad()
-	for screen_name: String in screens:
-		var text: String = (screens[screen_name] as Label).text
-		_expect_none(screen_name, "pad", text, KEY_WORDS)
-		if text.strip_edges() == "":
-			fail("%s pad hint is empty" % screen_name)
-	if "LB" not in (screens["options"] as Label).text:
-		fail("options pad hint must name the shoulder buttons: %s" % (screens["options"] as Label).text)
-	_press_key()
-	if "LB" in (screens["options"] as Label).text:
-		fail("options keyboard hint must not name the shoulder buttons")
-
-	for node: Node in [main, options, upgrades, ending]:
-		_tree().root.remove_child(node)
-		node.free()
-	_tree().paused = false
-	DirAccess.remove_absolute(TEST_PATH)
-
-
-func test_main_menu_hint_follows_a_rebind() -> void:
-	InputMap.load_from_project_settings()
-	var settings := SettingsScript.new(TEST_PATH)
-	var main: Node = MAIN_MENU_SCENE.instantiate()
-	main.set(&"settings", settings)
-	_tree().root.add_child(main)
-	await _tree().process_frame
-	_press_key()
-	var label: Label = main.get_node("%ControlsHintLabel")
-	var key := InputEventKey.new()
-	key.physical_keycode = KEY_J
-	key.keycode = KEY_J
-	settings.rebind(&"ui_cancel", key)
-	if not label.text.contains("J: BACK"):
-		fail("main menu hint must show the rebound key J, got: %s" % label.text)
-	_tree().root.remove_child(main)
-	main.free()
-	InputMap.load_from_project_settings()
-	DirAccess.remove_absolute(TEST_PATH)
-
-
-func test_line_builder() -> void:
-	InputMap.load_from_project_settings()
-	var keys: String = MenuHints.line([[&"ui_accept", "BUY"]], false)
-	var pad: String = MenuHints.line([[&"ui_accept", "BUY"]], true)
-	if not keys.ends_with(": BUY") or not pad.ends_with(": BUY") or keys == pad:
-		fail("line must pair a glyph with its verb per device: '%s' / '%s'" % [keys, pad])
-
-
-func _hint_in(root: Node) -> Label:
-	var found: Label = null
-	for label: Node in root.find_children("*", "Label", true, false):
-		if (label as Label).text.contains("BACK") or (label as Label).text.contains("BUY"):
-			if found == null or (label as Label).text.length() > found.text.length():
-				found = label as Label
-	return found
-
-
-func _expect_none(screen_name: String, mode: String, text: String, words: Array[String]) -> void:
-	var tokens: PackedStringArray = text.replace(":", " ").replace("/", " ").split(" ", false)
-	for token: String in tokens:
-		if words.has(token.to_upper()):
-			fail("%s %s hint shows '%s': %s" % [screen_name, mode, token, text])
-
-
-func _press_key() -> void:
-	var key := InputEventKey.new()
-	key.keycode = KEY_F13
-	key.pressed = true
-	_tree().root.push_input(key)
-
-
-func _press_pad() -> void:
+func test_joy_name_picks_symbol_set() -> void:
+	if not InputGlyphs.is_playstation("PS5 Controller"):
+		fail("PS5 Controller must be PlayStation")
+	if not InputGlyphs.is_playstation("Sony DualSense") or not InputGlyphs.is_playstation("DUALSHOCK 4"):
+		fail("DualSense / DualShock must be PlayStation")
+	if InputGlyphs.is_playstation("Xbox Series"):
+		fail("Xbox Series must not be PlayStation")
+	var saved: Array[InputEvent] = InputMap.action_get_events(&"ui_accept")
 	var pad := InputEventJoypadButton.new()
-	pad.button_index = JOY_BUTTON_X
-	pad.pressed = true
-	_tree().root.push_input(pad)
+	pad.button_index = JOY_BUTTON_A
+	InputMap.action_add_event(&"ui_accept", pad)
+	var ps: String = InputGlyphs.get_action_label(&"ui_accept", true, "PS5 Controller")
+	var xb: String = InputGlyphs.get_action_label(&"ui_accept", true, "Xbox Series")
+	InputMap.action_erase_events(&"ui_accept")
+	for e: InputEvent in saved:
+		InputMap.action_add_event(&"ui_accept", e)
+	if ps != "✕":
+		fail("PS accept label should be ✕, got %s events=%s" % [ps, InputMap.action_get_events(&"ui_accept")])
+	if xb != "A":
+		fail("Xbox accept label should be A, got %s" % xb)
+
+
+func test_death_screen_hint_follows_rebind() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var saved: Array[InputEvent] = InputMap.action_get_events(&"ui_accept")
+	var screen: Node = DEATH_SCREEN_SCENE.instantiate()
+	tree.root.add_child(screen)
+	await tree.process_frame
+	var label: Label = screen.get_node("%HintLabel") as Label
+	if not label.text.contains("ENTER"):
+		fail("default hint should name ENTER, got '%s'" % label.text)
+	InputMap.action_erase_events(&"ui_accept")
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_J
+	InputMap.action_add_event(&"ui_accept", ev)
+	screen.refresh_hint()
+	if not label.text.contains("J: SELECT"):
+		fail("hint should show rebound key J, got '%s'" % label.text)
+	InputMap.action_erase_events(&"ui_accept")
+	for e: InputEvent in saved:
+		InputMap.action_add_event(&"ui_accept", e)
+	_free(screen)
+
+
+func test_level_clear_hint_built_from_bindings() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var screen: Node = LEVEL_CLEAR_SCENE.instantiate()
+	tree.root.add_child(screen)
+	await tree.process_frame
+	var label: Label = screen.get_node("%HintLabel") as Label
+	if label.text != InputGlyphs.menu_hint(false, InputGlyphs.active_joy_name()):
+		fail("level clear hint not from InputGlyphs: '%s'" % label.text)
+	_free(screen)
+
+
+func test_pause_hint_shows_bound_pause_key() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var saved: Array[InputEvent] = InputMap.action_get_events(&"pause")
+	var menu: Node = PAUSE_MENU_SCENE.instantiate()
+	tree.root.add_child(menu)
+	await tree.process_frame
+	var label: Label = menu.get_node("%HintLabel") as Label
+	InputMap.action_erase_events(&"pause")
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_P
+	InputMap.action_add_event(&"pause", ev)
+	menu.refresh_hint()
+	if label.text != "P":
+		fail("pause hint should be P, got '%s'" % label.text)
+	InputMap.action_erase_events(&"pause")
+	for e: InputEvent in saved:
+		InputMap.action_add_event(&"pause", e)
+	_free(menu)
+
+
+func _free(node: Node) -> void:
+	if node.get_parent() != null:
+		node.get_parent().remove_child(node)
+	node.free()

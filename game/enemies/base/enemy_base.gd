@@ -964,7 +964,7 @@ func _ensure_stagger_indicator() -> void:
 
 
 func _on_explosion(origin: Vector3, radius: float, force: float, source: Node) -> void:
-	if is_dead or radius <= 0.0 or force <= 0.0 or knockback_resistance >= 1.0:
+	if is_dead or radius <= 0.0 or force <= 0.0 or knockback_resistance >= Tune.data.enemy_heavy_knockback_resistance:
 		return
 	var offset: Vector3 = get_hit_center() - origin
 	var dist: float = offset.length()

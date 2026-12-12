@@ -119,6 +119,10 @@ func _input(event: InputEvent) -> void:
 	var ours: bool = focused is Button and _buttons().has(focused)
 	var up: bool = event.is_action_pressed(&"ui_up") or (event is InputEventKey and event.is_action_pressed(&"move_forward"))
 	var down: bool = event.is_action_pressed(&"ui_down") or (event is InputEventKey and event.is_action_pressed(&"move_back"))
+	# A stick reports all the way along its travel: one push is one step.
+	if event is InputEventJoypadMotion:
+		up = up and Input.is_action_just_pressed(&"ui_up")
+		down = down and Input.is_action_just_pressed(&"ui_down")
 	if pad != null and pad.pressed:
 		up = up or pad.button_index == JOY_BUTTON_DPAD_UP
 		down = down or pad.button_index == JOY_BUTTON_DPAD_DOWN

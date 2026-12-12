@@ -38,16 +38,19 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Ending screen | `game/ui/ending/ending_screen.tscn` | For Level 5 only, next to the death screen (layer 24). Opens once on `level_completed(&"level_5")`; times from `Progress` (tests set `progress`), line from `story_lines.tres` key `ending`, own `CreditsScreen` child. Pad B is not on `ui_cancel`: handle `JOY_BUTTON_B` yourself. Proof: `ending/proof/` |
 | Upgrades screen (D-005 skill tree) | `game/ui/skills/upgrades_screen.tscn` | Child of `PauseMenu` (layer 21); `open()` / `close()` / `closed`. Reads only `SkillTree` + `Skills`; set `skills` before adding to use a private save (tests, `skills/proof/`) |
 
+| Story captions | `game/ui/story/story_captions.tscn` | Instanced by `hud.tscn`. After load it scans for nodes with meta `story_beat`; within 7 m of the camera the beat's caption fades in top left (4 s, 0.3 s fades, queues, once per run). Text is `story_lines.tres` (`lines`: marker node name -> text, NEFER edits it), falling back to the marker's meta. Option `story_captions` (Gameplay). Proof: `story/proof/` |
 | Story captions | `game/ui/story/story_captions.tscn` | Instanced by `hud.tscn`. After load it scans for nodes with meta `story_beat`; within 7 m of the camera the beat's caption fades in bottom-centre (4 s, 0.3 s fades, queues, once per run). Text is `story_lines.tres` (`lines`: marker node name -> text, NEFER edits it), falling back to the marker's meta. Option `story_captions` (Gameplay). Proof: `story/proof/` |
+| Ledger toast | `game/ui/hud/ledger_toast.tscn` (`LedgerToast`, `%LedgerToast` in the HUD) | Top-left, 2.5 s each, max 2 shown, rest queue (cap 8). Hears `ledger_item_found`, `ledger_mark_completed` (first Mark turns the newest matching toast into `MARK! +1 POINT`), `arena_started`/`arena_cleared` (holds while any arena runs), `player_respawned` (drops all). Off with `story_captions`. Reads counts from `Ledger.get_level` and name/`caption` from `remnant_catalog.gd` (no `caption` key yet: name only; NEFER adds it there). Tests/proofs set `toast.ledger`/`toast.catalog`. Proof: `hud/proof/state_ledger_toast_*.tscn` |
 | Speedrun timer | `game/ui/hud/speedrun_timer.tscn` | Child of `hud.tscn` (`%SpeedrunTimer`, group `speedrun_timer`). Off by default (`Settings` key `speedrun_timer_enabled`, Options > Gameplay). Counts from HUD ready, stops on `level_completed` and adopts its `time_sec` (same value as the card). `arena_cleared` records splits `A1`, `A2`... and shows one for 2 s. Proof: `hud/proof/speedrun_proof.tscn`. In a proof driver, swap `Settings._shared` in `_init`, not `_ready` (children are ready first) |
 | Reduce flashing accessibility option | `game/ui/options/settings.gd`, `options_menu.gd`, `hud/screen_edge_fx.gd`, `health_panel.gd`, `rage_bar.gd` | `Settings` key `reduce_flashing` (default `false`, Options > GAMEPLAY `REDUCE FLASHING`). When on, HUD damage and Rage-ready flashes fade in/out over >= 0.35 s, peak at <= 50% opacity, and screen-edge FX pulses at <= 1 Hz (capped <= 2 Hz); updates live via `settings_changed` |
+| Quality Low also cheapens effects | `game/ui/options/settings.gd` (`apply_quality_to_vfx`, `apply_quality_to_compositor`) | `quality` "low" sets `low_quality` on every `ExplosionVfx`/`GoreVfx`/`GunfireVfx` (live and newly added), turns the comic grain pass off and the outline to `LOW_ROBERTS_CROSS` (outline stays on); High restores what the scene had (base kept in node/effect meta). Compositors are read from `WorldEnvironment` and `Camera3D`. Test: `test_options_quality.gd`; proof: `options/proof/quality_proof.tscn` (shot camera x 0 = high, 1 = low) |
 
-## Planned structure
+## Structure
 | Thing | Where |
 |---|---|
 | HUD scene and one scene per HUD element | `game/ui/hud/` |
-| Menus (main menu, pause, death/restart) | `game/ui/menu/` |
-| Theme, fonts, icons | `game/ui/theme/` |
+| Main menu, comic buttons and page overlay | `game/ui/menu/` |
+| Pause menu, death/restart screen | `game/ui/pause/`, `game/ui/death/` |
 
 ## Rules
 - **References first** (NEFER's quality standard): before building, check `kb/references/` or research games that do this really well, write the breakdown, match its quality in our style, compare side by side (`kb/guides/references.md`). The PR's References section is checked.
@@ -57,7 +60,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - **Damage numbers** (DESIGN → Mechanics, art bible → UI): world-space numbers from the `damage`/`weakpoint` events, merged per enemy for rapid fire, toggle and size in options.
 - The **skill tree screen** (D-005) lives here: readable at a glance, previews what a node changes, works on controller.
 - Options must include: mouse sensitivity, FOV, key rebinding, audio volumes, graphics quality.
-- Scale: test at 1280×720 and 2560×1440; nothing overlaps, nothing covers the crosshair.
+- Scale: test at 1280×720 and 2560×1440; nothing overlaps, nothing covers the crosshair. `game/tests/test_hud_layout.gd` enforces it: a new HUD panel goes into its `_panel_rects()` and into `hud/proof/crowded_hud.gd` (a CanvasLayer overlay must also scale itself from 1280×720).
 - Proof: a capture of the HUD in the test arena during combat, and each menu screen.
 
 ## Contracts this lane uses (to be defined by the orchestrator)
@@ -85,3 +88,6 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - The "Camera shake and hit-stop" slider only reaches code that reads `Tune.data.impact_feel_intensity`. As of #612, `Hurtbox.hit_stop` (weakpoint, parry) does not, and no level instances `vfx/impact_feel/camera_feel.tscn`.
 - A GDScript runtime error inside a `test_*` method aborts it with `_failed` still empty, so `run_all.gd` prints PASS: when watching a new test fail, check the output for `SCRIPT ERROR` too.
 - Footer hints: `MenuHints.line([[action, "VERB"]], gamepad)` and `MenuHints.track(self, settings, rebuild)` (`ui/menu/menu_hints.gd`) follow the last device and rebinds. Godot's built-in `ui_accept` / `ui_cancel` have no pad button in the map, so `MenuHints` falls back to A / B; the screen must answer pad A / B itself (the main menu now does for B).
+- Pad A and B are on no `ui_*` action here (`ui_accept` / `ui_cancel` are keyboard only): every screen handles them itself, or the button is dead on a controller. A screen that steps focus from `_input` must also require `Input.is_action_just_pressed` for stick motion, or one push moves several steps. `test_gamepad_level_menus.gd` walks the in-level screens with pad events only.
+- `Settings` loads a damaged file by type and range (`_is_valid`): a wrong-typed or out-of-range value gets that setting's default, the rest load. Key codes are checked by a `find_keycode_from_string` round trip, because `OS.get_keycode_string()` returns garbage for an out-of-range code instead of an empty string. `ConfigFile.load` prints its own parse error on a garbage file; that is not a `push_error`.
+- A `Settings.DEFAULTS` entry that has a `Tune` field must equal `game/core/tuning.tres`: `test_settings_defaults_match_tuning.gd` checks it after `reset_section`. The Options "Reset controls" once set the curve to Linear while the game plays Exponential (#1217).
