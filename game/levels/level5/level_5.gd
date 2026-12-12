@@ -39,6 +39,8 @@ const SHADOW_MIN_SIZE_M: float = 8.0
 ## Seconds of play since the level entered the tree (stops counting once completed).
 var elapsed_s: float = 0.0
 var _completed: bool = false
+var _boss_dead: bool = false
+var _player_died: bool = false
 
 
 func _enter_tree() -> void:
@@ -52,6 +54,35 @@ func _enter_tree() -> void:
 				victim.get_parent().remove_child(victim)
 				victim.free()
 	_open_boss_tunnel()
+	if not Events.boss_defeated.is_connected(_on_boss_defeated):
+		Events.boss_defeated.connect(_on_boss_defeated)
+	if not Events.player_died.is_connected(_on_player_died):
+		Events.player_died.connect(_on_player_died)
+
+
+func _exit_tree() -> void:
+	if Events.boss_defeated.is_connected(_on_boss_defeated):
+		Events.boss_defeated.disconnect(_on_boss_defeated)
+	if Events.player_died.is_connected(_on_player_died):
+		Events.player_died.disconnect(_on_player_died)
+
+
+## The Heart is dead: the cables go slack, silence, then the level ends (D-004). Real-time wait (the last
+## phase may still be easing out of slow motion); a death inside the wait cancels it.
+func _on_boss_defeated() -> void:
+	if _boss_dead or _completed:
+		return
+	_boss_dead = true
+	_player_died = false
+	await get_tree().create_timer(Tune.data.boss_end_silence_s, true, false, true).timeout
+	if not is_inside_tree() or _player_died:
+		_boss_dead = false
+		return
+	complete_level()
+
+
+func _on_player_died() -> void:
+	_player_died = true
 
 
 func _ready() -> void:

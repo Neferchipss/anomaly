@@ -108,6 +108,8 @@ func _ready() -> void:
 		Events.player_respawned.connect(reset_fight)
 	if not Events.boss_window.is_connected(_on_boss_window):
 		Events.boss_window.connect(_on_boss_window)
+	if not Events.boss_weakpoint_destroyed.is_connected(_on_weakpoint_destroyed):
+		Events.boss_weakpoint_destroyed.connect(_on_weakpoint_destroyed)
 	_apply_slag_visuals()
 
 
@@ -116,6 +118,8 @@ func _exit_tree() -> void:
 		Events.player_respawned.disconnect(reset_fight)
 	if Events.boss_window.is_connected(_on_boss_window):
 		Events.boss_window.disconnect(_on_boss_window)
+	if Events.boss_weakpoint_destroyed.is_connected(_on_weakpoint_destroyed):
+		Events.boss_weakpoint_destroyed.disconnect(_on_weakpoint_destroyed)
 
 
 func _process(delta: float) -> void:
@@ -396,6 +400,21 @@ func drop_refill() -> void:
 
 func _on_boss_window(_seconds: float) -> void:
 	drop_refill()
+	restock_stations()
+
+
+func _on_weakpoint_destroyed(_part_id: StringName, _remaining: int) -> void:
+	restock_stations()
+
+
+## Puts a pickup out now on every empty rim station except the always-on satchel one (#1123).
+## Only while the fight is active.
+func restock_stations() -> void:
+	if not _fight_active:
+		return
+	for s: SupplyStationScript in get_supply_stations():
+		if not s.always_on:
+			s.restock_now()
 
 
 func _find_player() -> Node3D:
