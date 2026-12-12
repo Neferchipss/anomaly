@@ -100,8 +100,11 @@ func test_the_word_never_spawns_within_the_crosshair_radius() -> void:
 		var radius: float = view.y * BreakFxScript.CROSSHAIR_CLEAR_FRAC
 		for x: int in range(0, int(view.x) + 1, 16):
 			for y: int in range(0, int(view.y) + 1, 16):
-				var out: Vector2 = BreakFxScript.clear_of_crosshair(Vector2(x, y), view)
-				if out.distance_to(view * 0.5) < radius - 0.01:
+				var half := Vector2(150.0, 60.0)
+				var out: Vector2 = BreakFxScript.clear_of_crosshair(Vector2(x, y), view, half)
+				var off: Vector2 = out - view * 0.5
+				var gap: float = Vector2(maxf(absf(off.x) - half.x, 0.0), maxf(absf(off.y) - half.y, 0.0)).length()
+				if gap < radius - 0.01:
 					fail("%s: (%d,%d) gave a word at %s, inside the crosshair" % [view, x, y, out])
 					return
 	# and for real: a prop dead ahead (the shot that broke it was aimed at it)
@@ -116,7 +119,10 @@ func test_the_word_never_spawns_within_the_crosshair_radius() -> void:
 	else:
 		var view: Vector2 = _world.get_viewport().get_visible_rect().size
 		var centre: Vector2 = _fx.call(&"word_centre", words[0])
-		if centre.distance_to(view * 0.5) < view.y * BreakFxScript.CROSSHAIR_CLEAR_FRAC - 0.01:
+		var box: Vector2 = (words[0] as Label).size * 0.5
+		var off: Vector2 = centre - view * 0.5
+		var gap: float = Vector2(maxf(absf(off.x) - box.x, 0.0), maxf(absf(off.y) - box.y, 0.0)).length()
+		if gap < view.y * BreakFxScript.CROSSHAIR_CLEAR_FRAC - 0.01:
 			fail("the word sits on the crosshair at %s" % centre)
 	_teardown()
 

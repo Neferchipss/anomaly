@@ -42,17 +42,31 @@ var _words: Array[Dictionary] = [] # {label, age, base, tilt}
 var _rng := RandomNumberGenerator.new()
 
 
-## Where a word centred on `point` may sit: pushed out of the crosshair's radius and kept on screen.
-static func clear_of_crosshair(point: Vector2, view: Vector2) -> Vector2:
+## Where a word centred on `point` may sit: its whole box (`half` = half extents, with pop and tilt
+## allowed for) pushed out of the crosshair's radius, and kept on screen.
+static func clear_of_crosshair(point: Vector2, view: Vector2, half: Vector2 = Vector2.ZERO) -> Vector2:
 	var centre: Vector2 = view * 0.5
 	var radius: float = view.y * CROSSHAIR_CLEAR_FRAC
 	var offset: Vector2 = point - centre
-	if offset.length() < radius:
+	if _box_gap(offset, half) < radius:
 		# dead centre has no direction: send it up, the way a damage number rises
-		offset = Vector2.UP * radius if offset.length() < 0.001 else offset.normalized() * radius
-		point = centre + offset
+		var dir: Vector2 = Vector2.UP if offset.length() < 0.001 else offset.normalized()
+		var lo: float = 0.0
+		var hi: float = radius + half.length()
+		for _i: int in 24:
+			var mid: float = (lo + hi) * 0.5
+			if _box_gap(dir * mid, half) < radius:
+				lo = mid
+			else:
+				hi = mid
+		point = centre + dir * hi
 	var margin: float = view.y * EDGE_MARGIN_FRAC
 	return Vector2(clampf(point.x, margin, view.x - margin), clampf(point.y, margin, view.y - margin))
+
+
+## Distance from the origin to the nearest point of a box centred on `offset`.
+static func _box_gap(offset: Vector2, half: Vector2) -> float:
+	return Vector2(maxf(absf(offset.x) - half.x, 0.0), maxf(absf(offset.y) - half.y, 0.0)).length()
 
 
 func _ready() -> void:
@@ -164,7 +178,8 @@ func _show_word(text: String, at: Vector3) -> String:
 	label.rotation = deg_to_rad(_rng.randf_range(-9.0, 9.0))
 	_layer.add_child(label)
 	label.pivot_offset = label.size * 0.5
-	var base: Vector2 = clear_of_crosshair(point, view)
+	var half: Vector2 = label.size * 0.5 * 1.6 + Vector2(0.0, 18.0 * scale_px)
+	var base: Vector2 = clear_of_crosshair(point, view, half)
 	_words.append({"label": label, "age": 0.0, "base": base})
 	label.position = base - label.size * 0.5
 	return text
