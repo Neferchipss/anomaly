@@ -5,6 +5,8 @@ extends RefCounted
 ## and other breakables are skipped and the ray keeps going.
 
 const HEAD_OFFSET_M := 0.25
+## The ray starts this far above the blast: a blast lying on the floor must not be blocked by that floor.
+const ORIGIN_LIFT_M := 0.25
 const MAX_SKIPS := 16
 
 
@@ -14,11 +16,9 @@ static func has_clear_line(origin: Vector3, target: Node3D, center: Vector3) -> 
 	if target == null or not target.is_inside_tree():
 		return false
 	var space: PhysicsDirectSpaceState3D = target.get_world_3d().direct_space_state
-	if _ray_clear(space, origin, center, target):
-		return true
-	if not center.is_equal_approx(target.global_position):
-		return _ray_clear(space, origin, target.global_position + Vector3.UP * HEAD_OFFSET_M, target)
-	return false
+	var from: Vector3 = origin + Vector3.UP * ORIGIN_LIFT_M
+	return _ray_clear(space, from, center, target) \
+			or _ray_clear(space, from, target.global_position + Vector3.UP * HEAD_OFFSET_M, target)
 
 
 static func _ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, target: Node3D) -> bool:
@@ -38,7 +38,8 @@ static func _ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vect
 			return true
 		var own: bool = node == target or target.is_ancestor_of(node)
 		var level: bool = node is StaticBody3D or node is CSGShape3D or node is GridMap
-		if level and not own and not node is Breakable:
+		# enemy weakpoint plates are StaticBody3D too, but an enemy never shields another
+		if level and not own and not node is Breakable and not node is EnemyWeakpointHurtbox:
 			return false
 		exclude.append(hit["rid"])
 	return false
