@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://levels/connector_live_preview.gd" id="23_preview"]
 [ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="21_prop"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_07.tscn" id="sg_sign_07"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_08.tscn" id="sg_sign_08"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_ground.png" id="l2d_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="l2d_metal"]
 [ext_resource type="Script" path="res://levels/level2/kit_lite/crusher_pit_batch.gd" id="22_batch"]
@@ -1380,6 +1382,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.7, -114.4)
 
 [node name="Hook2" parent="GrapplePoints" instance=ExtResource("1_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19, -132)
+
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign07" parent="LevelSigns" instance=ExtResource("sg_sign_07")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 9.0, 0.0, -30.0)
+
+[node name="Sign08" parent="LevelSigns" instance=ExtResource("sg_sign_08")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -8.0, 0.0, -45.0)
 
 [node name="Hook3" parent="GrapplePoints" instance=ExtResource("1_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 4, -129)

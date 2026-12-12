@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=55 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l2_breadcrumb"]
 [ext_resource type="Script" path="res://levels/level2/arena_hook_unlock.gd" id="unlock"]
@@ -23,6 +23,15 @@
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_concrete_brick.png" id="l2d_conc"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_ground.png" id="l2d_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="l2d_metal"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_00.png" id="l2_dec_00"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_04.png" id="l2_dec_04"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_05.png" id="l2_dec_05"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_07.png" id="l2_dec_07"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_08.png" id="l2_dec_08"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_09.png" id="l2_dec_09"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_10.png" id="l2_dec_10"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_11.png" id="l2_dec_11"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_15.png" id="l2_dec_15"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("30_surface")
@@ -1186,3 +1195,95 @@ light_energy = 0.5
 spot_range = 5.0
 spot_angle = 38.0
 shadow_enabled = false
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="StackBulletsW" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -9.5, 1.3, 2.3)
+size = Vector3(1.4, 1.4, 1.4)
+texture_albedo = ExtResource("l2_dec_10")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="DerrickBulletsS" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.2, 1.3, 2.8)
+size = Vector3(1.6, 1.4, 1.6)
+texture_albedo = ExtResource("l2_dec_11")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="WestWallRust" type="Decal" parent="Decals"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -18.7, 3.4, 4)
+size = Vector3(2.8, 1.4, 2.8)
+texture_albedo = ExtResource("l2_dec_07")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="BermRustSW" type="Decal" parent="Decals"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, -15, 1.6, 4.7)
+size = Vector3(2, 1.4, 2)
+texture_albedo = ExtResource("l2_dec_05")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="SouthWallCrack" type="Decal" parent="Decals"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, -11, 2.6, 16.7)
+size = Vector3(2.6, 1.4, 2.6)
+texture_albedo = ExtResource("l2_dec_08")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="EastWallGash" type="Decal" parent="Decals"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 18.7, 2.5, 3)
+size = Vector3(2.6, 1.4, 2.6)
+texture_albedo = ExtResource("l2_dec_09")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="YardOil" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 0.1, 5)
+size = Vector3(2.6, 0.5, 2.6)
+texture_albedo = ExtResource("l2_dec_00")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="YardTread" type="Decal" parent="Decals"]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -3, 0.1, 8)
+size = Vector3(3.8, 0.5, 3.8)
+texture_albedo = ExtResource("l2_dec_04")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="CoverGrimeSW" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0.1, 11.3)
+size = Vector3(2.4, 0.5, 2.4)
+texture_albedo = ExtResource("l2_dec_15")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
