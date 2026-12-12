@@ -82,7 +82,6 @@ var _fall_time: float = 0.0
 var _crash_hurts_enemies: bool = false
 var _killer: Node
 var _shadow: MeshInstance3D
-var _spawn_point: Vector3 = Vector3.ZERO
 var _last_wanted_altitude: float = 9.0
 var _blocked_for: float = 0.0
 var _blocked_anchor: Vector3 = Vector3.INF
@@ -101,7 +100,6 @@ func _ready() -> void:
 	var tune := Tune.data
 	max_health = tune.kite_health
 	super._ready()
-	_spawn_point = global_position
 	add_to_group(GROUP_SCRAP_KITE)
 	body_meshes = _visual.get_body_meshes()
 	# Spread altitude, radius and direction across several Kites so they don't stack.
@@ -370,14 +368,16 @@ func _repick_orbit_point() -> void:
 
 ## A spot straight above the spawn point, as high as the ceiling leaves room for.
 func _fallback_point() -> Vector3:
-	var top: float = _spawn_point.y + FALLBACK_LIFT_M
+	# spawn_position is captured on the first physics tick, after the spawner has placed the Kite.
+	var spawn: Vector3 = spawn_position
+	var top: float = spawn.y + FALLBACK_LIFT_M
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(_spawn_point, _spawn_point + Vector3.UP * FALLBACK_LIFT_M * 2.0)
+	var query := PhysicsRayQueryParameters3D.create(spawn, spawn + Vector3.UP * FALLBACK_LIFT_M * 2.0)
 	query.exclude = [get_rid()]
 	var hit: Dictionary = space.intersect_ray(query)
 	if not hit.is_empty():
 		top = minf(top, (hit.position as Vector3).y - Tune.data.kite_ceiling_margin_m)
-	return Vector3(_spawn_point.x, maxf(top, _spawn_point.y), _spawn_point.z)
+	return Vector3(spawn.x, maxf(top, spawn.y), spawn.z)
 
 
 func _goal_velocity(delta: float) -> Vector3:
@@ -412,7 +412,8 @@ func _wanted_altitude(dist: float, delta: float) -> float:
 ## Height of the first static ceiling over this spot, or INF in an open arena.
 func _find_ceiling_y() -> float:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var from := Vector3(global_position.x, _floor_y() + 0.5, global_position.z)
+	# Start at the Kite itself (or the player's floor, if higher): a slab below the Kite is not a ceiling.
+	var from := Vector3(global_position.x, maxf(_floor_y() + 0.5, global_position.y), global_position.z)
 	var excluded: Array[RID] = [get_rid()]
 	for _i: int in 4:
 		var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * CEILING_RAY_M)

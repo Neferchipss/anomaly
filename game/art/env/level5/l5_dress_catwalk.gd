@@ -171,7 +171,7 @@ func _dress_walls() -> void:
 	_multi(grp, _cyl_mesh(1.7, 0.8, 12), Mats.rib_dark(), flanges)
 	for side3: float in [-1.0, 1.0]:
 		for hy: float in [8.0, 26.0]:
-			_cyl(self, Vector3(side3 * 41.0, hy, -118.0), 0.8, 246.0, Mats.rusty(), Vector3(PI * 0.5, 0.0, 0.0))
+			_cyl(self, Vector3(side3 * 41.0, hy, -118.0), 0.8, 246.0, Mats.rusty_pipe(), Vector3(PI * 0.5, 0.0, 0.0))
 
 
 func _dress_ceiling() -> void:
