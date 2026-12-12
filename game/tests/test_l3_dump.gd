@@ -108,6 +108,7 @@ func test_a_clean_sweep_gives_the_contraband_once() -> void:
 		if kind == &"contraband":
 			found.append(id)
 	Events.ledger_item_found.connect(listener)
+	var salvage_before: Array = (Ledger.get_level(&"level_3")["items"]["salvage"] as Array).duplicate()
 	await _go(tree, scene, DOORSTEP)
 	await _go(tree, scene, INSIDE)
 	if dump.state != dump.State.RUNNING:
@@ -129,7 +130,7 @@ func test_a_clean_sweep_gives_the_contraband_once() -> void:
 		fail("the Ledger did not record l3_dump")
 	if not BadIdeas.contraband_found().has("level_3:l3_dump"):
 		fail("BadIdeas did not see l3_dump")
-	if Ledger.get_level(&"level_3")["salvage"] != 0:
+	if Ledger.get_level(&"level_3")["items"]["salvage"] != salvage_before:
 		fail("smashing the Dump counted toward Salvage")
 	Events.ledger_item_found.disconnect(listener)
 	_free(tree, scene)
