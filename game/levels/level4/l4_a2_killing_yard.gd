@@ -27,10 +27,21 @@ var _bunker_open: bool = false
 
 
 func _ready() -> void:
+	_strip_small_shadows()
 	if not Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.connect(_on_wave_started)
 	if _arena != null and not _arena.arena_reset.is_connected(_on_arena_reset):
 		_arena.arena_reset.connect(_on_arena_reset)
+
+
+## #1148: the yard's shadow pass stays under the speed budget (300 casters). Grapple-point hardware is
+## all under 0.7 m and never reads as a shadow at play distance, so it stays out of the sun's shadow map.
+func _strip_small_shadows() -> void:
+	var points: Node = get_node_or_null(^"GrapplePoints")
+	if points == null:
+		return
+	for n: Node in points.find_children("*", "MeshInstance3D", true, false):
+		(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _exit_tree() -> void:
