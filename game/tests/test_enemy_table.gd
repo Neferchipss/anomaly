@@ -84,5 +84,5 @@ func test_herald_table() -> void:
 
 
 func test_attack_token_caps_table() -> void:
-	_expect("enemy_max_melee_attackers", 2)
+	_expect("enemy_attack_tokens_melee", 2)
 	_expect("enemy_attack_tokens_ranged", 1)
