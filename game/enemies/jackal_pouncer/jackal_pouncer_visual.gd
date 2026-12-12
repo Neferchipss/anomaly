@@ -221,6 +221,8 @@ func _build_rig() -> void:
 	_body_meshes.assign([_body_mesh])
 	var left := _clone_skinned(source, "bottle_l", parts["bottle_l"])
 	var right := _clone_skinned(source, "bottle_r", parts["bottle_r"])
+	# Far LODs for the split meshes (#1323): Godot's mesh LOD, same surfaces, cached per part name.
+	EnemyLod.apply(_model, "jackal_pouncer", FAR_LOD_TRIS)
 	var body_mat: ShaderMaterial = _make_model_mat(null)
 	_body_mesh.set_surface_override_material(0, body_mat)
 	for bottle_mesh: MeshInstance3D in [left, right]:
