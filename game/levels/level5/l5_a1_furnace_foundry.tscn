@@ -231,9 +231,9 @@ size = Vector3(41, 0.4, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingSouth" type="CSGBox3D" parent="Geometry/Rings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 16.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.45, 16.25)
 use_collision = true
-size = Vector3(41, 1.2, 2.5)
+size = Vector3(41, 1.1, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingWest" type="CSGBox3D" parent="Geometry/Rings"]
