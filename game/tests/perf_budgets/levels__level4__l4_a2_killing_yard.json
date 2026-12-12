@@ -2,8 +2,6 @@
  "table": "KNOWN_OVER",
  "scene": "res://levels/level4/l4_a2_killing_yard.tscn",
  "counters": {
-  "tris": 285768,
-  "dir_splits": 4,
-  "dir_distance": 120
+  "tris": 285768
  }
 }

@@ -5,8 +5,8 @@ extends RefCounted
 
 const C4A := "res://levels/level4/l4_c4a_perimeter_trench.tscn"
 const C4B := "res://levels/level4/l4_c4b_armory_gallery.tscn"
-const MAX_WALK_SECONDS := 27.0
-const MIN_WALK_SECONDS := 18.0
+const MAX_WALK_SECONDS := 25.0
+const MIN_WALK_SECONDS := 20.0
 ## Reserved gameplay colours (kb/art-bible.md): never used for wayfinding lights or glowing exits.
 const RESERVED: Array[Color] = [
 	Color(1.0, 0.698, 0.1216), Color(0.2118, 0.9412, 1.0), Color(1.0, 0.1765, 0.2275), Color(0.6157, 1.0, 0.2902),
