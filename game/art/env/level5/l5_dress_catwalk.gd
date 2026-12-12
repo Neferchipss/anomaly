@@ -156,7 +156,7 @@ func _dress_walls() -> void:
 	var grp := Node3D.new()
 	grp.name = "WallPlates"
 	add_child(grp)
-	_multi(grp, unit, Mats.wall_dark(), xf)
+	_multi(grp, unit, Mats.plate(), xf)
 	_multi(grp, unit, Mats.rusty(), xf_rust)
 	# vertical pipe stacks with flange rings
 	var stacks: Array[Transform3D] = []
