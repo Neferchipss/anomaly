@@ -5,6 +5,9 @@ extends RefCounted
 const AttackTokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
 const BossBotScript := preload("res://tools/bot/boss_bot.gd")
 const MAX_WALL_MS := 50000
+## A headless run here manages about 1 sim second per wall second at time scale 8, and a slow
+## Climb (with one death) passes 150 s, so the wall cap leaves room for the 360 s sim cap.
+const FULL_FIGHT_WALL_MS := 300000
 const MAX_SIM_S := 420.0
 
 var _failed: Array[String] = []
@@ -58,6 +61,41 @@ func test_bot_reaches_phase_2_and_phase_3_of_the_real_boss() -> void:
 	if not (3 in _phases_seen):
 		fail("the bot never reached Phase 3 (Cut); phases seen: %s" % str(_phases_seen))
 
+	await _remove_bot(tree, bot)
+
+
+## Task #1539: a 60%-accuracy bot with normal health finishes the whole fight within 360 s and
+## throws at least one satchel.
+func test_a_60_percent_bot_finishes_the_fight_within_360_s_and_throws_a_satchel() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var bot: BotRunner = BossBotScript.new()
+	bot.configure({
+		"aim_accuracy": 0.6,
+		"weakpoint_chance": 0.35,
+		"rng_seed": 1000,
+		"time_scale": 8.0,
+		"max_duration_s": 360.0,
+		"run_id": "test_bot_boss_60",
+		"auto_start": false,
+		"quit_on_finish": false,
+	})
+	tree.root.add_child(bot)
+	bot.start_run()
+	var started_ms: int = Time.get_ticks_msec()
+	while not bool(bot.call("is_finished")) and Time.get_ticks_msec() - started_ms < FULL_FIGHT_WALL_MS:
+		await tree.physics_frame
+	var report: Dictionary = (bot.get_last_telemetry().get("boss", {}) as Dictionary)
+	if not bool(report.get("defeated", false)):
+		fail("the 60%% bot did not finish the fight; sim %.1f s, report %s" % [bot.get_elapsed_s(), str(report)])
+	else:
+		if float(report.get("total_s", -1.0)) > 360.0:
+			fail("the fight took %.1f s, more than 360 s" % float(report.get("total_s", -1.0)))
+		if int(report.get("satchels_used", 0)) < 1:
+			fail("the bot threw no satchel: %s" % str(report))
+	await _remove_bot(tree, bot)
+
+
+func _remove_bot(tree: SceneTree, bot: BotRunner) -> void:
 	bot.set_physics_process(false)
 	await tree.process_frame
 	bot.stop_run(false)

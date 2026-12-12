@@ -1,9 +1,8 @@
 extends RefCounted
-## Rage heartbeat and the ending warning (#1172): `Events.rage_ending` and `Player/RageAudio`.
+## The Rage ending signal (#1172): `Events.rage_ending` goes out once, 2 s before Rage ends.
+## The cue it plays (no heartbeat, no stinger) is checked in `test_rage_warning.gd` (#1293).
 
 const PLAYER := preload("res://player/player.tscn")
-const HeartbeatScript := preload("res://audio/player/low_health_heartbeat.gd")
-const LowHealthScript := preload("res://vfx/low_health/low_health_warning.gd")
 const TICK := 1.0 / 60.0
 
 var _failed: Array[String] = []
@@ -34,60 +33,6 @@ func test_ending_fires_once_with_two_seconds_left() -> void:
 			fail("rage_ending with %.3f s left, expected 2.0" % _warnings[0])
 		if _rage.get("is_active"):
 			fail("Rage still active after its duration")
-	_done()
-
-
-func test_heartbeat_loops_doubles_on_warning_and_stops_on_end() -> void:
-	if not await _setup():
-		return
-	if _audio.call(&"is_beating"):
-		fail("heartbeat on before Rage")
-	_activate()
-	if not _audio.call(&"is_beating") or int(_audio.get("beat_count")) != 1:
-		fail("activation should start the heartbeat with a beat")
-	var voice: AudioStreamPlayer = _audio.call(&"get_voice")
-	if voice.stream != HeartbeatScript.build_stream():
-		fail("heartbeat must reuse LowHealthHeartbeat.build_stream()")
-	if voice.volume_db <= 0.0:
-		fail("must be louder than the low-health beat (0 dB), got %.1f" % voice.volume_db)
-
-	var calm: int = _count_beats(3.0)
-	var low_health: float = LowHealthScript.PULSE_HZ * 3.0
-	if float(calm) <= low_health:
-		fail("%d beats in 3 s, not faster than low health (%.1f)" % [calm, low_health])
-
-	_run_both(Tune.data.rage_duration_s - 3.0 - 2.0 + TICK)
-	if not _audio.call(&"is_warning"):
-		fail("no warning with 2 s left")
-	var urgent: int = _count_beats(1.5)
-	if absi(urgent - calm) > 1: # twice the speed over half the time
-		fail("warning: %d beats in 1.5 s, %d in 3 s before it; expected double speed" % [urgent, calm])
-	if voice.pitch_scale <= 1.0:
-		fail("warning should also raise the pitch")
-
-	_run_both(1.0)
-	if _audio.call(&"is_beating") or _audio.call(&"is_warning") or voice.playing:
-		fail("heartbeat still going after rage_ended")
-	if _count_beats(2.0) != 0:
-		fail("beats after Rage ended")
-
-	_activate()
-	if _audio.call(&"is_warning") or not is_equal_approx(voice.pitch_scale, 1.0):
-		fail("a new activation must start calm")
-	_done()
-
-
-func test_death_stops_everything() -> void:
-	if not await _setup():
-		return
-	_activate()
-	_run_both(Tune.data.rage_duration_s - 1.0)
-	Events.player_died.emit()
-	var voice: AudioStreamPlayer = _audio.call(&"get_voice")
-	if _audio.call(&"is_beating") or _audio.call(&"is_warning") or voice.playing:
-		fail("heartbeat still going after death")
-	if _count_beats(2.0) != 0:
-		fail("beats after death")
 	_done()
 
 
@@ -129,15 +74,3 @@ func _activate() -> void:
 func _run_rage(seconds: float) -> void:
 	for i: int in roundi(seconds / TICK):
 		_rage.call(&"step", TICK)
-
-
-func _run_both(seconds: float) -> void:
-	for i: int in roundi(seconds / TICK):
-		_rage.call(&"step", TICK)
-		_audio.call(&"step", TICK)
-
-
-func _count_beats(seconds: float) -> int:
-	var before: int = int(_audio.get("beat_count"))
-	_run_both(seconds)
-	return int(_audio.get("beat_count")) - before

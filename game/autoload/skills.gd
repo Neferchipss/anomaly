@@ -393,6 +393,6 @@ func _save() -> void:
 	for tool: StringName in _tools_given:
 		given.append(String(tool))
 	cfg.set_value(SECTION, "tools_given", given)
-	var err: Error = cfg.save(save_path)
-	if err != OK:
-		push_warning("Skills: could not save %s (error %d)" % [save_path, err])
+	# Through SafeSave like the Ledger and progress saves: a crash mid-write keeps the old file.
+	if not SafeSave.write_config(cfg, save_path):
+		push_warning("Skills: could not save %s" % save_path)
