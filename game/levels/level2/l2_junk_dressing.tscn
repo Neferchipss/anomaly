@@ -65,53 +65,53 @@ transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -9.9, 0, -183)
 [node name="A1" type="Node3D" parent="."]
 
 [node name="TyreE" parent="A1" instance=ExtResource("1_tyre")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -3.5, -212)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -3.5, -249)
 
 [node name="JerryD" parent="A1" instance=ExtResource("5_jerry")]
-transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -13.6, -3.5, -212.6)
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -13.6, -3.5, -249.6)
 
 [node name="PalletD" parent="A1" instance=ExtResource("3_pallet")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.2, -3.5, -226)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.2, -3.5, -263)
 
 [node name="TyreF" parent="A1" instance=ExtResource("1_tyre")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9, -3.5, -225.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9, -3.5, -262.8)
 
 [node name="Catwalk" type="Node3D" parent="."]
 
 [node name="SpoolD" parent="Catwalk" instance=ExtResource("4_spool")]
-transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -7.4, -3.5, -272)
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -7.4, -3.5, -309)
 
 [node name="SpoolE" parent="Catwalk" instance=ExtResource("4_spool")]
-transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -7.6, -3.5, -274.4)
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -7.6, -3.5, -311.4)
 
 [node name="ScrapD" parent="Catwalk" instance=ExtResource("2_scrap")]
-transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -7, -3.5, -277)
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -7, -3.5, -314)
 
 [node name="PalletE" parent="Catwalk" instance=ExtResource("3_pallet")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, -3.5, -300)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, -3.5, -337)
 
 [node name="TyreG" parent="Catwalk" instance=ExtResource("1_tyre")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, -3.5, -302.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, -3.5, -339.2)
 
 [node name="BarrowB" parent="Catwalk" instance=ExtResource("6_barrow")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, -3.5, -325)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.2, -3.5, -362)
 
 [node name="JerryE" parent="Catwalk" instance=ExtResource("5_jerry")]
-transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -7.8, -3.5, -327)
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -7.8, -3.5, -364)
 
 [node name="A2" type="Node3D" parent="."]
 
 [node name="TyreH" parent="A2" instance=ExtResource("1_tyre")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 8, -434.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 8, -471.5)
 
 [node name="TyreI" parent="A2" instance=ExtResource("1_tyre")]
-transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 22.6, 8, -435.4)
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 22.6, 8, -472.4)
 
 [node name="JerryF" parent="A2" instance=ExtResource("5_jerry")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.2, 8, -433)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.2, 8, -470)
 
 [node name="ScrapE" parent="A2" instance=ExtResource("2_scrap")]
-transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 20.6, 8, -456)
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 20.6, 8, -493)
 
 [node name="SpoolF" parent="A2" instance=ExtResource("4_spool")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.9, 8, -457.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.9, 8, -494.2)

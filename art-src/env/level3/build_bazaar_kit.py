@@ -55,6 +55,10 @@ PALETTE = {
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from metric_uv import assign_metric_uv  # noqa: E402 (#1057)
+
+
 def lin(c):
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
@@ -693,6 +697,8 @@ try:
         obj = bpy.context.view_layer.objects.active
         obj.name = name
         obj.data.name = name
+        bpy.context.view_layer.update()
+        assign_metric_uv(obj)
         obj.data.calc_loop_triangles()
         print("TRIS %s %d" % (name, len(obj.data.loop_triangles)))
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB",

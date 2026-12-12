@@ -30,7 +30,7 @@ var _fade_tween: Tween
 
 
 func _ready() -> void:
-	health = Tune.data.player_max_health
+	health = max_health()
 	var layer := CanvasLayer.new()
 	layer.layer = FADE_LAYER
 	_fade = ColorRect.new()
@@ -41,7 +41,11 @@ func _ready() -> void:
 	layer.add_child(_fade)
 	add_child(layer)
 	Events.arena_started.connect(_on_arena_started)
+	add_to_group(&"player_health")
 	Events.restart_requested.connect(_on_restart_requested)
+	var ideas: Node = get_node_or_null(^"/root/BadIdeas")
+	if ideas != null and ideas.has_signal(&"changed"):
+		ideas.connect(&"changed", _on_bad_ideas_changed)
 	# deferred: the spawner may still move the player, and a HUD may not be listening yet
 	_start.call_deferred()
 
@@ -52,6 +56,16 @@ func _physics_process(delta: float) -> void:
 	_death_left -= delta
 	if _death_left <= 0.0:
 		_respawn()
+
+
+## The health cap right now: `Tune.data.player_max_health`, or one segment while Paper Skin applies.
+## Reads it live and never writes Tune, so switching it off restores the normal cap.
+func max_health() -> float:
+	var cap: float = Tune.data.player_max_health
+	var ideas: Node = get_node_or_null(^"/root/BadIdeas")
+	if ideas != null and ideas.has_method(&"applies") and ideas.call(&"applies", &"paper_skin"):
+		cap = minf(cap, Tune.data.bad_idea_paper_skin_hp)
+	return cap
 
 
 func apply_damage(amount: float, source: Node) -> void:
@@ -69,9 +83,9 @@ func apply_damage(amount: float, source: Node) -> void:
 
 ## Returns false, changing nothing, when dead or already full.
 func heal(amount: float) -> bool:
-	if is_dead or amount <= 0.0 or health >= Tune.data.player_max_health:
+	if is_dead or amount <= 0.0 or health >= max_health():
 		return false
-	health = minf(health + amount, Tune.data.player_max_health)
+	health = minf(health + amount, max_health())
 	_announce()
 	return true
 
@@ -107,7 +121,8 @@ func _die() -> void:
 
 func _respawn() -> void:
 	is_dead = false
-	health = _checkpoint_health
+	# DESIGN → Respawn health: a death never restarts the player below the floor (50% of max).
+	health = maxf(_checkpoint_health, Tune.data.player_max_health * Tune.data.respawn_health_floor_frac)
 	_player.global_transform = _checkpoint_transform
 	_player.velocity = Vector3.ZERO
 	_player.motion_locked = false
@@ -141,11 +156,26 @@ func _fade_to(alpha: float, seconds: float) -> void:
 
 
 func _announce() -> void:
-	Events.player_health_changed.emit(health, Tune.data.player_max_health)
+	Events.player_health_changed.emit(health, max_health())
+
+
+func _on_bad_ideas_changed() -> void:
+	var cap: float = max_health()
+	if health > cap:
+		health = cap
+	if _checkpoint_health > cap:
+		_checkpoint_health = cap
+	_announce()
 
 
 func _on_arena_started(_arena_id: StringName) -> void:
 	save_checkpoint()
+
+
+## Pause > RESTART ARENA while alive: the same respawn path the death screen uses.
+func restart_alive() -> void:
+	if not is_dead:
+		_respawn()
 
 
 func _on_restart_requested() -> void:
