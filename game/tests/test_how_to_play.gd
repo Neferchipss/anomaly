@@ -147,3 +147,32 @@ func test_guide_explains_retrying_ledger_terminals_and_bad_ideas() -> void:
 	for want: String in REQUIRED_SECTIONS:
 		if not headings.has(want):
 			fail("the guide has no '%s' section" % want)
+
+
+## The lines of one "## " section, joined.
+static func _section(heading: String) -> String:
+	var out: Array[String] = []
+	var inside := false
+	for line: String in _guide_text().split("\n"):
+		var t := line.strip_edges()
+		if t.begins_with("## "):
+			inside = t == heading
+		elif inside:
+			out.append(t)
+	return " ".join(out)
+
+
+## #1625: one-press grapple with early release, the satchel blast jump, and the respawn health floor.
+func test_guide_teaches_grapple_release_satchel_jump_and_respawn_health() -> void:
+	var text := _guide_text()
+	for want: String in [
+		"The grapple is one press",
+		"`jump` during the pull lets go early and throws you upward",
+		"The satchel is thrown",
+		"press it again to detonate",
+		"blasts you upward with no self-damage",
+	]:
+		if not text.contains(want):
+			fail("the guide does not say '%s'" % want)
+	if not _section("## Dying and retrying").contains("at least half health"):
+		fail("'Dying and retrying' does not say you come back with at least half health")

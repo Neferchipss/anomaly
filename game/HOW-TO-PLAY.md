@@ -26,6 +26,11 @@ Pause: Escape, or Start on a gamepad.
 - **Assault rifle (2):** sweeping fire that clears packs at mask height.
 - **Volley (3):** a close, wide burst for rear tanks.
 
+## Tools
+
+- **Grapple:** The grapple is one press. `jump` during the pull lets go early and throws you upward.
+- **Satchel:** The satchel is thrown; press it again to detonate. It blasts you upward with no self-damage.
+
 ## Rage
 
 Rage fills as you hit weakpoints and parry. When the bar is full, press Activate Rage to turn on Rage for 8 seconds. While it lasts, your next trigger pull is a Rage shot: 200 damage, or 500 on a weakpoint. Press Activate Rage again during Rage for the Rage Burst, an 8 m shockwave that staggers nearby enemies. Rage gives you the dash, too. Rage does not refill while it is on, so it cannot chain.
@@ -41,7 +46,7 @@ Points come from play. Spend them in Upgrades between arenas. Open Upgrades from
 
 ## Dying and retrying
 
-If you die, you restart at the start of the current arena. You come back with the health, ammo and satchels you had when you entered it.
+If you die, you restart at the start of the current arena. You come back with the health, ammo and satchels you had when you entered it. You always come back with at least half health.
 
 ## The Ledger
 
