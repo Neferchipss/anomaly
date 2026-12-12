@@ -34,6 +34,8 @@ jobs:
     # The orchestrator heartbeat sets repo variable CI_LOCAL to 'on' while some of them are online and idle, else
     # 'off'; a job picks its runner when it is queued, so jobs only go local when a local runner can take them.
     runs-on: ${{ vars.CI_LOCAL == 'on' && fromJSON('["self-hosted","linux","anomaly-local"]') || 'ubuntu-latest' }}
+    # a hung test once held 11 CI slots for hours (2026-12-12); a shard normally takes 5 to 12 min
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -151,6 +153,7 @@ jobs:
     if: always()   # a skipped required check would count as passing, so always run and gate below
     # PR gate is two echo steps: it may run on a local runner too (main exports, so main stays on GitHub).
     runs-on: ${{ github.event_name == 'pull_request' && vars.CI_LOCAL == 'on' && fromJSON('["self-hosted","linux","anomaly-local"]') || 'ubuntu-latest' }}
+    timeout-minutes: 30
     steps:
       - name: All test shards must pass
         if: needs.tests.result != 'success'
