@@ -57,10 +57,10 @@ func test_health_and_amber_core_weakpoint() -> void:
 		fail("core hits should deal x%s" % Tune.data.weakpoint_multiplier)
 	if kite.find_child("WingHurtboxL", true, false) == null or kite.find_child("WingHurtboxR", true, false) == null:
 		fail("both wings need a hurtbox so shots don't pass through")
-	var audio: AudioStreamPlayer3D = kite.get_node(^"%KiteAudio")
-	var loop := audio.stream as AudioStreamWAV
-	if loop == null or loop.loop_mode != AudioStreamWAV.LOOP_FORWARD or not audio.playing:
-		fail("the flight loop must be a looping stream that plays on spawn")
+	if kite.get_node_or_null(^"ScrapKiteAudio") == null:
+		fail("the Kite must carry a ScrapKiteAudio child")
+	if kite.find_child("KiteAudio", true, false) != null:
+		fail("the silent KiteAudio stand-in must be gone")
 	_cleanup(root)
 
 
@@ -139,6 +139,31 @@ func test_orbit_clamps_under_a_ceiling() -> void:
 	var limit: float = 9.0 - Tune.data.kite_ceiling_margin_m + Tune.data.kite_bob_m + 0.3
 	if kite.get_altitude_m() > limit:
 		fail("kite at %.2f m should stay under the ceiling (limit %.2f)" % [kite.get_altitude_m(), limit])
+	_cleanup(root)
+
+
+func test_kite_above_a_low_bridge_keeps_its_height() -> void:
+	var root := _make_arena()
+	# A thin slab at y 4 (underside 3.5 m) sits between the floor and the Kite at 9 m.
+	var bridge := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(6.0, 1.0, 6.0)
+	shape.shape = box
+	bridge.position = Vector3(0.0, 4.0, -10.0)
+	bridge.add_child(shape)
+	root.add_child(bridge)
+	var target := _target(root)
+	var kite := _spawn(root, Vector3(0.0, 9.0, -10.0), true)
+	kite.set_target(target)
+	kite.set("_cooldown_left", 1000.0)
+	kite.set("_base_altitude", 9.0)
+	var lowest: float = INF
+	for _i: int in 120:
+		await _physics_frames(1)
+		lowest = minf(lowest, kite.get_altitude_m())
+	if lowest < 6.0:
+		fail("kite dropped to %.2f m under a bridge at 3.5 m; it should stay at 6 m or higher" % lowest)
 	_cleanup(root)
 
 
