@@ -86,6 +86,7 @@ var _shot_aim_wp: bool = false
 var _shot_miss_side: float = 1.0
 var _shot_miss_extra_deg: float = 4.0
 var _mode_switch_cd: float = 0.0
+var _mode_held_s: float = 0.0 # BossBot still advances this
 var _rotation_mode: StringName = &"pistol" # the mode whose turn it is (#1540)
 var _rotation_s: float = 0.0 # seconds of fighting spent on that turn
 var _fire_held_last_tick: bool = false
