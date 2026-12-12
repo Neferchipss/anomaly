@@ -32,6 +32,8 @@ func _ready() -> void:
 	_volley_unlocked = ToolUnlocks.allows(self, ToolUnlocks.VOLLEY)
 	Events.tool_unlocked.connect(_on_tool_unlocked)
 	_apply()
+	# the level sets its start kit after the HUD is ready, so look again once that has run
+	_refresh_unlocks.call_deferred()
 
 
 func set_mode(mode: StringName) -> void:
@@ -67,8 +69,17 @@ func glyph_text() -> String:
 
 func _on_tool_unlocked(tool: StringName) -> void:
 	if tool == ToolUnlocks.VOLLEY:
-		_volley_unlocked = true
-		_apply()
+		_refresh_unlocks()
+
+
+## `ToolUnlocks` sits under the Player, a sibling of the HUD, so walking up from the panel misses
+## it: ask from the node in group `player`, and fall back to the panel's own lookup without one.
+func _refresh_unlocks() -> void:
+	if not is_inside_tree():
+		return
+	var player: Node = get_tree().get_first_node_in_group(&"player")
+	_volley_unlocked = ToolUnlocks.allows(player if player != null else self, ToolUnlocks.VOLLEY)
+	_apply()
 
 
 func _apply() -> void:
