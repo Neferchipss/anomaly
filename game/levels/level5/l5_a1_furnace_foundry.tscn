@@ -18,7 +18,10 @@
 [ext_resource type="PackedScene" path="res://pickups/satchel_pickup.tscn" id="satchel"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
-[ext_resource type="Shader" path="res://art/env/kit_base08/b08_trim.gdshader" id="b08"]
+[ext_resource type="Shader" path="res://art/env/level5/l5_trim.gdshader" id="b08"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_furnace_brick.png" id="tx_brick"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_industrial_steel.png" id="tx_steel"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_ground.png" id="tx_ground"]
 [ext_resource type="Script" path="res://levels/level5/l5_exit_lamps.gd" id="exitlamps"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
@@ -30,6 +33,16 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_brick")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 150.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.2427, 0.1398, 0.0799)
+shader_parameter/detail_strength = 0.7
+shader_parameter/detail_floor_tex = ExtResource("tx_ground")
+shader_parameter/detail_floor_mean = Vector3(0.1327, 0.116, 0.0887)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_wall"]
 shader = ExtResource("b08")
@@ -40,6 +53,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_brick")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 150.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.2427, 0.1398, 0.0799)
+shader_parameter/detail_strength = 0.7
 
 [sub_resource type="ShaderMaterial" id="m_ceiling"]
 shader = ExtResource("b08")
@@ -50,6 +69,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 100.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0916, 0.1069, 0.1036)
+shader_parameter/detail_strength = 0.6
 
 [sub_resource type="ShaderMaterial" id="m_deck"]
 shader = ExtResource("b08")
@@ -60,6 +85,16 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.15
 shader_parameter/grime_amount = 0.2
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(464.0, 561.0)
+shader_parameter/detail_ppm = 240.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0737, 0.0911, 0.0936)
+shader_parameter/detail_strength = 0.65
+shader_parameter/detail_floor_tex = ExtResource("tx_ground")
+shader_parameter/detail_floor_mean = Vector3(0.1327, 0.116, 0.0887)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_grate"]
 shader = ExtResource("b08")
@@ -70,6 +105,10 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.15
 shader_parameter/grime_amount = 0.25
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_floor_tex = ExtResource("tx_ground")
+shader_parameter/detail_floor_mean = Vector3(0.1327, 0.116, 0.0887)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_post"]
 shader = ExtResource("b08")
@@ -80,6 +119,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 100.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0916, 0.1069, 0.1036)
+shader_parameter/detail_strength = 0.7
 
 [sub_resource type="ShaderMaterial" id="m_truss"]
 shader = ExtResource("b08")
@@ -90,6 +135,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(464.0, 561.0)
+shader_parameter/detail_ppm = 81.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0737, 0.0911, 0.0936)
+shader_parameter/detail_strength = 0.65
 
 [sub_resource type="ShaderMaterial" id="m_ledge"]
 shader = ExtResource("b08")
@@ -100,6 +151,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.15
 shader_parameter/grime_amount = 0.25
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_brick")
+shader_parameter/detail_band_px = Vector2(3.0, 253.0)
+shader_parameter/detail_ppm = 150.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.2427, 0.1398, 0.0799)
+shader_parameter/detail_strength = 0.7
 
 [sub_resource type="ShaderMaterial" id="m_cover"]
 shader = ExtResource("b08")
@@ -110,6 +167,12 @@ shader_parameter/normal_strength = 0.0
 shader_parameter/rust_amount = 0.2
 shader_parameter/grime_amount = 0.3
 shader_parameter/rust_height_m = 2.0
+shader_parameter/detail_tex = ExtResource("tx_steel")
+shader_parameter/detail_band_px = Vector2(871.0, 1020.0)
+shader_parameter/detail_ppm = 135.0
+shader_parameter/detail_mirror = false
+shader_parameter/detail_mean = Vector3(0.0666, 0.0747, 0.0716)
+shader_parameter/detail_strength = 0.75
 
 [sub_resource type="ShaderMaterial" id="m_cable"]
 shader = ExtResource("b08")

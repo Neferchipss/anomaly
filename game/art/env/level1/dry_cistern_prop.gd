@@ -51,6 +51,7 @@ func _ready() -> void:
 	add_child(inst)
 	_restyle(inst)
 	_apply_shadows()
+	LevelStreaming.apply_visibility_range(self)
 	# dead_field_tile is a sand floor (one palette surface now): it never had an outline, so it gets no hull.
 	if outline and not glb_path.get_file().begins_with("dead_field_tile"):
 		InkHull.add_hulls(inst, OUTLINE_GROW_M, func(_s: int, key: String) -> bool: return key != "sand_drift")

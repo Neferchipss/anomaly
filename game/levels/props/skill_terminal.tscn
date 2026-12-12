@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/props/skill_terminal.gd" id="1_script"]
+
+[node name="SkillTerminal" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Prompt" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+visible = false
+billboard = 1
+no_depth_test = true
+font_size = 64
+outline_size = 14
