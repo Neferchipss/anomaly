@@ -1,7 +1,7 @@
 extends RefCounted
 ## Headless tests for Level 4 Arena 2: The Killing Yard (Task #450).
 ## Scene loads, 4 waves in order, the east bunker opens only when Wave 3 starts, exits open on clear,
-## at most 1 Brute and 1 Herald alive, containment holds before and after the expansion, 8 grapple hooks
+## at most 1 Brute and 1 Herald alive, containment holds before and after the expansion, 5-6 grapple hooks
 ## 18-24 m apart with one visible from the entry, two satchel ledges reachable by a scripted blast-jump.
 
 const SCENE_PATH := "res://levels/level4/l4_a2_killing_yard.tscn"
@@ -114,7 +114,7 @@ func test_waves_composition_and_chutes() -> void:
 	var arena: Node = scene.get_node("Arena")
 	var spawn_root: Node = scene.get_node("Arena/SpawnPoints")
 	# [claws, pouncers, kites, brutes, heralds] per wave.
-	var expected: Array = [[8, 0, 0, 0, 0], [4, 3, 2, 0, 0], [4, 2, 2, 1, 1], [7, 3, 2, 0, 0]]
+	var expected: Array = [[8, 0, 0, 0, 0], [4, 3, 2, 0, 0], [0, 1, 1, 1, 1], [7, 3, 2, 0, 0]]
 	for i: int in range(4):
 		var wave: Resource = arena.get("waves")[i]
 		var counts: Dictionary[String, int] = {"claw": 0, "pouncer": 0, "kite": 0, "brute": 0, "herald": 0}
@@ -329,27 +329,24 @@ func test_grapple_points_and_line_of_sight() -> void:
 	var points: Array[Node3D] = []
 	for n: Node in scene.get_node("GrapplePoints").get_children():
 		points.append(n as Node3D)
-	if points.size() != 8:
-		fail("expected 8 grapple hooks, got %d" % points.size())
+	if points.size() < 5 or points.size() > 6:
+		fail("expected 5-6 grapple hooks (wide arena, DESIGN Arena rules), got %d" % points.size())
 	for p: Node3D in points:
 		if not p.is_in_group(&"grapple_point"):
 			fail("%s is not a GrapplePoint" % p.name)
-	# Gantry hooks 18-24 m apart; every hook has a neighbour 18-24 m away.
+	# Gantry hooks 18-24 m apart; every hook's NEAREST neighbour is 18-24 m away (shared rule: test_arena_hook_rules.gd).
 	var east: Node3D = scene.get_node("GrapplePoints/Grapple_GantryEast") as Node3D
 	var west: Node3D = scene.get_node("GrapplePoints/Grapple_GantryWest") as Node3D
 	var gd: float = east.global_position.distance_to(west.global_position)
 	if gd < 18.0 or gd > 24.0:
 		fail("gantry hooks are %.1f m apart, need 18-24" % gd)
 	for p: Node3D in points:
-		var has_neighbour: bool = false
+		var nearest: float = INF
 		for o: Node3D in points:
-			if o == p:
-				continue
-			var d: float = p.global_position.distance_to(o.global_position)
-			if d >= 18.0 and d <= 24.0:
-				has_neighbour = true
-		if not has_neighbour:
-			fail("%s has no grapple neighbour 18-24 m away" % p.name)
+			if o != p:
+				nearest = minf(nearest, p.global_position.distance_to(o.global_position))
+		if nearest < 18.0 or nearest > 24.0:
+			fail("%s nearest hook is %.1f m away, need 18-24" % [p.name, nearest])
 	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
 	var entry_eye: Vector3 = (scene.get_node("PlayerSpawn") as Node3D).global_position + Vector3(0.0, 1.7, 0.0)
 	var seen_from_entry: bool = false

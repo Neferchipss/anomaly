@@ -6,6 +6,11 @@ extends Node3D
 ## placeholder (dull steel, NOT a weakpoint yet: part 2).
 ##
 ## Spin-up is white-hot (`#fff4e0` glow + light), never cyan: it cannot be parried.
+##
+## Draw budget (#1235, enemy budget 16 items / 1 light): surfaces that share a moving part are joined into
+## one vertex-coloured mesh (body, each leg, arm, barrel cluster); every mesh with an ink outline costs 2
+## items. The legs and barrels carry no outline pass. The only light is the gatling HeatLight; the tank
+## blast is an emissive flash.
 
 const INK_COLOR := Color("#141012")
 const HIDE_DARK := Color("#4a3a33")
@@ -28,7 +33,6 @@ var _body_meshes: Array[MeshInstance3D] = []
 var _legs: Array[Node3D] = []
 var _barrels_pivot: Node3D
 var _drum_group: Node3D
-var _stump_group: Node3D
 var _heat_light: OmniLight3D
 const INK_DUST := Color(0.08, 0.063, 0.071)
 var _tracer: Node3D
@@ -36,12 +40,13 @@ var _sparks: CPUParticles3D
 var _mat_barrel: StandardMaterial3D
 var _mat_drum: StandardMaterial3D
 var _mat_stump: StandardMaterial3D
+var _drum_mesh: MeshInstance3D
+var _stump_mesh: Mesh
 var _mat_tank: StandardMaterial3D
 var _arm_pivot: Node3D
 var _arm_meshes: Array[MeshInstance3D] = []
 var _tank_mesh: MeshInstance3D
 var _tank_blast: CPUParticles3D
-var _tank_light: OmniLight3D
 var _tank_detonated: bool = false
 var _tank_flash_left: float = 0.0
 var _streak: MeshInstance3D
@@ -135,8 +140,9 @@ func break_drum() -> void:
 	if _drum_broken:
 		return
 	_drum_broken = true
-	_drum_group.visible = false
-	_stump_group.visible = true
+	_drum_mesh.mesh = _stump_mesh
+	_drum_mesh.material_override = _mat_stump
+	_drum_mesh.position = Vector3(0, -0.15, 0)
 	_sparks.restart()
 	_sparks.emitting = true
 	_spin_speed = 0.0
@@ -254,6 +260,10 @@ func stomp_slam() -> void:
 
 ## `progress` 0 hides the ring; the edge sweeps outward and the disk marks the danger area.
 func set_stomp_ring(progress: float, radius_m: float) -> void:
+	if _ring_group == null:
+		if progress <= 0.0:
+			return
+		_build_stomp_ring() # built on the first stomp: a ring that is never drawn costs no items at spawn
 	_ring_group.visible = progress > 0.0
 	if progress <= 0.0:
 		return
@@ -274,11 +284,9 @@ func detonate_tank() -> void:
 	_mat_tank.emission_energy_multiplier = 0.45
 	_tank_blast.restart()
 	_tank_blast.emitting = true
-	_tank_light.visible = true
-	_tank_light.light_energy = 14.0
+	_mat_tank.emission_energy_multiplier = 14.0
 	var tw := create_tween()
-	tw.tween_property(_tank_light, "light_energy", 0.0, 0.5)
-	tw.tween_callback(func() -> void: _tank_light.visible = false)
+	tw.tween_property(_mat_tank, "emission_energy_multiplier", 0.45, 0.5)
 
 
 func play_death(_by_weakpoint: bool) -> void:
@@ -317,11 +325,14 @@ func _refresh_drum_emission() -> void:
 
 
 func _build_rig() -> void:
-	var hide := _make_mat(HIDE_MID, 0.03)
-	var hide_dark := _make_mat(HIDE_DARK, 0.03)
-	var armor := _make_mat(ARMOR, 0.03)
-	var steel := _make_mat(STEEL, 0.025)
-	_mat_barrel = _make_mat(STEEL, 0.02)
+	var hide_c := HIDE_MID
+	var hide_dark_c := HIDE_DARK
+	var armor_c := ARMOR
+	var steel_c := STEEL
+	_mat_barrel = StandardMaterial3D.new()
+	_mat_barrel.albedo_color = STEEL
+	_mat_barrel.roughness = 0.9
+	_mat_barrel.metallic = 0.05
 	_mat_drum = _make_mat(AMBER, 0.03)
 	_mat_drum.emission_enabled = true
 	_mat_drum.emission = AMBER_EMISSION
@@ -335,47 +346,71 @@ func _build_rig() -> void:
 	_mat_stump.emission = AMBER_EMISSION
 	_mat_stump.emission_energy_multiplier = 0.5
 
-	# Lower (horse) body, 3 m long.
-	_add_box(self, "LowerBody", Vector3(1.5, 1.1, 3.0), Vector3(0, 1.45, 0.45), hide)
-	_add_box(self, "Haunch", Vector3(1.6, 1.2, 1.1), Vector3(0, 1.55, 1.5), hide_dark)
+	# One vertex-coloured material shared by the joined meshes (hide / dark hide / armour / steel), with the ink outline.
+	var joined := _make_mat(Color.WHITE, 0.03)
+	joined.vertex_color_use_as_albedo = true
+	joined.vertex_color_is_srgb = true
+	var joined_bare := StandardMaterial3D.new()
+	joined_bare.albedo_color = Color.WHITE
+	joined_bare.vertex_color_use_as_albedo = true
+	joined_bare.vertex_color_is_srgb = true
+	joined_bare.roughness = 0.9
+	joined_bare.metallic = 0.05
+	# Body: lower (horse) body, haunch, strap, torso, chest, head, visor, idle arm, drum belt, all one mesh.
+	var body_parts: Array = [
+		[_box(Vector3(1.5, 1.1, 3.0)), Vector3(0, 1.45, 0.45), hide_c],
+		[_box(Vector3(1.6, 1.2, 1.1)), Vector3(0, 1.55, 1.5), hide_dark_c],
+		[_box(Vector3(0.2, 0.9, 1.0)), Vector3(0, 2.15, 1.55), armor_c],
+		[_box(Vector3(1.25, 1.35, 0.85)), Vector3(0, 2.55, -0.8), armor_c],
+		[_box(Vector3(1.0, 0.6, 0.2)), Vector3(0, 2.75, -1.25), hide_dark_c],
+		[_box(Vector3(0.5, 0.45, 0.5)), Vector3(0, 3.5, -0.85), hide_dark_c],
+		[_box(Vector3(0.4, 0.1, 0.1)), Vector3(0, 3.5, -1.12), steel_c],
+		[_box(Vector3(0.35, 1.0, 0.35)), Vector3(-0.85, 2.4, -0.9), hide_c],
+		[_box(Vector3(0.1, 0.1, 0.9)), DRUM_POS + Vector3(0.0, -0.45, -0.65), steel_c],
+	]
+	_add_joined(self, "Body", body_parts, joined)
 	# Rear tank (amber weakpoint): cylinder across the back.
 	var tank := _add_cyl(self, "RearTank", 0.42, 1.2, TANK_POS, _mat_tank, false)
 	tank.rotation.z = deg_to_rad(90.0)
 	_tank_mesh = tank
-	_add_box(self, "TankStrap", Vector3(0.2, 0.9, 1.0), Vector3(0, 2.15, 1.55), armor)
-	# Four legs.
+	# Four legs, one joined mesh each.
 	for lx: float in [-0.6, 0.6]:
 		for lz: float in [-0.7, 1.55]:
 			var pivot := Node3D.new()
 			pivot.name = "Leg"
 			pivot.position = Vector3(lx, 1.0, lz)
 			add_child(pivot)
-			_add_box(pivot, "Upper", Vector3(0.38, 1.0, 0.4), Vector3(0, -0.5, 0), hide_dark)
-			_add_box(pivot, "Hoof", Vector3(0.46, 0.22, 0.56), Vector3(0, -0.95, -0.04), armor)
+			var leg_parts: Array = [
+				[_box(Vector3(0.38, 1.0, 0.4)), Vector3(0, -0.5, 0), hide_dark_c],
+				[_box(Vector3(0.46, 0.22, 0.56)), Vector3(0, -0.95, -0.04), armor_c],
+			]
+			_add_joined(pivot, "Mesh", leg_parts, joined_bare)
 			_legs.append(pivot)
-	# Upright torso on the front of the lower body.
-	_add_box(self, "Torso", Vector3(1.25, 1.35, 0.85), Vector3(0, 2.55, -0.8), armor)
-	_add_box(self, "Chest", Vector3(1.0, 0.6, 0.2), Vector3(0, 2.75, -1.25), hide_dark)
-	_add_box(self, "Head", Vector3(0.5, 0.45, 0.5), Vector3(0, 3.5, -0.85), hide_dark)
-	_add_box(self, "Visor", Vector3(0.4, 0.1, 0.1), Vector3(0, 3.5, -1.12), steel)
-	# Left arm (idle) and right gatling arm.
-	_add_box(self, "LeftArm", Vector3(0.35, 1.0, 0.35), Vector3(-0.85, 2.4, -0.9), hide)
+	# Right gatling arm: arm and housing joined, on the arm pivot (for the backhand).
 	_arm_pivot = Node3D.new()
 	_arm_pivot.name = "ArmPivot"
 	_arm_pivot.position = ARM_PIVOT
 	add_child(_arm_pivot)
-	_arm_meshes.append(_add_box(_arm_pivot, "RightArm", Vector3(0.4, 0.5, 1.0), Vector3(0.82, 2.45, -1.2) - ARM_PIVOT, armor))
-	# Gatling: housing plus a spinning cluster of 6 barrels (all on the arm pivot, for the backhand).
-	_arm_meshes.append(_add_box(_arm_pivot, "GatlingHousing", Vector3(0.5, 0.5, 0.7), Vector3(0.9, 2.45, -1.85) - ARM_PIVOT, steel))
+	var arm_parts: Array = [
+		[_box(Vector3(0.4, 0.5, 1.0)), Vector3(0.82, 2.45, -1.2) - ARM_PIVOT, armor_c],
+		[_box(Vector3(0.5, 0.5, 0.7)), Vector3(0.9, 2.45, -1.85) - ARM_PIVOT, steel_c],
+	]
+	_arm_meshes.append(_add_joined(_arm_pivot, "RightArm", arm_parts, joined))
+	# Spinning cluster of 6 barrels, one mesh sharing the heat material.
 	_barrels_pivot = Node3D.new()
 	_barrels_pivot.name = "Barrels"
 	_barrels_pivot.position = Vector3(0.9, 2.45, -2.3) - ARM_PIVOT
 	_arm_pivot.add_child(_barrels_pivot)
+	var barrel_parts: Array = []
 	for i: int in 6:
 		var a: float = TAU * float(i) / 6.0
-		var b := _add_cyl(_barrels_pivot, "Barrel", 0.06, 0.9, Vector3(cos(a) * 0.17, sin(a) * 0.17, 0.0), _mat_barrel, false)
-		b.rotation.x = deg_to_rad(90.0)
-		_arm_meshes.append(b)
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.06
+		cm.bottom_radius = 0.06
+		cm.height = 0.9
+		cm.radial_segments = 12
+		barrel_parts.append([cm, Vector3(cos(a) * 0.17, sin(a) * 0.17, 0.0), Color.WHITE, Basis(Vector3.RIGHT, deg_to_rad(90.0))])
+	_arm_meshes.append(_add_joined(_barrels_pivot, "Barrels", barrel_parts, _mat_barrel, false))
 	_heat_light = OmniLight3D.new()
 	_heat_light.name = "HeatLight"
 	_heat_light.position = MUZZLE_POS + Vector3(0, 0, 0.4)
@@ -383,23 +418,19 @@ func _build_rig() -> void:
 	_heat_light.omni_range = 7.0
 	_heat_light.visible = false
 	add_child(_heat_light)
-	# Shoulder feed drum (amber weakpoint) + belt to the housing.
+	# Shoulder feed drum (amber weakpoint). On break the same node swaps to the dull-amber stump (still a x2.5 weakpoint).
 	_drum_group = Node3D.new()
 	_drum_group.name = "FeedDrum"
 	_drum_group.position = DRUM_POS
 	add_child(_drum_group)
-	var drum := _add_cyl(_drum_group, "Drum", 0.42, 0.55, Vector3.ZERO, _mat_drum, false)
-	drum.rotation.z = deg_to_rad(90.0)
-	_add_box(_drum_group, "Belt", Vector3(0.1, 0.1, 0.9), Vector3(0.0, -0.45, -0.65), steel)
-	# Broken stump: short dull-amber cylinder, still a x2.5 weakpoint.
-	_stump_group = Node3D.new()
-	_stump_group.name = "DrumStump"
-	_stump_group.position = DRUM_POS - Vector3(0, 0.15, 0)
-	_stump_group.visible = false
-	add_child(_stump_group)
-	var st := _add_cyl(_stump_group, "Stump", 0.24, 0.22, Vector3.ZERO, _mat_stump, false)
-	st.rotation.z = deg_to_rad(90.0)
-	_add_box(_stump_group, "Jag", Vector3(0.12, 0.3, 0.12), Vector3(0.1, 0.18, 0.05), _make_mat(HIDE_DARK, 0.02))
+	_drum_mesh = _add_cyl(_drum_group, "Drum", 0.42, 0.55, Vector3.ZERO, _mat_drum, false)
+	_drum_mesh.rotation.z = deg_to_rad(90.0)
+	var stump_cm := CylinderMesh.new()
+	stump_cm.top_radius = 0.24
+	stump_cm.bottom_radius = 0.24
+	stump_cm.height = 0.22
+	stump_cm.radial_segments = 12
+	_stump_mesh = stump_cm
 	_sparks = CPUParticles3D.new()
 	_sparks.name = "BreakSparks"
 	_sparks.emitting = false
@@ -424,7 +455,6 @@ func _build_rig() -> void:
 	_sparks.position = DRUM_POS
 	add_child(_sparks)
 	_build_tank_fx()
-	_build_stomp_ring()
 	# Tracer beam along the current sweep line (starts at the muzzle, 30 m long toward -Z).
 	var tracer_mat := StandardMaterial3D.new()
 	tracer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -473,13 +503,6 @@ func _build_tank_fx() -> void:
 	_tank_blast.mesh = blast_mesh
 	_tank_blast.position = TANK_POS
 	add_child(_tank_blast)
-	_tank_light = OmniLight3D.new()
-	_tank_light.name = "TankLight"
-	_tank_light.position = TANK_POS + Vector3(0, 0.6, 0.4)
-	_tank_light.light_color = AMBER
-	_tank_light.omni_range = 9.0
-	_tank_light.visible = false
-	add_child(_tank_light)
 
 
 ## Stomp ground ring: red-orange (never cyan, never weakpoint amber), flat on the floor.
@@ -537,6 +560,50 @@ func _make_mat(albedo: Color, outline_grow: float) -> StandardMaterial3D:
 	outline.albedo_color = INK_COLOR
 	mat.next_pass = outline
 	return mat
+
+
+func _box(size: Vector3) -> BoxMesh:
+	var bm := BoxMesh.new()
+	bm.size = size
+	return bm
+
+
+## Joins `parts` ([mesh, position, color, optional Basis]) into one single-surface mesh with vertex colours.
+func _add_joined(parent: Node3D, node_name: String, parts: Array, mat: Material, is_body: bool = true) -> MeshInstance3D:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for part: Array in parts:
+		var src: Mesh = part[0]
+		var xf := Transform3D(part[3] if part.size() > 3 else Basis.IDENTITY, part[1])
+		var arr: Array = src.surface_get_arrays(0)
+		var base: int = verts.size()
+		var sv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var sn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		for k: int in sv.size():
+			verts.append(xf * sv[k])
+			norms.append(xf.basis * sn[k])
+			cols.append(part[2])
+		var si: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		for k: int in si:
+			idx.append(base + k)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = am
+	mi.material_override = mat
+	parent.add_child(mi)
+	if is_body:
+		_body_meshes.append(mi)
+	return mi
 
 
 func _add_box(parent: Node3D, node_name: String, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
