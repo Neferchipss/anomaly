@@ -1,0 +1,30 @@
+{
+  "_about": "Herald (#958): a rigid-part character. No UniRig/SkinTokens: herald_rig.py builds the skeleton, 100 % rigid island weights and the leg IK (backward knees) from art-src/enemies/herald/herald.blend and saves herald_skinned/herald_controls. Then: rig.py herald.json actions | render <action> | sheets <action> ; herald_export.py for the GLB. See art-src/enemies/herald/rig/README.md.",
+  "name": "herald",
+  "work_dir": ".swarm/rig/herald",
+  "objects": { "body": "herald", "rig": "herald_rig" },
+  "source": { "blend": "art-src/enemies/herald/herald.blend" },
+
+  "actions": {
+    "module": "herald_actions.py",
+    "chest_bone": "spine_03",
+    "list": [
+      { "name": "idle", "loop": true, "frames": 90 },
+      { "name": "walk", "loop": true, "frames": 40, "travel_mps": 1.35, "cycle_frames": 40, "footfalls": [0, 20] }
+    ],
+    "_missing": "preach (horn blast), hit_react, stagger, death: follow-up tasks"
+  },
+
+  "render": {
+    "eye_height_m": 1.7, "fov_deg": 68.0, "aim_height_m": 1.7,
+    "sheet_frames": {
+      "idle": [0, 11, 22, 34, 45, 56, 67, 78],
+      "walk": [0, 5, 10, 15, 20, 25, 30, 35]
+    }
+  },
+
+  "export": {
+    "runtime": "game/art/enemies/herald/herald_rigged_runtime.glb",
+    "baked": ".swarm/rig/herald/herald_rigged_baked.glb"
+  }
+}
