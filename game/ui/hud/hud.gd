@@ -72,6 +72,10 @@ func _ready() -> void:
 	Events.rage_changed.connect(_on_rage_changed)
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
+	Events.tool_unlocked.connect(_on_tool_unlocked)
+	_refresh_rage_visibility()
+	# the player may be built after the HUD
+	_refresh_rage_visibility.call_deferred()
 	Events.satchels_changed.connect(_on_satchels_changed)
 	Events.grapple_target_changed.connect(_on_grapple_target_changed)
 	_input_device.changed.connect(_on_device_changed)
@@ -182,6 +186,21 @@ func _on_player_health_changed(health: float, max_health: float) -> void:
 func _on_player_damaged(_amount: float, _health_left: float, _source: Node) -> void:
 	_health_panel.trigger_damage_flash()
 	_screen_edge_fx.trigger_damage_flash()
+
+
+## The Rage bar stays hidden while the player's Rage is locked (Level 1 before the Windmill Basin).
+func _refresh_rage_visibility() -> void:
+	var player: Node = get_tree().get_first_node_in_group(&"player")
+	if player == null and get_tree().current_scene != null:
+		var found: Array[Node] = get_tree().current_scene.find_children("*", "Player", true, false)
+		player = found[0] if not found.is_empty() else null
+	var rage: Node = player.get_node_or_null(^"Rage") if player != null else null
+	_rage_bar.visible = rage == null or not rage.has_method(&"is_unlocked") or bool(rage.call(&"is_unlocked"))
+
+
+func _on_tool_unlocked(tool: StringName) -> void:
+	if tool == &"rage":
+		_rage_bar.visible = true
 
 
 func _on_rage_changed(value: float) -> void:
