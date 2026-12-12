@@ -12,11 +12,14 @@ extends Node
 ##                                 `move` is an alias for move_forward (add `dir`: forward|back|left|right).
 ##                                 nowait=true schedules the release and returns at once (move while looking).
 ##   look {yaw_deg, pitch_deg, over_s}   RELATIVE turn as fake mouse motion; +yaw = right, +pitch = up
-##   look_at {group | node_path, pick, nth, dist_min, dist_max, y_offset, over_s, track_s}
+##   look_at {group | node_path, pick, nth, dist_min, dist_max, y_offset, child, over_s, track_s}
 ##                                 turn (mouse motion, closed loop) toward a node in a group.
+##                                 child: aim at that node under the picked one instead (a path such as
+##                                 "%TankHitbox", or a node name found anywhere below it, such as "LiftCore").
 ##                                 pick: nearest (default) | farthest | nearest_unused | nth (with nth).
 ##                                 dist_min/dist_max filter by distance from the camera.
-##   teleport {pos | to_group+offset}   setup only, logged. Moves the player body.
+##   teleport {pos | to_group+offset | to_group+local_offset}   setup only, logged. Moves the player body.
+##                                 local_offset is in the group node's own axes (+z = behind it).
 ##   set_prop {node_path | group, prop, value, optional}   setup only, logged (e.g. fill the Rage meter: no debug hook exists).
 ##                                 optional=true skips quietly when the node isn't there.
 ##   call_method {node_path | group, all, method, args, optional}   setup only, logged: calls a method on the node
@@ -593,6 +596,12 @@ func _step_look_at(i: int, step: Dictionary) -> String:
 		push_error("[playtest] look_at: no active camera (step %d)" % i)
 		return "error: no camera"
 	var target: Node3D = _pick_target(step, cam)
+	if target != null and step.has("child"):
+		var child_name: String = str(step["child"])
+		var child: Node = target.get_node_or_null(NodePath(child_name))
+		if child == null:
+			child = target.find_child(child_name, true, false)
+		target = child as Node3D
 	if target == null:
 		_log_note("note", {"text": "look_at: no target for %s" % _step_detail(step), "step": i})
 		return "no target"
@@ -640,8 +649,12 @@ func _step_teleport(step: Dictionary) -> String:
 		var nodes: Array[Node] = get_tree().get_nodes_in_group(StringName(str(step["to_group"])))
 		if nodes.is_empty() or not (nodes[0] is Node3D):
 			return "error: empty group"
+		var anchor: Node3D = nodes[0] as Node3D
 		var off: Array = step.get("offset", [0, 0, 0])
-		dest = (nodes[0] as Node3D).global_position + Vector3(float(off[0]), float(off[1]), float(off[2]))
+		dest = anchor.global_position + Vector3(float(off[0]), float(off[1]), float(off[2]))
+		if step.has("local_offset"):
+			var lo: Array = step["local_offset"]
+			dest += anchor.global_transform.basis.orthonormalized() * Vector3(float(lo[0]), float(lo[1]), float(lo[2]))
 	p.global_position = dest
 	p.velocity = Vector3.ZERO
 	_log_note("setup", {"text": "teleport (setup only)", "pos": _ser(dest)})

@@ -4,7 +4,7 @@
   "steps": [
     {
       "kind": "wait",
-      "s": 1
+      "s": 1.0
     },
     {
       "kind": "teleport",
@@ -21,8 +21,8 @@
     {
       "kind": "press",
       "action": "move",
-      "hold_s": 1.2,
-      "dir": "forward"
+      "dir": "forward",
+      "hold_s": 1.2
     },
     {
       "kind": "wait",
@@ -42,7 +42,7 @@
     },
     {
       "kind": "wait",
-      "s": 1
+      "s": 1.0
     },
     {
       "kind": "look_at",
@@ -60,9 +60,13 @@
       "timeout_s": 3
     },
     {
+      "kind": "wait",
+      "s": 0.4
+    },
+    {
       "kind": "look_at",
       "node_path": "Level2/RiggersGap/GrapplePoints/Hook2",
-      "over_s": 0.4
+      "over_s": 0.6
     },
     {
       "kind": "press",
@@ -76,7 +80,7 @@
     },
     {
       "kind": "wait",
-      "s": 1.5
+      "s": 1.0
     },
     {
       "kind": "mark",
@@ -87,8 +91,17 @@
       "pos": [
         23,
         9.6,
-        -442.8
+        -479.8
       ]
+    },
+    {
+      "kind": "wait_event",
+      "name": "arena_started",
+      "timeout_s": 3
+    },
+    {
+      "kind": "wait",
+      "s": 2.0
     },
     {
       "kind": "wait",
@@ -99,34 +112,95 @@
       "label": "derrick_entered"
     },
     {
+      "kind": "call_method",
+      "group": "enemies",
+      "all": true,
+      "method": "apply_damage",
+      "args": [
+        9999.0
+      ]
+    },
+    {
+      "kind": "wait_event",
+      "name": "wave_started",
+      "timeout_s": 8
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level2/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 2.5
+    },
+    {
       "kind": "press",
       "action": "mode_pistol",
       "hold_s": 0.05
     },
     {
-      "kind": "look_at",
-      "group": "scrap_kite",
-      "pick": "nearest",
-      "over_s": 0.5,
-      "y_offset": 0.0
-    },
-    {
       "kind": "loop",
-      "for_s": 6,
+      "for_s": 8,
       "steps": [
-        {
-          "kind": "press",
-          "action": "fire",
-          "hold_s": 0.5,
-          "nowait": true
-        },
         {
           "kind": "look_at",
           "group": "scrap_kite",
           "pick": "nearest",
-          "over_s": 0.25,
-          "y_offset": 0.0,
-          "track_s": 0.5
+          "child": "LiftCore",
+          "over_s": 0.25
+        },
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.08
+        },
+        {
+          "kind": "wait",
+          "s": 0.2
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "kite_lift_core_hit"
+    },
+    {
+      "kind": "call_method",
+      "group": "jackal_claw",
+      "all": true,
+      "method": "apply_damage",
+      "args": [
+        9999.0
+      ]
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level2/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "loop",
+      "for_s": 15,
+      "steps": [
+        {
+          "kind": "look_at",
+          "group": "jackal_pouncer",
+          "pick": "nearest",
+          "over_s": 0.15,
+          "y_offset": 0.5,
+          "track_s": 0.15
+        },
+        {
+          "kind": "press",
+          "action": "parry",
+          "hold_s": 0.05
         },
         {
           "kind": "wait",
@@ -136,51 +210,38 @@
     },
     {
       "kind": "mark",
-      "label": "kite_lift_core_hit"
-    },
-    {
-      "kind": "look_at",
-      "group": "jackal_pouncer",
-      "pick": "nearest",
-      "over_s": 0.4,
-      "y_offset": 0.5
-    },
-    {
-      "kind": "loop",
-      "for_s": 6,
-      "steps": [
-        {
-          "kind": "press",
-          "action": "parry",
-          "hold_s": 0.15
-        },
-        {
-          "kind": "wait",
-          "s": 0.6
-        }
-      ]
-    },
-    {
-      "kind": "mark",
       "label": "pouncer_leap_parried"
     },
     {
+      "kind": "call_method",
+      "node_path": "Level2/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "press",
+      "action": "mode_rifle",
+      "hold_s": 0.05
+    },
+    {
       "kind": "loop",
-      "for_s": 6,
+      "for_s": 10,
       "steps": [
         {
           "kind": "press",
           "action": "fire",
-          "hold_s": 0.5,
+          "hold_s": 0.6,
           "nowait": true
         },
         {
           "kind": "look_at",
-          "group": "enemy",
+          "group": "enemies",
           "pick": "nearest",
           "over_s": 0.25,
-          "y_offset": 0.0,
-          "track_s": 0.5
+          "y_offset": 1.0,
+          "track_s": 0.6
         },
         {
           "kind": "wait",
