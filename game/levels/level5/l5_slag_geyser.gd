@@ -38,9 +38,9 @@ func _ready() -> void:
 ## the scene stays small and each geyser glows on its own clock.
 func _build_visuals() -> void:
 	var crack_mat := StandardMaterial3D.new()
-	crack_mat.albedo_color = Color(0.2, 0.04, 0.04)
-	crack_mat.emission_enabled = true
-	crack_mat.emission = Color(0.92, 0.2, 0.15)
+	# Unshaded like the floor veins: emission on top of albedo washes out towards amber.
+	crack_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	crack_mat.albedo_color = Color(0.82, 0.33, 0.17)
 	var disc := CylinderMesh.new()
 	disc.top_radius = column_radius_m
 	disc.bottom_radius = column_radius_m
@@ -55,7 +55,7 @@ func _build_visuals() -> void:
 	var col_mat := StandardMaterial3D.new()
 	col_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	col_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	col_mat.albedo_color = Color(0.95, 0.24, 0.16, 0.78)
+	col_mat.albedo_color = Color(0.82, 0.33, 0.17, 0.78)
 	var pillar := CylinderMesh.new()
 	pillar.top_radius = column_radius_m * 0.8
 	pillar.bottom_radius = column_radius_m
@@ -156,7 +156,7 @@ func _apply_visuals() -> void:
 		_crack.visible = _running and _state != State.IDLE
 		var mat := _crack.material_override as StandardMaterial3D
 		if mat != null:
-			mat.emission_energy_multiplier = 0.5 + 4.0 * glow
+			mat.albedo_color = Color(0.82, 0.33, 0.17).darkened(0.55 * (1.0 - glow))
 	if _column != null:
 		_column.visible = _state == State.ACTIVE
 	# The glow lamp exists only while the geyser tells or erupts: eight idle lamps are 8 of the level's light budget.
@@ -164,7 +164,7 @@ func _apply_visuals() -> void:
 		if _light == null:
 			_light = OmniLight3D.new()
 			_light.name = &"Glow"
-			_light.light_color = Color(0.95, 0.25, 0.18)
+			_light.light_color = Color(0.85, 0.36, 0.2)
 			_light.omni_range = 7.0
 			_light.position = Vector3(0.0, 1.2, 0.0)
 			add_child(_light)
