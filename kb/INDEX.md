@@ -19,6 +19,7 @@ Read this index, then only the entries your task needs. Your lane file (`swarm/l
 |---|---|
 | [worker-setup-windows](guides/worker-setup-windows.md) | Setting up a machine to run workers: tools, the limited GitHub token, running `scripts/worker.mjs`. For people, not agents. |
 | `scripts/agent-tools.mjs` | The fixed commands for status, syncing `main`, commits, tests, proof capture, PRs, blocked/infeasible (`node scripts/agent-tools.mjs` lists them). The only commands Antigravity workers can run. |
+| [release](guides/release.md) | Shipping the Windows game: Godot 4.6.2 and templates, the test and export commands, `CREDITS.md`, launching the build and the release checklist. |
 | [worker-quickstart](guides/worker-quickstart.md) | Your first task, or you're unsure what to do next. The whole protocol on one page. |
 | [godot-rules](guides/godot-rules.md) | Any task that touches GDScript, scenes or shaders. |
 | [proof-capture](guides/proof-capture.md) | Every task: how to make and attach the proof image your PR needs. |
@@ -26,6 +27,7 @@ Read this index, then only the entries your task needs. Your lane file (`swarm/l
 | [balance-runs](guides/balance-runs.md) | Running headless bot balance playthroughs (`agent-tools.mjs botrun`), reading telemetry JSON, and checking `design/BALANCE.md` targets. |
 | [image-generation](guides/image-generation.md) | Any `tool:imagegen` task: concept art, reference sheets, textures, UI art with Nano Banana; the rules (never as proof, recipe files, art bible first). |
 | [blender-to-godot](guides/blender-to-godot.md) | Any art task, or wiring an art asset into the game. |
+| [level-textures](guides/level-textures.md) | Any level texture task: the trim-sheet set, making it with Nano Banana, applying it to kit pieces (UVs, albedo-detail shader), and the checks before review. |
 | [sam3d-props](sam3d-props.md) | Making simple props from one image with Meta SAM 3D: the pipeline, cost, what lifts and fails, and the game-ready step. |
 | [art-bible](art-bible.md) | **Every visual task** (art, levels, ui, feel): the look we're building toward. |
 | [character-animation-pipeline](character-animation-pipeline.md) | Rigging, skinning, coded animation, tube hair and hair physics for any character (`tools/rig/`), the player-view review checklist, and wiring the rigged GLB into Godot. UniRig/SkinTokens steps: `tool:rigging` (NEFER's PC). |

@@ -1,0 +1,57 @@
+{
+  "_about": "Scrap Kite (task #959): a RIGID HINGE rig, not a skinned one. Ten team-art parts of art-src/enemies/scrap_kite/scrap_kite.blend are each parented to a bone (no skin, no weights), as design/DESIGN.md asks ('rigid-hinged junk carrion bird, no skinning/cloth sim'). Steps: hinge, actions, render, sheets, export (rig.py: rig_type hinge). Blender space: faces +Y, wings along X (_L = -X), kite centred on the origin. Bone head/tail: [x,y,z] world, '@part' = that part's origin, ['@part', dx, dy, dz] = origin plus an offset.",
+  "name": "scrap_kite",
+  "rig_type": "hinge",
+  "work_dir": ".swarm/rig/scrap_kite",
+  "objects": { "body": "body", "rig": "scrap_kite_rig" },
+  "source": { "blend": "art-src/enemies/scrap_kite/scrap_kite.blend" },
+
+  "hinge": {
+    "drop_objects": ["lift_core_broken"],
+    "glass_part": "lift_core", "glass_material": "kite_core", "glass_colour": [1.0, 0.70, 0.12],
+    "bones": [
+      { "name": "root", "head": [0, 0, 0], "tail": [0, 0.25, 0], "parent": null, "part": "body" },
+      { "name": "neck", "head": [0, 0.05, 0.10], "tail": "@head", "parent": "root" },
+      { "name": "head", "head": "@head", "tail": ["@head", 0, 0.30, 0], "parent": "neck", "part": "head" },
+      { "name": "wing_L_shoulder", "head": "@wing_l_inner", "tail": "@wing_l_outer", "parent": "root", "part": "wing_l_inner" },
+      { "name": "wing_L_elbow", "head": "@wing_l_outer", "tail": ["@wing_l_outer", -0.62, 0, 0], "parent": "wing_L_shoulder", "part": "wing_l_outer" },
+      { "name": "wing_R_shoulder", "head": "@wing_r_inner", "tail": "@wing_r_outer", "parent": "root", "part": "wing_r_inner" },
+      { "name": "wing_R_elbow", "head": "@wing_r_outer", "tail": ["@wing_r_outer", 0.62, 0, 0], "parent": "wing_R_shoulder", "part": "wing_r_outer" },
+      { "name": "tail_01", "head": "@tail", "tail": ["@tail", 0, -0.45, 0], "parent": "root", "part": "tail" },
+      { "name": "harpoon_winch", "head": "@harpoon_winch", "tail": ["@harpoon_winch", 0, 0.15, 0], "parent": "root", "part": "harpoon_winch" },
+      { "name": "harpoon", "head": "@harpoon", "tail": ["@harpoon", 0, 0.86, 0], "parent": "root", "part": "harpoon" },
+      { "name": "lift_core", "head": ["@lift_core", 0, 0, 0.22], "tail": ["@lift_core", 0, 0, -0.2], "parent": "root", "part": "lift_core" }
+    ]
+  },
+
+  "actions": {
+    "module": "scrap_kite_actions.py",
+    "chest_bone": "root",
+    "list": [
+      { "name": "fly", "loop": true, "frames": 36, "travel_mps": 4.0, "cycle_frames": 36 },
+      { "name": "glide", "loop": true, "frames": 60, "travel_mps": 4.0, "cycle_frames": 60 },
+      { "name": "harpoon_throw", "loop": false, "frames": 66 },
+      { "name": "hit_react", "loop": false, "frames": 9 },
+      { "name": "death", "loop": false, "frames": 60 }
+    ]
+  },
+
+  "render": {
+    "eye_height_m": 1.7, "fov_deg": 68.0, "aim_height_m": 0.0, "ground_z": -9.0,
+    "views": { "below": [[0, 12.0, -5.0], [0, 0, 0], 68.0, "fov"] },
+    "tells": [ { "action": "harpoon_throw", "bone": "harpoon", "frames": [2, 27], "offset": [0, 0.12, 0] } ],
+    "sheet_frames": {
+      "fly": [0, 4, 8, 14, 18, 22, 26, 32],
+      "glide": [0, 8, 16, 24, 32, 40, 48, 56],
+      "harpoon_throw": [0, 6, 12, 18, 24, 26, 30, 32, 38, 46, 56, 66],
+      "hit_react": [0, 2, 4, 6, 8],
+      "death": [0, 8, 16, 24, 32, 40, 50, 60]
+    }
+  },
+
+  "export": {
+    "baked": "art-src/enemies/scrap_kite/rig/scrap_kite_rigged.glb",
+    "runtime": "game/art/enemies/scrap_kite/scrap_kite_rigged_runtime.glb",
+    "preview_only": []
+  }
+}

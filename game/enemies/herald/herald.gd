@@ -22,6 +22,7 @@ const CABLE_COLOR := Color(0.851, 0.8, 1.0, 1.0) # pale violet-white #d9ccff, ne
 const DUST_COLOR := Color(0.78, 0.68, 0.52, 0.8)
 const NAV_REFRESH_S := 0.2
 const CABLE_SCAN_S := 0.25
+const LINE_MARGIN_M := 1.0
 const CABLE_RADIUS_M := 0.05
 const BACKOFF_SPEED_SCALE := 0.8
 const META_PREV_SCALE := &"herald_prev_body_scale"
@@ -259,8 +260,7 @@ func refresh_cables_now() -> void:
 func start_blast_now() -> bool:
 	if is_dead or is_staggered() or _state != State.HOLD or _blast_cooldown_left > 0.0:
 		return false
-	_begin_blast_tell()
-	return true
+	return _begin_blast_tell()
 
 
 func _compute_ai_velocity(delta: float) -> Vector3:
@@ -427,7 +427,10 @@ func _ally_anchor(ally: Node3D) -> Vector3:
 
 # --- horn blast -------------------------------------------------------------------------------
 
-func _begin_blast_tell() -> void:
+## The blast takes a melee attack token: refused while the pool is full or the Herald is off-screen.
+func _begin_blast_tell() -> bool:
+	if not request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera()):
+		return false
 	_state = State.BLAST_TELL
 	_state_timer = Tune.data.herald_blast_tell_s
 	_tells_started += 1
@@ -435,11 +438,17 @@ func _begin_blast_tell() -> void:
 		_visual.set_blast_lean(true)
 	_show_dust_ring()
 	blast_tell_started.emit(_state_timer)
+	return true
 
 
 func _tick_blast_tell(delta: float) -> void:
 	_steer(Vector3.ZERO, delta)
 	_face_target(delta)
+	# Keep the lease fresh; losing it (off-screen, pool cleared) aborts the blast.
+	if not request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera()):
+		_cancel_blast()
+		_state = State.HOLD
+		return
 	_state_timer -= delta
 	var total: float = maxf(0.001, Tune.data.herald_blast_tell_s)
 	var progress: float = 1.0 - clampf(_state_timer / total, 0.0, 1.0)
@@ -478,10 +487,12 @@ func _tick_blast_recover(delta: float) -> void:
 	_steer(Vector3.ZERO, delta)
 	_state_timer -= delta
 	if _state_timer <= 0.0:
+		release_attack_token()
 		_state = State.HOLD
 
 
 func _cancel_blast() -> void:
+	release_attack_token()
 	_hide_dust_ring()
 	if _visual != null:
 		_visual.set_blast_lean(false)
@@ -529,18 +540,38 @@ func _tick_hold(delta: float) -> void:
 	var dir: Vector3 = flat.normalized() if dist > 0.01 else Vector3.ZERO
 
 	if dist <= tune.herald_blast_trigger_m and _blast_cooldown_left <= 0.0:
-		_begin_blast_tell()
-		_steer(Vector3.ZERO, delta)
-		return
+		if _begin_blast_tell():
+			_steer(Vector3.ZERO, delta)
+			return
 
+	# Stay behind the line: never nearer the player than the farthest cabled ally.
+	var line_m: float = _ally_line_distance()
 	var desired := Vector3.ZERO
-	if dist < tune.herald_hold_min_m:
+	if dist < tune.herald_hold_min_m or (line_m > 0.0 and dist < line_m + LINE_MARGIN_M):
 		desired = -dir * tune.herald_walk_speed * BACKOFF_SPEED_SCALE
 	elif dist > tune.herald_hold_max_m or not _has_line_of_sight():
-		desired = _nav_dir(_target.global_position, delta, dir) * tune.herald_walk_speed
+		if line_m <= 0.0 or dist > line_m + LINE_MARGIN_M + 0.5:
+			desired = _nav_dir(_target.global_position, delta, dir) * tune.herald_walk_speed
 	_steer(desired, delta)
 	if dir != Vector3.ZERO:
 		_face(dir, delta)
+
+
+## Flat distance from the player to the farthest living cabled ally, or 0 with none.
+func _ally_line_distance() -> float:
+	var far: float = 0.0
+	for ally: Node in _cabled:
+		if not is_instance_valid(ally) or not (ally is Node3D):
+			continue
+		var d: Vector3 = (ally as Node3D).global_position - _target.global_position
+		far = maxf(far, Vector2(d.x, d.z).length())
+	return far
+
+
+func _get_target_camera() -> Camera3D:
+	if not is_instance_valid(_target):
+		return null
+	return _target.get_node_or_null(^"Camera") as Camera3D
 
 
 func _has_line_of_sight() -> bool:
@@ -566,7 +597,7 @@ func _nav_dir(goal: Vector3, delta: float, fallback: Vector3) -> Vector3:
 	if _nav_agent == null or not is_inside_tree():
 		return fallback
 	var nav_map: RID = _nav_agent.get_navigation_map()
-	if not nav_map.is_valid() or NavigationServer3D.map_get_regions(nav_map).is_empty():
+	if not EnemyBase.nav_map_has_regions(nav_map):
 		return fallback
 	_nav_refresh_left -= delta
 	if _nav_refresh_left <= 0.0 or _nav_agent.target_position.distance_squared_to(goal) > 0.16:
@@ -593,15 +624,4 @@ func _face(flat_dir: Vector3, delta: float) -> void:
 
 
 func _find_player_target() -> Node3D:
-	var tree: SceneTree = get_tree()
-	if tree == null:
-		return null
-	var by_group: Node3D = tree.get_first_node_in_group(&"player") as Node3D
-	if by_group != null:
-		return by_group
-	var current_scene: Node = tree.current_scene
-	if current_scene != null:
-		var found: Node = current_scene.find_child("Player", true, false)
-		if found is Node3D:
-			return found as Node3D
-	return null
+	return EnemyBase.find_player_cached(get_tree())
