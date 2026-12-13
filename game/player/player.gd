@@ -7,6 +7,9 @@ extends CharacterBody3D
 
 const ProgressScript := preload("res://player/progress.gd")
 
+## Hang Time caught the fall (`WorldSfx` sounds it).
+signal hang_time_started()
+
 ## False while dead: no moving, looking or jumping.
 var input_enabled: bool = true
 ## True while an ability (e.g. grapple or dash) owns motion: skips normal WASD, jump, gravity and
@@ -93,6 +96,7 @@ func try_hang_time() -> bool:
 	air_actions_used[&"hang_time"] = true
 	_hang_left = Tune.data.skill_hang_time_s
 	velocity.y = 0.0
+	hang_time_started.emit()
 	return true
 
 

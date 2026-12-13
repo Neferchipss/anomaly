@@ -1,11 +1,12 @@
 extends RefCounted
-## Recorded world, pickup, breakable and skill-effect sounds (#887): finds `<id>_NN.ogg` in
-## `res://audio/sfx/world/` (or `skills/` for `sfx_skill_*`), picks a random take that is never the same
+## Recorded world, pickup, breakable, Ledger and skill sounds (#887, #890): finds `<id>_NN.ogg` in
+## `res://audio/sfx/world/` (or `skills/`, `ledger/`, `player/` by the id's second word), picks a random take that is never the same
 ## twice in a row per id, and gives a pitch within +-3%.
 
 const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 const WORLD_DIR := "res://audio/sfx/world"
-const SKILL_DIR := "res://audio/sfx/skills"
+const DIRS := {"skill": "res://audio/sfx/skills", "ledger": "res://audio/sfx/ledger",
+		"player": "res://audio/sfx/player"}
 const MAX_TAKES := 4
 
 static var _cache: Dictionary = {} # id|loop -> Array[AudioStream]
@@ -16,7 +17,7 @@ static func takes(id: StringName, loop: bool = false) -> Array:
 	var key := "%s|%s" % [id, loop]
 	if _cache.has(key):
 		return _cache[key]
-	var dir: String = SKILL_DIR if String(id).begins_with("sfx_skill_") else WORLD_DIR
+	var dir: String = DIRS.get(String(id).get_slice("_", 1), WORLD_DIR)
 	var out: Array = []
 	for n: int in range(1, MAX_TAKES + 1):
 		var stream: AudioStream = TakesScript._load("%s/%s_%02d.ogg" % [dir, id, n])

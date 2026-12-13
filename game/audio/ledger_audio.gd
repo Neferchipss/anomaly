@@ -10,7 +10,19 @@ extends Node
 ## ducking bus yet, so the sounds just sit at a low level instead.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/ledger_audio_synth.gd")
+const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
+
+const SOUND_REMNANT := &"remnant"
+const SOUND_SALVAGE := &"salvage"
+const SOUND_SECRET := &"secret"
+const SOUND_CONTRABAND := &"contraband"
+const SOUND_MARK := &"mark"
+## Sound id -> recorded takes (`res://audio/sfx/ledger/`, #890).
+const TAKE_IDS := {
+	SOUND_REMNANT: &"sfx_ledger_remnant", SOUND_SALVAGE: &"sfx_ledger_salvage",
+	SOUND_SECRET: &"sfx_ledger_secret", SOUND_CONTRABAND: &"sfx_ledger_contraband",
+	SOUND_MARK: &"sfx_ledger_mark_complete",
+}
 
 ## Emitted whenever a sound actually starts.
 signal sound_played(sound_id: StringName, player: AudioStreamPlayer)
@@ -41,11 +53,11 @@ var _boss_quiet_until_s: float = -100.0
 func _ready() -> void:
 	AudioBusesScript.ensure_loaded()
 	var bus: StringName = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
-	for id: StringName in SynthScript.SOUND_IDS:
+	for id: StringName in TAKE_IDS:
 		var player := AudioStreamPlayer.new()
 		player.name = "Voice_%s" % String(id)
 		player.bus = bus
-		player.stream = SynthScript.build(id)
+		player.stream = WorldSfx.next(TAKE_IDS[id])
 		add_child(player)
 		_players[id] = player
 		play_counts[id] = 0
@@ -97,9 +109,9 @@ func get_player(sound_id: StringName) -> AudioStreamPlayer:
 	return _players.get(sound_id) as AudioStreamPlayer
 
 
-func get_stream(sound_id: StringName) -> AudioStreamWAV:
+func get_stream(sound_id: StringName) -> AudioStream:
 	var p: AudioStreamPlayer = get_player(sound_id)
-	return p.stream as AudioStreamWAV if p != null else null
+	return p.stream if p != null else null
 
 
 func _on_item_found(level_id: StringName, kind: StringName, _item_id: StringName) -> void:
@@ -108,7 +120,7 @@ func _on_item_found(level_id: StringName, kind: StringName, _item_id: StringName
 	var id: StringName = sound_for_kind(kind)
 	if id == &"":
 		return
-	if id == SynthScript.SOUND_SALVAGE:
+	if id == SOUND_SALVAGE:
 		if _clock_s - _last_salvage_s < salvage_min_gap_s:
 			suppressed_count += 1
 			return
@@ -121,7 +133,7 @@ func _on_item_found(level_id: StringName, kind: StringName, _item_id: StringName
 func _on_mark_completed(level_id: StringName, _mark: StringName) -> void:
 	if level_id == &"":
 		return
-	_play(SynthScript.SOUND_MARK)
+	_play(SOUND_MARK)
 
 
 func _on_player_died() -> void:
@@ -150,7 +162,7 @@ func _play(id: StringName) -> bool:
 	if player == null:
 		return false
 	player.volume_db = _db_for(id)
-	player.play()
+	WorldSfx.play(player, TAKE_IDS[id])
 	last_sound = id
 	play_counts[id] = int(play_counts.get(id, 0)) + 1
 	sound_played.emit(id, player)
@@ -159,10 +171,10 @@ func _play(id: StringName) -> bool:
 
 func _db_for(id: StringName) -> float:
 	match id:
-		SynthScript.SOUND_REMNANT: return remnant_db
-		SynthScript.SOUND_SALVAGE: return salvage_db
-		SynthScript.SOUND_SECRET: return secret_db
-		SynthScript.SOUND_CONTRABAND: return contraband_db
+		SOUND_REMNANT: return remnant_db
+		SOUND_SALVAGE: return salvage_db
+		SOUND_SECRET: return secret_db
+		SOUND_CONTRABAND: return contraband_db
 		_: return mark_db
 
 

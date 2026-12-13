@@ -13,16 +13,16 @@ const VERSION := 1
 ## tool. `test_ledger_counts_all_levels` holds the assembled levels to these numbers.
 const LEVEL_TOTALS: Dictionary = {
 	"level_1": {"salvage": 19, "remnants": 5, "secrets": 3, "tool_secrets": 1},
-	"level_2": {"salvage": 3, "remnants": 3, "secrets": 0, "tool_secrets": 0},
-	"level_3": {"salvage": 4, "remnants": 0, "secrets": 0, "tool_secrets": 0},
+	"level_2": {"salvage": 12, "remnants": 5, "secrets": 2, "tool_secrets": 1},
+	"level_3": {"salvage": 12, "remnants": 5, "secrets": 2, "tool_secrets": 1},
 }
 ## Totals for any other id (the old stand-alone Level 4 and 5 scenes).
 const DEFAULT_TOTALS: Dictionary = {"salvage": 12, "remnants": 5, "secrets": 2, "tool_secrets": 1}
 ## The Remnants placed in each level: the Ledger page shows one slot for each.
 const LEVEL_REMNANTS: Dictionary = {
 	"level_1": [&"l1_ration_tag", &"l1_boot", &"l1_wedding_wire", &"l1_work_card", &"l1_radio_battery"],
-	"level_2": [&"l2_tin_cup", &"l2_spectacles", &"l2_spoon"],
-	"level_3": [],
+	"level_2": [&"l2_tin_cup", &"l2_spectacles", &"l2_key_ring", &"l2_spoon", &"l2_dog_tag"],
+	"level_3": [&"l3_ration_tag", &"l3_boot", &"l3_wedding_wire", &"l3_work_card", &"l3_radio_battery"],
 }
 ## A Salvage or Remnants Mark needs about this share of the level's total.
 const MARK_SHARE := 0.6

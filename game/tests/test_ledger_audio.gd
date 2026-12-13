@@ -3,7 +3,6 @@ extends RefCounted
 ## nothing plays for an empty level id, and the death screen / boss stinger mute it.
 
 const LedgerAudioScene := preload("res://audio/ledger_audio.tscn")
-const SynthScript := preload("res://audio/ledger_audio_synth.gd")
 
 var _failed: Array[String] = []
 
@@ -122,17 +121,12 @@ func test_every_level_has_exactly_one_ledger_audio_that_reacts() -> void:
 		await tree.process_frame
 
 
-func test_sounds_are_on_sfx_bus_within_length_and_peak() -> void:
+func test_sounds_are_on_sfx_bus_and_recorded() -> void:
 	var a: Node = await _spawn()
-	for id: StringName in SynthScript.SOUND_IDS:
+	for id: StringName in a.TAKE_IDS:
 		var p: AudioStreamPlayer = a.get_player(id)
 		_check(p != null and String(p.bus).to_lower() == "sfx", "%s not on SFX bus" % String(id))
-		var st: AudioStreamWAV = a.get_stream(id)
-		var dur: float = st.get_length()
-		_check(absf(dur - float(SynthScript.DURATIONS[id])) < 0.01, "%s length %.3f" % [String(id), dur])
-		var peak: float = 0.0
-		for v: float in SynthScript.decode(st):
-			peak = maxf(peak, absf(v))
-		_check(peak > 0.1 and peak <= 0.72, "%s peak %.3f" % [String(id), peak])
+		var st: AudioStream = a.get_stream(id)
+		_check(st is AudioStreamOggVorbis, "%s is not a recorded take" % String(id))
 	_check(a.salvage_db < a.remnant_db, "salvage must be the quietest")
 	a.queue_free()

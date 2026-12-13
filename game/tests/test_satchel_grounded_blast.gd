@@ -70,6 +70,11 @@ func _make_world() -> Node3D:
 	world.add_child(player)
 	tree.root.add_child(world)
 	await _ticks(8)
+	# In some test orders 8 ticks are not enough to land; every test here starts from a standing player.
+	for i: int in 60:
+		if (player as Player).is_on_floor():
+			break
+		await _ticks(1)
 	return world
 
 
