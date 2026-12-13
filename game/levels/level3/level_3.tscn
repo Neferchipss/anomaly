@@ -240,3 +240,19 @@ scale_factor = 0.75
 [node name="JackalClawAudio" parent="." instance=ExtResource("902_claw_audio")]
 
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("903_pouncer_audio")]
+
+[node name="StoryBeat_FailedLastStand" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.2, -4)
+metadata/story_beat = "[STORY BEAT: the military's failed last stand]"
+
+[node name="StoryBeat_FailedLastStandGallery" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.8, -46)
+metadata/story_beat = "[STORY BEAT: the gallery of the last stand]"
+
+[node name="StoryBeat_WhatTheWreckWasHarvesting" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 6.5, -112)
+metadata/story_beat = "[STORY BEAT: what the wreck was harvesting]"
+
+[node name="StoryBeat_TheWreckWakesUp" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.6, -155)
+metadata/story_beat = "[STORY BEAT: The Wreck Wakes Up]"
