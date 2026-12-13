@@ -1,1 +1,1 @@
-{"table": "KNOWN_OVER", "scene": "res://levels/level2/level_2.tscn", "counters": {"tris": 408358, "csg_nodes": 125}, "note": "tris: the #947 team wreck is about 29k tris against the 3k blockout (the task sets 25k-35k)"}
+{"table": "KNOWN_OVER", "scene": "res://levels/level2/level_2.tscn", "counters": {"csg_nodes": 125}}
