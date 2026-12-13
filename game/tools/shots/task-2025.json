@@ -1,0 +1,12 @@
+{
+  "scene": "res://ui/cinematic/demo/placeholder_pump.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "shots": [
+    { "name": "task-2025-page-filling", "position": [0, 2, 6], "look_at": [0, 1.5, 0], "spawn_scene": "res://ui/cinematic/proof/comic_proof.tscn", "settle_frames": 260 },
+    { "name": "task-2025-border-break", "position": [0, 2, 6], "look_at": [0, 1.5, 0], "spawn_scene": "res://ui/cinematic/proof/proof_break.tscn", "settle_frames": 340 },
+    { "name": "task-2025-push-in", "position": [0, 2, 6], "look_at": [0, 1.5, 0], "spawn_scene": "res://ui/cinematic/proof/proof_push.tscn", "settle_frames": 580 }
+  ]
+}
