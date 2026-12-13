@@ -80,6 +80,8 @@ var _lash_target: Node3D
 var _whip_start: Vector3
 var _whip_end: Vector3
 var _tip: Vector3
+## Where the cyan tell was last shown (the parry arc is measured toward it).
+var _flash_point: Vector3
 var _points: PackedVector3Array = PackedVector3Array()
 var _fall_from: PackedVector3Array = PackedVector3Array()
 var _fall_to: PackedVector3Array = PackedVector3Array()
@@ -362,6 +364,7 @@ func _lash_target_node() -> Node3D:
 
 func _begin_swing() -> void:
 	_tell.stop_tell()
+	_flash_point = _core_end()
 	var target: Node3D = _lash_target_node()
 	var aim: Vector3 = _core_end()
 	if target != null:
@@ -390,7 +393,20 @@ func _check_whip_hit() -> void:
 	flat.y = 0.0
 	if flat.length() <= Tune.data.boss_cable_lash_hit_radius_m:
 		_struck = true
-		_attack.strike(target, _tip)
+		_attack.strike(target, _parry_point(target))
+
+
+## The point the lash's parry arc is measured toward: where the cyan flash appeared, so answering the
+## tell works although the whip comes in from the side. A player facing outside that arc is measured
+## toward the tip instead, so turning to follow the whip works too.
+func _parry_point(target: Node3D) -> Vector3:
+	var to: Vector3 = _flash_point - target.global_position
+	to.y = 0.0
+	var ahead: Vector3 = -target.global_basis.z
+	ahead.y = 0.0
+	if rad_to_deg(ahead.angle_to(to)) <= Tune.data.parry_arc_deg * 0.5:
+		return _flash_point
+	return _tip
 
 
 func _on_lash_parried(by: Node) -> void:
