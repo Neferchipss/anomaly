@@ -76,6 +76,7 @@ var _severed: int = 0
 var _struck: bool = false
 var _cut_done: bool = false
 var _flash_left: float = 0.0
+var _driven: bool = false
 var _lash_target: Node3D
 var _whip_start: Vector3
 var _whip_end: Vector3
@@ -134,7 +135,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	advance(delta)
+	if not _driven:
+		_step(delta)
 
 
 ## The shared meshes of `siphon_cable.glb` (loaded once, the same resources for every cable), each joined
@@ -307,8 +309,14 @@ func get_anchor_health() -> float:
 	return _damageable.health
 
 
-## Steps the cable by `delta`. `_process` calls this; tests may switch processing off and call it.
+## The controller steps the cable with this; once it does, the cable stops stepping itself in
+## `_process` so time is never counted twice (the 0.5 s lash tell lasted 0.25 s, #1819).
 func advance(delta: float) -> void:
+	_driven = true
+	_step(delta)
+
+
+func _step(delta: float) -> void:
 	_time += delta
 	_state_t += delta
 	_flash_left = maxf(0.0, _flash_left - delta)
