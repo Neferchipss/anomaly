@@ -39,3 +39,17 @@ func test_the_real_player_is_found_by_the_skill_terminal() -> void:
 	for node: Node in [term, skills, player]:
 		tree.root.remove_child(node)
 		node.free()
+
+
+func test_a_trail_mesh_freed_by_something_else_is_dropped() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var fx := RageDashFx.new()
+	tree.root.add_child(fx)
+	var mesh := MeshInstance3D.new()
+	fx._trails.append({"node": mesh, "mat": ShaderMaterial.new(), "age": 10.0, "fading": false, "fade_age": 0.0})
+	mesh.free()
+	fx._step_trails(0.1)
+	if fx.get_trail_count() != 0:
+		fail("the trail whose mesh was freed is still listed (%d)" % fx.get_trail_count())
+	tree.root.remove_child(fx)
+	fx.free()
