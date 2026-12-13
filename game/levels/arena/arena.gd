@@ -119,6 +119,7 @@ var _last_ammo_reserve: Dictionary[StringName, int] = {}
 
 
 func _ready() -> void:
+	add_to_group(&"arena_checkpoint_source")
 	_last_player_health = Tune.data.player_max_health
 	_last_player_max_health = Tune.data.player_max_health
 	refresh_references()
