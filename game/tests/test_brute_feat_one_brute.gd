@@ -67,8 +67,9 @@ func _points() -> int:
 	return int(_skills.call(&"points_earned"))
 
 
+## The Brute part of the Level 3 line; the Herald feat follows after "; " (#1870).
 func _status_text() -> String:
-	return String(_tracker.call(&"status", &"level_3")["text"])
+	return String(_tracker.call(&"status", &"level_3")["text"]).get_slice("; ", 0)
 
 
 func test_drum_then_death_then_tank_on_a_new_brute_pays_nothing() -> void:
@@ -125,6 +126,6 @@ func test_both_on_one_brute_pays_once() -> void:
 	second.emit_signal(&"drum_broken")
 	if _points() != 1:
 		fail("the feat must pay only once, got %d points" % _points())
-	if not _tracker.call(&"status", &"level_3")["done"]:
-		fail("status should say done")
+	if not _status_text().ends_with("(earned)"):
+		fail("the Brute feat should read earned, got: " + _status_text() + "")
 	_teardown()
