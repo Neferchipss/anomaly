@@ -846,7 +846,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 16.3)
 shape = SubResource("trigger_shape")
 
 [node name="CheckpointSpawn" type="Marker3D" parent="Arena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 24.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 18.5)
 
 [node name="Doors" type="Node3D" parent="Arena"]
 
