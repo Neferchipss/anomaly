@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/menu/main_menu.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-1507-level-select", "spawn_scene": "res://tools/shots/proof-1507/level_select_proof.tscn", "settle_frames": 30 }
+  ]
+}

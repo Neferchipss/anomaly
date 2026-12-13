@@ -16,9 +16,9 @@ func test_rows_show_progress_and_only_built_levels_launch() -> void:
 	var menu: Control = await _open_with_level_1_done()
 	var rows: Array[Node] = menu.get_node("%LevelsList").get_children()
 	var titles: Array[String] = [
-		"1 Abandoned Outskirts", "2 Outpost 1", "3 The Street", "4 Outpost 2", "5 Inside the Factory"]
+		"1 Outskirts to the Junkyard", "2 Junkyard to the Street", "3 Outpost into the Factory", "4 The Heart of the Wreck"]
 	if rows.size() != titles.size():
-		fail("expected 5 level rows, got %d" % rows.size())
+		fail("expected 4 level rows, got %d" % rows.size())
 		_despawn(menu)
 		return
 	for i: int in range(titles.size()):
@@ -31,7 +31,7 @@ func test_rows_show_progress_and_only_built_levels_launch() -> void:
 		fail("row 1 should show best time 2:41, got '%s'" % rows[0].entry_tag)
 	if rows[1].state != LevelRowScript.State.OPEN or rows[1].disabled:
 		fail("row 2 should be unlocked, built (Level 2) and pressable")
-	for i: int in [2, 3, 4]:
+	for i: int in [2, 3]:
 		if rows[i].state != LevelRowScript.State.LOCKED or not rows[i].disabled:
 			fail("row %d should be locked" % (i + 1))
 
@@ -89,6 +89,7 @@ func test_panel_fits_the_design_screen() -> void:
 
 func _open_with_level_1_done() -> Control:
 	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "format", Progress.FORMAT)
 	cfg.set_value("level_1", "completed", true)
 	cfg.set_value("level_1", "best_time", 161.4)
 	cfg.save(SAVE)

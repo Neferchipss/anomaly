@@ -3,7 +3,7 @@ extends RefCounted
 ## stick motion are sent, through `Input`, and the focused control is checked after every step.
 
 const LEVEL_1 := "res://levels/level1/level_1.tscn"
-const LEVEL_5 := "res://levels/level5/level_5.tscn"
+const BOSS_STAGE := "res://levels/boss/boss_stage.tscn"
 
 var _failed: Array[String] = []
 
@@ -34,7 +34,7 @@ func test_pause_options_upgrades_death_and_level_clear() -> void:
 
 func test_ending_screen() -> void:
 	Progress.shared().reset()
-	var level: Node = await _load(LEVEL_5)
+	var level: Node = await _load(BOSS_STAGE)
 	var ending: EndingScreen = level.find_children("*", "EndingScreen", true, false)[0] as EndingScreen
 	ending.allow_scene_change = false
 	var menu_requests: Array[int] = [0]
@@ -42,7 +42,7 @@ func test_ending_screen() -> void:
 	var credits_button := ending.get_node("%CreditsButton") as Button
 	var menu_button := ending.get_node("%MainMenuButton") as Button
 
-	Events.level_completed.emit(&"level_5", 312.0)
+	Events.level_completed.emit(&"boss", 312.0)
 	await _frame()
 	_expect_focus(credits_button, "ending opens on Credits")
 

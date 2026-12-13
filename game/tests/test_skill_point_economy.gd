@@ -8,10 +8,17 @@ const SkillsScript := preload("res://autoload/skills.gd")
 const SkillTreeScript := preload("res://core/skill_tree.gd")
 const TEST_PATH := "user://skill_point_economy_test.cfg"
 
-## Guaranteed points on entering each level (L1..L5) and at the boss, per DESIGN.md.
-const ENTERING_POINTS: Array[int] = [0, 3, 6, 9, 12]
-const AFTER_FURNACE_FOUNDRY := 13
-const AFTER_FEATS_AND_LEDGER := 23
+## Guaranteed points on entering each level (L1..L3), per DESIGN.md (#1507).
+const ENTERING_POINTS: Array[int] = [0, 4, 8]
+const AFTER_LEVEL_3 := 13
+## 13 + the three feats that can still be paid (L1-L3) + the Ledger's five points.
+const AFTER_FEATS_AND_LEDGER := 21
+## The arenas of each level (DESIGN "Levels: 3 levels + the boss").
+const LEVEL_ARENAS: Array = [
+	["l1_a1_dry_cistern", "l1_a2_windmill_basin", "l2_a1_crusher_pit"],
+	["l2_a2_hanging_derrick", "l3_a1_slanted_bazaar", "l3_a2_overpass_plaza"],
+	["l4_a1_checkpoint_rampart", "l4_a2_killing_yard", "l5_a1_furnace_foundry"],
+]
 
 var _failed: Array[String] = []
 
@@ -37,6 +44,7 @@ func _set_real_listening(listening: bool) -> void:
 		[Events.level_completed, &"_on_level_completed"],
 		[Events.restart_requested, &"_on_restart_requested"],
 		[Events.ledger_first_mark, &"_on_ledger_first_mark"],
+		[Events.ledger_mark_completed, &"_on_ledger_mark_completed"],
 	]
 	for pair: Array in pairs:
 		var sig: Signal = pair[0]
@@ -70,30 +78,20 @@ func _drop(skills: Node) -> void:
 	_set_real_listening(true)
 
 
-## Arena ids of the form `l<level>_a<n>...` in the points table, grouped by level, each list sorted.
-func _arenas_by_level() -> Dictionary:
-	var out: Dictionary = {}
-	for level: int in range(1, 6):
-		out[level] = []
-	for id: StringName in SkillTreeScript.ARENA_POINTS:
-		var level: int = SkillTreeScript.level_of_arena(id)
-		if level > 0:
-			out[level].append(String(id))
-	for level: int in out:
-		out[level].sort()
-	return out
+func _pay_ledger_and_feats(skills: Node) -> void:
+	for level: int in range(1, 4):
+		skills.call(&"award", StringName("feat:level_%d" % level), 1)
+		var id := StringName("level_%d" % level)
+		Events.ledger_first_mark.emit(id, &"salvage")
+		Events.ledger_mark_completed.emit(id, &"salvage")
+		Events.ledger_mark_completed.emit(id, &"remnants")
 
 
-func test_arena_points_table_has_nine_arenas_two_per_level_then_one_in_level_5() -> void:
-	var by_level: Dictionary = _arenas_by_level()
+func test_the_levels_hold_the_nine_arenas_of_the_points_table() -> void:
 	var total: int = 0
-	for level: int in by_level:
-		var arenas: Array = by_level[level]
-		var want: int = 1 if level == 5 else 2
-		if arenas.size() != want:
-			fail("level %d: expected %d arena ids in ARENA_POINTS, got %d" % [level, want, arenas.size()])
+	for arenas: Array in LEVEL_ARENAS:
 		for id: String in arenas:
-			var points: int = SkillTreeScript.ARENA_POINTS[StringName(id)]
+			var points: int = SkillTreeScript.ARENA_POINTS.get(StringName(id), 0)
 			if points != 1:
 				fail("%s: expected 1 point, got %d" % [id, points])
 			total += points
@@ -107,42 +105,33 @@ func test_arena_points_table_has_nine_arenas_two_per_level_then_one_in_level_5()
 func test_a_full_run_pays_exactly_the_design_points_at_each_level() -> void:
 	await _tree_ready()
 	var s: Node = _fresh()
-	var by_level: Dictionary = _arenas_by_level()
 
-	# Steps 2: each level, then its arenas (sorted), then finishing L1-L4.
-	for level: int in range(1, 6):
+	# Step 2: each level's arenas, then finishing it.
+	for level: int in range(1, 4):
 		var before: int = s.call(&"points_earned")
 		if before != ENTERING_POINTS[level - 1]:
 			fail("before level %d's first arena: expected %d points, got %d" % [level, ENTERING_POINTS[level - 1], before])
-		for id: String in by_level[level]:
+		for id: String in LEVEL_ARENAS[level - 1]:
 			Events.arena_started.emit(StringName(id))
 			Events.arena_cleared.emit(StringName(id))
-		if level == 5:
-			var after_boss_arena: int = s.call(&"points_earned")
-			if after_boss_arena != AFTER_FURNACE_FOUNDRY:
-				fail("after l5_a1_furnace_foundry is cleared: expected %d points, got %d" % [AFTER_FURNACE_FOUNDRY, after_boss_arena])
-		else:
-			Events.level_completed.emit(StringName("level_%d" % level), 60.0)
-	Events.level_completed.emit(&"level_5", 60.0)
-	if s.call(&"points_earned") != AFTER_FURNACE_FOUNDRY:
-		fail("level_completed(level_5) pays nothing: expected %d points, got %d" % [AFTER_FURNACE_FOUNDRY, s.call(&"points_earned")])
+		Events.level_completed.emit(StringName("level_%d" % level), 60.0)
+	Events.level_completed.emit(&"boss", 60.0)
+	if s.call(&"points_earned") != AFTER_LEVEL_3:
+		fail("level_completed(boss) pays nothing: expected %d points, got %d" % [AFTER_LEVEL_3, s.call(&"points_earned")])
 
-	# Step 3: one feat and one Ledger first Mark per level.
-	for level: int in range(1, 6):
-		s.call(&"award", StringName("feat:level_%d" % level), 1)
-		Events.ledger_first_mark.emit(StringName("level_%d" % level), &"salvage")
+	# Step 3: one feat and the Ledger's points per level.
+	_pay_ledger_and_feats(s)
 	var total: int = s.call(&"points_earned")
 	if total != AFTER_FEATS_AND_LEDGER:
 		fail("after the feats and the fun layer: expected %d points, got %d" % [AFTER_FEATS_AND_LEDGER, total])
 
 	# Step 4: replay every event from steps 2 and 3; each source pays once per save.
-	for level: int in range(1, 6):
-		for id: String in by_level[level]:
+	for level: int in range(1, 4):
+		for id: String in LEVEL_ARENAS[level - 1]:
 			Events.arena_started.emit(StringName(id))
 			Events.arena_cleared.emit(StringName(id))
 		Events.level_completed.emit(StringName("level_%d" % level), 60.0)
-		s.call(&"award", StringName("feat:level_%d" % level), 1)
-		Events.ledger_first_mark.emit(StringName("level_%d" % level), &"salvage")
+	_pay_ledger_and_feats(s)
 	total = s.call(&"points_earned")
 	if total != AFTER_FEATS_AND_LEDGER:
 		fail("after replaying every event: expected %d points, got %d" % [AFTER_FEATS_AND_LEDGER, total])

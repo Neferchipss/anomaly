@@ -14,21 +14,19 @@ const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
 const GROUP_DEATH_SCREEN := &"death_screen"
 const LEVEL_NAMES: Dictionary[StringName, String] = {
-	&"level_1": "Abandoned Outskirts",
-	&"level_2": "Outpost 1",
-	&"level_3": "The Street",
-	&"level_4": "Outpost 2",
-	&"level_5": "Inside the Factory",
+	&"level_1": "Outskirts to the Junkyard",
+	&"level_2": "Junkyard to the Street",
+	&"level_3": "Outpost into the Factory",
+	&"boss": "The Heart of the Wreck",
 }
 ## Level id -> entry scene of the level after it. `ENDING_LEVEL` has no entry.
 const NEXT_LEVEL_SCENES: Dictionary[StringName, String] = {
 	&"level_1": "res://levels/level2/level_2.tscn",
 	&"level_2": "res://levels/level3/level_3.tscn",
-	&"level_3": "res://levels/level4/level_4.tscn",
-	&"level_4": "res://levels/level5/level_5.tscn",
+	&"level_3": "res://levels/boss/boss_stage.tscn",
 }
-## The last level ends on its own ending screen, so it opens no card.
-const ENDING_LEVEL := &"level_5"
+## The boss stage ends on its own ending screen, so it opens no card.
+const ENDING_LEVEL := &"boss"
 const UPGRADES_SCENE_PATH := "res://ui/skills/upgrades_screen.tscn"
 const COMING_SOON_TEXT := "NEXT LEVEL · COMING SOON"
 const OPEN_ANIM_S := 0.18
@@ -168,7 +166,7 @@ func open(level_id: StringName, time_sec: float) -> void:
 	_new_best.visible = time_sec > 0.0 and best != Progress.NO_TIME and time_sec <= best
 
 	_next_scene = NEXT_LEVEL_SCENES.get(level_id, "")
-	# Only offered once its scene file exists, so Levels 4 and 5 light up when they merge.
+	# Only offered once its scene file exists, so a missing level shows "coming soon".
 	if not _next_scene.is_empty() and not bool(scene_exists.call(_next_scene)):
 		_next_scene = ""
 	_next_button.disabled = _next_scene.is_empty()

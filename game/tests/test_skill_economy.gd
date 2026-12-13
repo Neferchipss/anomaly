@@ -1,6 +1,6 @@
 extends RefCounted
 ## DESIGN.md → Progression (D-005): the skill point economy. 27 points in all, the guaranteed totals
-## (L2 3, L3 6, L4 9, L5 12, boss 13), 15 of 18 nodes affordable, four tool-free nodes in Level 1 and the
+## (L2 4, L3 8, boss 13, #1507), 15 of 18 nodes affordable, four tool-free nodes in Level 1 and the
 ## Rage nodes opening with Arena 2's Rage. Reads `SkillTree` data and a fresh `Skills` node on a temp save
 ## (no real save). `test_skill_tree_rules.gd` pins costs and fork rules; this file pins the totals.
 
@@ -9,11 +9,20 @@ const SkillTreeScript := preload("res://core/skill_tree.gd")
 const TEST_PATH := "user://skill_economy_test.cfg"
 
 const DESIGN_TOTAL := 27
+## #1507 removed Levels 4 and 5 from the flow, and with them `FeatTracker`'s Herald (L4) and no-death (L5)
+## feats: nothing can pay them until a follow-up moves them, so a run tops out 2 short of DESIGN_TOTAL.
+const UNMOVED_FEATS := 2
+## The arenas of each level (DESIGN "Levels: 3 levels + the boss"), by their ids.
+const LEVEL_ARENAS: Array = [
+	[&"l1_a1_dry_cistern", &"l1_a2_windmill_basin", &"l2_a1_crusher_pit"],
+	[&"l2_a2_hanging_derrick", &"l3_a1_slanted_bazaar", &"l3_a2_overpass_plaza"],
+	[&"l4_a1_checkpoint_rampart", &"l4_a2_killing_yard", &"l5_a1_furnace_foundry"],
+]
 const DESIGN_NODES := 18
 const DESIGN_AFFORDABLE := 15
 const DESIGN_TOOL_FREE_L1 := 4
-## Guaranteed points on entering L2, L3, L4, L5 and the boss.
-const DESIGN_GUARANTEED := [3, 6, 9, 12, 13]
+## Guaranteed points on entering L2, L3 and the boss.
+const DESIGN_GUARANTEED := [4, 8, 13]
 
 var _failed: Array[String] = []
 
@@ -42,22 +51,20 @@ func _drop(node: Node) -> void:
 	DirAccess.remove_absolute(TEST_PATH)
 
 
-## The arena ids the levels use, for one level (1..5), from the real table.
-func _arenas_of(level: int) -> Array[StringName]:
-	var out: Array[StringName] = []
-	for id: StringName in SkillTreeScript.ARENA_POINTS:
-		if SkillTreeScript.level_of_arena(id) == level:
-			out.append(id)
-	return out
+## The arena ids of one level (1..3).
+func _arenas_of(level: int) -> Array:
+	return LEVEL_ARENAS[level - 1]
 
 
 ## Every built source of one level pays through the same handlers the signals call: arenas, level
-## finish (L1-L4 pay), fun layer (first Ledger Mark) and the level's feat (`FeatTracker` pays 1).
+## finish, fun layer (first Ledger Mark, and the second one in L1 and L2) and the level's feat.
 func _pay_level(s: Node, level: int) -> void:
 	var level_id := StringName("level_%d" % level)
 	for arena: StringName in _arenas_of(level):
 		s.call(&"_on_arena_cleared", arena)
-	s.call(&"_on_ledger_first_mark", level_id, &"mark")
+	s.call(&"_on_ledger_first_mark", level_id, &"salvage")
+	s.call(&"_on_ledger_mark_completed", level_id, &"salvage")
+	s.call(&"_on_ledger_mark_completed", level_id, &"remnants")
 	s.call(&"award", StringName("feat:" + String(level_id)), 1)
 	s.call(&"_on_level_completed", level_id, 60.0)
 
@@ -65,26 +72,25 @@ func _pay_level(s: Node, level: int) -> void:
 func test_every_source_adds_up_to_27_points() -> void:
 	await _tree_live()
 	var s: Node = _spawn()
-	for level: int in range(1, 6):
+	for level: int in range(1, 4):
 		_pay_level(s, level)
 	s.call(&"_on_boss_defeated")
 	var built: int = int(s.call(&"points_earned"))
-	if built != DESIGN_TOTAL:
-		fail("all sources pay %d, design says %d in all" % [built, DESIGN_TOTAL])
+	if built != DESIGN_TOTAL - UNMOVED_FEATS:
+		fail("all sources pay %d, expected %d" % [built, DESIGN_TOTAL - UNMOVED_FEATS])
 	_drop(s)
 
 
-func test_arenas_pay_2_2_2_2_1_and_levels_pay_1_1_1_1_0() -> void:
-	var want_arenas: Array[int] = [2, 2, 2, 2, 1]
-	var want_levels: Array[int] = [1, 1, 1, 1, 0]
+func test_arenas_pay_3_3_3_and_levels_pay_1_1_2() -> void:
+	var want_levels: Array[int] = [1, 1, 2]
 	var arena_sum: int = 0
-	for level: int in range(1, 6):
+	for level: int in range(1, 4):
 		var got: int = 0
 		for arena: StringName in _arenas_of(level):
 			got += SkillTreeScript.arena_points(arena)
 		arena_sum += got
-		if got != want_arenas[level - 1]:
-			fail("level %d arenas pay %d, design says %d" % [level, got, want_arenas[level - 1]])
+		if got != 3:
+			fail("level %d arenas pay %d, design says 3" % [level, got])
 		var lv: int = SkillTreeScript.level_points(StringName("level_%d" % level))
 		if lv != want_levels[level - 1]:
 			fail("level %d finish pays %d, design says %d" % [level, lv, want_levels[level - 1]])
@@ -97,12 +103,11 @@ func test_guaranteed_totals_on_entering_each_level_and_the_boss() -> void:
 	var s: Node = _spawn()
 	var seen: Array[int] = []
 	# Guaranteed = arenas + level finish only; feats and the fun layer are not counted on.
-	for level: int in range(1, 6):
+	for level: int in range(1, 4):
 		for arena: StringName in _arenas_of(level):
 			s.call(&"_on_arena_cleared", arena)
 		s.call(&"_on_level_completed", StringName("level_%d" % level), 60.0)
 		seen.append(int(s.call(&"points_earned")))
-	# After L1 = entering L2 ... after L4 = entering L5, after L5's arena = the boss.
 	for i: int in DESIGN_GUARANTEED.size():
 		if seen[i] != DESIGN_GUARANTEED[i]:
 			fail("guaranteed checkpoint %d is %d, design says %d" % [i, seen[i], DESIGN_GUARANTEED[i]])

@@ -75,7 +75,7 @@ func test_card_shows_level_and_feat_points_once() -> void:
 	screen.free()
 
 
-func test_ending_shows_points_and_ledger_strip() -> void:
+func test_ending_shows_points_and_no_ledger_strip_for_the_boss() -> void:
 	var screen := EndingScene.instantiate() as EndingScreen
 	screen.allow_scene_change = false
 	screen.progress = Progress.new("user://progress_test_reward.cfg")
@@ -91,8 +91,8 @@ func test_ending_shows_points_and_ledger_strip() -> void:
 	if _points(screen) != "+6 skill points: Upgrades":
 		fail("ending must show '+6 skill points: Upgrades', got '%s'" % _points(screen))
 	var strip := screen.find_child("LedgerStripLabel", true, false) as Label
-	if strip == null or not strip.visible or strip.text != "Salvage 7/12 · Remnants 3/5 · Secrets 1/2":
-		fail("ending must show the Ledger strip, got '%s'" % ("(none)" if strip == null else strip.text))
+	if strip == null or strip.visible:
+		fail("the boss has no Ledger page: the ending must show no Ledger strip")
 	screen.free()
 
 

@@ -71,6 +71,7 @@ func _dpad_to(menu: Control, target: Control, direction: JoyButton, limit: int, 
 func test_pad_only_walk_through_the_title_menus() -> void:
 	_tree = Engine.get_main_loop() as SceneTree
 	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "format", Progress.FORMAT)
 	cfg.set_value("level_1", "completed", true)
 	cfg.set_value("level_1", "best_time", 161.4)
 	cfg.save(SAVE)
@@ -126,10 +127,8 @@ func _walk_main_to_levels(menu: Control, play: Control, select: Control, levels_
 	_expect_focus(menu, levels_back, "d-pad down from the last row")
 	await _stick(JOY_AXIS_LEFT_Y, -1.0)
 	_expect_focus(menu, rows[rows.size() - 1] as Control, "left stick up from Back")
-	await _stick(JOY_AXIS_LEFT_Y, -1.0)
-	await _stick(JOY_AXIS_LEFT_Y, -1.0)
-	await _stick(JOY_AXIS_LEFT_Y, -1.0)
-	await _stick(JOY_AXIS_LEFT_Y, -1.0)
+	for i: int in rows.size() - 1:
+		await _stick(JOY_AXIS_LEFT_Y, -1.0)
 	_expect_focus(menu, rows[0] as Control, "left stick up to row 1")
 
 

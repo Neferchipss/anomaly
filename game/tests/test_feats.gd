@@ -187,23 +187,27 @@ func test_left_on_mercy_keeps_the_first_clear_feat_and_blocks_the_replay() -> vo
 	bi.set("progress", progress)
 	bi.call("set_active", &"hot_volley", true)
 
+	var foe := Node.new()
 	var skills: Node = _make_skills()
-	bi.call("set_level", &"level_5")  # the run starts, level_5 not finished
-	var tracker: Node = _make_tracker(&"level_5", skills)
-	Events.level_completed.emit(&"level_5", 300.0)
-	if not progress.is_completed(&"level_5"):
+	bi.call("set_level", &"level_1")  # the run starts, level_1 not finished
+	var tracker: Node = _make_tracker(&"level_1", skills)
+	Events.enemy_killed.emit(foe, true)
+	Events.level_completed.emit(&"level_1", 300.0)
+	if not progress.is_completed(&"level_1"):
 		fail("setup: Progress should have recorded the finish before the tracker judged it")
-	if not tracker.call(&"status", &"level_5")["done"] or not _paid(skills, &"level_5"):
-		fail("L5: a first deathless clear with Mercy left on must pay the feat")
+	if not tracker.call(&"status", &"level_1")["done"] or not _paid(skills, &"level_1"):
+		fail("L1: a first all-weakpoint clear with Mercy left on must pay the feat")
 	_drop([tracker, skills])
 
 	skills = _make_skills()
-	bi.call("set_level", &"level_5")  # replay: finished when the run starts
-	tracker = _make_tracker(&"level_5", skills)
-	Events.level_completed.emit(&"level_5", 250.0)
-	if tracker.call(&"status", &"level_5")["done"] or int(skills.call(&"points_earned")) != 0:
-		fail("L5: a replay with Mercy on must pay nothing")
+	bi.call("set_level", &"level_1")  # replay: finished when the run starts
+	tracker = _make_tracker(&"level_1", skills)
+	Events.enemy_killed.emit(foe, true)
+	Events.level_completed.emit(&"level_1", 250.0)
+	if tracker.call(&"status", &"level_1")["done"] or int(skills.call(&"points_earned")) != 0:
+		fail("L1: a replay with Mercy on must pay nothing")
 	_drop([tracker, skills])
+	foe.free()
 	Events.level_completed.disconnect(progress._on_level_completed)
 	bi.call("reset")
 	bi.set("progress", null)

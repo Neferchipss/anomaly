@@ -23,7 +23,7 @@ func test_level_completed_pauses_shows_times_and_main_menu_requests_the_menu() -
 
 	if not screen.is_open() or not tree.paused:
 		fail("level_completed must open the card and pause the tree")
-	_expect_text(screen, "%LevelNameLabel", "ABANDONED OUTSKIRTS")
+	_expect_text(screen, "%LevelNameLabel", "OUTSKIRTS TO THE JUNKYARD")
 	_expect_text(screen, "%TimeLabel", "2:41")
 	_expect_text(screen, "%BestLabel", "2:41")
 	if not (screen.get_node("%NewBestLabel") as Label).visible:
@@ -99,10 +99,10 @@ func test_gamepad_a_presses_the_focused_button() -> void:
 
 func test_every_level_offers_the_next_or_coming_soon() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	var names := {&"level_1": "ABANDONED OUTSKIRTS", &"level_2": "OUTPOST 1", &"level_3": "THE STREET", &"level_4": "OUTPOST 2"}
+	var names := {&"level_1": "OUTSKIRTS TO THE JUNKYARD", &"level_2": "JUNKYARD TO THE STREET", &"level_3": "OUTPOST INTO THE FACTORY"}
 	var targets := {
 		&"level_1": "res://levels/level2/level_2.tscn", &"level_2": "res://levels/level3/level_3.tscn",
-		&"level_3": "res://levels/level4/level_4.tscn", &"level_4": "res://levels/level5/level_5.tscn"}
+		&"level_3": "res://levels/boss/boss_stage.tscn"}
 	for id: StringName in names:
 		for exists: bool in [true, false]:
 			var screen: LevelClearScreen = await _spawn()
@@ -125,12 +125,12 @@ func test_every_level_offers_the_next_or_coming_soon() -> void:
 				if not asked.is_empty():
 					fail("%s: a disabled button must not request a level" % id)
 			_despawn(screen)
-	if LevelClearScreen.LEVEL_NAMES.get(&"level_5", "") != "Inside the Factory":
-		fail("level_5 needs its name")
+	if LevelClearScreen.LEVEL_NAMES.get(&"boss", "") != "The Heart of the Wreck":
+		fail("the boss needs its name")
 	var last: LevelClearScreen = await _spawn()
 	last.open(LevelClearScreen.ENDING_LEVEL, 30.0)
 	if last.is_open() or tree.paused:
-		fail("level_5 must open no card")
+		fail("the boss must open no card")
 	_despawn(last)
 
 

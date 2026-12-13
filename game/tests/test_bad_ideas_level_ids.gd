@@ -7,8 +7,7 @@ const SCENES := {
 	&"level_1": "res://levels/level1/level_1.tscn",
 	&"level_2": "res://levels/level2/level_2.tscn",
 	&"level_3": "res://levels/level3/level_3.tscn",
-	&"level_4": "res://levels/level4/level_4.tscn",
-	&"level_5": "res://levels/level5/level_5.tscn",
+	&"boss": "res://levels/boss/boss_stage.tscn",
 }
 
 var _failed: Array[String] = []
