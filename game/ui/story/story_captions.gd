@@ -6,6 +6,8 @@ extends CanvasLayer
 ## the marker's own meta text. Hidden at once by Options > Gameplay > Story captions.
 
 const LINES_PATH := "res://ui/story/story_lines.tres"
+## Ledger toasts find the captions here and hold while one shows (#1550).
+const GROUP := &"story_captions"
 const META := &"story_beat"
 const TRIGGER_RADIUS := 7.0
 const SHOW_SECONDS := 4.0
@@ -27,6 +29,7 @@ var _settings: Settings
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	lines = load(LINES_PATH) as StoryLines
 	if lines == null:
 		lines = StoryLines.new()

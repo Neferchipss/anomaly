@@ -1,4 +1,4 @@
-"""#900: writes the 26 prop scenes and texture import settings. Run from the repo root
+"""#900: writes the prop scenes and texture import settings. Run from the repo root
 after sam3d_build.py: python -I game/tools/proof/sam3d_scenes.py"""
 
 # name, Blender size (x, y, z) as printed by sam3d_build.py, texture px
@@ -30,8 +30,14 @@ PROPS = [
     ("crate_stack", 1.200, 0.769, 0.992, 1024),
     ("tarp_bundle", 1.000, 0.962, 0.813, 1024),
     ("car_battery", 0.350, 0.247, 0.293, 512),
+    # batch 3 (#1675): height is the visible part (the base is sunk a little, see SINK in sam3d_build.py)
+    ("wreck_bus", 2.877, 10.150, 2.207, 1024),
+    ("wreck_truck", 2.444, 5.000, 2.016, 1024),
+    ("market_cart", 2.900, 1.543, 1.783, 1024),
+    ("dead_tree", 3.790, 3.189, 4.120, 1024),
+    ("rubble_pile", 2.100, 2.080, 0.680, 1024),
 ]
-NO_COLLISION = {"oil_lantern", "toolbox", "field_radio", "car_battery"}
+NO_COLLISION = {"dead_tree", "rubble_pile", "oil_lantern", "toolbox", "field_radio", "car_battery"}
 CYLINDER = {"tyre_stack", "barrel"}
 DIR = "game/art/props/sam3d/"
 

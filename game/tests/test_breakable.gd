@@ -132,6 +132,39 @@ func test_crate_drops_a_pickup_collected_from_3_m() -> void:
 	_done()
 
 
+## #1595: Level 1's crates sit under arena scenes placed far from the origin. The drop must land
+## where the crate was, not with the arena's offset applied twice.
+func test_crate_in_an_offset_rotated_arena_drops_where_it_stood() -> void:
+	await _setup(true)
+	_set_reserves(0.1, 0.8)
+	var arena := Node3D.new()
+	arena.name = "Arena"
+	arena.position = Vector3(0, -6.5, -246.5)
+	arena.rotation_degrees = Vector3(0, 90, 0)
+	_world.add_child(arena)
+	var crate: StaticBody3D = BreakableScript.new()
+	crate.set(&"kind", "crate")
+	crate.set(&"use_kit_art", false)
+	crate.name = "crate_offset"
+	crate.position = Vector3(2, 6.5, 1)
+	arena.add_child(crate)
+	await _ticks(1)
+	var stood: Vector3 = crate.global_position
+	crate.call(&"apply_damage", 5.0, _player)
+	await _ticks(2)
+	var drop: Node3D = null
+	for child: Node in arena.get_children():
+		if child is Area3D and child.get(&"pickup_kind") != null:
+			drop = child
+	if drop == null:
+		fail("the crate in the offset arena dropped nothing")
+	else:
+		var flat := Vector2(drop.global_position.x - stood.x, drop.global_position.z - stood.z)
+		if flat.length() > 0.1:
+			fail("the drop landed %.1f m from the crate (crate %s, drop %s)" % [flat.length(), stood, drop.global_position])
+	_done()
+
+
 func test_low_health_crate_drops_health_and_junk_drops_nothing() -> void:
 	await _setup(true)
 	_player.call(&"apply_damage", 70.0, null)

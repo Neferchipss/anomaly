@@ -1044,17 +1044,17 @@ glb_path = "res://art/env/level1/drain_grate.glb"
 [node name="Shared7" type="Node3D" parent="Dressing/CisternKit"]
 transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -9.4, 0, -12.9)
 script = ExtResource("23_cistern")
-glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
 [node name="Shared8" type="Node3D" parent="Dressing/CisternKit"]
 transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, -9, 0, 13)
 script = ExtResource("23_cistern")
-glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
 [node name="Shared9" type="Node3D" parent="Dressing/CisternKit"]
 transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, 9.6, 0, 12.7)
 script = ExtResource("23_cistern")
-glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
 [node name="NorthBreachShutter" parent="." instance=ExtResource("shutter_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)

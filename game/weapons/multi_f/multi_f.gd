@@ -177,6 +177,11 @@ func _physics_process(delta: float) -> void:
 	var fresh_press: bool = _fire_pressed_this_tick or Input.is_action_just_pressed(&"fire")
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
+	# the Rage shot costs no ammo, so a reload never holds it back: the press that fires it cancels
+	# the reload (#1580). The fire cooldown and a mode switch still block it, as for any shot.
+	if _rage_shot_ready and fresh_press and trigger and _reload_left > 0.0 \
+			and _ammo[_mode.id].cooldown <= TIME_EPSILON and _switch_left <= 0.0:
+		_cancel_reload()
 	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
 	# the Rage shot needs a fresh press; a trigger held from before waits (normal rounds still fire)
 	var rage_now: bool = _rage_shot_ready and fresh_press
@@ -222,6 +227,10 @@ func add_reserve(mode: StringName, amount: int) -> bool:
 	if ammo.reserve >= cap:
 		return false
 	ammo.reserve = mini(ammo.reserve + amount, cap)
+	# a gun put away dry stays dry at stow_left 0; fresh rounds fill it at once
+	if _mode == null or mode != _mode.id:
+		if ammo.stow_left <= 0.0:
+			_fill_magazine(_find_mode(mode))
 	Events.ammo_changed.emit(mode, ammo.in_mag, ammo.reserve)
 	return true
 
@@ -784,12 +793,19 @@ func _damage_hit(
 	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
 		var target: Node = hurtbox.damageable.get_parent()
-		if _hot_volley_kills(target, is_rage_shot):
+		var instant: bool = _hot_volley_kills(target, is_rage_shot)
+		if instant:
 			amount = hurtbox.damageable.health * HOT_VOLLEY_OVERKILL
 		var weak: bool = hurtbox.is_weakpoint
 		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
 		Events.hit_landed.emit(target, point, normal, dealt, weak, is_rage_shot)
+		hurtbox.damageable.instant_kill_hit = instant
 		hurtbox.hit(amount, source)
+		if is_instance_valid(hurtbox) and is_instance_valid(hurtbox.damageable):
+			hurtbox.damageable.instant_kill_hit = false
+			# Kites and Pouncers delay their death, so enemy_killed comes after this call
+			if is_rage_shot and weak and dealt > 0.0 and hurtbox.damageable.health <= 0.0:
+				_on_enemy_killed(target, true)
 		if is_rage_shot:
 			_apply_rage_stagger(target, staggered)
 		return

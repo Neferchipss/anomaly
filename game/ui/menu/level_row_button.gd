@@ -34,8 +34,9 @@ signal ledger_requested(level_id: StringName)
 const LABEL_LEDGER := "Ledger"
 const LABEL_BAD_IDEAS := "Bad Ideas"
 const BadIdeasPanelScript := preload("res://ui/bad_ideas/bad_ideas_panel.gd")
-## With Bad Ideas showing, both buttons sit side by side on the title line, between the title and the
-## tag, so neither covers the row's text. Offsets are from the row's right edge and vertical centre.
+## The Ledger button always sits on the title line, between the title and the tag, so it never covers
+## the row's text or its READY / BEST tag; with Bad Ideas showing, that button sits right beside it.
+## Offsets are from the row's right edge and vertical centre.
 const PAIR_TOP := -27.0
 const PAIR_BOTTOM := -3.0
 const PAIR_FONT_SIZE := 13
@@ -137,22 +138,23 @@ func set_ledger(data: Dictionary) -> void:
 			_desc_label.text = entry_description
 
 
-## The Ledger button sits inside the row's right edge, beside the card, never in the main column.
+## The Ledger button sits on the row's title line, left of the tag, whether or not Bad Ideas shows.
 func _build_ledger_button() -> void:
 	ledger_button = Button.new()
 	ledger_button.name = "LedgerButton"
 	ledger_button.text = LABEL_LEDGER
 	ledger_button.focus_mode = Control.FOCUS_ALL
 	ledger_button.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	ledger_button.offset_left = -130.0
-	ledger_button.offset_right = -14.0
-	ledger_button.offset_top = -19.0
-	ledger_button.offset_bottom = 19.0
+	ledger_button.offset_left = LEDGER_PAIR_X.x
+	ledger_button.offset_right = LEDGER_PAIR_X.y
+	ledger_button.offset_top = PAIR_TOP
+	ledger_button.offset_bottom = PAIR_BOTTOM
+	ledger_button.add_theme_font_size_override("font_size", PAIR_FONT_SIZE)
 	ledger_button.pressed.connect(func() -> void: ledger_requested.emit(level_id))
 	add_child(ledger_button)
 
 
-## Sits right of the Ledger button (which moves onto the title line while this shows); pad and keys
+## Sits right of the Ledger button on the title line; pad and keys
 ## reach it with "right" from the Ledger button.
 func _build_bad_ideas_button() -> void:
 	bad_ideas_button = Button.new()
@@ -230,12 +232,11 @@ func _apply_state() -> void:
 	if bad_ideas_button != null:
 		bad_ideas_button.visible = bad_ideas_available()
 		if ledger_button != null:
-			var paired: bool = bad_ideas_button.visible
-			ledger_button.add_theme_font_size_override("font_size", PAIR_FONT_SIZE if paired else 16)
-			ledger_button.offset_left = LEDGER_PAIR_X.x if paired else -130.0
-			ledger_button.offset_right = LEDGER_PAIR_X.y if paired else -14.0
-			ledger_button.offset_top = PAIR_TOP if paired else -19.0
-			ledger_button.offset_bottom = PAIR_BOTTOM if paired else 19.0
+			ledger_button.add_theme_font_size_override("font_size", PAIR_FONT_SIZE)
+			ledger_button.offset_left = LEDGER_PAIR_X.x
+			ledger_button.offset_right = LEDGER_PAIR_X.y
+			ledger_button.offset_top = PAIR_TOP
+			ledger_button.offset_bottom = PAIR_BOTTOM
 	mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
 	if _content != null:
 		_content.modulate = Color(1.0, 1.0, 1.0, 0.55) if disabled else Color.WHITE

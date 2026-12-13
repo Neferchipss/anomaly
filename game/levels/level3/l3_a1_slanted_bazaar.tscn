@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="bcl_830"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_bazaar_dressing.tscn" id="22_dress"]
 [ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="l3tex_ground"]
@@ -450,6 +451,7 @@ material = SubResource("m_perch")
 
 [node name="BusHull_1" type="CSGBox3D" parent="Geometry/BusHulls"]
 transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.5, 1.23509, 2.94696)
+layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
@@ -457,25 +459,27 @@ material = SubResource("m_hull")
 [node name="Cover" type="Node3D" parent="Geometry"]
 
 [node name="BusHull_1_StepCrate" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 0.39431, 0.77624, 4.96486)
+transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.25431, 0.83224, 6.19486)
 use_collision = true
 size = Vector3(1.6, 1.1, 1.6)
 material = SubResource("m_crate")
 
 [node name="BusHull_2" type="CSGBox3D" parent="Geometry/BusHulls"]
 transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -1.7, 0.7356, -8.0417)
+layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
 
 [node name="BusHull_2_StepCrate" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -0.59431, 0.27676, -6.0238)
+transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -1.45431, 0.33276, -4.7938)
 use_collision = true
 size = Vector3(1.6, 1.1, 1.6)
 material = SubResource("m_crate")
 
 [node name="BusHull_3" type="CSGBox3D" parent="Geometry/BusHulls"]
 transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.8, 0.39505, -15.53396)
+layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
@@ -495,6 +499,7 @@ transform = Transform3D(0.98481, 0, 0.17365, -0.00788, 0.99897, 0.04472, -0.1734
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -504,6 +509,7 @@ transform = Transform3D(0.93969, 0, -0.34202, 0.01553, 0.99897, 0.04267, 0.34167
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -513,6 +519,7 @@ transform = Transform3D(0.90631, 0, 0.42262, -0.01919, 0.99897, 0.04115, -0.4221
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -522,6 +529,7 @@ transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, 3.7,
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -531,6 +539,7 @@ transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, -3.4
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -705,7 +714,7 @@ mesh = SubResource("bm_wreck")
 [node name="Shell" type="Node3D" parent="Geometry/BusHulls/BusHull_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_hull_a.glb"
+glb_path = "res://art/props/sam3d/wreck_bus.glb"
 
 [node name="TreadGouge" type="Node3D" parent="Geometry/BusHulls/BusHull_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, -2.61515)
@@ -720,12 +729,7 @@ glb_path = "res://art/env/level3/l3_step_crate.glb"
 [node name="Shell" type="Node3D" parent="Geometry/BusHulls/BusHull_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_hull_b.glb"
-
-[node name="TreadGouge" type="Node3D" parent="Geometry/BusHulls/BusHull_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, -2.96384)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_gouge_b.glb"
+glb_path = "res://art/props/sam3d/wreck_bus.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/BusHull_2_StepCrate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.55, 0)
@@ -735,12 +739,7 @@ glb_path = "res://art/env/level3/l3_step_crate.glb"
 [node name="Shell" type="Node3D" parent="Geometry/BusHulls/BusHull_3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_hull_a.glb"
-
-[node name="TreadGouge" type="Node3D" parent="Geometry/BusHulls/BusHull_3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, -3.13819)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_gouge_a.glb"
+glb_path = "res://art/props/sam3d/wreck_bus.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/BusHull_3_StepCrate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.55, 0)
@@ -749,23 +748,23 @@ glb_path = "res://art/env/level3/l3_step_crate.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_b.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_2"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_a.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_3"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_b.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_a.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_5"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_b.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/StallScreen_R1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
@@ -1339,6 +1338,29 @@ glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -1)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
+
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("bcl_830")
+arena_ids = Array[StringName]([&"l3_a1_slanted_bazaar"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -0.23, -23.4)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, -0.23, -25.9)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+
+[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.87, -25.9)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.5
+spot_range = 5.0
+spot_angle = 38.0
 
 [node name="InkMerge" type="Node3D" parent="."]
 script = ExtResource("30_inkmerge")

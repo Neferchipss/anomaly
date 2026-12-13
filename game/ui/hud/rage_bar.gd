@@ -39,6 +39,7 @@ var _flash_amount: float = 0.0
 var _reduce_flashing: bool = false
 var _ending: bool = false
 var _shot_lit: bool = true
+var _gun: Node = null
 var _burst_lit: bool = true
 var _frame_style: StyleBoxFlat
 var _ready_style: StyleBoxFlat
@@ -87,6 +88,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	_poll_shot_ready()
 	if _state == State.CHARGING:
 		_flash_amount = 0.0
 		set_process(false)
@@ -157,6 +159,17 @@ func _on_rage_ending_soon() -> void:
 	_ending = true
 	_flash_time = 0.0
 	set_process(true)
+
+
+## Second Round reloads the shot without an event: ask the gun while Rage is on.
+func _poll_shot_ready() -> void:
+	if _state != State.ACTIVE or _shot_lit or not is_inside_tree():
+		return
+	if not is_instance_valid(_gun):
+		var found: Array[Node] = get_tree().root.find_children("MultiF", "", true, false)
+		_gun = found[0] if not found.is_empty() else null
+	if _gun != null and _gun.has_method(&"is_rage_shot_ready") and _gun.call(&"is_rage_shot_ready"):
+		_set_shot_lit(true)
 
 
 func _set_shot_lit(lit: bool) -> void:

@@ -1445,32 +1445,32 @@ glb_path = "res://art/env/level1/pump_head_broken.glb"
 [node name="DeadTree_NW" type="Node3D" parent="Dressing" unique_id=686030394]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 1.5, -11.3)
 script = ExtResource("5_l38yr")
-glb_path = "res://art/env/level1/dead_tree_a.glb"
+glb_path = "res://art/props/sam3d/dead_tree.glb"
 
 [node name="DeadTree_Overlook" type="Node3D" parent="Dressing" unique_id=873312074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 3.5, 12.4)
 script = ExtResource("5_l38yr")
-glb_path = "res://art/env/level1/dead_tree_b.glb"
+glb_path = "res://art/props/sam3d/dead_tree.glb"
 
 [node name="Rubble1" type="Node3D" parent="Dressing" unique_id=314986244]
 transform = Transform3D(0.886327, 0, 0.156283, 0, 0.9, 0, -0.156283, 0, 0.886327, -7.2, 0, 11.1)
 script = ExtResource("5_l38yr")
-glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
 [node name="Rubble2" type="Node3D" parent="Dressing" unique_id=1997111113]
 transform = Transform3D(0.307818, 0, 0.845723, 0, 0.9, 0, -0.845723, 0, 0.307818, 7.6, 0, 11.2)
 script = ExtResource("5_l38yr")
-glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
 [node name="Rubble3" type="Node3D" parent="Dressing" unique_id=1552165831]
 transform = Transform3D(-0.845723, 0, -0.307818, 0, 0.9, 0, 0.307818, 0, -0.845723, -7.4, 0, -11.3)
 script = ExtResource("5_l38yr")
-glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
 [node name="Rubble4" type="Node3D" parent="Dressing" unique_id=846107011]
 transform = Transform3D(-0.45, 0, 0.779423, 0, 0.9, 0, -0.779423, 0, -0.45, 7.4, 0, -11.3)
 script = ExtResource("5_l38yr")
-glb_path = "res://art/env/level1/rubble_cluster_a.glb"
+glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
 [node name="Rubble5" type="Node3D" parent="Dressing" unique_id=856204084]
 transform = Transform3D(0.68944, 0, 0.578509, 0, 0.9, 0, -0.578509, 0, 0.68944, -13.2, 0, -1)
@@ -1480,7 +1480,7 @@ glb_path = "res://art/env/level1/rubble_cluster_a.glb"
 [node name="Rubble6" type="Node3D" parent="Dressing" unique_id=1757937906]
 transform = Transform3D(0.45, 0, -0.779423, 0, 0.9, 0, 0.779423, 0, 0.45, 13.2, 0, 1.4)
 script = ExtResource("5_l38yr")
-glb_path = "res://art/env/level1/rubble_cluster_b.glb"
+glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
 [node name="Cover_NW" type="Node3D" parent="Dressing" unique_id=741370059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -5.2)
@@ -1870,7 +1870,7 @@ glb_path = "res://art/env/level1/pipe_run_straight.glb"
 [node name="DeadTree_NE" type="Node3D" parent="Dressing" unique_id=39041924]
 transform = Transform3D(-0.91925, 0, 0.77135, 0, 1.2, 0, -0.77135, 0, -0.91925, 13, 1.5, -11.3)
 script = ExtResource("5_l38yr")
-glb_path = "res://art/env/level1/dead_tree_b.glb"
+glb_path = "res://art/props/sam3d/dead_tree.glb"
 
 [node name="Scatter0" type="Node3D" parent="Dressing" unique_id=1536268073]
 transform = Transform3D(0.61514, 0, 0.78842, 0, 1, 0, -0.78842, 0, 0.61514, -7.5, 0, -6.5)

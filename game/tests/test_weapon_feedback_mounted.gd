@@ -1,7 +1,9 @@
 extends RefCounted
-## #738: the HUD mounts the weapon audio and the mode crosshair, and the old dot is gone.
+## #738: the HUD mounts the mode crosshair, and the old dot is gone.
+## #1723: the weapon audio lives on the gun only, so HUD plus gun hold one and a shot plays once.
 
 const HUD_SCENE := preload("res://ui/hud/hud.tscn")
+const GUN_SCENE := preload("res://weapons/multi_f/multi_f.tscn")
 const CrosshairScript := preload("res://ui/crosshair/crosshair.gd")
 const WeaponAudioScript := preload("res://audio/weapons/weapon_audio.gd")
 
@@ -38,25 +40,60 @@ func _find_all(node: Node, out: Dictionary) -> void:
 		_find_all(c, out)
 
 
-func test_hud_mounts_one_crosshair_one_audio_no_dot() -> void:
+func _spawn_gun() -> Node:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var gun: Node = GUN_SCENE.instantiate()
+	tree.root.add_child(gun)
+	await tree.process_frame
+	return gun
+
+
+func _audio_nodes(node: Node, out: Array) -> void:
+	if node is WeaponAudioScript:
+		out.append(node)
+	for c: Node in node.get_children():
+		_audio_nodes(c, out)
+
+
+func test_hud_mounts_one_crosshair_no_audio_no_dot() -> void:
 	var hud: Node = await _spawn()
 	var counts: Dictionary = {}
 	_find_all(hud, counts)
 	if int(counts.get("crosshair", 0)) != 1:
 		fail("expected exactly 1 crosshair scene, got %s" % counts.get("crosshair", 0))
-	if int(counts.get("audio", 0)) != 1:
-		fail("expected exactly 1 weapon audio node, got %s" % counts.get("audio", 0))
+	if int(counts.get("audio", 0)) != 0:
+		fail("the HUD should hold no weapon audio (the gun has it), got %s" % counts.get("audio", 0))
 	if int(counts.get("dot", 0)) != 0:
 		fail("old static dot crosshair script is still in the HUD")
 	_despawn(hud)
 
 
-func test_each_mode_plays_a_stream() -> void:
+func test_hud_and_gun_play_each_shot_once() -> void:
 	var hud: Node = await _spawn()
-	var counts: Dictionary = {}
+	var gun: Node = await _spawn_gun()
+	var nodes: Array = []
+	_audio_nodes(hud, nodes)
+	_audio_nodes(gun, nodes)
+	if nodes.size() != 1:
+		fail("expected exactly 1 weapon audio node across HUD and gun, got %s" % nodes.size())
+	var before: int = 0
+	for a: WeaponAudioScript in nodes:
+		before += a.get_play_count()
+	Events.weapon_fired.emit(&"pistol", Vector3.ZERO, Vector3.FORWARD)
+	var after: int = 0
+	for a: WeaponAudioScript in nodes:
+		after += a.get_play_count()
+	if after != before + 1:
+		fail("one shot should play one sound, played %s" % (after - before))
+	_despawn(gun)
+	_despawn(hud)
+
+
+func test_each_mode_plays_a_stream() -> void:
+	var hud: Node = await _spawn_gun()
 	var audio: WeaponAudioScript = _first(hud, WeaponAudioScript) as WeaponAudioScript
 	if audio == null:
-		fail("no weapon audio in HUD")
+		fail("no weapon audio on the gun")
 		_despawn(hud)
 		return
 	for mode: StringName in [&"pistol", &"rifle", &"volley"]:

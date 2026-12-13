@@ -18,6 +18,9 @@ var _pool: Array[DamageNumberScript] = []
 var _by_target: Dictionary[int, DamageNumberScript] = {}
 ## Resisted popups are tracked apart so they never merge with normal ones.
 var _resisted_by_target: Dictionary[int, DamageNumberScript] = {}
+## The popup the latest `hit_landed` on each target went to (normal or resisted), so the
+## target's `damaged_raw` for that same hit updates that popup only.
+var _last_popup_by_target: Dictionary[int, DamageNumberScript] = {}
 var _viewport_scale: float = 1.0
 var _scatter_flip: float = 1.0
 
@@ -74,6 +77,7 @@ func clear_all() -> void:
 		_retire(i)
 	_by_target.clear()
 	_resisted_by_target.clear()
+	_last_popup_by_target.clear()
 	set_process(false)
 
 
@@ -93,6 +97,8 @@ func _retire(active_index: int) -> void:
 			_by_target.erase(popup.target_id)
 		if _resisted_by_target.get(popup.target_id) == popup:
 			_resisted_by_target.erase(popup.target_id)
+		if _last_popup_by_target.get(popup.target_id) == popup:
+			_last_popup_by_target.erase(popup.target_id)
 	popup.visible = false
 	if _pool.size() < MAX_POOL_SIZE:
 		_pool.append(popup)
@@ -140,6 +146,7 @@ func _on_hit_landed(
 		return
 
 	var target_id: int = target.get_instance_id() if target != null else 0
+	_watch_raw_damage(target, target_id)
 	var resisted: bool = not is_weakpoint and is_resisted_target(target)
 	var by_target: Dictionary[int, DamageNumberScript] = _resisted_by_target if resisted else _by_target
 	var user_scale: float = _user_scale()
@@ -151,6 +158,7 @@ func _on_hit_landed(
 		if is_instance_valid(existing) and existing.can_merge(merge_window_s):
 			existing.merge_hit(point, damage, is_weakpoint, is_rage_shot, resisted, _viewport_scale, user_scale)
 			existing.update_screen_position(camera, fallback_pos)
+			_last_popup_by_target[target_id] = existing
 			set_process(true)
 			return
 		by_target.erase(target_id)
@@ -172,7 +180,40 @@ func _on_hit_landed(
 	_active.append(popup)
 	if target_id != 0:
 		by_target[target_id] = popup
+		_last_popup_by_target[target_id] = popup
 	set_process(true)
+
+
+## `hit_landed` carries the damage clamped to the health left, so listen to the target's own
+## `damaged_raw` (fires right after, in the same hit) for the pre-clamp number.
+func _watch_raw_damage(target: Node, target_id: int) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var health: Damageable = Damageable.find_on(target)
+	if health == null:
+		return
+	var callback: Callable = _on_damaged_raw.bind(target_id)
+	if not health.damaged_raw.is_connected(callback):
+		health.damaged_raw.connect(callback)
+
+
+func _on_damaged_raw(
+	raw_amount: float,
+	dealt: float,
+	health_before: float,
+	_source: Node,
+	_is_weakpoint: bool,
+	target_id: int,
+) -> void:
+	if not _is_enabled():
+		return
+	# only the popup this hit's `hit_landed` updated: a volley that hits body and weakpoint of a
+	# cabled enemy in one frame touches both popups, and the overkill belongs to one of them
+	var popup: DamageNumberScript = _last_popup_by_target.get(target_id)
+	_last_popup_by_target.erase(target_id)
+	if popup != null and is_instance_valid(popup) and popup.time_since_last_hit_s < 0.05:
+		popup.apply_raw(raw_amount, dealt, health_before)
+		popup.update_screen_position(get_viewport().get_camera_3d(), _fallback_screen_pos())
 
 
 ## True when `target` (or the enemy that owns it) takes reduced body damage right now

@@ -17,6 +17,7 @@ const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 const SupplyStationScript := preload("res://levels/level5/l5_supply_station.gd")
 const SlagGeyserScript := preload("res://levels/level5/l5_slag_geyser.gd")
 const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
+const HeartScene := preload("res://enemies/boss/boss_heart.tscn")
 
 ## Emitted when the player crosses the fight trigger; the entry shutter is already closing.
 signal fight_started(player: Node3D)
@@ -100,6 +101,11 @@ var _slag_active: bool = false
 var _slag_bite_s: float = 0.0
 var _phase_time_s: float = 0.0
 var _late_sent: bool = false
+## The boss rig under `BossAnchor` (controller, arms, core, cables), `null` before `_ready`.
+var _heart: BossController = null
+## Valve index -> {"bearing": radians of the broken valve around the hall axis, "left_s": seconds of cleared slag left}.
+var _cleared: Dictionary = {}
+var _clear_overlays: Dictionary = {}
 
 @onready var _boss_anchor: Marker3D = get_node_or_null(boss_anchor_path) as Marker3D
 @onready var _entry_shutter: BlastShutterScript = get_node_or_null(entry_shutter_path) as BlastShutterScript
@@ -114,9 +120,12 @@ func _ready() -> void:
 		Events.player_respawned.connect(reset_fight)
 	if not Events.boss_window.is_connected(_on_boss_window):
 		Events.boss_window.connect(_on_boss_window)
+	if not Events.boss_defeated.is_connected(end_fight):
+		Events.boss_defeated.connect(end_fight)
 	if not Events.boss_weakpoint_destroyed.is_connected(_on_weakpoint_destroyed):
 		Events.boss_weakpoint_destroyed.connect(_on_weakpoint_destroyed)
 	_apply_slag_visuals()
+	_spawn_heart()
 
 
 func _exit_tree() -> void:
@@ -124,6 +133,8 @@ func _exit_tree() -> void:
 		Events.player_respawned.disconnect(reset_fight)
 	if Events.boss_window.is_connected(_on_boss_window):
 		Events.boss_window.disconnect(_on_boss_window)
+	if Events.boss_defeated.is_connected(end_fight):
+		Events.boss_defeated.disconnect(end_fight)
 	if Events.boss_weakpoint_destroyed.is_connected(_on_weakpoint_destroyed):
 		Events.boss_weakpoint_destroyed.disconnect(_on_weakpoint_destroyed)
 
@@ -137,6 +148,7 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	if _fight_active:
 		_phase_time_s += delta
+	_tick_cleared(delta)
 	var player: Node3D = _find_player()
 	if _slag_active:
 		for g: SlagGeyserScript in get_geysers():
@@ -155,6 +167,36 @@ func step(delta: float) -> void:
 
 func get_boss_anchor() -> Marker3D:
 	return _boss_anchor
+
+
+## The boss rig (a `BossController`) instanced at `BossAnchor`.
+func get_heart() -> BossController:
+	return _heart
+
+
+## Instances the Heart of the Wreck at `BossAnchor`: arms in the wall sockets, cables under the ring
+## anchors, the core on the plinth (task #565). It waits for `begin_fight`.
+func _spawn_heart() -> void:
+	if _boss_anchor == null or _heart != null:
+		return
+	var heart := HeartScene.instantiate() as BossController
+	if heart == null:
+		return
+	heart.name = "BossHeart"
+	# beside the marker, not under it: the layout test keeps `BossAnchor` an empty marker
+	heart.transform = _boss_anchor.transform
+	heart.mount(get_wall_sockets(), get_ring_anchors(), _boss_anchor.global_transform, global_position.y)
+	add_child(heart)
+	_heart = heart
+
+
+## A fresh heart for a new attempt (the old one may have lost arms or cables).
+func _respawn_heart() -> void:
+	if _heart != null and is_instance_valid(_heart):
+		_heart.get_parent().remove_child(_heart)
+		_heart.queue_free()
+	_heart = null
+	_spawn_heart()
 
 
 func get_entry_shutter() -> BlastShutterScript:
@@ -226,7 +268,10 @@ func begin_fight(body: Node3D = null) -> void:
 	_target = body
 	seal_entry()
 	fight_started.emit(body)
-	start_phase(1)
+	if _heart != null:
+		_heart.begin(body) # the controller calls back `start_phase(1)`
+	else:
+		start_phase(1)
 
 
 ## Ends the fight (boss dead): unseals the entry and stops chute tells.
@@ -244,13 +289,20 @@ func end_fight() -> void:
 ## in that phase, a wave leaves the chutes. Also the debug entry point: `start_phase(2)` works
 ## without a boss in the scene.
 func start_phase(phase: int) -> void:
+	if phase == _phase and _heart != null and _heart.current_phase() == phase:
+		# the heart enters the same phase again: a restart from its checkpoint, so drop the old adds first
+		_cancel_chutes()
+		_clear_adds()
 	_phase = phase
 	_phase_time_s = 0.0
 	_late_sent = false
+	_clear_all_sectors() # a checkpoint restart re-enters the phase with the slag already on
 	_set_slag(phase == 2)
 	if phase == 2 or phase == 3:
 		_save_loadout_checkpoint()
 	phase_changed.emit(phase)
+	if _fight_active and (phase == 2 or phase == 3):
+		save_phase_checkpoint()
 	if phase >= 4:
 		_finish_fight()
 		return
@@ -299,8 +351,11 @@ func _apply_loadout_checkpoint() -> void:
 	var parts: Dictionary = _loadout_parts()
 	if parts.is_empty():
 		return
-	parts["health"].set(&"health", float(_loadout["health"]))
-	Events.player_health_changed.emit(float(_loadout["health"]), Tune.data.player_max_health)
+	var cap: float = float(parts["health"].call(&"max_health")) # lower than the tuned max with Paper Skin
+	var floor_hp: float = Tune.data.player_max_health * Tune.data.respawn_health_floor_frac
+	var hp: float = minf(maxf(float(_loadout["health"]), floor_hp), cap)
+	parts["health"].set(&"health", hp)
+	Events.player_health_changed.emit(hp, cap)
 	parts["gun"].call(&"restore_ammo", _loadout["ammo"])
 	parts["satchel"].call(&"set_satchel_count", int(_loadout["satchels"]))
 
@@ -316,6 +371,13 @@ func _loadout_parts() -> Dictionary:
 	if health == null or gun == null or satchel == null or bool(health.get(&"is_dead")):
 		return {}
 	return {"health": health, "gun": gun, "satchel": satchel}
+
+
+## An alive Pause > Restart Arena: the next phase start must not overwrite the saved checkpoint.
+func begin_alive_restart() -> void:
+	_apply_loadout_checkpoint()
+	_respawn_pending = true
+	_clear_respawn_pending.call_deferred()
 
 
 func _clear_respawn_pending() -> void:
@@ -358,6 +420,8 @@ func is_slag_at(p: Vector3) -> bool:
 	var r: float = Vector2(p.x, p.z).length()
 	if r < slag_inner_r or r > slag_outer_r or p.y > global_position.y + slag_height_m:
 		return false
+	if _in_cleared_sector(p):
+		return false
 	return not _on_ramp_strip(p)
 
 
@@ -365,7 +429,16 @@ func _on_ramp_strip(p: Vector3) -> bool:
 	var ramps: Node = get_node_or_null(^"Geometry/Ramps")
 	if ramps == null:
 		return false
-	for ramp: Node in ramps.get_children():
+	var ramp_nodes: Array[Node] = ramps.get_children()
+	# Baked (#792): the ramps are the `Ramp_*` collision shapes under the stage's `BakedCollision`, each at its
+	# old transform.
+	var baked: Node = get_node_or_null(^"BakedCollision")
+	if baked != null:
+		ramp_nodes = []
+		for shape: Node in baked.get_children():
+			if String(shape.name).begins_with("Ramp_"):
+				ramp_nodes.append(shape)
+	for ramp: Node in ramp_nodes:
 		var r3 := ramp as Node3D
 		if r3 == null:
 			continue
@@ -390,9 +463,149 @@ func get_geysers() -> Array[SlagGeyserScript]:
 	return out
 
 
+## Seconds of cleared slag left in the sector of valve `index` (0 when it is not cleared).
+func get_cleared_left_s(index: int) -> float:
+	return float(_cleared[index]["left_s"]) if _cleared.has(index) else 0.0
+
+
+## True when `p` lies in the 120 degree sector (around the hall axis) of a valve whose slag is cleared.
+func _in_cleared_sector(p: Vector3) -> bool:
+	if _cleared.is_empty():
+		return false
+	var ang: float = atan2(p.z - global_position.z, p.x - global_position.x)
+	for index: int in _cleared:
+		if absf(wrapf(ang - float(_cleared[index]["bearing"]), -PI, PI)) <= PI / 3.0:
+			return true
+	return false
+
+
+## Bearing of valve `index` around the hall axis: the valve on the stage's own Core, else (no
+## heart) the three valves spread evenly from the +X axis.
+func _valve_bearing(index: int) -> float:
+	var at: Vector3 = _valve_world_pos(index)
+	if at != Vector3.INF:
+		return atan2(at.z - global_position.z, at.x - global_position.x)
+	return float(index) * TAU / 3.0
+
+
+func _valve_world_pos(index: int) -> Vector3:
+	if _heart != null and is_instance_valid(_heart) and _heart.core != null:
+		return _heart.core.get_valve_hitbox(index).global_position
+	return Vector3.INF
+
+
+## Valve `index` broke: its sector of the floor ring is free of slag for `boss_valve_slag_clear_s`.
+func clear_slag_sector(index: int) -> void:
+	if not _slag_active or index < 0 or index > 2:
+		return
+	var at: Vector3 = _valve_world_pos(index)
+	_cleared[index] = {"bearing": _valve_bearing(index), "left_s": Tune.data.boss_valve_slag_clear_s}
+	_refresh_cleared()
+	_vent_at(at if at != Vector3.INF else global_position + Vector3(cos(float(_cleared[index]["bearing"])) * 4.0, 2.0, sin(float(_cleared[index]["bearing"])) * 4.0))
+
+
+func _tick_cleared(delta: float) -> void:
+	if _cleared.is_empty():
+		return
+	var changed: bool = false
+	for index: int in _cleared.keys():
+		_cleared[index]["left_s"] = float(_cleared[index]["left_s"]) - delta
+		if float(_cleared[index]["left_s"]) <= 0.0:
+			_cleared.erase(index)
+			changed = true
+	if changed:
+		_refresh_cleared()
+
+
+func _clear_all_sectors() -> void:
+	_cleared.clear()
+	_refresh_cleared()
+
+
+## Geysers and the slag surface follow the cleared sectors.
+func _refresh_cleared() -> void:
+	for g: SlagGeyserScript in get_geysers():
+		var pos: Vector3 = g.global_position
+		g.set_suppressed(_in_cleared_sector(pos))
+	for index: int in range(3):
+		var on: bool = _cleared.has(index)
+		if on:
+			var ov: MeshInstance3D = _clear_overlays.get(index) as MeshInstance3D
+			if ov == null:
+				ov = _build_clear_overlay()
+				_clear_overlays[index] = ov
+			ov.rotation.y = -float(_cleared[index]["bearing"])
+			ov.visible = true
+		elif _clear_overlays.has(index):
+			(_clear_overlays[index] as MeshInstance3D).visible = false
+
+
+## A cooled-crust wedge laid over the slag disc: 120 degrees between the slag radii, centred on +X
+## (the caller turns it to the valve's bearing).
+func _build_clear_overlay() -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps: int = 16
+	for i: int in range(steps):
+		var a0: float = -PI / 3.0 + (2.0 * PI / 3.0) * float(i) / float(steps)
+		var a1: float = -PI / 3.0 + (2.0 * PI / 3.0) * float(i + 1) / float(steps)
+		var i0 := Vector3(cos(a0) * slag_inner_r, 0.0, sin(a0) * slag_inner_r)
+		var i1 := Vector3(cos(a1) * slag_inner_r, 0.0, sin(a1) * slag_inner_r)
+		var o0 := Vector3(cos(a0) * slag_outer_r, 0.0, sin(a0) * slag_outer_r)
+		var o1 := Vector3(cos(a1) * slag_outer_r, 0.0, sin(a1) * slag_outer_r)
+		for v: Vector3 in [i0, o0, o1, i0, o1, i1]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(v)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.1, 0.09, 0.1)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.name = &"ClearedSector"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.position = Vector3(0.0, 0.13, 0.0)
+	add_child(mi)
+	return mi
+
+
+## A short puff of steam and dust from the broken valve (CPUParticles3D, like the hall's rib dust).
+func _vent_at(at: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var puff := CPUParticles3D.new()
+	puff.name = "ValveVent"
+	puff.amount = 40
+	puff.lifetime = 1.6
+	puff.one_shot = true
+	puff.explosiveness = 0.6
+	puff.direction = Vector3.UP
+	puff.spread = 35.0
+	puff.initial_velocity_min = 2.0
+	puff.initial_velocity_max = 5.0
+	puff.gravity = Vector3(0.0, 0.6, 0.0)
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.25
+	mesh.height = 0.5
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.8, 0.78, 0.74, 0.6)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mesh.material = mat
+	puff.mesh = mesh
+	add_child(puff)
+	puff.global_position = at
+	puff.emitting = true
+	get_tree().create_timer(2.2, true, false, true).timeout.connect(puff.queue_free)
+
+
 func _set_slag(on: bool) -> void:
 	if on == _slag_active:
 		return
+	if not on:
+		_clear_all_sectors()
 	_slag_active = on
 	_slag_bite_s = 0.0
 	for g: SlagGeyserScript in get_geysers():
@@ -468,8 +681,11 @@ func _on_boss_window(_seconds: float) -> void:
 	restock_stations()
 
 
-func _on_weakpoint_destroyed(_part_id: StringName, _remaining: int) -> void:
+func _on_weakpoint_destroyed(part_id: StringName, _remaining: int) -> void:
 	restock_stations()
+	var id: String = String(part_id)
+	if _phase == 2 and id.begins_with("valve_") and id.substr(6).is_valid_int():
+		clear_slag_sector(id.substr(6).to_int())
 
 
 ## Puts a pickup out now on every empty rim station except the always-on satchel one (#1123).
@@ -513,16 +729,52 @@ func reset_fight() -> void:
 		_respawn_pending = true
 		_clear_respawn_pending.call_deferred()
 	_cancel_chutes()
-	if _enemies != null:
-		for e: Node in _enemies.get_children():
-			e.queue_free()
+	_clear_adds()
+	var resume: int = _heart.checkpoint_phase() if _heart != null else 0
+	if resume >= 2 and _heart.current_phase() != 4:
+		# Phase 2 and 3 have a checkpoint: the fight goes on from that phase's start, the entry stays shut
+		_fight_active = true
+		_phase = 0
+		start_phase(resume)
+		return
+	_respawn_heart()
 	_fight_active = false
 	_phase = 0
 	_target = null
 	_set_slag(false)
+	_clear_all_sectors()
 	unseal_entry(true)
 	for s: SupplyStationScript in get_supply_stations():
 		s.reset()
+
+
+func _clear_adds() -> void:
+	if _enemies != null:
+		for e: Node in _enemies.get_children():
+			e.queue_free()
+
+
+## Saves what a death in Phase 2 or 3 comes back to: the player's health, ammo and satchels as the
+## phase starts (at least one satchel, so the Climb and Cut are never unwinnable), at the rim
+## station that always holds a satchel. The respawn is on the gallery, clear of the slag.
+func save_phase_checkpoint() -> void:
+	var player: Node3D = _find_player()
+	if player == null:
+		return
+	var satchel: Node = player.get_node_or_null(^"Abilities/Satchel")
+	if satchel != null and satchel.has_method(&"get_satchel_count") \
+			and int(satchel.call(&"get_satchel_count")) < 1:
+		satchel.call(&"set_satchel_count", 1)
+	var health: Node = player.get_node_or_null(^"Health")
+	if health == null or not health.has_method(&"save_checkpoint"):
+		return
+	health.call(&"save_checkpoint")
+	var station: SupplyStationScript = get_satchel_station()
+	if station != null:
+		var rim: Vector3 = station.global_position
+		var inward := Vector3(-rim.x, 0.0, -rim.z).normalized()
+		var spot: Vector3 = rim + inward * 1.5 + Vector3.UP * 0.1
+		health.set(&"_checkpoint_transform", Transform3D(Basis.looking_at(inward, Vector3.UP), spot))
 
 
 func _spawn_from_chute(chute: SpawnChuteScript, scene: PackedScene) -> void:

@@ -7,6 +7,9 @@ extends Node3D
 
 enum State { IDLE, TELL, ACTIVE }
 
+## Emitted once each time the geyser changes into its tell (the crack starts), at its floor point.
+signal geyser_started(at: Vector3)
+
 ## Seconds of orange crack glow before the column (DESIGN: 1.5 s).
 @export_range(0.2, 5.0, 0.1) var tell_s: float = 1.5
 ## Seconds the column stands.
@@ -23,6 +26,7 @@ enum State { IDLE, TELL, ACTIVE }
 var _running: bool = false
 var _clock_s: float = 0.0
 var _state: State = State.IDLE
+var _suppressed: bool = false
 
 var _crack: MeshInstance3D
 var _column: MeshInstance3D
@@ -74,6 +78,7 @@ func start() -> void:
 	if _running:
 		return
 	_running = true
+	_suppressed = false
 	_clock_s = start_offset_s
 	_refresh_state()
 
@@ -84,6 +89,22 @@ func stop() -> void:
 	_clock_s = 0.0
 	_state = State.IDLE
 	_apply_visuals()
+
+
+## While suppressed (a broken valve cleared this sector) the geyser is idle and its clock stands still.
+func set_suppressed(on: bool) -> void:
+	if on == _suppressed:
+		return
+	_suppressed = on
+	if on:
+		_state = State.IDLE
+	else:
+		_refresh_state()
+	_apply_visuals()
+
+
+func is_suppressed() -> bool:
+	return _suppressed
 
 
 func is_running() -> bool:
@@ -125,7 +146,7 @@ func column_contains(p: Vector3) -> bool:
 ## Advances the cycle by `delta` seconds and burns `target` (anything with `apply_damage`) if it
 ## stands in the column.
 func step(delta: float, target: Node3D = null) -> void:
-	if not _running:
+	if not _running or _suppressed:
 		return
 	_clock_s += delta
 	_refresh_state()
@@ -136,6 +157,7 @@ func step(delta: float, target: Node3D = null) -> void:
 
 
 func _refresh_state() -> void:
+	var prev: State = _state
 	var t: float = fmod(_clock_s, cycle_s())
 	if t < rest_s:
 		_state = State.IDLE
@@ -143,6 +165,8 @@ func _refresh_state() -> void:
 		_state = State.TELL
 	else:
 		_state = State.ACTIVE
+	if _state == State.TELL and prev != State.TELL:
+		geyser_started.emit(global_position)
 
 
 func _apply_visuals() -> void:
