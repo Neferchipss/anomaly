@@ -1,8 +1,8 @@
 extends Node
 ## Satchel charge ability (`Player/Abilities/Satchel`, DESIGN → Satchel charge, D-002).
 ## Press `satchel` (G / LT) to throw a sticky charge; press again (including mid-air) to detonate.
-## Damages Damageables in range with linear falloff and line of sight (never weakpoint, never
-## self-damage), pushes bodies via `Events.explosion`, and launches the player for a blast jump.
+## Damages Damageables in range (full inside the core radius, then linear falloff) with line of
+## sight (never weakpoint, never self-damage), pushes bodies via `Events.explosion`, and launches the player for a blast jump.
 
 signal thrown(charge: Node3D)
 signal detonated(origin: Vector3, radius: float)
@@ -255,7 +255,8 @@ func _damage_target_with_falloff(
 	radius: float,
 	peak_damage: float,
 ) -> void:
-	var falloff: float = clampf(1.0 - (dist / radius), 0.0, 1.0)
+	var core: float = Tune.data.satchel_core_radius_m
+	var falloff: float = clampf((radius - dist) / maxf(radius - core, 0.001), 0.0, 1.0)
 	var raw_damage: float = peak_damage * falloff
 	if raw_damage <= 0.0:
 		return
@@ -266,15 +267,12 @@ func _damage_target_with_falloff(
 
 	var health: DamageableScript = DamageableScript.find_on(target)
 	if health != null:
-		var scale: float = 1.0
-		var raw_scale: Variant = target.get(&"body_damage_scale")
-		if raw_scale != null:
-			scale = maxf(float(raw_scale), 0.0)
-		var scaled: float = raw_damage * scale
-		var dealt: float = health.damage_for(scaled, false)
+		# an enemy's own Damageable applies `body_damage_scale` (Herald cables): scaling here too cut
+		# a cabled enemy's blast damage twice, to 6.25% (#1562)
+		var dealt: float = health.damage_for(raw_damage, false)
 		if dealt > 0.0:
 			Events.hit_landed.emit(target, hit_point, hit_normal, dealt, false, false)
-			health.apply_damage(scaled, _player, false)
+			health.apply_damage(raw_damage, _player, false)
 	elif target.has_method(&"apply_damage"):
 		var dealt: float = float(target.call(&"damage_for", raw_damage)) \
 				if target.has_method(&"damage_for") else raw_damage
@@ -335,7 +333,9 @@ func _apply_blast_jump(origin: Vector3, los_origin: Vector3, charge_rid: RID) ->
 	else:
 		vy = _player.velocity.y + impulse.y
 
-	_player.launch(Vector3(horiz.x, vy, horiz.z), &"blast")
+	# A downward push on a standing player never lifts them: no `blast` cause, so no landing (#1683).
+	var cause: StringName = &"other" if vy <= 0.0 and _player.is_on_floor() else &"blast"
+	_player.launch(Vector3(horiz.x, vy, horiz.z), cause)
 
 
 func _damage_target(collider: Node) -> Node3D:

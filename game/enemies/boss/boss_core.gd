@@ -38,42 +38,78 @@ const VALVE_CLIPS: Array[StringName] = [&"valve_vent", &"valve_vent_1", &"valve_
 ## A hit this big on a valve or the iris makes the petals brace.
 const HEAVY_HIT_DAMAGE := 40.0
 const FALL_CLIP_S := 1.5
+## The valve's glow surface in the rig (the amber discharge funnel) and its tint while it is not live.
+const RIG_VALVE_GLOW := "core_glow"
+const VALVE_DARK := Color(0.12, 0.1, 0.1, 1.0)
 ## The petals, iris and lids are always shown together: one merged mesh (2 draws instead of 8).
 const RIG_FRAME := "frame"
 const RIG_FRAME_PARTS: Array[String] = ["petal_0", "petal_1", "petal_2", "petal_3", "iris", "iris_lid_up",
 		"iris_lid_down"]
 ## Only the big shapes get the ink outline pass; the Core stays inside its draw budget (#1014).
 const RIG_INKED_PARTS: Array[String] = ["body", "frame"]
-## core.glb is 8.1 m tall; this scale puts its valves on the design's valve ring and height.
-const MODEL_SCALE := 1.4
+## core.glb is 8.1 m tall; this scale puts its valves on the design's valve ring and height. The
+## Core's base sits on the plinth top, 1.5 m above the hall floor (#1604): at 1.16 the valves are
+## about 9.2 m above the base and 10.7 m above the floor, both inside the design's 9-11 m.
+const MODEL_SCALE := 1.16
 ## Valve hitbox height above the valve's base: the discharge funnel.
 const VALVE_HITBOX_LIFT_M := 1.4
 ## How fast the lids snap for the breath, and how fast they open for the finish.
 const IRIS_SNAP_SPEED := 20.0
 const IRIS_SLOW_SPEED := 3.0
+## The wake (#1577): on `boss_started` the lids open for the title card, then close. Visual only.
+const WAKE_EYE_S := 2.0
 const LID_OPEN_DEG := 100.0
 
 signal valve_destroyed(index: int)
 signal iris_killed()
 signal attack_started(kind: StringName)
 signal petals_dropped()
+signal iris_opened()
 ## A plasma bolt left the Core (tests and the controller follow it from here).
 signal bolt_fired(bolt: Node3D)
 ## One flame tick reached `target`.
 signal breath_hit(target: Node3D)
+## The pendulum swing (#566): the tell is over and the core starts to move; then it is home again
+## (also emitted when a swing is cancelled, so the cables can be let go).
+signal swing_started(direction: Vector3)
+signal swing_ended()
+
+## Stages of the fixed arc, as fractions of `boss_swing_s`: wind back and drop, sweep out, come home.
+const SWING_WIND_END := 0.25
+const SWING_OUT_END := 0.65
+## Metres the core pulls back away from the side it is about to sweep, as a fraction of the arc.
+const SWING_WIND_BACK := 0.15
+## The core comes all the way down to head height when the arc is at least this long; shorter arcs dip less.
+const SWING_FULL_DIP_ARC_M := 6.0
+const PLAYER_HEIGHT_M := 1.8
 
 enum State { IDLE, PLASMA_TELL, BREATH_TELL, BREATH_FLAME }
 
 var _state: State = State.IDLE
 var _state_left: float = 0.0
+## Seconds left of a cable-cut stagger: no attack starts while it runs.
+var _stagger_left: float = 0.0
 var _tick_left: float = 0.0
 var _target: Node3D
 var _breath_dir := Vector3.FORWARD
 var _petals_down: bool = false
 var _hang_target_m: float = 0.0
+var _hang_m: float = 0.0
+## Horizontal offset and height change the swing adds to the hang position (heart space).
+var _swing_offset := Vector3.ZERO
+var _swinging: bool = false
+var _swing_tell_left: float = 0.0
+var _swing_time: float = 0.0
+var _swing_dir := Vector3.FORWARD
+var _swing_arc_m: float = 0.0
+var _swing_floor_y: float = 0.0
+var _swing_struck: bool = false
 var _iris_timer: float = 0.0
 var _iris_amount: float = 0.0
 var _iris_dead: bool = false
+var _wake_eye_left: float = 0.0
+## After `boss_defeated` the core is scrap: no glow, no turning, no clips, no attacks (#1577).
+var _dead: bool = false
 var _valve_dead: Array[bool] = [false, false, false]
 var _valves_enabled: bool = true
 var _petal_rest: Array[Transform3D] = []
@@ -88,12 +124,16 @@ var _petals: Array[Node3D] = []
 var _valves: Array[Node3D] = []
 var _valve_boxes: Array[Node3D] = []
 var _valve_health: Array[BossPartDamageable] = []
+## The glb's broken-vent meshes. A `VentBroken` node holds its mesh only while that valve is broken, so
+## three hidden meshes are not carried (and counted) beside the intact ones.
+var _broken_meshes: Array[Mesh] = []
 var _iris: Node3D
 var _iris_health: BossPartDamageable
 var _iris_box: Node3D
 var _lid_up: Node3D
 var _lid_down: Node3D
 var _glow_light: OmniLight3D
+var _bolt_glow: OmniLight3D
 var _flame: Node3D
 var _chime: AudioStreamPlayer3D
 var _roar: AudioStreamPlayer3D
@@ -101,6 +141,8 @@ var _iris_pos_local := Vector3.ZERO
 
 # rigged visual (#1014)
 var _rig: Node3D
+var _flame_mesh: Mesh
+var _flame_cone: MeshInstance3D
 var _rig_player: AnimationPlayer
 var _rig_skeleton: Skeleton3D
 var _rig_shell_mat: ShaderMaterial
@@ -116,19 +158,27 @@ var _rig_start_pending: bool = false
 var _lid_bones: Array[int] = []
 var _lid_closed: Array[Quaternion] = []
 var _lid_open: Array[Quaternion] = []
+var _valve_lit_mats: Dictionary = {} # valve index -> its lit glow material
+var _valve_dark_mat: ShaderMaterial
 
 
 func _ready() -> void:
 	_build()
 	set_physics_process(true)
 	Events.boss_phase_changed.connect(_on_boss_phase_changed)
+	Events.boss_started.connect(_on_boss_started)
+	Events.boss_defeated.connect(_on_boss_defeated)
 
 
 func _exit_tree() -> void:
 	if Events.boss_phase_changed.is_connected(_on_boss_phase_changed):
 		Events.boss_phase_changed.disconnect(_on_boss_phase_changed)
+	if Events.boss_started.is_connected(_on_boss_started):
+		Events.boss_started.disconnect(_on_boss_started)
+	if Events.boss_defeated.is_connected(_on_boss_defeated):
+		Events.boss_defeated.disconnect(_on_boss_defeated)
 	if is_instance_valid(_rig_player):
-		_rig_player.stop()
+		_rig_player.stop(true) # keep the pose: applying the first frame to nodes already out of the tree crashes Godot
 
 
 func _notification(what: int) -> void:
@@ -165,7 +215,7 @@ func drop_petals() -> void:
 
 ## `&"plasma"` or `&"breath"`. False when busy, or when there is nobody to aim at.
 func attack(kind: StringName) -> bool:
-	if _state != State.IDLE or _get_target() == null:
+	if _dead or _state != State.IDLE or _stagger_left > 0.0 or _get_target() == null:
 		return false
 	match kind:
 		&"plasma":
@@ -187,7 +237,7 @@ func set_hang_height(m: float) -> void:
 
 
 func get_hang_height() -> float:
-	return _body.position.y if _body != null else 0.0
+	return _hang_m
 
 
 ## The iris takes damage for `s` seconds (and shows itself), then closes again.
@@ -197,6 +247,7 @@ func open_iris(s: float) -> void:
 	_iris_timer = s
 	_iris_health.locked = false
 	_iris_box.set(&"collision_layer", WEAKPOINT_LAYER)
+	iris_opened.emit()
 
 
 # ---- controller API (BossController, #553) --------------------------------------------------
@@ -206,23 +257,102 @@ func petals_down() -> bool:
 
 
 func is_attacking() -> bool:
-	return _state != State.IDLE
+	return _state != State.IDLE or _swinging
+
+
+## The pendulum swing: after `tell_s` of standing still (the cables groan) the core sweeps along the
+## horizontal `direction` for `arc_m` metres at head height above `floor_y` (world), then comes home.
+## Stepped by `advance()`. False while busy.
+func swing(direction: Vector3, arc_m: float, tell_s: float, floor_y: float) -> bool:
+	if _dead or is_attacking() or _stagger_left > 0.0 or _swing_offset != Vector3.ZERO:
+		return false
+	var flat := Vector3(direction.x, 0.0, direction.z)
+	if flat.length() < 0.01:
+		return false
+	_swinging = true
+	_swing_dir = flat.normalized()
+	_swing_arc_m = arc_m
+	_swing_tell_left = tell_s
+	_swing_time = 0.0
+	_swing_floor_y = floor_y
+	_swing_struck = false
+	return true
+
+
+## True from the tell until the core is home again.
+func is_swinging() -> bool:
+	return _swinging
+
+
+func is_swing_telegraphing() -> bool:
+	return _swinging and _swing_tell_left > 0.0
+
+
+func swing_direction() -> Vector3:
+	return _swing_dir
+
+
+## A cable was cut: the core is knocked off its attack for `seconds`. Any wind-up is cancelled and no
+## attack starts until the stagger is over.
+func stagger(seconds: float) -> void:
+	if seconds <= 0.0:
+		return
+	_stagger_left = maxf(_stagger_left, seconds)
+	cancel_wind_up()
+
+
+## Ends a plasma or breath wind-up (or a breath in progress) now. Starts no stagger.
+func cancel_wind_up() -> void:
+	_cancel_swing()
+	if _state == State.IDLE:
+		return
+	_show_flame(false)
+	_end_attack()
+
+
+func is_staggered() -> bool:
+	return _stagger_left > 0.0
 
 
 func hang_height() -> float:
 	return get_hang_height()
 
 
-## Shows or hides the valves as targets: while off they take no damage (Phase 1, petals on).
+## Shows or hides the valves as targets. While off (Phase 1, and a Phase 2 resume until the controller
+## opens them) they take no damage, no shot or blast can reach them and their amber funnels go dark.
 func set_valves_enabled(on: bool) -> void:
 	_valves_enabled = on
 	for i: int in VALVE_COUNT:
 		_valve_health[i].locked = not on or _valve_dead[i]
+		if not _valve_dead[i]:
+			_valve_boxes[i].set(&"collision_layer", WEAKPOINT_LAYER if on else 0)
+		_rig_light_valve(i, on)
 
 
-## The controller's per-frame call. The core ticks itself in `_physics_process`, so this does nothing.
-func advance(_delta: float) -> void:
-	pass
+## True while valve `index` shows its amber weakpoint glow (live and enabled).
+func is_valve_lit(index: int) -> bool:
+	return _valves_enabled and not _valve_dead[index]
+
+
+## The controller's per-frame call. The core ticks its attacks in `_physics_process`; only the swing
+## runs on the controller's clock (so its tell and arc step deterministically).
+func advance(delta: float) -> void:
+	if not _swinging:
+		return
+	if _swing_tell_left > 0.0:
+		_swing_tell_left -= delta
+		if _swing_tell_left > 0.0001:
+			return
+		_swing_tell_left = 0.0
+		swing_started.emit(_swing_dir)
+		return
+	_swing_time += delta
+	var u: float = clampf(_swing_time / Tune.data.boss_swing_s, 0.0, 1.0)
+	_swing_offset = _swing_pose(u)
+	_apply_body_position()
+	_swing_hit_check()
+	if u >= 1.0:
+		_end_swing()
 
 
 ## Petals back on, valves and iris restored (checkpoint resume at the start of Phase 2).
@@ -231,6 +361,8 @@ func reset() -> void:
 		if tween != null and tween.is_valid():
 			tween.kill()
 	_petal_tweens.clear()
+	_dead = false
+	_wake_eye_left = 0.0
 	_petals_down = false
 	for i: int in PETAL_COUNT:
 		_petals[i].reparent(_body, false)
@@ -248,6 +380,11 @@ func reset() -> void:
 	_iris_health.max_health = Tune.data.boss_iris_hp
 	_iris_health.locked = true
 	_iris_box.set(&"collision_layer", 0)
+	_stagger_left = 0.0
+	_cancel_swing()
+	_swing_offset = Vector3.ZERO # a restart may snap
+	_hang_m = 0.0
+	_apply_body_position()
 	_state = State.IDLE
 	_show_flame(false)
 	_end_attack()
@@ -354,9 +491,14 @@ func _physics_process(delta: float) -> void:
 	if _rig_start_pending:
 		_rig_start_pending = false
 		_rig_rest()
-	_body.position.y = move_toward(_body.position.y, _hang_target_m,
-			Tune.data.boss_core_hang_speed_mps * delta)
+	_stagger_left = maxf(_stagger_left - delta, 0.0)
+	_hang_m = move_toward(_hang_m, _hang_target_m, Tune.data.boss_core_hang_speed_mps * delta)
+	if not _swinging: # a cancelled swing eases home; it hits nobody on the way
+		_swing_offset = _swing_offset.move_toward(Vector3.ZERO, Tune.data.boss_swing_return_mps * delta)
+	_apply_body_position()
 	_update_iris(delta)
+	if _dead:
+		return
 	if _state == State.IDLE or _state == State.PLASMA_TELL:
 		_turn_to_target(delta)
 	match _state:
@@ -387,20 +529,84 @@ func _physics_process(delta: float) -> void:
 				_end_attack()
 
 
+# ---- pendulum swing -------------------------------------------------------------------------
+
+## Offset from the hang position at fraction `u` of the swing: a fixed scripted arc, no rope physics.
+func _swing_pose(u: float) -> Vector3:
+	var arc: float = _swing_arc_m
+	var back: float = -arc * SWING_WIND_BACK
+	var head_y: float = _swing_floor_y + Tune.data.boss_swing_head_height_m - global_position.y
+	var drop: float = (head_y - _hang_m) * clampf(arc / SWING_FULL_DIP_ARC_M, 0.0, 1.0)
+	var x: float
+	var dip: float
+	if u < SWING_WIND_END:
+		var t: float = smoothstep(0.0, 1.0, u / SWING_WIND_END)
+		x = back * t
+		dip = t
+	elif u < SWING_OUT_END:
+		var t: float = smoothstep(0.0, 1.0, (u - SWING_WIND_END) / (SWING_OUT_END - SWING_WIND_END))
+		x = lerpf(back, arc, t)
+		dip = 1.0
+	else:
+		var t: float = smoothstep(0.0, 1.0, (u - SWING_OUT_END) / (1.0 - SWING_OUT_END))
+		x = arc * (1.0 - t)
+		dip = 1.0 - pow(t, 4.0) # stays low until it is nearly home
+	var dir: Vector3 = global_transform.basis.inverse() * _swing_dir
+	return dir * x + Vector3.UP * drop * dip
+
+
+func _apply_body_position() -> void:
+	_body.position = Vector3(0.0, _hang_m, 0.0) + _swing_offset
+
+
+## The hull hits a player once per swing: inside the radius, and neither under nor over it.
+func _swing_hit_check() -> void:
+	if _swing_struck:
+		return
+	var target: Node3D = _get_target()
+	if target == null or not target.has_method(&"apply_damage"):
+		return
+	var base: Vector3 = _body.global_position
+	var flat: Vector3 = target.global_position - base
+	flat.y = 0.0
+	var feet: float = target.global_position.y
+	if flat.length() > Tune.data.boss_swing_hit_radius_m or feet + PLAYER_HEIGHT_M < base.y \
+			or feet > base.y + Tune.data.boss_swing_hit_height_m:
+		return
+	_swing_struck = true
+	target.call(&"apply_damage", Tune.data.boss_swing_damage, self)
+	if target.has_method(&"launch"):
+		var away: Vector3 = flat.normalized() if flat.length() > 0.01 else _swing_dir
+		target.call(&"launch", away * Tune.data.boss_swing_knockback_mps + Vector3.UP * 4.0)
+
+
+func _cancel_swing() -> void:
+	if _swinging:
+		_end_swing()
+
+
+func _end_swing() -> void:
+	_swinging = false
+	_swing_tell_left = 0.0
+	swing_ended.emit()
+
+
 func _end_attack() -> void:
 	_state = State.IDLE
 	_state_left = 0.0
-	_set_glow(SHELL_IDLE_EMISSION, 0.5, 0.0)
+	_set_glow(SHELL_IDLE_EMISSION, 0.0 if _dead else 0.5, 0.0)
 
 
 func _update_iris(delta: float) -> void:
+	if _wake_eye_left > 0.0:
+		_wake_eye_left = maxf(_wake_eye_left - delta, 0.0)
 	if _iris_timer > 0.0:
 		_iris_timer -= delta
 		if _iris_timer <= 0.0 and not _iris_dead:
 			_iris_timer = 0.0
 			_iris_health.locked = true
 			_iris_box.set(&"collision_layer", 0)
-	var wide: bool = _iris_dead or _iris_timer > 0.0 \
+	var wide: bool = _iris_dead or _iris_timer > 0.0 or _wake_eye_left > 0.0 \
 			or _state == State.BREATH_TELL or _state == State.BREATH_FLAME
 	var speed: float = IRIS_SNAP_SPEED if (_state == State.BREATH_TELL \
 			or _state == State.BREATH_FLAME) else IRIS_SLOW_SPEED
@@ -453,11 +659,14 @@ func _launch_bolt() -> void:
 	mat.emission_energy_multiplier = 3.0
 	orb.material_override = mat
 	bolt.add_child(orb)
-	var glow := OmniLight3D.new()
-	glow.light_color = PARRY_CYAN
-	glow.light_energy = 3.0
-	glow.omni_range = 7.0
-	bolt.add_child(glow)
+	# One lamp for the bolts (#798): a bolt takes it only if no other bolt is carrying it; it dies with its bolt.
+	if not is_instance_valid(_bolt_glow) or _bolt_glow.is_queued_for_deletion():
+		_bolt_glow = OmniLight3D.new()
+		_bolt_glow.add_to_group(&"effect_light")
+		_bolt_glow.light_color = PARRY_CYAN
+		_bolt_glow.light_energy = 3.0
+		_bolt_glow.omni_range = 7.0
+		bolt.add_child(_bolt_glow)
 	get_parent().add_child(bolt)
 	bolt.attack.damage = Tune.data.boss_core_plasma_damage
 	bolt.fire(self, _iris_global_position(), target, Tune.data.boss_core_plasma_speed_mps)
@@ -469,8 +678,34 @@ func _launch_bolt() -> void:
 # tween keep running on the core.glb frame, which is just not drawn.
 
 func _on_boss_phase_changed(phase: int) -> void:
+	if phase < 4 and _dead:
+		_revive() # a restart of the fight (debug start or checkpoint resume)
 	if phase == 3 and is_node_ready() and not is_queued_for_deletion():
 		_rig_glare()
+
+
+## The wake (#1577): the lids open for the title card, then close. The iris stays locked.
+func _on_boss_started(_per_phase: Array) -> void:
+	if _dead:
+		_revive()
+	_wake_eye_left = WAKE_EYE_S
+
+
+## The wreck is scrap (#1577): glow off, no flame, idle motion and turning stopped.
+func _on_boss_defeated() -> void:
+	_dead = true
+	_cancel_swing()
+	_wake_eye_left = 0.0
+	_show_flame(false)
+	_end_attack()
+	if _rig_player != null:
+		_rig_player.pause()
+
+
+func _revive() -> void:
+	_dead = false
+	_end_attack()
+	_rig_rest()
 
 
 func _on_part_damaged(amount: float, _source: Node, _is_weakpoint: bool) -> void:
@@ -658,7 +893,7 @@ func _variant(clip: StringName) -> StringName:
 
 
 func _rig_rest() -> void:
-	if _rig_player == null:
+	if _rig_player == null or _dead:
 		return
 	_clip_busy = false
 	_glaring = false
@@ -679,7 +914,7 @@ func _rig_play(clip: StringName, speed: float, forced: bool = true) -> void:
 
 ## Played on the idle frame, so a clip never starts from inside a physics, signal or test step.
 func _play_clip_deferred(clip: StringName) -> void:
-	if is_instance_valid(_rig_player) and _rig_player.is_inside_tree():
+	if not _dead and is_instance_valid(_rig_player) and _rig_player.is_inside_tree():
 		_rig_player.play(clip)
 
 
@@ -707,6 +942,32 @@ func _rig_show_valve(index: int, intact: bool) -> void:
 	if not intact and stump.get_parent() == null:
 		_rig_skeleton.add_child(stump)
 	stump.visible = not intact
+
+
+## The valve's amber glow surface, or a dark copy of it while the valve cannot be shot (art bible:
+## amber is for weakpoints only). Without the rig there is nothing to tint.
+func _rig_light_valve(index: int, lit: bool) -> void:
+	if _rig_player == null:
+		return
+	var node := _rig_meshes.get("valve_%d" % index) as MeshInstance3D
+	if node == null:
+		return
+	for s: int in node.mesh.get_surface_count():
+		var source: Material = node.mesh.surface_get_material(s)
+		if source == null or source.resource_name != RIG_VALVE_GLOW:
+			continue
+		var current := node.get_surface_override_material(s) as ShaderMaterial
+		if current == null:
+			continue
+		if not _valve_lit_mats.has(index):
+			_valve_lit_mats[index] = current
+		if lit:
+			node.set_surface_override_material(s, _valve_lit_mats[index])
+		else:
+			if _valve_dark_mat == null:
+				_valve_dark_mat = (_valve_lit_mats[index] as ShaderMaterial).duplicate() as ShaderMaterial
+				_valve_dark_mat.set_shader_parameter(&"albedo_color", VALVE_DARK)
+			node.set_surface_override_material(s, _valve_dark_mat)
 
 
 func _rig_glare() -> void:
@@ -780,7 +1041,9 @@ func _on_valve_died(_source: Node, _by_weakpoint: bool, index: int) -> void:
 
 func _show_valve_broken(index: int, broken: bool) -> void:
 	(_valves[index].get_node(^"Vent") as Node3D).visible = not broken
-	(_valves[index].get_node(^"VentBroken") as Node3D).visible = broken
+	var vent_broken := _valves[index].get_node(^"VentBroken") as MeshInstance3D
+	vent_broken.visible = broken
+	vent_broken.mesh = _broken_meshes[index] if broken else null
 
 
 func _on_iris_died(_source: Node, _by_weakpoint: bool) -> void:
@@ -819,11 +1082,29 @@ func _iris_global_position() -> Vector3:
 	return _iris.global_position
 
 
+## The tell lamp exists only while an attack glows (#798).
+func _set_tell_light(color: Color, energy: float) -> void:
+	if energy <= 0.0:
+		if _glow_light != null:
+			_body.remove_child(_glow_light)
+			_glow_light.queue_free()
+			_glow_light = null
+		return
+	if _glow_light == null:
+		_glow_light = OmniLight3D.new()
+		_glow_light.name = "TellLight"
+		_glow_light.add_to_group(&"effect_light")
+		_glow_light.position = _iris.position + Vector3(0.0, 0.0, 1.0)
+		_glow_light.omni_range = 16.0
+		_body.add_child(_glow_light)
+	_glow_light.light_color = color
+	_glow_light.light_energy = energy
+
+
 func _set_glow(color: Color, shell_energy: float, light_energy: float) -> void:
 	_shell_mat.emission = color
 	_shell_mat.emission_energy_multiplier = shell_energy
-	_glow_light.light_color = color
-	_glow_light.light_energy = light_energy
+	_set_tell_light(color, light_energy)
 	if _rig_shell_mat != null:
 		_rig_shell_mat.set_shader_parameter(&"emissive_color", color)
 		_rig_shell_mat.set_shader_parameter(&"emissive_energy", shell_energy)
@@ -833,6 +1114,8 @@ func _show_flame(on: bool) -> void:
 	_flame.visible = on
 	if not on:
 		return
+	if _flame_cone.mesh == null:
+		_flame_cone.mesh = _flame_mesh
 	var up: Vector3 = Vector3.UP if absf(_breath_dir.y) < 0.99 else Vector3.RIGHT
 	_flame.global_transform = Transform3D(Basis.looking_at(_breath_dir, up), _iris_global_position())
 
@@ -865,13 +1148,6 @@ func _build() -> void:
 	_build_valves()
 	_build_iris()
 	_build_rig()
-
-	_glow_light = OmniLight3D.new()
-	_glow_light.name = "TellLight"
-	_glow_light.position = _iris.position + Vector3(0.0, 0.0, 1.0)
-	_glow_light.omni_range = 16.0
-	_glow_light.light_energy = 0.0
-	_body.add_child(_glow_light)
 
 	_build_flame()
 	_chime = _make_player("Chime", AudioSynth.CHIME_WAV)
@@ -937,6 +1213,8 @@ func _build_valves() -> void:
 		broken.reparent(valve, true)
 		broken.name = "VentBroken"
 		broken.visible = false
+		_broken_meshes.append((broken as MeshInstance3D).mesh)
+		(broken as MeshInstance3D).mesh = null
 		var box: Node3D = _make_hitbox(&"valve_%d" % i, health, SphereShape3D.new(), 0.6)
 		box.position.y = VALVE_HITBOX_LIFT_M # on the amber discharge funnel
 		valve.add_child(box)
@@ -979,7 +1257,7 @@ func _build_flame() -> void:
 	mesh.top_radius = 0.0
 	mesh.bottom_radius = base_r
 	mesh.height = range_m
-	cone.mesh = mesh
+	_flame_mesh = mesh # given to the cone on the first breath, so an idle Core carries no flame draw
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(1.0, 0.55, 0.12, 0.55)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -991,6 +1269,7 @@ func _build_flame() -> void:
 	# apex (the cylinder's +Y end) at the node origin, base along -Z
 	cone.rotation_degrees.x = 90.0
 	cone.position.z = -range_m * 0.5
+	_flame_cone = cone
 	_flame.add_child(cone)
 	add_child(_flame)
 
@@ -1020,3 +1299,8 @@ func _make_player(node_name: String, stream: AudioStream) -> AudioStreamPlayer3D
 	player.max_distance = 80.0
 	_body.add_child(player)
 	return player
+
+
+## Where the attack visibly starts; the shared token pool's on-screen check reads it.
+func get_attack_visibility_point() -> Vector3:
+	return _iris_global_position() # hangs with `_body`; the root stays on the plinth

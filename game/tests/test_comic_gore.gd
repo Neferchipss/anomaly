@@ -304,3 +304,89 @@ func test_gore_toggle_off_spawns_nothing_and_clears_active() -> void:
 
 	Tune.data.gore_enabled = orig_enabled
 	_unmount(ctx)
+
+
+## Swaps in a stub scene the way a level change does, then puts the test runner's scene back.
+func _change_scene(tree: SceneTree) -> void:
+	var previous: Node = tree.current_scene
+	var stub := Node3D.new()
+	tree.change_scene_to_node(stub)
+	await tree.scene_changed
+	await tree.process_frame
+	if is_instance_valid(previous) and previous.is_inside_tree():
+		tree.current_scene = previous
+	if is_instance_valid(stub):
+		if stub.is_inside_tree():
+			stub.get_parent().remove_child(stub)
+		stub.free()
+
+
+## Fills every gore pool: splats and droplets from a hit, stains and gibs from a weakpoint kill.
+func _stain_the_floor(root: Node3D) -> void:
+	var enemy := Node3D.new()
+	enemy.position = Vector3(0.0, 0.0, -0.8)
+	root.add_child(enemy)
+	Events.hit_landed.emit(enemy, Vector3(0.0, 1.2, -0.8), Vector3.BACK, 80.0, true, false)
+	Events.enemy_killed.emit(enemy, true)
+	root.remove_child(enemy)
+	enemy.free()
+
+
+func _gore_left(gore: GoreVfxScript) -> String:
+	return "decals=%d splats=%d droplets=%d gibs=%d" % [
+		gore.get_active_decal_count(),
+		gore.get_active_splat_count(),
+		gore.get_active_droplet_count(),
+		gore.get_active_gib_count(),
+	]
+
+
+func _gore_is_clean(gore: GoreVfxScript) -> bool:
+	return gore.get_active_decal_count() == 0 \
+		and gore.get_active_splat_count() == 0 \
+		and gore.get_active_droplet_count() == 0 \
+		and gore.get_active_gib_count() == 0
+
+
+func test_scene_change_leaves_no_blood_or_gibs_from_the_last_run() -> void:
+	var orig_enabled: bool = Tune.data.gore_enabled
+	Tune.data.gore_enabled = true
+	var ctx: Dictionary = _mount_gore(true)
+	var tree: SceneTree = ctx["tree"]
+	var gore: GoreVfxScript = ctx["gore"]
+	await tree.physics_frame
+	await tree.physics_frame
+
+	_stain_the_floor(ctx["root"])
+	if gore.get_active_decal_count() == 0 or gore.get_active_splat_count() == 0 \
+			or gore.get_active_droplet_count() == 0 or gore.get_active_gib_count() == 0:
+		fail("setup should fill every gore pool before the scene change (%s)" % _gore_left(gore))
+
+	await _change_scene(tree)
+	if not _gore_is_clean(gore):
+		fail("a new scene should start with no gore from the last run (%s)" % _gore_left(gore))
+
+	Tune.data.gore_enabled = orig_enabled
+	_unmount(ctx)
+
+
+func test_same_scene_restart_leaves_no_blood_or_gibs() -> void:
+	var orig_enabled: bool = Tune.data.gore_enabled
+	Tune.data.gore_enabled = true
+	var ctx: Dictionary = _mount_gore(true)
+	var tree: SceneTree = ctx["tree"]
+	var gore: GoreVfxScript = ctx["gore"]
+	await tree.physics_frame
+	await tree.physics_frame
+
+	_stain_the_floor(ctx["root"])
+	if gore.get_active_decal_count() == 0 or gore.get_active_gib_count() == 0:
+		fail("setup should leave stains and gibs before the restart (%s)" % _gore_left(gore))
+
+	# Pause RESTART ARENA and the death screen's restart both send this and keep the scene.
+	Events.restart_requested.emit()
+	if not _gore_is_clean(gore):
+		fail("a same-scene restart should clear gore from the last run (%s)" % _gore_left(gore))
+
+	Tune.data.gore_enabled = orig_enabled
+	_unmount(ctx)

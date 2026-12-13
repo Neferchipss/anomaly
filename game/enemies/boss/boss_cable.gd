@@ -40,6 +40,20 @@ const MODEL_SEGMENT_M := 1.5
 ## Width scale of the model's segment collar so ten of them read as one cable (see `boss_cable_thickness_m`).
 const MODEL_WIDTH_SCALE := 0.45
 const DEAD_ANCHOR := Color(0.12, 0.1, 0.1)
+## The rigged runtime model (#989): ten rigid 1.5 m segments hanging down -Y from the anchor at its origin.
+## Its clips are seeked from the game's own timing (the game drives the animation, never the reverse).
+const RIG_PATH := "res://art/enemies/boss/boss_siphon_cable_rigged_runtime.glb"
+const RIG_LENGTH_M := 15.0
+const RIG_IDLE := &"idle"
+const RIG_LASH := &"lash"
+const RIG_SNAP := &"snap"
+## Clip times (s) of `lash`: the 0.5 s tell ends at 0.5, the whip runs to ~0.8, the recoil to the end.
+const RIG_LASH_TELL_END_S := 0.5
+const RIG_LASH_WHIP_END_S := 0.8
+const RIG_LASH_END_S := 2.6
+const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+## Where the dead cable's tip hangs above the floor.
+const RIG_DEAD_TIP_M := 0.9
 
 ## Meshes pulled out of the glb once and shared by every cable: `segment`, `end_clamp`, `anchor`,
 ## `anchor_broken` (name -> Mesh). Empty if the model cannot load.
@@ -72,7 +86,19 @@ var _fall_to: PackedVector3Array = PackedVector3Array()
 var _segments: Array[MeshInstance3D] = []
 var _end_clamp: MeshInstance3D
 var _cable_mat: StandardMaterial3D
+var _rig: Node3D
+var _rig_player: AnimationPlayer
+var _rig_body: MeshInstance3D
+var _rig_anchor: MeshInstance3D
+var _rig_cable_mats: Array[ShaderMaterial] = []
+var _rig_clip: StringName = &""
+var _rig_dir: Vector3 = Vector3.DOWN
+var _rig_face: Vector3 = Vector3.FORWARD
+var _snap_t: float = 0.0
 var _anchor_mat: StandardMaterial3D
+## Paints the anchor's joined hardware; shared by every cable (the glb's own colours).
+static var _hardware_mat: StandardMaterial3D
+var _rope_color: Color = CABLE_COLOR
 ## The amber weakpoint hurtbox (alias of `$Anchor`, for the boss controller).
 var anchor: Area3D
 
@@ -94,8 +120,10 @@ func _ready() -> void:
 	_attack.attacker = self
 	_attack.parried.connect(_on_lash_parried)
 	_attack.landed.connect(_on_lash_landed)
+	BossTellLight.attach(_tell)
 	_segment_root.top_level = true
 	_build_visuals()
+	_build_rig()
 	if not _core_point.is_finite():
 		_core_point = _anchor_point() + Vector3.DOWN * Tune.data.boss_cable_hang_m
 	_tip = _core_end()
@@ -107,7 +135,8 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-## The shared meshes of `siphon_cable.glb` (loaded once, the same resources for every cable).
+## The shared meshes of `siphon_cable.glb` (loaded once, the same resources for every cable), each joined
+## to one surface (plus the anchor's weakpoint) by `BossCablePalette`.
 static func get_model_meshes() -> Dictionary:
 	if not _model_meshes.is_empty():
 		return _model_meshes
@@ -118,7 +147,9 @@ static func get_model_meshes() -> Dictionary:
 			["anchor", "siphon_anchor"], ["anchor_broken", "siphon_anchor_broken"]]:
 		var src: MeshInstance3D = root.find_child(pair[1], true, false) as MeshInstance3D
 		if src != null:
-			_model_meshes[pair[0]] = src.mesh
+			# the segment's surface keeps the rope's name: the taut tint is applied to it
+			var carrier: String = "siphon_cable" if pair[0] == "segment" else "siphon_hardware"
+			_model_meshes[pair[0]] = BossCablePalette.join(src.mesh, carrier)
 	root.free()
 	return _model_meshes
 
@@ -159,10 +190,14 @@ func lash(target: Node3D = null) -> void:
 	_attack.damage = Tune.data.boss_cable_lash_damage
 	_attack.arm()
 	var tip_meshes: Array[MeshInstance3D] = []
-	for i: int in TELL_SEGMENTS:
-		var idx: int = _live_segment_count() - 1 - i
-		if idx >= 0:
-			tip_meshes.append(_segments[idx])
+	_aim_rig_lean()
+	if _rig_body != null:
+		tip_meshes.append(_rig_body) # the whole rig glows cyan: it is one skinned mesh
+	else:
+		for i: int in TELL_SEGMENTS:
+			var idx: int = _live_segment_count() - 1 - i
+			if idx >= 0:
+				tip_meshes.append(_segments[idx])
 	_tell.start_tell(Tune.data.boss_cable_lash_tell_s, tip_meshes)
 	lash_started.emit()
 	lashed.emit()
@@ -197,6 +232,9 @@ func reset() -> void:
 	_anchor_mat.albedo_color = AMBER
 	_anchor_mat.emission_enabled = true
 	_show_live_anchor()
+	_snap_t = 0.0
+	_rig_clip = &""
+	_rig_dir = Vector3.DOWN
 	_enter(State.HANG)
 	_tip = _core_end()
 	_pose_chain()
@@ -307,6 +345,7 @@ func advance(delta: float) -> void:
 			pass
 	if state != State.FALL and state != State.SLACK:
 		_pose_chain()
+	_pose_rig(delta)
 
 
 # --- lash -------------------------------------------------------------------------------------------
@@ -354,7 +393,7 @@ func _check_whip_hit() -> void:
 		_attack.strike(target, _tip)
 
 
-func _on_lash_parried(_by: Node) -> void:
+func _on_lash_parried(by: Node) -> void:
 	if _cut_done or not is_lashing():
 		return
 	_attack.disarm()
@@ -364,7 +403,15 @@ func _on_lash_parried(_by: Node) -> void:
 		_severed += 1
 	lash_parried.emit()
 	# bonus damage straight to the anchor (no weakpoint multiplier); may cut the cable
-	_damageable.apply_damage(Tune.data.boss_cable_parry_anchor_damage, self, false)
+	var bonus: float = Tune.data.boss_cable_parry_anchor_damage
+	var dealt: float = _damageable.damage_for(bonus, false)
+	if dealt > 0.0:
+		# the damage number pops at the anchor, like a shot (#1571); not a weakpoint hit, so no Rage
+		var at: Vector3 = _anchor.global_position
+		var from: Vector3 = (by as Node3D).global_position if by is Node3D else at + Vector3.UP
+		var normal: Vector3 = from.direction_to(at) if not from.is_equal_approx(at) else Vector3.UP
+		Events.hit_landed.emit(self, at, normal, dealt, false, false)
+	_damageable.apply_damage(bonus, self, false)
 	if not _cut_done:
 		_enter(State.RECOVER)
 
@@ -394,6 +441,7 @@ func _on_anchor_died(_source: Node, _by_weakpoint: bool) -> void:
 	var models: Dictionary = get_model_meshes()
 	if models.has("anchor_broken"):
 		_anchor_mesh.mesh = models["anchor_broken"]
+		_paint_anchor(models["anchor_broken"])
 	_fall_from = _points.duplicate()
 	_fall_to = _slack_pose()
 	_enter(State.FALL)
@@ -436,7 +484,19 @@ func _update_taut(delta: float) -> void:
 	_taut_amount = move_toward(_taut_amount, 1.0 if _taut else 0.0, delta * rate)
 	if before < 1.0 and _taut_amount >= 1.0:
 		taut_ready.emit()
-	_cable_mat.albedo_color = CABLE_COLOR.lerp(TAUT_COLOR, _taut_amount)
+	_set_rope_color(CABLE_COLOR.lerp(TAUT_COLOR, _taut_amount))
+
+
+func _set_rope_color(color: Color) -> void:
+	if color == _rope_color:
+		return
+	_rope_color = color
+	for mat: ShaderMaterial in _rig_cable_mats:
+		mat.set_shader_parameter(&"albedo_color", color)
+	if _cable_mat.albedo_texture != null:
+		BossCablePalette.set_rope_color(_cable_mat, color)
+	else:
+		_cable_mat.albedo_color = color
 
 
 # --- geometry --------------------------------------------------------------------------------------
@@ -525,11 +585,11 @@ func _apply_points() -> void:
 func _build_visuals() -> void:
 	var thick: float = Tune.data.boss_cable_thickness_m
 	var models: Dictionary = get_model_meshes()
-	_cable_mat = StandardMaterial3D.new()
-	_cable_mat.albedo_color = CABLE_COLOR
-	_cable_mat.roughness = 0.55
 	var seg_mesh: Mesh = models.get("segment", null)
 	if seg_mesh == null:
+		_cable_mat = StandardMaterial3D.new()
+		_cable_mat.albedo_color = CABLE_COLOR
+		_cable_mat.roughness = 0.55
 		var cyl: CylinderMesh = CylinderMesh.new()
 		cyl.top_radius = thick * 0.5
 		cyl.bottom_radius = thick * 0.5
@@ -537,21 +597,22 @@ func _build_visuals() -> void:
 		cyl.radial_segments = 8
 		cyl.rings = 1
 		seg_mesh = cyl
-	var cable_surface: int = surface_index(seg_mesh, "siphon_cable")
+	else:
+		_cable_mat = BossCablePalette.material(CABLE_COLOR, 0.55)
+		# the segments are mirrored to hang a -> b: two-sided shading would light the rope from the wrong side
+		_cable_mat.cull_mode = BaseMaterial3D.CULL_BACK
 	for i: int in Tune.data.boss_cable_segments:
 		var mesh: MeshInstance3D = MeshInstance3D.new()
 		mesh.name = "Segment%d" % i
 		mesh.mesh = seg_mesh
-		if seg_mesh is CylinderMesh:
-			mesh.material_override = _cable_mat
-		elif cable_surface >= 0:
-			mesh.set_surface_override_material(cable_surface, _cable_mat) # taut tint on the rope only
+		_paint_chain_part(mesh)
 		_segment_root.add_child(mesh)
 		_segments.append(mesh)
 	if models.has("end_clamp"):
 		_end_clamp = MeshInstance3D.new()
 		_end_clamp.name = "EndClamp"
 		_end_clamp.mesh = models["end_clamp"]
+		_paint_chain_part(_end_clamp)
 		_segment_root.add_child(_end_clamp)
 	_points.resize(_segments.size() + 1)
 	_anchor_mat = StandardMaterial3D.new()
@@ -567,6 +628,7 @@ func _show_live_anchor() -> void:
 	var models: Dictionary = get_model_meshes()
 	if models.has("anchor"):
 		_anchor_mesh.mesh = models["anchor"]
+		_paint_anchor(models["anchor"])
 		var idx: int = surface_index(models["anchor"], "siphon_weakpoint")
 		if idx >= 0:
 			_anchor_mesh.set_surface_override_material(idx, _anchor_mat)
@@ -574,10 +636,161 @@ func _show_live_anchor() -> void:
 		_anchor_mesh.material_override = _anchor_mat
 
 
+## One material for the whole chain; the taut tint repaints the rope's palette pixel only.
+func _paint_chain_part(part: MeshInstance3D) -> void:
+	if part.mesh is CylinderMesh:
+		part.material_override = _cable_mat
+	else:
+		part.set_surface_override_material(0, _cable_mat)
+
+
+func _paint_anchor(mesh: Mesh) -> void:
+	if _hardware_mat == null:
+		_hardware_mat = BossCablePalette.material()
+	for i: int in _anchor_mesh.get_surface_override_material_count():
+		_anchor_mesh.set_surface_override_material(i, null)
+	_anchor_mesh.set_surface_override_material(0, _hardware_mat)
+
+
 func _update_anchor_glow() -> void:
 	if _cut_done:
 		return
 	_anchor_mat.emission_energy_multiplier = 0.55 + (3.0 if _flash_left > 0.0 else 0.0) + 0.5 * _taut_amount
+
+
+# --- rigged model ----------------------------------------------------------------------------------
+
+## Instances the runtime glb under the (top-level) segment root and hides the procedural cylinders.
+## Without the glb (not imported) the procedural chain stays drawn.
+func _build_rig() -> void:
+	if not ResourceLoader.exists(RIG_PATH, "PackedScene"):
+		push_warning("BossCable: %s is not imported; the procedural chain stays drawn" % RIG_PATH)
+		return
+	_rig = (ResourceLoader.load(RIG_PATH, "PackedScene") as PackedScene).instantiate() as Node3D
+	_rig.name = "Rig"
+	_segment_root.add_child(_rig)
+	_rig_player = _rig.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_rig_body = _rig.find_child("boss_siphon_cable", true, false) as MeshInstance3D
+	_rig_anchor = _rig.find_child("boss_siphon_cable_anchor", true, false) as MeshInstance3D
+	if _rig_player == null or _rig_body == null or _rig_anchor == null:
+		push_warning("BossCable: the rigged cable model is missing its player or meshes")
+		_segment_root.remove_child(_rig)
+		_rig.free()
+		_rig = null
+		_rig_body = null
+		return
+	for mesh: MeshInstance3D in _segments:
+		mesh.layers = 0
+		mesh.mesh = null # nothing to draw (and none counted by the perf budget); the nodes still carry the chain's pose
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if _end_clamp != null:
+		_end_clamp.layers = 0
+		_end_clamp.mesh = null
+		_end_clamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_anchor_mesh.layers = 0
+	_rig_anchor.add_to_group(&"weakpoint") # it draws the amber weakpoint in the rig's place
+	_apply_rig_materials()
+
+
+## The glb's materials go to the comic shader by name; the amber weakpoint keeps `_anchor_mat`
+## (so the hit flash, the lights-out and the 'cut' darkening work as before).
+func _apply_rig_materials() -> void:
+	var made: Dictionary = {}
+	for mesh_node: MeshInstance3D in [_rig_body, _rig_anchor]:
+		for i: int in mesh_node.mesh.get_surface_count():
+			var source: Material = mesh_node.mesh.surface_get_material(i)
+			var mat_name: String = source.resource_name if source != null else ""
+			if mat_name == "siphon_weakpoint":
+				mesh_node.set_surface_override_material(i, _anchor_mat)
+				continue
+			if not (source is BaseMaterial3D):
+				continue
+			if not made.has(mat_name):
+				var mat := ShaderMaterial.new()
+				mat.shader = COMIC_SHADER
+				mat.set_shader_parameter(&"albedo_color", (source as BaseMaterial3D).albedo_color)
+				mat.set_shader_parameter(&"band_mid_brightness", 0.70)
+				mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
+				mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+				mat.set_shader_parameter(&"specular_strength", 0.06)
+				mat.set_shader_parameter(&"specular_exponent", 18.0)
+				made[mat_name] = mat
+				if mat_name == "siphon_cable":
+					mat.set_shader_parameter(&"albedo_color", CABLE_COLOR)
+					_rig_cable_mats.append(mat)
+			mesh_node.set_surface_override_material(i, made[mat_name])
+
+
+## Which way the lash leans (the clip's whip leans toward the rig's -Z): at the lash target.
+func _aim_rig_lean() -> void:
+	var target: Node3D = _lash_target_node()
+	if target == null:
+		return
+	var flat: Vector3 = target.global_position - global_position
+	flat.y = 0.0
+	if flat.length() > 0.01:
+		_rig_face = flat.normalized()
+
+
+## The clip and the time in it for the current game state: [clip, seconds].
+func _rig_clip_time() -> Array:
+	var swing_s: float = Tune.data.boss_cable_lash_swing_s
+	var lash_s: float = swing_s + Tune.data.boss_cable_lash_whip_s
+	var recover_s: float = Tune.data.boss_cable_lash_recover_s + swing_s
+	if _cut_done:
+		return [RIG_SNAP, _snap_t]
+	match state:
+		State.TELL:
+			var tell: float = clampf(_state_t / Tune.data.boss_cable_lash_tell_s, 0.0, 1.0)
+			return [RIG_LASH, RIG_LASH_TELL_END_S * tell]
+		State.SWING:
+			var u: float = clampf(_state_t / lash_s, 0.0, 1.0)
+			return [RIG_LASH, lerpf(RIG_LASH_TELL_END_S, RIG_LASH_WHIP_END_S, u)]
+		State.WHIP:
+			var w: float = clampf((swing_s + _state_t) / lash_s, 0.0, 1.0)
+			return [RIG_LASH, lerpf(RIG_LASH_TELL_END_S, RIG_LASH_WHIP_END_S, w)]
+		State.RECOVER:
+			var r: float = clampf(_state_t / recover_s, 0.0, 1.0)
+			return [RIG_LASH, lerpf(RIG_LASH_WHIP_END_S, RIG_LASH_END_S, r)]
+	# each cable sways on its own phase so four of them do not move as one
+	var idle_len: float = _rig_player.get_animation(RIG_IDLE).length
+	return [RIG_IDLE, fmod(_time + float(get_instance_id() % 40) * 0.1, idle_len)]
+
+
+func _pose_rig(delta: float) -> void:
+	if _rig == null:
+		return
+	if _cut_done:
+		_snap_t += delta
+	var ct: Array = _rig_clip_time()
+	var clip: StringName = ct[0]
+	if clip != _rig_clip:
+		_rig_clip = clip
+		_rig_player.play(clip)
+		_rig_player.pause()
+	_rig_player.seek(minf(ct[1], _rig_player.get_animation(clip).length), true)
+	# the rig hangs from the anchor toward the tip (the game's own chain end), stretched to reach it
+	var root: Vector3 = _anchor_point()
+	var dir: Vector3 = Vector3.DOWN
+	var length: float = maxf(Tune.data.boss_anchor_height_m - RIG_DEAD_TIP_M, 1.0)
+	if not _cut_done:
+		var chord: Vector3 = _tip - root
+		if chord.length() > 0.5:
+			dir = chord.normalized()
+			length = clampf(chord.length(), 2.0, RIG_LENGTH_M * 1.5)
+	if _cut_done and _rig_dir.dot(dir) < 0.9999:
+		_rig_dir = _rig_dir.slerp(dir, clampf(delta * 6.0, 0.0, 1.0)) # the snapped cable swings down
+	else:
+		_rig_dir = dir
+	var down: Vector3 = _rig_dir.normalized()
+	var face: Vector3 = _rig_face - down * _rig_face.dot(down)
+	if face.length() < 0.05:
+		face = Vector3.FORWARD
+	face = face.normalized()
+	var y_axis: Vector3 = -down
+	var z_axis: Vector3 = -face
+	var x_axis: Vector3 = y_axis.cross(z_axis)
+	_rig.global_transform = Transform3D(Basis(x_axis, y_axis * (length / RIG_LENGTH_M), z_axis), root)
 
 
 func _enter(next: State) -> void:
@@ -590,12 +803,24 @@ func set_weakpoint_enabled(on: bool) -> void:
 	if _cut_done:
 		return
 	_anchor.collision_layer = 4 if on else 0
+	# no blast or stray hit reaches it either while it is not live (#1568)
+	(_damageable as BossPartDamageable).locked = not on
 	# the modelled housing stays; only the amber weakpoint goes dark when it cannot be shot
 	_anchor_mat.emission_enabled = on
 	_anchor_mat.albedo_color = AMBER if on else DEAD_ANCHOR
+
+
+## True while the anchor shows its amber weakpoint glow (the phase has it live).
+func is_weakpoint_lit() -> bool:
+	return not _cut_done and _anchor_mat != null and _anchor_mat.emission_enabled
 
 
 ## Kills the anchor through the damage contract (what a lethal shot does).
 func kill_weakpoint() -> void:
 	if _damageable.health > 0.0:
 		_damageable.apply_damage(_damageable.health, null, true)
+
+
+## Where the attack visibly starts; the shared token pool's on-screen check reads it.
+func get_attack_visibility_point() -> Vector3:
+	return _tip

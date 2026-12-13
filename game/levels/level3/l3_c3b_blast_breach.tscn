@@ -6,6 +6,10 @@
 [ext_resource type="Script" path="res://levels/level3/l3_cracked_barricade.gd" id="barricade"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_11.tscn" id="sg_sign_11"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_12.tscn" id="sg_sign_12"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_posed_jackal_shell.tscn" id="sg_tableau_posed_jackal_shell"]
+
 [ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="l3tex_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_plaster_mudbrick.png" id="l3tex_trim_plaster_mudbrick"]
@@ -183,7 +187,9 @@ transform = Transform3D(0.86603, 0, -0.5, -0.35355, 0.70711, -0.61237, 0.35355, 
 light_color = Color(1, 0.9, 0.78, 1)
 light_energy = 1.2
 shadow_enabled = true
-directional_shadow_max_distance = 220.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.2
+directional_shadow_max_distance = 60.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -1805,15 +1811,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -36)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.2
 omni_range = 8
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="ExitWarm" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -224)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2
 omni_range = 14
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign11" parent="LevelSigns" instance=ExtResource("sg_sign_11")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 9.0, 0.0, -50.0)
+
+[node name="Sign12" parent="LevelSigns" instance=ExtResource("sg_sign_12")]
+transform = Transform3D(0.939693, 0, -0.342020, 0, 1, 0, 0.342020, 0, 0.939693, -7.3, 6.5, -125.0)
+
+[node name="TableauPosedJackalShell" parent="LevelSigns" instance=ExtResource("sg_tableau_posed_jackal_shell")]
+transform = Transform3D(0.866025, 0, 0.500000, 0, 1, 0, -0.500000, 0, 0.866025, 9.0, 0.0, -85.0)
 
 [node name="InkMerge" type="Node3D" parent="."]
 script = ExtResource("30_inkmerge")

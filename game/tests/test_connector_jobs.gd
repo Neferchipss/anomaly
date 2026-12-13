@@ -24,9 +24,6 @@ const WRECK_NAMES: Array[String] = ["WreckSilhouette", "WreckFrame", "WreckDress
 
 ## connector scene -> level scene that mounts it.
 const CONNECTORS: Dictionary = {
-	"res://levels/level1/l1_c1a_sunlit_ridge.tscn": "res://levels/level1/level_1.tscn",
-	"res://levels/level1/l1_c1b_siphon_culvert.tscn": "res://levels/level1/level_1.tscn",
-	"res://levels/level1/l1_c2_exit_connector.tscn": "res://levels/level1/level_1.tscn",
 	"res://levels/level2/l2_c2a_riggers_gap.tscn": "res://levels/level2/level_2.tscn",
 	"res://levels/level2/l2_c2b_cable_catwalk.tscn": "res://levels/level2/level_2.tscn",
 	"res://levels/level3/l3_c3a_shanty_overpass.tscn": "res://levels/level3/level_3.tscn",

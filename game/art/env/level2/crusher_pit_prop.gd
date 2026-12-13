@@ -63,6 +63,8 @@ func _ready() -> void:
 	add_child(inst)
 	_restyle(inst)
 	_apply_shadows()
+	# Distance cull by size class (#780); before the hulls, which carry their own.
+	LevelStreaming.apply_visibility_range(self)
 	if ink_hull:
 		InkHull.add_hulls(inst, OUTLINE_GROW_M, _is_outlined)
 

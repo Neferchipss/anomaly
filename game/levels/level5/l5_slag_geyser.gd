@@ -7,6 +7,9 @@ extends Node3D
 
 enum State { IDLE, TELL, ACTIVE }
 
+## Emitted once each time the geyser changes into its tell (the crack starts), at its floor point.
+signal geyser_started(at: Vector3)
+
 ## Seconds of orange crack glow before the column (DESIGN: 1.5 s).
 @export_range(0.2, 5.0, 0.1) var tell_s: float = 1.5
 ## Seconds the column stands.
@@ -23,10 +26,10 @@ enum State { IDLE, TELL, ACTIVE }
 var _running: bool = false
 var _clock_s: float = 0.0
 var _state: State = State.IDLE
+var _suppressed: bool = false
 
 var _crack: MeshInstance3D
 var _column: MeshInstance3D
-var _light: OmniLight3D
 
 
 func _ready() -> void:
@@ -38,9 +41,9 @@ func _ready() -> void:
 ## the scene stays small and each geyser glows on its own clock.
 func _build_visuals() -> void:
 	var crack_mat := StandardMaterial3D.new()
-	crack_mat.albedo_color = Color(0.2, 0.05, 0.02)
-	crack_mat.emission_enabled = true
-	crack_mat.emission = Color(1.0, 0.45, 0.1)
+	# Unshaded like the floor veins: emission on top of albedo washes out towards amber.
+	crack_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	crack_mat.albedo_color = Color(0.82, 0.33, 0.17)
 	var disc := CylinderMesh.new()
 	disc.top_radius = column_radius_m
 	disc.bottom_radius = column_radius_m
@@ -55,7 +58,7 @@ func _build_visuals() -> void:
 	var col_mat := StandardMaterial3D.new()
 	col_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	col_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	col_mat.albedo_color = Color(1.0, 0.5, 0.1, 0.78)
+	col_mat.albedo_color = Color(0.82, 0.33, 0.17, 0.78)
 	var pillar := CylinderMesh.new()
 	pillar.top_radius = column_radius_m * 0.8
 	pillar.bottom_radius = column_radius_m
@@ -74,6 +77,7 @@ func start() -> void:
 	if _running:
 		return
 	_running = true
+	_suppressed = false
 	_clock_s = start_offset_s
 	_refresh_state()
 
@@ -84,6 +88,22 @@ func stop() -> void:
 	_clock_s = 0.0
 	_state = State.IDLE
 	_apply_visuals()
+
+
+## While suppressed (a broken valve cleared this sector) the geyser is idle and its clock stands still.
+func set_suppressed(on: bool) -> void:
+	if on == _suppressed:
+		return
+	_suppressed = on
+	if on:
+		_state = State.IDLE
+	else:
+		_refresh_state()
+	_apply_visuals()
+
+
+func is_suppressed() -> bool:
+	return _suppressed
 
 
 func is_running() -> bool:
@@ -106,6 +126,18 @@ func cycle_s() -> float:
 	return rest_s + tell_s + active_s
 
 
+## 0 when quiet, 0.25..1 through the tell, 1 while the column is up. The stage's shared lamp follows it.
+func glow_level() -> float:
+	if not _running:
+		return 0.0
+	match _state:
+		State.TELL:
+			return 0.25 + 0.75 * tell_progress()
+		State.ACTIVE:
+			return 1.0
+	return 0.0
+
+
 ## 0..1 progress through the tell (for the crack glow).
 func tell_progress() -> float:
 	if _state != State.TELL:
@@ -125,7 +157,7 @@ func column_contains(p: Vector3) -> bool:
 ## Advances the cycle by `delta` seconds and burns `target` (anything with `apply_damage`) if it
 ## stands in the column.
 func step(delta: float, target: Node3D = null) -> void:
-	if not _running:
+	if not _running or _suppressed:
 		return
 	_clock_s += delta
 	_refresh_state()
@@ -136,6 +168,7 @@ func step(delta: float, target: Node3D = null) -> void:
 
 
 func _refresh_state() -> void:
+	var prev: State = _state
 	var t: float = fmod(_clock_s, cycle_s())
 	if t < rest_s:
 		_state = State.IDLE
@@ -143,32 +176,16 @@ func _refresh_state() -> void:
 		_state = State.TELL
 	else:
 		_state = State.ACTIVE
+	if _state == State.TELL and prev != State.TELL:
+		geyser_started.emit(global_position)
 
 
 func _apply_visuals() -> void:
-	var glow: float = 0.0
-	match _state:
-		State.TELL:
-			glow = 0.25 + 0.75 * tell_progress()
-		State.ACTIVE:
-			glow = 1.0
+	var glow: float = glow_level()
 	if _crack != null:
 		_crack.visible = _running and _state != State.IDLE
 		var mat := _crack.material_override as StandardMaterial3D
 		if mat != null:
-			mat.emission_energy_multiplier = 0.5 + 4.0 * glow
+			mat.albedo_color = Color(0.82, 0.33, 0.17).darkened(0.55 * (1.0 - glow))
 	if _column != null:
 		_column.visible = _state == State.ACTIVE
-	# The glow lamp exists only while the geyser tells or erupts: eight idle lamps are 8 of the level's light budget.
-	if _running and _state != State.IDLE:
-		if _light == null:
-			_light = OmniLight3D.new()
-			_light.name = &"Glow"
-			_light.light_color = Color(1.0, 0.5, 0.15)
-			_light.omni_range = 7.0
-			_light.position = Vector3(0.0, 1.2, 0.0)
-			add_child(_light)
-		_light.light_energy = 0.6 + 3.0 * glow
-	elif _light != null:
-		_light.queue_free()
-		_light = null

@@ -1,5 +1,6 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=38 format=3]
 
+[ext_resource type="Script" path="res://art/env/level5/l5_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/level5/l5_a1_furnace_foundry.gd" id="ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
@@ -23,6 +24,9 @@
 [ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_industrial_steel.png" id="tx_steel"]
 [ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_ground.png" id="tx_ground"]
 [ext_resource type="Script" path="res://levels/level5/l5_exit_lamps.gd" id="exitlamps"]
+[ext_resource type="NavigationMesh" path="res://levels/level5/l5_a1_furnace_foundry_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l5_a1_furnace_foundry_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("b08")
@@ -294,9 +298,9 @@ size = Vector3(41, 0.4, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingSouth" type="CSGBox3D" parent="Geometry/Rings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 16.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.45, 16.25)
 use_collision = true
-size = Vector3(41, 1.2, 2.5)
+size = Vector3(41, 1.1, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingWest" type="CSGBox3D" parent="Geometry/Rings"]
@@ -726,24 +730,36 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 3.6, -21.5)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.2
 omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PitGlow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
 light_color = Color(1, 0.62, 0.34, 1)
 light_energy = 3.0
 omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="SteelFill_1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, 0)
 light_color = Color(0.82, 0.86, 0.95, 1)
 light_energy = 1.6
 omni_range = 36.0
+distance_fade_enabled = true
+distance_fade_begin = 61.0
+distance_fade_length = 10.0
 
 [node name="SteelFill_2" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, 0)
 light_color = Color(0.82, 0.86, 0.95, 1)
 light_energy = 1.6
 omni_range = 36.0
+distance_fade_enabled = true
+distance_fade_begin = 61.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 27.5)
@@ -830,7 +846,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 16.3)
 shape = SubResource("trigger_shape")
 
 [node name="CheckpointSpawn" type="Marker3D" parent="Arena"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 24.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 18.5)
 
 [node name="Doors" type="Node3D" parent="Arena"]
 
@@ -947,3 +963,13 @@ mesh = SubResource("m_exit_lamp")
 [node name="Lamp12" type="MeshInstance3D" parent="ExitLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -17.6)
 mesh = SubResource("m_exit_lamp")
+
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("decals_script")
+arena = "a1"
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]

@@ -2,14 +2,17 @@ class_name GoreVfx
 extends Node3D
 ## Comic-book gore manager: pooled ink-splat hit bursts (amber-tinted on weakpoints),
 ## pooled projected `Decal` blood stains on nearby surfaces on kill, and pooled chunky
-## `#141012` ink-outlined 3D gibs on big kills (weakpoint or damage >= `gore_gib_damage_threshold`).
+## `#141012` ink-outlined 3D gibs on big kills: weakpoint, damage >= `gore_gib_damage_threshold`,
+## Rage shot, volley within its full-damage range, or satchel blast.
 ##
-## Driven strictly by `Events` (`hit_landed`, `enemy_killed`, `explosion`); never touches
+## Driven strictly by `Events` (`weapon_fired`, `hit_landed`, `enemy_killed`, `explosion`); never touches
 ## enemies or weapons. Respects `Tune.data.gore_enabled` for every effect.
 
 const SHADER_INK_SPLAT := preload("res://shaders/vfx/spatial_vfx_ink_splat.gdshader")
 const SHADER_GIB := preload("res://shaders/vfx/spatial_vfx_comic_gib.gdshader")
 const SHADER_GIB_OUTLINE := preload("res://shaders/vfx/spatial_vfx_comic_gib_outline.gdshader")
+const BreakableScript := preload("res://systems/breakable/breakable.gd")
+const SecretPadlockScript := preload("res://systems/secret/secret_padlock.gd")
 
 const SHAPE_SPLAT_BURST := 0.0
 const SHAPE_INK_DROPLET := 1.0
@@ -67,6 +70,10 @@ var _droplet_seed: PackedFloat32Array = PackedFloat32Array()
 # --- Pooled Decal nodes for kill blood stains ---
 var _decal_root: Node3D
 var _decals: Array[Decal] = []
+## The web build (Compatibility renderer) does not draw Decal nodes, so each pooled Decal carries a flat alpha
+## quad that stands in for it there. Desktop never builds the quads.
+var use_quad_fallback: bool = OS.has_feature("web")
+var _decal_quads: Array[MeshInstance3D] = []
 var _decal_active: PackedByteArray = PackedByteArray()
 var _decal_age: PackedFloat32Array = PackedFloat32Array()
 var _decal_life: PackedFloat32Array = PackedFloat32Array()
@@ -99,6 +106,12 @@ var _recent_hits: Dictionary = {} # int -> Dictionary
 var _last_explosion_frame: int = -1
 var _last_explosion_origin: Vector3 = Vector3.ZERO
 var _last_explosion_radius: float = 0.0
+## The shot being resolved (`hit_landed` follows `weapon_fired` in the same physics frame).
+var _shot_mode: StringName = &""
+var _shot_origin: Vector3 = Vector3.ZERO
+var _shot_frame: int = -1
+## Kills that didn't gib yet, for a blast announced later in the same frame (the satchel damages first).
+var _ungibbed_kills: Array[Dictionary] = []
 var _clock_s: float = 0.0
 
 # --- Inspection fields for headless tests ---
@@ -112,20 +125,46 @@ func _ready() -> void:
 	_rng.seed = 0x604E175
 	_ensure_decal_textures()
 	_build_pools()
+	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.explosion.connect(_on_explosion)
 	set_process(false)
 	set_physics_process(false)
+	_connect_level_reset()
 
 
 func _exit_tree() -> void:
+	if Events.weapon_fired.is_connected(_on_weapon_fired):
+		Events.weapon_fired.disconnect(_on_weapon_fired)
 	if Events.hit_landed.is_connected(_on_hit_landed):
 		Events.hit_landed.disconnect(_on_hit_landed)
 	if Events.enemy_killed.is_connected(_on_enemy_killed):
 		Events.enemy_killed.disconnect(_on_enemy_killed)
 	if Events.explosion.is_connected(_on_explosion):
 		Events.explosion.disconnect(_on_explosion)
+	_disconnect_level_reset()
+
+
+## A new or restarted level starts clean: no stains, holes or gibs from the last run (#1553).
+func _connect_level_reset() -> void:
+	var tree: SceneTree = get_tree()
+	if tree != null and not tree.scene_changed.is_connected(_on_level_reset):
+		tree.scene_changed.connect(_on_level_reset)
+	if not Events.restart_requested.is_connected(_on_level_reset):
+		Events.restart_requested.connect(_on_level_reset)
+
+
+func _disconnect_level_reset() -> void:
+	var tree: SceneTree = get_tree()
+	if tree != null and tree.scene_changed.is_connected(_on_level_reset):
+		tree.scene_changed.disconnect(_on_level_reset)
+	if Events.restart_requested.is_connected(_on_level_reset):
+		Events.restart_requested.disconnect(_on_level_reset)
+
+
+func _on_level_reset() -> void:
+	clear_all()
 
 
 func _process(delta: float) -> void:
@@ -184,6 +223,7 @@ func clear_all() -> void:
 		_decal_age[i] = 0.0
 		_decals[i].visible = false
 		_decals[i].modulate = Color(1.0, 1.0, 1.0, 1.0)
+		_sync_decal_quad(i)
 	_decal_active_count = 0
 
 	for i: int in range(_gib_cap):
@@ -196,6 +236,7 @@ func clear_all() -> void:
 	_gib_active_count = 0
 
 	_recent_hits.clear()
+	_ungibbed_kills.clear()
 	_last_splat_color = Color.TRANSPARENT
 	_last_gib_burst_count = 0
 	set_process(false)
@@ -367,6 +408,7 @@ func _ensure_decal_pool_capacity(needed: int) -> void:
 		decal.visible = false
 		_decal_root.add_child(decal)
 		_decals.append(decal)
+		_decal_quads.append(_make_decal_quad(decal) if use_quad_fallback else null)
 		_decal_active[i] = 0
 		_decal_age[i] = 0.0
 		_decal_life[i] = 0.0
@@ -383,6 +425,22 @@ func _on_explosion(origin: Vector3, radius: float, _force: float, _source: Node)
 	_last_explosion_origin = origin
 	_last_explosion_radius = radius
 
+	for kill: Dictionary in _ungibbed_kills:
+		var at: Vector3 = kill["origin"]
+		if int(kill["frame"]) != _last_explosion_frame or at.distance_to(origin) > radius + 1.5:
+			continue
+		var away: Vector3 = (at - origin).normalized() if at.distance_squared_to(origin) > 0.001 else Vector3.UP
+		_spawn_gib_burst(at, away, false)
+		set_process(true)
+		set_physics_process(true)
+	_ungibbed_kills.clear()
+
+
+func _on_weapon_fired(mode: StringName, origin: Vector3, _direction: Vector3) -> void:
+	_shot_mode = mode
+	_shot_origin = origin
+	_shot_frame = Engine.get_physics_frames()
+
 
 func _on_hit_landed(
 	target: Node,
@@ -396,12 +454,16 @@ func _on_hit_landed(
 		return
 	if not _is_gore_enabled():
 		return
+	if _is_prop(target):
+		return
 
 	var hit_normal: Vector3 = normal.normalized()
 	if hit_normal.length_squared() < 0.001:
 		hit_normal = Vector3.UP
 
-	_record_target_hit(target, point, hit_normal, damage, is_weakpoint, is_rage_shot)
+	var close_volley: bool = _shot_mode == &"volley" and _shot_frame == Engine.get_physics_frames() \
+			and _shot_origin.distance_to(point) <= Tune.data.volley_falloff_start_m
+	_record_target_hit(target, point, hit_normal, damage, is_weakpoint, is_rage_shot, close_volley)
 	_spawn_hit_splat_burst(point, hit_normal, damage, is_weakpoint, is_rage_shot)
 	set_process(true)
 
@@ -416,6 +478,7 @@ func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 	var hit_normal: Vector3 = Vector3.UP
 	var kill_damage: float = 0.0
 	var is_rage_shot: bool = false
+	var close_volley: bool = false
 	var has_hit_normal: bool = false
 
 	if not hit_info.is_empty():
@@ -423,6 +486,7 @@ func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 		hit_normal = hit_info["normal"]
 		kill_damage = float(hit_info["damage"])
 		is_rage_shot = bool(hit_info["is_rage_shot"])
+		close_volley = bool(hit_info["close_volley"])
 		has_origin = true
 		has_hit_normal = true
 
@@ -458,12 +522,15 @@ func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 		_spawn_droplet(origin, dir * spd, _rng.randf_range(0.12, 0.21), _droplet_lifetime() * _rng.randf_range(0.9, 1.25), burst_accent)
 
 	# 3. Big kill -> 4-8 chunky ink-outlined 3D gib pieces with simple physics!
-	var is_big_kill: bool = by_weakpoint or kill_damage >= gib_threshold
+	var is_big_kill: bool = by_weakpoint or kill_damage >= gib_threshold or is_rage_shot or close_volley
 	if is_big_kill:
 		var blast_dir: Vector3 = -hit_normal if has_hit_normal else Vector3.UP
 		_spawn_gib_burst(origin, blast_dir, by_weakpoint)
 	else:
 		_last_gib_burst_count = 0
+		if not _ungibbed_kills.is_empty() and int(_ungibbed_kills[0]["frame"]) != phys_frame:
+			_ungibbed_kills.clear()
+		_ungibbed_kills.append({"origin": origin, "frame": phys_frame})
 
 	set_process(true)
 	if _gib_active_count > 0:
@@ -474,6 +541,16 @@ func _is_gore_enabled() -> bool:
 	return Tune.data.gore_enabled if Tune.data != null else true
 
 
+## Props (breakables, the secret padlock) don't bleed. The signal may carry the prop or a part of it.
+func _is_prop(target: Node) -> bool:
+	if target == null or not is_instance_valid(target):
+		return false
+	for node: Node in [target, target.get_parent(), target.owner]:
+		if node is BreakableScript or node is SecretPadlockScript:
+			return true
+	return false
+
+
 func _record_target_hit(
 	target: Node,
 	point: Vector3,
@@ -481,6 +558,7 @@ func _record_target_hit(
 	damage: float,
 	is_weakpoint: bool,
 	is_rage_shot: bool,
+	close_volley: bool,
 ) -> void:
 	if target == null or not is_instance_valid(target):
 		return
@@ -489,6 +567,7 @@ func _record_target_hit(
 	var total_dmg: float = damage
 	var merged_weak: bool = is_weakpoint
 	var merged_rage: bool = is_rage_shot
+	var merged_volley: bool = close_volley
 	if _recent_hits.has(id):
 		var prev: Dictionary = _recent_hits[id]
 		if int(prev["frame"]) == phys_frame:
@@ -496,6 +575,7 @@ func _record_target_hit(
 			total_dmg += float(prev["damage"])
 			merged_weak = merged_weak or bool(prev["is_weakpoint"])
 			merged_rage = merged_rage or bool(prev["is_rage_shot"])
+			merged_volley = merged_volley or bool(prev["close_volley"])
 
 	if _recent_hits.size() >= HIT_CACHE_MAX and not _recent_hits.has(id):
 		_prune_hit_cache()
@@ -506,6 +586,7 @@ func _record_target_hit(
 		"damage": total_dmg,
 		"is_weakpoint": merged_weak,
 		"is_rage_shot": merged_rage,
+		"close_volley": merged_volley,
 		"frame": phys_frame,
 		"time": _clock_s,
 	}
@@ -786,6 +867,7 @@ func _place_decal(
 	decal.size = Vector3(size_m, 0.78, size_m * aspect)
 	decal.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	decal.visible = true
+	_sync_decal_quad(slot)
 
 	var life_s: float = Tune.data.gore_decal_life_s if Tune.data != null else 18.0
 	var fade_s: float = Tune.data.gore_decal_fade_s if Tune.data != null else 1.5
@@ -850,6 +932,39 @@ func _step_decals(delta: float) -> void:
 		else:
 			var t: float = clampf((age - life) / fade_s, 0.0, 1.0)
 			_decals[i].modulate.a = 1.0 - t
+		_sync_decal_quad(i)
+
+
+## A unit quad lying in the decal's XZ plane, lifted a little off the surface: the web stand-in for a Decal.
+func _make_decal_quad(decal: Decal) -> MeshInstance3D:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.orientation = PlaneMesh.FACE_Y
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_texture = decal.texture_albedo
+	var mi := MeshInstance3D.new()
+	mi.name = "WebQuad"
+	mi.mesh = quad
+	mi.material_override = mat
+	mi.position = Vector3(0.0, 0.03, 0.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	decal.add_child(mi)
+	return mi
+
+
+## Copies the decal's texture, footprint and fade onto its web quad (no-op on desktop).
+func _sync_decal_quad(i: int) -> void:
+	if i >= _decal_quads.size() or _decal_quads[i] == null:
+		return
+	var decal: Decal = _decals[i]
+	var mi: MeshInstance3D = _decal_quads[i]
+	var mat: StandardMaterial3D = mi.material_override as StandardMaterial3D
+	mat.albedo_texture = decal.texture_albedo
+	mat.albedo_color = Color(1.0, 1.0, 1.0, decal.modulate.a)
+	mi.scale = Vector3(decal.size.x, 1.0, decal.size.z)
 
 
 # ---------------------------------------------------------------------------

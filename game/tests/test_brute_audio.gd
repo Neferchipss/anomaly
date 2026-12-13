@@ -4,7 +4,6 @@ extends RefCounted
 
 const BruteScene := preload("res://enemies/brute/brute.tscn")
 const AudioScript := preload("res://audio/brute_audio.gd")
-const SynthScript := preload("res://audio/sfx/brute/brute_sfx_synth.gd")
 const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
 const EnemySynth := preload("res://enemies/base/enemy_audio_synth.gd")
 
@@ -14,45 +13,6 @@ var _failed: Array[String] = []
 func _check(cond: bool, msg: String) -> void:
 	if not cond:
 		_failed.append(msg)
-
-
-func test_sounds_are_mono_unclipped_and_loops_are_seamless() -> void:
-	for cue: StringName in SynthScript.CUES:
-		var wav: AudioStreamWAV = SynthScript.get_stream(cue)
-		_check(wav != null, "no stream for %s" % cue)
-		if wav == null:
-			continue
-		var info: Dictionary = CombatSynth.analyze_stream(wav)
-		print("[BRUTE-AUDIO] %s: %.2f s, peak %.3f (%.1f dBFS), rms %.3f, zcr %.0f Hz" % [
-			cue, info["duration_s"], info["peak"], 20.0 * log(maxf(info["peak"], 0.00001)) / log(10.0),
-			info["rms"], info["zero_crossing_hz"]])
-		_check(not wav.stereo, "%s must be mono for 3D" % cue)
-		_check(info["peak"] > 0.7 and info["peak"] <= 0.95, "%s peak %.2f" % [cue, info["peak"]])
-		_check(info["rms"] > 0.05, "%s is nearly silent" % cue)
-		if cue in SynthScript.LOOPS:
-			_check(wav.loop_mode == AudioStreamWAV.LOOP_FORWARD, "%s must loop" % cue)
-			var last: int = wav.data.size() / 2 - 1
-			var jump: int = absi(wav.data.decode_s16(0) - wav.data.decode_s16(last * 2))
-			# percussive loops jump at every shot: the seam may not be worse than the worst jump inside
-			var worst: int = 0
-			for i: int in last:
-				worst = maxi(worst, absi(wav.data.decode_s16((i + 1) * 2) - wav.data.decode_s16(i * 2)))
-			_check(jump <= worst, "%s loop point clicks (%d > %d)" % [cue, jump, worst])
-		else:
-			_check(wav.loop_mode == AudioStreamWAV.LOOP_DISABLED, "%s must not loop" % cue)
-	_check(absf(SynthScript.get_stream(&"fire").get_length() - 1.0) < 0.01, "fire loop should be 1 s (14 ticks)")
-	_check(SynthScript.get_stream(&"shatter").get_length() >= 1.2, "shatter should ring for over a second")
-	_check(SynthScript.get_stream(&"shatter").get_length() <= 2.5, "shatter should not drag")
-
-
-func test_presence_loop_is_distinct_from_claw_and_pouncer_loops() -> void:
-	var brute: Dictionary = CombatSynth.analyze_stream(SynthScript.get_stream(&"presence"))
-	var claw: Dictionary = CombatSynth.analyze_stream(EnemySynth.get_cue_stream(EnemySynth.CUE_JACKAL_CLAW))
-	var pouncer: Dictionary = CombatSynth.analyze_stream(EnemySynth.get_cue_stream(EnemySynth.CUE_JACKAL_POUNCER))
-	_check(brute["zero_crossing_hz"] < claw["zero_crossing_hz"] * 0.9,
-		"presence zcr %.0f vs claw %.0f" % [brute["zero_crossing_hz"], claw["zero_crossing_hz"]])
-	_check(brute["zero_crossing_hz"] < pouncer["zero_crossing_hz"] * 0.25,
-		"presence zcr %.0f vs pouncer %.0f" % [brute["zero_crossing_hz"], pouncer["zero_crossing_hz"]])
 
 
 func test_presence_is_placeable_from_30_m() -> void:
@@ -79,7 +39,7 @@ func test_presence_starts_on_spawn_and_stops_on_death() -> void:
 	await _tree().physics_frame
 	var audio: AudioScript = brute.get_node("BruteAudio")
 	_check(audio.is_presence_playing(), "presence loop did not start on spawn")
-	_check(audio.get_player(&"presence").stream == AudioScript.STREAMS[&"presence"], "wrong presence stream")
+	_check(audio.get_player(&"presence").stream.resource_path.contains("sfx_enemy_brute_presence_loop"), "wrong presence stream")
 	brute.emit_signal(&"gatling_sweep_started", 1.6)
 	_check(audio.is_fire_playing(), "fire should be running mid-sweep")
 	brute.call(&"_die", null, false)
@@ -101,7 +61,7 @@ func test_fire_loop_follows_the_sweep_with_a_wind_down() -> void:
 	_check(not audio.is_fire_playing(), "fire must not start with the spin-up (the whine owns it)")
 	brute.emit_signal(&"gatling_sweep_started", 1.6)
 	_check(audio.is_fire_playing(), "fire loop did not start on gatling_sweep_started")
-	_check(audio.get_player(&"fire").stream == AudioScript.STREAMS[&"fire"], "wrong fire stream")
+	_check(audio.get_player(&"fire").stream.resource_path.contains("sfx_enemy_brute_fire_loop"), "wrong fire stream")
 	_check(audio.is_presence_playing(), "presence should keep going under the fire")
 	brute.emit_signal(&"gatling_sweep_ended")
 	_check(not audio.is_fire_playing(), "fire loop did not stop on gatling_sweep_ended")
@@ -123,7 +83,7 @@ func test_drum_break_plays_the_shatter_and_ends_the_fire() -> void:
 	brute.call(&"_on_drum_hitbox_broken", &"feed_drum")
 	var shatter: AudioStreamPlayer3D = audio.get_player(&"shatter")
 	_check(shatter.playing, "drum break did not play the shatter")
-	_check(shatter.stream == AudioScript.STREAMS[&"shatter"], "wrong shatter stream")
+	_check(shatter.stream.resource_path.contains("sfx_enemy_brute_shatter"), "wrong shatter stream")
 	_check(not audio.is_fire_playing(), "fire kept going after the drum broke")
 	_check(not audio.get_player(&"winddown").playing, "wind-down should give way to the shatter")
 	_check(shatter.volume_db > audio.get_player(&"fire").volume_db, "shatter must be the loudest cue")

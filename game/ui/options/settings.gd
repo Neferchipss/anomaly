@@ -105,7 +105,7 @@ const ACTIONS: Array[StringName] = [
 	&"look_up", &"look_down", &"look_left", &"look_right",
 	&"jump", &"fire", &"reload", &"mode_next", &"mode_prev",
 	&"mode_pistol", &"mode_rifle", &"mode_volley",
-	&"parry", &"grapple", &"satchel", &"rage", &"dash", &"pause",
+	&"parry", &"grapple", &"interact", &"satchel", &"rage", &"dash", &"pause",
 ]
 
 static var _shared: Settings
@@ -344,12 +344,18 @@ static func default_events(action: StringName, device: StringName) -> Array[Inpu
 	return found
 
 
+## `interact` shares E / pad X with Grapple and Reload on purpose (#1483): not a conflict.
+static func _shares_on_purpose(a: StringName, b: StringName) -> bool:
+	var pair: Array[StringName] = [a, b]
+	return pair.has(&"interact") and (pair.has(&"grapple") or pair.has(&"reload"))
+
+
 ## Other actions already using this input.
 func find_conflicts(action: StringName, event: InputEvent) -> Array[StringName]:
 	var code: String = encode_event(event)
 	var clashes: Array[StringName] = []
 	for other: StringName in ACTIONS:
-		if other != action and _encode_all(get_events(other, device_of(event))).has(code):
+		if other != action and not _shares_on_purpose(action, other) and _encode_all(get_events(other, device_of(event))).has(code):
 			clashes.append(other)
 	return clashes
 
@@ -368,12 +374,35 @@ func rebind(action: StringName, event: InputEvent) -> void:
 		for ev: InputEvent in get_events(other, device):
 			if encode_event(ev) != code:
 				kept.append(ev)
+		# Rage's L3 + R3 chord is one binding: losing either stick loses the chord (#1701).
+		if other == &"rage" and _is_stick_button(clean) and _is_stick_chord(kept + [clean]):
+			kept = []
 		if kept.is_empty():
 			kept = old
 		_set_events(other, device, kept)
 	_set_events(action, device, [clean])
 	save()
 	settings_changed.emit(BINDINGS_KEY)
+
+
+static func _is_stick_button(event: InputEvent) -> bool:
+	if not event is InputEventJoypadButton:
+		return false
+	var index: JoyButton = (event as InputEventJoypadButton).button_index
+	return index == JOY_BUTTON_LEFT_STICK or index == JOY_BUTTON_RIGHT_STICK
+
+
+## True when `events` are exactly the two stick buttons (in any order).
+static func _is_stick_chord(events: Array) -> bool:
+	if events.size() != 2:
+		return false
+	var codes: Array[String] = []
+	for ev: InputEvent in events:
+		codes.append(encode_event(ev))
+	codes.sort()
+	var want: Array[String] = ["joy:%d" % JOY_BUTTON_LEFT_STICK, "joy:%d" % JOY_BUTTON_RIGHT_STICK]
+	want.sort()
+	return codes == want
 
 
 func reset_bindings() -> void:

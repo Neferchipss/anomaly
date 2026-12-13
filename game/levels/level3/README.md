@@ -1,4 +1,14 @@
-# Level 3 — The Street
+# Level 3
+
+## The assembled level (`level_3.tscn`, #1511)
+
+DESIGN "Levels: 3 levels + the boss": **A1 Checkpoint Rampart → A2 Killing Yard → A1 Furnace Foundry → exit** (into the boss stage). Pieces from `level4/` and `level5/`, instanced whole and joined door to door (links 13 and 16 m); `Level3.STRIP` removes stand-alone extras, `Seams` and `ExitRun` close the openings. Positions: Rampart `(0, 8.5, -19.6)`, Yard `(0, 5, -71.5)`, Foundry `(-6, 0, -133)` (at y 0 because its Kite band is world height). The Ledger is each arena's own part: the Foundry items of `l5_ledger_layer.tscn`, and from `l4_ledger_layer.tscn` the Rampart drum, the Yard jar and the cover crates, moved with their arenas (4 marked props; totals: #1517). Test `test_level_3.gd`, shots `task-1511.json`.
+
+### Side task: the way back to the Rampart (#1516, `ShortcutYard`, `l3_shortcut.gd`)
+
+The Yard is entered by a 3.5 m drop, so it was one-way. A dark `GrapplePoint` waits in its entry alcove (`(0, 9.9, -44.6)`), black-and-bone chevrons under it. The lock is a `SecretPadlock` on the back of a post on the north bunker ledge (`(18, 11.75, -90.5)`): get up there, get behind the post and shoot the amber keyhole. Once the padlock is shot **and** the Yard is won, the hook lights, the chevrons turn warm white and the grapple carries you back into the Rampart. No Ledger item or cache sits behind it (the level's layers have none left to move). Test `test_level_3_shortcuts.gd`, shots `task-1516.json`.
+
+The sections below describe the street pieces (Shanty, Bazaar, Breach, Plaza, Dump, dressing, Ledger layer) that left this level; the Bazaar and Plaza are in Level 2 since #1510. "Level 3 space" in them means the old assembly, kept as the test fixture `l3_street_assembly` under `game/tests/fixtures/`.
 
 ## The Ledger map (`l3_ledger_layer.tscn`, task #663)
 
@@ -131,6 +141,10 @@ Health (`health_small`) on three rooftops; ammo (`ammo_rifle_pickup` + `ammo_vol
 - **Points to the wreck:** the wreck silhouette down C3A's avenue; C3B ends looking down on the Brute's plaza.
 - **Routes:** C3A single line; C3B three (blast the barricade, blast-jump the balcony, side stair).
 - **Navigation reads:** ramps and warm-white exits; cracked chalk lines mark the barricade.
+
+## Exit lamps (task #830)
+
+`BreadcrumbLamps` (the Level 1 script, `levels/level1/breadcrumb_lamps.gd`, warm-white `#fff4e0`, no shadows) sits at each arena's exit stub: lamps in a zig-zag leading out of the exit opening (±1.4 m off the stub centre line, 0.9 m above the stub floor, 2.5 m apart) plus one 5 m / 38° downward `ExitGlow` spot. Dim until `Events.arena_cleared` for the arena id, then they fade up. A1 `l3_a1_slanted_bazaar`: 2 lamps in the exit corridor (z -23.4 and -25.9). A2 `l3_a2_overpass_plaza`: 3 lamps in the exit stub (x 8, z -20.2 to -25.2); it follows the arena clear, not `NorthTunnelShutter`. Test: `game/tests/test_l3_exit_lamps.gd`.
 
 ## The Dump (`dump/l3_dump.tscn`, task #1126)
 

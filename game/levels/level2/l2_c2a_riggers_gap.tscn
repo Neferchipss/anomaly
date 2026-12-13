@@ -6,6 +6,9 @@
 [ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://levels/level2/kit_lite/crusher_pit_batch.gd" id="99_batch"]
 [ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="21_prop"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_05.tscn" id="sg_sign_05"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_06.tscn" id="sg_sign_06"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_sign_barricade.tscn" id="sg_tableau_sign_barricade"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_ground.png" id="l2d_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="l2d_metal"]
 
@@ -363,12 +366,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, -72)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.2
 omni_range = 8
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="ExitWarm" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -229)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.0
 omni_range = 14
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Dressing" type="Node3D" parent="."]
 script = ExtResource("99_batch")
@@ -1096,6 +1105,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -130)
 
 [node name="Hook2" parent="GrapplePoints" instance=ExtResource("1_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -148)
+
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign05" parent="LevelSigns" instance=ExtResource("sg_sign_05")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 11.0, 0.0, -25.0)
+
+[node name="Sign06" parent="LevelSigns" instance=ExtResource("sg_sign_06")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -11.0, 0.0, -96.0)
+
+[node name="TableauSignBarricade" parent="LevelSigns" instance=ExtResource("sg_tableau_sign_barricade")]
+transform = Transform3D(0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, 0.939693, 9.0, 0.0, -60.0)
 
 [node name="Hook3" parent="GrapplePoints" instance=ExtResource("1_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 16.5, -139)

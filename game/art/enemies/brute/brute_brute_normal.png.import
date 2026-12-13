@@ -3,22 +3,24 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b855o6l5idoam"
-path="res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.ctex"
+path.s3tc="res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.s3tc.ctex"
+path.etc2="res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "b384b3bc699af8c09eea22086fb55a00"
+"md5": "a232786884727c08bfaafa466452ad9b"
 }
 
 [deps]
 
 source_file="res://art/enemies/brute/brute_brute_normal.png"
-dest_files=["res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.ctex"]
+dest_files=["res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.s3tc.ctex", "res://.godot/imported/brute_brute_normal.png-1618916ad77f4b06d21be98cdf925a21.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

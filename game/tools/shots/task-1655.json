@@ -1,0 +1,14 @@
+{
+  "scene": "res://levels/level1/level_1.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-1655-toast", "spawn_scene": "res://tools/shots/proof_1655/toast.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 15 },
+    { "name": "task-1655-card", "spawn_scene": "res://tools/shots/proof_1655/card.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 45 },
+    { "name": "task-1655-ending", "spawn_scene": "res://tools/shots/proof_1655/ending.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 45 },
+    { "name": "task-1655-ledger", "spawn_scene": "res://tools/shots/proof_1655/page.tscn", "spawn_position": [0, 0, 0], "fov": 68, "settle_frames": 45 }
+  ]
+}

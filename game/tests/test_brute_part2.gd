@@ -1,6 +1,6 @@
 extends RefCounted
 ## Headless tests for the Brute, part 2 (Task #395): no Charge before the drum breaks, a Charge into
-## a wall stuns for 2 s (a miss ends after ~15 m), the backhand is parryable and the stomp is not,
+## a wall stuns for 2 s (a miss ends after ~26 m), the backhand is parryable and the stomp is not,
 ## the rear tank detonates at ~300 weakpoint damage for ~25% HP and a 3 s stagger, and the gatling
 ## sweep is blocked by a pier or wall between the muzzle and the player.
 
@@ -64,8 +64,8 @@ func test_charge_into_wall_stuns_for_2s() -> void:
 	while ended.is_empty() and guard < 60 * 6:
 		await _physics_frames(1)
 		guard += 1
-	if absf(windup[0] - 0.6) > 0.05:
-		fail("charge wind-up should be ~0.6 s, got %s" % windup[0])
+	if absf(windup[0] - 0.8) > 0.05:
+		fail("charge wind-up should be ~0.8 s, got %s" % windup[0])
 	if ended.is_empty():
 		fail("the charge never ended")
 		_cleanup(root)
@@ -83,7 +83,7 @@ func test_charge_into_wall_stuns_for_2s() -> void:
 	_cleanup(root)
 
 
-func test_charge_that_misses_ends_after_about_15m() -> void:
+func test_charge_that_misses_ends_after_about_26m() -> void:
 	var root := _make_arena_root()
 	var target := _add_target(root, Vector3(0.0, 0.0, -12.0))
 	var brute: Node3D = BruteScene.instantiate()
@@ -108,10 +108,10 @@ func test_charge_that_misses_ends_after_about_15m() -> void:
 		if bool(ended[0][0]):
 			fail("a charge across an empty arena should not report a wall hit")
 		var d: float = float(ended[0][1])
-		if d < 14.0 or d > 16.5:
-			fail("a miss should end after ~15 m, ran %s" % d)
-		if bool(brute.call(&"is_staggered")):
-			fail("a charge that hits nothing must not stun the Brute")
+		if d < 25.0 or d > 27.5:
+			fail("a miss should end after ~26 m, ran %s" % d)
+		if float(brute.call(&"get_stagger_remaining_s")) > 1.6:
+			fail("a charge that hits nothing must not stun the Brute (only the 1.5 s skid)")
 	_cleanup(root)
 
 
@@ -181,7 +181,7 @@ func test_backhand_is_parryable_and_stomp_is_not() -> void:
 	_cleanup(root)
 
 
-func test_rear_tank_detonates_at_300() -> void:
+func test_rear_tank_detonates_at_390() -> void:
 	var root := _make_arena_root()
 	var target := _add_target(root, Vector3(0.0, 0.0, -12.0))
 	var brute: Node3D = BruteScene.instantiate()
@@ -203,14 +203,18 @@ func test_rear_tank_detonates_at_300() -> void:
 	var max_hp: float = float(brute.get("max_health"))
 	tank.call(&"hit", 60.0, null)
 	await _real_seconds(0.08)
+	if not blasts.is_empty():
+		fail("the tank went off at 300")
+	tank.call(&"hit", 36.0, null)
+	await _real_seconds(0.08)
 	if not bool(brute.call(&"is_tank_detonated")) or blasts.size() != 1:
-		fail("the tank should detonate at 300 weakpoint damage (taken %s)" % tank.get(&"weakpoint_damage_taken"))
+		fail("the tank should detonate at 390 weakpoint damage (taken %s)" % tank.get(&"weakpoint_damage_taken"))
 	else:
 		if absf(blasts[0] - max_hp * 0.25) > 1.0:
 			fail("the blast should be ~25%% of max HP (%s), got %s" % [max_hp * 0.25, blasts[0]])
 		var health: float = float(brute.get("health"))
-		if absf(health - (max_hp - 300.0 - blasts[0])) > 1.0:
-			fail("health should be %s after 300 + blast, got %s" % [max_hp - 300.0 - blasts[0], health])
+		if absf(health - (max_hp - 390.0 - blasts[0])) > 1.0:
+			fail("health should be %s after 390 + blast, got %s" % [max_hp - 390.0 - blasts[0], health])
 	var stagger: float = float(brute.call(&"get_stagger_remaining_s"))
 	if stagger < 2.85 or stagger > 3.0:
 		fail("the detonation should stagger ~3 s, got %s" % stagger)
@@ -223,6 +227,43 @@ func test_rear_tank_detonates_at_300() -> void:
 		fail("the stump should still take x2.5 (25 from 10), got %s" % after)
 	if blasts.size() != 1:
 		fail("the tank must only detonate once, got %s blasts" % blasts.size())
+	_cleanup(root)
+
+
+func test_13_pistol_weakpoint_hits_break_drum_then_tank_and_kill() -> void:
+	var root := _make_arena_root()
+	var target := _add_target(root, Vector3(0.0, 0.0, -12.0))
+	var brute: Node3D = BruteScene.instantiate()
+	brute.set("ai_enabled", false)
+	root.add_child(brute)
+	brute.call(&"set_target", target)
+	await _frames(2)
+	var drum: Node = brute.call(&"get_drum_hitbox")
+	var tank: Node = brute.call(&"get_tank_hitbox")
+	var shot: float = Tune.data.pistol_damage
+	for i in 6:
+		drum.call(&"hit", shot, null)
+		await _real_seconds(0.08)
+	if bool(brute.call(&"is_drum_broken")):
+		fail("the drum should survive 6 pistol hits")
+	drum.call(&"hit", shot, null)
+	await _real_seconds(0.08)
+	if not bool(brute.call(&"is_drum_broken")):
+		fail("the 7th pistol hit should break the drum")
+	if float(brute.get("health")) <= 0.0:
+		fail("the Brute should be alive after the drum breaks")
+	brute.call(&"end_stagger")
+	for i in 5:
+		tank.call(&"hit", shot, null)
+		await _real_seconds(0.08)
+	if bool(brute.call(&"is_tank_detonated")) or float(brute.get("health")) <= 0.0:
+		fail("after 5 tank hits the tank should be intact and the Brute alive")
+	tank.call(&"hit", shot, null)
+	await _real_seconds(0.08)
+	if not bool(brute.call(&"is_tank_detonated")):
+		fail("the 6th pistol hit should detonate the tank")
+	if float(brute.get("health")) > 0.0:
+		fail("the tank blast should kill the Brute (health %s)" % brute.get("health"))
 	_cleanup(root)
 
 
@@ -258,7 +299,7 @@ func _count_gatling_hits(with_pier: bool) -> int:
 
 func _break_drum(brute: Node) -> void:
 	var drum: Node = brute.call(&"get_drum_hitbox")
-	for _i: int in 3:
+	for _i: int in 4:
 		drum.call(&"hit", 60.0, null)
 		await _real_seconds(0.06)
 	if not bool(brute.call(&"is_drum_broken")):

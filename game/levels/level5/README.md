@@ -24,6 +24,7 @@ Order: C5A Breach Intake (origin) -> A1 Furnace Foundry at `(0, -22, -258.4)` (i
 - No `LevelExit`: the level ends when the boss dies. **`Level5.complete_level()`** emits `Events.level_completed(&"level_5", time_sec)` once and ignores later calls (returns true only on the call that emitted). The boss task (#565) connects the boss's death to it.
 - Spawn at the Intake's yard. Death inside the Foundry restarts that arena (its own checkpoint). No ambience yet (the Level 4/5 ambience task adds it); `CombatMusic` uses the default track set.
 - Test `game/tests/test_level_5.gd`; proof driver `level_5_proof.tscn` (`task-603.json`: roofs hidden, route dotted).
+- `l5_catwalk_dressing.tscn`: set dressing for the Spine Catwalk landing (generator, car battery, cable spool, pump props); no script.
 - Gotcha: the Catwalk's art dressing (`art/env/level5/l5_dress_catwalk.gd`) looks up `Geometry/Floors/TopDeck` and friends, so never strip those nodes; patch around them instead.
 
 ## Boss stage: the Heart of the Wreck (`l5_boss_heart.tscn`, task #448)
@@ -49,6 +50,7 @@ Greybox, 56 m across (hall radius 29 m, walls 1 m thick), 22 m ceiling. Controll
 | Spawns | 4 `SpawnChute`s `Chute_0..3` on the gallery rim at 67.5/157.5/247.5/337.5 deg. One fodder enemy per chute per wave (the `Arena` slot rule). |
 | Supplies | 8 `SupplyStation`s: 4 on the gallery rim, 4 on the inner lane. Each shows one pickup, and `respawn_s` (18 s gallery, 24 s floor) after it is taken puts out the *next kind* in its list (volley / health / rifle / satchel; floor adds `health_large`). Neighbours start on different kinds. |
 | Entry | One tunnel through the south wall at gallery height, closed by `EntryShutter` (`BlastShutter`, open at start). `FightTrigger` sits 3.5 m inside the shutter, not in the doorway; crossing it seals the shutter. |
+| Oculi | `Oculi` (`l5_hall_oculi.tscn`, `L5BossOculi`, #1115): two 7 m round openings in the ceiling at `x +-17.5` showing a greybox machine (gear teeth, chain, piston heads, 0.5 m/s at most) in a closed well above. Unshaded, no lights, no collision; `set_time(t)` gives a pose, `PERIOD_S` 48. The invisible `Geometry/OculusLids` keep the ceiling solid. The modelled machine (#1116) replaces what is under each `Machine` node. Test `test_l5_boss_oculi.gd` |
 | Containment | Solid 1 m shell, solid ceiling at 22 m, gallery `+6.5 m` + 8 m blast-jump = `14.5 m` < ceiling. Checked by rays at 4 heights (floor, grapple orbit, 10 m over the gallery, ceiling) and by capsule probes from floor, gallery and orbit. |
 
 ### Hooks for the boss task (D-004)
@@ -132,3 +134,7 @@ Test: `game/tests/test_l5_a1_furnace_foundry.gd`. `l5_a1_proof.tscn/.gd` hold bo
 ## Exit lamps (#1187)
 
 `l5_exit_lamps.gd` (`L5ExitLamps`): `ExitLamps` node in the Foundry (12 floor posts, arena to exit door) and the Catwalk (10 deck-rail posts toward the boss hall door). Glow housings only, no real lights (both rooms are already over the six-light limit). Dark until `Events.arena_cleared(l5_a1_furnace_foundry)`, then switch on in order, all `#fff4e0`. Test `test_l5_exit_lamps.gd`, proof `l5_exit_lamps_proof.tscn` + `task-1187.json`.
+
+## Baked boss hall (#792)
+
+`l5_boss_heart.tscn` is baked from `blockout/l5_boss_heart_blockout.tscn` by `game/tools/bake_csg.gd` (see the Level 4 README). The hall shell (a combiner with subtractions) is one mesh plus one trimesh; its 64-gon is turned 0.5 degrees so no radial ray runs exactly along a seam. The entry stub is open through, closed by a separate `Geometry/EntryTunnelCap` that `Level5._open_boss_tunnel()` removes. The hall's collision is `Geometry/Hall` (a `StaticBody3D` with one trimesh `Shape`), the path the CSG had; `test_arena_design_table.gd` reads it. The baker puts that shape in `BakedCollision/Hall`, so move it back after a re-bake. `Slag/SlagFloor` stays a node (the stage toggles `visible`). **Not baked: `l5_c5a_breach_intake` and `l5_c5b_spine_catwalk`**: the art dressers `art/env/level5/l5_dress_*.gd` read their CSG boxes by name and retexture the CSG materials, so they need an art-lane change first.

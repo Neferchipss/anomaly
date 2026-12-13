@@ -8,7 +8,7 @@ const PATH := "user://skills.cfg"
 const HEADLESS_PATH := "user://skills_headless.cfg"
 const SECTION := "skills"
 ## DESIGN.md Points (Decided 2026-12-11): the first clear of the final boss pays the 4 points once
-## meant for a harder difficulty. `award` keeps it to once per save and refuses it under Borrowed Time.
+## meant for the cut hard mode. `award` keeps it to once per save and refuses it under Borrowed Time.
 const BOSS_CLEAR_POINTS := 4
 ## Levels 1-3 and the boss (#1507): the boss is level 4 for progression and tools.
 const LEVEL_COUNT := 4
@@ -155,7 +155,12 @@ func is_tool_available(tool: StringName) -> bool:
 		return _tools_given.has(tool)
 	if tool == &"rage":
 		var rage: Node = player.get_node_or_null(^"Rage")
-		return rage != null and rage.can_process() and rage.is_physics_processing()
+		# Not `can_process()`: the pause menu, terminals and level-clear card pause the tree before
+		# Upgrades shows, and that must not read as "Needs Rage" (#1584). A locked Rage also turns
+		# its physics processing off; that flag does not change with pause (test stand-ins use it).
+		if rage == null or not rage.is_physics_processing():
+			return false
+		return not rage.has_method(&"is_unlocked") or bool(rage.call(&"is_unlocked"))
 	var unlocks: Node = player.get_node_or_null(^"ToolUnlocks")
 	if unlocks == null:
 		return true
@@ -211,6 +216,8 @@ func _emit_points() -> void:
 ## Opens the tree again. The main menu calls it: this autoload outlives a locked arena fight
 ## when the player leaves through the death screen.
 func reopen() -> void:
+	# Leaving a fight for the menu ends it: its entry picks must not come back later (#1584).
+	_arena_picks_valid = false
 	_set_open(true)
 
 
@@ -437,6 +444,6 @@ func _save() -> void:
 	for tool: StringName in _tools_given:
 		given.append(String(tool))
 	cfg.set_value(SECTION, "tools_given", given)
-	var err: Error = cfg.save(save_path)
-	if err != OK:
-		push_warning("Skills: could not save %s (error %d)" % [save_path, err])
+	# Through SafeSave like the Ledger and progress saves: a crash mid-write keeps the old file.
+	if not SafeSave.write_config(cfg, save_path):
+		push_warning("Skills: could not save %s" % save_path)

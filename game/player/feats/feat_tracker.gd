@@ -137,11 +137,13 @@ func _on_arena_started(arena_id: StringName) -> void:
 
 func _on_node_added(node: Node) -> void:
 	# Groups are joined in `_ready`, after `node_added`.
-	_watch_later.call_deferred(node)
+	# By id: a node freed in the frame it was added can't be passed to a deferred call.
+	_watch_later.call_deferred(node.get_instance_id())
 
 
-func _watch_later(node: Node) -> void:
-	if is_instance_valid(node) and node.is_inside_tree():
+func _watch_later(node_id: int) -> void:
+	var node := instance_from_id(node_id) as Node
+	if node != null and node.is_inside_tree():
 		_watch(node)
 
 

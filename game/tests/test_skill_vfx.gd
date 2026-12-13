@@ -71,3 +71,32 @@ func test_sounds_are_audible_and_short() -> void:
 			fail("peak %.2f out of range" % float(m["peak"]))
 		if float(m["duration_s"]) > 0.8:
 			fail("sound too long: %.2f s" % float(m["duration_s"]))
+
+
+func test_every_sound_outlives_the_clip() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var scenes: Array = [DEADEYE_STREAK, DEADEYE_PIERCE, DOMINO_RIPPLE, COMET_SHOCKWAVE, SECOND_ROUND_GLINT]
+	var starters: Array[Callable] = [
+		func(fx: Node) -> void: fx.call("show_streak", 2),
+		func(fx: Node) -> void: fx.call("play", Vector3(0, 1.5, 0), Vector3(0, 1.5, -18)),
+		func(fx: Node) -> void: fx.call("play", Vector3.ZERO),
+		func(fx: Node) -> void: fx.call("play", Vector3.ZERO),
+		func(fx: Node) -> void: fx.call("play"),
+	]
+	for i: int in scenes.size():
+		var holder := Node3D.new()
+		tree.root.add_child(holder)
+		var fx: Node3D = (scenes[i] as PackedScene).instantiate() as Node3D
+		holder.add_child(fx)
+		starters[i].call(fx)
+		var sound: float = float(fx.get("sound_s"))
+		var life: float = float(fx.get("life_s"))
+		if sound <= 0.0:
+			fail("%s started no sound" % fx.name)
+		fx.call("step", maxf(life, 0.0) + 0.001)
+		if sound > life and fx.is_queued_for_deletion():
+			fail("%s freed at %.2f s while its %.2f s sound still plays" % [fx.name, life, sound])
+		fx.call("step", sound + 0.01)
+		if not fx.is_queued_for_deletion():
+			fail("%s did not free after its sound" % fx.name)
+		holder.free()
