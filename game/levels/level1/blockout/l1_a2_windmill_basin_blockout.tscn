@@ -164,6 +164,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 3.6, -9.2)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.4
 omni_range = 10.5
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
