@@ -1,10 +1,13 @@
 class_name LowHealthHeartbeat
 extends Node
-## Low-health heartbeat (#692): a synthesised "lub-dub" thump on the `SFX` bus. No audio files.
+## Low-health heartbeat (#692): a recorded "lub-dub" (#886) on the `SFX` bus, one per warning pulse.
+## `build_stream()` is the old synth, no longer played.
 ## `LowHealthWarning` calls `beat(strength)` once per pulse; the level does NOT follow
 ## `impact_feel_intensity` (that option only scales the screen pulse).
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
+const MoveSfx := preload("res://audio/sfx/move_sfx.gd")
+const TAKE_ID := &"sfx_player_heartbeat_low_health"
 const SAMPLE_RATE := 22050
 const LENGTH_S := 0.45
 
@@ -47,7 +50,7 @@ static func _thump(t: float, start: float, hz: float, gain: float) -> float:
 func _init() -> void:
 	resolved_bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_player = AudioStreamPlayer.new()
-	_player.stream = build_stream()
+	_player.stream = MoveSfx.next(TAKE_ID)
 	_player.bus = resolved_bus
 	add_child(_player)
 
@@ -57,9 +60,12 @@ func _init() -> void:
 func beat(strength: float = 1.0) -> void:
 	last_volume_db = linear_to_db(clampf(strength, 0.001, 1.0))
 	_player.volume_db = last_volume_db
-	if _player.is_inside_tree():
-		_player.play()
+	MoveSfx.play(_player, TAKE_ID)
 	play_count += 1
+
+
+func get_player() -> AudioStreamPlayer:
+	return _player
 
 
 func stop() -> void:
