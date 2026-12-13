@@ -1,6 +1,6 @@
 class_name MainMenu
 extends Control
-## Anomaly comic-book main menu: ANOMALY masthead over a live 3D wasteland backdrop,
+## DEADPUMP comic-book main menu: DEADPUMP masthead over a live 3D wasteland backdrop,
 ## keyboard + mouse + gamepad navigable primary buttons, Level select (reads Progress),
 ## Dev arenas, the full Options screen (OptionsMenu), and Quit.
 
@@ -82,9 +82,9 @@ const CAPTION_BY_BUTTON: Dictionary[StringName, String] = {
 	&"UpgradesButton": "SPEND SKILL POINTS ON THE SKILL TREE",
 	&"DemosButton": "DEVELOPER TEST ROOMS & MECHANIC DEMOS",
 	&"OptionsButton": "VOLUME, CONTROLS, KEY BINDINGS, GAMEPLAY & VIDEO",
-	&"CreditsButton": "WHO MADE ANOMALY, WITH WHAT",
+	&"CreditsButton": "WHO MADE DEADPUMP, WITH WHAT",
 	&"TutorialsButton": "EVERY MOVE, TOOL AND SKILL, SHOWN LIVE",
-	&"QuitButton": "EXIT ANOMALY TO DESKTOP",
+	&"QuitButton": "EXIT DEADPUMP TO DESKTOP",
 }
 
 signal scene_launch_requested(scene_path: String)

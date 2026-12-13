@@ -1,5 +1,5 @@
 extends Node
-## Autoload `Splash`: puts the ANOMALY splash over the title, once per launch. Returning to the
+## Autoload `Splash`: puts the DEADPUMP splash over the title, once per launch. Returning to the
 ## title later, or starting on any other scene (tools, proofs, smoke test), shows nothing.
 
 const MENU_PATH := "res://ui/menu/main_menu.tscn"

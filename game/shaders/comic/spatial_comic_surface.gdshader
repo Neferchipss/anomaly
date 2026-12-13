@@ -69,6 +69,10 @@ void vertex() {
 	v_view_dist = max(-view_pos.z, 0.0);
 }
 
+#define WORLD_SATURATION_DEFAULT 1.0
+#define WORLD_VALUE_DEFAULT 1.0
+#include "res://shaders/comic/world_mute.gdshaderinc"
+
 void fragment() {
 	vec4 tex = texture(albedo_texture, UV);
 	ALBEDO = albedo_color.rgb * tex.rgb;
@@ -89,6 +93,7 @@ void fragment() {
 		float band = smoothstep(1.0 - edge_light_width, 1.0 - edge_light_width + 0.04, 1.0 - facing) * smoothstep(-0.25, 0.05, up);
 		EMISSION += edge_light_color * mix(vec3(1.0), ALBEDO, 0.45) * edge_light * band * (1.0 - v_emissive_factor);
 	}
+	ALBEDO = world_mute(ALBEDO);
 }
 
 void light() {
@@ -119,8 +124,7 @@ void light() {
 			vec3 tint_hue = shadow_tint / tint_max;
 
 			vec3 shadow_diffuse = light_rgb * band_shadow_brightness * mix(vec3(1.0), tint_hue, shadow_tint_strength) * (1.0 - shadow_tint_strength * (1.0 - shadow_albedo_retention));
-			vec3 albedo_tinted_floor = shadow_tint * mix(vec3(1.0), ALBEDO, shadow_albedo_retention);
-			vec3 shadow_direct = albedo_tinted_floor * shadow_tint_strength;
+			vec3 shadow_direct = shadow_tint * mix(vec3(1.0), ALBEDO, 0.85) * shadow_tint_strength * 0.95;
 
 			// Shadow-band-only 45-degree screen-space SDF halftone dots (denser in deeper shadow).
 			float dot_blend = 0.0;
