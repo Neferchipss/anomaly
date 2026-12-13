@@ -61,3 +61,6 @@ Untyped code · node lookups in `_process` · deep inheritance · editor-connect
 
 ## Time limits
 A limit kept with `Time.get_ticks_msec()` runs on while the game is paused. Count it down from a pausable node's `_physics_process` delta.
+
+## MultiMesh in headless tests
+The headless renderer keeps no multimesh buffer: `get_instance_transform` returns identity. Have the code record the transforms it set (`set_meta`) and test those.
