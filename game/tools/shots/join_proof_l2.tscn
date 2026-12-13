@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/shots/join_proof.gd" id="1"]
+
+[node name="JoinProof" type="Node3D"]
+script = ExtResource("1")
+level_path = "res://levels/level2/level_2.tscn"
