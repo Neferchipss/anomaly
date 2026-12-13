@@ -1,0 +1,10 @@
+{
+	"clip": {
+		"name": "task-729-jump-buffer",
+		"scene": "res://player/dev/grapple_jump_buffer_demo.tscn",
+		"direct": true,
+		"duration_s": 4.0,
+		"fps": 15,
+		"width": 720
+	}
+}
