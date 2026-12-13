@@ -370,6 +370,9 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
 @export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 500.0
+## Death: the Brute topples (18 degrees over 0.7 s), its rear tank bursts if still whole, then it fades
+## and is freed this long after the kill.
+@export_range(0.8, 4.0, 0.05) var brute_death_collapse_s: float = 1.4
 ## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
 @export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.8
 @export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
