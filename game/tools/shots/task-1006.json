@@ -1,5 +1,5 @@
 {
-  "scene": "res://tools/shots/proof-1006/arm_clips_proof.tscn",
+  "scene": "res://enemies/boss/proof/arm_clips_proof.tscn",
   "output_dir": "res://proof_out",
   "width": 1280,
   "height": 720,
