@@ -1,0 +1,150 @@
+[gd_scene load_steps=40 format=3]
+
+[ext_resource type="Script" path="res://art/cinematic/lab/lab_stage.gd" id="stage"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_arm_grip.tscn" id="arm_grip"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_arm_limp.tscn" id="arm_limp"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_bed.tscn" id="bed"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_bed_covered.tscn" id="bed_covered"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_clipboard.tscn" id="clipboard"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_dropper.tscn" id="dropper"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_drum_table.tscn" id="drum_table"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_glass.tscn" id="glass"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_man_stand.tscn" id="man_stand"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_pen.tscn" id="pen"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_recorder.tscn" id="recorder"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_syringe.tscn" id="syringe"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_tank.tscn" id="tank"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_tray.tscn" id="tray"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.094, 0.063, 0.067, 1)
+ambient_light_source = 1
+
+[sub_resource type="BoxMesh" id="glow_card"]
+size = Vector3(2.3, 2.1, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="glow_mat"]
+shading_mode = 0
+albedo_color = Color(0.62, 0.72, 0.7, 1)
+
+[node name="LabStage" type="Node3D"]
+script = ExtResource("stage")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Room" parent="." instance=ExtResource("room")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Bed" parent="." instance=ExtResource("bed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -0.45)
+
+[node name="CoveredBed" parent="." instance=ExtResource("bed_covered")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -0.45)
+visible = false
+
+[node name="Arm" parent="." instance=ExtResource("arm_limp")]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, -0.42, 0.722, -0.22)
+
+[node name="ArmGrip" parent="." instance=ExtResource("arm_grip")]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, -0.42, 0.722, -0.22)
+visible = false
+
+[node name="Table" parent="." instance=ExtResource("drum_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0, 0.42)
+
+[node name="Recorder" parent="." instance=ExtResource("recorder")]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 0.76, 0.751, 0.4)
+
+[node name="Clipboard" parent="." instance=ExtResource("clipboard")]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 1.165, 0.751, 0.55)
+
+[node name="Pen" parent="." instance=ExtResource("pen")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, 1.19, 0.762, 0.58)
+
+[node name="Tray" parent="." instance=ExtResource("tray")]
+transform = Transform3D(0.99619, 0, -0.087156, 0, 1, 0, 0.087156, 0, 0.99619, 1.2, 0.751, 0.23)
+
+[node name="Dropper" parent="." instance=ExtResource("dropper")]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 1.2, 0.759, 0.19)
+
+[node name="Syringe" parent="." instance=ExtResource("syringe")]
+transform = Transform3D(0.99255, 0, -0.12187, 0, 1, 0, 0.12187, 0, 0.99255, 1.21, 0.759, 0.27)
+
+[node name="Tank" parent="." instance=ExtResource("tank")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.05, 0, 0.15)
+
+[node name="Lamp" parent="." instance=ExtResource("lamp")]
+transform = Transform3D(0.99619, 0, -0.087156, 0, 1, 0, 0.087156, 0, 0.99619, -1.72, 1.15, -1)
+
+[node name="Glass" parent="." instance=ExtResource("glass")]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 1.65, 0, -1.25)
+
+[node name="Man" parent="." instance=ExtResource("man_stand")]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 1.78, 0, -1.85)
+
+[node name="Backlight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 1.92, 1.15, -2.3)
+cast_shadow = 0
+mesh = SubResource("glow_card")
+surface_material_override/0 = SubResource("glow_mat")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.90947, 0.28403, -0.30362, 0, 0.73028, 0.68315, 0.41576, -0.62131, 0.66417, -1.6, 3.6, 3)
+light_color = Color(0.92, 0.93, 0.9, 1)
+light_energy = 0.85
+shadow_enabled = true
+directional_shadow_max_distance = 14.0
+
+[node name="LampLight" type="SpotLight3D" parent="."]
+transform = Transform3D(-0.48564, 0.79175, -0.37052, 0, 0.42386, 0.90573, 0.87416, 0.43986, -0.20585, -0.72, 1.36, -0.45)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.3
+shadow_enabled = true
+spot_range = 3.5
+spot_angle = 48.0
+
+[node name="Fill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2, 1.4)
+light_color = Color(0.6, 0.75, 0.76, 1)
+light_energy = 0.7
+omni_range = 5.0
+
+[node name="RibRim" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.4, -1.4)
+light_color = Color(0.85, 0.55, 0.5, 1)
+light_energy = 1.2
+omni_range = 3.5
+
+[node name="TableLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.7, 0.9)
+light_color = Color(0.95, 0.93, 0.88, 1)
+light_energy = 0.5
+omni_range = 2.2
+
+[node name="CamWide" type="Camera3D" parent="."]
+transform = Transform3D(0.98427, -0.049242, 0.16966, 0, 0.96037, 0.27873, -0.17666, -0.27435, 0.94526, 0.55, 2, 3.15)
+fov = 52.0
+
+[node name="CamRecorder" type="Camera3D" parent="."]
+transform = Transform3D(0.99694, -0.044152, 0.064533, 0, 0.82532, 0.56466, -0.078191, -0.56293, 0.82279, 0.8, 1.2, 0.93)
+fov = 36.0
+
+[node name="CamHand" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.76276, 0.64669, 0, -0.64669, 0.76276, -0.36, 1.12, 0.22)
+fov = 36.0
+
+[node name="CamGlass" type="Camera3D" parent="."]
+transform = Transform3D(0.96373, 0.01973, -0.26615, 0, 0.99726, 0.07393, 0.26688, -0.071249, 0.96109, 1, 1.45, 1.05)
+fov = 42.0
+
+[node name="CamTank" type="Camera3D" parent="."]
+transform = Transform3D(0.89443, -0.17643, 0.41094, 0, 0.91889, 0.3945, -0.44721, -0.35286, 0.82188, -1.55, 0.8, 1.15)
+fov = 40.0
+
+[node name="CamTable" type="Camera3D" parent="."]
+transform = Transform3D(0.93979, -0.20191, 0.27572, 0, 0.8068, 0.59082, -0.34174, -0.55525, 0.75823, 1.45, 1.35, 1.15)
+fov = 38.0

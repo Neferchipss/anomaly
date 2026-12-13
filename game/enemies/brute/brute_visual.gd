@@ -957,9 +957,7 @@ func _make_model_mat(source: BaseMaterial3D, part_name: String) -> ShaderMateria
 	mat.set_shader_parameter(&"albedo_color", Color.WHITE if source.albedo_texture != null else source.albedo_color)
 	if source.albedo_texture != null:
 		mat.set_shader_parameter(&"albedo_texture", source.albedo_texture)
-	mat.set_shader_parameter(&"band_mid_brightness", 0.70)
-	mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
-	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+	CharacterLook.apply(mat)
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
 	if source.resource_name == AMBER_MATERIAL_NAME or part_name == "feed_drum_stump":
