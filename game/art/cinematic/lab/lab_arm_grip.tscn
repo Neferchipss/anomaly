@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://art/cinematic/lab/lab_prop.gd" id="1_prop"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_wrist_tag.tscn" id="2_tag"]
+
+[node name="LabArmGrip" type="Node3D"]
+script = ExtResource("1_prop")
+piece = "arm_grip"
+
+[node name="WristTag" parent="." instance=ExtResource("2_tag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0, 0)

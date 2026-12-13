@@ -22,6 +22,8 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 - **Freeing a listener while its signal is being emitted (#832):** a node removed from the tree during an `emit` still gets that emission, because Godot calls a copy of the connection list; disconnecting in `_exit_tree` is too late. Guard the handler with `is_inside_tree()`.
 - **`NOTIFICATION_PREDELETE` on a `RefCounted`/`Resource` (#1822):** its own script methods can't be called any more ("on a null instance"), but member variables still read. Do the cleanup (free RIDs) directly inside `_notification`.
 
+- **A coloured omni near a flat surface, in the comic shader (#2036):** the light bands turn its falloff into a hard-edged disc on the table. To tint only the subject, give the light a `light_cull_mask` and the subject that layer.
+
 ## GDScript style
 - Static typing everywhere: `var hp: float = 100.0`, `func hit(amount: float) -> void:`, typed arrays `Array[Enemy]`.
 - One `class_name` per file; file name is the class in snake_case.
