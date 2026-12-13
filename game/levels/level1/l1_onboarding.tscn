@@ -1,4 +1,4 @@
-[gd_scene load_steps=59 format=3]
+[gd_scene load_steps=63 format=3]
 
 [ext_resource type="PackedScene" path="res://art/props/sam3d/wreck_truck.tscn" id="wreck_truck"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/rubble_pile.tscn" id="rubble_pile"]
@@ -202,6 +202,16 @@ size = Vector3(3, 0.02, 0.5)
 [sub_resource type="BoxMesh" id="m_Stripe5"]
 material = SubResource("mat_chalk")
 size = Vector3(3, 0.02, 0.5)
+
+[sub_resource type="CylinderShape3D" id="pc_1"]
+height = 1.9
+radius = 0.2
+
+[sub_resource type="ConvexPolygonShape3D" id="pc_2"]
+points = PackedVector3Array(-1, 0, -0.95, 1, 0, -0.95, 1, 0, 0.95, -1, 0, 0.95, -0.3, 0.55, -0.285, 0.3, 0.55, -0.285, 0.3, 0.55, 0.285, -0.3, 0.55, 0.285)
+
+[sub_resource type="ConvexPolygonShape3D" id="pc_3"]
+points = PackedVector3Array(-0.8, 0, -0.8, 0.8, 0, -0.8, 0.8, 0, 0.8, -0.8, 0, 0.8, -0.24, 0.4, -0.24, 0.24, 0.4, -0.24, 0.24, 0.4, 0.24, -0.24, 0.4, 0.24)
 
 [sub_resource type="BoxShape3D" id="s_SkyFenceSide"]
 size = Vector3(0.6, 34, 159)
@@ -565,3 +575,21 @@ navigation_mesh = ExtResource("nav_800")
 script = ExtResource("navs_800")
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]
+
+[node name="PropCollision" type="StaticBody3D" parent="Geometry"]
+
+[node name="TrainerPole" type="CollisionShape3D" parent="Geometry/PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.95, -97)
+shape = SubResource("pc_1")
+
+[node name="RubbleEast" type="CollisionShape3D" parent="Geometry/PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0, -13)
+shape = SubResource("pc_2")
+
+[node name="RubbleWest" type="CollisionShape3D" parent="Geometry/PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0, -77)
+shape = SubResource("pc_2")
+
+[node name="RubbleTruck" type="CollisionShape3D" parent="Geometry/PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0, -24.5)
+shape = SubResource("pc_3")

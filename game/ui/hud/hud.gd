@@ -53,6 +53,7 @@ var _pause_open: bool = false
 @onready var _grapple_prompt: GrapplePromptScript = %GrapplePrompt
 @onready var _input_device: InputDeviceScript = %InputDevice
 @onready var _tool_get_card: ToolGetCard = %ToolGetCard
+@onready var _item_screen: ItemObtainedScreen = %ItemObtainedScreen
 @onready var _ammo_panel: AmmoPanel = %AmmoPanel
 @onready var _mode_label: Label = %ModeLabel
 @onready var _mag_label: Label = %MagLabel
@@ -93,6 +94,8 @@ func _ready() -> void:
 	if pause_menu != null and pause_menu.has_signal(&"pause_changed"):
 		pause_menu.connect(&"pause_changed", _on_pause_changed)
 	_input_device.changed.connect(_on_device_changed)
+	_item_screen.opened.connect(_update_menu_cover)
+	_item_screen.closed.connect(_update_menu_cover)
 	_skill_point_prompt = SkillPointPromptScript.new()
 	add_child(_skill_point_prompt)
 	_hints = FirstUseHintsScript.new()
@@ -117,7 +120,7 @@ func _notification(what: int) -> void:
 ## True while the pause menu, the death screen or a Level Clear / ending card covers the HUD. Their
 ## backdrops are translucent, so the HUD parts are hidden rather than left showing through (#1398, #1600).
 func is_covered_by_menu() -> bool:
-	return _pause_open or _death_screen_open() or _end_card_open()
+	return _pause_open or _death_screen_open() or _end_card_open() or _any_open(&"item_screen")
 
 
 func _death_screen_open() -> bool:
@@ -319,6 +322,7 @@ func _on_device_changed(gamepad: bool) -> void:
 	_ammo_panel.set_gamepad(gamepad)
 	_rage_bar.set_gamepad(gamepad)
 	_tool_get_card.set_gamepad(gamepad)
+	_item_screen.set_gamepad(gamepad)
 	_hints.set_gamepad(gamepad)
 	_lessons.set_gamepad(gamepad)
 	_refresh()

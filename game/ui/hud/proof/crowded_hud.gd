@@ -32,6 +32,11 @@ func _ready() -> void:
 static func crowd(hud: Node, point: Node3D) -> void:
 	if FileAccess.file_exists(PROGRESS_PATH):
 		DirAccess.remove_absolute(PROGRESS_PATH)
+	# The full-screen item card replaces the small one in the game; this layout still measures it.
+	var item_screen: Node = hud.get_node_or_null(^"ItemObtainedScreen")
+	if item_screen != null:
+		hud.remove_child(item_screen)
+		item_screen.free()
 	(hud.get_node("ToolGetCard") as ToolGetCard).progress = ProgressScript.new(PROGRESS_PATH)
 	Events.weapon_mode_changed.emit(&"volley")
 	Events.ammo_changed.emit(&"volley", 0, 200)
