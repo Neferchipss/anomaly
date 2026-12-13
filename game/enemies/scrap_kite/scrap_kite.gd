@@ -7,7 +7,6 @@ extends EnemyBase
 ## enemies (never the player) within 3 m of where it lands; killing it any other way just drops it.
 
 const VisualScript := preload("res://enemies/scrap_kite/scrap_kite_visual.gd")
-const AudioScript := preload("res://audio/kite_audio.gd")
 const HarpoonScene := preload("res://enemies/scrap_kite/kite_harpoon.tscn")
 const BurstScript := preload("res://enemies/jackal_pouncer/pouncer_burst.gd")
 
@@ -27,6 +26,8 @@ const RETRY_S := 0.25
 const CEILING_CHECK_S := 0.3
 const CEILING_RAY_M := 40.0
 const FALL_TIMEOUT_S := 6.0
+## A falling Kite lands only on contact whose normal points at least this far up (#1582).
+const FLOOR_CONTACT_MIN_NORMAL_Y := 0.5
 ## How far outside the orbit band a throw may still start.
 const THROW_RANGE_SLACK_M := 1.0
 const KNOCKBACK_DECAY_MPS2 := 14.0
@@ -40,6 +41,10 @@ const MAX_ORBIT_REPICKS := 3
 const REPICK_ANGLES_DEG: Array[float] = [110.0, 220.0, 160.0]
 const REPICK_ALTITUDE_FRACTIONS: Array[float] = [0.9, 0.1, 0.5]
 const FALLBACK_LIFT_M := 3.0
+## The crash ray starts this far above the impact point, so the floor under the wreck never blocks it.
+const CRASH_RAY_LIFT_M := 0.3
+## Bodies the crash ray may step past (enemies, loose debris) before it gives up and calls it clear.
+const CRASH_RAY_MAX_STEPS := 8
 
 enum State {
 	ORBIT,
@@ -82,7 +87,6 @@ var _fall_time: float = 0.0
 var _crash_hurts_enemies: bool = false
 var _killer: Node
 var _shadow: MeshInstance3D
-var _spawn_point: Vector3 = Vector3.ZERO
 var _last_wanted_altitude: float = 9.0
 var _blocked_for: float = 0.0
 var _blocked_anchor: Vector3 = Vector3.INF
@@ -94,14 +98,12 @@ var _goal_radius: float = 10.0
 var _goal_altitude: float = 9.0
 
 @onready var _visual: VisualScript = %VisualRoot as VisualScript
-@onready var _audio: AudioScript = %KiteAudio as AudioScript
 
 
 func _ready() -> void:
 	var tune := Tune.data
 	max_health = tune.kite_health
 	super._ready()
-	_spawn_point = global_position
 	add_to_group(GROUP_SCRAP_KITE)
 	body_meshes = _visual.get_body_meshes()
 	# Spread altitude, radius and direction across several Kites so they don't stack.
@@ -116,7 +118,6 @@ func _ready() -> void:
 		_target = get_node_or_null(target_path) as Node3D
 	if _target == null:
 		_target = _find_player()
-	_audio.play_flight()
 
 
 func _exit_tree() -> void:
@@ -179,7 +180,6 @@ func start_harpoon() -> bool:
 	_visual.set_pose(VisualScript.Pose.SPREAD)
 	_visual.set_harpoon_lit(true)
 	start_parry_tell(duration)
-	_audio.play_ratchet(duration)
 	tell_started.emit(duration)
 	return true
 
@@ -187,6 +187,11 @@ func start_harpoon() -> bool:
 func _override_damage_for(_amount: float, _is_weakpoint: bool) -> float:
 	# Once the fall has started the Kite is already as good as dead; nothing more to take.
 	return 0.0 if _state == State.CRASH else -1.0
+
+
+## True while the fall from a lethal hit is under way: the death lands with the Kite.
+func is_death_pending() -> bool:
+	return not is_dead and _state == State.CRASH
 
 
 ## A lethal hit starts the fall instead of killing outright; death completes on landing.
@@ -370,14 +375,16 @@ func _repick_orbit_point() -> void:
 
 ## A spot straight above the spawn point, as high as the ceiling leaves room for.
 func _fallback_point() -> Vector3:
-	var top: float = _spawn_point.y + FALLBACK_LIFT_M
+	# spawn_position is captured on the first physics tick, after the spawner has placed the Kite.
+	var spawn: Vector3 = spawn_position
+	var top: float = spawn.y + FALLBACK_LIFT_M
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(_spawn_point, _spawn_point + Vector3.UP * FALLBACK_LIFT_M * 2.0)
+	var query := PhysicsRayQueryParameters3D.create(spawn, spawn + Vector3.UP * FALLBACK_LIFT_M * 2.0)
 	query.exclude = [get_rid()]
 	var hit: Dictionary = space.intersect_ray(query)
 	if not hit.is_empty():
 		top = minf(top, (hit.position as Vector3).y - Tune.data.kite_ceiling_margin_m)
-	return Vector3(_spawn_point.x, maxf(top, _spawn_point.y), _spawn_point.z)
+	return Vector3(spawn.x, maxf(top, spawn.y), spawn.z)
 
 
 func _goal_velocity(delta: float) -> Vector3:
@@ -412,7 +419,8 @@ func _wanted_altitude(dist: float, delta: float) -> float:
 ## Height of the first static ceiling over this spot, or INF in an open arena.
 func _find_ceiling_y() -> float:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var from := Vector3(global_position.x, _floor_y() + 0.5, global_position.z)
+	# Start at the Kite itself (or the player's floor, if higher): a slab below the Kite is not a ceiling.
+	var from := Vector3(global_position.x, maxf(_floor_y() + 0.5, global_position.y), global_position.z)
 	var excluded: Array[RID] = [get_rid()]
 	for _i: int in 4:
 		var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * CEILING_RAY_M)
@@ -467,7 +475,6 @@ func _start_crash(source: Node, by_core: bool) -> void:
 	_fall_velocity = Vector3(velocity.x * 0.25, 0.0, velocity.z * 0.25)
 	_fall_time = 0.0
 	_enter(State.CRASH, 0.0)
-	_audio.stop_flight()
 	if by_core:
 		_visual.burst_core()
 		_visual.set_pose(VisualScript.Pose.CRASH)
@@ -482,17 +489,25 @@ func _tick_crash(delta: float) -> void:
 	_fall_velocity.y -= Tune.data.kite_fall_gravity_mps2 * delta
 	velocity = _fall_velocity
 	move_and_slide()
-	if is_on_floor() or get_slide_collision_count() > 0 or _fall_time >= FALL_TIMEOUT_S:
+	if is_on_floor() or _hit_floor_like() or _fall_time >= FALL_TIMEOUT_S:
 		_land()
 		return
 	_update_shadow()
+
+
+## True when this frame's slide touched something floor-like (normal pointing up); a wall or a
+## ledge side does not count, so a falling Kite slides down it to the floor (#1582).
+func _hit_floor_like() -> bool:
+	for i: int in get_slide_collision_count():
+		if get_slide_collision(i).get_normal().y > FLOOR_CONTACT_MIN_NORMAL_Y:
+			return true
+	return false
 
 
 func _land() -> void:
 	var tune := Tune.data
 	var impact: Vector3 = global_position
 	_hide_shadow()
-	_audio.stop_ratchet()
 	var hurts: bool = _crash_hurts_enemies
 	var wreck: SceneTreeTimer = get_tree().create_timer(tune.kite_wreck_s)
 	_ensure_damageable()
@@ -502,7 +517,7 @@ func _land() -> void:
 		_die(_killer, hurts)
 	if hurts:
 		_spawn_burst(impact + Vector3.DOWN * 0.6, tune.kite_crash_radius_m)
-		_crash_damage(impact + Vector3.DOWN * 0.6)
+		_crash_damage(impact + Vector3.DOWN * 0.6, impact + Vector3.UP * CRASH_RAY_LIFT_M)
 	else:
 		_spawn_burst(impact + Vector3.DOWN * 0.6, 1.0)
 	wreck.timeout.connect(_free_wreck)
@@ -514,8 +529,9 @@ func _free_wreck() -> void:
 		queue_free()
 
 
-## Damages every enemy within the crash radius. The player is never in an enemy group.
-func _crash_damage(origin: Vector3) -> void:
+## Damages every enemy within the crash radius that the blast can reach from `ray_from` (just above
+## the impact, so the floor the Kite lands on never blocks it). The player is never in an enemy group.
+func _crash_damage(origin: Vector3, ray_from: Vector3 = origin) -> void:
 	var tune := Tune.data
 	var caught: Array[Node] = []
 	for group: StringName in ENEMY_GROUPS:
@@ -528,11 +544,37 @@ func _crash_damage(origin: Vector3) -> void:
 			center = (node as EnemyBase).get_hit_center()
 		if center.distance_to(origin) > tune.kite_crash_radius_m or not node.has_method(&"apply_damage"):
 			continue
+		if _crash_blocked(ray_from, center):
+			continue
 		if node is EnemyBase:
 			var away: Vector3 = (center - origin)
 			away.y = maxf(away.y, 0.5)
 			(node as EnemyBase).apply_knockback(away.normalized() * tune.kite_crash_force, self)
 		node.call(&"apply_damage", tune.kite_crash_damage, self)
+
+
+## True when level geometry (a StaticBody3D, CSG shape or GridMap) sits between the two points.
+## Characters and loose rigid bodies never shield an enemy, so the ray steps past them (#1633).
+func _crash_blocked(from: Vector3, to: Vector3) -> bool:
+	if from.distance_squared_to(to) < 0.0001:
+		return false
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	var exclude: Array[RID] = [get_rid()]
+	for _i: int in CRASH_RAY_MAX_STEPS:
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return false
+		var collider: Object = hit.get("collider")
+		# enemy weakpoint plates are StaticBody3D too, but an enemy never shields another
+		if not collider is EnemyWeakpointHurtbox \
+				and (collider is StaticBody3D or collider is CSGShape3D or collider is GridMap):
+			return true
+		exclude.append(hit["rid"] as RID)
+	return false
 
 
 func _spawn_burst(at: Vector3, radius: float) -> void:
@@ -544,14 +586,11 @@ func _spawn_burst(at: Vector3, radius: float) -> void:
 
 func _on_died(_source: Node, _by_weakpoint: bool) -> void:
 	_cancel_attack()
-	_audio.stop_flight()
 
 
 ## Drops the tell, the ratchet and the ranged token.
 func _cancel_attack() -> void:
 	stop_parry_tell()
-	if _audio != null:
-		_audio.stop_ratchet()
 	if _visual != null:
 		_visual.set_harpoon_lit(false)
 		_visual.set_harpoon_visible(true)

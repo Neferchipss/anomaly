@@ -168,7 +168,7 @@ func _physics_process(delta: float) -> void:
 	if _rage_burst_left > 0:
 		_step_rage_burst(delta)
 		return
-	if Input.is_action_just_pressed(&"reload"):
+	if InteractGate.just_pressed(&"reload"):
 		reload()
 	# Volley: a trigger press cancels its long reload when the magazine still has rounds
 	if _reload_left > 0.0 and _mode.id == &"volley" and _ammo[_mode.id].in_mag > 0 \
@@ -177,6 +177,11 @@ func _physics_process(delta: float) -> void:
 	var fresh_press: bool = _fire_pressed_this_tick or Input.is_action_just_pressed(&"fire")
 	var trigger: bool = Input.is_action_pressed(&"fire") if _mode.automatic \
 			else Input.is_action_just_pressed(&"fire")
+	# the Rage shot costs no ammo, so a reload never holds it back: the press that fires it cancels
+	# the reload (#1580). The fire cooldown and a mode switch still block it, as for any shot.
+	if _rage_shot_ready and fresh_press and trigger and _reload_left > 0.0 \
+			and _ammo[_mode.id].cooldown <= TIME_EPSILON and _switch_left <= 0.0:
+		_cancel_reload()
 	var can_fire: bool = _ammo[_mode.id].cooldown <= TIME_EPSILON and _reload_left <= 0.0 and _switch_left <= 0.0
 	# the Rage shot needs a fresh press; a trigger held from before waits (normal rounds still fire)
 	var rage_now: bool = _rage_shot_ready and fresh_press
@@ -1038,7 +1043,6 @@ func start_bash() -> void:
 		_transform_tween.kill()
 		_update_visual(0.0)
 	bashing = true
-	_hide_parry_blade()
 	_viewmodel.position = _viewmodel_rest
 	_viewmodel.rotation = Vector3.ZERO
 	var out_s: float = BASH_S * 0.35
@@ -1058,14 +1062,6 @@ func _run_bash(reach: Vector3, out_s: float, back_s: float) -> void:
 			.set_delay(out_s).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_bash_tween.tween_property(_viewmodel, "rotation:x", 0.0, back_s).set_delay(out_s)
 	_bash_tween.chain().tween_callback(_end_bash)
-
-
-## The old placeholder blade (`ParryBlade`, built by the parry ability under the camera) is never
-## shown: the gun is the swing now. Its code lives in the player lane and can be deleted there.
-func _hide_parry_blade() -> void:
-	var blade: Node3D = get_parent().get_node_or_null(^"ParryBlade") as Node3D if get_parent() != null else null
-	if blade != null:
-		blade.visible = false
 
 
 func _end_bash() -> void:

@@ -1,0 +1,7 @@
+{
+  "scene": "res://levels/level2/l2_a2_hanging_derrick.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-947-l2-wreck-OLD", "position": [0, 5.2, 21], "look_at": [0, 30, -150], "fov": 68, "settle_frames": 30 }
+  ]
+}

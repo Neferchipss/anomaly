@@ -26,6 +26,9 @@ const LINE_MARGIN_M := 1.0
 const CABLE_RADIUS_M := 0.05
 const BACKOFF_SPEED_SCALE := 0.8
 const META_PREV_SCALE := &"herald_prev_body_scale"
+## Rage Burst reach (#1583): a body counts from its feet + 1 m, and a ray skips at most this many non-world colliders.
+const BURST_BODY_CENTRE_M := 1.0
+const BURST_RAY_MAX_STEPS := 8
 
 enum State {
 	HOLD,
@@ -372,7 +375,7 @@ func _remove_cable(ally: Node, reason: StringName, stagger: bool) -> void:
 	if line is HeraldCableScript and is_instance_valid(line):
 		(line as HeraldCableScript).snap()
 	if stagger and is_instance_valid(ally) and ally.has_method(&"apply_stagger"):
-		ally.call(&"apply_stagger", Tune.data.herald_crown_break_stagger_s)
+		ally.call(&"apply_stagger", Tune.data.herald_crown_break_stagger_s, 1.0)
 	cable_removed.emit(ally, reason)
 
 
@@ -391,11 +394,53 @@ func _on_crown_hitbox_broken(_weakpoint_id: StringName) -> void:
 	crown_broken.emit()
 
 
-func _on_rage_burst(_position: Vector3, _radius: float) -> void:
+func _on_rage_burst(burst_origin: Vector3, burst_radius: float) -> void:
 	if is_dead or _crown_is_broken:
+		return
+	if not _burst_reaches_cables(burst_origin, burst_radius):
 		return
 	_burst_snap_left = Tune.data.herald_burst_snap_s
 	_clear_all_cables(&"burst", false)
+
+
+## A Burst snaps the cables only when its shockwave reaches the Herald or a cabled ally: within
+## `radius` of `origin`, with no world geometry between `origin` and the body centre (#1583).
+func _burst_reaches_cables(origin: Vector3, radius: float) -> bool:
+	var bodies: Array[Node3D] = [self]
+	for ally: Node in _cabled:
+		if ally is Node3D and is_instance_valid(ally):
+			bodies.append(ally as Node3D)
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if is_inside_tree() else null
+	for body: Node3D in bodies:
+		var centre: Vector3 = body.global_position + Vector3.UP * BURST_BODY_CENTRE_M
+		if origin.distance_to(centre) > radius:
+			continue
+		if space == null or _burst_ray_clear(space, origin, centre, body):
+			return true
+	return false
+
+
+## Same idea as `rage_burst.gd` `_ray_clear`: only world geometry blocks; the body itself, other
+## characters and areas do not.
+func _burst_ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, body: Node3D) -> bool:
+	if from.distance_squared_to(to) < 0.0001:
+		return true
+	var exclude: Array[RID] = []
+	for _i: int in BURST_RAY_MAX_STEPS:
+		var query := PhysicsRayQueryParameters3D.create(from, to)
+		query.collide_with_areas = false
+		query.collide_with_bodies = true
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return true
+		var hit_node := hit["collider"] as Node
+		if hit_node == body or body.is_ancestor_of(hit_node):
+			return true
+		if hit_node is StaticBody3D or hit_node is CSGShape3D or hit_node is GridMap:
+			return false
+		exclude.append(hit["rid"] as RID)
+	return true
 
 
 func _make_line() -> MeshInstance3D:
@@ -460,13 +505,21 @@ func _tick_blast_tell(delta: float) -> void:
 		_fire_blast()
 
 
+## The horn reaches only targets within this height of the Herald (same band as the Brute charge).
+const HORN_REACH_HEIGHT_M := 2.5
+
+
+func _in_horn_height(target: Node3D) -> bool:
+	return absf(target.global_position.y - global_position.y) < HORN_REACH_HEIGHT_M
+
+
 func _fire_blast() -> void:
 	_blasts_fired += 1
 	var hit: bool = false
 	if is_instance_valid(_target):
 		var flat: Vector3 = _target.global_position - global_position
 		flat.y = 0.0
-		if flat.length() <= Tune.data.herald_blast_trigger_m:
+		if flat.length() <= Tune.data.herald_blast_trigger_m and _in_horn_height(_target):
 			hit = true
 			var away: Vector3 = flat.normalized() if flat.length_squared() > 0.0001 else -global_basis.z
 			if _target.has_method(&"apply_damage"):
@@ -539,7 +592,7 @@ func _tick_hold(delta: float) -> void:
 	var dist: float = flat.length()
 	var dir: Vector3 = flat.normalized() if dist > 0.01 else Vector3.ZERO
 
-	if dist <= tune.herald_blast_trigger_m and _blast_cooldown_left <= 0.0:
+	if dist <= tune.herald_blast_trigger_m and _blast_cooldown_left <= 0.0 and _in_horn_height(_target):
 		if _begin_blast_tell():
 			_steer(Vector3.ZERO, delta)
 			return

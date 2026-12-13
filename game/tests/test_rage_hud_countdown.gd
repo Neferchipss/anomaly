@@ -1,6 +1,7 @@
 extends RefCounted
 ## #741: the Rage bar drains over the 8 s of Rage, flashes in the last 2 s, shows whether the
-## Rage shot and Burst are still loaded, and the riff ticks 4 times in the last 2 s.
+## Rage shot and Burst are still loaded. The weapon audio plays no riff tick of its own: the one 2 s
+## warning is `Player/RageAudio` (#1293, DESIGN → Rage audio; `test_rage_warning.gd`).
 
 const PLAYER := preload("res://player/player.tscn")
 const HUD := preload("res://ui/hud/hud.tscn")
@@ -84,19 +85,17 @@ func test_shot_and_burst_icons() -> void:
 	_done()
 
 
-func test_weapon_audio_ticks_four_times_in_last_two_seconds() -> void:
+func test_weapon_audio_plays_no_tick_of_its_own_in_last_two_seconds() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var audio: Node = WEAPON_AUDIO.instantiate()
 	tree.root.add_child(audio)
-	audio.set_process(false)
 	Events.rage_ending_soon.emit()
 	for i: int in 20:
-		audio.call("step_ticks", 0.1)
-	var count: int = int(audio.call("get_tick_play_count"))
-	if count != 4:
-		fail("expected 4 rage_tick plays in 2 s, got %d" % count)
-	if audio.call("get_last_cue") != &"rage_tick":
-		fail("last cue should be rage_tick, got %s" % audio.call("get_last_cue"))
+		await tree.process_frame
+	if audio.find_child("RageTickPlayer", true, false) != null:
+		fail("weapon audio still builds a Rage tick player; the only warning is RageAudio (#1293)")
+	if audio.call("get_last_cue") == &"rage_tick":
+		fail("weapon audio played a rage_tick; the only warning is RageAudio (#1293)")
 	tree.root.remove_child(audio)
 	audio.free()
 
