@@ -34,6 +34,8 @@ const INK := Color(0.0784, 0.0627, 0.0706, 1.0)
 const OPENING_HALF_M: float = 1.05
 const PLAYER_TICK_S: float = 0.25
 const INSTANT_DAMAGE: float = 1.0e9
+## Height above an enemy's feet where its damage number pops.
+const NUMBER_HEIGHT_M: float = 1.0
 
 @export_group("Cycle")
 ## Seconds the vent rests shut before its next tell.
@@ -80,6 +82,8 @@ var phase: int = Phase.IDLE
 var phase_time_s: float = 0.0
 
 var _player_tick_left: float = PLAYER_TICK_S
+## Burn damage not yet shown, per enemy instance id: {enemy, amount, point, time}.
+var _burn_pending: Dictionary = {}
 var _burn_count: int = 0
 var _kill_count: int = 0
 var _time_s: float = 0.0
@@ -179,10 +183,13 @@ func step(delta: float) -> void:
 		_affect_player(delta)
 	else:
 		_player_tick_left = PLAYER_TICK_S
+		for id: int in _burn_pending.keys():
+			_show_burn(id)
 	_update_visuals(delta)
 
 
 func _affect_enemies(delta: float) -> void:
+	var burning: Dictionary = {}
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var enemy := node as Node3D
 		if enemy == null or not is_instance_valid(enemy) or enemy.get("is_dead") == true:
@@ -194,13 +201,53 @@ func _affect_enemies(delta: float) -> void:
 		var kb: Variant = enemy.get("knockback_velocity")
 		var speed: float = (kb as Vector3).length() if kb is Vector3 else 0.0
 		var resistance: float = float(enemy.get("knockback_resistance")) if enemy.get("knockback_resistance") != null else 0.0
+		var id: int = enemy.get_instance_id()
+		var point: Vector3 = enemy.global_position + Vector3.UP * NUMBER_HEIGHT_M
 		if speed >= kill_knockback_speed_mps and resistance < heavy_resistance:
-			enemy.call(&"apply_damage", INSTANT_DAMAGE, self)
+			var burnt: float = _damage(enemy, INSTANT_DAMAGE)
+			_add_burn(id, enemy, point, burnt)
+			_show_burn(id)
 			_kill_count += 1
 			burned_up.emit(enemy)
 		else:
-			enemy.call(&"apply_damage", enemy_burn_dps * delta, self)
+			_add_burn(id, enemy, point, _damage(enemy, enemy_burn_dps * delta))
 			_burn_count += 1
+			burning[id] = true
+			_burn_pending[id]["time"] += delta
+			# the small margin keeps float error from adding a frame to every tick
+			if enemy.get("is_dead") == true or _burn_pending[id]["time"] >= PLAYER_TICK_S - 0.0001:
+				_show_burn(id)
+	# whoever left the column (or died to something else) gets the rest of their number
+	for id: int in _burn_pending.keys():
+		if not burning.has(id):
+			_show_burn(id)
+
+
+## Damages `enemy` and returns what it actually lost (never more than the health it had).
+func _damage(enemy: Node, amount: float) -> float:
+	var before: Variant = enemy.get("health")
+	var result: Variant = enemy.call(&"apply_damage", amount, self)
+	var dealt: float = float(result) if result is float else 0.0
+	return minf(dealt, float(before)) if before is float else dealt
+
+
+func _add_burn(id: int, enemy: Node, point: Vector3, dealt: float) -> void:
+	if not _burn_pending.has(id):
+		_burn_pending[id] = {"enemy": enemy, "amount": 0.0, "time": 0.0}
+	_burn_pending[id]["amount"] += dealt
+	_burn_pending[id]["point"] = point
+
+
+## Sends one damage number for what `id` has burnt since its last one, and forgets it.
+func _show_burn(id: int) -> void:
+	if not _burn_pending.has(id):
+		return
+	var pending: Dictionary = _burn_pending[id]
+	_burn_pending.erase(id)
+	var enemy: Variant = pending["enemy"]
+	if pending["amount"] > 0.0 and is_instance_valid(enemy):
+		# not a weakpoint hit, so no Rage
+		Events.hit_landed.emit(enemy, pending["point"], Vector3.UP, pending["amount"], false, false)
 
 
 func _affect_player(delta: float) -> void:
