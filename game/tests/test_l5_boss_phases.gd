@@ -227,6 +227,10 @@ func test_refill_on_boss_window_and_satchel_station() -> void:
 		var snap: Vector2i = gun.ammo_snapshot()[mode]
 		if snap.y != gun.reserve_max(mode):
 			fail("%s reserve %d, want full %d" % [mode, snap.y, gun.reserve_max(mode)])
+	for _i: int in 600: # the phase-end slow motion also slows the station's timer: let it end
+		if Engine.time_scale == 1.0:
+			break
+		await tree.physics_frame
 	# One rim station is always on, and comes back fast.
 	var st: SupplyStation = stage.get_satchel_station()
 	if st == null:

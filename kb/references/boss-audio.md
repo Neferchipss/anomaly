@@ -1,5 +1,5 @@
 # Boss audio tells (readable with your eyes closed)
-Used by: #559 (`game/audio/boss_audio.gd`, `game/audio/sfx/boss/boss_sfx_synth.gd`)
+Used by: #559 (tells), #877 (recorded takes, game/audio/boss_audio.gd, game/audio/sfx/boss/)
 
 ## References
 | Game | Where | Why it's good |
@@ -22,5 +22,5 @@ None of these sources measures an audio cue, and no gameplay video was watched, 
 
 ## Checklist (a PR passes when all are true)
 - [ ] Every cue in the #559 list exists and plays from its signal (`game/tests/test_boss_audio.gd`).
-- [ ] `chime_ratio` is high on the three parry cues and near zero on every other cue.
+- [ ] Recorded takes (#877): the three parry cues have their own chime files; measure their energy at 1568/2349/3136 Hz when re-generating (jab 96%, plasma 81%, lash only 11%; other boss and combat sounds are at most 5%).
 - [ ] All cues play on the `SFX` bus.

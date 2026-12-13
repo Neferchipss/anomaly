@@ -44,9 +44,9 @@ func _find(ledger: Node, n_salvage: int, n_remnant: int, secret: bool) -> void:
 
 func test_strip_text_mixes_done_and_undone_marks() -> void:
 	var ledger := _ledger()
-	_find(ledger, 10, 2, true)
+	_find(ledger, 11, 2, true)
 	var text: String = LevelClearScreen.strip_text(ledger.call(&"get_level", &"level_1"))
-	if text != "Salvage 10/12 ✓ · Remnants 2/5 · Secrets 1/2 ✓":
+	if text != "Salvage 11/19 ✓ · Remnants 2/5 · Secrets 1/3 ✓":
 		fail("strip text was '%s'" % text)
 	ledger.free()
 
@@ -67,7 +67,7 @@ func test_nothing_found_shows_no_strip() -> void:
 func test_earned_line_once_then_already_earned_and_skip_shows_all() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var ledger := _ledger()
-	_find(ledger, 10, 0, false)
+	_find(ledger, 11, 0, false)
 	var screen: LevelClearScreen = await _spawn(ledger)
 	Events.skill_point_awarded.emit(&"fun:level_1", 1)
 	Events.level_completed.emit(&"level_1", 60.0)

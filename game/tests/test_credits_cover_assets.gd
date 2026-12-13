@@ -27,6 +27,7 @@ const ASSET_FOLDERS: Dictionary = {
 	"game/audio/music/arena_l2": "game/audio/music/arena_l2",
 	"game/audio/music/arena_l3": "game/audio/music/arena_l3",
 	"game/audio/sfx/enemies": "game/audio/sfx/enemies",
+	"game/audio/sfx/boss": "game/audio/sfx/boss",
 	"game/audio/sfx/weapons": "game/audio/sfx/weapons",
 	"game/audio/sfx/world": "game/audio/sfx/world",
 	"game/audio/sfx/skills": "game/audio/sfx/skills",
@@ -42,7 +43,6 @@ const ASSET_FOLDERS: Dictionary = {
 	"game/audio/ambience": OWN,
 	"game/audio/grapple": OWN,
 	"game/audio/skills": OWN,
-	"game/audio/sfx/boss": OWN,
 	"game/audio/sfx/jackal_claw": OWN,
 }
 

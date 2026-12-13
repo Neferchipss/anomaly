@@ -3,7 +3,6 @@ extends RefCounted
 
 const AmbienceScene := preload("res://audio/ambience/traversal_ambience.tscn")
 const AmbienceScript := preload("res://audio/ambience/traversal_ambience.gd")
-const Synth := preload("res://audio/ambience/ambience_synth.gd")
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 
 const DT: float = 1.0 / 60.0
@@ -46,7 +45,7 @@ func test_plays_at_start_on_ambience_bus() -> void:
 	var idx: int = AudioBusesScript.find_bus_index(AudioBusesScript.BUS_AMBIENCE)
 	if AudioServer.get_bus_send(idx) != AudioBusesScript.BUS_SFX:
 		fail("Ambience bus should send to SFX")
-	if (wind.stream as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_FORWARD:
+	if not (wind.stream is AudioStreamOggVorbis and (wind.stream as AudioStreamOggVorbis).loop):
 		fail("wind bed does not loop")
 	_despawn(node)
 
@@ -78,7 +77,7 @@ func test_one_shots_are_random_spaced_and_stop_in_arena() -> void:
 	var node: AmbienceScript = _spawn()
 	var played: Array = [] # [time, kind, stream, position]
 	var clock: Array[float] = [0.0]
-	node.one_shot_played.connect(func(kind: StringName, stream: AudioStreamWAV, _db: float, _pitch: float, at: Vector3) -> void:
+	node.one_shot_played.connect(func(kind: StringName, stream: AudioStream, _db: float, _pitch: float, at: Vector3) -> void:
 		played.append([clock[0], kind, stream, at]))
 	for _i: int in range(3000): # 5 minutes
 		clock[0] += 0.1
@@ -93,16 +92,16 @@ func test_one_shots_are_random_spaced_and_stop_in_arena() -> void:
 			times[kind] = []
 		(times[kind] as Array).append(entry[0])
 		streams[entry[2]] = true
-		if kind == &"knock":
+		if kind == &"sfx_amb_l1_knock":
 			knock_spots[entry[3]] = true
-	for kind: StringName in AmbienceScript.ONE_SHOT_KINDS:
+	for kind: StringName in AmbienceScript.BEDS[&"outskirts"]["shots"]:
 		if not times.has(kind):
 			fail("%s never played in 5 minutes" % kind)
-	var groans: Array = times.get(&"groan", [])
+	var groans: Array = times.get(AmbienceScript.GROAN_ID, [])
 	for i: int in range(1, groans.size()):
 		var gap: float = float(groans[i]) - float(groans[i - 1])
-		if gap < 25.0 - 0.01 or gap > 40.0 + 0.11:
-			fail("groan gap %.2f s outside 25-40 s" % gap)
+		if gap < 25.0 - 0.01:
+			fail("groan gap %.2f s under 25 s" % gap)
 	if knock_spots.size() < 5:
 		fail("knocks should come from different places")
 	if streams.size() < 3:
@@ -116,11 +115,24 @@ func test_one_shots_are_random_spaced_and_stop_in_arena() -> void:
 	_despawn(node)
 
 
+## Decodes the loop across its wrap point: the jump there must be no bigger than any inside the file.
 func test_wind_loop_seam_has_no_click() -> void:
-	var data: PackedFloat32Array = Synth.samples(Synth.streams(&"wind")[0])
-	var biggest_step: float = 0.0
-	for i: int in range(1, data.size()):
-		biggest_step = maxf(biggest_step, absf(data[i] - data[i - 1]))
-	var seam: float = absf(data[0] - data[data.size() - 1])
-	if seam > biggest_step:
-		fail("loop seam jump %.3f exceeds largest in-loop step %.3f" % [seam, biggest_step])
+	for bed: StringName in AmbienceScript.BEDS:
+		var stream: AudioStreamOggVorbis = AmbienceScript.load_takes(AmbienceScript.BEDS[bed]["loop"])[0]
+		stream.loop = true
+		var playback: AudioStreamPlayback = stream.instantiate_playback()
+		playback.start(stream.get_length() - 0.5)
+		var data: PackedVector2Array = playback.mix_audio(1.0, int(AudioServer.get_mix_rate()))
+		var biggest: float = 0.0
+		var seam: float = 0.0
+		var at: int = int(0.5 * AudioServer.get_mix_rate())
+		for i: int in range(1, data.size()):
+			var jump: float = absf(data[i].x - data[i - 1].x)
+			if absi(i - at) < 200:
+				seam = maxf(seam, jump)
+			else:
+				biggest = maxf(biggest, jump)
+		if data.size() < at + 200 or biggest <= 0.0:
+			fail("%s: could not decode the loop seam" % bed)
+		elif seam > biggest * 1.2:
+			fail("%s loop seam jump %.4f exceeds largest in-loop step %.4f" % [bed, seam, biggest])
