@@ -143,3 +143,8 @@ Both arenas have a `BreadcrumbLamps` node (`level1/breadcrumb_lamps.gd`, reused)
 ## Junkyard dressing (`l2_junk_dressing.tscn`, task #901)
 
 SAM 3D props from `art/props/sam3d/` (tyre_stack, scrap_pile, pallet_stack, cable_spool, jerry_can, wheelbarrow) in 9 clusters of 2-5 (33 placements), instanced once into `level_2.tscn` as `JunkDressing` (world coordinates, groups `RiggersGap`, `Catwalk`, `A1`, `A2`). Connector clusters sit against the container walls at 8.5-10.5 m from the walking line; arena clusters sit in pit/yard corners outside the chute-to-chute fight lanes and the 9 m arena core. Instance reuse only (each prop = 2 draw items: surface + ink pass). The kit container stacks have no collider, so the test checks their boxes too. Test `test_l2_dressing.gd`; proof `proof/l2_dressing_proof.tscn` + `game/tools/shots/task-901.json`.
+
+## Side task: the loop-back hook (#1515)
+After the Plaza fight, a warm-white release pad in the exit corridor (`Loopback/ReleasePad`, `level_2.tscn`) opens a way back: walk into the Plaza and grapple from the floor west of the NE satchel ledge (`LoopbackPoint`). The pull carries you east along the ledge to a shuttered alcove with a large health pack. Until the pad is touched the hook is dark, two chevron posts stand beside it and the shutter is closed. The level strips the Plaza's own `Grapple_NE_Ledge` (it lit on arena clear). Test `test_level_2_loopback.gd`; proof `proof/loopback_proof.tscn` + `tools/shots/task-1515.json`.
+
+Gotcha: a pull keeps its momentum past the hook (about 6 m here), so approach a ledge hook along the ledge's long side, not across it.

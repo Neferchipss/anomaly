@@ -39,6 +39,10 @@ const DEBRIS := {
 }
 const FIRE_COLOR := Color("e07a2a")
 const INK_COLOR := Color("141012")
+## A burst's line of sight tries the target's centre, then this far above its feet (as `rage_burst.gd`).
+const LOS_FEET_LIFT_M := 0.25
+## Most props and characters one burst ray steps past before giving up.
+const LOS_MAX_STEPS := 16
 
 @export_enum("crate", "drum", "lamp", "jar", "junk", "cover_crate") var kind: String = "crate"
 ## Bone rivet mark: counts toward Salvage. Cover crates are never marked.
@@ -299,13 +303,14 @@ func _find_player(source: Node) -> Node:
 	return gun.get_parent().get_parent() if gun != null else null
 
 
-## Fire or ink burst: hurts enemies only (group `enemy`), never the player or other props.
+## Fire or ink burst: hurts enemies only (group `enemy`) that it can see, never the player or props.
 func _burst(color: Color) -> void:
 	var sphere := SphereShape3D.new()
 	sphere.radius = Tune.data.fun_burst_radius_m
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = sphere
-	query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * 0.4)
+	var centre: Vector3 = global_position + Vector3.UP * 0.4
+	query.transform = Transform3D(Basis.IDENTITY, centre)
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
 	var seen: Dictionary = {}
@@ -314,6 +319,8 @@ func _burst(color: Color) -> void:
 		if target == null or seen.has(target) or not target.is_in_group(&"enemy"):
 			continue
 		seen[target] = true
+		if not _has_line_of_sight(centre, target as Node3D):
+			continue
 		if target.has_method(&"apply_damage"):
 			target.call(&"apply_damage", Tune.data.fun_burst_damage, self)
 		else:
@@ -321,6 +328,37 @@ func _burst(color: Color) -> void:
 			if health != null:
 				health.apply_damage(Tune.data.fun_burst_damage, self)
 	_puff(color)
+
+
+## Clear sight from the burst centre to the target's hit centre, or failing that just above its feet.
+func _has_line_of_sight(from: Vector3, target: Node3D) -> bool:
+	var centre: Vector3 = target.call(&"get_hit_center") if target.has_method(&"get_hit_center") \
+			else target.global_position + Vector3.UP
+	return _ray_clear(from, centre, target) \
+			or _ray_clear(from, target.global_position + Vector3.UP * LOS_FEET_LIFT_M, target)
+
+
+## Only level geometry blocks. Props, characters and weakpoint plates are stepped past.
+func _ray_clear(from: Vector3, to: Vector3, target: Node3D) -> bool:
+	if from.distance_squared_to(to) < 0.0001:
+		return true
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	var exclude: Array[RID] = [get_rid()]
+	for _i: int in LOS_MAX_STEPS:
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return true
+		var node := hit["collider"] as Node
+		var level: bool = node is StaticBody3D or node is CSGShape3D or node is GridMap
+		var owner_of_hit: Node = DamageTargetsScript.of(node)
+		if level and node != target and not target.is_ancestor_of(node) \
+				and not node is Breakable and not node is EnemyWeakpointHurtbox \
+				and not (owner_of_hit != null and owner_of_hit.is_in_group(&"enemy")):
+			return false
+		exclude.append(hit["rid"] as RID)
+	return true
 
 
 # --- looks -----------------------------------------------------------------
