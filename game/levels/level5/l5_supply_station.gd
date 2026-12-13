@@ -74,6 +74,9 @@ func _put_out_next() -> void:
 	var inst: Node3D = scene.instantiate() as Node3D
 	if inst == null:
 		return
+	# The station alone decides when the next one appears: a self-respawning satchel would pile up.
+	if "respawns" in inst:
+		inst.set(&"respawns", false)
 	var anchor: Node3D = _slot if _slot != null else self
 	anchor.add_child(inst)
 	_pickup = inst

@@ -72,6 +72,91 @@ func test_slag_only_in_phase_2() -> void:
 	_cleanup(tree, stage)
 
 
+## #1545: a broken valve clears the slag in its 120 degree sector for 15 s, then it returns.
+func test_valve_clears_slag_sector() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	stage.set_process(false)
+	stage.start_phase(2)
+	var in_0 := Vector3(12.0, 0.05, 3.0)
+	var in_1 := Vector3(-6.0, 0.05, 10.39)
+	var in_2 := Vector3(-6.0, 0.05, -10.39)
+	for p: Vector3 in [in_0, in_1, in_2]:
+		if not stage.is_slag_at(p):
+			fail("slag missing before a valve breaks at %s" % p)
+	Events.boss_weakpoint_destroyed.emit(&"valve_0", 2)
+	if stage.is_slag_at(in_0):
+		fail("valve 0's sector still has slag")
+	if not stage.is_slag_at(in_1) or not stage.is_slag_at(in_2):
+		fail("the other two sectors must keep their slag")
+	var cleared_geysers: int = 0
+	for g: SlagGeyser in stage.get_geysers():
+		if g.is_suppressed():
+			cleared_geysers += 1
+			if g.global_position.x < 0.0:
+				fail("a geyser outside the sector was suppressed")
+	if cleared_geysers == 0:
+		fail("no geyser stopped in the cleared sector")
+	stage.step(14.0)
+	if stage.is_slag_at(in_0):
+		fail("the sector came back before 15 s")
+	stage.step(1.1)
+	if not stage.is_slag_at(in_0):
+		fail("the sector did not return after 15 s")
+	Events.boss_weakpoint_destroyed.emit(&"valve_1", 2)
+	stage.reset_fight()
+	stage.start_phase(2)
+	if not stage.is_slag_at(in_1):
+		fail("reset_fight must clear the cleared sectors")
+	_cleanup(tree, stage)
+
+
+## #1545: with the real boss rig the cleared sector sits on the broken valve's side. The rig is
+## turned so the valves are nowhere near the even-thirds fallback, and hung both ways it can be:
+## under `BossAnchor` and beside the hall (as the bot does).
+func test_real_rig_valve_clears_its_own_side() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for under_anchor: bool in [true, false]:
+		var stage: BossHeartStage = await _load_stage(tree)
+		if stage == null:
+			return
+		stage.set_process(false)
+		var heart: BossController = (load("res://enemies/boss/boss_heart.tscn") as PackedScene).instantiate()
+		heart.auto_advance = false
+		heart.rotation.y = 1.9
+		if under_anchor:
+			stage.get_boss_anchor().add_child(heart)
+		else:
+			tree.root.add_child(heart)
+		while not heart.is_node_ready():
+			await tree.process_frame
+		heart.start_phase(2)
+		var valve: Vector3 = heart.core.get_valve_hitbox(0).global_position
+		var bearing: float = atan2(valve.z, valve.x)
+		# Offsets from the valve's bearing (degrees): the first three are inside its sector.
+		var offsets: Array[float] = [-50.0, 0.0, 50.0, 75.0, 180.0, -75.0]
+		var points: Array[Vector3] = []
+		var before: Array[bool] = []
+		for deg: float in offsets:
+			var a: float = bearing + deg_to_rad(deg)
+			points.append(Vector3(cos(a) * 12.0, 0.05, sin(a) * 12.0))
+			before.append(stage.is_slag_at(points[-1]))
+		heart.core.kill_valve(0)
+		if stage.get_cleared_left_s(0) <= 0.0:
+			fail("the real valve break did not clear a sector (anchor=%s)" % under_anchor)
+		for i: int in offsets.size():
+			var want: bool = before[i] and absf(offsets[i]) > 60.0
+			if stage.is_slag_at(points[i]) != want:
+				fail("anchor=%s: %d deg off the broken valve, slag=%s want %s"
+						% [under_anchor, int(offsets[i]), not want, want])
+		if not under_anchor:
+			tree.root.remove_child(heart)
+			heart.free()
+		_cleanup(tree, stage)
+
+
 func test_geyser_tell_then_column() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var stage: BossHeartStage = await _load_stage(tree)
