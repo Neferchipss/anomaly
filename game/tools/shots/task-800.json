@@ -1,0 +1,11 @@
+{
+  "scene": "res://levels/level1/proof/nav_pack_proof.tscn",
+  "shots": [],
+  "clip": {
+    "name": "task-800-claws-round-the-pier",
+    "direct": true,
+    "duration_s": 4.0,
+    "fps": 12,
+    "width": 640
+  }
+}

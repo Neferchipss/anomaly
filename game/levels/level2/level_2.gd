@@ -29,6 +29,7 @@ const STRIP: Dictionary = {
 	&"A2OverpassPlaza": [
 		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn",
 		"Geometry/Walls/AlcoveWallBack", "Geometry/Walls/ExitStubBack", "Geometry/WreckLandmark",
+		"GrapplePoints/Grapple_NE_Ledge", # the side task has its own hook there, `Loopback/LoopbackPoint`
 	],
 }
 
@@ -182,6 +183,7 @@ func _ready() -> void:
 	_ambience = get_node_or_null(ambience_path)
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_drop_flat_shadows(self)
+	_setup_loopback()
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
 		unlocks.call(&"start_with", START_TOOLS)
@@ -223,6 +225,31 @@ func _stream_to_player() -> void:
 	if idx != _piece_index:
 		_piece_index = idx
 		_streaming.update(idx)
+
+
+## Side task (#1515): a release pad in the exit corridor loops the player back into the Plaza. Until then the
+## hook over the NE satchel ledge is off (black-and-bone chevron posts beside it) and the health cache on the
+## ledge is shut behind a blast shutter.
+func _setup_loopback() -> void:
+	var pad: Area3D = get_node_or_null(^"Loopback/ReleasePad") as Area3D
+	if pad == null:
+		return
+	# the real Player is in no group, so the pad asks for a body that can be launched
+	pad.body_entered.connect(func(body: Node3D) -> void:
+		if body is CharacterBody3D and body.has_method(&"launch"):
+			open_loopback.call_deferred())
+
+
+## Lights the hook, takes the chevrons away and opens the cache. Safe to call twice.
+func open_loopback() -> void:
+	var point: Node = get_node_or_null(^"Loopback/LoopbackPoint")
+	if point == null or bool(point.get(&"enabled")):
+		return
+	point.set(&"enabled", true)
+	get_node(^"Loopback/LoopbackShutter").call(&"unlock")
+	for mark: String in ["LockedMarkW", "LockedMarkE"]:
+		(get_node("Loopback/" + mark) as Node3D).visible = false
+	(get_node(^"Loopback/OpenLight") as Light3D).light_energy = 2.0
 
 
 func _process(_delta: float) -> void:

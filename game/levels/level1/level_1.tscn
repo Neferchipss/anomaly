@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/level_1.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -23,6 +23,9 @@
 [ext_resource type="PackedScene" path="res://levels/level2/l2_a1_crusher_pit.tscn" id="22_pit"]
 [ext_resource type="PackedScene" path="res://levels/level2/l2_ledger.tscn" id="23_l2ledger"]
 [ext_resource type="PackedScene" path="res://levels/level2/l2_junk_dressing.tscn" id="24_junk"]
+[ext_resource type="Script" path="res://levels/level1/loopback_gate.gd" id="30_loop"]
+[ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="31_shutter"]
+[ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="32_hook"]
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
 albedo_color = Color(1, 0.957, 0.878, 1)
@@ -136,6 +139,41 @@ size = Vector3(11.4, 32, 0.6)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -158.3)
 use_collision = true
 size = Vector3(9.2, 16, 0.6)
+
+[node name="LoopBack" type="Node3D" parent="."]
+script = ExtResource("30_loop")
+
+[node name="Gate" parent="LoopBack" instance=ExtResource("31_shutter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -198.9)
+start_locked = false
+listen_to_arena_events = false
+
+[node name="GateFillWest" type="CSGBox3D" parent="LoopBack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, -4.1, -198.9)
+use_collision = true
+size = Vector3(1.8, 4.8, 0.6)
+
+[node name="GateFillEast" type="CSGBox3D" parent="LoopBack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, -4.1, -198.9)
+use_collision = true
+size = Vector3(1.8, 4.8, 0.6)
+
+[node name="GateFillTop" type="CSGBox3D" parent="LoopBack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.375, -198.9)
+use_collision = true
+size = Vector3(3.1, 1.35, 0.6)
+
+[node name="OpenLamp" type="OmniLight3D" parent="LoopBack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.4, -199.8)
+light_color = Color(1, 0.956, 0.878, 1)
+light_energy = 2.0
+omni_range = 7.0
+
+[node name="ReturnHook" parent="LoopBack" instance=ExtResource("32_hook")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.2, -207.4)
+
+[node name="WinchHook" parent="LoopBack" instance=ExtResource("32_hook")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, -6, -251)
 
 [node name="ExitGate" type="Node3D" parent="."]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 100.96, -13.5, -320.06)

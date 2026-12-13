@@ -84,10 +84,11 @@ const LEDGER_SPOTS: Dictionary = {
 	"Remnants/R4_WorkCard": Vector3(5.0, 0.0, -96.0),
 	"Toys/VistaSign": Vector3(-5.2, 0.0, -40.0),
 	"Toys/CulvertShell": Vector3(5.2, 0.0, -88.0),
+	# #1514: the loop-back cache, on the basin's drop-in ledge (hidden until `LoopBack` opens).
+	"Props/BasinCrateWestDune": Vector3(-2.2, -6.5, -202.0),
 }
 ## Items that move with their arena.
 const LEDGER_A1: Array[String] = ["Props/CisternJarRim", "Props/CisternCrateRim"]
-const LEDGER_A2: Array[String] = ["Props/BasinCrateWestDune"]
 ## The exit-connector Remnant now lies beside the level exit (Crusher Pit local).
 const PIT_REMNANT := Vector3(-2.2, 0.0, -19.0)
 ## The culvert's padlocked pocket and everything that goes with it, moved together.
@@ -217,13 +218,13 @@ func _place_layers() -> void:
 	var a1_shift: Vector3 = a1.position - OLD_A1
 	var a2_shift: Vector3 = a2.position - OLD_A2
 	var from_old_pit: Transform3D = pit.transform * Transform3D(Basis.IDENTITY, -OLD_PIT)
-	_place_ledger(a1_shift, a2_shift, pit)
+	_place_ledger(a1_shift, pit)
 	_place_l2_ledger(gap, pit)
 	_place_camp(a1_shift, a2_shift)
 	_place_junk(gap, from_old_pit)
 
 
-func _place_ledger(a1_shift: Vector3, a2_shift: Vector3, pit: Node3D) -> void:
+func _place_ledger(a1_shift: Vector3, pit: Node3D) -> void:
 	var layer: Node = get_node_or_null(^"Ledger")
 	if layer == null:
 		return
@@ -231,8 +232,6 @@ func _place_ledger(a1_shift: Vector3, a2_shift: Vector3, pit: Node3D) -> void:
 		_move_to(layer, path, LEDGER_SPOTS[path])
 	for path: String in LEDGER_A1:
 		_shift(layer, path, a1_shift)
-	for path: String in LEDGER_A2:
-		_shift(layer, path, a2_shift)
 	_move_to(layer, "Remnants/R3_WeddingWire", pit.transform * PIT_REMNANT)
 	_move_to(layer, "Secret/ToolPocket", TOOL_POCKET_NEW)
 	var pocket: Node3D = layer.get_node_or_null(^"Secret/Pocket") as Node3D
