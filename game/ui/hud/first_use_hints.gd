@@ -18,6 +18,7 @@ const FADE_IN_S := 0.3
 const FADE_OUT_S := 0.5
 const MAX_WAIT_S := 2.0
 const PARRY_RANGE_M := 8.0
+const LESSON_GROUP := &"lesson_prompt"
 const BLAST_RANGE_M := 2.0
 const SATCHEL_PATH := ^"Abilities/Satchel"
 
@@ -93,12 +94,15 @@ func _save() -> ProgressScript:
 	return progress if progress != null else ProgressScript.shared()
 
 
-## Shows `id` unless it was shown before, another hint is up, the game is paused, or the red frame
-## flashes (then it waits). Returns true when the hint started now.
+## Shows `id` unless it was shown before, another hint or a lesson prompt (#1955) is up, the game is
+## paused, or the red frame flashes (then it waits). Returns true when the hint started now.
 func try_show(id: StringName) -> bool:
 	if not IDS.has(id) or _save().has_shown_hint(id) or is_showing():
 		return false
 	if not is_inside_tree() or get_tree().paused:
+		return false
+	var lesson: Node = get_tree().get_first_node_in_group(LESSON_GROUP)
+	if lesson != null and lesson.call(&"current_id") != &"":
 		return false
 	if _flashing():
 		if _pending == &"":
