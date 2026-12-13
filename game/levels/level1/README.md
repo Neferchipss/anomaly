@@ -77,14 +77,14 @@ An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`
 
 `level_1.tscn` (script `level_1.gd`, `Level1`) instances the finished pieces whole, with no copied geometry, in play order:
 
-1. `Ridge` (C1A Sunlit Ridge), then `A1DryCistern`, `Culvert` (C1B), `A2WindmillBasin`, `ExitConnector` (`l1_c2_exit_connector.tscn`), stitched down the `-Z` axis by their transforms.
-2. `LevelExit` (an `Area3D` with `level_exit.gd`), then `TraversalAmbience`, `Player`, `HUD`, `DeathScreen`, `LevelClearScreen`. `PlayerSpawn` is a marker at the start of the Ridge.
+1. `Onboarding`, `A1DryCistern`, `A2WindmillBasin`, `RiggersGap` (from Level 2, cut to local z -64..-158: the grapple perch and the trench), `CrusherPit` (from Level 2). No walking connectors (#1509): the pieces meet doorway to doorway and `Joins` closes what is open beside each doorway. The gap and the pit are turned 45 degrees to follow the basin's north-east exit. The old C1A, C1B and C2 (`l1_c2_exit_connector.tscn`) connector scenes are no longer instanced (the sections below describe them as stand-alone pieces).
+2. `LevelExit` in the Crusher Pit's exit room, then `TraversalAmbience`, `Player`, `HUD`, `DeathScreen`, `LevelClearScreen`. `PlayerSpawn` is a marker at the start of the onboarding path.
 
-**What `_enter_tree` strips.** Each piece was built stand-alone, so before the pieces enter the tree `Level1` frees (per the `STRIP` table) what only makes sense alone: every piece's own `WorldEnvironment` and `DirectionalLight3D` except the Ridge's; the stand-alone `Player`, `HUD` and `PlayerSpawn` of A1 and A2; the closet walls used as spawn rooms (`EntryAlcoveWallBack`, `EntryTunnelBack`); the culvert's fake `A2BasinPreviewFloor`; and the duplicate distant wrecks (all but the Windmill Basin's `WreckLandmark`, which the ambience groans point at). Piece scene files are untouched.
+**What `_enter_tree` strips.** Per the `STRIP` table: every piece's own `WorldEnvironment` and `DirectionalLight3D` except the onboarding's, the stand-alone `Player` / `HUD` / `PlayerSpawn`, the walls that closed each join, and duplicate wrecks and music. Piece scene files are untouched. The Ledger, camp and junkyard dressing layers are moved onto the new layout by `_place_layers`.
 
-**The single sun.** Because the other pieces lose their light and environment, the Ridge's `DirectionalLight3D` and `WorldEnvironment` light and sky the whole level.
+**The single sun.** The onboarding's `DirectionalLight3D` lights the whole level. It is moved to the level root at start, because section streaming hides the onboarding piece and a hidden sun leaves everything black.
 
-**Exit.** `ExitConnector` leads from the Windmill Basin to `LevelExit`. `LevelExit` stays shut until `Events.arena_cleared` has fired for every id in `required_arena_ids` (`l1_a1_dry_cistern`, `l1_a2_windmill_basin`). The player then walking in emits `Events.level_completed(&"level_1", time_sec)` once, which shows the LEVEL CLEAR card.
+**Exit.** `LevelExit` stays shut until `Events.arena_cleared` has fired for every id in `required_arena_ids` (`l1_a1_dry_cistern`, `l1_a2_windmill_basin`, `l2_a1_crusher_pit`). The player then walking in emits `Events.level_completed(&"level_1", time_sec)` once, which shows the LEVEL CLEAR card.
 
 ---
 

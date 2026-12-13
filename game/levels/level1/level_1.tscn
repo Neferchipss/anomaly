@@ -1,12 +1,9 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/level_1.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
-[ext_resource type="PackedScene" path="res://levels/level1/l1_c1a_sunlit_ridge.tscn" id="3_ridge"]
 [ext_resource type="PackedScene" path="res://levels/level1/l1_a1_dry_cistern.tscn" id="4_a1"]
-[ext_resource type="PackedScene" path="res://levels/level1/l1_c1b_siphon_culvert.tscn" id="5_culvert"]
 [ext_resource type="PackedScene" path="res://levels/level1/l1_a2_windmill_basin.tscn" id="6_a2"]
-[ext_resource type="PackedScene" path="res://levels/level1/l1_c2_exit_connector.tscn" id="7_exit"]
 [ext_resource type="PackedScene" path="res://audio/ambience/traversal_ambience.tscn" id="8_ambience"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
@@ -21,36 +18,171 @@
 [ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="97_wreck"]
 [ext_resource type="PackedScene" path="res://levels/level1/l1_camp_dressing.tscn" id="18_camp"]
 
+[ext_resource type="PackedScene" path="res://levels/level1/l1_onboarding.tscn" id="20_onboard"]
+[ext_resource type="PackedScene" path="res://levels/level2/l2_c2a_riggers_gap.tscn" id="21_gap"]
+[ext_resource type="PackedScene" path="res://levels/level2/l2_a1_crusher_pit.tscn" id="22_pit"]
+[ext_resource type="PackedScene" path="res://levels/level2/l2_ledger.tscn" id="23_l2ledger"]
+[ext_resource type="PackedScene" path="res://levels/level2/l2_junk_dressing.tscn" id="24_junk"]
+
+[sub_resource type="StandardMaterial3D" id="m_wall"]
+albedo_color = Color(0.29, 0.22, 0.19, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="m_warm"]
+albedo_color = Color(1, 0.957, 0.878, 1)
+emission_enabled = true
+emission = Color(1, 0.957, 0.878, 1)
+emission_energy_multiplier = 1.5
+
 [sub_resource type="BoxShape3D" id="exit_shape"]
-size = Vector3(6, 4, 2)
+size = Vector3(6, 4, 1.5)
 
 [node name="Level1" type="Node3D"]
 script = ExtResource("1_level")
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 
-[node name="Ridge" parent="." instance=ExtResource("3_ridge")]
+[node name="Onboarding" parent="." instance=ExtResource("20_onboard")]
 
 [node name="A1DryCistern" parent="." instance=ExtResource("4_a1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -246.5)
-
-[node name="Culvert" parent="." instance=ExtResource("5_culvert")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -272)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -173.4)
 
 [node name="A2WindmillBasin" parent="." instance=ExtResource("6_a2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -522.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -221.1)
 
-[node name="ExitConnector" parent="." instance=ExtResource("7_exit")]
-transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 18.935, -10, -539.535)
+[node name="RiggersGap" parent="." instance=ExtResource("21_gap")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -26.32, -10, -192.78)
+
+[node name="CrusherPit" parent="." instance=ExtResource("22_pit")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 100.96, -13.5, -320.06)
+
+[node name="Joins" type="Node3D" parent="."]
+
+[node name="CisternWest" type="CSGBox3D" parent="Joins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2, -153.8)
+use_collision = true
+size = Vector3(2.2, 12, 0.6)
+material = SubResource("m_wall")
+
+[node name="CisternEast" type="CSGBox3D" parent="Joins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2, -153.8)
+use_collision = true
+size = Vector3(2.2, 12, 0.6)
+material = SubResource("m_wall")
+
+[node name="CisternHeader" type="CSGBox3D" parent="Joins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -153.8)
+use_collision = true
+size = Vector3(8.8, 6.6, 0.6)
+material = SubResource("m_wall")
+
+[node name="ExitSideWest" type="CSGBox3D" parent="Joins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, -0.5, -194.1)
+use_collision = true
+size = Vector3(0.6, 14, 10)
+material = SubResource("m_wall")
+
+[node name="ExitSideEast" type="CSGBox3D" parent="Joins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, -0.5, -194.1)
+use_collision = true
+size = Vector3(0.6, 14, 10)
+material = SubResource("m_wall")
+
+[node name="BasinWest" type="CSGBox3D" parent="Joins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, -0.5, -198.9)
+use_collision = true
+size = Vector3(3.0, 14, 0.6)
+material = SubResource("m_wall")
+
+[node name="BasinEast" type="CSGBox3D" parent="Joins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.5, -198.9)
+use_collision = true
+size = Vector3(3.0, 14, 0.6)
+material = SubResource("m_wall")
+
+[node name="BasinHeader" type="CSGBox3D" parent="Joins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -198.9)
+use_collision = true
+size = Vector3(6.6, 8.2, 0.6)
+material = SubResource("m_wall")
+
+[node name="GapJoins" type="Node3D" parent="Joins"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -26.32, -10, -192.78)
+
+[node name="TerraceWest" type="CSGBox3D" parent="Joins/GapJoins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 3.5, -59.4)
+use_collision = true
+size = Vector3(0.6, 9, 9.2)
+material = SubResource("m_wall")
+
+[node name="TerraceEast" type="CSGBox3D" parent="Joins/GapJoins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 3.5, -59.4)
+use_collision = true
+size = Vector3(0.6, 9, 9.2)
+material = SubResource("m_wall")
+
+[node name="EntryWest" type="CSGBox3D" parent="Joins/GapJoins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 4, -64)
+use_collision = true
+size = Vector3(11.5, 32, 0.6)
+material = SubResource("m_wall")
+
+[node name="EntryEast" type="CSGBox3D" parent="Joins/GapJoins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 4, -64)
+use_collision = true
+size = Vector3(11.5, 32, 0.6)
+material = SubResource("m_wall")
+
+[node name="EntryHeader" type="CSGBox3D" parent="Joins/GapJoins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, -64)
+use_collision = true
+size = Vector3(8, 12, 0.6)
+material = SubResource("m_wall")
+
+[node name="PitWest" type="CSGBox3D" parent="Joins/GapJoins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3, 4, -158.3)
+use_collision = true
+size = Vector3(11.4, 32, 0.6)
+material = SubResource("m_wall")
+
+[node name="PitEast" type="CSGBox3D" parent="Joins/GapJoins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 4, -158.3)
+use_collision = true
+size = Vector3(11.4, 32, 0.6)
+material = SubResource("m_wall")
+
+[node name="PitHeader" type="CSGBox3D" parent="Joins/GapJoins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -158.3)
+use_collision = true
+size = Vector3(9.2, 16, 0.6)
+material = SubResource("m_wall")
+
+[node name="ExitGate" type="Node3D" parent="."]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 100.96, -13.5, -320.06)
+
+[node name="GateFrame" type="CSGBox3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -21.9)
+size = Vector3(3.6, 4.4, 0.2)
+material = SubResource("m_warm")
+
+[node name="GateLight" type="OmniLight3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -19.5)
+light_color = Color(1, 0.956, 0.878, 1)
+light_energy = 2.0
+omni_range = 9.0
 
 [node name="Ledger" parent="." instance=ExtResource("17_ledger")]
 
 [node name="CampDressing" parent="." instance=ExtResource("18_camp")]
 
+[node name="L2Ledger" parent="." instance=ExtResource("23_l2ledger")]
+
+[node name="JunkDressing" parent="." instance=ExtResource("24_junk")]
+
 [node name="LevelExit" type="Area3D" parent="."]
-transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 184.83, -8, -705.43)
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 114.75, -11.5, -333.85)
 script = ExtResource("2_exit")
-required_arena_ids = Array[StringName]([&"l1_a1_dry_cistern", &"l1_a2_windmill_basin"])
+required_arena_ids = Array[StringName]([&"l1_a1_dry_cistern", &"l1_a2_windmill_basin", &"l2_a1_crusher_pit"])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LevelExit"]
 shape = SubResource("exit_shape")

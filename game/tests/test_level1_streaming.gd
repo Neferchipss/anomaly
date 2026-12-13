@@ -3,7 +3,7 @@ extends RefCounted
 ## boundaries leaves the current and neighbouring pieces on, hides pieces two away, and brings them back intact.
 
 const SCENE_PATH := "res://levels/level1/level_1.tscn"
-const PIECES: Array[String] = ["Ridge", "A1DryCistern", "Culvert", "A2WindmillBasin", "ExitConnector"]
+const PIECES: Array[String] = ["Onboarding", "A1DryCistern", "A2WindmillBasin", "RiggersGap", "CrusherPit"]
 
 var _failed: Array[String] = []
 
@@ -30,25 +30,29 @@ func test_walking_the_route_switches_pieces() -> void:
 	var player: Node3D = level.get_node("Player") as Node3D
 	var a1: Node3D = level.get_node("A1DryCistern") as Node3D
 	var a2: Node3D = level.get_node("A2WindmillBasin") as Node3D
-	# Level start: Ridge + A1 on, the rest off.
+	# Level start: onboarding + A1 on, the rest off.
 	_expect(level, [true, true, false, false, false], "start")
 	# State to keep: an A2 pickup / door count, and the enemy count under A2.
 	var a2_nodes_before: int = _count(a2)
 	var a1_arena: Node = a1.find_child("Arena", true, false)
 	for i: int in PIECES.size():
 		var piece: Node3D = level.get_node(PIECES[i]) as Node3D
-		player.global_position = Vector3(piece.global_position.x, piece.global_position.y + 1.0, piece.global_position.z - 1.0)
+		player.global_position = Vector3(0.0, piece.global_position.y + 1.0, Level1.PIECE_STARTS[i] - 1.0)
 		await tree.process_frame
 		await tree.process_frame
 		var want: Array = []
 		for j: int in PIECES.size():
 			want.append(absi(i - j) <= 1)
 		_expect(level, want, "in %s" % PIECES[i])
-	# Standing in the Exit connector: A1 two+ away must be disabled and hidden, not just invisible.
+	# #1509: the one sun must not switch off with the piece it was authored in.
+	for n: Node in level.find_children("*", "DirectionalLight3D", true, false):
+		if not (n as DirectionalLight3D).is_visible_in_tree():
+			fail("the sun is streamed off in the Crusher Pit")
+	# Standing in the Crusher Pit: A1 two+ away must be disabled and hidden, not just invisible.
 	if a1.process_mode != Node.PROCESS_MODE_DISABLED or a1.visible:
-		fail("A1 should be hidden and disabled from the exit connector")
+		fail("A1 should be hidden and disabled from the Crusher Pit")
 	# Back to A1: A2 two away is off, A1 is on again with the same content.
-	player.global_position = Vector3(0, a1.global_position.y + 1.0, a1.global_position.z - 1.0)
+	player.global_position = Vector3(0, a1.global_position.y + 1.0, Level1.PIECE_STARTS[1] - 1.0)
 	await tree.process_frame
 	await tree.process_frame
 	_expect(level, [true, true, true, false, false], "back in A1")

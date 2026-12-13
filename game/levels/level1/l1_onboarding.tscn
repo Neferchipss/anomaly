@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://levels/level1/l1_onboarding.gd" id="gd"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
-[ext_resource type="PackedScene" path="res://weapons/dev/target_dummy.tscn" id="dummy"]
+[ext_resource type="PackedScene" path="res://levels/props/practice_target.tscn" id="dummy"]
 
 [ext_resource type="PackedScene" path="res://systems/breakable/breakable.tscn" id="breakable"]
 
