@@ -7,8 +7,9 @@ extends Marker3D
 ## before instantiating and adding the enemy at the chute and emitting `spawned(node)`.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const PropSfxSynthScript := preload("res://levels/props/arena_prop_sfx_synth.gd")
+const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
 const PropWeld := preload("res://levels/props/prop_weld.gd")
+const PaintedMetal := preload("res://levels/props/painted_metal.gd")
 
 const TIME_EPSILON: float = 0.0005
 const FLAP_REST_DEG: float = 12.0
@@ -51,6 +52,7 @@ func _ready() -> void:
 	var trim := get_node_or_null("FlapPivot/FlapTrim") as MeshInstance3D
 	if trim != null:
 		PropWeld.weld(get_node_or_null("FlapPivot/FlapPlate") as MeshInstance3D, 0.26, [trim], false)
+	PaintedMetal.paint(self)
 	if _flap_pivot != null:
 		_flap_pivot.rotation_degrees.x = FLAP_REST_DEG
 	set_physics_process(false)
@@ -171,7 +173,7 @@ func _setup_clang_audio() -> void:
 	if _clang_audio == null:
 		return
 	_clang_audio.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
-	_clang_audio.stream = PropSfxSynthScript.get_chute_clang_stream()
+	_clang_audio.stream = WorldSfx.next(&"sfx_world_chute_clang")
 	_clang_audio.volume_db = Tune.data.spawn_chute_clang_volume_db
 
 

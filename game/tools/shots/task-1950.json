@@ -1,0 +1,209 @@
+{
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 40,
+  "shots": [
+    {
+      "name": "task-1950-l1-start-v2",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l1.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        1.7,
+        -1
+      ],
+      "focus_look_at_offset": [
+        0,
+        60,
+        -700
+      ],
+      "fov": 68
+    },
+    {
+      "name": "task-1950-l1-high-v2",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l1.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        18,
+        -30
+      ],
+      "focus_look_at_offset": [
+        0,
+        40,
+        -700
+      ],
+      "fov": 68
+    },
+    {
+      "name": "task-1950-l2-v2",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l2.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        20,
+        -30
+      ],
+      "focus_look_at_offset": [
+        0,
+        50,
+        -700
+      ],
+      "fov": 68
+    },
+    {
+      "name": "task-1950-l3-v2",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l3.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        34,
+        -20
+      ],
+      "focus_look_at_offset": [
+        0,
+        80,
+        -700
+      ],
+      "fov": 68
+    },
+    {
+      "name": "task-1950-l1-turn40",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l1.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        18,
+        -30
+      ],
+      "focus_look_at_offset": [
+        450,
+        20,
+        -536
+      ],
+      "fov": 68
+    },
+    {
+      "name": "task-1950-l3-turn40",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l3.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        34,
+        -20
+      ],
+      "focus_look_at_offset": [
+        450,
+        34,
+        -536
+      ],
+      "fov": 68
+    },
+    {
+      "name": "task-1950-l1-turn90",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l1.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        18,
+        -30
+      ],
+      "focus_look_at_offset": [
+        700,
+        20,
+        0
+      ],
+      "fov": 68
+    },
+    {
+      "name": "task-1950-l3-turn90",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l3.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        34,
+        -20
+      ],
+      "focus_look_at_offset": [
+        700,
+        34,
+        0
+      ],
+      "fov": 68
+    },
+    {
+      "name": "task-1950-l1-turn180",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l1.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        18,
+        -30
+      ],
+      "focus_look_at_offset": [
+        0,
+        20,
+        700
+      ],
+      "fov": 68
+    },
+    {
+      "name": "task-1950-l3-turn180",
+      "spawn_scene": "res://levels/proof/wreck_horizon_l3.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        34,
+        -20
+      ],
+      "focus_look_at_offset": [
+        0,
+        34,
+        700
+      ],
+      "fov": 68
+    }
+  ]
+}

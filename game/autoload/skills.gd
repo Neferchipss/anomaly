@@ -342,6 +342,21 @@ func _on_restart_requested() -> void:
 	_announce_change()
 
 
+## Reads the save again from scratch: what is held now is dropped first. Save slots (#1952) call it after
+## putting a slot's file back, so the title and the next level see that save's upgrades.
+func reload() -> void:
+	_owned.clear()
+	_paid.clear()
+	_level_reached = 1
+	_tools_given.clear()
+	_marks_seen.clear()
+	_arena_picks.clear()
+	_arena_picks_valid = false
+	_load()
+	_set_open(true)
+	_announce_change()
+
+
 func _load() -> void:
 	var cfg := ConfigFile.new()
 	# A damaged save is expected input: keep the parser quiet and start over.

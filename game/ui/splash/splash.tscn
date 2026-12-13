@@ -1,0 +1,72 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/splash/splash.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="ribbon"]
+content_margin_left = 28.0
+content_margin_top = 6.0
+content_margin_right = 28.0
+content_margin_bottom = 6.0
+bg_color = Color(0.851, 0.4039, 0.2627, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.0784, 0.0627, 0.0706, 1)
+skew = Vector2(0.18, 0)
+shadow_color = Color(0.957, 0.906, 0.788, 1)
+shadow_size = 2
+shadow_offset = Vector2(8, 8)
+
+[node name="Splash" type="CanvasLayer"]
+process_mode = 3
+layer = 110
+script = ExtResource("1_script")
+
+[node name="Ink" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784, 0.0627, 0.0706, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Center/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.906, 0.788, 1)
+theme_override_colors/font_shadow_color = Color(1, 0.1765, 0.2275, 1)
+theme_override_colors/font_outline_color = Color(0.0784, 0.0627, 0.0706, 1)
+theme_override_constants/shadow_offset_x = 10
+theme_override_constants/shadow_offset_y = 10
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 150
+text = "ANOMALY"
+horizontal_alignment = 1
+
+[node name="Ribbon" type="PanelContainer" parent="Center/Column"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("ribbon")
+
+[node name="Tag" type="Label" parent="Center/Column/Ribbon"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0784, 0.0627, 0.0706, 1)
+theme_override_font_sizes/font_size = 28
+text = "THE WRECK IS WAKING UP"
+horizontal_alignment = 1
+
+[node name="Hold" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
+autostart = true

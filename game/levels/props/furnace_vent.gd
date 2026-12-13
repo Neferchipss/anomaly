@@ -19,7 +19,7 @@ extends Node3D
 ## reserved amber, cyan, red and acid green never appear.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const PropSfxSynthScript := preload("res://levels/props/arena_prop_sfx_synth.gd")
+const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
 
 enum Phase { IDLE, TELL, ACTIVE, COOLDOWN }
 
@@ -27,7 +27,6 @@ signal phase_changed(new_phase: int)
 ## Emitted when an enemy is incinerated by a knockback launch into the active column.
 signal burned_up(enemy: Node)
 
-const SAMPLE_RATE: int = 22050
 const WHITE_HOT := Color(1.0, 0.985, 0.94, 1.0)
 const INK := Color(0.0784, 0.0627, 0.0706, 1.0)
 ## Half the width of the opening inside the model's frame (`Housing`, furnace_vent.tscn).
@@ -75,8 +74,6 @@ const NUMBER_HEIGHT_M: float = 1.0
 ## How fast (m/s^2) the push reaches that speed.
 @export_range(1.0, 200.0, 1.0) var player_push_accel: float = 70.0
 
-static var _cached_hiss: AudioStreamWAV = null
-static var _cached_roar: AudioStreamWAV = null
 
 var phase: int = Phase.IDLE
 var phase_time_s: float = 0.0
@@ -496,7 +493,7 @@ func _build_audio() -> void:
 	var bus: StringName = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_hiss_audio = _make_audio("HissAudio", get_hiss_stream(), bus, -16.0)
 	_roar_audio = _make_audio("RoarAudio", get_roar_stream(), bus, -2.0)
-	_clang_audio = _make_audio("ClangAudio", PropSfxSynthScript.get_chute_clang_stream(), bus, 2.0)
+	_clang_audio = _make_audio("ClangAudio", WorldSfx.next(&"sfx_world_vent_clang"), bus, 2.0)
 
 
 func _make_audio(node_name: String, stream: AudioStream, bus: StringName, volume_db: float) -> AudioStreamPlayer3D:
@@ -512,47 +509,11 @@ func _make_audio(node_name: String, stream: AudioStream, bus: StringName, volume
 	return a
 
 
-## Rising steam hiss played through the tell: filtered noise whose bandwidth and level climb.
-static func get_hiss_stream() -> AudioStreamWAV:
-	if _cached_hiss == null:
-		_cached_hiss = _build_noise_stream(1.5, true)
-	return _cached_hiss
+## Rising steam hiss played through the tell (recorded take).
+static func get_hiss_stream() -> AudioStream:
+	return WorldSfx.takes(&"sfx_world_vent_hiss_rise")[0]
 
 
-## Looping white-hot steam roar played while the column is live.
-static func get_roar_stream() -> AudioStreamWAV:
-	if _cached_roar == null:
-		_cached_roar = _build_noise_stream(1.0, false)
-	return _cached_roar
-
-
-static func _build_noise_stream(duration_s: float, rising: bool) -> AudioStreamWAV:
-	var count: int = int(duration_s * SAMPLE_RATE)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 447 if rising else 448
-	var bytes := PackedByteArray()
-	bytes.resize(count * 2)
-	var lp: float = 0.0
-	var lp2: float = 0.0
-	for i: int in range(count):
-		var t: float = float(i) / float(count)
-		var white: float = rng.randf_range(-1.0, 1.0)
-		var coef: float = lerpf(0.12, 0.7, t) if rising else 0.32
-		lp = lerpf(lp, white, coef)
-		lp2 = lerpf(lp2, lp, 0.6)
-		var env: float = (0.15 + 0.85 * t * t) if rising else 1.0
-		if not rising:
-			# slow rumble so the loop is not flat hiss
-			env *= 0.8 + 0.2 * sin(TAU * 7.0 * t)
-		var s: float = clampf(lp2 * 2.2 * env * 0.7, -1.0, 1.0)
-		bytes.encode_s16(i * 2, int(s * 30000.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = SAMPLE_RATE
-	wav.stereo = false
-	wav.data = bytes
-	if not rising:
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_begin = 0
-		wav.loop_end = count
-	return wav
+## Looping white-hot steam roar played while the column is live (recorded take).
+static func get_roar_stream() -> AudioStream:
+	return WorldSfx.takes(&"sfx_world_vent_roar_loop", true)[0]

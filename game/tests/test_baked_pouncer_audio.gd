@@ -32,21 +32,21 @@ func test_scripts_never_call_a_synth_build() -> void:
 			"res://audio/weapons/weapon_audio.gd", "res://enemies/jackal_pouncer/pouncer_whistle.gd"]:
 		var text: String = FileAccess.get_file_as_string(path)
 		_check(not text.contains("_sfx_synth"), "%s still references a *_sfx_synth script" % path)
-		var body: String = text.substr(text.find("func play_rising")) if path.ends_with("pouncer_whistle.gd") else text
-		_check(rx.search(body) == null, "%s calls a build*() synth" % path)
+		_check(rx.search(text) == null, "%s calls a build*() synth" % path)
 
 
-func test_whistle_for_any_tell_length_is_one_of_three_baked_streams() -> void:
-	var seen: Dictionary = {}
-	for d: float in [0.2, 0.35, 0.5, 0.6, 0.7, 0.8, 0.85, 1.0, 1.4, 3.0]:
-		var wav: AudioStreamWAV = WhistleScript.nearest_whistle(d)
-		_check(_is_baked(wav), "whistle for %.2f s is not a baked file" % d)
-		seen[wav.resource_path] = true
-	_check(seen.size() == 3, "expected exactly 3 baked whistles, got %d" % seen.size())
-	_check(WhistleScript.nearest_whistle(0.7).get_length() > 0.65 and WhistleScript.nearest_whistle(0.7).get_length() < 0.75,
-		"the normal whistle must match the 0.7 s tune tell")
-	_check(WhistleScript.nearest_whistle(Tune.data.pouncer_tell_s).resource_path.ends_with("whistle_normal.res"),
-		"today's tune tell must use the normal whistle")
+func test_whistle_for_any_tell_length_is_the_recorded_take_stretched_to_it() -> void:
+	var whistle: AudioStreamPlayer3D = WhistleScript.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(whistle)
+	for d: float in [0.5, Tune.data.pouncer_tell_s, 1.0, 1.4]:
+		whistle.play_rising(d)
+		_check(_is_baked(whistle.stream) and whistle.stream is AudioStreamOggVorbis,
+				"whistle for %.2f s is not a recorded take" % d)
+		_check(absf(whistle.stream.get_length() / whistle.pitch_scale - d) < 0.01,
+				"whistle lasts %.2f s for a %.2f s tell" % [whistle.stream.get_length() / whistle.pitch_scale, d])
+	whistle.play_chime()
+	_check(_is_baked(whistle.stream) and whistle.pitch_scale == 1.0, "the chime is not the fixed file at pitch 1")
+	whistle.queue_free()
 
 
 func test_pouncer_plays_three_tells_of_different_lengths_with_only_baked_streams() -> void:
