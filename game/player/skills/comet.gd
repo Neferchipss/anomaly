@@ -1,11 +1,15 @@
 extends Node
 ## Comet (D-005 A §3, #532): landing from a grapple or blast jump knocks down fodder within
 ## `skill_comet_radius_m` for `skill_comet_knockdown_s`. No damage; `skill_comet_cooldown_s` cooldown.
-## Fodder = Jackal Claw and Pouncer only. Asks `Skills.owns(&"comet")` at the moment of landing.
+## Fodder = Jackal Claw and Pouncer only. Level geometry between the landing and an enemy blocks it.
+## Asks `Skills.owns(&"comet")` at the moment of landing.
 
 const SHOCKWAVE_SCENE := "res://vfx/skills/comet_shockwave.tscn"
 const FODDER_GROUPS: Array[StringName] = [&"jackal_claw", &"jackal_pouncer"]
 const KNOCKDOWN_WP_MULT := 1.0
+## The sight ray runs from this far above the landing to this far above the enemy's feet.
+const SIGHT_HEIGHT_M := 1.0
+const BlastSightScript := preload("res://combat/blast_sight.gd")
 
 ## Seconds until Comet can trigger again.
 var cooldown_left_s: float = 0.0
@@ -32,9 +36,16 @@ func _on_player_landed(cause: StringName, at: Vector3, _air_time_s: float) -> vo
 			var enemy_3d := enemy as Node3D
 			if enemy_3d == null or not enemy.has_method(&"apply_stagger") or enemy.get(&"is_dead") == true:
 				continue
-			if enemy_3d.global_position.distance_to(at) <= radius:
+			if enemy_3d.global_position.distance_to(at) <= radius and _can_reach(at, enemy_3d):
 				enemy.call(&"apply_stagger", Tune.data.skill_comet_knockdown_s, KNOCKDOWN_WP_MULT)
 	_play_shockwave(at, radius)
+
+
+func _can_reach(at: Vector3, enemy: Node3D) -> bool:
+	# BlastSight lifts the ray start by ORIGIN_LIFT_M itself.
+	var origin: Vector3 = at + Vector3.UP * (SIGHT_HEIGHT_M - BlastSightScript.ORIGIN_LIFT_M)
+	var chest: Vector3 = enemy.global_position + Vector3.UP * SIGHT_HEIGHT_M
+	return BlastSightScript.has_clear_line(origin, enemy, chest)
 
 
 func _play_shockwave(at: Vector3, radius: float) -> void:
