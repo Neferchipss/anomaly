@@ -32,13 +32,6 @@ const ARENAS: Dictionary = {
 ## Never add one without the reason and a PR note; the fix belongs to a level task.
 ## "at" is the pocket centre (x, z), matched within 2 m. All entries below were found by this test (#1190) and wait for a level task.
 const KNOWN_GAPS: Dictionary = {
-	"L1 A1 Dry Cistern": [
-		{"near": "NWPerch", "at": Vector2(-13.9, -12.2), "why": "NW corner behind the rim terrace and the west sluice nook: one cell wide where it meets the north wall"},
-		{"near": "NERimTerrace", "at": Vector2(13.9, -12.2), "why": "NE corner behind the rim terrace and the east sluice nook: one cell wide where it meets the north wall"},
-	],
-	"L1 A2 Windmill Basin": [
-		{"near": "EastDuneRampNorth", "at": Vector2(14.6, -6.2), "why": "small notch at the foot of the east dune ramp (10 cells)"},
-	],
 	"L3 A1 Slanted Bazaar": [
 		{"near": "Perch_P4", "at": Vector2(8.8, -20.4), "why": "east perch P4 reached by one ramp cell; the hook above it is not counted"},
 	],
