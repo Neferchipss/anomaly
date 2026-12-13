@@ -230,9 +230,7 @@ func _comic_material(source: BaseMaterial3D, glow: bool) -> ShaderMaterial:
 	mat.shader = COMIC_SHADER
 	mat.set_shader_parameter(&"albedo_color", Color.WHITE)
 	mat.set_shader_parameter(&"albedo_texture", source.albedo_texture)
-	mat.set_shader_parameter(&"band_mid_brightness", 0.70)
-	mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
-	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+	CharacterLook.apply(mat)
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
 	if glow:
