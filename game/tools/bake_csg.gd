@@ -14,11 +14,13 @@ extends SceneTree
 ## - A "scope" is a node path (relative to the piece root) that stays its own group: its own merged meshes and its own
 ##   `StaticBody3D`, so a script that finds or strips that node (`Level1.STRIP`, `wreck_path`) takes all of it along. A
 ##   scope that is itself a CSG node becomes a `StaticBody3D` with the same name, transform and parent.
+## - A "kept" CSG (a part something finds by name, like a gun barrel) is not merged: it draws as its own
+##   `MeshInstance3D` under its old name and path. Its collision, if any, goes into `BakedCollision` like the others.
 ## - Collision shape nodes are named after their CSG node (flat, under `BakedCollision`); a repeated name gets the parent
 ##   names in front (`NWWall_LeftLower`). Tests read size and position of a named piece from that shape.
 ##
 ## Run headless (from the repo root):
-##   godot --headless --path game --script res://tools/bake_csg.gd -- <blockout.tscn> <out.tscn> [--scope=Geometry/Walls/X]...
+##   godot --headless --path game --script res://tools/bake_csg.gd -- <blockout.tscn> <out.tscn> [--scope=Geometry/Walls/X]... [--keep=Geometry/Y/Part]...
 ## or from a test: `await load("res://tools/bake_csg.gd").bake(tree, blockout_path, out_path, scopes)`.
 ## Levels 2 to 5 reuse it the same way: copy the piece to `<level>/blockout/<piece>_blockout.tscn`, run it, keep both.
 
@@ -31,22 +33,26 @@ const POINT_EPS := 0.0005
 func _initialize() -> void:
 	var paths: Array[String] = []
 	var scopes: Array[String] = []
+	var keeps: Array[String] = []
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--scope="):
 			scopes.append(arg.trim_prefix("--scope="))
+		elif arg.begins_with("--keep="):
+			keeps.append(arg.trim_prefix("--keep="))
 		else:
 			paths.append(arg)
 	if paths.size() != 2:
-		printerr("usage: --script res://tools/bake_csg.gd -- <blockout.tscn> <out.tscn> [--scope=<node path>]...")
+		printerr("usage: --script res://tools/bake_csg.gd -- <blockout.tscn> <out.tscn> [--scope=<node path>]... [--keep=<node path>]...")
 		quit(2)
 		return
-	var result: Dictionary = await bake(self, paths[0], paths[1], scopes)
+	var result: Dictionary = await bake(self, paths[0], paths[1], scopes, keeps)
 	print("bake_csg: ", result)
 	quit(0 if bool(result.get("ok", false)) else 1)
 
 
 ## Bakes `blockout_path` into `out_path`. Returns {ok, error, csg, meshes, shapes, scopes}.
-static func bake(tree: SceneTree, blockout_path: String, out_path: String, scopes: Array[String] = []) -> Dictionary:
+static func bake(tree: SceneTree, blockout_path: String, out_path: String, scopes: Array[String] = [],
+		keeps: Array[String] = []) -> Dictionary:
 	var packed: PackedScene = load(blockout_path) as PackedScene
 	if packed == null:
 		return {"ok": false, "error": "cannot load %s" % blockout_path}
@@ -71,6 +77,10 @@ static func bake(tree: SceneTree, blockout_path: String, out_path: String, scope
 	for s: String in scopes:
 		if root.get_node_or_null(NodePath(s)) == null:
 			problems.append("scope %s does not exist" % s)
+	for k: String in keeps:
+		var kept: Node = root.get_node_or_null(NodePath(k))
+		if not (kept is CSGShape3D) or kept is CSGCombiner3D or k in scopes:
+			problems.append("keep %s is not a plain CSG node" % k)
 	if not problems.is_empty():
 		root.free()
 		return {"ok": false, "error": "; ".join(problems)}
@@ -82,7 +92,7 @@ static func bake(tree: SceneTree, blockout_path: String, out_path: String, scope
 	order.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	for scope: String in order:
 		var members: Array[CSGShape3D] = groups[scope]
-		var err: String = _bake_group(root, scope, members, meshes, stats)
+		var err: String = _bake_group(root, scope, members, meshes, stats, keeps)
 		if not err.is_empty():
 			root.free()
 			return {"ok": false, "error": err}
@@ -110,6 +120,7 @@ static func _build_meshes(tree: SceneTree, csgs: Array[CSGShape3D]) -> Dictionar
 	for csg: CSGShape3D in csgs:
 		var copy: CSGShape3D = csg.duplicate(Node.DUPLICATE_USE_INSTANTIATION) as CSGShape3D
 		copy.transform = Transform3D.IDENTITY
+		copy.visible = true  # a hidden node (a toggled slag floor) is still baked; its holder keeps `visible`
 		scratch.add_child(copy)
 		copies[csg.get_instance_id()] = copy
 	tree.root.add_child(scratch)
@@ -142,7 +153,9 @@ static func _collect_csg(node: Node, root: Node, into: Array[CSGShape3D]) -> voi
 			continue
 		if child is CSGShape3D:
 			into.append(child as CSGShape3D)
-		_collect_csg(child, root, into)
+		# A combiner is baked as one unit (its children may subtract), so its children are not collected.
+		if not (child is CSGCombiner3D):
+			_collect_csg(child, root, into)
 
 
 static func _check_supported(csg: CSGShape3D) -> String:
@@ -151,12 +164,13 @@ static func _check_supported(csg: CSGShape3D) -> String:
 		return "%s is a child of a CSG node (only root unions are baked)" % path
 	if csg.operation != CSGShape3D.OPERATION_UNION:
 		return "%s is not a union" % path
-	if csg is CSGCombiner3D or csg is CSGPolygon3D:
+	if csg is CSGPolygon3D:
 		return "%s: %s is not supported" % [path, csg.get_class()]
 	for child: Node in csg.get_children():
 		if not (child is CSGShape3D):
 			return "%s has a non-CSG child %s" % [path, child.name]
-		return "%s has a CSG child" % path
+		if not (csg is CSGCombiner3D):
+			return "%s has a CSG child" % path
 	var b: Basis = csg.transform.basis
 	if absf(b.x.length() - 1.0) > 0.001 or absf(b.y.length() - 1.0) > 0.001 or absf(b.z.length() - 1.0) > 0.001:
 		return "%s is scaled; a baked shape cannot carry scale" % path
@@ -175,7 +189,8 @@ static func _scope_of(root: Node, csg: Node, scopes: Array[String]) -> String:
 	return best
 
 
-static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D], meshes_by_id: Dictionary, stats: Dictionary) -> String:
+static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D], meshes_by_id: Dictionary, stats: Dictionary,
+		keeps: Array[String]) -> String:
 	var ref: Node3D = root if scope.is_empty() else root.get_node(NodePath(scope)) as Node3D
 	if ref == null:
 		return "scope %s is not a Node3D" % scope
@@ -190,6 +205,8 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 	var layer: int = -1
 	var mask: int = -1
 	var used_names: Dictionary = {}
+	var combiner_meshes: Array = []  # [combiner, mesh, xform]
+	var kept: Array = []  # [parent, index, MeshInstance3D]
 
 	for csg: CSGShape3D in members:
 		var xf: Transform3D = ref_inverse * _relative(csg, root)
@@ -198,7 +215,22 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 			continue
 		var mesh: Mesh = meshes_by_id[csg.get_instance_id()] as Mesh
 		var material: Material = csg.get("material") as Material
-		if csg.visible:
+		if csg is CSGCombiner3D:
+			# A combiner (subtractions inside) keeps its own mesh and surface materials, and collides as one trimesh.
+			if csg.visible or csg == ref:
+				combiner_meshes.append([String(csg.name), mesh, xf, csg.cast_shadow])
+		elif str(root.get_path_to(csg)) in keeps:
+			var own := MeshInstance3D.new()
+			own.name = csg.name
+			var own_mesh: Mesh = mesh.duplicate() as Mesh
+			for s: int in own_mesh.get_surface_count():
+				(own_mesh as ArrayMesh).surface_set_material(s, material)
+			own.mesh = own_mesh
+			own.transform = csg.transform
+			own.visible = csg.visible
+			own.cast_shadow = csg.cast_shadow
+			kept.append([csg.get_parent(), csg.get_index(), own])
+		elif csg.visible or csg == ref:  # a scope node's own visibility moves to its holder, below
 			var key: String = "%d|%d" % [material.get_instance_id() if material != null else 0, csg.cast_shadow]
 			if not tools.has(key):
 				tools[key] = SurfaceTool.new()
@@ -234,6 +266,7 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 			body = StaticBody3D.new()
 			holder = body
 		holder.name = old.name
+		holder.visible = old.visible
 		holder.transform = old.transform
 		parent.remove_child(old)
 		parent.add_child(holder)
@@ -259,6 +292,13 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 		# CSG collision stays solid when section streaming disables the piece; the default (REMOVE) would not.
 		body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 
+	# The CSG nodes are gone by now, so each kept mesh takes its old name and place among its siblings.
+	for entry: Array in kept:
+		var parent: Node = entry[0] as Node
+		parent.add_child(entry[2] as Node)
+		parent.move_child(entry[2] as Node, mini(int(entry[1]), parent.get_child_count() - 1))
+		stats["meshes"] = int(stats["meshes"]) + 1
+
 	var number: int = 0
 	for key: String in keys:
 		var st: SurfaceTool = tools[key]
@@ -276,6 +316,15 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 		number += 1
 		stats["meshes"] = int(stats["meshes"]) + 1
 
+	for entry: Array in combiner_meshes:
+		var cm := MeshInstance3D.new()
+		cm.name = "Baked_%s" % String(entry[0])
+		cm.mesh = entry[1] as Mesh
+		cm.transform = entry[2] as Transform3D
+		cm.cast_shadow = entry[3] as int
+		mesh_parent.add_child(cm)
+		stats["meshes"] = int(stats["meshes"]) + 1
+
 	for entry: Array in shapes:
 		var cs := CollisionShape3D.new()
 		cs.name = "Shape" if is_csg_scope else String(entry[0])
@@ -291,6 +340,8 @@ static func _shape_for(csg: CSGShape3D, mesh: Mesh) -> Shape3D:
 		var box := BoxShape3D.new()
 		box.size = (csg as CSGBox3D).size
 		return box
+	if csg is CSGCombiner3D:
+		return (mesh as ArrayMesh).create_trimesh_shape()
 	# A primitive that is not a box (the 8-sided cylinders): a convex hull of the mesh points, never a trimesh.
 	var points: PackedVector3Array = PackedVector3Array()
 	for s: int in mesh.get_surface_count():
