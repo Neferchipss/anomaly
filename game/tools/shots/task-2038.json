@@ -1,0 +1,15 @@
+{
+  "scene": "res://ui/cinematic/opening/proof/opening_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 140,
+  "default_settle_frames": 90,
+  "shots": [
+    { "name": "task-2038-page-1", "position": [0, 1.7, 0], "look_at": [0, 1.2, -6], "fov": 68 },
+    { "name": "task-2038-page-2", "position": [0, 1.7, 0], "look_at": [0, 1.2, -6], "fov": 68 },
+    { "name": "task-2038-page-3", "position": [0, 1.7, 0], "look_at": [0, 1.2, -6], "fov": 68 },
+    { "name": "task-2038-page-4", "position": [0, 1.7, 0], "look_at": [0, 1.2, -6], "fov": 68 },
+    { "name": "task-2038-handover", "position": [0, 1.7, 0], "look_at": [0, 1.2, -6], "fov": 68 }
+  ]
+}

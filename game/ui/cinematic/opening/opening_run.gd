@@ -1,0 +1,189 @@
+class_name OpeningRun
+extends Node
+## #2038: plays the opening comic (`opening.tres`) and hands over to the flyover that NEW GAME's Level 1 opens with.
+##
+## Lives under the tree's root, so it outlasts the title screen. While panel 10 plays, NEW GAME's own launch
+## (`launch`) starts loading Level 1; the loading cover and the shader warm-up run under the comic. When the comic
+## ends, its last picture holds until the level is up, then fades off the flyover's first frame. Holding a key
+## skips the comic and the flyover, straight to the gun coming up. A replay (from the credits) only plays the comic.
+
+## Once, when the run is over: in the level (NEW GAME) or back on the title (a replay).
+signal done
+
+const OPENING_PATH := "res://ui/cinematic/opening/opening.tres"
+const PLAYER_SCENE := preload("res://ui/cinematic/comic_player.tscn")
+## Over the loading cover (layer 100), so the load is never seen.
+const LAYER := 110
+## Panel (0-based) whose start launches the level load: about 12 s before the end, enough to load behind it.
+const LAUNCH_AT_PANEL := 9
+## The last picture fades off the flyover's first frame.
+const FADE_S := 0.45
+
+## Off: the level is not loaded ahead while the comic plays (tests that never go to the level).
+static var preload_level: bool = true
+
+## Starts the level (`MainMenu.start_new_game`). Empty for a replay.
+var launch: Callable
+## After the comic, the last picture waits this long at most for the level, then fades anyway.
+var max_wait_s: float = 25.0
+var player: ComicPlayer
+var skipped: bool = false
+var launched: bool = false
+
+var _level_path: String = ""
+var _preload_requested: bool = false
+var _level_packed: PackedScene
+var _comic_over: bool = false
+var _fading: float = -1.0
+var _finished: bool = false
+var _handed_over: bool = false
+## The level came up while the comic still plays: the tree stays paused (flyover, music, enemies) until it ends.
+var _holding_level: bool = false
+var _waited_s: float = 0.0
+
+
+## Plays the opening for NEW GAME: `launch_level` starts the level, `level_path` is preloaded meanwhile.
+static func new_game(tree: SceneTree, launch_level: Callable, level_path: String) -> OpeningRun:
+	var run := OpeningRun.new()
+	run.name = "OpeningRun"
+	run.launch = launch_level
+	run._level_path = level_path
+	tree.root.add_child(run)
+	run.start()
+	return run
+
+
+## Plays the opening again over the title screen.
+static func replay(tree: SceneTree) -> OpeningRun:
+	var run := OpeningRun.new()
+	run.name = "OpeningReplay"
+	tree.root.add_child(run)
+	run.start()
+	return run
+
+
+static func opening() -> ComicScript:
+	return load(OPENING_PATH) as ComicScript
+
+
+func start() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	player = PLAYER_SCENE.instantiate() as ComicPlayer
+	player.layer = LAYER
+	add_child(player)
+	player.panel_started.connect(_on_panel_started)
+	player.handover.connect(func(_view: Transform3D) -> void: _handed_over = true)
+	player.finished.connect(_on_comic_finished)
+	if preload_level and launch.is_valid() and not _level_path.is_empty() and ResourceLoader.exists(_level_path):
+		_preload_requested = ResourceLoader.load_threaded_request(_level_path) == OK
+	player.play(opening())
+
+
+func is_finished() -> bool:
+	return _finished
+
+
+func _on_panel_started(index: int) -> void:
+	if index >= LAUNCH_AT_PANEL:
+		_launch()
+
+
+func _on_comic_finished() -> void:
+	_comic_over = true
+	# Played out, the last panel pushes in and hands its view over; a skip does not.
+	skipped = not _handed_over
+	if launch.is_valid():
+		_launch()
+	else:
+		_fading = 0.0
+
+
+## Starts the level once, after the preload (if any) is in hand: the loader then finds it in the cache.
+func _launch() -> void:
+	if launched or not launch.is_valid() or not _preload_done():
+		return
+	launched = true
+	var result: Variant = launch.call()
+	# No level is coming: the comic simply fades when it ends.
+	if result is int and int(result) != OK:
+		_level_path = ""
+
+
+func _preload_done() -> bool:
+	if not _preload_requested or _level_packed != null:
+		return true
+	var status: int = ResourceLoader.load_threaded_get_status(_level_path)
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return false
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		_level_packed = ResourceLoader.load_threaded_get(_level_path) as PackedScene
+	else:
+		_preload_requested = false
+	return true
+
+
+func _process(delta: float) -> void:
+	if _finished:
+		return
+	# Input goes to the last node under the root first: stay ahead of the level and the loading cover.
+	if get_index() != get_parent().get_child_count() - 1:
+		get_parent().move_child.call_deferred(self, -1)
+	if launch.is_valid() and not launched and (_comic_over or player.index >= LAUNCH_AT_PANEL):
+		_launch()
+	if _comic_over and _fading < 0.0:
+		_waited_s += minf(delta, 0.1)
+		if launched and (_level_path.is_empty() or _waited_s >= max_wait_s):
+			_fading = 0.0
+	if _fading < 0.0 and launched and not _level_path.is_empty() and _level_ready():
+		if _comic_over:
+			_take_over_flyover()
+			_fading = 0.0
+		else:
+			_holding_level = true
+			get_tree().paused = true
+	if _fading >= 0.0:
+		_fading += minf(delta, 0.1)
+		var k: float = clampf(_fading / FADE_S, 0.0, 1.0)
+		player.get_node(^"%Screen").modulate.a = 1.0 - k
+		if k >= 1.0:
+			_end()
+
+
+## The level is the current scene and the loading cover is gone.
+func _level_ready() -> bool:
+	var tree: SceneTree = get_tree()
+	var loader: Node = tree.root.get_node_or_null(^"SceneLoader")
+	if loader != null and bool(loader.call(&"is_loading")):
+		return false
+	var scene: Node = tree.current_scene
+	return scene != null and scene.scene_file_path == _level_path
+
+
+## A skip goes past the flyover too, to the gun coming up.
+func _take_over_flyover() -> void:
+	if _holding_level:
+		_holding_level = false
+		get_tree().paused = false
+	var flyover: Node = get_tree().current_scene.get_node_or_null(^"Flyover")
+	if skipped and flyover != null and flyover.has_method(&"skip"):
+		flyover.call(&"skip")
+
+
+## Keys and buttons while the last picture holds belong to the comic: not to the title behind it, nor to the
+## flyover (which would skip on them).
+func _input(event: InputEvent) -> void:
+	if _finished or (player != null and player.playing):
+		return
+	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+		get_viewport().set_input_as_handled()
+
+
+func _end() -> void:
+	_finished = true
+	if _holding_level:
+		get_tree().paused = false
+	if player != null:
+		player.queue_free()
+		player = null
+	done.emit()
+	queue_free()
