@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://tools/shots/task_2028_proof.gd" id="1_proof"]
+[ext_resource type="Script" path="res://weapons/dev/gun_display_proof.gd" id="1_proof"]
 
 [sub_resource type="Environment" id="Env_1"]
 background_mode = 1
