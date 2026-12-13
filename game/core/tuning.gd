@@ -1073,7 +1073,7 @@ var aim_assist_slowdown: float:
 @export_range(10.0, 5000.0, 10.0) var boss_joint_hp: float = 300.0
 @export_range(10.0, 5000.0, 10.0) var boss_valve_hp: float = 400.0
 @export_range(10.0, 5000.0, 10.0) var boss_anchor_hp: float = 250.0
-@export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 600.0
+@export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 500.0
 ## Height of the cable anchors at the ring girder (m); DESIGN says 16-17.
 @export_range(10.0, 22.0, 0.5) var boss_anchor_height_m: float = 16.5
 ## Arm attack tells (s) from DESIGN.md: slam circle 1.2, sweep wind-up 1.0, cyan jab 0.6.
