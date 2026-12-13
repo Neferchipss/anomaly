@@ -173,13 +173,22 @@ func parry_threat_near(player: Node3D) -> bool:
 		var who: Variant = entry.get(&"attacker")
 		if not (who is Node3D) or not is_instance_valid(who):
 			continue
-		var to: Vector3 = (who as Node3D).global_position - player.global_position
-		to.y = 0.0
-		if to.length() > PARRY_RANGE_M:
-			continue
-		if to.length_squared() < 0.0001 or rad_to_deg(ahead.angle_to(to)) <= half_arc:
+		if _in_parry_reach(who as Node3D, player, ahead, half_arc):
+			return true
+	# A Jackal Claw has no `ParryableAttack` node: it answers for its own swipes.
+	for claw: Node in get_tree().get_nodes_in_group(&"jackal_claw"):
+		if claw is Node3D and claw.has_method(&"is_parryable") and bool(claw.call(&"is_parryable")) \
+				and _in_parry_reach(claw as Node3D, player, ahead, half_arc):
 			return true
 	return false
+
+
+func _in_parry_reach(who: Node3D, player: Node3D, ahead: Vector3, half_arc: float) -> bool:
+	var to: Vector3 = who.global_position - player.global_position
+	to.y = 0.0
+	if to.length() > PARRY_RANGE_M:
+		return false
+	return to.length_squared() < 0.0001 or rad_to_deg(ahead.angle_to(to)) <= half_arc
 
 
 func _watch_parry() -> void:
