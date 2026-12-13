@@ -138,6 +138,10 @@ func test_real_failed_press_shows_the_chip() -> void:
 	_world.add_child(prompt)
 	_add_point(Vector3(0.0, 1.7, -30.0))
 	await _ticks(3)
+	# The prompt hooks up to the grapple in _process; a slow machine can run these ticks without drawing once.
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	await _ticks(1)
 	_press()
 	await _ticks(2)
 	_check(prompt.visible and prompt.get_chip_text() == "TOO FAR",

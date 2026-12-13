@@ -9,7 +9,8 @@ const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
 
 ## Level id sent to `Events.level_completed`.
 @export var level_id: StringName = &"boss"
-## The game finishes by itself (#1984): seconds the THE END card stays up before the credits roll, how
+## The game finishes by itself (#1984): seconds the card stays up before the credits roll (when the closing
+## cinematic did not play), how
 ## fast they roll, and how long their last line stays before the title. Backing out of the credits
 ## hands the card to the player and stops this.
 @export_range(1.0, 60.0, 0.5) var ending_hold_s: float = 10.0
@@ -63,6 +64,9 @@ func _on_boss_defeated() -> void:
 		_boss_dead = false
 		return
 	_completed = true
+	var ending := get_node_or_null(^"EndingScreen") as EndingScreen
+	if ending != null:
+		ending.after_cinematic = true
 	Events.level_completed.emit(level_id, maxf(elapsed_s, 0.001))
 
 
@@ -70,13 +74,21 @@ func _on_player_died() -> void:
 	_player_died = true
 
 
-## Ending card, credits, title, with no input. The tree is paused from here, so it counts frames
+## Closing cinematic (or the ending card), credits, title, with no input. The tree is paused from here, so it counts frames
 ## (`process_frame` still fires) and wall-clock time.
 func _roll_to_title(ending: EndingScreen) -> void:
 	var credits: CreditsScreen = ending.get_credits_screen()
 	var taken_over: Array[bool] = [false]
 	credits.closed.connect(func() -> void: taken_over[0] = true, CONNECT_ONE_SHOT)
-	if not await _wait_real(ending_hold_s) or taken_over[0] or not ending.is_open():
+	if ending.after_cinematic:
+		var closing := play_closing(ending.results_line())
+		await closing.finished
+		if not is_inside_tree():
+			return
+		closing.queue_free()
+	elif not await _wait_real(ending_hold_s):
+		return
+	if taken_over[0] or not ending.is_open():
 		return
 	if not credits.visible:
 		ending.open_credits()
@@ -97,6 +109,15 @@ func _roll_to_title(ending: EndingScreen) -> void:
 	if not await _wait_real(credits_end_hold_s) or taken_over[0] or not ending.is_open():
 		return
 	ending.go_to_main_menu()
+
+
+## #2027: the closing cinematic over the stage.
+func play_closing(results: String = "") -> ClosingCinematic:
+	var closing := ClosingCinematic.new()
+	closing.name = "ClosingCinematic"
+	add_child(closing)
+	closing.begin(self, results)
+	return closing
 
 
 ## Waits at least one frame and `seconds` of wall-clock time, paused or not. False if the stage left the tree.

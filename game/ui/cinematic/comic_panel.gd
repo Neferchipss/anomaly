@@ -3,7 +3,8 @@ extends Resource
 ## One framed 3D scene on a comic page (see `ComicPlayer`).
 
 ## How the panel leads on to the next one.
-enum Transition { PANEL_BREAK, PAGE_TURN, PUSH_IN, SMASH_CUT, MATCH_CUT }
+## BLINK shuts the eyes (black from top and bottom) around the cut; WHITE_OUT goes through full white.
+enum Transition { PANEL_BREAK, PAGE_TURN, PUSH_IN, SMASH_CUT, MATCH_CUT, BLINK, WHITE_OUT }
 
 ## Corners on the 1920x1080 page, in order, four or more.
 @export var outline: PackedVector2Array = PackedVector2Array(
@@ -22,6 +23,10 @@ enum Transition { PANEL_BREAK, PAGE_TURN, PUSH_IN, SMASH_CUT, MATCH_CUT }
 @export var voice_start: float = 0.0
 @export var sounds: Array[ComicSound] = []
 @export var transition: Transition = Transition.PANEL_BREAK
+## BLINK only: seconds to close and open again, half before the cut and half after.
+@export var blink_s: float = 0.2
+## BLINK only: seconds of black at the end of this panel's time (a long blink).
+@export var black_hold: float = 0.0
 ## Page pixels the breaking part may reach past the outline. Only used when the scene has
 ## nodes in group `comic_break`.
 @export var break_bleed: float = 110.0
