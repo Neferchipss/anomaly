@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/level_1.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="31_shutter"]
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="32_hook"]
 [ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
+[ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
 albedo_color = Color(1, 0.957, 0.878, 1)
@@ -242,3 +243,7 @@ max_distance = 40.0
 script = ExtResource("891_emitter")
 sound_id = &"sfx_amb_windmill_loop"
 follow_path = NodePath("../A2WindmillBasin/Geometry/CentralTurbine/TurbineRotor")
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("2079_ambient")
+level_key = &"l1"

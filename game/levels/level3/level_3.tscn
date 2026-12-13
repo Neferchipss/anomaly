@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/level_3.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://systems/secret/secret_padlock.tscn" id="32_padlock"]
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="33_chevron"]
 [ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
+[ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4.4, 3.2, 1.5)
@@ -287,3 +288,7 @@ metadata/story_beat = "[STORY BEAT: what the wreck was harvesting]"
 [node name="StoryBeat_TheWreckWakesUp" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.6, -155)
 metadata/story_beat = "[STORY BEAT: The Wreck Wakes Up]"
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("2079_ambient")
+level_key = &"l3"
