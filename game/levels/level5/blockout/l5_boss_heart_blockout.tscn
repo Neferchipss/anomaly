@@ -327,25 +327,25 @@ material = SubResource("m_core_glow")
 [node name="Ramps" type="Node3D" parent="Geometry"]
 
 [node name="Ramp_NE" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(0.6274, -0.3262, -0.7071, 0.4614, 0.8872, 0, 0.6274, -0.3262, 0.7071, 11.2674, 2.8951, 11.2674)
+transform = Transform3D(0.6274, -0.3262, -0.7071, 0.4614, 0.8872, 0, 0.6274, -0.3262, 0.7071, 11.2674, 2.9651, 11.2674)
 use_collision = true
 size = Vector3(14.089, 0.8, 3.6)
 material = SubResource("m_ramp")
 
 [node name="Ramp_SE" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(-0.6274, 0.3262, -0.7071, 0.4614, 0.8872, 0, 0.6274, -0.3262, -0.7071, -11.2674, 2.8951, 11.2674)
+transform = Transform3D(-0.6274, 0.3262, -0.7071, 0.4614, 0.8872, 0, 0.6274, -0.3262, -0.7071, -11.2674, 2.9651, 11.2674)
 use_collision = true
 size = Vector3(14.089, 0.8, 3.6)
 material = SubResource("m_ramp")
 
 [node name="Ramp_SW" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(-0.6274, 0.3262, 0.7071, 0.4614, 0.8872, 0, -0.6274, 0.3262, -0.7071, -11.2674, 2.8951, -11.2674)
+transform = Transform3D(-0.6274, 0.3262, 0.7071, 0.4614, 0.8872, 0, -0.6274, 0.3262, -0.7071, -11.2674, 2.9651, -11.2674)
 use_collision = true
 size = Vector3(14.089, 0.8, 3.6)
 material = SubResource("m_ramp")
 
 [node name="Ramp_NW" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(0.6274, -0.3262, 0.7071, 0.4614, 0.8872, 0, -0.6274, 0.3262, 0.7071, 11.2674, 2.8951, -11.2674)
+transform = Transform3D(0.6274, -0.3262, 0.7071, 0.4614, 0.8872, 0, -0.6274, 0.3262, 0.7071, 11.2674, 2.9651, -11.2674)
 use_collision = true
 size = Vector3(14.089, 0.8, 3.6)
 material = SubResource("m_ramp")

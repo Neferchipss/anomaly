@@ -24,11 +24,46 @@ static var enabled: bool = true
 var drawn: Dictionary = {}
 
 var _running: bool = false
+var _tips: Array[Dictionary] = []
+var _tip_index: int = 0
 
 @onready var _bar: ProgressBar = %Progress
 @onready var _panel: Control = $Panel
 @onready var _level_label: Label = %LevelNumber
 @onready var _name_label: Label = %LevelName
+@onready var _tip_label: Label = %Tagline
+@onready var _tip_timer: Timer = %TipTimer
+@onready var _device: Node = %InputDevice
+
+
+func _ready() -> void:
+	# This tracker only serves the tips. In the group, the level's pause, death and level-clear hints
+	# would follow it instead of the HUD's, and it is freed when the load ends.
+	_device.remove_from_group(&"input_device")
+	_tip_timer.timeout.connect(next_tip)
+	_device.connect(&"changed", _show_tip.unbind(1))
+
+
+## Shows the tips for `owned` tools in a random order, a new one each time `TipTimer` fires.
+## `gamepad` is the device that started the load; later input on the cover updates it.
+func start_tips(owned: Array[StringName], gamepad: bool) -> void:
+	_device.set(&"using_gamepad", gamepad)
+	_tips = (load(LoadingTips.DATA_PATH) as LoadingTips).available(owned)
+	_tips.shuffle()
+	_tip_index = 0
+	_show_tip()
+	_tip_timer.start()
+
+
+func next_tip() -> void:
+	if not _tips.is_empty():
+		_tip_index = (_tip_index + 1) % _tips.size()
+		_show_tip()
+
+
+func _show_tip() -> void:
+	if not _tips.is_empty():
+		_tip_label.text = LoadingTips.format(_tips[_tip_index]["text"], _device.get(&"using_gamepad"))
 
 
 static func should_run() -> bool:

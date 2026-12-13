@@ -65,6 +65,8 @@ var _fov_axes_label: Label
 @onready var _quit_button: Button = %QuitButton
 @onready var _options_button: Button = %OptionsButton
 @onready var _options_menu: CanvasLayer = %OptionsMenu
+@onready var _tutorials_button: Button = %TutorialsButton
+@onready var _tutorials_screen: TutorialsScreen = %TutorialsScreen
 @onready var _feat_label: Label = %FeatLabel
 @onready var _upgrades_button: Button = %UpgradesButton
 @onready var _upgrades_screen: CanvasLayer = %UpgradesScreen
@@ -130,7 +132,7 @@ func _input(event: InputEvent) -> void:
 	var pad := event as InputEventJoypadButton
 	if pad == null or not (pad.button_index == JOY_BUTTON_A or pad.button_index == JOY_BUTTON_B):
 		return
-	# Options and Upgrades hide the card and handle their own buttons.
+	# Options, Tutorials and Upgrades hide the card and handle their own buttons.
 	if not _is_open or not _root.visible:
 		_pad_armed = JOY_BUTTON_INVALID
 		return
@@ -256,6 +258,7 @@ func set_paused(paused: bool) -> void:
 		_options_menu.close()
 		_upgrades_screen.close()
 		_save_panel.close()
+		_tutorials_screen.close()
 		if _root != null:
 			_root.visible = false
 		if tree != null:
@@ -297,6 +300,19 @@ func _on_options_closed() -> void:
 	sync_from_tuning()
 	_root.visible = true
 	_options_button.grab_focus()
+
+
+func open_tutorials() -> void:
+	pause()
+	_root.visible = false
+	_tutorials_screen.open()
+
+
+func _on_tutorials_closed() -> void:
+	if not _is_open:
+		return
+	_root.visible = true
+	_tutorials_button.grab_focus()
 
 
 ## Opens the skill tree over the pause menu. Does nothing while `Skills` is closed (in a fight).
@@ -574,6 +590,8 @@ func _connect_signals() -> void:
 	_options_button.pressed.connect(open_options)
 	_options_menu.closed.connect(_on_options_closed)
 	_upgrades_button.pressed.connect(open_upgrades)
+	_tutorials_button.pressed.connect(open_tutorials)
+	_tutorials_screen.closed.connect(_on_tutorials_closed)
 	_upgrades_screen.closed.connect(_on_upgrades_closed)
 	_save_button.pressed.connect(open_save_slots)
 	_save_panel.closed.connect(_on_save_panel_closed)
@@ -592,6 +610,14 @@ func _setup_focus_chain() -> void:
 	for i: int in range(order.size()):
 		order[i].focus_neighbor_top = order[i - 1].get_path() if i > 0 else _fov_slider.get_path()
 		order[i].focus_neighbor_bottom = order[i + 1].get_path() if i < order.size() - 1 else _sensitivity_slider.get_path()
+	# Tutorials sits in the header: left/right reaches it from the buttons above the arena ones.
+	for button: Button in [_resume_button, _upgrades_button, _options_button]:
+		button.focus_neighbor_left = _tutorials_button.get_path()
+		button.focus_neighbor_right = _tutorials_button.get_path()
+	_tutorials_button.focus_neighbor_left = _resume_button.get_path()
+	_tutorials_button.focus_neighbor_right = _resume_button.get_path()
+	_tutorials_button.focus_neighbor_bottom = _resume_button.get_path()
+	_tutorials_button.focus_neighbor_top = NodePath(".")
 
 
 func _fit_to_viewport() -> void:

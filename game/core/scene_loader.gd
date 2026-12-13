@@ -6,6 +6,8 @@ extends Node
 const MAIN_MENU_PATH := "res://ui/menu/main_menu.tscn"
 ## Part of the bar the load fills. The shader warm-up fills the rest.
 const LOAD_SHARE := 0.6
+## The panel stays up at least this long, so a tip can be read.
+const MIN_SHOW_SEC := 2.5
 const MENU_SCRIPT_PATH := "res://ui/menu/main_menu.gd"
 
 ## Tests set this to show the panel on the headless runner. Normally the panel is skipped there.
@@ -53,16 +55,20 @@ func go(path: String) -> Error:
 	if not ResourceLoader.exists(target):
 		push_error("SceneLoader: scene not found: %s, going to the main menu" % path)
 		target = menu_path
+	# Read the device before the old scene (and its tracker) goes.
+	var gamepad: bool = InputGlyphs.using_gamepad(tree)
 	panel = (load(ShaderWarmup.SCENE_PATH) as PackedScene).instantiate()
 	tree.root.add_child(panel)
-	_run(target)
+	_run(target, gamepad)
 	return OK
 
 
-func _run(path: String) -> void:
+func _run(path: String, gamepad: bool) -> void:
 	var tree: SceneTree = get_tree()
 	var cover: Node = panel
+	var shown_at: int = Time.get_ticks_msec()
 	cover.call(&"show_level", level_title(path))
+	cover.call(&"start_tips", LoadingTips.owned_tools(Progress.shared()), gamepad)
 	tree.paused = true
 	cover.call(&"set_active", true)
 	cover.call(&"set_progress", 0.0)
@@ -83,6 +89,9 @@ func _run(path: String) -> void:
 		await tree.process_frame
 		# The panel is only up when warm-ups run (or a test forces both).
 		await cover.call(&"warm_up", tree.current_scene)
+	# Wall clock, not a SceneTreeTimer: that counts frame deltas and can fire early after a long frame.
+	while Time.get_ticks_msec() - shown_at < int(MIN_SHOW_SEC * 1000.0):
+		await tree.process_frame
 	cover.call(&"set_active", false)
 	# A focus or pad loss during the warm-up opens the level's pause card: stay paused behind it.
 	tree.paused = _pause_card_open()

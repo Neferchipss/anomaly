@@ -740,7 +740,7 @@ size = Vector3(3.6, 2.2, 0.9)
 material = SubResource("m_trap")
 
 [node name="TrapSW" type="CSGBox3D" parent="Geometry/TankTraps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.1, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 1.1, 6)
 use_collision = true
 size = Vector3(3.6, 2.2, 0.9)
 material = SubResource("m_trap")
@@ -2000,7 +2000,7 @@ kind = "dragon_teeth"
 size = Vector3(3.6, 2.2, 0.9)
 
 [node name="TrapSW" type="Node3D" parent="Dressing/Cover"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.1, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 1.1, 6)
 script = ExtResource("20_prop")
 kind = "dragon_teeth"
 size = Vector3(3.6, 2.2, 0.9)

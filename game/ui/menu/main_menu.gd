@@ -10,6 +10,7 @@ const LevelRowScript := preload("res://ui/menu/level_row_button.gd")
 const SettingsScript := preload("res://ui/options/settings.gd")
 const LedgerPageScene := preload("res://ui/ledger/ledger_page.tscn")
 const CreditsScreenScene := preload("res://ui/menu/credits_screen.tscn")
+const TutorialsScene := preload("res://ui/tutorials/tutorials_screen.tscn")
 const TuningScript := preload("res://core/tuning.gd")
 
 enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS, CREDITS }
@@ -80,6 +81,7 @@ const CAPTION_BY_BUTTON: Dictionary[StringName, String] = {
 	&"DemosButton": "DEVELOPER TEST ROOMS & MECHANIC DEMOS",
 	&"OptionsButton": "VOLUME, CONTROLS, KEY BINDINGS, GAMEPLAY & VIDEO",
 	&"CreditsButton": "WHO MADE ANOMALY, WITH WHAT",
+	&"TutorialsButton": "EVERY MOVE, TOOL AND SKILL, SHOWN LIVE",
 	&"QuitButton": "EXIT ANOMALY TO DESKTOP",
 }
 
@@ -143,6 +145,8 @@ var _force_demos: int = -1
 var _credits_screen: CreditsScreen
 ## The title button that opened the save panel, which takes focus back when it closes.
 var _panel_return_focus: Control
+@onready var _tutorials_button: ComicButtonScript = %TutorialsButton
+var _tutorials_screen: TutorialsScreen
 @onready var _caption_label: Label = %ActionCaptionLabel
 @onready var _demos_panel: PanelContainer = %DemosPanel
 @onready var _demos_list: VBoxContainer = %DemosList
@@ -180,6 +184,10 @@ func _ready() -> void:
 	_credits_screen.name = "CreditsScreen"
 	add_child(_credits_screen)
 	_credits_screen.closed.connect(_on_credits_closed)
+	_tutorials_screen = TutorialsScene.instantiate() as TutorialsScreen
+	_tutorials_screen.name = "TutorialsScreen"
+	add_child(_tutorials_screen)
+	_tutorials_screen.closed.connect(_tutorials_button.grab_focus)
 
 	if skills == null:
 		skills = Skills
@@ -344,6 +352,11 @@ func open_credits() -> void:
 
 func get_credits_screen() -> CreditsScreen:
 	return _credits_screen
+
+
+func open_tutorials() -> void:
+	open_main()
+	_tutorials_screen.open()
 
 
 ## Opens the skill tree over the menu; focus comes back to the button on `closed`.
@@ -646,9 +659,10 @@ func _connect_signals() -> void:
 	_options_button.pressed.connect(_on_options_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_credits_button.pressed.connect(open_credits)
+	_tutorials_button.pressed.connect(open_tutorials)
 	_options_menu.closed.connect(_on_options_closed)
 
-	var primaries: Array[ComicButtonScript] = [_play_button, _new_game_button, _load_game_button, _level_select_button, _upgrades_button, _options_button, _quit_button, _credits_button]
+	var primaries: Array[ComicButtonScript] = [_play_button, _new_game_button, _load_game_button, _level_select_button, _upgrades_button, _options_button, _quit_button, _credits_button, _tutorials_button]
 	if _demos_enabled:
 		primaries.append(_demos_button)
 	for btn: ComicButtonScript in primaries:
@@ -678,6 +692,12 @@ func _wire_primary_focus() -> void:
 	_load_game_button.focus_neighbor_left = _load_game_button.get_path_to(_new_game_button)
 	_load_game_button.focus_neighbor_top = _load_game_button.get_path_to(_play_button)
 	_load_game_button.focus_neighbor_bottom = _load_game_button.get_path_to(_level_select_button)
+	# Tutorials shares Upgrades' row: left/right between them, up/down as Upgrades.
+	_upgrades_button.focus_neighbor_right = _upgrades_button.get_path_to(_tutorials_button)
+	_tutorials_button.focus_neighbor_left = _tutorials_button.get_path_to(_upgrades_button)
+	_tutorials_button.focus_neighbor_top = _tutorials_button.get_path_to(_level_select_button)
+	_tutorials_button.focus_neighbor_bottom = _tutorials_button.get_path_to(
+			_demos_button if _demos_enabled else _options_button)
 
 	# Credits shares Quit's row: left/right between them, up/down as Quit.
 	_quit_button.focus_neighbor_right = _quit_button.get_path_to(_credits_button)

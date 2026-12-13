@@ -285,12 +285,25 @@ text = "LEVEL SELECT"
 script = ExtResource("4")
 font_size_px = 25
 
-[node name="UpgradesButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+[node name="UpgradesRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="UpgradesButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/UpgradesRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(348, 48)
+custom_minimum_size = Vector2(190, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "UPGRADES"
+script = ExtResource("4")
+font_size_px = 25
+
+[node name="TutorialsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/UpgradesRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "TUTORIALS"
 script = ExtResource("4")
 font_size_px = 25
 
