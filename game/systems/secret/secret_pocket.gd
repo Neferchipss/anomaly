@@ -105,7 +105,9 @@ func _on_grapple_started(point: Node3D) -> void:
 		open()
 
 
-func _on_explosion(origin: Vector3, radius: float, _force: float, _source: Node) -> void:
+func _on_explosion(origin: Vector3, radius: float, _force: float, source: Node) -> void:
+	if source is EnemyBase:
+		return # #1833: an enemy's blast (the Pouncer's bottle) damages enemies only
 	if _vent == null or is_open or not _vent_owned():
 		return
 	if _vent.global_position.distance_to(origin) <= radius + Tune.data.secret_kit_vent_reach_m:
