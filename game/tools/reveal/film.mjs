@@ -33,9 +33,13 @@ if (!existsSync(join(project, '.godot', 'global_script_class_cache.cfg'))) {
 }
 
 // Godot reads the movie quality and window size from the project settings at start.
-if (existsSync(override)) throw new Error('game/override.cfg already exists: remove it first');
+const MARK = '; written by film.mjs';
+// a killed run leaves ours behind: replace it, but never somebody else's
+if (existsSync(override) && !readFileSync(override, 'utf8').startsWith(MARK)) {
+  throw new Error('game/override.cfg already exists: remove it first');
+}
 writeFileSync(override, [
-  '[editor]', 'movie_writer/video_quality=0.95', 'movie_writer/mix_rate=48000', '',
+  MARK, '[editor]', 'movie_writer/video_quality=0.95', 'movie_writer/mix_rate=48000', '',
   '[display]', 'window/size/viewport_width=1920', 'window/size/viewport_height=1080', '',
 ].join('\n'));
 

@@ -18,8 +18,14 @@ const GRAPPLE_LEAD_S := 0.4
 const PARRY_PRESS_AT_S := 0.06
 ## HUD parts that are teaching text or notices, not part of the game's picture.
 const HUD_NOTICES: Array[String] = [
-	"first_use_hints", "lesson_prompt", "tool_get_card", "ledger_toast", "saved_mark", "speedrun_timer",
+	"first_use_hints", "lesson_prompt", "tool_get_card", "ledger_toast", "saved_mark", "speedrun_timer", "enemy_counter",
 ]
+## Screens that pause the game or cover it (a fresh profile opens the enemy intro cards): taken out.
+const BLOCKERS: Array[String] = [
+	"enemy_intro", "item_obtained_screen", "pause_menu", "death_screen", "skill_terminal",
+]
+## A shot that has not ended after this many frames is stuck: stop instead of filming forever.
+const MAX_FRAMES := 60 * 60
 
 var _shot: Dictionary = {}
 var _meta_path: String = ""
@@ -63,6 +69,8 @@ func _ready() -> void:
 		push_error("[reveal] no shot '%s' in %s" % [shot_name, list_path])
 		get_tree().quit(2)
 		return
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().node_added.connect(_drop_blocker)
 	seed(int(_shot["seed"]))
 	_rng.seed = int(_shot["seed"])
 	_hud_on = _hud_on and bool(_shot.get("hud", true))
@@ -95,6 +103,24 @@ func _build() -> void:
 	for beat: Variant in _shot["player"] as Array:
 		_beats.append((beat as Dictionary).duplicate())
 	Events.arena_started.emit(StringName(str(_shot["arena"])))
+
+
+func _drop_blocker(node: Node) -> void:
+	var script: Script = node.get_script() as Script
+	if script != null and BLOCKERS.has(script.resource_path.get_file().get_basename()):
+		node.process_mode = Node.PROCESS_MODE_DISABLED
+		node.queue_free()
+
+
+func _process(_delta: float) -> void:
+	if _shot.is_empty():
+		return
+	if get_tree().paused:
+		push_warning("[reveal] something paused the game at tick %d: unpaused" % _tick)
+		get_tree().paused = false
+	if Engine.get_process_frames() > MAX_FRAMES:
+		push_error("[reveal] shot '%s' did not end by itself" % _shot["name"])
+		get_tree().quit(3)
 
 
 ## `_discover_scene_nodes` without the telemetry line it writes.
@@ -360,7 +386,10 @@ func _steer_aim(beat: Dictionary, t: float) -> void:
 	else:
 		# nothing to look at: watch where the body is going, never the floor or a wall behind
 		var v: Vector3 = _player.velocity
-		if Vector2(v.x, v.z).length() > 4.0:
+		if _shot.has("gaze"):
+			_wanted = Aim.angles_to(eye, CameraPath.vec(_shot["gaze"]))
+			key = &"gaze"
+		elif Vector2(v.x, v.z).length() > 4.0:
 			_wanted = Vector2(rad_to_deg(-atan2(-v.x, -v.z)), -4.0)
 			key = &"travel"
 	_key_target = key
