@@ -9,6 +9,7 @@ signal detonated(origin: Vector3, radius: float)
 
 const ChargeScene := preload("res://player/abilities/satchel_charge.tscn")
 const ChargeScript := preload("res://player/abilities/satchel_charge.gd")
+const BlastSightScript := preload("res://combat/blast_sight.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
 const LimitScript := preload("res://player/skills/satchel_refund_limit.gd")
@@ -175,7 +176,7 @@ func detonate() -> bool:
 	charge.queue_free()
 
 	_apply_blast_damage_and_impulse(origin, los_origin, stuck_body, charge_rid)
-	_apply_blast_jump(origin, los_origin, charge_rid)
+	_apply_blast_jump(origin, los_origin)
 
 	Events.explosion.emit(origin, radius, Tune.data.satchel_knockback_force, _player)
 	detonated.emit(origin, radius)
@@ -229,7 +230,7 @@ func _apply_blast_damage_and_impulse(
 		var target: Node3D = _damage_target(collider)
 		if target != null and not _is_player_node(target) and not damaged_targets.has(target):
 			var dist: float = _distance_to_target(origin, target)
-			if dist < radius and _has_line_of_sight_to_target(space, los_origin, target, charge_rid):
+			if dist < radius and _has_line_of_sight_to_target(space, los_origin, target):
 				damaged_targets.append(target)
 				_damage_target_with_falloff(target, origin, los_origin, dist, radius, peak_damage)
 
@@ -238,7 +239,7 @@ func _apply_blast_damage_and_impulse(
 			if not pushed_bodies.has(rb):
 				var offset: Vector3 = rb.global_position - origin
 				var dist: float = offset.length()
-				if dist < radius and _has_line_of_sight_to_point(space, los_origin, rb.global_position, rb, charge_rid):
+				if dist < radius and BlastSightScript.ray_clear(space, los_origin, rb.global_position, rb):
 					pushed_bodies.append(rb)
 					var falloff: float = clampf(1.0 - (dist / radius), 0.0, 1.0)
 					var dir: Vector3 = (offset / dist) if dist > 0.001 else Vector3.UP
@@ -287,7 +288,7 @@ func _damage_target_with_falloff(
 			target.call(&"apply_stagger", Tune.data.satchel_fodder_stagger_s, 1.0)
 
 
-func _apply_blast_jump(origin: Vector3, los_origin: Vector3, charge_rid: RID) -> void:
+func _apply_blast_jump(origin: Vector3, los_origin: Vector3) -> void:
 	var tune := Tune.data
 	var radius: float = tune.satchel_radius_m
 	if radius <= 0.0:
@@ -302,9 +303,9 @@ func _apply_blast_jump(origin: Vector3, los_origin: Vector3, charge_rid: RID) ->
 		return
 
 	var space: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
-	var clear_torso: bool = _has_line_of_sight_to_point(space, los_origin, torso, _player, charge_rid)
-	var clear_feet: bool = clear_torso or _has_line_of_sight_to_point(
-			space, los_origin, feet + Vector3.UP * PLAYER_FEET_LOS_OFFSET_M, _player, charge_rid)
+	var clear_torso: bool = BlastSightScript.ray_clear(space, los_origin, torso, _player)
+	var clear_feet: bool = clear_torso or BlastSightScript.ray_clear(
+			space, los_origin, feet + Vector3.UP * PLAYER_FEET_LOS_OFFSET_M, _player)
 	if not clear_feet:
 		return
 
@@ -376,34 +377,13 @@ func _has_line_of_sight_to_target(
 	space: PhysicsDirectSpaceState3D,
 	from: Vector3,
 	target: Node3D,
-	charge_rid: RID,
 ) -> bool:
 	var center: Vector3 = _target_hit_center(target)
-	if _has_line_of_sight_to_point(space, from, center, target, charge_rid):
+	if BlastSightScript.ray_clear(space, from, center, target):
 		return true
 	if not center.is_equal_approx(target.global_position):
-		return _has_line_of_sight_to_point(space, from, target.global_position + Vector3.UP * 0.25, target, charge_rid)
+		return BlastSightScript.ray_clear(space, from, target.global_position + Vector3.UP * 0.25, target)
 	return false
-
-
-func _has_line_of_sight_to_point(
-	space: PhysicsDirectSpaceState3D,
-	from: Vector3,
-	to: Vector3,
-	target: Node,
-	charge_rid: RID,
-) -> bool:
-	if from.distance_squared_to(to) < 0.0001:
-		return true
-	var query := PhysicsRayQueryParameters3D.create(from, to)
-	query.collide_with_areas = false
-	query.collide_with_bodies = true
-	query.exclude = [_player.get_rid(), charge_rid]
-	var hit: Dictionary = space.intersect_ray(query)
-	if hit.is_empty():
-		return true
-	var hit_node: Node = hit["collider"] as Node
-	return hit_node == target or target.is_ancestor_of(hit_node)
 
 
 func _world_parent() -> Node:
