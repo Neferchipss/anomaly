@@ -92,7 +92,7 @@ func test_every_sound_outlives_the_clip() -> void:
 		if sound <= 0.0:
 			fail("%s started no sound" % fx.name)
 		fx.call("step", maxf(life, 0.0) + 0.001)
-		if sound > life and fx.is_queued_for_deletion():
+		if sound > life + 0.002 and fx.is_queued_for_deletion(): # the step above runs 1 ms past its life
 			fail("%s freed at %.2f s while its %.2f s sound still plays" % [fx.name, life, sound])
 		fx.call("step", sound + 0.01)
 		if not fx.is_queued_for_deletion():
