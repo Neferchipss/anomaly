@@ -20,7 +20,7 @@ func _button_texts(menu: Node) -> Array[String]:
 
 func test_button_order_and_quit_only_on_desktop() -> void:
 	var menu: Node = await _spawn()
-	var want: Array[String] = ["RESUME", "UPGRADES", "OPTIONS", "RESTART ARENA", "RESTART LEVEL", "MAIN MENU"]
+	var want: Array[String] = ["RESUME", "UPGRADES", "SAVE GAME", "OPTIONS", "RESTART ARENA", "RESTART LEVEL", "MAIN MENU"]
 	if OS.has_feature("pc"):
 		want.append("QUIT TO DESKTOP")
 	var got: Array[String] = _button_texts(menu)
