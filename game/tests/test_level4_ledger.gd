@@ -195,8 +195,10 @@ func test_the_padlock_the_hook_and_the_blast_open_their_pockets() -> void:
 func test_cover_crates_take_over_the_sandbags_and_barriers() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load(tree)
-	var slab := scene.get_node("A1CheckpointRampart/Geometry/Cover/Sandbags_SW") as CSGBox3D
-	if slab.use_collision or slab.visible:
+	# #1792: the Rampart is baked too: the slab is a kept mesh, its collision the shape of the same name
+	var slab := scene.get_node("A1CheckpointRampart/Geometry/Cover/Sandbags_SW") as MeshInstance3D
+	var slab_shape := scene.get_node("A1CheckpointRampart/Geometry/Cover/BakedCollision/Sandbags_SW") as CollisionShape3D
+	if not slab_shape.disabled or slab.visible:
 		fail("the sandbag slab should stop colliding and hide once cover crates replace it")
 	# #792: the yard is baked, so a barrier is its kept mesh plus the BakedCollision shape of the same name
 	var yard_slab := scene.get_node("A2KillingYard/Geometry/Cover/Barrier1") as MeshInstance3D

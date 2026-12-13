@@ -20,6 +20,7 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 - **`_ready()` in tests (#1686):** a test file's first `tree.root.add_child()` can run before the root is ready, so `_ready()` has not run yet and the node looks empty. `await tree.process_frame` after adding it.
 - **Aim checks in tests (#1295):** the player camera shakes (`CameraFeel`, #650), also from the shot being tested. Measure shot angles from the `weapon_fired` origin and direction, never from `camera.global_position` after the shot.
 - **Freeing a listener while its signal is being emitted (#832):** a node removed from the tree during an `emit` still gets that emission, because Godot calls a copy of the connection list; disconnecting in `_exit_tree` is too late. Guard the handler with `is_inside_tree()`.
+- **`NOTIFICATION_PREDELETE` on a `RefCounted`/`Resource` (#1822):** its own script methods can't be called any more ("on a null instance"), but member variables still read. Do the cleanup (free RIDs) directly inside `_notification`.
 
 ## GDScript style
 - Static typing everywhere: `var hp: float = 100.0`, `func hit(amount: float) -> void:`, typed arrays `Array[Enemy]`.

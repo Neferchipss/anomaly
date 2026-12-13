@@ -9,6 +9,7 @@ const CombatAudioTestScene := preload("res://audio/dev/combat_audio_test.tscn")
 const AttackScript := preload("res://combat/parryable_attack.gd")
 const ParryDummyScene := preload("res://combat/dev/parry_dummy.tscn")
 const ParryBoltScene := preload("res://combat/dev/parry_bolt.tscn")
+const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 
 var _failed: Array[String] = []
 
@@ -249,6 +250,91 @@ func test_exit_tree_disconnects_signals_and_test_scene_runs_cleanly() -> void:
 		_check(scene_audio.suppressed_weakpoint_count >= 7, "Test scene showcase did not demonstrate Volley coalescing")
 		_check(scene_audio.body_hit_count >= 1, "Test scene showcase did not trigger body hit contrast")
 	_cleanup_node(scene)
+
+
+func test_claw_swipe_tell_chimes_once_at_the_claw() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var audio: CombatAudioScript = CombatAudioScene.instantiate() as CombatAudioScript
+	world.add_child(audio)
+	var cues: Array[StringName] = []
+	var players: Array[Node] = []
+	audio.sound_played.connect(func(cue: StringName, _s: AudioStream, p: Node) -> void:
+		cues.append(cue)
+		players.append(p)
+	)
+
+	var claw: Node3D = _spawn_claw(world, Vector3(4.0, 0.0, -6.0))
+	_check(bool(claw.call(&"start_combo_now")), "Claw should start its combo")
+	_check(audio.parry_chime_count == 1, "A Claw tell should chime once, got %d" % audio.parry_chime_count)
+	_check(cues.size() == 1 and cues[0] == CombatAudioScript.CUE_PARRY_CHIME, "Expected the parry_chime cue, got %s" % str(cues))
+	var at_claw: bool = players.size() == 1 and players[0] is AudioStreamPlayer3D \
+		and (players[0] as AudioStreamPlayer3D).global_position.distance_to(claw.global_position) < 0.01
+	_check(at_claw, "The Claw chime should be a 3D voice at the Claw")
+	for _i: int in 3:
+		await tree.physics_frame
+		await tree.process_frame
+	_check(audio.parry_chime_count == 1, "Staying in the tell must not re-chime, got %d" % audio.parry_chime_count)
+
+	await _cleanup_claw_world(world)
+
+
+func test_claw_pack_tells_do_not_stack_and_spawned_claws_are_covered() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	# One Claw is already in the level before the controller, the rest are spawned after it.
+	var early: Node3D = _spawn_claw(world, Vector3(-2.0, 0.0, -5.0))
+	var audio: CombatAudioScript = CombatAudioScene.instantiate() as CombatAudioScript
+	world.add_child(audio)
+
+	early.call(&"_enter_swipe_tell", 1)
+	_check(audio.parry_chime_count == 1, "A Claw already in the level should chime, got %d" % audio.parry_chime_count)
+
+	audio.step(0.2)
+	var pack: Array[Node3D] = []
+	for i: int in 3:
+		pack.append(_spawn_claw(world, Vector3(float(i) * 2.0, 0.0, -5.0)))
+	for claw: Node3D in pack:
+		claw.call(&"_enter_swipe_tell", 1)
+	_check(audio.parry_chime_count == 2, "Three tells in one frame should play one chime, got %d" % (audio.parry_chime_count - 1))
+
+	audio.step(0.05)
+	pack[1].call(&"_enter_swipe_tell", 2)
+	_check(audio.parry_chime_count == 2, "A tell 0.05 s after a chime stays quiet, got %d" % audio.parry_chime_count)
+	audio.step(0.06)
+	pack[2].call(&"_enter_swipe_tell", 2)
+	_check(audio.parry_chime_count == 3, "A tell 0.11 s after a chime should chime, got %d" % audio.parry_chime_count)
+
+	# Leaving the tree (CombatFx parks its copy) and coming back keeps the Claws wired once.
+	world.remove_child(audio)
+	world.add_child(audio)
+	audio.step(0.2)
+	pack[0].call(&"_enter_swipe_tell", 2)
+	_check(audio.parry_chime_count == 4, "Re-added controller should still chime once, got %d" % audio.parry_chime_count)
+
+	await _cleanup_claw_world(world)
+
+
+func _spawn_claw(world: Node3D, at: Vector3) -> Node3D:
+	var claw: Node3D = ClawScene.instantiate() as Node3D
+	claw.set(&"ai_enabled", false)
+	claw.position = at
+	world.add_child(claw)
+	claw.set_physics_process(false)
+	return claw
+
+
+## Frees a test's world and the shared pools a real Claw leaves on the root.
+func _cleanup_claw_world(world: Node) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	_cleanup_node(world)
+	for _i: int in 2: # the token pool is added deferred
+		await tree.process_frame
+	for group: StringName in [&"enemy_attack_token_pool", &"enemy_audio_loop_pool"]:
+		for pool: Node in tree.get_nodes_in_group(group):
+			_cleanup_node(pool)
 
 
 func _cleanup_node(node: Node) -> void:

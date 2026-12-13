@@ -138,6 +138,60 @@ func test_bot_fights_on_after_a_death_in_phase_2() -> void:
 	await _remove_bot(tree, bot)
 
 
+## Under a ramp no hook is in sight. The bot used to stand there for the rest of the Climb.
+func test_bot_gets_off_the_floor_from_under_a_ramp_in_phase_2() -> void:
+	await _check_bot_leaves_floor(2, Vector3(9.4, 0.1, -11.5))
+
+
+## The bot only climbed out of the slag, so a fall in Phase 3 left it standing on the floor for good.
+func test_bot_gets_off_the_floor_in_phase_3() -> void:
+	await _check_bot_leaves_floor(3, Vector3(18.09, 0.1, 9.66))
+
+
+## Puts the bot on the floor at `spot` in `phase`: within 15 s it has to be back up at gallery height.
+func _check_bot_leaves_floor(phase: int, spot: Vector3) -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var bot: BotRunner = BossBotScript.new()
+	bot.configure({
+		"aim_accuracy": 0.0,
+		"weakpoint_chance": 0.0,
+		"rng_seed": 7,
+		"time_scale": 8.0,
+		"max_duration_s": 120.0,
+		"run_id": "test_bot_boss_floor_%d" % phase,
+		"auto_start": false,
+		"quit_on_finish": false,
+	})
+	tree.root.add_child(bot)
+	bot.start_run()
+	var dropped_at: float = -1.0
+	var up: bool = false
+	var last: Vector3 = Vector3.ZERO
+	var started_ms: int = Time.get_ticks_msec()
+	while not up and not bool(bot.call("is_finished")) \
+			and Time.get_ticks_msec() - started_ms < FULL_FIGHT_WALL_MS:
+		await tree.physics_frame
+		var boss: BossController = bot.get(&"_boss") as BossController
+		var player: CharacterBody3D = bot.get(&"_player") as CharacterBody3D
+		if boss == null or not is_instance_valid(boss) or player == null or boss.current_phase() == 0:
+			continue
+		if dropped_at < 0.0:
+			boss.start_phase(phase)
+			player.global_position = spot
+			player.velocity = Vector3.ZERO
+			bot.set(&"_grappled_phase", 2)
+			dropped_at = bot.get_elapsed_s()
+			continue
+		player.get_node(^"Health").set(&"health", 100.0) # a death would put it back on the gallery
+		last = player.global_position
+		up = last.y > 5.0
+		if bot.get_elapsed_s() > dropped_at + 15.0:
+			break
+	if not up:
+		fail("15 s after landing on the floor at %s in Phase %d the bot is still down there, at %s" % [spot, phase, last])
+	await _remove_bot(tree, bot)
+
+
 ## Off the gallery in Phase 2 the bot walks in toward the plinth for a hook line out of the slag. From this
 ## spot one of the hall's floor blocks is in the way: it used to push against it for the rest of the fight.
 func test_bot_steps_around_a_block_in_the_slag() -> void:

@@ -21,6 +21,8 @@ const CASING_OFFSET_M := 1.4
 ## Fodder this close is shot before the boss.
 const FODDER_PRIORITY_M := 14.0
 const GRAPPLE_MAX_TRIES := 400
+## Physics ticks a fallen bot looks for a hook in one way before it moves on to another spot.
+const FALLEN_LEG_TICKS := 90
 const ENTRY_FALLBACK_S := 6.0
 ## Gap between a bolt and the body at which the bot presses parry (window 0.15 s at ~9 m/s).
 const PARRY_GAP_M := 0.9
@@ -367,17 +369,18 @@ func _satchel_count() -> int:
 
 
 ## Climb: once per run (and after a restart into Phase 2) the bot rides a crane hook near the valves
-## before it shoots them. Returns true while it is busy aiming at or pulling toward the hook.
+## before it shoots them. In Climb and Cut it also rides one whenever it has fallen to the floor, where it
+## has no line to its targets. Returns true while it is busy aiming at or pulling toward the hook.
 func _step_grapple(delta: float) -> bool:
 	# the window before Climb is the time to get off the floor: slag floods it when Phase 2 starts
 	var phase: int = _boss.current_phase() + (1 if _boss.is_in_window() else 0)
-	# fallen into the slag: ride a hook out again
-	if phase == 2 and _grappled_phase == 2 and _player.global_position.y < 1.0 \
-			and bool(_stage.call(&"is_slag_active")):
+	var fallen: bool = phase >= 2 and _player.global_position.y < 1.0
+	# fallen to the floor: ride a hook out again
+	if fallen and _grappled_phase == 2:
 		_grappled_phase = 0
 		_hook_tries = 0
 		grapples_used_in_phase = 0
-	if phase != 2 or _grappled_phase == 2:
+	if not fallen and (phase != 2 or _grappled_phase == 2):
 		return false
 	var grapple: Node = _player.get_node_or_null(^"Abilities/Grapple")
 	if grapple == null or _stage == null:
@@ -394,7 +397,6 @@ func _step_grapple(delta: float) -> bool:
 		_grappled_phase = 2
 		return false
 	var hook: Node3D = _nearest_hook_to(_boss.core.global_position + Vector3(0.0, 9.4, 0.0))
-	var fallen: bool = _player.global_position.y < 1.0
 	if fallen:
 		hook = _fallen_hook()
 	if hook == null:
@@ -406,7 +408,12 @@ func _step_grapple(delta: float) -> bool:
 	if fallen:
 		# under the ledge there is no line to the hook: step in toward the plinth
 		var here: Vector3 = _player.global_position
-		if Vector2(here.x, here.z).length() > 15.0:
+		var leg: int = _hook_tries / FALLEN_LEG_TICKS
+		if leg % 2 == 1:
+			# no hook in sight from there (under a ramp, behind a block): try along the floor, one way then the other
+			var inward := Vector3(-here.x, 0.0, -here.z).normalized()
+			_walk_toward(here + inward.rotated(Vector3.UP, PI / 2.0 * (1.0 if leg % 4 == 1 else -1.0)) * 5.0)
+		elif Vector2(here.x, here.z).length() > 15.0:
 			_walk_toward(_around_blocks(here, delta))
 		else:
 			_release_movement_actions()

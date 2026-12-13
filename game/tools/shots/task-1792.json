@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level4/l4_a1_checkpoint_rampart.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-1792-nw-strip-player-height", "position": [-9.0, 1.7, -12.0], "look_at": [2.0, 0.9, -10.0], "fov": 90 },
+    { "name": "task-1792-top-after", "position": [0, 16.5, 0.05], "look_at": [0, 0, 0], "fov": 92 }
+  ]
+}
