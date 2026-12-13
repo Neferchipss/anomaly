@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://ui/options/options_menu.tscn" id="3_options"]
 [ext_resource type="PackedScene" path="res://ui/skills/upgrades_screen.tscn" id="4_upgrades"]
 
+[ext_resource type="PackedScene" path="res://ui/codex/codex_screen.tscn" id="5_codex"]
+
 [sub_resource type="StyleBoxFlat" id="card_panel"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -512,8 +514,28 @@ theme_override_styles/disabled = SubResource("btn_secondary_pressed")
 theme_override_styles/focus = SubResource("btn_focus")
 text = "QUIT TO DESKTOP"
 
+[node name="CodexButton" type="Button" parent="Root/Center/Card/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "CODEX"
+
 [node name="OptionsMenu" parent="." instance=ExtResource("3_options")]
 unique_name_in_owner = true
 
 [node name="UpgradesScreen" parent="." instance=ExtResource("4_upgrades")]
+unique_name_in_owner = true
+
+[node name="CodexScreen" parent="." instance=ExtResource("5_codex")]
 unique_name_in_owner = true

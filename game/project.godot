@@ -23,6 +23,7 @@ driver/output_latency.web=50
 [autoload]
 
 Events="*res://autoload/events.gd"
+EnemyCodex="*res://autoload/enemy_codex.gd"
 Telemetry="*res://autoload/telemetry.gd"
 Tune="*res://autoload/tune.gd"
 Ledger="*res://autoload/ledger.gd"
