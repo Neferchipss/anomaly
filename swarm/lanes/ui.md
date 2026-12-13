@@ -53,6 +53,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 
 | 3D comic player (#2025) | `game/ui/cinematic/comic_player.tscn` (`ComicPlayer`) | Add it, connect `finished` (and `handover`), then `play(ComicScript)`: pages -> `ComicPanel`s (outline on a 1920x1080 page, `scene_path`, animation, length, caption, voice, sounds, transition). Scenes load in the background; at most two live, finished panels are stills. Nodes in group `comic_break` in a panel scene are drawn over the border. Captions follow `story_captions`. Example: `cinematic/demo/demo_comic.tres`; proofs and frame-time bench: `cinematic/proof/`. A camera culls lights by layer: an extra camera on another layer needs the lights on it too. MSAA on a panel viewport loses the comic outline |
 
+| 3D comic player (#2025) | `game/ui/cinematic/comic_player.tscn` (`ComicPlayer`) | Add it, connect `finished` (and `handover`), then `play(ComicScript)`: pages -> `ComicPanel`s (outline on a 1920x1080 page, `scene_path`, animation, length, caption, voice, sounds, transition). Scenes load in the background; at most two live, finished panels are stills. Nodes in group `comic_break` in a panel scene are drawn over the border. Captions follow `story_captions`. `BLINK` (with `blink_s`, `black_hold`) and `WHITE_OUT` transitions cover eyelid cuts and white-outs. Example: `cinematic/demo/demo_comic.tres`; proofs and frame-time bench: `cinematic/proof/`. A camera culls lights by layer: an extra camera on another layer needs the lights on it too. MSAA on a panel viewport loses the comic outline |
+
 ## Structure
 | Thing | Where |
 |---|---|
