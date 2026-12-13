@@ -15,6 +15,9 @@ const STRIP: Dictionary = {
 		"PlayerSpawn",
 		"Geometry/Walls/WallWest", "Geometry/Walls/WallEast", "Geometry/Walls/WallFoundryFar",
 		"Geometry/Floors/FoundryCatchFloor", "Geometry/Floors/OverlookRail", "FoundryOverlookFrame",
+		# the cables drop straight through the Foundry hall (#1980); it has its own
+		"Cables/Cable_L1_W_Drop", "Cables/Cable_L1_E_Drop", "Cables/Cable_L2_W_Drop", "Cables/Cable_L2_E_Drop",
+		"Cables/Cable_L3_W_Drop", "Cables/Cable_L3_E_Drop", "Cables/Cable_L4_W_Drop", "Cables/Cable_L4_E_Drop",
 	],
 	&"A1Foundry": [
 		"WorldEnvironment", "Player", "HUD", "PlayerSpawn",
@@ -32,6 +35,9 @@ const STRIP: Dictionary = {
 
 ## Baked CSG meshes with a bounding box diagonal under this (metres) do not cast shadows.
 const SHADOW_MIN_SIZE_M: float = 8.0
+
+## Inside of the Foundry hall and its entry alcove, in Foundry space (#1980).
+const FOUNDRY_INSIDE := AABB(Vector3(-21.0, -3.9, -18.0), Vector3(42.0, 18.9, 48.35))
 
 ## Level id sent to `Events.level_completed`.
 @export var level_id: StringName = &"level_5"
@@ -89,7 +95,24 @@ func _ready() -> void:
 	# The CSG nodes compute their meshes in a deferred call queued when they entered the tree; this call is queued
 	# after those, so the meshes exist when it runs.
 	_bake_csg.call_deferred()
+	_clear_foundry_of_intake_dressing()
 	_connect_wake()
+
+
+## The Intake's art dresser draws its furnace arches, manifold cage and overlook rail where the Foundry now
+## stands: walk-through shapes in the hall, the pit and the entry alcove (#1980). Its children are ready
+## before this node, so what reaches inside the hall is freed here.
+func _clear_foundry_of_intake_dressing() -> void:
+	var dressing := get_node_or_null(^"C5AIntake/WreckDressing") as Node3D
+	var foundry := get_node_or_null(^"A1Foundry") as Node3D
+	if dressing == null or foundry == null:
+		return
+	for n: Node in dressing.find_children("*", "GeometryInstance3D", true, false):
+		var shown := n as GeometryInstance3D
+		var box: AABB = foundry.global_transform.affine_inverse() * shown.global_transform * shown.get_aabb()
+		if box.intersects(FOUNDRY_INSIDE):
+			shown.get_parent().remove_child(shown)
+			shown.free()
 
 
 ## Wires the catwalk wake to the ambience drop.

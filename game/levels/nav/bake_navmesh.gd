@@ -5,7 +5,8 @@ extends SceneTree
 ##   godot --headless --path game --script res://levels/nav/bake_navmesh.gd
 ## (add `-- <scene name>...` to re-bake only those).
 ##
-## Doors and shutters are left out of the bake: they move, and spawn points can sit behind them.
+## The moving part of doors and shutters is left out of the bake: spawn points can sit behind them. Their frames stay
+## in, or enemies path through the pillars.
 ##
 ## It also writes `levels/nav/<arena>_navlinks.tscn` (the scene's `NavLinks` node), the ways the 0.5 m agent radius loses:
 ## two-way links through squeezes an enemy capsule still fits (ramp foot gaps, alleys beside cover), and one-way
@@ -16,6 +17,7 @@ const ARENAS: Array[String] = [
 	"res://levels/level1/l1_a1_dry_cistern.tscn",
 	"res://levels/level1/l1_a2_windmill_basin.tscn",
 	"res://levels/level2/l2_a1_crusher_pit.tscn",
+	"res://levels/level2/l2_a2_hanging_derrick.tscn",
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn",
 	"res://levels/level3/l3_a2_overpass_plaza.tscn",
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn",
@@ -76,7 +78,12 @@ static func bake_all(tree: SceneTree) -> void:
 				arena.remove_child(old)
 				old.free()
 		for node: Node in arena.find_children("*", "Node3D", true, false):
-			if is_instance_valid(node) and (node is AnimatableBody3D or String(node.name).ends_with("Door") or String(node.name).ends_with("Shutter") or String(node.name) == "AnnexRoof" or String(node.name) == "Targets"):
+			if is_instance_valid(node) and node.has_node(^"Frame"):
+				for part: Node in node.get_children():
+					if part.name != &"Frame":
+						node.remove_child(part)
+						part.free()
+			elif is_instance_valid(node) and (node is AnimatableBody3D or String(node.name).ends_with("Door") or String(node.name).ends_with("Shutter") or String(node.name) == "AnnexRoof" or String(node.name) == "Targets"):
 				node.get_parent().remove_child(node)
 				node.free()
 		var mesh: NavigationMesh = NavigationMesh.new()

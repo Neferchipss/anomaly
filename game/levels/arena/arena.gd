@@ -477,7 +477,7 @@ func _wait_for_prewarm() -> void:
 
 
 func _slot_transform(marker: Marker3D, slot: int) -> Transform3D:
-	var xf: Transform3D = marker.global_transform
+	var xf: Transform3D = SpawnChuteScript.upright(marker.global_transform)
 	if slot > 0:
 		var side: float = 1.0 if (slot % 2) == 1 else -1.0
 		@warning_ignore("integer_division")
@@ -489,7 +489,28 @@ func _slot_transform(marker: Marker3D, slot: int) -> Transform3D:
 func _arm_spawned_enemy(spawned: Node, wave_index: int) -> void:
 	if _entering_body != null and is_instance_valid(_entering_body) and spawned.has_method(&"set_target"):
 		spawned.call(&"set_target", _entering_body)
+	if spawned is EnemyBase:
+		(spawned as EnemyBase).recovery_spots = _ground_gates()
 	_track_enemy(spawned, wave_index)
+
+
+## Where a stuck enemy may come back: this arena's spawn markers, at the spot the chutes put enemies down.
+func _ground_gates() -> Array[Vector3]:
+	var spots: Array[Vector3] = []
+	for node: Node in find_children("*", "Marker3D", true, false):
+		if node is SpawnChuteScript:
+			spots.append((node as SpawnChuteScript).get_spawn_transform().origin)
+	return spots
+
+
+## The living enemies of this fight that are in the scene.
+func get_alive_enemies() -> Array[Node3D]:
+	var alive: Array[Node3D] = []
+	for id: int in _tracked_enemies:
+		var node: Node3D = instance_from_id(id) as Node3D
+		if node != null and node.is_inside_tree():
+			alive.append(node)
+	return alive
 
 
 ## The SpawnChute that is `marker` or its parent, if any.
