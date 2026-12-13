@@ -855,6 +855,8 @@ var aim_assist_slowdown: float:
 @export_range(0.1, 1.5, 0.05) var grapple_arrival_speed_ratio: float = 0.6
 ## Fraction of arrival velocity kept on `Player.launch()` when the pull finishes.
 @export_range(0.1, 2.0, 0.05) var grapple_exit_speed_scale: float = 0.8
+## An arrival never leaves you slower than this horizontally (#727; run speed is 10.5).
+@export_range(0.0, 30.0, 0.5) var grapple_exit_speed_min_mps: float = 13.0
 ## Minimum upward hop speed on arrival so feet clear ledges cleanly (D-002).
 @export_range(0.0, 15.0, 0.5) var grapple_exit_hop_mps: float = 4.0
 ## Minimum pull time before `jump` can release early (D-002).
