@@ -206,6 +206,7 @@ func _walkable_from_route(space: PhysicsDirectSpaceState3D, route: Array[Vector3
 ## The pocket is shut on a first run; with the grapple its dead hook is in range and in sight from the route,
 ## hooking it opens the door, and walking in reports the Secret and the Contraband once.
 func test_the_grapple_pocket_is_shut_then_opens_with_the_grapple() -> void:
+	Progress.shared().reset()
 	var tree := Engine.get_main_loop() as SceneTree
 	var level: Node3D = await _load_level(tree)
 	tree.current_scene = level

@@ -1,0 +1,5 @@
+{
+  "scene": "res://enemies/brute/proof/brute_follow_proof.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [ { "name": "task-1918-spheres-follow", "position": [0, 3.2, 10.5], "look_at": [0, 2.0, 0], "settle_frames": 40 } ]
+}

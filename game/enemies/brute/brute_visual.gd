@@ -209,6 +209,7 @@ func update_pose(delta: float, speed_ratio: float) -> void:
 			_barrels_pivot.rotate_object_local(Vector3.BACK, _spin_speed * delta)
 		if _tracer.visible:
 			_tracer.position = to_local(_part_barrel.to_global(_muzzle_in_barrel))
+	_follow_hitboxes()
 
 
 ## `level` 0..1: barrels heat toward white-hot and spin faster as the gatling spools up.
@@ -883,6 +884,28 @@ func _fit_hitboxes() -> void:
 	_fit_hitbox(host.get_node_or_null("TankHitbox") as Node3D, _part_tank, _tank_center)
 
 
+## The spheres ride on the parts as the clips move them (and on the stump / burst tank once broken): a shot lands
+## where the part is drawn (#1918). Run after the tree has stepped.
+func _follow_hitboxes() -> void:
+	var host := get_parent()
+	if host == null:
+		return
+	_follow_hitbox(host.get_node_or_null("DrumHitbox") as Node3D, _part_drum)
+	_follow_hitbox(host.get_node_or_null("TankHitbox") as Node3D, _part_tank)
+
+
+## Read from the bone's pose, not the part's `global_transform`: the `BoneAttachment3D` above it only catches up at
+## the end of the frame.
+func _follow_hitbox(box: Node3D, part: MeshInstance3D) -> void:
+	if box == null:
+		return
+	var holder := part.get_parent() as Node3D
+	var attachment := holder.get_parent() as BoneAttachment3D
+	var pose: Transform3D = _skeleton.get_bone_global_pose(_skeleton.find_bone(attachment.bone_name))
+	var part_xform: Transform3D = _skeleton.global_transform * pose * holder.transform * part.transform
+	box.global_position = part_xform * part.get_aabb().get_center()
+
+
 func _fit_hitbox(box: Node3D, part: MeshInstance3D, center: Vector3) -> void:
 	if box == null:
 		return
@@ -901,7 +924,7 @@ func _host_space(local_pos: Vector3) -> Vector3:
 	return host.to_local(to_global(local_pos)) if host != null else local_pos
 
 
-## Centre of the drum / tank in this node's space (the hitboxes are fitted to it).
+## Centre of the drum / tank in this node's space in the rest pose.
 func get_drum_center() -> Vector3:
 	return _drum_center
 

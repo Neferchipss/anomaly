@@ -6,8 +6,9 @@ extends Node3D
 ## - the parts' signals (`boss` contract): `BossArm.attack_started(kind)` / `destroyed`,
 ##   `BossCable.cut`, `BossCore.attack_started(kind)` ...
 ## - the `boss_*` events on the `Events` bus: phase horn, core crash, end silence.
-## Sounds are baked WAVs (written by `audio/sfx/boss/bake.gd`), preloaded, played on the `SFX` bus.
-## Every cue is a one-shot (no loops).
+## Every sound is a recorded ElevenLabs take (#877), `res://audio/sfx/boss/sfx_boss_<cue>_NN.ogg`,
+## played on the `SFX` bus: a random take, never the same twice in a row, pitch within +-3%.
+## Nothing is synthesized in game. `LOOP_CUES` (the plasma orb in flight, the slag flood) loop.
 ##
 ## **Chime rule:** the parryable tells (knuckle jab, plasma bolt, cable lash) play the chime family
 ## (`jab_chime`, `plasma_chime`, `lash_chime`); no other tell ever does (`TELL_CUES`, `CHIME_CUES`).
@@ -15,30 +16,50 @@ extends Node3D
 ## Signals the contract does not list yet are bound only when the part has them, so the node works
 ## on a half-built boss: `BossCore.attack_started(kind)`, `petals_dropped()`, `iris_opened()`;
 ## `BossCable.lashed()`, `taut_changed(on)`; `geyser_started(position)` on a part or on the `boss_stage`
-## group's geysers.
+## group's geysers; `BossArm.strike_started(kind)` / `attack_landed(kind, hit)`, the arm's knuckle
+## `joint_damageable`, the Core's valve and iris health, `BossCore.bolt_fired(bolt)`,
+## `BossPlasmaBolt.impacted(at)`, `SlagGeyser.column_started(at)` and the stage's `slag_changed(on)`
+## and `refill_dropped(player)`.
 ## Everything is also reachable through `play_cue()`.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-## Cue -> baked WAV: the one place to point at other files (the ElevenLabs pass, #732, swaps them here).
-const STREAMS: Dictionary = {
-	&"slam_windup": preload("res://audio/sfx/boss/slam_windup.wav"),
-	&"slam_impact": preload("res://audio/sfx/boss/slam_impact.wav"),
-	&"sweep_horn": preload("res://audio/sfx/boss/sweep_horn.wav"),
-	&"jab_chime": preload("res://audio/sfx/boss/jab_chime.wav"),
-	&"arm_tear": preload("res://audio/sfx/boss/arm_tear.wav"),
-	&"petals_drop": preload("res://audio/sfx/boss/petals_drop.wav"),
-	&"geyser_crack": preload("res://audio/sfx/boss/geyser_crack.wav"),
-	&"plasma_chime": preload("res://audio/sfx/boss/plasma_chime.wav"),
-	&"flame_roar": preload("res://audio/sfx/boss/flame_roar.wav"),
-	&"cable_groan": preload("res://audio/sfx/boss/cable_groan.wav"),
-	&"lash_chime": preload("res://audio/sfx/boss/lash_chime.wav"),
-	&"lash_crack": preload("res://audio/sfx/boss/lash_crack.wav"),
-	&"cable_cut": preload("res://audio/sfx/boss/cable_cut.wav"),
-	&"iris_open": preload("res://audio/sfx/boss/iris_open.wav"),
-	&"core_crash": preload("res://audio/sfx/boss/core_crash.wav"),
-	&"phase_horn": preload("res://audio/sfx/boss/phase_horn.wav"),
-	&"end_silence": preload("res://audio/sfx/boss/end_silence.wav"),
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
+const TAKES_DIR := "res://audio/sfx/boss"
+## Cue -> recorded sound id.
+const SOUND_IDS: Dictionary = {
+	&"slam_windup": &"sfx_boss_slam_windup",
+	&"slam_impact": &"sfx_boss_slam_impact",
+	&"sweep_horn": &"sfx_boss_sweep_horn",
+	&"arm_sweep_whoosh": &"sfx_boss_arm_sweep_whoosh",
+	&"jab_chime": &"sfx_boss_jab_chime",
+	&"arm_jab_hit": &"sfx_boss_arm_jab_hit",
+	&"arm_hurt": &"sfx_boss_arm_hurt",
+	&"arm_tear": &"sfx_boss_arm_tear",
+	&"petals_drop": &"sfx_boss_petals_drop",
+	&"geyser_crack": &"sfx_boss_geyser_crack",
+	&"geyser_erupt": &"sfx_boss_geyser_erupt",
+	&"plasma_chime": &"sfx_boss_plasma_chime",
+	&"plasma_bolt_fly": &"sfx_boss_plasma_bolt_fly",
+	&"plasma_impact": &"sfx_boss_plasma_impact",
+	&"flame_roar": &"sfx_boss_flame_roar",
+	&"cable_groan": &"sfx_boss_cable_groan",
+	&"lash_chime": &"sfx_boss_lash_chime",
+	&"lash_crack": &"sfx_boss_lash_crack",
+	&"cable_cut": &"sfx_boss_cable_cut",
+	&"iris_open": &"sfx_boss_iris_open",
+	&"core_hurt": &"sfx_boss_core_hurt",
+	&"core_crash": &"sfx_boss_core_crash",
+	&"phase_horn": &"sfx_boss_phase_horn",
+	&"end_silence": &"sfx_boss_end_silence",
+	&"intro_wake": &"sfx_boss_intro_wake",
+	&"window_open": &"sfx_boss_window_open",
+	&"slag_flood_loop": &"sfx_boss_slag_flood_loop",
+	&"supply_drop": &"sfx_boss_supply_drop",
 }
+## These repeat seamlessly and follow their source until stopped.
+const LOOP_CUES: Array[StringName] = [&"plasma_bolt_fly", &"slag_flood_loop"]
+## Weakpoint hits come with every bullet: not while one is still sounding.
+const THROTTLED_CUES: Array[StringName] = [&"arm_hurt", &"core_hurt"]
 
 ## Attack kind (the `attack_started` argument) -> the cue of its tell.
 const TELL_CUES: Dictionary = {
@@ -58,7 +79,9 @@ const CUE_DB: Dictionary = {
 	&"arm_tear": 2.0, &"petals_drop": 1.0, &"geyser_crack": 0.0, &"plasma_chime": -1.0,
 	&"flame_roar": 1.0, &"cable_groan": -1.0, &"lash_chime": -1.0, &"lash_crack": 2.0,
 	&"cable_cut": 1.0, &"iris_open": 3.0, &"core_crash": 5.0, &"phase_horn": 3.0,
-	&"end_silence": -3.0,
+	&"end_silence": -3.0, &"arm_sweep_whoosh": 1.0, &"arm_jab_hit": 2.0, &"arm_hurt": -2.0,
+	&"geyser_erupt": 0.0, &"plasma_bolt_fly": -8.0, &"plasma_impact": -2.0, &"core_hurt": -2.0,
+	&"intro_wake": 2.0, &"window_open": -1.0, &"slag_flood_loop": -4.0, &"supply_drop": -3.0,
 }
 ## Slam impact lands this long after the wind-down starts (`boss_slam_tell_s` in `Tune` if present).
 const SLAM_TELL_FALLBACK_S := 1.2
@@ -69,12 +92,15 @@ const UNIT_SIZE_M := 20.0
 const MAX_DISTANCE_M := 140.0
 const PANNING_STRENGTH := 1.0
 
-## Every cue that starts: `cue` is a synth cue name, `at` the world position it plays at.
+## Every cue that starts: `cue` is a `SOUND_IDS` key, `at` the world position it plays at.
 signal sound_played(cue: StringName, at: Vector3)
 
 var played: Array[StringName] = [] ## log of every cue started, oldest first (tests and debug)
 
-var _voices: Array = [] # of {player: AudioStreamPlayer3D, end_s: float}
+var _voices: Array = [] # of {player: AudioStreamPlayer3D, end_s: float, cue: StringName}
+var _loops: Array = [] # of AudioStreamPlayer3D
+var _slag_loop: AudioStreamPlayer3D
+var _takes := TakesScript.new()
 var _pending: Array[Dictionary] = [] # {at_s, cue, source}
 var _clock_s: float = 0.0
 var _silenced: bool = false
@@ -123,6 +149,7 @@ func bind_events(source: Object) -> void:
 	_bind(source, &"boss_phase_changed", _on_phase_changed)
 	_bind(source, &"boss_weakpoint_destroyed", _on_weakpoint_destroyed)
 	_bind(source, &"boss_defeated", _on_defeated)
+	_bind(source, &"boss_window", _on_window)
 
 
 ## Finds the arm, core and cable parts under `root` and listens to each (by their contract names).
@@ -149,6 +176,24 @@ func attach_part(part: Node) -> void:
 	_bind(part, &"petals_dropped", _on_petals_dropped.bind(part))
 	_bind(part, &"iris_opened", _on_iris_opened.bind(part))
 	_bind(part, &"geyser_started", _on_geyser_started)
+	_bind(part, &"strike_started", _on_strike_started.bind(part))
+	_bind(part, &"attack_landed", _on_attack_landed.bind(part))
+	_bind(part, &"bolt_fired", _on_bolt_fired)
+	_bind_hurt(part)
+
+
+## The weakpoint healths of an arm or the Core: each hit is heard.
+func _bind_hurt(part: Node) -> void:
+	var joint: Variant = part.get(&"joint_damageable")
+	if joint is Damageable:
+		_bind(joint, &"damaged", _on_part_hurt.bind(&"arm_hurt", part))
+	if part is BossCore:
+		var core := part as BossCore
+		for i: int in BossCore.VALVE_COUNT:
+			var valve: BossPartDamageable = core.get_valve_health(i)
+			_bind(valve, &"damaged", _on_part_hurt.bind(&"core_hurt", valve.get_parent()))
+		var iris: BossPartDamageable = core.get_iris_health()
+		_bind(iris, &"damaged", _on_part_hurt.bind(&"core_hurt", iris.get_parent()))
 
 
 ## Listens to the slag geysers of a boss stage (`get_geysers()`). Ignores any other node.
@@ -158,6 +203,11 @@ func attach_stage(stage: Node) -> void:
 	# No `attach_part` meta here: the stage can outlive this node, and a new BossAudio must bind too.
 	for geyser: Node in stage.call(&"get_geysers"):
 		_bind(geyser, &"geyser_started", _on_geyser_started)
+		_bind(geyser, &"column_started", _on_column_started)
+	_bind(stage, &"refill_dropped", _on_refill_dropped)
+	_bind(stage, &"slag_changed", _on_slag_changed.bind(stage))
+	if stage.is_node_ready() and stage.has_method(&"is_slag_active") and bool(stage.call(&"is_slag_active")):
+		_on_slag_changed(true, stage)
 
 
 ## Plays `cue` now, positioned at `source` (or at this node). Returns the player, or null when the
@@ -242,10 +292,62 @@ func _on_geyser_started(at: Vector3) -> void:
 	play_cue_at(&"geyser_crack", at)
 
 
+func _on_column_started(at: Vector3) -> void:
+	play_cue_at(&"geyser_erupt", at)
+
+
+func _on_strike_started(kind: StringName, part: Node) -> void:
+	if kind == &"sweep":
+		play_cue(&"arm_sweep_whoosh", part as Node3D)
+
+
+func _on_attack_landed(kind: StringName, _hit: bool, part: Node) -> void:
+	if kind == &"jab":
+		play_cue(&"arm_jab_hit", part as Node3D)
+
+
+func _on_part_hurt(_amount: float, _source: Node, _is_weakpoint: bool, cue: StringName, at: Node) -> void:
+	if cue in THROTTLED_CUES:
+		for v: Dictionary in _voices:
+			if v["cue"] == cue and v["end_s"] > _clock_s:
+				return
+	play_cue(cue, at as Node3D)
+
+
+## The orb hums as it flies (the player is its child, so it leaves with it) and sizzles where it lands.
+func _on_bolt_fired(bolt: Node3D) -> void:
+	_start_loop(&"plasma_bolt_fly", bolt, Vector3.ZERO)
+	_bind(bolt, &"impacted", _on_bolt_impacted)
+
+
+func _on_bolt_impacted(at: Vector3) -> void:
+	play_cue_at(&"plasma_impact", at)
+
+
+func _on_slag_changed(active: bool, stage: Node) -> void:
+	if not active:
+		if is_instance_valid(_slag_loop):
+			_slag_loop.stop()
+			_slag_loop.queue_free()
+		_slag_loop = null
+	elif not is_instance_valid(_slag_loop):
+		# a child of this node, so it goes with the boss rig; placed at the floor's centre
+		_slag_loop = _start_loop(&"slag_flood_loop", self, (stage as Node3D).global_position)
+
+
+func _on_refill_dropped(player: Node3D) -> void:
+	play_cue(&"supply_drop", player)
+
+
+func _on_window(_seconds: float) -> void:
+	play_cue(&"window_open")
+
+
 # ---------------------------------------------------------------- boss events
 
 func _on_boss_started(_weakpoints_per_phase: Array) -> void:
 	_silenced = false
+	play_cue(&"intro_wake")
 
 
 func _on_phase_changed(phase: int) -> void:
@@ -267,17 +369,31 @@ func _on_defeated() -> void:
 		if is_instance_valid(player):
 			(player as AudioStreamPlayer3D).stop()
 	_voices.clear()
+	for loop: Variant in _loops:
+		if is_instance_valid(loop):
+			(loop as AudioStreamPlayer3D).stop()
+			(loop as AudioStreamPlayer3D).queue_free()
+	_loops.clear()
+	_slag_loop = null
 	_play_at(&"end_silence", _own_position())
 	_silenced = true # the last breath above is the final sound; the hall stays quiet
 
 
 # ---------------------------------------------------------------- internals
 
+## Every take of `cue` (empty for an unknown one).
+static func takes_of(cue: StringName) -> Array:
+	if not SOUND_IDS.has(cue):
+		return []
+	return TakesScript.load_takes(SOUND_IDS[cue], cue in LOOP_CUES, TAKES_DIR)
+
+
 func _play_at(cue: StringName, at: Vector3) -> AudioStreamPlayer3D:
-	if _silenced:
+	# a replaced rig's BossAudio is out of the tree but still bound to the stage until it is freed
+	if _silenced or not is_inside_tree():
 		return null
-	var stream: AudioStreamWAV = STREAMS.get(cue)
-	if stream == null:
+	var takes: Array = takes_of(cue)
+	if takes.is_empty():
 		push_warning("BossAudio: unknown cue %s" % cue)
 		return null
 	_prune_voices()
@@ -287,6 +403,46 @@ func _play_at(cue: StringName, at: Vector3) -> AudioStreamPlayer3D:
 			(oldest as AudioStreamPlayer3D).stop()
 			(oldest as AudioStreamPlayer3D).queue_free()
 		_voices.remove_at(0)
+	var player := _new_player(cue, _takes.pick(cue, takes))
+	add_child(player)
+	player.global_position = at
+	_start(player)
+	_voices.append({"player": player, "cue": cue,
+		"end_s": _clock_s + player.stream.get_length() / player.pitch_scale + 0.05})
+	played.append(cue)
+	sound_played.emit(cue, at)
+	return player
+
+
+## A looping player under `parent`: at `at` (world) when `parent` is this node, else on the parent.
+func _start_loop(cue: StringName, parent: Node3D, at: Vector3) -> AudioStreamPlayer3D:
+	if _silenced or parent == null or not is_inside_tree() or not parent.is_inside_tree():
+		return null
+	var takes: Array = takes_of(cue)
+	if takes.is_empty():
+		return null
+	var player := _new_player(cue, _takes.pick(cue, takes))
+	parent.add_child(player)
+	if parent == self:
+		player.global_position = at
+	_start(player)
+	for i: int in range(_loops.size() - 1, -1, -1):
+		if not is_instance_valid(_loops[i]):
+			_loops.remove_at(i)
+	_loops.append(player)
+	played.append(cue)
+	sound_played.emit(cue, player.global_position)
+	return player
+
+
+## Headless runs (tests, CI) use the Dummy driver: nothing is heard there, and starting these takes
+## crashed Godot 4.6 on Linux (signal 11 in the next boss test), so only a real device starts them.
+func _start(player: AudioStreamPlayer3D) -> void:
+	if AudioServer.get_driver_name() != "Dummy":
+		player.play()
+
+
+func _new_player(cue: StringName, stream: AudioStream) -> AudioStreamPlayer3D:
 	var db: float = float(CUE_DB.get(cue, 0.0))
 	var player := AudioStreamPlayer3D.new()
 	player.name = String(cue).capitalize().replace(" ", "")
@@ -294,16 +450,11 @@ func _play_at(cue: StringName, at: Vector3) -> AudioStreamPlayer3D:
 	player.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	player.volume_db = db
 	player.max_db = db # up close, 3D gain would push past the cue's own level
+	player.pitch_scale = _takes.pitch()
 	player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 	player.unit_size = UNIT_SIZE_M
 	player.max_distance = MAX_DISTANCE_M
 	player.panning_strength = PANNING_STRENGTH
-	add_child(player)
-	player.global_position = at
-	player.play()
-	_voices.append({"player": player, "end_s": _clock_s + stream.get_length() + 0.05})
-	played.append(cue)
-	sound_played.emit(cue, at)
 	return player
 
 

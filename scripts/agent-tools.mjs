@@ -200,6 +200,23 @@ function changedTests(base) {
       else if (folder.length >= 4 && !GENERIC.has(folder) && name.includes(folder)) add(t, `named after folder ${folder}/ (${f})`);
     }
   }
+  // A changed level scene also picks the tests of every scene that holds it, however deep (2026-12-13: two baked arenas
+  // passed their own tests and broke `test_l3_dressing` / `test_join_walls`, which load the level around them). Tests
+  // over 45 s stay on the merge train, so a PR job keeps inside its time limit.
+  const levelScenes = changed.filter((f) => f.startsWith('game/levels/') && f.endsWith('.tscn'));
+  if (levelScenes.length) {
+    const scenes = gitLines('ls-files', '--', 'game/*.tscn').filter((f) => existsSync(join(cwd, f)))
+      .map((f) => [`res://${f.slice('game/'.length)}`, readFileSync(join(cwd, f), 'utf8')]);
+    let slow = {};
+    try { slow = JSON.parse(readFileSync(join(cwd, 'game/tests/shard_timings.json'), 'utf8')); } catch {}
+    for (const f of levelScenes) {
+      const holders = new Set([`res://${f.slice('game/'.length)}`]);
+      for (const inner of holders) for (const [path, text] of scenes) if (text.includes(`path="${inner}"`)) holders.add(path);
+      for (const path of [...holders].slice(1)) for (const t of all) {
+        if (texts.get(t).includes(path) && !(slow[t.slice('game/tests/'.length)] > 45_000)) add(t, `loads ${path}, which holds ${f}`);
+      }
+    }
+  }
   return { tests: [...why.keys()].map((t) => t.slice('game/tests/'.length)).sort(), why, changed };
 }
 
@@ -643,7 +660,12 @@ switch (cmd) {
       // 25 min limit (#1695, #1722, #1196 were cut off). The merge train runs the whole suite before anything merges.
       if (process.argv.includes('--list')) {
         const ALWAYS_RUN = ['test_boot.gd', 'test_no_missing_resources.gd', 'test_credits_screen.gd', 'test_tuning_fields_used.gd', 'test_group_wiring.gd'];
-        console.log([...new Set([...only, ...ALWAYS_RUN])].join(','));
+        // and every quick test: the 162 files under 0.4 s take 14 s together, and whole-repo checks such as
+        // test_lane_file_paths relate to no changed file by name (2026-12-13: five trains lost to misses like that)
+        let timings = {};
+        try { timings = JSON.parse(readFileSync(join(cwd, 'game/tests/shard_timings.json'), 'utf8')); } catch {}
+        const quick = Object.keys(timings).filter((t) => timings[t] <= 400 && existsSync(join(cwd, 'game/tests', t)));
+        console.log([...new Set([...only, ...ALWAYS_RUN, ...quick])].join(','));
         break;
       }
       if (!only.length) { console.log('No related tests: nothing to run locally. the whole suite runs on the merge train.'); break; }

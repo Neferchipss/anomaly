@@ -169,7 +169,7 @@ func test_mercy_finds_do_not_steal_the_mark_from_a_later_honest_run() -> void:
 
 	for mercy: bool in [true, false]:
 		bi.call("set_active", &"hot_volley", mercy)
-		for i: int in 10:
+		for i: int in 11:
 			ledger.call("report_salvage", L1, StringName("s%d" % i))
 		for i: int in 3:
 			ledger.call("report_remnant", L1, StringName("r%d" % i))

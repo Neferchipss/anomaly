@@ -50,17 +50,19 @@ func _make() -> Node:
 	return ledger
 
 
-## Fills every level, leaving the last level's tool Secret as the one find still missing.
+## Fills every level, leaving one Salvage of the last level (the one with no Secrets) as the find still missing.
 func _fill_all_but_one(ledger: Node) -> void:
 	var last: StringName = LEDGER_LEVELS[LEDGER_LEVELS.size() - 1]
 	for level: StringName in LEDGER_LEVELS:
-		for i: int in 12:
+		for i: int in int(LedgerScript.totals(level)["salvage"]) - (1 if level == last else 0):
 			ledger.call("report_salvage", level, StringName("s%d" % i))
-		for i: int in 5:
+		for i: int in int(LedgerScript.totals(level)["remnants"]):
 			ledger.call("report_remnant", level, StringName("r%d" % i))
-		ledger.call("report_secret", level, &"open", false)
-		if level != last:
-			ledger.call("report_secret", level, &"tool", true)
+		var tools: int = int(LedgerScript.totals(level)["tool_secrets"])
+		for i: int in int(LedgerScript.totals(level)["secrets"]) - tools:
+			ledger.call("report_secret", level, StringName("open%d" % i), false)
+		for i: int in tools:
+			ledger.call("report_secret", level, StringName("tool%d" % i), true)
 
 
 func test_one_short_gives_nothing_last_find_gives_one() -> void:
@@ -70,13 +72,13 @@ func test_one_short_gives_nothing_last_find_gives_one() -> void:
 	if _awards() != 0:
 		fail("one find short must not award, got %d" % _awards())
 	var last: StringName = LEDGER_LEVELS[LEDGER_LEVELS.size() - 1]
-	ledger.call("report_secret", last, &"tool", true)
+	ledger.call("report_salvage", last, &"s_last")
 	if _awards() != 1:
 		fail("the last find must award exactly once, got %d" % _awards())
 	for e: Array in _found:
 		if e[2] == &"ledger_complete" and e[0] != last:
 			fail("award should carry the level of the last find, got %s" % e[0])
-	ledger.call("report_secret", last, &"tool", true)
+	ledger.call("report_salvage", last, &"s_last")
 	ledger.call("report_salvage", last, &"s_extra")
 	if _awards() != 1:
 		fail("never twice, got %d" % _awards())
@@ -88,7 +90,7 @@ func test_reload_does_not_add_twice_and_full_save_without_it_adds_once() -> void
 	var ledger: Node = _make()
 	ledger.set("autosave", true)
 	_fill_all_but_one(ledger)
-	ledger.call("report_secret", LEDGER_LEVELS[LEDGER_LEVELS.size() - 1], &"tool", true)
+	ledger.call("report_salvage", LEDGER_LEVELS[LEDGER_LEVELS.size() - 1], &"s_last")
 	_listen()
 	ledger.call("load_ledger")
 	if _awards() != 0:
@@ -126,7 +128,7 @@ func test_bad_ideas_counts_it_and_level_select_line_reads_four() -> void:
 		ledger.call("report_contraband", LEDGER_LEVELS[i % 3], StringName("c%d" % i))
 	var before: int = (ideas.call("contraband_found") as Array).size()
 	var line_before: String = RowScript.format_global(ledger)
-	ledger.call("report_secret", last, &"tool", true)
+	ledger.call("report_salvage", last, &"s_last")
 	var after: int = (ideas.call("contraband_found") as Array).size()
 	var line_after: String = RowScript.format_global(ledger)
 	print("[#1077] global line before: %s" % line_before)

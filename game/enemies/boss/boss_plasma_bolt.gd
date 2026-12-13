@@ -6,6 +6,9 @@ extends ParryableProjectile
 ## Weakpoint colliders sit on layer 3 (bit 4); the orb flies through them.
 const WEAKPOINT_LAYER_BIT := 4
 
+## The orb burst against something: a wall, the player or (parried) a valve.
+signal impacted(at: Vector3)
+
 var core: Node
 
 
@@ -17,7 +20,15 @@ func _hits_wall(from: Vector3, to: Vector3) -> bool:
 		if is_instance_valid(body) and body is CollisionObject3D:
 			skipped.append((body as CollisionObject3D).get_rid())
 	query.exclude = skipped
-	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	var hit: bool = not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	if hit:
+		impacted.emit(global_position)
+	return hit
+
+
+func _on_landed(target: Node) -> void:
+	impacted.emit(global_position)
+	super._on_landed(target)
 
 
 func _fly_back(delta: float) -> void:
@@ -41,4 +52,5 @@ func _fly_back(delta: float) -> void:
 			_holder if is_instance_valid(_holder) else null)
 	if rage != null:
 		rage.set(&"gain_blocked", false)
+	impacted.emit(global_position)
 	queue_free()

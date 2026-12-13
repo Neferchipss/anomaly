@@ -49,7 +49,7 @@ func test_a_new_fight_slows_time_at_its_phase_ends_again() -> void:
 	var feel: Node = rig[1]
 	_reach_phase(heart, feel, 2, true)
 	Events.boss_started.emit([4, 3, 4] as Array[int])
-	Events.boss_phase_changed.emit(2)
+	Events.boss_window.emit(4.0)
 	feel.call(&"step", 0.3)
 	if Engine.time_scale > 0.5:
 		fail("Phase 2 of a new fight should slow time, time scale %s" % Engine.time_scale)

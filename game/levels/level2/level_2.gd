@@ -186,7 +186,8 @@ func _ready() -> void:
 	_setup_loopback()
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
-		unlocks.call(&"start_with", START_TOOLS)
+		# A replay adds every tool earned since (#1074).
+		unlocks.call(&"start_with", START_TOOLS + ToolUnlocks.earned_tools(Progress.shared()))
 	for dressing: String in DRESSING_ROOTS:
 		var root := get_node_or_null(NodePath(dressing)) as Node3D
 		if root != null:

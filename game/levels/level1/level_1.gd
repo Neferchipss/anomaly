@@ -317,9 +317,10 @@ func _ready() -> void:
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_drop_flat_shadows(self)
 	# Contract `tool-unlocks`: Level 1 starts with no tools, so the grapple pocket is seen shut on a first run.
+	# A replay adds every tool earned since (#1074).
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
-		unlocks.call(&"start_with", START_TOOLS)
+		unlocks.call(&"start_with", START_TOOLS + ToolUnlocks.earned_tools(Progress.shared()))
 	InkHullMerge.merge(self)
 	_setup_streaming()
 
