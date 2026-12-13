@@ -18,8 +18,9 @@ func test_two_openings_over_the_outer_ring() -> void:
 		fail("expected 2 oculi, got %d" % oculi.size())
 		_cleanup(stage)
 		return
-	var hall := stage.get_node("Geometry/Hall") as CSGCombiner3D
-	var baked: TriangleMesh = (hall.get_meshes()[1] as Mesh).generate_triangle_mesh()
+	# Baked (#792): the hall shell is one mesh in hall coordinates instead of a live CSG combiner.
+	var hall := stage.get_node("BakedMeshes/Baked_Hall") as MeshInstance3D
+	var baked: TriangleMesh = hall.mesh.generate_triangle_mesh()
 	var space: PhysicsDirectSpaceState3D = stage.get_world_3d().direct_space_state
 	for o: Node3D in oculi:
 		var p: Vector3 = o.global_position
