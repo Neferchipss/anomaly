@@ -45,7 +45,7 @@ const MUZZLE_LOCAL := Vector3(0.9, 2.45, -2.5)
 const DRUM_LOCAL := Vector3(0.78, 3.05, -0.55)
 const PANNING_STRENGTH := 1.25
 
-## Emitted when a one-shot cue (`winddown`, `shatter`) or a loop starts. `cue` is a synth cue name.
+## Emitted when a one-shot cue (`winddown`, `shatter`) or a loop starts. `cue` is the cue name.
 signal sound_played(cue: StringName, player: AudioStreamPlayer3D)
 
 var _brute: Node3D

@@ -29,7 +29,7 @@ const HORN_LOCAL := Vector3(0.0, 3.4, 0.0)
 const PANNING_STRENGTH := 1.25
 const BURST_PITCH := 0.7
 
-## Emitted when any cue (or the loop) starts. `cue` is a synth cue name.
+## Emitted when any cue (or the loop) starts. `cue` is the cue name.
 signal sound_played(cue: StringName, player: AudioStreamPlayer3D)
 
 var _herald: Node3D

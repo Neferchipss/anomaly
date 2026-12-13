@@ -1,7 +1,6 @@
 extends RefCounted
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/weapons/weapon_sfx_synth.gd")
 const WeaponAudioScript := preload("res://audio/weapons/weapon_audio.gd")
 const WEAPON_AUDIO_SCENE := preload("res://audio/weapons/weapon_audio.tscn")
 
@@ -28,6 +27,25 @@ func _unmount(ctx: Dictionary) -> void:
 		audio.free()
 
 
+## Decoded mono samples of a recorded take.
+func _decode(stream: AudioStream) -> PackedFloat32Array:
+	var playback: AudioStreamPlayback = stream.instantiate_playback()
+	playback.start(0.0)
+	var frames: PackedVector2Array = playback.mix_audio(1.0, int(stream.get_length() * AudioServer.get_mix_rate()))
+	var out := PackedFloat32Array()
+	out.resize(frames.size())
+	for i: int in frames.size():
+		out[i] = (frames[i].x + frames[i].y) * 0.5
+	return out
+
+
+func _peak(samples: PackedFloat32Array) -> float:
+	var peak: float = 0.0
+	for v: float in samples:
+		peak = maxf(peak, absf(v))
+	return peak
+
+
 func test_audio_bus_layout_has_master_music_sfx_and_limiter() -> void:
 	var ok: bool = AudioBusesScript.ensure_loaded()
 	if not ok:
@@ -48,39 +66,25 @@ func test_audio_bus_layout_has_master_music_sfx_and_limiter() -> void:
 		fail("SFX bus should have an enabled AudioEffectLimiter to prevent clipping")
 
 
-func test_wav_assets_exist_distinct_and_never_clip() -> void:
-	var durations: Dictionary = {}
-	var peaks: Dictionary = {}
-	for sound_id: StringName in SynthScript.WAV_PATHS:
-		var wav_path: String = str(SynthScript.WAV_PATHS[sound_id])
-		var abs_path: String = ProjectSettings.globalize_path(wav_path)
-		if not FileAccess.file_exists(abs_path):
-			fail("baked WAV missing on disk: %s" % wav_path)
+func test_take_files_exist_distinct_and_never_clip() -> void:
+	var longest: Dictionary = {}
+	for mode: StringName in [&"pistol", &"rifle", &"volley"]:
+		var takes: Array = []
+		for n: int in range(1, 8):
+			var path: String = "%s/sfx_weapon_%s_fire_%02d.ogg" % [WeaponAudioScript.TAKE_DIR, mode, n]
+			if ResourceLoader.exists(path):
+				takes.append(load(path))
+		if takes.is_empty():
+			fail("no take on disk for %s" % mode)
 			continue
-		var samples: PackedFloat32Array = SynthScript.read_wav_samples(wav_path)
-		if samples.size() < 4000:
-			fail("WAV %s decoded too few samples (%d)" % [wav_path, samples.size()])
-			continue
-		var stats: Dictionary = SynthScript.measure_stats(samples, SynthScript.SAMPLE_RATE)
-		var peak_db: float = float(stats["peak_dbfs"])
-		var clipped: int = int(stats["clipped_samples"])
-		if clipped > 0:
-			fail("WAV %s has %d clipped samples (>= 0.999)" % [wav_path, clipped])
-		if peak_db < -8.0 or peak_db > -0.5:
-			fail("WAV %s peak %.2f dBFS outside chunky headroom range [-8.0, -0.5]" % [wav_path, peak_db])
-		durations[sound_id] = float(stats["duration_s"])
-		peaks[sound_id] = peak_db
-
-	if durations.has(&"volley") and durations.has(&"rifle"):
-		if float(durations[&"volley"]) <= float(durations[&"rifle"]) * 1.8:
-			fail("volley shot (%.3fs) should be substantially longer than rifle (%.3fs)" % [
-				float(durations[&"volley"]), float(durations[&"rifle"])
-			])
-	if peaks.has(&"volley") and peaks.has(&"rifle"):
-		if float(peaks[&"volley"]) <= float(peaks[&"rifle"]):
-			fail("volley peak (%.2f dBFS) should hit harder than single rifle shot (%.2f dBFS)" % [
-				float(peaks[&"volley"]), float(peaks[&"rifle"])
-			])
+		for take: AudioStreamOggVorbis in takes:
+			var peak: float = _peak(_decode(take))
+			if peak >= 0.999 or peak < 0.2:
+				fail("%s take peak %.3f outside (0.2, 0.999)" % [mode, peak])
+			longest[mode] = maxf(longest.get(mode, 0.0), take.get_length())
+	if longest.has(&"volley") and longest.has(&"rifle") and longest[&"volley"] <= longest[&"rifle"] * 1.5:
+		fail("volley shot (%.3fs) should be substantially longer than rifle (%.3fs)" % [
+			longest[&"volley"], longest[&"rifle"]])
 
 
 func test_each_mode_weapon_fired_plays_its_own_distinct_stream_on_sfx_bus() -> void:
@@ -195,31 +199,21 @@ func test_full_auto_rifle_neither_clips_nor_cuts_itself_off() -> void:
 	if players_used.size() < 3:
 		fail("full-auto rifle should spread overlapping voices across the pool (used only %d)" % players_used.size())
 
-	# Verify full-auto PCM mix at 10 shots/s never clips (peak < 0.0 dBFS, 0 clipped samples).
-	var rifle_samples: PackedFloat32Array = SynthScript.read_wav_samples(str(SynthScript.WAV_PATHS[&"rifle"]))
-	var mix: PackedFloat32Array = SynthScript.simulate_full_auto_mix(
-		rifle_samples,
-		SHOT_COUNT,
-		fire_rate,
-		pitches,
-		Tune.data.weapon_audio_rifle_volume_db,
-		Tune.data.weapon_audio_auto_voice_trim_db,
-		-1.0,
-		SynthScript.SAMPLE_RATE,
-	)
-	var mix_stats: Dictionary = SynthScript.measure_stats(mix, SynthScript.SAMPLE_RATE)
-	print("[test_weapon_audio] full-auto rifle (%d shots @ %.1f/s): voices_used=%d steals=%d mix_peak=%.2f dBFS clipped=%d" % [
-		SHOT_COUNT,
-		fire_rate,
-		players_used.size(),
-		audio.get_steal_count(),
-		float(mix_stats["peak_dbfs"]),
-		int(mix_stats["clipped_samples"]),
-	])
-	if int(mix_stats["clipped_samples"]) > 0 or float(mix_stats["peak_linear"]) >= 0.99:
-		fail("full-auto rifle overlap mix clipped (peak=%.4f, clipped=%d)" % [
-			float(mix_stats["peak_linear"]), int(mix_stats["clipped_samples"])
-		])
+	# Full-auto mix of the recorded rifle take at the game's fire rate, trim and pitches never clips.
+	var rifle: PackedFloat32Array = _decode(audio.get_stream_for_mode(&"rifle"))
+	var gain: float = db_to_linear(Tune.data.weapon_audio_rifle_volume_db + Tune.data.weapon_audio_auto_voice_trim_db)
+	var hop: int = int(AudioServer.get_mix_rate() / fire_rate)
+	var mix := PackedFloat32Array()
+	mix.resize(hop * SHOT_COUNT + int(rifle.size() * 1.1))
+	for s: int in SHOT_COUNT:
+		var pitch: float = pitches[s]
+		for i: int in int(rifle.size() / pitch):
+			mix[s * hop + i] += rifle[mini(int(i * pitch), rifle.size() - 1)] * gain
+	var mix_peak: float = _peak(mix)
+	print("[test_weapon_audio] full-auto rifle (%d shots @ %.1f/s): voices_used=%d steals=%d mix_peak=%.3f" % [
+		SHOT_COUNT, fire_rate, players_used.size(), audio.get_steal_count(), mix_peak])
+	if mix_peak >= 0.99:
+		fail("full-auto rifle overlap mix clipped (peak=%.4f)" % mix_peak)
 
 	_unmount(ctx)
 

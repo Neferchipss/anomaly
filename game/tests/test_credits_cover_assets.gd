@@ -41,9 +41,7 @@ const ASSET_FOLDERS: Dictionary = {
 	"game/art/props/breakables": OWN,
 	"game/art/props/signs": OWN,
 	"game/audio/ambience": OWN,
-	"game/audio/grapple": OWN,
 	"game/audio/skills": OWN,
-	"game/audio/sfx/jackal_claw": OWN,
 }
 
 var _failed: Array[String] = []

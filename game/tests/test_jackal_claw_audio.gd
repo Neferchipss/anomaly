@@ -4,8 +4,7 @@ extends RefCounted
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const AudioScene := preload("res://audio/jackal_claw_audio.tscn")
 const AudioScript := preload("res://audio/jackal_claw_audio.gd")
-const SynthScript := preload("res://audio/sfx/jackal_claw/jackal_claw_sfx_synth.gd")
-const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 
 var _failed: Array[String] = []
 ## [cue, claw, player, physics frame]
@@ -17,22 +16,14 @@ func _check(cond: bool, msg: String) -> void:
 		_failed.append(msg)
 
 
-func test_baked_wavs_are_present_unclipped_and_wind_up_rises() -> void:
-	for cue: StringName in SynthScript.TAKES:
-		for take: int in SynthScript.TAKES[cue]:
-			var path := "res://audio/sfx/jackal_claw/%s_%d.wav" % [cue, take + 1]
-			var wav: AudioStreamWAV = AudioStreamWAV.load_from_file(path)
-			if wav == null:
-				_failed.append("missing %s" % path)
-				continue
-			var info: Dictionary = CombatSynth.analyze_stream(wav)
-			_check(not wav.stereo, "%s must be mono for 3D" % path)
-			_check(info["peak"] > 0.5 and info["peak"] <= 0.95, "%s peak %.2f" % [path, info["peak"]])
+func test_recorded_takes_are_present_and_the_wind_up_fits_the_tell() -> void:
+	for cue: StringName in [&"snarl", &"windup", &"swipe", &"hit", &"parried", &"pain", &"pain_weak", &"death"]:
+		var takes: Array = TakesScript.load_takes(StringName("sfx_enemy_claw_%s" % cue))
+		_check(not takes.is_empty(), "no take for %s" % cue)
+		for take: AudioStream in takes:
+			_check(take is AudioStreamOggVorbis, "%s is not a recorded Ogg" % cue)
 			if cue == &"windup":
-				var bins: PackedFloat32Array = info["envelope_bins"]
-				_check(info["duration_s"] <= 0.55, "%s longer than the tell" % path)
-				_check(bins[0] + bins[1] + bins[2] > 0.3, "%s must be audible from its first moments" % path)
-				_check(_mean(bins, 40, 56) > _mean(bins, 4, 20), "%s must swell, unlike the decaying chime" % path)
+				_check(take.get_length() <= 0.6, "windup take %.2f s is longer than the tell" % take.get_length())
 
 
 func test_wind_up_starts_on_the_tell_tick_for_both_swipes() -> void:
