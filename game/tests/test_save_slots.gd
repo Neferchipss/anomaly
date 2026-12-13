@@ -581,6 +581,77 @@ func test_title_continue_new_game_and_load_game() -> void:
 	_clean()
 
 
+## #1986: resume Level 2 at `arena` with `checkpoint` from the level's own start kit (no level finished), then
+## report the tools, the HUD's volley slot and the pickups still standing. `save_back` is what a checkpoint
+## taken now would store as the tools.
+func _resume_level_2(arena: String, checkpoint: Dictionary) -> Dictionary:
+	await _tree().process_frame
+	var progress: Progress = ProgressScript.shared()
+	var best: Dictionary = (progress.get(&"_best") as Dictionary).duplicate(true)
+	var shown: Array = progress.tools_shown.duplicate()
+	(progress.get(&"_best") as Dictionary).clear()  # Earlier tests may have finished Level 2.
+	var real: Node = _tree().root.get_node(^"Skills")
+	var on_tool := Callable(real, &"_on_tool_unlocked")
+	Events.tool_unlocked.disconnect(on_tool)
+	_mute_real_skills(true)
+	var scene: Node = (load(LEVELS[1]) as PackedScene).instantiate()
+	_tree().root.add_child(scene)
+	await _ticks(4)
+	var slots: Node = _slots()
+	_tree().root.add_child(slots)
+	slots.call(&"apply_resume", scene, {"level": LEVELS[1], "arena": arena, "cleared": [], "checkpoint": checkpoint})
+	await _ticks(2)
+	var unlocks: Node = scene.get_node(^"Player/ToolUnlocks")
+	var out: Dictionary = {"tools": [], "pickups": [], "volley_dimmed": true}
+	for tool: StringName in ToolUnlocks.ALL:
+		if unlocks.call(&"is_unlocked", tool):
+			out["tools"].append(String(tool))
+	for pickup: String in ["VolleyPickup", "SatchelPickup"]:
+		if scene.get_node_or_null(NodePath(pickup)) != null:
+			out["pickups"].append(pickup)
+	var panels: Array[Node] = scene.find_children("*", "PanelContainer", true, false).filter(
+			func(n: Node) -> bool: return n is AmmoPanel)
+	if panels.is_empty():
+		fail("Level 2 has no ammo panel")
+	else:
+		out["volley_dimmed"] = (panels[0] as AmmoPanel).slot_dimmed(&"volley")
+	var was: Node = _tree().current_scene
+	_tree().current_scene = scene
+	out["save_back"] = (slots.call(&"_player_state") as Dictionary).get("tools", [])
+	_tree().current_scene = was
+	_drop(slots)
+	_drop(scene)
+	await _ticks(2)
+	Events.tool_unlocked.connect(on_tool)
+	_mute_real_skills(false)
+	progress.set(&"_best", best)
+	progress.tools_shown.assign(shown)
+	return out
+
+
+func _expect_kit(what: String, got: Dictionary, tools: Array, pickups: Array) -> void:
+	if got["tools"] != tools or got["pickups"] != pickups or got["volley_dimmed"] == tools.has("volley") \
+			or got["save_back"] != tools:
+		fail("%s: expected tools %s and pickups %s, got %s" % [what, tools, pickups, got])
+
+
+func test_resume_part_way_through_level_2_keeps_the_found_tools() -> void:
+	var all: Array = ["grapple", "volley", "satchel"]
+	_expect_kit("Plaza", await _resume_level_2("l3_a2_overpass_plaza", {"health": 50.0, "tools": all}), all, [])
+
+
+func test_resume_of_an_older_save_without_tools_gives_the_kit_for_the_arena() -> void:
+	_expect_kit("old save, Plaza", await _resume_level_2("l3_a2_overpass_plaza", {"health": 50.0}),
+			["grapple", "volley", "satchel"], [])
+	_expect_kit("old save, Bazaar", await _resume_level_2("l3_a1_slanted_bazaar", {"health": 50.0}),
+			["grapple", "volley"], ["SatchelPickup"])
+
+
+func test_resume_at_the_derrick_leaves_the_later_tools_to_be_found() -> void:
+	_expect_kit("Derrick", await _resume_level_2("l2_a2_hanging_derrick", {"health": 50.0, "tools": ["grapple"]}),
+			["grapple"], ["VolleyPickup", "SatchelPickup"])
+
+
 ## #1959 review: upgrades bought on the title (or the level-clear screen) after the last autosave survive CONTINUE.
 func test_skills_bought_on_the_title_survive_continue() -> void:
 	await _tree().process_frame
