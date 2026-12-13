@@ -1470,18 +1470,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.6, -22.6)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.2
 omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="AnnexLightN" type="OmniLight3D" parent="." unique_id=708846263]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 6, -8)
 light_color = Color(0.95, 0.88, 0.78, 1)
 light_energy = 1.6
 omni_range = 14.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="AnnexLightS" type="OmniLight3D" parent="." unique_id=1271438253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 6, 8)
 light_color = Color(0.95, 0.88, 0.78, 1)
 light_energy = 1.6
 omni_range = 14.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=413090531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 28.2)
@@ -1880,6 +1889,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 4.5
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, -28.6)
@@ -1887,6 +1899,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 4.5
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -6, 4.1, -27.6)
@@ -1895,6 +1910,9 @@ light_energy = 0.5
 spot_range = 5.0
 spot_angle = 38.0
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1805271197 instance=ExtResource("29_wdteq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 28.2)

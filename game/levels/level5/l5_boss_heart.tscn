@@ -811,6 +811,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
 light_color = Color(1, 0.28, 0.16, 1)
 light_energy = 5.0
 omni_range = 22.0
+distance_fade_enabled = true
+distance_fade_begin = 47.0
+distance_fade_length = 10.0
 
 [node name="FillSun" type="DirectionalLight3D" parent="." unique_id=941112849]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 18, 0)
@@ -822,56 +825,47 @@ light_energy = 0.5
 [node name="Light_0" type="OmniLight3D" parent="RingLights" unique_id=1992542897 groups=["boss_hall_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6298, 15, 6.8883)
 light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
-
-[node name="Light_1" type="OmniLight3D" parent="RingLights" unique_id=103049070 groups=["boss_hall_light"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8883, 15, 16.6298)
-light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
+light_energy = 3.6
+omni_range = 27.0
+distance_fade_enabled = true
+distance_fade_begin = 52.0
+distance_fade_length = 10.0
 
 [node name="Light_2" type="OmniLight3D" parent="RingLights" unique_id=1928046885 groups=["boss_hall_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8883, 15, 16.6298)
 light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
-
-[node name="Light_3" type="OmniLight3D" parent="RingLights" unique_id=1405747232 groups=["boss_hall_light"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6298, 15, 6.8883)
-light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
+light_energy = 3.6
+omni_range = 27.0
+distance_fade_enabled = true
+distance_fade_begin = 52.0
+distance_fade_length = 10.0
 
 [node name="Light_4" type="OmniLight3D" parent="RingLights" unique_id=1349640745 groups=["boss_hall_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6298, 15, -6.8883)
 light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
-
-[node name="Light_5" type="OmniLight3D" parent="RingLights" unique_id=938937508 groups=["boss_hall_light"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8883, 15, -16.6298)
-light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
+light_energy = 3.6
+omni_range = 27.0
+distance_fade_enabled = true
+distance_fade_begin = 52.0
+distance_fade_length = 10.0
 
 [node name="Light_6" type="OmniLight3D" parent="RingLights" unique_id=1751654495 groups=["boss_hall_light"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8883, 15, -16.6298)
 light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
-
-[node name="Light_7" type="OmniLight3D" parent="RingLights" unique_id=786252870 groups=["boss_hall_light"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6298, 15, -6.8883)
-light_color = Color(1, 0.4, 0.25, 1)
-light_energy = 2.4
-omni_range = 20.0
+light_energy = 3.6
+omni_range = 27.0
+distance_fade_enabled = true
+distance_fade_begin = 52.0
+distance_fade_length = 10.0
 
 [node name="EntryLight" type="OmniLight3D" parent="." unique_id=1884728643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 25.5)
 light_color = Color(1, 0.9, 0.8, 1)
 light_energy = 1.6
 omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=812354808]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 31.2)

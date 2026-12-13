@@ -1,0 +1,11 @@
+{
+  "clip": {
+    "name": "task-566-pendulum-swing",
+    "scene": "res://enemies/boss/proof/pendulum_swing_proof.tscn",
+    "direct": true,
+    "skip_s": 2.0,
+    "duration_s": 5.6,
+    "fps": 10,
+    "width": 640
+  }
+}
