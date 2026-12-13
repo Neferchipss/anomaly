@@ -3,11 +3,15 @@ extends Node
 ## Plays the four skill-tree sounds (#525) on the `UI` bus: `play_buy()`, `play_refund()`,
 ## `play_point_earned()`, `play_denied()`. Wiring to the Upgrades screen is the UI task's job.
 ##
-## Streams come from the baked WAVs in `res://audio/skills/`; when a WAV can't be loaded
-## (e.g. a direct headless run without an import) it falls back to the same synth in memory.
+## Streams are the recorded takes `audio/sfx/ui/sfx_ui_skill_<id>_NN.ogg` (#889).
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/skills/skill_ui_sfx_synth.gd")
+
+const SOUND_BUY := &"buy"
+const SOUND_REFUND := &"refund"
+const SOUND_POINT_EARNED := &"point_earned"
+const SOUND_DENIED := &"denied"
+const SOUND_IDS: Array[StringName] = [SOUND_BUY, SOUND_REFUND, SOUND_POINT_EARNED, SOUND_DENIED]
 
 ## Emitted whenever a sound starts, with the sound id and the player that carries it.
 signal sound_played(sound_id: StringName, player: AudioStreamPlayer)
@@ -23,7 +27,7 @@ var _players: Dictionary = {}
 
 func _ready() -> void:
 	AudioBusesScript.ensure_loaded()
-	for sound_id: StringName in SynthScript.SOUND_IDS:
+	for sound_id: StringName in SOUND_IDS:
 		_streams[sound_id] = _load_stream(sound_id)
 		var player := AudioStreamPlayer.new()
 		player.name = "Voice_%s" % String(sound_id)
@@ -36,19 +40,19 @@ func _ready() -> void:
 
 
 func play_buy() -> void:
-	_play(SynthScript.SOUND_BUY)
+	_play(SOUND_BUY)
 
 
 func play_refund() -> void:
-	_play(SynthScript.SOUND_REFUND)
+	_play(SOUND_REFUND)
 
 
 func play_point_earned() -> void:
-	_play(SynthScript.SOUND_POINT_EARNED)
+	_play(SOUND_POINT_EARNED)
 
 
 func play_denied() -> void:
-	_play(SynthScript.SOUND_DENIED)
+	_play(SOUND_DENIED)
 
 
 ## The stream for a sound id (for tests and the proof); null before `_ready`.
@@ -64,12 +68,11 @@ func _play(sound_id: StringName) -> void:
 	var player: AudioStreamPlayer = _players.get(sound_id) as AudioStreamPlayer
 	if player == null:
 		return
-	# the recorded take (#889); the baked synth stays loaded only for a build without the file
-	player.volume_db = volume_db
-	var takes: Array = UiSfx.load_takes(StringName("skill_%s" % sound_id))
+	var take_id := StringName("skill_%s" % sound_id)
+	var takes: Array = UiSfx.load_takes(take_id)
 	if not takes.is_empty():
 		player.stream = takes[0]
-		player.volume_db = volume_db + UiSfx.VOLUME_DB[StringName("skill_%s" % sound_id)]
+		player.volume_db = volume_db + UiSfx.VOLUME_DB[take_id]
 		player.pitch_scale = 1.0 + randf_range(-0.03, 0.03)
 	player.play()
 	last_sound = sound_id
@@ -78,9 +81,5 @@ func _play(sound_id: StringName) -> void:
 
 
 static func _load_stream(sound_id: StringName) -> AudioStream:
-	var path: String = SynthScript.wav_path(sound_id)
-	if ResourceLoader.exists(path):
-		var loaded: AudioStream = ResourceLoader.load(path) as AudioStream
-		if loaded != null:
-			return loaded
-	return SynthScript.build_stream(sound_id)
+	var takes: Array = UiSfx.load_takes(StringName("skill_%s" % sound_id))
+	return takes[0] if not takes.is_empty() else null

@@ -29,9 +29,9 @@ func test_no_hook_clacks_and_flicks_without_touching_the_player() -> void:
 	_check(_grapple.is_flicking(), "no rope flick")
 	_check(not _player.motion_locked, "flick locked the player")
 	_check(not _grapple.is_pulling(), "flick started a pull")
-	var wav: AudioStreamWAV = GrappleSfxSynth.get_clack_stream()
-	_check(absf(float(GrappleSfxSynth.measure_stream(wav)["duration_s"]) - 0.06) < 0.002,
-			"clack is not 60 ms")
+	var clack: AudioStream = _grapple._clack_player.stream
+	_check(clack is AudioStreamOggVorbis and clack.resource_path.ends_with("sfx_weapon_dry_fire_01.ogg"),
+			"clack is not the recorded dry-fire take")
 	await _ticks(12)
 	_check(not _grapple.is_flicking(), "flick did not retract in 0.12 s")
 	_teardown()

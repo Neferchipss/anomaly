@@ -25,6 +25,8 @@ const FLICK_LENGTH_M := 3.0
 const FLICK_TIME_S := 0.12
 const FLASH_TIME_S := 0.1
 const CLACK_DB := -12.0
+## The dry click of a press that cannot grapple: the recorded empty-magazine take.
+const CLACK_STREAM := preload("res://audio/sfx/weapons/sfx_weapon_dry_fire_01.ogg")
 const AIM_GROUP := &"grapple_ability"
 
 const GrappleRopeScript := preload("res://vfx/grapple/grapple_rope.gd")
@@ -271,7 +273,7 @@ func _play_clack() -> void:
 	if _clack_player == null:
 		_clack_player = AudioStreamPlayer.new()
 		_clack_player.name = "ClackPlayer"
-		_clack_player.stream = GrappleSfxSynth.get_clack_stream()
+		_clack_player.stream = CLACK_STREAM
 		_clack_player.volume_db = CLACK_DB
 		_clack_player.bus = &"sfx" if AudioServer.get_bus_index(&"sfx") >= 0 else &"Master"
 		add_child(_clack_player)

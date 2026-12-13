@@ -4,8 +4,6 @@ extends RefCounted
 
 const BruteScene := preload("res://enemies/brute/brute.tscn")
 const AudioScript := preload("res://audio/brute_audio.gd")
-const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
-const EnemySynth := preload("res://enemies/base/enemy_audio_synth.gd")
 
 var _failed: Array[String] = []
 

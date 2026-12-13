@@ -8,7 +8,7 @@ extends Node3D
 signal opened()
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const PropSfxSynthScript := preload("res://levels/props/arena_prop_sfx_synth.gd")
+const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
 
 ## The arena this way back leads out of.
 @export var arena_id: StringName = &""
@@ -63,7 +63,7 @@ func _refresh() -> void:
 
 func _play_hiss() -> void:
 	var audio := AudioStreamPlayer3D.new()
-	audio.stream = PropSfxSynthScript.get_shutter_hiss_stream()
+	audio.stream = WorldSfx.next(&"sfx_world_shutter_open")
 	audio.volume_db = Tune.data.blast_shutter_hiss_volume_db
 	audio.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_hook.add_child(audio)
