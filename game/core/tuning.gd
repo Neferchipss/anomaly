@@ -715,6 +715,10 @@ var aim_assist_slowdown: float:
 ## Meter gained per point of weakpoint damage actually dealt by the gun (D-002).
 @export_range(0.0, 1.0, 0.01) var rage_gain_per_weakpoint_damage: float = 0.1
 @export_range(0.0, 100.0, 0.5) var rage_gain_parry: float = 8.0
+## D-008 (a): extra Rage when the killing hit is a weakpoint hit, on top of the damage rule.
+@export_range(0.0, 100.0, 0.5) var rage_gain_weakpoint_kill: float = 4.0
+## D-008 (a): meter value on entering (or retrying) the Windmill Basin, where Rage unlocks.
+@export_range(0.0, 100.0, 1.0) var rage_unlock_arena_start: float = 50.0
 @export_range(0.0, 60.0, 0.5) var rage_drain_delay_s: float = 6.0
 @export_range(0.0, 100.0, 0.5) var rage_drain_per_s: float = 5.0
 @export_range(0.0, 100.0, 1.0) var rage_drain_floor: float = 50.0

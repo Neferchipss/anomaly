@@ -1,8 +1,8 @@
 class_name Rage
 extends Node
 ## Player Rage meter and activation (D-002). Child of `Player`.
-## Fills from `Events.hit_landed` weakpoint damage and from `register_parry()` (called by the parry
-## ability, so don't also connect `parry_succeeded`). Every number is in `Tune.data.rage_*`.
+## Fills from `Events.hit_landed` weakpoint damage, a bonus for a weakpoint kill, and
+## `register_parry()` (called by the parry ability, so don't also connect `parry_succeeded`). Every number is in `Tune.data.rage_*`.
 ## The meter lives as long as the player, so it carries between arenas and a new level starts at 0.
 ## `Player/Health` keeps it in its checkpoint with `snapshot()` / `restore()`.
 
@@ -15,6 +15,8 @@ const UNLOCK_ARENA := &"l1_a2_windmill_basin"
 ## How often the draining display value goes out while Rage is active.
 const DISPLAY_STEP_S := 0.1
 const COLD_READ_META := &"cold_read_stagger"
+## Set on an enemy whose lethal hit landed during Rage, for a death announced after Rage ended.
+const RAGE_KILL_META := &"rage_kill"
 
 ## Current meter value in `[0, Tune.data.rage_max]`.
 var meter: float = 0.0
@@ -36,6 +38,8 @@ var _weak_kills: int = 0
 var _ending_sent: bool = false
 ## Seconds since the last draining `rage_changed` while active (#741).
 var _display_acc: float = 0.0
+## True from entering `UNLOCK_ARENA` until it is cleared: a retry then gets the start again.
+var _in_unlock_arena: bool = false
 
 
 func _ready() -> void:
@@ -44,6 +48,9 @@ func _ready() -> void:
 	Events.player_died.connect(_on_player_died)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.arena_started.connect(_on_arena_started)
+	Events.arena_cleared.connect(_on_arena_cleared)
+	# sent after `Player/Health` has restored the checkpoint meter
+	Events.player_respawned.connect(_on_player_respawned)
 	# D-003 C, L1 A2: Rage unlocks in the Windmill Basin on a first run of Level 1
 	if _is_level_1_first_run():
 		set_unlocked(false)
@@ -211,14 +218,44 @@ func _is_level_1_first_run() -> bool:
 
 
 func _on_arena_started(arena_id: StringName) -> void:
-	if arena_id == UNLOCK_ARENA and not _unlocked:
+	if arena_id != UNLOCK_ARENA:
+		_in_unlock_arena = false
+		return
+	if not _unlocked:
 		set_unlocked(true)
 		Events.tool_unlocked.emit(&"rage")
+	if not _in_unlock_arena:
+		_in_unlock_arena = true
+		_grant_arena_start()
 
 
-func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
-	if is_active and by_weakpoint:
+func _on_arena_cleared(arena_id: StringName) -> void:
+	if arena_id == UNLOCK_ARENA:
+		_in_unlock_arena = false
+
+
+func _on_player_respawned() -> void:
+	if _in_unlock_arena:
+		_grant_arena_start()
+
+
+## Raises the meter to the Windmill Basin's start; a fuller carried meter is kept.
+func _grant_arena_start() -> void:
+	restore(maxf(meter, Tune.data.rage_unlock_arena_start))
+
+
+## The kill bonus: only for a weakpoint killing hit that was not reflected or made during Rage.
+func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
+	if not by_weakpoint:
+		return
+	if is_active:
 		_weak_kills += 1
+		return
+	# a reflected shooter whose death is announced late keeps its mark until then
+	if gain_blocked or (enemy != null and (enemy.has_meta(RAGE_KILL_META)
+			or enemy.has_meta(ParryableAttack.REFLECTED_HIT_META))):
+		return
+	_add_gain(Tune.data.rage_gain_weakpoint_kill)
 
 
 func _on_player_died() -> void:
@@ -236,6 +273,10 @@ func _on_hit_landed(
 	is_weakpoint: bool,
 	_is_rage_shot: bool,
 ) -> void:
+	if is_active and is_weakpoint and target != null:
+		var left: Variant = target.get(&"health")
+		if left is float and damage >= left:
+			target.set_meta(RAGE_KILL_META, true)
 	if is_weakpoint and not gain_blocked and not _is_secret_padlock(target):
 		var amount: float = damage * Tune.data.rage_gain_per_weakpoint_damage
 		if Skills.owns(&"cold_read") and target != null and target.has_meta(COLD_READ_META) \
