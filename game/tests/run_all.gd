@@ -53,6 +53,8 @@ func _balanced_shard(test_files: Array[String], shards: int, shard: int) -> Arra
 
 
 func _initialize() -> void:
+	# nodes added before the first frame never get `_ready`, so whichever file ran first would fail
+	await process_frame
 	var test_files: Array[String] = []
 	_collect_test_files(TESTS_ROOT, test_files)
 	test_files.sort()
