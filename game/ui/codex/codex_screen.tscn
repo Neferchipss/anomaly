@@ -1,0 +1,143 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/codex/codex_screen.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="card_panel"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+bg_color = Color(0.149, 0.118, 0.137, 0.98)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StyleBoxFlat" id="view_panel"]
+bg_color = Color(0.36, 0.31, 0.27, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StyleBoxFlat" id="button_normal"]
+bg_color = Color(0.227, 0.047, 0.125, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StyleBoxFlat" id="button_focus"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.957, 0.925, 0.875, 1)
+
+[node name="CodexScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 21
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.078, 0.063, 0.071, 0.92)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(1200, 660)
+layout_mode = 2
+theme_override_styles/panel = SubResource("card_panel")
+
+[node name="Body" type="HBoxContainer" parent="Root/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Left" type="VBoxContainer" parent="Root/Center/Card/Body"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/Center/Card/Body/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_font_sizes/font_size = 36
+text = "CODEX"
+
+[node name="List" type="VBoxContainer" parent="Root/Center/Card/Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="BackButton" type="Button" parent="Root/Center/Card/Body/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("button_normal")
+theme_override_styles/hover = SubResource("button_normal")
+theme_override_styles/pressed = SubResource("button_normal")
+theme_override_styles/focus = SubResource("button_focus")
+text = "BACK"
+
+[node name="Right" type="VBoxContainer" parent="Root/Center/Card/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ViewPanel" type="PanelContainer" parent="Root/Center/Card/Body/Right"]
+custom_minimum_size = Vector2(0, 380)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("view_panel")
+
+[node name="ViewSlot" type="Control" parent="Root/Center/Card/Body/Right/ViewPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="Root/Center/Card/Body/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_font_sizes/font_size = 30
+
+[node name="LineLabel" type="Label" parent="Root/Center/Card/Body/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="FactsLabel" type="Label" parent="Root/Center/Card/Body/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="BeatLabel" type="Label" parent="Root/Center/Card/Body/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3

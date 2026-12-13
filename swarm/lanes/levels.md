@@ -66,6 +66,7 @@ Level 5 has one real arena plus the boss stage. The cut list in DESIGN.md -> "De
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
+- Walk every ramp up and down with the real Player (`test_l2_ramps.gd` is the pattern): an inverted ramp, a ramp buried in the block it climbs to, or a ledge hanging over it all pass the topology tests (#1947).
 - Arena doors and spawn chutes are painted in code (`props/painted_metal.gd`, #1949), one metal band per zone taken from the piece's `levels/level<n>/` path. The `albedo_color` set on their parts in the `.tscn` only sets light or dark; edit `ZONES` to change the paint. A welded prop's `albedo_texture` is a flat colour palette, so "has a texture" tests must check for an image under `res://art/`.
 - CSG collision is a hollow trimesh, so `test_arena_topology.gd` counts floor cells *inside* walls and reports them as dead ends. Bake the arena before changing a layout for a pocket: all nine Rampart "dead ends" were these (#1792).
 - The Rampart's blockout holds its `NavRegion`/`NavLinks` nodes, so a re-bake keeps them (re-bake the navmesh after).
@@ -75,6 +76,7 @@ Level 5 has one real arena plus the boss stage. The cut list in DESIGN.md -> "De
 - The Level 1 blockouts have drifted from their baked scenes (door `start_locked`, a moved crate, the `--scope` pieces), so a plain re-bake overwrites hand edits. Bake to `proof_out/` with `--scope=Geometry/WreckLandmark` and `--scope=Geometry/Walls/EntryAlcoveWallBack` (A2: `EntryTunnelBack`), compare, and copy over only what you changed (#1794).
 - `test_arena_topology.gd` counts floor behind the outer walls when the exit door reaches it: close that ground, the player can walk out there after the fight.
 - `game/tools/shots/task-<n>.json` is allowed by the PR guard (keep it in the PR so the orchestrator can re-run your exact proof capture; outputs PNGs to git-ignored `game/proof_out/`); any other file in `game/tools/` is still lane core.
+- A thin ramp slab needs a `RampFill` (`levels/props/ramp_fill.gd`) under it in both the arena and its blockout, or it reads as a floating plank (#1946): same transform as the ramp, `ramp_size`, `floor_y`; `test_level1_ramps.gd` walks each ramp with the real player.
 - `WreckBackdrop` with `ridge = true` (L1-L3, #1950) builds its own horizon rings (centred on the camera, heights fixed at the wreck's build height): move it only sideways at run time, and check proofs in `level_N.tscn` through `levels/proof/wreck_horizon_l<n>.tscn` (the rig's camera, player kept under it for streaming).
 - CSG collision appears after the scene is in the tree: tests wait a few `physics_frame`s before raycasting.
 - Props with per-instance visual state (`GrapplePoint` highlight/disabled) should duplicate mutable materials in `_ready()` and assign `material_override`, not just set `resource_local_to_scene`, so runtime toggling never leaks across sibling instances.

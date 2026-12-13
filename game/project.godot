@@ -23,6 +23,7 @@ driver/output_latency.web=50
 [autoload]
 
 Events="*res://autoload/events.gd"
+EnemyCodex="*res://autoload/enemy_codex.gd"
 Telemetry="*res://autoload/telemetry.gd"
 Tune="*res://autoload/tune.gd"
 Ledger="*res://autoload/ledger.gd"
@@ -31,6 +32,7 @@ Skills="*res://autoload/skills.gd"
 BadIdeas="*res://systems/bad_ideas/bad_ideas.gd"
 CombatFx="*res://core/combat_fx.tscn"
 SceneLoader="*res://core/scene_loader.gd"
+SaveSlots="*res://autoload/save_slots.gd"
 Splash="*res://ui/splash/splash_gate.gd"
 
 [input]

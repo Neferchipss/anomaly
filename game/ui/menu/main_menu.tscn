@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://ui/menu/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/menu/wasteland_backdrop.tscn" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://ui/menu/comic_button.gd" id="4"]
 [ext_resource type="PackedScene" path="res://ui/skills/upgrades_screen.tscn" id="5_upgrades"]
 [ext_resource type="PackedScene" path="res://ui/options/options_menu.tscn" id="5_options"]
+[ext_resource type="PackedScene" path="res://ui/save/save_slots_panel.tscn" id="6_saves"]
 
 [sub_resource type="StyleBoxFlat" id="masthead_card"]
 content_margin_left = 24.0
@@ -191,10 +192,10 @@ label_settings = SubResource("issue_stamp")
 [node name="LeftColumn" type="VBoxContainer" parent="MenuRoot"]
 layout_mode = 0
 offset_left = 44.0
-offset_top = 42.0
+offset_top = 18.0
 offset_right = 458.0
-offset_bottom = 656.0
-theme_override_constants/separation = 12
+offset_bottom = 676.0
+theme_override_constants/separation = 6
 
 [node name="MastheadPanel" type="PanelContainer" parent="MenuRoot/LeftColumn"]
 layout_mode = 2
@@ -236,11 +237,11 @@ mouse_filter = 2
 
 [node name="PrimaryButtons" type="VBoxContainer" parent="MenuRoot/LeftColumn"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="PlayRow" type="VBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 6
 
 [node name="PlayButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow"]
 unique_name_in_owner = true
@@ -251,9 +252,33 @@ text = "NEW GAME"
 script = ExtResource("4")
 font_size_px = 30
 
+[node name="SaveRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="NewGameButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow/SaveRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(165, 44)
+layout_mode = 2
+text = "NEW GAME"
+script = ExtResource("4")
+secondary_style = true
+font_size_px = 22
+
+[node name="LoadGameButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow/SaveRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(165, 44)
+layout_mode = 2
+text = "LOAD GAME"
+script = ExtResource("4")
+secondary_style = true
+font_size_px = 22
+
 [node name="LevelSelectButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/PlayRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(348, 56)
+custom_minimum_size = Vector2(348, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "LEVEL SELECT"
@@ -266,7 +291,7 @@ theme_override_constants/separation = 18
 
 [node name="UpgradesButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/UpgradesRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 56)
+custom_minimum_size = Vector2(190, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "UPGRADES"
@@ -275,7 +300,7 @@ font_size_px = 25
 
 [node name="TutorialsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/UpgradesRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 56)
+custom_minimum_size = Vector2(190, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "TUTORIALS"
@@ -284,19 +309,32 @@ font_size_px = 25
 
 [node name="DemosButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(348, 56)
+custom_minimum_size = Vector2(348, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "DEV ARENAS"
 script = ExtResource("4")
 font_size_px = 25
 
-[node name="OptionsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+[node name="OptionsRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="OptionsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/OptionsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(336, 56)
+custom_minimum_size = Vector2(159, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "OPTIONS"
+script = ExtResource("4")
+font_size_px = 25
+
+[node name="CodexButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/OptionsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(159, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "CODEX"
 script = ExtResource("4")
 font_size_px = 25
 
@@ -306,7 +344,7 @@ theme_override_constants/separation = 18
 
 [node name="QuitButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/QuitRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 54)
+custom_minimum_size = Vector2(160, 48)
 layout_mode = 2
 text = "QUIT"
 script = ExtResource("4")
@@ -315,7 +353,7 @@ font_size_px = 24
 
 [node name="CreditsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/QuitRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 54)
+custom_minimum_size = Vector2(190, 48)
 layout_mode = 2
 text = "CREDITS"
 script = ExtResource("4")
@@ -515,4 +553,7 @@ label_settings = SubResource("version_tag")
 unique_name_in_owner = true
 
 [node name="OptionsMenu" parent="." instance=ExtResource("5_options")]
+unique_name_in_owner = true
+
+[node name="LoadGamePanel" parent="." instance=ExtResource("6_saves")]
 unique_name_in_owner = true
