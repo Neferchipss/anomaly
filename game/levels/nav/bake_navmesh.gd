@@ -50,8 +50,6 @@ const DROP_MIN_M := 1.0
 const DROP_MAX_M := 8.0
 const DROP_REACH_M: Array[float] = [1.25, 1.75, 2.25, 3.0]
 const MIN_ISLAND_M2 := 0.5
-## Corners closer than this become one: the engine joins edges on a 0.25 m grid and mixes up the two.
-const WELD_M := 0.15
 
 
 func _initialize() -> void:
@@ -103,7 +101,6 @@ static func bake_all(tree: SceneTree) -> void:
 		NavigationServer3D.bake_from_source_geometry_data(mesh, source)
 		_snap_to_floor(mesh, arena)
 		_drop_buried(mesh, arena)
-		weld_close_corners(mesh)
 		var out: String = path.trim_suffix(".tscn") + "_navmesh.res"
 		var err: Error = ResourceSaver.save(mesh, out)
 		var low: float = INF
@@ -148,35 +145,6 @@ static func _drop_buried(mesh: NavigationMesh, arena: Node3D) -> void:
 	mesh.clear_polygons()
 	for poly: PackedInt32Array in keep:
 		mesh.add_polygon(poly)
-
-
-## Recast can leave two corners a few centimetres apart. Seen on the 0.25 m grid both are one point, three edges share one
-## place and the engine warns "Navigation region synchronization had N edge error(s)" (the Overpass Plaza, 2026-12-14).
-static func weld_close_corners(mesh: NavigationMesh) -> int:
-	var vertices: PackedVector3Array = mesh.get_vertices()
-	var same: PackedInt32Array = []
-	var welded: int = 0
-	for i: int in vertices.size():
-		same.append(i)
-		for j: int in i:
-			if same[j] == j and vertices[i].distance_to(vertices[j]) < WELD_M:
-				same[i] = j
-				welded += 1
-				break
-	if welded == 0:
-		return 0
-	var keep: Array[PackedInt32Array] = []
-	for i: int in mesh.get_polygon_count():
-		var poly: PackedInt32Array = []
-		for k: int in mesh.get_polygon(i):
-			if not poly.has(same[k]):
-				poly.append(same[k])
-		if poly.size() >= 3:
-			keep.append(poly)
-	mesh.clear_polygons()
-	for poly: PackedInt32Array in keep:
-		mesh.add_polygon(poly)
-	return welded
 
 
 ## Builds the arena's links against its fresh navmesh and saves them as their own small scene.
