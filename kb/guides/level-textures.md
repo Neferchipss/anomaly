@@ -77,6 +77,8 @@ Use the recipes in [NB3 · Game-asset recipes]. They are ours, not from the vend
 - Wreck and vehicle bodies: no texture [#996 `PLAIN_PIECES_OFF`].
 - Metal and wood: not applied. [#965] specifies narrow bolt-strip and pipe bands at real scale for small round parts, metal pieces on `trim_metal`, wood on `trim_wood`, and about 8 decals per arena as `Decal` nodes (rust under pipes, cracks on walls, bullet holes on cover, grime at wall bases). No reserved colours. Slice `decals.png` into 16 cells by alpha bounding box [#965].
 
+**Paint hidden in unlit faces** (verified Godot 4.6.2, #1930): the comic shader's default shadow fill (`shadow_albedo_retention` 0.45, slate `shadow_tint`) is almost independent of albedo, so a textured wall out of the sun still looks flat grey. Set retention 1.0 with a warm `shadow_tint` of the zone (`art/env/level5/l5_hall.gdshader`).
+
 ## 4. Checks before review
 - **Tiling**: paste the tile 2×2 before using it. Fix seams with an offset-and-blend pass, not a re-roll [NB3 · Game-asset recipes].
 - **Decal atlas**: slice in code; each cell's alpha bounding box stays inside its cell [NB3 · recipe]. Check min and max alpha, and treat alpha < 16 as empty [NB3 · Transparent cut-outs]. Use the arrow and stripe cells only where they make sense [#965].

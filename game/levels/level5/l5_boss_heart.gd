@@ -60,6 +60,9 @@ var _geyser_light: OmniLight3D
 ## Parent of the slag visual and the geysers (hidden outside Phase 2).
 @export var slag_path: NodePath = ^"Slag"
 
+## The hall's painted steel on the entry door frame, a mesh of the shared shutter prop (#1930).
+@export var door_frame_material: Material
+
 @export_group("Arms")
 ## How far an arm reaches out of its socket, in metres. It covers the floor ring from the wall in,
 ## and it can never come out of the wall, so the outer 2 m of the catwalk stays safe.
@@ -131,7 +134,15 @@ func _ready() -> void:
 	if not Events.boss_weakpoint_destroyed.is_connected(_on_weakpoint_destroyed):
 		Events.boss_weakpoint_destroyed.connect(_on_weakpoint_destroyed)
 	_apply_slag_visuals()
+	_paint_door_frame()
 	_spawn_heart()
+
+
+func _paint_door_frame() -> void:
+	if _entry_shutter == null or door_frame_material == null:
+		return
+	for frame: Node in _entry_shutter.find_children("shutter_frame*", "MeshInstance3D", true, false):
+		(frame as MeshInstance3D).material_override = door_frame_material
 
 
 func _exit_tree() -> void:

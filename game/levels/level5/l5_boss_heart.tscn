@@ -28,6 +28,11 @@
 [ext_resource type="Script" path="res://levels/level5/l5_slag_geyser.gd" id="25_nlq6m"]
 [ext_resource type="Script" path="res://vfx/boss/boss_feel.gd" id="26_lhxxr"]
 [ext_resource type="Script" path="res://art/env/level5/l5_decals.gd" id="decals_script"]
+[ext_resource type="Shader" path="res://art/env/level5/l5_hall.gdshader" id="30_hall"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_ground.png" id="31_ground"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_industrial_steel.png" id="32_steel"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_furnace_brick.png" id="33_brick"]
+[ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_pipes_machinery.png" id="34_pipes"]
 [ext_resource type="Shader" path="res://levels/level5/l5_slag.gdshader" id="22_slag"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_hall_oculi.tscn" id="21_oculi"]
 [ext_resource type="NavigationMesh" path="res://levels/level5/l5_boss_heart_navmesh.res" id="nav_800"]
@@ -56,8 +61,8 @@ ambient_light_energy = 0.55
 
 [sub_resource type="ShaderMaterial" id="m_stub"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.19, 0.17, 0.19, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.24, 0.17, 0.16, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -90,6 +95,51 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("34_pipes")
+shader_parameter/upper_band_px = Vector2(8, 232)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.1122, 0.1243, 0.1209)
+
+[sub_resource type="ShaderMaterial" id="m_door_frame"]
+render_priority = 0
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.24, 0.17, 0.16, 1)
+shader_parameter/roughness_value = 0.94
+shader_parameter/metallic_value = null
+shader_parameter/band_lit_threshold = null
+shader_parameter/band_mid_threshold = null
+shader_parameter/band_feather = null
+shader_parameter/band_lit_brightness = null
+shader_parameter/band_mid_brightness = null
+shader_parameter/band_shadow_brightness = null
+shader_parameter/shadow_tint = null
+shader_parameter/shadow_tint_strength = null
+shader_parameter/shadow_albedo_retention = null
+shader_parameter/local_light_intensity = null
+shader_parameter/specular_threshold = null
+shader_parameter/specular_feather = null
+shader_parameter/specular_exponent = null
+shader_parameter/specular_strength = 0.08
+shader_parameter/specular_color = null
+shader_parameter/halftone_enabled = null
+shader_parameter/halftone_cell_px_1080p = null
+shader_parameter/halftone_reference_height = null
+shader_parameter/halftone_angle_deg = null
+shader_parameter/halftone_min_radius = null
+shader_parameter/halftone_max_radius = null
+shader_parameter/halftone_dot_darkness = null
+shader_parameter/halftone_dot_color = null
+shader_parameter/halftone_fade_start_m = null
+shader_parameter/halftone_fade_end_m = null
+shader_parameter/halftone_aa_scale = null
+shader_parameter/emissive_enabled = null
+shader_parameter/emissive_color = null
+shader_parameter/emissive_energy = null
+shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("34_pipes")
+shader_parameter/upper_band_px = Vector2(8, 232)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.1122, 0.1243, 0.1209)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_nugr5"]
 _surfaces = [{
@@ -108,8 +158,8 @@ size = Vector3(2.4, 2.8, 0.6)
 
 [sub_resource type="ShaderMaterial" id="m_girder"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.12, 0.11, 0.13, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.15, 0.11, 0.11, 1)
 shader_parameter/roughness_value = 0.9
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -142,6 +192,10 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(464, 561)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.0737, 0.0911, 0.0936)
 
 [sub_resource type="TorusMesh" id="TorusMesh_7t577"]
 inner_radius = 25.15
@@ -151,8 +205,8 @@ ring_segments = 6
 
 [sub_resource type="ShaderMaterial" id="m_rib"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.23, 0.2, 0.22, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.27, 0.18, 0.17, 1)
 shader_parameter/roughness_value = 0.93
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -185,6 +239,10 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(871, 1020)
+shader_parameter/upper_ppm = 135.0
+shader_parameter/upper_mean = Vector3(0.0666, 0.0747, 0.0716)
 
 [sub_resource type="BoxMesh" id="BoxMesh_a3wpb"]
 size = Vector3(0.5, 15.5, 0.7)
@@ -340,8 +398,8 @@ size = Vector3(4.5, 1.1, 0.5)
 
 [sub_resource type="ShaderMaterial" id="m_lane"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.3, 0.26, 0.25, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.29, 0.2, 0.165, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -374,6 +432,14 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(3, 253)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.0916, 0.1069, 0.1036)
+shader_parameter/ground_tex = ExtResource("31_ground")
+shader_parameter/ground_mean = Vector3(0.1327, 0.116, 0.0887)
+shader_parameter/ground_color = Color(0.29, 0.2, 0.165, 1)
+shader_parameter/ground_below_y = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_68siu"]
 _surfaces = [{
@@ -405,8 +471,8 @@ _surfaces = [{
 
 [sub_resource type="ShaderMaterial" id="m_apron"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.13, 0.115, 0.13, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.15, 0.105, 0.095, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -439,6 +505,14 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(3, 253)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.0916, 0.1069, 0.1036)
+shader_parameter/ground_tex = ExtResource("31_ground")
+shader_parameter/ground_mean = Vector3(0.1327, 0.116, 0.0887)
+shader_parameter/ground_color = Color(0.15, 0.105, 0.095, 1)
+shader_parameter/ground_below_y = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_kxru7"]
 _surfaces = [{
@@ -454,8 +528,8 @@ _surfaces = [{
 
 [sub_resource type="ShaderMaterial" id="m_plinth"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.2, 0.17, 0.19, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.24, 0.17, 0.17, 1)
 shader_parameter/roughness_value = 0.9
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -488,6 +562,10 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(3, 253)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.0916, 0.1069, 0.1036)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_yooly"]
 _surfaces = [{
@@ -521,8 +599,8 @@ _surfaces = [{
 
 [sub_resource type="ShaderMaterial" id="m_ramp"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.34, 0.3, 0.3, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.36, 0.27, 0.25, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -555,6 +633,10 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(3, 253)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.0916, 0.1069, 0.1036)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_frgig"]
 _surfaces = [{
@@ -570,8 +652,8 @@ _surfaces = [{
 
 [sub_resource type="ShaderMaterial" id="m_fin"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.4, 0.3, 0.26, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.42, 0.28, 0.22, 1)
 shader_parameter/roughness_value = 0.9
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -604,6 +686,10 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(3, 253)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.0916, 0.1069, 0.1036)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_e7lw5"]
 _surfaces = [{
@@ -619,8 +705,8 @@ _surfaces = [{
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_t1fc1"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.12, 0.11, 0.13, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.15, 0.11, 0.11, 1)
 shader_parameter/roughness_value = 0.9
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -653,6 +739,10 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(464, 561)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.0737, 0.0911, 0.0936)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_2qup1"]
 _surfaces = [{
@@ -668,8 +758,8 @@ _surfaces = [{
 
 [sub_resource type="ShaderMaterial" id="m_station"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.35, 0.36, 0.4, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.33, 0.25, 0.25, 1)
 shader_parameter/roughness_value = 0.9
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -702,6 +792,10 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(3, 253)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.0916, 0.1069, 0.1036)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_lhjub"]
 _surfaces = [{
@@ -729,8 +823,8 @@ _surfaces = [{
 
 [sub_resource type="ShaderMaterial" id="m_shell"]
 render_priority = 0
-shader = ExtResource("8_0d6wj")
-shader_parameter/albedo_color = Color(0.17, 0.15, 0.17, 1)
+shader = ExtResource("30_hall")
+shader_parameter/albedo_color = Color(0.22, 0.155, 0.15, 1)
 shader_parameter/roughness_value = 0.94
 shader_parameter/metallic_value = null
 shader_parameter/band_lit_threshold = null
@@ -763,6 +857,20 @@ shader_parameter/emissive_enabled = null
 shader_parameter/emissive_color = null
 shader_parameter/emissive_energy = null
 shader_parameter/emissive_lighting_weight = null
+shader_parameter/upper_tex = ExtResource("32_steel")
+shader_parameter/upper_band_px = Vector2(3, 253)
+shader_parameter/upper_ppm = 100.0
+shader_parameter/upper_mean = Vector3(0.0916, 0.1069, 0.1036)
+shader_parameter/lower_tex = ExtResource("33_brick")
+shader_parameter/lower_band_px = Vector2(3, 253)
+shader_parameter/lower_ppm = 150.0
+shader_parameter/lower_mean = Vector3(0.2427, 0.1398, 0.0799)
+shader_parameter/lower_color = Color(0.3, 0.155, 0.105, 1)
+shader_parameter/split_y = 6.5
+shader_parameter/ground_tex = ExtResource("31_ground")
+shader_parameter/ground_mean = Vector3(0.1327, 0.116, 0.0887)
+shader_parameter/ground_color = Color(0.17, 0.115, 0.095, 1)
+shader_parameter/ground_below_y = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ols72"]
 _surfaces = [{
@@ -802,6 +910,7 @@ ring_segments = 6
 
 [node name="L5BossHeart" type="Node3D" unique_id=1895164955 groups=["boss_stage"]]
 script = ExtResource("1_jjwjl")
+door_frame_material = SubResource("m_door_frame")
 phase_waves = Array[ExtResource("2_2vnob")]([null, ExtResource("3_a46n1"), ExtResource("4_locix"), ExtResource("5_2b68r")])
 late_wave_phase3 = ExtResource("6_mdnat")
 fodder_scene = ExtResource("7_ayexe")
