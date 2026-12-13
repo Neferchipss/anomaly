@@ -64,3 +64,6 @@ Untyped code · node lookups in `_process` · deep inheritance · editor-connect
 
 ## Time limits
 A limit kept with `Time.get_ticks_msec()` runs on while the game is paused. Count it down from a pausable node's `_physics_process` delta.
+
+## Skeleton-driven nodes
+A `BoneAttachment3D` only catches up with its bone at the end of the frame. To place something on a posed part in the same frame (a hitbox after a manual `AnimationTree.advance`), build the transform from `Skeleton3D.get_bone_global_pose()`, as `BruteVisual._follow_hitbox` does.
