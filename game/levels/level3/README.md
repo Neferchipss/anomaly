@@ -32,7 +32,7 @@ Proof-only overlays are in `proof/task_663_*`.
 
 ## Baked arena (#1878)
 
-Only `l3_a2_overpass_plaza` is baked by `game/tools/bake_csg.gd` (recipe: `level4/README.md` -> Baked pieces); the Slanted Bazaar is still CSG. Edit `blockout/l3_a2_overpass_plaza_blockout.tscn`, re-bake, never instance the blockout. `--scope=` for every node `Level2.STRIP` removes (`Geometry/Walls/AlcoveWallBack`, `Geometry/Walls/ExitStubBack`, `Geometry/WreckLandmark`). Gotchas: a CSG box with art hung on it stays as a plain `Node3D` of the same name; a box with `layers = 0` is collided but not drawn; floors and boxes under 1 m have `cast_shadow = 0` in the blockout, because `Level2._drop_flat_shadows` cannot pick them out of a merged mesh.
+Only `l3_a2_overpass_plaza` is baked by `game/tools/bake_csg.gd` (recipe: `level4/README.md` -> Baked pieces); the Slanted Bazaar is still CSG. Edit `blockout/l3_a2_overpass_plaza_blockout.tscn`, re-bake, never instance the blockout. `--scope=` for every node `Level2.STRIP` removes (`Geometry/Walls/AlcoveWallBack`, `Geometry/Walls/ExitStubBack`, `Geometry/WreckLandmark`). Gotchas: a CSG box with art hung on it stays as a plain `Node3D` of the same name; a box with `layers = 0` is collided but not drawn; floors and boxes under 1 m have `cast_shadow = 0` in the blockout, because `Level2._drop_flat_shadows` cannot pick them out of a merged mesh. `test_perf_budget.gd` does not count CSG meshes in `draw_items`/`tris`, so a bake can raise those two numbers while drawing fewer surfaces: add one per root CSG before comparing.
 
 ## A2 — The Overpass Plaza (`l3_a2_overpass_plaza.tscn`, task #394)
 
