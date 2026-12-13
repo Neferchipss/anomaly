@@ -33,7 +33,7 @@ const BOARD_COLORS := {
 const MISSING_SECRET_TOOLS: Dictionary[StringName, StringName] = {
 	&"level_1": &"grapple",
 	&"level_2": &"grapple",
-	&"level_3": &"satchel",
+	&"level_3": &"any",
 }
 const SLOT_WIDTH := 170.0
 const SALVAGE_ROW_WIDTH := 1070.0

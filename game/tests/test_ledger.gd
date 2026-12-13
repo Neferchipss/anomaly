@@ -99,10 +99,11 @@ func test_mark_thresholds() -> void:
 		fail("salvage Mark should be done at 11")
 	ledger.call("report_remnant", L2, &"a")
 	if (ledger.call("get_level", L2) as Dictionary)["marks"]["remnants"]:
-		fail("remnants Mark must not be done at 1 of 3")
+		fail("remnants Mark must not be done at 1 of 5")
 	ledger.call("report_remnant", L2, &"b")
+	ledger.call("report_remnant", L2, &"c")
 	if not (ledger.call("get_level", L2) as Dictionary)["marks"]["remnants"]:
-		fail("remnants Mark should be done at 2")
+		fail("remnants Mark should be done at 3")
 	var l3: StringName = &"level_3"
 	ledger.call("report_secret", l3, &"tool", true)
 	if (ledger.call("get_level", l3) as Dictionary)["marks"]["secret"]:

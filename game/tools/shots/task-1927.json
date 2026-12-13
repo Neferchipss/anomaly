@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level3/level_3.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 60,
+  "default_settle_frames": 40,
+  "shots": [
+    {"name": "task-1927-padlock-secret", "position": [-20.8, 6.65, -69.2], "look_at": [-26.0, 6.2, -71.0], "fov": 75},
+    {"name": "task-1927-tool-secret", "position": [14.6, 10.15, -15.0], "look_at": [13.9, 9.8, -9.8], "fov": 75},
+    {"name": "task-1927-sign", "position": [0.0, 13.65, -1.0], "look_at": [1.8, 12.8, -3.8], "fov": 75}
+  ]
+}

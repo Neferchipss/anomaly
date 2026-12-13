@@ -1,6 +1,6 @@
 extends RefCounted
-## #662, #1510: Level 2's Ledger layers. The level holds what its three arenas held: 3 marked Breakables,
-## 3 Remnants and no Secret (#1517 sets the new totals), cover crates in all three arenas, and nothing buried.
+## #662, #1510, #1926: Level 2's Ledger layers. The level holds what its three arenas held, its full Ledger: 12 marked Breakables,
+## 5 Remnants, 2 Secrets (test_level2_ledger_pickups), cover crates in all three arenas, and nothing buried.
 
 const SCENE_PATH := "res://levels/level2/level_2.tscn"
 const Catalog := preload("res://pickups/remnant/remnant_catalog.gd")
@@ -50,8 +50,8 @@ func test_the_ledger_counts() -> void:
 		ids[prop.prop_id] = true
 		if prop.level_id != &"level_2":
 			fail("%s is not level_2" % prop.name)
-	if marked.size() != 3 or ids.size() != 3:
-		fail("expected 3 marked Breakables with distinct ids, got %d (%d ids)" % [marked.size(), ids.size()])
+	if marked.size() != 12 or ids.size() != 12:
+		fail("expected 12 marked Breakables with distinct ids, got %d (%d ids)" % [marked.size(), ids.size()])
 	var per_arena: Dictionary = {}
 	for crate: Node in cover:
 		if crate.marked:
@@ -67,8 +67,8 @@ func test_the_ledger_counts() -> void:
 		if not Catalog.CATALOG.has(pickup.remnant_id) or pickup.level_id != &"level_2":
 			fail("Remnant %s is not a catalog entry counting for level_2" % pickup.remnant_id)
 		remnant_ids[pickup.remnant_id] = true
-	if remnants.size() != 3 or remnant_ids.size() != 3:
-		fail("expected 3 distinct Remnants, got %d (%d distinct)" % [remnants.size(), remnant_ids.size()])
+	if remnants.size() != 5 or remnant_ids.size() != 5:
+		fail("expected 5 distinct Remnants, got %d (%d distinct)" % [remnants.size(), remnant_ids.size()])
 	await _free(tree, scene)
 
 

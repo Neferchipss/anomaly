@@ -81,8 +81,8 @@ func test_ledger_keeps_readable_parts_and_clamps() -> void:
 	if int(one["secrets"]) != 3:
 		fail("secrets must clamp to 3, got %d" % int(one["secrets"]))
 	var two: Dictionary = l.call("get_level", &"level_2")
-	if int(two["salvage"]) != 3 or int(two["remnants"]) != 3:
-		fail("counts must clamp to level 2's 3 and 3, got %d / %d" % [int(two["salvage"]), int(two["remnants"])])
+	if int(two["salvage"]) != 12 or int(two["remnants"]) != 5:
+		fail("counts must clamp to level 2's 12 and 5, got %d / %d" % [int(two["salvage"]), int(two["remnants"])])
 	if int((l.call("get_level", &"level_9") as Dictionary)["salvage"]) != 0:
 		fail("level beyond level_5 must be dropped")
 	l.free()
