@@ -23,6 +23,10 @@ func _mount_vfx(low_quality: bool = false) -> Dictionary:
 	vfx.low_quality = low_quality
 	root.add_child(vfx)
 	tree.root.add_child(root)
+	# Run alone (or first), the file starts before the tree has processed a frame, so `_ready` (which
+	# builds the pool and listens for Events.explosion) runs a frame later (#1668). Wait for it.
+	while not vfx.is_node_ready():
+		await tree.process_frame
 	return {"tree": tree, "root": root, "vfx": vfx}
 
 
@@ -36,7 +40,7 @@ func _unmount(ctx: Dictionary) -> void:
 
 
 func test_explosion_activates_one_pooled_effect_and_clears_within_0_8s() -> void:
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 
 	if vfx.get_active_explosion_count() != 0:
@@ -79,7 +83,7 @@ func test_explosion_activates_one_pooled_effect_and_clears_within_0_8s() -> void
 
 
 func test_radius_scales_fireball_shockring_and_debris() -> void:
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 
 	Events.explosion.emit(Vector3.ZERO, 2.5, 12.0, null)
@@ -107,7 +111,7 @@ func test_radius_scales_fireball_shockring_and_debris() -> void:
 
 
 func test_pool_reuses_slots_with_zero_node_allocations() -> void:
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 
 	var initial_nodes: int = _count_subtree_nodes(vfx)
@@ -129,7 +133,7 @@ func test_pool_reuses_slots_with_zero_node_allocations() -> void:
 
 
 func test_low_quality_reduces_counts_and_skips_dynamic_light() -> void:
-	var hi_ctx: Dictionary = _mount_vfx(false)
+	var hi_ctx: Dictionary = await _mount_vfx(false)
 	var hi_vfx: ExplosionVfxScript = hi_ctx["vfx"]
 	Events.explosion.emit(Vector3.ZERO, 5.0, 22.0, null)
 	var hi_lobes: int = hi_vfx.get_active_fireball_lobe_count()
@@ -139,7 +143,7 @@ func test_low_quality_reduces_counts_and_skips_dynamic_light() -> void:
 	var hi_light_vis: bool = hi_light.visible
 	_unmount(hi_ctx)
 
-	var lo_ctx: Dictionary = _mount_vfx(true)
+	var lo_ctx: Dictionary = await _mount_vfx(true)
 	var lo_vfx: ExplosionVfxScript = lo_ctx["vfx"]
 	Events.explosion.emit(Vector3.ZERO, 5.0, 22.0, null)
 	var lo_lobes: int = lo_vfx.get_active_fireball_lobe_count()
@@ -177,7 +181,7 @@ func test_blast_sound_asset_exists_and_plays_on_explosion() -> void:
 	if wav.get_length() < 0.4 or wav.get_length() > 1.5:
 		fail("unexpected blast WAV duration %.3f s" % wav.get_length())
 
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 	Events.explosion.emit(Vector3(0.0, 0.5, -5.0), 5.0, 22.0, null)
 	if not vfx.get_last_audio_played():
@@ -222,7 +226,7 @@ func _change_scene(tree: SceneTree) -> void:
 
 
 func test_scene_change_and_restart_cut_a_blast_in_progress() -> void:
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var tree: SceneTree = ctx["tree"]
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 

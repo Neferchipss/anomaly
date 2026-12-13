@@ -104,14 +104,18 @@ late = []      # nodes that hang off the arena spawn chutes (appended at the end
 used = []
 
 
+SAM = "res://art/props/sam3d/%s.glb"  # SAM 3D models (#1675): textured by Sam3dLook in bazaar_prop.gd
+
+
 def kit(parent, name, piece, pos=(0, 0, 0), yaw=0.0, scale=(1, 1, 1), into=None):
+    glb = piece if piece.startswith("res://") else "res://art/env/level3/%s.glb" % piece
     a = math.radians(yaw)
     c, s = math.cos(a), math.sin(a)
     basis = [c * scale[0], 0, s * scale[2], 0, scale[1], 0, -s * scale[0], 0, c * scale[2]]
     nums = ", ".join("%g" % round(v, 5) for v in basis + list(pos))
     (nodes if into is None else into).append(
         '[node name="%s" type="Node3D" parent="%s"]\ntransform = Transform3D(%s)\n'
-        'script = ExtResource("21_prop")\nglb_path = "res://art/env/level3/%s.glb"' % (name, parent, nums, piece))
+        'script = ExtResource("21_prop")\nglb_path = "%s"' % (name, parent, nums, glb))
 
 
 def group(parent, name, into=None):
@@ -125,14 +129,15 @@ for i, n in enumerate(("BusHull_1", "BusHull_2", "BusHull_3")):
     hx = b["local"][0]
     a = math.radians(b["yaw"])
     t = -hx / math.sin(a)  # where the street axis (x = 0) crosses the hull's long axis
-    kit(path(n), "Shell", "l3_bus_hull_%s" % "ab"[i % 2], (0, -1.1, 0))
-    kit(path(n), "TreadGouge", "l3_bus_gouge_%s" % ("a" if b["yaw"] > 0 else "b"), (0, -1.1, t))
+    kit(path(n), "Shell", SAM % "wreck_bus", (0, -1.1, 0))
+    if i == 0:  # only the story bus at the entry is torn open; the overlay would hide the other two
+        kit(path(n), "TreadGouge", "l3_bus_gouge_%s" % ("a" if b["yaw"] > 0 else "b"), (0, -1.1, t))
     kit(path(n + "_StepCrate"), "Shell", "l3_step_crate", (0, -0.55, 0)) if (n + "_StepCrate") in boxes else None
 
 # ---------------------------------------------------------------- carts, stall screens, bridges
 for i in range(1, 6):
     nodes.append('[node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_%d"]\n'
-                 'script = ExtResource("21_prop")\nglb_path = "res://art/env/level3/l3_cart_%s.glb"' % (i, "ab"[i % 2]))
+                 'script = ExtResource("21_prop")\nglb_path = "%s"' % (i, SAM % "market_cart"))
 for n in ("StallScreen_R1", "StallScreen_R2"):
     kit(path(n), "Shell", "l3_stall_screen", (0, -1.1, 0))
 kit(path("StallScreen_R3"), "Shell", "l3_stall_screen", (0, -1.1, 0), yaw=180)  # canopy runs over the chute at +Z
