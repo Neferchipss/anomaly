@@ -18,6 +18,8 @@ const SupplyStationScript := preload("res://levels/level5/l5_supply_station.gd")
 const SlagGeyserScript := preload("res://levels/level5/l5_slag_geyser.gd")
 const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
 const HeartScene := preload("res://enemies/boss/boss_heart.tscn")
+## The boss hall's id on `Events.arena_started` / `arena_cleared` (pays no points, D-005).
+const ARENA_ID := &"l5_boss_heart"
 
 ## Emitted when the player crosses the fight trigger; the entry shutter is already closing.
 signal fight_started(player: Node3D)
@@ -263,6 +265,9 @@ func begin_fight(body: Node3D = null) -> void:
 	_fight_active = true
 	_target = body
 	seal_entry()
+	# saves the player's checkpoint just inside the entry; before the heart's `boss_started`,
+	# which silences the combat music this would otherwise start
+	Events.arena_started.emit(ARENA_ID)
 	fight_started.emit(body)
 	if _heart != null:
 		_heart.begin(body) # the controller calls back `start_phase(1)`
@@ -279,6 +284,8 @@ func end_fight() -> void:
 	_cancel_chutes()
 	unseal_entry()
 	fight_ended.emit()
+	# closes the `arena_started` pair: the enemy counter goes and the ambience comes back
+	Events.arena_cleared.emit(ARENA_ID)
 
 
 ## Switches to `phase` (1-based) and emits `phase_changed`. If `phase_fodder_counts` asks for fodder
@@ -582,11 +589,15 @@ func reset_fight() -> void:
 	_clear_adds()
 	var resume: int = _heart.checkpoint_phase() if _heart != null else 0
 	if resume >= 2 and _heart.current_phase() != 4:
-		# Phase 2 and 3 have a checkpoint: the fight goes on from that phase's start, the entry stays shut
-		_fight_active = true
-		_phase = 0
-		start_phase(resume)
+		resume_phase(resume)
 		return
+	# the respawn is just inside the entry, on the fight trigger: a death away from it walks back in
+	# by itself, one on the trigger never leaves it, so start the fight over here
+	var player: Node3D = _find_player()
+	var trigger := get_node_or_null(fight_trigger_path) as Area3D
+	if _fight_active and player != null and trigger != null and trigger.overlaps_body(player):
+		# a frame later: the old heart still hears `Events` until it is freed
+		get_tree().physics_frame.connect(begin_fight.bind(player), CONNECT_ONE_SHOT)
 	_respawn_heart()
 	_fight_active = false
 	_phase = 0
@@ -595,6 +606,16 @@ func reset_fight() -> void:
 	unseal_entry(true)
 	for s: SupplyStationScript in get_supply_stations():
 		s.reset()
+
+
+## Phase 2 and 3 have a checkpoint: the fight goes on from that phase's start, with its adds and
+## slag, and the entry stays shut. The player is already back at the phase checkpoint.
+func resume_phase(n: int) -> void:
+	print("[boss-stage] resume_phase %d" % n)
+	_fight_active = true
+	seal_entry()
+	_phase = 0
+	start_phase(n)
 
 
 func _clear_adds() -> void:

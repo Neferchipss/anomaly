@@ -343,7 +343,8 @@ func _on_iris_killed() -> void:
 
 
 func _on_restart_requested() -> void:
-	if _phase == 0 or _phase == 4:
+	# a Phase 1 restart swaps in a fresh heart while this signal is still being emitted
+	if not is_inside_tree() or _phase == 0 or _phase == 4:
 		return
 	# Phase 1 has the normal arena restart; only 2 and 3 have a checkpoint
 	if _checkpoint < 2:
