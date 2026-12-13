@@ -8,6 +8,9 @@ const FADE_LENGTH_M := 10.0
 ## Lights owned by these folders belong to other lanes (pickup glows, secret pockets): they count
 ## toward the cap but this test does not ask them to fade.
 const FOREIGN := ["res://pickups/", "res://systems/"]
+## Left exactly as it was at the owner's request (#798): its lamps keep no fade. The cap and the
+## no-shadow rule still apply to it.
+const NO_FADE_CHECK := ["l2_a2_hanging_derrick.tscn"]
 const VentScene := preload("res://levels/props/furnace_vent.tscn")
 const HallScene := preload("res://levels/level5/l5_boss_heart.tscn")
 const CoreScene := preload("res://enemies/boss/boss_core.tscn")
@@ -89,6 +92,8 @@ func test_every_piece_has_at_most_six_static_lights_that_fade_and_cast_no_shadow
 			var where: String = "%s %s" % [path.get_file(), inst.get_path_to(light)]
 			if light.shadow_enabled:
 				fail("%s casts shadows" % where)
+			if path.get_file() in NO_FADE_CHECK:
+				continue
 			if not light.distance_fade_enabled:
 				fail("%s has no distance fade" % where)
 				continue
