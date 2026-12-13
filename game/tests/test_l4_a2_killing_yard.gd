@@ -40,12 +40,12 @@ func test_scene_layout_doors_pickups() -> void:
 		if not bool(exit_door.call("is_locked")):
 			fail("ExitDoor should start locked")
 	# Yard footprint 58 x 48 m.
-	var floor_box: CSGBox3D = scene.get_node("Geometry/Floors/YardFloor") as CSGBox3D
-	if not is_equal_approx(floor_box.size.x, 58.0) or not is_equal_approx(floor_box.size.z, 48.0):
-		fail("yard floor should be 58 x 48 m, got %s" % str(floor_box.size))
-	var annex: CSGBox3D = scene.get_node("Geometry/Floors/AnnexFloor") as CSGBox3D
-	if not is_equal_approx(annex.size.x, 15.0):
-		fail("annex should add 15 m, got %.1f" % annex.size.x)
+	var floor_box: Dictionary = _box(scene, "YardFloor")
+	if not is_equal_approx(floor_box["size"].x, 58.0) or not is_equal_approx(floor_box["size"].z, 48.0):
+		fail("yard floor should be 58 x 48 m, got %s" % str(floor_box["size"]))
+	var annex: Dictionary = _box(scene, "AnnexFloor")
+	if not is_equal_approx(annex["size"].x, 15.0):
+		fail("annex should add 15 m, got %.1f" % annex["size"].x)
 	# Both bunker shutters exist and start shut.
 	for n: String in ["BunkerNorthShutter", "BunkerSouthShutter"]:
 		var s: Node = scene.get_node_or_null(n)
@@ -54,19 +54,19 @@ func test_scene_layout_doors_pickups() -> void:
 		elif not bool(s.call("is_locked")):
 			fail("%s should start locked" % n)
 	# Cover heights 1.1 / 2.2 only, 4+ open tank traps.
-	var traps: Node = scene.get_node("Geometry/TankTraps")
-	if traps.get_child_count() < 4:
+	var traps: Array[String] = _names_under("Geometry/TankTraps")
+	if traps.size() < 4:
 		fail("need 4+ tank traps")
-	for t: Node in traps.get_children():
-		if not is_equal_approx((t as CSGBox3D).size.y, 2.2):
-			fail("tank trap %s height must be 2.2" % t.name)
-	for c: Node in scene.get_node("Geometry/Cover").get_children():
-		var box := c as CSGBox3D
-		if box != null and not (is_equal_approx(box.size.y, 1.1) or is_equal_approx(box.size.y, 2.2)):
-			fail("cover %s height %.2f must be 1.1 or 2.2" % [c.name, box.size.y])
+	for t: String in traps:
+		if not is_equal_approx(float(_box(scene, t)["size"].y), 2.2):
+			fail("tank trap %s height must be 2.2" % t)
+	for c: String in _names_under("Geometry/Cover"):
+		var cover: Dictionary = _box(scene, c)
+		if not cover.is_empty() and not (is_equal_approx(cover["size"].y, 1.1) or is_equal_approx(cover["size"].y, 2.2)):
+			fail("cover %s height %.2f must be 1.1 or 2.2" % [c, cover["size"].y])
 	# Gantry deck at 7 m.
-	var deck: CSGBox3D = scene.get_node("Geometry/Gantry/GantryDeck") as CSGBox3D
-	if absf(deck.global_position.y + deck.size.y * 0.5 - 7.0) > 0.05:
+	var deck: Dictionary = _box(scene, "GantryDeck")
+	if absf(deck["position"].y + deck["size"].y * 0.5 - 7.0) > 0.05:
 		fail("gantry deck top should be 7.0 m")
 	# Pickups: health + ammo on rims and high ledges, a large cache in the annex only.
 	var health_high: bool = false
@@ -307,16 +307,20 @@ func test_containment_before_and_after_expansion() -> void:
 		if lip_y < 2.5:
 			fail("entry drop is only %.1f m, need a one-way drop-in" % lip_y)
 		for group: String in ["Geometry/TankTraps", "Geometry/Cover"]:
-			for n: Node in scene.get_node(group).get_children():
-				var b := n as CSGBox3D
-				var rise: float = lip_y - (b.global_position.y + b.size.y * 0.5)
+			for n: String in _names_under(group):
+				var b: Dictionary = _box(scene, n)
+				if b.is_empty():
+					continue
+				var bpos: Vector3 = b["position"]
+				var bsize: Vector3 = b["size"]
+				var rise: float = lip_y - (bpos.y + bsize.y * 0.5)
 				var disc: float = jv * jv - 2.0 * g * rise
 				if disc <= 0.0:
 					continue
 				var reach: float = Tune.data.player_run_speed * (jv + sqrt(disc)) / g
-				var dist: float = Vector2(b.global_position.x, b.global_position.z - 24.8).length() - 0.5 * minf(b.size.x, b.size.z)
+				var dist: float = Vector2(bpos.x, bpos.z - 24.8).length() - 0.5 * minf(bsize.x, bsize.z)
 				if dist < reach:
-					fail("%s is within a running jump of the drop-in lip" % n.name)
+					fail("%s is within a running jump of the drop-in lip" % n)
 	_cleanup(tree, scene)
 
 
@@ -383,8 +387,8 @@ func test_both_ledges_reachable_by_blast_jump() -> void:
 	var g: float = Tune.data.player_gravity_mps2
 	var v_feet: float = sqrt(2.0 * g * Tune.data.satchel_blast_jump_m)
 	for ledge_name: String in ["Ledge_WestBunker", "Ledge_NorthBunker"]:
-		var ledge := scene.get_node("Geometry/SatchelLedges/%s" % ledge_name) as CSGBox3D
-		var top_y: float = ledge.global_position.y + ledge.size.y * 0.5
+		var ledge: Dictionary = _box(scene, ledge_name)
+		var top_y: float = ledge["position"].y + ledge["size"].y * 0.5
 		if top_y < 5.5 or top_y > 7.0:
 			fail("%s top %.2f m should be 5.5-7 m" % [ledge_name, top_y])
 		if top_y <= Tune.data.player_jump_height_m + 1.0:
@@ -392,7 +396,7 @@ func test_both_ledges_reachable_by_blast_jump() -> void:
 		var landed: bool = false
 		var best_y: float = -99.0
 		for start_dz: float in [1.6, 2.4, 3.2, 4.0]:
-			player.global_position = Vector3(ledge.global_position.x, 0.05, ledge.global_position.z + ledge.size.z * 0.5 + start_dz)
+			player.global_position = Vector3(ledge["position"].x, 0.05, ledge["position"].z + ledge["size"].z * 0.5 + start_dz)
 			player.velocity = Vector3.ZERO
 			await _ticks(tree, 3)
 			player.launch(Vector3(0.0, v_feet, -5.0))
@@ -479,6 +483,28 @@ func _clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> boo
 	if hit.is_empty():
 		return true
 	return (hit["position"] as Vector3).distance_to(to) <= 0.15
+
+
+## #792: the piece is baked, so a named box is its `BoxShape3D` collision shape under `BakedCollision`
+## (same name, same transform). Returns {size, position} or {} when there is none.
+func _box(scene: Node, node_name: String) -> Dictionary:
+	for n: Node in scene.find_children(node_name, "CollisionShape3D", true, false):
+		var cs := n as CollisionShape3D
+		if cs.shape is BoxShape3D:
+			return {"size": (cs.shape as BoxShape3D).size, "position": cs.global_position}
+	return {}
+
+
+## Names of the boxes that were under `group` in the CSG blockout (the baked piece has no nodes under it).
+func _names_under(group: String) -> Array[String]:
+	var out: Array[String] = []
+	var root: Node = (load("res://levels/level4/blockout/l4_a2_killing_yard_blockout.tscn") as PackedScene).instantiate()
+	var holder: Node = root.get_node_or_null(NodePath(group))
+	if holder != null:
+		for c: Node in holder.get_children():
+			out.append(String(c.name))
+	root.free()
+	return out
 
 
 func _load_scene(tree: SceneTree) -> Node3D:
