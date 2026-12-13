@@ -42,9 +42,12 @@ const STRIP: Dictionary = {
 const JOIN_PAINT: Dictionary = {
 	"Seams/RampartJambW": RAMPART_WALL, "Seams/RampartJambE": RAMPART_WALL,
 	"Seams/FoundryLintel": FOUNDRY_WALL,
+	"ExitRun/WallWest": FOUNDRY_WALL, "ExitRun/WallEast": FOUNDRY_WALL, "ExitRun/WallBack": FOUNDRY_WALL,
+	"ExitRun/Ceiling": FOUNDRY_WALL, "ExitRun/Floor": FOUNDRY_FLOOR,
 }
 const RAMPART_WALL := "A1CheckpointRampart/Geometry/Walls/BakedMeshes/BakedMesh_3_m_alcove"
 const FOUNDRY_WALL := "A1Foundry/BakedMeshes/BakedMesh_0_m_wall"
+const FOUNDRY_FLOOR := "A1Foundry/BakedMeshes/BakedMesh_7_m_floor"
 
 ## Full kit from the start.
 const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]

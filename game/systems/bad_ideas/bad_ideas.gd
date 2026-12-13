@@ -3,8 +3,8 @@ extends Node
 ## (D-006 proposal C section 4). This is the Looks class: harmless, they disable nothing, so they never
 ## block points, Marks or badges. Mercy and Spite classes come later.
 ##
-## Unlock: the first three Contraband items reported to the Ledger unlock `ink_only`, `red_ink`,
-## `pinata_dead` in that order; later Contraband is stored for the classes not built yet.
+## Unlock: each Contraband reported to the Ledger unlocks the next two ideas in `IDS` order, so
+## `CONTRABAND_TOTAL` (4) unlock all of them (#1928); Contraband past that is still stored.
 ## Effects exist as child nodes only while the Bad Idea is active AND the run in play is on a level that
 ## was already finished when it started (checked again on every scene change); they hook
 ## `Events.enemy_killed` and a CanvasLayer and never touch weapon, enemy or level scenes.
@@ -24,8 +24,10 @@ const SPARE_PARTS := &"spare_parts"
 ## Spite class (D-006 C section 4): harder on purpose; counts normally and earns a badge.
 const DEAD_WEIGHT := &"dead_weight"
 const PAPER_SKIN := &"paper_skin"
-## Unlock order, proposal C's table order: Looks, Mercy, Spite. Contraband number n unlocks IDS[n-1].
+## Unlock order, proposal C's table order: Looks, Mercy, Spite. See `contraband_needed()`.
 const IDS: Array[StringName] = [INK_ONLY, RED_INK, PINATA_DEAD, HOT_VOLLEY, SPARE_PARTS, DEAD_WEIGHT, PAPER_SKIN]
+## Contraband that unlocks every idea: the total the menus count to.
+const CONTRABAND_TOTAL := 4
 ## Mercy ideas make the run "Borrowed Time": no skill points, Marks or badges.
 const MERCY: Array[StringName] = [HOT_VOLLEY, SPARE_PARTS]
 const SPITE_IDS: Array[StringName] = [DEAD_WEIGHT, PAPER_SKIN]
@@ -45,7 +47,7 @@ var debug_override: bool = false
 ## Where `can_use` reads finished levels. Null = `Progress.shared()`.
 var progress: Progress = null
 
-## Contraband "level:id" keys in the order they were found (all of them, also past the first three).
+## Contraband "level:id" keys in the order they were found (all of them, also past `CONTRABAND_TOTAL`).
 var _contraband: Array[String] = []
 var _active: Array[StringName] = []
 ## Badges earned: level id -> Array of idea ids.
@@ -73,7 +75,13 @@ func unlocked(id: StringName) -> bool:
 		return IDS.has(id)
 	if not IDS.has(id):
 		return false
-	return _contraband.size() >= IDS.find(id) + 1
+	return _contraband.size() >= contraband_needed(id)
+
+
+## How many Contraband unlock this idea (two ideas per Contraband); 0 for an unknown id.
+static func contraband_needed(id: StringName) -> int:
+	var index: int = IDS.find(id)
+	return floori(index / 2.0) + 1 if index >= 0 else 0
 
 
 ## `&"looks"`, `&"mercy"` or `&"spite"` (empty for an unknown id).

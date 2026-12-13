@@ -28,7 +28,7 @@ const KIND_RULES := {
 }
 const LABEL_TITLE := "Bad Ideas"
 const LABEL_CLOSE := "Back"
-const LABEL_LOCKED := "Contraband needed"
+const LABEL_LOCKED := "Contraband needed: %d"
 const LABEL_LOCKED_NAME := "???"
 const LABEL_ON := "ON"
 const LABEL_OFF := "OFF"
@@ -192,9 +192,10 @@ func _style_card(b: Button, id: StringName) -> void:
 		border = PAPER if on else BONE
 		ink = INK if on else PAPER
 		b.text = "%s   [%s]   %s\n%s" % [entry["name"], kind_name, LABEL_ON if on else LABEL_OFF, entry["line"]]
-	else:
-		b.text = "%s   [%s]\n%s" % [LABEL_LOCKED_NAME, kind_name, LABEL_LOCKED]
-	b.tooltip_text = "" if open_card else LABEL_LOCKED
+	var hint: String = "" if open_card else LABEL_LOCKED % int(src.call(&"contraband_needed", id))
+	if not open_card:
+		b.text = "%s   [%s]\n%s" % [LABEL_LOCKED_NAME, kind_name, hint]
+	b.tooltip_text = hint
 	b.focus_mode = Control.FOCUS_ALL if open_card else Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if open_card else Control.CURSOR_ARROW
 	for state: String in ["normal", "pressed", "disabled"]:

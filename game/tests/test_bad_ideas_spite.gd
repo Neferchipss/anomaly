@@ -106,21 +106,21 @@ func _pickups() -> Array:
 	return found
 
 
-func test_locked_until_the_6th_and_7th_contraband() -> void:
+func test_locked_until_the_3rd_and_4th_contraband() -> void:
 	var bi: Node = await _begin(L1)
-	_contraband(bi, 5)
+	_contraband(bi, 2)
 	if bi.call("unlocked", &"dead_weight"):
-		fail("dead_weight unlocked with 5 Contraband")
+		fail("dead_weight unlocked with 2 Contraband")
 	if bi.call("set_active", &"dead_weight", true):
 		fail("a locked Dead Weight could be switched on")
-	_contraband(bi, 6)
+	_contraband(bi, 3)
 	if not bi.call("unlocked", &"dead_weight"):
-		fail("dead_weight still locked after the 6th Contraband")
+		fail("dead_weight still locked after the 3rd Contraband")
 	if bi.call("unlocked", &"paper_skin"):
-		fail("paper_skin unlocked with 6 Contraband")
-	_contraband(bi, 7)
+		fail("paper_skin unlocked with 3 Contraband")
+	_contraband(bi, 4)
 	if not bi.call("unlocked", &"paper_skin"):
-		fail("paper_skin still locked after the 7th Contraband")
+		fail("paper_skin still locked after the 4th Contraband")
 	_end()
 
 
