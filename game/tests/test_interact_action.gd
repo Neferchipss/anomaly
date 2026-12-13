@@ -172,6 +172,95 @@ func test_options_lists_rebinds_and_resets_interact() -> void:
 	await _tree().process_frame
 
 
+func test_swapping_interact_to_space_leaves_no_key_on_two_things() -> void:
+	var menu: OptionsMenu = await _open_menu()
+	menu.start_rebind(&"interact", SettingsScript.KBM)
+	menu._capture(_key(KEY_SPACE))
+	menu.confirm_swap()
+	var s: SettingsScript = menu.settings
+	_expect_codes(s, &"interact", SettingsScript.KBM, "key:%d" % KEY_SPACE)
+	_expect_codes(s, &"grapple", SettingsScript.KBM, "key:%d" % KEY_SPACE)
+	_expect_codes(s, &"jump", SettingsScript.KBM, "key:%d" % KEY_E)
+	_expect_no_double_binding(s, SettingsScript.KBM)
+	await _close_menu(menu)
+
+
+func test_swapping_interact_to_pad_a_leaves_no_button_on_two_things() -> void:
+	var menu: OptionsMenu = await _open_menu()
+	menu.start_rebind(&"interact", SettingsScript.PAD)
+	menu._capture(_pad(JOY_BUTTON_A))
+	menu.confirm_swap()
+	var s: SettingsScript = menu.settings
+	_expect_codes(s, &"interact", SettingsScript.PAD, "joy:%d" % JOY_BUTTON_A)
+	_expect_codes(s, &"reload", SettingsScript.PAD, "joy:%d" % JOY_BUTTON_A)
+	_expect_codes(s, &"jump", SettingsScript.PAD, "joy:%d" % JOY_BUTTON_X)
+	_expect_no_double_binding(s, SettingsScript.PAD)
+	await _close_menu(menu)
+
+
+func test_swapping_grapple_to_space_takes_interact_with_it() -> void:
+	var menu: OptionsMenu = await _open_menu()
+	menu.start_rebind(&"grapple", SettingsScript.KBM)
+	menu._capture(_key(KEY_SPACE))
+	menu.confirm_swap()
+	var s: SettingsScript = menu.settings
+	_expect_codes(s, &"grapple", SettingsScript.KBM, "key:%d" % KEY_SPACE)
+	_expect_codes(s, &"interact", SettingsScript.KBM, "key:%d" % KEY_SPACE)
+	_expect_codes(s, &"jump", SettingsScript.KBM, "key:%d" % KEY_E)
+	_expect_no_double_binding(s, SettingsScript.KBM)
+	await _close_menu(menu)
+
+
+func _open_menu() -> OptionsMenu:
+	DirAccess.remove_absolute(TEST_PATH)
+	InputMap.load_from_project_settings()
+	var menu: OptionsMenu = OPTIONS.instantiate()
+	menu.settings = SettingsScript.new(TEST_PATH)
+	_tree().root.add_child(menu)
+	await _tree().process_frame
+	menu.open()
+	return menu
+
+
+func _close_menu(menu: OptionsMenu) -> void:
+	menu.queue_free()
+	DirAccess.remove_absolute(TEST_PATH)
+	InputMap.load_from_project_settings()
+	await _tree().process_frame
+
+
+func _expect_codes(s: SettingsScript, action: StringName, device: StringName, code: String) -> void:
+	var codes: PackedStringArray = _codes(s, action, device)
+	if codes != PackedStringArray([code]):
+		fail("%s %s is %s, want %s" % [action, device, codes, code])
+
+
+func _codes(s: SettingsScript, action: StringName, device: StringName) -> PackedStringArray:
+	var codes := PackedStringArray()
+	for ev: InputEvent in s.get_events(action, device):
+		codes.append(SettingsScript.encode_event(ev))
+	return codes
+
+
+## Only Interact may share a binding, with Grapple or with Reload.
+func _expect_no_double_binding(s: SettingsScript, device: StringName) -> void:
+	var users: Dictionary = {}
+	for action: StringName in SettingsScript.ACTIONS:
+		for code: String in _codes(s, action, device):
+			for other: StringName in users.get(code, []):
+				var pair: Array = [action, other]
+				if not (pair.has(&"interact") and (pair.has(&"grapple") or pair.has(&"reload"))):
+					fail("%s does both %s and %s" % [code, other, action])
+			users[code] = users.get(code, []) + [action]
+
+
+func _pad(button: JoyButton) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.button_index = button
+	e.pressed = true
+	return e
+
+
 func _key(code: Key) -> InputEventKey:
 	var e := InputEventKey.new()
 	e.physical_keycode = code
