@@ -5,6 +5,8 @@ extends Node3D
 ## Mesh nodes on the slab with "chevron" in their name are the locked marking (DESIGN, Arena rules): they show
 ## while the door is locked and hide once it is fully open (the raised slab is still in view above the doorway).
 
+const PaintedMetal := preload("res://levels/props/painted_metal.gd")
+
 enum State { OPEN, CLOSING, CLOSED, OPENING }
 
 signal locked()
@@ -24,6 +26,7 @@ var _tween: Tween
 func _ready() -> void:
 	add_to_group(&"arena_door")
 	_slab.sync_to_physics = false
+	PaintedMetal.paint(self)
 	if start_locked:
 		lock(true)
 	else:
