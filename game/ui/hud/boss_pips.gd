@@ -60,7 +60,12 @@ func on_boss_started(weakpoints_per_phase: Array) -> void:
 func on_boss_phase_changed(phase: int) -> void:
 	if _current == 0:
 		return
-	_current = clampi(phase, 1, PHASES + 1)
+	var entered: int = clampi(phase, 1, PHASES + 1)
+	# The same phase again is a retry: its weakpoints and every later phase's are back.
+	if entered == _current:
+		for i: int in range(entered - 1, _remaining.size()):
+			_remaining[i] = _per_phase[i]
+	_current = entered
 	_alive = _remaining_for(_current)
 	queue_redraw()
 
