@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_stage.tscn" id="1_stage"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_arm_grip.tscn" id="2_grip"]
+
+[node name="LabProof" type="Node3D"]
+
+[node name="Stage" parent="." instance=ExtResource("1_stage")]
+
+[node name="GripLit" parent="." instance=ExtResource("2_grip")]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, -0.3, 0.722, -0.02)
+vein_glow = 1.0

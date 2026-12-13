@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://art/props/title_sign/title_sign.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art/props/title_sign/title_sign.glb" id="2"]
+
+[node name="TitleSign" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]

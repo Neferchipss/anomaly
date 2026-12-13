@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
 [ext_resource type="Script" path="res://levels/level2/l2_c2a_riggers_gap.gd" id="2_script"]
@@ -141,6 +141,15 @@ fog_density = 0.2
 fog_depth_begin = 50.0
 fog_depth_end = 220.0
 
+[sub_resource type="BoxShape3D" id="shape_pylon_low"]
+size = Vector3(1.2, 16.5, 1.2)
+
+[sub_resource type="BoxShape3D" id="shape_pylon_mid"]
+size = Vector3(1.2, 17.5, 1.2)
+
+[sub_resource type="BoxShape3D" id="shape_pylon_far"]
+size = Vector3(1.2, 26, 1.2)
+
 [node name="L2C2ARiggersGap" type="Node3D"]
 script = ExtResource("2_script")
 
@@ -235,6 +244,12 @@ use_collision = true
 size = Vector3(3, 12, 0.5)
 material = SubResource("m_rust")
 
+[node name="TrenchWallFarUnderRamp" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -6.45, -147.75)
+use_collision = true
+size = Vector3(10, 11.1, 0.5)
+material = SubResource("m_rust")
+
 [node name="Landing" type="CSGBox3D" parent="Geometry/Floors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -191)
 use_collision = true
@@ -277,11 +292,13 @@ size = Vector3(1.8, 0.4, 0.7)
 material = SubResource("m_chalk")
 
 [node name="RiggerScaffold" type="CSGBox3D" parent="Geometry/Story"]
+use_collision = true
 transform = Transform3D(0.97815, 0.20791, 0, -0.20791, 0.97815, 0, 0, 0, 1, -10.5, 3, -75)
 size = Vector3(0.4, 5, 0.4)
 material = SubResource("m_girder")
 
 [node name="RiggerSpool" type="CSGBox3D" parent="Geometry/Story"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.2, -69.5)
 size = Vector3(1.2, 1.2, 1.2)
 material = SubResource("m_dark")
@@ -292,8 +309,8 @@ size = Vector3(0.2, 3, 6)
 material = SubResource("m_chalk")
 
 [node name="Pylon1" type="CSGBox3D" parent="Geometry/Story"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -130)
-size = Vector3(1.2, 16, 1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -130)
+size = Vector3(1.2, 19, 1.2)
 material = SubResource("m_girder")
 
 [node name="Pylon3" type="CSGBox3D" parent="Geometry/Story"]
@@ -302,9 +319,27 @@ size = Vector3(1.2, 27.5, 1.2)
 material = SubResource("m_girder")
 
 [node name="Pylon2" type="CSGBox3D" parent="Geometry/Story"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -148)
-size = Vector3(1.2, 14, 1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -148)
+size = Vector3(1.2, 19, 1.2)
 material = SubResource("m_girder")
+
+[node name="PylonFoot1" type="StaticBody3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.75, -130)
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Story/PylonFoot1"]
+shape = SubResource("shape_pylon_low")
+
+[node name="PylonFoot2" type="StaticBody3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.25, -147.9)
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Story/PylonFoot2"]
+shape = SubResource("shape_pylon_mid")
+
+[node name="PylonFoot3" type="StaticBody3D" parent="Geometry/Story"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 2, -139)
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Story/PylonFoot3"]
+shape = SubResource("shape_pylon_far")
 
 [node name="DeadCable0" type="CSGBox3D" parent="Geometry/Story"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 13, -62)
