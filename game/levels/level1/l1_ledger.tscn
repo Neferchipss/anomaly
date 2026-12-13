@@ -64,7 +64,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -5, -253.6)
 kind = "jar"
 
 [node name="CisternCrateRim" parent="Props" instance=ExtResource("1_brk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -5, -239.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -5, -235.4)
 
 [node name="CulvertLampCable" parent="Props" instance=ExtResource("1_brk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -1.9, -287)
