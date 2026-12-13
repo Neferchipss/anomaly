@@ -24,6 +24,8 @@ signal attack_started(kind: StringName)
 signal tell_started(kind: StringName, seconds: float)
 ## The attack's damage moment passed; `hit` says whether it hurt the target.
 signal attack_landed(kind: StringName, hit: bool)
+## The tell is over and the arm starts its blow.
+signal strike_started(kind: StringName)
 ## The attack or recoil is over and the arm can be told to attack again.
 signal attack_finished(kind: StringName)
 signal joint_exposed(on: bool)
@@ -411,7 +413,6 @@ func attack(kind: StringName) -> bool:
 			var r: float = Tune.data.boss_arm_slam_radius_m
 			circle.scale = Vector3(r, 1.0, r)
 			circle.visible = true
-			_play_tone(220.0, 0.5, 0.25)
 		&"sweep":
 			_strike_s = Tune.data.boss_arm_sweep_swing_s
 			var flat: Vector3 = aim - global_position
@@ -419,12 +420,10 @@ func attack(kind: StringName) -> bool:
 			_sweep_dir = flat.normalized() if flat.length() > 0.01 else -global_basis.z
 			_sweep_floor_y = _floor_y_below(aim)
 			_sweep_prev_deg = _sweep_deg(0.0)
-			_play_tone(70.0, _tell_s, 0.5) # low horn
 		&"jab":
 			_strike_s = Tune.data.boss_arm_jab_strike_s
 			jab_attack.arm()
 			parry_tell.start_tell(_tell_s)
-			_play_tone(1320.0, 0.35, 0.3) # chime
 	attack_started.emit(kind)
 	tell_started.emit(kind, _tell_s)
 	return true
@@ -445,6 +444,7 @@ func _step(delta: float) -> void:
 			if _t >= _tell_s:
 				state = State.STRIKE
 				_t = 0.0
+				strike_started.emit(current_kind)
 		State.STRIKE:
 			_t += delta
 			_pose_strike()
@@ -631,7 +631,6 @@ func _on_joint_died(_source: Node, _by_weakpoint: bool) -> void:
 	_tear_t = 0.0
 	_ramp_due = true
 	joint_hurtbox.set_deferred(&"collision_layer", 0)
-	_play_tone(55.0, 1.0, 0.6)
 	destroyed.emit()
 
 
@@ -840,26 +839,6 @@ func _pose_recoil() -> void:
 	_clip(&"jab", lerpf(CLIP_HIT[&"jab"], _clip_length(&"jab"), k))
 	var knocked: Transform3D = _recover_from.translated_local(Vector3(0.0, 0.0, RECOIL_KNOCK_M))
 	rig.transform = knocked.interpolate_with(_idle_xf(), _ease(k))
-
-
-# --- audio -----------------------------------------------------------------------------------
-
-func _play_tone(freq: float, seconds: float, volume: float) -> void:
-	if audio == null:
-		return
-	var rate := 22050
-	var count: int = int(rate * seconds)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	for i: int in count:
-		var env: float = minf(1.0, float(count - i) / float(rate) * 6.0) * minf(1.0, float(i) / 200.0)
-		data.encode_s16(i * 2, int(sin(TAU * freq * float(i) / float(rate)) * env * volume * 32000.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = rate
-	wav.data = data
-	audio.stream = wav
-	audio.play()
 
 
 ## Where the attack visibly starts; the shared token pool's on-screen check reads it.

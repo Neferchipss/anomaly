@@ -19,13 +19,13 @@ func _init() -> void:
 
 ## Every take of sound `id`, loaded once. Loops get their loop flag set here (the stream is the same object
 ## the import made, so this does not depend on the `.import` file).
-static func load_takes(id: StringName, loop: bool = false) -> Array:
-	var key := "%s|%s" % [id, loop]
+static func load_takes(id: StringName, loop: bool = false, dir: String = DIR) -> Array:
+	var key := "%s|%s|%s" % [dir, id, loop]
 	if _cache.has(key):
 		return _cache[key]
 	var takes: Array = []
 	for n: int in range(1, MAX_TAKES + 1):
-		var path := "%s/%s_%02d.ogg" % [DIR, id, n]
+		var path := "%s/%s_%02d.ogg" % [dir, id, n]
 		var stream: AudioStream = _load(path)
 		if stream == null:
 			continue
