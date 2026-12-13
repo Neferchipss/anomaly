@@ -49,6 +49,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 | Codex and enemy introductions (#1953) | `game/ui/codex/` | Words live in `codex_entries.gd`. `EnemyIntro` (in `hud.tscn`, off with `enemy_intros`, off headless unless `EnemyCodex.intros_in_headless`), `CodexScreen` (pause + title), `EnemyModelView` (shows only the enemy's `VisualRoot`, never the live enemy). Seen enemies: autoload `EnemyCodex` (`export_data` / `import_data`, `user://codex.cfg`). A new enemy type needs an entry whose `weakpoints` match its scene (`test_enemy_codex.gd`) |
 | UI kit (#2014) | `game/ui/kit/` | `MetalPlate` (Button), `PlateLabel`, `WeldBar`, `DotNumber`, `SpringScreen` (put content under it; it animates its own scale), `deadpump_theme.tres` (Label variations `StencilPlate` / `Heading` / `Body`). Screens use only these. The focused plate glows by itself; set `glow` only for a selected thing without focus. All states: `kit_sheet.tscn` |
 
+| 3D comic player (#2025) | `game/ui/cinematic/comic_player.tscn` (`ComicPlayer`) | Add it, connect `finished` (and `handover`), then `play(ComicScript)`: pages -> `ComicPanel`s (outline on a 1920x1080 page, `scene_path`, animation, length, caption, voice, sounds, transition). Scenes load in the background; at most two live, finished panels are stills. Nodes in group `comic_break` in a panel scene are drawn over the border. Captions follow `story_captions`. Example: `cinematic/demo/demo_comic.tres`; proofs and frame-time bench: `cinematic/proof/`. A camera culls lights by layer: an extra camera on another layer needs the lights on it too. MSAA on a panel viewport loses the comic outline |
+
 ## Structure
 | Thing | Where |
 |---|---|

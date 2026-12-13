@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="ComicScript" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://ui/cinematic/comic_script.gd" id="1"]
+[ext_resource type="Script" path="res://ui/cinematic/comic_page.gd" id="2"]
+[ext_resource type="Script" path="res://ui/cinematic/comic_panel.gd" id="3"]
+
+[sub_resource type="Resource" id="a"]
+script = ExtResource("3")
+outline = PackedVector2Array(40, 40, 1180, 40, 1100, 520, 40, 520)
+scene_path = "res://ui/cinematic/demo/placeholder_street.tscn"
+animation = &"move"
+length = 2.5
+caption = "The town sold its water. Then it sold the pumps."
+transition = 0
+
+[sub_resource type="Resource" id="b"]
+script = ExtResource("3")
+outline = PackedVector2Array(1220, 40, 1880, 40, 1880, 520, 1140, 520)
+scene_path = "res://ui/cinematic/demo/placeholder_pump.tscn"
+animation = &"move"
+length = 2.0
+caption = "One of them still runs."
+transition = 0
+pulse_on_beat = true
+
+[sub_resource type="Resource" id="c"]
+script = ExtResource("3")
+outline = PackedVector2Array(40, 560, 1880, 560, 1880, 1040, 960, 1000, 40, 1040)
+scene_path = "res://ui/cinematic/demo/placeholder_street.tscn"
+animation = &"move"
+length = 2.5
+caption = "Somebody has to go and switch it off."
+transition = 1
+
+[sub_resource type="Resource" id="d"]
+script = ExtResource("3")
+outline = PackedVector2Array(60, 120, 1080, 60, 1020, 1020, 60, 960)
+scene_path = "res://ui/cinematic/demo/placeholder_figure.tscn"
+animation = &"move"
+length = 2.5
+caption = "Somebody was me."
+transition = 0
+break_bleed = 170.0
+
+[sub_resource type="Resource" id="e"]
+script = ExtResource("3")
+outline = PackedVector2Array(1320, 100, 1860, 60, 1860, 1020, 1260, 960)
+scene_path = "res://ui/cinematic/demo/placeholder_pump.tscn"
+animation = &"move"
+length = 2.0
+transition = 3
+
+[sub_resource type="Resource" id="f"]
+script = ExtResource("3")
+outline = PackedVector2Array(360, 140, 1560, 140, 1560, 940, 360, 940)
+scene_path = "res://ui/cinematic/demo/placeholder_figure.tscn"
+animation = &"move"
+length = 2.0
+caption = "I did not ask for it."
+transition = 4
+
+[sub_resource type="Resource" id="g"]
+script = ExtResource("3")
+outline = PackedVector2Array(360, 140, 1560, 140, 1560, 940, 360, 940)
+scene_path = "res://ui/cinematic/demo/placeholder_pump.tscn"
+animation = &"move"
+length = 2.0
+transition = 0
+
+[sub_resource type="Resource" id="h"]
+script = ExtResource("3")
+outline = PackedVector2Array(980, 560, 1800, 520, 1860, 1040, 940, 1000)
+scene_path = "res://ui/cinematic/demo/placeholder_street.tscn"
+animation = &"move"
+length = 2.5
+caption = "Deadpump."
+transition = 2
+
+[sub_resource type="Resource" id="page1"]
+script = ExtResource("2")
+background = 0
+panels = Array[ExtResource("3")]([SubResource("a"), SubResource("b"), SubResource("c")])
+
+[sub_resource type="Resource" id="page2"]
+script = ExtResource("2")
+background = 1
+panels = Array[ExtResource("3")]([SubResource("d"), SubResource("e")])
+
+[sub_resource type="Resource" id="page3"]
+script = ExtResource("2")
+background = 0
+panels = Array[ExtResource("3")]([SubResource("f")])
+
+[sub_resource type="Resource" id="page4"]
+script = ExtResource("2")
+background = 1
+panels = Array[ExtResource("3")]([SubResource("g"), SubResource("h")])
+
+[resource]
+script = ExtResource("1")
+pages = Array[ExtResource("2")]([SubResource("page1"), SubResource("page2"), SubResource("page3"), SubResource("page4")])

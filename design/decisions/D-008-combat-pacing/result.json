@@ -1,0 +1,148 @@
+{
+  "counted_at": "2026-12-13T21:24:16.391Z",
+  "outcome": "winner",
+  "winner": "A",
+  "pass_score": 60,
+  "quorum": "degraded",
+  "tie_note": null,
+  "weights": {
+    "pillars": 3,
+    "fit": 2,
+    "fun": 2,
+    "buildable": 2,
+    "clarity": 1
+  },
+  "voters": [
+    {
+      "id": "nefer-voter-claude-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-3",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-4",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-5",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "A",
+      "score": 83.5,
+      "fit": 4.6,
+      "ballots": 5
+    },
+    {
+      "p": "C",
+      "score": 68.5,
+      "fit": 3.8,
+      "ballots": 5
+    },
+    {
+      "p": "B",
+      "score": 61.5,
+      "fit": 3.2,
+      "ballots": 5
+    }
+  ],
+  "matrix": {
+    "A": {
+      "nefer-voter-claude-1": 85,
+      "nefer-voter-claude-2": 85,
+      "nefer-voter-claude-3": 75,
+      "nefer-voter-claude-4": 83,
+      "nefer-voter-claude-5": 90
+    },
+    "B": {
+      "nefer-voter-claude-1": 60,
+      "nefer-voter-claude-2": 57,
+      "nefer-voter-claude-3": 63,
+      "nefer-voter-claude-4": 57,
+      "nefer-voter-claude-5": 70
+    },
+    "C": {
+      "nefer-voter-claude-1": 75,
+      "nefer-voter-claude-2": 65,
+      "nefer-voter-claude-3": 83,
+      "nefer-voter-claude-4": 65,
+      "nefer-voter-claude-5": 55
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "A-v1-1",
+      "to": "A",
+      "change": "In (c) replace the 0.2 s pre-impact crescendo press cue with a chime that rises and peaks at contact; ship tell length changes first.",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "A-v1-2",
+      "to": "A",
+      "change": "In (d) hunt starts after 8 s without damage; the edge chevron appears only if hunting has failed for a further 6 s.",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "A-v2-1",
+      "to": "A",
+      "change": "Threat check counts the current wave's survivors plus carried heavies, not every live enemy in the arena.",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "A-v2-2 + A-v4-1",
+      "to": "A",
+      "change": "Ship order: Rage kill bonus, then tell constants, then threat advance with a static wave-file test, then hunt; chevron stays cut unless a playtest shows hunt failing.",
+      "by": "nefer-voter-claude-2, nefer-voter-claude-4",
+      "support": 2,
+      "passed": false
+    },
+    {
+      "id": "C-v3-1",
+      "to": "C",
+      "change": "Drop the overlap cap and the chevron toggle; reuse the existing LastEnemyMarker (ui/hud/last_enemy_marker.gd) and build only the hunt behaviour.",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "A-v4-2",
+      "to": "A",
+      "change": "Threat advance sums only the current wave's enemies (keep current_wave_alive bookkeeping); drop the all-waves sum.",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "A-v5-1",
+      "to": "A",
+      "change": "Hunt starts after 8 s without damage; chevron only after 12 s.",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "A-v5-2",
+      "to": "A",
+      "change": "Ship Rage kill bonus and threat advance first; tell ladder is retune-only, applied where the change is 0.1 s or less.",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    }
+  ],
+  "problems": []
+}
