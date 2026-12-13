@@ -1,0 +1,13 @@
+{
+ "scene": "res://levels/level5/l5_a1_furnace_foundry.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1600,
+ "height": 900,
+ "initial_settle_frames": 30,
+ "default_settle_frames": 20,
+ "shots": [
+  {"name": "task-1808-after-hall", "position": [-6, 1.7, 15], "look_at": [4, 1.5, -8], "fov": 75},
+  {"name": "task-1808-after-cover", "position": [-14, 1.7, 3], "look_at": [-4, 1.0, -8], "fov": 75},
+  {"name": "task-1808-after-ring", "position": [17, 7.7, 15], "look_at": [-6, 4.0, -8], "fov": 80}
+ ]
+}

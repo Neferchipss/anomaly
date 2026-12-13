@@ -36,8 +36,9 @@ func test_l5_kites_under_ceiling_and_never_still() -> void:
 	var clock := SimClock.new()
 	scene.add_child(clock)
 	var player: Node3D = scene.get_node("Player")
-	var ceiling: CSGBox3D = scene.get_node("Geometry/Walls/Ceiling") as CSGBox3D
-	var ceiling_y: float = ceiling.global_position.y - ceiling.size.y * 0.5
+	# The arena is baked (#1808): the ceiling is the collider of the same name in BakedCollision.
+	var ceiling: CollisionShape3D = scene.get_node("BakedCollision/Ceiling") as CollisionShape3D
+	var ceiling_y: float = ceiling.global_position.y - (ceiling.shape as BoxShape3D).size.y * 0.5
 	var margin: float = Tune.data.kite_ceiling_margin_m
 	var arena: Node = scene.get_node("Arena")
 	# Walking onto the trigger ring locks the arena and starts Wave 1 (2 Kites in its chutes).

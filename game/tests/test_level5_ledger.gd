@@ -192,7 +192,10 @@ func test_a_cover_crate_takes_over_its_cover_box() -> void:
 	# the assembled level bakes its CSG boxes to meshes (#967): the cover box is then a MeshInstance3D with no body
 	var box := scene.get_node("A1Foundry/Geometry/Cover/Cover_N1") as Node3D
 	var crate: Breakable = scene.get_node("L5Ledger/Breakables/CoverCrate_N1")
-	if box.get_node_or_null(^"Body") != null or (box is CSGShape3D and (box as CSGShape3D).use_collision):
+	# the baked arena (#1808) keeps the box as a mesh, its collider is the shape of the same name in BakedCollision
+	var baked := scene.get_node_or_null("A1Foundry/BakedCollision/Cover_N1") as CollisionShape3D
+	if box.get_node_or_null(^"Body") != null or (box is CSGShape3D and (box as CSGShape3D).use_collision) \
+			or (not (box is CSGShape3D) and (baked == null or not baked.disabled)):
 		fail("the cover box still collides on its own")
 	if not box.visible:
 		fail("the cover box should show until it is broken")
