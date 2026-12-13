@@ -134,6 +134,34 @@ func _tokens(label: String) -> PackedStringArray:
 	return label.replace(" + ", " / ").split(" / ", false)
 
 
+## #1703: a stick direction bound to an action names the stick, not the keyboard key.
+func test_stick_direction_binding_names_the_stick() -> void:
+	const ACTION := &"test_1703_stick"
+	InputMap.add_action(ACTION)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_G
+	InputMap.action_add_event(ACTION, key)
+	var up := InputEventJoypadMotion.new()
+	up.axis = JOY_AXIS_LEFT_Y
+	up.axis_value = -1.0
+	InputMap.action_add_event(ACTION, up)
+	var ls_up: String = InputGlyphs.get_action_label(ACTION, true)
+	InputMap.action_erase_events(ACTION)
+	InputMap.action_add_event(ACTION, key)
+	var left := InputEventJoypadMotion.new()
+	left.axis = JOY_AXIS_RIGHT_X
+	left.axis_value = -1.0
+	InputMap.action_add_event(ACTION, left)
+	var rs_left: String = InputGlyphs.get_action_label(ACTION, true)
+	InputMap.erase_action(ACTION)
+	if ls_up != "LS UP":
+		fail("left stick up should read LS UP, got %s" % ls_up)
+	if rs_left != "RS LEFT":
+		fail("right stick left should read RS LEFT, got %s" % rs_left)
+	if InputMap.has_action(ACTION):
+		fail("the test action must be removed")
+
+
 func _free(node: Node) -> void:
 	if node.get_parent() != null:
 		node.get_parent().remove_child(node)

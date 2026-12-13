@@ -64,3 +64,23 @@ func test_death_in_silence_stops_it() -> void:
 		fail("a death inside the wait must stop the ending")
 	Events.level_completed.disconnect(cb)
 	lvl.free()
+
+
+func test_paused_silence_does_not_complete() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var lvl := await _spawn(tree)
+	var n: Array[int] = [0]
+	var cb := func(id: StringName, _t: float) -> void:
+		if id == &"level_5":
+			n[0] += 1
+	Events.level_completed.connect(cb)
+	await _wait(tree, 0.5)
+	Events.boss_defeated.emit()
+	tree.paused = true
+	await _wait(tree, 5.0)
+	var done_while_paused: int = n[0]
+	tree.paused = false
+	Events.level_completed.disconnect(cb)
+	lvl.free()
+	if done_while_paused != 0:
+		fail("level_completed fired while paused")

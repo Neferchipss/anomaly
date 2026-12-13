@@ -135,10 +135,10 @@ func test_cabled_brute_takes_25_percent_from_tank_burst() -> void:
 	var tank: Node = brute.call(&"get_tank_hitbox")
 	var blasts: Array[float] = []
 	brute.connect(&"tank_detonated", func(d: float) -> void: blasts.append(d))
-	tank.call(&"hit", 60.0, null)
-	await _real_seconds(0.08)
-	tank.call(&"hit", 60.0, null)
-	await _real_seconds(0.08)
+	for _i: int in 5: # as many shots as the tank takes; its health is a balance number
+		if blasts.is_empty():
+			tank.call(&"hit", 60.0, null)
+			await _real_seconds(0.08)
 	if blasts.size() != 1:
 		fail("the cabled Brute's tank should detonate once, got %d" % blasts.size())
 		_cleanup(root)
@@ -215,7 +215,7 @@ func test_crown_break_staggers_allies_at_x2_5() -> void:
 
 func _break_drum(brute: Node) -> void:
 	var drum: Node = brute.call(&"get_drum_hitbox")
-	for _i: int in 3:
+	for _i: int in 4:
 		drum.call(&"hit", 60.0, null)
 		await _real_seconds(0.06)
 	if not bool(brute.call(&"is_drum_broken")):

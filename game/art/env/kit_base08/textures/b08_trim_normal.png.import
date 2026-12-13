@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgrt6sot16gdf"
 path.s3tc="res://.godot/imported/b08_trim_normal.png-589f3167fd82cd1f817fa689dff99d0b.s3tc.ctex"
+path.etc2="res://.godot/imported/b08_trim_normal.png-589f3167fd82cd1f817fa689dff99d0b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/env/kit_base08/textures/b08_trim_normal.png"
-dest_files=["res://.godot/imported/b08_trim_normal.png-589f3167fd82cd1f817fa689dff99d0b.s3tc.ctex"]
+dest_files=["res://.godot/imported/b08_trim_normal.png-589f3167fd82cd1f817fa689dff99d0b.s3tc.ctex", "res://.godot/imported/b08_trim_normal.png-589f3167fd82cd1f817fa689dff99d0b.etc2.ctex"]
 
 [params]
 

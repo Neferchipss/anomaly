@@ -890,6 +890,12 @@ func _on_tank_hitbox_broken(_weakpoint_id: StringName) -> void:
 		body_damage_scale = 1.0
 		dealt = damageable.apply_damage(blast, self, false)
 		body_damage_scale = prev_scale
+	if dealt > 0.0:
+		# The blast shows its number at the tank, like any hit (#1725). Not a weakpoint hit: no Rage.
+		var point: Vector3 = global_position
+		if _tank_hitbox is Node3D:
+			point = (_tank_hitbox as Node3D).global_position
+		Events.hit_landed.emit(self, point, global_basis.z, dealt, false, false)
 	tank_detonated.emit(dealt)
 	if not is_dead:
 		apply_stagger(Tune.data.brute_tank_stagger_s, 1.0)

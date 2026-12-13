@@ -145,8 +145,11 @@ func start_run() -> void:
 	if hud != null:
 		_world_root.remove_child(hud)
 		hud.free()
-	_boss = RIG_SCENE.instantiate() as BossController
-	_world_root.add_child(_boss)
+	# the hall brings its own heart (#565); a hall without one gets the rig here
+	_boss = _stage_heart()
+	if _boss == null:
+		_boss = RIG_SCENE.instantiate() as BossController
+		_world_root.add_child(_boss)
 	_rig_wired = false
 	if _stage.has_signal(&"fight_started"):
 		_stage.connect(&"fight_started", _on_fight_started)
@@ -190,9 +193,28 @@ func _exit_tree() -> void:
 	super._exit_tree()
 
 
+## The boss the stage made for itself, or null.
+func _stage_heart() -> BossController:
+	if _stage == null or not _stage.has_method(&"get_heart"):
+		return null
+	return _stage.call(&"get_heart") as BossController
+
+
+## A new attempt gets a new heart from the stage: follow it.
+func _sync_heart() -> void:
+	var heart: BossController = _stage_heart()
+	if heart != null and heart != _boss:
+		_boss = heart
+		_rig_wired = false
+		_wire_rig()
+
+
 func _on_fight_started(_body: Node3D) -> void:
 	_fight_started = true
+	_sync_heart()
 	_wire_rig()
+	if _stage_heart() != null:
+		return # the stage starts its own heart and keeps the phase in step
 	_boss.begin() # a no-op when the fight is already on (the player came back after a death)
 	if _boss.current_phase() >= 1:
 		# the stage re-enters Phase 1 after this signal; put it back where the boss is
@@ -235,6 +257,7 @@ func _on_player_damaged_bot(amount: float, _left: float, source: Node) -> void:
 
 
 func _on_player_respawned_bot() -> void:
+	_sync_heart()
 	_grappled_phase = 0
 	_hook_tries = 0
 	grapples_used_in_phase = 0

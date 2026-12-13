@@ -1,18 +1,23 @@
 class_name HeraldVisual
 extends Node3D
-## Herald rig: `herald.glb` (#521, optimised #849) under the comic shader with an ink hull. Parts:
-## `body`, `stilt_l`, `stilt_r`, `horn_crown` (amber, the only amber on the enemy) and
-## `horn_crown_broken` (hidden until the crown breaks). Colours follow kb/references/herald.md.
+## Herald rig: `herald_rigged_runtime.glb` (#958, wired #1003) under the comic shader with an ink hull.
+## Meshes `herald` (body + stilts), `horn_crown` (amber, the only amber on the enemy) and
+## `horn_crown_broken` (hidden until the crown breaks), all skinned to one skeleton driven by an
+## AnimationTree: the GLB's `idle` / `walk` plus the clips in `herald_anims.gd`. `stilt_l` / `stilt_r`
+## are attachments on the thigh bones. Colours follow kb/references/herald.md.
 
 const AMBER := Color(1.0, 0.698, 0.1216, 1.0) # #ffb21f
 const CROWN_Y := 3.15
-const GLB_LOADER := preload("res://art/weapons/glb_loader.gd")
+const ANIMS := preload("res://enemies/herald/herald_anims.gd")
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
-const GLB_PATH := "res://art/enemies/herald/herald.glb"
-const PART_NAMES: Array[String] = ["body", "stilt_l", "stilt_r", "horn_crown", "horn_crown_broken"]
+const GLB_PATH := "res://art/enemies/herald/herald_rigged_runtime.glb"
+const PART_NAMES: Array[String] = ["herald", "horn_crown", "horn_crown_broken"]
 const HORN_MATERIAL_NAME := "herald_horn"
 const OUTLINE_GROW_M := 0.012
-const BLAST_LEAN_RAD := 0.44 # ~25 degrees
+## The walk clip's planted feet move at this speed at time scale 1 (`tools/rig/characters/herald.json`).
+const WALK_TRAVEL_MPS := 1.35
+## Ground speed at which the walk has fully replaced the idle.
+const WALK_FULL_BLEND_MPS := 1.0
 
 var body: Node3D
 var stilt_l: Node3D
@@ -20,10 +25,17 @@ var stilt_r: Node3D
 var horn_crown: Node3D
 var horn_crown_broken: Node3D
 
-var _lean: float = 0.0
-var _lean_target: float = 0.0
 var _model: Node3D
-var _body_rest_y: float = 0.0
+var _skeleton: Skeleton3D
+var _tree: AnimationTree
+var _move_blend: float = 0.0
+var _telling: bool = false
+var _tell_progress: float = 0.0
+## Seconds left of the strike and recovery after the blast fired.
+var _strike_left: float = 0.0
+var _blast_amount: float = 0.0
+var _buckle_wait: float = 0.0
+var _buckle_amount: float = 0.0
 var _body_meshes: Array[MeshInstance3D] = []
 var _flash_left: float = 0.0
 var _dying: bool = false
@@ -40,6 +52,7 @@ const SPARK := Color(1.0, 0.93, 0.7, 1.0)
 
 
 func _ready() -> void:
+	set_process(false) # only the death buckle runs from _process
 	if body == null:
 		build()
 
@@ -47,32 +60,57 @@ func _ready() -> void:
 func build() -> void:
 	if body != null:
 		return
-	_model = GLB_LOADER.new()
+	var packed := load(GLB_PATH) as PackedScene
+	if packed == null:
+		push_error("HeraldVisual: cannot load %s" % GLB_PATH)
+		return
+	_model = packed.instantiate() as Node3D
 	_model.name = "Model"
-	_model.set("glb_path", GLB_PATH)
-	_model.set("disable_shadows", false)
 	add_child(_model)
 	var parts: Dictionary = {}
 	for part_name: String in PART_NAMES:
 		var part := _model.find_child(part_name, true, false) as MeshInstance3D
-		if part == null:
-			push_error("HeraldVisual: %s has no part %s" % [GLB_PATH, part_name])
-			_model.queue_free()
-			_model = null
-			return
-		parts[part_name] = part
+		if part != null:
+			parts[part_name] = part
+	var skeletons: Array[Node] = _model.find_children("*", "Skeleton3D", true, false)
+	var players: Array[Node] = _model.find_children("*", "AnimationPlayer", true, false)
+	if parts.size() != PART_NAMES.size() or skeletons.is_empty() or players.is_empty():
+		push_error("HeraldVisual: %s lacks a part, the skeleton or the animations" % GLB_PATH)
+		_model.queue_free()
+		_model = null
+		return
+	_skeleton = skeletons[0]
 	EnemyLod.apply(_model, "herald", FAR_LOD_TRIS)
 	_apply_materials(parts)
-	body = parts["body"]
-	stilt_l = parts["stilt_l"]
-	stilt_r = parts["stilt_r"]
+	body = parts["herald"]
 	horn_crown = parts["horn_crown"]
 	horn_crown_broken = parts["horn_crown_broken"]
 	horn_crown_broken.visible = false
-	_body_rest_y = body.position.y
-	for part_name: String in ["body", "stilt_l", "stilt_r"]:
-		_body_meshes.append(parts[part_name])
+	stilt_l = _attach(&"thigh_L")
+	stilt_r = _attach(&"thigh_R")
+	_body_meshes.append(body as MeshInstance3D)
+	_build_tree(players[0])
 	_sync_hitbox()
+
+
+func _attach(bone: StringName) -> BoneAttachment3D:
+	var at := BoneAttachment3D.new()
+	at.name = "%sAttach" % bone
+	_skeleton.add_child(at)
+	at.bone_name = bone
+	return at
+
+
+func _build_tree(player: AnimationPlayer) -> void:
+	var anim_root: Node = player.get_node(player.root_node)
+	var prefix := String(anim_root.get_path_to(_skeleton))
+	# Own library: the imported one is shared by every instance (#1014).
+	player.add_animation_library(ANIMS.LIBRARY,
+			ANIMS.build_library(_skeleton, prefix, Tune.data.herald_blast_tell_s))
+	for clip: StringName in [&"idle", &"walk"]:
+		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	_tree = ANIMS.build_tree(player, prefix)
+	_tree.advance(0.0)
 
 
 ## The glb's materials under the shared comic shader with an ink hull. The horn material
@@ -121,12 +159,19 @@ func get_model() -> Node3D:
 	return _model
 
 
+## Rest-pose mesh space -> world for the skinned crown (it moves rigidly with the `crown` bone).
+func _crown_transform() -> Transform3D:
+	var bone: int = _skeleton.find_bone("crown")
+	return _skeleton.global_transform * _skeleton.get_bone_global_pose(bone) \
+			* _skeleton.get_bone_global_rest(bone).affine_inverse()
+
+
 ## Centre of the real crown mesh in world space.
 func _crown_centre() -> Vector3:
 	var mi := horn_crown as MeshInstance3D
 	if mi == null or mi.mesh == null:
 		return horn_crown.global_position
-	return mi.global_transform * mi.get_aabb().get_center()
+	return _crown_transform() * mi.get_aabb().get_center()
 
 
 ## The scene's `CrownHitbox` (a sibling of the visual root) rides on the real crown mesh.
@@ -157,29 +202,76 @@ func break_crown() -> void:
 		horn_crown_broken.visible = true
 
 
-## Leans back during the horn-blast tell, springs forward on the blast.
+## The horn-blast wind-up starts (true) or stops (false). The herald's tell timer drives the pose.
 func set_blast_lean(active: bool) -> void:
-	_lean_target = BLAST_LEAN_RAD if active else 0.0
+	_telling = active
+	if active:
+		_tell_progress = 0.0
+		_strike_left = 0.0
+
+
+## 0..1 through the tell.
+func set_blast_progress(progress: float) -> void:
+	_tell_progress = clampf(progress, 0.0, 1.0)
+
+
+## The blast fired: strike and recover.
+func play_blast() -> void:
+	if _tree == null or _dying:
+		return
+	_telling = false
+	_strike_left = ANIMS.BLAST_AFTER_S
+	_blast_amount = 1.0
+	_tree.set(&"parameters/blast_seek/seek_request", Tune.data.herald_blast_tell_s)
+
+
+## A cable went out: throw the horns and fists forward.
+func play_cast() -> void:
+	if _tree != null and not _dying:
+		_tree.set(&"parameters/cast/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+func is_casting() -> bool:
+	return _tree != null and bool(_tree.get(&"parameters/cast/active"))
 
 
 func flash(_is_weakpoint: bool) -> void:
 	_flash_left = 0.08
 
 
+## `moving` is ground speed over `herald_walk_speed`.
 func update_pose(delta: float, moving: float) -> void:
-	if body == null or stilt_l == null or _dying:
+	if body == null or _tree == null or _dying:
 		return
-	_lean = lerpf(_lean, _lean_target, clampf(delta * 12.0, 0.0, 1.0))
-	body.rotation.x = -_lean
-	# Two-beat stilt stride.
-	var t: float = float(Time.get_ticks_msec()) * 0.004
-	var swing: float = sin(t) * 0.25 * clampf(moving, 0.0, 1.0)
-	stilt_l.rotation.x = swing
-	stilt_r.rotation.x = -swing
-	var spread: float = _lean * 0.6
-	stilt_l.rotation.z = spread
-	stilt_r.rotation.z = -spread
+	var speed: float = maxf(moving, 0.0) * Tune.data.herald_walk_speed
+	_move_blend = move_toward(_move_blend, clampf(speed / WALK_FULL_BLEND_MPS, 0.0, 1.0), delta * 5.0)
+	_tree.set(&"parameters/move/blend_amount", _move_blend)
+	# Backing away from the player plays the stride in reverse.
+	var walker := get_parent() as CharacterBody3D
+	var backwards: bool = walker != null and walker.velocity.dot(-walker.global_basis.z) < -0.1
+	_tree.set(&"parameters/walk_scale/scale", speed / WALK_TRAVEL_MPS * (-1.0 if backwards else 1.0))
+	if _telling:
+		_blast_amount = move_toward(_blast_amount, 1.0, delta * 10.0)
+		_tree.set(&"parameters/blast_seek/seek_request", _tell_progress * Tune.data.herald_blast_tell_s)
+	elif _strike_left > 0.0:
+		_strike_left = maxf(0.0, _strike_left - delta)
+	else:
+		_blast_amount = move_toward(_blast_amount, 0.0, delta * 4.0)
+	_tree.set(&"parameters/blast/blend_amount", _blast_amount)
+	_tree.advance(delta)
 	_sync_hitbox()
+
+
+## Folds the stilts once the Herald is dead.
+func _process(delta: float) -> void:
+	if _buckle_wait > 0.0:
+		_buckle_wait -= delta
+		return
+	_buckle_amount = move_toward(_buckle_amount, 1.0, delta / TOPPLE_BUCKLE_S)
+	_tree.set(&"parameters/buckle/blend_amount", _buckle_amount * _buckle_amount)
+	_tree.advance(0.0)
+	if _buckle_amount >= 1.0:
+		set_process(false)
 
 
 func _flat_mat(color: Color) -> StandardMaterial3D:
@@ -213,15 +305,11 @@ func play_death(by_weakpoint: bool) -> void:
 		delay = CROWN_BURST_S
 	else:
 		_drop_horns()
+	_buckle_wait = delay
+	set_process(true)
 	var tw: Tween = create_tween()
 	tw.tween_interval(delay)
-	# Buckle: stilts fold, torso drops and tips a little.
-	tw.set_parallel(true)
-	tw.tween_property(stilt_l, "rotation:x", -0.5, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(stilt_r, "rotation:x", 0.35, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(body, "position:y", _body_rest_y - 0.45, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
 	tw.tween_property(self, "rotation:x", -0.2, TOPPLE_BUCKLE_S).set_trans(Tween.TRANS_QUAD)
-	tw.set_parallel(false)
 	# Fall forward about the feet, accelerating, with a small rebound on impact.
 	tw.tween_property(self, "rotation:x", -PI * 0.5, TOPPLE_FALL_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.tween_property(self, "rotation:x", -PI * 0.5 + 0.06, 0.08)
@@ -257,9 +345,12 @@ func _drop_horns() -> void:
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = horn.mesh
 		mesh.material_override = horn.get_surface_override_material(0)
+		var centre: Vector3 = horn.get_aabb().get_center()
+		mesh.position = -centre
 		rb.add_child(mesh)
 		root.add_child(rb)
-		rb.global_transform = horn.global_transform
+		var posed: Transform3D = _crown_transform()
+		rb.global_transform = Transform3D(posed.basis.orthonormalized(), posed * centre)
 		rb.linear_velocity = Vector3(rng.randf_range(-2.0, 2.0), rng.randf_range(2.0, 4.5), rng.randf_range(-2.0, 2.0))
 		rb.angular_velocity = Vector3(rng.randf_range(-6.0, 6.0), rng.randf_range(-6.0, 6.0), rng.randf_range(-6.0, 6.0))
 		rb.physics_material_override = _bouncy()

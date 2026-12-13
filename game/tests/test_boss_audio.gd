@@ -73,7 +73,7 @@ func test_only_parryable_attack_kinds_map_to_a_chime() -> void:
 # ---------------------------------------------------------------- signals -> keys
 
 func test_arm_signals_play_slam_sweep_jab_and_tear() -> void:
-	var rig := _rig()
+	var rig := await _rig()
 	var audio: AudioScript = rig["audio"]
 	var arm: Node3D = rig["arm"]
 	arm.emit_signal(&"attack_started", &"slam")
@@ -93,7 +93,7 @@ func test_arm_signals_play_slam_sweep_jab_and_tear() -> void:
 
 
 func test_core_signals_play_plasma_breath_petals_and_iris() -> void:
-	var rig := _rig()
+	var rig := await _rig()
 	var audio: AudioScript = rig["audio"]
 	var core: Node3D = rig["core"]
 	core.emit_signal(&"petals_dropped")
@@ -109,7 +109,7 @@ func test_core_signals_play_plasma_breath_petals_and_iris() -> void:
 
 
 func test_cable_signals_play_groan_lash_and_cut() -> void:
-	var rig := _rig()
+	var rig := await _rig()
 	var audio: AudioScript = rig["audio"]
 	var cable: Node3D = rig["cable"]
 	cable.emit_signal(&"taut_changed", true)
@@ -125,7 +125,7 @@ func test_cable_signals_play_groan_lash_and_cut() -> void:
 
 
 func test_geyser_plays_at_its_floor_point() -> void:
-	var rig := _rig()
+	var rig := await _rig()
 	var audio: AudioScript = rig["audio"]
 	var positions: Array[Vector3] = []
 	audio.sound_played.connect(func(_c: StringName, at: Vector3) -> void: positions.append(at))
@@ -136,7 +136,7 @@ func test_geyser_plays_at_its_floor_point() -> void:
 
 
 func test_no_chime_on_any_non_parryable_tell() -> void:
-	var rig := _rig()
+	var rig := await _rig()
 	var audio: AudioScript = rig["audio"]
 	(rig["arm"] as Node3D).emit_signal(&"attack_started", &"slam")
 	(rig["arm"] as Node3D).emit_signal(&"attack_started", &"sweep")
@@ -153,7 +153,7 @@ func test_no_chime_on_any_non_parryable_tell() -> void:
 # ---------------------------------------------------------------- events -> keys
 
 func test_boss_events_play_horn_crash_and_end_silence() -> void:
-	var rig := _rig()
+	var rig := await _rig()
 	var audio: AudioScript = rig["audio"]
 	var bus: Node = rig["events"]
 	bus.emit_signal(&"boss_started", [4, 3, 4] as Array[int])
@@ -185,7 +185,7 @@ func test_boss_events_play_horn_crash_and_end_silence() -> void:
 
 
 func test_sounds_use_the_sfx_bus_and_stay_within_the_voice_cap() -> void:
-	var rig := _rig()
+	var rig := await _rig()
 	var audio: AudioScript = rig["audio"]
 	var player: AudioStreamPlayer3D = audio.play_cue(&"core_crash", rig["core"] as Node3D)
 	_check(player != null, "no player")
@@ -238,6 +238,7 @@ func _rig() -> Dictionary:
 	root.add_child(audio)
 	tree.root.add_child(bus)
 	tree.root.add_child(root)
+	await tree.process_frame # the first test runs before the tree's first frame
 	return {"controller": root, "audio": audio, "arm": arm, "core": core, "cable": cable, "events": bus}
 
 
