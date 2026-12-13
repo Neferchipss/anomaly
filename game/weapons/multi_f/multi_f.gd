@@ -227,6 +227,10 @@ func add_reserve(mode: StringName, amount: int) -> bool:
 	if ammo.reserve >= cap:
 		return false
 	ammo.reserve = mini(ammo.reserve + amount, cap)
+	# a gun put away dry stays dry at stow_left 0; fresh rounds fill it at once
+	if _mode == null or mode != _mode.id:
+		if ammo.stow_left <= 0.0:
+			_fill_magazine(_find_mode(mode))
 	Events.ammo_changed.emit(mode, ammo.in_mag, ammo.reserve)
 	return true
 
@@ -799,6 +803,9 @@ func _damage_hit(
 		hurtbox.hit(amount, source)
 		if is_instance_valid(hurtbox) and is_instance_valid(hurtbox.damageable):
 			hurtbox.damageable.instant_kill_hit = false
+			# Kites and Pouncers delay their death, so enemy_killed comes after this call
+			if is_rage_shot and weak and dealt > 0.0 and hurtbox.damageable.health <= 0.0:
+				_on_enemy_killed(target, true)
 		if is_rage_shot:
 			_apply_rage_stagger(target, staggered)
 		return

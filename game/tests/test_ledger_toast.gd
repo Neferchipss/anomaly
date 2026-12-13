@@ -16,6 +16,15 @@ class FakeLedger:
 		return data
 
 
+## Stands in for `StoryCaptions`: `is_showing()` is all the toast reads.
+class FakeCaptions:
+	extends Node
+	var showing: bool = false
+
+	func is_showing() -> bool:
+		return showing
+
+
 func fail(msg: String) -> void:
 	_failed.append(msg)
 
@@ -117,10 +126,67 @@ func test_respawn_drops_stale_queue() -> void:
 	Events.player_respawned.emit()
 	if toast.queued_count() != 0 or not toast.shown_titles().is_empty():
 		fail("respawn must drop stale toasts")
+	# #1550: the arena restarts its fight without a new `arena_started`; the hold stays (#834).
 	Events.ledger_item_found.emit(L1, &"salvage", &"p2")
+	if not toast.shown_titles().is_empty() or toast.queued_count() != 1:
+		fail("a find after a mid-fight respawn must wait for the fight (shown %s, queued %d)" % [toast.shown_titles(), toast.queued_count()])
+	Events.arena_cleared.emit(&"a1")
 	if toast.shown_titles().size() != 1:
-		fail("after respawn new finds show again")
+		fail("the held find must show when the arena is cleared")
 	_despawn(ctx)
+
+
+## #1550: outside a fight a respawn holds nothing.
+func test_respawn_outside_a_fight_shows_the_next_find_at_once() -> void:
+	var ctx: Dictionary = await _spawn()
+	var toast: LedgerToast = ctx["toast"]
+	toast.captions = FakeCaptions.new()
+	Events.player_respawned.emit()
+	Events.ledger_item_found.emit(L1, &"salvage", &"p1")
+	if toast.shown_titles().size() != 1:
+		fail("a find after a respawn outside a fight must show at once (shown %s)" % [toast.shown_titles()])
+	toast.captions.free()
+	_despawn(ctx)
+
+
+## #1550: the toast and the story caption share the top-left corner; a caption holds the toast.
+func test_story_caption_holds_toasts_until_it_ends() -> void:
+	var ctx: Dictionary = await _spawn()
+	var toast: LedgerToast = ctx["toast"]
+	var fake := FakeCaptions.new()
+	fake.showing = true
+	toast.captions = fake
+	ctx["ledger"].data["salvage"] = 1
+	Events.ledger_item_found.emit(L1, &"salvage", &"p1")
+	if not toast.shown_titles().is_empty() or toast.queued_count() != 1:
+		fail("a find during a caption must wait (shown %s, queued %d)" % [toast.shown_titles(), toast.queued_count()])
+	toast.step(0.1)
+	if not toast.shown_titles().is_empty():
+		fail("the toast must keep waiting while the caption shows")
+	fake.showing = false
+	toast.step(0.1)
+	if toast.shown_titles() != ["SALVAGE 1/12"]:
+		fail("the held toast must show once the caption ends, shown %s" % [toast.shown_titles()])
+	fake.free()
+	_despawn(ctx)
+
+
+## #1550: a hold can never outlive the fight: the boss going down or the level ending lifts it.
+func test_boss_defeated_and_level_completed_end_a_fight_hold() -> void:
+	for ending: String in ["boss_defeated", "level_completed"]:
+		var ctx: Dictionary = await _spawn()
+		var toast: LedgerToast = ctx["toast"]
+		toast.captions = FakeCaptions.new()
+		Events.arena_started.emit(&"l5_boss_heart")
+		Events.ledger_item_found.emit(L1, &"salvage", &"p1")
+		if ending == "boss_defeated":
+			Events.boss_defeated.emit()
+		else:
+			Events.level_completed.emit(&"level_5", 1.0)
+		if toast.is_held() or toast.shown_titles().size() != 1:
+			fail("%s must end the hold and show the find (shown %s)" % [ending, toast.shown_titles()])
+		toast.captions.free()
+		_despawn(ctx)
 
 
 func test_reduce_flashing_holds_the_mark_toast_steady() -> void:

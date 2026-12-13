@@ -17,7 +17,7 @@ const GROUP := &"skill_terminal"
 ## The action that opens the tree (an existing one; see the header).
 @export var action: StringName = &"interact"
 ## The prompt shows, and the button works, within this many metres of the terminal.
-@export var use_radius_m: float = 3.2
+@export var use_radius_m: float = 2.0
 ## Height of the prompt above the terminal's origin.
 @export var prompt_height_m: float = 2.7
 
