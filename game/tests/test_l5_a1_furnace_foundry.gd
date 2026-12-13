@@ -43,39 +43,43 @@ func test_scene_layout_doors_vents() -> void:
 		if not bool(exit_door.call("is_locked")):
 			fail("ExitDoor should start locked")
 	# Hall 42 x 36 m, ceiling underside at 15 m.
-	var west: CSGBox3D = scene.get_node("Geometry/Walls/WestWall") as CSGBox3D
-	var east: CSGBox3D = scene.get_node("Geometry/Walls/EastWall") as CSGBox3D
-	var inner_w: float = (east.global_position.x - east.size.x * 0.5) - (west.global_position.x + west.size.x * 0.5)
+	var west: Array = _box(scene, "Geometry/Walls/WestWall")
+	var east: Array = _box(scene, "Geometry/Walls/EastWall")
+	var inner_w: float = (east[0].x - east[1].x * 0.5) - (west[0].x + west[1].x * 0.5)
 	if not is_equal_approx(inner_w, 42.0):
 		fail("hall should be 42 m wide, got %.2f" % inner_w)
-	var north: CSGBox3D = scene.get_node("Geometry/Walls/NorthWallEast") as CSGBox3D
-	var south: CSGBox3D = scene.get_node("Geometry/Walls/SouthWallEast") as CSGBox3D
-	var inner_d: float = (south.global_position.z - south.size.z * 0.5) - (north.global_position.z + north.size.z * 0.5)
+	var north: Array = _box(scene, "Geometry/Walls/NorthWallEast")
+	var south: Array = _box(scene, "Geometry/Walls/SouthWallEast")
+	var inner_d: float = (south[0].z - south[1].z * 0.5) - (north[0].z + north[1].z * 0.5)
 	if not is_equal_approx(inner_d, 36.0):
 		fail("hall should be 36 m deep, got %.2f" % inner_d)
-	var ceil_box: CSGBox3D = scene.get_node("Geometry/Walls/Ceiling") as CSGBox3D
-	if not is_equal_approx(ceil_box.global_position.y - ceil_box.size.y * 0.5, CEILING_Y):
+	var ceil_box: Array = _box(scene, "Geometry/Walls/Ceiling")
+	if not is_equal_approx(ceil_box[0].y - ceil_box[1].y * 0.5, CEILING_Y):
 		fail("ceiling underside should be 15 m")
 	# Two catwalk rings at 6 m, 4 bridges.
 	for ring_name: String in ["OuterRingNorth", "OuterRingSouth", "OuterRingWest", "OuterRingEast", "InnerRingNorth", "InnerRingSouth", "InnerRingWest", "InnerRingEast"]:
-		var r := scene.get_node("Geometry/Rings/%s" % ring_name) as CSGBox3D
-		if absf(r.global_position.y + r.size.y * 0.5 - 6.0) > 0.01:
+		var r: Array = _box(scene, "Geometry/Rings/%s" % ring_name)
+		if absf(r[0].y + r[1].y * 0.5 - 6.0) > 0.01:
 			fail("%s top should be 6.0 m" % ring_name)
-	if scene.get_node("Geometry/Bridges").get_child_count() != 4:
+	var bridges: Array[String] = _box_names(scene, "Bridges", "Bridge")
+	if bridges.size() != 4:
 		fail("expected 4 pit bridges")
-	for b: Node in scene.get_node("Geometry/Bridges").get_children():
-		var bb := b as CSGBox3D
-		if absf(bb.global_position.y + bb.size.y * 0.5 - 6.0) > 0.01:
-			fail("%s top should be 6.0 m" % b.name)
+	for bridge: String in bridges:
+		var bb: Array = _box(scene, "Geometry/Bridges/%s" % bridge)
+		if absf(bb[0].y + bb[1].y * 0.5 - 6.0) > 0.01:
+			fail("%s top should be 6.0 m" % bridge)
 	# The pit is recessed below the floor.
-	var pit: CSGBox3D = scene.get_node("Geometry/Floors/PitFloor") as CSGBox3D
-	if pit.global_position.y + pit.size.y * 0.5 > -2.5:
+	var pit: Array = _box(scene, "Geometry/Floors/PitFloor")
+	if pit[0].y + pit[1].y * 0.5 > -2.5:
 		fail("slag pit should be recessed at least 2.5 m")
 	# Cover heights 1.1 / 2.2 only.
-	for c: Node in scene.get_node("Geometry/Cover").get_children():
-		var cb := c as CSGBox3D
-		if not (is_equal_approx(cb.size.y, 1.1) or is_equal_approx(cb.size.y, 2.2)):
-			fail("cover %s height %.2f must be 1.1 or 2.2" % [c.name, cb.size.y])
+	var covers: Array[String] = _box_names(scene, "Cover", "Cover_")
+	if covers.size() != 7:
+		fail("expected 7 cover boxes, got %d" % covers.size())
+	for cover: String in covers:
+		var height: float = _box(scene, "Geometry/Cover/%s" % cover)[1].y
+		if not (is_equal_approx(height, 1.1) or is_equal_approx(height, 2.2)):
+			fail("cover %s height %.2f must be 1.1 or 2.2" % [cover, height])
 	# Two furnace vents on the rim, staggered, floor level, inside the hall.
 	var vents: Array[FurnaceVent] = scene.call("get_vents")
 	if vents.size() != 2:
@@ -362,20 +366,21 @@ func test_grapple_points_ledges_and_ceiling_trusses() -> void:
 	var player: Player = scene.get_node("Player") as Player
 	var g: float = Tune.data.player_gravity_mps2
 	var v_feet: float = sqrt(2.0 * g * Tune.data.satchel_blast_jump_m)
-	var ledges: Node = scene.get_node("Geometry/SatchelLedges")
-	if ledges.get_child_count() != 2:
+	var ledges: Array[String] = _box_names(scene, "SatchelLedges", "Ledge_")
+	if ledges.size() != 2:
 		fail("expected exactly 2 satchel ledges")
-	for ledge: Node in ledges.get_children():
-		var lb := ledge as CSGBox3D
-		var top_y: float = lb.global_position.y + lb.size.y * 0.5
+	for ledge: String in ledges:
+		var lb: Array = _box(scene, "Geometry/SatchelLedges/%s" % ledge)
+		var centre: Vector3 = lb[0]
+		var top_y: float = centre.y + lb[1].y * 0.5
 		if top_y < 5.5 or top_y > 7.0:
-			fail("%s top %.2f m should be 5.5-7 m" % [lb.name, top_y])
+			fail("%s top %.2f m should be 5.5-7 m" % [ledge, top_y])
 		if top_y <= Tune.data.player_jump_height_m + 1.0:
-			fail("%s is reachable without a satchel" % lb.name)
+			fail("%s is reachable without a satchel" % ledge)
 		var landed := false
 		var best_y: float = -99.0
 		for start_dz: float in [1.6, 2.4, 3.2, 4.0]:
-			player.global_position = Vector3(lb.global_position.x, 0.05, lb.global_position.z - lb.size.z * 0.5 - start_dz)
+			player.global_position = Vector3(centre.x, 0.05, centre.z - lb[1].z * 0.5 - start_dz)
 			player.velocity = Vector3.ZERO
 			await _ticks(tree, 3)
 			player.launch(Vector3(0.0, v_feet, 5.0))
@@ -390,7 +395,7 @@ func test_grapple_points_ledges_and_ceiling_trusses() -> void:
 			if landed:
 				break
 		if not landed:
-			fail("scripted blast-jump never lands on %s (top %.1f, peak %.1f)" % [lb.name, top_y, best_y])
+			fail("scripted blast-jump never lands on %s (top %.1f, peak %.1f)" % [ledge, top_y, best_y])
 	_cleanup(tree, scene)
 
 
@@ -539,3 +544,28 @@ func _cleanup(tree: SceneTree, node: Node) -> void:
 func _ticks(tree: SceneTree, count: int) -> void:
 	for _i: int in range(count):
 		await tree.physics_frame
+
+
+## [centre, size] of the box named at `path`: the CSG box, or (#1808, the arena is baked) its collider of the
+## same name in `BakedCollision`, or in its own body when it was baked as a scope.
+func _box(scene: Node3D, path: String) -> Array:
+	var node: Node = scene.get_node_or_null(path)
+	if node is CSGBox3D:
+		return [(node as CSGBox3D).global_position, (node as CSGBox3D).size]
+	var cs := scene.get_node_or_null("BakedCollision/" + path.get_file()) as CollisionShape3D
+	if cs == null and node != null:
+		cs = node.get_node_or_null("Shape") as CollisionShape3D
+	if cs == null or not (cs.shape is BoxShape3D):
+		fail("no box for %s" % path)
+		return [Vector3.INF, Vector3.ZERO]
+	return [cs.global_position, (cs.shape as BoxShape3D).size]
+
+
+## Names of the boxes of one group (`Geometry/<group>`), CSG or baked, by their name prefix.
+func _box_names(scene: Node3D, group: String, prefix: String) -> Array[String]:
+	var names: Array[String] = []
+	for holder: String in ["Geometry/" + group, "BakedCollision"]:
+		for c: Node in scene.get_node(holder).get_children():
+			if (c is CSGBox3D or c is CollisionShape3D) and String(c.name).begins_with(prefix):
+				names.append(String(c.name))
+	return names

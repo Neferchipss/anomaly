@@ -156,7 +156,7 @@ func _check_bot_leaves_floor(phase: int, spot: Vector3) -> void:
 		"aim_accuracy": 0.0,
 		"weakpoint_chance": 0.0,
 		"rng_seed": 7,
-		"time_scale": 8.0,
+		"time_scale": 4.0,
 		"max_duration_s": 120.0,
 		"run_id": "test_bot_boss_floor_%d" % phase,
 		"auto_start": false,

@@ -11,7 +11,7 @@ enum State {
 	FADING_OUT,
 }
 
-const GrappleSfxSynthScript := preload("res://audio/grapple/grapple_sfx_synth.gd")
+const MoveSfx := preload("res://audio/sfx/move_sfx.gd")
 
 const _EPSILON: float = 0.0005
 const _MAX_STEP_DT_S: float = 0.1
@@ -59,12 +59,16 @@ func _ready() -> void:
 	add_to_group(&"grapple_fx") # the player grapple skips its own FOV kick while this is mounted
 	_ensure_mouse_ignore()
 	_configure_audio()
-	_connect_events()
-	_connect_scene_changed()
 	_sync_bound_camera()
 	_sync_tuning_uniforms()
 	_apply_shader_state()
 	set_process(false)
+
+
+## Not `_ready`: `CombatFx` parks this node and adds it back, and `_ready` does not run again (#1821).
+func _enter_tree() -> void:
+	_connect_events()
+	_connect_scene_changed()
 
 
 func _exit_tree() -> void:
@@ -189,16 +193,16 @@ func get_audio_bus() -> StringName:
 	return _resolved_audio_bus
 
 
-func get_launch_stream() -> AudioStreamWAV:
-	return _launch_player.stream as AudioStreamWAV if _launch_player != null else null
+func get_launch_stream() -> AudioStream:
+	return _launch_player.stream if _launch_player != null else null
 
 
-func get_flight_loop_stream() -> AudioStreamWAV:
-	return _loop_player.stream as AudioStreamWAV if _loop_player != null else null
+func get_flight_loop_stream() -> AudioStream:
+	return _loop_player.stream if _loop_player != null else null
 
 
-func get_arrival_stream() -> AudioStreamWAV:
-	return _arrival_player.stream as AudioStreamWAV if _arrival_player != null else null
+func get_arrival_stream() -> AudioStream:
+	return _arrival_player.stream if _arrival_player != null else null
 
 
 func get_bound_camera() -> Camera3D:
@@ -240,15 +244,15 @@ func _ensure_mouse_ignore() -> void:
 func _configure_audio() -> void:
 	_resolved_audio_bus = _resolve_sfx_bus()
 	if _launch_player != null:
-		_launch_player.stream = GrappleSfxSynthScript.get_launch_stream()
+		_launch_player.stream = MoveSfx.next(&"sfx_grapple_launch")
 		_launch_player.bus = _resolved_audio_bus
 		_launch_player.volume_db = _tune_float(&"grapple_fx_launch_volume_db", -3.0)
 	if _loop_player != null:
-		_loop_player.stream = GrappleSfxSynthScript.get_flight_loop_stream()
+		_loop_player.stream = MoveSfx.next(&"sfx_grapple_flight_loop", true)
 		_loop_player.bus = _resolved_audio_bus
 		_loop_player.volume_db = _LOOP_SILENT_DB
 	if _arrival_player != null:
-		_arrival_player.stream = GrappleSfxSynthScript.get_arrival_stream()
+		_arrival_player.stream = MoveSfx.next(&"sfx_grapple_arrival")
 		_arrival_player.bus = _resolved_audio_bus
 		_arrival_player.volume_db = _tune_float(&"grapple_fx_arrival_volume_db", -4.0)
 
@@ -443,8 +447,7 @@ func _on_grapple_started(point: Node3D) -> void:
 
 	if _launch_player != null:
 		_launch_player.volume_db = _tune_float(&"grapple_fx_launch_volume_db", -3.0)
-		_launch_player.pitch_scale = 1.0
-		_launch_player.play()
+		MoveSfx.play(_launch_player, &"sfx_grapple_launch")
 		launch_sound_count += 1
 
 	if _loop_player != null:
@@ -479,8 +482,7 @@ func _on_grapple_ended() -> void:
 
 	if _arrival_player != null:
 		_arrival_player.volume_db = _tune_float(&"grapple_fx_arrival_volume_db", -4.0)
-		_arrival_player.pitch_scale = 1.0
-		_arrival_player.play()
+		MoveSfx.play(_arrival_player, &"sfx_grapple_arrival")
 		arrival_sound_count += 1
 
 	_update_state()
