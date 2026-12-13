@@ -3,6 +3,7 @@ extends Node3D
 ## Level 1's opening path (#1508): move/sprint, a 1.1 m jump, 3 dummies, a bank of 10 drums
 ## (13 targets outrun the 12-round pistol magazine: reload), then 3 lone Jackal Claws (parry).
 ## The first Claw spawns only once every target is down; each next one when the last dies.
+## `Lessons` (#1955) prompts each move in turn and holds the Claws during the practice swing.
 
 const L1Detail := preload("res://art/env/level1/l1_detail.gd")
 const PAINT_SHADER: Shader = preload("res://art/env/level1/cistern_surface.gdshader")
@@ -26,7 +27,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if claws_active:
+	var lessons: Node = get_node_or_null(^"Lessons")
+	if claws_active or (lessons != null and bool(lessons.call(&"holds_claws"))):
 		return
 	if shoot_beat_done() and _all_down(_reload):
 		claws_active = true

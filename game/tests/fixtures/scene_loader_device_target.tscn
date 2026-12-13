@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/fixtures/scene_loader_device_target.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/hud/input_device.gd" id="2_device"]
+
+[node name="DeviceTarget" type="Node"]
+script = ExtResource("1_script")
+
+[node name="InputDevice" type="Node" parent="."]
+script = ExtResource("2_device")

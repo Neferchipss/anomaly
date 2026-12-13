@@ -1,4 +1,4 @@
-[gd_scene load_steps=57 format=3]
+[gd_scene load_steps=59 format=3]
 
 [ext_resource type="PackedScene" path="res://art/props/sam3d/wreck_truck.tscn" id="wreck_truck"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/rubble_pile.tscn" id="rubble_pile"]
@@ -14,6 +14,9 @@
 [ext_resource type="NavigationMesh" path="res://levels/level1/l1_onboarding_navmesh.res" id="nav_800"]
 [ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
 [ext_resource type="PackedScene" path="res://levels/nav/l1_onboarding_navlinks.tscn" id="navl_800"]
+
+[ext_resource type="Script" path="res://levels/level1/opening_lessons.gd" id="lessons"]
+[ext_resource type="Script" path="res://levels/props/parry_trainer.gd" id="trainer"]
 
 [sub_resource type="ShaderMaterial" id="mat_sand"]
 shader = ExtResource("cistern")
@@ -199,6 +202,16 @@ size = Vector3(3, 0.02, 0.5)
 [sub_resource type="BoxMesh" id="m_Stripe5"]
 material = SubResource("mat_chalk")
 size = Vector3(3, 0.02, 0.5)
+
+[sub_resource type="BoxShape3D" id="s_SkyFenceSide"]
+size = Vector3(0.6, 34, 159)
+
+[sub_resource type="BoxShape3D" id="s_SkyFenceBack"]
+size = Vector3(13.2, 26, 0.6)
+
+[sub_resource type="CylinderShape3D" id="s_Trunk"]
+height = 3.0
+radius = 0.45
 
 [node name="L1Onboarding" type="Node3D"]
 script = ExtResource("gd")
@@ -415,6 +428,40 @@ transform = Transform3D(0.93969, 0, 0.34202, 0, 1.0, 0, -0.34202, 0, 0.93969, 4.
 [node name="TreeRamp" parent="Dressing" instance=ExtResource("dead_tree")]
 transform = Transform3D(-0.34202, 0, -0.93969, 0, 1.0, 0, 0.93969, 0, -0.34202, 5.1, 0, -107)
 
+[node name="Solids" type="Node3D" parent="."]
+
+[node name="SkyFence" type="StaticBody3D" parent="Solids"]
+
+[node name="West" type="CollisionShape3D" parent="Solids/SkyFence"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 13, -75.5)
+shape = SubResource("s_SkyFenceSide")
+
+[node name="East" type="CollisionShape3D" parent="Solids/SkyFence"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 13, -75.5)
+shape = SubResource("s_SkyFenceSide")
+
+[node name="Back" type="CollisionShape3D" parent="Solids/SkyFence"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17, 3.3)
+shape = SubResource("s_SkyFenceBack")
+
+[node name="TreeEast" type="StaticBody3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.5, -27)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Solids/TreeEast"]
+shape = SubResource("s_Trunk")
+
+[node name="TreeWest" type="StaticBody3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 1.5, -72)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Solids/TreeWest"]
+shape = SubResource("s_Trunk")
+
+[node name="TreeRamp" type="StaticBody3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 1.5, -107)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Solids/TreeRamp"]
+shape = SubResource("s_Trunk")
+
 [node name="Targets" type="Node3D" parent="."]
 
 [node name="Shoot" type="Node3D" parent="Targets"]
@@ -500,6 +547,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, -0.600, -116)
 
 [node name="Claw3" type="Marker3D" parent="ClawSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, -2.000, -130)
+
+[node name="ParryTrainer" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -97)
+script = ExtResource("trainer")
+
+[node name="Lessons" type="Node3D" parent="."]
+script = ExtResource("lessons")
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2)

@@ -5,7 +5,6 @@ extends RefCounted
 
 const BruteScene := preload("res://enemies/brute/brute.tscn")
 const AudioScript := preload("res://audio/brute_audio.gd")
-const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
 
 const NEW_CUES: Array[StringName] = [&"stomp_tell", &"stomp_land", &"charge_windup", &"charge_run", &"wall_hit", &"tank_blast"]
 

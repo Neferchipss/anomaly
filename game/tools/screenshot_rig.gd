@@ -85,9 +85,11 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 
-	var w: int = int(_spec.get("width", 1920))
-	var h: int = int(_spec.get("height", 1080))
+	var w: int = int(_spec.get("width", 960))
+	var h: int = int(_spec.get("height", 540))
 	get_window().size = Vector2i(w, h)
+	# The laptop renders these next to the workers' other jobs: 30 fps is plenty for stills.
+	Engine.max_fps = int(_spec.get("max_fps", 30))
 
 	var scene_path: String = _spec.get("scene", "")
 	if scene_path != "":
@@ -101,12 +103,38 @@ func _ready() -> void:
 	else:
 		_target_root = self
 
+	if _spec.get("plain", false):
+		_make_plain(_target_root)
+
 	_camera = Camera3D.new()
 	add_child(_camera)
 	_camera.current = true
 
 	print("[screenshot_rig] loaded scene=%s shots=%d output=%s" % [
 		scene_path, _shots.size(), _spec.get("output_dir", "res://screenshots")])
+
+## A cheap view for shots that only show shape, position or collision: the sun stays (the toon shader draws black
+## without a light, so Viewport.DEBUG_DRAW_UNSHADED is no use here), everything else that costs GPU time goes.
+func _make_plain(root: Node) -> void:
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	get_viewport().use_taa = false
+	for light: Light3D in root.find_children("*", "Light3D", true, false):
+		light.shadow_enabled = false
+		if not light is DirectionalLight3D:
+			light.light_energy = 0.0
+	for node: WorldEnvironment in root.find_children("*", "WorldEnvironment", true, false):
+		if node.environment == null:
+			continue
+		var env: Environment = node.environment.duplicate()
+		env.glow_enabled = false
+		env.ssao_enabled = false
+		env.ssil_enabled = false
+		env.ssr_enabled = false
+		env.sdfgi_enabled = false
+		env.fog_enabled = false
+		env.volumetric_fog_enabled = false
+		node.environment = env
 
 func _read_spec_arg() -> String:
 	for arg in OS.get_cmdline_user_args():

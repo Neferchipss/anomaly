@@ -7,7 +7,6 @@ extends RefCounted
 
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const PouncerScene := preload("res://enemies/jackal_pouncer/jackal_pouncer.tscn")
-const SynthScript := preload("res://enemies/base/enemy_audio_synth.gd")
 const PoolScript := preload("res://enemies/base/enemy_audio_loop_pool.gd")
 const PresenceScript := preload("res://enemies/base/enemy_presence_audio.gd")
 const TokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
@@ -46,9 +45,9 @@ func test_claw_and_pouncer_start_distinct_positional_loops() -> void:
 	if not bool(pouncer.call(&"is_presence_audio_playing")) or not pouncer_audio.playing:
 		fail("JackalPouncer presence loop did not start automatically")
 
-	if claw_audio.get_cue_id() != SynthScript.CUE_JACKAL_CLAW:
+	if claw_audio.get_cue_id() != PresenceScript.CUE_JACKAL_CLAW:
 		fail("expected Claw cue_id jackal_claw, got %s" % claw_audio.get_cue_id())
-	if pouncer_audio.get_cue_id() != SynthScript.CUE_JACKAL_POUNCER:
+	if pouncer_audio.get_cue_id() != PresenceScript.CUE_JACKAL_POUNCER:
 		fail("expected Pouncer cue_id jackal_pouncer, got %s" % pouncer_audio.get_cue_id())
 	if claw_audio.stream == pouncer_audio.stream:
 		fail("Claw and Pouncer must not share the same audio stream")
@@ -164,9 +163,9 @@ func test_eight_enemies_respect_tune_cap_diversity_and_death_handoff() -> void:
 		fail("expected exactly %d AudioStreamPlayer3D nodes playing across 8 enemies, got %d" % [orig_cap, playing_count])
 
 	if orig_cap >= 2:
-		if pool.get_active_count_for_cue(SynthScript.CUE_JACKAL_CLAW) < 1:
+		if pool.get_active_count_for_cue(PresenceScript.CUE_JACKAL_CLAW) < 1:
 			fail("expected at least 1 active Claw loop in mixed 8-enemy pack")
-		if pool.get_active_count_for_cue(SynthScript.CUE_JACKAL_POUNCER) < 1:
+		if pool.get_active_count_for_cue(PresenceScript.CUE_JACKAL_POUNCER) < 1:
 			fail("expected type diversity: at least 1 active Pouncer loop even when 5 Claws are closer")
 
 	# Kill the closest active enemy -> its loop stops immediately and a waiting capped enemy takes the slot.
@@ -234,9 +233,9 @@ func test_proof_scene_loads_and_stages_eight_capped_enemies() -> void:
 			fail("proof scene active loops (%d) != Tune.data.enemy_audio_max_loops (%d)" % [
 				proof_pool.get_active_count(), Tune.data.enemy_audio_max_loops
 			])
-		if proof_pool.get_active_count_for_cue(SynthScript.CUE_JACKAL_CLAW) < 1:
+		if proof_pool.get_active_count_for_cue(PresenceScript.CUE_JACKAL_CLAW) < 1:
 			fail("proof scene should have at least 1 active Claw loop")
-		if proof_pool.get_active_count_for_cue(SynthScript.CUE_JACKAL_POUNCER) < 1:
+		if proof_pool.get_active_count_for_cue(PresenceScript.CUE_JACKAL_POUNCER) < 1:
 			fail("proof scene should have at least 1 active Pouncer loop")
 	if not bool(inst.get(&"death_stop_verified")) or not bool(inst.get(&"death_handoff_verified")):
 		fail("proof scene self-check for death stop + slot handoff did not pass")

@@ -1396,19 +1396,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("ConvexPolygonShape3D_yhlmk")
 
 [node name="Ramp_NE" type="CollisionShape3D" parent="BakedCollision" unique_id=354726906]
-transform = Transform3D(0.6274, -0.3262, -0.7071, 0.4614, 0.8872, 0, 0.6274, -0.3262, 0.7071, 11.2674, 2.8951, 11.2674)
+transform = Transform3D(0.6274, -0.3262, -0.7071, 0.4614, 0.8872, 0, 0.6274, -0.3262, 0.7071, 11.2674, 2.9651, 11.2674)
 shape = SubResource("BoxShape3D_wxvp8")
 
 [node name="Ramp_SE" type="CollisionShape3D" parent="BakedCollision" unique_id=816037626]
-transform = Transform3D(-0.6274, 0.3262, -0.7071, 0.4614, 0.8872, 0, 0.6274, -0.3262, -0.7071, -11.2674, 2.8951, 11.2674)
+transform = Transform3D(-0.6274, 0.3262, -0.7071, 0.4614, 0.8872, 0, 0.6274, -0.3262, -0.7071, -11.2674, 2.9651, 11.2674)
 shape = SubResource("BoxShape3D_5x3ln")
 
 [node name="Ramp_SW" type="CollisionShape3D" parent="BakedCollision" unique_id=1916584879]
-transform = Transform3D(-0.6274, 0.3262, 0.7071, 0.4614, 0.8872, 0, -0.6274, 0.3262, -0.7071, -11.2674, 2.8951, -11.2674)
+transform = Transform3D(-0.6274, 0.3262, 0.7071, 0.4614, 0.8872, 0, -0.6274, 0.3262, -0.7071, -11.2674, 2.9651, -11.2674)
 shape = SubResource("BoxShape3D_hcdsv")
 
 [node name="Ramp_NW" type="CollisionShape3D" parent="BakedCollision" unique_id=505691027]
-transform = Transform3D(0.6274, -0.3262, 0.7071, 0.4614, 0.8872, 0, -0.6274, 0.3262, 0.7071, 11.2674, 2.8951, -11.2674)
+transform = Transform3D(0.6274, -0.3262, 0.7071, 0.4614, 0.8872, 0, -0.6274, 0.3262, 0.7071, 11.2674, 2.9651, -11.2674)
 shape = SubResource("BoxShape3D_1tal0")
 
 [node name="Fin_00_tall" type="CollisionShape3D" parent="BakedCollision" unique_id=206974269]
@@ -1477,6 +1477,7 @@ mesh = SubResource("ArrayMesh_yooly")
 mesh = SubResource("ArrayMesh_6b76f")
 
 [node name="BakedMesh_5_m_ramp" type="MeshInstance3D" parent="BakedMeshes" unique_id=1836822729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 mesh = SubResource("ArrayMesh_frgig")
 
 [node name="BakedMesh_6_m_fin" type="MeshInstance3D" parent="BakedMeshes" unique_id=1652513393]
