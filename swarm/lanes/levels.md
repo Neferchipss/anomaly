@@ -66,6 +66,7 @@ Level 5 has one real arena plus the boss stage. The cut list in DESIGN.md -> "De
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
+- Walk every ramp up and down with the real Player (`test_l2_ramps.gd` is the pattern): an inverted ramp, a ramp buried in the block it climbs to, or a ledge hanging over it all pass the topology tests (#1947).
 - CSG collision is a hollow trimesh, so `test_arena_topology.gd` counts floor cells *inside* walls and reports them as dead ends. Bake the arena before changing a layout for a pocket: all nine Rampart "dead ends" were these (#1792).
 - The Rampart's blockout holds its `NavRegion`/`NavLinks` nodes, so a re-bake keeps them (re-bake the navmesh after).
 - Baked boxes count an exact touch: a query box that only met a parapet top now hits it (the Rampart bridge hook moved up 2 cm).
