@@ -118,8 +118,9 @@ func test_defeat_darkens_the_core_and_hall_and_a_restart_lights_them() -> void:
 		feel.call(&"step", 0.01)
 	var glow: OmniLight3D = core.get(&"_glow_light")
 	var shell: StandardMaterial3D = core.get(&"_shell_mat")
-	if glow.light_energy != 0.0 or shell.emission_energy_multiplier != 0.0:
-		fail("the dead core should have no glow (light %s, shell %s)" % [glow.light_energy, shell.emission_energy_multiplier])
+	# the tell lamp only exists while something glows (#798): gone is as dark as energy 0
+	if (glow != null and glow.light_energy != 0.0) or shell.emission_energy_multiplier != 0.0:
+		fail("the dead core should have no glow (light %s, shell %s)" % [glow, shell.emission_energy_multiplier])
 	if lamp.light_energy != 0.0:
 		fail("the hall lamps should fade to dark after the kill, energy %s" % lamp.light_energy)
 	if ring_mat.emission_energy_multiplier != 0.0:

@@ -10,6 +10,10 @@ const LOS_END_MARGIN_M := 0.15
 const ARC_NORM := 6.75
 const OBSTRUCT_PROGRESS_RATIO := 0.25
 const OBSTRUCT_TICKS := 2
+## Arriving at the end of the arc this far short of it is a snag too: a lip often catches only the
+## last tick, which the two-tick check never sees (#728).
+const ARRIVAL_SHORT_M := 0.25
+const MANTLE_STEP_M := 0.1
 ## Below this horizontal exit speed (a vertical pull) there is no direction for the speed floor.
 const EXIT_FLOOR_MIN_DIR_MPS := 0.5
 ## The mid-pull scan for the next hook runs at 10 Hz (perf, #777); a press rescans at once.
@@ -536,16 +540,49 @@ func _step_pull(delta: float) -> void:
 	if intended_len > 0.02 and actual_move.length() < intended_len * OBSTRUCT_PROGRESS_RATIO:
 		_obstructed_ticks += 1
 		if _obstructed_ticks >= OBSTRUCT_TICKS:
-			_finish_pull(_player.velocity, true)
+			_finish_snagged(u, _player.velocity)
 			return
 	else:
 		_obstructed_ticks = 0
 
 	if u >= 1.0 - TIME_EPSILON:
-		_finish_pull(_sample_arc_velocity(1.0), false)
+		if _player.global_position.distance_to(desired_pos) > ARRIVAL_SHORT_M:
+			_finish_snagged(u, _player.velocity)
+		else:
+			_finish_pull(_sample_arc_velocity(1.0), false)
 
 
-func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
+## A blocked pull: late enough in it, climb over the lip and arrive normally; otherwise stop with
+## no hop. Neither locks the hook, so a snag can be retried at once (#728).
+func _finish_snagged(u: float, blocked_vel: Vector3) -> void:
+	if u >= Tune.data.grapple_mantle_min_progress - TIME_EPSILON and _try_mantle():
+		_finish_pull(_sample_arc_velocity(1.0), false, false)
+	else:
+		_finish_pull(blocked_vel, true, false)
+
+
+## Moves the player up (as little as possible) and forward onto a ledge, if the capsule fits.
+func _try_mantle() -> bool:
+	var tune := Tune.data
+	var dir: Vector3 = _pull_target_pos - _pull_start_pos
+	dir.y = 0.0
+	if dir.length() <= TIME_EPSILON:
+		return false
+	var forward: Vector3 = dir.normalized() * tune.grapple_mantle_forward_m
+	var max_up: float = tune.grapple_mantle_max_up_m
+	var start: Transform3D = _player.global_transform
+	for i: int in range(1, ceili(max_up / MANTLE_STEP_M - TIME_EPSILON) + 1):
+		var up: float = minf(i * MANTLE_STEP_M, max_up)
+		if _player.test_move(start, Vector3.UP * up):
+			return false # a ceiling: higher steps are blocked too
+		var raised: Transform3D = start.translated(Vector3.UP * up)
+		if not _player.test_move(raised, forward):
+			_player.global_position = raised.origin + forward
+			return true
+	return false
+
+
+func _finish_pull(arrival_vel: Vector3, obstructed: bool, lock_point: bool = true) -> void:
 	var tune := Tune.data
 	var point: Node3D = active_point
 	active_point = null
@@ -563,7 +600,8 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
 		exit_vel.y = maxf(exit_vel.y, tune.grapple_exit_hop_mps)
 	last_exit_velocity = exit_vel
 
-	_start_cooldowns(point)
+	if lock_point:
+		_start_cooldowns(point)
 	_player.motion_locked = false
 	_player.launch(exit_vel, &"grapple")
 	_hide_rope()

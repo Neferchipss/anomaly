@@ -598,12 +598,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, -90)
 light_color = Color(0.86, 0.88, 0.95, 1)
 light_energy = 3.2
 omni_range = 62
+distance_fade_enabled = true
+distance_fade_begin = 87.0
+distance_fade_length = 10.0
 
 [node name="SteelFill2" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -170)
 light_color = Color(0.86, 0.88, 0.95, 1)
 light_energy = 3.2
 omni_range = 62
+distance_fade_enabled = true
+distance_fade_begin = 87.0
+distance_fade_length = 10.0
 
 [node name="FurnaceGlow" type="CSGBox3D" parent="Geometry/Story"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -36, -288)
@@ -615,12 +621,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, -262)
 light_color = Color(0.9, 0.4, 0.2, 1)
 light_energy = 8
 omni_range = 110
+distance_fade_enabled = true
+distance_fade_begin = 135.0
+distance_fade_length = 10.0
 
 [node name="FurnaceLightLow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -12, -200)
 light_color = Color(0.9, 0.4, 0.2, 1)
 light_energy = 1.4
 omni_range = 40
+distance_fade_enabled = true
+distance_fade_begin = 65.0
+distance_fade_length = 10.0
 
 [node name="Pistons" type="Node3D" parent="."]
 
@@ -951,12 +963,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -223)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.2
 omni_range = 16
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="YardWarm" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -34)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.0
 omni_range = 18
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
