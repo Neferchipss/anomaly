@@ -18,8 +18,9 @@ const COVER_ARRIVE_RADIUS_M := 1.25
 const STUCK_CHECK_INTERVAL_S := 0.75
 const STUCK_MIN_MOVE_M := 0.35
 const ENEMY_TOO_CLOSE_M := 4.5
-## Past these the spread wastes most rounds: the pistol has none.
-const VOLLEY_RANGE_M := 4.0
+## Past these the spread wastes most rounds: the pistol has none. The volley's must stay above
+## `ENEMY_TOO_CLOSE_M`, or its turn in the rotation never comes (#1540).
+const VOLLEY_RANGE_M := 8.0
 const RIFLE_MAX_RANGE_M := 13.0
 const SATCHEL_THROW_RANGE_M := 9.0
 const SATCHEL_FUSE_S := 0.7

@@ -103,10 +103,15 @@ func test_bot_rotates_modes_every_three_seconds_unless_under_attack() -> void:
 	var used: Array[StringName] = []
 	for i: int in 3:
 		bot.set("_rotation_s", 3.0)
-		used.append(bot.call("_choose_weapon_mode", &"pistol", 10, 10, 12.0) as StringName)
+		used.append(bot.call("_choose_weapon_mode", &"pistol", 10, 10, 7.0) as StringName)
 	for mode: StringName in [&"pistol", &"rifle", &"volley"]:
 		if not used.has(mode):
-			fail("rotation at 12 m should reach every mode, got %s" % [used])
+			fail("rotation at 7 m should reach every mode, got %s" % [used])
+	# Past a mode's useful range its turn is skipped (#1712).
+	for i: int in 3:
+		bot.set("_rotation_s", 3.0)
+		if bot.call("_choose_weapon_mode", &"pistol", 10, 10, 12.0) == &"volley":
+			fail("the volley should be skipped at 12 m")
 	bot.set("_rotation_s", 0.0)
 	bot.set("_rotation_mode", &"pistol")
 	if bot.call("_choose_weapon_mode", &"pistol", 10, 10, 3.0) != &"volley":
