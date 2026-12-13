@@ -4,7 +4,8 @@ extends Node3D
 ## top of the three walked pieces. Positions are in Level 5 space (the pieces run along -Z and down, see
 ## `README.md`). The one job code has here: the Furnace Foundry's four low cover boxes are plain CSG boxes
 ## the Foundry test measures, so each `CoverCrate_*` Breakable sits exactly on one and takes over its
-## collision; breaking the Breakable hides the CSG box too. The furnace vents are never touched.
+## collision; breaking the Breakable hides the CSG box too, and restoring it shows the box again. The
+## furnace vents are never touched.
 
 const LEVEL_ID := &"level_5"
 ## Cover crate name -> the cover box (path from the parent Level 5) it replaces.
@@ -34,7 +35,11 @@ func _ready() -> void:
 		if box is CSGShape3D:
 			(box as CSGShape3D).use_collision = false
 		# looked up again when it breaks: the assembled level swaps CSG boxes for baked meshes
-		crate.connect(&"broken", func(_prop: Node) -> void:
-			var b := host.get_node_or_null(box_path) as Node3D
-			if b != null:
-				b.visible = false)
+		crate.connect(&"broken", func(_prop: Node) -> void: _show_box(host, box_path, false))
+		crate.connect(&"restored", func() -> void: _show_box(host, box_path, true))
+
+
+func _show_box(host: Node, box_path: NodePath, shown: bool) -> void:
+	var box := host.get_node_or_null(box_path) as Node3D
+	if box != null:
+		box.visible = shown

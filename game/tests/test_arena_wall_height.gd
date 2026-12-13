@@ -208,7 +208,8 @@ func _first_hit_dist(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vecto
 
 ## A lip is a CSGBox3D, or (#792, baked pieces have no CSG) the BoxShape3D collider named after it.
 func _collect_lips(n: Node, out: Array) -> void:
-	if String(n.name).to_lower().contains("lip"):
+	var label: String = String(n.get_meta(&"csg_path")).get_file() if n.has_meta(&"csg_path") else String(n.name)
+	if label.to_lower().contains("lip"):
 		if n is CSGBox3D:
 			out.append([(n as CSGBox3D).global_position, (n as CSGBox3D).size.y])
 		elif n is CollisionShape3D and (n as CollisionShape3D).shape is BoxShape3D:

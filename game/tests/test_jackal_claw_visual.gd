@@ -37,7 +37,7 @@ func test_claw_wears_the_glb() -> void:
 		if visual.call(&"get_right_claw_meshes") != [parts["claw_r"]]:
 			fail("right parry tell should glint on claw_r")
 		var mask: MeshInstance3D = parts["mask"]
-		var centre: Vector3 = claw.to_local(mask.global_transform * mask.get_aabb().get_center())
+		var centre: Vector3 = claw.to_local(_posed_centre(mask))
 		var hitbox: Node3D = claw.get_node(^"MaskHitbox") as Node3D
 		if centre.distance_to(hitbox.position) > 0.08:
 			fail("MaskHitbox %s is not centred on the mask %s" % [hitbox.position, centre])
@@ -50,3 +50,26 @@ func test_claw_wears_the_glb() -> void:
 
 	tree.root.remove_child(claw)
 	claw.free()
+
+
+## World centre of a skinned mesh as its skeleton poses it (the mesh's own AABB is the rest pose).
+func _posed_centre(mi: MeshInstance3D) -> Vector3:
+	var skeleton := mi.get_node(mi.skeleton) as Skeleton3D
+	var arrays: Array = mi.mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var per_vertex: int = bones.size() / verts.size()
+	var binds: Array[Transform3D] = []
+	for i: int in mi.skin.get_bind_count():
+		var bone: int = skeleton.find_bone(mi.skin.get_bind_name(i))
+		if bone < 0:
+			bone = mi.skin.get_bind_bone(i)
+		binds.append(skeleton.get_bone_global_pose(bone) * mi.skin.get_bind_pose(i))
+	var box := AABB()
+	for v: int in verts.size():
+		var at := Vector3.ZERO
+		for k: int in per_vertex:
+			at += (binds[bones[v * per_vertex + k]] * verts[v]) * weights[v * per_vertex + k]
+		box = AABB(at, Vector3.ZERO) if v == 0 else box.expand(at)
+	return skeleton.global_transform * box.get_center()
