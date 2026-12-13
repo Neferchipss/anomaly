@@ -1,6 +1,6 @@
 class_name ComicButton
 extends Button
-## Angled comic-book menu button styled strictly in the Anomaly art-bible palette.
+## Angled comic-book menu button styled strictly in the DEADPUMP art-bible palette.
 ## Swaps normal style on focus so keyboard, mouse, and gamepad share one vivid #ff2d3a active state.
 
 const COL_INK := Color("141012")

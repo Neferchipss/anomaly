@@ -28,7 +28,7 @@ func _ready() -> void:
 	margin.add_child(vbox)
 
 	var title: Label = Label.new()
-	title.text = "ANOMALY  //  TASK #11 SHARED PLUMBING — TEST SUITE OUTPUT"
+	title.text = "DEADPUMP  //  TASK #11 SHARED PLUMBING — TEST SUITE OUTPUT"
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color(0.95, 0.96, 0.98, 1.0))
 	vbox.add_child(title)
