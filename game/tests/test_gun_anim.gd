@@ -12,6 +12,7 @@ var _gun: Node3D
 var _anim: Node
 var _shots: int = 0
 var _finished: int = 0
+var _finished_frame: int = 0
 
 
 func fail(msg: String) -> void:
@@ -62,6 +63,7 @@ func _on_fired(_mode: StringName, _origin: Vector3, _direction: Vector3) -> void
 
 func _on_finished(_mode: StringName) -> void:
 	_finished += 1
+	_finished_frame = Engine.get_physics_frames()
 
 
 func _piece(mode: StringName) -> MeshInstance3D:
@@ -82,12 +84,14 @@ func test_each_reload_ends_with_the_reload_and_seats_as_the_ammo_fills() -> void
 		_finished = 0
 		_gun.call("reload")
 		var ticks: int = 0
+		var from: int = Engine.get_physics_frames()
 		var moved: float = 0.0
 		var late: float = 0.0
 		while _finished == 0 and ticks < 200:
 			await _ticks(1)
-			ticks += 1
+			ticks = Engine.get_physics_frames() - from
 			if _finished > 0:
+				ticks = _finished_frame - from
 				break
 			if _gun.call("in_mag", mode) != short:
 				fail("%s: ammo filled before the magazine seated" % mode)
@@ -116,9 +120,12 @@ func test_reload_scales_and_a_cancel_resets() -> void:
 	await _ticks(20)
 	_gun.call("_shoot", false)
 	await _ticks(60)
+	var from: int = Engine.get_physics_frames()
 	_gun.call("reload")
 	await _ticks(60)
-	if absf(float(_anim.call("reload_progress")) - 0.5) > 0.03:
+	# a busy laptop runs several physics frames per loop: compare with the frames that really ran
+	var expected: float = minf((Engine.get_physics_frames() - from) / 120.0, 1.0)
+	if expected < 1.0 and absf(float(_anim.call("reload_progress")) - expected) > 0.03:
 		fail("volley halfway: progress %.3f" % float(_anim.call("reload_progress")))
 	_gun.call("switch_mode", &"pistol")
 	await _ticks(30)
@@ -183,6 +190,73 @@ func test_firing_is_not_delayed_by_draw_or_seat_tail() -> void:
 	await _ticks(2)
 	if _shots != 1:
 		fail("the seat tail delayed the shot")
+	_teardown()
+
+
+## Is any gun or hand triangle within 4% of the half screen height of the crosshair?
+func _covers_middle(faces: Dictionary) -> bool:
+	var camera := _gun.get_parent() as Camera3D
+	var radius: float = tan(deg_to_rad(camera.fov) * 0.5) * 0.04
+	var to_camera: Transform3D = camera.global_transform.affine_inverse()
+	var found: Array[Node] = _gun.get_node("Viewmodel/Model").find_children("*", "MeshInstance3D", true, false)
+	found.append_array(_gun.get_node("Viewmodel/Rig").find_children("*", "MeshInstance3D", true, false))
+	for node: Node in found:
+		var mi := node as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		if not faces.has(mi.mesh):
+			faces[mi.mesh] = mi.mesh.get_faces()
+		var points: PackedVector3Array = (to_camera * mi.global_transform) * (faces[mi.mesh] as PackedVector3Array)
+		for i: int in range(0, points.size(), 3):
+			# the volley block's bounds markers are points, not anything drawn
+			if points[i].is_equal_approx(points[i + 1]) and points[i].is_equal_approx(points[i + 2]):
+				continue
+			if points[i].z > -0.01 or points[i + 1].z > -0.01 or points[i + 2].z > -0.01:
+				continue
+			var a := Vector2(points[i].x, points[i].y) / -points[i].z
+			var b := Vector2(points[i + 1].x, points[i + 1].y) / -points[i + 1].z
+			var c := Vector2(points[i + 2].x, points[i + 2].y) / -points[i + 2].z
+			if Geometry2D.point_is_inside_triangle(Vector2.ZERO, a, b, c):
+				return true
+			for edge: Array in [[a, b], [b, c], [c, a]]:
+				if Geometry2D.get_closest_point_to_segment(Vector2.ZERO, edge[0], edge[1]).length() < radius:
+					return true
+	return false
+
+
+func test_reloads_and_inspect_leave_the_middle_of_the_screen_clear() -> void:
+	await _setup()
+	var faces: Dictionary = {}
+	for mode: StringName in [&"pistol", &"rifle", &"volley"]:
+		_gun.call("set_mode", mode)
+		await _ticks(30)
+		_gun.call("_shoot", false)
+		await _ticks(30)
+		_finished = 0
+		_gun.call("reload")
+		var ticks: int = 0
+		while _finished == 0 and ticks < 200:
+			await _ticks(1)
+			ticks += 1
+			if _covers_middle(faces):
+				fail("%s reload covers the middle at progress %.2f" % [mode, float(_anim.call("reload_progress"))])
+				break
+		while _finished == 0 and ticks < 200:
+			await _ticks(1)
+			ticks += 1
+		await _ticks(30)
+		_gun.call("restore_ammo", {mode: Vector2i(int(Tune.data.get("%s_mag_size" % mode)), -1)})
+		Input.action_press(&"reload")
+		await _ticks(30)
+		if not _anim.call("is_inspecting"):
+			fail("%s: no inspect" % mode)
+		while _anim.call("is_inspecting"):
+			await _ticks(1)
+			if _covers_middle(faces):
+				fail("%s inspect covers the middle at %.2f s" % [mode, float(_anim.get("_inspect_age"))])
+				break
+		Input.action_release(&"reload")
+		await _ticks(10)
 	_teardown()
 
 

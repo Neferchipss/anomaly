@@ -46,7 +46,7 @@ func _ready() -> void:
 	await _ticks(7)
 	await _save("switch-2")
 	await _ticks(40)
-	_gun.call("restore_ammo", {&"rifle": Vector2i(30, 90)})
+	_gun.call("restore_ammo", {&"rifle": Vector2i(Tune.data.rifle_mag_size, 90)})
 	Input.action_press(&"reload")
 	await _ticks(60)
 	await _save("inspect-1")

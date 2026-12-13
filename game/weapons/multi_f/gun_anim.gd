@@ -303,15 +303,17 @@ func _pose_actions(pose: Array[Vector3], mode: StringName, switch_left: float) -
 				pose[1] += _keys(u, [[0.0, Vector3.ZERO], [0.08, Vector3(-0.1, 0.0, -0.12)], [0.22, Vector3(0.3, 0.12, 0.45)],
 						[0.82, Vector3(0.26, 0.12, 0.4)], [0.93, Vector3(0.4, 0.1, 0.3)], [1.0, Vector3(0.2, 0.08, 0.3)]])
 			&"rifle":
-				pose[0] += _keys(u, [[0.0, Vector3.ZERO], [0.07, Vector3(0.0, 0.01, 0.01)], [0.2, Vector3(0.0, -0.022, 0.005)],
-						[0.85, Vector3(0.0, -0.022, 0.005)], [1.0, Vector3(0.0, -0.012, 0.0)]])
-				pose[1] += _keys(u, [[0.0, Vector3.ZERO], [0.07, Vector3(0.1, 0.0, 0.1)], [0.2, Vector3(-0.06, 0.2, -0.35)],
-						[0.6, Vector3(-0.04, 0.16, -0.28)], [0.85, Vector3(0.05, 0.12, -0.2)], [1.0, Vector3(-0.08, 0.1, -0.18)]])
+				# held low and leaned away: the magazine seats on top, right under the crosshair
+				pose[0] += _keys(u, [[0.0, Vector3.ZERO], [0.07, Vector3(0.0, 0.01, 0.01)], [0.2, Vector3(0.022, -0.05, 0.005)],
+						[0.85, Vector3(0.022, -0.05, 0.005)], [1.0, Vector3(0.012, -0.026, 0.0)]])
+				pose[1] += _keys(u, [[0.0, Vector3.ZERO], [0.07, Vector3(0.1, 0.0, 0.1)], [0.2, Vector3(-0.1, 0.02, -0.45)],
+						[0.6, Vector3(-0.08, 0.02, -0.4)], [0.85, Vector3(0.02, 0.02, -0.3)], [1.0, Vector3(-0.08, 0.04, -0.2)]])
 			&"volley":
-				pose[0] += _keys(u, [[0.0, Vector3.ZERO], [0.08, Vector3(0.0, -0.01, 0.01)], [0.25, Vector3(-0.016, 0.01, 0.0)],
-						[0.84, Vector3(-0.016, 0.01, 0.0)], [1.0, Vector3(-0.012, 0.0, 0.0)]])
-				pose[1] += _keys(u, [[0.0, Vector3.ZERO], [0.08, Vector3(-0.12, 0.0, 0.0)], [0.25, Vector3(0.22, 0.28, 0.18)],
-						[0.84, Vector3(0.2, 0.25, 0.16)], [0.93, Vector3(-0.05, 0.15, 0.1)], [1.0, Vector3(0.12, 0.1, 0.05)]])
+				# held low: the broken-open breech and the shells stay under the crosshair
+				pose[0] += _keys(u, [[0.0, Vector3.ZERO], [0.08, Vector3(0.0, -0.02, 0.01)], [0.25, Vector3(0.01, -0.042, 0.0)],
+						[0.84, Vector3(0.01, -0.042, 0.0)], [1.0, Vector3(0.0, -0.01, 0.0)]])
+				pose[1] += _keys(u, [[0.0, Vector3.ZERO], [0.08, Vector3(-0.12, 0.0, 0.0)], [0.25, Vector3(0.1, 0.1, 0.18)],
+						[0.84, Vector3(0.09, 0.09, 0.16)], [0.93, Vector3(-0.08, 0.06, 0.1)], [1.0, Vector3(0.04, 0.03, 0.05)]])
 	elif _tail_age < SEAT_TAIL_S:
 		# the slam: a jolt that overshoots and settles from the seated pose back to rest
 		var p: float = _tail_age / SEAT_TAIL_S
@@ -329,9 +331,10 @@ func _pose_actions(pose: Array[Vector3], mode: StringName, switch_left: float) -
 		pose[1] += Vector3(-0.35, -0.1, 0.45) * (1.0 - back)
 	if _inspect_age >= 0.0:
 		var t: float = _inspect_age / INSPECT_S
-		pose[0] += _keys(t, [[0.0, Vector3.ZERO], [0.18, Vector3(-0.01, 0.008, -0.01)], [0.8, Vector3(-0.01, 0.008, -0.01)], [1.0, Vector3.ZERO]])
-		pose[1] += _keys(t, [[0.0, Vector3.ZERO], [0.06, Vector3(-0.08, -0.1, 0.0)], [0.2, Vector3(0.12, 0.75, -0.25)],
-				[0.45, Vector3(0.16, 0.65, -0.3)], [0.62, Vector3(0.1, -0.15, 0.95)], [0.82, Vector3(0.14, -0.1, 0.85)], [1.0, Vector3.ZERO]])
+		# held low, so the turning gun never crosses the crosshair
+		pose[0] += _keys(t, [[0.0, Vector3.ZERO], [0.12, Vector3(0.018, -0.034, -0.01)], [0.85, Vector3(0.018, -0.034, -0.01)], [1.0, Vector3.ZERO]])
+		pose[1] += _keys(t, [[0.0, Vector3.ZERO], [0.06, Vector3(-0.08, -0.1, 0.0)], [0.2, Vector3(0.04, 0.55, -0.25)],
+				[0.45, Vector3(0.06, 0.48, -0.3)], [0.62, Vector3(0.04, -0.15, 0.95)], [0.82, Vector3(0.06, -0.1, 0.85)], [1.0, Vector3.ZERO]])
 	if _fire_age < FIRE_S and _fire_scale > 1.0:
 		var r: float = 1.0 - _fire_age / FIRE_S
 		pose[1] += Vector3(0.14, 0.0, 0.12) * r * r
@@ -438,7 +441,7 @@ func _move_pieces(mode: StringName) -> void:
 						RIFLE_HINGE]
 				else:
 					mags[&"rifle_magazine"] = [
-						_keys(u, [[0.5, Vector3(-0.45, -0.3, 0.1)], [0.74, Vector3(-0.06, 0.13, -0.02)], [0.86, Vector3(0.0, 0.045, -0.01)], [1.0, Vector3.ZERO]]),
+						_keys(u, [[0.5, Vector3(-0.45, -0.3, 0.1)], [0.74, Vector3(-0.02, 0.1, -0.01)], [0.86, Vector3(0.0, 0.045, -0.01)], [1.0, Vector3.ZERO]]),
 						Vector3(float(_keys(u, [[0.55, 0.6], [0.8, -0.4], [0.9, -0.25], [1.0, 0.0]])), 0.0, float(_keys(u, [[0.5, 0.7], [0.8, 0.0]]))),
 						RIFLE_HINGE]
 			&"volley":
@@ -503,7 +506,7 @@ func _move_hands(mode: StringName, switch_left: float, delta: float) -> void:
 				else:
 					left = center + grab
 			&"volley":
-				var breech := Vector3(-0.03, 0.12, -0.36)
+				var breech := Vector3(-0.03, 0.09, -0.36)
 				left = _keys(u, [[0.0, left], [0.12, Vector3(-0.03, -0.02, -0.5)], [0.3, Vector3(-0.06, -0.08, -0.45)],
 						[0.48, Vector3(-0.3, -0.4, 0.05)], [0.72, breech + Vector3(-0.05, 0.05, 0.09)],
 						[0.82, breech], [0.9, Vector3(-0.04, -0.03, -0.5)], [1.0, Vector3(-0.02, -0.06, -0.47)]])
