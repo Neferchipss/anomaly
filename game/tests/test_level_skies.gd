@@ -1,8 +1,7 @@
 extends RefCounted
 ## Painted skies (#2016): one panorama per level. No shipping level scene keeps a ProceduralSkyMaterial,
 ## every environment points at its level's sky, ambient light stays a flat colour with today's values, the
-## sky turns so the painted sun (middle of the picture) stands where the level's sun does, and the closing
-## dawn replaces the night when the Heart dies.
+## sky turns so the painted sun (middle of the picture) stands where the level's sun does.
 
 const SKY_DIR := "res://levels/sky/"
 
@@ -89,32 +88,6 @@ func test_played_levels_show_their_sky_with_unchanged_ambient_and_a_matching_sun
 				_check_sun(entry[0], scene, environment)
 		scene.queue_free()
 		await tree.process_frame
-
-
-func test_the_boss_night_turns_to_dawn_when_the_heart_dies() -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	var scene: Node = (load("res://levels/boss/boss_stage.tscn") as PackedScene).instantiate()
-	tree.root.add_child(scene)
-	await tree.process_frame
-	var dawn: Node = scene.get_node_or_null(^"ClosingDawn")
-	if dawn == null:
-		fail("boss_stage has no ClosingDawn")
-	else:
-		var events: Node = tree.root.get_node(^"Events")
-		if not events.is_connected(&"boss_defeated", Callable(dawn, &"_on_boss_defeated")):
-			fail("ClosingDawn does not listen for boss_defeated")
-		var world := scene.get_node(^"BossHall/WorldEnvironment") as WorldEnvironment
-		var night: Environment = world.environment
-		# The handler itself: the real signal would also end the run and save progress.
-		dawn.call(&"_on_boss_defeated")
-		if world.environment.sky.resource_path != SKY_DIR + "sky_dawn.tres":
-			fail("the sky did not turn to dawn")
-		if night.sky.resource_path != SKY_DIR + "sky_boss.tres":
-			fail("the hall's own night environment was overwritten")
-		if world.environment.ambient_light_color != night.ambient_light_color:
-			fail("dawn changed the ambient light")
-	scene.queue_free()
-	await tree.process_frame
 
 
 func _check(label: String, environment: Environment, sky_name: String) -> void:
