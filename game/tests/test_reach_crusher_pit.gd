@@ -24,8 +24,8 @@ const ESCAPES: Array = [
 ]
 ## [name, feet start, way out]: the player must get to the second point on foot (jumping as they go)
 const TRAPS: Array = [
-	["under the NW pit ramp", Vector3(-9.0, 0, -8.6), Vector3(-10.6, 0, -8)],
-	["under the SE pit ramp", Vector3(9.0, 0, 8.6), Vector3(10.6, 0, 8)],
+	["between the NW pit ramp and cover", Vector3(-10.1, 0, -8.4), Vector3(-10.1, 0, -4)],
+	["between the SE pit ramp and cover", Vector3(10.1, 0, 8.4), Vector3(10.1, 0, 4)],
 	["behind the NE roof screen", Vector3(14.0, 2.6, -10.1), Vector3(11.0, 2.6, -10.1)],
 	["inside a claw chute", Vector3(-16.1, 0, -2.2), Vector3(-13.5, 0, -2.2)],
 	["inside the SW pouncer chute", Vector3(-16.1, 2.6, 12), Vector3(-13.5, 2.6, 12)],
