@@ -1,33 +1,118 @@
 class_name Level1
 extends Node3D
-## Level 1 assembled from its pieces (#338): Ridge -> A1 Dry Cistern -> Culvert -> A2 Windmill Basin -> exit.
-## The pieces are instanced whole (no geometry is copied). Each was built as a stand-alone scene, so before they
-## enter the tree this node removes what only makes sense stand-alone: extra sun / sky, their own Player + HUD
-## + spawn markers, the walls of the closets used as stand-alone spawn rooms, the culvert's fake A2 floor and
-## the duplicate distant wrecks. Piece scene files are untouched.
+## Level 1 (#1509): Onboarding -> A1 Dry Cistern -> A2 Windmill Basin -> the Rigger's Gap (grapple pickup) ->
+## A1 Crusher Pit -> exit. No walking connectors: the arenas join doorway to doorway (`Joins` in
+## `level_1.tscn`), and the Rigger's Gap is cut down to `GAP_ENTRY_Z`..`GAP_EXIT_Z` (about 8 s of walking).
+## The pieces are instanced whole (no geometry is copied) and, before they enter the tree, this node removes
+## what only makes sense stand-alone (extra sun / sky, own Player + HUD + spawn markers, the walls that closed
+## each joint, duplicate wrecks). Piece scene files are untouched.
+##
+## The Ledger and dressing layers are the old Level 1 and Level 2 ones. Their items were placed in the old
+## levels' space, so `_place_layers` moves them with their piece (or, for the dropped connectors, to a new spot).
 
 const InkHullMerge := preload("res://levels/level1/ink_hull_merge.gd")
 
 ## Nodes (paths relative to each piece) removed from the assembled level.
 const STRIP: Dictionary = {
+	&"Onboarding": ["Player", "HUD", "PlayerSpawn", "Geometry/ExitBack"],
 	&"A1DryCistern": [
 		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn",
 		"Geometry/Walls/EntryAlcoveWallBack", "Geometry/WreckLandmark",
-	],
-	&"Culvert": [
-		"WorldEnvironment", "DirectionalLight3D",
-		"Geometry/Section6_ExitSurveyLedge/A2BasinPreviewFloor", "Geometry/WreckSilhouetteCloser",
 	],
 	&"A2WindmillBasin": [
 		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD",
 		"Geometry/Walls/EntryTunnelBack",
 	],
-	&"Ridge": ["Geometry/VistaBackdrop/WreckSilhouette"],
+	&"RiggersGap": [
+		"WorldEnvironment", "DirectionalLight3D", "Geometry/Walls/WallBack", "Geometry/Walls/WallExit",
+		"Geometry/Story/ExitFrame", "Geometry/Backdrop/WreckSilhouette", "ExitWarm",
+	],
+	&"CrusherPit": [
+		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn",
+		"Geometry/Walls/AlcoveWallBack", "Geometry/WreckLandmark", "CombatMusic",
+	],
 }
 
-## Route order of the pieces, for section streaming (#779).
-const PIECE_ORDER: Array[String] = ["Ridge", "A1DryCistern", "Culvert", "A2WindmillBasin", "ExitConnector"]
+## The kept stretch of the Rigger's Gap (its local z): from just before the perch to just past the trench.
+const GAP_ENTRY_Z := -64.0
+const GAP_EXIT_Z := -158.0
+## Gap geometry that ran the whole 231 m, resized to the kept stretch: node -> [local z centre, z length].
+const GAP_RESIZE: Dictionary = {
+	"Geometry/Floors/StartYard": [-89.0, 50.0],
+	"Geometry/Floors/Landing": [-153.0, 10.0],
+	"Geometry/Walls/WallWest": [-111.0, 94.0],
+	"Geometry/Walls/WallEast": [-111.0, 94.0],
+}
+## Gap groups whose children beyond the kept stretch are removed.
+const GAP_TRIM: Array[String] = [
+	"Dressing/ScrapStacks", "Dressing/ScrapPiles", "Dressing/Trench", "Dressing/CraneRig", "Dressing/Cables",
+	"Dressing/Exit", "Geometry/Story", "LevelSigns",
+]
 
+## Where each piece stood in the old level its layers were authored for.
+const OLD_A1 := Vector3(0.0, -6.5, -246.5)
+const OLD_A2 := Vector3(0.0, -10.0, -522.6)
+const OLD_PIT := Vector3(0.0, -3.5, -256.0)
+
+## Old Level 1 Ledger items that stood on the dropped connectors: new world spots.
+const LEDGER_SPOTS: Dictionary = {
+	"Props/RidgeCrateVista": Vector3(5.0, 0.0, -17.0),
+	"Props/RidgeJunkSpill": Vector3(-5.0, 0.0, -46.0),
+	"Props/RidgeDrumParapet": Vector3(5.0, 0.0, -70.0),
+	"Props/RidgeCrateArch": Vector3(-5.0, 0.0, -100.0),
+	"Props/CulvertLampCable": Vector3(-5.5, 2.8, -55.0),
+	"Props/CulvertDrumBulkhead": Vector3(-5.0, 0.0, -20.0),
+	"Props/CulvertJarLedge": Vector3(5.0, 0.0, -52.0),
+	"Remnants/R1_RationTag": Vector3(5.0, 0.0, -31.0),
+	"Remnants/R2_Boot": Vector3(-5.0, 0.0, -72.0),
+	"Remnants/R4_WorkCard": Vector3(5.0, 0.0, -96.0),
+	"Toys/VistaSign": Vector3(-5.2, 0.0, -40.0),
+	"Toys/CulvertShell": Vector3(5.2, 0.0, -88.0),
+}
+## Items that move with their arena.
+const LEDGER_A1: Array[String] = ["Props/CisternJarRim", "Props/CisternCrateRim"]
+const LEDGER_A2: Array[String] = ["Props/BasinCrateWestDune"]
+## The exit-connector Remnant now lies beside the level exit (Crusher Pit local).
+const PIT_REMNANT := Vector3(-2.2, 0.0, -19.0)
+## The culvert's padlocked pocket and everything that goes with it, moved together.
+const OPEN_POCKET: Array[String] = [
+	"Secret/Pocket", "Secret/Padlock", "Secret/PadlockPost", "Secret/RemnantSpot",
+	"Props/PocketCrate", "Props/PocketJar",
+]
+const OPEN_POCKET_NEW := Transform3D(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(3.0, 0.0, -24.0))
+## The grapple pocket (shut on a first run) sits on the onboarding path's west side.
+const TOOL_POCKET_NEW := Vector3(-3.0, 0.0, -12.0)
+
+## Level 2 Ledger items kept (Rigger's Gap; value = new gap-local position) and the Crusher Pit's jar
+## (moved to the pit's entry alcove: at most 3 marked props stand inside arenas).
+## Its Remnants stay out: Level 2 already uses their ids (#1517 settles the final totals).
+const L2_GAP_ITEMS: Dictionary = {
+	"Breakables/M01_YardCrate": Vector3(8.0, 0.0, -68.0),
+	"Breakables/M02_ScrapJunk": Vector3(-9.0, 0.0, -90.0),
+	"Breakables/M03_LipDrum": Vector3(7.0, 0.0, -103.0),
+	"Breakables/M04_LandingCrate": Vector3(-9.0, 0.0, -153.0),
+	"Secrets/OpenSecret": Vector3(11.5, 0.0, -80.0),
+	"Signs/Sign_YardScrawl": Vector3(-9.0, 0.0, -104.0),
+	"Signs/Sign_SwingChalk": Vector3(8.5, 0.0, -153.0),
+	"Toys/PitShell": Vector3(-9.5, 0.0, -100.0),
+}
+const L2_PIT_ITEM := "Breakables/M05_PitRoofJar"
+const L2_PIT_ITEM_SPOT := Vector3(-3.5, 3.5, 19.5)
+
+## Old camp dressing of the dropped connectors, moved to the onboarding path's edges.
+const CAMP_SPOTS: Dictionary = {
+	"Ridge/LanternR1": Vector3(-5.4, 0.0, -43.0), "Ridge/JerryR1": Vector3(-5.3, 0.0, -43.7),
+	"Ridge/TankR2": Vector3(5.2, 0.0, -60.0), "Ridge/LanternR2": Vector3(5.4, 0.0, -62.0),
+	"Culvert/CrateC1": Vector3(5.0, 0.0, -80.0), "Culvert/JerryC1": Vector3(5.2, 0.0, -81.3),
+	"Culvert/BarrelC2": Vector3(-5.2, 0.0, -80.0), "Culvert/LanternC2": Vector3(-5.0, 0.0, -81.2),
+	"Culvert/TarpC2": Vector3(-5.2, 0.0, -82.5),
+}
+
+## Route order of the pieces, for section streaming (#779), and the world z where each begins.
+const PIECE_ORDER: Array[String] = ["Onboarding", "A1DryCistern", "A2WindmillBasin", "RiggersGap", "CrusherPit"]
+const PIECE_STARTS: Array[float] = [0.0, -153.5, -198.9, -238.0, -304.5]
+
+## Contract `tool-unlocks`: the run starts with pistol + AR only (both always owned), so no tools.
 const START_TOOLS: Array[StringName] = []
 
 ## The Ledger reads this when a prop under this node reports Salvage.
@@ -56,8 +141,139 @@ func _enter_tree() -> void:
 		for rel: String in STRIP[piece_name]:
 			var victim: Node = piece.get_node_or_null(NodePath(rel))
 			if victim != null:
-				victim.get_parent().remove_child(victim)
-				victim.free()
+				_remove(victim)
+	_trim_gap()
+	_place_layers()
+
+
+func _remove(node: Node) -> void:
+	node.get_parent().remove_child(node)
+	node.free()
+
+
+## Cuts the Rigger's Gap down to its kept stretch.
+func _trim_gap() -> void:
+	var gap: Node3D = get_node_or_null(^"RiggersGap") as Node3D
+	if gap == null:
+		return
+	for path: String in GAP_RESIZE:
+		var box: CSGBox3D = gap.get_node_or_null(NodePath(path)) as CSGBox3D
+		if box != null:
+			box.position.z = GAP_RESIZE[path][0]
+			box.size.z = GAP_RESIZE[path][1]
+	for path: String in GAP_TRIM:
+		var group: Node = gap.get_node_or_null(NodePath(path))
+		if group != null:
+			_trim_to_kept(group)
+
+
+## Removes the children of `group` that stand outside the kept stretch of the gap (gap-local z; the
+## groups themselves all sit at z = 0).
+func _trim_to_kept(group: Node) -> void:
+	for child: Node in group.get_children():
+		var item: Node3D = child as Node3D
+		if item != null and (item.position.z > GAP_ENTRY_Z or item.position.z < GAP_EXIT_Z):
+			_remove(item)
+
+
+func _place_layers() -> void:
+	var a1: Node3D = get_node_or_null(^"A1DryCistern") as Node3D
+	var a2: Node3D = get_node_or_null(^"A2WindmillBasin") as Node3D
+	var gap: Node3D = get_node_or_null(^"RiggersGap") as Node3D
+	var pit: Node3D = get_node_or_null(^"CrusherPit") as Node3D
+	if a1 == null or a2 == null or gap == null or pit == null:
+		return
+	var a1_shift: Vector3 = a1.position - OLD_A1
+	var a2_shift: Vector3 = a2.position - OLD_A2
+	var from_old_pit: Transform3D = pit.transform * Transform3D(Basis.IDENTITY, -OLD_PIT)
+	_place_ledger(a1_shift, a2_shift, pit)
+	_place_l2_ledger(gap, pit)
+	_place_camp(a1_shift, a2_shift)
+	_place_junk(gap, from_old_pit)
+
+
+func _place_ledger(a1_shift: Vector3, a2_shift: Vector3, pit: Node3D) -> void:
+	var layer: Node = get_node_or_null(^"Ledger")
+	if layer == null:
+		return
+	for path: String in LEDGER_SPOTS:
+		_move_to(layer, path, LEDGER_SPOTS[path])
+	for path: String in LEDGER_A1:
+		_shift(layer, path, a1_shift)
+	for path: String in LEDGER_A2:
+		_shift(layer, path, a2_shift)
+	_move_to(layer, "Remnants/R3_WeddingWire", pit.transform * PIT_REMNANT)
+	_move_to(layer, "Secret/ToolPocket", TOOL_POCKET_NEW)
+	var pocket: Node3D = layer.get_node_or_null(^"Secret/Pocket") as Node3D
+	if pocket != null:
+		var move: Transform3D = OPEN_POCKET_NEW * pocket.transform.affine_inverse()
+		for path: String in OPEN_POCKET:
+			var item: Node3D = layer.get_node_or_null(NodePath(path)) as Node3D
+			if item != null:
+				item.transform = move * item.transform
+
+
+func _place_l2_ledger(gap: Node3D, pit: Node3D) -> void:
+	var layer: Node = get_node_or_null(^"L2Ledger")
+	if layer == null:
+		return
+	for group: String in ["Breakables", "Remnants", "Secrets", "Signs", "Toys"]:
+		var holder: Node = layer.get_node_or_null(NodePath(group))
+		if holder == null:
+			continue
+		for child: Node in holder.get_children():
+			var path: String = "%s/%s" % [group, child.name]
+			var item: Node3D = child as Node3D
+			if L2_GAP_ITEMS.has(path):
+				var spot: Vector3 = L2_GAP_ITEMS[path]
+				item.transform = gap.transform * Transform3D(item.transform.basis, spot)
+			elif path == L2_PIT_ITEM:
+				item.position = pit.transform * L2_PIT_ITEM_SPOT
+			else:
+				_remove(item)
+	for node: Node in layer.find_children("*", "", true, false):
+		if &"level_id" in node:
+			node.set(&"level_id", level_id)
+
+
+func _place_camp(a1_shift: Vector3, a2_shift: Vector3) -> void:
+	var camp: Node = get_node_or_null(^"CampDressing")
+	if camp == null:
+		return
+	for path: String in CAMP_SPOTS:
+		_move_to(camp, path, CAMP_SPOTS[path])
+	_shift(camp, "A1", a1_shift)
+	_shift(camp, "A2", a2_shift)
+
+
+## The junkyard dressing was authored in old Level 2 space, where the gap stood at the origin.
+func _place_junk(gap: Node3D, from_old_pit: Transform3D) -> void:
+	var junk: Node = get_node_or_null(^"JunkDressing")
+	if junk == null:
+		return
+	for group: String in ["Catwalk", "A2"]:
+		var old_group: Node = junk.get_node_or_null(NodePath(group))
+		if old_group != null:
+			_remove(old_group)
+	var yard: Node3D = junk.get_node_or_null(^"RiggersGap") as Node3D
+	if yard != null:
+		_trim_to_kept(yard)
+		yard.transform = gap.transform
+	var crusher: Node3D = junk.get_node_or_null(^"A1") as Node3D
+	if crusher != null:
+		crusher.transform = from_old_pit
+
+
+func _move_to(layer: Node, path: String, spot: Vector3) -> void:
+	var item: Node3D = layer.get_node_or_null(NodePath(path)) as Node3D
+	if item != null:
+		item.position = spot
+
+
+func _shift(layer: Node, path: String, by: Vector3) -> void:
+	var item: Node3D = layer.get_node_or_null(NodePath(path)) as Node3D
+	if item != null:
+		item.position += by
 
 
 func _ready() -> void:
@@ -77,12 +293,16 @@ func _setup_streaming() -> void:
 	if _wreck != null and _wreck.get_parent() != self:
 		_wreck.reparent(self, true)
 		_wreck.name = WRECK_HOME
+	# So is the sun: the onboarding's one lights the whole level.
+	var sun: Node = get_node_or_null(^"Onboarding/DirectionalLight3D")
+	if sun != null:
+		sun.reparent(self, true)
 	var pieces: Array[Node3D] = []
-	for piece_name: String in PIECE_ORDER:
-		var piece := get_node_or_null(NodePath(piece_name)) as Node3D
+	for i: int in PIECE_ORDER.size():
+		var piece := get_node_or_null(NodePath(PIECE_ORDER[i])) as Node3D
 		if piece != null:
 			pieces.append(piece)
-			_piece_starts.append(piece.global_position.z)
+			_piece_starts.append(PIECE_STARTS[i])
 	_player = get_node_or_null(^"Player") as Node3D
 	_streaming = LevelStreaming.new(pieces, 1)
 	_stream_to_player()

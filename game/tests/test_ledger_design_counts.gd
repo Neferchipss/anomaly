@@ -32,6 +32,11 @@ const LEVELS := {
 ## A level whose measured count differs from DESIGN.md. Key = level id, value = { count name: measured, "reason": why }.
 ## Each entry must match what the level holds right now (a stale entry fails the test).
 const KNOWN_OFF := {
+	&"level_1": {
+		"salvage": 19,
+		"secrets": 3,
+		"reason": "#1509: Level 1 took the Rigger's Gap and Crusher Pit Ledger items; #1517 sets the new per-level totals",
+	},
 	&"level_2": {
 		"salvage": 3,
 		"remnants": 3,

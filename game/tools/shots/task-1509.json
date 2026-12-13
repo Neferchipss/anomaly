@@ -1,0 +1,17 @@
+{
+  "scene": "res://tools/shots/proof_1509/proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-1509-join1-cistern-from-onboarding", "position": [0, -1.3, -146], "look_at": [0, -3.0, -170], "fov": 80},
+    {"name": "task-1509-join2-basin-from-cistern", "position": [0, -4.8, -191.5], "look_at": [0, -6.0, -215], "fov": 80},
+    {"name": "task-1509-join3-gap-from-basin", "position": [13, -8.3, -232.1], "look_at": [35, -8.5, -254], "fov": 80},
+    {"name": "task-1509-join3-basin-from-gap", "position": [25, -8.3, -244], "look_at": [2, -8.5, -221], "fov": 80},
+    {"name": "task-1509-gap-perch-and-trench", "position": [20, -6, -240], "look_at": [66, -9, -286], "fov": 85},
+    {"name": "task-1509-join4-pit-from-gap", "position": [79.6, -8.3, -298.7], "look_at": [101, -12, -320], "fov": 80},
+    {"name": "task-1509-exit", "position": [106, -11.8, -325], "look_at": [116, -11.8, -335], "fov": 75}
+  ]
+}

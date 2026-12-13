@@ -15,7 +15,7 @@ func test_every_level_1_hull_is_one_surface_with_all_its_triangles() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	# What a multi-surface kit prop outlines on its own: the merge must lose none of it.
 	var lone: Node3D = CisternProp.new()
-	lone.set("glb_path", "res://art/env/level1/shaft_panel.glb")
+	lone.set("glb_path", "res://art/env/level1/wall_panel_a.glb")
 	tree.root.add_child(lone)
 	await tree.process_frame
 	var want: int = 0
@@ -37,12 +37,12 @@ func test_every_level_1_hull_is_one_surface_with_all_its_triangles() -> void:
 		if mesh.get_surface_count() != 1:
 			fail("%s: hull has %d surfaces, want 1" % [level.get_path_to(h), mesh.get_surface_count()])
 			break
-		if String(h.get_parent().name) == "shaft_panel":
+		if String(h.get_parent().name) == "wall_panel_a":
 			panels += 1
 			if mesh.get_faces().size() / 3 != want:
-				fail("shaft_panel hull has %d triangles, want %d" % [mesh.get_faces().size() / 3, want])
+				fail("wall_panel_a hull has %d triangles, want %d" % [mesh.get_faces().size() / 3, want])
 				break
 	if panels == 0:
-		fail("no shaft_panel hull found in Level 1")
+		fail("no wall_panel_a hull found in Level 1")
 	tree.root.remove_child(level)
 	level.free()

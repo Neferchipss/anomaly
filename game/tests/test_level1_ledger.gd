@@ -1,6 +1,6 @@
 extends RefCounted
-## #630: Level 1 carries 12 marked Breakables (at most 3 inside arenas), 1 open padlocked Secret that report to
-## the Ledger, 2 toys, and its arena cover crates break.
+## #630/#1509: Level 1 carries 19 marked Breakables (at most 3 inside arenas), 2 open padlocked Secrets that
+## report to the Ledger, 3 toys (its own items plus the Rigger's Gap and Crusher Pit ones; #1517 sets totals), and its arena cover crates break.
 
 const LEVEL := "res://levels/level1/level_1.tscn"
 const LEDGER := preload("res://autoload/ledger.gd")
@@ -17,14 +17,14 @@ func test_level1_has_12_marked_props_one_secret_and_breakable_cover() -> void:
 	var level: Node3D = await _load_level(tree)
 
 	var marked: Array[Node] = _marked(level)
-	if marked.size() != 12:
-		fail("Level 1 has %d marked Breakables, expected 12" % marked.size())
+	if marked.size() != 19:
+		fail("Level 1 has %d marked Breakables, expected 19" % marked.size())
 	var ids: Dictionary = {}
 	var in_arenas: int = 0
 	for prop: Node3D in marked:
 		ids[prop.name] = true
 		var z: float = prop.global_position.z
-		if (z <= -158.0 and z >= -187.0) or (z <= -399.0 and z >= -431.0):
+		if _in_arena(level, prop):
 			in_arenas += 1
 	if ids.size() != marked.size():
 		fail("marked prop ids repeat: %s" % [ids.keys()])
@@ -32,8 +32,8 @@ func test_level1_has_12_marked_props_one_secret_and_breakable_cover() -> void:
 		fail("%d marked props inside arenas, at most 3 allowed" % in_arenas)
 
 	var pockets: Array[Node] = level.find_children("*", "SecretPocket", true, false)
-	if pockets.size() != 2:
-		fail("expected 2 Secrets, found %d" % pockets.size())
+	if pockets.size() != 3:
+		fail("expected 3 Secrets, found %d" % pockets.size())
 	var toys: Array[Node] = level.find_children("*", "StaticBody3D", true, false).filter(
 			func(n: Node) -> bool: return n is ToyProp)
 	if toys.size() < 2 or toys.size() > 3:
@@ -87,8 +87,8 @@ func test_breaking_the_props_and_opening_the_padlock_registers_with_the_ledger()
 	await tree.process_frame
 
 	var data: Dictionary = book.call(&"get_level", &"level_1")
-	if data["salvage"] != 12:
-		fail("Ledger Salvage %s, expected 12" % data["salvage"])
+	if data["salvage"] != 19:
+		fail("Ledger Salvage %s, expected 19" % data["salvage"])
 	if data["secrets"] != 1 or not data["marks"]["secret"]:
 		fail("Ledger did not register the open Secret: %s" % data)
 
@@ -123,8 +123,8 @@ func test_level1_holds_five_remnants_two_secrets_and_the_contraband() -> void:
 	var pockets: Array[Node] = level.find_children("*", "SecretPocket", true, false)
 	var tools: Array = pockets.filter(func(p: Node) -> bool: return p.get(&"tool") != &"")
 	var padlocked: Array = pockets.filter(func(p: Node) -> bool: return p.get(&"tool") == &"")
-	if padlocked.size() != 1 or tools.size() != 1:
-		fail("expected one padlock Secret and one tool Secret, got %d and %d" % [padlocked.size(), tools.size()])
+	if padlocked.size() != 2 or tools.size() != 1:
+		fail("expected two padlock Secrets and one tool Secret, got %d and %d" % [padlocked.size(), tools.size()])
 	elif tools[0].get(&"tool") != &"grapple" or tools[0].get(&"secret_id") != &"l1_tool":
 		fail("the tool Secret must be l1_tool with tool = grapple")
 	else:
@@ -149,10 +149,9 @@ func test_every_remnant_stands_on_ground_reachable_from_the_main_route() -> void
 	var level: Node3D = await _load_level(tree)
 	var space: PhysicsDirectSpaceState3D = level.get_world_3d().direct_space_state
 	var route: Array[Vector3] = []
-	for path: String in ["Ridge/PathWaypoints", "Culvert/PathWaypoints"]:
-		for m: Node in level.get_node(path).get_children():
-			route.append((m as Node3D).global_position)
-	route.append((level.get_node("ExitConnector/End") as Node3D).global_position)
+	for z: int in range(0, -110, -5): # the onboarding path's centre line
+		route.append(Vector3(0.0, 0.0, float(z)))
+	route.append((level.get_node("CrusherPit") as Node3D).to_global(Vector3(0.0, 0.0, -19.0)))
 	var pocket: Node = level.find_child("ToolPocket", true, false)
 	for r: Node in _remnants(level):
 		var p: Vector3 = (r as Node3D).global_position
@@ -231,7 +230,7 @@ func test_the_grapple_pocket_is_shut_then_opens_with_the_grapple() -> void:
 	unlocks.call(&"unlock", &"grapple")
 	for i: int in 2:
 		await tree.physics_frame
-	var standing: Vector3 = (level.get_node("Ridge/PathWaypoints/W03_BuggyPass") as Node3D).global_position
+	var standing := Vector3(0.0, 0.0, -12.0)
 	var eye: Vector3 = standing + Vector3.UP * 1.6
 	var reach: float = eye.distance_to(hook.global_position)
 	if reach > float(Tune.data.grapple_range_m):
@@ -266,6 +265,14 @@ func test_the_grapple_pocket_is_shut_then_opens_with_the_grapple() -> void:
 	_free(tree, level)
 	tree.current_scene = null
 	book.queue_free()
+
+
+func _in_arena(level: Node, prop: Node3D) -> bool:
+	for path: String in ["A1DryCistern", "A2WindmillBasin", "CrusherPit"]:
+		var local: Vector3 = (level.get_node(path) as Node3D).to_local(prop.global_position)
+		if absf(local.x) <= 18.0 and absf(local.z) <= 15.0:
+			return true
+	return false
 
 
 func _marked(level: Node) -> Array[Node]:
