@@ -180,6 +180,7 @@ func _material_for(key: String) -> Material:
 	m.set_shader_parameter("detail_uv_mode", true)
 	if detail:
 		L1Detail.apply_prop(m, band)
+	Sam3dLook.apply(m, key)
 	_cache[cache_key] = m
 	return m
 
