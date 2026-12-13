@@ -23,6 +23,12 @@ const PART_NAMES: Array[String] = [
 ]
 ## Rigid parts that hang on a bone (the legs are skinned already).
 const RIGID_PARTS: Array[String] = ["body", "torso", "head", "gatling_arm", "gatling_barrel", "feed_drum", "rear_tank"]
+## The barrel cluster's own long axis in the `gatling_barrel` mesh (#1956): the sculpt's cluster sits about 14 degrees
+## off the part's Z and beside its origin, so it is spun about this line, measured from the mesh (the centres of the
+## muzzle ends and of the rear drum). `test_brute_barrel.gd` checks it against the mesh after a re-export.
+const BARREL_AXIS_POINT := Vector3(0.149, 0.044, 0.0)
+## Unit direction of that line, pointing from the muzzle back to the rear drum.
+const BARREL_AXIS := Vector3(0.2443, 0.0713, 0.9671)
 ## Only these parts get the ink hull (each hull is one more draw; enemy draw budget, #1235). Legs and the broken
 ## variants go without; the hull still reads the silhouette at 20 m. `torso` includes `body` and `head`.
 const INKED_PARTS: Array[String] = ["torso", "gatling_arm", "gatling_barrel", "feed_drum", "rear_tank"]
@@ -100,7 +106,7 @@ var _tank_center: Vector3 = TANK_POS
 var _muzzle_pos: Vector3 = MUZZLE_POS
 var _muzzle_in_barrel: Vector3 = Vector3.ZERO
 var _body_meshes: Array[MeshInstance3D] = []
-var _barrels_pivot: Node3D
+var _barrel_angle: float = 0.0
 var _skeleton: Skeleton3D
 var _tree: AnimationTree
 var _clip: StringName = &"loco"
@@ -203,10 +209,10 @@ func update_pose(delta: float, speed_ratio: float) -> void:
 	if _clip != &"loco":
 		_tree.set("parameters/%s/seek_request" % _clip, _clip_t)
 	_tree.advance(delta)
+	_hold_barrel_bone()
 	_aim_gun()
 	if not _dead:
-		if _barrels_pivot != null:
-			_barrels_pivot.rotate_object_local(Vector3.BACK, _spin_speed * delta)
+		_spin_barrels(delta)
 		if _tracer.visible:
 			_tracer.position = to_local(_part_barrel.to_global(_muzzle_in_barrel))
 	_follow_hitboxes()
@@ -547,7 +553,6 @@ func _build_rig() -> void:
 	_part_tank = parts["rear_tank"]
 	_part_barrel = parts["gatling_barrel"]
 	_arm_pivot = parts["gatling_arm"]
-	_barrels_pivot = _part_barrel
 	for part_name: String in ["torso", "leg_fl", "leg_fr", "leg_rl", "leg_rr", "gatling_arm", "gatling_barrel"]:
 		_body_meshes.append(parts[part_name])
 	_arm_meshes.append(_arm_pivot)
@@ -557,7 +562,8 @@ func _build_rig() -> void:
 	_drum_center = _part_center(_part_drum)
 	_tank_center = _part_center(_part_tank)
 	var barrel_box: AABB = _part_barrel.get_aabb()
-	_muzzle_in_barrel = Vector3(barrel_box.get_center().x, barrel_box.get_center().y, barrel_box.position.z)
+	var to_muzzle: float = (barrel_box.position.z - BARREL_AXIS_POINT.z) / BARREL_AXIS.z
+	_muzzle_in_barrel = BARREL_AXIS_POINT + BARREL_AXIS * to_muzzle
 	_muzzle_pos = to_local(_part_barrel.to_global(_muzzle_in_barrel))
 	# `Brute` places the cyan ParryTell at MUZZLE_LOCAL - ARM_PIVOT + (0, 0, 0.8) in the arm anchor's space;
 	# this anchor sits so that spot lands on the real muzzle, and it swings with the arm.
@@ -845,19 +851,30 @@ func _stagger_time(spent_s: float, left_s: float) -> float:
 	return STAGGER_HOLD_FROM_S + pingpong(spent_s - STAGGER_HOLD_FROM_S, STAGGER_HOLD_TO_S - STAGGER_HOLD_FROM_S)
 
 
-## Turns the gun bone onto the line of fire (the clip alone would sweep it on its own arc), and holds the barrel
-## bone still: the barrels are spun by code.
+## Turns the barrel mesh about its own long axis.
+func _spin_barrels(delta: float) -> void:
+	_barrel_angle = wrapf(_barrel_angle + _spin_speed * delta, -PI, PI)
+	var turn := Basis(BARREL_AXIS.normalized(), _barrel_angle)
+	_part_barrel.transform = Transform3D(turn, BARREL_AXIS_POINT - turn * BARREL_AXIS_POINT)
+
+
+## The barrels are spun by code only: the clips key the `barrel` bone too (`gatling_sweep` up to 170 degrees) about
+## the bone's own origin, which is beside the cluster, so those keys are overridden every step.
+func _hold_barrel_bone() -> void:
+	var barrel: int = _skeleton.find_bone("barrel")
+	_skeleton.set_bone_pose_rotation(barrel, _skeleton.get_bone_rest(barrel).basis.get_rotation_quaternion())
+
+
+## Turns the gun bone onto the line of fire (the clip alone would sweep it on its own arc).
 func _aim_gun() -> void:
 	if _clip != &"gatling_sweep" or _aim_weight <= 0.0:
 		return
 	var gun: int = _skeleton.find_bone("gatling")
-	var barrel: int = _skeleton.find_bone("barrel")
 	var parent: int = _skeleton.get_bone_parent(gun)
 	var wanted: Basis = Basis.from_euler(Vector3(_aim_pitch, _aim_yaw, 0.0)) * _skeleton.get_bone_global_rest(gun).basis
 	var local: Basis = _skeleton.get_bone_global_pose(parent).basis.inverse() * wanted
 	var posed: Quaternion = _skeleton.get_bone_pose_rotation(gun)
 	_skeleton.set_bone_pose_rotation(gun, posed.slerp(local.get_rotation_quaternion(), _aim_weight))
-	_skeleton.set_bone_pose_rotation(barrel, _skeleton.get_bone_rest(barrel).basis.get_rotation_quaternion())
 
 
 func _is_backing_off() -> bool:

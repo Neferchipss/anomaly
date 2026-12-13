@@ -351,7 +351,16 @@ var aim_assist_slowdown: float:
 @export_range(100.0, 5000.0, 10.0) var brute_max_health: float = 1200.0
 @export_range(0.5, 8.0, 0.1) var brute_walk_speed: float = 2.2
 @export_range(1.0, 30.0, 0.5) var brute_accel_mps2: float = 6.0
-@export_range(0.2, 6.0, 0.1) var brute_turn_speed_rad: float = 1.4
+@export_range(0.2, 6.0, 0.1) var brute_turn_speed_rad: float = 1.75
+## A player behind the Brute (more than this off his facing) and within this range for `brute_rear_delay_s` is
+## answered with a stomp whose ring reaches `brute_rear_stomp_range_m` (#1956).
+@export_range(90.0, 170.0, 1.0) var brute_rear_angle_deg: float = 120.0
+@export_range(2.0, 10.0, 0.1) var brute_rear_range_m: float = 5.0
+@export_range(2.0, 10.0, 0.1) var brute_rear_stomp_range_m: float = 5.5
+@export_range(0.5, 6.0, 0.1) var brute_rear_delay_s: float = 1.5
+## Going round him faster than this (bearing from the Brute, rad/s) is circling, not staying behind: no rear stomp.
+## Keep it above `brute_turn_speed_rad`, or a player he is turning after counts as circling.
+@export_range(0.5, 6.0, 0.1) var brute_rear_circle_rad_s: float = 2.0
 ## Gatling works while the player is between these distances; the Brute walks in/backs off to stay inside.
 @export_range(4.0, 20.0, 0.5) var brute_hold_min_m: float = 8.0
 @export_range(8.0, 40.0, 0.5) var brute_hold_max_m: float = 20.0

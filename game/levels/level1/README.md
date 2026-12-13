@@ -82,6 +82,8 @@ An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`
 
 **What `_enter_tree` strips.** Per the `STRIP` table: every piece's own `WorldEnvironment` and `DirectionalLight3D` except the onboarding's, the stand-alone `Player` / `HUD` / `PlayerSpawn`, the walls that closed each join, and duplicate wrecks and music. Piece scene files are untouched. The Ledger, camp and junkyard dressing layers are moved onto the new layout by `_place_layers`.
 
+**The guided lesson (#1955).** `Onboarding/Lessons` (`opening_lessons.gd`) prompts move/look, jump, shoot, weakpoint, reload/swap and parry (`ParryTrainer`, `levels/props/parry_trainer.gd`), skipping a step once the player is past its z in `STEPS`. The prompt itself is the HUD's `LessonPrompt` (`ui/hud/lesson_prompt.gd`), which also teaches grapple, Volley, satchel, Rage and the Rage dash wherever they are given. Move a street prop and its `STEPS` z together.
+
 **The single sun.** The onboarding's `DirectionalLight3D` lights the whole level. It is moved to the level root at start, because section streaming hides the onboarding piece and a hidden sun leaves everything black.
 
 **Exit.** `LevelExit` stays shut until `Events.arena_cleared` has fired for every id in `required_arena_ids` (`l1_a1_dry_cistern`, `l1_a2_windmill_basin`, `l2_a1_crusher_pit`). The player then walking in emits `Events.level_completed(&"level_1", time_sec)` once, which shows the LEVEL CLEAR card.

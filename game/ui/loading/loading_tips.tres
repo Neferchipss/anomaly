@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="LoadingTips" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/loading/loading_tips.gd" id="1"]
+
+; Loading-screen tips. "needs" is "" or the tool the player must have: grapple, volley, satchel, rage.
+; {action} is replaced with the player's own key or button for that input-map action.
+[resource]
+script = ExtResource("1")
+tips = Array[Dictionary]([{
+"needs": &"",
+"text": "Glowing spots are weak points. Hits there do two and a half times the damage."
+}, {
+"needs": &"",
+"text": "[{parry}] parries, but only attacks with a cyan flash and a chime. No cyan? Move."
+}, {
+"needs": &"",
+"text": "A successful parry refills your magazine from reserve."
+}, {
+"needs": &"",
+"text": "Parry a thrown harpoon and it flies back into the shooter."
+}, {
+"needs": &"",
+"text": "Parry the first hit of a Claw's double swipe to stagger it and end the combo."
+}, {
+"needs": &"",
+"text": "A staggered enemy's weak points take extra damage. Aim for them."
+}, {
+"needs": &"",
+"text": "A missed parry leaves you open for half a second. Don't swing wildly."
+}, {
+"needs": &"",
+"text": "Weak point kills sometimes drop a small health pickup."
+}, {
+"needs": &"",
+"text": "Health does not come back on its own. Grab the pickups."
+}, {
+"needs": &"",
+"text": "Die in an arena and you restart it with at least half your health."
+}, {
+"needs": &"",
+"text": "Guns you put away reload by themselves after a moment. [{mode_next}] switches."
+}, {
+"needs": &"",
+"text": "The rifle hits softer far away. Close the gap or go for weak points."
+}, {
+"needs": &"",
+"text": "You have strong control in the air. [{jump}] and keep moving."
+}, {
+"needs": &"",
+"text": "The Ledger counts Salvage, Remnants and Secrets. Its Marks earn skill points."
+}, {
+"needs": &"",
+"text": "Spend skill points on Upgrades from the title, the pause menu or a terminal."
+}, {
+"needs": &"grapple",
+"text": "[{grapple}] grapples to a marked point. [{jump}] lets go early and keeps your speed."
+}, {
+"needs": &"grapple",
+"text": "A grapple point rests for two seconds. Chain to a different one."
+}, {
+"needs": &"grapple",
+"text": "You can shoot, reload and parry while the grapple pulls you."
+}, {
+"needs": &"volley",
+"text": "The volley gun is for close work. [{mode_volley}] takes it out."
+}, {
+"needs": &"satchel",
+"text": "[{satchel}] throws a satchel. Press it again to detonate, even in mid-air."
+}, {
+"needs": &"satchel",
+"text": "Detonate a satchel at your feet to blast jump. It never hurts you."
+}, {
+"needs": &"satchel",
+"text": "A parry kill can drop a satchel charge."
+}, {
+"needs": &"rage",
+"text": "Weak point hits and parries fill the Rage meter. When it's full, press [{rage}]."
+}, {
+"needs": &"rage",
+"text": "While raging, [{dash}] dashes and the parry window is twice as long."
+}])

@@ -109,6 +109,12 @@ var _charges_started: int = 0
 var _skidding: bool = false
 var _backhand_attack: ParryableAttackScript
 var _hit_checked: bool = false
+## How long the player has stayed behind, how fast they go round him (smoothed, rad/s), and last tick's bearing.
+var _rear_time: float = 0.0
+var _rear_rate: float = 0.0
+var _rear_last_offset: Vector3 = Vector3.ZERO
+var _rear_answers: int = 0
+var _stomp_range: float = 0.0
 
 @onready var _nav_agent: NavigationAgent3D = %NavAgent
 @onready var _visual: BruteVisualScript = %VisualRoot as BruteVisualScript
@@ -239,6 +245,11 @@ func get_charges_started() -> int:
 	return _charges_started
 
 
+## Stomps thrown because the player lingered behind him (tests, proofs).
+func get_rear_answers_started() -> int:
+	return _rear_answers
+
+
 func is_charging() -> bool:
 	return _state == State.CHARGE
 
@@ -314,6 +325,7 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 	if not ai_enabled:
 		_steer(Vector3.ZERO, delta)
 		return _ai_velocity
+	_tick_rear(delta)
 	match _state:
 		State.WALK:
 			_tick_walk(delta)
@@ -612,6 +624,39 @@ func _melee_blocked_by_cover() -> bool:
 
 # --- Part 2: melee moves -------------------------------------------------------------------
 
+## Counts how long the player has stayed behind him, close by and not circling, and answers with a stomp. It cuts a
+## gatling short (the sweep does not turn his body, which is what made his back safe).
+func _tick_rear(delta: float) -> void:
+	var tune := Tune.data
+	var offset: Vector3 = _flat_to_target()
+	if delta > 0.0 and offset.length_squared() > 0.01 and _rear_last_offset.length_squared() > 0.01:
+		var raw: float = _rear_last_offset.angle_to(offset) / delta
+		_rear_rate = lerpf(_rear_rate, raw, minf(1.0, delta * 6.0))
+	_rear_last_offset = offset
+	var behind: bool = is_instance_valid(_target) and not is_staggered() \
+			and offset.length() <= tune.brute_rear_range_m \
+			and _angle_to_target_deg() >= tune.brute_rear_angle_deg \
+			and _rear_rate <= tune.brute_rear_circle_rad_s \
+			and absf(_target.global_position.y - global_position.y) < 2.5
+	if not behind:
+		_rear_time = 0.0
+		return
+	_rear_time += delta
+	if _rear_time < tune.brute_rear_delay_s or _melee_cooldown_left > 0.0 or _melee_blocked_by_cover():
+		return
+	if _state == State.SPINUP or _state == State.SWEEP:
+		_abort_gatling()
+		_state = State.WALK
+	if _state != State.WALK and _state != State.RECOVER:
+		return
+	if _try_begin_stomp(tune.brute_rear_stomp_range_m):
+		_rear_time = 0.0
+		_rear_answers += 1
+		if _visual != null:
+			_visual.cool_down()
+
+
+
 func _setup_melee() -> void:
 	_backhand_attack = ParryableAttackScript.new()
 	_backhand_attack.name = "BackhandAttack"
@@ -839,9 +884,11 @@ func _on_backhand_parried(by: Node) -> void:
 	backhand_parried.emit(by, Tune.data.brute_backhand_parry_stagger_s)
 
 
-func _try_begin_stomp() -> bool:
+## `range_m` 0 = the close stomp's `brute_stomp_range_m`.
+func _try_begin_stomp(range_m: float = 0.0) -> bool:
 	if not request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera()):
 		return false
+	_stomp_range = range_m if range_m > 0.0 else Tune.data.brute_stomp_range_m
 	_begin_timed(State.STOMP_TELL, Tune.data.brute_stomp_tell_s)
 	stomp_tell_started.emit(_state_duration)
 	return true
@@ -852,14 +899,14 @@ func _tick_stomp(delta: float) -> void:
 	var progress: float = _tick_progress(delta)
 	var tune := Tune.data
 	if _visual != null:
-		_visual.set_stomp_tell(progress, tune.brute_stomp_range_m)
+		_visual.set_stomp_tell(progress, _stomp_range)
 	if _state_timer > 0.0:
 		return
 	var hit: bool = false
 	if is_instance_valid(_target):
 		var flat: Vector3 = _flat_to_target()
 		var grounded: bool = _target.global_position.y - global_position.y < 1.5
-		if flat.length() <= tune.brute_stomp_range_m and grounded and not _melee_blocked_by_cover():
+		if flat.length() <= _stomp_range and grounded and not _melee_blocked_by_cover():
 			hit = true
 			if _target.has_method(&"apply_damage"):
 				_target.call(&"apply_damage", tune.brute_stomp_damage, self)

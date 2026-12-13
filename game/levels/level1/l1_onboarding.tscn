@@ -1,4 +1,4 @@
-[gd_scene load_steps=57 format=3]
+[gd_scene load_steps=59 format=3]
 
 [ext_resource type="PackedScene" path="res://art/props/sam3d/wreck_truck.tscn" id="wreck_truck"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/rubble_pile.tscn" id="rubble_pile"]
@@ -14,6 +14,9 @@
 [ext_resource type="NavigationMesh" path="res://levels/level1/l1_onboarding_navmesh.res" id="nav_800"]
 [ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
 [ext_resource type="PackedScene" path="res://levels/nav/l1_onboarding_navlinks.tscn" id="navl_800"]
+
+[ext_resource type="Script" path="res://levels/level1/opening_lessons.gd" id="lessons"]
+[ext_resource type="Script" path="res://levels/props/parry_trainer.gd" id="trainer"]
 
 [sub_resource type="ShaderMaterial" id="mat_sand"]
 shader = ExtResource("cistern")
@@ -500,6 +503,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, -0.600, -116)
 
 [node name="Claw3" type="Marker3D" parent="ClawSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, -2.000, -130)
+
+[node name="ParryTrainer" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -97)
+script = ExtResource("trainer")
+
+[node name="Lessons" type="Node3D" parent="."]
+script = ExtResource("lessons")
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2)
