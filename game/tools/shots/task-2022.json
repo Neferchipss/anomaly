@@ -1,0 +1,11 @@
+{
+  "scene": "res://enemies/scrap_kite/proof/hero_shot_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 4,
+  "shots": [
+    { "name": "task-2022-kite-hero-moments", "position": [0, 1.7, 5.0], "look_at": [0, 1.5, 0], "fov": 60 }
+  ]
+}
