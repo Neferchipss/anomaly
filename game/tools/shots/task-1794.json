@@ -1,0 +1,8 @@
+{
+  "scene": "res://levels/level1/l1_a1_dry_cistern.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-1794-cistern-nw-after", "position": [-2.2, 3.6, -17.2], "look_at": [-8.0, 0.8, -15.6] },
+    { "name": "task-1794-cistern-ne-after", "position": [2.2, 3.6, -17.2], "look_at": [8.0, 0.8, -15.6] }
+  ]
+}
