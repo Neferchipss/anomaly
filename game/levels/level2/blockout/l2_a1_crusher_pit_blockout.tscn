@@ -1,0 +1,1139 @@
+[gd_scene load_steps=54 format=3]
+
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l2_breadcrumb"]
+[ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
+[ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
+[ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter"]
+[ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="chute"]
+[ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="grapple"]
+[ext_resource type="Resource" path="res://levels/level2/l2_a1_wave_1.tres" id="w1"]
+[ext_resource type="Resource" path="res://levels/level2/l2_a1_wave_2.tres" id="w2"]
+[ext_resource type="Resource" path="res://levels/level2/l2_a1_wave_3.tres" id="w3"]
+[ext_resource type="PackedScene" path="res://pickups/health_small.tscn" id="health"]
+[ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="health_large"]
+[ext_resource type="PackedScene" path="res://pickups/ammo_rifle_pickup.tscn" id="ammo"]
+[ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="combat_music"]
+[ext_resource type="Resource" path="res://audio/music/arena_l2/arena_l2.tres" id="track_set"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
+[ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
+[ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="20_surface"]
+[ext_resource type="Script" path="res://art/env/level2/crusher_pit_prop.gd" id="21_prop"]
+[ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_concrete_brick.png" id="l2d_conc"]
+[ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_ground.png" id="l2d_ground"]
+[ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="l2d_metal"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_01.png" id="l2_dec_01"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_03.png" id="l2_dec_03"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_05.png" id="l2_dec_05"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_06.png" id="l2_dec_06"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_08.png" id="l2_dec_08"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_09.png" id="l2_dec_09"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_10.png" id="l2_dec_10"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_11.png" id="l2_dec_11"]
+[ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_15.png" id="l2_dec_15"]
+
+[sub_resource type="ShaderMaterial" id="m_floor"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 0
+shader_parameter/albedo_color = Color(0.4157, 0.3569, 0.3216, 1)
+shader_parameter/accent_color = Color(0.5255, 0.3137, 0.2275, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_floor_tex = ExtResource("l2d_ground")
+shader_parameter/detail_floor_mean = Vector3(0.5971, 0.4522, 0.2454)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.45
+
+[sub_resource type="ShaderMaterial" id="m_floor_stripe"]
+shader = ExtResource("comic")
+shader_parameter/albedo_color = Color(0.55, 0.45, 0.2, 1)
+shader_parameter/roughness_value = 0.93
+shader_parameter/specular_strength = 0.1
+
+[sub_resource type="ShaderMaterial" id="m_wall"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 1
+shader_parameter/albedo_color = Color(0.5412, 0.3843, 0.2863, 1)
+shader_parameter/accent_color = Color(0.3725, 0.2902, 0.2745, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(264.0, 452.0)
+shader_parameter/detail_ppm = 146.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2868, 0.1803, 0.0980)
+shader_parameter/detail_strength = 0.75
+
+[sub_resource type="ShaderMaterial" id="m_wall_hi"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.3647, 0.2902, 0.2588, 1)
+shader_parameter/accent_color = Color(0.4784, 0.2941, 0.2118, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_conc")
+shader_parameter/detail_band_px = Vector2(262.0, 446.0)
+shader_parameter/detail_ppm = 110.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.5145, 0.4055, 0.2467)
+shader_parameter/detail_strength = 0.7
+
+[sub_resource type="ShaderMaterial" id="m_crush"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.2471, 0.2196, 0.2157, 1)
+shader_parameter/accent_color = Color(0.2902, 0.2275, 0.2039, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
+
+[sub_resource type="ShaderMaterial" id="m_crush_cap"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.4275, 0.4235, 0.4235, 1)
+shader_parameter/accent_color = Color(0.3529, 0.3333, 0.3333, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
+
+[sub_resource type="ShaderMaterial" id="m_cont_a"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.5569, 0.2941, 0.2000, 1)
+shader_parameter/accent_color = Color(0.4275, 0.2275, 0.1647, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
+
+[sub_resource type="ShaderMaterial" id="m_cont_b"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.3020, 0.4157, 0.4235, 1)
+shader_parameter/accent_color = Color(0.2431, 0.3333, 0.3373, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
+
+[sub_resource type="ShaderMaterial" id="m_cont_c"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.6588, 0.5176, 0.2902, 1)
+shader_parameter/accent_color = Color(0.5255, 0.4078, 0.2275, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
+
+[sub_resource type="ShaderMaterial" id="m_cont_d"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.3020, 0.4157, 0.4235, 1)
+shader_parameter/accent_color = Color(0.2431, 0.3333, 0.3373, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
+
+[sub_resource type="ShaderMaterial" id="m_ramp"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 2
+shader_parameter/albedo_color = Color(0.4353, 0.3608, 0.2980, 1)
+shader_parameter/accent_color = Color(0.3529, 0.2902, 0.2431, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="m_cover"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 3
+shader_parameter/albedo_color = Color(0.4275, 0.2980, 0.2275, 1)
+shader_parameter/accent_color = Color(0.3333, 0.2275, 0.1765, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(570.0, 764.0)
+shader_parameter/detail_ppm = 120.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
+shader_parameter/detail_strength = 0.65
+
+[sub_resource type="ShaderMaterial" id="m_alcove"]
+shader = ExtResource("20_surface")
+shader_parameter/surface_kind = 1
+shader_parameter/albedo_color = Color(0.6275, 0.5412, 0.4157, 1)
+shader_parameter/accent_color = Color(0.4941, 0.4157, 0.3294, 1)
+shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
+shader_parameter/roughness_value = 0.95
+shader_parameter/specular_strength = 0.0
+shader_parameter/detail_tex = ExtResource("l2d_metal")
+shader_parameter/detail_band_px = Vector2(264.0, 452.0)
+shader_parameter/detail_ppm = 146.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2868, 0.1803, 0.0980)
+shader_parameter/detail_strength = 0.75
+
+[sub_resource type="StandardMaterial3D" id="m_wreck"]
+albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
+roughness = 0.95
+disable_fog = true
+
+[sub_resource type="StandardMaterial3D" id="exit_warm_mat"]
+albedo_color = Color(0.95, 0.91, 0.82, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.9569, 0.8784, 1)
+emission_energy_multiplier = 0.25
+
+[sub_resource type="BoxMesh" id="exit_box_pillarl"]
+material = SubResource("exit_warm_mat")
+size = Vector3(0.36, 3.5, 0.14)
+
+[sub_resource type="BoxMesh" id="exit_box_pillarr"]
+material = SubResource("exit_warm_mat")
+size = Vector3(0.36, 3.5, 0.14)
+
+[sub_resource type="BoxMesh" id="exit_box_lintel"]
+material = SubResource("exit_warm_mat")
+size = Vector3(4.1, 0.34, 0.14)
+
+[sub_resource type="BoxShape3D" id="trigger_shape"]
+size = Vector3(11, 3, 4)
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.2235, 0.3902, 0.4412, 1)
+sky_horizon_color = Color(0.8510, 0.4039, 0.2627, 1)
+ground_bottom_color = Color(0.4569, 0.3745, 0.3186, 1)
+ground_horizon_color = Color(0.7569, 0.5745, 0.4686, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.68, 0.6, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.72, 0.5, 0.4, 1)
+fog_depth_begin = 40.0
+fog_depth_end = 180.0
+
+[node name="L2A1CrusherPit" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.9397, 0.2835, -0.1913, 0, 0.5592, 0.829, 0.342, -0.779, 0.5255, 0, 20, 0)
+light_color = Color(1, 0.88, 0.74, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 18)
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floors" type="Node3D" parent="Geometry"]
+
+[node name="Walls" type="Node3D" parent="Geometry"]
+
+[node name="NE1_RoofScreen" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 3.7, -9.5)
+use_collision = true
+size = Vector3(3, 2.2, 0.4)
+material = SubResource("m_cont_b")
+
+[node name="Containers" type="Node3D" parent="Geometry"]
+
+[node name="Ramps" type="Node3D" parent="Geometry"]
+
+[node name="Cover" type="Node3D" parent="Geometry"]
+
+[node name="CrusherBlocks" type="Node3D" parent="Geometry"]
+
+[node name="WreckLandmark" type="Node3D" parent="Geometry"]
+
+[node name="PitFloor" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+cast_shadow = 0
+use_collision = true
+size = Vector3(36, 1, 32)
+material = SubResource("m_floor")
+
+[node name="ExitFloor" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -18.5)
+cast_shadow = 0
+use_collision = true
+size = Vector3(6.4, 1, 6.6)
+material = SubResource("m_floor")
+
+[node name="AlcoveFloor" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 18.5)
+cast_shadow = 0
+use_collision = true
+size = Vector3(9.6, 3.5, 7)
+material = SubResource("m_alcove")
+
+[node name="FloorStripe_0" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -6)
+cast_shadow = 0
+size = Vector3(8, 0.02, 0.5)
+material = SubResource("m_floor_stripe")
+
+[node name="FloorStripe_1" type="CSGBox3D" parent="Geometry/Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 6)
+cast_shadow = 0
+size = Vector3(8, 0.02, 0.5)
+material = SubResource("m_floor_stripe")
+
+[node name="WestWall" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 7.5, 0)
+use_collision = true
+size = Vector3(1, 17, 34)
+material = SubResource("m_wall")
+
+[node name="EastWall" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 7.5, 0)
+use_collision = true
+size = Vector3(1, 17, 34)
+material = SubResource("m_wall")
+
+[node name="NorthWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.85, 7.5, -15.5)
+use_collision = true
+size = Vector3(16.3, 17, 1)
+material = SubResource("m_wall")
+
+[node name="NorthWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.85, 7.5, -15.5)
+use_collision = true
+size = Vector3(16.3, 17, 1)
+material = SubResource("m_wall")
+
+[node name="NorthWallHeader" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.75, -15.5)
+use_collision = true
+size = Vector3(3.4, 12.5, 1)
+material = SubResource("m_wall_hi")
+
+[node name="SouthWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 7.5, 15.5)
+use_collision = true
+size = Vector3(16.2, 17, 1)
+material = SubResource("m_wall")
+
+[node name="SouthWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 7.5, 15.5)
+use_collision = true
+size = Vector3(16.2, 17, 1)
+material = SubResource("m_wall")
+
+[node name="SouthWallHeader" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.35, 15.5)
+use_collision = true
+size = Vector3(3.6, 9.3, 1)
+material = SubResource("m_wall_hi")
+
+[node name="AlcoveWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 8, 18.5)
+use_collision = true
+size = Vector3(0.8, 16, 7)
+material = SubResource("m_alcove")
+
+[node name="AlcoveWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 8, 18.5)
+use_collision = true
+size = Vector3(0.8, 16, 7)
+material = SubResource("m_alcove")
+
+[node name="AlcoveWallBack" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 22.4)
+use_collision = true
+size = Vector3(10.8, 16, 0.8)
+material = SubResource("m_alcove")
+
+[node name="AlcoveCeiling" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.3, 18.5)
+use_collision = true
+size = Vector3(9.6, 0.6, 7)
+material = SubResource("m_alcove")
+
+[node name="ExitWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 7.5, -18.8)
+use_collision = true
+size = Vector3(0.8, 17, 6.8)
+material = SubResource("m_wall")
+
+[node name="ExitWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 7.5, -18.8)
+use_collision = true
+size = Vector3(0.8, 17, 6.8)
+material = SubResource("m_wall")
+
+[node name="ExitWallBack" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, -22.4)
+use_collision = true
+size = Vector3(7.6, 17, 0.8)
+material = SubResource("m_wall")
+
+[node name="NW1_0" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 1.3, -12)
+use_collision = true
+size = Vector3(5.44, 2.6, 6)
+material = SubResource("m_cont_a")
+
+[node name="NW1_1" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 1.3, -12)
+use_collision = true
+size = Vector3(5.44, 2.6, 6)
+material = SubResource("m_cont_b")
+
+[node name="NE1_0" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 1.3, -12)
+use_collision = true
+size = Vector3(5.44, 2.6, 6)
+material = SubResource("m_cont_b")
+
+[node name="NE1_1" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.25, 1.3, -12)
+use_collision = true
+size = Vector3(5.44, 2.6, 6)
+material = SubResource("m_cont_c")
+
+[node name="SW1_0" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 1.3, 12)
+use_collision = true
+size = Vector3(5.44, 2.6, 6)
+material = SubResource("m_cont_c")
+
+[node name="SW1_1" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 1.3, 12)
+use_collision = true
+size = Vector3(5.44, 2.6, 6)
+material = SubResource("m_cont_d")
+
+[node name="SE1_0" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 1.3, 12)
+use_collision = true
+size = Vector3(5.44, 2.6, 6)
+material = SubResource("m_cont_d")
+
+[node name="SE1_1" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.25, 1.3, 12)
+use_collision = true
+size = Vector3(5.44, 2.6, 6)
+material = SubResource("m_cont_a")
+
+[node name="NW2_0" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 3.9, -12)
+use_collision = true
+size = Vector3(4.94, 2.6, 6)
+material = SubResource("m_cont_d")
+
+[node name="SE2_0" type="CSGBox3D" parent="Geometry/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 3.9, 12)
+use_collision = true
+size = Vector3(4.94, 2.6, 6)
+material = SubResource("m_cont_a")
+
+[node name="RampDown_NW" type="CSGBox3D" parent="Geometry/Ramps"]
+transform = Transform3D(1, 0, 0, 0, 0.875, -0.4841, 0, 0.4841, 0.875, -8.25, 1.125, -6.65)
+use_collision = true
+size = Vector3(2.5, 0.4, 5.3712)
+material = SubResource("m_ramp")
+
+[node name="RampDown_NE" type="CSGBox3D" parent="Geometry/Ramps"]
+transform = Transform3D(1, 0, 0, 0, 0.875, -0.4841, 0, 0.4841, 0.875, 8.25, 1.125, -6.65)
+use_collision = true
+size = Vector3(2.5, 0.4, 5.3712)
+material = SubResource("m_ramp")
+
+[node name="RampDown_SW" type="CSGBox3D" parent="Geometry/Ramps"]
+transform = Transform3D(1, 0, 0, 0, 0.875, 0.4841, 0, -0.4841, 0.875, -8.25, 1.125, 6.65)
+use_collision = true
+size = Vector3(2.5, 0.4, 5.3712)
+material = SubResource("m_ramp")
+
+[node name="RampDown_SE" type="CSGBox3D" parent="Geometry/Ramps"]
+transform = Transform3D(1, 0, 0, 0, 0.875, 0.4841, 0, -0.4841, 0.875, 8.25, 1.125, 6.65)
+use_collision = true
+size = Vector3(2.5, 0.4, 5.3712)
+material = SubResource("m_ramp")
+
+[node name="RampUp_NW" type="CSGBox3D" parent="Geometry/Ramps"]
+transform = Transform3D(0.9041, 0.4274, 0, -0.4274, 0.9041, 0, 0, 0, 1, -9.25, 3.7192, -13)
+use_collision = true
+size = Vector3(6.0836, 0.4, 2.4)
+material = SubResource("m_ramp")
+
+[node name="RampUp_SE" type="CSGBox3D" parent="Geometry/Ramps"]
+transform = Transform3D(0.9041, -0.4274, 0, 0.4274, 0.9041, 0, 0, 0, 1, 9.25, 3.7192, 13)
+use_collision = true
+size = Vector3(6.0836, 0.4, 2.4)
+material = SubResource("m_ramp")
+
+[node name="CrusherBlock_W" type="CSGBox3D" parent="Geometry/CrusherBlocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.05, 0)
+use_collision = true
+size = Vector3(4.4, 2.1, 6)
+material = SubResource("m_crush")
+
+[node name="CrusherBlock_W_Cap" type="CSGBox3D" parent="Geometry/CrusherBlocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 2.15, 0)
+use_collision = true
+size = Vector3(4.6, 0.1, 6.2)
+material = SubResource("m_crush_cap")
+
+[node name="CrusherBlock_E" type="CSGBox3D" parent="Geometry/CrusherBlocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.05, 0)
+use_collision = true
+size = Vector3(4.4, 2.1, 6)
+material = SubResource("m_crush")
+
+[node name="CrusherBlock_E_Cap" type="CSGBox3D" parent="Geometry/CrusherBlocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 2.15, 0)
+use_collision = true
+size = Vector3(4.6, 0.1, 6.2)
+material = SubResource("m_crush_cap")
+
+[node name="LowCover_N" type="CSGBox3D" parent="Geometry/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -6.5)
+use_collision = true
+size = Vector3(4, 1.1, 1)
+material = SubResource("m_cover")
+
+[node name="LowCover_S" type="CSGBox3D" parent="Geometry/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 6.5)
+use_collision = true
+size = Vector3(4, 1.1, 1)
+material = SubResource("m_cover")
+
+[node name="LowCover_W" type="CSGBox3D" parent="Geometry/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.55, 0)
+use_collision = true
+size = Vector3(1, 1.1, 4.5)
+material = SubResource("m_cover")
+
+[node name="LowCover_E" type="CSGBox3D" parent="Geometry/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.55, 0)
+use_collision = true
+size = Vector3(1, 1.1, 4.5)
+material = SubResource("m_cover")
+
+[node name="LowCover_NWi" type="CSGBox3D" parent="Geometry/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.55, -6)
+use_collision = true
+size = Vector3(3.5, 1.1, 1)
+material = SubResource("m_cover")
+
+[node name="LowCover_SEi" type="CSGBox3D" parent="Geometry/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.55, 6)
+use_collision = true
+size = Vector3(3.5, 1.1, 1)
+material = SubResource("m_cover")
+
+[node name="WreckSpire" type="CSGBox3D" parent="Geometry/WreckLandmark"]
+transform = Transform3D(0.9659, -0.2588, 0, 0.2588, 0.9659, 0, 0, 0, 1, -5, 34, -150)
+size = Vector3(14, 68, 12)
+material = SubResource("m_wreck")
+
+[node name="WreckRib" type="CSGBox3D" parent="Geometry/WreckLandmark"]
+transform = Transform3D(0.9397, 0.342, 0, -0.342, 0.9397, 0, 0, 0, 1, 7, 48, -153)
+size = Vector3(32, 6.5, 6.5)
+material = SubResource("m_wreck")
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="Containers" type="Node3D" parent="Dressing"]
+
+[node name="NW1_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.25, 0, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_rust.glb"
+
+[node name="NW1_1" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.75, 0, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="NE1_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.75, 0, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="NE1_1" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.25, 0, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_ochre.glb"
+
+[node name="SW1_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -14.25, 0, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_ochre.glb"
+
+[node name="SW1_1" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -8.75, 0, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="SE1_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 8.75, 0, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="SE1_1" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 14.25, 0, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_rust.glb"
+
+[node name="NW2_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(0.90809, 0, 0, 0, 1, 0, -0, 0, 1, -14.5, 2.6, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_teal.glb"
+
+[node name="SE2_0" type="Node3D" parent="Dressing/Containers"]
+transform = Transform3D(-0.90809, 0, 0, 0, 1, 0, -0, 0, -1, 14.5, 2.6, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_container_ochre.glb"
+
+[node name="CrusherBlocks" type="Node3D" parent="Dressing"]
+
+[node name="PressHead_W" type="Node3D" parent="Dressing/CrusherBlocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_press_head.glb"
+
+[node name="PressHead_E" type="Node3D" parent="Dressing/CrusherBlocks"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 6.2, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_press_head.glb"
+
+[node name="CrusherWalls" type="Node3D" parent="Dressing"]
+
+[node name="PlatenNorth" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 5.4, -14.98)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_crusher_wall.glb"
+
+[node name="PlatenWest" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, 1, 0, 0.9, 0, -0.88, 0, 0, -16.98, 5.4, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_crusher_wall.glb"
+
+[node name="PlatenEast" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, -1, 0, 0.9, 0, 0.88, 0, 0, 16.98, 5.4, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_crusher_wall.glb"
+
+[node name="Bay0" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.41176, 0, 0, -16.98, 0, -6.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_wall_bay.glb"
+
+[node name="Bay1" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.41176, 0, 0, -16.98, 0, 6.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_wall_bay.glb"
+
+[node name="Bay2" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.41176, 0, 0, 16.98, 0, -6.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_wall_bay.glb"
+
+[node name="Bay3" type="Node3D" parent="Dressing/CrusherWalls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.41176, 0, 0, 16.98, 0, 6.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_wall_bay.glb"
+
+[node name="Cover" type="Node3D" parent="Dressing"]
+
+[node name="LowCover_N" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -6.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_S" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 0, 6.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_W" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1.125, 0, 0, -12, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_E" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1.125, 0, 0, 12, 0, 0)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_NWi" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(0.875, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 0, -6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="LowCover_SEi" type="Node3D" parent="Dressing/Cover"]
+transform = Transform3D(-0.875, 0, 0, 0, 1, 0, -0, 0, -1, 12.5, 0, 6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cover_low.glb"
+
+[node name="Ladders" type="Node3D" parent="Dressing"]
+
+[node name="Ladder0" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.9, 0, -8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder1" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.9, 0, -8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder2" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -15.9, 0, 8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder3" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15.9, 0, 8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder4" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.2, 2.6, -8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="Ladder5" type="Node3D" parent="Dressing/Ladders"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 16.2, 2.6, 8.97)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_ladder.glb"
+
+[node name="ScrapPiles" type="Node3D" parent="Dressing"]
+
+[node name="Pile0" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0, 0, 0.6, 0, 0.6, 0, -0.6, 0, 0, -16.1, 0, -8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_a.glb"
+
+[node name="Pile1" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0, 0, -0.6, 0, 0.6, 0, 0.6, 0, 0, 16.1, 0, 8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_b.glb"
+
+[node name="Pile2" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, -0, 0, 0.55, -4.6, 0, -14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_a.glb"
+
+[node name="Pile3" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, -0, 0, 0.55, 4.6, 0, -14)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_b.glb"
+
+[node name="Pile4" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0, 0, 0.5, 0, 0.5, 0, -0.5, 0, 0, -16.1, 0, 5.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_b.glb"
+
+[node name="Pile5" type="Node3D" parent="Dressing/ScrapPiles"]
+transform = Transform3D(0, 0, -0.5, 0, 0.5, 0, 0.5, 0, 0, 16.1, 0, -5.6)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_scrap_pile_a.glb"
+
+[node name="ChuteHoods" type="Node3D" parent="Dressing"]
+
+[node name="West_a" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.1, 0, -2.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="West_b" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.1, 0, 2.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="East_a" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15.1, 0, -2.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="East_b" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15.1, 0, 2.2)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="NERoof" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15.1, 2.6, -12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="SWRoof" type="Node3D" parent="Dressing/ChuteHoods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.1, 2.6, 12)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_chute_hood.glb"
+
+[node name="Cables" type="Node3D" parent="Dressing"]
+
+[node name="Span0" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(0, -0, 3.4, 0, 2.2, 0, -1, 0, 0, -17, 13.6, -8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="Span1" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(0, -0, 3.4, 0, 2.2, 0, -1, 0, 0, -17, 13.6, 0.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="Span2" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(0, -0, 3.4, 0, 2.2, 0, -1, 0, 0, -17, 13.6, 8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="SpanHigh" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(0, -0, 3.4, 0, 1.2, 0, -1, 0, 0, -17, 15.2, -4)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="WreckBundleW" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(-0.99796, 0.04632, -0.8, 0, 5.95587, 1.53, 0.06377, 0.72487, -12.52, -6, 15.7, -14.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="WreckBundleE" type="Node3D" parent="Dressing/Cables"]
+transform = Transform3D(-0.99971, 0.01743, -0.3, 0, 5.95572, 1.53, 0.02395, 0.7274, -12.52, 5, 15.7, -14.8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cable_span.glb"
+
+[node name="Hooks" type="Node3D" parent="Dressing"]
+
+[node name="HookW" type="Node3D" parent="Dressing/Hooks"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -9, 12.2333, -8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_hook_plate.glb"
+
+[node name="HookE" type="Node3D" parent="Dressing/Hooks"]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 9, 12.2333, 0.5)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_hook_plate.glb"
+
+[node name="HookS" type="Node3D" parent="Dressing/Hooks"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -3, 11.7948, 8)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_hook_plate.glb"
+
+[node name="Cages" type="Node3D" parent="Dressing"]
+
+[node name="CageSW" type="Node3D" parent="Dressing/Cages"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -11.6, 2.606, 13.9)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cage_half.glb"
+
+[node name="CageNE" type="Node3D" parent="Dressing/Cages"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.6, 2.606, -13.9)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level2/cp_cage_half.glb"
+
+[node name="ExitFrame" type="Node3D" parent="Dressing"]
+
+[node name="PillarL" type="MeshInstance3D" parent="Dressing/ExitFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.88, 1.75, -14.92)
+mesh = SubResource("exit_box_pillarl")
+
+[node name="PillarR" type="MeshInstance3D" parent="Dressing/ExitFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.88, 1.75, -14.92)
+mesh = SubResource("exit_box_pillarr")
+
+[node name="Lintel" type="MeshInstance3D" parent="Dressing/ExitFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.33, -14.92)
+mesh = SubResource("exit_box_lintel")
+
+[node name="ExitWayfindingLight" type="OmniLight3D" parent="Dressing/ExitFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -12.8)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 2.0
+omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
+
+[node name="GrapplePoints" type="Node3D" parent="."]
+
+[node name="Grapple_NW" parent="GrapplePoints" instance=ExtResource("grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7, 2.6, -9.5)
+
+[node name="Grapple_NE" parent="GrapplePoints" instance=ExtResource("grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 2.6, -9.5)
+
+[node name="Grapple_SE" parent="GrapplePoints" instance=ExtResource("grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 5.2, 9.5)
+
+[node name="Grapple_SW" parent="GrapplePoints" instance=ExtResource("grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 2.6, 9.5)
+
+[node name="PickupSpots" type="Node3D" parent="."]
+
+[node name="HealthSmall_RimW" parent="PickupSpots" instance=ExtResource("health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 0, -6.5)
+
+[node name="HealthSmall_RimE" parent="PickupSpots" instance=ExtResource("health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.3, 0, 6.5)
+
+[node name="HealthSmall_TopNW" parent="PickupSpots" instance=ExtResource("health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.2, -11)
+
+[node name="HealthLarge_TopNWCorner" parent="PickupSpots" instance=ExtResource("health_large")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 5.2, -13.5)
+
+[node name="HealthSmall_TopSE" parent="PickupSpots" instance=ExtResource("health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5.2, 11)
+
+[node name="AmmoRifle_BalconyNE" parent="PickupSpots" instance=ExtResource("ammo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.6, -12.5)
+
+[node name="AmmoRifle_BalconySW" parent="PickupSpots" instance=ExtResource("ammo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 2.6, 12.5)
+
+[node name="Arena" type="Node3D" parent="."]
+script = ExtResource("arena")
+arena_id = &"l2_a1_crusher_pit"
+waves = Array[Resource]([ExtResource("w1"), ExtResource("w2"), ExtResource("w3")])
+
+[node name="TriggerVolume" type="Area3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Arena/TriggerVolume"]
+shape = SubResource("trigger_shape")
+
+[node name="CheckpointSpawn" type="Marker3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 11.8)
+
+[node name="Doors" type="Node3D" parent="Arena"]
+
+[node name="EntranceDoor" parent="Arena/Doors" instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 15.5)
+
+[node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("shutter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.5)
+start_locked = true
+
+[node name="SpawnPoints" type="Node3D" parent="Arena"]
+
+[node name="jackal_claw_west_a" parent="Arena/SpawnPoints" instance=ExtResource("chute")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.1, 0, -2.2)
+
+[node name="jackal_claw_west_b" parent="Arena/SpawnPoints" instance=ExtResource("chute")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.1, 0, 2.2)
+
+[node name="jackal_claw_east_a" parent="Arena/SpawnPoints" instance=ExtResource("chute")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.1, 0, -2.2)
+
+[node name="jackal_claw_east_b" parent="Arena/SpawnPoints" instance=ExtResource("chute")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.1, 0, 2.2)
+
+[node name="jackal_pouncer_ne_roof" parent="Arena/SpawnPoints" instance=ExtResource("chute")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.1, 2.6, -12)
+
+[node name="jackal_pouncer_sw_roof" parent="Arena/SpawnPoints" instance=ExtResource("chute")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.1, 2.6, 12)
+
+[node name="Enemies" type="Node3D" parent="Arena"]
+
+[node name="CombatMusic" parent="." instance=ExtResource("combat_music")]
+track_set = ExtResource("track_set")
+play_ambience_layer = false
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 18)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
+
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("l2_breadcrumb")
+arena_ids = Array[StringName]([&"l2_a1_crusher_pit"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -16.6)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -18.0)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
+
+[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -19.4)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
+
+[node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -20.8)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
+
+[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 4.0, -19.0)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.5
+spot_range = 5.0
+spot_angle = 38.0
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="CoverBulletsN" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.3, 0.65, -5.7)
+size = Vector3(1, 1.4, 1)
+texture_albedo = ExtResource("l2_dec_10")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="ContainerBulletsSE" type="Decal" parent="Decals"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 9, 1.4, 8.7)
+size = Vector3(1.6, 1.4, 1.6)
+texture_albedo = ExtResource("l2_dec_11")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="ContainerRustNW" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -9, 1.7, -8.7)
+size = Vector3(1.8, 1.4, 1.8)
+texture_albedo = ExtResource("l2_dec_06")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="WestWallRust" type="Decal" parent="Decals"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -16.7, 3, -3)
+size = Vector3(2.6, 1.4, 2.6)
+texture_albedo = ExtResource("l2_dec_05")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="EastWallCrack" type="Decal" parent="Decals"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 16.7, 2, 4)
+size = Vector3(2.2, 1.4, 2.2)
+texture_albedo = ExtResource("l2_dec_08")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="NorthWallGash" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -4, 3.2, -14.7)
+size = Vector3(2.4, 1.4, 2.4)
+texture_albedo = ExtResource("l2_dec_09")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="PitOil" type="Decal" parent="Decals"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 4, 0.1, 9)
+size = Vector3(2.4, 0.5, 2.4)
+texture_albedo = ExtResource("l2_dec_01")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="PitTread" type="Decal" parent="Decals"]
+transform = Transform3D(0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.766, 0, 0.1, 2.5)
+size = Vector3(3.6, 0.5, 3.6)
+texture_albedo = ExtResource("l2_dec_03")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0
+
+[node name="CoverGrimeE" type="Decal" parent="Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.2, 0.1, 0.5)
+size = Vector3(2.2, 0.5, 2.2)
+texture_albedo = ExtResource("l2_dec_15")
+modulate = Color(0.85, 0.85, 0.85, 1)
+normal_fade = 0.4
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 15.0

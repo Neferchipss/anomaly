@@ -1,5 +1,95 @@
 {
   "title": "Anomaly",
   "pitch": "A fast, gory comic-book shooter through a scrap wasteland built around a colossal wrecked machine: shoot its creatures' weakpoints, ride the grapple, and when the wreck wakes up, kill the world itself.",
-  "design_doc": "design/DESIGN.md"
+  "design_doc": "design/DESIGN.md",
+  "_note": "stages and features feed the dashboard overview. match = words that tie a task to a stage (regular expression, case ignored). shot = a proof capture picked by eye.",
+  "stages": [
+    {
+      "id": "level_1",
+      "name": "Level 1",
+      "place": "Outskirts to the Junkyard",
+      "parts": [
+        "Onboarding",
+        "Dry Cistern",
+        "Windmill Basin",
+        "Crusher Pit"
+      ],
+      "match": "level 1|onboarding|dry cistern|windmill basin|crusher pit",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs-2/task-1780-after-overview.png"
+    },
+    {
+      "id": "level_2",
+      "name": "Level 2",
+      "place": "Junkyard to the Street",
+      "parts": [
+        "Hanging Derrick",
+        "Slanted Bazaar",
+        "Overpass Plaza"
+      ],
+      "match": "level 2|hanging derrick|slanted bazaar|overpass plaza",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs-2/task-1057-after-bazaar-street.png"
+    },
+    {
+      "id": "level_3",
+      "name": "Level 3",
+      "place": "Outpost into the Factory",
+      "parts": [
+        "Checkpoint Rampart",
+        "Killing Yard",
+        "Furnace Foundry"
+      ],
+      "match": "level 3|checkpoint rampart|the rampart|killing yard|furnace foundry|the foundry",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs-2/task-798-after-foundry-entry.png"
+    },
+    {
+      "id": "boss",
+      "name": "Boss",
+      "place": "The Heart of the Wreck",
+      "parts": [
+        "Piston arms",
+        "Siphon cables",
+        "The core"
+      ],
+      "match": "\\bboss",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs-2/task-1512-boss-stage.png"
+    }
+  ],
+  "features": [
+    {
+      "name": "Five enemies",
+      "text": "Jackal Claw, Jackal Pouncer, Scrap Kite, Brute and Herald, each with its own weakpoint and counter.",
+      "match": "jackal|claw\\b|pouncer|kite|brute|herald",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs/task-799-claw-pack.png"
+    },
+    {
+      "name": "Rage",
+      "text": "Weakpoint hits fill it. Spend it on a dash, a burst and one huge shot.",
+      "match": "\\brage\\b",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs-2/task-741-rage-start.png"
+    },
+    {
+      "name": "Skill tree",
+      "text": "18 skills in three columns, 27 points to earn, free to refund.",
+      "match": "skill|upgrades",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs-2/task-1086-upgrades-keyboard.png"
+    },
+    {
+      "name": "Grapple, parry and satchel",
+      "text": "Hook across arenas, turn cyan attacks back, blast yourself into the air.",
+      "match": "grapple|parry|parries|satchel",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs/task-928-AFTER-grapple-25m.png"
+    },
+    {
+      "name": "The Ledger",
+      "text": "Salvage, Remnants and Secrets hidden in every level, plus contraband that changes the rules.",
+      "match": "ledger|remnant|salvage|secret|contraband",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs-2/task-1237-remnants.png"
+    },
+    {
+      "name": "Menus and controller",
+      "text": "Comic-book front end, level select, options, rebinding and full pad support.",
+      "match": "menu|controller|\\bpad\\b|options|rebind|key",
+      "shot": "https://github.com/Neferchipss/anomaly/releases/download/proofs-2/task-1086-menu-keyboard.png"
+    }
+  ]
 }
