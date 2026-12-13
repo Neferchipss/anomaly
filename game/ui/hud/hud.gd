@@ -212,8 +212,7 @@ func status_text() -> String:
 func is_mag_pulsing() -> bool:
 	if not _ammo.has(_mode) or not MAG_SIZE_KEYS.has(_mode):
 		return false
-	var mag_size: int = int(Tune.data.get(MAG_SIZE_KEYS[_mode]))
-	return _ammo[_mode].x <= int(floor(mag_size * Tune.data.low_ammo_fraction))
+	return _ammo[_mode].x <= _low_ammo_count(_mode)
 
 
 func _process(delta: float) -> void:
@@ -240,12 +239,20 @@ func _on_reload_ended(_mode_id: StringName) -> void:
 
 
 func _on_ammo_changed(mode: StringName, in_mag: int, reserve: int) -> void:
+	var had: Variant = _ammo.get(mode)
 	_ammo[mode] = Vector2i(in_mag, reserve)
 	# Until a mode is announced, the first ammo report tells us which gun is out.
 	if _mode == &"":
 		_mode = mode
 	if mode == _mode:
 		_refresh()
+		# one warning tick as the magazine drops into the low (pulsing) band
+		if had != null and in_mag < had.x and is_mag_pulsing() and had.x > _low_ammo_count(mode):
+			UiSfx.play(&"hud_ammo_low")
+
+
+func _low_ammo_count(mode: StringName) -> int:
+	return int(floor(int(Tune.data.get(MAG_SIZE_KEYS[mode])) * Tune.data.low_ammo_fraction))
 
 
 func _on_weapon_mode_changed(mode: StringName) -> void:

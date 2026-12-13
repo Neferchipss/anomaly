@@ -25,7 +25,7 @@ var _owned: Dictionary = {}
 ## Source id -> points it paid (each pays once per save).
 var _paid: Dictionary = {}
 var _open: bool = true
-## Highest level reached (an arena of it started, or the level before it was completed).
+## Highest level reached (the level before it was completed). Arena ids do not tell the level.
 var _level_reached: int = 1
 ## Tools the story has given this save (`grapple`, `volley`, `satchel`, `rage`) -> true. Used when no player is in
 ## the scene (title screen), so Upgrades shows nodes locked for tools not given yet (D-005).
@@ -277,7 +277,6 @@ func _on_tool_unlocked(tool: StringName) -> void:
 func _on_arena_started(arena_id: StringName) -> void:
 	if arena_id != &"l1_a1_dry_cistern":
 		_give_tool(&"rage")
-	_reach_level(SkillTreeScript.level_of_arena(arena_id))
 	_lock_for_fight()
 
 
