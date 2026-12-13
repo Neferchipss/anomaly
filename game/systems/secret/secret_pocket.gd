@@ -20,7 +20,10 @@ const SealedVentScene := preload("res://systems/secret/secret_vent_model.tscn")
 ## `Hinge` marker only records where a swing door would pivot.
 const HATCH_SIZE := Vector3(1.0, 1.0, 0.7)
 const VENT_SIZE := Vector3(0.9, 0.75, 0.86)
-const IRON := Color(0.17, 0.16, 0.18)
+const L1Detail := preload("res://art/env/level1/l1_detail.gd")
+const PAINT_SHADER: Shader = preload("res://art/env/level1/cistern_surface.gdshader")
+## The shell's rusty sheet metal, under the painted corrugated band.
+const IRON := Color(0.36, 0.33, 0.33)
 ## Muted rust brown, kept well away from the reserved weakpoint amber.
 const OCHRE := Color(0.4, 0.31, 0.25)
 const BONE := Color(0.92, 0.89, 0.81)
@@ -35,6 +38,8 @@ const WALL_T := 0.2
 var ledger: Node = null
 var is_open: bool = false
 var reported: bool = false
+
+static var _shell_mat: ShaderMaterial
 
 var _door: StaticBody3D
 var _door_shape: CollisionShape3D
@@ -127,14 +132,12 @@ func _size() -> Vector3:
 	return Tune.data.secret_kit_pocket_size
 
 
-func _box(parent: Node3D, size: Vector3, at: Vector3, color: Color, collide := true) -> void:
+func _box(parent: Node3D, size: Vector3, at: Vector3, collide := true) -> void:
 	var mesh := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
 	mesh.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mesh.material_override = mat
+	mesh.material_override = _shell_material()
 	mesh.position = at
 	parent.add_child(mesh)
 	if collide:
@@ -146,16 +149,28 @@ func _box(parent: Node3D, size: Vector3, at: Vector3, color: Color, collide := t
 		parent.add_child(shape)
 
 
+## Painted corrugated sheet, shared by every pocket.
+static func _shell_material() -> ShaderMaterial:
+	if _shell_mat == null:
+		_shell_mat = ShaderMaterial.new()
+		_shell_mat.shader = PAINT_SHADER
+		_shell_mat.set_shader_parameter("albedo_color", IRON)
+		_shell_mat.set_shader_parameter("tide_strength", 0.0)
+		_shell_mat.set_shader_parameter("mortar_strength", 0.0)
+		L1Detail.apply_greybox(_shell_mat, "m_corrug", false)
+	return _shell_mat
+
+
 func _build() -> void:
 	var s: Vector3 = _size()
 	var shell := StaticBody3D.new()
 	shell.name = "Shell"
 	add_child(shell)
-	_box(shell, Vector3(s.x, WALL_T, s.z), Vector3(0, -WALL_T / 2.0, -s.z / 2.0), IRON)
-	_box(shell, Vector3(s.x, WALL_T, s.z), Vector3(0, s.y + WALL_T / 2.0, -s.z / 2.0), IRON)
+	_box(shell, Vector3(s.x, WALL_T, s.z), Vector3(0, -WALL_T / 2.0, -s.z / 2.0))
+	_box(shell, Vector3(s.x, WALL_T, s.z), Vector3(0, s.y + WALL_T / 2.0, -s.z / 2.0))
 	for side: float in [-1.0, 1.0]:
-		_box(shell, Vector3(WALL_T, s.y, s.z), Vector3(side * (s.x + WALL_T) / 2.0, s.y / 2.0, -s.z / 2.0), IRON)
-	_box(shell, Vector3(s.x, s.y, WALL_T), Vector3(0, s.y / 2.0, -s.z - WALL_T / 2.0), IRON)
+		_box(shell, Vector3(WALL_T, s.y, s.z), Vector3(side * (s.x + WALL_T) / 2.0, s.y / 2.0, -s.z / 2.0))
+	_box(shell, Vector3(s.x, s.y, WALL_T), Vector3(0, s.y / 2.0, -s.z - WALL_T / 2.0))
 	_door = StaticBody3D.new()
 	_door.name = "Door"
 	add_child(_door)
