@@ -177,14 +177,15 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 0.0
-offset_top = -265.0
+offset_top = -240.0
 offset_right = 0.0
-offset_bottom = -265.0
+offset_bottom = -240.0
 mouse_filter = 2
 
 [node name="GearBig" type="Node2D" parent="Panel/Gears"]
 unique_name_in_owner = true
-position = Vector2(-38, 0)
+position = Vector2(-30, 0)
+scale = Vector2(0.75, 0.75)
 
 [node name="Teeth" type="Polygon2D" parent="Panel/Gears/GearBig"]
 color = Color(0.957, 0.906, 0.788, 1)
@@ -200,7 +201,8 @@ polygon = PackedVector2Array(-25.2, -5, 25.2, -5, 25.2, 5, -25.2, 5)
 
 [node name="GearSmall" type="Node2D" parent="Panel/Gears"]
 unique_name_in_owner = true
-position = Vector2(60, 34)
+position = Vector2(44, 26)
+scale = Vector2(0.75, 0.75)
 
 [node name="Teeth" type="Polygon2D" parent="Panel/Gears/GearSmall"]
 color = Color(0.851, 0.4039, 0.2627, 1)
