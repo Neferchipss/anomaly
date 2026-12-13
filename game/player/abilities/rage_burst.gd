@@ -167,14 +167,20 @@ func _mark_staggered(target: Node) -> void:
 
 ## Polled, not `stagger_ended`: `EnemyBase` never emits it when a stagger with no weakpoint bonus
 ## (the Burst's) runs out. A kill is announced within the hit, so the mark is still there for it.
+## An enemy whose death is still landing (a falling Kite, a corkscrewing Pouncer) keeps the mark
+## until it dies: its fatal hit came during the stagger (#1582).
 func _clear_ended_marks() -> void:
 	for i: int in range(_marked.size() - 1, -1, -1):
 		var target: Variant = _marked[i]
-		if is_instance_valid(target) and target.call(&"is_staggered"):
+		if is_instance_valid(target) and (target.call(&"is_staggered") or _death_pending(target)):
 			continue
 		if is_instance_valid(target):
 			target.remove_meta(STAGGERED_META)
 		_marked.remove_at(i)
+
+
+static func _death_pending(target: Object) -> bool:
+	return target.has_method(&"is_death_pending") and bool(target.call(&"is_death_pending"))
 
 
 func _destroy_projectiles(centre: Vector3, radius: float) -> void:

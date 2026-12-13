@@ -38,12 +38,6 @@ const KNOWN_OFF := {
 		"secrets": 0,
 		"reason": "#1510: Level 2 holds only what its three arenas held; #1517 sets the new per-level totals",
 	},
-	&"level_4": {
-		"salvage": 0,
-		"remnants": 0,
-		"secrets": 0,
-		"reason": "Level 4 has no Ledger layer yet: its scene and arenas hold no marked Breakables, Remnant pickups or SecretPockets",
-	},
 }
 
 var _failed: Array[String] = []

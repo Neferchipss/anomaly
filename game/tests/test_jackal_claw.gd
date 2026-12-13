@@ -326,6 +326,77 @@ func test_parry_interrupts_swipe_staggers_and_boosts_weakpoint() -> void:
 	_cleanup(root)
 
 
+## A player whose parry lands as the swipe connects: `apply_damage` parries the attacker (#1593).
+class ParryingTarget:
+	extends Node3D
+	var parries: int = 0
+
+	func apply_damage(_amount: float, source: Node = null) -> void:
+		if source != null and source.has_method(&"try_parry") and bool(source.call(&"try_parry", self)):
+			parries += 1
+
+
+func test_parry_on_the_strike_tick_clears_the_cyan_arc() -> void:
+	var root := _make_arena_root()
+	var pool: AttackTokenPoolScript = root.get_node(^"AttackTokenPool") as AttackTokenPoolScript
+	var target := ParryingTarget.new()
+	root.add_child(target)
+	var claw: Node3D = ClawScene.instantiate()
+	claw.position = Vector3(0.0, 0.0, -1.6)
+	root.add_child(claw)
+	claw.call(&"set_attack_token_pool", pool)
+	claw.call(&"set_target", target)
+	var visual: Node = claw.get(&"_visual")
+	for _tick: int in 240:
+		await _physics_frames(1)
+		if target.parries > 0:
+			break
+	if target.parries == 0:
+		fail("setup: the swipe never reached the parrying target")
+		_cleanup(root)
+		return
+	if not bool(claw.call(&"is_staggered")):
+		fail("a parried Claw should be staggered")
+	if bool(visual.call(&"is_tell_visible")):
+		fail("a parried Claw kept its cyan slash arc on")
+	claw.set(&"ai_enabled", false) # no fresh combo: any arc after the stagger is the stale one
+	for _tick: int in int(ceil((Tune.data.parry_stagger_s + 0.2) * Engine.physics_ticks_per_second)):
+		await _physics_frames(1)
+		if not bool(claw.call(&"is_staggered")):
+			break
+	if bool(claw.call(&"is_staggered")):
+		fail("setup: the parry stagger never ended")
+	if bool(visual.call(&"is_tell_visible")):
+		fail("the cyan arc came back after the stagger ended without a new tell")
+	_cleanup(root)
+
+
+func test_claw_below_a_ledge_does_not_start_a_swipe() -> void:
+	for case: Dictionary in [{"y": 5.0, "should_attack": false}, {"y": 0.0, "should_attack": true}]:
+		var root := _make_arena_root()
+		var pool: AttackTokenPoolScript = root.get_node(^"AttackTokenPool") as AttackTokenPoolScript
+		var target := DummyTarget.new()
+		target.position = Vector3(0.0, float(case["y"]), 0.0)
+		root.add_child(target)
+		var claw: Node3D = ClawScene.instantiate()
+		claw.position = Vector3(0.0, 0.0, -2.0)
+		root.add_child(claw)
+		claw.call(&"set_attack_token_pool", pool)
+		claw.call(&"set_target", target)
+		var told: bool = false
+		var took_token: bool = false
+		for _tick: int in 30:
+			await _physics_frames(1)
+			told = told or bool(claw.call(&"is_cyan_tell_active"))
+			took_token = took_token or pool.active_count(AttackTokenPoolScript.AttackKind.MELEE) > 0
+		if bool(case["should_attack"]):
+			if not told or not took_token:
+				fail("a Claw 2 m away at the same height should tell and take a token (told=%s token=%s)" % [told, took_token])
+		elif told or took_token:
+			fail("a Claw 5 m below its target started a swipe (told=%s token=%s)" % [told, took_token])
+		_cleanup(root)
+
+
 func _make_arena_root() -> Node3D:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var root := Node3D.new()
