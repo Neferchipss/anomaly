@@ -21,7 +21,7 @@
 //   GITHUB_TOKEN=... GITHUB_REPOSITORY=owner/repo node scripts/build-status.mjs
 //   node scripts/build-status.mjs --demo        (fake data, timestamps relative to now)
 //   node scripts/build-status.mjs --councils    (print what it reads from design/decisions/, no GitHub)
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { councilSeats, modelLabel, modelFromLabel, modelFromId, tiersOf } from './roster.mjs';
@@ -41,12 +41,12 @@ for (const w of roster.workers) {
 const OUT = process.env.STATUS_OUT || join(root, 'dashboard/status.json');
 
 const write = (data) => {
-  writeFileSync(OUT, JSON.stringify(data, null, 2));
+  writeFileSync(OUT, JSON.stringify(data)); // not indented: the page downloads this file every 10 min
   console.log(`wrote ${OUT}`);
 };
 
 // ---------- live mode ----------
-async function gh(path) {
+async function gh(path, { onePage = false } = {}) {
   const out = [];
   let url = `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${path}`;
   while (url) {
@@ -60,9 +60,123 @@ async function gh(path) {
     if (!r.ok) throw new Error(`${r.status} ${url}: ${await r.text()}`);
     const page = await r.json();
     out.push(...(Array.isArray(page) ? page : [page]));
-    url = /<([^>]+)>;\s*rel="next"/.exec(r.headers.get('link') || '')?.[1];
+    url = onePage ? null : /<([^>]+)>;\s*rel="next"/.exec(r.headers.get('link') || '')?.[1];
   }
   return out;
+}
+
+// ---------- raw data cache ----------
+// One full read of the blackboard was about 3,000 requests (264 pages of events, 59 of comments, two per pull request, one per build) and
+// the workflow's token gets 1,000 an hour, so the board kept failing to publish (2026-12-13). The raw rows are kept in
+// STATUS_CACHE (the workflow saves it between runs) and each run asks only for what changed since the last one.
+const CACHE = process.env.STATUS_CACHE || join(root, '.swarm/status-cache.json');
+const CACHE_V = 1;
+async function gql(query, variables) {
+  const r = await fetch('https://api.github.com/graphql', {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }),
+  });
+  const j = await r.json();
+  if (!r.ok || j.errors) throw new Error(`GraphQL ${r.status}: ${JSON.stringify(j.errors || j).slice(0, 400)}`);
+  return j.data;
+}
+const slimIssue = (i) => ({
+  number: i.number, title: i.title, html_url: i.html_url, state: i.state, labels: i.labels.map((l) => l.name), body: i.body || '',
+  created_at: i.created_at, updated_at: i.updated_at, closed_at: i.closed_at, milestone: i.milestone ? { title: i.milestone.title } : null,
+  pull_request: i.pull_request ? { merged_at: i.pull_request.merged_at || null } : undefined,
+});
+const KEEP_EVENT = (e) => e.event === 'merged' || e.event === 'closed' || (e.event === 'labeled' && /^status:(claimed|review|blocked)$/.test(e.label?.name || ''));
+async function readBoard() {
+  let c = { v: CACHE_V, repo: process.env.GITHUB_REPOSITORY, since: null, issues: {}, comments: {}, events: [], last_event: 0, pulls: {} };
+  try {
+    const old = JSON.parse(readFileSync(CACHE, 'utf8'));
+    if (old.v === CACHE_V && old.repo === c.repo) c = old;
+  } catch { /* first run: read everything */ }
+  const startedAt = new Date(Date.now() - 2 * 60_000).toISOString(); // two minutes of overlap
+  const since = c.since ? `&since=${c.since}` : '';
+  const [issues, comments] = await Promise.all([
+    gh(`/issues?state=all&per_page=100&sort=updated&direction=asc${since}`),
+    gh(`/issues/comments?per_page=100&sort=updated&direction=asc${since}`),
+  ]);
+  for (const i of issues) c.issues[i.number] = slimIssue(i);
+  for (const m of comments) {
+    if (!m.body?.includes('<!-- swarm:') && !SENT_BACK.test(m.body || '')) continue; // only the comments the board reads
+    c.comments[m.id] = { id: m.id, issue_url: m.issue_url, body: m.body, created_at: m.created_at, updated_at: m.updated_at };
+  }
+  // events come newest first: stop at the first one already stored
+  const fresh = [];
+  let newest = c.last_event;
+  for (let page = 1; ; page++) {
+    const rows = await gh(`/issues/events?per_page=100&page=${page}`, { onePage: true });
+    const unseen = rows.filter((e) => e.id > c.last_event);
+    for (const e of unseen) {
+      newest = Math.max(newest, e.id);
+      if (KEEP_EVENT(e) && e.issue) fresh.push({ id: e.id, event: e.event, created_at: e.created_at, label: e.label ? { name: e.label.name } : undefined, n: e.issue.number });
+    }
+    if (rows.length < 100 || unseen.length < rows.length) break;
+  }
+  const have = new Set(c.events.map((e) => e.id)); // rows shift between pages while new events arrive
+  for (const e of fresh) if (!have.has(e.id)) { have.add(e.id); c.events.push(e); }
+  c.last_event = newest;
+  // pull requests with their size and reviews, 100 per request instead of two requests each
+  for (let after = null; ;) {
+    const d = await gql(`query($owner:String!,$name:String!,$after:String){repository(owner:$owner,name:$name){pullRequests(first:100,after:$after,orderBy:{field:UPDATED_AT,direction:DESC}){
+      pageInfo{hasNextPage endCursor} nodes{number updatedAt additions deletions changedFiles}}}}`,
+    { owner: c.repo.split('/')[0], name: c.repo.split('/')[1], after });
+    const p = d.repository.pullRequests;
+    for (const n of p.nodes) {
+      c.pulls[n.number] = { changed: n.changedFiles, additions: n.additions, deletions: n.deletions };
+    }
+    if (!p.pageInfo.hasNextPage || (c.since && p.nodes.at(-1).updatedAt < c.since)) break;
+    after = p.pageInfo.endCursor;
+  }
+  c.since = startedAt;
+  mkdirSync(dirname(CACHE), { recursive: true });
+  writeFileSync(CACHE, JSON.stringify(c));
+  const back = {};
+  for (const m of Object.values(c.comments)) {
+    const tag = SENT_BACK.exec(m.body)?.[1]?.toLowerCase();
+    if (tag != null) (back[m.issue_url.split('/').pop()] ||= []).push(SENDBACK_TAGS.includes(TAG_ALIAS[tag] || tag) ? TAG_ALIAS[tag] || tag : 'other');
+  }
+  const byNew = (a, b) => b.updated_at.localeCompare(a.updated_at);
+  return {
+    pulls: c.pulls, back,
+    issuesAll: Object.values(c.issues).sort((a, b) => b.number - a.number),
+    comments: Object.values(c.comments).sort(byNew),
+    events: c.events.map((e) => ({ ...e, issue: c.issues[e.n] })).filter((e) => e.issue),
+  };
+}
+
+// ---------- what the game holds now, counted from the files on main ----------
+function countContent() {
+  const files = [];
+  const walk = (dir) => {
+    for (const f of readdirSync(dir, { withFileTypes: true })) {
+      if (f.name === '.godot' || f.name === 'addons') continue;
+      const p = `${dir}/${f.name}`;
+      if (f.isDirectory()) walk(p); else files.push(p);
+    }
+  };
+  try { walk(join(root, 'game')); } catch { return null; }
+  const rel = files.map((f) => f.slice(root.length + 1).replace(/\\/g, '/'));
+  const read = (p) => { try { return readFileSync(join(root, p), 'utf8'); } catch { return ''; } };
+  const tests = rel.filter((f) => /^game\/tests\/test_.*\.gd$/.test(f));
+  const ENEMIES = ['jackal_claw', 'jackal_pouncer', 'scrap_kite', 'brute', 'herald'];
+  return {
+    tests: tests.reduce((n, f) => n + (read(f).match(/^func test_/gm) || []).length, 0),
+    scripts: rel.filter((f) => f.endsWith('.gd') && !f.startsWith('game/tests/')).length,
+    models: rel.filter((f) => f.endsWith('.glb')).length,
+    sounds: rel.filter((f) => /\.(wav|ogg|mp3)$/.test(f)).length,
+    skills: (read('game/core/skill_tree.gd').match(/"id":/g) || []).length,
+    remnants: (read('game/pickups/remnant/remnant_catalog.gd').match(/"mesh_id":/g) || []).length,
+    enemies: ENEMIES.filter((e) => rel.some((f) => f.startsWith(`game/enemies/${e}/`))).length,
+    animated: ENEMIES.filter((e) => rel.includes(`game/art/enemies/${e}/${e}_rigged_runtime.glb`)).length,
+  };
+}
+
+// ---------- merge train: the orchestrator writes a "train: {json}" line in its heartbeat comment ----------
+function readTrain(comments) {
+  const c = comments.find((x) => x.body.startsWith('<!-- swarm:heartbeat id=orchestrator -->') && /^train: \{/m.test(x.body));
+  try { return c ? { ...JSON.parse(/^train: (\{.*\})\s*$/m.exec(c.body)[1]), seen: c.updated_at } : null; } catch { return null; }
 }
 
 const labels = (i) => i.labels.map((l) => (typeof l === 'string' ? l : l.name));
@@ -92,7 +206,9 @@ function parsePR(body = '') {
 }
 
 // --- growth (swarm/GROWTH.md): what the swarm learns from its own results ---
-const SENDBACK_TAGS = ['proof', 'done-when', 'rules', 'scope', 'visual', 'reference', 'standard', 'quality-gate', 'broken'];
+const SENDBACK_TAGS = ['proof', 'done-when', 'rules', 'scope', 'visual', 'reference', 'standard', 'quality-gate', 'broken', 'tests-weakened', 'conflict', 'integration'];
+const SENT_BACK = /^\W*Request changes\W*(?:reason\W+)?([\w-]*)/i; // reviews are comments: one GitHub account can't request changes on its own pull request
+const TAG_ALIAS = { tests: 'broken', 'tests-red': 'broken', regression: 'broken', 'no-proof': 'proof', 'missing-proof': 'proof', 'out-of-lane': 'scope', 'not-wired': 'integration', 'missing-in-the-game': 'integration', colours: 'visual', 'reserved-colour': 'visual', 'done-when-missing': 'done-when', 'test-steps-around': 'tests-weakened' };
 const med = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const pctl = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const isoWeek = (t) => {
@@ -111,9 +227,10 @@ function computeLearning(tasks, workers) {
   const finished = tasks.filter((t) => t.state === 'done' && (t.d.pr?.state === 'merged' || t.d.outcome === 'infeasible'))
     .map((t) => ({ ...t, minutes: minutesOf(t), firstTry: !t.d.sent_back, when: t.d.times?.done || t.d.times?.review }));
 
-  // weekly trend
-  const weeks = {};
-  for (const t of finished) if (t.when) (weeks[isoWeek(t.when)] ||= []).push(t);
+  // trend: one point per day for the first three weeks, then per week
+  const weeks = {}, firstDay = Math.min(...finished.filter((t) => t.when).map((t) => new Date(t.when).getTime()));
+  const daily = Date.now() - firstDay < 21 * 86_400_000;
+  for (const t of finished) if (t.when) (weeks[daily ? new Date(t.when).toISOString().slice(0, 10) : isoWeek(t.when)] ||= []).push(t);
   const weekly = Object.entries(weeks).sort(([a], [b]) => a.localeCompare(b)).map(([week, ts]) => ({
     week, finished: ts.length,
     first_try_rate: Math.round((ts.filter((t) => t.firstTry).length / ts.length) * 100) / 100,
@@ -239,12 +356,7 @@ function readCouncils({ issues = [], decisions = [], repo = null, liveModels = {
 }
 
 async function live() {
-  const [issuesAll, milestones, events] = await Promise.all([
-    gh('/issues?state=all&per_page=100'),
-    gh('/milestones?state=all&per_page=100'),
-    gh('/issues/events?per_page=100'), // full history: feeds the stats page
-  ]);
-  const comments = await gh('/issues/comments?per_page=100&sort=updated&direction=desc');
+  const [{ issuesAll, comments, events, pulls, back }, milestones] = await Promise.all([readBoard(), gh('/milestones?state=all&per_page=100')]);
   const issues = issuesAll.filter((i) => !i.pull_request);
   const prs = issuesAll.filter((i) => i.pull_request);
 
@@ -271,15 +383,10 @@ async function live() {
       const d = (details[n] ||= { plan: [], now: null, blocked: null, log: [] });
       if (d.pr && d.pr.number > p.number) continue; // keep the latest PR
       const merged = Boolean(p.pull_request?.merged_at);
-      let files = null;
-      try {
-        const [full] = await gh(`/pulls/${p.number}`);
-        files = { changed: full.changed_files, additions: full.additions, deletions: full.deletions };
-        const reviews = await gh(`/pulls/${p.number}/reviews?per_page=100`);
-        const back = reviews.filter((r) => r.state === 'CHANGES_REQUESTED');
-        d.sent_back = back.length;
-        d.sendback_reasons = back.map((r) => SENDBACK_TAGS.find((tag) => (r.body || '').trim().toLowerCase().startsWith(tag)) || 'other');
-      } catch { /* stats are optional */ }
+      const full = pulls[p.number];
+      const files = full ? { changed: full.changed, additions: full.additions, deletions: full.deletions } : null;
+      d.sendback_reasons = back[p.number] || [];
+      d.sent_back = d.sendback_reasons.length;
       d.pr = { number: p.number, url: p.html_url, state: merged ? 'merged' : p.state, ...files };
       d.result = parsePR(p.body);
     }
@@ -360,7 +467,7 @@ async function live() {
   // build health
   let build = { status: 'unknown', play_url: null };
   try {
-    const [runs] = await gh('/actions/workflows/game-build.yml/runs?branch=main&per_page=1');
+    const [runs] = await gh('/actions/workflows/game-build.yml/runs?branch=main&per_page=1', { onePage: true }); // without onePage it walked every run ever, 800+ requests
     const run = runs.workflow_runs?.[0];
     if (run) {
       build = {
@@ -374,6 +481,7 @@ async function live() {
 
   const columns = { ready: [], claimed: [], review: [], blocked: [], done: [] };
   for (const i of issues) {
+    if (labels(i).some((l) => l.startsWith('swarm:'))) continue; // heartbeat, decisions, contracts, inbox: not tasks
     const col = i.state === 'closed' ? 'done' : pick(i, 'status:') || 'ready';
     (columns[col] || columns.ready).push({
       number: i.number, title: i.title, url: i.html_url,
@@ -423,7 +531,21 @@ async function live() {
     if (e.event === 'merged') return [{ t: e.created_at, kind: 'merged', text: n, url }];
     if (e.event === 'closed' && !e.issue?.pull_request) return [{ t: e.created_at, kind: 'done', text: n, url }];
     return [];
-  }).sort((a, b) => b.t.localeCompare(a.t));
+  }).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 100);
+
+  // full test runs on main and on the merge train (a pull request's own check runs only its related tests)
+  let runs = [];
+  try {
+    const got = await Promise.all(['main', 'orch/train'].map((b) => gh(`/actions/workflows/game-build.yml/runs?branch=${encodeURIComponent(b)}&status=completed&per_page=100`, { onePage: true })));
+    runs = got.flatMap(([r]) => r.workflow_runs || []).filter((r) => ['success', 'failure'].includes(r.conclusion)).map((r) => ({
+      train: r.head_branch !== 'main', ok: r.conclusion === 'success', t: r.run_started_at, min: Math.round((new Date(r.updated_at) - new Date(r.run_started_at)) / 60_000), url: r.html_url,
+    }));
+  } catch { /* stats are optional */ }
+  const taskOf = (p) => Number(/(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/i.exec(p.body || '')?.[1]) || null;
+  const open_prs = prs.filter((p) => p.state === 'open').map((p) => ({ number: p.number, title: p.title.replace(/^#\d+\s*/, ''), url: p.html_url, task: taskOf(p), labels: labels(p).filter((l) => /^(guard|needs)/.test(l)) }));
+  const train = readTrain(comments);
+  // titles for the pull requests named in recent batches, which are merged by now
+  const pr_titles = Object.fromEntries(prs.filter((p) => p.state === 'open' || train?.recent?.some((r) => r.prs.includes(p.number))).map((p) => [p.number, p.title.replace(/^#\d+\s*/, '')]));
 
   write({
     generated_at: new Date().toISOString(), repo: process.env.GITHUB_REPOSITORY, demo: false,
@@ -437,6 +559,8 @@ async function live() {
       }))
       .sort((a, b) => a.number - b.number), // creation order = phase order
     agents, columns, details, needs_you, feed,
+    content: countContent(), train, runs, open_prs, pr_titles,
+    prs: prs.map((p) => [p.number, p.created_at, p.pull_request.merged_at, p.closed_at]).sort((a, b) => a[0] - b[0]),
   });
 }
 
