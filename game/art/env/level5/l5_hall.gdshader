@@ -19,10 +19,11 @@ uniform float band_feather : hint_range(0.001, 0.2, 0.001) = 0.02;
 uniform float band_lit_brightness : hint_range(0.0, 2.0, 0.01) = 1.0;
 uniform float band_mid_brightness : hint_range(0.0, 2.0, 0.01) = 0.52;
 uniform float band_shadow_brightness : hint_range(0.0, 2.0, 0.01) = 0.35;
-// Outskirts slate (#505358) default; swap to global uniform once lane:core adds shader_globals.
-uniform vec3 shadow_tint : source_color = vec3(0.314, 0.325, 0.345);
-uniform float shadow_tint_strength : hint_range(0.0, 1.0, 0.01) = 0.72;
-uniform float shadow_albedo_retention : hint_range(0.0, 1.0, 0.01) = 0.45;
+// The hall's own shadow fill: it follows the albedo (retention 1) in a warm red-brown, so the paint
+// still shows where the sun does not reach. The shared default is a flat slate that hides it.
+uniform vec3 shadow_tint : source_color = vec3(1.0, 0.66, 0.6);
+uniform float shadow_tint_strength : hint_range(0.0, 1.0, 0.01) = 0.7;
+uniform float shadow_albedo_retention : hint_range(0.0, 1.0, 0.01) = 1.0;
 uniform float local_light_intensity : hint_range(0.0, 4.0, 0.05) = 1.0;
 
 group_uniforms specular;
@@ -72,6 +73,7 @@ uniform vec3 ground_color : source_color = vec3(0.17, 0.115, 0.095);
 uniform float ground_below_y = -1000.0;
 uniform float ground_tile_m = 5.0;
 uniform float paint_strength : hint_range(0.0, 1.0) = 0.85;
+uniform float ground_strength : hint_range(0.0, 1.0) = 0.55;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
@@ -107,7 +109,7 @@ void fragment() {
 	// every sheet is sampled and then picked, so the screen derivatives never break at a boundary
 	vec3 upper = albedo_color.rgb * mix(vec3(1.0), hall_band(upper_tex, upper_band_px, upper_ppm, upper_mean, u_m, v_m), paint_strength);
 	vec3 lower = lower_color * mix(vec3(1.0), hall_band(lower_tex, lower_band_px, lower_ppm, lower_mean, u_m, v_m), paint_strength);
-	vec3 ground = ground_color * mix(vec3(1.0), l1_detail_rgb(texture(ground_tex, wp.xz / ground_tile_m).rgb, ground_mean), paint_strength);
+	vec3 ground = ground_color * mix(vec3(1.0), l1_detail_rgb(texture(ground_tex, wp.xz / ground_tile_m).rgb, ground_mean), ground_strength);
 	vec3 paint = (!flat_face && wp.y < split_y) ? lower : upper;
 	if (wn.y > 0.7 && wp.y < ground_below_y) {
 		paint = ground;
