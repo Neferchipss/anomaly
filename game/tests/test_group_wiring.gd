@@ -9,6 +9,7 @@ const SKIP_ENDINGS: Array[String] = ["_proof.gd", "_demo.gd"]
 
 ## Group name -> the file that adds nodes to it. An entry nothing looks up any more is fine.
 const JOINERS := {
+	"arena_checkpoint_source": "res://levels/arena/arena.gd",
 	"boss_stage": "res://levels/level5/l5_boss_heart.tscn",
 	"brute": "res://enemies/brute/brute.gd",
 	"camera_feel": "res://vfx/impact_feel/camera_feel.gd",
