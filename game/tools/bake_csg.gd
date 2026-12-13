@@ -28,6 +28,8 @@ extends SceneTree
 
 const BODY_NAME := "BakedCollision"
 const MESHES_NAME := "BakedMeshes"
+## Set on every baked CollisionShape3D: the blockout path of its CSG node, so tests can still find it by group.
+const SOURCE_META := &"csg_path"
 ## Vertices closer than this are one point of a convex shape.
 const POINT_EPS := 0.0005
 
@@ -206,7 +208,7 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 	var tools: Dictionary = {}  # key -> SurfaceTool
 	var key_material: Dictionary = {}
 	var key_shadow: Dictionary = {}
-	var shapes: Array = []  # [name, xform, Shape3D]
+	var shapes: Array = []  # [name, xform, Shape3D, source CSG path]
 	var layer: int = -1
 	var mask: int = -1
 	var used_names: Dictionary = {}
@@ -253,7 +255,7 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 				return "%s has a different collision layer/mask than the rest of %s" % [csg.name, scope if not scope.is_empty() else "the piece"]
 			var shape: Shape3D = _shape_for(csg, mesh)
 			var shape_name: String = _unique_name(csg, ref, used_names)
-			shapes.append([shape_name, xf, shape])
+			shapes.append([shape_name, xf, shape, str(root.get_path_to(csg))])
 
 	# Build the new nodes.
 	var is_csg_scope: bool = ref is CSGShape3D
@@ -335,6 +337,7 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 		cs.name = "Shape" if is_csg_scope else String(entry[0])
 		cs.transform = entry[1] as Transform3D
 		cs.shape = entry[2] as Shape3D
+		cs.set_meta(SOURCE_META, String(entry[3]))
 		body.add_child(cs)
 		stats["shapes"] = int(stats["shapes"]) + 1
 	return ""

@@ -25,6 +25,9 @@
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="l3tex_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_plaster_mudbrick.png" id="l3tex_trim_plaster_mudbrick"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_tin_wood.png" id="l3tex_trim_tin_wood"]
+[ext_resource type="NavigationMesh" path="res://levels/level3/l3_a2_overpass_plaza_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l3_a2_overpass_plaza_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="m_asphalt"]
 shader = ExtResource("20_surface")
@@ -1633,3 +1636,9 @@ spot_angle = 38.0
 
 [node name="InkMerge" type="Node3D" parent="."]
 script = ExtResource("30_inkmerge")
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]

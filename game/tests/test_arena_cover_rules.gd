@@ -116,11 +116,20 @@ func _piece(root: Node, n: Node) -> Dictionary:
 		elif shape is CylinderShape3D:
 			local = Vector3((shape as CylinderShape3D).radius * 2.0, (shape as CylinderShape3D).height, (shape as CylinderShape3D).radius * 2.0)
 			is_round = true
+		elif shape is ConvexPolygonShape3D and n.has_meta(&"csg_path"):
+			# A baked CSGCylinder3D (#791).
+			var bounds := AABB()
+			for point: Vector3 in (shape as ConvexPolygonShape3D).points:
+				bounds = bounds.expand(point)
+			local = bounds.size
+			is_round = true
 		else:
 			return {}
 	else:
 		return {}
 	var path := String(root.get_path_to(n))
+	if n.has_meta(&"csg_path"):
+		path = String(n.get_meta(&"csg_path"))
 	var parts: PackedStringArray = path.to_lower().split("/")
 	# A generic CollisionShape3D is named after its body, so its body is the leaf. A baked arena (#1045,
 	# tools/bake_csg.gd) keeps each old CSG piece's name on its CollisionShape3D, so that name stays the leaf.
