@@ -14,10 +14,6 @@
 [ext_resource type="Script" path="res://levels/arena/arena_wave.gd" id="12_skfdw"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a1_wave_1.tres" id="13_kvfce"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a1_wave_2.tres" id="14_7q0p5"]
-[ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="15_80osx"]
-[ext_resource type="Script" path="res://levels/arena/arena_door.gd" id="16_boyvh"]
-[ext_resource type="Script" path="res://audio/sfx/door_audio.gd" id="17_7xkyo"]
-[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="18_m1l53"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="19_a3ckf"]
 [ext_resource type="Script" path="res://player/player.gd" id="20_k38d7"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="21_05ouk"]
@@ -25,6 +21,8 @@
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="23_tbp5q"]
 [ext_resource type="NavigationMesh" path="res://levels/level1/l1_a1_dry_cistern_navmesh.res" id="nav_800"]
 [ext_resource type="PackedScene" path="res://levels/nav/l1_a1_dry_cistern_navlinks.tscn" id="navl_800"]
+[ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter_scene"]
+[ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="chute_scene"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
@@ -138,62 +136,6 @@ _surfaces = [{
 
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(26, 3, 6.2)
-
-[sub_resource type="StandardMaterial3D" id="frame_mat"]
-albedo_color = Color(0.1922, 0.1686, 0.1765, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="pillar_mesh"]
-material = SubResource("frame_mat")
-size = Vector3(0.45, 3.6, 0.7)
-
-[sub_resource type="BoxMesh" id="lintel_mesh"]
-material = SubResource("frame_mat")
-size = Vector3(4.5, 0.5, 0.75)
-
-[sub_resource type="BoxShape3D" id="slab_shape"]
-size = Vector3(3.6, 3.2, 0.36)
-
-[sub_resource type="StandardMaterial3D" id="slab_mat"]
-albedo_color = Color(0.3137, 0.3255, 0.3451, 1)
-roughness = 0.85
-
-[sub_resource type="BoxMesh" id="slab_mesh"]
-material = SubResource("slab_mat")
-size = Vector3(3.6, 3.2, 0.36)
-
-[sub_resource type="StandardMaterial3D" id="stripe_mat"]
-albedo_color = Color(0.5843, 0.3961, 0.2667, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="stripe_mesh"]
-material = SubResource("stripe_mat")
-size = Vector3(3.3, 0.24, 0.4)
-
-[sub_resource type="ShaderMaterial" id="chevron_mat"]
-render_priority = 0
-shader = ExtResource("18_m1l53")
-shader_parameter/dark_color = null
-shader_parameter/bone_color = null
-shader_parameter/ink_color = null
-shader_parameter/stripe_period_m = null
-shader_parameter/band_half_height_m = null
-shader_parameter/border_width_m = null
-shader_parameter/chevron_direction = null
-shader_parameter/band_lit_threshold = null
-shader_parameter/band_mid_threshold = null
-shader_parameter/band_feather = null
-shader_parameter/band_lit_brightness = null
-shader_parameter/band_mid_brightness = null
-shader_parameter/band_shadow_brightness = null
-shader_parameter/shadow_tint = null
-shader_parameter/shadow_tint_strength = null
-shader_parameter/halftone_cell_px_1080p = null
-shader_parameter/halftone_dot_darkness = null
-
-[sub_resource type="BoxMesh" id="chevron_band"]
-material = SubResource("chevron_mat")
-size = Vector3(3.5, 0.62, 0.43)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3k6ni"]
 size = Vector3(36, 1, 34)
@@ -2094,75 +2036,33 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 9.2)
 
 [node name="Doors" type="Node3D" parent="Arena" unique_id=1067406458]
 
-[node name="EntranceDoor" type="Node3D" parent="Arena/Doors" unique_id=567434565 instance=ExtResource("15_80osx")]
+[node name="EntranceDoor" parent="Arena/Doors" unique_id=567434565 instance=ExtResource("shutter_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 13.5)
-script = ExtResource("16_boyvh")
+start_locked = false
 
-[node name="ExitDoor" parent="Arena/Doors" unique_id=1743893143 instance=ExtResource("15_80osx")]
+[node name="ExitDoor" parent="Arena/Doors" unique_id=1743893143 instance=ExtResource("shutter_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.8)
-script = ExtResource("16_boyvh")
 start_locked = true
-
-[node name="DoorAudio" parent="Arena/Doors/ExitDoor" index="0"]
-script = ExtResource("17_7xkyo")
-
-[node name="LeftPillar" parent="Arena/Doors/ExitDoor/Frame" index="0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.025, 1.8, 0)
-mesh = SubResource("pillar_mesh")
-
-[node name="RightPillar" parent="Arena/Doors/ExitDoor/Frame" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.025, 1.8, 0)
-mesh = SubResource("pillar_mesh")
-
-[node name="Lintel" parent="Arena/Doors/ExitDoor/Frame" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 0)
-mesh = SubResource("lintel_mesh")
-
-[node name="Slab" parent="Arena/Doors/ExitDoor" index="2"]
-unique_name_in_owner = true
-sync_to_physics = false
-
-[node name="SlabCollision" parent="Arena/Doors/ExitDoor/Slab" index="0"]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-shape = SubResource("slab_shape")
-
-[node name="SlabMesh" parent="Arena/Doors/ExitDoor/Slab" index="1"]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-mesh = SubResource("slab_mesh")
-
-[node name="StripeUpper" parent="Arena/Doors/ExitDoor/Slab" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
-mesh = SubResource("stripe_mesh")
-
-[node name="StripeLower" parent="Arena/Doors/ExitDoor/Slab" index="3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
-mesh = SubResource("stripe_mesh")
-
-[node name="LockedChevrons" type="MeshInstance3D" parent="Arena/Doors/ExitDoor/Slab" index="4" unique_id=642075943]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-mesh = SubResource("chevron_band")
 
 [node name="SpawnPoints" type="Node3D" parent="Arena" unique_id=240888117]
 
-[node name="jackal_claw_archway_west" type="Marker3D" parent="Arena/SpawnPoints" unique_id=131189082]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.6, 0.05, -13.2)
+[node name="jackal_claw_archway_west" parent="Arena/SpawnPoints" unique_id=131189082 instance=ExtResource("chute_scene")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.75, 0.05, -12.6)
 
-[node name="jackal_claw_archway_east" type="Marker3D" parent="Arena/SpawnPoints" unique_id=1270400832]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.6, 0.05, -13.2)
+[node name="jackal_claw_archway_east" parent="Arena/SpawnPoints" unique_id=1270400832 instance=ExtResource("chute_scene")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.75, 0.05, -12.6)
 
-[node name="jackal_claw_sluice_west_north" type="Marker3D" parent="Arena/SpawnPoints" unique_id=1159240493]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.2, 0.05, -0.9)
+[node name="jackal_claw_sluice_west_north" parent="Arena/SpawnPoints" unique_id=1159240493 instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.1, 0.05, -1.4)
 
-[node name="jackal_claw_sluice_west_south" type="Marker3D" parent="Arena/SpawnPoints" unique_id=1237812135]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.2, 0.05, 0.9)
+[node name="jackal_claw_sluice_west_south" parent="Arena/SpawnPoints" unique_id=1237812135 instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.1, 0.05, 1.4)
 
-[node name="jackal_claw_sluice_east_north" type="Marker3D" parent="Arena/SpawnPoints" unique_id=1352522045]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.2, 0.05, -0.9)
+[node name="jackal_claw_sluice_east_north" parent="Arena/SpawnPoints" unique_id=1352522045 instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.1, 0.05, -1.4)
 
-[node name="jackal_claw_sluice_east_south" type="Marker3D" parent="Arena/SpawnPoints" unique_id=1360665789]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.2, 0.05, 0.9)
+[node name="jackal_claw_sluice_east_south" parent="Arena/SpawnPoints" unique_id=1360665789 instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.1, 0.05, 1.4)
 
 [node name="Enemies" type="Node3D" parent="Arena" unique_id=268776630]
 
