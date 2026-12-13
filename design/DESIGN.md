@@ -1,4 +1,4 @@
-# Anomaly — design document
+# DEADPUMP — design document
 
 <!-- Nefer fills this in with the orchestrator; Nefer approves every change.
      The orchestrator plans every task from this file. Anything not written here doesn't get built.
@@ -20,7 +20,7 @@ Approved by NEFER (2026-12-07).
 3. **Short power spikes.** Rage turns the player into a monster for a few seconds, then hands control back.
 
 ## The player
-_(Waiting on NEFER's story.)_
+**Subject Nine**, a test subject from the lab inside the machine. Silent, never seen. Amber burns red in Nine's blood: that is Rage. Story, opening script and Codex lines: [`FINAL-OPENING.md`](decisions/D-013-story/FINAL-OPENING.md) (council D-013, 2026-12-14).
 
 ## Core loop
 1. Enter an arena → doors lock.
@@ -284,10 +284,14 @@ Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
 | 6 | Polish | Balancing, performance, bug fixing, release build |
 
 ## Open questions
-- Story, pitch, the player (NEFER, coming).
 - Enemy roster incl. the 2 AI-made enemies: council D-001. Still open for NEFER: which AI tool the team uses to make them.
 - Final boss: **the wreck waking up** (NEFER): decided by council D-004 (see **Final boss**), approved by NEFER 2026-12-11.
 - Not answered yet (defaults in use): camera feel, death/restart rule, between-arena exploration, tone, how the story is told, accessibility.
+
+## Decided 2026-12-14 (final sprint)
+- **D-008 combat pacing: proposal A** (83.5 / 100). Rage gains +4 when the killing hit is a weakpoint hit, and starts at 50 in the arena that unlocks it. Waves advance on threat (Claw 1, Pouncer 1, Kite 2, Herald 3, Brute 6; next wave at 20% or less of the wave's total), not head count. Tells have three steps: fast cyan 0.55 s, committed cyan 0.75 s, heavy without cyan 0.9 to 1.2 s. In the last wave the last two enemies hunt the player; the edge marker already in the game stays the fallback.
+- **D-009 grapple landing and the boss climb: proposal C** (76.5 / 100). A jump within 0.15 s of landing from a grapple or blast keeps all speed, once per pull. Four inner hooks with perches lower in the boss's second phase. The hop counts as grapple air for Skyline, and early-release landings trigger Comet.
+- **D-013 story and opening: proposal C** (86.8 / 100).
 
 ## Decided 2026-12-11 (orchestrator; NEFER delegated these calls: "take autonomy, wrap up the project fast")
 Where these differ from text above, these win. Bias: the smallest build that ships.
