@@ -1,0 +1,85 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/item_obtained/item_obtained_screen.gd" id="1_script"]
+[ext_resource type="Theme" path="res://ui/tutorials/tutorials_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://ui/tutorials/demo_player.tscn" id="3_demo"]
+
+[node name="ItemObtainedScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 19
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.078, 0.063, 0.071, 0.92)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(800, 0)
+layout_mode = 2
+
+[node name="Page" type="VBoxContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Root/Center/Panel/Page"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_font_sizes/font_size = 18
+text = "ITEM OBTAINED"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="Root/Center/Panel/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="Demo" parent="Root/Center/Panel/Page" instance=ExtResource("3_demo")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(704, 396)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="TextLabel" type="Label" parent="Root/Center/Panel/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(704, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="KeysLabel" type="Label" parent="Root/Center/Panel/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="HintLabel" type="Label" parent="Root/Center/Panel/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_font_sizes/font_size = 14
+text = "PRESS ANY KEY"
+horizontal_alignment = 1

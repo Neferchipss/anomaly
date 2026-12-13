@@ -256,18 +256,6 @@ _surfaces = [{
 "vertex_data": PackedByteArray("AACkwc3MTL4AAKA/AACkwc3MTL4AAKC/AACkwc3MTD4AAKC/AACkQc3MTL4AAKC/AACkwc3MTL4AAKC/AACkwc3MTL4AAKA/AACkwc3MTD4AAKC/AACkwc3MTL4AAKC/AACkQc3MTL4AAKC/AACkwc3MTD4AAKC/AACkwc3MTD4AAKA/AACkwc3MTL4AAKA/AACkwc3MTL4AAKA/AACkwc3MTD4AAKA/AACkQc3MTD4AAKA/AACkQc3MTD4AAKA/AACkwc3MTD4AAKA/AACkwc3MTD4AAKC/AACkwc3MTL4AAKA/AACkQc3MTL4AAKA/AACkQc3MTL4AAKC/AACkQc3MTD4AAKA/AACkQc3MTL4AAKA/AACkwc3MTL4AAKA/AACkQc3MTL4AAKC/AACkQc3MTL4AAKA/AACkQc3MTD4AAKA/AACkQc3MTL4AAKC/AACkQc3MTD4AAKC/AACkwc3MTD4AAKC/AACkwc3MTD4AAKC/AACkQc3MTD4AAKC/AACkQc3MTD4AAKA/AACkQc3MTD4AAKA/AACkQc3MTD4AAKC/AACkQc3MTL4AAKC/AAD/f/9//n8AAP9//3/+fwAA/3//f/5//38AAP//AAD/fwAA//8AAP9/AAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAD/f/9//n8AAP9//3/+fwAA/3//f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8//3//////AAD/f/////8AAP9//////wAA/38AAP//AAD/fwAA//8AAP9/AAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8/////f/9//n////9//3/+f////3//f/5//////wAA/z//////AAD/P/////8AAP8//3//////AAD/f/////8AAP9//////wAA////f/9//n////9//3/+f////3//f/5/")
 }]
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_btdxc"]
-_surfaces = [{
-"aabb": AABB(-20.5, -0.55, -1.25, 41, 1.1, 2.5),
-"attribute_data": PackedByteArray("AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/"),
-"format": 34359738391,
-"material": SubResource("m_deck"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 36,
-"vertex_data": PackedByteArray("AACkwc3MDL8AAKA/AACkwc3MDL8AAKC/AACkwc3MDD8AAKC/AACkQc3MDL8AAKC/AACkwc3MDL8AAKC/AACkwc3MDL8AAKA/AACkwc3MDD8AAKC/AACkwc3MDL8AAKC/AACkQc3MDL8AAKC/AACkwc3MDD8AAKC/AACkwc3MDD8AAKA/AACkwc3MDL8AAKA/AACkwc3MDL8AAKA/AACkwc3MDD8AAKA/AACkQc3MDD8AAKA/AACkQc3MDD8AAKA/AACkwc3MDD8AAKA/AACkwc3MDD8AAKC/AACkwc3MDL8AAKA/AACkQc3MDL8AAKA/AACkQc3MDL8AAKC/AACkQc3MDD8AAKA/AACkQc3MDL8AAKA/AACkwc3MDL8AAKA/AACkQc3MDL8AAKC/AACkQc3MDL8AAKA/AACkQc3MDD8AAKA/AACkQc3MDL8AAKC/AACkQc3MDD8AAKC/AACkwc3MDD8AAKC/AACkwc3MDD8AAKC/AACkQc3MDD8AAKC/AACkQc3MDD8AAKA/AACkQc3MDD8AAKA/AACkQc3MDD8AAKC/AACkQc3MDL8AAKC/AAD/f/9//n8AAP9//3/+fwAA/3//f/5//38AAP//AAD/fwAA//8AAP9/AAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAD/f/9//n8AAP9//3/+fwAA/3//f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8//3//////AAD/f/////8AAP9//////wAA/38AAP//AAD/fwAA//8AAP9/AAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8/////f/9//n////9//3/+f////3//f/5//////wAA/z//////AAD/P/////8AAP8//3//////AAD/f/////8AAP9//////wAA////f/9//n////9//3/+f////3//f/5/")
-}]
-
 [sub_resource type="ArrayMesh" id="ArrayMesh_7f6h4"]
 _surfaces = [{
 "aabb": AABB(-1.25, -0.2, -15, 2.5, 0.4, 30),
@@ -681,7 +669,7 @@ size = Vector3(6, 10, 0.8)
 size = Vector3(3.2, 3, 1.6)
 
 [sub_resource type="BoxMesh" id="m_exit_lamp"]
-size = Vector3(0.24, 1, 0.24)
+size = Vector3(0.24, 1.1, 0.24)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jskcf"]
 size = Vector3(1.2, 19, 38.4)
@@ -714,7 +702,7 @@ size = Vector3(2.4, 11.8, 1)
 size = Vector3(41, 0.4, 2.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ec6px"]
-size = Vector3(41, 1.1, 2.5)
+size = Vector3(41, 0.4, 2.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_62gf4"]
 size = Vector3(2.5, 0.4, 30)
@@ -1259,6 +1247,20 @@ _surfaces = [{
 "vertex_data": PackedByteArray("MzODwQAAQECamZHBMzODwQAAQEAAAJTBMzODwczMTEAAAJTBmplZwQAAQEAAAJTBMzODwQAAQEAAAJTBMzODwQAAQECamZHBMzODwczMTEAAAJTBMzODwQAAQEAAAJTBmplZwQAAQEAAAJTBMzODwczMTEAAAJTBMzODwczMTECamZHBMzODwQAAQECamZHBMzODwQAAQECamZHBMzODwczMTECamZHBmplZwczMTECamZHBmplZwczMTECamZHBMzODwczMTECamZHBMzODwczMTEAAAJTBMzODwQAAQECamZHBmplZwQAAQECamZHBmplZwQAAQEAAAJTBmplZwczMTECamZHBmplZwQAAQECamZHBMzODwQAAQECamZHBmplZwQAAQEAAAJTBmplZwQAAQECamZHBmplZwczMTECamZHBmplZwQAAQEAAAJTBmplZwczMTEAAAJTBMzODwczMTEAAAJTBMzODwczMTEAAAJTBmplZwczMTEAAAJTBmplZwczMTECamZHBmplZwczMTECamZHBmplZwczMTEAAAJTBmplZwQAAQEAAAJTBAAAAgP9//n8AAACA/3/+fwAAAID/f/5/AIAAAP//AAAAgAAA//8AAACAAAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAAAgP9//n8AAACA/3/+fwAAAID/f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8/AID/////AAAAgP////8AAACA/////wAAAIAAAP//AAAAgAAA//8AAACAAAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8///8AgP9//n///wCA/3/+f///AID/f/5//////wAA/z//////AAD/P/////8AAP8/AID/////AAAAgP////8AAACA/////wAA//8AgP9//n///wCA/3/+f///AID/f/5/")
 }]
 
+[sub_resource type="BoxShape3D" id="shape_lamp"]
+size = Vector3(0.24, 1.1, 0.24)
+
+[sub_resource type="BoxShape3D" id="shape_entry_step"]
+size = Vector3(4.4, 0.4, 2.23607)
+
+[sub_resource type="BoxMesh" id="mesh_south_ring"]
+material = SubResource("m_deck")
+size = Vector3(41, 0.4, 2.5)
+
+[sub_resource type="BoxMesh" id="mesh_entry_step"]
+material = SubResource("m_deck")
+size = Vector3(4.4, 0.4, 2.23607)
+
 [node name="L5A1FurnaceFoundry" type="Node3D" unique_id=385935628]
 script = ExtResource("1_ltgru")
 
@@ -1333,8 +1335,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, -16.25)
 mesh = SubResource("ArrayMesh_lr1um")
 
 [node name="OuterRingSouth" type="MeshInstance3D" parent="Geometry/Rings" unique_id=366982483]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.45, 16.25)
-mesh = SubResource("ArrayMesh_btdxc")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 16.25)
+mesh = SubResource("mesh_south_ring")
 
 [node name="OuterRingWest" type="MeshInstance3D" parent="Geometry/Rings" unique_id=2076692287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.25, 5.8, 0)
@@ -1730,51 +1732,51 @@ script = ExtResource("34_62u14")
 arena_ids = Array[StringName]([&"l5_a1_furnace_foundry"])
 
 [node name="Lamp01" type="MeshInstance3D" parent="ExitLamps" unique_id=1344014048]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.55, 8)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp02" type="MeshInstance3D" parent="ExitLamps" unique_id=524176519]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, 8)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp03" type="MeshInstance3D" parent="ExitLamps" unique_id=449646783]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.55, 3)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp04" type="MeshInstance3D" parent="ExitLamps" unique_id=2010825923]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, 3)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp05" type="MeshInstance3D" parent="ExitLamps" unique_id=690877719]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -2.9)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp06" type="MeshInstance3D" parent="ExitLamps" unique_id=367341306]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -2.9)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp07" type="MeshInstance3D" parent="ExitLamps" unique_id=2139280520]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -7)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp08" type="MeshInstance3D" parent="ExitLamps" unique_id=257316347]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -7)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp09" type="MeshInstance3D" parent="ExitLamps" unique_id=1552152288]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -9.5)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp10" type="MeshInstance3D" parent="ExitLamps" unique_id=641703424]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -9.5)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp11" type="MeshInstance3D" parent="ExitLamps" unique_id=1583772342]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -17.6)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp12" type="MeshInstance3D" parent="ExitLamps" unique_id=1746357075]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -17.6)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Decals" type="Node3D" parent="." unique_id=1002700178]
@@ -1840,7 +1842,7 @@ shape = SubResource("BoxShape3D_i8jni")
 metadata/csg_path = "Geometry/Rings/OuterRingNorth"
 
 [node name="OuterRingSouth" type="CollisionShape3D" parent="BakedCollision" unique_id=97464143]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.45, 16.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 16.25)
 shape = SubResource("BoxShape3D_ec6px")
 metadata/csg_path = "Geometry/Rings/OuterRingSouth"
 
@@ -2115,3 +2117,61 @@ mesh = SubResource("ArrayMesh_aqy4h")
 
 [node name="BakedMesh_9_m_exit_warm" type="MeshInstance3D" parent="BakedMeshes" unique_id=1366045700]
 mesh = SubResource("ArrayMesh_6bm7y")
+
+[node name="EntryStep" type="CollisionShape3D" parent="BakedCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.894427, -0.447214, 0, 0.447214, 0.894427, 0, 5.32111, 18.41056)
+shape = SubResource("shape_entry_step")
+
+[node name="EntryStepMesh" type="MeshInstance3D" parent="BakedMeshes"]
+transform = Transform3D(1, 0, 0, 0, 0.894427, -0.447214, 0, 0.447214, 0.894427, 0, 5.32111, 18.41056)
+mesh = SubResource("mesh_entry_step")
+
+[node name="LampBlockers" type="StaticBody3D" parent="."]
+
+[node name="Lamp01" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.55, 8)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp02" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, 8)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp03" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.55, 3)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp04" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, 3)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp05" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -2.9)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp06" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -2.9)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp07" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -7)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp08" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -7)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp09" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -9.5)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp10" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -9.5)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp11" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -17.6)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp12" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -17.6)
+shape = SubResource("shape_lamp")

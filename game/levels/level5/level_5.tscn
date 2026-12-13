@@ -86,6 +86,12 @@ use_collision = true
 size = Vector3(4.4, 37, 0.6)
 material = SubResource("m_wall")
 
+[node name="IntakeStep" type="CSGBox3D" parent="IntakeWalls"]
+transform = Transform3D(1, 0, 0, 0, 0.894427, 0.447214, 0, -0.447214, 0.894427, 0, -16.67889, -228.91056)
+use_collision = true
+size = Vector3(4.4, 0.4, 2.23607)
+material = SubResource("m_floor")
+
 [node name="CatwalkPatch" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -22, -289.8)
 

@@ -210,7 +210,7 @@ func _blocking_screen_up() -> bool:
 	# Each of these already pauses the tree and owns the screen while open: a skill terminal's
 	# Upgrades screen and the ending card sit above the pause layer, so a card opened under them
 	# would stay behind once they close (#1549).
-	for group: StringName in [&"enemy_intro", &"death_screen", &"end_card",&"skill_terminal", &"ending_screen"]:
+	for group: StringName in [&"enemy_intro", &"item_screen", &"death_screen", &"end_card", &"skill_terminal", &"ending_screen"]:
 		for node: Node in tree.get_nodes_in_group(group):
 			if node.has_method(&"is_open") and node.call(&"is_open"):
 				return true

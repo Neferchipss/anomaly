@@ -84,6 +84,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Level 4 walks set dressing (Trench, Gallery, Rampart from the base08 kit) | [level4-walks-art](level4-walks-art.md) | Trench revetment, checkpoint gate arch, blast-wall plates, pillbox emplacements | #451 (Level 4 walks art) |
 | Checkpoint Rampart (L4 A1, buffer on a bridge) | [level4-checkpoint-rampart](level4-checkpoint-rampart.md) | ULTRAKILL Idol + Hookpoints, DOOM Eternal Buff Totem | #449 |
 | Tool pickups (grapple, volley gun, satchel crate) | [tool-pickups](tool-pickups.md) | Team Fortress 2 silhouette design | #860 |
+| Item obtained screen (new tool introduction) | [item-obtained-screen](item-obtained-screen.md) | DOOM (2016) weapon info (Game Accessibility Guidelines), DOOM Eternal pop-ups (Prototypr, Interface In Game) | #1957 |
 | Scale through openings (huge machine seen in part) | [scale-through-openings](scale-through-openings.md) | Shadow of the Colossus, Half-Life 2 | #1115 |
 | Rage dash look: speed lines, FOV kick, ground trail | [rage-dash](rage-dash.md) | DOOM Eternal, Hi-Fi RUSH, Spider-Verse | #1151 |
 | Torn boss arm becomes a ramp to the catwalk | [boss-limb-ramp](boss-limb-ramp.md) | God of War (2018), Shadow of the Colossus | #1547 |

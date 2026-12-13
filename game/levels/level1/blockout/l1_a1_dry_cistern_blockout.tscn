@@ -957,17 +957,17 @@ script = ExtResource("prop_script")
 glb_path = "res://art/env/level1/pipe_run_elbow.glb"
 
 [node name="SluiceGate_SW" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.5, 0, 11.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.5, 0, 12.2)
 script = ExtResource("prop_script")
 glb_path = "res://art/env/level1/sluice_gate_stuck.glb"
 
 [node name="SluiceGate_SE" type="Node3D" parent="Dressing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.5, 0, 11.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.5, 0, 12.2)
 script = ExtResource("prop_script")
 glb_path = "res://art/env/level1/sluice_gate_stuck.glb"
 
 [node name="PumpHead" type="Node3D" parent="Dressing"]
-transform = Transform3D(4.59243e-17, 0, 0.75, 0, 0.75, 0, -0.75, 0, 4.59243e-17, 13, 1.5, 7.4)
+transform = Transform3D(5.29248e-17, 0, 0.8643, 0, 0.8643, 0, -0.8643, 0, 5.29248e-17, 13, 1.5, 7.4)
 script = ExtResource("prop_script")
 glb_path = "res://art/env/level1/pump_head_broken.glb"
 
@@ -998,16 +998,6 @@ glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
 [node name="Rubble4" type="Node3D" parent="Dressing"]
 transform = Transform3D(-0.45, 0, 0.779423, 0, 0.9, 0, -0.779423, 0, -0.45, 7.4, 0, -11.3)
-script = ExtResource("prop_script")
-glb_path = "res://art/props/sam3d/rubble_pile.glb"
-
-[node name="Rubble5" type="Node3D" parent="Dressing"]
-transform = Transform3D(0.68944, 0, 0.578509, 0, 0.9, 0, -0.578509, 0, 0.68944, -13.2, 0, -1)
-script = ExtResource("prop_script")
-glb_path = "res://art/env/level1/rubble_cluster_a.glb"
-
-[node name="Rubble6" type="Node3D" parent="Dressing"]
-transform = Transform3D(0.45, 0, -0.779423, 0, 0.9, 0, 0.779423, 0, 0.45, 13.2, 0, 1.4)
 script = ExtResource("prop_script")
 glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
@@ -1317,12 +1307,12 @@ script = ExtResource("prop_script")
 glb_path = "res://art/env/level1/sluice_gate_stuck.glb"
 
 [node name="PumpShelf_North" type="Node3D" parent="Dressing"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 2.8, -12)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 5.1, -12)
 script = ExtResource("prop_script")
 glb_path = "res://art/env/level1/pump_shelf.glb"
 
 [node name="PumpHead_North" type="Node3D" parent="Dressing"]
-transform = Transform3D(-1.55, 0, 0, 0, 1.55, 0, 0, 0, -1.55, 8, 2.8, -10.7)
+transform = Transform3D(-1.55, 0, 0, 0, 1.55, 0, 0, 0, -1.55, 8, 5.1, -10.7)
 script = ExtResource("prop_script")
 glb_path = "res://art/env/level1/pump_head_broken.glb"
 
