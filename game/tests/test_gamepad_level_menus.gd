@@ -123,6 +123,8 @@ func _walk_pause(menu: PauseMenu) -> void:
 	await _press(JOY_BUTTON_DPAD_DOWN)
 	_expect_focus(upgrades, "d-pad down to UPGRADES")
 	await _push_stick(JOY_AXIS_LEFT_Y, 1.0)
+	_expect_focus(menu.get_node("%SaveGameButton") as Button, "stick down to SAVE GAME")
+	await _push_stick(JOY_AXIS_LEFT_Y, 1.0)
 	_expect_focus(options, "stick down to OPTIONS")
 	await _press(JOY_BUTTON_A)
 	if not options_menu.is_open():
@@ -165,7 +167,7 @@ func _walk_pause(menu: PauseMenu) -> void:
 		fail("A on NO did not close the confirm box")
 	_expect_focus(restart_level, "back from NO")
 
-	for i: int in range(3):
+	for i: int in range(4):  # RESTART ARENA, OPTIONS, SAVE GAME, UPGRADES
 		await _press(JOY_BUTTON_DPAD_UP)
 	_expect_focus(upgrades, "d-pad up to UPGRADES")
 	await _press(JOY_BUTTON_A)
