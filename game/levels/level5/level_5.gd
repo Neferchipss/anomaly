@@ -74,7 +74,7 @@ func _on_boss_defeated() -> void:
 		return
 	_boss_dead = true
 	_player_died = false
-	await get_tree().create_timer(Tune.data.boss_end_silence_s, true, false, true).timeout
+	await get_tree().create_timer(Tune.data.boss_end_silence_s, false, false, true).timeout
 	if not is_inside_tree() or _player_died:
 		_boss_dead = false
 		return

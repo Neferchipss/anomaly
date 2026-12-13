@@ -43,6 +43,7 @@ const KIT_SWATCHES: Array[String] = [
 
 
 func _ready() -> void:
+	L1Detail.dress_arena_of(self)
 	if glb_path.is_empty() or get_child_count() > 0:
 		return
 	var inst := _instantiate_glb(glb_path)
@@ -180,6 +181,7 @@ func _material_for(key: String) -> Material:
 	m.set_shader_parameter("detail_uv_mode", true)
 	if detail:
 		L1Detail.apply_prop(m, band)
+	Sam3dLook.apply(m, key)
 	_cache[cache_key] = m
 	return m
 

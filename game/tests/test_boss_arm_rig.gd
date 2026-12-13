@@ -50,7 +50,9 @@ func _make(target_pos: Vector3, arm_pos := Vector3.ZERO) -> Array:
 	var arm: BossArm = ArmScene.instantiate()
 	arm.set_physics_process(false)
 	arm.position = arm_pos
-	root.add_child(arm)
+	var boss := Node3D.new() # the arm skips its own boss's bodies when it looks for the floor
+	root.add_child(boss)
+	boss.add_child(arm)
 	var target := DummyTarget.new()
 	target.arm = arm
 	target.position = target_pos
@@ -60,6 +62,17 @@ func _make(target_pos: Vector3, arm_pos := Vector3.ZERO) -> Array:
 		await tree.process_frame
 	arm.set_active(true)
 	_step(arm, 3.0) # out of the wall
+	# the floor the player stands on: the sweep and the slam circle are measured from it (#1570)
+	var floor_body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(80.0, 1.0, 80.0)
+	shape.shape = box
+	floor_body.add_child(shape)
+	floor_body.position.y = -0.5
+	root.add_child(floor_body)
+	for _i: int in 2: # a ray finds a new body only after a physics step
+		await tree.physics_frame
 	return [root, arm, target]
 
 

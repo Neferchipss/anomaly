@@ -132,6 +132,10 @@ Health (`health_small`) on three rooftops; ammo (`ammo_rifle_pickup` + `ammo_vol
 - **Routes:** C3A single line; C3B three (blast the barricade, blast-jump the balcony, side stair).
 - **Navigation reads:** ramps and warm-white exits; cracked chalk lines mark the barricade.
 
+## Exit lamps (task #830)
+
+`BreadcrumbLamps` (the Level 1 script, `levels/level1/breadcrumb_lamps.gd`, warm-white `#fff4e0`, no shadows) sits at each arena's exit stub: lamps in a zig-zag leading out of the exit opening (±1.4 m off the stub centre line, 0.9 m above the stub floor, 2.5 m apart) plus one 5 m / 38° downward `ExitGlow` spot. Dim until `Events.arena_cleared` for the arena id, then they fade up. A1 `l3_a1_slanted_bazaar`: 2 lamps in the exit corridor (z -23.4 and -25.9). A2 `l3_a2_overpass_plaza`: 3 lamps in the exit stub (x 8, z -20.2 to -25.2); it follows the arena clear, not `NorthTunnelShutter`. Test: `game/tests/test_l3_exit_lamps.gd`.
+
 ## The Dump (`dump/l3_dump.tscn`, task #1126)
 
 D-006's could-have smash room: a 7 x 16 m junk shed against the east wall of C3A's end plaza (level space `x 7..14`, `z -210..-226`), door facing the street at `z -213`, well off the centre line. `level_3.tscn` instances it as `Dump`; deleting that node removes the whole feature.

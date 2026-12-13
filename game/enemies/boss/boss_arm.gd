@@ -11,6 +11,7 @@ extends Node3D
 ##  - jab:   the knuckle flashes cyan with a chime (`ParryableAttack`). A parry makes the arm recoil
 ##           and exposes the joint for `boss_arm_expose_s` at x1.5 weakpoint damage.
 ## The `Joint` is the only amber `#ffb21f` part; its death tears the arm loose (falls, goes still).
+## The torn arm comes to rest under a slag heap (`BossSlagRamp`, #1547) that runs up to the catwalk.
 ##
 ## Motion (#1006): the attacks play the glb's own clips. The arm's clock (tell, strike, recoil) seeks
 ## them: the tell plays a clip's wind-up, the strike its blow, and the pull-back after an attack its
@@ -44,6 +45,11 @@ const GLOW_IDLE := 0.65
 const GLOW_EXPOSED := 3.0
 const JOINT_TINT := Color(0.78, 0.74, 0.7)
 const KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
+## The arm's wall socket is this far above the floor ring; the catwalk is this high (the boss hall).
+const SOCKET_HEIGHT_M := 2.2
+const CATWALK_HEIGHT_M := 6.5
+## How far under the ramp's surface the fallen arm's axis lies.
+const REST_DEPTH_M := 2.8
 ## Marks in `piston_arm.glb`'s clips, in seconds, read off its knuckle bone (#1006): where each
 ## attack's wind-up peaks (the tell ends there) and where the blow lands (the strike's damage moment;
 ## for the sweep, the end of the swing). `test_boss_arm_rig.gd` measures them again from the glb.
@@ -73,6 +79,9 @@ const IDLE_PITCH_DEG := 8.0
 @export var part_id: StringName = &"arm_0"
 
 var target: Node3D
+## The walkable slag left by a torn arm, `null` until it has fallen and nobody is in the way.
+var slag_ramp: BossSlagRamp
+var _ramp_due: bool = false
 var state: State = State.RETRACTED
 var current_kind: StringName = &""
 var active: bool = false
@@ -143,6 +152,7 @@ func _ready() -> void:
 	circle.visible = false
 	rig.transform = _hidden_xf()
 	_follow_bone()
+	Events.player_respawned.connect(_on_player_respawned)
 
 
 ## Finds the glb's parts and gives them the comic look. The body material is one resource for all
@@ -258,7 +268,7 @@ func _show_intact() -> void:
 			_torn_parent.remove_child(torn_mesh)
 		_joint_mat.set_shader_parameter(&"emissive_enabled", true)
 		_joint_mat.set_shader_parameter(&"albedo_color", JOINT_TINT)
-	_anim.play(&"idle")
+	_clip(&"idle", 0.0)
 
 
 func _notification(what: int) -> void:
@@ -322,6 +332,7 @@ func retire() -> void:
 	state = State.DEAD
 	_tear_t = Tune.data.boss_arm_tear_fall_s
 	_tick_tear(0.0)
+	_ramp_due = true
 	joint_hurtbox.set_deferred(&"collision_layer", 0)
 
 
@@ -340,11 +351,9 @@ func revive() -> void:
 	# deferred like the zeroing on death, so a death in this same frame can't land after it
 	joint_hurtbox.set_deferred(&"collision_layer", _joint_layer)
 	_show_intact()
-	# no pull-back or slide left over from before the death: stand at rest, clip on `idle`
 	_recover_kind = &""
 	_slide_t = _slide_s
-	_idle_t = 0.0
-	_pose_idle(0.0)
+	rig.transform = _idle_xf()
 	_follow_bone()
 
 
@@ -422,6 +431,7 @@ func attack(kind: StringName) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_sync_ramp() # also for a driven arm: the controller stops stepping it once the fight ends
 	if not _driven:
 		_step(delta)
 
@@ -568,8 +578,7 @@ func _target_pos() -> Vector3:
 
 ## The floor under `pos`: the first level surface (layer 1 static geometry, not the boss itself) below
 ## it. The arms are mounted metres above the hall floor, so the slam circle and the sweep's height
-## are measured from here, not from the arm. With nothing below (a bare test), where `pos` stands,
-## never above the mount.
+## are measured from here, not from the arm. With nothing below (a bare test), the arm's own height.
 func _floor_y_below(pos: Vector3) -> float:
 	if not is_inside_tree():
 		return global_position.y
@@ -591,7 +600,7 @@ func _floor_y_below(pos: Vector3) -> float:
 		if not is_boss and (collider is StaticBody3D or collider is CSGShape3D or collider is GridMap):
 			return (hit.position as Vector3).y
 		exclude.append(hit.rid)
-	return minf(pos.y, global_position.y)
+	return global_position.y
 
 
 func _target_in_circle() -> bool:
@@ -620,6 +629,7 @@ func _on_joint_died(_source: Node, _by_weakpoint: bool) -> void:
 	state = State.DEAD
 	active = false
 	_tear_t = 0.0
+	_ramp_due = true
 	joint_hurtbox.set_deferred(&"collision_layer", 0)
 	_play_tone(55.0, 1.0, 0.6)
 	destroyed.emit()
@@ -629,9 +639,76 @@ func _tick_tear(delta: float) -> void:
 	_tear_t = minf(_tear_t + delta, Tune.data.boss_arm_tear_fall_s)
 	var k: float = _tear_t / Tune.data.boss_arm_tear_fall_s
 	var fall: float = k * k # accelerating fall, then still
-	rig.position = Vector3(0.0, lerpf(RIG_HEIGHT_M, 1.0, fall), lerpf(0.0, 3.0, fall))
-	rig.rotation = Vector3(deg_to_rad(lerpf(0.0, -20.0, fall)), 0.0, deg_to_rad(lerpf(0.0, 12.0, fall)))
+	# comes to rest from the socket down along the ramp's slope, just under its surface
+	var rise: float = CATWALK_HEIGHT_M / BossSlagRamp.RUN_M
+	var rest_y: float = _floor_local_y() + CATWALK_HEIGHT_M - REST_DEPTH_M
+	rig.position = Vector3(0.0, lerpf(RIG_HEIGHT_M, rest_y, fall), 0.0)
+	rig.rotation = Vector3(-atan(rise) * fall, 0.0, deg_to_rad(12.0 * fall))
 	_show_torn(k)
+
+
+# --- the slag ramp (#1547) -------------------------------------------------------------------
+
+## The floor ring's height in the arm's space: the boss stage's, or the socket height below the arm.
+func _floor_local_y() -> float:
+	var stage := get_tree().get_first_node_in_group(&"boss_stage") as Node3D if is_inside_tree() else null
+	if stage == null:
+		return -SOCKET_HEIGHT_M
+	return stage.global_position.y - global_position.y
+
+
+## Puts the ramp out once the arm has landed and no player or enemy stands where it goes, and takes
+## it away if the arm is whole again.
+func _sync_ramp() -> void:
+	if state != State.DEAD:
+		_remove_ramp()
+		return
+	if not _ramp_due or _tear_t < Tune.data.boss_arm_tear_fall_s:
+		return
+	var ramp := BossSlagRamp.new()
+	var floor_y: float = _floor_local_y()
+	ramp.setup(floor_y, floor_y + CATWALK_HEIGHT_M)
+	if _anyone_under(ramp):
+		ramp.free()
+		return
+	_ramp_due = false
+	slag_ramp = ramp
+	add_child(ramp)
+
+
+## Any character body (player or enemy) caught inside where `ramp` would go.
+func _anyone_under(ramp: BossSlagRamp) -> bool:
+	var box := BoxShape3D.new()
+	var bottom: float = ramp.floor_y
+	box.size = Vector3(BossSlagRamp.WIDTH_M + 2.0, ramp.top_y - bottom + 2.0,
+			BossSlagRamp.RUN_M + BossSlagRamp.LIP_M + 2.0)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = box
+	query.collision_mask = 0xFFFFFFFF
+	query.transform = global_transform * Transform3D(Basis.IDENTITY,
+			Vector3(0.0, (bottom + ramp.top_y) * 0.5, (BossSlagRamp.LIP_M - BossSlagRamp.RUN_M) * 0.5))
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(query, 64):
+		var body := hit["collider"] as CharacterBody3D
+		if body != null and ramp.would_trap(to_local(body.global_position)):
+			return true
+	return false
+
+
+func _remove_ramp() -> void:
+	if slag_ramp == null:
+		return
+	remove_child(slag_ramp)
+	slag_ramp.queue_free()
+	slag_ramp = null
+
+
+## A restart from the start clears the ramp. A Phase 2 or 3 checkpoint keeps the arms torn off.
+func _on_player_respawned() -> void:
+	var heart := get_parent() as BossController
+	if heart != null and heart.checkpoint_phase() >= 2:
+		return
+	_ramp_due = false
+	_remove_ramp()
 
 
 # --- poses (rig is the arm's pivot at the wall socket; the clips bend the arm on top) ------------
