@@ -26,6 +26,9 @@ const LINE_MARGIN_M := 1.0
 const CABLE_RADIUS_M := 0.05
 const BACKOFF_SPEED_SCALE := 0.8
 const META_PREV_SCALE := &"herald_prev_body_scale"
+## Rage Burst reach (#1583): a body counts from its feet + 1 m, and a ray skips at most this many non-world colliders.
+const BURST_BODY_CENTRE_M := 1.0
+const BURST_RAY_MAX_STEPS := 8
 
 enum State {
 	HOLD,
@@ -391,11 +394,53 @@ func _on_crown_hitbox_broken(_weakpoint_id: StringName) -> void:
 	crown_broken.emit()
 
 
-func _on_rage_burst(_position: Vector3, _radius: float) -> void:
+func _on_rage_burst(burst_origin: Vector3, burst_radius: float) -> void:
 	if is_dead or _crown_is_broken:
+		return
+	if not _burst_reaches_cables(burst_origin, burst_radius):
 		return
 	_burst_snap_left = Tune.data.herald_burst_snap_s
 	_clear_all_cables(&"burst", false)
+
+
+## A Burst snaps the cables only when its shockwave reaches the Herald or a cabled ally: within
+## `radius` of `origin`, with no world geometry between `origin` and the body centre (#1583).
+func _burst_reaches_cables(origin: Vector3, radius: float) -> bool:
+	var bodies: Array[Node3D] = [self]
+	for ally: Node in _cabled:
+		if ally is Node3D and is_instance_valid(ally):
+			bodies.append(ally as Node3D)
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if is_inside_tree() else null
+	for body: Node3D in bodies:
+		var centre: Vector3 = body.global_position + Vector3.UP * BURST_BODY_CENTRE_M
+		if origin.distance_to(centre) > radius:
+			continue
+		if space == null or _burst_ray_clear(space, origin, centre, body):
+			return true
+	return false
+
+
+## Same idea as `rage_burst.gd` `_ray_clear`: only world geometry blocks; the body itself, other
+## characters and areas do not.
+func _burst_ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, body: Node3D) -> bool:
+	if from.distance_squared_to(to) < 0.0001:
+		return true
+	var exclude: Array[RID] = []
+	for _i: int in BURST_RAY_MAX_STEPS:
+		var query := PhysicsRayQueryParameters3D.create(from, to)
+		query.collide_with_areas = false
+		query.collide_with_bodies = true
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return true
+		var hit_node := hit["collider"] as Node
+		if hit_node == body or body.is_ancestor_of(hit_node):
+			return true
+		if hit_node is StaticBody3D or hit_node is CSGShape3D or hit_node is GridMap:
+			return false
+		exclude.append(hit["rid"] as RID)
+	return true
 
 
 func _make_line() -> MeshInstance3D:
