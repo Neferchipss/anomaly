@@ -1,0 +1,24 @@
+{
+  "scene": "res://levels/level3/level_3.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 60,
+  "default_settle_frames": 40,
+  "shots": [
+    {
+      "name": "task-1948-before-props",
+      "position": [
+        -8.2,
+        10.8,
+        -27
+      ],
+      "look_at": [
+        -10.4,
+        8.6,
+        -28.8
+      ],
+      "fov": 75
+    }
+  ]
+}

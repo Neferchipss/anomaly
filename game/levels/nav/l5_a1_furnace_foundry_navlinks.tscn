@@ -1,98 +1,81 @@
 [gd_scene format=3]
 
-[node name="NavLinks" type="Node3D" unique_id=1612184674]
+[node name="NavLinks" type="Node3D" unique_id=505202622]
 
-[node name="Squeeze_0" type="NavigationLink3D" parent="." unique_id=1727725049]
-start_position = Vector3(17.3, 5.9143996, -13.549999)
-end_position = Vector3(18.071083, 6.05, -13.571083)
-
-[node name="Squeeze_1" type="NavigationLink3D" parent="." unique_id=1392287765]
+[node name="Squeeze_0" type="NavigationLink3D" parent="." unique_id=1091919912]
 start_position = Vector3(-14.200001, 6.05, 15.700001)
 end_position = Vector3(-14.200001, 6.55, 14.700001)
 
-[node name="Squeeze_2" type="NavigationLink3D" parent="." unique_id=559132655]
+[node name="Squeeze_1" type="NavigationLink3D" parent="." unique_id=758298554]
 start_position = Vector3(14.049999, 6.05, 15.700001)
 end_position = Vector3(14.049999, 6.55, 14.700001)
 
-[node name="Squeeze_3" type="NavigationLink3D" parent="." unique_id=498108234]
-start_position = Vector3(-8.450001, -2.95, -2.0499992)
-end_position = Vector3(-8.450001, -2.5856006, -1.0499992)
-
-[node name="Squeeze_4" type="NavigationLink3D" parent="." unique_id=756854076]
-start_position = Vector3(8.299999, -2.95, -2.0499992)
-end_position = Vector3(8.299999, -2.5105999, -1.0499992)
-
-[node name="Drop_5" type="NavigationLink3D" parent="." unique_id=1239729857]
-bidirectional = false
-start_position = Vector3(-15.950001, 3.1144004, 7.950001)
-end_position = Vector3(-14.700001, 0.05, 7.950001)
-
-[node name="Drop_6" type="NavigationLink3D" parent="." unique_id=1226349603]
-bidirectional = false
-start_position = Vector3(-12.950001, 12.11, -16.8)
-end_position = Vector3(-11.700001, 6.05, -16.8)
-
-[node name="Drop_7" type="NavigationLink3D" parent="." unique_id=1728781212]
-bidirectional = false
-start_position = Vector3(-6.950001, 3.11, -16.3)
-end_position = Vector3(-6.950001, 0.05, -15.049999)
-
-[node name="Drop_8" type="NavigationLink3D" parent="." unique_id=1640803790]
-bidirectional = false
-start_position = Vector3(7.049999, 3.11, -16.3)
-end_position = Vector3(7.049999, 0.05, -15.049999)
-
-[node name="Drop_9" type="NavigationLink3D" parent="." unique_id=1914490389]
-bidirectional = false
-start_position = Vector3(15.049999, 12.11, -16.8)
-end_position = Vector3(16.3, 6.05, -16.8)
-
-[node name="Drop_10" type="NavigationLink3D" parent="." unique_id=581136184]
+[node name="Drop_2" type="NavigationLink3D" parent="." unique_id=1688221768]
 bidirectional = false
 start_position = Vector3(-0.07500076, 6.05, 9.200001)
 end_position = Vector3(-0.07500076, 0.05, 10.450001)
 
-[node name="Drop_11" type="NavigationLink3D" parent="." unique_id=20616039]
+[node name="Drop_3" type="NavigationLink3D" parent="." unique_id=421816311]
+bidirectional = false
+start_position = Vector3(-12.950001, 12.11, -16.8)
+end_position = Vector3(-11.700001, 6.05, -16.8)
+
+[node name="Drop_4" type="NavigationLink3D" parent="." unique_id=1229220651]
+bidirectional = false
+start_position = Vector3(-6.950001, 3.11, -16.3)
+end_position = Vector3(-6.950001, 0.05, -15.049999)
+
+[node name="Drop_5" type="NavigationLink3D" parent="." unique_id=204116717]
+bidirectional = false
+start_position = Vector3(7.049999, 3.11, -16.3)
+end_position = Vector3(7.049999, 0.05, -15.049999)
+
+[node name="Drop_6" type="NavigationLink3D" parent="." unique_id=1099968922]
+bidirectional = false
+start_position = Vector3(14.049999, 12.11, -16.3)
+end_position = Vector3(14.049999, 6.05, -15.299999)
+
+[node name="Drop_7" type="NavigationLink3D" parent="." unique_id=1565919656]
 bidirectional = false
 start_position = Vector3(-19.825, 3.11, -11.049999)
 end_position = Vector3(-19.825, 0.05, -9.799999)
 
-[node name="Drop_12" type="NavigationLink3D" parent="." unique_id=1403924567]
+[node name="Drop_8" type="NavigationLink3D" parent="." unique_id=972136073]
 bidirectional = false
 start_position = Vector3(-19.2, 3.11, -5.049999)
 end_position = Vector3(-17.95, 0.05, -5.049999)
 
-[node name="Drop_13" type="NavigationLink3D" parent="." unique_id=1447920324]
+[node name="Drop_9" type="NavigationLink3D" parent="." unique_id=829608088]
 bidirectional = false
 start_position = Vector3(19.3, 3.11, 4.950001)
 end_position = Vector3(18.05, 0.05, 4.950001)
 
-[node name="Drop_14" type="NavigationLink3D" parent="." unique_id=2020444692]
+[node name="Drop_10" type="NavigationLink3D" parent="." unique_id=1212759195]
 bidirectional = false
 start_position = Vector3(19.3, 3.11, 11.950001)
 end_position = Vector3(18.05, 0.05, 11.950001)
 
-[node name="Drop_15" type="NavigationLink3D" parent="." unique_id=1204201165]
+[node name="Drop_11" type="NavigationLink3D" parent="." unique_id=525769189]
 bidirectional = false
 start_position = Vector3(-10.950001, 6.55, 13.200001)
 end_position = Vector3(-9.700001, 0.05, 13.200001)
 
-[node name="Drop_16" type="NavigationLink3D" parent="." unique_id=1237618419]
+[node name="Drop_12" type="NavigationLink3D" parent="." unique_id=984174792]
 bidirectional = false
 start_position = Vector3(10.799999, 6.55, 13.200001)
 end_position = Vector3(9.549999, 0.05, 13.200001)
 
-[node name="Drop_17" type="NavigationLink3D" parent="." unique_id=1207668871]
+[node name="Drop_13" type="NavigationLink3D" parent="." unique_id=66101548]
 bidirectional = false
 start_position = Vector3(9.924999, 9.05, 15.575001)
 end_position = Vector3(10.799999, 6.55, 12.633259)
 
-[node name="Drop_18" type="NavigationLink3D" parent="." unique_id=943746192]
+[node name="Drop_14" type="NavigationLink3D" parent="." unique_id=1749372157]
 bidirectional = false
-start_position = Vector3(-8.950001, 12.11, 16.825)
-end_position = Vector3(-7.700001, 6.05, 16.825)
+start_position = Vector3(-10.950001, 12.11, 16.825)
+end_position = Vector3(-12.200001, 6.05, 16.825)
 
-[node name="Drop_19" type="NavigationLink3D" parent="." unique_id=1292642160]
+[node name="Drop_15" type="NavigationLink3D" parent="." unique_id=2078860902]
 bidirectional = false
-start_position = Vector3(11.049999, 12.11, 16.825)
-end_position = Vector3(12.299999, 6.05, 16.825)
+start_position = Vector3(9.049999, 12.11, 16.825)
+end_position = Vector3(7.799999, 6.05, 16.825)
