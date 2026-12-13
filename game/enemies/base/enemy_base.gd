@@ -27,11 +27,15 @@ const BODY_FLASH_COLOR := Color(1.0, 0.96, 0.88, 1.0)
 const STAGGER_RECOIL_PITCH_RAD := 0.28
 const GROUP_PLAYER := &"player"
 ## Groups of enemies that fly or hold position by design: only the fall check applies to them.
-const STUCK_EXEMPT_GROUPS: Array[StringName] = [&"scrap_kite", &"brute", &"herald"]
+const STUCK_EXEMPT_GROUPS: Array[StringName] = [&"scrap_kite", &"herald"]
 const STUCK_MOVE_EPSILON_M := 1.0
 const STUCK_MIN_TARGET_DIST_M := 6.0
 const RECOVERY_COOLDOWN_S := 10.0
 const RECOVERY_CHUTE_SEARCH_M := 4.0
+## A recovery spot must be this far from the player, so nobody pops in on top of them.
+const RECOVERY_MIN_PLAYER_DIST_M := 9.0
+## A spot this close to where the enemy got stuck would only jam it again.
+const RECOVERY_SAME_SPOT_M := 4.0
 
 signal damaged(amount: float, source: Node, is_weakpoint: bool)
 signal health_changed(current: float, maximum: float)
@@ -121,6 +125,11 @@ var _stuck_anchor: Vector3 = Vector3.ZERO
 var _stuck_time_s: float = 0.0
 var _recovery_cooldown_left: float = 0.0
 var _recovery_tell_left: float = -1.0
+## World spots a stuck enemy may come back at: the arena's spawn gates (`Arena` fills it). Empty: only `spawn_position`.
+var recovery_spots: Array[Vector3] = []
+var _recovery_goal: Vector3 = Vector3.ZERO
+## Where this enemy got stuck so far. It is never put back next to one of these.
+var _jammed_at: Array[Vector3] = []
 
 
 # ---- Shared hot-path caches (#799) -------------------------------------------------------
@@ -286,13 +295,14 @@ func is_recovering() -> bool:
 	return _recovery_tell_left >= 0.0
 
 
-## Carries the enemy back to `spawn_position` with the chute's dust + clang tell, keeping health.
+## Carries the enemy to the nearest gate with a clear way to the player (`_pick_recovery_spot`) with the chute's dust + clang tell, keeping health.
 ## Returns false when it is on cooldown (at most one recovery per 10 s) or already recovering.
 func recover_to_spawn() -> bool:
 	if is_dead or is_recovering() or _recovery_cooldown_left > 0.0 or not _spawn_position_known:
 		return false
 	_recovery_cooldown_left = RECOVERY_COOLDOWN_S
 	_recovery_tell_left = maxf(Tune.data.spawn_chute_tell_s, 0.0)
+	_recovery_goal = _pick_recovery_spot()
 	stop_parry_tell()
 	release_attack_token()
 	velocity = Vector3.ZERO
@@ -303,7 +313,7 @@ func recover_to_spawn() -> bool:
 	return true
 
 
-## Whether the no-progress check applies (flyers, Brute and Herald only get the fall check).
+## Whether the no-progress check applies (flyers and the Herald only get the fall check).
 func _uses_stuck_check() -> bool:
 	if not apply_gravity:
 		return false
@@ -338,12 +348,12 @@ func _tick_spawn_recovery(delta: float) -> bool:
 		velocity = Vector3.ZERO
 		if _recovery_tell_left <= 0.0:
 			_recovery_tell_left = -1.0
-			global_position = spawn_position
+			global_position = _recovery_goal
 			velocity = Vector3.ZERO
 			knockback_velocity = Vector3.ZERO
 			_stuck_anchor = global_position
 			_stuck_time_s = 0.0
-			recovered_to_spawn.emit(spawn_position)
+			recovered_to_spawn.emit(_recovery_goal)
 		return true
 
 	if global_position.y < spawn_position.y - Tune.data.enemy_fall_limit_m:
@@ -355,7 +365,7 @@ func _tick_spawn_recovery(delta: float) -> bool:
 	var target: Node3D = _get_recovery_target()
 	var busy: bool = is_staggered() or _is_recovery_exempt() or is_parry_tell_active() \
 			or has_attack_token() or target == null
-	if busy or target.global_position.distance_to(global_position) <= STUCK_MIN_TARGET_DIST_M:
+	if busy or target.global_position.distance_to(global_position) <= _stuck_min_target_dist_m():
 		_stuck_anchor = global_position
 		_stuck_time_s = 0.0
 		return false
@@ -366,9 +376,82 @@ func _tick_spawn_recovery(delta: float) -> bool:
 	_stuck_time_s += delta
 	if _stuck_time_s >= Tune.data.enemy_stuck_time_s:
 		_stuck_time_s = 0.0
+		if _waits_below(target):
+			return false
+		_jammed_at.append(global_position)
 		recover_to_spawn()
 		return is_recovering()
 	return false
+
+
+## Within this distance of the player, standing still is normal behaviour (the Brute holds its firing range).
+func _stuck_min_target_dist_m() -> float:
+	if is_in_group(&"brute"):
+		return Tune.data.brute_hold_max_m + 4.0
+	return STUCK_MIN_TARGET_DIST_M
+
+
+## True when the enemy already stands as close as the navmesh lets it come (the player is up on a ledge): it waits.
+func _waits_below(target: Node3D) -> bool:
+	var map: RID = get_world_3d().navigation_map
+	if not nav_map_has_regions(map):
+		return false
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, global_position, target.global_position, true)
+	return path.size() > 0 and path[path.size() - 1].distance_to(global_position) < STUCK_MOVE_EPSILON_M \
+			and NavigationServer3D.map_get_closest_point(map, global_position).distance_to(global_position) < 0.6
+
+
+## The gate nearest the player that is not where this enemy jammed, has room and a clear first stretch, and leads all
+## the way to the player. Without one, the enemy's own spawn spot.
+func _pick_recovery_spot() -> Vector3:
+	var target: Node3D = _get_recovery_target()
+	if target == null or recovery_spots.is_empty() or not is_inside_tree():
+		return spawn_position
+	var map: RID = get_world_3d().navigation_map
+	if not nav_map_has_regions(map):
+		return spawn_position
+	var goal: Vector3 = NavigationServer3D.map_get_closest_point(map, target.global_position)
+	var best: Vector3 = spawn_position
+	var best_length: float = INF
+	for spot: Vector3 in recovery_spots:
+		if _jammed_at.any(func(at: Vector3) -> bool: return at.distance_to(spot) < RECOVERY_SAME_SPOT_M) \
+				or spot.distance_to(target.global_position) < RECOVERY_MIN_PLAYER_DIST_M:
+			continue
+		var path: PackedVector3Array = NavigationServer3D.map_get_path(map, spot, goal, true)
+		if path.size() < 2 or path[path.size() - 1].distance_to(goal) > 1.5 or path[0].distance_to(spot) > 1.5:
+			continue
+		var length: float = 0.0
+		for i: int in path.size() - 1:
+			length += path[i].distance_to(path[i + 1])
+		if length < best_length and _way_out_is_clear(spot, path):
+			best_length = length
+			best = spot
+	return best
+
+
+## Sweeps a body-sized ball along the first `WAY_OUT_M` of `path`.
+func _way_out_is_clear(spot: Vector3, path: PackedVector3Array) -> bool:
+	const WAY_OUT_M := 5.0
+	var shape := SphereShape3D.new()
+	shape.radius = 0.4
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	query.exclude = [get_rid()]
+	var from: Vector3 = spot
+	var walked: float = 0.0
+	for point: Vector3 in path:
+		if walked >= WAY_OUT_M:
+			break
+		if point.distance_to(from) < 0.05:
+			continue
+		query.transform = Transform3D(Basis.IDENTITY, from + Vector3.UP)
+		query.motion = point - from
+		if get_world_3d().direct_space_state.cast_motion(query)[0] < 0.98:
+			return false
+		walked += point.distance_to(from)
+		from = point
+	return true
 
 
 func _find_spawn_chute() -> Node:
@@ -380,7 +463,7 @@ func _find_spawn_chute() -> Node:
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		if n != self and n is Marker3D and n.has_method(&"trigger_tell_preview"):
-			var d: float = (n as Marker3D).global_position.distance_to(spawn_position)
+			var d: float = (n as Marker3D).global_position.distance_to(_recovery_goal)
 			if d <= best_d:
 				best_d = d
 				best = n

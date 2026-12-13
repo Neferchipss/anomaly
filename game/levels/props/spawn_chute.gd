@@ -135,10 +135,24 @@ func trigger_tell_preview(play_audio: bool = false) -> void:
 	set_physics_process(true)
 
 
+## Where and which way an enemy comes out: upright and at its own size, whatever the gate's tilt and scale. The Foundry's
+## 1.5x gates made 1.5x Brutes that sank into the floor (playtest 2026-12-13).
 func get_spawn_transform() -> Transform3D:
 	if _spawn_origin != null and _spawn_origin.is_inside_tree():
-		return _spawn_origin.global_transform
-	return global_transform
+		return upright(_spawn_origin.global_transform)
+	return upright(global_transform)
+
+
+## An enemy appears this far in front of the gate's marker and above its floor. The markers sit flush with the wall
+## behind them, or a few cm inside it: a Claw put down there ran on the spot (Bazaar, west alley; playtest 2026-12-13).
+const CLEAR_M := 0.6
+const DROP_M := 0.1
+
+
+## `xf` with only its heading kept, clear of the gate's wall and floor.
+static func upright(xf: Transform3D) -> Transform3D:
+	var heading := Basis(Vector3.UP, atan2(xf.basis.z.x, xf.basis.z.z))
+	return Transform3D(heading, xf.origin - heading.z * CLEAR_M + Vector3.UP * DROP_M)
 
 
 func is_spawning() -> bool:

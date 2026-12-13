@@ -83,18 +83,22 @@ const LEDGER_SPOTS: Dictionary = {
 	"Ledger/Breakables/M08_DeckJar": Vector3(-17.8, 0.0, 15.8),
 	"Ledger/Breakables/M09_LandingCrate": Vector3(-3.6, 3.5, 23.0),
 	# Bazaar side alleys
-	"L3Ledger/Breakables/M01_YardCrate": Vector3(8.0, -4.6, -54.8),
+	"L3Ledger/Breakables/M01_YardCrate": Vector3(11.8, -4.6, -52.0),
 	"L3Ledger/Breakables/M02_YardDrum": Vector3(-11.8, -4.48, -52.3),
 	# Plaza: behind the screens under the two north ledges
-	"L3Ledger/Breakables/M04_PlazaJunk": Vector3(12.0, -9.27, -120.0),
+	"L3Ledger/Breakables/M04_PlazaJunk": Vector3(11.0, -9.27, -121.9),
 	"Ledger/Remnants/R3_KeyRing": Vector3(-12.0, -9.27, -120.0),
 }
 ## Secrets: under the Plaza's two overpass abutments, doors facing the middle. No signs: the whole Plaza is inside
 ## the clearance signs keep from spawn chutes (#854), so the padlock and the hook are what point the way.
 const POCKET_SPOTS: Dictionary = {
-	"L3Ledger/Secrets/OpenSecret": Transform3D(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(18.8, -9.27, -108.6)),
-	"Ledger/Secrets/ToolSecret": Transform3D(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(-18.8, -9.27, -108.6)),
+	"L3Ledger/Secrets/OpenSecret": Transform3D(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(18.8, -9.27, -105.6)),
+	"Ledger/Secrets/ToolSecret": Transform3D(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(-18.8, -9.27, -105.6)),
 }
+## The north-east ledge got the Loopback's health cache after the arena was built: its Pouncer gate stood inside
+## the cache walls. It moves to the free front corner of the same ledge (world spot, same facing).
+const PLAZA_GATE_PATH := "A2OverpassPlaza/Arena/SpawnPoints/jackal_pouncer_ne_ledge"
+const PLAZA_GATE_SPOT := Vector3(16.4, -3.27, -118.2)
 ## Toys kept from the dropped connectors (D-006), moved to the two quiet ends of the run: the Derrick's entry
 ## alcove and the far end of the exit corridor.
 const TOY_SPOTS: Dictionary = {
@@ -189,6 +193,9 @@ func _place_layers() -> void:
 		var item: Node3D = get_node_or_null(NodePath(path)) as Node3D
 		if item != null:
 			item.transform = POCKET_SPOTS[path]
+	var gate: Node3D = get_node_or_null(NodePath(PLAZA_GATE_PATH)) as Node3D
+	if gate != null:
+		gate.position = (get_node(^"A2OverpassPlaza") as Node3D).transform.affine_inverse() * PLAZA_GATE_SPOT
 	_count_for_this_level(get_node_or_null(^"L3Ledger"))
 	for path: String in REMNANT_IDS:
 		var remnant: Node = get_node_or_null(NodePath(path))
