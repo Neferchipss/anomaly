@@ -22,12 +22,24 @@ func _ready() -> void:
 	var trigger := get_node_or_null(^"WakeTrigger") as Area3D
 	if trigger != null:
 		trigger.body_entered.connect(_on_body_entered)
+	var fall := get_node_or_null(^"FallReset") as Area3D
+	if fall != null:
+		fall.body_entered.connect(_on_fell)
 	set_process(false)
 
 
 func _on_body_entered(body: Node3D) -> void:
 	if body is Player:
 		wake()
+
+
+## #1997: the core floor is under `player_fall_death_depth_m` from the exit landing, so a fall from there left
+## the player alive down with no way back. Reaching the core at all is a death.
+func _on_fell(body: Node3D) -> void:
+	if body is Player:
+		var health: Node = body.get_node_or_null(^"Health")
+		if health != null and not health.is_dead:
+			health.apply_damage(health.health, null)
 
 
 func wake() -> void:

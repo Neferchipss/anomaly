@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://art/cinematic/lab/lab_prop.gd" id="1_prop"]
+
+[node name="LabRecorder" type="Node3D"]
+script = ExtResource("1_prop")
+piece = "recorder"

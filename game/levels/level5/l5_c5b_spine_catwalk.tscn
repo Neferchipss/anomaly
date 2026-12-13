@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_c5b_spine_catwalk.gd" id="script"]
 [ext_resource type="PackedScene" path="res://levels/props/skill_terminal.tscn" id="90_skillterm"]
@@ -99,6 +99,9 @@ fog_density = 0.006
 
 [sub_resource type="BoxMesh" id="m_exit_lamp"]
 size = Vector3(0.24, 1.0, 0.24)
+
+[sub_resource type="BoxShape3D" id="shape_fall_reset"]
+size = Vector3(88, 8, 250)
 
 [node name="L5C5BSpineCatwalk" type="Node3D"]
 script = ExtResource("script")
@@ -618,3 +621,10 @@ mesh = SubResource("m_exit_lamp")
 [node name="Lamp10" type="MeshInstance3D" parent="ExitLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 15.4, -218)
 mesh = SubResource("m_exit_lamp")
+
+[node name="FallReset" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, -118)
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="FallReset"]
+shape = SubResource("shape_fall_reset")
