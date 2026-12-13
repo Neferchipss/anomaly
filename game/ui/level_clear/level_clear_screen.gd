@@ -4,8 +4,11 @@ extends CanvasLayer
 ## Instance it in a level. Opens on `Events.level_completed`, never over the death screen.
 
 signal opened()
+signal closed()
 signal main_menu_requested()
 signal next_level_requested(scene_path: String)
+
+const GROUP_END_CARD := &"end_card"
 
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
@@ -88,6 +91,7 @@ func _ready() -> void:
 		button.focus_entered.connect(_style_button.bind(button, &"focused"))
 		button.focus_exited.connect(_style_button.bind(button, &"normal"))
 		button.mouse_entered.connect(_on_button_mouse_entered.bind(button))
+	add_to_group(GROUP_END_CARD)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 	_root.visible = false
@@ -293,6 +297,7 @@ func _leave(scene_path: String) -> void:
 	_has_saved_mouse_mode = false
 	_root.visible = false
 	get_tree().paused = false
+	closed.emit()
 	if not allow_scene_change:
 		return
 	SceneLoader.go(scene_path)

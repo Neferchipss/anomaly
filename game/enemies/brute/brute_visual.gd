@@ -139,15 +139,16 @@ func set_spinup(level: float) -> void:
 	_apply_heat()
 
 
-## Spun up and firing: full heat, full spin. The tracer lies along `sweep_yaw` (radians off forward).
-func set_firing(active: bool, sweep_yaw: float = 0.0) -> void:
+## Spun up and firing: full heat, full spin. The tracer lies along `sweep_yaw` (radians off forward)
+## and tilts by `pitch` (radians, positive is up) so it points at the height of what it is hitting.
+func set_firing(active: bool, sweep_yaw: float = 0.0, pitch: float = 0.0) -> void:
 	if active:
 		_heat = 1.0
 		_spin_speed = 30.0
 		_apply_heat()
 		_tracer.visible = true
 		_tracer.position = _muzzle_pos
-		_tracer.rotation = Vector3(0.0, sweep_yaw, 0.0)
+		_tracer.rotation = Vector3(pitch, sweep_yaw, 0.0)
 	else:
 		_tracer.visible = false
 
