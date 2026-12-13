@@ -30,6 +30,8 @@ const TANK_ID := &"rear_tank"
 ## Physics layer of level geometry that blocks gatling tracers.
 const COVER_MASK := 1
 const CHEST_HEIGHT_M := 0.9
+## The drawn tracer tilts toward the target by at most this much, up or down.
+const TRACER_MAX_PITCH_DEG := 60.0
 const RECOVER_S := 0.7
 ## Final slice of a tell during which the Brute stops turning (so a sidestep works).
 const TELL_LOCK_S := 0.15
@@ -501,7 +503,7 @@ func _tick_sweep(delta: float) -> void:
 	_aim_yaw = wrapf(_aim_yaw + clampf(wrapf(desired - _aim_yaw, -PI, PI), -max_step, max_step), -PI, PI)
 	_sweep_offset = wrapf(_aim_yaw - rotation.y, -PI, PI)
 	if _visual != null:
-		_visual.set_firing(true, _sweep_offset)
+		_visual.set_firing(true, _sweep_offset, _tracer_pitch())
 	_tick_left -= delta
 	while _tick_left <= 0.0:
 		_tick_left += tune.brute_gatling_tick_s
@@ -513,6 +515,21 @@ func _tick_sweep(delta: float) -> void:
 		if _visual != null:
 			_visual.cool_down()
 		gatling_sweep_ended.emit()
+
+
+## Pitch (radians, up is positive) for the drawn tracer, so a player above or below the Brute sees
+## the stream that is hitting them. Above the muzzle it points at the target's chest; below the
+## Brute's own floor it drops with the floor; a target on the Brute's level keeps it level, as before.
+## Only the drawing tilts: the damage check in `_line_hits_target` stays flat and ignores height.
+func _tracer_pitch() -> float:
+	if not is_instance_valid(_target):
+		return 0.0
+	var muzzle: Vector3 = get_muzzle_position()
+	var to_t: Vector3 = _target.global_position - muzzle
+	var flat: float = Vector2(to_t.x, to_t.z).length()
+	var rise: float = maxf(0.0, to_t.y + CHEST_HEIGHT_M) + minf(0.0, _target.global_position.y - global_position.y)
+	var limit: float = deg_to_rad(TRACER_MAX_PITCH_DEG)
+	return clampf(atan2(rise, maxf(flat, 0.001)), -limit, limit)
 
 
 ## World yaw from the Brute to the target (`fallback` when there is none).
@@ -571,6 +588,15 @@ func is_line_blocked_by_cover(from: Vector3, to: Vector3) -> bool:
 			continue
 		return true
 	return false
+
+
+## True when a wall stands between the Brute's chest and the player's chest, so the stomp and the
+## backhand miss (#1632: cover protects from every hit). Same ray rule as the gatling.
+func _melee_blocked_by_cover() -> bool:
+	if not is_instance_valid(_target):
+		return false
+	return is_line_blocked_by_cover(global_position + Vector3.UP * CHEST_HEIGHT_M,
+			_target.global_position + Vector3.UP * CHEST_HEIGHT_M)
 
 
 # --- Part 2: melee moves -------------------------------------------------------------------
@@ -779,7 +805,8 @@ func _tick_backhand(delta: float) -> void:
 	var tune := Tune.data
 	var in_reach: bool = _flat_to_target().length() <= tune.brute_backhand_range_m * 1.3 \
 			and _angle_to_target_deg() <= tune.brute_backhand_arc_deg * 0.6 \
-			and absf(_target.global_position.y - global_position.y) < 2.5
+			and absf(_target.global_position.y - global_position.y) < 2.5 \
+			and not _melee_blocked_by_cover()
 	if _visual != null:
 		_visual.backhand_strike()
 	if in_reach and is_instance_valid(_target):
@@ -819,7 +846,7 @@ func _tick_stomp(delta: float) -> void:
 	if is_instance_valid(_target):
 		var flat: Vector3 = _flat_to_target()
 		var grounded: bool = _target.global_position.y - global_position.y < 1.5
-		if flat.length() <= tune.brute_stomp_range_m and grounded:
+		if flat.length() <= tune.brute_stomp_range_m and grounded and not _melee_blocked_by_cover():
 			hit = true
 			if _target.has_method(&"apply_damage"):
 				_target.call(&"apply_damage", tune.brute_stomp_damage, self)

@@ -48,6 +48,12 @@ PROPS = {
     "crate_stack": ("max", 1.20, 5800, 1024),
     "tarp_bundle": ("max", 1.00, 5800, 1024),
     "car_battery": ("max", 0.35, 2900, 512),
+    # batch 3 (#1675): level dressing, shaped in SHAPE below before it is scaled
+    "wreck_bus": ("max", 10.15, 4800, 1024),
+    "wreck_truck": ("max", 5.0, 3800, 1024),
+    "market_cart": ("max", 2.90, 3600, 1024),
+    "dead_tree": ("z", 4.20, 2400, 1024),
+    "rubble_pile": ("x", 2.10, 1500, 1024),
 }
 HEIGHT_OVERRIDE = {"furnace_vent": 0.35}  # flattened to the greybox vent's curb height
 # road_barrier: SAM left a slit along its length. The game mesh is the convex hull of the lift
@@ -59,7 +65,7 @@ CAPS = {
     "crate_stack": [(-0.286, 0.238, -0.313, 0.210, 0.405, (0.05, 0.38)),
                     (-0.49, 0.49, -0.297, 0.299, 0.02, (-0.38, -0.02))],
 }
-DERED = {"gas_cylinders", "toolbox", "fuel_pump", "car_battery", "generator", "grapple_anchor"}  # saturated red is the reserved Rage colour (art bible)
+DERED = {"wreck_truck", "gas_cylinders", "toolbox", "fuel_pump", "car_battery", "generator", "grapple_anchor"}  # saturated red is the reserved Rage colour (art bible)
 
 
 def bounds(obj):
@@ -114,6 +120,130 @@ def hull_only(obj):
     obj.data.update()
 
 
+def drop_islands(obj, min_share):
+    """Remove loose bits smaller than min_share of the vertices (root tips, pebbles floating off the prop)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    weld = {}  # the lift splits vertices at UV seams: join them by position to find the real islands
+    parent = list(range(len(bm.verts)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    bm.verts.ensure_lookup_table()
+    for v in bm.verts:
+        key = tuple(round(c, 3) for c in v.co)
+        if key in weld:
+            parent[find(v.index)] = find(weld[key])
+        else:
+            weld[key] = v.index
+    for e in bm.edges:
+        parent[find(e.verts[0].index)] = find(e.verts[1].index)
+    count = {}
+    for v in bm.verts:
+        count[find(v.index)] = count.get(find(v.index), 0) + 1
+    bad = [v for v in bm.verts if count[find(v.index)] < len(bm.verts) * min_share]
+    bmesh.ops.delete(bm, geom=bad, context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    print(f"dropped {len(bad)} loose vertices")
+
+
+def stretch(obj, axis, knots):
+    """Piecewise-linear remap along one axis: [(from, to), ...]. Keeps some parts (wheels) unstretched."""
+    src, dst = zip(*knots)
+    for v in obj.data.vertices:
+        v.co[axis] = float(np.interp(v.co[axis], src, dst))
+    obj.data.update()
+
+
+def colour_box(obj, lo, hi, rgb):
+    """Add a plain box to the lift, coloured with the texture's texel closest to rgb (fills see-through hulls)."""
+    me = obj.data
+    img = next(nd for nd in me.materials[0].node_tree.nodes if nd.type == "TEX_IMAGE").image
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, :3]
+    at = int(np.argmin(np.abs(px - np.array(rgb)).sum(axis=2)))
+    uv = ((at % w + 0.5) / w, (at // w + 0.5) / h)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    layer = bm.loops.layers.uv.active
+    c = [bm.verts.new((x, y, z)) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+    for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+        for loop in bm.faces.new([c[i] for i in f]).loops:
+            loop[layer].uv = uv
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+
+
+def add_lift(obj, name, size, loc, turn=0.0, squash=1.0):
+    """Join another lift into this one: longest side `size`, base centre at `loc`, turned about Z."""
+    before = set(bpy.context.scene.objects)
+    bpy.ops.import_scene.gltf(filepath=str(SRC / f"{name}.glb"))
+    new = [o for o in bpy.context.scene.objects if o not in before]
+    part = next(o for o in new if o.type == "MESH")
+    only(part)
+    bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    lo, hi = bounds(part)
+    s = size / max(hi - lo)
+    part.data.transform(Matrix.Translation(loc) @ Matrix.Rotation(math.radians(turn), 4, "Z")
+                        @ Matrix.Diagonal((s, s, s * squash, 1.0))
+                        @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
+    only(part, obj, active=obj)
+    bpy.ops.object.join()
+
+
+def shape_bus(obj):
+    """Fit the arena's 2.5 x 2.2 x 10 m cover box: slimmer and lower, with only the body between the wheels
+    stretched so the wheels stay round, and a dark cabin inside (SAM left the windows open on both sides)."""
+    colour_box(obj, (-0.43, -0.095, -0.085), (0.45, 0.095, 0.105), (0.12, 0.10, 0.10))
+    k = 0.255 / 0.333  # height, relative to the length; the body (without its mirrors) is as wide as the box
+    obj.data.transform(Matrix.Diagonal((1.0, 0.85, k, 1.0)))
+    stretch(obj, 0, [(-0.5, -0.5), (-0.36, -0.36 - 0.02), (-0.24, -0.38 + 0.12 * k), (0.23, 0.35 - 0.11 * k),
+                     (0.34, 0.35), (0.5, 0.5)])
+    obj.data.transform(Matrix.Rotation(math.radians(-90), 4, "Z"))  # cab toward Godot -Z like the old hull
+
+
+def shape_cart(obj):
+    """Fill the empty bed: SAM dropped the sacks and the cloth, so two earlier lifts lie in it."""
+    add_lift(obj, "sandbags", 0.36, (0.0, 0.20, 0.06), 90, 1.3)
+    add_lift(obj, "tarp_bundle", 0.37, (0.0, -0.13, 0.04), 20, 1.0)
+    obj.data.transform(Matrix.Rotation(math.radians(-90), 4, "Z"))  # handles toward -X like the old cart
+    obj.data.transform(Matrix.Diagonal((1.0, 0.80, 0.90, 1.0)))
+
+
+def shape_tree(obj):
+    """Drop loose root tips and pull the wide roots in, so the tree sits on a narrow ledge."""
+    drop_islands(obj, 0.02)
+    for v in obj.data.vertices:
+        low = max(0.0, min(1.0, (-0.22 - v.co.z) / 0.2))
+        r = math.hypot(v.co.x, v.co.y)
+        if low > 0 and r > 0.16:
+            f = (0.16 + (r - 0.16) * (1 - 0.6 * low)) / r
+            v.co.x *= f
+            v.co.y *= f
+    obj.data.update()
+
+
+def shape_rubble(obj):
+    """SAM left a ring with a hole: drop stray pebbles and heap a smaller turned copy on the middle."""
+    drop_islands(obj, 0.004)
+    add_lift(obj, "rubble_pile", 0.62, (0.04, -0.02, -0.10), 140, 1.15)
+    obj.data.transform(Matrix.Diagonal((1.0, 1.0, 1.25, 1.0)))
+
+
+# Where the origin sits (lift units, after SHAPE) when it is not the middle of the bounds, and how deep the base is sunk (m).
+PIVOT = {"market_cart": (0.13, 0.0), "dead_tree": (0.0, 0.0)}
+SINK = {"wreck_bus": 0.25, "dead_tree": 0.08, "rubble_pile": 0.05, "wreck_truck": 0.06}
+SHAPE = {"wreck_bus": shape_bus, "market_cart": shape_cart, "dead_tree": shape_tree, "rubble_pile": shape_rubble}
+
+
 def tris(obj):
     obj.data.calc_loop_triangles()
     return len(obj.data.loop_triangles)
@@ -132,12 +262,15 @@ def build(name, axis, size, budget, tex_px):
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     if name in CAPS:
         add_caps(high, CAPS[name])
+    if name in SHAPE:
+        SHAPE[name](high)
     lo, hi = bounds(high)
     dim = hi - lo
     ref = max(dim) if axis == "max" else dim["xyz".index(axis)]
     s = size / ref
     sz = HEIGHT_OVERRIDE[name] / dim.z if name in HEIGHT_OVERRIDE else s
-    centre = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    px, py = PIVOT.get(name, ((lo.x + hi.x) / 2, (lo.y + hi.y) / 2))
+    centre = Vector((px, py, lo.z + SINK.get(name, 0.0) / sz))
     high.data.transform(Matrix.Diagonal((s, s, sz, 1.0)) @ Matrix.Translation(-centre))
     high.data.update()
     lo, hi = bounds(high)

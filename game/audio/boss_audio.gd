@@ -14,7 +14,8 @@ extends Node3D
 ##
 ## Signals the contract does not list yet are bound only when the part has them, so the node works
 ## on a half-built boss: `BossCore.attack_started(kind)`, `petals_dropped()`, `iris_opened()`;
-## `BossCable.lashed()`, `taut_changed(on)`; `geyser_started(position)` on the controller or stage.
+## `BossCable.lashed()`, `taut_changed(on)`; `geyser_started(position)` on a part or on the `boss_stage`
+## group's geysers.
 ## Everything is also reachable through `play_cue()`.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
@@ -87,6 +88,10 @@ func _ready() -> void:
 	if host != null:
 		attach_all_parts(host)
 		attach_part(host)
+	# The stage is a separate tree from the boss rig (group `boss_stage`), and either may come first.
+	get_tree().node_added.connect(attach_stage)
+	for stage: Node in get_tree().get_nodes_in_group(&"boss_stage"):
+		attach_stage(stage)
 
 
 func _process(delta: float) -> void:
@@ -143,6 +148,15 @@ func attach_part(part: Node) -> void:
 	_bind(part, &"petals_dropped", _on_petals_dropped.bind(part))
 	_bind(part, &"iris_opened", _on_iris_opened.bind(part))
 	_bind(part, &"geyser_started", _on_geyser_started)
+
+
+## Listens to the slag geysers of a boss stage (`get_geysers()`). Ignores any other node.
+func attach_stage(stage: Node) -> void:
+	if not stage.is_in_group(&"boss_stage") or not stage.has_method(&"get_geysers"):
+		return
+	# No `attach_part` meta here: the stage can outlive this node, and a new BossAudio must bind too.
+	for geyser: Node in stage.call(&"get_geysers"):
+		_bind(geyser, &"geyser_started", _on_geyser_started)
 
 
 ## Plays `cue` now, positioned at `source` (or at this node). Returns the player, or null when the
@@ -323,7 +337,8 @@ func _tune_f(key: StringName, fallback: float) -> float:
 
 func _is_part(node: Node) -> bool:
 	return node.has_signal(&"attack_started") or node.has_signal(&"cut") or node.has_signal(&"destroyed") \
-		or node.has_signal(&"iris_killed") or node.has_signal(&"valve_destroyed")
+		or node.has_signal(&"iris_killed") or node.has_signal(&"valve_destroyed") \
+		or node.has_signal(&"geyser_started")
 
 
 func _bind(source: Object, signal_name: StringName, handler: Callable) -> void:

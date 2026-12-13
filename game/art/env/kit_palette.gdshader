@@ -1,8 +1,10 @@
 shader_type spatial;
 // Kit palette variant (#794): the comic surface shader with a nearest-filtered, non-repeating palette
 // as albedo. Meshes UV into one swatch of a small palette texture, so a whole kit is one surface.
-// With swatch_detail on (#795, Level 1) the swatch is read from UV2 instead, UV is the face in metres,
-// and each swatch keeps its own trim-sheet band and specular.
+// Two layouts:
+//  * default (Level 3, #794): UV picks the swatch, UV2 is the face in metres for the painted trim bands.
+//  * swatch_detail (Level 1, #795): the swatch is read from UV2, UV is the face in metres,
+//    and each swatch keeps its own trim-sheet band and specular.
 // Keep the lighting, band, halftone and specular code identical to res://shaders/comic/spatial_comic_surface.gdshader.
 render_mode ambient_light_disabled;
 
@@ -59,6 +61,48 @@ uniform float emissive_energy : hint_range(0.0, 5.0, 0.05) = 1.8;
 uniform float emissive_lighting_weight : hint_range(0.0, 1.0, 0.01) = 0.0;
 uniform sampler2D emissive_mask : hint_default_white, filter_linear_mipmap, repeat_enable;
 
+varying flat int v_swatch;
+
+// Painted trim bands (#1057), picked per swatch so one surface keeps them all. Same maths as the uv mode of
+// res://art/env/level1/l1_detail.gdshaderinc, reading the metric UVs from UV2.
+group_uniforms kit_detail;
+uniform sampler2D sheet_0 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sheet_1 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sheet_2 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform int kit_sheet[16]; // 0..2, or -1 for flat paint
+uniform vec4 kit_band[16]; // top px, bottom px, px per metre, strength
+uniform vec4 kit_mean[16]; // linear mean rgb, mirror v
+uniform float kit_hue : hint_range(0.0, 1.0) = 0.45;
+
+vec3 kit_detail(vec3 col, int i, vec2 uv) {
+	int sheet = kit_sheet[i];
+	if (sheet < 0) {
+		return col;
+	}
+	vec4 b = kit_band[i];
+	vec4 mc = kit_mean[i];
+	vec2 m = vec2(uv.x, 1.0 - uv.y);
+	float band_m = max(b.y - b.x, 1.0) / b.z;
+	vec2 t = vec2(m.x * b.z / 1024.0, m.y / band_m);
+	float f = mc.a > 0.5 ? 1.0 - abs(fract(t.y * 0.5) * 2.0 - 1.0) : fract(t.y);
+	float v = mix(b.y, b.x, f) / 1024.0;
+	float vs = (b.y - b.x) / 1024.0;
+	vec2 gx = vec2(dFdx(t.x), dFdx(t.y) * vs);
+	vec2 gy = vec2(dFdy(t.x), dFdy(t.y) * vs);
+	vec3 d;
+	if (sheet == 0) {
+		d = textureGrad(sheet_0, vec2(t.x, v), gx, gy).rgb;
+	} else if (sheet == 1) {
+		d = textureGrad(sheet_1, vec2(t.x, v), gx, gy).rgb;
+	} else {
+		d = textureGrad(sheet_2, vec2(t.x, v), gx, gy).rgb;
+	}
+	const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
+	float l = dot(d, LW) / max(dot(mc.rgb, LW), 1e-4);
+	vec3 rgb = d / max(mc.rgb, vec3(1e-4));
+	return col * mix(vec3(1.0), min(mix(vec3(l), rgb, kit_hue), vec3(1.6)), b.w);
+}
+
 #include "res://art/env/level1/l1_detail.gdshaderinc"
 
 group_uniforms swatch;
@@ -78,6 +122,7 @@ varying float v_view_dist;
 varying float v_emissive_factor;
 
 void vertex() {
+	v_swatch = clamp(int(UV.x * 16.0), 0, 15);
 	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	v_view_dist = max(-view_pos.z, 0.0);
@@ -121,6 +166,8 @@ void fragment() {
 		int i = clamp(int(UV2.x * 16.0), 0, 7);
 		v_specular = swatch_opts[i].z;
 		ALBEDO = swatch_albedo(ALBEDO, i, UV, duv_x, duv_y, normalize(v_world_normal).y > 0.7);
+	} else {
+		ALBEDO = kit_detail(ALBEDO, v_swatch, UV2);
 	}
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
