@@ -1,0 +1,108 @@
+{
+  "output_dir": "res://proof_out",
+  "width": 960,
+  "height": 540,
+  "initial_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-2046-swing1-anticipation",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    },
+    {
+      "name": "task-2046-swing2-smear",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        1,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    },
+    {
+      "name": "task-2046-swing3-stop",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        2,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    },
+    {
+      "name": "task-2046-swing4-miss-drop",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        3,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    },
+    {
+      "name": "task-2046-normal",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        4,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    },
+    {
+      "name": "task-2046-perfect-impact",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        5,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    },
+    {
+      "name": "task-2046-perfect-after",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        6,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    },
+    {
+      "name": "task-2046-perfect-impact-flashoff",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        7,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    },
+    {
+      "name": "task-2046-perfect-after-flashoff",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        8,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    },
+    {
+      "name": "task-2046-perfect-x3",
+      "spawn_scene": "res://vfx/parry/parry_perfect_proof.tscn",
+      "spawn_position": [
+        9,
+        0,
+        0
+      ],
+      "settle_frames": 8
+    }
+  ]
+}

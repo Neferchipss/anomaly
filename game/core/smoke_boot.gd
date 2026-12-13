@@ -1,6 +1,6 @@
 extends Node
 ## Release-build smoke test, run by `node game/tools/smoke_windows.mjs`:
-##   Anomaly.exe -- --smoke   (the Tune autoload switches to this scene)
+##   DEADPUMP.exe -- --smoke   (the Tune autoload switches to this scene)
 ## Step 1 loads the title (the project's main scene) and lets it run; step 2 starts Level 1 and
 ## runs about 10 s of frames. Prints `SMOKE step ...` lines and quits. Never loaded in normal play.
 

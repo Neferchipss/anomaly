@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/cinematic/opening/page2/proof/still.gd" id="1"]
+
+[node name="Still" type="Node3D"]
+script = ExtResource("1")
+panel_path = "res://ui/cinematic/opening/p07.tscn"
+time = 3.85

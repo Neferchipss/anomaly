@@ -1,0 +1,70 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="Animation" id="anim_hero"]
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shot:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.2, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1.6, 0.7, -3.6), Vector3(0.6, 0.8, -2.8), Vector3(0.4, 0.9, -2.6)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Figure:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 3, 0), Vector3(0, 1, 0), Vector3(0, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"hero": SubResource("anim_hero")
+}
+
+[sub_resource type="CapsuleMesh" id="capsule"]
+radius = 0.45
+height = 2.0
+
+[sub_resource type="StandardMaterial3D" id="rust"]
+albedo_color = Color(0.45, 0.16, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="visor"]
+size = Vector3(0.5, 0.18, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="amber"]
+albedo_color = Color(1, 0.7, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.7, 0.12, 1)
+
+[node name="HeroShot" type="Node3D"]
+metadata/plate_at = 1.0
+
+[node name="Figure" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1, 0)
+mesh = SubResource("capsule")
+surface_material_override/0 = SubResource("rust")
+
+[node name="Visor" type="MeshInstance3D" parent="Figure"]
+position = Vector3(0, 0.5, -0.45)
+mesh = SubResource("visor")
+surface_material_override/0 = SubResource("amber")
+
+[node name="Shot" type="Camera3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.4, 0.9, -2.6)
+fov = 55.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib")
+}

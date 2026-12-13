@@ -1,0 +1,10 @@
+{
+ "scene": "res://levels/test/test_arena.tscn",
+ "output_dir": "res://proof_out",
+ "shots": [
+  { "name": "task-2023-1-thud", "spawn_scene": "res://enemies/brute/proof/hero_shot_stills.tscn", "spawn_position": [2, 0, 13], "settle_frames": 8 },
+  { "name": "task-2023-2-burst", "spawn_scene": "res://enemies/brute/proof/hero_shot_stills.tscn", "spawn_position": [2, 0, 13], "settle_frames": 8 },
+  { "name": "task-2023-3-plant", "spawn_scene": "res://enemies/brute/proof/hero_shot_stills.tscn", "spawn_position": [2, 0, 13], "settle_frames": 8 },
+  { "name": "task-2023-4-held", "spawn_scene": "res://enemies/brute/proof/hero_shot_stills.tscn", "spawn_position": [2, 0, 13], "settle_frames": 8 }
+ ]
+}

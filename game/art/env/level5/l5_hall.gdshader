@@ -24,6 +24,8 @@ uniform float band_shadow_brightness : hint_range(0.0, 2.0, 0.01) = 0.35;
 uniform vec3 shadow_tint : source_color = vec3(1.0, 0.66, 0.6);
 uniform float shadow_tint_strength : hint_range(0.0, 1.0, 0.01) = 0.7;
 uniform float shadow_albedo_retention : hint_range(0.0, 1.0, 0.01) = 1.0;
+// #2015: here shadow_tint multiplies the paint (near white), so the shared floor line would lift these shadows.
+uniform float shadow_fill : hint_range(0.0, 1.0, 0.01) = 0.15;
 uniform float local_light_intensity : hint_range(0.0, 4.0, 0.05) = 1.0;
 
 group_uniforms specular;
@@ -98,6 +100,8 @@ void vertex() {
 	v_world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
+#include "res://shaders/comic/world_mute.gdshaderinc"
+
 void fragment() {
 	vec4 tex = texture(albedo_texture, UV);
 	vec3 wp = v_world_pos;
@@ -125,6 +129,7 @@ void fragment() {
 	} else {
 		v_emissive_factor = 0.0;
 	}
+	ALBEDO = world_mute(ALBEDO);
 }
 
 void light() {
@@ -155,8 +160,8 @@ void light() {
 			vec3 tint_hue = shadow_tint / tint_max;
 
 			vec3 shadow_diffuse = light_rgb * band_shadow_brightness * mix(vec3(1.0), tint_hue, shadow_tint_strength) * (1.0 - shadow_tint_strength * (1.0 - shadow_albedo_retention));
-			vec3 albedo_tinted_floor = shadow_tint * mix(vec3(1.0), ALBEDO, shadow_albedo_retention);
-			vec3 shadow_direct = albedo_tinted_floor * shadow_tint_strength;
+			vec3 shadow_direct = shadow_tint * mix(vec3(1.0), ALBEDO, 0.85) * shadow_tint_strength * 0.95;
+			shadow_direct *= shadow_fill;
 
 			// Shadow-band-only 45-degree screen-space SDF halftone dots (denser in deeper shadow).
 			float dot_blend = 0.0;

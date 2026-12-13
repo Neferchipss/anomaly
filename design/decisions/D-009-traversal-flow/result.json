@@ -1,0 +1,164 @@
+{
+  "counted_at": "2026-12-13T21:24:16.543Z",
+  "outcome": "winner",
+  "winner": "C",
+  "pass_score": 60,
+  "quorum": "degraded",
+  "tie_note": null,
+  "weights": {
+    "pillars": 3,
+    "fit": 2,
+    "fun": 2,
+    "buildable": 2,
+    "clarity": 1
+  },
+  "voters": [
+    {
+      "id": "nefer-voter-claude-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-3",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-4",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-5",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "C",
+      "score": 76.5,
+      "fit": 4,
+      "ballots": 5
+    },
+    {
+      "p": "B",
+      "score": 72,
+      "fit": 4,
+      "ballots": 5
+    },
+    {
+      "p": "A",
+      "score": 55.5,
+      "fit": 3,
+      "ballots": 5
+    }
+  ],
+  "matrix": {
+    "A": {
+      "nefer-voter-claude-1": 65,
+      "nefer-voter-claude-2": 53,
+      "nefer-voter-claude-3": 50,
+      "nefer-voter-claude-4": 50,
+      "nefer-voter-claude-5": 60
+    },
+    "B": {
+      "nefer-voter-claude-1": 75,
+      "nefer-voter-claude-2": 70,
+      "nefer-voter-claude-3": 70,
+      "nefer-voter-claude-4": 75,
+      "nefer-voter-claude-5": 70
+    },
+    "C": {
+      "nefer-voter-claude-1": 63,
+      "nefer-voter-claude-2": 78,
+      "nefer-voter-claude-3": 83,
+      "nefer-voter-claude-4": 75,
+      "nefer-voter-claude-5": 85
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "B-v1-1",
+      "to": "B",
+      "change": "Ship order: hop, Comet trigger widening and early-release hint first; cut the cradle tip timer first, cradles stay plain.",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "B-v1-2",
+      "to": "B",
+      "change": "Hop window 0.15-0.2 s tuned by a balance task, horizontal speed capped at the grapple top exit speed.",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v2-1",
+      "to": "C",
+      "change": "Landing hop window is 0.2 s instead of 0.15 s.",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v2-2",
+      "to": "C",
+      "change": "Ship the early-release first-use hint and early-release Comet landings first.",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v3-1",
+      "to": "C",
+      "change": "Add 1-2 low fight hooks (2.5-3.5 m) in L2 A1 only, as in B, so Skyline grapple landings end in the fight.",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v3-2",
+      "to": "C",
+      "change": "Perch heat is the first cut if boss attacks already keep players moving.",
+      "by": "nefer-voter-claude-3",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "C-v4-1",
+      "to": "C",
+      "change": "Hop window 0.2 s instead of 0.15 s; kept speed capped at 15 m/s.",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v4-2",
+      "to": "C",
+      "change": "Add B's Comet widening for early-release and hop landings, plus one low fight hook in L2 A1 and L2 A2 only.",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v5-1",
+      "to": "C",
+      "change": "Drop the perch heat-after-3 s rule; slag floor and the 2 s hook lock already prevent camping.",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v5-2",
+      "to": "C",
+      "change": "Add low fight hooks only where a level task already touches the arena, Killing Yard and Crusher Pit first.",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    }
+  ],
+  "problems": []
+}

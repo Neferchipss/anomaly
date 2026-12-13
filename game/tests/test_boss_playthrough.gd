@@ -199,6 +199,7 @@ func test_the_boss_is_beaten_from_the_door_with_a_death_in_each_phase_and_ends_a
 	var phase_start_s: Dictionary = {}
 	var phase_end_s: Dictionary = {}
 	var awaiting_retry: int = 0
+	var charge_at_death: int = 0
 	var started_ms: int = Time.get_ticks_msec()
 	while not bot.is_finished() and Time.get_ticks_msec() - started_ms < FIGHT_WALL_MS:
 		await tree.physics_frame
@@ -218,13 +219,14 @@ func test_the_boss_is_beaten_from_the_door_with_a_death_in_each_phase_and_ends_a
 		if awaiting_retry > 0:
 			if not bool(health.get(&"is_dead")) and phase == awaiting_retry \
 					and bool(stage.get_node(^"BossHall").call(&"is_fight_active")):
-				_check_clean_retry(stage, boss, player, awaiting_retry)
+				_check_clean_retry(stage, boss, player, awaiting_retry, charge_at_death)
 				awaiting_retry = 0
 			continue
 		if phase >= 1 and phase <= 3 and not died_in.has(phase) and not boss.is_in_window() \
 				and boss.remaining_in_phase(phase) < BossController.WEAKPOINTS_PER_PHASE[phase - 1]:
 			died_in[phase] = now
 			awaiting_retry = phase
+			charge_at_death = _live_charge_id(player)
 			health.call(&"apply_damage", 1.0e7, null)
 			if not bool(health.get(&"is_dead")):
 				fail("phase %d: the forced death did not kill the player" % phase)
@@ -275,8 +277,13 @@ func test_the_boss_is_beaten_from_the_door_with_a_death_in_each_phase_and_ends_a
 			pool.free()
 
 
+func _live_charge_id(player: Node3D) -> int:
+	var charge: Object = player.get_node(^"Abilities/Satchel").call(&"get_live_charge")
+	return charge.get_instance_id() if charge != null else 0
+
+
 ## The first frame of a retry in `phase`: weakpoints, arms, cables, hazards, ammo and music as new.
-func _check_clean_retry(stage: Node, boss: BossController, player: Node3D, phase: int) -> void:
+func _check_clean_retry(stage: Node, boss: BossController, player: Node3D, phase: int, charge_at_death: int) -> void:
 	var hall: BossHeartStage = stage.get_node(^"BossHall")
 	var where: String = "retry in phase %d: " % phase
 	if boss.remaining_in_phase(phase) != BossController.WEAKPOINTS_PER_PHASE[phase - 1]:
@@ -310,8 +317,9 @@ func _check_clean_retry(stage: Node, boss: BossController, player: Node3D, phase
 	var satchel: Node = player.get_node(^"Abilities/Satchel")
 	if phase >= 2 and int(satchel.call(&"get_satchel_count")) < 1:
 		fail(where + "no satchel")
-	if bool(satchel.call(&"has_live_charge")):
-		fail(where + "a satchel charge is still out")
+	# The bot may throw a new charge in the very frame the fight is back: only the old one must be gone.
+	if charge_at_death != 0 and (_live_charge_id(player) == charge_at_death or is_instance_id_valid(charge_at_death)):
+		fail(where + "a satchel charge from before the death is still out")
 	var music: Node = hall.get_node(^"BossMusic")
 	var layers: Array[StringName] = music.call(&"get_active_layers")
 	if phase == 1:
