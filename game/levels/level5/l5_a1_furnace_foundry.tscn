@@ -727,24 +727,36 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 3.6, -21.5)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.2
 omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PitGlow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
 light_color = Color(1, 0.62, 0.34, 1)
 light_energy = 3.0
 omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="SteelFill_1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 12, 0)
 light_color = Color(0.82, 0.86, 0.95, 1)
 light_energy = 1.6
 omni_range = 36.0
+distance_fade_enabled = true
+distance_fade_begin = 61.0
+distance_fade_length = 10.0
 
 [node name="SteelFill_2" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 12, 0)
 light_color = Color(0.82, 0.86, 0.95, 1)
 light_energy = 1.6
 omni_range = 36.0
+distance_fade_enabled = true
+distance_fade_begin = 61.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 27.5)

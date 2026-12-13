@@ -269,6 +269,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -12)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.6
 omni_range = 10.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 17.6)
@@ -777,6 +780,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 4.5
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -16.2)
@@ -784,6 +790,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 4.5
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -17.8)
@@ -791,6 +800,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 4.5
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -19.2)
@@ -798,6 +810,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 4.5
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 3.9, -17)
@@ -806,6 +821,9 @@ light_energy = 0.5
 spot_range = 5.0
 spot_angle = 38.0
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Player" parent="." instance=ExtResource("15_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 17.6)

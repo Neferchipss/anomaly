@@ -314,12 +314,12 @@ func _update_visuals(_delta: float) -> void:
 	_column_core.scale = Vector3(wob, maxf(col_h, 0.01) * column_height_m * 0.92, wob)
 	_column_core.position.y = 0.3 + _column_core.scale.y * 0.5
 
-	_light.light_energy = 0.0
+	var energy: float = 0.0
 	if phase == Phase.ACTIVE:
-		_light.light_energy = 5.0
+		energy = 5.0
 	elif phase == Phase.TELL:
-		_light.light_energy = 0.8 + 1.6 * tell_f
-	_light.visible = _light.light_energy > 0.0
+		energy = 0.8 + 1.6 * tell_f
+	_set_heat_light(energy)
 
 	if phase == Phase.TELL:
 		# the hiss rises through the tell
@@ -424,14 +424,25 @@ func _build_visuals() -> void:
 	_steam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_steam)
 
-	_light = OmniLight3D.new()
-	_light.name = "HeatLight"
-	_light.light_color = WHITE_HOT
-	_light.omni_range = 9.0
-	_light.shadow_enabled = false
-	_light.position.y = 1.2
-	_light.visible = false
-	add_child(_light)
+
+## The heat lamp exists only while the vent tells or blows (#798: idle lamps count against the light budget).
+func _set_heat_light(energy: float) -> void:
+	if energy <= 0.0:
+		if _light != null:
+			remove_child(_light)
+			_light.queue_free()
+			_light = null
+		return
+	if _light == null:
+		_light = OmniLight3D.new()
+		_light.name = "HeatLight"
+		_light.add_to_group(&"effect_light")
+		_light.light_color = WHITE_HOT
+		_light.omni_range = 9.0
+		_light.shadow_enabled = false
+		_light.position.y = 1.2
+		add_child(_light)
+	_light.light_energy = energy
 
 
 func _build_audio() -> void:

@@ -34,6 +34,8 @@ signal slag_changed(active: bool)
 ## Emitted when the chutes drop the full refill in a damage window.
 signal refill_dropped(player: Node3D)
 
+var _geyser_light: OmniLight3D
+
 ## Where the boss sits (an empty `Marker3D`).
 @export var boss_anchor_path: NodePath = ^"BossAnchor"
 ## The single entry `BlastShutter` (sealed on fight start).
@@ -149,6 +151,7 @@ func step(delta: float) -> void:
 	if _slag_active:
 		for g: SlagGeyserScript in get_geysers():
 			g.step(delta, player)
+		_update_geyser_light(player)
 		_slag_bite_s += delta
 		if _slag_bite_s >= slag_tick_s:
 			var bite: float = _slag_bite_s
@@ -456,6 +459,36 @@ func get_geysers() -> Array[SlagGeyserScript]:
 	return out
 
 
+## One lamp for all eight geysers (#798): it exists only while one tells or erupts, and sits on the
+## nearest of those to the player, so Phase 2 adds one light to the hall, not eight.
+func _update_geyser_light(player: Node3D) -> void:
+	var best: SlagGeyserScript = null
+	var best_d: float = INF
+	if _slag_active:
+		for g: SlagGeyserScript in get_geysers():
+			if g.glow_level() <= 0.0:
+				continue
+			var d: float = 0.0 if player == null else g.global_position.distance_squared_to(player.global_position)
+			if d < best_d:
+				best_d = d
+				best = g
+	if best == null:
+		if _geyser_light != null:
+			remove_child(_geyser_light)
+			_geyser_light.queue_free()
+			_geyser_light = null
+		return
+	if _geyser_light == null:
+		_geyser_light = OmniLight3D.new()
+		_geyser_light.name = &"GeyserGlow"
+		_geyser_light.add_to_group(&"effect_light")
+		_geyser_light.light_color = Color(0.85, 0.36, 0.2)
+		_geyser_light.omni_range = 7.0
+		add_child(_geyser_light)
+	_geyser_light.global_position = best.global_position + Vector3(0.0, 1.2, 0.0)
+	_geyser_light.light_energy = 0.6 + 3.0 * best.glow_level()
+
+
 func _set_slag(on: bool) -> void:
 	if on == _slag_active:
 		return
@@ -467,6 +500,8 @@ func _set_slag(on: bool) -> void:
 		else:
 			g.stop()
 	_apply_slag_visuals()
+	if not on:
+		_update_geyser_light(null)
 	slag_changed.emit(on)
 
 

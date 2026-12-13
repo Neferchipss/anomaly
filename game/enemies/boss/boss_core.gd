@@ -103,6 +103,7 @@ var _iris_box: Node3D
 var _lid_up: Node3D
 var _lid_down: Node3D
 var _glow_light: OmniLight3D
+var _bolt_glow: OmniLight3D
 var _flame: Node3D
 var _chime: AudioStreamPlayer3D
 var _roar: AudioStreamPlayer3D
@@ -499,11 +500,14 @@ func _launch_bolt() -> void:
 	mat.emission_energy_multiplier = 3.0
 	orb.material_override = mat
 	bolt.add_child(orb)
-	var glow := OmniLight3D.new()
-	glow.light_color = PARRY_CYAN
-	glow.light_energy = 3.0
-	glow.omni_range = 7.0
-	bolt.add_child(glow)
+	# One lamp for the bolts (#798): a bolt takes it only if no other bolt is carrying it; it dies with its bolt.
+	if not is_instance_valid(_bolt_glow) or _bolt_glow.is_queued_for_deletion():
+		_bolt_glow = OmniLight3D.new()
+		_bolt_glow.add_to_group(&"effect_light")
+		_bolt_glow.light_color = PARRY_CYAN
+		_bolt_glow.light_energy = 3.0
+		_bolt_glow.omni_range = 7.0
+		bolt.add_child(_bolt_glow)
 	get_parent().add_child(bolt)
 	bolt.attack.damage = Tune.data.boss_core_plasma_damage
 	bolt.fire(self, _iris_global_position(), target, Tune.data.boss_core_plasma_speed_mps)
@@ -893,12 +897,29 @@ func _iris_global_position() -> Vector3:
 	return _iris.global_position
 
 
+## The tell lamp exists only while an attack glows (#798).
+func _set_tell_light(color: Color, energy: float) -> void:
+	if energy <= 0.0:
+		if _glow_light != null:
+			_body.remove_child(_glow_light)
+			_glow_light.queue_free()
+			_glow_light = null
+		return
+	if _glow_light == null:
+		_glow_light = OmniLight3D.new()
+		_glow_light.name = "TellLight"
+		_glow_light.add_to_group(&"effect_light")
+		_glow_light.position = _iris.position + Vector3(0.0, 0.0, 1.0)
+		_glow_light.omni_range = 16.0
+		_body.add_child(_glow_light)
+	_glow_light.light_color = color
+	_glow_light.light_energy = energy
+
+
 func _set_glow(color: Color, shell_energy: float, light_energy: float) -> void:
 	_shell_mat.emission = color
 	_shell_mat.emission_energy_multiplier = shell_energy
-	_glow_light.light_color = color
-	_glow_light.light_energy = light_energy
-	_glow_light.visible = light_energy > 0.0
+	_set_tell_light(color, light_energy)
 	if _rig_shell_mat != null:
 		_rig_shell_mat.set_shader_parameter(&"emissive_color", color)
 		_rig_shell_mat.set_shader_parameter(&"emissive_energy", shell_energy)
@@ -942,14 +963,6 @@ func _build() -> void:
 	_build_valves()
 	_build_iris()
 	_build_rig()
-
-	_glow_light = OmniLight3D.new()
-	_glow_light.name = "TellLight"
-	_glow_light.position = _iris.position + Vector3(0.0, 0.0, 1.0)
-	_glow_light.omni_range = 16.0
-	_glow_light.light_energy = 0.0
-	_glow_light.visible = false
-	_body.add_child(_glow_light)
 
 	_build_flame()
 	_chime = _make_player("Chime", AudioSynth.CHIME_WAV)
