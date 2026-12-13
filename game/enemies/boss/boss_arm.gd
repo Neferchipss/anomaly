@@ -36,6 +36,7 @@ const AMBER := Color("#ffb21f")
 const DIE_ANIM_S := 3.75
 const GLOW_IDLE := 0.65
 const GLOW_EXPOSED := 3.0
+const JOINT_TINT := Color(0.78, 0.74, 0.7)
 const KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
 
 @onready var rig: Node3D = $Rig
@@ -132,7 +133,7 @@ func _comic_material(source: BaseMaterial3D, glow: bool) -> ShaderMaterial:
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
 	if glow:
-		mat.set_shader_parameter(&"albedo_color", Color(0.78, 0.74, 0.7))
+		mat.set_shader_parameter(&"albedo_color", JOINT_TINT)
 		mat.set_shader_parameter(&"emissive_enabled", true)
 		mat.set_shader_parameter(&"emissive_color", AMBER)
 		mat.set_shader_parameter(&"emissive_energy", GLOW_IDLE)
@@ -157,6 +158,18 @@ func _show_torn(k: float) -> void:
 		_joint_mat.set_shader_parameter(&"emissive_enabled", false)
 		_joint_mat.set_shader_parameter(&"albedo_color", Color(0.25, 0.2, 0.2))
 	_anim.seek(DIE_ANIM_S * k, true)
+
+
+## Undoes `_show_torn`: fist back, torn cables out of the tree again, knuckle lit, `idle` pose.
+func _show_intact() -> void:
+	if not fist_mesh.visible:
+		fist_mesh.visible = true
+		torn_mesh.visible = false
+		if torn_mesh.get_parent() != null:
+			_torn_parent.remove_child(torn_mesh)
+		_joint_mat.set_shader_parameter(&"emissive_enabled", true)
+		_joint_mat.set_shader_parameter(&"albedo_color", JOINT_TINT)
+	_anim.play(&"idle")
 
 
 func _notification(what: int) -> void:
@@ -216,6 +229,24 @@ func retire() -> void:
 	_tear_t = Tune.data.boss_arm_tear_fall_s
 	_tick_tear(0.0)
 	joint_hurtbox.set_deferred(&"collision_layer", 0)
+
+
+## Brings the arm back whole after a Phase 1 restart, destroyed or not: joint at full health and
+## hittable again, fist on, idle and inactive until `set_active(true)`.
+func revive() -> void:
+	_cancel_attack()
+	_expose_left = 0.0
+	_set_exposed(false)
+	_t = 0.0
+	_tear_t = 0.0
+	active = false
+	state = State.IDLE
+	joint_damageable.max_health = Tune.data.boss_joint_hp # the setter refills and clears "dead"
+	_weakpoint_enabled = true
+	# deferred like the zeroing on death, so a death in this same frame can't land after it
+	joint_hurtbox.set_deferred(&"collision_layer", _joint_layer)
+	_show_intact()
+	_pose_idle()
 
 
 ## Test helper: a lethal hit on the joint through the damage contract.
