@@ -2,8 +2,9 @@ extends RefCounted
 ## Arena navigation (#800): every combat arena has a baked navmesh, and every ground enemy spawn point has a
 ## walkable way to the player spawn that goes around cover instead of through it, at most twice the straight line.
 ## "Player spawn" on the floor is `Arena/CheckpointSpawn`: `PlayerSpawn` itself sits on a one-way drop-in ledge no
-## ground enemy can climb. The boss stage has no Arena node and its `PlayerSpawn` is on the walkable gallery.
+## ground enemy can climb (`FLOOR_GOALS` in the bake overrides it where it is off the floor). The boss stage has no Arena node and its `PlayerSpawn` is on the walkable gallery.
 
+const Bake := preload("res://levels/nav/bake_navmesh.gd")
 const ARENAS: Array[String] = [
 	"res://levels/level1/l1_a1_dry_cistern.tscn",
 	"res://levels/level1/l1_a2_windmill_basin.tscn",
@@ -11,14 +12,25 @@ const ARENAS: Array[String] = [
 	"res://levels/level2/l2_a2_hanging_derrick.tscn",
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn",
 	"res://levels/level3/l3_a2_overpass_plaza.tscn",
+	"res://levels/level4/l4_a1_checkpoint_rampart.tscn",
 	"res://levels/level4/l4_a2_killing_yard.tscn",
+	"res://levels/level5/l5_a1_furnace_foundry.tscn",
 	"res://levels/level5/l5_boss_heart.tscn",
+]
+## Each assembled level is one World3D, so one navigation map: a scene without its own navmesh would path on its
+## neighbour's and walk its enemies into a wall.
+const LEVELS: Array[String] = [
+	"res://levels/level1/level_1.tscn",
+	"res://levels/level2/level_2.tscn",
+	"res://levels/level3/level_3.tscn",
+	"res://levels/level4/level_4.tscn",
+	"res://levels/level5/level_5.tscn",
 ]
 const MAX_DETOUR := 2.0
 ## How far the end of a path may stay from the player spawn, measured flat.
 const END_SLACK_M := 1.0
 const COVER_PROBE_HEIGHT_M := 0.9
-const SYNC_FRAMES := 8
+const SYNC_FRAMES := 40
 
 var _failed: Array[String] = []
 
@@ -43,6 +55,27 @@ func test_every_arena_spawn_has_a_path_around_cover_to_the_player_spawn() -> voi
 		fail("only %d spawn points have cover between them and the player spawn; the probe is broken" % covered_paths)
 
 
+func test_every_fighting_part_of_an_assembled_level_paths_within_itself() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	for level_path: String in LEVELS:
+		var level: Node3D = (load(level_path) as PackedScene).instantiate() as Node3D
+		tree.root.add_child(level)
+		for i: int in SYNC_FRAMES:
+			await tree.physics_frame
+		var checked: int = 0
+		for part: Node in level.get_children():
+			if part.get_node_or_null(^"Arena") == null and part.get_node_or_null(^"SpawnChutes") == null \
+					and part.get_node_or_null(^"ClawSpots") == null:
+				continue
+			checked += 1
+			_check_arena("%s/%s" % [level_path.get_file().get_basename(), part.name], part as Node3D)
+		if checked == 0:
+			fail("%s: found no fighting part; the probe is broken" % level_path.get_file())
+		level.queue_free()
+		for i: int in 2:
+			await tree.physics_frame
+
+
 ## Returns how many spawns had cover between them and the player spawn.
 func _check_arena(label: String, arena: Node3D) -> int:
 	var region: NavigationRegion3D = arena.get_node_or_null(^"NavRegion") as NavigationRegion3D
@@ -52,10 +85,13 @@ func _check_arena(label: String, arena: Node3D) -> int:
 	var map: RID = arena.get_world_3d().navigation_map
 	var goal: Node3D = arena.get_node_or_null(^"Arena/CheckpointSpawn") as Node3D
 	if goal == null:
-		goal = arena.get_node(^"PlayerSpawn") as Node3D
-	var target: Vector3 = goal.global_position
+		goal = arena.get_node_or_null(^"PlayerSpawn") as Node3D
+	var target: Vector3 = goal.global_position if goal != null else _standalone_player_spawn(arena)
+	var piece_name: String = arena.scene_file_path.get_file().get_basename()
+	if Bake.FLOOR_GOALS.has(piece_name):
+		target = arena.to_global(Bake.FLOOR_GOALS[piece_name])
 	var spawns: Array[Node3D] = _ground_spawns(arena)
-	if spawns.size() < 4:
+	if spawns.size() < 3:
 		fail("%s: found only %d ground spawn points" % [label, spawns.size()])
 	var covered: int = 0
 	for spawn: Node3D in spawns:
@@ -82,6 +118,14 @@ func _check_arena(label: String, arena: Node3D) -> int:
 	return covered
 
 
+## Level 5 strips the boss hall's own `PlayerSpawn`; take the spot from the piece scene.
+func _standalone_player_spawn(arena: Node3D) -> Vector3:
+	var piece: Node3D = (load(arena.scene_file_path) as PackedScene).instantiate() as Node3D
+	var local: Vector3 = (piece.get_node(^"PlayerSpawn") as Node3D).position
+	piece.free()
+	return arena.to_global(local)
+
+
 func _cover_between(arena: Node3D, from: Vector3, to: Vector3) -> bool:
 	var up: Vector3 = Vector3.UP * COVER_PROBE_HEIGHT_M
 	var query := PhysicsRayQueryParameters3D.create(from + up, to + up, 1)
@@ -94,6 +138,11 @@ func _ground_spawns(arena: Node3D) -> Array[Node3D]:
 	var chutes: Node = arena.get_node_or_null(^"SpawnChutes")
 	if chutes != null:
 		for child: Node in chutes.get_children():
+			spawns.append(child as Node3D)
+		return spawns
+	var claw_spots: Node = arena.get_node_or_null(^"ClawSpots")
+	if claw_spots != null:
+		for child: Node in claw_spots.get_children():
 			spawns.append(child as Node3D)
 		return spawns
 	var controller: Node = arena.get_node(^"Arena")

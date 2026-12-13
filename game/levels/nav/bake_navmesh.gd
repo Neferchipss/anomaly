@@ -17,9 +17,17 @@ const ARENAS: Array[String] = [
 	"res://levels/level2/l2_a2_hanging_derrick.tscn",
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn",
 	"res://levels/level3/l3_a2_overpass_plaza.tscn",
+	"res://levels/level4/l4_a1_checkpoint_rampart.tscn",
 	"res://levels/level4/l4_a2_killing_yard.tscn",
+	"res://levels/level5/l5_a1_furnace_foundry.tscn",
 	"res://levels/level5/l5_boss_heart.tscn",
 ]
+## Where drop links lead (arena-local), for arenas whose `CheckpointSpawn` is not on the fighting floor: the
+## Rampart's sits inside the alcove block, the Foundry's up on the 6 m entry ledge.
+const FLOOR_GOALS: Dictionary = {
+	"l4_a1_checkpoint_rampart": Vector3(0.0, 0.05, 10.8),
+	"l5_a1_furnace_foundry": Vector3(0.0, 0.05, 10.0),
+}
 const AGENT_RADIUS_M := 0.5
 const AGENT_HEIGHT_M := 1.8
 const AGENT_MAX_CLIMB_M := 0.25
@@ -140,12 +148,16 @@ static func _bake_links(tree: SceneTree, arena: Node3D, mesh: NavigationMesh, ou
 	var goal: Node3D = arena.get_node_or_null(^"Arena/CheckpointSpawn") as Node3D
 	if goal == null:
 		goal = arena.get_node(^"PlayerSpawn") as Node3D
+	var target: Vector3 = goal.global_position
+	var label: String = out.get_file().trim_suffix("_navlinks.tscn")
+	if FLOOR_GOALS.has(label):
+		target = arena.to_global(FLOOR_GOALS[label])
 	var map: RID = arena.get_world_3d().navigation_map
 	# Twice: a roof may only drop onto another piece that got its own way down in the first round.
 	var done: Dictionary = {}
 	for pass_index: int in 2:
 		for i: int in islands.size():
-			if not done.has(i) and _add_drop_link(space, map, islands[i], goal.global_position, holder):
+			if not done.has(i) and _add_drop_link(space, map, islands[i], target, holder):
 				done[i] = true
 		for f: int in 6:
 			await tree.physics_frame
