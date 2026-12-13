@@ -110,6 +110,8 @@ var _heart: BossController = null
 ## Valve index -> {"bearing": radians of the broken valve around the hall axis, "left_s": seconds of cleared slag left}.
 var _cleared: Dictionary = {}
 var _clear_overlays: Dictionary = {}
+## Valves broken in the Phase 1 damage window, cleared once the Phase 2 slag is on (#1847).
+var _window_valves: Array[int] = []
 
 @onready var _boss_anchor: Marker3D = get_node_or_null(boss_anchor_path) as Marker3D
 @onready var _entry_shutter: BlastShutterScript = get_node_or_null(entry_shutter_path) as BlastShutterScript
@@ -308,6 +310,10 @@ func start_phase(phase: int) -> void:
 	_late_sent = false
 	_clear_all_sectors() # a checkpoint restart re-enters the phase with the slag already on
 	_set_slag(phase == 2)
+	if phase == 2:
+		for index: int in _window_valves:
+			clear_slag_sector(index) # its seconds start now, with the slag
+		_window_valves.clear()
 	if phase == 2 or phase == 3:
 		_save_loadout_checkpoint()
 	phase_changed.emit(phase)
@@ -726,7 +732,11 @@ func _on_boss_window(_seconds: float) -> void:
 func _on_weakpoint_destroyed(part_id: StringName, _remaining: int) -> void:
 	restock_stations()
 	var id: String = String(part_id)
-	if _phase == 2 and id.begins_with("valve_") and id.substr(6).is_valid_int():
+	if not id.begins_with("valve_") or not id.substr(6).is_valid_int():
+		return
+	if _phase == 1:
+		_window_valves.append(id.substr(6).to_int()) # no slag yet: keep it for Phase 2
+	elif _phase == 2:
 		clear_slag_sector(id.substr(6).to_int())
 
 
@@ -766,6 +776,7 @@ func spawn_wave(count: int, scene: PackedScene = null) -> int:
 func reset_fight() -> void:
 	if _fight_over:
 		return # the Heart is dead: a respawn never brings the fight back or reseals the entry
+	_window_valves.clear()
 	_apply_loadout_checkpoint()
 	if _phase >= 2 and _phase <= 3:
 		_respawn_pending = true
