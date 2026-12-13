@@ -40,14 +40,13 @@ func test_layout_doors_grapples_pickups() -> void:
 		if int(arena.call("get_wave_count")) != 3:
 			fail("expected 3 waves, got %d" % int(arena.call("get_wave_count")))
 
-	# Cover heights are only 1.1 m or 2.2 m.
-	for c: Node in scene.get_node("Geometry/Cover").get_children():
-		var top: float = (c as CSGBox3D).global_position.y + (c as CSGBox3D).size.y * 0.5
+	# Cover heights are only 1.1 m or 2.2 m. (#1780: the pit is baked, so sizes come from BakedCollision.)
+	for nm: String in ["LowCover_N", "LowCover_S", "LowCover_W", "LowCover_E", "LowCover_NWi", "LowCover_SEi"]:
+		var top: float = _box_top(scene, nm)
 		if not is_equal_approx(top, 1.1):
-			fail("low cover %s top %.2f, expected 1.1" % [c.name, top])
+			fail("low cover %s top %.2f, expected 1.1" % [nm, top])
 	for nm: String in ["CrusherBlock_W_Cap", "CrusherBlock_E_Cap"]:
-		var cap := scene.get_node("Geometry/CrusherBlocks/%s" % nm) as CSGBox3D
-		var top2: float = cap.global_position.y + cap.size.y * 0.5
+		var top2: float = _box_top(scene, nm)
 		if absf(top2 - 2.2) > 0.01:
 			fail("%s top %.2f, expected 2.2" % [nm, top2])
 
@@ -263,6 +262,11 @@ func test_containment_and_one_way_entry() -> void:
 	if not bool(scene.get_node("Arena/Doors/EntranceDoor").call("is_locked")):
 		fail("EntranceDoor should be shut during the fight")
 	_cleanup(tree, scene)
+
+
+func _box_top(scene: Node3D, nm: String) -> float:
+	var cs := scene.get_node("BakedCollision/%s" % nm) as CollisionShape3D
+	return cs.global_position.y + (cs.shape as BoxShape3D).size.y * 0.5
 
 
 func _load_scene(tree: SceneTree) -> Node3D:
