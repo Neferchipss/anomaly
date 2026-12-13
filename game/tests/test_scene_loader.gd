@@ -20,6 +20,13 @@ func _tree() -> SceneTree:
 	return Engine.get_main_loop() as SceneTree
 
 
+## The autoloads are not in the tree yet when the runner starts its first test.
+func _ready_loader() -> Node:
+	var tree: SceneTree = _tree()
+	await tree.process_frame
+	return tree.root.get_node_or_null(^"SceneLoader")
+
+
 func _reset(tree: SceneTree) -> void:
 	if tree.current_scene != null:
 		tree.current_scene.free()
@@ -28,7 +35,7 @@ func _reset(tree: SceneTree) -> void:
 
 func test_go_shows_the_panel_reports_progress_and_lands_on_the_target() -> void:
 	var tree: SceneTree = _tree()
-	var loader: Node = tree.root.get_node_or_null(^"SceneLoader")
+	var loader: Node = await _ready_loader()
 	if loader == null:
 		fail("SceneLoader autoload is not registered")
 		return
@@ -67,9 +74,40 @@ func test_go_shows_the_panel_reports_progress_and_lands_on_the_target() -> void:
 	_reset(tree)
 
 
+## The load fills the first part of the bar and the shader warm-up fills the rest.
+func test_the_bar_only_moves_forward_through_load_and_warm_up() -> void:
+	var tree: SceneTree = _tree()
+	var loader: Node = await _ready_loader()
+	if loader == null:
+		fail("SceneLoader autoload is not registered")
+		return
+	loader.set(&"force_panel", true)
+	var values: Array[float] = []
+	loader.go(TARGET)
+	var bar: ProgressBar = loader.panel.get_node("%Progress")
+	bar.value_changed.connect(func(v: float) -> void: values.append(v))
+	var at_load_end: Array[float] = []
+	var on_progress := func(f: float) -> void:
+		if is_equal_approx(f, 1.0):
+			at_load_end.append(bar.value)
+	loader.progress_changed.connect(on_progress)
+	await loader.finished
+	loader.progress_changed.disconnect(on_progress)
+	loader.set(&"force_panel", false)
+	for i: int in range(1, values.size()):
+		if values[i] < values[i - 1]:
+			fail("the bar went backwards: %s" % [values])
+			break
+	if at_load_end.is_empty() or at_load_end[0] >= 100.0:
+		fail("the load alone should not fill the bar, was %s" % [at_load_end])
+	if values.is_empty() or not is_equal_approx(values[-1], 100.0):
+		fail("the bar should end full, saw %s" % [values])
+	_reset(tree)
+
+
 func test_a_missing_path_goes_to_the_main_menu_path_without_crashing() -> void:
 	var tree: SceneTree = _tree()
-	var loader: Node = tree.root.get_node_or_null(^"SceneLoader")
+	var loader: Node = await _ready_loader()
 	if loader == null:
 		fail("SceneLoader autoload is not registered")
 		return
@@ -86,7 +124,7 @@ func test_a_missing_path_goes_to_the_main_menu_path_without_crashing() -> void:
 
 func test_a_missing_path_without_the_panel_also_goes_to_the_menu() -> void:
 	var tree: SceneTree = _tree()
-	var loader: Node = tree.root.get_node_or_null(^"SceneLoader")
+	var loader: Node = await _ready_loader()
 	if loader == null:
 		fail("SceneLoader autoload is not registered")
 		return

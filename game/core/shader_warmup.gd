@@ -164,6 +164,8 @@ func warm_up(level: Node) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(QUAD_SIZE, QUAD_SIZE)
 	drawn = {}
+	# Fill only what is left of the bar, so it never runs backwards after a load.
+	var from: float = _bar.value
 	for start: int in range(0, draws.size(), BATCH):
 		var batch := Node3D.new()
 		helpers.add_child(batch)
@@ -181,7 +183,7 @@ func warm_up(level: Node) -> void:
 		for _frame: int in range(FRAMES_PER_BATCH):
 			await tree.process_frame
 		batch.free()
-		_bar.value = 100.0 * mini(start + BATCH, draws.size()) / draws.size()
+		_bar.value = lerpf(from, 100.0, float(mini(start + BATCH, draws.size())) / draws.size())
 
 	for effect: Node in effects:
 		effect.call(&"clear_all")

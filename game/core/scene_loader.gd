@@ -4,6 +4,8 @@ extends Node
 ## scene, then hands over to the shader warm-up. Replaces a frozen, synchronous scene change.
 
 const MAIN_MENU_PATH := "res://ui/menu/main_menu.tscn"
+## Part of the bar the load fills. The shader warm-up fills the rest.
+const LOAD_SHARE := 0.6
 const MENU_SCRIPT_PATH := "res://ui/menu/main_menu.gd"
 
 ## Tests set this to show the panel on the headless runner. Normally the panel is skipped there.
@@ -79,8 +81,8 @@ func _run(path: String) -> void:
 		# Last under the root, so the panel sees input before the level does.
 		tree.root.move_child(cover, -1)
 		await tree.process_frame
-		if ShaderWarmup.should_run():
-			await cover.call(&"warm_up", tree.current_scene)
+		# The panel is only up when warm-ups run (or a test forces both).
+		await cover.call(&"warm_up", tree.current_scene)
 	cover.call(&"set_active", false)
 	tree.paused = false
 	panel = null
@@ -96,12 +98,12 @@ func _load_threaded(path: String, cover: Node) -> PackedScene:
 	var status: int = ResourceLoader.load_threaded_get_status(path, progress)
 	while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		var fraction: float = progress[0] if progress.size() > 0 else 0.0
-		cover.call(&"set_progress", fraction)
+		cover.call(&"set_progress", fraction * LOAD_SHARE)
 		progress_changed.emit(fraction)
 		await tree.process_frame
 		status = ResourceLoader.load_threaded_get_status(path, progress)
 	if status != ResourceLoader.THREAD_LOAD_LOADED:
 		return null
-	cover.call(&"set_progress", 1.0)
+	cover.call(&"set_progress", LOAD_SHARE)
 	progress_changed.emit(1.0)
 	return ResourceLoader.load_threaded_get(path) as PackedScene
