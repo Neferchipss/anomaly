@@ -44,26 +44,26 @@ func test_scene_layout_doors_pickups() -> void:
 		if not bool(exit_door.call("is_locked")):
 			fail("ExitDoor should start locked")
 	# Overpass deck at 6.5 m, piers at 2.2 m (4+), cover heights 1.1 / 2.2 only.
-	var deck: CSGBox3D = scene.get_node("Geometry/Overpass/OverpassWestSpan") as CSGBox3D
-	if absf(deck.global_position.y + deck.size.y * 0.5 - HIGHEST_WALKABLE_Y) > 0.05:
+	var deck: Dictionary = _box(scene, "Geometry/Overpass/OverpassWestSpan")
+	if absf((deck["pos"] as Vector3).y + (deck["size"] as Vector3).y * 0.5 - HIGHEST_WALKABLE_Y) > 0.05:
 		fail("overpass deck top should be 6.5 m")
-	var piers: Node = scene.get_node("Geometry/ConcretePiers")
-	if piers.get_child_count() < 4:
-		fail("need 4+ concrete piers, got %d" % piers.get_child_count())
-	for p: Node in piers.get_children():
-		if not is_equal_approx((p as CSGBox3D).size.y, 2.2):
-			fail("pier %s height %.2f must be 2.2" % [p.name, (p as CSGBox3D).size.y])
-	for c: Node in scene.get_node("Geometry/Cover").get_children():
-		var box := c as CSGBox3D
-		if box != null and not (is_equal_approx(box.size.y, 1.1) or is_equal_approx(box.size.y, 2.2)):
-			fail("cover %s height %.2f must be 1.1 or 2.2" % [c.name, box.size.y])
+	var piers: Array[Dictionary] = _boxes(scene, "Geometry/ConcretePiers")
+	if piers.size() < 4:
+		fail("need 4+ concrete piers, got %d" % piers.size())
+	for p: Dictionary in piers:
+		if not is_equal_approx((p["size"] as Vector3).y, 2.2):
+			fail("pier %s height %.2f must be 2.2" % [p["name"], (p["size"] as Vector3).y])
+	for c: Dictionary in _boxes(scene, "Geometry/Cover"):
+		var height: float = (c["size"] as Vector3).y
+		if not (is_equal_approx(height, 1.1) or is_equal_approx(height, 2.2)):
+			fail("cover %s height %.2f must be 1.1 or 2.2" % [c["name"], height])
 	# Piers break a gatling line: a ray from the tunnel mouth to a pier-sheltered spot is blocked.
 	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
 	var brute_eye: Vector3 = (scene.get_node("Arena/SpawnPoints/brute_north_tunnel") as Node3D).global_position + Vector3(0.0, 1.6, 0.0)
 	var shelters: int = 0
-	for p: Node in piers.get_children():
-		var pb := p as CSGBox3D
-		var behind: Vector3 = pb.global_position + (pb.global_position - brute_eye).normalized() * 2.0
+	for p: Dictionary in piers:
+		var pier_pos: Vector3 = p["pos"]
+		var behind: Vector3 = pier_pos + (pier_pos - brute_eye).normalized() * 2.0
 		behind.y = 1.2
 		var q := PhysicsRayQueryParameters3D.create(brute_eye, behind)
 		if not space.intersect_ray(q).is_empty():
@@ -271,16 +271,17 @@ func test_containment_and_one_way_drop_in() -> void:
 		if lip_y < 2.5:
 			fail("entry drop is only %.1f m, need a one-way drop-in" % lip_y)
 		# Floor pocket directly below: highest cover the player could jump back up from.
-		for n: Node in scene.get_node("Geometry/ConcretePiers").get_children():
-			var b := n as CSGBox3D
-			var rise: float = lip_y - (b.global_position.y + b.size.y * 0.5)
+		for b: Dictionary in _boxes(scene, "Geometry/ConcretePiers"):
+			var pos_b: Vector3 = b["pos"]
+			var size_b: Vector3 = b["size"]
+			var rise: float = lip_y - (pos_b.y + size_b.y * 0.5)
 			var disc: float = jv * jv - 2.0 * g * rise
 			if disc <= 0.0:
 				continue
 			var reach: float = Tune.data.player_run_speed * (jv + sqrt(disc)) / g
-			var dist: float = Vector2(b.global_position.x - lip_pos.x, b.global_position.z - lip_pos.z).length() - 0.5 * minf(b.size.x, b.size.z)
+			var dist: float = Vector2(pos_b.x - lip_pos.x, pos_b.z - lip_pos.z).length() - 0.5 * minf(size_b.x, size_b.z)
 			if dist < reach:
-				fail("%s is within a running jump of the drop-in lip" % n.name)
+				fail("%s is within a running jump of the drop-in lip" % b["name"])
 	_cleanup(tree, scene)
 
 
@@ -353,8 +354,10 @@ func test_both_ledges_reachable_by_blast_jump() -> void:
 	var g: float = Tune.data.player_gravity_mps2
 	var v_feet: float = sqrt(2.0 * g * Tune.data.satchel_blast_jump_m)
 	for ledge_name: String in ["Ledge_NW", "Ledge_NE"]:
-		var ledge := scene.get_node("Geometry/SatchelLedges/%s" % ledge_name) as CSGBox3D
-		var top_y: float = ledge.global_position.y + ledge.size.y * 0.5
+		var ledge: Dictionary = _box(scene, "Geometry/SatchelLedges/%s" % ledge_name)
+		var ledge_pos: Vector3 = ledge["pos"]
+		var ledge_size: Vector3 = ledge["size"]
+		var top_y: float = ledge_pos.y + ledge_size.y * 0.5
 		if top_y < 5.5 or top_y > 7.0:
 			fail("%s top %.2f m should be 5.5-7 m" % [ledge_name, top_y])
 		# Without the satchel a standing jump cannot reach it.
@@ -364,7 +367,7 @@ func test_both_ledges_reachable_by_blast_jump() -> void:
 		var best_y: float = -99.0
 		# Charge on the floor a little behind the player: the blast sends them up and toward the ledge.
 		for start_dz: float in [1.6, 2.4, 3.2, 4.0]:
-			player.global_position = Vector3(ledge.global_position.x, 0.05, ledge.global_position.z + ledge.size.z * 0.5 + start_dz)
+			player.global_position = Vector3(ledge_pos.x, 0.05, ledge_pos.z + ledge_size.z * 0.5 + start_dz)
 			player.velocity = Vector3.ZERO
 			await _ticks(tree, 3)
 			player.launch(Vector3(0.0, v_feet, -5.0))
@@ -431,3 +434,23 @@ func _cleanup(tree: SceneTree, node: Node) -> void:
 func _ticks(tree: SceneTree, count: int) -> void:
 	for _i: int in range(count):
 		await tree.physics_frame
+
+
+## Box colliders of the baked arena (#791) recorded from the CSG nodes directly under `group`, as {name, pos, size}.
+func _boxes(scene: Node3D, group: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for n: Node in scene.find_children("*", "CollisionShape3D", true, false):
+		var cs := n as CollisionShape3D
+		var src: String = String(cs.get_meta(&"csg_path", ""))
+		if src.get_base_dir() == group and cs.shape is BoxShape3D:
+			out.append({"name": src.get_file(), "pos": cs.global_position, "size": (cs.shape as BoxShape3D).size})
+	return out
+
+
+## The one box baked from the CSG node at `path`.
+func _box(scene: Node3D, path: String) -> Dictionary:
+	for b: Dictionary in _boxes(scene, path.get_base_dir()):
+		if b["name"] == path.get_file():
+			return b
+	fail("no baked box for %s" % path)
+	return {"name": path.get_file(), "pos": Vector3.ZERO, "size": Vector3.ZERO}
