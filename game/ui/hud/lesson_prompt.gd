@@ -43,18 +43,17 @@ var _dash: Node
 
 func _ready() -> void:
 	name = "LessonPrompt"
-	add_to_group(GROUP)
+	add_to_group(&"lesson_prompt")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	anchor_left = 0.0
 	anchor_right = 1.0
-	anchor_top = 1.0
-	anchor_bottom = 1.0
 	offset_left = 0.0
 	offset_right = 0.0
-	# Above the first-use hint line (-196..-162) and the grapple prompt (from 232 px above the bottom).
-	offset_top = -300.0
-	offset_bottom = -256.0
+	# Upper third: clear of the centre third (`kb/references/hud-prompts.md`), the grapple prompt
+	# below it and the first-use hint line at the bottom.
+	offset_top = 150.0
+	offset_bottom = 196.0
 	add_theme_color_override(&"font_color", Color("f4ecdf"))
 	add_theme_color_override(&"font_outline_color", Color("141012"))
 	add_theme_constant_override(&"outline_size", 8)

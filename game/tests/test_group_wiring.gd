@@ -25,6 +25,7 @@ const JOINERS := {
 	"input_device": "res://ui/hud/input_device.gd",
 	"jackal_claw": "res://enemies/jackal_claw/jackal_claw.gd",
 	"jackal_pouncer": "res://enemies/jackal_pouncer/jackal_pouncer.gd",
+	"lesson_prompt": "res://ui/hud/lesson_prompt.gd",
 	"parryable_attack": "res://combat/parryable_attack.gd",
 	"pause_menu": "res://ui/pause/pause_menu.gd",
 	"piston": "res://levels/level5/l5_c5a_breach_intake.tscn",
