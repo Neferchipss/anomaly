@@ -142,3 +142,10 @@ Jumping or satchel-launching out of the 4 m radius avoids it.
 
 ## Entrance shot (#2024)
 Beats for a tall enemy seen from the ground: folded heap (hold 0.35 s), dip before the heave, one stilt stamped at a time (dust and a small shake each), overshoot past walking height while still bowed, cloth swing, horns one by one with a snap past open, a breath in, then the blast toward the camera (big shake, ground ring) settling into the held pose. One camera move that starts low beside the heap and tilts up as the body rises; the tilt sells the height.
+
+Written breakdowns read for this (no footage watched, no timings measured):
+
+| Entrance | Where | Taken from it | Ours |
+|---|---|---|---|
+| Shadow of the Colossus, Valus | [Kotaku breakdown](https://kotaku.com/the-first-shadow-of-the-colossus-fight-is-a-masterpiece-1746770936) | A giant is heard before it is seen whole, the feet come first, and every step shakes and throws dust | Stilt creak from 0.3 s, one stilt stamped at a time with its own dust and shake, camera low by the feet, tilting up only as it rises. Nothing is off screen first: a 5 s shot has no room |
+| ULTRAKILL, Corpse of King Minos | [wiki](https://ultrakill.wiki.gg/wiki/The_Corpse_of_King_Minos) | A huge thing breaks in, then waits 1.5 s before attacking, so the arrival can be taken in | A still beat before the heave and a held last pose; the hold is shorter in the clip, and the info card freezes on it |
