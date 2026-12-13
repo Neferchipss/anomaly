@@ -117,7 +117,7 @@ func test_overkill_does_not_count() -> void:
 	await _ticks(1)
 	Input.action_release(&"fire")
 	await _ticks(1)
-	_expect_meter(2.0, "after a pistol headshot on 20 health")
+	_expect_meter(6.0, "after a pistol headshot kill on 20 health (2 damage + 4 kill)")
 	await _settle()
 	_done()
 
