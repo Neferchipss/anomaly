@@ -5,7 +5,7 @@ extends Node3D
 ## `README.md`). The one job code has here: the Furnace Foundry's four low cover boxes are kept as their own
 ## meshes by the bake (`tools/bake_csg.gd --keep=`), with their colliders in the piece's `BakedCollision`, so
 ## each `CoverCrate_*` Breakable sits exactly on one and takes over its collision; breaking the Breakable
-## hides the mesh too. The furnace vents are never touched.
+## hides the mesh too, and restoring it shows the mesh again. The furnace vents are never touched.
 
 const LEVEL_ID := &"level_5"
 ## Cover crate name -> the cover box (path from the parent Level 5) it replaces.
@@ -35,3 +35,4 @@ func _ready() -> void:
 		if shape != null:
 			shape.disabled = true
 		crate.connect(&"broken", func(_prop: Node) -> void: box.visible = false)
+		crate.connect(&"restored", func() -> void: box.visible = true)
