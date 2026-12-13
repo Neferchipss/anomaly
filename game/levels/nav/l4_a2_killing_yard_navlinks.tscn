@@ -1,105 +1,105 @@
 [gd_scene format=3]
 
-[node name="NavLinks" type="Node3D" unique_id=1224964126]
+[node name="NavLinks" type="Node3D" unique_id=1918713280]
 
-[node name="Squeeze_0" type="NavigationLink3D" parent="." unique_id=1621741721]
+[node name="Squeeze_0" type="NavigationLink3D" parent="." unique_id=1246618023]
 start_position = Vector3(28.304255, 18.05, -24.154255)
 end_position = Vector3(28.3, 17.55, -23.4)
 
-[node name="Squeeze_1" type="NavigationLink3D" parent="." unique_id=428253690]
+[node name="Squeeze_1" type="NavigationLink3D" parent="." unique_id=380640422]
 start_position = Vector3(33.55, 18.05, 12.1)
 end_position = Vector3(33.55, 17.55, 11.35)
 
-[node name="Squeeze_2" type="NavigationLink3D" parent="." unique_id=535934642]
+[node name="Squeeze_2" type="NavigationLink3D" parent="." unique_id=1838166800]
 start_position = Vector3(-27.2, 3.11, -2.8999996)
 end_position = Vector3(-27.2, 3.11, -0.6499996)
 
-[node name="Drop_3" type="NavigationLink3D" parent="." unique_id=25363915]
+[node name="Drop_3" type="NavigationLink3D" parent="." unique_id=776958724]
 bidirectional = false
 start_position = Vector3(19.3, 3.3, 18.85)
 end_position = Vector3(18.05, 0.05, 18.85)
 
-[node name="Drop_4" type="NavigationLink3D" parent="." unique_id=405327469]
+[node name="Drop_4" type="NavigationLink3D" parent="." unique_id=579373521]
 bidirectional = false
 start_position = Vector3(-9.950001, 3.11, -22.15)
 end_position = Vector3(-9.950001, 0.05, -20.9)
 
-[node name="Drop_5" type="NavigationLink3D" parent="." unique_id=1953369534]
+[node name="Drop_5" type="NavigationLink3D" parent="." unique_id=451488953]
 bidirectional = false
 start_position = Vector3(24.05, 3.11, -22.15)
 end_position = Vector3(24.05, 0.05, -20.9)
 
-[node name="Drop_6" type="NavigationLink3D" parent="." unique_id=762585914]
+[node name="Drop_6" type="NavigationLink3D" parent="." unique_id=1576992185]
 bidirectional = false
 start_position = Vector3(13.924999, 6.05, -13.4)
 end_position = Vector3(13.924999, 0.05, -12.15)
 
-[node name="Drop_7" type="NavigationLink3D" parent="." unique_id=822826188]
+[node name="Drop_7" type="NavigationLink3D" parent="." unique_id=418306854]
 bidirectional = false
 start_position = Vector3(-20.075, 6.55, -9.4)
 end_position = Vector3(-20.075, 0.05, -8.15)
 
-[node name="Drop_8" type="NavigationLink3D" parent="." unique_id=1502684786]
+[node name="Drop_8" type="NavigationLink3D" parent="." unique_id=415031928]
 bidirectional = false
 start_position = Vector3(27.3, 3.11, -16.9)
 end_position = Vector3(26.05, 0.05, -16.9)
 
-[node name="Drop_9" type="NavigationLink3D" parent="." unique_id=412217215]
+[node name="Drop_9" type="NavigationLink3D" parent="." unique_id=966493321]
 bidirectional = false
 start_position = Vector3(-27.2, 3.11, -3.8999996)
 end_position = Vector3(-25.95, 0.05, -3.8999996)
 
-[node name="Drop_10" type="NavigationLink3D" parent="." unique_id=1350983844]
+[node name="Drop_10" type="NavigationLink3D" parent="." unique_id=1698298908]
 bidirectional = false
 start_position = Vector3(36.925, 2.25, 2.6000004)
 end_position = Vector3(36.925, 0.05, 3.8500004)
 
-[node name="Drop_11" type="NavigationLink3D" parent="." unique_id=4187436]
+[node name="Drop_11" type="NavigationLink3D" parent="." unique_id=1373987470]
 bidirectional = false
 start_position = Vector3(-27.2, 3.11, -0.39999962)
 end_position = Vector3(-25.95, 0.05, -0.39999962)
 
-[node name="Drop_12" type="NavigationLink3D" parent="." unique_id=1240827821]
+[node name="Drop_12" type="NavigationLink3D" parent="." unique_id=1869867766]
 bidirectional = false
 start_position = Vector3(-0.07500076, 7.05, 1.1000004)
 end_position = Vector3(-0.07500076, 0.05, 2.3500004)
 
-[node name="Drop_13" type="NavigationLink3D" parent="." unique_id=578591249]
+[node name="Drop_13" type="NavigationLink3D" parent="." unique_id=517401745]
 bidirectional = false
 start_position = Vector3(27.3, 3.11, 0.10000038)
 end_position = Vector3(26.05, 0.05, 0.10000038)
 
-[node name="Drop_14" type="NavigationLink3D" parent="." unique_id=535687520]
+[node name="Drop_14" type="NavigationLink3D" parent="." unique_id=1007149409]
 bidirectional = false
 start_position = Vector3(-23.95, 6.36, 22.35)
 end_position = Vector3(-23.95, 3.3, 21.1)
 
-[node name="Drop_15" type="NavigationLink3D" parent="." unique_id=399918443]
+[node name="Drop_15" type="NavigationLink3D" parent="." unique_id=2111730000]
 bidirectional = false
 start_position = Vector3(-7.950001, 3.11, 22.85)
 end_position = Vector3(-6.700001, 0.05, 22.85)
 
-[node name="Drop_16" type="NavigationLink3D" parent="." unique_id=266900314]
+[node name="Drop_16" type="NavigationLink3D" parent="." unique_id=1876024464]
 bidirectional = false
 start_position = Vector3(8.049999, 3.11, 22.85)
 end_position = Vector3(6.799999, 0.05, 22.85)
 
-[node name="Drop_17" type="NavigationLink3D" parent="." unique_id=1095742651]
+[node name="Drop_17" type="NavigationLink3D" parent="." unique_id=891397888]
 bidirectional = false
 start_position = Vector3(24.05, 6.36, 22.35)
 end_position = Vector3(24.05, 3.3, 21.1)
 
-[node name="Drop_18" type="NavigationLink3D" parent="." unique_id=711345893]
+[node name="Drop_18" type="NavigationLink3D" parent="." unique_id=1923359404]
 bidirectional = false
 start_position = Vector3(0.049999237, 3.55, 24.35)
 end_position = Vector3(0.049999237, 0.05, 23.1)
 
-[node name="Drop_19" type="NavigationLink3D" parent="." unique_id=2111126228]
+[node name="Drop_19" type="NavigationLink3D" parent="." unique_id=501235560]
 bidirectional = false
 start_position = Vector3(14.049999, 9.11, -20.15)
 end_position = Vector3(14.049999, 6.05, -18.9)
 
-[node name="Drop_20" type="NavigationLink3D" parent="." unique_id=225299580]
+[node name="Drop_20" type="NavigationLink3D" parent="." unique_id=985923424]
 bidirectional = false
 start_position = Vector3(-19.95, 9.61, -19.65)
 end_position = Vector3(-19.95, 6.55, -18.4)
