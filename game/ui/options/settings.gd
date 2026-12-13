@@ -361,7 +361,8 @@ func find_conflicts(action: StringName, event: InputEvent) -> Array[StringName]:
 
 
 ## Binds `event` to `action` (replacing that device's bindings). Actions that already
-## used it get `action`'s old bindings in its place, so nothing is left unbound.
+## used it get `action`'s old bindings in its place, so nothing is left unbound. When that happens,
+## a sharing partner still on an old binding moves to `event` too, so the key does not do two things.
 func rebind(action: StringName, event: InputEvent) -> void:
 	var device: StringName = device_of(event)
 	var clean: InputEvent = decode_event(encode_event(event))
@@ -369,6 +370,7 @@ func rebind(action: StringName, event: InputEvent) -> void:
 		return
 	var old: Array[InputEvent] = get_events(action, device)
 	var code: String = encode_event(clean)
+	var given_away: bool = false
 	for other: StringName in find_conflicts(action, clean):
 		var kept: Array[InputEvent] = []
 		for ev: InputEvent in get_events(other, device):
@@ -379,10 +381,30 @@ func rebind(action: StringName, event: InputEvent) -> void:
 			kept = []
 		if kept.is_empty():
 			kept = old
+			given_away = not old.is_empty()
 		_set_events(other, device, kept)
+	if given_away:
+		_move_partners(action, device, _encode_all(old), clean)
 	_set_events(action, device, [clean])
 	save()
 	settings_changed.emit(BINDINGS_KEY)
+
+
+## Sharing partners of `action` still on one of `old_codes` trade it for `event`.
+func _move_partners(action: StringName, device: StringName, old_codes: PackedStringArray, event: InputEvent) -> void:
+	for partner: StringName in ACTIONS:
+		if not _shares_on_purpose(action, partner):
+			continue
+		var kept: Array[InputEvent] = []
+		var was_on_old: bool = false
+		for ev: InputEvent in get_events(partner, device):
+			if old_codes.has(encode_event(ev)):
+				was_on_old = true
+			elif encode_event(ev) != encode_event(event):
+				kept.append(ev)
+		if was_on_old:
+			kept.append(event)
+			_set_events(partner, device, kept)
 
 
 static func _is_stick_button(event: InputEvent) -> bool:

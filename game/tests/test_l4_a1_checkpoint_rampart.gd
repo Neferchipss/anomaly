@@ -34,16 +34,17 @@ func test_layout_doors_cover_and_waves() -> void:
 	if bool(entrance.call("is_locked")) or not bool(exit_door.call("is_locked")):
 		fail("entrance should start open and the exit shutter locked")
 	# Bridge top at ~6 m; footprint 32 x 26.
-	var deck := scene.get_node("Geometry/WatchBridge/BridgeDeck") as CSGBox3D
-	if absf(deck.global_position.y + deck.size.y * 0.5 - BRIDGE_TOP_Y) > 0.05:
+	# Baked arena (#1792): each old CSG box is the CollisionShape3D of the same name in its group's BakedCollision.
+	var deck := scene.get_node("Geometry/WatchBridge/BakedCollision/BridgeDeck") as CollisionShape3D
+	if absf(deck.global_position.y + _box_size(deck).y * 0.5 - BRIDGE_TOP_Y) > 0.05:
 		fail("bridge deck top should be 6.0 m")
 	# Cover only 1.1 / 2.2 m.
 	var cover_count: int = 0
-	for c: Node in scene.get_node("Geometry/Cover").get_children():
-		var box := c as CSGBox3D
+	for c: Node in scene.get_node("Geometry/Cover/BakedCollision").get_children():
+		var height: float = _box_size(c as CollisionShape3D).y
 		cover_count += 1
-		if box != null and not (is_equal_approx(box.size.y, 1.1) or is_equal_approx(box.size.y, 2.2)):
-			fail("cover %s height %.2f must be 1.1 or 2.2" % [c.name, box.size.y])
+		if not (is_equal_approx(height, 1.1) or is_equal_approx(height, 2.2)):
+			fail("cover %s height %.2f must be 1.1 or 2.2" % [c.name, height])
 	if cover_count < 8:
 		fail("expected 8+ cover pieces, got %d" % cover_count)
 	# Waves: 4 Claws, then Herald + 3 Claws. Every marker is a SpawnChute out of the entry sight line.
@@ -315,15 +316,15 @@ func test_two_satchel_ledges_need_a_blast_jump() -> void:
 	if scene == null:
 		fail("failed to load %s" % SCENE_PATH)
 		return
-	var ledges := scene.get_node("Geometry/SatchelLedges")
+	var ledges := scene.get_node("Geometry/SatchelLedges/BakedCollision")
 	if ledges.get_child_count() != 2:
 		fail("SatchelLedges should hold exactly 2 ledges, has %d" % ledges.get_child_count())
 	var player: Player = scene.get_node("Player") as Player
 	var g: float = Tune.data.player_gravity_mps2
 	var v_feet: float = sqrt(2.0 * g * Tune.data.satchel_blast_jump_m)
 	for ledge_name: String in ["Ledge_NW", "Ledge_NE"]:
-		var ledge := ledges.get_node(ledge_name) as CSGBox3D
-		var top_y: float = ledge.global_position.y + ledge.size.y * 0.5
+		var ledge := ledges.get_node(ledge_name) as CollisionShape3D
+		var top_y: float = ledge.global_position.y + _box_size(ledge).y * 0.5
 		if top_y < 5.5 or top_y > 7.0:
 			fail("%s top %.2f m should be 5.5-7 m" % [ledge_name, top_y])
 		if top_y <= Tune.data.player_jump_height_m + 1.0:
@@ -331,7 +332,7 @@ func test_two_satchel_ledges_need_a_blast_jump() -> void:
 		var landed: bool = false
 		var best_y: float = -99.0
 		for start_dz: float in [1.6, 2.4, 3.2, 4.0]:
-			player.global_position = Vector3(ledge.global_position.x, 0.05, ledge.global_position.z + ledge.size.z * 0.5 + start_dz)
+			player.global_position = Vector3(ledge.global_position.x, 0.05, ledge.global_position.z + _box_size(ledge).z * 0.5 + start_dz)
 			player.velocity = Vector3.ZERO
 			await _ticks(tree, 3)
 			player.launch(Vector3(0.0, v_feet, -5.0))
@@ -348,6 +349,12 @@ func test_two_satchel_ledges_need_a_blast_jump() -> void:
 		if not landed:
 			fail("scripted blast-jump never lands on %s (top %.1f, peak %.1f)" % [ledge_name, top_y, best_y])
 	_cleanup(tree, scene)
+
+
+## Size of a baked box collider; zero (which fails every height check) when the node is not a box shape.
+func _box_size(shape: CollisionShape3D) -> Vector3:
+	var box := shape.shape as BoxShape3D
+	return box.size if box != null else Vector3.ZERO
 
 
 func _living(enemies: Node) -> Array[Node]:

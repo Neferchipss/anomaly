@@ -199,7 +199,10 @@ func test_start_phase_2_spawns_wave_from_chutes() -> void:
 	var requested: Array[int] = [0]
 	stage.spawn_wave_requested.connect(func(n: int, _c: Array) -> void: requested[0] = n)
 	var spawned: Array[Node3D] = []
-	stage.fodder_spawned.connect(func(e: Node3D) -> void: spawned.append(e))
+	var spawned_at: Array[Vector3] = [] # where each one appeared: a Kite flies off at once
+	stage.fodder_spawned.connect(func(e: Node3D) -> void:
+		spawned.append(e)
+		spawned_at.append(e.global_position))
 	stage.start_phase(2)
 	if phases != [2]:
 		fail("start_phase(2) should emit phase_changed(2), got %s" % str(phases))
@@ -211,12 +214,12 @@ func test_start_phase_2_spawns_wave_from_chutes() -> void:
 	if enemies.get_child_count() != 4 or spawned.size() != 4:
 		fail("expected 4 fodder from the chutes, got %d (%d signals)" % [enemies.get_child_count(), spawned.size()])
 	var chutes: Array[SpawnChute] = stage.get_spawn_chutes()
-	for e: Node in enemies.get_children():
+	for i: int in spawned.size():
 		var nearest: float = 999.0
 		for c: SpawnChute in chutes:
-			nearest = minf(nearest, (e as Node3D).global_position.distance_to(c.global_position))
+			nearest = minf(nearest, spawned_at[i].distance_to(c.global_position))
 		if nearest > 3.0:
-			fail("fodder %s spawned %.1f m from the nearest chute" % [e.name, nearest])
+			fail("fodder %s spawned %.1f m from the nearest chute" % [spawned[i].name, nearest])
 	if phases.size() != 1:
 		fail("phase_changed should have fired once")
 	_cleanup(tree, scene)
