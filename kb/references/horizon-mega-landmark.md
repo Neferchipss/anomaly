@@ -43,3 +43,7 @@ Used by: #284
 ## How the build compares (#284)
 - Matches `env-concept-cam1.png`: tall sheared left crown plate with the dome beside it, ringed waist, two angled crane arms, cables sagging out to two flanking pylons.
 - Differs: the concept's lower body is a dense tangle of machinery; ours is four rib pairs round one core and long open legs, so it still reads at 20% of the sky. Far less surface detail than the concept.
+
+## Standing on the ground (#1950)
+- A distant landmark needs something between it and the sky at its foot: the Citadel rises from behind the city skyline, never from open sky. Ours is a two-layer comic ridge (`wreck_horizon.gdshader`): the far crest covers the standing legs' feet (up to 22 % of model height), a darker lower dune adds depth, both fade to haze at eye level.
+- The ridge stands nearer than the wreck, so its crest is scaled towards eye level by `ridge distance / wreck distance`.
