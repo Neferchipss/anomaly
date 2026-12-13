@@ -6,8 +6,8 @@
  "initial_settle_frames": 30,
  "default_settle_frames": 20,
  "shots": [
-  {"name": "task-796-after-start", "position": [0, 1.7, -3], "look_at": [-6, 3, -40], "fov": 70},
-  {"name": "task-796-after-gate", "position": [0, 8, -48], "look_at": [-14, 19, -72], "fov": 70},
-  {"name": "task-796-after-mid", "position": [0, 1.8, -110], "look_at": [5, 4, -150], "fov": 70}
+  {"name": "task-796-after2-start", "position": [0, 1.7, -3], "look_at": [-6, 3, -40], "fov": 70},
+  {"name": "task-796-after2-gate", "position": [0, 8, -48], "look_at": [-14, 19, -72], "fov": 70},
+  {"name": "task-796-after2-mid", "position": [0, 1.8, -110], "look_at": [5, 4, -150], "fov": 70}
  ]
 }
