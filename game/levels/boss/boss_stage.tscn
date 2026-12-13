@@ -22,7 +22,7 @@ script = ExtResource("1_stage")
 [node name="LevelClearScreen" parent="." instance=ExtResource("5_clear")]
 
 [node name="TraversalAmbience" parent="." instance=ExtResource("6_ambience")]
-bed = &"wreck_interior"
+bed = &"boss"
 
 [node name="JackalClawAudio" parent="." instance=ExtResource("7_claw")]
 

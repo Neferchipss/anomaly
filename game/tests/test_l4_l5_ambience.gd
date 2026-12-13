@@ -41,11 +41,6 @@ func _exists(id: StringName) -> bool:
 	return ResourceLoader.exists("%s%s_01.ogg" % [AmbienceScript.FILE_DIR, id])
 
 
-## The recordings arrive with #891; once they are in, the "no files" checks no longer apply.
-func _files_present(bed: StringName) -> bool:
-	return _exists(AmbienceScript.FILE_BEDS[bed]["loop"])
-
-
 func test_level_scenes_hold_ambience_with_their_bed() -> void:
 	for path: String in LEVELS:
 		var scene: PackedScene = load(path)
@@ -61,17 +56,16 @@ func test_level_scenes_hold_ambience_with_their_bed() -> void:
 		level.free()
 
 
-func test_without_files_nothing_plays_and_no_synth() -> void:
+func test_beds_play_their_recorded_loop() -> void:
 	for bed: StringName in LEVELS.values():
-		if _files_present(bed):
-			continue
 		var node: AmbienceScript = await _spawn(bed)
-		if node.get_wind_player().playing or node.get_wind_player().stream != null:
-			fail("%s: loop should be absent without files (no synth fallback)" % bed)
-		for child: Node in node.get_children():
-			if child is AudioStreamPlayer3D:
-				fail("%s: one-shot voice created without files" % bed)
-		_run(node, 120.0) # long enough for every one-shot timer; must not error
+		var wind: AudioStreamPlayer = node.get_wind_player()
+		var want: String = "%s%s_01.ogg" % [AmbienceScript.FILE_DIR, AmbienceScript.BEDS[bed]["loop"]]
+		if not wind.playing or wind.stream == null or wind.stream.resource_path != want:
+			fail("%s: loop should play %s" % [bed, want])
+		for id: StringName in AmbienceScript.BEDS[bed]["shots"]:
+			if node.get_voice(id) == null:
+				fail("%s: no voice for %s" % [bed, id])
 		_despawn(node)
 
 
@@ -107,7 +101,7 @@ func test_wake_drop_ducks_and_restores() -> void:
 		min_duck = minf(min_duck, node.get_duck())
 		if duck_at_1_5 < 0.0 and t >= 1.5:
 			duck_at_1_5 = node.get_duck()
-		if t > 2.0 and t < 5.5 and node.get_duck() > AmbienceScript.WAKE_DUCK_GAIN + 0.001 and not _exists(AmbienceScript.WAKE_DROP_ID):
+		if t > 2.0 and t < 5.5 and node.get_duck() > AmbienceScript.WAKE_DUCK_GAIN + 0.001:
 			hold_ok = false
 		if int(round(t / DT)) % 15 == 0:
 			log_lines.append("DUCKCURVE %.2f %.4f" % [t, node.get_duck()])
