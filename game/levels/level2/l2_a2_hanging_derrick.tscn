@@ -1,4 +1,4 @@
-[gd_scene load_steps=58 format=3]
+[gd_scene load_steps=66 format=3]
 
 [ext_resource type="NavigationMesh" path="res://levels/level2/l2_a2_hanging_derrick_navmesh.res" id="nav_800"]
 [ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
@@ -261,6 +261,30 @@ fog_mode = 1
 fog_light_color = Color(0.72, 0.5, 0.4, 1)
 fog_depth_begin = 45.0
 fog_depth_end = 180.0
+
+[sub_resource type="ConcavePolygonShape3D" id="shape_sky_lid"]
+data = PackedVector3Array(-19.6, 0, -24.3, -19.6, 0, 24.8, 19.6, 0, 24.8, -19.6, 0, -24.3, 19.6, 0, 24.8, 19.6, 0, -24.3)
+
+[sub_resource type="BoxShape3D" id="shape_block_0"]
+size = Vector3(2.1, 0.7, 1.55)
+
+[sub_resource type="BoxShape3D" id="shape_block_1"]
+size = Vector3(1.9, 0.7, 1.55)
+
+[sub_resource type="BoxShape3D" id="shape_block_2"]
+size = Vector3(0.3, 1.1, 5.05)
+
+[sub_resource type="BoxShape3D" id="shape_block_3"]
+size = Vector3(4.5, 2.2, 0.65)
+
+[sub_resource type="BoxShape3D" id="shape_block_4"]
+size = Vector3(3, 1.1, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_block_5"]
+size = Vector3(0.3, 1.75, 5.55)
+
+[sub_resource type="BoxShape3D" id="shape_block_6"]
+size = Vector3(1.14, 0.78, 0.84)
 
 [node name="L2A2HangingDerrick" type="Node3D"]
 
@@ -1290,6 +1314,76 @@ normal_fade = 0.4
 distance_fade_enabled = true
 distance_fade_begin = 40.0
 distance_fade_length = 15.0
+
+[node name="SkyLid" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="SkyLid"]
+shape = SubResource("shape_sky_lid")
+
+[node name="PropBlockers" type="StaticBody3D" parent="."]
+
+[node name="ScrapPileNW" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.75, 0.35, -16.225)
+shape = SubResource("shape_block_0")
+
+[node name="ScrapPileNE" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.45, 0.35, -16.225)
+shape = SubResource("shape_block_0")
+
+[node name="ScrapPileSW" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.45, 0.35, 16.225)
+shape = SubResource("shape_block_0")
+
+[node name="ScrapPileSE" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.75, 0.35, 16.225)
+shape = SubResource("shape_block_0")
+
+[node name="ScrapPileGateW" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.35, -16.225)
+shape = SubResource("shape_block_1")
+
+[node name="ScrapPileGateE" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05, 0.35, -16.225)
+shape = SubResource("shape_block_1")
+
+[node name="TrackW" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 0.55, 0.025)
+shape = SubResource("shape_block_2")
+
+[node name="TrackE" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 0.55, 0.025)
+shape = SubResource("shape_block_2")
+
+[node name="Counterweight" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -2.825)
+shape = SubResource("shape_block_3")
+
+[node name="CarbodyFront" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 2.6)
+shape = SubResource("shape_block_4")
+
+[node name="BermSkins" type="StaticBody3D" parent="."]
+
+[node name="FaceNW" type="CollisionShape3D" parent="BermSkins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.35, 0.875, -8.825)
+shape = SubResource("shape_block_5")
+
+[node name="FaceNE" type="CollisionShape3D" parent="BermSkins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.35, 0.875, -8.175)
+shape = SubResource("shape_block_5")
+
+[node name="FaceSW" type="CollisionShape3D" parent="BermSkins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.35, 0.875, 8.175)
+shape = SubResource("shape_block_5")
+
+[node name="FaceSE" type="CollisionShape3D" parent="BermSkins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.35, 0.875, 8.825)
+shape = SubResource("shape_block_5")
+
+[node name="DeckCache" type="CollisionShape3D" parent="PropBlockers"]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, 1.55, 2.59, -1.55)
+shape = SubResource("shape_block_6")
 
 [node name="NavRegion" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("nav_800")
