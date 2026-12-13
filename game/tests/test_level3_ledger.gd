@@ -2,7 +2,8 @@ extends RefCounted
 ## #663: Level 3's Ledger layer. Counts what the level holds (12 marked Breakables, 5 distinct Remnants,
 ## 2 Secrets, one a satchel tool Secret), checks nothing is buried in geometry, and plays the two Secrets.
 
-const SCENE_PATH := "res://levels/level3/level_3.tscn"
+## #1511: the Bazaar / Plaza street left Level 3; this is its old assembly until #1510 puts it in Level 2.
+const SCENE_PATH := "res://tests/fixtures/l3_street_assembly.tscn"
 const Catalog := preload("res://pickups/remnant/remnant_catalog.gd")
 ## Level-space z ranges of the two arenas (A1 Slanted Bazaar, A2 Overpass Plaza).
 const ARENA_Z: Array = [Vector2(-285.0, -230.0), Vector2(-566.0, -524.0)]

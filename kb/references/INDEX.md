@@ -64,7 +64,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Brute (heavy gunner, breakable drum) | [brute](brute.md) | DOOM Eternal Arachnotron + Mancubus, ULTRAKILL, Gears of War | #375 |
 | Slanted Bazaar set dressing (L3 A1 market street) | [level3-slanted-bazaar-art](level3-slanted-bazaar-art.md) | Kowloon Walled City, Rocinha rooftops, Chernobyl vehicle fields, Varosha, Makoko plank walkways, Half-Life 2 | #408 (Level 3 A1 art) |
 | Boss Core model (reactor heart, armour petals, vent valves, iris) | [boss-core](boss-core.md) | reactor pressure vessel, blast furnace hearth, relief/gate valve, optical iris diaphragm, DOOM Eternal Icon of Sin | #561 |
-| Boss Piston Arm model (14 m hydraulic fist) | [boss-piston-arm](boss-piston-arm.md) | Excavator arm, hydraulic cylinder, hydraulic press, industrial robot joint | #560 |
+| Boss Piston Arm model (14 m hydraulic fist) | [boss-piston-arm](boss-piston-arm.md) | Excavator arm, hydraulic cylinder, hydraulic press, industrial robot joint | #560, #1006 |
 | Boss arm floor attacks (sweep height, slam circle on the floor) | [boss-arm-floor-attacks](boss-arm-floor-attacks.md) | Elden Ring, Cuphead (named by the task, no source linked yet) | #1570 |
 | Boss hall overhead machine (gears, chain, pistons through the ceiling) | [boss-machine](boss-machine.md) | our own boss parts (Core, Piston Arm) | #1116 |
 | Brute model (centaur gunner, shoulder drum, rear tank) | [brute](brute.md#model-396) | slide-11 concept, M134 minigun, draft horse, gas cylinder | #396 |
@@ -85,3 +85,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Tool pickups (grapple, volley gun, satchel crate) | [tool-pickups](tool-pickups.md) | Team Fortress 2 silhouette design | #860 |
 | Scale through openings (huge machine seen in part) | [scale-through-openings](scale-through-openings.md) | Shadow of the Colossus, Half-Life 2 | #1115 |
 | Rage dash look: speed lines, FOV kick, ground trail | [rage-dash](rage-dash.md) | DOOM Eternal, Hi-Fi RUSH, Spider-Verse | #1151 |
+| Torn boss arm becomes a ramp to the catwalk | [boss-limb-ramp](boss-limb-ramp.md) | God of War (2018), Shadow of the Colossus | #1547 |

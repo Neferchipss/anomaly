@@ -314,6 +314,9 @@ func _physics_process(delta: float) -> void:
 	_mode_held_s += delta
 	_grapple_cd = maxf(0.0, _grapple_cd - delta)
 
+	# a death in Phase 2 or 3 comes back to that phase with the fight still on: no trigger to walk into
+	if not _fight_started and bool(_stage.call(&"is_fight_active")):
+		_fight_started = true
 	if not _fight_started:
 		_walk_into_trigger(delta)
 		return

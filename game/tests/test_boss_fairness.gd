@@ -230,3 +230,215 @@ func _brutes_alive(stage: Node) -> int:
 		if e.scene_file_path.contains("brute") and not e.is_queued_for_deletion():
 			n += 1
 	return n
+
+
+# --- 4. attack tokens (#1704) --------------------------------------------------------------------
+
+class Holder:
+	extends Node3D
+
+
+func _token_rig(tree: SceneTree, phase: int) -> Array:
+	var pool: AttackTokenPool = AttackTokenPool.get_for_tree(tree)
+	pool.clear_all()
+	var player := DummyTarget.new()
+	player.add_to_group(&"player")
+	tree.root.add_child(player)
+	var heart: BossController = HeartScene.instantiate()
+	heart.auto_advance = false
+	tree.root.add_child(heart)
+	heart.start_phase(phase)
+	for arm: BossArm in heart.arms:
+		arm.set_target(player)
+	return [pool, heart, player]
+
+
+func _token_cleanup(tree: SceneTree, rig: Array) -> void:
+	var pool: AttackTokenPool = rig[0]
+	pool.clear_all()
+	pool.get_parent().remove_child(pool)
+	pool.free()
+	tree.root.remove_child(rig[1])
+	(rig[1] as Node).free()
+	tree.root.remove_child(rig[2])
+	(rig[2] as Node).free()
+
+
+func _hold(tree: SceneTree, pool: AttackTokenPool, kind: AttackTokenPool.AttackKind, n: int) -> Array[Holder]:
+	var out: Array[Holder] = []
+	for _i: int in n:
+		var h := Holder.new()
+		tree.root.add_child(h)
+		if not pool.request_token(h, kind):
+			fail("test holder could not take a token")
+		out.append(h)
+	return out
+
+
+func _drop(pool: AttackTokenPool, holders: Array[Holder]) -> void:
+	for h: Holder in holders:
+		pool.release_token(h)
+		h.get_parent().remove_child(h)
+		h.free()
+
+
+func _run_for(heart: BossController, s: float, stop_on_attack: Callable) -> bool:
+	var t: float = 0.0
+	while t < s:
+		heart.advance(0.05)
+		heart.core._physics_process(0.05) # the core ticks itself
+		t += 0.05
+		if stop_on_attack.call():
+			return true
+	return false
+
+
+func test_arms_wait_while_both_melee_tokens_are_held() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rig: Array = _token_rig(tree, 1)
+	var pool: AttackTokenPool = rig[0]
+	var heart: BossController = rig[1]
+	var others: Array[Holder] = _hold(tree, pool, AttackTokenPool.AttackKind.MELEE, Tune.data.enemy_attack_tokens_melee)
+	if _run_for(heart, 15.0, func() -> bool: return heart.arms_attacking() > 0):
+		fail("an arm attacked while every melee token was held by others")
+	_drop(pool, others)
+	if not _run_for(heart, 15.0, func() -> bool: return heart.arms_attacking() > 0):
+		fail("no arm attacked after the melee tokens were released")
+	_token_cleanup(tree, rig)
+
+
+func test_bolt_and_breath_wait_for_the_ranged_token() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for phase: int in [2, 3]:
+		var rig: Array = _token_rig(tree, phase)
+		var pool: AttackTokenPool = rig[0]
+		var heart: BossController = rig[1]
+		var others: Array[Holder] = _hold(tree, pool, AttackTokenPool.AttackKind.RANGED, Tune.data.enemy_attack_tokens_ranged)
+		if _run_for(heart, 15.0, func() -> bool: return heart.core.is_attacking()):
+			fail("phase %d: the core attacked while the ranged token was held" % phase)
+		_drop(pool, others)
+		if not _run_for(heart, 15.0, func() -> bool: return heart.core.is_attacking()):
+			fail("phase %d: the core did not attack after the ranged token was released" % phase)
+		_token_cleanup(tree, rig)
+
+
+func test_cable_lash_waits_for_a_melee_token() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rig: Array = _token_rig(tree, 3)
+	var pool: AttackTokenPool = rig[0]
+	var heart: BossController = rig[1]
+	var others: Array[Holder] = _hold(tree, pool, AttackTokenPool.AttackKind.MELEE, Tune.data.enemy_attack_tokens_melee)
+	var lashing := func() -> bool:
+		for c: BossCable in heart.cables:
+			if c.is_lashing():
+				return true
+		return false
+	if _run_for(heart, 40.0, lashing):
+		fail("a cable lashed while every melee token was held")
+	_drop(pool, others)
+	if not _run_for(heart, 40.0, lashing):
+		fail("no cable lashed after the melee tokens were released")
+	_token_cleanup(tree, rig)
+
+
+func test_no_jab_starts_with_the_camera_facing_away() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rig: Array = _token_rig(tree, 1)
+	var heart: BossController = rig[1]
+	var cam := Camera3D.new()
+	tree.root.add_child(cam)
+	cam.global_position = heart.global_position + Vector3(0.0, 4.0, 20.0)
+	# face directly away from the heart
+	cam.global_transform = Transform3D(Basis.looking_at(cam.global_position - heart.global_position, Vector3.UP), cam.global_position)
+	cam.make_current()
+	var started: bool = _run_for(heart, 30.0, func() -> bool: return heart.arms_attacking() > 0)
+	if started:
+		fail("an arm attack started with the camera facing away")
+	tree.root.remove_child(cam)
+	cam.free()
+	_token_cleanup(tree, rig)
+
+
+func test_every_token_is_released_after_phase_change_and_restart() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rig: Array = _token_rig(tree, 1)
+	var pool: AttackTokenPool = rig[0]
+	var heart: BossController = rig[1]
+	_run_for(heart, 15.0, func() -> bool: return heart.arms_attacking() > 0)
+	if pool.active_count(AttackTokenPool.AttackKind.MELEE) == 0:
+		fail("the boss took no melee token for its arm attack")
+	heart.start_phase(2) # full phase change
+	if pool.active_count(AttackTokenPool.AttackKind.MELEE) != 0 or pool.active_count(AttackTokenPool.AttackKind.RANGED) != 0:
+		fail("boss tokens survived a phase change")
+	_run_for(heart, 15.0, func() -> bool: return heart.core.is_attacking())
+	if pool.active_count(AttackTokenPool.AttackKind.RANGED) == 0:
+		fail("the boss took no ranged token for its bolt")
+	Events.restart_requested.emit()
+	if pool.active_count(AttackTokenPool.AttackKind.MELEE) != 0 or pool.active_count(AttackTokenPool.AttackKind.RANGED) != 0:
+		fail("boss tokens survived a restart")
+	_token_cleanup(tree, rig)
+
+
+## A narrow camera 8 m to the side of `at`, looking straight at it.
+func _spot_camera(tree: SceneTree, at: Vector3, side: Vector3) -> Camera3D:
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	tree.root.add_child(cam)
+	cam.global_position = at + side.normalized() * 8.0
+	cam.look_at(at, Vector3.UP)
+	cam.make_current()
+	return cam
+
+
+func _drop_camera(tree: SceneTree, cam: Camera3D) -> void:
+	tree.root.remove_child(cam)
+	cam.free()
+
+
+func test_arm_on_screen_check_reads_the_knuckle_not_the_socket() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.physics_frame
+	var rig: Array = _token_rig(tree, 1)
+	var pool: AttackTokenPool = rig[0]
+	var heart: BossController = rig[1]
+	var arm: BossArm = heart.arms[0]
+	arm.advance(0.05) # out of the wall, idle pose
+	var socket: Vector3 = arm.rig.global_position
+	var knuckle: Vector3 = (arm.get_node("Rig/Fist") as Node3D).global_position
+	var side: Vector3 = (knuckle - socket).cross(Vector3.UP)
+
+	var cam: Camera3D = _spot_camera(tree, knuckle, side)
+	if not pool.is_attacker_on_screen(arm, cam):
+		fail("arm knuckle in view (socket out) read as off-screen")
+	_drop_camera(tree, cam)
+
+	cam = _spot_camera(tree, socket, side)
+	if pool.is_attacker_on_screen(arm, cam):
+		fail("only the arm's wall socket in view read as on-screen")
+	_drop_camera(tree, cam)
+	_token_cleanup(tree, rig)
+
+
+func test_core_on_screen_check_follows_the_hung_iris() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.physics_frame
+	var rig: Array = _token_rig(tree, 3)
+	var pool: AttackTokenPool = rig[0]
+	var heart: BossController = rig[1]
+	var core: BossCore = heart.core
+	core.set_hang_height(8.0)
+	for _i: int in 200:
+		core._physics_process(0.05)
+	var iris: Vector3 = core.get_iris_hitbox().global_position
+	var plinth: Vector3 = core.global_position + Vector3.UP
+
+	var cam: Camera3D = _spot_camera(tree, iris, Vector3.RIGHT)
+	if not pool.is_attacker_on_screen(core, cam):
+		fail("hung core in view (plinth out) read as off-screen")
+	_drop_camera(tree, cam)
+
+	cam = _spot_camera(tree, plinth, Vector3.RIGHT)
+	if pool.is_attacker_on_screen(core, cam):
+		fail("only the plinth in view read as on-screen")
+	_drop_camera(tree, cam)
+	_token_cleanup(tree, rig)

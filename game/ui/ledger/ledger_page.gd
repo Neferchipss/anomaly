@@ -147,16 +147,29 @@ func _remnant_slots(found: Array) -> Array[Dictionary]:
 	return slots
 
 
-## Slot 1 is the open Secret, slot 2 the Tool Secret. A found Tool Secret's id is the tool's id.
+## The tool each Tool Secret needs, by its `secret_id` in the levels' `*_ledger*.tscn` (#1727).
+## `any` opens with either tool.
+const TOOL_SECRET_TOOLS: Dictionary = {
+	&"l1_tool": &"grapple",
+	&"l2_tool": &"grapple",
+	&"l3_tool": &"satchel",
+	&"l4_tool": &"any",
+	&"l5_tool": &"any",
+}
+
+
+## Slot 1 is the open Secret, slot 2 the Tool Secret. A found Tool Secret's tool comes from
+## `TOOL_SECRET_TOOLS`; an unknown id has no tool, so no icon.
 func _secret_slots(found: Dictionary) -> Array[Dictionary]:
 	var open_found := false
+	var tool_found := false
 	var tool_id: StringName = &""
 	for key: Variant in found.keys():
 		if bool(found[key]):
-			tool_id = StringName(str(key))
+			tool_found = true
+			tool_id = TOOL_SECRET_TOOLS.get(StringName(str(key)), &"")
 		else:
 			open_found = true
-	var tool_found: bool = tool_id != &""
 	return [
 		{"found": open_found, "name": Hints.SECRET_OPEN_NAME if open_found else Hints.MISSING_NAME,
 			"hint": "" if open_found else Hints.secret_hint(level_id, false)},
@@ -171,12 +184,17 @@ func _contraband_slots(found: Array) -> Array[Dictionary]:
 		"hint": "" if have else Hints.contraband_hint(level_id)}]
 
 
-## The tool icon only shows once `Skills.is_tool_available` says the tool is owned.
+## The tool icon only shows once `Skills.is_tool_available` says the tool is owned
+## (`any`: the grapple or the satchel).
 func tool_icon_visible(slot_tool: StringName) -> bool:
 	if slot_tool == &"":
 		return false
 	var s: Node = skills if skills != null else Skills
-	return s != null and bool(s.call(&"is_tool_available", slot_tool))
+	if s == null:
+		return false
+	if slot_tool == &"any":
+		return bool(s.call(&"is_tool_available", &"grapple")) or bool(s.call(&"is_tool_available", &"satchel"))
+	return bool(s.call(&"is_tool_available", slot_tool))
 
 
 func _build_header(data: Dictionary) -> void:

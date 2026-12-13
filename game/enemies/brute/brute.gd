@@ -121,6 +121,8 @@ func _ready() -> void:
 	add_to_group(GROUP_BRUTE)
 	if max_health <= 0.0:
 		max_health = Tune.data.brute_max_health
+	# Its own 1.4 s collapse instead of the base squash-and-free (#749): see `_on_died`.
+	auto_cleanup_on_death = false
 	super._ready()
 	if body_meshes.is_empty() and _visual != null:
 		body_meshes.assign(_visual.get_body_meshes())
@@ -360,8 +362,11 @@ func _on_died(_source: Node, by_weakpoint: bool) -> void:
 	_cancel_melee()
 	_state = State.DEAD
 	_ai_velocity = Vector3.ZERO
+	var collapse_s: float = Tune.data.brute_death_collapse_s
 	if _visual != null:
-		_visual.play_death(by_weakpoint)
+		_visual.play_death(by_weakpoint, collapse_s)
+	# Game time, so pause and slow motion hold the body too. Collision is already off (`_die`).
+	get_tree().create_timer(collapse_s, false, true).timeout.connect(queue_free)
 
 
 func _on_drum_hitbox_broken(_weakpoint_id: StringName) -> void:
@@ -885,6 +890,12 @@ func _on_tank_hitbox_broken(_weakpoint_id: StringName) -> void:
 		body_damage_scale = 1.0
 		dealt = damageable.apply_damage(blast, self, false)
 		body_damage_scale = prev_scale
+	if dealt > 0.0:
+		# The blast shows its number at the tank, like any hit (#1725). Not a weakpoint hit: no Rage.
+		var point: Vector3 = global_position
+		if _tank_hitbox is Node3D:
+			point = (_tank_hitbox as Node3D).global_position
+		Events.hit_landed.emit(self, point, global_basis.z, dealt, false, false)
 	tank_detonated.emit(dealt)
 	if not is_dead:
 		apply_stagger(Tune.data.brute_tank_stagger_s, 1.0)

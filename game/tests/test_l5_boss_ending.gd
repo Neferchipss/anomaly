@@ -25,21 +25,23 @@ func test_completes_once_after_silence() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var lvl := await _spawn(tree)
 	var n: Array[int] = [0]
-	var at_ms: Array[int] = [0]
+	var at_s: Array[float] = [0.0]
+	# The same kind of timer the level waits on, not the wall clock: one slow frame moves the two apart.
+	var clock: Array[SceneTreeTimer] = [null]
 	var cb := func(id: StringName, _t: float) -> void:
 		if id == &"level_5":
 			n[0] += 1
-			at_ms[0] = Time.get_ticks_msec()
+			at_s[0] = 60.0 - clock[0].time_left
 	Events.level_completed.connect(cb)
 	await _wait(tree, 1.0)  # let the level's load hitch pass before timing
-	var t0: int = Time.get_ticks_msec()
+	clock[0] = tree.create_timer(60.0, true, false, true) # unscaled, like the level's own wait
 	Events.boss_defeated.emit()
 	Events.boss_defeated.emit()
 	await _wait(tree, 5.0)
 	if n[0] != 1:
 		fail("expected exactly one level_completed, got %d" % n[0])
-	elif at_ms[0] - t0 < 3900 or at_ms[0] - t0 > 4600:
-		fail("completed after %d ms, expected about 4000" % (at_ms[0] - t0))
+	elif at_s[0] < 3.8 or at_s[0] > 4.6:
+		fail("completed after %.2f s, expected about 4" % at_s[0])
 	Events.boss_defeated.emit()
 	await _wait(tree, 0.5)
 	if n[0] != 1:

@@ -38,6 +38,12 @@ const KNOWN_OFF := {
 		"secrets": 0,
 		"reason": "#1510: Level 2 holds only what its three arenas held; #1517 sets the new per-level totals",
 	},
+	&"level_3": {
+		"salvage": 4,
+		"remnants": 0,
+		"secrets": 0,
+		"reason": "#1511 regrouped Level 3 (Rampart, Yard, Foundry); only the three arenas' Ledger props came with it, #1517 gives the new levels their totals",
+	},
 }
 
 var _failed: Array[String] = []
