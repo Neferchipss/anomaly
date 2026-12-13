@@ -1,12 +1,12 @@
 {
- "scene": "res://tools/shots/proof-2021/stage.tscn",
+ "scene": "res://enemies/jackal_pouncer/proof/hero/stage.tscn",
  "output_dir": "res://proof_out",
  "initial_settle_frames": 20,
  "default_settle_frames": 30,
  "shots": [
   {
    "name": "task-2021-1-coil",
-   "spawn_scene": "res://tools/shots/proof-2021/at_1.tscn",
+   "spawn_scene": "res://enemies/jackal_pouncer/proof/hero/at_1.tscn",
    "spawn_position": [
     0,
     0,
@@ -15,7 +15,7 @@
   },
   {
    "name": "task-2021-2-leap",
-   "spawn_scene": "res://tools/shots/proof-2021/at_2.tscn",
+   "spawn_scene": "res://enemies/jackal_pouncer/proof/hero/at_2.tscn",
    "spawn_position": [
     0,
     0,
@@ -24,7 +24,7 @@
   },
   {
    "name": "task-2021-3-landing",
-   "spawn_scene": "res://tools/shots/proof-2021/at_3.tscn",
+   "spawn_scene": "res://enemies/jackal_pouncer/proof/hero/at_3.tscn",
    "spawn_position": [
     0,
     0,
@@ -33,7 +33,7 @@
   },
   {
    "name": "task-2021-4-held",
-   "spawn_scene": "res://tools/shots/proof-2021/at_4.tscn",
+   "spawn_scene": "res://enemies/jackal_pouncer/proof/hero/at_4.tscn",
    "spawn_position": [
     0,
     0,
