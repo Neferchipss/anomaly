@@ -122,14 +122,14 @@ func test_body_weakpoint_rage_and_kill_markers() -> void:
 	if rage_scale <= weakpoint_scale:
 		fail("expected rage marker larger than weakpoint (%s <= %s)" % [rage_scale, weakpoint_scale])
 
-	# Kill confirmation -> large #ff2d3a red flash
+	# Kill confirmation -> large bone-white #f4ecdf flash (red is for Rage hits only)
 	Events.enemy_killed.emit(null, true)
 	if ch.hit_marker_kind != CrosshairScript.HitMarkerKind.KILL:
 		fail("expected KILL hit marker")
 	if not ch.hit_marker_by_weakpoint:
 		fail("expected hit_marker_by_weakpoint true for weakpoint kill")
-	if ch.get_hit_marker_color() != Color("ff2d3a"):
-		fail("expected kill marker colour #ff2d3a, got %s" % ch.get_hit_marker_color())
+	if ch.get_hit_marker_color() != Color("f4ecdf"):
+		fail("expected kill marker colour #f4ecdf, got %s" % ch.get_hit_marker_color())
 	if not is_equal_approx(ch.hit_marker_duration_s, Tune.data.crosshair_kill_duration_s):
 		fail("kill duration did not come from Tune.data")
 

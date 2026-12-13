@@ -819,3 +819,8 @@ func is_weakpoint_lit() -> bool:
 func kill_weakpoint() -> void:
 	if _damageable.health > 0.0:
 		_damageable.apply_damage(_damageable.health, null, true)
+
+
+## Where the attack visibly starts; the shared token pool's on-screen check reads it.
+func get_attack_visibility_point() -> Vector3:
+	return _tip

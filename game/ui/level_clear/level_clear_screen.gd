@@ -10,7 +10,6 @@ signal next_level_requested(scene_path: String)
 
 const GROUP_END_CARD := &"end_card"
 
-const ShaderWarmupScript := preload("res://core/shader_warmup.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
 const GROUP_DEATH_SCREEN := &"death_screen"
@@ -315,10 +314,7 @@ func _leave(scene_path: String) -> void:
 	closed.emit()
 	if not allow_scene_change:
 		return
-	if scene_path == MAIN_MENU_SCENE_PATH:
-		get_tree().change_scene_to_file(scene_path)
-	else:
-		ShaderWarmupScript.go_to_level(get_tree(), scene_path)
+	SceneLoader.go(scene_path)
 
 
 func _death_screen_up() -> bool:

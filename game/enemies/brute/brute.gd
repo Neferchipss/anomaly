@@ -121,6 +121,8 @@ func _ready() -> void:
 	add_to_group(GROUP_BRUTE)
 	if max_health <= 0.0:
 		max_health = Tune.data.brute_max_health
+	# Its own 1.4 s collapse instead of the base squash-and-free (#749): see `_on_died`.
+	auto_cleanup_on_death = false
 	super._ready()
 	if body_meshes.is_empty() and _visual != null:
 		body_meshes.assign(_visual.get_body_meshes())
@@ -360,8 +362,11 @@ func _on_died(_source: Node, by_weakpoint: bool) -> void:
 	_cancel_melee()
 	_state = State.DEAD
 	_ai_velocity = Vector3.ZERO
+	var collapse_s: float = Tune.data.brute_death_collapse_s
 	if _visual != null:
-		_visual.play_death(by_weakpoint)
+		_visual.play_death(by_weakpoint, collapse_s)
+	# Game time, so pause and slow motion hold the body too. Collision is already off (`_die`).
+	get_tree().create_timer(collapse_s, false, true).timeout.connect(queue_free)
 
 
 func _on_drum_hitbox_broken(_weakpoint_id: StringName) -> void:
