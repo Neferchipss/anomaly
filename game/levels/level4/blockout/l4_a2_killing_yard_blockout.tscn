@@ -919,13 +919,13 @@ start_locked = true
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27.1, 0, -4)
 
 [node name="chute_w2" parent="Arena/SpawnPoints" instance=ExtResource("5_chute")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27.1, 0, 5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27.1, 0, -0.5)
 
 [node name="chute_e1" parent="Arena/SpawnPoints" instance=ExtResource("5_chute")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27.1, 0, -17)
 
 [node name="chute_e2" parent="Arena/SpawnPoints" instance=ExtResource("5_chute")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27.1, 0, 17)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27.1, 0, 0)
 
 [node name="chute_n1" parent="Arena/SpawnPoints" instance=ExtResource("5_chute")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, -22.1)
