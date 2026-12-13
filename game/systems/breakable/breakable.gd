@@ -148,7 +148,8 @@ func _on_explosion(origin: Vector3, radius: float, _force: float, source: Node) 
 	if is_broken or not is_inside_tree():
 		return
 	if global_position.distance_to(origin) <= radius + Tune.data.fun_blast_reach_m:
-		_break(source)
+		if BlastSight.has_clear_line(origin, self, global_position):
+			_break(source)
 
 
 func _on_arena_started(id: StringName) -> void:

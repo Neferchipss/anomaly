@@ -109,7 +109,8 @@ func _on_explosion(origin: Vector3, radius: float, _force: float, _source: Node)
 	if _vent == null or is_open or not _vent_owned():
 		return
 	if _vent.global_position.distance_to(origin) <= radius + Tune.data.secret_kit_vent_reach_m:
-		open()
+		if BlastSight.has_clear_line(origin, self, _vent.global_position):
+			open()
 
 
 func _on_body_entered(body: Node3D) -> void:
