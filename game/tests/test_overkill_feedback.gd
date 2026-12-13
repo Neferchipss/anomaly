@@ -69,6 +69,22 @@ func test_pistol_kill_shows_clamped_number_without_overkill() -> void:
 	_despawn(ctx)
 
 
+## Hot Volley asks for 1000x the health left: the popup shows the health it took, not "60000!".
+func test_instant_kill_shows_the_health_it_took() -> void:
+	var ctx: Dictionary = await _spawn_numbers()
+	var dn: DamageNumbersScript = ctx["dn"]
+	var pair: Array = _target(60.0, ctx["world"])
+	var health: Damageable = pair[1]
+	health.instant_kill_hit = true
+	_shoot(pair[0], health, 60000.0, false, false)
+	var active: Array[DamageNumberScript] = dn.get_active_numbers()
+	if active.size() != 1:
+		fail("expected 1 popup, got %d" % active.size())
+	elif active[0].label.text != "60" or active[0].tag_label.visible:
+		fail("an instant kill on 60 HP should read '60' with no tag, got '%s'" % active[0].label.text)
+	_despawn(ctx)
+
+
 func test_killing_blow_over_the_health_left_shows_raw() -> void:
 	var ctx: Dictionary = await _spawn_numbers()
 	var dn: DamageNumbersScript = ctx["dn"]

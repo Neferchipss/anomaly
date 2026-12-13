@@ -789,12 +789,16 @@ func _damage_hit(
 	var hurtbox := body as HurtboxScript
 	if hurtbox != null and hurtbox.damageable != null:
 		var target: Node = hurtbox.damageable.get_parent()
-		if _hot_volley_kills(target, is_rage_shot):
+		var instant: bool = _hot_volley_kills(target, is_rage_shot)
+		if instant:
 			amount = hurtbox.damageable.health * HOT_VOLLEY_OVERKILL
 		var weak: bool = hurtbox.is_weakpoint
 		var dealt: float = hurtbox.damageable.damage_for(amount, weak)
 		Events.hit_landed.emit(target, point, normal, dealt, weak, is_rage_shot)
+		hurtbox.damageable.instant_kill_hit = instant
 		hurtbox.hit(amount, source)
+		if is_instance_valid(hurtbox) and is_instance_valid(hurtbox.damageable):
+			hurtbox.damageable.instant_kill_hit = false
 		if is_rage_shot:
 			_apply_rage_stagger(target, staggered)
 		return

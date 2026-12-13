@@ -6,6 +6,10 @@ extends Node
 ## Stand-in for "no health limit" while `raw_damage_for` asks for the unclamped damage.
 const UNCLAMPED_HEALTH := 1.0e30
 
+## Set by a weapon around a hit that kills whatever the health is (Hot Volley): its huge amount is no real
+## damage number, so the raw damage is the health it took.
+var instant_kill_hit: bool = false
+
 signal damaged(amount: float, source: Node, is_weakpoint: bool)
 signal died(source: Node, by_weakpoint: bool)
 ## Same hit as `damaged`, with the damage before it was clamped to the health left (`raw_amount`)
@@ -50,6 +54,8 @@ func damage_for(amount: float, is_weakpoint := false) -> float:
 ## The damage of this hit before it is clamped to the health left (a 200 Rage shot on 60 HP: 200).
 ## Asks `damage_for()` (so subclass multipliers count) with the health clamp lifted.
 func raw_damage_for(amount: float, is_weakpoint := false) -> float:
+	if instant_kill_hit:
+		return damage_for(amount, is_weakpoint)
 	var saved: float = health
 	health = UNCLAMPED_HEALTH
 	var raw: float = damage_for(amount, is_weakpoint)
