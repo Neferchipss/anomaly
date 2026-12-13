@@ -216,7 +216,7 @@ func test_tool_and_parry_sections_state_the_tuned_numbers() -> void:
 		["## Satchel charge", "%s damage" % _num(t.satchel_damage), "satchel_damage"],
 		["## Satchel charge", "within %s m" % _num(t.satchel_radius_m), "satchel_radius_m"],
 		["## Parry", "gives %s Rage" % _num(t.rage_gain_parry), "rage_gain_parry"],
-		["## Parry", "once every %s seconds" % _num(t.satchel_parry_drop_cooldown_s), "satchel_parry_drop_cooldown_s"],
+		["## Parry", "once every %s seconds" % _num(t.skill_return_charge_limit_s), "skill_return_charge_limit_s"],
 	]
 	for check: Array in checks:
 		var section := _section(text, check[0])

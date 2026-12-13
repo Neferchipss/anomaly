@@ -27,11 +27,6 @@ Pause: Escape, or Start on a gamepad.
 - **Assault rifle (2):** sweeping fire that clears packs at mask height.
 - **Volley (3):** a close, wide burst for rear tanks.
 
-## Tools
-
-- **Grapple:** The grapple is one press. `jump` during the pull lets go early and throws you upward.
-- **Satchel:** The satchel is thrown; press it again to detonate. It blasts you upward with no self-damage.
-
 ## Rage
 
 Rage fills as you hit weakpoints and parry. When the bar is full, press Activate Rage to turn on Rage for 8 seconds. While it lasts, your next trigger pull is a Rage shot: 200 damage, or 500 on a weakpoint. Press Activate Rage again during Rage for the Rage Burst, an 8 m shockwave that staggers nearby enemies. Rage gives you the dash, too. Rage does not refill while it is on, so it cannot chain.
@@ -43,11 +38,11 @@ Rage fills as you hit weakpoints and parry. When the bar is full, press Activate
 
 ## Grapple
 
-Press Grapple while you look at a placed grapple point within 25 m that you can see, and it pulls you to it. Press Jump during the pull to let go early and fly on. The same point locks for 2 seconds after you use it. You can shoot, reload and parry while you are pulled.
+The grapple is one press. Press Grapple while you look at a placed grapple point within 25 m that you can see, and it pulls you to it. Pressing `jump` during the pull lets go early and throws you upward, and you keep your speed. The same point locks for 2 seconds after you use it. You can shoot, reload and parry while you are pulled.
 
 ## Satchel charge
 
-You carry up to 3 satchels. Throw one, then press Throw satchel again to set it off, even while it is still in flight. The blast deals 80 damage within 5 m. It does not hurt you, and a blast at your feet launches you into the air (a blast jump).
+You carry up to 3 satchels. The satchel is thrown; press it again to detonate, even while it is still in flight. The blast deals up to 80 damage within 5 m. A blast at your feet is a blast jump: it blasts you upward with no self-damage.
 
 ## Parry
 
