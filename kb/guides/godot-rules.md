@@ -67,3 +67,6 @@ A limit kept with `Time.get_ticks_msec()` runs on while the game is paused. Coun
 
 ## Skeleton-driven nodes
 A `BoneAttachment3D` only catches up with its bone at the end of the frame. To place something on a posed part in the same frame (a hitbox after a manual `AnimationTree.advance`), build the transform from `Skeleton3D.get_bone_global_pose()`, as `BruteVisual._follow_hitbox` does.
+
+## Giving the player a tool in a test
+`ToolUnlocks.unlock()` emits `Events.tool_unlocked`, which opens the ITEM OBTAINED card and pauses the tree until a key is pressed: the player then stands still and every check reads as "nothing happened". Use `start_with()`, which emits nothing.
