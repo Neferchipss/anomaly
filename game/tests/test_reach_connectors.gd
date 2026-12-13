@@ -18,6 +18,9 @@ const CABLE_BOX := Vector4(-12.2, 12.2, -214.5, 6.2)
 const CABLE_TOP := 30.2
 const INTAKE_BOX := Vector4(-15.2, 15.2, -227.8, 4.6)
 const INTAKE_TOP := 40.2
+## The Spine is a sealed hall: walls, and a ceiling with its underside at 41.
+const SPINE_BOX := Vector4(-44.0, 44.0, -243.5, 7.0)
+const SPINE_TOP := 41.0
 
 ## [name, feet, direction to drift in once high]
 const GAP_CLIMBS: Array = [
@@ -44,6 +47,14 @@ const INTAKE_CLIMBS: Array = [
 	["overlook deck, east", Vector3(12, -16, -215), Vector3(1, 0, 0)],
 ]
 
+const SPINE_CLIMBS: Array = [
+	["exit landing, back over the start", Vector3(0, 0, 0), Vector3(0, 0, 1)],
+	["exit landing, west rail", Vector3(-13.5, 0, -15), Vector3(-1, 0, 0)],
+	["terminal landing, east rail", Vector3(9.5, 6, -106), Vector3(1, 0, 0)],
+	["top deck, west rail", Vector3(-6.5, 14, -214), Vector3(-1, 0, 0)],
+	["top deck, far end", Vector3(0, 14, -239), Vector3(0, 0, -1)],
+]
+
 var _failed: Array[String] = []
 
 
@@ -63,6 +74,12 @@ func test_no_satchel_climb_leaves_the_cable_catwalk() -> void:
 ## roof above the descent (z < -40 above the header's top).
 func test_no_satchel_climb_leaves_the_breach_intake() -> void:
 	await _try_all(LEVEL_5, INTAKE, INTAKE_CLIMBS, INTAKE_BOX, INTAKE_TOP, Vector2(-41.0, 24.0))
+
+
+## Already sealed before #1997: walls and ceiling stay that way. A climb that ends falling is cut short,
+## before the fall reset kills the player.
+func test_no_satchel_climb_leaves_the_spine_catwalk() -> void:
+	await _try_all(LEVEL_5, SPINE, SPINE_CLIMBS, SPINE_BOX, SPINE_TOP, Vector2(-INF, INF), -8.0)
 
 
 ## A drop off the spine bridge must reset the player: the core floor 34 m down is not a place to stand.
@@ -222,14 +239,14 @@ func test_connector_pickups_are_reached_on_foot() -> void:
 
 
 func _try_all(path: String, piece_path: String, climbs: Array, box: Vector4, top_y: float,
-		roof: Vector2 = Vector2(-INF, INF)) -> void:
+		roof: Vector2 = Vector2(-INF, INF), fell_y: float = -INF) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load(tree, path)
 	var player: Player = scene.get_node(^"Player") as Player
 	var piece: Node3D = scene.get_node(NodePath(piece_path)) as Node3D
 	(player.get_node(^"ToolUnlocks") as ToolUnlocks).start_with([&"grapple", &"satchel"])
 	for climb: Array in climbs:
-		var found: String = await _climb(tree, player, piece, climb[1], climb[2], box, top_y, roof)
+		var found: String = await _climb(tree, player, piece, climb[1], climb[2], box, top_y, roof, fell_y)
 		if not found.is_empty():
 			fail("%s: %s" % [climb[0], found])
 	_free(tree, scene)
@@ -264,7 +281,7 @@ func _place(tree: SceneTree, player: Player, piece: Node3D, feet: Vector3, settl
 ## Jump, then throw and set off every satchel underfoot, drifting along `drift` once high. Empty when the player
 ## stayed inside `box`, under `top_y` and off the roof, else where it got to.
 func _climb(tree: SceneTree, player: Player, piece: Node3D, from: Vector3, drift: Vector3, box: Vector4,
-		top_y: float, roof: Vector2) -> String:
+		top_y: float, roof: Vector2, fell_y: float) -> String:
 	var satchel: Node = player.get_node(^"Abilities/Satchel")
 	satchel.call(&"clear_live_charge")
 	satchel.call(&"set_satchel_count", Tune.data.satchel_max)
@@ -289,6 +306,8 @@ func _climb(tree: SceneTree, player: Player, piece: Node3D, from: Vector3, drift
 				or (at.z < roof.x and at.y > roof.y):
 			out = at
 			break  # before a fall kills him: the next attempt teleports him back
+		if at.y < fell_y:
+			break
 		if fuse < 0 and player.velocity.y < 6.0 and tick > 5:
 			if satchel.call(&"throw_charge"):
 				fuse = 9
