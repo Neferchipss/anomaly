@@ -72,11 +72,9 @@ const FIND_SPOTS: Dictionary = {
 	# Furnace Foundry: the corners
 	"L3Ledger/Breakables/M01_YardCrate": Vector3(-24.1, 0.0, -116.0),
 	"L3Ledger/Breakables/M02_YardDrum": Vector3(11.0, 0.0, -149.5),
-	# #1948: no lone props on the open floor. The two Foundry drum and crate stand against the side walls, the Yard jar
-	# at the foot of the south-east tank trap.
+	# #1948: no lone props on the open floor, the Foundry's drum and crate stand against the side walls
 	"L3Ledger/Breakables/M06_FoundryDrum": Vector3(-26.0, 0.0, -133.0),
 	"L3Ledger/Breakables/M07_FoundryCrate": Vector3(13.8, 0.0, -133.0),
-	"L4Ledger/Breakables/M10_YardJar": Vector3(20.0, 5.0, -75.6),
 	"L4Ledger/Remnants/R4_Spoon": Vector3(-23.5, 0.0, -149.0),
 	# Secrets: the padlock one against the Yard's west wall, the tool one behind the Rampart's drop-in (south-east
 	# corner), its sign up in the start alcove (signs stay clear of chutes and lockdown volumes)
