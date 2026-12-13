@@ -8,14 +8,16 @@ extends RefCounted
 ## (`rage_gain_parry`) per enemy. Every enemy counts as parryable (a generous cap). Pure data: reads
 ## the first arena scene's wave list, the wave `.tres` files and the enemy scenes; nothing runs.
 ##
-## Level 1 stays dark by the #1073 rule (no Rage at all). That rule is not merged yet, so Level 1 is
-## skipped and shown as "skipped" in the table. Set LEVEL1_RULE_PENDING to false when #1073 merges.
+## Level 1 has its own rule (#1073): Rage is dark in the Dry Cistern and switches on as the Windmill
+## Basin locks. So Level 1's "arena can fill the bar" check reads the Windmill Basin, and the
+## "first wave must not fill it" check is not applied there (it is not the level's first arena).
 ##
 ## `KNOWN_GAPS`: check id -> {measured, note}. A gap prints WARN instead of failing; fix it in a
 ## balance pass and delete the entry.
 
 const TUNING_PATH := "res://core/tuning.tres"
-const LEVEL1_RULE_PENDING := true
+## Level 1's Rage arena (#1073): the "arena can fill the bar" check runs here, not on its first arena.
+const LEVEL1_RAGE_ARENA := "res://levels/level1/l1_a2_windmill_basin.tscn"
 ## First arena of each level.
 const FIRST_ARENAS := {
 	1: "res://levels/level1/l1_a1_dry_cistern.tscn",
@@ -107,19 +109,18 @@ func test_first_wave_never_fills_rage() -> void:
 		return
 	print("  level | wave-1 max Rage | arena max Rage | note")
 	for level: int in FIRST_ARENAS:
-		var waves: Array[String] = _read_arena_wave_paths(FIRST_ARENAS[level])
+		var arena_path: String = LEVEL1_RAGE_ARENA if level == 1 else String(FIRST_ARENAS[level])
+		var waves: Array[String] = _read_arena_wave_paths(arena_path)
 		if waves.is_empty():
-			fail("Level %d: no waves found in %s" % [level, FIRST_ARENAS[level]])
+			fail("Level %d: no waves found in %s" % [level, arena_path])
 			continue
 		var wave1: float = _wave_max_rage(waves[0], t)
 		var arena: float = 0.0
 		for w: String in waves:
 			arena += _wave_max_rage(w, t)
-		if level == 1 and LEVEL1_RULE_PENDING:
-			print("  %5d | %15.1f | %14.1f | skipped: #1073 (Rage dark in Level 1) not merged" % [level, wave1, arena])
-			continue
-		print("  %5d | %15.1f | %14.1f |" % [level, wave1, arena])
-		if wave1 >= t.rage_max:
+		var note: String = "Windmill Basin (Rage is dark in the Dry Cistern, #1073); fill check only" if level == 1 else ""
+		print("  %5d | %15.1f | %14.1f | %s" % [level, wave1, arena, note])
+		if level != 1 and wave1 >= t.rage_max:
 			_check("L%d_wave1_not_full" % level, "Level %d wave 1 can earn %.1f Rage (must stay under %.0f, so the bar can't be full before wave 2)" % [level, wave1, t.rage_max])
 		if arena < t.rage_max:
-			_check("L%d_arena_fillable" % level, "Level %d arena 1 can earn only %.1f Rage in all %d waves (needs >= %.0f so Rage is available once per arena)" % [level, arena, waves.size(), t.rage_max])
+			_check("L%d_arena_fillable" % level, "Level %d arena %s can earn only %.1f Rage in all %d waves (needs >= %.0f so Rage is available once per arena)" % [level, arena_path.get_file().get_basename(), arena, waves.size(), t.rage_max])
