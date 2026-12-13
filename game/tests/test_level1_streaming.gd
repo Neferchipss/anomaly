@@ -60,8 +60,8 @@ func test_walking_the_route_switches_pieces() -> void:
 		fail("A1 arena state changed by streaming")
 	if _count(a2) != a2_nodes_before:
 		fail("A2 node count changed by streaming")
-	# The wreck stays visible from everywhere.
-	var wreck: Node3D = level.get_node_or_null("WreckLandmark") as Node3D
+	# The team's wreck stays visible from everywhere.
+	var wreck: Node3D = level.get_node_or_null("WreckBackdrop") as Node3D
 	if wreck == null or not wreck.is_visible_in_tree():
 		fail("wreck landmark must stay visible while A2 is off")
 	_cleanup(tree, level)
