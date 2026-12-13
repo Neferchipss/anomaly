@@ -84,10 +84,18 @@ func _run(path: String) -> void:
 		# The panel is only up when warm-ups run (or a test forces both).
 		await cover.call(&"warm_up", tree.current_scene)
 	cover.call(&"set_active", false)
-	tree.paused = false
+	# A focus or pad loss during the warm-up opens the level's pause card: stay paused behind it.
+	tree.paused = _pause_card_open()
 	panel = null
 	cover.queue_free()
 	finished.emit(path, error)
+
+
+func _pause_card_open() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(&"pause_menu"):
+		if node.call(&"is_menu_open"):
+			return true
+	return false
 
 
 func _load_threaded(path: String, cover: Node) -> PackedScene:
