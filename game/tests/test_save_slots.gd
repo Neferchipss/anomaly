@@ -545,6 +545,88 @@ func test_title_continue_new_game_and_load_game() -> void:
 	(menu.get_node("%NewGameButton") as Button).pressed.emit()
 	if _went_to != [LEVELS[0]] or slots.call(&"is_empty", 2):
 		fail("NEW GAME should start Level 1 and keep slot 2")
+
+	# Now an autosave exists (the new game's): NEW GAME asks first, focus on the safe answer.
+	if slots.call(&"is_empty", 0):
+		fail("starting a new game should have written the autosave")
+	var new_game: Button = menu.get_node("%NewGameButton") as Button
+	# The title maps pad B onto ui_cancel, so B and Escape take the same path.
+	for answer: String in ["B / Escape", "NO", "START OVER"]:
+		_went_to.clear()
+		new_game.grab_focus()
+		new_game.pressed.emit()
+		if not panel.is_open() or panel.mode() != SaveSlotsPanel.Mode.NEW_GAME or not panel.is_confirm_open():
+			fail("NEW GAME with an autosave should ask first")
+			break
+		var no: Button = panel.get_node("%NoButton") as Button
+		if menu.get_viewport().gui_get_focus_owner() != no:
+			fail("the NEW GAME question should start on NO, focus on %s" % menu.get_viewport().gui_get_focus_owner())
+		match answer:
+			"B / Escape":
+				_key_cancel(panel)
+			"NO":
+				no.pressed.emit()
+			"START OVER":
+				(panel.get_node("%YesButton") as Button).pressed.emit()
+		await _ticks(1)
+		if panel.is_open():
+			fail("%s should close the NEW GAME question" % answer)
+		if answer == "START OVER":
+			if _went_to != [LEVELS[0]] or slots.call(&"is_empty", 2):
+				fail("START OVER should start Level 1 and keep slot 2, went %s" % [_went_to])
+		elif not _went_to.is_empty() or menu.get_viewport().gui_get_focus_owner() != new_game:
+			fail("%s should start nothing and give focus back to NEW GAME (went %s)" % [answer, _went_to])
 	_drop(menu)
 	_drop(slots)
+	_clean()
+
+
+## #1959 review: upgrades bought on the title (or the level-clear screen) after the last autosave survive CONTINUE.
+func test_skills_bought_on_the_title_survive_continue() -> void:
+	await _tree().process_frame
+	_clean()
+	_mute_real_skills(true)
+	var skills: Node = _skills()
+	var slots: Node = _slots(func() -> void: skills.call(&"reload"))
+	slots.set(&"autosave_enabled", true)
+	_tree().root.add_child(slots)
+	skills.call(&"award", &"test_points", 3)
+	slots.set(&"level_path", LEVELS[1])
+	slots.call(&"write_slot", 0, slots.call(&"capture"))
+	await _ticks(1)
+	slots.call(&"write_slot", 2, slots.call(&"capture"))  # A manual save after the autosave.
+	slots.set(&"level_path", "")  # Back on the title.
+
+	if not bool(skills.call(&"buy", &"quick_hands")):
+		fail("test setup: could not buy Quick Hands")
+	var free_after_buy: int = skills.call(&"points_free")
+	await _ticks(2)
+	var newest: int = slots.call(&"newest_slot")
+	if newest != 0:
+		fail("after a purchase CONTINUE should pick the autosave, picks slot %d" % newest)
+	_went_to.clear()
+	if slots.call(&"load_slot", newest) != OK:
+		fail("CONTINUE (load_slot %d) failed" % newest)
+	if not bool(skills.call(&"owns", &"quick_hands")) or int(skills.call(&"points_free")) != free_after_buy:
+		fail("CONTINUE lost the purchase: owns %s, %d free (expected %d)" % [skills.call(&"owned_ids"),
+				skills.call(&"points_free"), free_after_buy])
+	if _went_to != [LEVELS[1]]:
+		fail("CONTINUE should go back to Level 2, went %s" % [_went_to])
+	await _ticks(2)
+	# Loading must not save the loaded files back over the autosave on its own.
+	var autosave: Dictionary = slots.call(&"read_slot", 0)
+	if not String(autosave["files"].get("skills", "")).contains("quick_hands"):
+		fail("the autosave should hold the purchase")
+
+	# A purchase in a fight waits for the arena's clear (which autosaves anyway).
+	var before: float = float(slots.call(&"read_slot", 0)["saved_unix"])
+	slots.set(&"level_path", LEVELS[1])
+	slots.set(&"_in_fight", true)
+	skills.call(&"refund_all")
+	await _ticks(2)
+	if float(slots.call(&"read_slot", 0)["saved_unix"]) != before:
+		fail("a skill change in a fight should not rewrite the autosave")
+	_drop(slots)
+	_drop(skills)
+	_mute_real_skills(false)
 	_clean()

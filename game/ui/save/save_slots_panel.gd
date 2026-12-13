@@ -4,15 +4,18 @@ extends CanvasLayer
 ## manual slots, asking before it overwrites one. LOAD mode (title LOAD GAME) lists the autosave and the five
 ## slots with level, arena, play time and date; picking one emits `load_chosen`, DELETE removes a slot after a
 ## confirm. A damaged slot shows as damaged: it cannot be loaded but can be deleted or saved over.
+## NEW_GAME mode (title NEW GAME while an autosave exists) only asks whether to start over; focus starts on NO.
 ## Mouse, keys and pad: A presses the focused button and B backs out (the confirm first), on release, as on the
 ## pause menu.
 
-enum Mode { SAVE, LOAD }
+enum Mode { SAVE, LOAD, NEW_GAME }
 
 ## The panel closed (BACK, Escape or B). The menu that opened it takes focus back.
 signal closed()
 ## LOAD mode: the player picked this slot. The title menu loads it.
 signal load_chosen(slot: int)
+## NEW_GAME mode: the player said yes to starting over. The panel has closed by then.
+signal new_game_chosen()
 
 ## The save slots it shows. Left null it is the `SaveSlots` autoload. Tests set their own.
 var save_slots: Node = null
@@ -68,9 +71,19 @@ func open(new_mode: Mode) -> void:
 	_mode = new_mode
 	_is_open = true
 	_pad_armed = JOY_BUTTON_INVALID
+	_confirm.visible = false
+	var asking: bool = _mode == Mode.NEW_GAME
+	_rows_box.visible = not asking
+	_back.visible = not asking
+	if asking:
+		_title.text = "NEW GAME"
+		_note.text = "Your five save slots stay; the autosave becomes the new game's."
+		_clear_rows()
+		_root.visible = true
+		open_confirm(&"new_game", -1)
+		return
 	_title.text = "SAVE GAME" if _mode == Mode.SAVE else "LOAD GAME"
 	_note.text = _save_note() if _mode == Mode.SAVE else "Pick a save to carry on from the start of its arena."
-	_confirm.visible = false
 	refresh()
 	_root.visible = true
 	_focus_first()
@@ -79,18 +92,16 @@ func open(new_mode: Mode) -> void:
 func close() -> void:
 	if not _is_open:
 		return
-	close_confirm(false)
 	_is_open = false
+	_confirm.visible = false
+	_confirm_action = &""
 	_root.visible = false
 	closed.emit()
 
 
 ## Rebuilds the rows from the slots on disk.
 func refresh() -> void:
-	for row: Dictionary in _rows:
-		(row["node"] as Node).queue_free()
-		_rows_box.remove_child(row["node"])
-	_rows.clear()
+	_clear_rows()
 	var first: int = 1 if _mode == Mode.SAVE else 0
 	for slot: int in range(first, int(save_slots.get(&"SLOT_COUNT")) + 1):
 		var info: Dictionary = save_slots.call(&"slot_info", slot)
@@ -111,15 +122,23 @@ func refresh() -> void:
 	UiSfx.hook(self)
 
 
-## "SLOT 2  ·  LEVEL 1 · Outskirts to the Junkyard  ·  Windmill Basin  ·  12:05  ·  13 Dec 2026 14:02"
+## "SLOT 2  ·  LEVEL 1 · Outskirts to the Junkyard" over "Windmill Basin  ·  12:05  ·  13 Dec 2026 14:02"
 static func row_text(info: Dictionary) -> String:
 	var name: String = "AUTOSAVE" if int(info["slot"]) == 0 else "SLOT %d" % int(info["slot"])
 	if bool(info["empty"]):
 		return "%s  ·  EMPTY" % name
 	if bool(info["damaged"]):
 		return "%s  ·  DAMAGED SAVE" % name
-	return "%s  ·  %s  ·  %s  ·  %s  ·  %s" % [name, info["level_name"], info["arena_name"], info["play_time"],
+	# Two lines, so every part shows in full: where you are, then how long and when.
+	return "%s  ·  %s\n%s  ·  %s  ·  %s" % [name, info["level_name"], info["arena_name"], info["play_time"],
 			info["date"]]
+
+
+func _clear_rows() -> void:
+	for row: Dictionary in _rows:
+		(row["node"] as Node).queue_free()
+		_rows_box.remove_child(row["node"])
+	_rows.clear()
 
 
 func slot_button(slot: int) -> Button:
@@ -145,9 +164,16 @@ func open_confirm(action: StringName, slot: int) -> void:
 	_confirm_slot = slot
 	_confirm_return_focus = get_viewport().gui_get_focus_owner() as Button
 	var name: String = "the autosave" if slot == 0 else "SLOT %d" % slot
-	_confirm_label.text = "Overwrite %s with your last checkpoint?" % name if action == &"overwrite" \
-			else "Delete %s? This can't be undone." % name
-	_yes.text = "OVERWRITE" if action == &"overwrite" else "DELETE"
+	match action:
+		&"overwrite":
+			_confirm_label.text = "Overwrite %s with your last checkpoint?" % name
+			_yes.text = "OVERWRITE"
+		&"new_game":
+			_confirm_label.text = "Start over from Level 1? The game in the autosave is lost."
+			_yes.text = "START OVER"
+		_:
+			_confirm_label.text = "Delete %s? This can't be undone." % name
+			_yes.text = "DELETE"
 	_confirm.visible = true
 	_no.grab_focus()
 
@@ -157,6 +183,9 @@ func close_confirm(restore_focus: bool = true) -> void:
 		return
 	_confirm.visible = false
 	_confirm_action = &""
+	if _mode == Mode.NEW_GAME:
+		close()  # The question is the whole panel: NO or B closes it.
+		return
 	if restore_focus and is_instance_valid(_confirm_return_focus) and _confirm_return_focus.is_inside_tree():
 		_confirm_return_focus.grab_focus()
 	elif restore_focus:
@@ -180,6 +209,10 @@ func _on_delete_pressed(slot: int) -> void:
 func _on_yes() -> void:
 	var action: StringName = _confirm_action
 	var slot: int = _confirm_slot
+	if action == &"new_game":
+		close()
+		new_game_chosen.emit()
+		return
 	close_confirm(false)
 	if action == &"overwrite":
 		_save_to(slot)

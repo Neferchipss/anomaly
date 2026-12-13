@@ -261,8 +261,6 @@ theme_override_styles/pressed = SubResource("btn_secondary_pressed")
 theme_override_styles/disabled = SubResource("btn_secondary_pressed")
 theme_override_styles/focus = SubResource("btn_focus")
 alignment = 0
-text_overrun_behavior = 3
-clip_text = true
 text = "SLOT 1"
 
 [node name="DeleteButton" type="Button" parent="Root/Center/Card/Margin/Content/Rows/RowTemplate"]

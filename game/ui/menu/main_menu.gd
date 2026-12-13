@@ -141,6 +141,8 @@ var _force_demos: int = -1
 @onready var _quit_button: ComicButtonScript = %QuitButton
 @onready var _credits_button: ComicButtonScript = %CreditsButton
 var _credits_screen: CreditsScreen
+## The title button that opened the save panel, which takes focus back when it closes.
+var _panel_return_focus: Control
 @onready var _caption_label: Label = %ActionCaptionLabel
 @onready var _demos_panel: PanelContainer = %DemosPanel
 @onready var _demos_list: VBoxContainer = %DemosList
@@ -449,7 +451,17 @@ func start_new_game() -> Error:
 	return save_slots.call(&"start_new_game")
 
 
+## NEW GAME button: with an autosave on disk it asks first (focus on NO), since starting over replaces it.
+func ask_new_game() -> void:
+	if save_slots != null and not bool(save_slots.call(&"is_empty", 0)):
+		_panel_return_focus = _new_game_button
+		_load_panel.open(SaveSlotsPanel.Mode.NEW_GAME)
+		return
+	start_new_game()
+
+
 func open_load_game() -> void:
+	_panel_return_focus = _load_game_button
 	_load_panel.open(SaveSlotsPanel.Mode.LOAD)
 
 
@@ -459,7 +471,9 @@ func get_load_panel() -> SaveSlotsPanel:
 
 func _on_load_panel_closed() -> void:
 	refresh_play_entry()
-	(_load_game_button if _save_row.visible else _play_button).grab_focus()
+	var target: Control = _panel_return_focus if _save_row.visible and is_instance_valid(_panel_return_focus) \
+			else _play_button
+	target.grab_focus()
 
 
 func get_play_scene_path() -> String:
@@ -618,10 +632,11 @@ func _connect_signals() -> void:
 	_level_select_button.pressed.connect(_on_level_select_pressed)
 	_levels_back_button.pressed.connect(_on_levels_back_pressed)
 	_play_button.pressed.connect(_on_play_pressed)
-	_new_game_button.pressed.connect(start_new_game)
+	_new_game_button.pressed.connect(ask_new_game)
 	_load_game_button.pressed.connect(open_load_game)
 	_load_panel.closed.connect(_on_load_panel_closed)
 	_load_panel.load_chosen.connect(load_save)
+	_load_panel.new_game_chosen.connect(start_new_game)
 	_upgrades_button.pressed.connect(open_upgrades)
 	_upgrades_screen.connect(&"closed", _on_upgrades_closed)
 	Events.skill_points_changed.connect(_on_skill_points_changed)

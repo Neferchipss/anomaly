@@ -59,6 +59,10 @@ var last_capture: Dictionary = {}
 var _pending: Dictionary = {}
 ## True while `apply_resume` clears the saved arenas again: their `arena_cleared` is not a new checkpoint.
 var _resuming: bool = false
+## True from an arena's start to its clear: a skill change then waits for the clear's autosave.
+var _in_fight: bool = false
+## True while a load or a new game swaps the files in, so the systems' own change signals don't save back.
+var _swapping: bool = false
 
 
 func _ready() -> void:
@@ -75,6 +79,7 @@ func _ready() -> void:
 	Events.arena_started.connect(_on_arena_started)
 	Events.arena_cleared.connect(_on_arena_cleared)
 	Events.level_completed.connect(_on_level_completed)
+	Events.skills_changed.connect(_on_skills_changed)
 
 
 func _process(delta: float) -> void:
@@ -208,7 +213,7 @@ func load_slot(slot: int) -> Error:
 	if data.get("damaged", false) or not ResourceLoader.exists(String(data["level"])):
 		return ERR_FILE_CORRUPT
 	restore_files(data["files"])
-	_reload()
+	_swap_reload()
 	play_time_s = float(data.get("play_time_s", 0.0))
 	_pending = data
 	return _go(String(data["level"]))
@@ -218,7 +223,7 @@ func load_slot(slot: int) -> Error:
 ## new game's, so CONTINUE never brings back the old one.
 func start_new_game() -> Error:
 	restore_files({})
-	_reload()
+	_swap_reload()
 	play_time_s = 0.0
 	_pending = {}
 	var first: String = level_scene(ProgressScript.LEVELS[0])
@@ -372,6 +377,7 @@ func _first_open_level(progress_text: String) -> StringName:
 # --- Checkpoints ------------------------------------------------------------------------------------------------
 
 func _on_scene_changed() -> void:
+	_in_fight = false
 	var scene: Node = get_tree().current_scene
 	var path: String = scene.scene_file_path if scene != null else ""
 	if not _is_level(path):
@@ -406,6 +412,7 @@ func _capture_level_start() -> void:
 func _on_arena_started(id: StringName) -> void:
 	if level_path == "" or _resuming:
 		return
+	_in_fight = true
 	arena_id = String(id)
 	checkpoint = _player_state()
 	var spawn: Variant = _spawn_of(_find_arena(id))
@@ -415,6 +422,7 @@ func _on_arena_started(id: StringName) -> void:
 
 
 func _on_arena_cleared(id: StringName) -> void:
+	_in_fight = false
 	if level_path == "" or _resuming:
 		return
 	if not cleared.has(String(id)):
@@ -509,6 +517,30 @@ func _go(path: String) -> Error:
 	if change_scene.is_valid():
 		return change_scene.call(path)
 	return SceneLoader.go(path)
+
+
+## Skills bought or refunded outside a fight (title, level clear, pause UPGRADES) go into the autosave's copy of
+## the files at once, so CONTINUE keeps them. In a fight they wait for the arena's clear, which autosaves anyway.
+func _on_skills_changed() -> void:
+	if _swapping or _in_fight or not autosave_enabled:
+		return
+	refresh_autosave_files.call_deferred()
+
+
+## Puts the game's files now into the autosave and makes it the newest save; its level, arena and checkpoint
+## stay. False when there is no readable autosave.
+func refresh_autosave_files() -> bool:
+	var data: Dictionary = read_slot(AUTOSAVE)
+	if data.is_empty() or data.get("damaged", false):
+		return false
+	data["files"] = capture()["files"]
+	return write_slot(AUTOSAVE, data)
+
+
+func _swap_reload() -> void:
+	_swapping = true
+	_reload()
+	_swapping = false
 
 
 func _reload() -> void:
