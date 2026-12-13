@@ -446,18 +446,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 17.5, -196)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.2
 omni_range = 12
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="TerminalWarm" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 17.5, -160)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.0
 omni_range = 8
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="WindowWarm" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.5, -207)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.4
 omni_range = 10
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Dressing" type="Node3D" parent="."]
 script = ExtResource("22_batch")

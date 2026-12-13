@@ -33,6 +33,20 @@ const STRIP: Dictionary = {
 	],
 }
 
+## Section streaming (#780): the three pieces in route order. The joins and the exit corridor stay on.
+const PIECE_ORDER: Array[String] = ["A2HangingDerrick", "A1SlantedBazaar", "A2OverpassPlaza"]
+## World z of the joins: where the Derrick opens into the Bazaar, and the Bazaar into the Plaza.
+const BAZAAR_START_Z := -24.3
+const PLAZA_START_Z := -80.2
+## Level-wide lights and the beacon live in the Derrick piece; they move to the level root so they outlast it.
+const KEPT_FROM_FIRST_PIECE: Array[String] = ["DirectionalLight3D", "WorldEnvironment"]
+const WRECK_HOME := "WreckLandmark"
+## Dressing no Level 2 kit loader builds.
+const DRESSING_ROOTS: Array[String] = [
+	"JunkDressing", "StreetDressing", "Ledger", "L3Ledger", "A2HangingDerrick/Dressing",
+	"A1SlantedBazaar/Dressing", "A2OverpassPlaza/Dressing",
+]
+
 ## Where each arena stood in the old level its layers were authored for. The new spot is the piece's own transform.
 const OLD_DERRICK := Transform3D(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(36, 8, -479.8))
 const OLD_BAZAAR_ORIGIN := Vector3(0.0, -4.72, -257.4)
@@ -51,7 +65,7 @@ const PLAZA_ITEMS: Array[String] = [
 ## alcove and the far end of the exit corridor.
 const TOY_SPOTS: Dictionary = {
 	"Ledger/Toys/YardSign": Vector3(3.4, 3.5, 23.2),
-	"L3Ledger/Toys/ShantySign": Vector3(9.4, -9.27, -143.0),
+	"L3Ledger/Toys/ShantySign": Vector3(9.4, -9.27, -146.3), # 20 m from the Plaza Brute's spawn (test_level_signs)
 }
 ## The Level 3 Remnants carried here take the ids of the two Level 2 ones lost with the dropped connectors,
 ## so they match the catalog and count for this level (#1517 settles the final totals).
@@ -73,6 +87,9 @@ var level_id: StringName = &"level_2"
 
 var _ambience: Node = null
 var _wreck: Node3D = null
+var _streaming: LevelStreaming = null
+var _player: Node3D = null
+var _piece_index: int = -1
 
 
 func _enter_tree() -> void:
@@ -161,6 +178,44 @@ func _ready() -> void:
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
 		unlocks.call(&"start_with", START_TOOLS)
+	for dressing: String in DRESSING_ROOTS:
+		var root := get_node_or_null(NodePath(dressing)) as Node3D
+		if root != null:
+			LevelStreaming.apply_visibility_range(root, true)
+	_setup_streaming()
+
+
+func _setup_streaming() -> void:
+	for node_name: String in KEPT_FROM_FIRST_PIECE:
+		var node: Node = get_node_or_null(NodePath("%s/%s" % [PIECE_ORDER[0], node_name]))
+		if node != null:
+			node.reparent(self)
+	if _wreck != null and _wreck.get_parent() != self:
+		_wreck.reparent(self, true)
+		_wreck.name = WRECK_HOME
+	var pieces: Array[Node3D] = []
+	for piece_name: String in PIECE_ORDER:
+		pieces.append(get_node_or_null(NodePath(piece_name)) as Node3D)
+	_player = get_node_or_null(^"Player") as Node3D
+	_streaming = LevelStreaming.new(pieces, 1)
+	_stream_to_player()
+
+
+## Route index of the piece a world point is in. The route runs straight down -z.
+static func piece_index_at(p: Vector3) -> int:
+	if p.z > BAZAAR_START_Z:
+		return 0
+	return 1 if p.z > PLAZA_START_Z else 2
+
+
+## Switches the pieces if the player changed piece (also the immediate pass at level start).
+func _stream_to_player() -> void:
+	if _streaming == null or _player == null:
+		return
+	var idx: int = piece_index_at(_player.global_position)
+	if idx != _piece_index:
+		_piece_index = idx
+		_streaming.update(idx)
 
 
 ## Side task (#1515): behind the Plaza's exit a ramp climbs to a shutter in the Plaza's north wall that opens
@@ -188,6 +243,7 @@ func open_loopback() -> void:
 
 
 func _process(_delta: float) -> void:
+	_stream_to_player()
 	if _ambience == null or _wreck == null:
 		return
 	var cam: Camera3D = get_viewport().get_camera_3d()

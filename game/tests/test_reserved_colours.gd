@@ -17,6 +17,7 @@ const RESERVED := {
 }
 ## "res://levels/...tscn:<node path>/<property>" -> why this use is a gameplay use.
 const ALLOWED := {
+	"res://levels/props/practice_target.tscn:Head/Mesh/mesh.material.emission": "the practice target's head is a real weakpoint: the onboarding teaches amber = aim here",
 	"res://levels/props/grapple_point.tscn:SignifierRing/mesh.material.shader_parameter/highlight_color": "grapple point ring glows acid green while the player is in range (art bible: grapple point in range)",
 }
 

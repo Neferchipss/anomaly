@@ -311,7 +311,7 @@ On claim, the worker posts ONE comment on the issue and keeps editing it. It mus
 - Log timestamps are ISO-8601 UTC.
 
 ## Tests
-Where a "Done when" line can be checked by a machine, the task includes a headless Godot test for it under `game/tests/`. The build check runs every test on every PR (the whole suite, in 4 shards). Things only a human can judge (feel, looks) go to a milestone playtest instead.
+Where a "Done when" line can be checked by a machine, the task includes a headless Godot test for it under `game/tests/`. The build check runs the tests related to the PR's diff; the whole suite (4 shards) runs on the merge train, where about 8 reviewed PRs are tested together on current main, and on main itself. Nothing merges without a green train. Things only a human can judge (feel, looks) go to a milestone playtest instead.
 
 **Locally, workers run only the related tests, never the whole suite** (2026-12-11): `node scripts/agent-tools.mjs test --changed` before pushing (it picks the tests related to the branch's diff vs `origin/main` and prints which), plus `--only <file,...>` for any test the task names. A new test must first be seen to fail without the fix. If CI fails on your PR, fixing it is part of your task.
 

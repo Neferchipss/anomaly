@@ -42,6 +42,8 @@ const BLAST_EVERY_S := 10.0
 const STRAFE_LEG_S := 4.0
 ## Seconds between the player dying and the bot pressing "restart" on its stand-in death screen.
 const RESTART_DELAY_S := 1.0
+## Seconds on one gun mode before this bot tries the next one.
+const BOSS_ROTATE_INTERVAL_S := 5.0
 
 enum Blast { IDLE, DETONATE_JUMP, AIRBORNE, DETONATE_THROW }
 
@@ -61,6 +63,9 @@ var _death_screen: Node = null
 var _restart_left: float = -1.0
 var _hook_tries: int = 0
 var _grappled_phase: int = 0
+var _blocked_s: float = 0.0
+var _detour_left: float = 0.0
+var _detour_side: float = 1.0
 var _breath_wait_s: float = -1.0
 var _swiping: Dictionary = {}
 var _jabbing: Dictionary = {}
@@ -75,6 +80,7 @@ var grapples_used_in_phase: int = 0
 ## Prints phase changes and deaths while it runs (`--verbose`).
 var verbose: bool = false
 var _last_damage_source: String = ""
+var _mode_held_s: float = 0.0
 
 
 func _init() -> void:
@@ -142,8 +148,11 @@ func start_run() -> void:
 	if hud != null:
 		_world_root.remove_child(hud)
 		hud.free()
-	_boss = RIG_SCENE.instantiate() as BossController
-	_world_root.add_child(_boss)
+	# the hall brings its own heart (#565); a hall without one gets the rig here
+	_boss = _stage_heart()
+	if _boss == null:
+		_boss = RIG_SCENE.instantiate() as BossController
+		_world_root.add_child(_boss)
 	_rig_wired = false
 	if _stage.has_signal(&"fight_started"):
 		_stage.connect(&"fight_started", _on_fight_started)
@@ -187,9 +196,28 @@ func _exit_tree() -> void:
 	super._exit_tree()
 
 
+## The boss the stage made for itself, or null.
+func _stage_heart() -> BossController:
+	if _stage == null or not _stage.has_method(&"get_heart"):
+		return null
+	return _stage.call(&"get_heart") as BossController
+
+
+## A new attempt gets a new heart from the stage: follow it.
+func _sync_heart() -> void:
+	var heart: BossController = _stage_heart()
+	if heart != null and heart != _boss:
+		_boss = heart
+		_rig_wired = false
+		_wire_rig()
+
+
 func _on_fight_started(_body: Node3D) -> void:
 	_fight_started = true
+	_sync_heart()
 	_wire_rig()
+	if _stage_heart() != null:
+		return # the stage starts its own heart and keeps the phase in step
 	_boss.begin() # a no-op when the fight is already on (the player came back after a death)
 	if _boss.current_phase() >= 1:
 		# the stage re-enters Phase 1 after this signal; put it back where the boss is
@@ -232,6 +260,7 @@ func _on_player_damaged_bot(amount: float, _left: float, source: Node) -> void:
 
 
 func _on_player_respawned_bot() -> void:
+	_sync_heart()
 	_grappled_phase = 0
 	_hook_tries = 0
 	grapples_used_in_phase = 0
@@ -288,6 +317,9 @@ func _physics_process(delta: float) -> void:
 	_mode_held_s += delta
 	_grapple_cd = maxf(0.0, _grapple_cd - delta)
 
+	# a death in Phase 2 or 3 comes back to that phase with the fight still on: no trigger to walk into
+	if not _fight_started and bool(_stage.call(&"is_fight_active")):
+		_fight_started = true
 	if not _fight_started:
 		_walk_into_trigger(delta)
 		return
@@ -375,7 +407,7 @@ func _step_grapple(delta: float) -> bool:
 		# under the ledge there is no line to the hook: step in toward the plinth
 		var here: Vector3 = _player.global_position
 		if Vector2(here.x, here.z).length() > 15.0:
-			_walk_toward(Vector3(0.0, here.y, 0.0))
+			_walk_toward(_around_blocks(here, delta))
 		else:
 			_release_movement_actions()
 	elif _player.global_position.distance_to(hook.global_position) > Tune.data.grapple_range_m - 6.0:
@@ -391,6 +423,22 @@ func _step_grapple(delta: float) -> bool:
 			grapples_used_in_phase += 1
 			_release_movement_actions()
 	return true
+
+
+## Where to step to reach the plinth from `here`: straight in, or sideways for a second when one of the
+## hall's floor blocks stands in the way (the other way round if that did not help either).
+func _around_blocks(here: Vector3, delta: float) -> Vector3:
+	var inward := Vector3(-here.x, 0.0, -here.z).normalized()
+	_detour_left = maxf(0.0, _detour_left - delta)
+	var v: Vector3 = (_player as CharacterBody3D).velocity
+	_blocked_s = _blocked_s + delta if Vector2(v.x, v.z).length() < 1.0 else 0.0
+	if _blocked_s > 0.4:
+		_blocked_s = 0.0
+		_detour_left = 1.0
+		_detour_side = -_detour_side
+	if _detour_left > 0.0:
+		return here + inward.rotated(Vector3.UP, PI / 2.0 * _detour_side) * 5.0
+	return Vector3(0.0, here.y, 0.0)
 
 
 ## The hooks in order of distance, moving on to the next one every half second without a pull.
@@ -520,6 +568,33 @@ func _get_target_aim_point(target: Node3D, prefer_weakpoint: bool) -> Vector3:
 
 func _is_fodder(node: Node3D) -> bool:
 	return _enemies_container != null and _enemies_container.is_ancestor_of(node)
+
+
+## The boss's weakpoints are far off, so this bot keeps picking by range: the arena runner's
+## turn-taking (#1540) would spend Volley's turns out of its reach and never get past Climb.
+func _choose_weapon_mode(current: StringName, in_mag: int, res: int, target_dist: float) -> StringName:
+	if (in_mag <= 0 and res == 0) or _mode_switch_cd > 0.0:
+		return super._choose_weapon_mode(current, in_mag, res, target_dist)
+
+	var preferred: StringName = current
+	if target_dist <= VOLLEY_RANGE_M and _mode_has_ammo(&"volley"):
+		preferred = &"volley"
+	elif target_dist <= RIFLE_MAX_RANGE_M and _mode_has_ammo(&"rifle"):
+		preferred = &"rifle"
+	elif target_dist < INF:
+		preferred = &"pistol"
+
+	if preferred == current and _mode_held_s >= BOSS_ROTATE_INTERVAL_S:
+		var order: Array[StringName] = [&"pistol", &"rifle", &"volley"]
+		var idx: int = order.find(current)
+		for step: int in range(1, order.size()):
+			var next_mode: StringName = order[(idx + step) % order.size()]
+			if _mode_has_ammo(next_mode):
+				preferred = next_mode
+				break
+	if preferred != current:
+		_mode_held_s = 0.0
+	return preferred
 
 
 # --- movement ------------------------------------------------------------------------------------

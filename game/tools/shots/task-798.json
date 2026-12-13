@@ -1,0 +1,79 @@
+{
+ "scene": "res://levels/level1/l1_c1b_siphon_culvert.tscn",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 540,
+ "initial_settle_frames": 40,
+ "shots": [
+  {
+   "name": "task-798-after-culvert-entry",
+   "position": [
+    0,
+    1.7,
+    -2
+   ],
+   "look_at": [
+    0,
+    1.5,
+    -30
+   ],
+   "fov": 75
+  },
+  {
+   "name": "task-798-after-culvert-bend",
+   "position": [
+    -2,
+    1.7,
+    -45
+   ],
+   "look_at": [
+    -6,
+    2,
+    -90
+   ],
+   "fov": 75
+  },
+  {
+   "name": "task-798-after-culvert-alcove",
+   "position": [
+    -5,
+    1.7,
+    -72
+   ],
+   "look_at": [
+    -3,
+    6,
+    -95
+   ],
+   "fov": 75
+  },
+  {
+   "name": "task-798-after-culvert-lower",
+   "position": [
+    -1,
+    1.7,
+    -135
+   ],
+   "look_at": [
+    -1,
+    1.5,
+    -180
+   ],
+   "fov": 75
+  },
+  {
+   "name": "task-798-after-culvert-exit",
+   "position": [
+    0,
+    1.7,
+    -188
+   ],
+   "look_at": [
+    0,
+    2,
+    -222
+   ],
+   "fov": 75
+  }
+ ]
+}

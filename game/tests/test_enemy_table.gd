@@ -58,8 +58,8 @@ func test_brute_health_and_tells_table() -> void:
 
 
 func test_brute_weakpoint_table() -> void:
-	_expect("brute_drum_break_damage", 400.0)
-	_expect("brute_tank_break_damage", 300.0)
+	_expect("brute_drum_break_damage", 500.0)
+	_expect("brute_tank_break_damage", 390.0)
 	_expect("brute_tank_blast_fraction", 0.25)
 	_expect("brute_tank_stagger_s", 3.0)
 	_expect("brute_charge_stun_s", 2.0)

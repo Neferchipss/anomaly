@@ -5,6 +5,9 @@ const SAVE := "user://test_bad_ideas.json"
 const PROGRESS := "user://test_bad_ideas_progress.cfg"
 const L1 := &"level_1"
 const L2 := &"level_2"
+const MENU_SCENE := "res://ui/menu/main_menu.tscn"
+const LEVEL_1_SCENE := "res://levels/level1/level_1.tscn"
+const LEVEL_2_SCENE := "res://levels/level2/level_2.tscn"
 
 var _failed: Array[String] = []
 
@@ -158,6 +161,34 @@ func test_pinata_bursts_and_adds_no_pickups() -> void:
 	bi.call("set_active", &"pinata_dead", false)
 	_kill()
 	_free(bi)
+
+
+## #1551: switched on from the menu, the effect starts when the level loads and stops on the menu or an
+## unfinished level. Real menu and level scenes, changed the way the game changes them; only level_1 is done.
+func test_effects_follow_scene_changes() -> void:
+	var bi: Node = await _make()
+	_unlock_all(bi)
+	var tree: SceneTree = _tree()
+	await _go_to(MENU_SCENE)
+	bi.call("set_active", &"ink_only", true)
+	if bi.call("effect_running", &"ink_only"):
+		fail("Ink Only running on the menu")
+	for step: Array in [[LEVEL_1_SCENE, true], [MENU_SCENE, false], [LEVEL_1_SCENE, true], [LEVEL_2_SCENE, false]]:
+		await _go_to(step[0])
+		if bi.call("effect_running", &"ink_only") != step[1]:
+			fail("after changing to %s: ink_only running should be %s" % [step[0], step[1]])
+	var last: Node = tree.current_scene
+	tree.current_scene = null
+	tree.root.remove_child(last)
+	last.free()
+	_free(bi)
+
+
+func _go_to(path: String) -> void:
+	_tree().change_scene_to_file(path)
+	await _tree().scene_changed
+	for i: int in 4:  # let the scene's deferred starts run before it can be changed again
+		await _tree().physics_frame
 
 
 func test_state_survives_save_and_load() -> void:

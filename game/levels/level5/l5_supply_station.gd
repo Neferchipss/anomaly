@@ -74,6 +74,9 @@ func _put_out_next() -> void:
 	var inst: Node3D = scene.instantiate() as Node3D
 	if inst == null:
 		return
+	# The station alone decides when the next one appears: a self-respawning satchel would pile up.
+	if "respawns" in inst:
+		inst.set(&"respawns", false)
 	var anchor: Node3D = _slot if _slot != null else self
 	anchor.add_child(inst)
 	_pickup = inst
@@ -86,7 +89,7 @@ func _on_collected(_amount: float, gen: int) -> void:
 	if gen != _generation:
 		return
 	_pickup = null
-	_timer = get_tree().create_timer(respawn_s)
+	_timer = get_tree().create_timer(respawn_s, false)
 	_timer.timeout.connect(_on_respawn_timeout.bind(gen))
 
 
