@@ -39,6 +39,8 @@ class _PendingSpawn:
 var is_leaving_tree: bool = false
 
 var _pending_spawns: Array[_PendingSpawn] = []
+## Done or cancelled, their spawn() not yet resumed.
+var _finished: Array[_PendingSpawn] = []
 var _clang_play_count: int = 0
 var _dust_trigger_count: int = 0
 var _flap_open_timer_s: float = 0.0
@@ -88,8 +90,10 @@ func _physics_process(delta: float) -> void:
 			var spawned_node: Node3D = _finalize_spawn(pending.scene, pending.target_parent)
 			_flap_open_timer_s = maxf(_flap_open_timer_s, FLAP_HOLD_AFTER_SPAWN_S)
 			pending.result = spawned_node
-		for pending: _PendingSpawn in ready_to_spawn:
-			pending.finished.emit()
+		if not ready_to_spawn.is_empty():
+			_finished.append_array(ready_to_spawn)
+			# deferred: a caller may free the chute as soon as it resumes
+			_flush_finished.call_deferred()
 
 	_step_flap(delta)
 
@@ -128,13 +132,20 @@ func spawn(scene: PackedScene, target_parent: Node = null) -> Node3D:
 
 ## Cancels any in-flight spawn tells (e.g., on arena reset or scene teardown).
 func cancel_pending() -> void:
-	if _pending_spawns.is_empty():
-		return
-	var to_cancel: Array[_PendingSpawn] = _pending_spawns.duplicate()
-	_pending_spawns.clear()
-	for pending: _PendingSpawn in to_cancel:
+	for pending: _PendingSpawn in _pending_spawns:
 		pending.cancelled = true
-		pending.finished.emit()
+		_finished.append(pending)
+	_pending_spawns.clear()
+	# at once, not deferred: the chute may be gone by the end of the frame
+	_flush_finished()
+
+
+## Resumes every waiting spawn() whose entry is done or cancelled.
+func _flush_finished() -> void:
+	# only locals from here: a resumed caller may free this chute (which drains the same array first)
+	var queue: Array[_PendingSpawn] = _finished
+	while not queue.is_empty():
+		(queue.pop_front() as _PendingSpawn).finished.emit()
 
 
 ## Visual/audio preview of the tell (useful for showcase/proof scenes without spawning an enemy).
