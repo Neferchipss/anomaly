@@ -1,7 +1,7 @@
 extends RefCounted
 ## No-stranding check (#701), Levels 1-5 plus the boss stage. Players can grapple or blast to spots with no way
 ## back, forcing a restart. For every piece of every level this collects each enabled `GrapplePoint` and each
-## satchel `Ledge_*` slab, finds where the player ends up (a raycast down from the point / the ledge top) and
+## satchel `Ledge_*` slab (a `CSGBox3D`, or a baked `BoxShape3D` collider), finds where the player ends up (a raycast down from the point / the ledge top) and
 ## checks that from there there is a way back to the main route:
 ##   1. GROUND: the landing floor is at route height (within ROUTE_DY of a route node, within ROUTE_DIST of it); or
 ##   2. DROP:   from the landing spot, open air with clear line leads to a floor at route height within MAX_DROP; or
@@ -30,7 +30,8 @@ const PIECES: Dictionary = {
 		"res://levels/level4/l4_a1_checkpoint_rampart.tscn", "res://levels/level4/l4_a2_killing_yard.tscn",
 	],
 	"Level 5": [
-		"res://levels/level5/l5_c5a_breach_intake.tscn", "res://levels/level5/l5_c5b_spine_catwalk.tscn",
+		"res://levels/level5/l5_c5a_breach_intake.tscn", "res://levels/level5/l5_a1_furnace_foundry.tscn",
+		"res://levels/level5/l5_c5b_spine_catwalk.tscn",
 	],
 	"Boss stage": ["res://levels/level5/l5_boss_heart.tscn"],
 }
@@ -71,6 +72,61 @@ func test_no_stranding_levels_1_to_5_and_boss() -> void:
 		print("no-strand: %s: %d spots checked" % [level, checked])
 
 
+## A baked ledge 6.5 m up over a walled pit 4 m below the route has no way back and must be reported; the same
+## ledge over route-level floor must not be.
+func test_baked_ledge_without_way_back_is_reported() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for trapped: bool in [true, false]:
+		var scene: Node3D = _baked_ledge_scene(-4.0 if trapped else 0.0, trapped)
+		tree.root.add_child(scene)
+		for i: int in range(4):
+			await tree.physics_frame
+		var before: int = _failed.size()
+		var checked: int = _check_piece(scene, "synthetic.tscn")
+		var reports: Array[String] = _failed.slice(before)
+		_failed.resize(before)
+		tree.root.remove_child(scene)
+		scene.free()
+		if checked != 1:
+			fail("synthetic: expected 1 baked ledge checked, got %d" % checked)
+		var reported: bool = reports.size() == 1 and reports[0].contains("Ledge_WestBunker") and reports[0].contains("no way back")
+		if trapped and not reported:
+			fail("synthetic: a baked ledge with no way back was not reported: %s" % str(reports))
+		if not trapped and not reports.is_empty():
+			fail("synthetic: a baked ledge over route floor was reported: %s" % str(reports))
+		if trapped and reported:
+			print("no-strand: synthetic trap reported: %s" % reports[0])
+
+
+## Spawn on its own floor, and 30 m away a baked ledge (top at 6.5 m) over a floor at `floor_y`, optionally walled in.
+func _baked_ledge_scene(floor_y: float, walled: bool) -> Node3D:
+	var scene := Node3D.new()
+	var spawn := Marker3D.new()
+	spawn.name = "PlayerSpawn"
+	scene.add_child(spawn)
+	var body := StaticBody3D.new()
+	body.name = "BakedCollision"
+	scene.add_child(body)
+	_add_box(body, "SpawnFloor", Vector3(0, -0.5, 0), Vector3(4, 1, 4))
+	_add_box(body, "Floor", Vector3(30, floor_y - 0.5, 0), Vector3(12, 1, 12))
+	_add_box(body, "Ledge_WestBunker", Vector3(30, 6.1, 0), Vector3(3, 0.8, 3))
+	if walled:
+		for side: float in [-6.0, 6.0]:
+			_add_box(body, "WallX%d" % int(side), Vector3(30 + side, 0, 0), Vector3(0.5, 8, 12.5))
+			_add_box(body, "WallZ%d" % int(side), Vector3(30, 0, side), Vector3(12.5, 8, 0.5))
+	return scene
+
+
+func _add_box(body: StaticBody3D, node_name: String, pos: Vector3, size: Vector3) -> void:
+	var col := CollisionShape3D.new()
+	col.name = node_name
+	var box := BoxShape3D.new()
+	box.size = size
+	col.shape = box
+	col.position = pos
+	body.add_child(col)
+
+
 ## Returns the number of spots checked in this piece; failures are recorded by node path.
 func _check_piece(scene: Node3D, file: String) -> int:
 	var space: PhysicsDirectSpaceState3D = scene.get_world_3d().direct_space_state
@@ -84,6 +140,10 @@ func _check_piece(scene: Node3D, file: String) -> int:
 		if scene.is_ancestor_of(n) and n is Node3D and bool(n.get(&"enabled")):
 			points.append(n as Node3D)
 	var checked: int = 0
+	var ledges: Array[Node] = _ledges(scene)
+	print("no-strand:   %s: %d ledges, %d grapple points" % [file, ledges.size(), points.size()])
+	if ledges.is_empty() and _expects_ledges(scene):
+		fail("%s: has satchel ledges but 0 were checked" % file)
 	for gp: Node3D in points:
 		checked += 1
 		var key: String = "%s:%s" % [file, scene.get_path_to(gp)]
@@ -92,7 +152,7 @@ func _check_piece(scene: Node3D, file: String) -> int:
 		var visited: Dictionary = {}
 		if not _point_has_way_back(space, excluded, route, points, gp, visited, 0):
 			fail("%s: grapple point %s lands somewhere with no way back (%s)" % [file, scene.get_path_to(gp), _landing_text(space, excluded, gp)])
-	for ledge: Node in _ledges(scene):
+	for ledge: Node in ledges:
 		checked += 1
 		var key: String = "%s:%s" % [file, scene.get_path_to(ledge)]
 		if KNOWN_OK.has(key):
@@ -140,7 +200,7 @@ func _point_has_way_back(space: PhysicsDirectSpaceState3D, excluded: Array[RID],
 
 
 func _ledge_has_way_back(space: PhysicsDirectSpaceState3D, excluded: Array[RID], route: Array[Vector3], points: Array[Node3D], ledge: Node3D) -> bool:
-	var half: Vector3 = _ledge_size(ledge) * 0.5
+	var half: Vector3 = _box_size(ledge) * 0.5
 	var top: Vector3 = ledge.global_position + Vector3(0, half.y, 0)
 	if _on_route_level(route, top):
 		return true
@@ -244,17 +304,33 @@ func _ledges(scene: Node3D) -> Array[Node]:
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		stack.append_array(n.get_children())
-		# A ledge is a CSGBox3D, or in a baked piece (#1045) the box shape that kept the CSG node's name.
-		var is_box: bool = n is CSGBox3D or (n is CollisionShape3D and (n as CollisionShape3D).shape is BoxShape3D)
-		if is_box and String(n.name).begins_with("Ledge") and not String(n.name).ends_with("Post"):
+		if _is_ledge_name(n) and _box_size(n) != Vector3.ZERO:
 			out.append(n)
 	return out
 
 
-func _ledge_size(ledge: Node3D) -> Vector3:
-	if ledge is CSGBox3D:
-		return (ledge as CSGBox3D).size
-	return ((ledge as CollisionShape3D).shape as BoxShape3D).size
+func _is_ledge_name(n: Node) -> bool:
+	return String(n.name).begins_with("Ledge") and not String(n.name).ends_with("Post")
+
+
+## A ledge is a CSGBox3D, or (baked pieces have no CSG) the BoxShape3D collider named after it.
+func _box_size(n: Node) -> Vector3:
+	if n is CSGBox3D:
+		return (n as CSGBox3D).size
+	if n is CollisionShape3D and (n as CollisionShape3D).shape is BoxShape3D:
+		return ((n as CollisionShape3D).shape as BoxShape3D).size
+	return Vector3.ZERO
+
+
+## True for a piece that is meant to have ledges: the `Geometry/SatchelLedges` group, or a baked `Ledge_*` shape
+## (of any shape type, so a bake that changes it is noticed rather than skipped).
+func _expects_ledges(scene: Node3D) -> bool:
+	if scene.get_node_or_null("Geometry/SatchelLedges") != null:
+		return true
+	for n: Node in scene.find_children("Ledge_*", "CollisionShape3D", true, false):
+		if _is_ledge_name(n):
+			return true
+	return false
 
 
 func _bodies_to_ignore(scene: Node3D) -> Array[RID]:
