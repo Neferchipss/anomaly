@@ -49,6 +49,29 @@ func test_boss_checkpoint_at_20_hp_restores_50() -> void:
 	_done()
 
 
+## #1564: the floor never lifts respawn health above the current cap. With Paper Skin on (cap 25),
+## a death restarts the player at `max_health()`, not at 50.
+func test_paper_skin_respawns_within_its_cap() -> void:
+	await _setup()
+	var ideas: Node = (Engine.get_main_loop() as SceneTree).root.get_node(^"BadIdeas")
+	var saved_override: bool = ideas.get(&"debug_override")
+	var saved_active: Array[StringName] = ideas.call(&"active")
+	var on: Array[StringName] = [&"paper_skin"]
+	ideas.set(&"debug_override", true)
+	ideas.set(&"_active", on)
+	var cap: float = float(_health.call(&"max_health"))
+	if cap >= Tune.data.player_max_health * Tune.data.respawn_health_floor_frac:
+		fail("setup: Paper Skin should cap health below the 50%% floor, cap is %.1f" % cap)
+	Events.arena_started.emit(&"test_arena")
+	await _ticks(2)
+	_die_and_restart()
+	await _ticks(4)
+	_expect_health(cap, "arena retry with Paper Skin on")
+	ideas.set(&"_active", saved_active)
+	ideas.set(&"debug_override", saved_override)
+	_done()
+
+
 func _setup() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	_world = Node3D.new()

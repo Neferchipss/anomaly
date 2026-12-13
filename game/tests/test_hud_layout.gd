@@ -38,8 +38,15 @@ func _check(size: Vector2i) -> void:
 	await tree.process_frame
 	var point := Node3D.new()
 	CrowdedHud.crowd(hud, point)
+	# #1550: a Ledger find while the caption shows. The toast's fight hold from `crowd()` is lifted
+	# so only the caption can hold it; it must wait, never sit on the caption.
+	var toast := hud.get_node("LedgerToast") as LedgerToast
+	toast.call(&"_on_arena_cleared", &"hud_layout_arena")
+	Events.ledger_item_found.emit(&"level_1", &"salvage", &"hud_layout_find")
 	for i: int in range(4):
 		await tree.process_frame
+	if not (hud.get_node("StoryCaptions") as StoryCaptions).is_showing() or toast.queued_count() != 1:
+		fail("a find during a caption must wait in the toast queue (queued %d)" % toast.queued_count())
 
 	var rects: Dictionary[String, Rect2] = _panel_rects(hud)
 	var screen := Rect2(Vector2.ZERO, Vector2(size))
@@ -91,6 +98,10 @@ func _panel_rects(hud: Node) -> Dictionary[String, Rect2]:
 		fail("expected 2 skill-point prompts, got %d" % stack.size())
 	for i: int in range(stack.size()):
 		panels["SkillPrompt%d" % (i + 1)] = stack[i]
+	# Ledger toasts on screen, if any (#1550): each takes part in the overlap check.
+	var toasts: Array[Node] = hud.get_node("LedgerToast").get_node("%Stack").get_children()
+	for i: int in range(toasts.size()):
+		panels["LedgerToast%d" % (i + 1)] = toasts[i] as Control
 	var rects: Dictionary[String, Rect2] = {}
 	for key: String in panels:
 		var panel: Control = panels[key]

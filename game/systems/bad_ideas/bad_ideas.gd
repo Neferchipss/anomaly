@@ -143,8 +143,10 @@ func current_level() -> StringName:
 	var from_scene: Variant = scene.get("level_id")
 	if from_scene != null and str(from_scene) != "":
 		return StringName(str(from_scene))
-	if String(scene.name).to_lower().begins_with("level_"):
-		return StringName(String(scene.name).to_lower())
+	# Same rule as `breakable.gd` `_level_id()`: `Level3` and `level_3` both read as `level_3` (#1585).
+	var text: String = String(scene.name).to_snake_case()
+	if text.begins_with("level_") and text.substr(6).is_valid_int() and Progress.LEVELS.has(StringName(text)):
+		return StringName(text)
 	return &""
 
 

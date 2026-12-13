@@ -61,6 +61,7 @@ var is_broken: bool = false
 static var _arena_drops: Dictionary = {}
 
 var _hits_left: int = 1
+var _start_layer: int = 1
 var _last_hit_frame: int = -1
 var _visual: Node3D
 var _broken_visual: Node3D
@@ -107,8 +108,10 @@ static func choose_supply(player_hp: float, gun: Node, cover_only_ammo: bool) ->
 func _ready() -> void:
 	_hits_left = hits_to_break if hits_to_break > 0 else (
 			Tune.data.fun_cover_hits if kind == KIND_COVER else Tune.data.fun_marked_hits)
+	_start_layer = collision_layer
 	if kind == KIND_COVER:
 		marked = false
+		add_to_group(&"cover_crate")
 	if marked:
 		add_to_group(&"marked_prop")
 	if get_child_count() == 0 or find_child("CollisionShape3D", false, false) == null:
@@ -151,6 +154,35 @@ func _on_explosion(origin: Vector3, radius: float, _force: float, source: Node) 
 func _on_arena_started(id: StringName) -> void:
 	if id == arena_id:
 		reset_arena_budget(id)
+
+
+## An arena restart: every cover crate of `arena` comes back whole, its drop budget resets and the
+## crate drops still on the floor go. Marked props (a Salvage tally) and other arenas stay as they are.
+static func restore_arena(tree: SceneTree, arena: StringName) -> void:
+	reset_arena_budget(arena)
+	if tree == null:
+		return
+	for node: Node in tree.get_nodes_in_group(&"cover_drop"):
+		if StringName(node.get_meta(&"arena_id", &"")) == arena:
+			node.queue_free()
+	for node: Node in tree.get_nodes_in_group(&"cover_crate"):
+		var crate := node as Breakable
+		if crate != null and crate.arena_id == arena:
+			crate.restore()
+
+
+## Whole again: visible, collidable, full hits.
+func restore() -> void:
+	if kind != KIND_COVER:
+		return
+	is_broken = false
+	_hits_left = hits_to_break if hits_to_break > 0 else Tune.data.fun_cover_hits
+	_last_hit_frame = -1
+	set_deferred(&"collision_layer", _start_layer)  # after any break's own deferred zeroing
+	if _visual != null:
+		_visual.visible = true
+	if _broken_visual != null:
+		_broken_visual.visible = false
 
 
 func _break(source: Node) -> void:
@@ -241,7 +273,10 @@ func _spawn_pickup(choice: StringName) -> void:
 			pickup.set(&"amount_field", &"ammo_drop_rifle_rounds")
 		_:
 			pickup = HEALTH_PICKUP.instantiate()
-	pickup.position = global_position + Vector3.UP * 0.05
+	# The parent may be an arena placed far from the origin, so convert into its space (#1595).
+	var drop_at: Vector3 = global_position + Vector3.UP * 0.05
+	var parent_3d := get_parent() as Node3D
+	pickup.position = parent_3d.to_local(drop_at) if parent_3d != null else drop_at
 	# a drop is collected from `fun_drop_collect_m` away
 	var shape_node := pickup.get_node_or_null(^"CollisionShape3D") as CollisionShape3D
 	if shape_node != null:
@@ -249,6 +284,9 @@ func _spawn_pickup(choice: StringName) -> void:
 		sphere.radius = Tune.data.fun_drop_collect_m
 		shape_node.shape = sphere
 		shape_node.position.y = 0.0
+	if kind == KIND_COVER:
+		pickup.add_to_group(&"cover_drop")
+		pickup.set_meta(&"arena_id", arena_id)
 	get_parent().add_child(pickup)
 
 

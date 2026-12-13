@@ -1,0 +1,221 @@
+{
+  "start": "res://levels/level5/level_5.tscn",
+  "max_total_s": 120,
+  "steps": [
+    {
+      "kind": "wait",
+      "s": 1.0
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        0,
+        -14.4,
+        -242.1
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 2.0
+    },
+    {
+      "kind": "mark",
+      "label": "foundry_entered"
+    },
+    {
+      "kind": "call_method",
+      "group": "enemies",
+      "all": true,
+      "method": "apply_damage",
+      "args": [
+        9999.0
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 1.5
+    },
+    {
+      "kind": "call_method",
+      "group": "scrap_kite",
+      "all": true,
+      "method": "apply_damage",
+      "args": [
+        9999.0
+      ]
+    },
+    {
+      "kind": "wait_event",
+      "name": "wave_started",
+      "timeout_s": 8
+    },
+    {
+      "kind": "wait",
+      "s": 2.0
+    },
+    {
+      "kind": "call_method",
+      "group": "jackal_claw",
+      "all": true,
+      "method": "apply_damage",
+      "args": [
+        9999.0
+      ]
+    },
+    {
+      "kind": "call_method",
+      "group": "jackal_pouncer",
+      "all": true,
+      "method": "apply_damage",
+      "args": [
+        9999.0
+      ]
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level5/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "teleport",
+      "to_group": "brute",
+      "local_offset": [
+        0,
+        1.0,
+        -9.0
+      ]
+    },
+    {
+      "kind": "set_prop",
+      "node_path": "Level5/Player/Rage",
+      "prop": "meter",
+      "value": 100.0
+    },
+    {
+      "kind": "wait",
+      "s": 0.3
+    },
+    {
+      "kind": "press",
+      "action": "rage",
+      "hold_s": 0.1
+    },
+    {
+      "kind": "mark",
+      "label": "rage_triggered"
+    },
+    {
+      "kind": "press",
+      "action": "mode_rifle",
+      "hold_s": 0.05
+    },
+    {
+      "kind": "loop",
+      "for_s": 14,
+      "steps": [
+        {
+          "kind": "teleport",
+          "to_group": "brute",
+          "local_offset": [
+            0,
+            1.0,
+            -9.0
+          ]
+        },
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.6,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "brute",
+          "pick": "nearest",
+          "y_offset": 1.2,
+          "over_s": 0.15,
+          "track_s": 0.6
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        },
+        {
+          "kind": "call_method",
+          "node_path": "Level5/Player/Health",
+          "method": "heal",
+          "args": [
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "foundry_brute_hit"
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level5/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        -15,
+        -6.4,
+        -539.8
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 3.0
+    },
+    {
+      "kind": "mark",
+      "label": "boss_hall_entered"
+    },
+    {
+      "kind": "loop",
+      "for_s": 12,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.6,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "enemies",
+          "pick": "nearest",
+          "y_offset": 1.0,
+          "over_s": 0.15,
+          "track_s": 0.6
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        },
+        {
+          "kind": "call_method",
+          "node_path": "Level5/Player/Health",
+          "method": "heal",
+          "args": [
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "boss_hall_fodder_fought"
+    }
+  ]
+}

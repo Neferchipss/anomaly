@@ -1,10 +1,16 @@
 extends RefCounted
 ## Headless tests for the boss Piston Arm (Task #554): each attack's tell time, only the jab is
 ## parryable, a parry exposes the joint for 3 s at x1.5, and joint death emits `destroyed` once.
+## #1570: with the arm at its real mount height (4.5 m above the hall floor), the sweep and the slam
+## circle are measured from the floor.
 ## The arm is stepped by hand (`_physics_process(1/60)`) so the timings are exact.
 
 const ArmScene := preload("res://enemies/boss/boss_arm.tscn")
 const STEP := 1.0 / 60.0
+## Where the stage mounts an arm: `boss_heart.tscn` sits on `BossAnchor` at 1.5 m and holds the arm
+## at local y 3, so the arm is 4.5 m above the hall floor.
+const HEART_ANCHOR_Y := 1.5
+const ARM_LOCAL_Y := 3.0
 
 var _failed: Array[String] = []
 
@@ -64,6 +70,30 @@ func _make(target_pos := Vector3(0.0, 0.0, -9.0)) -> Array:
 		await tree.process_frame
 	arm.set_active(true)
 	return [root, arm, target]
+
+
+## Like `_make`, with the arm mounted as the stage does (inside a heart on its anchor, 4.5 m up) over
+## a hall floor whose top is y 0.
+func _make_mounted(target_pos := Vector3(0.0, 0.0, -9.0)) -> Array:
+	var parts: Array = await _make(target_pos)
+	var root: Node3D = parts[0]
+	var arm: BossArm = parts[1]
+	var heart := Node3D.new()
+	heart.name = "Heart"
+	heart.position.y = HEART_ANCHOR_Y
+	root.add_child(heart)
+	arm.reparent(heart, false)
+	arm.position = Vector3(0.0, ARM_LOCAL_Y, 0.0)
+	var floor_body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(80.0, 1.0, 80.0)
+	shape.shape = box
+	floor_body.position = Vector3(0.0, -0.5, 0.0)
+	floor_body.add_child(shape)
+	root.add_child(floor_body)
+	await (Engine.get_main_loop() as SceneTree).physics_frame
+	return parts
 
 
 func _step(arm: BossArm, seconds: float) -> void:
@@ -170,6 +200,37 @@ func test_sweep_hits_on_floor_and_jump_clears() -> void:
 	_step(arm, 3.0)
 	if target.hits != 1:
 		fail("sweep should hit a grounded target once (hits %d)" % target.hits)
+	(parts[0] as Node).free()
+
+
+func test_sweep_at_mount_height_hits_standing_and_misses_1_3m_up() -> void:
+	var parts: Array = await _make_mounted()
+	var arm: BossArm = parts[1]
+	var target: DummyTarget = parts[2]
+	target.position.y = 1.3 # feet 1.3 m above the hall floor
+	arm.attack(&"sweep")
+	_step(arm, 3.0)
+	if target.hits != 0:
+		fail("at mount height the sweep hit a target 1.3 m above the floor (hits %d)" % target.hits)
+	target.position.y = 0.0
+	arm.attack(&"sweep")
+	_step(arm, 3.0)
+	if target.hits != 1:
+		fail("at mount height the sweep should hit a target standing on the floor once (hits %d)" % target.hits)
+	(parts[0] as Node).free()
+
+
+func test_slam_circle_on_the_floor_at_mount_height() -> void:
+	var parts: Array = await _make_mounted()
+	var arm: BossArm = parts[1]
+	var target: DummyTarget = parts[2]
+	arm.attack(&"slam")
+	var circle_y: float = arm.circle.global_position.y
+	if absf(circle_y) > 0.1:
+		fail("at mount height the slam circle should lie on the floor (y 0), it is at y %.2f" % circle_y)
+	_step(arm, 3.0)
+	if target.hits != 1:
+		fail("at mount height the slam should hit a target standing in the circle once (hits %d)" % target.hits)
 	(parts[0] as Node).free()
 
 

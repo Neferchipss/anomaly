@@ -198,6 +198,30 @@ func test_hud_has_the_hint_line() -> void:
 	hud.free()
 
 
+## The dash hint fires on Rage activation, the same moment the Rage badge appears, so the two must
+## not overlap on screen (#1600).
+func test_dash_hint_clears_the_rage_bar_and_its_prompt_slot() -> void:
+	_cleanup()
+	var hud: Node = HUD.instantiate()
+	_tree().root.add_child(hud)
+	await _tree().process_frame
+	var hints: HINTS = hud.find_children("*", "Label", true, false).filter(
+		func(n: Node) -> bool: return n is HINTS)[0] as HINTS
+	hints.progress = ProgressScript.new(TEST_PATH)
+	Events.rage_activated.emit()
+	await _tree().process_frame
+	var rage := hud.get_node_or_null("%RageBar") as Control
+	if not hints.is_showing():
+		fail("the dash hint must show on Rage activation")
+	elif rage == null:
+		fail("HUD has no Rage bar")
+	elif hints.get_global_rect().intersects(rage.get_global_rect()):
+		fail("dash hint %s overlaps the Rage bar %s" % [hints.get_global_rect(), rage.get_global_rect()])
+	hud.get_parent().remove_child(hud)
+	hud.free()
+	_cleanup()
+
+
 func _script(source: String) -> GDScript:
 	var script := GDScript.new()
 	script.source_code = source

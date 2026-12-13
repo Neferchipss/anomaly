@@ -38,6 +38,9 @@ const VALVE_CLIPS: Array[StringName] = [&"valve_vent", &"valve_vent_1", &"valve_
 ## A hit this big on a valve or the iris makes the petals brace.
 const HEAVY_HIT_DAMAGE := 40.0
 const FALL_CLIP_S := 1.5
+## The valve's glow surface in the rig (the amber discharge funnel) and its tint while it is not live.
+const RIG_VALVE_GLOW := "core_glow"
+const VALVE_DARK := Color(0.12, 0.1, 0.1, 1.0)
 ## The petals, iris and lids are always shown together: one merged mesh (2 draws instead of 8).
 const RIG_FRAME := "frame"
 const RIG_FRAME_PARTS: Array[String] = ["petal_0", "petal_1", "petal_2", "petal_3", "iris", "iris_lid_up",
@@ -57,6 +60,7 @@ signal valve_destroyed(index: int)
 signal iris_killed()
 signal attack_started(kind: StringName)
 signal petals_dropped()
+signal iris_opened()
 ## A plasma bolt left the Core (tests and the controller follow it from here).
 signal bolt_fired(bolt: Node3D)
 ## One flame tick reached `target`.
@@ -66,6 +70,8 @@ enum State { IDLE, PLASMA_TELL, BREATH_TELL, BREATH_FLAME }
 
 var _state: State = State.IDLE
 var _state_left: float = 0.0
+## Seconds left of a cable-cut stagger: no attack starts while it runs.
+var _stagger_left: float = 0.0
 var _tick_left: float = 0.0
 var _target: Node3D
 var _breath_dir := Vector3.FORWARD
@@ -121,6 +127,8 @@ var _rig_start_pending: bool = false
 var _lid_bones: Array[int] = []
 var _lid_closed: Array[Quaternion] = []
 var _lid_open: Array[Quaternion] = []
+var _valve_lit_mats: Dictionary = {} # valve index -> its lit glow material
+var _valve_dark_mat: ShaderMaterial
 
 
 func _ready() -> void:
@@ -133,7 +141,7 @@ func _exit_tree() -> void:
 	if Events.boss_phase_changed.is_connected(_on_boss_phase_changed):
 		Events.boss_phase_changed.disconnect(_on_boss_phase_changed)
 	if is_instance_valid(_rig_player):
-		_rig_player.stop()
+		_rig_player.stop(true) # keep the pose: applying the first frame to nodes already out of the tree crashes Godot
 
 
 func _notification(what: int) -> void:
@@ -170,7 +178,7 @@ func drop_petals() -> void:
 
 ## `&"plasma"` or `&"breath"`. False when busy, or when there is nobody to aim at.
 func attack(kind: StringName) -> bool:
-	if _state != State.IDLE or _get_target() == null:
+	if _state != State.IDLE or _stagger_left > 0.0 or _get_target() == null:
 		return false
 	match kind:
 		&"plasma":
@@ -202,6 +210,7 @@ func open_iris(s: float) -> void:
 	_iris_timer = s
 	_iris_health.locked = false
 	_iris_box.set(&"collision_layer", WEAKPOINT_LAYER)
+	iris_opened.emit()
 
 
 # ---- controller API (BossController, #553) --------------------------------------------------
@@ -214,15 +223,45 @@ func is_attacking() -> bool:
 	return _state != State.IDLE
 
 
+## A cable was cut: the core is knocked off its attack for `seconds`. Any wind-up is cancelled and no
+## attack starts until the stagger is over.
+func stagger(seconds: float) -> void:
+	if seconds <= 0.0:
+		return
+	_stagger_left = maxf(_stagger_left, seconds)
+	cancel_wind_up()
+
+
+## Ends a plasma or breath wind-up (or a breath in progress) now. Starts no stagger.
+func cancel_wind_up() -> void:
+	if _state == State.IDLE:
+		return
+	_show_flame(false)
+	_end_attack()
+
+
+func is_staggered() -> bool:
+	return _stagger_left > 0.0
+
+
 func hang_height() -> float:
 	return get_hang_height()
 
 
-## Shows or hides the valves as targets: while off they take no damage (Phase 1, petals on).
+## Shows or hides the valves as targets. While off (Phase 1, and a Phase 2 resume until the controller
+## opens them) they take no damage, no shot or blast can reach them and their amber funnels go dark.
 func set_valves_enabled(on: bool) -> void:
 	_valves_enabled = on
 	for i: int in VALVE_COUNT:
 		_valve_health[i].locked = not on or _valve_dead[i]
+		if not _valve_dead[i]:
+			_valve_boxes[i].set(&"collision_layer", WEAKPOINT_LAYER if on else 0)
+		_rig_light_valve(i, on)
+
+
+## True while valve `index` shows its amber weakpoint glow (live and enabled).
+func is_valve_lit(index: int) -> bool:
+	return _valves_enabled and not _valve_dead[index]
 
 
 ## The controller's per-frame call. The core ticks itself in `_physics_process`, so this does nothing.
@@ -253,6 +292,7 @@ func reset() -> void:
 	_iris_health.max_health = Tune.data.boss_iris_hp
 	_iris_health.locked = true
 	_iris_box.set(&"collision_layer", 0)
+	_stagger_left = 0.0
 	_state = State.IDLE
 	_show_flame(false)
 	_end_attack()
@@ -359,6 +399,7 @@ func _physics_process(delta: float) -> void:
 	if _rig_start_pending:
 		_rig_start_pending = false
 		_rig_rest()
+	_stagger_left = maxf(_stagger_left - delta, 0.0)
 	_body.position.y = move_toward(_body.position.y, _hang_target_m,
 			Tune.data.boss_core_hang_speed_mps * delta)
 	_update_iris(delta)
@@ -712,6 +753,32 @@ func _rig_show_valve(index: int, intact: bool) -> void:
 	if not intact and stump.get_parent() == null:
 		_rig_skeleton.add_child(stump)
 	stump.visible = not intact
+
+
+## The valve's amber glow surface, or a dark copy of it while the valve cannot be shot (art bible:
+## amber is for weakpoints only). Without the rig there is nothing to tint.
+func _rig_light_valve(index: int, lit: bool) -> void:
+	if _rig_player == null:
+		return
+	var node := _rig_meshes.get("valve_%d" % index) as MeshInstance3D
+	if node == null:
+		return
+	for s: int in node.mesh.get_surface_count():
+		var source: Material = node.mesh.surface_get_material(s)
+		if source == null or source.resource_name != RIG_VALVE_GLOW:
+			continue
+		var current := node.get_surface_override_material(s) as ShaderMaterial
+		if current == null:
+			continue
+		if not _valve_lit_mats.has(index):
+			_valve_lit_mats[index] = current
+		if lit:
+			node.set_surface_override_material(s, _valve_lit_mats[index])
+		else:
+			if _valve_dark_mat == null:
+				_valve_dark_mat = (_valve_lit_mats[index] as ShaderMaterial).duplicate() as ShaderMaterial
+				_valve_dark_mat.set_shader_parameter(&"albedo_color", VALVE_DARK)
+			node.set_surface_override_material(s, _valve_dark_mat)
 
 
 func _rig_glare() -> void:

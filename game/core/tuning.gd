@@ -371,10 +371,14 @@ var aim_assist_slowdown: float:
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
 @export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
 ## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
-@export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.6
+@export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.8
 @export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
-## A charge that hits nothing ends after this distance.
-@export_range(5.0, 40.0, 0.5) var brute_charge_max_m: float = 15.0
+## A charge that hits nothing ends after this distance (trigger distance + 4 m, so it always reaches you).
+@export_range(5.0, 40.0, 0.5) var brute_charge_max_m: float = 26.0
+## Dodged charge (no wall, no player hit): the Brute skids and the rear tank stays exposed this long.
+@export_range(0.5, 4.0, 0.1) var brute_charge_skid_s: float = 1.5
+## The ink-dust streak on the floor along the locked charge line shows for the last part of the wind-up.
+@export_range(0.2, 1.5, 0.05) var brute_charge_streak_s: float = 0.6
 ## Stun after hitting a wall or pier: the rear tank is exposed.
 @export_range(0.5, 6.0, 0.1) var brute_charge_stun_s: float = 2.0
 @export_range(1.0, 200.0, 1.0) var brute_charge_damage: float = 35.0
@@ -705,12 +709,10 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 60.0, 0.5) var rage_duration_s: float = 8.0
 ## `Events.rage_ending` goes out this many seconds before Rage runs out.
 @export_range(0.0, 10.0, 0.1) var rage_end_warning_s: float = 2.0
-## Rage heartbeat (#1172): seconds between beats; the warning halves it.
-@export_range(0.2, 2.0, 0.01) var rage_audio_beat_interval_s: float = 0.5
-## Level of the Rage heartbeat on the SFX bus (the low-health one sits at 0 dB).
+## Level of the Rage ending warning on the SFX bus (DESIGN → Rage audio: the Rage cue, pitched down).
 @export_range(-24.0, 12.0, 0.5) var rage_audio_db: float = 4.0
-## Pitch of the heartbeat during the ending warning.
-@export_range(1.0, 2.0, 0.05) var rage_audio_warning_pitch: float = 1.3
+## Pitch of the Rage ending warning: the existing Rage cue played lower.
+@export_range(0.3, 1.0, 0.05) var rage_audio_warning_pitch: float = 0.7
 ## Total damage of the Rage shot before the weakpoint multiplier, split across its rounds/pellets (D-002).
 @export_range(1.0, 2000.0, 1.0) var rage_shot_damage: float = 200.0
 ## Second Round (D-005): damage of the bonus Rage shot (weakpoints scale by `weakpoint_multiplier`: 100 -> 250).
@@ -875,16 +877,17 @@ var aim_assist_slowdown: float:
 @export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
 
 @export_group("Satchel")
-## A parry kill drops a satchel at most once per this many seconds (DESIGN.md → Parry).
-@export_range(0.0, 120.0, 0.5) var satchel_parry_drop_cooldown_s: float = 15.0
 ## Maximum satchels the player can carry (DESIGN.md, D-002).
 @export_range(1, 20, 1) var satchel_max: int = 3
 ## Satchels carried at the start of a level (DESIGN.md, D-002).
 @export_range(0, 20, 1) var satchel_start: int = 2
-## Peak blast damage at centre with linear falloff over `satchel_radius_m` (D-002: 80; never weakpoint).
+## Peak blast damage (D-002: 80; never weakpoint): full inside `satchel_core_radius_m`, then a straight
+## line down to 0 at `satchel_radius_m`.
 @export_range(0.0, 1000.0, 1.0) var satchel_damage: float = 80.0
 ## Blast radius in metres for damage, knockback and blast jumping (DESIGN.md).
 @export_range(0.5, 30.0, 0.25) var satchel_radius_m: float = 5.0
+## Inner blast radius (m) that takes the full `satchel_damage` (#1554: a charge in a Claw ring kills it).
+@export_range(0.0, 30.0, 0.25) var satchel_core_radius_m: float = 3.0
 ## Target blast-jump apex (m) when detonating at the player's feet (~21.2 m/s at g=28).
 @export_range(1.0, 25.0, 0.25) var satchel_blast_jump_m: float = 8.0
 ## Target blast-jump apex (m) at the outer edge of the blast radius (DESIGN.md, D-002).
@@ -1070,7 +1073,7 @@ var aim_assist_slowdown: float:
 @export_range(10.0, 5000.0, 10.0) var boss_joint_hp: float = 300.0
 @export_range(10.0, 5000.0, 10.0) var boss_valve_hp: float = 400.0
 @export_range(10.0, 5000.0, 10.0) var boss_anchor_hp: float = 250.0
-@export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 600.0
+@export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 500.0
 ## Height of the cable anchors at the ring girder (m); DESIGN says 16-17.
 @export_range(10.0, 22.0, 0.5) var boss_anchor_height_m: float = 16.5
 ## Arm attack tells (s) from DESIGN.md: slam circle 1.2, sweep wind-up 1.0, cyan jab 0.6.

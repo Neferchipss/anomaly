@@ -75,6 +75,27 @@ func test_quick_winch_relocks_in_0_8_s_only_when_owned() -> void:
 		await _teardown()
 
 
+## #1598: right after a pull ends, a just-used hook shows a full lock ring (1 = just used),
+## with Quick Winch's 0.8 s relock as much as with the plain 2 s one.
+func test_used_hook_shows_a_full_lock_ring_with_or_without_quick_winch() -> void:
+	for owned: bool in [true, false]:
+		_own([&"quick_winch"] if owned else [])
+		await _setup()
+		var grapple: Node = _player.get_node(^"Abilities/Grapple")
+		var point: Node3D = (load("res://levels/props/grapple_point.tscn") as PackedScene).instantiate()
+		point.position = Vector3(0.0, 4.0, -30.0)
+		_world.add_child(point)
+		await _ticks(1)
+		grapple.call(&"_start_cooldowns", point)
+		grapple.call(&"refresh_target")
+		if point.call(&"get_state") != &"locked":
+			fail("owned=%s: setup: the used hook should be locked, is %s" % [owned, point.call(&"get_state")])
+		var ring: float = float(point.get(&"_drain"))
+		if absf(ring - 1.0) > 0.02:
+			fail("owned=%s: the used hook's ring should be full (1.0), got %.2f" % [owned, ring])
+		await _teardown()
+
+
 func test_wind_loader_speeds_stowed_reload_only_in_a_grapple_or_blast_flight() -> void:
 	_own([&"wind_loader"])
 	await _setup()
@@ -113,13 +134,13 @@ func test_return_charge_pays_on_blast_weakpoint_kill_and_shares_the_15s_limit() 
 	Events.enemy_killed.emit(_player, true)
 	if satchel.call(&"get_satchel_count") != 2:
 		fail("second refund inside 15 s must not pay")
-	LimitScript.clock_offset_s += Tune.data.skill_return_charge_limit_s + 0.1
+	LimitScript.advance(Tune.data.skill_return_charge_limit_s + 0.1)
 	Events.enemy_killed.emit(_player, true)
 	if satchel.call(&"get_satchel_count") != 3:
 		fail("after 15 s it pays again")
 	# the parry drop claims the same limit, so Return Charge must not pay inside it
 	satchel.call(&"set_satchel_count", 1)
-	LimitScript.clock_offset_s += Tune.data.skill_return_charge_limit_s + 0.1
+	LimitScript.advance(Tune.data.skill_return_charge_limit_s + 0.1)
 	if not LimitScript.try_claim():
 		fail("parry drop should be able to claim")
 	Events.enemy_killed.emit(_player, true)

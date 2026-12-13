@@ -45,6 +45,84 @@ func _step_overlay(overlay: RageOverlayScript, total_s: float, step_s: float = 1
 		remaining -= dt
 
 
+func _shader_param(overlay: RageOverlayScript, param: StringName) -> Variant:
+	var rect: ColorRect = overlay.get_node_or_null("%EffectRect") as ColorRect
+	var mat: ShaderMaterial = rect.material as ShaderMaterial if rect != null else null
+	return mat.get_shader_parameter(param) if mat != null else null
+
+
+func test_reduce_flashing_calms_the_rage_overlay() -> void:
+	# #1599: Reduce flashing drops the activation burst and the active pulse, caps the ready pulse at
+	# 1 Hz and freezes the shader clock; the red frame still shows. Off, nothing changes.
+	var settings := Settings.shared()
+	var prev: Variant = settings.get_value(&"reduce_flashing")
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	for reduce: bool in [true, false]:
+		settings.set_value(&"reduce_flashing", reduce)
+		var overlay: RageOverlayScript = _spawn_overlay()
+		if overlay == null:
+			break
+		await tree.process_frame
+		# ready pulse: phase advance over one second is at most one cycle with the option on
+		Events.rage_changed.emit(Tune.data.rage_max if Tune.data.get("rage_max") != null else 100.0)
+		var phase_turns: float = 0.0
+		var last_phase: float = float(_shader_param(overlay, &"pulse_phase_ready"))
+		for _i: int in 60:
+			overlay.step(1.0 / 60.0)
+			var phase: float = float(_shader_param(overlay, &"pulse_phase_ready"))
+			phase_turns += fposmod(phase - last_phase, TAU) / TAU
+			last_phase = phase
+		if reduce and phase_turns > 1.0 + 0.01:
+			fail("Reduce flashing: ready pulse ran %.2f Hz, capped at 1" % phase_turns)
+		if not reduce and phase_turns <= 1.0:
+			fail("ready pulse should run at its tuned rate with the option off (%.2f Hz)" % phase_turns)
+		Events.rage_activated.emit()
+		var burst: float = overlay.get_burst_amount()
+		var t0: float = float(_shader_param(overlay, &"sim_time"))
+		_step_overlay(overlay, 0.25)
+		var t1: float = float(_shader_param(overlay, &"sim_time"))
+		var active_amp: float = float(_shader_param(overlay, &"active_pulse_amp"))
+		if reduce:
+			if burst > 0.0:
+				fail("Reduce flashing: activation burst should be 0, got %.2f" % burst)
+			if not is_equal_approx(t0, t1):
+				fail("Reduce flashing: shader sim_time should stay frozen (%.3f -> %.3f)" % [t0, t1])
+			if active_amp > 0.0:
+				fail("Reduce flashing: active pulse amplitude should be 0, got %.2f" % active_amp)
+			if not overlay.is_overlay_visible() or overlay.get_active_amount() <= 0.0:
+				fail("Reduce flashing must keep the red Rage frame visible")
+		else:
+			if burst <= 0.0:
+				fail("option off: activation burst should still fire")
+			if t1 <= t0:
+				fail("option off: shader sim_time should advance")
+			if active_amp <= 0.0:
+				fail("option off: active pulse amplitude should be the tuned value")
+		Events.rage_ended.emit()
+		_cleanup_node(overlay)
+	settings.set_value(&"reduce_flashing", prev)
+
+
+func test_reduce_flashing_switched_on_mid_rage_drops_the_burst() -> void:
+	var settings := Settings.shared()
+	var prev: Variant = settings.get_value(&"reduce_flashing")
+	settings.set_value(&"reduce_flashing", false)
+	var overlay: RageOverlayScript = _spawn_overlay()
+	if overlay == null:
+		settings.set_value(&"reduce_flashing", prev)
+		return
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	Events.rage_activated.emit()
+	settings.set_value(&"reduce_flashing", true)
+	if overlay.get_burst_amount() > 0.0:
+		fail("turning Reduce flashing on mid-Rage should drop the burst at once")
+	if float(_shader_param(overlay, &"active_pulse_amp")) > 0.0:
+		fail("turning Reduce flashing on mid-Rage should stop the active pulse at once")
+	Events.rage_ended.emit()
+	_cleanup_node(overlay)
+	settings.set_value(&"reduce_flashing", prev)
+
+
 func test_scene_structure_and_mouse_ignore() -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var overlay: RageOverlayScript = _spawn_overlay()
@@ -338,3 +416,62 @@ func test_proof_scene_loads_and_reacts() -> void:
 		Events.rage_changed.emit(0.0)
 
 	_cleanup_node(proof)
+
+
+## Swaps the current scene the way a level exit does, so `SceneTree.scene_changed` fires (#1552).
+## The runner's own current scene (if any) is set aside first so the swap can't free it.
+func _change_scene(tree: SceneTree) -> void:
+	var previous: Node = tree.current_scene
+	tree.current_scene = null
+	var next_level := Node3D.new()
+	next_level.name = "NextLevelStub"
+	tree.change_scene_to_node(next_level)
+	await tree.scene_changed
+	await tree.process_frame
+	tree.current_scene = previous
+	if is_instance_valid(next_level):
+		next_level.get_parent().remove_child(next_level)
+		next_level.free()
+
+
+func test_scene_change_during_rage_clears_the_frame() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var overlay: RageOverlayScript = _spawn_overlay()
+	if overlay == null:
+		return
+	await tree.process_frame
+	Events.rage_changed.emit(100.0)
+	Events.rage_activated.emit()
+	_step_overlay(overlay, 0.3)
+	if overlay.get_state() != RageOverlayScript.State.ACTIVE or not overlay.is_overlay_visible():
+		fail("setup: Rage frame should be ACTIVE and drawn before the scene change")
+	# the player is freed with the level: no rage_ended ever comes
+	await _change_scene(tree)
+	if overlay.get_state() != RageOverlayScript.State.OFF:
+		fail("Rage frame still state %d after leaving the level (want OFF)" % overlay.get_state())
+	if overlay.is_overlay_visible() or overlay.is_rage_active():
+		fail("Rage frame still drawn after leaving the level")
+	_step_overlay(overlay, 0.5)
+	if overlay.get_state() != RageOverlayScript.State.OFF or overlay.is_overlay_visible():
+		fail("Rage frame came back after the scene change")
+	_cleanup_node(overlay)
+
+
+func test_scene_change_with_full_meter_clears_the_ready_pulse() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var overlay: RageOverlayScript = _spawn_overlay()
+	if overlay == null:
+		return
+	await tree.process_frame
+	Events.rage_changed.emit(90.0)
+	_step_overlay(overlay, 0.5)
+	if overlay.get_state() != RageOverlayScript.State.READY or not overlay.is_overlay_visible():
+		fail("setup: 90 Rage should show the ready pulse before the scene change")
+	# a new level's meter starts at 0 and sends no rage_changed
+	await _change_scene(tree)
+	if overlay.get_state() != RageOverlayScript.State.OFF or overlay.is_overlay_visible():
+		fail("ready pulse still on after leaving the level: state %d" % overlay.get_state())
+	_step_overlay(overlay, 0.5)
+	if overlay.get_ready_amount() > 0.0 or overlay.is_overlay_visible():
+		fail("ready pulse came back after the scene change")
+	_cleanup_node(overlay)

@@ -121,8 +121,10 @@ func _die() -> void:
 
 func _respawn() -> void:
 	is_dead = false
-	# DESIGN → Respawn health: a death never restarts the player below the floor (50% of max).
-	health = maxf(_checkpoint_health, Tune.data.player_max_health * Tune.data.respawn_health_floor_frac)
+	# DESIGN → Respawn health: a death never restarts the player below the floor (50% of max), and
+	# never above the current cap, which Paper Skin lowers (#1564).
+	var floor_hp: float = Tune.data.player_max_health * Tune.data.respawn_health_floor_frac
+	health = minf(maxf(_checkpoint_health, floor_hp), max_health())
 	_player.global_transform = _checkpoint_transform
 	_player.velocity = Vector3.ZERO
 	_player.motion_locked = false
@@ -174,8 +176,22 @@ func _on_arena_started(_arena_id: StringName) -> void:
 
 ## Pause > RESTART ARENA while alive: the same respawn path the death screen uses.
 func restart_alive() -> void:
-	if not is_dead:
-		_respawn()
+	if is_dead:
+		return
+	_clear_old_attempt()
+	_respawn()
+
+
+## What `player_died` clears for a death. A living restart must not emit it: it opens the death screen.
+func _clear_old_attempt() -> void:
+	_rage.call(&"reset")
+	for reset: Array in [[^"Abilities/Grapple", &"reset"], [^"Abilities/RageDash", &"cancel"],
+			[^"Abilities/Parry", &"reset"], [^"Abilities/Satchel", &"clear_live_charge"],
+			[^"HealthDrops", &"restart_clear"], [^"AmmoDrops", &"restart_clear"],
+			[^"SatchelDrops", &"restart_clear"]]:
+		var node: Node = _player.get_node_or_null(reset[0])
+		if node != null:
+			node.call(reset[1])
 
 
 func _on_restart_requested() -> void:

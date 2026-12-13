@@ -256,7 +256,9 @@ transform = Transform3D(0.939693, 0.283548, -0.191255, 0, 0.559193, 0.829038, 0.
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 1.2
 shadow_enabled = true
-directional_shadow_max_distance = 110.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.2
+directional_shadow_max_distance = 60.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -455,7 +457,7 @@ material = SubResource("m_hull")
 [node name="Cover" type="Node3D" parent="Geometry"]
 
 [node name="BusHull_1_StepCrate" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 0.39431, 0.77624, 4.96486)
+transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.25431, 0.83224, 6.19486)
 use_collision = true
 size = Vector3(1.6, 1.1, 1.6)
 material = SubResource("m_crate")
@@ -467,7 +469,7 @@ size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
 
 [node name="BusHull_2_StepCrate" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -0.59431, 0.27676, -6.0238)
+transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -1.45431, 0.33276, -4.7938)
 use_collision = true
 size = Vector3(1.6, 1.1, 1.6)
 material = SubResource("m_crate")
