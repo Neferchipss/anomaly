@@ -49,4 +49,6 @@ static func crowd(hud: Node, point: Node3D) -> void:
 	Events.tool_unlocked.emit(&"satchel")
 	Events.skill_point_awarded.emit(&"arena:hud_layout_a", 2)
 	Events.skill_point_awarded.emit(&"level:hud_layout_b", 1)
+	# Points earned mid-fight wait for the clear (#1702); show them now so they share the screen with the rest.
+	Events.skills_open_changed.emit(true)
 	(hud.get_node("StoryCaptions") as StoryCaptions)._enqueue("hud_layout_beat", CAPTION)

@@ -93,6 +93,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 	_refresh()
+	# The end cards are instanced in levels and may not be in the tree yet (#1600).
+	_connect_end_cards.call_deferred()
 
 
 func _notification(what: int) -> void:
@@ -101,19 +103,37 @@ func _notification(what: int) -> void:
 		_on_device_changed(_input_device.using_gamepad)
 
 
-## True while the pause menu or the death screen covers the HUD. Their backdrops are
-## translucent, so the HUD parts are hidden rather than left showing through, dimmed (#1398).
+## True while the pause menu, the death screen or a Level Clear / ending card covers the HUD. Their
+## backdrops are translucent, so the HUD parts are hidden rather than left showing through (#1398, #1600).
 func is_covered_by_menu() -> bool:
-	return _pause_open or _death_screen_open()
+	return _pause_open or _death_screen_open() or _end_card_open()
 
 
 func _death_screen_open() -> bool:
+	return _any_open(&"death_screen")
+
+
+func _end_card_open() -> bool:
+	return _any_open(&"end_card")
+
+
+func _any_open(group: StringName) -> bool:
 	if not is_inside_tree():
 		return false
-	for screen: Node in get_tree().get_nodes_in_group(&"death_screen"):
+	for screen: Node in get_tree().get_nodes_in_group(group):
 		if screen.has_method(&"is_open") and bool(screen.call(&"is_open")):
 			return true
 	return false
+
+
+## Hears each end card open and close, so the HUD hides under it and comes back after.
+func _connect_end_cards() -> void:
+	if not is_inside_tree():
+		return
+	for card: Node in get_tree().get_nodes_in_group(&"end_card"):
+		for sig: StringName in [&"opened", &"closed"]:
+			if card.has_signal(sig) and not card.is_connected(sig, _update_menu_cover):
+				card.connect(sig, _update_menu_cover)
 
 
 func _on_pause_changed(is_paused: bool) -> void:

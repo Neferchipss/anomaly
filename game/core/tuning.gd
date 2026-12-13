@@ -369,7 +369,7 @@ var aim_assist_slowdown: float:
 @export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
-@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
+@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 500.0
 ## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
 @export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.8
 @export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
@@ -400,7 +400,7 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 200.0, 1.0) var brute_stomp_damage: float = 25.0
 @export_range(1.0, 30.0, 0.5) var brute_stomp_knockback_mps: float = 11.0
 ## Rear tank weakpoint: this much weakpoint damage detonates it.
-@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 300.0
+@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 390.0
 ## Detonation damage as a share of the Brute's max health.
 @export_range(0.0, 1.0, 0.01) var brute_tank_blast_fraction: float = 0.25
 @export_range(0.5, 8.0, 0.1) var brute_tank_stagger_s: float = 3.0
@@ -822,6 +822,22 @@ var aim_assist_slowdown: float:
 @export_range(-24.0, 0.0, 0.5) var music_wave_layer_db: float = -3.0
 ## Nominal trim (dB) for the Rage peak layer.
 @export_range(-24.0, 3.0, 0.5) var music_rage_peak_db: float = 0.0
+## Trim (dB) of every final boss music layer (`BossMusic`).
+@export_range(-24.0, 3.0, 0.5) var music_boss_db: float = -3.0
+## Bar length (seconds) of NEFER's boss tracks (128 BPM, 4/4). Stand-ins use the arena loop's tempo.
+@export_range(0.5, 4.0, 0.005) var music_boss_bar_s: float = 1.875
+## Fade in (seconds) of the horn when the boss fight starts.
+@export_range(0.1, 4.0, 0.05) var music_boss_intro_fade_s: float = 1.0
+## Short boss crossfade (seconds): the windows, Phase 3, the finisher and checkpoint restarts.
+@export_range(0.05, 2.0, 0.05) var music_boss_fade_s: float = 0.5
+## Level (dB, relative) of the horn left hanging in the window after Phase 1.
+@export_range(-24.0, 0.0, 0.5) var music_boss_window_horn_db: float = -3.0
+## Duck (dB, relative) of Phase 2 before it fades out over its window.
+@export_range(-24.0, 0.0, 0.5) var music_boss_duck_db: float = -9.0
+## True silence (seconds) between the killing hit and the end drone.
+@export_range(0.0, 5.0, 0.1) var music_boss_silence_s: float = 1.5
+## Fade in (seconds) of the end drone.
+@export_range(0.1, 10.0, 0.1) var music_boss_end_fade_s: float = 4.0
 @export_group("Damage Numbers")
 ## Master toggle for floating damage numbers (for the options menu).
 @export var damage_numbers_enabled: bool = true

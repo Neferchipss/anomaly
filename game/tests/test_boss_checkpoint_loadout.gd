@@ -52,7 +52,7 @@ func _run_restart_case(tree: SceneTree, checkpoint: int, satchels_held: int, lab
 	gun.restore_ammo({&"pistol": Vector2i(5, -1), &"rifle": Vector2i(7, 30), &"volley": Vector2i(2, 6)})
 	satchel.set_satchel_count(satchels_held)
 	_heart.start_phase(checkpoint) # the checkpoint is saved as the phase starts
-	var want_health: float = health.health
+	var want_health: float = maxf(health.health, Tune.data.player_max_health * Tune.data.respawn_health_floor_frac)
 	var want_ammo: Dictionary = gun.ammo_snapshot()
 	var want_satchels: int = maxi(satchels_held, 1)
 
@@ -85,6 +85,99 @@ func _run_restart_case(tree: SceneTree, checkpoint: int, satchels_held: int, lab
 	screen.free()
 	_cleanup(tree, _heart)
 	_cleanup(tree, stage)
+	await _ticks(tree, 2)
+
+
+func test_alive_restart_keeps_phase_start_loadout() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	var screen := Node.new()
+	screen.add_to_group(&"death_screen")
+	tree.root.add_child(screen)
+	var health: Node = stage.get_node("Player/Health")
+	_heart.begin()
+	health.health = 80.0
+	_heart.start_phase(2)
+	health.health = 5.0
+	Events.restart_requested.emit()
+	await _ticks(tree, 2)
+	if absf(health.health - 80.0) > 0.01:
+		fail("alive restart gave %.1f HP, want the phase-start 80" % health.health)
+	tree.root.remove_child(screen)
+	screen.free()
+	_cleanup(tree, _heart)
+	_cleanup(tree, stage)
+	await _ticks(tree, 2)
+
+
+func test_low_checkpoint_restores_the_floor() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	var screen := Node.new()
+	screen.add_to_group(&"death_screen")
+	tree.root.add_child(screen)
+	var health: Node = stage.get_node("Player/Health")
+	_heart.begin()
+	health.health = 20.0
+	_heart.start_phase(2)
+	health.apply_damage(9999.0, null)
+	await _ticks(tree, 2)
+	Events.restart_requested.emit()
+	await _ticks(tree, 2)
+	if absf(health.health - Tune.data.player_max_health * Tune.data.respawn_health_floor_frac) > 0.01:
+		fail("a 20 HP checkpoint restored %.1f, want the 50%% floor" % health.health)
+	tree.root.remove_child(screen)
+	screen.free()
+	_cleanup(tree, _heart)
+	_cleanup(tree, stage)
+	await _ticks(tree, 2)
+
+
+func test_paper_skin_restore_stays_under_the_cap() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var ideas: Node = tree.root.get_node("BadIdeas")
+	var was_override: bool = ideas.debug_override
+	var was_autosave: bool = ideas.autosave
+	var was_active: bool = ideas.is_active(&"paper_skin")
+	ideas.autosave = false
+	ideas.debug_override = true
+	ideas.set_active(&"paper_skin", true)
+
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage != null:
+		var screen := Node.new()
+		screen.add_to_group(&"death_screen")
+		tree.root.add_child(screen)
+		var health: Node = stage.get_node("Player/Health")
+		var cap: float = health.max_health()
+		var shown: Array[Vector2] = []
+		var on_health := func(hp: float, max_hp: float) -> void:
+			shown.append(Vector2(hp, max_hp))
+		_heart.begin()
+		health.health = 20.0
+		_heart.start_phase(2)
+		health.apply_damage(9999.0, null)
+		await _ticks(tree, 2)
+		Events.player_health_changed.connect(on_health)
+		Events.restart_requested.emit()
+		await _ticks(tree, 2)
+		Events.player_health_changed.disconnect(on_health)
+		if health.health > cap + 0.01:
+			fail("Paper Skin: restore gave %.1f HP, above the %.1f cap" % [health.health, cap])
+		if shown.is_empty() or not shown[-1].is_equal_approx(Vector2(cap, cap)):
+			fail("Paper Skin: the HUD was told %s, want %.0f of %.0f" % [shown, cap, cap])
+		tree.root.remove_child(screen)
+		screen.free()
+		_cleanup(tree, _heart)
+		_cleanup(tree, stage)
+
+	ideas.set_active(&"paper_skin", was_active)
+	ideas.debug_override = was_override
+	ideas.autosave = was_autosave
 	await _ticks(tree, 2)
 
 

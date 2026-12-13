@@ -237,8 +237,9 @@ func test_checkpoint_resume_lands_in_the_right_phase() -> void:
 	heart.begin()
 	# Phase 1: no checkpoint, the normal arena restart handles it
 	Events.restart_requested.emit()
-	if heart.current_phase() != 1 or heart.remaining_in_phase(1) != 4:
-		fail("a restart in Phase 1 leaves the controller alone (phase %d)" % heart.current_phase())
+	if heart.current_phase() != 0 or heart.remaining_in_phase(1) != 4:
+		fail("a restart in Phase 1 resets the controller to the intro (phase %d)" % heart.current_phase())
+	heart.begin()
 
 	_kill_arms(heart)
 	_run(heart, 4.1)
@@ -281,6 +282,112 @@ func test_checkpoint_resume_lands_in_the_right_phase() -> void:
 	Events.restart_requested.emit()
 	if heart.current_phase() != 4:
 		fail("a defeated boss stays defeated, got phase %d" % heart.current_phase())
+	_free(heart)
+
+
+## A bare stand-in for the player, so the core has someone to aim at.
+func _add_player() -> Node3D:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var player := Node3D.new()
+	player.position = Vector3(0.0, 0.0, 24.0)
+	player.add_to_group(&"player")
+	tree.root.add_child(player)
+	return player
+
+
+## Steps the core's own physics (its wind-ups and stagger tick there, not in `advance`).
+func _run_core(heart: BossController, seconds: float) -> void:
+	var ticks: int = roundi(seconds / 0.1)
+	for _i: int in ticks:
+		heart.core._physics_process(0.1)
+
+
+## The heart's `_ready` (arms, core, cables) only runs once it is in the tree: wait one frame.
+func _make_ready_heart() -> BossController:
+	var heart := _make_heart()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	return heart
+
+
+func test_cable_cut_staggers_the_core() -> void:
+	var player := _add_player()
+	var heart := await _make_ready_heart()
+	if heart.core == null:
+		fail("the heart did not build its core")
+		return
+	heart.start_phase(3)
+	if not heart.core.attack(&"breath"):
+		fail("the core should start a breath before the cut")
+	heart.cables[0].kill_weakpoint()
+	if heart.core.is_attacking():
+		fail("a cable cut should cancel the breath wind-up")
+	if not heart.core.is_staggered():
+		fail("a cable cut should stagger the core")
+	# 1.5 s stagger: no attack starts for that long
+	_run_core(heart, 1.4)
+	if heart.core.attack(&"breath") or heart.core.is_attacking():
+		fail("the core must start no attack during the 1.5 s stagger")
+	_run_core(heart, 0.2)
+	if not heart.core.attack(&"breath"):
+		fail("the core should attack again after the 1.5 s stagger")
+	heart.core.cancel_wind_up()
+	_free(heart)
+	player.get_parent().remove_child(player)
+	player.free()
+
+
+func test_damage_window_cancels_the_core_wind_up() -> void:
+	var player := _add_player()
+	var heart := await _make_ready_heart()
+	if heart.core == null:
+		fail("the heart did not build its core")
+		return
+	heart.start_phase(2)
+	if not heart.core.attack(&"plasma"):
+		fail("the core should start a plasma bolt in Phase 2")
+	_kill_valves(heart)
+	if not heart.is_in_window():
+		fail("the valves should open the damage window")
+	if heart.core.is_attacking():
+		fail("opening a damage window should cancel the core's wind-up")
+	_free(heart)
+	player.get_parent().remove_child(player)
+	player.free()
+
+
+func test_restart_in_phase_1_restarts_the_fight() -> void:
+	var heart := await _make_ready_heart()
+	heart.begin()
+	heart.arms[0].kill_weakpoint()
+	heart.arms[1].kill_weakpoint()
+	_run(heart, 2.0)
+	Events.restart_requested.emit()
+	if heart.current_phase() != 0:
+		fail("a death in Phase 1 puts the boss back to the intro, got phase %d" % heart.current_phase())
+	if heart.remaining_in_phase(1) != 4:
+		fail("all 4 joints come back, got %d" % heart.remaining_in_phase(1))
+	for arm: BossArm in heart.arms:
+		if arm.is_destroyed() or arm.state != BossArm.State.IDLE:
+			fail("%s should be alive and idle, state %d" % [arm.name, arm.state])
+		if not arm.fist_mesh.visible or arm.torn_mesh.is_inside_tree():
+			fail("%s should show its fist, not torn cables" % arm.name)
+	_run(heart, 5.0)
+	if heart.arms_attacking() != 0:
+		fail("no arm attacks in the intro")
+	heart.begin()
+	if heart.current_phase() != 1:
+		fail("begin() should start Phase 1 again, got %d" % heart.current_phase())
+	await (Engine.get_main_loop() as SceneTree).process_frame # the hurtbox layer is set deferred
+	if heart.arms[0].joint_hurtbox.collision_layer == 0:
+		fail("a revived joint can be hit again")
+	# a revived arm takes damage and can be destroyed again
+	var before: float = heart.arms[0].joint_damageable.health
+	if heart.arms[0].joint_damageable.apply_damage(1.0, null) <= 0.0 \
+			or heart.arms[0].joint_damageable.health >= before:
+		fail("a revived joint takes damage")
+	heart.arms[0].kill_weakpoint()
+	if not heart.arms[0].is_destroyed() or heart.remaining_in_phase(1) != 3:
+		fail("a revived arm can be destroyed again (%d left)" % heart.remaining_in_phase(1))
 	_free(heart)
 
 
