@@ -139,8 +139,12 @@ func trigger_tell_preview(play_audio: bool = false) -> void:
 ## 1.5x gates made 1.5x Brutes that sank into the floor (playtest 2026-12-13).
 func get_spawn_transform() -> Transform3D:
 	if _spawn_origin != null and _spawn_origin.is_inside_tree():
-		return upright(_spawn_origin.global_transform)
-	return upright(global_transform)
+		return _in_front(upright(_spawn_origin.global_transform))
+	return _in_front(upright(global_transform))
+
+
+func _in_front(xf: Transform3D) -> Transform3D:
+	return xf.translated(-xf.basis.z * CLEAR_M + Vector3.UP * DROP_M)
 
 
 ## An enemy appears this far in front of the gate's marker and above its floor. The markers sit flush with the wall
@@ -149,10 +153,9 @@ const CLEAR_M := 0.6
 const DROP_M := 0.1
 
 
-## `xf` with only its heading kept, clear of the gate's wall and floor.
+## `xf` with only its heading kept.
 static func upright(xf: Transform3D) -> Transform3D:
-	var heading := Basis(Vector3.UP, atan2(xf.basis.z.x, xf.basis.z.z))
-	return Transform3D(heading, xf.origin - heading.z * CLEAR_M + Vector3.UP * DROP_M)
+	return Transform3D(Basis(Vector3.UP, atan2(xf.basis.z.x, xf.basis.z.z)), xf.origin)
 
 
 func is_spawning() -> bool:
