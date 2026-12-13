@@ -29,7 +29,7 @@ const LEVELS := {
 const DESIGN := {
 	&"level_1": {"salvage": 19, "remnants": 5, "secrets": 3, "salvage_mark": 11, "remnants_mark": 3},
 	&"level_2": {"salvage": 3, "remnants": 3, "secrets": 0, "salvage_mark": 2, "remnants_mark": 2},
-	&"level_3": {"salvage": 4, "remnants": 0, "secrets": 0, "salvage_mark": 2, "remnants_mark": 0},
+	&"level_3": {"salvage": 12, "remnants": 5, "secrets": 2, "salvage_mark": 7, "remnants_mark": 3},
 }
 
 
@@ -180,8 +180,8 @@ func test_the_first_mark_pays_and_a_second_pays_in_levels_1_and_2() -> void:
 	if skills.call("points_earned") != 4:
 		fail("level 2's second Mark should pay 1 more, total %d" % skills.call("points_earned"))
 	# level 3 pays only its first Mark (1); a second there pays 0
-	ledger.call("report_salvage", L3, &"s0")
-	ledger.call("report_salvage", L3, &"s1")
+	for i: int in 7:
+		ledger.call("report_salvage", L3, StringName("s%d" % i))
 	ledger.call("report_secret", L3, &"l3_open", false)
 	if skills.call("points_earned") != 5:
 		fail("level 3 pays 1 for its first Mark and nothing for its second, total %d" % skills.call("points_earned"))
