@@ -200,6 +200,23 @@ function changedTests(base) {
       else if (folder.length >= 4 && !GENERIC.has(folder) && name.includes(folder)) add(t, `named after folder ${folder}/ (${f})`);
     }
   }
+  // A changed level scene also picks the tests of every scene that holds it, however deep (2026-12-13: two baked arenas
+  // passed their own tests and broke `test_l3_dressing` / `test_join_walls`, which load the level around them). Tests
+  // over 45 s stay on the merge train, so a PR job keeps inside its time limit.
+  const levelScenes = changed.filter((f) => f.startsWith('game/levels/') && f.endsWith('.tscn'));
+  if (levelScenes.length) {
+    const scenes = gitLines('ls-files', '--', 'game/*.tscn').filter((f) => existsSync(join(cwd, f)))
+      .map((f) => [`res://${f.slice('game/'.length)}`, readFileSync(join(cwd, f), 'utf8')]);
+    let slow = {};
+    try { slow = JSON.parse(readFileSync(join(cwd, 'game/tests/shard_timings.json'), 'utf8')); } catch {}
+    for (const f of levelScenes) {
+      const holders = new Set([`res://${f.slice('game/'.length)}`]);
+      for (const inner of holders) for (const [path, text] of scenes) if (text.includes(`path="${inner}"`)) holders.add(path);
+      for (const path of [...holders].slice(1)) for (const t of all) {
+        if (texts.get(t).includes(path) && !(slow[t.slice('game/tests/'.length)] > 45_000)) add(t, `loads ${path}, which holds ${f}`);
+      }
+    }
+  }
   return { tests: [...why.keys()].map((t) => t.slice('game/tests/'.length)).sort(), why, changed };
 }
 
