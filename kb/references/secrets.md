@@ -1,5 +1,5 @@
 # Secrets: a locked pocket that tells you what it wants
-Used by: #651
+Used by: #651, #1516 (the same padlock opening a way back: dark hook over a chevron strip, lit warm white once shot and the arena is won)
 
 ## References
 | Game | Where | Why it's good |
