@@ -569,7 +569,7 @@ func _physics_process(delta: float) -> void:
 func _run_chute_spawn(pending: PendingSpawn) -> void:
 	var chute: SpawnChuteScript = pending.chute as SpawnChuteScript
 	var node: Node3D = await chute.spawn(pending.scene, _resolve_enemy_parent())
-	if pending.cancelled or _tearing_down or not _pending_spawns.has(pending):
+	if pending.cancelled or _tearing_down or chute.is_leaving_tree or not _pending_spawns.has(pending):
 		if node != null and is_instance_valid(node):
 			node.queue_free()
 		return

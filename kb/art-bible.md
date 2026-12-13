@@ -14,6 +14,7 @@ The **rendering** follows Forgive Me Father 2's comic-book shading (VISION); **e
 | Outlines | Dark ink line around every silhouette and major form break, screen-space so thickness stays constant with distance | outer 2.5 px, inner creases 1.25 px at 1080p; colour `#141012`, never pure black |
 | Light | Hard bands, no smooth gradients on characters or props: **lit / mid / shadow** | 3 bands; band edges at 0.65 and 0.30 of N·L |
 | Shadow texture | Halftone dots in the shadow band (screen-space), denser in deeper shadow | dot cell 5 px at 1080p, 45° grid |
+| Characters | Enemies wear `CharacterLook`: shadows keep their own colour, no halftone dots on bodies, and a thin hard light along the upper silhouette, so they read against a shadowed wall. The world keeps its dots | edge light 0.65, 0 on the world |
 | Highlights | Few, hard-edged, sharp shapes; no soft bloom on surfaces | spec threshold 0.85 |
 | Colour | Saturated mids, dark shadows tinted toward the zone's shadow colour (never neutral grey) | shadow tint = zone shadow swatch below |
 | Fog / distance | Flat colour fade toward the sky colour, keeps silhouettes readable | starts 40 m, full at 180 m |
