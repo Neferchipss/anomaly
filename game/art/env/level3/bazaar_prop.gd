@@ -53,6 +53,20 @@ const FALLBACK_COLOR := Color("a07f58")
 static var _cache: Dictionary = {}
 static var _merged: Dictionary = {}
 static var _palette_tex: Texture2D = null
+static var _kit_mat: ShaderMaterial = null
+
+## A glb surface whose material is named this is already one palette-kit surface (#794): UV picks the swatch,
+## UV2 holds the metric UVs the painted trim bands read.
+const KIT_MATERIAL_NAME := "kit_palette"
+const KIT_SHADER := preload("res://art/env/kit_palette.gdshader")
+const KIT_PALETTE_PATH := "res://art/env/level3/kit_palette.png"
+## Swatch order in kit_palette.png (16 px wide each, swatch index -> material key).
+const KIT_SWATCHES: Array[String] = [
+	"bz_rust", "bz_rust_dark", "bz_glass_nl", "bz_iron", "bz_corr", "bz_corr_teal", "bz_corr_rust",
+	"bz_plank", "bz_plank_dark", "bz_tarp", "bz_cloth_a", "bz_cloth_b", "bz_cloth_c", "bz_rope",
+]
+## The trim sheets, in the order the kit shader binds them.
+const KIT_SHEETS: Array[String] = ["l3_trim_plaster_mudbrick", "l3_trim_tin_wood", "l3_trim_fabric"]
 
 
 func _ready() -> void:
@@ -88,9 +102,59 @@ func _restyle(root: Node) -> void:
 	if root is MeshInstance3D:
 		var mi := root as MeshInstance3D
 		if mi.mesh != null:
-			mi.mesh = _merged_mesh(mi.mesh)
+			if _is_kit_mesh(mi.mesh):
+				mi.set_surface_override_material(0, kit_material())
+			else:
+				mi.mesh = _merged_mesh(mi.mesh)
+				# Also as overrides: l3_stack_batch.gd copies the overrides onto its MultiMesh mesh.
+				for s: int in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(s, mi.mesh.surface_get_material(s))
 	for c: Node in root.get_children():
 		_restyle(c)
+
+
+static func _is_kit_mesh(mesh: Mesh) -> bool:
+	if mesh.get_surface_count() != 1:
+		return false
+	var mat: Material = mesh.surface_get_material(0)
+	return mat != null and mat.resource_name == KIT_MATERIAL_NAME
+
+
+## The one comic material every palette-kit surface shares (#794): the palette as albedo, and per swatch the
+## trim band L3Detail gives that material, so a whole kit is one material and keeps its painted detail.
+static func kit_material() -> ShaderMaterial:
+	if _kit_mat != null:
+		return _kit_mat
+	var m := ShaderMaterial.new()
+	m.shader = KIT_SHADER
+	m.set_shader_parameter("albedo_color", Color(1, 1, 1, 1))
+	m.set_shader_parameter("albedo_texture", load(KIT_PALETTE_PATH))
+	m.set_shader_parameter("roughness_value", 0.92)
+	m.set_shader_parameter("specular_strength", 0.1)
+	for i: int in KIT_SHEETS.size():
+		m.set_shader_parameter("sheet_%d" % i, load(L3Detail.TEX_DIR + KIT_SHEETS[i] + ".png"))
+	var sheets := PackedInt32Array()
+	var bands := PackedVector4Array()  # top px, bottom px, px per metre, strength
+	var means := PackedVector4Array()  # linear mean rgb, mirror v
+	sheets.resize(16)
+	sheets.fill(-1)
+	bands.resize(16)
+	means.resize(16)
+	for i: int in KIT_SWATCHES.size():
+		var band: String = L3Detail.PROP_BANDS.get(KIT_SWATCHES[i], "")
+		if band.is_empty():
+			continue
+		var b: Array = L3Detail.BANDS[band]
+		var mean: Vector3 = b[5]
+		sheets[i] = KIT_SHEETS.find(str(b[0]))
+		bands[i] = Vector4(b[1], b[2], b[3], b[6])
+		means[i] = Vector4(mean.x, mean.y, mean.z, 1.0 if b[4] else 0.0)
+	m.set_shader_parameter("kit_sheet", sheets)
+	m.set_shader_parameter("kit_band", bands)
+	m.set_shader_parameter("kit_mean", means)
+	m.set_shader_parameter("kit_hue", L3Detail.HUE)
+	_kit_mat = m
+	return m
 
 
 ## #1053: a kit piece used to keep one surface (one draw, one more for its ink hull) per glb material, up to 16.

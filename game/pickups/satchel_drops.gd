@@ -1,13 +1,12 @@
 extends "res://pickups/health_drops.gd"
 ## DESIGN → Parry: an enemy that dies while parry-staggered, or to its own reflected shot, leaves a
-## satchel, at most once per `satchel_parry_drop_cooldown_s`. Child of `Player`, shares the floor
+## satchel. It claims the limit shared with Return Charge (`SatchelRefundLimit`), and this node's physics
+## process is what counts that limit down. Child of `Player`, shares the floor
 ## search and clear-on-death of `HealthDrops`. No drop while the player carries the maximum.
 
 const SATCHEL_PICKUP := preload("res://pickups/satchel_pickup.tscn")
 const AttackScript := preload("res://combat/parryable_attack.gd")
-
-## Seconds until the next parry kill may drop; counts down in physics time.
-var cooldown_left: float = 0.0
+const LimitScript := preload("res://player/skills/satchel_refund_limit.gd")
 
 
 func _physics_process(delta: float) -> void:
@@ -15,12 +14,17 @@ func _physics_process(delta: float) -> void:
 
 
 func step(delta: float) -> void:
-	cooldown_left = maxf(cooldown_left - delta, 0.0)
+	LimitScript.advance(delta)
+
+
+func restart_clear() -> void:
+	super()
+	LimitScript.reset()
 
 
 func _on_enemy_killed(enemy: Node, _by_weakpoint: bool) -> void:
 	var body := enemy as Node3D
-	if body == null or cooldown_left > 0.0:
+	if body == null:
 		return
 	if not (body.has_meta(AttackScript.PARRY_STAGGER_META) or body.has_meta(AttackScript.REFLECTED_HIT_META)):
 		return
@@ -28,7 +32,8 @@ func _on_enemy_killed(enemy: Node, _by_weakpoint: bool) -> void:
 	if carrier != null and carrier.has_method(&"get_satchel_count") \
 			and int(carrier.call(&"get_satchel_count")) >= Tune.data.satchel_max:
 		return
-	cooldown_left = Tune.data.satchel_parry_drop_cooldown_s
+	if not LimitScript.try_claim():
+		return
 	_drop_satchel.call_deferred(body.global_position)
 
 

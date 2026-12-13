@@ -86,7 +86,8 @@ func test_burst_snaps_herald_cables_for_four_seconds_then_they_recable() -> void
 	_world.add_child(herald)
 	herald.call(&"set_target", player)
 	for i: int in 2:
-		var ally: Node3D = _add(CLAW, Vector3(-3.0 + 6.0 * i, 0.0, -9.0))
+		# Inside the Burst's 8 m from the player, so the shockwave reaches them (#1583).
+		var ally: Node3D = _add(CLAW, Vector3(-3.0 + 6.0 * i, 0.0, -6.0))
 		ally.set(&"ai_enabled", false)
 	await _frames(3)
 	var waited: float = 0.0
