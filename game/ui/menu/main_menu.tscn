@@ -210,7 +210,7 @@ theme_override_constants/separation = 2
 [node name="TitleLabel" type="Label" parent="MenuRoot/LeftColumn/MastheadPanel/MastheadBody"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "ANOMALY"
+text = "DEADPUMP"
 label_settings = SubResource("masthead_title")
 
 [node name="RibbonPanel" type="PanelContainer" parent="MenuRoot/LeftColumn/MastheadPanel/MastheadBody"]
@@ -525,7 +525,7 @@ label_settings = SubResource("footer_text")
 
 [node name="BuildTagLabel" type="Label" parent="MenuRoot/FooterBar"]
 layout_mode = 2
-text = "ANOMALY  //  FRONT-END"
+text = "DEADPUMP  //  FRONT-END"
 horizontal_alignment = 2
 label_settings = SubResource("footer_text")
 

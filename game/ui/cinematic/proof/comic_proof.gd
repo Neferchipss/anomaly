@@ -11,6 +11,8 @@ const DEMO := preload("res://ui/cinematic/demo/demo_comic.tres")
 ## Show the skip ring part filled.
 @export var show_ring: bool = false
 @export var bench: bool = false
+## Above -1: the first panel leads on with this `ComicPanel.Transition` (to show the blink).
+@export var first_transition: int = -1
 
 var _player: ComicPlayer
 var _frames_ms: Array[float] = []
@@ -31,7 +33,10 @@ func _ready() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		Engine.max_fps = 0
 		_player.finished.connect(_report)
-	_player.play(DEMO)
+	var demo: ComicScript = DEMO
+	if first_transition >= 0:
+		demo.pages[0].panels[0].transition = first_transition as ComicPanel.Transition
+	_player.play(demo)
 
 
 func _process(_delta: float) -> void:
