@@ -1,4 +1,4 @@
-[gd_scene load_steps=47 format=3]
+[gd_scene load_steps=49 format=3]
 
 [ext_resource type="Script" path="res://art/env/level4/yard_prop.gd" id="prop_script"]
 [ext_resource type="Shader" path="res://art/env/level4/l4_b08_detail.gdshader" id="b08_trim"]
@@ -28,6 +28,9 @@
 [ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_11.png" id="l4_dec_11"]
 [ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_15.png" id="l4_dec_15"]
 [ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l4_breadcrumb"]
+[ext_resource type="NavigationMesh" path="res://levels/level4/l4_a1_checkpoint_rampart_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l4_a1_checkpoint_rampart_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("b08_trim")
@@ -1183,3 +1186,9 @@ texture_albedo = ExtResource("l4_dec_02")
 distance_fade_enabled = true
 distance_fade_begin = 40.0
 distance_fade_length = 15.0
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]
