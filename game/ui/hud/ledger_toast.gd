@@ -1,7 +1,7 @@
 class_name LedgerToast
 extends CanvasLayer
 ## Top-left comic toasts for the Ledger (#834): `REMNANT 2/5 — <name>` with NEFER's caption under it,
-## `SALVAGE 7/12`, `SECRET 1/2`, and `MARK! +1 POINT` when a level's first Mark completes (that
+## `SALVAGE 7/12`, `SECRET 1/2`, `CONTRABAND`, and `MARK! +1 POINT` when a level's first Mark completes (that
 ## toast flashes in place of the count it was about). 2.5 s each, at most 2 on screen, the rest queue.
 ## Held back while an arena fight runs (`arena_started` .. `arena_cleared`, also across a death: the
 ## arena restarts its fight without a new `arena_started`) and while a story caption shows (same
@@ -126,6 +126,8 @@ func _on_item_found(level_id: StringName, kind: StringName, item_id: StringName)
 			title = "SALVAGE %d/%d" % [int(level.get("salvage", 0)), int(level.get("salvage_total", 12))]
 		&"secret":
 			title = "SECRET %d/%d" % [int(level.get("secrets", 0)), int(level.get("secrets_total", 2))]
+		&"contraband":
+			title = "CONTRABAND"
 		_:
 			return
 	_enqueue({"title": title, "caption": caption, "level": level_id, "kind": kind, "mark": false})
