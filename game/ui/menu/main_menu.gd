@@ -97,6 +97,9 @@ signal quit_requested()
 @export var allow_quit: bool = true
 ## Set false in headless tests to validate scene loading without replacing the runner tree.
 @export var allow_scene_change: bool = true
+## #2038: NEW GAME plays the opening comic first. Only when the title may change scene: with scene changes off
+## (tests, tools) there is no level to hand over to.
+@export var play_opening: bool = true
 
 ## What the level select reads. Left null it is `Progress.shared()`; tests and proofs set their own.
 var progress: Progress
@@ -145,6 +148,9 @@ var _force_demos: int = -1
 @onready var _quit_button: ComicButtonScript = %QuitButton
 @onready var _credits_button: ComicButtonScript = %CreditsButton
 var _credits_screen: CreditsScreen
+## #2038: REPLAY OPENING, next to BACK in the credits.
+var _replay_button: ComicButtonScript
+var _opening: OpeningRun
 @onready var _codex_button: ComicButtonScript = %CodexButton
 var _codex_screen: CodexScreen
 ## The title button that opened the save panel, which takes focus back when it closes.
@@ -188,6 +194,7 @@ func _ready() -> void:
 	_credits_screen.name = "CreditsScreen"
 	add_child(_credits_screen)
 	_credits_screen.closed.connect(_on_credits_closed)
+	_add_replay_button()
 	_codex_screen = CodexScreenScene.instantiate() as CodexScreen
 	_codex_screen.name = "CodexScreen"
 	add_child(_codex_screen)
@@ -374,6 +381,37 @@ func get_credits_screen() -> CreditsScreen:
 	return _credits_screen
 
 
+func get_replay_button() -> Button:
+	return _replay_button
+
+
+## Puts REPLAY OPENING on a row with the credits' BACK button; left and right move between the two.
+func _add_replay_button() -> void:
+	var back: Button = _credits_screen.get_back_button()
+	var body: Node = back.get_parent()
+	var row := HBoxContainer.new()
+	row.name = "BottomRow"
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 18)
+	body.add_child(row)
+	body.move_child(row, back.get_index())
+	back.reparent(row, false)
+	_replay_button = ComicButtonScript.new()
+	_replay_button.name = "ReplayOpeningButton"
+	_replay_button.text = "REPLAY OPENING"
+	_replay_button.secondary_style = true
+	_replay_button.font_size_px = 21
+	_replay_button.custom_minimum_size = Vector2(270, 48)
+	row.add_child(_replay_button)
+	row.move_child(_replay_button, 0)
+	_replay_button.pressed.connect(replay_opening)
+	UiSfx.hook(_replay_button)
+	for side: String in ["focus_neighbor_top", "focus_neighbor_bottom", "focus_neighbor_left"]:
+		_replay_button.set(side, NodePath("."))
+	_replay_button.focus_neighbor_right = _replay_button.get_path_to(back)
+	back.focus_neighbor_left = back.get_path_to(_replay_button)
+
+
 func open_tutorials() -> void:
 	open_main()
 	_tutorials_screen.open()
@@ -490,7 +528,39 @@ func ask_new_game() -> void:
 		_panel_return_focus = _new_game_button
 		_load_panel.open(SaveSlotsPanel.Mode.NEW_GAME)
 		return
-	start_new_game()
+	begin_new_game()
+
+
+## #2038: the opening comic, then (from panel 10 on, loading behind it) `start_new_game` and the flyover.
+## Without the opening: `start_new_game` straight away.
+func begin_new_game() -> void:
+	if get_opening() != null:
+		return
+	if not play_opening or not allow_scene_change or not ResourceLoader.exists(OpeningRun.OPENING_PATH):
+		start_new_game()
+		return
+	_opening = OpeningRun.new_game(get_tree(), start_new_game, LEVEL_1_SCENE)
+
+
+## The opening playing over the title (NEW GAME or a replay), else null.
+func get_opening() -> OpeningRun:
+	return _opening if is_instance_valid(_opening) else null
+
+
+## REPLAY OPENING in the credits: the comic over the title, then back to the credits.
+func replay_opening() -> void:
+	if get_opening() != null or not ResourceLoader.exists(OpeningRun.OPENING_PATH):
+		return
+	_credits_screen.visible = false
+	_opening = OpeningRun.replay(get_tree())
+	_opening.done.connect(_on_replay_done)
+
+
+func _on_replay_done() -> void:
+	_opening = null
+	if is_inside_tree():
+		_credits_screen.open()
+		_replay_button.grab_focus()
 
 
 func open_load_game() -> void:
@@ -669,7 +739,7 @@ func _connect_signals() -> void:
 	_load_game_button.pressed.connect(open_load_game)
 	_load_panel.closed.connect(_on_load_panel_closed)
 	_load_panel.load_chosen.connect(load_save)
-	_load_panel.new_game_chosen.connect(start_new_game)
+	_load_panel.new_game_chosen.connect(begin_new_game)
 	_upgrades_button.pressed.connect(open_upgrades)
 	_upgrades_screen.connect(&"closed", _on_upgrades_closed)
 	Events.skill_points_changed.connect(_on_skill_points_changed)

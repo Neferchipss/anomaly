@@ -24,7 +24,7 @@ import { readFileSync, existsSync, readdirSync, mkdirSync, statSync, rmSync } fr
 import { execFileSync, spawnSync } from 'node:child_process';
 import { dirname, join, delimiter } from 'node:path';
 // proof images go to this GitHub release; 'proofs' hit GitHub's 1000-asset limit on 2026-12-11 (its old links still work)
-const PROOF_RELEASE = 'proofs-2';
+const PROOF_RELEASE = 'proofs-3';
 
 // Tool not on PATH (e.g. a worker restarted from a plain shell)? Add <TOOL>_BIN's folder or the usual install folder.
 function addToPathIfMissing(tool, envBin, fallbackDir) {
