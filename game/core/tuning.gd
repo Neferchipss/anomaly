@@ -1090,6 +1090,8 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 15.0, 0.1) var boss_iris_open_s: float = 6.0
 @export_range(10.0, 5000.0, 10.0) var boss_joint_hp: float = 300.0
 @export_range(10.0, 5000.0, 10.0) var boss_valve_hp: float = 400.0
+## Seconds a broken Core Valve keeps the slag cleared in its 120 degree sector of the floor ring (DESIGN: 15 s).
+@export_range(1.0, 60.0, 0.5) var boss_valve_slag_clear_s: float = 15.0
 @export_range(10.0, 5000.0, 10.0) var boss_anchor_hp: float = 250.0
 @export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 500.0
 ## Height of the cable anchors at the ring girder (m); DESIGN says 16-17.

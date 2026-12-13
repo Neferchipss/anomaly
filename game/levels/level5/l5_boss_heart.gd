@@ -103,6 +103,9 @@ var _phase_time_s: float = 0.0
 var _late_sent: bool = false
 ## The boss rig under `BossAnchor` (controller, arms, core, cables), `null` before `_ready`.
 var _heart: BossController = null
+## Valve index -> {"bearing": radians of the broken valve around the hall axis, "left_s": seconds of cleared slag left}.
+var _cleared: Dictionary = {}
+var _clear_overlays: Dictionary = {}
 
 @onready var _boss_anchor: Marker3D = get_node_or_null(boss_anchor_path) as Marker3D
 @onready var _entry_shutter: BlastShutterScript = get_node_or_null(entry_shutter_path) as BlastShutterScript
@@ -145,6 +148,7 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	if _fight_active:
 		_phase_time_s += delta
+	_tick_cleared(delta)
 	var player: Node3D = _find_player()
 	if _slag_active:
 		for g: SlagGeyserScript in get_geysers():
@@ -292,6 +296,7 @@ func start_phase(phase: int) -> void:
 	_phase = phase
 	_phase_time_s = 0.0
 	_late_sent = false
+	_clear_all_sectors() # a checkpoint restart re-enters the phase with the slag already on
 	_set_slag(phase == 2)
 	if phase == 2 or phase == 3:
 		_save_loadout_checkpoint()
@@ -415,6 +420,8 @@ func is_slag_at(p: Vector3) -> bool:
 	var r: float = Vector2(p.x, p.z).length()
 	if r < slag_inner_r or r > slag_outer_r or p.y > global_position.y + slag_height_m:
 		return false
+	if _in_cleared_sector(p):
+		return false
 	return not _on_ramp_strip(p)
 
 
@@ -456,9 +463,149 @@ func get_geysers() -> Array[SlagGeyserScript]:
 	return out
 
 
+## Seconds of cleared slag left in the sector of valve `index` (0 when it is not cleared).
+func get_cleared_left_s(index: int) -> float:
+	return float(_cleared[index]["left_s"]) if _cleared.has(index) else 0.0
+
+
+## True when `p` lies in the 120 degree sector (around the hall axis) of a valve whose slag is cleared.
+func _in_cleared_sector(p: Vector3) -> bool:
+	if _cleared.is_empty():
+		return false
+	var ang: float = atan2(p.z - global_position.z, p.x - global_position.x)
+	for index: int in _cleared:
+		if absf(wrapf(ang - float(_cleared[index]["bearing"]), -PI, PI)) <= PI / 3.0:
+			return true
+	return false
+
+
+## Bearing of valve `index` around the hall axis: the valve on the stage's own Core, else (no
+## heart) the three valves spread evenly from the +X axis.
+func _valve_bearing(index: int) -> float:
+	var at: Vector3 = _valve_world_pos(index)
+	if at != Vector3.INF:
+		return atan2(at.z - global_position.z, at.x - global_position.x)
+	return float(index) * TAU / 3.0
+
+
+func _valve_world_pos(index: int) -> Vector3:
+	if _heart != null and is_instance_valid(_heart) and _heart.core != null:
+		return _heart.core.get_valve_hitbox(index).global_position
+	return Vector3.INF
+
+
+## Valve `index` broke: its sector of the floor ring is free of slag for `boss_valve_slag_clear_s`.
+func clear_slag_sector(index: int) -> void:
+	if not _slag_active or index < 0 or index > 2:
+		return
+	var at: Vector3 = _valve_world_pos(index)
+	_cleared[index] = {"bearing": _valve_bearing(index), "left_s": Tune.data.boss_valve_slag_clear_s}
+	_refresh_cleared()
+	_vent_at(at if at != Vector3.INF else global_position + Vector3(cos(float(_cleared[index]["bearing"])) * 4.0, 2.0, sin(float(_cleared[index]["bearing"])) * 4.0))
+
+
+func _tick_cleared(delta: float) -> void:
+	if _cleared.is_empty():
+		return
+	var changed: bool = false
+	for index: int in _cleared.keys():
+		_cleared[index]["left_s"] = float(_cleared[index]["left_s"]) - delta
+		if float(_cleared[index]["left_s"]) <= 0.0:
+			_cleared.erase(index)
+			changed = true
+	if changed:
+		_refresh_cleared()
+
+
+func _clear_all_sectors() -> void:
+	_cleared.clear()
+	_refresh_cleared()
+
+
+## Geysers and the slag surface follow the cleared sectors.
+func _refresh_cleared() -> void:
+	for g: SlagGeyserScript in get_geysers():
+		var pos: Vector3 = g.global_position
+		g.set_suppressed(_in_cleared_sector(pos))
+	for index: int in range(3):
+		var on: bool = _cleared.has(index)
+		if on:
+			var ov: MeshInstance3D = _clear_overlays.get(index) as MeshInstance3D
+			if ov == null:
+				ov = _build_clear_overlay()
+				_clear_overlays[index] = ov
+			ov.rotation.y = -float(_cleared[index]["bearing"])
+			ov.visible = true
+		elif _clear_overlays.has(index):
+			(_clear_overlays[index] as MeshInstance3D).visible = false
+
+
+## A cooled-crust wedge laid over the slag disc: 120 degrees between the slag radii, centred on +X
+## (the caller turns it to the valve's bearing).
+func _build_clear_overlay() -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps: int = 16
+	for i: int in range(steps):
+		var a0: float = -PI / 3.0 + (2.0 * PI / 3.0) * float(i) / float(steps)
+		var a1: float = -PI / 3.0 + (2.0 * PI / 3.0) * float(i + 1) / float(steps)
+		var i0 := Vector3(cos(a0) * slag_inner_r, 0.0, sin(a0) * slag_inner_r)
+		var i1 := Vector3(cos(a1) * slag_inner_r, 0.0, sin(a1) * slag_inner_r)
+		var o0 := Vector3(cos(a0) * slag_outer_r, 0.0, sin(a0) * slag_outer_r)
+		var o1 := Vector3(cos(a1) * slag_outer_r, 0.0, sin(a1) * slag_outer_r)
+		for v: Vector3 in [i0, o0, o1, i0, o1, i1]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(v)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.1, 0.09, 0.1)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.name = &"ClearedSector"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.position = Vector3(0.0, 0.13, 0.0)
+	add_child(mi)
+	return mi
+
+
+## A short puff of steam and dust from the broken valve (CPUParticles3D, like the hall's rib dust).
+func _vent_at(at: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var puff := CPUParticles3D.new()
+	puff.name = "ValveVent"
+	puff.amount = 40
+	puff.lifetime = 1.6
+	puff.one_shot = true
+	puff.explosiveness = 0.6
+	puff.direction = Vector3.UP
+	puff.spread = 35.0
+	puff.initial_velocity_min = 2.0
+	puff.initial_velocity_max = 5.0
+	puff.gravity = Vector3(0.0, 0.6, 0.0)
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.25
+	mesh.height = 0.5
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.8, 0.78, 0.74, 0.6)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mesh.material = mat
+	puff.mesh = mesh
+	add_child(puff)
+	puff.global_position = at
+	puff.emitting = true
+	get_tree().create_timer(2.2, true, false, true).timeout.connect(puff.queue_free)
+
+
 func _set_slag(on: bool) -> void:
 	if on == _slag_active:
 		return
+	if not on:
+		_clear_all_sectors()
 	_slag_active = on
 	_slag_bite_s = 0.0
 	for g: SlagGeyserScript in get_geysers():
@@ -534,8 +681,11 @@ func _on_boss_window(_seconds: float) -> void:
 	restock_stations()
 
 
-func _on_weakpoint_destroyed(_part_id: StringName, _remaining: int) -> void:
+func _on_weakpoint_destroyed(part_id: StringName, _remaining: int) -> void:
 	restock_stations()
+	var id: String = String(part_id)
+	if _phase == 2 and id.begins_with("valve_") and id.substr(6).is_valid_int():
+		clear_slag_sector(id.substr(6).to_int())
 
 
 ## Puts a pickup out now on every empty rim station except the always-on satchel one (#1123).
@@ -592,6 +742,7 @@ func reset_fight() -> void:
 	_phase = 0
 	_target = null
 	_set_slag(false)
+	_clear_all_sectors()
 	unseal_entry(true)
 	for s: SupplyStationScript in get_supply_stations():
 		s.reset()
