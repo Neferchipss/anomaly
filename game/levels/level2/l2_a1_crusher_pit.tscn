@@ -41,6 +41,9 @@
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_ground.png" id="39_5id5k"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="40_wtqia"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_concrete_brick.png" id="41_f17n4"]
+[ext_resource type="NavigationMesh" path="res://levels/level2/l2_a1_crusher_pit_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l2_a1_crusher_pit_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2235, 0.3902, 0.4412, 1)
@@ -2055,3 +2058,9 @@ mesh = SubResource("ArrayMesh_20a1t")
 
 [node name="BakedMesh_10_m_crush_cap" type="MeshInstance3D" parent="BakedMeshes" unique_id=605489602]
 mesh = SubResource("ArrayMesh_rlngl")
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]
