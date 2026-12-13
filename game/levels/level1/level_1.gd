@@ -77,14 +77,16 @@ const LEDGER_SPOTS: Dictionary = {
 	"Props/RidgeJunkSpill": Vector3(-5.0, 0.0, -46.0),
 	"Props/RidgeDrumParapet": Vector3(5.0, 0.0, -70.0),
 	"Props/RidgeCrateArch": Vector3(-5.0, 0.0, -100.0),
-	"Props/CulvertLampCable": Vector3(-5.5, 2.8, -55.0),
-	"Props/CulvertDrumBulkhead": Vector3(-5.0, 0.0, -20.0),
+	# #1976: stood in mid-air; rests on the floor by the wall.
+	"Props/CulvertLampCable": Vector3(-5.5, 1.11, -55.0),
+	# #1976: was inside the wrecked truck.
+	"Props/CulvertDrumBulkhead": Vector3(-5.3, 0.0, -31.0),
 	"Props/CulvertJarLedge": Vector3(5.0, 0.0, -52.0),
 	"Remnants/R1_RationTag": Vector3(5.0, 0.0, -31.0),
 	"Remnants/R2_Boot": Vector3(-5.0, 0.0, -72.0),
 	"Remnants/R4_WorkCard": Vector3(5.0, 0.0, -96.0),
 	"Toys/VistaSign": Vector3(-5.2, 0.0, -40.0),
-	"Toys/CulvertShell": Vector3(5.2, 0.0, -88.0),
+	"Toys/CulvertShell": Vector3(5.2, 0.0, -85.5), # #1976: overlapped a reload drum at -88
 	# #1514: the loop-back cache, on the basin's drop-in ledge (hidden until `LoopBack` opens).
 	"Props/BasinCrateWestDune": Vector3(-2.2, -6.5, -202.0),
 }
@@ -125,6 +127,35 @@ const CAMP_SPOTS: Dictionary = {
 	"Culvert/BarrelC2": Vector3(-5.2, 0.0, -80.0), "Culvert/LanternC2": Vector3(-5.0, 0.0, -81.2),
 	"Culvert/TarpC2": Vector3(-5.2, 0.0, -82.5),
 }
+
+## #1976: invisible walls over the onboarding street's and the Dry Cistern's walls, so no climb, satchel or
+## grapple carries the player out of the level. Each is [min corner, max corner] in level space. Every box
+## starts at the top of the visible wall under it and ends at `BOUNDS_TOP_Y`.
+const BOUNDS_TOP_Y := 40.0
+const BOUNDS: Array[Array] = [
+	# onboarding street: both sides, the wall behind the spawn, the wall over the cistern doorway
+	[Vector3(-6.6, 0.5, -154.1), Vector3(-6.0, BOUNDS_TOP_Y, 3.6)],
+	[Vector3(6.0, 0.5, -154.1), Vector3(6.6, BOUNDS_TOP_Y, 3.6)],
+	[Vector3(-6.6, 4.0, 3.0), Vector3(6.6, BOUNDS_TOP_Y, 3.6)],
+	[Vector3(-6.6, 8.0, -154.1), Vector3(6.6, BOUNDS_TOP_Y, -153.5)],
+	# cistern: survey door frame, south, sides, north
+	[Vector3(-5.1, 7.5, -160.3), Vector3(5.1, BOUNDS_TOP_Y, -159.5)],
+	[Vector3(-15.0, 7.5, -161.4), Vector3(-4.5, BOUNDS_TOP_Y, -160.4)],
+	[Vector3(4.5, 7.5, -161.4), Vector3(15.0, BOUNDS_TOP_Y, -160.4)],
+	[Vector3(-15.0, 7.5, -186.4), Vector3(-14.0, BOUNDS_TOP_Y, -160.4)],
+	[Vector3(14.0, 7.5, -186.4), Vector3(15.0, BOUNDS_TOP_Y, -160.4)],
+	[Vector3(-15.0, 5.0, -186.4), Vector3(-4.5, BOUNDS_TOP_Y, -185.4)],
+	[Vector3(4.5, 5.0, -186.4), Vector3(15.0, BOUNDS_TOP_Y, -185.4)],
+	# north archway bay, the exit wall, and the passage to the Windmill Basin
+	[Vector3(-5.1, 7.5, -189.6), Vector3(-4.5, BOUNDS_TOP_Y, -185.4)],
+	[Vector3(4.5, 7.5, -189.6), Vector3(5.1, BOUNDS_TOP_Y, -185.4)],
+	[Vector3(-6.6, 5.1, -189.6), Vector3(6.6, BOUNDS_TOP_Y, -188.8)],
+	[Vector3(-6.6, -1.5, -189.5), Vector3(-4.8, 7.5, -188.9)],
+	[Vector3(4.8, -1.5, -189.5), Vector3(6.6, 7.5, -188.9)],
+	[Vector3(-6.6, 6.5, -199.2), Vector3(-6.0, BOUNDS_TOP_Y, -189.1)],
+	[Vector3(6.0, 6.5, -199.2), Vector3(6.6, BOUNDS_TOP_Y, -189.1)],
+	[Vector3(-6.6, 6.5, -199.2), Vector3(6.6, BOUNDS_TOP_Y, -198.6)],
+]
 
 ## Route order of the pieces, for section streaming (#779), and the world z where each begins.
 const PIECE_ORDER: Array[String] = ["Onboarding", "A1DryCistern", "A2WindmillBasin", "RiggersGap", "CrusherPit"]
@@ -322,7 +353,23 @@ func _ready() -> void:
 	if unlocks != null:
 		unlocks.call(&"start_with", START_TOOLS + ToolUnlocks.earned_tools(Progress.shared()))
 	InkHullMerge.merge(self)
+	_build_bounds()
 	_setup_streaming()
+
+
+func _build_bounds() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Bounds"
+	for box: Array in BOUNDS:
+		var lo: Vector3 = box[0]
+		var hi: Vector3 = box[1]
+		var shape := BoxShape3D.new()
+		shape.size = hi - lo
+		var node := CollisionShape3D.new()
+		node.shape = shape
+		node.position = (lo + hi) * 0.5
+		body.add_child(node)
+	add_child(body)
 
 
 func _setup_streaming() -> void:
