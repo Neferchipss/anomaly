@@ -198,7 +198,21 @@ func _ready() -> void:
 	_fit_to_viewport()
 
 	open_main()
+	_hook_sounds()
 	_play_button.grab_focus()
+
+
+## Level starts stamp harder than other buttons; the two BACKs tick lower.
+func _hook_sounds() -> void:
+	for button: Button in [_play_button as Button] + _level_rows + _demo_buttons:
+		button.set_meta(UiSfx.META, &"start_game")
+	for row: LevelRowScript in _level_rows:
+		row.ledger_button.set_meta(UiSfx.META, &"") # the page has its own sound
+	_levels_back_button.set_meta(UiSfx.META, &"back")
+	if _demos_enabled:
+		_demos_back_button.set_meta(UiSfx.META, &"back")
+	UiSfx.hook(self)
+	UiSfx.hush()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -217,6 +231,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif _active_subpanel == Subpanel.LEVELS:
 				return_target = _level_select_button
 			open_main()
+			UiSfx.play(&"back")
 			return_target.grab_focus()
 			get_viewport().set_input_as_handled()
 			return

@@ -116,6 +116,7 @@ func _next() -> void:
 	_showing = true
 	_label.text = _queue.pop_front()
 	_bubble.visible = true
+	UiSfx.play(&"story_caption")
 	_tween = create_tween()
 	_tween.tween_property(_bubble, "modulate:a", 1.0, FADE_SECONDS)
 	_tween.tween_interval(maxf(SHOW_SECONDS - 2.0 * FADE_SECONDS, 0.0))

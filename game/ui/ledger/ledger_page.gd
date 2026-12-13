@@ -79,6 +79,7 @@ func open(new_level_id: StringName, title: String = "") -> void:
 	_title = title
 	refresh()
 	visible = true
+	UiSfx.play(&"ledger_page")
 	_fit_to_viewport()
 	_close_button.grab_focus()
 
@@ -87,6 +88,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	UiSfx.play(&"back")
 	closed.emit()
 
 
@@ -119,6 +121,8 @@ func refresh() -> void:
 	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_close_button.pressed.connect(close)
 	_body.add_child(_close_button)
+	_close_button.set_meta(UiSfx.META, &"")
+	UiSfx.hook(_close_button)
 	# The page sits over the main menu, whose buttons stay visible behind it: no pad direction may
 	# move focus off Back onto one of them (#1559, same as the Credits screen's Back).
 	for property: StringName in [&"focus_neighbor_left", &"focus_neighbor_right", &"focus_neighbor_top",

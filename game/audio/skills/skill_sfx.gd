@@ -64,7 +64,13 @@ func _play(sound_id: StringName) -> void:
 	var player: AudioStreamPlayer = _players.get(sound_id) as AudioStreamPlayer
 	if player == null:
 		return
+	# the recorded take (#889); the baked synth stays loaded only for a build without the file
 	player.volume_db = volume_db
+	var takes: Array = UiSfx.load_takes(StringName("skill_%s" % sound_id))
+	if not takes.is_empty():
+		player.stream = takes[0]
+		player.volume_db = volume_db + UiSfx.VOLUME_DB[StringName("skill_%s" % sound_id)]
+		player.pitch_scale = 1.0 + randf_range(-0.03, 0.03)
 	player.play()
 	last_sound = sound_id
 	play_counts[sound_id] = int(play_counts.get(sound_id, 0)) + 1

@@ -49,6 +49,7 @@ func _ready() -> void:
 	refresh_hint()
 	_connect_signals()
 	_setup_focus_chain()
+	UiSfx.hook(self)
 
 	var viewport: Viewport = get_viewport()
 	if viewport != null:
@@ -135,6 +136,7 @@ func open() -> void:
 		return
 
 	_is_open = true
+	UiSfx.play(&"death_screen")
 	_previous_mouse_mode = Input.mouse_mode
 	_has_saved_mouse_mode = true
 

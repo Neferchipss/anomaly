@@ -90,6 +90,7 @@ static func prompt_text(amount: int) -> String:
 func _on_awarded(_source_id: StringName, amount: int) -> void:
 	if amount <= 0:
 		return
+	UiSfx.play(&"skill_point_earned")
 	if Skills.is_open():
 		show_prompt(amount)
 	else:

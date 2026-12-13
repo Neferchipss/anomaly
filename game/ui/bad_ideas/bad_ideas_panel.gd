@@ -84,6 +84,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	UiSfx.play(&"back")
 	closed.emit()
 
 
@@ -154,6 +155,8 @@ func refresh() -> void:
 	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_close_button.pressed.connect(close)
 	_body.add_child(_close_button)
+	_close_button.set_meta(UiSfx.META, &"")
+	UiSfx.hook(self)
 	_wire_focus()
 
 

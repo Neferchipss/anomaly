@@ -77,6 +77,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_load_credits()
+	_back_button.set_meta(UiSfx.META, &"")
+	UiSfx.hook(self)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 
@@ -89,6 +91,7 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	UiSfx.play(&"back")
 	closed.emit()
 
 
