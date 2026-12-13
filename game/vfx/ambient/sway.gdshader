@@ -2,6 +2,7 @@ shader_type spatial;
 // Pinned at UV.y = 0, loose at UV.y = 1 (#2079): rags, laundry, awnings, chains and loose cable ends.
 render_mode unshaded, cull_disabled, shadows_disabled;
 
+#include "res://shaders/comic/world_mute.gdshaderinc"
 uniform vec4 tint : source_color = vec4(0.48, 0.23, 0.2, 1.0);
 uniform vec2 wind_dir = vec2(1.0, 0.0);
 uniform float wind_travel = 0.0;
@@ -41,4 +42,5 @@ void fragment() {
 			ALBEDO = vec3(0.04, 0.02, 0.025);
 		}
 	}
+	ALBEDO = world_mute(ALBEDO);
 }

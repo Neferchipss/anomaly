@@ -3,6 +3,7 @@ shader_type spatial;
 // tumble). Instances wrap inside a box; INSTANCE_CUSTOM holds four random numbers.
 render_mode unshaded, cull_disabled, shadows_disabled;
 
+#include "res://shaders/comic/world_mute.gdshaderinc"
 uniform vec4 tint : source_color = vec4(0.79, 0.64, 0.48, 1.0);
 uniform vec3 box_min;
 uniform vec3 box_size = vec3(10.0, 0.5, 10.0);
@@ -54,4 +55,5 @@ void fragment() {
 		ALBEDO = vec3(0.04, 0.02, 0.025);
 	}
 	ALPHA = a;
+	ALBEDO = world_mute(ALBEDO);
 }

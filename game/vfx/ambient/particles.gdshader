@@ -3,6 +3,7 @@ shader_type spatial;
 // INSTANCE_CUSTOM holds four random numbers.
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, skip_vertex_transform;
 
+#include "res://shaders/comic/world_mute.gdshaderinc"
 uniform vec4 tint : source_color = vec4(0.8, 0.76, 0.72, 1.0);
 uniform vec3 emitters[8];
 uniform int emitter_count = 1;
@@ -54,4 +55,5 @@ void fragment() {
 	float d = length(c);
 	ALBEDO = tint.rgb * (d > 0.72 ? 0.62 : 1.0);
 	ALPHA = step(d, 1.0) * tint.a * fade;
+	ALBEDO = world_mute(ALBEDO);
 }

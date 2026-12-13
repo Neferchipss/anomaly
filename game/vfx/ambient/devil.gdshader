@@ -2,6 +2,7 @@ shader_type spatial;
 // A far dust devil (#2079): a swirling funnel drawn in flat bands.
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 
+#include "res://shaders/comic/world_mute.gdshaderinc"
 uniform vec4 tint : source_color = vec4(0.71, 0.56, 0.42, 1.0);
 uniform float time_s = 0.0;
 uniform float gust = 0.0;
@@ -19,4 +20,5 @@ void fragment() {
 	float up = clamp(UV.y * 2.0, 0.0, 1.0);
 	ALBEDO = tint.rgb * (band > 0.5 ? 1.0 : 0.8);
 	ALPHA = tint.a * (band > 0.3 ? 1.0 : 0.35) * smoothstep(0.0, 0.3, up);
+	ALBEDO = world_mute(ALBEDO);
 }

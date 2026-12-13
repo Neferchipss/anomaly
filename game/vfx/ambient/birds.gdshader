@@ -3,6 +3,7 @@ shader_type spatial;
 // INSTANCE_CUSTOM holds four random numbers.
 render_mode unshaded, cull_disabled, shadows_disabled;
 
+#include "res://shaders/comic/world_mute.gdshaderinc"
 uniform vec4 tint : source_color = vec4(0.1, 0.067, 0.075, 1.0);
 uniform vec3 perches[8];
 uniform int perch_count = 1;
@@ -34,4 +35,5 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = tint.rgb;
+	ALBEDO = world_mute(ALBEDO);
 }
