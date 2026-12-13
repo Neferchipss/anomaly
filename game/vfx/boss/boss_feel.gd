@@ -229,7 +229,6 @@ func _on_phase_changed(n: int) -> void:
 		_restore_time_scale() # a slow motion still running ends with the attempt
 	elif n == 4: # phases 1 and 2 already had theirs when the window opened
 		start_slowmo()
-		start_slowmo()
 	if n >= 1 and n <= 3:
 		_shift_ribs()
 	if n == 3:
