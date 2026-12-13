@@ -118,6 +118,38 @@ func test_death_screen_hides_the_hud_parts() -> void:
 	await _ticks(tree, 2)
 
 
+## #1600: the Level Clear card's backdrop is translucent, so the HUD root must hide under it.
+func test_level_clear_card_hides_the_hud() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node = (load(SCENES["level_1"]) as PackedScene).instantiate()
+	tree.root.add_child(scene)
+	await _ticks(tree, 6)
+	var hud := _first(scene, _is_hud) as CanvasLayer
+	if hud == null:
+		fail("level_1 lacks HUD")
+	else:
+		var root := hud.get_node_or_null("%Root") as CanvasItem
+		Events.level_completed.emit(&"level_1", 60.0)
+		await _frames(tree, 3)
+		if root == null:
+			fail("HUD has no Root")
+		elif root.visible:
+			fail("HUD root is still visible under the Level Clear card")
+		# Closing the card brings the HUD back (no scene change in the test).
+		var card := _first(scene, func(n: Node) -> bool: return n is LevelClearScreen) as LevelClearScreen
+		if card == null:
+			fail("level_1 lacks a LevelClearScreen")
+		elif root != null:
+			card.allow_scene_change = false
+			card.go_to_main_menu()
+			await _frames(tree, 2)
+			if not root.visible:
+				fail("HUD root did not come back when the Level Clear card closed")
+	tree.paused = false
+	scene.queue_free()
+	await _ticks(tree, 2)
+
+
 func _expect_parts_shown(hud: Node, shown: bool, when: String) -> void:
 	for part: String in HUD_PARTS:
 		var node: Node = hud.get_node_or_null(("%" + part) if part != "DamageNumbers" else part)

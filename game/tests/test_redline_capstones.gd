@@ -95,6 +95,38 @@ func test_second_round_reloads_once_per_activation() -> void:
 	_done()
 
 
+func test_second_round_works_on_a_kite_and_relights_the_hud_icon() -> void:
+	await _setup([&"second_round"])
+	_gun.call(&"set_mode", &"pistol")
+	var kite: Node3D = (load("res://enemies/scrap_kite/scrap_kite.tscn") as PackedScene).instantiate()
+	kite.position = Vector3(0.0, 1.7, -40.0)  # clear of the player until the shot
+	_world.add_child(kite)
+	kite.set_physics_process(false)
+	var core: Node3D = null
+	for n: Node in kite.find_children("*", "Area3D", true, false):
+		if bool(n.get(&"is_weakpoint")):
+			core = n as Node3D
+	if core == null:
+		fail("test set-up: the Kite has no core hurtbox")
+		_done()
+		return
+	var hud: Node = (load("res://ui/hud/hud.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(hud)
+	await _ticks(2)
+	await _activate()
+	var bar: Node = hud.find_child("RageBar", true, false)
+	# the core dead ahead of the camera, 5 m out
+	kite.global_position += Vector3(0.0, 1.7, -5.0) - core.global_position
+	await _tap(&"fire")
+	await _ticks(60)
+	if not _gun.call(&"is_rage_shot_ready"):
+		fail("a Rage shot killing a Kite by its core must load the bonus shot")
+	if not bool(bar.call(&"is_shot_lit")):
+		fail("the HUD shot icon must be lit again when Second Round loads")
+	hud.free()
+	_done()
+
+
 func test_embers_counts_kills_inside_one_rage() -> void:
 	await _setup([&"embers"])
 	var foe := Node.new()

@@ -16,6 +16,7 @@ const ALLOW_LIST := {
 ## chain ends with one hook in range. The Killing Yard is 58 x 48 m: six hooks 18+ m apart cannot all have two.
 const MIN_NEIGHBOURS_OVERRIDE := {
 	"res://levels/level4/l4_a2_killing_yard.tscn": 1,
+	"res://levels/level4/blockout/l4_a2_killing_yard_blockout.tscn": 1,  # the CSG source of the same piece (#792)
 	"res://levels/level4/level_4.tscn": 1,
 }
 

@@ -7,6 +7,9 @@ extends Node3D
 
 enum State { IDLE, TELL, ACTIVE }
 
+## Emitted once each time the geyser changes into its tell (the crack starts), at its floor point.
+signal geyser_started(at: Vector3)
+
 ## Seconds of orange crack glow before the column (DESIGN: 1.5 s).
 @export_range(0.2, 5.0, 0.1) var tell_s: float = 1.5
 ## Seconds the column stands.
@@ -136,6 +139,7 @@ func step(delta: float, target: Node3D = null) -> void:
 
 
 func _refresh_state() -> void:
+	var prev: State = _state
 	var t: float = fmod(_clock_s, cycle_s())
 	if t < rest_s:
 		_state = State.IDLE
@@ -143,6 +147,8 @@ func _refresh_state() -> void:
 		_state = State.TELL
 	else:
 		_state = State.ACTIVE
+	if _state == State.TELL and prev != State.TELL:
+		geyser_started.emit(global_position)
 
 
 func _apply_visuals() -> void:
