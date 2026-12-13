@@ -220,7 +220,11 @@ func _finalize_spawn(scene: PackedScene, target_parent: Node) -> Node3D:
 	parent_node.add_child(inst)
 	var node_3d: Node3D = inst as Node3D
 	if node_3d != null:
-		node_3d.global_transform = get_spawn_transform()
+		var out: Transform3D = get_spawn_transform()
+		# a flyer starts in the gate itself: it has no floor to stand on and nothing to squeeze past
+		if inst is EnemyBase and not (inst as EnemyBase).apply_gravity:
+			out = upright((_spawn_origin if _spawn_origin != null else self).global_transform)
+		node_3d.global_transform = out
 	spawned.emit(node_3d)
 	return node_3d
 
