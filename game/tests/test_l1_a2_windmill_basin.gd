@@ -126,7 +126,15 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 	if not entrance.call("is_locked") or not exit_door.call("is_locked") or not breach_shutter.call("is_locked"):
 		fail("expected EntranceDoor, ExitDoor, and NorthBreachShutter locked during Wave 1")
 
-	# Wave 1 spawns real JackalClaws; kill all but 1 via weakpoints -> Wave 2 starts, Rage < 100.
+	# D-008: the Basin starts the meter part full, and each weakpoint kill adds its damage and a bonus.
+	var start: float = Tune.data.rage_unlock_arena_start
+	if absf(float(rage.get("meter")) - start) > 0.01:
+		fail("expected %.1f Rage on entry, got %.1f" % [start, float(rage.get("meter"))])
+	var rage_per_kill: float = Tune.data.jackal_claw_max_health * Tune.data.rage_gain_per_weakpoint_damage \
+		+ Tune.data.rage_gain_weakpoint_kill
+	var full_on_kill: int = 0
+
+	# Wave 1 spawns real JackalClaws; kill all but 1 via weakpoints -> Wave 2 starts, Rage full.
 	var w1: Array[Node] = _living_children(enemies_container)
 	if w1.size() != 7:
 		fail("Wave 1 expected exactly 7 JackalClaws, got %d" % w1.size())
@@ -140,12 +148,12 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 	var w1_advance_kills: int = w1.size() - floori(float(w1.size()) * Tune.data.arena_wave_advance_ratio)
 	for i: int in range(w1_advance_kills):
 		_kill_claw_via_weakpoint(w1[i], player)
+		if full_on_kill == 0 and float(rage.get("meter")) >= Tune.data.rage_max - 0.01:
+			full_on_kill = i + 1
 	await _ticks(tree, 3)
 
 	if int(arena.call("get_current_wave")) != 2:
 		fail("Wave 2 did not start at 20%% threshold; wave=%d" % int(arena.call("get_current_wave")))
-	if float(rage.get("meter")) >= Tune.data.rage_max:
-		fail("Rage should not already be full in Wave 1 (got %.1f)" % float(rage.get("meter")))
 	if not breach_shutter.call("is_locked"):
 		fail("NorthBreachShutter opened too early during Wave 2")
 
@@ -161,8 +169,7 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 	for straggler: Node in w1_stragglers:
 		_kill_claw_via_weakpoint(straggler, player)
 	await _ticks(tree, 2)
-	var rage_per_kill: float = Tune.data.jackal_claw_max_health * Tune.data.rage_gain_per_weakpoint_damage
-	var w1_rage: float = minf(rage_per_kill * w1.size(), Tune.data.rage_max)
+	var w1_rage: float = minf(start + rage_per_kill * w1.size(), Tune.data.rage_max)
 	if absf(float(rage.get("meter")) - w1_rage) > 0.01:
 		fail("Wave 1 weakpoint kills expected %.1f Rage, got %.1f" % [w1_rage, float(rage.get("meter"))])
 
@@ -175,7 +182,7 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 	if int(arena.call("get_current_wave")) != 3:
 		fail("Wave 3 did not start at 20%% threshold; wave=%d" % int(arena.call("get_current_wave")))
 	var kills: int = w1.size() + w2_advance_kills
-	var breach_rage: float = minf(rage_per_kill * kills, Tune.data.rage_max)
+	var breach_rage: float = minf(start + rage_per_kill * kills, Tune.data.rage_max)
 	if absf(float(rage.get("meter")) - breach_rage) > 0.01:
 		fail("expected %.1f Rage at the Wave 3 breach, got %.1f" % [breach_rage, float(rage.get("meter"))])
 	if breach_shutter.call("is_locked"):
@@ -198,17 +205,11 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 			if claw is Node3D and (claw as Node3D).global_position.z >= -13.0:
 				fail("Wave 3 Claw %s did not spawn behind NorthBreachShutter (z=%.2f)" % [claw.name, (claw as Node3D).global_position.z])
 
-	# Rage fills in the first Wave 3 kills, with no carryover and no parries.
-	for claw: Node in w2_stragglers + w3:
-		if float(rage.get("meter")) >= Tune.data.rage_max - 0.01:
-			break
-		_kill_claw_via_weakpoint(claw, player)
-		kills += 1
-	await _ticks(tree, 2)
-	var kills_to_full: int = ceili(Tune.data.rage_max / rage_per_kill - 0.001)
-	if float(rage.get("meter")) < Tune.data.rage_max - 0.01 or kills != kills_to_full:
-		fail("Rage should be full on kill %d, got %.1f after %d kills" % [kills_to_full, float(rage.get("meter")), kills])
-	print("[%s] Rage: Wave 1 %.0f, at breach %.0f, full on kill %d" % [ARENA_ID, w1_rage, breach_rage, kills])
+	# With no parries, Rage is already full early in Wave 1.
+	var kills_to_full: int = ceili((Tune.data.rage_max - start) / rage_per_kill - 0.001)
+	if full_on_kill != kills_to_full:
+		fail("Rage should be full on kill %d, was full on kill %d" % [kills_to_full, full_on_kill])
+	print("[%s] Rage: Wave 1 %.0f, at breach %.0f, full on kill %d" % [ARENA_ID, w1_rage, breach_rage, full_on_kill])
 
 	# Verify arena reset re-locks NorthBreachShutter cleanly, then clear all 3 waves to verify arena_cleared.
 	arena.call("reset_arena")

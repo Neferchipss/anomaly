@@ -8,6 +8,15 @@ extends RefCounted
 
 ## Reference arena: Level 1, Arena 1, Wave 1 (`levels/level1/l1_a1_wave_1.tres`): 2 Jackal Claws.
 const REF_ARENA_CLAWS := 2
+## Arena where Rage unlocks (Windmill Basin), D-008 (a): its waves, the assumed share of kills that are
+## weakpoint kills, and the assumed parries.
+const BASIN_WAVES := [
+	"res://levels/level1/l1_a2_wave_1.tres",
+	"res://levels/level1/l1_a2_wave_2.tres",
+	"res://levels/level1/l1_a2_wave_3.tres",
+]
+const BASIN_WEAKPOINT_SHARE := 0.6
+const BASIN_PARRIES := 4
 
 ## Skill-tree numbers written in design/DESIGN.md -> Progression (D-005). Only nodes with a number
 ## that can shorten a kill are guarded; the rest (Slow Burn, Riposte, Quick Winch...) do not
@@ -143,6 +152,34 @@ static func check_skill_node_guard(t: Tuning) -> String:
 	return "Skill-tree node changes a kill time by more than 25%%: %s" % "; ".join(msgs)
 
 
+## Claws in the Basin's waves (they are all Claws).
+static func basin_claws() -> int:
+	var total := 0
+	for path: String in BASIN_WAVES:
+		for spawn: Resource in (load(path) as Resource).get(&"spawns"):
+			total += int(spawn.get(&"count"))
+	return total
+
+
+## Full bars earned over the Basin: the start, the damage and kill gains of weakpoint kills, and the
+## parries. Body kills pay nothing. Ignores drain (it stops at the start value) and the gain lost
+## while Rage is active.
+static func basin_activations(t: Tuning) -> int:
+	var per_kill: float = t.jackal_claw_max_health * t.rage_gain_per_weakpoint_damage \
+		+ t.rage_gain_weakpoint_kill
+	var total: float = t.rage_unlock_arena_start \
+		+ float(basin_claws()) * BASIN_WEAKPOINT_SHARE * per_kill \
+		+ float(BASIN_PARRIES) * t.rage_gain_parry
+	return int(total / t.rage_max)
+
+
+static func check_basin_activations(t: Tuning) -> String:
+	var n: int = basin_activations(t)
+	if n < 1 or n > 2:
+		return "Windmill Basin gives %d Rage activations at a 60%% weakpoint share, target 1-2" % n
+	return ""
+
+
 # ---- tests ---------------------------------------------------------------------------------------
 
 ## Hard failure unless `id` is a known gap; then print the gap and pass.
@@ -179,6 +216,10 @@ func test_rage_full_bar_weakpoint_damage() -> void:
 	_verdict("rage_full_bar", check_rage_full_bar(Tune.data))
 
 
+func test_rage_activations_in_windmill_basin() -> void:
+	_verdict("basin_activations", check_basin_activations(Tune.data))
+
+
 func test_weakpoint_advantage_reference_arena() -> void:
 	_verdict("weakpoint_advantage", check_weakpoint_advantage(Tune.data))
 
@@ -195,6 +236,7 @@ func test_known_gaps_are_printed_table() -> void:
 	print("  brute WP path pistol   %.2f s   (4.5-8)" % brute_weakpoint_path_s(t))
 	print("  brute body TTK pistol  %.2f s   (>= 15)" % brute_body_ttk_pistol_s(t))
 	print("  rage full bar          %.0f dmg  (about 1000)" % rage_weakpoint_damage_for_full_bar(t))
+	print("  Basin activations      %d       (1-2)" % basin_activations(t))
 	print("  WP advantage L1A1W1    %.0f%%     (>= 35)" % ((1.0 - reference_arena_s(t, true) / reference_arena_s(t, false)) * 100.0))
 	for id: String in KNOWN_GAPS:
 		var gap: Dictionary = KNOWN_GAPS[id]
