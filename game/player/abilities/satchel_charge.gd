@@ -164,7 +164,7 @@ func _follow_stuck_body() -> void:
 	if stuck_body == null:
 		return
 	if not is_instance_valid(stuck_body) or not stuck_body.is_inside_tree() \
-			or stuck_body.get(&"is_dead") == true:
+			or stuck_body.get(&"is_dead") == true or stuck_body.get(&"is_broken") == true:
 		_detach()
 		return
 	global_transform = stuck_body.global_transform * _stuck_local_transform
