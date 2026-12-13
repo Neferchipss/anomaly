@@ -73,7 +73,7 @@ func _exit_tree() -> void:
 	_unbind()
 	begin_frame()
 	for trail: Dictionary in _trails:
-		var node: Node = trail["node"]
+		var node: Variant = trail["node"]
 		if is_instance_valid(node):
 			node.queue_free()
 	_trails.clear()
@@ -347,7 +347,7 @@ func _step_trails(dt: float) -> void:
 		var mat: ShaderMaterial = trail["mat"]
 		mat.set_shader_parameter(&"fade", clampf(fade, 0.0, 1.0))
 		if fade <= 0.0 or float(trail["age"]) > TRAIL_FADE_S + 1.0:
-			var node: Node = trail["node"]
+			var node: Variant = trail["node"]
 			if is_instance_valid(node):
 				node.queue_free()
 			_trails.remove_at(i)

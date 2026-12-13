@@ -334,6 +334,7 @@ func release_early() -> bool:
 	_start_cooldowns(point)
 	_player.motion_locked = false
 	_player.launch(release_vel, &"grapple")
+	_apply_held_blast()
 	_release_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
@@ -351,6 +352,7 @@ func cut_rope() -> void:
 	_start_cooldowns(point)
 	if is_instance_valid(_player):
 		_player.motion_locked = false
+		_apply_held_blast()
 	_release_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
@@ -614,6 +616,7 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool, lock_point: bool = tru
 	if queued != null and not obstructed and _queued_still_valid(queued):
 		_start_pull(queued)
 		return
+	_apply_held_blast()
 	refresh_target()
 
 
@@ -712,6 +715,13 @@ func _tick_cooldowns(delta: float) -> void:
 			_point_cooldowns[id] = left
 	for id: int in expired:
 		_point_cooldowns.erase(id)
+
+
+## A satchel that went off under the player mid-pull launches them now (#1826).
+func _apply_held_blast() -> void:
+	var satchel: Node = get_parent().get_node_or_null(^"Satchel")
+	if satchel != null:
+		satchel.call(&"apply_held_blast")
 
 
 ## D-002: mid-air grapple re-arms the Rage dash; a running dash lets go of the player.

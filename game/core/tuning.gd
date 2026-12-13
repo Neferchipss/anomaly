@@ -135,7 +135,7 @@ var aim_assist_slowdown: float:
 @export_range(1, 500, 1) var volley_mag_size: int = 6
 @export_range(-1, 5000, 1) var volley_reserve_max: int = 24
 @export_range(0.05, 10.0, 0.05) var volley_reload_s: float = 2.0
-@export_range(0.0, 45.0, 0.1) var volley_spread_deg: float = 6.0
+@export_range(0.0, 45.0, 0.1) var volley_spread_deg: float = 4.2
 @export_range(0.0, 1000.0, 0.5) var volley_falloff_start_m: float = 8.0
 @export_range(0.0, 1000.0, 0.5) var volley_falloff_end_m: float = 15.0
 @export_range(0.0, 1.0, 0.05) var volley_falloff_min: float = 0.25
@@ -736,7 +736,7 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 45.0, 0.05) var rage_rifle_spread_deg: float = 0.5
 ## Number of pellets fired by the Volley Rage shot (`rage_shot_damage / pellets` each = 12.5).
 @export_range(1, 64, 1) var rage_volley_pellets: int = 16
-## Wider cone half-angle (degrees) for the Volley Rage shot (wider than `volley_spread_deg` 6.0).
+## Wider cone half-angle (degrees) for the Volley Rage shot (wider than `volley_spread_deg` 4.2).
 @export_range(0.0, 45.0, 0.1) var rage_volley_spread_deg: float = 11.0
 @export_range(1.0, 30.0, 0.5) var rage_dash_distance_m: float = 7.0
 @export_range(0.05, 1.0, 0.01) var rage_dash_time_s: float = 0.15
