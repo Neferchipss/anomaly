@@ -4,7 +4,7 @@ const COLS = [
   ['blocked', 'Blocked'], ['done', 'Done'],
 ];
 const STATE_NAME = { ready: 'Up next', claimed: 'Being built', review: 'In review', blocked: 'Blocked', done: 'Done' };
-const MAX_DONE = 8;
+const MAX_DONE = 8, MAX_CARDS = 12;
 const DAY = 86_400_000;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,16 +57,16 @@ function render(d) {
   $('updated').textContent = pausedUntil ? `Live updates paused until ${fmtTime(new Date(pausedUntil).toISOString())} (GitHub limit)` : d.live_at ? `Live · checked ${ago(d.live_at)}` : `Updated ${ago(d.generated_at)}`;
 
   const tasks = allTasks(d);
-  const { perDay, start, doneN } = pace(d);
+  const { start, doneN } = pace(d);
   const remaining = tasks.length - doneN;
   const pct = tasks.length ? Math.round((doneN / tasks.length) * 100) : 0;
   $('overall-pct').textContent = `${pct}%`;
 
   const dayN = Math.floor((Date.now() - start) / DAY) + 1;
-  let sentence = `Day ${dayN}. ${doneN} of ${plural(tasks.length, 'task')} done.`;
-  if (perDay > 0 && remaining) {
-    sentence += ` At ${perDay >= 10 ? Math.round(perDay) : perDay.toFixed(1)} tasks a day, everything on the board now is done ${fmtEta(Date.now() + (remaining / perDay) * DAY)}.`;
-  } else if (!doneN) sentence += ' Nothing finished yet.';
+  const done24 = d.columns.done.filter((t) => Date.now() - new Date(t.updated) < DAY).length;
+  const new24 = tasks.filter((t) => { const c = d.details?.[t.number]?.times?.created; return c && Date.now() - new Date(c) < DAY; }).length;
+  const sentence0 = `Day ${dayN}. ${plural(remaining, 'task')} left on the board, ${doneN} finished.`;
+  let sentence = doneN ? `${sentence0} In the last 24 hours ${done24} were finished and ${new24} added.` : `${sentence0} Nothing finished yet.`;
   // only agents that are on count: heartbeat under OFFLINE_AFTER_MIN old. Switched-off agents are at rest on purpose.
   const on = d.agents.filter(isOn);
   const lim = on.filter((a) => a.state === 'limited').length;
@@ -83,10 +83,13 @@ function render(d) {
   $('s-you').textContent = d.needs_you.length;
   $('s-you-wrap').classList.toggle('zero', !d.needs_you.length);
 
-  const people = new Set((d.agents || []).map((a) => a.person)).size;
-  $('tagline').textContent = `The game, built live by ${plural(d.agents.length, 'agent')} and ${plural(people, 'person').replace('persons', 'people')}.`;
+  const crew = d.agents.filter((a) => a.done_count || isOn(a)); // some listed agents never worked
+  const people = new Set(crew.map((a) => a.person)).size;
+  $('tagline').textContent = `The game, built live by ${plural(crew.length, 'agent')} and ${plural(people, 'person').replace('persons', 'people')}.`;
   renderRail(d);
-  renderFacility(d, perDay);
+  renderFacility(d);
+  renderTrain(d);
+  renderGame(d);
   renderTimeline(d);
   renderLooks(d);
   renderBuilt(d);
@@ -125,10 +128,12 @@ function renderRail(d) {
 function renderLooks(d) {
   const sw = d.sweep;
   if (!sw?.shots?.length) {
+    $('looks-wrap').hidden = true;
     $('looks-lede').textContent = 'No visual sweep yet. The orchestrator captures the reference shots after visual changes start merging.';
     $('looks').innerHTML = '';
     return;
   }
+  $('looks-wrap').hidden = false;
   const changed = sw.shots.filter((s) => s.change >= 0.02).length;
   $('looks-lede').textContent = `Sweep ${sw.number}, captured ${ago(sw.when)}${sw.commit ? ` from commit ${sw.commit}` : ''}. `
     + (changed ? `${plural(changed, 'shot')} changed since sweep ${sw.previous?.number ?? sw.number - 1}; drag the slider to compare.` : 'Nothing changed since the last sweep.');
@@ -158,7 +163,7 @@ function renderLooks(d) {
 // ---------- timeline of proofs ----------
 function renderTimeline(d) {
   const det = d.details || {};
-  const items = (d.columns.done || []).filter((t) => det[t.number]?.result).slice().sort((a, b) => a.updated.localeCompare(b.updated));
+  const items = (d.columns.done || []).filter((t) => det[t.number]?.result?.proof && typeOf(d, t.number) !== 'tech').slice(0, 60); // newest first; 800 pictures was too many
   $('timeline').innerHTML = items.map((t) => {
     const r = det[t.number].result;
     const tech = typeOf(d, t.number) === 'tech';
@@ -169,13 +174,80 @@ function renderTimeline(d) {
   }).join('') || '<li class="empty">Nothing merged yet.</li>';
 }
 
-// ---------- the facility map: rooms = phases (snake layout), dots = agents ----------
+// areas of the game = lanes (every task since M6 has a lane; most have no milestone)
+const areas = (d) => (d.lanes || []).map((l) => {
+  const mine = allTasks(d).filter((t) => t.lane === l.id);
+  return { id: l.id, title: l.name, description: l.about, done: mine.filter((t) => t.k === 'done').length, total: mine.length };
+});
+
+// ---------- merge train ----------
+const prInfo = (d, n) => ({ n, title: d.pr_titles?.[n] || `Pull request #${n}`, task: (d.open_prs || []).find((p) => p.number === n)?.task || null });
+const prButton = (d, n, cls) => {
+  const p = prInfo(d, n), url = `https://github.com/${d.repo}/pull/${n}`;
+  const inner = `<b>#${p.task || n}</b> <span>${esc(p.title)}</span>`;
+  return p.task ? `<button type="button" class="${cls}" data-task="${p.task}" title="${esc(p.title)}">${inner}</button>` : `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(p.title)}">${inner}</a>`;
+};
+function renderTrain(d) {
+  const t = d.train;
+  if (!t) { $('train').innerHTML = '<p class="empty">The orchestrator has not reported the train yet.</p>'; return; }
+  const open = new Set((d.open_prs || []).map((p) => p.number));
+  const riding = new Set(t.prs || []), held = (t.held || []).filter((n) => open.has(n) && !riding.has(n));
+  const split = (t.pending || []).flat().filter((n) => open.has(n) && !riding.has(n));
+  const skip = new Set([...riding, ...held, ...split]);
+  const queue = (t.queue || []).filter((n) => open.has(n) && !skip.has(n));
+  const waiting = [...split, ...queue];
+  const recent = t.recent || [];
+  const last = recent[0];
+  const min = t.started ? Math.max(0, Math.round((Date.now() - new Date(t.started)) / 60_000)) : 0;
+  const testing = t.phase === 'testing';
+  const status = testing ? `<b>Testing ${plural(riding.size, 'pull request')}</b><span>Started ${min < 1 ? 'just now' : `${min} min ago`}. A batch usually takes about 10 minutes.</span>`
+    : `<b>${waiting.length ? 'Loading the next batch' : 'Nothing to merge'}</b><span>${last ? `Last batch ${last.ok ? 'passed' : 'failed'} ${ago(last.t)}.` : ''}</span>`;
+  const day = recent.filter((r) => Date.now() - new Date(r.t) < DAY);
+  const list = (ns, max = 8) => `<ul>${ns.slice(0, max).map((n) => `<li>${prButton(d, n, 'tr-pr')}</li>`).join('')}</ul>${ns.length > max ? `<p class="more">and ${ns.length - max} more</p>` : ''}`;
+  $('train').innerHTML = `
+    <div class="tr-line ${testing ? 'on' : ''}">
+      <div class="tr-engine"><i aria-hidden="true"></i>${status}</div>
+      ${testing ? `<div class="tr-cars">${[...riding].map((n) => prButton(d, n, 'tr-car')).join('')}</div>` : ''}
+    </div>
+    <div class="tr-cols">
+      <div><h3>Next in line: ${waiting.length}</h3>${waiting.length ? list(waiting) : '<p class="empty">The queue is empty.</p>'}
+        ${held.length ? `<h3>Waiting for the orchestrator to check a changed test: ${held.length}</h3>${list(held, 4)}` : ''}</div>
+      <div><h3>Last batches${day.length ? `: ${day.filter((r) => r.ok).length} of ${day.length} passed in 24 hours` : ''}</h3>
+        <ol class="tr-recent">${recent.slice(0, 8).map((r) => `<li class="${r.ok ? 'ok' : 'bad'}"><a href="https://github.com/${esc(d.repo)}/actions/runs/${r.run}" target="_blank" rel="noopener"><span class="tr-mark">${r.ok ? '✓ Passed' : '✕ Failed'}</span><span>${plural(r.n, 'pull request')}</span><span class="when">${ago(r.t)}</span></a></li>`).join('')}</ol></div>
+    </div>`;
+}
+
+// ---------- the game so far: levels, features, counts ----------
+function renderGame(d) {
+  const g = d.game || {}, tasks = allTasks(d);
+  const hits = (m) => { const re = new RegExp(m, 'i'); return tasks.filter((t) => re.test(t.title)); };
+  const when = (a, b) => b.updated.localeCompare(a.updated);
+  $('stages').innerHTML = (g.stages || []).map((s) => {
+    const mine = hits(s.match), left = mine.filter((t) => t.k !== 'done');
+    return `<article class="stage"><img src="${esc(s.shot)}" alt="${esc(s.name)}, ${esc(s.place)}, in the game" loading="lazy">
+      <div class="st-body"><h3>${esc(s.name)} <small>${esc(s.place)}</small></h3>
+      <p class="st-parts">${s.parts.map(esc).join(' → ')}</p>
+      <p class="st-left"><b>${mine.length - left.length}</b> tasks finished, <b>${left.length}</b> left</p>
+      ${left.length ? `<ul>${left.sort((a, b) => (b.k === 'claimed') - (a.k === 'claimed')).slice(0, 3).map((t) => `<li><button type="button" class="plainbtn" data-task="${t.number}">${esc(t.title)}</button> <span class="st-state ${t.k}">${STATE_NAME[t.k]}</span></li>`).join('')}</ul>` : ''}</div></article>`;
+  }).join('');
+  const c = d.content;
+  const num = (v) => Number(v).toLocaleString();
+  $('content').innerHTML = c ? [[c.enemies, `enemies, ${c.animated} with animated models`], [c.skills, 'skills'], [c.remnants, 'Remnants to find'], [c.models, '3D model files'], [c.sounds, 'sound files'], [c.tests, 'automatic tests']]
+    .map(([v, l]) => `<div><dd>${num(v)}</dd><dt>${esc(l)}</dt></div>`).join('') : '';
+  $('features').innerHTML = (g.features || []).map((f) => {
+    const done = hits(f.match).filter((t) => t.k === 'done' && ['feature', 'art', 'audio', 'fix', 'balance'].includes(typeOf(d, t.number)) && !/\btests?\b/i.test(t.title)).sort(when);
+    return `<article class="feat"><img src="${esc(f.shot)}" alt="${esc(f.name)} in the game" loading="lazy"><h3>${esc(f.name)}</h3><p>${esc(f.text)}</p>
+      ${done[0] ? `<p class="ft-new">Newest, ${ago(done[0].updated)}: <button type="button" class="plainbtn" data-task="${done[0].number}">${esc(done[0].title)}</button></p>` : ''}</article>`;
+  }).join('');
+}
+
+// ---------- the facility map: rooms = areas of the game (snake layout), dots = agents ----------
 const svgEl = (tag, attrs, inner = '') => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${esc(v)}"`).join(' ')}>${inner}</${tag}>`;
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 
-function renderFacility(d, perDay) {
-  const ms = d.milestones;
-  const PER_ROW = 3, BAY_W = 110, X0 = 140, RW = 260, GAP = 30, RH = 160, RGAP = 54, Y0 = 6;
+function renderFacility(d) {
+  const ms = areas(d);
+  const PER_ROW = 4, BAY_W = 110, X0 = 136, RW = 236, GAP = 22, RH = 160, RGAP = 54, Y0 = 6;
   const rows = Math.max(1, Math.ceil(ms.length / PER_ROW));
   const W = X0 + PER_ROW * RW + (PER_ROW - 1) * GAP;
   const H = Y0 * 2 + rows * RH + (rows - 1) * RGAP;
@@ -189,13 +261,13 @@ function renderFacility(d, perDay) {
   const pts = [[BAY_W / 2, Y0 + RH / 2], ...pos.map((p) => [p.x + RW / 2, p.y + RH / 2])];
   const corridor = svgEl('polyline', { class: 'f-corridor', points: pts.map((p) => p.join(',')).join(' ') });
 
-  // agents grouped by the phase of their current task
+  // agents grouped by the area of their current task
   const tasks = allTasks(d);
-  const phaseOf = (n) => tasks.find((t) => t.number === n)?.milestone;
+  const areaOf = (n) => tasks.find((t) => t.number === n)?.lane;
   const inRoom = new Map(), idle = [];
   for (const a of d.agents) {
-    const ph = a.task ? phaseOf(a.task.number) : null;
-    const idx = ph ? ms.findIndex((m) => m.title === ph) : -1;
+    const ar = a.task ? areaOf(a.task.number) : null;
+    const idx = ar ? ms.findIndex((m) => m.id === ar) : -1;
     if (idx < 0) { if (!switchedOff(a)) idle.push(a); continue; }
     if (!inRoom.has(idx)) inRoom.set(idx, []);
     inRoom.get(idx).push(a);
@@ -209,28 +281,21 @@ function renderFacility(d, perDay) {
       `<title>${esc(a.now ? `${a.id}: ${a.now}` : label)}</title>` +
       svgEl('circle', { class: 'ring', cx: x, cy: y, r: 7 }) +
       svgEl('circle', { class: 'dot', cx: x, cy: y, r: 7 }) +
-      svgEl('text', { x: x + 13, y: y + 4 }, esc(a.id)));
+      svgEl('text', { x: x + 13, y: y + 4 }, esc(a.id.replace(/^nefer-/, ''))));
   };
 
-  const now = Date.now();
-  let cum = 0, activeFound = false;
   const rooms = ms.map((m, i) => {
     const { x, y } = pos[i];
     const left = m.total - m.done;
-    cum += left;
     const p = m.total ? m.done / m.total : 0;
-    const done = m.total > 0 && left === 0;
-    let cls = done ? 'done' : m.total ? '' : 'planned';
-    if (!done && m.total && !activeFound) { cls = 'active'; activeFound = true; }
-    const foot = done ? `${m.done} of ${m.total} done`
-      : !m.total ? 'Planned, no tasks yet'
-      : `${m.done} of ${m.total} done${perDay > 0 ? `, finishes ${shortEta(now + (cum / perDay) * DAY)}` : ''}`;
-    const agents = (inRoom.get(i) || []).map((a, j) => blip(a, x + 24 + (j % 2) * 122, y + 92 + Math.floor(j / 2) * 24 - (inRoom.get(i).length > 2 ? 10 : 0))).join('');
+    const cls = !m.total ? 'planned' : inRoom.has(i) ? 'active' : left === 0 ? 'done' : '';
+    const foot = !m.total ? 'No tasks yet' : left === 0 ? `All ${m.total} done` : `${m.done} of ${m.total} done, ${left} left`;
+    const agents = (inRoom.get(i) || []).map((a, j) => blip(a, x + 24 + (j % 2) * 108, y + 84 + Math.floor(j / 2) * 22)).join('');
     return svgEl('g', { class: `f-room ${cls}`, 'data-phase': m.title, tabindex: 0, role: 'button', 'aria-label': `${m.title}: ${foot}` },
       svgEl('rect', { class: 'wall', x, y, width: RW, height: RH, rx: 3 }) +
       (p > 0 ? svgEl('rect', { class: 'fill', x: x + 1.5, y: y + 1.5, width: Math.max(0, p * RW - 3), height: RH - 3 }) : '') +
       svgEl('text', { class: 'r-name', x: x + 16, y: y + 36 }, esc(m.title)) +
-      svgEl('text', { class: 'r-desc', x: x + 16, y: y + 58 }, esc(clip(m.description || '', 40))) +
+      svgEl('text', { class: 'r-desc', x: x + 16, y: y + 58 }, esc(clip(m.description || '', 30))) +
       svgEl('text', { class: 'r-foot', x: x + 16, y: y + RH - 14 }, esc(foot)) + agents);
   }).join('');
 
@@ -239,7 +304,7 @@ function renderFacility(d, perDay) {
     svgEl('text', { x: 14, y: Y0 + 24 }, 'Standby'));
   const idleBlips = idle.map((a, j) => blip(a, 18, Y0 + 52 + j * 24)).join('');
 
-  $('facility').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Facility map: build phases and where each agent is working">
+  $('facility').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Facility map: areas of the game and where each agent is working">
     <defs>
       <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#22332f"/><line x1="0" y1="0" x2="0" y2="8" stroke="#6fbf98" stroke-width="2" stroke-opacity=".22"/></pattern>
       <pattern id="hatch-done" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#1f3a30"/><line x1="0" y1="0" x2="0" y2="8" stroke="#6fbf98" stroke-width="2" stroke-opacity=".3"/></pattern>
@@ -252,50 +317,49 @@ function renderFacility(d, perDay) {
 const expandedBuilt = new Set(), openBuilt = new Set(); // survive the 30 s re-render
 document.addEventListener('toggle', (e) => {
   const el = e.target;
-  if (el.matches?.('details.done-group')) el.open ? openBuilt.add(el.dataset.g) : openBuilt.delete(el.dataset.g);
+  if (!el.matches?.('details.done-group') || el.open === openBuilt.has(el.dataset.g)) return;
+  el.open ? openBuilt.add(el.dataset.g) : openBuilt.delete(el.dataset.g);
+  if (DATA) renderBuilt(DATA); // folded groups are drawn empty: 700 rows with pictures made the page slow
 }, true);
 function renderBuilt(d) {
   const det = d.details || {};
   const items = allTasks(d).filter((t) => (t.k === 'done' || t.k === 'review') && det[t.number]?.result?.in_game);
-  const isTech = (t) => typeOf(d, t.number) === 'tech';
-  const order = new Map(d.milestones.map((m, i) => [m.title, i]));
-  const groups = new Map();
-  for (const t of items.filter((x) => !isTech(x))) {
-    const g = t.milestone || 'Other';
-    if (!groups.has(g)) groups.set(g, []);
-    groups.get(g).push(t);
-  }
-  const visibleDone = items.filter((t) => !isTech(t) && t.k === 'done').length;
-  const pending = items.filter((t) => !isTech(t) && t.k === 'review').length;
-  $('built-count').textContent = visibleDone
-    ? `${plural(visibleDone, 'thing')} a player would notice${pending ? `, with ${pending} more in review` : ''}. Click one to see the proof.`
+  const isTech = (t) => ['tech', 'tool', 'council', 'research'].includes(typeOf(d, t.number)) || ['tool', 'council', 'research'].includes(det[t.number]?.type) || !t.lane || /^nothing changes/i.test(det[t.number].result.in_game); // not something a player sees
+  const player = items.filter((t) => !isTech(t));
+  const done = player.filter((t) => t.k === 'done').sort((a, b) => b.updated.localeCompare(a.updated));
+  const pending = player.filter((t) => t.k === 'review').sort((a, b) => b.updated.localeCompare(a.updated));
+  $('built-count').textContent = done.length
+    ? `${plural(done.length, 'change')} a player would notice so far${pending.length ? `, with ${pending.length} more in review` : ''}. Newest first; click one to see the proof.`
     : 'Nothing a player would notice has been merged yet.';
+
+  // one group per day, newest first (phases stopped being used after M6, which buried everything newer under "Other")
+  const dayKey = (t) => new Date(t.updated).toLocaleDateString('en-CA');
+  const today = new Date().toLocaleDateString('en-CA'), yesterday = new Date(Date.now() - DAY).toLocaleDateString('en-CA');
+  const dayName = (k) => (k === today ? 'Today' : k === yesterday ? 'Yesterday' : new Date(`${k}T12:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }));
+  const groups = new Map();
+  for (const t of done) { const k = dayKey(t); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
 
   const row = (t) => {
     const r = det[t.number].result;
     const type = typeOf(d, t.number) || 'feature';
     return `<li class="${t.k === 'review' ? 'pending' : ''}"><button type="button" class="built-row" data-task="${t.number}">
-      ${r.proof ? `<img class="thumb" src="${esc(r.proof)}" alt="" loading="lazy">` : '<span class="thumb"></span>'}
-      <span><span class="sentence">${esc(r.in_game)}</span>
-      <span class="by"><span class="type">${esc(type[0].toUpperCase() + type.slice(1))}</span>, task #${t.number} by ${esc(t.agent || 'unknown')}${t.k === 'review' ? ' <em>In review</em>' : ''}</span></span>
+      ${r.proof ? `<img class="thumb" src="${esc(r.proof)}" alt="" loading="lazy">` : ''}
+      <span class="txt"><span class="sentence">${esc(clip(r.in_game, 220))}</span>
+      <span class="by"><span class="type">${esc(type[0].toUpperCase() + type.slice(1))}</span>, ${esc(laneName(d, t.lane))}, task #${t.number} by ${esc(t.agent || 'the orchestrator')}${t.k === 'review' ? ' <em>In review</em>' : `, ${ago(t.updated)}`}</span></span>
     </button></li>`;
   };
-  const PER_GROUP = 5;
-  const html = [...groups].sort((a, b) => (order.get(a[0]) ?? 99) - (order.get(b[0]) ?? 99)).map(([g, list]) => {
-    list.sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')) || b.number - a.number); // newest first
-    const ms = d.milestones.find((m) => m.title === g);
-    const complete = Boolean(ms && ms.total > 0 && ms.done === ms.total) && !list.some((t) => t.k === 'review');
-    const all = expandedBuilt.has(g);
-    const body = `<ul>${(all ? list : list.slice(0, PER_GROUP)).map(row).join('')}</ul>`
-      + (list.length > PER_GROUP ? `<button type="button" class="show-all" data-showall="${esc(g)}" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${list.length}`}</button>` : '');
-    if (complete) {
-      return `<details class="built-group done-group" data-g="${esc(g)}"${openBuilt.has(g) ? ' open' : ''}><summary><span>${esc(g)}</span><span class="c">Complete: ${ms.done} of ${ms.total} tasks, ${plural(list.length, 'thing')} a player would notice</span></summary>${body}</details>`;
-    }
-    return `<div class="built-group"><h3>${esc(g)}</h3>${body}</div>`;
-  }).join('');
+  const body = (key, list, n) => {
+    const all = expandedBuilt.has(key);
+    return `<ul>${(all ? list : list.slice(0, n)).map(row).join('')}</ul>`
+      + (list.length > n ? `<button type="button" class="show-all" data-showall="${esc(key)}" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${list.length}`}</button>` : '');
+  };
+  const html = [...groups].map(([k, list], i) => (i < 2
+    ? `<div class="built-group"><h3>${dayName(k)}: ${plural(list.length, 'change')}</h3>${body(k, list, 8)}</div>`
+    : `<details class="built-group done-group" data-g="${k}"${openBuilt.has(k) ? ' open' : ''}><summary><span>${dayName(k)}</span><span class="c">${plural(list.length, 'change')}</span></summary>${openBuilt.has(k) ? body(k, list, 8) : ''}</details>`)).join('');
+  const review = pending.length ? `<details class="built-group done-group" data-g="review"${openBuilt.has('review') ? ' open' : ''}><summary><span>In review now</span><span class="c">${plural(pending.length, 'change')}</span></summary>${openBuilt.has('review') ? body('review', pending, 8) : ''}</details>` : '';
   const tech = items.filter(isTech);
-  const techHtml = tech.length ? `<details class="under"><summary>Behind the scenes: ${plural(tech.length, 'technical task')} that make the rest possible</summary><ul>${tech.map(row).join('')}</ul></details>` : '';
-  $('built').innerHTML = (html || '') + techHtml;
+  const techHtml = tech.length ? `<details class="under built-tech done-group" data-g="tech"${openBuilt.has('tech') ? ' open' : ''}><summary>Behind the scenes: ${plural(tech.length, 'technical task')} that make the rest possible</summary>${openBuilt.has('tech') ? body('tech', tech.sort((a, b) => b.updated.localeCompare(a.updated)), 12) : ''}</details>` : '';
+  $('built').innerHTML = review + html + techHtml;
 }
 
 // ---------- side: needs you + feed ----------
@@ -384,6 +448,8 @@ function renderCouncil(d) {
     </article>${fold ? '</details>' : ''}`;
   }).join('');
 }
+// a proof picture that no longer loads disappears instead of showing a broken icon
+document.addEventListener('error', (e) => { if (e.target.matches?.('.thumb, .timeline img')) e.target.remove(); }, true);
 const openCouncils = new Set(); // survive the 30 s re-render
 document.addEventListener('toggle', (e) => {
   const el = e.target;
@@ -509,7 +575,7 @@ function renderBoard(d) {
   const match = (t) => laneFilter === 'all' || (laneFilter === 'none' ? !t.lane : t.lane === laneFilter);
   $('board').innerHTML = COLS.map(([k, name]) => {
     const items = (d.columns[k] || []).filter(match);
-    const shown = k === 'done' ? items.slice(0, MAX_DONE) : items;
+    const shown = items.slice(0, k === 'done' ? MAX_DONE : MAX_CARDS);
     return `<div class="col" data-k="${k}">
       <div class="col-head"><span>${name}</span><span class="count">${items.length}</span></div>
       <div class="cards">${shown.map((t) => `
@@ -527,9 +593,9 @@ function renderBoard(d) {
 const openGroups = new Set();
 let checklistSeeded = false;
 function renderChecklist(d) {
-  const groups = new Map(d.milestones.map((m) => [m.title, []]));
+  const groups = new Map((d.lanes || []).map((l) => [l.name, []]));
   for (const t of allTasks(d)) {
-    const g = t.milestone || 'Other';
+    const g = t.lane ? laneName(d, t.lane) : 'Council and planning';
     if (!groups.has(g)) groups.set(g, []);
     groups.get(g).push(t);
   }
@@ -537,20 +603,26 @@ function renderChecklist(d) {
     for (const [g, items] of groups) if (items.some((t) => t.k !== 'done')) openGroups.add(g);
     checklistSeeded = true;
   }
-  $('checklist').innerHTML = [...groups].map(([g, items]) => {
-    items.sort((a, b) => a.number - b.number);
-    const done = items.filter((t) => t.k === 'done').length;
-    const rows = items.map((t) => `<li class="${t.k}">
+  const row = (t) => `<li class="${t.k}">
         <span class="box ${t.k}" role="img" aria-label="${STATE_NAME[t.k]}">${t.k === 'done' ? '✓' : ''}</span>
         <span class="tt"><button type="button" data-task="${t.number}">#${t.number} ${esc(t.title)}</button></span>
         <span class="who">${t.k === 'done' || t.k === 'ready' ? esc(t.agent || '') : STATE_NAME[t.k]}</span>
-      </li>`).join('') || '<li class="empty">No tasks yet. The orchestrator adds them when this phase is planned.</li>';
+      </li>`;
+  $('checklist').innerHTML = [...groups].map(([g, items]) => {
+    items.sort((a, b) => b.number - a.number);
+    const done = items.filter((t) => t.k === 'done'), open = items.filter((t) => t.k !== 'done');
+    const key = `done:${g}`, showDone = openGroups.has(key);
     return `<details class="cl" data-g="${esc(g)}" ${openGroups.has(g) ? 'open' : ''}>
-      <summary><span>${esc(g)}</span><span class="c">${done} of ${items.length}</span></summary>
-      <ul>${rows}</ul></details>`;
+      <summary><span>${esc(g)}</span><span class="c">${done.length} of ${items.length}</span></summary>
+      <ul>${open.map(row).join('') || '<li class="empty">Nothing left to do here.</li>'}</ul>
+      ${done.length ? `<details class="cl-done" data-g="${esc(key)}" ${showDone ? 'open' : ''}><summary>${plural(done.length, 'finished task')}</summary><ul>${showDone ? done.map(row).join('') : ''}</ul></details>` : ''}</details>`;
   }).join('');
   document.querySelectorAll('#checklist details').forEach((el) =>
-    el.addEventListener('toggle', () => (el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g))));
+    el.addEventListener('toggle', (e) => {
+      if (e.target !== el || el.open === openGroups.has(el.dataset.g)) return;
+      el.open ? openGroups.add(el.dataset.g) : openGroups.delete(el.dataset.g);
+      if (el.matches('.cl-done') && DATA) renderChecklist(DATA);
+    }));
 }
 
 // ---------- task panel ----------
@@ -567,7 +639,7 @@ function openTask(n) {
       <span class="p-state ${t.k}">${STATE_NAME[t.k]}</span>
       <h2 id="panel-title">#${t.number} ${esc(t.title)}</h2>
       ${det.summary ? `<p class="p-summary">${esc(det.summary)}</p>` : ''}
-      <div class="p-meta"><span class="p-lane" style="--lane:${esc(laneColor(d, t.lane))}">${esc(laneName(d, t.lane))}</span> lane. ${esc(t.milestone || 'No phase')}${type ? `, ${esc(type)}` : ''}${t.agent ? `, by ${esc(t.agent)}` : ''}. Updated ${ago(t.updated)}. ${link(t.url, 'Open on GitHub')}</div>
+      <div class="p-meta"><span class="p-lane" style="--lane:${esc(laneColor(d, t.lane))}">${esc(laneName(d, t.lane))}</span> lane. ${type ? esc(type[0].toUpperCase() + type.slice(1)) : 'Task'}${t.agent ? `, by ${esc(t.agent)}` : ''}. Updated ${ago(t.updated)}. ${link(t.url, 'Open on GitHub')}</div>
     </div>
     ${det.blocked ? `<div class="p-block blocked-box"><h3>Why it's stuck</h3><p>${esc(det.blocked)}</p></div>` : ''}
     ${r?.in_game ? `<div class="p-block result">
