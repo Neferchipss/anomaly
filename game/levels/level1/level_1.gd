@@ -81,7 +81,7 @@ const LEDGER_SPOTS: Dictionary = {
 	"Props/CulvertDrumBulkhead": Vector3(-5.0, 0.0, -20.0),
 	"Props/CulvertJarLedge": Vector3(5.0, 0.0, -52.0),
 	"Remnants/R1_RationTag": Vector3(5.0, 0.0, -31.0),
-	"Remnants/R2_Boot": Vector3(-5.0, 0.0, -72.0),
+	"Remnants/R2_Boot": Vector3(-5.0, 0.0, -67.0),
 	"Remnants/R4_WorkCard": Vector3(5.0, 0.0, -96.0),
 	"Toys/VistaSign": Vector3(-5.2, 0.0, -40.0),
 	"Toys/CulvertShell": Vector3(5.2, 0.0, -88.0),
@@ -120,10 +120,10 @@ const L2_PIT_ITEM_SPOT := Vector3(-3.5, 3.5, 19.5)
 ## Old camp dressing of the dropped connectors, stacked against the onboarding path's walls (inner face x = +-6)
 ## in small groups (#1946).
 const CAMP_SPOTS: Dictionary = {
-	"Ridge/LanternR1": Vector3(-5.7, 0.0, -44.6), "Ridge/JerryR1": Vector3(-5.65, 0.0, -45.1),
-	"Ridge/TankR2": Vector3(5.35, 0.0, -60.0), "Ridge/LanternR2": Vector3(5.7, 0.0, -61.0),
-	"Culvert/CrateC1": Vector3(5.5, 0.0, -80.0), "Culvert/JerryC1": Vector3(5.65, 0.0, -80.8),
-	"Culvert/BarrelC2": Vector3(-5.5, 0.0, -80.3), "Culvert/LanternC2": Vector3(-5.7, 0.0, -81.1),
+	"Ridge/LanternR1": Vector3(-5.65, 0.0, -43.3), "Ridge/JerryR1": Vector3(-5.6, 0.0, -43.9),
+	"Ridge/TankR2": Vector3(5.25, 0.0, -60.0), "Ridge/LanternR2": Vector3(5.7, 0.0, -61.0),
+	"Culvert/CrateC1": Vector3(5.35, 0.0, -80.0), "Culvert/JerryC1": Vector3(5.6, 0.0, -80.8),
+	"Culvert/BarrelC2": Vector3(-5.5, 0.0, -80.3), "Culvert/LanternC2": Vector3(-5.7, 0.0, -81.0),
 	"Culvert/TarpC2": Vector3(-5.45, 0.0, -81.9),
 }
 

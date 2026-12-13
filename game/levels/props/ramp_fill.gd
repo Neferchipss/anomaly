@@ -8,19 +8,16 @@ extends Node3D
 @export var ramp_size := Vector3(3.0, 0.4, 4.0)
 ## Floor the ramp stands on, in the parent's space.
 @export var floor_y: float = 0.0
-## A MeshInstance3D or CSG shape whose material the wedge wears (the drawn ramp).
-@export var material_source: NodePath
+## The drawn ramp, whose material the wedge wears: the first of these that exists (the blockout's CSG box, else the
+## baked scene's merged mesh), so both scenes hold the same list.
+@export var material_sources: Array[NodePath] = []
 
 
 func _ready() -> void:
 	var points: PackedVector3Array = wedge_points()
-	var faces: Array = [
-		[0, 1, 3, 2],  # floor
-		[0, 2, 4],  # one side
-		[1, 5, 3],  # other side
-		[2, 3, 5, 4],  # back, under the ramp's head
-		[0, 4, 5, 1],  # slope
-	]
+	# Only the two sides are ever seen (the slope is inside the slab, the back and floor are against solids),
+	# and the Dry Cistern has no triangles to spare (`test_perf_budget`).
+	var faces: Array = [[0, 2, 4], [1, 5, 3]]
 	var centre := Vector3.ZERO
 	for p: Vector3 in points:
 		centre += p / points.size()
@@ -42,6 +39,8 @@ func _ready() -> void:
 	mesh.name = "Mesh"
 	mesh.mesh = st.commit()
 	mesh.material_override = _material()
+	# The slab above already casts the ramp's shadow.
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh)
 	var body := StaticBody3D.new()
 	body.name = "Body"
@@ -78,9 +77,10 @@ func wedge_points() -> PackedVector3Array:
 
 
 func _material() -> Material:
-	var source: Node = get_node_or_null(material_source)
-	if source is MeshInstance3D:
-		return (source as MeshInstance3D).get_active_material(0)
-	if source is CSGBox3D:
-		return (source as CSGBox3D).material
+	for path: NodePath in material_sources:
+		var source: Node = get_node_or_null(path)
+		if source is MeshInstance3D:
+			return (source as MeshInstance3D).get_active_material(0)
+		if source is CSGBox3D:
+			return (source as CSGBox3D).material
 	return null

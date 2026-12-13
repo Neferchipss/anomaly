@@ -1540,49 +1540,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 1.5, 10)
 transform = Transform3D(1, 0, 0, 0, 0.923077, -0.384615, 0, 0.384615, 0.923077, -12, 0.565385, -4.076923)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.2, 0.4, 3.9)
-material_source = NodePath("../../Geometry/TierHalfRimTerraces/NWRampSouth")
+material_sources = Array[NodePath]([NodePath("../../Geometry/TierHalfRimTerraces/NWRampSouth"), NodePath("../../BakedMeshes/BakedMesh_10_ramp_mat")])
 
 [node name="NWRampEast" type="Node3D" parent="RampFills"]
 transform = Transform3D(0.923077, 0.384615, 0, -0.384615, 0.923077, 0, 0, 0, 1, -8.476923, 0.565385, -10.3)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.9, 0.4, 3)
-material_source = NodePath("../../Geometry/TierHalfRimTerraces/NWRampEast")
+material_sources = Array[NodePath]([NodePath("../../Geometry/TierHalfRimTerraces/NWRampEast"), NodePath("../../BakedMeshes/BakedMesh_10_ramp_mat")])
 
 [node name="NERampSouth" type="Node3D" parent="RampFills"]
 transform = Transform3D(1, 0, 0, 0, 0.923077, -0.384615, 0, 0.384615, 0.923077, 12, 0.565385, -4.076923)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.2, 0.4, 3.9)
-material_source = NodePath("../../Geometry/TierHalfRimTerraces/NERampSouth")
+material_sources = Array[NodePath]([NodePath("../../Geometry/TierHalfRimTerraces/NERampSouth"), NodePath("../../BakedMeshes/BakedMesh_10_ramp_mat")])
 
 [node name="NERampWest" type="Node3D" parent="RampFills"]
 transform = Transform3D(0.923077, -0.384615, 0, 0.384615, 0.923077, 0, 0, 0, 1, 8.476923, 0.565385, -10.3)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.9, 0.4, 3)
-material_source = NodePath("../../Geometry/TierHalfRimTerraces/NERampWest")
+material_sources = Array[NodePath]([NodePath("../../Geometry/TierHalfRimTerraces/NERampWest"), NodePath("../../BakedMeshes/BakedMesh_10_ramp_mat")])
 
 [node name="SWRampNorth" type="Node3D" parent="RampFills"]
 transform = Transform3D(1, 0, 0, 0, 0.923077, 0.384615, 0, -0.384615, 0.923077, -12, 0.565385, 4.076923)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.2, 0.4, 3.9)
-material_source = NodePath("../../Geometry/TierHalfRimTerraces/SWRampNorth")
+material_sources = Array[NodePath]([NodePath("../../Geometry/TierHalfRimTerraces/SWRampNorth"), NodePath("../../BakedMeshes/BakedMesh_10_ramp_mat")])
 
 [node name="SWRampEast" type="Node3D" parent="RampFills"]
 transform = Transform3D(0.923077, 0.384615, 0, -0.384615, 0.923077, 0, 0, 0, 1, -8.476923, 0.565385, 10.3)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.9, 0.4, 3)
-material_source = NodePath("../../Geometry/TierHalfRimTerraces/SWRampEast")
+material_sources = Array[NodePath]([NodePath("../../Geometry/TierHalfRimTerraces/SWRampEast"), NodePath("../../BakedMeshes/BakedMesh_10_ramp_mat")])
 
 [node name="SERampNorth" type="Node3D" parent="RampFills"]
 transform = Transform3D(1, 0, 0, 0, 0.923077, 0.384615, 0, -0.384615, 0.923077, 12, 0.565385, 4.076923)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.2, 0.4, 3.9)
-material_source = NodePath("../../Geometry/TierHalfRimTerraces/SERampNorth")
+material_sources = Array[NodePath]([NodePath("../../Geometry/TierHalfRimTerraces/SERampNorth"), NodePath("../../BakedMeshes/BakedMesh_10_ramp_mat")])
 
 [node name="SERampWest" type="Node3D" parent="RampFills"]
 transform = Transform3D(0.923077, -0.384615, 0, 0.384615, 0.923077, 0, 0, 0, 1, 8.476923, 0.565385, 10.3)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.9, 0.4, 3)
-material_source = NodePath("../../Geometry/TierHalfRimTerraces/SERampWest")
+material_sources = Array[NodePath]([NodePath("../../Geometry/TierHalfRimTerraces/SERampWest"), NodePath("../../BakedMeshes/BakedMesh_10_ramp_mat")])
 
 [node name="Arena" type="Node3D" parent="."]
 script = ExtResource("1_arena")

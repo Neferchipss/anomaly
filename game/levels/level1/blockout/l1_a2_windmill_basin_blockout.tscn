@@ -1096,25 +1096,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0, -11.4)
 transform = Transform3D(1, 0, 0, 0, 0.91381, -0.40614, 0, 0.40614, 0.91381, -11, 1.0172, 7.4188)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.4, 0.4, 5.91)
-material_source = NodePath("../../Geometry/Tier1DuneRidges/WestDuneRampSouth")
+material_sources = Array[NodePath]([NodePath("../../Geometry/Tier1DuneRidges/WestDuneRampSouth"), NodePath("../../BakedMeshes/BakedMesh_6_dune_mat")])
 
 [node name="WestDuneRampNorth" type="Node3D" parent="RampFills"]
 transform = Transform3D(1, 0, 0, 0, 0.91381, 0.40614, 0, -0.40614, 0.91381, -11, 1.0172, -7.4188)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.4, 0.4, 5.91)
-material_source = NodePath("../../Geometry/Tier1DuneRidges/WestDuneRampNorth")
+material_sources = Array[NodePath]([NodePath("../../Geometry/Tier1DuneRidges/WestDuneRampNorth"), NodePath("../../BakedMeshes/BakedMesh_6_dune_mat")])
 
 [node name="EastDuneRampSouth" type="Node3D" parent="RampFills"]
 transform = Transform3D(1, 0, 0, 0, 0.90152, -0.43273, 0, 0.43273, 0.90152, 11, 1.0197, 7.6135)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.4, 0.4, 5.55)
-material_source = NodePath("../../Geometry/Tier1DuneRidges/EastDuneRampSouth")
+material_sources = Array[NodePath]([NodePath("../../Geometry/Tier1DuneRidges/EastDuneRampSouth"), NodePath("../../BakedMeshes/BakedMesh_6_dune_mat")])
 
 [node name="EastDuneRampNorth" type="Node3D" parent="RampFills"]
 transform = Transform3D(1, 0, 0, 0, 0.90152, 0.43273, 0, -0.43273, 0.90152, 11, 1.0197, -6.8135)
 script = ExtResource("ramp_fill")
 ramp_size = Vector3(3.4, 0.4, 5.55)
-material_source = NodePath("../../Geometry/Tier1DuneRidges/EastDuneRampNorth")
+material_sources = Array[NodePath]([NodePath("../../Geometry/Tier1DuneRidges/EastDuneRampNorth"), NodePath("../../BakedMeshes/BakedMesh_6_dune_mat")])
 
 [node name="Arena" type="Node3D" parent="."]
 script = ExtResource("2_arena")
