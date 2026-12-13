@@ -17,11 +17,18 @@ static func has_clear_line(origin: Vector3, target: Node3D, center: Vector3) -> 
 		return false
 	var space: PhysicsDirectSpaceState3D = target.get_world_3d().direct_space_state
 	var from: Vector3 = origin + Vector3.UP * ORIGIN_LIFT_M
-	return _ray_clear(space, from, center, target) \
-			or _ray_clear(space, from, target.global_position + Vector3.UP * HEAD_OFFSET_M, target)
+	return _ray_clear(space, from, center, target, false) \
+			or _ray_clear(space, from, target.global_position + Vector3.UP * HEAD_OFFSET_M, target, false)
 
 
-static func _ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, target: Node3D) -> bool:
+## One ray of the same rule, with no origin lift, for callers that pick their own points (satchel,
+## Rage Burst, melee). Reaching the target's body is enough: a target's origin may lie on the floor.
+static func ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, target: Node3D) -> bool:
+	return _ray_clear(space, from, to, target, true)
+
+
+static func _ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, target: Node3D,
+		stop_at_target: bool) -> bool:
 	if from.distance_squared_to(to) < 0.0001:
 		return true
 	var exclude: Array[RID] = []
@@ -37,6 +44,8 @@ static func _ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vect
 		if node == null:
 			return true
 		var own: bool = node == target or target.is_ancestor_of(node)
+		if own and stop_at_target:
+			return true
 		var level: bool = node is StaticBody3D or node is CSGShape3D or node is GridMap
 		# enemy weakpoint plates are StaticBody3D too, but an enemy never shields another
 		if level and not own and not node is Breakable and not node is EnemyWeakpointHurtbox:
