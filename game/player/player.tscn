@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://weapons/multi_f/multi_f.tscn" id="2_gun"]
@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://audio/rage/rage_audio.tscn" id="19_rageaudio"]
 [ext_resource type="Script" path="res://pickups/satchel_drops.gd" id="19_satcheldrops"]
 
+[ext_resource type="Script" path="res://player/abilities/parry/parry_arm.gd" id="20_parryarm"]
+
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.4
 height = 1.8
@@ -47,6 +49,9 @@ current = true
 shake_only = true
 
 [node name="MultiF" parent="Camera" instance=ExtResource("2_gun")]
+
+[node name="ParryArm" type="Node3D" parent="Camera"]
+script = ExtResource("20_parryarm")
 
 [node name="ToolUnlocks" type="Node" parent="."]
 script = ExtResource("14_tools")
