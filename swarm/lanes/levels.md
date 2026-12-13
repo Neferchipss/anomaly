@@ -65,6 +65,8 @@ Level 5 has one real arena plus the boss stage. The cut list in DESIGN.md -> "De
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
+- CSG collision is a hollow trimesh, so `test_arena_topology.gd` counts floor cells *inside* walls and reports them as dead ends. Bake the arena before changing a layout for a pocket: all nine Rampart "dead ends" were these (#1792).
+- Baked boxes count an exact touch: a query box that only met a parapet top now hits it (the Rampart bridge hook moved up 2 cm).
 - `game/tools/shots/task-<n>.json` is allowed by the PR guard (keep it in the PR so the orchestrator can re-run your exact proof capture; outputs PNGs to git-ignored `game/proof_out/`); any other file in `game/tools/` is still lane core.
 - CSG collision appears after the scene is in the tree: tests wait a few `physics_frame`s before raycasting.
 - Props with per-instance visual state (`GrapplePoint` highlight/disabled) should duplicate mutable materials in `_ready()` and assign `material_override`, not just set `resource_local_to_scene`, so runtime toggling never leaks across sibling instances.

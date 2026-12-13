@@ -42,8 +42,11 @@ func _ready() -> void:
 				box.use_collision = false
 				_swap_slab(host, holder, slab, box.size, path, arena_id)
 			elif slab is MeshInstance3D:
-				# Baked arena (#792): the slab is a kept mesh, its box is the shape of the same name in BakedCollision.
-				var shape := host.get_node_or_null(NodePath("%s/BakedCollision/%s" % [path.get_slice("/", 0), slab.name])) as CollisionShape3D
+				# Baked arena (#792): the slab is a kept mesh, its box is the shape of the same name in BakedCollision
+				# (the piece root's, or beside the slab when its group was baked as its own scope, #1792).
+				var shape := slab.get_parent().get_node_or_null(NodePath("BakedCollision/%s" % slab.name)) as CollisionShape3D
+				if shape == null:
+					shape = host.get_node_or_null(NodePath("%s/BakedCollision/%s" % [path.get_slice("/", 0), slab.name])) as CollisionShape3D
 				if shape != null and shape.shape is BoxShape3D:
 					shape.disabled = true
 					_swap_slab(host, holder, slab, (shape.shape as BoxShape3D).size, path, arena_id)
