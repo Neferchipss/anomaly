@@ -13,5 +13,5 @@ func play(at: Vector3, radius_m: float = 4.0) -> void:
 		{"spikes": 10, "seed": 0.2})
 	_add_light(Color("#fff1d6"), 2.0, maxf(radius_m, 1.0), 0.18)
 	_light.position = at + Vector3(0.0, 0.8, 0.0)
-	_play_sound(SfxSynth.comet_slam(), -3.0)
+	_play_sound(&"sfx_skill_comet_slam", -3.0)
 	_begin()

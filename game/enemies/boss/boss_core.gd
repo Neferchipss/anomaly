@@ -492,6 +492,9 @@ func is_in_breath(point: Vector3) -> bool:
 	if rad_to_deg(_breath_dir.angle_to(to_point)) > Tune.data.boss_core_breath_half_angle_deg:
 		return false
 	var query := PhysicsRayQueryParameters3D.create(origin, point, 1)
+	var target: CollisionObject3D = _get_target() as CollisionObject3D
+	if target != null: # the player is on layer 1 too: their own body is not a wall
+		query.exclude = [target.get_rid()]
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 

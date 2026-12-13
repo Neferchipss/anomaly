@@ -12,6 +12,23 @@ extends Node3D
 
 const InkHullMerge := preload("res://levels/level1/ink_hull_merge.gd")
 
+## #1774: each join wall wears the painted material of a wall in the arena beside it
+## (join wall -> that wall; both relative to this node).
+const JOIN_PAINT: Dictionary = {
+	"Joins/CisternWest": CISTERN_WALL, "Joins/CisternEast": CISTERN_WALL, "Joins/CisternHeader": CISTERN_WALL,
+	"Joins/ExitSideWest": CISTERN_WALL, "Joins/ExitSideEast": CISTERN_WALL,
+	"Joins/BasinWest": BASIN_WALL, "Joins/BasinEast": BASIN_WALL, "Joins/BasinHeader": BASIN_WALL,
+	"LoopBack/GateFillWest": BASIN_WALL, "LoopBack/GateFillEast": BASIN_WALL, "LoopBack/GateFillTop": BASIN_WALL,
+	"Joins/GapJoins/TerraceWest": BASIN_WALL, "Joins/GapJoins/TerraceEast": BASIN_WALL,
+	"Joins/GapJoins/EntryWest": GAP_WALL, "Joins/GapJoins/EntryEast": GAP_WALL,
+	"Joins/GapJoins/EntryHeader": GAP_WALL,
+	"Joins/GapJoins/PitWest": PIT_WALL, "Joins/GapJoins/PitEast": PIT_WALL, "Joins/GapJoins/PitHeader": PIT_WALL,
+}
+const CISTERN_WALL := "A1DryCistern/BakedMeshes/BakedMesh_6_wall_lower_mat"
+const BASIN_WALL := "A2WindmillBasin/BakedMeshes/BakedMesh_2_wall_lower_mat"
+const GAP_WALL := "RiggersGap/Geometry/Walls/WallWest"
+const PIT_WALL := "CrusherPit/BakedMeshes/BakedMesh_3_m_wall"
+
 ## Nodes (paths relative to each piece) removed from the assembled level.
 const STRIP: Dictionary = {
 	&"Onboarding": ["Player", "HUD", "PlayerSpawn", "Geometry/ExitBack"],
@@ -145,6 +162,21 @@ func _enter_tree() -> void:
 				_remove(victim)
 	_trim_gap()
 	_place_layers()
+	paint_joins(self, JOIN_PAINT)
+
+
+## Gives each wall in `paint` the material its source wall wears (the same resource, so later detail
+## passes on the arena reach the join too). Level 2 and 3 use it for their joins.
+static func paint_joins(level: Node, paint: Dictionary) -> void:
+	for path: String in paint:
+		var wall := level.get_node_or_null(NodePath(path)) as CSGBox3D
+		var source: Node = level.get_node_or_null(NodePath(String(paint[path])))
+		if wall == null or source == null:
+			continue
+		if source is MeshInstance3D:
+			wall.material = (source as MeshInstance3D).get_active_material(0)
+		else:
+			wall.material = (source as CSGBox3D).material
 
 
 func _remove(node: Node) -> void:

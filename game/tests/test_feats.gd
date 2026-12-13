@@ -183,7 +183,7 @@ func test_left_on_mercy_keeps_the_first_clear_feat_and_blocks_the_replay() -> vo
 	bi.call("reset")
 	for i: int in 4:
 		bi.call("on_contraband", &"level_1", StringName("c%d" % i))
-	var progress: Progress = _boss_progress(path)
+	var progress: Progress = Progress.new(path)
 	bi.set("progress", progress)
 	bi.call("set_active", &"hot_volley", true)
 
@@ -419,17 +419,6 @@ func test_pause_line_with_and_without_a_live_tracker() -> void:
 func _expect_line(st: Dictionary, text: String, done: bool) -> void:
 	if st.get("text") != text or st.get("done") != done:
 		fail("expected '%s' done=%s, got %s" % [text, done, st])
-
-
-## A `Progress` that also records the boss: `Progress.LEVELS` gets "boss" with #1507.
-func _boss_progress(path: String) -> Progress:
-	var script := GDScript.new()
-	script.source_code = """extends Progress
-func _on_level_completed(level_id: StringName, time_sec: float) -> void:
-	_best[level_id] = time_sec
-"""
-	script.reload()
-	return script.new(path)
 
 
 func _mock(source: String, group: StringName) -> Node3D:

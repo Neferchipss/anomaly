@@ -1,0 +1,34 @@
+{
+  "scene": "res://vfx/grapple/grapple_rope_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 5,
+  "shots": [
+    {"name": "task-731-strip", "position": [0, 5, 10], "settle_frames": 240}
+  ],
+  "clips": [
+    {
+      "name": "task-731-rope",
+      "scene": "res://player/dev/grapple_demo.tscn",
+      "direct": true,
+      "args": ["--autoplay"],
+      "duration_s": 2.1,
+      "fps": 30,
+      "capture_fps": 30,
+      "width": 640,
+      "skip_s": 0.15
+    },
+    {
+      "name": "task-731-rope-quarter-speed",
+      "scene": "res://vfx/grapple/grapple_rope_proof.tscn",
+      "direct": true,
+      "args": ["--slow"],
+      "duration_s": 5.0,
+      "fps": 15,
+      "capture_fps": 30,
+      "width": 640,
+      "skip_s": 1.5
+    }
+  ]
+}

@@ -165,12 +165,14 @@ func arms_attacking() -> int:
 
 
 func advance(delta: float) -> void:
+	# before the early return: a driven cable no longer steps itself, and one still falling when
+	# the boss dies must land (#1819)
+	for cable: BossCable in cables:
+		cable.advance(delta)
 	if _phase == 0 or _phase == 4:
 		return
 	for arm: BossArm in arms:
 		arm.advance(delta)
-	for cable: BossCable in cables:
-		cable.advance(delta)
 	core.advance(delta)
 	_sync_tokens()
 	if _window_left > 0.0:

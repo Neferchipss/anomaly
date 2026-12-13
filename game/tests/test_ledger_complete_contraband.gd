@@ -5,6 +5,8 @@ const LedgerScript := preload("res://autoload/ledger.gd")
 const BadIdeasScript := preload("res://systems/bad_ideas/bad_ideas.gd")
 const RowScript := preload("res://ui/menu/level_row_button.gd")
 const SAVE := "user://test_ledger_complete.json"
+## The Ledger levels (#1507: 3 levels; the boss has no Ledger page).
+const LEDGER_LEVELS: Array[StringName] = [&"level_1", &"level_2", &"level_3"]
 
 var _failed: Array[String] = []
 var _found: Array = []
@@ -50,8 +52,8 @@ func _make() -> Node:
 
 ## Fills every level, leaving the last level's tool Secret as the one find still missing.
 func _fill_all_but_one(ledger: Node) -> void:
-	var last: StringName = Progress.LEVELS[Progress.LEVELS.size() - 1]
-	for level: StringName in Progress.LEVELS:
+	var last: StringName = LEDGER_LEVELS[LEDGER_LEVELS.size() - 1]
+	for level: StringName in LEDGER_LEVELS:
 		for i: int in 12:
 			ledger.call("report_salvage", level, StringName("s%d" % i))
 		for i: int in 5:
@@ -67,7 +69,7 @@ func test_one_short_gives_nothing_last_find_gives_one() -> void:
 	_fill_all_but_one(ledger)
 	if _awards() != 0:
 		fail("one find short must not award, got %d" % _awards())
-	var last: StringName = Progress.LEVELS[Progress.LEVELS.size() - 1]
+	var last: StringName = LEDGER_LEVELS[LEDGER_LEVELS.size() - 1]
 	ledger.call("report_secret", last, &"tool", true)
 	if _awards() != 1:
 		fail("the last find must award exactly once, got %d" % _awards())
@@ -86,7 +88,7 @@ func test_reload_does_not_add_twice_and_full_save_without_it_adds_once() -> void
 	var ledger: Node = _make()
 	ledger.set("autosave", true)
 	_fill_all_but_one(ledger)
-	ledger.call("report_secret", Progress.LEVELS[Progress.LEVELS.size() - 1], &"tool", true)
+	ledger.call("report_secret", LEDGER_LEVELS[LEDGER_LEVELS.size() - 1], &"tool", true)
 	_listen()
 	ledger.call("load_ledger")
 	if _awards() != 0:
@@ -118,10 +120,10 @@ func test_bad_ideas_counts_it_and_level_select_line_reads_seven() -> void:
 	tree.root.add_child(ideas)
 	await tree.process_frame
 	_fill_all_but_one(ledger)
-	var last: StringName = Progress.LEVELS[Progress.LEVELS.size() - 1]
+	var last: StringName = LEDGER_LEVELS[LEDGER_LEVELS.size() - 1]
 	# Six other Contraband already found (5 levels' worth plus one).
 	for i: int in 6:
-		ledger.call("report_contraband", Progress.LEVELS[i % 5], StringName("c%d" % i))
+		ledger.call("report_contraband", LEDGER_LEVELS[i % 3], StringName("c%d" % i))
 	var before: int = (ideas.call("contraband_found") as Array).size()
 	var line_before: String = RowScript.format_global(ledger)
 	ledger.call("report_secret", last, &"tool", true)

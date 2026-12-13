@@ -4,6 +4,8 @@ extends "res://vfx/skills/skill_fx.gd"
 ## Place it at the pistol muzzle; the pips line up along the node's local X.
 
 const PIP_SPACING_M := 0.1
+## The glass tick climbs with the streak.
+const TICK_PITCH: Array[float] = [1.0, 1.12, 1.26]
 
 
 func show_streak(count: int) -> void:
@@ -21,5 +23,7 @@ func show_streak(count: int) -> void:
 			main, core, 0.02 * float(i), 0.34 if armed else 0.26, {"spikes": 4, "seed": 0.0})
 	if armed:
 		_add_light(Color("#fff1d0"), 1.2, 3.0, 0.2)
-	_play_sound(SfxSynth.deadeye_tick(c), -9.0)
+	_play_sound(&"sfx_skill_deadeye_tick", -9.0, TICK_PITCH[c - 1])
+	if armed:
+		_play_sound(&"sfx_skill_deadeye_ready", -8.0)
 	_begin()

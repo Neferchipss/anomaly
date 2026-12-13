@@ -92,19 +92,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 22, 125.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 10.6, -39.9)
 use_collision = true
 size = Vector3(0.9, 4.2, 0.4)
-material = SubResource("m_wall")
 
 [node name="RampartJambE" type="CSGBox3D" parent="Seams"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 10.6, -39.9)
 use_collision = true
 size = Vector3(0.9, 4.2, 0.4)
-material = SubResource("m_wall")
 
 [node name="FoundryLintel" type="CSGBox3D" parent="Seams"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 10.4, -102.4)
 use_collision = true
 size = Vector3(6.8, 2.4, 0.4)
-material = SubResource("m_wall")
 
 [node name="ExitRun" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -159)
