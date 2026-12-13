@@ -331,7 +331,7 @@ font_size_px = 25
 
 [node name="CodexButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/OptionsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(159, 56)
+custom_minimum_size = Vector2(159, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "CODEX"
