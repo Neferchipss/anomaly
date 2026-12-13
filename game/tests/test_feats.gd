@@ -171,6 +171,47 @@ func test_borrowed_time_does_not_mark_the_feat_done() -> void:
 	DirAccess.remove_absolute("user://feats_test_progress.cfg")
 
 
+## #1551: Mercy left switched on never applies to a first clear, even though `Progress` (created by the menu,
+## so before the player's FeatTracker) records the finish first. A replay of that level is Borrowed Time.
+func test_left_on_mercy_keeps_the_first_clear_feat_and_blocks_the_replay() -> void:
+	await (Engine.get_main_loop() as SceneTree).physics_frame  # autoloads settle
+	_clean()
+	var path := "user://feats_test_progress.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var bi: Node = _root().get_node(^"BadIdeas")
+	bi.set("autosave", false)
+	bi.call("reset")
+	for i: int in 4:
+		bi.call("on_contraband", &"level_1", StringName("c%d" % i))
+	var progress := Progress.new(path)
+	bi.set("progress", progress)
+	bi.call("set_active", &"hot_volley", true)
+
+	var skills: Node = _make_skills()
+	bi.call("set_level", &"level_5")  # the run starts, level_5 not finished
+	var tracker: Node = _make_tracker(&"level_5", skills)
+	Events.level_completed.emit(&"level_5", 300.0)
+	if not progress.is_completed(&"level_5"):
+		fail("setup: Progress should have recorded the finish before the tracker judged it")
+	if not tracker.call(&"status", &"level_5")["done"] or not _paid(skills, &"level_5"):
+		fail("L5: a first deathless clear with Mercy left on must pay the feat")
+	_drop([tracker, skills])
+
+	skills = _make_skills()
+	bi.call("set_level", &"level_5")  # replay: finished when the run starts
+	tracker = _make_tracker(&"level_5", skills)
+	Events.level_completed.emit(&"level_5", 250.0)
+	if tracker.call(&"status", &"level_5")["done"] or int(skills.call(&"points_earned")) != 0:
+		fail("L5: a replay with Mercy on must pay nothing")
+	_drop([tracker, skills])
+	Events.level_completed.disconnect(progress._on_level_completed)
+	bi.call("reset")
+	bi.set("progress", null)
+	bi.set("autosave", true)
+	bi.call("set_level", &"")
+	DirAccess.remove_absolute(path)
+
+
 func test_l3_needs_both_brute_weakpoints() -> void:
 	_clean()
 	var skills: Node = _make_skills()
