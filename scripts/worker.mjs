@@ -59,7 +59,7 @@ const log = (...a) => console.log(`[${new Date().toLocaleTimeString()}] ${ME}:`,
 // ---------- shell helpers ----------
 const IS_WIN = process.platform === 'win32';
 // network blips (GitHub timeouts, resets) are retried with backoff instead of ending the session
-const NETWORK_ERR = /TLS handshake timeout|i\/o timeout|timed out|ECONNRESET|connection reset|could not resolve host|unexpected EOF|HTTP 50[234]|Bad Gateway|Service Unavailable/i;
+const NETWORK_ERR = /TLS handshake timeout|i\/o timeout|timed out|ECONNRESET|connection reset|could not resolve host|unexpected EOF|HTTP 50[234]|Bad Gateway|Service Unavailable|Something went wrong while executing your query/i;
 const LOCK_ERR = /could not lock config file|Unable to create '[^']*\.lock'|index\.lock': File exists|cannot lock ref/i;
 function run(cmd, args, opts = {}) {
   for (let attempt = 1; ; attempt++) {
