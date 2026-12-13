@@ -1,6 +1,6 @@
 extends RefCounted
 ## Headless tests for the whole final-boss fight in Level 5's boss stage (Task #565): the heart
-## instanced in the stage, the Phase 2 floor saws, the shared attack tokens, the Phase 2/3 checkpoints,
+## instanced in the stage, the shared attack tokens, the Phase 2/3 checkpoints,
 ## and a scripted bot that plays Strip, Climb and Cut to the iris finish while logging each phase's
 ## length against the 80 / 90 / 70 s targets (design/BALANCE.md pass reads the `[boss-timing]` lines).
 
@@ -51,58 +51,6 @@ func test_stage_instances_the_heart_on_its_sockets_and_begins_on_drop_in() -> vo
 	if stage.get_phase() != 1:
 		fail("the stage was not told Phase 1")
 	_cleanup(tree, stage)
-
-
-func test_petals_become_floor_saws_that_cut_and_break() -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	var victim := _make_victim(tree)
-	var heart: BossController = _make_heart(tree)
-	heart.begin(victim)
-	heart.start_phase(2)
-	if heart.saws.size() != 4 or heart.live_saws() != 4:
-		fail("Phase 2 should turn the 4 petals into 4 saws, got %d" % heart.saws.size())
-		_free(heart)
-		return
-	var saw: BossFloorSaw = heart.saws[0]
-	if saw.is_active():
-		fail("a saw cuts the moment it lands (no wind-up)")
-	victim.global_position = saw.global_position
-	heart.advance(0.1)
-	if victim.taken > 0.0:
-		fail("the winding-up saw hurt the player")
-	for _i: int in range(30):
-		heart.advance(0.1)
-	if not saw.is_active():
-		fail("the saw never spun up")
-	# the saw circles, so stand where it is now
-	victim.global_position = saw.global_position
-	victim.taken = 0.0
-	heart.advance(0.25)
-	if victim.taken <= 0.0:
-		fail("a player on the saw was not cut")
-	victim.global_position = saw.global_position + Vector3(0.0, 1.4, 0.0)
-	victim.taken = 0.0
-	heart.advance(0.25)
-	if victim.taken > 0.0:
-		fail("a jump did not clear the saw")
-	victim.global_position = saw.global_position + Vector3(saw.blade_radius_m + 1.5, 0.0, 0.0)
-	victim.taken = 0.0
-	heart.advance(0.25)
-	if victim.taken > 0.0:
-		fail("standing clear of the blade still cut")
-	var before: float = saw.get_angle()
-	heart.advance(1.0)
-	if is_equal_approx(before, saw.get_angle()):
-		fail("the saw does not circle the floor ring")
-	# a satchel blast (peak 80 at the centre) breaks it
-	saw.apply_damage(Tune.data.satchel_damage, null)
-	if not saw.is_broken() or heart.live_saws() != 3:
-		fail("a satchel blast should break a saw")
-	heart.start_phase(3)
-	if heart.live_saws() != 0 or not heart.saws.is_empty():
-		fail("the saws must be gone in Phase 3")
-	victim.queue_free()
-	_free(heart)
 
 
 func test_boss_attacks_wait_for_the_shared_attack_tokens() -> void:
@@ -197,8 +145,6 @@ func test_phase_2_and_3_checkpoints_restore_health_ammo_and_a_satchel() -> void:
 		fail("Phase 2 must be flooded again after the checkpoint")
 	if not stage.get_entry_shutter().is_locked():
 		fail("the entry shutter must stay shut through a checkpoint")
-	if heart.live_saws() != 4:
-		fail("the saws must be back after the checkpoint (%d)" % heart.live_saws())
 	var rim: Node3D = stage.get_satchel_station()
 	if rim != null and Vector2(player.global_position.x, player.global_position.z) \
 			.distance_to(Vector2(rim.global_position.x, rim.global_position.z)) > 3.0:

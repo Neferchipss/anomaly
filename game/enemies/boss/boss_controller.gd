@@ -9,13 +9,10 @@ extends Node3D
 
 const WEAKPOINTS_PER_PHASE: Array[int] = [4, 3, 4]
 const ARM_KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
-const SawScript := preload("res://enemies/boss/boss_floor_saw.gd")
 ## Balance targets for the phase lengths, seconds from the phase start to its last weakpoint (D-004).
 const PHASE_TARGETS_S: Array[float] = [80.0, 90.0, 70.0]
 ## A boss attack waits this long for a shared attack token, then goes anyway (nothing starves).
 const TOKEN_STARVE_S := 3.0
-## Where the plinth top sits above the stage floor (the saws live on the floor).
-const PLINTH_TOP_M := 1.5
 ## Where the cables meet the core: the reactor-heart shell's centre, metres above the Core's `Body`
 ## origin (#850 model). Was the tuning field `boss_core_body_center_y_m`, deleted as unread in #1220.
 const CABLE_ATTACH_Y_M := 4.8
@@ -45,9 +42,6 @@ var _core_cursor: int = 0
 
 ## One entry per finished phase: {phase, seconds, target} (balance pass; also printed).
 var phase_log: Array[Dictionary] = []
-## The petals-turned-saws of Phase 2.
-var saws: Array[BossFloorSaw] = []
-var _floor_local_y: float = -PLINTH_TOP_M
 var _token_pool: AttackTokenPool
 var _token_wait_s: float = 0.0
 var _player: Node3D
@@ -75,7 +69,6 @@ func _ready() -> void:
 	for cable: BossCable in cables:
 		cable.core_target = attach
 		cable.set_core_point(attach.global_position)
-	core.petals_dropped.connect(_on_petals_dropped)
 	core.valve_destroyed.connect(_on_valve_destroyed)
 	core.iris_killed.connect(_on_iris_killed)
 	Events.restart_requested.connect(_on_restart_requested)
@@ -114,7 +107,6 @@ func mount(sockets: Array[Marker3D], ring_anchors: Array[Marker3D], anchor_xform
 		(get_node("Cable%d" % i) as Node3D).transform = Transform3D(Basis.IDENTITY,
 				inverse * Vector3(a.x, floor_y, a.z))
 	(get_node("Core") as Node3D).transform = Transform3D.IDENTITY
-	_floor_local_y = (inverse * Vector3(0.0, floor_y, 0.0)).y
 
 
 ## Called by the stage when the player drops in: announces the fight and starts Phase 1.
@@ -173,9 +165,6 @@ func arms_attacking() -> int:
 func advance(delta: float) -> void:
 	if _phase == 0 or _phase == 4:
 		return
-	for saw: BossFloorSaw in saws:
-		if is_instance_valid(saw):
-			saw.advance(delta, _player)
 	for arm: BossArm in arms:
 		arm.advance(delta)
 	for cable: BossCable in cables:
@@ -205,8 +194,6 @@ func advance(delta: float) -> void:
 
 func _enter_phase(n: int) -> void:
 	_phase = n
-	if n != 2:
-		_clear_saws()
 	_phase_time = 0.0
 	_arm_gap_left = 1.0
 	_core_gap_left = Tune.data.boss_core_attack_gap_s
@@ -462,7 +449,7 @@ func _release_idle_tokens() -> void:
 		pool.release_token(core)
 
 
-# --- Phase 2 saws, targets -----------------------------------------------------------------
+# --- targets ---------------------------------------------------------------------------------
 
 func _acquire_target(player: Node3D) -> void:
 	_player = player
@@ -473,40 +460,3 @@ func _acquire_target(player: Node3D) -> void:
 	for arm: BossArm in arms:
 		arm.set_target(_player)
 	core.set_target(_player)
-
-
-func _on_petals_dropped() -> void:
-	_spawn_saws()
-
-
-## Each fallen petal becomes a saw on the floor ring, circling opposite ways in turn.
-func _spawn_saws() -> void:
-	_clear_saws()
-	var petals: Array[Node3D] = core.get_petals()
-	var ring: float = Tune.data.boss_core_petal_ring_radius_m
-	for i: int in petals.size():
-		var saw: BossFloorSaw = SawScript.new()
-		saw.name = "Saw%d" % i
-		saw.petal = petals[i]
-		saw.orbit_deg_s = absf(saw.orbit_deg_s) * (1.0 if i % 2 == 0 else -1.0)
-		saw.wind_up_s = Tune.data.boss_core_petal_fall_s + 0.5
-		var out: Vector3 = core.to_local(petals[i].global_position)
-		saw.place(Vector3(0.0, _floor_local_y, 0.0), ring, atan2(out.z, out.x))
-		add_child(saw)
-		saws.append(saw)
-
-
-func _clear_saws() -> void:
-	for saw: BossFloorSaw in saws:
-		if is_instance_valid(saw):
-			saw.queue_free()
-	saws.clear()
-
-
-## Saws still turning (not broken).
-func live_saws() -> int:
-	var count: int = 0
-	for saw: BossFloorSaw in saws:
-		if is_instance_valid(saw) and not saw.is_broken():
-			count += 1
-	return count
