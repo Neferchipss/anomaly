@@ -87,6 +87,8 @@ func test_every_level_has_its_full_ledger() -> void:
 	var used: Dictionary = {}
 	print("[#1077] level    salvage remnants secrets contraband")
 	for level: StringName in Progress.LEVELS:
+		if level == &"boss":
+			continue # the boss has no Ledger page (#1507)
 		var path: String = SCENES.get(level, "")
 		var problems: Dictionary = {}
 		if path == "" or not ResourceLoader.exists(path):

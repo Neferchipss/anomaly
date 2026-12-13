@@ -31,8 +31,10 @@ func fail(msg: String) -> void:
 func test_ledger_button_clears_the_tag_and_title_with_bad_ideas_hidden_or_shown() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var cfg := ConfigFile.new()
-	cfg.set_value("level_1", "completed", true)
-	cfg.set_value("level_1", "best_time", 161.4)
+	cfg.set_value("meta", "format", Progress.FORMAT)
+	for id: String in ["level_1", "level_2"]:
+		cfg.set_value(id, "completed", true)
+		cfg.set_value(id, "best_time", 161.4)
 	cfg.save(SAVE)
 	var saved_settings: Settings = SettingsScript._shared
 	SettingsScript._shared = SettingsScript.new(SETTINGS_SAVE)
@@ -48,24 +50,25 @@ func test_ledger_button_clears_the_tag_and_title_with_bad_ideas_hidden_or_shown(
 
 	var rows: Array[Node] = menu.get_node("%LevelsList").get_children()
 	var finished: Node = rows[0]
-	var open: Node = rows[1]
+	var second: Node = rows[1]
+	var open: Node = rows[2]  # the longest level name
 	if not String(finished.get(&"entry_tag")).begins_with("BEST"):
 		fail("setup: row 1 should show a BEST time, got '%s'" % finished.get(&"entry_tag"))
 	if String(open.get(&"entry_tag")) != "READY":
-		fail("setup: row 2 should be READY, got '%s'" % open.get(&"entry_tag"))
+		fail("setup: row 3 should be READY, got '%s'" % open.get(&"entry_tag"))
 
 	var fake := FakeBadIdeas.new()
 	tree.root.add_child(fake)
 	for shown: bool in [false, true]:
 		fake.any_unlocked = shown
-		for row: Node in [finished, open]:
+		for row: Node in [finished, second, open]:
 			row.set(&"bad_ideas", fake)
 			row.call(&"_apply_state")
 		await _frames(2)
 		var bad_ideas_button: Button = finished.get(&"bad_ideas_button")
 		if bad_ideas_button.visible != shown:
 			fail("setup: the finished row's Bad Ideas button should be %s" % ("shown" if shown else "hidden"))
-		for row: Node in [finished, open]:
+		for row: Node in [finished, second, open]:
 			_check_row(row, "Bad Ideas %s, %s row" % ["shown" if shown else "hidden", String(row.get(&"entry_tag"))])
 
 	menu.get_parent().remove_child(menu)

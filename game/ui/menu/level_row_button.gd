@@ -6,6 +6,7 @@ enum State { OPEN, FINISHED, LOCKED, NOT_BUILT }
 
 const MARK_CENTER_X := 40.0
 const CONTENT_LEFT := 66
+const TITLE_FONT_SIZE := 17
 const COL_BG_LOCKED := Color("1f1a1cf0")
 const COL_BORDER_LOCKED := Color("4a4245ff")
 const COL_MARK_LOCKED := Color("8d8488")
@@ -63,6 +64,8 @@ func _ready() -> void:
 	_content.add_theme_constant_override("margin_top", 7)
 	_content.add_theme_constant_override("margin_bottom", 7)
 	_title_label.uppercase = true
+	# Smaller than the dev cards: the longest level name must end before the Ledger button.
+	_title_label.label_settings.font_size = TITLE_FONT_SIZE
 	custom_minimum_size = Vector2(0.0, 66.0)
 	_build_ledger_button()
 	_build_bad_ideas_button()
@@ -115,20 +118,20 @@ static func badge_name(id: StringName) -> String:
 	return String(names.get(id, String(id).capitalize()))
 
 
-## "Remnants 8/25 · Contraband 2/7" summed over `Progress.LEVELS`; `ledger` needs `get_level()`.
+## "Remnants 8/15 · Contraband 2/7" summed over `Ledger.LEVEL_IDS`; `ledger` needs `get_level()`.
 static func format_global(ledger: Object) -> String:
 	var remnants := 0
 	var contraband := 0
-	for id: StringName in Progress.LEVELS:
-		var d: Dictionary = ledger.get_level(id)
+	for id: String in Ledger.LEVEL_IDS:
+		var d: Dictionary = ledger.get_level(StringName(id))
 		remnants += int(d.get("remnants", 0))
 		contraband += int(d.get("contraband", 0))
-	return "%s %d/%d%s%s %d/%d" % [LABEL_GLOBAL_REMNANTS, remnants, Progress.LEVELS.size() * 5, SEP, LABEL_GLOBAL_CONTRABAND, contraband, CONTRABAND_TOTAL]
+	return "%s %d/%d%s%s %d/%d" % [LABEL_GLOBAL_REMNANTS, remnants, Ledger.LEVEL_IDS.size() * 5, SEP, LABEL_GLOBAL_CONTRABAND, contraband, CONTRABAND_TOTAL]
 
 
 ## Shows the card on open or finished rows (locked rows keep their unlock hint).
 func set_ledger(data: Dictionary) -> void:
-	if state == State.OPEN or state == State.FINISHED:
+	if has_ledger_page() and (state == State.OPEN or state == State.FINISHED):
 		var card: Dictionary = data.duplicate()
 		var ideas: Node = Engine.get_main_loop().root.get_node_or_null(^"BadIdeas") if Engine.get_main_loop() is SceneTree else null
 		if not card.has("badges") and ideas != null and ideas.has_method(&"badges"):
@@ -136,6 +139,11 @@ func set_ledger(data: Dictionary) -> void:
 		entry_description = format_card(card)
 		if _desc_label != null:
 			_desc_label.text = entry_description
+
+
+## The boss has no Ledger page: no card and no Ledger button on its row.
+func has_ledger_page() -> bool:
+	return Ledger.LEVEL_IDS.has(String(level_id))
 
 
 ## The Ledger button sits on the row's title line, left of the tag, whether or not Bad Ideas shows.
@@ -228,7 +236,7 @@ static func format_time(seconds: float) -> String:
 func _apply_state() -> void:
 	disabled = is_locked()
 	if ledger_button != null:
-		ledger_button.visible = not disabled
+		ledger_button.visible = not disabled and has_ledger_page()
 	if bad_ideas_button != null:
 		bad_ideas_button.visible = bad_ideas_available()
 		if ledger_button != null:

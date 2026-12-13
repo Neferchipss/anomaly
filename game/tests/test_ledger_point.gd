@@ -1,5 +1,6 @@
 extends RefCounted
-## #652: a level's first Ledger Mark pays that level's fun-layer skill point, once per save.
+## #652: a level's first Ledger Mark pays that level's fun-layer skill point, once per save; in Levels 1
+## and 2 the second Mark pays one more (#1507).
 ## Drives a real `Ledger` and `Skills` pair on their own `user://` saves; the autoload `Skills`
 ## is unhooked meanwhile so only the test instance counts.
 
@@ -10,6 +11,7 @@ const LEDGER_PATH := "user://ledger_point_ledger.json"
 
 var _failed: Array[String] = []
 var _unhooked: Array[Callable] = []
+var _unhooked_marks: Array[Callable] = []
 
 
 func fail(msg: String) -> void:
@@ -32,6 +34,11 @@ func _begin() -> void:
 		if handler.get_object() == real:
 			Events.ledger_first_mark.disconnect(handler)
 			_unhooked.append(handler)
+	for c: Dictionary in Events.ledger_mark_completed.get_connections():
+		var handler: Callable = c["callable"]
+		if handler.get_object() == real:
+			Events.ledger_mark_completed.disconnect(handler)
+			_unhooked_marks.append(handler)
 
 
 func _end(nodes: Array) -> void:
@@ -39,6 +46,9 @@ func _end(nodes: Array) -> void:
 	for handler: Callable in _unhooked:
 		Events.ledger_first_mark.connect(handler)
 	_unhooked.clear()
+	for handler: Callable in _unhooked_marks:
+		Events.ledger_mark_completed.connect(handler)
+	_unhooked_marks.clear()
 	DirAccess.remove_absolute(SKILLS_PATH)
 	DirAccess.remove_absolute(LEDGER_PATH)
 
@@ -91,13 +101,13 @@ func test_first_mark_pays_once_per_level() -> void:
 	if _earned(skills) != 1:
 		fail("level_1 first Mark: expected 1 point, got %d" % _earned(skills))
 	_salvage_mark(ledger, &"level_1")
-	if _earned(skills) != 1:
-		fail("level_1 second Mark must pay nothing, got %d" % _earned(skills))
-	_remnants_mark(ledger, &"level_2")
 	if _earned(skills) != 2:
-		fail("level_2 first Mark: expected 2 points, got %d" % _earned(skills))
-	if paid != [[&"fun:level_1", 1], [&"fun:level_2", 1]]:
-		fail("skill_point_awarded should name fun:level_1 then fun:level_2, got %s" % [paid])
+		fail("level_1 second Mark pays one more point, got %d" % _earned(skills))
+	_remnants_mark(ledger, &"level_2")
+	if _earned(skills) != 3:
+		fail("level_2 first Mark: expected 3 points, got %d" % _earned(skills))
+	if paid != [[&"fun:level_1", 1], [&"fun2:level_1", 1], [&"fun:level_2", 1]]:
+		fail("skill_point_awarded should name fun:level_1, fun2:level_1, fun:level_2, got %s" % [paid])
 
 	Events.skill_point_awarded.disconnect(on_paid)
 	_end([ledger, skills])

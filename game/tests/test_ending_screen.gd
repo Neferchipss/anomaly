@@ -1,5 +1,5 @@
 extends RefCounted
-## #609: the ending screen after Level 5.
+## #609: the ending screen after the boss.
 
 const SCREEN_SCENE := preload("res://ui/ending/ending_screen.tscn")
 const DEATH_SCENE := preload("res://ui/death/death_screen.tscn")
@@ -12,20 +12,20 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
-func test_opens_once_on_level_5_and_pauses() -> void:
+func test_opens_once_on_the_boss_and_pauses() -> void:
 	var tree := _tree()
 	var screen: EndingScreen = await _spawn(_save({}))
 	var opens: Array[int] = [0]
 	screen.opened.connect(func() -> void: opens[0] += 1)
-	Events.level_completed.emit(&"level_4", 90.0)
+	Events.level_completed.emit(&"level_3", 90.0)
 	await tree.process_frame
 	if screen.is_open():
-		fail("only level_5 opens the ending")
-	Events.level_completed.emit(&"level_5", 312.4)
+		fail("only the boss opens the ending")
+	Events.level_completed.emit(&"boss", 312.4)
 	await tree.process_frame
 	if not screen.is_open() or not tree.paused:
-		fail("level_5 must open the ending and pause the tree")
-	Events.level_completed.emit(&"level_5", 312.4)
+		fail("the boss must open the ending and pause the tree")
+	Events.level_completed.emit(&"boss", 312.4)
 	await tree.process_frame
 	if opens[0] != 1:
 		fail("expected one opening, got %d" % opens[0])
@@ -44,7 +44,7 @@ func test_never_opens_over_the_death_screen() -> void:
 	tree.root.add_child(death)
 	var screen: EndingScreen = await _spawn(_save({}))
 	death.open()
-	Events.level_completed.emit(&"level_5", 312.4)
+	Events.level_completed.emit(&"boss", 312.4)
 	await tree.process_frame
 	if screen.is_open():
 		fail("must not open over the death screen")
@@ -55,20 +55,20 @@ func test_never_opens_over_the_death_screen() -> void:
 
 func test_table_shows_best_times_total_and_this_run() -> void:
 	var screen: EndingScreen = await _open(_save(
-		{&"level_1": 100.0, &"level_2": 200.0, &"level_3": 150.0, &"level_4": 250.0, &"level_5": 300.0}))
+		{&"level_1": 100.0, &"level_2": 200.0, &"level_3": 150.0, &"boss": 300.0}))
 	_expect_cell(screen, "Row_level_1", "Best", "1:40")
-	_expect_cell(screen, "Row_level_4", "Best", "4:10")
-	_expect_cell(screen, "Row_level_5", "Best", "5:00")
-	_expect_cell(screen, "Row_level_5", "Run", "5:12")
+	_expect_cell(screen, "Row_level_3", "Best", "2:30")
+	_expect_cell(screen, "Row_boss", "Best", "5:00")
+	_expect_cell(screen, "Row_boss", "Run", "5:12")
 	_expect_cell(screen, "Row_level_1", "Run", "")
-	_expect_cell(screen, "Total", "Best", "16:40")
+	_expect_cell(screen, "Total", "Best", "12:30")
 	_despawn(screen)
 
 
 func test_unfinished_levels_show_dashes() -> void:
-	var screen: EndingScreen = await _open(_save({&"level_1": 100.0, &"level_3": 150.0, &"level_5": 312.4}))
+	var screen: EndingScreen = await _open(_save({&"level_1": 100.0, &"level_3": 150.0, &"boss": 312.4}))
 	_expect_cell(screen, "Row_level_2", "Best", "--:--")
-	_expect_cell(screen, "Row_level_4", "Best", "--:--")
+	_expect_cell(screen, "Row_boss", "Best", "5:12")
 	_expect_cell(screen, "Row_level_3", "Best", "2:30")
 	_expect_cell(screen, "Total", "Best", "--:--")
 	_despawn(screen)
@@ -77,7 +77,7 @@ func test_unfinished_levels_show_dashes() -> void:
 func test_reads_shared_progress_including_this_run() -> void:
 	Progress.shared().reset()
 	var screen: EndingScreen = await _open(null)
-	_expect_cell(screen, "Row_level_5", "Best", "5:12")
+	_expect_cell(screen, "Row_boss", "Best", "5:12")
 	_despawn(screen)
 	Progress.shared().reset()
 
@@ -154,6 +154,7 @@ func _tree() -> SceneTree:
 
 func _save(times: Dictionary) -> Progress:
 	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "format", Progress.FORMAT)
 	for id: StringName in times:
 		cfg.set_value(id, "completed", true)
 		cfg.set_value(id, "best_time", times[id])
@@ -177,7 +178,7 @@ func _spawn(save: Progress) -> EndingScreen:
 
 func _open(save: Progress) -> EndingScreen:
 	var screen: EndingScreen = await _spawn(save)
-	Events.level_completed.emit(&"level_5", 312.4)
+	Events.level_completed.emit(&"boss", 312.4)
 	await _tree().process_frame
 	return screen
 
