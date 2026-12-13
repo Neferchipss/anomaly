@@ -82,6 +82,10 @@ func _ready() -> void:
 	_hint_device = MenuHints.track(self, settings, _refresh_hint)
 	_refresh_hint(false)
 	_setup_focus()
+	# Buy, refund and denied come from `sfx`; BACK from `close`.
+	for silent: Button in _cards.values() + [_refund_button, _back_button]:
+		silent.set_meta(UiSfx.META, &"")
+	UiSfx.hook(self)
 	Events.skills_changed.connect(_refresh)
 	Events.skill_points_changed.connect(_on_points_changed)
 	get_viewport().size_changed.connect(_fit_to_viewport)
@@ -99,6 +103,7 @@ func is_open() -> bool:
 
 func open() -> void:
 	_root.visible = true
+	UiSfx.play(&"upgrades_open")
 	_sync_hint_device()
 	_refresh()
 	var first: Button = _cards[&"quick_hands"]
@@ -123,6 +128,7 @@ func close() -> void:
 	if not _root.visible:
 		return
 	_root.visible = false
+	UiSfx.play(&"back")
 	closed.emit()
 
 

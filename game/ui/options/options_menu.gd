@@ -99,6 +99,7 @@ func _ready() -> void:
 	if settings == null:
 		settings = SettingsScript.shared()
 	_build()
+	UiSfx.hook(self)
 	_hint_device = MenuHints.track(self, settings, _refresh_hint)
 	_refresh_hint(false)
 	settings.settings_changed.connect(_on_settings_changed)
@@ -132,6 +133,7 @@ func close() -> void:
 	cancel_rebind()
 	_disarm_reset()
 	_root.visible = false
+	UiSfx.play(&"back")
 	closed.emit()
 
 
@@ -330,7 +332,9 @@ func _cycle(key: StringName) -> void:
 	var value: Variant = settings.get_value(key)
 	if value is bool:
 		settings.set_value(key, not value)
+		UiSfx.play(&"toggle_off" if value else &"toggle_on")
 	else:
+		UiSfx.play(&"click")
 		var choices: Array = SettingsScript.CHOICES[key]
 		settings.set_value(key, choices[(choices.find(value) + 1) % choices.size()])
 
@@ -449,6 +453,7 @@ func _build() -> void:
 	_back_button = _button("BACK")
 	_back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_back_button.pressed.connect(close)
+	_back_button.set_meta(UiSfx.META, &"")
 	footer.add_child(_back_button)
 
 	_build_prompt()
@@ -558,6 +563,7 @@ func _build_row(list: VBoxContainer, row: Array) -> void:
 		var toggle := _button("")
 		toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		toggle.pressed.connect(_cycle.bind(key))
+		toggle.set_meta(UiSfx.META, &"") # `_cycle` knows which way it went
 		line.add_child(toggle)
 		_controls[key] = toggle
 

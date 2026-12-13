@@ -4,7 +4,8 @@ extends Node3D
 ## top of the four pieces. Positions are in Level 3 space (the pieces are laid end to end along -Z).
 ## The one job code has here: the Slanted Bazaar's three step crates are plain CSG boxes the arena test
 ## measures, so each `CoverCrate_*` Breakable sits exactly on one and takes over its collision; breaking
-## the Breakable hides the CSG box too.
+## the Breakable hides the CSG box too, and restoring
+## it shows the box again.
 
 const LEVEL_ID := &"level_3"
 ## Cover crate name -> the step crate (path from the parent Level 3) it replaces.
@@ -31,3 +32,4 @@ func _ready() -> void:
 			continue
 		step.use_collision = false
 		crate.connect(&"broken", func(_prop: Node) -> void: step.visible = false)
+		crate.connect(&"restored", func() -> void: step.visible = true)

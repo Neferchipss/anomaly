@@ -72,6 +72,7 @@ func _ready() -> void:
 	_credits_button.pressed.connect(open_credits)
 	_menu_button.pressed.connect(go_to_main_menu)
 	add_to_group(GROUP_END_CARD)
+	UiSfx.hook(self)
 	for button: Button in _buttons():
 		# Godot draws "focus" over the text, so the focused look is swapped into "normal".
 		var focused := button.get_theme_stylebox(&"hover").duplicate() as StyleBoxFlat

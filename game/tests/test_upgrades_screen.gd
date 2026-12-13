@@ -130,7 +130,7 @@ func test_missing_tools_are_named() -> void:
 
 func test_buying_and_refunding_through_the_ui_changes_skills() -> void:
 	var skills: Node = _skills(9)
-	skills.call(&"_on_arena_started", L3_ARENA)
+	skills.call(&"_on_level_completed", &"level_2", 60.0)
 	skills.call(&"_on_arena_cleared", L3_ARENA)
 	var screen: Node = _screen(skills)
 	if screen == null:
