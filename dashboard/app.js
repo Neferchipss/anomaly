@@ -187,35 +187,79 @@ const prButton = (d, n, cls) => {
   const inner = `<b>#${p.task || n}</b> <span>${esc(p.title)}</span>`;
   return p.task ? `<button type="button" class="${cls}" data-task="${p.task}" title="${esc(p.title)}">${inner}</button>` : `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(p.title)}">${inner}</a>`;
 };
-function renderTrain(d) {
-  const t = d.train;
-  if (!t) { $('train').innerHTML = '<p class="empty">The orchestrator has not reported the train yet.</p>'; return; }
+const TRAIN_MAX = 20, CHANGEOVER = 2 * 60_000; // pull requests per train; time to build the next one
+const hhmm = (t) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const trainOpen = new Set(); // rows the reader opened stay open when the page refreshes itself
+function trainPlan(d) {
+  const t = d.train, recent = t.recent || [];
   const open = new Set((d.open_prs || []).map((p) => p.number));
-  const riding = new Set(t.prs || []), held = (t.held || []).filter((n) => open.has(n) && !riding.has(n));
-  const split = (t.pending || []).flat().filter((n) => open.has(n) && !riding.has(n));
-  const skip = new Set([...riding, ...held, ...split]);
-  const queue = (t.queue || []).filter((n) => open.has(n) && !skip.has(n));
-  const waiting = [...split, ...queue];
-  const recent = t.recent || [];
-  const last = recent[0];
-  const min = t.started ? Math.max(0, Math.round((Date.now() - new Date(t.started)) / 60_000)) : 0;
-  const testing = t.phase === 'testing';
-  const status = testing ? `<b>Testing ${plural(riding.size, 'pull request')}</b><span>Started ${min < 1 ? 'just now' : `${min} min ago`}. A batch usually takes about 10 minutes.</span>`
-    : `<b>${waiting.length ? 'Loading the next batch' : 'Nothing to merge'}</b><span>${last ? `Last batch ${last.ok ? 'passed' : 'failed'} ${ago(last.t)}.` : ''}</span>`;
-  const day = recent.filter((r) => Date.now() - new Date(r.t) < DAY);
-  const list = (ns, max = 8) => `<ul>${ns.slice(0, max).map((n) => `<li>${prButton(d, n, 'tr-pr')}</li>`).join('')}</ul>${ns.length > max ? `<p class="more">and ${ns.length - max} more</p>` : ''}`;
-  $('train').innerHTML = `
-    <div class="tr-line ${testing ? 'on' : ''}">
-      <div class="tr-engine"><i aria-hidden="true"></i>${status}</div>
-      ${testing ? `<div class="tr-cars">${[...riding].map((n) => prButton(d, n, 'tr-car')).join('')}</div>` : ''}
-    </div>
-    <div class="tr-cols">
-      <div><h3>Next in line: ${waiting.length}</h3>${waiting.length ? list(waiting) : '<p class="empty">The queue is empty.</p>'}
-        ${held.length ? `<h3>Waiting for the orchestrator to check a changed test: ${held.length}</h3>${list(held, 4)}` : ''}</div>
-      <div><h3>Last batches${day.length ? `: ${day.filter((r) => r.ok).length} of ${day.length} passed in 24 hours` : ''}</h3>
-        <ol class="tr-recent">${recent.slice(0, 8).map((r) => `<li class="${r.ok ? 'ok' : 'bad'}"><a href="https://github.com/${esc(d.repo)}/actions/runs/${r.run}" target="_blank" rel="noopener"><span class="tr-mark">${r.ok ? '✓ Passed' : '✕ Failed'}</span><span>${plural(r.n, 'pull request')}</span><span class="when">${ago(r.t)}</span></a></li>`).join('')}</ol></div>
-    </div>`;
+  const riding = t.phase === 'testing' ? t.prs || [] : [], on = new Set(riding);
+  const held = (t.held || []).filter((n) => open.has(n) && !on.has(n));
+  const taken = new Set([...riding, ...held]);
+  const take = (ns) => ns.filter((n) => open.has(n) && !taken.has(n) && taken.add(n));
+  const next = (t.pending || []).map(take).filter((g) => g.length);
+  const queue = take(t.queue || []);
+  for (let i = 0; i < queue.length; i += TRAIN_MAX) next.push(queue.slice(i, i + TRAIN_MAX));
+  const mins = (d.runs || []).filter((r) => r.train).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 12).map((r) => r.min).sort((a, b) => a - b);
+  const trip = ((mins[Math.floor(mins.length / 2)] || 10) + 1) * 60_000; // tests plus the minute before they start
+  const no = (k) => (t.total ? `Train ${t.total + k}` : k === 0 ? 'Last train' : k === 1 && riding.length ? 'This train' : 'Next train');
+  const started = t.started ? new Date(t.started).getTime() : null;
+  return { t, recent, riding, held, next, trip, no, started, first: riding.length ? 2 : 1 };
 }
+// when each coming train should arrive: one train runs at a time
+function trainTimes(p) {
+  const now = Date.now(), due = p.riding.length ? p.started + p.trip : null;
+  let free = due ? Math.max(due, now + 60_000) : now;
+  return { due, late: due != null && now > due + 2 * 60_000, next: p.next.map(() => { const at = free + CHANGEOVER + p.trip; free = at; return at; }) };
+}
+const trainCars = (d, ns) => ns.map((n) => prButton(d, n, 'car')).join('');
+
+function renderTrain(d) {
+  if (!d.train) { $('train').innerHTML = '<p class="empty">The orchestrator has not reported the train yet.</p>'; return; }
+  const p = trainPlan(d), tm = trainTimes(p), last = p.recent[0], up = p.next[0];
+  const list = (ns) => `<ul>${ns.map((n) => `<li>${prButton(d, n, 'tr-pr')}</li>`).join('')}</ul>`;
+  const track = (cls, name, status, ns, where) => `
+    <div class="track ${cls}">
+      <div class="tk-sign"><b>${name}</b><span>${status}</span></div>
+      <div class="tk-rail"${where}>${ns.length ? `<div class="consist" style="--n:${ns.length}">${trainCars(d, ns)}<i class="loco" aria-hidden="true"></i></div>` : '<span class="tk-empty">No train</span>'}</div>
+    </div>`;
+  const row = (key, r) => `<li class="${r.cls || ''}"><details data-row="${key}"${trainOpen.has(key) ? ' open' : ''}><summary>
+      <time>${r.time}</time><b>${r.name}</b><span class="bd-n">${plural(r.ns.length, 'pull request')}</span><span class="bd-s">${r.status}</span></summary>${list(r.ns)}${r.foot || ''}</details></li>`;
+  const runUrl = (r) => `https://github.com/${esc(d.repo)}/actions/runs/${r.run}`;
+  const day = p.recent.filter((r) => Date.now() - new Date(r.t) < DAY);
+  const total = p.next.reduce((a, g) => a + g.length, 0);
+
+  $('train').innerHTML = `
+    <div class="station">
+      <div class="st-stops" aria-hidden="true"><span></span><div><span>Loading</span><span>Full test</span><span>In the game</span></div></div>
+      ${last ? track(last.ok ? 'prev ok' : 'prev bad', `Previous: ${p.no(0)}`, last.ok ? `✓ Arrived ${hhmm(last.t)}` : `✕ Turned back ${hhmm(last.t)}`, last.prs, ` style="--p:${last.ok ? 1 : 0}"`) : ''}
+      ${p.riding.length ? track('now', `Now: ${p.no(1)}`, '<span id="tr-due"></span>', p.riding, ' id="tr-now"') : track('now none', 'Now', up ? 'Boarding the next train' : 'Nothing to merge', [], '')}
+      ${up ? track('next', `Next: ${p.no(p.first)}`, `<span id="tr-next"></span>`, up, ' style="--p:0"') : track('next none', 'Next', 'The queue is empty', [], '')}
+    </div>
+    <div class="boards">
+      <div class="board-t"><h3>Departures <small>${plural(total, 'pull request')} waiting</small></h3><ol>
+        ${p.riding.length ? row('now', { cls: 'now', time: tm.due ? hhmm(tm.due) : '', name: p.no(1), ns: p.riding, status: tm.late ? 'Running late' : 'On its way' }) : ''}
+        ${p.next.map((g, i) => row(`n${i}`, { time: `~${hhmm(tm.next[i])}`, name: p.no(p.first + i), ns: g, status: i || p.riding.length ? 'Waiting' : 'Boarding' })).join('')}
+        ${p.held.length ? row('held', { time: '', name: 'Held', ns: p.held, status: 'Changed test: needs a check' }) : ''}
+        ${p.riding.length || p.next.length || p.held.length ? '' : '<li class="empty">No trains planned.</li>'}</ol></div>
+      <div class="board-t"><h3>Arrivals <small>${day.length ? `${day.filter((r) => r.ok).length} of ${day.length} made it in 24 hours` : ''}</small></h3><ol>
+        ${p.recent.slice(0, 7).map((r, i) => row(`r${r.run}`, { cls: r.ok ? 'ok' : 'bad', time: hhmm(r.t), name: p.t.total ? `Train ${p.t.total - i}` : 'Train', ns: r.prs, status: r.ok ? '✓ Arrived' : '✕ Turned back', foot: `<p class="more"><a href="${runUrl(r)}" target="_blank" rel="noopener">Test results</a></p>` })).join('')}</ol></div>
+    </div>`;
+  $('train').querySelectorAll('details').forEach((el) => el.addEventListener('toggle', () => trainOpen[el.open ? 'add' : 'delete'](el.dataset.row)));
+  moveTrain(d);
+}
+// the running train creeps along its track between refreshes
+function moveTrain(d = DATA) {
+  if (!d?.train) return;
+  const p = trainPlan(d), tm = trainTimes(p), now = $('tr-now');
+  if (now && tm.due) {
+    const left = Math.round((tm.due - Date.now()) / 60_000);
+    now.style.setProperty('--p', Math.min(0.94, Math.max(0.04, (Date.now() - p.started) / p.trip)).toFixed(3));
+    $('tr-due').textContent = tm.late ? `Running late, was due ${hhmm(tm.due)}` : `Due ${hhmm(tm.due)}, ${left > 0 ? `in ${left} min` : 'any moment'}`;
+  }
+  if ($('tr-next')) $('tr-next').textContent = `${p.riding.length ? 'Due' : 'Boarding, due'} about ${hhmm(tm.next[0])}`;
+}
+setInterval(() => moveTrain(), 15_000);
 
 // ---------- the game so far: levels, features, counts ----------
 function renderGame(d) {
