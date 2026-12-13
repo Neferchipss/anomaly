@@ -39,6 +39,7 @@ var _arm_cursor: int = 0
 var _kind_cursor: int = 0
 var _core_gap_left: float = 0.0
 var _core_cursor: int = 0
+var _swing_gap_left: float = 0.0
 
 ## One entry per finished phase: {phase, seconds, target} (balance pass; also printed).
 var phase_log: Array[Dictionary] = []
@@ -71,6 +72,7 @@ func _ready() -> void:
 		cable.set_core_point(attach.global_position)
 	core.valve_destroyed.connect(_on_valve_destroyed)
 	core.iris_killed.connect(_on_iris_killed)
+	core.swing_ended.connect(_on_swing_ended)
 	Events.restart_requested.connect(_on_restart_requested)
 
 
@@ -187,6 +189,7 @@ func advance(delta: float) -> void:
 				if not core.is_iris_open():
 					core.open_iris(Tune.data.boss_iris_open_s) # missed it: it opens again
 			else:
+				_update_swing(delta)
 				_update_core(delta)
 
 
@@ -197,6 +200,7 @@ func _enter_phase(n: int) -> void:
 	_phase_time = 0.0
 	_arm_gap_left = 1.0
 	_core_gap_left = Tune.data.boss_core_attack_gap_s
+	_swing_gap_left = Tune.data.boss_swing_first_s
 	if n == 2 or n == 3:
 		_checkpoint = n
 	_enable_weakpoints(n)
@@ -245,7 +249,6 @@ func _enable_weakpoints(n: int) -> void:
 		3:
 			core.set_hang_height(_hang_for_cuts())
 			for cable: BossCable in cables:
-				cable.set_taut(true)
 				cable.set_weakpoint_enabled(true)
 
 
@@ -288,6 +291,7 @@ func _phase_cleared(phase: int) -> void:
 				_begin_window(phase + 1)
 			3:
 				_iris_stage = true
+				core.cancel_wind_up()
 				core.set_hang_height(0.0)
 				core.open_iris(Tune.data.boss_iris_open_s)
 	# a phase cleared during its lead-in window waits for `_end_window()`
@@ -369,6 +373,7 @@ func _reset_to_intro() -> void:
 	_kind_cursor = 0
 	_core_gap_left = 0.0
 	_core_cursor = 0
+	_swing_gap_left = 0.0
 	for arm: BossArm in arms:
 		arm.revive()
 	core.reset()
@@ -429,6 +434,76 @@ func _update_core(delta: float) -> void:
 		if not cable.is_cut():
 			cable.lash()
 			return
+
+
+# --- pendulum swing (Phase 3) ---------------------------------------------------------------
+
+## Waits for the core and the cables to be free, then tells and swings toward the player's side. The
+## cables on that side go taut and groan for `boss_cable_groan_s` before the core moves.
+func _update_swing(delta: float) -> void:
+	if core.is_swinging():
+		return
+	_swing_gap_left -= delta
+	if _swing_gap_left > 0.0 or core.is_attacking() or _any_cable_lashing():
+		return
+	var direction: Vector3 = _swing_side()
+	if direction == Vector3.ZERO or not _take_token(core, AttackTokenPool.AttackKind.RANGED):
+		return
+	var cuts: int = WEAKPOINTS_PER_PHASE[2] - _remaining[2]
+	var arcs: Array[float] = Tune.data.boss_swing_arc_m
+	if not core.swing(direction, arcs[clampi(cuts, 0, arcs.size() - 1)],
+			Tune.data.boss_cable_groan_s, cables[0].global_position.y):
+		return
+	for cable: BossCable in cables:
+		if not cable.is_cut() and _toward(cable).dot(direction) > 0.5:
+			cable.set_taut(true)
+
+
+## The side the core swings to: halfway between two neighbouring live cables (they both groan), or
+## straight at a lone one; whichever is nearest the player. ZERO when no cable is left.
+func _swing_side() -> Vector3:
+	var live: Array[Vector3] = []
+	for cable: BossCable in cables:
+		if not cable.is_cut():
+			live.append(_toward(cable))
+	var sides: Array[Vector3] = []
+	for i: int in live.size():
+		for j: int in range(i + 1, live.size()):
+			if absf(live[i].dot(live[j])) < 0.5:
+				sides.append((live[i] + live[j]).normalized())
+	if sides.is_empty():
+		sides = live
+	if sides.is_empty():
+		return Vector3.ZERO
+	var wanted := Vector3.FORWARD
+	if is_instance_valid(_player):
+		wanted = _player.global_position - global_position
+		wanted.y = 0.0
+		wanted = wanted.normalized()
+	var best: Vector3 = sides[0]
+	for side: Vector3 in sides:
+		if side.dot(wanted) > best.dot(wanted):
+			best = side
+	return best
+
+
+func _toward(cable: BossCable) -> Vector3:
+	var to: Vector3 = cable.global_position - global_position
+	to.y = 0.0
+	return to.normalized()
+
+
+func _any_cable_lashing() -> bool:
+	for cable: BossCable in cables:
+		if cable.is_lashing():
+			return true
+	return false
+
+
+func _on_swing_ended() -> void:
+	_swing_gap_left = Tune.data.boss_swing_gap_s
+	for cable: BossCable in cables:
+		cable.set_taut(false)
 
 
 # --- shared attack tokens ------------------------------------------------------------------

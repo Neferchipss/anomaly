@@ -1136,6 +1136,24 @@ var aim_assist_slowdown: float:
 ## How fast the core turns its iris toward the player.
 @export var boss_core_turn_deg_s: float = 80.0
 
+@export_group("Boss Swing", "boss_swing_")
+## Phase 3 seconds before the first pendulum swing, then between a swing ending and the next tell.
+## The tell itself is `boss_cable_groan_s`.
+@export var boss_swing_first_s: float = 4.0
+@export var boss_swing_gap_s: float = 9.0
+## One swing: wind back, sweep out across the hall, come home (s).
+@export var boss_swing_s: float = 3.5
+## How far out the core swings, in metres, with 0, 1, 2 and 3 cables cut.
+@export var boss_swing_arc_m: Array[float] = [14.0, 10.0, 6.0, 1.5]
+## Height of the core's base above the floor at the bottom of the arc: head height.
+@export var boss_swing_head_height_m: float = 1.7
+## The swinging hull hits this close (horizontally) to its axis, and this far up from its base: a
+## player above that (grapple, satchel) clears it.
+@export var boss_swing_hit_radius_m: float = 3.5
+@export var boss_swing_hit_height_m: float = 3.5
+@export var boss_swing_damage: float = 30.0
+@export var boss_swing_knockback_mps: float = 10.0
+
 @export_group("Boss Cable", "boss_cable_")
 ## Rigid cylinder segments per cable.
 @export_range(4, 20, 1) var boss_cable_segments: int = 10
