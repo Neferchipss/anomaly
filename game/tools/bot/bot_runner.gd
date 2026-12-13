@@ -18,10 +18,8 @@ const COVER_ARRIVE_RADIUS_M := 1.25
 const STUCK_CHECK_INTERVAL_S := 0.75
 const STUCK_MIN_MOVE_M := 0.35
 const ENEMY_TOO_CLOSE_M := 4.5
-## Past these the spread wastes most rounds: the pistol has none. The volley's must stay above
-## `ENEMY_TOO_CLOSE_M`, or its turn in the rotation never comes (#1540).
 const VOLLEY_RANGE_M := 8.0
-const RIFLE_MAX_RANGE_M := 13.0
+const RIFLE_MAX_RANGE_M := 19.0
 const SATCHEL_THROW_RANGE_M := 9.0
 const SATCHEL_FUSE_S := 0.7
 ## No sight of the target for this long: walk toward it instead of holding cover.
@@ -888,9 +886,6 @@ func _choose_weapon_mode(current: StringName, in_mag: int, res: int, target_dist
 		var idx: int = order.find(_rotation_mode)
 		for step: int in range(1, order.size()):
 			var next_mode: StringName = order[(idx + step) % order.size()]
-			if (next_mode == &"volley" and target_dist > VOLLEY_RANGE_M) \
-					or (next_mode == &"rifle" and target_dist > RIFLE_MAX_RANGE_M):
-				continue
 			if _mode_has_ammo(next_mode):
 				_rotation_mode = next_mode
 				break

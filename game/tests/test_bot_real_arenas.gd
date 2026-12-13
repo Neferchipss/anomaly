@@ -32,18 +32,17 @@ const ARENAS: Array[Dictionary] = [
 ]
 
 ## Arenas outside their range today: id -> {"measured": "<seconds or 'never cleared'>", "note": "..."}.
-## Measured at seed 12222, 60% accuracy, time_scale 8 (#1712; hit rate 30-50%). The gun's scatter is
-## not seeded, so two runs of one arena can differ a lot (l3_a1: 122-296 s, l4_a1: 130-250 s).
+## Measured at seed 12222, 60% accuracy, time_scale 8 (#1712; hit rate 25-45%). The gun's scatter is
+## not seeded, so two runs of one arena can differ a lot (l3_a1: 122 s to never cleared, l4_a1: 85-250 s).
 const KNOWN_GAPS := {
-	"l1_a1_dry_cistern": {"measured": "14.7 s (cleared)", "note": "too short: 6 kills, 0 deaths"},
-	"l1_a2_windmill_basin": {"measured": "108.8 s (cleared)", "note": "in range in this run, runs vary: 50 kills, 2 deaths"},
-	"l2_a1_crusher_pit": {"measured": "36.7 s (cleared)", "note": "too short: 15 kills, 0 deaths"},
+	"l1_a1_dry_cistern": {"measured": "12.9 s (cleared)", "note": "too short: 6 kills, 0 deaths"},
+	"l1_a2_windmill_basin": {"measured": "42.6 s (cleared)", "note": "too short in this run, runs vary: 21 kills, 0 deaths"},
+	"l2_a1_crusher_pit": {"measured": "64.1 s (cleared)", "note": "too short: 28 kills, 1 death"},
 	"l2_a2_hanging_derrick": {"measured": "never cleared in 320 s", "note": "3 kills, 0 damage taken: bot likely cannot reach/see enemies (grapple route?)"},
-	"l3_a1_slanted_bazaar": {"measured": "189.2 s (cleared)", "note": "in range in this run, runs vary: 106 kills, 5 deaths"},
-	"l3_a2_overpass_plaza": {"measured": "never cleared in 320 s", "note": "64 kills, 3 deaths"},
-	"l4_a1_checkpoint_rampart": {"measured": "84.6 s (cleared)", "note": "just short in this run, runs vary: 8 kills, 0 deaths"},
-	"l4_a2_killing_yard": {"measured": "never cleared in 320 s", "note": "84 kills, 4 deaths"},
-	"l5_a1_furnace_foundry": {"measured": "never cleared in 320 s", "note": "97 kills, 4 deaths"},
+	"l3_a1_slanted_bazaar": {"measured": "never cleared in 320 s", "note": "runs vary: 169 kills, 11 deaths"},
+	"l3_a2_overpass_plaza": {"measured": "never cleared in 320 s", "note": "75 kills, 5 deaths"},
+	"l4_a2_killing_yard": {"measured": "never cleared in 320 s", "note": "62 kills, 3 deaths"},
+	"l5_a1_furnace_foundry": {"measured": "never cleared in 320 s", "note": "88 kills, 4 deaths"},
 }
 
 var _failed: Array[String] = []
