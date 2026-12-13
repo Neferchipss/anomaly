@@ -10,6 +10,8 @@ const LOS_END_MARGIN_M := 0.15
 const ARC_NORM := 6.75
 const OBSTRUCT_PROGRESS_RATIO := 0.25
 const OBSTRUCT_TICKS := 2
+## Below this horizontal exit speed (a vertical pull) there is no direction for the speed floor.
+const EXIT_FLOOR_MIN_DIR_MPS := 0.5
 ## The mid-pull scan for the next hook runs at 10 Hz (perf, #777); a press rescans at once.
 const PULL_SCAN_INTERVAL_S := 0.1
 
@@ -179,8 +181,7 @@ func refresh_target() -> Node3D:
 			state = &"in_range"
 		_set_point_state(node, state)
 		if locked and node.has_method(&"set_drain"):
-			node.call(&"set_drain", point_cooldown_left(pt)
-					/ maxf(Tune.data.grapple_same_point_cooldown_s, TIME_EPSILON))
+			node.call(&"set_drain", point_cooldown_left(pt) / maxf(_relock_s(), TIME_EPSILON))
 
 	var prev: Node3D = current_target if is_instance_valid(current_target) else null
 	if best != prev or (current_target != null and not is_instance_valid(current_target)):
@@ -553,6 +554,11 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
 	_clear_queue()
 
 	var exit_vel: Vector3 = arrival_vel * tune.grapple_exit_speed_scale
+	var flat := Vector2(exit_vel.x, exit_vel.z)
+	if not obstructed and flat.length() >= EXIT_FLOOR_MIN_DIR_MPS \
+			and flat.length() < tune.grapple_exit_speed_min_mps:
+		flat = flat.normalized() * tune.grapple_exit_speed_min_mps
+		exit_vel = Vector3(flat.x, exit_vel.y, flat.y)
 	if not obstructed and tune.grapple_exit_hop_mps > 0.0:
 		exit_vel.y = maxf(exit_vel.y, tune.grapple_exit_hop_mps)
 	last_exit_velocity = exit_vel
@@ -633,11 +639,19 @@ func _sample_arc_velocity(u: float) -> Vector3:
 func _start_cooldowns(point: Node3D) -> void:
 	var tune := Tune.data
 	_global_cooldown_left = maxf(tune.grapple_cooldown_s, 0.0)
+	var relock_s: float = _relock_s()
+	if is_instance_valid(point) and relock_s > 0.0:
+		_point_cooldowns[point.get_instance_id()] = relock_s
+
+
+## How long a used hook stays locked: 2 s, or 0.8 s with Quick Winch. Also the lock ring's full
+## length, so a just-used hook always shows a full ring (#1598).
+func _relock_s() -> float:
+	var tune := Tune.data
 	var relock_s: float = tune.grapple_same_point_cooldown_s
 	if Skills.owns(&"quick_winch"):  # D-005 A §3, asked at the moment the point locks
 		relock_s = minf(relock_s, tune.skill_quick_winch_relock_s)
-	if is_instance_valid(point) and relock_s > 0.0:
-		_point_cooldowns[point.get_instance_id()] = relock_s
+	return relock_s
 
 
 func _tick_cooldowns(delta: float) -> void:

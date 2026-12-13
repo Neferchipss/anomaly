@@ -21,6 +21,8 @@ const CROWN_ID := &"horn_crown"
 const CABLE_COLOR := Color(0.851, 0.8, 1.0, 1.0) # pale violet-white #d9ccff, never cyan
 const DUST_COLOR := Color(0.78, 0.68, 0.52, 0.8)
 const NAV_REFRESH_S := 0.2
+## Height of the line the horn blast is checked along (chest height, see `_blast_blocked_by_wall`).
+const BLAST_LINE_HEIGHT_M := 0.9
 const CABLE_SCAN_S := 0.25
 const LINE_MARGIN_M := 1.0
 const CABLE_RADIUS_M := 0.05
@@ -349,6 +351,8 @@ func _attach_cable(ally: Node) -> void:
 	if ally.has_signal(&"died"):
 		ally.connect(&"died", _on_ally_died.bind(ally))
 	_lines[ally] = _make_line()
+	if _visual != null:
+		_visual.play_cast()
 	cable_attached.emit(ally)
 
 
@@ -501,6 +505,8 @@ func _tick_blast_tell(delta: float) -> void:
 		# Dust is drawn inward from the 4 m edge.
 		var s: float = lerpf(1.0, 0.35, progress)
 		_dust_ring.scale = Vector3(s, 1.0, s)
+	if _visual != null:
+		_visual.set_blast_progress(progress)
 	if _state_timer <= 0.0:
 		_fire_blast()
 
@@ -519,7 +525,8 @@ func _fire_blast() -> void:
 	if is_instance_valid(_target):
 		var flat: Vector3 = _target.global_position - global_position
 		flat.y = 0.0
-		if flat.length() <= Tune.data.herald_blast_trigger_m and _in_horn_height(_target):
+		if flat.length() <= Tune.data.herald_blast_trigger_m and _in_horn_height(_target) \
+				and not _blast_blocked_by_wall():
 			hit = true
 			var away: Vector3 = flat.normalized() if flat.length_squared() > 0.0001 else -global_basis.z
 			if _target.has_method(&"apply_damage"):
@@ -529,11 +536,35 @@ func _fire_blast() -> void:
 						+ Vector3.UP * Tune.data.herald_blast_lift_mps)
 	_hide_dust_ring()
 	if _visual != null:
-		_visual.set_blast_lean(false)
+		_visual.play_blast()
 	_state = State.BLAST_RECOVER
 	_state_timer = Tune.data.herald_blast_recovery_s
 	_blast_cooldown_left = Tune.data.herald_blast_cooldown_s
 	blast_fired.emit(hit)
+
+
+## True when level geometry stands between the Herald's body and the player at chest height, so
+## the horn blast misses (#1632). Characters and loose props (RigidBody3D) never block; the ray is
+## cast at chest height so a floor edge or a kerb does not cancel the blast.
+func _blast_blocked_by_wall() -> bool:
+	if not is_instance_valid(_target) or not is_inside_tree():
+		return false
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var from: Vector3 = global_position + Vector3.UP * BLAST_LINE_HEIGHT_M
+	var to: Vector3 = _target.global_position + Vector3.UP * BLAST_LINE_HEIGHT_M
+	var exclude: Array[RID] = [get_rid()]
+	for _i: int in 8:
+		var query := PhysicsRayQueryParameters3D.create(from, to, 1, exclude)
+		var result: Dictionary = space.intersect_ray(query)
+		if result.is_empty():
+			return false
+		var collider: Object = result.get("collider")
+		if collider is CharacterBody3D or collider is RigidBody3D \
+				or (collider is Node and is_ancestor_of(collider as Node)):
+			exclude.append(result.get("rid") as RID)
+			continue
+		return true
+	return false
 
 
 func _tick_blast_recover(delta: float) -> void:

@@ -74,7 +74,7 @@ func _on_boss_defeated() -> void:
 		return
 	_boss_dead = true
 	_player_died = false
-	await get_tree().create_timer(Tune.data.boss_end_silence_s, true, false, true).timeout
+	await get_tree().create_timer(Tune.data.boss_end_silence_s, false, false, true).timeout
 	if not is_inside_tree() or _player_died:
 		_boss_dead = false
 		return
@@ -123,15 +123,12 @@ func is_completed() -> bool:
 ## The boss hall's entry stub is closed by a 0.6 m cap on its outer end (it was built as a stand-alone
 ## spawn closet). Cut the cap away so the catwalk's top deck runs straight into the tunnel.
 func _open_boss_tunnel() -> void:
-	var hall: Node = get_node_or_null(^"BossHall/Geometry/Hall")
-	if hall == null:
+	# Baked (#792): the hall is cut through to the outside, and the cap is its own node that is removed here.
+	var cap: Node = get_node_or_null(^"BossHall/Geometry/EntryTunnelCap")
+	if cap == null:
 		return
-	var cut := CSGBox3D.new()
-	cut.name = &"EntryTunnelCap"
-	cut.operation = CSGShape3D.OPERATION_SUBTRACTION
-	cut.size = Vector3(2.4, 2.8, 1.4)
-	cut.position = Vector3(0.0, 7.9, 32.7)
-	hall.add_child(cut)
+	cap.get_parent().remove_child(cap)
+	cap.free()
 
 
 ## Replaces every CSG shape of the assembled level with a static `MeshInstance3D` (same name, transform, visibility,

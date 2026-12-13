@@ -22,6 +22,8 @@ var _hang_left: float = 0.0
 var _cause: StringName = &"ground"
 var _air_time_s: float = 0.0
 var _ground_excess_rate: float = 0.0
+## True from a blast launch until landing, even if a grapple re-labels the flight (Return Charge reads it).
+var _blast_in_flight := false
 var _coyote_left_s: float = 0.0  # time left to still jump after walking off a ledge
 var _jump_buffer_left_s: float = 0.0  # a jump pressed this recently fires on landing
 ## Feet height at the last physics tick on a floor; NAN until first known. Falling `player_fall_death_depth_m` below it kills.
@@ -47,10 +49,12 @@ func _on_hit_landed(_target: Node, _point: Vector3, _normal: Vector3, _damage: f
 
 
 func _on_grapple_started(_point: Node3D) -> void:
+	air_actions_used.erase(&"hang_time") # Hang Time is once per jump or grapple (#1563)
 	_begin_air(&"grapple")
 
 
 func _clear_air() -> void:
+	_blast_in_flight = false
 	_cause = &"ground"
 	_air_time_s = 0.0
 	_hang_left = 0.0
@@ -58,6 +62,8 @@ func _clear_air() -> void:
 
 
 func _begin_air(cause: StringName) -> void:
+	if cause == &"blast":
+		_blast_in_flight = true
 	if _cause == &"ground":
 		_air_time_s = 0.0
 		_cause = cause
@@ -70,6 +76,11 @@ func airborne_cause() -> StringName:
 	return _cause
 
 
+## True if this airborne stretch included a blast jump (survives a grapple re-label).
+func blasted_this_flight() -> bool:
+	return _blast_in_flight
+
+
 ## Skyline Hang Time (D-005 A §3): a weakpoint hit in the air stops the fall for `skill_hang_time_s`,
 ## once per jump or grapple (`air_actions_used`). No invulnerability. Returns true if it started.
 func try_hang_time() -> bool:
@@ -77,6 +88,8 @@ func try_hang_time() -> bool:
 		return false
 	if not Skills.owns(&"hang_time"):
 		return false
+	if velocity.y > 0.0:
+		return false # it stops a fall, never a rise: the jump keeps going and the use is kept (#1563)
 	air_actions_used[&"hang_time"] = true
 	_hang_left = Tune.data.skill_hang_time_s
 	velocity.y = 0.0

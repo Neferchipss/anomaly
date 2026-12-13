@@ -45,8 +45,9 @@ func _ready() -> void:
 	anchor_bottom = 1.0
 	offset_left = 0.0
 	offset_right = 0.0
-	offset_top = -146.0
-	offset_bottom = -112.0
+	# Above the Rage bar and its 36 px prompt slot, which start 142 px above the bottom (#1600).
+	offset_top = -196.0
+	offset_bottom = -162.0
 	add_theme_font_size_override(&"font_size", 22)
 	add_theme_color_override(&"font_color", Color("f4ecdf"))
 	add_theme_color_override(&"font_outline_color", Color("141012"))

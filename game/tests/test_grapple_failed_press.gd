@@ -23,7 +23,8 @@ func test_no_hook_clacks_and_flicks_without_touching_the_player() -> void:
 	_press()
 	await _ticks(2)
 	_check(_reasons.size() == 1, "press_failed did not fire once, got %d" % _reasons.size())
-	_check(_grapple.is_clack_playing(), "no clack played")
+	# the clack lasts 60 ms of real time, which a slow machine can spend in these two ticks; its player exists only once it has played
+	_check(_grapple._clack_player != null, "no clack played")
 	_check(is_equal_approx(_grapple._clack_player.volume_db, -12.0), "clack is not -12 dB")
 	_check(_grapple.is_flicking(), "no rope flick")
 	_check(not _player.motion_locked, "flick locked the player")
