@@ -22,5 +22,5 @@ func play(from: Vector3, to: Vector3) -> void:
 		var at: Vector3 = from + dir * PUNCH_FRACTIONS[i]
 		_add_shape(SHAPE_STARBURST, Vector2(1.5, 1.5), Transform3D(Basis.IDENTITY, at), main, WARM_WHITE,
 			0.03 + 0.035 * float(i), 0.2, {"spikes": 8, "seed": 0.15 * float(i)})
-	_play_sound(SfxSynth.deadeye_pierce(), -5.0)
+	_play_sound(&"sfx_skill_deadeye_pierce", -5.0)
 	_begin()
