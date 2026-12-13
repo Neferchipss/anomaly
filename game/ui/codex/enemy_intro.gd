@@ -317,20 +317,25 @@ func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
 	var path: String = shot_paths.get(id, String(entry["scene"]).get_base_dir() + "/hero_shot.tscn")
 	if not ResourceLoader.exists(path):
 		return false
-	var shot: Node = (load(path) as PackedScene).instantiate()
+	var shot := (load(path) as PackedScene).instantiate() as Node3D
+	if shot == null:
+		return false
+	shot.transform = enemy.global_transform.orthonormalized()
+	shot.position.y = _floor_under(enemy)
+	_previous_camera = get_viewport().get_camera_3d()
+	# In the tree before the check: a shot may build its animation in `_ready` (the Kite's does).
+	add_child(shot)
 	var camera := shot.get_node_or_null(^"Shot") as Camera3D
 	var players: Array[Node] = shot.find_children("*", "AnimationPlayer", false, false)
 	var anim: AnimationPlayer = players[0] as AnimationPlayer if not players.is_empty() else null
-	if not shot is Node3D or camera == null or anim == null or not anim.has_animation(&"hero"):
+	if camera == null or anim == null or not anim.has_animation(&"hero"):
 		push_warning("EnemyIntro: %s does not follow the hero shot contract" % path)
+		remove_child(shot)
 		shot.free()
 		return false
-	_shot = shot as Node3D
+	_shot = shot
 	_shot_camera = camera
 	_anim = anim
-	_shot.transform = enemy.global_transform.orthonormalized()
-	_previous_camera = get_viewport().get_camera_3d()
-	add_child(_shot)
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_length_s = _anim.get_animation(&"hero").length
 	_plate_at = clampf(float(_shot.get_meta(&"plate_at", _length_s * 0.5)), 0.0, _length_s)
@@ -344,6 +349,24 @@ func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
 	_shot_camera.make_current()
 	_anim.advance(0.0)
 	return true
+
+
+## The height a shot's root stands at: the floor under the enemy, so a flyer's shot keeps its ground
+## (the Kite ends hovering above its root). The enemy's own height if there is no floor below.
+func _floor_under(enemy: Node3D) -> float:
+	var from: Vector3 = enemy.global_position + Vector3.UP * 0.3
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 30.0, WORLD_MASK)
+	var space: PhysicsDirectSpaceState3D = enemy.get_world_3d().direct_space_state
+	var skip: Array[RID] = []
+	for attempt: int in 4:
+		query.exclude = skip
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			break
+		if not hit["collider"] is CharacterBody3D and hit["collider"] != enemy:
+			return (hit["position"] as Vector3).y
+		skip.append(hit["rid"])
+	return enemy.global_position.y
 
 
 ## Walks the camera through the whole animation: does it cross or end up behind level geometry?

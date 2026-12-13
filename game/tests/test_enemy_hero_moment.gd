@@ -208,6 +208,29 @@ func test_all_five_play_their_hero_shot() -> void:
 	_cleanup()
 
 
+## The enemy tasks' own shots, as each one lands: found at its path, played to the card, cleared away.
+func test_the_real_shots_play_through() -> void:
+	var intro: EnemyIntro = _intro()
+	var eyes: Camera3D = _camera()
+	for id: StringName in TYPES:
+		var path: String = String(CodexEntries.find(id)["scene"]).get_base_dir() + "/hero_shot.tscn"
+		if not ResourceLoader.exists(path):
+			continue
+		var enemy: Node3D = _enemy(id)
+		intro.play(id, enemy)
+		if intro.hero_shot() == null:
+			fail("%s: %s does not follow the hero shot contract" % [id, path])
+		else:
+			var seconds: float = _run_to_card(intro)
+			if not intro.is_card_shown():
+				fail("%s: no card after %.1f s" % [id, seconds])
+		intro.close()
+		if _tree().root.get_camera_3d() != eyes or not enemy.visible or _tree().paused:
+			fail("%s: closing should give back the player's eyes and the enemy" % id)
+		enemy.remove_from_group(&"enemy")
+	_cleanup()
+
+
 func test_first_sight_plays_the_entrance_once() -> void:
 	var intro: EnemyIntro = _intro()
 	_with_shots(intro)
@@ -278,6 +301,31 @@ func test_a_wall_on_the_camera_path_moves_the_shot_to_its_own_world() -> void:
 		fail("closing should drop the shot's world and show the enemy again")
 	if _tree().root.get_camera_3d() != eyes:
 		fail("the player's camera should still be current")
+	_cleanup()
+
+
+## A flyer's shot stands on the floor under it, not at its body (#2022).
+func test_a_flying_enemys_shot_stands_on_the_floor() -> void:
+	var intro: EnemyIntro = _intro()
+	_with_shots(intro)
+	_camera()
+	var ground := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(30.0, 1.0, 30.0)
+	shape.shape = box
+	ground.add_child(shape)
+	_add(ground)
+	ground.global_position = Vector3(0.0, -1.5, -12.0)
+	await _tree().physics_frame
+	await _tree().physics_frame
+	var enemy: Node3D = _enemy(&"scrap_kite")
+	enemy.global_position.y = 4.0
+	intro.play(&"scrap_kite", enemy)
+	var shot: Node3D = intro.hero_shot()
+	if shot == null or not is_equal_approx(shot.global_position.y, -1.0):
+		fail("the shot should stand on the floor at -1.0, got %s" % (shot.global_position if shot != null else null))
+	intro.close()
 	_cleanup()
 
 

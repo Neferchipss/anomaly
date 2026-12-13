@@ -1,9 +1,8 @@
 extends Node3D
 ## #2019 proof capture only: test arena + HUD + a real enemy, the intro held at one moment.
-## The shot camera's x picks it: 0 entrance (placeholder hero shot), 2 name slam,
+## The shot camera's x picks it: 0 entrance (the Claw's hero shot), 2 name slam,
 ## 4 card over the held shot, 6 card without a hero shot (the Brute's spinning model).
 
-const PLACEHOLDER := "res://ui/codex/proof/placeholder_hero_shot.tscn"
 const NONE := "res://ui/codex/proof/no_such_shot.tscn"
 const SAVE := "user://hero_moment_proof.cfg"
 
@@ -43,9 +42,13 @@ func _process(_delta: float) -> void:
 	# Open floor, so the shot's camera stays clear of the arena's cover.
 	_enemy.global_position = Vector3(1.5, 0.0, -5.0)
 	_enemy.rotation.y = PI
-	intro.shot_paths[id] = NONE if state == 3 else PLACEHOLDER
+	if state == 3:
+		intro.shot_paths[id] = NONE
 	intro.play(id, _enemy)
-	var until: float = [0.6, 1.15, 9.0, 9.0][state]
+	var until := 30.0 # to the card
+	if state < 2 and intro.hero_shot() != null:
+		var plate_at: float = intro.hero_shot().get_meta(&"plate_at")
+		until = plate_at * 0.6 if state == 0 else plate_at + 0.2
 	var t := 0.0
 	while t < until and not intro.is_card_shown():
 		intro._process(0.05)
