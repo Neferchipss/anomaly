@@ -170,7 +170,7 @@ func _make_card(id: StringName) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(0.0, 52.0)
 	b.add_theme_font_size_override("font_size", 16)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("focus", _focus_box())
 	b.pressed.connect(toggle.bind(id))
 	_style_card(b, id)
 	return b
@@ -210,6 +210,16 @@ func _box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
 	s.border_color = border
 	s.set_border_width_all(width)
 	s.set_content_margin_all(8)
+	return s
+
+
+## A thick frame just outside the card, so pad and keyboard players see which one is selected.
+func _focus_box() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.draw_center = false
+	s.border_color = PAPER
+	s.set_border_width_all(4)
+	s.set_expand_margin_all(3)
 	return s
 
 

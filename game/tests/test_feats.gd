@@ -183,25 +183,25 @@ func test_left_on_mercy_keeps_the_first_clear_feat_and_blocks_the_replay() -> vo
 	bi.call("reset")
 	for i: int in 4:
 		bi.call("on_contraband", &"level_1", StringName("c%d" % i))
-	var progress := Progress.new(path)
+	var progress: Progress = _boss_progress(path)
 	bi.set("progress", progress)
 	bi.call("set_active", &"hot_volley", true)
 
 	var skills: Node = _make_skills()
-	bi.call("set_level", &"level_5")  # the run starts, level_5 not finished
-	var tracker: Node = _make_tracker(&"level_5", skills)
-	Events.level_completed.emit(&"level_5", 300.0)
-	if not progress.is_completed(&"level_5"):
+	bi.call("set_level", &"boss")  # the run starts, the boss not finished
+	var tracker: Node = _make_tracker(&"boss", skills)
+	Events.level_completed.emit(&"boss", 300.0)
+	if not progress.is_completed(&"boss"):
 		fail("setup: Progress should have recorded the finish before the tracker judged it")
-	if not tracker.call(&"status", &"level_5")["done"] or not _paid(skills, &"level_5"):
+	if not tracker.call(&"status", &"boss")["done"] or not _paid(skills, &"level_5"):
 		fail("L5: a first deathless clear with Mercy left on must pay the feat")
 	_drop([tracker, skills])
 
 	skills = _make_skills()
-	bi.call("set_level", &"level_5")  # replay: finished when the run starts
-	tracker = _make_tracker(&"level_5", skills)
-	Events.level_completed.emit(&"level_5", 250.0)
-	if tracker.call(&"status", &"level_5")["done"] or int(skills.call(&"points_earned")) != 0:
+	bi.call("set_level", &"boss")  # replay: finished when the run starts
+	tracker = _make_tracker(&"boss", skills)
+	Events.level_completed.emit(&"boss", 250.0)
+	if tracker.call(&"status", &"boss")["done"] or int(skills.call(&"points_earned")) != 0:
 		fail("L5: a replay with Mercy on must pay nothing")
 	_drop([tracker, skills])
 	Events.level_completed.disconnect(progress._on_level_completed)
@@ -230,7 +230,7 @@ func test_l3_needs_both_brute_weakpoints() -> void:
 func test_l4_pays_for_a_clean_weakpoint_kill() -> void:
 	_clean()
 	var skills: Node = _make_skills()
-	var tracker: Node = _make_tracker(&"level_4", skills)
+	var tracker: Node = _make_tracker(&"level_3", skills)
 	var herald: Node3D = _mock(HERALD_SRC, &"herald")
 	herald.emit_signal(&"damaged", 40.0, null, true)
 	Events.enemy_killed.emit(herald, true)
@@ -242,7 +242,7 @@ func test_l4_pays_for_a_clean_weakpoint_kill() -> void:
 func test_l4_fails_after_one_body_hit() -> void:
 	_clean()
 	var skills: Node = _make_skills()
-	var tracker: Node = _make_tracker(&"level_4", skills)
+	var tracker: Node = _make_tracker(&"level_3", skills)
 	var herald: Node3D = _mock(HERALD_SRC, &"herald")
 	herald.emit_signal(&"damaged", 10.0, null, false)
 	herald.emit_signal(&"damaged", 40.0, null, true)
@@ -260,15 +260,15 @@ func test_l4_fails_after_one_body_hit() -> void:
 func test_l5_pays_without_dying_and_fails_after_a_death() -> void:
 	_clean()
 	var skills: Node = _make_skills()
-	var tracker: Node = _make_tracker(&"level_5", skills)
+	var tracker: Node = _make_tracker(&"boss", skills)
 	Events.player_died.emit()
-	Events.level_completed.emit(&"level_5", 300.0)
+	Events.level_completed.emit(&"boss", 300.0)
 	if _paid(skills, &"level_5"):
 		fail("L5: finishing after a death must not pay")
 	_drop([tracker, skills])
 	skills = _make_skills()
-	tracker = _make_tracker(&"level_5", skills)
-	Events.level_completed.emit(&"level_5", 300.0)
+	tracker = _make_tracker(&"boss", skills)
+	Events.level_completed.emit(&"boss", 300.0)
 	if not _paid(skills, &"level_5"):
 		fail("L5: a deathless clear pays")
 	_drop([tracker, skills])
@@ -315,11 +315,121 @@ func test_status_text_for_every_level() -> void:
 	_clean()
 	var skills: Node = _make_skills()
 	var tracker: Node = _make_tracker(&"level_2", skills)
-	for id: StringName in [&"level_1", &"level_2", &"level_3", &"level_4", &"level_5"]:
+	for id: StringName in [&"level_1", &"level_2", &"level_3", &"level_4", &"level_5", &"boss"]:
 		var st: Dictionary = tracker.call(&"status", id)
 		if String(st.get("text", "")) == "" or st.get("done", true) != false:
 			fail("status(%s) should have text and not be done: %s" % [id, st])
 	_drop([tracker, skills])
+
+
+## #1870: the Herald and no-death feats moved to Level 3 and the boss; all five still add up to 5 points.
+func test_all_five_feats_pay_five_points() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	# Only feat points are counted here, not the level clear points.
+	Events.level_completed.disconnect(Callable(skills, &"_on_level_completed"))
+	var tracker: Node = _make_tracker(&"level_1", skills)
+	_kills(2, true)
+	Events.level_completed.emit(&"level_1", 60.0)
+	tracker.set(&"level_id", &"level_2")
+	for i: int in 3:
+		Events.parry_succeeded.emit(null)
+	tracker.set(&"level_id", &"level_3")
+	var brute: Node3D = _mock(BRUTE_SRC, &"brute")
+	brute.emit_signal(&"drum_broken")
+	brute.emit_signal(&"tank_detonated", 100.0)
+	var herald: Node3D = _mock(HERALD_SRC, &"herald")
+	Events.enemy_killed.emit(herald, true)
+	tracker.set(&"level_id", &"boss")
+	Events.level_completed.emit(&"boss", 300.0)
+	if int(skills.call(&"points_earned")) != 5:
+		fail("all five feats should pay 5 points, got %d" % int(skills.call(&"points_earned")))
+	_drop([tracker, brute, herald, skills])
+
+
+func test_l3_line_shows_both_feats_and_is_done_only_with_both() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"level_3", skills)
+	var brute: Node3D = _mock(BRUTE_SRC, &"brute")
+	var st: Dictionary = tracker.call(&"status", &"level_3")
+	_expect_line(st, "Break both of the Brute's weakpoints (0 of 2); Kill a Herald with weakpoint damage only", false)
+	brute.emit_signal(&"drum_broken")
+	brute.emit_signal(&"tank_detonated", 100.0)
+	st = tracker.call(&"status", &"level_3")
+	_expect_line(st, "Break both of the Brute's weakpoints (earned); Kill a Herald with weakpoint damage only", false)
+	if int(skills.call(&"points_earned")) != 1:
+		fail("the Brute alone pays 1 point")
+	var herald: Node3D = _mock(HERALD_SRC, &"herald")
+	Events.enemy_killed.emit(herald, true)
+	st = tracker.call(&"status", &"level_3")
+	_expect_line(st, "Break both of the Brute's weakpoints (earned); Kill a Herald with weakpoint damage only (earned)", true)
+	if int(skills.call(&"points_earned")) != 2:
+		fail("the Herald pays its own point, got %d" % int(skills.call(&"points_earned")))
+	_drop([tracker, brute, herald, skills])
+
+
+func test_boss_line_is_the_no_death_feat() -> void:
+	_clean()
+	var skills: Node = _make_skills()
+	var tracker: Node = _make_tracker(&"boss", skills)
+	_expect_line(tracker.call(&"status", &"boss"), "Clear the level without dying", false)
+	Events.level_completed.emit(&"boss", 300.0)
+	_expect_line(tracker.call(&"status", &"boss"), "Clear the level without dying", true)
+	_drop([tracker, skills])
+
+
+## The pause line without a live tracker (read from the save) and with one in the current scene.
+func test_pause_line_with_and_without_a_live_tracker() -> void:
+	for pair: Array in [["res://levels/boss/boss_stage.tscn", &"boss"], ["res://levels/level3/level3.tscn", &"level_3"]]:
+		if SkillFeats.level_id_for_path(pair[0]) != pair[1]:
+			fail("%s should be %s, got '%s'" % [pair[0], pair[1], SkillFeats.level_id_for_path(pair[0])])
+	var cfg := ConfigFile.new()
+	cfg.set_value(FeatTracker.SECTION, "done", ["level_4"])
+	cfg.save(FeatTracker.HEADLESS_PATH)
+	_expect_line(SkillFeats.status(&"level_3"), "Break both of the Brute's weakpoints; Kill a Herald with weakpoint damage only (earned)", false)
+	_expect_line(SkillFeats.status(&"boss"), "Clear the level without dying", false)
+	cfg.set_value(FeatTracker.SECTION, "done", ["level_3", "level_4", "level_5"])
+	cfg.save(FeatTracker.HEADLESS_PATH)
+	_expect_line(SkillFeats.status(&"level_3"), "Break both of the Brute's weakpoints (earned); Kill a Herald with weakpoint damage only (earned)", true)
+	_expect_line(SkillFeats.status(&"boss"), "Clear the level without dying", true)
+	DirAccess.remove_absolute(FeatTracker.HEADLESS_PATH)
+
+	_clean()
+	var tree := Engine.get_main_loop() as SceneTree
+	var before: Node = tree.current_scene
+	var scene := Node.new()
+	tree.root.add_child(scene)
+	tree.current_scene = scene
+	var skills: Node = _make_skills()
+	var tracker: Node = FeatScript.new()
+	tracker.set(&"level_id", &"level_3")
+	tracker.set(&"save_path", FEATS_PATH)
+	tracker.set(&"skills", skills)
+	scene.add_child(tracker)
+	var brute: Node3D = _mock(BRUTE_SRC, &"brute")
+	tracker.call(&"_watch", brute)
+	brute.emit_signal(&"drum_broken")
+	_expect_line(SkillFeats.status(&"level_3"), "Break both of the Brute's weakpoints (1 of 2); Kill a Herald with weakpoint damage only", false)
+	_expect_line(SkillFeats.status(&"boss"), "Clear the level without dying", false)
+	tree.current_scene = before
+	_drop([brute, scene, skills])
+
+
+func _expect_line(st: Dictionary, text: String, done: bool) -> void:
+	if st.get("text") != text or st.get("done") != done:
+		fail("expected '%s' done=%s, got %s" % [text, done, st])
+
+
+## A `Progress` that also records the boss: `Progress.LEVELS` gets "boss" with #1507.
+func _boss_progress(path: String) -> Progress:
+	var script := GDScript.new()
+	script.source_code = """extends Progress
+func _on_level_completed(level_id: StringName, time_sec: float) -> void:
+	_best[level_id] = time_sec
+"""
+	script.reload()
+	return script.new(path)
 
 
 func _mock(source: String, group: StringName) -> Node3D:

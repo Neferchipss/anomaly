@@ -104,6 +104,7 @@ func is_open() -> bool:
 func open() -> void:
 	_root.visible = true
 	UiSfx.play(&"upgrades_open")
+	_sync_hint_device()
 	_refresh()
 	var first: Button = _cards[&"quick_hands"]
 	for def: Dictionary in SkillTree.NODES:
@@ -111,6 +112,16 @@ func open() -> void:
 			first = _cards[def["id"]]
 			break
 	first.grab_focus()
+
+
+## A fresh tracker has seen no input, so the hint takes the device from one that has (the HUD's).
+func _sync_hint_device() -> void:
+	for device: Node in get_tree().get_nodes_in_group(&"input_device"):
+		if device != _hint_device:
+			var gamepad: bool = device.get(&"using_gamepad")
+			_hint_device.set(&"using_gamepad", gamepad)
+			_refresh_hint(gamepad)
+			return
 
 
 func close() -> void:

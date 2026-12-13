@@ -25,6 +25,9 @@ Keyboard and mouse come first; a gamepad also works. Every action can be rebound
 | Throw satchel / detonate | G (press again to detonate) | LT |
 | Activate Rage | Q | L3 + R3 |
 | Dash (Rage only) | Shift | B |
+| Interact (skill terminals) | E | Square / X |
+
+Pause: Escape, or Start on a gamepad.
 
 ## Run from source
 1. Install Godot 4.6 (Forward+ renderer).
