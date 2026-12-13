@@ -16,9 +16,10 @@ const FOV_MAX: float = 100.0
 
 const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
 
-const INK_COLOR := Color("141012")
-const GRABBER_FILL := Color("f4ecdf")
-const GRABBER_HOVER_FILL := Color("d2bb8d")
+const WeldSlider := preload("res://ui/options/weld_slider.gd")
+const MODES: Array[StringName] = [&"pistol", &"rifle", &"volley"]
+const MODE_ACTIONS: Array[StringName] = [&"mode_pistol", &"mode_rifle", &"mode_volley"]
+const MODE_NAMES: Array[String] = ["PISTOL", "RIFLE", "VOLLEY"]
 
 signal pause_changed(is_paused: bool)
 signal resumed()
@@ -50,6 +51,10 @@ var _confirm_return_focus: Button
 ## Pad button pressed on the card and not yet released (`JOY_BUTTON_INVALID` = none).
 var _pad_armed: JoyButton = JOY_BUTTON_INVALID
 var _pad_armed_focus: Button
+## What the bus last said about the gun and tools, for the plates under the gun.
+var _mode: StringName = &"pistol"
+var _ammo: Dictionary = {}  # mode -> rounds in the magazine
+var _satchels: int = -1
 
 @onready var _root: Control = %Root
 @onready var _hint_label: Label = %HintLabel
@@ -92,6 +97,9 @@ func _ready() -> void:
 		_quit_button = null
 	_configure_sliders()
 	_build_confirm()
+	Events.weapon_mode_changed.connect(_on_mode_changed)
+	Events.ammo_changed.connect(_on_ammo_changed)
+	Events.satchels_changed.connect(_on_satchels_changed)
 	_connect_signals()
 	_setup_focus_chain()
 	# RESUME has no click of its own: closing the card is the sound.
@@ -116,6 +124,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if Events.weapon_mode_changed.is_connected(_on_mode_changed):
+		Events.weapon_mode_changed.disconnect(_on_mode_changed)
+		Events.ammo_changed.disconnect(_on_ammo_changed)
+		Events.satchels_changed.disconnect(_on_satchels_changed)
 	if Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.disconnect(_on_joy_connection_changed)
 	if _is_open:
@@ -246,6 +258,7 @@ func set_paused(paused: bool) -> void:
 		_has_saved_mouse_mode = true
 		sync_from_tuning()
 		refresh_feat()
+		refresh_loadout()
 		_refresh_upgrades_entry()
 		_refresh_save_entry()
 		if _root != null:
@@ -285,7 +298,7 @@ func refresh_feat() -> void:
 	if bool(status["has_feat"]):
 		var earned: bool = bool(status["done"])
 		text = "FEAT: %s  ·  %s" % [text, "EARNED" if earned else "NOT YET"]
-		_feat_label.add_theme_color_override(&"font_color", Color("8fc46a") if earned else Color("d2bb8d"))
+		_feat_label.add_theme_color_override(&"font_color", Color("8fc46a") if earned else PlateArt.CREAM)
 	else:
 		text = "FEAT: " + text
 	_feat_label.text = text
@@ -474,33 +487,25 @@ func _build_confirm() -> void:
 	_root.add_child(_confirm_root)
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.078, 0.063, 0.071, 0.6)
+	dim.color = Color(PlateArt.INK, 0.82)
 	_confirm_root.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_confirm_root.add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(460, 0)
-	panel.add_theme_stylebox_override(&"panel", %Card.get_theme_stylebox(&"panel"))
-	center.add_child(panel)
-	var margin := MarginContainer.new()
-	for side: String in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
-	panel.add_child(margin)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 20)
-	margin.add_child(box)
-	_confirm_label = Label.new()
-	_confirm_label.name = "ConfirmLabel"
-	_confirm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_confirm_label.add_theme_font_size_override(&"font_size", 24)
-	_confirm_label.add_theme_color_override(&"font_color", Color("f4ecdf"))
-	_confirm_label.add_theme_color_override(&"font_outline_color", INK_COLOR)
-	_confirm_label.add_theme_constant_override(&"outline_size", 6)
+	box.custom_minimum_size = Vector2(600, 0)
+	box.add_theme_constant_override(&"separation", 22)
+	center.add_child(box)
+	var question := PlateLabel.new()
+	question.name = "ConfirmLabel"
+	question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	question.custom_minimum_size = Vector2(0, 120)
+	question.seed = 50
+	_confirm_label = question
 	box.add_child(_confirm_label)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 16)
+	row.add_theme_constant_override(&"separation", 24)
 	box.add_child(row)
 	_confirm_yes = _make_confirm_button("YES", &"ConfirmYes")
 	_confirm_no = _make_confirm_button("NO", &"ConfirmNo")
@@ -520,17 +525,12 @@ func _build_confirm() -> void:
 
 
 func _make_confirm_button(text: String, node_name: StringName) -> Button:
-	var b := Button.new()
+	var b := MetalPlate.new()
 	b.name = node_name
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 48)
+	b.seed = hash(node_name) % 100
+	b.custom_minimum_size = Vector2(0, 52)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.add_theme_font_size_override(&"font_size", 22)
-	b.add_theme_constant_override(&"outline_size", 5)
-	b.add_theme_color_override(&"font_outline_color", INK_COLOR)
-	for style: String in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(style, _resume_button.get_theme_stylebox(style))
-	b.add_theme_stylebox_override("focus", _restart_button.get_theme_stylebox("focus"))
 	return b
 
 
@@ -577,15 +577,11 @@ func sync_from_tuning() -> void:
 func _configure_sliders() -> void:
 	# Same "68° V (103° H)" text as Options, under the slider (the value label keeps the bare number).
 	_fov_axes_label = Label.new()
-	_fov_axes_label.label_settings = _fov_value_label.label_settings
+	_fov_axes_label.add_theme_font_size_override(&"font_size", 14)
 	_fov_axes_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_fov_slider.get_parent().add_child(_fov_axes_label)
-	var grabber_normal: ImageTexture = _make_grabber_texture(GRABBER_FILL, INK_COLOR)
-	var grabber_highlight: ImageTexture = _make_grabber_texture(GRABBER_HOVER_FILL, INK_COLOR)
-
 	for slider: HSlider in [_sensitivity_slider, _fov_slider]:
-		slider.add_theme_icon_override(&"grabber", grabber_normal)
-		slider.add_theme_icon_override(&"grabber_highlight", grabber_highlight)
+		WeldSlider.attach(slider)
 
 	_sensitivity_slider.min_value = SENSITIVITY_MIN
 	_sensitivity_slider.max_value = SENSITIVITY_MAX
@@ -668,16 +664,47 @@ func _update_fov_label(value: float) -> void:
 		_fov_axes_label.text = SettingsScript.fov_text(value)
 
 
-func _make_grabber_texture(fill: Color, border: Color) -> ImageTexture:
-	var width: int = 18
-	var height: int = 26
-	var border_px: int = 3
-	var img: Image = Image.create(width, height, false, Image.FORMAT_RGBA8)
-	for y: int in range(height):
-		for x: int in range(width):
-			var is_edge: bool = x < border_px or x >= width - border_px or y < border_px or y >= height - border_px
-			img.set_pixel(x, y, border if is_edge else fill)
-	return ImageTexture.create_from_image(img)
+## The three gun modes and the two tools under the gun. The bus has no "current state" query, so a
+## mode that has not reported yet reads `--`.
+func refresh_loadout() -> void:
+	var gamepad: bool = InputGlyphs.using_gamepad(get_tree())
+	var plates: Array[PlateLabel] = [%PistolPlate, %RiflePlate, %VolleyPlate]
+	for i: int in MODES.size():
+		var plate: PlateLabel = plates[i]
+		var have: bool = MODES[i] != &"volley" or skills.is_tool_available(&"volley")
+		plate.kind = "shut" if not have else ("powered" if MODES[i] == _mode else "steel")
+		plate.text = "%s  %s" % [InputGlyphs.get_action_label(MODE_ACTIONS[i], gamepad,
+				InputGlyphs.active_joy_name()), MODE_NAMES[i]]
+		var ammo: Label = plate.get_node(^"Ammo")
+		ammo.text = str(_ammo[MODES[i]]) if have and _ammo.has(MODES[i]) else "--"
+		ammo.add_theme_color_override(&"font_color", PlateArt.TEXT[StringName(plate.kind)])
+	var grapple: bool = skills.is_tool_available(&"grapple")
+	%GrapplePlate.kind = "steel" if grapple else "shut"
+	%GrapplePlate.text = "GRAPPLE" if grapple else "GRAPPLE · LOCKED"
+	var satchel: bool = skills.is_tool_available(&"satchel")
+	%SatchelPlate.kind = "steel" if satchel else "shut"
+	if not satchel:
+		%SatchelPlate.text = "SATCHEL · LOCKED"
+	else:
+		%SatchelPlate.text = "SATCHEL %d" % _satchels if _satchels >= 0 else "SATCHEL"
+
+
+func _on_mode_changed(mode: StringName) -> void:
+	_mode = mode
+	if _is_open:
+		refresh_loadout()
+
+
+func _on_ammo_changed(mode: StringName, in_mag: int, _reserve: int) -> void:
+	_ammo[mode] = in_mag
+	if _is_open:
+		refresh_loadout()
+
+
+func _on_satchels_changed(count: int) -> void:
+	_satchels = count
+	if _is_open:
+		refresh_loadout()
 
 
 func _on_resume_pressed() -> void:

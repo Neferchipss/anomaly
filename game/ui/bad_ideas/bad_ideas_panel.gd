@@ -35,11 +35,7 @@ const LABEL_OFF := "OFF"
 
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const PANEL_SIZE := Vector2(760.0, 0.0)
-const INK := Color("141012")
-const PAPER := Color("f4ecdf")
-const BONE := Color("d9d2c3")
-const BONE_DIM := Color("8f8a80")
-const TAN := Color("d2bb8d")
+const KitTheme := preload("res://ui/kit/deadpump_theme.tres")
 
 var bad_ideas: Node
 var level_id: StringName = &""
@@ -57,11 +53,12 @@ func _ready() -> void:
 	visible = false
 	_panel = PanelContainer.new()
 	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_panel.theme = KitTheme
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color("1b1517")
-	box.border_color = TAN
-	box.set_border_width_all(4)
-	box.set_content_margin_all(18)
+	box.bg_color = Color(0.13, 0.075, 0.1, 0.98)
+	box.border_color = Color(PlateArt.CREAM, 0.8)
+	box.set_border_width_all(2)
+	box.set_content_margin_all(24)
 	_panel.add_theme_stylebox_override("panel", box)
 	add_child(_panel)
 	_body = VBoxContainer.new()
@@ -132,8 +129,12 @@ func refresh() -> void:
 		child.queue_free()
 	_cards.clear()
 	var heading: String = "%s · %s" % [LABEL_TITLE, _title] if _title != "" else LABEL_TITLE
-	var title := _label(heading, 28, PAPER)
+	var title := PlateLabel.new()
+	title.text = heading
 	title.name = "TitleLabel"
+	title.seed = 6
+	title.custom_minimum_size = Vector2(0, 58)
+	title.add_theme_font_size_override(&"font_size", 28)
 	_body.add_child(title)
 	var kinds: Array[int] = []
 	for id: StringName in _source().get(&"IDS"):
@@ -145,10 +146,11 @@ func refresh() -> void:
 		_body.add_child(button)
 	kinds.sort()
 	for kind: int in kinds:
-		var rule := _label("%s: %s" % [KIND_NAMES[kind], KIND_RULES[kind]], 15, BONE, true)
+		var rule := _label("%s: %s" % [KIND_NAMES[kind], KIND_RULES[kind]], 16)
 		rule.name = "Rule" + String(KIND_NAMES[kind])
 		_body.add_child(rule)
-	_close_button = Button.new()
+	_close_button = MetalPlate.new()
+	_close_button.custom_minimum_size = Vector2(220, 46)
 	_close_button.name = "CloseButton"
 	_close_button.text = LABEL_CLOSE
 	_close_button.focus_mode = Control.FOCUS_ALL
@@ -165,60 +167,44 @@ func _entry(id: StringName) -> Dictionary:
 
 
 func _make_card(id: StringName) -> Button:
-	var b := Button.new()
+	var b := MetalPlate.new()
 	b.name = "Card_" + String(id)
+	b.seed = absi(hash(id)) % 90
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0.0, 52.0)
-	b.add_theme_font_size_override("font_size", 16)
-	b.add_theme_stylebox_override("focus", _focus_box())
+	b.custom_minimum_size = Vector2(0.0, 56.0)
+	b.add_theme_font_override(&"font", KitTheme.get_font(&"font", &"Heading"))
+	b.add_theme_font_size_override(&"font_size", 16)
+	b.add_theme_stylebox_override(&"focus", _focus_box())
 	b.pressed.connect(toggle.bind(id))
 	_style_card(b, id)
 	return b
 
 
-func _style_card(b: Button, id: StringName) -> void:
+## The metal says the state: cream enamel = ON, steel = OFF, shut corrugated = locked.
+func _style_card(b: MetalPlate, id: StringName) -> void:
 	var entry: Dictionary = _entry(id)
 	var src: Node = _source()
 	var open_card: bool = bool(src.call(&"unlocked", id))
 	var on: bool = open_card and bool(src.call(&"is_active", id))
 	b.set_meta(&"locked", not open_card)
 	b.set_meta(&"on", on)
-	var fill := Color("2a2326")
-	var border := BONE_DIM
-	var ink := BONE_DIM
 	var kind_name: String = KIND_NAMES[entry["kind"]]
-	if open_card:
-		fill = TAN if on else Color("2f2629")
-		border = PAPER if on else BONE
-		ink = INK if on else PAPER
-		b.text = "%s   [%s]   %s\n%s" % [entry["name"], kind_name, LABEL_ON if on else LABEL_OFF, entry["line"]]
 	var hint: String = "" if open_card else LABEL_LOCKED % int(src.call(&"contraband_needed", id))
-	if not open_card:
+	if open_card:
+		b.text = "%s   [%s]   %s\n%s" % [entry["name"], kind_name, LABEL_ON if on else LABEL_OFF, entry["line"]]
+	else:
 		b.text = "%s   [%s]\n%s" % [LABEL_LOCKED_NAME, kind_name, hint]
+	b.kind = ("enamel" if on else "steel") if open_card else "shut"
 	b.tooltip_text = hint
 	b.focus_mode = Control.FOCUS_ALL if open_card else Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if open_card else Control.CURSOR_ARROW
-	for state: String in ["normal", "pressed", "disabled"]:
-		b.add_theme_stylebox_override(state, _box(fill, border, 2))
-	b.add_theme_stylebox_override("hover", _box(fill.lightened(0.1), TAN, 3))
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(state, ink)
-
-
-func _box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fill
-	s.border_color = border
-	s.set_border_width_all(width)
-	s.set_content_margin_all(8)
-	return s
 
 
 ## A thick frame just outside the card, so pad and keyboard players see which one is selected.
 func _focus_box() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.draw_center = false
-	s.border_color = PAPER
+	s.border_color = PlateArt.CREAM
 	s.set_border_width_all(4)
 	s.set_expand_margin_all(3)
 	return s
@@ -248,14 +234,11 @@ func _focus_first() -> void:
 	_close_button.grab_focus()
 
 
-func _label(text: String, font_size: int, color: Color, plain: bool = false) -> Label:
+func _label(text: String, font_size: int) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", color)
-	if not plain:
-		l.add_theme_color_override("font_outline_color", INK)
-		l.add_theme_constant_override("outline_size", 4)
+	l.add_theme_color_override("font_color", PlateArt.CREAM)
 	return l
 
 
