@@ -8,9 +8,54 @@ const PINNED_SHARDS := {}
 # least-loaded shard, so every shard takes about as long; files missing from the table count as the median.
 const TIMINGS_PATH := "res://tests/shard_timings.json"
 
+# Script errors that are real bugs in game code outside game/tests/ (each needs its own task, not a fix in the
+# runner's PR), keyed by the .gd line that raises them: such an error prints WARN instead of FAIL wherever it shows,
+# in a test method or between files (#1667). A key can also be a test name ("file.gd::test_method"): then every
+# script error in that test warns.
+const COMPOSITOR_PREDELETE := "game bug: CompositorComicOutline/CompositorComicGrain._notification(PREDELETE) calls _cleanup_compute() on a null instance when the effect is freed"
+const KNOWN_SCRIPT_ERRORS := {
+	"res://shaders/comic/compositor_comic_outline.gd:56": COMPOSITOR_PREDELETE,
+	"res://shaders/comic/compositor_comic_grain.gd:28": COMPOSITOR_PREDELETE,
+	"res://player/abilities/satchel_charge.gd:166": "game bug: SatchelCharge._follow_stuck_body compares stuck_body.get(&\"is_dead\") == true, but ArenaStandinEnemy.is_dead is a method, so get() returns a Callable and the compare errors every frame",
+}
+
 # /root's children before the first test file runs: the autoloads. Anything else on /root after a file
 # finishes was left there by that file and is freed before the next one (#1424).
 var _root_baseline: Array[Node] = []
+# Records engine script errors (#1667): a test method that a script error stopped halfway leaves `_failed`
+# empty, so without this it was reported as PASS.
+var _script_errors := ScriptErrorRecorder.new()
+
+
+## Keeps every ERROR_TYPE_SCRIPT the engine reports, with the file, line and message. `_log_error` can be called
+## from other threads (resource loading, physics), so the list is behind a Mutex.
+class ScriptErrorRecorder extends Logger:
+	var _errors: PackedStringArray = PackedStringArray()
+	var _mutex := Mutex.new()
+
+	func _log_error(function: String, file: String, line: int, code: String,
+			rationale: String, _editor_notify: bool, error_type: int,
+			script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != ERROR_TYPE_SCRIPT:
+			return
+		var where: String = "%s:%d" % [file, line]
+		# A script error's file/line can be the engine's; the top script frame names the .gd line that failed.
+		for bt: ScriptBacktrace in script_backtraces:
+			if bt != null and bt.get_frame_count() > 0:
+				where = "%s:%d" % [bt.get_frame_file(0), bt.get_frame_line(0)]
+				break
+		var what: String = rationale if not rationale.is_empty() else code
+		_mutex.lock()
+		_errors.append("%s (%s in %s)" % [what, where, function])
+		_mutex.unlock()
+
+	## Returns the errors recorded since the last call and clears the record.
+	func take() -> PackedStringArray:
+		_mutex.lock()
+		var out: PackedStringArray = _errors.duplicate()
+		_errors.clear()
+		_mutex.unlock()
+		return out
 
 
 ## The files of shard `shard` out of `shards`: pinned files go to their shard, the rest slowest-first into the
@@ -53,6 +98,8 @@ func _balanced_shard(test_files: Array[String], shards: int, shard: int) -> Arra
 
 
 func _initialize() -> void:
+	# nodes added before the first frame never get `_ready`, so whichever file ran first would fail
+	await process_frame
 	var test_files: Array[String] = []
 	_collect_test_files(TESTS_ROOT, test_files)
 	test_files.sort()
@@ -90,15 +137,22 @@ func _initialize() -> void:
 	var total: int = 0
 	var timings: Array = []
 	_root_baseline.assign(root.get_children())
+	OS.add_logger(_script_errors)
+	_script_errors.take()
 
 	for path: String in test_files:
 		var file_start: int = Time.get_ticks_msec()
 		var rel_path: String = path.trim_prefix(TESTS_ROOT + "/")
+		# a script error between files (the previous file's cleanup, a deferred call) is one failure
+		if _fail_outside_test("before %s" % rel_path):
+			failures += 1
+			total += 1
 		var script_res: Resource = load(path)
 		if not (script_res is GDScript):
 			failures += 1
 			total += 1
 			print("FAIL %s — failed to load as GDScript" % rel_path)
+			_script_errors.take()
 			continue
 
 		if not (script_res as GDScript).can_instantiate():
@@ -112,7 +166,12 @@ func _initialize() -> void:
 			failures += 1
 			total += 1
 			print("FAIL %s — failed to instantiate suite" % rel_path)
+			_script_errors.take()
 			continue
+		# a script error while loading the file or in its _init is one failure
+		if _fail_outside_test("%s (load or _init)" % rel_path):
+			failures += 1
+			total += 1
 
 		var method_names: Array[String] = []
 		for method_info: Dictionary in suite.get_method_list():
@@ -127,20 +186,37 @@ func _initialize() -> void:
 			if failed_list is Array:
 				(failed_list as Array).clear()
 
+			if _fail_outside_test("before %s::%s" % [rel_path, method_name]):
+				failures += 1
+				total += 1
+
 			await suite.call(method_name)
 
+			var test_name: String = "%s::%s" % [rel_path, method_name]
+			var script_errors: PackedStringArray = _unknown_errors(_script_errors.take(), test_name)
+			var script_error: String = ""
+			if not script_errors.is_empty():
+				var first: String = "script error: %s" % script_errors[0]
+				if script_errors.size() > 1:
+					first += " (+%d more)" % (script_errors.size() - 1)
+				if KNOWN_SCRIPT_ERRORS.has(test_name):
+					print("WARN %s — known %s — %s" % [test_name, first, KNOWN_SCRIPT_ERRORS[test_name]])
+				else:
+					script_error = first
 			failed_list = suite.get("_failed")
-			if failed_list is Array and (failed_list as Array).is_empty():
-				print("PASS %s::%s" % [rel_path, method_name])
+			if failed_list is Array and (failed_list as Array).is_empty() and script_error.is_empty():
+				print("PASS %s" % test_name)
 			elif failed_list is Array:
 				failures += 1
 				var reasons: PackedStringArray = PackedStringArray()
+				if not script_error.is_empty():
+					reasons.append(script_error)
 				for item: Variant in (failed_list as Array):
 					reasons.append(str(item))
-				print("FAIL %s::%s — %s" % [rel_path, method_name, "; ".join(reasons)])
+				print("FAIL %s — %s" % [test_name, "; ".join(reasons)])
 			else:
 				failures += 1
-				print("FAIL %s::%s — suite missing _failed array" % [rel_path, method_name])
+				print("FAIL %s — suite missing _failed array" % test_name)
 
 		if not (suite is RefCounted):
 			suite.free()
@@ -150,6 +226,14 @@ func _initialize() -> void:
 			Input.action_release(action)
 		_free_root_leaks(rel_path)
 		_reset_shared_state()
+		# let the frame end so nodes this file queue_free()d are deleted before the next file runs: a queued
+		# level out of the tree still hears the next file's Events and errors (#1667)
+		await process_frame
+
+	if _fail_outside_test("after the last test file"):
+		failures += 1
+		total += 1
+	OS.remove_logger(_script_errors)
 
 	timings.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	print("--- test file wall time, slowest first ---")
@@ -157,6 +241,40 @@ func _initialize() -> void:
 		print("%7d ms  %s" % [t[0], t[1]])
 	print("%d/%d passed" % [total - failures, total])
 	quit(1 if (failures > 0 or total == 0) else 0)
+
+
+## Prints one WARN per KNOWN_SCRIPT_ERRORS line that raised errors in `context`, and returns the other errors.
+func _unknown_errors(errors: PackedStringArray, context: String) -> PackedStringArray:
+	var rest: PackedStringArray = PackedStringArray()
+	var known_counts: Dictionary = {}
+	for e: String in errors:
+		var known: String = ""
+		for key: String in KNOWN_SCRIPT_ERRORS:
+			if not key.contains("::") and e.contains("(%s in " % key):
+				known = key
+				break
+		if known.is_empty():
+			rest.append(e)
+		elif not known_counts.has(known):
+			known_counts[known] = [e, 1]
+		else:
+			known_counts[known][1] += 1
+	for key: String in known_counts:
+		var first: String = known_counts[key][0]
+		var count: int = known_counts[key][1]
+		print("WARN %s — known script error (x%d): %s — %s" % [context, count, first, KNOWN_SCRIPT_ERRORS[key]])
+	return rest
+
+
+## A script error recorded outside any test method (loading a file, `_init`, cleanup between files): prints one
+## FAIL with the first error and returns true, so the caller counts it as one failed test.
+func _fail_outside_test(where: String) -> bool:
+	var errors: PackedStringArray = _unknown_errors(_script_errors.take(), "outside a test, %s" % where)
+	if errors.is_empty():
+		return false
+	var more: String = (" (+%d more)" % (errors.size() - 1)) if errors.size() > 1 else ""
+	print("FAIL script error outside a test, %s — %s%s" % [where, errors[0], more])
+	return true
 
 
 func _collect_test_files(dir_path: String, results: Array[String]) -> void:

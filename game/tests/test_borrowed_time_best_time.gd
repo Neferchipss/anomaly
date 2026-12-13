@@ -28,8 +28,9 @@ func _bi() -> Node:
 	return _tree().root.get_node(^"BadIdeas")
 
 
-## Clean BadIdeas and fresh Progress. Nothing is completed yet, so a finish is still ahead.
-func _begin() -> Progress:
+## Clean BadIdeas and fresh Progress. With `replay`, Level 1 is already finished when the run starts
+## (Borrowed Time needs that); otherwise nothing is completed, so a first finish is still ahead.
+func _begin(replay: bool = true) -> Progress:
 	var real: Node = _tree().root.get_node_or_null(^"Skills")
 	for c: Dictionary in Events.level_completed.get_connections():
 		var handler: Callable = c["callable"]
@@ -44,6 +45,9 @@ func _begin() -> Progress:
 	bi.call("reset")
 	var progress := Progress.new(PROGRESS)
 	bi.set("progress", progress)
+	if replay:
+		# Finished before this run, with no time recorded.
+		progress._on_level_completed(L1, 0.0)
 	bi.call("set_level", L1)
 	return progress
 

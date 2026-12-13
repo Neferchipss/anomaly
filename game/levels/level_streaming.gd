@@ -31,19 +31,40 @@ static func range_for_size(longest_m: float) -> float:
 	return LARGE_RANGE_M
 
 
-## Sets the visibility range on every MeshInstance3D under `root` (the InkHull batches have their own cull).
-static func apply_visibility_range(root: Node3D) -> void:
+## Sets the visibility range on every MeshInstance3D and MultiMeshInstance3D under `root`, by the longest mesh
+## edge of one instance. InkHull nodes keep their own, shorter cull. `only_unset` leaves ranged meshes alone.
+static func apply_visibility_range(root: Node3D, only_unset: bool = false) -> void:
 	var inv: Transform3D = root.global_transform.affine_inverse()
 	var scl: Vector3 = root.global_transform.basis.get_scale().abs()
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		if mi.mesh == null:
+		if mi.mesh == null or String(mi.name).begins_with(InkHull.HULL_NAME):
+			continue
+		if only_unset and mi.visibility_range_end > 0.0:
 			continue
 		var box: AABB = (inv * mi.global_transform) * mi.mesh.get_aabb()
 		var dims: Vector3 = box.size * scl
-		mi.visibility_range_end = range_for_size(maxf(dims.x, maxf(dims.y, dims.z)))
-		mi.visibility_range_end_margin = RANGE_MARGIN_M
-		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		_set_range(mi, _longest(dims))
+	for n: Node in root.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := n as MultiMeshInstance3D
+		if mmi.multimesh == null or mmi.multimesh.mesh == null or String(mmi.name).begins_with(InkHull.HULL_NAME):
+			continue
+		var instance_scale: float = 0.0
+		for i: int in mmi.multimesh.instance_count:
+			instance_scale = maxf(instance_scale, _longest(mmi.multimesh.get_instance_transform(i).basis.get_scale()))
+		var node_scale: float = _longest(mmi.global_transform.basis.get_scale())
+		_set_range(mmi, _longest(mmi.multimesh.mesh.get_aabb().size) * instance_scale * node_scale)
+
+
+static func _longest(v: Vector3) -> float:
+	var a: Vector3 = v.abs()
+	return maxf(a.x, maxf(a.y, a.z))
+
+
+static func _set_range(gi: GeometryInstance3D, longest_m: float) -> void:
+	gi.visibility_range_end = range_for_size(longest_m)
+	gi.visibility_range_end_margin = RANGE_MARGIN_M
+	gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 
 
 ## Index of the piece a point at `z` is in, for pieces starting at `starts` (world z, going down the route).

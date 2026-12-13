@@ -63,6 +63,9 @@ var _death_screen: Node = null
 var _restart_left: float = -1.0
 var _hook_tries: int = 0
 var _grappled_phase: int = 0
+var _blocked_s: float = 0.0
+var _detour_left: float = 0.0
+var _detour_side: float = 1.0
 var _breath_wait_s: float = -1.0
 var _swiping: Dictionary = {}
 var _jabbing: Dictionary = {}
@@ -314,6 +317,9 @@ func _physics_process(delta: float) -> void:
 	_mode_held_s += delta
 	_grapple_cd = maxf(0.0, _grapple_cd - delta)
 
+	# a death in Phase 2 or 3 comes back to that phase with the fight still on: no trigger to walk into
+	if not _fight_started and bool(_stage.call(&"is_fight_active")):
+		_fight_started = true
 	if not _fight_started:
 		_walk_into_trigger(delta)
 		return
@@ -401,7 +407,7 @@ func _step_grapple(delta: float) -> bool:
 		# under the ledge there is no line to the hook: step in toward the plinth
 		var here: Vector3 = _player.global_position
 		if Vector2(here.x, here.z).length() > 15.0:
-			_walk_toward(Vector3(0.0, here.y, 0.0))
+			_walk_toward(_around_blocks(here, delta))
 		else:
 			_release_movement_actions()
 	elif _player.global_position.distance_to(hook.global_position) > Tune.data.grapple_range_m - 6.0:
@@ -417,6 +423,22 @@ func _step_grapple(delta: float) -> bool:
 			grapples_used_in_phase += 1
 			_release_movement_actions()
 	return true
+
+
+## Where to step to reach the plinth from `here`: straight in, or sideways for a second when one of the
+## hall's floor blocks stands in the way (the other way round if that did not help either).
+func _around_blocks(here: Vector3, delta: float) -> Vector3:
+	var inward := Vector3(-here.x, 0.0, -here.z).normalized()
+	_detour_left = maxf(0.0, _detour_left - delta)
+	var v: Vector3 = (_player as CharacterBody3D).velocity
+	_blocked_s = _blocked_s + delta if Vector2(v.x, v.z).length() < 1.0 else 0.0
+	if _blocked_s > 0.4:
+		_blocked_s = 0.0
+		_detour_left = 1.0
+		_detour_side = -_detour_side
+	if _detour_left > 0.0:
+		return here + inward.rotated(Vector3.UP, PI / 2.0 * _detour_side) * 5.0
+	return Vector3(0.0, here.y, 0.0)
 
 
 ## The hooks in order of distance, moving on to the next one every half second without a pull.

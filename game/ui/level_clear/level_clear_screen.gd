@@ -10,7 +10,6 @@ signal next_level_requested(scene_path: String)
 
 const GROUP_END_CARD := &"end_card"
 
-const ShaderWarmupScript := preload("res://core/shader_warmup.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
 const GROUP_DEATH_SCREEN := &"death_screen"
@@ -53,6 +52,8 @@ var upgrades_scene_path: String = UPGRADES_SCENE_PATH
 var ledger: Node = null
 ## `fun:<level_id>` sources paid since the last card; the "earned" line shows once per payment.
 var _fresh_points: Dictionary = {}
+## `level:` and `feat:` points paid since the last card (#1655).
+var _fresh_skill_points: int = 0
 var _strip_tween: Tween = null
 ## The Upgrades screen while it is open over the card.
 var _upgrades: Node = null
@@ -71,6 +72,7 @@ var _upgrades: Node = null
 @onready var _strip: Control = %LedgerStrip
 @onready var _marks_label: Label = %MarksLabel
 @onready var _point_label: Label = %PointLabel
+@onready var _skill_points_label: Label = %SkillPointsLabel
 
 
 func _ready() -> void:
@@ -176,6 +178,9 @@ func open(level_id: StringName, time_sec: float) -> void:
 	_upgrades_button.focus_mode = Control.FOCUS_NONE if _upgrades_button.disabled else Control.FOCUS_ALL
 
 	_show_strip(level_id)
+	_skill_points_label.visible = _fresh_skill_points > 0
+	_skill_points_label.text = points_text(_fresh_skill_points)
+	_fresh_skill_points = 0
 	_root.visible = true
 	_focus_first()
 	_play_slam()
@@ -199,6 +204,11 @@ static func strip_text(info: Dictionary) -> String:
 		info["remnants"], info["remnants_total"], _tick(marks.get("remnants", false)),
 		info["secrets"], info["secrets_total"], _tick(marks.get("secret", false)),
 	]
+
+
+## `+2 skill points: Upgrades`
+static func points_text(amount: int) -> String:
+	return "+%d skill point%s: Upgrades" % [amount, "" if amount == 1 else "s"]
 
 
 static func _tick(done: bool) -> String:
@@ -283,9 +293,12 @@ func _show_strip(level_id: StringName) -> void:
 	_strip_tween.tween_property(_point_label, ^"visible_ratio", 1.0, STRIP_ANIM_S * 0.3)
 
 
-func _on_skill_point_awarded(source_id: StringName, _amount: int) -> void:
-	if String(source_id).begins_with("fun:"):
+func _on_skill_point_awarded(source_id: StringName, amount: int) -> void:
+	var source: String = String(source_id)
+	if source.begins_with("fun:"):
 		_fresh_points[source_id] = true
+	elif source.begins_with("level:") or source.begins_with("feat:"):
+		_fresh_skill_points += amount
 
 
 func _fit_to_viewport() -> void:
@@ -301,10 +314,7 @@ func _leave(scene_path: String) -> void:
 	closed.emit()
 	if not allow_scene_change:
 		return
-	if scene_path == MAIN_MENU_SCENE_PATH:
-		get_tree().change_scene_to_file(scene_path)
-	else:
-		ShaderWarmupScript.go_to_level(get_tree(), scene_path)
+	SceneLoader.go(scene_path)
 
 
 func _death_screen_up() -> bool:

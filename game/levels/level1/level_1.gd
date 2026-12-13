@@ -243,6 +243,11 @@ func _place_camp(a1_shift: Vector3, a2_shift: Vector3) -> void:
 	for path: String in CAMP_SPOTS:
 		_move_to(camp, path, CAMP_SPOTS[path])
 	_shift(camp, "A1", a1_shift)
+	# the jerry can stood in the entry alcove, which is gone: next to its lantern instead
+	var lantern: Node3D = camp.get_node_or_null(^"A1/LanternA1") as Node3D
+	var jerry: Node3D = camp.get_node_or_null(^"A1/JerryA1") as Node3D
+	if lantern != null and jerry != null:
+		jerry.position = lantern.position + Vector3(0.8, 0.0, 0.0)
 	_shift(camp, "A2", a2_shift)
 
 

@@ -8,10 +8,12 @@ extends Node
 ## - `Events.hit_landed` with damage: weakpoint (normal + Rage) vs a muted body hit, with real-time
 ##   cooldown coalescing so rapid Volley pellets never stack. Damage 0 is a world hit: dirt, stone or
 ##   metal impact picked from the surface (meta `surface`, group `surface_<kind>`, node names, or the normal).
-## - `Events.enemy_killed` by weakpoint: the kill ding-pop.
+## - `Events.enemy_killed`: a short kill sting on every kill (#745: 50 ms at -6 dB; a weakpoint kill
+##   plays the bigger variant, +3 dB with a 40 ms tail), then by weakpoint also the recorded ding-pop.
 ##
 ## Every sound is a recorded ElevenLabs take (`res://audio/sfx/combat/<id>_NN.ogg`); a random take that
-## is never the one played last, pitch within +-3%, on the named `sfx` bus. No synthesis at runtime.
+## is never the one played last, pitch within +-3%, on the named `sfx` bus. No synthesis at runtime:
+## the two kill stings are pre-baked `kill_sting*.res` files (`CombatSfxSynth.build_kill_sting`, `bake.gd`).
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
@@ -27,6 +29,15 @@ const CUE_KILL_WEAKPOINT := &"kill_weakpoint"
 const CUE_IMPACT_DIRT := &"impact_dirt"
 const CUE_IMPACT_STONE := &"impact_stone"
 const CUE_IMPACT_METAL := &"impact_metal"
+const CUE_KILL_STING := &"kill_sting"
+const CUE_KILL_STING_WEAKPOINT := &"kill_sting_weakpoint"
+
+## The kill stings (#745) are single pre-baked takes, not recorded files.
+const STREAM_KILL_STING: AudioStreamWAV = preload("res://audio/sfx/combat/kill_sting.res")
+const STREAM_KILL_STING_WEAKPOINT: AudioStreamWAV = preload("res://audio/sfx/combat/kill_sting_weakpoint.res")
+## Kill sting length: a 50 ms punch; the weakpoint variant adds a 40 ms ringing tail.
+const KILL_STING_S := CombatSfxSynth.KILL_STING_S
+const KILL_STING_TAIL_S := CombatSfxSynth.KILL_STING_TAIL_S
 
 const TAKE_DIR := "res://audio/sfx/combat"
 ## cue -> sound id (files `<id>_NN.ogg`).
@@ -72,6 +83,7 @@ signal sound_played(cue: StringName, stream: AudioStream, player: Node)
 @export_range(1, 6, 1) var body_hit_pool_size: int = 2
 @export_range(1, 8, 1) var impact_pool_size: int = 4
 @export_range(1, 6, 1) var misc_pool_size: int = 2
+@export_range(1, 6, 1) var kill_sting_pool_size: int = 2
 
 ## Live telemetry counters (inspected by headless tests and the combat audio proof HUD).
 var parry_clang_count: int = 0
@@ -82,6 +94,8 @@ var weakpoint_hit_count: int = 0
 var rage_weakpoint_hit_count: int = 0
 var body_hit_count: int = 0
 var kill_count: int = 0
+var kill_sting_count: int = 0
+var weakpoint_kill_sting_count: int = 0
 var impact_count: int = 0
 var suppressed_weakpoint_count: int = 0
 var suppressed_body_count: int = 0
@@ -240,6 +254,8 @@ func reset_telemetry() -> void:
 	rage_weakpoint_hit_count = 0
 	body_hit_count = 0
 	kill_count = 0
+	kill_sting_count = 0
+	weakpoint_kill_sting_count = 0
 	impact_count = 0
 	suppressed_weakpoint_count = 0
 	suppressed_body_count = 0
@@ -259,6 +275,10 @@ func _load_all_takes() -> void:
 	for cue: StringName in TAKE_IDS:
 		_takes[cue] = _load_takes(str(TAKE_IDS[cue]))
 		_last_take[cue] = -1
+	_takes[CUE_KILL_STING] = [STREAM_KILL_STING]
+	_takes[CUE_KILL_STING_WEAKPOINT] = [STREAM_KILL_STING_WEAKPOINT]
+	_last_take[CUE_KILL_STING] = -1
+	_last_take[CUE_KILL_STING_WEAKPOINT] = -1
 
 
 ## Loads `<id>_01.ogg`, `<id>_02.ogg`... Prefers the imported resource; reads the file directly
@@ -302,6 +322,7 @@ func _build_voice_pools() -> void:
 	_pools[&"weakpoint"] = _create_pool("WeakpointHitVoice", weakpoint_pool_size, false)
 	_pools[&"body"] = _create_pool("BodyHitVoice", body_hit_pool_size, false)
 	_pools[&"misc"] = _create_pool("MiscVoice", misc_pool_size, false)
+	_pools[&"kill"] = _create_pool("KillStingVoice", kill_sting_pool_size, false)
 	_pools[&"impact"] = _create_pool("ImpactVoice", impact_pool_size, true)
 
 
@@ -404,6 +425,18 @@ func _play_body_hit() -> void:
 	last_event_label = "BODY HIT"
 
 
+## Short kill sting: 50 ms at -6 dB; a weakpoint kill is +3 dB with a 40 ms tail.
+func _play_kill_sting(by_weakpoint: bool) -> void:
+	var db: float = _tune_float(&"combat_audio_kill_sting_db", -6.0)
+	if by_weakpoint:
+		db += _tune_float(&"combat_audio_kill_sting_weakpoint_boost_db", 3.0)
+	_fire(&"kill", CUE_KILL_STING_WEAKPOINT if by_weakpoint else CUE_KILL_STING, db, 1.0)
+	kill_sting_count += 1
+	if by_weakpoint:
+		weakpoint_kill_sting_count += 1
+	last_event_label = "WEAKPOINT KILL STING" if by_weakpoint else "KILL STING"
+
+
 func _play_impact(cue: StringName, point: Vector3) -> void:
 	_fire(&"impact", cue, IMPACT_DB, 1.0, point)
 	impact_count += 1
@@ -490,6 +523,7 @@ func _on_melee_landed(_target: Node) -> void:
 
 
 func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
+	_play_kill_sting(by_weakpoint)
 	if not by_weakpoint:
 		return
 	_fire(&"misc", CUE_KILL_WEAKPOINT, KILL_DB, 1.0)

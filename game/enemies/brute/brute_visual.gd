@@ -31,6 +31,10 @@ const AMBER := Color("#ffb21f")
 const AMBER_EMISSION := Color("#ff7b00")
 const WHITE_HOT := Color("#fff4e0")
 
+const DEATH_TOPPLE_DEG := 18.0
+const DEATH_TOPPLE_S := 0.7
+## The fade ends this long before the Brute is freed, so the last frames show nothing.
+const DEATH_FADE_MARGIN_S := 0.1
 ## Fallbacks (the real values are read off the model in `_build_rig`).
 const DRUM_POS := Vector3(-0.59, 2.8, -0.57)
 const MUZZLE_POS := Vector3(-0.1, 1.85, -2.7)
@@ -313,14 +317,29 @@ func detonate_tank() -> void:
 		tw.tween_property(_mat_burst, "shader_parameter/emissive_energy", GLOW_IDLE, 0.5)
 
 
-func play_death(_by_weakpoint: bool) -> void:
+## The collapse (#749): an 18 degree topple over `DEATH_TOPPLE_S`, the rear tank bursts if still whole,
+## then the body fades out by `collapse_s` (the Brute frees itself then).
+func play_death(_by_weakpoint: bool, collapse_s: float = 1.4) -> void:
 	_dead = true
 	_tracer.visible = false
 	_heat = 0.0
 	_apply_heat()
 	var tw := create_tween()
-	tw.tween_property(self, "rotation:z", deg_to_rad(18.0), 0.7)
-	tw.parallel().tween_property(self, "position:y", -0.45, 0.7)
+	tw.tween_property(self, "rotation:z", deg_to_rad(DEATH_TOPPLE_DEG), DEATH_TOPPLE_S)
+	tw.parallel().tween_property(self, "position:y", -0.45, DEATH_TOPPLE_S)
+	tw.tween_callback(detonate_tank) # does nothing if the tank already burst
+	var fade_s: float = maxf(collapse_s - DEATH_TOPPLE_S - DEATH_FADE_MARGIN_S, 0.05)
+	tw.tween_method(_set_body_fade, 0.0, 1.0, fade_s)
+
+
+## Whether the death collapse has started.
+func is_dying() -> bool:
+	return _dead
+
+
+func _set_body_fade(amount: float) -> void:
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mi.transparency = amount
 
 
 func _apply_heat() -> void:

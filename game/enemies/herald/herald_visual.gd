@@ -408,6 +408,5 @@ func _death_particles(root: Node, at: Vector3, color: Color, amount: int, size: 
 
 
 func _free_later(node: Node, seconds: float) -> void:
-	get_tree().create_timer(seconds).timeout.connect(func() -> void:
-		if is_instance_valid(node):
-			node.queue_free())
+	# the node's own method, so the connection goes away with a node that is freed first
+	get_tree().create_timer(seconds).timeout.connect(node.queue_free)
