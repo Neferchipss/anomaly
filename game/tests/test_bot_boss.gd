@@ -137,6 +137,52 @@ func test_bot_fights_on_after_a_death_in_phase_2() -> void:
 	await _remove_bot(tree, bot)
 
 
+## Off the gallery in Phase 2 the bot walks in toward the plinth for a hook line out of the slag. From this
+## spot one of the hall's floor blocks is in the way: it used to push against it for the rest of the fight.
+func test_bot_steps_around_a_block_in_the_slag() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var bot: BotRunner = BossBotScript.new()
+	bot.configure({
+		"aim_accuracy": 1.0,
+		"weakpoint_chance": 1.0,
+		"rng_seed": 7,
+		"time_scale": 8.0,
+		"max_duration_s": 120.0,
+		"run_id": "test_bot_boss_slag",
+		"auto_start": false,
+		"quit_on_finish": false,
+	})
+	tree.root.add_child(bot)
+	bot.start_run()
+	const SPOT := Vector3(9.9, 0.1, 17.5)
+	var dropped_at: float = -1.0
+	var out: bool = false
+	var last: Vector3 = Vector3.ZERO
+	var started_ms: int = Time.get_ticks_msec()
+	while not out and not bool(bot.call("is_finished")) \
+			and Time.get_ticks_msec() - started_ms < FULL_FIGHT_WALL_MS:
+		await tree.physics_frame
+		var boss: BossController = bot.get(&"_boss") as BossController
+		var player: CharacterBody3D = bot.get(&"_player") as CharacterBody3D
+		if boss == null or not is_instance_valid(boss) or player == null or boss.current_phase() != 2:
+			continue
+		if dropped_at < 0.0:
+			dropped_at = bot.get_elapsed_s() + 3.0
+		elif bot.get_elapsed_s() >= dropped_at and last == Vector3.ZERO:
+			last = SPOT
+			player.global_position = last
+			player.velocity = Vector3.ZERO
+			bot.set(&"_grappled_phase", 2)
+		elif last != Vector3.ZERO:
+			last = player.global_position
+			out = last.distance_to(SPOT) > 2.5
+			if bot.get_elapsed_s() > dropped_at + 3.0:
+				break
+	if not out:
+		fail("3 s after falling into the slag the bot still pushes against the block, at %s" % last)
+	await _remove_bot(tree, bot)
+
+
 func _remove_bot(tree: SceneTree, bot: BotRunner) -> void:
 	bot.set_physics_process(false)
 	await tree.process_frame
