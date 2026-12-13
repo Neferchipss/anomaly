@@ -6,7 +6,14 @@
 [ext_resource type="Script" path="res://levels/level3/l3_cracked_barricade.gd" id="barricade"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_11.tscn" id="sg_sign_11"]
+[ext_resource type="PackedScene" path="res://art/props/signs/sign_12.tscn" id="sg_sign_12"]
+[ext_resource type="PackedScene" path="res://art/props/signs/tableau_posed_jackal_shell.tscn" id="sg_tableau_posed_jackal_shell"]
+
 [ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
+[ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="l3tex_ground"]
+[ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_plaster_mudbrick.png" id="l3tex_trim_plaster_mudbrick"]
+[ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_tin_wood.png" id="l3tex_trim_tin_wood"]
 
 [sub_resource type="StandardMaterial3D" id="m_chalk"]
 albedo_color = Color(0.85, 0.8, 0.7, 1)
@@ -21,6 +28,14 @@ shader_parameter/ink_color = Color(0.1804, 0.1647, 0.1412, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_plaster_mudbrick")
+shader_parameter/detail_band_px = Vector2(862.0, 1018.0)
+shader_parameter/detail_ppm = 100.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.6035, 0.4783, 0.3035)
+shader_parameter/detail_strength = 0.6
+shader_parameter/pattern_strength = 0.5
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="StandardMaterial3D" id="m_crack"]
 albedo_color = Color(0.07, 0.06, 0.06, 1)
@@ -45,6 +60,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(834.0, 1008.0)
+shader_parameter/detail_ppm = 150.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2657, 0.1394, 0.0903)
+shader_parameter/detail_strength = 0.7
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_ground"]
 shader = ExtResource("20_surface")
@@ -55,6 +78,12 @@ shader_parameter/ink_color = Color(0.1647, 0.1255, 0.1020, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_floor_tex = ExtResource("l3tex_ground")
+shader_parameter/detail_floor_mean = Vector3(0.5629, 0.3381, 0.1558)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.5
+shader_parameter/pattern_strength = 0.3
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_rust"]
 shader = ExtResource("20_surface")
@@ -65,6 +94,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_plaster_mudbrick")
+shader_parameter/detail_band_px = Vector2(6.0, 250.0)
+shader_parameter/detail_ppm = 100.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.6055, 0.3655, 0.1371)
+shader_parameter/detail_strength = 0.75
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_sheet"]
 shader = ExtResource("20_surface")
@@ -75,6 +112,14 @@ shader_parameter/ink_color = Color(0.1647, 0.1176, 0.0941, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(834.0, 1008.0)
+shader_parameter/detail_ppm = 150.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2657, 0.1394, 0.0903)
+shader_parameter/detail_strength = 0.7
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_tin"]
 shader = ExtResource("20_surface")
@@ -85,6 +130,14 @@ shader_parameter/ink_color = Color(0.1647, 0.1176, 0.0941, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(834.0, 1008.0)
+shader_parameter/detail_ppm = 150.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.2657, 0.1394, 0.0903)
+shader_parameter/detail_strength = 0.7
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
 albedo_color = Color(1, 0.94, 0.82, 1)
@@ -134,7 +187,9 @@ transform = Transform3D(0.86603, 0, -0.5, -0.35355, 0.70711, -0.61237, 0.35355, 
 light_color = Color(1, 0.9, 0.78, 1)
 light_energy = 1.2
 shadow_enabled = true
-directional_shadow_max_distance = 220.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.2
+directional_shadow_max_distance = 60.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -1756,15 +1811,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -36)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.2
 omni_range = 8
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="ExitWarm" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -224)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2
 omni_range = 14
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+
+[node name="LevelSigns" type="Node3D" parent="."]
+
+[node name="Sign11" parent="LevelSigns" instance=ExtResource("sg_sign_11")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 9.0, 0.0, -50.0)
+
+[node name="Sign12" parent="LevelSigns" instance=ExtResource("sg_sign_12")]
+transform = Transform3D(0.939693, 0, -0.342020, 0, 1, 0, 0.342020, 0, 0.939693, -7.3, 6.5, -125.0)
+
+[node name="TableauPosedJackalShell" parent="LevelSigns" instance=ExtResource("sg_tableau_posed_jackal_shell")]
+transform = Transform3D(0.866025, 0, 0.500000, 0, 1, 0, -0.500000, 0, 0.866025, 9.0, 0.0, -85.0)
 
 [node name="InkMerge" type="Node3D" parent="."]
 script = ExtResource("30_inkmerge")

@@ -21,7 +21,7 @@ Proof: `game/tools/shots/task-376.json` (renders `proof/l2_walks_proof.tscn`, bo
 
 ## A1 — The Crusher Pit (`l2_a1_crusher_pit.tscn`, task #373)
 
-Greybox, 34 x 30 m, 3 tiers: pit floor `0 m`, container-roof balconies `+2.6 m` (NW1 / NE1 / SW1 / SE1), stacked top balconies `+5.2 m` (NW2, SE2). Layout is built by a script-free scene (CSG), arena id `l2_a1_crusher_pit`.
+Greybox, 34 x 30 m, 3 tiers: pit floor `0 m`, container-roof balconies `+2.6 m` (NW1 / NE1 / SW1 / SE1), stacked top balconies `+5.2 m` (NW2, SE2). Arena id `l2_a1_crusher_pit`. The scene is baked (#1780, `game/tools/bake_csg.gd`): no CSG nodes, a few merged meshes and one `BakedCollision` body of boxes named after the CSG shape each came from. The CSG source is `blockout/l2_a1_crusher_pit_blockout.tscn`: edit that, re-bake, and never instance it in the game. Bake with `--keep=Geometry/Cover/LowCover_N` (and `_S`, `_W`, `_E`; the Ledger layer swaps these four for cover crates) and `--scope=Geometry/Walls/AlcoveWallBack --scope=Geometry/WreckLandmark` (Level 1 strips both) `--scope=Geometry/Containers` (the cover rules test tells containers from cover by that path). Test `test_l2_a1_crusher_pit_baked.gd`. Gotcha: `test_perf_budget.gd` counts CSG nodes but not their draw items or casters (`get_meshes()` is a flat `[Transform3D, Mesh]` array, not a list of pairs), so a bake can look like it raised `draw_items`.
 
 ```
             N  (exit BlastShutter, x=0)
@@ -143,3 +143,8 @@ Both arenas have a `BreadcrumbLamps` node (`level1/breadcrumb_lamps.gd`, reused)
 ## Junkyard dressing (`l2_junk_dressing.tscn`, task #901)
 
 SAM 3D props from `art/props/sam3d/` (tyre_stack, scrap_pile, pallet_stack, cable_spool, jerry_can, wheelbarrow) in 9 clusters of 2-5 (33 placements), instanced once into `level_2.tscn` as `JunkDressing` (world coordinates, groups `RiggersGap`, `Catwalk`, `A1`, `A2`). Connector clusters sit against the container walls at 8.5-10.5 m from the walking line; arena clusters sit in pit/yard corners outside the chute-to-chute fight lanes and the 9 m arena core. Instance reuse only (each prop = 2 draw items: surface + ink pass). The kit container stacks have no collider, so the test checks their boxes too. Test `test_l2_dressing.gd`; proof `proof/l2_dressing_proof.tscn` + `game/tools/shots/task-901.json`.
+
+## Side task: the loop-back hook (#1515)
+After the Plaza fight, a warm-white release pad in the exit corridor (`Loopback/ReleasePad`, `level_2.tscn`) opens a way back: walk into the Plaza and grapple from the floor west of the NE satchel ledge (`LoopbackPoint`). The pull carries you east along the ledge to a shuttered alcove with a large health pack. Until the pad is touched the hook is dark, two chevron posts stand beside it and the shutter is closed. The level strips the Plaza's own `Grapple_NE_Ledge` (it lit on arena clear). Test `test_level_2_loopback.gd`; proof `proof/loopback_proof.tscn` + `tools/shots/task-1515.json`.
+
+Gotcha: a pull keeps its momentum past the hook (about 6 m here), so approach a ledge hook along the ledge's long side, not across it.

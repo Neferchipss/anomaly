@@ -107,13 +107,28 @@ func _wire_new_enemies(container: Node) -> void:
 
 
 func _on_token_granted(attacker: Node3D, _kind: int) -> void:
-	_record(attacker)
+	# Judge on-screen at the moment the pool grants, with the camera transform the pool just used.
+	if not is_instance_valid(attacker):
+		return
+	_starts.append([attacker.name, _on_screen(attacker)])
 
 
+## A tell signal fires some frames after its grant (the camera may have yawed since), so it is
+## judged by the grant record; only a tell with no token held at all is judged by the current view.
 func _record(enemy: Node) -> void:
 	if not is_instance_valid(enemy) or not (enemy is Node3D):
 		return
-	_starts.append([enemy.name, _pool.is_attacker_on_screen(enemy as Node3D, _cam)])
+	if _pool.has_token(enemy as Node3D):
+		return
+	_starts.append([enemy.name, _on_screen(enemy as Node3D)])
+
+
+## Independent of the pool's own check, so a pool that always says "on screen" fails this test.
+func _on_screen(enemy: Node3D) -> bool:
+	var pt: Vector3 = enemy.global_position + Vector3(0.0, 1.0, 0.0)
+	if enemy.has_method(&"get_attack_visibility_point"):
+		pt = enemy.call(&"get_attack_visibility_point") as Vector3
+	return not _cam.is_position_behind(pt) and _cam.is_position_in_frustum(pt)
 
 
 func _kill(enemy: Node, source: Node) -> void:
@@ -139,3 +154,9 @@ func _finish(tree: SceneTree, scene: Node) -> void:
 func _ticks(tree: SceneTree, count: int) -> void:
 	for i: int in range(count):
 		await tree.physics_frame
+	# Claws drop out of SpawnChutes after a 0.7 s tell: let pending chute spawns land (#1085).
+	for arena: Node in tree.root.find_children("Arena", "Node", true, false):
+		var wait: int = 0
+		while arena.has_method(&"get_pending_spawn_count") and int(arena.call(&"get_pending_spawn_count")) > 0 and wait < 300:
+			wait += 1
+			await tree.physics_frame

@@ -17,7 +17,7 @@ extends "res://enemies/base/enemy_base.gd"
 
 const BruteVisualScript := preload("res://enemies/brute/brute_visual.gd")
 const ParryableAttackScript := preload("res://combat/parryable_attack.gd")
-const BruteWhineScript := preload("res://enemies/brute/brute_whine.gd")
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 
 const GROUP_ENEMIES := &"enemies"
@@ -30,8 +30,9 @@ const TANK_ID := &"rear_tank"
 ## Physics layer of level geometry that blocks gatling tracers.
 const COVER_MASK := 1
 const CHEST_HEIGHT_M := 0.9
+## The drawn tracer tilts toward the target by at most this much, up or down.
+const TRACER_MAX_PITCH_DEG := 60.0
 const RECOVER_S := 0.7
-const CHARGE_MISS_RECOVER_S := 1.2
 ## Final slice of a tell during which the Brute stops turning (so a sidestep works).
 const TELL_LOCK_S := 0.15
 
@@ -61,6 +62,8 @@ signal charge_windup_started(duration_s: float)
 signal charge_started(direction: Vector3)
 ## The charge ended: `hit_wall` true when it was stopped by geometry (the Brute is stunned).
 signal charge_ended(hit_wall: bool, distance_m: float)
+## A dodged charge (no wall, no player hit) became a skid: the rear tank is exposed for `duration_s`.
+signal charge_skid_started(duration_s: float)
 signal backhand_tell_started(duration_s: float)
 ## The backhand swing arrived; `hit_target` is false when it was parried or whiffed.
 signal backhand_swung()
@@ -94,6 +97,8 @@ var _target: Node3D
 var _ai_velocity: Vector3 = Vector3.ZERO
 var _nav_refresh_left: float = 0.0
 var _whine: AudioStreamPlayer3D
+var _whine_pitch: float = 1.0
+var _whine_takes := TakesScript.new()
 var _melee_cooldown_left: float = 0.0
 var _charge_cooldown_left: float = 0.0
 var _charge_dir: Vector3 = Vector3.ZERO
@@ -101,6 +106,7 @@ var _charge_travelled: float = 0.0
 var _charge_hit_player: bool = false
 var _tank_is_detonated: bool = false
 var _charges_started: int = 0
+var _skidding: bool = false
 var _backhand_attack: ParryableAttackScript
 var _hit_checked: bool = false
 
@@ -115,6 +121,10 @@ func _ready() -> void:
 	add_to_group(GROUP_BRUTE)
 	if max_health <= 0.0:
 		max_health = Tune.data.brute_max_health
+	# Its own 1.4 s collapse instead of the base squash-and-free (#749): see `_on_died`.
+	auto_cleanup_on_death = false
+	# The rig has its own stagger clips (#1798), so no recoil tilt of the whole model on top.
+	apply_stagger_root_tilt = false
 	super._ready()
 	if body_meshes.is_empty() and _visual != null:
 		body_meshes.assign(_visual.get_body_meshes())
@@ -131,7 +141,12 @@ func _ready() -> void:
 	_setup_melee()
 	_whine = AudioStreamPlayer3D.new()
 	_whine.name = "SpinupWhine"
-	_whine.stream = BruteWhineScript.build(Tune.data.brute_gatling_spinup_s)
+	# the recorded spin-up (#876), stretched by pitch to last as long as the spin-up
+	var whine_takes: Array = TakesScript.load_takes(&"sfx_enemy_brute_whine")
+	if not whine_takes.is_empty():
+		_whine.stream = whine_takes[0]
+		_whine_pitch = clampf(_whine.stream.get_length() / maxf(Tune.data.brute_gatling_spinup_s, 0.1), 0.5, 2.0)
+		_whine.pitch_scale = _whine_pitch
 	_whine.bus = AudioBusesScript.BUS_SFX
 	_whine.unit_size = 12.0
 	_whine.max_distance = 60.0
@@ -213,6 +228,11 @@ func get_tank_hitbox() -> Node:
 
 func is_tank_detonated() -> bool:
 	return _tank_is_detonated
+
+
+## True during the 1.5 s skid after a dodged charge (the rear tank is exposed, no stun).
+func is_skidding() -> bool:
+	return _skidding
 
 
 func get_charges_started() -> int:
@@ -311,6 +331,11 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 			_tick_stomp(delta)
 		State.RECOVER:
 			_tick_recover(delta)
+		State.STAGGERED:
+			_steer(Vector3.ZERO, delta)
+			# A x1.0 skid stagger ends without EnemyBase calling `_on_stagger_ended` (no mult to reset).
+			if not is_staggered():
+				_on_stagger_ended()
 		_:
 			_steer(Vector3.ZERO, delta)
 	return _ai_velocity
@@ -324,11 +349,16 @@ func _on_damaged(_amount: float, _source: Node, is_weakpoint: bool) -> void:
 func _on_stagger_started(_duration_s: float, _extra_wp_mult: float) -> void:
 	_abort_gatling()
 	_cancel_melee()
+	if _visual != null:
+		_visual.play_stagger(_duration_s)
 	_state = State.STAGGERED
 	_ai_velocity = Vector3.ZERO
 
 
 func _on_stagger_ended() -> void:
+	_skidding = false
+	if _visual != null:
+		_visual.end_stagger()
 	if not is_dead:
 		_state = State.WALK
 
@@ -338,8 +368,11 @@ func _on_died(_source: Node, by_weakpoint: bool) -> void:
 	_cancel_melee()
 	_state = State.DEAD
 	_ai_velocity = Vector3.ZERO
+	var collapse_s: float = Tune.data.brute_death_collapse_s
 	if _visual != null:
-		_visual.play_death(by_weakpoint)
+		_visual.play_death(by_weakpoint, collapse_s)
+	# Game time, so pause and slow motion hold the body too. Collision is already off (`_die`).
+	get_tree().create_timer(collapse_s, false, true).timeout.connect(queue_free)
 
 
 func _on_drum_hitbox_broken(_weakpoint_id: StringName) -> void:
@@ -376,6 +409,7 @@ func _try_begin_gatling() -> bool:
 	_state_timer = _state_duration
 	_spinups_started += 1
 	if _whine != null:
+		_whine.pitch_scale = _whine_pitch * _whine_takes.pitch()
 		_whine.play()
 	gatling_spinup_started.emit(_state_duration)
 	return true
@@ -480,7 +514,7 @@ func _tick_sweep(delta: float) -> void:
 	_aim_yaw = wrapf(_aim_yaw + clampf(wrapf(desired - _aim_yaw, -PI, PI), -max_step, max_step), -PI, PI)
 	_sweep_offset = wrapf(_aim_yaw - rotation.y, -PI, PI)
 	if _visual != null:
-		_visual.set_firing(true, _sweep_offset)
+		_visual.set_firing(true, _sweep_offset, _tracer_pitch())
 	_tick_left -= delta
 	while _tick_left <= 0.0:
 		_tick_left += tune.brute_gatling_tick_s
@@ -492,6 +526,21 @@ func _tick_sweep(delta: float) -> void:
 		if _visual != null:
 			_visual.cool_down()
 		gatling_sweep_ended.emit()
+
+
+## Pitch (radians, up is positive) for the drawn tracer, so a player above or below the Brute sees
+## the stream that is hitting them. Above the muzzle it points at the target's chest; below the
+## Brute's own floor it drops with the floor; a target on the Brute's level keeps it level, as before.
+## Only the drawing tilts: the damage check in `_line_hits_target` stays flat and ignores height.
+func _tracer_pitch() -> float:
+	if not is_instance_valid(_target):
+		return 0.0
+	var muzzle: Vector3 = get_muzzle_position()
+	var to_t: Vector3 = _target.global_position - muzzle
+	var flat: float = Vector2(to_t.x, to_t.z).length()
+	var rise: float = maxf(0.0, to_t.y + CHEST_HEIGHT_M) + minf(0.0, _target.global_position.y - global_position.y)
+	var limit: float = deg_to_rad(TRACER_MAX_PITCH_DEG)
+	return clampf(atan2(rise, maxf(flat, 0.001)), -limit, limit)
 
 
 ## World yaw from the Brute to the target (`fallback` when there is none).
@@ -550,6 +599,15 @@ func is_line_blocked_by_cover(from: Vector3, to: Vector3) -> bool:
 			continue
 		return true
 	return false
+
+
+## True when a wall stands between the Brute's chest and the player's chest, so the stomp and the
+## backhand miss (#1632: cover protects from every hit). Same ray rule as the gatling.
+func _melee_blocked_by_cover() -> bool:
+	if not is_instance_valid(_target):
+		return false
+	return is_line_blocked_by_cover(global_position + Vector3.UP * CHEST_HEIGHT_M,
+			_target.global_position + Vector3.UP * CHEST_HEIGHT_M)
 
 
 # --- Part 2: melee moves -------------------------------------------------------------------
@@ -641,6 +699,9 @@ func _tick_charge_windup(delta: float) -> void:
 	var progress: float = _tick_progress(delta)
 	if _visual != null:
 		_visual.set_charge_windup(progress)
+		var streak_s: float = Tune.data.brute_charge_streak_s
+		_visual.set_charge_streak(_state_timer <= streak_s, Tune.data.brute_charge_max_m, \
+				1.0 - _state_timer / maxf(0.001, streak_s))
 	request_attack_token(AttackTokenPoolScript.AttackKind.MELEE, _get_target_camera())
 	if not has_attack_token(AttackTokenPoolScript.AttackKind.MELEE):
 		_cancel_melee()
@@ -662,6 +723,7 @@ func _begin_charge_run() -> void:
 	rotation.y = atan2(-_charge_dir.x, -_charge_dir.z)
 	if _visual != null:
 		_visual.set_charge_windup(0.0)
+		_visual.set_charge_streak(false, 0.0, 0.0)
 		_visual.set_charging(true)
 	charge_started.emit(_charge_dir)
 
@@ -714,13 +776,22 @@ func _end_charge(hit_wall: bool) -> void:
 	if hit_wall:
 		# Stunned against the wall: apply_stagger resets the stance and gives the token back.
 		charge_ended.emit(true, distance)
-		apply_stagger(tune.brute_charge_stun_s)
+		apply_stagger(tune.brute_charge_stun_s, 1.0)
+		if _visual != null:
+			_visual.play_wall_stun(tune.brute_charge_stun_s)
 		return
 	release_attack_token()
 	if _visual != null:
 		_visual.clear_attack_pose()
-	_begin_timed(State.RECOVER, CHARGE_MISS_RECOVER_S)
+	if _charge_hit_player:
+		_begin_timed(State.RECOVER, RECOVER_S)
+		charge_ended.emit(false, distance)
+		return
+	# Dodged: skid to a halt with the rear tank exposed (no stun, no extra weakpoint multiplier).
+	_skidding = true
+	apply_stagger(tune.brute_charge_skid_s, 1.0)
 	charge_ended.emit(false, distance)
+	charge_skid_started.emit(tune.brute_charge_skid_s)
 
 
 func _try_begin_backhand() -> bool:
@@ -746,7 +817,9 @@ func _tick_backhand(delta: float) -> void:
 	stop_parry_tell()
 	var tune := Tune.data
 	var in_reach: bool = _flat_to_target().length() <= tune.brute_backhand_range_m * 1.3 \
-			and _angle_to_target_deg() <= tune.brute_backhand_arc_deg * 0.6
+			and _angle_to_target_deg() <= tune.brute_backhand_arc_deg * 0.6 \
+			and absf(_target.global_position.y - global_position.y) < 2.5 \
+			and not _melee_blocked_by_cover()
 	if _visual != null:
 		_visual.backhand_strike()
 	if in_reach and is_instance_valid(_target):
@@ -786,7 +859,7 @@ func _tick_stomp(delta: float) -> void:
 	if is_instance_valid(_target):
 		var flat: Vector3 = _flat_to_target()
 		var grounded: bool = _target.global_position.y - global_position.y < 1.5
-		if flat.length() <= tune.brute_stomp_range_m and grounded:
+		if flat.length() <= tune.brute_stomp_range_m and grounded and not _melee_blocked_by_cover():
 			hit = true
 			if _target.has_method(&"apply_damage"):
 				_target.call(&"apply_damage", tune.brute_stomp_damage, self)
@@ -820,10 +893,20 @@ func _on_tank_hitbox_broken(_weakpoint_id: StringName) -> void:
 		_visual.detonate_tank()
 	var dealt: float = 0.0
 	if damageable != null:
+		# Full body damage even while cabled: the tank is a weakpoint burst, not a body hit.
+		var prev_scale: float = body_damage_scale
+		body_damage_scale = 1.0
 		dealt = damageable.apply_damage(blast, self, false)
+		body_damage_scale = prev_scale
+	if dealt > 0.0:
+		# The blast shows its number at the tank, like any hit (#1725). Not a weakpoint hit: no Rage.
+		var point: Vector3 = global_position
+		if _tank_hitbox is Node3D:
+			point = (_tank_hitbox as Node3D).global_position
+		Events.hit_landed.emit(self, point, global_basis.z, dealt, false, false)
 	tank_detonated.emit(dealt)
 	if not is_dead:
-		apply_stagger(Tune.data.brute_tank_stagger_s)
+		apply_stagger(Tune.data.brute_tank_stagger_s, 1.0)
 
 
 func _nav_dir(goal: Vector3, delta: float, fallback: Vector3) -> Vector3:

@@ -25,6 +25,9 @@ var _waves_started: int = 0
 
 var _damage_dealt: float = 0.0
 var _damage_taken: float = 0.0
+var _life_damage: float = 0.0 # damage since the last respawn (#1540)
+var _lives_damage: Array[float] = [] # one entry per life that ended in a death
+var _alive: bool = true
 var _shots_fired: int = 0
 var _pellets_fired: int = 0
 var _hits_landed: int = 0
@@ -46,6 +49,12 @@ var _ammo_empty_modes: Dictionary = {} # mode -> true while it has nothing left
 var _all_modes_empty: bool = false
 var _satchels_used: int = 0
 var _last_satchels: int = -1
+
+# Final boss (BossController signals): when each phase began, when each damage window opened.
+var _boss_started_s: float = -1.0
+var _boss_phase_start_s: Dictionary = {} # phase (int) -> time (float)
+var _boss_window_start_s: Dictionary = {} # phase just finished (int) -> time (float)
+var _boss_defeated_s: float = -1.0
 
 var _last_rage: float = 0.0
 var _has_rage_sample: bool = false
@@ -85,6 +94,9 @@ func reset() -> void:
 
 	_damage_dealt = 0.0
 	_damage_taken = 0.0
+	_life_damage = 0.0
+	_lives_damage.clear()
+	_alive = true
 	_shots_fired = 0
 	_pellets_fired = 0
 	_hits_landed = 0
@@ -122,6 +134,11 @@ func reset() -> void:
 	_satchels_used = 0
 	_last_satchels = -1
 
+	_boss_started_s = -1.0
+	_boss_phase_start_s.clear()
+	_boss_window_start_s.clear()
+	_boss_defeated_s = -1.0
+
 	_last_rage = 0.0
 	_has_rage_sample = false
 	_rage_gained = 0.0
@@ -142,8 +159,13 @@ func connect_events() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.player_damaged.connect(_on_player_damaged)
 	Events.player_died.connect(_on_player_died)
+	Events.player_respawned.connect(_on_player_respawned)
 	Events.rage_changed.connect(_on_rage_changed)
 	Events.rage_activated.connect(_on_rage_activated)
+	Events.boss_started.connect(_on_boss_started)
+	Events.boss_phase_changed.connect(_on_boss_phase_changed)
+	Events.boss_window.connect(_on_boss_window)
+	Events.boss_defeated.connect(_on_boss_defeated)
 	Events.rage_ended.connect(_on_rage_ended)
 	Events.ammo_changed.connect(_on_ammo_changed)
 	Events.satchels_changed.connect(_on_satchels_changed)
@@ -175,10 +197,20 @@ func disconnect_events() -> void:
 		Events.player_damaged.disconnect(_on_player_damaged)
 	if Events.player_died.is_connected(_on_player_died):
 		Events.player_died.disconnect(_on_player_died)
+	if Events.player_respawned.is_connected(_on_player_respawned):
+		Events.player_respawned.disconnect(_on_player_respawned)
 	if Events.rage_changed.is_connected(_on_rage_changed):
 		Events.rage_changed.disconnect(_on_rage_changed)
 	if Events.rage_activated.is_connected(_on_rage_activated):
 		Events.rage_activated.disconnect(_on_rage_activated)
+	if Events.boss_started.is_connected(_on_boss_started):
+		Events.boss_started.disconnect(_on_boss_started)
+	if Events.boss_phase_changed.is_connected(_on_boss_phase_changed):
+		Events.boss_phase_changed.disconnect(_on_boss_phase_changed)
+	if Events.boss_window.is_connected(_on_boss_window):
+		Events.boss_window.disconnect(_on_boss_window)
+	if Events.boss_defeated.is_connected(_on_boss_defeated):
+		Events.boss_defeated.disconnect(_on_boss_defeated)
 	if Events.rage_ended.is_connected(_on_rage_ended):
 		Events.rage_ended.disconnect(_on_rage_ended)
 	if Events.ammo_changed.is_connected(_on_ammo_changed):
@@ -205,6 +237,64 @@ func record_reload() -> void:
 
 func is_arena_cleared() -> bool:
 	return _arena_cleared
+
+
+func is_boss_defeated() -> bool:
+	return _boss_defeated_s >= 0.0
+
+
+## Phase `n` (1 to 3) as the design counts it: from the phase starting to the next damage window
+## opening (Phase 3: to the boss falling). -1.0 while that has not happened yet.
+func boss_phase_seconds(n: int) -> float:
+	if not _boss_phase_start_s.has(n):
+		return -1.0
+	var end_s: float = _boss_defeated_s if n == 3 else float(_boss_window_start_s.get(n, -1.0))
+	if end_s < 0.0:
+		return -1.0
+	return maxf(0.0, end_s - float(_boss_phase_start_s[n]))
+
+
+## Damage taken in each life (since the last respawn). A life that is still running counts, even
+## with no damage; after a death with no respawn there is no extra life.
+func damage_taken_per_life() -> Array[float]:
+	var lives: Array[float] = []
+	for hp: float in _lives_damage:
+		lives.append(_round3(hp))
+	if _alive:
+		lives.append(_round3(_life_damage))
+	return lives
+
+
+static func median(values: Array[float]) -> float:
+	if values.is_empty():
+		return 0.0
+	var sorted: Array[float] = values.duplicate()
+	sorted.sort()
+	var mid: int = sorted.size() / 2
+	if sorted.size() % 2 == 1:
+		return sorted[mid]
+	return (sorted[mid - 1] + sorted[mid]) * 0.5
+
+
+func boss_report() -> Dictionary:
+	var total: float = -1.0
+	if _boss_started_s >= 0.0 and _boss_defeated_s >= 0.0:
+		total = _round3(_boss_defeated_s - _boss_started_s)
+	var phases: Array[float] = []
+	for n: int in [1, 2, 3]:
+		phases.append(_round3(boss_phase_seconds(n)))
+	var reached: int = 0
+	for k: int in _boss_phase_start_s.keys():
+		reached = maxi(reached, k)
+	return {
+		"defeated": _boss_defeated_s >= 0.0,
+		"phase_reached": reached,
+		"phase_seconds": phases,
+		"total_s": total,
+		"damage_taken": _round3(_damage_taken),
+		"satchels_used": _satchels_used,
+		"deaths": _deaths,
+	}
 
 
 func to_dictionary(completed: bool = true) -> Dictionary:
@@ -248,6 +338,8 @@ func to_dictionary(completed: bool = true) -> Dictionary:
 		"wave_clear_times_list_s": _wave_clear_times_list_s.duplicate(),
 		"damage_dealt": _round3(_damage_dealt),
 		"damage_taken": _round3(_damage_taken),
+		"damage_taken_per_life": damage_taken_per_life(),
+		"damage_taken_median_life": _round3(median(damage_taken_per_life())),
 		"shots_fired": _shots_fired,
 		"shots_fired_per_mode": _shots_fired_per_mode.duplicate(true),
 		"pellets_fired": _pellets_fired,
@@ -266,6 +358,7 @@ func to_dictionary(completed: bool = true) -> Dictionary:
 		"rage_gained": _round3(_rage_gained),
 		"rage_peak": _round3(_rage_peak),
 		"rage_activations": _rage_activations,
+		"boss": boss_report() if _boss_started_s >= 0.0 else {},
 		"rage_activation_waves": _rage_activation_waves.duplicate(),
 		"min_ammo_ratio_per_mode": min_ratio,
 		"all_modes_empty_s": _round3(all_empty_s),
@@ -412,12 +505,22 @@ func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
 func _on_player_damaged(amount: float, _health_left: float, _source: Node) -> void:
 	if amount > 0.0:
 		_damage_taken += amount
+		_life_damage += amount
 		var wkey: String = str(_current_wave)
 		_damage_taken_per_wave[wkey] = float(_damage_taken_per_wave.get(wkey, 0.0)) + amount
 
 
 func _on_player_died() -> void:
 	_deaths += 1
+	if _alive:
+		_lives_damage.append(_life_damage)
+	_life_damage = 0.0
+	_alive = false
+
+
+func _on_player_respawned() -> void:
+	_life_damage = 0.0
+	_alive = true
 
 
 func _on_rage_changed(value: float) -> void:
@@ -485,6 +588,27 @@ func _on_rage_activated() -> void:
 	_rage_activation_waves.append(_current_wave)
 	_rage_activations += 1
 
+
+func _on_boss_started(_weakpoints: Array[int]) -> void:
+	_boss_started_s = _elapsed_s
+
+
+func _on_boss_phase_changed(phase: int) -> void:
+	if not _boss_phase_start_s.has(phase):
+		_boss_phase_start_s[phase] = _elapsed_s
+
+
+func _on_boss_window(_seconds: float) -> void:
+	# a window ends the latest phase that has started
+	var finished: int = 0
+	for k: int in _boss_phase_start_s.keys():
+		finished = maxi(finished, k)
+	if finished > 0 and not _boss_window_start_s.has(finished):
+		_boss_window_start_s[finished] = _elapsed_s
+
+
+func _on_boss_defeated() -> void:
+	_boss_defeated_s = _elapsed_s
 
 ## A mode is "low" at <= 25% of its full load (mag + reserve). A mode with an unlimited reserve
 ## (pistol, `*_reserve_max = -1`) is low when its magazine is at <= 25%, and is never empty.

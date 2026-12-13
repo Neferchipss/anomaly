@@ -8,6 +8,7 @@ extends Node
 const BOT_RUNNER_SCENE := preload("res://tools/bot/bot_runner.tscn")
 const PerfReportScript := preload("res://tools/perf/perf_report.gd")
 const OUT_DIR := "res://tools/perf"
+const BOSS_SCENE := "res://levels/level5/l5_boss_heart.tscn"
 const ARENA_PATTERN := "^l\\d+_a\\d+_.*\\.tscn$"
 
 var _arenas: Array[String] = []
@@ -15,6 +16,9 @@ var _duration_s: float = 60.0
 var _quit: bool = true
 var _out_dir: String = OUT_DIR
 var _rows: Array = []
+var _events: Array = [] # {"t": seconds since the scene loaded, "name": String}
+var _t0_us: int = 0
+var _modes_seen: Dictionary = {}
 
 
 func _ready() -> void:
@@ -46,8 +50,10 @@ static func discover_arenas() -> Array[String]:
 		var files: PackedStringArray = dir.get_files()
 		files.sort()
 		for f: String in files:
-			if rx.search(f) != null:
+			if rx.search(f) != null and not f.contains("proof"): # proof scenes are not arenas
 				found.append("res://levels/%s/%s" % [d, f])
+	if ResourceLoader.exists(BOSS_SCENE):
+		found.append(BOSS_SCENE)
 	return found
 
 
@@ -80,6 +86,11 @@ func _run_all() -> void:
 
 
 func _measure(scene_path: String) -> Dictionary:
+	_events.clear()
+	_modes_seen.clear()
+	_t0_us = Time.get_ticks_usec()
+	_note_event("level start")
+	_connect_events()
 	var runner: Node3D = BOT_RUNNER_SCENE.instantiate() as Node3D
 	runner.call("configure", {
 		"scene_path": scene_path,
@@ -93,6 +104,7 @@ func _measure(scene_path: String) -> Dictionary:
 	runner.call("start_run")
 
 	var frame_ms := PackedFloat64Array()
+	var frame_at_s := PackedFloat64Array()
 	var draws: float = 0.0
 	var draws_max: int = 0
 	var nodes_max: int = 0
@@ -110,20 +122,25 @@ func _measure(scene_path: String) -> Dictionary:
 			skip -= 1
 			continue
 		frame_ms.append(ms)
+		frame_at_s.append((now - _t0_us) / 1000000.0)
 		var dc: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		draws += dc
 		draws_max = maxi(draws_max, dc)
 		nodes_max = maxi(nodes_max, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)))
 		process_ms += float(Performance.get_monitor(Performance.TIME_PROCESS)) * 1000.0
 
+	_disconnect_events()
 	var cleared: bool = bool((runner.call("get_last_telemetry") as Dictionary).get("arena_cleared", false))
 	remove_child(runner)
 	runner.free()
 	await get_tree().process_frame
 
-	var stats: Dictionary = PerfReportScript.frame_stats(frame_ms)
+	var stats: Dictionary = PerfReportScript.frame_stats(frame_ms, frame_at_s)
 	var n: int = maxi(1, frame_ms.size())
 	var row: Dictionary = stats.duplicate()
+	row["hitches"] = PerfReportScript.find_hitches(frame_ms, frame_at_s, _events)
+	if frame_ms.is_empty():
+		row["note"] = "NO FRAMES: the bot run never started"
 	row["arena"] = scene_path.get_file().get_basename()
 	row["scene"] = scene_path
 	row["cleared"] = cleared
@@ -132,6 +149,54 @@ func _measure(scene_path: String) -> Dictionary:
 	row["nodes_max"] = nodes_max
 	row["process_ms_avg"] = process_ms / n
 	return row
+
+
+func _note_event(event_name: String) -> void:
+	_events.append({"t": (Time.get_ticks_usec() - _t0_us) / 1000000.0, "name": event_name})
+
+
+func _connect_events() -> void:
+	Events.arena_started.connect(_on_arena_started)
+	Events.wave_started.connect(_on_wave_started)
+	Events.weapon_fired.connect(_on_weapon_fired)
+	Events.explosion.connect(_on_explosion)
+	Events.boss_started.connect(_on_boss_started)
+	Events.boss_phase_changed.connect(_on_boss_phase)
+
+
+func _disconnect_events() -> void:
+	Events.arena_started.disconnect(_on_arena_started)
+	Events.wave_started.disconnect(_on_wave_started)
+	Events.weapon_fired.disconnect(_on_weapon_fired)
+	Events.explosion.disconnect(_on_explosion)
+	Events.boss_started.disconnect(_on_boss_started)
+	Events.boss_phase_changed.disconnect(_on_boss_phase)
+
+
+func _on_arena_started(_id: StringName) -> void:
+	_note_event("arena start")
+
+
+func _on_wave_started(_id: StringName, wave: int) -> void:
+	_note_event("wave %d spawn" % wave)
+
+
+func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -> void:
+	if not _modes_seen.has(mode):
+		_modes_seen[mode] = true
+		_note_event("first %s shot" % String(mode))
+
+
+func _on_explosion(_origin: Vector3, _radius: float, _force: float, _source: Node) -> void:
+	_note_event("explosion")
+
+
+func _on_boss_started(_weakpoints: Array[int]) -> void:
+	_note_event("boss start")
+
+
+func _on_boss_phase(phase: int) -> void:
+	_note_event("boss phase %d" % phase)
 
 
 func _write_reports() -> void:

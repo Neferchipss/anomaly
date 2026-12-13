@@ -17,7 +17,9 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 - **Typed arrays & `Object.set()` / `Dictionary.assign()` (Godot 4.6.2):** calling `obj.set("typed_array", [item])` with an untyped Array literal is rejected on `@export var typed_array: Array[T]`; append to `(obj.get("typed_array") as Array)` or pass a typed array instead, and use `target_dict.assign(source_dict)` when copying typed `Dictionary[K, V]` values.
 - **Creating a shared manager from a child's `_ready()` (Godot 4.6):** for nodes saved in a level, `current_scene.add_child()` fails ("Parent node is busy setting up children"). Use `add_child.call_deferred()` and cache the pending instance in a `static var`, or each caller makes its own orphan. Tests that build enemies after the level is in the tree miss this.
 - **Nullable `Variant` with `bool()` (Godot 4.6.2):** calling `bool(node.get(&"prop"))` when `prop` does not exist (`null`) fails at runtime with `Invalid call. Nonexistent 'bool' constructor`. Compare with `== true` instead.
+- **`_ready()` in tests (#1686):** a test file's first `tree.root.add_child()` can run before the root is ready, so `_ready()` has not run yet and the node looks empty. `await tree.process_frame` after adding it.
 - **Aim checks in tests (#1295):** the player camera shakes (`CameraFeel`, #650), also from the shot being tested. Measure shot angles from the `weapon_fired` origin and direction, never from `camera.global_position` after the shot.
+- **Freeing a listener while its signal is being emitted (#832):** a node removed from the tree during an `emit` still gets that emission, because Godot calls a copy of the connection list; disconnecting in `_exit_tree` is too late. Guard the handler with `is_inside_tree()`.
 
 ## GDScript style
 - Static typing everywhere: `var hp: float = 100.0`, `func hit(amount: float) -> void:`, typed arrays `Array[Enemy]`.
@@ -51,9 +53,13 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 
 ## Rendering and shaders
 - Web builds (the Play button) use the **Compatibility** renderer: no compute shaders, simpler post. Anything that must work in the web build has to work there.
+- In a web build, `Decal` nodes draw nothing (use a flat quad, as `vfx/gore/gore_vfx.gd` does), and sounds use sample playback, so bus effects such as limiters don't apply to them; `AudioStreamSynchronized` stays on stream playback and goes silent while the main thread hitches (measured in Edge, #797).
 - Shader names `<type>_<category>_<name>.gdshader`. Use `uniform` hints (`source_color`, `hint_range`) and `group_uniforms`.
 - GPU particles for large counts, CPU particles under ~50 or for Compatibility. Set `visibility_aabb`.
 - Avoid texture reads in loops, per-pixel branching (use `mix`/`step`), and unsorted transparent overdraw.
 
 ## Review will flag
 Untyped code · node lookups in `_process` · deep inheritance · editor-connected signals · string compares where an enum or `StringName` fits · dictionaries for structured data · god-object autoloads · forgetting `queue_free()`.
+
+## Time limits
+A limit kept with `Time.get_ticks_msec()` runs on while the game is paused. Count it down from a pausable node's `_physics_process` delta.

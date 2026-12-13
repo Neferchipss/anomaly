@@ -1,0 +1,24 @@
+{
+ "scene": "res://levels/level3/l3_c3b_blast_breach.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1920,
+ "height": 1080,
+ "initial_settle_frames": 30,
+ "default_settle_frames": 20,
+ "shots": [
+  {
+   "name": "task-1057-after-connector",
+   "position": [
+    -3.0,
+    1.7,
+    -98.0
+   ],
+   "look_at": [
+    4.5,
+    4.2,
+    -122.0
+   ],
+   "fov": 66
+  }
+ ]
+}

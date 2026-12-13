@@ -10,14 +10,31 @@ const LOS_END_MARGIN_M := 0.15
 const ARC_NORM := 6.75
 const OBSTRUCT_PROGRESS_RATIO := 0.25
 const OBSTRUCT_TICKS := 2
+## Arriving at the end of the arc this far short of it is a snag too: a lip often catches only the
+## last tick, which the two-tick check never sees (#728).
+const ARRIVAL_SHORT_M := 0.25
+const MANTLE_STEP_M := 0.1
+## Below this horizontal exit speed (a vertical pull) there is no direction for the speed floor.
+const EXIT_FLOOR_MIN_DIR_MPS := 0.5
 ## The mid-pull scan for the next hook runs at 10 Hz (perf, #777); a press rescans at once.
 const PULL_SCAN_INTERVAL_S := 0.1
+
+## A press this far outside the aim cone (x the cone) finds no candidate and never buffers.
+const BUFFER_CONE_MULT := 1.5
+const FLICK_LENGTH_M := 3.0
+const FLICK_TIME_S := 0.12
+const FLASH_TIME_S := 0.1
+const CLACK_DB := -12.0
+const AIM_GROUP := &"grapple_ability"
 
 const ROPE_COLOR := Color(0.6157, 1.0, 0.2902, 1.0) # #9dff4a (art bible)
 const INK_COLOR := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012 (art bible)
 const ROPE_HAND_OFFSET := Vector3(-0.34, -0.24, -0.45)
 const ROPE_RADIUS_M := 0.022
 const ROPE_OUTLINE_GROW := 0.014
+
+## A press found nothing to hook: `reason` is `&"too_far"`, `&"blocked"`, `&"locked"` or `&"none"`.
+signal press_failed(reason: StringName)
 
 ## Currently highlighted candidate in sight, or `null` when nothing is targetable.
 ## While pulling this is the next hook (never `active_point`).
@@ -41,14 +58,23 @@ var _point_cooldowns: Dictionary[int, float] = {}
 var _buffer_left: float = 0.0
 var _scan_left: float = 0.0
 var _queued_point: Node3D = null
+## A jump pressed during this pull, waiting for early release to be allowed (#729).
+var _jump_buffered: bool = false
 
 ## Hook a press made during the current pull is holding for arrival (read-only), or `null`.
 var queued_point: Node3D:
 	get:
 		return _queued_point if is_instance_valid(_queued_point) else null
 
+## Line-of-sight checks made by the last `refresh_target()` (capped by `grapple_los_checks_max`).
+var last_scan_los_checks: int = 0
+
 var _fov_offset_deg: float = 0.0
 var _rope: MeshInstance3D = null
+var _flick_left: float = 0.0
+var _flash_left: float = 0.0
+var _flash_point: Node3D = null
+var _clack_player: AudioStreamPlayer = null
 
 @onready var _player: Player = owner as Player
 @onready var _camera: Camera3D = _player.get_node(^"Camera") as Camera3D
@@ -61,6 +87,7 @@ func _ready() -> void:
 	if dash != null:
 		# a dash cuts the rope (D-002); `started` fires before the dash takes `motion_locked`
 		dash.connect(&"started", cut_rope.unbind(1))
+	add_to_group(AIM_GROUP)
 	_build_rope()
 
 
@@ -68,6 +95,9 @@ func _process(delta: float) -> void:
 	_update_fov(delta)
 	if is_pulling():
 		_update_rope()
+	elif _flick_left > 0.0:
+		_flick_left = maxf(0.0, _flick_left - delta)
+		_update_flick()
 
 
 func _physics_process(delta: float) -> void:
@@ -81,8 +111,11 @@ func step(delta: float) -> void:
 		_buffer_left = maxf(0.0, _buffer_left - delta)
 
 	var pressed: bool = is_instance_valid(_player) and _player.input_enabled \
-			and Input.is_action_just_pressed(&"grapple")
-	if pressed:
+			and InteractGate.just_pressed(&"grapple") \
+			and ToolUnlocks.allows(self, &"grapple")
+	if _flash_left > 0.0:
+		_flash_left = maxf(0.0, _flash_left - delta)
+	if pressed and not _cone_candidates(BUFFER_CONE_MULT).is_empty():
 		_buffer_left = maxf(Tune.data.grapple_input_buffer_s, 0.0)
 
 	if is_pulling():
@@ -101,6 +134,8 @@ func step(delta: float) -> void:
 	if pressed or _buffer_left > 0.0:
 		if try_grapple():
 			_buffer_left = 0.0
+		elif pressed:
+			_fail_press()
 
 
 func is_pulling() -> bool:
@@ -127,18 +162,32 @@ func point_cooldown_left(point: Node3D) -> float:
 	return float(_point_cooldowns.get(point.get_instance_id(), 0.0))
 
 
-## Scans group `grapple_point`, updates highlights on every point, and emits
+## Scans group `grapple_point`, sets the look of every point (#725), and emits
 ## `Events.grapple_target_changed` whenever the candidate changes.
 func refresh_target() -> Node3D:
 	_scan_left = PULL_SCAN_INTERVAL_S
+	last_scan_los_checks = 0
 	var points: Array[Node] = get_tree().get_nodes_in_group(GRAPPLE_GROUP)
+	var visible: Dictionary[Node, bool] = {}
 	var best: Node3D = null
 	if _can_scan():
-		best = _pick_best_target(points)
+		best = _scan_points(points, visible)
 
 	for node: Node in points:
-		if is_instance_valid(node) and node.has_method(&"set_highlighted"):
-			node.call(&"set_highlighted", node == best)
+		if not is_instance_valid(node):
+			continue
+		var pt := node as Node3D
+		var locked: bool = pt != null and is_point_locked(pt)
+		var state: StringName = &"out_of_range"
+		if node == best or (node == _flash_point and _flash_left > 0.0):
+			state = &"target"
+		elif locked:
+			state = &"locked"
+		elif node == active_point or visible.has(node):
+			state = &"in_range"
+		_set_point_state(node, state)
+		if locked and node.has_method(&"set_drain"):
+			node.call(&"set_drain", point_cooldown_left(pt) / maxf(_relock_s(), TIME_EPSILON))
 
 	var prev: Node3D = current_target if is_instance_valid(current_target) else null
 	if best != prev or (current_target != null and not is_instance_valid(current_target)):
@@ -146,6 +195,116 @@ func refresh_target() -> Node3D:
 		Events.grapple_target_changed.emit(current_target)
 
 	return current_target
+
+
+## Hooks (enabled, not enemies) within `mult` x the aim cone of the crosshair, at any distance.
+func _cone_candidates(mult: float) -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	if not is_instance_valid(_camera) or not _camera.is_inside_tree() or not is_inside_tree():
+		return found
+	var tune := Tune.data
+	var origin: Vector3 = _camera.global_position
+	var forward: Vector3 = -_camera.global_basis.z.normalized()
+	var using_pad: bool = is_instance_valid(_look) and bool(_look.get(&"using_gamepad"))
+	var cone: float = deg_to_rad(
+			tune.grapple_aim_cone_gamepad_deg if using_pad else tune.grapple_aim_cone_deg) * mult
+	var world: World3D = _camera.get_world_3d()
+	for node: Node in get_tree().get_nodes_in_group(GRAPPLE_GROUP):
+		var pt := node as Node3D
+		if pt == null or not is_instance_valid(pt) or not pt.is_inside_tree() or pt == active_point:
+			continue
+		if pt.get_world_3d() != world:
+			continue
+		if &"enabled" in pt and not bool(pt.get(&"enabled")):
+			continue
+		if pt.is_in_group(&"enemies") or pt.get_node_or_null(^"Damageable") != null:
+			continue
+		var to_point: Vector3 = pt.global_position - origin
+		if to_point.length() <= TIME_EPSILON:
+			continue
+		if forward.angle_to(to_point) <= cone + TIME_EPSILON:
+			found.append(pt)
+	return found
+
+
+## Why a press hit nothing: the worst blocker among hooks in the cone (RELOADING > BLOCKED > TOO FAR).
+func _diagnose_press() -> Dictionary:
+	var tune := Tune.data
+	var max_range: float = minf(tune.grapple_range_m, tune.grapple_state_scan_range_m)
+	var origin: Vector3 = _camera.global_position
+	var best_rank: int = 0
+	var reason: StringName = &"none"
+	var culprit: Node3D = null
+	for pt: Node3D in _cone_candidates(1.0):
+		var rank: int = 0
+		var r: StringName = &"none"
+		var dist: float = origin.distance_to(pt.global_position)
+		if is_point_locked(pt) or is_on_global_cooldown():
+			rank = 3
+			r = &"locked"
+		elif dist > max_range or dist < tune.grapple_min_range_m:
+			rank = 1
+			r = &"too_far"
+		elif not _has_line_of_sight(origin, pt):
+			rank = 2
+			r = &"blocked"
+		if rank > best_rank:
+			best_rank = rank
+			reason = r
+			culprit = pt
+	return {"reason": reason, "point": culprit}
+
+
+func _fail_press() -> void:
+	if not is_instance_valid(_camera) or not _camera.is_inside_tree():
+		return
+	var info: Dictionary = _diagnose_press()
+	var point: Node3D = info["point"] as Node3D
+	if point != null:
+		_flash_point = point
+		_flash_left = FLASH_TIME_S
+		_set_point_state(point, &"target")
+	_flick_left = FLICK_TIME_S
+	_update_flick()
+	_play_clack()
+	press_failed.emit(info["reason"] as StringName)
+
+
+func _play_clack() -> void:
+	if _clack_player == null:
+		_clack_player = AudioStreamPlayer.new()
+		_clack_player.name = "ClackPlayer"
+		_clack_player.stream = GrappleSfxSynth.get_clack_stream()
+		_clack_player.volume_db = CLACK_DB
+		_clack_player.bus = &"sfx" if AudioServer.get_bus_index(&"sfx") >= 0 else &"Master"
+		add_child(_clack_player)
+	_clack_player.play()
+
+
+func is_clack_playing() -> bool:
+	return _clack_player != null and _clack_player.playing
+
+
+func is_flicking() -> bool:
+	return _flick_left > 0.0
+
+
+## Visual only: a 3 m rope along the crosshair, retracting toward the hand.
+func _update_flick() -> void:
+	if _rope == null or not is_instance_valid(_camera) or is_pulling():
+		return
+	var start: Vector3 = _camera.global_transform * ROPE_HAND_OFFSET
+	var forward: Vector3 = -_camera.global_basis.z.normalized()
+	var aim_end: Vector3 = _camera.global_position + forward * FLICK_LENGTH_M
+	var k: float = clampf(_flick_left / FLICK_TIME_S, 0.0, 1.0)
+	_place_rope(start, start.lerp(aim_end, k))
+
+
+func _set_point_state(node: Node, state: StringName) -> void:
+	if node.has_method(&"set_state"):
+		node.call(&"set_state", state)
+	elif node.has_method(&"set_highlighted"):
+		node.call(&"set_highlighted", state == &"target")
 
 
 ## Starts a grapple pull toward the current candidate (refreshing if needed).
@@ -171,12 +330,14 @@ func release_early() -> bool:
 	var release_vel: Vector3 = cur_vel + Vector3.UP * tune.grapple_early_release_lift_mps
 	var point: Node3D = active_point
 	active_point = null
+	_jump_buffered = false
 	_clear_queue()
 	last_arrival_velocity = cur_vel
 	last_exit_velocity = release_vel
 	_start_cooldowns(point)
 	_player.motion_locked = false
 	_player.launch(release_vel, &"grapple")
+	_apply_held_blast()
 	_hide_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
@@ -189,10 +350,12 @@ func cut_rope() -> void:
 		return
 	var point: Node3D = active_point
 	active_point = null
+	_jump_buffered = false
 	_clear_queue()
 	_start_cooldowns(point)
 	if is_instance_valid(_player):
 		_player.motion_locked = false
+		_apply_held_blast()
 	_hide_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
@@ -202,6 +365,7 @@ func cut_rope() -> void:
 func reset() -> void:
 	var was_pulling: bool = is_pulling()
 	active_point = null
+	_jump_buffered = false
 	_clear_queue()
 	_global_cooldown_left = 0.0
 	_point_cooldowns.clear()
@@ -217,8 +381,8 @@ func reset() -> void:
 		Events.grapple_ended.emit()
 	if is_inside_tree():
 		for node: Node in get_tree().get_nodes_in_group(GRAPPLE_GROUP):
-			if is_instance_valid(node) and node.has_method(&"set_highlighted"):
-				node.call(&"set_highlighted", false)
+			if is_instance_valid(node):
+				_set_point_state(node, &"in_range")
 	if current_target != null:
 		current_target = null
 		Events.grapple_target_changed.emit(null)
@@ -236,21 +400,21 @@ func _can_scan() -> bool:
 			and not is_on_global_cooldown()
 
 
-func _pick_best_target(points: Array[Node]) -> Node3D:
+## Fills `visible` with every hook in range and sight and returns the one to target.
+## Rays go to the hooks nearest the crosshair first; the rest of a crowded scan, and hooks past
+## the range, count as out of range without one.
+func _scan_points(points: Array[Node], visible: Dictionary[Node, bool]) -> Node3D:
 	var tune := Tune.data
 	var origin: Vector3 = _camera.global_position
 	var forward: Vector3 = -_camera.global_basis.z.normalized()
 	var using_pad: bool = is_instance_valid(_look) and bool(_look.get(&"using_gamepad"))
 	var cone_deg: float = tune.grapple_aim_cone_gamepad_deg if using_pad else tune.grapple_aim_cone_deg
 	var max_angle: float = deg_to_rad(cone_deg)
-	var max_range: float = tune.grapple_range_m
+	var max_range: float = minf(tune.grapple_range_m, tune.grapple_state_scan_range_m)
 	var min_range: float = tune.grapple_min_range_m
 	var world: World3D = _camera.get_world_3d()
 
-	var best: Node3D = null
-	var best_angle: float = INF
-	var best_dist: float = INF
-
+	var nearby: Array[Dictionary] = []
 	for node: Node in points:
 		var pt := node as Node3D
 		if pt == null or not is_instance_valid(pt) or not pt.is_inside_tree():
@@ -268,21 +432,35 @@ func _pick_best_target(points: Array[Node]) -> Node3D:
 
 		var to_point: Vector3 = pt.global_position - origin
 		var dist: float = to_point.length()
-		if dist < min_range or dist > max_range or dist <= TIME_EPSILON:
+		if dist > max_range or dist <= TIME_EPSILON:
 			continue
+		nearby.append({"point": pt, "dist": dist, "angle": forward.angle_to(to_point / dist)})
 
-		var angle: float = forward.angle_to(to_point / dist)
-		if angle > max_angle + TIME_EPSILON:
+	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a["angle"] == b["angle"]:
+			return a["dist"] < b["dist"]
+		return a["angle"] < b["angle"])
+
+	var best: Node3D = null
+	var best_angle: float = INF
+	var best_dist: float = INF
+	for entry: Dictionary in nearby:
+		if last_scan_los_checks >= tune.grapple_los_checks_max:
+			break
+		var pt: Node3D = entry["point"]
+		last_scan_los_checks += 1
+		if not _has_line_of_sight(origin, pt):
 			continue
+		visible[pt] = true
 
+		var dist: float = entry["dist"]
+		var angle: float = entry["angle"]
+		if dist < min_range or angle > max_angle + TIME_EPSILON:
+			continue
 		if angle > best_angle + TIME_EPSILON:
 			continue
 		if absf(angle - best_angle) <= TIME_EPSILON and dist >= best_dist:
 			continue
-
-		if not _has_line_of_sight(origin, pt):
-			continue
-
 		best = pt
 		best_angle = angle
 		best_dist = dist
@@ -346,9 +524,9 @@ func _step_pull(delta: float) -> void:
 		cut_rope()
 		return
 
-	if _pull_elapsed >= Tune.data.grapple_early_release_min_s - TIME_EPSILON \
-			and Input.is_action_just_pressed(&"jump"):
-		release_early()
+	if Input.is_action_just_pressed(&"jump"):
+		_jump_buffered = true
+	if _jump_buffered and release_early(): # refused until `grapple_early_release_min_s`
 		return
 
 	_pull_target_pos = active_point.global_position
@@ -369,29 +547,69 @@ func _step_pull(delta: float) -> void:
 	if intended_len > 0.02 and actual_move.length() < intended_len * OBSTRUCT_PROGRESS_RATIO:
 		_obstructed_ticks += 1
 		if _obstructed_ticks >= OBSTRUCT_TICKS:
-			_finish_pull(_player.velocity, true)
+			_finish_snagged(u, _player.velocity)
 			return
 	else:
 		_obstructed_ticks = 0
 
 	if u >= 1.0 - TIME_EPSILON:
-		_finish_pull(_sample_arc_velocity(1.0), false)
+		if _player.global_position.distance_to(desired_pos) > ARRIVAL_SHORT_M:
+			_finish_snagged(u, _player.velocity)
+		else:
+			_finish_pull(_sample_arc_velocity(1.0), false)
 
 
-func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
+## A blocked pull: late enough in it, climb over the lip and arrive normally; otherwise stop with
+## no hop. Neither locks the hook, so a snag can be retried at once (#728).
+func _finish_snagged(u: float, blocked_vel: Vector3) -> void:
+	if u >= Tune.data.grapple_mantle_min_progress - TIME_EPSILON and _try_mantle():
+		_finish_pull(_sample_arc_velocity(1.0), false, false)
+	else:
+		_finish_pull(blocked_vel, true, false)
+
+
+## Moves the player up (as little as possible) and forward onto a ledge, if the capsule fits.
+func _try_mantle() -> bool:
+	var tune := Tune.data
+	var dir: Vector3 = _pull_target_pos - _pull_start_pos
+	dir.y = 0.0
+	if dir.length() <= TIME_EPSILON:
+		return false
+	var forward: Vector3 = dir.normalized() * tune.grapple_mantle_forward_m
+	var max_up: float = tune.grapple_mantle_max_up_m
+	var start: Transform3D = _player.global_transform
+	for i: int in range(1, ceili(max_up / MANTLE_STEP_M - TIME_EPSILON) + 1):
+		var up: float = minf(i * MANTLE_STEP_M, max_up)
+		if _player.test_move(start, Vector3.UP * up):
+			return false # a ceiling: higher steps are blocked too
+		var raised: Transform3D = start.translated(Vector3.UP * up)
+		if not _player.test_move(raised, forward):
+			_player.global_position = raised.origin + forward
+			return true
+	return false
+
+
+func _finish_pull(arrival_vel: Vector3, obstructed: bool, lock_point: bool = true) -> void:
 	var tune := Tune.data
 	var point: Node3D = active_point
 	active_point = null
+	_jump_buffered = false
 	last_arrival_velocity = arrival_vel
 	var queued: Node3D = queued_point
 	_clear_queue()
 
 	var exit_vel: Vector3 = arrival_vel * tune.grapple_exit_speed_scale
+	var flat := Vector2(exit_vel.x, exit_vel.z)
+	if not obstructed and flat.length() >= EXIT_FLOOR_MIN_DIR_MPS \
+			and flat.length() < tune.grapple_exit_speed_min_mps:
+		flat = flat.normalized() * tune.grapple_exit_speed_min_mps
+		exit_vel = Vector3(flat.x, exit_vel.y, flat.y)
 	if not obstructed and tune.grapple_exit_hop_mps > 0.0:
 		exit_vel.y = maxf(exit_vel.y, tune.grapple_exit_hop_mps)
 	last_exit_velocity = exit_vel
 
-	_start_cooldowns(point)
+	if lock_point:
+		_start_cooldowns(point)
 	_player.motion_locked = false
 	_player.launch(exit_vel, &"grapple")
 	_hide_rope()
@@ -400,6 +618,7 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool) -> void:
 	if queued != null and not obstructed and _queued_still_valid(queued):
 		_start_pull(queued)
 		return
+	_apply_held_blast()
 	refresh_target()
 
 
@@ -467,11 +686,19 @@ func _sample_arc_velocity(u: float) -> Vector3:
 func _start_cooldowns(point: Node3D) -> void:
 	var tune := Tune.data
 	_global_cooldown_left = maxf(tune.grapple_cooldown_s, 0.0)
+	var relock_s: float = _relock_s()
+	if is_instance_valid(point) and relock_s > 0.0:
+		_point_cooldowns[point.get_instance_id()] = relock_s
+
+
+## How long a used hook stays locked: 2 s, or 0.8 s with Quick Winch. Also the lock ring's full
+## length, so a just-used hook always shows a full ring (#1598).
+func _relock_s() -> float:
+	var tune := Tune.data
 	var relock_s: float = tune.grapple_same_point_cooldown_s
 	if Skills.owns(&"quick_winch"):  # D-005 A §3, asked at the moment the point locks
 		relock_s = minf(relock_s, tune.skill_quick_winch_relock_s)
-	if is_instance_valid(point) and relock_s > 0.0:
-		_point_cooldowns[point.get_instance_id()] = relock_s
+	return relock_s
 
 
 func _tick_cooldowns(delta: float) -> void:
@@ -490,6 +717,13 @@ func _tick_cooldowns(delta: float) -> void:
 			_point_cooldowns[id] = left
 	for id: int in expired:
 		_point_cooldowns.erase(id)
+
+
+## A satchel that went off under the player mid-pull launches them now (#1826).
+func _apply_held_blast() -> void:
+	var satchel: Node = get_parent().get_node_or_null(^"Satchel")
+	if satchel != null:
+		satchel.call(&"apply_held_blast")
 
 
 ## D-002: mid-air grapple re-arms the Rage dash; a running dash lets go of the player.
@@ -556,8 +790,10 @@ func _build_rope() -> void:
 func _update_rope() -> void:
 	if _rope == null or not is_instance_valid(_camera) or not is_instance_valid(active_point):
 		return
-	var start: Vector3 = _camera.global_transform * ROPE_HAND_OFFSET
-	var end: Vector3 = active_point.global_position
+	_place_rope(_camera.global_transform * ROPE_HAND_OFFSET, active_point.global_position)
+
+
+func _place_rope(start: Vector3, end: Vector3) -> void:
 	var delta_vec: Vector3 = end - start
 	var length: float = delta_vec.length()
 	if length < 0.05:
@@ -574,5 +810,6 @@ func _update_rope() -> void:
 
 
 func _hide_rope() -> void:
+	_flick_left = 0.0
 	if _rope != null:
 		_rope.visible = false

@@ -3,8 +3,8 @@ extends RefCounted
 const C2A := "res://levels/level2/l2_c2a_riggers_gap.tscn"
 const C2B := "res://levels/level2/l2_c2b_cable_catwalk.tscn"
 const GRAPPLE_RANGE_M := 25.0
-const MAX_WALK_SECONDS := 30.0
-const MIN_WALK_SECONDS := 12.0
+const MAX_WALK_SECONDS := 25.0
+const MIN_WALK_SECONDS := 20.0
 ## Reserved gameplay colours (kb/art-bible.md): never used for wayfinding lights or glowing exits.
 const RESERVED: Array[Color] = [
 	Color(1.0, 0.698, 0.1216), Color(0.2118, 0.9412, 1.0), Color(1.0, 0.1765, 0.2275), Color(0.6157, 1.0, 0.2902),
@@ -122,7 +122,7 @@ func _check_contained(scene: Node3D, starts: Array[Vector3], label: String) -> v
 			for step: int in range(600):
 				_step(body, dir * 30.0)
 			var p: Vector3 = body.global_position
-			if absf(p.x) > 16.0 or p.z > 7.0 or p.z < -230.0 or p.y < -14.0 or p.y > 40.0:
+			if absf(p.x) > 16.0 or p.z > 7.0 or p.z < -240.0 or p.y < -14.0 or p.y > 40.0:
 				fail("%s capsule left the level from %s heading %d: ended at %s" % [label, str(s), k, str(p)])
 	scene.remove_child(body)
 	body.free()

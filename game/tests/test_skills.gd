@@ -315,6 +315,38 @@ func test_a_damaged_save_starts_over() -> void:
 	_drop(s)
 
 
+## #1560: the skill save goes through SafeSave and leaves no temp file behind.
+func test_a_normal_save_loads_and_leaves_no_temp_file() -> void:
+	var s: Node = _fresh()
+	s.call(&"award", &"feat:level_1", 4)
+	var cfg := ConfigFile.new()
+	if cfg.load(TEST_PATH) != OK:
+		fail("the skill save must load after a normal save")
+	if FileAccess.file_exists(TEST_PATH + ".tmp") or DirAccess.dir_exists_absolute(TEST_PATH + ".tmp"):
+		fail("a normal save must leave no %s.tmp" % TEST_PATH)
+	_drop(s)
+
+
+## #1560: a save that cannot be written keeps the previous file and its values.
+func test_a_failed_save_keeps_the_previous_file() -> void:
+	var s: Node = _fresh()
+	s.call(&"award", &"feat:level_1", 4)
+	var earned: int = s.call(&"points_earned")
+	var tmp: String = TEST_PATH + ".tmp"
+	# A directory where the temp file goes makes the next write fail.
+	DirAccess.make_dir_absolute(tmp)
+	s.call(&"award", &"feat:level_2", 3)
+	DirAccess.remove_absolute(tmp)
+	s.get_parent().remove_child(s)
+	s.free()
+	var again: Node = _spawn()
+	# The new node reads its save in `_ready`, which can wait for the next frame.
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	if again.call(&"points_earned") != earned:
+		fail("a failed save must keep the old file: earned %d, want %d" % [again.call(&"points_earned"), earned])
+	_drop(again)
+
+
 ## Writes a save file by hand (a damaged or edited save), then loads it into a fresh `Skills` node.
 ## A new node reads its save in `_ready`, which Godot runs on the next frame, so wait one.
 func _load_hand_made(owned: Array, paid: Dictionary, level_reached: int) -> Node:
@@ -374,8 +406,8 @@ func test_a_legal_hand_made_save_loads_unchanged() -> void:
 
 func test_tool_availability_comes_from_the_player() -> void:
 	var s: Node = _fresh()
-	if not s.call(&"is_tool_available", &"grapple") or not s.call(&"is_tool_available", &"rage"):
-		fail("with no player everything is available")
+	if s.call(&"is_tool_available", &"grapple") or s.call(&"is_tool_available", &"rage"):
+		fail("with no player a fresh save has been given no tools (#1113)")
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var player := Node3D.new()
 	player.add_to_group(&"player")

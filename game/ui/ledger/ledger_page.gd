@@ -18,7 +18,24 @@ const PAPER := Color("f4ecdf")
 const BONE := Color("d9d2c3")
 const BONE_DIM := Color("8f8a80")
 const TAN := Color("d2bb8d")
+const ModelView := preload("res://ui/ledger/remnant_model_view.gd")
+## #1075 board backing per level: [backing, rim] from kb/art-bible.md -> Palette by zone (shadow, base).
+## Level 3 (The Street): ochre with a warm shadow rim (approved in #1057).
+const BOARD_COLORS := {
+	&"level_1": [Color("505358"), Color("c1ac91")],
+	&"level_2": [Color("312b2d"), Color("d2bb8d")],
+	&"level_3": [Color("d9a35b"), Color("3b2f2c")],
+	&"level_4": [Color("363a23"), Color("afb46e")],
+	&"level_5": [Color("2f393b"), Color("cda67d")],
+}
 const SALVAGE_SLOTS := 12
+## The tool each level's Tool Secret needs: the `tool` values in the level Ledger scenes (the Secret's
+## id is `l<N>_tool`, not the tool). Level 5's is `any` and Level 4 has none, so they show no icon.
+const MISSING_SECRET_TOOLS: Dictionary[StringName, StringName] = {
+	&"level_1": &"grapple",
+	&"level_2": &"grapple",
+	&"level_3": &"satchel",
+}
 const LABEL_TITLE := "Ledger"
 const LABEL_CLOSE := "Back"
 const LABEL_POINT_EARNED := "Point earned"
@@ -102,6 +119,11 @@ func refresh() -> void:
 	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_close_button.pressed.connect(close)
 	_body.add_child(_close_button)
+	# The page sits over the main menu, whose buttons stay visible behind it: no pad direction may
+	# move focus off Back onto one of them (#1559, same as the Credits screen's Back).
+	for property: StringName in [&"focus_neighbor_left", &"focus_neighbor_right", &"focus_neighbor_top",
+			&"focus_neighbor_bottom", &"focus_next", &"focus_previous"]:
+		_close_button.set(property, NodePath("."))
 
 
 ## Each slot: { "found": bool, "name": String, "hint": String, "tool": StringName (Secrets only) }.
@@ -126,25 +148,41 @@ func _remnant_slots(found: Array) -> Array[Dictionary]:
 			"found": have,
 			"name": String(entry["name"]) if have else Hints.MISSING_NAME,
 			"hint": "" if have else String(entry["hint"]),
+			"mesh_id": String(entry.get("mesh_id", "")),
+			"model": true,
 		})
 	return slots
 
 
-## Slot 1 is the open Secret, slot 2 the Tool Secret. A found Tool Secret's id is the tool's id.
+## The tool each Tool Secret needs, by its `secret_id` in the levels' `*_ledger*.tscn` (#1727).
+## `any` opens with either tool.
+const TOOL_SECRET_TOOLS: Dictionary = {
+	&"l1_tool": &"grapple",
+	&"l2_tool": &"grapple",
+	&"l3_tool": &"satchel",
+	&"l4_tool": &"any",
+	&"l5_tool": &"any",
+}
+
+
+## Slot 1 is the open Secret, slot 2 the Tool Secret. A found Tool Secret's tool comes from
+## `TOOL_SECRET_TOOLS`; an unknown id has no tool, so no icon.
 func _secret_slots(found: Dictionary) -> Array[Dictionary]:
 	var open_found := false
+	var tool_found := false
 	var tool_id: StringName = &""
 	for key: Variant in found.keys():
 		if bool(found[key]):
-			tool_id = StringName(str(key))
+			tool_found = true
+			tool_id = TOOL_SECRET_TOOLS.get(StringName(str(key)), &"")
 		else:
 			open_found = true
-	var tool_found: bool = tool_id != &""
 	return [
 		{"found": open_found, "name": Hints.SECRET_OPEN_NAME if open_found else Hints.MISSING_NAME,
 			"hint": "" if open_found else Hints.secret_hint(level_id, false)},
 		{"found": tool_found, "name": Hints.SECRET_TOOL_NAME if tool_found else Hints.MISSING_NAME,
-			"hint": "" if tool_found else Hints.secret_hint(level_id, true), "tool": tool_id},
+			"hint": "" if tool_found else Hints.secret_hint(level_id, true),
+			"tool": tool_id if tool_found else MISSING_SECRET_TOOLS.get(level_id, &"")},
 	]
 
 
@@ -154,12 +192,17 @@ func _contraband_slots(found: Array) -> Array[Dictionary]:
 		"hint": "" if have else Hints.contraband_hint(level_id)}]
 
 
-## The tool icon only shows once `Skills.is_tool_available` says the tool is owned.
+## The tool icon only shows once `Skills.is_tool_available` says the tool is owned
+## (`any`: the grapple or the satchel).
 func tool_icon_visible(slot_tool: StringName) -> bool:
 	if slot_tool == &"":
 		return false
 	var s: Node = skills if skills != null else Skills
-	return s != null and bool(s.call(&"is_tool_available", slot_tool))
+	if s == null:
+		return false
+	if slot_tool == &"any":
+		return bool(s.call(&"is_tool_available", &"grapple")) or bool(s.call(&"is_tool_available", &"satchel"))
+	return bool(s.call(&"is_tool_available", slot_tool))
 
 
 func _build_header(data: Dictionary) -> void:
@@ -216,10 +259,30 @@ func _section(heading: String, slots: Array[Dictionary]) -> Container:
 			grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 4)
-	v.add_child(grid)
+	if heading == SECTION_REMNANTS:
+		v.add_child(_board(grid))
+	else:
+		v.add_child(grid)
 	for slot: Dictionary in slots:
 		grid.add_child(_slot_node(slot))
 	return v
+
+
+## The Remnants board: the level's palette behind the five slots (#1075).
+func _board(grid: Control) -> Control:
+	var colors: Array = BOARD_COLORS.get(level_id, BOARD_COLORS[&"level_3"])
+	var board := PanelContainer.new()
+	board.name = "RemnantBoard"
+	var style := StyleBoxFlat.new()
+	style.bg_color = colors[0]
+	style.border_color = colors[1]
+	style.set_border_width_all(3)
+	style.set_content_margin_all(8)
+	board.add_theme_stylebox_override("panel", style)
+	board.set_meta(&"backing", colors[0])
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	board.add_child(grid)
+	return board
 
 
 func _slot_node(slot: Dictionary) -> Control:
@@ -236,11 +299,6 @@ func _slot_node(slot: Dictionary) -> Control:
 		plate.bg_color = TAN
 		plate.set_content_margin_all(3)
 		name_label.add_theme_stylebox_override("normal", plate)
-		var tool_id: StringName = slot.get("tool", &"")
-		if tool_id != &"" and tool_icon_visible(tool_id):
-			var icon := _label("⚙", 15, TAN)
-			icon.name = "ToolIcon"
-			node.add_child(icon)
 	else:
 		var plate := StyleBoxFlat.new()
 		plate.bg_color = Color("2a2326")
@@ -252,8 +310,48 @@ func _slot_node(slot: Dictionary) -> Control:
 		hint.name = "HintLabel"
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.custom_minimum_size = Vector2(160.0, 0.0)
+		# The same dark plate as the name, so the hint reads on every board colour.
+		hint.add_theme_stylebox_override("normal", plate)
 		node.add_child(hint)
+	if tool_icon_visible(slot.get("tool", &"")):
+		var icon := _label("⚙", 15, TAN)
+		icon.name = "ToolIcon"
+		node.add_child(icon)
+	if slot.get("model", false):
+		if found:
+			var art: Control = _nailed_model(str(slot.get("mesh_id", "")))
+			node.add_child(art)
+			node.move_child(art, 0)
+		else:
+			# The hint fills the space the model will take, above the name plate like a found one.
+			var shape: Label = node.get_node("HintLabel") as Label
+			shape.custom_minimum_size = Vector2(ModelView.VIEW_SIZE)
+			shape.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			shape.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			node.move_child(shape, 0)
 	return node
+
+
+## The model in its small viewport with a nail at the top. Not a focus stop.
+func _nailed_model(mesh_id: String) -> Control:
+	var holder := Control.new()
+	holder.name = "NailedModel"
+	holder.custom_minimum_size = Vector2(ModelView.VIEW_SIZE)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(ModelView.make(mesh_id))
+	var nail := Panel.new()
+	nail.name = "Nail"
+	nail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var nail_style := StyleBoxFlat.new()
+	nail_style.bg_color = BONE_DIM
+	nail_style.border_color = INK
+	nail_style.set_border_width_all(2)
+	nail_style.set_corner_radius_all(6)
+	nail.add_theme_stylebox_override("panel", nail_style)
+	nail.size = Vector2(12.0, 12.0)
+	nail.position = Vector2(ModelView.VIEW_SIZE.x * 0.5 - 6.0, 2.0)
+	holder.add_child(nail)
+	return holder
 
 
 func _label(text: String, font_size: int, color: Color, plain: bool = false) -> Label:

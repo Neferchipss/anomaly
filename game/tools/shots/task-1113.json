@@ -1,0 +1,12 @@
+{
+  "scene": "res://ui/menu/proof/menu_upgrades_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-1113-menu-1280", "settle_frames": 30 },
+    { "name": "task-1113-upgrades-fresh-save-1280", "settle_frames": 30 }
+  ]
+}

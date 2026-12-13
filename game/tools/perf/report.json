@@ -1,87 +1,308 @@
 {
 	"arenas": [
 		{
-			"arena": "l2_a1_crusher_pit",
-			"avg_ms": 6.48880587419643,
-			"cleared": true,
-			"draw_calls_avg": 1616.83461489979,
-			"draw_calls_max": 3481,
-			"frames": 7933,
-			"low1_ms": 35.2087875,
-			"nodes_max": 1039,
-			"process_ms_avg": 9.79491730744999,
-			"scene": "res://levels/level2/l2_a1_crusher_pit.tscn",
-			"worst_ms": 525.816
-		},
-		{
 			"arena": "l3_a1_slanted_bazaar",
-			"avg_ms": 6.50223280649297,
+			"avg_ms": 7.19721260997068,
 			"cleared": false,
-			"draw_calls_avg": 2791.30830841521,
-			"draw_calls_max": 4934,
-			"frames": 9364,
-			"low1_ms": 31.1525638297872,
-			"nodes_max": 1261,
-			"process_ms_avg": 11.8479658265697,
+			"draw_calls_avg": 2113.31209113467,
+			"draw_calls_max": 4374,
+			"frames": 8866,
+			"frames_over_33": 45,
+			"hitches": [
+				{
+					"at_s": 19.99,
+					"cause": "no event recorded",
+					"ms": 1229.2
+				},
+				{
+					"at_s": 33.77,
+					"cause": "no event recorded",
+					"ms": 1030.4
+				},
+				{
+					"at_s": 2.62,
+					"cause": "no event recorded",
+					"ms": 667.6
+				},
+				{
+					"at_s": 25.27,
+					"cause": "no event recorded",
+					"ms": 652.3
+				},
+				{
+					"at_s": 47.41,
+					"cause": "no event recorded",
+					"ms": 284.0
+				}
+			],
+			"low1_ms": 98.3176179775281,
+			"nodes_max": 1830,
+			"process_ms_avg": 17.6351795623724,
 			"scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
-			"worst_ms": 640.571
-		},
-		{
-			"arena": "l2_a2_hanging_derrick",
-			"avg_ms": 6.35215242687914,
-			"cleared": false,
-			"draw_calls_avg": 1372.38704266695,
-			"draw_calls_max": 2851,
-			"frames": 9539,
-			"low1_ms": 27.94640625,
-			"nodes_max": 1262,
-			"process_ms_avg": 14.8466869692842,
-			"scene": "res://levels/level2/l2_a2_hanging_derrick.tscn",
-			"worst_ms": 525.956
-		},
-		{
-			"arena": "l1_a1_dry_cistern",
-			"avg_ms": 6.73726697150898,
-			"cleared": true,
-			"draw_calls_avg": 1460.92771720014,
-			"draw_calls_max": 2100,
-			"frames": 5686,
-			"low1_ms": 27.7943157894737,
-			"nodes_max": 894,
-			"process_ms_avg": 10.1937249384452,
-			"scene": "res://levels/level1/l1_a1_dry_cistern.tscn",
-			"worst_ms": 503.825
+			"worst_at_s": 19.987321,
+			"worst_ms": 1229.228
 		},
 		{
 			"arena": "l3_a2_overpass_plaza",
-			"avg_ms": 6.2169196229475,
+			"avg_ms": 7.66481479303856,
 			"cleared": false,
-			"draw_calls_avg": 1381.78309345226,
-			"draw_calls_max": 2488,
-			"frames": 9866,
-			"low1_ms": 25.6621414141414,
-			"nodes_max": 1270,
-			"process_ms_avg": 11.9285206770738,
+			"draw_calls_avg": 1898.61688617121,
+			"draw_calls_max": 3437,
+			"frames": 8504,
+			"frames_over_33": 15,
+			"hitches": [
+				{
+					"at_s": 41.9,
+					"cause": "no event recorded",
+					"ms": 1774.1
+				},
+				{
+					"at_s": 50.1,
+					"cause": "no event recorded",
+					"ms": 1535.4
+				},
+				{
+					"at_s": 3.09,
+					"cause": "no event recorded",
+					"ms": 1079.4
+				},
+				{
+					"at_s": 63.27,
+					"cause": "no event recorded",
+					"ms": 580.4
+				},
+				{
+					"at_s": 14.09,
+					"cause": "no event recorded",
+					"ms": 475.9
+				}
+			],
+			"low1_ms": 86.9640930232558,
+			"nodes_max": 1798,
+			"process_ms_avg": 14.5414550799625,
 			"scene": "res://levels/level3/l3_a2_overpass_plaza.tscn",
-			"worst_ms": 568.031
+			"worst_at_s": 41.901017,
+			"worst_ms": 1774.109
 		},
 		{
 			"arena": "l1_a2_windmill_basin",
-			"avg_ms": 6.23114226718976,
+			"avg_ms": 6.77725559203776,
 			"cleared": false,
-			"draw_calls_avg": 1611.08259343382,
-			"draw_calls_max": 2746,
-			"frames": 9686,
-			"low1_ms": 18.6732164948454,
-			"nodes_max": 941,
-			"process_ms_avg": 15.9290587445804,
+			"draw_calls_avg": 1002.34188384978,
+			"draw_calls_max": 1897,
+			"frames": 9746,
+			"frames_over_33": 6,
+			"hitches": [
+				{
+					"at_s": 62.76,
+					"cause": "wave 1 spawn",
+					"ms": 1654.7
+				},
+				{
+					"at_s": 38.43,
+					"cause": "wave 1 spawn",
+					"ms": 1357.0
+				},
+				{
+					"at_s": 2.47,
+					"cause": "arena start",
+					"ms": 1217.8
+				},
+				{
+					"at_s": 23.78,
+					"cause": "wave 2 spawn",
+					"ms": 1134.8
+				},
+				{
+					"at_s": 55.3,
+					"cause": "wave 2 spawn",
+					"ms": 1071.5
+				}
+			],
+			"low1_ms": 79.6611734693878,
+			"nodes_max": 1604,
+			"process_ms_avg": 12.6407446131745,
 			"scene": "res://levels/level1/l1_a2_windmill_basin.tscn",
-			"worst_ms": 379.76
+			"worst_at_s": 62.760978,
+			"worst_ms": 1654.729
+		},
+		{
+			"arena": "l1_a1_dry_cistern",
+			"avg_ms": 7.12101199040766,
+			"cleared": true,
+			"draw_calls_avg": 776.380952380952,
+			"draw_calls_max": 1316,
+			"frames": 2919,
+			"frames_over_33": 4,
+			"hitches": [
+				{
+					"at_s": 6.48,
+					"cause": "wave 2 spawn",
+					"ms": 510.7
+				},
+				{
+					"at_s": 2.56,
+					"cause": "arena start",
+					"ms": 510.3
+				}
+			],
+			"low1_ms": 53.0187666666667,
+			"nodes_max": 1591,
+			"process_ms_avg": 11.4303771839673,
+			"scene": "res://levels/level1/l1_a1_dry_cistern.tscn",
+			"worst_at_s": 6.481119,
+			"worst_ms": 510.696
+		},
+		{
+			"arena": "l4_a2_killing_yard",
+			"avg_ms": 6.46578027823241,
+			"cleared": false,
+			"draw_calls_avg": 853.96767594108,
+			"draw_calls_max": 2121,
+			"frames": 9776,
+			"frames_over_33": 3,
+			"hitches": [
+				{
+					"at_s": 3.4,
+					"cause": "first rifle shot",
+					"ms": 1284.4
+				},
+				{
+					"at_s": 59.01,
+					"cause": "no event recorded",
+					"ms": 1104.3
+				},
+				{
+					"at_s": 45.99,
+					"cause": "no event recorded",
+					"ms": 1084.1
+				}
+			],
+			"low1_ms": 49.240806122449,
+			"nodes_max": 2388,
+			"process_ms_avg": 13.7049916121109,
+			"scene": "res://levels/level4/l4_a2_killing_yard.tscn",
+			"worst_at_s": 3.399028,
+			"worst_ms": 1284.354
+		},
+		{
+			"arena": "l4_a1_checkpoint_rampart",
+			"avg_ms": 6.40455503779644,
+			"cleared": false,
+			"draw_calls_avg": 832.537123330227,
+			"draw_calls_max": 1239,
+			"frames": 9657,
+			"frames_over_33": 4,
+			"hitches": [
+				{
+					"at_s": 35.62,
+					"cause": "no event recorded",
+					"ms": 1367.1
+				},
+				{
+					"at_s": 2.42,
+					"cause": "no event recorded",
+					"ms": 667.5
+				}
+			],
+			"low1_ms": 35.698793814433,
+			"nodes_max": 1250,
+			"process_ms_avg": 12.149435538987,
+			"scene": "res://levels/level4/l4_a1_checkpoint_rampart.tscn",
+			"worst_at_s": 35.622289,
+			"worst_ms": 1367.066
+		},
+		{
+			"arena": "l2_a2_hanging_derrick",
+			"avg_ms": 6.31090366266544,
+			"cleared": false,
+			"draw_calls_avg": 874.75171847748,
+			"draw_calls_max": 1772,
+			"frames": 9747,
+			"frames_over_33": 6,
+			"hitches": [
+				{
+					"at_s": 46.72,
+					"cause": "no event recorded",
+					"ms": 1025.8
+				},
+				{
+					"at_s": 2.95,
+					"cause": "first rifle shot",
+					"ms": 868.6
+				}
+			],
+			"low1_ms": 34.8108265306122,
+			"nodes_max": 1707,
+			"process_ms_avg": 10.9056435826409,
+			"scene": "res://levels/level2/l2_a2_hanging_derrick.tscn",
+			"worst_at_s": 46.720254,
+			"worst_ms": 1025.779
+		},
+		{
+			"arena": "l5_a1_furnace_foundry",
+			"avg_ms": 6.19681333197846,
+			"cleared": false,
+			"draw_calls_avg": 240.085458794838,
+			"draw_calls_max": 381,
+			"frames": 9841,
+			"frames_over_33": 3,
+			"hitches": [
+				{
+					"at_s": 3.08,
+					"cause": "first pistol shot",
+					"ms": 1060.8
+				}
+			],
+			"low1_ms": 23.7234747474747,
+			"nodes_max": 1570,
+			"process_ms_avg": 12.2448746062393,
+			"scene": "res://levels/level5/l5_a1_furnace_foundry.tscn",
+			"worst_at_s": 3.07925,
+			"worst_ms": 1060.813
+		},
+		{
+			"arena": "l2_a1_crusher_pit",
+			"avg_ms": 6.17562765522877,
+			"cleared": false,
+			"draw_calls_avg": 997.334558823529,
+			"draw_calls_max": 1856,
+			"frames": 9792,
+			"frames_over_33": 3,
+			"hitches": [
+				{
+					"at_s": 2.94,
+					"cause": "no event recorded",
+					"ms": 798.3
+				}
+			],
+			"low1_ms": 19.2827448979592,
+			"nodes_max": 1356,
+			"process_ms_avg": 17.7023075980407,
+			"scene": "res://levels/level2/l2_a1_crusher_pit.tscn",
+			"worst_at_s": 2.942135,
+			"worst_ms": 798.272
+		},
+		{
+			"arena": "l5_boss_heart",
+			"avg_ms": 6.16279983508555,
+			"cleared": false,
+			"draw_calls_avg": 150.488455988456,
+			"draw_calls_max": 252,
+			"frames": 9702,
+			"frames_over_33": 0,
+			"hitches": [],
+			"low1_ms": 12.749693877551,
+			"nodes_max": 1162,
+			"process_ms_avg": 15.2240352504635,
+			"scene": "res://levels/level5/l5_boss_heart.tscn",
+			"worst_at_s": 55.06689,
+			"worst_ms": 18.291
 		}
 	],
 	"budget_ms": 16.7,
 	"meta": {
-		"date": "2026-12-09",
+		"date": "2026-12-11",
 		"godot": "4.6.2-stable (official)",
 		"gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
 		"max_duration_s": 60.0,

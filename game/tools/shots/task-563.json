@@ -1,5 +1,5 @@
 {
-  "scene": "res://levels/level5/l5_phase_proof.tscn",
+  "scene": "res://levels/level5/proof/l5_phase_proof.tscn",
   "output_dir": "res://proof_out",
   "width": 1600,
   "height": 900,

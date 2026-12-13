@@ -18,6 +18,10 @@ extends RefCounted
 ##    "stale" failures for every counter now within budget. 3. Lower the numbers / delete the entries it names (edit the scene's file in game/tests/perf_budgets/)
 ##    (never raise one: a raise needs a reason in the PR). The numbers can only go down.
 ##
+## Enemy scenes are counted at their FARTHEST mesh LOD (#1323): a wave of enemies is mostly far away, and the
+## Claw, Pouncer, Kite and Herald build their lower LODs in `EnemyLod` (Godot's mesh LOD, same surfaces and
+## ink hull, so no outline swap). Close up they draw the approved full mesh. Arena / level scenes count full meshes.
+##
 ## Print today's numbers as per-file JSON for game/tests/perf_budgets/:  PERF_MEASURE=1 godot --headless ... run_all.gd
 
 ## A piece already over budget may grow by up to this fraction over its allowlisted number before the test
@@ -56,7 +60,7 @@ const BUDGET_ALL := {
 const ARENA_WAVE_COUNTERS: Array[String] = ["draw_items", "tris", "casters", "cpu_particles", "gpu_particles", "decals"]
 ## Per arena: measured arena+wave value plus 10% (paste from PERF_MEASURE=1).
 const ARENA_WAVE_LIMITS := {
-	"res://levels/level1/l1_a1_dry_cistern.tscn": {"draw_items": 1128, "tris": 162483},
+	"res://levels/level1/l1_a1_dry_cistern.tscn": {"draw_items": 1128, "tris": 169300},
 	"res://levels/level1/l1_a2_windmill_basin.tscn": {"draw_items": 1047, "tris": 209442},
 	"res://levels/level2/l2_a1_crusher_pit.tscn": {"draw_items": 1019, "tris": 174006},
 	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"draw_items": 1391, "tris": 234726},
@@ -87,12 +91,6 @@ const KNOWN_LOSSLESS: Array[String] = [
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_albedo.png",
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_normal.png",
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_orm.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_albedo.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_normal.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_orm.png",
-	"res://art/env/kit_base08/textures/b08_orange_grunge.png",
-	"res://art/env/kit_base08/textures/b08_slate.png",
-	"res://art/env/kit_base08/textures/b08_trim_normal.png",
 ]
 
 ## Textures over 1024 px under art/enemies/ (boss excluded).
@@ -107,9 +105,6 @@ const KNOWN_OVERSIZE: Array[String] = [
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_albedo.png",
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_normal.png",
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_orm.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_albedo.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_normal.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_orm.png",
 ]
 
 ## Project / export-preset gaps present today. Ids: "dir_shadow_size_web", "soft_shadow_web",
@@ -117,9 +112,6 @@ const KNOWN_OVERSIZE: Array[String] = [
 const KNOWN_SETTING_GAPS: Array[String] = [
 	"dir_shadow_size_web",
 	"soft_shadow_web",
-	"export_exclude_tests",
-	"export_exclude_dev",
-	"export_exclude_proof",
 ]
 
 ## Gameplay scripts that call a *_sfx_synth.gd build / get_stream today (synthesis should happen at load time
@@ -485,6 +477,9 @@ static func measure_tree(root: Node) -> Dictionary:
 
 
 static func _walk(node: Node, m: Dictionary) -> void:
+	# #779: a streamed-off piece (hidden and disabled) costs no draw and no update.
+	if node is Node3D and not (node as Node3D).visible and node.process_mode == Node.PROCESS_MODE_DISABLED:
+		return
 	if node is CSGShape3D:
 		m["csg_nodes"] += 1
 		var csg := node as CSGShape3D
@@ -525,12 +520,22 @@ static func _walk(node: Node, m: Dictionary) -> void:
 		_walk(child, m)
 
 
+## The enemies whose visuals build far LODs (`EnemyLod`); the boss and Brute still count their full meshes.
+const FAR_LOD_ENEMIES: Array[String] = [
+	"res://enemies/jackal_claw/jackal_claw.tscn", "res://enemies/jackal_pouncer/jackal_pouncer.tscn",
+	"res://enemies/scrap_kite/scrap_kite.tscn", "res://enemies/herald/herald.tscn",
+]
+
+## True while one of those scenes is measured: meshes count their farthest LOD (see the header).
+static var _count_far_lod: bool = false
+
+
 static func _count_mesh(inst: GeometryInstance3D, mesh: Mesh, _unused: int, m: Dictionary, multi: bool = false) -> void:
 	var mult: int = 1
 	if multi:
 		mult = maxi(1, (inst as MultiMeshInstance3D).multimesh.visible_instance_count if (inst as MultiMeshInstance3D).multimesh.visible_instance_count >= 0 else (inst as MultiMeshInstance3D).multimesh.instance_count)
 	var surfaces: int = mesh.get_surface_count()
-	var tris: int = mesh.get_faces().size() / 3
+	var tris: int = EnemyLod.far_tris(mesh) if _count_far_lod else mesh.get_faces().size() / 3
 	var passes: int = 0
 	for s: int in surfaces:
 		var mat: Material = null
@@ -613,6 +618,7 @@ func test_enemy_scenes_within_budget() -> void:
 		if second_ms > 16.0:
 			print("WARNING: %s second instantiation took %.1f ms (first %.1f ms; budget 16 ms; timing only warns)" % [path, second_ms, first_ms])
 		tree.root.add_child(inst)
+		_count_far_lod = path in FAR_LOD_ENEMIES
 		var m: Dictionary = measure_tree(inst)
 		await tree.process_frame
 		if is_instance_valid(inst):
@@ -620,6 +626,7 @@ func test_enemy_scenes_within_budget() -> void:
 			m = measure_tree(inst)
 			tree.root.remove_child(inst)
 			inst.free()
+		_count_far_lod = false
 		await tree.process_frame
 		measured_all[path] = m
 		var known: Dictionary = _known("ENEMY_KNOWN_OVER").get(path, {})

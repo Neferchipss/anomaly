@@ -30,6 +30,8 @@ var _panel_style: StyleBoxFlat
 
 @onready var _value_label: Label = %HealthValueLabel
 @onready var _segments: Control = %HealthSegments
+## One wide segment, drawn instead of the four while the cap is one segment (Paper Skin).
+var _solo: Control = null
 
 
 func _ready() -> void:
@@ -43,6 +45,13 @@ func _ready() -> void:
 	if not s.settings_changed.is_connected(_on_settings_changed):
 		s.settings_changed.connect(_on_settings_changed)
 	set_process(false)
+	_solo = Control.new()
+	_solo.name = "SoloSegment"
+	_solo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_solo.visible = false
+	_solo.draw.connect(_draw_solo)
+	_segments.add_child(_solo)
+	_solo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_recompute_segments()
 	_refresh()
 
@@ -173,5 +182,43 @@ func _refresh() -> void:
 	if _panel_style != null:
 		_panel_style.border_color = COL_BORDER_NORMAL.lerp(flash_color(), _damage_flash_alpha)
 		_panel_style.bg_color = COL_BG_NORMAL.lerp(COL_BG_FLASH, _damage_flash_alpha)
-	if _segments != null and _segments.has_method("set_state"):
-		_segments.call("set_state", _segment_fills, critical, _damage_flash_alpha)
+	var solo: bool = is_one_segment()
+	if _solo != null:
+		_solo.visible = solo
+		_solo.queue_redraw()
+	if _segments != null:
+		_segments.self_modulate = Color(1, 1, 1, 0) if solo else Color.WHITE
+		if _segments.has_method("set_state"):
+			_segments.call("set_state", _segment_fills, critical, _damage_flash_alpha)
+
+
+## True while the cap is one segment (25 HP or less): one segment is drawn, not four.
+func is_one_segment() -> bool:
+	return _max_health > 0.0 and _max_health <= 25.0
+
+
+func _draw_solo() -> void:
+	var w: float = _solo.size.x
+	var h: float = _solo.size.y
+	var slant: float = h * HealthSegments.SLANT_RATIO
+	var seg_w: float = w - slant
+	if seg_w <= 0.0 or h <= 0.0:
+		return
+	var critical: bool = _health > 0.0 and _health <= _max_health * 0.25
+	var base: Color = HealthSegments.COL_CRITICAL if critical else HealthSegments.COL_HEALTH
+	var hi: Color = HealthSegments.COL_CRITICAL_HI if critical else HealthSegments.COL_HEALTH_HI
+	if _damage_flash_alpha > 0.3:
+		base = HealthSegments.COL_FLASH
+		hi = Color("ff8089")
+	var fill: float = clampf(_health / _max_health, 0.0, 1.0)
+	var trough := PackedVector2Array([Vector2(slant, 0.0), Vector2(slant + seg_w, 0.0), Vector2(seg_w, h), Vector2(0.0, h)])
+	_solo.draw_colored_polygon(trough, HealthSegments.COL_EMPTY)
+	if fill > 0.001:
+		var fw: float = seg_w * fill
+		_solo.draw_colored_polygon(PackedVector2Array([Vector2(slant, 0.0), Vector2(slant + fw, 0.0), Vector2(fw, h), Vector2(0.0, h)]), base)
+		var hh: float = h * 0.26
+		var off: float = (h - hh) * HealthSegments.SLANT_RATIO
+		_solo.draw_colored_polygon(PackedVector2Array([Vector2(slant, 0.0), Vector2(slant + fw, 0.0), Vector2(fw + off, hh), Vector2(off, hh)]), hi)
+	var closed := PackedVector2Array(trough)
+	closed.append(trough[0])
+	_solo.draw_polyline(closed, HealthSegments.COL_INK, HealthSegments.INK_WIDTH)

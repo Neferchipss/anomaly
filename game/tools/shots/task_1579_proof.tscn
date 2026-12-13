@@ -1,0 +1,17 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tools/shots/task_1579_proof.gd" id="1_proof"]
+[ext_resource type="PackedScene" path="res://levels/test/test_arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://enemies/jackal_pouncer/jackal_pouncer.tscn" id="4_pouncer"]
+
+[node name="Task1579Proof" type="Node3D"]
+script = ExtResource("1_proof")
+
+[node name="TestArena" parent="." instance=ExtResource("2_arena")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 22)
+
+[node name="Pouncer" parent="." instance=ExtResource("4_pouncer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.05, 10)

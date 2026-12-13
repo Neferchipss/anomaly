@@ -23,15 +23,32 @@ var _bunker_open: bool = false
 @onready var _arena: ArenaScript = get_node_or_null(^"Arena") as ArenaScript
 @onready var _shutter_north: BlastShutterScript = get_node_or_null(^"BunkerNorthShutter") as BlastShutterScript
 @onready var _shutter_south: BlastShutterScript = get_node_or_null(^"BunkerSouthShutter") as BlastShutterScript
-@onready var _annex_roof: CSGBox3D = get_node_or_null(^"Geometry/AnnexProps/AnnexRoof") as CSGBox3D
+@onready var _annex_roof: Node3D = get_node_or_null(^"Geometry/AnnexProps/AnnexRoof") as Node3D
 
 
 func _ready() -> void:
+	_use_lite_meshes()
 	_strip_small_shadows()
 	if not Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.connect(_on_wave_started)
 	if _arena != null and not _arena.arena_reset.is_connected(_on_arena_reset):
 		_arena.arena_reset.connect(_on_arena_reset)
+
+
+## #1793: `yard_prop.gd` reads `lite` only for MultiMesh batches, so the yard's single pieces marked `lite` swap
+## here to their `kit_lite/` mesh. Only the mesh changes: transform, material and shadow setting stay as built.
+func _use_lite_meshes() -> void:
+	var lite_meshes: Dictionary = {}
+	for piece: Node in find_children("*", "Node3D", true, false):
+		if piece.get(&"lite") != true or not (piece.get(&"instances") as Array).is_empty():
+			continue
+		var kit: String = piece.get(&"kit")
+		if not lite_meshes.has(kit):
+			var source: Node = (load("res://levels/level4/kit_lite/%s_lite.glb" % kit) as PackedScene).instantiate()
+			lite_meshes[kit] = (source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+			source.free()
+		for n: Node in piece.find_children("*", "MeshInstance3D", true, false):
+			(n as MeshInstance3D).mesh = lite_meshes[kit]
 
 
 ## #1148: the yard's shadow pass stays under the speed budget (300 casters). Grapple-point hardware is
@@ -88,7 +105,15 @@ func _set_annex_roof(present: bool) -> void:
 	if _annex_roof == null:
 		return
 	_annex_roof.visible = present
-	_annex_roof.use_collision = present
+	# Baked (#792): the slab is a collider body under the roof node; the blockout has a CSG slab instead.
+	var body: Node = _annex_roof.get_node_or_null(^"BakedCollision")
+	if body != null:
+		for shape: Node in body.get_children():
+			if shape is CollisionShape3D:
+				(shape as CollisionShape3D).set_deferred(&"disabled", not present)
+	var slab := _annex_roof.get_node_or_null(^"RoofSlab") as CSGShape3D
+	if slab != null:
+		slab.use_collision = present
 
 
 func _on_arena_reset() -> void:

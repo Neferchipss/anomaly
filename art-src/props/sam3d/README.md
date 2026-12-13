@@ -58,3 +58,15 @@ Not lifted: sealed_vent_v2.png (61d5c3ef-648a-45c7-b13a-06b9aa07a651), water_tan
 - **Some images fail with every prompt**, and those were round or extruded shapes that read as ambiguous objects: an open-top cylinder tank, a dome-capped pipe stub, and a beam-on-two-feet barricade. For those, change the subject into something that clearly is a common object (the sealed vent as a riveted **box** with a round cover, the water tank **lying on saddle blocks**) rather than re-framing the same design.
 - **Volumetric, closed shapes lift best.** Batch-1 failures were flat plates (hatch door, anchor plate, vent disc) or thin open structures (tripod). Every boxy, chunky redo lifted. Thin stilts still get dropped (batch-1 water tank), so put tanks on blocks.
 - Failures cost nothing (refunded within about 15 to 30 seconds), so retrying a failed lift with 2 or 3 different one-word prompts is cheaper than a new image.
+
+## Batch 3 (#1675): level dressing
+
+Images: Higgsfield `nano_banana_3` (2k, opaque grey background). Lifts: `sam_3_3d`, textured GLB, all five worked the first time.
+
+| prop | lift prompt | image job | result |
+|---|---|---|---|
+| wreck_bus | "bus" | e6a9fcb8-4722-4971-86bd-240e2d6a58ec | windows came out see-through on both sides: a dark cabin box is added before the bake |
+| wreck_truck | "truck" | 8018120d-b675-49a4-9049-9a9bb241a660 | good; tail lights dulled (`DERED`) |
+| market_cart | "cart" | 356cadf7-6bcc-4950-95c8-7a1f6d8bce48 | the sacks and cloth were lost: the `sandbags` and `tarp_bundle` lifts lie in the bed |
+| dead_tree | "tree" | c342a75a-0371-47cd-904b-71bcf7c9bda9 | good; loose root tips dropped |
+| rubble_pile | "pile of rocks" | e0ef9847-e6f6-4132-bffd-936261d4663f | came out as a ring: a smaller turned copy fills the middle |

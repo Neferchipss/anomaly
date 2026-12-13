@@ -37,8 +37,14 @@ const DEBRIS := {
 	"bone": [Color("efe8d6"), 0.07],
 	"ink": [Color("141012"), 0.05],
 }
+## Height of a burst's damage number above an enemy's feet (as `rage_burst.gd`).
+const CHEST_M := 1.0
 const FIRE_COLOR := Color("e07a2a")
 const INK_COLOR := Color("141012")
+## A burst's line of sight tries the target's centre, then this far above its feet (as `rage_burst.gd`).
+const LOS_FEET_LIFT_M := 0.25
+## Most props and characters one burst ray steps past before giving up.
+const LOS_MAX_STEPS := 16
 
 @export_enum("crate", "drum", "lamp", "jar", "junk", "cover_crate") var kind: String = "crate"
 ## Bone rivet mark: counts toward Salvage. Cover crates are never marked.
@@ -61,6 +67,7 @@ var is_broken: bool = false
 static var _arena_drops: Dictionary = {}
 
 var _hits_left: int = 1
+var _start_layer: int = 1
 var _last_hit_frame: int = -1
 var _visual: Node3D
 var _broken_visual: Node3D
@@ -107,8 +114,10 @@ static func choose_supply(player_hp: float, gun: Node, cover_only_ammo: bool) ->
 func _ready() -> void:
 	_hits_left = hits_to_break if hits_to_break > 0 else (
 			Tune.data.fun_cover_hits if kind == KIND_COVER else Tune.data.fun_marked_hits)
+	_start_layer = collision_layer
 	if kind == KIND_COVER:
 		marked = false
+		add_to_group(&"cover_crate")
 	if marked:
 		add_to_group(&"marked_prop")
 	if get_child_count() == 0 or find_child("CollisionShape3D", false, false) == null:
@@ -145,12 +154,42 @@ func _on_explosion(origin: Vector3, radius: float, _force: float, source: Node) 
 	if is_broken or not is_inside_tree():
 		return
 	if global_position.distance_to(origin) <= radius + Tune.data.fun_blast_reach_m:
-		_break(source)
+		if BlastSight.has_clear_line(origin, self, global_position):
+			_break(source)
 
 
 func _on_arena_started(id: StringName) -> void:
 	if id == arena_id:
 		reset_arena_budget(id)
+
+
+## An arena restart: every cover crate of `arena` comes back whole, its drop budget resets and the
+## crate drops still on the floor go. Marked props (a Salvage tally) and other arenas stay as they are.
+static func restore_arena(tree: SceneTree, arena: StringName) -> void:
+	reset_arena_budget(arena)
+	if tree == null:
+		return
+	for node: Node in tree.get_nodes_in_group(&"cover_drop"):
+		if StringName(node.get_meta(&"arena_id", &"")) == arena:
+			node.queue_free()
+	for node: Node in tree.get_nodes_in_group(&"cover_crate"):
+		var crate := node as Breakable
+		if crate != null and crate.arena_id == arena:
+			crate.restore()
+
+
+## Whole again: visible, collidable, full hits.
+func restore() -> void:
+	if kind != KIND_COVER:
+		return
+	is_broken = false
+	_hits_left = hits_to_break if hits_to_break > 0 else Tune.data.fun_cover_hits
+	_last_hit_frame = -1
+	set_deferred(&"collision_layer", _start_layer)  # after any break's own deferred zeroing
+	if _visual != null:
+		_visual.visible = true
+	if _broken_visual != null:
+		_broken_visual.visible = false
 
 
 func _break(source: Node) -> void:
@@ -206,6 +245,9 @@ func _level_id() -> StringName:
 # --- drops -----------------------------------------------------------------
 
 func _drop_supply(source: Node) -> void:
+	var ideas: Node = get_node_or_null(^"/root/BadIdeas")
+	if ideas != null and ideas.has_method(&"applies") and ideas.call(&"applies", &"dead_weight"):
+		return  # Dead Weight: still breaks and still counts Salvage, drops nothing
 	var player: Node = _find_player(source)
 	var gun: Node = player.get_node_or_null(^"Camera/MultiF") if player != null else null
 	var hp: float = 1.0e9
@@ -238,7 +280,10 @@ func _spawn_pickup(choice: StringName) -> void:
 			pickup.set(&"amount_field", &"ammo_drop_rifle_rounds")
 		_:
 			pickup = HEALTH_PICKUP.instantiate()
-	pickup.position = global_position + Vector3.UP * 0.05
+	# The parent may be an arena placed far from the origin, so convert into its space (#1595).
+	var drop_at: Vector3 = global_position + Vector3.UP * 0.05
+	var parent_3d := get_parent() as Node3D
+	pickup.position = parent_3d.to_local(drop_at) if parent_3d != null else drop_at
 	# a drop is collected from `fun_drop_collect_m` away
 	var shape_node := pickup.get_node_or_null(^"CollisionShape3D") as CollisionShape3D
 	if shape_node != null:
@@ -246,6 +291,9 @@ func _spawn_pickup(choice: StringName) -> void:
 		sphere.radius = Tune.data.fun_drop_collect_m
 		shape_node.shape = sphere
 		shape_node.position.y = 0.0
+	if kind == KIND_COVER:
+		pickup.add_to_group(&"cover_drop")
+		pickup.set_meta(&"arena_id", arena_id)
 	get_parent().add_child(pickup)
 
 
@@ -257,13 +305,14 @@ func _find_player(source: Node) -> Node:
 	return gun.get_parent().get_parent() if gun != null else null
 
 
-## Fire or ink burst: hurts enemies only (group `enemy`), never the player or other props.
+## Fire or ink burst: hurts enemies only (group `enemy`) that it can see, never the player or props.
 func _burst(color: Color) -> void:
 	var sphere := SphereShape3D.new()
 	sphere.radius = Tune.data.fun_burst_radius_m
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = sphere
-	query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * 0.4)
+	var centre: Vector3 = global_position + Vector3.UP * 0.4
+	query.transform = Transform3D(Basis.IDENTITY, centre)
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
 	var seen: Dictionary = {}
@@ -272,13 +321,55 @@ func _burst(color: Color) -> void:
 		if target == null or seen.has(target) or not target.is_in_group(&"enemy"):
 			continue
 		seen[target] = true
+		if not _has_line_of_sight(centre, target as Node3D):
+			continue
+		# taken before the damage, which may kill the enemy
+		var point: Vector3 = (target as Node3D).global_position + Vector3.UP * CHEST_M
+		var dealt: float = 0.0
 		if target.has_method(&"apply_damage"):
-			target.call(&"apply_damage", Tune.data.fun_burst_damage, self)
+			# some targets (the arena stand-in) return nothing: no amount, no number
+			var result: Variant = target.call(&"apply_damage", Tune.data.fun_burst_damage, self)
+			if result is float:
+				dealt = result
 		else:
 			var health: DamageableScript = DamageableScript.find_on(target)
 			if health != null:
-				health.apply_damage(Tune.data.fun_burst_damage, self)
+				dealt = health.apply_damage(Tune.data.fun_burst_damage, self)
+		if dealt > 0.0:
+			var normal: Vector3 = point.direction_to(centre)
+			Events.hit_landed.emit(target, point, normal, dealt, false, false)
 	_puff(color)
+
+
+## Clear sight from the burst centre to the target's hit centre, or failing that just above its feet.
+func _has_line_of_sight(from: Vector3, target: Node3D) -> bool:
+	var centre: Vector3 = target.call(&"get_hit_center") if target.has_method(&"get_hit_center") \
+			else target.global_position + Vector3.UP
+	return _ray_clear(from, centre, target) \
+			or _ray_clear(from, target.global_position + Vector3.UP * LOS_FEET_LIFT_M, target)
+
+
+## Only level geometry blocks. Props, characters and weakpoint plates are stepped past.
+func _ray_clear(from: Vector3, to: Vector3, target: Node3D) -> bool:
+	if from.distance_squared_to(to) < 0.0001:
+		return true
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	var exclude: Array[RID] = [get_rid()]
+	for _i: int in LOS_MAX_STEPS:
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return true
+		var node := hit["collider"] as Node
+		var level: bool = node is StaticBody3D or node is CSGShape3D or node is GridMap
+		var owner_of_hit: Node = DamageTargetsScript.of(node)
+		if level and node != target and not target.is_ancestor_of(node) \
+				and not node is Breakable and not node is EnemyWeakpointHurtbox \
+				and not (owner_of_hit != null and owner_of_hit.is_in_group(&"enemy")):
+			return false
+		exclude.append(hit["rid"] as RID)
+	return true
 
 
 # --- looks -----------------------------------------------------------------

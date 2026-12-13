@@ -1,0 +1,11 @@
+{
+  "scene": "res://player/dev/hook_states_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-725-hook-states", "position": [0.0, 0.0, 0.0], "look_at": [0.0, 0.0, -9.0], "fov": 60}
+  ]
+}

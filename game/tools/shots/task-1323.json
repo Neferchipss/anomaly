@@ -1,0 +1,24 @@
+{
+  "scene": "res://enemies/base/proof/lod_proof_base.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 24,
+  "default_settle_frames": 14,
+  "shots": [
+    {
+      "name": "task-1323-5m",
+      "spawn_scene": "res://enemies/base/proof/lod_proof_5m.tscn",
+      "spawn_position": [0, 0, 0],
+      "focus_offset": [0, 0, 0],
+      "focus_look_at_offset": [0, -0.6, -5]
+    },
+    {
+      "name": "task-1323-20m",
+      "spawn_scene": "res://enemies/base/proof/lod_proof_20m.tscn",
+      "spawn_position": [0, 0, 0],
+      "focus_offset": [0, 0, 0],
+      "focus_look_at_offset": [0, -0.6, -20]
+    }
+  ]
+}

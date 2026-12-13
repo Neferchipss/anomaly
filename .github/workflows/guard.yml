@@ -10,6 +10,12 @@ permissions:
   issues: read
   pull-requests: read
 
+# Only the newest guard run per PR matters: label and body edits used to queue one full run each (19 waiting on
+# 2026-12-12). A newer event cancels the older run.
+concurrency:
+  group: guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   guard:
     runs-on: ubuntu-latest

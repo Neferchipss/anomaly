@@ -1,5 +1,6 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
+[ext_resource type="Script" path="res://art/env/level3/l3_decals.gd" id="l3decals_script"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter"]
@@ -19,8 +20,15 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://art/env/level3/bazaar_surface.gdshader" id="20_surface"]
 [ext_resource type="Script" path="res://art/env/level3/bazaar_prop.gd" id="21_prop"]
+[ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="bcl_830"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_bazaar_dressing.tscn" id="22_dress"]
 [ext_resource type="Script" path="res://levels/level3/l3_ink_merge.gd" id="30_inkmerge"]
+[ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="l3tex_ground"]
+[ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_plaster_mudbrick.png" id="l3tex_trim_plaster_mudbrick"]
+[ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_tin_wood.png" id="l3tex_trim_tin_wood"]
+[ext_resource type="NavigationMesh" path="res://levels/level3/l3_a1_slanted_bazaar_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l3_a1_slanted_bazaar_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="m_street"]
 shader = ExtResource("20_surface")
@@ -31,6 +39,12 @@ shader_parameter/ink_color = Color(0.1647, 0.1255, 0.1020, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_floor_tex = ExtResource("l3tex_ground")
+shader_parameter/detail_floor_mean = Vector3(0.5629, 0.3381, 0.1558)
+shader_parameter/detail_floor_tile_m = 5.0
+shader_parameter/detail_floor_strength = 0.5
+shader_parameter/pattern_strength = 0.3
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_bldg"]
 shader = ExtResource("20_surface")
@@ -41,6 +55,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_plaster_mudbrick")
+shader_parameter/detail_band_px = Vector2(6.0, 250.0)
+shader_parameter/detail_ppm = 100.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.6055, 0.3655, 0.1371)
+shader_parameter/detail_strength = 0.75
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_roof"]
 shader = ExtResource("20_surface")
@@ -61,6 +83,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(556.0, 704.0)
+shader_parameter/detail_ppm = 200.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3929, 0.2421, 0.1211)
+shader_parameter/detail_strength = 0.65
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_hull"]
 shader = ExtResource("20_surface")
@@ -91,6 +121,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(556.0, 704.0)
+shader_parameter/detail_ppm = 200.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3929, 0.2421, 0.1211)
+shader_parameter/detail_strength = 0.65
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_cart"]
 shader = ExtResource("20_surface")
@@ -101,6 +139,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(556.0, 704.0)
+shader_parameter/detail_ppm = 200.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3929, 0.2421, 0.1211)
+shader_parameter/detail_strength = 0.65
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_perch"]
 shader = ExtResource("20_surface")
@@ -111,6 +157,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(6.0, 248.0)
+shader_parameter/detail_ppm = 140.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3575, 0.2153, 0.1148)
+shader_parameter/detail_strength = 0.7
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_wall"]
 shader = ExtResource("20_surface")
@@ -121,6 +175,14 @@ shader_parameter/ink_color = Color(0.1647, 0.1176, 0.0941, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_plaster_mudbrick")
+shader_parameter/detail_band_px = Vector2(262.0, 468.0)
+shader_parameter/detail_ppm = 170.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.4186, 0.1970, 0.0732)
+shader_parameter/detail_strength = 0.7
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="ShaderMaterial" id="m_baffle"]
 shader = ExtResource("20_surface")
@@ -131,6 +193,14 @@ shader_parameter/ink_color = Color(0.2275, 0.1647, 0.1255, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
+shader_parameter/detail_tex = ExtResource("l3tex_trim_tin_wood")
+shader_parameter/detail_band_px = Vector2(556.0, 704.0)
+shader_parameter/detail_ppm = 200.0
+shader_parameter/detail_mirror = true
+shader_parameter/detail_mean = Vector3(0.3929, 0.2421, 0.1211)
+shader_parameter/detail_strength = 0.65
+shader_parameter/pattern_strength = 0.15
+shader_parameter/detail_hue = 0.45
 
 [sub_resource type="StandardMaterial3D" id="m_wreck"]
 albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
@@ -178,6 +248,10 @@ fog_depth_end = 180.0
 
 [node name="L3A1SlantedBazaar" type="Node3D"]
 
+[node name="Decals" type="Node3D" parent="."]
+script = ExtResource("l3decals_script")
+arena = "a1"
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
 
@@ -186,7 +260,9 @@ transform = Transform3D(0.939693, 0.283548, -0.191255, 0, 0.559193, 0.829038, 0.
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 1.2
 shadow_enabled = true
-directional_shadow_max_distance = 110.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.2
+directional_shadow_max_distance = 60.0
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -378,6 +454,7 @@ material = SubResource("m_perch")
 
 [node name="BusHull_1" type="CSGBox3D" parent="Geometry/BusHulls"]
 transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.5, 1.23509, 2.94696)
+layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
@@ -385,25 +462,27 @@ material = SubResource("m_hull")
 [node name="Cover" type="Node3D" parent="Geometry"]
 
 [node name="BusHull_1_StepCrate" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 0.39431, 0.77624, 4.96486)
+transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.25431, 0.83224, 6.19486)
 use_collision = true
 size = Vector3(1.6, 1.1, 1.6)
 material = SubResource("m_crate")
 
 [node name="BusHull_2" type="CSGBox3D" parent="Geometry/BusHulls"]
 transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -1.7, 0.7356, -8.0417)
+layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
 
 [node name="BusHull_2_StepCrate" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -0.59431, 0.27676, -6.0238)
+transform = Transform3D(0.81915, 0, -0.57358, 0.02604, 0.99897, 0.0372, 0.57298, -0.04541, 0.81831, -1.45431, 0.33276, -4.7938)
 use_collision = true
 size = Vector3(1.6, 1.1, 1.6)
 material = SubResource("m_crate")
 
 [node name="BusHull_3" type="CSGBox3D" parent="Geometry/BusHulls"]
 transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.8, 0.39505, -15.53396)
+layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
 material = SubResource("m_hull")
@@ -423,6 +502,7 @@ transform = Transform3D(0.98481, 0, 0.17365, -0.00788, 0.99897, 0.04472, -0.1734
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -432,6 +512,7 @@ transform = Transform3D(0.93969, 0, -0.34202, 0.01553, 0.99897, 0.04267, 0.34167
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -441,6 +522,7 @@ transform = Transform3D(0.90631, 0, 0.42262, -0.01919, 0.99897, 0.04115, -0.4221
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -450,6 +532,7 @@ transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, 3.7,
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
@@ -459,12 +542,13 @@ transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, -3.4
 
 [node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
 use_collision = true
 size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
 
 [node name="StallScreen_R1" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, -7, 4.74056, -19.03489)
+transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, -7, 4.77689, -18.23571)
 use_collision = true
 size = Vector3(3.4, 2.2, 0.3)
 material = SubResource("m_baffle")
@@ -552,49 +636,49 @@ material = SubResource("m_wall")
 [node name="Containment" type="Node3D" parent="."]
 
 [node name="Contain_West" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 7.25, 0)
 use_collision = true
-size = Vector3(1, 22, 62)
+size = Vector3(1, 22.5, 62)
 material = SubResource("m_wall")
 
 [node name="Contain_East" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 7.25, 0)
 use_collision = true
-size = Vector3(1, 22, 62)
+size = Vector3(1, 22.5, 62)
 material = SubResource("m_wall")
 
 [node name="Contain_North" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, 29.5)
 use_collision = true
-size = Vector3(28, 22, 1)
+size = Vector3(28, 22.5, 1)
 material = SubResource("m_wall")
 
 [node name="Contain_South" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, -29.5)
 use_collision = true
-size = Vector3(28, 22, 1)
+size = Vector3(28, 22.5, 1)
 material = SubResource("m_wall")
 
 [node name="Lip_West" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 17.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 18, 0)
 use_collision = true
 size = Vector3(2, 1, 60)
 material = SubResource("m_wall")
 
 [node name="Lip_East" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 17.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 18, 0)
 use_collision = true
 size = Vector3(2, 1, 60)
 material = SubResource("m_wall")
 
 [node name="Lip_North" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.5, 28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, 28)
 use_collision = true
 size = Vector3(26, 1, 2)
 material = SubResource("m_wall")
 
 [node name="Lip_South" type="CSGBox3D" parent="Containment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.5, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, -28)
 use_collision = true
 size = Vector3(26, 1, 2)
 material = SubResource("m_wall")
@@ -633,7 +717,7 @@ mesh = SubResource("bm_wreck")
 [node name="Shell" type="Node3D" parent="Geometry/BusHulls/BusHull_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_hull_a.glb"
+glb_path = "res://art/props/sam3d/wreck_bus.glb"
 
 [node name="TreadGouge" type="Node3D" parent="Geometry/BusHulls/BusHull_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, -2.61515)
@@ -648,12 +732,7 @@ glb_path = "res://art/env/level3/l3_step_crate.glb"
 [node name="Shell" type="Node3D" parent="Geometry/BusHulls/BusHull_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_hull_b.glb"
-
-[node name="TreadGouge" type="Node3D" parent="Geometry/BusHulls/BusHull_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, -2.96384)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_gouge_b.glb"
+glb_path = "res://art/props/sam3d/wreck_bus.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/BusHull_2_StepCrate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.55, 0)
@@ -663,12 +742,7 @@ glb_path = "res://art/env/level3/l3_step_crate.glb"
 [node name="Shell" type="Node3D" parent="Geometry/BusHulls/BusHull_3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_hull_a.glb"
-
-[node name="TreadGouge" type="Node3D" parent="Geometry/BusHulls/BusHull_3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, -3.13819)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_bus_gouge_a.glb"
+glb_path = "res://art/props/sam3d/wreck_bus.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/BusHull_3_StepCrate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.55, 0)
@@ -677,23 +751,23 @@ glb_path = "res://art/env/level3/l3_step_crate.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_b.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_2"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_a.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_3"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_b.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_a.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_5"]
 script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_cart_b.glb"
+glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/StallScreen_R1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
@@ -1112,6 +1186,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0.6)
 light_color = Color(1, 0.93, 0.8, 1)
 light_energy = 1.6
 omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="GrapplePoints" type="Node3D" parent="."]
 
@@ -1119,7 +1196,7 @@ omni_range = 9.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 8.00991, 18.6)
 
 [node name="Grapple_2_WestTower" parent="GrapplePoints" instance=ExtResource("grapple")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0, 7.85098, 15.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0, 9.7, 15.2)
 
 [node name="Grapple_3_EastPerch" parent="GrapplePoints" instance=ExtResource("grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 7.19257, -0.32694)
@@ -1169,8 +1246,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.67699, 25.81426)
 
 [node name="KiteOrbit1" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.39732, -2.52013)
-
-[node name="Arena" type="Node3D" parent="."]
 
 [node name="Arena" type="Node3D" parent="."]
 script = ExtResource("arena")
@@ -1270,5 +1345,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -1)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
+[node name="BreadcrumbLamps" type="Node3D" parent="."]
+script = ExtResource("bcl_830")
+arena_ids = Array[StringName]([&"l3_a1_slanted_bazaar"])
+
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -0.23, -23.4)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, -0.23, -25.9)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.4
+omni_range = 5.0
+
+[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.87, -25.9)
+light_color = Color(1, 0.9569, 0.8784, 1)
+light_energy = 0.5
+spot_range = 5.0
+spot_angle = 38.0
+
 [node name="InkMerge" type="Node3D" parent="."]
 script = ExtResource("30_inkmerge")
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]

@@ -18,6 +18,8 @@ const WARM_WHITE := Color("#fff4dc")
 
 var age_s: float = 0.0
 var life_s: float = 0.0
+## Longest sound started so far; the node outlives it so the player is not cut off.
+var sound_s: float = 0.0
 var _shapes: Array[Dictionary] = []
 var _light: OmniLight3D = null
 var _light_peak: float = 0.0
@@ -36,7 +38,7 @@ func step(dt: float) -> void:
 		return
 	age_s += dt
 	_apply(age_s)
-	if age_s >= life_s:
+	if age_s >= maxf(life_s, sound_s):
 		_running = false
 		queue_free()
 
@@ -118,6 +120,7 @@ func _play_sound(stream: AudioStreamWAV, volume_db: float = -6.0, pitch: float =
 	player.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	add_child(player)
 	player.play()
+	sound_s = maxf(sound_s, stream.get_length() / maxf(pitch, 0.01))
 
 
 ## A transform that lays a quad flat on the floor at `at`.

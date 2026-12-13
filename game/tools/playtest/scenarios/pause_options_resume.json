@@ -1,0 +1,27 @@
+{
+  "start": "res://levels/level1/level_1.tscn",
+  "max_total_s": 90,
+  "steps": [
+    {"kind": "wait", "s": 2.0},
+    {"kind": "mark", "label": "level1_running"},
+    {"kind": "press", "action": "pause", "hold_s": 0.1},
+    {"kind": "wait", "s": 0.6},
+    {"kind": "mark", "label": "pause_menu_open"},
+    {"kind": "ui_press", "button_text": "OPTIONS"},
+    {"kind": "wait", "s": 0.5},
+    {"kind": "ui_press", "button_text": "GAMEPLAY"},
+    {"kind": "wait", "s": 0.4},
+    {"kind": "mark", "label": "options_before"},
+    {"kind": "ui_press", "row_label": "DAMAGE NUMBER SIZE"},
+    {"kind": "wait", "s": 0.4},
+    {"kind": "mark", "label": "options_damage_number_size_changed"},
+    {"kind": "ui_press", "button_text": "BACK"},
+    {"kind": "wait", "s": 0.5},
+    {"kind": "mark", "label": "back_on_pause_menu"},
+    {"kind": "ui_press", "button_text": "RESUME"},
+    {"kind": "wait", "s": 0.6},
+    {"kind": "mark", "label": "resumed_before_moving"},
+    {"kind": "press", "action": "move", "dir": "forward", "hold_s": 2.0},
+    {"kind": "mark", "label": "player_moved_after_resume"}
+  ]
+}

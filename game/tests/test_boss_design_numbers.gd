@@ -82,3 +82,35 @@ func _collect_geysers(node: Node, out: Array[SlagGeyser]) -> void:
 		out.append(node as SlagGeyser)
 	for child: Node in node.get_children():
 		_collect_geysers(child, out)
+
+
+## #1604: mounted the way the stage mounts it (at `BossAnchor`, the plinth top 1.5 m above the hall
+## floor), the cables lie on the hall floor with their anchors 16-17 m up, the valves sit 9-11 m up
+## and the Core's base sits on the plinth.
+func test_mounted_at_the_anchor_parts_meet_the_hall() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	await tree.process_frame
+	const PLINTH_TOP := 1.5
+	var anchor := Node3D.new()
+	anchor.position = Vector3(0.0, PLINTH_TOP, 0.0)
+	tree.root.add_child(anchor)
+	var heart: BossController = (load("res://enemies/boss/boss_heart.tscn") as PackedScene).instantiate()
+	heart.auto_advance = false
+	anchor.add_child(heart)
+	while not heart.is_node_ready():
+		await tree.process_frame
+	for cable: BossCable in heart.cables:
+		if absf(cable.floor_y) > 0.05:
+			_failed.append("%s floor_y is %s, the hall floor is 0" % [cable.name, cable.floor_y])
+		var top: float = cable.anchor.global_position.y
+		if top < 16.0 or top > 17.0:
+			_failed.append("%s anchor is %s m up, design says 16-17 m" % [cable.name, top])
+	for i: int in 3:
+		var y: float = heart.core.get_valve_hitbox(i).global_position.y
+		if y < 9.0 or y > 11.0:
+			_failed.append("valve %d is %s m up, design says 9-11 m" % [i, y])
+	var base: float = heart.core.global_position.y + heart.core.get_hang_height()
+	if absf(base - PLINTH_TOP) > 0.3:
+		_failed.append("the Core's base is at %s m, the plinth top is %s m" % [base, PLINTH_TOP])
+	anchor.get_parent().remove_child(anchor)
+	anchor.free()

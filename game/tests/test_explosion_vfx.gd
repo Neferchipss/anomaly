@@ -23,6 +23,10 @@ func _mount_vfx(low_quality: bool = false) -> Dictionary:
 	vfx.low_quality = low_quality
 	root.add_child(vfx)
 	tree.root.add_child(root)
+	# Run alone (or first), the file starts before the tree has processed a frame, so `_ready` (which
+	# builds the pool and listens for Events.explosion) runs a frame later (#1668). Wait for it.
+	while not vfx.is_node_ready():
+		await tree.process_frame
 	return {"tree": tree, "root": root, "vfx": vfx}
 
 
@@ -36,7 +40,7 @@ func _unmount(ctx: Dictionary) -> void:
 
 
 func test_explosion_activates_one_pooled_effect_and_clears_within_0_8s() -> void:
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 
 	if vfx.get_active_explosion_count() != 0:
@@ -79,7 +83,7 @@ func test_explosion_activates_one_pooled_effect_and_clears_within_0_8s() -> void
 
 
 func test_radius_scales_fireball_shockring_and_debris() -> void:
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 
 	Events.explosion.emit(Vector3.ZERO, 2.5, 12.0, null)
@@ -107,7 +111,7 @@ func test_radius_scales_fireball_shockring_and_debris() -> void:
 
 
 func test_pool_reuses_slots_with_zero_node_allocations() -> void:
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 
 	var initial_nodes: int = _count_subtree_nodes(vfx)
@@ -129,7 +133,7 @@ func test_pool_reuses_slots_with_zero_node_allocations() -> void:
 
 
 func test_low_quality_reduces_counts_and_skips_dynamic_light() -> void:
-	var hi_ctx: Dictionary = _mount_vfx(false)
+	var hi_ctx: Dictionary = await _mount_vfx(false)
 	var hi_vfx: ExplosionVfxScript = hi_ctx["vfx"]
 	Events.explosion.emit(Vector3.ZERO, 5.0, 22.0, null)
 	var hi_lobes: int = hi_vfx.get_active_fireball_lobe_count()
@@ -139,7 +143,7 @@ func test_low_quality_reduces_counts_and_skips_dynamic_light() -> void:
 	var hi_light_vis: bool = hi_light.visible
 	_unmount(hi_ctx)
 
-	var lo_ctx: Dictionary = _mount_vfx(true)
+	var lo_ctx: Dictionary = await _mount_vfx(true)
 	var lo_vfx: ExplosionVfxScript = lo_ctx["vfx"]
 	Events.explosion.emit(Vector3.ZERO, 5.0, 22.0, null)
 	var lo_lobes: int = lo_vfx.get_active_fireball_lobe_count()
@@ -177,7 +181,7 @@ func test_blast_sound_asset_exists_and_plays_on_explosion() -> void:
 	if wav.get_length() < 0.4 or wav.get_length() > 1.5:
 		fail("unexpected blast WAV duration %.3f s" % wav.get_length())
 
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 	Events.explosion.emit(Vector3(0.0, 0.5, -5.0), 5.0, 22.0, null)
 	if not vfx.get_last_audio_played():
@@ -204,3 +208,39 @@ func _count_subtree_nodes(node: Node) -> int:
 	for child: Node in node.get_children():
 		count += _count_subtree_nodes(child)
 	return count
+
+
+## Swaps in a stub scene the way a level change does, then puts the test runner's scene back.
+func _change_scene(tree: SceneTree) -> void:
+	var previous: Node = tree.current_scene
+	var stub := Node3D.new()
+	tree.change_scene_to_node(stub)
+	await tree.scene_changed
+	await tree.process_frame
+	if is_instance_valid(previous) and previous.is_inside_tree():
+		tree.current_scene = previous
+	if is_instance_valid(stub):
+		if stub.is_inside_tree():
+			stub.get_parent().remove_child(stub)
+		stub.free()
+
+
+func test_scene_change_and_restart_cut_a_blast_in_progress() -> void:
+	var ctx: Dictionary = await _mount_vfx()
+	var tree: SceneTree = ctx["tree"]
+	var vfx: ExplosionVfxScript = ctx["vfx"]
+
+	Events.explosion.emit(Vector3.ZERO, 5.0, 22.0, null)
+	if vfx.get_active_explosion_count() != 1:
+		fail("setup should start 1 blast, got %d" % vfx.get_active_explosion_count())
+	await _change_scene(tree)
+	if vfx.get_active_explosion_count() != 0 or vfx.get_active_debris_count() != 0:
+		fail("a new scene should not show the last level's blast (blasts=%d debris=%d)" % [
+			vfx.get_active_explosion_count(), vfx.get_active_debris_count()])
+
+	Events.explosion.emit(Vector3.ZERO, 5.0, 22.0, null)
+	Events.restart_requested.emit()
+	if vfx.get_active_explosion_count() != 0:
+		fail("a same-scene restart should cut a blast in progress, got %d" % vfx.get_active_explosion_count())
+
+	_unmount(ctx)

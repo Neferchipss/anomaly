@@ -466,9 +466,10 @@ grow_vertical = 0
 mouse_filter = 2
 
 [node name="ControlsHintLabel" type="Label" parent="MenuRoot/FooterBar"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "[W/S · ↑↓ · D-PAD] NAVIGATE     [ENTER · SPACE · A] SELECT     [ESC · B] BACK"
+text = "NAVIGATE / SELECT / BACK"
 label_settings = SubResource("footer_text")
 
 [node name="BuildTagLabel" type="Label" parent="MenuRoot/FooterBar"]

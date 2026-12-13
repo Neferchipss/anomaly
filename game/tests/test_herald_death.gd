@@ -42,13 +42,15 @@ func _run_kill(by_weakpoint: bool, gore: bool) -> Dictionary:
 	var tilt0: float = visual.rotation.x
 	herald.get(&"damageable").call(&"force_kill", null, by_weakpoint)
 	var out: Dictionary = {"kills_at_death": _kills}
-	await tree.create_timer(0.1, true, false, true).timeout
+	# Game-time timers, the same clock as the topple tween. Timers that ignore time scale count wall time, so one
+	# long frame (sounds loading after another test file) ended them before the fall was over (#1527).
+	await tree.create_timer(0.1).timeout
 	out["dying"] = bool(visual.call(&"is_dying"))
 	out["ink"] = tree.get_nodes_in_group(&"herald_death_ink").size()
 	out["sparks"] = tree.get_nodes_in_group(&"herald_death_sparks").size()
-	await tree.create_timer(1.4, true, false, true).timeout
+	await tree.create_timer(1.4).timeout
 	out["tilt"] = visual.rotation.x - tilt0
-	await tree.create_timer(2.8, true, false, true).timeout # ~4.3 s after death
+	await tree.create_timer(2.8).timeout # ~4.3 s after death
 	out["herald_freed"] = not is_instance_valid(herald)
 	out["pieces_left"] = tree.get_nodes_in_group(&"herald_death_ink").size() \
 			+ tree.get_nodes_in_group(&"herald_death_sparks").size()

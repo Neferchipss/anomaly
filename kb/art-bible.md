@@ -25,7 +25,7 @@ Measured from the moodboard swatches (`ffmpeg` pixel samples, 2026-12-07). Each 
 |---|---|---|---|---|
 | 1 Abandoned Outskirts | `#c1ac91` dusty sand | `#b2956d` tan | `#505358` slate | bleached, quiet; broken buildings, garbage dumps |
 | 2 Outpost 1 (junkyard) | `#d2bb8d` warm cream | `#956544` rust | `#312b2d` charcoal | warm, cluttered, few enemies |
-| 3 The Street | _(no swatch; from refs: warm sunlit stacks of shanties, billboards)_ | | | NEFER to confirm |
+| 3 The Street | `#d9a35b` ochre | `#c46b45` terracotta | `#3b2f2c` warm shadow | faded teal `#4f8a8b` and cream `#e8d5b0` accents; NEFER approved 2026-12-11 |
 | 4 Outpost 2 (military) | `#afb46e` olive | `#a49657` khaki | `#363a23` dark olive | militarised, the huge fighting area |
 | 5 Inside the Factory | `#cda67d` tan | `#793d3d` crimson | `#2f393b` teal-grey / `#281819` maroon | industrial; teal darkness with red-coral lights |
 | Sky (all outdoor) | `#d96743` sunset orange | `#397d8a` teal | `#6f7376` haze | the wreck reads dark maroon-brown against it |

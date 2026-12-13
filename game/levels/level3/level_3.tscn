@@ -1,14 +1,14 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/level_3.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
-[ext_resource type="PackedScene" path="res://levels/level3/l3_c3a_shanty_overpass.tscn" id="3_shanty"]
-[ext_resource type="PackedScene" path="res://levels/level3/l3_a1_slanted_bazaar.tscn" id="4_a1"]
-[ext_resource type="PackedScene" path="res://levels/level3/l3_c3b_blast_breach.tscn" id="5_breach"]
-[ext_resource type="PackedScene" path="res://levels/level3/l3_a2_overpass_plaza.tscn" id="6_a2"]
-[ext_resource type="PackedScene" path="res://levels/level3/l3_ledger_layer.tscn" id="20_ledger"]
-[ext_resource type="PackedScene" path="res://levels/level3/l3_street_dressing.tscn" id="21_dressing"]
-[ext_resource type="PackedScene" path="res://levels/level3/dump/l3_dump.tscn" id="22_dump"]
+[ext_resource type="PackedScene" path="res://levels/level4/l4_a1_checkpoint_rampart.tscn" id="3_rampart"]
+[ext_resource type="PackedScene" path="res://levels/level4/l4_a2_killing_yard.tscn" id="4_yard"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_a1_furnace_foundry.tscn" id="5_foundry"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_ledger_layer.tscn" id="20_ledger"]
+[ext_resource type="PackedScene" path="res://levels/level4/l4_dressing.tscn" id="21_dress4"]
+[ext_resource type="PackedScene" path="res://levels/level4/l4_ledger_layer.tscn" id="23_ledger4"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_foundry_dressing.tscn" id="22_dress5"]
 [ext_resource type="PackedScene" path="res://audio/ambience/traversal_ambience.tscn" id="8_ambience"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="10_hud"]
@@ -17,107 +17,203 @@
 [ext_resource type="PackedScene" path="res://audio/combat_music.tscn" id="13_music"]
 [ext_resource type="Resource" path="res://audio/music/arena_l3/arena_l3.tres" id="14_trackset"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
+[ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
+[ext_resource type="PackedScene" path="res://levels/props/wreck_backdrop.tscn" id="97_wreck"]
 [ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="902_claw_audio"]
 [ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="903_pouncer_audio"]
+[ext_resource type="Script" path="res://levels/level3/l3_shortcut.gd" id="30_shortcut"]
+[ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="31_hook"]
+[ext_resource type="PackedScene" path="res://systems/secret/secret_padlock.tscn" id="32_padlock"]
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="33_chevron"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
-size = Vector3(4.6, 3.6, 1.5)
+size = Vector3(4.4, 3.2, 1.5)
 
-[sub_resource type="BoxShape3D" id="entry_shape"]
-size = Vector3(8, 4, 1)
-
-[sub_resource type="StandardMaterial3D" id="m_exit"]
-albedo_color = Color(0.231, 0.208, 0.196, 1)
+[sub_resource type="StandardMaterial3D" id="m_wall"]
+albedo_color = Color(0.24, 0.24, 0.23, 1)
 roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="m_frame"]
-albedo_color = Color(1, 0.956, 0.878, 1)
+[sub_resource type="StandardMaterial3D" id="m_floor"]
+albedo_color = Color(0.19, 0.19, 0.21, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_warm"]
+albedo_color = Color(1, 0.957, 0.878, 1)
 emission_enabled = true
-emission = Color(1, 0.956, 0.878, 1)
-emission_energy_multiplier = 0.8
+emission = Color(1, 0.957, 0.878, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="ShaderMaterial" id="m_chevron"]
+shader = ExtResource("33_chevron")
+shader_parameter/stripe_period_m = 0.36
+shader_parameter/band_half_height_m = 0.25
+shader_parameter/border_width_m = 0.028
+
+[sub_resource type="BoxMesh" id="mesh_drop_strip"]
+size = Vector3(3.6, 0.5, 0.06)
+
+[sub_resource type="BoxMesh" id="mesh_post_strip"]
+size = Vector3(1.2, 0.5, 0.02)
+
+[sub_resource type="BoxMesh" id="mesh_post"]
+size = Vector3(1.2, 1.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="shape_post"]
+size = Vector3(1.2, 1.5, 0.3)
 
 [node name="Level3" type="Node3D"]
 script = ExtResource("1_level")
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.05, -2)
 
-[node name="ShantyOverpass" parent="." instance=ExtResource("3_shanty")]
+[node name="A1CheckpointRampart" parent="." instance=ExtResource("3_rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, -19.6)
 
-[node name="A1SlantedBazaar" parent="." instance=ExtResource("4_a1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.72, -257.4)
+[node name="A2KillingYard" parent="." instance=ExtResource("4_yard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -71.5)
 
-[node name="BlastBreach" parent="." instance=ExtResource("5_breach")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.82, -288.9)
-
-[node name="A2OverpassPlaza" parent="." instance=ExtResource("6_a2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.37, -544.8)
+[node name="A1Foundry" parent="." instance=ExtResource("5_foundry")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -133)
 
 [node name="L3Ledger" parent="." instance=ExtResource("20_ledger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 22, 125.4)
 
-[node name="StreetDressing" parent="." instance=ExtResource("21_dressing")]
+[node name="L4Ledger" parent="." instance=ExtResource("23_ledger4")]
 
-[node name="Dump" parent="." instance=ExtResource("22_dump")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -210)
+[node name="Dressing" parent="." instance=ExtResource("21_dress4")]
 
-[node name="BreachEntry" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.8, -287.0)
-monitoring = true
+[node name="FoundryDressing" parent="." instance=ExtResource("22_dress5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 22, 125.4)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="BreachEntry"]
-shape = SubResource("entry_shape")
+[node name="Seams" type="Node3D" parent="."]
 
-[node name="ExitCorridor" type="Node3D" parent="."]
-
-[node name="Floor" type="CSGBox3D" parent="ExitCorridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -5.87, -578)
+[node name="RampartJambW" type="CSGBox3D" parent="Seams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 10.6, -39.9)
 use_collision = true
-size = Vector3(5.6, 1, 15)
-material = SubResource("m_exit")
+size = Vector3(0.9, 4.2, 0.4)
+material = SubResource("m_wall")
 
-[node name="WallW" type="CSGBox3D" parent="ExitCorridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, -1.37, -578)
+[node name="RampartJambE" type="CSGBox3D" parent="Seams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 10.6, -39.9)
 use_collision = true
-size = Vector3(0.8, 9, 15)
-material = SubResource("m_exit")
+size = Vector3(0.9, 4.2, 0.4)
+material = SubResource("m_wall")
 
-[node name="WallE" type="CSGBox3D" parent="ExitCorridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, -1.37, -578)
+[node name="FoundryLintel" type="CSGBox3D" parent="Seams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 10.4, -102.4)
 use_collision = true
-size = Vector3(0.8, 9, 15)
-material = SubResource("m_exit")
+size = Vector3(6.8, 2.4, 0.4)
+material = SubResource("m_wall")
 
-[node name="Ceiling" type="CSGBox3D" parent="ExitCorridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.77, -578)
+[node name="ExitRun" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -159)
+
+[node name="Floor" type="CSGBox3D" parent="ExitRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -5.2)
 use_collision = true
-size = Vector3(5.6, 0.8, 15)
-material = SubResource("m_exit")
+size = Vector3(5.6, 1, 10.4)
+material = SubResource("m_floor")
 
-[node name="End" type="CSGBox3D" parent="ExitCorridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -1.37, -585.4)
+[node name="WallWest" type="CSGBox3D" parent="ExitRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.5, -5.2)
 use_collision = true
-size = Vector3(5.6, 9, 0.8)
-material = SubResource("m_exit")
+size = Vector3(0.8, 7, 10.4)
+material = SubResource("m_wall")
 
-[node name="GateFrame" type="CSGBox3D" parent="ExitCorridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -2.6, -584.9)
-size = Vector3(3.6, 5.4, 0.2)
-material = SubResource("m_frame")
+[node name="WallEast" type="CSGBox3D" parent="ExitRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 2.5, -5.2)
+use_collision = true
+size = Vector3(0.8, 7, 10.4)
+material = SubResource("m_wall")
 
-[node name="GateLight" type="OmniLight3D" parent="ExitCorridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -2.5, -582)
-light_color = Color(1, 0.956, 0.878, 1)
-light_energy = 2.0
-omni_range = 10.0
+[node name="WallBack" type="CSGBox3D" parent="ExitRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -10.8)
+use_collision = true
+size = Vector3(5.6, 7, 0.8)
+material = SubResource("m_wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="ExitRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -5.2)
+use_collision = true
+size = Vector3(5.6, 0.8, 10.4)
+material = SubResource("m_wall")
+
+[node name="ExitFrame" type="CSGBox3D" parent="ExitRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -10.3)
+size = Vector3(3.2, 3.2, 0.2)
+material = SubResource("m_warm")
+
+[node name="ExitWarm" type="OmniLight3D" parent="ExitRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -8)
+light_color = Color(1, 0.957, 0.878, 1)
+light_energy = 1.2
+omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="LevelExit" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -3.6, -582.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.6, -167)
 script = ExtResource("2_exit")
 level_id = &"level_3"
-required_arena_ids = Array[StringName]([&"l3_a1_slanted_bazaar", &"l3_a2_overpass_plaza"])
+required_arena_ids = Array[StringName]([&"l4_a1_checkpoint_rampart", &"l4_a2_killing_yard", &"l5_a1_furnace_foundry"])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LevelExit"]
 shape = SubResource("exit_shape")
+
+[node name="ShortcutYard" type="Node3D" parent="."]
+script = ExtResource("30_shortcut")
+arena_id = &"l4_a2_killing_yard"
+
+[node name="Hook" parent="ShortcutYard" instance=ExtResource("31_hook")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.9, -44.6)
+enabled = false
+
+[node name="Post" type="StaticBody3D" parent="ShortcutYard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 11.75, -90.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="ShortcutYard/Post"]
+mesh = SubResource("mesh_post")
+surface_material_override/0 = SubResource("m_wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShortcutYard/Post"]
+shape = SubResource("shape_post")
+
+[node name="Padlock" parent="ShortcutYard" instance=ExtResource("32_padlock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 11.9, -90.77)
+pocket = NodePath("..")
+
+[node name="Locked" type="Node3D" parent="ShortcutYard"]
+
+[node name="DropStrip" type="MeshInstance3D" parent="ShortcutYard/Locked"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, -47.53)
+mesh = SubResource("mesh_drop_strip")
+surface_material_override/0 = SubResource("m_chevron")
+
+[node name="PostStrip" type="MeshInstance3D" parent="ShortcutYard/Locked"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 12.15, -90.34)
+mesh = SubResource("mesh_post_strip")
+surface_material_override/0 = SubResource("m_chevron")
+
+[node name="Open" type="Node3D" parent="ShortcutYard"]
+visible = false
+
+[node name="DropStrip" type="MeshInstance3D" parent="ShortcutYard/Open"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, -47.53)
+mesh = SubResource("mesh_drop_strip")
+surface_material_override/0 = SubResource("m_warm")
+
+[node name="PostStrip" type="MeshInstance3D" parent="ShortcutYard/Open"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 12.15, -90.34)
+mesh = SubResource("mesh_post_strip")
+surface_material_override/0 = SubResource("m_warm")
+
+[node name="HookLight" type="OmniLight3D" parent="ShortcutYard/Open"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.5, -44.6)
+light_color = Color(1, 0.957, 0.878, 1)
+light_energy = 1.2
+omni_range = 6.0
 
 [node name="TraversalAmbience" parent="." instance=ExtResource("8_ambience")]
 bed = &"dead_street"
@@ -126,16 +222,23 @@ bed = &"dead_street"
 track_set = ExtResource("14_trackset")
 play_ambience_layer = false
 
+[node name="LedgerAudio" parent="." instance=ExtResource("97_ledger_audio")]
+
 [node name="LandingDust" parent="." instance=ExtResource("99_landing_dust")]
 
 [node name="Player" parent="." instance=ExtResource("9_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.05, -2)
 
 [node name="HUD" parent="." instance=ExtResource("10_hud")]
 
 [node name="DeathScreen" parent="." instance=ExtResource("11_death")]
 
 [node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
+
+[node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -700)
+view_distance_m = 700.0
+scale_factor = 0.75
 
 [node name="JackalClawAudio" parent="." instance=ExtResource("902_claw_audio")]
 

@@ -5,8 +5,8 @@ extends RefCounted
 
 const C4A := "res://levels/level4/l4_c4a_perimeter_trench.tscn"
 const C4B := "res://levels/level4/l4_c4b_armory_gallery.tscn"
-const MAX_WALK_SECONDS := 27.0
-const MIN_WALK_SECONDS := 18.0
+const MAX_WALK_SECONDS := 25.0
+const MIN_WALK_SECONDS := 20.0
 ## Reserved gameplay colours (kb/art-bible.md): never used for wayfinding lights or glowing exits.
 const RESERVED: Array[Color] = [
 	Color(1.0, 0.698, 0.1216), Color(0.2118, 0.9412, 1.0), Color(1.0, 0.1765, 0.2275), Color(0.6157, 1.0, 0.2902),
@@ -36,8 +36,9 @@ func test_c4a_perimeter_trench() -> void:
 			fail("C4A missing %s" % n)
 	if scene.find_child("Tooth_0_0", true, false) == null:
 		fail("C4A needs dragon's teeth")
-	if scene.find_child("GunBarrel_0", true, false) == null:
-		fail("C4A needs gun emplacements")
+	for i: int in 8:
+		if not _is_gun_barrel(scene, "GunBarrel_%d" % i):
+			fail("C4A needs gun emplacements: GunBarrel_%d" % i)
 	if not _walk_route(scene, "C4A", 2.0):
 		fail("C4A: a capsule cannot walk Start to End on foot")
 	var secs: float = _measure_walk_seconds(scene)
@@ -152,11 +153,28 @@ func _check_contained(scene: Node3D, starts: Array[Vector3], label: String) -> v
 	body.free()
 
 
+## #792: the pieces are baked, but a gun barrel is kept as its own mesh under its old name (bake_csg.gd `--keep`).
+## A barrel is a thin rod, 4.4 m long (its own Y axis) and at most 0.45 m across, at the height of its emplacement.
+func _is_gun_barrel(scene: Node3D, part: String) -> bool:
+	var barrel := scene.get_node_or_null("Geometry/Emplacements/%s" % part) as MeshInstance3D
+	if barrel == null or barrel.mesh == null or not barrel.visible:
+		return false
+	var size: Vector3 = barrel.mesh.get_aabb().size
+	return is_equal_approx(size.y, 4.4) and size.x <= 0.45 and size.z <= 0.45 \
+			and is_equal_approx(barrel.position.y, 5.14)
+
+
 func _check_colours(scene: Node3D, label: String) -> void:
 	var stack: Array[Node] = [scene]
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		stack.append_array(n.get_children())
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and n.name.begins_with("BakedMesh"):
+			var baked_mesh: Mesh = (n as MeshInstance3D).mesh
+			for s: int in baked_mesh.get_surface_count():
+				var bm := baked_mesh.surface_get_material(s) as StandardMaterial3D
+				if bm != null and (_reserved(bm.albedo_color) or (bm.emission_enabled and _reserved(bm.emission))):
+					fail("%s baked material on %s uses a reserved colour" % [label, n.name])
 		if n is Light3D and _reserved((n as Light3D).light_color):
 			fail("%s light %s uses a reserved colour" % [label, n.name])
 		if n is CSGShape3D:

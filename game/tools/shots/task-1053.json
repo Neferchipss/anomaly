@@ -1,0 +1,20 @@
+{
+  "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-1053-a1-street-north", "position": [0.0, 1.7, -16.0], "look_at": [0.0, 3.0, 14.0], "fov": 75 },
+    { "name": "task-1053-a1-west-stacks", "position": [3.0, 1.7, 2.0], "look_at": [-14.0, 3.0, 6.0], "fov": 75 },
+    {
+      "name": "task-1053-a2-plaza",
+      "spawn_scene": "res://levels/level3/l3_a2_overpass_plaza.tscn",
+      "spawn_position": [2000, 0, 0],
+      "focus_offset": [0.0, 1.7, -14.0],
+      "focus_look_at_offset": [0.0, 3.0, 12.0],
+      "fov": 75
+    }
+  ]
+}

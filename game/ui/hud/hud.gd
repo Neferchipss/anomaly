@@ -14,6 +14,10 @@ const SkillPointPromptScript := preload("res://ui/skills/skill_point_prompt.gd")
 
 ## The layout is authored at this size and scaled to the window.
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
+## Child layers drawn apart from the HUD root, hidden with it under a menu (#1834).
+const OVERLAY_PATHS: Array[NodePath] = [
+	^"DamageNumbers", ^"StoryCaptions", ^"LedgerToast", ^"ToolGetCard", ^"ParryFeedback",
+]
 const MODE_NAMES: Dictionary[StringName, String] = {
 	&"pistol": "PISTOL",
 	&"rifle": "ASSAULT RIFLE",
@@ -35,6 +39,9 @@ var _pulse_time: float = 0.0
 var _mag_base_color: Color = Color.WHITE
 var _status_label: Label
 var _hints: FirstUseHintsScript
+var _skill_point_prompt: SkillPointPromptScript
+## The pause menu (a child of this HUD) is open.
+var _pause_open: bool = false
 
 @onready var _root: Control = %Root
 @onready var _screen_edge_fx: ScreenEdgeFxScript = %ScreenEdgeFx
@@ -72,22 +79,94 @@ func _ready() -> void:
 	Events.rage_changed.connect(_on_rage_changed)
 	Events.rage_activated.connect(_on_rage_activated)
 	Events.rage_ended.connect(_on_rage_ended)
+	Events.tool_unlocked.connect(_on_tool_unlocked)
+	_refresh_rage_visibility()
+	# the player may be built after the HUD
+	_refresh_rage_visibility.call_deferred()
 	Events.satchels_changed.connect(_on_satchels_changed)
 	Events.grapple_target_changed.connect(_on_grapple_target_changed)
+	Events.player_died.connect(_on_player_died_or_respawned)
+	Events.player_respawned.connect(_on_player_died_or_respawned)
+	var pause_menu: Node = get_node_or_null(^"PauseMenu")
+	if pause_menu != null and pause_menu.has_signal(&"pause_changed"):
+		pause_menu.connect(&"pause_changed", _on_pause_changed)
 	_input_device.changed.connect(_on_device_changed)
-	add_child(SkillPointPromptScript.new())
+	_skill_point_prompt = SkillPointPromptScript.new()
+	add_child(_skill_point_prompt)
 	_hints = FirstUseHintsScript.new()
 	_hints.flash_source = _screen_edge_fx
 	_root.add_child(_hints)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 	_refresh()
+	# The end cards are instanced in levels and may not be in the tree yet (#1600).
+	_connect_end_cards.call_deferred()
 
 
 func _notification(what: int) -> void:
 	# keys can be rebound in the pause menu while a prompt is on screen
 	if what == NOTIFICATION_UNPAUSED and is_node_ready():
 		_on_device_changed(_input_device.using_gamepad)
+
+
+## True while the pause menu, the death screen or a Level Clear / ending card covers the HUD. Their
+## backdrops are translucent, so the HUD parts are hidden rather than left showing through (#1398, #1600).
+func is_covered_by_menu() -> bool:
+	return _pause_open or _death_screen_open() or _end_card_open()
+
+
+func _death_screen_open() -> bool:
+	return _any_open(&"death_screen")
+
+
+func _end_card_open() -> bool:
+	return _any_open(&"end_card")
+
+
+func _any_open(group: StringName) -> bool:
+	if not is_inside_tree():
+		return false
+	for screen: Node in get_tree().get_nodes_in_group(group):
+		if screen.has_method(&"is_open") and bool(screen.call(&"is_open")):
+			return true
+	return false
+
+
+## Hears each end card open and close, so the HUD hides under it and comes back after.
+func _connect_end_cards() -> void:
+	if not is_inside_tree():
+		return
+	for card: Node in get_tree().get_nodes_in_group(&"end_card"):
+		for sig: StringName in [&"opened", &"closed"]:
+			if card.has_signal(sig) and not card.is_connected(sig, _update_menu_cover):
+				card.connect(sig, _update_menu_cover)
+
+
+func _on_pause_changed(is_paused: bool) -> void:
+	_pause_open = is_paused
+	_update_menu_cover()
+
+
+func _on_player_died_or_respawned() -> void:
+	# The death screen opens and closes on these same signals; look once its handler has run.
+	_update_menu_cover.call_deferred()
+
+
+## Hides the combat HUD (Rage bar, health, ammo, satchels, prompts, crosshair) and the other
+## overlays (damage numbers, captions, Ledger notes, pick-up card, parry burst, skill-point prompt)
+## while a menu covers them, and shows them again when it closes. The pause menu stays.
+## Runs from signals, so it works while the tree is paused.
+func _update_menu_cover() -> void:
+	if not is_inside_tree():
+		return
+	var shown: bool = not is_covered_by_menu()
+	_root.visible = shown
+	for path: NodePath in OVERLAY_PATHS:
+		var overlay: CanvasLayer = get_node_or_null(path) as CanvasLayer
+		if overlay != null:
+			overlay.visible = shown
+	if _skill_point_prompt != null:
+		_skill_point_prompt.visible = shown
 
 
 func _fit_to_viewport() -> void:
@@ -182,6 +261,21 @@ func _on_player_health_changed(health: float, max_health: float) -> void:
 func _on_player_damaged(_amount: float, _health_left: float, _source: Node) -> void:
 	_health_panel.trigger_damage_flash()
 	_screen_edge_fx.trigger_damage_flash()
+
+
+## The Rage bar stays hidden while the player's Rage is locked (Level 1 before the Windmill Basin).
+func _refresh_rage_visibility() -> void:
+	var player: Node = get_tree().get_first_node_in_group(&"player")
+	if player == null and get_tree().current_scene != null:
+		var found: Array[Node] = get_tree().current_scene.find_children("*", "Player", true, false)
+		player = found[0] if not found.is_empty() else null
+	var rage: Node = player.get_node_or_null(^"Rage") if player != null else null
+	_rage_bar.visible = rage == null or not rage.has_method(&"is_unlocked") or bool(rage.call(&"is_unlocked"))
+
+
+func _on_tool_unlocked(tool: StringName) -> void:
+	if tool == &"rage":
+		_rage_bar.visible = true
 
 
 func _on_rage_changed(value: float) -> void:

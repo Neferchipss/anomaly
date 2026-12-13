@@ -4,6 +4,9 @@ render_mode unshaded, cull_disabled, depth_draw_never, skip_vertex_transform;
 group_uniforms state;
 uniform float highlighted : hint_range(0.0, 1.0) = 0.0;
 uniform float pulse_time = 0.0;
+uniform float ring_alpha : hint_range(0.0, 1.0) = 1.0;
+uniform float idle_pulse : hint_range(0.0, 1.0) = 0.0; // slow 0.8 Hz breath on a usable hook
+uniform float drain : hint_range(0.0, 1.0) = 0.0; // same-point lock left: that much of the ring is ink
 
 group_uniforms colours;
 uniform vec4 ink_color : source_color = vec4(0.0784, 0.0627, 0.0706, 1.0); // #141012 art bible ink
@@ -39,6 +42,7 @@ void vertex() {
 void fragment() {
 	// Normalized [-1, 1] space across the 1.95 m billboard quad (1.0 = 0.975 m world radius).
 	vec2 p = (UV - 0.5) * 2.0;
+	p /= 1.0 + idle_pulse * 0.08 * sin(pulse_time * TAU * 0.8);
 	float r = length(p);
 
 	// 1. Primary signifier ring (always shown when enabled) + 4 crisp cardinal ticks.
@@ -92,6 +96,11 @@ void fragment() {
 	float fill_mask = smoothstep(aa, -aa, d_fill);
 
 	vec3 active_fill = mix(idle_ring_color.rgb, highlight_color.rgb * highlight_boost, highlighted);
+	if (drain > 0.0) {
+		// 0 at 12 o'clock, growing clockwise; chalk sweeps back in as the lock runs out.
+		float turn = fract(atan(p.x, -p.y) / TAU + 1.0);
+		fill_mask *= 1.0 - step(1.0 - drain, turn);
+	}
 	ALBEDO = mix(ink_color.rgb, active_fill, fill_mask);
-	ALPHA = ink_mask;
+	ALPHA = ink_mask * ring_alpha;
 }
