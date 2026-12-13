@@ -1,5 +1,6 @@
 [gd_scene load_steps=54 format=3]
 
+[ext_resource type="Script" path="res://levels/props/ramp_fill.gd" id="ramp_fill"]
 [ext_resource type="Script" path="res://levels/level1/breadcrumb_lamps.gd" id="l2_breadcrumb"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
@@ -1054,6 +1055,46 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.6, -12.5)
 
 [node name="AmmoRifle_BalconySW" parent="PickupSpots" instance=ExtResource("ammo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 2.6, 12.5)
+
+[node name="RampFills" type="Node3D" parent="."]
+
+[node name="RampDown_NW" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.875, -0.4841, 0, 0.4841, 0.875, -8.25, 1.125, -6.65)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(2.5, 0.4, 5.3712)
+material_sources = Array[NodePath]([NodePath("../../Geometry/Ramps/RampDown_NW"), NodePath("../../BakedMeshes/BakedMesh_7_m_ramp")])
+
+[node name="RampDown_NE" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.875, -0.4841, 0, 0.4841, 0.875, 8.25, 1.125, -6.65)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(2.5, 0.4, 5.3712)
+material_sources = Array[NodePath]([NodePath("../../Geometry/Ramps/RampDown_NE"), NodePath("../../BakedMeshes/BakedMesh_7_m_ramp")])
+
+[node name="RampDown_SW" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.875, 0.4841, 0, -0.4841, 0.875, -8.25, 1.125, 6.65)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(2.5, 0.4, 5.3712)
+material_sources = Array[NodePath]([NodePath("../../Geometry/Ramps/RampDown_SW"), NodePath("../../BakedMeshes/BakedMesh_7_m_ramp")])
+
+[node name="RampDown_SE" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.875, 0.4841, 0, -0.4841, 0.875, 8.25, 1.125, 6.65)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(2.5, 0.4, 5.3712)
+material_sources = Array[NodePath]([NodePath("../../Geometry/Ramps/RampDown_SE"), NodePath("../../BakedMeshes/BakedMesh_7_m_ramp")])
+
+[node name="RampUp_NW" type="Node3D" parent="RampFills"]
+transform = Transform3D(0.9041, 0.4274, 0, -0.4274, 0.9041, 0, 0, 0, 1, -9.25, 3.7192, -13)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(6.0836, 0.4, 2.4)
+floor_y = 2.6
+material_sources = Array[NodePath]([NodePath("../../Geometry/Ramps/RampUp_NW"), NodePath("../../BakedMeshes/BakedMesh_7_m_ramp")])
+
+[node name="RampUp_SE" type="Node3D" parent="RampFills"]
+transform = Transform3D(0.9041, -0.4274, 0, 0.4274, 0.9041, 0, 0, 0, 1, 9.25, 3.7192, 13)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(6.0836, 0.4, 2.4)
+floor_y = 2.6
+material_sources = Array[NodePath]([NodePath("../../Geometry/Ramps/RampUp_SE"), NodePath("../../BakedMeshes/BakedMesh_7_m_ramp")])
 
 [node name="Arena" type="Node3D" parent="."]
 script = ExtResource("arena")
