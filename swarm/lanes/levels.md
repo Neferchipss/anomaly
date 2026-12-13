@@ -65,6 +65,7 @@ Level 5 has one real arena plus the boss stage. The cut list in DESIGN.md -> "De
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
+- Lighter kit pieces (#1793): `make_kit_lite.py` drops bolt-sized parts before any collapse. A collapse smears the panel lines of a walked-on deck. After rebuilding a `kit_lite/` glb, run a headless test (it imports) before `capture`, or the shots show the old mesh.
 - `game/tools/shots/task-<n>.json` is allowed by the PR guard (keep it in the PR so the orchestrator can re-run your exact proof capture; outputs PNGs to git-ignored `game/proof_out/`); any other file in `game/tools/` is still lane core.
 - CSG collision appears after the scene is in the tree: tests wait a few `physics_frame`s before raycasting.
 - Props with per-instance visual state (`GrapplePoint` highlight/disabled) should duplicate mutable materials in `_ready()` and assign `material_override`, not just set `resource_local_to_scene`, so runtime toggling never leaks across sibling instances.
