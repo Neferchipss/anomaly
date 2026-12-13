@@ -64,6 +64,7 @@ Level 5 has one real arena plus the boss stage. The cut list in DESIGN.md -> "De
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
+- **Arena navmesh (#800):** after moving or adding walls, cover, ramps or spawn points in a combat arena, re-bake with `levels/nav/bake_navmesh.gd` (writes `<arena>_navmesh.res` and `levels/nav/<arena>_navlinks.tscn`; workers can call `bake_all(tree)` from a temporary test file) and run `test_level_navigation.gd`. Re-baking a CSG-baked piece with `tools/bake_csg.gd` drops the `NavRegion`/`NavLinks` nodes: add them back. Enemy bodies squeeze through gaps of 0.85 m, the navmesh needs more than 1 m; the bake links such squeezes and drops off roofs. New arenas go into the `ARENAS` list of both files. A link or other helper scene must not sit in `levels/level<n>/` under an `l<n>_` name: several tests treat every such file as an arena.
 - `game/tools/shots/task-<n>.json` is allowed by the PR guard (keep it in the PR so the orchestrator can re-run your exact proof capture; outputs PNGs to git-ignored `game/proof_out/`); any other file in `game/tools/` is still lane core.
 - CSG collision appears after the scene is in the tree: tests wait a few `physics_frame`s before raycasting.
 - Props with per-instance visual state (`GrapplePoint` highlight/disabled) should duplicate mutable materials in `_ready()` and assign `material_override`, not just set `resource_local_to_scene`, so runtime toggling never leaks across sibling instances.

@@ -24,7 +24,7 @@
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="22_qu3ti"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="23_tbp5q"]
 [ext_resource type="NavigationMesh" path="res://levels/level1/l1_a1_dry_cistern_navmesh.res" id="nav_800"]
-[ext_resource type="PackedScene" path="res://levels/level1/l1_a1_dry_cistern_navlinks.tscn" id="navl_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l1_a1_dry_cistern_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)

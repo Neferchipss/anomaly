@@ -6,7 +6,7 @@ extends SceneTree
 ##
 ## Doors and shutters are left out of the bake: they move, and spawn points can sit behind them.
 ##
-## It also writes `<arena>_navlinks.tscn` (the scene's `NavLinks` node), the ways the 0.5 m agent radius loses:
+## It also writes `levels/nav/<arena>_navlinks.tscn` (the scene's `NavLinks` node), the ways the 0.5 m agent radius loses:
 ## two-way links through squeezes an enemy capsule still fits (ramp foot gaps, alleys beside cover), and one-way
 ## drop links off roofs and ledges.
 
@@ -84,7 +84,7 @@ static func bake_all(tree: SceneTree) -> void:
 		for v: Vector3 in mesh.get_vertices():
 			low = minf(low, v.y)
 		print("%s: %d polygons, lowest y %.2f, save %d" % [out.get_file(), mesh.get_polygon_count(), low, err])
-		var links: int = await _bake_links(tree, arena, mesh, path.trim_suffix(".tscn") + "_navlinks.tscn")
+		var links: int = await _bake_links(tree, arena, mesh, "res://levels/nav/%s_navlinks.tscn" % path.get_file().get_basename())
 		print("%s: %d links" % [path.get_file(), links])
 		arena.queue_free()
 		await tree.process_frame

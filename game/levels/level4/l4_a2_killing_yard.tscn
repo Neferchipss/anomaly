@@ -45,7 +45,7 @@
 [ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_ground.png" id="42_gpcsh"]
 [ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_military_steel.png" id="43_gwf7s"]
 [ext_resource type="NavigationMesh" path="res://levels/level4/l4_a2_killing_yard_navmesh.res" id="nav_800"]
-[ext_resource type="PackedScene" path="res://levels/level4/l4_a2_killing_yard_navlinks.tscn" id="navl_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l4_a2_killing_yard_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
