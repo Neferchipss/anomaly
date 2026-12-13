@@ -6,6 +6,7 @@ extends RefCounted
 
 const Bake := preload("res://levels/nav/bake_navmesh.gd")
 const ARENAS: Array[String] = [
+	"res://levels/level1/l1_onboarding.tscn",
 	"res://levels/level1/l1_a1_dry_cistern.tscn",
 	"res://levels/level1/l1_a2_windmill_basin.tscn",
 	"res://levels/level2/l2_a1_crusher_pit.tscn",

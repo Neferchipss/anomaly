@@ -1,4 +1,4 @@
-[gd_scene load_steps=53 format=3]
+[gd_scene load_steps=56 format=3]
 
 [ext_resource type="PackedScene" path="res://art/props/sam3d/wreck_truck.tscn" id="wreck_truck"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/rubble_pile.tscn" id="rubble_pile"]
@@ -10,6 +10,9 @@
 [ext_resource type="PackedScene" path="res://levels/props/practice_target.tscn" id="dummy"]
 
 [ext_resource type="PackedScene" path="res://systems/breakable/breakable.tscn" id="breakable"]
+[ext_resource type="NavigationMesh" path="res://levels/level1/l1_onboarding_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l1_onboarding_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="mat_sand"]
 shader = ExtResource("comic")
@@ -492,3 +495,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, -2.000, -130)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]

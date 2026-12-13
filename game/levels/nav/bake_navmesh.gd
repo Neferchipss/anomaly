@@ -3,6 +3,7 @@ extends SceneTree
 ## `<arena>_navmesh.res` next to the scene. The scene holds a `NavRegion` node that uses that file.
 ## Re-run after moving or adding cover, walls or ramps:
 ##   godot --headless --path game --script res://levels/nav/bake_navmesh.gd
+## (add `-- <scene name>...` to re-bake only those).
 ##
 ## Doors and shutters are left out of the bake: they move, and spawn points can sit behind them.
 ##
@@ -11,6 +12,7 @@ extends SceneTree
 ## drop links off roofs and ledges.
 
 const ARENAS: Array[String] = [
+	"res://levels/level1/l1_onboarding.tscn",
 	"res://levels/level1/l1_a1_dry_cistern.tscn",
 	"res://levels/level1/l1_a2_windmill_basin.tscn",
 	"res://levels/level2/l2_a1_crusher_pit.tscn",
@@ -22,8 +24,10 @@ const ARENAS: Array[String] = [
 	"res://levels/level5/l5_boss_heart.tscn",
 ]
 ## Where drop links lead (arena-local), for arenas whose `CheckpointSpawn` is not on the fighting floor: the
-## Rampart's sits inside the alcove block, the Foundry's up on the 6 m entry ledge.
+## Rampart's sits inside the alcove block, the Foundry's up on the 6 m entry ledge. The onboarding path has none, and
+## its `PlayerSpawn` is behind the jump wall from the Claws: the goal is where the drums are shot from.
 const FLOOR_GOALS: Dictionary = {
+	"l1_onboarding": Vector3(0.0, 0.05, -84.0),
 	"l4_a1_checkpoint_rampart": Vector3(0.0, 0.05, 10.8),
 	"l5_a1_furnace_foundry": Vector3(0.0, 0.05, 10.0),
 }
@@ -56,9 +60,14 @@ func _run() -> void:
 
 
 static func bake_all(tree: SceneTree) -> void:
+	var only: PackedStringArray = OS.get_cmdline_user_args()
 	for path: String in ARENAS:
+		if not only.is_empty() and not only.has(path.get_file().get_basename()):
+			continue
 		var arena: Node3D = (load(path) as PackedScene).instantiate() as Node3D
 		tree.root.add_child(arena)
+		# A piece script (the onboarding's) must not keep watching the nodes stripped below.
+		arena.set_physics_process(false)
 		for i: int in 5:
 			await tree.physics_frame
 		for stale: String in ["NavRegion", "NavLinks"]:
@@ -67,7 +76,7 @@ static func bake_all(tree: SceneTree) -> void:
 				arena.remove_child(old)
 				old.free()
 		for node: Node in arena.find_children("*", "Node3D", true, false):
-			if is_instance_valid(node) and (node is AnimatableBody3D or String(node.name).ends_with("Door") or String(node.name).ends_with("Shutter") or String(node.name) == "AnnexRoof"):
+			if is_instance_valid(node) and (node is AnimatableBody3D or String(node.name).ends_with("Door") or String(node.name).ends_with("Shutter") or String(node.name) == "AnnexRoof" or String(node.name) == "Targets"):
 				node.get_parent().remove_child(node)
 				node.free()
 		var mesh: NavigationMesh = NavigationMesh.new()
