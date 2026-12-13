@@ -260,6 +260,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 21)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -700)
 scale_factor = 0.35
 view_distance_m = 700.0
+ridge = true
 
 [node name="WreckBackdrop" parent="A2HangingDerrick" index="0"]
 visible = false
