@@ -113,7 +113,7 @@ func test_progress_damaged_files_and_order() -> void:
 		if p.is_completed(&"level_1") or not p.is_unlocked(&"level_1") or p.is_unlocked(&"level_2"):
 			fail("progress not a fresh start for: %s" % text)
 		Events.level_completed.disconnect(p._on_level_completed)
-	_write(PROGRESS, "[level_1]\ncompleted=true\nbest_time=9.0\n[level_3]\ncompleted=true\n")
+	_write(PROGRESS, "[meta]\nformat=2\n[level_1]\ncompleted=true\nbest_time=9.0\n[level_3]\ncompleted=true\n")
 	var q: Progress = ProgressScript.new(PROGRESS)
 	if not q.is_completed(&"level_1") or q.is_unlocked(&"level_3") or not q.is_unlocked(&"level_2"):
 		fail("progress must not unlock level_3 while level_2 isn't completed")

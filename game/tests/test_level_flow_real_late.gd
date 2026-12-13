@@ -1,5 +1,5 @@
 extends RefCounted
-## Dying, restarting and finishing a level in the REAL Level 4 and Level 5 scenes (#1258), the Level 4/5
+## Dying, restarting and finishing the REAL boss stage (#1258, #1507), the last-stage
 ## counterpart of test_level_flow_real.gd (#717): no mocks. Arena-entry loadout restore is checked too.
 ## Saves go to temp files (`user://test1258_*.cfg`), never the player's own `progress.cfg` / `skills.cfg`.
 
@@ -7,8 +7,7 @@ const HUD_SCRIPT := "res://ui/hud/hud.gd"
 const PROGRESS_TEMP := "user://test1258_progress.cfg"
 const SKILLS_TEMP := "user://test1258_skills.cfg"
 const LEVELS: Array[Dictionary] = [
-	{"id": &"level_4", "path": "res://levels/level4/level_4.tscn"},
-	{"id": &"level_5", "path": "res://levels/level5/level_5.tscn"},
+	{"id": &"boss", "path": "res://levels/boss/boss_stage.tscn"},
 ]
 
 var _failed: Array[String] = []
@@ -20,12 +19,8 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
-func test_level_4_flow() -> void:
+func test_boss_stage_flow() -> void:
 	await _run_level(0)
-
-
-func test_level_5_flow() -> void:
-	await _run_level(1)
 
 
 func _run_level(index: int) -> void:
@@ -91,7 +86,9 @@ func _run_level(index: int) -> void:
 
 	# 2. Arena entry loadout, then die and restart.
 	var arena := _first(scene, func(n: Node) -> bool: return n is Arena and (n as Arena).get_wave_count() > 0) as Arena
-	if arena == null:
+	if arena == null and is_last:
+		pass # the boss stage has no wave arena; its phase restarts are covered by the boss hall tests
+	elif arena == null:
 		fail("%s: no Arena with waves in the level" % label)
 	else:
 		var gun: Node = player.get_node("Camera/MultiF")

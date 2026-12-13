@@ -70,6 +70,7 @@ var _fov_axes_label: Label
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(&"pause_menu")
 	if skills == null:
 		skills = Skills
 	# The screen's own `_ready` ran first and took the autoload; hand it ours.

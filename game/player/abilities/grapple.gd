@@ -27,11 +27,8 @@ const FLASH_TIME_S := 0.1
 const CLACK_DB := -12.0
 const AIM_GROUP := &"grapple_ability"
 
-const ROPE_COLOR := Color(0.6157, 1.0, 0.2902, 1.0) # #9dff4a (art bible)
-const INK_COLOR := Color(0.0784, 0.0627, 0.0706, 1.0) # #141012 (art bible)
+const GrappleRopeScript := preload("res://vfx/grapple/grapple_rope.gd")
 const ROPE_HAND_OFFSET := Vector3(-0.34, -0.24, -0.45)
-const ROPE_RADIUS_M := 0.022
-const ROPE_OUTLINE_GROW := 0.014
 
 ## A press found nothing to hook: `reason` is `&"too_far"`, `&"blocked"`, `&"locked"` or `&"none"`.
 signal press_failed(reason: StringName)
@@ -70,7 +67,7 @@ var queued_point: Node3D:
 var last_scan_los_checks: int = 0
 
 var _fov_offset_deg: float = 0.0
-var _rope: MeshInstance3D = null
+var _rope: GrappleRopeScript = null
 var _flick_left: float = 0.0
 var _flash_left: float = 0.0
 var _flash_point: Node3D = null
@@ -93,11 +90,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_fov(delta)
-	if is_pulling():
-		_update_rope()
-	elif _flick_left > 0.0:
+	if not is_pulling() and _flick_left > 0.0:
 		_flick_left = maxf(0.0, _flick_left - delta)
 		_update_flick()
+	else:
+		_update_rope()
 
 
 func _physics_process(delta: float) -> void:
@@ -297,7 +294,7 @@ func _update_flick() -> void:
 	var forward: Vector3 = -_camera.global_basis.z.normalized()
 	var aim_end: Vector3 = _camera.global_position + forward * FLICK_LENGTH_M
 	var k: float = clampf(_flick_left / FLICK_TIME_S, 0.0, 1.0)
-	_place_rope(start, start.lerp(aim_end, k))
+	_rope.draw_straight(start, start.lerp(aim_end, k))
 
 
 func _set_point_state(node: Node, state: StringName) -> void:
@@ -338,7 +335,7 @@ func release_early() -> bool:
 	_player.motion_locked = false
 	_player.launch(release_vel, &"grapple")
 	_apply_held_blast()
-	_hide_rope()
+	_release_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
 	return true
@@ -356,7 +353,7 @@ func cut_rope() -> void:
 	if is_instance_valid(_player):
 		_player.motion_locked = false
 		_apply_held_blast()
-	_hide_rope()
+	_release_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
 
@@ -515,7 +512,8 @@ func _start_pull(point: Node3D) -> void:
 
 	_player.motion_locked = true
 	_rearm_dash()
-	_update_rope()
+	if _rope != null:
+		_rope.shoot(_camera.global_transform * ROPE_HAND_OFFSET, _pull_target_pos)
 	Events.grapple_started.emit(point)
 
 
@@ -612,7 +610,7 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool, lock_point: bool = tru
 		_start_cooldowns(point)
 	_player.motion_locked = false
 	_player.launch(exit_vel, &"grapple")
-	_hide_rope()
+	_release_rope()
 	Events.grapple_ended.emit()
 	# a press held during the pull starts the next one on arrival (not after a blocked pull)
 	if queued != null and not obstructed and _queued_still_valid(queued):
@@ -755,61 +753,27 @@ func _update_fov(delta: float) -> void:
 
 
 func _build_rope() -> void:
-	var outline := StandardMaterial3D.new()
-	outline.cull_mode = BaseMaterial3D.CULL_FRONT
-	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	outline.albedo_color = INK_COLOR
-	outline.grow = true
-	outline.grow_amount = ROPE_OUTLINE_GROW
-
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = ROPE_COLOR
-	mat.emission_enabled = true
-	mat.emission = ROPE_COLOR
-	mat.emission_energy_multiplier = 1.6
-	mat.next_pass = outline
-
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = ROPE_RADIUS_M
-	cyl.bottom_radius = ROPE_RADIUS_M
-	cyl.height = 1.0
-	cyl.radial_segments = 8
-	cyl.rings = 1
-	cyl.material = mat
-
-	_rope = MeshInstance3D.new()
+	_rope = GrappleRopeScript.new()
 	_rope.name = "GrappleRope"
-	_rope.mesh = cyl
-	_rope.top_level = true
-	_rope.visible = false
-	_rope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_rope)
 
 
+## Feeds the rope the hand, the point and the pull progress (#731).
 func _update_rope() -> void:
-	if _rope == null or not is_instance_valid(_camera) or not is_instance_valid(active_point):
+	if _rope == null or not is_instance_valid(_camera):
 		return
-	_place_rope(_camera.global_transform * ROPE_HAND_OFFSET, active_point.global_position)
+	var hand: Vector3 = _camera.global_transform * ROPE_HAND_OFFSET
+	var end: Vector3 = active_point.global_position if is_instance_valid(active_point) else hand
+	_rope.feed(hand, end, _pull_elapsed / maxf(_pull_duration, TIME_EPSILON))
 
 
-func _place_rope(start: Vector3, end: Vector3) -> void:
-	var delta_vec: Vector3 = end - start
-	var length: float = delta_vec.length()
-	if length < 0.05:
-		_rope.visible = false
-		return
-	var up_dir: Vector3 = delta_vec / length
-	var ref: Vector3 = Vector3.RIGHT if absf(up_dir.dot(Vector3.UP)) > 0.98 else Vector3.UP
-	var right_dir: Vector3 = up_dir.cross(ref).normalized()
-	var fwd_dir: Vector3 = right_dir.cross(up_dir).normalized()
-	_rope.global_transform = Transform3D(
-			Basis(right_dir, up_dir * length, fwd_dir),
-			(start + end) * 0.5)
-	_rope.visible = true
+func _release_rope() -> void:
+	_flick_left = 0.0
+	if _rope != null:
+		_rope.release()
 
 
 func _hide_rope() -> void:
 	_flick_left = 0.0
 	if _rope != null:
-		_rope.visible = false
+		_rope.clear()

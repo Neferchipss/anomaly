@@ -54,13 +54,11 @@ const ARENA_POINTS: Dictionary[StringName, int] = {
 }
 const POINTS_PER_ARENA := 1
 
-## Skill points for finishing a level (A §1: L1-L4 pay 1, L5 pays 0).
+## Skill points for finishing a level (DESIGN.md Levels, #1507: L1 1, L2 1, L3 2; the boss pays its own 4).
 const LEVEL_POINTS: Dictionary[StringName, int] = {
 	&"level_1": 1,
 	&"level_2": 1,
-	&"level_3": 1,
-	&"level_4": 1,
-	&"level_5": 0,
+	&"level_3": 2,
 }
 
 ## The level whose start opens the forks (A §3).
