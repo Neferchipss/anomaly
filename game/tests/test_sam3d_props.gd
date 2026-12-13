@@ -4,7 +4,7 @@ extends RefCounted
 
 const DIR := "res://art/props/sam3d/"
 const SMALL := ["padlock", "jerry_can", "toolbox", "field_radio", "oil_lantern", "car_battery"]
-const NO_COLLISION := ["oil_lantern", "toolbox", "field_radio", "car_battery"]
+const NO_COLLISION := ["dead_tree", "rubble_pile", "oil_lantern", "toolbox", "field_radio", "car_battery"]
 ## name: [measured axis ("height" or "longest"), target metres] — same table as the folder's README.
 const SIZES := {
 	"padlock": ["height", 0.7],
@@ -34,7 +34,15 @@ const SIZES := {
 	"crate_stack": ["longest", 1.2],
 	"tarp_bundle": ["longest", 1.0],
 	"car_battery": ["longest", 0.35],
+	# batch 3 (#1675)
+	"wreck_bus": ["longest", 10.15],
+	"wreck_truck": ["longest", 5.0],
+	"market_cart": ["longest", 2.9],
+	"dead_tree": ["height", 4.2],
+	"rubble_pile": ["longest", 2.1],
 }
+## Base deliberately set below the floor, in metres (same as SINK in sam3d_build.py).
+const SINK := {"wreck_bus": 0.25, "wreck_truck": 0.06, "dead_tree": 0.08, "rubble_pile": 0.05}
 
 var _failed: Array[String] = []
 
@@ -90,8 +98,9 @@ func _check_mesh(prop_name: String, root: Node3D) -> void:
 	var measured: float = box.size.y if spec[0] == "height" else box.get_longest_axis_size()
 	if absf(measured - spec[1]) > spec[1] * 0.2:
 		fail("%s: %s is %.2f m, target %.2f m" % [prop_name, spec[0], measured, spec[1]])
-	if absf(box.position.y) > 0.03:
-		fail("%s: base is at y=%.3f, not on the floor" % [prop_name, box.position.y])
+	var floor_y: float = -SINK.get(prop_name, 0.0)
+	if absf(box.position.y - floor_y) > 0.03:
+		fail("%s: base is at y=%.3f, expected %.3f" % [prop_name, box.position.y, floor_y])
 
 
 func _check_collision(prop_name: String, root: Node3D) -> void:

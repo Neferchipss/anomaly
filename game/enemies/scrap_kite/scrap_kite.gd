@@ -26,6 +26,8 @@ const RETRY_S := 0.25
 const CEILING_CHECK_S := 0.3
 const CEILING_RAY_M := 40.0
 const FALL_TIMEOUT_S := 6.0
+## A falling Kite lands only on contact whose normal points at least this far up (#1582).
+const FLOOR_CONTACT_MIN_NORMAL_Y := 0.5
 ## How far outside the orbit band a throw may still start.
 const THROW_RANGE_SLACK_M := 1.0
 const KNOCKBACK_DECAY_MPS2 := 14.0
@@ -39,6 +41,10 @@ const MAX_ORBIT_REPICKS := 3
 const REPICK_ANGLES_DEG: Array[float] = [110.0, 220.0, 160.0]
 const REPICK_ALTITUDE_FRACTIONS: Array[float] = [0.9, 0.1, 0.5]
 const FALLBACK_LIFT_M := 3.0
+## The crash ray starts this far above the impact point, so the floor under the wreck never blocks it.
+const CRASH_RAY_LIFT_M := 0.3
+## Bodies the crash ray may step past (enemies, loose debris) before it gives up and calls it clear.
+const CRASH_RAY_MAX_STEPS := 8
 
 enum State {
 	ORBIT,
@@ -181,6 +187,11 @@ func start_harpoon() -> bool:
 func _override_damage_for(_amount: float, _is_weakpoint: bool) -> float:
 	# Once the fall has started the Kite is already as good as dead; nothing more to take.
 	return 0.0 if _state == State.CRASH else -1.0
+
+
+## True while the fall from a lethal hit is under way: the death lands with the Kite.
+func is_death_pending() -> bool:
+	return not is_dead and _state == State.CRASH
 
 
 ## A lethal hit starts the fall instead of killing outright; death completes on landing.
@@ -478,10 +489,19 @@ func _tick_crash(delta: float) -> void:
 	_fall_velocity.y -= Tune.data.kite_fall_gravity_mps2 * delta
 	velocity = _fall_velocity
 	move_and_slide()
-	if is_on_floor() or get_slide_collision_count() > 0 or _fall_time >= FALL_TIMEOUT_S:
+	if is_on_floor() or _hit_floor_like() or _fall_time >= FALL_TIMEOUT_S:
 		_land()
 		return
 	_update_shadow()
+
+
+## True when this frame's slide touched something floor-like (normal pointing up); a wall or a
+## ledge side does not count, so a falling Kite slides down it to the floor (#1582).
+func _hit_floor_like() -> bool:
+	for i: int in get_slide_collision_count():
+		if get_slide_collision(i).get_normal().y > FLOOR_CONTACT_MIN_NORMAL_Y:
+			return true
+	return false
 
 
 func _land() -> void:
@@ -497,7 +517,7 @@ func _land() -> void:
 		_die(_killer, hurts)
 	if hurts:
 		_spawn_burst(impact + Vector3.DOWN * 0.6, tune.kite_crash_radius_m)
-		_crash_damage(impact + Vector3.DOWN * 0.6)
+		_crash_damage(impact + Vector3.DOWN * 0.6, impact + Vector3.UP * CRASH_RAY_LIFT_M)
 	else:
 		_spawn_burst(impact + Vector3.DOWN * 0.6, 1.0)
 	wreck.timeout.connect(_free_wreck)
@@ -509,8 +529,9 @@ func _free_wreck() -> void:
 		queue_free()
 
 
-## Damages every enemy within the crash radius. The player is never in an enemy group.
-func _crash_damage(origin: Vector3) -> void:
+## Damages every enemy within the crash radius that the blast can reach from `ray_from` (just above
+## the impact, so the floor the Kite lands on never blocks it). The player is never in an enemy group.
+func _crash_damage(origin: Vector3, ray_from: Vector3 = origin) -> void:
 	var tune := Tune.data
 	var caught: Array[Node] = []
 	for group: StringName in ENEMY_GROUPS:
@@ -523,11 +544,49 @@ func _crash_damage(origin: Vector3) -> void:
 			center = (node as EnemyBase).get_hit_center()
 		if center.distance_to(origin) > tune.kite_crash_radius_m or not node.has_method(&"apply_damage"):
 			continue
+		if _crash_blocked(ray_from, center):
+			continue
 		if node is EnemyBase:
 			var away: Vector3 = (center - origin)
 			away.y = maxf(away.y, 0.5)
 			(node as EnemyBase).apply_knockback(away.normalized() * tune.kite_crash_force, self)
+		_announce_indirect_hit(node, center, origin, tune.kite_crash_damage)
 		node.call(&"apply_damage", tune.kite_crash_damage, self)
+
+
+## Shows the damage number (#1571): `hit_landed` with what `amount` actually deals to `node`, sent
+## before the damage lands, as `rage_burst.gd` `_hit` does. Not a weakpoint hit, so no Rage.
+static func _announce_indirect_hit(node: Node, at: Vector3, from: Vector3, amount: float) -> void:
+	var dealt: float = amount
+	if node.has_method(&"damage_for"):
+		dealt = float(node.call(&"damage_for", amount))
+	if dealt > 0.0:
+		var normal: Vector3 = from.direction_to(at) if not from.is_equal_approx(at) else Vector3.UP
+		Events.hit_landed.emit(node, at, normal, dealt, false, false)
+
+
+## True when level geometry (a StaticBody3D, CSG shape or GridMap) sits between the two points.
+## Characters and loose rigid bodies never shield an enemy, so the ray steps past them (#1633).
+func _crash_blocked(from: Vector3, to: Vector3) -> bool:
+	if from.distance_squared_to(to) < 0.0001:
+		return false
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	var exclude: Array[RID] = [get_rid()]
+	for _i: int in CRASH_RAY_MAX_STEPS:
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return false
+		var collider: Object = hit.get("collider")
+		# enemy weakpoint plates are StaticBody3D too, but an enemy never shields another
+		if not collider is EnemyWeakpointHurtbox \
+				and (collider is StaticBody3D or collider is CSGShape3D or collider is GridMap):
+			return true
+		exclude.append(hit["rid"] as RID)
+	return false
 
 
 func _spawn_burst(at: Vector3, radius: float) -> void:

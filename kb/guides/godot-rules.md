@@ -17,6 +17,7 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 - **Typed arrays & `Object.set()` / `Dictionary.assign()` (Godot 4.6.2):** calling `obj.set("typed_array", [item])` with an untyped Array literal is rejected on `@export var typed_array: Array[T]`; append to `(obj.get("typed_array") as Array)` or pass a typed array instead, and use `target_dict.assign(source_dict)` when copying typed `Dictionary[K, V]` values.
 - **Creating a shared manager from a child's `_ready()` (Godot 4.6):** for nodes saved in a level, `current_scene.add_child()` fails ("Parent node is busy setting up children"). Use `add_child.call_deferred()` and cache the pending instance in a `static var`, or each caller makes its own orphan. Tests that build enemies after the level is in the tree miss this.
 - **Nullable `Variant` with `bool()` (Godot 4.6.2):** calling `bool(node.get(&"prop"))` when `prop` does not exist (`null`) fails at runtime with `Invalid call. Nonexistent 'bool' constructor`. Compare with `== true` instead.
+- **`_ready()` in tests (#1686):** a test file's first `tree.root.add_child()` can run before the root is ready, so `_ready()` has not run yet and the node looks empty. `await tree.process_frame` after adding it.
 - **Aim checks in tests (#1295):** the player camera shakes (`CameraFeel`, #650), also from the shot being tested. Measure shot angles from the `weapon_fired` origin and direction, never from `camera.global_position` after the shot.
 
 ## GDScript style
@@ -58,3 +59,6 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 
 ## Review will flag
 Untyped code · node lookups in `_process` · deep inheritance · editor-connected signals · string compares where an enum or `StringName` fits · dictionaries for structured data · god-object autoloads · forgetting `queue_free()`.
+
+## Time limits
+A limit kept with `Time.get_ticks_msec()` runs on while the game is paused. Count it down from a pausable node's `_physics_process` delta.

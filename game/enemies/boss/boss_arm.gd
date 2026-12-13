@@ -7,7 +7,7 @@ extends Node3D
 ## Attacks, all numbers in `Tune.data.boss_arm_*`:
 ##  - slam:  rises (tell), a white floor circle shows the landing spot, then punches it. Not parryable.
 ##  - sweep: wind-up with a low horn, then swings along the floor, `boss_arm_sweep_height_m` high
-##           (jump it). Not parryable.
+##           above the floor under the player, not above the arm's mount (jump it). Not parryable.
 ##  - jab:   the knuckle flashes cyan with a chime (`ParryableAttack`). A parry makes the arm recoil
 ##           and exposes the joint for `boss_arm_expose_s` at x1.5 weakpoint damage.
 ## The `Joint` is the only amber `#ffb21f` part; its death tears the arm loose (falls, goes still).
@@ -27,11 +27,16 @@ enum State { RETRACTED, IDLE, TELL, STRIKE, RECOIL, DEAD }
 const ARM_LENGTH_M := 14.0
 const RIG_HEIGHT_M := 4.0
 const HIDDEN_OFFSET_M := 13.0
+## How far below the target the slam and sweep look for the floor, and the layer they look on.
+const FLOOR_PROBE_M := 40.0
+const FLOOR_MASK := 1
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const AMBER := Color("#ffb21f")
 const DIE_ANIM_S := 3.75
 const GLOW_IDLE := 0.65
 const GLOW_EXPOSED := 3.0
+const JOINT_TINT := Color(0.78, 0.74, 0.7)
 const KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
 
 @onready var rig: Node3D = $Rig
@@ -58,6 +63,8 @@ var _resolved: bool = false
 var _driven: bool = false
 var _expose_left: float = 0.0
 var _slam_point := Vector3.ZERO
+## Height of the floor the sweep swings along, found under the target when the tell begins.
+var _sweep_floor_y: float = 0.0
 var _sweep_dir := Vector3.FORWARD
 var _sweep_prev_deg: float = 0.0
 var _hit_this_attack: bool = false
@@ -77,6 +84,8 @@ static var _body_mat: ShaderMaterial
 
 
 func _ready() -> void:
+	# On the effects bus, so the SOUND EFFECTS slider turns the arms down (#1626).
+	audio.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_joint_layer = joint_hurtbox.collision_layer
 	joint_damageable.max_health = Tune.data.boss_joint_hp
 	joint_damageable.died.connect(_on_joint_died)
@@ -124,7 +133,7 @@ func _comic_material(source: BaseMaterial3D, glow: bool) -> ShaderMaterial:
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
 	if glow:
-		mat.set_shader_parameter(&"albedo_color", Color(0.78, 0.74, 0.7))
+		mat.set_shader_parameter(&"albedo_color", JOINT_TINT)
 		mat.set_shader_parameter(&"emissive_enabled", true)
 		mat.set_shader_parameter(&"emissive_color", AMBER)
 		mat.set_shader_parameter(&"emissive_energy", GLOW_IDLE)
@@ -149,6 +158,18 @@ func _show_torn(k: float) -> void:
 		_joint_mat.set_shader_parameter(&"emissive_enabled", false)
 		_joint_mat.set_shader_parameter(&"albedo_color", Color(0.25, 0.2, 0.2))
 	_anim.seek(DIE_ANIM_S * k, true)
+
+
+## Undoes `_show_torn`: fist back, torn cables out of the tree again, knuckle lit, `idle` pose.
+func _show_intact() -> void:
+	if not fist_mesh.visible:
+		fist_mesh.visible = true
+		torn_mesh.visible = false
+		if torn_mesh.get_parent() != null:
+			_torn_parent.remove_child(torn_mesh)
+		_joint_mat.set_shader_parameter(&"emissive_enabled", true)
+		_joint_mat.set_shader_parameter(&"albedo_color", JOINT_TINT)
+	_anim.play(&"idle")
 
 
 func _notification(what: int) -> void:
@@ -210,6 +231,24 @@ func retire() -> void:
 	joint_hurtbox.set_deferred(&"collision_layer", 0)
 
 
+## Brings the arm back whole after a Phase 1 restart, destroyed or not: joint at full health and
+## hittable again, fist on, idle and inactive until `set_active(true)`.
+func revive() -> void:
+	_cancel_attack()
+	_expose_left = 0.0
+	_set_exposed(false)
+	_t = 0.0
+	_tear_t = 0.0
+	active = false
+	state = State.IDLE
+	joint_damageable.max_health = Tune.data.boss_joint_hp # the setter refills and clears "dead"
+	_weakpoint_enabled = true
+	# deferred like the zeroing on death, so a death in this same frame can't land after it
+	joint_hurtbox.set_deferred(&"collision_layer", _joint_layer)
+	_show_intact()
+	_pose_idle()
+
+
 ## Test helper: a lethal hit on the joint through the damage contract.
 func kill_weakpoint() -> void:
 	if state != State.DEAD:
@@ -256,7 +295,7 @@ func attack(kind: StringName) -> bool:
 	match kind:
 		&"slam":
 			_strike_s = Tune.data.boss_arm_slam_strike_s
-			_slam_point = Vector3(aim.x, global_position.y, aim.z)
+			_slam_point = Vector3(aim.x, _floor_y_below(aim), aim.z)
 			circle.global_position = _slam_point + Vector3(0.0, 0.05, 0.0)
 			var r: float = Tune.data.boss_arm_slam_radius_m
 			circle.scale = Vector3(r, 1.0, r)
@@ -267,6 +306,7 @@ func attack(kind: StringName) -> bool:
 			var flat: Vector3 = aim - global_position
 			flat.y = 0.0
 			_sweep_dir = flat.normalized() if flat.length() > 0.01 else -global_basis.z
+			_sweep_floor_y = _floor_y_below(aim)
 			_sweep_prev_deg = -Tune.data.boss_arm_sweep_arc_deg * 0.5
 			_play_tone(70.0, _tell_s, 0.5) # low horn
 		&"jab":
@@ -342,7 +382,7 @@ func _update_sweep() -> void:
 		var flat := Vector3(rel.x, 0.0, rel.z)
 		var dist: float = flat.length()
 		if dist >= Tune.data.boss_arm_sweep_reach_min_m and dist <= Tune.data.boss_arm_sweep_reach_max_m \
-				and rel.y < Tune.data.boss_arm_sweep_height_m:
+				and target.global_position.y - _sweep_floor_y < Tune.data.boss_arm_sweep_height_m:
 			var ang: float = rad_to_deg(_sweep_dir.signed_angle_to(flat.normalized(), Vector3.UP))
 			# `deg` is the swing's bearing from the direction the target was in when the tell began
 			if ang >= minf(_sweep_prev_deg, deg) - 6.0 and ang <= maxf(_sweep_prev_deg, deg) + 6.0:
@@ -409,6 +449,33 @@ func _target_pos() -> Vector3:
 	if is_instance_valid(target):
 		return target.global_position
 	return global_position + global_basis * Vector3(0.0, 0.0, -ARM_LENGTH_M)
+
+
+## The floor under `pos`: the first level surface (layer 1 static geometry, not the boss itself) below
+## it. The arms are mounted metres above the hall floor, so the slam circle and the sweep's height
+## are measured from here, not from the arm. With nothing below (a bare test), the arm's own height.
+func _floor_y_below(pos: Vector3) -> float:
+	if not is_inside_tree():
+		return global_position.y
+	var space := get_world_3d().direct_space_state
+	# Never from above the arm's own mount: the outer catwalk up there stays out of reach (test_boss_fairness.gd).
+	var from := Vector3(pos.x, minf(pos.y, global_position.y) + 0.5, pos.z)
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * FLOOR_PROBE_M, FLOOR_MASK)
+	var exclude: Array[RID] = []
+	if target is CollisionObject3D:
+		exclude.append((target as CollisionObject3D).get_rid())
+	var boss: Node = get_parent()
+	for _i: int in 8:
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			break
+		var collider: Object = hit.get("collider")
+		var is_boss: bool = collider is Node and boss != null and boss.is_ancestor_of(collider as Node)
+		if not is_boss and (collider is StaticBody3D or collider is CSGShape3D or collider is GridMap):
+			return (hit.position as Vector3).y
+		exclude.append(hit.rid)
+	return global_position.y
 
 
 func _target_in_circle() -> bool:
