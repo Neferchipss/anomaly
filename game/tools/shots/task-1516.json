@@ -1,0 +1,14 @@
+{
+  "scene": "res://levels/level3/proof/task_1516_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 40,
+  "shots": [
+    {"name": "task-1516-hook-locked", "position": [-1.5, 6.7, -55.0], "look_at": [0.0, 8.8, -46.0], "fov": 70},
+    {"name": "task-1516-lock-locked", "position": [20.5, 13.2, -93.3], "look_at": [18.0, 11.7, -90.5], "fov": 70},
+    {"name": "task-1516-hook-open", "position": [-1.5, 6.7, -55.0], "look_at": [0.0, 8.8, -46.0], "fov": 69},
+    {"name": "task-1516-lock-open", "position": [20.5, 13.2, -93.3], "look_at": [18.0, 11.7, -90.5], "fov": 69}
+  ]
+}
