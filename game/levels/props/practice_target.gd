@@ -4,7 +4,7 @@ extends StaticBody3D
 ## out of the exported game.)
 
 const FLASH_S := 0.06
-const BASE_COLOR := Color(0.55, 0.16, 0.12)
+const BASE_COLOR := Color(0.75, 0.75, 0.75)
 
 var hit_count: int = 0
 
