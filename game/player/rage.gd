@@ -102,9 +102,17 @@ func mark_cold_read(target: Node) -> void:
 		target.connect(&"stagger_ended", target.remove_meta.bind(COLD_READ_META), CONNECT_ONE_SHOT)
 
 
-## What a checkpoint needs to remember.
+## Ends a running Rage without paying Embers, for an arena restart; the caller then `restore()`s.
+func reset() -> void:
+	_weak_kills = 0
+	if is_active:
+		_end_rage()
+
+
+## What a checkpoint needs to remember. A bar spent on a running Rage is gone, so dying mid-Rage
+## never hands a full bar back (#1581).
 func snapshot() -> float:
-	return meter
+	return 0.0 if is_active else meter
 
 
 ## Puts the meter back to a `snapshot()`, with a fresh drain delay.
@@ -228,12 +236,22 @@ func _on_hit_landed(
 	is_weakpoint: bool,
 	_is_rage_shot: bool,
 ) -> void:
-	if is_weakpoint and not gain_blocked:
+	if is_weakpoint and not gain_blocked and not _is_secret_padlock(target):
 		var amount: float = damage * Tune.data.rage_gain_per_weakpoint_damage
 		if Skills.owns(&"cold_read") and target != null and target.has_meta(COLD_READ_META) \
 				and _is_staggered(target):
 			amount *= Tune.data.skill_cold_read_rage_mult
 		_add_gain(amount)
+
+
+## A secret padlock's weakpoint never dies, so it would be a free Rage farm (#1581).
+func _is_secret_padlock(target: Node) -> bool:
+	var node: Node = target
+	while node != null:
+		if node is SecretPadlock:
+			return true
+		node = node.get_parent()
+	return false
 
 
 func _is_staggered(target: Node) -> bool:

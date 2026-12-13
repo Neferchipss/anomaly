@@ -28,7 +28,7 @@ transform = Transform3D(-0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, -0.9397, 3.6, 1
 transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 11.7, 3.84, -61)
 
 [node name="RimRadio" parent="." instance=ExtResource("3_p")]
-transform = Transform3D(-0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, -0.9397, -12.8, 3.84, -78.6)
+transform = Transform3D(-0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, -0.9397, -14.4, 3.84, -78.6)
 
 [node name="GateSandbags" parent="." instance=ExtResource("6_p")]
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 13, 3.84, -208)

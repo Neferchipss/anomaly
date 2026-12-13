@@ -89,7 +89,7 @@ func _on_collected(_amount: float, gen: int) -> void:
 	if gen != _generation:
 		return
 	_pickup = null
-	_timer = get_tree().create_timer(respawn_s)
+	_timer = get_tree().create_timer(respawn_s, false)
 	_timer.timeout.connect(_on_respawn_timeout.bind(gen))
 
 

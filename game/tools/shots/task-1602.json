@@ -1,0 +1,12 @@
+{
+  "scene": "res://tools/shots/proof-1602/tracer_ledge_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-1602-tracer-from-ledge", "position": [-2.5, 11.6, -18.5], "look_at": [0, 2.5, -2], "fov": 70, "settle_frames": 20 },
+    { "name": "task-1602-tracer-side-view", "position": [-16, 6, -8], "look_at": [0, 5, -8], "fov": 70, "settle_frames": 20 }
+  ]
+}

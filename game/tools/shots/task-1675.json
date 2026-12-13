@@ -1,0 +1,52 @@
+{
+  "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-1675-bus",
+      "position": [
+        -5.0,
+        2.6,
+        3.5
+      ],
+      "look_at": [
+        1.5,
+        0.8,
+        0.0
+      ],
+      "fov": 75
+    },
+    {
+      "name": "task-1675-bus-2",
+      "position": [
+        3.6,
+        1.9,
+        -3.4
+      ],
+      "look_at": [
+        -1.7,
+        0.6,
+        -8.0
+      ],
+      "fov": 75
+    },
+    {
+      "name": "task-1675-bus-3",
+      "position": [
+        -3.6,
+        1.6,
+        -11.0
+      ],
+      "look_at": [
+        1.8,
+        0.2,
+        -15.5
+      ],
+      "fov": 75
+    }
+  ]
+}

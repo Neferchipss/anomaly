@@ -21,6 +21,9 @@ func _root() -> Node:
 
 
 func _begin() -> void:
+	# Run alone, the first test starts before the tree's first frame, so the autoload `Skills` has not
+	# connected yet and new nodes would not get `_ready` (kb/guides/headless-tests.md). Wait one frame.
+	await (Engine.get_main_loop() as SceneTree).process_frame
 	DirAccess.remove_absolute(SKILLS_PATH)
 	DirAccess.remove_absolute(LEDGER_PATH)
 	var real: Node = _root().get_node_or_null(^"Skills")
@@ -77,7 +80,7 @@ func _earned(skills: Node) -> int:
 
 
 func test_first_mark_pays_once_per_level() -> void:
-	_begin()
+	await _begin()
 	var skills: Node = _make_skills()
 	var ledger: Node = _make_ledger()
 	var paid: Array = []
@@ -101,7 +104,7 @@ func test_first_mark_pays_once_per_level() -> void:
 
 
 func test_paid_point_survives_save_and_load() -> void:
-	_begin()
+	await _begin()
 	var skills: Node = _make_skills()
 	var ledger: Node = _make_ledger()
 	_remnants_mark(ledger, &"level_1")

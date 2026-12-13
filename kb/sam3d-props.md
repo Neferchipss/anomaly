@@ -48,3 +48,8 @@ Do not keep the raw lift's UVs or normals: AI lifts have no normals and split ve
 
 ## Many copies in one level (#928)
 5,800 triangles is fine for one prop and too much for one placed 20 times (grapple anchors): four arenas and four levels went over `test_perf_budget`. `game/tools/proof/sam3d_lowpoly.gd` makes a low-poly copy in Godot itself, no Blender: it keeps the lift's vertices, UVs and material and takes one of Godot's own LOD index lists (half, a quarter, an eighth of the triangles), then saves a small scene. The mesh carries meta `sam3d_source`. Side-by-side proof: `game/tools/proof/sam3d_lowpoly_compare.tscn`. Up close, the anchor's ring turns slightly six-sided at 724 tris; the hatch at 2,900 looks the same; the hatch's next step (about 1,600) breaks the mesh, so stop at half there.
+
+## Replacing a kit model with a lift (#1675)
+- A kit prop script (`bazaar_prop.gd`, `dry_cistern_prop.gd`, `windmill_basin_prop.gd`) picks materials by name. Name the GLB's one material `sam3d_<name>` and call `Sam3dLook.apply`: it gets its own texture inside the zone's shader. Then only `glb_path` changes in the level.
+- **Hide the greybox with `layers = 0`.** A CSG collision box that sat just inside the old model shows through a lift with a rounder shape. `layers = 0` hides it and keeps its collision; `visible = false` removes the collision too.
+- **Windows and bowls come out open.** SAM leaves glass see-through and heaps hollow. Add a plain dark box or a second lift inside before the bake (`colour_box`, `add_lift`).
