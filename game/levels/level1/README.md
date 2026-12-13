@@ -53,7 +53,7 @@ An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`
 2. **Three Escalating Waves (`l1_a2_wave_1..3.tres`, 20% overlap advance)**
    - **Wave 1 (`7 × JackalClaw`):** Spawns out of entry sightline across `claw_nw_alcove`, `claw_ne_alcove`, `claw_west_rim`, and `claw_east_rim`. Pure weakpoint kills (`60 HP × 0.1 = 6 Rage` each) award up to **`42` Rage**, short of `rage_drain_floor = 50`. Advances at `1` remaining (`<= 20%`).
    - **Wave 2 (`7 × JackalClaw`):** Pincers from all 6 perimeter markers (`west/east rim`, `sw/se flank`, `nw/ne alcove`) to force full figure-8 kiting and rim pickup runs. Combined Waves 1–2 (`14` Claws = `840` HP) yield up to **`84` Rage** from weakpoint kills alone, so with no carryover and no parries Rage hits `100` on the `17th` kill, early in Wave 3.
-   - **Wave 3 (`7 × JackalClaw` — North Shutter Breach):** On `Events.wave_started(&"l1_a2_windmill_basin", 3)`, `WindmillBasinController` unlocks `NorthBreachShutter` (`ArenaDoor` at `(0, 0, -14)`), slamming it upward as a **7-Claw pack** bursts out of the enclosed North Breach Bay into the courtyard — the showcase for **Rage Burst** + **×5 Rage Shot** once the meter fills a few kills in. On death/restart (`Arena.arena_reset`), `NorthBreachShutter` snaps back closed for Wave 1.
+   - **Wave 3 (`7 × JackalClaw` — North Shutter Breach):** On `Events.wave_started(&"l1_a2_windmill_basin", 3)`, `WindmillBasinController` unlocks `NorthBreachShutter` (a `BlastShutter` at `(0, 0, -14)`), lifting it as a **7-Claw pack** bursts out of the enclosed North Breach Bay into the courtyard — the showcase for **Rage Burst** + **×5 Rage Shot** once the meter fills a few kills in. On death/restart (`Arena.arena_reset`), `NorthBreachShutter` snaps back closed for Wave 1.
 3. **Clear & Exit**
    - Killing every Claw across all 3 waves emits `Events.arena_cleared(&"l1_a2_windmill_basin")` once and unlocks `EntranceDoor` and the warm-white framed NE `ExitDoor` leading toward Level 2.
 4. **Rim Pickup Spots (`PickupSpots`, auto-restored on restart)**
@@ -77,14 +77,14 @@ An octagonal `32 × 28 m` sand courtyard (`X ∈ [-16, +16]`, `Z ∈ [-14, +14]`
 
 `level_1.tscn` (script `level_1.gd`, `Level1`) instances the finished pieces whole, with no copied geometry, in play order:
 
-1. `Ridge` (C1A Sunlit Ridge), then `A1DryCistern`, `Culvert` (C1B), `A2WindmillBasin`, `ExitConnector` (`l1_c2_exit_connector.tscn`), stitched down the `-Z` axis by their transforms.
-2. `LevelExit` (an `Area3D` with `level_exit.gd`), then `TraversalAmbience`, `Player`, `HUD`, `DeathScreen`, `LevelClearScreen`. `PlayerSpawn` is a marker at the start of the Ridge.
+1. `Onboarding`, `A1DryCistern`, `A2WindmillBasin`, `RiggersGap` (from Level 2, cut to local z -64..-158: the grapple perch and the trench), `CrusherPit` (from Level 2). No walking connectors (#1509): the pieces meet doorway to doorway and `Joins` closes what is open beside each doorway. The gap and the pit are turned 45 degrees to follow the basin's north-east exit. The old C1A, C1B and C2 (`l1_c2_exit_connector.tscn`) connector scenes are no longer instanced (the sections below describe them as stand-alone pieces).
+2. `LevelExit` in the Crusher Pit's exit room, then `TraversalAmbience`, `Player`, `HUD`, `DeathScreen`, `LevelClearScreen`. `PlayerSpawn` is a marker at the start of the onboarding path.
 
-**What `_enter_tree` strips.** Each piece was built stand-alone, so before the pieces enter the tree `Level1` frees (per the `STRIP` table) what only makes sense alone: every piece's own `WorldEnvironment` and `DirectionalLight3D` except the Ridge's; the stand-alone `Player`, `HUD` and `PlayerSpawn` of A1 and A2; the closet walls used as spawn rooms (`EntryAlcoveWallBack`, `EntryTunnelBack`); the culvert's fake `A2BasinPreviewFloor`; and the duplicate distant wrecks (all but the Windmill Basin's `WreckLandmark`, which the ambience groans point at). Piece scene files are untouched.
+**What `_enter_tree` strips.** Per the `STRIP` table: every piece's own `WorldEnvironment` and `DirectionalLight3D` except the onboarding's, the stand-alone `Player` / `HUD` / `PlayerSpawn`, the walls that closed each join, and duplicate wrecks and music. Piece scene files are untouched. The Ledger, camp and junkyard dressing layers are moved onto the new layout by `_place_layers`.
 
-**The single sun.** Because the other pieces lose their light and environment, the Ridge's `DirectionalLight3D` and `WorldEnvironment` light and sky the whole level.
+**The single sun.** The onboarding's `DirectionalLight3D` lights the whole level. It is moved to the level root at start, because section streaming hides the onboarding piece and a hidden sun leaves everything black.
 
-**Exit.** `ExitConnector` leads from the Windmill Basin to `LevelExit`. `LevelExit` stays shut until `Events.arena_cleared` has fired for every id in `required_arena_ids` (`l1_a1_dry_cistern`, `l1_a2_windmill_basin`). The player then walking in emits `Events.level_completed(&"level_1", time_sec)` once, which shows the LEVEL CLEAR card.
+**Exit.** `LevelExit` stays shut until `Events.arena_cleared` has fired for every id in `required_arena_ids` (`l1_a1_dry_cistern`, `l1_a2_windmill_basin`, `l2_a1_crusher_pit`). The player then walking in emits `Events.level_completed(&"level_1", time_sec)` once, which shows the LEVEL CLEAR card.
 
 ---
 
@@ -127,14 +127,14 @@ A sunken `28 × 24 m` concrete drainage basin (`1.5` vertical tiers, `0.0 m` bas
 
 1. **Survey beat (Entry Alcove → Survey Overlook, `+3.5 m`):** The player spawns at `PlayerSpawn (0, 3.5, 16.5)` inside a shaded concrete intake alcove, walks through the open `EntranceDoor (Z = +13.5)` onto the sunlit `3.5 m` survey overlook lip, and reads the entire basin before committing: central drainage channel, severed black siphon conduit, 4 spillway piers, `+1.5 m` outer rim pickups, bright sunlit North archway, locked `ExitDoor`, and the distant Colossal Wreck above the north crest.
 2. **One-way drop-in & lock-in:** Stepping off the `+3.5 m` rim drops into the basin floor (`0.0 m`) and crosses `Arena/TriggerVolume (Z = +5.1..+11.3, Y = 0..3 m)`. Both `EntranceDoor` and `ExitDoor` lock shut, `ArenaCheckpoint` saves at `(0, 0.05, 9.2)`, and Wave 1 begins. Because `3.5 m > 1.6 m` jump height with no ramps back up, the player cannot retreat onto the overlook.
-3. **Wave 1 → Wave 2 → Clear:** Two Jackal Claws emerge out of the bright sunlit archway ahead (`Z = -13.2`), exposing their glowing amber `#ffb21f` masks down the central channel. Once both fall, Wave 2 flanks from the recessed West and East side sluice chutes (`X = ±15.2`), pushing the player onto the figure-8 pier loop and `+1.5 m` rim terraces. Clearing all 6 Claws opens both doors (`ExitDoor` leads straight north toward C1B *The Siphon Culvert*).
+3. **Wave 1 → Wave 2 → Clear:** Two Jackal Claws emerge out of the bright sunlit archway ahead (`Z = -12.6`), exposing their glowing amber `#ffb21f` masks down the central channel. Once both fall, Wave 2 flanks from the recessed West and East side sluice chutes (`X = ±12.1`), pushing the player onto the figure-8 pier loop and `+1.5 m` rim terraces. Clearing all 6 Claws opens both doors (`ExitDoor` leads straight north toward C1B *The Siphon Culvert*).
 
 ### Where Each Wave Pressures From
 
 | Wave | Resource | Composition (real `jackal_claw.tscn`) | Pressure vector | Intended player response |
 |---|---|---|---|---|
-| **Wave 1** | `l1_a1_wave_1.tres` | `2 × JackalClaw` (`jackal_claw_archway_west`, `jackal_claw_archway_east`) | Straight south down the dry central channel from the bright sunlit North Archway (`Z = -13.2`). | Clean frontal sightline teaches shooting glowing amber masks (`×2.5`, 1-shot Pistol / rapid AR melt) with zero tutorial UI. |
-| **Wave 2** | `l1_a1_wave_2.tres` | `4 × JackalClaw` (`jackal_claw_sluice_west_north/south`, `jackal_claw_sluice_east_north/south`) | Bilateral pincer flank bursting simultaneously from the recessed West (`X = -15.2`) and East (`X = +15.2`) side sluice chutes across the central cross-aisle (`Z = 0`). | Breaks standing-still habits: forces figure-8 kiting around the 4 open-backed `2.2 m` spillway piers, elevation hops onto `+1.5 m` corner rim terraces, and outer-rim health/ammo loops. |
+| **Wave 1** | `l1_a1_wave_1.tres` | `2 × JackalClaw` (`jackal_claw_archway_west`, `jackal_claw_archway_east`) | Straight south down the dry central channel from the bright sunlit North Archway (`Z = -12.6`). | Clean frontal sightline teaches shooting glowing amber masks (`×2.5`, 1-shot Pistol / rapid AR melt) with zero tutorial UI. |
+| **Wave 2** | `l1_a1_wave_2.tres` | `4 × JackalClaw` (`jackal_claw_sluice_west_north/south`, `jackal_claw_sluice_east_north/south`) | Bilateral pincer flank bursting simultaneously from the West (`X = -12.1`) and East (`X = +12.1`) side sluice chutes across the central cross-aisle (`Z = ±1.4`). | Breaks standing-still habits: forces figure-8 kiting around the 4 open-backed `2.2 m` spillway piers, elevation hops onto `+1.5 m` corner rim terraces, and outer-rim health/ammo loops. |
 
 ### Routes & Anti-Pin Geometry
 
@@ -281,6 +281,11 @@ Instanced as `Ledger` in `level_1.tscn`. Global coordinates. Test `test_level1_l
 **Toys (unmarked, no reward):** a sign on the vista and the dormant jackal shell in the lower culvert fall flat when shot, then creak back up (`toy_prop.gd`).
 
 **Arena cover:** the Cistern's two side troughs, the Basin's two south troughs and its crate stack are rows of 1.1 m cover crates (12 in all, `arena_id` set; ammo only, 2 drops per arena). The Basin's north apron and dune parapets stay stone.
+
+## Arena doors and spawn chutes (#1085)
+Both Level 1 arenas use the modelled props the later levels use, with the same node names the wave files and tests look up:
+- **Doors:** every `Arena/Doors` child (`EntranceDoor`, `ExitDoor`) and the Windmill Basin's `NorthBreachShutter` is a `res://levels/props/blast_shutter.tscn` (2.4 m, black-and-bone chevrons when locked). `EntranceDoor` sets `start_locked = false` (a `BlastShutter` starts shut by default); the exit and north shutter start locked. The old `LockedChevrons` bands are gone (the shutter wears its own).
+- **Spawns:** every `Arena/SpawnPoints` child is a `res://levels/props/spawn_chute.tscn` with the old marker name, so `l1_a1_wave_*.tres` and `l1_a2_wave_*.tres` are unchanged. Each plays the 0.7 s clang + dust tell before the Claw appears. Dry Cistern: the two archway chutes stay visible in the sunlit archway (`x = +-2.75`, `z = -12.6`, D-003 C), against the jambs so the locked exit shows between them and the middle of the arch stays walkable; the four sluice chutes stand side by side in pairs in front of the side sluices (`x = +-12.1`, `z = +-1.4`), the only strip of wall the rim ramps leave free. Windmill Basin: every chute stands in front of its wall, its back against the wall face: alcove chutes on the north wall (`z = -12.1`), flank chutes on the south wall (`z = 12.1`, behind the drop-in view; the west one at `x = -6` to clear the crate stack), rim chutes on the west/east walls at ridge height (`x = +-14.1`, `y = 2.4`), and the three North Breach chutes inside the bay (back wall at `z = -18.1`, side walls at `x = +-2.3`, `z = -16.5`).
 
 ---
 

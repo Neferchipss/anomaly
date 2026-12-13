@@ -65,6 +65,8 @@ func _ready() -> void:
 				hull.visibility_range_end_margin = InkHull.RANGE_MARGIN_M
 				hull.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 				mmi.add_child(hull)
+	# Distance cull by size class (#780); the hulls keep their own.
+	LevelStreaming.apply_visibility_range(self)
 
 
 func _make_mmi(mesh: Mesh, xforms: Array) -> MultiMeshInstance3D:

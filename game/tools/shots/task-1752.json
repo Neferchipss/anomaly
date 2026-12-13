@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/level1/proof/l1_onboarding_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 90,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-1752-start", "position": [0, 1.7, -2], "look_at": [-0.6, 1.2, -30], "fov": 75 },
+    { "name": "task-1752-truck", "position": [1.2, 1.7, -12], "look_at": [-4.0, 0.9, -20], "fov": 75 },
+    { "name": "task-1752-targets", "position": [0, 1.7, -66], "look_at": [0, 1.0, -90], "fov": 75 }
+  ]
+}

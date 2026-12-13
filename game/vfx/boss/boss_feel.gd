@@ -5,7 +5,9 @@ extends Node
 ## (`BossArm.attack_started(kind)`, `BossCable.cut`).
 ## - phase end (`boss_phase_changed` 2..4): 1 s of slow motion (time scale ~0.3, eased, real time).
 ## - hall lights: every Light3D in group `boss_hall_light` shifts toward crimson, more each phase;
-##   `boss_defeated` kills the crimson and mutes the Music bus (silence).
+##   `boss_defeated` kills the crimson, fades the lamps and the plinth's glow ring
+##   (`PlinthGlowRing`, found by name) to dark and mutes the Music bus (silence); a restart of the
+##   fight (`boss_started`, or a phase below 4) lights them again (#1577).
 ## - hall motion: Node3Ds in group `boss_rib` shift slowly (with a dust puff) while the boss lives;
 ##   `boss_girder` nodes sway while the core hangs (Phase 3). Visual nodes only: collision bodies
 ##   in these groups are ignored, so no gameplay collision moves.
@@ -28,6 +30,10 @@ const SLOWMO_EASE_OUT_S := 0.35
 const CRIMSON_BY_PHASE: Array[float] = [0.0, 0.3, 0.6, 1.0, 0.0]
 const CRIMSON := Color(0.78, 0.04, 0.09)
 const CRIMSON_FADE_PER_S := 1.2
+## The dark after the kill (#1577): lamps and the plinth ring fade out over about 2 s.
+const DARK_FADE_PER_S := 0.5
+const PLINTH_RING_NAME := "PlinthGlowRing"
+const BAKED_RING_PATTERN := "BakedMesh_*_m_core_glow"
 const RIB_SHIFT_M := 0.6
 const RIB_PERIOD_S := 14.0
 const GIRDER_SWAY_DEG := 1.6
@@ -54,6 +60,9 @@ const LAMP_SWING_TOTAL_S := 9.0
 var slowmo_left_s: float = 0.0
 var crimson: float = 0.0
 var crimson_target: float = 0.0
+## 0 = the hall's own light, 1 = dark (the boss is dead).
+var dark: float = 0.0
+var dark_target: float = 0.0
 var phase: int = 0
 var boss_alive: bool = false
 var last_trauma: float = 0.0
@@ -70,6 +79,8 @@ var _light_pos_base: Dictionary = {} # instance id -> position
 var _light_base: Dictionary = {} # Light3D instance id -> {color, energy}
 var _rib_base: Dictionary = {} # instance id -> position
 var _girder_base: Dictionary = {} # instance id -> rotation
+var _ring_mat: BaseMaterial3D = null
+var _ring_energy: float = 0.0
 
 
 func _ready() -> void:
@@ -90,6 +101,7 @@ func _exit_tree() -> void:
 		Events.boss_defeated.disconnect(_on_defeated)
 	_restore_time_scale()
 	_unmute_music()
+	_relight()
 	_apply_crimson(0.0)
 	_reset_lamps()
 
@@ -134,6 +146,7 @@ func step(real_dt: float) -> void:
 		fade = maxf(fade, CRIMSON_BY_PHASE[1] / WAKE_CRIMSON_S)
 		wake_left_s = maxf(wake_left_s - real_dt, 0.0)
 	crimson = move_toward(crimson, crimson_target, fade * real_dt)
+	dark = move_toward(dark, dark_target, DARK_FADE_PER_S * real_dt)
 	_apply_crimson(crimson)
 	var i: int = 0
 	while i < _pending_slams.size():
@@ -191,6 +204,7 @@ func shake_from(source: Node3D, base_trauma: float) -> void:
 
 func _on_boss_started(_per_phase: Array) -> void:
 	boss_alive = true
+	_relight()
 	_unmute_music()
 	_reset_lamps()
 	wake_left_s = WAKE_S
@@ -203,6 +217,8 @@ func _on_phase_changed(n: int) -> void:
 	phase = n
 	boss_alive = n < 4
 	crimson_target = CRIMSON_BY_PHASE[clampi(n, 0, 4)]
+	if n < 4:
+		_relight()
 	if n >= 2 and n <= 4:
 		start_slowmo()
 	if n >= 1 and n <= 3:
@@ -216,6 +232,8 @@ func _on_defeated() -> void:
 	wake_left_s = 0.0
 	_reset_lamps()
 	crimson_target = 0.0
+	_find_ring()
+	dark_target = 1.0
 	_pending_slams.clear()
 	_mute_music()
 
@@ -262,7 +280,40 @@ func _apply_crimson(amount: float) -> void:
 			_light_base[id] = {"color": light.light_color, "energy": light.light_energy}
 		var base: Dictionary = _light_base[id]
 		light.light_color = (base["color"] as Color).lerp(CRIMSON, amount)
-		light.light_energy = float(base["energy"]) * (1.0 + 0.5 * amount)
+		light.light_energy = float(base["energy"]) * (1.0 + 0.5 * amount) * (1.0 - dark)
+	if _ring_mat != null:
+		_ring_mat.emission_energy_multiplier = _ring_energy * (1.0 - dark)
+
+
+## The plinth's glow ring in the hall, found once by name (the hall scene is not edited, #1577).
+func _find_ring() -> void:
+	if _ring_mat != null or not is_inside_tree():
+		return
+	var ring := get_tree().root.find_child(PLINTH_RING_NAME, true, false) as GeometryInstance3D
+	if ring == null: # the shipped hall is baked: the ring is the mesh of its glow material
+		ring = get_tree().root.find_child(BAKED_RING_PATTERN, true, false) as GeometryInstance3D
+	if ring == null:
+		return
+	var mat: BaseMaterial3D = ring.get(&"material") as BaseMaterial3D
+	if mat == null:
+		mat = ring.material_override as BaseMaterial3D
+	if mat == null and ring is MeshInstance3D:
+		# a copy on this node: the baked material is shared, and a reloaded hall must start lit
+		mat = (ring as MeshInstance3D).get_active_material(0) as BaseMaterial3D
+		if mat != null:
+			mat = mat.duplicate() as BaseMaterial3D
+			ring.material_override = mat
+	if mat != null and mat.emission_enabled:
+		_ring_mat = mat
+		_ring_energy = mat.emission_energy_multiplier
+
+
+## Back to the hall's own light at once: a restart of the fight.
+func _relight() -> void:
+	dark = 0.0
+	dark_target = 0.0
+	if _ring_mat != null:
+		_ring_mat.emission_energy_multiplier = _ring_energy
 
 
 func _step_hall() -> void:

@@ -10,6 +10,7 @@
 //   node scripts/agent-tools.mjs checkpoint   commit everything and push the task branch (message: .swarm/commit.txt, optional)
 //   node scripts/agent-tools.mjs test         run the headless Godot tests (whole suite: CI does this; locally use one of:)
 //   node scripts/agent-tools.mjs test --changed           only the tests related to the branch's diff vs origin/main (--base <ref> to change it)
+//   node scripts/agent-tools.mjs test --changed --list    print those tests (last line, comma-separated) without running them; CI uses it on PRs
 //   node scripts/agent-tools.mjs test --only <a,b>        only these test files (names or globs, e.g. test_boot.gd,test_enemy_*); combines with --changed
 //   node scripts/agent-tools.mjs capture      render proof shots (and optional clips) from game/tools/shots/task-<n>.json, upload them, print the URLs
 //   node scripts/agent-tools.mjs clip         render animated proof clip(s) from game/tools/shots/clip-<n>.json or task-<n>.json, encode GIF/MP4, upload, print embed
@@ -637,11 +638,19 @@ switch (cmd) {
       console.log(`test --changed: ${changed.length} changed file(s) under game/ vs ${base}; ${tests.length} related test file(s):`);
       for (const [t, r] of why) console.log(`  ${t.slice('game/tests/'.length)}  <- ${r}`);
       only.push(...tests.filter((t) => !only.includes(t)));
-      if (!only.length) { console.log('No related tests: nothing to run locally. CI runs the whole suite on your PR.'); break; }
+      // --list (CI, batch testing 2026-12-13): print the picked files as the last line and stop. The cheap whole-game
+      // checks always run. Never an empty last line: that means the whole suite, which one PR job cannot finish in its
+      // 25 min limit (#1695, #1722, #1196 were cut off). The merge train runs the whole suite before anything merges.
+      if (process.argv.includes('--list')) {
+        const ALWAYS_RUN = ['test_boot.gd', 'test_no_missing_resources.gd'];
+        console.log([...new Set([...only, ...ALWAYS_RUN])].join(','));
+        break;
+      }
+      if (!only.length) { console.log('No related tests: nothing to run locally. the whole suite runs on the merge train.'); break; }
     }
     const env = { ...process.env };
     if (only.length) { env.TEST_ONLY = only.join(','); console.log(`TEST_ONLY=${env.TEST_ONLY}`); }
-    else console.log('Running the WHOLE suite (slow; CI runs it in 4 shards on your PR). Workers: use `test --changed` instead.');
+    else console.log('Running the WHOLE suite (slow; the merge train runs it in 4 shards). Workers: use `test --changed` instead.');
     const godotBin = resolveGodotBin();
     // Register any new class_name scripts before running tests so fresh worktrees don't fail with parse errors.
     spawnSync(godotBin, ['--headless', '--path', 'game', '--import'], { cwd, encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });

@@ -5,8 +5,10 @@ extends CanvasLayer
 ## Opens once on `Events.level_completed(&"level_5", t)`, never over the death screen.
 
 signal opened()
+signal closed()
 signal main_menu_requested()
 
+const GROUP_END_CARD := LevelClearScreen.GROUP_END_CARD
 ## The pause menu skips focus-loss and pad-loss pauses while a node here is open (#1549).
 const GROUP := &"ending_screen"
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -30,12 +32,16 @@ const COL_HIGHLIGHT := Color("b8265a")
 
 ## What the table reads. Left null it is `Progress.shared()`; tests and proofs set their own.
 var progress: Progress
+## Where the Ledger strip reads from. Left null it is the `Ledger` autoload; tests set their own.
+var ledger: Node = null
 
 var _is_open: bool = false
 var _has_opened: bool = false
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _has_saved_mouse_mode: bool = false
 var _credits: CreditsScreen
+## Points paid by the final clear: boss, level and feat (#1655).
+var _fresh_skill_points: int = 0
 
 @onready var _root: Control = %Root
 @onready var _backdrop: ColorRect = %Backdrop
@@ -45,6 +51,8 @@ var _credits: CreditsScreen
 @onready var _credits_button: Button = %CreditsButton
 @onready var _menu_button: Button = %MainMenuButton
 @onready var _hint: Label = %HintLabel
+@onready var _strip_label: Label = %LedgerStripLabel
+@onready var _skill_points_label: Label = %SkillPointsLabel
 ## Left null it is `Settings.shared()`; tests set their own before adding the screen.
 var settings: Settings
 var _hint_device: Node
@@ -56,12 +64,14 @@ func _ready() -> void:
 	if progress == null:
 		Progress.shared()  # must be listening so the best time includes this run
 	Events.level_completed.connect(_on_level_completed)
+	Events.skill_point_awarded.connect(_on_skill_point_awarded)
 	if settings == null:
 		settings = Settings.shared()
 	_hint_device = MenuHints.track(self, settings, _refresh_hint)
 	_refresh_hint(false)
 	_credits_button.pressed.connect(open_credits)
 	_menu_button.pressed.connect(go_to_main_menu)
+	add_to_group(GROUP_END_CARD)
 	for button: Button in _buttons():
 		# Godot draws "focus" over the text, so the focused look is swapped into "normal".
 		var focused := button.get_theme_stylebox(&"hover").duplicate() as StyleBoxFlat
@@ -155,6 +165,7 @@ func open(time_sec: float) -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_fill_table(time_sec)
+	_show_rewards()
 	_root.visible = true
 	_credits_button.grab_focus()
 	_play_slam()
@@ -181,6 +192,7 @@ func go_to_main_menu() -> void:
 	_has_saved_mouse_mode = false
 	_root.visible = false
 	get_tree().paused = false
+	closed.emit()
 	if allow_scene_change:
 		get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 
@@ -226,6 +238,22 @@ func _fill_table(run_time_sec: float) -> void:
 	rule.custom_minimum_size = Vector2(0, 3)
 	_table.add_child(rule)
 	_add_row("Total", "TOTAL", "", LevelClearScreen.format_time(total_time(save)), COL_SUNSET, 27)
+
+
+## The final level's Ledger result and the points it paid: no Level Clear card opens for it.
+func _show_rewards() -> void:
+	var source: Node = ledger if ledger != null else get_node_or_null(^"/root/Ledger")
+	_strip_label.visible = source != null
+	if source != null:
+		_strip_label.text = LevelClearScreen.strip_text(source.call(&"get_level", FINAL_LEVEL))
+	_skill_points_label.visible = _fresh_skill_points > 0
+	_skill_points_label.text = LevelClearScreen.points_text(_fresh_skill_points)
+
+
+func _on_skill_point_awarded(source_id: StringName, amount: int) -> void:
+	var source: String = String(source_id)
+	if source == "boss_clear" or source.begins_with("level:") or source.begins_with("feat:"):
+		_fresh_skill_points += amount
 
 
 func _add_row(row_name: String, title: String, run: String, best: String, color: Color, font_size: int, highlighted: bool = false) -> void:

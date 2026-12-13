@@ -1,0 +1,14 @@
+{
+  "scene": "res://player/dev/grapple_exit_floor_demo.tscn",
+  "clip": {
+    "name": "task-727-short-grapple-run",
+    "format": "gif",
+    "direct": true,
+    "args": ["--autoplay"],
+    "duration_s": 2.4,
+    "fps": 15,
+    "capture_fps": 30,
+    "width": 640,
+    "skip_s": 0.15
+  }
+}

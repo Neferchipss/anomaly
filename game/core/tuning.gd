@@ -369,7 +369,10 @@ var aim_assist_slowdown: float:
 @export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
-@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 400.0
+@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 500.0
+## Death: the Brute topples (18 degrees over 0.7 s), its rear tank bursts if still whole, then it fades
+## and is freed this long after the kill.
+@export_range(0.8, 4.0, 0.05) var brute_death_collapse_s: float = 1.4
 ## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
 @export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.8
 @export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
@@ -400,7 +403,7 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 200.0, 1.0) var brute_stomp_damage: float = 25.0
 @export_range(1.0, 30.0, 0.5) var brute_stomp_knockback_mps: float = 11.0
 ## Rear tank weakpoint: this much weakpoint damage detonates it.
-@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 300.0
+@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 390.0
 ## Detonation damage as a share of the Brute's max health.
 @export_range(0.0, 1.0, 0.01) var brute_tank_blast_fraction: float = 0.25
 @export_range(0.5, 8.0, 0.1) var brute_tank_stagger_s: float = 3.0
@@ -822,6 +825,22 @@ var aim_assist_slowdown: float:
 @export_range(-24.0, 0.0, 0.5) var music_wave_layer_db: float = -3.0
 ## Nominal trim (dB) for the Rage peak layer.
 @export_range(-24.0, 3.0, 0.5) var music_rage_peak_db: float = 0.0
+## Trim (dB) of every final boss music layer (`BossMusic`).
+@export_range(-24.0, 3.0, 0.5) var music_boss_db: float = -3.0
+## Bar length (seconds) of NEFER's boss tracks (128 BPM, 4/4). Stand-ins use the arena loop's tempo.
+@export_range(0.5, 4.0, 0.005) var music_boss_bar_s: float = 1.875
+## Fade in (seconds) of the horn when the boss fight starts.
+@export_range(0.1, 4.0, 0.05) var music_boss_intro_fade_s: float = 1.0
+## Short boss crossfade (seconds): the windows, Phase 3, the finisher and checkpoint restarts.
+@export_range(0.05, 2.0, 0.05) var music_boss_fade_s: float = 0.5
+## Level (dB, relative) of the horn left hanging in the window after Phase 1.
+@export_range(-24.0, 0.0, 0.5) var music_boss_window_horn_db: float = -3.0
+## Duck (dB, relative) of Phase 2 before it fades out over its window.
+@export_range(-24.0, 0.0, 0.5) var music_boss_duck_db: float = -9.0
+## True silence (seconds) between the killing hit and the end drone.
+@export_range(0.0, 5.0, 0.1) var music_boss_silence_s: float = 1.5
+## Fade in (seconds) of the end drone.
+@export_range(0.1, 10.0, 0.1) var music_boss_end_fade_s: float = 4.0
 @export_group("Damage Numbers")
 ## Master toggle for floating damage numbers (for the options menu).
 @export var damage_numbers_enabled: bool = true
@@ -855,6 +874,8 @@ var aim_assist_slowdown: float:
 @export_range(0.1, 1.5, 0.05) var grapple_arrival_speed_ratio: float = 0.6
 ## Fraction of arrival velocity kept on `Player.launch()` when the pull finishes.
 @export_range(0.1, 2.0, 0.05) var grapple_exit_speed_scale: float = 0.8
+## An arrival never leaves you slower than this horizontally (#727; run speed is 10.5).
+@export_range(0.0, 30.0, 0.5) var grapple_exit_speed_min_mps: float = 13.0
 ## Minimum upward hop speed on arrival so feet clear ledges cleanly (D-002).
 @export_range(0.0, 15.0, 0.5) var grapple_exit_hop_mps: float = 4.0
 ## Minimum pull time before `jump` can release early (D-002).
@@ -871,22 +892,29 @@ var aim_assist_slowdown: float:
 @export_range(5.0, 100.0, 0.5) var grapple_state_scan_range_m: float = 40.0
 ## Press buffer window so mid-air chaining fires on the first valid tick.
 @export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
+## Ledge mantle (#728): how far up a snagged pull may lift the player to clear a lip.
+@export_range(0.0, 3.0, 0.1) var grapple_mantle_max_up_m: float = 1.2
+## Ledge mantle: how far forward, along the pull, the player is set down past the lip.
+@export_range(0.1, 2.0, 0.1) var grapple_mantle_forward_m: float = 0.6
+## Ledge mantle: share of the pull that must be done before a snag may mantle.
+@export_range(0.0, 1.0, 0.05) var grapple_mantle_min_progress: float = 0.7
 ## Outward vertical FOV kick during a grapple pull.
 @export_range(0.0, 20.0, 0.5) var grapple_fov_kick_deg: float = 6.0
 ## Seconds to ease camera FOV back to `player_fov_deg` after release.
 @export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
 
 @export_group("Satchel")
-## A parry kill drops a satchel at most once per this many seconds (DESIGN.md → Parry).
-@export_range(0.0, 120.0, 0.5) var satchel_parry_drop_cooldown_s: float = 15.0
 ## Maximum satchels the player can carry (DESIGN.md, D-002).
 @export_range(1, 20, 1) var satchel_max: int = 3
 ## Satchels carried at the start of a level (DESIGN.md, D-002).
 @export_range(0, 20, 1) var satchel_start: int = 2
-## Peak blast damage at centre with linear falloff over `satchel_radius_m` (D-002: 80; never weakpoint).
+## Peak blast damage (D-002: 80; never weakpoint): full inside `satchel_core_radius_m`, then a straight
+## line down to 0 at `satchel_radius_m`.
 @export_range(0.0, 1000.0, 1.0) var satchel_damage: float = 80.0
 ## Blast radius in metres for damage, knockback and blast jumping (DESIGN.md).
 @export_range(0.5, 30.0, 0.25) var satchel_radius_m: float = 5.0
+## Inner blast radius (m) that takes the full `satchel_damage` (#1554: a charge in a Claw ring kills it).
+@export_range(0.0, 30.0, 0.25) var satchel_core_radius_m: float = 3.0
 ## Target blast-jump apex (m) when detonating at the player's feet (~21.2 m/s at g=28).
 @export_range(1.0, 25.0, 0.25) var satchel_blast_jump_m: float = 8.0
 ## Target blast-jump apex (m) at the outer edge of the blast radius (DESIGN.md, D-002).
@@ -1071,8 +1099,10 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 15.0, 0.1) var boss_iris_open_s: float = 6.0
 @export_range(10.0, 5000.0, 10.0) var boss_joint_hp: float = 300.0
 @export_range(10.0, 5000.0, 10.0) var boss_valve_hp: float = 400.0
+## Seconds a broken Core Valve keeps the slag cleared in its 120 degree sector of the floor ring (DESIGN: 15 s).
+@export_range(1.0, 60.0, 0.5) var boss_valve_slag_clear_s: float = 15.0
 @export_range(10.0, 5000.0, 10.0) var boss_anchor_hp: float = 250.0
-@export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 600.0
+@export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 500.0
 ## Height of the cable anchors at the ring girder (m); DESIGN says 16-17.
 @export_range(10.0, 22.0, 0.5) var boss_anchor_height_m: float = 16.5
 ## Arm attack tells (s) from DESIGN.md: slam circle 1.2, sweep wind-up 1.0, cyan jab 0.6.
@@ -1116,6 +1146,26 @@ var aim_assist_slowdown: float:
 @export var boss_core_hang_speed_mps: float = 4.0
 ## How fast the core turns its iris toward the player.
 @export var boss_core_turn_deg_s: float = 80.0
+
+@export_group("Boss Swing", "boss_swing_")
+## Phase 3 seconds before the first pendulum swing, then between a swing ending and the next tell.
+## The tell itself is `boss_cable_groan_s`.
+@export var boss_swing_first_s: float = 4.0
+@export var boss_swing_gap_s: float = 9.0
+## One swing: wind back, sweep out across the hall, come home (s).
+@export var boss_swing_s: float = 3.5
+## How far out the core swings, in metres, with 0, 1, 2 and 3 cables cut.
+@export var boss_swing_arc_m: Array[float] = [14.0, 10.0, 6.0, 1.5]
+## Height of the core's base above the floor at the bottom of the arc: head height.
+@export var boss_swing_head_height_m: float = 1.7
+## The swinging hull hits this close (horizontally) to its axis, and this far up from its base: a
+## player above that (grapple, satchel) clears it.
+@export var boss_swing_hit_radius_m: float = 3.5
+@export var boss_swing_hit_height_m: float = 3.5
+@export var boss_swing_damage: float = 30.0
+@export var boss_swing_knockback_mps: float = 10.0
+## How fast a cancelled swing (a cable cut under it) brings the core back to its hang position.
+@export var boss_swing_return_mps: float = 14.0
 
 @export_group("Boss Cable", "boss_cable_")
 ## Rigid cylinder segments per cable.

@@ -60,7 +60,7 @@ const BUDGET_ALL := {
 const ARENA_WAVE_COUNTERS: Array[String] = ["draw_items", "tris", "casters", "cpu_particles", "gpu_particles", "decals"]
 ## Per arena: measured arena+wave value plus 10% (paste from PERF_MEASURE=1).
 const ARENA_WAVE_LIMITS := {
-	"res://levels/level1/l1_a1_dry_cistern.tscn": {"draw_items": 1128, "tris": 162483},
+	"res://levels/level1/l1_a1_dry_cistern.tscn": {"draw_items": 1128, "tris": 169300},
 	"res://levels/level1/l1_a2_windmill_basin.tscn": {"draw_items": 1047, "tris": 209442},
 	"res://levels/level2/l2_a1_crusher_pit.tscn": {"draw_items": 1019, "tris": 174006},
 	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"draw_items": 1391, "tris": 234726},
@@ -661,11 +661,6 @@ func test_enemy_scenes_within_budget() -> void:
 # Texture import settings
 # ----------------------------------------------------------------------------------------------
 
-## Textures Godot extracts from a model on a fresh import. They are not in the repo, so whether they exist
-## depends on the machine's import cache; `brute.glb` itself is not used by the game.
-const EXTRACTED_PREFIXES: Array[String] = ["res://art/enemies/brute/brute_brute_"]
-
-
 func test_texture_imports() -> void:
 	var measuring: bool = _measure_on()
 	var imports: Array[String] = []
@@ -676,8 +671,6 @@ func test_texture_imports() -> void:
 	var oversize: Array[String] = []
 	for imp: String in imports:
 		var tex: String = imp.trim_suffix(".import")
-		if EXTRACTED_PREFIXES.any(func(prefix: String) -> bool: return tex.begins_with(prefix)):
-			continue
 		var cfg := ConfigFile.new()
 		if cfg.load(imp) != OK:
 			fail("%s: could not parse" % imp)

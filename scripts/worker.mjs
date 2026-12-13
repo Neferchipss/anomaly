@@ -197,7 +197,14 @@ async function chooseTask() {
     const tier = sentBack + (L.includes('priority:high') ? 0 : prefer.includes(lane) ? 2 + prefer.indexOf(lane) / 100 : 3) + tj + ts;
     return [tier, i.createdAt];
   };
-  const cands = ready.filter(ok).sort((a, b) => { const [ta, ca] = rank(a), [tb, cb] = rank(b); return ta - tb || ca.localeCompare(cb); });
+  // WIP cap (NEFER 2026-12-13): at or over wip_cap open PRs, take only sent-back work (conflicts, failed tests), urgent
+  // tasks and ballots, so finished work merges before new work starts. Under the cap nothing changes.
+  const cap = Number(cfg.wip_cap) || 0;
+  const unfinished = (i) => { const L = labelsOf(i); return L.includes('resume') || L.includes('priority:high') || BALLOT_RE.test(i.title); };
+  const openPrs = cap ? (ghJson(['pr', 'list', '--repo', REPO, '--state', 'open', '--json', 'number', '--limit', '300'], { allowFail: true }) || []).length : 0;
+  const capped = cap > 0 && openPrs >= cap;
+  if (capped) log(`${openPrs} open PRs (cap ${cap}): only sent-back and urgent tasks`);
+  const cands = ready.filter((i) => ok(i) && (!capped || unfinished(i))).sort((a, b) => { const [ta, ca] = rank(a), [tb, cb] = rank(b); return ta - tb || ca.localeCompare(cb); });
   return { task: cands[0] || null, prefer, count: cands.length };
 }
 
@@ -442,7 +449,8 @@ async function waitForPrCi(n) {
     const queued = (ghJson(['run', 'list', '--repo', REPO, '--workflow', 'game-build.yml', '--status', 'queued', '--limit', '50', '--json', 'databaseId']) || []).length;
     if (queued > 15) { log(`#${n}: ${queued} builds queued, not waiting for CI`); return null; }
     await new Promise((r) => setTimeout(r, MIN));
-    const checks = ghJson(['pr', 'checks', String(pr.number), '--repo', REPO, '--json', 'name,state,link']) || [];
+    // a minute after the push GitHub may have no checks yet, and gh exits with an error then
+    const checks = ghJson(['pr', 'checks', String(pr.number), '--repo', REPO, '--json', 'name,state,link'], { allowFail: true }) || [];
     const ci = checks.filter((c) => /^(tests|build)/.test(c.name));
     if (!ci.length || ci.some((c) => !['SUCCESS', 'FAILURE', 'SKIPPED', 'NEUTRAL', 'CANCELLED'].includes(c.state))) continue;
     const bad = ci.filter((c) => c.state === 'FAILURE');

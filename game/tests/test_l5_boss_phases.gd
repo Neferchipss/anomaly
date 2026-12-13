@@ -72,6 +72,85 @@ func test_slag_only_in_phase_2() -> void:
 	_cleanup(tree, stage)
 
 
+## #1545: a broken valve clears the slag in its 120 degree sector for 15 s, then it returns.
+func test_valve_clears_slag_sector() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	stage.set_process(false)
+	stage.start_phase(2)
+	var valve: Vector3 = stage.get_heart().core.get_valve_hitbox(0).global_position
+	var bearing: float = atan2(valve.z, valve.x)
+	var in_0 := Vector3(cos(bearing), 0.0, sin(bearing)) * 12.0 + Vector3(0.0, 0.05, 0.0)
+	var in_1: Vector3 = in_0.rotated(Vector3.UP, TAU / 3.0)
+	var in_2: Vector3 = in_0.rotated(Vector3.UP, -TAU / 3.0)
+	for p: Vector3 in [in_0, in_1, in_2]:
+		if not stage.is_slag_at(p):
+			fail("slag missing before a valve breaks at %s" % p)
+	Events.boss_weakpoint_destroyed.emit(&"valve_0", 2)
+	if stage.is_slag_at(in_0):
+		fail("valve 0's sector still has slag")
+	if not stage.is_slag_at(in_1) or not stage.is_slag_at(in_2):
+		fail("the other two sectors must keep their slag")
+	var cleared_geysers: int = 0
+	for g: SlagGeyser in stage.get_geysers():
+		if g.is_suppressed():
+			cleared_geysers += 1
+			var off: float = angle_difference(bearing, atan2(g.global_position.z, g.global_position.x))
+			if absf(off) > PI / 3.0:
+				fail("a geyser outside the sector was suppressed")
+	if cleared_geysers == 0:
+		fail("no geyser stopped in the cleared sector")
+	stage.step(14.0)
+	if stage.is_slag_at(in_0):
+		fail("the sector came back before 15 s")
+	stage.step(1.1)
+	if not stage.is_slag_at(in_0):
+		fail("the sector did not return after 15 s")
+	Events.boss_weakpoint_destroyed.emit(&"valve_1", 2)
+	stage.reset_fight()
+	stage.start_phase(2)
+	if not stage.is_slag_at(in_1):
+		fail("reset_fight must clear the cleared sectors")
+	_cleanup(tree, stage)
+
+
+## #1545: the cleared sector sits on the broken valve's side of the stage's own boss rig. The rig is
+## turned so the valves are nowhere near the even-thirds fallback.
+func test_real_rig_valve_clears_its_own_side() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	stage.set_process(false)
+	var heart: BossController = stage.get_heart()
+	heart.auto_advance = false
+	heart.rotation.y = 1.9
+	stage.start_phase(2)
+	heart.start_phase(2)
+	var valve: Vector3 = heart.core.get_valve_hitbox(0).global_position
+	var bearing: float = atan2(valve.z, valve.x)
+	# Offsets from the valve's bearing (degrees): the first three are inside its sector.
+	var offsets: Array[float] = [-50.0, 0.0, 50.0, 75.0, 180.0, -75.0]
+	var points: Array[Vector3] = []
+	var before: Array[bool] = []
+	for deg: float in offsets:
+		var a: float = bearing + deg_to_rad(deg)
+		points.append(Vector3(cos(a) * 12.0, 0.05, sin(a) * 12.0))
+		before.append(stage.is_slag_at(points[-1]))
+	if before.count(true) < 4:
+		fail("slag missing before the valve breaks: %s" % str(before))
+	heart.core.kill_valve(0)
+	if stage.get_cleared_left_s(0) <= 0.0:
+		fail("the real valve break did not clear a sector")
+	for i: int in offsets.size():
+		var want: bool = before[i] and absf(offsets[i]) > 60.0
+		if stage.is_slag_at(points[i]) != want:
+			fail("%d deg off the broken valve, slag=%s want %s" % [int(offsets[i]), not want, want])
+	_cleanup(tree, stage)
+
+
 func test_geyser_tell_then_column() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var stage: BossHeartStage = await _load_stage(tree)
@@ -222,6 +301,81 @@ func test_add_waves_per_phase() -> void:
 		fail("the late Brute must come only once, got %s" % str(requests))
 	_cleanup(tree, stage)
 
+
+
+## #1569: killing the Heart (Phase 4) ends the fight in silence: no new adds, the live ones gone,
+## the slag off, `fight_ended` once and the entry open.
+func test_heart_kill_ends_the_fight_in_silence_with_the_entry_open() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	stage.set_process(false)
+	var ended: Array[int] = [0]
+	stage.fight_ended.connect(func() -> void: ended[0] += 1)
+	var spawned_after: Array[Node3D] = []
+	stage.begin_fight(stage.get_node("Player"))
+	stage.start_phase(3)
+	await _ticks(tree, 80) # Phase 3's adds are out of the chutes
+	stage.start_phase(3) # a second wave still in its chute tell when the Heart dies
+	await _ticks(tree, 2)
+	var live_before: int = stage.get_node("Enemies").get_child_count()
+	if live_before == 0:
+		fail("setup: Phase 3 should have adds alive before the Heart dies")
+	stage.fodder_spawned.connect(func(e: Node3D) -> void: spawned_after.append(e))
+	stage.start_phase(4)
+	await _ticks(tree, 120) # longer than a chute tell: anything pending would be out by now
+	if not spawned_after.is_empty():
+		fail("no add should leave a chute after the Heart dies, got %d" % spawned_after.size())
+	if stage.get_node("Enemies").get_child_count() != 0:
+		fail("no add should be alive after the Heart dies, %d left" % stage.get_node("Enemies").get_child_count())
+	if ended[0] != 1:
+		fail("fight_ended should fire once when the Heart dies, fired %d times" % ended[0])
+	if stage.is_fight_active() or not stage.is_fight_over():
+		fail("the fight should be over after Phase 4")
+	if stage.is_slag_active():
+		fail("the slag should be off after the Heart dies")
+	var shutter: Node = stage.get_entry_shutter()
+	if shutter != null and bool(shutter.call(&"is_locked")):
+		fail("the entry shutter should open when the Heart dies")
+	_cleanup(tree, stage)
+
+
+## #1569: dying after the Heart is dead never restarts the fight, reseals the entry or sends adds.
+func test_death_after_the_heart_is_dead_changes_nothing() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	if stage == null:
+		return
+	stage.set_process(false)
+	var ended: Array[int] = [0]
+	stage.fight_ended.connect(func() -> void: ended[0] += 1)
+	var player: Node3D = stage.get_node("Player")
+	stage.begin_fight(player)
+	stage.start_phase(4)
+	await _ticks(tree, 2)
+	var spawned_after: Array[Node3D] = []
+	stage.fodder_spawned.connect(func(e: Node3D) -> void: spawned_after.append(e))
+	var phases: Array[int] = []
+	stage.phase_changed.connect(func(p: int) -> void: phases.append(p))
+	Events.player_died.emit()
+	Events.player_respawned.emit()
+	await _ticks(tree, 2)
+	stage.begin_fight(player) # walking back over the fight trigger
+	await _ticks(tree, 120)
+	if stage.is_fight_active() or stage.get_phase() != 4:
+		fail("a death after the Heart is dead brought the fight back (active=%s phase=%d)" % [
+			stage.is_fight_active(), stage.get_phase()])
+	if not phases.is_empty():
+		fail("no phase should start after the Heart is dead, got %s" % str(phases))
+	if not spawned_after.is_empty() or stage.get_node("Enemies").get_child_count() != 0:
+		fail("a death after the Heart is dead sent adds (%d)" % spawned_after.size())
+	if ended[0] != 1:
+		fail("fight_ended should still have fired once, fired %d times" % ended[0])
+	var shutter: Node = stage.get_entry_shutter()
+	if shutter != null and bool(shutter.call(&"is_locked")):
+		fail("the entry shutter should stay open after a death once the Heart is dead")
+	_cleanup(tree, stage)
 
 func test_anchor_reachability() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
