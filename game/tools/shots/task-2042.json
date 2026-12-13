@@ -1,0 +1,9 @@
+{
+  "scene": "res://enemies/jackal_claw/proof/claw_tell_strip_proof.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-2042-1-cue", "position": [-3.0, 1.5, 5.6], "look_at": [-3.0, 1.0, 2.4], "settle_frames": 8 },
+    { "name": "task-2042-2-build-up", "position": [0.0, 1.5, 5.6], "look_at": [0.0, 1.0, 2.4], "settle_frames": 8 },
+    { "name": "task-2042-3-contact", "position": [3.0, 1.5, 5.6], "look_at": [3.0, 1.0, 2.4], "settle_frames": 8 }
+  ]
+}

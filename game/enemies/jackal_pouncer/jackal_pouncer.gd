@@ -143,7 +143,6 @@ func start_crouch() -> bool:
 	if leap_attack != null:
 		leap_attack.damage = Tune.data.pouncer_leap_damage
 		leap_attack.arm()
-	start_parry_tell(INF)
 	_visual.set_crouch(true)
 	_whistle.play_rising(duration)
 	tell_started.emit(duration)
@@ -240,6 +239,10 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 			_face(_target.global_position, delta)
 			_state_left -= delta
 			_visual.set_crouch(true, 1.0 - clampf(_state_left / maxf(0.001, tune.pouncer_tell_s), 0.0, 1.0))
+			# Cyan starts `enemy_tell_committed_s` before contact; the crouch before it is extra.
+			if not is_parry_tell_active() \
+					and _state_left + _contact_in_leap_s(_predicted_landing()) <= tune.enemy_tell_committed_s:
+				start_parry_tell(INF)
 			if _state_left <= 0.0:
 				_start_leap()
 		State.RECOVERY:
@@ -320,10 +323,7 @@ func _follow_navmesh(desired: Vector3) -> Vector3:
 func _start_leap() -> void:
 	var tune := Tune.data
 	var flight: float = maxf(0.05, tune.pouncer_leap_s)
-	var landing: Vector3 = _target.global_position
-	# Lead a moving player: aim part of the way along where they are headed during the flight.
-	var run: Vector3 = _target_flat_velocity()
-	landing += run * (tune.pouncer_lead_factor * flight)
+	var landing: Vector3 = _predicted_landing()
 	_leap_velocity = (landing - global_position) / flight
 	_leap_velocity.y += 0.5 * tune.pouncer_leap_gravity_mps2 * flight
 	knockback_velocity = Vector3.ZERO
@@ -332,9 +332,7 @@ func _start_leap() -> void:
 	var flat := Vector3(_leap_velocity.x, 0.0, _leap_velocity.z)
 	_leap_flat_dir = flat.normalized() if flat.length_squared() > 0.0001 else -global_basis.z
 	_max_homing_mps = 0.0
-	# Contact comes when the flat distance, less the hit reach, is flown at the leap's flat speed.
-	var flat_gap: float = Vector2(landing.x - global_position.x, landing.z - global_position.z).length()
-	_predicted_contact_s = clampf((flat_gap - tune.pouncer_hit_reach_m) / maxf(0.1, flat.length()), 0.0, flight)
+	_predicted_contact_s = _contact_in_leap_s(landing)
 	_chime_at_s = maxf(0.0, _predicted_contact_s - tune.pouncer_chime_lead_s)
 	_chime_sent = false
 	parryable = true
@@ -342,9 +340,26 @@ func _start_leap() -> void:
 		leap_attack.damage = tune.pouncer_leap_damage
 		leap_attack.arm()
 	_enter(State.LEAP, flight)
+	if not is_parry_tell_active():
+		start_parry_tell(INF) # a crouch too short to have lit it
 	_visual.set_crouch(false)
 	_visual.set_leaping(true)
 	leap_started.emit(landing)
+
+
+## Where a leap would land now: on the player, leading a moving one part of the way along where they
+## are headed during the flight.
+func _predicted_landing() -> Vector3:
+	var lead_s: float = Tune.data.pouncer_lead_factor * maxf(0.05, Tune.data.pouncer_leap_s)
+	return _target.global_position + _target_flat_velocity() * lead_s
+
+
+## Seconds into a leap to `landing` at which it reaches the player: the flat distance, less the hit
+## reach, flown at the leap's flat speed.
+func _contact_in_leap_s(landing: Vector3) -> float:
+	var flight: float = maxf(0.05, Tune.data.pouncer_leap_s)
+	var gap: float = Vector2(landing.x - global_position.x, landing.z - global_position.z).length()
+	return clampf((gap - Tune.data.pouncer_hit_reach_m) / maxf(0.1, gap / flight), 0.0, flight)
 
 
 ## Flat velocity of the target, 0 for anything that isn't moving by itself.
@@ -382,6 +397,8 @@ func _send_chime() -> void:
 		leap_attack.arm()
 	parryable = true
 	_whistle.play_chime()
+	for tell in get_parry_tells():
+		tell.start_crescendo()
 	parry_chime.emit(_predicted_contact_s - _state_time)
 
 

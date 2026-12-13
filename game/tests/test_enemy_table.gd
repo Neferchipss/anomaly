@@ -41,7 +41,7 @@ func _expect(field: String, expected: Variant) -> void:
 
 func test_jackal_claw_table() -> void:
 	_expect("jackal_claw_max_health", 60.0)
-	_expect("jackal_claw_swipe_tell_s", 0.5)
+	_expect("jackal_claw_swipe_tell_s", 0.55)
 
 
 func test_pouncer_table() -> void:
@@ -54,7 +54,7 @@ func test_pouncer_table() -> void:
 func test_brute_health_and_tells_table() -> void:
 	_expect("brute_max_health", 1200.0)
 	_expect("brute_gatling_spinup_s", 1.0)
-	_expect("brute_stomp_tell_s", 0.8)
+	_expect("brute_stomp_tell_s", 0.9)
 
 
 func test_brute_weakpoint_table() -> void:
@@ -80,7 +80,7 @@ func test_herald_table() -> void:
 	_expect("herald_cabled_body_scale", 0.25)
 	_expect("herald_crown_break_damage", 150.0)
 	_expect("herald_blast_trigger_m", 4.0)
-	_expect("herald_blast_tell_s", 0.7)
+	_expect("herald_blast_tell_s", 0.9)
 
 
 func test_attack_token_caps_table() -> void:
