@@ -13,7 +13,7 @@ extends Node3D
 const InkHullMerge := preload("res://levels/level1/ink_hull_merge.gd")
 
 ## #1774: each join wall wears the painted material of a wall in the arena beside it
-## (join wall -> that wall, or a list to try in order; all relative to this node).
+## (join wall -> that wall; both relative to this node).
 const JOIN_PAINT: Dictionary = {
 	"Joins/CisternWest": CISTERN_WALL, "Joins/CisternEast": CISTERN_WALL, "Joins/CisternHeader": CISTERN_WALL,
 	"Joins/ExitSideWest": CISTERN_WALL, "Joins/ExitSideEast": CISTERN_WALL,
@@ -27,10 +27,7 @@ const JOIN_PAINT: Dictionary = {
 const CISTERN_WALL := "A1DryCistern/BakedMeshes/BakedMesh_6_wall_lower_mat"
 const BASIN_WALL := "A2WindmillBasin/BakedMeshes/BakedMesh_2_wall_lower_mat"
 const GAP_WALL := "RiggersGap/Geometry/Walls/WallWest"
-## The Crusher Pit's baked wall mesh (#1780), else the CSG wall it is baked from.
-const PIT_WALL: Array[String] = [
-	"CrusherPit/BakedMeshes/BakedMesh_3_m_wall", "CrusherPit/Geometry/Walls/SouthWallWest",
-]
+const PIT_WALL := "CrusherPit/BakedMeshes/BakedMesh_3_m_wall"
 
 ## Nodes (paths relative to each piece) removed from the assembled level.
 const STRIP: Dictionary = {
@@ -173,12 +170,7 @@ func _enter_tree() -> void:
 static func paint_joins(level: Node, paint: Dictionary) -> void:
 	for path: String in paint:
 		var wall := level.get_node_or_null(NodePath(path)) as CSGBox3D
-		var sources: Variant = paint[path]
-		var source: Node = null
-		for candidate: String in (sources if sources is Array else [sources]):
-			source = level.get_node_or_null(NodePath(candidate))
-			if source != null:
-				break
+		var source: Node = level.get_node_or_null(NodePath(String(paint[path])))
 		if wall == null or source == null:
 			continue
 		if source is MeshInstance3D:
