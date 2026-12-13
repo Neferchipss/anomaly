@@ -8,7 +8,7 @@ const SCENES: Dictionary = {
 	&"level_2": "res://levels/level2/level_2.tscn",
 	&"level_3": "res://levels/level3/level_3.tscn",
 }
-const CONTRABAND: Dictionary = {&"level_1": 1, &"level_2": 1, &"level_3": 0}
+const CONTRABAND: Dictionary = {&"level_1": 1, &"level_2": 1, &"level_3": 1}
 
 var _failed: Array[String] = []
 
