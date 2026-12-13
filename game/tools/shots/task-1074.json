@@ -6,6 +6,6 @@
   "initial_settle_frames": 20,
   "default_settle_frames": 10,
   "shots": [
-    { "name": "task-1074-replay-level1-after-level2", "spawn_scene": "res://levels/level1/proof/start_kit_replay.tscn", "settle_frames": 90 }
+    { "name": "task-1074-replay-level1-v3", "spawn_scene": "res://levels/level1/proof/start_kit_replay.tscn", "settle_frames": 90 }
   ]
 }

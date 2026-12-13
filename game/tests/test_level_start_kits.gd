@@ -55,9 +55,23 @@ func _expect_kit(path: String, done: Array[StringName], want: Array[StringName])
 		for id: StringName in ToolUnlocks.ALL:
 			if unlocks.is_unlocked(id) != want.has(id):
 				fail("%s with %s done: %s unlocked=%s, expected %s" % [path.get_file(), done, id, unlocks.is_unlocked(id), want.has(id)])
+		_expect_hud(scene, path, done, want)
 	tree.root.remove_child(scene)
 	scene.free()
 	_set_progress([])
+
+
+## The satchel count shows only with the satchel, and the volley slot is dimmed without the gun.
+func _expect_hud(scene: Node, path: String, done: Array[StringName], want: Array[StringName]) -> void:
+	var counter: Control = scene.find_child("SatchelCounter", true, false) as Control
+	var ammo: Node = scene.find_child("AmmoPanel", true, false)
+	if counter == null or ammo == null:
+		fail("%s has no SatchelCounter or AmmoPanel" % path.get_file())
+		return
+	if counter.visible != want.has(&"satchel"):
+		fail("%s with %s done: satchel count visible=%s" % [path.get_file(), done, counter.visible])
+	if bool(ammo.call(&"slot_dimmed", &"volley")) == want.has(&"volley"):
+		fail("%s with %s done: volley slot dimmed wrongly" % [path.get_file(), done])
 
 
 func _set_progress(done: Array[StringName]) -> void:
