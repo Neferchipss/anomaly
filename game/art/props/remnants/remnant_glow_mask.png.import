@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqo1sdi3rye1x"
 path.bptc="res://.godot/imported/remnant_glow_mask.png-b9b56f861970a6614dbead9b9d63879a.bptc.ctex"
+path.astc="res://.godot/imported/remnant_glow_mask.png-b9b56f861970a6614dbead9b9d63879a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/remnants/remnant_glow_mask.png"
-dest_files=["res://.godot/imported/remnant_glow_mask.png-b9b56f861970a6614dbead9b9d63879a.bptc.ctex"]
+dest_files=["res://.godot/imported/remnant_glow_mask.png-b9b56f861970a6614dbead9b9d63879a.bptc.ctex", "res://.godot/imported/remnant_glow_mask.png-b9b56f861970a6614dbead9b9d63879a.astc.ctex"]
 
 [params]
 
