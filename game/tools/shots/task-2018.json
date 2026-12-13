@@ -1,0 +1,11 @@
+{
+  "scene": "res://art/props/title_sign/proof/title_sign_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    { "name": "task-2018-front", "position": [0, 5.2, -9.0], "look_at": [0, 5.4, 0], "fov": 46 },
+    { "name": "task-2018-three-quarter", "position": [9.5, 4.2, -10.0], "look_at": [-0.4, 4.6, 0], "fov": 62 },
+    { "name": "task-2018-title-30m", "position": [0, 2.2, -30.0], "look_at": [0, 5.0, 0], "fov": 45 }
+  ]
+}

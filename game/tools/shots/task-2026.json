@@ -1,0 +1,10 @@
+{
+  "scene": "res://art/cinematic/lab/lab_proof.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-2026-set", "position": [0.55, 2.0, 3.15], "look_at": [-0.15, 0.85, -0.75], "fov": 52 },
+    { "name": "task-2026-recorder", "position": [0.80, 1.20, 0.93], "look_at": [0.76, 0.85, 0.42], "fov": 36 },
+    { "name": "task-2026-hands", "position": [-0.3, 1.35, 0.55], "look_at": [-0.33, 0.72, -0.13], "fov": 36 },
+    { "name": "task-2026-silhouette", "position": [1.0, 1.45, 1.05], "look_at": [1.72, 1.25, -1.55], "fov": 42 }
+  ]
+}
