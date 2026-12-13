@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/menu/main_menu.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 10,
+  "shots": [
+    { "name": "task-1636-level-select-best-time-1280x720", "spawn_scene": "res://ui/menu/proof/state_levels.tscn", "settle_frames": 20 }
+  ]
+}
