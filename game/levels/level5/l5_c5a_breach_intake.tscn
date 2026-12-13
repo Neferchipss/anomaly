@@ -208,11 +208,13 @@ size = Vector3(30, 2, 0.5)
 material = SubResource("m_rail")
 
 [node name="Rib00W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 10.625, -46)
 size = Vector3(1.6, 22.75, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib00E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 10.625, -46)
 size = Vector3(1.6, 22.75, 1.4)
 material = SubResource("m_rib")
@@ -223,11 +225,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib01W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 9.75, -60)
 size = Vector3(1.6, 24.5, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib01E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 9.75, -60)
 size = Vector3(1.6, 24.5, 1.4)
 material = SubResource("m_rib")
@@ -238,11 +242,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib02W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 8.875, -74)
 size = Vector3(1.6, 26.25, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib02E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 8.875, -74)
 size = Vector3(1.6, 26.25, 1.4)
 material = SubResource("m_rib")
@@ -253,11 +259,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib03W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 8, -88)
 size = Vector3(1.6, 28, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib03E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 8, -88)
 size = Vector3(1.6, 28, 1.4)
 material = SubResource("m_rib")
@@ -268,11 +276,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib04W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 7.125, -102)
 size = Vector3(1.6, 29.75, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib04E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 7.125, -102)
 size = Vector3(1.6, 29.75, 1.4)
 material = SubResource("m_rib")
@@ -283,11 +293,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib05W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 6.25, -116)
 size = Vector3(1.6, 31.5, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib05E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 6.25, -116)
 size = Vector3(1.6, 31.5, 1.4)
 material = SubResource("m_rib")
@@ -298,11 +310,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib06W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 6, -130)
 size = Vector3(1.6, 32, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib06E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 6, -130)
 size = Vector3(1.6, 32, 1.4)
 material = SubResource("m_rib")
@@ -313,11 +327,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib07W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 6, -144)
 size = Vector3(1.6, 32, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib07E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 6, -144)
 size = Vector3(1.6, 32, 1.4)
 material = SubResource("m_rib")
@@ -328,11 +344,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib08W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 5.52, -158)
 size = Vector3(1.6, 32.96, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib08E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 5.52, -158)
 size = Vector3(1.6, 32.96, 1.4)
 material = SubResource("m_rib")
@@ -343,11 +361,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib09W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 4.68, -172)
 size = Vector3(1.6, 34.64, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib09E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 4.68, -172)
 size = Vector3(1.6, 34.64, 1.4)
 material = SubResource("m_rib")
@@ -358,11 +378,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib10W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 3.84, -186)
 size = Vector3(1.6, 36.32, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib10E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 3.84, -186)
 size = Vector3(1.6, 36.32, 1.4)
 material = SubResource("m_rib")
@@ -373,11 +395,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib11W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 3, -200)
 size = Vector3(1.6, 38, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib11E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 3, -200)
 size = Vector3(1.6, 38, 1.4)
 material = SubResource("m_rib")
@@ -388,11 +412,13 @@ size = Vector3(30, 2, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib12W" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 3, -214)
 size = Vector3(1.6, 38, 1.4)
 material = SubResource("m_rib")
 
 [node name="Rib12E" type="CSGBox3D" parent="Geometry/Ribs"]
+use_collision = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 3, -214)
 size = Vector3(1.6, 38, 1.4)
 material = SubResource("m_rib")

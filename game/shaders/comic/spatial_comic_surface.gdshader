@@ -54,6 +54,13 @@ uniform float emissive_energy : hint_range(0.0, 5.0, 0.05) = 1.8;
 uniform float emissive_lighting_weight : hint_range(0.0, 1.0, 0.01) = 0.0;
 uniform sampler2D emissive_mask : hint_default_white, filter_linear_mipmap, repeat_enable;
 
+// Characters only (CharacterLook sets it; 0 = off for the world): a hard band of light along the
+// silhouette, from above, so a body in shadow still separates from the wall behind it.
+group_uniforms character;
+uniform float edge_light : hint_range(0.0, 2.0, 0.01) = 0.0;
+uniform vec3 edge_light_color : source_color = vec3(1.0, 0.87, 0.70);
+uniform float edge_light_width : hint_range(0.05, 0.9, 0.01) = 0.42;
+
 varying float v_view_dist;
 varying float v_emissive_factor;
 
@@ -74,6 +81,13 @@ void fragment() {
 		EMISSION = emissive_color * emissive_energy * mask_val;
 	} else {
 		v_emissive_factor = 0.0;
+	}
+
+	if (edge_light > 0.0) {
+		float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+		float up = (INV_VIEW_MATRIX * vec4(normalize(NORMAL), 0.0)).y;
+		float band = smoothstep(1.0 - edge_light_width, 1.0 - edge_light_width + 0.04, 1.0 - facing) * smoothstep(-0.25, 0.05, up);
+		EMISSION += edge_light_color * mix(vec3(1.0), ALBEDO, 0.45) * edge_light * band * (1.0 - v_emissive_factor);
 	}
 }
 
