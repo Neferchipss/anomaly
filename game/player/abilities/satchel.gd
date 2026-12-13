@@ -333,7 +333,9 @@ func _apply_blast_jump(origin: Vector3, los_origin: Vector3, charge_rid: RID) ->
 	else:
 		vy = _player.velocity.y + impulse.y
 
-	_player.launch(Vector3(horiz.x, vy, horiz.z), &"blast")
+	# A downward push on a standing player never lifts them: no `blast` cause, so no landing (#1683).
+	var cause: StringName = &"other" if vy <= 0.0 and _player.is_on_floor() else &"blast"
+	_player.launch(Vector3(horiz.x, vy, horiz.z), cause)
 
 
 func _damage_target(collider: Node) -> Node3D:
