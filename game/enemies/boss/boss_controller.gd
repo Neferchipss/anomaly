@@ -331,7 +331,8 @@ func _on_valve_destroyed(index: int) -> void:
 
 func _on_cable_cut(index: int) -> void:
 	_on_weakpoint_destroyed(StringName("anchor_%d" % index), 3)
-	if _phase == 3:
+	# the 4th cut starts the iris stage, which has already set the core down on the plinth (#1577)
+	if _phase == 3 and not _iris_stage:
 		core.set_hang_height(_hang_for_cuts())
 	core.stagger(cables[index].get_cut_stagger_s())
 

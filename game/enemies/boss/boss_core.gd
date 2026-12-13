@@ -56,6 +56,8 @@ const VALVE_HITBOX_LIFT_M := 1.4
 ## How fast the lids snap for the breath, and how fast they open for the finish.
 const IRIS_SNAP_SPEED := 20.0
 const IRIS_SLOW_SPEED := 3.0
+## The wake (#1577): on `boss_started` the lids open for the title card, then close. Visual only.
+const WAKE_EYE_S := 2.0
 const LID_OPEN_DEG := 100.0
 
 signal valve_destroyed(index: int)
@@ -82,6 +84,9 @@ var _hang_target_m: float = 0.0
 var _iris_timer: float = 0.0
 var _iris_amount: float = 0.0
 var _iris_dead: bool = false
+var _wake_eye_left: float = 0.0
+## After `boss_defeated` the core is scrap: no glow, no turning, no clips, no attacks (#1577).
+var _dead: bool = false
 var _valve_dead: Array[bool] = [false, false, false]
 var _valves_enabled: bool = true
 var _petal_rest: Array[Transform3D] = []
@@ -137,11 +142,17 @@ func _ready() -> void:
 	_build()
 	set_physics_process(true)
 	Events.boss_phase_changed.connect(_on_boss_phase_changed)
+	Events.boss_started.connect(_on_boss_started)
+	Events.boss_defeated.connect(_on_boss_defeated)
 
 
 func _exit_tree() -> void:
 	if Events.boss_phase_changed.is_connected(_on_boss_phase_changed):
 		Events.boss_phase_changed.disconnect(_on_boss_phase_changed)
+	if Events.boss_started.is_connected(_on_boss_started):
+		Events.boss_started.disconnect(_on_boss_started)
+	if Events.boss_defeated.is_connected(_on_boss_defeated):
+		Events.boss_defeated.disconnect(_on_boss_defeated)
 	if is_instance_valid(_rig_player):
 		_rig_player.stop(true) # keep the pose: applying the first frame to nodes already out of the tree crashes Godot
 
@@ -180,7 +191,7 @@ func drop_petals() -> void:
 
 ## `&"plasma"` or `&"breath"`. False when busy, or when there is nobody to aim at.
 func attack(kind: StringName) -> bool:
-	if _state != State.IDLE or _stagger_left > 0.0 or _get_target() == null:
+	if _dead or _state != State.IDLE or _stagger_left > 0.0 or _get_target() == null:
 		return false
 	match kind:
 		&"plasma":
@@ -277,6 +288,8 @@ func reset() -> void:
 		if tween != null and tween.is_valid():
 			tween.kill()
 	_petal_tweens.clear()
+	_dead = false
+	_wake_eye_left = 0.0
 	_petals_down = false
 	for i: int in PETAL_COUNT:
 		_petals[i].reparent(_body, false)
@@ -405,6 +418,8 @@ func _physics_process(delta: float) -> void:
 	_body.position.y = move_toward(_body.position.y, _hang_target_m,
 			Tune.data.boss_core_hang_speed_mps * delta)
 	_update_iris(delta)
+	if _dead:
+		return
 	if _state == State.IDLE or _state == State.PLASMA_TELL:
 		_turn_to_target(delta)
 	match _state:
@@ -438,17 +453,19 @@ func _physics_process(delta: float) -> void:
 func _end_attack() -> void:
 	_state = State.IDLE
 	_state_left = 0.0
-	_set_glow(SHELL_IDLE_EMISSION, 0.5, 0.0)
+	_set_glow(SHELL_IDLE_EMISSION, 0.0 if _dead else 0.5, 0.0)
 
 
 func _update_iris(delta: float) -> void:
+	if _wake_eye_left > 0.0:
+		_wake_eye_left = maxf(_wake_eye_left - delta, 0.0)
 	if _iris_timer > 0.0:
 		_iris_timer -= delta
 		if _iris_timer <= 0.0 and not _iris_dead:
 			_iris_timer = 0.0
 			_iris_health.locked = true
 			_iris_box.set(&"collision_layer", 0)
-	var wide: bool = _iris_dead or _iris_timer > 0.0 \
+	var wide: bool = _iris_dead or _iris_timer > 0.0 or _wake_eye_left > 0.0 \
 			or _state == State.BREATH_TELL or _state == State.BREATH_FLAME
 	var speed: float = IRIS_SNAP_SPEED if (_state == State.BREATH_TELL \
 			or _state == State.BREATH_FLAME) else IRIS_SLOW_SPEED
@@ -517,8 +534,33 @@ func _launch_bolt() -> void:
 # tween keep running on the core.glb frame, which is just not drawn.
 
 func _on_boss_phase_changed(phase: int) -> void:
+	if phase < 4 and _dead:
+		_revive() # a restart of the fight (debug start or checkpoint resume)
 	if phase == 3 and is_node_ready() and not is_queued_for_deletion():
 		_rig_glare()
+
+
+## The wake (#1577): the lids open for the title card, then close. The iris stays locked.
+func _on_boss_started(_per_phase: Array) -> void:
+	if _dead:
+		_revive()
+	_wake_eye_left = WAKE_EYE_S
+
+
+## The wreck is scrap (#1577): glow off, no flame, idle motion and turning stopped.
+func _on_boss_defeated() -> void:
+	_dead = true
+	_wake_eye_left = 0.0
+	_show_flame(false)
+	_end_attack()
+	if _rig_player != null:
+		_rig_player.pause()
+
+
+func _revive() -> void:
+	_dead = false
+	_end_attack()
+	_rig_rest()
 
 
 func _on_part_damaged(amount: float, _source: Node, _is_weakpoint: bool) -> void:
@@ -706,7 +748,7 @@ func _variant(clip: StringName) -> StringName:
 
 
 func _rig_rest() -> void:
-	if _rig_player == null:
+	if _rig_player == null or _dead:
 		return
 	_clip_busy = false
 	_glaring = false
@@ -727,7 +769,7 @@ func _rig_play(clip: StringName, speed: float, forced: bool = true) -> void:
 
 ## Played on the idle frame, so a clip never starts from inside a physics, signal or test step.
 func _play_clip_deferred(clip: StringName) -> void:
-	if is_instance_valid(_rig_player) and _rig_player.is_inside_tree():
+	if not _dead and is_instance_valid(_rig_player) and _rig_player.is_inside_tree():
 		_rig_player.play(clip)
 
 
