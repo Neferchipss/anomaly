@@ -89,9 +89,9 @@ func _run(path: String, gamepad: bool) -> void:
 		await tree.process_frame
 		# The panel is only up when warm-ups run (or a test forces both).
 		await cover.call(&"warm_up", tree.current_scene)
-	var left: float = MIN_SHOW_SEC - (Time.get_ticks_msec() - shown_at) / 1000.0
-	if left > 0.0:
-		await tree.create_timer(left, true, false, true).timeout
+	# Wall clock, not a SceneTreeTimer: that counts frame deltas and can fire early after a long frame.
+	while Time.get_ticks_msec() - shown_at < int(MIN_SHOW_SEC * 1000.0):
+		await tree.process_frame
 	cover.call(&"set_active", false)
 	# A focus or pad loss during the warm-up opens the level's pause card: stay paused behind it.
 	tree.paused = _pause_card_open()
