@@ -7,6 +7,8 @@ const CALL_SITES: Array[String] = [
 	"res://ui/menu/main_menu.gd",
 	"res://ui/level_clear/level_clear_screen.gd",
 	"res://ui/death/death_screen.gd",
+	"res://ui/pause/pause_menu.gd",
+	"res://ui/ending/ending_screen.gd",
 ]
 
 var _failed: Array[String] = []

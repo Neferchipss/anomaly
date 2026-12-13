@@ -194,7 +194,7 @@ func go_to_main_menu() -> void:
 	get_tree().paused = false
 	closed.emit()
 	if allow_scene_change:
-		get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
+		SceneLoader.go(MAIN_MENU_SCENE_PATH)
 
 
 ## Sum of the five best times, or `Progress.NO_TIME` while any level is unfinished.
