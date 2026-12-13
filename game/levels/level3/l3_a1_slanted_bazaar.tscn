@@ -25,6 +25,8 @@
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="l3tex_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_plaster_mudbrick.png" id="l3tex_trim_plaster_mudbrick"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_tin_wood.png" id="l3tex_trim_tin_wood"]
+[ext_resource type="NavigationMesh" path="res://levels/level3/l3_a1_slanted_bazaar_navmesh.res" id="nav_800"]
+[ext_resource type="PackedScene" path="res://levels/level3/l3_a1_slanted_bazaar_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="m_street"]
 shader = ExtResource("20_surface")
@@ -544,7 +546,7 @@ size = Vector3(2, 1.1, 1.1)
 material = SubResource("m_cart")
 
 [node name="StallScreen_R1" type="CSGBox3D" parent="Geometry/Cover"]
-transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, -7, 4.74056, -19.03489)
+transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, -7, 4.77689, -18.23571)
 use_collision = true
 size = Vector3(3.4, 2.2, 0.3)
 material = SubResource("m_baffle")
@@ -1340,3 +1342,8 @@ glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
 [node name="InkMerge" type="Node3D" parent="."]
 script = ExtResource("30_inkmerge")
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]

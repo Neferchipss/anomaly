@@ -25,6 +25,8 @@
 [ext_resource type="Script" path="res://player/player.gd" id="23_4f1x8"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="24_frl78"]
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="25_8p4v3"]
+[ext_resource type="NavigationMesh" path="res://levels/level1/l1_a2_windmill_basin_navmesh.res" id="nav_800"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_a2_windmill_basin_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
@@ -1883,3 +1885,8 @@ mesh = SubResource("ArrayMesh_juo6u")
 mesh = SubResource("ArrayMesh_wpt34")
 
 [editable path="Arena/Doors/ExitDoor"]
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]

@@ -23,6 +23,8 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="21_05ouk"]
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="22_qu3ti"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="23_tbp5q"]
+[ext_resource type="NavigationMesh" path="res://levels/level1/l1_a1_dry_cistern_navmesh.res" id="nav_800"]
+[ext_resource type="PackedScene" path="res://levels/level1/l1_a1_dry_cistern_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
@@ -2505,3 +2507,8 @@ mesh = SubResource("ArrayMesh_jw7ar")
 mesh = SubResource("ArrayMesh_atdev")
 
 [editable path="Arena/Doors/ExitDoor"]
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]

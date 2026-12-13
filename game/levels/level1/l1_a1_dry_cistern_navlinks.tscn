@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[node name="NavLinks" type="Node3D" unique_id=1513158276]
+
+[node name="Squeeze_0" type="NavigationLink3D" parent="." unique_id=1305110464]
+start_position = Vector3(-5.5, 0.05, -16.75)
+end_position = Vector3(-5.75, 0.05, -16.5)
+
+[node name="Squeeze_1" type="NavigationLink3D" parent="." unique_id=132856660]
+start_position = Vector3(5.5, 0.05, -16.75)
+end_position = Vector3(5.75, 0.05, -16.5)
+
+[node name="Drop_2" type="NavigationLink3D" parent="." unique_id=2132903704]
+bidirectional = false
+start_position = Vector3(-9.625, 1.2479167, 9.125)
+end_position = Vector3(-9.448223, 0.05, 7.887563)
+
+[node name="Drop_3" type="NavigationLink3D" parent="." unique_id=1853999862]
+bidirectional = false
+start_position = Vector3(0.125, 7.05, -12.25)
+end_position = Vector3(0.125, 0.05, -11)
+
+[node name="Drop_4" type="NavigationLink3D" parent="." unique_id=2079349819]
+bidirectional = false
+start_position = Vector3(-4.75, 2.25, -4.25)
+end_position = Vector3(-4.75, 0.05, -3)
+
+[node name="Drop_5" type="NavigationLink3D" parent="." unique_id=464970449]
+bidirectional = false
+start_position = Vector3(4.75, 2.25, -4.25)
+end_position = Vector3(4.75, 0.05, -3)
+
+[node name="Drop_6" type="NavigationLink3D" parent="." unique_id=1957712674]
+bidirectional = false
+start_position = Vector3(-16.5, 3.25, -1.75)
+end_position = Vector3(-16.5, 0.05, -3)
+
+[node name="Drop_7" type="NavigationLink3D" parent="." unique_id=1953833708]
+bidirectional = false
+start_position = Vector3(16.625, 3.25, -1.75)
+end_position = Vector3(16.625, 0.05, -3)
+
+[node name="Drop_8" type="NavigationLink3D" parent="." unique_id=1421761241]
+bidirectional = false
+start_position = Vector3(-4.75, 2.25, 4.5)
+end_position = Vector3(-4.75, 0.05, 5.75)
+
+[node name="Drop_9" type="NavigationLink3D" parent="." unique_id=35327177]
+bidirectional = false
+start_position = Vector3(4.75, 2.25, 4.5)
+end_position = Vector3(4.75, 0.05, 5.75)
+
+[node name="Drop_10" type="NavigationLink3D" parent="." unique_id=1891117312]
+bidirectional = false
+start_position = Vector3(0.125, 3.55, 12)
+end_position = Vector3(0.124432325, 0.115237415, 10.7707205)
