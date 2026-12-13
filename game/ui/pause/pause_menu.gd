@@ -681,6 +681,7 @@ func refresh_loadout() -> void:
 	var grapple: bool = skills.is_tool_available(&"grapple")
 	%GrapplePlate.kind = "steel" if grapple else "shut"
 	%GrapplePlate.text = "GRAPPLE" if grapple else "GRAPPLE · LOCKED"
+	%GunView.set_mode(_mode)
 	var satchel: bool = skills.is_tool_available(&"satchel")
 	%SatchelPlate.kind = "steel" if satchel else "shut"
 	if not satchel:

@@ -2,8 +2,7 @@ extends SubViewportContainer
 ## The player's gun in real 3D for the pause screen: its own small world, side on with the muzzle to
 ## the left, framed from the model's bounds. Renders only while shown.
 
-const GlbLoader := preload("res://art/weapons/glb_loader.gd")
-const GUN_GLB := "res://art/weapons/multi_f.glb"
+const GunDisplay := preload("res://weapons/gun_display.tscn")
 const YAW_DEG := -14.0
 
 var _viewport: SubViewport
@@ -26,9 +25,7 @@ func _ready() -> void:
 	var pivot := Node3D.new()
 	pivot.rotation_degrees = Vector3(0.0, YAW_DEG, 0.0)
 	_viewport.add_child(pivot)
-	_gun = Node3D.new()
-	_gun.set_script(GlbLoader)
-	_gun.set(&"glb_path", GUN_GLB)
+	_gun = GunDisplay.instantiate()
 	pivot.add_child(_gun)
 
 	_camera = Camera3D.new()
@@ -62,7 +59,14 @@ func _light_gun() -> void:
 
 ## The model under `_gun`, or null when the file failed to load.
 func gun_model() -> Node3D:
-	return _gun.get_child(0) as Node3D if _gun != null and _gun.get_child_count() > 0 else null
+	var holder: Node = _gun.get_node_or_null(^"Model") if _gun != null else null
+	return holder.get_child(0) as Node3D if holder != null and holder.get_child_count() > 0 else null
+
+
+## Puts on the pieces of `mode` (pistol, rifle or volley) and reframes.
+func set_mode(mode: StringName) -> void:
+	_gun.set(&"mode", String(mode))
+	_frame()
 
 
 func _refresh_update_mode() -> void:
@@ -75,6 +79,8 @@ func _frame() -> void:
 	var found: bool = false
 	for node: Node in _gun.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
+		if not mesh.visible:
+			continue # another mode's piece
 		var local: AABB = mesh.global_transform * mesh.get_aabb()
 		box = box.merge(local) if found else local
 		found = true

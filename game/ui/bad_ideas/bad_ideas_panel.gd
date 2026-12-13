@@ -251,7 +251,9 @@ func _fit_to_viewport() -> void:
 	position = Vector2.ZERO
 	size = view
 	var factor: float = minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y)
-	_panel.scale = Vector2(factor, factor)
 	# Height shrinks to the cards (3 now, up to 7 later); only the width is fixed.
 	_panel.size = Vector2(PANEL_SIZE.x, 0.0)
+	# All seven cards are taller than the window: shrink until the title and Back are on screen.
+	factor = minf(factor, view.y / (_panel.size.y + 16.0))
+	_panel.scale = Vector2(factor, factor)
 	_panel.position = (view - _panel.size * factor) * 0.5
