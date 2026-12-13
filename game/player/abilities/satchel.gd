@@ -25,6 +25,8 @@ var satchel_count: int = 0
 var _live_charge: ChargeScript = null
 var _detonate_queued: bool = false
 var _cooldown_left: float = 0.0
+## Blast impulses that arrived mid-pull or mid-dash, waiting for that movement to end (#1826).
+var _held_blasts: Array[Vector3] = []
 
 @onready var _player: Player = owner as Player
 @onready var _camera: Camera3D = _player.get_node(^"Camera")
@@ -186,6 +188,7 @@ func detonate() -> bool:
 func clear_live_charge() -> void:
 	_detonate_queued = false
 	_cooldown_left = 0.0
+	_held_blasts.clear()
 	if _live_charge != null and is_instance_valid(_live_charge):
 		_live_charge.queue_free()
 	_live_charge = null
@@ -321,7 +324,26 @@ func _apply_blast_jump(origin: Vector3, los_origin: Vector3, charge_rid: RID) ->
 		dir.y = maxf(dir.y, tune.satchel_upward_bias)
 		dir = dir.normalized()
 
-	var impulse: Vector3 = dir * blast_speed
+	# A pull or dash would overwrite the velocity on its next tick: keep the blast until it ends.
+	if _player.motion_locked:
+		_held_blasts.append(dir * blast_speed)
+		return
+	_push_player(dir * blast_speed)
+
+
+## Grapple and RageDash call this once they have set their exit velocity. Holds on while either
+## still drives the player (a dash that cut the rope, or a queued pull).
+func apply_held_blast() -> void:
+	var dash: Node = get_parent().get_node_or_null(^"RageDash")
+	if _player.motion_locked or (dash != null and bool(dash.call(&"is_dashing"))):
+		return
+	for impulse: Vector3 in _held_blasts:
+		_push_player(impulse)
+	_held_blasts.clear()
+
+
+func _push_player(impulse: Vector3) -> void:
+	var tune := Tune.data
 	var horiz := Vector3(_player.velocity.x + impulse.x, 0.0, _player.velocity.z + impulse.z)
 	if horiz.length() > tune.satchel_max_horiz_mps:
 		horiz = horiz.normalized() * tune.satchel_max_horiz_mps
