@@ -648,9 +648,7 @@ func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	mat.set_shader_parameter(&"albedo_color", Color.WHITE if source.albedo_texture != null else source.albedo_color)
 	if source.albedo_texture != null:
 		mat.set_shader_parameter(&"albedo_texture", source.albedo_texture)
-	mat.set_shader_parameter(&"band_mid_brightness", 0.70)
-	mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
-	mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+	CharacterLook.apply(mat)
 	mat.set_shader_parameter(&"specular_strength", 0.06)
 	mat.set_shader_parameter(&"specular_exponent", 18.0)
 	if source.resource_name == MASK_MATERIAL_NAME:
