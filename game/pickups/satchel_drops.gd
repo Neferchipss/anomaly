@@ -28,6 +28,9 @@ func _on_enemy_killed(enemy: Node, _by_weakpoint: bool) -> void:
 		return
 	if not (body.has_meta(AttackScript.PARRY_STAGGER_META) or body.has_meta(AttackScript.REFLECTED_HIT_META)):
 		return
+	# no satchel pickups in a level where the satchel is still locked (#1564)
+	if not ToolUnlocks.allows(get_parent(), ToolUnlocks.SATCHEL):
+		return
 	var carrier: Node = get_parent().get_node_or_null(^"Abilities/Satchel")
 	if carrier != null and carrier.has_method(&"get_satchel_count") \
 			and int(carrier.call(&"get_satchel_count")) >= Tune.data.satchel_max:
