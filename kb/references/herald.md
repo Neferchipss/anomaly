@@ -136,3 +136,6 @@ Jumping or satchel-launching out of the 4 m radius avoids it.
 - [ ] Amber crown visible from front, side and back at 25 m
 - [ ] Horn blast tell is ≥ 42 frames with pose, ring and sound, and uses no cyan
 - [ ] Breaking the crown visibly drops every cable and staggers every cabled ally
+
+## Animation tells (#1003)
+- Blast wind-up (0.7 s): torso and horns rear back, arms flung wide, so the silhouette opens; strike: horns slam toward the player in 0.07 s, held 0.3 s, then recover. Cable cast: both fists and horns thrown forward.

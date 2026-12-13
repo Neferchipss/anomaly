@@ -106,6 +106,8 @@ func _hint_in(root: Node) -> Label:
 
 
 func _expect_none(screen_name: String, mode: String, text: String, words: Array[String]) -> void:
+	# "LS UP" names a stick direction, not the keyboard's UP key
+	text = text.replace("LS ", "LS-").replace("RS ", "RS-")
 	var tokens: PackedStringArray = text.replace(":", " ").replace("/", " ").split(" ", false)
 	for token: String in tokens:
 		if words.has(token.to_upper()):

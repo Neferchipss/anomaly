@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
 	var player := get_parent() as Player
-	if not by_weakpoint or player == null or player.airborne_cause() != &"blast":
+	if not by_weakpoint or player == null or not player.blasted_this_flight():
 		return
 	if not Skills.owns(&"return_charge"):
 		return

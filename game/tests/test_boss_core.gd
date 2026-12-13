@@ -22,7 +22,7 @@ func fail(msg: String) -> void:
 
 
 func test_parried_bolt_damages_nearest_valve() -> void:
-	var root := _make_arena_root()
+	var root := await _make_arena_root()
 	var core: BossCore = _add_core(root)
 	var player := _add_player(root, Vector3(0.0, 0.0, 24.0))
 	var bolts: Array[Node3D] = []
@@ -63,7 +63,7 @@ func test_parried_bolt_damages_nearest_valve() -> void:
 
 
 func test_breath_hits_in_cone_and_not_behind_blocker() -> void:
-	var root := _make_arena_root()
+	var root := await _make_arena_root()
 	var core: BossCore = _add_core(root)
 	var player := _add_player(root, Vector3(0.0, 0.0, 16.0))
 	player.add_to_group(&"player")
@@ -97,7 +97,7 @@ func test_breath_hits_in_cone_and_not_behind_blocker() -> void:
 
 
 func test_iris_invulnerable_until_open_then_dies_to_rage_shot() -> void:
-	var root := _make_arena_root()
+	var root := await _make_arena_root()
 	var core: BossCore = _add_core(root)
 	var killed: Array[int] = [0]
 	core.iris_killed.connect(func() -> void: killed[0] += 1)
@@ -123,7 +123,7 @@ func test_iris_invulnerable_until_open_then_dies_to_rage_shot() -> void:
 
 
 func test_iris_closes_again_after_its_time() -> void:
-	var root := _make_arena_root()
+	var root := await _make_arena_root()
 	var core: BossCore = _add_core(root)
 	core.open_iris(0.5)
 	await _frames(45)
@@ -136,7 +136,7 @@ func test_iris_closes_again_after_its_time() -> void:
 
 
 func test_each_valve_emits_destroyed_once() -> void:
-	var root := _make_arena_root()
+	var root := await _make_arena_root()
 	var core: BossCore = _add_core(root)
 	var seen: Array[int] = []
 	core.valve_destroyed.connect(func(i: int) -> void: seen.append(i))
@@ -159,7 +159,7 @@ func test_each_valve_emits_destroyed_once() -> void:
 
 
 func test_valves_sit_9_to_11_m_up_and_hang_height_lifts_the_core() -> void:
-	var root := _make_arena_root()
+	var root := await _make_arena_root()
 	var core: BossCore = _add_core(root)
 	for i: int in 3:
 		var y: float = core.get_valve_hitbox(i).global_position.y
@@ -173,7 +173,7 @@ func test_valves_sit_9_to_11_m_up_and_hang_height_lifts_the_core() -> void:
 
 
 func test_petals_fall_to_the_floor_ring_and_lie_still() -> void:
-	var root := _make_arena_root()
+	var root := await _make_arena_root()
 	var core: BossCore = _add_core(root)
 	if core.get_petals().size() != 4:
 		fail("expected 4 petals, got %d" % core.get_petals().size())
@@ -216,7 +216,7 @@ func _add_player(root: Node3D, pos: Vector3) -> DummyPlayer:
 
 
 func test_controller_api_reset_retire_and_enable() -> void:
-	var root := _make_arena_root()
+	var root := await _make_arena_root()
 	var core: BossCore = _add_core(root)
 	core.set_valves_enabled(false)
 	if core.get_valve_health(0).damage_for(100.0, true) != 0.0:
@@ -250,6 +250,7 @@ func _make_arena_root() -> Node3D:
 	floor_body.add_child(floor_shape)
 	root.add_child(floor_body)
 	tree.root.add_child(root)
+	await tree.process_frame # the first test runs before the tree's first frame
 	return root
 
 

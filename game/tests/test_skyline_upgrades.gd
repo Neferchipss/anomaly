@@ -125,6 +125,7 @@ func test_return_charge_pays_on_blast_weakpoint_kill_and_shares_the_15s_limit() 
 	if satchel.call(&"get_satchel_count") != 1:
 		fail("a plain jump must not refund")
 	_player.set(&"_cause", &"blast")
+	_player.set(&"_blast_in_flight", true)
 	Events.enemy_killed.emit(_player, false)
 	if satchel.call(&"get_satchel_count") != 1:
 		fail("a body kill must not refund")

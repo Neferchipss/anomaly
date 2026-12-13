@@ -44,3 +44,27 @@ Do not run it after the swap: it overwrites the files.
 when **all five** exist, else plays `fallback` (`arena_l1`). Dropping the files in is the whole swap: no `.tres` edit needed
 besides `is_placeholder` / `licence`. `CombatMusic.get_track_set()` is what plays, `get_requested_track_set()` what was asked for.
 Each `.ogg` needs its `.ogg.import` with `loop=true`, as in `arena_l1/`.
+
+## Boss music
+`res://audio/boss_music.tscn` (`BossMusic`, instanced once in `l5_boss_heart.tscn`) plays the final boss. It follows
+[SUNO-PROMPTS.md](SUNO-PROMPTS.md) -> boss_heart -> Layer plan from the `boss_*` events, on the `Music` bus.
+`CombatMusic` stops on `boss_started` and stays silent until the next `arena_started`.
+
+| Layer | File in `boss_heart/` | Stand-in from `arena_l1/` while it is missing |
+|---|---|---|
+| Horn bed | `boss_p1_horn.ogg` | `ambience` |
+| Phase 1 drums | `boss_p1_low.ogg` | `wave1` |
+| Phase 1 guitars | `boss_p1_gtr.ogg` | `wave2` |
+| Phase 2 | `boss_p2.ogg` | `wave3` over `wave1` |
+| Phase 3 | `boss_p3.ogg` | `rage` |
+| Iris finisher (one-shot) | `boss_finisher.ogg` | `rage` |
+| Killing hit (one-shot) | `boss_finisher_hit.ogg` | nothing |
+| After the fight | `boss_end.ogg` | `ambience` |
+
+To swap in a track, put the file in `boss_heart/` under that name and let Godot import it. No code or
+`.import` edits: the node sets looping itself, and each file replaces its stand-in on its own. `boss_p1.ogg`
+(the full Phase 1 mix) is not played; the three Phase 1 stems are, and they must be the same length.
+
+Switches land on a bar line of the file that is playing: `music_boss_bar_s` (1.875 s, 128 BPM) for a real file,
+the arena loop's 1.714 s for a stand-in. The windows, the finisher and the kill act at once. A checkpoint
+restart starts that phase's file from bar 1. Levels and fade times are `Tune.data.music_boss_*`.
