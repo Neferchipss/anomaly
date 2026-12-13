@@ -49,3 +49,6 @@ What we take: the reset is two separate presses (no hold), scoped to the open ta
 
 - [x] One press never changes a setting
 - [x] Keyboard and gamepad reach and press it on every tab
+
+## Leaving a rebind prompt (#1824)
+The prompt names a way out for the device in the player's hands: a keyboard or mouse capture cancels with ESC or the pad's B / Back (named per pad type). A pad capture cancels with ESC / Back only, so B stays bindable.
