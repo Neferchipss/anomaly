@@ -1,0 +1,13 @@
+{
+ "scene": "res://tools/shots/proof-1547/arm_ramp_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 540,
+ "initial_settle_frames": 40,
+ "shots": [
+  { "name": "task-1547-01-before", "position": [7.4, 1.7, -2.3], "look_at": [15.7, 2.5, 6.5], "fov": 75, "settle_frames": 12 },
+  { "name": "task-1547-02-after", "position": [7.4, 1.7, -2.3], "look_at": [15.7, 2.5, 6.5], "fov": 75, "settle_frames": 300 },
+  { "name": "task-1547-03-from-catwalk", "position": [21.4, 8.3, 8.86], "look_at": [13.0, 1.5, 5.4], "fov": 75, "settle_frames": 12 },
+  { "name": "task-1547-04-side", "position": [16.0, 3.5, -2.0], "look_at": [15.3, 2.5, 6.3], "fov": 75, "settle_frames": 12 }
+ ]
+}
