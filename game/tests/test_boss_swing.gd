@@ -55,6 +55,11 @@ func _free(pair: Array) -> void:
 		node.free()
 
 
+## The hall floor's height (the cables stand on it; the core sits on the 1.5 m plinth above it).
+func _floor_y(heart: BossController) -> float:
+	return heart.cables[0].global_position.y
+
+
 func _offset(heart: BossController) -> Vector3:
 	return (heart.core.get_node("Body") as Node3D).global_position - heart.global_position
 
@@ -79,7 +84,7 @@ func _one_swing(heart: BossController, victim: Victim, stand: Callable = Callabl
 				if cable.is_taut():
 					(seen["taut"] as Array).append(cable)
 			if stand.is_valid():
-				victim.position = stand.call(seen["side"])
+				victim.position = stand.call(seen["side"]) + Vector3.UP * _floor_y(heart)
 				victim.hits = 0
 			continue
 		var off: Vector3 = _offset(heart)
@@ -91,7 +96,7 @@ func _one_swing(heart: BossController, victim: Victim, stand: Callable = Callabl
 				swing_at = clock - DT
 				seen["tell_s"] = swing_at - tell_at
 			seen["reach"] = maxf(seen["reach"], flat)
-			seen["low"] = minf(seen["low"], off.y)
+			seen["low"] = minf(seen["low"], heart.global_position.y + off.y - _floor_y(heart))
 		for cable: BossCable in heart.cables:
 			if cable.is_lashing():
 				seen["attacked"] = true

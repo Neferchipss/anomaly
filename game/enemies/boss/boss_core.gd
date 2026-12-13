@@ -263,7 +263,7 @@ func is_attacking() -> bool:
 ## horizontal `direction` for `arc_m` metres at head height above `floor_y` (world), then comes home.
 ## Stepped by `advance()`. False while busy.
 func swing(direction: Vector3, arc_m: float, tell_s: float, floor_y: float) -> bool:
-	if is_attacking() or _stagger_left > 0.0:
+	if _dead or is_attacking() or _stagger_left > 0.0:
 		return false
 	var flat := Vector3(direction.x, 0.0, direction.z)
 	if flat.length() < 0.01:
@@ -689,6 +689,7 @@ func _on_boss_started(_per_phase: Array) -> void:
 ## The wreck is scrap (#1577): glow off, no flame, idle motion and turning stopped.
 func _on_boss_defeated() -> void:
 	_dead = true
+	_cancel_swing()
 	_wake_eye_left = 0.0
 	_show_flame(false)
 	_end_attack()
