@@ -1021,511 +1021,613 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 28.2)
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, -0, 0, 0.58594, -14.875, 6.915, 0)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Deck1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, -0, 0, 0.58594, -10.625, 6.915, 0)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Deck2" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, -0, 0, 0.58594, -6.375, 6.915, 0)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Deck3" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, -0, 0, 0.58594, -2.125, 6.915, 0)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Deck4" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, -0, 0, 0.58594, 2.125, 6.915, 0)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Deck5" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, -0, 0, 0.58594, 6.375, 6.915, 0)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Deck6" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, -0, 0, 0.58594, 10.625, 6.915, 0)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Deck7" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0.83008, 0, 0, 0, 1, 0, -0, 0, 0.58594, 14.875, 6.915, 0)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="RailN0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.4516, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.3548, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN2" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.2581, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN3" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.1613, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN4" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.0645, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN5" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.9677, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN6" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.87097, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN7" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.77419, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN8" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.67742, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN9" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.58065, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN10" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.48387, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN11" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.3871, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN12" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.29032, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN13" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.19355, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN14" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.09677, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN15" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN16" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.09677, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN17" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.19355, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN18" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.29032, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN19" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3871, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN20" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.48387, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN21" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.58065, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN22" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.67742, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN23" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.77419, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN24" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.87097, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN25" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.9677, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN26" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0645, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN27" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.1613, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN28" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.2581, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN29" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.3548, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailN30" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.4516, 7, -1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.4516, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.3548, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS2" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.2581, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS3" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.1613, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS4" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.0645, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS5" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.9677, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS6" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.87097, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS7" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.77419, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS8" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.67742, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS9" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.58065, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS10" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.48387, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS11" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.3871, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS12" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.29032, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS13" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.19355, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS14" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.09677, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS15" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS16" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.09677, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS17" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.19355, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS18" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.29032, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS19" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3871, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS20" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.48387, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS21" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.58065, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS22" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.67742, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS23" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.77419, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS24" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.87097, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS25" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.9677, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS26" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0645, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS27" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.1613, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS28" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.2581, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS29" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.3548, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="RailS30" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.4516, 7, 1.42)
 script = ExtResource("20_prop")
 kit = "b08_catwalk_rail_1m"
+lite = true
 
 [node name="Leg-15_-8_-8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -15.8, 0, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-15_-8_-8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -15.8, 3, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-15_-8_8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -15.8, 0, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-15_-8_8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -15.8, 3, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-15_8_-8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -14.2, 0, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-15_8_-8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -14.2, 3, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-15_8_8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -14.2, 0, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-15_8_8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -14.2, 3, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-5_-8_-8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -5.8, 0, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-5_-8_-8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -5.8, 3, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-5_-8_8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -5.8, 0, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-5_-8_8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -5.8, 3, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-5_8_-8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -4.2, 0, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-5_8_-8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -4.2, 3, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-5_8_8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -4.2, 0, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg-5_8_8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, -4.2, 3, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg5_-8_-8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 4.2, 0, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg5_-8_-8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 4.2, 3, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg5_-8_8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 4.2, 0, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg5_-8_8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 4.2, 3, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg5_8_-8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 5.8, 0, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg5_8_-8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 5.8, 3, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg5_8_8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 5.8, 0, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg5_8_8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 5.8, 3, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg15_-8_-8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 14.2, 0, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg15_-8_-8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 14.2, 3, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg15_-8_8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 14.2, 0, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg15_-8_8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 14.2, 3, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg15_8_-8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 15.8, 0, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg15_8_-8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 15.8, 3, -0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg15_8_8_0" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 15.8, 0, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="Leg15_8_8_1" type="Node3D" parent="Dressing/Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1.25, 0, -0, 0, 1, 15.8, 3, 0.8)
 script = ExtResource("20_prop")
 kit = "b08_support_post"
+lite = true
 
 [node name="GantryFlood-2" type="Node3D" parent="Dressing/Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 8.95, 0)
@@ -1543,261 +1645,313 @@ size = Vector3(1, 2.4, 1)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, -22.95)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW1" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, -20.25)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW2" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, -17.55)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW3" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, -14.85)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW4" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, -12.15)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW5" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, -9.45)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW6" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, -6.75)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW7" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, -4.05)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW8" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, -1.35)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW9" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, 1.35)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW10" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, 4.05)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW11" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, 6.75)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW12" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, 9.45)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW13" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, 12.15)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW14" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, 14.85)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW15" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, 17.55)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW16" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, 20.25)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelW17" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.78, 0, 22.95)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN0" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -28.3, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN1" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25.6, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN2" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22.9, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN3" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.2, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN4" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17.5, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN5" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.8, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN6" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.1, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN7" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.4, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN10" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.3, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN11" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.4, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN12" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.1, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN13" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.8, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN14" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.5, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN15" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.2, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN16" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.9, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN17" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.6, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN18" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.3, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN19" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN20" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.7, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelN21" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.4, 0, -23.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelEN0" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, -23.7)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelES0" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, 12.9)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelEN1" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, -21)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelES1" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, 15.6)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelEN2" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, -18.3)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelES2" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, 18.3)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelEN3" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, -15.6)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelES3" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, 21)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelEN4" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, -12.9)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelES4" type="Node3D" parent="Dressing/Walls"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, 23.7)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelPier0" type="Node3D" parent="Dressing/Bunker"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, -3.4)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelPier1" type="Node3D" parent="Dressing/Bunker"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, -1.133)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelPier2" type="Node3D" parent="Dressing/Bunker"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, 1.134)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelPier3" type="Node3D" parent="Dressing/Bunker"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.78, 0, 3.401)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="LintelN" type="Node3D" parent="Dressing/Bunker"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1.198, 28.8, 4.5, -8.4)
@@ -2004,96 +2158,115 @@ kit = "b08_block_0p5x0p625x1"
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.78, 0, -10.8)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexE1" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.78, 0, -8.1)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexE2" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.78, 0, -5.4)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexE3" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.78, 0, -2.7)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexE4" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.78, 0, 0)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexE5" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.78, 0, 2.7)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexE6" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.78, 0, 5.4)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexE7" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.78, 0, 8.1)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexE8" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 43.78, 0, 10.8)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexN0" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31.9, 0, -11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexS0" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31.9, 0, 11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexN1" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34.6, 0, -11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexS1" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34.6, 0, 11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexN2" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37.3, 0, -11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexS2" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37.3, 0, 11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexN3" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 40, 0, -11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexS3" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 40, 0, 11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexN4" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 42.7, 0, -11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="PanelAnnexS4" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 42.7, 0, 11.78)
 script = ExtResource("20_prop")
 kit = "b08_block_0p375x3x2p125"
+lite = true
 
 [node name="AnnexCrate0" type="Node3D" parent="Dressing/Annex"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43.2, 0, -10.8)
@@ -2139,41 +2312,49 @@ kit = "b08_block_1x0p625x1"
 transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, -3.5, 0.3, -9)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Plate0_1" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
 transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, -3.5, 0.3, -3)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Plate0_2" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
 transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, -3.5, 0.3, 3)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Plate0_3" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
 transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, -3.5, 0.3, 9)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Plate1_0" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
 transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, 3.5, 0.3, -9)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Plate1_1" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
 transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, 3.5, 0.3, -3)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Plate1_2" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
 transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, 3.5, 0.3, 3)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="Plate1_3" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
 transform = Transform3D(1.38086, 0, 0, 0, 1, 0, -0, 0, 1.18359, 3.5, 0.3, 9)
 script = ExtResource("20_prop")
 kit = "b08_platform_deck_lp"
+lite = true
 
 [node name="RoofFlood0" type="Node3D" parent="Geometry/AnnexProps/AnnexRoof"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.5, 0.3, -9.5)
