@@ -364,7 +364,9 @@ func _path_blocked(enemy: Node3D) -> bool:
 
 func _hits_level(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, enemy: Node3D) -> bool:
 	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK))
-	return not hit.is_empty() and hit["collider"] is StaticBody3D and not enemy.is_ancestor_of(hit["collider"])
+	# Walls here are StaticBody3D, CSG shapes or grid maps; only characters don't count as level.
+	return not hit.is_empty() and not hit["collider"] is CharacterBody3D \
+			and hit["collider"] != enemy and not enemy.is_ancestor_of(hit["collider"])
 
 
 ## A world of its own with the level's sky and sun, shown full screen.

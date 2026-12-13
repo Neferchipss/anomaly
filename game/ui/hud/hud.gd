@@ -18,6 +18,7 @@ const DESIGN_SIZE := Vector2(1280.0, 720.0)
 ## Child layers drawn apart from the HUD root, hidden with it under a menu (#1834).
 const OVERLAY_PATHS: Array[NodePath] = [
 	^"DamageNumbers", ^"StoryCaptions", ^"LedgerToast", ^"ToolGetCard", ^"ParryFeedback",
+	^"Root/Crosshair",
 ]
 const MODE_NAMES: Dictionary[StringName, String] = {
 	&"pistol": "PISTOL",
