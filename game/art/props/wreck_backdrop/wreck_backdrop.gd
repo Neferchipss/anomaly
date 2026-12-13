@@ -1,28 +1,52 @@
 @tool
 extends Node3D
-## Horizon wreck. `scale_factor` is the share of the sky above the horizon it fills
-## (L1 0.20, L2 0.35, L3 0.50, L4 0.75) when seen level from `view_distance_m`.
+## Horizon wreck: a fallen machine whose dead pump still beats (#2065). `scale_factor` is the share of the sky
+## above the horizon its BODY fills (L1 0.35, L2 0.50, L3 0.65) when seen level from `view_distance_m`; the torn
+## arm and the loose parts lie on the ground beside it.
+## The spine and head pulse amber in one double beat every BEAT_PERIOD_S; `beat` fires on the first thud and
+## `set_alive(false)` puts it out (the ending, the opening's dark shots).
 
+## The first thud of each double beat.
+signal beat
+
+## Height of the body above the ground in model units (the arm and cables are lower).
 const MODEL_HEIGHT_M := 100.0
+const BEAT_PERIOD_S := 2.4
+## The second thud follows this long after the first.
+const BEAT_SECOND_S := 0.34
+## Glow between beats.
+const BEAT_DIM := 0.22
+const AMBER := Color("ffb21f")
 const SHADER: Shader = preload("res://art/props/wreck_backdrop/wreck_backdrop.gdshader")
+const CORE_SHADER: Shader = preload("res://art/props/wreck_backdrop/wreck_core.gdshader")
+const HALO_SHADER: Shader = preload("res://art/props/wreck_backdrop/wreck_halo.gdshader")
 const HORIZON_SHADER: Shader = preload("res://art/props/wreck_backdrop/wreck_horizon.gdshader")
-## The standing body's footprint across (past it is only the torn-off arm in the air), the height its highest
-## foot ends at, and the model's nearest point to the viewer, all in model units.
-const FOOTPRINT := Vector2(-36.0, 42.0)
-const FEET_TOP := 22.0
-const MODEL_FRONT := 52.0
+## The body's and the fallen arm's footprint across, the height the feet and ankles end at, the model's nearest
+## point to the viewer (without the cables) and the middle of the glowing spine, all in model units.
+const FOOTPRINT := Vector2(-69.0, 115.0)
+const FEET_TOP := 18.0
+const MODEL_FRONT := 64.0
+const CORE_AT := Vector3(5.2, 63.8, 2.2)
+const HALO_SIZE := 50.0
 const RIDGE_COLUMNS := 180
 const RIDGE_BOTTOM_M := -600.0
 const RIDGE_MIN_RADIUS_M := 50.0
+## The black cables running over the ridge towards the viewer.
+const CABLES := 5
+const CABLE_SEGMENTS := 20
+const CABLE_WIDTH := 5.0
+const CABLE_END_Y := -40.0
+const CABLE_COLOR := Color("0b080a")
 ## Model material name -> [lit, shadow] colours.
 const COLOURS := {
 	"wreck_hull": [Color("472221"), Color("2b1617")],
 	"wreck_ink": [Color("1a1113"), Color("1a1113")],
-	"wreck_core": [Color("b84729"), Color("b84729")],
+	"wreck_core": [AMBER, AMBER],
 	"wreck_ember": [Color("d96743"), Color("d96743")],
+	"wreck_cable": [CABLE_COLOR, CABLE_COLOR],
 }
 
-@export_range(0.05, 1.0, 0.01) var scale_factor: float = 0.2:
+@export_range(0.05, 1.0, 0.01) var scale_factor: float = 0.35:
 	set(value):
 		scale_factor = value
 		_apply_scale()
@@ -41,20 +65,73 @@ const COLOURS := {
 @export var ridge_color: Color = Color("a3664f")
 ## The ridge fades to this towards eye level.
 @export var haze_color: Color = Color("c29475")
+## The sky's colour, catching one edge of the hull.
+@export var sky_edge_color: Color = Color("d96743")
+
+var _alive: bool = true
+var _time: float = 0.0
+var _core_materials: Array[ShaderMaterial] = []
+var _halo_material: ShaderMaterial = null
 
 
 func _ready() -> void:
 	_apply_scale()
+	_core_materials.clear()
 	_apply_materials(self)
+	_build_halo()
+	_show_glow(pulse_at(_time))
 	if ridge:
 		_build_ridge()
 		place_ridge(global_position + Vector3.BACK * view_distance_m)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	advance(delta)
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if ridge and camera != null:
 		place_ridge(camera.global_position)
+
+
+## Moves the heartbeat on by `delta` seconds.
+func advance(delta: float) -> void:
+	if not _alive:
+		return
+	var before: float = _time
+	_time += delta
+	if floorf(_time / BEAT_PERIOD_S) > floorf(before / BEAT_PERIOD_S):
+		beat.emit()
+	_show_glow(pulse_at(_time))
+
+
+## Alive the pump beats; dead the spine and head go dark. Coming alive starts with a beat.
+func set_alive(alive: bool) -> void:
+	if alive == _alive:
+		return
+	_alive = alive
+	_time = 0.0
+	_show_glow(pulse_at(0.0) if alive else 0.0)
+	if alive:
+		beat.emit()
+
+
+func is_alive() -> bool:
+	return _alive
+
+
+## Glow (BEAT_DIM between beats, 1 on the first thud) `time_s` after a beat.
+func pulse_at(time_s: float) -> float:
+	var t: float = fposmod(time_s, BEAT_PERIOD_S)
+	var thud: float = exp(-t * 5.5)
+	if t >= BEAT_SECOND_S:
+		thud = maxf(thud, 0.8 * exp(-(t - BEAT_SECOND_S) * 4.5))
+	return BEAT_DIM + (1.0 - BEAT_DIM) * thud
+
+
+func _show_glow(level: float) -> void:
+	for material: ShaderMaterial in _core_materials:
+		material.set_shader_parameter("glow", level)
+	if _halo_material != null:
+		_halo_material.set_shader_parameter("glow", level)
 
 
 ## Keeps the ridge ring centred on the viewer, turned to the wreck and just in front of it, so it has no end
@@ -62,7 +139,7 @@ func _process(_delta: float) -> void:
 func place_ridge(viewer: Vector3) -> void:
 	var toward := Vector2(global_position.x - viewer.x, global_position.z - viewer.z)
 	var yaw := Basis(Vector3.UP, atan2(-toward.x, -toward.y))
-	for layer: Array in [["Ridge", 0.0], ["Dune", 6.0]]:
+	for layer: Array in [["Ridge", 0.0], ["Dune", 6.0], ["Cables", 0.0]]:
 		var node: Node3D = get_node_or_null(NodePath(layer[0])) as Node3D
 		if node == null:
 			continue
@@ -89,15 +166,42 @@ func _apply_materials(node: Node) -> void:
 			var key: String = source.resource_name if source != null else "wreck_hull"
 			var colours: Array = COLOURS.get(key, COLOURS["wreck_hull"])
 			var material := ShaderMaterial.new()
-			material.shader = SHADER
-			material.set_shader_parameter("lit_color", colours[0])
-			material.set_shader_parameter("shadow_color", colours[1])
+			if key == "wreck_core":
+				material.shader = CORE_SHADER
+				material.set_shader_parameter("amber", AMBER)
+				_core_materials.append(material)
+			else:
+				material.shader = SHADER
+				material.set_shader_parameter("lit_color", colours[0])
+				material.set_shader_parameter("shadow_color", colours[1])
+				material.set_shader_parameter("edge_color", sky_edge_color)
+				material.set_shader_parameter("edge_strength", 0.55 if key == "wreck_hull" else 0.0)
+				# The model's own cables stop where the ridge's take over, or they would hang in front of it.
+				if key == "wreck_cable" and ridge:
+					material.set_shader_parameter("clip_front", MODEL_FRONT)
 			mesh_node.set_surface_override_material(i, material)
 	for child: Node in node.get_children():
 		_apply_materials(child)
 
 
-## Two rings all the way round the viewer: a far one whose crest covers the base, a lower, darker one in front.
+## A soft amber glow round the spine, so the beat reads from the far end of a level.
+func _build_halo() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * HALO_SIZE
+	_halo_material = ShaderMaterial.new()
+	_halo_material.shader = HALO_SHADER
+	_halo_material.set_shader_parameter("amber", AMBER)
+	var node := MeshInstance3D.new()
+	node.name = "Halo"
+	node.mesh = quad
+	node.material_override = _halo_material
+	node.position = CORE_AT
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+
+
+## Two rings all the way round the viewer: a far one whose crest covers the base, a lower, darker one in front,
+## and the cables that come over the crest towards the viewer.
 ## Vertices are (unit direction x, world height, unit direction z) with -Z towards the wreck; heights are fixed
 ## at build time, so the levels may only move the wreck sideways afterwards.
 func _build_ridge() -> void:
@@ -108,6 +212,7 @@ func _build_ridge() -> void:
 	var crest: float = 6.0 + (base_y + FEET_TOP * scale.x - 6.0) * nearer
 	_add_layer("Ridge", crest, 0.0, ridge_color)
 	_add_layer("Dune", maxf(8.0, crest * 0.55), 2.1, ridge_color.darkened(0.18))
+	_add_cables(crest, view_distance_m - front * scale.x)
 
 
 func _add_layer(layer_name: String, plateau_y: float, phase: float, color: Color) -> void:
@@ -132,6 +237,35 @@ func _add_layer(layer_name: String, plateau_y: float, phase: float, color: Color
 		if i < RIDGE_COLUMNS:
 			var at: int = i * 2
 			indices.append_array(PackedInt32Array([at, at + 1, at + 2, at + 2, at + 1, at + 3]))
+	_add_ring_mesh(layer_name, vertices, indices, color, haze_color, maxf(plateau_y * 0.8, 20.0))
+
+
+## Flat black ribbons on the near face of the ridge: from the crest under the body, snaking down and fanning out,
+## wider as they come nearer, until they leave the picture past the level's edges.
+func _add_cables(crest: float, radius_m: float) -> void:
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for n: int in CABLES:
+		var t: float = float(n) / (CABLES - 1) * 2.0 - 1.0
+		var first: int = vertices.size()
+		for i: int in CABLE_SEGMENTS + 1:
+			var f: float = float(i) / CABLE_SEGMENTS
+			var across: float = t * (22.0 + 100.0 * f) + 9.0 * sin(f * 8.0 + n * 2.1) * f
+			var angle: float = across * scale.x / radius_m
+			var half: float = CABLE_WIDTH * (0.6 + 0.8 * f) * (1.0 if n % 2 == 0 else 0.7) * scale.x * 0.5 / radius_m
+			var y: float = lerpf(crest + 4.0 * scale.x, CABLE_END_Y, f)
+			# Just inside the ridge's radius, so they lie in front of its face.
+			for side: float in [-1.0, 1.0]:
+				var at: float = angle + side * half
+				vertices.append(Vector3(sin(at) * 0.985, y, -cos(at) * 0.985))
+			if i < CABLE_SEGMENTS:
+				var v: int = first + i * 2
+				indices.append_array(PackedInt32Array([v, v + 1, v + 2, v + 2, v + 1, v + 3]))
+	_add_ring_mesh("Cables", vertices, indices, CABLE_COLOR, CABLE_COLOR, 20.0)
+
+
+func _add_ring_mesh(mesh_name: String, vertices: PackedVector3Array, indices: PackedInt32Array, color: Color,
+		haze: Color, haze_top: float) -> void:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -141,10 +275,10 @@ func _add_layer(layer_name: String, plateau_y: float, phase: float, color: Color
 	var material := ShaderMaterial.new()
 	material.shader = HORIZON_SHADER
 	material.set_shader_parameter("rock_color", color)
-	material.set_shader_parameter("haze_color", haze_color)
-	material.set_shader_parameter("haze_top_m", maxf(plateau_y * 0.8, 20.0))
+	material.set_shader_parameter("haze_color", haze)
+	material.set_shader_parameter("haze_top_m", haze_top)
 	var node := MeshInstance3D.new()
-	node.name = layer_name
+	node.name = mesh_name
 	node.mesh = mesh
 	node.material_override = material
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

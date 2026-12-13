@@ -242,7 +242,7 @@ view_distance_m = 700.0
 ridge = true
 ridge_color = Color(0.52, 0.49, 0.45, 1)
 haze_color = Color(0.68, 0.65, 0.58, 1)
-scale_factor = 0.75
+scale_factor = 0.65
 
 [node name="JackalClawAudio" parent="." instance=ExtResource("902_claw_audio")]
 
