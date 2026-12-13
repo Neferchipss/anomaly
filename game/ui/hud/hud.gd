@@ -10,6 +10,7 @@ const SatchelCounterScript := preload("res://ui/hud/satchel_counter.gd")
 const GrapplePromptScript := preload("res://ui/hud/grapple_prompt.gd")
 const InputDeviceScript := preload("res://ui/hud/input_device.gd")
 const FirstUseHintsScript := preload("res://ui/hud/first_use_hints.gd")
+const LessonPromptScript := preload("res://ui/hud/lesson_prompt.gd")
 const SkillPointPromptScript := preload("res://ui/skills/skill_point_prompt.gd")
 
 ## The layout is authored at this size and scaled to the window.
@@ -39,6 +40,7 @@ var _pulse_time: float = 0.0
 var _mag_base_color: Color = Color.WHITE
 var _status_label: Label
 var _hints: FirstUseHintsScript
+var _lessons: LessonPromptScript
 var _skill_point_prompt: SkillPointPromptScript
 ## The pause menu (a child of this HUD) is open.
 var _pause_open: bool = false
@@ -96,6 +98,9 @@ func _ready() -> void:
 	_hints = FirstUseHintsScript.new()
 	_hints.flash_source = _screen_edge_fx
 	_root.add_child(_hints)
+	_lessons = LessonPromptScript.new()
+	_lessons.card = _tool_get_card
+	_root.add_child(_lessons)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 	_refresh()
@@ -315,4 +320,5 @@ func _on_device_changed(gamepad: bool) -> void:
 	_rage_bar.set_gamepad(gamepad)
 	_tool_get_card.set_gamepad(gamepad)
 	_hints.set_gamepad(gamepad)
+	_lessons.set_gamepad(gamepad)
 	_refresh()
