@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/loading/picture_stage.gd" id="1_stage"]
+
+[node name="Level1Stage" type="Node3D"]
+script = ExtResource("1_stage")
+level_scene = "res://levels/level1/level_1.tscn"
+enemies = Array[Dictionary]([{
+"position": [0, 6, -9],
+"scene": "res://enemies/jackal_claw/jackal_claw.tscn",
+"yaw": 0
+}, {
+"position": [-4, 6, -13],
+"scene": "res://enemies/jackal_claw/jackal_claw.tscn",
+"yaw": 20
+}, {
+"position": [4.5, 6, -15],
+"scene": "res://enemies/jackal_claw/jackal_claw.tscn",
+"yaw": -20
+}])

@@ -133,7 +133,7 @@ var _force_demos: int = -1
 @onready var _level_select_button: ComicButtonScript = %LevelSelectButton
 @onready var _levels_panel: PanelContainer = %LevelsPanel
 @onready var _levels_list: VBoxContainer = %LevelsList
-@onready var _levels_back_button: ComicButtonScript = %LevelsBackButton
+@onready var _levels_back_button: Button = %LevelsBackButton
 @onready var _upgrades_button: ComicButtonScript = %UpgradesButton
 @onready var _save_row: HBoxContainer = %SaveRow
 @onready var _new_game_button: ComicButtonScript = %NewGameButton
@@ -167,6 +167,11 @@ var _hint_device: Node
 ## every screen under this menu. Only while it is in the tree: the in-level screens read A / B
 ## themselves and break if these stay mapped.
 func _enter_tree() -> void:
+	# The level select is its own scene: hand the two names the menu and its tests use (%LevelsList,
+	# %LevelsBackButton) to this scene, as they were when the panel was part of it.
+	var level_select: Node = get_node_or_null(^"MenuRoot/LevelsPanel")
+	if level_select != null and level_select.has_method(&"publish_names"):
+		level_select.call(&"publish_names", self)
 	for pair: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
 		var pad := InputEventJoypadButton.new()
 		pad.button_index = pair[1]
