@@ -6,7 +6,7 @@ from the ledge to the floor is the Godot scene's job. 0-9 perched, 9-28 coil wit
 Run: .swarm/blender.json { "file": "art-src/enemies/jackal_pouncer/rig/jackal_pouncer_rigged.blend",
                            "script": "art-src/enemies/jackal_pouncer/hero_actions.py" }
      then `godot --headless --path game -s res://enemies/jackal_pouncer/hero_bake.gd`.
-Out: .swarm/hero/hero.glb (only an input of the bake; the game loads hero_body.res).
+Out: .swarm/hero/hero.glb (only an input of the bake; the game loads hero.res).
 """
 import bpy, importlib.util, os, sys
 from mathutils import Vector
@@ -31,6 +31,11 @@ def pose(**kw):
                 w=(0.12, 0.18, -0.55), e=(1.0, -0.4, 0.0), hd=(0.0, 0.6, -0.8),
                 ft={'L': (0, 0, 0, 0), 'R': (0, 0, 0, 0)})
     base.update(kw)
+    # Arms: `w`/`e`/`hd` are both (mirrored); `wl`, `er`, ... override one side, for the asymmetric poses.
+    for k in ('w', 'e', 'hd'):
+        both_arms = base.pop(k)
+        for sd in ('l', 'r'):
+            base.setdefault(k + sd, both_arms)
     return base
 
 
@@ -42,6 +47,15 @@ PERCH = pose(lean=1.9, drop=0.40, hy=-0.05, hpitch=4, hdpitch=-16, npitch=-10, h
              w=(0.14, 0.32, -0.46), e=(1.0, -0.2, 0.3), hd=(0.0, 0.5, -0.85), ft=both(dx=0.07))
 COIL = pose(lean=2.1, drop=0.47, hy=-0.14, hpitch=8, sp2=4, sp3=4, hdpitch=-8, npitch=-6,
             w=(0.30, -0.06, -0.42), e=(0.8, -0.8, 0.3), hd=(0.0, 0.4, -0.9), ft=both(dx=0.10, dy=-0.06, hu=12))
+FLIGHT = pose(lean=2.8, drop=0.02, hz=0.08, hy=0.14, hpitch=40, twist=-18, hdpitch=-8, npitch=-14, hdroll=-8, clav_L=8, clav_R=-8,
+              wr=(0.12, 0.34, -0.50), er=(1.0, -0.2, 0.1), hdr=(0.0, 0.75, -0.65),
+              wl=(0.30, -0.12, 0.34), el=(1.0, -0.5, -0.2), hdl=(0.0, 0.9, -0.35),
+              ft={'L': (0.02, -0.55, 0.42, 65), 'R': (0.06, 0.12, 0.50, 40)})
+# The held pose: claws hooked forward beside the face (right one high, left one low, each clear of the body), head cocked.
+HELD = pose(lean=1.45, drop=0.27, hy=0.17, hpitch=2, sp2=-3, sp3=-6, twist=8, hdpitch=10, npitch=2, hdroll=-13, clav_L=-6, clav_R=6,
+            wr=(0.34, 0.30, 0.02), er=(1.0, -0.5, -0.1), hdr=(-0.25, 0.55, 0.75),
+            wl=(0.36, 0.34, -0.20), el=(1.0, -0.6, 0.1), hdl=(-0.3, 0.8, -0.35),
+            ft={'L': (0.16, 0.18, 0, 0), 'R': (0.16, -0.14, 0, 22)})
 KEYS = [
     (0, PERCH),
     (9, dict(PERCH, drop=0.38, sp3=-3, hdroll=8)),
@@ -49,20 +63,17 @@ KEYS = [
     (18, dict(COIL, drop=0.43, hroll=-7, hx=-0.035, hdroll=-4)),
     (22, dict(COIL, hroll=5, hx=0.025)),
     (27, dict(COIL, drop=0.50, hy=-0.17)),
-    (31, pose(lean=1.3, drop=0.0, hz=0.10, hy=0.12, hpitch=-6, hdpitch=-14, npitch=-8,
-              w=(0.40, -0.20, 0.10), e=(0.7, -0.8, -0.2), hd=(0.2, -0.3, 0.5), ft=both(dy=-0.22, dz=0.08, hu=55))),
-    (36, pose(lean=1.5, drop=-0.04, hz=0.14, hy=0.08, hpitch=-4, hdpitch=-6, npitch=-4,
-              w=(0.34, 0.46, -0.08), e=(1.0, -0.4, 0.3), hd=(-0.1, 0.9, 0.1), ft=both(dx=0.06, dy=-0.34, dz=0.30, hu=55))),
-    (40, pose(lean=1.6, drop=0.05, hz=0.06, hy=0.08, hdpitch=-2,
-              w=(0.20, 0.52, 0.02), e=(1.0, -0.3, 0.2), hd=(-0.2, 0.9, 0.2), ft=both(dx=0.10, dy=0.14, dz=0.18, hu=-5))),
+    (31, pose(lean=2.2, drop=0.0, hz=0.10, hy=0.14, hpitch=4, hdpitch=-20, npitch=-10,
+              wl=(0.30, -0.10, 0.10), el=(0.8, -0.8, 0.0), hdl=(0.0, 0.7, 0.4), wr=(0.14, 0.45, -0.05), er=(1.0, -0.4, -0.3),
+              ft={'L': (0, -0.30, 0.10, 55), 'R': (0, -0.10, 0.14, 30)})),
+    # The spear: head low and first, right claw reaching past the lens, left drawn back, one knee tucked, one leg trailing.
+    (35, FLIGHT),
+    (40, dict(FLIGHT, hpitch=28, wr=(0.08, 0.38, -0.48), wl=(0.32, -0.16, 0.34))),
     (43, pose(lean=2.0, drop=0.50, hy=0.02, hpitch=8, sp3=4, hdpitch=-18, npitch=-10,
               w=(0.42, 0.28, -0.36), e=(1.0, -0.4, 0.4), hd=(0.1, 0.7, -0.7), ft={'L': (0.15, 0.16, 0, 0), 'R': (0.15, -0.12, 0, 16)})),
-    (48, pose(lean=1.45, drop=0.27, hy=0.17, hpitch=2, sp2=-3, sp3=-6, twist=8, hdpitch=-12, npitch=-6, hdroll=-10, clav_L=-6, clav_R=6,
-              w=(0.18, 0.44, -0.12), e=(1.0, -0.45, 0.35), hd=(-0.2, 0.75, 0.55), ft={'L': (0.16, 0.18, 0, 0), 'R': (0.16, -0.14, 0, 22)})),
-    (53, pose(lean=1.55, drop=0.33, hy=0.11, hpitch=3, sp3=-3, twist=6, hdpitch=-16, npitch=-8, hdroll=-7, clav_L=-3, clav_R=3,
-              w=(0.17, 0.40, -0.22), e=(1.0, -0.45, 0.3), hd=(-0.2, 0.8, 0.35), ft={'L': (0.16, 0.18, 0, 0), 'R': (0.16, -0.14, 0, 22)})),
-    (60, pose(lean=1.5, drop=0.31, hy=0.13, hpitch=2, sp3=-4, twist=7, hdpitch=-14, npitch=-7, hdroll=-9, clav_L=-4, clav_R=4,
-              w=(0.18, 0.43, -0.17), e=(1.0, -0.45, 0.35), hd=(-0.2, 0.78, 0.45), ft={'L': (0.16, 0.18, 0, 0), 'R': (0.16, -0.14, 0, 22)})),
+    (48, HELD),
+    (53, dict(HELD, drop=0.33, hy=0.11, hdpitch=7, hdroll=-10)),
+    (60, dict(HELD, drop=0.31, hy=0.13)),
 ]
 
 
@@ -102,9 +113,10 @@ def build():
     rest = None
     for f in range(FRAMES + 1):
         p = at(f)
-        P.body({k: v for k, v in p.items() if k not in ('w', 'e', 'hd', 'ft')})
+        P.body({k: v for k, v in p.items() if k not in ('wl', 'wr', 'el', 'er', 'hdl', 'hdr', 'ft')})
         for sd in ('L', 'R'):
-            A.aim_arm(sd, p['w'], p['e'], hand_dir=p['hd'], k=0.7)
+            s_ = sd.lower()
+            A.aim_arm(sd, p['w' + s_], p['e' + s_], hand_dir=p['hd' + s_], k=0.8)
         if rest is None:
             rest = P.stance_feet()
         P.feet({sd: (rest[sd][0] + Vector((sg * p['ft'][sd][0], p['ft'][sd][1], p['ft'][sd][2])), p['ft'][sd][3], rest[sd][2], 0.0)

@@ -6,6 +6,7 @@ extends Node3D
 ## facing -Z.
 
 const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
+const Sculpt := preload("res://enemies/jackal_pouncer/hero_sculpt.gd")
 const COMIC: Shader = preload("res://shaders/comic/spatial_comic_surface.gdshader")
 
 const SOUND_IDS := {
@@ -24,11 +25,17 @@ const RUST := Color("#7a2e2a")
 const DUST := Color("#b89c7c")
 const GRIT := Color("#57433a")
 
+## Keyed by `hero`: 0 = the back arms' claws as built, 1 = turned forward beside the head.
+@export var claws_forward: float = 0.0
+## Keyed by `hero`: 0 = mouth shut, 1 = open with the teeth showing.
+@export var jaw_open: float = 0.0
+
 @onready var _visual: JackalPouncerVisual = $Enemy/Visual
 @onready var _player: AnimationPlayer = $AnimationPlayer
 @onready var _camera: Camera3D = $Shot
 
 var _voices: Dictionary = {} # cue -> AudioStreamPlayer3D
+var _sculpt: Sculpt
 
 
 func _ready() -> void:
@@ -39,6 +46,7 @@ func _ready() -> void:
 	for area: Node in _visual.find_children("*", "CollisionObject3D", true, false):
 		(area as CollisionObject3D).collision_layer = 0
 		(area as CollisionObject3D).collision_mask = 0
+	_sculpt = Sculpt.new(_visual)
 	_build_ledge()
 	_build_dust()
 	for cue: StringName in SOUND_IDS:
@@ -53,6 +61,10 @@ func _ready() -> void:
 		_camera.make_current()
 	_player.play(&"hero")
 	_player.advance(0.0)
+
+
+func _process(_delta: float) -> void:
+	_sculpt.apply(claws_forward, jaw_open)
 
 
 ## Method track of `hero`.

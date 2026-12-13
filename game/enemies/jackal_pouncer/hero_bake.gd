@@ -9,6 +9,7 @@ extends SceneTree
 const OUT := "res://enemies/jackal_pouncer/hero.res"
 const VISUAL := "res://enemies/jackal_pouncer/jackal_pouncer_visual.gd"
 
+const BODY_GLB := "../.swarm/hero/hero.glb"
 const LENGTH_S := 2.0
 const STEP_S := 1.0 / 60.0
 const LAUNCH_S := 1.02
@@ -23,8 +24,8 @@ const CAMERA: Array = [
 	[0.95, Vector3(0.34, 0.45, -1.12), Vector3(0.0, 2.05, 2.0), 42.0],
 	[1.22, Vector3(0.2, 0.52, -1.3), Vector3(0.0, 2.05, 0.8), 50.0],
 	[1.45, Vector3(0.1, 0.68, -1.75), Vector3(0.0, 0.85, -0.45), 67.0],
-	[1.65, Vector3(0.1, 0.78, -1.62), Vector3(0.0, 1.06, -0.6), 66.0],
-	[2.0, Vector3(0.1, 0.78, -1.57), Vector3(0.0, 1.07, -0.6), 65.0],
+	[1.65, Vector3(0.1, 0.88, -1.62), Vector3(0.0, 1.17, -0.6), 64.0],
+	[2.0, Vector3(0.1, 0.88, -1.57), Vector3(0.0, 1.18, -0.6), 63.0],
 ]
 ## Shakes: time, size (m). Gone before the held pose.
 const SHAKES: Array = [[LAUNCH_S, 0.02], [LAND_S, 0.07]]
@@ -47,8 +48,9 @@ func _bake() -> void:
 	visual.get_node("RigRoot/Model").get_child(0).name = "Rig"
 	var skeleton: Skeleton3D = visual.call(&"get_skeleton")
 	var skel_path := "Enemy/Visual/%s" % visual.get_path_to(skeleton)
-	var bottle: Node = visual.find_child("bottle_l", true, false)
-	var bottle_path := "Enemy/Visual/%s" % visual.get_path_to(bottle)
+	var bottle_paths: Array[String] = []
+	for bottle_name: String in ["bottle_l", "bottle_r"]:
+		bottle_paths.append("Enemy/Visual/%s" % visual.get_path_to(visual.find_child(bottle_name, true, false)))
 
 	var anim := Animation.new()
 	anim.length = LENGTH_S
@@ -56,7 +58,8 @@ func _bake() -> void:
 	_add_body(anim, skeleton, skel_path)
 	_add_leap(anim)
 	_add_camera(anim)
-	_add_glow(anim, bottle_path)
+	_add_glow(anim, bottle_paths)
+	_add_face(anim)
 	_add_dust(anim)
 	_add_sounds(anim)
 	visual.queue_free()
@@ -95,7 +98,7 @@ func _add_body(anim: Animation, skeleton: Skeleton3D, skel_path: String) -> void
 
 
 func _glb_clip() -> Animation:
-	var path: String = ProjectSettings.globalize_path("res://").path_join("../.swarm/hero/hero.glb").simplify_path()
+	var path: String = ProjectSettings.globalize_path("res://").path_join(BODY_GLB).simplify_path()
 	if not FileAccess.file_exists(path):
 		return null
 	var doc := GLTFDocument.new()
@@ -149,14 +152,29 @@ func _add_camera(anim: Animation) -> void:
 		anim.track_insert_key(fov, t, lerpf(a[3], b[3], u))
 
 
-## The bottles fill with light while it coils, flare on the launch and burn steady on the pose.
-func _add_glow(anim: Animation, bottle_path: String) -> void:
-	var paint: int = _value_track(anim, bottle_path + ":surface_material_override/0:shader_parameter/emissive_energy")
+## The bottles fill with light while it coils and burn full from the launch on. `hero_sculpt.gd` leaves
+## them nothing but their glow, so an energy of 1 is exactly the reserved amber `#ffb21f`: no more, or
+## it clips toward yellow.
+func _add_glow(anim: Animation, bottle_paths: Array[String]) -> void:
+	var tracks: Array[int] = []
+	for path: String in bottle_paths:
+		tracks.append(_value_track(anim, path + ":surface_material_override/0:shader_parameter/emissive_energy"))
 	var light: int = _value_track(anim, "Enemy/Glow:light_energy")
-	for key: Array in [[0.0, 0.05, 0.0], [0.35, 0.5, 0.35], [0.6, 1.1, 0.8], [0.9, 2.4, 1.8], [LAUNCH_S, 3.2, 2.4],
-			[LAND_S, 1.6, 1.0], [1.6, 2.4, 1.5], [LENGTH_S, 1.9, 1.2]]:
-		anim.track_insert_key(paint, key[0], key[1])
+	for key: Array in [[0.0, 0.3, 0.0], [0.35, 0.45, 0.35], [0.6, 0.65, 0.8], [0.9, 1.0, 1.6], [LAUNCH_S, 1.0, 2.0],
+			[LAND_S, 1.0, 1.0], [1.6, 1.0, 1.3], [LENGTH_S, 1.0, 1.1]]:
+		for track: int in tracks:
+			anim.track_insert_key(track, key[0], key[1])
 		anim.track_insert_key(light, key[0], key[2])
+
+
+## The back arms swing their blades forward in flight, overshoot on landing and settle; the jaw drops with them.
+func _add_face(anim: Animation) -> void:
+	var claws: int = _value_track(anim, ".:claws_forward")
+	for key: Array in [[0.0, 0.0], [LAUNCH_S, 0.0], [1.22, 0.15], [LAND_S, 0.45], [1.52, 1.1], [1.65, 1.0], [LENGTH_S, 1.0]]:
+		anim.track_insert_key(claws, key[0], key[1])
+	var jaw: int = _value_track(anim, ".:jaw_open")
+	for key: Array in [[0.0, 0.0], [LAUNCH_S, 0.0], [1.2, 0.8], [LAND_S, 0.6], [1.58, 1.0], [LENGTH_S, 1.0]]:
+		anim.track_insert_key(jaw, key[0], key[1])
 
 
 ## Grit off the ledge at the launch and a ring of dust where it lands; hand-keyed, so it looks the same

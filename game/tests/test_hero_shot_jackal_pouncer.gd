@@ -119,7 +119,36 @@ func test_new_body_animation_bottles_and_sounds() -> void:
 	var dim: float = paint.get_shader_parameter(&"emissive_energy")
 	_at(player, 0.95)
 	var lit: float = paint.get_shader_parameter(&"emissive_energy")
-	_check(dim < 0.2 and lit > 2.0, "bottles go %.2f -> %.2f" % [dim, lit])
+	_check(dim < 0.5 and lit >= 0.95, "bottles go %.2f -> %.2f" % [dim, lit])
+	for bottle: String in ["bottle_l", "bottle_r"]:
+		var mat: ShaderMaterial = (shot.get_node("Enemy/Visual").find_child(bottle, true, false) as MeshInstance3D) \
+			.get_surface_override_material(0)
+		var shown: Color = (mat.get_shader_parameter(&"emissive_color") as Color) * float(mat.get_shader_parameter(&"emissive_energy"))
+		_check(shown.is_equal_approx(Color("#ffb21f")) and mat.get_shader_parameter(&"albedo_color") == Color.BLACK,
+			"%s is not the reserved amber when full: %s" % [bottle, shown])
+	shot.free()
+
+
+## The review's poses: asymmetric claws in flight, the back blades and the open jaw on the held pose.
+func test_the_spear_and_the_held_face() -> void:
+	var shot := _make()
+	if shot == null:
+		return
+	var player: AnimationPlayer = shot.get_node("AnimationPlayer")
+	_at(player, 1.2)
+	var reach: float = _bone(shot, "hand_R").z - _bone(shot, "hand_L").z
+	_check(reach < -0.25, "in flight one claw should lead the other: %.2f m" % reach)
+	_check(_bone(shot, "head").y < _bone(shot, "hips").y + 0.25, "the head is not low and first in flight")
+	_at(player, TARGET_S)
+	await _tree().process_frame
+	await _tree().process_frame
+	for side: String in ["L", "R"]:
+		var tip: MeshInstance3D = shot.find_child("BackClaw_%s" % side, true, false)
+		_check(tip != null, "no back claw %s" % side)
+		if tip != null:
+			var centre: Vector3 = tip.global_transform * tip.mesh.get_aabb().get_center()
+			_check(centre.z < _bone(shot, "spine_03").z and centre.y > 0.9, "back claw %s is not forward: %s" % [side, centre])
+	_check(float(shot.get(&"jaw_open")) > 0.9 and shot.find_child("Tooth*", true, false) != null, "mouth is not open with teeth")
 	shot.free()
 
 
