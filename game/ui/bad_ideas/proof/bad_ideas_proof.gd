@@ -1,6 +1,6 @@
 extends Node3D
-## Proof capture only (#1069): the real main menu with Level 1 finished and two Looks ideas unlocked
-## (Ink Only on, Red Ink Everywhere off, the rest locked). Shot 0 is the level select row with its
+## Proof capture only (#1069): the real main menu with Level 1 finished and two Contraband found
+## (four ideas unlocked, Ink Only on, the other three locked). Shot 0 is the level select row with its
 ## Bad Ideas button, shot 1 the card at 1280x720, shot 2 the card at 2560x1440. Private saves only.
 
 const MenuScene := preload("res://ui/menu/main_menu.tscn")

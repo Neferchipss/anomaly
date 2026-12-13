@@ -111,7 +111,7 @@ func test_reload_does_not_add_twice_and_full_save_without_it_adds_once() -> void
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 
 
-func test_bad_ideas_counts_it_and_level_select_line_reads_seven() -> void:
+func test_bad_ideas_counts_it_and_level_select_line_reads_four() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var ledger: Node = _make()
 	var ideas: Node = BadIdeasScript.new()
@@ -121,8 +121,8 @@ func test_bad_ideas_counts_it_and_level_select_line_reads_seven() -> void:
 	await tree.process_frame
 	_fill_all_but_one(ledger)
 	var last: StringName = LEDGER_LEVELS[LEDGER_LEVELS.size() - 1]
-	# Six other Contraband already found (5 levels' worth plus one).
-	for i: int in 6:
+	# Three other Contraband already found (one per level).
+	for i: int in 3:
 		ledger.call("report_contraband", LEDGER_LEVELS[i % 3], StringName("c%d" % i))
 	var before: int = (ideas.call("contraband_found") as Array).size()
 	var line_before: String = RowScript.format_global(ledger)
@@ -133,8 +133,8 @@ func test_bad_ideas_counts_it_and_level_select_line_reads_seven() -> void:
 	print("[#1077] global line after:  %s" % line_after)
 	if after != before + 1:
 		fail("BadIdeas Contraband should rise by one: %d -> %d" % [before, after])
-	if not line_before.ends_with("6/7") or not line_after.ends_with("7/7"):
-		fail("level select line should go 6/7 -> 7/7: '%s' -> '%s'" % [line_before, line_after])
+	if not line_before.ends_with("3/4") or not line_after.ends_with("4/4"):
+		fail("level select line should go 3/4 -> 4/4: '%s' -> '%s'" % [line_before, line_after])
 	tree.root.remove_child(ideas)
 	ideas.free()
 	ledger.free()

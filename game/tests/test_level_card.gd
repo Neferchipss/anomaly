@@ -67,7 +67,7 @@ func test_global_line_sums_every_level() -> void:
 	ledger.levels[&"level_1"] = _data(0, 3, 0, 1, {})
 	ledger.levels[&"level_2"] = _data(0, 2, 0, 1, {})
 	ledger.levels[&"level_3"] = _data(0, 4, 0, 0, {})
-	var want := "Remnants 9/%d · Contraband 2/7" % (Ledger.LEVEL_IDS.size() * 5)
+	var want := "Remnants 9/%d · Contraband 2/4" % (Ledger.LEVEL_IDS.size() * 5)
 	var got: String = RowScript.format_global(ledger)
 	if got != want:
 		fail("global line: want '%s', got '%s'" % [want, got])

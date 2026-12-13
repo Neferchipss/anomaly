@@ -1,7 +1,7 @@
 class_name LedgerToast
 extends CanvasLayer
 ## Top-left comic toasts for the Ledger (#834): `REMNANT 2/5 — <name>` with NEFER's caption under it,
-## `SALVAGE 7/12`, `SECRET 1/2`, `CONTRABAND`, and `MARK! +1 POINT` when a level's first Mark completes (that
+## `SALVAGE 7/12`, `SECRET 1/2`, `CONTRABAND 2/4`, and `MARK! +1 POINT` when a level's first Mark completes (that
 ## toast flashes in place of the count it was about). 2.5 s each, at most 2 on screen, the rest queue.
 ## Held back while an arena fight runs (`arena_started` .. `arena_cleared`, also across a death: the
 ## arena restarts its fight without a new `arena_started`) and while a story caption shows (same
@@ -12,6 +12,7 @@ extends CanvasLayer
 const RemnantCatalog := preload("res://pickups/remnant/remnant_catalog.gd")
 ## `StoryCaptions.GROUP`: the captions node to hold for.
 const CAPTIONS_GROUP := &"story_captions"
+const CONTRABAND_TOTAL := preload("res://systems/bad_ideas/bad_ideas.gd").CONTRABAND_TOTAL
 
 const SHOW_SECONDS := 2.5
 const MAX_VISIBLE := 2
@@ -127,10 +128,19 @@ func _on_item_found(level_id: StringName, kind: StringName, item_id: StringName)
 		&"secret":
 			title = "SECRET %d/%d" % [int(level.get("secrets", 0)), int(level.get("secrets_total", 2))]
 		&"contraband":
-			title = "CONTRABAND"
+			title = "CONTRABAND %d/%d" % [mini(_contraband_found(), CONTRABAND_TOTAL), CONTRABAND_TOTAL]
 		_:
 			return
 	_enqueue({"title": title, "caption": caption, "level": level_id, "kind": kind, "mark": false})
+
+
+## Contraband found across every level (it unlocks Bad Ideas game-wide, not per level).
+func _contraband_found() -> int:
+	var found := 0
+	for id: String in Ledger.LEVEL_IDS:
+		var level: Dictionary = ledger.get_level(StringName(id)) if ledger != null else {}
+		found += int(level.get("contraband", 0))
+	return found
 
 
 func _on_mark_completed(level_id: StringName, mark: StringName) -> void:
