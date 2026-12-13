@@ -106,7 +106,7 @@ func test_contraband_makes_a_toast() -> void:
 	_tree().root.add_child(toast)
 	await _tree().process_frame
 	Events.ledger_item_found.emit(&"level_1", &"contraband", &"l1_contraband")
-	if toast.shown_titles() != ["CONTRABAND"]:
+	if toast.shown_titles() != ["CONTRABAND 0/4"]:  # the fake Ledger counts none
 		fail("a contraband find must toast CONTRABAND, got %s" % [toast.shown_titles()])
 	toast.free()
 	fake.free()

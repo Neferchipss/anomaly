@@ -26,8 +26,8 @@ const PIP_LIT := "●"
 const PIP_OFF := "○"
 const LABEL_GLOBAL_REMNANTS := "Remnants"
 const LABEL_GLOBAL_CONTRABAND := "Contraband"
-## Contraband in the whole game: 5 Tool Secrets, the Dump, a 100% Ledger.
-const CONTRABAND_TOTAL := 7
+## The Contraband that unlocks every Bad Idea; the global line never counts past it (old saves can).
+const CONTRABAND_TOTAL := preload("res://systems/bad_ideas/bad_ideas.gd").CONTRABAND_TOTAL
 
 ## Emitted when the row's Ledger button is pressed (mouse, key or gamepad accept).
 signal ledger_requested(level_id: StringName)
@@ -133,7 +133,7 @@ static func format_global(ledger: Object) -> String:
 		var d: Dictionary = ledger.get_level(StringName(id))
 		remnants += int(d.get("remnants", 0))
 		contraband += int(d.get("contraband", 0))
-	return "%s %d/%d%s%s %d/%d" % [LABEL_GLOBAL_REMNANTS, remnants, remnant_total(), SEP, LABEL_GLOBAL_CONTRABAND, contraband, CONTRABAND_TOTAL]
+	return "%s %d/%d%s%s %d/%d" % [LABEL_GLOBAL_REMNANTS, remnants, remnant_total(), SEP, LABEL_GLOBAL_CONTRABAND, mini(contraband, CONTRABAND_TOTAL), CONTRABAND_TOTAL]
 
 
 ## Shows the card on open or finished rows (locked rows keep their unlock hint).
