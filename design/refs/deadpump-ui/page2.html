@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anomaly UI redesign: arc-lit scrap</title><style>@@CSS@@</style></head><body>
+<header><div class="w"><h1>Cut from scrap, lit by a welder</h1><p>The wreck still has power, and you are stealing it. Every menu is junkyard metal. Whatever you select is switched on, in the maroon light of hot metal.</p></div></header>
+<main><div class="full">@@TITLE@@</div><div class="w"><div class="cap"><h3>Title</h3><p>The game's name is a real sign standing in the yard, each letter cut from a different panel. The menu hangs off its frame. In the game the whole scene is live: the light buzzes, the pack runs, the Kites circle. Move over the menu to power a plate.</p></div></div>
+
+<section><div class="w"><h2>The idea</h2><p class="lead">Scrapyard is the material, cyberpunk is the power running through it. Plates are cut from the painted metal already on our levels, so the UI and the world are the same stuff. Maroon is the colour of metal cooling after a weld. Only one thing on a screen glows: what you have selected, or what just happened.</p></div><div class="full">@@KIT@@</div><div class="w"><div class="cap"><h3>Three parts, used everywhere</h3><p>Metal plates with stencilled words, old dot displays for numbers, and weld seams for anything that fills up.</p></div></div></section>
+
+<section><div class="w"><h2>Splash</h2><p class="lead">Darkness. Someone strikes a welding arc, it catches on the third try, and the sign is there. Click it to see the strike.</p></div><div class="full">@@SPLASH@@</div></section>
+
+<section><div class="w"><h2>The HUD</h2><p class="lead">Slim in a fight, as you chose: two small plates low in the corners and a clear middle. Keys 1, 2 and 3 switch the gun here too.</p>
+<div class="pick" id="modes"><button data-m="pistol">1 Pistol</button><button data-m="rifle">2 Rifle</button><button data-m="volley">3 Volley</button><span class="sp1"></span><button data-t="low" aria-pressed="false">Low health</button><button data-t="rage" aria-pressed="false">Rage</button><button data-t="bossy" aria-pressed="false">Boss</button></div></div><div class="full">@@HUD@@</div>
+<div class="w"><div class="cap"><h3>What you are looking at</h3><p>Health is a display with four power cells. The weld seam under it heats up red as Rage builds. The ammo plate shows the outline of the gun as it is built right now, and each mode has its own crosshair.</p></div>@@STATES@@</div></section>
+
+<section><div class="w"><h2>The gun</h2><p class="lead">The pistol is the bare gun and never leaves your hand. Clamp on the long frame for the rifle, or the four-barrel block for the volley. Each swap is sealed with a flash of the same welding light.</p>
+<div class="pick" id="bm"><button data-m="pistol">Pistol, bare gun</button><button data-m="rifle">Rifle, long frame</button><button data-m="volley">Volley, four-barrel block</button></div></div>
+<div class="full"><div class="bench"><img src="img/wall_rivet.webp" alt="" style="object-fit:cover;filter:brightness(.82)"><img class="g" src="img/side_pistol.webp" alt="The pistol"><img class="g" data-a="rifle" src="img/satt_rifle.webp" alt="Rifle attachment"><img class="g away" data-a="volley" src="img/satt_volley.webp" alt="Volley attachment"><img class="flash" src="img/spark.webp" alt=""></div></div>
+<div class="w"><div class="mods"><div><h3>Pistol</h3><p>Small and low in the corner, so you see the most of the arena.</p></div><div><h3>Rifle</h3><p>Barrel, top rail, stock, box magazine and front grip arrive as one piece. This is our current model.</p></div><div><h3>Volley</h3><p>Short and heavy. The four barrels here are stand-ins; the real block still has to be modelled.</p></div></div></div></section>
+
+<section><div class="w"><h2>Loading</h2><p class="lead">A frozen moment from the level you are about to play, while a welder closes the seam across the bottom. When the seam is shut, you are in.</p><div class="pick" id="lv"><button data-l="load_l1">Level 1</button><button data-l="load_l2">Level 2</button><button data-l="load_l3">Level 3</button><button data-l="load_boss">Boss</button></div></div><div class="full">@@LOAD@@</div><div class="w"><div class="cap"><h3>The moment</h3><p data-lc></p></div></div></section>
+
+<section><div class="w"><h2>The skill tree</h2><p class="lead">Each lane hangs from the tool it improves, and the weld lights up as your points run down it. This one works: click a plate to read it, then weld it on or take it off.</p></div><div class="full">@@TREE@@</div><div class="w"><div class="cap"><h3>How to read it</h3><p>Lit is yours, steel is ready to buy, shuttered is still locked. The bolts on a plate are its price. The last row is a choice: taking one side closes the other.</p></div></div></section>
+
+<section><div class="w"><h2>Every other screen</h2><p class="lead">Click any of them to see it large.</p><div class="pair">@@OTHERS@@</div></div></section>
+
+<section><div class="w"><h2>Before</h2><p class="lead">For comparison, the title and HUD in the game today.</p><div class="cmp"><figure><img src="img/now_title.webp" alt="Current title screen"><figcaption>Title today</figcaption></figure><figure><img src="img/now_hud.webp" alt="Current HUD"><figcaption>HUD today</figcaption></figure></div></div></section>
+
+<footer><div class="w"><h2>Where our models and art get used</h2><table>@@ROWS@@</table></div></footer></main>
+<script>
+const I=@@POOL@@,K=@@LKEY@@,L=@@LV@@;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+$$('[data-s]').forEach(i=>i.src=I[i.dataset.s]);
+const G={pistol:['12','∞'],rifle:['25','150'],volley:['4','16']},H=$('#hud'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const press=(g,k,v)=>$$(g+' button').forEach(x=>{if(x.dataset[k])x.setAttribute('aria-pressed',x.dataset[k]===v)});
+const again=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
+function mode(m){press('#modes','m',m);$$('.vm',H).forEach(i=>i.classList.toggle('offm',i.dataset.m!==m));$$('[data-x]',H).forEach(g=>g.style.display=g.dataset.x===m?'':'none');$('.sil',H).style.setProperty('--m','var(--'+m+')');$('[data-am]',H).textContent=G[m][0];$('[data-rs]',H).textContent=G[m][1]}
+function bench(m,f=true){press('#bm','m',m);$$('[data-a]').forEach(i=>i.classList.toggle('away',i.dataset.a!==m));if(f&&m!=='pistol')again($('.flash'),'go')}
+$$('#modes [data-m]').forEach(b=>b.onclick=()=>mode(b.dataset.m));$$('#bm button').forEach(b=>b.onclick=()=>bench(b.dataset.m));
+$$('#modes [data-t]').forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',H.classList.toggle(b.dataset.t));$('[data-hp]').textContent=H.classList.contains('low')?18:100;$('[data-rb]').style.width=H.classList.contains('rage')?'100%':'42%'});
+addEventListener('keydown',e=>{const m={1:'pistol',2:'rifle',3:'volley'}[e.key];if(m){mode(m);bench(m)}});
+let raf;function weld(){cancelAnimationFrame(raf);const s=$('#load .big');if(calm){s.style.setProperty('--w','64%');return}const t0=performance.now();(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/5200));s.style.setProperty('--w',p*100+'%');$('.sp',s).style.opacity=p===1?0:.75+.25*Math.sin(t/23);if(p<1)raf=requestAnimationFrame(f);else setTimeout(()=>{s.style.setProperty('--w','64%');$('.sp',s).style.opacity=1},900)})(t0)}
+function lv(k,go=true){press('#lv','l',k);$('#load .bg').src=I[K[k]];$('[data-l1]').textContent=L[k][0][0];$('[data-l2]').textContent=L[k][0][1];$('[data-lt]').textContent=L[k][1];$('[data-lc]').textContent=L[k][2];if(go)weld()}
+$$('#lv button').forEach(b=>b.onclick=()=>lv(b.dataset.l));
+const mi=$$('[data-mi]');mi.forEach(b=>b.onmouseenter=b.onfocus=()=>mi.forEach(x=>x.classList.toggle('on',x===b)));
+$('#splash').onclick=e=>again(e.currentTarget,'go');
+$$('.z .s').forEach(s=>{s.tabIndex=0;s.setAttribute('role','button');s.setAttribute('aria-label','Enlarge '+$('h3',s.parentNode).textContent);const t=()=>{s.parentNode.classList.toggle('big');s.scrollIntoView({block:'nearest'})};s.onclick=t;s.onkeydown=e=>{if(e.key==='Enter')t()}});
+const TD=@@TDATA@@,own=new Set(['00','01','02','10']),BANK=8,cost=k=>(+k[1]>>1)+1,left=()=>BANK-[...own].reduce((a,k)=>a+cost(k),0);let cur='04';
+const inLane=k=>[...own].filter(x=>x[0]===k[0]&&x!==k),pairOf=k=>k[0]+(k[1]^1);
+const why=k=>{const n=inLane(k),r=+k[1]>>1;if(r===1&&!n.some(x=>x[1]<2))return 'Needs one upgrade above it.';if(r===2&&own.has(pairOf(k)))return 'You took '+TD[k[0]][1][k[1]^1][0]+' instead.';if(r===2&&n.filter(x=>x[1]<4).length<3)return 'Needs three upgrades in this lane.';return ''};
+function drawTree(){const p=left();$$('.nd').forEach(b=>{const k=b.dataset.n;b.dataset.st=own.has(k)?2:why(k)?0:1;b.classList.toggle('sel',k===cur)});$$('[data-w]').forEach(g=>g.classList.toggle('own',own.has(g.dataset.w)));
+const c=cost(cur),has=own.has(cur),w=why(cur),ok=has||(!w&&c<=p),N=TD[cur[0]];$('[data-pts]').textContent=p;$('[data-dl]').textContent=N[0];$('[data-dn]').textContent=N[1][cur[1]][0];$('[data-dt]').textContent=N[1][cur[1]][1];
+$('[data-dr]').textContent=has?'Yours. Take it off to get '+c+(c>1?' points':' point')+' back.':'Costs '+c+(c>1?' points. ':' point. ')+(w||(c>p?'You have '+p+'.':''));$('[data-bt]').textContent=has?'Take it off':ok?'Weld it on':'Locked';$('[data-buy]').classList.toggle('ok',ok)}
+$$('.nd').forEach(b=>b.onclick=b.onfocus=()=>{cur=b.dataset.n;drawTree()});
+$('[data-buy]').onclick=()=>{if(own.has(cur)){own.delete(cur);for(let g=1;g;){g=0;for(const k of [...own])if(why(k)){own.delete(k);g=1}}}else if(!why(cur)&&cost(cur)<=left())own.add(cur);drawTree()};drawTree();
+mode('rifle');bench('rifle',false);lv('load_l1',false);
+</script></body></html>
