@@ -64,14 +64,12 @@ func _ready() -> void:
 	_status_label = Label.new()
 	_status_label.name = "AmmoStatus"
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_status_label.add_theme_font_size_override(&"font_size", 14)
+	_status_label.add_theme_font_override(&"font", PlateArt.STENCIL)
+	_status_label.add_theme_font_size_override(&"font_size", 13)
 	_status_label.add_theme_color_override(&"font_color", LOW_AMMO_COLOR)
-	_mag_label.get_parent().add_child(_status_label)
+	%Lines.add_child(_status_label)
 	if _mag_label.label_settings != null:
 		_mag_base_color = _mag_label.label_settings.font_color
-	# The status line makes the ammo panel 20 px taller; lift the satchel counter clear of it.
-	_satchel_counter.offset_top -= 30.0
-	_satchel_counter.offset_bottom -= 30.0
 	Events.reload_started.connect(_on_reload_started)
 	Events.reload_finished.connect(_on_reload_ended)
 	Events.reload_cancelled.connect(_on_reload_ended)
@@ -271,6 +269,7 @@ func _on_weapon_mode_changed(mode: StringName) -> void:
 
 func _on_player_health_changed(health: float, max_health: float) -> void:
 	_health_panel.set_health(health, max_health)
+	_screen_edge_fx.set_low_health(_health_panel.is_low())
 
 
 func _on_player_damaged(_amount: float, _health_left: float, _source: Node) -> void:
@@ -320,6 +319,7 @@ func _on_grapple_target_changed(point: Node3D) -> void:
 func _on_device_changed(gamepad: bool) -> void:
 	_grapple_prompt.set_gamepad(gamepad)
 	_ammo_panel.set_gamepad(gamepad)
+	_satchel_counter.set_gamepad(gamepad)
 	_rage_bar.set_gamepad(gamepad)
 	_tool_get_card.set_gamepad(gamepad)
 	_item_screen.set_gamepad(gamepad)

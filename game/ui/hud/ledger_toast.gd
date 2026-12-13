@@ -229,19 +229,11 @@ func _fill(entry: Dictionary) -> void:
 		panel.remove_child(child)
 		child.queue_free()
 	var is_mark: bool = entry["mark"]
-	var style := StyleBoxFlat.new()
-	# Mark flash: inverted paper panel with a thick ink border (no reserved amber/cyan/red).
-	style.bg_color = Color(PAPER, 0.96) if is_mark else Color(INK, 0.92)
-	style.border_color = INK if is_mark else PAPER
-	style.set_border_width_all(6 if is_mark else 3)
-	style.skew = Vector2(0.18, 0.0)
-	style.content_margin_left = 22.0
-	style.content_margin_right = 20.0
-	style.content_margin_top = 6.0
-	style.content_margin_bottom = 8.0
-	style.shadow_color = INK
-	style.shadow_size = 3
-	panel.add_theme_stylebox_override(&"panel", style)
+	# A Mark is stamped on the cream name plate, everything else on rust.
+	var kind: StringName = &"enamel" if is_mark else &"rust"
+	if not panel.has_meta(&"plate"):
+		panel.set_meta(&"plate", HudPlate.behind(panel, kind, Vector4(28, 7, 28, 9), false, 2))
+	(panel.get_meta(&"plate") as HudPlate).kind = kind
 	var lines := VBoxContainer.new()
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lines.add_theme_constant_override(&"separation", -2)
@@ -250,10 +242,9 @@ func _fill(entry: Dictionary) -> void:
 	title.name = "Title"
 	title.text = entry["title"]
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.add_theme_font_size_override(&"font_size", 26)
-	title.add_theme_color_override(&"font_color", INK if is_mark else PAPER)
-	title.add_theme_color_override(&"font_outline_color", PAPER if is_mark else INK)
-	title.add_theme_constant_override(&"outline_size", 6)
+	title.add_theme_font_override(&"font", PlateArt.STENCIL)
+	title.add_theme_font_size_override(&"font_size", 22)
+	title.add_theme_color_override(&"font_color", INK)
 	lines.add_child(title)
 	if String(entry["caption"]) != "":
 		var caption := Label.new()
@@ -262,11 +253,9 @@ func _fill(entry: Dictionary) -> void:
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		caption.custom_minimum_size.x = 360.0
-		caption.add_theme_font_override(&"font", _italic)
-		caption.add_theme_font_size_override(&"font_size", 18)
-		caption.add_theme_color_override(&"font_color", Color(PAPER, 0.85))
-		caption.add_theme_color_override(&"font_outline_color", INK)
-		caption.add_theme_constant_override(&"outline_size", 4)
+		caption.add_theme_font_override(&"font", HudPlate.reading_font())
+		caption.add_theme_font_size_override(&"font_size", 16)
+		caption.add_theme_color_override(&"font_color", INK)
 		lines.add_child(caption)
 	# the blink is a 5 Hz strobe: Reduce flashing (#691) keeps the toast steady (#1599)
 	if is_mark and panel.is_inside_tree() and not _reduce_flashing():

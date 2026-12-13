@@ -49,10 +49,8 @@ func _ready() -> void:
 	# Above the Rage bar and its 36 px prompt slot, which start 142 px above the bottom (#1600).
 	offset_top = -196.0
 	offset_bottom = -162.0
-	add_theme_font_size_override(&"font_size", 22)
-	add_theme_color_override(&"font_color", Color("f4ecdf"))
-	add_theme_color_override(&"font_outline_color", Color("141012"))
-	add_theme_constant_override(&"outline_size", 7)
+	add_theme_font_size_override(&"font_size", 20)
+	HudPlate.behind_text(self)
 	visible = false
 	modulate.a = 0.0
 	Events.rage_activated.connect(_on_rage_activated)
