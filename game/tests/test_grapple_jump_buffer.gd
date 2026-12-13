@@ -59,6 +59,29 @@ func test_press_does_not_release_the_next_pull() -> void:
 	_teardown()
 
 
+func test_buffer_is_cleared_by_an_early_release() -> void:
+	await _setup()
+	await _pull_and_press_at(0.05)
+	await _run_until_end()
+	_restart()
+	await _ticks(1)
+	_check(_grapple.try_grapple(), "second grapple did not start")
+	await _run_until_end()
+	_check_arrived("the pull after an early release")
+	_teardown()
+
+
+func test_buffer_is_cleared_by_a_reset() -> void:
+	await _setup()
+	await _pull_and_press_at(0.05)
+	_grapple.reset()  # death or respawn mid-pull
+	_restart()
+	_check(_grapple.try_grapple(), "second grapple did not start")
+	await _run_until_end()
+	_check_arrived("the pull after a reset one")
+	_teardown()
+
+
 func test_buffer_is_cleared_after_arrival() -> void:
 	await _setup()
 	var saved_min: float = Tune.data.grapple_early_release_min_s
@@ -95,11 +118,11 @@ func _check_arrived(what: String) -> void:
 			"%s was released early (%s of %.3f s)" % [what, _ended, _grapple._pull_duration])
 
 
+## Back to the start for another pull. Not `grapple.reset()`: that clears the jump buffer itself.
 func _restart() -> void:
 	_ended.clear()
 	_player.global_position = Vector3.ZERO
 	_player.velocity = Vector3.ZERO
-	_grapple.reset()
 	_aim()
 
 
