@@ -6,7 +6,6 @@ extends RefCounted
 const BruteScene := preload("res://enemies/brute/brute.tscn")
 const HeraldScene := preload("res://enemies/herald/herald.tscn")
 const BossAudioScript := preload("res://audio/boss_audio.gd")
-const BossCoreAudioScript := preload("res://enemies/boss/boss_core_audio.gd")
 
 ## The cue lists as they were before the bake (the names must not change).
 const BRUTE_CUES: Array[StringName] = [
@@ -74,24 +73,22 @@ func test_herald_cues_are_recorded_oggs_with_the_right_loops() -> void:
 	_cleanup(world)
 
 
+## #877: the boss cues are recorded takes now, not baked synth WAVs.
 func test_boss_cues_are_baked_one_shot_wavs() -> void:
-	var table: Dictionary = BossAudioScript.STREAMS
-	_check(table.size() == BOSS_CUES.size(), "boss table has %d cues, expected %d" % [table.size(), BOSS_CUES.size()])
 	for cue: StringName in BOSS_CUES:
-		_check(table.has(cue), "boss cue %s missing" % cue)
-		_check_wav(table.get(cue), "boss/%s" % cue, false)
+		_check(BossAudioScript.SOUND_IDS.has(cue), "boss cue %s missing" % cue)
 	var parent := Node3D.new()
 	var audio: Node3D = BossAudioScript.new()
 	parent.add_child(audio)
 	_tree().root.add_child(parent)
 	for cue: StringName in BOSS_CUES:
 		var player: AudioStreamPlayer3D = audio.call(&"play_cue", cue, parent)
-		_check(player != null and player.stream == table[cue], "boss %s plays the wrong stream" % cue)
+		var ogg := (player.stream if player != null else null) as AudioStreamOggVorbis
+		_check(ogg != null and not ogg.loop, "boss %s is not a one-shot Ogg take" % cue)
+		_check(player != null and player.stream in BossAudioScript.takes_of(cue), "boss %s plays the wrong stream" % cue)
 		_check(player != null and String(player.bus).to_lower() == "sfx", "boss %s not on SFX" % cue)
 	_tree().root.remove_child(parent)
 	parent.free()
-	_check_wav(BossCoreAudioScript.CHIME_WAV, "boss/core_chime", false)
-	_check_wav(BossCoreAudioScript.ROAR_WAV, "boss/core_roar", false)
 
 
 func _check_cues(audio: Node, cues: Array[StringName], loops: Array[StringName], who: String) -> void:
@@ -104,7 +101,7 @@ func _check_cues(audio: Node, cues: Array[StringName], loops: Array[StringName],
 		_check_ogg(player.stream, "%s/%s" % [who, cue], cue in loops)
 
 
-## #876: the Brute and Herald play recorded Ogg takes now (the boss cues are still baked WAVs).
+## #876: the Brute and Herald play recorded Ogg takes now.
 func _check_ogg(stream: Variant, label: String, loops: bool) -> void:
 	var ogg := stream as AudioStreamOggVorbis
 	_check(ogg != null, "%s is not an AudioStreamOggVorbis" % label)
@@ -113,20 +110,6 @@ func _check_ogg(stream: Variant, label: String, loops: bool) -> void:
 	_check(ogg.get_length() > 0.05, "%s is empty" % label)
 	_check(String(ogg.resource_path).begins_with("res://audio/sfx/enemies/"), "%s is not a file under audio/sfx/enemies" % label)
 	_check(ogg.loop == loops, "%s loop flag %s, wanted %s" % [label, ogg.loop, loops])
-
-
-func _check_wav(stream: Variant, label: String, loops: bool) -> void:
-	var wav := stream as AudioStreamWAV
-	_check(wav != null, "%s is not an AudioStreamWAV" % label)
-	if wav == null:
-		return
-	_check(wav.data.size() > 0 and not wav.stereo, "%s is empty or not mono" % label)
-	_check(String(wav.resource_path).begins_with("res://audio/sfx/"), "%s is not a file under audio/sfx" % label)
-	var want: int = AudioStreamWAV.LOOP_FORWARD if loops else AudioStreamWAV.LOOP_DISABLED
-	_check(wav.loop_mode == want, "%s loop mode %d, wanted %d" % [label, wav.loop_mode, want])
-	if loops:
-		_check(wav.loop_end > wav.loop_begin and wav.loop_end <= wav.data.size() / 2, "%s loop points %d..%d" % [
-			label, wav.loop_begin, wav.loop_end])
 
 
 func _find_script(root: Node, path: String) -> Node:

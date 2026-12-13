@@ -22,6 +22,8 @@ const SHADER_DEBRIS_OUTLINE := preload("res://shaders/vfx/spatial_vfx_comic_gib_
 const SHADER_EMBER := preload("res://shaders/vfx/spatial_vfx_impact_burst.gdshader")
 const SatchelBlastSynthScript := preload("res://audio/sfx/satchel_blast_synth.gd")
 
+const MoveSfx := preload("res://audio/sfx/move_sfx.gd")
+const BLAST_ID := &"sfx_satchel_blast"
 const BLAST_WAV_PATH := "res://audio/sfx/satchel_blast.wav"
 const MAX_VISUAL_DURATION_S := 0.78
 const LOBES_PER_BLAST := 9
@@ -128,14 +130,23 @@ func _ready() -> void:
 	_rng.seed = 0xB00B241
 	_blast_stream = _load_blast_stream()
 	_build_pools()
-	Events.explosion.connect(_on_explosion)
 	set_process(false)
+
+
+## Not `_ready`: `CombatFx` parks this node and adds it back, and `_ready` does not run again (#1821).
+func _enter_tree() -> void:
+	if not Events.explosion.is_connected(_on_explosion):
+		Events.explosion.connect(_on_explosion)
+	if not Events.rage_burst.is_connected(_on_rage_burst):
+		Events.rage_burst.connect(_on_rage_burst)
 	_connect_level_reset()
 
 
 func _exit_tree() -> void:
 	if Events.explosion.is_connected(_on_explosion):
 		Events.explosion.disconnect(_on_explosion)
+	if Events.rage_burst.is_connected(_on_rage_burst):
+		Events.rage_burst.disconnect(_on_rage_burst)
 	_disconnect_level_reset()
 
 
@@ -187,6 +198,11 @@ func _process(delta: float) -> void:
 
 	if _active_slot_count <= 0:
 		set_process(false)
+
+
+## The voice of blast slot `s`.
+func get_audio_player(s: int) -> AudioStreamPlayer3D:
+	return _audio_players[s]
 
 
 ## Clears all active pooled explosions immediately without freeing any pre-allocated resources.
@@ -285,6 +301,9 @@ func get_blast_stream() -> AudioStream:
 # ---------------------------------------------------------------------------
 
 func _load_blast_stream() -> AudioStream:
+	var takes: Array = MoveSfx.takes(BLAST_ID)
+	if not takes.is_empty():
+		return takes[0]
 	if ResourceLoader.exists(BLAST_WAV_PATH):
 		var loaded: Resource = load(BLAST_WAV_PATH)
 		if loaded is AudioStream:
@@ -474,6 +493,14 @@ func _on_explosion(origin: Vector3, radius: float, force: float, _source: Node) 
 	set_process(true)
 
 
+## The Rage Burst sends `explosion` and then `rage_burst` from the same spot: it has its own sound
+## (`MoveSfx` director), so the satchel blast just started there is cut.
+func _on_rage_burst(origin: Vector3, _radius: float) -> void:
+	for player: AudioStreamPlayer3D in _audio_players:
+		if player.playing and player.global_position.distance_to(origin) < 0.01:
+			player.stop()
+
+
 func _acquire_slot() -> int:
 	# Prefer a free inactive slot first so simultaneous explosions never stomp active ones prematurely.
 	for offset: int in range(_pool_size):
@@ -657,9 +684,9 @@ func _activate_slot(s: int, origin: Vector3, radius: float, force: float) -> voi
 	player.max_distance = clampf(radius * 15.0, 48.0, 120.0)
 	player.volume_db = Tune.data.explosion_sfx_volume_db if Tune.data != null else -1.5
 	var radius_pitch: float = lerpf(1.08, 0.88, clampf((radius - 2.0) / 8.0, 0.0, 1.0))
-	player.pitch_scale = radius_pitch * _rng.randf_range(0.95, 1.05)
-	if player.stream == null:
-		player.stream = _blast_stream
+	player.pitch_scale = radius_pitch * MoveSfx.pitch()
+	var take: AudioStream = MoveSfx.next(BLAST_ID)
+	player.stream = take if take != null else _blast_stream
 	if player.stream != null:
 		player.play()
 		_last_audio_played = true

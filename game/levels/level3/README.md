@@ -2,7 +2,7 @@
 
 ## The assembled level (`level_3.tscn`, #1511)
 
-DESIGN "Levels: 3 levels + the boss": **A1 Checkpoint Rampart → A2 Killing Yard → A1 Furnace Foundry → exit** (into the boss stage). Pieces from `level4/` and `level5/`, instanced whole and joined door to door (links 13 and 16 m); `Level3.STRIP` removes stand-alone extras, `Seams` and `ExitRun` close the openings. Positions: Rampart `(0, 8.5, -19.6)`, Yard `(0, 5, -71.5)`, Foundry `(-6, 0, -133)` (at y 0 because its Kite band is world height). The Ledger is each arena's own part: the Foundry items of `l5_ledger_layer.tscn`, and from `l4_ledger_layer.tscn` the Rampart drum, the Yard jar and the cover crates, moved with their arenas (4 marked props; totals: #1517). Test `test_level_3.gd`, shots `task-1511.json`.
+DESIGN "Levels: 3 levels + the boss": **A1 Checkpoint Rampart → A2 Killing Yard → A1 Furnace Foundry → exit** (into the boss stage). Pieces from `level4/` and `level5/`, instanced whole and joined door to door (links 13 and 16 m); `Level3.STRIP` removes stand-alone extras, `Seams` and `ExitRun` close the openings. Positions: Rampart `(0, 8.5, -19.6)`, Yard `(0, 5, -71.5)`, Foundry `(-6, 0, -133)` (at y 0 because its Kite band is world height). The Ledger is each arena's own part: the Foundry items of `l5_ledger_layer.tscn`, and from `l4_ledger_layer.tscn` the Rampart drum, the Yard jar and the cover crates, moved with their arenas (4 marked props, no Remnants or Secrets; totals in `Ledger.LEVEL_TOTALS`). Test `test_level_3.gd`, shots `task-1511.json`.
 
 ### Side task: the way back to the Rampart (#1516, `ShortcutYard`, `l3_shortcut.gd`)
 

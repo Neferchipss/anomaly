@@ -49,7 +49,7 @@ func test_hall_has_feel_layer_and_it_only_moves_visual_nodes() -> void:
 	for n: Node in ribs + girders:
 		before[n] = (n as Node3D).transform
 	Events.boss_started.emit([4, 3, 4])
-	Events.boss_phase_changed.emit(2)
+	Events.boss_window.emit(4.0)
 	feel.call(&"step", 0.2)
 	_check(Engine.time_scale < 1.0, "time scale did not drop: %s" % Engine.time_scale)
 	var real_s: float = 0.0

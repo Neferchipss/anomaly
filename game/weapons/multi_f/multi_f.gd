@@ -32,6 +32,8 @@ const DEADEYE_PIERCE_SCENE := "res://vfx/skills/deadeye_pierce.tscn"
 signal reload_started(mode: StringName)
 ## The trigger was pulled on an empty magazine and nothing fired (heard as a dry click, #843).
 signal dry_fired(mode: StringName)
+## The magazine was filled at once (`refill_mag`) and rounds were added.
+signal mag_refilled(mode: StringName)
 
 
 class Ammo:
@@ -344,7 +346,10 @@ func top_up_ammo(snapshot: Dictionary) -> void:
 
 ## Fills the current magazine from reserve at once (a parry's reward, or Chain Feed), ending any reload.
 func refill_mag() -> void:
+	var before: int = _ammo[_mode.id].in_mag
 	_finish_reload()
+	if _ammo[_mode.id].in_mag > before:
+		mag_refilled.emit(_mode.id)
 
 
 func reload() -> void:
