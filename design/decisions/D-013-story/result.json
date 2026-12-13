@@ -1,0 +1,196 @@
+{
+  "counted_at": "2026-12-13T21:16:18.605Z",
+  "outcome": "winner",
+  "winner": "C",
+  "pass_score": 60,
+  "quorum": "degraded",
+  "tie_note": null,
+  "weights": {
+    "pillars": 3,
+    "fit": 3,
+    "fun": 3,
+    "buildable": 1,
+    "clarity": 1
+  },
+  "voters": [
+    {
+      "id": "nefer-voter-claude-1",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-2",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-3",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-4",
+      "authored": null
+    },
+    {
+      "id": "nefer-voter-claude-5",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "C",
+      "score": 86.8,
+      "fit": 4,
+      "ballots": 5
+    },
+    {
+      "p": "A",
+      "score": 71.8,
+      "fit": 3.8,
+      "ballots": 5
+    },
+    {
+      "p": "B",
+      "score": 65,
+      "fit": 3.6,
+      "ballots": 5
+    }
+  ],
+  "matrix": {
+    "A": {
+      "nefer-voter-claude-1": 70,
+      "nefer-voter-claude-2": 86,
+      "nefer-voter-claude-3": 70,
+      "nefer-voter-claude-4": 61,
+      "nefer-voter-claude-5": 70
+    },
+    "B": {
+      "nefer-voter-claude-1": 73,
+      "nefer-voter-claude-2": 70,
+      "nefer-voter-claude-3": 55,
+      "nefer-voter-claude-4": 73,
+      "nefer-voter-claude-5": 55
+    },
+    "C": {
+      "nefer-voter-claude-1": 89,
+      "nefer-voter-claude-2": 77,
+      "nefer-voter-claude-3": 89,
+      "nefer-voter-claude-4": 89,
+      "nefer-voter-claude-5": 91
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "C-v1-1",
+      "to": "C",
+      "change": "In panel 6, run the red from Nine's forearm along a cable across the black gutter into the heart window, and let the amber ring answer it (taken from B panel 8), so the film has a screenshot image before the final chair.",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v1-2",
+      "to": "C",
+      "change": "Put the tin cup and pistol on the floor beside the chair in panel 10 so panel 11 changes only by the man vanishing; trim panel 4 to \"Nine's your table number. The rest needed tanks.\"",
+      "by": "nefer-voter-claude-1",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v1-3",
+      "to": "C",
+      "change": "Show each page as a 2x2 grid for 0.5 s before pushing into its first panel, so the eyelid blinks happen inside a visible comic page.",
+      "by": "nefer-voter-claude-1",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "A-v2-1",
+      "to": "A",
+      "change": "Panel 8: draw a black cable across the gutter from the red ninth cell to the heart panel, and let the page crack follow the cable (from B's panel 8).",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "A-v2-2",
+      "to": "A",
+      "change": "Fold panel 6 into a push-in on panel 5 and give the freed 1.5 s to panel 7's silence, making it 3 s.",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "A-v2-3",
+      "to": "A",
+      "change": "Panel 11: the three pauses are true silence, the click-hiss stops on 'Mine too' and comes back from the enemies in the flyover.",
+      "by": "nefer-voter-claude-2",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v3-1 + C-v5-1",
+      "to": "C",
+      "change": "Panel 10 line becomes: If this chair's empty when you wake, aim for the amber. Mine too. (from A; 104 words total)",
+      "by": "nefer-voter-claude-3, nefer-voter-claude-5",
+      "support": 2,
+      "passed": false
+    },
+    {
+      "id": "C-v3-2",
+      "to": "C",
+      "change": "Panel 4 line becomes: You were table nine. We had a lot of tables. The rest needed tanks.",
+      "by": "nefer-voter-claude-3",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v3-3",
+      "to": "C",
+      "change": "Panel 3 uses a plain vial and dropper instead of the severed hand; line unchanged",
+      "by": "nefer-voter-claude-3",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "C-v4-1",
+      "to": "C",
+      "change": "Make panel 6's black a true 3 s with the hiss dropped (from B panel 7); cut panel 9 and let its line run over panel 8 to pay for it.",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v4-2",
+      "to": "C",
+      "change": "After the recorder clicks off in panel 11, the pump beat carries on into the flyover and the pistol slide racks on the last beat (from B).",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v4-3",
+      "to": "C",
+      "change": "Build panel 11's hand and cup first, with panels 10 and 11 as one scene (chair occupied or empty, camera locked); fall back to a cut on the hand already gripping the gun.",
+      "by": "nefer-voter-claude-4",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v5-2",
+      "to": "C",
+      "change": "Panels 10 and 11 share one locked camera; his tank is the only amber in 10; in 11 a fading amber glow stays on the empty seat for 1 s then goes out",
+      "by": "nefer-voter-claude-5",
+      "support": 1,
+      "passed": false
+    },
+    {
+      "id": "C-v5-3",
+      "to": "C",
+      "change": "Herald Codex line ends with: Break it first.",
+      "by": "nefer-voter-claude-5",
+      "support": 0,
+      "passed": false
+    }
+  ],
+  "problems": []
+}

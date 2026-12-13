@@ -1,4 +1,4 @@
-# Anomaly — design document
+# DEADPUMP — design document
 
 <!-- Nefer fills this in with the orchestrator; Nefer approves every change.
      The orchestrator plans every task from this file. Anything not written here doesn't get built.
@@ -20,7 +20,7 @@ Approved by NEFER (2026-12-07).
 3. **Short power spikes.** Rage turns the player into a monster for a few seconds, then hands control back.
 
 ## The player
-_(Waiting on NEFER's story.)_
+**Subject Nine**, a test subject from the lab inside the machine. Silent, never seen. Amber burns red in Nine's blood: that is Rage. Story, opening script and Codex lines: [`story/OPENING.md`](story/OPENING.md) (council D-013, 2026-12-14).
 
 ## Core loop
 1. Enter an arena → doors lock.
@@ -284,7 +284,6 @@ Each becomes a GitHub milestone. Done when playable and NEFER has playtested it.
 | 6 | Polish | Balancing, performance, bug fixing, release build |
 
 ## Open questions
-- Story, pitch, the player (NEFER, coming).
 - Enemy roster incl. the 2 AI-made enemies: council D-001. Still open for NEFER: which AI tool the team uses to make them.
 - Final boss: **the wreck waking up** (NEFER): decided by council D-004 (see **Final boss**), approved by NEFER 2026-12-11.
 - Not answered yet (defaults in use): camera feel, death/restart rule, between-arena exploration, tone, how the story is told, accessibility.

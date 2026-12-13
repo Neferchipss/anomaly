@@ -1,0 +1,1 @@
+Proposal C won 86.8 / 100 (A 71.8, B 65.0), first choice of four of five voters. Orchestrator's edits, with NEFER's authority for this section: "Mine too." added to panel 10 (two votes, from A), the cable crossing the gutter in panel 6 (from B). Final text: `design/story/OPENING.md`.
