@@ -31,6 +31,8 @@ const SIGN_Y := 100.0
 const SIGN_H := 46.0
 const SEAM := 10.0
 const WELD_S := 0.14
+## Seams not welded yet sit back, so the lit path reads at a glance.
+const UNWELDED := Color(0.45, 0.4, 0.43)
 const DETAIL_RECT := Rect2(928.0, 96.0, 328.0, 540.0)
 const DEMO_SIZE := Vector2(276, 155)
 
@@ -336,7 +338,9 @@ func _refresh() -> void:
 		_paint(id, state)
 	for seam: Dictionary in _seams:
 		var bar: WeldBar = seam["bar"]
-		bar.value = 1.0 if (seam["lit"] as Callable).call() else 0.0
+		var lit: bool = (seam["lit"] as Callable).call()
+		bar.value = 1.0 if lit else 0.0
+		bar.modulate = Color.WHITE if lit else UNWELDED
 		bar.heat = 0.0
 		bar.queue_redraw()
 	_refund_button.modulate.a = 0.5 if _owned_ids().is_empty() else 1.0
