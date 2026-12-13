@@ -4,12 +4,15 @@ extends Node
 ## reads the parent's `is_on_floor()` and `velocity` and never changes movement.
 ## Steps: one per `player_footstep_stride_m` travelled on the ground, silent in the air and
 ## while an ability holds the player (`motion_locked`). Metal floors (collider in group
-## `surface_metal`) use the metal set.
+## `surface_metal`, or a floor piece named as in `METAL_NAME_PREFIXES`) use the metal set.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const SynthScript := preload("res://audio/player/player_sfx_synth.gd")
 
 const METAL_GROUP := &"surface_metal"
+## A floor piece whose name starts with one of these is metal (#1805).
+const METAL_NAME_PREFIXES: Array[String] = ["Gantry", "Catwalk", "WestSpurCatwalk",
+		"EastSpurCatwalk", "BridgeDeck", "BridgeX_", "BridgeZ_", "GalleryDeck"]
 const VOICES := 4
 
 ## `cue` is `&"step"`, `&"jump"` or `&"landing"`; `volume_db` is what the voice plays at.
@@ -106,10 +109,22 @@ func _floor_is_metal(body: CharacterBody3D) -> bool:
 		return false
 	for i: int in body.get_slide_collision_count():
 		var hit: KinematicCollision3D = body.get_slide_collision(i)
-		var obj: Object = hit.get_collider()
-		if hit.get_normal().y > 0.7 and obj is Node and (obj as Node).is_in_group(METAL_GROUP):
+		if hit.get_normal().y <= 0.7:
+			continue
+		# a CSG floor is the collider itself; a baked arena's one body holds every floor as a shape
+		if _is_metal_piece(hit.get_collider()) or _is_metal_piece(hit.get_collider_shape()):
 			return true
 	return false
+
+
+func _is_metal_piece(piece: Object) -> bool:
+	var node := piece as Node
+	if node == null:
+		return false
+	if node.is_in_group(METAL_GROUP):
+		return true
+	var piece_name := String(node.name)
+	return METAL_NAME_PREFIXES.any(func(prefix: String) -> bool: return piece_name.begins_with(prefix))
 
 
 func _play(cue: StringName, stream: AudioStreamWAV, volume_db: float, pitch: float, metal: bool) -> void:

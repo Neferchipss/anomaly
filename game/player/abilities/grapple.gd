@@ -58,6 +58,8 @@ var _point_cooldowns: Dictionary[int, float] = {}
 var _buffer_left: float = 0.0
 var _scan_left: float = 0.0
 var _queued_point: Node3D = null
+## A jump pressed during this pull, waiting for early release to be allowed (#729).
+var _jump_buffered: bool = false
 
 ## Hook a press made during the current pull is holding for arrival (read-only), or `null`.
 var queued_point: Node3D:
@@ -328,12 +330,14 @@ func release_early() -> bool:
 	var release_vel: Vector3 = cur_vel + Vector3.UP * tune.grapple_early_release_lift_mps
 	var point: Node3D = active_point
 	active_point = null
+	_jump_buffered = false
 	_clear_queue()
 	last_arrival_velocity = cur_vel
 	last_exit_velocity = release_vel
 	_start_cooldowns(point)
 	_player.motion_locked = false
 	_player.launch(release_vel, &"grapple")
+	_apply_held_blast()
 	_hide_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
@@ -346,10 +350,12 @@ func cut_rope() -> void:
 		return
 	var point: Node3D = active_point
 	active_point = null
+	_jump_buffered = false
 	_clear_queue()
 	_start_cooldowns(point)
 	if is_instance_valid(_player):
 		_player.motion_locked = false
+		_apply_held_blast()
 	_hide_rope()
 	Events.grapple_ended.emit()
 	refresh_target()
@@ -359,6 +365,7 @@ func cut_rope() -> void:
 func reset() -> void:
 	var was_pulling: bool = is_pulling()
 	active_point = null
+	_jump_buffered = false
 	_clear_queue()
 	_global_cooldown_left = 0.0
 	_point_cooldowns.clear()
@@ -517,9 +524,9 @@ func _step_pull(delta: float) -> void:
 		cut_rope()
 		return
 
-	if _pull_elapsed >= Tune.data.grapple_early_release_min_s - TIME_EPSILON \
-			and Input.is_action_just_pressed(&"jump"):
-		release_early()
+	if Input.is_action_just_pressed(&"jump"):
+		_jump_buffered = true
+	if _jump_buffered and release_early(): # refused until `grapple_early_release_min_s`
 		return
 
 	_pull_target_pos = active_point.global_position
@@ -586,6 +593,7 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool, lock_point: bool = tru
 	var tune := Tune.data
 	var point: Node3D = active_point
 	active_point = null
+	_jump_buffered = false
 	last_arrival_velocity = arrival_vel
 	var queued: Node3D = queued_point
 	_clear_queue()
@@ -610,6 +618,7 @@ func _finish_pull(arrival_vel: Vector3, obstructed: bool, lock_point: bool = tru
 	if queued != null and not obstructed and _queued_still_valid(queued):
 		_start_pull(queued)
 		return
+	_apply_held_blast()
 	refresh_target()
 
 
@@ -708,6 +717,13 @@ func _tick_cooldowns(delta: float) -> void:
 			_point_cooldowns[id] = left
 	for id: int in expired:
 		_point_cooldowns.erase(id)
+
+
+## A satchel that went off under the player mid-pull launches them now (#1826).
+func _apply_held_blast() -> void:
+	var satchel: Node = get_parent().get_node_or_null(^"Satchel")
+	if satchel != null:
+		satchel.call(&"apply_held_blast")
 
 
 ## D-002: mid-air grapple re-arms the Rage dash; a running dash lets go of the player.

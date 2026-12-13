@@ -27,7 +27,19 @@ const ALLOWLIST := {
 	# reports objects/resources alive at shutdown. Not a gameplay error; a follow-up could free the world before quit.
 	"WARNING: ObjectDB instances leaked at exit (run with --verbose for details).": "headless quit with the level still in the tree",
 	"ERROR: N resources still in use at exit (run with --verbose for details).": "same cause: resources held by the still-loaded level at quit",
+	# Only the renderer Godot uses without a screen prints this (servers/rendering/dummy): a material freed just before
+	# the mesh that wore it. It shows up now and then, also when a test frees its world.
+	"ERROR: Parameter \"material\" is null.": "screenless renderer: a material freed just before its mesh",
 }
+
+
+## Allowlisted messages that depend on what is still loaded at the moment of the quit, so a clean run without
+## them is no reason to drop the entry.
+const COMES_AND_GOES: Array[String] = [
+	"ERROR: Parameter \"material\" is null.",
+	"WARNING: ObjectDB instances leaked at exit (run with --verbose for details).",
+	"ERROR: N resources still in use at exit (run with --verbose for details).",
+]
 
 
 static func is_message_line(line: String) -> bool:
@@ -110,6 +122,6 @@ static func unexpected(messages: PackedStringArray) -> PackedStringArray:
 static func stale_entries(all_messages: PackedStringArray) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	for k: String in ALLOWLIST.keys():
-		if not all_messages.has(k):
+		if not all_messages.has(k) and not COMES_AND_GOES.has(k):
 			out.append(k)
 	return out
