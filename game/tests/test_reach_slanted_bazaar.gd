@@ -57,6 +57,29 @@ func test_no_satchel_climb_leaves_the_bazaar_in_level_2() -> void:
 	await _try_all(IN_LEVEL, "A1SlantedBazaar")
 
 
+## Satchels thrown from where each grapple point drops the player (outwards, then along the street), and from the
+## open wall feet half way up it.
+func test_no_satchel_climb_leaves_from_the_grapple_points_or_wall_feet() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Node3D = await _load(tree, ALONE)
+	var player := scene.get_node("Player") as Player
+	_give_tools(player)
+	var inv: Transform3D = _frame(scene).affine_inverse()
+	var tries: Array = [
+		["west wall foot", Vector3(-3.0, 0.1, 1.0), Vector3(-1, 0, 0)],
+		["east wall foot", Vector3(3.0, 0.1, 1.0), Vector3(1, 0, 0)],
+	]
+	for point: Node in scene.get_node("GrapplePoints").get_children():
+		var at: Vector3 = inv * (point as Node3D).global_position
+		tries.append(["%s, outwards" % point.name, at, Vector3(signf(at.x), 0, 0)])
+		tries.append(["%s, along the street" % point.name, at, Vector3(0, 0, signf(at.z))])
+	for attempt: Array in tries:
+		var found: String = await _climb(tree, player, scene, attempt[1], attempt[2])
+		if not found.is_empty():
+			fail("%s: %s" % [attempt[0], found])
+	_free(tree, scene)
+
+
 func test_what_is_drawn_at_walking_height_is_solid() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load(tree, ALONE)
@@ -200,15 +223,19 @@ func _try_all(path: String, piece_path: String) -> void:
 	var scene: Node3D = await _load(tree, path)
 	var piece := scene.get_node(piece_path) as Node3D
 	var player := scene.get_node("Player") as Player
-	var unlocks: Node = player.get_node_or_null("ToolUnlocks")
-	if unlocks != null:
-		var tools: Array[StringName] = [&"grapple", &"satchel"]
-		unlocks.call(&"start_with", tools)
+	_give_tools(player)
 	for attempt: Array in ATTEMPTS:
 		var found: String = await _climb(tree, player, piece, attempt[1], attempt[2])
 		if not found.is_empty():
 			fail("%s: %s" % [attempt[0], found])
 	_free(tree, scene)
+
+
+func _give_tools(player: Player) -> void:
+	var unlocks: Node = player.get_node_or_null("ToolUnlocks")
+	if unlocks != null:
+		var tools: Array[StringName] = [&"grapple", &"satchel"]
+		unlocks.call(&"start_with", tools)
 
 
 ## Jump, then throw and set off every satchel underfoot, drifting along `drift` once high. Empty when the player
