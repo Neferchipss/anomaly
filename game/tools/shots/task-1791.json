@@ -1,0 +1,9 @@
+{
+  "scene": "res://levels/props/proof/level_terminals_proof.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-1791-level1", "position": [31.6, -8.3, -249.2], "look_at": [36.9, -8.4, -249.6], "settle_frames": 60 },
+    { "name": "task-1791-level2", "position": [-0.9, -4.0, -80.2], "look_at": [2.35, -4.2, -83.6], "settle_frames": 60 },
+    { "name": "task-1791-level3", "position": [-0.9, 10.2, -40.4], "look_at": [2.35, 10.1, -43.6], "settle_frames": 60 }
+  ]
+}
