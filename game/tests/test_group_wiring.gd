@@ -26,6 +26,7 @@ const JOINERS := {
 	"jackal_claw": "res://enemies/jackal_claw/jackal_claw.gd",
 	"jackal_pouncer": "res://enemies/jackal_pouncer/jackal_pouncer.gd",
 	"parryable_attack": "res://combat/parryable_attack.gd",
+	"pause_menu": "res://ui/pause/pause_menu.gd",
 	"piston": "res://levels/level5/l5_c5a_breach_intake.tscn",
 	"player": "res://player/player.tscn",
 	"player_health": "res://player/player_health.gd",
