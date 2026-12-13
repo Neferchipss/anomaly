@@ -6,7 +6,7 @@ extends Node3D
 ## Drive it by hand with `step(dt)` (tests, frozen proof frames) or let `_process` do it.
 
 const SHADER := preload("res://shaders/vfx/spatial_vfx_skill_fx.gdshader")
-const SfxSynth := preload("res://audio/skills/skill_sfx_synth.gd")
+const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 
 const SHAPE_RING := 0
@@ -110,7 +110,11 @@ func _apply(at_s: float) -> void:
 		_light.light_energy = _light_peak * (1.0 - lt) * (1.0 - lt)
 
 
-func _play_sound(stream: AudioStreamWAV, volume_db: float = -6.0, pitch: float = 1.0) -> void:
+func _play_sound(id: StringName, volume_db: float = -6.0, pitch_mult: float = 1.0) -> void:
+	var stream: AudioStream = WorldSfx.next(id)
+	if stream == null:
+		return
+	var pitch: float = pitch_mult * WorldSfx.pitch()
 	var player := AudioStreamPlayer3D.new()
 	player.stream = stream
 	player.volume_db = volume_db

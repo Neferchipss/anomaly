@@ -11,5 +11,5 @@ func play(at: Vector3, radius_m: float = 3.0) -> void:
 		{"ring_count": 2, "spokes": 0, "seed": 1.3})
 	_add_shape(SHAPE_STARBURST, Vector2(1.5, 1.5), Transform3D(Basis.IDENTITY, at + Vector3(0.0, 0.5, 0.0)), main, core, 0.0, 0.18,
 		{"spikes": 6, "seed": 0.4})
-	_play_sound(SfxSynth.domino_ripple(), -7.0)
+	_play_sound(&"sfx_skill_domino_ripple", -7.0)
 	_begin()

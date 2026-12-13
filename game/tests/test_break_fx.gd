@@ -5,8 +5,7 @@ extends RefCounted
 const BreakFxScene := preload("res://vfx/comic_words/break_fx.tscn")
 const BreakFxScript := preload("res://vfx/comic_words/break_fx.gd")
 const BreakableScript := preload("res://systems/breakable/breakable.gd")
-const SynthScript := preload("res://audio/sfx/breakables/break_sfx_synth.gd")
-const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
+const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
 const LEVEL_1 := "res://levels/level1/level_1.tscn"
 const LedgerScript := preload("res://autoload/ledger.gd")
 
@@ -20,31 +19,26 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
-func test_every_material_has_a_baked_unclipped_sound() -> void:
+## #887: each kind breaks with its recorded takes; the cover crate's is longer than the wood crate's.
+func test_every_kind_has_a_recorded_break() -> void:
 	var lengths: Dictionary = {}
-	for material: StringName in SynthScript.MATERIALS:
-		var path := "res://audio/sfx/breakables/break_%s.wav" % material
-		var wav: AudioStreamWAV = AudioStreamWAV.load_from_file(path)
-		if wav == null:
-			fail("missing %s" % path)
+	for kind: String in BreakFxScript.KIND_SOUND:
+		var takes: Array = WorldSfx.takes(BreakFxScript.KIND_SOUND[kind])
+		if takes.is_empty():
+			fail("%s has no break takes" % kind)
 			continue
-		var info: Dictionary = CombatSynth.analyze_stream(wav)
-		if wav.stereo:
-			fail("%s must be mono for 3D" % path)
-		if info["peak"] < 0.5 or info["peak"] > 0.97:
-			fail("%s peak %.2f" % [path, info["peak"]])
-		if info["duration_s"] < 0.25 or info["duration_s"] > 0.7:
-			fail("%s is %.2f s" % [path, info["duration_s"]])
-		lengths[material] = info["duration_s"]
-	if lengths.has("cover") and lengths.has("wood") and lengths["cover"] <= lengths["wood"]:
+		var length: float = (takes[0] as AudioStream).get_length()
+		if length < 0.25 or length > 0.82:
+			fail("%s is %.2f s" % [kind, length])
+		lengths[kind] = length
+	if lengths.has("cover_crate") and lengths.has("crate") and lengths["cover_crate"] <= lengths["crate"]:
 		fail("the cover crate break must be deeper and longer than the wood crate's")
 
 
 func test_every_kind_has_a_material_and_a_word() -> void:
 	for kind: String in BreakableScript.SIZES:
-		var material: StringName = SynthScript.material_for(kind)
-		if not SynthScript.MATERIALS.has(material):
-			fail("%s has no material sound (%s)" % [kind, material])
+		if not BreakFxScript.KIND_MATERIAL.has(kind) or not BreakFxScript.KIND_SOUND.has(kind):
+			fail("%s has no material sound" % kind)
 		if String(BreakFxScript.WORDS.get(kind, "")).is_empty():
 			fail("%s has no comic word" % kind)
 	if not is_equal_approx(BreakFxScript.WORD_LIFE_S, 0.3):

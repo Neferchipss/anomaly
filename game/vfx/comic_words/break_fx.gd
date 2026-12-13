@@ -3,17 +3,36 @@ extends Node
 ## Smash feel for Breakable props (#631, `kb/references/smash-feel.md`, D-006 proposal C). Mounted in
 ## every level by `CombatFx`, as a child of its `combat_audio.tscn`: levels place nothing. It hooks the `broken` signal of every Breakable in the tree (and of
 ## each one added later) and never edits them. On a break it
-## - plays the material's crunch (`audio/sfx/breakables/break_<material>.wav`) at the prop, 3D, on `SFX`;
+## - plays the kind's recorded break (`audio/sfx/world/sfx_break_*.ogg`, #887) at the prop, 3D, on `SFX`,
+##   and `sfx_break_prop_hit` when a hit is held;
 ## - flashes a comic word ("KRAK", "CLANG", "SMASH"...) for `WORD_LIFE_S` at the prop's screen point:
 ##   ink outline, off-white body, a hard pop-in and a tilt. It is pushed out of the crosshair's
 ##   screen radius (`CROSSHAIR_CLEAR_FRAC` of the viewport height) so it never covers the aim point.
 ## With several copies in the tree (a proof or test scene's own), only the last in tree order answers.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/sfx/breakables/break_sfx_synth.gd")
+const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
 const BreakableScript := preload("res://systems/breakable/breakable.gd")
 
-const SFX_DIR := "res://audio/sfx/breakables"
+## The material each Breakable `kind` breaks with.
+const KIND_MATERIAL := {
+	"crate": &"wood",
+	"cover_crate": &"cover",
+	"drum": &"metal",
+	"lamp": &"glass",
+	"jar": &"glass",
+	"junk": &"junk",
+}
+## The recorded break (#887) per Breakable `kind`.
+const KIND_SOUND := {
+	"crate": &"sfx_break_wood_crate",
+	"cover_crate": &"sfx_break_cover_crate",
+	"drum": &"sfx_break_metal_drum",
+	"lamp": &"sfx_break_glass_lamp",
+	"jar": &"sfx_break_jar",
+	"junk": &"sfx_break_junk",
+}
+const HIT_SOUND := &"sfx_break_prop_hit"
 ## How long the comic word is on screen.
 const WORD_LIFE_S := 0.3
 ## Radius around the screen centre (the crosshair) kept free of words, as a share of viewport height.
@@ -33,12 +52,12 @@ const WORDS := {
 	"junk": "CLUNK",
 }
 const SOUND_DB := -3.0
+const HIT_DB := -6.0
 const GROUP := &"break_fx"
 
 ## A break was handled: the prop, the material cue and the word shown ("" when it was off screen).
 signal break_shown(prop: Node, material: StringName, word: String)
 
-var _streams: Dictionary = {} # material -> AudioStream
 var _layer: CanvasLayer
 var _words: Array[Dictionary] = [] # {label, age, base, tilt}
 var _rng := RandomNumberGenerator.new()
@@ -74,8 +93,6 @@ static func _box_gap(offset: Vector2, half: Vector2) -> float:
 func _ready() -> void:
 	_rng.randomize()
 	add_to_group(GROUP)
-	for material: StringName in SynthScript.MATERIALS:
-		_streams[material] = _load_wav("%s/break_%s.wav" % [SFX_DIR, material])
 	_layer = CanvasLayer.new()
 	_layer.name = "Words"
 	_layer.layer = 0
@@ -126,6 +143,13 @@ func word_centre(label: Label) -> Vector2:
 func _on_node_added(node: Node) -> void:
 	if node is BreakableScript and not node.broken.is_connected(_on_broken):
 		node.broken.connect(_on_broken)
+		node.hit_held.connect(_on_hit_held)
+
+
+func _on_hit_held(prop: Node) -> void:
+	if not is_inside_tree() or get_tree().get_nodes_in_group(GROUP).back() != self:
+		return
+	_play_sound(HIT_SOUND, (prop as Node3D).global_position + Vector3.UP * 0.4, HIT_DB)
 
 
 func _on_broken(prop: Node) -> void:
@@ -133,25 +157,25 @@ func _on_broken(prop: Node) -> void:
 	if not is_inside_tree() or get_tree().get_nodes_in_group(GROUP).back() != self:
 		return
 	var kind: String = prop.get(&"kind")
-	var material: StringName = SynthScript.material_for(kind)
+	var material: StringName = KIND_MATERIAL.get(kind, &"junk")
 	var at: Vector3 = (prop as Node3D).global_position + Vector3.UP * 0.4
-	_play_sound(material, at)
+	_play_sound(KIND_SOUND.get(kind, &"sfx_break_junk"), at, SOUND_DB)
 	var word: String = _show_word(String(WORDS.get(kind, "SMASH")), at)
 	break_shown.emit(prop, material, word)
 
 
-func _play_sound(material: StringName, at: Vector3) -> void:
-	var stream: AudioStream = _streams.get(material)
+func _play_sound(id: StringName, at: Vector3, volume_db: float) -> void:
+	var stream: AudioStream = WorldSfx.next(id)
 	if stream == null:
 		return
 	var player := AudioStreamPlayer3D.new()
 	player.stream = stream
 	player.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
-	player.volume_db = SOUND_DB
-	player.max_db = SOUND_DB
+	player.volume_db = volume_db
+	player.max_db = volume_db
 	player.unit_size = 8.0
 	player.max_distance = 50.0
-	player.pitch_scale = 1.0 + _rng.randf_range(-0.05, 0.05)
+	player.pitch_scale = WorldSfx.pitch()
 	add_child(player)
 	player.global_position = at
 	player.play()
@@ -189,9 +213,3 @@ func _show_word(text: String, at: Vector3) -> String:
 	_words.append({"label": label, "age": 0.0, "base": base})
 	label.position = base - label.size * 0.5
 	return text
-
-
-static func _load_wav(path: String) -> AudioStream:
-	if ResourceLoader.exists(path):
-		return load(path) as AudioStream
-	return AudioStreamWAV.load_from_file(path)

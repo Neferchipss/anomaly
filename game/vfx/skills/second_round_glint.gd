@@ -14,5 +14,5 @@ func play() -> void:
 	_add_shape(SHAPE_STARBURST, Vector2(0.08, 0.08), Transform3D(Basis.IDENTITY, Vector3(0.1, -0.05, 0.0)), RAGE_RED, WARM_WHITE, 0.11, 0.2,
 		{"spikes": 4, "seed": 0.5})
 	_add_light(RAGE_RED, 1.6, 3.0, 0.3)
-	_play_sound(SfxSynth.second_round_load(), -7.0)
+	_play_sound(&"sfx_skill_second_round_load", -7.0)
 	_begin()

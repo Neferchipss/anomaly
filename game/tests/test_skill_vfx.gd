@@ -5,7 +5,7 @@ const DEADEYE_PIERCE := preload("res://vfx/skills/deadeye_pierce.tscn")
 const DOMINO_RIPPLE := preload("res://vfx/skills/domino_ripple.tscn")
 const COMET_SHOCKWAVE := preload("res://vfx/skills/comet_shockwave.tscn")
 const SECOND_ROUND_GLINT := preload("res://vfx/skills/second_round_glint.tscn")
-const SfxSynth := preload("res://audio/skills/skill_sfx_synth.gd")
+const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
 
 var _failed: Array[String] = []
 
@@ -60,17 +60,15 @@ func test_second_round_glint() -> void:
 	_run(SECOND_ROUND_GLINT, func(fx: Node) -> void: fx.call("play"), 0.6)
 
 
-func test_sounds_are_audible_and_short() -> void:
-	var streams: Array[AudioStreamWAV] = [
-		SfxSynth.deadeye_tick(1), SfxSynth.deadeye_tick(3), SfxSynth.deadeye_pierce(),
-		SfxSynth.domino_ripple(), SfxSynth.comet_slam(), SfxSynth.second_round_load(),
-	]
-	for s: AudioStreamWAV in streams:
-		var m: Dictionary = SfxSynth.measure(s)
-		if float(m["peak"]) < 0.3 or float(m["peak"]) > 0.95:
-			fail("peak %.2f out of range" % float(m["peak"]))
-		if float(m["duration_s"]) > 0.8:
-			fail("sound too long: %.2f s" % float(m["duration_s"]))
+## #887: recorded takes (levels are set when converting), all short.
+func test_sounds_are_recorded_and_short() -> void:
+	for name: String in ["deadeye_tick", "deadeye_ready", "deadeye_pierce", "domino_ripple", "comet_slam", "second_round_load"]:
+		var takes: Array = WorldSfx.takes(StringName("sfx_skill_" + name))
+		if takes.is_empty():
+			fail("sfx_skill_%s has no takes" % name)
+		for s: AudioStream in takes:
+			if s.get_length() > 0.8:
+				fail("sound too long: %.2f s" % s.get_length())
 
 
 func test_every_sound_outlives_the_clip() -> void:
