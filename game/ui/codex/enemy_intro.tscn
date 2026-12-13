@@ -1,39 +1,39 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://ui/codex/enemy_intro.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/codex/comic_frame.gd" id="2_frame"]
+[ext_resource type="Script" path="res://ui/kit/plate_label.gd" id="3_plate"]
+[ext_resource type="Theme" path="res://ui/kit/deadpump_theme.tres" id="4_theme"]
+[ext_resource type="FontFile" path="res://ui/kit/fonts/saira.woff2" id="5_saira"]
 
-[sub_resource type="StyleBoxFlat" id="card_panel"]
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
-bg_color = Color(0.149, 0.118, 0.137, 0.97)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.078, 0.063, 0.071, 1)
-shadow_color = Color(0.078, 0.063, 0.071, 0.95)
-shadow_size = 2
-shadow_offset = Vector2(8, 8)
+[sub_resource type="FontVariation" id="body_font"]
+base_font = ExtResource("5_saira")
+variation_opentype = {
+2003265652: 600
+}
 
-[sub_resource type="StyleBoxFlat" id="header_panel"]
-content_margin_left = 22.0
-content_margin_top = 8.0
-content_margin_right = 22.0
-content_margin_bottom = 8.0
-bg_color = Color(0.227, 0.047, 0.125, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.722, 0.149, 0.353, 1)
-skew = Vector2(0.12, 0)
+[sub_resource type="Gradient" id="shade_gradient"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.078, 0.047, 0.06, 0.88, 0.078, 0.047, 0.06, 0.55, 0.078, 0.047, 0.06, 0)
+
+[sub_resource type="GradientTexture2D" id="shade_texture"]
+gradient = SubResource("shade_gradient")
+width = 256
+height = 8
 
 [node name="EnemyIntro" type="CanvasLayer"]
 process_mode = 3
 layer = 22
 script = ExtResource("1_script")
+
+[node name="HeroView" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Root" type="Control" parent="."]
 unique_name_in_owner = true
@@ -41,82 +41,144 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 1280.0
 offset_bottom = 720.0
+mouse_filter = 2
 
 [node name="Dim" type="ColorRect" parent="Root"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0.078, 0.063, 0.071, 0.7)
-
-[node name="Center" type="CenterContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Card" type="PanelContainer" parent="Root/Center"]
-custom_minimum_size = Vector2(980, 460)
-layout_mode = 2
-theme_override_styles/panel = SubResource("card_panel")
-
-[node name="Row" type="HBoxContainer" parent="Root/Center/Card"]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="ViewSlot" type="Control" parent="Root/Center/Card/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 400)
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.11, 0.063, 0.082, 0.82)
 
-[node name="Text" type="VBoxContainer" parent="Root/Center/Card/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
+[node name="Shade" type="TextureRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 720.0
+mouse_filter = 2
+texture = SubResource("shade_texture")
+expand_mode = 1
+
+[node name="ViewSlot" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -740.0
+offset_top = 24.0
+offset_right = -10.0
+offset_bottom = -24.0
+mouse_filter = 2
+
+[node name="Border" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_frame")
+
+[node name="NamePlate" type="Label" parent="Root"]
+script = ExtResource("3_plate")
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 48.0
+offset_top = 52.0
+offset_right = 508.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 54
+kind = "enamel"
+seed = 3
+slant_deg = 3.0
+glow = true
+
+[node name="Card" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Text" type="VBoxContainer" parent="Root/Card"]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 184.0
+offset_right = 516.0
+offset_bottom = 560.0
+mouse_filter = 2
 theme_override_constants/separation = 16
-alignment = 1
 
-[node name="NewLabel" type="Label" parent="Root/Center/Card/Row/Text"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
-theme_override_font_sizes/font_size = 18
-text = "NEW ENEMY"
-
-[node name="Header" type="PanelContainer" parent="Root/Center/Card/Row/Text"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("header_panel")
-
-[node name="NameLabel" type="Label" parent="Root/Center/Card/Row/Text/Header"]
+[node name="LineLabel" type="Label" parent="Root/Card/Text"]
+script = ExtResource("3_plate")
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
-theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 34
-
-[node name="LineLabel" type="Label" parent="Root/Center/Card/Row/Text"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
-theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
+kind = "enamel"
+seed = 7
+theme_override_fonts/font = SubResource("body_font")
+theme_override_font_sizes/font_size = 21
 
-[node name="FactsLabel" type="Label" parent="Root/Center/Card/Row/Text"]
+[node name="FactsLabel" type="Label" parent="Root/Card/Text"]
+script = ExtResource("3_plate")
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
-theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
+kind = "shut"
+seed = 11
+theme_override_fonts/font = SubResource("body_font")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.698, 0.122, 1)
 
-[node name="BeatLabel" type="Label" parent="Root/Center/Card/Row/Text"]
+[node name="BeatLabel" type="Label" parent="Root/Card/Text"]
+script = ExtResource("3_plate")
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
-theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
+kind = "rust"
+seed = 5
+theme_override_fonts/font = SubResource("body_font")
+theme_override_font_sizes/font_size = 19
 
-[node name="HintLabel" type="Label" parent="Root/Center/Card/Row/Text"]
+[node name="FightPlate" type="Label" parent="Root/Card"]
+script = ExtResource("3_plate")
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_top = -112.0
+offset_right = 236.0
+offset_bottom = -48.0
+grow_vertical = 0
+mouse_filter = 2
+text = "FIGHT"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 32
+kind = "powered"
+seed = 2
+slant_deg = 4.0
+
+[node name="HintLabel" type="Label" parent="Root/Card"]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 256.0
+offset_top = -90.0
+offset_right = 560.0
+offset_bottom = -66.0
+grow_vertical = 0
 theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
 theme_override_font_sizes/font_size = 16
+theme = ExtResource("4_theme")
+theme_type_variation = &"Body"
 text = "PRESS ANY KEY OR BUTTON"

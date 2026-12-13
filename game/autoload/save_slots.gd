@@ -1,7 +1,7 @@
 extends Node
 ## Autoload `SaveSlots` (#1952). One save holds the whole campaign at a checkpoint: the level, the arena the
 ## player was in, the arenas already cleared, the player's health, ammo, Rage and satchels there, play time, the
-## date, and the save files of Skills, Progress, the Ledger, feats and Bad Ideas. Options stay global.
+## date, and the save files of Skills, Progress, the Ledger, feats, Bad Ideas and the Codex. Options stay global.
 ##
 ## Slot 0 is the autosave: written on entering and on clearing an arena and on finishing a level, and once to
 ## take over the loose files of older builds. Slots 1 to 5 are the player's own (pause menu SAVE GAME).
@@ -20,7 +20,7 @@ const FORMAT := 1
 const DIR := "user://saves"
 const HEADLESS_DIR := "user://saves_headless"
 ## The save files one slot carries, by key. Settings are not among them: options stay global.
-const FILE_KEYS: Array[String] = ["skills", "progress", "ledger", "feats", "bad_ideas"]
+const FILE_KEYS: Array[String] = ["skills", "progress", "ledger", "feats", "bad_ideas", "codex"]
 const MENU_SCRIPT_PATH := "res://ui/menu/main_menu.gd"
 ## Frames after a level scene arrives before its player is moved: the spawner and the health node's deferred
 ## first checkpoint run in the first one.
@@ -38,10 +38,10 @@ const LEVEL_2_TOOLS_BY_ARENA: Dictionary = {
 
 ## Folder of the slot files. Left empty it is `DIR` (`HEADLESS_DIR` in headless runs). Tests set their own.
 var dir: String = ""
-## The five save files by key (`FILE_KEYS`). Left empty they are the running game's own. Tests set their own.
+## The save files by key (`FILE_KEYS`). Left empty they are the running game's own. Tests set their own.
 var file_paths: Dictionary = {}
 ## Called after a load or a new game puts the files back. Left invalid it reloads the autoloads that keep
-## save state in memory (Skills, Ledger, Bad Ideas, Progress); feats are read by each level's tracker.
+## save state in memory (Skills, Ledger, Bad Ideas, Codex, Progress); feats are read by each level's tracker.
 var reload_systems: Callable = Callable()
 ## Called with a level path to go there. Left invalid it is `SceneLoader.go`. Tests set their own.
 var change_scene: Callable = Callable()
@@ -349,7 +349,7 @@ static func date_text(unix: int) -> String:
 # --- Taking over old saves --------------------------------------------------------------------------------------
 
 ## Builds the autosave from the loose files of builds before save slots (`skills.cfg`, `progress.cfg`,
-## `ledger.json`, `feats.cfg`, `bad_ideas.json`), once: only while there is no autosave. The save starts at the
+## `ledger.json`, `feats.cfg`, `bad_ideas.json`, `codex.cfg`), once: only while there is no autosave. The save starts at the
 ## first level not finished yet. Returns true when it wrote one.
 func take_over_loose_files() -> bool:
 	if not is_empty(AUTOSAVE):
@@ -586,6 +586,7 @@ func _reload() -> void:
 	Skills.call(&"reload")
 	Ledger.call(&"load_ledger")
 	BadIdeas.call(&"load_state")
+	EnemyCodex.call(&"load_from_disk")
 	# Progress keeps one shared instance (player lane); refill it in place so its listeners stay one.
 	var progress: RefCounted = ProgressScript.shared()
 	(progress.get(&"_best") as Dictionary).clear()
@@ -609,6 +610,8 @@ func _file_path(key: String) -> String:
 			return FeatTrackerScript.HEADLESS_PATH if headless else FeatTrackerScript.PATH
 		"bad_ideas":
 			return String(BadIdeas.get(&"save_path"))
+		"codex":
+			return String(EnemyCodex.get(&"save_path"))
 	return ""
 
 

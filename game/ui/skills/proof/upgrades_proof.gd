@@ -1,6 +1,6 @@
 extends Node3D
 ## Proof capture only: the real pause menu / Upgrades screen over a private `Skills` save.
-## `state`: &"mixed" (owned, available, locked), &"fork" (one side taken) or &"fight" (greyed entry).
+## `state`: &"mixed", &"fork", &"fight" (greyed entry), &"fresh", &"half" or &"full".
 
 const PauseMenuScene := preload("res://ui/pause/pause_menu.tscn")
 const SkillsScript := preload("res://autoload/skills.gd")
@@ -23,13 +23,23 @@ func _ready() -> void:
 	var skills: Node = SkillsScript.new()
 	skills.set(&"save_path", PATH)
 	add_child(skills)
-	skills.call(&"award", &"proof", 12 if state == &"mixed" else 9)
+	var points: Dictionary = {&"mixed": 12, &"fresh": 3, &"half": 16, &"full": 25}
+	skills.call(&"award", &"proof", points.get(state, 9))
+	skills.call(&"_on_level_completed", &"level_2", 60.0)
 	skills.call(&"_on_arena_started", &"l3_a1_slanted_bazaar")
 	if state != &"fight":
 		skills.call(&"_on_arena_cleared", &"l3_a1_slanted_bazaar")
 	var picks: Array[StringName] = [&"quick_hands", &"scavenger", &"hang_time"]
 	if state == &"fork":
 		picks = [&"quick_hands", &"scavenger", &"chain_feed", &"deadeye"]
+	elif state == &"fresh":
+		picks = []
+	elif state == &"half":
+		picks = [&"quick_hands", &"scavenger", &"chain_feed", &"deadeye", &"hang_time", &"slow_burn"]
+	elif state == &"full":
+		picks = []
+		for def: Dictionary in SkillTree.NODES:
+			picks.append(def["id"])
 	for id: StringName in picks:
 		skills.call(&"buy", id)
 	if state == &"mixed":

@@ -1,6 +1,6 @@
 class_name CreditsScreen
 extends Control
-## Comic-ink credits page: who made Anomaly, the tools, and every third-party asset row of
+## Comic-ink credits page: who made DEADPUMP, the tools, and every third-party asset row of
 ## CREDITS.md (asset, author, licence), parsed at runtime so the list never drifts from the file.
 ## Scrolls with wheel, drag, arrow keys / PageUp / PageDown and the controller stick (ui_up/ui_down).
 ## B / Escape (ui_cancel) or the Back button emits `closed`.

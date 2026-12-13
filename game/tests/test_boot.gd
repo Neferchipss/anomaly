@@ -9,8 +9,8 @@ func fail(msg: String) -> void:
 
 func test_project_settings() -> void:
 	var app_name: String = str(ProjectSettings.get_setting("application/config/name", ""))
-	if app_name != "Anomaly":
-		fail("expected project name 'Anomaly', got '%s'" % app_name)
+	if app_name != "DEADPUMP":
+		fail("expected project name 'DEADPUMP', got '%s'" % app_name)
 
 	var renderer: String = str(ProjectSettings.get_setting("rendering/renderer/rendering_method", ""))
 	if renderer != "forward_plus":

@@ -6,7 +6,6 @@ extends Control
 const PAGE := Vector2(1920, 1080)
 const INK := Color(0.078, 0.063, 0.071)
 const PAPER := Color(0.933, 0.886, 0.792)
-const BEAT_COLOR := Color(1.0, 0.698, 0.122)
 const BORDER_PX := 9.0
 const BREAK_LAYER := 1 << 19
 const BREAK_GROUP := &"comic_break"
@@ -176,9 +175,12 @@ func _draw() -> void:
 		var loop: PackedVector2Array = points.duplicate()
 		loop.append(points[0])
 		loop.append(points[1])
-		var color: Color = border_color.lerp(BEAT_COLOR, beat)
-		color.a = 1.0 - push
-		draw_polyline(loop, color, BORDER_PX + beat * 9.0, true)
+		draw_polyline(loop, border_now(), BORDER_PX + beat * 9.0, true)
+
+
+## The border keeps the page's colour; a beat only widens it (amber is reserved, see the art bible).
+func border_now() -> Color:
+	return Color(border_color, 1.0 - push)
 
 
 ## Where each corner of the outline ends up when it fills the screen: the corner nearest each screen

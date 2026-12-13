@@ -27,6 +27,11 @@ var model: Node3D
 ## Weakpoint ids read from the enemy scene.
 var weakpoint_ids: Array[StringName] = []
 var locked: bool = false
+## False hides the 3D weakpoint rings: the Codex draws its own callouts (#2033).
+var show_rings: bool = true
+## The node the cyan parry tell sits on, from the entry's `parry`; null = not parryable.
+var parry_node: Node3D
+var _parry_offset := Vector3.ZERO
 
 var _camera: Camera3D
 var _stage: Node3D
@@ -102,6 +107,7 @@ func show_entry(entry: Dictionary, as_locked: bool = false) -> void:
 		model.call(&"update_pose", 0.0, 0.0)
 	_frame()
 	_add_weakpoints(static_points)
+	_find_parry(entry.get("parry", {}))
 	if locked:
 		_blacken()
 	_place_camera()
@@ -112,6 +118,8 @@ func clear() -> void:
 		(entry["marker"] as Node).free()
 	_markers.clear()
 	weakpoint_ids.clear()
+	parry_node = null
+	_parry_offset = Vector3.ZERO
 	if model != null:
 		model.free()
 		model = null
@@ -125,6 +133,41 @@ func clear() -> void:
 
 func marker_count() -> int:
 	return _markers.size()
+
+
+## Where the weakpoint rings sit now, in world space (they follow the model as it moves).
+func weak_points() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for entry: Dictionary in _markers:
+		out.append((entry["marker"] as Node3D).global_position)
+	return out
+
+
+## Where the cyan parry tell sits now, in world space; only valid while `parry_node` is set.
+func parry_point() -> Vector3:
+	if parry_node == null or not is_instance_valid(parry_node) or not parry_node.is_inside_tree():
+		return Vector3.ZERO
+	return parry_node.to_global(_parry_offset)
+
+
+func has_parry() -> bool:
+	return parry_node != null and is_instance_valid(parry_node) and parry_node.is_inside_tree()
+
+
+## `world` as a point in this control's own rectangle, through the turntable camera and the
+## keep-aspect-centred stretch.
+func project(world: Vector3) -> Vector2:
+	var pixel: Vector2 = _camera.unproject_position(world)
+	var source := Vector2(VIEW_SIZE)
+	var factor: float = minf(size.x / source.x, size.y / source.y)
+	if factor <= 0.0:
+		return Vector2.ZERO
+	return (size - source * factor) * 0.5 + pixel * factor
+
+
+## True when `world` is in front of the camera (a callout behind it would flip across the view).
+func faces_camera(world: Vector3) -> bool:
+	return not _camera.is_position_behind(world)
 
 
 func turn(delta_yaw: float, delta_pitch: float) -> void:
@@ -225,8 +268,21 @@ func _add_marker(id: StringName, at: Vector3, follow: Node3D) -> void:
 	marker.pixel_size = _radius * 0.0028
 	viewport.add_child(marker)
 	marker.global_position = at
-	marker.visible = not locked
+	marker.visible = not locked and show_rings
 	_markers.append({"marker": marker, "node": follow})
+
+
+## `spec` is the entry's `parry`: a getter on the visual (`method`) or a node name inside it (`node`).
+func _find_parry(spec: Dictionary) -> void:
+	var found: Node3D = null
+	if spec.has("method") and model.has_method(spec["method"]):
+		found = model.call(spec["method"]) as Node3D
+	elif spec.has("node"):
+		found = model.find_child(String(spec["node"]), true, false) as Node3D
+	if found == null:
+		return
+	parry_node = found
+	_parry_offset = spec.get("offset", Vector3.ZERO)
 
 
 func _frame() -> void:
