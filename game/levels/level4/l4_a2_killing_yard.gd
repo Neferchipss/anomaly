@@ -27,11 +27,28 @@ var _bunker_open: bool = false
 
 
 func _ready() -> void:
+	_use_lite_meshes()
 	_strip_small_shadows()
 	if not Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.connect(_on_wave_started)
 	if _arena != null and not _arena.arena_reset.is_connected(_on_arena_reset):
 		_arena.arena_reset.connect(_on_arena_reset)
+
+
+## #1793: `yard_prop.gd` reads `lite` only for MultiMesh batches, so the yard's single pieces marked `lite` swap
+## here to their `kit_lite/` mesh. Only the mesh changes: transform, material and shadow setting stay as built.
+func _use_lite_meshes() -> void:
+	var lite_meshes: Dictionary = {}
+	for piece: Node in find_children("*", "Node3D", true, false):
+		if piece.get(&"lite") != true or not (piece.get(&"instances") as Array).is_empty():
+			continue
+		var kit: String = piece.get(&"kit")
+		if not lite_meshes.has(kit):
+			var source: Node = (load("res://levels/level4/kit_lite/%s_lite.glb" % kit) as PackedScene).instantiate()
+			lite_meshes[kit] = (source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+			source.free()
+		for n: Node in piece.find_children("*", "MeshInstance3D", true, false):
+			(n as MeshInstance3D).mesh = lite_meshes[kit]
 
 
 ## #1148: the yard's shadow pass stays under the speed budget (300 casters). Grapple-point hardware is

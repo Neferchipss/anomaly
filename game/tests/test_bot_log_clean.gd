@@ -28,8 +28,8 @@ func test_log_parser_picks_only_engine_message_lines() -> void:
 	if LogScan.is_warning("ERROR: x") or not LogScan.is_warning("WARNING: x"):
 		fail("is_warning misclassifies")
 	var stale: PackedStringArray = LogScan.stale_entries(PackedStringArray())
-	if stale.size() != LogScan.ALLOWLIST.size():
-		fail("with no messages every allowlist entry must count as stale")
+	if stale.size() != LogScan.ALLOWLIST.size() - LogScan.COMES_AND_GOES.size():
+		fail("with no messages every allowlist entry that always appears must count as stale")
 
 
 func test_every_level_and_boss_hall_logs_no_unlisted_engine_message() -> void:

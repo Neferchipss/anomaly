@@ -4,7 +4,8 @@ extends RefCounted
 
 const AttackTokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
 const BossBotScript := preload("res://tools/bot/boss_bot.gd")
-const MAX_WALL_MS := 50000
+## Wall-clock cap for reaching Phase 3. The run needs about 50 s on a busy machine and stops as soon as it is there.
+const MAX_WALL_MS := 150000
 ## A headless run here manages about 1 sim second per wall second at time scale 8, and a slow
 ## Climb (with one death) passes 150 s, so the wall cap leaves room for the 360 s sim cap.
 const FULL_FIGHT_WALL_MS := 300000
