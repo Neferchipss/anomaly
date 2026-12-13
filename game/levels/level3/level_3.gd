@@ -43,7 +43,7 @@ const JOIN_PAINT: Dictionary = {
 	"Seams/RampartJambW": RAMPART_WALL, "Seams/RampartJambE": RAMPART_WALL,
 	"Seams/FoundryLintel": FOUNDRY_WALL,
 }
-const RAMPART_WALL := "A1CheckpointRampart/Geometry/Walls/ExitStubWall_W"
+const RAMPART_WALL := "A1CheckpointRampart/Geometry/Walls/BakedMeshes/BakedMesh_3_m_alcove"
 const FOUNDRY_WALL := "A1Foundry/Geometry/Entry/AlcoveWallWest"
 
 ## Full kit from the start.
