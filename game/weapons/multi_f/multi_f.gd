@@ -7,6 +7,8 @@ extends Node3D
 const WeaponMode := preload("res://weapons/multi_f/weapon_mode.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
+const BreakableScript := preload("res://systems/breakable/breakable.gd")
+const PadlockScript := preload("res://systems/secret/secret_padlock.gd")
 ## Summed physics deltas land a hair above or below the exact time.
 const TIME_EPSILON := 0.0001
 ## Small, because the viewmodel is drawn at about a third of its size, close to the camera.
@@ -699,6 +701,7 @@ func _cast(origin: Vector3, direction: Vector3) -> Dictionary:
 
 ## Piercing line cast: collects up to `max_enemies` distinct damageable targets along the ray,
 ## passing through additional parts of an already-hit enemy and stopping on world geometry.
+## Breakable props and secret padlocks are hit but use up no pierce.
 func _cast_pierce(origin: Vector3, direction: Vector3, max_enemies: int) -> Array[Dictionary]:
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * Tune.data.weapon_range_m)
 	query.collide_with_areas = true
@@ -707,7 +710,8 @@ func _cast_pierce(origin: Vector3, direction: Vector3, max_enemies: int) -> Arra
 		skipped.append(_holder.get_rid())
 	var hits: Array[Dictionary] = []
 	var hit_targets: Array[Node] = []
-	while hit_targets.size() < max_enemies:
+	var counted: int = 0
+	while counted < max_enemies:
 		query.exclude = skipped
 		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 		if hit.is_empty():
@@ -726,6 +730,8 @@ func _cast_pierce(origin: Vector3, direction: Vector3, max_enemies: int) -> Arra
 			continue
 		hit_targets.append(target)
 		hits.append(hit)
+		if not (target is BreakableScript or target is PadlockScript):
+			counted += 1
 	return hits
 
 
