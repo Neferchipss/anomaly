@@ -33,6 +33,7 @@ const CRIMSON_FADE_PER_S := 1.2
 ## The dark after the kill (#1577): lamps and the plinth ring fade out over about 2 s.
 const DARK_FADE_PER_S := 0.5
 const PLINTH_RING_NAME := "PlinthGlowRing"
+const BAKED_RING_PATTERN := "BakedMesh_*_m_core_glow"
 const RIB_SHIFT_M := 0.6
 const RIB_PERIOD_S := 14.0
 const GIRDER_SWAY_DEG := 1.6
@@ -289,11 +290,19 @@ func _find_ring() -> void:
 	if _ring_mat != null or not is_inside_tree():
 		return
 	var ring := get_tree().root.find_child(PLINTH_RING_NAME, true, false) as GeometryInstance3D
+	if ring == null: # the shipped hall is baked: the ring is the mesh of its glow material
+		ring = get_tree().root.find_child(BAKED_RING_PATTERN, true, false) as GeometryInstance3D
 	if ring == null:
 		return
 	var mat: BaseMaterial3D = ring.get(&"material") as BaseMaterial3D
 	if mat == null:
 		mat = ring.material_override as BaseMaterial3D
+	if mat == null and ring is MeshInstance3D:
+		# a copy on this node: the baked material is shared, and a reloaded hall must start lit
+		mat = (ring as MeshInstance3D).get_active_material(0) as BaseMaterial3D
+		if mat != null:
+			mat = mat.duplicate() as BaseMaterial3D
+			ring.material_override = mat
 	if mat != null and mat.emission_enabled:
 		_ring_mat = mat
 		_ring_energy = mat.emission_energy_multiplier

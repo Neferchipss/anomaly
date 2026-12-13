@@ -142,3 +142,26 @@ func test_defeat_darkens_the_core_and_hall_and_a_restart_lights_them() -> void:
 		fail("a restart should relight the hall (lamp %s, ring %s)" % [lamp.light_energy, ring_mat.emission_energy_multiplier])
 	_free(root)
 	Engine.time_scale = 1.0
+
+
+func test_the_real_halls_plinth_ring_goes_dark() -> void:
+	var hall: Node = (load("res://levels/level5/l5_boss_heart.tscn") as PackedScene).instantiate()
+	_tree().root.add_child(hall)
+	var feel: Node = FeelScript.new()
+	feel.set(&"auto_step", false)
+	_tree().root.add_child(feel)
+	await _frames(2)
+	Events.boss_phase_changed.emit(4)
+	Events.boss_defeated.emit()
+	for i: int in 300:
+		feel.call(&"step", 0.01)
+	var ring := hall.find_child("BakedMesh_*_m_core_glow", true, false) as MeshInstance3D
+	if ring == null:
+		fail("the hall has no baked plinth ring")
+	elif (ring.get_active_material(0) as BaseMaterial3D).emission_energy_multiplier != 0.0:
+		fail("the hall's plinth ring still glows after the kill")
+	elif (ring.mesh.surface_get_material(0) as BaseMaterial3D).emission_energy_multiplier <= 0.0:
+		fail("the shared baked material was darkened: the next load of the hall would start dark")
+	_free(feel)
+	_free(hall)
+	Engine.time_scale = 1.0
