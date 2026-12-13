@@ -26,7 +26,7 @@ func test_completes_once_after_silence() -> void:
 	var lvl := await _spawn(tree)
 	var n: Array[int] = [0]
 	var at_s: Array[float] = [0.0]
-	# The game's own clock, not the wall clock: one slow frame on a busy machine moves the two apart.
+	# The same kind of timer the level waits on, not the wall clock: one slow frame moves the two apart.
 	var clock: Array[SceneTreeTimer] = [null]
 	var cb := func(id: StringName, _t: float) -> void:
 		if id == &"level_5":
@@ -34,7 +34,7 @@ func test_completes_once_after_silence() -> void:
 			at_s[0] = 60.0 - clock[0].time_left
 	Events.level_completed.connect(cb)
 	await _wait(tree, 1.0)  # let the level's load hitch pass before timing
-	clock[0] = tree.create_timer(60.0)
+	clock[0] = tree.create_timer(60.0, true, false, true) # unscaled, like the level's own wait
 	Events.boss_defeated.emit()
 	Events.boss_defeated.emit()
 	await _wait(tree, 5.0)
