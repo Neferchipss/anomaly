@@ -48,6 +48,8 @@ func test_rage_shot_shows_full_damage_with_bang_and_overkill() -> void:
 			fail("expected '200!', got '%s'" % active[0].label.text)
 		if not active[0].tag_label.visible or active[0].tag_label.text != "OVERKILL":
 			fail("expected OVERKILL tag on a 200 hit vs 60 HP")
+		if active[0].tag_label.label_settings.font_color.is_equal_approx(DamageNumberScript.COLOR_WEAKPOINT):
+			fail("a body hit's OVERKILL must not use the weakpoint amber")
 		if not is_equal_approx(active[0].total_damage, 60.0):
 			fail("total_damage must stay the clamped 60, got %s" % active[0].total_damage)
 	_despawn(ctx)
@@ -239,6 +241,8 @@ func test_overkill_goes_only_to_the_popup_the_hit_updated() -> void:
 			fail("the resisted body popup must not get the weakpoint kill's overkill ('%s')" % resisted.label.text)
 		if normal.overkill_extra <= 0.0 or not normal.is_overkill:
 			fail("the weakpoint kill popup should carry the overkill and OVERKILL")
+		if not normal.tag_label.label_settings.font_color.is_equal_approx(DamageNumberScript.COLOR_WEAKPOINT):
+			fail("a weakpoint kill's OVERKILL is amber")
 	_despawn(ctx)
 
 

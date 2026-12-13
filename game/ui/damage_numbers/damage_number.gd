@@ -329,7 +329,9 @@ func _refresh_style() -> void:
 	tag_label.visible = is_overkill or style == HitStyle.RESISTED
 	if tag_label.visible:
 		tag_label.text = OVERKILL_TAG if is_overkill else RESISTED_TAG
-		_tag_settings.font_color = COLOR_WEAKPOINT if is_overkill else COLOR_RESISTED
+		# amber means weakpoint, so a body hit's OVERKILL stays bone
+		var overkill_color: Color = COLOR_WEAKPOINT if is_weakpoint else COLOR_BODY
+		_tag_settings.font_color = overkill_color if is_overkill else COLOR_RESISTED
 		_tag_settings.outline_color = COLOR_INK
 		_tag_settings.font_size = maxi(8, roundi(16.0 * combined_scale))
 		_tag_settings.outline_size = maxi(2, roundi(6.0 * combined_scale))
