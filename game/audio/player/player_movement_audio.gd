@@ -1,15 +1,16 @@
 class_name PlayerMovementAudio
 extends Node
-## The player's own footsteps, jump clank, landing thump (#607) and hurt sound (#845). Child of
+## The player's own footsteps, jump, landing (#607, #886) and hurt sound (#845). Child of
 ## `Player`; it only reads the parent's `is_on_floor()` and `velocity` and never changes movement.
-## Footsteps and hurt are recorded takes (`audio/sfx/player/`); jump and landing are still synth.
+## All are recorded takes (`audio/sfx/player/`). A landing is soft on sand and scrap, hard on
+## concrete and a clang on metal and grating.
 ## Steps: one per `player_footstep_stride_m` travelled on the ground, silent in the air and
 ## while an ability holds the player (`motion_locked`). The floor picks the surface: a group
 ## `surface_<name>` on the piece, else metal by name (`METAL_NAME_PREFIXES`), else the level's
 ## ground (`LEVEL_SURFACES`). Level 5 is factory grating, its named metal pieces included.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://audio/player/player_sfx_synth.gd")
+const MoveSfx := preload("res://audio/sfx/move_sfx.gd")
 
 const METAL_GROUP := &"surface_metal"
 ## A floor piece whose name starts with one of these is metal (#1805).
@@ -33,8 +34,10 @@ const VOICES := 4
 
 ## `cue` is `&"step"`, `&"jump"` or `&"landing"`; `volume_db` is what the voice plays at.
 signal sound_played(cue: StringName, volume_db: float, metal: bool)
-## A recorded take started: its sound id and the file's stream.
+## A recorded footstep or hurt take started: its sound id and the file's stream.
 signal take_played(id: StringName, stream: AudioStream)
+## The same for a jump or landing take (#886).
+signal move_take_played(id: StringName, stream: AudioStream)
 
 var _was_grounded: bool = true
 var _travelled_m: float = 0.0
@@ -104,7 +107,7 @@ func step(delta: float, grounded: bool, velocity: Vector3, metal: bool = false, 
 				fall = maxf(fall, tune.player_footstep_land_min_mps)
 				_grapple_arrival = false
 			if fall >= tune.player_footstep_land_min_mps:
-				_play(&"landing", SynthScript.get_landing(), landing_db(fall), 1.0, metal)
+				_play_take(&"landing", landing_id(surface), landing_db(fall), metal)
 				played.append(&"landing")
 			_travelled_m = 0.0
 		var flat_speed: float = Vector2(velocity.x, velocity.z).length()
@@ -118,11 +121,23 @@ func step(delta: float, grounded: bool, velocity: Vector3, metal: bool = false, 
 				take_played.emit(id, take)
 				played.append(&"step")
 	elif _was_grounded and velocity.y > 0.5:
-		_play(&"jump", SynthScript.get_jump(), tune.player_footstep_jump_db, 1.0, metal)
+		_play_take(&"jump", &"sfx_player_jump", tune.player_footstep_jump_db, metal)
 		played.append(&"jump")
 	_last_vy = velocity.y if not grounded else 0.0
 	_was_grounded = grounded
 	return played
+
+
+static func landing_id(surface: StringName) -> StringName:
+	if _is_metallic(surface):
+		return &"sfx_player_land_metal"
+	return &"sfx_player_land_hard" if surface == &"concrete" else &"sfx_player_land_soft"
+
+
+func _play_take(cue: StringName, id: StringName, volume_db: float, metal: bool) -> void:
+	var take: AudioStream = MoveSfx.next(id)
+	_play(cue, take, volume_db, MoveSfx.pitch(), metal)
+	move_take_played.emit(id, take)
 
 
 ## Landing level for a fall of `fall_mps`: silent (-INF) under the minimum, rising to the hard level.

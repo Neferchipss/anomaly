@@ -41,7 +41,7 @@ const JOIN_PAINT: Dictionary = {
 	"Seams/FoundryLintel": FOUNDRY_WALL,
 }
 const RAMPART_WALL := "A1CheckpointRampart/Geometry/Walls/BakedMeshes/BakedMesh_3_m_alcove"
-const FOUNDRY_WALL := "A1Foundry/Geometry/Entry/AlcoveWallWest"
+const FOUNDRY_WALL := "A1Foundry/BakedMeshes/BakedMesh_0_m_wall"
 
 ## Full kit from the start.
 const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
@@ -231,6 +231,9 @@ func _move_l4_layer(layer: Node) -> void:
 ## #782: floors, ceilings, scatter and tiny CSG pieces stop casting into the sun's shadow map; walls and
 ## cover keep casting. Per-piece pass so the piece scenes stay untouched.
 const NO_SHADOW_WORDS: Array[String] = ["floor", "ceiling", "scatter", "litter", "laundry", "decal", "silt", "rubble", "debris"]
+## The Foundry is baked (#1808): its meshes are merged by material, so its floors, pit floor and ceiling are
+## found by material name instead of by piece name.
+const FOUNDRY_FLAT_MATERIALS: Array[String] = ["m_floor", "m_slag", "m_ceiling"]
 
 
 func _drop_flat_shadows(root: Node) -> void:
@@ -254,3 +257,11 @@ func _drop_flat_shadows(root: Node) -> void:
 		var dims: Vector3 = ((mi.global_transform * mi.mesh.get_aabb()) as AABB).size
 		if maxf(dims.x, maxf(dims.y, dims.z)) < 1.0:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	var foundry: Node = root.get_node_or_null(^"A1Foundry")
+	if foundry == null:
+		return
+	for n: Node in foundry.find_children("BakedMesh_*", "MeshInstance3D", true, false):
+		for label: String in FOUNDRY_FLAT_MATERIALS:
+			if String(n.name).ends_with(label):
+				(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -9,6 +9,8 @@ enum State { IDLE, TELL, ACTIVE }
 
 ## Emitted once each time the geyser changes into its tell (the crack starts), at its floor point.
 signal geyser_started(at: Vector3)
+## The crack has opened: the slag column shoots up.
+signal column_started(at: Vector3)
 
 ## Seconds of orange crack glow before the column (DESIGN: 1.5 s).
 @export_range(0.2, 5.0, 0.1) var tell_s: float = 1.5
@@ -178,6 +180,8 @@ func _refresh_state() -> void:
 		_state = State.ACTIVE
 	if _state == State.TELL and prev != State.TELL:
 		geyser_started.emit(global_position)
+	elif _state == State.ACTIVE and prev != State.ACTIVE:
+		column_started.emit(global_position)
 
 
 func _apply_visuals() -> void:

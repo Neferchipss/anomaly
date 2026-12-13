@@ -12,7 +12,6 @@ extends Node3D
 const DamageableScript := preload("res://combat/damageable.gd")
 const PartDamageable := preload("res://enemies/boss/boss_part_damageable.gd")
 const BoltScene := preload("res://enemies/boss/boss_plasma_bolt.tscn")
-const AudioSynth := preload("res://enemies/boss/boss_core_audio.gd")
 
 ## Tells and weakpoints use the shared palette (art bible): cyan = parryable, amber = weakpoint.
 const PARRY_CYAN := Color(0.2118, 0.9412, 1.0, 1.0) # #36f0ff
@@ -135,8 +134,6 @@ var _lid_down: Node3D
 var _glow_light: OmniLight3D
 var _bolt_glow: OmniLight3D
 var _flame: Node3D
-var _chime: AudioStreamPlayer3D
-var _roar: AudioStreamPlayer3D
 var _iris_pos_local := Vector3.ZERO
 
 # rigged visual (#1014)
@@ -1166,8 +1163,6 @@ func _build() -> void:
 	_build_rig()
 
 	_build_flame()
-	_chime = _make_player("Chime", AudioSynth.CHIME_WAV)
-	_roar = _make_player("Roar", AudioSynth.ROAR_WAV)
 
 
 ## Instances `core.glb`; falls back to reading the file when the import cache is missing (fresh
@@ -1304,17 +1299,6 @@ func _make_hitbox(id: StringName, health: Damageable, shape: Shape3D, size: floa
 	collision.shape = shape
 	box.add_child(collision)
 	return box
-
-
-func _make_player(node_name: String, stream: AudioStream) -> AudioStreamPlayer3D:
-	var player := AudioStreamPlayer3D.new()
-	player.name = node_name
-	player.stream = stream
-	player.bus = &"SFX"
-	player.unit_size = 14.0
-	player.max_distance = 80.0
-	_body.add_child(player)
-	return player
 
 
 ## Where the attack visibly starts; the shared token pool's on-screen check reads it.

@@ -18,11 +18,13 @@ extends SceneTree
 ##   scope that is itself a CSG node becomes a `StaticBody3D` with the same name, transform and parent.
 ## - A "kept" CSG (a part something finds by name, like a gun barrel) is not merged: it draws as its own
 ##   `MeshInstance3D` under its old name and path. Its collision, if any, goes into `BakedCollision` like the others.
+## - A "trimesh" CSG collides with its mesh triangles, as CSG does, instead of a solid box or hull: for the rare part
+##   where that difference shows (a body spawned touching it, like a Kite on its bracket). Keep these few.
 ## - Collision shape nodes are named after their CSG node (flat, under `BakedCollision`); a repeated name gets the parent
 ##   names in front (`NWWall_LeftLower`). Tests read size and position of a named piece from that shape.
 ##
 ## Run headless (from the repo root):
-##   godot --headless --path game --script res://tools/bake_csg.gd -- <blockout.tscn> <out.tscn> [--scope=Geometry/Walls/X]... [--keep=Geometry/Y/Part]...
+##   godot --headless --path game --script res://tools/bake_csg.gd -- <blockout.tscn> <out.tscn> [--scope=Geometry/Walls/X]... [--keep=Geometry/Y/Part]... [--trimesh=Geometry/Z/Part]...
 ## or from a test: `await load("res://tools/bake_csg.gd").bake(tree, blockout_path, out_path, scopes)`.
 ## Levels 2 to 5 reuse it the same way: copy the piece to `<level>/blockout/<piece>_blockout.tscn`, run it, keep both.
 
@@ -38,25 +40,28 @@ func _initialize() -> void:
 	var paths: Array[String] = []
 	var scopes: Array[String] = []
 	var keeps: Array[String] = []
+	var trimeshes: Array[String] = []
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--scope="):
 			scopes.append(arg.trim_prefix("--scope="))
 		elif arg.begins_with("--keep="):
 			keeps.append(arg.trim_prefix("--keep="))
+		elif arg.begins_with("--trimesh="):
+			trimeshes.append(arg.trim_prefix("--trimesh="))
 		else:
 			paths.append(arg)
 	if paths.size() != 2:
-		printerr("usage: --script res://tools/bake_csg.gd -- <blockout.tscn> <out.tscn> [--scope=<node path>]... [--keep=<node path>]...")
+		printerr("usage: --script res://tools/bake_csg.gd -- <blockout.tscn> <out.tscn> [--scope=<node path>]... [--keep=<node path>]... [--trimesh=<node path>]...")
 		quit(2)
 		return
-	var result: Dictionary = await bake(self, paths[0], paths[1], scopes, keeps)
+	var result: Dictionary = await bake(self, paths[0], paths[1], scopes, keeps, trimeshes)
 	print("bake_csg: ", result)
 	quit(0 if bool(result.get("ok", false)) else 1)
 
 
 ## Bakes `blockout_path` into `out_path`. Returns {ok, error, csg, meshes, shapes, scopes}.
 static func bake(tree: SceneTree, blockout_path: String, out_path: String, scopes: Array[String] = [],
-		keeps: Array[String] = []) -> Dictionary:
+		keeps: Array[String] = [], trimeshes: Array[String] = []) -> Dictionary:
 	var packed: PackedScene = load(blockout_path) as PackedScene
 	if packed == null:
 		return {"ok": false, "error": "cannot load %s" % blockout_path}
@@ -85,6 +90,9 @@ static func bake(tree: SceneTree, blockout_path: String, out_path: String, scope
 		var kept: Node = root.get_node_or_null(NodePath(k))
 		if not (kept is CSGShape3D) or kept is CSGCombiner3D or k in scopes:
 			problems.append("keep %s is not a plain CSG node" % k)
+	for t: String in trimeshes:
+		if not (root.get_node_or_null(NodePath(t)) is CSGShape3D):
+			problems.append("trimesh %s is not a CSG node" % t)
 	if not problems.is_empty():
 		root.free()
 		return {"ok": false, "error": "; ".join(problems)}
@@ -96,7 +104,7 @@ static func bake(tree: SceneTree, blockout_path: String, out_path: String, scope
 	order.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	for scope: String in order:
 		var members: Array[CSGShape3D] = groups[scope]
-		var err: String = _bake_group(root, scope, members, meshes, stats, keeps)
+		var err: String = _bake_group(root, scope, members, meshes, stats, keeps, trimeshes)
 		if not err.is_empty():
 			root.free()
 			return {"ok": false, "error": err}
@@ -197,7 +205,7 @@ static func _scope_of(root: Node, csg: Node, scopes: Array[String]) -> String:
 
 
 static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D], meshes_by_id: Dictionary, stats: Dictionary,
-		keeps: Array[String]) -> String:
+		keeps: Array[String], trimeshes: Array[String]) -> String:
 	var ref: Node3D = root if scope.is_empty() else root.get_node(NodePath(scope)) as Node3D
 	if ref == null:
 		return "scope %s is not a Node3D" % scope
@@ -253,7 +261,8 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 				mask = csg.collision_mask
 			elif layer != csg.collision_layer or mask != csg.collision_mask:
 				return "%s has a different collision layer/mask than the rest of %s" % [csg.name, scope if not scope.is_empty() else "the piece"]
-			var shape: Shape3D = _shape_for(csg, mesh)
+			var shape: Shape3D = (mesh as ArrayMesh).create_trimesh_shape() if str(root.get_path_to(csg)) in trimeshes \
+					else _shape_for(csg, mesh)
 			var shape_name: String = _unique_name(csg, ref, used_names)
 			shapes.append([shape_name, xf, shape, str(root.get_path_to(csg))])
 

@@ -33,7 +33,7 @@ func _drop(feel: Node) -> void:
 
 func test_slow_motion_eases_in_and_restores_time_scale_after_one_second() -> void:
 	var feel: Node = await _spawn()
-	Events.boss_phase_changed.emit(2)
+	Events.boss_window.emit(4.0)
 	feel.call(&"step", 0.05)
 	_check(Engine.time_scale < 0.9, "slow motion did not start: %s" % Engine.time_scale)
 	var lowest: float = Engine.time_scale
@@ -188,4 +188,33 @@ func test_phase_three_swings_the_lamps_and_defeat_puts_them_back() -> void:
 	_check(light.position.distance_to(rest) < 0.01, "lamp not back at rest after defeat")
 	_tree().root.remove_child(light)
 	light.free()
+	_drop(feel)
+
+
+func test_slow_motion_lands_on_the_window_not_on_the_next_phase() -> void:
+	var feel: Node = await _spawn()
+	Events.boss_started.emit([4, 3, 4])
+	for n: int in [2, 3]: # a phase start: the window's end, or a checkpoint retry
+		Events.boss_phase_changed.emit(n)
+		feel.call(&"step", 0.2)
+		_check(Engine.time_scale == 1.0, "phase %d start slowed time: %s" % [n, Engine.time_scale])
+		_check(float(feel.get("slowmo_left_s")) == 0.0, "phase %d start queued slow motion" % n)
+	var rib := Node3D.new()
+	rib.add_to_group(&"boss_rib")
+	_tree().root.add_child(rib)
+	var dust: int = feel.get("dust_count")
+	Events.boss_window.emit(4.0)
+	_check(int(feel.get("dust_count")) > dust, "the hall's ribs did not react to the phase end")
+	feel.call(&"step", 0.2)
+	_check(absf(Engine.time_scale - 0.3) < 0.02, "no slow motion at the phase end: %s" % Engine.time_scale)
+	for i: int in 81: # up to 1.0 s of real time
+		feel.call(&"step", 0.01)
+	_check(Engine.time_scale == 1.0, "time scale not 1.0 after 1 s: %s" % Engine.time_scale)
+	for i: int in 300: # the window's last 3 s
+		feel.call(&"step", 0.01)
+	Events.boss_phase_changed.emit(2)
+	feel.call(&"step", 0.2)
+	_check(Engine.time_scale == 1.0, "a second slow motion 4 s later: %s" % Engine.time_scale)
+	_tree().root.remove_child(rib)
+	rib.free()
 	_drop(feel)

@@ -3,7 +3,8 @@ extends Node
 ## The D-004 boss feel layer (#564): the weight of the fight comes from the hall, not a giant mesh.
 ## Listens only (never changes the boss): `Events.boss_*` plus the parts' signals
 ## (`BossArm.attack_started(kind)`, `BossCable.cut`).
-## - phase end (`boss_phase_changed` 2..4): 1 s of slow motion (time scale ~0.3, eased, real time).
+## - phase end: 1 s of slow motion (time scale ~0.3, eased, real time). Phases 1 and 2 end on
+##   `boss_window` (the killing blow, not the next phase's start); Phase 3 on `boss_phase_changed(4)`.
 ## - hall lights: every Light3D in group `boss_hall_light` shifts toward crimson, more each phase;
 ##   `boss_defeated` kills the crimson, fades the lamps and the plinth's glow ring
 ##   (`PlinthGlowRing`, found by name) to dark and mutes the Music bus (silence); a restart of the
@@ -86,6 +87,7 @@ var _ring_energy: float = 0.0
 func _ready() -> void:
 	Events.boss_started.connect(_on_boss_started)
 	Events.boss_phase_changed.connect(_on_phase_changed)
+	Events.boss_window.connect(_on_window)
 	Events.boss_defeated.connect(_on_defeated)
 	var host: Node = get_parent()
 	if host != null:
@@ -97,6 +99,8 @@ func _exit_tree() -> void:
 		Events.boss_started.disconnect(_on_boss_started)
 	if Events.boss_phase_changed.is_connected(_on_phase_changed):
 		Events.boss_phase_changed.disconnect(_on_phase_changed)
+	if Events.boss_window.is_connected(_on_window):
+		Events.boss_window.disconnect(_on_window)
 	if Events.boss_defeated.is_connected(_on_defeated):
 		Events.boss_defeated.disconnect(_on_defeated)
 	_restore_time_scale()
@@ -223,12 +227,18 @@ func _on_phase_changed(n: int) -> void:
 		_relight()
 	if retry:
 		_restore_time_scale() # a slow motion still running ends with the attempt
-	elif n >= 2 and n <= 4:
+	elif n == 4: # phases 1 and 2 already had theirs when the window opened
 		start_slowmo()
 	if n >= 1 and n <= 3:
 		_shift_ribs()
 	if n == 3:
 		lamp_swing_t = 0.0
+
+
+## A phase just ended and the damage window opens. A retry or checkpoint restore never emits this.
+func _on_window(_seconds: float) -> void:
+	start_slowmo()
+	_shift_ribs()
 
 
 func _on_defeated() -> void:

@@ -16,7 +16,7 @@ Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside the Foun
 
 **Toys (#1125, unmarked, no reward; `Toys` node, `level1/toy_prop.gd`):** `IntakeSign` (`sign_08`, Piston shaft east rim at z -150), `PistonShell` (dormant jackal shell, Overlook east side at z -195) and `LandingSign` (`sign_09`, Catwalk landing west rim at z -372). Each falls flat when shot and creaks back up in under 3 s; all at least 20 m from every `SpawnChute`. Test `test_level_toys.gd`.
 
-`l5_ledger_layer.gd`: each Foundry `CoverCrate_*` replaces a CSG cover box (the Foundry test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l5_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once. Proof-only overlays are in `proof/task_665_*`.
+`l5_ledger_layer.gd`: each Foundry `CoverCrate_*` replaces a kept cover box mesh (its collider in the arena's `BakedCollision` is disabled and the mesh hides when the cover crate breaks). `l5_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once. Proof-only overlays are in `proof/task_665_*`.
 
 ## The assembled level (`level_5.tscn`, `level_5.gd`, #603)
 
@@ -138,3 +138,18 @@ Test: `game/tests/test_l5_a1_furnace_foundry.gd`. `l5_a1_proof.tscn/.gd` hold bo
 ## Baked boss hall (#792)
 
 `l5_boss_heart.tscn` is baked from `blockout/l5_boss_heart_blockout.tscn` by `game/tools/bake_csg.gd` (see the Level 4 README). The hall shell (a combiner with subtractions) is one mesh plus one trimesh; its 64-gon is turned 0.5 degrees so no radial ray runs exactly along a seam. The entry stub is open through, closed by a separate `Geometry/EntryTunnelCap` that `Level5._open_boss_tunnel()` removes. The hall's collision is `Geometry/Hall` (a `StaticBody3D` with one trimesh `Shape`), the path the CSG had; `test_arena_design_table.gd` reads it. The baker puts that shape in `BakedCollision/Hall`, so move it back after a re-bake. `Slag/SlagFloor` stays a node (the stage toggles `visible`). **Not baked: `l5_c5a_breach_intake` and `l5_c5b_spine_catwalk`**: the art dressers `art/env/level5/l5_dress_*.gd` read their CSG boxes by name and retexture the CSG materials, so they need an art-lane change first.
+
+## Baked Furnace Foundry (#1808)
+
+`l5_a1_furnace_foundry.tscn` is baked from `blockout/l5_a1_furnace_foundry_blockout.tscn` (the CSG source: edit that, then re-bake; never instance it in the game). Baked: merged meshes in `BakedMeshes`, box colliders in `BakedCollision` named after their CSG boxes. The four `KiteBracket_*` colliders are trimesh on purpose: a solid box pushes the Kite that spawns on it upwards and it sticks in its chute. Re-bake from the repo root (`Geometry/` left off each name below):
+
+```
+godot --headless --path game --script res://tools/bake_csg.gd -- res://levels/level5/blockout/l5_a1_furnace_foundry_blockout.tscn res://levels/level5/l5_a1_furnace_foundry.tscn <args>
+```
+
+- `--scope=`: `Entry/AlcoveBack`, `ExitStub/StubEnd` (Level 3 and 5 remove them), `Floors/FloorWest|FloorEast|FloorNorth|FloorSouth|PitFloor`, `Trusses/Truss_1..4` (tests find them by name).
+- `--keep=`: `Cover/Cover_N1|N2|S1|S2` (cover crates), `Rings/OuterRing*` and `Rings/InnerRing*` (8, found by name).
+- `--trimesh=`: `Supports/KiteBracket_NW|NE|SW|SE`.
+
+Level 3 keeps the floor, pit floor and ceiling meshes out of the sun's shadow map by material name (`Level3.FOUNDRY_FLAT_MATERIALS`). Test: `game/tests/test_foundry_baked.gd`.
+

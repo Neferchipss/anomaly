@@ -4,8 +4,6 @@ extends RefCounted
 ## The boss scenes (#553 and friends) are not required: stub parts carry the contract's signals.
 
 const AudioScript := preload("res://audio/boss_audio.gd")
-const SynthScript := preload("res://audio/sfx/boss/boss_sfx_synth.gd")
-const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
 
 const REQUIRED_CUES: Array[StringName] = [
 	&"slam_windup", &"slam_impact", &"sweep_horn", &"jab_chime", &"arm_tear", &"petals_drop",
@@ -25,39 +23,27 @@ func _check(cond: bool, msg: String) -> void:
 
 func test_every_required_cue_exists_and_is_a_clean_mono_one_shot() -> void:
 	for cue: StringName in REQUIRED_CUES:
-		_check(cue in SynthScript.CUES, "%s missing from CUES" % cue)
-		var wav: AudioStreamWAV = SynthScript.get_stream(cue)
-		_check(wav != null, "no stream for %s" % cue)
-		if wav == null:
-			continue
-		var info: Dictionary = CombatSynth.analyze_stream(wav)
-		print("[BOSS-AUDIO] %-13s %.2f s, peak %.2f, rms %.3f, chime %.2f" % [
-			cue, info["duration_s"], info["peak"], info["rms"], SynthScript.chime_ratio(wav)])
-		_check(not wav.stereo, "%s must be mono for 3D" % cue)
-		_check(wav.loop_mode == AudioStreamWAV.LOOP_DISABLED, "%s must not loop" % cue)
-		_check(info["peak"] <= 0.96, "%s clips (%.2f)" % [cue, info["peak"]])
-		_check(info["rms"] > 0.02, "%s is nearly silent" % cue)
-	_check(SynthScript.CUES.size() == REQUIRED_CUES.size(), "CUES has %d, expected %d" % [
-		SynthScript.CUES.size(), REQUIRED_CUES.size()])
+		var takes: Array = AudioScript.takes_of(cue)
+		_check(not takes.is_empty(), "no recorded take for %s" % cue)
+		for take: Variant in takes:
+			var ogg := take as AudioStreamOggVorbis
+			_check(ogg != null, "%s is not a recorded Ogg take" % cue)
+			if ogg != null:
+				_check(not ogg.loop, "%s must not loop" % cue)
+				_check(ogg.get_length() > 0.3, "%s is nearly empty" % cue)
 
 
+## #877: the chimes are their own recorded files; no other cue may share one (the pitches were checked
+## on the takes themselves, see the PR).
 func test_chime_family_is_unmistakable_and_exclusive() -> void:
-	for cue: StringName in SynthScript.CUES:
-		var ratio: float = SynthScript.chime_ratio(SynthScript.get_stream(cue))
-		if cue in SynthScript.CHIME_FAMILY:
-			_check(ratio > 0.8, "%s is not built from the chime triad (%.2f)" % [cue, ratio])
-		else:
-			_check(ratio < 0.05, "%s leaks the chime triad (%.2f)" % [cue, ratio])
-	# the family is the player's own parry chime's pitches, bright and high
-	var player_chime: float = SynthScript.chime_ratio(CombatSynth.build_parry_chime())
-	_check(player_chime > 0.5, "player parry chime no longer on the triad (%.2f): family would drift" % player_chime)
-	# the three chimes differ from each other (a jab, a climb, a triplet), so they can be told apart
+	for cue: StringName in AudioScript.SOUND_IDS:
+		var id: String = AudioScript.SOUND_IDS[cue]
+		_check(id.ends_with("_chime") == (cue in AudioScript.CHIME_CUES), "%s -> %s breaks the chime family" % [cue, id])
 	var lengths: Array[float] = []
-	for cue: StringName in SynthScript.CHIME_FAMILY:
-		lengths.append(SynthScript.get_stream(cue).get_length())
+	for cue: StringName in AudioScript.CHIME_CUES:
+		lengths.append((AudioScript.takes_of(cue)[0] as AudioStream).get_length())
 	_check(absf(lengths[0] - lengths[1]) > 0.2 and absf(lengths[1] - lengths[2]) > 0.2,
 		"chimes should have different lengths: %s" % str(lengths))
-	_check(str(AudioScript.CHIME_CUES) == str(SynthScript.CHIME_FAMILY), "chime lists disagree")
 
 
 func test_only_parryable_attack_kinds_map_to_a_chime() -> void:
@@ -157,21 +143,21 @@ func test_boss_events_play_horn_crash_and_end_silence() -> void:
 	var audio: AudioScript = rig["audio"]
 	var bus: Node = rig["events"]
 	bus.emit_signal(&"boss_started", [4, 3, 4] as Array[int])
-	_check(audio.played.is_empty(), "boss_started alone is silent")
+	_check(audio.played == [&"intro_wake"], "boss_started wakes the wreck: %s" % str(audio.played))
 	bus.emit_signal(&"boss_phase_changed", 1)
 	bus.emit_signal(&"boss_phase_changed", 2)
 	bus.emit_signal(&"boss_phase_changed", 3)
-	_check(audio.played == [&"phase_horn", &"phase_horn", &"phase_horn"], "got %s" % str(audio.played))
+	_check(audio.played.slice(1) == [&"phase_horn", &"phase_horn", &"phase_horn"], "got %s" % str(audio.played))
 	bus.emit_signal(&"boss_weakpoint_destroyed", &"anchor_1", 2)
 	bus.emit_signal(&"boss_weakpoint_destroyed", &"valve_0", 0)
 	audio.step(2.0)
-	_check(audio.played.size() == 3, "only the last anchor crashes the core: %s" % str(audio.played))
+	_check(audio.played.size() == 4, "only the last anchor crashes the core: %s" % str(audio.played))
 	bus.emit_signal(&"boss_weakpoint_destroyed", &"anchor_3", 0)
 	_check(audio.pending_cues() == [&"core_crash"], "crash not queued")
 	audio.step(1.0)
 	_check(audio.played.back() == &"core_crash", "got %s" % str(audio.played))
 	bus.emit_signal(&"boss_phase_changed", 4)
-	_check(audio.played.size() == 4, "phase 4 (defeated) has no horn")
+	_check(audio.played.size() == 5, "phase 4 (defeated) has no horn")
 	(rig["arm"] as Node3D).emit_signal(&"attack_started", &"slam") # a late tell, then the end
 	bus.emit_signal(&"boss_defeated")
 	_check(audio.played.back() == &"end_silence", "got %s" % str(audio.played))
@@ -191,7 +177,7 @@ func test_sounds_use_the_sfx_bus_and_stay_within_the_voice_cap() -> void:
 	_check(player != null, "no player")
 	if player != null:
 		_check(String(player.bus).to_lower() == "sfx", "bus is %s" % player.bus)
-		_check(player.stream == AudioScript.STREAMS[&"core_crash"], "wrong stream")
+		_check(player.stream in AudioScript.takes_of(&"core_crash"), "wrong stream")
 		_check(player.max_db <= 6.0, "max_db %.1f would exceed the cue level" % player.max_db)
 		_check(player.global_position.distance_to((rig["core"] as Node3D).global_position) < 0.01, "not placed at the part")
 	for i: int in 40:
@@ -201,8 +187,8 @@ func test_sounds_use_the_sfx_bus_and_stay_within_the_voice_cap() -> void:
 	_check(audio.voice_count() == 0, "voices not released after their length")
 	_check(audio.play_cue(&"no_such_cue") == null, "unknown cue should not play")
 	for cue: StringName in AudioScript.CUE_DB:
-		_check(cue in SynthScript.CUES, "CUE_DB has a stray %s" % cue)
-	for cue: StringName in SynthScript.CUES:
+		_check(AudioScript.SOUND_IDS.has(cue), "CUE_DB has a stray %s" % cue)
+	for cue: StringName in AudioScript.SOUND_IDS:
 		_check(AudioScript.CUE_DB.has(cue), "no level for %s" % cue)
 	_cleanup(rig)
 

@@ -9,6 +9,7 @@ extends Node
 ## voices so rapid fire never clips.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
+const MoveSfx := preload("res://audio/sfx/move_sfx.gd")
 
 const MODE_PISTOL := &"pistol"
 const MODE_RIFLE := &"rifle"
@@ -35,9 +36,9 @@ const MAX_TAKES := 8
 const MAX_PITCH_JITTER: float = 0.03
 const RELOAD_VOLUME_DB: float = -3.0
 const DRY_VOLUME_DB: float = -8.0
-## The Rage boom (#740) layered under a Rage shot's normal gunshot: +6 dB.
+## The Rage shot's own take (#740, #886), layered over its normal gunshot: +6 dB.
 const RAGE_BOOM_VOLUME_DB: float = 6.0
-const RAGE_BOOM_PITCH: float = 0.6
+const MAG_REFILL_VOLUME_DB: float = -3.0
 const MAG_IN_VOLUME_DB: float = -6.0
 
 const MAX_AUTO_TRIM_DB: float = 4.5
@@ -56,7 +57,7 @@ var _last_take: Dictionary = {} # StringName -> int index of the take played las
 var _reload_player: AudioStreamPlayer = null
 var _dry_player: AudioStreamPlayer = null
 var _boom_player: AudioStreamPlayer = null
-var _last_shot_stream: AudioStream = null # the gunshot played last; the Rage boom replays it low
+var _refill_player: AudioStreamPlayer = null
 var _boom_play_count: int = 0
 var _reload_play_count: int = 0
 var _dry_play_count: int = 0
@@ -104,6 +105,7 @@ func _ready() -> void:
 	if gun != null and gun.has_signal(&"reload_started"):
 		gun.connect(&"reload_started", _on_reload_started)
 		gun.connect(&"dry_fired", _on_dry_fired)
+		gun.connect(&"mag_refilled", _on_mag_refilled)
 
 
 func _exit_tree() -> void:
@@ -121,6 +123,8 @@ func _exit_tree() -> void:
 			gun.disconnect(&"reload_started", _on_reload_started)
 		if gun.is_connected(&"dry_fired", _on_dry_fired):
 			gun.disconnect(&"dry_fired", _on_dry_fired)
+		if gun.is_connected(&"mag_refilled", _on_mag_refilled):
+			gun.disconnect(&"mag_refilled", _on_mag_refilled)
 
 
 ## Returns the `AudioStream` bound to `&"pistol"`, `&"rifle"`, or `&"volley"`.
@@ -355,6 +359,11 @@ func _build_voice_pool() -> void:
 	_boom_player.bus = _sfx_bus
 	add_child(_boom_player)
 
+	_refill_player = AudioStreamPlayer.new()
+	_refill_player.name = "MagRefillPlayer"
+	_refill_player.bus = _sfx_bus
+	add_child(_refill_player)
+
 
 # ---------------------------------------------------------------------------
 # Event handlers (contract `event-bus` #5)
@@ -384,7 +393,6 @@ func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -
 	player.pitch_scale = pitch
 	player.volume_db = vol_db
 	player.play(0.0)
-	_last_shot_stream = stream
 
 	var duration_s: float = stream.get_length() / maxf(pitch, 0.25)
 	_voice_start_s[slot] = now_s
@@ -442,24 +450,27 @@ func _on_reload_started(mode: StringName) -> void:
 
 
 ## A Rage shot left the gun (`Events.rage_shot_fired`): the normal gunshot already plays from
-## `weapon_fired`; this adds the +6 dB boom on its own voice so it never steals a shot slot.
+## `weapon_fired`; this adds the Rage shot's own take on its own voice so it never steals a shot slot.
 func _on_rage_shot_fired(_mode: int) -> void:
 	if _boom_player == null:
 		return
-	if _last_shot_stream == null:
-		return
-	_boom_player.bus = _sfx_bus
-	_boom_player.stream = _last_shot_stream
-	_boom_player.pitch_scale = RAGE_BOOM_PITCH
-	_boom_player.volume_db = RAGE_BOOM_VOLUME_DB
-	_boom_player.play(0.0)
-	_last_played_stream = _last_shot_stream
-	_last_played_pitch = RAGE_BOOM_PITCH
-	_last_played_volume_db = RAGE_BOOM_VOLUME_DB
-	_last_played_bus = _sfx_bus
-	_last_played_player = _boom_player
+	_play_one_shot(_boom_player, MoveSfx.next(&"sfx_weapon_rage_shot"), RAGE_BOOM_VOLUME_DB, &"rage_shot")
 	_boom_play_count += 1
 	_last_cue = &"rage_boom"
+
+
+## Parry reward or Chain Feed (`MultiF.mag_refilled`): replaces the reload cues it cut short.
+func _on_mag_refilled(_mode: StringName) -> void:
+	if _refill_player == null:
+		return
+	if _reload_player != null:
+		_reload_player.stop()
+	_play_one_shot(_refill_player, MoveSfx.next(&"sfx_weapon_mag_refill"), MAG_REFILL_VOLUME_DB, &"mag_refill")
+	_last_cue = &"mag_refill"
+
+
+func get_refill_player() -> AudioStreamPlayer:
+	return _refill_player
 
 
 ## The magazine is in (`Events.reload_finished`): a short synthesised clack.
