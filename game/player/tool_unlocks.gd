@@ -29,6 +29,20 @@ func start_with(tools: Array[StringName]) -> void:
 		_unlocked[id] = tools.has(id)
 
 
+## The tools the story has given the player so far: the grapple once Level 1 is finished, the volley
+## gun and satchel once Level 2 is. A replay adds these to the level's own start kit (#1074).
+static func earned_tools(progress: Progress) -> Array[StringName]:
+	var earned: Array[StringName] = []
+	if progress == null:
+		return earned
+	if progress.is_completed(&"level_1"):
+		earned.append(GRAPPLE)
+	if progress.is_completed(&"level_2"):
+		earned.append(VOLLEY)
+		earned.append(SATCHEL)
+	return earned
+
+
 ## True when `tool` may be used by whoever `from` belongs to. A player without a
 ## `ToolUnlocks` node (mock carriers, bare test rigs) has everything.
 static func allows(from: Node, tool: StringName) -> bool:
