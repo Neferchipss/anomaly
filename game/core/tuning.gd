@@ -1158,6 +1158,8 @@ var aim_assist_slowdown: float:
 @export var boss_swing_hit_height_m: float = 3.5
 @export var boss_swing_damage: float = 30.0
 @export var boss_swing_knockback_mps: float = 10.0
+## How fast a cancelled swing (a cable cut under it) brings the core back to its hang position.
+@export var boss_swing_return_mps: float = 14.0
 
 @export_group("Boss Cable", "boss_cable_")
 ## Rigid cylinder segments per cable.

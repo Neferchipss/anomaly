@@ -186,3 +186,36 @@ func test_cut_cancels_the_swing_and_lets_the_cables_go() -> void:
 		if cable.is_taut():
 			fail("%s stayed taut after the cancelled swing" % cable.name)
 	_free(pair)
+
+
+func test_cut_mid_swing_brings_the_core_home_without_a_jump() -> void:
+	var pair: Array = await _phase_3(Vector3(12.0, 0.0, 0.0))
+	var heart: BossController = pair[0]
+	var victim: Victim = pair[1]
+	var out: float = 0.0
+	for _i: int in 800:
+		_step(heart)
+		var off: Vector3 = _offset(heart)
+		out = Vector2(off.x, off.z).length()
+		if heart.core.is_swinging() and out > 10.0:
+			break
+	if out <= 10.0:
+		fail("the core never got well out on the arc (%.1f m)" % out)
+	var side: Vector3 = heart.core.swing_direction()
+	var last: Vector3 = _offset(heart)
+	heart.cables[0].kill_weakpoint()
+	victim.position = side * 4.0 + Vector3.UP * _floor_y(heart) # on the way home
+	victim.hits = 0
+	var biggest: float = last.distance_to(_offset(heart))
+	for _i: int in 40:
+		last = _offset(heart)
+		_step(heart)
+		biggest = maxf(biggest, last.distance_to(_offset(heart)))
+	if biggest > 1.0:
+		fail("the cancelled swing jumped %.1f m in one step" % biggest)
+	var home: Vector3 = _offset(heart)
+	if Vector2(home.x, home.z).length() > 0.01:
+		fail("the core is still %.1f m off its hang position after 2 s" % Vector2(home.x, home.z).length())
+	if victim.hits != 0:
+		fail("a cancelled swing hit the player on its way home")
+	_free(pair)

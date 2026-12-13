@@ -263,7 +263,7 @@ func is_attacking() -> bool:
 ## horizontal `direction` for `arc_m` metres at head height above `floor_y` (world), then comes home.
 ## Stepped by `advance()`. False while busy.
 func swing(direction: Vector3, arc_m: float, tell_s: float, floor_y: float) -> bool:
-	if _dead or is_attacking() or _stagger_left > 0.0:
+	if _dead or is_attacking() or _stagger_left > 0.0 or _swing_offset != Vector3.ZERO:
 		return false
 	var flat := Vector3(direction.x, 0.0, direction.z)
 	if flat.length() < 0.01:
@@ -381,6 +381,7 @@ func reset() -> void:
 	_iris_box.set(&"collision_layer", 0)
 	_stagger_left = 0.0
 	_cancel_swing()
+	_swing_offset = Vector3.ZERO # a restart may snap
 	_hang_m = 0.0
 	_apply_body_position()
 	_state = State.IDLE
@@ -491,6 +492,8 @@ func _physics_process(delta: float) -> void:
 		_rig_rest()
 	_stagger_left = maxf(_stagger_left - delta, 0.0)
 	_hang_m = move_toward(_hang_m, _hang_target_m, Tune.data.boss_core_hang_speed_mps * delta)
+	if not _swinging: # a cancelled swing eases home; it hits nobody on the way
+		_swing_offset = _swing_offset.move_toward(Vector3.ZERO, Tune.data.boss_swing_return_mps * delta)
 	_apply_body_position()
 	_update_iris(delta)
 	if _dead:
@@ -584,8 +587,6 @@ func _cancel_swing() -> void:
 func _end_swing() -> void:
 	_swinging = false
 	_swing_tell_left = 0.0
-	_swing_offset = Vector3.ZERO
-	_apply_body_position()
 	swing_ended.emit()
 
 
