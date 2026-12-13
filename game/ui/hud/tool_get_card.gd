@@ -81,7 +81,10 @@ func controls_for(tool: StringName) -> String:
 	var g: bool = _gamepad
 	match tool:
 		&"grapple":
-			return "[%s] HOOK · HOLD TO SWING" % InputGlyphsScript.get_action_label(&"grapple", g)
+			return "[%s] HOOK · [%s] LET GO AND VAULT" % [
+				InputGlyphsScript.get_action_label(&"grapple", g),
+				InputGlyphsScript.get_action_label(&"jump", g),
+			]
 		&"satchel":
 			var key: String = InputGlyphsScript.get_action_label(&"satchel", g)
 			return "[%s] THROW · [%s] AGAIN TO BLOW" % [key, key]

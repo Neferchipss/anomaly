@@ -174,8 +174,22 @@ func _on_arena_started(_arena_id: StringName) -> void:
 
 ## Pause > RESTART ARENA while alive: the same respawn path the death screen uses.
 func restart_alive() -> void:
-	if not is_dead:
-		_respawn()
+	if is_dead:
+		return
+	_clear_old_attempt()
+	_respawn()
+
+
+## What `player_died` clears for a death. A living restart must not emit it: it opens the death screen.
+func _clear_old_attempt() -> void:
+	_rage.call(&"reset")
+	for reset: Array in [[^"Abilities/Grapple", &"reset"], [^"Abilities/RageDash", &"cancel"],
+			[^"Abilities/Parry", &"reset"], [^"Abilities/Satchel", &"clear_live_charge"],
+			[^"HealthDrops", &"restart_clear"], [^"AmmoDrops", &"restart_clear"],
+			[^"SatchelDrops", &"restart_clear"]]:
+		var node: Node = _player.get_node_or_null(reset[0])
+		if node != null:
+			node.call(reset[1])
 
 
 func _on_restart_requested() -> void:
