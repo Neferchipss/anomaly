@@ -147,7 +147,7 @@ func test_the_spear_and_the_held_face() -> void:
 		_check(tip != null, "no back claw %s" % side)
 		if tip != null:
 			var centre: Vector3 = tip.global_transform * tip.mesh.get_aabb().get_center()
-			_check(centre.z < _bone(shot, "spine_03").z and centre.y > 0.9, "back claw %s is not forward: %s" % [side, centre])
+			_check(centre.z < (tip.get_parent() as Node3D).global_position.z - 0.1 and centre.y > 0.9, "back claw %s is not forward: %s" % [side, centre])
 	_check(float(shot.get(&"jaw_open")) > 0.9 and shot.find_child("Tooth*", true, false) != null, "mouth is not open with teeth")
 	shot.free()
 

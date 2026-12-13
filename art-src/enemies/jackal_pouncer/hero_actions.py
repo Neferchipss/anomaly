@@ -49,7 +49,7 @@ COIL = pose(lean=2.1, drop=0.47, hy=-0.14, hpitch=8, sp2=4, sp3=4, hdpitch=-8, n
             w=(0.30, -0.06, -0.42), e=(0.8, -0.8, 0.3), hd=(0.0, 0.4, -0.9), ft=both(dx=0.10, dy=-0.06, hu=12))
 FLIGHT = pose(lean=2.8, drop=0.02, hz=0.08, hy=0.14, hpitch=40, twist=-18, hdpitch=-8, npitch=-14, hdroll=-8, clav_L=8, clav_R=-8,
               wr=(0.12, 0.34, -0.50), er=(1.0, -0.2, 0.1), hdr=(0.0, 0.75, -0.65),
-              wl=(0.30, -0.12, 0.34), el=(1.0, -0.5, -0.2), hdl=(0.0, 0.9, -0.35),
+              wl=(0.28, -0.26, 0.30), el=(1.0, -0.5, -0.2), hdl=(0.0, 0.9, -0.35),
               ft={'L': (0.02, -0.55, 0.42, 65), 'R': (0.06, 0.12, 0.50, 40)})
 # The held pose: claws hooked forward beside the face (right one high, left one low, each clear of the body), head cocked.
 HELD = pose(lean=1.45, drop=0.27, hy=0.17, hpitch=2, sp2=-3, sp3=-6, twist=8, hdpitch=10, npitch=2, hdroll=-13, clav_L=-6, clav_R=6,
@@ -68,7 +68,7 @@ KEYS = [
               ft={'L': (0, -0.30, 0.10, 55), 'R': (0, -0.10, 0.14, 30)})),
     # The spear: head low and first, right claw reaching past the lens, left drawn back, one knee tucked, one leg trailing.
     (35, FLIGHT),
-    (40, dict(FLIGHT, hpitch=28, wr=(0.08, 0.38, -0.48), wl=(0.32, -0.16, 0.34))),
+    (40, dict(FLIGHT, hpitch=28, wr=(0.08, 0.38, -0.48), wl=(0.28, -0.30, 0.30))),
     (43, pose(lean=2.0, drop=0.50, hy=0.02, hpitch=8, sp3=4, hdpitch=-18, npitch=-10,
               w=(0.42, 0.28, -0.36), e=(1.0, -0.4, 0.4), hd=(0.1, 0.7, -0.7), ft={'L': (0.15, 0.16, 0, 0), 'R': (0.15, -0.12, 0, 16)})),
     (48, HELD),
