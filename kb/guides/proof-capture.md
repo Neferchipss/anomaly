@@ -4,6 +4,22 @@ Every PR needs a **Proof** image (or GIF): what the change looks like in the gam
 
 Verified for Godot 4.6.2 + `ffmpeg` on Windows with a GPU (`vulkan`), 2026-12-07. Capture on your own machine, not in CI (GitHub runners have no GPU).
 
+## First: do you need a picture? (2026-12-13)
+
+All workers share one laptop and its one graphics card, so a capture makes everyone wait. Choose the cheapest proof that shows the change:
+
+| The task changes | Proof |
+|---|---|
+| Logic, saves, enemy paths, numbers, sounds | **No picture**, when the task says `Proof: test output`: paste the passing test line |
+| Collisions, ramps, prop placement, layout | **Plain** stills: put `"plain": true` at the top level of the spec (sun only: no shadows, small lights, glow or fog). Not `DEBUG_DRAW_UNSHADED`: our toon shader draws black without a light |
+| Textures, lighting, UI, effects, the look of something | Normal stills, at most 4 |
+| Motion or timing that a still can't show | One `clip` |
+
+- Put every shot in one spec, so the level loads once. Set the spec up fully before you run it; don't capture to explore. To find out where things are, read the scene or use a headless script with ray casts.
+- Load the smallest scene that shows the change (one arena, one prop), not the whole level.
+- The default size is 960x540 at 30 fps. Set `width`/`height` only when small text must be readable.
+- **`[queue] waiting for a free ... slot`**: Godot runs take turns on the laptop (3 headless, 1 rendered). Let it wait. If it ends with exit code 75, nothing ran and nothing failed: do other work, then run it again.
+
 ## When to use `capture` vs `clip`
 
 - The rig lives in `game/tools/screenshot_rig.gd` + `.tscn` (added once by a `lane:core` task; copy from the skill's `scripts/` if it isn't there yet and say so in your PR).
