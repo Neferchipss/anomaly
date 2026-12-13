@@ -89,4 +89,5 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Rage dash look: speed lines, FOV kick, ground trail | [rage-dash](rage-dash.md) | DOOM Eternal, Hi-Fi RUSH, Spider-Verse | #1151 |
 | Torn boss arm becomes a ramp to the catwalk | [boss-limb-ramp](boss-limb-ramp.md) | God of War (2018), Shadow of the Colossus | #1547 |
 | Splash and loading screens | [splash-and-loading-screens](splash-and-loading-screens.md) | DOOM Eternal, Borderlands, Skyrim, Game Developer loading-screen rules | #1951 |
+| Comic-page cutscenes: panels, voice, captions | [comic-cutscenes](comic-cutscenes.md) | Max Payne, XIII | #2025, #2038 |
 | Opening comic panels (silhouette and light rules) | [comic-opening-panels](comic-opening-panels.md) | our own captures; shading from comic-shading | #2035 |

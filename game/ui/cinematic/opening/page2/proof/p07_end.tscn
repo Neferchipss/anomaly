@@ -5,4 +5,4 @@
 [node name="Still" type="Node3D"]
 script = ExtResource("1")
 panel_path = "res://ui/cinematic/opening/p07.tscn"
-time = 3.6
+time = 3.85

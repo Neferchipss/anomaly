@@ -86,10 +86,13 @@ func try_activate() -> bool:
 	return true
 
 
-## Awards Rage for a successful parry.
-func register_parry() -> void:
-	_add_gain(Tune.data.skill_riposte_parry_gain if Skills.owns(&"riposte") \
-			else Tune.data.rage_gain_parry)
+## Awards Rage for a successful parry; a perfect one gets `parry_perfect_rage_gain` on top.
+func register_parry(perfect: bool = false) -> void:
+	var amount: float = Tune.data.skill_riposte_parry_gain if Skills.owns(&"riposte") \
+			else Tune.data.rage_gain_parry
+	if perfect:
+		amount += Tune.data.parry_perfect_rage_gain
+	_add_gain(amount)
 
 
 ## Called by the parry and the Burst right after they stagger `target`, so Cold Read can tell their
