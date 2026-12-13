@@ -27,7 +27,7 @@ const PIECES: Dictionary = {
 	],
 	"Level 4": [
 		"res://levels/level4/l4_c4a_perimeter_trench.tscn", "res://levels/level4/l4_c4b_armory_gallery.tscn",
-		"res://levels/level4/l4_a2_killing_yard.tscn",
+		"res://levels/level4/l4_a1_checkpoint_rampart.tscn", "res://levels/level4/l4_a2_killing_yard.tscn",
 	],
 	"Level 5": [
 		"res://levels/level5/l5_c5a_breach_intake.tscn", "res://levels/level5/l5_c5b_spine_catwalk.tscn",
@@ -97,8 +97,7 @@ func _check_piece(scene: Node3D, file: String) -> int:
 		var key: String = "%s:%s" % [file, scene.get_path_to(ledge)]
 		if KNOWN_OK.has(key):
 			continue
-		var size: Vector3 = (ledge as CSGBox3D).size if ledge is CSGBox3D else ((ledge as CollisionShape3D).shape as BoxShape3D).size
-		if not _ledge_has_way_back(space, excluded, route, points, (ledge as Node3D).global_position, size):
+		if not _ledge_has_way_back(space, excluded, route, points, ledge as Node3D):
 			fail("%s: ledge %s has no way back down or out" % [file, scene.get_path_to(ledge)])
 	return checked
 
@@ -140,9 +139,9 @@ func _point_has_way_back(space: PhysicsDirectSpaceState3D, excluded: Array[RID],
 	return false
 
 
-func _ledge_has_way_back(space: PhysicsDirectSpaceState3D, excluded: Array[RID], route: Array[Vector3], points: Array[Node3D], center: Vector3, size: Vector3) -> bool:
-	var half: Vector3 = size * 0.5
-	var top: Vector3 = center + Vector3(0, half.y, 0)
+func _ledge_has_way_back(space: PhysicsDirectSpaceState3D, excluded: Array[RID], route: Array[Vector3], points: Array[Node3D], ledge: Node3D) -> bool:
+	var half: Vector3 = _ledge_size(ledge) * 0.5
+	var top: Vector3 = ledge.global_position + Vector3(0, half.y, 0)
 	if _on_route_level(route, top):
 		return true
 	# Walk off any side of the slab: step just past each edge and see whether a route-level floor is under it.
@@ -245,11 +244,17 @@ func _ledges(scene: Node3D) -> Array[Node]:
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		stack.append_array(n.get_children())
-		# A baked arena (#791) keeps each CSG box as a BoxShape3D that records its blockout path.
-		var baked: bool = n is CollisionShape3D and n.has_meta(&"csg_path") and (n as CollisionShape3D).shape is BoxShape3D
-		if (n is CSGBox3D or baked) and String(n.name).begins_with("Ledge") and not String(n.name).ends_with("Post"):
+		# A ledge is a CSGBox3D, or in a baked piece (#1045) the box shape that kept the CSG node's name.
+		var is_box: bool = n is CSGBox3D or (n is CollisionShape3D and (n as CollisionShape3D).shape is BoxShape3D)
+		if is_box and String(n.name).begins_with("Ledge") and not String(n.name).ends_with("Post"):
 			out.append(n)
 	return out
+
+
+func _ledge_size(ledge: Node3D) -> Vector3:
+	if ledge is CSGBox3D:
+		return (ledge as CSGBox3D).size
+	return ((ledge as CollisionShape3D).shape as BoxShape3D).size
 
 
 func _bodies_to_ignore(scene: Node3D) -> Array[RID]:
