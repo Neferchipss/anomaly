@@ -1,9 +1,10 @@
-[gd_scene load_steps=56 format=3]
+[gd_scene load_steps=57 format=3]
 
 [ext_resource type="PackedScene" path="res://art/props/sam3d/wreck_truck.tscn" id="wreck_truck"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/rubble_pile.tscn" id="rubble_pile"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/dead_tree.tscn" id="dead_tree"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
+[ext_resource type="Shader" path="res://art/env/level1/cistern_surface.gdshader" id="cistern"]
 [ext_resource type="Script" path="res://levels/level1/l1_onboarding.gd" id="gd"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
@@ -15,25 +16,31 @@
 [ext_resource type="PackedScene" path="res://levels/nav/l1_onboarding_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="mat_sand"]
-shader = ExtResource("comic")
+shader = ExtResource("cistern")
 shader_parameter/albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/specular_strength = 0.05
 shader_parameter/shadow_tint_strength = 0.6
+shader_parameter/tide_strength = 0.0
+shader_parameter/crack_strength = 0.85
 
 [sub_resource type="ShaderMaterial" id="mat_tan"]
-shader = ExtResource("comic")
+shader = ExtResource("cistern")
 shader_parameter/albedo_color = Color(0.6980, 0.5843, 0.4275, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/specular_strength = 0.05
 shader_parameter/shadow_tint_strength = 0.6
+shader_parameter/tide_strength = 0.0
+shader_parameter/crack_strength = 0.5
 
 [sub_resource type="ShaderMaterial" id="mat_rock"]
-shader = ExtResource("comic")
+shader = ExtResource("cistern")
 shader_parameter/albedo_color = Color(0.5412, 0.4392, 0.3216, 1)
 shader_parameter/roughness_value = 0.92
 shader_parameter/specular_strength = 0.05
 shader_parameter/shadow_tint_strength = 0.6
+shader_parameter/tide_strength = 0.0
+shader_parameter/crack_strength = 0.35
 
 [sub_resource type="ShaderMaterial" id="mat_chalk"]
 shader = ExtResource("comic")

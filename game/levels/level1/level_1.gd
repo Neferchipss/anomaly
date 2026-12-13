@@ -330,6 +330,8 @@ func _setup_streaming() -> void:
 	if _wreck != null and _wreck.get_parent() != self:
 		_wreck.reparent(self, true)
 		_wreck.name = WRECK_HOME
+		# Only a direction for the groans now: its blockout beams stood in front of the team's wreck (`WreckBackdrop`).
+		_wreck.visible = false
 	# So is the sun: the onboarding's one lights the whole level.
 	var sun: Node = get_node_or_null(^"Onboarding/DirectionalLight3D")
 	if sun != null:

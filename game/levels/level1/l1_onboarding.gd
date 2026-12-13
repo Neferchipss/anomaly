@@ -4,6 +4,8 @@ extends Node3D
 ## (13 targets outrun the 12-round pistol magazine: reload), then 3 lone Jackal Claws (parry).
 ## The first Claw spawns only once every target is down; each next one when the last dies.
 
+const L1Detail := preload("res://art/env/level1/l1_detail.gd")
+const PAINT_SHADER: Shader = preload("res://art/env/level1/cistern_surface.gdshader")
 const CLAW_SCENE: PackedScene = preload("res://enemies/jackal_claw/jackal_claw.tscn")
 
 var claws_active: bool = false
@@ -11,6 +13,16 @@ var _claws: Array[Node] = []
 
 @onready var _shoot: Node = $Targets/Shoot
 @onready var _reload: Node = $Targets/Reload
+
+
+## The street wears the Dry Cistern's painted block walls and cracked sand.
+func _ready() -> void:
+	var done: Array[Material] = []
+	for node: Node in find_children("*", "MeshInstance3D", true, false):
+		var mat: ShaderMaterial = (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
+		if mat != null and mat.shader == PAINT_SHADER and not done.has(mat):
+			done.append(mat)
+			L1Detail.apply_cistern_greybox(mat)
 
 
 func _physics_process(_delta: float) -> void:
