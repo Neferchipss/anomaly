@@ -166,10 +166,9 @@ func test_the_padlock_and_the_vent_open_their_pockets() -> void:
 func test_a_cover_crate_takes_over_its_step_crate() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load(tree)
-	var step := scene.get_node("A1SlantedBazaar/Geometry/Cover/BusHull_1_StepCrate") as Node3D
-	var step_box := scene.get_node("A1SlantedBazaar/BakedCollision/BusHull_1_StepCrate") as CollisionShape3D
+	var step := scene.get_node("A1SlantedBazaar/Geometry/Cover/BusHull_1_StepCrate") as CSGBox3D
 	var crate: Breakable = scene.get_node("L3Ledger/Breakables/CoverCrate_A1_1")
-	if not step_box.disabled:
+	if step.use_collision:
 		fail("the step crate still collides on its own")
 	if not step.visible:
 		fail("the step crate should show until it is broken")

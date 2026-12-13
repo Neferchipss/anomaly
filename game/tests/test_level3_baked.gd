@@ -1,10 +1,9 @@
 extends RefCounted
-## Level 3's two arenas are baked (#791, game/tools/bake_csg.gd): no CSG nodes, at most 10 trimesh shapes, every
+## The Overpass Plaza is baked (#1878, game/tools/bake_csg.gd): no CSG nodes, at most 10 trimesh shapes, every
 ## non-CSG node of the blockout still at its path, and the baked colliders answer rays and a walking body like the
 ## CSG blockout does.
 
 const PIECES: Array[Dictionary] = [
-	{"baked": "res://levels/level3/l3_a1_slanted_bazaar.tscn", "blockout": "res://levels/level3/blockout/l3_a1_slanted_bazaar_blockout.tscn"},
 	{"baked": "res://levels/level3/l3_a2_overpass_plaza.tscn", "blockout": "res://levels/level3/blockout/l3_a2_overpass_plaza_blockout.tscn"},
 ]
 const SAMPLES := 20

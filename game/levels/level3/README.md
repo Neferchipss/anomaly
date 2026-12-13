@@ -30,9 +30,9 @@ Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside arenas; 
 `l3_ledger_layer.gd`: each Bazaar `CoverCrate_A1_n` replaces a step crate CSG box (the arena test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l3_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once.
 Proof-only overlays are in `proof/task_663_*`.
 
-## Baked arenas (#791)
+## Baked arena (#1878)
 
-`l3_a1_slanted_bazaar` and `l3_a2_overpass_plaza` are baked by `game/tools/bake_csg.gd` (recipe: `level4/README.md` -> Baked pieces): edit `blockout/<piece>_blockout.tscn`, re-bake, never instance the blockout. `--scope=` for every node `Level2.STRIP` removes (Bazaar: `Geometry/Walls/AlcoveBack`, `Geometry/Walls/ExitCorridorEnd`, `Containment/Contain_South`, `Lip_South`, `Contain_North`, `Lip_North`; Plaza: `Geometry/Walls/AlcoveWallBack`, `Geometry/Walls/ExitStubBack`, `Geometry/WreckLandmark`); `--keep=` for `Geometry/Cover/BusHull_1_StepCrate`, `_2_` and `_3_` (the Ledger layer replaces them). Gotchas: a CSG box with art hung on it stays as a plain `Node3D` of the same name; a box with `layers = 0` is collided but not drawn; floors and boxes under 1 m have `cast_shadow = 0` in the blockout, because `Level2._drop_flat_shadows` cannot pick them out of a merged mesh.
+Only `l3_a2_overpass_plaza` is baked by `game/tools/bake_csg.gd` (recipe: `level4/README.md` -> Baked pieces); the Slanted Bazaar is still CSG. Edit `blockout/l3_a2_overpass_plaza_blockout.tscn`, re-bake, never instance the blockout. `--scope=` for every node `Level2.STRIP` removes (`Geometry/Walls/AlcoveWallBack`, `Geometry/Walls/ExitStubBack`, `Geometry/WreckLandmark`). Gotchas: a CSG box with art hung on it stays as a plain `Node3D` of the same name; a box with `layers = 0` is collided but not drawn; floors and boxes under 1 m have `cast_shadow = 0` in the blockout, because `Level2._drop_flat_shadows` cannot pick them out of a merged mesh.
 
 ## A2 — The Overpass Plaza (`l3_a2_overpass_plaza.tscn`, task #394)
 

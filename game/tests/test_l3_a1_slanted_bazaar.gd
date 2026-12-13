@@ -52,19 +52,22 @@ func test_scene_layout_doors_pickups_props() -> void:
 				fail("%s should sit diagonal across the street, yaw %.1f" % [h.name, yaw])
 	# bridges across the street (long enough to span x -5..5)
 	var bridges: int = 0
-	for b: Dictionary in _boxes(scene, "Geometry/Bridges"):
-		if String(b["name"]).begins_with("Bridge") and not String(b["name"]).contains("_") and (b["size"] as Vector3).x >= 10.0:
+	for b: Node in scene.get_node("Geometry/Bridges").get_children():
+		if b is CSGBox3D and String(b.name).begins_with("Bridge") and not String(b.name).contains("_") and (b as CSGBox3D).size.x >= 10.0:
 			bridges += 1
 	if bridges < 2:
 		fail("expected >= 2 wooden bridges across the street, got %d" % bridges)
 	# cover heights only 1.1 / 2.2 (hulls, crates, perches, screens)
 	for path: String in ["Geometry/BusHulls", "Geometry/Cover", "Geometry/Perches"]:
-		for c: Dictionary in _boxes(scene, path):
-			var hgt: float = (c["size"] as Vector3).y
+		for c: Node in scene.get_node(path).get_children():
+			var box := c as CSGBox3D
+			if box == null:
+				continue
+			var hgt: float = box.size.y
 			if not (is_equal_approx(hgt, 1.1) or is_equal_approx(hgt, 2.2)):
-				fail("cover %s height %.2f must be 1.1 or 2.2" % [c["name"], hgt])
+				fail("cover %s height %.2f must be 1.1 or 2.2" % [c.name, hgt])
 	for cart: Node in scene.get_node("Props/MarketCarts").get_children():
-		if not is_equal_approx((_box(scene, "Props/MarketCarts/%s/Bed" % cart.name)["size"] as Vector3).y, 1.1):
+		if cart.get_child_count() == 0 or not is_equal_approx((cart.get_node("Bed") as CSGBox3D).size.y, 1.1):
 			fail("market cart %s should be a 1.1 m bed" % cart.name)
 	if scene.get_node("Props/MarketCarts").get_child_count() < 3:
 		fail("need half-packed market cart placeholders")
@@ -252,28 +255,30 @@ func test_containment_and_one_way_drop_in() -> void:
 	var g: float = Tune.data.player_gravity_mps2
 	var jv: float = sqrt(2.0 * g * Tune.data.player_jump_height_m)
 	var lip: Vector3 = Vector3(0.0, 3.5, 22.0)
-	lip = (_box(scene, "Geometry/Street/EntryAlcoveBlock")["pos"] as Vector3) + Vector3(0.0, 2.25, -3.0)
-	var checks: Array[Dictionary] = []
-	checks.append_array(_boxes(scene, "Geometry/BusHulls"))
-	checks.append_array(_boxes(scene, "Geometry/Cover"))
-	checks.append_array(_boxes(scene, "Geometry/Perches"))
+	lip = (scene.get_node("Geometry/Street/EntryAlcoveBlock") as Node3D).global_position + Vector3(0.0, 2.25, -3.0)
+	var checks: Array = []
+	for n: Node in scene.get_node("Geometry/BusHulls").get_children():
+		checks.append(n)
+	for n: Node in scene.get_node("Geometry/Cover").get_children():
+		checks.append(n)
+	for n: Node in scene.get_node("Geometry/Perches").get_children():
+		checks.append(n)
 	for key: String in ["Shanty_Wb", "Shanty_Eb", "Shanty_WT", "Shanty_ET"]:
-		checks.append(_box(scene, "Geometry/Buildings/%s" % key))
-	for b: Dictionary in checks:
-		var pos_b: Vector3 = b["pos"]
-		var size_b: Vector3 = b["size"]
-		var top_y: float = pos_b.y + size_b.y * 0.5
+		checks.append(scene.get_node("Geometry/Buildings/%s" % key))
+	for n: Node in checks:
+		var b := n as CSGBox3D
+		var top_y: float = b.global_position.y + b.size.y * 0.5
 		var rise: float = lip.y - top_y
 		var disc: float = jv * jv - 2.0 * g * rise
 		if disc <= 0.0:
 			continue
 		var reach: float = Tune.data.player_run_speed * (jv + sqrt(disc)) / g
-		var dist: float = Vector2(pos_b.x - lip.x, pos_b.z - lip.z).length() - 0.5 * minf(size_b.x, size_b.z)
+		var dist: float = Vector2(b.global_position.x - lip.x, b.global_position.z - lip.z).length() - 0.5 * minf(b.size.x, b.size.z)
 		# Tall blocks reach past the lip's side walls; only count surfaces that could actually look onto the lip.
-		if String(b["name"]).begins_with("Shanty_"):
+		if String(n.name).begins_with("Shanty_"):
 			continue
 		if dist < reach + 0.4:
-			fail("%s is within a running jump (%.1f m) of the drop-in lip, dist %.1f" % [b["name"], reach, dist])
+			fail("%s is within a running jump (%.1f m) of the drop-in lip, dist %.1f" % [n.name, reach, dist])
 	_cleanup(tree, scene)
 
 
@@ -363,23 +368,3 @@ func _cleanup(tree: SceneTree, node: Node) -> void:
 func _ticks(tree: SceneTree, count: int) -> void:
 	for _i: int in range(count):
 		await tree.physics_frame
-
-
-## Box colliders of the baked arena (#791) recorded from the CSG nodes directly under `group`, as {name, pos, size}.
-func _boxes(scene: Node3D, group: String) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for n: Node in scene.find_children("*", "CollisionShape3D", true, false):
-		var cs := n as CollisionShape3D
-		var src: String = String(cs.get_meta(&"csg_path", ""))
-		if src.get_base_dir() == group and cs.shape is BoxShape3D:
-			out.append({"name": src.get_file(), "pos": cs.global_position, "size": (cs.shape as BoxShape3D).size})
-	return out
-
-
-## The one box baked from the CSG node at `path`.
-func _box(scene: Node3D, path: String) -> Dictionary:
-	for b: Dictionary in _boxes(scene, path.get_base_dir()):
-		if b["name"] == path.get_file():
-			return b
-	fail("no baked box for %s" % path)
-	return {"name": path.get_file(), "pos": Vector3.ZERO, "size": Vector3.ZERO}
