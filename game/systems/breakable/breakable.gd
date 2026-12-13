@@ -37,6 +37,8 @@ const DEBRIS := {
 	"bone": [Color("efe8d6"), 0.07],
 	"ink": [Color("141012"), 0.05],
 }
+## Height of a burst's damage number above an enemy's feet (as `rage_burst.gd`).
+const CHEST_M := 1.0
 const FIRE_COLOR := Color("e07a2a")
 const INK_COLOR := Color("141012")
 
@@ -314,12 +316,21 @@ func _burst(color: Color) -> void:
 		if target == null or seen.has(target) or not target.is_in_group(&"enemy"):
 			continue
 		seen[target] = true
+		# taken before the damage, which may kill the enemy
+		var point: Vector3 = (target as Node3D).global_position + Vector3.UP * CHEST_M
+		var dealt: float = 0.0
 		if target.has_method(&"apply_damage"):
-			target.call(&"apply_damage", Tune.data.fun_burst_damage, self)
+			# some targets (the arena stand-in) return nothing: no amount, no number
+			var result: Variant = target.call(&"apply_damage", Tune.data.fun_burst_damage, self)
+			if result is float:
+				dealt = result
 		else:
 			var health: DamageableScript = DamageableScript.find_on(target)
 			if health != null:
-				health.apply_damage(Tune.data.fun_burst_damage, self)
+				dealt = health.apply_damage(Tune.data.fun_burst_damage, self)
+		if dealt > 0.0:
+			var normal: Vector3 = point.direction_to(query.transform.origin)
+			Events.hit_landed.emit(target, point, normal, dealt, false, false)
 	_puff(color)
 
 
