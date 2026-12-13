@@ -330,6 +330,8 @@ func test_push_throws_claw_and_never_moves_brute() -> void:
 	var player: Player = world.get_node(^"Player") as Player
 	var satchel: Node = player.get_node(^"Abilities/Satchel")
 	player.position = Vector3(0.0, 0.05, 40.0)
+	# Hide the player from the enemies: a chase would be counted as knockback (#1682).
+	player.remove_from_group(&"player")
 	var origin := Vector3(0.0, 0.3, 0.0)
 
 	var claw: EnemyBase = CLAW_SCENE.instantiate() as EnemyBase

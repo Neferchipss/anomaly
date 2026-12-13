@@ -219,7 +219,7 @@ func test_the_level_4_arena_ledger_came_with_the_arenas() -> void:
 	for arena_id: StringName in [IDS[0], IDS[1]]:
 		if int(cover.get(arena_id, 0)) == 0:
 			fail("no cover crates in %s" % arena_id)
-	if (scene.get_node("A1CheckpointRampart/Geometry/Cover/Sandbags_SW") as CSGBox3D).use_collision:
+	if not (scene.get_node("A1CheckpointRampart/Geometry/Cover/BakedCollision/Sandbags_SW") as CollisionShape3D).disabled:
 		fail("the sandbag slab still collides under its cover crates")
 	_cleanup(tree, scene)
 

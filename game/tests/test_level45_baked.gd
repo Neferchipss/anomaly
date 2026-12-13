@@ -4,6 +4,7 @@ extends RefCounted
 ## blockout does.
 
 const PIECES: Array[Dictionary] = [
+	{"baked": "res://levels/level4/l4_a1_checkpoint_rampart.tscn", "blockout": "res://levels/level4/blockout/l4_a1_checkpoint_rampart_blockout.tscn"},
 	{"baked": "res://levels/level4/l4_c4a_perimeter_trench.tscn", "blockout": "res://levels/level4/blockout/l4_c4a_perimeter_trench_blockout.tscn"},
 	{"baked": "res://levels/level4/l4_a2_killing_yard.tscn", "blockout": "res://levels/level4/blockout/l4_a2_killing_yard_blockout.tscn"},
 	{"baked": "res://levels/level4/l4_c4b_armory_gallery.tscn", "blockout": "res://levels/level4/blockout/l4_c4b_armory_gallery_blockout.tscn"},

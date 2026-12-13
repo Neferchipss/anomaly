@@ -23,9 +23,15 @@ func _init() -> void:
 	access_resolved_color = true
 
 
+## A dying resource can no longer call its own script methods, so the RIDs are freed right here (#1822).
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE:
-		_cleanup_compute()
+	if what != NOTIFICATION_PREDELETE or _rd == null:
+		return
+	# pipeline before shader: freeing the shader first would take the pipeline with it
+	if _pipeline.is_valid():
+		_rd.free_rid(_pipeline)
+	if _shader.is_valid():
+		_rd.free_rid(_shader)
 
 
 func _initialize_compute() -> void:
@@ -51,17 +57,6 @@ func _initialize_compute() -> void:
 		return
 
 	_pipeline = _rd.compute_pipeline_create(_shader)
-
-
-func _cleanup_compute() -> void:
-	if _rd == null:
-		return
-	if _pipeline.is_valid():
-		_rd.free_rid(_pipeline)
-		_pipeline = RID()
-	if _shader.is_valid():
-		_rd.free_rid(_shader)
-		_shader = RID()
 
 
 func _render_callback(p_effect_callback_type: int, p_render_data: RenderData) -> void:

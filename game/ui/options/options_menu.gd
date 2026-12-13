@@ -152,7 +152,7 @@ func start_rebind(action: StringName, device: StringName) -> void:
 	var pad: bool = device == SettingsScript.PAD
 	_prompt_title.text = _action_name(action)
 	_prompt_body.text = ("PRESS A GAMEPAD BUTTON, TRIGGER OR STICK\nESC / BACK TO CANCEL" if pad
-		else "PRESS A KEY OR MOUSE BUTTON\nESC TO CANCEL")
+		else "PRESS A KEY OR MOUSE BUTTON\nESC OR %s TO CANCEL" % Glyphs.pad_button_label(JOY_BUTTON_B))
 	_prompt_buttons.visible = false
 	_prompt.visible = true
 	var focused: Control = get_viewport().gui_get_focus_owner()
@@ -258,7 +258,9 @@ func _capture(event: InputEvent) -> void:
 	var pad := event as InputEventJoypadButton
 	if (key != null and key.pressed and key.physical_keycode == KEY_ESCAPE) \
 			or (key != null and key.pressed and key.keycode == KEY_ESCAPE) \
-			or (pad != null and pad.pressed and pad.button_index == JOY_BUTTON_BACK):
+			or (pad != null and pad.pressed and (pad.button_index == JOY_BUTTON_BACK
+				# B backs out of a keyboard / mouse prompt; a pad capture can still bind it (#1824).
+				or (pad.button_index == JOY_BUTTON_B and _listen_device == SettingsScript.KBM))):
 		cancel_rebind()
 		return
 	var usable: bool = false

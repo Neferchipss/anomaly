@@ -5,6 +5,8 @@ extends Node
 ##   `Parry.melee_landed` (the Parry ability joins group `&"parry_ability"`).
 ## - Plays the parryable cyan-tell chime ONCE when any `ParryableAttack` is armed (contract `parryable`,
 ##   observing group `&"parryable_attack"` without modifying other lanes' nodes).
+##   The Jackal Claw has no `ParryableAttack` (#1821): every Claw, now or spawned later, chimes at its
+##   own position on `swipe_tell_started`, unless a chime already started in the last 0.1 s.
 ## - `Events.hit_landed` with damage: weakpoint (normal + Rage) vs a muted body hit, with real-time
 ##   cooldown coalescing so rapid Volley pellets never stack. Damage 0 is a world hit: dirt, stone or
 ##   metal impact picked from the surface (meta `surface`, group `surface_<kind>`, node names, or the normal).
@@ -62,6 +64,12 @@ const PARRYABLE_GROUP := &"parryable_attack"
 const PARRY_GROUP := &"parry_ability"
 const MAX_STEP_DT_S := 0.25
 const PROJECTILE_CHIME_PITCH_BOOST := 1.07
+const CLAW_GROUP := &"jackal_claw"
+const CLAW_TELL_SIGNAL := &"swipe_tell_started"
+## A pack of Claws must not stack into noise.
+const CLAW_CHIME_GAP_S: float = 0.1
+const CLAW_CHIME_UNIT_SIZE: float = 8.0
+const CLAW_CHIME_MAX_DISTANCE: float = 40.0
 
 ## Levels of the cues that have no `Tune` key (tuning.gd is a core file).
 const KILL_DB: float = -3.0
@@ -115,6 +123,8 @@ var _cursors: Dictionary = {} # StringName pool -> int
 ## Instance IDs of currently-live `ParryableAttack` nodes that have already chimed this arm cycle.
 var _armed_attack_ids: Dictionary = {} # int -> bool
 var _hooked_parries: Dictionary = {} # int -> Node
+var _hooked_claws: Dictionary = {} # int -> [Node3D, Callable]
+var _last_chime_time_s: float = -100.0
 
 var _clock_s: float = 0.0
 var _last_ticks_usec: int = 0
@@ -138,7 +148,16 @@ func _ready() -> void:
 	_hook_parries()
 
 
+## Claws are hooked here, not in `_ready`: `CombatFx` may take this node out and put it back.
+func _enter_tree() -> void:
+	get_tree().node_added.connect(_hook_claw)
+	for claw: Node in get_tree().get_nodes_in_group(CLAW_GROUP):
+		_hook_claw(claw)
+
+
 func _exit_tree() -> void:
+	get_tree().node_added.disconnect(_hook_claw)
+	_unhook_claws()
 	_disconnect_events()
 	_unhook_parries()
 	_armed_attack_ids.clear()
@@ -265,6 +284,7 @@ func reset_telemetry() -> void:
 	_last_weakpoint_time_s = -100.0
 	_last_body_time_s = -100.0
 	_last_impact_time_s = -100.0
+	_last_chime_time_s = -100.0
 
 
 # ---------------------------------------------------------------------------
@@ -319,6 +339,8 @@ func _pick_take(cue: StringName) -> AudioStream:
 func _build_voice_pools() -> void:
 	_pools[&"clang"] = _create_pool("ParryClangVoice", clang_pool_size, false)
 	_pools[&"chime"] = _create_pool("ParryChimeVoice", chime_pool_size, false)
+	_pools[&"claw_chime"] = _create_pool("ClawChimeVoice", chime_pool_size, true,
+			CLAW_CHIME_UNIT_SIZE, CLAW_CHIME_MAX_DISTANCE)
 	_pools[&"weakpoint"] = _create_pool("WeakpointHitVoice", weakpoint_pool_size, false)
 	_pools[&"body"] = _create_pool("BodyHitVoice", body_hit_pool_size, false)
 	_pools[&"misc"] = _create_pool("MiscVoice", misc_pool_size, false)
@@ -326,15 +348,16 @@ func _build_voice_pools() -> void:
 	_pools[&"impact"] = _create_pool("ImpactVoice", impact_pool_size, true)
 
 
-func _create_pool(prefix: String, count: int, positional: bool) -> Array:
+func _create_pool(prefix: String, count: int, positional: bool,
+		unit_size: float = IMPACT_UNIT_SIZE, max_distance: float = IMPACT_MAX_DISTANCE) -> Array:
 	var pool: Array = []
 	for i: int in maxi(count, 1):
 		var player: Node
 		if positional:
 			var p3 := AudioStreamPlayer3D.new()
 			p3.bus = resolved_bus
-			p3.unit_size = IMPACT_UNIT_SIZE
-			p3.max_distance = IMPACT_MAX_DISTANCE
+			p3.unit_size = unit_size
+			p3.max_distance = max_distance
 			player = p3
 		else:
 			var p := AudioStreamPlayer.new()
@@ -389,6 +412,32 @@ func _unhook_parries() -> void:
 	_hooked_parries.clear()
 
 
+## Listens to a Jackal Claw's tell (anything with that signal). Once per Claw while in the tree.
+func _hook_claw(node: Node) -> void:
+	var id: int = node.get_instance_id()
+	if _hooked_claws.has(id) or not node.has_signal(CLAW_TELL_SIGNAL):
+		return
+	var on_tell: Callable = _on_claw_tell.bind(node)
+	node.connect(CLAW_TELL_SIGNAL, on_tell)
+	node.tree_exiting.connect(_unhook_claw.bind(id), CONNECT_ONE_SHOT)
+	_hooked_claws[id] = [node, on_tell]
+
+
+func _unhook_claw(id: int) -> void:
+	if not _hooked_claws.has(id):
+		return
+	var node: Node = _hooked_claws[id][0]
+	node.disconnect(CLAW_TELL_SIGNAL, _hooked_claws[id][1])
+	if node.tree_exiting.is_connected(_unhook_claw):
+		node.tree_exiting.disconnect(_unhook_claw)
+	_hooked_claws.erase(id)
+
+
+func _unhook_claws() -> void:
+	for id: int in _hooked_claws.keys():
+		_unhook_claw(id)
+
+
 # ---------------------------------------------------------------------------
 # Cues
 # ---------------------------------------------------------------------------
@@ -400,10 +449,12 @@ func _play_parry_clang() -> void:
 	last_event_label = "PARRY CLANG"
 
 
-func _play_parry_chime(is_projectile: bool) -> void:
+## `pool` is `chime` (2D) or `claw_chime` (3D, placed at `point`).
+func _play_parry_chime(is_projectile: bool, pool: StringName = &"chime", point: Vector3 = Vector3.ZERO) -> void:
 	var db: float = _tune_float(&"combat_audio_parry_chime_db", -3.0)
 	var base_pitch: float = PROJECTILE_CHIME_PITCH_BOOST if is_projectile else 1.0
-	_fire(&"chime", CUE_PARRY_CHIME, db, base_pitch)
+	_fire(pool, CUE_PARRY_CHIME, db, base_pitch, point)
+	_last_chime_time_s = _clock_s
 	parry_chime_count += 1
 	last_event_label = "PARRYABLE CHIME (BOLT)" if is_projectile else "PARRYABLE CHIME (MELEE)"
 
@@ -503,6 +554,12 @@ func _tune_float(field: StringName, fallback: float) -> float:
 # ---------------------------------------------------------------------------
 # Event handlers
 # ---------------------------------------------------------------------------
+
+func _on_claw_tell(_swipe_index: int, _duration_s: float, claw: Node3D) -> void:
+	if (_clock_s - _last_chime_time_s) < CLAW_CHIME_GAP_S:
+		return
+	_play_parry_chime(false, &"claw_chime", claw.global_position)
+
 
 func _on_parry_succeeded(_attacker: Node) -> void:
 	_play_parry_clang()
