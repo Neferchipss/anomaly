@@ -64,7 +64,7 @@ Every level has a Ledger of three Marks: Salvage (marked props that break), Remn
 
 ## Skill terminals
 
-In Levels 2, 4 and 5, walk up to a skill terminal and press the button the prompt shows to open Upgrades.
+Each of the 3 levels has one skill terminal beside the path: in Level 1 after the Windmill Basin, in Level 2 after the Slanted Bazaar, in Level 3 after the Checkpoint Rampart. Walk up to it and press the button the prompt shows to open Upgrades.
 
 ## Bad Ideas
 
