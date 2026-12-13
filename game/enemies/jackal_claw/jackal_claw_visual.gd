@@ -1,27 +1,34 @@
 class_name JackalClawVisual
 extends Node3D
-## Jackal Claw (fodder A) visual: the art lane's `jackal_claw.glb` under `VisualRoot`, posed
-## procedurally. Rigid parts `body` > `head` > `mask`, `claw_l` / `claw_r` under `body`, `leg_l` /
-## `leg_r`, pivots at the joints (#340). Gameplay, AI and hitboxes never depend on it.
+## Jackal Claw (fodder A) visual: the rigged `jackal_claw_rigged_runtime.glb` (#954) under
+## `VisualRoot`, driven by an `AnimationTree` (#955). The game's timing drives the clips: idle and run
+## blended by speed, `claw_combo` seeked from the swipe progress, the 1.5 s parry stagger, the two
+## deaths and a one-shot flinch. The mane's 17 locks swing on a `SpringBoneSimulator3D`. At load the
+## one skinned body mesh is split once (cached) into `body`, `head`, `mask`, `claw_l` and `claw_r`
+## so the hit flash, the tells, the mask paint and the mask pop keep working.
+## Gameplay, AI and hitboxes never depend on it.
 ##
 ## - Faces -Z, ~1.75 m tall. Hot amber (`#ffb21f`) mask weakpoint.
 ## - Electric cyan (`#36f0ff`) claw tell via shared `ParryTell` + crescent slash-arc during swipes.
-## - The sculpt's rest pose is the hunched ready stance, so poses below are written as
-##   whole-stance angles and applied relative to `*_REST_DEG`.
-## `JackalPouncerVisual` extends this and still builds primitives with `_add_box` / `_build_leg`.
+## `JackalPouncerVisual` extends this, so names declared here must not be redeclared there.
 
 const GLB_LOADER := preload("res://art/weapons/glb_loader.gd")
-const GLB_PATH := "res://art/enemies/jackal_claw/jackal_claw.glb"
+const GLB_PATH := "res://art/enemies/jackal_claw/jackal_claw_rigged_runtime.glb"
 ## Farthest-LOD triangle ceiling for the model (#1323, `EnemyLod`).
 const FAR_LOD_TRIS := 8000
+## The Claw itself stays lower, so a full Level 1 wave fits its arena budget (test_perf_budget).
+const CLAW_FAR_LOD_TRIS := 7000
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
 const MASK_MATERIAL_NAME := "jackal_mask"
 const OUTLINE_GROW_M := 0.012
+## The mane strands are 1-2 cm thick, so a body-thick ink hull would turn them into a black lump.
+const MANE_OUTLINE_GROW_M := 0.003
+const MANE_MATERIAL_NAME := "mane_vc"
 ## Eye + seam glow (#926): the eyes must still read at 20 m, so idle is already warm.
 const MASK_GLOW_IDLE := 0.7
 const MASK_GLOW_STAGGERED := 1.5
 const MASK_GLOW_HIT := 2.4
-## Head and mask colours (#926), painted in the head's local space (snout toward -Z, crown up).
+## Head and mask colours (#926), painted in head space (snout toward -Z, crown up).
 ## The whole upper head (crown, ears) is crimson, the muzzle is teal, the eyes and seams amber.
 const MASK_CROWN_CRIMSON := Color("#c23a6e")
 const MASK_PLATE_TEAL := Color("#3f8f8a")
@@ -44,36 +51,76 @@ const MASK_EYE_HALF_H := 0.026
 ## The seam runs along the crown / plate edge and down the nose bridge.
 const MASK_SEAM_Y := 0.200
 const MASK_SEAM_HALF_M := 0.0055
-## Head regions (head local space): above this y, or behind this z, the head is crimson armour.
+## Head regions (head space): above this y, or behind this z, the head is crimson armour.
 const HEAD_CROWN_Y := 0.235
 const HEAD_SKULL_Z := -0.16
 const HEAD_NECK_Y := 0.0
+## Head-space origin in the rigged mesh's rest pose: the mask paint and head zones are measured from it.
+const HEAD_ORIGIN := Vector3(0.0, 1.297, -0.124)
+## Vertices above this height (rest pose) that ride the neck or head bone are the head.
+const HEAD_MIN_Y := 1.30
 
-const TORSO_REST_DEG := Vector3(-18.0, 0.0, 0.0)
-const HEAD_REST_DEG := Vector3(14.0, 0.0, 0.0)
-const LEFT_ARM_REST_DEG := Vector3(-12.0, 6.0, 14.0)
-const RIGHT_ARM_REST_DEG := Vector3(-12.0, -6.0, -14.0)
-## Where the blades are, relative to the claw's shoulder pivot (right side; X mirrors).
-const CLAW_TIP_OFFSET := Vector3(0.27, -0.95, -0.50)
+## `run` moves its planted feet at this speed (rig config); the clip plays at speed / travel.
+const RUN_TRAVEL_MPS := 2.475
+const RUN_CLIP_S := 2.0 / 3.0
+## `claw_combo` frames (30 fps): the swipes are told on 4-19 and 31-46 and their strikes end the
+## overshoot at 23 and 50. After swipe 1 the clip waits at 31, after swipe 2 it recovers to 66.
+const CLAW_FPS := 30.0
+const TELL_FRAMES: Array[Vector2] = [Vector2(4.0, 19.0), Vector2(31.0, 46.0)]
+const STRIKE_FRAMES: Array[Vector2] = [Vector2(19.0, 23.0), Vector2(46.0, 50.0)]
+const FOLLOW_END_FRAMES: Array[float] = [31.0, 66.0]
+## Longest the clip waits after swipe 1 for swipe 2 before handing back to locomotion.
+const GAP_HOLD_MAX_S := 1.0
+## The body is freed 0.6 s after the kill (#755), so the 1.6 s / 1.4 s falls play fast enough to land first.
+const DEATH_SPEED := 2.6
+const DEATH_WEAKPOINT_SPEED := 2.4
+const CLAW_XFADE_S := 0.1
+const CLAW_HIT_FADE_S := 0.04
+const CLAW_BLEND_RATE := 10.0
+const MANE_LOCKS := 17
+## The spring bones cost ~0.2 ms per Claw, so only the manes nearest the camera are simulated; the
+## rest hold their sculpted shape. With 12 on screen skinning plus mane measured 1.3-1.9 ms (#955).
+const MANE_SIM_MAX := 3
+const MANE_GROUP := &"jackal_claw_manes"
+## The glb is exported flat-shaded (3 vertices per triangle). Vertices at one spot with one colour
+## whose normals are within this angle are welded, which cuts what the GPU has to skin.
+const WELD_CREASE_DEG := 50.0
+## The mane's smallest triangles collapse on this grid (strand tips), so a full Level 1 wave stays
+## inside its arena triangle budget (test_perf_budget).
+const MANE_CELL_M := 0.016
+## The clips hunch further than the old model, dropping the mask out of the `MaskHitbox` (which the
+## visual must not move), so this much lean comes back out of the spine after the clip is applied.
+const LIFT_BONE := &"spine_01"
+const LIFT_IDLE_DEG := 11.0
+const LIFT_RUN_DEG := 18.0
+const LIFT_ATTACK_DEG := 10.0
+## Downward kick on the mane at each run footfall (tools/rig/godot/README.md).
+const FOOTFALL_FORCE := Vector3(0.0, -2.5, 0.0)
 
 const INK_COLOR := Color("#141012")
 const SKIN_TAN := Color("#c99d7a")
-const CLAW_TEAL := Color("#3f8f8a")
 const WEAKPOINT_AMBER := Color("#ffb21f")
 const PARRY_CYAN := Color("#36f0ff")
 
 var _rig_root: Node3D
-var _torso_pivot: Node3D
-var _head_pivot: Node3D
-var _mask_group: Node3D
-var _left_arm_pivot: Node3D
-var _right_arm_pivot: Node3D
-var _left_leg_pivot: Node3D
-var _right_leg_pivot: Node3D
+var _mask_group: MeshInstance3D
+var _head_mesh: MeshInstance3D
+var _mane_mesh: MeshInstance3D
 var _left_tell_arc: Node3D
 var _right_tell_arc: Node3D
 var _left_tell_anchor: Node3D
 var _right_tell_anchor: Node3D
+var _claw_tree: AnimationTree
+var _claw_skeleton: Skeleton3D
+var _mane_sim: SpringBoneSimulator3D
+var _claw_state: StringName = &"loco"
+var _claw_blend: float = 0.0
+var _attack_t: float = 0.0
+var _follow_swipe: int = 0
+var _follow_left: float = 0.0
+var _run_t: float = 0.0
+var _lift_deg: float = LIFT_IDLE_DEG
+var _death_by_weakpoint: bool = false
 
 var _body_meshes: Array[MeshInstance3D] = []
 var _left_claw_meshes: Array[MeshInstance3D] = []
@@ -82,7 +129,6 @@ var _right_claw_meshes: Array[MeshInstance3D] = []
 var _mat_mask_amber: ShaderMaterial
 var _mat_tell_arc: StandardMaterial3D
 
-var _run_phase: float = 0.0
 var _mask_popped: bool = false
 var _tell_active: bool = false
 var _tell_swipe_index: int = 0
@@ -95,10 +141,11 @@ var _dead: bool = false
 var _hit_flash_left: float = 0.0
 
 
-# Shared across Claws so a spawn doesn't rebuild paint or meshes (about 45 ms).
+# Shared across Claws so a spawn doesn't rebuild paint or meshes.
 static var _mask_tex_cache: Array[Texture2D] = []
 static var _head_palette_tex: Texture2D = null
-static var _reuv_cache: Dictionary = {} # source ArrayMesh -> re-UV'd ArrayMesh
+## Source mesh -> { part name: ArrayMesh, "palette": Texture2D }.
+static var _claw_split_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -110,7 +157,7 @@ func get_body_meshes() -> Array[MeshInstance3D]:
 	return _body_meshes
 
 
-## Returns the right claw arm anchor and meshes for Swipe 1's shared `ParryTell`.
+## Returns the right claw tip anchor and meshes for Swipe 1's shared `ParryTell`.
 func get_right_claw_tell_anchor() -> Node3D:
 	return _right_tell_anchor
 
@@ -119,7 +166,7 @@ func get_right_claw_meshes() -> Array[MeshInstance3D]:
 	return _right_claw_meshes
 
 
-## Returns the left claw arm anchor and meshes for Swipe 2's shared `ParryTell`.
+## Returns the left claw tip anchor and meshes for Swipe 2's shared `ParryTell`.
 func get_left_claw_tell_anchor() -> Node3D:
 	return _left_tell_anchor
 
@@ -128,104 +175,117 @@ func get_left_claw_meshes() -> Array[MeshInstance3D]:
 	return _left_claw_meshes
 
 
-## Drives procedural pose animation for rush stride, 2-swipe wind-up/slash, stagger, and death.
+## The animation tree driving the rig (`null` when the model failed to load), for tests and proofs.
+func get_animation_tree() -> AnimationTree:
+	return _claw_tree
+
+
+func get_skeleton() -> Skeleton3D:
+	return _claw_skeleton
+
+
+## `loco`, `attack`, `stagger`, `death` or `death_weakpoint`.
+func get_animation_state() -> StringName:
+	return _claw_state
+
+
+## Seconds into `claw_combo` that the attack state shows.
+func get_attack_time() -> float:
+	return _attack_t
+
+
+## `speed_ratio` is the Claw's speed over its run speed. Steps the tree by `delta` (manual, so a
+## paused or headless game agrees).
 func update_pose(delta: float, speed_ratio: float) -> void:
-	if _rig_root == null:
+	if _rig_root == null or _claw_tree == null:
 		return
 	if _hit_flash_left > 0.0:
 		_hit_flash_left = maxf(0.0, _hit_flash_left - delta)
+	var speed: float = clampf(speed_ratio, 0.0, 1.0)
 
-	if _dead:
-		_rig_root.position.y = lerpf(_rig_root.position.y, -0.35, minf(1.0, delta * 12.0))
-		_rig_root.rotation.x = lerpf(_rig_root.rotation.x, deg_to_rad(-78.0), minf(1.0, delta * 12.0))
-		return
+	var wanted: StringName = _wanted_state(delta)
+	if wanted != _claw_state:
+		_claw_state = wanted
+		_claw_tree.set(&"parameters/state/transition_request", String(wanted))
 
-	if _staggered:
-		_rig_root.position.y = 0.0
-		_pose(_torso_pivot, TORSO_REST_DEG, Vector3(18.0, 0.0, 0.0))
-		_pose(_head_pivot, HEAD_REST_DEG, Vector3(12.0, 0.0, 0.0))
-		_pose(_left_arm_pivot, LEFT_ARM_REST_DEG, Vector3(-25.0, -35.0, 42.0))
-		_pose(_right_arm_pivot, RIGHT_ARM_REST_DEG, Vector3(-25.0, 35.0, -42.0))
-		_left_leg_pivot.rotation.x = deg_to_rad(-10.0)
-		_right_leg_pivot.rotation.x = deg_to_rad(10.0)
-		_update_tell_visuals()
-		return
-
-	if _tell_active:
-		var wind: float = clampf(_tell_progress, 0.0, 1.0)
-		var ease_wind: float = 1.0 - pow(1.0 - wind, 2.0)
-		var side: float = 1.0 if _tell_swipe_index == 1 else -1.0
-		_rig_root.position.y = -0.06 * ease_wind
-		# Hunched torso twists back to telegraph the heavy wide claw sweep.
-		_pose(_torso_pivot, TORSO_REST_DEG, Vector3(
-			-18.0 - 6.0 * ease_wind,
-			-26.0 * side * ease_wind,
-			8.0 * side * ease_wind,
-		))
-		_pose(_head_pivot, HEAD_REST_DEG, Vector3(10.0, 20.0 * side * ease_wind, 0.0))
-		if _tell_swipe_index == 1:
-			# Swipe 1: right piston claw raises high and wide above shoulder; left braces low.
-			_pose(_right_arm_pivot, RIGHT_ARM_REST_DEG, Vector3(
-				-24.0 * ease_wind,
-				-18.0 * ease_wind,
-				112.0 * ease_wind,
-			))
-			_pose(_left_arm_pivot, LEFT_ARM_REST_DEG, Vector3(18.0, 10.0, -14.0))
-		else:
-			# Swipe 2: left piston claw raises high and wide above shoulder; right braces low.
-			_pose(_left_arm_pivot, LEFT_ARM_REST_DEG, Vector3(
-				-24.0 * ease_wind,
-				18.0 * ease_wind,
-				-112.0 * ease_wind,
-			))
-			_pose(_right_arm_pivot, RIGHT_ARM_REST_DEG, Vector3(18.0, -10.0, 14.0))
-		_update_tell_visuals()
-		return
-
-	if _strike_active:
-		var slash: float = clampf(_strike_progress, 0.0, 1.0)
-		var side: float = 1.0 if _strike_swipe_index == 1 else -1.0
-		_rig_root.position.y = -0.04
-		_pose(_torso_pivot, TORSO_REST_DEG, Vector3(
-			-26.0,
-			32.0 * side * slash,
-			-10.0 * side,
-		))
-		_pose(_head_pivot, HEAD_REST_DEG, Vector3(16.0, -18.0 * side * slash, 0.0))
-		if _strike_swipe_index == 1:
-			_pose(_right_arm_pivot, RIGHT_ARM_REST_DEG, Vector3(
-				lerpf(-24.0, 72.0, slash),
-				lerpf(-18.0, 42.0, slash),
-				lerpf(112.0, -24.0, slash),
-			))
-			_pose(_left_arm_pivot, LEFT_ARM_REST_DEG, Vector3(-18.0, 0.0, -18.0))
-		else:
-			_pose(_left_arm_pivot, LEFT_ARM_REST_DEG, Vector3(
-				lerpf(-24.0, 72.0, slash),
-				lerpf(18.0, -42.0, slash),
-				lerpf(-112.0, 24.0, slash),
-			))
-			_pose(_right_arm_pivot, RIGHT_ARM_REST_DEG, Vector3(-18.0, 0.0, 18.0))
-		_update_tell_visuals()
-		return
-
-	# Rush / idle hunched stance.
-	_run_phase += delta * lerpf(3.0, 13.0, clampf(speed_ratio, 0.0, 1.0))
-	var stride: float = sin(_run_phase) * clampf(speed_ratio, 0.0, 1.0)
-	var bob: float = absf(cos(_run_phase)) * 0.07 * clampf(speed_ratio, 0.0, 1.0)
-	_rig_root.position.y = bob
-	_rig_root.rotation = Vector3.ZERO
-	_pose(_torso_pivot, TORSO_REST_DEG, Vector3(
-		-18.0 - 6.0 * speed_ratio,
-		stride * 7.0,
-		0.0,
-	))
-	_pose(_head_pivot, HEAD_REST_DEG, Vector3(14.0, -stride * 5.0, 0.0))
-	_left_leg_pivot.rotation.x = deg_to_rad(stride * 30.0)
-	_right_leg_pivot.rotation.x = deg_to_rad(-stride * 30.0)
-	_pose(_left_arm_pivot, LEFT_ARM_REST_DEG, Vector3(-12.0 - stride * 14.0, 6.0, 14.0))
-	_pose(_right_arm_pivot, RIGHT_ARM_REST_DEG, Vector3(-12.0 + stride * 14.0, -6.0, -14.0))
+	var target: float = smoothstep(0.05, 0.6, speed)
+	_claw_blend = target if delta <= 0.0 else lerpf(_claw_blend, target, clampf(delta * CLAW_BLEND_RATE, 0.0, 1.0))
+	var run_scale: float = speed * Tune.data.jackal_claw_run_speed / RUN_TRAVEL_MPS
+	_claw_tree.set(&"parameters/loco/blend_amount", _claw_blend)
+	_claw_tree.set(&"parameters/run_speed/scale", run_scale)
+	if _claw_state == &"attack":
+		# TimeSeek lands on `seek + delta`; ask for the time minus the step so it shows `_attack_t`.
+		_claw_tree.set(&"parameters/attack/seek_request", maxf(0.0, _attack_t - delta))
+	_claw_tree.advance(delta)
+	_lift_mask(delta)
+	_tick_mane(delta * run_scale)
 	_update_tell_visuals()
+
+
+## The state the game's hooks ask for; moves `_attack_t` while attacking.
+func _wanted_state(delta: float) -> StringName:
+	if _dead:
+		return &"death_weakpoint" if _death_by_weakpoint else &"death"
+	if _staggered:
+		return &"stagger"
+	if _tell_active:
+		var tell: Vector2 = TELL_FRAMES[_tell_swipe_index - 1]
+		_attack_t = lerpf(tell.x, tell.y, clampf(_tell_progress, 0.0, 1.0)) / CLAW_FPS
+		return &"attack"
+	if _strike_active:
+		var strike: Vector2 = STRIKE_FRAMES[_strike_swipe_index - 1]
+		_attack_t = lerpf(strike.x, strike.y, clampf(_strike_progress, 0.0, 1.0)) / CLAW_FPS
+		return &"attack"
+	if _follow_swipe > 0:
+		var end_s: float = FOLLOW_END_FRAMES[_follow_swipe - 1] / CLAW_FPS
+		_attack_t = minf(_attack_t + delta, end_s)
+		_follow_left -= delta
+		var done: bool = _follow_left <= 0.0 if _follow_swipe == 1 else _attack_t >= end_s
+		if not done:
+			return &"attack"
+		_follow_swipe = 0
+	return &"loco"
+
+
+## Tips the torso back about `LIFT_BONE` so the mask stays on its weakpoint collider. The tree
+## rewrites every bone on each advance, so this never accumulates.
+func _lift_mask(delta: float) -> void:
+	var target: float = 0.0
+	match _claw_state:
+		&"loco":
+			target = lerpf(LIFT_IDLE_DEG, LIFT_RUN_DEG, _claw_blend)
+		&"attack":
+			target = LIFT_ATTACK_DEG
+	_lift_deg = target if delta <= 0.0 else lerpf(_lift_deg, target, clampf(delta * CLAW_BLEND_RATE, 0.0, 1.0))
+	var bone: int = _claw_skeleton.find_bone(LIFT_BONE)
+	var parent: Basis = _claw_skeleton.get_bone_global_pose(_claw_skeleton.get_bone_parent(bone)).basis.orthonormalized()
+	var tip_back := Basis(Vector3.RIGHT, deg_to_rad(_lift_deg))
+	var local := Basis(_claw_skeleton.get_bone_pose_rotation(bone))
+	_claw_skeleton.set_bone_pose_rotation(bone, (parent.inverse() * tip_back * parent * local).get_rotation_quaternion())
+
+
+## Simulates this mane only while it is one of the `MANE_SIM_MAX` nearest the camera, and kicks it
+## down on each of the run cycle's two foot contacts.
+func _tick_mane(run_delta: float) -> void:
+	if _mane_sim == null:
+		return
+	_mane_sim.active = _is_near_mane()
+	var before: int = floori(_run_t / (RUN_CLIP_S * 0.5))
+	_run_t += run_delta
+	var stepped: bool = _claw_state == &"loco" and _claw_blend > 0.5 and floori(_run_t / (RUN_CLIP_S * 0.5)) != before
+	_mane_sim.external_force = FOOTFALL_FORCE if stepped else Vector3.ZERO
+
+
+func _is_near_mane() -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera == null:
+		return true
+	var mine: float = global_position.distance_squared_to(camera.global_position)
+	var nearer: int = 0
+	for other: Node in get_tree().get_nodes_in_group(MANE_GROUP):
+		if other != self and (other as Node3D).global_position.distance_squared_to(camera.global_position) < mine:
+			nearer += 1
+	return nearer < MANE_SIM_MAX
 
 
 ## Keeps a `ParryTell`'s glint quad out of the scene's draw items while the tell is idle (#1233):
@@ -256,11 +316,18 @@ func set_swipe_tell(active: bool, swipe_index: int = 1, progress: float = 0.0) -
 	_tell_progress = progress
 	if active:
 		_strike_active = false
+		_follow_swipe = 0
 	_update_tell_visuals()
 
 
-## Sets the active claw strike slash state.
+## Sets the active claw strike slash state. When a swipe's strike ends, the clip plays on by itself.
 func set_swipe_strike(active: bool, swipe_index: int = 1, progress: float = 0.0) -> void:
+	if not active and _strike_active and swipe_index > 0:
+		_follow_swipe = swipe_index
+		_follow_left = GAP_HOLD_MAX_S
+		_attack_t = STRIKE_FRAMES[swipe_index - 1].y / CLAW_FPS
+	elif active or swipe_index == 0:
+		_follow_swipe = 0
 	_strike_active = active
 	_strike_swipe_index = swipe_index
 	_strike_progress = progress
@@ -275,28 +342,35 @@ func set_staggered(staggered: bool) -> void:
 	if staggered:
 		_tell_active = false
 		_strike_active = false
+		_follow_swipe = 0
 	_update_tell_visuals()
 
 
-## Plays hit feedback flash on the mask or body.
+## Plays hit feedback: the mask flashes on a weakpoint hit, and the Claw flinches in locomotion.
 func trigger_hit_flash(is_weakpoint: bool) -> void:
 	_hit_flash_left = Tune.data.enemy_weakpoint_flash_s if is_weakpoint else Tune.data.enemy_body_flash_s
 	if is_weakpoint:
 		_set_mask_glow(MASK_GLOW_HIT)
+	if _claw_tree != null and _claw_state == &"loco" and not _dead:
+		_claw_tree.set(&"parameters/hit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
-## Plays death visual: weakpoint kills pop the amber mask and, with gore on, gib the head.
+## Plays death: weakpoint kills pop the amber mask and, with gore on, gib the head.
 func play_death(by_weakpoint: bool) -> void:
 	_dead = true
+	_death_by_weakpoint = by_weakpoint
 	_tell_active = false
 	_strike_active = false
 	_staggered = false
+	_follow_swipe = 0
 	if by_weakpoint:
 		_mask_popped = true
 		if _mask_group != null:
 			_mask_group.visible = false
 			if Tune.data.gore_enabled:
-				_head_pivot.visible = false
+				for gibbed: MeshInstance3D in [_head_mesh, _mane_mesh]:
+					if gibbed != null:
+						gibbed.visible = false
 	_update_tell_visuals()
 
 
@@ -328,12 +402,6 @@ func _set_mask_glow(energy: float) -> void:
 		_mat_mask_amber.set_shader_parameter(&"emissive_energy", energy)
 
 
-## Applies a whole-stance pose (degrees) to a part whose sculpted rest already holds `rest_deg`.
-func _pose(part: Node3D, rest_deg: Vector3, stance_deg: Vector3) -> void:
-	var offset: Vector3 = stance_deg - rest_deg
-	part.rotation = Vector3(deg_to_rad(offset.x), deg_to_rad(offset.y), deg_to_rad(offset.z))
-
-
 func _build_rig() -> void:
 	_rig_root = Node3D.new()
 	_rig_root.name = "RigRoot"
@@ -345,47 +413,50 @@ func _build_rig() -> void:
 	model.set("disable_shadows", false)
 	_rig_root.add_child(model)
 
-	var parts: Array[MeshInstance3D] = []
-	for part_name: String in ["body", "head", "mask", "claw_l", "claw_r", "leg_l", "leg_r"]:
-		var part := model.find_child(part_name, true, false) as MeshInstance3D
-		if part == null:
-			push_error("JackalClawVisual: %s has no part %s" % [GLB_PATH, part_name])
-			_rig_root.queue_free()
-			_rig_root = null
-			return
-		parts.append(part)
+	_claw_skeleton = model.find_child("Skeleton3D", true, false) as Skeleton3D
+	var body := model.find_child("jackal", true, false) as MeshInstance3D
+	var mane := model.find_child("mane", true, false) as MeshInstance3D
+	if _claw_skeleton == null or body == null or mane == null or body.skin == null:
+		push_error("JackalClawVisual: %s lacks the skinned jackal and mane" % GLB_PATH)
+		_rig_root.queue_free()
+		_rig_root = null
+		return
 
-	EnemyLod.apply(model, "jackal_claw", FAR_LOD_TRIS)
+	var split: Dictionary = _claw_split(body, _claw_skeleton, false)
+	var mane_split: Dictionary = _claw_split(mane, _claw_skeleton, true)
+	var mane_source := mane.mesh.surface_get_material(0) as BaseMaterial3D
+	var parts: Dictionary = {}
+	body.name = "body"
+	for part: String in ["head", "mask", "claw_l", "claw_r"]:
+		var clone := MeshInstance3D.new()
+		clone.name = part
+		clone.mesh = split[part]
+		clone.skin = body.skin
+		clone.skeleton = body.skeleton
+		clone.transform = body.transform
+		clone.cast_shadow = body.cast_shadow
+		body.get_parent().add_child(clone)
+		parts[part] = clone
+	body.mesh = split["body"]
+	mane.mesh = mane_split["body"]
+	EnemyLod.apply(model, "jackal_claw_rigged", CLAW_FAR_LOD_TRIS)
 
-	_torso_pivot = parts[0]
-	_head_pivot = parts[1]
-	_mask_group = parts[2]
-	_left_arm_pivot = parts[3]
-	_right_arm_pivot = parts[4]
-	_left_leg_pivot = parts[5]
-	_right_leg_pivot = parts[6]
-	_body_meshes.assign([parts[0], parts[1], parts[5], parts[6]])
-	_left_claw_meshes.assign([parts[3]])
-	_right_claw_meshes.assign([parts[4]])
-
-	_reuv_mesh(parts[2], func(v: Vector3, _c: Vector3) -> Vector2: return mask_uv(v))
-	_reuv_mesh(parts[1], func(_v: Vector3, c: Vector3) -> Vector2:
-		var zone: int = head_zone_for(c)
-		return Vector2((float(zone) if zone <= MASK_ZONE_PLATE else 2.0) / 3.0 + 1.0 / 6.0, 0.5))
+	_head_mesh = parts["head"]
+	_mask_group = parts["mask"]
+	_mane_mesh = mane
+	_body_meshes.assign([body, _head_mesh, mane])
+	_left_claw_meshes.assign([parts["claw_l"]])
+	_right_claw_meshes.assign([parts["claw_r"]])
 
 	# Per Claw, so one mask flashes alone.
-	var materials: Dictionary = {} # source Material -> ShaderMaterial
-	for part: MeshInstance3D in parts:
-		for i: int in part.mesh.get_surface_count():
-			var source := part.mesh.surface_get_material(i) as BaseMaterial3D
-			if source == null:
-				continue
-			if part == parts[1]:
-				part.set_surface_override_material(i, _make_head_mat(source))
-				continue
-			if not materials.has(source):
-				materials[source] = _make_model_mat(source)
-			part.set_surface_override_material(i, materials[source])
+	var body_mat: ShaderMaterial = _make_palette_mat(null, split["palette"])
+	for mesh: MeshInstance3D in [body, parts["claw_l"], parts["claw_r"]]:
+		mesh.set_surface_override_material(0, body_mat)
+	mane.set_surface_override_material(0, _make_palette_mat(mane_source, mane_split["palette"]))
+	var mask_source := StandardMaterial3D.new()
+	mask_source.resource_name = MASK_MATERIAL_NAME
+	_mask_group.set_surface_override_material(0, _make_model_mat(mask_source))
+	_head_mesh.set_surface_override_material(0, _make_head_mat(StandardMaterial3D.new()))
 
 	_mat_tell_arc = StandardMaterial3D.new()
 	_mat_tell_arc.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -395,11 +466,165 @@ func _build_rig() -> void:
 	_mat_tell_arc.emission_energy_multiplier = 3.6
 	_mat_tell_arc.cull_mode = BaseMaterial3D.CULL_DISABLED
 
-	_left_tell_anchor = _add_tell_anchor(_left_arm_pivot, -1.0)
-	_right_tell_anchor = _add_tell_anchor(_right_arm_pivot, 1.0)
-	_left_tell_arc = _add_tell_arc(_left_arm_pivot, -1.0)
-	_right_tell_arc = _add_tell_arc(_right_arm_pivot, 1.0)
+	_left_tell_anchor = _add_tell_anchor(&"hand_L", parts["claw_l"])
+	_right_tell_anchor = _add_tell_anchor(&"hand_R", parts["claw_r"])
+	_left_tell_arc = _add_tell_arc(_left_tell_anchor, -1.0)
+	_right_tell_arc = _add_tell_arc(_right_tell_anchor, 1.0)
+	_build_mane()
+	_build_claw_tree(model)
 	_update_tell_visuals()
+
+
+## Splits a skinned vertex-coloured mesh into body / head / mask / claws by dominant bone and colour,
+## with the colours turned into palette UVs (the rigged glb stores sRGB values in them). The mane
+## stays whole. Done once per source mesh; every Claw shares the result.
+static func _claw_split(source: MeshInstance3D, skeleton: Skeleton3D, whole: bool) -> Dictionary:
+	var mesh: Mesh = source.mesh
+	if _claw_split_cache.has(mesh):
+		return _claw_split_cache[mesh]
+	var arrays: Array = mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var per_vertex: int = bones.size() / maxi(1, verts.size())
+
+	var bind_names: Array[String] = []
+	for i: int in source.skin.get_bind_count():
+		var bind: String = String(source.skin.get_bind_name(i))
+		if bind.is_empty():
+			bind = skeleton.get_bone_name(source.skin.get_bind_bone(i))
+		bind_names.append(bind)
+	var dominant: Array[String] = []
+	var palette_index: Dictionary = {} # "rrggbb" -> column
+	var palette_colors: Array[Color] = []
+	var column := PackedInt32Array()
+	for i: int in verts.size():
+		var best: int = 0
+		for k: int in per_vertex:
+			if weights[i * per_vertex + k] > weights[i * per_vertex + best]:
+				best = k
+		dominant.append(bind_names[bones[i * per_vertex + best]])
+		var key: String = colors[i].to_html(false)
+		if not palette_index.has(key):
+			palette_index[key] = palette_colors.size()
+			palette_colors.append(Color(key))
+		column.append(palette_index[key])
+	var image := Image.create(palette_colors.size(), 1, false, Image.FORMAT_RGB8)
+	for i: int in palette_colors.size():
+		image.set_pixel(i, 0, palette_colors[i])
+
+	var weld: PackedInt32Array = _weld_map(verts, normals, colors)
+
+	var amber: String = WEAKPOINT_AMBER.to_html(false)
+	var groups: Dictionary = {}
+	for group_name: String in ["body", "head", "mask", "claw_l", "claw_r"]:
+		groups[group_name] = PackedInt32Array()
+	for t: int in indices.size() / 3:
+		var first: int = indices[t * 3]
+		var group := "body"
+		if not whole:
+			var height: float = (verts[first].y + verts[indices[t * 3 + 1]].y + verts[indices[t * 3 + 2]].y) / 3.0
+			if colors[first].to_html(false) == amber:
+				group = "mask"
+			elif dominant[first] == "hand_L":
+				group = "claw_l"
+			elif dominant[first] == "hand_R":
+				group = "claw_r"
+			elif (dominant[first] == "neck" or dominant[first] == "head") and height > HEAD_MIN_Y:
+				group = "head"
+		var list: PackedInt32Array = groups[group]
+		list.append_array(indices.slice(t * 3, t * 3 + 3))
+		groups[group] = list
+
+	var result: Dictionary = {"palette": ImageTexture.create_from_image(image)}
+	for group_name: String in groups:
+		var tris: PackedInt32Array = groups[group_name]
+		if tris.is_empty():
+			continue
+		# The mask and head are painted by position (the head per triangle, so its vertices split).
+		var flat: bool = group_name == "head"
+		var remap: Dictionary = {}
+		var out_verts := PackedVector3Array()
+		var out_normals := PackedVector3Array()
+		var out_uvs := PackedVector2Array()
+		var out_bones := PackedInt32Array()
+		var out_weights := PackedFloat32Array()
+		var out_indices := PackedInt32Array()
+		for n: int in tris.size():
+			var old: int = tris[n] if flat else weld[tris[n]]
+			if not flat and remap.has(old):
+				out_indices.append(remap[old])
+				continue
+			remap[old] = out_verts.size()
+			out_indices.append(out_verts.size())
+			out_verts.append(verts[old])
+			out_normals.append(normals[old])
+			if group_name == "mask":
+				out_uvs.append(mask_uv(verts[old] - HEAD_ORIGIN))
+			elif group_name == "head":
+				var t: int = n / 3
+				var centre: Vector3 = (verts[tris[t * 3]] + verts[tris[t * 3 + 1]] + verts[tris[t * 3 + 2]]) / 3.0
+				var zone: int = head_zone_for(centre - HEAD_ORIGIN)
+				out_uvs.append(Vector2((float(zone) if zone <= MASK_ZONE_PLATE else 2.0) / 3.0 + 1.0 / 6.0, 0.5))
+			else:
+				out_uvs.append(Vector2((float(column[old]) + 0.5) / float(palette_colors.size()), 0.5))
+			for k: int in per_vertex:
+				out_bones.append(bones[old * per_vertex + k])
+				out_weights.append(weights[old * per_vertex + k])
+		var out: Array = []
+		out.resize(Mesh.ARRAY_MAX)
+		out[Mesh.ARRAY_VERTEX] = out_verts
+		out[Mesh.ARRAY_NORMAL] = out_normals
+		out[Mesh.ARRAY_TEX_UV] = out_uvs
+		out[Mesh.ARRAY_BONES] = out_bones
+		out[Mesh.ARRAY_WEIGHTS] = out_weights
+		out[Mesh.ARRAY_INDEX] = out_indices
+		if whole:
+			out[Mesh.ARRAY_INDEX] = EnemyLod._cluster_indices(out, MANE_CELL_M)
+		var part := ArrayMesh.new()
+		part.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+		part.surface_set_material(0, mesh.surface_get_material(0))
+		result[group_name] = part
+	_claw_split_cache[mesh] = result
+	return result
+
+
+## For each vertex, the first vertex at the same spot with the same colour and a normal within the
+## crease angle.
+static func _weld_map(verts: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray) -> PackedInt32Array:
+	var min_dot: float = cos(deg_to_rad(WELD_CREASE_DEG))
+	var seen: Dictionary = {} # [position, colour] -> indices of the vertices kept there
+	var out := PackedInt32Array()
+	out.resize(verts.size())
+	for i: int in verts.size():
+		var key: Array = [verts[i].snappedf(0.0001), colors[i].to_rgba32()]
+		if not seen.has(key):
+			seen[key] = PackedInt32Array()
+		var kept: PackedInt32Array = seen[key]
+		var found: int = -1
+		for other: int in kept:
+			if normals[other].dot(normals[i]) >= min_dot:
+				found = other
+				break
+		if found < 0:
+			found = i
+			kept.append(i)
+			seen[key] = kept
+		out[i] = found
+	return out
+
+
+## A vertex-colour palette under the comic shader; the mane gets a hair-thin ink hull.
+func _make_palette_mat(source: BaseMaterial3D, palette: Texture2D) -> ShaderMaterial:
+	var mat: ShaderMaterial = _make_model_mat(StandardMaterial3D.new())
+	mat.set_shader_parameter(&"albedo_color", Color.WHITE)
+	mat.set_shader_parameter(&"albedo_texture", palette)
+	if source != null and source.resource_name == MANE_MATERIAL_NAME:
+		(mat.next_pass as StandardMaterial3D).grow_amount = MANE_OUTLINE_GROW_M
+	return mat
 
 
 ## The head under the comic shader: crimson crown and skull, teal muzzle, tan neck (palette UVs).
@@ -416,7 +641,7 @@ func _make_head_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	return mat
 
 
-## The glb's painted material under the shared comic shader, with an ink hull.
+## A source material under the shared comic shader, with an ink hull.
 func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = COMIC_SHADER
@@ -448,7 +673,7 @@ func _make_model_mat(source: BaseMaterial3D) -> ShaderMaterial:
 	return mat
 
 
-## Paint zone at a point of the head's front view (x, y in the head's local space).
+## Paint zone at a point of the head's front view (x, y in head space).
 static func mask_zone_at(x: float, y: float) -> int:
 	var ex: float = (absf(x) - MASK_EYE_X) / MASK_EYE_HALF_W
 	# Slanted almond: the outer corner sits higher than the inner one.
@@ -506,59 +731,118 @@ static func head_zone_for(c: Vector3) -> int:
 	return MASK_ZONE_PLATE
 
 
-## Rebuilds a mesh with per-vertex UVs from `uv_for(vertex, triangle centroid)`.
-func _reuv_mesh(mi: MeshInstance3D, uv_for: Callable) -> void:
-	var src: ArrayMesh = mi.mesh as ArrayMesh
-	if src == null or src.get_surface_count() == 0:
-		return
-	if _reuv_cache.has(src):
-		mi.mesh = _reuv_cache[src]
-		return
-	var arr: Array = src.surface_get_arrays(0)
-	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	if idx.is_empty():
-		idx = PackedInt32Array(range(verts.size()))
-	var off: Vector3 = mi.position if mi.name == &"mask" else Vector3.ZERO
-	var out_v := PackedVector3Array()
-	var out_n := PackedVector3Array()
-	var out_uv := PackedVector2Array()
-	for t: int in idx.size() / 3:
-		var a: int = idx[t * 3]
-		var b: int = idx[t * 3 + 1]
-		var c: int = idx[t * 3 + 2]
-		var centre: Vector3 = (verts[a] + verts[b] + verts[c]) / 3.0 + off
-		for i: int in [a, b, c]:
-			out_v.append(verts[i])
-			out_n.append(norms[i] if norms.size() > i else Vector3.UP)
-			out_uv.append(uv_for.call(verts[i] + off, centre))
-	var out: Array = []
-	out.resize(Mesh.ARRAY_MAX)
-	out[Mesh.ARRAY_VERTEX] = out_v
-	out[Mesh.ARRAY_NORMAL] = out_n
-	out[Mesh.ARRAY_TEX_UV] = out_uv
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
-	mesh.surface_set_material(0, src.surface_get_material(0))
-	_reuv_cache[src] = mesh
-	mi.mesh = mesh
+## One spring-bone chain per mane lock (`hair_NN_1` to `hair_NN_3`, `_0` stays rigid). The README's
+## collision bodies are left out on purpose: each collider node cost ~0.5 ms a frame with 12 Claws
+## (16 of them: 8 ms), against a 1 ms budget, and at this stiffness the mane looks the same without.
+func _build_mane() -> void:
+	add_to_group(MANE_GROUP)
+	_mane_sim = SpringBoneSimulator3D.new()
+	_mane_sim.name = "Mane"
+	_claw_skeleton.add_child(_mane_sim)
+	var damping := Curve.new()
+	damping.add_point(Vector2(0.0, 1.0))
+	damping.add_point(Vector2(1.0, 0.4))
+	_mane_sim.setting_count = MANE_LOCKS
+	for i: int in MANE_LOCKS:
+		_mane_sim.set_root_bone_name(i, "hair_%02d_1" % i)
+		_mane_sim.set_end_bone_name(i, "hair_%02d_3" % i)
+		_mane_sim.set_extend_end_bone(i, true)
+		_mane_sim.set_end_bone_direction(i, SkeletonModifier3D.BONE_DIRECTION_PLUS_Y)
+		_mane_sim.set_end_bone_length(i, 0.12)
+		_mane_sim.set_stiffness(i, 1.4 if i <= 4 else 2.0)
+		_mane_sim.set_stiffness_damping_curve(i, damping)
+		_mane_sim.set_drag(i, 0.35)
+		_mane_sim.set_gravity(i, 0.0)
+		_mane_sim.set_radius(i, 0.022)
 
 
-## Anchor for the shared `ParryTell` starburst glint.
-func _add_tell_anchor(claw: Node3D, side: float) -> Node3D:
+func _bone_rest(bone: StringName) -> Transform3D:
+	return _claw_skeleton.get_bone_global_rest(_claw_skeleton.find_bone(bone))
+
+
+## The tree over the glb's own `AnimationPlayer`: `state` picks locomotion (idle and run blended by
+## speed), the seeked `claw_combo`, the parry stagger or a death; `hit` lays a one-shot flinch over it.
+func _build_claw_tree(model: Node) -> void:
+	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var clips: Array[StringName] = [&"idle", &"run", &"claw_combo", &"stagger", &"hit_react", &"death", &"death_weakpoint"]
+	if player == null or clips.any(func(clip: StringName) -> bool: return not player.has_animation(clip)):
+		push_error("JackalClawVisual: %s lacks its animations" % GLB_PATH)
+		return
+	var graph := AnimationNodeBlendTree.new()
+	for clip: StringName in clips:
+		var looping: bool = clip == &"idle" or clip == &"run"
+		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if looping else Animation.LOOP_NONE
+		var node := AnimationNodeAnimation.new()
+		node.animation = clip
+		graph.add_node(clip, node)
+	graph.add_node(&"run_speed", AnimationNodeTimeScale.new())
+	graph.add_node(&"loco", AnimationNodeBlend2.new())
+	graph.add_node(&"attack", AnimationNodeTimeSeek.new())
+	graph.add_node(&"death_speed", AnimationNodeTimeScale.new())
+	graph.add_node(&"weakpoint_speed", AnimationNodeTimeScale.new())
+	var inputs: Array[StringName] = [&"loco", &"attack", &"stagger", &"death", &"death_weakpoint"]
+	var state := AnimationNodeTransition.new()
+	state.input_count = inputs.size()
+	for i: int in inputs.size():
+		state.set_input_name(i, inputs[i])
+	state.set_input_reset(0, false)
+	state.xfade_time = CLAW_XFADE_S
+	graph.add_node(&"state", state)
+	var hit := AnimationNodeOneShot.new()
+	hit.fadein_time = CLAW_HIT_FADE_S
+	hit.fadeout_time = CLAW_HIT_FADE_S
+	graph.add_node(&"hit", hit)
+
+	graph.connect_node(&"run_speed", 0, &"run")
+	graph.connect_node(&"loco", 0, &"idle")
+	graph.connect_node(&"loco", 1, &"run_speed")
+	graph.connect_node(&"attack", 0, &"claw_combo")
+	graph.connect_node(&"death_speed", 0, &"death")
+	graph.connect_node(&"weakpoint_speed", 0, &"death_weakpoint")
+	var sources: Array[StringName] = [&"loco", &"attack", &"stagger", &"death_speed", &"weakpoint_speed"]
+	for i: int in sources.size():
+		graph.connect_node(&"state", i, sources[i])
+	graph.connect_node(&"hit", 0, &"state")
+	graph.connect_node(&"hit", 1, &"hit_react")
+	graph.connect_node(&"output", 0, &"hit")
+
+	_claw_tree = AnimationTree.new()
+	_claw_tree.name = "AnimationTree"
+	_claw_tree.tree_root = graph
+	_claw_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	player.get_parent().add_child(_claw_tree)
+	_claw_tree.anim_player = _claw_tree.get_path_to(player)
+	_claw_tree.active = true
+	_claw_tree.set(&"parameters/death_speed/scale", DEATH_SPEED)
+	_claw_tree.set(&"parameters/weakpoint_speed/scale", DEATH_WEAKPOINT_SPEED)
+	_claw_tree.set(&"parameters/state/transition_request", "loco")
+	_claw_tree.advance(0.0)
+	_lift_mask(0.0)
+
+
+## Anchor for the shared `ParryTell` glint: the blade tip (the claw vertex farthest from the hand),
+## riding the hand bone.
+func _add_tell_anchor(bone_name: StringName, claw: MeshInstance3D) -> Node3D:
+	var rest: Transform3D = _bone_rest(bone_name)
+	var tip: Vector3 = rest.origin
+	for v: Vector3 in claw.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if v.distance_squared_to(rest.origin) > tip.distance_squared_to(rest.origin):
+			tip = v
+	var attachment := BoneAttachment3D.new()
+	attachment.name = "TellBone_%s" % bone_name
+	_claw_skeleton.add_child(attachment)
+	attachment.bone_name = String(bone_name)
 	var anchor := Node3D.new()
 	anchor.name = "ParryTellAnchor"
-	anchor.position = CLAW_TIP_OFFSET * Vector3(side, 1.0, 1.0)
-	claw.add_child(anchor)
+	anchor.transform = rest.affine_inverse() * Transform3D(Basis.IDENTITY, tip)
+	attachment.add_child(anchor)
 	return anchor
 
 
 ## Electric cyan (#36f0ff) slash ring around the blades while the swipe can be parried.
-func _add_tell_arc(claw: Node3D, side: float) -> Node3D:
+func _add_tell_arc(anchor: Node3D, side: float) -> Node3D:
 	var group := Node3D.new()
 	group.name = "TellArc"
-	group.position = CLAW_TIP_OFFSET * Vector3(side, 1.0, 1.0)
 	group.visible = false
 	var ring := MeshInstance3D.new()
 	ring.name = "SlashRing"
@@ -571,42 +855,8 @@ func _add_tell_arc(claw: Node3D, side: float) -> Node3D:
 	ring.material_override = _mat_tell_arc
 	ring.rotation = Vector3(deg_to_rad(72.0), 0.0, deg_to_rad(25.0 * side))
 	group.add_child(ring)
-	claw.add_child(group)
+	anchor.add_child(group)
 	return group
-
-
-func _build_leg(
-	leg_name: String,
-	x_offset: float,
-	mat_leg: StandardMaterial3D,
-	mat_knee: StandardMaterial3D,
-	mat_claws: StandardMaterial3D,
-) -> Node3D:
-	var pivot := Node3D.new()
-	pivot.name = leg_name
-	pivot.position = Vector3(x_offset, 0.72, 0.04)
-	# Digitigrade thigh angled forward, shin angled back, clawed paw flat on floor.
-	_body_meshes.append(_add_box(pivot, "Thigh", Vector3(0.22, 0.42, 0.24), Vector3(0.0, -0.18, -0.06), Vector3(deg_to_rad(-24.0), 0.0, 0.0), mat_leg))
-	_body_meshes.append(_add_box(pivot, "KneeCap", Vector3(0.20, 0.16, 0.16), Vector3(0.0, -0.34, -0.18), Vector3.ZERO, mat_knee))
-	_body_meshes.append(_add_box(pivot, "Shin", Vector3(0.17, 0.44, 0.18), Vector3(0.0, -0.50, 0.02), Vector3(deg_to_rad(24.0), 0.0, 0.0), mat_leg))
-	_body_meshes.append(_add_box(pivot, "Foot", Vector3(0.22, 0.10, 0.34), Vector3(0.0, -0.67, -0.08), Vector3.ZERO, mat_leg))
-	_add_box(pivot, "ToeClaws", Vector3(0.22, 0.08, 0.14), Vector3(0.0, -0.68, -0.26), Vector3.ZERO, mat_claws)
-	return pivot
-
-
-func _make_comic_mat(albedo: Color, outline_grow: float) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = albedo
-	mat.roughness = 0.92
-	mat.metallic = 0.05
-	var outline := StandardMaterial3D.new()
-	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	outline.cull_mode = BaseMaterial3D.CULL_FRONT
-	outline.grow = true
-	outline.grow_amount = outline_grow
-	outline.albedo_color = INK_COLOR
-	mat.next_pass = outline
-	return mat
 
 
 func _add_box(
