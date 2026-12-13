@@ -49,7 +49,8 @@ func test_cancel_pending_finishes_the_waiting_spawn() -> void:
 	chute.free()
 
 
-## The chute leaves the tree before its arena does, so the resumed spawn must not look like a failed one.
+## The chute leaves the tree before its arena does, so the resumed spawn must not look like a failed one: on the
+## last wave that would clear the arena (saves, doors, music) while the level is being torn down.
 func test_freeing_a_level_mid_tell_does_not_advance_the_arena() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var level := Node3D.new()
@@ -65,7 +66,7 @@ func test_freeing_a_level_mid_tell_does_not_advance_the_arena() -> void:
 	entry.spawn_marker_names = [&"Chute"] as Array[StringName]
 	var wave := ArenaWaveScript.new()
 	wave.spawns = [entry]
-	arena.waves = [wave, wave] as Array[ArenaWaveScript]
+	arena.waves = [wave] as Array[ArenaWaveScript]
 	arena.call(&"refresh_references")
 	await tree.process_frame
 	var seen: Array[String] = []
