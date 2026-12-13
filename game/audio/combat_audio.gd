@@ -21,6 +21,7 @@ const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
 
 const CUE_PARRY_CLANG := &"parry_clang"
+## The parry chime is the only sound allowed to ring at G6/D7/G7 (#845): it means "press parry now".
 const CUE_PARRY_CHIME := &"parry_chime"
 const CUE_PARRY_SWING := &"parry_swing"
 const CUE_MELEE_HIT := &"melee_hit"

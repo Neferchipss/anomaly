@@ -17,14 +17,14 @@ enum Subpanel { NONE, DEMOS, OPTIONS, LEVELS, CREDITS }
 ## Level 1's entry scene. Swap this when the stitched Level 1 exists.
 const LEVEL_1_SCENE := "res://levels/level1/level_1.tscn"
 const LEVEL_3_SCENE := "res://levels/level3/level_3.tscn"
+const BOSS_SCENE := "res://levels/boss/boss_stage.tscn"
 
 ## In `Progress.LEVELS` order. An empty or missing scene shows as "Not built yet".
 const LEVEL_CATALOG: Array[Dictionary] = [
-	{"name": "Abandoned Outskirts", "path": LEVEL_1_SCENE},
-	{"name": "Outpost 1", "path": "res://levels/level2/level_2.tscn"},
-	{"name": "The Street", "path": LEVEL_3_SCENE},
-	{"name": "Outpost 2", "path": "res://levels/level4/level_4.tscn"},
-	{"name": "Inside the Factory", "path": "res://levels/level5/level_5.tscn"},
+	{"name": "Outskirts to the Junkyard", "path": LEVEL_1_SCENE},
+	{"name": "Junkyard to the Street", "path": "res://levels/level2/level_2.tscn"},
+	{"name": "Outpost into the Factory", "path": LEVEL_3_SCENE},
+	{"name": "The Heart of the Wreck", "path": BOSS_SCENE},
 ]
 
 ## Design resolution matching hud.gd (project has no stretch mode).
@@ -198,7 +198,21 @@ func _ready() -> void:
 	_fit_to_viewport()
 
 	open_main()
+	_hook_sounds()
 	_play_button.grab_focus()
+
+
+## Level starts stamp harder than other buttons; the two BACKs tick lower.
+func _hook_sounds() -> void:
+	for button: Button in [_play_button as Button] + _level_rows + _demo_buttons:
+		button.set_meta(UiSfx.META, &"start_game")
+	for row: LevelRowScript in _level_rows:
+		row.ledger_button.set_meta(UiSfx.META, &"") # the page has its own sound
+	_levels_back_button.set_meta(UiSfx.META, &"back")
+	if _demos_enabled:
+		_demos_back_button.set_meta(UiSfx.META, &"back")
+	UiSfx.hook(self)
+	UiSfx.hush()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -217,6 +231,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif _active_subpanel == Subpanel.LEVELS:
 				return_target = _level_select_button
 			open_main()
+			UiSfx.play(&"back")
 			return_target.grab_focus()
 			get_viewport().set_input_as_handled()
 			return
@@ -360,7 +375,7 @@ func refresh_play_entry() -> void:
 	if first_open >= 0 and any_done:
 		_play_mode = &"continue"
 		_play_level_index = first_open
-		_play_button.text = "CONTINUE · LEVEL %d" % (first_open + 1)
+		_play_button.text = "CONTINUE · BOSS" if Progress.LEVELS[first_open] == &"boss" else "CONTINUE · LEVEL %d" % (first_open + 1)
 	elif first_open >= 0:
 		_play_mode = &"new"
 		_play_level_index = 0
@@ -582,7 +597,16 @@ func _wire_levels_focus() -> void:
 		items[i].focus_neighbor_bottom = items[i].get_path_to(next_ctrl)
 		items[i].focus_neighbor_left = items[i].get_path_to(_level_select_button)
 		if items[i] is LevelRowScript and not (items[i] as LevelRowScript).disabled:
-			var lb: Button = (items[i] as LevelRowScript).ledger_button
+			var row := items[i] as LevelRowScript
+			# The boss row has no Ledger button: "right" goes to Bad Ideas, when that shows.
+			if not row.has_ledger_page():
+				if row.bad_ideas_button.visible:
+					row.focus_neighbor_right = row.get_path_to(row.bad_ideas_button)
+					row.bad_ideas_button.focus_neighbor_left = row.bad_ideas_button.get_path_to(row)
+				else:
+					row.focus_neighbor_right = row.get_path_to(row)
+				continue
+			var lb: Button = row.ledger_button
 			items[i].focus_neighbor_right = items[i].get_path_to(lb)
 			lb.focus_neighbor_left = lb.get_path_to(items[i])
 			lb.focus_neighbor_top = lb.get_path_to(prev_ctrl)

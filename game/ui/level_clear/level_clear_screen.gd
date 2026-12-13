@@ -14,27 +14,29 @@ const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
 const GROUP_DEATH_SCREEN := &"death_screen"
 const LEVEL_NAMES: Dictionary[StringName, String] = {
-	&"level_1": "Abandoned Outskirts",
-	&"level_2": "Outpost 1",
-	&"level_3": "The Street",
-	&"level_4": "Outpost 2",
-	&"level_5": "Inside the Factory",
+	&"level_1": "Outskirts to the Junkyard",
+	&"level_2": "Junkyard to the Street",
+	&"level_3": "Outpost into the Factory",
+	&"boss": "The Heart of the Wreck",
 }
 ## Level id -> entry scene of the level after it. `ENDING_LEVEL` has no entry.
 const NEXT_LEVEL_SCENES: Dictionary[StringName, String] = {
 	&"level_1": "res://levels/level2/level_2.tscn",
 	&"level_2": "res://levels/level3/level_3.tscn",
-	&"level_3": "res://levels/level4/level_4.tscn",
-	&"level_4": "res://levels/level5/level_5.tscn",
+	&"level_3": "res://levels/boss/boss_stage.tscn",
 }
-## The last level ends on its own ending screen, so it opens no card.
-const ENDING_LEVEL := &"level_5"
+## The boss stage ends on its own ending screen, so it opens no card.
+const ENDING_LEVEL := &"boss"
 const UPGRADES_SCENE_PATH := "res://ui/skills/upgrades_screen.tscn"
 const COMING_SOON_TEXT := "NEXT LEVEL · COMING SOON"
 const OPEN_ANIM_S := 0.18
 const SLAM_START_SCALE := Vector2(1.35, 1.35)
 ## The Ledger strip types in over this long at most (D-006 C §6: the whole card is done in 5 s).
 const STRIP_ANIM_S := 1.5
+## Gap between the counting ticks while the strip types in.
+const TALLY_TICK_S := 0.09
+## The NEW BEST stamp lands after the sting's first hit.
+const NEW_BEST_DELAY_S := 0.8
 const TICK := "✓"
 
 ## Set false in headless tests so the runner tree is not replaced.
@@ -55,6 +57,7 @@ var _fresh_points: Dictionary = {}
 ## `level:` and `feat:` points paid since the last card (#1655).
 var _fresh_skill_points: int = 0
 var _strip_tween: Tween = null
+var _tally_tween: Tween = null
 ## The Upgrades screen while it is open over the card.
 var _upgrades: Node = null
 
@@ -98,6 +101,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 	_root.visible = false
+	UiSfx.hook(self)
 
 
 func _exit_tree() -> void:
@@ -156,6 +160,7 @@ func open(level_id: StringName, time_sec: float) -> void:
 	if _is_open or level_id == ENDING_LEVEL or _death_screen_up():
 		return
 	_is_open = true
+	UiSfx.play(&"level_clear_sting")
 	_previous_mouse_mode = Input.mouse_mode
 	_has_saved_mouse_mode = true
 	get_tree().paused = true
@@ -168,7 +173,7 @@ func open(level_id: StringName, time_sec: float) -> void:
 	_new_best.visible = time_sec > 0.0 and best != Progress.NO_TIME and time_sec <= best
 
 	_next_scene = NEXT_LEVEL_SCENES.get(level_id, "")
-	# Only offered once its scene file exists, so Levels 4 and 5 light up when they merge.
+	# Only offered once its scene file exists, so a missing level shows "coming soon".
 	if not _next_scene.is_empty() and not bool(scene_exists.call(_next_scene)):
 		_next_scene = ""
 	_next_button.disabled = _next_scene.is_empty()
@@ -184,6 +189,9 @@ func open(level_id: StringName, time_sec: float) -> void:
 	_root.visible = true
 	_focus_first()
 	_play_slam()
+	if _new_best.visible:
+		var stamp: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		stamp.tween_callback(UiSfx.play.bind(&"new_best")).set_delay(NEW_BEST_DELAY_S)
 	opened.emit()
 
 
@@ -192,6 +200,9 @@ func skip_strip() -> void:
 	if _strip_tween != null and _strip_tween.is_valid():
 		_strip_tween.kill()
 	_strip_tween = null
+	if _tally_tween != null and _tally_tween.is_valid():
+		_tally_tween.kill()
+	_tally_tween = null
 	_marks_label.visible_ratio = 1.0
 	_point_label.visible_ratio = 1.0
 
@@ -291,6 +302,8 @@ func _show_strip(level_id: StringName) -> void:
 	_strip_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_strip_tween.tween_property(_marks_label, ^"visible_ratio", 1.0, STRIP_ANIM_S * 0.7)
 	_strip_tween.tween_property(_point_label, ^"visible_ratio", 1.0, STRIP_ANIM_S * 0.3)
+	_tally_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_loops(floori(STRIP_ANIM_S / TALLY_TICK_S))
+	_tally_tween.tween_callback(UiSfx.play.bind(&"tally_tick")).set_delay(TALLY_TICK_S)
 
 
 func _on_skill_point_awarded(source_id: StringName, amount: int) -> void:

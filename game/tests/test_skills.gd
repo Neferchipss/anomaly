@@ -161,7 +161,7 @@ func test_fork_needs_three_nodes_and_forks_open_and_locks_the_other_side() -> vo
 		fail("forks stay shut before level 3")
 	if s.call(&"can_buy", &"deadeye"):
 		fail("a fork needs forks_open()")
-	Events.arena_started.emit(&"l3_a1_slanted_bazaar")
+	Events.level_completed.emit(&"level_2", 60.0)
 	Events.arena_cleared.emit(&"l3_a1_slanted_bazaar")
 	if not s.call(&"forks_open"):
 		fail("forks open from the start of level 3")
@@ -353,6 +353,7 @@ func _load_hand_made(owned: Array, paid: Dictionary, level_reached: int) -> Node
 	var cfg := ConfigFile.new()
 	cfg.set_value("skills", "owned", owned)
 	cfg.set_value("skills", "paid", paid)
+	cfg.set_value("skills", "format", 2)
 	cfg.set_value("skills", "level_reached", level_reached)
 	cfg.save(TEST_PATH)
 	var made: Node = _spawn()

@@ -42,3 +42,7 @@ The sheet's teal mask becomes **amber `#ffb21f`** (weakpoint colour, art bible);
 - [ ] Mask is the only amber; no cyan, rage red or acid green
 - [ ] Mask centre inside `MaskHitbox`; feet on the floor
 - [ ] 8k–15k triangles, 1 × 2K set
+
+## Rigged model in game (#955)
+
+The coded clips hunch lower than the sculpt pose the `MaskHitbox` was placed on: check what share of the posed mask sits inside the collider per clip (run was 47% before the spine correction in `jackal_claw_visual.gd`). Cyan tell and mask read from the player eye in `enemies/jackal_claw/proof/claw_rig_strip_proof.tscn`.

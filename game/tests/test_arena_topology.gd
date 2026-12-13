@@ -35,10 +35,6 @@ const KNOWN_GAPS: Dictionary = {
 	"L3 A1 Slanted Bazaar": [
 		{"near": "Perch_P4", "at": Vector2(8.8, -20.4), "why": "east perch P4 reached by one ramp cell; the hook above it is not counted"},
 	],
-	"L3 A2 Overpass Plaza": [
-		{"near": "EastMidTerraceSupport", "at": Vector2(20.8, 9.9), "why": "floor notch under the east mid terrace (7 cells) reached through one cell"},
-		{"near": "WestMidTerraceSupport", "at": Vector2(-20.8, 9.9), "why": "floor notch under the west mid terrace (7 cells) reached through one cell"},
-	],
 }
 
 const BakeCsg := preload("res://tools/bake_csg.gd")

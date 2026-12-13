@@ -1,6 +1,6 @@
 # Player movement audio (footsteps, jump, landing)
 
-Used by `game/audio/player/` (#607). Sounds are synthesised (`player_sfx_synth.gd`), numbers in `Tune.data.player_footstep_*`.
+Used by `game/audio/player/` (#607). Footsteps and hurt are recorded takes in `game/audio/sfx/player/` (#845, five surfaces); jump and landing are synthesised (`player_sfx_synth.gd`), numbers in `Tune.data.player_footstep_*`.
 
 ## References (written sources, checked on 2026-12-10)
 | Source | Where | What it says | What we take |

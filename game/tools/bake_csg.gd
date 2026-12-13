@@ -11,6 +11,8 @@ extends SceneTree
 ##   (same transform; a `BoxShape3D` of the same size for a `CSGBox3D`, a `ConvexPolygonShape3D` of the mesh points for
 ##   anything else, never a trimesh), collision layer/mask copied (1/1 on main);
 ## - the CSG nodes are removed; everything else (markers, lights, props, instanced scenes) stays at its path.
+## - A CSG with art hung on it (non-CSG children) leaves a `Node3D` of the same name holding that art. A CSG with
+##   `layers = 0` (collision only, the art draws instead) is collided but not drawn.
 ## - A "scope" is a node path (relative to the piece root) that stays its own group: its own merged meshes and its own
 ##   `StaticBody3D`, so a script that finds or strips that node (`Level1.STRIP`, `wreck_path`) takes all of it along. A
 ##   scope that is itself a CSG node becomes a `StaticBody3D` with the same name, transform and parent.
@@ -28,6 +30,8 @@ extends SceneTree
 
 const BODY_NAME := "BakedCollision"
 const MESHES_NAME := "BakedMeshes"
+## Set on every baked CollisionShape3D: the blockout path of its CSG node, so tests can still find it by group.
+const SOURCE_META := &"csg_path"
 ## Vertices closer than this are one point of a convex shape.
 const POINT_EPS := 0.0005
 
@@ -176,7 +180,10 @@ static func _check_supported(csg: CSGShape3D) -> String:
 		return "%s: %s is not supported" % [path, csg.get_class()]
 	for child: Node in csg.get_children():
 		if not (child is CSGShape3D):
-			return "%s has a non-CSG child %s" % [path, child.name]
+			# Art hung on a greybox box (a facade, a kit shell): the box becomes a plain holder, see `_retire`.
+			if csg is CSGCombiner3D:
+				return "%s has a non-CSG child %s" % [path, child.name]
+			continue
 		if not (csg is CSGCombiner3D):
 			return "%s has a CSG child" % path
 	var b: Basis = csg.transform.basis
@@ -209,7 +216,7 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 	var tools: Dictionary = {}  # key -> SurfaceTool
 	var key_material: Dictionary = {}
 	var key_shadow: Dictionary = {}
-	var shapes: Array = []  # [name, xform, Shape3D]
+	var shapes: Array = []  # [name, xform, Shape3D, source CSG path]
 	var layer: int = -1
 	var mask: int = -1
 	var used_names: Dictionary = {}
@@ -238,7 +245,7 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 			own.visible = csg.visible
 			own.cast_shadow = csg.cast_shadow
 			kept.append([csg.get_parent(), csg.get_index(), own])
-		elif csg.visible or csg == ref:  # a scope node's own visibility moves to its holder, below
+		elif (csg.visible or csg == ref) and csg.layers != 0:  # a scope node's own visibility moves to its holder, below
 			var key: String = "%d|%d" % [material.get_instance_id() if material != null else 0, csg.cast_shadow]
 			if not tools.has(key):
 				tools[key] = SurfaceTool.new()
@@ -257,7 +264,7 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 			var shape: Shape3D = (mesh as ArrayMesh).create_trimesh_shape() if str(root.get_path_to(csg)) in trimeshes \
 					else _shape_for(csg, mesh)
 			var shape_name: String = _unique_name(csg, ref, used_names)
-			shapes.append([shape_name, xf, shape])
+			shapes.append([shape_name, xf, shape, str(root.get_path_to(csg))])
 
 	# Build the new nodes.
 	var is_csg_scope: bool = ref is CSGShape3D
@@ -280,13 +287,13 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 		parent.remove_child(old)
 		parent.add_child(holder)
 		parent.move_child(holder, index)
+		_move_children(old, holder)
 		old.free()
 		mesh_parent = holder
 	else:
 		for m: CSGShape3D in members:
 			if is_instance_valid(m):
-				m.get_parent().remove_child(m)
-				m.free()
+				_retire(m)
 		if not shapes.is_empty():
 			body = StaticBody3D.new()
 			body.name = BODY_NAME
@@ -339,9 +346,42 @@ static func _bake_group(root: Node3D, scope: String, members: Array[CSGShape3D],
 		cs.name = "Shape" if is_csg_scope else String(entry[0])
 		cs.transform = entry[1] as Transform3D
 		cs.shape = entry[2] as Shape3D
+		cs.set_meta(SOURCE_META, String(entry[3]))
 		body.add_child(cs)
 		stats["shapes"] = int(stats["shapes"]) + 1
 	return ""
+
+
+## Removes a baked CSG node. One that holds art (non-CSG children) leaves a plain `Node3D` with its name, place,
+## transform and visibility, so the art and every node path through it stay.
+static func _retire(csg: CSGShape3D) -> void:
+	var parent: Node = csg.get_parent()
+	var index: int = csg.get_index()
+	parent.remove_child(csg)
+	if csg.get_child_count() > 0:
+		var holder := Node3D.new()
+		holder.name = csg.name
+		holder.transform = csg.transform
+		holder.visible = csg.visible
+		parent.add_child(holder)
+		parent.move_child(holder, index)
+		_move_children(csg, holder)
+	csg.free()
+
+
+static func _move_children(from: Node, to: Node) -> void:
+	for child: Node in from.get_children():
+		# The owner is set again by _own_all; keeping it across the move only makes Godot warn.
+		_disown(child, child.owner)
+		from.remove_child(child)
+		to.add_child(child)
+
+
+static func _disown(node: Node, root: Node) -> void:
+	if root != null and node.owner == root:
+		node.owner = null
+	for child: Node in node.get_children():
+		_disown(child, root)
 
 
 static func _shape_for(csg: CSGShape3D, mesh: Mesh) -> Shape3D:

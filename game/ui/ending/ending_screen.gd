@@ -1,8 +1,8 @@
 class_name EndingScreen
 extends CanvasLayer
-## "THE END" card after Level 5: NEFER's ending line, best time per level with the total, Credits and
-## Main menu. Same pause and mouse handling as `LevelClearScreen`. Instance it once in Level 5.
-## Opens once on `Events.level_completed(&"level_5", t)`, never over the death screen.
+## "THE END" card after the boss: NEFER's ending line, best time per level with the total, Credits and
+## Main menu. Same pause and mouse handling as `LevelClearScreen`. Instance it once in the boss stage.
+## Opens once on `Events.level_completed(&"boss", t)`, never over the death screen.
 
 signal opened()
 signal closed()
@@ -72,6 +72,7 @@ func _ready() -> void:
 	_credits_button.pressed.connect(open_credits)
 	_menu_button.pressed.connect(go_to_main_menu)
 	add_to_group(GROUP_END_CARD)
+	UiSfx.hook(self)
 	for button: Button in _buttons():
 		# Godot draws "focus" over the text, so the focused look is swapped into "normal".
 		var focused := button.get_theme_stylebox(&"hover").duplicate() as StyleBoxFlat
@@ -197,7 +198,7 @@ func go_to_main_menu() -> void:
 		SceneLoader.go(MAIN_MENU_SCENE_PATH)
 
 
-## Sum of the five best times, or `Progress.NO_TIME` while any level is unfinished.
+## Sum of all the best times, or `Progress.NO_TIME` while any level is unfinished.
 static func total_time(save: Progress) -> float:
 	var total: float = 0.0
 	for id: StringName in Progress.LEVELS:
@@ -240,11 +241,11 @@ func _fill_table(run_time_sec: float) -> void:
 	_add_row("Total", "TOTAL", "", LevelClearScreen.format_time(total_time(save)), COL_SUNSET, 27)
 
 
-## The final level's Ledger result and the points it paid: no Level Clear card opens for it.
+## The boss has no Ledger page, so only the points it paid show (a final level with one shows its result too): no Level Clear card opens for it.
 func _show_rewards() -> void:
 	var source: Node = ledger if ledger != null else get_node_or_null(^"/root/Ledger")
-	_strip_label.visible = source != null
-	if source != null:
+	_strip_label.visible = source != null and Ledger.LEVEL_IDS.has(String(FINAL_LEVEL))
+	if _strip_label.visible:
 		_strip_label.text = LevelClearScreen.strip_text(source.call(&"get_level", FINAL_LEVEL))
 	_skill_points_label.visible = _fresh_skill_points > 0
 	_skill_points_label.text = LevelClearScreen.points_text(_fresh_skill_points)
