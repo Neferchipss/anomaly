@@ -25,11 +25,6 @@ const KNOWN_GAPS := {
 		"target": "1.0-2.0 s (about 1.5 s)",
 		"note": "60 HP / 12 dmg = 5 rounds at 10/s",
 	},
-	"brute_weakpoint_path_pistol": {
-		"computed": "3.00 s",
-		"target": "4.5-8 s (about 6 s)",
-		"note": "drum 400 + tank 300 weakpoint damage at 75 per pistol weakpoint hit = 10 shots at 3/s",
-	},
 }
 
 var _failed: Array[String] = []

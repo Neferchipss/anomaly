@@ -46,7 +46,7 @@ func test_hp_from_tuning() -> void:
 	_cleanup(root)
 
 
-func test_drum_breaks_at_400_and_gatling_never_fires_again() -> void:
+func test_drum_breaks_at_500_and_gatling_never_fires_again() -> void:
 	var root := _make_arena_root()
 	var target := _add_target(root)
 	var brute: Node3D = BruteScene.instantiate()
@@ -60,7 +60,7 @@ func test_drum_breaks_at_400_and_gatling_never_fires_again() -> void:
 	var drum: Node = brute.call(&"get_drum_hitbox")
 	if not bool(drum.get(&"is_weakpoint")):
 		fail("drum must be a weakpoint")
-	# Raw 60 -> 150 weakpoint damage per hit (x2.5): 300 after two hits, 450 after three.
+	# Raw 60 -> 150 weakpoint damage per hit (x2.5): 300 after two hits, 450 after three, 500 with a final 50.
 	var d1: float = float(drum.call(&"hit", 60.0, null))
 	await _real_seconds(0.08)
 	var d2: float = float(drum.call(&"hit", 60.0, null))
@@ -71,8 +71,12 @@ func test_drum_breaks_at_400_and_gatling_never_fires_again() -> void:
 		fail("drum broke early at %s weakpoint damage" % drum.get(&"weakpoint_damage_taken"))
 	drum.call(&"hit", 60.0, null)
 	await _real_seconds(0.08)
+	if bool(brute.call(&"is_drum_broken")):
+		fail("drum broke early at 450 weakpoint damage")
+	drum.call(&"hit", 20.0, null)
+	await _real_seconds(0.08)
 	if not bool(brute.call(&"is_drum_broken")) or broken_count[0] != 1:
-		fail("drum should break after 400+ weakpoint damage (taken %s, signals %s)" % [
+		fail("drum should break after 500 weakpoint damage (taken %s, signals %s)" % [
 			drum.get(&"weakpoint_damage_taken"), broken_count[0]
 		])
 	if not bool(drum.get(&"is_weakpoint")):
@@ -112,7 +116,7 @@ func test_drum_break_mid_sweep_stops_fire() -> void:
 		_cleanup(root)
 		return
 	var drum: Node = brute.call(&"get_drum_hitbox")
-	for _i: int in 3:
+	for _i: int in 4:
 		drum.call(&"hit", 60.0, null)
 		await _real_seconds(0.06)
 	var shots: int = int(brute.call(&"get_shots_fired"))
