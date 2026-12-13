@@ -162,6 +162,11 @@ func _should_defer_death_on_hit(amount: float, _source: Node, is_weakpoint: bool
 	return is_weakpoint and amount > 0.0 and is_bottle_volatile()
 
 
+## True while a burst bottle corkscrews the Pouncer toward its blast: the death lands then.
+func is_death_pending() -> bool:
+	return not is_dead and _state == State.CORKSCREW
+
+
 func _on_damaged(_amount: float, source: Node, is_weakpoint: bool) -> void:
 	if is_weakpoint and is_bottle_volatile():
 		_burst_source = source
@@ -480,9 +485,42 @@ func _explode() -> void:
 		var center: Vector3 = (node as Node3D).global_position + Vector3.UP
 		if node is EnemyBase:
 			center = (node as EnemyBase).get_hit_center()
-		if center.distance_to(origin) <= tune.pouncer_explosion_radius_m and node.has_method(&"apply_damage"):
+		if center.distance_to(origin) <= tune.pouncer_explosion_radius_m and node.has_method(&"apply_damage") \
+				and _blast_reaches(origin, node as Node3D, center):
 			node.call(&"apply_damage", tune.pouncer_explosion_damage, self)
 	exploded.emit(origin)
+
+
+## "No hits through walls" (DESIGN.md, Decided 2026-12-11; #1628): the blast reaches an enemy when a
+## ray from the blast to its hit centre, or failing that to 0.25 m above its feet, meets no level
+## geometry. Only `StaticBody3D`, `CSGShape3D` and `GridMap` block; enemies and everything else don't.
+func _blast_reaches(origin: Vector3, node: Node3D, center: Vector3) -> bool:
+	if not is_inside_tree():
+		return true
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if space == null:
+		return true
+	if not _wall_between(space, origin, center):
+		return true
+	return not _wall_between(space, origin, node.global_position + Vector3.UP * 0.25)
+
+
+func _wall_between(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> bool:
+	var exclude: Array[RID] = []
+	# Step past anything that isn't level geometry; a handful of bodies is the most a blast meets.
+	for _i: int in 16:
+		var query := PhysicsRayQueryParameters3D.create(from, to)
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return false
+		var collider: Object = hit.get("collider")
+		# enemy weakpoint plates are StaticBody3D too, but an enemy never shields another
+		if not collider is EnemyWeakpointHurtbox \
+				and (collider is StaticBody3D or collider is CSGShape3D or collider is GridMap):
+			return true
+		exclude.append(hit.get("rid"))
+	return false
 
 
 ## Drops the tell, the whistle, the parry window and the melee token.
