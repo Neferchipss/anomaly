@@ -660,7 +660,12 @@ switch (cmd) {
       // 25 min limit (#1695, #1722, #1196 were cut off). The merge train runs the whole suite before anything merges.
       if (process.argv.includes('--list')) {
         const ALWAYS_RUN = ['test_boot.gd', 'test_no_missing_resources.gd', 'test_credits_screen.gd', 'test_tuning_fields_used.gd', 'test_group_wiring.gd'];
-        console.log([...new Set([...only, ...ALWAYS_RUN])].join(','));
+        // and every quick test: the 162 files under 0.4 s take 14 s together, and whole-repo checks such as
+        // test_lane_file_paths relate to no changed file by name (2026-12-13: five trains lost to misses like that)
+        let timings = {};
+        try { timings = JSON.parse(readFileSync(join(cwd, 'game/tests/shard_timings.json'), 'utf8')); } catch {}
+        const quick = Object.keys(timings).filter((t) => timings[t] <= 400 && existsSync(join(cwd, 'game/tests', t)));
+        console.log([...new Set([...only, ...ALWAYS_RUN, ...quick])].join(','));
         break;
       }
       if (!only.length) { console.log('No related tests: nothing to run locally. the whole suite runs on the merge train.'); break; }
