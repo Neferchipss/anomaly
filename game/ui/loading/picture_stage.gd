@@ -1,11 +1,13 @@
 extends Node3D
-## Stage for a loading picture (#2034): one of the game's own levels, its player and HUD put away, and
-## its enemies standing where the shot list says. `tools/screenshot_rig.tscn` loads a stage scene and
-## places the camera; `render_pictures.mjs` runs it for all four levels.
+## Stage for a loading picture (#2034): one of the game's own levels, its HUD put away, and its enemies
+## standing where the stage says. The picture is what the player sees on arrival: the stage makes the
+## player's own camera the current one. `tools/screenshot_rig.tscn` loads a stage and saves the frame;
+## `render_pictures.mjs` runs it for all four levels.
 
 ## The level to show.
 @export_file("*.tscn") var level_scene: String = ""
-## Each entry: {"scene": enemy scene path, "position": [x, y, z], "yaw": degrees}.
+## Each entry: {"scene": enemy scene path, "position": [x, y, z], "yaw": degrees}. `position` is from
+## the player (x right, -z ahead); the enemy is put on the floor under it.
 @export var enemies: Array[Dictionary] = []
 
 
@@ -19,7 +21,9 @@ func _ready() -> void:
 	for layer: Node in level.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).visible = false
 	var player: Node = level.get_node_or_null(^"Player")
+	var origin := Transform3D.IDENTITY
 	if player is Node3D:
+		origin = (player as Node3D).global_transform
 		(player as Node3D).visible = false
 		player.process_mode = Node.PROCESS_MODE_DISABLED
 	# The floor is only in the physics space after a step.
@@ -36,13 +40,16 @@ func _ready() -> void:
 		enemy.process_mode = Node.PROCESS_MODE_DISABLED
 		level.add_child(enemy)
 		var at: Array = entry.get("position", [0, 0, 0])
-		var spot := Vector3(float(at[0]), float(at[1]), float(at[2]))
-		# "y" is a height to drop from: the enemy stands on the first floor the ray meets.
+		var spot: Vector3 = origin * Vector3(float(at[0]), float(at[1]), float(at[2]))
 		var hit: Dictionary = _floor_under(spot)
 		enemy.global_position = hit.get("position", spot)
 		enemy.rotation_degrees.y = float(entry.get("yaw", 0.0))
 		if enemy.is_in_group(&"enemy"):
 			enemy.remove_from_group(&"enemy")
+	if player != null:
+		for camera: Node in player.find_children("*", "Camera3D", true, false):
+			(camera as Camera3D).make_current()
+			break
 
 
 func _floor_under(from: Vector3) -> Dictionary:
