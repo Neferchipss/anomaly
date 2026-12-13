@@ -22,6 +22,6 @@ glb_path = "res://art/weapons/multi_f.glb"
 
 [node name="Muzzle" type="Marker3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0919, -0.0638, -0.3634)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.097, -0.0715, -0.2492)
 
 [node name="WeaponAudio" parent="." instance=ExtResource("6_audio")]

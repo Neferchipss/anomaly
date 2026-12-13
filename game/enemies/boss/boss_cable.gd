@@ -733,9 +733,7 @@ func _apply_rig_materials() -> void:
 				var mat := ShaderMaterial.new()
 				mat.shader = COMIC_SHADER
 				mat.set_shader_parameter(&"albedo_color", (source as BaseMaterial3D).albedo_color)
-				mat.set_shader_parameter(&"band_mid_brightness", 0.70)
-				mat.set_shader_parameter(&"band_shadow_brightness", 0.48)
-				mat.set_shader_parameter(&"shadow_tint_strength", 0.30)
+				CharacterLook.apply(mat)
 				mat.set_shader_parameter(&"specular_strength", 0.06)
 				mat.set_shader_parameter(&"specular_exponent", 18.0)
 				made[mat_name] = mat
