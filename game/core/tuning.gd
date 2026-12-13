@@ -370,6 +370,9 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
 @export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 500.0
+## Death: the Brute topples (18 degrees over 0.7 s), its rear tank bursts if still whole, then it fades
+## and is freed this long after the kill.
+@export_range(0.8, 4.0, 0.05) var brute_death_collapse_s: float = 1.4
 ## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
 @export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.8
 @export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
@@ -1090,6 +1093,8 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 15.0, 0.1) var boss_iris_open_s: float = 6.0
 @export_range(10.0, 5000.0, 10.0) var boss_joint_hp: float = 300.0
 @export_range(10.0, 5000.0, 10.0) var boss_valve_hp: float = 400.0
+## Seconds a broken Core Valve keeps the slag cleared in its 120 degree sector of the floor ring (DESIGN: 15 s).
+@export_range(1.0, 60.0, 0.5) var boss_valve_slag_clear_s: float = 15.0
 @export_range(10.0, 5000.0, 10.0) var boss_anchor_hp: float = 250.0
 @export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 500.0
 ## Height of the cable anchors at the ring girder (m); DESIGN says 16-17.

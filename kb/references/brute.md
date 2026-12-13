@@ -1,5 +1,5 @@
 # Brute: a slow heavy gunner with a breakable weapon part
-Used by: #375 (Brute part 1: gatling sweep + feed drum); part 2 adds Charge, stomp, backhand, rear tank; #1602 (tracer height).
+Used by: #375 (Brute part 1: gatling sweep + feed drum); part 2 adds Charge, stomp, backhand, rear tank; #1602 (tracer height); #749 (death collapse).
 
 The Brute (D-001): ~1200 HP centaur, walks toward you, sweeps a gatling after a ~1 s white-hot spin-up (not parryable), and the shoulder feed drum (amber, ×2.5) breaks after ~400 weakpoint damage, which ends the gatling for good.
 
@@ -28,6 +28,11 @@ The line of fire is the tell (Mancubus row above), so the drawn line has to pass
 - Rule (`brute.gd` `_tracer_pitch`): above the muzzle, the tracer points at the target's chest; below the Brute's own floor it drops with the floor; on the Brute's level it stays flat, as before. Clamped to 60 degrees up or down. Only the drawing tilts: yaw, timing, range and damage are unchanged.
 - Measured (`test_brute_gatling.gd`): target 6 m above the muzzle at 15 m, the beam passes 0.9 m from the target's feet height (its chest); flat ground, pitch 0.00 degrees; 28 damage per sweep either way.
 - The task asked for a DOOM (2016) chaingun-enemy clip showing tracers aimed in 3D. I didn't find a source that shows it, so none is cited here.
+
+## Death collapse (#749)
+A heavy kill is a reward beat, so the 1200 HP Brute gets a death you can watch instead of the base 0.25 s squash (task's source: GameSpot on Doom Eternal's kill feedback, https://www.gamespot.com/articles/doom-eternal-will-be-a-more-immersive-and-gruesome/1100-6461145/).
+- 0 to 0.7 s: topples 18 degrees and sinks 0.45 m. At 0.7 s the rear tank bursts if it is still whole (the existing tank blast). Then the body fades out, and the Brute is freed at `brute_death_collapse_s` (1.4 s).
+- Collision is off from the moment of death, so the body never blocks movement. No gibs here (they wait for #702).
 
 ## Checklist (a PR passes when all are true)
 - [ ] The spin-up glow reads white-hot, not cyan, at 10 m, and the drum reads amber.

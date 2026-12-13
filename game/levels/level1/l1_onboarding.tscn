@@ -1,5 +1,8 @@
-[gd_scene load_steps=50 format=3]
+[gd_scene load_steps=53 format=3]
 
+[ext_resource type="PackedScene" path="res://art/props/sam3d/wreck_truck.tscn" id="wreck_truck"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/rubble_pile.tscn" id="rubble_pile"]
+[ext_resource type="PackedScene" path="res://art/props/sam3d/dead_tree.tscn" id="dead_tree"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Script" path="res://levels/level1/l1_onboarding.gd" id="gd"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
@@ -375,6 +378,29 @@ mesh = SubResource("m_Stripe4")
 [node name="Stripe5" type="MeshInstance3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -28)
 mesh = SubResource("m_Stripe5")
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="Truck" parent="Dressing" instance=ExtResource("wreck_truck")]
+transform = Transform3D(0.97030, 0, 0.24192, 0, 1.0, 0, -0.24192, 0, 0.97030, -4.1, 0, -19)
+
+[node name="RubbleTruck" parent="Dressing" instance=ExtResource("rubble_pile")]
+transform = Transform3D(0.40000, 0, 0.69282, 0, 0.8, 0, -0.69282, 0, 0.40000, -4.6, 0, -24.5)
+
+[node name="RubbleEast" parent="Dressing" instance=ExtResource("rubble_pile")]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1.0, 0, 0.34202, 0, -0.93969, 4.9, 0, -13)
+
+[node name="TreeEast" parent="Dressing" instance=ExtResource("dead_tree")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1.0, 0, -0.64279, 0, 0.76604, 5.0, 0, -27)
+
+[node name="TreeWest" parent="Dressing" instance=ExtResource("dead_tree")]
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1.0, 0, -0.76604, 0, -0.64279, -5.1, 0, -72)
+
+[node name="RubbleWest" parent="Dressing" instance=ExtResource("rubble_pile")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1.0, 0, -0.34202, 0, 0.93969, 4.9, 0, -77)
+
+[node name="TreeRamp" parent="Dressing" instance=ExtResource("dead_tree")]
+transform = Transform3D(-0.34202, 0, -0.93969, 0, 1.0, 0, 0.93969, 0, -0.34202, 5.1, 0, -107)
 
 [node name="Targets" type="Node3D" parent="."]
 
