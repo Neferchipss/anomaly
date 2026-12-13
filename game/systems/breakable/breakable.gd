@@ -11,6 +11,8 @@ extends StaticBody3D
 ## and at most `fun_arena_cover_drop_cap` per arena, and count nothing toward Salvage.
 
 signal broken(prop: Breakable)
+## A cover crate came back whole (arena restart): whoever hid level geometry on `broken` shows it again.
+signal restored
 ## A shot landed and the prop held (#887).
 signal hit_held(prop: Breakable)
 
@@ -195,6 +197,7 @@ func restore() -> void:
 		_visual.visible = true
 	if _broken_visual != null:
 		_broken_visual.visible = false
+	restored.emit()
 
 
 func _break(source: Node) -> void:
