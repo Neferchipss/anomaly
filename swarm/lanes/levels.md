@@ -45,6 +45,7 @@ The arenas and the paths between them: greybox layout, navigation meshes, grappl
 | Level 3: A1 `l3_a1_slanted_bazaar`, A2 `l3_a2_overpass_plaza`; connectors `l3_c3a_shanty_overpass`, `l3_c3b_blast_breach` | `game/levels/level3/` |
 | Level 4: A1 `l4_a1_checkpoint_rampart`, A2 `l4_a2_killing_yard`; connectors `l4_c4a_perimeter_trench`, `l4_c4b_armory_gallery` | `game/levels/level4/` |
 | Level 5: A1 `l5_a1_furnace_foundry`, boss stage `l5_boss_heart`; connectors `l5_c5a_breach_intake`, `l5_c5b_spine_catwalk` | `game/levels/level5/` |
+| Boss stage (#1512): `boss_stage.tscn` / `.gd` = the untouched `l5_boss_heart.tscn` as `BossHall` (keep it at the origin: the slag ring is measured from there) + screens and audio; emits `level_completed(&"boss")` | `game/levels/boss/` |
 | Arena controller, doors, wave data | `game/levels/arena/` |
 | Shared props (grapple point, blast shutter, spawn chute, furnace vent) | `game/levels/props/` |
 | Test and proof scenes (`test_arena`, `arena_demo`, vent loops); `m2/m2_arena` is the old greybox arena | `game/levels/test/`, `game/levels/m2/` |
