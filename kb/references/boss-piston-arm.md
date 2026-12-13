@@ -25,3 +25,16 @@ Excavator yellow → crimson `#793d3d`; steel → teal-grey `#2f393b` and maroon
 - [x] 5 bones: shoulder, elbow, piston, wrist, knuckle; 6 actions: idle, slam, sweep, jab, retract, die
 - [x] About 14 m long, 8k–14k tris, 1 × 2K set
 - [x] Amber only on `piston_knuckle`
+
+## Clip timing in the game (#1006)
+The attack code owns the timing; the clips are only seeked from it. Marks measured from `piston_arm.glb`'s knuckle bone (re-checked by `game/tests/test_boss_arm_rig.gd`):
+
+| Clip | Length | Wind-up peak (= tell end) | Blow lands (= damage moment) | Then |
+|---|---|---|---|---|
+| slam | 2.83 s | 1.12 s, fist ~9.9 m above the shoulder | 1.44 s, fist ~5.9 m below and 9.8 m out | 1.39 s of rebound, played as the pull-back |
+| sweep | 3.33 s | 0.59 s, fist far left (local -X) | 1.77 s, fist far right (end of the swing) | 1.56 s back to rest |
+| jab | 2.00 s | 0.68 s, cocked up and back | 0.93 s, full reach 12.5 m | 1.07 s rebound (also the parry recoil) |
+| retract | 2.17 s | | | folds the arm toward the shoulder while it slides into the wall |
+
+- The clip's swing runs left to right, so the sweep's hit arc runs that way too (same arc, same timing).
+- The tells are 1.2 / 1.0 / 0.6 s and the strikes 0.2 / 1.2 / 0.15 s (`Tune`), so the slam's and jab's blows are fast compared with the clip: the clip's wind-up is stretched over the tell, its blow squeezed into the strike's first half.
