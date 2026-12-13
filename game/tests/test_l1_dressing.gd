@@ -15,8 +15,9 @@ const SIZES := {
 	"oil_lantern": Vector3(0.23, 0.35, 0.17),
 }
 const BUDGET := {"Ridge": 800, "Culvert": 800, "A1": 1500, "A2": 1500}
-## Piece scene node each dressing group belongs to (the budget is per piece).
-const PIECE_NODE := {"Ridge": "Ridge", "Culvert": "Culvert", "A1": "A1DryCistern", "A2": "A2WindmillBasin"}
+## Piece scene node each dressing group belongs to (the budget is per piece). The old Ridge and Culvert props
+## stand along the onboarding path since #1509.
+const PIECE_NODE := {"Ridge": "Onboarding", "Culvert": "Onboarding", "A1": "A1DryCistern", "A2": "A2WindmillBasin"}
 const ARENA_GROUPS := ["A1", "A2"]
 const MIN_PLACEMENTS := 12
 const LANE_CLEAR_M := 2.5
@@ -101,8 +102,10 @@ func test_dressing_is_placed_clean() -> void:
 			continue
 		var piece: Node3D = scene.get_node(PIECE_NODE[group_name]) as Node3D
 		var pts: Array[Vector3] = [(piece.get_node("Start") as Node3D).global_position]
-		for w: Node in piece.get_node("PathWaypoints").get_children():
-			pts.append((w as Node3D).global_position)
+		var waypoints: Node = piece.get_node_or_null("PathWaypoints")
+		if waypoints != null: # the onboarding path is straight and has none
+			for w: Node in waypoints.get_children():
+				pts.append((w as Node3D).global_position)
 		pts.append((piece.get_node("End") as Node3D).global_position)
 		walk_lines[group_name] = pts
 
