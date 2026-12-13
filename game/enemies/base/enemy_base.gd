@@ -821,14 +821,15 @@ func _can_hunt_move() -> bool:
 
 
 func _hunt_speed() -> float:
-	if is_in_group(&"brute"):
-		return Tune.data.brute_walk_speed
-	if is_in_group(&"herald"):
-		return Tune.data.herald_walk_speed
-	if is_in_group(&"scrap_kite"):
-		return Tune.data.kite_drift_speed
-	if is_in_group(&"jackal_pouncer"):
-		return Tune.data.pouncer_run_speed
+	match scene_file_path.get_file().get_basename():
+		"brute":
+			return Tune.data.brute_walk_speed
+		"herald":
+			return Tune.data.herald_walk_speed
+		"scrap_kite":
+			return Tune.data.kite_drift_speed
+		"jackal_pouncer":
+			return Tune.data.pouncer_run_speed
 	return Tune.data.jackal_claw_run_speed
 
 
