@@ -4,6 +4,7 @@ extends "res://ui/cinematic/opening/page3/panel.gd"
 
 const Hand := preload("res://ui/cinematic/opening/page3/hand.gd")
 const CUP: PackedScene = preload("res://art/props/remnants/tin_cup.tscn")
+const RECORDER: PackedScene = preload("res://art/cinematic/lab/lab_recorder.tscn")
 const SEAT_Y := 0.55
 const CUP_AT := Vector3(0.21, SEAT_Y, -0.06)
 const GUN_AT := Vector3(-0.02, SEAT_Y + 0.028, 0.08)
@@ -91,29 +92,29 @@ func _build_chair() -> void:
 	Kit.box(chair, Vector3(0.74, 0.06, 0.03), wood, Vector3(0.0, 0.86, -0.3))
 
 
-func _build_recorder(parent: Node3D, pos: Vector3, rot: Vector3, size: float) -> void:
-	var at := Kit.pivot(parent, pos, rot)
-	at.scale = Vector3.ONE * size
-	var body := Kit.mat(Color("6f7268"), Color(0.14, 0.13, 0.17))
-	var deck := Kit.mat(Color("b9b4a4"), Color(0.2, 0.18, 0.2))
+## The lab's tape recorder (#2026). Its reels are posed here, and its red button goes dark: red is panel 5's.
+func _build_recorder(pos: Vector3, rot: Vector3, size: float) -> void:
+	var recorder: Node3D = RECORDER.instantiate()
+	recorder.set("reels_turning", false)
+	recorder.position = pos
+	recorder.rotation_degrees = rot
+	recorder.scale = Vector3.ONE * size
+	add_child(recorder)
 	var dark := Kit.mat(Kit.INK, Kit.INK, false)
-	Kit.box(at, Vector3(0.33, 0.085, 0.24), body, Vector3(0.0, 0.043, 0.0))
-	Kit.box(at, Vector3(0.31, 0.008, 0.17), deck, Vector3(0.0, 0.089, -0.025))
-	for x: float in [-0.076, 0.076]:
-		var reel := Kit.pivot(at, Vector3(x, 0.1, -0.035))
-		Kit.cyl(reel, 0.068, 0.012, dark)
-		Kit.cyl(reel, 0.02, 0.018, deck)
-		for s: int in 3:
-			var spoke := Kit.pivot(reel, Vector3.ZERO, Vector3(0.0, 120.0 * s, 0.0))
-			Kit.box(spoke, Vector3(0.022, 0.004, 0.045), deck, Vector3(0.0, 0.007, 0.038))
-		_reels.append(reel)
-	Kit.box(at, Vector3(0.22, 0.004, 0.006), dark, Vector3(0.0, 0.095, 0.028))
-	for i: int in 4:
-		Kit.box(at, Vector3(0.042, 0.022, 0.04), deck if i != 0 else dark, Vector3(-0.08 + i * 0.053, 0.097, 0.088))
+	for node: Node in recorder.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		for i: int in mesh_node.mesh.get_surface_count():
+			var material: Material = mesh_node.get_surface_override_material(i)
+			if material != null and material.resource_name == "lab_button":
+				mesh_node.set_surface_override_material(i, dark)
+	for reel_name: String in ["reel_l", "reel_r"]:
+		var reel := recorder.find_child(reel_name, true, false) as Node3D
+		if reel != null:
+			_reels.append(reel)
 
 
 func _build_seat_things() -> void:
-	_build_recorder(self, Vector3(-0.235, SEAT_Y + 0.004, -0.09), Vector3(14.0, 16.0, 0.0), 0.95)
+	_build_recorder(Vector3(-0.27, SEAT_Y + 0.004, -0.1), Vector3(14.0, 16.0, 0.0), 0.7)
 
 	var cup: Node3D = CUP.instantiate()
 	cup.position = CUP_AT
@@ -186,7 +187,7 @@ func _build_man() -> void:
 		# The coat's skirt hangs over the front of the seat.
 		Kit.tube(self, [Vector3(s * 0.16, 0.62, -0.02), Vector3(s * 0.33, 0.5, 0.2),
 				Vector3(s * 0.38, 0.24, 0.24)], [0.11, 0.07, 0.025], coat)
-	_build_recorder(self, Vector3(0.0, 0.73, 0.23), Vector3(38.0, 0.0, 0.0), 0.62)
+	_build_recorder(Vector3(0.0, 0.71, 0.23), Vector3(38.0, 0.0, 0.0), 0.46)
 	_head = Kit.pivot(self, Vector3(0.0, 1.17, -0.11))
 	Kit.tube(_head, [Vector3.ZERO, Vector3(0.0, 0.09, 0.01)], [0.065, 0.055], coat)
 	Kit.ball(_head, 0.105, coat, Vector3(0.0, 0.17, 0.02), Vector3(0.92, 1.12, 1.0))
@@ -201,8 +202,8 @@ func _build_man() -> void:
 	Kit.cyl(tank, 0.035, 0.06, iron, Vector3(0.0, 0.28, 0.0))
 	Kit.tube(self, [Vector3(0.36, 1.53, -0.26), Vector3(0.24, 1.57, -0.2), Vector3(0.09, 1.33, -0.13),
 			Vector3(0.05, 1.23, -0.09)], [0.018, 0.018, 0.018, 0.018], iron, 8)
-	Kit.tube(self, [Vector3(0.2, 1.21, -0.1), Vector3(0.13, 1.14, 0.02), Vector3(-0.05, 0.92, 0.07),
-			Vector3(-0.2, 0.8, -0.05)], [0.016, 0.016, 0.016, 0.016], iron, 8)
+	Kit.tube(self, [Vector3(0.21, 1.2, -0.07), Vector3(0.13, 1.14, 0.06), Vector3(-0.04, 0.93, 0.11),
+			Vector3(-0.2, 0.8, 0.02)], [0.016, 0.016, 0.016, 0.016], iron, 8)
 	_tank_light = OmniLight3D.new()
 	_tank_light.light_color = Kit.AMBER
 	_tank_light.omni_range = 0.9
