@@ -12,7 +12,14 @@ const REF_EXTS: Array[String] = ["gd", "tscn", "tres"]
 ## Add an entry only with a real reason; the better fix is to wire the scene in.
 ## An entry that turns out to be referenced fails the test, so the list never hides a scene that
 ## gets unwired again. (#1634 removed weapon_audio, ledger_audio and pause_menu once they were wired.)
-const ALLOWED_ORPHANS: Dictionary = {}
+const ALLOWED_ORPHANS: Dictionary = {
+	"res://ui/kit/kit_sheet.tscn": "design sheet with every piece of the UI kit, opened in the editor and by its proof",
+}
+## Folder -> the file that will use its scenes. Scenes there are excused only until that file exists, so parts can
+## land before the thing they belong to, and the check comes back by itself.
+const PARTS_BEFORE_WHOLE: Dictionary = {
+	"res://ui/cinematic/opening/": "res://ui/cinematic/opening/opening.tres",
+}
 
 var _failed: Array[String] = []
 
@@ -29,7 +36,7 @@ func test_no_orphan_scenes() -> void:
 	var corpus: Array[String] = _read_reference_files()
 	var orphans: Array[String] = []
 	for scene: String in scenes:
-		if ALLOWED_ORPHANS.has(scene):
+		if ALLOWED_ORPHANS.has(scene) or _waits_for_whole(scene):
 			continue
 		if not _is_referenced(scene, corpus):
 			orphans.append(scene)
@@ -131,6 +138,13 @@ func _read_dir(dir_path: String, out: Array[String]) -> void:
 	for file: String in dir.get_files():
 		if file.get_extension() in REF_EXTS and not file.get_basename().ends_with("_proof") and not file.get_basename().ends_with("_demo"):
 			out.append(FileAccess.get_file_as_string(dir_path.path_join(file)))
+
+
+func _waits_for_whole(scene: String) -> bool:
+	for dir: String in PARTS_BEFORE_WHOLE:
+		if scene.begins_with(dir) and not FileAccess.file_exists(PARTS_BEFORE_WHOLE[dir]):
+			return true
+	return false
 
 
 func _is_referenced(scene: String, corpus: Array[String]) -> bool:
