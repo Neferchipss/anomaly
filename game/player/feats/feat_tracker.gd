@@ -3,7 +3,7 @@ extends Node
 ## Five feats, each worth a skill point once (D-005 proposal A §1, contract `skills`):
 ##   L1 at least half your kills by weakpoint (judged at `level_completed`)
 ##   L2 parry 3 attacks (pays at the third)
-##   L3 break both of the Brute's weakpoints, drum and tank (pays at the second)
+##   L3 break both of the Brute's weakpoints, drum and tank, on one Brute in one life (pays at the second)
 ##   L3 also: kill a Herald with weakpoint damage only (pays at the kill; any body or blast damage spoils that Herald)
 ##   boss clear the fight without dying (judged at `level_completed`)
 ## The Herald feat keeps the id `level_4` and the no-death feat `level_5`, so an old save is never paid twice.
@@ -35,6 +35,7 @@ var _kills: int = 0
 var _weakpoint_kills: int = 0
 var _parries: int = 0
 var _died: bool = false
+## Brute instance id -> {part name: true}. Cleared on death: both parts must break in one life.
 var _brute_parts: Dictionary = {}
 var _tainted_heralds: Dictionary = {}
 var _arena_level: int = 0
@@ -87,7 +88,7 @@ func status(for_level: StringName) -> Dictionary:
 				text += " (%d of %d)" % [mini(_parries, PARRIES_NEEDED), PARRIES_NEEDED]
 		&"level_3":
 			text = "Break both of the Brute's weakpoints"
-			text += " (earned)" if done else " (%d of %d)" % [_brute_parts.size(), BRUTE_PARTS]
+			text += " (earned)" if done else " (%d of %d)" % [_most_brute_parts(), BRUTE_PARTS]
 			var herald_done: bool = _done.has(&"level_4")
 			text += "; Kill a Herald with weakpoint damage only"
 			if herald_done:
@@ -128,6 +129,7 @@ func _on_parry_succeeded(_attacker: Node) -> void:
 
 func _on_player_died() -> void:
 	_died = true
+	_brute_parts.clear()
 
 
 func _on_level_completed(completed: StringName, _time_sec: float) -> void:
@@ -162,15 +164,15 @@ func _watch(node: Node) -> void:
 		return
 	if node.is_in_group(GROUP_BRUTE) and node.has_signal(&"drum_broken") and node.has_signal(&"tank_detonated"):
 		node.set_meta(&"feat_watched", true)
-		node.connect(&"drum_broken", _on_brute_part.bind(&"drum"))
-		node.connect(&"tank_detonated", _on_tank_detonated)
+		node.connect(&"drum_broken", _on_brute_part.bind(&"drum", node.get_instance_id()))
+		node.connect(&"tank_detonated", _on_tank_detonated.bind(node.get_instance_id()))
 	elif node.is_in_group(GROUP_HERALD) and node.has_signal(&"damaged"):
 		node.set_meta(&"feat_watched", true)
 		node.connect(&"damaged", _on_herald_damaged.bind(node.get_instance_id()))
 
 
-func _on_tank_detonated(_damage: float) -> void:
-	_on_brute_part(&"tank")
+func _on_tank_detonated(_damage: float, brute_id: int) -> void:
+	_on_brute_part(&"tank", brute_id)
 
 
 func _on_herald_damaged(amount: float, _source: Node, is_weakpoint: bool, herald_id: int) -> void:
@@ -178,12 +180,22 @@ func _on_herald_damaged(amount: float, _source: Node, is_weakpoint: bool, herald
 		_tainted_heralds[herald_id] = true
 
 
-func _on_brute_part(part: StringName) -> void:
+func _on_brute_part(part: StringName, brute_id: int) -> void:
 	if _level() != &"level_3":
 		return
-	_brute_parts[part] = true
-	if _brute_parts.size() >= BRUTE_PARTS:
+	var parts: Dictionary = _brute_parts.get_or_add(brute_id, {})
+	parts[part] = true
+	if parts.size() >= BRUTE_PARTS:
 		_pay(&"level_3")
+
+
+## The most parts broken on one Brute that still exists.
+func _most_brute_parts() -> int:
+	var most: int = 0
+	for brute_id: int in _brute_parts:
+		if is_instance_id_valid(brute_id):
+			most = maxi(most, (_brute_parts[brute_id] as Dictionary).size())
+	return most
 
 
 func _level() -> StringName:
