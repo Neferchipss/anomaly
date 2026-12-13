@@ -139,6 +139,10 @@ Test: `game/tests/test_l5_a1_furnace_foundry.gd`. `l5_a1_proof.tscn/.gd` hold bo
 
 `l5_boss_heart.tscn` is baked from `blockout/l5_boss_heart_blockout.tscn` by `game/tools/bake_csg.gd` (see the Level 4 README). The hall shell (a combiner with subtractions) is one mesh plus one trimesh; its 64-gon is turned 0.5 degrees so no radial ray runs exactly along a seam. The entry stub is open through, closed by a separate `Geometry/EntryTunnelCap` that `Level5._open_boss_tunnel()` removes. The hall's collision is `Geometry/Hall` (a `StaticBody3D` with one trimesh `Shape`), the path the CSG had; `test_arena_design_table.gd` reads it. The baker puts that shape in `BakedCollision/Hall`, so move it back after a re-bake. `Slag/SlagFloor` stays a node (the stage toggles `visible`). **Not baked: `l5_c5a_breach_intake` and `l5_c5b_spine_catwalk`**: the art dressers `art/env/level5/l5_dress_*.gd` read their CSG boxes by name and retexture the CSG materials, so they need an art-lane change first.
 
+## Checking a ramp (#1948)
+
+A walk test alone does not prove a ramp: a running player hops a metre of missing floor, and a lip of a few centimetres at the top stops them only along the edges. `game/tests/test_ramps_walk.gd` walks the middle and both edges, up and down, and samples the floor every 10 cm. Add new ramps to its lists.
+
 ## Baked Furnace Foundry (#1808)
 
 `l5_a1_furnace_foundry.tscn` is baked from `blockout/l5_a1_furnace_foundry_blockout.tscn` (the CSG source: edit that, then re-bake; never instance it in the game). Baked: merged meshes in `BakedMeshes`, box colliders in `BakedCollision` named after their CSG boxes. The four `KiteBracket_*` colliders are trimesh on purpose: a solid box pushes the Kite that spawns on it upwards and it sticks in its chute. Re-bake from the repo root (`Geometry/` left off each name below):
