@@ -31,8 +31,9 @@ func test_tank_blast_shows_one_number() -> void:
 	var blasts: Array[float] = []
 	brute.connect(&"tank_detonated", func(d: float) -> void: blasts.append(d))
 	Events.hit_landed.connect(_on_hit_landed)
-	tank.call(&"hit", 60.0, null)
-	tank.call(&"hit", 60.0, null)
+	for _i: int in 5: # as many shots as the tank takes; its health is a balance number
+		if blasts.is_empty():
+			tank.call(&"hit", 60.0, null)
 	if blasts.size() != 1:
 		fail("the tank should have detonated once, got %s" % blasts.size())
 	elif _hits.size() != 1:
