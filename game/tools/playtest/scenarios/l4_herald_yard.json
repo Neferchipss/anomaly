@@ -1,0 +1,189 @@
+{
+  "start": "res://levels/level4/level_4.tscn",
+  "max_total_s": 120,
+  "steps": [
+    {
+      "kind": "wait",
+      "s": 1.0
+    },
+    {
+      "kind": "teleport",
+      "pos": [
+        0,
+        1.9,
+        -241.4
+      ]
+    },
+    {
+      "kind": "wait",
+      "s": 2.0
+    },
+    {
+      "kind": "mark",
+      "label": "rampart_entered"
+    },
+    {
+      "kind": "call_method",
+      "group": "enemies",
+      "all": true,
+      "method": "apply_damage",
+      "args": [
+        9999.0
+      ]
+    },
+    {
+      "kind": "wait_event",
+      "name": "wave_started",
+      "timeout_s": 8
+    },
+    {
+      "kind": "wait",
+      "s": 2.5
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level4/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "look_at",
+      "group": "herald",
+      "pick": "nearest",
+      "over_s": 0.3,
+      "y_offset": 2.0
+    },
+    {
+      "kind": "mark",
+      "label": "herald_cables_attached"
+    },
+    {
+      "kind": "set_prop",
+      "node_path": "Level4/Player/Rage",
+      "prop": "meter",
+      "value": 100.0
+    },
+    {
+      "kind": "wait",
+      "s": 0.3
+    },
+    {
+      "kind": "press",
+      "action": "rage",
+      "hold_s": 0.1
+    },
+    {
+      "kind": "wait",
+      "s": 0.5
+    },
+    {
+      "kind": "press",
+      "action": "rage",
+      "hold_s": 0.1
+    },
+    {
+      "kind": "wait",
+      "s": 0.3
+    },
+    {
+      "kind": "mark",
+      "label": "rage_burst_snapped_cables"
+    },
+    {
+      "kind": "call_method",
+      "node_path": "Level4/Player/Health",
+      "method": "heal",
+      "args": [
+        100.0
+      ]
+    },
+    {
+      "kind": "press",
+      "action": "mode_rifle",
+      "hold_s": 0.05
+    },
+    {
+      "kind": "loop",
+      "for_s": 10,
+      "steps": [
+        {
+          "kind": "teleport",
+          "to_group": "herald",
+          "local_offset": [
+            0,
+            1.0,
+            -8.0
+          ]
+        },
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.5,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "herald",
+          "pick": "nearest",
+          "child": "CrownHitbox",
+          "over_s": 0.15,
+          "track_s": 0.5
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        },
+        {
+          "kind": "call_method",
+          "node_path": "Level4/Player/Health",
+          "method": "heal",
+          "args": [
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "herald_crown_hit"
+    },
+    {
+      "kind": "loop",
+      "for_s": 12,
+      "steps": [
+        {
+          "kind": "press",
+          "action": "fire",
+          "hold_s": 0.6,
+          "nowait": true
+        },
+        {
+          "kind": "look_at",
+          "group": "enemies",
+          "pick": "nearest",
+          "y_offset": 1.0,
+          "over_s": 0.15,
+          "track_s": 0.6
+        },
+        {
+          "kind": "wait",
+          "s": 0.1
+        },
+        {
+          "kind": "call_method",
+          "node_path": "Level4/Player/Health",
+          "method": "heal",
+          "args": [
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "mark",
+      "label": "enemy_killed"
+    }
+  ]
+}

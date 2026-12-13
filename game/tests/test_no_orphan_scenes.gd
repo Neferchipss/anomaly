@@ -10,11 +10,9 @@ const REF_EXTS: Array[String] = ["gd", "tscn", "tres"]
 
 ## res:// path -> one-line reason it is allowed to be unreferenced.
 ## Add an entry only with a real reason; the better fix is to wire the scene in.
-const ALLOWED_ORPHANS: Dictionary = {
-	"res://audio/weapons/weapon_audio.tscn": "FOUND by this test (#702): weapon audio is built and tested but no level mounts it. Needs its own wiring task.",
-	"res://audio/ledger_audio.tscn": "FOUND by this test (#702): ledger audio is built and tested but no scene mounts it. Needs its own wiring task.",
-	"res://ui/pause/pause_menu.tscn": "FOUND by this test (#702): the pause menu scene is not instanced by any scene or script. Needs its own wiring task.",
-}
+## An entry that turns out to be referenced fails the test, so the list never hides a scene that
+## gets unwired again. (#1634 removed weapon_audio, ledger_audio and pause_menu once they were wired.)
+const ALLOWED_ORPHANS: Dictionary = {}
 
 var _failed: Array[String] = []
 
@@ -40,6 +38,7 @@ func test_no_orphan_scenes() -> void:
 	for scene: String in ALLOWED_ORPHANS:
 		_check(FileAccess.file_exists(scene), "ALLOWED_ORPHANS lists %s, which does not exist" % scene)
 		_check(not String(ALLOWED_ORPHANS[scene]).strip_edges().is_empty(), "ALLOWED_ORPHANS entry %s needs a reason" % scene)
+		_check(not _is_referenced(scene, corpus), "ALLOWED_ORPHANS lists %s, but it is referenced now. Remove the entry so the test notices if it gets unwired again." % scene)
 	print("orphan scenes: %d scenes checked, %d orphans" % [scenes.size(), orphans.size()])
 
 

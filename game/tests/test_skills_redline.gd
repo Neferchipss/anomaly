@@ -124,7 +124,8 @@ func test_aftershock_keeps_herald_cables_snapped_6_s_only_when_owned() -> void:
 		var herald: Node3D = HERALD.instantiate()
 		herald.set(&"ai_enabled", false)
 		herald.set(&"apply_gravity", false)
-		herald.position = Vector3(0.0, 0.0, -30.0)
+		# Inside the Burst's 8 m so the shockwave reaches it (#1583).
+		herald.position = Vector3(0.0, 0.0, -5.0)
 		_world.add_child(herald)
 		herald.set_physics_process(false)
 		_check(not bool(herald.call(&"is_rejected_duplicate")), "the Herald was rejected as a duplicate")

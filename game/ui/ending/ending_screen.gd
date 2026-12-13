@@ -5,8 +5,10 @@ extends CanvasLayer
 ## Opens once on `Events.level_completed(&"level_5", t)`, never over the death screen.
 
 signal opened()
+signal closed()
 signal main_menu_requested()
 
+const GROUP_END_CARD := LevelClearScreen.GROUP_END_CARD
 ## The pause menu skips focus-loss and pad-loss pauses while a node here is open (#1549).
 const GROUP := &"ending_screen"
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -69,6 +71,7 @@ func _ready() -> void:
 	_refresh_hint(false)
 	_credits_button.pressed.connect(open_credits)
 	_menu_button.pressed.connect(go_to_main_menu)
+	add_to_group(GROUP_END_CARD)
 	for button: Button in _buttons():
 		# Godot draws "focus" over the text, so the focused look is swapped into "normal".
 		var focused := button.get_theme_stylebox(&"hover").duplicate() as StyleBoxFlat
@@ -189,6 +192,7 @@ func go_to_main_menu() -> void:
 	_has_saved_mouse_mode = false
 	_root.visible = false
 	get_tree().paused = false
+	closed.emit()
 	if allow_scene_change:
 		get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 

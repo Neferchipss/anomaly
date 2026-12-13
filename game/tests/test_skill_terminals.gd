@@ -60,6 +60,19 @@ func test_each_connector_has_a_working_terminal() -> void:
 			fail("%s: no prompt near the terminal" % label)
 		if not prompt.text.containsn("upgrades") or prompt.text.begins_with("?"):
 			fail("%s: prompt text is '%s'" % [label, prompt.text])
+		# Radius is 2 m: works at 1.9 m, dead at 2.5 m.
+		player.global_position = term.global_position + Vector3(0.0, 0.0, 1.9)
+		await tree.process_frame
+		if not prompt.visible or not term.can_use():
+			fail("%s: no prompt or button at 1.9 m" % label)
+		player.global_position = term.global_position + Vector3(0.0, 0.0, 2.5)
+		await tree.process_frame
+		if prompt.visible or term.can_use() or term.use() != null:
+			fail("%s: the prompt or button works at 2.5 m" % label)
+		if not _has_standable_spot(term):
+			fail("%s: no spot the player capsule can stand on within the use radius" % label)
+		player.global_position = term.global_position + Vector3(0.0, 0.0, 1.5)
+		await tree.process_frame
 		# In a fight: no prompt, nothing happens.
 		skills.call(&"_set_open", false)
 		await tree.process_frame
@@ -88,3 +101,22 @@ func test_each_connector_has_a_working_terminal() -> void:
 	tree.root.remove_child(skills)
 	skills.free()
 	DirAccess.remove_absolute(TEST_PATH)
+
+
+## True if some point within the use radius (flat) lies outside every solid child box grown by the capsule radius.
+func _has_standable_spot(term: SkillTerminal) -> bool:
+	var boxes: Array[CSGBox3D] = []
+	for child in term.get_children():
+		if child is CSGBox3D and (child as CSGBox3D).use_collision:
+			boxes.append(child as CSGBox3D)
+	for i in 16:
+		var ang: float = TAU * float(i) / 16.0
+		var spot: Vector3 = term.global_position + Vector3(sin(ang), 0.0, cos(ang)) * (term.use_radius_m - 0.05)
+		var blocked: bool = false
+		for b in boxes:
+			var local: Vector3 = b.global_transform.affine_inverse() * (spot + Vector3(0.0, b.global_position.y - term.global_position.y, 0.0))
+			if absf(local.x) < b.size.x * 0.5 + 0.4 and absf(local.z) < b.size.z * 0.5 + 0.4:
+				blocked = true
+		if not blocked:
+			return true
+	return false
