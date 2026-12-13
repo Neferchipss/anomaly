@@ -5,6 +5,7 @@ Links, timestamps and measurements only: never third-party images, video or audi
 
 | Topic | Breakdown | References (games) | Used by |
 |---|---|---|---|
+| Enemy introductions and bestiary | [enemy-codex](enemy-codex.md) | DOOM Eternal, DOOM: The Dark Ages (from memory) | #1953 |
 | Secrets: padlock and tool pockets | [secrets](secrets.md) | Super Metroid, Hollow Knight, DOOM (2016) | #651 |
 | Ledger finds: tick, latch, stamp | [ledger-audio](ledger-audio.md) | Hollow Knight, Hades | #660 |
 | Comic-book / ink shading | [comic-shading.md](comic-shading.md) | Forgive Me Father 2, Hi-Fi RUSH, Borderlands 3, Sable, MadWorld, Guilty Gear Xrd | #10 |

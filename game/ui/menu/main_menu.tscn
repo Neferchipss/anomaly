@@ -316,12 +316,25 @@ text = "DEV ARENAS"
 script = ExtResource("4")
 font_size_px = 25
 
-[node name="OptionsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+[node name="OptionsRow" type="HBoxContainer" parent="MenuRoot/LeftColumn/PrimaryButtons"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="OptionsButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/OptionsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(336, 48)
+custom_minimum_size = Vector2(159, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "OPTIONS"
+script = ExtResource("4")
+font_size_px = 25
+
+[node name="CodexButton" type="Button" parent="MenuRoot/LeftColumn/PrimaryButtons/OptionsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(159, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "CODEX"
 script = ExtResource("4")
 font_size_px = 25
 
