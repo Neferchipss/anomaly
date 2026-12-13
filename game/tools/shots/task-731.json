@@ -1,0 +1,10 @@
+{
+  "scene": "res://vfx/grapple/grapple_rope_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 5,
+  "shots": [
+    {"name": "task-731-strip", "position": [0, 5, 10], "settle_frames": 240}
+  ]
+}

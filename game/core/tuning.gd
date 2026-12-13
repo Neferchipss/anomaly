@@ -902,6 +902,14 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 20.0, 0.5) var grapple_fov_kick_deg: float = 6.0
 ## Seconds to ease camera FOV back to `player_fov_deg` after release.
 @export_range(0.02, 2.0, 0.01) var grapple_fov_recover_s: float = 0.25
+## Rope look (#731, visual only): seconds for the rope end to fly from the hand to the point.
+@export_range(0.0, 0.5, 0.01) var grapple_rope_shoot_s: float = 0.06
+## Seconds the ring burst lasts at the point when the rope arrives.
+@export_range(0.0, 0.5, 0.01) var grapple_rope_latch_s: float = 0.08
+## Seconds for the rope to come back to the hand on arrival, release or cut.
+@export_range(0.0, 0.5, 0.01) var grapple_rope_retract_s: float = 0.08
+## How much thinner the taut rope is at mid-pull, in percent.
+@export_range(0.0, 50.0, 0.5) var grapple_rope_thin_pct: float = 4.0
 
 @export_group("Satchel")
 ## Maximum satchels the player can carry (DESIGN.md, D-002).
