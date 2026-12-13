@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://audio/boss_music.tscn" id="23_bossmusic"]
 [ext_resource type="Script" path="res://levels/level5/l5_boss_heart.gd" id="1_jjwjl"]
 [ext_resource type="Script" path="res://levels/arena/arena_wave.gd" id="2_2vnob"]
 [ext_resource type="Resource" path="res://levels/level5/l5_boss_wave_p1.tres" id="3_a46n1"]
@@ -1389,3 +1390,5 @@ mesh = SubResource("TorusMesh_0fymc")
 [node name="Decals" type="Node3D" parent="."]
 script = ExtResource("decals_script")
 arena = "boss"
+
+[node name="BossMusic" parent="." instance=ExtResource("23_bossmusic")]

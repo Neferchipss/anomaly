@@ -974,6 +974,8 @@ func _on_explosion(origin: Vector3, radius: float, force: float, source: Node) -
 	var dist: float = offset.length()
 	if dist > radius:
 		return
+	if not BlastSight.has_clear_line(origin, self, get_hit_center()):
+		return
 
 	var dir: Vector3 = (offset / dist) if dist > 0.001 else Vector3.UP
 	dir.y = maxf(dir.y, Tune.data.enemy_explosion_upward_bias)

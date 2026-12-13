@@ -14,6 +14,9 @@ extends Node
 ##
 ## With `play_ambience_layer = false` (a level with its own traversal sound) nothing plays outside
 ## fights: no `ambience` stem, and Rage only brings `rage_peak` while an arena is running.
+##
+## The final boss has its own music (`BossMusic`, #1686): from `Events.boss_started` on, this player
+## stops and stays silent, `boss_defeated` included, until the next `arena_started`.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const MusicTrackSetScript := preload("res://audio/music/music_track_set.gd")
@@ -61,6 +64,7 @@ var _in_combat: bool = false
 var _current_wave: int = 0
 var _rage_active: bool = false
 var _active_arena_id: StringName = &""
+var _boss_stage: bool = false
 
 
 func _ready() -> void:
@@ -269,6 +273,8 @@ func _load_track_set(requested: MusicTrackSetScript) -> void:
 
 
 func _connect_bus() -> void:
+	if not Events.boss_started.is_connected(_on_boss_started):
+		Events.boss_started.connect(_on_boss_started)
 	if not Events.arena_started.is_connected(_on_arena_started):
 		Events.arena_started.connect(_on_arena_started)
 	if not Events.wave_started.is_connected(_on_wave_started):
@@ -282,6 +288,8 @@ func _connect_bus() -> void:
 
 
 func _disconnect_bus() -> void:
+	if Events.boss_started.is_connected(_on_boss_started):
+		Events.boss_started.disconnect(_on_boss_started)
 	if Events.arena_started.is_connected(_on_arena_started):
 		Events.arena_started.disconnect(_on_arena_started)
 	if Events.wave_started.is_connected(_on_wave_started):
@@ -306,7 +314,9 @@ func _recompute_targets(requested_fade_s: float) -> void:
 
 	for i: int in range(_layer_names.size()):
 		var desired: float = 0.0
-		if i == _rage_layer_index:
+		if _boss_stage:
+			desired = 0.0
+		elif i == _rage_layer_index:
 			desired = 1.0 if rage_audible else 0.0
 		elif rage_audible:
 			desired = 0.0
@@ -351,7 +361,28 @@ func _get_layer_trim_db(index: int) -> float:
 	return Tune.data.music_wave_layer_db
 
 
+## Cuts at once: the boss's horn comes in over nothing.
+func _on_boss_started(_weakpoints_per_phase: Array) -> void:
+	_boss_stage = true
+	_in_combat = false
+	_current_wave = 0
+	_active_arena_id = &""
+	last_event_label = "BOSS FIGHT (SILENT)"
+	for i: int in range(_layer_names.size()):
+		_current_gains[i] = 0.0
+		_target_gains[i] = 0.0
+		_apply_layer_volume(i)
+	set_process(false)
+	if _sync_player != null:
+		_sync_player.stop()
+	layers_changed.emit(get_active_layers())
+
+
 func _on_arena_started(arena_id: StringName) -> void:
+	if _boss_stage:
+		_boss_stage = false
+		if auto_play and _sync_player != null:
+			_sync_player.play()
 	_in_combat = true
 	_active_arena_id = arena_id
 	_current_wave = 1

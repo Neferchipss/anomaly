@@ -35,6 +35,8 @@ const BANDS := {
 }
 const GROUND_MEAN := Vector3(0.5301, 0.3698, 0.2181)
 const GROUND_STRENGTH := 0.5
+## The arenas whose greybox walls and floors are dressed (#1716). The connectors keep their flat colour.
+const ARENA_SCENES := ["l1_a1_dry_cistern.tscn", "l1_a2_windmill_basin.tscn"]
 
 ## Dry Cistern pieces whose faces are flat walls/panels: stone-coloured materials get the block band.
 const BLOCK_PIECES := ["wall_panel", "shaft_panel", "culvert_segment", "cliff_face"]
@@ -187,3 +189,33 @@ static func apply_windmill_greybox(m: ShaderMaterial) -> void:
 			apply_greybox(m, "plain")
 		_:
 			apply_greybox(m, "", false)
+
+
+## Called by every kit prop in an arena scene; dresses that arena's greybox once, after the whole scene is in.
+static func dress_arena_of(prop: Node) -> void:
+	var arena: Node = prop.owner
+	if arena == null or arena.has_meta("l1_detail_dressed") or arena.scene_file_path.get_file() not in ARENA_SCENES:
+		return
+	arena.set_meta("l1_detail_dressed", true)
+	_dress.call_deferred(arena)
+
+
+## Puts the greybox detail on every CSG and MeshInstance3D (baked arena) material on the two surface shaders.
+## Materials in uv mode belong to kit props, which pick their own band.
+static func _dress(n: Node) -> void:
+	var mats: Array = []
+	if n is CSGShape3D and "material" in n:
+		mats.append(n.get("material"))
+	elif n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		for i: int in (n as MeshInstance3D).mesh.get_surface_count():
+			mats.append((n as MeshInstance3D).get_active_material(i))
+	for v: Variant in mats:
+		var m := v as ShaderMaterial
+		if m == null or m.shader == null or m.get_shader_parameter("detail_uv_mode") == true:
+			continue
+		if m.shader.resource_path.ends_with("cistern_surface.gdshader"):
+			apply_cistern_greybox(m)
+		elif m.shader.resource_path.ends_with("windmill_surface.gdshader"):
+			apply_windmill_greybox(m)
+	for c: Node in n.get_children():
+		_dress(c)
