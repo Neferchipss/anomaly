@@ -1,7 +1,7 @@
 extends RefCounted
-## #1981: the assembled Killing Yard. Nothing solid-looking can be walked through, the player cannot leave it even
+## #1981: the Killing Yard as the game plays it, assembled in Level 3. Nothing solid-looking can be walked through, the player cannot leave it even
 ## with a chain of satchel jumps, and nothing hangs at head height over the gantry.
-## Positions are piece-local (the yard piece is turned in Level 4).
+## Positions are piece-local.
 
 var _failed: Array[String] = []
 
@@ -73,6 +73,29 @@ func test_no_way_out_over_the_walls() -> void:
 	await _unload(tree, level)
 
 
+## The invisible walls stand over the yard only: nothing of the next stretch, the gates or the exit is inside one.
+func test_the_high_walls_cross_nothing_else_in_the_level() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var level: Node3D = await _load(tree)
+	var space: PhysicsDirectSpaceState3D = level.get_world_3d().direct_space_state
+	var yard: Node3D = level.get_node(^"A2KillingYard")
+	var body: StaticBody3D = yard.get_node(^"ReachSolids")
+	var walls: Array[Node] = body.find_children("SkyWall*", "CollisionShape3D", false, false)
+	if walls.is_empty():
+		fail("the yard has no high walls in the assembled level")
+	for wall: Node in walls:
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = (wall as CollisionShape3D).shape
+		query.transform = (wall as CollisionShape3D).global_transform
+		query.collide_with_areas = true
+		query.exclude = [body.get_rid()]
+		for hit: Dictionary in space.intersect_shape(query, 64):
+			var other: Node = hit["collider"]
+			if not yard.is_ancestor_of(other):
+				fail("%s crosses %s" % [wall.name, level.get_path_to(other)])
+	await _unload(tree, level)
+
+
 ## The gantry rails had no collider, and solid ones would cut the deck off: none may be drawn without one.
 func test_no_ghost_rail_on_the_gantry() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -132,7 +155,7 @@ func test_no_crate_is_a_ghost() -> void:
 
 
 func _load(tree: SceneTree) -> Node3D:
-	var level: Node3D = (load("res://levels/level4/level_4.tscn") as PackedScene).instantiate()
+	var level: Node3D = (load("res://levels/level3/level_3.tscn") as PackedScene).instantiate()
 	# The arena would lock doors and spawn enemies on the walker.
 	var arena: Node = level.get_node(^"A2KillingYard/Arena")
 	arena.get_parent().remove_child(arena)

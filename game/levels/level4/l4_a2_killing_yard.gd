@@ -86,9 +86,9 @@ func _add_reach_solids() -> void:
 	var body := StaticBody3D.new()
 	body.name = "ReachSolids"
 	add_child(body)
-	# Only in the assembled level, where it is played: the piece alone is measured for its wall tops and inward lips
-	# (test_arena_wall_height.gd), and a 60 m barrier would read as the wall.
-	for wall: Rect2 in (SKY_WALLS if get_parent() is Level4 else []):
+	# In every assembled level (the game plays the yard in Level 3). Not on the piece standing alone under the root:
+	# that is measured for its wall tops and inward lips (test_arena_wall_height.gd), and a 60 m barrier reads as wall.
+	for wall: Rect2 in (SKY_WALLS if get_parent() != get_tree().root else []):
 		var centre: Vector2 = wall.get_center()
 		var height: float = SKY_WALL_TO_M - SKY_WALL_FROM_M
 		_add_box(body, AABB(Vector3(wall.position.x, SKY_WALL_FROM_M, wall.position.y), Vector3(wall.size.x, height, wall.size.y)), "SkyWall")
