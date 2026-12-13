@@ -309,6 +309,24 @@ fog_light_color = Color(0.75, 0.48, 0.36, 1)
 fog_depth_begin = 40.0
 fog_depth_end = 180.0
 
+[sub_resource type="BoxShape3D" id="box_1p12_9p41_4p1"]
+size = Vector3(1.12, 9.41, 4.1)
+
+[sub_resource type="BoxShape3D" id="box_4p1_9p41_1p12"]
+size = Vector3(4.1, 9.41, 1.12)
+
+[sub_resource type="BoxShape3D" id="box_1p9_4_0p8"]
+size = Vector3(1.9, 4, 0.8)
+
+[sub_resource type="BoxShape3D" id="box_7p2_1p9_0p9"]
+size = Vector3(7.2, 1.9, 0.9)
+
+[sub_resource type="SphereShape3D" id="lamp_sphere"]
+radius = 0.14
+
+[sub_resource type="ConvexPolygonShape3D" id="bus_mound"]
+points = PackedVector3Array(-1.7, -0.02, -4.4, -1.7, -0.02, 4.4, 1.7, -0.02, -4.4, 1.7, -0.02, 4.4, -0.95, 0.5, -3.65, -0.95, 0.5, 3.65, 0.95, 0.5, -3.65, 0.95, 0.5, 3.65)
+
 [node name="L3A2OverpassPlaza" type="Node3D"]
 script = ExtResource("1_ctrl")
 
@@ -1610,7 +1628,7 @@ script = ExtResource("bcl_830")
 arena_ids = Array[StringName]([&"l3_a2_overpass_plaza"])
 
 [node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -20.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -20.5)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 5.0
@@ -1642,3 +1660,174 @@ navigation_mesh = ExtResource("nav_800")
 script = ExtResource("navs_800")
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]
+
+[node name="PropSolids" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shack0" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, -10)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack1" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, -6)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack2" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, -2)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack3" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, 2)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack4" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, 6)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack5" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, 10)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack6" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, -10)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack7" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, -6)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack8" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, -2)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack9" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, 2)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack10" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, 6)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack11" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, 10)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack12" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 11.7, 18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack13" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.7, 18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack14" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11.7, 18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack15" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 11.7, 18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack16" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 11.7, -18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack17" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.7, -18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack18" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -21.06, 11.7, -11.07)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack19" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -17.82, 11.7, -13.42)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack20" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -14.59, 11.7, -15.77)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack21" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -11.35, 11.7, -18.12)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack22" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 11.35, 11.7, -18.12)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack23" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 14.59, 11.7, -15.77)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack24" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 17.82, 11.7, -13.42)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack25" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 21.06, 11.7, -11.07)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack26" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -11.35, 11.7, 18.12)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack27" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -14.59, 11.7, 15.77)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack28" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -17.82, 11.7, 13.42)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack29" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -21.06, 11.7, 11.07)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack30" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 21.06, 11.7, 11.07)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack31" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 17.82, 11.7, 13.42)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack32" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 14.59, 11.7, 15.77)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack33" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 11.35, 11.7, 18.12)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="PortalPostW" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 2, -18.6)
+shape = SubResource("box_1p9_4_0p8")
+
+[node name="PortalPostE" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 2, -18.6)
+shape = SubResource("box_1p9_4_0p8")
+
+[node name="PortalHeader" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 4.95, -18.55)
+shape = SubResource("box_7p2_1p9_0p9")
+
+[node name="Lamp1" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -20.5)
+shape = SubResource("lamp_sphere")
+
+[node name="Lamp2" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.9, -22.7)
+shape = SubResource("lamp_sphere")
+
+[node name="Lamp3" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -25.2)
+shape = SubResource("lamp_sphere")
+
+[node name="BusAvenue" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 0.3, 0, -13.2)
+shape = SubResource("bus_mound")
+
+[node name="BusWest" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.27564, 0, 0.96126, 0, 1, 0, -0.96126, 0, 0.27564, -4.4, 0, -16.2)
+shape = SubResource("bus_mound")

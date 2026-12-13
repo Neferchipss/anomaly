@@ -60,34 +60,34 @@ transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 13.2
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, 11.400, -5.820, -358.700)
 
 [node name="A2W_Pallet" parent="." instance=ExtResource("4_p")]
-transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -18.000, -5.370, -527.600)
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -11.000, -5.370, -526.600)
 
 [node name="A2W_Jerry" parent="." instance=ExtResource("2_p")]
-transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, -16.000, -5.370, -527.300)
+transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, -9.800, -5.370, -526.300)
 
 [node name="A2W_Lantern" parent="." instance=ExtResource("3_p")]
-transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, -17.070, -5.370, -528.230)
+transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, -8.800, -5.370, -526.300)
 
 [node name="A2E_Gas" parent="." instance=ExtResource("1_p")]
-transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 17.500, -5.370, -527.600)
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 11.000, -5.370, -526.500)
 
 [node name="A2E_Toolbox" parent="." instance=ExtResource("5_p")]
-transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 12.600, -5.310, -527.800)
+transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 8.000, -5.310, -526.300)
 
 [node name="A2E_Barrow" parent="." instance=ExtResource("6_p")]
-transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, 15.110, -5.370, -526.250)
+transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, 9.400, -5.370, -526.700)
 
 [node name="A2NW_Toolbox" parent="." instance=ExtResource("5_p")]
-transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -18.000, -5.370, -562.100)
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -18.700, -5.370, -557.300)
 
 [node name="A2NW_Jerry" parent="." instance=ExtResource("2_p")]
-transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -16.600, -5.370, -562.300)
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -19.800, -5.370, -556.700)
 
 [node name="A2NW_Gas" parent="." instance=ExtResource("1_p")]
-transform = Transform3D(-0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, -0.98481, -19.400, -5.370, -562.000)
+transform = Transform3D(-0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, -0.98481, -20.900, -5.370, -555.800)
 
 [node name="A2NE_Pallet" parent="." instance=ExtResource("4_p")]
-transform = Transform3D(-0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, -0.98481, 18.000, -5.370, -562.100)
+transform = Transform3D(-0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, -0.98481, 20.600, -5.370, -556.000)
 
 [node name="A2NE_Lantern" parent="." instance=ExtResource("3_p")]
-transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, 16.940, -5.370, -561.460)
+transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, 19.400, -5.370, -556.900)

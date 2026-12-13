@@ -59,6 +59,15 @@ emission_enabled = true
 emission = Color(1, 0.957, 0.878, 1)
 emission_energy_multiplier = 1.5
 
+[sub_resource type="BoxShape3D" id="box_1p2_33_23p8"]
+size = Vector3(1.2, 33, 23.8)
+
+[sub_resource type="BoxShape3D" id="box_24p8_33_1p2"]
+size = Vector3(24.8, 33, 1.2)
+
+[sub_resource type="BoxShape3D" id="box_16_33_1p2"]
+size = Vector3(16, 33, 1.2)
+
 [node name="Level2" type="Node3D"]
 script = ExtResource("1_level")
 
@@ -279,3 +288,39 @@ follow_path = NodePath("../A2HangingDerrick/Geometry/Derrick/Mast")
 [node name="StoryBeat_ScorchedBusHull" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, -7.6, -92.2)
 metadata/story_beat = "[STORY BEAT: scorched bus hull]"
+
+[node name="OOBBlockers" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.27, -106.4)
+collision_mask = 0
+
+[node name="West" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 33.5, 0)
+shape = SubResource("box_1p2_33_23p8")
+
+[node name="East" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 33.5, 0)
+shape = SubResource("box_1p2_33_23p8")
+
+[node name="South" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 33.5, 19.6)
+shape = SubResource("box_24p8_33_1p2")
+
+[node name="North" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 33.5, -19.6)
+shape = SubResource("box_24p8_33_1p2")
+
+[node name="ChamferNW" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -16.8529, 33.5, -15.48524)
+shape = SubResource("box_16_33_1p2")
+
+[node name="ChamferNE" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 16.8529, 33.5, -15.48524)
+shape = SubResource("box_16_33_1p2")
+
+[node name="ChamferSW" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -16.8529, 33.5, 15.48524)
+shape = SubResource("box_16_33_1p2")
+
+[node name="ChamferSE" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 16.8529, 33.5, 15.48524)
+shape = SubResource("box_16_33_1p2")
