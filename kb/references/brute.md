@@ -42,6 +42,13 @@ A heavy kill is a reward beat, so the 1200 HP Brute gets a death you can watch i
 ## Clips in the game (#1798)
 The game's timing drives the rig: a blow is at its impact pose when the AI's progress reaches 1 (stomp hooves down, backhand arm across), and the follow-through is squeezed into the 0.7 s recovery. The gatling keeps the white-hot spin-up and the gun bone is turned onto the tracer, so the line of fire stays the tell (Mancubus row). Proof strips: `game/enemies/brute/proof/brute_strips_proof.tscn`. Not compared side by side with a reference.
 
+## Entrance (#2023)
+Written from the task's shot list and a model's knowledge of heavy-enemy reveals (DOOM Eternal and Gears of War bursting through walls); no video was checked, no side-by-side comparison. What the shot does:
+- Warn before showing: two ground thuds (shake, falling dust, hopping rubble, a shuddering wall) before the burst at 1.15 s.
+- Weight: feet stay planted while the body moves over them, the front legs rear and slam at 3.0 s, the body overshoots and settles.
+- Look, then threat: the head turns to the lens (3.6 s) before the gun comes up and reaches white-hot (4.45 s); the name slams at 4.4 s.
+- One camera arc, low, from beside the wall to in front of the muzzle. The last pose holds.
+
 ## Model (#396)
 The concept art decides **what** it is (`design/refs/concept/slide-11-character-concept*`, the Brute sheet by Spandan Dash: silhouettes, line art, sculpt render); the references below only raise the bar for how the hardware reads. No third-party image is stored. Chosen from page text, not compared side by side beyond our own renders.
 
