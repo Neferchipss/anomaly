@@ -642,7 +642,7 @@ switch (cmd) {
       // checks always run. Never an empty last line: that means the whole suite, which one PR job cannot finish in its
       // 25 min limit (#1695, #1722, #1196 were cut off). The merge train runs the whole suite before anything merges.
       if (process.argv.includes('--list')) {
-        const ALWAYS_RUN = ['test_boot.gd', 'test_no_missing_resources.gd'];
+        const ALWAYS_RUN = ['test_boot.gd', 'test_no_missing_resources.gd', 'test_credits_screen.gd', 'test_tuning_fields_used.gd', 'test_group_wiring.gd'];
         console.log([...new Set([...only, ...ALWAYS_RUN])].join(','));
         break;
       }

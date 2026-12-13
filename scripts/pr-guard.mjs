@@ -17,7 +17,7 @@ const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? pr
 
 // Always allowed: the learning loop (kb/), credits, the PR's own lane file, and the task's proof-shot spec
 // (agent-tools capture reads game/tools/shots/task-<n>.json; it records how the Proof image was made).
-const ALWAYS = ['kb/**', 'CREDITS.md', 'game/tools/shots/task-*.json'];
+const ALWAYS = ['kb/**', 'CREDITS.md', 'game/CREDITS.md', 'game/tools/shots/task-*.json'];
 // GROWTH S3: never changed by an ordinary task.
 const PROTECTED = [
   'swarm/PROTOCOL.md', 'swarm/GROWTH.md', 'swarm/COUNCIL.md', 'swarm/ORCHESTRATOR.md', 'swarm/agents.json', 'swarm/runner.json',
