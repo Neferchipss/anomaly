@@ -1,23 +1,45 @@
 class_name EnemyIntro
 extends CanvasLayer
-## #1953: the first time an enemy type comes into view (within `Tune.data.codex_intro_range_m`), the
-## fight pauses on a comic card with its model, what it does and how to beat it. Instanced by the
-## HUD. Once per save (`EnemyCodex`), one at a time, never during a parry tell, a grapple or a death.
-## Any key, mouse or pad button closes it after `codex_intro_close_delay_s`; it closes on release, so
-## the press never reaches the game. With the `enemy_intros` option off the enemy is only recorded.
+## #1953 / #2019: the first time an enemy type comes into view (within `Tune.data.codex_intro_range_m`)
+## the fight freezes and the camera cuts to the enemy's entrance, `res://enemies/<id>/hero_shot.tscn`
+## (root `HeroShot`, `Camera3D` `Shot`, animation `hero`, meta `plate_at`); without one, the spinning
+## model stands in. Its name slams in on a plate, then the full card holds until a key is pressed.
+## Instanced by the HUD. Once per save (`EnemyCodex`), never during a parry tell, a grapple or a death.
+## A key during the entrance skips to the card; on the card it leaves. Both act on release, so the
+## press never reaches the game. After it, enemies stay still for `HOLD_S`. With the `enemy_intros`
+## option off the enemy is only recorded.
 
 signal shown(id: StringName)
 signal closed(id: StringName)
+## The hit of the name landing, for audio.
+signal name_slammed(id: StringName)
+
+enum Phase { NONE, ENTRANCE, CARD }
 
 const SettingsScript := preload("res://ui/options/settings.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const SCAN_S := 0.2
 const WORLD_MASK := 1
+## Nobody attacks for this long after the card closes.
+const HOLD_S := 0.6
+## A key pressed in the first instants of the entrance is a mashed fight key, not a skip.
+const SKIP_DELAY_S := 0.25
+const SLOW_S := 0.3
+const SLOW_SPEED := 0.35
+const PATH_SAMPLES := 16
+## Entrance length without a hero shot, and when the name lands in it.
+const FALLBACK_S: Dictionary[StringName, float] = {
+	&"jackal_claw": 2.0, &"jackal_pouncer": 2.0, &"scrap_kite": 3.0, &"brute": 5.0, &"herald": 5.0,
+}
+const FALLBACK_SLAM := 0.35
 
 ## The `EnemyCodex` read and written; empty = the autoload. Tests and proofs may set their own.
 var codex: Node
+## id -> scene path replacing `enemies/<id>/hero_shot.tscn` (tests and proofs).
+var shot_paths: Dictionary = {}
 
 var _id: StringName = &""
+var _phase: Phase = Phase.NONE
 var _open_s := 0.0
 var _armed := false
 var _scan_left := 0.0
@@ -25,15 +47,35 @@ var _gap_left := 0.0
 var _grappling := false
 var _dead := false
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
+var _previous_camera: Camera3D
+var _enemy: Node3D
+var _enemy_was_visible := true
+var _shot: Node3D
+var _shot_camera: Camera3D
+var _anim: AnimationPlayer
+var _shot_viewport: SubViewport
+var _entrance_s := 0.0
+var _length_s := 0.0
+var _plate_at := 0.0
+var _slow_left := 0.0
+var _slammed := false
+var _hold_left := 0.0
+## [{ "node": Node, "mode": ProcessMode, "bodies": [[CollisionObject3D, DisableMode]] }]
+var _held: Array[Dictionary] = []
+var _view: EnemyModelView
 
 @onready var _root: Control = %Root
+@onready var _hero_view: TextureRect = %HeroView
+@onready var _dim: Control = %Dim
+@onready var _shade: Control = %Shade
+@onready var _border: Control = %Border
 @onready var _view_slot: Control = %ViewSlot
-@onready var _name: Label = %NameLabel
+@onready var _name_plate: Label = %NamePlate
+@onready var _card: Control = %Card
 @onready var _line: Label = %LineLabel
 @onready var _facts: Label = %FactsLabel
 @onready var _beat: Label = %BeatLabel
 @onready var _hint: Label = %HintLabel
-var _view: EnemyModelView
 
 
 func _ready() -> void:
@@ -46,6 +88,7 @@ func _ready() -> void:
 	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_view_slot.add_child(_view)
 	_root.visible = false
+	_hero_view.visible = false
 	Events.grapple_started.connect(func(_point: Node3D) -> void: _grappling = true)
 	Events.grapple_ended.connect(func() -> void: _grappling = false)
 	Events.player_died.connect(func() -> void: _dead = true)
@@ -57,23 +100,46 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if is_open():
 		_release()
+	_end_hold()
 
 
 func is_open() -> bool:
-	return _id != &""
+	return _phase != Phase.NONE
+
+
+## True on the full card, false while the entrance plays.
+func is_card_shown() -> bool:
+	return _phase == Phase.CARD
 
 
 func showing_id() -> StringName:
 	return _id
 
 
+## The hero shot playing or frozen behind the card, or null.
+func hero_shot() -> Node3D:
+	return _shot
+
+
+## True when the shot's camera path hit a wall and it plays in its own world.
+func is_in_own_world() -> bool:
+	return _shot_viewport != null
+
+
 func _process(delta: float) -> void:
-	if is_open():
+	if _phase == Phase.ENTRANCE:
+		_advance_entrance(delta)
+		return
+	if _phase == Phase.CARD:
 		_open_s += delta
 		_hint.visible = _open_s >= Tune.data.codex_intro_close_delay_s
 		return
 	if get_tree().paused:
 		return
+	if _hold_left > 0.0:
+		_hold_left -= delta
+		if _hold_left <= 0.0:
+			_end_hold()
 	_gap_left -= delta
 	_scan_left -= delta
 	if _scan_left > 0.0 or _gap_left > 0.0:
@@ -100,7 +166,7 @@ func scan() -> void:
 			continue
 		codex.call(&"mark_seen", id)
 		if bool(SettingsScript.shared().get_value(&"enemy_intros")):
-			show_card(id)
+			play(id, enemy)
 		return
 
 
@@ -123,24 +189,45 @@ func is_blocked() -> bool:
 	return false
 
 
+## The whole sequence: entrance, name slam, card. `enemy` null = no hero shot.
+func play(id: StringName, enemy: Node3D = null) -> void:
+	var entry: Dictionary = CodexEntries.find(id)
+	if entry.is_empty() or is_open():
+		return
+	_open(id, entry)
+	_phase = Phase.ENTRANCE
+	_entrance_s = 0.0
+	_slow_left = 0.0
+	_slammed = false
+	_card.visible = false
+	_dim.visible = false
+	_shade.visible = false
+	_name_plate.visible = false
+	_border.visible = false
+	_enemy = enemy
+	if enemy != null and _start_shot(id, entry, enemy):
+		_view_slot.visible = false
+	else:
+		_length_s = FALLBACK_S.get(id, 3.0)
+		_plate_at = _length_s * FALLBACK_SLAM
+		_view_slot.visible = true
+		_dim.visible = true
+
+
+## The full card at once, without an entrance.
 func show_card(id: StringName) -> void:
 	var entry: Dictionary = CodexEntries.find(id)
 	if entry.is_empty() or is_open():
 		return
-	_id = id
-	_open_s = 0.0
-	_armed = false
-	_view.show_entry(entry)
-	_name.text = entry["name"]
-	_line.text = entry["line"]
-	_facts.text = CodexEntries.facts(entry, _view.weakpoint_ids)
-	_beat.text = entry["beat"]
-	_hint.visible = false
-	_root.visible = true
-	_previous_mouse_mode = Input.mouse_mode
-	get_tree().paused = true
-	UiSfx.play(&"pause_open")
-	shown.emit(id)
+	_open(id, entry)
+	_slammed = true
+	_length_s = 0.0
+	_name_plate.visible = true
+	_name_plate.scale = Vector2.ONE
+	_border.visible = true
+	_view_slot.visible = true
+	_view_slot.scale = Vector2.ONE
+	_to_card()
 
 
 func close() -> void:
@@ -149,16 +236,246 @@ func close() -> void:
 	var id: StringName = _id
 	_release()
 	_gap_left = Tune.data.codex_intro_gap_s
+	_start_hold()
 	UiSfx.play(&"pause_close")
 	closed.emit(id)
 
 
+func _open(id: StringName, entry: Dictionary) -> void:
+	_end_hold()
+	_id = id
+	_open_s = 0.0
+	_armed = false
+	_view.show_entry(entry)
+	_name_plate.text = entry["name"]
+	_line.text = entry["line"]
+	_facts.text = CodexEntries.facts(entry, _view.weakpoint_ids)
+	_beat.text = entry["beat"]
+	_hint.visible = false
+	_root.visible = true
+	_previous_mouse_mode = Input.mouse_mode
+	_phase = Phase.CARD
+	get_tree().paused = true
+	shown.emit(id)
+
+
+func _to_card() -> void:
+	if _anim != null:
+		# The card holds the last pose.
+		_anim.seek(_length_s, true, true)
+	if not _slammed:
+		_slam()
+	_phase = Phase.CARD
+	_open_s = 0.0
+	_armed = false
+	_card.visible = true
+	_shade.visible = true
+	_dim.visible = _shot == null
+	UiSfx.play(&"pause_open")
+
+
+func _advance_entrance(delta: float) -> void:
+	_open_s += delta
+	var speed := 1.0
+	if _slow_left > 0.0:
+		_slow_left -= delta
+		speed = SLOW_SPEED
+	_entrance_s += delta * speed
+	if _anim != null:
+		_anim.advance(delta * speed)
+	if not _slammed and _entrance_s >= _plate_at:
+		_slam()
+		_slow_left = SLOW_S
+	if _entrance_s >= _length_s:
+		_to_card()
+
+
+func _slam() -> void:
+	_slammed = true
+	_name_plate.visible = true
+	_border.visible = true
+	_name_plate.pivot_offset = _name_plate.size * 0.5
+	_name_plate.scale = Vector2(1.7, 1.7)
+	var tween: Tween = create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_property(_name_plate, "scale", Vector2.ONE, 0.12) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# The punch-in: the lens (or the model) jumps closer and settles back.
+	if _shot_camera != null:
+		var fov: float = _shot_camera.fov
+		_shot_camera.fov = fov * 0.88
+		tween.tween_property(_shot_camera, "fov", fov, 0.25)
+	else:
+		_view_slot.pivot_offset = _view_slot.size * 0.5
+		_view_slot.scale = Vector2(1.12, 1.12)
+		tween.tween_property(_view_slot, "scale", Vector2.ONE, 0.25)
+	UiSfx.play(&"pause_open", 0.6)
+	name_slammed.emit(_id)
+
+
+## Puts the enemy's hero shot where the enemy stands. False = no usable shot.
+func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
+	var path: String = shot_paths.get(id, String(entry["scene"]).get_base_dir() + "/hero_shot.tscn")
+	if not ResourceLoader.exists(path):
+		return false
+	var shot := (load(path) as PackedScene).instantiate() as Node3D
+	if shot == null:
+		return false
+	shot.transform = enemy.global_transform.orthonormalized()
+	shot.position.y = _floor_under(enemy)
+	_previous_camera = get_viewport().get_camera_3d()
+	# In the tree before the check: a shot may build its animation in `_ready` (the Kite's does).
+	add_child(shot)
+	var camera := shot.get_node_or_null(^"Shot") as Camera3D
+	var players: Array[Node] = shot.find_children("*", "AnimationPlayer", false, false)
+	var anim: AnimationPlayer = players[0] as AnimationPlayer if not players.is_empty() else null
+	if camera == null or anim == null or not anim.has_animation(&"hero"):
+		push_warning("EnemyIntro: %s does not follow the hero shot contract" % path)
+		remove_child(shot)
+		shot.free()
+		return false
+	_shot = shot
+	_shot_camera = camera
+	_anim = anim
+	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_length_s = _anim.get_animation(&"hero").length
+	_plate_at = clampf(float(_shot.get_meta(&"plate_at", _length_s * 0.5)), 0.0, _length_s)
+	_anim.play(&"hero")
+	var blocked: bool = _path_blocked(enemy)
+	_anim.seek(0.0, true, true)
+	_enemy_was_visible = enemy.visible
+	enemy.visible = false
+	if blocked:
+		_move_to_own_world()
+	_shot_camera.make_current()
+	_anim.advance(0.0)
+	return true
+
+
+## The height a shot's root stands at: the floor under the enemy, so a flyer's shot keeps its ground
+## (the Kite ends hovering above its root). The enemy's own height if there is no floor below.
+func _floor_under(enemy: Node3D) -> float:
+	var from: Vector3 = enemy.global_position + Vector3.UP * 0.3
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 30.0, WORLD_MASK)
+	var space: PhysicsDirectSpaceState3D = enemy.get_world_3d().direct_space_state
+	var skip: Array[RID] = []
+	for attempt: int in 4:
+		query.exclude = skip
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			break
+		if not hit["collider"] is CharacterBody3D and hit["collider"] != enemy:
+			return (hit["position"] as Vector3).y
+		skip.append(hit["rid"])
+	return enemy.global_position.y
+
+
+## Walks the camera through the whole animation: does it cross or end up behind level geometry?
+func _path_blocked(enemy: Node3D) -> bool:
+	var space: PhysicsDirectSpaceState3D = _shot.get_world_3d().direct_space_state
+	var height: Variant = enemy.get(&"hit_center_height_m")
+	var heart: Vector3 = enemy.global_position + Vector3.UP * (float(height) if height != null else 1.0)
+	var last: Vector3 = heart
+	for i: int in PATH_SAMPLES + 1:
+		_anim.seek(_length_s * i / PATH_SAMPLES, true, true)
+		var at: Vector3 = _shot_camera.global_position
+		if _hits_level(space, heart, at, enemy) or (i > 0 and _hits_level(space, last, at, enemy)):
+			return true
+		last = at
+	return false
+
+
+func _hits_level(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, enemy: Node3D) -> bool:
+	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK))
+	# Walls here are StaticBody3D, CSG shapes or grid maps; only characters don't count as level.
+	return not hit.is_empty() and not hit["collider"] is CharacterBody3D \
+			and hit["collider"] != enemy and not enemy.is_ancestor_of(hit["collider"])
+
+
+## A world of its own with the level's sky and sun, shown full screen.
+func _move_to_own_world() -> void:
+	var level: World3D = _shot.get_world_3d()
+	_shot_viewport = SubViewport.new()
+	_shot_viewport.own_world_3d = true
+	_shot_viewport.msaa_3d = Viewport.MSAA_2X
+	_shot_viewport.size = Vector2i(get_viewport().get_visible_rect().size)
+	add_child(_shot_viewport)
+	var environment: Environment = level.environment
+	if environment == null:
+		environment = level.fallback_environment
+	if environment != null:
+		var world := WorldEnvironment.new()
+		world.environment = environment
+		_shot_viewport.add_child(world)
+	for node: Node in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+		var sun := node as DirectionalLight3D
+		if sun.get_world_3d() == level and sun.is_visible_in_tree():
+			var copy := sun.duplicate() as DirectionalLight3D
+			copy.transform = sun.global_transform
+			_shot_viewport.add_child(copy)
+			break
+	remove_child(_shot)
+	_shot_viewport.add_child(_shot)
+	_hero_view.texture = _shot_viewport.get_texture()
+	_hero_view.visible = true
+
+
 func _release() -> void:
 	_id = &""
+	_phase = Phase.NONE
 	_root.visible = false
 	_view.clear()
-	get_tree().paused = false
+	if _shot != null:
+		var was_own_world: bool = _shot_viewport != null
+		_shot.get_parent().remove_child(_shot)
+		_shot.queue_free()
+		_shot = null
+		_shot_camera = null
+		_anim = null
+		if not was_own_world and is_instance_valid(_previous_camera) and _previous_camera.is_inside_tree():
+			_previous_camera.make_current()
+	if _shot_viewport != null:
+		_shot_viewport.queue_free()
+		_shot_viewport = null
+		_hero_view.texture = null
+		_hero_view.visible = false
+	if is_instance_valid(_enemy):
+		_enemy.visible = _enemy_was_visible
+	_enemy = null
+	_enemy_was_visible = true
+	_previous_camera = null
+	if is_inside_tree():
+		get_tree().paused = false
 	Input.mouse_mode = _previous_mouse_mode
+
+
+## Freezes the enemies (not their hitboxes) for a moment after the card, so nobody attacks a player
+## whose eyes are only just back.
+func _start_hold() -> void:
+	_end_hold()
+	_hold_left = HOLD_S
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var bodies: Array[Node] = node.find_children("*", "CollisionObject3D", true, false)
+		if node is CollisionObject3D:
+			bodies.append(node)
+		var saved: Array = []
+		for body: Node in bodies:
+			var object := body as CollisionObject3D
+			saved.append([object, object.disable_mode])
+			object.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+		_held.append({"node": node, "mode": node.process_mode, "bodies": saved})
+		node.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _end_hold() -> void:
+	_hold_left = 0.0
+	for entry: Dictionary in _held:
+		if not is_instance_valid(entry["node"]):
+			continue
+		(entry["node"] as Node).process_mode = entry["mode"]
+		for pair: Array in entry["bodies"]:
+			if is_instance_valid(pair[0]):
+				(pair[0] as CollisionObject3D).disable_mode = pair[1]
+	_held.clear()
 
 
 func _input(event: InputEvent) -> void:
@@ -167,12 +484,16 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
 		return
 	get_viewport().set_input_as_handled()
-	if event.is_echo() or _open_s < Tune.data.codex_intro_close_delay_s:
+	var wait: float = SKIP_DELAY_S if _phase == Phase.ENTRANCE else Tune.data.codex_intro_close_delay_s
+	if event.is_echo() or _open_s < wait:
 		return
 	if event.is_pressed():
 		_armed = true
 	elif _armed:
-		close()
+		if _phase == Phase.ENTRANCE:
+			_to_card()
+		else:
+			close()
 
 
 func _on_respawned() -> void:
@@ -200,3 +521,6 @@ func _fit() -> void:
 		return
 	_root.scale = Vector2(factor, factor)
 	_root.size = view / factor
+	_hero_view.size = view
+	if _shot_viewport != null:
+		_shot_viewport.size = Vector2i(view)
