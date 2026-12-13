@@ -285,8 +285,8 @@ func end_fight() -> void:
 ## in that phase, a wave leaves the chutes. Also the debug entry point: `start_phase(2)` works
 ## without a boss in the scene.
 func start_phase(phase: int) -> void:
-	if phase == _phase:
-		# the same phase again is a restart from its checkpoint: drop the old adds first
+	if phase == _phase and _heart != null and _heart.current_phase() == phase:
+		# the heart enters the same phase again: a restart from its checkpoint, so drop the old adds first
 		_cancel_chutes()
 		_clear_adds()
 	_phase = phase
