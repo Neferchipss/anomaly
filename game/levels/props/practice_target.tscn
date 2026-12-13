@@ -1,18 +1,49 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://levels/props/practice_target.gd" id="1_dummy"]
 [ext_resource type="Script" path="res://combat/damageable.gd" id="2_damageable"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Texture2D" path="res://art/props/sam3d/textures/barrel.png" id="4_tex"]
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(0.8, 2.2, 0.4)
 
-[sub_resource type="BoxMesh" id="mesh"]
-size = Vector3(0.8, 2.2, 0.4)
+[sub_resource type="CylinderMesh" id="mesh"]
+top_radius = 0.38
+bottom_radius = 0.38
+height = 1.3
 
 [sub_resource type="StandardMaterial3D" id="skin"]
 resource_local_to_scene = true
-albedo_color = Color(0.55, 0.16, 0.12, 1)
+albedo_color = Color(0.75, 0.75, 0.75, 1)
+albedo_texture = ExtResource("4_tex")
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.22, 0.22, 0.24, 1)
+metallic = 0.5
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="plate_mat"]
+albedo_color = Color(0.72, 0.7, 0.62, 1)
+metallic = 0.3
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="post_mesh"]
+size = Vector3(0.12, 1.9, 0.12)
+
+[sub_resource type="CylinderMesh" id="plate_mesh"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.05
+
+[sub_resource type="CylinderMesh" id="ring_mesh"]
+top_radius = 0.24
+bottom_radius = 0.24
+height = 0.06
+
+[sub_resource type="BoxMesh" id="patch_mesh"]
+size = Vector3(0.4, 0.3, 0.03)
 
 [sub_resource type="SphereShape3D" id="head_shape"]
 radius = 0.18
@@ -38,9 +69,29 @@ shape = SubResource("shape")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 mesh = SubResource("mesh")
 surface_material_override/0 = SubResource("skin")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.02)
+mesh = SubResource("post_mesh")
+surface_material_override/0 = SubResource("iron")
+
+[node name="Patch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.9, 0.385)
+mesh = SubResource("patch_mesh")
+surface_material_override/0 = SubResource("plate_mat")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 2.4, 0.05)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = SubResource("plate_mat")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 2.4, 0.08)
+mesh = SubResource("ring_mesh")
+surface_material_override/0 = SubResource("iron")
 
 [node name="Damageable" type="Node" parent="."]
 script = ExtResource("2_damageable")
