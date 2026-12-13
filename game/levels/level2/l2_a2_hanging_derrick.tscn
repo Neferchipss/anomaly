@@ -455,7 +455,7 @@ size = Vector3(5.1, 0.4, 2.4)
 material = SubResource("m_ramp")
 
 [node name="RampX_NE" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(0.9165, 0.3999, 0, -0.3999, 0.9165, 0, 0, 0, 1, 9.83, 1.0167, -8.5)
+transform = Transform3D(0.9165, -0.3999, 0, 0.3999, 0.9165, 0, 0, 0, 1, 9.83, 1.0167, -8.5)
 use_collision = true
 size = Vector3(6.0008, 0.4, 2.4)
 material = SubResource("m_ramp")
@@ -479,7 +479,7 @@ size = Vector3(5.1, 0.4, 2.4)
 material = SubResource("m_ramp")
 
 [node name="RampX_SE" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(0.9165, 0.3999, 0, -0.3999, 0.9165, 0, 0, 0, 1, 9.83, 1.0167, 8.5)
+transform = Transform3D(0.9165, -0.3999, 0, 0.3999, 0.9165, 0, 0, 0, 1, 9.83, 1.0167, 8.5)
 use_collision = true
 size = Vector3(6.0008, 0.4, 2.4)
 material = SubResource("m_ramp")
