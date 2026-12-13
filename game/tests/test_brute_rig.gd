@@ -265,3 +265,62 @@ func test_drum_and_tank_stay_broken_through_the_clips() -> void:
 	if drum.mesh != stump or tank.mesh != burst:
 		fail("the broken parts came back")
 	visual.queue_free()
+
+
+## No clip may push any part of the Brute through the floor (the belly cloth once did, by a metre, in `charge` and
+## `death`): every skinned vertex, posed as the engine skins it, 15 times a second through all eleven clips.
+func test_no_clip_puts_the_mesh_through_the_floor() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var model: Node3D = BruteVisualScript.GLB_LOADER.new()
+	model.set(&"glb_path", BruteVisualScript.GLB_PATH)
+	tree.root.add_child(model)
+	var player := model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var skeleton := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var clips: PackedStringArray = player.get_animation_list()
+	if clips.size() < 11:
+		fail("expected the eleven clips, got %s" % [clips])
+	for clip: String in clips:
+		var lowest: float = 0.0
+		var where: String = ""
+		player.play(clip)
+		var length: float = player.get_animation(clip).length
+		for step: int in ceili(length * 15.0) + 1:
+			var time_s: float = minf(step / 15.0, length)
+			player.seek(time_s, true)
+			for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+				var mesh_at: float = _lowest_skinned_y(node as MeshInstance3D, skeleton)
+				if mesh_at < lowest:
+					lowest = mesh_at
+					where = "%s at %.2f s" % [node.name, time_s]
+		if lowest < -0.06:
+			fail("%s: %.2f m through the floor (%s)" % [clip, -lowest, where])
+	model.queue_free()
+	await tree.process_frame
+
+
+## Lowest point of a skinned mesh in the current pose (0 for a rigid one).
+func _lowest_skinned_y(instance: MeshInstance3D, skeleton: Skeleton3D) -> float:
+	var skin: Skin = instance.skin
+	if skin == null:
+		return 0.0
+	var binds: Array[Transform3D] = []
+	for i: int in skin.get_bind_count():
+		var bone: int = skin.get_bind_bone(i)
+		if bone < 0:
+			bone = skeleton.find_bone(skin.get_bind_name(i))
+		binds.append(skeleton.global_transform * skeleton.get_bone_global_pose(bone) * skin.get_bind_pose(i))
+	var lowest: float = 0.0
+	for surface: int in instance.mesh.get_surface_count():
+		var arrays: Array = instance.mesh.surface_get_arrays(surface)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var per_vertex: int = bones.size() / verts.size()
+		for v: int in verts.size():
+			var height: float = 0.0
+			for k: int in per_vertex:
+				var weight: float = weights[v * per_vertex + k]
+				if weight > 0.0:
+					height += weight * (binds[bones[v * per_vertex + k]] * verts[v]).y
+			lowest = minf(lowest, height)
+	return lowest

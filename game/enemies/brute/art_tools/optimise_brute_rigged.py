@@ -30,9 +30,35 @@ def tris(ob):
     return len(ob.data.loop_triangles)
 
 
+def pin_belly_cloth(ob, top_z, behind_y, inward_x=None):
+    """The rig welds the cloth under the belly into the fore leg meshes and weights it to the thighs, so it swung
+    through the floor in the low poses. Hang it from `body` instead, blending over the seam next to the leg.
+    Rest-pose window (metres, Z up, +Y forward): between 0.85 and `top_z`, behind `behind_y` or inward of `inward_x`."""
+    body = ob.vertex_groups.get("body") or ob.vertex_groups.new(name="body")
+    moved = 0
+    for v in ob.data.vertices:
+        co = ob.matrix_world @ v.co
+        if not 0.85 <= co.z <= top_z:
+            continue
+        t = (behind_y - co.y) / 0.2
+        if inward_x is not None:
+            t = max(t, (co.x - inward_x) / 0.1)
+        t = min(1.0, t)
+        if t <= 0.0:
+            continue
+        for index, weight in [(g.group, g.weight) for g in v.groups if g.group != body.index]:
+            ob.vertex_groups[index].add([v.index], weight * (1.0 - t), "REPLACE")
+        body.add([v.index], t, "REPLACE")
+        moved += 1
+    print("PINNED", ob.name, moved)
+
+
 def main():
     arm = bpy.data.objects["brute_rig"]
     arm.data.pose_position = "REST"
+    bpy.context.view_layer.update()
+    pin_belly_cloth(bpy.data.objects["leg_fl"], 1.3, 0.6, -0.2)
+    pin_belly_cloth(bpy.data.objects["leg_fr"], 1.65, 0.8)
     total = 0
     for name, target in BUDGET.items():
         ob = bpy.data.objects[name]
