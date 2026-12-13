@@ -116,7 +116,7 @@ var _path_index: int = 0
 var _repath_left: float = 0.0
 var _path_goal: Vector3 = Vector3.ZERO
 var _no_los_s: float = 0.0
-var _detour_left: float = 0.0
+var _los_detour_left: float = 0.0
 var _stuck_count: int = 0
 var _unstick_left: float = 0.0
 var _unstick_side: float = 1.0
@@ -263,7 +263,7 @@ func start_run() -> void:
 	_path = PackedVector3Array()
 	_repath_left = 0.0
 	_no_los_s = 0.0
-	_detour_left = 0.0
+	_los_detour_left = 0.0
 	_stuck_count = 0
 	_unstick_left = 0.0
 	_grapple_point = null
@@ -421,10 +421,10 @@ func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: fl
 	var goal: Vector3 = _player.global_position
 	var has_goal: bool = false
 	_unstick_left = maxf(0.0, _unstick_left - delta)
-	_detour_left = maxf(0.0, _detour_left - delta)
+	_los_detour_left = maxf(0.0, _los_detour_left - delta)
 	if _no_los_s >= LOS_GIVE_UP_S:
 		_no_los_s = 0.0
-		_detour_left = LOS_GIVE_UP_DETOUR_S
+		_los_detour_left = LOS_GIVE_UP_DETOUR_S
 		_advance_cover_point(target)
 
 	# Before an idle arena starts, walk straight into its TriggerVolume / CheckpointSpawn.
@@ -436,7 +436,7 @@ func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: fl
 		elif _arena_checkpoint_spawn != null and is_instance_valid(_arena_checkpoint_spawn):
 			goal = _arena_checkpoint_spawn.global_position
 			has_goal = true
-	elif target != null and is_instance_valid(target) and _detour_left <= 0.0 \
+	elif target != null and is_instance_valid(target) and _los_detour_left <= 0.0 \
 			and (_no_los_s >= LOS_WALK_AFTER_S or (has_los and target_dist > ENGAGE_MAX_M)):
 		# Walk to line of sight (or into range) before shooting.
 		goal = _vantage_goal(target, delta) if not has_los else target.global_position
