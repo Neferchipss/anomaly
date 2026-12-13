@@ -1,0 +1,19 @@
+{
+  "scene": "res://ui/kit/proof/kit_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-2014-normal", "position": [0, 0, 0] },
+    { "name": "task-2014-hover", "position": [1, 0, 0] },
+    { "name": "task-2014-focus", "position": [2, 0, 0] },
+    { "name": "task-2014-pressed", "position": [3, 0, 0] },
+    { "name": "task-2014-disabled", "position": [4, 0, 0] },
+    { "name": "task-2014-sheet-720", "position": [-1, 0, 0] },
+    { "name": "task-2014-sheet-1080", "position": [-1, 0, 1] },
+    { "name": "task-2014-sheet-ultrawide", "position": [-1, 0, 2] },
+    { "name": "task-2014-sheet-big-text", "position": [-1, 1, 0] }
+  ]
+}
