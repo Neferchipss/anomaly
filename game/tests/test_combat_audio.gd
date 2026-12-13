@@ -10,8 +10,18 @@ const AttackScript := preload("res://combat/parryable_attack.gd")
 const ParryDummyScene := preload("res://combat/dev/parry_dummy.tscn")
 const ParryBoltScene := preload("res://combat/dev/parry_bolt.tscn")
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
+const PouncerScene := preload("res://enemies/jackal_pouncer/jackal_pouncer.tscn")
+const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
+const PouncerAudioScene := preload("res://audio/jackal_pouncer_audio.tscn")
+const PouncerAudioScript := preload("res://audio/jackal_pouncer_audio.gd")
 
 var _failed: Array[String] = []
+
+
+## An attacker that times its own parry chime (like the Pouncer).
+class OwnChimeAttacker:
+	extends Node3D
+	signal parry_chime(contact_in_s: float)
 
 
 func fail(msg: String) -> void:
@@ -335,6 +345,93 @@ func _cleanup_claw_world(world: Node) -> void:
 	for group: StringName in [&"enemy_attack_token_pool", &"enemy_audio_loop_pool"]:
 		for pool: Node in tree.get_nodes_in_group(group):
 			_cleanup_node(pool)
+
+
+func test_attacker_with_own_parry_chime_gets_no_generic_chime() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var audio: CombatAudioScript = CombatAudioScene.instantiate() as CombatAudioScript
+	world.add_child(audio)
+
+	var own := OwnChimeAttacker.new()
+	world.add_child(own)
+	var own_attack: AttackScript = AttackScript.new()
+	own.add_child(own_attack)
+	own_attack.arm()
+	await tree.physics_frame
+	await tree.process_frame
+	_check(audio.parry_chime_count == 0, "Attacker with parry_chime must not get the generic chime, got %d" % audio.parry_chime_count)
+
+	var plain := Node3D.new()
+	world.add_child(plain)
+	var plain_attack: AttackScript = AttackScript.new()
+	plain.add_child(plain_attack)
+	plain_attack.arm()
+	await tree.physics_frame
+	_check(audio.parry_chime_count == 1, "A plain armed attack must still chime once, got %d" % audio.parry_chime_count)
+
+	_cleanup_node(world)
+
+
+## #1845: the crouch arms the attack (so a bash can't interrupt it) but a parry does nothing yet; the
+## whole leap gives one chime, when `parry_chime` fires.
+func test_pouncer_leap_gives_one_chime_at_its_parry_chime_signal() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var audio: CombatAudioScript = CombatAudioScene.instantiate() as CombatAudioScript
+	world.add_child(audio)
+	var voice: PouncerAudioScript = PouncerAudioScene.instantiate() as PouncerAudioScript
+	world.add_child(voice)
+
+	var floor_body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(80.0, 1.0, 80.0)
+	shape.shape = box
+	floor_body.position.y = -0.5
+	floor_body.add_child(shape)
+	world.add_child(floor_body)
+	var target := Node3D.new()
+	world.add_child(target)
+	var pouncer: PouncerScript = PouncerScene.instantiate() as PouncerScript
+	pouncer.position = Vector3(0.0, 0.0, -10.0)
+	world.add_child(pouncer)
+	pouncer.set_target(target)
+
+	var signals := [0]
+	var voice_chimes := [0]
+	var chimes_before_signal := [-1]
+	pouncer.parry_chime.connect(func(_in: float) -> void:
+		signals[0] += 1
+	)
+	voice.sound_played.connect(func(cue: StringName, _p: Node, _player: AudioStreamPlayer3D) -> void:
+		if cue == &"chime":
+			voice_chimes[0] += 1
+	)
+	await tree.physics_frame
+
+	_check(pouncer.start_crouch(), "Pouncer should start its crouch")
+	for _i: int in 4:
+		await tree.physics_frame
+		await tree.process_frame
+	_check(pouncer.leap_attack.is_live(), "The crouch must still arm leap_attack")
+	_check(audio.parry_chime_count == 0, "The crouch must play no CombatAudio chime, got %d" % audio.parry_chime_count)
+
+	for _i: int in 200:
+		if signals[0] == 0:
+			chimes_before_signal[0] = audio.parry_chime_count + voice_chimes[0]
+		await tree.physics_frame
+		await tree.process_frame
+		if pouncer.get_state() == PouncerScript.State.RECOVERY:
+			break
+	_check(signals[0] == 1, "Expected one parry_chime signal, got %d" % signals[0])
+	_check(chimes_before_signal[0] == 0, "No chime may sound before parry_chime, got %d" % chimes_before_signal[0])
+	var total: int = audio.parry_chime_count + voice_chimes[0]
+	_check(total == 1, "A whole leap must give one chime, got %d" % total)
+
+	_cleanup_node(world)
 
 
 func _cleanup_node(node: Node) -> void:
