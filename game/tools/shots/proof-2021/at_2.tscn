@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/shots/proof-2021/at.gd" id="1"]
+
+[node name="Proof2" type="Node3D"]
+script = ExtResource("1")
+time_s = 1.2
