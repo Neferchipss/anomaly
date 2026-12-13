@@ -71,8 +71,27 @@ func test_three_tools_have_different_lines() -> void:
 			if text.is_empty() or list.count(text) != 1:
 				fail("titles and control lines must be non-empty and distinct: %s" % str(list))
 				break
-	if not lines[0].contains("HOLD TO SWING") or not lines[2].contains("AGAIN TO BLOW") or not lines[1].contains("VOLLEY MODE"):
+	if not lines[0].contains("LET GO AND VAULT") or not lines[2].contains("AGAIN TO BLOW") or not lines[1].contains("VOLLEY MODE"):
 		fail("control lines have wrong text: %s" % str(lines))
+	_despawn(card)
+	_cleanup()
+
+
+func test_grapple_card_names_both_keys_and_never_says_hold() -> void:
+	_cleanup()
+	InputMap.load_from_project_settings()
+	var card: ToolGetCard = await _spawn(ProgressScript.new(TEST_PATH))
+	Events.tool_unlocked.emit(&"grapple")
+	for gamepad: bool in [false, true]:
+		card.set_gamepad(gamepad)
+		var want: String = "[%s] HOOK · [%s] LET GO AND VAULT" % [
+			InputGlyphsScript.get_action_label(&"grapple", gamepad),
+			InputGlyphsScript.get_action_label(&"jump", gamepad),
+		]
+		if card.controls_text() != want:
+			fail("grapple line (gamepad=%s) is '%s', want '%s'" % [gamepad, card.controls_text(), want])
+		if card.controls_text().contains("HOLD"):
+			fail("grapple line must not say HOLD: '%s'" % card.controls_text())
 	_despawn(card)
 	_cleanup()
 

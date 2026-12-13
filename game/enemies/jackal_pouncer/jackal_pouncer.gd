@@ -16,6 +16,8 @@ const RADIAL_GAIN := 2.0
 ## How far outside the orbit band a leap may still start.
 const LEAP_RANGE_SLACK_M := 1.0
 const LAND_CHECK_DELAY_S := 0.2
+## The leap is checked for walls along a line this high above the Pouncer and the target (#1658).
+const MELEE_LINE_HEIGHT_M := 1.0
 
 enum State {
 	ORBIT,
@@ -158,6 +160,11 @@ func _override_damage_for(amount: float, is_weakpoint: bool) -> float:
 
 func _should_defer_death_on_hit(amount: float, _source: Node, is_weakpoint: bool) -> bool:
 	return is_weakpoint and amount > 0.0 and is_bottle_volatile()
+
+
+## True while a burst bottle corkscrews the Pouncer toward its blast: the death lands then.
+func is_death_pending() -> bool:
+	return not is_dead and _state == State.CORKSCREW
 
 
 func _on_damaged(_amount: float, source: Node, is_weakpoint: bool) -> void:
@@ -394,6 +401,9 @@ func _try_leap_hit() -> void:
 	var to_target: Vector3 = _target.global_position - global_position
 	if Vector2(to_target.x, to_target.z).length() > Tune.data.pouncer_hit_reach_m or absf(to_target.y) > 2.0:
 		return
+	# Blocked: no hit yet, so the leap can still land on you once you are in the open.
+	if _leap_blocked_by_wall():
+		return
 	_leap_has_hit = true
 	if leap_attack != null:
 		leap_attack.damage = Tune.data.pouncer_leap_damage
@@ -401,6 +411,28 @@ func _try_leap_hit() -> void:
 	else:
 		_target.call(&"apply_damage", Tune.data.pouncer_leap_damage, self)
 		leap_struck.emit(true)
+
+
+## True when level geometry (a StaticBody3D, CSG or GridMap wall) sits between this Pouncer and the
+## target, cast 1 m up at both ends. Characters, hurtboxes and other moving bodies never block (#1658).
+func _leap_blocked_by_wall() -> bool:
+	if not is_inside_tree() or not is_instance_valid(_target):
+		return false
+	var up := Vector3.UP * MELEE_LINE_HEIGHT_M
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	if _target is CollisionObject3D:
+		exclude.append((_target as CollisionObject3D).get_rid())
+	for _i: int in 8:
+		var query := PhysicsRayQueryParameters3D.create(global_position + up, _target.global_position + up, 0xFFFFFFFF, exclude)
+		var result: Dictionary = space.intersect_ray(query)
+		if result.is_empty():
+			return false
+		var collider: Object = result.get("collider")
+		if collider is StaticBody3D or collider is CSGShape3D or collider is GridMap:
+			return true
+		exclude.append(result.get("rid") as RID)
+	return false
 
 
 func _land() -> void:
@@ -453,7 +485,8 @@ func _explode() -> void:
 		var center: Vector3 = (node as Node3D).global_position + Vector3.UP
 		if node is EnemyBase:
 			center = (node as EnemyBase).get_hit_center()
-		if center.distance_to(origin) <= tune.pouncer_explosion_radius_m and node.has_method(&"apply_damage"):
+		if center.distance_to(origin) <= tune.pouncer_explosion_radius_m and node.has_method(&"apply_damage") \
+				and _blast_reaches(origin, node as Node3D, center):
 			_announce_indirect_hit(node, center, origin, tune.pouncer_explosion_damage)
 			node.call(&"apply_damage", tune.pouncer_explosion_damage, self)
 	exploded.emit(origin)
@@ -468,6 +501,38 @@ static func _announce_indirect_hit(node: Node, at: Vector3, from: Vector3, amoun
 	if dealt > 0.0:
 		var normal: Vector3 = from.direction_to(at) if not from.is_equal_approx(at) else Vector3.UP
 		Events.hit_landed.emit(node, at, normal, dealt, false, false)
+
+
+## "No hits through walls" (DESIGN.md, Decided 2026-12-11; #1628): the blast reaches an enemy when a
+## ray from the blast to its hit centre, or failing that to 0.25 m above its feet, meets no level
+## geometry. Only `StaticBody3D`, `CSGShape3D` and `GridMap` block; enemies and everything else don't.
+func _blast_reaches(origin: Vector3, node: Node3D, center: Vector3) -> bool:
+	if not is_inside_tree():
+		return true
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if space == null:
+		return true
+	if not _wall_between(space, origin, center):
+		return true
+	return not _wall_between(space, origin, node.global_position + Vector3.UP * 0.25)
+
+
+func _wall_between(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> bool:
+	var exclude: Array[RID] = []
+	# Step past anything that isn't level geometry; a handful of bodies is the most a blast meets.
+	for _i: int in 16:
+		var query := PhysicsRayQueryParameters3D.create(from, to)
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return false
+		var collider: Object = hit.get("collider")
+		# enemy weakpoint plates are StaticBody3D too, but an enemy never shields another
+		if not collider is EnemyWeakpointHurtbox \
+				and (collider is StaticBody3D or collider is CSGShape3D or collider is GridMap):
+			return true
+		exclude.append(hit.get("rid"))
+	return false
 
 
 ## Drops the tell, the whistle, the parry window and the melee token.

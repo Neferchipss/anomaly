@@ -40,11 +40,6 @@ const RAGE_BOOM_VOLUME_DB: float = 6.0
 const RAGE_BOOM_PITCH: float = 0.6
 const MAG_IN_VOLUME_DB: float = -6.0
 
-## The Rage warning tick (#741): `RAGE_TICK_COUNT` ticks spread over the last `RAGE_TICK_SPAN_S`.
-const RAGE_TICK_COUNT: int = 4
-const RAGE_TICK_SPAN_S: float = 2.0
-const RAGE_TICK_VOLUME_DB: float = -4.0
-
 const MAX_AUTO_TRIM_DB: float = 4.5
 
 @export_group("Overrides")
@@ -68,11 +63,6 @@ var _dry_play_count: int = 0
 ## The last #739 cue heard: `dry_click`, `mag_out` or `mag_in`.
 var _last_cue: StringName = &""
 var _mag_in_stream: AudioStreamWAV = null
-var _tick_stream: AudioStreamWAV = null
-var _tick_player: AudioStreamPlayer = null
-var _tick_play_count: int = 0
-var _ticks_left: int = 0
-var _tick_wait_s: float = 0.0
 var _shot_pool: Array[AudioStreamPlayer] = []
 var _voice_start_s: PackedFloat64Array = PackedFloat64Array()
 var _voice_end_s: PackedFloat64Array = PackedFloat64Array()
@@ -106,13 +96,6 @@ func _ready() -> void:
 	_mag_in_stream = _synth_mag_in() # once at load, never mid-fight
 	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
-	_tick_stream = _synth_tick()
-	_tick_player = AudioStreamPlayer.new()
-	_tick_player.name = "RageTickPlayer"
-	_tick_player.bus = _sfx_bus
-	add_child(_tick_player)
-	Events.rage_ending_soon.connect(_on_rage_ending_soon)
-	Events.rage_ended.connect(_on_rage_ended)
 	Events.rage_shot_fired.connect(_on_rage_shot_fired)
 	Events.reload_finished.connect(_on_reload_finished)
 	# Placed under the gun (`multi_f.tscn`) it also hears reloads and dry clicks; reload and
@@ -124,10 +107,6 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if Events.rage_ending_soon.is_connected(_on_rage_ending_soon):
-		Events.rage_ending_soon.disconnect(_on_rage_ending_soon)
-	if Events.rage_ended.is_connected(_on_rage_ended):
-		Events.rage_ended.disconnect(_on_rage_ended)
 	if Events.weapon_fired.is_connected(_on_weapon_fired):
 		Events.weapon_fired.disconnect(_on_weapon_fired)
 	if Events.weapon_mode_changed.is_connected(_on_weapon_mode_changed):
@@ -142,59 +121,6 @@ func _exit_tree() -> void:
 			gun.disconnect(&"reload_started", _on_reload_started)
 		if gun.is_connected(&"dry_fired", _on_dry_fired):
 			gun.disconnect(&"dry_fired", _on_dry_fired)
-
-
-func get_tick_play_count() -> int:
-	return _tick_play_count
-
-
-func _process(delta: float) -> void:
-	step_ticks(delta)
-
-
-## Plays the pending `rage_tick` cues; called every frame, and by tests with a chosen `delta`.
-func step_ticks(delta: float) -> void:
-	if _ticks_left <= 0:
-		return
-	_tick_wait_s -= delta
-	while _ticks_left > 0 and _tick_wait_s <= 0.0:
-		_play_tick()
-		_tick_wait_s += RAGE_TICK_SPAN_S / float(RAGE_TICK_COUNT)
-
-
-func _on_rage_ending_soon() -> void:
-	_ticks_left = RAGE_TICK_COUNT
-	_tick_wait_s = 0.0
-	step_ticks(0.0)
-
-
-func _on_rage_ended() -> void:
-	_ticks_left = 0
-
-
-func _play_tick() -> void:
-	_ticks_left -= 1
-	_tick_play_count += 1
-	_last_cue = &"rage_tick"
-	if _tick_player != null:
-		_play_one_shot(_tick_player, _tick_stream, RAGE_TICK_VOLUME_DB, &"rage_tick")
-
-
-## One short, dry, high woodblock-like click (the riff "tick").
-static func _synth_tick() -> AudioStreamWAV:
-	var rate: int = 44100
-	var count: int = int(rate * 0.08)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	for i: int in count:
-		var t: float = float(i) / float(rate)
-		var sample: float = exp(-t * 90.0) * (sin(TAU * 1500.0 * t) * 0.8 + sin(TAU * 2300.0 * t) * 0.3)
-		data.encode_s16(i * 2, int(clampf(sample * 0.7, -1.0, 1.0) * 32767.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = rate
-	wav.data = data
-	return wav
 
 
 ## Returns the `AudioStream` bound to `&"pistol"`, `&"rifle"`, or `&"volley"`.

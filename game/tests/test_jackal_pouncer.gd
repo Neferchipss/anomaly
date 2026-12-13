@@ -211,7 +211,7 @@ func test_gun_ray_reaches_bottle_from_front_and_back() -> void:
 	var bottle: Node3D = pouncer.find_child("BottleL", true, false)
 	var bottle_hb: Node = bottle.call(&"get_hurtbox") if bottle != null and bottle.has_method(&"get_hurtbox") else null
 	var space: PhysicsDirectSpaceState3D = root.get_world_3d().direct_space_state
-	var aim: Vector3 = bottle.global_position + bottle.global_basis.y * 0.7
+	var aim: Vector3 = bottle.global_position + bottle.global_basis.y * 0.4
 	for z: float in [-10.0, 10.0]:
 		var query := PhysicsRayQueryParameters3D.create(Vector3(aim.x, aim.y, z), Vector3(aim.x, aim.y, -z))
 		query.collide_with_areas = true

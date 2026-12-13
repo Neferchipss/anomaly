@@ -91,12 +91,6 @@ const KNOWN_LOSSLESS: Array[String] = [
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_albedo.png",
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_normal.png",
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_orm.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_albedo.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_normal.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_orm.png",
-	"res://art/env/kit_base08/textures/b08_orange_grunge.png",
-	"res://art/env/kit_base08/textures/b08_slate.png",
-	"res://art/env/kit_base08/textures/b08_trim_normal.png",
 ]
 
 ## Textures over 1024 px under art/enemies/ (boss excluded).
@@ -111,9 +105,6 @@ const KNOWN_OVERSIZE: Array[String] = [
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_albedo.png",
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_normal.png",
 	"res://art/enemies/jackal_pouncer/jackal_pouncer_jackal_pouncer_orm.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_albedo.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_normal.png",
-	"res://art/enemies/scrap_kite/scrap_kite_scrap_kite_orm.png",
 ]
 
 ## Project / export-preset gaps present today. Ids: "dir_shadow_size_web", "soft_shadow_web",
@@ -121,9 +112,6 @@ const KNOWN_OVERSIZE: Array[String] = [
 const KNOWN_SETTING_GAPS: Array[String] = [
 	"dir_shadow_size_web",
 	"soft_shadow_web",
-	"export_exclude_tests",
-	"export_exclude_dev",
-	"export_exclude_proof",
 ]
 
 ## Gameplay scripts that call a *_sfx_synth.gd build / get_stream today (synthesis should happen at load time

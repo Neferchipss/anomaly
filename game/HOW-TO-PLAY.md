@@ -17,6 +17,7 @@ Keyboard and mouse first. Every action can be rebound in the Options menu.
 | Throw satchel / detonate | G (press again to detonate) | LT |
 | Activate Rage | Q | L3 + R3 |
 | Dash (Rage only) | Shift | B |
+| Interact (skill terminals) | E | Square / X |
 
 Pause: Escape, or Start on a gamepad.
 
@@ -25,6 +26,11 @@ Pause: Escape, or Start on a gamepad.
 - **Pistol (1):** hits weakpoints at any range.
 - **Assault rifle (2):** sweeping fire that clears packs at mask height.
 - **Volley (3):** a close, wide burst for rear tanks.
+
+## Tools
+
+- **Grapple:** The grapple is one press. `jump` during the pull lets go early and throws you upward.
+- **Satchel:** The satchel is thrown; press it again to detonate. It blasts you upward with no self-damage.
 
 ## Rage
 
@@ -38,3 +44,21 @@ Rage fills as you hit weakpoints and parry. When the bar is full, press Activate
 ## Upgrades
 
 Points come from play. Spend them in Upgrades between arenas. Open Upgrades from the main menu, from the pause menu (Escape or Start), or from the level-clear screen.
+
+## Dying and retrying
+
+If you die, you restart at the start of the current arena. You come back with the health, ammo and satchels you had when you entered it. You always come back with at least half health (50%).
+
+In the final boss fight, dying in the second or third phase restarts you from the start of that phase, with the health, ammo and satchels you had then (again, at least 50% health).
+
+## The Ledger
+
+Every level has a Ledger of three Marks: Salvage (marked props that break), Remnants (belongings of the dead) and Secrets. Finishing any one Mark in a level pays that level's skill point. The Ledger page and level select show your tally.
+
+## Skill terminals
+
+In Levels 2, 4 and 5, walk up to a skill terminal and press the button the prompt shows to open Upgrades.
+
+## Bad Ideas
+
+Bad Ideas are unlocked from Contraband. Switch them on from level select before you replay a level you have finished. Looks change only how the game looks. Mercy runs are "Borrowed Time" and pay no points, Marks or badges. Spite counts normally and earns a badge.

@@ -9,10 +9,7 @@ const SKIP_DIRS: Array[String] = ["proof", "dev"]
 ## Scenes that cannot be instantiated alone: path -> one-line reason.
 const SKIP: Dictionary = {}
 ## Engine messages caused by running headless, not by the scene.
-const IGNORED_ERRORS: Array[String] = [
-	# HUD key prompts ask the display server for the keyboard layout.
-	"keyboard_get_keycode_from_physical",
-]
+const IGNORED_ERRORS: Array[String] = []
 
 var _failed: Array[String] = []
 ## Holding every loaded scene keeps shared models and textures cached.
