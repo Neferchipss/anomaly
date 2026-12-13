@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://art/env/level5/l5_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/level5/l5_a1_furnace_foundry.gd" id="ctrl"]
@@ -24,6 +24,9 @@
 [ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_industrial_steel.png" id="tx_steel"]
 [ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_ground.png" id="tx_ground"]
 [ext_resource type="Script" path="res://levels/level5/l5_exit_lamps.gd" id="exitlamps"]
+[ext_resource type="NavigationMesh" path="res://levels/level5/l5_a1_furnace_foundry_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l5_a1_furnace_foundry_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("b08")
@@ -964,3 +967,9 @@ mesh = SubResource("m_exit_lamp")
 [node name="Decals" type="Node3D" parent="."]
 script = ExtResource("decals_script")
 arena = "a1"
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]
