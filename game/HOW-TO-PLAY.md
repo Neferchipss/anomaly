@@ -1,4 +1,4 @@
-# Anomaly: how to play
+# DEADPUMP: how to play
 
 ## Controls
 
