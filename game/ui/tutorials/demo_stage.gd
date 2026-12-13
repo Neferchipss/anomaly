@@ -5,10 +5,16 @@ extends Node3D
 const PlayerScene := preload("res://player/player.tscn")
 const TargetScript := preload("res://ui/tutorials/practice_target.gd")
 const GrapplePointScene := preload("res://levels/props/grapple_point.tscn")
-const CombatFxScene := preload("res://core/combat_fx.tscn")
+## The looks of `CombatFx`, without its audio.
+const EFFECT_SCENES: Array[String] = [
+	"res://vfx/gunfire/gunfire_vfx.tscn",
+	"res://vfx/explosion/explosion_vfx.tscn",
+	"res://vfx/gore/gore_vfx.tscn",
+	"res://vfx/grapple/grapple_fx.tscn",
+	"res://vfx/rage/rage_overlay.tscn",
+]
 const CrosshairScene := preload("res://ui/crosshair/crosshair.tscn")
 const DamageNumbersScene := preload("res://ui/damage_numbers/damage_numbers.tscn")
-const RageBarScene := preload("res://ui/hud/rage_bar.tscn")
 
 ## Player children that save, drop loot, make noise or read the real pad.
 const STRIPPED: Array[String] = [
@@ -21,6 +27,7 @@ var targets: Array[Node3D] = []
 var elapsed: float = 0.0
 
 var _demo: Dictionary
+var _rage_bar: ProgressBar
 var _steps: Array = []
 var _next: int = 0
 var _aim: Variant = null
@@ -59,9 +66,33 @@ func _ready() -> void:
 		var hook := GrapplePointScene.instantiate() as Node3D
 		hook.position = point
 		add_child(hook)
-	for scene: PackedScene in [CombatFxScene, CrosshairScene, DamageNumbersScene, RageBarScene]:
+	for path: String in EFFECT_SCENES:
+		var effect: Node = (load(path) as PackedScene).instantiate()
+		# without the path the `CombatFx` autoload doesn't park its own copy for this one
+		effect.scene_file_path = ""
+		add_child(effect)
+	for scene: PackedScene in [CrosshairScene, DamageNumbersScene]:
 		add_child(scene.instantiate())
+	_add_rage_meter()
 	_emit_weapon_state.call_deferred()
+
+
+## A thin Rage bar along the bottom: the HUD's own is sized for the full screen.
+func _add_rage_meter() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_rage_bar = ProgressBar.new()
+	_rage_bar.show_percentage = false
+	_rage_bar.max_value = Tune.data.rage_max
+	_rage_bar.position = Vector2(220.0, 338.0)
+	_rage_bar.size = Vector2(200.0, 10.0)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("d83a71")
+	_rage_bar.add_theme_stylebox_override(&"fill", fill)
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color("141012")
+	_rage_bar.add_theme_stylebox_override(&"background", back)
+	layer.add_child(_rage_bar)
 
 
 ## The crosshair was added after the gun announced itself.
@@ -120,6 +151,7 @@ func _physics_process(delta: float) -> void:
 		_run(_steps[_next])
 		_next += 1
 	_step_aim(delta)
+	_rage_bar.value = float(player.get_node(^"Rage").get(&"meter"))
 
 
 ## Steps: [time, verb, args...]. `tap` / `hold` an action, `aim` at ["head", i], ["body", i] or a

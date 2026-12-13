@@ -25,7 +25,7 @@ const LOCKED := &"locked"
 
 const CARD_HEIGHT := 84.0
 const FORK_HEIGHT := 150.0
-const DEMO_SIZE := Vector2(352, 198)
+const DEMO_SIZE := Vector2(280, 158)
 
 const TOOL_REASONS: Dictionary = {
 	&"grapple": "Needs the grapple", &"satchel": "Needs the satchel", &"rage": "Needs Rage",
@@ -112,6 +112,7 @@ func is_open() -> bool:
 func open() -> void:
 	_root.visible = true
 	UiSfx.play(&"upgrades_open")
+	DemoPlayer.stop_active()
 	_sync_hint_device()
 	_refresh()
 	var first: Button = _cards[&"quick_hands"]
@@ -471,8 +472,9 @@ func _build_card(parent: Container, id: StringName, height: float) -> void:
 	var title := _label(_name_of(id).to_upper(), 15 if is_fork else 17, PAPER, true)
 	var cost := _label("%d PT" % def["cost"], 14, TAN)
 	top.add_child(title)
-	top.add_child(cost)
-	var effect := _label(effect_of(id), 13, PAPER)
+	if not is_fork:
+		top.add_child(cost)
+	var effect := _label(effect_of(id), 12, PAPER)
 	effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if is_fork:
 		effect.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -480,9 +482,14 @@ func _build_card(parent: Container, id: StringName, height: float) -> void:
 	lines.add_child(effect)
 	var locks: Label = null
 	if is_fork:
-		locks = _label("Locks %s" % _name_of(def["fork_with"]), 12, TAN)
+		cost.visible = false
+		lines.add_child(cost)
+		locks = _label("%d PT  ·  Locks %s" % [def["cost"], _name_of(def["fork_with"])], 11, TAN)
+		locks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lines.add_child(locks)
-	var status := _label("", 12, TAN)
+	var status := _label("", 11 if is_fork else 12, TAN)
+	if is_fork:
+		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lines.add_child(status)
 	_parts[id] = {"name": title, "cost": cost, "effect": effect, "locks": locks, "state": status}
 

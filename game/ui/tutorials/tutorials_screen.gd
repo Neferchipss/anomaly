@@ -63,6 +63,7 @@ func open() -> void:
 			_hint_device.set(&"using_gamepad", device.get(&"using_gamepad"))
 			_on_device_changed(device.get(&"using_gamepad"))
 			break
+	DemoPlayer.stop_active()
 	_refresh_entries()
 	var first: Button = _buttons[Catalog.ENTRIES[0]["id"]]
 	first.grab_focus()

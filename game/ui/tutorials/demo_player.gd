@@ -36,14 +36,19 @@ func _exit_tree() -> void:
 	stop()
 
 
+## Stops whichever demo is running: it holds the skill picks a screen is about to read.
+static func stop_active() -> void:
+	if _playing != null and is_instance_valid(_playing):
+		_playing.stop()
+
+
 ## Starts `id`'s loop, stopping whatever demo was running. False for an unknown id.
 func play(id: StringName) -> bool:
 	stop()
 	var demo: Dictionary = Catalog.demo(id)
 	if demo.is_empty():
 		return false
-	if _playing != null and is_instance_valid(_playing):
-		_playing.stop()
+	stop_active()
 	_playing = self
 	demo_id = id
 	loops = 0
