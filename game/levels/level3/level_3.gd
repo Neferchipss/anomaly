@@ -38,6 +38,14 @@ const STRIP: Dictionary = {
 	],
 }
 
+## #1774: each seam patch wears the painted material of a wall in the arena beside it.
+const JOIN_PAINT: Dictionary = {
+	"Seams/RampartJambW": RAMPART_WALL, "Seams/RampartJambE": RAMPART_WALL,
+	"Seams/FoundryLintel": FOUNDRY_WALL,
+}
+const RAMPART_WALL := "A1CheckpointRampart/Geometry/Walls/BakedMeshes/BakedMesh_3_m_alcove"
+const FOUNDRY_WALL := "A1Foundry/Geometry/Entry/AlcoveWallWest"
+
 ## Full kit from the start.
 const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
 
@@ -80,6 +88,7 @@ func _enter_tree() -> void:
 			if victim != null:
 				victim.get_parent().remove_child(victim)
 				victim.free()
+	Level1.paint_joins(self, JOIN_PAINT)
 	_adopt_ledger()
 	_move_l4_layer(get_node_or_null(^"Dressing"))
 	_move_l4_layer(get_node_or_null(^"L4Ledger/Breakables"))

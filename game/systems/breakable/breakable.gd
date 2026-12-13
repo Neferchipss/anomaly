@@ -13,6 +13,8 @@ extends StaticBody3D
 signal broken(prop: Breakable)
 ## A cover crate came back whole (arena restart): whoever hid level geometry on `broken` shows it again.
 signal restored
+## A shot landed and the prop held (#887).
+signal hit_held(prop: Breakable)
 
 const PROP_ART := preload("res://art/props/breakables/breakable_prop.gd")
 const AmmoDropsScript := preload("res://pickups/ammo_drops.gd")
@@ -146,6 +148,8 @@ func apply_damage(amount: float, source: Node, _is_weakpoint := false) -> float:
 	_hits_left -= 1
 	if _hits_left <= 0:
 		_break(source)
+	else:
+		hit_held.emit(self)
 	return amount
 
 
