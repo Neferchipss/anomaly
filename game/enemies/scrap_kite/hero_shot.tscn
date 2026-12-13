@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://enemies/scrap_kite/hero_shot.gd" id="1_hero"]
+[ext_resource type="Script" path="res://enemies/scrap_kite/scrap_kite_visual.gd" id="2_visual"]
+
+[node name="HeroShot" type="Node3D"]
+script = ExtResource("1_hero")
+metadata/plate_at = 2.55
+
+[node name="Kite" type="Node3D" parent="."]
+script = ExtResource("2_visual")
+
+[node name="Shot" type="Camera3D" parent="."]
+fov = 62.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
