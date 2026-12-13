@@ -118,7 +118,14 @@ static func badge_name(id: StringName) -> String:
 	return String(names.get(id, String(id).capitalize()))
 
 
-## "Remnants 8/15 · Contraband 2/7" summed over `Ledger.LEVEL_IDS`; `ledger` needs `get_level()`.
+static func remnant_total() -> int:
+	var total := 0
+	for id: String in Ledger.LEVEL_IDS:
+		total += int(Ledger.totals(StringName(id))["remnants"])
+	return total
+
+
+## "Remnants 3/8 · Contraband 2/7" summed over `Ledger.LEVEL_IDS`; `ledger` needs `get_level()`.
 static func format_global(ledger: Object) -> String:
 	var remnants := 0
 	var contraband := 0
@@ -126,7 +133,7 @@ static func format_global(ledger: Object) -> String:
 		var d: Dictionary = ledger.get_level(StringName(id))
 		remnants += int(d.get("remnants", 0))
 		contraband += int(d.get("contraband", 0))
-	return "%s %d/%d%s%s %d/%d" % [LABEL_GLOBAL_REMNANTS, remnants, Ledger.LEVEL_IDS.size() * 5, SEP, LABEL_GLOBAL_CONTRABAND, contraband, CONTRABAND_TOTAL]
+	return "%s %d/%d%s%s %d/%d" % [LABEL_GLOBAL_REMNANTS, remnants, remnant_total(), SEP, LABEL_GLOBAL_CONTRABAND, contraband, CONTRABAND_TOTAL]
 
 
 ## Shows the card on open or finished rows (locked rows keep their unlock hint).

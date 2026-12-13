@@ -28,7 +28,6 @@ const BOARD_COLORS := {
 	&"level_4": [Color("363a23"), Color("afb46e")],
 	&"level_5": [Color("2f393b"), Color("cda67d")],
 }
-const SALVAGE_SLOTS := 12
 ## The tool each level's Tool Secret needs: the `tool` values in the level Ledger scenes (the Secret's
 ## id is `l<N>_tool`, not the tool). Level 5's is `any` and Level 4 has none, so they show no icon.
 const MISSING_SECRET_TOOLS: Dictionary[StringName, StringName] = {
@@ -36,6 +35,8 @@ const MISSING_SECRET_TOOLS: Dictionary[StringName, StringName] = {
 	&"level_2": &"grapple",
 	&"level_3": &"satchel",
 }
+const SLOT_WIDTH := 170.0
+const SALVAGE_ROW_WIDTH := 1070.0
 const LABEL_TITLE := "Ledger"
 const LABEL_CLOSE := "Back"
 const LABEL_POINT_EARNED := "Point earned"
@@ -105,11 +106,17 @@ func refresh() -> void:
 	var data: Dictionary = source.get_level(level_id)
 	var items: Dictionary = data.get("items", {})
 	_build_header(data)
-	_body.add_child(_section(SECTION_SALVAGE, _salvage_slots(items.get("salvage", []))))
-	_body.add_child(_section(SECTION_REMNANTS, _remnant_slots(items.get("remnants", []))))
+	_body.add_child(_section(SECTION_SALVAGE, _salvage_slots(items.get("salvage", []), int(data.get("salvage_total", 12)))))
+	# A level that holds no Remnants or no Secrets has no section for them (#1517).
+	var remnants: Array[Dictionary] = _remnant_slots(items.get("remnants", []), data.get("remnant_ids"))
+	if not remnants.is_empty():
+		_body.add_child(_section(SECTION_REMNANTS, remnants))
 	var lower := HBoxContainer.new()
 	lower.add_theme_constant_override("separation", 48)
-	lower.add_child(_section(SECTION_SECRETS, _secret_slots(items.get("secrets", {}))))
+	var secrets: Array[Dictionary] = _secret_slots(items.get("secrets", {}),
+		int(data.get("secrets_total", 2)), int(data.get("tool_secrets_total", 1)))
+	if not secrets.is_empty():
+		lower.add_child(_section(SECTION_SECRETS, secrets))
 	lower.add_child(_section(SECTION_CONTRABAND, _contraband_slots(items.get("contraband", []))))
 	_body.add_child(lower)
 	_close_button = Button.new()
@@ -127,9 +134,9 @@ func refresh() -> void:
 
 
 ## Each slot: { "found": bool, "name": String, "hint": String, "tool": StringName (Secrets only) }.
-func _salvage_slots(found: Array) -> Array[Dictionary]:
+func _salvage_slots(found: Array, total: int) -> Array[Dictionary]:
 	var slots: Array[Dictionary] = []
-	for i: int in range(SALVAGE_SLOTS):
+	for i: int in range(total):
 		if i < found.size():
 			slots.append({"found": true, "name": Hints.SALVAGE_FOUND_NAME, "hint": ""})
 		else:
@@ -137,11 +144,12 @@ func _salvage_slots(found: Array) -> Array[Dictionary]:
 	return slots
 
 
-func _remnant_slots(found: Array) -> Array[Dictionary]:
+## `placed` = the ids the level holds; null (a ledger that doesn't say) shows the whole catalog for the level.
+func _remnant_slots(found: Array, placed: Variant) -> Array[Dictionary]:
 	var slots: Array[Dictionary] = []
 	for id: StringName in Catalog.CATALOG:
 		var entry: Dictionary = Catalog.CATALOG[id]
-		if entry.get("level_id") != level_id:
+		if entry.get("level_id") != level_id or (placed is Array and not (placed as Array).has(id)):
 			continue
 		var have: bool = found.has(String(id))
 		slots.append({
@@ -165,25 +173,27 @@ const TOOL_SECRET_TOOLS: Dictionary = {
 }
 
 
-## Slot 1 is the open Secret, slot 2 the Tool Secret. A found Tool Secret's tool comes from
+## The open Secrets first, then the Tool Secrets. A found Tool Secret's tool comes from
 ## `TOOL_SECRET_TOOLS`; an unknown id has no tool, so no icon.
-func _secret_slots(found: Dictionary) -> Array[Dictionary]:
-	var open_found := false
-	var tool_found := false
-	var tool_id: StringName = &""
+func _secret_slots(found: Dictionary, total: int, tools: int) -> Array[Dictionary]:
+	var open_found := 0
+	var tool_ids: Array[StringName] = []
 	for key: Variant in found.keys():
 		if bool(found[key]):
-			tool_found = true
-			tool_id = TOOL_SECRET_TOOLS.get(StringName(str(key)), &"")
+			tool_ids.append(TOOL_SECRET_TOOLS.get(StringName(str(key)), &""))
 		else:
-			open_found = true
-	return [
-		{"found": open_found, "name": Hints.SECRET_OPEN_NAME if open_found else Hints.MISSING_NAME,
-			"hint": "" if open_found else Hints.secret_hint(level_id, false)},
-		{"found": tool_found, "name": Hints.SECRET_TOOL_NAME if tool_found else Hints.MISSING_NAME,
-			"hint": "" if tool_found else Hints.secret_hint(level_id, true),
-			"tool": tool_id if tool_found else MISSING_SECRET_TOOLS.get(level_id, &"")},
-	]
+			open_found += 1
+	var slots: Array[Dictionary] = []
+	for i: int in range(total - tools):
+		var have: bool = i < open_found
+		slots.append({"found": have, "name": Hints.SECRET_OPEN_NAME if have else Hints.MISSING_NAME,
+			"hint": "" if have else Hints.secret_hint(level_id, false)})
+	for i: int in range(tools):
+		var have: bool = i < tool_ids.size()
+		slots.append({"found": have, "name": Hints.SECRET_TOOL_NAME if have else Hints.MISSING_NAME,
+			"hint": "" if have else Hints.secret_hint(level_id, true),
+			"tool": tool_ids[i] if have else MISSING_SECRET_TOOLS.get(level_id, &"")})
+	return slots
 
 
 func _contraband_slots(found: Array) -> Array[Dictionary]:
@@ -247,14 +257,29 @@ func _point_paid() -> bool:
 func _section(heading: String, slots: Array[Dictionary]) -> Container:
 	var v := VBoxContainer.new()
 	v.name = "Section" + heading
-	v.add_child(_label(heading, 20, PAPER))
+	# Past 12 Salvage the slots are narrow: their identical hint is said once, beside the heading (#1517).
+	var compact: bool = heading == SECTION_SALVAGE and slots.size() > 12
+	if compact:
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 16)
+		head.add_child(_label(heading, 20, PAPER))
+		var shared := _label(Hints.SALVAGE_HINT, 12, BONE_DIM, true)
+		shared.name = "SharedHintLabel"
+		head.add_child(shared)
+		v.add_child(head)
+		for slot: Dictionary in slots:
+			slot["hint"] = ""
+	else:
+		v.add_child(_label(heading, 20, PAPER))
 	var grid := GridContainer.new()
 	grid.name = "Slots"
 	match heading:
 		SECTION_SALVAGE:
-			grid.columns = 6
+			grid.columns = maxi(6, ceili(slots.size() / 2.0))
 		SECTION_REMNANTS:
 			grid.columns = 5
+		SECTION_SECRETS:
+			grid.columns = 3
 		_:
 			grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
@@ -263,8 +288,12 @@ func _section(heading: String, slots: Array[Dictionary]) -> Container:
 		v.add_child(_board(grid))
 	else:
 		v.add_child(grid)
+	# Two rows at most: past 12 slots they narrow instead of adding rows (#1517).
+	var width: float = SLOT_WIDTH
+	if compact:
+		width = floorf((SALVAGE_ROW_WIDTH - 10.0 * (grid.columns - 1)) / grid.columns)
 	for slot: Dictionary in slots:
-		grid.add_child(_slot_node(slot))
+		grid.add_child(_slot_node(slot, width))
 	return v
 
 
@@ -285,12 +314,12 @@ func _board(grid: Control) -> Control:
 	return board
 
 
-func _slot_node(slot: Dictionary) -> Control:
+func _slot_node(slot: Dictionary, width: float = SLOT_WIDTH) -> Control:
 	var found: bool = slot["found"]
 	var node := VBoxContainer.new()
 	node.name = "Found" if found else "Missing"
 	node.set_meta(&"found", found)
-	node.custom_minimum_size = Vector2(170.0, 0.0)
+	node.custom_minimum_size = Vector2(width, 0.0)
 	var name_label := _label(str(slot["name"]), 15, INK if found else BONE, true)
 	name_label.name = "NameLabel"
 	node.add_child(name_label)
@@ -306,13 +335,8 @@ func _slot_node(slot: Dictionary) -> Control:
 		plate.set_border_width_all(1)
 		plate.set_content_margin_all(3)
 		name_label.add_theme_stylebox_override("normal", plate)
-		var hint := _label(str(slot["hint"]), 12, BONE_DIM, true)
-		hint.name = "HintLabel"
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hint.custom_minimum_size = Vector2(160.0, 0.0)
-		# The same dark plate as the name, so the hint reads on every board colour.
-		hint.add_theme_stylebox_override("normal", plate)
-		node.add_child(hint)
+		if str(slot["hint"]) != "":
+			node.add_child(_hint_label(str(slot["hint"]), width, plate))
 	if tool_icon_visible(slot.get("tool", &"")):
 		var icon := _label("⚙", 15, TAN)
 		icon.name = "ToolIcon"
@@ -330,6 +354,16 @@ func _slot_node(slot: Dictionary) -> Control:
 			shape.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			node.move_child(shape, 0)
 	return node
+
+
+func _hint_label(text: String, width: float, plate: StyleBox) -> Label:
+	var hint := _label(text, 12, BONE_DIM, true)
+	hint.name = "HintLabel"
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(width - 10.0, 0.0)
+	# The same dark plate as the name, so the hint reads on every board colour.
+	hint.add_theme_stylebox_override("normal", plate)
+	return hint
 
 
 ## The model in its small viewport with a nail at the top. Not a focus stop.

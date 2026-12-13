@@ -59,7 +59,7 @@ func test_each_count() -> void:
 	var d: Dictionary = ledger.call("get_level", L1)
 	if d["salvage"] != 2 or d["remnants"] != 1 or d["secrets"] != 2 or d["contraband"] != 1:
 		fail("counts wrong: %s" % str(d))
-	if d["salvage_total"] != 12 or d["remnants_total"] != 5 or d["secrets_total"] != 2:
+	if d["salvage_total"] != 19 or d["remnants_total"] != 5 or d["secrets_total"] != 3:
 		fail("totals wrong")
 	var other: Dictionary = ledger.call("get_level", L2)
 	if other["salvage"] != 0 or other["mark_done"]:
@@ -90,20 +90,19 @@ func test_dedupe() -> void:
 
 func test_mark_thresholds() -> void:
 	var ledger: Node = _make()
-	for i: int in range(9):
+	for i: int in range(10):
 		ledger.call("report_salvage", L1, StringName("p%d" % i))
 	if (ledger.call("get_level", L1) as Dictionary)["marks"]["salvage"]:
-		fail("salvage Mark must not be done at 9")
-	ledger.call("report_salvage", L1, &"p9")
+		fail("salvage Mark must not be done at 10 of 19")
+	ledger.call("report_salvage", L1, &"p10")
 	if not (ledger.call("get_level", L1) as Dictionary)["marks"]["salvage"]:
-		fail("salvage Mark should be done at 10")
+		fail("salvage Mark should be done at 11")
 	ledger.call("report_remnant", L2, &"a")
-	ledger.call("report_remnant", L2, &"b")
 	if (ledger.call("get_level", L2) as Dictionary)["marks"]["remnants"]:
-		fail("remnants Mark must not be done at 2")
-	ledger.call("report_remnant", L2, &"c")
+		fail("remnants Mark must not be done at 1 of 3")
+	ledger.call("report_remnant", L2, &"b")
 	if not (ledger.call("get_level", L2) as Dictionary)["marks"]["remnants"]:
-		fail("remnants Mark should be done at 3")
+		fail("remnants Mark should be done at 2")
 	var l3: StringName = &"level_3"
 	ledger.call("report_secret", l3, &"tool", true)
 	if (ledger.call("get_level", l3) as Dictionary)["marks"]["secret"]:
@@ -125,7 +124,7 @@ func test_signals_and_first_mark_once() -> void:
 	ledger.call("report_remnant", L1, &"c")
 	if _count("mark") != 1 or _count("first") != 1:
 		fail("remnants Mark: expected 1 mark and 1 first, got %d / %d" % [_count("mark"), _count("first")])
-	for i: int in range(10):
+	for i: int in range(11):
 		ledger.call("report_salvage", L1, StringName("p%d" % i))
 	ledger.call("report_secret", L1, &"open", false)
 	ledger.call("report_remnant", L1, &"d")
@@ -145,7 +144,7 @@ func test_signals_and_first_mark_once() -> void:
 
 func test_save_load_round_trip() -> void:
 	var ledger: Node = _make(true)
-	for i: int in range(10):
+	for i: int in range(11):
 		ledger.call("report_salvage", L1, StringName("p%d" % i))
 	ledger.call("report_remnant", L1, &"boot")
 	ledger.call("report_secret", L1, &"hook_pocket", true)
@@ -159,7 +158,7 @@ func test_save_load_round_trip() -> void:
 	fresh.set("autosave", false)
 	fresh.call("load_ledger")
 	var d: Dictionary = fresh.call("get_level", L1)
-	if d["salvage"] != 10 or d["remnants"] != 1 or d["secrets"] != 1 or d["contraband"] != 1:
+	if d["salvage"] != 11 or d["remnants"] != 1 or d["secrets"] != 1 or d["contraband"] != 1:
 		fail("loaded counts wrong: %s" % str(d))
 	if not d["marks"]["salvage"] or d["marks"]["secret"]:
 		fail("loaded Marks wrong: %s" % str(d["marks"]))
