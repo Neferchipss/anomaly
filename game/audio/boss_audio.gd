@@ -390,7 +390,7 @@ static func takes_of(cue: StringName) -> Array:
 
 func _play_at(cue: StringName, at: Vector3) -> AudioStreamPlayer3D:
 	# a replaced rig's BossAudio is out of the tree but still bound to the stage until it is freed
-	if true or _silenced or not is_inside_tree(): # TEMP-EXPERIMENT
+	if _silenced or not is_inside_tree():
 		return null
 	var takes: Array = takes_of(cue)
 	if takes.is_empty():
@@ -416,7 +416,7 @@ func _play_at(cue: StringName, at: Vector3) -> AudioStreamPlayer3D:
 
 ## A looping player under `parent`: at `at` (world) when `parent` is this node, else on the parent.
 func _start_loop(cue: StringName, parent: Node3D, at: Vector3) -> AudioStreamPlayer3D:
-	if true or _silenced or parent == null or not is_inside_tree() or not parent.is_inside_tree():
+	if _silenced or parent == null or not is_inside_tree() or not parent.is_inside_tree():
 		return null
 	var takes: Array = takes_of(cue)
 	if takes.is_empty():
