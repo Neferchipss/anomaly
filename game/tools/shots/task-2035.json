@@ -1,0 +1,164 @@
+{
+ "scene": "res://ui/cinematic/opening/page1/proof/page1_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1920,
+ "height": 1080,
+ "shots": [
+  {
+   "name": "task-2035-p1-a-start",
+   "position": [
+    1,
+    0.0,
+    0
+   ],
+   "look_at": [
+    1,
+    0.0,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p1-b-middle",
+   "position": [
+    1,
+    0.5,
+    0
+   ],
+   "look_at": [
+    1,
+    0.5,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p1-c-end",
+   "position": [
+    1,
+    1.0,
+    0
+   ],
+   "look_at": [
+    1,
+    1.0,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p2-a-start",
+   "position": [
+    2,
+    0.0,
+    0
+   ],
+   "look_at": [
+    2,
+    0.0,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p2-b-middle",
+   "position": [
+    2,
+    0.5,
+    0
+   ],
+   "look_at": [
+    2,
+    0.5,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p2-c-end",
+   "position": [
+    2,
+    1.0,
+    0
+   ],
+   "look_at": [
+    2,
+    1.0,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p3-a-start",
+   "position": [
+    3,
+    0.0,
+    0
+   ],
+   "look_at": [
+    3,
+    0.0,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p3-b-middle",
+   "position": [
+    3,
+    0.5,
+    0
+   ],
+   "look_at": [
+    3,
+    0.5,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p3-c-end",
+   "position": [
+    3,
+    1.0,
+    0
+   ],
+   "look_at": [
+    3,
+    1.0,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p4-a-start",
+   "position": [
+    4,
+    0.0,
+    0
+   ],
+   "look_at": [
+    4,
+    0.0,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p4-b-middle",
+   "position": [
+    4,
+    0.5,
+    0
+   ],
+   "look_at": [
+    4,
+    0.5,
+    -1
+   ]
+  },
+  {
+   "name": "task-2035-p4-c-end",
+   "position": [
+    4,
+    1.0,
+    0
+   ],
+   "look_at": [
+    4,
+    1.0,
+    -1
+   ]
+  }
+ ]
+}

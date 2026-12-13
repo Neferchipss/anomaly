@@ -1,0 +1,51 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://enemies/brute/hero_shot.gd" id="1_shot"]
+[ext_resource type="Script" path="res://enemies/brute/brute_visual.gd" id="2_visual"]
+
+[sub_resource type="Animation" id="hero"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:shot_time")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 5.0]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0.25, 0.7, 1.15, 1.17, 1.19, 1.55, 1.85, 2.15, 2.45, 2.66, 3.0, 3.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"values": [{"args": [&"stomp_land"], "method": &"play_cue"}, {"args": [&"stomp_land"], "method": &"play_cue"}, {"args": [&"wall_hit"], "method": &"play_cue"}, {"args": [&"blast"], "method": &"play_cue"}, {"args": [&"footstep"], "method": &"play_cue"}, {"args": [&"footstep"], "method": &"play_cue"}, {"args": [&"footstep"], "method": &"play_cue"}, {"args": [&"footstep"], "method": &"play_cue"}, {"args": [&"footstep"], "method": &"play_cue"}, {"args": [&"windup"], "method": &"play_cue"}, {"args": [&"stomp_land"], "method": &"play_cue"}, {"args": [&"whine"], "method": &"play_cue"}]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"hero": SubResource("hero")
+}
+
+[node name="HeroShot" type="Node3D"]
+script = ExtResource("1_shot")
+metadata/plate_at = 4.4
+
+[node name="Brute" type="Node3D" parent="."]
+script = ExtResource("2_visual")
+
+[node name="Shot" type="Camera3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.95, 0.72, -5.5)
+fov = 52.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib")
+}
