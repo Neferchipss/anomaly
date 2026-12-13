@@ -10,6 +10,7 @@ const ARENAS: Array[String] = [
 	"res://levels/level1/l1_a1_dry_cistern.tscn",
 	"res://levels/level1/l1_a2_windmill_basin.tscn",
 	"res://levels/level2/l2_a1_crusher_pit.tscn",
+	"res://levels/level2/l2_a2_hanging_derrick.tscn",
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn",
 	"res://levels/level3/l3_a2_overpass_plaza.tscn",
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn",
@@ -27,9 +28,8 @@ const LEVELS: Array[String] = [
 	"res://levels/level5/level_5.tscn",
 ]
 ## Arenas left without a navmesh on purpose: their enemies keep walking straight at the player.
-const NO_NAVMESH: Dictionary = {
-	"l2_a2_hanging_derrick": "NEFER wants the Hanging Derrick left exactly as it is (#800)",
-}
+## None today: the Hanging Derrick got its navmesh after the 2026-12-13 playtest (enemies jammed behind its ramps).
+const NO_NAVMESH: Dictionary = {}
 const CLAW := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const MAX_DETOUR := 2.0
 ## How far the end of a path may stay from the player spawn, measured flat.

@@ -114,8 +114,9 @@ func test_chute_spawn_point_is_unchanged() -> void:
 	if origin == null or not origin.position.is_zero_approx():
 		fail("SpawnOrigin must stay at the chute origin")
 	var xf: Transform3D = chute.call("get_spawn_transform")
-	if not xf.origin.is_equal_approx(Vector3(2.0, 0.5, -3.0)):
-		fail("spawn transform must be the chute's own, got %s" % str(xf.origin))
+	# 0.6 m in front of the gate and 0.1 m up, clear of its wall and floor (SpawnChute.upright)
+	if not xf.origin.is_equal_approx(Vector3(2.0, 0.6, -3.6)):
+		fail("enemies must come out just in front of the chute, got %s" % str(xf.origin))
 	if chute.get_node_or_null("Model/chute_hood") == null:
 		fail("the chute hood model must be in the scene")
 	if chute.get_node_or_null("FlapPivot") == null:
