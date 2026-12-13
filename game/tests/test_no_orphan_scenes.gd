@@ -14,6 +14,7 @@ const REF_EXTS: Array[String] = ["gd", "tscn", "tres"]
 ## gets unwired again. (#1634 removed weapon_audio, ledger_audio and pause_menu once they were wired.)
 const ALLOWED_ORPHANS: Dictionary = {
 	"res://ui/kit/kit_sheet.tscn": "design sheet with every piece of the UI kit, opened in the editor and by its proof",
+	"res://weapons/gun_display.tscn": "the gun on show (#2028), waiting for the item screens (#2034), which remove this line",
 }
 ## Folder -> the file that will use its scenes. Scenes there are excused only until that file exists, so parts can
 ## land before the thing they belong to, and the check comes back by itself.
