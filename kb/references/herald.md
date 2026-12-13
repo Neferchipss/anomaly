@@ -139,3 +139,6 @@ Jumping or satchel-launching out of the 4 m radius avoids it.
 
 ## Animation tells (#1003)
 - Blast wind-up (0.7 s): torso and horns rear back, arms flung wide, so the silhouette opens; strike: horns slam toward the player in 0.07 s, held 0.3 s, then recover. Cable cast: both fists and horns thrown forward.
+
+## Entrance shot (#2024)
+Beats for a tall enemy seen from the ground: folded heap (hold 0.35 s), dip before the heave, one stilt stamped at a time (dust and a small shake each), overshoot past walking height while still bowed, cloth swing, horns one by one with a snap past open, a breath in, then the blast toward the camera (big shake, ground ring) settling into the held pose. One camera move that starts low beside the heap and tilts up as the body rises; the tilt sells the height.
