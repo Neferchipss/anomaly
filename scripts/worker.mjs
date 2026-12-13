@@ -449,7 +449,8 @@ async function waitForPrCi(n) {
     const queued = (ghJson(['run', 'list', '--repo', REPO, '--workflow', 'game-build.yml', '--status', 'queued', '--limit', '50', '--json', 'databaseId']) || []).length;
     if (queued > 15) { log(`#${n}: ${queued} builds queued, not waiting for CI`); return null; }
     await new Promise((r) => setTimeout(r, MIN));
-    const checks = ghJson(['pr', 'checks', String(pr.number), '--repo', REPO, '--json', 'name,state,link']) || [];
+    // a minute after the push GitHub may have no checks yet, and gh exits with an error then
+    const checks = ghJson(['pr', 'checks', String(pr.number), '--repo', REPO, '--json', 'name,state,link'], { allowFail: true }) || [];
     const ci = checks.filter((c) => /^(tests|build)/.test(c.name));
     if (!ci.length || ci.some((c) => !['SUCCESS', 'FAILURE', 'SKIPPED', 'NEUTRAL', 'CANCELLED'].includes(c.state))) continue;
     const bad = ci.filter((c) => c.state === 'FAILURE');

@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://art/env/level1/l1_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/level1/l1_a2_windmill_basin.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
-[ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="3_door"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a2_wave_1.tres" id="4_wave1"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a2_wave_2.tres" id="5_wave2"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a2_wave_3.tres" id="6_wave3"]
@@ -16,8 +15,9 @@
 [ext_resource type="Script" path="res://art/env/level1/windmill_basin_prop.gd" id="21_prop"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="23_cistern"]
 [ext_resource type="PackedScene" path="res://systems/breakable/cover_crate.tscn" id="24_cover"]
+[ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter_scene"]
+[ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="chute_scene"]
 
-[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="22_chevron"]
 [sub_resource type="ShaderMaterial" id="sand_floor_mat"]
 shader = ExtResource("20_surface")
 shader_parameter/surface_kind = 0
@@ -114,13 +114,6 @@ roughness = 0.95
 disable_fog = true
 albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
 roughness = 0.95
-
-[sub_resource type="ShaderMaterial" id="chevron_mat"]
-shader = ExtResource("22_chevron")
-
-[sub_resource type="BoxMesh" id="chevron_band"]
-material = SubResource("chevron_mat")
-size = Vector3(3.5, 0.62, 0.43)
 
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(16, 3, 5.2)
@@ -1066,7 +1059,7 @@ transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, 9.6, 0, 12
 script = ExtResource("23_cistern")
 glb_path = "res://art/props/sam3d/rubble_pile.glb"
 
-[node name="NorthBreachShutter" parent="." instance=ExtResource("3_door")]
+[node name="NorthBreachShutter" parent="." instance=ExtResource("shutter_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
 start_locked = true
 
@@ -1106,45 +1099,42 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.4)
 
 [node name="Doors" type="Node3D" parent="Arena"]
 
-[node name="EntranceDoor" parent="Arena/Doors" instance=ExtResource("3_door")]
+[node name="EntranceDoor" parent="Arena/Doors" instance=ExtResource("shutter_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 16.5)
+start_locked = false
 
-[node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("3_door")]
+[node name="ExitDoor" parent="Arena/Doors" instance=ExtResource("shutter_scene")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 12.5, 0, -10.5)
 start_locked = true
 
-[node name="LockedChevrons" type="MeshInstance3D" parent="Arena/Doors/ExitDoor/Slab"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-mesh = SubResource("chevron_band")
-
 [node name="SpawnPoints" type="Node3D" parent="Arena"]
 
-[node name="claw_nw_alcove" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0.05, -10.2)
+[node name="claw_nw_alcove" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.8, 0.05, -12.1)
 
-[node name="claw_ne_alcove" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0.05, -10.2)
+[node name="claw_ne_alcove" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.8, 0.05, -12.1)
 
-[node name="claw_west_rim" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.6, 2.45, -1.2)
+[node name="claw_west_rim" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.1, 2.4, -1.2)
 
-[node name="claw_east_rim" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.6, 2.45, 1.2)
+[node name="claw_east_rim" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.1, 2.4, 1.6)
 
-[node name="claw_sw_flank" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0.05, 6.4)
+[node name="claw_sw_flank" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.05, 12.1)
 
-[node name="claw_se_flank" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.05, 6.4)
+[node name="claw_se_flank" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0, 0.05, 12.1)
 
-[node name="claw_north_breach_center" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -15.8)
+[node name="claw_north_breach_center" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, -18.1)
 
-[node name="claw_north_breach_west" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.05, -17.8)
+[node name="claw_north_breach_west" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.3, 0.05, -16.5)
 
-[node name="claw_north_breach_east" type="Marker3D" parent="Arena/SpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.05, -17.8)
+[node name="claw_north_breach_east" parent="Arena/SpawnPoints" instance=ExtResource("chute_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.3, 0.05, -16.5)
 
 [node name="Enemies" type="Node3D" parent="Arena"]
 
