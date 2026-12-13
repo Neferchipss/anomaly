@@ -47,8 +47,10 @@ const RIG_FRAME_PARTS: Array[String] = ["petal_0", "petal_1", "petal_2", "petal_
 		"iris_lid_down"]
 ## Only the big shapes get the ink outline pass; the Core stays inside its draw budget (#1014).
 const RIG_INKED_PARTS: Array[String] = ["body", "frame"]
-## core.glb is 8.1 m tall; this scale puts its valves on the design's valve ring and height.
-const MODEL_SCALE := 1.4
+## core.glb is 8.1 m tall; this scale puts its valves on the design's valve ring and height. The
+## Core's base sits on the plinth top, 1.5 m above the hall floor (#1604): at 1.16 the valves are
+## about 9.2 m above the base and 10.7 m above the floor, both inside the design's 9-11 m.
+const MODEL_SCALE := 1.16
 ## Valve hitbox height above the valve's base: the discharge funnel.
 const VALVE_HITBOX_LIFT_M := 1.4
 ## How fast the lids snap for the breath, and how fast they open for the finish.
