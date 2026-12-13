@@ -226,7 +226,7 @@ func _change_scene(tree: SceneTree) -> void:
 
 
 func test_scene_change_and_restart_cut_a_blast_in_progress() -> void:
-	var ctx: Dictionary = _mount_vfx()
+	var ctx: Dictionary = await _mount_vfx()
 	var tree: SceneTree = ctx["tree"]
 	var vfx: ExplosionVfxScript = ctx["vfx"]
 
