@@ -15,6 +15,7 @@ config/name="DEADPUMP"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Anomaly"
 config/custom_user_dir_name.linuxbsd="godot/app_userdata/Anomaly"
+config/custom_user_dir_name.web="godot/app_userdata/Anomaly"
 config/version="0.1.0"
 run/main_scene="res://ui/menu/main_menu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")

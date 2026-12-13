@@ -10,7 +10,7 @@ The shared plumbing every other lane builds on: the Godot project settings, auto
 ## What exists
 | Thing | Where | Notes |
 |---|---|---|
-| Godot 4.6.2 project ("DEADPUMP"; `user://` stays the old `app_userdata/Anomaly` folder so saves load) | `game/project.godot` | Forward+ desktop, `gl_compatibility` web override, main scene `res://core/boot.tscn`, autoloads `Events` + `Tune`, 22 input actions |
+| Godot 4.6.2 project ("DEADPUMP"; `user://` stays the old `app_userdata/Anomaly` folder so saves load; `.linuxbsd` and `.web` overrides keep the lowercase `godot` there) | `game/project.godot` | Forward+ desktop, `gl_compatibility` web override, main scene `res://core/boot.tscn`, autoloads `Events` + `Tune`, 22 input actions |
 | Boot scene | `game/core/boot.tscn` | Minimal `Node3D` with `Camera3D`, `DirectionalLight3D`, and `WorldEnvironment` |
 | Event bus autoload (`Events`) | `game/autoload/events.gd` | Declares all 14 signals in contract `event-bus` (#5) |
 | Tuning resource + autoload (`Tune`) | `game/core/tuning.gd`, `game/core/tuning.tres`, `game/autoload/tune.gd` | `class_name Tuning` (26 fields with `DESIGN.md` starting values), exposed as `Tune.data` |

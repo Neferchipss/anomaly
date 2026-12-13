@@ -25,6 +25,15 @@ func test_game_is_called_deadpump() -> void:
 		fail("expected project name 'DEADPUMP', got '%s'" % app_name)
 
 
+## The web build's file system is case-sensitive and Godot used lowercase `godot` there. A test cannot
+## run a web build, so it reads the override.
+func test_web_build_keeps_the_old_user_folder() -> void:
+	var web_dir: String = str(ProjectSettings.get_setting("application/config/custom_user_dir_name.web", ""))
+	var expected: String = "godot/app_userdata/" + OLD_NAME
+	if web_dir != expected:
+		fail("expected web user dir '%s', got '%s'" % [expected, web_dir])
+
+
 func test_old_name_save_and_settings_load() -> void:
 	var old_dir: String = _old_user_dir()
 	DirAccess.make_dir_recursive_absolute(old_dir)
