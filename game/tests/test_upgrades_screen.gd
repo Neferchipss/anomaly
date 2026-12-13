@@ -81,7 +81,16 @@ func _text(card: Button) -> String:
 	return " | ".join(parts)
 
 
-func test_every_card_shows_name_cost_effect_and_state() -> void:
+## The detail plate on the right, showing `id`.
+func _detail(screen: Node, id: StringName) -> String:
+	screen.call(&"show_demo", id)
+	var parts := PackedStringArray()
+	for label: Node in screen.get_node("%Detail").find_children("*", "Label", true, false):
+		parts.append((label as Label).text)
+	return " | ".join(parts)
+
+
+func test_every_card_shows_name_and_cost_and_the_plate_says_the_rest() -> void:
 	var skills: Node = _skills(2)
 	var screen: Node = _screen(skills)
 	if screen == null:
@@ -99,16 +108,19 @@ func test_every_card_shows_name_cost_effect_and_state() -> void:
 		if not "%d PT" % def["cost"] in text:
 			fail("%s card lacks its cost: %s" % [id, text])
 		var effect: String = screen.call(&"effect_of", id)
-		if effect == "" or not effect in text:
-			fail("%s card lacks its effect: %s" % [id, text])
-		if def["fork_with"] != &"" and not "Locks %s" % String(def["fork_with"]).capitalize() in text:
-			fail("%s fork card does not say what it locks: %s" % [id, text])
+		var detail: String = _detail(screen, id)
+		if effect == "" or not effect in detail:
+			fail("%s detail lacks its effect: %s" % [id, detail])
+		if not "Costs %d point" % def["cost"] in detail:
+			fail("%s detail lacks its cost: %s" % [id, detail])
+		if def["fork_with"] != &"" and not "Locks %s" % String(def["fork_with"]).capitalize() in detail:
+			fail("%s detail does not say what it locks: %s" % [id, detail])
 	if screen.call(&"state_of", &"quick_hands") != &"available":
 		fail("quick_hands should be available with 2 points")
-	if not "Needs Quick Hands or Scavenger" in _text(_card(screen, &"chain_feed")):
-		fail("row 2 should name the missing row-1 node: %s" % _text(_card(screen, &"chain_feed")))
-	if not "Forks open in Level 3" in _text(_card(screen, &"deadeye")):
-		fail("fork before Level 3: %s" % _text(_card(screen, &"deadeye")))
+	if not "Needs Quick Hands or Scavenger" in _detail(screen, &"chain_feed"):
+		fail("row 2 should name the missing row-1 node: %s" % _detail(screen, &"chain_feed"))
+	if not "Forks open in Level 3" in _detail(screen, &"deadeye"):
+		fail("fork before Level 3: %s" % _detail(screen, &"deadeye"))
 	if not "2" in (screen.get_node("%PointsLabel") as Label).text:
 		fail("free points not shown")
 	_drop([screen, skills])
@@ -121,8 +133,8 @@ func test_missing_tools_are_named() -> void:
 	if screen != null:
 		for pair: Array in [[&"quick_winch", "Needs the grapple"], [&"return_charge", "Needs the satchel"],
 				[&"riposte", "Needs Rage"], [&"comet", "Needs the grapple"]]:
-			if not pair[1] in _text(_card(screen, pair[0])):
-				fail("%s should say '%s': %s" % [pair[0], pair[1], _text(_card(screen, pair[0]))])
+			if not pair[1] in _detail(screen, pair[0]):
+				fail("%s should say '%s': %s" % [pair[0], pair[1], _detail(screen, pair[0])])
 			if screen.call(&"state_of", pair[0]) != &"locked":
 				fail("%s should be locked" % pair[0])
 	_drop([screen, skills, player])
@@ -151,8 +163,8 @@ func test_buying_and_refunding_through_the_ui_changes_skills() -> void:
 			fail("%s card does not read owned" % id)
 	if skills.call(&"points_free") != free - 7:
 		fail("points not spent")
-	if not "Locked: you took Deadeye" in _text(_card(screen, &"domino")):
-		fail("other side of the fork: %s" % _text(_card(screen, &"domino")))
+	if not "Locked: you took Deadeye" in _detail(screen, &"domino"):
+		fail("other side of the fork: %s" % _detail(screen, &"domino"))
 	var sfx: Node = screen.get(&"sfx")
 	if sfx == null or int((sfx.get(&"play_counts") as Dictionary).get(&"buy", 0)) != 4:
 		fail("buy sound should play once per purchase")
@@ -161,6 +173,40 @@ func test_buying_and_refunding_through_the_ui_changes_skills() -> void:
 		fail("Refund all did not give the points back")
 	if screen.call(&"state_of", &"quick_hands") != &"available":
 		fail("cards not refreshed after refund")
+	_drop([screen, skills])
+
+
+## D-005 costs (row 1 = 1, row 2 = 2, fork = 3): 9 points buy the five picks below (8 spent).
+func test_taking_a_node_off_takes_what_depended_on_it() -> void:
+	var skills: Node = _skills(9)
+	skills.call(&"_on_level_completed", &"level_2", 60.0)
+	skills.call(&"_on_arena_cleared", L3_ARENA)
+	var screen: Node = _screen(skills)
+	if screen == null:
+		_drop([skills])
+		return
+	var free: int = skills.call(&"points_free")
+	for id: StringName in [&"quick_hands", &"scavenger", &"chain_feed", &"deadeye", &"hang_time"]:
+		_card(screen, id).pressed.emit()
+	# One row-1 node gone: row 2 still stands on the other, the fork has only two nodes left.
+	_card(screen, &"quick_hands").pressed.emit()
+	var kept: Array = [&"scavenger", &"chain_feed", &"hang_time"]
+	for def: Dictionary in SkillTreeScript.NODES:
+		var id: StringName = def["id"]
+		if skills.call(&"owns", id) != kept.has(id):
+			fail("after taking Quick Hands off, %s owned = %s" % [id, skills.call(&"owns", id)])
+	if skills.call(&"points_free") != free - 4:
+		fail("expected %d points free, got %d" % [free - 4, skills.call(&"points_free")])
+	# The last row-1 node takes the row-2 one with it; the other lane is left alone.
+	_card(screen, &"scavenger").pressed.emit()
+	if skills.call(&"owns", &"chain_feed") or not skills.call(&"owns", &"hang_time"):
+		fail("row 2 should fall with its last row-1 node, and only in its lane")
+	if skills.call(&"points_free") != free - 1:
+		fail("points not given back: %d" % skills.call(&"points_free"))
+	skills.call(&"_on_arena_started", L3_ARENA)
+	_card(screen, &"hang_time").pressed.emit()
+	if not skills.call(&"owns", &"hang_time"):
+		fail("nothing comes off during a fight")
 	_drop([screen, skills])
 
 
@@ -209,6 +255,14 @@ func test_dpad_alone_reaches_every_card() -> void:
 	for button: String in ["%RefundButton", "%BackButton"]:
 		if not seen.has(screen.get_node(button)):
 			fail("d-pad never reaches %s" % button)
+	# Down follows the tree.
+	_card(screen, &"quick_hands").grab_focus()
+	_press(&"ui_down")
+	if _focus_owner() != _card(screen, &"chain_feed"):
+		fail("down from Quick Hands should be Chain Feed")
+	_press(&"ui_down")
+	if _focus_owner() != _card(screen, &"deadeye"):
+		fail("down from Chain Feed should be Deadeye")
 	# The fork pair is side by side.
 	_card(screen, &"deadeye").grab_focus()
 	_press(&"ui_right")
