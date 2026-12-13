@@ -36,6 +36,10 @@ const BEDS: Dictionary = {
 }
 ## Seconds between two distant one-shots (min, max); longer than the longest take, so never two at once.
 const SHOT_INTERVAL_S := Vector2(8.0, 25.0)
+## Small sounds that also wait `Tune.data.ambience_knock_interval_s` / `ambience_skitter_interval_s`
+## before they repeat (skipped when nothing else could play).
+const KNOCK_IDS: Array[StringName] = [&"sfx_amb_l1_knock", &"sfx_amb_l2_cable_creak", &"sfx_amb_l3_tarp_flap"]
+const SKITTER_IDS: Array[StringName] = [&"sfx_amb_l1_skitter", &"sfx_amb_l2_crusher", &"sfx_amb_l3_broken_pa"]
 ## Hard floor between wreck groans (task #328).
 const GROAN_MIN_GAP_S: float = 25.0
 const PISTON_PERIOD_S: float = 3.4
@@ -75,7 +79,8 @@ var _last_take: Dictionary = {}
 var _last_kind: StringName = &""
 var _shot_wait_s: float = 0.0
 var _piston_wait_s: float = PISTON_PERIOD_S
-var _since_groan_s: float = GROAN_MIN_GAP_S
+var _clock_s: float = 0.0 # seconds outside fights
+var _ready_at: Dictionary = {} # StringName id -> `_clock_s` from which it may play again
 var _gain: float = 1.0
 var _in_arena: bool = false
 var _arena_id: StringName = &""
@@ -97,6 +102,7 @@ func _ready() -> void:
 	_current = bed
 	_weights[bed] = 1.0
 	_shot_wait_s = _pick(SHOT_INTERVAL_S)
+	_ready_at[GROAN_ID] = _pick(Tune.data.ambience_groan_first_s)
 
 	Events.arena_started.connect(_on_arena_started)
 	Events.arena_cleared.connect(_on_arena_cleared)
@@ -136,7 +142,7 @@ func step(delta: float) -> void:
 	# Timers hold still during a fight, so nothing bunches up when it ends.
 	if _in_arena:
 		return
-	_since_groan_s += delta
+	_clock_s += delta
 	var spec: Dictionary = BEDS[_current]
 	_shot_wait_s -= delta
 	if _shot_wait_s <= 0.0:
@@ -251,8 +257,11 @@ func _step_zone(delta: float) -> void:
 
 func _play_distant(ids: Array) -> void:
 	var pool: Array = ids.filter(func(id: StringName) -> bool:
-		return not (_takes[id] as Array).is_empty() and (id != GROAN_ID or _since_groan_s >= GROAN_MIN_GAP_S))
-	if pool.size() > 1:
+		return not (_takes[id] as Array).is_empty() and (id != GROAN_ID or _is_ready(id)))
+	var rested: Array = pool.filter(func(id: StringName) -> bool: return _is_ready(id) and id != _last_kind)
+	if not rested.is_empty():
+		pool = rested
+	elif pool.size() > 1:
 		pool.erase(_last_kind)
 	if pool.is_empty():
 		return
@@ -261,6 +270,10 @@ func _play_distant(ids: Array) -> void:
 		if id != PISTON_ID:
 			(_voices[id] as AudioStreamPlayer3D).stop()
 	_play_shot(_last_kind)
+
+
+func _is_ready(id: StringName) -> bool:
+	return _clock_s >= float(_ready_at.get(id, 0.0))
 
 
 ## Plays a random take of `id` (never the same twice in a row) with a little pitch variation.
@@ -272,12 +285,16 @@ func _play_shot(id: StringName) -> void:
 	if takes.size() > 1 and index == int(_last_take.get(id, -1)):
 		index = (index + 1) % takes.size()
 	_last_take[id] = index
+	if id in KNOCK_IDS:
+		_ready_at[id] = _clock_s + _pick(Tune.data.ambience_knock_interval_s)
+	elif id in SKITTER_IDS:
+		_ready_at[id] = _clock_s + _pick(Tune.data.ambience_skitter_interval_s)
 
 	var voice: AudioStreamPlayer3D = _voices[id]
 	var trim: float = Tune.data.ambience_oneshot_db
 	var offset: Vector3
 	if id == GROAN_ID:
-		_since_groan_s = 0.0
+		_ready_at[id] = _clock_s + maxf(_pick(Tune.data.ambience_groan_interval_s), GROAN_MIN_GAP_S)
 		# the dead street's wreck is closer
 		trim = Tune.data.ambience_groan_db + (4.0 if _current == &"dead_street" else 0.0)
 		offset = wreck_offset

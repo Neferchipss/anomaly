@@ -161,6 +161,26 @@ func test_distant_sounds_are_spaced_and_piston_keeps_time() -> void:
 	_despawn(node)
 
 
+## The `ambience_*_interval_s` tunables hold a sound back while something else can play.
+func test_tuned_gaps_hold_a_sound_back() -> void:
+	var knock: Vector2 = Tune.data.ambience_knock_interval_s
+	var skitter: Vector2 = Tune.data.ambience_skitter_interval_s
+	Tune.data.ambience_knock_interval_s = Vector2(99999.0, 99999.0)
+	Tune.data.ambience_skitter_interval_s = Vector2.ZERO
+	var node: Ambience = _spawn(&"junkyard")
+	var count: Array[int] = [0]
+	node.one_shot_played.connect(func(id: StringName, _s: AudioStream, _d: float, _p: float, _a: Vector3) -> void:
+		if id == &"sfx_amb_l2_cable_creak":
+			count[0] += 1)
+	for _i: int in range(6000): # 10 minutes
+		node.step(0.1)
+	if count[0] != 1:
+		fail("cable creak with an endless gap played %d times, want 1" % count[0])
+	_despawn(node)
+	Tune.data.ambience_knock_interval_s = knock
+	Tune.data.ambience_skitter_interval_s = skitter
+
+
 func test_level_3_crossfades_into_the_foundry_and_wakes_the_wreck() -> void:
 	var node: Ambience = _spawn(&"outpost")
 	node.zone_beds = [&"wreck_interior"]
