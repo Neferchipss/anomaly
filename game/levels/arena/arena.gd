@@ -241,6 +241,19 @@ func is_cleared() -> bool:
 	return _state == State.CLEARED
 
 
+## Loading a save (#1952): an arena the save had already cleared starts cleared, its doors open at once and
+## nothing spawning. Emits `Events.arena_cleared` like a fight that ends, so what keys off a cleared arena
+## (exits, shutters, grapple seals, shortcuts) matches; awards pay once per save, so nothing pays twice.
+## Does nothing once the arena has started.
+func restore_cleared() -> void:
+	if _state != State.IDLE:
+		return
+	_state = State.CLEARED
+	for door: ArenaDoorScript in _doors:
+		door.unlock(true)
+	Events.arena_cleared.emit(resolved_arena_id())
+
+
 ## 1-based index of the current wave, or `0` before the arena starts.
 func get_current_wave() -> int:
 	return _current_wave_index + 1

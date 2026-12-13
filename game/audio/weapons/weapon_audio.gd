@@ -63,7 +63,7 @@ var _reload_play_count: int = 0
 var _dry_play_count: int = 0
 ## The last #739 cue heard: `dry_click`, `mag_out` or `mag_in`.
 var _last_cue: StringName = &""
-var _mag_in_stream: AudioStreamWAV = null
+var _mag_in_stream: AudioStream = null
 var _shot_pool: Array[AudioStreamPlayer] = []
 var _voice_start_s: PackedFloat64Array = PackedFloat64Array()
 var _voice_end_s: PackedFloat64Array = PackedFloat64Array()
@@ -94,7 +94,7 @@ func _ready() -> void:
 	_sfx_bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_load_streams()
 	_build_voice_pool()
-	_mag_in_stream = _synth_mag_in() # once at load, never mid-fight
+	_mag_in_stream = MoveSfx.next(&"sfx_weapon_mag_refill")
 	Events.weapon_fired.connect(_on_weapon_fired)
 	Events.weapon_mode_changed.connect(_on_weapon_mode_changed)
 	Events.rage_shot_fired.connect(_on_rage_shot_fired)
@@ -473,36 +473,12 @@ func get_refill_player() -> AudioStreamPlayer:
 	return _refill_player
 
 
-## The magazine is in (`Events.reload_finished`): a short synthesised clack.
+## The magazine is in (`Events.reload_finished`): the recorded magazine snap.
 func _on_reload_finished(_mode: StringName) -> void:
 	if _reload_player == null:
 		return
 	_play_one_shot(_reload_player, _mag_in_stream, MAG_IN_VOLUME_DB, KEY_DRY)
 	_last_cue = &"mag_in"
-
-
-## Two quick damped thumps (magazine seating, then the catch), same noise-burst recipe as the other cues.
-static func _synth_mag_in() -> AudioStreamWAV:
-	var rate: int = 44100
-	var count: int = int(rate * 0.16)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 739
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	for i: int in count:
-		var t: float = float(i) / float(rate)
-		var sample: float = 0.0
-		for onset: float in [0.0, 0.07]:
-			var local: float = t - onset
-			if local >= 0.0:
-				var env: float = exp(-local * 70.0)
-				sample += env * (sin(TAU * 180.0 * local) * 0.6 + rng.randf_range(-1.0, 1.0) * 0.4)
-		data.encode_s16(i * 2, int(clampf(sample * 0.7, -1.0, 1.0) * 32767.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = rate
-	wav.data = data
-	return wav
 
 
 ## The trigger was pulled on an empty magazine (`MultiF.dry_fired`).

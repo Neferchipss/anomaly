@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/last_enemy_marker.gd" id="lastenemy"]
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/tool_get_card.tscn" id="toolcard"]
 [ext_resource type="PackedScene" path="res://ui/hud/boss_title_card.tscn" id="bosstitle"]
 [ext_resource type="PackedScene" path="res://ui/hud/ledger_toast.tscn" id="ledgertoast"]
+[ext_resource type="PackedScene" path="res://ui/hud/saved_mark.tscn" id="savedmark"]
 
 [ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhp"]
 [ext_resource type="Script" path="res://ui/hud/ammo_panel.gd" id="ammopanel"]
@@ -198,6 +199,10 @@ offset_top = 96.0
 offset_right = -36.0
 offset_bottom = 168.0
 grow_horizontal = 0
+
+[node name="SavedMark" parent="Root" instance=ExtResource("savedmark")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="AmmoPanel" type="PanelContainer" parent="Root"]
 unique_name_in_owner = true

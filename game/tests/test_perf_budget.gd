@@ -116,9 +116,7 @@ const KNOWN_SETTING_GAPS: Array[String] = [
 
 ## Gameplay scripts that call a *_sfx_synth.gd build / get_stream today (synthesis should happen at load time
 ## in one singleton instead). Remove when moved.
-const KNOWN_SYNTH_CALLERS: Array[String] = [
-	"res://audio/skills/skill_sfx.gd",
-]
+const KNOWN_SYNTH_CALLERS: Array[String] = []
 
 var _failed: Array[String] = []
 var _tables: Dictionary = {}  # table name -> {scene path -> {counter -> number}}

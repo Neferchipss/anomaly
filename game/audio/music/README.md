@@ -36,7 +36,7 @@ Fade times are `Tune.data.music_*_fade_s`, hard-capped at 1 s.
 5. Run the tests: `test_combat_music.gd` fails if a file does not loop or the lengths differ.
 
 ## Placeholders
-`tools/make_placeholders.gd` synthesises them (command in its header; needs `ffmpeg`).
+The old placeholder generator was removed with the other synth code (#916).
 Do not run it after the swap: it overwrites the files.
 
 ## Fallback

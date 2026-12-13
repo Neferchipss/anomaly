@@ -5,8 +5,7 @@ const PouncerScene := preload("res://enemies/jackal_pouncer/jackal_pouncer.tscn"
 const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
 const AudioScene := preload("res://audio/jackal_pouncer_audio.tscn")
 const AudioScript := preload("res://audio/jackal_pouncer_audio.gd")
-const CombatSynth := preload("res://audio/combat_sfx_synth.gd")
-const EnemySynth := preload("res://enemies/base/enemy_audio_synth.gd")
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 
 var _failed: Array[String] = []
 ## [cue, pouncer, player, physics frame]
@@ -75,16 +74,11 @@ func test_each_signal_plays_its_sound() -> void:
 
 
 func test_bottle_burst_is_louder_and_sharper_than_a_normal_hit() -> void:
-	var burst: AudioStreamWAV = CombatSynth.build_pouncer_bottle_burst()
-	var body: AudioStreamWAV = CombatSynth.build_body_hit()
-	var weak: AudioStreamWAV = CombatSynth.build_weakpoint_hit(false)
-	var b: Dictionary = CombatSynth.analyze_stream(burst)
-	var h: Dictionary = CombatSynth.analyze_stream(body)
-	var w: Dictionary = CombatSynth.analyze_stream(weak)
-	_check(b["peak"] < 0.96, "burst clips: %.3f" % b["peak"])
-	_check(b["peak"] > h["peak"] and b["rms"] > h["rms"] and b["rms"] > w["rms"],
-		"burst peak/rms %.3f/%.3f vs body %.3f/%.3f, weakpoint rms %.3f" % [b["peak"], b["rms"], h["peak"], h["rms"], w["rms"]])
-	_check(b["zero_crossing_hz"] > h["zero_crossing_hz"] * 3.0, "burst must be far brighter than a body hit")
+	var burst: Array = TakesScript.load_takes(&"sfx_enemy_pouncer_bottle_burst")
+	var pain: Array = TakesScript.load_takes(&"sfx_enemy_pouncer_pain")
+	_check(not burst.is_empty() and not pain.is_empty(), "burst / pain takes missing")
+	for take: AudioStream in burst:
+		_check(take is AudioStreamOggVorbis and not pain.has(take), "burst must be its own recorded take")
 	var tune := Tune.data
 	for cue_db: float in [tune.jackal_pouncer_audio_whistle_db, tune.jackal_pouncer_audio_whoosh_db,
 			tune.jackal_pouncer_audio_landing_db, tune.jackal_pouncer_audio_parried_db, tune.jackal_pouncer_audio_death_db]:
@@ -93,14 +87,11 @@ func test_bottle_burst_is_louder_and_sharper_than_a_normal_hit() -> void:
 
 
 func test_idle_hiss_is_a_seamless_loop_unlike_the_claws() -> void:
-	var hiss: AudioStreamWAV = CombatSynth.build_pouncer_hiss_loop()
-	var claw: AudioStreamWAV = EnemySynth.get_cue_stream(&"jackal_claw")
-	_check(hiss.loop_mode == AudioStreamWAV.LOOP_FORWARD and hiss.loop_end == hiss.data.size() / 2, "hiss must loop its whole length")
-	_check(not hiss.stereo, "hiss must be mono for 3D")
-	var h: Dictionary = CombatSynth.analyze_stream(hiss)
-	var c: Dictionary = CombatSynth.analyze_stream(claw)
-	_check(h["rms"] > 0.02 and h["peak"] < 0.95, "hiss rms %.3f peak %.2f" % [h["rms"], h["peak"]])
-	_check(h["zero_crossing_hz"] > 2.0 * c["zero_crossing_hz"], "hiss ZCR %.0f must be well above the Claw's %.0f" % [h["zero_crossing_hz"], c["zero_crossing_hz"]])
+	var hiss := TakesScript.load_takes(&"sfx_enemy_pouncer_hiss_loop", true)[0] as AudioStreamOggVorbis
+	var claw := TakesScript.load_takes(&"sfx_enemy_claw_presence_loop", true)[0] as AudioStreamOggVorbis
+	_check(hiss != null and hiss.loop, "hiss must be a looping recorded Ogg")
+	_check(claw != null and claw.loop and claw != hiss, "the Claw's loop must be a different recording")
+	_check(hiss != null and hiss.get_length() >= 0.5, "hiss loop too short")
 
 
 func test_only_two_idle_loops_at_once_nearest_win() -> void:

@@ -2,7 +2,7 @@ class_name CombatAudioTest
 extends Node3D
 ## Interactive showcase and proof scene for combat audio feedback (#229).
 ## Stages three `ParryDummy` actors in `test_arena.tscn` (Chime / Armed, Clang / Parried,
-## Weakpoint / 8-Pellet Volley) wired to `CombatAudio`, alongside a comic waveform & telemetry HUD.
+## Weakpoint / 8-Pellet Volley) wired to `CombatAudio`, alongside a comic telemetry HUD.
 ##
 ## Hotkeys:
 ## [1] Arm parryable attack (chime)   [2] Trigger parry_succeeded (clang)
@@ -11,8 +11,6 @@ extends Node3D
 ## [R] Reset and re-run showcase
 
 const CombatAudioScript := preload("res://audio/combat_audio.gd")
-const SynthScript := preload("res://audio/combat_sfx_synth.gd")
-const WaveformPlotScript := preload("res://audio/dev/waveform_plot.gd")
 const ParryDummyScene := preload("res://combat/dev/parry_dummy.tscn")
 const ComicCompositor := preload("res://shaders/comic/comic_compositor.tres")
 
@@ -40,7 +38,6 @@ var _status_label: Label
 var _bus_label: Label
 var _counts_label: Label
 var _coalesce_label: Label
-var _plots: Dictionary = {} # StringName -> WaveformPlotScript
 var _cue_badges: Dictionary = {} # StringName -> Label
 
 
@@ -52,24 +49,14 @@ func _ready() -> void:
 	_apply_comic_compositor()
 	_spawn_staged_dummies()
 	_build_hud()
-	if combat_audio != null and not combat_audio.sound_played.is_connected(_on_sound_played):
-		combat_audio.sound_played.connect(_on_sound_played)
 	_refresh_hud()
 
 
-func _exit_tree() -> void:
-	if combat_audio != null and combat_audio.sound_played.is_connected(_on_sound_played):
-		combat_audio.sound_played.disconnect(_on_sound_played)
-
-
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if auto_showcase and not _showcase_done:
 		_showcase_frames += 1
 		if _showcase_frames == 2:
 			run_showcase_snapshot()
-	for plot: Variant in _plots.values():
-		if plot is WaveformPlotScript:
-			(plot as WaveformPlotScript).decay_pulse(delta)
 	_refresh_hud()
 
 
@@ -242,7 +229,7 @@ func _build_hud() -> void:
 	_status_label = _make_label("LAST CUE: IDLE", 22, COLOR_CYAN)
 	vbox.add_child(_status_label)
 
-	_bus_label = _make_label("BUS: SFX -> Master | SYNTH: 44.1 kHz 16-bit PCM", 13, TEXT_MUTED)
+	_bus_label = _make_label("BUS: SFX -> Master | RECORDED TAKES", 13, TEXT_MUTED)
 	vbox.add_child(_bus_label)
 
 	var divider := ColorRect.new()
@@ -261,9 +248,6 @@ func _build_hud() -> void:
 		var cue_id: StringName = entry[0]
 		var title_text: String = entry[1]
 		var col: Color = entry[2]
-		var stream: AudioStreamWAV = (combat_audio.get_stream(cue_id) as AudioStreamWAV) if combat_audio != null else null
-		var info: Dictionary = SynthScript.analyze_stream(stream, 60)
-
 		var row := HBoxContainer.new()
 		vbox.add_child(row)
 		row.add_child(_make_label(title_text, 14, col))
@@ -271,22 +255,9 @@ func _build_hud() -> void:
 		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(spacer)
 
-		var badge := _make_label(
-			"%d ms | %d Hz | x0" % [
-				int(round(float(info["duration_s"]) * 1000.0)),
-				int(round(float(info["zero_crossing_hz"]))),
-			],
-			13,
-			TEXT_MAIN,
-		)
+		var badge := _make_label(_badge_text(cue_id, 0), 13, TEXT_MAIN)
 		row.add_child(badge)
 		_cue_badges[cue_id] = badge
-
-		var plot: WaveformPlotScript = WaveformPlotScript.new()
-		plot.custom_minimum_size = Vector2(400.0, 46.0)
-		plot.set_waveform(info["envelope_bins"] as PackedFloat32Array, col)
-		vbox.add_child(plot)
-		_plots[cue_id] = plot
 
 	_counts_label = _make_label("TRIGGERS: Chime 0 | Clang 0 | Weakpoint 0 | Body 0", 13, TEXT_MAIN)
 	vbox.add_child(_counts_label)
@@ -327,7 +298,7 @@ func _refresh_hud() -> void:
 		_:
 			_status_label.add_theme_color_override(&"font_color", TEXT_MAIN)
 
-	_bus_label.text = "BUS: %s -> Master | SYNTH: 44.1 kHz 16-bit PCM (0 third-party)" % String(combat_audio.resolved_bus)
+	_bus_label.text = "BUS: %s -> Master | RECORDED TAKES" % String(combat_audio.resolved_bus)
 	_counts_label.text = "TRIGGERS: Chime %d | Clang %d | Weakpoint %d | Body %d" % [
 		combat_audio.parry_chime_count,
 		combat_audio.parry_clang_count,
@@ -348,22 +319,14 @@ func _refresh_hud() -> void:
 
 
 func _update_badge(cue_id: StringName, count: int) -> void:
-	if not _cue_badges.has(cue_id):
-		return
-	var stream: AudioStreamWAV = combat_audio.get_stream(cue_id) as AudioStreamWAV
-	var info: Dictionary = SynthScript.analyze_stream(stream, 16)
-	var lbl: Label = _cue_badges[cue_id] as Label
-	lbl.text = "%d ms | %d Hz | x%d" % [
-		int(round(float(info["duration_s"]) * 1000.0)),
-		int(round(float(info["zero_crossing_hz"]))),
-		count,
-	]
+	if _cue_badges.has(cue_id):
+		(_cue_badges[cue_id] as Label).text = _badge_text(cue_id, count)
 
 
-func _on_sound_played(cue: StringName, _stream: AudioStream, _player: Node) -> void:
-	var plot_key: StringName = CombatAudioScript.CUE_WEAKPOINT_HIT if cue == CombatAudioScript.CUE_RAGE_WEAKPOINT_HIT else cue
-	if _plots.has(plot_key):
-		(_plots[plot_key] as WaveformPlotScript).pulse()
+func _badge_text(cue_id: StringName, count: int) -> String:
+	var stream: AudioStream = combat_audio.get_stream(cue_id) if combat_audio != null else null
+	var ms: int = int(round(stream.get_length() * 1000.0)) if stream != null else 0
+	return "%d ms | x%d" % [ms, count]
 
 
 func _make_panel_style() -> StyleBoxFlat:

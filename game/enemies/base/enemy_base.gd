@@ -74,7 +74,7 @@ signal recovered_to_spawn(position: Vector3)
 @export var apply_stagger_root_tilt: bool = true
 
 @export_group("Audio")
-## Positional presence-loop cue ID looked up in `EnemyAudioSynth` (empty = no looping cue).
+## Positional presence-loop cue ID looked up in `EnemyPresenceAudio` (empty = no looping cue).
 @export var presence_cue_id: StringName = &""
 ## Optional per-enemy volume trim (dB) added to `Tune.data.enemy_audio_loop_volume_db`.
 @export_range(-18.0, 6.0, 0.5) var presence_volume_offset_db: float = 0.0
