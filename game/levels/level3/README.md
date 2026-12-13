@@ -30,6 +30,10 @@ Counts: 12 marked props (10 on routes + 2 in the Open pocket), 2 inside arenas; 
 `l3_ledger_layer.gd`: each Bazaar `CoverCrate_A1_n` replaces a step crate CSG box (the arena test still measures the box; its own collision is switched off and it hides when the cover crate breaks). `l3_contraband.gd`: the Contraband pickup (stand-in art until a Contraband kit exists); it reports `Ledger.report_contraband` once.
 Proof-only overlays are in `proof/task_663_*`.
 
+## Baked arena (#1878)
+
+Only `l3_a2_overpass_plaza` is baked by `game/tools/bake_csg.gd` (recipe: `level4/README.md` -> Baked pieces); the Slanted Bazaar is still CSG. Edit `blockout/l3_a2_overpass_plaza_blockout.tscn`, re-bake, never instance the blockout. `--scope=` for every node `Level2.STRIP` removes (`Geometry/Walls/AlcoveWallBack`, `Geometry/Walls/ExitStubBack`, `Geometry/WreckLandmark`). Gotchas: a CSG box with art hung on it stays as a plain `Node3D` of the same name; a box with `layers = 0` is collided but not drawn; floors and boxes under 1 m have `cast_shadow = 0` in the blockout, because `Level2._drop_flat_shadows` cannot pick them out of a merged mesh. `test_perf_budget.gd` does not count CSG meshes in `draw_items`/`tris`, so a bake can raise those two numbers while drawing fewer surfaces: add one per root CSG before comparing.
+
 ## A2 — The Overpass Plaza (`l3_a2_overpass_plaza.tscn`, task #394)
 
 Greybox, 44 x 38 m, 2.5 tiers: sunken circular transit square (`0 m`), dual outer-ramp mid-terraces (`+3.25 m`), broken concrete highway overpass (`+6.5 m`) cutting East–West across the square, and two flanking satchel-shortcut ledges (`+6.0 m`, `Ledge_NW` and `Ledge_NE`). Controller `l3_a2_overpass_plaza.gd`, arena id `l3_a2_overpass_plaza`.
