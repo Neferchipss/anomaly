@@ -1,6 +1,6 @@
 # Result: D-013-story
 
-Counted 2026-12-13T21:16:18.602Z by `scripts/council-tally.mjs`. Ballots: 5 · Quorum: **degraded** (5 of 6 council seats voted: sonnet 5; machines 1).
+Counted 2026-12-13T21:23:41.354Z by `scripts/council-tally.mjs`. Ballots: 5 · Quorum: **degraded** (5 of 6 council seats voted: sonnet 5; machines 1).
 
 ## Winner: proposal C (86.8 / 100)
 
