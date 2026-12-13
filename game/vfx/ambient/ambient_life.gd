@@ -17,7 +17,7 @@ const BIRDS := preload("res://vfx/ambient/birds.gdshader")
 const DEVIL := preload("res://vfx/ambient/devil.gdshader")
 const LIGHTNING := preload("res://vfx/ambient/lightning.gdshader")
 
-const SAND := Color("c9a27a")
+const SAND := Color("efd9b2")
 const CANVAS := Color("8d8268")
 const RUST := Color("7a3b32")
 const TEAL := Color("3f5a5c")
@@ -120,42 +120,42 @@ func _piece(piece_name: String) -> Node3D:
 
 func _place_l1() -> void:
 	var start: Node3D = _piece("Onboarding")
-	_sand(start, Vector3(-6.0, 0.05, -44.0), Vector3(12.0, 0.25, 46.0), 46)
+	_sand(start, Vector3(-6.0, 0.05, -44.0), Vector3(12.0, 0.45, 46.0), 46)
 	for spot: Array in [[Vector3(0.0, 3.4, -14.0), Vector3.LEFT], [Vector3(0.0, 3.0, -26.0), Vector3.RIGHT]]:
 		_snap(_cloth(&"cloth", start, spot[0], Vector2(0.9, 1.6), RUST), spot[0], spot[1])
 	var cistern: Node3D = _piece("A1DryCistern")
-	_sand(cistern, Vector3(-11.0, 0.05, -9.0), Vector3(22.0, 0.25, 18.0), 38)
+	_sand(cistern, Vector3(-11.0, 0.05, -9.0), Vector3(22.0, 0.45, 18.0), 38)
 	_cloth(&"cloth", cistern, Vector3(-13.3, 2.15, -11.0), Vector2(0.7, 1.2), CANVAS, PI / 2.0)
 	_cloth(&"cloth", cistern, Vector3(13.3, 2.15, -8.6), Vector2(0.7, 1.0), RUST, PI / 2.0)
 	var basin: Node3D = _piece("A2WindmillBasin")
-	_sand(basin, Vector3(-13.0, 0.08, -15.0), Vector3(26.0, 0.3, 30.0), 56)
+	_sand(basin, Vector3(-13.0, 0.08, -15.0), Vector3(26.0, 0.6, 30.0), 56)
 	_cloth(&"cloth", basin, Vector3(-1.3, 7.4, 2.2), Vector2(1.0, 2.2), RUST)
 	_cloth(&"cloth", basin, Vector3(0.9, 5.6, 2.2), Vector2(0.8, 1.6), CANVAS)
-	_chain(&"cable_end", basin, Vector3(1.2, 9.4, 2.2), 4.6, 0.11, 0.0)
-	_chain(&"cable_end", basin, Vector3(-1.6, 8.8, 2.2), 3.4, 0.11, 0.0)
+	_chain(&"cable_end", basin, Vector3(1.2, 9.4, 2.2), 4.6, 0.18, 0.0)
+	_chain(&"cable_end", basin, Vector3(-1.6, 8.8, 2.2), 3.4, 0.18, 0.0)
 	if basin != self:
 		_rotor_owner = basin
 		_rotor_speed = 0.38
 		_keep(&"windmill", basin)
 	var gap: Node3D = _piece("RiggersGap")
-	_sand(gap, Vector3(-9.0, 0.05, -112.0), Vector3(18.0, 0.25, 48.0), 40)
+	_sand(gap, Vector3(-9.0, 0.05, -112.0), Vector3(18.0, 0.45, 48.0), 40)
 	var pit: Node3D = _piece("CrusherPit")
-	_sand(pit, Vector3(-14.0, 0.05, -12.0), Vector3(28.0, 0.25, 24.0), 34)
+	_sand(pit, Vector3(-14.0, 0.05, -12.0), Vector3(28.0, 0.45, 24.0), 34)
 	_dust_devil(self, Vector3(-62.0, -10.0, -330.0))
 
 
 func _place_l2() -> void:
 	var derrick: Node3D = _piece("A2HangingDerrick")
-	_scraps(&"scraps", derrick, Vector3(-16.0, 0.12, -13.0), Vector3(32.0, 0.1, 26.0), 26, SCRAP, 0.32)
+	_scraps(&"scraps", derrick, Vector3(-16.0, 0.12, -13.0), Vector3(32.0, 0.1, 26.0), 26, SCRAP, 0.42)
 	_falling(&"sparks", derrick, [Vector3(-9.6, 10.6, -5.6), Vector3(9.6, 10.6, -5.6), Vector3(0.0, 10.6, 11.2)],
-			36, 0.075, SPARK, {"life_s": 1.1, "cycle_s": 2.3, "rise_m": -6.5, "spread_m": 0.5})
+			48, 0.14, SPARK, {"life_s": 1.1, "cycle_s": 2.3, "rise_m": -6.5, "spread_m": 0.5})
 	for spot: Vector3 in [Vector3(-7.4, 10.0, -4.3), Vector3(5.9, 10.0, -3.4), Vector3(0.0, 10.0, 8.8),
 			Vector3(-3.2, 10.0, -1.9)]:
 		_chain(&"chains", derrick, spot, 4.4, 0.24, 14.0)
 	_birds(derrick, [Vector3(-7.4, 11.0, -4.3), Vector3(-4.0, 10.9, -2.4), Vector3(4.8, 10.9, -2.8),
 			Vector3(7.5, 11.0, -4.4), Vector3(0.0, 10.9, 5.5), Vector3(0.0, 11.0, 8.8)], Vector3(0.0, 20.0, -6.0), 26)
 	var bazaar: Node3D = _piece("A1SlantedBazaar")
-	_scraps(&"scraps", bazaar, Vector3(-11.0, 0.12, -24.0), Vector3(22.0, 0.1, 46.0), 30, SCRAP, 0.24)
+	_scraps(&"scraps", bazaar, Vector3(-11.0, 0.12, -24.0), Vector3(22.0, 0.1, 46.0), 30, SCRAP, 0.34)
 	var cloth_colors: Array[Color] = [RUST, CANVAS, TEAL, PAPER]
 	for line: Array in [[Vector3(0.0, 5.85, -9.8), 3.0], [Vector3(0.0, 7.1, 13.2), 3.0],
 			[Vector3(-9.0, 5.95, 1.2), 1.2], [Vector3(9.0, 5.8, -1.8), 1.2]]:
@@ -163,18 +163,18 @@ func _place_l2() -> void:
 			_cloth(&"laundry", bazaar, (line[0] as Vector3) + Vector3((i - 1) * float(line[1]), 0.0, 0.1),
 					Vector2(0.9, 1.1 + 0.25 * i), cloth_colors[(i + _effects.get(&"laundry", []).size()) % 4])
 	var plaza: Node3D = _piece("A2OverpassPlaza")
-	_scraps(&"scraps", plaza, Vector3(-16.0, 0.12, -16.0), Vector3(32.0, 0.1, 32.0), 28, SCRAP, 0.24)
+	_scraps(&"scraps", plaza, Vector3(-16.0, 0.12, -16.0), Vector3(32.0, 0.1, 32.0), 28, SCRAP, 0.34)
 
 
 func _place_l3() -> void:
 	var rampart: Node3D = _piece("A1CheckpointRampart")
-	_scraps(&"paper", rampart, Vector3(-12.0, 0.1, -14.0), Vector3(24.0, 0.3, 28.0), 30, PAPER, 0.3)
+	_scraps(&"paper", rampart, Vector3(-12.0, 0.1, -14.0), Vector3(24.0, 0.3, 28.0), 30, PAPER, 0.46)
 	for spot: Array in [[Vector3(0.0, 4.2, -6.0), Vector3.LEFT, RUST], [Vector3(0.0, 4.2, 6.0), Vector3.RIGHT, TEAL],
 			[Vector3(-7.0, 4.4, 0.0), Vector3.FORWARD, CANVAS], [Vector3(7.0, 4.4, 0.0), Vector3.FORWARD, RUST]]:
 		_snap(_awning(rampart, spot[0], spot[1], spot[2]), spot[0], spot[1])
 	_line(rampart, Vector3(0.0, 5.4, -9.0), 11.0)
 	var yard: Node3D = _piece("A2KillingYard")
-	_scraps(&"paper", yard, Vector3(-18.0, 0.1, -20.0), Vector3(36.0, 0.3, 40.0), 34, PAPER, 0.3)
+	_scraps(&"paper", yard, Vector3(-18.0, 0.1, -20.0), Vector3(36.0, 0.3, 40.0), 34, PAPER, 0.46)
 	for spot: Array in [[Vector3(0.0, 4.6, -4.0), Vector3.LEFT, CANVAS], [Vector3(0.0, 4.6, 8.0), Vector3.LEFT, RUST],
 			[Vector3(-12.0, 4.6, 0.0), Vector3.FORWARD, TEAL]]:
 		_snap(_awning(yard, spot[0], spot[1], spot[2]), spot[0], spot[1])
@@ -279,8 +279,8 @@ func _quad(size: Vector2) -> QuadMesh:
 
 func _sand(parent: Node3D, box_min: Vector3, box_size: Vector3, count: int) -> void:
 	var node := MultiMeshInstance3D.new()
-	_multimesh(node, _quad(Vector2(2.6, 0.16)), count, AABB(box_min, box_size).grow(2.0))
-	node.material_override = _material(DRIFT, Color(SAND, 0.75),
+	_multimesh(node, _quad(Vector2(3.4, 0.26)), count, AABB(box_min, box_size).grow(2.0))
+	node.material_override = _material(DRIFT, Color(SAND, 0.9),
 			{"box_min": box_min, "box_size": box_size, "speed": 3.2, "streak": 1.0})
 	_add(&"sand", parent, node)
 

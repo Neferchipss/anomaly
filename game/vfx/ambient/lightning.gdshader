@@ -15,6 +15,12 @@ float zig(float y) {
 	return mix(rnd(i + bolt_seed), rnd(i + 1.0 + bolt_seed), fract(y)) - 0.5;
 }
 
+void vertex() {
+	POSITION = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	// The wreck and its ridge squash their depth to stay behind the world (reverse-Z); squash further, behind them.
+	POSITION.z *= 0.0001;
+}
+
 void fragment() {
 	vec2 c = UV - vec2(0.5, 0.55);
 	float glow = clamp(1.0 - length(c * vec2(1.5, 1.8)), 0.0, 1.0);
