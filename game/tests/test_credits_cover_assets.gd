@@ -28,6 +28,8 @@ const ASSET_FOLDERS: Dictionary = {
 	"game/audio/music/arena_l3": "game/audio/music/arena_l3",
 	"game/audio/sfx/enemies": "game/audio/sfx/enemies",
 	"game/audio/sfx/weapons": "game/audio/sfx/weapons",
+	"game/audio/sfx/world": "game/audio/sfx/world",
+	"game/audio/sfx/skills": "game/audio/sfx/skills",
 	# Own: procedural GDScript DSP, Blender build scripts and level kits made by the swarm.
 	"game/art/env/level2": OWN,
 	"game/art/env/level3": OWN,

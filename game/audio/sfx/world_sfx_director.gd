@@ -24,7 +24,6 @@ const DB := {
 	&"sfx_pickup_ammo_volley": -6.0, &"sfx_pickup_satchel": -6.0, &"sfx_world_shutter_close": -2.0,
 	&"sfx_world_chute_drop": -2.0, &"sfx_world_barricade_break": 0.0,
 }
-const VENT_HISS_DB := -4.0
 
 ## Fired whenever a recorded sound starts. `player` is an `AudioStreamPlayer` or `AudioStreamPlayer3D`.
 signal sound_played(id: StringName, player: Node)
@@ -141,7 +140,6 @@ func _on_vent_phase(phase: int, vent: Node) -> void:
 	match phase:
 		VentScript.Phase.TELL:
 			_start(clang, &"sfx_world_vent_clang")
-			hiss.volume_db = VENT_HISS_DB
 			_start(hiss, &"sfx_world_vent_hiss_rise")
 		VentScript.Phase.ACTIVE:
 			_start(roar, &"sfx_world_vent_roar_loop", true)
