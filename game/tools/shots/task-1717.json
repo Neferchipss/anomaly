@@ -1,0 +1,12 @@
+{
+  "scene": "res://art/props/remnants/contact_sheet.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 25,
+  "default_settle_frames": 15,
+  "shots": [
+    { "name": "task-1717-spoon-top", "position": [0.34, 0.5, 0.215], "look_at": [0.34, 0.0, 0.2], "fov": 34 },
+    { "name": "task-1717-sheet", "position": [0, 1.7, 0.75], "look_at": [0, 0.0, 0.02], "fov": 40 }
+  ]
+}

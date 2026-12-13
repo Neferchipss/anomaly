@@ -25,10 +25,12 @@ func _web_exclude() -> PackedStringArray:
 
 func test_web_exclude_filter() -> void:
 	var ex: PackedStringArray = _web_exclude()
-	for pattern: String in ["tests/*", "tools/*", "*/dev/*", "*/proof/*", "proof_out/*", "*_viewer*.tscn", "shaders/test/*", "art/enemies/brute/brute.glb"]:
+	for pattern: String in ["tests/*", "tools/*", "*/dev/*", "*/proof/*", "proof_out/*", "*_viewer*.tscn", "shaders/test/*"]:
 		if not (pattern in ex):
 			_failed.append("web exclude_filter misses %s" % pattern)
-	# herald.glb is loaded by herald_visual.gd, so it must ship.
+	# brute.glb is loaded by brute_visual.gd and herald.glb by herald_visual.gd, so both must ship.
+	if _is_excluded("res://art/enemies/brute/brute.glb", ex):
+		_failed.append("brute.glb is used by brute_visual.gd and must not be excluded")
 	if "art/enemies/herald/herald.glb" in ex:
 		_failed.append("herald.glb is used by herald_visual.gd and must not be excluded")
 

@@ -40,6 +40,9 @@ func test_core_uses_the_glb_parts_not_primitives() -> void:
 	var root := _arena()
 	var core: BossCore = CoreScene.instantiate()
 	root.add_child(core)
+	# the core builds its petals in _ready, which runs on the next frame when
+	# this file is the first one in a run
+	await Engine.get_main_loop().process_frame
 	if core.get_petals().size() != 4:
 		fail("expected 4 petals")
 	for i: int in 4:
@@ -68,6 +71,9 @@ func test_valves_swap_to_broken_and_back() -> void:
 	var root := _arena()
 	var core: BossCore = CoreScene.instantiate()
 	root.add_child(core)
+	# the core builds its petals in _ready, which runs on the next frame when
+	# this file is the first one in a run
+	await Engine.get_main_loop().process_frame
 	core.kill_valve(1)
 	var valve: Node3D = core.get_node("Body/Valve1")
 	if (valve.get_node(^"Vent") as Node3D).visible or not (valve.get_node(^"VentBroken") as Node3D).visible:
@@ -82,6 +88,9 @@ func test_petals_hide_one_by_one_and_the_iris_lids_open() -> void:
 	var root := _arena()
 	var core: BossCore = CoreScene.instantiate()
 	root.add_child(core)
+	# the core builds its petals in _ready, which runs on the next frame when
+	# this file is the first one in a run
+	await Engine.get_main_loop().process_frame
 	for i: int in 4:
 		core.get_petals()[i].visible = false
 		for j: int in 4:

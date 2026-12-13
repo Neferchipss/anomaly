@@ -23,7 +23,7 @@ var _bunker_open: bool = false
 @onready var _arena: ArenaScript = get_node_or_null(^"Arena") as ArenaScript
 @onready var _shutter_north: BlastShutterScript = get_node_or_null(^"BunkerNorthShutter") as BlastShutterScript
 @onready var _shutter_south: BlastShutterScript = get_node_or_null(^"BunkerSouthShutter") as BlastShutterScript
-@onready var _annex_roof: CSGBox3D = get_node_or_null(^"Geometry/AnnexProps/AnnexRoof") as CSGBox3D
+@onready var _annex_roof: Node3D = get_node_or_null(^"Geometry/AnnexProps/AnnexRoof") as Node3D
 
 
 func _ready() -> void:
@@ -88,7 +88,15 @@ func _set_annex_roof(present: bool) -> void:
 	if _annex_roof == null:
 		return
 	_annex_roof.visible = present
-	_annex_roof.use_collision = present
+	# Baked (#792): the slab is a collider body under the roof node; the blockout has a CSG slab instead.
+	var body: Node = _annex_roof.get_node_or_null(^"BakedCollision")
+	if body != null:
+		for shape: Node in body.get_children():
+			if shape is CollisionShape3D:
+				(shape as CollisionShape3D).set_deferred(&"disabled", not present)
+	var slab := _annex_roof.get_node_or_null(^"RoofSlab") as CSGShape3D
+	if slab != null:
+		slab.use_collision = present
 
 
 func _on_arena_reset() -> void:

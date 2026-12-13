@@ -639,11 +639,11 @@ switch (cmd) {
       for (const [t, r] of why) console.log(`  ${t.slice('game/tests/'.length)}  <- ${r}`);
       only.push(...tests.filter((t) => !only.includes(t)));
       // --list (CI, batch testing 2026-12-13): print the picked files as the last line and stop. The cheap whole-game
-      // checks always run; a PR that changes how tests run gets the whole suite (empty last line).
+      // checks always run. Never an empty last line: that means the whole suite, which one PR job cannot finish in its
+      // 25 min limit (#1695, #1722, #1196 were cut off). The merge train runs the whole suite before anything merges.
       if (process.argv.includes('--list')) {
         const ALWAYS_RUN = ['test_boot.gd', 'test_no_missing_resources.gd'];
-        const harness = changed.some((f) => ['game/tests/run_all.gd', 'game/project.godot'].includes(f));
-        console.log(harness ? '' : [...new Set([...only, ...ALWAYS_RUN])].join(','));
+        console.log([...new Set([...only, ...ALWAYS_RUN])].join(','));
         break;
       }
       if (!only.length) { console.log('No related tests: nothing to run locally. the whole suite runs on the merge train.'); break; }

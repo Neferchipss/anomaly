@@ -1,6 +1,6 @@
 extends RefCounted
 ## #715: a parry kill (enemy dies parry-staggered, or to its own reflected shot) drops a satchel,
-## at most once per `satchel_parry_drop_cooldown_s`. Real Player, real Claw and Kite.
+## at most once per `skill_return_charge_limit_s` (the limit shared with Return Charge). Real Player, real Claw and Kite.
 
 const PLAYER := "res://player/player.tscn"
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
