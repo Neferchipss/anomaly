@@ -28,6 +28,7 @@ const ARM_LENGTH_M := 14.0
 const RIG_HEIGHT_M := 4.0
 const HIDDEN_OFFSET_M := 13.0
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const AMBER := Color("#ffb21f")
 const DIE_ANIM_S := 3.75
 const GLOW_IDLE := 0.65
@@ -77,6 +78,8 @@ static var _body_mat: ShaderMaterial
 
 
 func _ready() -> void:
+	# On the effects bus, so the SOUND EFFECTS slider turns the arms down (#1626).
+	audio.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
 	_joint_layer = joint_hurtbox.collision_layer
 	joint_damageable.max_health = Tune.data.boss_joint_hp
 	joint_damageable.died.connect(_on_joint_died)
