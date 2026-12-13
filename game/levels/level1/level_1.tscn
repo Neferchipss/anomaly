@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://levels/level1/loopback_gate.gd" id="30_loop"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="31_shutter"]
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="32_hook"]
+[ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
 albedo_color = Color(1, 0.957, 0.878, 1)
@@ -206,6 +207,8 @@ required_arena_ids = Array[StringName]([&"l1_a1_dry_cistern", &"l1_a2_windmill_b
 shape = SubResource("exit_shape")
 
 [node name="TraversalAmbience" parent="." instance=ExtResource("8_ambience")]
+zone_beds = Array[StringName]([&"junkyard"])
+zone_starts_z = PackedFloat32Array(-304.5)
 
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 play_ambience_layer = false
@@ -230,3 +233,11 @@ play_ambience_layer = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 75, -700)
 scale_factor = 0.20
 view_distance_m = 700.0
+
+[node name="WindmillSound" type="AudioStreamPlayer3D" parent="."]
+volume_db = -6.0
+unit_size = 6.0
+max_distance = 40.0
+script = ExtResource("891_emitter")
+sound_id = &"sfx_amb_windmill_loop"
+follow_path = NodePath("../A2WindmillBasin/Geometry/CentralTurbine/TurbineRotor")

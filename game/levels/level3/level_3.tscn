@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="31_hook"]
 [ext_resource type="PackedScene" path="res://systems/secret/secret_padlock.tscn" id="32_padlock"]
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="33_chevron"]
+[ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4.4, 3.2, 1.5)
@@ -213,7 +214,10 @@ light_energy = 1.2
 omni_range = 6.0
 
 [node name="TraversalAmbience" parent="." instance=ExtResource("8_ambience")]
-bed = &"dead_street"
+bed = &"outpost"
+zone_beds = Array[StringName]([&"wreck_interior"])
+zone_starts_z = PackedFloat32Array(-102.6)
+wake_drop_on_interior = true
 
 [node name="CombatMusic" parent="." instance=ExtResource("13_music")]
 track_set = ExtResource("14_trackset")
@@ -240,3 +244,27 @@ scale_factor = 0.75
 [node name="JackalClawAudio" parent="." instance=ExtResource("902_claw_audio")]
 
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("903_pouncer_audio")]
+
+[node name="RampartFloodHum" type="AudioStreamPlayer3D" parent="."]
+volume_db = -10.0
+unit_size = 6.0
+max_distance = 20.0
+script = ExtResource("891_emitter")
+sound_id = &"sfx_amb_l4_floodlight_hum_loop"
+follow_path = NodePath("../A1CheckpointRampart/Dressing/Lights/FloodRoofE")
+
+[node name="YardFloodHum" type="AudioStreamPlayer3D" parent="."]
+volume_db = -10.0
+unit_size = 6.0
+max_distance = 20.0
+script = ExtResource("891_emitter")
+sound_id = &"sfx_amb_l4_floodlight_hum_loop"
+follow_path = NodePath("../A2KillingYard/Dressing/Lights/FloodSE")
+
+[node name="TurbineFins" type="AudioStreamPlayer3D" parent="."]
+volume_db = -6.0
+unit_size = 6.0
+max_distance = 30.0
+script = ExtResource("891_emitter")
+sound_id = &"sfx_amb_turbine_fin_loop"
+follow_path = NodePath("../A1Foundry/Geometry/Floors/PitFloor")
