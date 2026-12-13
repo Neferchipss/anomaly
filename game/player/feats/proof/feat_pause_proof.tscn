@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://player/feats/proof/feat_pause_proof.gd" id="1"]
+
+[node name="FeatPauseProof" type="Node3D"]
+process_mode = 3
+script = ExtResource("1")
