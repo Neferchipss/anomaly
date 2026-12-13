@@ -54,7 +54,7 @@ func test_boss_feel_with_hitstop_ending_after_slowmo() -> void:
 	var feel: Node = FeelScript.new()
 	feel.set("auto_step", false)
 	(Engine.get_main_loop() as SceneTree).root.add_child(feel)
-	Events.boss_phase_changed.emit(2)
+	Events.boss_window.emit(4.0)
 	feel.call(&"step", 0.05)
 	Hurtbox.begin_slow(0.05)
 	for i: int in 110:
@@ -72,7 +72,7 @@ func test_stop_pending_across_scene_free_and_pause_and_death() -> void:
 	var feel: Node = FeelScript.new()
 	feel.set("auto_step", false)
 	(Engine.get_main_loop() as SceneTree).root.add_child(feel)
-	Events.boss_phase_changed.emit(3)
+	Events.boss_window.emit(4.0)
 	feel.call(&"step", 0.05)
 	Hurtbox.begin_slow(0.05)
 	(Engine.get_main_loop() as SceneTree).root.remove_child(feel)
