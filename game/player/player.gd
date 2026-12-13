@@ -47,6 +47,7 @@ func _on_hit_landed(_target: Node, _point: Vector3, _normal: Vector3, _damage: f
 
 
 func _on_grapple_started(_point: Node3D) -> void:
+	air_actions_used.erase(&"hang_time") # Hang Time is once per jump or grapple (#1563)
 	_begin_air(&"grapple")
 
 
@@ -77,6 +78,8 @@ func try_hang_time() -> bool:
 		return false
 	if not Skills.owns(&"hang_time"):
 		return false
+	if velocity.y > 0.0:
+		return false # it stops a fall, never a rise: the jump keeps going and the use is kept (#1563)
 	air_actions_used[&"hang_time"] = true
 	_hang_left = Tune.data.skill_hang_time_s
 	velocity.y = 0.0

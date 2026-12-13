@@ -170,20 +170,20 @@ func _ceiling_above(space: PhysicsDirectSpaceState3D, p: Vector3, designed: floa
 
 ## Four sides each need an inward-overhanging lip slab near the wall top. Returns a short note for the table.
 func _check_lips(arena_name: String, scene: Node3D, space: PhysicsDirectSpaceState3D, wall_top: float) -> String:
-	var lips: Array[CSGBox3D] = []
+	var lips: Array = []
 	_collect_lips(scene, lips)
 	var sides: Array[Vector3] = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]
 	var names: Array[String] = ["east", "west", "south", "north"]
 	var ok_count: int = 0
 	for s: int in range(4):
 		var found: bool = false
-		for lip: CSGBox3D in lips:
-			var c: Vector3 = lip.global_position
+		for lip: Array in lips:
+			var c: Vector3 = lip[0]
 			var along: float = c.dot(sides[s])
 			var across: float = absf(c.z) if sides[s].x != 0.0 else absf(c.x)
 			if along < 8.0 or along < across:
 				continue
-			var top_y: float = c.y + lip.size.y * 0.5
+			var top_y: float = c.y + float(lip[1]) * 0.5
 			if top_y < wall_top - 1.5 or top_y > wall_top + 0.3:
 				continue
 			var d_lip: float = _first_hit_dist(space, ORIGIN + Vector3(0, c.y + 0.1, 0), sides[s])
@@ -206,9 +206,13 @@ func _first_hit_dist(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vecto
 	return from.distance_to(hit["position"] as Vector3)
 
 
-func _collect_lips(n: Node, out: Array[CSGBox3D]) -> void:
-	if n is CSGBox3D and String(n.name).to_lower().contains("lip"):
-		out.append(n as CSGBox3D)
+## A lip is a CSGBox3D, or (#792, baked pieces have no CSG) the BoxShape3D collider named after it.
+func _collect_lips(n: Node, out: Array) -> void:
+	if String(n.name).to_lower().contains("lip"):
+		if n is CSGBox3D:
+			out.append([(n as CSGBox3D).global_position, (n as CSGBox3D).size.y])
+		elif n is CollisionShape3D and (n as CollisionShape3D).shape is BoxShape3D:
+			out.append([(n as CollisionShape3D).global_position, ((n as CollisionShape3D).shape as BoxShape3D).size.y])
 	for c: Node in n.get_children():
 		_collect_lips(c, out)
 
