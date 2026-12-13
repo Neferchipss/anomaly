@@ -217,6 +217,9 @@ fog_density = 0.004
 [sub_resource type="BoxMesh" id="m_exit_lamp"]
 size = Vector3(0.24, 1.0, 0.24)
 
+[sub_resource type="BoxShape3D" id="shape_lamp"]
+size = Vector3(0.24, 1.1, 0.24)
+
 [node name="L5A1FurnaceFoundry" type="Node3D"]
 script = ExtResource("ctrl")
 
@@ -298,9 +301,9 @@ size = Vector3(41, 0.4, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingSouth" type="CSGBox3D" parent="Geometry/Rings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.45, 16.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 16.25)
 use_collision = true
-size = Vector3(41, 1.1, 2.5)
+size = Vector3(41, 0.4, 2.5)
 material = SubResource("m_deck")
 
 [node name="OuterRingWest" type="CSGBox3D" parent="Geometry/Rings"]
@@ -518,6 +521,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1, -26.4)
 use_collision = true
 size = Vector3(6, 10, 0.8)
 material = SubResource("m_exit_warm")
+
+[node name="EntryStep" type="CSGBox3D" parent="Geometry/Entry"]
+transform = Transform3D(1, 0, 0, 0, 0.894427, -0.447214, 0, 0.447214, 0.894427, 0, 5.32111, 18.41056)
+use_collision = true
+size = Vector3(4.4, 0.4, 2.23607)
+material = SubResource("m_deck")
 
 [node name="AlcoveBase" type="CSGBox3D" parent="Geometry/Entry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 23.7)
@@ -917,51 +926,51 @@ script = ExtResource("exitlamps")
 arena_ids = Array[StringName]([&"l5_a1_furnace_foundry"])
 
 [node name="Lamp01" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.55, 8)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp02" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, 8)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp03" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.55, 3)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp04" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, 3)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp05" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -2.9)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp06" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -2.9)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp07" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -7)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp08" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -7)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp09" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -9.5)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp10" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -9.5)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp11" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, -17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -17.6)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Lamp12" type="MeshInstance3D" parent="ExitLamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.5, -17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -17.6)
 mesh = SubResource("m_exit_lamp")
 
 [node name="Decals" type="Node3D" parent="."]
@@ -973,3 +982,53 @@ navigation_mesh = ExtResource("nav_800")
 script = ExtResource("navs_800")
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]
+
+[node name="LampBlockers" type="StaticBody3D" parent="."]
+
+[node name="Lamp01" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.55, 8)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp02" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, 8)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp03" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.55, 3)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp04" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, 3)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp05" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -2.9)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp06" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -2.9)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp07" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -7)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp08" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -7)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp09" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -9.5)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp10" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -9.5)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp11" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.55, -17.6)
+shape = SubResource("shape_lamp")
+
+[node name="Lamp12" type="CollisionShape3D" parent="LampBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.55, -17.6)
+shape = SubResource("shape_lamp")
