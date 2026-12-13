@@ -204,6 +204,7 @@ func shake_from(source: Node3D, base_trauma: float) -> void:
 
 func _on_boss_started(_per_phase: Array) -> void:
 	boss_alive = true
+	phase = 0
 	_relight()
 	_unmute_music()
 	_reset_lamps()
@@ -214,12 +215,15 @@ func _on_boss_started(_per_phase: Array) -> void:
 
 
 func _on_phase_changed(n: int) -> void:
+	var retry: bool = n == phase # a checkpoint restart re-enters the phase: nothing just ended
 	phase = n
 	boss_alive = n < 4
 	crimson_target = CRIMSON_BY_PHASE[clampi(n, 0, 4)]
 	if n < 4:
 		_relight()
-	if n >= 2 and n <= 4:
+	if retry:
+		_restore_time_scale() # a slow motion still running ends with the attempt
+	elif n >= 2 and n <= 4:
 		start_slowmo()
 	if n >= 1 and n <= 3:
 		_shift_ribs()

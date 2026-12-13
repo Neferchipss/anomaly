@@ -184,7 +184,7 @@ func step(dt: float) -> void:
 
 
 ## Scans group `&"parryable_attack"` (contract `parryable`) and plays the parryable chime ONCE
-## for each newly armed `ParryableAttack`. When an attack disarms or frees, it is cleared so a
+## for each newly armed `ParryableAttack` (not one whose attacker has a `parry_chime` signal). When an attack disarms or frees, it is cleared so a
 ## later `arm()` cycle chimes cleanly again. Also hooks any Parry ability that joined the tree.
 func poll_armed_attacks() -> int:
 	var tree: SceneTree = get_tree()
@@ -201,6 +201,10 @@ func poll_armed_attacks() -> int:
 		current_ids[id] = true
 		if not _armed_attack_ids.has(id):
 			_armed_attack_ids[id] = true
+			# The attacker times its own cue (Pouncer): it arms early, before a parry works (#1845).
+			var attacker: Variant = node.get(&"attacker")
+			if is_instance_valid(attacker) and (attacker as Object).has_signal(&"parry_chime"):
+				continue
 			var is_projectile: bool = node.get(&"kind") == AttackScript.Kind.PROJECTILE
 			_play_parry_chime(is_projectile)
 			chimed_now += 1

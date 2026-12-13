@@ -1,9 +1,13 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://audio/combat_audio.gd" id="1_combat_audio"]
 [ext_resource type="PackedScene" path="res://vfx/comic_words/break_fx.tscn" id="2_break_fx"]
+[ext_resource type="Script" path="res://audio/sfx/world_sfx_director.gd" id="3_world_sfx"]
 
 [node name="CombatAudio" type="Node"]
 script = ExtResource("1_combat_audio")
 
 [node name="BreakFx" parent="." instance=ExtResource("2_break_fx")]
+
+[node name="WorldSfx" type="Node" parent="."]
+script = ExtResource("3_world_sfx")
