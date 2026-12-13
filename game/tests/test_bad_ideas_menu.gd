@@ -99,13 +99,13 @@ func test_panel_lists_exactly_ids_and_toggles_persist() -> void:
 	var first: Button = panel.call("card", &"ink_only")
 	if first == null or first.text.find("Colour was a luxury") < 0 or first.text.find("Looks") < 0:
 		fail("ink_only card lacks its line or class")
-	var locked: Button = panel.call("card", &"red_ink")
+	var locked: Button = panel.call("card", &"pinata_dead")
 	if locked == null or locked.text.find("Contraband needed") < 0:
 		fail("locked card should say 'Contraband needed'")
 	# Toggle on, and a locked one refuses.
 	if not panel.call("toggle", &"ink_only") or not bi.call("is_active", &"ink_only"):
 		fail("toggling an unlocked card should turn it on")
-	if panel.call("toggle", &"red_ink") or bi.call("is_active", &"red_ink"):
+	if panel.call("toggle", &"pinata_dead") or bi.call("is_active", &"pinata_dead"):
 		fail("a locked idea must not toggle")
 	# Close and reopen: state survives.
 	panel.call("close")

@@ -197,7 +197,7 @@ func test_borrowed_time_pays_nothing_and_records_no_marks() -> void:
 	Events.level_completed.emit(L1, 12.0)
 	bi.set("progress", progress)
 	bi.call("set_level", L1)
-	for i: int in 4: # the fourth Contraband unlocks Hot Volley, a Mercy idea
+	for i: int in 4: # every idea unlocked, Hot Volley (a Mercy idea) among them
 		bi.call("on_contraband", L1, StringName("c%d" % i))
 	var rig: Dictionary = await _rig()
 	var ledger: Node = rig["ledger"]

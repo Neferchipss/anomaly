@@ -61,15 +61,15 @@ func test_locked_until_contraband_in_order() -> void:
 	if bi.call("set_active", &"ink_only", true):
 		fail("a locked Bad Idea could be switched on")
 	bi.call("on_contraband", L1, &"c1")
-	if not bi.call("unlocked", &"ink_only") or bi.call("unlocked", &"red_ink"):
-		fail("first Contraband should unlock only ink_only")
+	if not bi.call("unlocked", &"red_ink") or bi.call("unlocked", &"pinata_dead"):
+		fail("first Contraband should unlock only ink_only and red_ink")
 	bi.call("on_contraband", L1, &"c1")
-	if bi.call("unlocked", &"red_ink"):
+	if bi.call("unlocked", &"pinata_dead"):
 		fail("the same Contraband counted twice")
 	bi.call("on_contraband", L1, &"c2")
 	bi.call("on_contraband", L2, &"c3")
-	if not bi.call("unlocked", &"red_ink") or not bi.call("unlocked", &"pinata_dead"):
-		fail("second and third Contraband should unlock red_ink and pinata_dead")
+	if not bi.call("unlocked", &"dead_weight") or bi.call("unlocked", &"paper_skin"):
+		fail("three Contraband should unlock everything but paper_skin")
 	bi.call("on_contraband", L2, &"c4")
 	if (bi.call("contraband_found") as Array).size() != 4:
 		fail("later Contraband must be stored, not lost")

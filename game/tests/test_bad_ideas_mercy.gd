@@ -60,20 +60,20 @@ func _ticks(n: int) -> void:
 		await _tree().physics_frame
 
 
-func test_locked_until_fourth_and_fifth_contraband() -> void:
+func test_locked_until_second_and_third_contraband() -> void:
 	_begin(L1)
 	var bi: Node = _bi()
-	_find(3)
+	_find(1)
 	if bi.call("unlocked", &"hot_volley") or bi.call("unlocked", &"spare_parts"):
-		fail("Mercy ideas unlocked before the 4th Contraband")
+		fail("Mercy ideas unlocked before the 2nd Contraband")
 	if bi.call("set_active", &"hot_volley", true):
 		fail("locked Hot Volley could be switched on")
-	_find(4)
+	_find(2)
 	if not bi.call("unlocked", &"hot_volley") or bi.call("unlocked", &"spare_parts"):
-		fail("4th Contraband should unlock only hot_volley")
-	_find(5)
+		fail("2nd Contraband should unlock hot_volley, not yet spare_parts")
+	_find(3)
 	if not bi.call("unlocked", &"spare_parts"):
-		fail("5th Contraband should unlock spare_parts")
+		fail("3rd Contraband should unlock spare_parts")
 	var ids: Array = bi.get("IDS")
 	if ids.slice(0, 5) != [&"ink_only", &"red_ink", &"pinata_dead", &"hot_volley", &"spare_parts"]:
 		fail("IDS order wrong: %s" % [ids])

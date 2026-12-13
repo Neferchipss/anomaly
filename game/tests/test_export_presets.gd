@@ -104,7 +104,8 @@ func test_windows_release_filter() -> void:
 	for sample: String in ["res://tests/test_boot.gd", "res://tools/export_windows.mjs", "res://enemies/base/proof/x.tscn",
 			"res://combat/dev/x.tscn", "res://levels/test/x.tscn", "res://proof_out/a.png", "res://kb/readme.md",
 			"res://levels/m2/m2_arena.tscn", "res://audio/ambience/demo/ambience_demo.tscn", "res://shaders/test/comic_test.tscn",
-			"res://enemies/boss/boss_debug.tscn", "res://player/feats/feat_demo.gd", "res://vfx/low_health/low_health_demo.tscn"]:
+			"res://enemies/boss/boss_debug.tscn", "res://player/feats/feat_demo.gd", "res://vfx/low_health/low_health_demo.tscn",
+			"res://audio/sfx/combat/proof-844-waveforms.png", "res://levels/level4/level_4.tscn", "res://levels/level5/level_5.tscn"]:
 		if not _is_excluded(sample, patterns):
 			_failed.append("%s should be excluded from the Windows build" % sample)
 

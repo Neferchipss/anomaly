@@ -37,8 +37,12 @@ const STRIP: Dictionary = {
 const JOIN_PAINT: Dictionary = {
 	"Joins/DerrickWest": DERRICK_WALL, "Joins/DerrickEast": DERRICK_WALL,
 	"Joins/BazaarWest": BAZAAR_WALL, "Joins/BazaarEast": BAZAAR_WALL,
+	"ExitCorridor/WallW": PLAZA_WALL, "ExitCorridor/WallE": PLAZA_WALL, "ExitCorridor/Ceiling": PLAZA_WALL,
+	"ExitCorridor/End": PLAZA_WALL, "ExitCorridor/Floor": PLAZA_FLOOR,
 }
 const DERRICK_WALL := "A2HangingDerrick/Geometry/Walls/ExitWallWest"
+const PLAZA_WALL := "A2OverpassPlaza/BakedMeshes/BakedMesh_7_m_wall_lower"
+const PLAZA_FLOOR := "A2OverpassPlaza/BakedMeshes/BakedMesh_0_m_asphalt"
 const BAZAAR_WALL := "A1SlantedBazaar/Geometry/Walls/ExitCorridorWall_W"
 
 ## Section streaming (#780): the three pieces in route order. The joins and the exit corridor stay on.
