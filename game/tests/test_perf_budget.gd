@@ -72,6 +72,9 @@ const ARENA_WAVE_LIMITS := {
 }
 
 const ENEMY_BUDGET := {"tris": 8000, "draw_items": 16, "omni_spot": 1}
+## An enemy's entrance (`hero_shot.tscn`) is a film set, not a wave enemy: one plays at a time, the fight stands
+## still, and the camera is close enough to need the full mesh.
+const HERO_SHOT_BUDGET := {"tris": 60000, "draw_items": 64, "omni_spot": 3}
 
 ## The known-over numbers (tables KNOWN_OVER, ENEMY_KNOWN_OVER, ARENA_WAVE_KNOWN_OVER) live one file per scene in
 ## BUDGET_DIR: {"table": ..., "scene": "res://...", "counters": {...}, "note": optional}. Read once per test run.
@@ -628,9 +631,10 @@ func test_enemy_scenes_within_budget() -> void:
 		await tree.process_frame
 		measured_all[path] = m
 		var known: Dictionary = _known("ENEMY_KNOWN_OVER").get(path, {})
-		for counter: String in ENEMY_BUDGET:
+		var budget: Dictionary = HERO_SHOT_BUDGET if path.get_file() == "hero_shot.tscn" else ENEMY_BUDGET
+		for counter: String in budget:
 			var value: int = int(m[counter])
-			var limit: int = int(ENEMY_BUDGET[counter])
+			var limit: int = int(budget[counter])
 			if known.has(counter):
 				var allowed: int = int(known[counter])
 				if value <= limit:
@@ -647,8 +651,9 @@ func test_enemy_scenes_within_budget() -> void:
 		for path: String in measured_all:
 			var m3: Dictionary = measured_all[path]
 			var counters := {}
-			for c: String in ENEMY_BUDGET:
-				if int(m3[c]) > int(ENEMY_BUDGET[c]):
+			var limits: Dictionary = HERO_SHOT_BUDGET if path.get_file() == "hero_shot.tscn" else ENEMY_BUDGET
+			for c: String in limits:
+				if int(m3[c]) > int(limits[c]):
 					counters[c] = int(m3[c])
 			if not counters.is_empty():
 				lines.append(_budget_file_text("ENEMY_KNOWN_OVER", path, counters))
