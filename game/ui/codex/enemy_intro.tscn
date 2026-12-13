@@ -1,0 +1,122 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/codex/enemy_intro.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="card_panel"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.149, 0.118, 0.137, 0.97)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.078, 0.063, 0.071, 1)
+shadow_color = Color(0.078, 0.063, 0.071, 0.95)
+shadow_size = 2
+shadow_offset = Vector2(8, 8)
+
+[sub_resource type="StyleBoxFlat" id="header_panel"]
+content_margin_left = 22.0
+content_margin_top = 8.0
+content_margin_right = 22.0
+content_margin_bottom = 8.0
+bg_color = Color(0.227, 0.047, 0.125, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.722, 0.149, 0.353, 1)
+skew = Vector2(0.12, 0)
+
+[node name="EnemyIntro" type="CanvasLayer"]
+process_mode = 3
+layer = 22
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.078, 0.063, 0.071, 0.7)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(980, 460)
+layout_mode = 2
+theme_override_styles/panel = SubResource("card_panel")
+
+[node name="Row" type="HBoxContainer" parent="Root/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="ViewSlot" type="Control" parent="Root/Center/Card/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 400)
+layout_mode = 2
+
+[node name="Text" type="VBoxContainer" parent="Root/Center/Card/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="NewLabel" type="Label" parent="Root/Center/Card/Row/Text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_font_sizes/font_size = 18
+text = "NEW ENEMY"
+
+[node name="Header" type="PanelContainer" parent="Root/Center/Card/Row/Text"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("header_panel")
+
+[node name="NameLabel" type="Label" parent="Root/Center/Card/Row/Text/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 34
+
+[node name="LineLabel" type="Label" parent="Root/Center/Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+
+[node name="FactsLabel" type="Label" parent="Root/Center/Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
+[node name="BeatLabel" type="Label" parent="Root/Center/Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
+[node name="HintLabel" type="Label" parent="Root/Center/Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_font_sizes/font_size = 16
+text = "PRESS ANY KEY OR BUTTON"
