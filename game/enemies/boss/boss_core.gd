@@ -382,6 +382,7 @@ func reset() -> void:
 	_cancel_swing()
 	_swing_offset = Vector3.ZERO # a restart may snap
 	_hang_m = 0.0
+	_hang_target_m = 0.0
 	_apply_body_position()
 	_state = State.IDLE
 	_show_flame(false)
