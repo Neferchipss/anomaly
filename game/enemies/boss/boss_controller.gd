@@ -11,8 +11,6 @@ const WEAKPOINTS_PER_PHASE: Array[int] = [4, 3, 4]
 const ARM_KINDS: Array[StringName] = [&"slam", &"sweep", &"jab"]
 ## Balance targets for the phase lengths, seconds from the phase start to its last weakpoint (D-004).
 const PHASE_TARGETS_S: Array[float] = [80.0, 90.0, 70.0]
-## A boss attack waits this long for a shared attack token, then goes anyway (nothing starves).
-const TOKEN_STARVE_S := 3.0
 ## Where the cables meet the core: the reactor-heart shell's centre, metres above the Core's `Body`
 ## origin (#850 model). Was the tuning field `boss_core_body_center_y_m`, deleted as unread in #1220.
 const CABLE_ATTACH_Y_M := 4.8
@@ -39,11 +37,11 @@ var _arm_cursor: int = 0
 var _kind_cursor: int = 0
 var _core_gap_left: float = 0.0
 var _core_cursor: int = 0
+var _held: Array[Node3D] = []
 
 ## One entry per finished phase: {phase, seconds, target} (balance pass; also printed).
 var phase_log: Array[Dictionary] = []
 var _token_pool: AttackTokenPool
-var _token_wait_s: float = 0.0
 var _player: Node3D
 
 
@@ -80,6 +78,7 @@ func core_target_for(arm: Node3D) -> Vector3:
 
 
 func _exit_tree() -> void:
+	release_all_tokens()
 	if Events.restart_requested.is_connected(_on_restart_requested):
 		Events.restart_requested.disconnect(_on_restart_requested)
 
@@ -125,6 +124,7 @@ func start_phase(n: int) -> void:
 	_next_phase = 0
 	_window_left = 0.0
 	_iris_stage = false
+	release_all_tokens()
 	for i: int in 3:
 		if i + 1 >= n:
 			_remaining[i] = WEAKPOINTS_PER_PHASE[i]
@@ -170,7 +170,7 @@ func advance(delta: float) -> void:
 	for cable: BossCable in cables:
 		cable.advance(delta)
 	core.advance(delta)
-	_release_idle_tokens()
+	_sync_tokens()
 	if _window_left > 0.0:
 		_window_left -= delta
 		if _window_left <= 0.0:
@@ -193,6 +193,7 @@ func advance(delta: float) -> void:
 # --- phases --------------------------------------------------------------------------------
 
 func _enter_phase(n: int) -> void:
+	release_all_tokens()
 	_phase = n
 	_phase_time = 0.0
 	_arm_gap_left = 1.0
@@ -254,6 +255,7 @@ func _hang_for_cuts() -> float:
 
 
 func _begin_window(next: int) -> void:
+	release_all_tokens()
 	_next_phase = next
 	_window_left = Tune.data.boss_window_s
 	for arm: BossArm in arms:
@@ -329,7 +331,8 @@ func _on_valve_destroyed(index: int) -> void:
 
 func _on_cable_cut(index: int) -> void:
 	_on_weakpoint_destroyed(StringName("anchor_%d" % index), 3)
-	if _phase == 3:
+	# the 4th cut starts the iris stage, which has already set the core down on the plinth (#1577)
+	if _phase == 3 and not _iris_stage:
 		core.set_hang_height(_hang_for_cuts())
 	core.stagger(cables[index].get_cut_stagger_s())
 
@@ -381,6 +384,7 @@ func _reset_to_intro() -> void:
 # --- attacks -------------------------------------------------------------------------------
 
 ## Phase 1: one arm at a time (two after `boss_second_arm_after_s`), round robin over living arms.
+## Each attack needs a MELEE token from the shared pool; a refused arm hands the turn to the next one.
 func _update_arms(delta: float) -> void:
 	var allowed: int = 2 if _phase_time >= Tune.data.boss_second_arm_after_s else 1
 	if arms_attacking() >= allowed:
@@ -388,45 +392,49 @@ func _update_arms(delta: float) -> void:
 	_arm_gap_left -= delta
 	if _arm_gap_left > 0.0:
 		return
-	var denied: bool = false
 	for step: int in 4:
 		var arm: BossArm = arms[(_arm_cursor + step) % 4]
 		if arm.is_destroyed() or arm.is_attacking():
 			continue
 		if not _take_token(arm, AttackTokenPool.AttackKind.MELEE):
-			denied = true
+			continue
+		var kind: StringName = ARM_KINDS[_kind_cursor % ARM_KINDS.size()]
+		if not arm.attack(kind):
+			_release_token(arm)
 			continue
 		_arm_cursor = (_arm_cursor + step + 1) % 4
-		arm.attack(ARM_KINDS[_kind_cursor % ARM_KINDS.size()])
 		_kind_cursor += 1
 		_arm_gap_left = Tune.data.boss_arm_gap_s
 		return
-	if denied:
-		_token_wait_s += delta
 
 
 ## Phase 2: plasma bolts. Phase 3: furnace breath, then a cable lash, alternating.
+## Bolt and breath take the RANGED token, a lash a MELEE one; when refused the core tries again next frame.
 func _update_core(delta: float) -> void:
 	if core.is_attacking():
 		return
 	_core_gap_left -= delta
 	if _core_gap_left > 0.0:
 		return
-	if _phase == 2 or _core_cursor % 2 == 0:
-		# plasma and breath are ranged: they share the one ranged token with the fodder
-		if not _take_token(core, AttackTokenPool.AttackKind.RANGED):
-			_token_wait_s += delta
-			return
-	_core_gap_left = Tune.data.boss_core_attack_gap_s
 	if _phase == 2:
-		core.attack(&"plasma")
+		if _take_token(core, AttackTokenPool.AttackKind.RANGED):
+			_core_gap_left = Tune.data.boss_core_attack_gap_s
+			if not core.attack(&"plasma"):
+				_release_token(core)
 		return
-	_core_cursor += 1
-	if _core_cursor % 2 == 1:
-		core.attack(&"breath")
+	if (_core_cursor + 1) % 2 == 1:
+		if _take_token(core, AttackTokenPool.AttackKind.RANGED):
+			_core_cursor += 1
+			_core_gap_left = Tune.data.boss_core_attack_gap_s
+			if not core.attack(&"breath"):
+				_release_token(core)
 		return
 	for cable: BossCable in cables:
-		if not cable.is_cut():
+		if cable.is_cut() or cable.is_lashing():
+			continue
+		if _take_token(cable, AttackTokenPool.AttackKind.MELEE):
+			_core_cursor += 1
+			_core_gap_left = Tune.data.boss_core_attack_gap_s
 			cable.lash()
 			return
 
@@ -454,30 +462,49 @@ func _pool() -> AttackTokenPool:
 
 
 ## Asks the shared pool (the same one the fodder uses) for a token before a boss attack starts.
-## When it stays refused for `TOKEN_STARVE_S` the attack goes ahead, so a frozen pool never freezes
-## the fight. The token is let go as soon as the attacker is idle again (`_release_idle_tokens`).
-func _take_token(attacker: Node3D, kind: AttackTokenPool.AttackKind) -> bool:
+## A refused attack does not start. `_sync_tokens` lets the token go as soon as the attacker is idle.
+func _take_token(part: Node3D, kind: AttackTokenPool.AttackKind) -> bool:
 	var pool: AttackTokenPool = _pool()
 	if pool == null:
 		return true
-	if pool.request_token(attacker, kind):
-		_token_wait_s = 0.0
-		return true
-	if _token_wait_s >= TOKEN_STARVE_S:
-		_token_wait_s = 0.0
-		return true
-	return false
+	if not pool.request_token(part, kind):
+		return false
+	if not _held.has(part):
+		_held.append(part)
+	return true
 
 
-func _release_idle_tokens() -> void:
-	var pool: AttackTokenPool = _token_pool
-	if pool == null or not is_instance_valid(pool):
+func _release_token(part: Node3D) -> void:
+	_held.erase(part)
+	var pool: AttackTokenPool = _pool()
+	if pool != null:
+		pool.release_token(part)
+
+
+## Gives back every token the boss holds (phase change, window, restart, leaving the tree).
+func release_all_tokens() -> void:
+	for part: Node3D in _held.duplicate():
+		_release_token(part)
+	_held.clear()
+
+
+## Each frame: parts still mid-attack keep their lease fresh; finished, destroyed or cut parts let go.
+func _sync_tokens() -> void:
+	if _held.is_empty():
 		return
-	for arm: BossArm in arms:
-		if not arm.is_attacking():
-			pool.release_token(arm)
-	if not core.is_attacking():
-		pool.release_token(core)
+	var pool: AttackTokenPool = _pool()
+	for part: Node3D in _held.duplicate():
+		var busy: bool = false
+		if part is BossArm:
+			busy = (part as BossArm).is_attacking()
+		elif part is BossCable:
+			busy = (part as BossCable).is_lashing() and not (part as BossCable).is_cut()
+		elif part is BossCore:
+			busy = (part as BossCore).is_attacking()
+		if busy and pool != null:
+			pool.refresh_token(part)
+		elif not busy:
+			_release_token(part)
 
 
 # --- targets ---------------------------------------------------------------------------------

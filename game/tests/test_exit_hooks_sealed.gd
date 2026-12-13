@@ -12,11 +12,13 @@ const LEVELS: Dictionary = {
 	"level_3": "res://levels/level3/level_3.tscn",
 	"level_4": "res://levels/level4/level_4.tscn",
 	"level_5": "res://levels/level5/level_5.tscn",
+	# Left Level 2 in #1510 and joins Level 1 in #1509; checked on its own until then.
+	"crusher_pit": "res://levels/level2/l2_a1_crusher_pit.tscn",
 }
 const BOSS_HALL := "res://levels/level5/l5_boss_heart.tscn"
 const GRAPPLE_POINT := "res://levels/props/grapple_point.tscn"
 const SEAL_RADIUS_M: float = 8.0
-const NINE_ARENAS: int = 10 # Level 2 has three arenas since #1510
+const NINE_ARENAS: int = 9
 
 var _failed: Array[String] = []
 
@@ -57,7 +59,7 @@ func test_sealed_hook_follows_its_arena() -> void:
 
 func test_no_enabled_hook_near_exit_shutter_in_active_arena() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	var checked: int = 0
+	var checked: Dictionary = {}
 	for level_key: String in LEVELS:
 		var scene: Node3D = await _load_scene(tree, LEVELS[level_key])
 		if scene == null:
@@ -70,7 +72,7 @@ func test_no_enabled_hook_near_exit_shutter_in_active_arena() -> void:
 			_collect_shutters(a, shutters)
 			if shutters.is_empty():
 				continue
-			checked += 1
+			checked[a.call(&"resolved_arena_id")] = true
 			a.call(&"start_arena", null)
 			await _ticks(tree, 4)
 			for s: Node3D in shutters:
@@ -83,8 +85,8 @@ func test_no_enabled_hook_near_exit_shutter_in_active_arena() -> void:
 						fail("%s/%s: hook %s is enabled %.1f m from shutter %s while the arena is active" % [
 							level_key, a.name, scene.get_path_to(h), d, a.get_path_to(s)])
 		_cleanup(tree, scene)
-	if checked != NINE_ARENAS:
-		fail("expected %d arenas with an exit shutter, found %d" % [NINE_ARENAS, checked])
+	if checked.size() != NINE_ARENAS:
+		fail("expected %d arenas with an exit shutter, found %d" % [NINE_ARENAS, checked.size()])
 
 
 func test_boss_hall_has_no_sealed_hook() -> void:

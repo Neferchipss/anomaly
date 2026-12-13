@@ -10,6 +10,8 @@ extends Node3D
 const CHUNK_M := 60.0
 ## Hull draw distance: InkHull's 35 m plus half a chunk, because the range is measured to the chunk, not each stack.
 const HULL_RANGE_M := InkHull.RANGE_END_M + CHUNK_M * 0.5
+## #781: a chunk is hidden past 120 m (its centre, so half a chunk more keeps the near stacks drawn to 120 m).
+const STACK_RANGE_M := LevelStreaming.MEDIUM_RANGE_M + CHUNK_M * 0.5
 const PROP := preload("res://art/env/level3/bazaar_prop.gd")
 
 var _templates: Dictionary = {}
@@ -46,6 +48,9 @@ func _build_chunk(path: String, xforms: Array, chunk: int) -> void:
 	var inst := MultiMeshInstance3D.new()
 	inst.name = "Batch_%s_%d" % [path.get_file().get_basename(), chunk]
 	inst.multimesh = mm
+	inst.visibility_range_end = STACK_RANGE_M
+	inst.visibility_range_end_margin = LevelStreaming.RANGE_MARGIN_M
+	inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	add_child(inst)
 	if tpl["hull"] != null:
 		var hmm := MultiMesh.new()

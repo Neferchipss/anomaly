@@ -95,6 +95,48 @@ func test_a_60_percent_bot_finishes_the_fight_within_360_s_and_throws_a_satchel(
 	await _remove_bot(tree, bot)
 
 
+## A death in Phase 2 respawns at that phase's checkpoint with the fight still running. The bot used to
+## walk back to the start trigger and wait there, in the slag, for a fight that had already begun.
+func test_bot_fights_on_after_a_death_in_phase_2() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var bot: BotRunner = BossBotScript.new()
+	bot.configure({
+		"aim_accuracy": 1.0,
+		"weakpoint_chance": 1.0,
+		"rng_seed": 7,
+		"time_scale": 8.0,
+		"max_duration_s": 120.0,
+		"run_id": "test_bot_boss_checkpoint",
+		"auto_start": false,
+		"quit_on_finish": false,
+	})
+	tree.root.add_child(bot)
+	bot.start_run()
+	var respawns: Array[int] = [0]
+	var on_respawn := func() -> void: respawns[0] += 1
+	Events.player_respawned.connect(on_respawn)
+	var killed: bool = false
+	var settle_frames: int = 0
+	var started_ms: int = Time.get_ticks_msec()
+	while settle_frames < 60 and not bool(bot.call("is_finished")) \
+			and Time.get_ticks_msec() - started_ms < FULL_FIGHT_WALL_MS:
+		await tree.physics_frame
+		var boss: BossController = bot.get(&"_boss") as BossController
+		if not killed and boss != null and is_instance_valid(boss) and boss.current_phase() == 2:
+			killed = true
+			(bot.get(&"_player") as Node).get_node(^"Health").call(&"apply_damage", 9999.0, null)
+		if respawns[0] > 0:
+			settle_frames += 1
+	Events.player_respawned.disconnect(on_respawn)
+	if not killed:
+		fail("the bot never reached Phase 2")
+	elif respawns[0] == 0:
+		fail("the bot did not respawn after its death")
+	elif not bool(bot.get(&"_fight_started")):
+		fail("after a Phase 2 respawn the bot waits at the start trigger instead of fighting on")
+	await _remove_bot(tree, bot)
+
+
 func _remove_bot(tree: SceneTree, bot: BotRunner) -> void:
 	bot.set_physics_process(false)
 	await tree.process_frame

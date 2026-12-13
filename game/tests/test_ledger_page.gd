@@ -123,17 +123,47 @@ func test_remnant_names_and_hints_come_from_catalog() -> void:
 
 
 func test_tool_icon_only_when_owned() -> void:
-	var skills := FakeSkills.new()
-	var data: Dictionary = _data([], [], {"grapple": true}, [], {})
-	var page: Control = await _open(data, skills)
-	if page.find_children("ToolIcon", "Label", true, false).size() != 0:
-		fail("tool icon must stay hidden while the tool is not owned")
-	skills.owned_tools.append(&"grapple")
-	page.call(&"refresh")
-	if page.find_children("ToolIcon", "Label", true, false).size() != 1:
-		fail("tool icon should show once the tool is owned")
-	_close_down(page)
-	skills.free()
+	# The real Tool Secret ids (#1727): each shows its tool's icon only once that tool is owned.
+	var cases: Array = [
+		[&"l1_tool", [&"grapple"]],
+		[&"l2_tool", [&"grapple"]],
+		[&"l3_tool", [&"satchel"]],
+		[&"l4_tool", [&"grapple", &"satchel"]],
+		[&"l5_tool", [&"grapple", &"satchel"]],
+	]
+	for c: Array in cases:
+		var secret_id: StringName = c[0]
+		var tools: Array = c[1]
+		for tool: StringName in tools:
+			var skills := FakeSkills.new()
+			var page: Control = await _open(_data([], [], {secret_id: true}, [], {}), skills)
+			if _count_icons(page) != 0:
+				fail("%s: tool icon must stay hidden while no tool is owned" % secret_id)
+			skills.owned_tools.append(tool)
+			page.call(&"refresh")
+			if _count_icons(page) != 1:
+				fail("%s: tool icon should show once %s is owned" % [secret_id, tool])
+			_close_down(page)
+			skills.free()
+	# The wrong tool, and an unknown id, show no icon.
+	var wrong := FakeSkills.new()
+	wrong.owned_tools.append(&"satchel")
+	var wrong_page: Control = await _open(_data([], [], {&"l1_tool": true}, [], {}), wrong)
+	if _count_icons(wrong_page) != 0:
+		fail("l1_tool must not show its icon for the satchel")
+	_close_down(wrong_page)
+	wrong.free()
+	var all := FakeSkills.new()
+	all.owned_tools.append_array([&"grapple", &"satchel", &"rage"])
+	var unknown_page: Control = await _open(_data([], [], {&"lx_mystery": true}, [], {}), all)
+	if _count_icons(unknown_page) != 0:
+		fail("an unknown Tool Secret id must show no icon")
+	_close_down(unknown_page)
+	all.free()
+
+
+func _count_icons(page: Node) -> int:
+	return page.find_children("ToolIcon", "Label", true, false).size()
 
 
 func test_point_earned_only_when_paid() -> void:

@@ -26,6 +26,7 @@ signal geyser_started(at: Vector3)
 var _running: bool = false
 var _clock_s: float = 0.0
 var _state: State = State.IDLE
+var _suppressed: bool = false
 
 var _crack: MeshInstance3D
 var _column: MeshInstance3D
@@ -76,6 +77,7 @@ func start() -> void:
 	if _running:
 		return
 	_running = true
+	_suppressed = false
 	_clock_s = start_offset_s
 	_refresh_state()
 
@@ -86,6 +88,22 @@ func stop() -> void:
 	_clock_s = 0.0
 	_state = State.IDLE
 	_apply_visuals()
+
+
+## While suppressed (a broken valve cleared this sector) the geyser is idle and its clock stands still.
+func set_suppressed(on: bool) -> void:
+	if on == _suppressed:
+		return
+	_suppressed = on
+	if on:
+		_state = State.IDLE
+	else:
+		_refresh_state()
+	_apply_visuals()
+
+
+func is_suppressed() -> bool:
+	return _suppressed
 
 
 func is_running() -> bool:
@@ -139,7 +157,7 @@ func column_contains(p: Vector3) -> bool:
 ## Advances the cycle by `delta` seconds and burns `target` (anything with `apply_damage`) if it
 ## stands in the column.
 func step(delta: float, target: Node3D = null) -> void:
-	if not _running:
+	if not _running or _suppressed:
 		return
 	_clock_s += delta
 	_refresh_state()

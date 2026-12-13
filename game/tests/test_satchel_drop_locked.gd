@@ -30,8 +30,8 @@ func test_locked_satchel_drops_nothing_and_keeps_the_cooldown() -> void:
 	_kill(first)
 	await _ticks(2)
 	_expect_satchels(0, "after a parry kill with the satchel locked")
-	if float(_drops.get(&"cooldown_left")) != 0.0:
-		fail("a locked satchel must not spend the drop cooldown, cooldown_left=%.2f" % float(_drops.get(&"cooldown_left")))
+	if SatchelRefundLimit._left_s != 0.0:
+		fail("a locked satchel must not spend the drop cooldown, left=%.2f" % SatchelRefundLimit._left_s)
 	unlocks.unlock(ToolUnlocks.SATCHEL)
 	var second: Node3D = await _parried_claw(Vector3(1.0, 0, -2.4))
 	if second == null:
