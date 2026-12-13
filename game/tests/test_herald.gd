@@ -23,6 +23,17 @@ class DummyTarget:
 		last_launch = v
 
 
+## A target with a real body on layer 1, like the player.
+class BodyTarget:
+	extends CharacterBody3D
+
+	func apply_damage(_amount: float, _source: Node = null) -> void:
+		pass
+
+	func launch(_v: Vector3) -> void:
+		pass
+
+
 func fail(msg: String) -> void:
 	_failed.append(msg)
 
@@ -339,6 +350,59 @@ func test_herald_stays_no_nearer_than_its_farthest_claw() -> void:
 	if closest_gap < -0.5:
 		fail("the Herald was %.2f m nearer the player than its farthest Claw after 5 s" % -closest_gap)
 	_cleanup(root)
+
+
+func test_holds_distance_from_a_target_with_a_body() -> void:
+	var root := _make_arena_root()
+	var start_m: float = (Tune.data.herald_hold_min_m + Tune.data.herald_hold_max_m) * 0.5
+	var target := _add_body_target(root, Vector3(0.0, 0.0, start_m))
+	var herald: Node3D = _add_herald(root, true)
+	herald.call(&"set_target", target)
+	await _frames(2)
+	await _real_seconds(1.5)
+	if int(herald.call(&"get_cable_count")) != 0:
+		fail("setup: there should be no cabled allies")
+	var dist: float = herald.global_position.distance_to(target.global_position)
+	if dist < start_m - 0.1:
+		fail("the Herald crept from %.2f m to %.2f m inside its hold band" % [start_m, dist])
+	_cleanup(root)
+
+
+func test_wall_still_blocks_sight_of_a_target_with_a_body() -> void:
+	var root := _make_arena_root()
+	var start_m: float = (Tune.data.herald_hold_min_m + Tune.data.herald_hold_max_m) * 0.5
+	var target := _add_body_target(root, Vector3(0.0, 0.0, start_m))
+	var herald: Node3D = _add_herald(root, false)
+	herald.call(&"set_target", target)
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(20.0, 10.0, 0.5)
+	shape.shape = box
+	wall.position = Vector3(0.0, 5.0, start_m * 0.5)
+	wall.add_child(shape)
+	root.add_child(wall)
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.physics_frame
+	await tree.physics_frame
+	if bool(herald.call(&"_has_line_of_sight")):
+		fail("a wall between the Herald and its target must block line of sight")
+	_cleanup(root)
+
+
+func _add_body_target(root: Node3D, pos: Vector3) -> BodyTarget:
+	var target := BodyTarget.new()
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.4
+	capsule.height = 1.8
+	shape.shape = capsule
+	shape.position = Vector3(0.0, 0.9, 0.0)
+	target.add_child(shape)
+	target.collision_layer = 1
+	target.position = pos
+	root.add_child(target)
+	return target
 
 
 func _wait_for_cables(herald: Node, count: int, timeout_s: float) -> void:

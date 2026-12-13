@@ -664,7 +664,11 @@ func _has_line_of_sight() -> bool:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(
 		get_cable_origin(), _target.global_position + Vector3(0.0, 1.5, 0.0), 1)
-	query.exclude = [get_rid()]
+	var exclude: Array[RID] = [get_rid()]
+	if _target is CollisionObject3D:
+		# The player's own body is on layer 1: it must not count as blocking the view of itself.
+		exclude.append((_target as CollisionObject3D).get_rid())
+	query.exclude = exclude
 	return space.intersect_ray(query).is_empty()
 
 
