@@ -1,7 +1,7 @@
 extends Node3D
 ## #1604 proof: the real boss hall (`l5_boss_heart.tscn`) with the boss heart mounted at its
-## `BossAnchor` the way the stage mounts it, no player, the fight started (Phase 1, cables slack).
-## Seen from the hall floor: the Core's base on the plinth and a slack cable lying on the floor.
+## `BossAnchor` the way the stage mounts it, no player, the fight started (Phase 1). The two
+## near cables are retired so they fall: they lie on the hall floor, with the Core's base on the plinth.
 
 const HeartScene := preload("res://enemies/boss/boss_heart.tscn")
 
@@ -31,6 +31,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	_started = true
 	_heart.begin()
+	for c: BossCable in _heart.cables:
+		if c.position.z > 0.0:
+			c.retire()
 	var cable: BossCable = _heart.cables[0]
 	print("[boss floor proof] core base %.2f, cable floor %.2f, anchor %.2f" % [
 			_heart.core.global_position.y, cable.floor_y, cable.anchor.global_position.y])
