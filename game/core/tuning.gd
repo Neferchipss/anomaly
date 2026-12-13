@@ -586,8 +586,18 @@ var aim_assist_slowdown: float:
 @export_range(0.02, 1.0, 0.01) var enemy_audio_pool_refresh_s: float = 0.10
 
 @export_group("Arena")
-## Fraction of the current wave left alive that triggers the next wave (~20%).
+## The next wave starts when the arena's live threat is at or below this fraction of the current wave's threat (~20%).
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
+## Threat weights (D-008 b): a living heavy holds the next wave.
+@export_range(1, 20, 1) var threat_weight_claw: int = 1
+@export_range(1, 20, 1) var threat_weight_pouncer: int = 1
+@export_range(1, 20, 1) var threat_weight_kite: int = 2
+@export_range(1, 20, 1) var threat_weight_herald: int = 3
+@export_range(1, 20, 1) var threat_weight_brute: int = 6
+## In the last wave, this many enemies or fewer hunt the player (D-008 d).
+@export_range(0, 8, 1) var arena_hunt_remaining: int = 2
+## A hunting enemy comes within this distance of the player and into view.
+@export_range(4.0, 30.0, 0.5) var arena_hunt_distance_m: float = 10.0
 ## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
 @export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
 ## Most non-chute enemies an arena instantiates per frame, so a big wave never lands in one frame (#787).

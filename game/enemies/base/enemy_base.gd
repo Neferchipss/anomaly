@@ -36,6 +36,13 @@ const RECOVERY_CHUTE_SEARCH_M := 4.0
 const RECOVERY_MIN_PLAYER_DIST_M := 9.0
 ## A spot this close to where the enemy got stuck would only jam it again.
 const RECOVERY_SAME_SPOT_M := 4.0
+## Hunting: how far out (share of the hunt distance) it walks to, how far it may step around the player at once,
+## and how far to each side of the player's view two hunters aim so they do not stack.
+const HUNT_GOAL_FRACTION := 0.7
+const HUNT_ARC_RAD := 0.9
+const HUNT_SIDE_RAD := 0.35
+const HUNT_ACCEL_MPS2 := 25.0
+const HUNT_REFRESH_S := 0.2
 
 signal damaged(amount: float, source: Node, is_weakpoint: bool)
 signal health_changed(current: float, maximum: float)
@@ -130,6 +137,14 @@ var recovery_spots: Array[Vector3] = []
 var _recovery_goal: Vector3 = Vector3.ZERO
 ## Where this enemy got stuck so far. It is never put back next to one of these.
 var _jammed_at: Array[Vector3] = []
+## Set by the `Arena` on the last enemies of its last wave: they walk up to the player and into view.
+## Only movement changes; attacks still need their token.
+var hunting: bool = false
+var _hunt_arrived: bool = false
+var _hunt_sight: bool = false
+var _hunt_waypoint: Vector3 = Vector3.ZERO
+var _hunt_refresh_left: float = 0.0
+var _hunt_velocity: Vector3 = Vector3.ZERO
 
 
 # ---- Shared hot-path caches (#799) -------------------------------------------------------
@@ -726,6 +741,120 @@ func get_audio_loop_pool() -> EnemyAudioLoopPoolScript:
 	return EnemyAudioLoopPoolScript.get_for_node(self)
 
 
+## How much a living enemy of the scene at `scene_path` counts toward holding the next wave.
+static func threat_of(scene_path: String) -> int:
+	match scene_path.get_file().get_basename():
+		"jackal_claw":
+			return Tune.data.threat_weight_claw
+		"jackal_pouncer":
+			return Tune.data.threat_weight_pouncer
+		"scrap_kite":
+			return Tune.data.threat_weight_kite
+		"herald":
+			return Tune.data.threat_weight_herald
+		"brute":
+			return Tune.data.threat_weight_brute
+	return 1
+
+
+## The movement of a hunting enemy: `ai_vel` (the normal AI's wish) unless it has not yet come within
+## `arena_hunt_distance_m` of the player and into view. An attack in progress is never overridden.
+func _apply_hunt(ai_vel: Vector3, delta: float) -> Vector3:
+	var target: Node3D = _get_recovery_target()
+	if target == null or is_staggered() or get(&"ai_enabled") == false or not _can_hunt_move():
+		_hunt_velocity = Vector3(ai_vel.x, 0.0, ai_vel.z)
+		return ai_vel
+	# Flyers (the Scrap Kite) come down to their lowest orbit.
+	if has_method(&"get_altitude_m"):
+		var drop: float = Tune.data.kite_altitude_min_m - float(call(&"get_altitude_m"))
+		ai_vel.y = clampf(drop * 1.5, -3.0, 3.0)
+
+	var from_target: Vector3 = global_position - target.global_position
+	from_target.y = 0.0
+	var dist: float = from_target.length()
+	var reach: float = Tune.data.arena_hunt_distance_m
+	var camera: Camera3D = target.get_node_or_null(^"Camera") as Camera3D
+	_hunt_refresh_left -= delta
+	var refresh: bool = _hunt_refresh_left <= 0.0
+	if refresh:
+		_hunt_refresh_left = HUNT_REFRESH_S
+		_hunt_sight = _seen_from(target)
+	if dist > reach or not _hunt_sight:
+		_hunt_arrived = false
+	elif dist <= reach - 0.5 and (camera == null or camera.is_position_in_frustum(get_hit_center())):
+		_hunt_arrived = true
+
+	if _hunt_arrived:
+		# Here and seen: the normal AI takes over, but does not back out of reach again.
+		var flat := Vector3(ai_vel.x, 0.0, ai_vel.z)
+		var out: Vector3 = from_target.normalized()
+		if dist > reach - 2.0 and flat.dot(out) > 0.0:
+			flat -= out * flat.dot(out)
+		_hunt_velocity = flat
+		return Vector3(flat.x, ai_vel.y, flat.z)
+
+	var look: Vector3 = -(camera if camera != null else target).global_basis.z
+	var side: float = HUNT_SIDE_RAD if get_instance_id() % 2 == 0 else -HUNT_SIDE_RAD
+	var bearing: float = atan2(look.x, look.z) + side
+	if dist < reach + 4.0:
+		# Close by: walk around the player to the front rather than through them.
+		var current: float = atan2(from_target.x, from_target.z)
+		bearing = current + clampf(wrapf(bearing - current, -PI, PI), -HUNT_ARC_RAD, HUNT_ARC_RAD)
+	var goal: Vector3 = target.global_position + Vector3(sin(bearing), 0.0, cos(bearing)) * reach * HUNT_GOAL_FRACTION
+	if refresh:
+		_hunt_waypoint = _next_waypoint(goal)
+	var step: Vector3 = _hunt_waypoint - global_position
+	step.y = 0.0
+	if step.length() < 0.6:
+		step = goal - global_position
+		step.y = 0.0
+	_hunt_velocity = _hunt_velocity.move_toward(step.normalized() * _hunt_speed(), HUNT_ACCEL_MPS2 * delta)
+	return Vector3(_hunt_velocity.x, ai_vel.y, _hunt_velocity.z)
+
+
+## Whether the hunt may steer: not during an attack or its recovery. Every enemy's first `State`
+## is its moving one (Claw CHASE, Pouncer and Kite ORBIT, Brute WALK, Herald HOLD).
+func _can_hunt_move() -> bool:
+	if has_attack_token() or is_parry_tell_active() or is_recovering():
+		return false
+	return not has_method(&"get_state") or int(call(&"get_state")) == 0
+
+
+func _hunt_speed() -> float:
+	if is_in_group(&"brute"):
+		return Tune.data.brute_walk_speed
+	if is_in_group(&"herald"):
+		return Tune.data.herald_walk_speed
+	if is_in_group(&"scrap_kite"):
+		return Tune.data.kite_drift_speed
+	if is_in_group(&"jackal_pouncer"):
+		return Tune.data.pouncer_run_speed
+	return Tune.data.jackal_claw_run_speed
+
+
+## True when nothing solid stands between the player's eyes and this enemy.
+func _seen_from(target: Node3D) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(
+		target.global_position + Vector3(0.0, 1.6, 0.0), get_hit_center(), 1)
+	var exclude: Array[RID] = [get_rid()]
+	if target is CollisionObject3D:
+		exclude.append((target as CollisionObject3D).get_rid())
+	query.exclude = exclude
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.collider is CharacterBody3D
+
+
+## The next point on the way to `goal`: along the navmesh where the level has one, else `goal` itself.
+func _next_waypoint(goal: Vector3) -> Vector3:
+	var map: RID = get_world_3d().navigation_map
+	if not nav_map_has_regions(map):
+		return goal
+	for point: Vector3 in NavigationServer3D.map_get_path(map, global_position, goal, true):
+		if Vector2(point.x - global_position.x, point.z - global_position.z).length() > 0.6:
+			return point
+	return goal
+
+
 ## Subclasses override this to supply desired AI movement velocity while alive and not staggered.
 func _compute_ai_velocity(_delta: float) -> Vector3:
 	return Vector3.ZERO
@@ -767,6 +896,8 @@ func _notify_weakpoint_hit(wp_id: StringName, amount: float, source: Node) -> vo
 
 func _integrate_motion(delta: float) -> void:
 	var ai_vel: Vector3 = Vector3.ZERO if is_staggered() else _compute_ai_velocity(delta)
+	if hunting:
+		ai_vel = _apply_hunt(ai_vel, delta)
 	if apply_gravity:
 		if not is_on_floor():
 			knockback_velocity.y -= Tune.data.enemy_knockback_gravity_mps2 * delta
