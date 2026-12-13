@@ -13,6 +13,25 @@ const BlastShutterScript := preload("res://levels/props/blast_shutter.gd")
 ## Emitted once per fight when the east bunker shutters begin to open.
 signal bunker_opened()
 
+## Dressing that looks solid and gets a box the size of what is drawn (node-name prefixes under `Dressing/`).
+const SOLID_DRESSING: Array[String] = ["Walls/Panel", "Bunker/PanelPier", "Annex/Panel"]
+## Dressing taken out of the yard (node-name prefixes under `Dressing/`): crate stacks and gantry rails could be
+## walked through, and solid ones would be illegal cover or cut the deck off its hooks; the two gantry floodlights
+## stood on a beam that floated at head height. Hidden here, because the baked piece keeps every blockout node.
+const REMOVED_DRESSING: Array[String] = [
+	"Floor/Crate", "Annex/AnnexCrate", "Gantry/Rail", "Lights/GantryFlood",
+]
+## Floodlights are a thin mast on spread legs: only the mast is solid.
+const FLOOD_MAST_M := 0.5
+## Invisible walls above the 18 m yard walls: a chain of satchel jumps tops them. `[centre, size]`, piece-local.
+const SKY_WALL_FROM_M := 17.5
+const SKY_WALL_TO_M := 60.0
+const SKY_WALLS: Array[Rect2] = [
+	Rect2(-30.2, -25.2, 1.2, 50.4), Rect2(29.0, -25.2, 1.2, 50.4),
+	Rect2(-30.2, -25.2, 60.4, 1.2), Rect2(-30.2, 24.0, 60.4, 1.2),
+	Rect2(44.0, -13.2, 1.2, 26.4), Rect2(29.0, -13.2, 16.2, 1.2), Rect2(29.0, 12.0, 16.2, 1.2),
+]
+
 ## 1-based wave index that blows open the east bunker.
 @export_range(1, 10, 1) var bunker_wave_index: int = 3
 ## How far the yard grows east when the bunker opens (metres).
@@ -29,6 +48,7 @@ var _bunker_open: bool = false
 func _ready() -> void:
 	_use_lite_meshes()
 	_strip_small_shadows()
+	_add_reach_solids()
 	if not Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.connect(_on_wave_started)
 	if _arena != null and not _arena.arena_reset.is_connected(_on_arena_reset):
@@ -59,6 +79,92 @@ func _strip_small_shadows() -> void:
 		return
 	for n: Node in points.find_children("*", "MeshInstance3D", true, false):
 		(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## #1981: what you see is what you hit, and nothing leaves the yard. The navmesh bake runs `_ready`, so it sees these.
+func _add_reach_solids() -> void:
+	var body := StaticBody3D.new()
+	body.name = "ReachSolids"
+	add_child(body)
+	# In every assembled level (the game plays the yard in Level 3). Not on the piece standing alone under the root:
+	# that is measured for its wall tops and inward lips (test_arena_wall_height.gd), and a 60 m barrier reads as wall.
+	for wall: Rect2 in (SKY_WALLS if get_parent() != get_tree().root else []):
+		var centre: Vector2 = wall.get_center()
+		var height: float = SKY_WALL_TO_M - SKY_WALL_FROM_M
+		_add_box(body, AABB(Vector3(wall.position.x, SKY_WALL_FROM_M, wall.position.y), Vector3(wall.size.x, height, wall.size.y)), "SkyWall")
+	# The kerb along the west bunker roof's edge is drawn by the blockout mesh and had no collider.
+	_add_box(body, AABB(Vector3(-26.0, 6.5, -9.6), Vector3(12.0, 0.6, 0.6)), "RoofKerb")
+	var dressing: Node = get_node_or_null(^"Dressing")
+	if dressing == null:
+		return
+	for prefix: String in REMOVED_DRESSING:
+		var parts: PackedStringArray = prefix.split("/")
+		for piece: Node in dressing.get_node(parts[0]).get_children():
+			if String(piece.name).begins_with(parts[1]):
+				(piece as Node3D).visible = false
+	var chutes: Array[AABB] = []
+	for shape: Node in find_children("*Col", "CollisionShape3D", true, false):
+		if String(shape.get_path()).contains("/chute_"):
+			var box := (shape as CollisionShape3D).shape as BoxShape3D
+			chutes.append(_to_local_box(shape as Node3D, AABB(-box.size * 0.5, box.size)))
+	for prefix: String in SOLID_DRESSING:
+		var parts: PackedStringArray = prefix.split("/")
+		for piece: Node in dressing.get_node(parts[0]).get_children():
+			if not String(piece.name).begins_with(parts[1]):
+				continue
+			var drawn: AABB = _drawn_box(piece)
+			# A wall panel behind a spawn chute would poke into the chute and trap what comes out of it.
+			if parts[1].begins_with("Panel") and chutes.any(func(c: AABB) -> bool: return c.intersects(drawn)):
+				continue
+			_add_box(body, drawn, "PanelWall")
+	for light: Node in dressing.get_node(^"Lights").get_children():
+		if not (light as Node3D).visible:
+			continue
+		var drawn: AABB = _drawn_box(light)
+		var at: Vector3 = drawn.get_center()
+		_add_box(body, AABB(Vector3(at.x - FLOOD_MAST_M * 0.5, drawn.position.y, at.z - FLOOD_MAST_M * 0.5),
+				Vector3(FLOOD_MAST_M, drawn.size.y, FLOOD_MAST_M)), "FloodMast")
+	# The sandbag arcs on the two roofs: their own triangles, so the open middle of the arc stays open.
+	for piece: Node in dressing.get_node(^"Roofs").get_children():
+		if not String(piece.name).begins_with("Emplacement"):
+			continue
+		for mesh: Node in piece.find_children("*", "MeshInstance3D", true, false):
+			var shape := CollisionShape3D.new()
+			shape.shape = (mesh as MeshInstance3D).mesh.create_trimesh_shape()
+			shape.name = "RoofSandbags"
+			body.add_child(shape, true)
+			shape.global_transform = (mesh as MeshInstance3D).global_transform
+
+
+func _to_local_box(node: Node3D, box: AABB) -> AABB:
+	return global_transform.affine_inverse() * node.global_transform * box
+
+
+## Everything `piece` draws, piece-local.
+func _drawn_box(piece: Node) -> AABB:
+	var whole := AABB()
+	var first: bool = true
+	for n: Node in piece.find_children("*", "MeshInstance3D", true, false):
+		var mesh := n as MeshInstance3D
+		if mesh.mesh == null:
+			continue
+		var box: AABB = _to_local_box(mesh, mesh.mesh.get_aabb())
+		whole = box if first else whole.merge(box)
+		first = false
+	return whole
+
+
+## The name says what the box is: the arena cover rules tell walls and platforms from cover by it.
+func _add_box(body: StaticBody3D, box: AABB, what: String) -> void:
+	if box.size == Vector3.ZERO:
+		return
+	var shape := CollisionShape3D.new()
+	var solid := BoxShape3D.new()
+	solid.size = box.size
+	shape.shape = solid
+	shape.position = box.get_center()
+	shape.name = what
+	body.add_child(shape, true)
 
 
 func _exit_tree() -> void:
