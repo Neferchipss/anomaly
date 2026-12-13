@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="24_frl78"]
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="25_8p4v3"]
 [ext_resource type="NavigationMesh" path="res://levels/level1/l1_a2_windmill_basin_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
 [ext_resource type="PackedScene" path="res://levels/nav/l1_a2_windmill_basin_navlinks.tscn" id="navl_800"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter_scene"]
 [ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="chute_scene"]
@@ -1787,5 +1788,6 @@ mesh = SubResource("ArrayMesh_wpt34")
 
 [node name="NavRegion" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]

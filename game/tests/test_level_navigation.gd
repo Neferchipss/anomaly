@@ -9,7 +9,6 @@ const ARENAS: Array[String] = [
 	"res://levels/level1/l1_a1_dry_cistern.tscn",
 	"res://levels/level1/l1_a2_windmill_basin.tscn",
 	"res://levels/level2/l2_a1_crusher_pit.tscn",
-	"res://levels/level2/l2_a2_hanging_derrick.tscn",
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn",
 	"res://levels/level3/l3_a2_overpass_plaza.tscn",
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn",
@@ -26,6 +25,11 @@ const LEVELS: Array[String] = [
 	"res://levels/level4/level_4.tscn",
 	"res://levels/level5/level_5.tscn",
 ]
+## Arenas left without a navmesh on purpose: their enemies keep walking straight at the player.
+const NO_NAVMESH: Dictionary = {
+	"l2_a2_hanging_derrick": "NEFER wants the Hanging Derrick left exactly as it is (#800)",
+}
+const CLAW := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const MAX_DETOUR := 2.0
 ## How far the end of a path may stay from the player spawn, measured flat.
 const END_SLACK_M := 1.0
@@ -68,12 +72,59 @@ func test_every_fighting_part_of_an_assembled_level_paths_within_itself() -> voi
 					and part.get_node_or_null(^"ClawSpots") == null:
 				continue
 			checked += 1
-			_check_arena("%s/%s" % [level_path.get_file().get_basename(), part.name], part as Node3D)
+			var label: String = "%s/%s" % [level_path.get_file().get_basename(), part.name]
+			await _stand_player_in(level, part as Node3D)
+			if NO_NAVMESH.has(part.scene_file_path.get_file().get_basename()):
+				await _check_walks_straight(label, part as Node3D)
+				continue
+			var map: RID = (part as Node3D).get_world_3d().navigation_map
+			var regions: int = NavigationServer3D.map_get_regions(map).size()
+			if regions != 1:
+				fail("%s: the map should hold this arena's navmesh only, not %d" % [label, regions])
+			_check_arena(label, part as Node3D)
 		if checked == 0:
 			fail("%s: found no fighting part; the probe is broken" % level_path.get_file())
 		level.queue_free()
 		for i: int in 2:
 			await tree.physics_frame
+
+
+## Moves the level's player to the arena's floor, frozen so it neither falls nor starts the waves.
+func _stand_player_in(level: Node3D, arena: Node3D) -> void:
+	var player: Node3D = level.get_node(^"Player") as Node3D
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	player.global_position = _floor_target(arena)
+	for i: int in SYNC_FRAMES:
+		await (Engine.get_main_loop() as SceneTree).physics_frame
+
+
+## A Claw at each spawn point must head straight for the player, not for a neighbour's navmesh.
+func _check_walks_straight(label: String, arena: Node3D) -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var target: Vector3 = _floor_target(arena)
+	var spawns: Array[Node3D] = _ground_spawns(arena)
+	if spawns.size() < 3:
+		fail("%s: found only %d ground spawn points" % [label, spawns.size()])
+	for spawn: Node3D in spawns:
+		var claw: Node3D = CLAW.instantiate() as Node3D
+		arena.add_child(claw)
+		claw.set_physics_process(false)
+		claw.global_position = spawn.global_position
+		await tree.physics_frame
+		var waypoint: Vector3 = claw.call(&"_resolve_navigation_waypoint", target, 0.016)
+		if waypoint.distance_to(target) > 0.01:
+			fail("%s/%s: walks toward %s instead of straight to the player at %s" % [label, spawn.name, waypoint, target])
+		claw.queue_free()
+
+
+func _floor_target(arena: Node3D) -> Vector3:
+	var piece_name: String = arena.scene_file_path.get_file().get_basename()
+	if Bake.FLOOR_GOALS.has(piece_name):
+		return arena.to_global(Bake.FLOOR_GOALS[piece_name])
+	var goal: Node3D = arena.get_node_or_null(^"Arena/CheckpointSpawn") as Node3D
+	if goal == null:
+		goal = arena.get_node_or_null(^"PlayerSpawn") as Node3D
+	return goal.global_position if goal != null else _standalone_player_spawn(arena)
 
 
 ## Returns how many spawns had cover between them and the player spawn.
@@ -83,13 +134,7 @@ func _check_arena(label: String, arena: Node3D) -> int:
 		fail("%s has no NavigationRegion3D with a baked navmesh" % label)
 		return 0
 	var map: RID = arena.get_world_3d().navigation_map
-	var goal: Node3D = arena.get_node_or_null(^"Arena/CheckpointSpawn") as Node3D
-	if goal == null:
-		goal = arena.get_node_or_null(^"PlayerSpawn") as Node3D
-	var target: Vector3 = goal.global_position if goal != null else _standalone_player_spawn(arena)
-	var piece_name: String = arena.scene_file_path.get_file().get_basename()
-	if Bake.FLOOR_GOALS.has(piece_name):
-		target = arena.to_global(Bake.FLOOR_GOALS[piece_name])
+	var target: Vector3 = _floor_target(arena)
 	var spawns: Array[Node3D] = _ground_spawns(arena)
 	if spawns.size() < 3:
 		fail("%s: found only %d ground spawn points" % [label, spawns.size()])

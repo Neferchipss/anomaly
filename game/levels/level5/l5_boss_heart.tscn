@@ -31,6 +31,7 @@
 [ext_resource type="Shader" path="res://levels/level5/l5_slag.gdshader" id="22_slag"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_hall_oculi.tscn" id="21_oculi"]
 [ext_resource type="NavigationMesh" path="res://levels/level5/l5_boss_heart_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
 [ext_resource type="PackedScene" path="res://levels/nav/l5_boss_heart_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="CylinderShape3D" id="lid_shape"]
@@ -1403,5 +1404,6 @@ arena = "boss"
 
 [node name="NavRegion" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]

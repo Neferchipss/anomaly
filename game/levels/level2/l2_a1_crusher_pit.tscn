@@ -32,6 +32,7 @@
 [ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_11.png" id="l2_dec_11"]
 [ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_15.png" id="l2_dec_15"]
 [ext_resource type="NavigationMesh" path="res://levels/level2/l2_a1_crusher_pit_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
 [ext_resource type="PackedScene" path="res://levels/nav/l2_a1_crusher_pit_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
@@ -1119,5 +1120,6 @@ distance_fade_length = 15.0
 
 [node name="NavRegion" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]

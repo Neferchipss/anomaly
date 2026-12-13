@@ -32,8 +32,6 @@
 [ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_10.png" id="l2_dec_10"]
 [ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_11.png" id="l2_dec_11"]
 [ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_15.png" id="l2_dec_15"]
-[ext_resource type="NavigationMesh" path="res://levels/level2/l2_a2_hanging_derrick_navmesh.res" id="nav_800"]
-[ext_resource type="PackedScene" path="res://levels/nav/l2_a2_hanging_derrick_navlinks.tscn" id="navl_800"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("30_surface")
@@ -439,7 +437,7 @@ size = Vector3(6.5, 2.4, 7)
 material = SubResource("m_cont_b")
 
 [node name="RampZ_NW" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(0, 0.4706, -0.8824, 0, 0.8824, 0.4706, 1, 0, 0, -14.5, 1.0235, -3.4441)
+transform = Transform3D(0, 0.4706, -0.8824, 0, 0.8824, 0.4706, 1, 0, 0, -14.5, 1.0235, -2.8441)
 use_collision = true
 size = Vector3(5.1, 0.4, 2.4)
 material = SubResource("m_ramp")
@@ -451,7 +449,7 @@ size = Vector3(6.0008, 0.4, 2.4)
 material = SubResource("m_ramp")
 
 [node name="RampZ_NE" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(0, 0.4706, -0.8824, 0, 0.8824, 0.4706, 1, 0, 0, 14.5, 1.0235, -3.4441)
+transform = Transform3D(0, 0.4706, -0.8824, 0, 0.8824, 0.4706, 1, 0, 0, 14.5, 1.0235, -2.8441)
 use_collision = true
 size = Vector3(5.1, 0.4, 2.4)
 material = SubResource("m_ramp")
@@ -463,7 +461,7 @@ size = Vector3(6.0008, 0.4, 2.4)
 material = SubResource("m_ramp")
 
 [node name="RampZ_SW" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(0, 0.4706, 0.8824, 0, 0.8824, -0.4706, -1, 0, 0, -14.5, 1.0235, 3.4441)
+transform = Transform3D(0, 0.4706, 0.8824, 0, 0.8824, -0.4706, -1, 0, 0, -14.5, 1.0235, 2.8441)
 use_collision = true
 size = Vector3(5.1, 0.4, 2.4)
 material = SubResource("m_ramp")
@@ -475,7 +473,7 @@ size = Vector3(6.0008, 0.4, 2.4)
 material = SubResource("m_ramp")
 
 [node name="RampZ_SE" type="CSGBox3D" parent="Geometry/Ramps"]
-transform = Transform3D(0, 0.4706, 0.8824, 0, 0.8824, -0.4706, -1, 0, 0, 14.5, 1.0235, 3.4441)
+transform = Transform3D(0, 0.4706, 0.8824, 0, 0.8824, -0.4706, -1, 0, 0, 14.5, 1.0235, 2.8441)
 use_collision = true
 size = Vector3(5.1, 0.4, 2.4)
 material = SubResource("m_ramp")
@@ -1289,8 +1287,3 @@ normal_fade = 0.4
 distance_fade_enabled = true
 distance_fade_begin = 40.0
 distance_fade_length = 15.0
-
-[node name="NavRegion" type="NavigationRegion3D" parent="."]
-navigation_mesh = ExtResource("nav_800")
-
-[node name="NavLinks" parent="." instance=ExtResource("navl_800")]

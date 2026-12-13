@@ -14,7 +14,6 @@ const ARENAS: Array[String] = [
 	"res://levels/level1/l1_a1_dry_cistern.tscn",
 	"res://levels/level1/l1_a2_windmill_basin.tscn",
 	"res://levels/level2/l2_a1_crusher_pit.tscn",
-	"res://levels/level2/l2_a2_hanging_derrick.tscn",
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn",
 	"res://levels/level3/l3_a2_overpass_plaza.tscn",
 	"res://levels/level4/l4_a1_checkpoint_rampart.tscn",
