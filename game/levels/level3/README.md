@@ -88,7 +88,7 @@ Greybox, 44 x 26 m, sloping downhill (about 2.6 degrees, 2 m over the long axis)
 | Street | 0 m | 10 m wide gutter between two shanty rows; 3 diagonal rusted bus hulls (yaw +-35 deg) break line of sight and leave a 3.4 m lane each |
 | Bus-hull tops | 2.2 m | reached by jumping from the 1.1 m step crates flush with each hull |
 | Rooftops | 4.5 m | both rows joined by two wooden bridges (`BridgeNorth` z=+8, `BridgeSouth` z=-14) and by an alley walkway behind each alley |
-| Perches / tall blocks | 6.7 m | 2.2 m above the roofs: grapple-only (a 1.6 m jump cannot reach them); each carries one `GrapplePoint` |
+| Perches / tall blocks | 6.7 m | 2.2 m above the roofs: grapple-only (a 1.6 m jump cannot reach them); each carries one `GrapplePoint`. `Perch_P2` is a 1.1 m slab (top 7.0 m): it hangs over the east alley ramp and a full block left no headroom (#1947) |
 
 Cover is only 1.1 m (carts, step crates) or 2.2 m (hulls, perches, stall screens).
 
