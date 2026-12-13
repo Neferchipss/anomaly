@@ -8,7 +8,6 @@ extends SceneTree
 
 const OUT := "res://enemies/jackal_pouncer/hero.res"
 const VISUAL := "res://enemies/jackal_pouncer/jackal_pouncer_visual.gd"
-const BODY_GLB := "res://../.swarm/hero/hero.glb"
 
 const LENGTH_S := 2.0
 const STEP_S := 1.0 / 60.0
