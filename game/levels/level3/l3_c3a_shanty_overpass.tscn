@@ -1871,32 +1871,32 @@ transform = Transform3D(0, 0, -1, 0, 1.01072, 0, 1.45, 0, 0, 14.99, 15.2959, -22
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="OverpassGate" type="Node3D" parent="Dressing"]
-
-[node name="stack_b_268" type="Node3D" parent="Dressing/OverpassGate"]
+[node name="stack_b_268" type="Node3D" parent="Dressing/WallStacks"]
 transform = Transform3D(0, 0, 1.7, 0, 1, 0, -1.9, 0, 0, -14.2, 15.3, -72)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="stack_c_269" type="Node3D" parent="Dressing/OverpassGate"]
+[node name="stack_c_269" type="Node3D" parent="Dressing/WallStacks"]
 transform = Transform3D(0, 0, 1.7, 0, 1, 0, -1.9, 0, 0, -14.2, 24.3, -72)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
+
+[node name="stack_a_271" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1.7, 0, 1, 0, 1.9, 0, 0, 14.2, 15.3, -72)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_a.glb"
+
+[node name="stack_b_272" type="Node3D" parent="Dressing/WallStacks"]
+transform = Transform3D(0, 0, -1.7, 0, 1, 0, 1.9, 0, 0, 14.2, 24.3, -72)
+script = ExtResource("21_prop")
+glb_path = "res://art/env/level3/l3_stack_b.glb"
+
+[node name="OverpassGate" type="Node3D" parent="Dressing"]
 
 [node name="roof_litter_a_270" type="Node3D" parent="Dressing/OverpassGate"]
 transform = Transform3D(1.08757, 0, 0.50714, 0, 1.2, 0, -0.50714, 0, 1.08757, -12.3, 33.5, -72)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_roof_litter_a.glb"
-
-[node name="stack_a_271" type="Node3D" parent="Dressing/OverpassGate"]
-transform = Transform3D(0, 0, -1.7, 0, 1, 0, 1.9, 0, 0, 14.2, 15.3, -72)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_stack_a.glb"
-
-[node name="stack_b_272" type="Node3D" parent="Dressing/OverpassGate"]
-transform = Transform3D(0, 0, -1.7, 0, 1, 0, 1.9, 0, 0, 14.2, 24.3, -72)
-script = ExtResource("21_prop")
-glb_path = "res://art/env/level3/l3_stack_b.glb"
 
 [node name="roof_litter_a_273" type="Node3D" parent="Dressing/OverpassGate"]
 transform = Transform3D(1.08757, 0, -0.50714, 0, 1.2, 0, 0.50714, 0, 1.08757, 12.3, 33.5, -72)

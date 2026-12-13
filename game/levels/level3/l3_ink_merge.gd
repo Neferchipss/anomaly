@@ -7,6 +7,9 @@ extends Node3D
 ## 2. the wall stacks (`l3_stack_*`, static scenery) also share one outline `MultiMesh` per stack variant and
 ##    `CHUNK_M` cell on each side of the street. Only stacks are batched: other props can move or break, and a
 ##    batched outline would stay behind.
+## 3. #796: the stacks' surfaces become one `MultiMesh` per variant and `L3StackBatch.SURFACE_CHUNK_M` of
+##    street, and the stack nodes are freed. A stack under a body (the breakable barricade's crown) or in a
+##    group is something gameplay touches: it stays its own node.
 
 const PROP := preload("res://art/env/level3/bazaar_prop.gd")
 const CHUNK_M := 24.0
@@ -46,6 +49,52 @@ func _merge() -> void:
 	for key: String in groups:
 		_add_batch(index, groups[key]["mesh"], groups[key]["xf"], groups[key]["ink"])
 		index += 1
+	_batch_surfaces(props, to_local_space)
+
+
+func _batch_surfaces(props: Array, to_local_space: Transform3D) -> void:
+	var groups: Dictionary = {}
+	for n: Node in props:
+		var path: String = String(n.get(&"glb_path"))
+		if not path.get_file().begins_with(BATCHED_PREFIX) or _is_interactive(n):
+			continue
+		for m: Node in n.find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			if mi.mesh == null or mi.name == InkHull.HULL_NAME:
+				continue
+			var xf: Transform3D = to_local_space * mi.global_transform
+			var key: Array = [path, L3StackBatch.surface_chunk(xf.origin.z), mi.cast_shadow, mi.mesh.get_instance_id()]
+			if not groups.has(key):
+				var list: Array[Transform3D] = []
+				groups[key] = {"mi": mi, "mesh": _painted(mi), "xf": list}
+			(groups[key]["xf"] as Array[Transform3D]).append(xf)
+		n.get_parent().remove_child(n)
+		n.queue_free()
+	var used: Dictionary = {}
+	for key: Array in groups:
+		var base: String = "Batch_%s_%d" % [String(key[0]).get_file().get_basename(), key[1]]
+		used[base] = int(used.get(base, 0)) + 1
+		L3StackBatch.add_surface_batch(self, base if used[base] == 1 else "%s_%d" % [base, used[base]],
+				groups[key]["mesh"], groups[key]["xf"], key[2])
+
+
+func _is_interactive(prop: Node) -> bool:
+	if not prop.get_groups().is_empty():
+		return true
+	var up: Node = prop.get_parent()
+	while up != null and up != get_parent():
+		if up is CollisionObject3D:
+			return true
+		up = up.get_parent()
+	return false
+
+
+## The prop's mesh with the materials `bazaar_prop` put on the instance.
+static func _painted(mi: MeshInstance3D) -> Mesh:
+	var mesh := mi.mesh.duplicate() as ArrayMesh
+	for s: int in mesh.get_surface_count():
+		mesh.surface_set_material(s, mi.get_active_material(s))
+	return mesh
 
 
 ## One outline for many stacks. Each batch sits in its own holder so the node keeps the name `InkHull`, which
