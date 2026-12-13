@@ -27,6 +27,7 @@ func bake(world_root: Node) -> void:
 	var source := NavigationMeshSourceGeometryData3D.new()
 	_add_colliders(source, world_root)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
+	_drop_overlaps(mesh)
 	_map = NavigationServer3D.map_create()
 	NavigationServer3D.map_set_cell_size(_map, CELL_M)
 	NavigationServer3D.map_set_cell_height(_map, CELL_M)
@@ -36,6 +37,32 @@ func bake(world_root: Node) -> void:
 	NavigationServer3D.region_set_map(_region, _map)
 	NavigationServer3D.region_set_navigation_mesh(_region, mesh)
 	NavigationServer3D.map_force_update(_map)
+
+
+## Baking a whole level at once can leave a few floor polygons stacked on one edge (a thin floor inside a solid block).
+## The engine joins two polygons per edge and warns about any more ("N edge error(s)"), so the extra ones go.
+static func _drop_overlaps(mesh: NavigationMesh) -> int:
+	var vertices: PackedVector3Array = mesh.get_vertices()
+	var used: Dictionary = {}
+	var keep: Array[PackedInt32Array] = []
+	for i: int in mesh.get_polygon_count():
+		var poly: PackedInt32Array = mesh.get_polygon(i)
+		var keys: Array = []
+		for k: int in poly.size():
+			var ends: Array = [Vector3i((vertices[poly[k]] / CELL_M).floor()), Vector3i((vertices[poly[(k + 1) % poly.size()]] / CELL_M).floor())]
+			ends.sort()
+			keys.append(ends)
+		if keys.any(func(key: Array) -> bool: return int(used.get(key, 0)) >= 2):
+			continue
+		for key: Array in keys:
+			used[key] = int(used.get(key, 0)) + 1
+		keep.append(poly)
+	var dropped: int = mesh.get_polygon_count() - keep.size()
+	if dropped > 0:
+		mesh.clear_polygons()
+		for poly: PackedInt32Array in keep:
+			mesh.add_polygon(poly)
+	return dropped
 
 
 ## The static collision faces, gathered here: Godot's own parser reads CSG meshes back from the

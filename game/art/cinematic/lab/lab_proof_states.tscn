@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_stage.tscn" id="1_stage"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_man_sit.tscn" id="2_sit"]
+[ext_resource type="PackedScene" path="res://art/cinematic/lab/lab_man_write.tscn" id="3_write"]
+
+[node name="LabProofStates" type="Node3D"]
+
+[node name="Stage" parent="." instance=ExtResource("1_stage")]
+covered = true
+
+[node name="Sitting" parent="." instance=ExtResource("2_sit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, 0.9)
+
+[node name="Writing" parent="." instance=ExtResource("3_write")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.45, 0, 1.45)

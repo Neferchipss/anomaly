@@ -156,3 +156,26 @@ func test_comic_test_scene_structure_outskirts_env_and_modes() -> void:
 
 	tree.root.remove_child(scene)
 	scene.free()
+
+
+## #2009: bodies must read against a shadowed wall, and the world must not change.
+func test_enemies_wear_the_character_look_and_the_world_does_not() -> void:
+	var shader: Shader = load("res://shaders/comic/spatial_comic_surface.gdshader") as Shader
+	if not shader.code.contains("uniform float edge_light : hint_range(0.0, 2.0, 0.01) = 0.0;"):
+		fail("the edge light must be off unless CharacterLook turns it on")
+	for id: String in ["jackal_claw", "jackal_pouncer", "scrap_kite", "brute", "herald"]:
+		var enemy: Node = (load("res://enemies/%s/%s.tscn" % [id, id]) as PackedScene).instantiate()
+		(Engine.get_main_loop() as SceneTree).root.add_child(enemy)
+		var seen: int = 0
+		for n: Node in enemy.find_children("*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			for i: int in mi.get_surface_override_material_count():
+				var mat := mi.get_active_material(i) as ShaderMaterial
+				if mat == null or mat.shader != shader:
+					continue
+				seen += 1
+				if mat.get_shader_parameter(&"halftone_enabled") != false or mat.get_shader_parameter(&"edge_light") == null:
+					fail("%s: %s does not wear CharacterLook" % [id, mi.name])
+		if seen == 0:
+			fail("%s: no comic-shaded mesh found" % id)
+		enemy.free()
