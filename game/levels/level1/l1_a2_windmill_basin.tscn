@@ -1045,7 +1045,7 @@ marked = false
 arena_id = &"l1_a2_windmill_basin"
 
 [node name="Stack2" type="StaticBody3D" parent="Geometry/CoverCrates" unique_id=509053395 instance=ExtResource("5_q1idy")]
-transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -8.45, 0, 9.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7, 0, 9.4)
 script = ExtResource("6_gok6n")
 kind = "cover_crate"
 marked = false
