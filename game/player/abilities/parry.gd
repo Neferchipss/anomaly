@@ -5,6 +5,8 @@ extends Node
 
 ## Mirrors `Events.parry_succeeded`.
 signal parry_succeeded(attacker: Node)
+## Mirrors `Events.parry_perfect`: the hit landed within `parry_perfect_window_s` of the press.
+signal parry_perfect(attacker: Node)
 signal swing_started()
 signal melee_landed(target: Node)
 
@@ -14,6 +16,7 @@ const DamageTargets := preload("res://combat/damage_targets.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
 const BUS_SIGNAL := &"parry_succeeded"
+const BUS_PERFECT := &"parry_perfect"
 ## Summed physics deltas land a hair above or below the exact time.
 const TIME_EPSILON := 0.0001
 const CHEST_M := 1.2
@@ -29,6 +32,9 @@ class Held:
 
 
 var rage_active := false
+## Perfect parries in a row (each within `parry_perfect_streak_s` of the last); 0 when broken.
+var perfect_streak: int = 0
+var _streak_left: float = 0.0
 
 ## Seconds since the press; negative when not swinging.
 var _swing_t: float = -1.0
@@ -57,6 +63,10 @@ func _physics_process(delta: float) -> void:
 
 ## Advances the swing, the recovery and any held strike.
 func step(delta: float) -> void:
+	if _streak_left > 0.0:
+		_streak_left -= delta
+		if _streak_left <= -TIME_EPSILON:
+			perfect_streak = 0
 	for held: Held in _held.duplicate():
 		held.age += delta
 		if held.age > Tune.data.parry_late_grace_s + TIME_EPSILON:
@@ -102,7 +112,8 @@ func press() -> bool:
 	swing_started.emit()
 	for held: Held in _held.duplicate():
 		_held.erase(held)
-		_parry(held.attack, held.attacker)
+		# it arrived before the press: saved, never perfect
+		_parry(held.attack, held.attacker, false)
 	return true
 
 
@@ -111,7 +122,7 @@ func receive_attack(attack: AttackScript, _target: Node, from: Vector3) -> void:
 	if not _in_front(from):
 		attack.land(_player, attack.damage, attack.attacker)
 	elif is_window_open():
-		_parry(attack, attack.attacker)
+		_parry(attack, attack.attacker, _is_perfect())
 	else:
 		var held := Held.new()
 		held.attack = attack
@@ -128,7 +139,7 @@ func intercept(amount: float, source: Node) -> bool:
 			or not _in_front(enemy.global_position):
 		return false
 	if is_window_open():
-		_parry(null, enemy)
+		_parry(null, enemy, _is_perfect())
 	else:
 		var held := Held.new()
 		held.attacker = enemy
@@ -141,6 +152,12 @@ func reset() -> void:
 	_swing_t = -1.0
 	_recovery_left = 0.0
 	_held.clear()
+	perfect_streak = 0
+	_streak_left = 0.0
+
+
+func _is_perfect() -> bool:
+	return _swing_t >= 0.0 and _swing_t <= Tune.data.parry_perfect_window_s + TIME_EPSILON
 
 
 func _let_through(held: Held) -> void:
@@ -166,8 +183,14 @@ func _forward() -> Vector3:
 	return Vector3(ahead.x, 0.0, ahead.z).normalized()
 
 
-func _parry(attack: AttackScript, attacker: Node3D) -> void:
+func _parry(attack: AttackScript, attacker: Node3D, perfect: bool) -> void:
 	_parried_this_swing = true
+	if perfect:
+		perfect_streak += 1
+		_streak_left = Tune.data.parry_perfect_streak_s
+	else:
+		perfect_streak = 0
+		_streak_left = 0.0
 	var who: Node3D = attacker if is_instance_valid(attacker) else null
 	if is_instance_valid(attack):
 		attack.disarm()
@@ -180,12 +203,19 @@ func _parry(attack: AttackScript, attacker: Node3D) -> void:
 	_mark_parry_staggered(who)
 	var rage: Node = _player.get_node_or_null(^"Rage")
 	if rage != null and rage.has_method(&"register_parry"):
-		rage.call(&"register_parry")
+		rage.call(&"register_parry", perfect)
 		rage.call(&"mark_cold_read", who)
 	var gun: Node = _camera.get_node_or_null(^"MultiF")
 	if gun != null:
 		gun.call(&"refill_mag")
-	HurtboxScript.hit_stop(get_tree(), Tune.data.parry_hitstop_s, Tune.data.parry_hitstop_time_scale)
+	HurtboxScript.hit_stop(get_tree(),
+			Tune.data.parry_perfect_hitstop_s if perfect else Tune.data.parry_hitstop_s,
+			Tune.data.parry_hitstop_time_scale)
+	# before `parry_succeeded`, so its listeners can tell which parry this is
+	if perfect:
+		parry_perfect.emit(who)
+		if Events.has_signal(BUS_PERFECT):
+			Events.emit_signal(BUS_PERFECT, who)
 	parry_succeeded.emit(who)
 	# the bus signal belongs to lane core; forwarded as soon as it is declared
 	if Events.has_signal(BUS_SIGNAL):

@@ -92,6 +92,9 @@ signal player_landed(cause: StringName, position: Vector3, air_time_s: float)
 signal satchels_changed(count: int)
 @warning_ignore("unused_signal")
 signal parry_succeeded(attacker: Node)
+## The same parry, timed within `parry_perfect_window_s`; `parry_succeeded` still fires after it.
+@warning_ignore("unused_signal")
+signal parry_perfect(attacker: Node)
 @warning_ignore("unused_signal")
 signal explosion(origin: Vector3, radius: float, force: float, source: Node)
 ## `kind` uses StringName values: `&"health"`, `&"ammo_rifle"`, `&"ammo_volley"`, `&"satchel"`.

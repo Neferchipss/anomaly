@@ -21,6 +21,7 @@ const PROGRESS := "user://test_ss_progress.cfg"
 const LEDGER := "user://test_ss_ledger.json"
 const FEATS := "user://test_ss_feats.cfg"
 const BAD := "user://test_ss_bad.json"
+const CODEX := "user://test_ss_codex.cfg"
 const LEVELS: Array[String] = [
 	"res://levels/level1/level_1.tscn", "res://levels/level2/level_2.tscn", "res://levels/level3/level_3.tscn",
 ]
@@ -38,7 +39,7 @@ func _tree() -> SceneTree:
 
 
 func _clean() -> void:
-	for p: String in [SKILLS, PROGRESS, LEDGER, FEATS, BAD]:
+	for p: String in [SKILLS, PROGRESS, LEDGER, FEATS, BAD, CODEX]:
 		for q: String in [p, p + ".tmp", p + ".bak"]:
 			if FileAccess.file_exists(q):
 				DirAccess.remove_absolute(q)
@@ -67,7 +68,8 @@ func _mute_real_skills(muted: bool) -> void:
 func _slots(reload: Callable = Callable()) -> Node:
 	var s: Node = SaveSlotsScript.new()
 	s.set(&"dir", DIR)
-	s.set(&"file_paths", {"skills": SKILLS, "progress": PROGRESS, "ledger": LEDGER, "feats": FEATS, "bad_ideas": BAD})
+	s.set(&"file_paths", {"skills": SKILLS, "progress": PROGRESS, "ledger": LEDGER, "feats": FEATS, "bad_ideas": BAD,
+			"codex": CODEX})
 	s.set(&"reload_systems", reload if reload.is_valid() else func() -> void: pass)
 	s.set(&"change_scene", func(path: String) -> Error:
 		_went_to.append(path)
@@ -700,4 +702,38 @@ func test_skills_bought_on_the_title_survive_continue() -> void:
 	_drop(slots)
 	_drop(skills)
 	_mute_real_skills(false)
+	_clean()
+
+
+## #2013: the met enemies belong to the save. The real `EnemyCodex` and the real reload, on the temp path.
+func test_new_game_and_load_bring_back_the_met_enemies() -> void:
+	await _tree().process_frame
+	_clean()
+	var real_path: String = EnemyCodex.save_path
+	EnemyCodex.save_path = CODEX
+	EnemyCodex.load_from_disk()
+	EnemyCodex.mark_seen(&"grunt")
+	var slots: Node = _slots()
+	(slots.get(&"file_paths") as Dictionary).erase("codex")  # The autoload's own path, as in the game.
+	slots.set(&"reload_systems", Callable())
+	slots.set(&"level_path", LEVELS[0])
+	var data: Dictionary = slots.call(&"capture")
+	if not str((data["files"] as Dictionary).get("codex", "")).contains("grunt"):
+		fail("the capture should hold the met enemy: %s" % [data["files"]])
+	slots.call(&"write_slot", 1, data)
+
+	slots.call(&"start_new_game")
+	if FileAccess.file_exists(CODEX):
+		fail("NEW GAME left the codex file")
+	if EnemyCodex.has_seen(&"grunt"):
+		fail("NEW GAME left the Codex filled")
+
+	if slots.call(&"load_slot", 1) != OK:
+		fail("load_slot(1) failed")
+	if not EnemyCodex.has_seen(&"grunt"):
+		fail("loading the earlier save did not bring the met enemy back")
+
+	_drop(slots)
+	EnemyCodex.save_path = real_path
+	EnemyCodex.load_from_disk()
 	_clean()
