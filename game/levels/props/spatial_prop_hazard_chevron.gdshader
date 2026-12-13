@@ -26,6 +26,16 @@ uniform float shadow_tint_strength : hint_range(0.0, 1.0, 0.01) = 0.62;
 uniform float halftone_cell_px_1080p : hint_range(2.0, 16.0, 0.5) = 5.0;
 uniform float halftone_dot_darkness : hint_range(0.0, 1.0, 0.01) = 0.45;
 
+// The level's metal trim band under the stripes (#1949): only its light and dark, so the chevrons stay black
+// and bone. painted_metal.gd sets these per level.
+group_uniforms paint;
+uniform sampler2D albedo_texture : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 band_uv = vec2(0.0, 1.0);
+uniform float sheet_width_m = 5.0;
+uniform float band_height_m = 1.0;
+uniform vec3 paint_mean = vec3(1.0);
+uniform float paint_strength : hint_range(0.0, 1.0) = 0.6;
+
 varying vec3 v_local_pos;
 varying float v_view_dist;
 
@@ -52,6 +62,13 @@ void fragment() {
 	float is_seam = 1.0 - smoothstep(0.025, 0.045, seam_dist);
 
 	vec3 base_col = mix(dark_color.rgb, bone_color.rgb, is_bone);
+	vec2 t = vec2(v_local_pos.x / sheet_width_m, v_local_pos.y / band_height_m);
+	float f = 1.0 - abs(fract(t.y * 0.5) * 2.0 - 1.0);
+	float vs = band_uv.y - band_uv.x;
+	vec3 paint = textureGrad(albedo_texture, vec2(t.x, mix(band_uv.y, band_uv.x, f)),
+			vec2(dFdx(t.x), dFdx(t.y) * vs), vec2(dFdy(t.x), dFdy(t.y) * vs)).rgb;
+	const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
+	base_col *= mix(1.0, min(dot(paint, LW) / max(dot(paint_mean, LW), 1e-4), 1.3), paint_strength);
 	base_col = mix(base_col, ink_color.rgb, max(is_border, is_seam * 0.75));
 
 	ALBEDO = base_col;
