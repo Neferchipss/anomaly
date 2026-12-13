@@ -9,7 +9,9 @@ extends Node3D
 ##    batched outline would stay behind.
 ## 3. #796: the stacks' surfaces become one `MultiMesh` per variant and `L3StackBatch.SURFACE_CHUNK_M` of
 ##    street, and the stack nodes are freed. A stack under a body (the breakable barricade's crown) or in a
-##    group is something gameplay touches: it stays its own node.
+##    group is something gameplay touches: it stays its own node. A piece with an `L3StackBatch` (the Shanty
+##    Overpass) has its wall stacks batched there; the four on its overpass gate keep their full, brighter
+##    meshes as single nodes.
 
 const PROP := preload("res://art/env/level3/bazaar_prop.gd")
 const CHUNK_M := 24.0
@@ -49,7 +51,8 @@ func _merge() -> void:
 	for key: String in groups:
 		_add_batch(index, groups[key]["mesh"], groups[key]["xf"], groups[key]["ink"])
 		index += 1
-	_batch_surfaces(props, to_local_space)
+	if get_parent().get_node_or_null(^"Dressing/WallStacks") is not L3StackBatch:
+		_batch_surfaces(props, to_local_space)
 
 
 func _batch_surfaces(props: Array, to_local_space: Transform3D) -> void:

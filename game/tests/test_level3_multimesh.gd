@@ -1,13 +1,14 @@
 extends RefCounted
 ## #796: Level 3's wall stacks are drawn as at most 6 MultiMesh batches per piece (plus their ink-outline
-## multimeshes). Each piece is compared with a copy of itself that has the batchers removed: same stack count,
-## same transforms, same ray hits. Stacks inside the breakable barricade stay individual nodes.
+## multimeshes). The overpass gate's four landmark stacks and
+## those in the breakable barricade stay single nodes. Each piece is compared with a copy of itself that has the batchers removed: same stack count,
+## same transforms, same ray hits.
 
 const PerfBudget := preload("res://tests/test_perf_budget.gd")
 const PROP := preload("res://art/env/level3/bazaar_prop.gd")
 
 const PIECES: Dictionary = {
-	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"stacks": 271, "individual": 0},
+	"res://levels/level3/l3_c3a_shanty_overpass.tscn": {"stacks": 271, "individual": 4},
 	"res://levels/level3/l3_c3b_blast_breach.tscn": {"stacks": 201, "individual": 5},
 	"res://levels/level3/l3_a1_slanted_bazaar.tscn": {"stacks": 35, "individual": 0},
 	"res://levels/level3/l3_a2_overpass_plaza.tscn": {"stacks": 34, "individual": 0},
@@ -89,8 +90,8 @@ func test_assembled_level_batches_its_stacks() -> void:
 	var batches: int = _batches(level).size()
 	if batches == 0 or batches > MAX_BATCHES * PIECES.size():
 		fail("level_3: %d stack multimeshes, expected 1 to %d" % [batches, MAX_BATCHES * PIECES.size()])
-	if _stack_props(level).size() != 5:
-		fail("level_3: %d individual stacks, expected the barricade's 5" % _stack_props(level).size())
+	if _stack_props(level).size() != 9:
+		fail("level_3: %d individual stacks, expected the gate's 4 and the barricade's 5" % _stack_props(level).size())
 	print("STACKS level_3 draw_items %d, %d stack multimeshes" % [int(PerfBudget.measure_tree(level)["draw_items"]), batches])
 	await _drop(tree, level)
 
