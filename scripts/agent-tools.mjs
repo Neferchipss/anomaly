@@ -659,7 +659,9 @@ switch (cmd) {
       // checks always run. Never an empty last line: that means the whole suite, which one PR job cannot finish in its
       // 25 min limit (#1695, #1722, #1196 were cut off). The merge train runs the whole suite before anything merges.
       if (process.argv.includes('--list')) {
-        const ALWAYS_RUN = ['test_boot.gd', 'test_no_missing_resources.gd', 'test_credits_screen.gd', 'test_tuning_fields_used.gd', 'test_group_wiring.gd'];
+        const ALWAYS_RUN = ['test_boot.gd', 'test_no_missing_resources.gd', 'test_credits_screen.gd', 'test_tuning_fields_used.gd', 'test_group_wiring.gd',
+          // the assembled levels (12 s together): a HUD or menu scene sits inside all of them (#1972 turned main red for 40 min)
+          ...[1, 2, 3, 4, 5].map((n) => `test_level_${n}.gd`)];
         // and every quick test: the 162 files under 0.4 s take 14 s together, and whole-repo checks such as
         // test_lane_file_paths relate to no changed file by name (2026-12-13: five trains lost to misses like that)
         let timings = {};
