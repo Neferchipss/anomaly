@@ -1,6 +1,6 @@
 class_name MainMenu
 extends Control
-## Anomaly comic-book main menu: ANOMALY masthead over a live 3D wasteland backdrop,
+## DEADPUMP title menu (#2029): metal plates hung on chains from the 3D sign in the live backdrop,
 ## keyboard + mouse + gamepad navigable primary buttons, Level select (reads Progress),
 ## Dev arenas, the full Options screen (OptionsMenu), and Quit.
 
@@ -82,9 +82,9 @@ const CAPTION_BY_BUTTON: Dictionary[StringName, String] = {
 	&"UpgradesButton": "SPEND SKILL POINTS ON THE SKILL TREE",
 	&"DemosButton": "DEVELOPER TEST ROOMS & MECHANIC DEMOS",
 	&"OptionsButton": "VOLUME, CONTROLS, KEY BINDINGS, GAMEPLAY & VIDEO",
-	&"CreditsButton": "WHO MADE ANOMALY, WITH WHAT",
+	&"CreditsButton": "WHO MADE DEADPUMP, WITH WHAT",
 	&"TutorialsButton": "EVERY MOVE, TOOL AND SKILL, SHOWN LIVE",
-	&"QuitButton": "EXIT ANOMALY TO DESKTOP",
+	&"QuitButton": "EXIT DEADPUMP TO DESKTOP",
 }
 
 signal scene_launch_requested(scene_path: String)
@@ -226,6 +226,10 @@ func _ready() -> void:
 
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
+	var chains := %Chains as MenuChains
+	chains.backdrop = get_node(^"BackdropContainer/BackdropViewport/WastelandBackdrop") as Node3D
+	chains.first_plate = _play_button
+	chains.last_plate = _quit_button
 
 	open_main()
 	_hook_sounds()
