@@ -66,10 +66,58 @@ func test_the_hand_waits_two_seconds_then_ends_on_the_gun() -> void:
 	panel.set("clock", 2.0)
 	if not hand.position.is_equal_approx(start):
 		fail("the hand moved in the first 2 s")
-	panel.set("clock", 3.6)
+	panel.set("clock", 3.0)
 	var at_cup: Vector3 = hand.position
-	panel.set("clock", 5.3)
+	panel.set("clock", 4.3)
 	var at_gun: Vector3 = hand.position
 	if at_gun.x >= at_cup.x:
 		fail("the hand did not go past the cup to the gun")
 	panel.free()
+
+
+## The sound tracks' moments (game/audio/cinematic/README.md), in seconds into each panel.
+func test_the_hand_closes_on_the_gun_at_4_3() -> void:
+	var panel: Node3D = _open(11)
+	if panel == null:
+		return
+	var hand: Node3D = panel.get("_hand")
+	panel.set("clock", 4.2)
+	if hand.get("_grip") > 0.99:
+		fail("the hand is already closed before 4.3 s")
+	panel.set("clock", 4.3)
+	if hand.get("_grip") < 0.99:
+		fail("the hand is not closed on the gun at 4.3 s")
+	if absf(hand.position.x - 0.235) > 0.005 or absf(hand.position.z - 0.2) > 0.005:
+		fail("the hand is not at the gun at 4.3 s: %s" % hand.position)
+	panel.free()
+
+
+func test_the_cable_beat_passes_the_ear_at_0_8_and_3_0() -> void:
+	var panel: Node3D = _open(9)
+	if panel == null:
+		return
+	var shot := panel.get_node("Shot") as Camera3D
+	panel.set("clock", 0.0)
+	var rest: float = shot.position.y
+	for ear: float in [0.8, 3.0]:
+		panel.set("clock", ear - 0.02)
+		if absf(shot.position.y - rest) > 0.001:
+			fail("the ground jumps before the %s s beat" % ear)
+		panel.set("clock", ear + 0.04)
+		if absf(shot.position.y - rest) < 0.01:
+			fail("the ground does not jump at %s s" % ear)
+	panel.free()
+
+
+func test_the_far_beats_show_in_panels_8_and_10() -> void:
+	for data: Array in [[8, 1.2], [8, 3.9], [10, 2.6]]:
+		var panel: Node3D = _open(data[0])
+		if panel == null:
+			continue
+		var shot := panel.get_node("Shot") as Camera3D
+		panel.set("clock", data[1] - 0.02)
+		var before: float = shot.fov
+		panel.set("clock", data[1] + 0.02)
+		if before - shot.fov < 0.5:
+			fail("p%02d shows nothing on the %s s beat" % [data[0], data[1]])
+		panel.free()

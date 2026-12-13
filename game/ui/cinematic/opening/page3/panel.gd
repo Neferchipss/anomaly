@@ -34,3 +34,8 @@ func _build() -> void:
 
 func _pose(_t: float) -> void:
 	pass
+
+
+## 1 as a beat on the panel's sound track lands, dying away after it; 0 before.
+static func _hit(t: float, at: float) -> float:
+	return exp(-(t - at) * 5.0) if t >= at else 0.0

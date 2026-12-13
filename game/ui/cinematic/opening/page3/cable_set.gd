@@ -2,8 +2,11 @@ extends "res://ui/cinematic/opening/page3/panel.gd"
 ## Panel 9 (4.5 s): cheek on the ground, the huge black cable running to the wreck. It swells once with
 ## each beat, and the swell travels up it and passes Nine's ear.
 
-const BEATS := [0.15, 1.55, 2.95]
+## When each beat passes the ear on the sound track (game/audio/cinematic/README.md).
+const EARS := [0.8, 3.0]
 const TRAVEL_S := 1.5
+## A swell reaches the ear this far through its travel.
+const AT_EAR := 0.85
 const RADIUS := 0.46
 const STEP_M := 0.7
 ## The cable's run, near to far.
@@ -69,8 +72,8 @@ func _build() -> void:
 ## Metres along the cable where each beat's swell is now.
 func _swells(t: float) -> Array[float]:
 	var out: Array[float] = []
-	for beat: float in BEATS:
-		var p: float = (t - beat) / TRAVEL_S
+	for ear: float in EARS:
+		var p: float = (t - ear) / TRAVEL_S + AT_EAR
 		if p >= 0.0 and p <= 1.0:
 			out.append(46.0 * (1.0 - p) * (1.0 - p) - 1.0)
 	return out
@@ -97,8 +100,8 @@ func _pose(t: float) -> void:
 		collar.position.y = _points[i].y
 	# The ground jumps as the beat goes past the ear.
 	var jolt := 0.0
-	for beat: float in BEATS:
-		var since: float = t - (beat + TRAVEL_S * 0.85)
+	for ear: float in EARS:
+		var since: float = t - ear
 		if since > 0.0:
 			jolt += exp(-since * 7.0) * sin(since * 34.0)
 	var creep: float = Kit.ramp(t, 0.0, 4.5)

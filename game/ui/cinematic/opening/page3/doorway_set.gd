@@ -1,11 +1,16 @@
 extends "res://ui/cinematic/opening/page3/panel.gd"
 ## Panels 10 and 11: the doorway and the chair, with the man on it or gone. One scene, one camera.
 ## Panel 11 (6 s): nothing for 2 s, the hand comes in, slows at the cup, goes past it, closes on the gun.
+## The moments are the sound tracks' (game/audio/cinematic/README.md).
 
 const Hand := preload("res://ui/cinematic/opening/page3/hand.gd")
 const CUP: PackedScene = preload("res://art/props/remnants/tin_cup.tscn")
 const RECORDER: PackedScene = preload("res://art/cinematic/lab/lab_recorder.tscn")
 const SEAT_Y := 0.55
+const FAR_BEAT_S := 2.6
+const CLOSED_S := 4.3
+const CLICK_OFF_S := 5.74
+const FOV := 50.0
 const CUP_AT := Vector3(0.21, SEAT_Y, -0.06)
 const GUN_AT := Vector3(-0.02, SEAT_Y + 0.028, 0.08)
 ## Wrist position and heading (degrees, 0 = away from the camera, 90 = to the left).
@@ -213,9 +218,12 @@ func _build_man() -> void:
 
 func _pose(t: float) -> void:
 	if man_present:
-		var flicker: float = 1.0 - 0.45 * maxf(0.0, sin(t * 23.0) * sin(t * 7.3))
-		_tank.set_shader_parameter("emissive_energy", 1.6 * flicker)
-		_tank_light.light_energy = 1.1 * flicker
+		# On the far beat the tank flares and the frame kicks.
+		var hit: float = _hit(t, FAR_BEAT_S)
+		var flicker: float = 1.0 - 0.45 * maxf(0.0, sin(t * 23.0) * sin(t * 7.3)) * (1.0 - hit)
+		_tank.set_shader_parameter("emissive_energy", 1.6 * flicker + 3.0 * hit)
+		_tank_light.light_energy = 1.1 * flicker + 2.6 * hit
+		shot.fov = FOV - 1.4 * hit
 		# His head sinks; the breathing stops after "too".
 		_head.rotation_degrees.x = 10.0 + 30.0 * Kit.ramp(t, 1.0, 5.6)
 		_head.rotation_degrees.z = 5.0 * Kit.ramp(t, 3.0, 5.6)
@@ -223,13 +231,13 @@ func _pose(t: float) -> void:
 		return
 	# The recorder clicks off at the end.
 	for reel: Node3D in _reels:
-		reel.rotation.y = -minf(t, 5.55) * 2.4
-	var lift: float = 0.075 * Kit.ramp(t, 5.3, 6.0)
-	var hand: Vector4 = HAND_OFF.lerp(HAND_CUP, Kit.ramp(t, 2.0, 3.3))
+		reel.rotation.y = -minf(t, CLICK_OFF_S) * 2.4
+	var lift: float = 0.075 * Kit.ramp(t, CLOSED_S + 0.4, CLOSED_S + 1.4)
+	var hand: Vector4 = HAND_OFF.lerp(HAND_CUP, Kit.ramp(t, 2.0, 2.9))
 	# Slows at the cup, all but stops, and goes past it.
-	hand = hand.lerp(HAND_OVER, Kit.ramp(t, 3.3, 4.55) * 0.999)
-	hand = hand.lerp(HAND_GUN, Kit.ramp(t, 4.35, 4.95))
+	hand = hand.lerp(HAND_OVER, Kit.ramp(t, 2.9, 3.75) * 0.999)
+	hand = hand.lerp(HAND_GUN, Kit.ramp(t, 3.6, 4.1))
 	_hand.position = Vector3(hand.x, hand.y + lift, hand.z)
 	_hand.rotation_degrees = Vector3(-6.0, hand.w, 0.0)
-	_hand.call("set_grip", 0.12 * Kit.ramp(t, 2.6, 3.4) * (1.0 - Kit.ramp(t, 3.9, 4.4)) + Kit.ramp(t, 4.8, 5.3))
+	_hand.call("set_grip", 0.12 * Kit.ramp(t, 2.3, 2.9) * (1.0 - Kit.ramp(t, 3.3, 3.7)) + Kit.ramp(t, 3.95, CLOSED_S))
 	_gun.position = GUN_AT + Vector3(0.0, lift, 0.0)

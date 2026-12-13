@@ -4,13 +4,16 @@ extends "res://ui/cinematic/opening/page3/panel.gd"
 
 const Loader := preload("res://art/weapons/glb_loader.gd")
 const ENEMY_GLB := "res://art/enemies/jackal_claw/jackal_claw.glb"
+## The far beats on the sound track (game/audio/cinematic/README.md): lights come on and the frame kicks.
+const BEATS := [1.2, 3.9]
+const FOV := 62.0
 const LINE_X := 0.17
 const LINE_STEP_M := 0.45
 const HEELS_AHEAD_M := 2.35
 ## Where each watcher stands (x, distance), and when its lights come on.
 const WATCHERS := [
-	[-6.5, 19.0, 0.9], [5.0, 23.0, 1.5], [-2.6, 29.0, 2.0], [9.5, 20.0, 2.4], [-12.0, 27.0, 2.8],
-	[2.0, 36.0, 3.1], [14.0, 30.0, 3.4], [-8.0, 40.0, 3.6], [7.0, 44.0, 3.8],
+	[-6.5, 19.0, 1.2], [5.0, 23.0, 1.2], [-2.6, 29.0, 2.0], [9.5, 20.0, 2.4], [-12.0, 27.0, 2.8],
+	[2.0, 36.0, 3.1], [14.0, 30.0, 3.4], [-8.0, 40.0, 3.6], [7.0, 44.0, 3.9],
 ]
 
 var _lines: Array = []
@@ -110,6 +113,10 @@ func _pose(t: float) -> void:
 	shot.transform = _camera_base
 	shot.position += Vector3(sin(steps * PI) * 0.035, heave * 0.05 + 0.1 * Kit.ramp(t, 0.0, 5.5), pulled)
 	shot.rotate_object_local(Vector3.BACK, deg_to_rad(sin(steps * PI) * 1.6))
+	var hit := 0.0
+	for beat: float in BEATS:
+		hit += _hit(t, beat)
+	shot.fov = FOV - 2.0 * hit
 	_legs.position.z = pulled
 	for i: int in _feet.size():
 		_feet[i].position.y = 0.012 * absf(sin(t * 11.0 + i * 2.0)) * heave
@@ -121,5 +128,5 @@ func _pose(t: float) -> void:
 		var on: float = watcher[2]
 		var lit: float = 1.0 if t >= on else 0.0
 		tanks.set_shader_parameter("albedo_color", Kit.AMBER if t >= on else Color("24161a"))
-		tanks.set_shader_parameter("emissive_energy", lit * (2.0 + 1.5 * (1.0 - Kit.ramp(t, on, on + 0.3))))
+		tanks.set_shader_parameter("emissive_energy", lit * (2.0 + 1.5 * (1.0 - Kit.ramp(t, on, on + 0.3)) + 2.5 * hit))
 		body.rotation_degrees.y = float(watcher[3]) * (1.0 - Kit.ramp(t, on + 0.15, on + 0.95))
