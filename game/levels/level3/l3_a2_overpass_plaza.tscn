@@ -1673,6 +1673,24 @@ _surfaces = [{
 "vertex_data": PackedByteArray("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")
 }]
 
+[sub_resource type="BoxShape3D" id="box_1p12_9p41_4p1"]
+size = Vector3(1.12, 9.41, 4.1)
+
+[sub_resource type="BoxShape3D" id="box_4p1_9p41_1p12"]
+size = Vector3(4.1, 9.41, 1.12)
+
+[sub_resource type="BoxShape3D" id="box_1p9_4_0p8"]
+size = Vector3(1.9, 4, 0.8)
+
+[sub_resource type="BoxShape3D" id="box_7p2_1p9_0p9"]
+size = Vector3(7.2, 1.9, 0.9)
+
+[sub_resource type="SphereShape3D" id="lamp_sphere"]
+radius = 0.14
+
+[sub_resource type="ConvexPolygonShape3D" id="bus_mound"]
+points = PackedVector3Array(-1.7, -0.02, -4.4, -1.7, -0.02, 4.4, 1.7, -0.02, -4.4, 1.7, -0.02, 4.4, -0.95, 0.5, -3.65, -0.95, 0.5, 3.65, 0.95, 0.5, -3.65, 0.95, 0.5, 3.65)
+
 [node name="L3A2OverpassPlaza" type="Node3D" unique_id=1771832537]
 script = ExtResource("1_optnm")
 
@@ -3051,7 +3069,7 @@ script = ExtResource("32_dlccy")
 arena_ids = Array[StringName]([&"l3_a2_overpass_plaza"])
 
 [node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps" unique_id=463123058]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -20.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -20.5)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 
@@ -3606,3 +3624,174 @@ mesh = SubResource("ArrayMesh_o34jh")
 [editable path="Arena/SpawnPoints/jackal_claw_east_4"]
 [editable path="Arena/SpawnPoints/jackal_pouncer_nw_ledge"]
 [editable path="Arena/SpawnPoints/jackal_pouncer_ne_ledge"]
+
+[node name="PropSolids" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shack0" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, -10)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack1" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, -6)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack2" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, -2)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack3" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, 2)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack4" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, 6)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack5" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 11.7, 10)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack6" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, -10)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack7" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, -6)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack8" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, -2)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack9" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, 2)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack10" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, 6)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack11" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11.7, 10)
+shape = SubResource("box_1p12_9p41_4p1")
+
+[node name="Shack12" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 11.7, 18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack13" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.7, 18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack14" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11.7, 18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack15" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 11.7, 18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack16" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 11.7, -18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack17" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.7, -18.5)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack18" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -21.06, 11.7, -11.07)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack19" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -17.82, 11.7, -13.42)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack20" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -14.59, 11.7, -15.77)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack21" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -11.35, 11.7, -18.12)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack22" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 11.35, 11.7, -18.12)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack23" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 14.59, 11.7, -15.77)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack24" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 17.82, 11.7, -13.42)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack25" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 21.06, 11.7, -11.07)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack26" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -11.35, 11.7, 18.12)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack27" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -14.59, 11.7, 15.77)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack28" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -17.82, 11.7, 13.42)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack29" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -21.06, 11.7, 11.07)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack30" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 21.06, 11.7, 11.07)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack31" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 17.82, 11.7, 13.42)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack32" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 14.59, 11.7, 15.77)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="Shack33" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 11.35, 11.7, 18.12)
+shape = SubResource("box_4p1_9p41_1p12")
+
+[node name="PortalPostW" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 2, -18.6)
+shape = SubResource("box_1p9_4_0p8")
+
+[node name="PortalPostE" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 2, -18.6)
+shape = SubResource("box_1p9_4_0p8")
+
+[node name="PortalHeader" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 4.95, -18.55)
+shape = SubResource("box_7p2_1p9_0p9")
+
+[node name="Lamp1" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -20.5)
+shape = SubResource("lamp_sphere")
+
+[node name="Lamp2" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.9, -22.7)
+shape = SubResource("lamp_sphere")
+
+[node name="Lamp3" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -25.2)
+shape = SubResource("lamp_sphere")
+
+[node name="BusAvenue" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 0.3, 0, -13.2)
+shape = SubResource("bus_mound")
+
+[node name="BusWest" type="CollisionShape3D" parent="PropSolids"]
+transform = Transform3D(0.27564, 0, 0.96126, 0, 1, 0, -0.96126, 0, 0.27564, -4.4, 0, -16.2)
+shape = SubResource("bus_mound")
