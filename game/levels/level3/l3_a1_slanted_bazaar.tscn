@@ -546,7 +546,7 @@ material = SubResource("m_perch")
 [node name="BusHulls" type="Node3D" parent="Geometry"]
 
 [node name="BusHull_1" type="CSGBox3D" parent="Geometry/BusHulls"]
-transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 1.5, 1.23509, 2.94696)
+transform = Transform3D(0.81915, 0, 0.57358, -0.02604, 0.99897, 0.0372, -0.57298, -0.04541, 0.81831, 2.2, 1.23509, 2.94696)
 layers = 0
 use_collision = true
 size = Vector3(2.5, 2.2, 10)
@@ -589,6 +589,46 @@ material = SubResource("m_crate")
 [node name="Props" type="Node3D" parent="."]
 
 [node name="MarketCarts" type="Node3D" parent="Props"]
+
+[node name="MarketCart_HalfPacked_1" type="Node3D" parent="Props/MarketCarts"]
+transform = Transform3D(0.98481, 0, 0.17365, -0.00788, 0.99897, 0.04472, -0.17347, -0.04541, 0.98379, -2, 0.659, 14.5)
+
+[node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
+use_collision = true
+size = Vector3(2, 1.1, 1.1)
+material = SubResource("m_cart")
+
+[node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1"]
+script = ExtResource("21_prop")
+glb_path = "res://art/props/sam3d/market_cart.glb"
+
+[node name="Shafts" type="StaticBody3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1"]
+
+[node name="Shape" type="CollisionShape3D" parent="Props/MarketCarts/MarketCart_HalfPacked_1/Shafts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0.7, 0)
+shape = SubResource("blk28")
+
+[node name="MarketCart_HalfPacked_4" type="Node3D" parent="Props/MarketCarts"]
+transform = Transform3D(1, 0, 0, 0, 0.99897, 0.04541, 0, -0.04541, 0.99897, 2.2, 0.772, 17)
+
+[node name="Bed" type="CSGBox3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+layers = 0
+use_collision = true
+size = Vector3(2, 1.1, 1.1)
+material = SubResource("m_cart")
+
+[node name="Shell" type="Node3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4"]
+script = ExtResource("21_prop")
+glb_path = "res://art/props/sam3d/market_cart.glb"
+
+[node name="Shafts" type="StaticBody3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4"]
+
+[node name="Shape" type="CollisionShape3D" parent="Props/MarketCarts/MarketCart_HalfPacked_4/Shafts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0.7, 0)
+shape = SubResource("blk28")
 
 [node name="MarketCart_HalfPacked_3" type="Node3D" parent="Props/MarketCarts"]
 transform = Transform3D(0.90631, 0, 0.42262, -0.01919, 0.99897, 0.04115, -0.42218, -0.04541, 0.90537, -3, -0.68857, -15.15)

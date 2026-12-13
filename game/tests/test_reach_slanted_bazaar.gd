@@ -101,7 +101,7 @@ func test_what_is_drawn_at_walking_height_is_solid() -> void:
 	var hull: Node3D = scene.get_node("Geometry/BusHulls/BusHull_1") as Node3D
 	if not _solid(scene, hull.global_transform * Vector3(1.25, 0.2, -6.0)):
 		hollow.append("torn panel behind BusHull_1")
-	for i: int in [3]:
+	for i: int in [1, 3, 4]:
 		var cart: Node3D = scene.get_node("Props/MarketCarts/MarketCart_HalfPacked_%d" % i) as Node3D
 		if not _solid(scene, cart.global_transform * Vector3(-1.35, 0.7, 0.0)):
 			hollow.append("cart %d shafts" % i)
