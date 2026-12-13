@@ -94,10 +94,11 @@ static func drop_type(prop_kind: String) -> StringName:
 	return &"none"
 
 
-## The supply drop: `&"health"` (under the HP threshold, never in an arena), `&"ammo_rifle"`,
+## The supply drop: `&"health"` (under the HP threshold and under `max_hp`, never in an arena), `&"ammo_rifle"`,
 ## `&"ammo_volley"` (the emptier gun, the pistol weakpoint rule) or `&""` when nothing is needed.
-static func choose_supply(player_hp: float, gun: Node, cover_only_ammo: bool) -> StringName:
-	if not cover_only_ammo and player_hp < Tune.data.fun_drop_health_below_hp:
+static func choose_supply(player_hp: float, gun: Node, cover_only_ammo: bool,
+		max_hp: float = 100.0) -> StringName:
+	if not cover_only_ammo and player_hp < Tune.data.fun_drop_health_below_hp and player_hp < max_hp:
 		return &"health"
 	if gun == null:
 		return &""
@@ -251,12 +252,14 @@ func _drop_supply(source: Node) -> void:
 	var player: Node = _find_player(source)
 	var gun: Node = player.get_node_or_null(^"Camera/MultiF") if player != null else null
 	var hp: float = 1.0e9
+	var max_hp: float = 100.0
 	if player != null:
 		var health: Node = player.get_node_or_null(^"Health")
 		if health != null and health.get(&"health") != null:
 			hp = float(health.get(&"health"))
+			max_hp = float(health.call(&"max_health"))
 	var cover: bool = kind == KIND_COVER
-	var choice: StringName = choose_supply(hp, gun, cover)
+	var choice: StringName = choose_supply(hp, gun, cover, max_hp)
 	if choice == &"":
 		return
 	if cover:
