@@ -1,42 +1,10 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/codex/codex_screen.gd" id="1_script"]
-
-[sub_resource type="StyleBoxFlat" id="card_panel"]
-content_margin_left = 24.0
-content_margin_top = 18.0
-content_margin_right = 24.0
-content_margin_bottom = 18.0
-bg_color = Color(0.149, 0.118, 0.137, 0.98)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.078, 0.063, 0.071, 1)
-
-[sub_resource type="StyleBoxFlat" id="view_panel"]
-bg_color = Color(0.36, 0.31, 0.27, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.078, 0.063, 0.071, 1)
-
-[sub_resource type="StyleBoxFlat" id="button_normal"]
-bg_color = Color(0.227, 0.047, 0.125, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.078, 0.063, 0.071, 1)
-
-[sub_resource type="StyleBoxFlat" id="button_focus"]
-draw_center = false
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.957, 0.925, 0.875, 1)
+[ext_resource type="Theme" path="res://ui/kit/deadpump_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://ui/kit/plate_label.gd" id="3_plate_label"]
+[ext_resource type="Script" path="res://ui/kit/metal_plate.gd" id="4_metal_plate"]
+[ext_resource type="Script" path="res://ui/kit/dot_number.gd" id="5_dot_number"]
 
 [node name="CodexScreen" type="CanvasLayer"]
 process_mode = 3
@@ -49,95 +17,217 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 1280.0
 offset_bottom = 720.0
+theme = ExtResource("2_theme")
 
 [node name="Dim" type="ColorRect" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.078, 0.063, 0.071, 0.92)
+mouse_filter = 2
+color = Color(0.118, 0.055, 0.075, 0.95)
 
-[node name="Center" type="CenterContainer" parent="Root"]
+[node name="Title" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 26.0
+offset_right = 250.0
+offset_bottom = 86.0
+theme_override_font_sizes/font_size = 34
+text = "CODEX"
+script = ExtResource("3_plate_label")
+seed = 3
+slant_deg = -2.0
+
+[node name="Left" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 104.0
+offset_right = 330.0
+offset_bottom = -26.0
+theme_override_constants/separation = 10
+
+[node name="List" type="VBoxContainer" parent="Root/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="BackButton" type="Button" parent="Root/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 52)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 22
+text = "BACK"
+script = ExtResource("4_metal_plate")
+kind = "rust"
+seed = 11
+slant_deg = 1.5
+
+[node name="ViewSlot" type="Control" parent="Root"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 350.0
+offset_top = 24.0
+offset_right = -410.0
+offset_bottom = -112.0
 
-[node name="Card" type="PanelContainer" parent="Root/Center"]
-custom_minimum_size = Vector2(1200, 660)
+[node name="Callouts" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="NameRow" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 350.0
+offset_top = -102.0
+offset_right = -410.0
+offset_bottom = -26.0
+mouse_filter = 2
+
+[node name="NameLabel" type="Label" parent="Root/NameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 70)
 layout_mode = 2
-theme_override_styles/panel = SubResource("card_panel")
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+script = ExtResource("3_plate_label")
+seed = 7
+slant_deg = -1.5
 
-[node name="Body" type="HBoxContainer" parent="Root/Center/Card"]
+[node name="Notes" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -390.0
+offset_top = 60.0
+offset_right = -40.0
+offset_bottom = -26.0
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="ParryNote" type="Label" parent="Root/Notes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
-theme_override_constants/separation = 24
+script = ExtResource("3_plate_label")
+kind = "powered"
+seed = 21
+slant_deg = 1.0
 
-[node name="Left" type="VBoxContainer" parent="Root/Center/Card/Body"]
-custom_minimum_size = Vector2(340, 0)
+[node name="ParryText" type="VBoxContainer" parent="Root/Notes/ParryNote"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 12.0
+offset_right = -22.0
+offset_bottom = -12.0
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="ParryHeading" type="Label" parent="Root/Notes/ParryNote/ParryText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 22
+
+[node name="ParryLine" type="Label" parent="Root/Notes/ParryNote/ParryText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Body"
+theme_override_font_sizes/font_size = 18
+
+[node name="WeakNote" type="Label" parent="Root/Notes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+script = ExtResource("3_plate_label")
+kind = "powered"
+seed = 22
+slant_deg = -1.0
+
+[node name="WeakText" type="VBoxContainer" parent="Root/Notes/WeakNote"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 12.0
+offset_right = -22.0
+offset_bottom = -12.0
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="WeakHeading" type="Label" parent="Root/Notes/WeakNote/WeakText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 22
+
+[node name="WeakLine" type="Label" parent="Root/Notes/WeakNote/WeakText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Body"
+theme_override_font_sizes/font_size = 18
+
+[node name="Info" type="PanelContainer" parent="Root/Notes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 10
+
+[node name="InfoBody" type="VBoxContainer" parent="Root/Notes/Info"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LineLabel" type="Label" parent="Root/Notes/Info/InfoBody"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(306, 0)
+layout_mode = 2
+theme_type_variation = &"Body"
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="VoiceLabel" type="Label" parent="Root/Notes/Info/InfoBody"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(306, 0)
+layout_mode = 2
+theme_type_variation = &"Body"
+theme_override_colors/font_color = Color(0.835, 0.745, 0.765, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="HealthRow" type="HBoxContainer" parent="Root/Notes/Info/InfoBody"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Root/Center/Card/Body/Left"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
-theme_override_font_sizes/font_size = 36
-text = "CODEX"
-
-[node name="List" type="VBoxContainer" parent="Root/Center/Card/Body/Left"]
+[node name="HealthNumber" type="Label" parent="Root/Notes/Info/InfoBody/HealthRow"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 8
+theme_override_font_sizes/font_size = 40
+script = ExtResource("5_dot_number")
 
-[node name="BackButton" type="Button" parent="Root/Center/Card/Body/Left"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+[node name="HealthWord" type="Label" parent="Root/Notes/Info/InfoBody/HealthRow"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_styles/normal = SubResource("button_normal")
-theme_override_styles/hover = SubResource("button_normal")
-theme_override_styles/pressed = SubResource("button_normal")
-theme_override_styles/focus = SubResource("button_focus")
-text = "BACK"
-
-[node name="Right" type="VBoxContainer" parent="Root/Center/Card/Body"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-
-[node name="ViewPanel" type="PanelContainer" parent="Root/Center/Card/Body/Right"]
-custom_minimum_size = Vector2(0, 380)
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/panel = SubResource("view_panel")
-
-[node name="ViewSlot" type="Control" parent="Root/Center/Card/Body/Right/ViewPanel"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="NameLabel" type="Label" parent="Root/Center/Card/Body/Right"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
-theme_override_font_sizes/font_size = 30
-
-[node name="LineLabel" type="Label" parent="Root/Center/Card/Body/Right"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+size_flags_vertical = 4
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 18
-autowrap_mode = 3
-
-[node name="FactsLabel" type="Label" parent="Root/Center/Card/Body/Right"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
-theme_override_font_sizes/font_size = 18
-autowrap_mode = 3
-
-[node name="BeatLabel" type="Label" parent="Root/Center/Card/Body/Right"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
-theme_override_font_sizes/font_size = 18
-autowrap_mode = 3
+text = "HEALTH"
