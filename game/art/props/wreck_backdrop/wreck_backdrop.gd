@@ -11,8 +11,9 @@ const HORIZON_SHADER: Shader = preload("res://art/props/wreck_backdrop/wreck_hor
 const FOOTPRINT := Vector2(-36.0, 42.0)
 const FEET_TOP := 22.0
 const MODEL_FRONT := 52.0
-const RIDGE_HALF_WIDTH_M := 1600.0
+const RIDGE_COLUMNS := 180
 const RIDGE_BOTTOM_M := -600.0
+const RIDGE_MIN_RADIUS_M := 50.0
 ## Model material name -> [lit, shadow] colours.
 const COLOURS := {
 	"wreck_hull": [Color("472221"), Color("2b1617")],
@@ -47,6 +48,28 @@ func _ready() -> void:
 	_apply_materials(self)
 	if ridge:
 		_build_ridge()
+		place_ridge(global_position + Vector3.BACK * view_distance_m)
+
+
+func _process(_delta: float) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if ridge and camera != null:
+		place_ridge(camera.global_position)
+
+
+## Keeps the ridge ring centred on the viewer, turned to the wreck and just in front of it, so it has no end
+## at any yaw.
+func place_ridge(viewer: Vector3) -> void:
+	var toward := Vector2(global_position.x - viewer.x, global_position.z - viewer.z)
+	var yaw := Basis(Vector3.UP, atan2(-toward.x, -toward.y))
+	for layer: Array in [["Ridge", 0.0], ["Dune", 6.0]]:
+		var node: Node3D = get_node_or_null(NodePath(layer[0])) as Node3D
+		if node == null:
+			continue
+		var front_m: float = (MODEL_FRONT + 4.0 + layer[1]) * scale.x
+		var radius: float = clampf(toward.length() - front_m, RIDGE_MIN_RADIUS_M, view_distance_m - front_m)
+		node.global_transform = Transform3D(yaw * Basis.from_scale(Vector3(radius, 1.0, radius)),
+				Vector3(viewer.x, 0.0, viewer.z))
 
 
 func height_m() -> float:
@@ -74,39 +97,39 @@ func _apply_materials(node: Node) -> void:
 		_apply_materials(child)
 
 
-## Two layers in one mesh each: a far one whose crest covers the base, a lower, darker one in front of it.
-## Heights are world metres at build time, so the levels may only move the wreck sideways afterwards.
+## Two rings all the way round the viewer: a far one whose crest covers the base, a lower, darker one in front.
+## Vertices are (unit direction x, world height, unit direction z) with -Z towards the wreck; heights are fixed
+## at build time, so the levels may only move the wreck sideways afterwards.
 func _build_ridge() -> void:
 	var base_y: float = global_position.y
 	var front: float = MODEL_FRONT + 4.0
 	# The ridge stands nearer than the wreck, so it looks taller: pull the crest towards eye level to match.
 	var nearer: float = (view_distance_m - front * scale.x) / view_distance_m
 	var crest: float = 6.0 + (base_y + FEET_TOP * scale.x - 6.0) * nearer
-	_add_layer("Ridge", base_y, crest, front, 0.0, ridge_color)
-	_add_layer("Dune", base_y, maxf(8.0, crest * 0.55), front + 6.0, 2.1, ridge_color.darkened(0.18))
+	_add_layer("Ridge", crest, 0.0, ridge_color)
+	_add_layer("Dune", maxf(8.0, crest * 0.55), 2.1, ridge_color.darkened(0.18))
 
 
-func _add_layer(layer_name: String, base_y: float, plateau_y: float, front: float, phase: float, color: Color) -> void:
-	var metres: float = scale.x
-	var left: float = FOOTPRINT.x * metres - 30.0
-	var right: float = FOOTPRINT.y * metres + 30.0
+func _add_layer(layer_name: String, plateau_y: float, phase: float, color: Color) -> void:
+	var left: float = FOOTPRINT.x * scale.x - 30.0
+	var right: float = FOOTPRINT.y * scale.x + 30.0
 	var vertices := PackedVector3Array()
 	var indices := PackedInt32Array()
-	var columns: int = int(RIDGE_HALF_WIDTH_M / 10.0)
-	for i: int in columns + 1:
-		var x: float = lerpf(-RIDGE_HALF_WIDTH_M, RIDGE_HALF_WIDTH_M, float(i) / columns)
-		# Metres outside the wreck's footprint: the massif under it falls away to lower, broken ground.
+	for i: int in RIDGE_COLUMNS + 1:
+		var angle: float = TAU * float(i) / RIDGE_COLUMNS - PI
+		# Metres along the ring outside the wreck's footprint: the massif under it falls away to broken ground.
+		var x: float = angle * view_distance_m
 		var out: float = maxf(maxf(left - x, x - right), 0.0)
 		var away: float = smoothstep(0.0, 350.0, out)
-		var peaks: float = absf(sin(x * 0.011 + phase)) * 0.6 + absf(sin(x * 0.027 + phase * 2.3)) * 0.4
+		# Whole numbers of waves per turn, so the ring closes on itself.
+		var peaks: float = absf(sin(angle * 8.0 + phase)) * 0.6 + absf(sin(angle * 19.0 + phase * 2.3)) * 0.4
 		var side_y: float = 6.0 + maxf(plateau_y - 6.0, 0.0) * 0.55 * peaks
 		# Under the wreck the peaks only add height, so the base is never uncovered.
 		var crest_y: float = lerpf(plateau_y + 6.0 * peaks, side_y, away)
-		# Ends come down to eye level instead of stopping as a cliff.
-		crest_y = lerpf(crest_y, 0.0, smoothstep(RIDGE_HALF_WIDTH_M * 0.7, RIDGE_HALF_WIDTH_M, absf(x)))
-		vertices.append(Vector3(x, RIDGE_BOTTOM_M - base_y, 0.0) / metres)
-		vertices.append(Vector3(x, crest_y - base_y, 0.0) / metres)
-		if i < columns:
+		var direction := Vector3(sin(angle), 0.0, -cos(angle))
+		vertices.append(direction + Vector3.UP * RIDGE_BOTTOM_M)
+		vertices.append(direction + Vector3.UP * crest_y)
+		if i < RIDGE_COLUMNS:
 			var at: int = i * 2
 			indices.append_array(PackedInt32Array([at, at + 1, at + 2, at + 2, at + 1, at + 3]))
 	var arrays: Array = []
@@ -125,5 +148,5 @@ func _add_layer(layer_name: String, base_y: float, plateau_y: float, front: floa
 	node.mesh = mesh
 	node.material_override = material
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.position.z = front
+	node.top_level = true
 	add_child(node)

@@ -1,6 +1,8 @@
 extends RefCounted
 ## #1950: in Levels 1-3 a horizon ridge hides the wreck's base, so no sky shows between it and the ground.
 
+## The ground the player sees it from: a level's start, a high place (30 m) and Level 1's far end (its exit).
+const VIEWERS := [Vector3(0.0, 2.0, 0.0), Vector3(0.0, 30.0, -30.0), Vector3(115.0, -10.0, -334.0)]
 ## Level 1's wreck stands 75 m up (#1042), which is what the playtest saw floating.
 const LEVELS := {
 	"res://levels/level1/level_1.tscn": {"y": 75.0, "share": 0.20},
@@ -38,28 +40,48 @@ func _check(path: String, wreck: Node3D) -> void:
 		fail("%s: no horizon ridge under the wreck" % path)
 		return
 	var model: AABB = _model_bounds(wreck)
-	var far_layer: PackedVector3Array = ridge.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var lowest_crest: float = INF
-	var bottom: float = INF
-	var nearest: float = INF
-	for vertex: Vector3 in far_layer:
-		var at: Vector3 = wreck.global_transform * (ridge.transform * vertex)
-		nearest = minf(nearest, at.z)
-		bottom = minf(bottom, at.y)
-		# Vertices come in (bottom, crest) pairs; only the crest is above the wreck's base level.
-		if at.y > -100.0 and at.x >= model.position.x and at.x <= wreck.global_position.x + 0.40 * model.size.y:
-			lowest_crest = minf(lowest_crest, at.y)
 	# Every foot of the standing body ends below 18 % of the height; past 42 % across is the torn-off arm.
-	# Seen from a high place (30 m), the nearer ridge must still reach that far up the wreck.
-	var away: float = absf(wreck.global_position.z)
-	var covered: float = 30.0 + (lowest_crest - 30.0) * away / (away - (nearest - wreck.global_position.z))
 	var feet_top: float = model.position.y + 0.18 * model.size.y
+	var vertices: PackedVector3Array = ridge.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var viewers: Array = VIEWERS if path.contains("level1") else VIEWERS.slice(0, 2)
+	for viewer: Vector3 in viewers:
+		if wreck.has_method("place_ridge"):
+			wreck.call("place_ridge", viewer)
+		_check_view(path, wreck, ridge, vertices, viewer, model, feet_top)
+
+
+func _check_view(path: String, wreck: Node3D, ridge: MeshInstance3D, vertices: PackedVector3Array,
+		viewer: Vector3, model: AABB, feet_top: float) -> void:
+	var yaws: Array[float] = []
+	var covered: float = INF
+	var bottom: float = INF
+	var to_wreck: float = Vector2(wreck.global_position.x - viewer.x, wreck.global_position.z - viewer.z).length()
+	for vertex: Vector3 in vertices:
+		var at: Vector3 = ridge.global_transform * vertex
+		bottom = minf(bottom, at.y)
+		if at.y < -100.0:
+			continue
+		var flat := Vector2(at.x - viewer.x, at.z - viewer.z)
+		yaws.append(flat.angle())
+		# Where this crest point lands on the wreck's plane, seen from the viewer.
+		var reach: float = (wreck.global_position.z - viewer.z) / (at.z - viewer.z)
+		if reach <= 0.0 or flat.length() >= to_wreck:
+			continue
+		var across: float = viewer.x + (at.x - viewer.x) * reach
+		if across >= model.position.x and across <= wreck.global_position.x + 0.40 * model.size.y:
+			covered = minf(covered, viewer.y + (at.y - viewer.y) * reach)
 	if covered < feet_top:
-		fail("%s: ridge covers the wreck to %.1f m, its feet end up to %.1f m" % [path, covered, feet_top])
+		fail("%s from %s: ridge covers the wreck to %.1f m, its feet end up to %.1f m"
+				% [path, viewer, covered, feet_top])
 	if bottom > -300.0:
 		fail("%s: ridge stops at %.1f m, sky could show under it from a high place" % [path, bottom])
-	if nearest < model.end.z:
-		fail("%s: ridge is not in front of the wreck" % path)
+	# No end to see at any yaw: the crest goes all the way round the viewer.
+	yaws.sort()
+	var gap: float = yaws[0] + TAU - yaws[-1]
+	for i: int in yaws.size() - 1:
+		gap = maxf(gap, yaws[i + 1] - yaws[i])
+	if gap > deg_to_rad(3.0):
+		fail("%s from %s: the ridge has a %.0f degree opening" % [path, viewer, rad_to_deg(gap)])
 
 
 func _model_bounds(wreck: Node3D) -> AABB:

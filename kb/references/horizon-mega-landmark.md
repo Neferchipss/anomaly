@@ -46,4 +46,5 @@ Used by: #284
 
 ## Standing on the ground (#1950)
 - A distant landmark needs something between it and the sky at its foot: the Citadel rises from behind the city skyline, never from open sky. Ours is a two-layer comic ridge (`wreck_horizon.gdshader`): the far crest covers the standing legs' feet (up to 22 % of model height), a darker lower dune adds depth, both fade to haze at eye level.
+- The ridge must close all the way round the viewer (two rings that follow the camera): a strip with ends showed them as a hard colour edge 20 degrees off the wreck. Below the horizon it is flat haze, which only reads as land if every yaw has it.
 - The ridge stands nearer than the wreck, so its crest is scaled towards eye level by `ridge distance / wreck distance`.
