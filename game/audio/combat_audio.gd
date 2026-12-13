@@ -15,7 +15,7 @@ extends Node
 ##
 ## Every sound is a recorded ElevenLabs take (`res://audio/sfx/combat/<id>_NN.ogg`); a random take that
 ## is never the one played last, pitch within +-3%, on the named `sfx` bus. No synthesis at runtime:
-## the two kill stings are pre-baked `kill_sting*.res` files (`CombatSfxSynth.build_kill_sting`, `bake.gd`).
+## the two kill stings are fixed `kill_sting*.res` files (no recorded take exists for them, #916).
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
@@ -35,12 +35,12 @@ const CUE_IMPACT_METAL := &"impact_metal"
 const CUE_KILL_STING := &"kill_sting"
 const CUE_KILL_STING_WEAKPOINT := &"kill_sting_weakpoint"
 
-## The kill stings (#745) are single pre-baked takes, not recorded files.
+## The kill stings (#745) are single fixed takes kept as `.res`: there is no recorded file for them.
 const STREAM_KILL_STING: AudioStreamWAV = preload("res://audio/sfx/combat/kill_sting.res")
 const STREAM_KILL_STING_WEAKPOINT: AudioStreamWAV = preload("res://audio/sfx/combat/kill_sting_weakpoint.res")
 ## Kill sting length: a 50 ms punch; the weakpoint variant adds a 40 ms ringing tail.
-const KILL_STING_S := CombatSfxSynth.KILL_STING_S
-const KILL_STING_TAIL_S := CombatSfxSynth.KILL_STING_TAIL_S
+const KILL_STING_S := 0.050
+const KILL_STING_TAIL_S := 0.040
 
 const TAKE_DIR := "res://audio/sfx/combat"
 ## cue -> sound id (files `<id>_NN.ogg`).

@@ -1,5 +1,7 @@
 # Anomaly: sound-effects list for ElevenLabs Sound Effects
 
+> #916: every id below has its recorded file, and the old synth code is deleted. Synth names in the table and in the migration notes are history: what each recording replaced.
+
 Source: `orch-roster` checkout at origin/main `6f07fca4` (2026-12-10). All paths are relative to `game/` unless they start with `design/` or `swarm/`. Music (Suno) and voice lines are excluded.
 
 Columns: **id** `sfx_<category>_<name>`; **what the player experiences**; **trigger** (signal or function, file:line); **current source** (synth function, baked file, or `none`); **dur** target in seconds; **loop**; **vars** = takes to generate (1-4); **prio**: P1 = combat core heard every few seconds, P2 = enemies, boss, world, abilities, P3 = UI, ambience, rare moments.

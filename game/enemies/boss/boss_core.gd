@@ -52,6 +52,12 @@ const RIG_INKED_PARTS: Array[String] = ["body", "frame"]
 const MODEL_SCALE := 1.16
 ## Valve hitbox height above the valve's base: the discharge funnel.
 const VALVE_HITBOX_LIFT_M := 1.4
+## The shell the player cannot walk into (#1970): [bottom, top, radius] in metres above the Core's
+## base, measured on `core.glb` at MODEL_SCALE. The petals' band is wider while they are on.
+const SHELL_BANDS: Array[Vector3] = [Vector3(0.0, 1.0, 4.2), Vector3(1.0, 2.0, 3.8),
+		Vector3(2.0, 3.0, 3.2), Vector3(3.0, 9.5, 2.3)]
+const PETAL_BAND := Vector3(3.5, 7.5, 2.8)
+const PLAYER_RADIUS_M := 0.4
 ## How fast the lids snap for the breath, and how fast they open for the finish.
 const IRIS_SNAP_SPEED := 20.0
 const IRIS_SLOW_SPEED := 3.0
@@ -161,6 +167,9 @@ var _valve_dark_mat: ShaderMaterial
 
 func _ready() -> void:
 	_build()
+	var push := ShellPush.new()
+	push.core = self
+	add_child(push)
 	set_physics_process(true)
 	Events.boss_phase_changed.connect(_on_boss_phase_changed)
 	Events.boss_started.connect(_on_boss_started)
@@ -541,6 +550,54 @@ func _physics_process(delta: float) -> void:
 			if _state_left <= 0.0:
 				_show_flame(false)
 				_end_attack()
+
+
+# ---- solid shell (#1970) --------------------------------------------------------------------
+
+## Pushes the player out after they have moved. A collider would also stop shots, bolts and enemy
+## sight rays, several of which use a full mask.
+class ShellPush extends Node:
+	var core: BossCore
+
+	func _ready() -> void:
+		process_physics_priority = 1 # after the player's own move
+
+	func _physics_process(_delta: float) -> void:
+		core.push_out_of_shell()
+
+
+## Moves a player who is inside the shell horizontally back to its surface. Not while the heart
+## sweeps: the swing has to reach them to hit them.
+func push_out_of_shell() -> void:
+	if _swinging and _swing_tell_left <= 0.0:
+		return
+	var player := _get_target() as CharacterBody3D
+	if player == null:
+		return
+	var from_axis: Vector3 = player.global_position - _body.global_position
+	var radius: float = _shell_radius(from_axis.y, from_axis.y + PLAYER_HEIGHT_M)
+	if radius <= 0.0:
+		return
+	var reach: float = radius + PLAYER_RADIUS_M
+	var flat := Vector3(from_axis.x, 0.0, from_axis.z)
+	var dist: float = flat.length()
+	if dist >= reach:
+		return
+	var out: Vector3 = flat / dist if dist > 0.01 else global_basis.z
+	player.global_position += out * (reach - dist)
+	var inward: float = minf(player.velocity.dot(out), 0.0)
+	player.velocity -= out * inward
+
+
+## The widest part of the shell between heights `low` and `high` above the base; 0 when clear of it.
+func _shell_radius(low: float, high: float) -> float:
+	var radius: float = 0.0
+	for band: Vector3 in SHELL_BANDS:
+		if high > band.x and low < band.y:
+			radius = maxf(radius, band.z)
+	if not _petals_down and high > PETAL_BAND.x and low < PETAL_BAND.y:
+		radius = maxf(radius, PETAL_BAND.z)
+	return radius
 
 
 # ---- pendulum swing -------------------------------------------------------------------------

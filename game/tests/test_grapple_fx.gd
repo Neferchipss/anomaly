@@ -7,7 +7,6 @@ extends RefCounted
 const GRAPPLE_FX_SCENE_PATH := "res://vfx/grapple/grapple_fx.tscn"
 const GRAPPLE_PROOF_SCENE_PATH := "res://vfx/grapple/grapple_fx_proof.tscn"
 const GrappleFxScript := preload("res://vfx/grapple/grapple_fx.gd")
-const GrappleSfxSynthScript := preload("res://audio/grapple/grapple_sfx_synth.gd")
 
 var _failed: Array[String] = []
 
@@ -144,30 +143,28 @@ func test_tuning_fields_and_shader_contract() -> void:
 	_cleanup_node(fx)
 
 
-func test_synthesized_audio_streams_valid_and_distinct() -> void:
-	var launch: AudioStreamWAV = GrappleSfxSynthScript.get_launch_stream()
-	var loop_s: AudioStreamWAV = GrappleSfxSynthScript.get_flight_loop_stream()
-	var arrival: AudioStreamWAV = GrappleSfxSynthScript.get_arrival_stream()
+func test_recorded_audio_streams_valid_and_distinct() -> void:
+	var fx: GrappleFxScript = _spawn_fx()
+	if fx == null:
+		return
+	var launch: AudioStream = fx.get_launch_stream()
+	var loop_s: AudioStream = fx.get_flight_loop_stream()
+	var arrival: AudioStream = fx.get_arrival_stream()
 
 	for pair: Array in [["launch", launch, 0.25], ["loop", loop_s, 0.25], ["arrival", arrival, 0.20]]:
 		var label: String = pair[0]
-		var stream: AudioStreamWAV = pair[1]
-		var min_dur: float = pair[2]
+		var stream := pair[1] as AudioStreamOggVorbis
 		if stream == null:
-			fail("%s stream is null" % label)
+			fail("%s stream is not a recorded Ogg" % label)
 			continue
-		var stats: Dictionary = GrappleSfxSynthScript.measure_stream(stream)
-		if float(stats["duration_s"]) < min_dur:
-			fail("%s duration too short: %s s" % [label, str(stats["duration_s"])])
-		if float(stats["rms"]) < 0.02:
-			fail("%s stream appears silent (rms=%s)" % [label, str(stats["rms"])])
-		if float(stats["peak"]) > 0.99:
-			fail("%s stream clips (peak=%s)" % [label, str(stats["peak"])])
+		if stream.get_length() < float(pair[2]):
+			fail("%s duration too short: %s s" % [label, str(stream.get_length())])
 
-	if loop_s != null and loop_s.loop_mode != AudioStreamWAV.LOOP_FORWARD:
-		fail("flight loop stream must use LOOP_FORWARD")
-	if launch != null and arrival != null and launch.data == arrival.data:
-		fail("launch and arrival streams must be distinct waveforms")
+	if loop_s is AudioStreamOggVorbis and not (loop_s as AudioStreamOggVorbis).loop:
+		fail("flight loop stream must loop")
+	if launch == arrival:
+		fail("launch and arrival streams must be distinct")
+	_cleanup_node(fx)
 
 
 func test_grapple_start_and_end_within_0_2_s() -> void:

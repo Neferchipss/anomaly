@@ -2,7 +2,6 @@ extends RefCounted
 
 const EXPLOSION_VFX_SCENE := preload("res://vfx/explosion/explosion_vfx.tscn")
 const ExplosionVfxScript := preload("res://vfx/explosion/explosion_vfx.gd")
-const SatchelBlastSynthScript := preload("res://audio/sfx/satchel_blast_synth.gd")
 
 const SHADER_FIREBALL := preload("res://shaders/vfx/spatial_vfx_comic_fireball.gdshader")
 const SHADER_FIREBALL_OUTLINE := preload("res://shaders/vfx/spatial_vfx_comic_fireball_outline.gdshader")
@@ -164,22 +163,14 @@ func test_low_quality_reduces_counts_and_skips_dynamic_light() -> void:
 
 
 func test_blast_sound_asset_exists_and_plays_on_explosion() -> void:
-	if not FileAccess.file_exists(SatchelBlastSynthScript.WAV_PATH):
-		fail("blast sound WAV missing at %s" % SatchelBlastSynthScript.WAV_PATH)
-		return
-
-	var loaded: Resource = load(SatchelBlastSynthScript.WAV_PATH)
-	if not (loaded is AudioStreamWAV):
-		fail("expected %s to load as AudioStreamWAV" % SatchelBlastSynthScript.WAV_PATH)
-		return
-
-	var wav: AudioStreamWAV = loaded as AudioStreamWAV
-	if wav.mix_rate != SatchelBlastSynthScript.SAMPLE_RATE:
-		fail("unexpected sample rate %d (expected %d)" % [wav.mix_rate, SatchelBlastSynthScript.SAMPLE_RATE])
-	if wav.data.size() < 4000:
-		fail("blast WAV data unexpectedly small (%d bytes)" % wav.data.size())
-	if wav.get_length() < 0.4 or wav.get_length() > 1.5:
-		fail("unexpected blast WAV duration %.3f s" % wav.get_length())
+	for n: int in [1, 2, 3]:
+		var path: String = "res://audio/sfx/abilities/sfx_satchel_blast_%02d.ogg" % n
+		var ogg := load(path) as AudioStreamOggVorbis
+		if ogg == null:
+			fail("blast take missing at %s" % path)
+			return
+		if ogg.get_length() < 0.4 or ogg.get_length() > 1.5:
+			fail("unexpected blast take duration %.3f s" % ogg.get_length())
 
 	var ctx: Dictionary = await _mount_vfx()
 	var vfx: ExplosionVfxScript = ctx["vfx"]

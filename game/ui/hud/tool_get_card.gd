@@ -6,8 +6,6 @@ extends CanvasLayer
 
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
 const ProgressScript := preload("res://player/progress.gd")
-const LedgerSynthScript := preload("res://audio/ledger_audio_synth.gd")
-const AudioBusesScript := preload("res://audio/audio_buses.gd")
 
 const SHOW_SECONDS := 2.5
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -22,7 +20,6 @@ var progress: ProgressScript
 var _gamepad: bool = false
 var _tool: StringName = &""
 var _time_left: float = 0.0
-var _sting: AudioStreamPlayer
 
 @onready var _root: Control = %Root
 @onready var _panel: Control = %Panel
@@ -33,13 +30,6 @@ var _sting: AudioStreamPlayer
 func _ready() -> void:
 	_panel.visible = false
 	set_process(false)
-	AudioBusesScript.ensure_loaded()
-	_sting = AudioStreamPlayer.new()
-	_sting.name = "Sting"
-	_sting.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
-	_sting.stream = LedgerSynthScript.build(&"mark")
-	_sting.volume_db = -8.0
-	add_child(_sting)
 	Events.tool_unlocked.connect(_on_tool_unlocked)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
@@ -106,8 +96,6 @@ func _on_tool_unlocked(tool: StringName) -> void:
 	_time_left = SHOW_SECONDS
 	_panel.visible = true
 	set_process(true)
-	if _sting.stream != null:
-		_sting.play()
 
 
 func _refresh() -> void:
