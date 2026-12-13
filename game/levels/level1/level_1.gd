@@ -129,15 +129,12 @@ const CAMP_SPOTS: Dictionary = {
 	"Culvert/TarpC2": Vector3(-5.45, 0.0, -81.9),
 }
 
-## #1976: invisible walls over the onboarding street's and the Dry Cistern's walls, so no climb, satchel or
-## grapple carries the player out of the level. Each is [min corner, max corner] in level space. Every box
-## starts at the top of the visible wall under it and ends at `BOUNDS_TOP_Y`.
+## #1976: invisible walls over the Dry Cistern's walls, so no climb, satchel or grapple carries the player out
+## of the level (the street has its own `Solids/SkyFence`). Each is [min corner, max corner] in level space and
+## starts at the top of the visible wall under it.
 const BOUNDS_TOP_Y := 40.0
 const BOUNDS: Array[Array] = [
-	# onboarding street: both sides, the wall behind the spawn, the wall over the cistern doorway
-	[Vector3(-6.6, 0.5, -154.1), Vector3(-6.0, BOUNDS_TOP_Y, 3.6)],
-	[Vector3(6.0, 0.5, -154.1), Vector3(6.6, BOUNDS_TOP_Y, 3.6)],
-	[Vector3(-6.6, 4.0, 3.0), Vector3(6.6, BOUNDS_TOP_Y, 3.6)],
+	# the wall over the cistern doorway
 	[Vector3(-6.6, 8.0, -154.1), Vector3(6.6, BOUNDS_TOP_Y, -153.5)],
 	# cistern: survey door frame, south, sides, north
 	[Vector3(-5.1, 7.5, -160.3), Vector3(5.1, BOUNDS_TOP_Y, -159.5)],
