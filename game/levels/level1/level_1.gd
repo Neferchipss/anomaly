@@ -353,6 +353,37 @@ func _ready() -> void:
 	InkHullMerge.merge(self)
 	_build_bounds()
 	_setup_streaming()
+	# Read now: once this level runs, play time counts up and the check no longer holds.
+	if Flyover.is_new_game_start(scene_file_path, get_node_or_null(^"/root/SaveSlots"), Progress.shared()):
+		_play_new_game_flyover.call_deferred()
+
+
+## Only the level being played opens with it, not one a test or a proof rig instanced.
+func _play_new_game_flyover() -> void:
+	if is_inside_tree() and get_tree().current_scene == self:
+		play_flyover()
+
+
+## #2027: takes the player's camera for the 8 s flyover; the controls wake when it lands.
+func play_flyover() -> Flyover:
+	var flyover := Flyover.new()
+	flyover.name = "Flyover"
+	add_child(flyover)
+	flyover.begin(self)
+	return flyover
+
+
+## Every piece drawn, for a camera in the air. `restore_streaming` undoes it.
+func show_all_pieces() -> void:
+	for piece_name: String in PIECE_ORDER:
+		var piece := get_node_or_null(NodePath(piece_name)) as Node3D
+		if piece != null:
+			piece.visible = true
+
+
+func restore_streaming() -> void:
+	if _streaming != null:
+		_streaming.update(_piece_index)
 
 
 func _build_bounds() -> void:

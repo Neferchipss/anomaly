@@ -4,6 +4,9 @@ extends Control
 ## bone-white silhouettes with a one-line hint. `open(level_id, title)` / `close()`; `closed` fires.
 ## Reads `Ledger.get_level` (set `ledger` / `skills` to use others, as tests do). Text comes from
 ## `remnant_catalog.gd` and `ledger_hints.gd`; labels below are UI wording only.
+## #2033: the Deadpump look. Kit fonts and plates: an enamel title plate, Saira headings and text,
+## found names on steel, missing ones on shut (corrugated) metal, a rust BACK plate, a thin cream
+## outline round the page and each Remnant view, kit bolts for nails. BACK is the one glow.
 
 signal closed()
 
@@ -19,6 +22,11 @@ const BONE := Color("d9d2c3")
 const BONE_DIM := Color("8f8a80")
 const TAN := Color("d2bb8d")
 const ModelView := preload("res://ui/ledger/remnant_model_view.gd")
+const KitTheme := preload("res://ui/kit/deadpump_theme.tres")
+const CREAM := Color(0.96, 0.90, 0.80)
+const PAGE_BG := Color(0.098, 0.059, 0.071, 0.97)
+const SHUT_TEXT := Color(0.94, 0.78, 0.83)
+const HINT_TEXT := Color(0.80, 0.72, 0.74)
 ## #1075 board backing per level: [backing, rim] from kb/art-bible.md -> Palette by zone (shadow, base).
 ## Level 3 (The Street): ochre with a warm shadow rim (approved in #1057).
 const BOARD_COLORS := {
@@ -38,7 +46,7 @@ const MISSING_SECRET_TOOLS: Dictionary[StringName, StringName] = {
 const SLOT_WIDTH := 170.0
 const SALVAGE_ROW_WIDTH := 1070.0
 const LABEL_TITLE := "Ledger"
-const LABEL_CLOSE := "Back"
+const LABEL_CLOSE := "BACK"
 const LABEL_POINT_EARNED := "Point earned"
 const LABEL_MARKS := "Marks"
 const SECTION_SALVAGE := "Salvage"
@@ -53,23 +61,26 @@ var level_id: StringName = &""
 var _panel: PanelContainer
 var _body: VBoxContainer
 var _close_button: Button
+var _header: HBoxContainer
 var _title := ""
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	theme = KitTheme
 	_panel = PanelContainer.new()
 	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color("1b1517")
-	box.border_color = TAN
-	box.set_border_width_all(4)
+	box.bg_color = PAGE_BG
+	box.border_color = CREAM
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(3)
 	box.set_content_margin_all(18)
 	_panel.add_theme_stylebox_override("panel", box)
 	add_child(_panel)
 	_body = VBoxContainer.new()
-	_body.add_theme_constant_override("separation", 8)
+	_body.add_theme_constant_override("separation", 6)
 	_panel.add_child(_body)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
@@ -121,13 +132,25 @@ func refresh() -> void:
 		lower.add_child(_section(SECTION_SECRETS, secrets))
 	lower.add_child(_section(SECTION_CONTRABAND, _contraband_slots(items.get("contraband", []))))
 	_body.add_child(lower)
-	_close_button = Button.new()
+	var back := MetalPlate.new()
+	back.kind = "rust"
+	back.seed = 11
+	back.slant_deg = 1.5
+	back.add_theme_font_size_override(&"font_size", 20)
+	back.custom_minimum_size = Vector2(130.0, 0.0)
+	var back_box: StyleBoxEmpty = PlateArt.text_box(back.slant_deg)
+	back_box.content_margin_top = 6.0
+	back_box.content_margin_bottom = 6.0
+	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
+		back.add_theme_stylebox_override(style, back_box)
+	_close_button = back
 	_close_button.name = "CloseButton"
 	_close_button.text = LABEL_CLOSE
 	_close_button.focus_mode = Control.FOCUS_ALL
-	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_close_button.pressed.connect(close)
-	_body.add_child(_close_button)
+	# BACK sits at the right of the title row, so the page keeps its height (#2033).
+	_header.add_child(_close_button)
 	_close_button.set_meta(UiSfx.META, &"")
 	UiSfx.hook(_close_button)
 	# The page sits over the main menu, whose buttons stay visible behind it: no pad direction may
@@ -221,24 +244,40 @@ func tool_icon_visible(slot_tool: StringName) -> bool:
 
 func _build_header(data: Dictionary) -> void:
 	var top := HBoxContainer.new()
+	top.name = "Header"
+	top.add_theme_constant_override("separation", 18)
+	_header = top
 	_body.add_child(top)
 	var heading: String = "%s · %s" % [LABEL_TITLE, _title] if _title != "" else LABEL_TITLE
-	var title := _label(heading, 28, PAPER)
+	var title := PlateLabel.new()
+	title.kind = "enamel"
+	title.seed = 5
+	title.slant_deg = -1.5
+	title.text = heading.to_upper()
+	title.add_theme_font_size_override(&"font_size", 24)
+	var title_box: StyleBoxEmpty = PlateArt.text_box(title.slant_deg)
+	title_box.content_margin_top = 6.0
+	title_box.content_margin_bottom = 6.0
+	title.add_theme_stylebox_override(&"normal", title_box)
 	title.name = "TitleLabel"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	top.add_child(title)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(gap)
 	var marks: Dictionary = data.get("marks", {})
 	var ticks := _label("%s: %s %s · %s %s · Secret %s" % [LABEL_MARKS,
 		SECTION_SALVAGE, _tick(marks.get("salvage", false)),
 		SECTION_REMNANTS, _tick(marks.get("remnants", false)),
-		_tick(marks.get("secret", false))], 16, TAN)
+		_tick(marks.get("secret", false))], 16, CREAM)
 	ticks.name = "MarksLabel"
+	ticks.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(ticks)
 	var card := _label(LevelRowScript.format_card(data), 16, BONE)
 	card.name = "CardLabel"
 	_body.add_child(card)
 	if data.get("mark_done", false) and _point_paid():
-		var earned := _label(LABEL_POINT_EARNED, 16, TAN)
+		var earned := _label(LABEL_POINT_EARNED, 16, CREAM)
 		earned.name = "PointEarnedLabel"
 		_body.add_child(earned)
 
@@ -266,15 +305,15 @@ func _section(heading: String, slots: Array[Dictionary]) -> Container:
 	if compact:
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", 16)
-		head.add_child(_label(heading, 20, PAPER))
-		var shared := _label(Hints.SALVAGE_HINT, 12, BONE_DIM, true)
+		head.add_child(_heading(heading))
+		var shared := _label(Hints.SALVAGE_HINT, 12, HINT_TEXT, true)
 		shared.name = "SharedHintLabel"
 		head.add_child(shared)
 		v.add_child(head)
 		for slot: Dictionary in slots:
 			slot["hint"] = ""
 	else:
-		v.add_child(_label(heading, 20, PAPER))
+		v.add_child(_heading(heading))
 	var grid := GridContainer.new()
 	grid.name = "Slots"
 	match heading:
@@ -309,7 +348,7 @@ func _board(grid: Control) -> Control:
 	var style := StyleBoxFlat.new()
 	style.bg_color = colors[0]
 	style.border_color = colors[1]
-	style.set_border_width_all(3)
+	style.set_border_width_all(2)
 	style.set_content_margin_all(8)
 	board.add_theme_stylebox_override("panel", style)
 	board.set_meta(&"backing", colors[0])
@@ -324,25 +363,19 @@ func _slot_node(slot: Dictionary, width: float = SLOT_WIDTH) -> Control:
 	node.name = "Found" if found else "Missing"
 	node.set_meta(&"found", found)
 	node.custom_minimum_size = Vector2(width, 0.0)
-	var name_label := _label(str(slot["name"]), 15, INK if found else BONE, true)
+	var name_label := _label(str(slot["name"]), 15, INK if found else SHUT_TEXT, true)
 	name_label.name = "NameLabel"
 	node.add_child(name_label)
-	if found:
+	_on_plate(name_label, &"steel" if found else &"shut")
+	if not found and str(slot["hint"]) != "":
 		var plate := StyleBoxFlat.new()
-		plate.bg_color = TAN
-		plate.set_content_margin_all(3)
-		name_label.add_theme_stylebox_override("normal", plate)
-	else:
-		var plate := StyleBoxFlat.new()
-		plate.bg_color = Color("2a2326")
-		plate.border_color = BONE_DIM
+		plate.bg_color = PAGE_BG
+		plate.border_color = Color(CREAM, 0.55)
 		plate.set_border_width_all(1)
-		plate.set_content_margin_all(3)
-		name_label.add_theme_stylebox_override("normal", plate)
-		if str(slot["hint"]) != "":
-			node.add_child(_hint_label(str(slot["hint"]), width, plate))
+		plate.set_content_margin_all(4)
+		node.add_child(_hint_label(str(slot["hint"]), width, plate))
 	if tool_icon_visible(slot.get("tool", &"")):
-		var icon := _label("⚙", 15, TAN)
+		var icon := _label("⚙", 15, CREAM)
 		icon.name = "ToolIcon"
 		node.add_child(icon)
 	if slot.get("model", false):
@@ -361,7 +394,7 @@ func _slot_node(slot: Dictionary, width: float = SLOT_WIDTH) -> Control:
 
 
 func _hint_label(text: String, width: float, plate: StyleBox) -> Label:
-	var hint := _label(text, 12, BONE_DIM, true)
+	var hint := _label(text, 12, HINT_TEXT, true)
 	hint.name = "HintLabel"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(width - 10.0, 0.0)
@@ -377,30 +410,60 @@ func _nailed_model(mesh_id: String) -> Control:
 	holder.custom_minimum_size = Vector2(ModelView.VIEW_SIZE)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(ModelView.make(mesh_id))
-	var nail := Panel.new()
+	# The same thin cream outline as the page, then one kit bolt for the nail.
+	var frame := Panel.new()
+	frame.name = "Frame"
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame_style := StyleBoxFlat.new()
+	frame_style.draw_center = false
+	frame_style.border_color = Color(CREAM, 0.7)
+	frame_style.set_border_width_all(1)
+	frame.add_theme_stylebox_override("panel", frame_style)
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.add_child(frame)
+	var nail := TextureRect.new()
 	nail.name = "Nail"
 	nail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var nail_style := StyleBoxFlat.new()
-	nail_style.bg_color = BONE_DIM
-	nail_style.border_color = INK
-	nail_style.set_border_width_all(2)
-	nail_style.set_corner_radius_all(6)
-	nail.add_theme_stylebox_override("panel", nail_style)
-	nail.size = Vector2(12.0, 12.0)
-	nail.position = Vector2(ModelView.VIEW_SIZE.x * 0.5 - 6.0, 2.0)
+	nail.texture = PlateArt.BOLT
+	nail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	nail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	nail.size = Vector2(14.0, 14.0)
+	nail.position = Vector2(ModelView.VIEW_SIZE.x * 0.5 - 7.0, 2.0)
 	holder.add_child(nail)
 	return holder
 
 
-func _label(text: String, font_size: int, color: Color, plain: bool = false) -> Label:
+## Saira body text from the kit theme. `plain` is kept for callers; nothing is outlined on the dark page.
+func _label(text: String, font_size: int, color: Color, _plain: bool = false) -> Label:
 	var l := Label.new()
+	l.theme_type_variation = &"Body"
 	l.text = text
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
-	if not plain:
-		l.add_theme_color_override("font_outline_color", INK)
-		l.add_theme_constant_override("outline_size", 4)
 	return l
+
+
+## A section heading in the kit's Saira heading style.
+func _heading(text: String) -> Label:
+	var l := Label.new()
+	l.theme_type_variation = &"Heading"
+	l.text = text.to_upper()
+	l.add_theme_font_size_override("font_size", 17)
+	return l
+
+
+## Puts a kit plate of `kind` behind a small label (the plate's own margins are for big plates).
+func _on_plate(label: Label, kind: StringName) -> void:
+	var art := PlateArt.new()
+	art.kind = kind
+	art.plate_seed = label.text.hash() & 0xff
+	label.add_child(art, false, Node.INTERNAL_MODE_FRONT)
+	var box := StyleBoxEmpty.new()
+	box.content_margin_left = 10.0
+	box.content_margin_right = 10.0
+	box.content_margin_top = 3.0
+	box.content_margin_bottom = 3.0
+	label.add_theme_stylebox_override("normal", box)
 
 
 func _fit_to_viewport() -> void:

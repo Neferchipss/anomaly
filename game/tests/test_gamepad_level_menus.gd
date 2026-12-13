@@ -202,8 +202,7 @@ func _walk_upgrades(screen: UpgradesScreen) -> void:
 		await _press(JOY_BUTTON_DPAD_LEFT)
 	_expect_focus(first, "d-pad left back to the first card")
 	await _push_stick(JOY_AXIS_LEFT_X, 1.0)
-	if _column_of(screen, _focus()) != SkillTree.COLUMNS[1]:
-		fail("stick right did not snap to the second column: %s" % _name_of(_focus()))
+	_expect_focus(screen.card(&"scavenger"), "stick right snaps to the card beside")
 	await _push_stick(JOY_AXIS_LEFT_X, -1.0)
 	_expect_focus(first, "stick left back")
 
@@ -212,7 +211,9 @@ func _walk_upgrades(screen: UpgradesScreen) -> void:
 		fail("A did not buy the focused card")
 	_expect_focus(first, "focus stays on the bought card")
 	await _press(JOY_BUTTON_DPAD_DOWN)
-	_expect_focus(screen.card(&"scavenger"), "d-pad down to the card below")
+	_expect_focus(screen.card(&"chain_feed"), "d-pad down the tree")
+	await _press(JOY_BUTTON_DPAD_DOWN)
+	_expect_focus(screen.card(&"deadeye"), "d-pad down to the pick-one row")
 	await _press(JOY_BUTTON_DPAD_DOWN)
 	_expect_focus(screen.get_node("%RefundButton") as Control, "d-pad down to REFUND ALL")
 	await _press(JOY_BUTTON_A)
