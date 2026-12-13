@@ -269,3 +269,42 @@ func _count_subtree_nodes(node: Node) -> int:
 	for child: Node in node.get_children():
 		count += _count_subtree_nodes(child)
 	return count
+
+
+## Swaps in a stub scene the way a level change does, then puts the test runner's scene back.
+func _change_scene(tree: SceneTree) -> void:
+	var previous: Node = tree.current_scene
+	var stub := Node3D.new()
+	tree.change_scene_to_node(stub)
+	await tree.scene_changed
+	await tree.process_frame
+	if is_instance_valid(previous) and previous.is_inside_tree():
+		tree.current_scene = previous
+	if is_instance_valid(stub):
+		if stub.is_inside_tree():
+			stub.get_parent().remove_child(stub)
+		stub.free()
+
+
+func test_scene_change_and_restart_leave_no_bullet_holes() -> void:
+	var ctx: Dictionary = _mount_vfx()
+	var tree: SceneTree = ctx["tree"]
+	var vfx: GunfireVfxScript = ctx["vfx"]
+
+	Events.hit_landed.emit(null, Vector3(0, 1.5, -6), Vector3.BACK, 0.0, false, false)
+	Events.hit_landed.emit(null, Vector3(0.4, 1.5, -6), Vector3.BACK, 0.0, false, false)
+	if vfx.get_active_decal_count() != 2:
+		fail("setup should leave 2 bullet holes, got %d" % vfx.get_active_decal_count())
+	await _change_scene(tree)
+	if vfx.get_active_decal_count() != 0 or vfx.get_active_world_particle_count() != 0:
+		fail("a new scene should start with no bullet holes or sparks (holes=%d particles=%d)" % [
+			vfx.get_active_decal_count(), vfx.get_active_world_particle_count()])
+
+	Events.hit_landed.emit(null, Vector3(0, 1.5, -6), Vector3.BACK, 0.0, false, false)
+	if vfx.get_active_decal_count() != 1:
+		fail("bullet holes should still stamp after a scene change, got %d" % vfx.get_active_decal_count())
+	Events.restart_requested.emit()
+	if vfx.get_active_decal_count() != 0:
+		fail("a same-scene restart should clear bullet holes, got %d" % vfx.get_active_decal_count())
+
+	_unmount(ctx)

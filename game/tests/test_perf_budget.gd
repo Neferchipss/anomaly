@@ -661,11 +661,6 @@ func test_enemy_scenes_within_budget() -> void:
 # Texture import settings
 # ----------------------------------------------------------------------------------------------
 
-## Textures Godot extracts from a model on a fresh import. They are not in the repo, so whether they exist
-## depends on the machine's import cache; `brute.glb` itself is not used by the game.
-const EXTRACTED_PREFIXES: Array[String] = ["res://art/enemies/brute/brute_brute_"]
-
-
 func test_texture_imports() -> void:
 	var measuring: bool = _measure_on()
 	var imports: Array[String] = []
@@ -676,8 +671,6 @@ func test_texture_imports() -> void:
 	var oversize: Array[String] = []
 	for imp: String in imports:
 		var tex: String = imp.trim_suffix(".import")
-		if EXTRACTED_PREFIXES.any(func(prefix: String) -> bool: return tex.begins_with(prefix)):
-			continue
 		var cfg := ConfigFile.new()
 		if cfg.load(imp) != OK:
 			fail("%s: could not parse" % imp)

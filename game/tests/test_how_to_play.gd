@@ -182,6 +182,22 @@ static func _section(text: String, heading: String) -> String:
 	return "\n".join(out)
 
 
+## #1625: one-press grapple with early release, the satchel blast jump, and the respawn health floor.
+func test_guide_teaches_grapple_release_satchel_jump_and_respawn_health() -> void:
+	var text := _guide_text()
+	for want: String in [
+		"The grapple is one press",
+		"`jump` during the pull lets go early and throws you upward",
+		"The satchel is thrown",
+		"press it again to detonate",
+		"blasts you upward with no self-damage",
+	]:
+		if not text.contains(want):
+			fail("the guide does not say '%s'" % want)
+	if not _section(_guide_text(), "## Dying and retrying").contains("at least half health"):
+		fail("'Dying and retrying' does not say you come back with at least half health")
+
+
 ## A Tune.data number as the guide writes it: whole numbers without ".0".
 static func _num(value: float) -> String:
 	if is_equal_approx(value, roundf(value)):
