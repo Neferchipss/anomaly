@@ -891,6 +891,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -12.8)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.0
 omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="GrapplePoints" type="Node3D" parent="."]
 
@@ -993,6 +996,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 5.0
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -18.0)
@@ -1000,6 +1006,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 5.0
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.9, -19.4)
@@ -1007,6 +1016,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 5.0
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Lamp04" type="OmniLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.9, -20.8)
@@ -1014,6 +1026,9 @@ light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 omni_range = 5.0
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps"]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 4.0, -19.0)
@@ -1022,6 +1037,9 @@ light_energy = 0.5
 spot_range = 5.0
 spot_angle = 38.0
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Decals" type="Node3D" parent="."]
 
