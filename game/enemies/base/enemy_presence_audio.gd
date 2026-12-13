@@ -1,19 +1,27 @@
 class_name EnemyPresenceAudio
 extends AudioStreamPlayer3D
 ## Positional looping presence cue attached to an `EnemyBase` (#231).
-## Synthesizes a distinct seamless mono loop via `EnemyAudioSynth`, routes through the named `SFX` bus,
+## Plays a recorded seamless mono loop (the scene sets `stream`, else `cue_id` picks the take), routes through
+## the named `SFX` bus,
 ## coordinates with `EnemyAudioLoopPool` to obey `Tune.data.enemy_audio_max_loops`, and stops
 ## immediately when the owning enemy dies or leaves the scene tree.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const SynthScript := preload("res://enemies/base/enemy_audio_synth.gd")
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 const PoolScript := preload("res://enemies/base/enemy_audio_loop_pool.gd")
 
 const PANNING_STRENGTH := 1.25
+const CUE_JACKAL_CLAW := &"jackal_claw"
+const CUE_JACKAL_POUNCER := &"jackal_pouncer"
+## cue -> recorded loop id (`res://audio/sfx/enemies/<id>_NN.ogg`).
+const CUE_TAKES := {
+	CUE_JACKAL_CLAW: &"sfx_enemy_claw_presence_loop",
+	CUE_JACKAL_POUNCER: &"sfx_enemy_pouncer_hiss_loop",
+}
 
 signal loop_state_changed(is_active: bool)
 
-## Cue identifier looked up in `EnemyAudioSynth` (e.g. `&"jackal_claw"`, `&"jackal_pouncer"`).
+## Cue identifier looked up in `CUE_TAKES` (e.g. `&"jackal_claw"`, `&"jackal_pouncer"`).
 @export var cue_id: StringName = &""
 ## Optional per-enemy mix trim (dB) added to `Tune.data.enemy_audio_loop_volume_db`.
 @export_range(-18.0, 6.0, 0.5) var volume_offset_db: float = 0.0
@@ -143,8 +151,9 @@ func _configure_player() -> void:
 	attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 	panning_strength = PANNING_STRENGTH
 	max_db = 0.0
-	if stream == null and not cue_id.is_empty():
-		stream = SynthScript.get_cue_stream(cue_id)
+	if stream == null and CUE_TAKES.has(cue_id):
+		var takes: Array = TakesScript.load_takes(CUE_TAKES[cue_id], true)
+		stream = takes[0] if not takes.is_empty() else null
 	_apply_tuning()
 
 

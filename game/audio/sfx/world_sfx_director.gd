@@ -129,8 +129,7 @@ func _is_cue_source(node: Node) -> bool:
 	return node.has_signal(&"checkpoint_saved") or node.has_signal(&"level_finished") \
 			or node.has_signal(&"snapped") or node.has_signal(&"hit_held") \
 			or node.has_signal(&"hang_time_started") or node.has_signal(&"satchel_returned") \
-			or (node.has_signal(&"opened") and &"secret_id" in node) \
-			or node.has_method(&"controls_for")
+			or (node.has_signal(&"opened") and &"secret_id" in node)
 
 
 func _hook(node: Node) -> void:
@@ -151,11 +150,6 @@ func _hook(node: Node) -> void:
 		_connect(node, &"satchel_returned", _play_flat.bind(&"sfx_skill_return_charge"))
 	elif node.has_signal(&"opened") and &"secret_id" in node:
 		_connect(node, &"opened", _on_secret_opened.bind(node))
-	elif node.has_method(&"controls_for"):
-		# the tool card's synth sting is replaced by `sfx_pickup_tool_unlock`, which plays on every unlock
-		var sting := node.get_node_or_null(^"Sting") as AudioStreamPlayer
-		if sting != null:
-			sting.stream = null
 	elif node is ChuteScript:
 		_connect(node, &"tell_started", _on_tell_started.bind(node))
 		_connect(node, &"spawned", _on_spawned.bind(node))

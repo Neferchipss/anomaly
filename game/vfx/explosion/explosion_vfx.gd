@@ -20,11 +20,9 @@ const SHADER_STAR := preload("res://shaders/vfx/spatial_vfx_comic_blast_star.gds
 const SHADER_DEBRIS := preload("res://shaders/vfx/spatial_vfx_comic_gib.gdshader")
 const SHADER_DEBRIS_OUTLINE := preload("res://shaders/vfx/spatial_vfx_comic_gib_outline.gdshader")
 const SHADER_EMBER := preload("res://shaders/vfx/spatial_vfx_impact_burst.gdshader")
-const SatchelBlastSynthScript := preload("res://audio/sfx/satchel_blast_synth.gd")
 
 const MoveSfx := preload("res://audio/sfx/move_sfx.gd")
 const BLAST_ID := &"sfx_satchel_blast"
-const BLAST_WAV_PATH := "res://audio/sfx/satchel_blast.wav"
 const MAX_VISUAL_DURATION_S := 0.78
 const LOBES_PER_BLAST := 9
 const LOBES_PER_BLAST_LOW := 5
@@ -304,11 +302,7 @@ func _load_blast_stream() -> AudioStream:
 	var takes: Array = MoveSfx.takes(BLAST_ID)
 	if not takes.is_empty():
 		return takes[0]
-	if ResourceLoader.exists(BLAST_WAV_PATH):
-		var loaded: Resource = load(BLAST_WAV_PATH)
-		if loaded is AudioStream:
-			return loaded as AudioStream
-	return SatchelBlastSynthScript.get_cached_stream()
+	return null
 
 
 func _resolve_sfx_bus() -> StringName:

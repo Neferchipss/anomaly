@@ -2,7 +2,7 @@ extends RefCounted
 ## Headless tests for the player's footsteps, jump clank and landing thump (#607).
 
 const AudioScript := preload("res://audio/player/player_movement_audio.gd")
-const SynthScript := preload("res://audio/player/player_sfx_synth.gd")
+const MoveSfx := preload("res://audio/sfx/move_sfx.gd")
 const PlayerScene := preload("res://player/player.tscn")
 
 var _failed: Array[String] = []
@@ -55,12 +55,11 @@ func test_steps_alternate_variants_and_metal_picks_the_metal_set() -> void:
 	_run(audio, 1.0, 10.5, false)
 	_run(audio, 1.0, 10.5, true)
 	_check(seen.size() >= 4 and seen[0] == false and seen[seen.size() - 1] == true, "metal flag not carried: %s" % [seen])
-	_check(SynthScript.get_step(0, true) != SynthScript.get_step(0, false), "metal and dust must be different sounds")
-	_check(SynthScript.get_step(0, false) != SynthScript.get_step(1, false), "the two variants must differ")
-	_check(SynthScript.get_step(0, true) == SynthScript.get_step(0, true), "streams are cached")
-	var played: Array[AudioStream] = []
-	for v: int in 2:
-		played.append(SynthScript.get_step(v, false))
+	var metal_takes: Array = MoveSfx.takes(&"sfx_player_footstep_metal")
+	var sand_takes: Array = MoveSfx.takes(&"sfx_player_footstep_sand")
+	_check(not metal_takes.is_empty() and not sand_takes.is_empty() and metal_takes[0] != sand_takes[0],
+			"metal and sand must be different recordings")
+	_check(metal_takes.size() >= 2 and metal_takes[0] != metal_takes[1], "metal needs two different takes")
 	_check(Tune.data.player_footstep_db <= -17.0, "steps must stay quiet")
 	audio.free()
 
@@ -96,15 +95,11 @@ func test_a_real_player_has_the_node_and_no_sound_while_idle() -> void:
 	player.free()
 
 
-func test_sounds_are_short_mono_and_unclipped() -> void:
-	var all: Array[AudioStreamWAV] = [SynthScript.get_jump(), SynthScript.get_landing()]
-	for v: int in 2:
-		for metal: bool in [false, true]:
-			all.append(SynthScript.get_step(v, metal))
-	for wav: AudioStreamWAV in all:
-		_check(not wav.stereo, "must be mono")
-		_check(wav.get_length() > 0.05 and wav.get_length() < 0.5, "length %.2f out of range" % wav.get_length())
-		var peak: int = 0
-		for i: int in wav.data.size() / 2:
-			peak = maxi(peak, absi(wav.data.decode_s16(i * 2)))
-		_check(peak > 20000 and peak < 32000, "peak %d" % peak)
+func test_sounds_are_short_recorded_takes() -> void:
+	for id: StringName in [&"sfx_player_jump", &"sfx_player_land_soft", &"sfx_player_land_hard",
+			&"sfx_player_footstep_sand", &"sfx_player_footstep_metal"]:
+		var takes: Array = MoveSfx.takes(id)
+		_check(not takes.is_empty(), "no take for %s" % id)
+		for take: AudioStream in takes:
+			_check(take is AudioStreamOggVorbis, "%s is not a recorded Ogg" % id)
+			_check(take.get_length() > 0.05 and take.get_length() < 0.6, "%s length %.2f out of range" % [id, take.get_length()])

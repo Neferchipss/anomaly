@@ -6,7 +6,7 @@ extends "res://levels/arena/arena_door.gd"
 ## open upward over `Tune.data.blast_shutter_open_time_s` with a hydraulic hiss on the `SFX` bus.
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const PropSfxSynthScript := preload("res://levels/props/arena_prop_sfx_synth.gd")
+const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
 const PropWeld := preload("res://levels/props/prop_weld.gd")
 
 signal hiss_played()
@@ -157,7 +157,7 @@ func _setup_hiss_audio() -> void:
 	if _hiss_audio == null:
 		return
 	_hiss_audio.bus = AudioBusesScript.resolve_bus_name(AudioBusesScript.BUS_SFX)
-	_hiss_audio.stream = PropSfxSynthScript.get_shutter_hiss_stream()
+	_hiss_audio.stream = WorldSfx.next(&"sfx_world_shutter_open")
 	_hiss_audio.volume_db = Tune.data.blast_shutter_hiss_volume_db
 
 

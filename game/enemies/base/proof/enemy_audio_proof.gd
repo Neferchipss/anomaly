@@ -3,7 +3,7 @@ extends Node3D
 ## Interactive test & proof scene for enemy positional audio loops (#231).
 ## Stages 8 enemies (5 Jackal Claws + 3 Jackal Pouncers) around a central listener, including
 ## threats directly behind the player, proving:
-## - Distinct synthesized looping positional cues for Claw (low-mid pant/skitter) vs Pouncer (high-mid valve hiss)
+## - Distinct recorded looping positional cues for Claw (low-mid pant/skitter) vs Pouncer (high-mid valve hiss)
 ## - Strict simultaneous cap from `Tune.data.enemy_audio_max_loops` (default 3/8 active) with type diversity
 ## - Immediate stop on death with automatic voice-slot handoff to the next waiting enemy
 ##
@@ -13,7 +13,7 @@ extends Node3D
 
 const ClawScene := preload("res://enemies/jackal_claw/jackal_claw.tscn")
 const PouncerScene := preload("res://enemies/jackal_pouncer/jackal_pouncer.tscn")
-const SynthScript := preload("res://enemies/base/enemy_audio_synth.gd")
+const TakesScript := preload("res://audio/enemy_sfx_takes.gd")
 const PoolScript := preload("res://enemies/base/enemy_audio_loop_pool.gd")
 const PresenceScript := preload("res://enemies/base/enemy_presence_audio.gd")
 const ComicCompositor := preload("res://shaders/comic/comic_compositor.tres")
@@ -44,49 +44,10 @@ var _ring_pulse_t: float = 0.0
 var _hud_layer: CanvasLayer
 var _cap_label: Label
 var _bus_label: Label
-var _sep_label: Label
 var _death_label: Label
 var _voice_table_label: Label
 var _claw_badge: Label
 var _pouncer_badge: Label
-var _claw_plot: Control
-var _pouncer_plot: Control
-
-
-class LoopWaveformPlot:
-	extends Control
-
-	const BG_COLOR := Color(0.07, 0.06, 0.07, 0.96)
-	const GRID_COLOR := Color(0.24, 0.21, 0.20, 0.65)
-	const BORDER_COLOR := Color("#141012")
-
-	var _bins: PackedFloat32Array = PackedFloat32Array()
-	var _wave_color: Color = Color("#ffb21f")
-
-	func set_waveform(bins: PackedFloat32Array, color: Color) -> void:
-		_bins = bins
-		_wave_color = color
-		queue_redraw()
-
-	func _draw() -> void:
-		var rect := Rect2(Vector2.ZERO, size)
-		draw_rect(rect, BG_COLOR, true)
-		var mid_y: float = size.y * 0.5
-		draw_line(Vector2(2.0, mid_y), Vector2(size.x - 2.0, mid_y), GRID_COLOR, 1.0)
-		if not _bins.is_empty():
-			var count: int = _bins.size()
-			var inner_w: float = maxf(size.x - 10.0, 1.0)
-			var step_x: float = inner_w / float(count)
-			var bar_w: float = maxf(step_x - 1.5, 2.0)
-			var max_h: float = maxf(size.y * 0.42, 2.0)
-			for i: int in count:
-				var amp: float = clampf(_bins[i], 0.03, 1.0)
-				var h: float = amp * max_h
-				var x: float = 5.0 + float(i) * step_x
-				draw_rect(Rect2(x, mid_y - h, bar_w, h * 2.0), _wave_color, true)
-		draw_rect(rect, BORDER_COLOR, false, 2.0)
-
-
 func _ready() -> void:
 	_apply_comic_compositor()
 	pool = get_node_or_null(^"EnemyAudioLoopPool") as PoolScript
@@ -125,9 +86,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_K:
 			kill_nearest_active_enemy()
 		KEY_1:
-			_solo_cue(SynthScript.CUE_JACKAL_CLAW)
+			_solo_cue(PresenceScript.CUE_JACKAL_CLAW)
 		KEY_2:
-			_solo_cue(SynthScript.CUE_JACKAL_POUNCER)
+			_solo_cue(PresenceScript.CUE_JACKAL_POUNCER)
 		KEY_R:
 			_spawn_eight_enemy_pack()
 			_refresh_visuals_and_hud()
@@ -217,14 +178,14 @@ func _spawn_eight_enemy_pack() -> void:
 	# 8 enemies around PlayerAnchor(2.2, 0, 2.0): 5 Jackal Claws + 3 Jackal Pouncers.
 	# Closest 3 include Claw behind-left, Pouncer behind-right, and Claw ahead -> 3 active, 5 capped.
 	var roster: Array[Dictionary] = [
-		{"name": "Claw #1 (Behind-L)", "scene": ClawScene, "cue": SynthScript.CUE_JACKAL_CLAW, "pos": Vector3(0.4, 0.0, 5.2)},
-		{"name": "Pouncer #1 (Behind-R)", "scene": PouncerScene, "cue": SynthScript.CUE_JACKAL_POUNCER, "pos": Vector3(5.3, 0.0, 4.7)},
-		{"name": "Claw #2 (Front)", "scene": ClawScene, "cue": SynthScript.CUE_JACKAL_CLAW, "pos": Vector3(2.3, 0.0, -2.5)},
-		{"name": "Claw #3 (Flank-L)", "scene": ClawScene, "cue": SynthScript.CUE_JACKAL_CLAW, "pos": Vector3(-1.9, 0.0, -1.6)},
-		{"name": "Pouncer #2 (Flank-R)", "scene": PouncerScene, "cue": SynthScript.CUE_JACKAL_POUNCER, "pos": Vector3(7.1, 0.0, -1.5)},
-		{"name": "Claw #4 (Far-Back-L)", "scene": ClawScene, "cue": SynthScript.CUE_JACKAL_CLAW, "pos": Vector3(-2.1, 0.0, 7.2)},
-		{"name": "Claw #5 (Far-Front)", "scene": ClawScene, "cue": SynthScript.CUE_JACKAL_CLAW, "pos": Vector3(6.2, 0.0, -5.2)},
-		{"name": "Pouncer #3 (Far-Back-R)", "scene": PouncerScene, "cue": SynthScript.CUE_JACKAL_POUNCER, "pos": Vector3(8.2, 0.0, 7.2)},
+		{"name": "Claw #1 (Behind-L)", "scene": ClawScene, "cue": PresenceScript.CUE_JACKAL_CLAW, "pos": Vector3(0.4, 0.0, 5.2)},
+		{"name": "Pouncer #1 (Behind-R)", "scene": PouncerScene, "cue": PresenceScript.CUE_JACKAL_POUNCER, "pos": Vector3(5.3, 0.0, 4.7)},
+		{"name": "Claw #2 (Front)", "scene": ClawScene, "cue": PresenceScript.CUE_JACKAL_CLAW, "pos": Vector3(2.3, 0.0, -2.5)},
+		{"name": "Claw #3 (Flank-L)", "scene": ClawScene, "cue": PresenceScript.CUE_JACKAL_CLAW, "pos": Vector3(-1.9, 0.0, -1.6)},
+		{"name": "Pouncer #2 (Flank-R)", "scene": PouncerScene, "cue": PresenceScript.CUE_JACKAL_POUNCER, "pos": Vector3(7.1, 0.0, -1.5)},
+		{"name": "Claw #4 (Far-Back-L)", "scene": ClawScene, "cue": PresenceScript.CUE_JACKAL_CLAW, "pos": Vector3(-2.1, 0.0, 7.2)},
+		{"name": "Claw #5 (Far-Front)", "scene": ClawScene, "cue": PresenceScript.CUE_JACKAL_CLAW, "pos": Vector3(6.2, 0.0, -5.2)},
+		{"name": "Pouncer #3 (Far-Back-R)", "scene": PouncerScene, "cue": PresenceScript.CUE_JACKAL_POUNCER, "pos": Vector3(8.2, 0.0, 7.2)},
 	]
 
 	for spec: Dictionary in roster:
@@ -242,12 +203,12 @@ func _spawn_eight_enemy_pack() -> void:
 		enemy.call(&"set_audio_loop_pool", pool)
 
 		var cue_id: StringName = spec["cue"] as StringName
-		var ring_color: Color = COLOR_POUNCER if cue_id == SynthScript.CUE_JACKAL_POUNCER else COLOR_CLAW
+		var ring_color: Color = COLOR_POUNCER if cue_id == PresenceScript.CUE_JACKAL_POUNCER else COLOR_CLAW
 		var ring: MeshInstance3D = _make_acoustic_ring(ring_color)
 		enemy.add_child(ring)
 
 		var label: Label3D = _make_enemy_tag(ring_color)
-		label.position = Vector3(0.0, 2.55 if cue_id == SynthScript.CUE_JACKAL_POUNCER else 2.25, 0.0)
+		label.position = Vector3(0.0, 2.55 if cue_id == PresenceScript.CUE_JACKAL_POUNCER else 2.25, 0.0)
 		enemy.add_child(label)
 
 		staged_enemies.append(enemy)
@@ -326,58 +287,19 @@ func _build_hud() -> void:
 
 	vbox.add_child(_make_divider())
 
-	var claw_stream: AudioStreamWAV = SynthScript.get_cue_stream(SynthScript.CUE_JACKAL_CLAW)
-	var pouncer_stream: AudioStreamWAV = SynthScript.get_cue_stream(SynthScript.CUE_JACKAL_POUNCER)
-	var claw_info: Dictionary = SynthScript.analyze_stream(claw_stream, 60)
-	var pouncer_info: Dictionary = SynthScript.analyze_stream(pouncer_stream, 60)
-
 	var claw_row := HBoxContainer.new()
 	vbox.add_child(claw_row)
 	claw_row.add_child(_make_label("JACKAL CLAW (low pant + skitter)", 13, COLOR_CLAW))
 	claw_row.add_child(_make_spacer())
-	_claw_badge = _make_label(
-		"%d ms | %d Hz | 0 ON" % [
-			int(round(float(claw_info["duration_s"]) * 1000.0)),
-			int(round(float(claw_info["zero_crossing_hz"]))),
-		],
-		12,
-		TEXT_MAIN,
-	)
+	_claw_badge = _make_label(_badge_text(PresenceScript.CUE_JACKAL_CLAW, 0), 12, TEXT_MAIN)
 	claw_row.add_child(_claw_badge)
-
-	var claw_plot := LoopWaveformPlot.new()
-	claw_plot.custom_minimum_size = Vector2(410.0, 40.0)
-	claw_plot.set_waveform(claw_info["envelope_bins"] as PackedFloat32Array, COLOR_CLAW)
-	vbox.add_child(claw_plot)
-	_claw_plot = claw_plot
 
 	var pouncer_row := HBoxContainer.new()
 	vbox.add_child(pouncer_row)
 	pouncer_row.add_child(_make_label("JACKAL POUNCER (bottle hiss + tank)", 13, COLOR_POUNCER))
 	pouncer_row.add_child(_make_spacer())
-	_pouncer_badge = _make_label(
-		"%d ms | %d Hz | 0 ON" % [
-			int(round(float(pouncer_info["duration_s"]) * 1000.0)),
-			int(round(float(pouncer_info["zero_crossing_hz"]))),
-		],
-		12,
-		TEXT_MAIN,
-	)
+	_pouncer_badge = _make_label(_badge_text(PresenceScript.CUE_JACKAL_POUNCER, 0), 12, TEXT_MAIN)
 	pouncer_row.add_child(_pouncer_badge)
-
-	var pouncer_plot := LoopWaveformPlot.new()
-	pouncer_plot.custom_minimum_size = Vector2(410.0, 40.0)
-	pouncer_plot.set_waveform(pouncer_info["envelope_bins"] as PackedFloat32Array, COLOR_POUNCER)
-	vbox.add_child(pouncer_plot)
-	_pouncer_plot = pouncer_plot
-
-	var ratio: float = float(pouncer_info["zero_crossing_hz"]) / maxf(float(claw_info["zero_crossing_hz"]), 1.0)
-	_sep_label = _make_label(
-		"SPECTRAL SPLIT: Pouncer %.1fx Claw ZCR | seamless wrap | peak < 0.80" % ratio,
-		12,
-		TEXT_MAIN,
-	)
-	vbox.add_child(_sep_label)
 
 	vbox.add_child(_make_divider())
 
@@ -428,9 +350,9 @@ func _refresh_visuals_and_hud() -> void:
 			alive_count += 1
 		if playing_loop:
 			active_count += 1
-			if cue_id == SynthScript.CUE_JACKAL_CLAW:
+			if cue_id == PresenceScript.CUE_JACKAL_CLAW:
 				claw_active += 1
-			elif cue_id == SynthScript.CUE_JACKAL_POUNCER:
+			elif cue_id == PresenceScript.CUE_JACKAL_POUNCER:
 				pouncer_active += 1
 
 		var ring: MeshInstance3D = _enemy_rings.get(enemy) as MeshInstance3D
@@ -442,13 +364,13 @@ func _refresh_visuals_and_hud() -> void:
 
 		var tag: Label3D = _enemy_labels.get(enemy) as Label3D
 		if tag != null and is_instance_valid(tag):
-			var short_type: String = "POUNCER" if cue_id == SynthScript.CUE_JACKAL_POUNCER else "CLAW"
+			var short_type: String = "POUNCER" if cue_id == PresenceScript.CUE_JACKAL_POUNCER else "CLAW"
 			if not alive:
 				tag.text = "DEAD · SILENT"
 				tag.modulate = Color("#ff5b5b")
 			elif playing_loop:
 				tag.text = "LOOPING · %s\n%.1f m" % [short_type, dist]
-				tag.modulate = COLOR_POUNCER if cue_id == SynthScript.CUE_JACKAL_POUNCER else COLOR_CLAW
+				tag.modulate = COLOR_POUNCER if cue_id == PresenceScript.CUE_JACKAL_POUNCER else COLOR_CLAW
 			else:
 				tag.text = "CAPPED · %s\n%.1f m" % [short_type, dist]
 				tag.modulate = COLOR_CAPPED
@@ -480,18 +402,8 @@ func _refresh_visuals_and_hud() -> void:
 		Tune.data.enemy_audio_loop_max_distance_m,
 	]
 
-	var claw_info: Dictionary = SynthScript.analyze_stream(SynthScript.get_cue_stream(SynthScript.CUE_JACKAL_CLAW), 8)
-	var pouncer_info: Dictionary = SynthScript.analyze_stream(SynthScript.get_cue_stream(SynthScript.CUE_JACKAL_POUNCER), 8)
-	_claw_badge.text = "%d ms | %d Hz | %d ON" % [
-		int(round(float(claw_info["duration_s"]) * 1000.0)),
-		int(round(float(claw_info["zero_crossing_hz"]))),
-		claw_active,
-	]
-	_pouncer_badge.text = "%d ms | %d Hz | %d ON" % [
-		int(round(float(pouncer_info["duration_s"]) * 1000.0)),
-		int(round(float(pouncer_info["zero_crossing_hz"]))),
-		pouncer_active,
-	]
+	_claw_badge.text = _badge_text(PresenceScript.CUE_JACKAL_CLAW, claw_active)
+	_pouncer_badge.text = _badge_text(PresenceScript.CUE_JACKAL_POUNCER, pouncer_active)
 
 	var lines: PackedStringArray = PackedStringArray()
 	lines.append("8-ENEMY VOICE BUDGET (Tune.data.enemy_audio_max_loops = %d):" % cap)
@@ -505,6 +417,12 @@ func _refresh_visuals_and_hud() -> void:
 		if death_handoff_verified
 		else "STOP ON DEATH: PENDING"
 	)
+
+
+func _badge_text(cue_id: StringName, on: int) -> String:
+	var takes: Array = TakesScript.load_takes(PresenceScript.CUE_TAKES[cue_id], true)
+	var ms: int = int(round((takes[0] as AudioStream).get_length() * 1000.0)) if not takes.is_empty() else 0
+	return "%d ms loop | %d ON" % [ms, on]
 
 
 func _apply_comic_compositor() -> void:

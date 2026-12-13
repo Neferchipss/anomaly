@@ -8,7 +8,7 @@ const BLAST_SHUTTER_SCENE := preload("res://levels/props/blast_shutter.tscn")
 const SPAWN_CHUTE_SCENE := preload("res://levels/props/spawn_chute.tscn")
 const GRAPPLE_POINT_SCENE := preload("res://levels/props/grapple_point.tscn")
 const PLAYER_SCENE := preload("res://player/player.tscn")
-const SFX_SYNTH := preload("res://levels/props/arena_prop_sfx_synth.gd")
+const WORLD_SFX := preload("res://audio/sfx/world_sfx.gd")
 
 var _failed: Array[String] = []
 
@@ -23,15 +23,14 @@ func test_tuning_values_and_sfx_streams() -> void:
 	if not is_equal_approx(Tune.data.spawn_chute_tell_s, 0.7):
 		fail("Tune.data.spawn_chute_tell_s expected 0.7, got %s" % str(Tune.data.spawn_chute_tell_s))
 
-	var hiss: AudioStreamWAV = SFX_SYNTH.get_shutter_hiss_stream()
-	var hiss_metrics: Dictionary = SFX_SYNTH.measure_stream(hiss)
-	if float(hiss_metrics.get("peak", 0.0)) < 0.1 or float(hiss_metrics.get("duration_s", 0.0)) < 0.1:
-		fail("BlastShutter hiss stream is empty or silent: %s" % [hiss_metrics])
-
-	var clang: AudioStreamWAV = SFX_SYNTH.get_chute_clang_stream()
-	var clang_metrics: Dictionary = SFX_SYNTH.measure_stream(clang)
-	if float(clang_metrics.get("peak", 0.0)) < 0.1 or float(clang_metrics.get("duration_s", 0.0)) < 0.1:
-		fail("SpawnChute clang stream is empty or silent: %s" % [clang_metrics])
+	# #916: the props carry the recorded takes
+	for id: StringName in [&"sfx_world_shutter_open", &"sfx_world_chute_clang"]:
+		var takes: Array = WORLD_SFX.takes(id)
+		if takes.is_empty():
+			fail("no recorded take for %s" % id)
+		for take: AudioStream in takes:
+			if not take is AudioStreamOggVorbis or take.get_length() < 0.1:
+				fail("%s take is not a recorded Ogg: %s" % [id, take])
 
 
 func test_blast_shutter_blocks_player_and_grapple_until_arena_cleared_then_opens() -> void:
