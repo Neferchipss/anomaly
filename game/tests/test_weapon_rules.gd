@@ -96,6 +96,22 @@ func test_mode_put_away_empty_is_full_2_s_later_from_reserve() -> void:
 	_done()
 
 
+func test_dry_stowed_gun_fills_when_ammo_is_picked_up() -> void:
+	if not await _setup():
+		return
+	_gun.call(&"restore_ammo", {&"pistol": Vector2i(12, -1), &"rifle": Vector2i(0, 0), &"volley": Vector2i(8, 24)})
+	_gun.call(&"set_mode", &"rifle")
+	_gun.call(&"set_mode", &"pistol")
+	for i: int in 160:
+		await _tick()
+	_gun.call(&"add_reserve", &"rifle", 20)
+	var mag: int = _gun.call(&"in_mag", &"rifle")
+	var res: int = _gun.call(&"reserve", &"rifle")
+	if mag != 20 or res != 0:
+		fail("[stowed reload] rifle stowed at 0/0 then given 20 is %d/%d, expected 20/0" % [mag, res])
+	_done()
+
+
 func test_switching_mid_reload_loses_no_reserve() -> void:
 	if not await _setup():
 		return
