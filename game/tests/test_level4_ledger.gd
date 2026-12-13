@@ -198,8 +198,10 @@ func test_cover_crates_take_over_the_sandbags_and_barriers() -> void:
 	var slab := scene.get_node("A1CheckpointRampart/Geometry/Cover/Sandbags_SW") as CSGBox3D
 	if slab.use_collision or slab.visible:
 		fail("the sandbag slab should stop colliding and hide once cover crates replace it")
-	var yard_slab := scene.get_node("A2KillingYard/Geometry/Cover/Barrier1") as CSGBox3D
-	if yard_slab.use_collision or yard_slab.visible:
+	# #792: the yard is baked, so a barrier is its kept mesh plus the BakedCollision shape of the same name
+	var yard_slab := scene.get_node("A2KillingYard/Geometry/Cover/Barrier1") as MeshInstance3D
+	var yard_shape := scene.get_node("A2KillingYard/BakedCollision/Barrier1") as CollisionShape3D
+	if not yard_shape.disabled or yard_slab.visible:
 		fail("the yard barrier slab should stop colliding and hide")
 	var crate: Breakable = scene.get_node("L4Ledger/Breakables/Cover_Sandbags_SW_0")
 	if crate.marked or crate.arena_id != &"l4_a1_checkpoint_rampart":
