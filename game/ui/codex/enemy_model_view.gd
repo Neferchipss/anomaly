@@ -29,6 +29,7 @@ var weakpoint_ids: Array[StringName] = []
 var locked: bool = false
 
 var _camera: Camera3D
+var _stage: Node3D
 var _centre := Vector3.ZERO
 var _radius := 1.0
 var _dragging := false
@@ -50,20 +51,27 @@ func _init() -> void:
 	_camera = Camera3D.new()
 	_camera.fov = 35.0
 	viewport.add_child(_camera)
+
+
+func _ready() -> void:
+	texture = viewport.get_texture()
+
+
+## The turntable's light and sky, there only while an enemy is shown: the view waits inside every level's HUD and pause
+## menu, and a level has one sun and one environment.
+func _light_stage() -> void:
+	_stage = Node3D.new()
+	viewport.add_child(_stage)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-45.0, 150.0, 0.0)
-	viewport.add_child(sun)
+	_stage.add_child(sun)
 	var env := Environment.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("d2bb8d")
 	env.ambient_light_energy = 0.7
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
-	viewport.add_child(world_env)
-
-
-func _ready() -> void:
-	texture = viewport.get_texture()
+	_stage.add_child(world_env)
 
 
 ## Shows the enemy of a `CodexEntries` entry; an empty entry clears the view.
@@ -88,6 +96,7 @@ func show_entry(entry: Dictionary, as_locked: bool = false) -> void:
 		model = visual
 	else:
 		model = root
+	_light_stage()
 	viewport.add_child(model)
 	if model.has_method(&"update_pose"):
 		model.call(&"update_pose", 0.0, 0.0)
@@ -106,6 +115,9 @@ func clear() -> void:
 	if model != null:
 		model.free()
 		model = null
+	if _stage != null:
+		_stage.free()
+		_stage = null
 	yaw = START_YAW
 	pitch = 0.15
 	zoom = 1.0
