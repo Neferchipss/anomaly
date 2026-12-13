@@ -1,0 +1,13 @@
+{
+  "scene": "res://levels/test/test_arena.tscn",
+  "output_dir": "res://proof_out",
+  "width": 960,
+  "height": 540,
+  "initial_settle_frames": 30,
+  "shots": [
+    { "name": "task-2028-hands-pistol", "spawn_scene": "res://player/player.tscn", "spawn_position": [0, 0.05, 8], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 1.7, -1], "fov": 68, "settle_frames": 40 },
+    { "name": "task-2028-hands-rifle", "spawn_scene": "res://player/player.tscn", "spawn_position": [0, 0.05, 8], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 1.7, -1], "fov": 68, "input_hold": { "mode_rifle": 0.1 }, "settle_frames": 45 },
+    { "name": "task-2028-hands-volley", "spawn_scene": "res://player/player.tscn", "spawn_position": [0, 0.05, 8], "focus_offset": [0, 1.7, 0], "focus_look_at_offset": [0, 1.7, -1], "fov": 68, "input_hold": { "mode_volley": 0.1 }, "settle_frames": 45 },
+    { "name": "task-2028-gun-display", "spawn_scene": "res://weapons/dev/gun_display_proof.tscn", "spawn_position": [0, 30, 0], "focus_offset": [-0.1, 0, 1.0], "focus_look_at_offset": [-0.1, 0, 0], "fov": 55, "settle_frames": 30 }
+  ]
+}
