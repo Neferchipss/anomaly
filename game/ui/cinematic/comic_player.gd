@@ -25,6 +25,9 @@ const PAGE_TURN_S := 0.6
 const MATCH_S := 0.15
 const POP_S := 0.2
 const FLASH_S := 0.12
+## WHITE_OUT: the fade to white at the end of the panel, and from white on the next one.
+const WHITE_IN_S := 0.5
+const WHITE_OUT_S := 0.3
 ## The next panel is built this far into the current one, so it never costs a frame at the cut.
 const PREPARE_AFTER_S := 0.3
 ## A longer frame (window dragged, alt-tab) moves the comic on by this much only.
@@ -56,10 +59,17 @@ var _cues: Array[Dictionary] = []
 var _voices: Array[AudioStreamPlayer] = []
 var _held: Dictionary = {}
 var _hold_time: float = 0.0
+## How the current panel was entered, for the eyes opening or the white clearing.
+var _entered_by: int = -1
+var _entry_blink_s: float = 0.0
+var _lids: float = 0.0
 
 @onready var _screen: ColorRect = %Screen
 @onready var _stage: Control = %Stage
 @onready var _flash: ColorRect = %Flash
+@onready var _lid_top: ColorRect = %LidTop
+@onready var _lid_bottom: ColorRect = %LidBottom
+@onready var _white: ColorRect = %White
 @onready var _ring: ComicSkipRing = %SkipRing
 
 
@@ -129,6 +139,15 @@ func hold_progress() -> float:
 	return clampf(_hold_time / SKIP_HOLD_S, 0.0, 1.0)
 
 
+## 0 = eyes open, 1 = the screen is black.
+func lids_closed() -> float:
+	return _lids
+
+
+func white_amount() -> float:
+	return _white.color.a
+
+
 func on_beat(strength: float = 1.0) -> void:
 	if _current != null and _current.panel.pulse_on_beat:
 		var reduced: bool = bool(settings.get_value(&"reduce_flashing"))
@@ -148,6 +167,7 @@ func advance(delta: float) -> void:
 	_current.step(delta)
 	_fire_cues()
 	_animate_page(delta)
+	_update_eyes()
 	var panel: ComicPanel = _current.panel
 	var length: float = panel.duration()
 	if panel.transition == ComicPanel.Transition.PUSH_IN:
@@ -167,6 +187,7 @@ func advance(delta: float) -> void:
 	elif _loaded(index + 1):
 		_start_panel(index + 1)
 		_elapsed = over
+		_update_eyes()
 	else:
 		time -= over
 		_elapsed = length
@@ -257,6 +278,8 @@ func _start_panel(panel_index: int) -> void:
 	if previous != null:
 		previous.freeze()
 		leads = previous.panel.transition
+	_entered_by = leads
+	_entry_blink_s = previous.panel.blink_s if previous != null else 0.0
 	if view == null:
 		view = _build_view(panel_index)
 	var page_index: int = comic.page_of(panel_index)
@@ -287,7 +310,7 @@ func _change_page(page_index: int, leads: int) -> void:
 	var background := ColorRect.new()
 	background.size = PAGE
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background.color = ComicPanelView.INK if black else ComicPanelView.PAPER
+	background.color = Color.BLACK if black else ComicPanelView.PAPER
 	var page := Control.new()
 	page.size = PAGE
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -297,7 +320,8 @@ func _change_page(page_index: int, leads: int) -> void:
 		_old_page = _page
 		_old_page_age = 0.0
 		match leads:
-			ComicPanel.Transition.SMASH_CUT:
+			# Under shut eyes or full white the page is simply swapped.
+			ComicPanel.Transition.SMASH_CUT, ComicPanel.Transition.BLINK, ComicPanel.Transition.WHITE_OUT:
 				_old_page_s = 0.0
 			ComicPanel.Transition.MATCH_CUT:
 				_old_page_s = MATCH_S
@@ -330,6 +354,33 @@ func _animate_page(delta: float) -> void:
 		_old_page.modulate.a = 1.0 - t
 	if t >= 1.0:
 		_drop_old_page()
+
+
+## Eyelids and white-out, from how this panel was entered and how it leads on.
+func _update_eyes() -> void:
+	var panel: ComicPanel = _current.panel
+	var lids: float = 0.0
+	var white: float = 0.0
+	if _entered_by == ComicPanel.Transition.BLINK:
+		lids = 1.0 - clampf(_elapsed / maxf(_entry_blink_s * 0.5, 0.001), 0.0, 1.0)
+	elif _entered_by == ComicPanel.Transition.WHITE_OUT:
+		white = 1.0 - clampf(_elapsed / WHITE_OUT_S, 0.0, 1.0)
+	var left: float = panel.duration() - _elapsed
+	if panel.transition == ComicPanel.Transition.BLINK:
+		var half: float = maxf(panel.blink_s * 0.5, 0.001)
+		lids = maxf(lids, clampf((half + panel.black_hold - left) / half, 0.0, 1.0))
+	elif panel.transition == ComicPanel.Transition.WHITE_OUT:
+		white = maxf(white, clampf((WHITE_IN_S - left) / WHITE_IN_S, 0.0, 1.0))
+	if bool(settings.get_value(&"reduce_flashing")):
+		white *= 0.5
+	_set_eyes(lids, white)
+
+
+func _set_eyes(lids: float, white: float) -> void:
+	_lids = lids
+	_lid_top.anchor_bottom = lids * 0.5
+	_lid_bottom.anchor_top = 1.0 - lids * 0.5
+	_white.color.a = white
 
 
 func _drop_old_page() -> void:
@@ -383,6 +434,9 @@ func _finish(played_out: bool) -> void:
 	_held.clear()
 	_ring.progress = 0.0
 	_flash.color.a = 0.0
+	# Played out, the comic may end on black or white; a skip clears both.
+	if not played_out:
+		_set_eyes(0.0, 0.0)
 	var camera_view: Variant = null
 	if played_out and _current != null and _current.panel.transition == ComicPanel.Transition.PUSH_IN \
 			and _current.camera != null:
@@ -410,6 +464,8 @@ func _reset() -> void:
 	_current = null
 	_page_index = -1
 	index = -1
+	_entered_by = -1
+	_set_eyes(0.0, 0.0)
 	_elapsed = 0.0
 	_hold_time = 0.0
 	_held.clear()

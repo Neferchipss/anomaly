@@ -17,6 +17,7 @@ The **rendering** follows Forgive Me Father 2's comic-book shading (VISION); **e
 | Characters | Enemies wear `CharacterLook`: shadows keep their own colour, no halftone dots on bodies, and a thin hard light along the upper silhouette, so they read against a shadowed wall. The world keeps its dots | edge light 0.65, 0 on the world |
 | Highlights | Few, hard-edged, sharp shapes; no soft bloom on surfaces | spec threshold 0.85 |
 | Colour | Saturated mids, dark shadows tinted toward the zone's shadow colour (never neutral grey) | shadow tint = zone shadow swatch below |
+| Muted world, vivid characters | World surfaces give up some colour and value; enemies, the gun, pickups, weak points, hazard marks, grapple points and effects keep full colour. Shadow fill follows the albedo so shadows stay deep, not washed out | `world_saturation` 0.82, `world_value` 0.92 (`shaders/comic/world_mute.gdshaderinc`; 1.0 on the enemy shader and chevrons); floor `tint × mix(1, albedo, 0.85) × strength × 0.95`. A shader whose `shadow_tint` is a near-white multiplier scales it with `shadow_fill` |
 | Fog / distance | Flat colour fade toward the sky colour, keeps silhouettes readable | starts 40 m, full at 180 m |
 | Post | Slight paper grain; no motion blur, no film grain over 3%, no chromatic aberration | |
 

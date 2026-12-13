@@ -25,8 +25,8 @@ From the repo root:
 node game/tools/export_windows.mjs
 ```
 It deletes the old `build/windows/`, imports the project, exports the preset `Windows Desktop` (`game/export_presets.cfg`) and zips the folder. Output:
-- `build/windows/Anomaly.exe` (the game data is embedded in the exe, so the exe is the game)
-- `build/Anomaly-windows.zip` (the same folder, zipped for NEFER)
+- `build/windows/DEADPUMP.exe` (the game data is embedded in the exe, so the exe is the game)
+- `build/DEADPUMP-windows.zip` (the same folder, zipped for NEFER)
 
 Both are git-ignored. The import step rewrites tracked `game/art/**.import` files: run `git checkout -- game/art` before you commit anything.
 
@@ -36,11 +36,11 @@ Both are git-ignored. The import step rewrites tracked `game/art/**.import` file
 - Team sculpts with "licence to be confirmed" need NEFER's answer first.
 
 ## 5. Launch the exported game
-Double-click `build\windows\Anomaly.exe`, or in PowerShell from the repo root:
+Double-click `build\windows\DEADPUMP.exe`, or in PowerShell from the repo root:
 ```
-.\build\windows\Anomaly.exe
+.\build\windows\DEADPUMP.exe
 ```
-Keep the exe in its folder; for NEFER's copy, unzip `build/Anomaly-windows.zip` and run the exe from there.
+Keep the exe in its folder; for NEFER's copy, unzip `build/DEADPUMP-windows.zip` and run the exe from there.
 
 ## 6. Checklist (play for about 10 minutes)
 1. The game starts with no error window or console error.

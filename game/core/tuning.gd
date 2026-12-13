@@ -654,6 +654,20 @@ var aim_assist_slowdown: float:
 ## Real seconds of freeze on a parry (0 turns it off).
 @export var parry_hitstop_s: float = 0.15
 @export var parry_hitstop_time_scale: float = 0.05
+## A hit landing this soon after the press is a perfect parry.
+@export var parry_perfect_window_s: float = 0.06
+@export var parry_perfect_rage_gain: float = 4.0
+@export var parry_perfect_hitstop_s: float = 0.22
+## Perfect parries this close together count up (x2, x3).
+@export var parry_perfect_streak_s: float = 4.0
+## Real seconds the black and white impact panel holds.
+@export var parry_perfect_panel_s: float = 0.1
+@export var parry_perfect_word_s: float = 0.5
+## Field-of-view punch in degrees, scaled by the camera-shake option.
+@export var parry_perfect_punch_deg: float = 4.0
+## Metres an enemy's model is knocked back by a parry and a perfect one.
+@export var parry_knock_m: float = 0.3
+@export var parry_perfect_knock_m: float = 0.55
 ## Parry screen-edge flash (#746); the Options reduce_flashing setting also turns it off.
 @export var parry_flash_enabled: bool = true
 ## Camera trauma a parry requests.
