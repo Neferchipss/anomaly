@@ -15,9 +15,9 @@ func _ready() -> void:
 			node.free()
 	await get_tree().physics_frame
 	stage.set_process(false)
-	var heart := (load("res://enemies/boss/boss_heart.tscn") as PackedScene).instantiate() as BossController
+	var heart: BossController = stage.get_heart()
 	heart.auto_advance = false
-	stage.get_boss_anchor().add_child(heart)
+	stage.start_phase(2)
 	heart.start_phase(2)
 	# turn the rig so valve 0 faces +X, towards the middle of the shot
 	var at: Vector3 = heart.core.get_valve_hitbox(0).global_position

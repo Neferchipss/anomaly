@@ -479,8 +479,8 @@ func _in_cleared_sector(p: Vector3) -> bool:
 	return false
 
 
-## Bearing of valve `index` around the hall axis: the live Core's valve if one hangs under the
-## anchor, else the three valves spread evenly from the +X axis.
+## Bearing of valve `index` around the hall axis: the valve on the stage's own Core, else (no
+## heart) the three valves spread evenly from the +X axis.
 func _valve_bearing(index: int) -> float:
 	var at: Vector3 = _valve_world_pos(index)
 	if at != Vector3.INF:
@@ -489,26 +489,9 @@ func _valve_bearing(index: int) -> float:
 
 
 func _valve_world_pos(index: int) -> Vector3:
-	var core: Node = _find_valve_owner(_boss_anchor)
-	if core == null and is_inside_tree():
-		core = _find_valve_owner(get_tree().root) # a rig hung beside the hall, not under the anchor
-	if core != null:
-		var box := core.call(&"get_valve_hitbox", index) as Node3D
-		if box != null and is_instance_valid(box):
-			return box.global_position
+	if _heart != null and is_instance_valid(_heart) and _heart.core != null:
+		return _heart.core.get_valve_hitbox(index).global_position
 	return Vector3.INF
-
-
-## The first node at or under `from` that has the valves: the rig's `Core`, a grandchild of the
-## anchor at the nearest.
-func _find_valve_owner(from: Node) -> Node:
-	if from == null or from.has_method(&"get_valve_hitbox"):
-		return from
-	for c: Node in from.get_children():
-		var found: Node = _find_valve_owner(c)
-		if found != null:
-			return found
-	return null
 
 
 ## Valve `index` broke: its sector of the floor ring is free of slag for `boss_valve_slag_clear_s`.
