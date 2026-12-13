@@ -102,6 +102,13 @@ func mark_cold_read(target: Node) -> void:
 		target.connect(&"stagger_ended", target.remove_meta.bind(COLD_READ_META), CONNECT_ONE_SHOT)
 
 
+## Ends a running Rage without paying Embers, for an arena restart; the caller then `restore()`s.
+func reset() -> void:
+	_weak_kills = 0
+	if is_active:
+		_end_rage()
+
+
 ## What a checkpoint needs to remember. A bar spent on a running Rage is gone, so dying mid-Rage
 ## never hands a full bar back (#1581).
 func snapshot() -> float:
