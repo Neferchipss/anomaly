@@ -69,6 +69,28 @@ const PLAZA_ITEMS: Array[String] = [
 	"Breakables/M10_OverpassJar", "Breakables/CoverCrate_A2_1", "Breakables/CoverCrate_A2_2",
 	"Remnants/R4_WorkCard", "Toys/ShantySign",
 ]
+## #1926: the rest of the level's Ledger (finds that stood on the dropped connectors) at new world spots, to make
+## 12 Salvage, 5 Remnants, a padlock Secret, a grapple Secret and the Contraband inside it. Level 1 borrows other
+## items of the Level 2 layer, so none of these are its. Arena floors only; piece scenes stay untouched.
+const LEDGER_SPOTS: Dictionary = {
+	# Derrick floor corners and entry alcove
+	"Ledger/Breakables/M06_CatwalkYardCrate": Vector3(17.5, 0.0, 15.5),
+	"Ledger/Breakables/M07_CatwalkYardDrum": Vector3(-17.5, 0.0, -15.5),
+	"Ledger/Breakables/M08_DeckJar": Vector3(-17.8, 0.0, 15.8),
+	"Ledger/Breakables/M09_LandingCrate": Vector3(-3.6, 3.5, 23.0),
+	# Bazaar side alleys
+	"L3Ledger/Breakables/M01_YardCrate": Vector3(8.0, -4.6, -54.8),
+	"L3Ledger/Breakables/M02_YardDrum": Vector3(-11.8, -4.48, -52.3),
+	# Plaza: behind the screens under the two north ledges
+	"L3Ledger/Breakables/M04_PlazaJunk": Vector3(12.0, -9.27, -120.0),
+	"Ledger/Remnants/R3_KeyRing": Vector3(-12.0, -9.27, -120.0),
+}
+## Secrets: under the Plaza's two overpass abutments, doors facing the middle. No signs: the whole Plaza is inside
+## the clearance signs keep from spawn chutes (#854), so the padlock and the hook are what point the way.
+const POCKET_SPOTS: Dictionary = {
+	"L3Ledger/Secrets/OpenSecret": Transform3D(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(18.8, -9.27, -108.6)),
+	"Ledger/Secrets/ToolSecret": Transform3D(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(-18.8, -9.27, -108.6)),
+}
 ## Toys kept from the dropped connectors (D-006), moved to the two quiet ends of the run: the Derrick's entry
 ## alcove and the far end of the exit corridor.
 const TOY_SPOTS: Dictionary = {
@@ -143,18 +165,27 @@ func _place_layers() -> void:
 			if not String(prop.name).begins_with(PLAZA_DRESSING_PREFIX):
 				_remove(prop)
 
-	_trim_layer(get_node_or_null(^"Ledger"), DERRICK_ITEMS)
+	var spots: Array = LEDGER_SPOTS.keys() + POCKET_SPOTS.keys()
+	_trim_layer(get_node_or_null(^"Ledger"), DERRICK_ITEMS + _layer_paths(spots, "Ledger/"))
 	for path: String in DERRICK_ITEMS:
 		var item: Node3D = get_node_or_null(NodePath("Ledger/" + path)) as Node3D
 		if item != null:
 			item.transform = from_old * item.transform
 
-	_trim_layer(get_node_or_null(^"L3Ledger"), BAZAAR_ITEMS + PLAZA_ITEMS)
+	_trim_layer(get_node_or_null(^"L3Ledger"), BAZAAR_ITEMS + PLAZA_ITEMS + _layer_paths(spots, "L3Ledger/"))
 	for path: String in BAZAAR_ITEMS + PLAZA_ITEMS:
 		var item: Node3D = get_node_or_null(NodePath("L3Ledger/" + path)) as Node3D
 		if item != null:
 			item.position += bazaar_shift if path in BAZAAR_ITEMS else plaza_shift
-			item.set(&"level_id", level_id)
+	for path: String in LEDGER_SPOTS:
+		var item: Node3D = get_node_or_null(NodePath(path)) as Node3D
+		if item != null:
+			item.position = LEDGER_SPOTS[path]
+	for path: String in POCKET_SPOTS:
+		var item: Node3D = get_node_or_null(NodePath(path)) as Node3D
+		if item != null:
+			item.transform = POCKET_SPOTS[path]
+	_count_for_this_level(get_node_or_null(^"L3Ledger"))
 	for path: String in REMNANT_IDS:
 		var remnant: Node = get_node_or_null(NodePath(path))
 		if remnant != null:
@@ -164,6 +195,23 @@ func _place_layers() -> void:
 		var toy: Node3D = get_node_or_null(NodePath(path)) as Node3D
 		if toy != null:
 			toy.position = TOY_SPOTS[path]
+
+
+static func _layer_paths(paths: Array, prefix: String) -> Array[String]:
+	var out: Array[String] = []
+	for path: String in paths:
+		if path.begins_with(prefix):
+			out.append(path.trim_prefix(prefix))
+	return out
+
+
+## Everything left in the Level 3 layer (the pocket contents too) reports to this level.
+func _count_for_this_level(layer: Node) -> void:
+	if layer == null:
+		return
+	for node: Node in layer.find_children("*", "", true, false):
+		if &"level_id" in node:
+			node.set(&"level_id", level_id)
 
 
 ## Removes every marked prop, Remnant, Secret, sign and toy of a Ledger layer that is not listed in `keep`.
