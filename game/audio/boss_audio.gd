@@ -406,7 +406,7 @@ func _play_at(cue: StringName, at: Vector3) -> AudioStreamPlayer3D:
 	var player := _new_player(cue, _takes.pick(cue, takes))
 	add_child(player)
 	player.global_position = at
-	if false: player.play() # TEMP-EXPERIMENT
+	player.play()
 	_voices.append({"player": player, "cue": cue,
 		"end_s": _clock_s + player.stream.get_length() / player.pitch_scale + 0.05})
 	played.append(cue)
@@ -425,7 +425,7 @@ func _start_loop(cue: StringName, parent: Node3D, at: Vector3) -> AudioStreamPla
 	parent.add_child(player)
 	if parent == self:
 		player.global_position = at
-	if false: player.play() # TEMP-EXPERIMENT
+	player.play()
 	for i: int in range(_loops.size() - 1, -1, -1):
 		if not is_instance_valid(_loops[i]):
 			_loops.remove_at(i)
