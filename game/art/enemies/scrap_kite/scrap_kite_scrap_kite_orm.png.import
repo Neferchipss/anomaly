@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://crhv3oxvi5yqj"
 path.s3tc="res://.godot/imported/scrap_kite_scrap_kite_orm.png-dcfdf83ed08fc88c6deb94f458f89500.s3tc.ctex"
+path.etc2="res://.godot/imported/scrap_kite_scrap_kite_orm.png-dcfdf83ed08fc88c6deb94f458f89500.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://art/enemies/scrap_kite/scrap_kite_scrap_kite_orm.png"
-dest_files=["res://.godot/imported/scrap_kite_scrap_kite_orm.png-dcfdf83ed08fc88c6deb94f458f89500.s3tc.ctex"]
+dest_files=["res://.godot/imported/scrap_kite_scrap_kite_orm.png-dcfdf83ed08fc88c6deb94f458f89500.s3tc.ctex", "res://.godot/imported/scrap_kite_scrap_kite_orm.png-dcfdf83ed08fc88c6deb94f458f89500.etc2.ctex"]
 
 [params]
 
