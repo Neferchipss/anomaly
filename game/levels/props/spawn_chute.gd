@@ -26,13 +26,17 @@ signal spawned(node: Node3D)
 
 
 class _PendingSpawn:
-	var done: bool = false
+	## Resumes the spawn() waiting on this entry: the tell ran out, or it was cancelled.
+	signal finished
 	var result: Node3D = null
 	var scene: PackedScene = null
 	var target_parent: Node = null
 	var remaining_s: float = 0.0
 	var cancelled: bool = false
 
+
+## True from _exit_tree until the chute enters a tree again: a spawn() that returns null now did not fail.
+var is_leaving_tree: bool = false
 
 var _pending_spawns: Array[_PendingSpawn] = []
 var _clang_play_count: int = 0
@@ -58,7 +62,12 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
+func _enter_tree() -> void:
+	is_leaving_tree = false
+
+
 func _exit_tree() -> void:
+	is_leaving_tree = true
 	cancel_pending()
 
 
@@ -79,7 +88,8 @@ func _physics_process(delta: float) -> void:
 			var spawned_node: Node3D = _finalize_spawn(pending.scene, pending.target_parent)
 			_flap_open_timer_s = maxf(_flap_open_timer_s, FLAP_HOLD_AFTER_SPAWN_S)
 			pending.result = spawned_node
-			pending.done = true
+		for pending: _PendingSpawn in ready_to_spawn:
+			pending.finished.emit()
 
 	_step_flap(delta)
 
@@ -110,10 +120,9 @@ func spawn(scene: PackedScene, target_parent: Node = null) -> Node3D:
 	_pending_spawns.append(pending)
 	set_physics_process(true)
 
-	while not pending.done:
-		await get_tree().physics_frame
-		if not is_inside_tree():
-			return null
+	# Not a loop on physics_frame: a chute freed before the next frame would never be resumed, which leaves
+	# the caller's coroutine suspended forever and crashes Godot on exit (#1998).
+	await pending.finished
 	return pending.result
 
 
@@ -125,7 +134,7 @@ func cancel_pending() -> void:
 	_pending_spawns.clear()
 	for pending: _PendingSpawn in to_cancel:
 		pending.cancelled = true
-		pending.done = true
+		pending.finished.emit()
 
 
 ## Visual/audio preview of the tell (useful for showcase/proof scenes without spawning an enemy).
