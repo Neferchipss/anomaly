@@ -83,6 +83,9 @@ func _ready() -> void:
 	_build_confirm()
 	_connect_signals()
 	_setup_focus_chain()
+	# RESUME has no click of its own: closing the card is the sound.
+	_resume_button.set_meta(UiSfx.META, &"")
+	UiSfx.hook(self)
 	InputGlyphs.watch(self, refresh_hint)
 	refresh_hint()
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
@@ -225,6 +228,7 @@ func set_paused(paused: bool) -> void:
 
 	_is_open = paused
 	_pad_armed = JOY_BUTTON_INVALID
+	UiSfx.play(&"pause_open" if paused else &"pause_close")
 	var tree: SceneTree = get_tree()
 	if _is_open:
 		_previous_mouse_mode = Input.mouse_mode
@@ -381,6 +385,8 @@ func close_confirm(restore_focus: bool = true) -> void:
 		return
 	_confirm_root.visible = false
 	_confirm_action = &""
+	if restore_focus:
+		UiSfx.play(&"back") # NO, Escape or B; YES goes on to its action
 	if restore_focus and _confirm_return_focus != null and is_instance_valid(_confirm_return_focus) and _is_open:
 		_confirm_return_focus.grab_focus()
 
@@ -448,6 +454,7 @@ func _build_confirm() -> void:
 	_confirm_no.focus_neighbor_bottom = NodePath(".")
 	_confirm_yes.pressed.connect(_on_confirm_yes)
 	_confirm_no.pressed.connect(close_confirm)
+	_confirm_no.set_meta(UiSfx.META, &"")
 
 
 func _make_confirm_button(text: String, node_name: StringName) -> Button:
