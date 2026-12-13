@@ -171,6 +171,7 @@ func attach_part(part: Node) -> void:
 	_bind(part, &"destroyed", _on_arm_destroyed.bind(part))
 	_bind(part, &"cut", _on_cable_cut.bind(part))
 	_bind(part, &"lashed", _on_cable_lashed.bind(part))
+	_bind(part, &"lash_parried", _on_lash_parried.bind(part))
 	_bind(part, &"taut_changed", _on_taut_changed.bind(part))
 	_bind(part, &"petals_dropped", _on_petals_dropped.bind(part))
 	_bind(part, &"iris_opened", _on_iris_opened.bind(part))
@@ -255,17 +256,23 @@ func _on_attack_started(kind: StringName, part: Node) -> void:
 
 
 func _on_arm_destroyed(part: Node) -> void:
+	_drop_pending(part) # the torn arm's slam never lands
 	play_cue(&"arm_tear", part as Node3D)
 
 
 func _on_cable_cut(part: Node) -> void:
+	_drop_pending(part, &"lash_crack")
 	play_cue(&"cable_cut", part as Node3D)
 
 
 func _on_cable_lashed(part: Node) -> void:
-	# the lash's tell is the chime (parryable); the crack is the whip landing on the floor
+	# the lash's tell is the chime (parryable); the crack is the whip on the floor, mid-WHIP
 	play_cue(&"lash_chime", part as Node3D)
-	play_cue_delayed(&"lash_crack", _lash_tell_s(), part as Node3D)
+	play_cue_delayed(&"lash_crack", _lash_crack_delay_s(), part as Node3D)
+
+
+func _on_lash_parried(part: Node) -> void:
+	_drop_pending(part, &"lash_crack")
 
 
 func _on_taut_changed(on: bool, part: Node) -> void:
@@ -458,6 +465,12 @@ func _prune_voices() -> void:
 			i += 1
 
 
+## Forgets the delayed cues queued by `source`: all of them, or only `cue`.
+func _drop_pending(source: Node, cue: StringName = &"") -> void:
+	_pending = _pending.filter(func(item: Dictionary) -> bool:
+		return not (item["source"] == source and (cue == &"" or item["cue"] == cue)))
+
+
 func _own_position() -> Vector3:
 	return global_position if is_inside_tree() else Vector3.ZERO
 
@@ -466,8 +479,10 @@ func _slam_tell_s() -> float:
 	return _tune_f(&"boss_slam_tell_s", SLAM_TELL_FALLBACK_S)
 
 
-func _lash_tell_s() -> float:
-	return _tune_f(&"boss_lash_tell_s", 0.5)
+## Tell, swing, then half the whip (`BossCable` only hits during the whip).
+func _lash_crack_delay_s() -> float:
+	return _tune_f(&"boss_cable_lash_tell_s", 0.5) + _tune_f(&"boss_cable_lash_swing_s", 0.3) \
+		+ 0.5 * _tune_f(&"boss_cable_lash_whip_s", 0.35)
 
 
 func _tune_f(key: StringName, fallback: float) -> float:

@@ -15,6 +15,7 @@ const ROWS := {
 	"Throw satchel / detonate": ["satchel", "G"],
 	"Activate Rage": ["rage", "Q"],
 	"Dash (Rage only)": ["dash", "Shift"],
+	"Interact (skill terminals)": ["interact", "E"],
 }
 ## Key label -> descriptor, as used by test_default_bindings.describe()
 const LABELS := {
