@@ -16,6 +16,9 @@ var _labels: Array[String] = []
 
 
 func _ready() -> void:
+	if "--slow" in OS.get_cmdline_user_args():
+		_play_slow_demo()
+		return
 	add_child((load("res://levels/test/test_arena.tscn") as PackedScene).instantiate())
 	var point := (load("res://levels/props/grapple_point.tscn") as PackedScene).instantiate() as Node3D
 	point.position = HOOK
@@ -27,6 +30,18 @@ func _ready() -> void:
 	_grapple = _player.get_node(^"Abilities/Grapple")
 	_rope = _grapple.get_node(^"GrappleRope")
 	_run.call_deferred()
+
+
+## `-- --slow`: the chained-pull demo at a quarter speed, for the 25 % clip.
+func _play_slow_demo() -> void:
+	var demo: Node = (load("res://player/dev/grapple_demo.tscn") as PackedScene).instantiate()
+	add_child(demo)
+	demo.call(&"start_autoplay")
+	Engine.time_scale = 0.25
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 func _run() -> void:
