@@ -22,13 +22,13 @@ const ATTEMPTS: Array = [
 	["derrick base, north", Vector3(-1.8, 2.2, 1.8), Vector3(0, 0, -1)],
 	["entry alcove, back", Vector3(0.0, 3.5, 22.0), Vector3(0, 0, 1)],
 	["entry alcove, side", Vector3(3.0, 3.5, 20.0), Vector3(1, 0, 0)],
-	["exit corridor, west", Vector3(0.0, 0.0, -21.0), Vector3(-1, 0, 0)],
+	["exit corridor, west", Vector3(0.0, 0.0, -18.8), Vector3(-1, 0, 0)],
 ]
 ## [name, start feet, walk direction, axis (0 = x, 2 = z), furthest the walker may reach along the direction]
 const WALKS: Array = [
 	["scrap pile north-west", Vector3(-14.7, 0, -13.6), Vector3(0, 0, -1), 2, -15.4],
 	["scrap pile north-east", Vector3(14.4, 0, -13.6), Vector3(0, 0, -1), 2, -15.4],
-	["scrap pile south-west", Vector3(-14.4, 0, 13.6), Vector3(0, 0, 1), 2, 15.4],
+	["scrap pile south-west", Vector3(-15.9, 0, 13.6), Vector3(0, 0, 1), 2, 15.4],
 	["scrap pile south-east", Vector3(14.7, 0, 13.6), Vector3(0, 0, 1), 2, 15.4],
 	["scrap pile north, west of the gate", Vector3(-6.3, 0, -13.6), Vector3(0, 0, -1), 2, -15.4],
 	["scrap pile north, east of the gate", Vector3(6.0, 0, -13.6), Vector3(0, 0, -1), 2, -15.4],
@@ -155,7 +155,8 @@ func _load(tree: SceneTree) -> Node3D:
 	for i: int in 6:
 		await tree.physics_frame
 	# the satchel arrives later in the level; a replay or a resume has it here already
-	(scene.get_node(^"Player/ToolUnlocks") as ToolUnlocks).unlock(&"satchel")
+	# start_with emits nothing, so no item screen pauses the tree
+	(scene.get_node(^"Player/ToolUnlocks") as ToolUnlocks).start_with([&"grapple", &"satchel"] as Array[StringName])
 	return scene
 
 

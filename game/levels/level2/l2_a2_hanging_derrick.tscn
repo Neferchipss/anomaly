@@ -1014,7 +1014,7 @@ script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_scrap_pile_b.glb"
 
 [node name="Pile2" type="Node3D" parent="Dressing/ScrapPiles"]
-transform = Transform3D(-0.55, 0, 0, 0, 0.55, 0, -0, 0, -0.55, -14.6, 0, 16)
+transform = Transform3D(-0.55, 0, 0, 0, 0.55, 0, -0, 0, -0.55, -16.1, 0, 16)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/cp_scrap_pile_b.glb"
 
@@ -1332,7 +1332,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.45, 0.35, -16.225)
 shape = SubResource("shape_block_0")
 
 [node name="ScrapPileSW" type="CollisionShape3D" parent="PropBlockers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.45, 0.35, 16.225)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.95, 0.35, 16.225)
 shape = SubResource("shape_block_0")
 
 [node name="ScrapPileSE" type="CollisionShape3D" parent="PropBlockers"]
