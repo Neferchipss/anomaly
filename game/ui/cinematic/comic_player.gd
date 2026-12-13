@@ -5,7 +5,7 @@ extends CanvasLayer
 ##   var player: ComicPlayer = preload("res://ui/cinematic/comic_player.tscn").instantiate()
 ##   player.finished.connect(start_the_game)
 ##   add_child(player)
-##   player.play(preload("res://.../opening.tres"))
+##   player.play(opening)  # a ComicScript resource
 ##
 ## At most two panels hold a live 3D scene: the one playing and the next, built early and held still.
 ## Finished panels stay on the page as still pictures. Runs while the tree is paused.
