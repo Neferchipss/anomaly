@@ -1336,3 +1336,11 @@ var aim_assist_slowdown: float:
 @export_group("Boss title card", "boss_title_card_")
 ## Seconds the final boss's comic title card stays up after `boss_started`.
 @export_range(0.5, 5.0, 0.1) var boss_title_card_s: float = 2.0
+
+@export_group("Codex", "codex_")
+## #1953: an unmet enemy in view within this range is introduced.
+@export_range(5.0, 80.0, 1.0) var codex_intro_range_m: float = 25.0
+## Buttons close the introduction only after this long.
+@export_range(0.0, 2.0, 0.1) var codex_intro_close_delay_s: float = 0.5
+## Fight time between two introductions.
+@export_range(0.0, 10.0, 0.5) var codex_intro_gap_s: float = 2.0

@@ -42,6 +42,7 @@ const ROWS: Dictionary = {
 		[&"speedrun_timer_enabled", "SPEEDRUN TIMER", "toggle"],
 		[&"reduce_flashing", "REDUCE FLASHING", "toggle"],
 		[&"impact_feel", "CAMERA SHAKE AND HIT-STOP", "slider", 5.0],
+		[&"enemy_intros", "ENEMY INTRODUCTIONS", "toggle"],
 	],
 	"VIDEO": [
 		[&"fov", "FIELD OF VIEW", "slider", 1.0],
