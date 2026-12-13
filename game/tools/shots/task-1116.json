@@ -1,0 +1,113 @@
+{
+  "scene": "",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "task-1116-below-t0",
+      "spawn_scene": "res://art/env/level5/boss_machine/boss_machine_viewer.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        -24,
+        5
+      ],
+      "focus_look_at_offset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 22,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-1116-below-t7",
+      "spawn_scene": "res://art/env/level5/boss_machine/boss_machine_viewer_later.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        -24,
+        5
+      ],
+      "focus_look_at_offset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 22,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-1116-sheet-under",
+      "spawn_scene": "res://art/env/level5/boss_machine/boss_machine_viewer_bare.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        -27,
+        1
+      ],
+      "focus_look_at_offset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 42,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-1116-sheet-side",
+      "spawn_scene": "res://art/env/level5/boss_machine/boss_machine_viewer_bare.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        0,
+        -9,
+        30
+      ],
+      "focus_look_at_offset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 40,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-1116-sheet-oblique",
+      "spawn_scene": "res://art/env/level5/boss_machine/boss_machine_viewer_bare.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "focus_offset": [
+        -17,
+        -12,
+        12
+      ],
+      "focus_look_at_offset": [
+        0,
+        0,
+        0
+      ],
+      "fov": 48,
+      "settle_frames": 30
+    }
+  ]
+}
