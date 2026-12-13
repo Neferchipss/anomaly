@@ -1,0 +1,12 @@
+{
+  "scene": "res://levels/level5/l5_phase_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-1039-1-phase2-overview", "position": [0.0, 20.5, 26.0], "look_at": [0.0, 1.0, -3.0], "fov": 80},
+    {"name": "task-1039-2-slag-floor", "position": [-3.0, 3.2, 22.0], "look_at": [4.0, 0.5, 4.0], "fov": 80}
+  ]
+}

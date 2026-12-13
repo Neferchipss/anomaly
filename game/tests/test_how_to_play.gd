@@ -5,6 +5,8 @@ extends RefCounted
 
 const GUIDE_PATH := "res://HOW-TO-PLAY.md"
 const CONTROLS_HEADING := "## Controls"
+## #1478: the sections that explain what DESIGN.md adds on top of the controls.
+const REQUIRED_SECTIONS: Array[String] = ["## Dying and retrying", "## The Ledger", "## Skill terminals", "## Bad Ideas"]
 
 ## Controls table row label -> the InputMap actions that row covers.
 const ROW_ACTIONS := {
@@ -19,6 +21,7 @@ const ROW_ACTIONS := {
 	"Throw satchel / detonate": ["satchel"],
 	"Activate Rage": ["rage"],
 	"Dash (Rage only)": ["dash"],
+	"Interact (skill terminals)": ["interact"],
 }
 
 const MOUSE_LABELS := {1: "LMB", 2: "RMB", 4: "Mouse wheel", 5: "Mouse wheel"}
@@ -135,3 +138,41 @@ func test_pause_key_and_button_are_named_in_the_guide() -> void:
 		var name := label_of(ev)
 		if name.is_empty() or not text.contains(name):
 			fail("the guide does not name the default pause input '%s'" % name)
+
+
+func test_guide_explains_retrying_ledger_terminals_and_bad_ideas() -> void:
+	var headings: Array[String] = []
+	for line: String in _guide_text().split("\n"):
+		if line.strip_edges().begins_with("## "):
+			headings.append(line.strip_edges())
+	for want: String in REQUIRED_SECTIONS:
+		if not headings.has(want):
+			fail("the guide has no '%s' section" % want)
+
+
+## #1705: the Interact row is in the table, and the retry section states the health floor and the boss phases.
+func test_guide_has_interact_and_the_retry_health_floor() -> void:
+	var labels: Array[String] = []
+	for row: Dictionary in _control_rows(_guide_text()):
+		labels.append(row["label"])
+	if not labels.has("Interact (skill terminals)"):
+		fail("the Controls table has no 'Interact (skill terminals)' row")
+	var retry := _section(_guide_text(), "## Dying and retrying")
+	var percent := "%d%%" % roundi(Tune.data.respawn_health_floor_frac * 100.0)
+	if not retry.contains(percent):
+		fail("the retry section must state the %s health floor: %s" % [percent, retry])
+	if not retry.to_lower().contains("boss") or not retry.to_lower().contains("phase"):
+		fail("the retry section must say the boss fight restarts from the start of a phase")
+
+
+## The text under `heading`, up to the next "## " heading.
+static func _section(text: String, heading: String) -> String:
+	var out: PackedStringArray = []
+	var inside := false
+	for line: String in text.split("\n"):
+		if line.strip_edges().begins_with("## "):
+			inside = line.strip_edges() == heading
+			continue
+		if inside:
+			out.append(line)
+	return "\n".join(out)

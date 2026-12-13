@@ -24,6 +24,7 @@ Order: C5A Breach Intake (origin) -> A1 Furnace Foundry at `(0, -22, -258.4)` (i
 - No `LevelExit`: the level ends when the boss dies. **`Level5.complete_level()`** emits `Events.level_completed(&"level_5", time_sec)` once and ignores later calls (returns true only on the call that emitted). The boss task (#565) connects the boss's death to it.
 - Spawn at the Intake's yard. Death inside the Foundry restarts that arena (its own checkpoint). No ambience yet (the Level 4/5 ambience task adds it); `CombatMusic` uses the default track set.
 - Test `game/tests/test_level_5.gd`; proof driver `level_5_proof.tscn` (`task-603.json`: roofs hidden, route dotted).
+- `l5_catwalk_dressing.tscn`: set dressing for the Spine Catwalk landing (generator, car battery, cable spool, pump props); no script.
 - Gotcha: the Catwalk's art dressing (`art/env/level5/l5_dress_catwalk.gd`) looks up `Geometry/Floors/TopDeck` and friends, so never strip those nodes; patch around them instead.
 
 ## Boss stage: the Heart of the Wreck (`l5_boss_heart.tscn`, task #448)
@@ -49,6 +50,7 @@ Greybox, 56 m across (hall radius 29 m, walls 1 m thick), 22 m ceiling. Controll
 | Spawns | 4 `SpawnChute`s `Chute_0..3` on the gallery rim at 67.5/157.5/247.5/337.5 deg. One fodder enemy per chute per wave (the `Arena` slot rule). |
 | Supplies | 8 `SupplyStation`s: 4 on the gallery rim, 4 on the inner lane. Each shows one pickup, and `respawn_s` (18 s gallery, 24 s floor) after it is taken puts out the *next kind* in its list (volley / health / rifle / satchel; floor adds `health_large`). Neighbours start on different kinds. |
 | Entry | One tunnel through the south wall at gallery height, closed by `EntryShutter` (`BlastShutter`, open at start). `FightTrigger` sits 3.5 m inside the shutter, not in the doorway; crossing it seals the shutter. |
+| Oculi | `Oculi` (`l5_hall_oculi.tscn`, `L5BossOculi`, #1115): two 7 m round openings in the ceiling at `x +-17.5` showing a greybox machine (gear teeth, chain, piston heads, 0.5 m/s at most) in a closed well above. Unshaded, no lights, no collision; `set_time(t)` gives a pose, `PERIOD_S` 48. The invisible `Geometry/OculusLids` keep the ceiling solid. The modelled machine (#1116) replaces what is under each `Machine` node. Test `test_l5_boss_oculi.gd` |
 | Containment | Solid 1 m shell, solid ceiling at 22 m, gallery `+6.5 m` + 8 m blast-jump = `14.5 m` < ceiling. Checked by rays at 4 heights (floor, grapple orbit, 10 m over the gallery, ceiling) and by capsule probes from floor, gallery and orbit. |
 
 ### Hooks for the boss task (D-004)
