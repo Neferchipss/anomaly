@@ -7,6 +7,7 @@ extends Node3D
 const WeaponMode := preload("res://weapons/multi_f/weapon_mode.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
+const GunParts := preload("res://weapons/multi_f/gun_parts.gd")
 const BreakableScript := preload("res://systems/breakable/breakable.gd")
 const PadlockScript := preload("res://systems/secret/secret_padlock.gd")
 ## Summed physics deltas land a hair above or below the exact time.
@@ -73,11 +74,8 @@ var _empty_swap_left: float = -1.0
 var _quick_hands_left: float = 0.0
 var _wheel_handled_frame: int = -1
 var _viewmodel_rest: Vector3 = Vector3.ZERO
-var _barrel: Node3D
-var _barrel_rest: Vector3 = Vector3.ZERO
-## How far the barrel reaches either side of its pivot, in model space.
-var _barrel_half_m: float = 0.0
-var _muzzle_rest: Vector3 = Vector3.ZERO
+## The model's pieces: each mode shows its own (#2028).
+var _parts: GunParts
 var _transform_tween: Tween
 var _bash_tween: Tween
 ## True for the swing time after a parry press.
@@ -110,13 +108,8 @@ func _ready() -> void:
 		node = node.get_parent()
 	_holder = node as CollisionObject3D
 	_viewmodel_rest = _viewmodel.position
-	_muzzle_rest = _muzzle.position
 	# the model is loaded by now: children are ready before their parent
-	var barrel := _viewmodel.find_child("barrel", true, false) as MeshInstance3D
-	if barrel != null:
-		_barrel = barrel
-		_barrel_rest = barrel.position
-		_barrel_half_m = barrel.get_aabb().size.z * 0.5
+	_parts = GunParts.new(_viewmodel)
 	for mode: WeaponMode in modes:
 		var ammo := Ammo.new()
 		ammo.in_mag = mode.mag_size()
@@ -881,22 +874,16 @@ func _scatter_wide_cone(aim: Basis, count: int, spread_deg: float) -> Array[Vect
 	return directions
 
 
-## Until the transform animation exists, the barrel shows the mode: long for the rifle,
-## wide for the volley gun.
+## Puts the mode's pieces on the gun and the muzzle at the tip of its barrel: at once, or clamped on
+## over `delay_s` while the gun dips.
 func _update_visual(delay_s: float) -> void:
-	var barrel_scale := Vector3.ONE
-	match _mode.id:
-		&"rifle":
-			barrel_scale = Vector3(1.0, 1.0, 1.45)
-		&"volley":
-			barrel_scale = Vector3(1.9, 1.9, 1.0)
-	# the barrel grows forwards from its rear end, and the muzzle goes with the tip
-	var extension: float = _barrel_half_m * (barrel_scale.z - 1.0)
-	var barrel_position: Vector3 = _barrel_rest + Vector3(0.0, 0.0, -extension)
-	var muzzle_position: Vector3 = _muzzle_rest
-	if _barrel != null:
-		var to_gun: Transform3D = global_transform.affine_inverse() 				* (_barrel.get_parent() as Node3D).global_transform
-		muzzle_position += to_gun.basis * Vector3(0.0, 0.0, -2.0 * extension)
+	var muzzle_position: Vector3 = _muzzle.position
+	var space: Node3D = _parts.space()
+	if space != null:
+		# from the viewmodel's rest pose, so a kick or a dip in progress doesn't move the muzzle
+		var to_gun: Transform3D = Transform3D(Basis.IDENTITY, _viewmodel_rest) \
+				* _viewmodel.global_transform.affine_inverse() * space.global_transform
+		muzzle_position = to_gun * _parts.muzzle_tip(_mode.id)
 
 	if _transform_tween != null and _transform_tween.is_valid():
 		_transform_tween.kill()
@@ -906,9 +893,7 @@ func _update_visual(delay_s: float) -> void:
 		_viewmodel.position = _viewmodel_rest
 		_viewmodel.rotation = Vector3.ZERO
 		_muzzle.position = muzzle_position
-		if _barrel != null:
-			_barrel.scale = barrel_scale
-			_barrel.position = barrel_position
+		_parts.show_mode(_mode.id)
 		return
 
 	var half: float = delay_s * 0.5
@@ -919,9 +904,7 @@ func _update_visual(delay_s: float) -> void:
 	_transform_tween.tween_property(_viewmodel, "position", _viewmodel_rest, half).set_delay(half)
 	_transform_tween.tween_property(_viewmodel, "rotation:x", 0.0, half).set_delay(half)
 	_transform_tween.tween_property(_muzzle, "position", muzzle_position, delay_s)
-	if _barrel != null:
-		_transform_tween.tween_property(_barrel, "scale", barrel_scale, delay_s)
-		_transform_tween.tween_property(_barrel, "position", barrel_position, delay_s)
+	_parts.clamp_to(_mode.id, _transform_tween, delay_s)
 
 
 ## Every per-mode kick field, named in full so the unused-tuning test (and a text search) can find each one.
