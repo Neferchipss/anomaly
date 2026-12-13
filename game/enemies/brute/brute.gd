@@ -573,6 +573,15 @@ func is_line_blocked_by_cover(from: Vector3, to: Vector3) -> bool:
 	return false
 
 
+## True when a wall stands between the Brute's chest and the player's chest, so the stomp and the
+## backhand miss (#1632: cover protects from every hit). Same ray rule as the gatling.
+func _melee_blocked_by_cover() -> bool:
+	if not is_instance_valid(_target):
+		return false
+	return is_line_blocked_by_cover(global_position + Vector3.UP * CHEST_HEIGHT_M,
+			_target.global_position + Vector3.UP * CHEST_HEIGHT_M)
+
+
 # --- Part 2: melee moves -------------------------------------------------------------------
 
 func _setup_melee() -> void:
@@ -779,7 +788,8 @@ func _tick_backhand(delta: float) -> void:
 	var tune := Tune.data
 	var in_reach: bool = _flat_to_target().length() <= tune.brute_backhand_range_m * 1.3 \
 			and _angle_to_target_deg() <= tune.brute_backhand_arc_deg * 0.6 \
-			and absf(_target.global_position.y - global_position.y) < 2.5
+			and absf(_target.global_position.y - global_position.y) < 2.5 \
+			and not _melee_blocked_by_cover()
 	if _visual != null:
 		_visual.backhand_strike()
 	if in_reach and is_instance_valid(_target):
@@ -819,7 +829,7 @@ func _tick_stomp(delta: float) -> void:
 	if is_instance_valid(_target):
 		var flat: Vector3 = _flat_to_target()
 		var grounded: bool = _target.global_position.y - global_position.y < 1.5
-		if flat.length() <= tune.brute_stomp_range_m and grounded:
+		if flat.length() <= tune.brute_stomp_range_m and grounded and not _melee_blocked_by_cover():
 			hit = true
 			if _target.has_method(&"apply_damage"):
 				_target.call(&"apply_damage", tune.brute_stomp_damage, self)
