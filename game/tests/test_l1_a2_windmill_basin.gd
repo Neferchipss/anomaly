@@ -194,7 +194,8 @@ func test_three_waves_rage_fill_and_wave_3_seven_claw_north_breach() -> void:
 		for claw: Node in w3:
 			if not claw.is_in_group(GROUP_JACKAL_CLAW):
 				fail("Wave 3 spawned non-JackalClaw node: %s" % claw.name)
-			if claw is Node3D and (claw as Node3D).global_position.z >= -14.0:
+			# the gates are at z -16.5 and -18.1; the first Claws are already running out through the open shutter
+			if claw is Node3D and (claw as Node3D).global_position.z >= -13.0:
 				fail("Wave 3 Claw %s did not spawn behind NorthBreachShutter (z=%.2f)" % [claw.name, (claw as Node3D).global_position.z])
 
 	# Rage fills in the first Wave 3 kills, with no carryover and no parries.

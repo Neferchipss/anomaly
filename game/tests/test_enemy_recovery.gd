@@ -9,7 +9,7 @@ const ArenaWaveSpawnScript := preload("res://levels/arena/arena_wave_spawn.gd")
 
 var _failed: Array[String] = []
 var _world: Node3D
-var _saved_stuck_s: float = 12.0
+var _saved_stuck_s: float = 6.0
 
 
 func fail(msg: String) -> void:
@@ -19,8 +19,8 @@ func fail(msg: String) -> void:
 func test_defaults_match_task() -> void:
 	if not is_equal_approx(Tune.data.enemy_fall_limit_m, 30.0):
 		fail("enemy_fall_limit_m should default to 30")
-	if not is_equal_approx(Tune.data.enemy_stuck_time_s, 12.0):
-		fail("enemy_stuck_time_s should default to 12")
+	if not is_equal_approx(Tune.data.enemy_stuck_time_s, 6.0):
+		fail("enemy_stuck_time_s should default to 6")
 
 
 func test_fallen_enemy_returns_with_same_health() -> void:

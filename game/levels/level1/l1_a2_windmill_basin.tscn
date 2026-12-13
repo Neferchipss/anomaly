@@ -28,6 +28,57 @@
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter_scene"]
 [ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="chute_scene"]
 
+[sub_resource type="ConvexPolygonShape3D" id="mound_RubblePile1"]
+points = PackedVector3Array(1.019, -0.05, 0.405, 0.384, 0.481, 0.142, 0.422, -0.05, 0.977, 0.159, 0.481, 0.342, -0.422, -0.05, 0.977, -0.159, 0.481, 0.342, -1.019, -0.05, 0.405, -0.384, 0.481, 0.142, -1.019, -0.05, -0.405, -0.384, 0.481, -0.142, -0.422, -0.05, -0.977, -0.159, 0.481, -0.342, 0.422, -0.05, -0.977, 0.159, 0.481, -0.342, 1.019, -0.05, -0.405, 0.384, 0.481, -0.142)
+
+[sub_resource type="ConvexPolygonShape3D" id="mound_RubblePile3"]
+points = PackedVector3Array(1.002, -0.05, 0.417, 0.351, 0.493, 0.147, 0.415, -0.05, 1.006, 0.145, 0.493, 0.355, -0.415, -0.05, 1.006, -0.145, 0.493, 0.355, -1.002, -0.05, 0.417, -0.351, 0.493, 0.147, -1.002, -0.05, -0.417, -0.351, 0.493, -0.147, -0.415, -0.05, -1.006, -0.145, 0.493, -0.355, 0.415, -0.05, -1.006, 0.145, 0.493, -0.355, 1.002, -0.05, -0.417, 0.351, 0.493, -0.147)
+
+[sub_resource type="ConvexPolygonShape3D" id="mound_RubblePile4"]
+points = PackedVector3Array(1.027, -0.05, 0.377, 0.435, 0.448, 0.132, 0.425, -0.05, 0.91, 0.18, 0.448, 0.319, -0.425, -0.05, 0.91, -0.18, 0.448, 0.319, -1.027, -0.05, 0.377, -0.435, 0.448, 0.132, -1.027, -0.05, -0.377, -0.435, 0.448, -0.132, -0.425, -0.05, -0.91, -0.18, 0.448, -0.319, 0.425, -0.05, -0.91, 0.18, 0.448, -0.319, 1.027, -0.05, -0.377, 0.435, 0.448, -0.132)
+
+[sub_resource type="ConvexPolygonShape3D" id="mound_RubblePile7"]
+points = PackedVector3Array(0.985, -0.05, 0.312, 0.496, 0.371, 0.109, 0.408, -0.05, 0.752, 0.206, 0.371, 0.263, -0.408, -0.05, 0.752, -0.206, 0.371, 0.263, -0.985, -0.05, 0.312, -0.496, 0.371, 0.109, -0.985, -0.05, -0.312, -0.496, 0.371, -0.109, -0.408, -0.05, -0.752, -0.206, 0.371, -0.263, 0.408, -0.05, -0.752, 0.206, 0.371, -0.263, 0.985, -0.05, -0.312, 0.496, 0.371, -0.109)
+
+[sub_resource type="ConvexPolygonShape3D" id="mound_RubblePile9"]
+points = PackedVector3Array(0.549, -0.05, 0.362, 0.192, 0.27, 0.214, 0.227, -0.05, 0.873, 0.08, 0.27, 0.516, -0.227, -0.05, 0.873, -0.08, 0.27, 0.516, -0.549, -0.05, 0.362, -0.192, 0.27, 0.214, -0.549, -0.05, -0.362, -0.192, 0.27, -0.214, -0.227, -0.05, -0.873, -0.08, 0.27, -0.516, 0.227, -0.05, -0.873, 0.08, 0.27, -0.516, 0.549, -0.05, -0.362, 0.192, 0.27, -0.214)
+
+[sub_resource type="ConvexPolygonShape3D" id="mound_RubbleNW"]
+points = PackedVector3Array(1.135, -0.05, 0.465, 0.405, 0.553, 0.163, 0.47, -0.05, 1.123, 0.168, 0.553, 0.393, -0.47, -0.05, 1.123, -0.168, 0.553, 0.393, -1.135, -0.05, 0.465, -0.405, 0.553, 0.163, -1.135, -0.05, -0.465, -0.405, 0.553, -0.163, -0.47, -0.05, -1.123, -0.168, 0.553, -0.393, 0.47, -0.05, -1.123, 0.168, 0.553, -0.393, 1.135, -0.05, -0.465, 0.405, 0.553, -0.163)
+
+[sub_resource type="ConvexPolygonShape3D" id="mound_RubbleSW"]
+points = PackedVector3Array(1.068, -0.05, 0.436, 0.385, 0.518, 0.152, 0.443, -0.05, 1.052, 0.159, 0.518, 0.368, -0.443, -0.05, 1.052, -0.159, 0.518, 0.368, -1.068, -0.05, 0.436, -0.385, 0.518, 0.152, -1.068, -0.05, -0.436, -0.385, 0.518, -0.152, -0.443, -0.05, -1.052, -0.159, 0.518, -0.368, 0.443, -0.05, -1.052, 0.159, 0.518, -0.368, 1.068, -0.05, -0.436, 0.385, 0.518, -0.152)
+
+[sub_resource type="ConvexPolygonShape3D" id="mound_RubbleSE"]
+points = PackedVector3Array(1.123, -0.05, 0.468, 0.393, 0.553, 0.166, 0.465, -0.05, 1.131, 0.163, 0.553, 0.401, -0.465, -0.05, 1.131, -0.163, 0.553, 0.401, -1.123, -0.05, 0.468, -0.393, 0.553, 0.166, -1.123, -0.05, -0.468, -0.393, 0.553, -0.166, -0.465, -0.05, -1.131, -0.163, 0.553, -0.401, 0.465, -0.05, -1.131, 0.163, 0.553, -0.401, 1.123, -0.05, -0.468, 0.393, 0.553, -0.166)
+
+[sub_resource type="BoxShape3D" id="pipe_drop"]
+size = Vector3(0.44, 3.45, 0.5)
+
+[sub_resource type="BoxShape3D" id="sky_1_2x15_6"]
+size = Vector3(1.2, 32, 15.6)
+
+[sub_resource type="BoxShape3D" id="sky_8x1_2"]
+size = Vector3(8, 32, 1.2)
+
+[sub_resource type="BoxShape3D" id="sky_3_6x1_2"]
+size = Vector3(3.6, 32, 1.2)
+
+[sub_resource type="BoxShape3D" id="sky_7x1_2"]
+size = Vector3(7, 32, 1.2)
+
+[sub_resource type="BoxShape3D" id="sky_5_6x1_2"]
+size = Vector3(5.6, 32, 1.2)
+
+[sub_resource type="BoxShape3D" id="sky_11_6x1_2"]
+size = Vector3(11.6, 32, 1.2)
+
+[sub_resource type="BoxShape3D" id="sky_4x1_2"]
+size = Vector3(4, 32, 1.2)
+
+[sub_resource type="BoxShape3D" id="sky_0_6x9_2"]
+size = Vector3(0.6, 37, 9.2)
+
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
 sky_horizon_color = Color(0.851, 0.4039, 0.2627, 1)
@@ -994,7 +1045,7 @@ marked = false
 arena_id = &"l1_a2_windmill_basin"
 
 [node name="Stack2" type="StaticBody3D" parent="Geometry/CoverCrates" unique_id=509053395 instance=ExtResource("5_q1idy")]
-transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -9.0, 0, 9.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7, 0, 9.4)
 script = ExtResource("6_gok6n")
 kind = "cover_crate"
 marked = false
@@ -1338,7 +1389,7 @@ script = ExtResource("4_70qos")
 glb_path = "res://art/env/level1/wb_debris_a.glb"
 
 [node name="Pile9" type="Node3D" parent="Dressing/Debris" unique_id=1899278325]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.2, 2.4, 4.2)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.2, 2.4, 3.85)
 script = ExtResource("4_70qos")
 glb_path = "res://art/env/level1/wb_debris_b.glb"
 
@@ -1785,6 +1836,118 @@ shape = SubResource("BoxShape3D_586cc")
 [node name="EastDuneDeckNorth" type="CollisionShape3D" parent="BakedCollision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.35, 1.2, -6)
 shape = SubResource("BoxShape3D_46qvn")
+
+[node name="SkyBlockers" type="StaticBody3D" parent="."]
+
+[node name="WestWallUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 29, 0)
+shape = SubResource("sky_1_2x15_6")
+
+[node name="EastWallUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 29, 0)
+shape = SubResource("sky_1_2x15_6")
+
+[node name="NorthWallWestUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 29, -14.6)
+shape = SubResource("sky_8x1_2")
+
+[node name="NorthWallEastUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 29, -14.6)
+shape = SubResource("sky_8x1_2")
+
+[node name="NorthWallHeaderUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 29, -14.6)
+shape = SubResource("sky_3_6x1_2")
+
+[node name="SouthWallWestUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 29, 14.6)
+shape = SubResource("sky_7x1_2")
+
+[node name="SouthWallEastUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 29, 14.6)
+shape = SubResource("sky_7x1_2")
+
+[node name="SouthWallHeader" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 29, 14.6)
+shape = SubResource("sky_5_6x1_2")
+
+[node name="Upper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -12.924264, 29, -10.924264)
+shape = SubResource("sky_11_6x1_2")
+
+[node name="SWWall_Upper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -12.924264, 29, 10.924264)
+shape = SubResource("sky_11_6x1_2")
+
+[node name="SEWall_Upper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 12.924264, 29, 10.924264)
+shape = SubResource("sky_11_6x1_2")
+
+[node name="LeftUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 10.237257, 29, -13.611271)
+shape = SubResource("sky_4x1_2")
+
+[node name="RightUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 15.611271, 29, -8.237257)
+shape = SubResource("sky_4x1_2")
+
+[node name="HeaderUpper" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 12.924264, 29, -10.924264)
+shape = SubResource("sky_3_6x1_2")
+
+[node name="ExitCorridorWest" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 12.64, 26.5, -16.72)
+shape = SubResource("sky_0_6x9_2")
+
+[node name="ExitCorridorEast" type="CollisionShape3D" parent="SkyBlockers"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 18.72, 26.5, -10.64)
+shape = SubResource("sky_0_6x9_2")
+
+[node name="PropCollision" type="StaticBody3D" parent="."]
+
+[node name="RubblePile1" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.795, 0, -1.685)
+shape = SubResource("mound_RubblePile1")
+
+[node name="RubblePile3" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.265, 0, 8.48)
+shape = SubResource("mound_RubblePile3")
+
+[node name="RubblePile4" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.075, 0, 8.585)
+shape = SubResource("mound_RubblePile4")
+
+[node name="RubblePile7" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.615, 0, -12.955)
+shape = SubResource("mound_RubblePile7")
+
+[node name="RubblePile9" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.02, 2.4, 4.12)
+shape = SubResource("mound_RubblePile9")
+
+[node name="RubbleNW" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.445, 0, -12.9)
+shape = SubResource("mound_RubbleNW")
+
+[node name="RubbleSW" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.975, 0, 13.035)
+shape = SubResource("mound_RubbleSW")
+
+[node name="RubbleSE" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.64, 0, 12.68)
+shape = SubResource("mound_RubbleSE")
+
+[node name="PipeDrop0" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 1.725, -13.73)
+shape = SubResource("pipe_drop")
+
+[node name="PipeDrop1" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -13.855, 1.725, 8.745)
+shape = SubResource("pipe_drop")
+
+[node name="PipeDrop2" type="CollisionShape3D" parent="PropCollision"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 13.855, 1.725, 8.745)
+shape = SubResource("pipe_drop")
 
 [node name="BakedMeshes" type="Node3D" parent="." unique_id=2049960758]
 

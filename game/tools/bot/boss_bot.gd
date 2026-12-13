@@ -49,6 +49,12 @@ const BOSS_ROTATE_INTERVAL_S := 5.0
 
 enum Blast { IDLE, DETONATE_JUMP, AIRBORNE, DETONATE_THROW }
 
+## The scene this run loads. The assembled boss stage (`res://levels/boss/boss_stage.tscn`, the hall as
+## its `BossHall` child, with its real death screen) works as well as the bare hall.
+var hall_scene: String = HALL_SCENE
+## The stage's own death screen, or null on the bare hall (the bot then stands in for it).
+var real_death_screen: DeathScreen = null
+
 var _stage: Node3D = null
 var _boss: BossController = null
 var _fight_started: bool = false
@@ -79,6 +85,8 @@ var _strafe_left: float = 0.0
 ## Grapples the bot started in this run.
 var grapples_used: int = 0
 var grapples_used_in_phase: int = 0
+## Times the fight had to be started by hand because walking in did not trigger it.
+var entry_fallbacks: int = 0
 ## Prints phase changes and deaths while it runs (`--verbose`).
 var verbose: bool = false
 var _last_damage_source: String = ""
@@ -134,7 +142,7 @@ func _finish_run(completed: bool) -> Dictionary:
 
 func start_run() -> void:
 	verbose = verbose or "--verbose" in OS.get_cmdline_user_args()
-	scene_path = HALL_SCENE
+	scene_path = hall_scene
 	_fight_started = false
 	_boss = null
 	_boss_target_node = null
@@ -142,24 +150,31 @@ func start_run() -> void:
 	super.start_run()
 	if _world_root == null or _player == null:
 		return
-	_stage = _world_root as Node3D
-	_enemies_container = _world_root.get_node_or_null("Enemies")
+	_stage = _world_root.get_node_or_null(^"BossHall") as Node3D
+	if _stage == null:
+		_stage = _world_root as Node3D
+	_enemies_container = _stage.get_node_or_null("Enemies")
 	_telemetry.arena_id = "boss_heart"
 	# the HUD only fills the log with input-glyph errors in a headless run
-	var hud: Node = _world_root.get_node_or_null("HUD")
+	var hud: Node = _stage.get_node_or_null("HUD")
 	if hud != null:
-		_world_root.remove_child(hud)
+		_stage.remove_child(hud)
 		hud.free()
 	# the hall brings its own heart (#565); a hall without one gets the rig here
 	_boss = _stage_heart()
 	if _boss == null:
 		_boss = RIG_SCENE.instantiate() as BossController
-		_world_root.add_child(_boss)
+		_stage.add_child(_boss)
 	_rig_wired = false
 	if _stage.has_signal(&"fight_started"):
 		_stage.connect(&"fight_started", _on_fight_started)
 	# the bot plays the death screen: the player stays dead until it asks for a restart
-	if _death_screen == null:
+	real_death_screen = _world_root.get_node_or_null(^"DeathScreen") as DeathScreen
+	if real_death_screen != null:
+		# the real screen pauses the tree: the bot keeps ticking to press Restart, the world does not
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		_world_root.process_mode = Node.PROCESS_MODE_PAUSABLE
+	elif _death_screen == null:
 		_death_screen = Node.new()
 		_death_screen.add_to_group(&"death_screen")
 		add_child(_death_screen)
@@ -309,7 +324,13 @@ func _physics_process(delta: float) -> void:
 	if _restart_left >= 0.0:
 		_restart_left -= delta
 		if _restart_left < 0.0:
-			Events.restart_requested.emit()
+			if real_death_screen != null and real_death_screen.is_open():
+				real_death_screen.request_restart()
+			else:
+				Events.restart_requested.emit()
+	if get_tree().paused:
+		_release_movement_actions()
+		return
 	if _player.get("input_enabled") == false:
 		_release_movement_actions()
 		Input.action_release(&"fire")
@@ -483,6 +504,7 @@ func _walk_into_trigger(delta: float) -> void:
 	_entry_wait_s += delta
 	if _entry_wait_s >= ENTRY_FALLBACK_S and _stage.has_method(&"begin_fight"):
 		_entry_wait_s = 0.0
+		entry_fallbacks += 1
 		_stage.call(&"begin_fight", _player)
 		return
 	if flat.length() > 0.3:

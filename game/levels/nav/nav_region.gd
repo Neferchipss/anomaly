@@ -1,7 +1,7 @@
 extends NavigationRegion3D
 ## An arena's navmesh (#800), on the navigation map only while the player is inside that arena.
 ## An assembled level is one navigation map: without this, enemies in a part with no navmesh of its own
-## (the Hanging Derrick, the connectors) would path toward a neighbour's mesh instead of walking at the player.
+## (the connectors) would path toward a neighbour's mesh instead of walking at the player.
 ## With no player to be found (bake, headless checks) the region stays on.
 
 ## How far outside the navmesh's footprint the player still counts as inside (ledges, wall tops).

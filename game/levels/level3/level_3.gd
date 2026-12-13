@@ -73,15 +73,18 @@ const FIND_SPOTS: Dictionary = {
 	"L3Ledger/Breakables/M01_YardCrate": Vector3(-23.0, 0.0, -117.5),
 	"L3Ledger/Breakables/M02_YardDrum": Vector3(11.0, 0.0, -149.5),
 	"L4Ledger/Remnants/R4_Spoon": Vector3(-23.5, 0.0, -149.0),
-	# Secrets: the padlock one against the Yard's west wall, the tool one behind the Rampart's drop-in (south-east
+	# along the side walls, away from the Brute gates they used to stand in front of
+	"L3Ledger/Breakables/M06_FoundryDrum": Vector3(-26.2, 0.0, -124.0),
+	"L3Ledger/Breakables/M07_FoundryCrate": Vector3(14.2, 0.0, -139.0),
+	# Secrets: the padlock one against the Yard's east wall between its gates, the tool one behind the Rampart's drop-in (south-east
 	# corner), its sign up in the start alcove (signs stay clear of chutes and lockdown volumes)
-	"L4Ledger/Secrets/OpenSecret": Vector3(-25.8, 5.0, -71.0),
+	"L4Ledger/Secrets/OpenSecret": Vector3(25.8, 5.0, -80.0),
 	"L4Ledger/Secrets/ToolSecret": Vector3(14.0, 8.5, -9.8),
 	"L4Ledger/Signs/Sign_ArmoryNotice": Vector3(1.8, 12.0, -3.8),
 }
 ## Degrees about Y: a Secret's door faces its local +Z.
 const FIND_YAWS: Dictionary = {
-	"L4Ledger/Secrets/OpenSecret": 90.0,
+	"L4Ledger/Secrets/OpenSecret": -90.0,
 	"L4Ledger/Secrets/ToolSecret": 180.0,
 }
 ## The Level 4 Remnants take Level 3's catalog ids (names, hints and meshes), as the Ledger counts them here.

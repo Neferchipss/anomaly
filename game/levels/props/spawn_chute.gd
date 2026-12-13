@@ -135,10 +135,27 @@ func trigger_tell_preview(play_audio: bool = false) -> void:
 	set_physics_process(true)
 
 
+## Where and which way an enemy comes out: upright and at its own size, whatever the gate's tilt and scale. The Foundry's
+## 1.5x gates made 1.5x Brutes that sank into the floor (playtest 2026-12-13).
 func get_spawn_transform() -> Transform3D:
 	if _spawn_origin != null and _spawn_origin.is_inside_tree():
-		return _spawn_origin.global_transform
-	return global_transform
+		return _in_front(upright(_spawn_origin.global_transform))
+	return _in_front(upright(global_transform))
+
+
+func _in_front(xf: Transform3D) -> Transform3D:
+	return xf.translated(-xf.basis.z * CLEAR_M + Vector3.UP * DROP_M)
+
+
+## An enemy appears this far in front of the gate's marker and above its floor. The markers sit flush with the wall
+## behind them, or a few cm inside it: a Claw put down there ran on the spot (Bazaar, west alley; playtest 2026-12-13).
+const CLEAR_M := 0.6
+const DROP_M := 0.1
+
+
+## `xf` with only its heading kept.
+static func upright(xf: Transform3D) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, atan2(xf.basis.z.x, xf.basis.z.z)), xf.origin)
 
 
 func is_spawning() -> bool:
@@ -203,7 +220,11 @@ func _finalize_spawn(scene: PackedScene, target_parent: Node) -> Node3D:
 	parent_node.add_child(inst)
 	var node_3d: Node3D = inst as Node3D
 	if node_3d != null:
-		node_3d.global_transform = get_spawn_transform()
+		var out: Transform3D = get_spawn_transform()
+		# a flyer starts in the gate itself: it has no floor to stand on and nothing to squeeze past
+		if inst is EnemyBase and not (inst as EnemyBase).apply_gravity:
+			out = upright((_spawn_origin if _spawn_origin != null else self).global_transform)
+		node_3d.global_transform = out
 	spawned.emit(node_3d)
 	return node_3d
 
