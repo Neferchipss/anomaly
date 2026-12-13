@@ -223,6 +223,9 @@ func _check_level(key: String) -> void:
 	if satchel == null:
 		fail("%s: no satchel counter" % key)
 	else:
+		var unlocks := scene.find_child("ToolUnlocks", true, false) as ToolUnlocks
+		if unlocks != null:
+			unlocks.unlock(ToolUnlocks.SATCHEL)
 		Events.satchels_changed.emit(2)
 		if not (satchel as Control).visible or int(satchel.call(&"get_count")) != 2:
 			fail("%s: satchel counter does not show 2" % key)
