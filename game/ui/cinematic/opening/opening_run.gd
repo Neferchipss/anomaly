@@ -31,6 +31,8 @@ var skipped: bool = false
 var launched: bool = false
 
 var _level_path: String = ""
+## The level waits for the panels: they share scripts with it, and loading both at once can break either.
+var _preload_wanted: bool = false
 var _preload_requested: bool = false
 var _level_packed: PackedScene
 var _comic_over: bool = false
@@ -74,8 +76,8 @@ func start() -> void:
 	player.panel_started.connect(_on_panel_started)
 	player.handover.connect(func(_view: Transform3D) -> void: _handed_over = true)
 	player.finished.connect(_on_comic_finished)
-	if preload_level and launch.is_valid() and not _level_path.is_empty() and ResourceLoader.exists(_level_path):
-		_preload_requested = ResourceLoader.load_threaded_request(_level_path) == OK
+	_preload_wanted = preload_level and launch.is_valid() and not _level_path.is_empty() \
+			and ResourceLoader.exists(_level_path)
 	player.play(opening())
 
 
@@ -110,6 +112,11 @@ func _launch() -> void:
 
 
 func _preload_done() -> bool:
+	if _preload_wanted:
+		if player.is_loading():
+			return false
+		_preload_wanted = false
+		_preload_requested = ResourceLoader.load_threaded_request(_level_path) == OK
 	if not _preload_requested or _level_packed != null:
 		return true
 	var status: int = ResourceLoader.load_threaded_get_status(_level_path)
@@ -128,6 +135,8 @@ func _process(delta: float) -> void:
 	# Input goes to the last node under the root first: stay ahead of the level and the loading cover.
 	if get_index() != get_parent().get_child_count() - 1:
 		get_parent().move_child.call_deferred(self, -1)
+	if _preload_wanted:
+		_preload_done()
 	if launch.is_valid() and not launched and (_comic_over or player.index >= LAUNCH_AT_PANEL):
 		_launch()
 	if _comic_over and _fading < 0.0:

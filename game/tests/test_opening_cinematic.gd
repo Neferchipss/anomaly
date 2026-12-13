@@ -374,3 +374,27 @@ func test_credits_replay_the_opening_and_come_back() -> void:
 	OpeningRun.preload_level = true
 	_clean()
 	await _tree().process_frame
+
+
+## Panels that share a script and load on two threads at once come up empty now and then, so they queue up.
+func test_panels_load_one_at_a_time() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var player: ComicPlayer = (load("res://ui/cinematic/comic_player.tscn") as PackedScene).instantiate()
+	player.auto_advance = false
+	tree.root.add_child(player)
+	player.play(OpeningRun.opening())
+	var frames: int = 0
+	while player.is_loading() and frames < 3000:
+		var busy: int = 0
+		for panel: ComicPanel in OpeningRun.opening().panels():
+			if ResourceLoader.load_threaded_get_status(panel.scene_path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				busy += 1
+		if busy > 1:
+			fail("%d panels are loading at once" % busy)
+			break
+		frames += 1
+		await tree.process_frame
+	if player.is_loading():
+		fail("the panels never finished loading")
+	tree.root.remove_child(player)
+	player.free()
