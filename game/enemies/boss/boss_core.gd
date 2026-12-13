@@ -354,6 +354,7 @@ func advance(delta: float) -> void:
 
 ## Petals back on, valves and iris restored (checkpoint resume at the start of Phase 2).
 func reset() -> void:
+	_clear_bolts()
 	for tween: Tween in _petal_tweens:
 		if tween != null and tween.is_valid():
 			tween.kill()
@@ -386,6 +387,18 @@ func reset() -> void:
 	_show_flame(false)
 	_end_attack()
 	_rig_reset()
+
+
+## Frees this Core's plasma bolts still in flight, parried ones too. They are stopped at once:
+## `queue_free` alone would let one land later in the same frame.
+func _clear_bolts() -> void:
+	if get_parent() == null:
+		return
+	for node: Node in get_parent().get_children():
+		var bolt := node as BossPlasmaBolt
+		if bolt != null and bolt.core == self:
+			bolt.process_mode = Node.PROCESS_MODE_DISABLED
+			bolt.queue_free()
 
 
 ## Petals gone and valves dead without events (debug start at Phase 3).

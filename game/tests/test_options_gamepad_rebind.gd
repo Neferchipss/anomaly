@@ -149,6 +149,27 @@ func test_a_keyboard_press_is_not_taken_while_listening_for_the_pad() -> void:
 	_close_menu(menu)
 
 
+## #1824: a pad player must be able to leave a keyboard / mouse prompt without binding anything.
+func test_b_closes_a_keyboard_capture_and_keeps_the_binding() -> void:
+	var menu: OptionsMenu = await _open_menu()
+	var before: Array = _codes(&"jump", &"kbm")
+	InputGlyphs.joy_name_override = "Xbox Controller"
+	menu.start_rebind(&"jump", SettingsScript.KBM)
+	if not menu._prompt_body.text.ends_with("ESC OR B TO CANCEL"):
+		fail("the prompt must name B: %s" % menu._prompt_body.text)
+	menu._capture(_button(JOY_BUTTON_B))
+	if menu.is_listening() or menu._prompt.visible:
+		fail("B must close the keyboard prompt")
+	if _codes(&"jump", &"kbm") != before:
+		fail("B must leave the binding alone: %s" % str(_codes(&"jump", &"kbm")))
+	InputGlyphs.joy_name_override = "PS5 Controller"
+	menu.start_rebind(&"jump", SettingsScript.KBM)
+	if not menu._prompt_body.text.ends_with("ESC OR ○ TO CANCEL"):
+		fail("a PlayStation pad reads its own name: %s" % menu._prompt_body.text)
+	InputGlyphs.joy_name_override = ""
+	_close_menu(menu)
+
+
 func _button(index: JoyButton) -> InputEventJoypadButton:
 	var ev := InputEventJoypadButton.new()
 	ev.button_index = index
