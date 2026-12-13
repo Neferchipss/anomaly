@@ -1,5 +1,6 @@
 [gd_scene load_steps=28 format=3]
 
+[ext_resource type="PackedScene" path="res://ui/codex/enemy_intro.tscn" id="enemyintro"]
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/crosshair/crosshair.tscn" id="2"]
 [ext_resource type="Script" path="res://ui/hud/screen_edge_fx.gd" id="3"]
@@ -297,6 +298,8 @@ unique_name_in_owner = true
 
 [node name="LedgerToast" parent="." instance=ExtResource("ledgertoast")]
 unique_name_in_owner = true
+
+[node name="EnemyIntro" parent="." instance=ExtResource("enemyintro")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("13")]
 

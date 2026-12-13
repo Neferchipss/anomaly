@@ -10,6 +10,7 @@ const LevelRowScript := preload("res://ui/menu/level_row_button.gd")
 const SettingsScript := preload("res://ui/options/settings.gd")
 const LedgerPageScene := preload("res://ui/ledger/ledger_page.tscn")
 const CreditsScreenScene := preload("res://ui/menu/credits_screen.tscn")
+const CodexScreenScene := preload("res://ui/codex/codex_screen.tscn")
 const TutorialsScene := preload("res://ui/tutorials/tutorials_screen.tscn")
 const TuningScript := preload("res://core/tuning.gd")
 
@@ -75,6 +76,7 @@ const DEMO_CATALOG: Array[Dictionary] = [
 const CAPTION_BY_BUTTON: Dictionary[StringName, String] = {
 	&"PlayButton": "PICK UP WHERE YOU LEFT OFF",
 	&"LevelSelectButton": "PICK A LEVEL & SEE YOUR BEST TIMES",
+	&"CodexButton": "THE ENEMIES YOU HAVE MET",
 	&"NewGameButton": "START OVER FROM LEVEL 1 · YOUR SAVE SLOTS STAY",
 	&"LoadGameButton": "PICK A SAVE: THE AUTOSAVE OR ONE OF FIVE SLOTS",
 	&"UpgradesButton": "SPEND SKILL POINTS ON THE SKILL TREE",
@@ -143,6 +145,8 @@ var _force_demos: int = -1
 @onready var _quit_button: ComicButtonScript = %QuitButton
 @onready var _credits_button: ComicButtonScript = %CreditsButton
 var _credits_screen: CreditsScreen
+@onready var _codex_button: ComicButtonScript = %CodexButton
+var _codex_screen: CodexScreen
 ## The title button that opened the save panel, which takes focus back when it closes.
 var _panel_return_focus: Control
 @onready var _tutorials_button: ComicButtonScript = %TutorialsButton
@@ -184,6 +188,10 @@ func _ready() -> void:
 	_credits_screen.name = "CreditsScreen"
 	add_child(_credits_screen)
 	_credits_screen.closed.connect(_on_credits_closed)
+	_codex_screen = CodexScreenScene.instantiate() as CodexScreen
+	_codex_screen.name = "CodexScreen"
+	add_child(_codex_screen)
+	_codex_screen.closed.connect(_codex_button.grab_focus)
 	_tutorials_screen = TutorialsScene.instantiate() as TutorialsScreen
 	_tutorials_screen.name = "TutorialsScreen"
 	add_child(_tutorials_screen)
@@ -348,6 +356,14 @@ func open_credits() -> void:
 	_active_subpanel = Subpanel.CREDITS
 	_credits_screen.open()
 	subpanel_changed.emit(_active_subpanel)
+
+
+func open_codex() -> void:
+	_codex_screen.open()
+
+
+func get_codex_screen() -> CodexScreen:
+	return _codex_screen
 
 
 func get_credits_screen() -> CreditsScreen:
@@ -659,10 +675,11 @@ func _connect_signals() -> void:
 	_options_button.pressed.connect(_on_options_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_credits_button.pressed.connect(open_credits)
+	_codex_button.pressed.connect(open_codex)
 	_tutorials_button.pressed.connect(open_tutorials)
 	_options_menu.closed.connect(_on_options_closed)
 
-	var primaries: Array[ComicButtonScript] = [_play_button, _new_game_button, _load_game_button, _level_select_button, _upgrades_button, _options_button, _quit_button, _credits_button, _tutorials_button]
+	var primaries: Array[ComicButtonScript] = [_play_button, _new_game_button, _load_game_button, _level_select_button, _upgrades_button, _options_button, _quit_button, _credits_button, _codex_button, _tutorials_button]
 	if _demos_enabled:
 		primaries.append(_demos_button)
 	for btn: ComicButtonScript in primaries:
@@ -704,6 +721,11 @@ func _wire_primary_focus() -> void:
 	_credits_button.focus_neighbor_left = _credits_button.get_path_to(_quit_button)
 	_credits_button.focus_neighbor_top = _credits_button.get_path_to(_options_button)
 	_credits_button.focus_neighbor_bottom = _credits_button.get_path_to(_play_button)
+	# CODEX sits beside OPTIONS, outside the pinned up/down column.
+	_options_button.focus_neighbor_right = _options_button.get_path_to(_codex_button)
+	_codex_button.focus_neighbor_left = _codex_button.get_path_to(_options_button)
+	_codex_button.focus_neighbor_top = _codex_button.get_path_to(_upgrades_button)
+	_codex_button.focus_neighbor_bottom = _codex_button.get_path_to(_quit_button)
 
 
 func _wire_levels_focus() -> void:
