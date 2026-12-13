@@ -555,5 +555,7 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="SaveSlotsPanel" parent="." instance=ExtResource("5_saves")]
+unique_name_in_owner = true
+
 [node name="TutorialsScreen" parent="." instance=ExtResource("5_tutorials")]
 unique_name_in_owner = true
