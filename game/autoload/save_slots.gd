@@ -28,6 +28,13 @@ const SETTLE_FRAMES := 2
 
 const ProgressScript := preload("res://player/progress.gd")
 const FeatTrackerScript := preload("res://player/feats/feat_tracker.gd")
+const ToolUnlocksScript := preload("res://player/tool_unlocks.gd")
+const ToolPickupScript := preload("res://pickups/tool_pickup.gd")
+## Saves written before the tools were stored (#1986): what Level 2 has handed out by the arena saved in.
+const LEVEL_2_PATH := "res://levels/level2/level_2.tscn"
+const LEVEL_2_TOOLS_BY_ARENA: Dictionary = {
+	"l3_a1_slanted_bazaar": ["volley"], "l3_a2_overpass_plaza": ["volley", "satchel"],
+}
 
 ## Folder of the slot files. Left empty it is `DIR` (`HEADLESS_DIR` in headless runs). Tests set their own.
 var dir: String = ""
@@ -51,7 +58,7 @@ var level_path: String = ""
 var arena_id: String = ""
 ## Arenas cleared in this level, in the order they were cleared.
 var cleared: Array[String] = []
-## Player state at the last checkpoint (`health`, `ammo`, `rage`, `satchels`, `spawn`).
+## Player state at the last checkpoint (`health`, `ammo`, `rage`, `satchels`, `tools`, `spawn`).
 var checkpoint: Dictionary = {}
 ## The last checkpoint as a full save: what SAVE GAME writes.
 var last_capture: Dictionary = {}
@@ -254,7 +261,7 @@ func restore_files(files: Dictionary) -> void:
 
 ## Starts `root` (a level that has just entered the tree) where `data` was saved: every arena in `cleared` is
 ## cleared with its doors open, and the player stands at the start of `arena` with its saved health, ammo, Rage
-## and satchels, which is also where a death now returns them. An empty `arena` keeps the level's own start.
+## satchels and tools, which is also where a death now returns them. An empty `arena` keeps the level's own start.
 func apply_resume(root: Node, data: Dictionary) -> void:
 	var tree: SceneTree = root.get_tree()
 	var saved_cleared: Array = data.get("cleared", []) if data.get("cleared") is Array else []
@@ -288,6 +295,7 @@ func apply_resume(root: Node, data: Dictionary) -> void:
 			(player as CharacterBody3D).velocity = Vector3.ZERO
 		player.reset_physics_interpolation()
 	_restore_player(player, health)
+	_free_owned_pickups(root, player)
 	health.call(&"save_checkpoint")
 
 
@@ -486,10 +494,22 @@ func _player_state() -> Dictionary:
 	var satchel: Node = player.get_node_or_null(^"Abilities/Satchel")
 	if satchel != null and satchel.has_method(&"get_satchel_count"):
 		state["satchels"] = int(satchel.call(&"get_satchel_count"))
+	var unlocks: Node = player.get_node_or_null(^"ToolUnlocks")
+	if unlocks != null:
+		var tools: Array[String] = []
+		for tool: StringName in ToolUnlocksScript.ALL:
+			if unlocks.call(&"is_unlocked", tool):
+				tools.append(String(tool))
+		state["tools"] = tools
 	return state
 
 
 func _restore_player(player: Node, health: Node) -> void:
+	# Tools first: ammo and satchels belong to them.
+	var unlocks: Node = player.get_node_or_null(^"ToolUnlocks")
+	if unlocks != null:
+		for tool: Variant in _saved_tools():
+			unlocks.call(&"unlock", StringName(str(tool)))
 	if checkpoint.has("health"):
 		var cap: float = float(health.call(&"max_health"))
 		health.set(&"health", clampf(float(checkpoint["health"]), 1.0, cap))
@@ -509,6 +529,22 @@ func _restore_player(player: Node, health: Node) -> void:
 	var satchel: Node = player.get_node_or_null(^"Abilities/Satchel")
 	if satchel != null and checkpoint.has("satchels") and satchel.has_method(&"top_up_satchels"):
 		satchel.call(&"top_up_satchels", int(checkpoint["satchels"]))
+
+
+func _saved_tools() -> Array:
+	if checkpoint.get("tools") is Array:
+		return checkpoint["tools"]
+	return LEVEL_2_TOOLS_BY_ARENA.get(arena_id, []) if level_path == LEVEL_2_PATH else []
+
+
+## A tool the restored player already owns is not lying in the level to be found again.
+func _free_owned_pickups(root: Node, player: Node) -> void:
+	var unlocks: Node = player.get_node_or_null(^"ToolUnlocks")
+	if unlocks == null:
+		return
+	for node: Node in root.find_children("*", "Area3D", true, false):
+		if node is ToolPickupScript and unlocks.call(&"is_unlocked", node.get(&"tool")):
+			node.queue_free()
 
 
 # --- Helpers ----------------------------------------------------------------------------------------------------
