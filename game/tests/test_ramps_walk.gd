@@ -48,6 +48,9 @@ func _walk_all(path: String, ramps: Array) -> void:
 		var top: Vector3 = ramp[2]
 		var dir: Vector3 = Vector3(top.x - foot.x, 0.0, top.z - foot.z).normalized()
 		var side: Vector3 = dir.cross(Vector3.UP) * float(ramp[3])
+		var gap: String = _first_gap(scene.get_world_3d().direct_space_state, foot, top, dir)
+		if not gap.is_empty():
+			fail("%s: %s" % [ramp[0], gap])
 		for off: float in [0.0, 1.0, -1.0]:
 			# Start on the low floor just short of the foot, finish just past the top edge.
 			var up: String = await _walk(tree, player, foot - dir * 0.8 + side * off, top + dir * 0.7 + side * off)
@@ -58,6 +61,22 @@ func _walk_all(path: String, ramps: Array) -> void:
 				fail("%s, side %d, going down: %s" % [ramp[0], int(off), down])
 	tree.root.remove_child(scene)
 	scene.free()
+
+
+## A running player hops a metre of missing floor, so walking alone does not see it: the surface from foot to top
+## (and on past the top edge) is sampled every 10 cm. Empty when it is unbroken.
+func _first_gap(space: PhysicsDirectSpaceState3D, foot: Vector3, top: Vector3, dir: Vector3) -> String:
+	var run: float = Vector2(top.x - foot.x, top.z - foot.z).length()
+	var along: float = 0.0
+	while along <= run + 0.7:
+		var at: Vector3 = foot + dir * along
+		var want: float = foot.y + (top.y - foot.y) * minf(along / run, 1.0)
+		var q := PhysicsRayQueryParameters3D.create(Vector3(at.x, want + 0.6, at.z), Vector3(at.x, want - 0.6, at.z))
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty() or absf((hit["position"] as Vector3).y - want) > 0.25:
+			return "floor broken %.1f m along from the foot, at %s" % [along, str(Vector3(at.x, want, at.z).snappedf(0.1))]
+		along += 0.1
+	return ""
 
 
 ## Empty when the player walks from `from` to `to` and ends standing on `to`'s floor; else what happened instead.
