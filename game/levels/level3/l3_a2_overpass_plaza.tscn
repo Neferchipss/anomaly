@@ -523,7 +523,7 @@ size = Vector3(6, 0.6, 3.6)
 size = Vector3(1.8, 2.65, 2.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2au1b"]
-size = Vector3(3.8, 0.5, 7.7177)
+size = Vector3(3.8, 0.5, 6.8237)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_80iv6"]
 size = Vector3(6, 0.6, 3.6)
@@ -532,7 +532,7 @@ size = Vector3(6, 0.6, 3.6)
 size = Vector3(1.8, 2.65, 2.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lh6dv"]
-size = Vector3(3.8, 0.5, 7.7177)
+size = Vector3(3.8, 0.5, 6.8237)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_psks2"]
 size = Vector3(3.2, 0.5, 8.0156)
@@ -1233,7 +1233,7 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 288,
-"vertex_data": PackedByteArray("5hYuweDC8L6yKmpB0vdPweDC8L4GYIxBRMVNwQAALziXLI1BnDaiwY/nMUDADURB0vdPweDC8L4GYIxB5hYuweDC8L6yKmpBRMVNwQAALziXLI1B0vdPweDC8L4GYIxBnDaiwY/nMUDADURBRMVNwQAALziXLI1BWOQrwQAALzjSw2tB5hYuweDC8L6yKmpB5hYuweDC8L6yKmpBWOQrwQAALzjSw2tB3yyQwZoAUECFERdB3yyQwZoAUECFERdBWOQrwQAALzjSw2tBRMVNwQAALziXLI1B5hYuweDC8L6yKmpBJkaRwY/nMUBkeBVBnDaiwY/nMUDADURB3yyQwZoAUECFERdBJkaRwY/nMUBkeBVB5hYuweDC8L6yKmpBnDaiwY/nMUDADURBJkaRwY/nMUBkeBVB3yyQwZoAUECFERdBnDaiwY/nMUDADURBVR2hwZoAUEDgpkVBRMVNwQAALziXLI1BRMVNwQAALziXLI1BVR2hwZoAUEDgpkVB3yyQwZoAUECFERdB3yyQwZoAUECFERdBVR2hwZoAUEDgpkVBnDaiwY/nMUDADURBJkaRQY/nMUBkeBVBnDaiQY/nMUDADURBVR2hQZoAUEDgpkVB0vdPQeDC8L4GYIxBnDaiQY/nMUDADURBJkaRQY/nMUBkeBVBVR2hQZoAUEDgpkVBnDaiQY/nMUDADURB0vdPQeDC8L4GYIxBVR2hQZoAUEDgpkVB3yyQQZoAUECFERdBJkaRQY/nMUBkeBVBJkaRQY/nMUBkeBVB3yyQQZoAUECFERdBWOQrQQAALzjSw2tBWOQrQQAALzjSw2tB3yyQQZoAUECFERdBVR2hQZoAUEDgpkVBJkaRQY/nMUBkeBVB5hYuQeDC8L6yKmpB0vdPQeDC8L4GYIxBWOQrQQAALzjSw2tB5hYuQeDC8L6yKmpBJkaRQY/nMUBkeBVB0vdPQeDC8L4GYIxB5hYuQeDC8L6yKmpBWOQrQQAALzjSw2tB0vdPQeDC8L4GYIxBRMVNQQAALziXLI1BVR2hQZoAUEDgpkVBVR2hQZoAUEDgpkVBRMVNQQAALziXLI1BWOQrQQAALzjSw2tBWOQrQQAALzjSw2tBRMVNQQAALziXLI1B0vdPQeDC8L4GYIxBAACwwZqZKUCamTlBAACwwZqZKUAAAABBAACwwQAAUEAAAABBAACAwZqZKUAAAABBAACwwZqZKUAAAABBAACwwZqZKUCamTlBAACwwQAAUEAAAABBAACwwZqZKUAAAABBAACAwZqZKUAAAABBAACwwQAAUEAAAABBAACwwQAAUECamTlBAACwwZqZKUCamTlBAACwwZqZKUCamTlBAACwwQAAUECamTlBAACAwQAAUECamTlBAACAwQAAUECamTlBAACwwQAAUECamTlBAACwwQAAUEAAAABBAACwwZqZKUCamTlBAACAwZqZKUCamTlBAACAwZqZKUAAAABBAACAwQAAUECamTlBAACAwZqZKUCamTlBAACwwZqZKUCamTlBAACAwZqZKUAAAABBAACAwZqZKUCamTlBAACAwQAAUECamTlBAACAwZqZKUAAAABBAACAwQAAUEAAAABBAACwwQAAUEAAAABBAACwwQAAUEAAAABBAACAwQAAUEAAAABBAACAwQAAUECamTlBAACAwQAAUECamTlBAACAwQAAUEAAAABBAACAwZqZKUAAAABBMzOvwf74MkCKoQRBMzOvwYB8wUBKC6U/MzOvwZ3/z0DC/r8/zcyQwYB8wUBKC6U/MzOvwYB8wUBKC6U/MzOvwf74MkCKoQRBMzOvwZ3/z0DC/r8/MzOvwYB8wUBKC6U/zcyQwYB8wUBKC6U/MzOvwZ3/z0DC/r8/MzOvwTj/T0D5/wdBMzOvwf74MkCKoQRBMzOvwf74MkCKoQRBMzOvwTj/T0D5/wdBzcyQwTj/T0D5/wdBzcyQwTj/T0D5/wdBMzOvwTj/T0D5/wdBMzOvwZ3/z0DC/r8/MzOvwf74MkCKoQRBzcyQwf74MkCKoQRBzcyQwYB8wUBKC6U/zcyQwTj/T0D5/wdBzcyQwf74MkCKoQRBMzOvwf74MkCKoQRBzcyQwYB8wUBKC6U/zcyQwf74MkCKoQRBzcyQwTj/T0D5/wdBzcyQwYB8wUBKC6U/zcyQwZ3/z0DC/r8/MzOvwZ3/z0DC/r8/MzOvwZ3/z0DC/r8/zcyQwZ3/z0DC/r8/zcyQwTj/T0D5/wdBzcyQwTj/T0D5/wdBzcyQwZ3/z0DC/r8/zcyQwYB8wUBKC6U/AACAQZqZKUCamTlBAACAQZqZKUAAAABBAACAQQAAUEAAAABBAACwQZqZKUAAAABBAACAQZqZKUAAAABBAACAQZqZKUCamTlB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FFXZGBpK/z8UVdkYGkr/PxRV2RgaSv8//v/kNeC6JU3+/+Q14LolTf7/5DXguiVNShocxRRVk3NKGhzFFFWTc0oaHMUUVZNzGkr/f+C6JU0aSv9/4LolTRpK/3/guiVN2JgT1RpK/z/YmBPVGkr/P9iYE9UaSv8/ShocxRRVk3NKGhzFFFWTc0oaHMUUVZNztOUcxeuqk3O05RzF66qTc7TlHMXrqpNz6qrZGOS1/z/qqtkY5LX/P+qq2Rjktf8/5LX/f7TlcR3ktf9/tOVxHeS1/3+05XEdtOUcxeuqk3O05RzF66qTc7TlHMXrqpNzAADkNbTlcR0AAOQ1tOVxHQAA5DW05XEdJmcT1eS1/z8mZxPV5LX/PyZnE9Xktf8/6qrZGOS1/z/qqtkY5LX/P+qq2Rjktf8/AADkNbTlcR0AAOQ1tOVxHQAA5DW05XEdHUW0Zeuqk3MdRbRl66qTcx1FtGXrqpNz5LX/f7TlcR3ktf9/tOVxHeS1/3+05XEdJmcT1eS1/z8mZxPV5LX/PyZnE9Xktf8/HUW0Zeuqk3MdRbRl66qTcx1FtGXrqpNzAAAAgP9//n8AAACA/3/+fwAAAID/f/5/AIAAAP//AAAAgAAA//8AAACAAAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAAAgP9//n8AAACA/3/+fwAAAID/f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8/AID/////AAAAgP////8AAACA/////wAAAIAAAP//AAAAgAAA//8AAACAAAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8///8AgP9//n///wCA/3/+f///AID/f/5//////wAA/z//////AAD/P/////8AAP8/AID/////AAAAgP////8AAACA/////wAA//8AgP9//n///wCA/3/+f///AID/f/5/AAAAgGpX/n8AAACAalf+fwAAAIBqV/5/lagAAGnXAACVqAAAadcAAJWoAABp1wAAadf//wAA/j9p1///AAD+P2nX//8AAP4/AAAAgGpX/n8AAACAalf+fwAAAIBqV/5//39pVwAA/j//f2lXAAD+P/9/aVcAAP4//39p12nXAAD/f2nXadcAAP9/addp1wAAlagAAGnXAACVqAAAadcAAJWoAABp1wAA/39pVwAA/j//f2lXAAD+P/9/aVcAAP4//v8AgGpX/n/+/wCAalf+f/7/AIBqV/5/adf//wAA/j9p1///AAD+P2nX//8AAP4//39p12nXAAD/f2nXadcAAP9/addp1wAA/v8AgGpX/n/+/wCAalf+f/7/AIBqV/5/AAAAgP9//n8AAACA/3/+fwAAAID/f/5/AIAAAP//AAAAgAAA//8AAACAAAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAAAgP9//n8AAACA/3/+fwAAAID/f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8/AID/////AAAAgP////8AAACA/////wAAAIAAAP//AAAAgAAA//8AAACAAAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8///8AgP9//n///wCA/3/+f///AID/f/5//////wAA/z//////AAD/P/////8AAP8/AID/////AAAAgP////8AAACA/////wAA//8AgP9//n///wCA/3/+f///AID/f/5/AAAAgGpX/n8AAACAalf+fwAAAIBqV/5/lagAAGnXAACVqAAAadcAAJWoAABp1wAAadf//wAA/j9p1///AAD+P2nX//8AAP4/AAAAgGpX/n8AAACAalf+fwAAAIBqV/5//39pVwAA/j//f2lXAAD+P/9/aVcAAP4//39p12nXAAD/f2nXadcAAP9/addp1wAAlagAAGnXAACVqAAAadcAAJWoAABp1wAA/39pVwAA/j//f2lXAAD+P/9/aVcAAP4//v8AgGpX/n/+/wCAalf+f/7/AIBqV/5/adf//wAA/j9p1///AAD+P2nX//8AAP4//39p12nXAAD/f2nXadcAAP9/addp1wAA/v8AgGpX/n/+/wCAalf+f/7/AIBqV/5/AAD+f/9/OnwAAP5//386fAAA/n//fzp8/3+HB3f4/n//f4cHd/j+f/9/hwd3+P5/d/gAAAAAAEB3+AAAAAAAQHf4AAAAAABAAAD+f/9/OnwAAP5//386fAAA/n//fzp8/3+GhwAAAED/f4aHAAAAQP9/hocAAABAh4f//3f4/n+Hh///d/j+f4eH//93+P5//3+HB3f4/n//f4cHd/j+f/9/hwd3+P5//3+GhwAAAED/f4aHAAAAQP9/hocAAABA/v/+f/9/Onz+//5//386fP7//n//fzp8d/gAAAAAAEB3+AAAAAAAQHf4AAAAAABAh4f//3f4/n+Hh///d/j+f4eH//93+P5//v/+f/9/Onz+//5//386fP7//n//fzp8AAD+f/9/OnwAAP5//386fAAA/n//fzp8/3+HB3f4/n//f4cHd/j+f/9/hwd3+P5/d/gAAAAAAEB3+AAAAAAAQHf4AAAAAABAAAD+f/9/OnwAAP5//386fAAA/n//fzp8/3+GhwAAAED/f4aHAAAAQP9/hocAAABAh4f//3f4/n+Hh///d/j+f4eH//93+P5//3+HB3f4/n//f4cHd/j+f/9/hwd3+P5//3+GhwAAAED/f4aHAAAAQP9/hocAAABA/v/+f/9/Onz+//5//386fP7//n//fzp8d/gAAAAAAEB3+AAAAAAAQHf4AAAAAABAh4f//3f4/n+Hh///d/j+f4eH//93+P5//v/+f/9/Onz+//5//386fP7//n//fzp8")
+"vertex_data": PackedByteArray("5hYuweDC8L6yKmpB0vdPweDC8L4GYIxBRMVNwQAALziXLI1BnDaiwY/nMUDADURB0vdPweDC8L4GYIxB5hYuweDC8L6yKmpBRMVNwQAALziXLI1B0vdPweDC8L4GYIxBnDaiwY/nMUDADURBRMVNwQAALziXLI1BWOQrwQAALzjSw2tB5hYuweDC8L6yKmpB5hYuweDC8L6yKmpBWOQrwQAALzjSw2tB3yyQwZoAUECFERdB3yyQwZoAUECFERdBWOQrwQAALzjSw2tBRMVNwQAALziXLI1B5hYuweDC8L6yKmpBJkaRwY/nMUBkeBVBnDaiwY/nMUDADURB3yyQwZoAUECFERdBJkaRwY/nMUBkeBVB5hYuweDC8L6yKmpBnDaiwY/nMUDADURBJkaRwY/nMUBkeBVB3yyQwZoAUECFERdBnDaiwY/nMUDADURBVR2hwZoAUEDgpkVBRMVNwQAALziXLI1BRMVNwQAALziXLI1BVR2hwZoAUEDgpkVB3yyQwZoAUECFERdB3yyQwZoAUECFERdBVR2hwZoAUEDgpkVBnDaiwY/nMUDADURBJkaRQY/nMUBkeBVBnDaiQY/nMUDADURBVR2hQZoAUEDgpkVB0vdPQeDC8L4GYIxBnDaiQY/nMUDADURBJkaRQY/nMUBkeBVBVR2hQZoAUEDgpkVBnDaiQY/nMUDADURB0vdPQeDC8L4GYIxBVR2hQZoAUEDgpkVB3yyQQZoAUECFERdBJkaRQY/nMUBkeBVBJkaRQY/nMUBkeBVB3yyQQZoAUECFERdBWOQrQQAALzjSw2tBWOQrQQAALzjSw2tB3yyQQZoAUECFERdBVR2hQZoAUEDgpkVBJkaRQY/nMUBkeBVB5hYuQeDC8L6yKmpB0vdPQeDC8L4GYIxBWOQrQQAALzjSw2tB5hYuQeDC8L6yKmpBJkaRQY/nMUBkeBVB0vdPQeDC8L4GYIxB5hYuQeDC8L6yKmpBWOQrQQAALzjSw2tB0vdPQeDC8L4GYIxBRMVNQQAALziXLI1BVR2hQZoAUEDgpkVBVR2hQZoAUEDgpkVBRMVNQQAALziXLI1BWOQrQQAALzjSw2tBWOQrQQAALzjSw2tBRMVNQQAALziXLI1B0vdPQeDC8L4GYIxBAACwwZqZKUCamTlBAACwwZqZKUAAAABBAACwwQAAUEAAAABBAACAwZqZKUAAAABBAACwwZqZKUAAAABBAACwwZqZKUCamTlBAACwwQAAUEAAAABBAACwwZqZKUAAAABBAACAwZqZKUAAAABBAACwwQAAUEAAAABBAACwwQAAUECamTlBAACwwZqZKUCamTlBAACwwZqZKUCamTlBAACwwQAAUECamTlBAACAwQAAUECamTlBAACAwQAAUECamTlBAACwwQAAUECamTlBAACwwQAAUEAAAABBAACwwZqZKUCamTlBAACAwZqZKUCamTlBAACAwZqZKUAAAABBAACAwQAAUECamTlBAACAwZqZKUCamTlBAACwwZqZKUCamTlBAACAwZqZKUAAAABBAACAwZqZKUCamTlBAACAwQAAUECamTlBAACAwZqZKUAAAABBAACAwQAAUEAAAABBAACwwQAAUEAAAABBAACwwQAAUEAAAABBAACAwQAAUEAAAABBAACAwQAAUECamTlBAACAwQAAUECamTlBAACAwQAAUEAAAABBAACAwZqZKUAAAABBMzOvwfbcM0CaMARBMzOvwWruwUA5whBAMzOvwf3/z0Dp/x9AzcyQwWruwUA5whBAMzOvwWruwUA5whBAMzOvwfbcM0CaMARBMzOvwf3/z0Dp/x9AMzOvwWruwUA5whBAzcyQwWruwUA5whBAMzOvwf3/z0Dp/x9AMzOvwRwAUEAGAAhBMzOvwfbcM0CaMARBMzOvwfbcM0CaMARBMzOvwRwAUEAGAAhBzcyQwRwAUEAGAAhBzcyQwRwAUEAGAAhBMzOvwRwAUEAGAAhBMzOvwf3/z0Dp/x9AMzOvwfbcM0CaMARBzcyQwfbcM0CaMARBzcyQwWruwUA5whBAzcyQwRwAUEAGAAhBzcyQwfbcM0CaMARBMzOvwfbcM0CaMARBzcyQwWruwUA5whBAzcyQwfbcM0CaMARBzcyQwRwAUEAGAAhBzcyQwWruwUA5whBAzcyQwf3/z0Dp/x9AMzOvwf3/z0Dp/x9AMzOvwf3/z0Dp/x9AzcyQwf3/z0Dp/x9AzcyQwRwAUEAGAAhBzcyQwRwAUEAGAAhBzcyQwf3/z0Dp/x9AzcyQwWruwUA5whBAAACAQZqZKUCamTlBAACAQZqZKUAAAABBAACAQQAAUEAAAABBAACwQZqZKUAAAABBAACAQZqZKUAAAABBAACAQZqZKUCamTlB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FFXZGBpK/z8UVdkYGkr/PxRV2RgaSv8//v/kNeC6JU3+/+Q14LolTf7/5DXguiVNShocxRRVk3NKGhzFFFWTc0oaHMUUVZNzGkr/f+C6JU0aSv9/4LolTRpK/3/guiVN2JgT1RpK/z/YmBPVGkr/P9iYE9UaSv8/ShocxRRVk3NKGhzFFFWTc0oaHMUUVZNztOUcxeuqk3O05RzF66qTc7TlHMXrqpNz6qrZGOS1/z/qqtkY5LX/P+qq2Rjktf8/5LX/f7TlcR3ktf9/tOVxHeS1/3+05XEdtOUcxeuqk3O05RzF66qTc7TlHMXrqpNzAADkNbTlcR0AAOQ1tOVxHQAA5DW05XEdJmcT1eS1/z8mZxPV5LX/PyZnE9Xktf8/6qrZGOS1/z/qqtkY5LX/P+qq2Rjktf8/AADkNbTlcR0AAOQ1tOVxHQAA5DW05XEdHUW0Zeuqk3MdRbRl66qTcx1FtGXrqpNz5LX/f7TlcR3ktf9/tOVxHeS1/3+05XEdJmcT1eS1/z8mZxPV5LX/PyZnE9Xktf8/HUW0Zeuqk3MdRbRl66qTcx1FtGXrqpNzAAAAgP9//n8AAACA/3/+fwAAAID/f/5/AIAAAP//AAAAgAAA//8AAACAAAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAAAgP9//n8AAACA/3/+fwAAAID/f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8/AID/////AAAAgP////8AAACA/////wAAAIAAAP//AAAAgAAA//8AAACAAAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8///8AgP9//n///wCA/3/+f///AID/f/5//////wAA/z//////AAD/P/////8AAP8/AID/////AAAAgP////8AAACA/////wAA//8AgP9//n///wCA/3/+f///AID/f/5/AAAAgAdT/n8AAACAB1P+fwAAAIAHU/5/+KwAAAbTAAD4rAAABtMAAPisAAAG0wAABtP//wAA/j8G0///AAD+PwbT//8AAP4/AAAAgAdT/n8AAACAB1P+fwAAAIAHU/5//38GUwAA/j//fwZTAAD+P/9/BlMAAP4//38G0wbTAAD/fwbTBtMAAP9/BtMG0wAA+KwAAAbTAAD4rAAABtMAAPisAAAG0wAA/38GUwAA/j//fwZTAAD+P/9/BlMAAP4//v8AgAdT/n/+/wCAB1P+f/7/AIAHU/5/BtP//wAA/j8G0///AAD+PwbT//8AAP4//38G0wbTAAD/fwbTBtMAAP9/BtMG0wAA/v8AgAdT/n/+/wCAB1P+f/7/AIAHU/5/AAAAgP9//n8AAACA/3/+fwAAAID/f/5/AIAAAP//AAAAgAAA//8AAACAAAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAAAgP9//n8AAACA/3/+fwAAAID/f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8/AID/////AAAAgP////8AAACA/////wAAAIAAAP//AAAAgAAA//8AAACAAAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8///8AgP9//n///wCA/3/+f///AID/f/5//////wAA/z//////AAD/P/////8AAP8/AID/////AAAAgP////8AAACA/////wAA//8AgP9//n///wCA/3/+f///AID/f/5/AAAAgAdT/n8AAACAB1P+fwAAAIAHU/5/+KwAAAbTAAD4rAAABtMAAPisAAAG0wAABtP//wAA/j8G0///AAD+PwbT//8AAP4/AAAAgAdT/n8AAACAB1P+fwAAAIAHU/5//38GUwAA/j//fwZTAAD+P/9/BlMAAP4//38G0wbTAAD/fwbTBtMAAP9/BtMG0wAA+KwAAAbTAAD4rAAABtMAAPisAAAG0wAA/38GUwAA/j//fwZTAAD+P/9/BlMAAP4//v8AgAdT/n/+/wCAB1P+f/7/AIAHU/5/BtP//wAA/j8G0///AAD+PwbT//8AAP4//38G0wbTAAD/fwbTBtMAAP9/BtMG0wAA/v8AgAdT/n/+/wCAB1P+f/7/AIAHU/5/AAD+f/9/OnwAAP5//386fAAA/n//fzp8/3+HB3f4/n//f4cHd/j+f/9/hwd3+P5/d/gAAAAAAEB3+AAAAAAAQHf4AAAAAABAAAD+f/9/OnwAAP5//386fAAA/n//fzp8/3+GhwAAAED/f4aHAAAAQP9/hocAAABAh4f//3f4/n+Hh///d/j+f4eH//93+P5//3+HB3f4/n//f4cHd/j+f/9/hwd3+P5//3+GhwAAAED/f4aHAAAAQP9/hocAAABA/v/+f/9/Onz+//5//386fP7//n//fzp8d/gAAAAAAEB3+AAAAAAAQHf4AAAAAABAh4f//3f4/n+Hh///d/j+f4eH//93+P5//v/+f/9/Onz+//5//386fP7//n//fzp8AAD+f/9/OnwAAP5//386fAAA/n//fzp8/3+HB3f4/n//f4cHd/j+f/9/hwd3+P5/d/gAAAAAAEB3+AAAAAAAQHf4AAAAAABAAAD+f/9/OnwAAP5//386fAAA/n//fzp8/3+GhwAAAED/f4aHAAAAQP9/hocAAABAh4f//3f4/n+Hh///d/j+f4eH//93+P5//3+HB3f4/n//f4cHd/j+f/9/hwd3+P5//3+GhwAAAED/f4aHAAAAQP9/hocAAABA/v/+f/9/Onz+//5//386fP7//n//fzp8d/gAAAAAAEB3+AAAAAAAQHf4AAAAAABAh4f//3f4/n+Hh///d/j+f4eH//93+P5//v/+f/9/Onz+//5//386fP7//n//fzp8")
 }]
 
 [sub_resource type="ShaderMaterial" id="m_concrete_deck"]
@@ -1673,17 +1673,17 @@ _surfaces = [{
 "vertex_data": PackedByteArray("UYVQwZ1PWkGTLRdBQoRRwc3MXEFE6RZB1x1Owc3MXEF+0hdBQoRRwc3MXEFE6RZBUYVQwZ1PWkGTLRdBRpOowJ1PWkG0O5zB1x1Owa5HWUF+0hdBUYVQwZ1PWkGTLRdB1x1Owc3MXEF+0hdBUYVQwZ1PWkGTLRdB1x1Owa5HWUF+0hdBUsSjwK5HWUE/6ZvBQoRRwc3MXEFE6RZBUYVQwf1JX0GTLRdB1x1Owc3MXEF+0hdBUYVQwf1JX0GTLRdBQoRRwc3MXEFE6RZBJpGqwM3MXEHcXZzBUYVQwf1JX0GTLRdB1x1OwexRYEF+0hdB1x1Owc3MXEF+0hdB1x1OwexRYEF+0hdBUYVQwf1JX0GTLRdBRpOowP1JX0G0O5zBRpOowJ1PWkG0O5zBJpGqwM3MXEHcXZzBQoRRwc3MXEFE6RZBJpGqwM3MXEHcXZzBRpOowJ1PWkG0O5zBUsSjwM3MXEE/6ZvBUsSjwK5HWUE/6ZvBRpOowJ1PWkG0O5zBUYVQwZ1PWkGTLRdBRpOowJ1PWkG0O5zBUsSjwK5HWUE/6ZvBUsSjwM3MXEE/6ZvBJpGqwM3MXEHcXZzBRpOowP1JX0G0O5zBUYVQwf1JX0GTLRdBRpOowP1JX0G0O5zBJpGqwM3MXEHcXZzBUsSjwM3MXEE/6ZvBRpOowP1JX0G0O5zBUsSjwOxRYEE/6ZvB1x1OwexRYEF+0hdBUsSjwOxRYEE/6ZvBRpOowP1JX0G0O5zBUsSjwM3MXEE/6ZvBXbZLwZ1PWkFpdxhB1x1Owa5HWUF+0hdB1x1Owc3MXEF+0hdB1x1Owa5HWUF+0hdBXbZLwZ1PWkFpdxhBXvWewJ1PWkHKlpvBbbdKwc3MXEG4uxhBXbZLwZ1PWkFpdxhB1x1Owc3MXEF+0hdBXbZLwZ1PWkFpdxhBbbdKwc3MXEG4uxhBffecwM3MXEGidJvB1x1OwexRYEF+0hdBXbZLwf1JX0FpdxhB1x1Owc3MXEF+0hdBXbZLwf1JX0FpdxhB1x1OwexRYEF+0hdBUsSjwOxRYEE/6ZvBXbZLwf1JX0FpdxhBbbdKwc3MXEG4uxhB1x1Owc3MXEF+0hdBbbdKwc3MXEG4uxhBXbZLwf1JX0FpdxhBXvWewP1JX0HKlpvBXvWewJ1PWkHKlpvBUsSjwK5HWUE/6ZvB1x1Owa5HWUF+0hdBUsSjwK5HWUE/6ZvBXvWewJ1PWkHKlpvBUsSjwM3MXEE/6ZvBffecwM3MXEGidJvBXvWewJ1PWkHKlpvBXbZLwZ1PWkFpdxhBXvWewJ1PWkHKlpvBffecwM3MXEGidJvBUsSjwM3MXEE/6ZvBUsSjwOxRYEE/6ZvBXvWewP1JX0HKlpvBXbZLwf1JX0FpdxhBXvWewP1JX0HKlpvBUsSjwOxRYEE/6ZvBUsSjwM3MXEE/6ZvBXvWewP1JX0HKlpvBffecwM3MXEGidJvBbbdKwc3MXEG4uxhBffecwM3MXEGidJvBXvWewP1JX0HKlpvBUsSjwM3MXEE/6ZvBXbZDQQO2YEFpdxhBbbdCQTMzY0G4uxhB1x1GQTMzY0F+0hdBbbdCQTMzY0G4uxhBXbZDQQO2YEFpdxhBXvWOQAO2YEHKlpvB1x1GQRSuX0F+0hdBXbZDQQO2YEFpdxhB1x1GQTMzY0F+0hdBXbZDQQO2YEFpdxhB1x1GQRSuX0F+0hdBUsSTQBSuX0E/6ZvBbbdCQTMzY0G4uxhBXbZDQWOwZUFpdxhB1x1GQTMzY0F+0hdBXbZDQWOwZUFpdxhBbbdCQTMzY0G4uxhBffeMQDMzY0GidJvBXbZDQWOwZUFpdxhB1x1GQVK4ZkF+0hdB1x1GQTMzY0F+0hdB1x1GQVK4ZkF+0hdBXbZDQWOwZUFpdxhBXvWOQGOwZUHKlpvBXvWOQAO2YEHKlpvBffeMQDMzY0GidJvBbbdCQTMzY0G4uxhBffeMQDMzY0GidJvBXvWOQAO2YEHKlpvBUsSTQDMzY0E/6ZvBUsSTQBSuX0E/6ZvBXvWOQAO2YEHKlpvBXbZDQQO2YEFpdxhBXvWOQAO2YEHKlpvBUsSTQBSuX0E/6ZvBUsSTQDMzY0E/6ZvBffeMQDMzY0GidJvBXvWOQGOwZUHKlpvBXbZDQWOwZUFpdxhBXvWOQGOwZUHKlpvBffeMQDMzY0GidJvBUsSTQDMzY0E/6ZvBXvWOQGOwZUHKlpvBUsSTQFK4ZkE/6ZvB1x1GQVK4ZkF+0hdBUsSTQFK4ZkE/6ZvBXvWOQGOwZUHKlpvBUsSTQDMzY0E/6ZvBUYVIQQO2YEGTLRdB1x1GQRSuX0F+0hdB1x1GQTMzY0F+0hdB1x1GQRSuX0F+0hdBUYVIQQO2YEGTLRdBRpOYQAO2YEG0O5zBQoRJQTMzY0FE6RZBUYVIQQO2YEGTLRdB1x1GQTMzY0F+0hdBUYVIQQO2YEGTLRdBQoRJQTMzY0FE6RZBJpGaQDMzY0HcXZzB1x1GQVK4ZkF+0hdBUYVIQWOwZUGTLRdB1x1GQTMzY0F+0hdBUYVIQWOwZUGTLRdB1x1GQVK4ZkF+0hdBUsSTQFK4ZkE/6ZvBUYVIQWOwZUGTLRdBQoRJQTMzY0FE6RZB1x1GQTMzY0F+0hdBQoRJQTMzY0FE6RZBUYVIQWOwZUGTLRdBRpOYQGOwZUG0O5zBRpOYQAO2YEG0O5zBUsSTQBSuX0E/6ZvB1x1GQRSuX0F+0hdBUsSTQBSuX0E/6ZvBRpOYQAO2YEG0O5zBUsSTQDMzY0E/6ZvBJpGaQDMzY0HcXZzBRpOYQAO2YEG0O5zBUYVIQQO2YEGTLRdBRpOYQAO2YEG0O5zBJpGaQDMzY0HcXZzBUsSTQDMzY0E/6ZvBUsSTQFK4ZkE/6ZvBRpOYQGOwZUG0O5zBUYVIQWOwZUGTLRdBRpOYQGOwZUG0O5zBUsSTQFK4ZkE/6ZvBUsSTQDMzY0E/6ZvBRpOYQGOwZUG0O5zBJpGaQDMzY0HcXZzBQoRJQTMzY0FE6RZBJpGaQDMzY0HcXZzBRpOYQGOwZUG0O5zBUsSTQDMzY0E/6ZvB82T/f5C3xFzzZP9/+KF2avNk/3/x5ABA9wy5WpqOQYlmQpQwX76Lp+gwYD6TsMue82T/f/HkAEDzZP9/kLfEXPNk/3/x5ABAZkKUMF++i6eajoQSt9p7xnttmg652oS582T/f/ihderzZP9/krfD3PNk/3/y5P+/5zCdwWZCSZj3DLlamo5BifcMRaV7bUyH82T/f5K3w9zzZP9/8uT/v/Nk/3/y5P+/e21k8fYMXK3nMJ3BZkJJmGZCac/oMC+f6DBgPpOwy573DEWle21Mh/cMuVqajkGJ/v8MG+lU/BD+/wwb6VT8EP7/DBvpVPwQe22aDrnahLnoMGA+k7DLnmZClDBfvoun/v8MG1cgtyX+/wwbVyC3Jf7/DBtXILcl9wxFpXttTIdmQmnP6DAvn+cwncFmQkmY/v8MG+pU/JD+/wwb6lT8kP7/DBvqVPyQZkJpz+gwL5+Yjnzt9wyi0nttZPH2DFyt/v8MG1cgt6X+/wwbVyC3pf7/DBtXILel82T/f5O3OyPzZP9/8eQAQPNk/3/x5ABAmo6EErfae8ZfvhdPk7Ay4ZOwmD1fvnPY82T/f/mhiRXzZP9/k7c7I/Nk/3/x5ABAX74XT2lCtme32veMmI6+drjaCHN9bbN482T/f/Lk/7/zZP9/krc7o/Nk/3/y5P+/k7BmwucwzuB7bWTx9gxcrZiOfO33DKLS82T/f5K3O6PzZP9/+aGKlfNk/3/y5P+/t9r3jHttsfiTsGbC5zDO4F++57BmQrTnk7CYPV++c9h7bZoOudqEuZqOhBK32nvG/v8MG1kgR1r+/wwbWSBHWv7/DBtZIEdauNoIc31ts3iTsJg96jDQYF++F09pQrZn/v8MG+xUA2/+/wwb7FQDb/7/DBvsVANvmI587fcMotJfvuewZkK055OwZsLnMM7g/v8MG1ggRtr+/wwbWCBG2v7/DBtYIEbaX77nsGZCtOe42ghzmI699rfa94x7bbH4/v8MG+tUAe/+/wwb61QB7/7/DBvrVAHvDJv/f3TGNmQMm/9/EqsDbwyb/3/9/4ZNRiUIc4OSTIdrT5g9Fs8vn59BF0+YvUmYDJv/f/3/hk0Mm/9/dMY2ZAyb/3/9/4ZNa0+YPRbPL5+DkpoOB/Oi0mRxhBII81ytDJv/fxKrAu8Mm/9/dsY15Ayb/3/+/3iynkHmsGtPy55GJQhzg5JMh0Yl9oxkcUGJDJv/f3bGNeQMm/9//v94sgyb/3/+/3iyZXF67UUlhLmeQeawa0/LnmpPZcKfQYunn0EXT5i9SZhGJfaMZHFBiUYlCHODkkyHAAAMGwReihUAAAwbBF6KFQAADBsEXooVZHGEEgjzXK2fQRdPmL1JmGtPmD0Wzy+fAAAMG4000y8AAAwbjTTTLwAADBuNNNMvRiX2jGRxQYlqT2XCn0GLp55B5rBrT8ueAAAMGwVeipUAAAwbBV6KlQAADBsFXoqVak9lwp9Bi6eBkmXxRiV6xmVxeu1FJYS5AAAMG440068AAAwbjjTTrwAADBuONNOvDJv/f3fGyRsMm/9//f+GTQyb/3/9/4ZNg5KaDgfzotIWz2A+l72055i9lDAWz87gDJv/fxSr/BAMm/9/d8bJGwyb/3/9/4ZNFs9gPmxPNGEH80algZKzeAfzuVpmcb52DJv/f/7/eLIMm/9/dsbImwyb/3/+/3iyl71qz55BcthlcXrtRSWEuYGSZfFGJXrGDJv/f3bGyJsMm/9/FKv8kAyb/3/+/3iyB/NGpWVxvPaXvWrPnkFy2BbPnsFqTzLhmL2UMBbPzuBkcYQSCPNcrYOSmg4H86LSAAAMG480LFAAAAwbjzQsUAAADBuPNCxQB/O5WmZxvnaYvZQwoEF0WBbPYD5sTzRhAAAMGwZedmoAAAwbBl52agAADBsGXnZqgZJl8UYlesYWz57Bak8y4Ze9as+eQXLYAAAMG480K9AAAAwbjzQr0AAADBuPNCvQFs+ewWpPMuEH87lagZKy+AfzRqVlcbz2AAAMGwVedOoAAAwbBV506gAADBsFXnTq")
 }]
 
-[node name="L3A2OverpassPlaza" type="Node3D" unique_id=475279010]
+[node name="L3A2OverpassPlaza" type="Node3D" unique_id=1771832537]
 script = ExtResource("1_optnm")
 
-[node name="Decals" type="Node3D" parent="." unique_id=1886985178]
+[node name="Decals" type="Node3D" parent="." unique_id=1986224905]
 script = ExtResource("2_ngj4j")
 arena = "a2"
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=963036750]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1776338345]
 environment = SubResource("env")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1249837545]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1277368150]
 transform = Transform3D(0.866025, 0.353553, -0.353553, 0, 0.707107, 0.707107, 0.5, -0.612372, 0.612372, 0, 28, 0)
 light_color = Color(1, 0.87, 0.73, 1)
 light_energy = 1.28
@@ -1692,7 +1692,7 @@ directional_shadow_mode = 1
 directional_shadow_split_1 = 0.2
 directional_shadow_max_distance = 60.0
 
-[node name="ExitWayfindingLight" type="OmniLight3D" parent="." unique_id=1900079384]
+[node name="ExitWayfindingLight" type="OmniLight3D" parent="." unique_id=441815492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.6, -17.6)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.6
@@ -1700,7 +1700,7 @@ distance_fade_enabled = true
 distance_fade_begin = 25.0
 omni_range = 11.5
 
-[node name="NorthTunnelLight" type="OmniLight3D" parent="." unique_id=1054084245]
+[node name="NorthTunnelLight" type="OmniLight3D" parent="." unique_id=837834164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -17.2)
 light_color = Color(0.95, 0.88, 0.78, 1)
 light_energy = 1.8
@@ -1708,611 +1708,611 @@ distance_fade_enabled = true
 distance_fade_begin = 25.0
 omni_range = 10.0
 
-[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1803313135]
+[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=48656136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 22.8)
 
-[node name="KiteOrbit1" type="Marker3D" parent="." unique_id=765185537]
+[node name="KiteOrbit1" type="Marker3D" parent="." unique_id=486700274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, -4)
 
-[node name="Geometry" type="Node3D" parent="." unique_id=251847287]
+[node name="Geometry" type="Node3D" parent="." unique_id=1872293356]
 
-[node name="Floors" type="Node3D" parent="Geometry" unique_id=1068025218]
+[node name="Floors" type="Node3D" parent="Geometry" unique_id=1663267587]
 
-[node name="Walls" type="Node3D" parent="Geometry" unique_id=1896556104]
+[node name="Walls" type="Node3D" parent="Geometry" unique_id=64574771]
 
-[node name="WestWallUpper" type="Node3D" parent="Geometry/Walls" unique_id=649760069]
+[node name="WestWallUpper" type="Node3D" parent="Geometry/Walls" unique_id=1261147064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 12.25, 0)
 
-[node name="Stack0" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=132082106]
+[node name="Stack0" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=882906640]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.6, -5.25, -10)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Stack1" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=433385533]
+[node name="Stack1" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=1408062703]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.6, -5.25, -6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="Stack2" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=556424001]
+[node name="Stack2" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=320896228]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.6, -5.25, -2)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="Stack3" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=1361821652]
+[node name="Stack3" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=4674310]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.6, -5.25, 2)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Stack4" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=1140410936]
+[node name="Stack4" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=682282786]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.6, -5.25, 6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="Stack5" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=600269977]
+[node name="Stack5" type="Node3D" parent="Geometry/Walls/WestWallUpper" unique_id=516717098]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.6, -5.25, 10)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="EastWallUpper" type="Node3D" parent="Geometry/Walls" unique_id=603100115]
+[node name="EastWallUpper" type="Node3D" parent="Geometry/Walls" unique_id=994538342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 12.25, 0)
 
-[node name="Stack6" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=17780660]
+[node name="Stack6" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=568757606]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.6, -5.25, -10)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Stack7" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=2009399294]
+[node name="Stack7" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=668700306]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.6, -5.25, -6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="Stack8" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=471419016]
+[node name="Stack8" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=1124502994]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.6, -5.25, -2)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="Stack9" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=462563512]
+[node name="Stack9" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=1702534616]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.6, -5.25, 2)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Stack10" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=1345419350]
+[node name="Stack10" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=196151930]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.6, -5.25, 6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="Stack11" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=685944184]
+[node name="Stack11" type="Node3D" parent="Geometry/Walls/EastWallUpper" unique_id=1164814231]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.6, -5.25, 10)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="SouthWallWestUpper" type="Node3D" parent="Geometry/Walls" unique_id=680878330]
+[node name="SouthWallWestUpper" type="Node3D" parent="Geometry/Walls" unique_id=1777217481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 12.25, 19.6)
 
-[node name="Stack30" type="Node3D" parent="Geometry/Walls/SouthWallWestUpper" unique_id=1747412567]
+[node name="Stack30" type="Node3D" parent="Geometry/Walls/SouthWallWestUpper" unique_id=588702407]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.8, -5.25, -0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Stack31" type="Node3D" parent="Geometry/Walls/SouthWallWestUpper" unique_id=763395891]
+[node name="Stack31" type="Node3D" parent="Geometry/Walls/SouthWallWestUpper" unique_id=803747548]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.2, -5.25, -0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="SouthWallEastUpper" type="Node3D" parent="Geometry/Walls" unique_id=2105739014]
+[node name="SouthWallEastUpper" type="Node3D" parent="Geometry/Walls" unique_id=1640822565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 12.25, 19.6)
 
-[node name="Stack32" type="Node3D" parent="Geometry/Walls/SouthWallEastUpper" unique_id=1402023426]
+[node name="Stack32" type="Node3D" parent="Geometry/Walls/SouthWallEastUpper" unique_id=781034212]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.2, -5.25, -0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="Stack33" type="Node3D" parent="Geometry/Walls/SouthWallEastUpper" unique_id=1755462474]
+[node name="Stack33" type="Node3D" parent="Geometry/Walls/SouthWallEastUpper" unique_id=1400379442]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.8, -5.25, -0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="AlcoveWallBack" type="StaticBody3D" parent="Geometry/Walls" unique_id=1585961823]
+[node name="AlcoveWallBack" type="StaticBody3D" parent="Geometry/Walls" unique_id=1206057614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 26)
 disable_mode = 2
 
-[node name="BakedMesh_0_m_alcove" type="MeshInstance3D" parent="Geometry/Walls/AlcoveWallBack" unique_id=1348808945]
+[node name="BakedMesh_0_m_alcove" type="MeshInstance3D" parent="Geometry/Walls/AlcoveWallBack" unique_id=298918883]
 mesh = SubResource("ArrayMesh_bh5ie")
 
-[node name="Shape" type="CollisionShape3D" parent="Geometry/Walls/AlcoveWallBack" unique_id=868142829]
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Walls/AlcoveWallBack" unique_id=274836891]
 shape = SubResource("BoxShape3D_ewu5g")
 metadata/csg_path = "Geometry/Walls/AlcoveWallBack"
 
-[node name="NorthWallWestUpper" type="Node3D" parent="Geometry/Walls" unique_id=797731780]
+[node name="NorthWallWestUpper" type="Node3D" parent="Geometry/Walls" unique_id=195133157]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.15, 12.25, -19.6)
 
-[node name="Stack28" type="Node3D" parent="Geometry/Walls/NorthWallWestUpper" unique_id=418001972]
+[node name="Stack28" type="Node3D" parent="Geometry/Walls/NorthWallWestUpper" unique_id=1298950392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="Stack29" type="Node3D" parent="Geometry/Walls/NorthWallWestUpper" unique_id=1853979114]
+[node name="Stack29" type="Node3D" parent="Geometry/Walls/NorthWallWestUpper" unique_id=631455904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="NorthTunnelHeader" type="Node3D" parent="Geometry/Walls" unique_id=796664724]
+[node name="NorthTunnelHeader" type="Node3D" parent="Geometry/Walls" unique_id=1760076356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.85, -19.6)
 
-[node name="Portal" type="Node3D" parent="Geometry/Walls/NorthTunnelHeader" unique_id=1009650749]
+[node name="Portal" type="Node3D" parent="Geometry/Walls/NorthTunnelHeader" unique_id=953464315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.85, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_portal.glb"
 
-[node name="ExitStubBack" type="StaticBody3D" parent="Geometry/Walls" unique_id=1284516887]
+[node name="ExitStubBack" type="StaticBody3D" parent="Geometry/Walls" unique_id=285981477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4, -25.8)
 disable_mode = 2
 
-[node name="BakedMesh_0_m_wall_lower" type="MeshInstance3D" parent="Geometry/Walls/ExitStubBack" unique_id=1280851125]
+[node name="BakedMesh_0_m_wall_lower" type="MeshInstance3D" parent="Geometry/Walls/ExitStubBack" unique_id=1161204853]
 mesh = SubResource("ArrayMesh_4hd0s")
 
-[node name="Shape" type="CollisionShape3D" parent="Geometry/Walls/ExitStubBack" unique_id=1421297569]
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Walls/ExitStubBack" unique_id=152123698]
 shape = SubResource("BoxShape3D_jorjt")
 metadata/csg_path = "Geometry/Walls/ExitStubBack"
 
-[node name="NWChamfer" type="Node3D" parent="Geometry/Walls" unique_id=29371470]
+[node name="NWChamfer" type="Node3D" parent="Geometry/Walls" unique_id=353958601]
 transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -16.5, 0, -15)
 
-[node name="WallUpper" type="Node3D" parent="Geometry/Walls/NWChamfer" unique_id=1431057944]
+[node name="WallUpper" type="Node3D" parent="Geometry/Walls/NWChamfer" unique_id=1044435320]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.25, -0.6)
 
-[node name="Stack12" type="Node3D" parent="Geometry/Walls/NWChamfer/WallUpper" unique_id=2042497456]
+[node name="Stack12" type="Node3D" parent="Geometry/Walls/NWChamfer/WallUpper" unique_id=1582810823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Stack13" type="Node3D" parent="Geometry/Walls/NWChamfer/WallUpper" unique_id=550900288]
+[node name="Stack13" type="Node3D" parent="Geometry/Walls/NWChamfer/WallUpper" unique_id=2098676821]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="Stack14" type="Node3D" parent="Geometry/Walls/NWChamfer/WallUpper" unique_id=2135829568]
+[node name="Stack14" type="Node3D" parent="Geometry/Walls/NWChamfer/WallUpper" unique_id=334614717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="Stack15" type="Node3D" parent="Geometry/Walls/NWChamfer/WallUpper" unique_id=1281512122]
+[node name="Stack15" type="Node3D" parent="Geometry/Walls/NWChamfer/WallUpper" unique_id=1696628955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="NEChamfer" type="Node3D" parent="Geometry/Walls" unique_id=517747324]
+[node name="NEChamfer" type="Node3D" parent="Geometry/Walls" unique_id=616442890]
 transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 16.5, 0, -15)
 
-[node name="WallUpper" type="Node3D" parent="Geometry/Walls/NEChamfer" unique_id=385966197]
+[node name="WallUpper" type="Node3D" parent="Geometry/Walls/NEChamfer" unique_id=1694307246]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.25, -0.6)
 
-[node name="Stack16" type="Node3D" parent="Geometry/Walls/NEChamfer/WallUpper" unique_id=1186803888]
+[node name="Stack16" type="Node3D" parent="Geometry/Walls/NEChamfer/WallUpper" unique_id=540431532]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="Stack17" type="Node3D" parent="Geometry/Walls/NEChamfer/WallUpper" unique_id=387303113]
+[node name="Stack17" type="Node3D" parent="Geometry/Walls/NEChamfer/WallUpper" unique_id=538442085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="Stack18" type="Node3D" parent="Geometry/Walls/NEChamfer/WallUpper" unique_id=173900560]
+[node name="Stack18" type="Node3D" parent="Geometry/Walls/NEChamfer/WallUpper" unique_id=1803586145]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Stack19" type="Node3D" parent="Geometry/Walls/NEChamfer/WallUpper" unique_id=1216182212]
+[node name="Stack19" type="Node3D" parent="Geometry/Walls/NEChamfer/WallUpper" unique_id=670604150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="SWChamfer" type="Node3D" parent="Geometry/Walls" unique_id=1971245003]
+[node name="SWChamfer" type="Node3D" parent="Geometry/Walls" unique_id=1770733057]
 transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -16.5, 0, 15)
 
-[node name="WallUpper" type="Node3D" parent="Geometry/Walls/SWChamfer" unique_id=479490337]
+[node name="WallUpper" type="Node3D" parent="Geometry/Walls/SWChamfer" unique_id=94106121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.25, -0.6)
 
-[node name="Stack20" type="Node3D" parent="Geometry/Walls/SWChamfer/WallUpper" unique_id=1725337653]
+[node name="Stack20" type="Node3D" parent="Geometry/Walls/SWChamfer/WallUpper" unique_id=501982507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="Stack21" type="Node3D" parent="Geometry/Walls/SWChamfer/WallUpper" unique_id=1945301473]
+[node name="Stack21" type="Node3D" parent="Geometry/Walls/SWChamfer/WallUpper" unique_id=1098716058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Stack22" type="Node3D" parent="Geometry/Walls/SWChamfer/WallUpper" unique_id=1234655700]
+[node name="Stack22" type="Node3D" parent="Geometry/Walls/SWChamfer/WallUpper" unique_id=2106457850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="Stack23" type="Node3D" parent="Geometry/Walls/SWChamfer/WallUpper" unique_id=338100875]
+[node name="Stack23" type="Node3D" parent="Geometry/Walls/SWChamfer/WallUpper" unique_id=1529145340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="SEChamfer" type="Node3D" parent="Geometry/Walls" unique_id=1912948106]
+[node name="SEChamfer" type="Node3D" parent="Geometry/Walls" unique_id=2003021140]
 transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 16.5, 0, 15)
 
-[node name="WallUpper" type="Node3D" parent="Geometry/Walls/SEChamfer" unique_id=343612846]
+[node name="WallUpper" type="Node3D" parent="Geometry/Walls/SEChamfer" unique_id=911491434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.25, -0.6)
 
-[node name="Stack24" type="Node3D" parent="Geometry/Walls/SEChamfer/WallUpper" unique_id=284682901]
+[node name="Stack24" type="Node3D" parent="Geometry/Walls/SEChamfer/WallUpper" unique_id=1109610050]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Stack25" type="Node3D" parent="Geometry/Walls/SEChamfer/WallUpper" unique_id=2587943]
+[node name="Stack25" type="Node3D" parent="Geometry/Walls/SEChamfer/WallUpper" unique_id=1239711119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_b.glb"
 
-[node name="Stack26" type="Node3D" parent="Geometry/Walls/SEChamfer/WallUpper" unique_id=1456964265]
+[node name="Stack26" type="Node3D" parent="Geometry/Walls/SEChamfer/WallUpper" unique_id=1687646786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_c.glb"
 
-[node name="Stack27" type="Node3D" parent="Geometry/Walls/SEChamfer/WallUpper" unique_id=765060489]
+[node name="Stack27" type="Node3D" parent="Geometry/Walls/SEChamfer/WallUpper" unique_id=2009526600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -5.25, 0.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_stack_a.glb"
 
-[node name="Overpass" type="Node3D" parent="Geometry" unique_id=1526614547]
+[node name="Overpass" type="Node3D" parent="Geometry" unique_id=1482550503]
 
-[node name="OverpassWestAbutment" type="Node3D" parent="Geometry/Overpass" unique_id=1488458827]
+[node name="OverpassWestAbutment" type="Node3D" parent="Geometry/Overpass" unique_id=64864432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 6.1, 0)
 
-[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassWestAbutment" unique_id=1213370340]
+[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassWestAbutment" unique_id=427361186]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_deck_abut.glb"
 
-[node name="OverpassEastAbutment" type="Node3D" parent="Geometry/Overpass" unique_id=1463453081]
+[node name="OverpassEastAbutment" type="Node3D" parent="Geometry/Overpass" unique_id=1236947830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 6.1, 0)
 
-[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassEastAbutment" unique_id=2126952786]
+[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassEastAbutment" unique_id=139109996]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_deck_abut.glb"
 
-[node name="OverpassWestSpan" type="Node3D" parent="Geometry/Overpass" unique_id=1753284529]
+[node name="OverpassWestSpan" type="Node3D" parent="Geometry/Overpass" unique_id=297852908]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 6.1, 0)
 
-[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassWestSpan" unique_id=1964342105]
+[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassWestSpan" unique_id=598533028]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_deck_span.glb"
 
-[node name="OverpassEastSpan" type="Node3D" parent="Geometry/Overpass" unique_id=1770235944]
+[node name="OverpassEastSpan" type="Node3D" parent="Geometry/Overpass" unique_id=382078181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 6.1, 0)
 
-[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassEastSpan" unique_id=1863719029]
+[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassEastSpan" unique_id=1443009252]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_deck_span.glb"
 
-[node name="OverpassBrokenBridge" type="Node3D" parent="Geometry/Overpass" unique_id=857253167]
+[node name="OverpassBrokenBridge" type="Node3D" parent="Geometry/Overpass" unique_id=1916941185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 1.1)
 
-[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassBrokenBridge" unique_id=1591158402]
+[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassBrokenBridge" unique_id=1331086698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_deck_bridge.glb"
 
-[node name="OverpassColumn_W_Outer" type="Node3D" parent="Geometry/Overpass" unique_id=1755455331]
+[node name="OverpassColumn_W_Outer" type="Node3D" parent="Geometry/Overpass" unique_id=14104412]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2.85, 0)
 
-[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassColumn_W_Outer" unique_id=863523734]
+[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassColumn_W_Outer" unique_id=1681375303]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_column.glb"
 
-[node name="OverpassColumn_W_Inner" type="Node3D" parent="Geometry/Overpass" unique_id=870791841]
+[node name="OverpassColumn_W_Inner" type="Node3D" parent="Geometry/Overpass" unique_id=248428555]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.85, 0)
 
-[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassColumn_W_Inner" unique_id=800478568]
+[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassColumn_W_Inner" unique_id=1345639434]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_column.glb"
 
-[node name="OverpassColumn_E_Inner" type="Node3D" parent="Geometry/Overpass" unique_id=1340773440]
+[node name="OverpassColumn_E_Inner" type="Node3D" parent="Geometry/Overpass" unique_id=1825181090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.85, 0)
 
-[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassColumn_E_Inner" unique_id=1070890570]
+[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassColumn_E_Inner" unique_id=880748171]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_column.glb"
 
-[node name="OverpassColumn_E_Outer" type="Node3D" parent="Geometry/Overpass" unique_id=989450256]
+[node name="OverpassColumn_E_Outer" type="Node3D" parent="Geometry/Overpass" unique_id=745321294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.85, 0)
 
-[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassColumn_E_Outer" unique_id=1600846169]
+[node name="Shell" type="Node3D" parent="Geometry/Overpass/OverpassColumn_E_Outer" unique_id=220295454]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_column.glb"
 
-[node name="OuterRamps" type="Node3D" parent="Geometry" unique_id=1397701561]
+[node name="OuterRamps" type="Node3D" parent="Geometry" unique_id=372993057]
 
-[node name="SatchelLedges" type="Node3D" parent="Geometry" unique_id=1622036100]
+[node name="SatchelLedges" type="Node3D" parent="Geometry" unique_id=1125305846]
 
-[node name="Ledge_NW" type="Node3D" parent="Geometry/SatchelLedges" unique_id=2018628805]
+[node name="Ledge_NW" type="Node3D" parent="Geometry/SatchelLedges" unique_id=1416859432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 5.6, -13.3)
 
-[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NW" unique_id=1014613029]
+[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NW" unique_id=127723973]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_ledge.glb"
 
-[node name="Ledge_NW_Post" type="Node3D" parent="Geometry/SatchelLedges" unique_id=1629669044]
+[node name="Ledge_NW_Post" type="Node3D" parent="Geometry/SatchelLedges" unique_id=2123462974]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 2.6, -11.4)
 
-[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NW_Post" unique_id=1020154874]
+[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NW_Post" unique_id=460799086]
 transform = Transform3D(0.75, 0, 0, 0, 0.91228, 0, 0, 0, 0.54545, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_column.glb"
 
-[node name="Ledge_NE" type="Node3D" parent="Geometry/SatchelLedges" unique_id=2119774485]
+[node name="Ledge_NE" type="Node3D" parent="Geometry/SatchelLedges" unique_id=1721868766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 5.6, -13.3)
 
-[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NE" unique_id=1735078110]
+[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NE" unique_id=1963520377]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_ledge.glb"
 
-[node name="Ledge_NE_Post" type="Node3D" parent="Geometry/SatchelLedges" unique_id=487915339]
+[node name="Ledge_NE_Post" type="Node3D" parent="Geometry/SatchelLedges" unique_id=841971596]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 2.6, -11.4)
 
-[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NE_Post" unique_id=595732812]
+[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NE_Post" unique_id=1044172503]
 transform = Transform3D(0.75, 0, 0, 0, 0.91228, 0, 0, 0, 0.54545, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_column.glb"
 
-[node name="Ledge_NW_Screen" type="Node3D" parent="Geometry/SatchelLedges" unique_id=1512029946]
+[node name="Ledge_NW_Screen" type="Node3D" parent="Geometry/SatchelLedges" unique_id=1544173197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 2.6, -11)
 
-[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NW_Screen" unique_id=1850021753]
+[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NW_Screen" unique_id=1704868286]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_ledge_face.glb"
 
-[node name="Ledge_NE_Screen" type="Node3D" parent="Geometry/SatchelLedges" unique_id=1590667577]
+[node name="Ledge_NE_Screen" type="Node3D" parent="Geometry/SatchelLedges" unique_id=1016765518]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 2.6, -11)
 
-[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NE_Screen" unique_id=1964751443]
+[node name="Shell" type="Node3D" parent="Geometry/SatchelLedges/Ledge_NE_Screen" unique_id=1933468611]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_ledge_face.glb"
 
-[node name="ConcretePiers" type="Node3D" parent="Geometry" unique_id=669146750]
+[node name="ConcretePiers" type="Node3D" parent="Geometry" unique_id=1791544999]
 
-[node name="Pier_NorthCenter" type="Node3D" parent="Geometry/ConcretePiers" unique_id=478792734]
+[node name="Pier_NorthCenter" type="Node3D" parent="Geometry/ConcretePiers" unique_id=700304039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -6.4)
 
-[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_NorthCenter" unique_id=771974363]
+[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_NorthCenter" unique_id=758230792]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_pier.glb"
 
-[node name="Pier_NW" type="Node3D" parent="Geometry/ConcretePiers" unique_id=851437941]
+[node name="Pier_NW" type="Node3D" parent="Geometry/ConcretePiers" unique_id=449700750]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -7.2, 1.1, -9.2)
 
-[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_NW" unique_id=1169176650]
+[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_NW" unique_id=467416097]
 transform = Transform3D(0.94118, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_pier.glb"
 
-[node name="Pier_NE" type="Node3D" parent="Geometry/ConcretePiers" unique_id=696309735]
+[node name="Pier_NE" type="Node3D" parent="Geometry/ConcretePiers" unique_id=334950990]
 transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 7.2, 1.1, -9.2)
 
-[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_NE" unique_id=1580155067]
+[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_NE" unique_id=979975886]
 transform = Transform3D(0.94118, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_pier.glb"
 
-[node name="Pier_SouthCenter" type="Node3D" parent="Geometry/ConcretePiers" unique_id=640449607]
+[node name="Pier_SouthCenter" type="Node3D" parent="Geometry/ConcretePiers" unique_id=173938489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 8.2)
 
-[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_SouthCenter" unique_id=143839790]
+[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_SouthCenter" unique_id=185262978]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_pier.glb"
 
-[node name="Pier_SW" type="Node3D" parent="Geometry/ConcretePiers" unique_id=594466712]
+[node name="Pier_SW" type="Node3D" parent="Geometry/ConcretePiers" unique_id=652461640]
 transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -7.8, 1.1, 6.8)
 
-[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_SW" unique_id=292011573]
+[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_SW" unique_id=1819727558]
 transform = Transform3D(0.94118, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_pier.glb"
 
-[node name="Pier_SE" type="Node3D" parent="Geometry/ConcretePiers" unique_id=1683608113]
+[node name="Pier_SE" type="Node3D" parent="Geometry/ConcretePiers" unique_id=507774759]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 7.8, 1.1, 6.8)
 
-[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_SE" unique_id=414781381]
+[node name="Shell" type="Node3D" parent="Geometry/ConcretePiers/Pier_SE" unique_id=928815629]
 transform = Transform3D(0.94118, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_pier.glb"
 
-[node name="Cover" type="Node3D" parent="Geometry" unique_id=408753087]
+[node name="Cover" type="Node3D" parent="Geometry" unique_id=810637860]
 
-[node name="LowCover_WestRing" type="Node3D" parent="Geometry/Cover" unique_id=2036336220]
+[node name="LowCover_WestRing" type="Node3D" parent="Geometry/Cover" unique_id=1429854527]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0.55, 4.2)
 
-[node name="Shell" type="Node3D" parent="Geometry/Cover/LowCover_WestRing" unique_id=499948694]
+[node name="Shell" type="Node3D" parent="Geometry/Cover/LowCover_WestRing" unique_id=1562408098]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_stall_a.glb"
 
-[node name="LowCover_EastRing" type="Node3D" parent="Geometry/Cover" unique_id=262037769]
+[node name="LowCover_EastRing" type="Node3D" parent="Geometry/Cover" unique_id=2135534492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0.55, 4.2)
 
-[node name="Shell" type="Node3D" parent="Geometry/Cover/LowCover_EastRing" unique_id=963722572]
+[node name="Shell" type="Node3D" parent="Geometry/Cover/LowCover_EastRing" unique_id=1251349624]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_stall_b.glb"
 
-[node name="LowCover_OverpassW" type="Node3D" parent="Geometry/Cover" unique_id=557938467]
+[node name="LowCover_OverpassW" type="Node3D" parent="Geometry/Cover" unique_id=1107688592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 7.05, -2.1)
 
-[node name="Shell" type="Node3D" parent="Geometry/Cover/LowCover_OverpassW" unique_id=668183148]
+[node name="Shell" type="Node3D" parent="Geometry/Cover/LowCover_OverpassW" unique_id=1794349517]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_barrier.glb"
 
-[node name="LowCover_OverpassE" type="Node3D" parent="Geometry/Cover" unique_id=854686631]
+[node name="LowCover_OverpassE" type="Node3D" parent="Geometry/Cover" unique_id=1681759595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7.05, -2.1)
 
-[node name="Shell" type="Node3D" parent="Geometry/Cover/LowCover_OverpassE" unique_id=907570656]
+[node name="Shell" type="Node3D" parent="Geometry/Cover/LowCover_OverpassE" unique_id=353751995]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_barrier.glb"
 
-[node name="StoryProps" type="Node3D" parent="Geometry" unique_id=39182526]
+[node name="StoryProps" type="Node3D" parent="Geometry" unique_id=1268278715]
 
-[node name="StoryBeat_ScorchedBusHull" type="Node3D" parent="Geometry/StoryProps" unique_id=1381176184]
+[node name="StoryBeat_ScorchedBusHull" type="Node3D" parent="Geometry/StoryProps" unique_id=964273552]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -4.6, 0, 14.2)
 
-[node name="WreckLandmark" type="Node3D" parent="Geometry" unique_id=1006876691]
+[node name="WreckLandmark" type="Node3D" parent="Geometry" unique_id=526553107]
 transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, 10, 0, -140)
 
-[node name="BakedMeshes" type="Node3D" parent="Geometry/WreckLandmark" unique_id=218620511]
+[node name="BakedMeshes" type="Node3D" parent="Geometry/WreckLandmark" unique_id=799107039]
 
-[node name="BakedMesh_0_m_wreck" type="MeshInstance3D" parent="Geometry/WreckLandmark/BakedMeshes" unique_id=868732117]
+[node name="BakedMesh_0_m_wreck" type="MeshInstance3D" parent="Geometry/WreckLandmark/BakedMeshes" unique_id=1557687748]
 mesh = SubResource("ArrayMesh_ucpu7")
 
-[node name="Dressing" type="Node3D" parent="." unique_id=968150960]
+[node name="Dressing" type="Node3D" parent="." unique_id=1057800945]
 
-[node name="FlatBus_Avenue" type="Node3D" parent="Dressing" unique_id=2019791073]
+[node name="FlatBus_Avenue" type="Node3D" parent="Dressing" unique_id=1969693235]
 transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 0.3, 0.012, -13.2)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_bus_flat_a.glb"
 
-[node name="FlatBus_West" type="Node3D" parent="Dressing" unique_id=482451962]
+[node name="FlatBus_West" type="Node3D" parent="Dressing" unique_id=1558217830]
 transform = Transform3D(0.27564, 0, 0.96126, 0, 1, 0, -0.96126, 0, 0.27564, -4.4, 0.012, -16.2)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_bus_flat_b.glb"
 
-[node name="FlatStall0" type="Node3D" parent="Dressing" unique_id=454164021]
+[node name="FlatStall0" type="Node3D" parent="Dressing" unique_id=678000448]
 transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -7.6, 0.012, 3)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_stall_flat_a.glb"
 
-[node name="FlatStall1" type="Node3D" parent="Dressing" unique_id=1966298203]
+[node name="FlatStall1" type="Node3D" parent="Dressing" unique_id=150290951]
 transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 7.6, 0.012, 2.6)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_stall_flat_b.glb"
 
-[node name="FlatStall2" type="Node3D" parent="Dressing" unique_id=527544127]
+[node name="FlatStall2" type="Node3D" parent="Dressing" unique_id=873699506]
 transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -3.6, 0.012, -3.2)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_op_stall_flat_c.glb"
 
-[node name="NorthTunnelShutter" type="Node3D" parent="." unique_id=84877684 instance=ExtResource("6_w5d8w")]
+[node name="NorthTunnelShutter" type="Node3D" parent="." unique_id=927051776 instance=ExtResource("6_w5d8w")]
 transform = Transform3D(1.6, 0, 0, 0, 1.5, 0, 0, 0, 1, 0, 0, -19.2)
 script = ExtResource("7_kw101")
 listen_to_arena_events = false
 start_locked = true
 open_offset = Vector3(0, 2.85, 0)
 
-[node name="GrapplePoints" type="Node3D" parent="." unique_id=1702099799]
+[node name="GrapplePoints" type="Node3D" parent="." unique_id=332450808]
 
-[node name="Grapple_OverpassCenter" type="Node3D" parent="GrapplePoints" unique_id=1237287263 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
+[node name="Grapple_OverpassCenter" type="Node3D" parent="GrapplePoints" unique_id=1387537870 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 1.5)
 script = ExtResource("9_pvrw3")
 
-[node name="Grapple_NW_Ledge" type="Node3D" parent="GrapplePoints" unique_id=1321029248 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
+[node name="Grapple_NW_Ledge" type="Node3D" parent="GrapplePoints" unique_id=417461224 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 6.1, -13.5)
 script = ExtResource("9_pvrw3")
 
-[node name="Grapple_NE_Ledge" type="Node3D" parent="GrapplePoints" unique_id=772989468 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
+[node name="Grapple_NE_Ledge" type="Node3D" parent="GrapplePoints" unique_id=1266260903 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 6.1, -13.5)
 script = ExtResource("9_pvrw3")
 sealed_by_arena = &"l3_a2_overpass_plaza"
 
-[node name="Grapple_SW_Terrace" type="Node3D" parent="GrapplePoints" unique_id=918352615 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
+[node name="Grapple_SW_Terrace" type="Node3D" parent="GrapplePoints" unique_id=505736547 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 3.35, 9)
 script = ExtResource("9_pvrw3")
 
-[node name="Grapple_SE_Terrace" type="Node3D" parent="GrapplePoints" unique_id=1999382741 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
+[node name="Grapple_SE_Terrace" type="Node3D" parent="GrapplePoints" unique_id=468891393 groups=["grapple_point"] instance=ExtResource("8_g8cuc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 3.35, 9)
 script = ExtResource("9_pvrw3")
 
-[node name="PickupSpots" type="Node3D" parent="." unique_id=832403542]
+[node name="PickupSpots" type="Node3D" parent="." unique_id=1478634026]
 
-[node name="HealthLarge_OverpassDeck" type="Area3D" parent="PickupSpots" unique_id=313047910 instance=ExtResource("10_c6lst")]
+[node name="HealthLarge_OverpassDeck" type="Area3D" parent="PickupSpots" unique_id=749805777 instance=ExtResource("10_c6lst")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 6.5, 0)
 script = ExtResource("11_tt4q4")
 pickup_kind = &"health"
 amount_field = &"health_large_heal"
 
-[node name="HealthSmall_LedgeNW" type="Area3D" parent="PickupSpots" unique_id=986981232 instance=ExtResource("12_ceugu")]
+[node name="HealthSmall_LedgeNW" type="Area3D" parent="PickupSpots" unique_id=377378234 instance=ExtResource("12_ceugu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 6, -11.8)
 script = ExtResource("11_tt4q4")
 pickup_kind = &"health"
 amount_field = &"health_small_heal"
 
-[node name="HealthSmall_EastRim" type="Area3D" parent="PickupSpots" unique_id=1815270250 instance=ExtResource("12_ceugu")]
+[node name="HealthSmall_EastRim" type="Area3D" parent="PickupSpots" unique_id=1887911630 instance=ExtResource("12_ceugu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.8, 0, -1.2)
 script = ExtResource("11_tt4q4")
 pickup_kind = &"health"
 amount_field = &"health_small_heal"
 
-[node name="AmmoVolley_WestRim" type="Area3D" parent="PickupSpots" unique_id=1392192202 instance=ExtResource("13_tpg2f")]
+[node name="AmmoVolley_WestRim" type="Area3D" parent="PickupSpots" unique_id=1589207444 instance=ExtResource("13_tpg2f")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0, 6.2)
 script = ExtResource("14_2yr4s")
 weapon_mode = &"volley"
 pickup_kind = &"ammo_volley"
 amount_field = &"pickup_volley_ammo"
 
-[node name="AmmoVolley_EastRim" type="Area3D" parent="PickupSpots" unique_id=701742980 instance=ExtResource("13_tpg2f")]
+[node name="AmmoVolley_EastRim" type="Area3D" parent="PickupSpots" unique_id=400653510 instance=ExtResource("13_tpg2f")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0, 6.2)
 script = ExtResource("14_2yr4s")
 weapon_mode = &"volley"
 pickup_kind = &"ammo_volley"
 amount_field = &"pickup_volley_ammo"
 
-[node name="AmmoRifle_NorthWestRim" type="Area3D" parent="PickupSpots" unique_id=215114871 instance=ExtResource("15_shmrm")]
+[node name="AmmoRifle_NorthWestRim" type="Area3D" parent="PickupSpots" unique_id=1137804604 instance=ExtResource("15_shmrm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 0, -16.6)
 script = ExtResource("14_2yr4s")
 pickup_kind = &"ammo_rifle"
 amount_field = &"pickup_rifle_ammo"
 
-[node name="AmmoRifle_NorthEastRim" type="Area3D" parent="PickupSpots" unique_id=1560098013 instance=ExtResource("15_shmrm")]
+[node name="AmmoRifle_NorthEastRim" type="Area3D" parent="PickupSpots" unique_id=786342675 instance=ExtResource("15_shmrm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0, -16.6)
 script = ExtResource("14_2yr4s")
 pickup_kind = &"ammo_rifle"
 amount_field = &"pickup_rifle_ammo"
 
-[node name="Satchel_OverpassEast" type="Area3D" parent="PickupSpots" unique_id=1562063378 instance=ExtResource("16_fk7yu")]
+[node name="Satchel_OverpassEast" type="Area3D" parent="PickupSpots" unique_id=1427053074 instance=ExtResource("16_fk7yu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 6.5, 0)
 script = ExtResource("17_4ltbm")
 pickup_kind = &"satchel"
 amount_field = &"pickup_satchel_amount"
 
-[node name="Satchel_LedgeNE" type="Area3D" parent="PickupSpots" unique_id=1564636960 instance=ExtResource("16_fk7yu")]
+[node name="Satchel_LedgeNE" type="Area3D" parent="PickupSpots" unique_id=25662848 instance=ExtResource("16_fk7yu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 6, -11.8)
 script = ExtResource("17_4ltbm")
 pickup_kind = &"satchel"
 amount_field = &"pickup_satchel_amount"
 
-[node name="Arena" type="Node3D" parent="." unique_id=954669807]
+[node name="Arena" type="Node3D" parent="." unique_id=1045671129]
 script = ExtResource("18_32gqa")
 arena_id = &"l3_a2_overpass_plaza"
 waves = Array[ExtResource("19_5a0yc")]([ExtResource("20_ljeow"), ExtResource("21_b0moh"), ExtResource("22_acehn")])
 
-[node name="TriggerVolume" type="Area3D" parent="Arena" unique_id=1321615407]
+[node name="TriggerVolume" type="Area3D" parent="Arena" unique_id=759548183]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 14.5)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Arena/TriggerVolume" unique_id=1920454395]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Arena/TriggerVolume" unique_id=321593167]
 shape = SubResource("trigger_shape")
 
-[node name="CheckpointSpawn" type="Marker3D" parent="Arena" unique_id=212890365]
+[node name="CheckpointSpawn" type="Marker3D" parent="Arena" unique_id=648098819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 15.2)
 
-[node name="Doors" type="Node3D" parent="Arena" unique_id=294742124]
+[node name="Doors" type="Node3D" parent="Arena" unique_id=915621836]
 
-[node name="EntranceDoor" type="Node3D" parent="Arena/Doors" unique_id=1129789625 instance=ExtResource("23_slhx4")]
+[node name="EntranceDoor" type="Node3D" parent="Arena/Doors" unique_id=1560761501 instance=ExtResource("23_slhx4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 20.4)
 script = ExtResource("24_p7jkd")
 
-[node name="ExitDoor" type="Node3D" parent="Arena/Doors" unique_id=921348992 instance=ExtResource("6_w5d8w")]
+[node name="ExitDoor" type="Node3D" parent="Arena/Doors" unique_id=2024082975 instance=ExtResource("6_w5d8w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -19.2)
 script = ExtResource("7_kw101")
 start_locked = true
 open_offset = Vector3(0, 2.85, 0)
 
-[node name="SpawnPoints" type="Node3D" parent="Arena" unique_id=910951363]
+[node name="SpawnPoints" type="Node3D" parent="Arena" unique_id=1622613954]
 
-[node name="jackal_claw_west_1" parent="Arena/SpawnPoints" unique_id=1705647908 instance=ExtResource("25_n0k38")]
+[node name="jackal_claw_west_1" parent="Arena/SpawnPoints" unique_id=1823482406 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20.1, 0, -9)
 script = ExtResource("26_wybu3")
 
@@ -2375,16 +2375,16 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_1" unique_id=1415536868]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_1" unique_id=1916798686]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_1" unique_id=263906802]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_1" unique_id=1283110564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="jackal_claw_west_2" parent="Arena/SpawnPoints" unique_id=1447834551 instance=ExtResource("25_n0k38")]
+[node name="jackal_claw_west_2" parent="Arena/SpawnPoints" unique_id=1358793384 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20.1, 0, -5.2)
 script = ExtResource("26_wybu3")
 
@@ -2447,16 +2447,16 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_2" unique_id=201581426]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_2" unique_id=1259384616]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_2" unique_id=1919873444]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_2" unique_id=2046053341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="jackal_claw_west_3" parent="Arena/SpawnPoints" unique_id=1896175144 instance=ExtResource("25_n0k38")]
+[node name="jackal_claw_west_3" parent="Arena/SpawnPoints" unique_id=2105547652 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20.1, 0, 4.4)
 script = ExtResource("26_wybu3")
 
@@ -2519,16 +2519,16 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_3" unique_id=675160736]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_3" unique_id=1913753873]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_3" unique_id=2111097024]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_3" unique_id=510734088]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="jackal_claw_west_4" parent="Arena/SpawnPoints" unique_id=1213654997 instance=ExtResource("25_n0k38")]
+[node name="jackal_claw_west_4" parent="Arena/SpawnPoints" unique_id=1630597477 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15, 0, -13.6)
 script = ExtResource("26_wybu3")
 
@@ -2591,16 +2591,16 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_4" unique_id=664224274]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_4" unique_id=1956869235]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_4" unique_id=432393058]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_west_4" unique_id=209988887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="jackal_claw_east_1" parent="Arena/SpawnPoints" unique_id=1603179316 instance=ExtResource("25_n0k38")]
+[node name="jackal_claw_east_1" parent="Arena/SpawnPoints" unique_id=389052045 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.1, 0, -9)
 script = ExtResource("26_wybu3")
 
@@ -2663,16 +2663,16 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_1" unique_id=431216183]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_1" unique_id=1443950981]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_1" unique_id=1253406476]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_1" unique_id=894908359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="jackal_claw_east_2" parent="Arena/SpawnPoints" unique_id=739915562 instance=ExtResource("25_n0k38")]
+[node name="jackal_claw_east_2" parent="Arena/SpawnPoints" unique_id=1419215262 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.1, 0, -5.2)
 script = ExtResource("26_wybu3")
 
@@ -2735,16 +2735,16 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_2" unique_id=536842442]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_2" unique_id=1113288596]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_2" unique_id=641137265]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_2" unique_id=881546815]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="jackal_claw_east_3" parent="Arena/SpawnPoints" unique_id=852182860 instance=ExtResource("25_n0k38")]
+[node name="jackal_claw_east_3" parent="Arena/SpawnPoints" unique_id=1164973075 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.1, 0, 4.4)
 script = ExtResource("26_wybu3")
 
@@ -2807,16 +2807,16 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_3" unique_id=588971051]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_3" unique_id=12124753]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_3" unique_id=74636438]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_3" unique_id=208656076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="jackal_claw_east_4" parent="Arena/SpawnPoints" unique_id=1924556760 instance=ExtResource("25_n0k38")]
+[node name="jackal_claw_east_4" parent="Arena/SpawnPoints" unique_id=45088359 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0, -13.6)
 script = ExtResource("26_wybu3")
 
@@ -2879,16 +2879,16 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_4" unique_id=221256538]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_4" unique_id=1312818571]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_4" unique_id=820260479]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_claw_east_4" unique_id=1892938981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="jackal_pouncer_nw_ledge" parent="Arena/SpawnPoints" unique_id=425980076 instance=ExtResource("25_n0k38")]
+[node name="jackal_pouncer_nw_ledge" parent="Arena/SpawnPoints" unique_id=1899770967 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15, 6, -13.6)
 script = ExtResource("26_wybu3")
 
@@ -2951,16 +2951,16 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_pouncer_nw_ledge" unique_id=606957358]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_pouncer_nw_ledge" unique_id=1519361727]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_pouncer_nw_ledge" unique_id=109222384]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_pouncer_nw_ledge" unique_id=991236916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="jackal_pouncer_ne_ledge" parent="Arena/SpawnPoints" unique_id=1230572947 instance=ExtResource("25_n0k38")]
+[node name="jackal_pouncer_ne_ledge" parent="Arena/SpawnPoints" unique_id=700575535 instance=ExtResource("25_n0k38")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 6, -13.6)
 script = ExtResource("26_wybu3")
 
@@ -3023,577 +3023,577 @@ scale_amount_min = 0.65
 scale_amount_max = 1.35
 scale_amount_curve = SubResource("dust_scale_curve")
 
-[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_pouncer_ne_ledge" unique_id=1217529727]
+[node name="Tarp" type="Node3D" parent="Arena/SpawnPoints/jackal_pouncer_ne_ledge" unique_id=1103264071]
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_tarp.glb"
 
-[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_pouncer_ne_ledge" unique_id=1034020419]
+[node name="Curtain" type="Node3D" parent="Arena/SpawnPoints/jackal_pouncer_ne_ledge" unique_id=1773468954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 script = ExtResource("3_qmu32")
 glb_path = "res://art/env/level3/l3_chute_curtain.glb"
 
-[node name="brute_north_tunnel" type="Marker3D" parent="Arena/SpawnPoints" unique_id=823218529]
+[node name="brute_north_tunnel" type="Marker3D" parent="Arena/SpawnPoints" unique_id=8361236]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, -22.2)
 
-[node name="Enemies" type="Node3D" parent="Arena" unique_id=1453663085]
+[node name="Enemies" type="Node3D" parent="Arena" unique_id=173264217]
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=75723468 instance=ExtResource("28_o6qon")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=801615640 groups=["player"] instance=ExtResource("28_o6qon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 22.8)
 floor_constant_speed = true
 floor_snap_length = 0.3
 script = ExtResource("29_4i0u5")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1815937962 instance=ExtResource("30_ow0ew")]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1105853154 instance=ExtResource("30_ow0ew")]
 script = ExtResource("31_gt6v0")
 
-[node name="BreadcrumbLamps" type="Node3D" parent="." unique_id=2125852454]
+[node name="BreadcrumbLamps" type="Node3D" parent="." unique_id=1887030938]
 script = ExtResource("32_dlccy")
 arena_ids = Array[StringName]([&"l3_a2_overpass_plaza"])
 
-[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps" unique_id=2076214473]
+[node name="Lamp01" type="OmniLight3D" parent="BreadcrumbLamps" unique_id=463123058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -20.2)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 
-[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps" unique_id=735442909]
+[node name="Lamp02" type="OmniLight3D" parent="BreadcrumbLamps" unique_id=2015976583]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.9, -22.7)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 
-[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps" unique_id=164502193]
+[node name="Lamp03" type="OmniLight3D" parent="BreadcrumbLamps" unique_id=129571141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.9, -25.2)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.4
 
-[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps" unique_id=1158923321]
+[node name="ExitGlow" type="SpotLight3D" parent="BreadcrumbLamps" unique_id=84569788]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 8, 4, -22.7)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 0.5
 spot_angle = 38.0
 
-[node name="InkMerge" type="Node3D" parent="." unique_id=1163901984]
+[node name="InkMerge" type="Node3D" parent="." unique_id=492424134]
 script = ExtResource("33_djhdh")
 
-[node name="NavRegion" type="NavigationRegion3D" parent="." unique_id=1072358089]
+[node name="NavRegion" type="NavigationRegion3D" parent="." unique_id=1734052527]
 navigation_mesh = ExtResource("34_jj1bj")
 script = ExtResource("35_3vbf6")
 
-[node name="NavLinks" type="Node3D" parent="." unique_id=1700466772 instance=ExtResource("36_8rsod")]
+[node name="NavLinks" type="Node3D" parent="." unique_id=253451934 instance=ExtResource("36_8rsod")]
 
-[node name="BakedCollision" type="StaticBody3D" parent="." unique_id=62248009]
+[node name="BakedCollision" type="StaticBody3D" parent="." unique_id=446934769]
 disable_mode = 2
 
-[node name="PlazaFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=1029811401]
+[node name="PlazaFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=1091433058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("BoxShape3D_1n8v8")
 metadata/csg_path = "Geometry/Floors/PlazaFloor"
 
-[node name="AlcoveFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=317999137]
+[node name="AlcoveFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=1142890324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 22.8)
 shape = SubResource("BoxShape3D_ag41n")
 metadata/csg_path = "Geometry/Floors/AlcoveFloor"
 
-[node name="NorthTunnelFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=1829479672]
+[node name="NorthTunnelFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=1222109840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -23.2)
 shape = SubResource("BoxShape3D_45bv5")
 metadata/csg_path = "Geometry/Floors/NorthTunnelFloor"
 
-[node name="ExitStubFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=337349591]
+[node name="ExitStubFloor" type="CollisionShape3D" parent="BakedCollision" unique_id=1250817894]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.5, -22.6)
 shape = SubResource("BoxShape3D_aci0o")
 metadata/csg_path = "Geometry/Floors/ExitStubFloor"
 
-[node name="WestWallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=902195891]
+[node name="WestWallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1369939937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 3.25, 0)
 shape = SubResource("BoxShape3D_ndtyp")
 metadata/csg_path = "Geometry/Walls/WestWallLower"
 
-[node name="WestWallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=854079412]
+[node name="WestWallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=980341543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 12.25, 0)
 shape = SubResource("BoxShape3D_ytjws")
 metadata/csg_path = "Geometry/Walls/WestWallUpper"
 
-[node name="WestInwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=1303431721]
+[node name="WestInwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=849386360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.4, 16.9, 0)
 shape = SubResource("BoxShape3D_bdmc1")
 metadata/csg_path = "Geometry/Walls/WestInwardLip"
 
-[node name="EastWallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1663338412]
+[node name="EastWallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1142863258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 3.25, 0)
 shape = SubResource("BoxShape3D_g8b53")
 metadata/csg_path = "Geometry/Walls/EastWallLower"
 
-[node name="EastWallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=2120309235]
+[node name="EastWallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=1847964393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 12.25, 0)
 shape = SubResource("BoxShape3D_idocf")
 metadata/csg_path = "Geometry/Walls/EastWallUpper"
 
-[node name="EastInwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=325456002]
+[node name="EastInwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=863671521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.4, 16.9, 0)
 shape = SubResource("BoxShape3D_j037x")
 metadata/csg_path = "Geometry/Walls/EastInwardLip"
 
-[node name="SouthWallWestLower" type="CollisionShape3D" parent="BakedCollision" unique_id=2029087413]
+[node name="SouthWallWestLower" type="CollisionShape3D" parent="BakedCollision" unique_id=2009329736]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 3.25, 19.6)
 shape = SubResource("BoxShape3D_aq1qa")
 metadata/csg_path = "Geometry/Walls/SouthWallWestLower"
 
-[node name="SouthWallWestUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=150181768]
+[node name="SouthWallWestUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=2093786776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 12.25, 19.6)
 shape = SubResource("BoxShape3D_i3uvm")
 metadata/csg_path = "Geometry/Walls/SouthWallWestUpper"
 
-[node name="SouthWallEastLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1932009780]
+[node name="SouthWallEastLower" type="CollisionShape3D" parent="BakedCollision" unique_id=708474130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.25, 19.6)
 shape = SubResource("BoxShape3D_fwdrr")
 metadata/csg_path = "Geometry/Walls/SouthWallEastLower"
 
-[node name="SouthWallEastUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=2035093457]
+[node name="SouthWallEastUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=1642109650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 12.25, 19.6)
 shape = SubResource("BoxShape3D_ksw75")
 metadata/csg_path = "Geometry/Walls/SouthWallEastUpper"
 
-[node name="SouthDropFace" type="CollisionShape3D" parent="BakedCollision" unique_id=35400848]
+[node name="SouthDropFace" type="CollisionShape3D" parent="BakedCollision" unique_id=1599526008]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 19.6)
 shape = SubResource("BoxShape3D_teo4d")
 metadata/csg_path = "Geometry/Walls/SouthDropFace"
 
-[node name="SouthWallHeader" type="CollisionShape3D" parent="BakedCollision" unique_id=628828222]
+[node name="SouthWallHeader" type="CollisionShape3D" parent="BakedCollision" unique_id=2130078663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.3, 19.6)
 shape = SubResource("BoxShape3D_nvyiq")
 metadata/csg_path = "Geometry/Walls/SouthWallHeader"
 
-[node name="SouthInwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=805961597]
+[node name="SouthInwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=157983880]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.9, 18.4)
 shape = SubResource("BoxShape3D_6jtff")
 metadata/csg_path = "Geometry/Walls/SouthInwardLip"
 
-[node name="AlcoveWallWest" type="CollisionShape3D" parent="BakedCollision" unique_id=108915705]
+[node name="AlcoveWallWest" type="CollisionShape3D" parent="BakedCollision" unique_id=413533319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 7.5, 22.8)
 shape = SubResource("BoxShape3D_m1kd6")
 metadata/csg_path = "Geometry/Walls/AlcoveWallWest"
 
-[node name="AlcoveWallEast" type="CollisionShape3D" parent="BakedCollision" unique_id=397381174]
+[node name="AlcoveWallEast" type="CollisionShape3D" parent="BakedCollision" unique_id=459348396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 7.5, 22.8)
 shape = SubResource("BoxShape3D_jogon")
 metadata/csg_path = "Geometry/Walls/AlcoveWallEast"
 
-[node name="AlcoveCeiling" type="CollisionShape3D" parent="BakedCollision" unique_id=964039542]
+[node name="AlcoveCeiling" type="CollisionShape3D" parent="BakedCollision" unique_id=1482088069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 22.8)
 shape = SubResource("BoxShape3D_450ss")
 metadata/csg_path = "Geometry/Walls/AlcoveCeiling"
 
-[node name="EntryDoorJambW" type="CollisionShape3D" parent="BakedCollision" unique_id=1491238534]
+[node name="EntryDoorJambW" type="CollisionShape3D" parent="BakedCollision" unique_id=1849942700]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 5.3, 20.4)
 shape = SubResource("BoxShape3D_fkdbr")
 metadata/csg_path = "Geometry/Walls/EntryDoorJambW"
 
-[node name="EntryDoorJambE" type="CollisionShape3D" parent="BakedCollision" unique_id=661742915]
+[node name="EntryDoorJambE" type="CollisionShape3D" parent="BakedCollision" unique_id=140903739]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 5.3, 20.4)
 shape = SubResource("BoxShape3D_wp7my")
 metadata/csg_path = "Geometry/Walls/EntryDoorJambE"
 
-[node name="NorthWallWestLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1021840647]
+[node name="NorthWallWestLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1859174812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.15, 3.25, -19.6)
 shape = SubResource("BoxShape3D_wcjnr")
 metadata/csg_path = "Geometry/Walls/NorthWallWestLower"
 
-[node name="NorthWallWestUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=2143027772]
+[node name="NorthWallWestUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=2070143561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.15, 12.25, -19.6)
 shape = SubResource("BoxShape3D_bt16t")
 metadata/csg_path = "Geometry/Walls/NorthWallWestUpper"
 
-[node name="NorthWallMidLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1481200145]
+[node name="NorthWallMidLower" type="CollisionShape3D" parent="BakedCollision" unique_id=915629484]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 3.25, -19.6)
 shape = SubResource("BoxShape3D_aas6p")
 metadata/csg_path = "Geometry/Walls/NorthWallMidLower"
 
-[node name="NorthWallMidUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=44258636]
+[node name="NorthWallMidUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=204912520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 12.25, -19.6)
 shape = SubResource("BoxShape3D_0fwtm")
 metadata/csg_path = "Geometry/Walls/NorthWallMidUpper"
 
-[node name="NorthWallEastLower" type="CollisionShape3D" parent="BakedCollision" unique_id=623710758]
+[node name="NorthWallEastLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1425516240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 3.25, -19.6)
 shape = SubResource("BoxShape3D_mcp3t")
 metadata/csg_path = "Geometry/Walls/NorthWallEastLower"
 
-[node name="NorthWallEastUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=726046729]
+[node name="NorthWallEastUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=744838591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 12.25, -19.6)
 shape = SubResource("BoxShape3D_336d7")
 metadata/csg_path = "Geometry/Walls/NorthWallEastUpper"
 
-[node name="NorthTunnelHeader" type="CollisionShape3D" parent="BakedCollision" unique_id=434710026]
+[node name="NorthTunnelHeader" type="CollisionShape3D" parent="BakedCollision" unique_id=368468657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.85, -19.6)
 shape = SubResource("BoxShape3D_5vcn6")
 metadata/csg_path = "Geometry/Walls/NorthTunnelHeader"
 
-[node name="NorthExitHeader" type="CollisionShape3D" parent="BakedCollision" unique_id=456344673]
+[node name="NorthExitHeader" type="CollisionShape3D" parent="BakedCollision" unique_id=822318901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 10.15, -19.6)
 shape = SubResource("BoxShape3D_kj07e")
 metadata/csg_path = "Geometry/Walls/NorthExitHeader"
 
-[node name="NorthInwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=1594348439]
+[node name="NorthInwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=344881707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.9, -18.4)
 shape = SubResource("BoxShape3D_xspb7")
 metadata/csg_path = "Geometry/Walls/NorthInwardLip"
 
-[node name="NorthTunnelWallW" type="CollisionShape3D" parent="BakedCollision" unique_id=1776151226]
+[node name="NorthTunnelWallW" type="CollisionShape3D" parent="BakedCollision" unique_id=1784681764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 3, -23.2)
 shape = SubResource("BoxShape3D_4ql5c")
 metadata/csg_path = "Geometry/Walls/NorthTunnelWallW"
 
-[node name="NorthTunnelWallE" type="CollisionShape3D" parent="BakedCollision" unique_id=1218194267]
+[node name="NorthTunnelWallE" type="CollisionShape3D" parent="BakedCollision" unique_id=1762343393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 3, -23.2)
 shape = SubResource("BoxShape3D_b1qyt")
 metadata/csg_path = "Geometry/Walls/NorthTunnelWallE"
 
-[node name="NorthTunnelBack" type="CollisionShape3D" parent="BakedCollision" unique_id=487991277]
+[node name="NorthTunnelBack" type="CollisionShape3D" parent="BakedCollision" unique_id=76359830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -27)
 shape = SubResource("BoxShape3D_mpxio")
 metadata/csg_path = "Geometry/Walls/NorthTunnelBack"
 
-[node name="NorthTunnelCeiling" type="CollisionShape3D" parent="BakedCollision" unique_id=1147284580]
+[node name="NorthTunnelCeiling" type="CollisionShape3D" parent="BakedCollision" unique_id=847794097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -23.2)
 shape = SubResource("BoxShape3D_nl24f")
 metadata/csg_path = "Geometry/Walls/NorthTunnelCeiling"
 
-[node name="ExitStubWallW" type="CollisionShape3D" parent="BakedCollision" unique_id=1779060169]
+[node name="ExitStubWallW" type="CollisionShape3D" parent="BakedCollision" unique_id=682069045]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 4, -22.6)
 shape = SubResource("BoxShape3D_1kly4")
 metadata/csg_path = "Geometry/Walls/ExitStubWallW"
 
-[node name="ExitStubWallE" type="CollisionShape3D" parent="BakedCollision" unique_id=491116505]
+[node name="ExitStubWallE" type="CollisionShape3D" parent="BakedCollision" unique_id=694816025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 4, -22.6)
 shape = SubResource("BoxShape3D_xaw5a")
 metadata/csg_path = "Geometry/Walls/ExitStubWallE"
 
-[node name="ExitStubCeiling" type="CollisionShape3D" parent="BakedCollision" unique_id=42657656]
+[node name="ExitStubCeiling" type="CollisionShape3D" parent="BakedCollision" unique_id=1941572599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4.6, -22.6)
 shape = SubResource("BoxShape3D_7t346")
 metadata/csg_path = "Geometry/Walls/ExitStubCeiling"
 
-[node name="WallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1690115272]
+[node name="WallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1401755581]
 transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -16.852901, 3.25, -15.485244)
 shape = SubResource("BoxShape3D_okd47")
 metadata/csg_path = "Geometry/Walls/NWChamfer/WallLower"
 
-[node name="WallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=814489203]
+[node name="WallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=1334759044]
 transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -16.852901, 12.25, -15.485244)
 shape = SubResource("BoxShape3D_8cotl")
 metadata/csg_path = "Geometry/Walls/NWChamfer/WallUpper"
 
-[node name="InwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=256985333]
+[node name="InwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=180619899]
 transform = Transform3D(0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, 0.80874, -16.147099, 16.9, -14.514756)
 shape = SubResource("BoxShape3D_atuq7")
 metadata/csg_path = "Geometry/Walls/NWChamfer/InwardLip"
 
-[node name="NEChamfer_WallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=2131747308]
+[node name="NEChamfer_WallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=174573210]
 transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 16.852901, 3.25, -15.485244)
 shape = SubResource("BoxShape3D_yk4mr")
 metadata/csg_path = "Geometry/Walls/NEChamfer/WallLower"
 
-[node name="NEChamfer_WallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=280668938]
+[node name="NEChamfer_WallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=1466493961]
 transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 16.852901, 12.25, -15.485244)
 shape = SubResource("BoxShape3D_b27ee")
 metadata/csg_path = "Geometry/Walls/NEChamfer/WallUpper"
 
-[node name="NEChamfer_InwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=1617368275]
+[node name="NEChamfer_InwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=1143335122]
 transform = Transform3D(0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, 0.80874, 16.147099, 16.9, -14.514756)
 shape = SubResource("BoxShape3D_ijgj1")
 metadata/csg_path = "Geometry/Walls/NEChamfer/InwardLip"
 
-[node name="SWChamfer_WallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=495527661]
+[node name="SWChamfer_WallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=477877158]
 transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -16.852901, 3.25, 15.485244)
 shape = SubResource("BoxShape3D_pi62o")
 metadata/csg_path = "Geometry/Walls/SWChamfer/WallLower"
 
-[node name="SWChamfer_WallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=580300578]
+[node name="SWChamfer_WallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=84251716]
 transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -16.852901, 12.25, 15.485244)
 shape = SubResource("BoxShape3D_67odo")
 metadata/csg_path = "Geometry/Walls/SWChamfer/WallUpper"
 
-[node name="SWChamfer_InwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=813374503]
+[node name="SWChamfer_InwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=304206750]
 transform = Transform3D(-0.80874, 0, 0.58817, 0, 1, 0, -0.58817, 0, -0.80874, -16.147099, 16.9, 14.514756)
 shape = SubResource("BoxShape3D_icl4a")
 metadata/csg_path = "Geometry/Walls/SWChamfer/InwardLip"
 
-[node name="WestLowerRamp" type="CollisionShape3D" parent="BakedCollision" unique_id=1613899774]
+[node name="WestLowerRamp" type="CollisionShape3D" parent="BakedCollision" unique_id=346850486]
 transform = Transform3D(-0.7606661, 0.2746845, 0.58817, 0.339645, 0.940557, 0, -0.5532074, 0.19976899, -0.80874, -15.509956, 1.3899, 13.494332)
 shape = SubResource("BoxShape3D_utpki")
 metadata/csg_path = "Geometry/Walls/SWChamfer/WestLowerRamp"
 
-[node name="SEChamfer_WallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=775528650]
+[node name="SEChamfer_WallLower" type="CollisionShape3D" parent="BakedCollision" unique_id=1408249381]
 transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 16.852901, 3.25, 15.485244)
 shape = SubResource("BoxShape3D_beqbj")
 metadata/csg_path = "Geometry/Walls/SEChamfer/WallLower"
 
-[node name="SEChamfer_WallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=634437702]
+[node name="SEChamfer_WallUpper" type="CollisionShape3D" parent="BakedCollision" unique_id=2078445323]
 transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 16.852901, 12.25, 15.485244)
 shape = SubResource("BoxShape3D_b04kh")
 metadata/csg_path = "Geometry/Walls/SEChamfer/WallUpper"
 
-[node name="SEChamfer_InwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=685181874]
+[node name="SEChamfer_InwardLip" type="CollisionShape3D" parent="BakedCollision" unique_id=570947326]
 transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 16.147099, 16.9, 14.514756)
 shape = SubResource("BoxShape3D_dnlgf")
 metadata/csg_path = "Geometry/Walls/SEChamfer/InwardLip"
 
-[node name="EastLowerRamp" type="CollisionShape3D" parent="BakedCollision" unique_id=620809063]
+[node name="EastLowerRamp" type="CollisionShape3D" parent="BakedCollision" unique_id=2132444834]
 transform = Transform3D(-0.7606661, -0.2746845, -0.58817, -0.339645, 0.940557, 0, 0.5532074, 0.19976899, -0.80874, 15.509956, 1.3899, 13.494332)
 shape = SubResource("BoxShape3D_oduf6")
 metadata/csg_path = "Geometry/Walls/SEChamfer/EastLowerRamp"
 
-[node name="OverpassWestAbutment" type="CollisionShape3D" parent="BakedCollision" unique_id=485260955]
+[node name="OverpassWestAbutment" type="CollisionShape3D" parent="BakedCollision" unique_id=23967724]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 6.1, 0)
 shape = SubResource("BoxShape3D_k5qdm")
 metadata/csg_path = "Geometry/Overpass/OverpassWestAbutment"
 
-[node name="OverpassEastAbutment" type="CollisionShape3D" parent="BakedCollision" unique_id=1695075528]
+[node name="OverpassEastAbutment" type="CollisionShape3D" parent="BakedCollision" unique_id=656454054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 6.1, 0)
 shape = SubResource("BoxShape3D_cu5bw")
 metadata/csg_path = "Geometry/Overpass/OverpassEastAbutment"
 
-[node name="OverpassWestSpan" type="CollisionShape3D" parent="BakedCollision" unique_id=894528223]
+[node name="OverpassWestSpan" type="CollisionShape3D" parent="BakedCollision" unique_id=255520019]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 6.1, 0)
 shape = SubResource("BoxShape3D_eshi1")
 metadata/csg_path = "Geometry/Overpass/OverpassWestSpan"
 
-[node name="OverpassEastSpan" type="CollisionShape3D" parent="BakedCollision" unique_id=1483372812]
+[node name="OverpassEastSpan" type="CollisionShape3D" parent="BakedCollision" unique_id=1070304958]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 6.1, 0)
 shape = SubResource("BoxShape3D_sgjmi")
 metadata/csg_path = "Geometry/Overpass/OverpassEastSpan"
 
-[node name="OverpassBrokenBridge" type="CollisionShape3D" parent="BakedCollision" unique_id=1466677487]
+[node name="OverpassBrokenBridge" type="CollisionShape3D" parent="BakedCollision" unique_id=176251013]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 1.1)
 shape = SubResource("BoxShape3D_6gpvo")
 metadata/csg_path = "Geometry/Overpass/OverpassBrokenBridge"
 
-[node name="OverpassColumn_W_Outer" type="CollisionShape3D" parent="BakedCollision" unique_id=643838428]
+[node name="OverpassColumn_W_Outer" type="CollisionShape3D" parent="BakedCollision" unique_id=1879617517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2.85, 0)
 shape = SubResource("BoxShape3D_pei3d")
 metadata/csg_path = "Geometry/Overpass/OverpassColumn_W_Outer"
 
-[node name="OverpassColumn_W_Inner" type="CollisionShape3D" parent="BakedCollision" unique_id=370769641]
+[node name="OverpassColumn_W_Inner" type="CollisionShape3D" parent="BakedCollision" unique_id=304786943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.85, 0)
 shape = SubResource("BoxShape3D_sgsos")
 metadata/csg_path = "Geometry/Overpass/OverpassColumn_W_Inner"
 
-[node name="OverpassColumn_E_Inner" type="CollisionShape3D" parent="BakedCollision" unique_id=612516669]
+[node name="OverpassColumn_E_Inner" type="CollisionShape3D" parent="BakedCollision" unique_id=107392307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.85, 0)
 shape = SubResource("BoxShape3D_yckp3")
 metadata/csg_path = "Geometry/Overpass/OverpassColumn_E_Inner"
 
-[node name="OverpassColumn_E_Outer" type="CollisionShape3D" parent="BakedCollision" unique_id=106430589]
+[node name="OverpassColumn_E_Outer" type="CollisionShape3D" parent="BakedCollision" unique_id=2121929938]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.85, 0)
 shape = SubResource("BoxShape3D_admaq")
 metadata/csg_path = "Geometry/Overpass/OverpassColumn_E_Outer"
 
-[node name="WestMidTerrace" type="CollisionShape3D" parent="BakedCollision" unique_id=171597230]
+[node name="WestMidTerrace" type="CollisionShape3D" parent="BakedCollision" unique_id=172564293]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 2.95, 9.8)
 shape = SubResource("BoxShape3D_anes4")
 metadata/csg_path = "Geometry/OuterRamps/WestMidTerrace"
 
-[node name="WestMidTerraceSupport" type="CollisionShape3D" parent="BakedCollision" unique_id=2117496573]
+[node name="WestMidTerraceSupport" type="CollisionShape3D" parent="BakedCollision" unique_id=553573442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.8, 1.325, 9.8)
 shape = SubResource("BoxShape3D_4mpwx")
 metadata/csg_path = "Geometry/OuterRamps/WestMidTerraceSupport"
 
-[node name="WestUpperRamp" type="CollisionShape3D" parent="BakedCollision" unique_id=688926827]
-transform = Transform3D(1, 0, 0, 0, 0.90701, -0.42111, 0, 0.42111, 0.90701, -20, 4.6482, 4.8947)
+[node name="WestUpperRamp" type="CollisionShape3D" parent="BakedCollision" unique_id=582873484]
+transform = Transform3D(1, 0, 0, 0, 0.87929, -0.47628, 0, 0.47628, 0.87929, -20, 4.65518, 5.38093)
 shape = SubResource("BoxShape3D_2au1b")
 metadata/csg_path = "Geometry/OuterRamps/WestUpperRamp"
 
-[node name="EastMidTerrace" type="CollisionShape3D" parent="BakedCollision" unique_id=1504195307]
+[node name="EastMidTerrace" type="CollisionShape3D" parent="BakedCollision" unique_id=773470299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 2.95, 9.8)
 shape = SubResource("BoxShape3D_80iv6")
 metadata/csg_path = "Geometry/OuterRamps/EastMidTerrace"
 
-[node name="EastMidTerraceSupport" type="CollisionShape3D" parent="BakedCollision" unique_id=781955704]
+[node name="EastMidTerraceSupport" type="CollisionShape3D" parent="BakedCollision" unique_id=712752646]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8, 1.325, 9.8)
 shape = SubResource("BoxShape3D_cjx10")
 metadata/csg_path = "Geometry/OuterRamps/EastMidTerraceSupport"
 
-[node name="EastUpperRamp" type="CollisionShape3D" parent="BakedCollision" unique_id=904598603]
-transform = Transform3D(1, 0, 0, 0, 0.90701, -0.42111, 0, 0.42111, 0.90701, 20, 4.6482, 4.8947)
+[node name="EastUpperRamp" type="CollisionShape3D" parent="BakedCollision" unique_id=534762040]
+transform = Transform3D(1, 0, 0, 0, 0.87929, -0.47628, 0, 0.47628, 0.87929, 20, 4.65518, 5.38093)
 shape = SubResource("BoxShape3D_lh6dv")
 metadata/csg_path = "Geometry/OuterRamps/EastUpperRamp"
 
-[node name="WestSpurCatwalk" type="CollisionShape3D" parent="BakedCollision" unique_id=1815205741]
+[node name="WestSpurCatwalk" type="CollisionShape3D" parent="BakedCollision" unique_id=1021641970]
 transform = Transform3D(1, 0, 0, 0, 0.99805, 0.06238, 0, -0.06238, 0.99805, -16.5, 6.0005, -6.4844)
 shape = SubResource("BoxShape3D_psks2")
 metadata/csg_path = "Geometry/OuterRamps/WestSpurCatwalk"
 
-[node name="EastSpurCatwalk" type="CollisionShape3D" parent="BakedCollision" unique_id=1291823700]
+[node name="EastSpurCatwalk" type="CollisionShape3D" parent="BakedCollision" unique_id=1743582896]
 transform = Transform3D(1, 0, 0, 0, 0.99805, 0.06238, 0, -0.06238, 0.99805, 16.5, 6.0005, -6.4844)
 shape = SubResource("BoxShape3D_pj65k")
 metadata/csg_path = "Geometry/OuterRamps/EastSpurCatwalk"
 
-[node name="Ledge_NW" type="CollisionShape3D" parent="BakedCollision" unique_id=158039607]
+[node name="Ledge_NW" type="CollisionShape3D" parent="BakedCollision" unique_id=124281543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 5.6, -13.3)
 shape = SubResource("BoxShape3D_lktrx")
 metadata/csg_path = "Geometry/SatchelLedges/Ledge_NW"
 
-[node name="Ledge_NW_Post" type="CollisionShape3D" parent="BakedCollision" unique_id=1810424133]
+[node name="Ledge_NW_Post" type="CollisionShape3D" parent="BakedCollision" unique_id=220519419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 2.6, -11.4)
 shape = SubResource("BoxShape3D_ci7ia")
 metadata/csg_path = "Geometry/SatchelLedges/Ledge_NW_Post"
 
-[node name="Ledge_NE" type="CollisionShape3D" parent="BakedCollision" unique_id=2127475471]
+[node name="Ledge_NE" type="CollisionShape3D" parent="BakedCollision" unique_id=1354850146]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 5.6, -13.3)
 shape = SubResource("BoxShape3D_1crv2")
 metadata/csg_path = "Geometry/SatchelLedges/Ledge_NE"
 
-[node name="Ledge_NE_Post" type="CollisionShape3D" parent="BakedCollision" unique_id=1449869328]
+[node name="Ledge_NE_Post" type="CollisionShape3D" parent="BakedCollision" unique_id=628671672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 2.6, -11.4)
 shape = SubResource("BoxShape3D_3mggu")
 metadata/csg_path = "Geometry/SatchelLedges/Ledge_NE_Post"
 
-[node name="Ledge_NW_Screen" type="CollisionShape3D" parent="BakedCollision" unique_id=105331126]
+[node name="Ledge_NW_Screen" type="CollisionShape3D" parent="BakedCollision" unique_id=1823761675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 2.6, -11)
 shape = SubResource("BoxShape3D_skpq8")
 metadata/csg_path = "Geometry/SatchelLedges/Ledge_NW_Screen"
 
-[node name="Ledge_NE_Screen" type="CollisionShape3D" parent="BakedCollision" unique_id=1480002857]
+[node name="Ledge_NE_Screen" type="CollisionShape3D" parent="BakedCollision" unique_id=1866779989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 2.6, -11)
 shape = SubResource("BoxShape3D_cm5uc")
 metadata/csg_path = "Geometry/SatchelLedges/Ledge_NE_Screen"
 
-[node name="Pier_NorthCenter" type="CollisionShape3D" parent="BakedCollision" unique_id=748369769]
+[node name="Pier_NorthCenter" type="CollisionShape3D" parent="BakedCollision" unique_id=1179467202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -6.4)
 shape = SubResource("BoxShape3D_8mc06")
 metadata/csg_path = "Geometry/ConcretePiers/Pier_NorthCenter"
 
-[node name="Pier_NW" type="CollisionShape3D" parent="BakedCollision" unique_id=370512996]
+[node name="Pier_NW" type="CollisionShape3D" parent="BakedCollision" unique_id=373941421]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -7.2, 1.1, -9.2)
 shape = SubResource("BoxShape3D_33k68")
 metadata/csg_path = "Geometry/ConcretePiers/Pier_NW"
 
-[node name="Pier_NE" type="CollisionShape3D" parent="BakedCollision" unique_id=213023264]
+[node name="Pier_NE" type="CollisionShape3D" parent="BakedCollision" unique_id=578394792]
 transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 7.2, 1.1, -9.2)
 shape = SubResource("BoxShape3D_s7l2g")
 metadata/csg_path = "Geometry/ConcretePiers/Pier_NE"
 
-[node name="Pier_SouthCenter" type="CollisionShape3D" parent="BakedCollision" unique_id=209443383]
+[node name="Pier_SouthCenter" type="CollisionShape3D" parent="BakedCollision" unique_id=1021136116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 8.2)
 shape = SubResource("BoxShape3D_821u8")
 metadata/csg_path = "Geometry/ConcretePiers/Pier_SouthCenter"
 
-[node name="Pier_SW" type="CollisionShape3D" parent="BakedCollision" unique_id=408496754]
+[node name="Pier_SW" type="CollisionShape3D" parent="BakedCollision" unique_id=95032329]
 transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -7.8, 1.1, 6.8)
 shape = SubResource("BoxShape3D_lhamb")
 metadata/csg_path = "Geometry/ConcretePiers/Pier_SW"
 
-[node name="Pier_SE" type="CollisionShape3D" parent="BakedCollision" unique_id=326488582]
+[node name="Pier_SE" type="CollisionShape3D" parent="BakedCollision" unique_id=919947421]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 7.8, 1.1, 6.8)
 shape = SubResource("BoxShape3D_qd54f")
 metadata/csg_path = "Geometry/ConcretePiers/Pier_SE"
 
-[node name="LowCover_WestRing" type="CollisionShape3D" parent="BakedCollision" unique_id=975536452]
+[node name="LowCover_WestRing" type="CollisionShape3D" parent="BakedCollision" unique_id=1917643377]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0.55, 4.2)
 shape = SubResource("BoxShape3D_plwel")
 metadata/csg_path = "Geometry/Cover/LowCover_WestRing"
 
-[node name="LowCover_EastRing" type="CollisionShape3D" parent="BakedCollision" unique_id=508053488]
+[node name="LowCover_EastRing" type="CollisionShape3D" parent="BakedCollision" unique_id=1387980129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0.55, 4.2)
 shape = SubResource("BoxShape3D_2ed1r")
 metadata/csg_path = "Geometry/Cover/LowCover_EastRing"
 
-[node name="LowCover_OverpassW" type="CollisionShape3D" parent="BakedCollision" unique_id=1044801103]
+[node name="LowCover_OverpassW" type="CollisionShape3D" parent="BakedCollision" unique_id=736678652]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 7.05, -2.1)
 shape = SubResource("BoxShape3D_libcq")
 metadata/csg_path = "Geometry/Cover/LowCover_OverpassW"
 
-[node name="LowCover_OverpassE" type="CollisionShape3D" parent="BakedCollision" unique_id=499756151]
+[node name="LowCover_OverpassE" type="CollisionShape3D" parent="BakedCollision" unique_id=2069314980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7.05, -2.1)
 shape = SubResource("BoxShape3D_aumy4")
 metadata/csg_path = "Geometry/Cover/LowCover_OverpassE"
 
-[node name="BusHullLeftWall" type="CollisionShape3D" parent="BakedCollision" unique_id=136795187]
+[node name="BusHullLeftWall" type="CollisionShape3D" parent="BakedCollision" unique_id=1791685339]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -6.8216295, 1.1, 14.795283)
 shape = SubResource("BoxShape3D_ashd3")
 metadata/csg_path = "Geometry/StoryProps/StoryBeat_ScorchedBusHull/BusHullLeftWall"
 
-[node name="BusHullRightWall" type="CollisionShape3D" parent="BakedCollision" unique_id=721356671]
+[node name="BusHullRightWall" type="CollisionShape3D" parent="BakedCollision" unique_id=290844436]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -2.3783703, 1.1, 13.604716)
 shape = SubResource("BoxShape3D_ejn53")
 metadata/csg_path = "Geometry/StoryProps/StoryBeat_ScorchedBusHull/BusHullRightWall"
 
-[node name="BakedMeshes" type="Node3D" parent="." unique_id=2144087960]
+[node name="BakedMeshes" type="Node3D" parent="." unique_id=132727115]
 
-[node name="BakedMesh_0_m_asphalt" type="MeshInstance3D" parent="BakedMeshes" unique_id=1520947489]
+[node name="BakedMesh_0_m_asphalt" type="MeshInstance3D" parent="BakedMeshes" unique_id=949481328]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_hpr7g")
 
-[node name="BakedMesh_1_m_curb" type="MeshInstance3D" parent="BakedMeshes" unique_id=954309157]
+[node name="BakedMesh_1_m_curb" type="MeshInstance3D" parent="BakedMeshes" unique_id=1831725390]
 mesh = SubResource("ArrayMesh_6fn4x")
 
-[node name="BakedMesh_2_m_asphalt" type="MeshInstance3D" parent="BakedMeshes" unique_id=771505384]
+[node name="BakedMesh_2_m_asphalt" type="MeshInstance3D" parent="BakedMeshes" unique_id=1923339853]
 mesh = SubResource("ArrayMesh_p267a")
 
-[node name="BakedMesh_3_m_sunken_dish" type="MeshInstance3D" parent="BakedMeshes" unique_id=1236108037]
+[node name="BakedMesh_3_m_sunken_dish" type="MeshInstance3D" parent="BakedMeshes" unique_id=1053875596]
 mesh = SubResource("ArrayMesh_0busq")
 
-[node name="BakedMesh_4_m_lane_mark" type="MeshInstance3D" parent="BakedMeshes" unique_id=1218771559]
+[node name="BakedMesh_4_m_lane_mark" type="MeshInstance3D" parent="BakedMeshes" unique_id=949429865]
 mesh = SubResource("ArrayMesh_88sru")
 
-[node name="BakedMesh_5_m_alcove" type="MeshInstance3D" parent="BakedMeshes" unique_id=1944724023]
+[node name="BakedMesh_5_m_alcove" type="MeshInstance3D" parent="BakedMeshes" unique_id=1606807379]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_xenx4")
 
-[node name="BakedMesh_6_m_curb" type="MeshInstance3D" parent="BakedMeshes" unique_id=2070003433]
+[node name="BakedMesh_6_m_curb" type="MeshInstance3D" parent="BakedMeshes" unique_id=1592827259]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_gbqy5")
 
-[node name="BakedMesh_7_m_wall_lower" type="MeshInstance3D" parent="BakedMeshes" unique_id=334650206]
+[node name="BakedMesh_7_m_wall_lower" type="MeshInstance3D" parent="BakedMeshes" unique_id=326790936]
 mesh = SubResource("ArrayMesh_xsygv")
 
-[node name="BakedMesh_8_m_wall_upper" type="MeshInstance3D" parent="BakedMeshes" unique_id=1998647743]
+[node name="BakedMesh_8_m_wall_upper" type="MeshInstance3D" parent="BakedMeshes" unique_id=245154259]
 mesh = SubResource("ArrayMesh_d6y1j")
 
-[node name="BakedMesh_9_m_lip" type="MeshInstance3D" parent="BakedMeshes" unique_id=1241670310]
+[node name="BakedMesh_9_m_lip" type="MeshInstance3D" parent="BakedMeshes" unique_id=178063746]
 mesh = SubResource("ArrayMesh_a0is8")
 
-[node name="BakedMesh_10_m_alcove" type="MeshInstance3D" parent="BakedMeshes" unique_id=1595403273]
+[node name="BakedMesh_10_m_alcove" type="MeshInstance3D" parent="BakedMeshes" unique_id=331341638]
 mesh = SubResource("ArrayMesh_y1eff")
 
-[node name="BakedMesh_11_m_shanty_accent" type="MeshInstance3D" parent="BakedMeshes" unique_id=1538720818]
+[node name="BakedMesh_11_m_shanty_accent" type="MeshInstance3D" parent="BakedMeshes" unique_id=949995293]
 mesh = SubResource("ArrayMesh_4wpqr")
 
-[node name="BakedMesh_12_m_rebar" type="MeshInstance3D" parent="BakedMeshes" unique_id=282466741]
+[node name="BakedMesh_12_m_rebar" type="MeshInstance3D" parent="BakedMeshes" unique_id=1155761839]
 mesh = SubResource("ArrayMesh_o6vxp")
 
-[node name="BakedMesh_13_m_exit_warm" type="MeshInstance3D" parent="BakedMeshes" unique_id=390987842]
+[node name="BakedMesh_13_m_exit_warm" type="MeshInstance3D" parent="BakedMeshes" unique_id=59027808]
 mesh = SubResource("ArrayMesh_rgkol")
 
-[node name="BakedMesh_14_m_wall_lower" type="MeshInstance3D" parent="BakedMeshes" unique_id=470613953]
+[node name="BakedMesh_14_m_wall_lower" type="MeshInstance3D" parent="BakedMeshes" unique_id=227013628]
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_qvfhe")
 
-[node name="BakedMesh_15_m_ramp" type="MeshInstance3D" parent="BakedMeshes" unique_id=403888408]
+[node name="BakedMesh_15_m_ramp" type="MeshInstance3D" parent="BakedMeshes" unique_id=1742992394]
 mesh = SubResource("ArrayMesh_308of")
 
-[node name="BakedMesh_16_m_concrete_deck" type="MeshInstance3D" parent="BakedMeshes" unique_id=622647961]
+[node name="BakedMesh_16_m_concrete_deck" type="MeshInstance3D" parent="BakedMeshes" unique_id=1232878843]
 mesh = SubResource("ArrayMesh_7tp6s")
 
-[node name="BakedMesh_17_m_concrete_pier" type="MeshInstance3D" parent="BakedMeshes" unique_id=1119091871]
+[node name="BakedMesh_17_m_concrete_pier" type="MeshInstance3D" parent="BakedMeshes" unique_id=1218497761]
 mesh = SubResource("ArrayMesh_k0vo6")
 
-[node name="BakedMesh_18_m_ledge" type="MeshInstance3D" parent="BakedMeshes" unique_id=703037441]
+[node name="BakedMesh_18_m_ledge" type="MeshInstance3D" parent="BakedMeshes" unique_id=445767217]
 mesh = SubResource("ArrayMesh_ufi85")
 
-[node name="BakedMesh_19_m_cover_low" type="MeshInstance3D" parent="BakedMeshes" unique_id=417376634]
+[node name="BakedMesh_19_m_cover_low" type="MeshInstance3D" parent="BakedMeshes" unique_id=1566012214]
 mesh = SubResource("ArrayMesh_kw2wr")
 
-[node name="BakedMesh_20_m_bus" type="MeshInstance3D" parent="BakedMeshes" unique_id=1602521113]
+[node name="BakedMesh_20_m_bus" type="MeshInstance3D" parent="BakedMeshes" unique_id=248834697]
 mesh = SubResource("ArrayMesh_wvfap")
 
-[node name="BakedMesh_21_m_bus_trim" type="MeshInstance3D" parent="BakedMeshes" unique_id=642768985]
+[node name="BakedMesh_21_m_bus_trim" type="MeshInstance3D" parent="BakedMeshes" unique_id=960959529]
 mesh = SubResource("ArrayMesh_7m5vi")
 
-[node name="BakedMesh_22_m_scorch" type="MeshInstance3D" parent="BakedMeshes" unique_id=1568906145]
+[node name="BakedMesh_22_m_scorch" type="MeshInstance3D" parent="BakedMeshes" unique_id=1483739656]
 mesh = SubResource("ArrayMesh_4jmri")
 
-[node name="BakedMesh_23_m_cable" type="MeshInstance3D" parent="BakedMeshes" unique_id=1141071371]
+[node name="BakedMesh_23_m_cable" type="MeshInstance3D" parent="BakedMeshes" unique_id=1227127220]
 mesh = SubResource("ArrayMesh_o34jh")
 
 [editable path="Arena/SpawnPoints/jackal_claw_west_1"]
