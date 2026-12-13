@@ -54,7 +54,8 @@ func test_restart_arena_while_alive_resets_to_entry() -> void:
 
 	if int(arena.call("get_current_wave")) != 1:
 		fail("wave must return to 1, got %d" % int(arena.call("get_current_wave")))
-	if player.global_position.distance_to(entry_pos) > 0.5:
+	var spawn_pos: Vector3 = (scene.get_node("Arena/CheckpointSpawn") as Node3D).global_position
+	if player.global_position.distance_to(spawn_pos) > 0.5:
 		fail("player must be back at the arena entry, at %s" % str(player.global_position))
 	if not is_equal_approx(float(player.get_node("Health").health), entry_health):
 		fail("health must be the entry health %s, got %s" % [entry_health, player.get_node("Health").health])

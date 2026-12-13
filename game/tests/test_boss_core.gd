@@ -9,12 +9,25 @@ const CoreScene := preload("res://enemies/boss/boss_core.tscn")
 var _failed: Array[String] = []
 
 
+## Solid like the real player: a capsule on layer 1, the same layer as the walls.
 class DummyPlayer:
-	extends Node3D
+	extends CharacterBody3D
 	var hits: int = 0
+	var damage: float = 0.0
 
-	func apply_damage(_amount: float, _source: Node = null) -> void:
+	func _init() -> void:
+		var shape := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.4
+		capsule.height = 1.8
+		shape.shape = capsule
+		shape.position = Vector3(0.0, 0.9, 0.0)
+		add_child(shape)
+		collision_layer = 1
+
+	func apply_damage(amount: float, _source: Node = null) -> void:
 		hits += 1
+		damage = amount
 
 
 func fail(msg: String) -> void:
@@ -75,6 +88,8 @@ func test_breath_hits_in_cone_and_not_behind_blocker() -> void:
 	await _frames(130)
 	if player.hits < 1:
 		fail("the breath never hurt a target standing in the cone")
+	elif not is_equal_approx(player.damage, Tune.data.boss_core_breath_tick_damage):
+		fail("a breath tick dealt %s, expected %s" % [player.damage, Tune.data.boss_core_breath_tick_damage])
 	if core.is_busy():
 		fail("the core is still busy after the flame ended")
 

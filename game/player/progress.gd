@@ -6,7 +6,11 @@ extends RefCounted
 
 const PATH := "user://progress.cfg"
 const HEADLESS_PATH := "user://progress_headless.cfg"
-const LEVELS: Array[StringName] = [&"level_1", &"level_2", &"level_3", &"level_4", &"level_5"]
+const LEVELS: Array[StringName] = [&"level_1", &"level_2", &"level_3", &"boss"]
+## Save format written by this build (`[meta] format`). A save without it is from before the 3-levels cut.
+const FORMAT := 2
+## Levels before the 3-levels cut (#1507) and where each one maps to now.
+const OLD_LEVELS: Array[StringName] = [&"level_1", &"level_2", &"level_3", &"level_4", &"level_5"]
 const NO_TIME := -1.0
 
 static var _shared: Progress
@@ -34,6 +38,20 @@ func _init(file_path: String = PATH) -> void:
 	path = file_path
 	_load()
 	Events.level_completed.connect(_on_level_completed)
+
+
+## Maps an id from a pre-#1507 save to the current one: old 2 -> 1, 3 -> 2, 4 -> 3, 5 -> boss.
+static func migrate_level_id(old_id: StringName) -> StringName:
+	match String(old_id):
+		"level_2":
+			return &"level_1"
+		"level_3":
+			return &"level_2"
+		"level_4":
+			return &"level_3"
+		"level_5":
+			return &"boss"
+	return old_id
 
 
 func is_unlocked(level_id: StringName) -> bool:
@@ -94,16 +112,25 @@ func _load() -> void:
 		for entry: Variant in hints:
 			if (entry is String or entry is StringName) and not hints_shown.has(StringName(entry)):
 				hints_shown.append(StringName(entry))
-	for id: StringName in LEVELS:
-		var done: Variant = cfg.get_value(id, "completed", false)
-		if not (done is bool and done):
-			continue
-		var time: Variant = cfg.get_value(id, "best_time", NO_TIME)
-		_best[id] = float(time) if (time is float or time is int) and time > 0 else NO_TIME
+	var format: Variant = cfg.get_value("meta", "format", 1)
+	if format is int and format >= FORMAT:
+		for id: StringName in LEVELS:
+			var done: Variant = cfg.get_value(id, "completed", false)
+			if not (done is bool and done):
+				continue
+			var time: Variant = cfg.get_value(id, "best_time", NO_TIME)
+			_best[id] = float(time) if (time is float or time is int) and time > 0 else NO_TIME
+		return
+	# Pre-#1507 save: 5 levels. Completions carry over under the mapped id; old best times are dropped.
+	for old_id: StringName in OLD_LEVELS:
+		var old_done: Variant = cfg.get_value(old_id, "completed", false)
+		if old_done is bool and old_done:
+			_best[migrate_level_id(old_id)] = NO_TIME
 
 
 func _save() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "format", FORMAT)
 	for id: StringName in _best:
 		cfg.set_value(id, "completed", true)
 		cfg.set_value(id, "best_time", _best[id])

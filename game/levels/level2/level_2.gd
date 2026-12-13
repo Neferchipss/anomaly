@@ -33,6 +33,14 @@ const STRIP: Dictionary = {
 	],
 }
 
+## #1774: each join wall wears the painted material of a wall in the arena beside it.
+const JOIN_PAINT: Dictionary = {
+	"Joins/DerrickWest": DERRICK_WALL, "Joins/DerrickEast": DERRICK_WALL,
+	"Joins/BazaarWest": BAZAAR_WALL, "Joins/BazaarEast": BAZAAR_WALL,
+}
+const DERRICK_WALL := "A2HangingDerrick/Geometry/Walls/ExitWallWest"
+const BAZAAR_WALL := "A1SlantedBazaar/Geometry/Walls/ExitCorridorWall_W"
+
 ## Section streaming (#780): the three pieces in route order. The joins and the exit corridor stay on.
 const PIECE_ORDER: Array[String] = ["A2HangingDerrick", "A1SlantedBazaar", "A2OverpassPlaza"]
 ## World z of the joins: where the Derrick opens into the Bazaar, and the Bazaar into the Plaza.
@@ -102,6 +110,7 @@ func _enter_tree() -> void:
 			if victim != null:
 				_remove(victim)
 	_place_layers()
+	Level1.paint_joins(self, JOIN_PAINT)
 
 
 func _remove(node: Node) -> void:

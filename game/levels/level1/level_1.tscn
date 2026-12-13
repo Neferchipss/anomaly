@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/level_1.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -26,10 +26,6 @@
 [ext_resource type="Script" path="res://levels/level1/loopback_gate.gd" id="30_loop"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="31_shutter"]
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="32_hook"]
-
-[sub_resource type="StandardMaterial3D" id="m_wall"]
-albedo_color = Color(0.29, 0.22, 0.19, 1)
-roughness = 1.0
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
 albedo_color = Color(1, 0.957, 0.878, 1)
@@ -65,49 +61,41 @@ transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2, -153.8)
 use_collision = true
 size = Vector3(2.2, 12, 0.6)
-material = SubResource("m_wall")
 
 [node name="CisternEast" type="CSGBox3D" parent="Joins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2, -153.8)
 use_collision = true
 size = Vector3(2.2, 12, 0.6)
-material = SubResource("m_wall")
 
 [node name="CisternHeader" type="CSGBox3D" parent="Joins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -153.8)
 use_collision = true
 size = Vector3(8.8, 6.6, 0.6)
-material = SubResource("m_wall")
 
 [node name="ExitSideWest" type="CSGBox3D" parent="Joins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, -0.5, -194.1)
 use_collision = true
 size = Vector3(0.6, 14, 10)
-material = SubResource("m_wall")
 
 [node name="ExitSideEast" type="CSGBox3D" parent="Joins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, -0.5, -194.1)
 use_collision = true
 size = Vector3(0.6, 14, 10)
-material = SubResource("m_wall")
 
 [node name="BasinWest" type="CSGBox3D" parent="Joins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, -0.5, -198.9)
 use_collision = true
 size = Vector3(3.0, 14, 0.6)
-material = SubResource("m_wall")
 
 [node name="BasinEast" type="CSGBox3D" parent="Joins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.5, -198.9)
 use_collision = true
 size = Vector3(3.0, 14, 0.6)
-material = SubResource("m_wall")
 
 [node name="BasinHeader" type="CSGBox3D" parent="Joins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -198.9)
 use_collision = true
 size = Vector3(6.6, 8.2, 0.6)
-material = SubResource("m_wall")
 
 [node name="GapJoins" type="Node3D" parent="Joins"]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -26.32, -10, -192.78)
@@ -116,49 +104,41 @@ transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 3.5, -59.4)
 use_collision = true
 size = Vector3(0.6, 9, 9.2)
-material = SubResource("m_wall")
 
 [node name="TerraceEast" type="CSGBox3D" parent="Joins/GapJoins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 3.5, -59.4)
 use_collision = true
 size = Vector3(0.6, 9, 9.2)
-material = SubResource("m_wall")
 
 [node name="EntryWest" type="CSGBox3D" parent="Joins/GapJoins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 4, -64)
 use_collision = true
 size = Vector3(11.5, 32, 0.6)
-material = SubResource("m_wall")
 
 [node name="EntryEast" type="CSGBox3D" parent="Joins/GapJoins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 4, -64)
 use_collision = true
 size = Vector3(11.5, 32, 0.6)
-material = SubResource("m_wall")
 
 [node name="EntryHeader" type="CSGBox3D" parent="Joins/GapJoins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, -64)
 use_collision = true
 size = Vector3(8, 12, 0.6)
-material = SubResource("m_wall")
 
 [node name="PitWest" type="CSGBox3D" parent="Joins/GapJoins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3, 4, -158.3)
 use_collision = true
 size = Vector3(11.4, 32, 0.6)
-material = SubResource("m_wall")
 
 [node name="PitEast" type="CSGBox3D" parent="Joins/GapJoins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 4, -158.3)
 use_collision = true
 size = Vector3(11.4, 32, 0.6)
-material = SubResource("m_wall")
 
 [node name="PitHeader" type="CSGBox3D" parent="Joins/GapJoins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -158.3)
 use_collision = true
 size = Vector3(9.2, 16, 0.6)
-material = SubResource("m_wall")
 
 [node name="LoopBack" type="Node3D" parent="."]
 script = ExtResource("30_loop")
@@ -172,19 +152,16 @@ listen_to_arena_events = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, -4.1, -198.9)
 use_collision = true
 size = Vector3(1.8, 4.8, 0.6)
-material = SubResource("m_wall")
 
 [node name="GateFillEast" type="CSGBox3D" parent="LoopBack"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, -4.1, -198.9)
 use_collision = true
 size = Vector3(1.8, 4.8, 0.6)
-material = SubResource("m_wall")
 
 [node name="GateFillTop" type="CSGBox3D" parent="LoopBack"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.375, -198.9)
 use_collision = true
 size = Vector3(3.1, 1.35, 0.6)
-material = SubResource("m_wall")
 
 [node name="OpenLamp" type="OmniLight3D" parent="LoopBack"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.4, -199.8)

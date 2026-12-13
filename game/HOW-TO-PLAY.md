@@ -29,7 +29,7 @@ Pause: Escape, or Start on a gamepad.
 
 ## Rage
 
-Rage fills as you hit weakpoints and parry. When the bar is full, press Activate Rage to turn on Rage for 8 seconds. While it lasts, your next trigger pull is a Rage shot: 200 damage, or 500 on a weakpoint. Press Activate Rage again during Rage for the Rage Burst, an 8 m shockwave that staggers nearby enemies. Rage gives you the dash, too. Rage does not refill while it is on, so it cannot chain.
+Rage fills as you hit weakpoints and parry. When the bar is full, press Activate Rage to turn on Rage for 8 seconds. While it lasts, your next trigger pull is a Rage shot: 200 damage, or 500 on a weakpoint. Press Activate Rage again during Rage for the Rage Burst, an 8 m shockwave that staggers nearby enemies. Rage gives you the dash, too. Rage does not refill while it is on, so it cannot chain. After 6 seconds without gaining any, the bar drains. Once it has passed 50, it never drains below 50.
 
 ## Reading enemies
 
@@ -60,6 +60,10 @@ A parry takes no damage, refills your current gun mode's magazine and gives 8 Ra
 
 Points come from play. Spend them in Upgrades between arenas. Open Upgrades from the main menu, from the pause menu (Escape or Start), or from the level-clear screen.
 
+## Health
+
+You have 100 health, shown as 4 segments of 25. It does not come back on its own. Small pickups give 15 health and large ones give 50. A weakpoint kill can drop a small one.
+
 ## Dying and retrying
 
 If you die, you restart at the start of the current arena. You come back with the health, ammo and satchels you had when you entered it. You always come back with at least half health (50%).
@@ -72,7 +76,7 @@ Every level has a Ledger of three Marks: Salvage (marked props that break), Remn
 
 ## Skill terminals
 
-Each of the 3 levels has one skill terminal beside the path: in Level 1 after the Windmill Basin, in Level 2 after the Slanted Bazaar, in Level 3 after the Checkpoint Rampart. Walk up to it and press the button the prompt shows to open Upgrades.
+In each of the 3 levels there is one skill terminal beside the path: in Level 1 after the Windmill Basin, in Level 2 after the Slanted Bazaar, in Level 3 after the Checkpoint Rampart. Walk up to it and press the button the prompt shows to open Upgrades.
 
 ## Bad Ideas
 
