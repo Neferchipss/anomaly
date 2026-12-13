@@ -1,5 +1,6 @@
 [gd_scene load_steps=35 format=3]
 
+[ext_resource type="Script" path="res://levels/props/ramp_fill.gd" id="ramp_fill"]
 [ext_resource type="Script" path="res://art/env/level1/l1_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/level1/l1_a2_windmill_basin.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
@@ -1088,6 +1089,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, 9.6)
 
 [node name="AmmoRifle_NorthEastRim" parent="PickupSpots" instance=ExtResource("9_ammo_rifle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0, -11.4)
+
+[node name="RampFills" type="Node3D" parent="."]
+
+[node name="WestDuneRampSouth" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.91381, -0.40614, 0, 0.40614, 0.91381, -11, 1.0172, 7.4188)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.4, 0.4, 5.91)
+material_source = NodePath("../../Geometry/Tier1DuneRidges/WestDuneRampSouth")
+
+[node name="WestDuneRampNorth" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.91381, 0.40614, 0, -0.40614, 0.91381, -11, 1.0172, -7.4188)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.4, 0.4, 5.91)
+material_source = NodePath("../../Geometry/Tier1DuneRidges/WestDuneRampNorth")
+
+[node name="EastDuneRampSouth" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.90152, -0.43273, 0, 0.43273, 0.90152, 11, 1.0197, 7.6135)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.4, 0.4, 5.55)
+material_source = NodePath("../../Geometry/Tier1DuneRidges/EastDuneRampSouth")
+
+[node name="EastDuneRampNorth" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.90152, 0.43273, 0, -0.43273, 0.90152, 11, 1.0197, -6.8135)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.4, 0.4, 5.55)
+material_source = NodePath("../../Geometry/Tier1DuneRidges/EastDuneRampNorth")
 
 [node name="Arena" type="Node3D" parent="."]
 script = ExtResource("2_arena")

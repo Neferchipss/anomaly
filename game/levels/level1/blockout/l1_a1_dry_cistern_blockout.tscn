@@ -1,5 +1,6 @@
 [gd_scene load_steps=34 format=3]
 
+[ext_resource type="Script" path="res://levels/props/ramp_fill.gd" id="ramp_fill"]
 [ext_resource type="Script" path="res://art/env/level1/l1_decals.gd" id="decals_script"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="1_arena"]
 [ext_resource type="Resource" path="res://levels/level1/l1_a1_wave_1.tres" id="3_wave1"]
@@ -1532,6 +1533,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 1.5, -10)
 
 [node name="AmmoRifle_SWRim" parent="PickupSpots" instance=ExtResource("6_ammo_rifle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 1.5, 10)
+
+[node name="RampFills" type="Node3D" parent="."]
+
+[node name="NWRampSouth" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.923077, -0.384615, 0, 0.384615, 0.923077, -12, 0.565385, -4.076923)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.2, 0.4, 3.9)
+material_source = NodePath("../../Geometry/TierHalfRimTerraces/NWRampSouth")
+
+[node name="NWRampEast" type="Node3D" parent="RampFills"]
+transform = Transform3D(0.923077, 0.384615, 0, -0.384615, 0.923077, 0, 0, 0, 1, -8.476923, 0.565385, -10.3)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.9, 0.4, 3)
+material_source = NodePath("../../Geometry/TierHalfRimTerraces/NWRampEast")
+
+[node name="NERampSouth" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.923077, -0.384615, 0, 0.384615, 0.923077, 12, 0.565385, -4.076923)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.2, 0.4, 3.9)
+material_source = NodePath("../../Geometry/TierHalfRimTerraces/NERampSouth")
+
+[node name="NERampWest" type="Node3D" parent="RampFills"]
+transform = Transform3D(0.923077, -0.384615, 0, 0.384615, 0.923077, 0, 0, 0, 1, 8.476923, 0.565385, -10.3)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.9, 0.4, 3)
+material_source = NodePath("../../Geometry/TierHalfRimTerraces/NERampWest")
+
+[node name="SWRampNorth" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.923077, 0.384615, 0, -0.384615, 0.923077, -12, 0.565385, 4.076923)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.2, 0.4, 3.9)
+material_source = NodePath("../../Geometry/TierHalfRimTerraces/SWRampNorth")
+
+[node name="SWRampEast" type="Node3D" parent="RampFills"]
+transform = Transform3D(0.923077, 0.384615, 0, -0.384615, 0.923077, 0, 0, 0, 1, -8.476923, 0.565385, 10.3)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.9, 0.4, 3)
+material_source = NodePath("../../Geometry/TierHalfRimTerraces/SWRampEast")
+
+[node name="SERampNorth" type="Node3D" parent="RampFills"]
+transform = Transform3D(1, 0, 0, 0, 0.923077, 0.384615, 0, -0.384615, 0.923077, 12, 0.565385, 4.076923)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.2, 0.4, 3.9)
+material_source = NodePath("../../Geometry/TierHalfRimTerraces/SERampNorth")
+
+[node name="SERampWest" type="Node3D" parent="RampFills"]
+transform = Transform3D(0.923077, -0.384615, 0, 0.384615, 0.923077, 0, 0, 0, 1, 8.476923, 0.565385, 10.3)
+script = ExtResource("ramp_fill")
+ramp_size = Vector3(3.9, 0.4, 3)
+material_source = NodePath("../../Geometry/TierHalfRimTerraces/SERampWest")
 
 [node name="Arena" type="Node3D" parent="."]
 script = ExtResource("1_arena")

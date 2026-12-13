@@ -1,0 +1,8 @@
+{
+  "scene": "res://levels/level1/level_1.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-1946-street-a", "position": [0, 4, -33], "look_at": [0, 0, -52] },
+    { "name": "task-1946-street-b", "position": [0, 4, -68], "look_at": [0, 0, -88] }
+  ]
+}

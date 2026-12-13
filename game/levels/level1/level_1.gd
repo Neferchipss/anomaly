@@ -117,13 +117,14 @@ const L2_GAP_ITEMS: Dictionary = {
 const L2_PIT_ITEM := "Breakables/M05_PitRoofJar"
 const L2_PIT_ITEM_SPOT := Vector3(-3.5, 3.5, 19.5)
 
-## Old camp dressing of the dropped connectors, moved to the onboarding path's edges.
+## Old camp dressing of the dropped connectors, stacked against the onboarding path's walls (inner face x = +-6)
+## in small groups (#1946).
 const CAMP_SPOTS: Dictionary = {
-	"Ridge/LanternR1": Vector3(-5.4, 0.0, -43.0), "Ridge/JerryR1": Vector3(-5.3, 0.0, -43.7),
-	"Ridge/TankR2": Vector3(5.2, 0.0, -60.0), "Ridge/LanternR2": Vector3(5.4, 0.0, -62.0),
-	"Culvert/CrateC1": Vector3(5.0, 0.0, -80.0), "Culvert/JerryC1": Vector3(5.2, 0.0, -81.3),
-	"Culvert/BarrelC2": Vector3(-5.2, 0.0, -80.0), "Culvert/LanternC2": Vector3(-5.0, 0.0, -81.2),
-	"Culvert/TarpC2": Vector3(-5.2, 0.0, -82.5),
+	"Ridge/LanternR1": Vector3(-5.7, 0.0, -44.6), "Ridge/JerryR1": Vector3(-5.65, 0.0, -45.1),
+	"Ridge/TankR2": Vector3(5.35, 0.0, -60.0), "Ridge/LanternR2": Vector3(5.7, 0.0, -61.0),
+	"Culvert/CrateC1": Vector3(5.5, 0.0, -80.0), "Culvert/JerryC1": Vector3(5.65, 0.0, -80.8),
+	"Culvert/BarrelC2": Vector3(-5.5, 0.0, -80.3), "Culvert/LanternC2": Vector3(-5.7, 0.0, -81.1),
+	"Culvert/TarpC2": Vector3(-5.45, 0.0, -81.9),
 }
 
 ## Route order of the pieces, for section streaming (#779), and the world z where each begins.
