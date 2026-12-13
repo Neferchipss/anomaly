@@ -1839,7 +1839,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27.1, 0, -4)
 script = ExtResource("28_6647t")
 
 [node name="chute_w2" type="Marker3D" parent="Arena/SpawnPoints" unique_id=1126508106 instance=ExtResource("27_14168")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27.1, 0, 5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27.1, 0, -0.5)
 script = ExtResource("28_6647t")
 
 [node name="chute_e1" type="Marker3D" parent="Arena/SpawnPoints" unique_id=1609866335 instance=ExtResource("27_14168")]
@@ -1847,7 +1847,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27.1, 0, -17)
 script = ExtResource("28_6647t")
 
 [node name="chute_e2" type="Marker3D" parent="Arena/SpawnPoints" unique_id=2064330025 instance=ExtResource("27_14168")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27.1, 0, 17)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27.1, 0, 0)
 script = ExtResource("28_6647t")
 
 [node name="chute_n1" type="Marker3D" parent="Arena/SpawnPoints" unique_id=2141555456 instance=ExtResource("27_14168")]

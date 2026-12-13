@@ -18,6 +18,7 @@ Text and design-breakdown sources; no third-party media committed.
 - **Shape & scale:** Doors sit at arena chokepoints with clear industrial framing (at least 2.4 m tall per `kb/art-bible.md`, wider than the 3 m side-path metric from `movement-test-arena.md`). Sliding vertically or laterally keeps collision cleanly aligned with the visual slab.
 - **Colour/value:** Door slabs use dark scrap-metal slate (`#312b2d` / `#505358`) with a neutral warm/cool mechanical stripe — never using reserved gameplay colours (`#ffb21f` amber, `#36f0ff` cyan, `#ff2d3a` red, `#9dff4a` acid green).
 - **Gameplay:** Trigger volume sits fully inside the arena past the entrance door so the door never traps or crushes the player on entry; spawn markers sit off the player's entry sightline and away from dead-end corners.
+- **Chute placement:** the mouth opens onto flat floor, never inside a solid or against a ramp's side (0.1 m from a ramp edge wedges the Claw for good). `game/tests/test_level3_spawns_clear.gd` probes a Claw-sized box just out of each mouth; a chute move also needs a navmesh re-bake.
 
 ## In our style
 - DOOM Eternal energy barrier / ULTRAKILL industrial bulkhead → heavy bevelled scrap-metal slab (`ArenaDoor`) sliding cleanly into the frame, greybox-ready now and swappable in the art pass.
