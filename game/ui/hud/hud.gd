@@ -96,6 +96,11 @@ func _ready() -> void:
 	_input_device.changed.connect(_on_device_changed)
 	_item_screen.opened.connect(_update_menu_cover)
 	_item_screen.closed.connect(_update_menu_cover)
+	# An enemy's entrance is a cut away from the player's eyes: no HUD over it (#2019).
+	var intro: EnemyIntro = get_node_or_null(^"EnemyIntro") as EnemyIntro
+	if intro != null:
+		intro.shown.connect(_update_menu_cover.unbind(1))
+		intro.closed.connect(_update_menu_cover.unbind(1))
 	_skill_point_prompt = SkillPointPromptScript.new()
 	add_child(_skill_point_prompt)
 	_hints = FirstUseHintsScript.new()
@@ -120,7 +125,8 @@ func _notification(what: int) -> void:
 ## True while the pause menu, the death screen or a Level Clear / ending card covers the HUD. Their
 ## backdrops are translucent, so the HUD parts are hidden rather than left showing through (#1398, #1600).
 func is_covered_by_menu() -> bool:
-	return _pause_open or _death_screen_open() or _end_card_open() or _any_open(&"item_screen")
+	return _pause_open or _death_screen_open() or _end_card_open() or _any_open(&"item_screen") \
+			or _any_open(&"enemy_intro")
 
 
 func _death_screen_open() -> bool:
