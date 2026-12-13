@@ -6,6 +6,10 @@ extends "res://ui/cinematic/opening/page2/panel_kit.gd"
 const GlassShader := preload("res://ui/cinematic/opening/page2/glass.gdshader")
 const HazeShader := preload("res://ui/cinematic/opening/page2/haze.gdshader")
 const HEART := Vector3(0.6, -3.4, -10.0)
+const HEART_GLB := "res://art/enemies/boss/core.glb"
+const HeartLoader := preload("res://art/weapons/glb_loader.gd")
+## Longest side of the heart in metres: inside the ring (3.9 by 3.55), as the old stand-in was.
+const HEART_SIZE := 5.6
 const BEAT := 3.7
 const SEGMENTS := 30
 
@@ -40,41 +44,30 @@ func _build() -> void:
 	_black = wash(Color.BLACK)
 
 
+## The heart is the boss core itself (res://art/enemies/boss/core.glb), as in panel 2 and as the player meets it at
+## the end: one heart. Scaled to sit inside the amber ring, in the same dark rust paint and the same light.
 func _build_heart() -> void:
-	var rust := comic(Color(0.20, 0.13, 0.11), Color(0.025, 0.02, 0.035))
-	var iron := comic(Color(0.13, 0.13, 0.15), Color(0.02, 0.02, 0.03))
 	_heart.position = HEART
 	add_child(_heart)
-	ball(2.2, Vector3.ZERO, rust, _heart).scale = Vector3(1.0, 1.18, 0.9)
-	ball(1.45, Vector3(-1.45, 1.15, 0.1), rust, _heart)
-	ball(1.2, Vector3(1.55, 1.45, -0.2), rust, _heart)
-	ball(1.1, Vector3(0.9, -1.75, 0.5), rust, _heart).scale = Vector3(0.85, 1.3, 0.85)
-	# bolted bands
-	for band: Array in [[2.24, -0.5, 8.0], [2.05, 0.75, -14.0], [1.5, -1.6, 6.0]]:
-		var torus := TorusMesh.new()
-		torus.inner_radius = band[0] - 0.1
-		torus.outer_radius = band[0] + 0.08
-		torus.rings = 48
-		var mi := part(torus, Vector3(0, band[1], 0), iron, _heart)
-		mi.rotation_degrees.z = band[2]
-		for i in 18:
-			var a := TAU * i / 18.0
-			ball(0.11, mi.transform * Vector3(cos(a) * (band[0] + 0.05), 0, sin(a) * (band[0] + 0.05)), iron, _heart)
-	# great pipes out of the top
-	for pipe: Array in [[Vector3(-0.8, 2.0, 0), Vector3(-1.4, 4.2, -0.3), Vector3(-3.8, 4.6, -1.0), 0.55],
-			[Vector3(0.3, 2.4, 0), Vector3(0.2, 4.5, 0), Vector3(1.0, 6.5, -1.0), 0.7],
-			[Vector3(1.8, 1.9, 0), Vector3(3.4, 3.4, 0), Vector3(3.9, 1.0, -0.6), 0.4],
-			[Vector3(-2.2, 0.6, 0.3), Vector3(-3.9, 0.4, 0.3), Vector3(-4.0, -3.5, 0), 0.42]]:
-		var points := PackedVector3Array()
-		for i in 17:
-			var h := i / 16.0
-			points.append((pipe[0] as Vector3).bezier_interpolate(pipe[1], pipe[1], pipe[2], h))
-		part(tube_mesh(points, pipe[3], 16), Vector3.ZERO, iron, _heart)
-	# tanks strapped to its flanks
-	for tank: Array in [[Vector3(-1.9, -1.1, 0.9), 14.0], [Vector3(-1.0, -1.6, 1.6), 4.0], [Vector3(2.1, -0.4, 0.9), -12.0]]:
-		var body := cylinder(0.34, 1.5, tank[0], iron, _heart)
-		body.rotation_degrees.z = tank[1]
-		ball(0.34, body.transform * Vector3(0, 0.75, 0), iron, _heart)
+	var rust := comic(Color(0.20, 0.13, 0.11), Color(0.025, 0.02, 0.035))
+	var core := HeartLoader.new()
+	core.glb_path = HEART_GLB
+	core.disable_shadows = false
+	_heart.add_child(core)
+	var bounds := AABB()
+	var first := true
+	for found: Node in core.find_children("*", "MeshInstance3D", true, false):
+		var mi := found as MeshInstance3D
+		mi.material_override = rust
+		var box: AABB = core.global_transform.affine_inverse() * mi.global_transform * mi.get_aabb()
+		bounds = box if first else bounds.merge(box)
+		first = false
+	if first:
+		push_warning("panel 6: the boss core model did not load")
+		return
+	var scale_to := HEART_SIZE / maxf(bounds.get_longest_axis_size(), 0.01)
+	core.scale = Vector3.ONE * scale_to
+	core.position = -bounds.get_center() * scale_to
 
 
 func _build_ring() -> void:

@@ -235,19 +235,24 @@ func test_codex_locked_entries_stay_hidden() -> void:
 	_add(screen)
 	screen.open()
 	var name_label: Label = screen.get_node("%NameLabel")
-	var facts: Label = screen.get_node("%FactsLabel")
-	if name_label.text != "JACKAL CLAW" or not facts.text.contains("Health: 60"):
-		fail("a met enemy should show its name and health, got '%s' / '%s'" % [name_label.text, facts.text])
+	var health: DotNumber = screen.get_node("%HealthNumber")
+	if name_label.text != "JACKAL CLAW" or health.value != 60 or not health.is_visible_in_tree():
+		fail("a met enemy should show its name and health, got '%s' / %d" % [name_label.text, health.value])
 	screen.select(&"brute")
-	for label_name: String in ["NameLabel", "LineLabel", "FactsLabel", "BeatLabel"]:
-		var text: String = (screen.get_node("%" + label_name) as Label).text
-		if text.contains("BRUTE") or text.contains("drum") or text.contains("Health"):
-			fail("locked entry leaks text in %s: %s" % [label_name, text])
+	for label_name: String in ["NameLabel", "LineLabel", "VoiceLabel", "WeakHeading", "WeakLine",
+			"ParryHeading", "ParryLine"]:
+		var label: Label = screen.get_node("%" + label_name) as Label
+		if label.is_visible_in_tree() and (label.text.contains("BRUTE") or label.text.contains("drum")
+				or label.text.contains("BACKHAND") or label.text.contains("horse")):
+			fail("locked entry leaks text in %s: %s" % [label_name, label.text])
+	if (screen.get_node("%HealthRow") as Control).is_visible_in_tree():
+		fail("a locked entry must not show its health")
 	if name_label.text != "???":
 		fail("a locked entry should be named ???")
 	var list: Node = screen.get_node("%List")
-	if (list.get_node("brute") as Button).text.strip_edges() != "???":
-		fail("a locked row should read ???")
+	var row: MetalPlate = list.get_node("brute") as MetalPlate
+	if row.text.strip_edges() != "NOT MET YET" or row.kind != "shut":
+		fail("a locked row should be a shut plate reading NOT MET YET, got %s '%s'" % [row.kind, row.text])
 	var view: EnemyModelView = screen.model_view()
 	for node: Node in view.model.find_children("*", "MeshInstance3D", true, false):
 		var mat := (node as MeshInstance3D).material_override as StandardMaterial3D
