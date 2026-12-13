@@ -28,6 +28,8 @@ function run(cmd, argv, opts = {}) {
 const ffmpeg = (...argv) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...argv]);
 
 mkdirSync(join(outDir, 'userdata'), { recursive: true });
+// the films are large and made again at any time: the folder ignores itself
+writeFileSync(join(outDir, '.gitignore'), '*\n');
 if (!existsSync(join(project, '.godot', 'global_script_class_cache.cfg'))) {
   run('godot', ['--headless', '--path', 'game', '--import']);
 }
