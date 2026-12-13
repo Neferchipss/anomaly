@@ -9,12 +9,23 @@ const SAVE_PATH := "user://ledger.json"
 const HEADLESS_PATH := "user://ledger_headless.json"
 const VERSION := 1
 
-## Fixed counts per level (D-006 section 1-3).
-const SALVAGE_TOTAL := 12
-const SALVAGE_MARK := 10
-const REMNANTS_TOTAL := 5
-const REMNANTS_MARK := 3
-const SECRETS_TOTAL := 2
+## What each level holds (#1517): the union of its arenas' Ledger layers. `tool_secrets` of `secrets` need a
+## tool. `test_ledger_counts_all_levels` holds the assembled levels to these numbers.
+const LEVEL_TOTALS: Dictionary = {
+	"level_1": {"salvage": 19, "remnants": 5, "secrets": 3, "tool_secrets": 1},
+	"level_2": {"salvage": 3, "remnants": 3, "secrets": 0, "tool_secrets": 0},
+	"level_3": {"salvage": 4, "remnants": 0, "secrets": 0, "tool_secrets": 0},
+}
+## Totals for any other id (the old stand-alone Level 4 and 5 scenes).
+const DEFAULT_TOTALS: Dictionary = {"salvage": 12, "remnants": 5, "secrets": 2, "tool_secrets": 1}
+## The Remnants placed in each level: the Ledger page shows one slot for each.
+const LEVEL_REMNANTS: Dictionary = {
+	"level_1": [&"l1_ration_tag", &"l1_boot", &"l1_wedding_wire", &"l1_work_card", &"l1_radio_battery"],
+	"level_2": [&"l2_tin_cup", &"l2_spectacles", &"l2_spoon"],
+	"level_3": [],
+}
+## A Salvage or Remnants Mark needs about this share of the level's total.
+const MARK_SHARE := 0.6
 
 ## Levels that exist; save entries for other ids are dropped on load.
 const LEVEL_IDS: Array[String] = ["level_1", "level_2", "level_3"]
@@ -55,7 +66,7 @@ func report_salvage(level_id: StringName, prop_id: StringName) -> bool:
 	if not _add_unique(level["salvage"], prop_id):
 		return false
 	_found(level_id, &"salvage", prop_id)
-	if (level["salvage"] as Array).size() >= SALVAGE_MARK:
+	if (level["salvage"] as Array).size() >= mark_at(level_id, "salvage"):
 		_complete_mark(level_id, MARK_SALVAGE)
 	_check_ledger_complete(level_id)
 	_save_if_enabled()
@@ -69,7 +80,7 @@ func report_remnant(level_id: StringName, remnant_id: StringName) -> bool:
 	if not _add_unique(level["remnants"], remnant_id):
 		return false
 	_found(level_id, &"remnant", remnant_id)
-	if (level["remnants"] as Array).size() >= REMNANTS_MARK:
+	if (level["remnants"] as Array).size() >= mark_at(level_id, "remnants"):
 		_complete_mark(level_id, MARK_REMNANTS)
 	_check_ledger_complete(level_id)
 	_save_if_enabled()
@@ -108,26 +119,40 @@ func is_ledger_complete() -> bool:
 		var level: Dictionary = _levels.get(id, {})
 		if level.is_empty():
 			return false
-		if (level["salvage"] as Array).size() < SALVAGE_TOTAL or (level["remnants"] as Array).size() < REMNANTS_TOTAL \
-				or (level["secrets"] as Dictionary).size() < SECRETS_TOTAL:
+		var want: Dictionary = totals(id)
+		if (level["salvage"] as Array).size() < int(want["salvage"]) or (level["remnants"] as Array).size() < int(want["remnants"]) \
+				or (level["secrets"] as Dictionary).size() < int(want["secrets"]):
 			return false
 	return true
 
 
+## How many of each thing `level_id` holds: salvage, remnants, secrets, tool_secrets.
+static func totals(level_id: StringName) -> Dictionary:
+	return LEVEL_TOTALS.get(String(level_id), DEFAULT_TOTALS)
+
+
+## Finds needed for the `salvage` or `remnants` Mark: about 60% of the total, at least 1.
+static func mark_at(level_id: StringName, key: String) -> int:
+	return maxi(1, roundi(int(totals(level_id)[key]) * MARK_SHARE))
+
+
 ## Counts and Marks for one level (a fresh copy; safe to keep).
 ## Keys: salvage, remnants, secrets, contraband (ints), `*_total`, marks (Dictionary mark -> bool),
-## mark_done (any Mark), items (ids found per kind).
+## mark_done (any Mark), items (ids found per kind), tool_secrets_total, remnant_ids (the Remnants placed there).
 func get_level(level_id: StringName) -> Dictionary:
 	var level: Dictionary = _levels.get(String(level_id), _new_level())
 	var marks: Array = level["marks"]
+	var want: Dictionary = totals(level_id)
 	return {
 		"salvage": (level["salvage"] as Array).size(),
-		"salvage_total": SALVAGE_TOTAL,
+		"salvage_total": int(want["salvage"]),
 		"remnants": (level["remnants"] as Array).size(),
-		"remnants_total": REMNANTS_TOTAL,
+		"remnants_total": int(want["remnants"]),
 		"secrets": (level["secrets"] as Dictionary).size(),
-		"secrets_total": SECRETS_TOTAL,
+		"secrets_total": int(want["secrets"]),
+		"tool_secrets_total": int(want["tool_secrets"]),
 		"contraband": (level["contraband"] as Array).size(),
+		"remnant_ids": (LEVEL_REMNANTS.get(String(level_id), []) as Array).duplicate(),
 		"marks": {
 			"salvage": marks.has("salvage"),
 			"remnants": marks.has("remnants"),
@@ -169,12 +194,12 @@ func load_ledger() -> void:
 			if src.get(list_key) is Array:
 				for item: Variant in (src[list_key] as Array):
 					if (item is String or item is StringName or item is int or item is float) \
-							and (level[list_key] as Array).size() < _cap(list_key):
+							and (level[list_key] as Array).size() < _cap(str(key), list_key):
 						_add_unique(level[list_key], StringName(str(item)))
 		if src.get("secrets") is Dictionary:
 			var secrets_src: Dictionary = src["secrets"]
 			for secret_id: Variant in secrets_src.keys():
-				if (level["secrets"] as Dictionary).size() >= SECRETS_TOTAL:
+				if (level["secrets"] as Dictionary).size() >= int(totals(str(key))["secrets"]):
 					break
 				(level["secrets"] as Dictionary)[str(secret_id)] = secrets_src[secret_id] is bool and secrets_src[secret_id]
 		var first: Variant = src.get("first_mark", "")
@@ -183,12 +208,10 @@ func load_ledger() -> void:
 	_check_ledger_complete(StringName(LEVEL_IDS[LEVEL_IDS.size() - 1]))
 
 
-func _cap(list_key: String) -> int:
+func _cap(level_id: String, list_key: String) -> int:
 	match list_key:
-		"salvage":
-			return SALVAGE_TOTAL
-		"remnants":
-			return REMNANTS_TOTAL
+		"salvage", "remnants":
+			return int(totals(level_id)[list_key])
 		"marks":
 			return 3
 	return 1000000

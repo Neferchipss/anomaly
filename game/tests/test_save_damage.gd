@@ -67,7 +67,7 @@ func test_ledger_keeps_readable_parts_and_clamps() -> void:
 	for i in 40:
 		salvage.append("s%d" % i)
 	var data: Dictionary = {"version": 1, "levels": {
-		"level_1": {"salvage": "oops", "remnants": ["r1", "r2"], "secrets": {"a": false, "b": true, "c": false}},
+		"level_1": {"salvage": "oops", "remnants": ["r1", "r2"], "secrets": {"a": false, "b": true, "c": false, "d": false}},
 		"level_2": {"salvage": salvage, "remnants": ["a", "b", "c", "d", "e", "f", "g"]},
 		"level_9": {"salvage": ["x"]},
 		"bogus": 5,
@@ -78,11 +78,11 @@ func test_ledger_keeps_readable_parts_and_clamps() -> void:
 	var one: Dictionary = l.call("get_level", &"level_1")
 	if int(one["remnants"]) != 2 or int(one["salvage"]) != 0:
 		fail("level_1 should keep its remnants and drop the bad salvage list")
-	if int(one["secrets"]) != 2:
-		fail("secrets must clamp to 2, got %d" % int(one["secrets"]))
+	if int(one["secrets"]) != 3:
+		fail("secrets must clamp to 3, got %d" % int(one["secrets"]))
 	var two: Dictionary = l.call("get_level", &"level_2")
-	if int(two["salvage"]) != 12 or int(two["remnants"]) != 5:
-		fail("counts must clamp to 12 and 5, got %d / %d" % [int(two["salvage"]), int(two["remnants"])])
+	if int(two["salvage"]) != 3 or int(two["remnants"]) != 3:
+		fail("counts must clamp to level 2's 3 and 3, got %d / %d" % [int(two["salvage"]), int(two["remnants"])])
 	if int((l.call("get_level", &"level_9") as Dictionary)["salvage"]) != 0:
 		fail("level beyond level_5 must be dropped")
 	l.free()

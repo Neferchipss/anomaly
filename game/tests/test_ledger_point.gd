@@ -79,9 +79,9 @@ func _remnants_mark(ledger: Node, level: StringName) -> void:
 		ledger.call(&"report_remnant", level, StringName("r%d" % i))
 
 
-## 10 Salvage finish the Salvage Mark.
+## 11 of Level 1's 19 Salvage finish its Salvage Mark (#1517).
 func _salvage_mark(ledger: Node, level: StringName) -> void:
-	for i: int in 10:
+	for i: int in 11:
 		ledger.call(&"report_salvage", level, StringName("p%d" % i))
 
 

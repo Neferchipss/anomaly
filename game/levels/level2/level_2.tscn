@@ -263,3 +263,7 @@ visible = false
 [node name="JackalClawAudio" parent="." instance=ExtResource("902_claw_audio")]
 
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("903_pouncer_audio")]
+
+[node name="StoryBeat_ScorchedBusHull" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, -7.6, -92.2)
+metadata/story_beat = "[STORY BEAT: scorched bus hull]"
