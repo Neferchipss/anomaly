@@ -37,6 +37,9 @@ var _tip_index: int = 0
 
 
 func _ready() -> void:
+	# This tracker only serves the tips. In the group, the level's pause, death and level-clear hints
+	# would follow it instead of the HUD's, and it is freed when the load ends.
+	_device.remove_from_group(&"input_device")
 	_tip_timer.timeout.connect(next_tip)
 	_device.connect(&"changed", _show_tip.unbind(1))
 

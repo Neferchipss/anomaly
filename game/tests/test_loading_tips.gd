@@ -4,6 +4,7 @@ extends RefCounted
 
 const TIPS_DATA := "res://ui/loading/loading_tips.tres"
 const TARGET := "res://tests/fixtures/scene_loader_target.tscn"
+const DEVICE_TARGET := "res://tests/fixtures/scene_loader_device_target.tscn"
 const SAVE := "user://progress_test_1951.cfg"
 const TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel", &"rage"]
 
@@ -129,3 +130,24 @@ func test_loading_screen_animates_shows_a_tip_rotates_it_and_stays_two_and_a_hal
 	if _tree().current_scene != null:
 		_tree().current_scene.free()
 		_tree().current_scene = null
+
+
+func test_the_loading_screen_does_not_take_over_the_levels_device_tracker() -> void:
+	await _tree().process_frame
+	var loader: Node = _tree().root.get_node(^"SceneLoader")
+	loader.set(&"force_panel", true)
+	loader.go(DEVICE_TARGET)
+	await loader.finished
+	loader.set(&"force_panel", false)
+	var level: Node = _tree().current_scene
+	var own: Node = level.get_node(^"InputDevice")
+	if level.get(&"device_at_ready") != own:
+		fail("the level found another tracker than its own on ready: %s" % [level.get(&"device_at_ready")])
+	var before: int = level.get(&"refreshes")
+	var button := InputEventJoypadButton.new()
+	button.pressed = true
+	own.call(&"_input", button)
+	if level.get(&"refreshes") != before + 1:
+		fail("hints no longer follow a switch to the pad after a load")
+	level.free()
+	_tree().current_scene = null
