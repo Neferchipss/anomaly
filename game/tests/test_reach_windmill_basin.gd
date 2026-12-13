@@ -46,7 +46,8 @@ func test_the_player_cannot_leave_the_basin() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	await _open(tree)
 	var satchel: Node = _player.get_node("Abilities/Satchel")
-	(_player.get_node("ToolUnlocks") as ToolUnlocks).unlock(ToolUnlocks.SATCHEL)
+	# not unlock(): that opens the ITEM OBTAINED card (#1957), which pauses the tree until a key is pressed
+	(_player.get_node("ToolUnlocks") as ToolUnlocks).start_with(ToolUnlocks.ALL)
 	var camera: Camera3D = _player.get_node("Camera")
 	for attempt: Array in BOUNDARY:
 		await _place(tree, attempt[1])
