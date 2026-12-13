@@ -328,7 +328,10 @@ func restart_scene() -> Error:
 	var tree: SceneTree = get_tree()
 	if tree == null or tree.current_scene == null:
 		return ERR_UNCONFIGURED
-	return tree.reload_current_scene()
+	var path: String = tree.current_scene.scene_file_path
+	if path.is_empty():
+		return tree.reload_current_scene()
+	return SceneLoader.go(path)
 
 
 func go_to_main_menu() -> Error:
@@ -343,7 +346,7 @@ func go_to_main_menu() -> Error:
 		return ERR_FILE_NOT_FOUND
 	if not allow_scene_change or tree == null:
 		return OK
-	return tree.change_scene_to_file(MAIN_MENU_SCENE_PATH)
+	return SceneLoader.go(MAIN_MENU_SCENE_PATH)
 
 
 func quit_to_desktop() -> void:
