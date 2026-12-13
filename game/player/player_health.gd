@@ -170,8 +170,19 @@ func _on_bad_ideas_changed() -> void:
 	_announce()
 
 
-func _on_arena_started(_arena_id: StringName) -> void:
+## A retry starts at the arena's `CheckpointSpawn`, looking level, not where the trigger was crossed.
+func _on_arena_started(arena_id: StringName) -> void:
 	save_checkpoint()
+	if is_dead:
+		return
+	for arena: Node in get_tree().get_nodes_in_group(&"arena_checkpoint_source"):
+		if arena.call(&"resolved_arena_id") != arena_id:
+			continue
+		var checkpoint: Resource = arena.call(&"get_checkpoint")
+		if checkpoint != null:
+			_checkpoint_transform = checkpoint.get(&"spawn_transform")
+			_checkpoint_pitch = 0.0
+			return
 
 
 ## Pause > RESTART ARENA while alive: the same respawn path the death screen uses.
