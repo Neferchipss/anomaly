@@ -21,6 +21,9 @@
 [ext_resource type="Script" path="res://player/player.gd" id="23_4f1x8"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="24_frl78"]
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="25_8p4v3"]
+[ext_resource type="NavigationMesh" path="res://levels/level1/l1_a2_windmill_basin_navmesh.res" id="nav_800"]
+[ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
+[ext_resource type="PackedScene" path="res://levels/nav/l1_a2_windmill_basin_navlinks.tscn" id="navl_800"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter_scene"]
 [ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="chute_scene"]
 
@@ -886,6 +889,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 3.6, -9.2)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.4
 omni_range = 10.5
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Geometry" type="Node3D" parent="." unique_id=1890579401]
 
@@ -1782,3 +1788,9 @@ mesh = SubResource("ArrayMesh_juo6u")
 mesh = SubResource("ArrayMesh_wpt34")
 
 [editable path="Arena/Doors/ExitDoor"]
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav_800")
+script = ExtResource("navs_800")
+
+[node name="NavLinks" parent="." instance=ExtResource("navl_800")]

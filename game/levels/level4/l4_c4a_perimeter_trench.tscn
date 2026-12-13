@@ -1158,36 +1158,45 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -54)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.0
 omni_range = 22.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Flood_2" type="OmniLight3D" parent="Geometry/Lights" unique_id=1332862020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -106)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.0
 omni_range = 22.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Flood_3" type="OmniLight3D" parent="Geometry/Lights" unique_id=1546664295]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11.84, -148)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.0
 omni_range = 22.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Flood_4" type="OmniLight3D" parent="Geometry/Lights" unique_id=1453554009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -182)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.0
 omni_range = 22.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Flood_5" type="OmniLight3D" parent="Geometry/Lights" unique_id=706565803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11.84, -210)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.0
 omni_range = 22.0
-
-[node name="Flood_6" type="OmniLight3D" parent="Geometry/Lights" unique_id=1195734377]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -224)
-light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 2.0
-omni_range = 22.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Story" type="Node3D" parent="Geometry" unique_id=191407525]
 
@@ -1243,8 +1252,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -249)
 [node name="ExitWarm" type="OmniLight3D" parent="." unique_id=178486156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.84, -228)
 light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 2.4
-omni_range = 14.0
+light_energy = 2.8
+omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1180440272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1)

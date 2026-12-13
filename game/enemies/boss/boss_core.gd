@@ -69,6 +69,19 @@ signal iris_opened()
 signal bolt_fired(bolt: Node3D)
 ## One flame tick reached `target`.
 signal breath_hit(target: Node3D)
+## The pendulum swing (#566): the tell is over and the core starts to move; then it is home again
+## (also emitted when a swing is cancelled, so the cables can be let go).
+signal swing_started(direction: Vector3)
+signal swing_ended()
+
+## Stages of the fixed arc, as fractions of `boss_swing_s`: wind back and drop, sweep out, come home.
+const SWING_WIND_END := 0.25
+const SWING_OUT_END := 0.65
+## Metres the core pulls back away from the side it is about to sweep, as a fraction of the arc.
+const SWING_WIND_BACK := 0.15
+## The core comes all the way down to head height when the arc is at least this long; shorter arcs dip less.
+const SWING_FULL_DIP_ARC_M := 6.0
+const PLAYER_HEIGHT_M := 1.8
 
 enum State { IDLE, PLASMA_TELL, BREATH_TELL, BREATH_FLAME }
 
@@ -81,6 +94,16 @@ var _target: Node3D
 var _breath_dir := Vector3.FORWARD
 var _petals_down: bool = false
 var _hang_target_m: float = 0.0
+var _hang_m: float = 0.0
+## Horizontal offset and height change the swing adds to the hang position (heart space).
+var _swing_offset := Vector3.ZERO
+var _swinging: bool = false
+var _swing_tell_left: float = 0.0
+var _swing_time: float = 0.0
+var _swing_dir := Vector3.FORWARD
+var _swing_arc_m: float = 0.0
+var _swing_floor_y: float = 0.0
+var _swing_struck: bool = false
 var _iris_timer: float = 0.0
 var _iris_amount: float = 0.0
 var _iris_dead: bool = false
@@ -110,6 +133,7 @@ var _iris_box: Node3D
 var _lid_up: Node3D
 var _lid_down: Node3D
 var _glow_light: OmniLight3D
+var _bolt_glow: OmniLight3D
 var _flame: Node3D
 var _chime: AudioStreamPlayer3D
 var _roar: AudioStreamPlayer3D
@@ -213,7 +237,7 @@ func set_hang_height(m: float) -> void:
 
 
 func get_hang_height() -> float:
-	return _body.position.y if _body != null else 0.0
+	return _hang_m
 
 
 ## The iris takes damage for `s` seconds (and shows itself), then closes again.
@@ -233,7 +257,39 @@ func petals_down() -> bool:
 
 
 func is_attacking() -> bool:
-	return _state != State.IDLE
+	return _state != State.IDLE or _swinging
+
+
+## The pendulum swing: after `tell_s` of standing still (the cables groan) the core sweeps along the
+## horizontal `direction` for `arc_m` metres at head height above `floor_y` (world), then comes home.
+## Stepped by `advance()`. False while busy.
+func swing(direction: Vector3, arc_m: float, tell_s: float, floor_y: float) -> bool:
+	if _dead or is_attacking() or _stagger_left > 0.0 or _swing_offset != Vector3.ZERO:
+		return false
+	var flat := Vector3(direction.x, 0.0, direction.z)
+	if flat.length() < 0.01:
+		return false
+	_swinging = true
+	_swing_dir = flat.normalized()
+	_swing_arc_m = arc_m
+	_swing_tell_left = tell_s
+	_swing_time = 0.0
+	_swing_floor_y = floor_y
+	_swing_struck = false
+	return true
+
+
+## True from the tell until the core is home again.
+func is_swinging() -> bool:
+	return _swinging
+
+
+func is_swing_telegraphing() -> bool:
+	return _swinging and _swing_tell_left > 0.0
+
+
+func swing_direction() -> Vector3:
+	return _swing_dir
 
 
 ## A cable was cut: the core is knocked off its attack for `seconds`. Any wind-up is cancelled and no
@@ -247,6 +303,7 @@ func stagger(seconds: float) -> void:
 
 ## Ends a plasma or breath wind-up (or a breath in progress) now. Starts no stagger.
 func cancel_wind_up() -> void:
+	_cancel_swing()
 	if _state == State.IDLE:
 		return
 	_show_flame(false)
@@ -277,9 +334,25 @@ func is_valve_lit(index: int) -> bool:
 	return _valves_enabled and not _valve_dead[index]
 
 
-## The controller's per-frame call. The core ticks itself in `_physics_process`, so this does nothing.
-func advance(_delta: float) -> void:
-	pass
+## The controller's per-frame call. The core ticks its attacks in `_physics_process`; only the swing
+## runs on the controller's clock (so its tell and arc step deterministically).
+func advance(delta: float) -> void:
+	if not _swinging:
+		return
+	if _swing_tell_left > 0.0:
+		_swing_tell_left -= delta
+		if _swing_tell_left > 0.0001:
+			return
+		_swing_tell_left = 0.0
+		swing_started.emit(_swing_dir)
+		return
+	_swing_time += delta
+	var u: float = clampf(_swing_time / Tune.data.boss_swing_s, 0.0, 1.0)
+	_swing_offset = _swing_pose(u)
+	_apply_body_position()
+	_swing_hit_check()
+	if u >= 1.0:
+		_end_swing()
 
 
 ## Petals back on, valves and iris restored (checkpoint resume at the start of Phase 2).
@@ -308,6 +381,10 @@ func reset() -> void:
 	_iris_health.locked = true
 	_iris_box.set(&"collision_layer", 0)
 	_stagger_left = 0.0
+	_cancel_swing()
+	_swing_offset = Vector3.ZERO # a restart may snap
+	_hang_m = 0.0
+	_apply_body_position()
 	_state = State.IDLE
 	_show_flame(false)
 	_end_attack()
@@ -415,8 +492,10 @@ func _physics_process(delta: float) -> void:
 		_rig_start_pending = false
 		_rig_rest()
 	_stagger_left = maxf(_stagger_left - delta, 0.0)
-	_body.position.y = move_toward(_body.position.y, _hang_target_m,
-			Tune.data.boss_core_hang_speed_mps * delta)
+	_hang_m = move_toward(_hang_m, _hang_target_m, Tune.data.boss_core_hang_speed_mps * delta)
+	if not _swinging: # a cancelled swing eases home; it hits nobody on the way
+		_swing_offset = _swing_offset.move_toward(Vector3.ZERO, Tune.data.boss_swing_return_mps * delta)
+	_apply_body_position()
 	_update_iris(delta)
 	if _dead:
 		return
@@ -448,6 +527,68 @@ func _physics_process(delta: float) -> void:
 			if _state_left <= 0.0:
 				_show_flame(false)
 				_end_attack()
+
+
+# ---- pendulum swing -------------------------------------------------------------------------
+
+## Offset from the hang position at fraction `u` of the swing: a fixed scripted arc, no rope physics.
+func _swing_pose(u: float) -> Vector3:
+	var arc: float = _swing_arc_m
+	var back: float = -arc * SWING_WIND_BACK
+	var head_y: float = _swing_floor_y + Tune.data.boss_swing_head_height_m - global_position.y
+	var drop: float = (head_y - _hang_m) * clampf(arc / SWING_FULL_DIP_ARC_M, 0.0, 1.0)
+	var x: float
+	var dip: float
+	if u < SWING_WIND_END:
+		var t: float = smoothstep(0.0, 1.0, u / SWING_WIND_END)
+		x = back * t
+		dip = t
+	elif u < SWING_OUT_END:
+		var t: float = smoothstep(0.0, 1.0, (u - SWING_WIND_END) / (SWING_OUT_END - SWING_WIND_END))
+		x = lerpf(back, arc, t)
+		dip = 1.0
+	else:
+		var t: float = smoothstep(0.0, 1.0, (u - SWING_OUT_END) / (1.0 - SWING_OUT_END))
+		x = arc * (1.0 - t)
+		dip = 1.0 - pow(t, 4.0) # stays low until it is nearly home
+	var dir: Vector3 = global_transform.basis.inverse() * _swing_dir
+	return dir * x + Vector3.UP * drop * dip
+
+
+func _apply_body_position() -> void:
+	_body.position = Vector3(0.0, _hang_m, 0.0) + _swing_offset
+
+
+## The hull hits a player once per swing: inside the radius, and neither under nor over it.
+func _swing_hit_check() -> void:
+	if _swing_struck:
+		return
+	var target: Node3D = _get_target()
+	if target == null or not target.has_method(&"apply_damage"):
+		return
+	var base: Vector3 = _body.global_position
+	var flat: Vector3 = target.global_position - base
+	flat.y = 0.0
+	var feet: float = target.global_position.y
+	if flat.length() > Tune.data.boss_swing_hit_radius_m or feet + PLAYER_HEIGHT_M < base.y \
+			or feet > base.y + Tune.data.boss_swing_hit_height_m:
+		return
+	_swing_struck = true
+	target.call(&"apply_damage", Tune.data.boss_swing_damage, self)
+	if target.has_method(&"launch"):
+		var away: Vector3 = flat.normalized() if flat.length() > 0.01 else _swing_dir
+		target.call(&"launch", away * Tune.data.boss_swing_knockback_mps + Vector3.UP * 4.0)
+
+
+func _cancel_swing() -> void:
+	if _swinging:
+		_end_swing()
+
+
+func _end_swing() -> void:
+	_swinging = false
+	_swing_tell_left = 0.0
+	swing_ended.emit()
 
 
 func _end_attack() -> void:
@@ -518,11 +659,14 @@ func _launch_bolt() -> void:
 	mat.emission_energy_multiplier = 3.0
 	orb.material_override = mat
 	bolt.add_child(orb)
-	var glow := OmniLight3D.new()
-	glow.light_color = PARRY_CYAN
-	glow.light_energy = 3.0
-	glow.omni_range = 7.0
-	bolt.add_child(glow)
+	# One lamp for the bolts (#798): a bolt takes it only if no other bolt is carrying it; it dies with its bolt.
+	if not is_instance_valid(_bolt_glow) or _bolt_glow.is_queued_for_deletion():
+		_bolt_glow = OmniLight3D.new()
+		_bolt_glow.add_to_group(&"effect_light")
+		_bolt_glow.light_color = PARRY_CYAN
+		_bolt_glow.light_energy = 3.0
+		_bolt_glow.omni_range = 7.0
+		bolt.add_child(_bolt_glow)
 	get_parent().add_child(bolt)
 	bolt.attack.damage = Tune.data.boss_core_plasma_damage
 	bolt.fire(self, _iris_global_position(), target, Tune.data.boss_core_plasma_speed_mps)
@@ -550,6 +694,7 @@ func _on_boss_started(_per_phase: Array) -> void:
 ## The wreck is scrap (#1577): glow off, no flame, idle motion and turning stopped.
 func _on_boss_defeated() -> void:
 	_dead = true
+	_cancel_swing()
 	_wake_eye_left = 0.0
 	_show_flame(false)
 	_end_attack()
@@ -937,12 +1082,29 @@ func _iris_global_position() -> Vector3:
 	return _iris.global_position
 
 
+## The tell lamp exists only while an attack glows (#798).
+func _set_tell_light(color: Color, energy: float) -> void:
+	if energy <= 0.0:
+		if _glow_light != null:
+			_body.remove_child(_glow_light)
+			_glow_light.queue_free()
+			_glow_light = null
+		return
+	if _glow_light == null:
+		_glow_light = OmniLight3D.new()
+		_glow_light.name = "TellLight"
+		_glow_light.add_to_group(&"effect_light")
+		_glow_light.position = _iris.position + Vector3(0.0, 0.0, 1.0)
+		_glow_light.omni_range = 16.0
+		_body.add_child(_glow_light)
+	_glow_light.light_color = color
+	_glow_light.light_energy = energy
+
+
 func _set_glow(color: Color, shell_energy: float, light_energy: float) -> void:
 	_shell_mat.emission = color
 	_shell_mat.emission_energy_multiplier = shell_energy
-	_glow_light.light_color = color
-	_glow_light.light_energy = light_energy
-	_glow_light.visible = light_energy > 0.0
+	_set_tell_light(color, light_energy)
 	if _rig_shell_mat != null:
 		_rig_shell_mat.set_shader_parameter(&"emissive_color", color)
 		_rig_shell_mat.set_shader_parameter(&"emissive_energy", shell_energy)
@@ -986,14 +1148,6 @@ func _build() -> void:
 	_build_valves()
 	_build_iris()
 	_build_rig()
-
-	_glow_light = OmniLight3D.new()
-	_glow_light.name = "TellLight"
-	_glow_light.position = _iris.position + Vector3(0.0, 0.0, 1.0)
-	_glow_light.omni_range = 16.0
-	_glow_light.light_energy = 0.0
-	_glow_light.visible = false
-	_body.add_child(_glow_light)
 
 	_build_flame()
 	_chime = _make_player("Chime", AudioSynth.CHIME_WAV)

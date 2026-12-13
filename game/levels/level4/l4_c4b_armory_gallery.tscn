@@ -1016,12 +1016,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 3.5, -178)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.4
 omni_range = 14.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="TerminalWarm" type="OmniLight3D" parent="." unique_id=1443513056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 10.48, -154.8)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.2
 omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1141013603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1)
@@ -1563,4 +1569,3 @@ mesh = SubResource("BoxMesh_GalleryBandEast_2")
 [node name="Baked_HallBandWest" type="MeshInstance3D" parent="BakedMeshes"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.46, 1.2, -22)
 mesh = SubResource("BoxMesh_HallBandWest")
-

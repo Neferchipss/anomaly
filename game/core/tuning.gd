@@ -892,6 +892,12 @@ var aim_assist_slowdown: float:
 @export_range(5.0, 100.0, 0.5) var grapple_state_scan_range_m: float = 40.0
 ## Press buffer window so mid-air chaining fires on the first valid tick.
 @export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
+## Ledge mantle (#728): how far up a snagged pull may lift the player to clear a lip.
+@export_range(0.0, 3.0, 0.1) var grapple_mantle_max_up_m: float = 1.2
+## Ledge mantle: how far forward, along the pull, the player is set down past the lip.
+@export_range(0.1, 2.0, 0.1) var grapple_mantle_forward_m: float = 0.6
+## Ledge mantle: share of the pull that must be done before a snag may mantle.
+@export_range(0.0, 1.0, 0.05) var grapple_mantle_min_progress: float = 0.7
 ## Outward vertical FOV kick during a grapple pull.
 @export_range(0.0, 20.0, 0.5) var grapple_fov_kick_deg: float = 6.0
 ## Seconds to ease camera FOV back to `player_fov_deg` after release.
@@ -1140,6 +1146,26 @@ var aim_assist_slowdown: float:
 @export var boss_core_hang_speed_mps: float = 4.0
 ## How fast the core turns its iris toward the player.
 @export var boss_core_turn_deg_s: float = 80.0
+
+@export_group("Boss Swing", "boss_swing_")
+## Phase 3 seconds before the first pendulum swing, then between a swing ending and the next tell.
+## The tell itself is `boss_cable_groan_s`.
+@export var boss_swing_first_s: float = 4.0
+@export var boss_swing_gap_s: float = 9.0
+## One swing: wind back, sweep out across the hall, come home (s).
+@export var boss_swing_s: float = 3.5
+## How far out the core swings, in metres, with 0, 1, 2 and 3 cables cut.
+@export var boss_swing_arc_m: Array[float] = [14.0, 10.0, 6.0, 1.5]
+## Height of the core's base above the floor at the bottom of the arc: head height.
+@export var boss_swing_head_height_m: float = 1.7
+## The swinging hull hits this close (horizontally) to its axis, and this far up from its base: a
+## player above that (grapple, satchel) clears it.
+@export var boss_swing_hit_radius_m: float = 3.5
+@export var boss_swing_hit_height_m: float = 3.5
+@export var boss_swing_damage: float = 30.0
+@export var boss_swing_knockback_mps: float = 10.0
+## How fast a cancelled swing (a cable cut under it) brings the core back to its hang position.
+@export var boss_swing_return_mps: float = 14.0
 
 @export_group("Boss Cable", "boss_cable_")
 ## Rigid cylinder segments per cable.

@@ -334,6 +334,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, -160)
 light_color = Color(0.9, 0.4, 0.2, 1)
 light_energy = 7
 omni_range = 95
+distance_fade_enabled = true
+distance_fade_begin = 120.0
+distance_fade_length = 10.0
 
 [node name="Arches" type="Node3D" parent="Geometry/Ribs"]
 
@@ -444,12 +447,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, -50)
 light_color = Color(0.86, 0.88, 0.95, 1)
 light_energy = 3.4
 omni_range = 78
+distance_fade_enabled = true
+distance_fade_begin = 103.0
+distance_fade_length = 10.0
 
 [node name="SteelFill2" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 27, -170)
 light_color = Color(0.86, 0.88, 0.95, 1)
 light_energy = 3.4
 omni_range = 78
+distance_fade_enabled = true
+distance_fade_begin = 103.0
+distance_fade_length = 10.0
 
 [node name="SkillTerminal" parent="." instance=ExtResource("90_skillterm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 6, -106)
@@ -472,6 +481,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 9, -106)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.4
 omni_range = 9
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="SupplyCache" type="Node3D" parent="." groups=["supply_cache"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 6, -106)
@@ -488,6 +500,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 9, -106)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 1.4
 omni_range = 9
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="StoryBeat_TheWreckWakesUp" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -166)
@@ -525,6 +540,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, -224)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2.2
 omni_range = 16
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)

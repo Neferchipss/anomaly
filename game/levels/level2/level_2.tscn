@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://levels/level2/level_2.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -23,6 +23,23 @@
 [ext_resource type="PackedScene" path="res://levels/level3/l3_ledger_layer.tscn" id="22_ledger3"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_street_dressing.tscn" id="23_street"]
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="24_tool"]
+[ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="25_shutter"]
+[ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="26_health"]
+[ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="27_grapple"]
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="28_chevron"]
+
+[sub_resource type="BoxShape3D" id="pad_shape"]
+size = Vector3(1.6, 1.0, 1.6)
+
+[sub_resource type="ShaderMaterial" id="m_locked_chevron"]
+shader = ExtResource("28_chevron")
+shader_parameter/dark_color = Color(0.094, 0.082, 0.094, 1)
+shader_parameter/bone_color = Color(0.918, 0.89, 0.812, 1)
+shader_parameter/ink_color = Color(0.078, 0.063, 0.071, 1)
+shader_parameter/stripe_period_m = 0.32
+shader_parameter/band_half_height_m = 0.6
+shader_parameter/border_width_m = 0.028
+shader_parameter/chevron_direction = 1.0
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4.6, 3.6, 1.5)
@@ -97,6 +114,73 @@ use_collision = true
 size = Vector3(12.25, 30, 0.6)
 material = SubResource("m_wall")
 
+[node name="Loopback" type="Node3D" parent="."]
+
+[node name="LoopbackPoint" parent="Loopback" instance=ExtResource("27_grapple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -2.17, -118.6)
+enabled = false
+
+[node name="LockedMarkW" type="CSGBox3D" parent="Loopback"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, -2.67, -117.7)
+size = Vector3(0.2, 1.2, 0.2)
+material = SubResource("m_locked_chevron")
+
+[node name="LockedMarkE" type="CSGBox3D" parent="Loopback"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, -2.67, -119.5)
+size = Vector3(0.2, 1.2, 0.2)
+material = SubResource("m_locked_chevron")
+
+[node name="LoopbackShutter" parent="Loopback" instance=ExtResource("25_shutter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -3.27, -120)
+listen_to_arena_events = false
+
+[node name="CacheWallW" type="CSGBox3D" parent="Loopback"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, -1.77, -120.9)
+use_collision = true
+size = Vector3(0.3, 3, 1.8)
+material = SubResource("m_wall")
+
+[node name="CacheWallE" type="CSGBox3D" parent="Loopback"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, -1.77, -120.9)
+use_collision = true
+size = Vector3(0.3, 3, 1.8)
+material = SubResource("m_wall")
+
+[node name="CacheWallBack" type="CSGBox3D" parent="Loopback"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -1.77, -121.8)
+use_collision = true
+size = Vector3(3.3, 3, 0.3)
+material = SubResource("m_wall")
+
+[node name="CacheRoof" type="CSGBox3D" parent="Loopback"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -0.12, -120.9)
+use_collision = true
+size = Vector3(3.3, 0.3, 2.1)
+material = SubResource("m_wall")
+
+[node name="HealthCache" parent="Loopback" instance=ExtResource("26_health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -3.27, -120.9)
+
+[node name="ReleasePad" type="Area3D" parent="Loopback"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, -8.77, -137)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Loopback/ReleasePad"]
+shape = SubResource("pad_shape")
+
+[node name="PadGlow" type="CSGBox3D" parent="Loopback/ReleasePad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47, 0)
+size = Vector3(1.4, 0.06, 1.4)
+material = SubResource("m_warm")
+
+[node name="OpenLight" type="OmniLight3D" parent="Loopback"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -1, -118.6)
+light_color = Color(1, 0.956, 0.878, 1)
+light_energy = 0.0
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
+
 [node name="ExitCorridor" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.9, 438.4)
 
@@ -140,6 +224,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -2.5, -582)
 light_color = Color(1, 0.956, 0.878, 1)
 light_energy = 2.0
 omni_range = 10.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="LevelExit" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -7.5, -144.1)

@@ -366,8 +366,11 @@ material = SubResource("m_warm")
 [node name="ExitWarm" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.84, -228)
 light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 2.4
-omni_range = 14
+light_energy = 2.8
+omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="Tooth_0_0" type="CSGCylinder3D" parent="Geometry/Teeth"]
 transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -14.4, 4.48, -56)
@@ -1228,6 +1231,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -54)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2
 omni_range = 22
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="MastPole_1" type="CSGCylinder3D" parent="Geometry/Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 8.34, -66)
@@ -1260,6 +1266,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -106)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2
 omni_range = 22
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="MastPole_3" type="CSGCylinder3D" parent="Geometry/Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 8.34, -146)
@@ -1279,6 +1288,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11.84, -148)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2
 omni_range = 22
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="MastPole_4" type="CSGCylinder3D" parent="Geometry/Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8.34, -180)
@@ -1298,6 +1310,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -182)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2
 omni_range = 22
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="MastPole_5" type="CSGCylinder3D" parent="Geometry/Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 8.34, -208)
@@ -1317,6 +1332,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11.84, -210)
 light_color = Color(1, 0.9569, 0.8784, 1)
 light_energy = 2
 omni_range = 22
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="MastPole_6" type="CSGCylinder3D" parent="Geometry/Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8.34, -222)
@@ -1330,12 +1348,6 @@ material = SubResource("m_gunmetal")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.975, 12.94, -222)
 size = Vector3(1.6, 0.5, 1)
 material = SubResource("m_warm")
-
-[node name="Flood_6" type="OmniLight3D" parent="Geometry/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 11.84, -224)
-light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 2
-omni_range = 22
 
 [node name="ChevronFloor_1" type="CSGBox3D" parent="Geometry/Wayfinding"]
 transform = Transform3D(1, 0, 0, 0, 0.127, 0.9919, 0, -0.9919, 0.127, 0, 1.9498, -28.9962)

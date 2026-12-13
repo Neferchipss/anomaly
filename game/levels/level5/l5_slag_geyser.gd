@@ -30,7 +30,6 @@ var _suppressed: bool = false
 
 var _crack: MeshInstance3D
 var _column: MeshInstance3D
-var _light: OmniLight3D
 
 
 func _ready() -> void:
@@ -127,6 +126,18 @@ func cycle_s() -> float:
 	return rest_s + tell_s + active_s
 
 
+## 0 when quiet, 0.25..1 through the tell, 1 while the column is up. The stage's shared lamp follows it.
+func glow_level() -> float:
+	if not _running:
+		return 0.0
+	match _state:
+		State.TELL:
+			return 0.25 + 0.75 * tell_progress()
+		State.ACTIVE:
+			return 1.0
+	return 0.0
+
+
 ## 0..1 progress through the tell (for the crack glow).
 func tell_progress() -> float:
 	if _state != State.TELL:
@@ -170,12 +181,7 @@ func _refresh_state() -> void:
 
 
 func _apply_visuals() -> void:
-	var glow: float = 0.0
-	match _state:
-		State.TELL:
-			glow = 0.25 + 0.75 * tell_progress()
-		State.ACTIVE:
-			glow = 1.0
+	var glow: float = glow_level()
 	if _crack != null:
 		_crack.visible = _running and _state != State.IDLE
 		var mat := _crack.material_override as StandardMaterial3D
@@ -183,16 +189,3 @@ func _apply_visuals() -> void:
 			mat.albedo_color = Color(0.82, 0.33, 0.17).darkened(0.55 * (1.0 - glow))
 	if _column != null:
 		_column.visible = _state == State.ACTIVE
-	# The glow lamp exists only while the geyser tells or erupts: eight idle lamps are 8 of the level's light budget.
-	if _running and _state != State.IDLE:
-		if _light == null:
-			_light = OmniLight3D.new()
-			_light.name = &"Glow"
-			_light.light_color = Color(0.85, 0.36, 0.2)
-			_light.omni_range = 7.0
-			_light.position = Vector3(0.0, 1.2, 0.0)
-			add_child(_light)
-		_light.light_energy = 0.6 + 3.0 * glow
-	elif _light != null:
-		_light.queue_free()
-		_light = null
