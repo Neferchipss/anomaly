@@ -680,3 +680,8 @@ func _play_tone(freq: float, seconds: float, volume: float) -> void:
 	wav.data = data
 	audio.stream = wav
 	audio.play()
+
+
+## Where the attack visibly starts; the shared token pool's on-screen check reads it.
+func get_attack_visibility_point() -> Vector3:
+	return ($Rig/Fist as Node3D).global_position # the knuckle; the skinned `fist_mesh` sits at the socket

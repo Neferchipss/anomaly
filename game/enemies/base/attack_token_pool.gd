@@ -137,6 +137,15 @@ func request_token(attacker: Node3D, kind: AttackKind, camera_override: Camera3D
 	return true
 
 
+## Keeps `attacker`'s lease from going stale during a long attack. False if it holds none.
+func refresh_token(attacker: Node3D) -> bool:
+	var lease: TokenLease = _find_lease(attacker)
+	if lease == null:
+		return false
+	lease.held_s = 0.0
+	return true
+
+
 ## Releases any token currently held by `attacker`.
 func release_token(attacker: Node3D) -> void:
 	for i: int in range(_leases.size() - 1, -1, -1):

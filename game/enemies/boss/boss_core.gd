@@ -1103,3 +1103,8 @@ func _make_player(node_name: String, stream: AudioStream) -> AudioStreamPlayer3D
 	player.max_distance = 80.0
 	_body.add_child(player)
 	return player
+
+
+## Where the attack visibly starts; the shared token pool's on-screen check reads it.
+func get_attack_visibility_point() -> Vector3:
+	return _iris_global_position() # hangs with `_body`; the root stays on the plinth
