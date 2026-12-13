@@ -18,6 +18,9 @@ const GLOW_Z: float = 0.127
 const DISC_RADIUS_M: float = 0.08
 const GLOW_ALPHA: float = 0.35
 
+## The weakpoint hit that opens the pocket, once (`WorldSfx` sounds it).
+signal snapped()
+
 ## The `SecretPocket` this lock opens.
 @export var pocket: NodePath
 
@@ -82,4 +85,6 @@ func _on_damaged(_amount: float, _source: Node, is_weakpoint: bool) -> void:
 		return
 	var target: Node = get_node_or_null(pocket)
 	if target != null and target.has_method(&"open"):
+		if not bool(target.get(&"is_open")):
+			snapped.emit()
 		target.call(&"open")

@@ -5,6 +5,9 @@ extends Node
 
 const LimitScript := preload("res://player/skills/satchel_refund_limit.gd")
 
+## A satchel came back (`WorldSfx` sounds it).
+signal satchel_returned()
+
 
 func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
@@ -20,3 +23,4 @@ func _on_enemy_killed(_enemy: Node, by_weakpoint: bool) -> void:
 		return  # nothing to give back: don't burn the limit
 	if LimitScript.try_claim():
 		player.add_satchels(1)
+		satchel_returned.emit()
