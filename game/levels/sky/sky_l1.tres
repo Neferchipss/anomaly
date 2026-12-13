@@ -1,0 +1,16 @@
+[gd_resource type="Sky" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://levels/sky/painted_sky.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://levels/sky/sky_l1.webp" id="2_picture"]
+
+[sub_resource type="ShaderMaterial" id="mat"]
+shader = ExtResource("1_shader")
+shader_parameter/panorama = ExtResource("2_picture")
+shader_parameter/sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
+shader_parameter/sky_horizon_color = Color(0.851, 0.4039, 0.2627, 1)
+shader_parameter/ground_bottom_color = Color(0.6863, 0.5765, 0.4627, 1)
+shader_parameter/ground_horizon_color = Color(0.7569, 0.6745, 0.5686, 1)
+shader_parameter/reflection_yaw = -0.349066
+
+[resource]
+sky_material = SubResource("mat")

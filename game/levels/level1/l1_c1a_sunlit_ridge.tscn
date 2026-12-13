@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="comic"]
 [ext_resource type="Script" path="res://art/env/level1/dry_cistern_prop.gd" id="kit"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_01.tscn" id="sg_sign_01"]
 [ext_resource type="PackedScene" path="res://art/props/signs/sign_02.tscn" id="sg_sign_02"]
 [ext_resource type="PackedScene" path="res://art/props/signs/tableau_dinner_table.tscn" id="sg_tableau_dinner_table"]
+[ext_resource type="Sky" path="res://levels/sky/sky_l1.tres" id="sky_painted"]
 
 [sub_resource type="ShaderMaterial" id="mat_sand"]
 shader = ExtResource("comic")
@@ -124,24 +125,17 @@ size = Vector3(0.6, 4.0, 56.0)
 [sub_resource type="BoxShape3D" id="shape_cliff_rail_3"]
 size = Vector3(0.6, 4.0, 48.0)
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
-sky_horizon_color = Color(0.8510, 0.4039, 0.2627, 1)
-ground_bottom_color = Color(0.6863, 0.5765, 0.4627, 1)
-ground_horizon_color = Color(0.7569, 0.6745, 0.5686, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("sky_painted")
+sky_rotation = Vector3(0, -0.349066, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.86, 0.76, 0.66, 1)
 ambient_light_energy = 0.58
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.82, 0.56, 0.44, 1)
+fog_light_color = Color(0.871, 0.627, 0.439, 1)
+fog_sky_affect = 0.0
 fog_density = 0.28
 fog_depth_begin = 40.0
 fog_depth_end = 180.0

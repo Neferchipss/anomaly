@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
 [ext_resource type="PackedScene" path="res://levels/props/skill_terminal.tscn" id="90_skillterm"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_ground.png" id="l2d_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="l2d_metal"]
 [ext_resource type="Script" path="res://levels/level2/kit_lite/crusher_pit_batch.gd" id="22_batch"]
+[ext_resource type="Sky" path="res://levels/sky/sky_l2.tres" id="sky_painted"]
 
 [sub_resource type="ShaderMaterial" id="m_rust"]
 shader = ExtResource("20_surface")
@@ -122,24 +123,17 @@ disable_fog = true
 [sub_resource type="BoxShape3D" id="shape_window_guard"]
 size = Vector3(8, 4.5, 0.3)
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.30, 0.42, 0.46, 1)
-sky_horizon_color = Color(0.85, 0.52, 0.32, 1)
-ground_horizon_color = Color(0.55, 0.45, 0.36, 1)
-ground_bottom_color = Color(0.4, 0.33, 0.27, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("sky_painted")
+sky_rotation = Vector3(0, -0.349066, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.82, 0.72, 0.62, 1)
 ambient_light_energy = 0.6
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.78, 0.55, 0.42, 1)
+fog_light_color = Color(0.8, 0.408, 0.298, 1)
+fog_sky_affect = 0.0
 fog_density = 0.2
 fog_depth_begin = 50.0
 fog_depth_end = 220.0

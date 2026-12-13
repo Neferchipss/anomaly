@@ -6,25 +6,19 @@
 [ext_resource type="Script" path="res://levels/props/grapple_point.gd" id="3_6fgnj"]
 [ext_resource type="Script" path="res://art/env/level4/yard_prop.gd" id="4_0iclg"]
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="5_4r6xy"]
-
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.36, 0.42, 0.48, 1)
-sky_horizon_color = Color(0.8, 0.74, 0.66, 1)
-ground_bottom_color = Color(0.35, 0.34, 0.33, 1)
-ground_horizon_color = Color(0.5, 0.48, 0.45, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
+[ext_resource type="Sky" path="res://levels/sky/sky_l3.tres" id="sky_painted"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("sky_painted")
+sky_rotation = Vector3(0, -0.523599, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.72, 0.72, 0.74, 1)
 ambient_light_energy = 0.42
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.62, 0.6, 0.58, 1)
+fog_light_color = Color(0.471, 0.361, 0.376, 1)
+fog_sky_affect = 0.0
 fog_density = 0.2
 fog_depth_begin = 60.0
 fog_depth_end = 260.0
