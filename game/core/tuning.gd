@@ -892,6 +892,12 @@ var aim_assist_slowdown: float:
 @export_range(5.0, 100.0, 0.5) var grapple_state_scan_range_m: float = 40.0
 ## Press buffer window so mid-air chaining fires on the first valid tick.
 @export_range(0.0, 0.5, 0.01) var grapple_input_buffer_s: float = 0.12
+## Ledge mantle (#728): how far up a snagged pull may lift the player to clear a lip.
+@export_range(0.0, 3.0, 0.1) var grapple_mantle_max_up_m: float = 1.2
+## Ledge mantle: how far forward, along the pull, the player is set down past the lip.
+@export_range(0.1, 2.0, 0.1) var grapple_mantle_forward_m: float = 0.6
+## Ledge mantle: share of the pull that must be done before a snag may mantle.
+@export_range(0.0, 1.0, 0.05) var grapple_mantle_min_progress: float = 0.7
 ## Outward vertical FOV kick during a grapple pull.
 @export_range(0.0, 20.0, 0.5) var grapple_fov_kick_deg: float = 6.0
 ## Seconds to ease camera FOV back to `player_fov_deg` after release.
