@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cijqkib65jpnu"
 path.s3tc="res://.godot/imported/padlock.png-a15cc76ea6ac8781f2e609487fe39588.s3tc.ctex"
-path.etc2="res://.godot/imported/padlock.png-a15cc76ea6ac8781f2e609487fe39588.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/props/sam3d/textures/padlock.png"
-dest_files=["res://.godot/imported/padlock.png-a15cc76ea6ac8781f2e609487fe39588.s3tc.ctex", "res://.godot/imported/padlock.png-a15cc76ea6ac8781f2e609487fe39588.etc2.ctex"]
+dest_files=["res://.godot/imported/padlock.png-a15cc76ea6ac8781f2e609487fe39588.s3tc.ctex"]
 
 [params]
 
