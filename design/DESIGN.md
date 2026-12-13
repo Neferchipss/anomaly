@@ -1,4 +1,4 @@
-# Anomaly — design document
+# DEADPUMP — design document
 
 <!-- Nefer fills this in with the orchestrator; Nefer approves every change.
      The orchestrator plans every task from this file. Anything not written here doesn't get built.
