@@ -175,7 +175,8 @@ func _merged_mesh(src: Mesh) -> Mesh:
 			_merged[id] = [src, src]
 			return src
 		var band: String = L3Detail.prop_band(glb_path.get_file(), key)
-		var banded: bool = not band.is_empty()  # detail bands read the glb UVs (metres), so those keep their own surface
+		# detail bands read the glb UVs (metres) and SAM 3D models their own texture, so those keep their own surface
+		var banded: bool = not band.is_empty() or key.begins_with(Sam3dLook.PREFIX)
 		var gk: String = (band + "|" + key) if banded else ("|nl" if key.ends_with("_nl") else "|")
 		if not groups.has(gk):
 			groups[gk] = _new_group()
@@ -266,6 +267,7 @@ func _banded_material(gk: String) -> Material:
 	m.set_shader_parameter("albedo_color", LOOK.get(key, FALLBACK_COLOR))
 	m.set_shader_parameter("roughness_value", 0.92)
 	m.set_shader_parameter("specular_strength", 0.1)
+	Sam3dLook.apply(m, key)
 	_cache[ck] = m
 	return m
 

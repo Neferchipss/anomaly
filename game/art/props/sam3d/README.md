@@ -43,3 +43,15 @@ Batch 2 (#927), build with `.swarm/blender.json` `{"script": ..., "only": [...]}
 - `crate_stack`: the crates were open-topped. `CAPS` in `sam3d_build.py` adds a quad over the top crate and one over the two bottom crates in the lift's own frame; they take the colour of a plain wall plank (the face nearest the median wall colour).
 - `fuel_pump`, `car_battery`, `generator` and `grapple_anchor` were repainted from red to rust (`DERED`): red is reserved for Rage. The generator's blue knob stays.
 - `water_tank` is the v3 lift (horizontal tank on saddle blocks); the old stilt tank was never used.
+
+Batch 3 (#1675), from `nano_banana_3` images. Shape fixes are in `SHAPE` in `sam3d_build.py`. In the arenas the kit prop scripts draw these GLBs (`Sam3dLook` gives them their texture), so placements keep the kit's light and the arena's own collision boxes:
+
+| prop | size (m) | tris | texture | collision in the scene |
+|---|---|---|---|---|
+| wreck_bus | 10.15 × 2.88 × 2.46 | 4800 | 1024² | box |
+| wreck_truck | 2.44 × 5.00 × 2.08 | 3800 | 1024² | box |
+| market_cart | 2.90 × 1.54 × 1.78 | 3600 | 1024² | box |
+| dead_tree | 3.79 × 3.19 × 4.20 | 2400 | 1024² | none |
+| rubble_pile | 2.10 × 2.08 × 0.73 | 1498 | 1024² | none |
+
+The bus, tree, rubble and truck have their base sunk 5 to 25 cm (`SINK`), so they sit in the ground on a slope.
