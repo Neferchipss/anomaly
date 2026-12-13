@@ -77,6 +77,7 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed, `player_died`), `input-actions` (core), `restart` (group `&"death_screen"`, `Events.restart_requested`, `Events.player_respawned`).
 
 ## Gotchas
+- `MetalPlate` / `PlateLabel` set font and font size 26 in `_init`: in a `.tscn` put `script = ...` **above** `theme_override_font_sizes/...`, or the size is silently lost (#2031).
 - A theme colour changed inside a Control's `draw` signal is never repainted (the redraw request is ignored): connect with `CONNECT_DEFERRED` (`ui/kit/metal_plate.gd`, #2014).
 - A Ledger Secret's id is `l<N>_tool`, not the tool's id: the page maps level -> tool in `ledger_page.gd` `SECRET_TOOLS`; keep it equal to the `tool` values in the level Ledger scenes.
 - **Pad B / A:** Godot 4.6's built-in `ui_cancel` has only Escape and `ui_accept` only Enter/Space (no pad button; checked headless in #1087). On the title screen `MainMenu._enter_tree` adds A and B to them and `_exit_tree` removes them, so a screen under the title menu backs out on `ui_cancel` alone. In a level they are on no `ui_*` action: a screen there handles `JOY_BUTTON_B` / `JOY_BUTTON_A` itself (see below), and never add them to the input map globally (it breaks the pause card, death screen and level-clear card). A screen reachable from both (Options, Upgrades) handles both. Godot's `HSlider` ignores d-pad/stick events, so a screen with sliders steps them itself (`OptionsMenu._step_focused_slider`).
