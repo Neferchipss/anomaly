@@ -3,6 +3,11 @@ extends Node3D
 ## shoots the padlock so the same views show the way back open. Not part of the game.
 
 
+## Loaded here, not in the .tscn: `test_hook_neighbours` scans every level scene and would count a second copy.
+func _ready() -> void:
+	add_child((load("res://levels/level3/level_3.tscn") as PackedScene).instantiate())
+
+
 func _process(_delta: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	var gate: L3Shortcut = find_child("ShortcutYard", true, false) as L3Shortcut
