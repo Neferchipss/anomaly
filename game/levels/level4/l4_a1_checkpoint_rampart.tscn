@@ -1647,7 +1647,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10.8)
 shape = SubResource("trigger_shape")
 
 [node name="CheckpointSpawn" type="Marker3D" parent="Arena" unique_id=739533071]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 15.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 11.5)
 
 [node name="Doors" type="Node3D" parent="Arena" unique_id=1243606352]
 
@@ -1738,7 +1738,7 @@ distance_fade_begin = 25.0
 spot_angle = 38.0
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1412215298 instance=ExtResource("26_1fbq6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 17.6)
 floor_constant_speed = true
 floor_snap_length = 0.3
 script = ExtResource("27_2dl3e")

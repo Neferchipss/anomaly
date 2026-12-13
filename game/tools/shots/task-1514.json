@@ -1,0 +1,10 @@
+{
+  "scene": "res://levels/level1/proof/loopback_proof.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-1514-gate-locked", "position": [-0.3, -4.8, -204.2], "look_at": [0, -5.0, -198.9], "settle_frames": 30 },
+    { "name": "task-1514-ledge-locked", "position": [-1.2, -8.0, -216.0], "look_at": [0, -6.0, -206.0], "settle_frames": 30 },
+    { "name": "task-1514-gate-open", "position": [0.3, -4.8, -204.2], "look_at": [0, -5.0, -198.9], "settle_frames": 90 },
+    { "name": "task-1514-ledge-open", "position": [1.2, -8.0, -216.0], "look_at": [0, -6.0, -206.0], "settle_frames": 30 }
+  ]
+}
