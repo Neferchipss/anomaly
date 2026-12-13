@@ -70,9 +70,8 @@ var _view: EnemyModelView
 @onready var _shade: Control = %Shade
 @onready var _border: Control = %Border
 @onready var _view_slot: Control = %ViewSlot
-@onready var _name_plate: Control = %NamePlate
+@onready var _name_plate: Label = %NamePlate
 @onready var _card: Control = %Card
-@onready var _name: Label = %NameLabel
 @onready var _line: Label = %LineLabel
 @onready var _facts: Label = %FactsLabel
 @onready var _beat: Label = %BeatLabel
@@ -248,7 +247,7 @@ func _open(id: StringName, entry: Dictionary) -> void:
 	_open_s = 0.0
 	_armed = false
 	_view.show_entry(entry)
-	_name.text = entry["name"]
+	_name_plate.text = entry["name"]
 	_line.text = entry["line"]
 	_facts.text = CodexEntries.facts(entry, _view.weakpoint_ids)
 	_beat.text = entry["beat"]

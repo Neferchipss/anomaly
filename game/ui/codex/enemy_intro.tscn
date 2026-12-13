@@ -2,6 +2,15 @@
 
 [ext_resource type="Script" path="res://ui/codex/enemy_intro.gd" id="1_script"]
 [ext_resource type="Script" path="res://ui/codex/comic_frame.gd" id="2_frame"]
+[ext_resource type="Script" path="res://ui/kit/plate_label.gd" id="3_plate"]
+[ext_resource type="Theme" path="res://ui/kit/deadpump_theme.tres" id="4_theme"]
+[ext_resource type="FontFile" path="res://ui/kit/fonts/saira.woff2" id="5_saira"]
+
+[sub_resource type="FontVariation" id="body_font"]
+base_font = ExtResource("5_saira")
+variation_opentype = {
+2003265652: 600
+}
 
 [sub_resource type="Gradient" id="shade_gradient"]
 offsets = PackedFloat32Array(0, 0.6, 1)
@@ -11,47 +20,6 @@ colors = PackedColorArray(0.078, 0.047, 0.06, 0.88, 0.078, 0.047, 0.06, 0.55, 0.
 gradient = SubResource("shade_gradient")
 width = 256
 height = 8
-
-[sub_resource type="StyleBoxFlat" id="name_plate"]
-content_margin_left = 30.0
-content_margin_top = 6.0
-content_margin_right = 30.0
-content_margin_bottom = 10.0
-bg_color = Color(0.93, 0.89, 0.82, 1)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.078, 0.063, 0.071, 1)
-shadow_color = Color(0.835, 0.345, 0.475, 0.55)
-shadow_size = 16
-
-[sub_resource type="StyleBoxFlat" id="text_plate"]
-content_margin_left = 22.0
-content_margin_top = 12.0
-content_margin_right = 22.0
-content_margin_bottom = 12.0
-bg_color = Color(0.2, 0.11, 0.14, 0.97)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.957, 0.925, 0.875, 0.8)
-shadow_color = Color(0.078, 0.063, 0.071, 0.8)
-shadow_size = 1
-shadow_offset = Vector2(6, 7)
-
-[sub_resource type="StyleBoxFlat" id="fight_plate"]
-content_margin_left = 34.0
-content_margin_top = 8.0
-content_margin_right = 34.0
-content_margin_bottom = 8.0
-bg_color = Color(0.25, 0.14, 0.17, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.89, 0.92, 1)
 
 [node name="EnemyIntro" type="CanvasLayer"]
 process_mode = 3
@@ -116,22 +84,20 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2_frame")
 
-[node name="NamePlate" type="PanelContainer" parent="Root"]
+[node name="NamePlate" type="Label" parent="Root"]
+script = ExtResource("3_plate")
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 56.0
-offset_top = 56.0
-offset_right = 476.0
-offset_bottom = 152.0
+offset_left = 48.0
+offset_top = 52.0
+offset_right = 508.0
+offset_bottom = 160.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("name_plate")
-
-[node name="NameLabel" type="Label" parent="Root/NamePlate"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.078, 0.063, 0.071, 1)
-theme_override_font_sizes/font_size = 52
-vertical_alignment = 1
+theme_override_font_sizes/font_size = 54
+kind = "enamel"
+seed = 3
+slant_deg = 3.0
+glow = true
 
 [node name="Card" type="Control" parent="Root"]
 unique_name_in_owner = true
@@ -150,58 +116,55 @@ offset_bottom = 560.0
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="LinePlate" type="PanelContainer" parent="Root/Card/Text"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("text_plate")
-
-[node name="LineLabel" type="Label" parent="Root/Card/Text/LinePlate"]
+[node name="LineLabel" type="Label" parent="Root/Card/Text"]
+script = ExtResource("3_plate")
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
-theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
+kind = "enamel"
+seed = 7
+theme_override_fonts/font = SubResource("body_font")
+theme_override_font_sizes/font_size = 21
 
-[node name="FactsPlate" type="PanelContainer" parent="Root/Card/Text"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("text_plate")
-
-[node name="FactsLabel" type="Label" parent="Root/Card/Text/FactsPlate"]
+[node name="FactsLabel" type="Label" parent="Root/Card/Text"]
+script = ExtResource("3_plate")
 unique_name_in_owner = true
 layout_mode = 2
+autowrap_mode = 3
+kind = "shut"
+seed = 11
+theme_override_fonts/font = SubResource("body_font")
+theme_override_font_sizes/font_size = 19
 theme_override_colors/font_color = Color(1, 0.698, 0.122, 1)
-theme_override_font_sizes/font_size = 20
-autowrap_mode = 3
 
-[node name="BeatPlate" type="PanelContainer" parent="Root/Card/Text"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("text_plate")
-
-[node name="BeatLabel" type="Label" parent="Root/Card/Text/BeatPlate"]
+[node name="BeatLabel" type="Label" parent="Root/Card/Text"]
+script = ExtResource("3_plate")
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
-theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
+kind = "rust"
+seed = 5
+theme_override_fonts/font = SubResource("body_font")
+theme_override_font_sizes/font_size = 19
 
-[node name="FightPlate" type="PanelContainer" parent="Root/Card"]
+[node name="FightPlate" type="Label" parent="Root/Card"]
+script = ExtResource("3_plate")
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 56.0
-offset_top = -108.0
-offset_right = 226.0
+offset_top = -112.0
+offset_right = 236.0
 offset_bottom = -48.0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("fight_plate")
-
-[node name="FightLabel" type="Label" parent="Root/Card/FightPlate"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
-theme_override_font_sizes/font_size = 30
 text = "FIGHT"
 horizontal_alignment = 1
+theme_override_font_sizes/font_size = 32
+kind = "powered"
+seed = 2
+slant_deg = 4.0
 
 [node name="HintLabel" type="Label" parent="Root/Card"]
 unique_name_in_owner = true
@@ -209,11 +172,13 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 246.0
+offset_left = 256.0
 offset_top = -90.0
 offset_right = 560.0
 offset_bottom = -66.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
 theme_override_font_sizes/font_size = 16
+theme = ExtResource("4_theme")
+theme_type_variation = &"Body"
 text = "PRESS ANY KEY OR BUTTON"
