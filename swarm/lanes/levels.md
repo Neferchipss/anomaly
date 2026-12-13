@@ -45,6 +45,7 @@ The arenas and the paths between them: greybox layout, navigation meshes, grappl
 | Level 3: A1 `l3_a1_slanted_bazaar`, A2 `l3_a2_overpass_plaza`; connectors `l3_c3a_shanty_overpass`, `l3_c3b_blast_breach` | `game/levels/level3/` |
 | Level 4: A1 `l4_a1_checkpoint_rampart`, A2 `l4_a2_killing_yard`; connectors `l4_c4a_perimeter_trench`, `l4_c4b_armory_gallery` | `game/levels/level4/` |
 | Level 5: A1 `l5_a1_furnace_foundry`, boss stage `l5_boss_heart`; connectors `l5_c5a_breach_intake`, `l5_c5b_spine_catwalk` | `game/levels/level5/` |
+| Boss stage (#1512): `boss_stage.tscn` / `.gd` = the untouched `l5_boss_heart.tscn` as `BossHall` (keep it at the origin: the slag ring is measured from there) + screens and audio; emits `level_completed(&"boss")` | `game/levels/boss/` |
 | Arena controller, doors, wave data | `game/levels/arena/` |
 | Shared props (grapple point, blast shutter, spawn chute, furnace vent) | `game/levels/props/` |
 | Test and proof scenes (`test_arena`, `arena_demo`, vent loops); `m2/m2_arena` is the old greybox arena | `game/levels/test/`, `game/levels/m2/` |
@@ -65,6 +66,9 @@ Level 5 has one real arena plus the boss stage. The cut list in DESIGN.md -> "De
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
+- CSG collision is a hollow trimesh, so `test_arena_topology.gd` counts floor cells *inside* walls and reports them as dead ends. Bake the arena before changing a layout for a pocket: all nine Rampart "dead ends" were these (#1792).
+- The Rampart's blockout holds its `NavRegion`/`NavLinks` nodes, so a re-bake keeps them (re-bake the navmesh after).
+- Baked boxes count an exact touch: a query box that only met a parapet top now hits it (the Rampart bridge hook moved up 2 cm).
 - Lighter kit pieces (#1793): `make_kit_lite.py` drops bolt-sized parts before any collapse. A collapse smears the panel lines of a walked-on deck. After rebuilding a `kit_lite/` glb, run a headless test (it imports) before `capture`, or the shots show the old mesh.
 - **Arena navmesh (#800):** after moving or adding walls, cover, ramps or spawn points in a combat arena, re-bake with `levels/nav/bake_navmesh.gd` (writes `<arena>_navmesh.res` and `levels/nav/<arena>_navlinks.tscn`; workers can call `bake_all(tree)` from a temporary test file) and run `test_level_navigation.gd`. Re-baking a CSG-baked piece with `tools/bake_csg.gd` drops the `NavRegion`/`NavLinks` nodes: add them back. Enemy bodies squeeze through gaps of 0.85 m, the navmesh needs more than 1 m; the bake links such squeezes and drops off roofs. New arenas go into the `ARENAS` list of both files. An assembled level is one navigation map: each `NavRegion` carries `levels/nav/nav_region.gd`, which keeps it on the map only while the player is in that arena. The Hanging Derrick has no navmesh on purpose (NEFER), so its enemies walk straight. A link or other helper scene must not sit in `levels/level<n>/` under an `l<n>_` name: several tests treat every such file as an arena.
 - The Level 1 blockouts have drifted from their baked scenes (door `start_locked`, a moved crate, the `--scope` pieces), so a plain re-bake overwrites hand edits. Bake to `proof_out/` with `--scope=Geometry/WreckLandmark` and `--scope=Geometry/Walls/EntryAlcoveWallBack` (A2: `EntryTunnelBack`), compare, and copy over only what you changed (#1794).

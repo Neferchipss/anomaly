@@ -12,10 +12,7 @@ const TIMINGS_PATH := "res://tests/shard_timings.json"
 # runner's PR), keyed by the .gd line that raises them: such an error prints WARN instead of FAIL wherever it shows,
 # in a test method or between files (#1667). A key can also be a test name ("file.gd::test_method"): then every
 # script error in that test warns.
-const COMPOSITOR_PREDELETE := "game bug: CompositorComicOutline/CompositorComicGrain._notification(PREDELETE) calls _cleanup_compute() on a null instance when the effect is freed"
 const KNOWN_SCRIPT_ERRORS := {
-	"res://shaders/comic/compositor_comic_outline.gd:56": COMPOSITOR_PREDELETE,
-	"res://shaders/comic/compositor_comic_grain.gd:28": COMPOSITOR_PREDELETE,
 	"res://player/abilities/satchel_charge.gd:166": "game bug: SatchelCharge._follow_stuck_body compares stuck_body.get(&\"is_dead\") == true, but ArenaStandinEnemy.is_dead is a method, so get() returns a Callable and the compare errors every frame",
 }
 
