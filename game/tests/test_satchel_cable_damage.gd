@@ -31,9 +31,9 @@ func test_cabled_enemy_takes_a_quarter_of_the_satchel_damage() -> void:
 	var start_plain: float = _health(plain)
 	if not is_equal_approx(start_cabled, 60.0) or not is_equal_approx(start_plain, 60.0):
 		fail("setup: Claws should start at 60 HP (%.1f, %.1f)" % [start_cabled, start_plain])
-	# 2.5 m into a 5 m radius at 80 peak: 40 raw damage
-	satchel.call(&"_damage_target_with_falloff", cabled, cabled.global_position, cabled.global_position, 2.5, 5.0, 80.0)
-	satchel.call(&"_damage_target_with_falloff", plain, plain.global_position, plain.global_position, 2.5, 5.0, 80.0)
+	# 4 m away: halfway from the 3 m full-damage core to the 5 m edge, so 80 peak gives 40 raw damage
+	satchel.call(&"_damage_target_with_falloff", cabled, cabled.global_position, cabled.global_position, 4.0, 5.0, 80.0)
+	satchel.call(&"_damage_target_with_falloff", plain, plain.global_position, plain.global_position, 4.0, 5.0, 80.0)
 	var lost_cabled: float = start_cabled - _health(cabled)
 	var lost_plain: float = start_plain - _health(plain)
 	if not is_equal_approx(_health(cabled), 50.0):
