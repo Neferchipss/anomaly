@@ -18,6 +18,7 @@ const JOIN_PAINT: Dictionary = {
 	"Joins/CisternWest": CISTERN_WALL, "Joins/CisternEast": CISTERN_WALL, "Joins/CisternHeader": CISTERN_WALL,
 	"Joins/ExitSideWest": CISTERN_WALL, "Joins/ExitSideEast": CISTERN_WALL,
 	"Joins/BasinWest": BASIN_WALL, "Joins/BasinEast": BASIN_WALL, "Joins/BasinHeader": BASIN_WALL,
+	"LoopBack/GateFillWest": BASIN_WALL, "LoopBack/GateFillEast": BASIN_WALL, "LoopBack/GateFillTop": BASIN_WALL,
 	"Joins/GapJoins/TerraceWest": BASIN_WALL, "Joins/GapJoins/TerraceEast": BASIN_WALL,
 	"Joins/GapJoins/EntryWest": GAP_WALL, "Joins/GapJoins/EntryEast": GAP_WALL,
 	"Joins/GapJoins/EntryHeader": GAP_WALL,

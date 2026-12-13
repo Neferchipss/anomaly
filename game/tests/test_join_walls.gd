@@ -2,11 +2,15 @@ extends RefCounted
 ## #1774: the filler walls that close the joins between arenas wear the painted wall material of the arena
 ## beside them, never a plain colour.
 
-## level -> [node holding the join walls, how many]
+## level -> [node holding the join walls, how many (with the EXTRA ones)]
 const LEVELS := {
-	"res://levels/level1/level_1.tscn": ["Joins", 16],
+	"res://levels/level1/level_1.tscn": ["Joins", 19],
 	"res://levels/level2/level_2.tscn": ["Joins", 4],
 	"res://levels/level3/level_3.tscn": ["Seams", 3],
+}
+## Filler walls around a doorway that live outside that node (#1514's gate).
+const EXTRA := {
+	"res://levels/level1/level_1.tscn": ["LoopBack/GateFillWest", "LoopBack/GateFillEast", "LoopBack/GateFillTop"],
 }
 
 var _failed: Array[String] = []
@@ -24,6 +28,8 @@ func test_no_join_wall_is_a_plain_colour() -> void:
 		await tree.process_frame
 		await tree.process_frame
 		var walls: Array = level.get_node(NodePath(String(LEVELS[path][0]))).find_children("*", "CSGBox3D", true, false)
+		for extra: String in EXTRA.get(path, []):
+			walls.append(level.get_node(NodePath(extra)))
 		if walls.size() != int(LEVELS[path][1]):
 			fail("%s: %d join walls, wanted %d" % [path, walls.size(), LEVELS[path][1]])
 		for wall: CSGBox3D in walls:
