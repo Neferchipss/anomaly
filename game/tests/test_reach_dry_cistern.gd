@@ -125,7 +125,6 @@ func test_props_are_solid_apart_and_grounded() -> void:
 		["north-west tree", Vector3(-11.0, -4.0, -184.7), Vector3(-13.0, -4.0, -184.7)],
 		["cistern rubble", Vector3(-7.2, -5.0, -162.3), Vector3(-7.2, -6.2, -162.3)],
 		["pump head", Vector3(11.0, -4.0, -166.0), Vector3(13.0, -4.0, -166.0)],
-		["pump shelf", Vector3(8.0, -4.5, -181.0), Vector3(8.0, -4.5, -184.5)],
 		["wall pipe", Vector3(12.5, -4.5, -181.5), Vector3(13.8, -4.5, -181.5)],
 	]:
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(probe[1], probe[2])).is_empty():
@@ -147,6 +146,17 @@ func test_props_are_solid_apart_and_grounded() -> void:
 	var bottom: float = _solid_box(lamp).position.y
 	if bottom > 0.4:
 		fail("the street lamp floats %.2f m up" % bottom)
+	# The north pump shelf jutted over the north-east ramp at head height.
+	for part: Node in scene.get_node("A1DryCistern/Dressing/PumpShelf_North").find_children("*", "MeshInstance3D", true, false):
+		var mesh := part as MeshInstance3D
+		var low: float = (mesh.global_transform * mesh.get_aabb()).position.y
+		if low < -3.2:
+			fail("the pump shelf hangs over the ramp at y %.2f" % low)
+			break
+	# Rubble mounds stood inside the west and east spawn chutes.
+	for heap: String in ["Rubble5", "Rubble6"]:
+		if scene.get_node_or_null("A1DryCistern/Dressing/%s" % heap) != null:
+			fail("%s is back inside a spawn chute" % heap)
 	# The sluice gates stuck out half a metre from the south wall.
 	for gate: String in ["SluiceGate_SW", "SluiceGate_SE"]:
 		var z: float = (scene.get_node("A1DryCistern/Dressing/%s" % gate) as Node3D).global_position.z
