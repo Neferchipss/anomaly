@@ -29,6 +29,13 @@ const BOARD_COLORS := {
 	&"level_5": [Color("2f393b"), Color("cda67d")],
 }
 const SALVAGE_SLOTS := 12
+## The tool each level's Tool Secret needs: the `tool` values in the level Ledger scenes (the Secret's
+## id is `l<N>_tool`, not the tool). Level 5's is `any` and Level 4 has none, so they show no icon.
+const MISSING_SECRET_TOOLS: Dictionary[StringName, StringName] = {
+	&"level_1": &"grapple",
+	&"level_2": &"grapple",
+	&"level_3": &"satchel",
+}
 const LABEL_TITLE := "Ledger"
 const LABEL_CLOSE := "Back"
 const LABEL_POINT_EARNED := "Point earned"
@@ -174,7 +181,8 @@ func _secret_slots(found: Dictionary) -> Array[Dictionary]:
 		{"found": open_found, "name": Hints.SECRET_OPEN_NAME if open_found else Hints.MISSING_NAME,
 			"hint": "" if open_found else Hints.secret_hint(level_id, false)},
 		{"found": tool_found, "name": Hints.SECRET_TOOL_NAME if tool_found else Hints.MISSING_NAME,
-			"hint": "" if tool_found else Hints.secret_hint(level_id, true), "tool": tool_id},
+			"hint": "" if tool_found else Hints.secret_hint(level_id, true),
+			"tool": tool_id if tool_found else MISSING_SECRET_TOOLS.get(level_id, &"")},
 	]
 
 
@@ -291,11 +299,6 @@ func _slot_node(slot: Dictionary) -> Control:
 		plate.bg_color = TAN
 		plate.set_content_margin_all(3)
 		name_label.add_theme_stylebox_override("normal", plate)
-		var tool_id: StringName = slot.get("tool", &"")
-		if tool_id != &"" and tool_icon_visible(tool_id):
-			var icon := _label("⚙", 15, TAN)
-			icon.name = "ToolIcon"
-			node.add_child(icon)
 	else:
 		var plate := StyleBoxFlat.new()
 		plate.bg_color = Color("2a2326")
@@ -310,6 +313,10 @@ func _slot_node(slot: Dictionary) -> Control:
 		# The same dark plate as the name, so the hint reads on every board colour.
 		hint.add_theme_stylebox_override("normal", plate)
 		node.add_child(hint)
+	if tool_icon_visible(slot.get("tool", &"")):
+		var icon := _label("⚙", 15, TAN)
+		icon.name = "ToolIcon"
+		node.add_child(icon)
 	if slot.get("model", false):
 		if found:
 			var art: Control = _nailed_model(str(slot.get("mesh_id", "")))
