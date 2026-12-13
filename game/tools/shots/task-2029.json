@@ -1,5 +1,5 @@
 {
-  "scene": "res://tools/shots/proof-2029/title_proof.tscn",
+  "scene": "res://ui/menu/proof/title_proof.tscn",
   "output_dir": "res://proof_out",
   "width": 1280,
   "height": 720,
