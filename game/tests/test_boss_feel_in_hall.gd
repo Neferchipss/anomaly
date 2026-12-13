@@ -42,7 +42,7 @@ func test_hall_has_feel_layer_and_it_only_moves_visual_nodes() -> void:
 	var lights: Array[Node] = tree.get_nodes_in_group(&"boss_hall_light")
 	var ribs: Array[Node] = tree.get_nodes_in_group(&"boss_rib")
 	var girders: Array[Node] = tree.get_nodes_in_group(&"boss_girder")
-	_check(lights.size() >= 8, "only %d hall lights" % lights.size())
+	_check(lights.size() >= 5, "only %d hall lights" % lights.size())  # #798: core + 4 ring lamps
 	_check(ribs.size() >= 8, "only %d ribs" % ribs.size())
 	_check(girders.size() >= 2, "only %d girders" % girders.size())
 	var before: Dictionary = {}
