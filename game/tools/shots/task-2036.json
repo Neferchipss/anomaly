@@ -1,0 +1,16 @@
+{
+  "output_dir": "res://proof_out",
+  "width": 1920, "height": 1080,
+  "initial_settle_frames": 10,
+  "shots": [
+    {"name": "task-2036-p05-start", "spawn_scene": "res://ui/cinematic/opening/page2/proof/p05_start.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12},
+    {"name": "task-2036-p05-mid", "spawn_scene": "res://ui/cinematic/opening/page2/proof/p05_mid.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12},
+    {"name": "task-2036-p05-end", "spawn_scene": "res://ui/cinematic/opening/page2/proof/p05_end.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12},
+    {"name": "task-2036-p06-start", "spawn_scene": "res://ui/cinematic/opening/page2/proof/p06_start.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12},
+    {"name": "task-2036-p06-mid", "spawn_scene": "res://ui/cinematic/opening/page2/proof/p06_mid.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12},
+    {"name": "task-2036-p06-end", "spawn_scene": "res://ui/cinematic/opening/page2/proof/p06_end.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12},
+    {"name": "task-2036-p07-start", "spawn_scene": "res://ui/cinematic/opening/page2/proof/p07_start.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12},
+    {"name": "task-2036-p07-mid", "spawn_scene": "res://ui/cinematic/opening/page2/proof/p07_mid.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12},
+    {"name": "task-2036-p07-end", "spawn_scene": "res://ui/cinematic/opening/page2/proof/p07_end.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12}
+  ]
+}
