@@ -21,8 +21,8 @@ func test_main_menu_masthead_and_initial_focus() -> void:
 	var menu: Control = await _spawn_menu()
 
 	var title_label: Label = menu.get_node("%TitleLabel") as Label
-	if title_label == null or title_label.text != "ANOMALY":
-		fail("expected masthead TitleLabel 'ANOMALY', got '%s'" % (title_label.text if title_label != null else "null"))
+	if title_label == null or title_label.text != "DEADPUMP":
+		fail("expected masthead TitleLabel 'DEADPUMP', got '%s'" % (title_label.text if title_label != null else "null"))
 
 	var play_btn: Button = menu.get_node("%PlayButton") as Button
 	var demos_btn: Button = menu.get_node("%DemosButton") as Button

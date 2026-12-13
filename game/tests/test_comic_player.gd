@@ -242,3 +242,77 @@ func test_freeing_mid_comic_leaves_nothing_behind() -> void:
 		fail("freeing left %d orphan nodes" % (after - before))
 	if _tree().root.get_child_count() != root_children:
 		fail("freeing left nodes on the root")
+
+
+func _two_panels(leads: int, black_hold: float = 0.0) -> ComicScript:
+	var script: ComicScript = _one_panel(2.0)
+	var first: ComicPanel = script.pages[0].panels[0]
+	first.transition = leads as ComicPanel.Transition
+	first.black_hold = black_hold
+	var second: ComicPanel = first.duplicate()
+	second.transition = ComicPanel.Transition.PANEL_BREAK
+	second.black_hold = 0.0
+	script.pages[0].panels.append(second)
+	return script
+
+
+## The final script: a 0.2 s blink between panels, inside the panel's time.
+func test_blink_closes_and_opens_around_the_cut() -> void:
+	var player: Node = await _spawn()
+	player.play(_two_panels(ComicPanel.Transition.BLINK))
+	await _run_to(player, 1.8)
+	if player.lids_closed() != 0.0:
+		fail("eyes must be open before the blink, %.2f" % player.lids_closed())
+	await _run_to(player, 1.99)
+	if player.lids_closed() < 0.8:
+		fail("eyes must be shut at the cut, %.2f" % player.lids_closed())
+	await _run_to(player, 2.2)
+	if player.index != 1 or player.lids_closed() != 0.0:
+		fail("eyes must be open again on the next panel, index %d, %.2f" % [player.index, player.lids_closed()])
+	await _free(player)
+
+
+## The final script: page 3 ends with one long blink and 1 s of black.
+func test_black_hold_keeps_the_eyes_shut_for_a_second() -> void:
+	var player: Node = await _spawn()
+	player.play(_two_panels(ComicPanel.Transition.BLINK, 1.0))
+	for at: float in [1.05, 1.5, 1.95]:
+		await _run_to(player, at)
+		if player.index != 0 or player.lids_closed() < 0.99:
+			fail("black must hold from 1.0 to 2.0 s, at %.2f closed %.2f" % [at, player.lids_closed()])
+	await _free(player)
+
+
+## The final script: page 2 ends through full white.
+func test_white_out_fills_the_screen_then_clears_and_is_softer_with_reduce_flashing() -> void:
+	for reduced: bool in [false, true]:
+		var player: Node = await _spawn()
+		player.settings.set_value(&"reduce_flashing", reduced)
+		player.play(_two_panels(ComicPanel.Transition.WHITE_OUT))
+		await _run_to(player, 1.99)
+		var peak: float = player.white_amount()
+		if (not reduced and peak < 0.95) or (reduced and (peak > 0.5 or peak < 0.4)):
+			fail("white at the cut %.2f (reduced %s)" % [peak, reduced])
+		await _run_to(player, 2.6)
+		if player.white_amount() != 0.0:
+			fail("white must clear, %.2f" % player.white_amount())
+		player.settings.set_value(&"reduce_flashing", false)
+		await _free(player)
+
+
+func test_black_page_gutters_are_pure_black_and_the_beat_adds_no_colour() -> void:
+	var script: ComicScript = _one_panel(5.0)
+	script.pages[0].background = ComicPage.Background.BLACK
+	script.pages[0].panels[0].pulse_on_beat = true
+	var player: Node = await _spawn()
+	player.play(script)
+	await _run_to(player, 0.2)
+	var view: ComicPanelView = player.current_view()
+	var background := view.get_parent().get_child(0) as ColorRect
+	if background.color != Color.BLACK:
+		fail("gutters must be pure black, got %s" % background.color)
+	var before: Color = view.border_now()
+	player.on_beat()
+	if view.border_now() != before:
+		fail("a beat must not recolour the border (amber is reserved), got %s" % view.border_now())
+	await _free(player)

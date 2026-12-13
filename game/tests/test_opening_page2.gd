@@ -42,3 +42,24 @@ func test_page2_panels_have_shot_and_panel_animation_of_script_length() -> void:
 				fail("%s camera does not move" % path)
 		panel.queue_free()
 		await tree.process_frame
+
+
+## The black (eyes shut) and white (page turn) washes must fill the frame, or they never show.
+func test_page2_washes_cover_the_frame() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for path: String in ["res://ui/cinematic/opening/p06.tscn", "res://ui/cinematic/opening/p07.tscn"]:
+		# As the comic player holds it: in a SubViewport that is sized after the scene is added.
+		var frame := SubViewport.new()
+		tree.root.add_child(frame)
+		var panel := (load(path) as PackedScene).instantiate() as Node3D
+		frame.add_child(panel)
+		frame.size = Vector2i(1920, 1080)
+		await tree.process_frame
+		var washes := panel.find_children("*", "ColorRect", true, false)
+		if washes.size() != 1:
+			fail("%s has %d washes" % [path, washes.size()])
+		for wash: ColorRect in washes:
+			if not wash.size.is_equal_approx(Vector2(1920, 1080)):
+				fail("%s wash is %s in a 1920x1080 frame" % [path, wash.size])
+		frame.queue_free()
+		await tree.process_frame

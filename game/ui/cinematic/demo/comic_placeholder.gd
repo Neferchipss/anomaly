@@ -116,7 +116,7 @@ func _build_figure() -> void:
 	# Long enough to run past the panel's right edge.
 	_box(Vector3(3.6, 0.28, 0.28), Vector3(1.9, 1.25, 0.45), Color(0.66, 0.7, 0.74), gun)
 	_box(Vector3(0.3, 0.55, 0.25), Vector3(0.6, 0.95, 0.45), Color(0.2, 0.17, 0.16), gun)
-	_box(Vector3(0.5, 0.5, 0.45), Vector3(3.5, 1.25, 0.45), Color(0.85, 0.55, 0.15), gun)
+	_box(Vector3(0.5, 0.5, 0.45), Vector3(3.5, 1.25, 0.45), Color(0.34, 0.3, 0.44), gun)
 	_camera(Vector3(0.1, 1.6, 4.2), Vector3(0.3, 1.5, 3.8), Vector3(0.2, 1.3, 0))
 
 
@@ -127,5 +127,5 @@ func _build_pump() -> void:
 		_cylinder(1.45, 0.14, Vector3(0, 0.3 + i * 0.75, -1), Color(0.3, 0.3, 0.33))
 	_box(Vector3(4.6, 0.35, 0.35), Vector3(0, 3.2, -1), Color(0.45, 0.46, 0.5))
 	_cylinder(0.2, 3.4, Vector3(-2.2, 1.7, -1), Color(0.4, 0.42, 0.45))
-	_cylinder(0.6, 0.2, Vector3(1.9, 1.5, 0.3), Color(0.85, 0.55, 0.15)).rotation.x = PI * 0.5
+	_cylinder(0.6, 0.2, Vector3(1.9, 1.5, 0.3), Color(0.34, 0.3, 0.44)).rotation.x = PI * 0.5
 	_camera(Vector3(3.5, 2.8, 5.5), Vector3(-1.5, 2.2, 5.0), Vector3(0, 1.6, -1))
