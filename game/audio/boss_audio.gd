@@ -406,7 +406,7 @@ func _play_at(cue: StringName, at: Vector3) -> AudioStreamPlayer3D:
 	var player := _new_player(cue, _takes.pick(cue, takes))
 	add_child(player)
 	player.global_position = at
-	player.play()
+	_start(player)
 	_voices.append({"player": player, "cue": cue,
 		"end_s": _clock_s + player.stream.get_length() / player.pitch_scale + 0.05})
 	played.append(cue)
@@ -425,7 +425,7 @@ func _start_loop(cue: StringName, parent: Node3D, at: Vector3) -> AudioStreamPla
 	parent.add_child(player)
 	if parent == self:
 		player.global_position = at
-	player.play()
+	_start(player)
 	for i: int in range(_loops.size() - 1, -1, -1):
 		if not is_instance_valid(_loops[i]):
 			_loops.remove_at(i)
@@ -433,6 +433,13 @@ func _start_loop(cue: StringName, parent: Node3D, at: Vector3) -> AudioStreamPla
 	played.append(cue)
 	sound_played.emit(cue, player.global_position)
 	return player
+
+
+## Headless runs (tests, CI) use the Dummy driver: nothing is heard there, and starting these takes
+## crashed Godot 4.6 on Linux (signal 11 in the next boss test), so only a real device starts them.
+func _start(player: AudioStreamPlayer3D) -> void:
+	if AudioServer.get_driver_name() != "Dummy":
+		player.play()
 
 
 func _new_player(cue: StringName, stream: AudioStream) -> AudioStreamPlayer3D:
