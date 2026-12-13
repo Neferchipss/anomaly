@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://ui/hud/enemy_counter.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://ui/hud/tool_get_card.tscn" id="toolcard"]
+[ext_resource type="PackedScene" path="res://ui/item_obtained/item_obtained_screen.tscn" id="itemobtained"]
 [ext_resource type="PackedScene" path="res://ui/hud/boss_title_card.tscn" id="bosstitle"]
 [ext_resource type="PackedScene" path="res://ui/hud/ledger_toast.tscn" id="ledgertoast"]
 [ext_resource type="PackedScene" path="res://ui/hud/saved_mark.tscn" id="savedmark"]
@@ -294,6 +295,9 @@ label_settings = SubResource("reserve")
 [node name="StoryCaptions" parent="." instance=ExtResource("12")]
 
 [node name="ToolGetCard" parent="." instance=ExtResource("toolcard")]
+unique_name_in_owner = true
+
+[node name="ItemObtainedScreen" parent="." instance=ExtResource("itemobtained")]
 unique_name_in_owner = true
 
 [node name="LedgerToast" parent="." instance=ExtResource("ledgertoast")]
