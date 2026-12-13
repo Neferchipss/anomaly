@@ -349,6 +349,9 @@ func _on_restart_requested() -> void:
 	if _checkpoint < 2:
 		_reset_to_intro()
 		return
+	var stage: Node = get_tree().get_first_node_in_group(&"boss_stage")
+	if stage != null and stage.has_method(&"begin_alive_restart"):
+		stage.call(&"begin_alive_restart") # keep the checkpoint's loadout, not the current one
 	start_phase(_checkpoint)
 
 

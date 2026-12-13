@@ -346,8 +346,11 @@ func _apply_loadout_checkpoint() -> void:
 	var parts: Dictionary = _loadout_parts()
 	if parts.is_empty():
 		return
-	parts["health"].set(&"health", float(_loadout["health"]))
-	Events.player_health_changed.emit(float(_loadout["health"]), Tune.data.player_max_health)
+	var cap: float = float(parts["health"].call(&"max_health")) # lower than the tuned max with Paper Skin
+	var floor_hp: float = Tune.data.player_max_health * Tune.data.respawn_health_floor_frac
+	var hp: float = minf(maxf(float(_loadout["health"]), floor_hp), cap)
+	parts["health"].set(&"health", hp)
+	Events.player_health_changed.emit(hp, cap)
 	parts["gun"].call(&"restore_ammo", _loadout["ammo"])
 	parts["satchel"].call(&"set_satchel_count", int(_loadout["satchels"]))
 
@@ -363,6 +366,13 @@ func _loadout_parts() -> Dictionary:
 	if health == null or gun == null or satchel == null or bool(health.get(&"is_dead")):
 		return {}
 	return {"health": health, "gun": gun, "satchel": satchel}
+
+
+## An alive Pause > Restart Arena: the next phase start must not overwrite the saved checkpoint.
+func begin_alive_restart() -> void:
+	_apply_loadout_checkpoint()
+	_respawn_pending = true
+	_clear_respawn_pending.call_deferred()
 
 
 func _clear_respawn_pending() -> void:

@@ -64,6 +64,28 @@ func test_weakpoint_and_window_restock() -> void:
 	_cleanup(tree, stage)
 
 
+func test_pedestal_does_not_restock_while_paused() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = (load(SCENE_PATH) as PackedScene).instantiate() as BossHeartStage
+	tree.root.add_child(stage)
+	for _i: int in range(4):
+		await tree.physics_frame
+	var st: SupplyStation = stage.get_satchel_station()
+	if st == null:
+		fail("no satchel station")
+		_cleanup(tree, stage)
+		return
+	st.respawn_s = 1.0
+	_empty(st)
+	tree.paused = true
+	await tree.create_timer(2.0, true, false, true).timeout
+	var restocked: bool = st.has_pickup()
+	tree.paused = false
+	if restocked:
+		fail("pedestal restocked while paused")
+	_cleanup(tree, stage)
+
+
 func _cleanup(tree: SceneTree, node: Node) -> void:
 	if node.get_parent() == tree.root:
 		tree.root.remove_child(node)
