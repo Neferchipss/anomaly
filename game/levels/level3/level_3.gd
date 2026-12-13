@@ -44,7 +44,7 @@ const JOIN_PAINT: Dictionary = {
 	"Seams/FoundryLintel": FOUNDRY_WALL,
 }
 const RAMPART_WALL := "A1CheckpointRampart/Geometry/Walls/BakedMeshes/BakedMesh_3_m_alcove"
-const FOUNDRY_WALL := "A1Foundry/Geometry/Entry/AlcoveWallWest"
+const FOUNDRY_WALL := "A1Foundry/BakedMeshes/BakedMesh_0_m_wall"
 
 ## Full kit from the start.
 const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
