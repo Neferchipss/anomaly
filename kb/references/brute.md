@@ -43,7 +43,12 @@ A heavy kill is a reward beat, so the 1200 HP Brute gets a death you can watch i
 The game's timing drives the rig: a blow is at its impact pose when the AI's progress reaches 1 (stomp hooves down, backhand arm across), and the follow-through is squeezed into the 0.7 s recovery. The gatling keeps the white-hot spin-up and the gun bone is turned onto the tracer, so the line of fire stays the tell (Mancubus row). Proof strips: `game/enemies/brute/proof/brute_strips_proof.tscn`. Not compared side by side with a reference.
 
 ## Entrance (#2023)
-Written from the task's shot list and a model's knowledge of heavy-enemy reveals (DOOM Eternal and Gears of War bursting through walls); no video was checked, no side-by-side comparison. What the shot does:
+| Reference | Where | What it says, what we take, how ours compares |
+|---|---|---|
+| Left 4 Dead: the Tank arrives | [ludo.guide, tunnel tactics](https://www.ludo.guide/guide/left-4-dead/side-the-tunnel-provides-a-relatively-safe-way-to-) (community guide) | "You'll hear some rumbling and the ground will shake right before he shows up." Take: feel a heavy before you see it. Ours: two shakes with falling dust and hopping rubble (0.25 s and 0.7 s), burst at 1.15 s. |
+| Left 4 Dead: the Tank's sound cue | [AudioGang, interview with Valve's Mike Morasky](https://www.audiogang.org/interview-with-valves-mike-morasky/) | The interview ties the Tank cue to the spawn, "an event as potentially devastating as a Tank spawning". Take: the arrival has its own sound identity. Ours: only the Brute's own takes (footstep, wall hit, stomp landing, spin-up whine) on the method track, no music cue, as the task asks. |
+
+Both are written sources, not timed video, and ours was not compared side by side. They cover the warning and the sound; they show nothing about wall bursts, poses or camera that the shot could be measured against, so those come from the task's shot list and the shot is unchanged. What the shot does:
 - Warn before showing: two ground thuds (shake, falling dust, hopping rubble, a shuddering wall) before the burst at 1.15 s.
 - Weight: feet stay planted while the body moves over them, the front legs rear and slam at 3.0 s, the body overshoots and settles.
 - Look, then threat: the head turns to the lens (3.6 s) before the gun comes up and reaches white-hot (4.45 s); the name slams at 4.4 s.
