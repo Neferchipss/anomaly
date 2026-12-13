@@ -10,6 +10,7 @@ const DamageTargets := preload("res://combat/damage_targets.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const ProjectileScript := preload("res://combat/parryable_projectile.gd")
 const AttackScript := preload("res://combat/parryable_attack.gd")
+const BlastSightScript := preload("res://combat/blast_sight.gd")
 const CENTRE_M := 1.0
 ## Line of sight to a target also tries this height above its feet (as `satchel.gd`).
 const LOS_FEET_LIFT_M := 0.25
@@ -102,28 +103,14 @@ func _targets(centre: Vector3, radius: float) -> Array[Node]:
 
 
 ## Clear sight from the burst centre to the target: its centre, then a point 0.25 m above its feet,
-## as `satchel.gd` does. Only world geometry blocks; the player's and the target's own bodies don't.
+## as `satchel.gd` does. Only level geometry blocks (`BlastSight`): characters and breakables never do.
 func _has_line_of_sight(space: PhysicsDirectSpaceState3D, from: Vector3, target: Node3D) -> bool:
 	var centre: Vector3 = _target_centre(target)
-	if _ray_clear(space, from, centre, target):
+	if BlastSightScript.ray_clear(space, from, centre, target):
 		return true
 	if not centre.is_equal_approx(target.global_position):
-		return _ray_clear(space, from, target.global_position + Vector3.UP * LOS_FEET_LIFT_M, target)
+		return BlastSightScript.ray_clear(space, from, target.global_position + Vector3.UP * LOS_FEET_LIFT_M, target)
 	return false
-
-
-func _ray_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, target: Node3D) -> bool:
-	if from.distance_squared_to(to) < 0.0001:
-		return true
-	var query := PhysicsRayQueryParameters3D.create(from, to)
-	query.collide_with_areas = false
-	query.collide_with_bodies = true
-	query.exclude = [_player.get_rid()]
-	var hit: Dictionary = space.intersect_ray(query)
-	if hit.is_empty():
-		return true
-	var hit_node := hit["collider"] as Node
-	return hit_node == target or target.is_ancestor_of(hit_node)
 
 
 ## Same rule as `satchel.gd`: an enemy's `get_hit_center`, else the middle of a character, else its origin.

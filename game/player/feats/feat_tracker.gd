@@ -1,11 +1,12 @@
 class_name FeatTracker
 extends Node
-## One feat per level, each worth a skill point once (D-005 proposal A §1, contract `skills`):
+## Five feats, each worth a skill point once (D-005 proposal A §1, contract `skills`):
 ##   L1 at least half your kills by weakpoint (judged at `level_completed`)
 ##   L2 parry 3 attacks (pays at the third)
 ##   L3 break both of the Brute's weakpoints, drum and tank, on one Brute in one life (pays at the second)
-##   L4 kill a Herald with weakpoint damage only (pays at the kill; any body or blast damage spoils that Herald)
-##   L5 clear the level without dying (judged at `level_completed`)
+##   L3 also: kill a Herald with weakpoint damage only (pays at the kill; any body or blast damage spoils that Herald)
+##   boss clear the fight without dying (judged at `level_completed`)
+## The Herald feat keeps the id `level_4` and the no-death feat `level_5`, so an old save is never paid twice.
 ## A child of the player. Listens to `Events` (`enemy_killed`, `parry_succeeded`, `player_died`,
 ## `level_completed`, `arena_started`) plus the `drum_broken` / `tank_detonated` signals of Brutes and the
 ## `damaged` signal of Heralds, because `Events` has no "weakpoint broken" or per-enemy damage signal.
@@ -87,11 +88,20 @@ func status(for_level: StringName) -> Dictionary:
 				text += " (%d of %d)" % [mini(_parries, PARRIES_NEEDED), PARRIES_NEEDED]
 		&"level_3":
 			text = "Break both of the Brute's weakpoints"
-			if not done:
-				text += " (%d of %d)" % [_most_brute_parts(), BRUTE_PARTS]
+			text += " (earned)" if done else " (%d of %d)" % [_most_brute_parts(), BRUTE_PARTS]
+			var herald_done: bool = _done.has(&"level_4")
+			text += "; Kill a Herald with weakpoint damage only"
+			if herald_done:
+				text += " (earned)"
+			done = done and herald_done
 		&"level_4":
 			text = "Kill a Herald with weakpoint damage only"
 		&"level_5":
+			text = "Clear the level without dying"
+			if not done and _died:
+				text += " (failed)"
+		&"boss":
+			done = _done.has(&"level_5")
 			text = "Clear the level without dying"
 			if not done and _died:
 				text += " (failed)"
@@ -100,7 +110,7 @@ func status(for_level: StringName) -> Dictionary:
 
 func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 	var level: StringName = _level()
-	if level == &"level_4" and enemy != null and enemy.is_in_group(GROUP_HERALD):
+	if level == &"level_3" and enemy != null and enemy.is_in_group(GROUP_HERALD):
 		if by_weakpoint and not _tainted_heralds.has(enemy.get_instance_id()):
 			_pay(&"level_4")
 	if level == &"level_1":
@@ -126,7 +136,7 @@ func _on_level_completed(completed: StringName, _time_sec: float) -> void:
 	if completed == &"level_1":
 		if _kills > 0 and float(_weakpoint_kills) >= float(_kills) * WEAKPOINT_KILL_SHARE:
 			_pay(&"level_1")
-	elif completed == &"level_5":
+	elif completed == &"boss":
 		if not _died:
 			_pay(&"level_5")
 

@@ -9,6 +9,7 @@ signal swing_started()
 signal melee_landed(target: Node)
 
 const AttackScript := preload("res://combat/parryable_attack.gd")
+const BlastSightScript := preload("res://combat/blast_sight.gd")
 const DamageTargets := preload("res://combat/damage_targets.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
@@ -238,14 +239,9 @@ func _in_cone(target: Node3D) -> bool:
 
 
 func _is_walled_off(target: Node3D) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(
-			_player.global_position + Vector3.UP * CHEST_M, target.global_position + Vector3.UP * CHEST_M)
-	query.exclude = [_player.get_rid()]
-	var hit: Dictionary = _player.get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return false
-	var collider: Node = hit["collider"]
-	return collider != target and not target.is_ancestor_of(collider)
+	return not BlastSightScript.ray_clear(_player.get_world_3d().direct_space_state,
+			_player.global_position + Vector3.UP * CHEST_M,
+			target.global_position + Vector3.UP * CHEST_M, target)
 
 
 func _hit_with_bash(target: Node3D) -> void:

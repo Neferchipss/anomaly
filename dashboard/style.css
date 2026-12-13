@@ -617,3 +617,81 @@ button.seat:hover { text-decoration: underline; }
 .chamber-fold > summary.ch-fold { cursor: pointer; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 15px; color: var(--muted); }
 .chamber-fold > summary.ch-fold b { color: var(--ink); }
 .chamber-fold[open] > summary.ch-fold { padding-bottom: 8px; }
+
+/* ---------- merge train (2026-12-13) ---------- */
+.station { background: var(--screen); color: var(--screen-text); border-radius: 10px; padding: 14px 20px 18px; }
+.st-stops, .track { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: center; }
+.st-stops div { display: flex; justify-content: space-between; font-size: 13px; color: var(--screen-dim); border-bottom: 1px solid #2c3d38; padding-bottom: 6px; }
+.tk-sign b { display: block; font-weight: 800; font-stretch: 75%; font-size: 20px; line-height: 1.15; }
+.tk-sign > span { font-size: 14px; color: var(--screen-dim); }
+.track.now .tk-sign b { color: var(--yellow); }
+.track.ok .tk-sign > span { color: #7fd3ab; } .track.bad .tk-sign > span { color: #ff9a90; }
+/* rails and sleepers; the train sits on them and --p (0 to 1) moves it from loading to the game */
+.tk-rail { position: relative; height: 74px; --p: 0; background:
+  linear-gradient(var(--screen-line), var(--screen-line)) 0 100% / 100% 3px no-repeat,
+  repeating-linear-gradient(90deg, #35463f 0 5px, transparent 5px 16px) 0 100% / 100% 9px no-repeat; }
+.tk-empty { position: absolute; bottom: 18px; font-size: 14px; color: var(--screen-dim); }
+.consist { position: absolute; bottom: 9px; left: calc(var(--p) * 100%); transform: translateX(calc(var(--p) * -100%)); transition: left 1.2s linear, transform 1.2s linear;
+  display: flex; align-items: flex-end; gap: 3px; max-width: 78%; width: calc(var(--n) * 62px + 58px); }
+.car { flex: 1 1 0; min-width: 0; height: 32px; padding: 0; position: relative; border: 0; border-radius: 3px 3px 1px 1px; background: #3a4d47; color: var(--screen-text); cursor: pointer; text-decoration: none; display: grid; place-items: center; font-size: 11px; }
+.car b { font-weight: 600; overflow: hidden; max-width: 100%; } .car span { display: none; }
+.car::after, .loco::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: -4px; height: 4px; background: radial-gradient(circle at 50% 50%, var(--screen-text) 0 2px, transparent 2.4px) 0 0 / 50% 100%; }
+.car:hover, .car:focus-visible { filter: brightness(1.25); outline-color: var(--screen-text); }
+.loco { flex: 0 0 48px; height: 40px; position: relative; background: #3a4d47; border-radius: 4px 22px 3px 1px; }
+.loco::before { content: ''; position: absolute; right: 9px; top: 8px; width: 15px; height: 11px; border-radius: 2px 9px 2px 2px; background: var(--screen); }
+.track.now .car, .track.now .loco { background: var(--yellow); color: var(--ink); }
+.track.ok .car, .track.ok .loco { background: var(--green); } .track.bad .car, .track.bad .loco { background: #8e2720; }
+/* a failed train has turned round: engine on the left, facing the yard */
+.track.bad .consist { flex-direction: row-reverse; } .track.bad .loco { transform: scaleX(-1); }
+.boards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 22px; }
+.board-t h3 { font-size: 20px; font-weight: 800; font-stretch: 75%; margin: 0 0 6px; } .board-t small { font-size: 14px; font-weight: 400; font-stretch: 100%; color: var(--muted); margin-left: 6px; }
+.board-t ol, .board-t ul { list-style: none; margin: 0; padding: 0; }
+.board-t li { border-top: 1px solid var(--rule); }
+.board-t summary { display: grid; grid-template-columns: 78px 92px minmax(0, 1fr) auto; gap: 10px; padding: 8px 0; cursor: pointer; list-style: none; font-size: 15px; }
+.board-t summary::-webkit-details-marker { display: none; }
+.board-t summary:hover b { text-decoration: underline; }
+.bd-n { color: var(--muted); } .bd-s { font-weight: 600; text-align: right; }
+.board-t .ok .bd-s { color: var(--green); } .board-t .bad .bd-s { color: var(--red); }
+.board-t li.now summary { font-weight: 700; } .board-t details ul { padding: 0 0 10px 12px; }
+.tr-pr { display: grid; grid-template-columns: 58px 1fr; gap: 8px; width: 100%; text-align: left; background: none; border: 0; padding: 5px 0; cursor: pointer; text-decoration: none; font-size: 14px; line-height: 1.35; }
+.tr-pr b { color: var(--muted); font-weight: 600; } .tr-pr:hover span { text-decoration: underline; }
+@media (max-width: 1080px) { .boards { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .station { padding: 12px 14px 16px; } .st-stops, .track { grid-template-columns: minmax(0, 1fr); gap: 4px; } .st-stops > span { display: none; } .track { margin-top: 12px; }
+  .tk-rail { height: 52px; } .car b { display: none; } .consist { gap: 2px; width: calc(var(--n) * 24px + 40px); } .car { height: 26px; } .loco { flex-basis: 34px; height: 32px; }
+  .board-t summary { grid-template-columns: 70px 1fr auto; } .bd-n { display: none; } }
+@media (prefers-reduced-motion: reduce) { .consist { transition: none; } }
+
+/* ---------- the game so far ---------- */
+.stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stage { background: var(--surface); border-radius: 6px; box-shadow: 0 0 0 1px var(--rule); overflow: hidden; }
+.stage img, .feat img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--screen); }
+.st-body { padding: 14px 16px 16px; }
+.stage h3 { margin: 0; font-weight: 800; font-stretch: 75%; font-size: 24px; line-height: 1.1; }
+.stage h3 small { display: block; font-size: 14px; font-weight: 500; font-stretch: 100%; color: var(--muted); margin-top: 3px; }
+.st-parts { margin: 10px 0; font-size: 14px; line-height: 1.4; }
+.st-left { margin: 0; font-size: 14px; color: var(--muted); }
+.st-left b { color: var(--ink); }
+.stage ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: 14px; line-height: 1.35; }
+.stage li { border-top: 1px solid var(--rule); padding: 7px 0; }
+.st-state { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.st-state.blocked { color: var(--red); }
+.content { display: grid; grid-template-columns: repeat(6, 1fr); margin: 22px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.content div { padding: 12px 14px; }
+.content div + div { border-left: 1px solid var(--rule); }
+.content div:first-child { padding-left: 0; }
+.content dd { margin: 0; font-weight: 800; font-stretch: 70%; font-size: 40px; line-height: 1; }
+.content dt { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }
+.feat img { border-radius: 4px; }
+.feat h3 { margin: 10px 0 2px; font-weight: 800; font-stretch: 75%; font-size: 20px; }
+.feat p { margin: 0; font-size: 15px; line-height: 1.4; }
+.feat .ft-new { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.cl-done { margin: 0 0 12px; }
+.cl .cl-done > summary { font-size: 14px; font-weight: 600; font-stretch: 100%; color: var(--muted); justify-content: flex-start; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1080px) { .stages { grid-template-columns: 1fr 1fr; } .content { grid-template-columns: repeat(3, 1fr); } .content div:nth-child(4) { border-left: 0; padding-left: 0; } .features { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .stages, .features { grid-template-columns: 1fr; } .content { grid-template-columns: 1fr 1fr; } .content div:nth-child(odd) { border-left: 0; padding-left: 0; } }
+.built-row:not(:has(img)) { grid-template-columns: 1fr; }
+.built-row .sentence { max-width: 60ch; font-size: 17px; }
+.tiles div:nth-child(5n+1) { padding-left: 0; border-left: 0; }
+@media (max-width: 1080px) { .tiles div:nth-child(n) { padding-left: 12px; border-left: 1px solid var(--rule); } }
+.routing thead th:last-child { text-align: left; }

@@ -1,0 +1,7 @@
+{
+  "scene": "res://levels/boss/boss_stage.tscn",
+  "output_dir": "res://proof_out",
+  "shots": [
+    { "name": "task-1512-boss-stage", "position": [0, 9, 27], "look_at": [0, 4, 0], "fov": 80 }
+  ]
+}

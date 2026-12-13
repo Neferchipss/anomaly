@@ -298,3 +298,19 @@ Other details:
 - The nape tips hit the swing cap on the strike, which can show as a brief stiff moment.
 - The GDScript port has no skin-riding goals yet.
 - The run in the preview is in place. In game, `x -= moved` comes from the real velocity.
+
+## Reactions (#954): hit_react, stagger, death, death_weakpoint
+
+| Action | Frames (30 fps) | What happens |
+|---|---|---|
+| `hit_react` | 9 (0.3 s) | head and chest snap back and aside, claws flare; feet never move; starts and ends on idle f0 |
+| `stagger` | 45 (1.5 s) | the parry: claws thrown wide, a step back, a dazed sway with the mask showing, back to idle f0 |
+| `death` | 48 (1.6 s) | knees give out, pitches forward onto its face |
+| `death_weakpoint` | 42 (1.4 s) | the head snaps back (the mask pop is a game effect on f1-3), drops onto its seat, topples onto its back |
+
+- The deaths are grounded per frame: `ground()` shifts `root` so the lowest vertex of the posed body sits on the floor.
+  The other actions key `root` at rest, so a death's drop never leaks into them.
+- Arm targets flip 180 deg when the chest leans back past upright (`chest_R` reads the chest's up vector). Poses with
+  `level=True` author the arms in the world frame instead.
+- The preview hair sim has no floor collider, so in the deaths some locks pass into the ground. The game simulates the
+  hair live and needs a floor collider if that shows.

@@ -180,7 +180,7 @@ func test_tune_autoload_and_starting_values() -> void:
 		"volley_damage": 14.0,
 		"volley_fire_rate": 1.2,
 		"volley_reload_s": 2.0,
-		"volley_spread_deg": 6.0,
+		"volley_spread_deg": 4.2,
 		"mode_switch_s": 0.35,
 		"weakpoint_multiplier": 2.5,
 	}

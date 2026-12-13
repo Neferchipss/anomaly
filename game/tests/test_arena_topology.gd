@@ -32,30 +32,12 @@ const ARENAS: Dictionary = {
 ## Never add one without the reason and a PR note; the fix belongs to a level task.
 ## "at" is the pocket centre (x, z), matched within 2 m. All entries below were found by this test (#1190) and wait for a level task.
 const KNOWN_GAPS: Dictionary = {
-	"L1 A1 Dry Cistern": [
-		{"near": "NWPerch", "at": Vector2(-13.9, -12.2), "why": "NW corner behind the rim terrace and the west sluice nook: one cell wide where it meets the north wall"},
-		{"near": "NERimTerrace", "at": Vector2(13.9, -12.2), "why": "NE corner behind the rim terrace and the east sluice nook: one cell wide where it meets the north wall"},
-	],
-	"L1 A2 Windmill Basin": [
-		{"near": "EastDuneRampNorth", "at": Vector2(14.6, -6.2), "why": "small notch at the foot of the east dune ramp (10 cells)"},
-	],
 	"L3 A1 Slanted Bazaar": [
 		{"near": "Perch_P4", "at": Vector2(8.8, -20.4), "why": "east perch P4 reached by one ramp cell; the hook above it is not counted"},
 	],
 	"L3 A2 Overpass Plaza": [
 		{"near": "EastMidTerraceSupport", "at": Vector2(20.8, 9.9), "why": "floor notch under the east mid terrace (7 cells) reached through one cell"},
 		{"near": "WestMidTerraceSupport", "at": Vector2(-20.8, 9.9), "why": "floor notch under the west mid terrace (7 cells) reached through one cell"},
-	],
-	"L4 A1 Checkpoint Rampart": [
-		{"near": "Sandbags_NE", "at": Vector2(6.0, -13.2), "why": "one-cell strip between the NE sandbags and the north wall (7 cells)"},
-		{"near": "Sandbags_NW", "at": Vector2(-6.0, -13.2), "why": "one-cell strip between the NW sandbags and the north wall (7 cells)"},
-		{"near": "TankTrap_NE", "at": Vector2(16.6, -10.0), "why": "east bunker access ramp ends at a roof the player cannot leave by foot (hook only)"},
-		{"near": "Parapet_E_Outer", "at": Vector2(16.6, 2.0), "why": "east bunker access ramp ends at a roof the player cannot leave by foot (hook only)"},
-		{"near": "Parapet_W_Outer", "at": Vector2(-16.6, -2.0), "why": "west bunker access ramp ends at a roof the player cannot leave by foot (hook only)"},
-		{"near": "Parapet_W_North", "at": Vector2(-16.6, -10.0), "why": "west bunker access ramp ends at a roof the player cannot leave by foot (hook only)"},
-		{"near": "Sandbags_SW", "at": Vector2(-2.8, 17.6), "why": "one-cell nook beside the south sandbags near the entry"},
-		{"near": "Sandbags_SE", "at": Vector2(2.8, 17.6), "why": "one-cell nook beside the south sandbags near the entry"},
-		{"near": "Lip_South", "at": Vector2(0.7, 13.9), "why": "raised entry step at y 3.6..4.6 is left by one cell only"},
 	],
 }
 

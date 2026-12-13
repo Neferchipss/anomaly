@@ -32,17 +32,17 @@ const ARENAS: Array[Dictionary] = [
 ]
 
 ## Arenas outside their range today: id -> {"measured": "<seconds or 'never cleared'>", "note": "..."}.
-## Measured at seed 12222, 60% accuracy, time_scale 8 (first run; the bot hits only 3-17% of shots in the real arenas).
+## Measured at seed 12222, 60% accuracy, time_scale 8 (#1712; hit rate 25-45%). The gun's scatter is
+## not seeded, so two runs of one arena can differ a lot (l3_a1: 122 s to never cleared, l4_a1: 85-250 s).
 const KNOWN_GAPS := {
-	"l1_a1_dry_cistern": {"measured": "33.3 s (cleared)", "note": "too short: 6 kills, 0 deaths"},
-	"l1_a2_windmill_basin": {"measured": "never cleared in 320 s", "note": "16 kills, 19 deaths"},
-	"l2_a1_crusher_pit": {"measured": "never cleared in 320 s", "note": "33 kills, 6 deaths"},
+	"l1_a1_dry_cistern": {"measured": "12.9 s (cleared)", "note": "too short: 6 kills, 0 deaths"},
+	"l1_a2_windmill_basin": {"measured": "42.6 s (cleared)", "note": "too short in this run, runs vary: 21 kills, 0 deaths"},
+	"l2_a1_crusher_pit": {"measured": "64.1 s (cleared)", "note": "too short: 28 kills, 1 death"},
 	"l2_a2_hanging_derrick": {"measured": "never cleared in 320 s", "note": "3 kills, 0 damage taken: bot likely cannot reach/see enemies (grapple route?)"},
-	"l3_a1_slanted_bazaar": {"measured": "never cleared in 320 s", "note": "20 kills, 1 death"},
-	"l3_a2_overpass_plaza": {"measured": "never cleared in 320 s", "note": "32 kills, 10 deaths"},
-	"l4_a1_checkpoint_rampart": {"measured": "never cleared in 320 s", "note": "3 kills, 0 damage taken: bot likely stuck/cannot reach enemies"},
-	"l4_a2_killing_yard": {"measured": "never cleared in 320 s", "note": "23 kills, 9 deaths"},
-	"l5_a1_furnace_foundry": {"measured": "never cleared in 320 s", "note": "1 kill, 15 damage taken: bot likely stuck/cannot reach enemies"},
+	"l3_a1_slanted_bazaar": {"measured": "never cleared in 320 s", "note": "runs vary: 169 kills, 11 deaths"},
+	"l3_a2_overpass_plaza": {"measured": "never cleared in 320 s", "note": "75 kills, 5 deaths"},
+	"l4_a2_killing_yard": {"measured": "never cleared in 320 s", "note": "62 kills, 3 deaths"},
+	"l5_a1_furnace_foundry": {"measured": "never cleared in 320 s", "note": "88 kills, 4 deaths"},
 }
 
 var _failed: Array[String] = []
@@ -57,14 +57,16 @@ func test_bot_clears_every_real_arena_in_target_time() -> void:
 		print("SKIP test_bot_real_arenas: set BOT_REAL_ARENAS=1 to run the nine real arenas")
 		return
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	var rows: Array[String] = ["arena | cleared | arena_duration_s | deaths | damage_taken"]
+	var rows: Array[String] = ["arena | cleared | arena_duration_s | deaths | damage_taken | kills | hit_rate"]
 	for arena: Dictionary in ARENAS:
 		var id: String = arena["id"]
 		var data: Dictionary = await _run_arena(tree, arena["scene"], id)
 		var cleared: bool = bool(data.get("arena_cleared", false))
 		var dur: float = float(data.get("arena_duration_s", 0.0))
-		rows.append("%s | %s | %.1f | %d | %.0f" % [id, str(cleared), dur,
-			int(data.get("deaths", 0)), float(data.get("damage_taken", 0.0))])
+		rows.append("%s | %s | %.1f | %d | %.0f | %d | %.1f%%" % [id, str(cleared), dur,
+			int(data.get("deaths", 0)), float(data.get("damage_taken", 0.0)),
+			int(data.get("enemies_killed", 0)), float(data.get("accuracy", 0.0)) * 100.0])
+		print("ROW " + rows.back())
 		_verdict(id, cleared, dur, float(arena.get("max_s", MAX_S)))
 	print("\n".join(rows))
 	for id: String in KNOWN_GAPS:

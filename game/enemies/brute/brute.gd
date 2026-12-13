@@ -123,6 +123,8 @@ func _ready() -> void:
 		max_health = Tune.data.brute_max_health
 	# Its own 1.4 s collapse instead of the base squash-and-free (#749): see `_on_died`.
 	auto_cleanup_on_death = false
+	# The rig has its own stagger clips (#1798), so no recoil tilt of the whole model on top.
+	apply_stagger_root_tilt = false
 	super._ready()
 	if body_meshes.is_empty() and _visual != null:
 		body_meshes.assign(_visual.get_body_meshes())
@@ -347,12 +349,16 @@ func _on_damaged(_amount: float, _source: Node, is_weakpoint: bool) -> void:
 func _on_stagger_started(_duration_s: float, _extra_wp_mult: float) -> void:
 	_abort_gatling()
 	_cancel_melee()
+	if _visual != null:
+		_visual.play_stagger(_duration_s)
 	_state = State.STAGGERED
 	_ai_velocity = Vector3.ZERO
 
 
 func _on_stagger_ended() -> void:
 	_skidding = false
+	if _visual != null:
+		_visual.end_stagger()
 	if not is_dead:
 		_state = State.WALK
 
@@ -771,6 +777,8 @@ func _end_charge(hit_wall: bool) -> void:
 		# Stunned against the wall: apply_stagger resets the stance and gives the token back.
 		charge_ended.emit(true, distance)
 		apply_stagger(tune.brute_charge_stun_s, 1.0)
+		if _visual != null:
+			_visual.play_wall_stun(tune.brute_charge_stun_s)
 		return
 	release_attack_token()
 	if _visual != null:

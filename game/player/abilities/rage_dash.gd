@@ -106,6 +106,10 @@ func _finish() -> void:
 	_player.motion_locked = false
 	# a dash never slows a faster launch down
 	_player.launch(_direction * maxf(Tune.data.rage_dash_exit_speed_mps, _entry_speed))
+	# a satchel that went off mid-dash launches now (#1826)
+	var satchel: Node = get_parent().get_node_or_null(^"Satchel")
+	if satchel != null:
+		satchel.call(&"apply_held_blast")
 	ended.emit()
 
 

@@ -38,20 +38,34 @@
       <dl class="tally">
         <div><dt>Agents working</dt><dd id="s-active">–</dd></div>
         <div><dt>Being built</dt><dd id="s-progress">–</dd></div>
-        <div><dt>Waiting review</dt><dd id="s-review">–</dd></div>
+        <div><dt>In review</dt><dd id="s-review">–</dd></div>
         <div class="alarm" id="s-you-wrap"><dt>Need you</dt><dd id="s-you">–</dd></div>
       </dl>
     </div>
     <figure class="screen">
       <div id="facility" class="facility"></div>
-      <figcaption>Each room is a phase of the game. Rooms fill as tasks finish; dots are agents at work. Click anything to look inside.</figcaption>
+      <figcaption>Each room is one area of the game. Rooms fill as tasks finish; dots are agents at work. Click anything to look inside.</figcaption>
     </figure>
   </section>
 
   <main>
+    <section class="ruled" aria-labelledby="h-train">
+      <h2 id="h-train">The merge train</h2>
+      <p class="lede">Finished work rides into the game by train. Each car is one pull request, up to 20 per train. If every test passes, the whole train arrives; if one fails, it turns back, is split in half and tries again.</p>
+      <div id="train" class="train"></div>
+    </section>
+
+    <section class="ruled" aria-labelledby="h-game">
+      <h2 id="h-game">The game so far</h2>
+      <p class="lede">Three levels, then the boss: about 20 minutes for a first run.</p>
+      <div id="stages" class="stages"></div>
+      <dl id="content" class="content"></dl>
+      <div id="features" class="features"></div>
+    </section>
+
     <div class="two-up">
       <section aria-labelledby="h-built" class="built-wrap">
-        <h2 id="h-built">What the game can do now</h2>
+        <h2 id="h-built">What's new in the game</h2>
         <p class="lede" id="built-count"></p>
         <div id="built" class="built"></div>
       </section>
@@ -75,13 +89,7 @@
       <div id="agents" class="crew"></div>
     </section>
 
-    <section class="ruled" aria-labelledby="h-council">
-      <h2 id="h-council">The council</h2>
-      <p class="lede" id="council-lede">No design decision rests on one agent. Each goes through research, three sealed proposals and a scored vote; a script counts it, Nefer can veto. Seats go to every agent whose current model is council-capable; execution-only models carry out finished decisions.</p>
-      <div id="council" class="council"></div>
-    </section>
-
-    <section class="ruled" aria-labelledby="h-looks">
+    <section class="ruled" aria-labelledby="h-looks" id="looks-wrap" hidden>
       <h2 id="h-looks">How it looks now</h2>
       <p class="lede" id="looks-lede"></p>
       <div id="looks" class="looks"></div>
@@ -89,7 +97,7 @@
 
     <section class="ruled" aria-labelledby="h-time">
       <h2 id="h-time">How it came together</h2>
-      <p class="lede">Every merged task's proof capture, oldest first. Scroll sideways.</p>
+      <p class="lede">The latest proof captures from merged tasks, newest first. Scroll sideways.</p>
       <ol id="timeline" class="timeline"></ol>
     </section>
 
@@ -101,12 +109,17 @@
     </section>
 
     <section class="ruled" aria-labelledby="h-check">
-      <h2 id="h-check">Every task, by phase</h2>
+      <h2 id="h-check">Every task, by area</h2>
       <div id="checklist" class="checklist"></div>
+    </section>
+    <section class="ruled" aria-labelledby="h-council">
+      <h2 id="h-council">The council</h2>
+      <p class="lede" id="council-lede">No design decision rests on one agent. Each goes through research, three sealed proposals and a scored vote; a script counts it, Nefer can veto. Seats go to every agent whose current model is council-capable; execution-only models carry out finished decisions.</p>
+      <div id="council" class="council"></div>
     </section>
   </main>
 
-  <footer>Updates itself every minute from the team's GitHub board.</footer>
+  <footer>The board, the crew and the train refresh every 3 minutes while this page is open; the rest every 10 minutes.</footer>
 
   <dialog id="panel" class="panel" aria-labelledby="panel-title">
     <button type="button" id="panel-close" class="panel-close">Close</button>

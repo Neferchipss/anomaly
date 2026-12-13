@@ -72,6 +72,7 @@ async function withLive(base) {
       if (orch && orch.last_seen >= c.updated_at) continue;
       const q = /quota:\s*limited until\s*(\S+)/i.exec(c.body)?.[1] || null;
       orch = { last_seen: c.updated_at, model: /^model:\s*(.+)$/m.exec(c.body)?.[1]?.trim() || null,
+        train: (() => { try { return JSON.parse(/^train: (\{.*\})\s*$/m.exec(c.body)[1]); } catch { return null; } })(),
         cycle: /^cycle:\s*(.+)$/m.exec(c.body)?.[1]?.trim() || null,
         limited: Boolean(q && new Date(q) > Date.now()), quota_until: q };
       continue;
@@ -81,6 +82,18 @@ async function withLive(base) {
       limited: Boolean(until && new Date(until) > Date.now()), quota_until: until };
   }
   if (orch) d.orchestrator = orch;
+  if (orch?.train) d.train = { ...orch.train, seen: orch.last_seen };
+  // pull requests: the 100 most recently updated issues include them
+  const pulls = new Map((base.open_prs || []).map((p) => [p.number, p]));
+  d.pr_titles = { ...(base.pr_titles || {}) };
+  for (const p of all.filter((i) => i.pull_request)) {
+    const title = p.title.replace(/^#\d+\s*/, '');
+    d.pr_titles[p.number] = title;
+    if (p.state !== 'open') { pulls.delete(p.number); continue; }
+    const task = Number(/(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/i.exec(p.body || '')?.[1]) || null;
+    pulls.set(p.number, { number: p.number, title, url: p.html_url, task, labels: lbl(p).filter((l) => /^(guard|needs)/.test(l)) });
+  }
+  d.open_prs = [...pulls.values()];
   const agents = [...(d.agents || [])];
   for (const [id, b] of Object.entries(beats)) {
     if (!agents.some((a) => a.id === id)) agents.push({ id, person: id.split('-')[0].toUpperCase(), kind: KIND(b.model), model_label: b.model, merged: 0, first_try: 0, done_count: 0, unlisted: true });

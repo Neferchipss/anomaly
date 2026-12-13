@@ -10,6 +10,7 @@ const REQUIRED_SECTIONS: Array[String] = [
 	"## Dying and retrying", "## The Ledger", "## Skill terminals", "## Bad Ideas",
 	# #1662: the tools and the parry, with the numbers checked against Tune.data below.
 	"## Grapple", "## Satchel charge", "## Parry",
+	"## Enemies",
 ]
 
 ## Controls table row label -> the InputMap actions that row covers.
@@ -224,3 +225,15 @@ func test_tool_and_parry_sections_state_the_tuned_numbers() -> void:
 			continue # reported by test_guide_explains_retrying_ledger_terminals_and_bad_ideas
 		if not section.contains(check[1]):
 			fail("the guide's '%s' section should say '%s' (Tune.data.%s)" % [check[0], check[1], check[2]])
+
+
+## #1807: each of the five enemies is named with where to shoot it.
+func test_enemies_section_names_all_five_and_where_to_shoot() -> void:
+	var section := _section(_guide_text(), "## Enemies")
+	if section.is_empty():
+		fail("the guide has no '## Enemies' section")
+		return
+	for want: String in ["Jackal Claw", "Jackal Pouncer", "Brute", "Scrap Kite", "Herald",
+			"mask", "bottles", "drum", "tank", "core", "crown"]:
+		if not section.contains(want):
+			fail("the '## Enemies' section does not say '%s'" % want)

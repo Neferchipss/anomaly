@@ -36,6 +36,14 @@ Rage fills as you hit weakpoints and parry. When the bar is full, press Activate
 - **Cyan flash plus a chime** on an enemy's limb or projectile means you can parry it. Press Parry just before it hits. No cyan flash means move out of the way.
 - **Amber glow** marks a weakpoint. Hit it for 2.5 times the damage.
 
+## Enemies
+
+- **Jackal Claw:** shoot the mask. Parry its two-swipe combo.
+- **Jackal Pouncer:** shoot the pressure bottles on its back while it crouches or leaps, or parry the leap.
+- **Brute:** break the feed drum on its shoulder to end the gatling; the rear tank bursts for big damage.
+- **Scrap Kite:** shoot the lift core slung underneath, or parry its harpoon back.
+- **Herald:** break the horn crown to cut its cables for good. Cabled enemies take less damage except on weakpoints.
+
 ## Grapple
 
 The grapple is one press. Press Grapple while you look at a placed grapple point within 25 m that you can see, and it pulls you to it. Pressing `jump` during the pull lets go early and throws you upward, and you keep your speed. The same point locks for 2 seconds after you use it. You can shoot, reload and parry while you are pulled.
@@ -64,7 +72,7 @@ Every level has a Ledger of three Marks: Salvage (marked props that break), Remn
 
 ## Skill terminals
 
-In Levels 2, 4 and 5, walk up to a skill terminal and press the button the prompt shows to open Upgrades.
+Each of the 3 levels has one skill terminal beside the path: in Level 1 after the Windmill Basin, in Level 2 after the Slanted Bazaar, in Level 3 after the Checkpoint Rampart. Walk up to it and press the button the prompt shows to open Upgrades.
 
 ## Bad Ideas
 

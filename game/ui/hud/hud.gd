@@ -14,6 +14,10 @@ const SkillPointPromptScript := preload("res://ui/skills/skill_point_prompt.gd")
 
 ## The layout is authored at this size and scaled to the window.
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
+## Child layers drawn apart from the HUD root, hidden with it under a menu (#1834).
+const OVERLAY_PATHS: Array[NodePath] = [
+	^"DamageNumbers", ^"StoryCaptions", ^"LedgerToast", ^"ToolGetCard", ^"ParryFeedback",
+]
 const MODE_NAMES: Dictionary[StringName, String] = {
 	&"pistol": "PISTOL",
 	&"rifle": "ASSAULT RIFLE",
@@ -35,6 +39,7 @@ var _pulse_time: float = 0.0
 var _mag_base_color: Color = Color.WHITE
 var _status_label: Label
 var _hints: FirstUseHintsScript
+var _skill_point_prompt: SkillPointPromptScript
 ## The pause menu (a child of this HUD) is open.
 var _pause_open: bool = false
 
@@ -86,7 +91,8 @@ func _ready() -> void:
 	if pause_menu != null and pause_menu.has_signal(&"pause_changed"):
 		pause_menu.connect(&"pause_changed", _on_pause_changed)
 	_input_device.changed.connect(_on_device_changed)
-	add_child(SkillPointPromptScript.new())
+	_skill_point_prompt = SkillPointPromptScript.new()
+	add_child(_skill_point_prompt)
 	_hints = FirstUseHintsScript.new()
 	_hints.flash_source = _screen_edge_fx
 	_root.add_child(_hints)
@@ -146,17 +152,21 @@ func _on_player_died_or_respawned() -> void:
 	_update_menu_cover.call_deferred()
 
 
-## Hides the combat HUD (Rage bar, health, ammo, satchels, prompts, crosshair) and the
-## damage numbers while a menu covers them, and shows them again when it closes.
+## Hides the combat HUD (Rage bar, health, ammo, satchels, prompts, crosshair) and the other
+## overlays (damage numbers, captions, Ledger notes, pick-up card, parry burst, skill-point prompt)
+## while a menu covers them, and shows them again when it closes. The pause menu stays.
 ## Runs from signals, so it works while the tree is paused.
 func _update_menu_cover() -> void:
 	if not is_inside_tree():
 		return
 	var shown: bool = not is_covered_by_menu()
 	_root.visible = shown
-	var numbers: CanvasLayer = get_node_or_null(^"DamageNumbers") as CanvasLayer
-	if numbers != null:
-		numbers.visible = shown
+	for path: NodePath in OVERLAY_PATHS:
+		var overlay: CanvasLayer = get_node_or_null(path) as CanvasLayer
+		if overlay != null:
+			overlay.visible = shown
+	if _skill_point_prompt != null:
+		_skill_point_prompt.visible = shown
 
 
 func _fit_to_viewport() -> void:

@@ -25,9 +25,28 @@
       <dl id="tiles" class="tiles"></dl>
     </section>
 
+    <section class="ruled" aria-labelledby="h-flow">
+      <h2 id="h-flow">Is merging keeping up?</h2>
+      <p class="lede">Pull requests opened by the agents and merged into the game, hour by hour over the last day.</p>
+      <figure id="c-flow" class="chart"></figure>
+    </section>
+
+    <div class="stats-two">
+      <section class="ruled" aria-labelledby="h-train">
+        <h2 id="h-train">The merge train</h2>
+        <p class="lede">Minutes each batch took to test. <a href="./#h-train">See what is on the train now</a>.</p>
+        <figure id="c-train" class="chart"></figure>
+      </section>
+      <section class="ruled" aria-labelledby="h-backlog">
+        <h2 id="h-backlog">Pull requests waiting</h2>
+        <p class="lede">How many were open at once over the last 3 days. A rising line means finished work is piling up.</p>
+        <figure id="c-backlog" class="chart"></figure>
+      </section>
+    </div>
+
     <section class="ruled growth" aria-labelledby="h-growth">
       <h2 id="h-growth">Getting better?</h2>
-      <p class="lede" id="growth-lede">The swarm should get faster and more accurate every week: each task leaves a lesson, repeated work becomes a tool, and work goes to whoever does it best (swarm/GROWTH.md). If these lines flatten, the loop isn't working.</p>
+      <p class="lede" id="growth-lede">The swarm should get faster and more accurate over time: each task leaves a lesson, repeated work becomes a tool, and work goes to whoever does it best (swarm/GROWTH.md). If these lines flatten, the loop isn't working.</p>
       <div class="stats-two">
         <figure id="c-firsttry" class="chart"></figure>
         <figure id="c-minutes" class="chart"></figure>
@@ -55,13 +74,13 @@
 
     <section class="ruled" aria-labelledby="h-where">
       <h2 id="h-where">Where the time goes</h2>
-      <p class="lede">Median time a task spends at each stage, from being added to the board to being merged. The longest stage is the bottleneck.</p>
+      <p class="lede">Median time at each stage for tasks finished in the last 48 hours, from being added to the board to being merged. The longest stage is the bottleneck.</p>
       <figure id="c-where" class="chart"></figure>
     </section>
 
     <section class="ruled" aria-labelledby="h-activity">
       <h2 id="h-activity">Who worked on what, when</h2>
-      <p class="lede">One row per agent. Each bar is a task, coloured by lane. Gaps are time with nothing in hand.</p>
+      <p class="lede">The last 24 hours, one row per agent. Each bar is a task, coloured by lane. Gaps are time with nothing in hand.</p>
       <figure id="c-activity" class="chart"></figure>
     </section>
 
@@ -93,7 +112,7 @@
 
     <section class="ruled" aria-labelledby="h-crew">
       <h2 id="h-crew">Crew output</h2>
-      <p class="lede">Tasks each agent finished, and how often its work was accepted without being sent back.</p>
+      <p class="lede">Tasks each agent finished, most first, and how often its work was accepted without being sent back.</p>
       <figure id="c-crew" class="chart"></figure>
     </section>
 

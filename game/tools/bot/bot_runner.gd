@@ -8,6 +8,8 @@ extends Node3D
 const BotTelemetryScript := preload("res://tools/bot/bot_telemetry.gd")
 const PlayerScript := preload("res://player/player.gd")
 const PlayerScene := preload("res://player/player.tscn")
+const BotNavScript := preload("res://tools/bot/bot_nav.gd")
+const BotLateAimScript := preload("res://tools/bot/bot_late_aim.gd")
 
 const DEFAULT_SCENE := "res://levels/test/arena_demo.tscn"
 const SETTLE_TICKS := 4
@@ -20,7 +22,29 @@ const VOLLEY_RANGE_M := 8.0
 const RIFLE_MAX_RANGE_M := 19.0
 const SATCHEL_THROW_RANGE_M := 9.0
 const SATCHEL_FUSE_S := 0.7
+## No sight of the target for this long: walk toward it instead of holding cover.
+const LOS_WALK_AFTER_S := 0.4
+## Still no sight after this long walking: try another cover point for a while.
+const LOS_GIVE_UP_S := 6.0
+const LOS_GIVE_UP_DETOUR_S := 2.5
+## With sight but farther than this, close in.
+const ENGAGE_MAX_M := 18.0
+const REPATH_INTERVAL_S := 0.5
+const WAYPOINT_RADIUS_M := 0.6
+const UNSTICK_STRAFE_S := 0.6
+const GRAPPLE_AIM_S := 0.2
+const GRAPPLE_SEEK_RANGE_M := 30.0
+const UNEMBED_RAY_M := 8.0
+## A target this far above the bot's feet is on another storey.
+const ABOVE_M := 2.0
+## The gun fires after every body has moved this tick, with the aim taken just before it.
+const LATE_AIM_PRIORITY := 100
+const VANTAGE_INTERVAL_S := 1.0
+const VANTAGE_RADII_M: Array[float] = [7.0, 11.0, 16.0, 21.0]
+const STEP_PROBE_M := 0.9
+const DROP_M := 2.0
 const BOT_ACTIONS: Array[StringName] = [
+	&"grapple",
 	&"move_forward",
 	&"move_back",
 	&"move_left",
@@ -78,6 +102,25 @@ var _cover_dwell_left: float = 0.0
 var _stuck_timer: float = 0.0
 var _stuck_ref_pos: Vector3 = Vector3.ZERO
 var _arena_entry_timer: float = 0.0
+var _vantage: Vector3 = Vector3.ZERO
+var _vantage_target: Node3D = null
+var _vantage_left: float = 0.0
+var _late_aim_on: bool = false
+var _late_target: Node3D = null
+var _late_weakpoint: bool = false
+var _late_miss_rad: float = 0.0
+var _nav: BotNavScript = BotNavScript.new()
+var _path: PackedVector3Array = PackedVector3Array()
+var _path_index: int = 0
+var _repath_left: float = 0.0
+var _path_goal: Vector3 = Vector3.ZERO
+var _no_los_s: float = 0.0
+var _los_detour_left: float = 0.0
+var _stuck_count: int = 0
+var _unstick_left: float = 0.0
+var _unstick_side: float = 1.0
+var _grapple_point: Node3D = null
+var _grapple_left: float = 0.0
 
 var _current_target: Node3D = null
 var _reaction_left: float = 0.0
@@ -106,6 +149,9 @@ var _cli_invoked: bool = false
 func _ready() -> void:
 	# Run before Player and MultiF so fresh movement/aim/fire inputs take effect on the same tick.
 	process_physics_priority = -10
+	var late_aim: Node = BotLateAimScript.new()
+	late_aim.process_physics_priority = LATE_AIM_PRIORITY - 1
+	add_child(late_aim)
 	_cli_invoked = _parse_cli_args()
 	var is_main_scene: bool = get_tree() != null and get_tree().current_scene == self
 	if _cli_invoked or is_main_scene:
@@ -122,6 +168,7 @@ func _exit_tree() -> void:
 	if _telemetry != null:
 		_telemetry.disconnect_events()
 	_restore_time_scale()
+	_nav.free_map()
 
 
 func configure(opts: Dictionary) -> void:
@@ -212,9 +259,18 @@ func start_run() -> void:
 		return
 
 	_stuck_ref_pos = _player.global_position
-	_discover_cover_points()
-	if not _cover_points.is_empty():
-		_cover_index = 0
+	_path = PackedVector3Array()
+	_repath_left = 0.0
+	_no_los_s = 0.0
+	_los_detour_left = 0.0
+	_stuck_count = 0
+	_unstick_left = 0.0
+	_grapple_point = null
+	_grapple_left = 0.0
+	_late_aim_on = false
+	_late_target = null
+	_vantage_target = null
+	_vantage_left = 0.0
 
 	if not is_equal_approx(time_scale, 1.0):
 		_previous_time_scale = Engine.time_scale
@@ -286,7 +342,20 @@ func _physics_process(delta: float) -> void:
 
 	if _settle_left > 0:
 		_settle_left -= 1
+		_unembed_player()
+		if _settle_left == 0:
+			# Colliders (CSG included) exist and the world is in the tree by now.
+			_discover_cover_points()
+			_cover_index = 0 if not _cover_points.is_empty() else -1
+			_nav.bake(_world_root)
+			if _gun != null:
+				_gun.process_physics_priority = LATE_AIM_PRIORITY
+				_late_aim_on = true
 		return
+
+	# Hit-stop and Rage effects hand time back at 1.0: keep the run's own speed.
+	if _applied_time_scale and is_equal_approx(Engine.time_scale, 1.0):
+		Engine.time_scale = time_scale
 
 	_elapsed_s += delta
 	_telemetry.set_elapsed(_elapsed_s)
@@ -304,6 +373,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_release_transient_actions()
+	_late_target = null
 
 	if _player.get("input_enabled") == false:
 		_release_movement_actions()
@@ -319,7 +389,12 @@ func _physics_process(delta: float) -> void:
 	var has_los: bool = bool(target_info.get("has_los", false))
 	var dist: float = float(target_info.get("distance", INF))
 
+	_no_los_s = 0.0 if has_los or target == null else _no_los_s + delta
 	_step_movement(delta, target, has_los, dist)
+	if not has_los and _no_los_s >= LOS_WALK_AFTER_S:
+		_seek_grapple_up(target)
+	if _step_grapple(delta):
+		return
 	_step_combat(delta, target, has_los, dist)
 	_step_satchel(delta, target, has_los, dist)
 
@@ -331,7 +406,12 @@ func _step_arena_entry(delta: float) -> void:
 		return
 	_arena_entry_timer += delta
 	if _arena_entry_timer >= ARENA_ENTRY_FALLBACK_S:
-		if _arena_checkpoint_spawn != null and is_instance_valid(_arena_checkpoint_spawn):
+		# Onto the floor under the trigger: a checkpoint can lie outside the door that locks now.
+		var under: float = _floor_under_trigger()
+		if not is_nan(under):
+			var at: Vector3 = _arena_trigger.global_position
+			_player.global_position = Vector3(at.x, under + 0.05, at.z)
+		elif _arena_checkpoint_spawn != null and is_instance_valid(_arena_checkpoint_spawn):
 			_player.global_position = _arena_checkpoint_spawn.global_position + Vector3(0.0, 0.05, 0.0)
 		_arena.call("start_arena", _player)
 
@@ -339,6 +419,12 @@ func _step_arena_entry(delta: float) -> void:
 func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: float) -> void:
 	var goal: Vector3 = _player.global_position
 	var has_goal: bool = false
+	_unstick_left = maxf(0.0, _unstick_left - delta)
+	_los_detour_left = maxf(0.0, _los_detour_left - delta)
+	if _no_los_s >= LOS_GIVE_UP_S:
+		_no_los_s = 0.0
+		_los_detour_left = LOS_GIVE_UP_DETOUR_S
+		_advance_cover_point(target)
 
 	# Before an idle arena starts, walk straight into its TriggerVolume / CheckpointSpawn.
 	if _arena != null and is_instance_valid(_arena) \
@@ -349,6 +435,11 @@ func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: fl
 		elif _arena_checkpoint_spawn != null and is_instance_valid(_arena_checkpoint_spawn):
 			goal = _arena_checkpoint_spawn.global_position
 			has_goal = true
+	elif target != null and is_instance_valid(target) and _los_detour_left <= 0.0 \
+			and (_no_los_s >= LOS_WALK_AFTER_S or (has_los and target_dist > ENGAGE_MAX_M)):
+		# Walk to line of sight (or into range) before shooting.
+		goal = _vantage_goal(target, delta) if not has_los else target.global_position
+		has_goal = true
 	elif not _cover_points.is_empty():
 		if _cover_index < 0 or _cover_index >= _cover_points.size():
 			_cover_index = 0
@@ -358,27 +449,19 @@ func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: fl
 		var enemy_pressuring: bool = target != null and target_dist < ENEMY_TOO_CLOSE_M
 		if flat_dist <= COVER_ARRIVE_RADIUS_M:
 			_cover_dwell_left -= delta
-			if _cover_dwell_left <= 0.0 or enemy_pressuring or (target != null and not has_los):
+			if _cover_dwell_left <= 0.0 or enemy_pressuring:
 				_advance_cover_point(target)
 				goal = _cover_points[_cover_index]
-		else:
-			_stuck_timer += delta
-			if _stuck_timer >= STUCK_CHECK_INTERVAL_S:
-				var moved: float = _flat_distance(_player.global_position, _stuck_ref_pos)
-				_stuck_ref_pos = _player.global_position
-				_stuck_timer = 0.0
-				if moved < STUCK_MIN_MOVE_M:
-					Input.action_press(&"jump", 1.0)
-					_advance_cover_point(target)
-					goal = _cover_points[_cover_index]
 
 	if not has_goal:
 		_release_movement_actions()
 		return
 
-	var flat_to_goal := Vector3(goal.x - _player.global_position.x, 0.0, goal.z - _player.global_position.z)
+	var waypoint: Vector3 = _next_waypoint(goal, delta)
+	var flat_to_goal := Vector3(waypoint.x - _player.global_position.x, 0.0, waypoint.z - _player.global_position.z)
 	if flat_to_goal.length() <= 0.45:
 		_release_movement_actions()
+		_stuck_timer = 0.0
 		return
 
 	var world_dir: Vector3 = flat_to_goal.normalized()
@@ -386,9 +469,211 @@ func _step_movement(delta: float, target: Node3D, has_los: bool, target_dist: fl
 		var away := Vector3(_player.global_position.x - target.global_position.x, 0.0, _player.global_position.z - target.global_position.z)
 		if away.length_squared() > 0.01:
 			world_dir = (world_dir * 0.4 + away.normalized() * 0.6).normalized()
+	if _unstick_left > 0.0:
+		world_dir = (world_dir * 0.25 + world_dir.cross(Vector3.UP) * _unstick_side).normalized()
+	world_dir = _avoid_drop(world_dir, goal)
 	var local_dir: Vector3 = Basis(Vector3.UP, -_player.rotation.y) * world_dir
 	_apply_axis_actions(&"move_right", &"move_left", local_dir.x)
 	_apply_axis_actions(&"move_back", &"move_forward", local_dir.z)
+	_jump_if_step_ahead(world_dir)
+	_check_stuck(delta, target)
+
+
+## The nearest reachable spot the target can be seen from, looked up again once a second. For a
+## target above with no such spot: one a hook up to it can be seen from. Else the target itself.
+func _vantage_goal(target: Node3D, delta: float) -> Vector3:
+	_vantage_left -= delta
+	if _vantage_left > 0.0 and target == _vantage_target:
+		return _vantage
+	_vantage_left = VANTAGE_INTERVAL_S
+	_vantage_target = target
+	var spot: Vector3 = _nearest_spot_seeing(target.global_position, _get_target_aim_point(target, false), target)
+	if spot == Vector3.INF and _is_above(target):
+		for node: Node in get_tree().get_nodes_in_group(&"grapple_point"):
+			var hook := node as Node3D
+			if hook == null or not _world_root.is_ancestor_of(hook) \
+					or hook.global_position.y < _player.global_position.y + ABOVE_M:
+				continue
+			var found: Vector3 = _nearest_spot_seeing(hook.global_position, hook.global_position, hook)
+			if found != Vector3.INF and (spot == Vector3.INF \
+					or _flat_distance(found, _player.global_position) < _flat_distance(spot, _player.global_position)):
+				spot = found
+	_vantage = target.global_position if spot == Vector3.INF else spot
+	return _vantage
+
+
+## The reachable floor spot around `centre`, nearest to the bot, that sees `aim`; INF if none.
+func _nearest_spot_seeing(centre: Vector3, aim: Vector3, seen: Node3D) -> Vector3:
+	var floor_y: float = _floor_height()
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var best: Vector3 = Vector3.INF
+	var best_d: float = INF
+	for radius: float in VANTAGE_RADII_M:
+		for step: int in range(16):
+			var angle: float = TAU * step / 16.0
+			var spot := Vector3(centre.x + cos(angle) * radius, floor_y, centre.z + sin(angle) * radius)
+			var d: float = _flat_distance(spot, _player.global_position)
+			if d >= best_d:
+				continue
+			var query := PhysicsRayQueryParameters3D.create(spot + Vector3(0.0, 2.0, 0.0), spot - Vector3(0.0, 2.0, 0.0))
+			var ground: Dictionary = space.intersect_ray(query)
+			if ground.is_empty():
+				continue
+			spot = ground["position"] as Vector3
+			if _has_line_of_sight(spot + Vector3(0.0, 1.6, 0.0), aim, seen) \
+					and not _nav.path(_player.global_position, spot).is_empty():
+				best_d = d
+				best = spot
+	return best
+
+
+## The next point to walk to on the way to `goal` (the goal itself when there is no route).
+func _next_waypoint(goal: Vector3, delta: float) -> Vector3:
+	_repath_left -= delta
+	if _repath_left <= 0.0 or _flat_distance(goal, _path_goal) > 2.0:
+		_repath_left = REPATH_INTERVAL_S
+		_path_goal = goal
+		_path = _nav.path(_player.global_position, goal)
+		_path_index = 0
+	while _path_index < _path.size() - 1 \
+			and _flat_distance(_player.global_position, _path[_path_index]) <= WAYPOINT_RADIUS_M:
+		_path_index += 1
+	return _path[_path_index] if _path_index < _path.size() else goal
+
+
+## Turns away from a deep drop (a pit with no way out) unless the goal is down there.
+func _avoid_drop(dir: Vector3, goal: Vector3) -> Vector3:
+	if not _player.is_on_floor() or goal.y < _player.global_position.y - DROP_M:
+		return dir
+	for turn_deg: float in [0.0, 45.0, -45.0, 90.0, -90.0]:
+		var turned: Vector3 = dir.rotated(Vector3.UP, deg_to_rad(turn_deg))
+		var from: Vector3 = _player.global_position + turned * STEP_PROBE_M + Vector3(0.0, 0.5, 0.0)
+		var query := PhysicsRayQueryParameters3D.create(from, from - Vector3(0.0, DROP_M + 0.5, 0.0))
+		query.exclude = [_player.get_rid()]
+		if not get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			return turned
+	return dir
+
+
+## A knee-high wall with clear air above it: jump before running into it.
+func _jump_if_step_ahead(dir: Vector3) -> void:
+	if not _player.is_on_floor():
+		return
+	var low: Dictionary = _probe(_player.global_position + Vector3(0.0, 0.3, 0.0), dir)
+	if low.is_empty() or (low["normal"] as Vector3).y > 0.5:
+		return
+	if _probe(_player.global_position + Vector3(0.0, 1.4, 0.0), dir).is_empty():
+		Input.action_press(&"jump", 1.0)
+
+
+func _probe(from: Vector3, dir: Vector3) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from, from + dir * STEP_PROBE_M)
+	query.exclude = [_player.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(query)
+
+
+## Not moving while trying to: jump and strafe, then grapple toward the enemy, then new cover.
+func _check_stuck(delta: float, target: Node3D) -> void:
+	_stuck_timer += delta
+	if _stuck_timer < STUCK_CHECK_INTERVAL_S:
+		return
+	var moved: float = _flat_distance(_player.global_position, _stuck_ref_pos)
+	_stuck_ref_pos = _player.global_position
+	_stuck_timer = 0.0
+	_unembed_player()
+	if moved >= STUCK_MIN_MOVE_M:
+		_stuck_count = 0
+		return
+	_stuck_count += 1
+	Input.action_press(&"jump", 1.0)
+	_unstick_side = 1.0 if _rng.randf() < 0.5 else -1.0
+	_unstick_left = UNSTICK_STRAFE_S
+	_repath_left = 0.0
+	if _stuck_count >= 2 and target != null:
+		_grapple_point = _find_grapple_toward(target)
+		_grapple_left = GRAPPLE_AIM_S if _grapple_point != null else 0.0
+	if _stuck_count >= 3:
+		_stuck_count = 0
+		_advance_cover_point(target)
+
+
+## A target above and unseen (a roof the bot cannot walk up to): take a hook at once.
+func _seek_grapple_up(target: Node3D) -> void:
+	if _grapple_point != null or target == null or not _is_above(target):
+		return
+	var grapple: Node = _player.get_node_or_null(^"Abilities/Grapple")
+	if grapple == null or bool(grapple.call(&"is_pulling")) or bool(grapple.call(&"is_on_global_cooldown")):
+		return
+	var point: Node3D = _find_grapple_toward(target)
+	if point == null or bool(grapple.call(&"is_point_locked", point)):
+		return
+	_grapple_point = point
+	_grapple_left = GRAPPLE_AIM_S
+
+
+func _is_above(target: Node3D) -> bool:
+	return target.global_position.y > _player.global_position.y + ABOVE_M
+
+
+## The visible grapple point that gets the bot closest to `target`, or null. For a target above,
+## any high hook helps (the Rampart's bridge hook is farther from the roof than the floor below it).
+func _find_grapple_toward(target: Node3D) -> Node3D:
+	if _camera == null or not is_instance_valid(target):
+		return null
+	var best: Node3D = null
+	var climbing: bool = _is_above(target)
+	var best_d: float = INF if climbing else _player.global_position.distance_to(target.global_position) - 2.0
+	for node: Node in get_tree().get_nodes_in_group(&"grapple_point"):
+		var point := node as Node3D
+		if point == null or not _world_root.is_ancestor_of(point):
+			continue
+		if climbing and point.global_position.y < _player.global_position.y + ABOVE_M:
+			continue
+		var from_eye: float = _camera.global_position.distance_to(point.global_position)
+		var d: float = point.global_position.distance_to(target.global_position)
+		if from_eye <= GRAPPLE_SEEK_RANGE_M and d < best_d and _has_line_of_sight(_camera.global_position, point.global_position, point):
+			best = point
+			best_d = d
+	return best
+
+
+## Aims at the chosen grapple point, then presses grapple. True while doing so (no shooting).
+func _step_grapple(delta: float) -> bool:
+	if _grapple_point == null or not is_instance_valid(_grapple_point):
+		_grapple_point = null
+		return false
+	_aim_at_point(_grapple_point.global_position, delta, false, 0.0)
+	Input.action_release(&"fire")
+	_fire_held_last_tick = false
+	_grapple_left -= delta
+	if _grapple_left <= 0.0:
+		Input.action_press(&"grapple", 1.0)
+		_grapple_point = null
+	return true
+
+
+## A spawn or checkpoint marker can sit inside a solid block (the Rampart's alcove): lift the
+## player onto its top instead of letting them fall through the floor.
+func _unembed_player() -> void:
+	if _player == null or not is_instance_valid(_player) or not _player.is_inside_tree():
+		return
+	# Inside a solid, a floor lies above the player with no underside between: rays ignore the
+	# faces seen from inside, while a real bridge or ceiling is hit from below.
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var from: Vector3 = _player.global_position + Vector3(0.0, 1.0, 0.0)
+	var up := PhysicsRayQueryParameters3D.create(from, from + Vector3(0.0, UNEMBED_RAY_M, 0.0))
+	up.exclude = [_player.get_rid()]
+	var ceiling: Dictionary = space.intersect_ray(up)
+	var top_y: float = up.to.y if ceiling.is_empty() else (ceiling["position"] as Vector3).y - 0.05
+	if top_y <= from.y:
+		return
+	var down := PhysicsRayQueryParameters3D.create(Vector3(from.x, top_y, from.z), from)
+	down.exclude = [_player.get_rid()]
+	var floor_above: Dictionary = space.intersect_ray(down)
+	if floor_above.is_empty() or (floor_above["normal"] as Vector3).y < 0.5:
+		return
+	_player.global_position.y = (floor_above["position"] as Vector3).y + 0.05
+	_player.velocity = Vector3.ZERO
 
 
 func _advance_cover_point(target: Node3D) -> void:
@@ -523,6 +808,9 @@ func _step_combat(delta: float, target: Node3D, has_los: bool, target_dist: floa
 	if not _shot_will_hit:
 		miss_rad = _shot_miss_side * (atan2(0.85, maxf(target_dist, 1.5)) + deg_to_rad(_shot_miss_extra_deg))
 	_aim_at_point(aim_pt, delta, false, miss_rad)
+	_late_target = target
+	_late_weakpoint = _shot_aim_wp
+	_late_miss_rad = miss_rad
 
 	var will_fire_now: bool = automatic or not _fire_held_last_tick
 	if will_fire_now:
@@ -531,6 +819,15 @@ func _step_combat(delta: float, target: Node3D, has_los: bool, target_dist: floa
 	else:
 		Input.action_release(&"fire")
 		_fire_held_last_tick = false
+
+
+## Called just before the gun fires: aim again, now that the target and the player have moved.
+func apply_late_aim() -> void:
+	if _running and _late_aim_on and _late_target != null and is_instance_valid(_late_target):
+		# Child hurtboxes reach the physics server only at the end of the step: push them now.
+		for area: Node in _late_target.find_children("*", "CollisionObject3D", true, false):
+			(area as Node3D).force_update_transform()
+		_aim_at_point(_get_target_aim_point(_late_target, _late_weakpoint), 0.0, false, _late_miss_rad)
 
 
 ## Throws a satchel at a target in blast range, then detonates it once it is armed (#1321).
@@ -672,15 +969,27 @@ func _has_line_of_sight(from_pos: Vector3, to_pos: Vector3, target: Node3D) -> b
 	var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos)
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
+	var skipped: Array[RID] = []
 	if _player != null:
-		query.exclude = [_player.get_rid()]
-	var hit: Dictionary = space.intersect_ray(query)
-	if hit.is_empty():
-		return true
-	var collider: Node = hit["collider"] as Node
-	return collider == target or target.is_ancestor_of(collider)
+		skipped.append(_player.get_rid())
+	while true:
+		query.exclude = skipped
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return true
+		var collider: Node = hit["collider"] as Node
+		if collider == target or target.is_ancestor_of(collider):
+			return true
+		# Trigger volumes and other areas stop no bullets (matches the gun's ray).
+		if collider is Area3D and not collider.has_method(&"apply_damage"):
+			skipped.append(hit["rid"])
+			continue
+		return false
+	return false
 
 
+## The centre of the body or weakpoint hurtbox (the node itself sits at the enemy's feet).
+## Hitscan needs no lead: the final aim is taken after the target's move (`apply_late_aim`).
 func _get_target_aim_point(target: Node3D, prefer_weakpoint: bool) -> Vector3:
 	var weakpoint_node: Node3D = null
 	var body_hurtbox: Node3D = null
@@ -700,13 +1009,20 @@ func _get_target_aim_point(target: Node3D, prefer_weakpoint: bool) -> Vector3:
 			stack.append(child)
 
 	if prefer_weakpoint and weakpoint_node != null:
-		return weakpoint_node.global_position
-	if not prefer_weakpoint and body_hurtbox != null:
-		return body_hurtbox.global_position
+		return _shape_centre(weakpoint_node)
+	if body_hurtbox != null:
+		return _shape_centre(body_hurtbox)
 	var col: Node = target.get_node_or_null("CollisionShape3D")
 	if col is Node3D:
 		return (col as Node3D).global_position + (Vector3(0.0, 0.45, 0.0) if prefer_weakpoint else Vector3.ZERO)
 	return target.global_position + Vector3(0.0, 1.35 if prefer_weakpoint else 0.9, 0.0)
+
+
+func _shape_centre(node: Node3D) -> Vector3:
+	for child: Node in node.get_children():
+		if child is CollisionShape3D and not (child as CollisionShape3D).disabled:
+			return (child as CollisionShape3D).global_position
+	return node.global_position
 
 
 func _find_living_enemies() -> Array[Node3D]:
@@ -828,7 +1144,7 @@ func _discover_cover_points() -> void:
 	if _world_root == null:
 		return
 
-	var floor_y: float = _player.global_position.y if _player != null else 0.0
+	var floor_y: float = _floor_height()
 
 	# Priority 1: Explicit cover markers in groups.
 	var tree: SceneTree = get_tree()
@@ -875,6 +1191,13 @@ func _discover_cover_points() -> void:
 	if _cover_points.is_empty():
 		var base: Vector3 = _arena_checkpoint_spawn.global_position if _arena_checkpoint_spawn != null \
 				else (_player.global_position if _player != null else Vector3.ZERO)
+		var spawns: Array[Vector3] = _spawn_positions()
+		if not spawns.is_empty():
+			# Around the middle of where enemies appear, not the entry alcove.
+			base = Vector3.ZERO
+			for point: Vector3 in spawns:
+				base += point / float(spawns.size())
+			base.y = floor_y
 		for offset: Vector3 in [
 			Vector3(-4.0, 0.0, -3.0),
 			Vector3(4.0, 0.0, -3.0),
@@ -882,6 +1205,40 @@ func _discover_cover_points() -> void:
 			Vector3(-4.0, 0.0, 3.0),
 		]:
 			_append_unique_point(base + offset)
+
+
+## The height of the fighting floor: the median spawn point (a player may start on a ledge above).
+func _floor_height() -> float:
+	var ys: Array[float] = []
+	for point: Vector3 in _spawn_positions():
+		ys.append(point.y)
+	if not ys.is_empty():
+		ys.sort()
+		return ys[ys.size() / 2]
+	var under: float = _floor_under_trigger()
+	if not is_nan(under):
+		return under
+	return _player.global_position.y if _player != null else 0.0
+
+
+func _spawn_positions() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if _arena != null and is_instance_valid(_arena) and _arena.has_method(&"get_spawn_points"):
+		for marker: Node3D in _arena.call(&"get_spawn_points"):
+			out.append(marker.global_position)
+	return out
+
+
+## NAN without a trigger or without a floor below it.
+func _floor_under_trigger() -> float:
+	if _arena_trigger == null or not is_instance_valid(_arena_trigger):
+		return NAN
+	var from: Vector3 = _arena_trigger.global_position
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3(0.0, -30.0, 0.0))
+	if _player != null:
+		query.exclude = [_player.get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	return (hit["position"] as Vector3).y if not hit.is_empty() else NAN
 
 
 func _append_unique_point(pt: Vector3) -> void:
@@ -945,7 +1302,7 @@ func _apply_axis_actions(pos_action: StringName, neg_action: StringName, value: 
 
 
 func _release_transient_actions() -> void:
-	for act: StringName in [&"jump", &"reload", &"mode_pistol", &"mode_rifle", &"mode_volley", &"rage"]:
+	for act: StringName in [&"grapple", &"jump", &"reload", &"mode_pistol", &"mode_rifle", &"mode_volley", &"rage"]:
 		if InputMap.has_action(act):
 			Input.action_release(act)
 
@@ -1089,6 +1446,8 @@ func _connect_bot_events() -> void:
 		Events.rage_activated.connect(_on_rage_activated)
 	if not Events.rage_ended.is_connected(_on_rage_ended):
 		Events.rage_ended.connect(_on_rage_ended)
+	if not Events.player_died.is_connected(_on_player_died):
+		Events.player_died.connect(_on_player_died)
 
 
 func _disconnect_bot_events() -> void:
@@ -1104,6 +1463,21 @@ func _disconnect_bot_events() -> void:
 		Events.rage_activated.disconnect(_on_rage_activated)
 	if Events.rage_ended.is_connected(_on_rage_ended):
 		Events.rage_ended.disconnect(_on_rage_ended)
+	if Events.player_died.is_connected(_on_player_died):
+		Events.player_died.disconnect(_on_player_died)
+
+
+## The death screen pauses the tree (and the bot with it): press its Restart once it has opened.
+func _on_player_died() -> void:
+	if has_method(&"_on_player_died_bot"):
+		return # BossBot plays the death screen itself
+	_restart_after_death.call_deferred()
+
+
+func _restart_after_death() -> void:
+	if _running:
+		_release_all_actions()
+		Events.restart_requested.emit()
 
 
 func _on_weapon_fired(_mode: StringName, _origin: Vector3, _direction: Vector3) -> void:

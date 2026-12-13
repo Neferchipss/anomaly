@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/boss/boss_stage.gd" id="1_stage"]
+[ext_resource type="PackedScene" path="res://levels/level5/l5_boss_heart.tscn" id="2_hall"]
+[ext_resource type="PackedScene" path="res://ui/death/death_screen.tscn" id="3_death"]
+[ext_resource type="PackedScene" path="res://ui/ending/ending_screen.tscn" id="4_ending"]
+[ext_resource type="PackedScene" path="res://ui/level_clear/level_clear_screen.tscn" id="5_clear"]
+[ext_resource type="PackedScene" path="res://audio/ambience/traversal_ambience.tscn" id="6_ambience"]
+[ext_resource type="PackedScene" path="res://audio/jackal_claw_audio.tscn" id="7_claw"]
+[ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="8_pouncer"]
+[ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="9_dust"]
+
+[node name="BossStage" type="Node3D"]
+script = ExtResource("1_stage")
+
+[node name="BossHall" parent="." instance=ExtResource("2_hall")]
+
+[node name="DeathScreen" parent="." instance=ExtResource("3_death")]
+
+[node name="EndingScreen" parent="." instance=ExtResource("4_ending")]
+
+[node name="LevelClearScreen" parent="." instance=ExtResource("5_clear")]
+
+[node name="TraversalAmbience" parent="." instance=ExtResource("6_ambience")]
+bed = &"wreck_interior"
+
+[node name="JackalClawAudio" parent="." instance=ExtResource("7_claw")]
+
+[node name="JackalPouncerAudio" parent="." instance=ExtResource("8_pouncer")]
+
+[node name="LandingDust" parent="." instance=ExtResource("9_dust")]
