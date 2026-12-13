@@ -1,0 +1,11 @@
+{
+  "scene": "res://enemies/herald/proof/herald_rigged_strip_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 720,
+  "initial_settle_frames": 45,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-1003-herald-strip", "position": [0, 3.4, 15.5], "look_at": [0, 2.2, 6.5], "fov": 38 }
+  ]
+}

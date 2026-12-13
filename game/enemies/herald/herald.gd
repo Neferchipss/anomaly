@@ -351,6 +351,8 @@ func _attach_cable(ally: Node) -> void:
 	if ally.has_signal(&"died"):
 		ally.connect(&"died", _on_ally_died.bind(ally))
 	_lines[ally] = _make_line()
+	if _visual != null:
+		_visual.play_cast()
 	cable_attached.emit(ally)
 
 
@@ -503,6 +505,8 @@ func _tick_blast_tell(delta: float) -> void:
 		# Dust is drawn inward from the 4 m edge.
 		var s: float = lerpf(1.0, 0.35, progress)
 		_dust_ring.scale = Vector3(s, 1.0, s)
+	if _visual != null:
+		_visual.set_blast_progress(progress)
 	if _state_timer <= 0.0:
 		_fire_blast()
 
@@ -532,7 +536,7 @@ func _fire_blast() -> void:
 						+ Vector3.UP * Tune.data.herald_blast_lift_mps)
 	_hide_dust_ring()
 	if _visual != null:
-		_visual.set_blast_lean(false)
+		_visual.play_blast()
 	_state = State.BLAST_RECOVER
 	_state_timer = Tune.data.herald_blast_recovery_s
 	_blast_cooldown_left = Tune.data.herald_blast_cooldown_s
