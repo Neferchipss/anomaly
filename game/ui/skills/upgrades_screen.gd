@@ -7,6 +7,8 @@ extends CanvasLayer
 signal closed()
 
 const Halftone := preload("res://ui/pause/comic_halftone.gd")
+const DemoScene := preload("res://ui/tutorials/demo_player.tscn")
+const Catalog := preload("res://ui/tutorials/demo_catalog.gd")
 const SFX_PATH := "res://audio/skills/skill_sfx.tscn"
 
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -21,8 +23,9 @@ const OWNED := &"owned"
 const AVAILABLE := &"available"
 const LOCKED := &"locked"
 
-const CARD_HEIGHT := 72.0
-const FORK_HEIGHT := 146.0
+const CARD_HEIGHT := 84.0
+const FORK_HEIGHT := 150.0
+const DEMO_SIZE := Vector2(352, 198)
 
 const TOOL_REASONS: Dictionary = {
 	&"grapple": "Needs the grapple", &"satchel": "Needs the satchel", &"rage": "Needs Rage",
@@ -63,6 +66,11 @@ var _points_label: Label
 var _refund_button: Button
 var _back_button: Button
 var _hint: Label
+var _demo: DemoPlayer
+var _demo_title: Label
+var _demo_effect: Label
+## The skill whose demo is showing.
+var demo_skill: StringName = &""
 ## Left null it is `Settings.shared()`; tests set their own.
 var settings: Settings
 var _hint_device: Node
@@ -112,6 +120,7 @@ func open() -> void:
 			first = _cards[def["id"]]
 			break
 	first.grab_focus()
+	show_demo(first.name)
 
 
 ## A fresh tracker has seen no input, so the hint takes the device from one that has (the HUD's).
@@ -127,6 +136,8 @@ func _sync_hint_device() -> void:
 func close() -> void:
 	if not _root.visible:
 		return
+	_demo.stop()
+	demo_skill = &""
 	_root.visible = false
 	UiSfx.play(&"back")
 	closed.emit()
@@ -163,20 +174,40 @@ func _input(event: InputEvent) -> void:
 func _on_card_pressed(id: StringName) -> void:
 	if _states[id] == OWNED:
 		return
+	# the demo holds the autoload's picks: hand them back before anything is saved
+	_demo.stop()
 	if skills.call(&"buy", id):
 		_play(&"play_buy")
 		_refresh()
 	else:
 		_play(&"play_denied")
+	_replay_demo()
 
 
 func _on_refund_pressed() -> void:
 	if _owned_ids().is_empty() or not skills.call(&"is_open"):
 		_play(&"play_denied")
 		return
+	_demo.stop()
 	skills.call(&"refund_all")
 	_play(&"play_refund")
 	_refresh()
+	_replay_demo()
+
+
+## Plays `id`'s move with the skill on, beside the tree.
+func show_demo(id: StringName) -> void:
+	if not _root.visible or id == demo_skill:
+		return
+	demo_skill = id
+	_demo_title.text = _name_of(id).to_upper()
+	_demo_effect.text = effect_of(id)
+	_replay_demo()
+
+
+func _replay_demo() -> void:
+	if demo_skill != &"":
+		_demo.play(Catalog.skill_demo_id(demo_skill))
 
 
 func _play(method: StringName) -> void:
@@ -308,7 +339,7 @@ func _build() -> void:
 	_fill(_root, center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(1240, 696)
+	panel.custom_minimum_size = Vector2(1260, 696)
 	panel.add_theme_stylebox_override(&"panel", _box(Color(0.149, 0.118, 0.137, 0.98), INK, 5, 0, 8))
 	center.add_child(panel)
 	panel.add_child(Halftone.new())
@@ -344,6 +375,7 @@ func _build() -> void:
 	page.add_child(columns)
 	for column: StringName in SkillTree.COLUMNS:
 		_build_column(columns, column)
+	_build_demo(columns)
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override(&"separation", 14)
@@ -355,6 +387,24 @@ func _build() -> void:
 	footer.add_child(_hint)
 	_back_button = _footer_button(footer, "BackButton", "BACK")
 	_back_button.pressed.connect(close)
+
+
+func _build_demo(columns: HBoxContainer) -> void:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 8)
+	columns.add_child(box)
+	_demo_title = _label("", 20, TAN)
+	box.add_child(_demo_title)
+	_demo = DemoScene.instantiate() as DemoPlayer
+	_demo.name = "Demo"
+	_demo.custom_minimum_size = DEMO_SIZE
+	box.add_child(_demo)
+	_demo.owner = self
+	_demo.unique_name_in_owner = true
+	_demo_effect = _label("", 15, PAPER)
+	_demo_effect.custom_minimum_size = Vector2(DEMO_SIZE.x, 0)
+	_demo_effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_demo_effect)
 
 
 func _footer_button(footer: HBoxContainer, node_name: String, text: String) -> Button:
@@ -398,6 +448,8 @@ func _build_card(parent: Container, id: StringName, height: float) -> void:
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.clip_contents = false
 	button.pressed.connect(_on_card_pressed.bind(id))
+	button.focus_entered.connect(show_demo.bind(id))
+	button.mouse_entered.connect(show_demo.bind(id))
 	parent.add_child(button)
 	_cards[id] = button
 
@@ -421,8 +473,8 @@ func _build_card(parent: Container, id: StringName, height: float) -> void:
 	top.add_child(title)
 	top.add_child(cost)
 	var effect := _label(effect_of(id), 13, PAPER)
+	effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if is_fork:
-		effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		effect.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		effect.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	lines.add_child(effect)
