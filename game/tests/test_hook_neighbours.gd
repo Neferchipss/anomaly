@@ -22,6 +22,12 @@ const MIN_NEIGHBOURS_OVERRIDE := {
 	"res://levels/level3/level_3.tscn": 1,
 }
 
+## Hooks with one job of their own, not part of an arena's chain ("<scene>:<hook name>" -> the job).
+const SINGLE_USE_HOOKS := {
+	"res://levels/level1/level_1.tscn:WinchHook": "yanked once to open the loop-back gate (#1514)",
+	"res://levels/level1/level_1.tscn:ReturnHook": "the lift back up to the basin's drop-in ledge (#1514)",
+}
+
 var _failed: Array[String] = []
 
 
@@ -32,6 +38,7 @@ func fail(msg: String) -> void:
 func test_every_hook_has_two_neighbours() -> void:
 	var range_m: float = Tune.data.grapple_range_m
 	var scanned: int = 0
+	var single_use_seen: Dictionary = {}
 	for path: String in _scene_paths(LEVELS_ROOT):
 		var packed: PackedScene = load(path) as PackedScene
 		if packed == null:
@@ -47,6 +54,10 @@ func test_every_hook_has_two_neighbours() -> void:
 		if ALLOW_LIST.has(path):
 			continue
 		for i: int in hooks.size():
+			var key: String = "%s:%s" % [path, names[i]]
+			if SINGLE_USE_HOOKS.has(key):
+				single_use_seen[key] = true
+				continue
 			var eye: Vector3 = hooks[i] + Vector3(0.0, EYE_HEIGHT_M, 0.0)
 			var n: int = 0
 			for j: int in hooks.size():
@@ -55,6 +66,9 @@ func test_every_hook_has_two_neighbours() -> void:
 			var need: int = MIN_NEIGHBOURS_OVERRIDE.get(path, MIN_NEIGHBOURS)
 			if n < need:
 				fail("%s: %s has %d hooks in range (%.0f m), need %d" % [path, names[i], n, range_m, need])
+	for key: String in SINGLE_USE_HOOKS:
+		if not single_use_seen.has(key):
+			fail("SINGLE_USE_HOOKS entry %s matches no hook any more: remove it" % key)
 	if scanned == 0:
 		fail("no scene with grapple hooks found under %s" % LEVELS_ROOT)
 
