@@ -1467,10 +1467,10 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.8, 0.05, -12.1)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.1, 2.4, -1.2)
 
 [node name="claw_east_rim" parent="Arena/SpawnPoints" unique_id=365832936 instance=ExtResource("chute_scene")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.1, 2.4, 1.2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.1, 2.4, 1.6)
 
 [node name="claw_sw_flank" parent="Arena/SpawnPoints" unique_id=660387198 instance=ExtResource("chute_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0.05, 12.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.05, 12.1)
 
 [node name="claw_se_flank" parent="Arena/SpawnPoints" unique_id=2078415230 instance=ExtResource("chute_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0, 0.05, 12.1)
