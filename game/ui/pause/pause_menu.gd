@@ -30,6 +30,8 @@ signal fov_changed(value: float)
 
 ## The `Skills` the Upgrades entry reads; empty = the autoload. Tests and proofs set their own.
 var skills: Node
+## The `SaveSlots` SAVE GAME writes to; empty = the autoload. Tests and proofs set their own.
+var save_slots: Node
 
 var _is_open: bool = false
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
@@ -66,6 +68,8 @@ var _fov_axes_label: Label
 @onready var _feat_label: Label = %FeatLabel
 @onready var _upgrades_button: Button = %UpgradesButton
 @onready var _upgrades_screen: CanvasLayer = %UpgradesScreen
+@onready var _save_button: Button = %SaveGameButton
+@onready var _save_panel: SaveSlotsPanel = %SaveSlotsPanel
 
 
 func _ready() -> void:
@@ -75,6 +79,9 @@ func _ready() -> void:
 		skills = Skills
 	# The screen's own `_ready` ran first and took the autoload; hand it ours.
 	_upgrades_screen.skills = skills
+	if save_slots == null:
+		save_slots = get_node_or_null(^"/root/SaveSlots")
+	_save_panel.save_slots = save_slots
 	SettingsScript.shared()  # loads and applies saved settings
 	if not OS.has_feature("pc"):
 		_quit_button.queue_free()
@@ -236,6 +243,7 @@ func set_paused(paused: bool) -> void:
 		sync_from_tuning()
 		refresh_feat()
 		_refresh_upgrades_entry()
+		_refresh_save_entry()
 		if _root != null:
 			_root.visible = true
 		if tree != null:
@@ -247,6 +255,7 @@ func set_paused(paused: bool) -> void:
 		close_confirm(false)
 		_options_menu.close()
 		_upgrades_screen.close()
+		_save_panel.close()
 		if _root != null:
 			_root.visible = false
 		if tree != null:
@@ -304,6 +313,27 @@ func _on_upgrades_closed() -> void:
 		return
 	_root.visible = true
 	_upgrades_button.grab_focus()
+
+
+## SAVE GAME: the slot list, saving the last checkpoint (#1952).
+func open_save_slots() -> void:
+	if save_slots == null or not save_slots.call(&"can_save"):
+		return
+	pause()
+	_root.visible = false
+	_save_panel.open(SaveSlotsPanel.Mode.SAVE)
+
+
+func _on_save_panel_closed() -> void:
+	if not _is_open:
+		return
+	_root.visible = true
+	_save_button.grab_focus()
+
+
+## Greyed outside a level: there is no checkpoint to save.
+func _refresh_save_entry() -> void:
+	_save_button.disabled = save_slots == null or not save_slots.call(&"can_save")
 
 
 ## Greyed in a fight, with the reason on the button itself.
@@ -545,6 +575,8 @@ func _connect_signals() -> void:
 	_options_menu.closed.connect(_on_options_closed)
 	_upgrades_button.pressed.connect(open_upgrades)
 	_upgrades_screen.closed.connect(_on_upgrades_closed)
+	_save_button.pressed.connect(open_save_slots)
+	_save_panel.closed.connect(_on_save_panel_closed)
 	_sensitivity_slider.value_changed.connect(_on_sensitivity_slider_changed)
 	_fov_slider.value_changed.connect(_on_fov_slider_changed)
 
@@ -552,7 +584,7 @@ func _connect_signals() -> void:
 func _setup_focus_chain() -> void:
 	_sensitivity_slider.focus_neighbor_bottom = _fov_slider.get_path()
 	_fov_slider.focus_neighbor_top = _sensitivity_slider.get_path()
-	var order: Array[Button] = [_resume_button, _upgrades_button, _options_button, _restart_button, _restart_level_button, _main_menu_button]
+	var order: Array[Button] = [_resume_button, _upgrades_button, _save_button, _options_button, _restart_button, _restart_level_button, _main_menu_button]
 	if _quit_button != null:
 		order.append(_quit_button)
 	_fov_slider.focus_neighbor_bottom = order[0].get_path()

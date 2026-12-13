@@ -1,0 +1,362 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://ui/save/save_slots_panel.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="card_panel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.149, 0.118, 0.137, 0.97)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.078, 0.063, 0.071, 1)
+shadow_color = Color(0.078, 0.063, 0.071, 0.95)
+shadow_size = 2
+shadow_offset = Vector2(8, 8)
+
+[sub_resource type="StyleBoxFlat" id="header_panel"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.227, 0.047, 0.125, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.722, 0.149, 0.353, 1)
+skew = Vector2(0.12, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(5, 5)
+
+[sub_resource type="StyleBoxFlat" id="settings_panel"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11, 0.086, 0.102, 0.96)
+border_width_left = 6
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn_primary_normal"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.722, 0.149, 0.353, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078, 0.063, 0.071, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(5, 5)
+
+[sub_resource type="StyleBoxFlat" id="btn_primary_hover"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.847, 0.227, 0.443, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.957, 0.925, 0.875, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(5, 5)
+
+[sub_resource type="StyleBoxFlat" id="btn_primary_pressed"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.51, 0.098, 0.247, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078, 0.063, 0.071, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(2, 2)
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary_normal"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.192, 0.169, 0.176, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078, 0.063, 0.071, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary_hover"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.302, 0.22, 0.247, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.824, 0.733, 0.553, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="StyleBoxFlat" id="btn_secondary_pressed"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.125, 0.106, 0.114, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078, 0.063, 0.071, 1)
+skew = Vector2(0.06, 0)
+shadow_color = Color(0.078, 0.063, 0.071, 1)
+shadow_size = 1
+shadow_offset = Vector2(2, 2)
+
+[sub_resource type="StyleBoxFlat" id="btn_focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.957, 0.925, 0.875, 1)
+skew = Vector2(0.06, 0)
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="LabelSettings" id="title_label"]
+font_size = 42
+font_color = Color(0.957, 0.925, 0.875, 1)
+outline_size = 8
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[sub_resource type="LabelSettings" id="hint_label"]
+font_size = 14
+font_color = Color(0.824, 0.733, 0.553, 1)
+outline_size = 4
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="SaveSlotsPanel" type="CanvasLayer"]
+process_mode = 3
+layer = 25
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.078, 0.063, 0.071, 0.72)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Root/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("card_panel")
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="Root/Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderPanel" type="PanelContainer" parent="Root/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("header_panel")
+
+[node name="TitleLabel" type="Label" parent="Root/Center/Card/Margin/Content/HeaderPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SAVE GAME"
+label_settings = SubResource("title_label")
+
+[node name="NoteLabel" type="Label" parent="Root/Center/Card/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+text = "Saves your last checkpoint."
+label_settings = SubResource("hint_label")
+autowrap_mode = 3
+
+[node name="Rows" type="VBoxContainer" parent="Root/Center/Card/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RowTemplate" type="HBoxContainer" parent="Root/Center/Card/Margin/Content/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SlotButton" type="Button" parent="Root/Center/Card/Margin/Content/Rows/RowTemplate"]
+custom_minimum_size = Vector2(520, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_disabled_color = Color(0.56, 0.51, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/disabled = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+alignment = 0
+text_overrun_behavior = 3
+clip_text = true
+text = "SLOT 1"
+
+[node name="DeleteButton" type="Button" parent="Root/Center/Card/Margin/Content/Rows/RowTemplate"]
+custom_minimum_size = Vector2(120, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_disabled_color = Color(0.56, 0.51, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/disabled = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "DELETE"
+
+[node name="Confirm" type="PanelContainer" parent="Root/Center/Card/Margin/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("settings_panel")
+
+[node name="ConfirmBox" type="VBoxContainer" parent="Root/Center/Card/Margin/Content/Confirm"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ConfirmLabel" type="Label" parent="Root/Center/Card/Margin/Content/Confirm/ConfirmBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Overwrite SLOT 1?"
+label_settings = SubResource("hint_label")
+autowrap_mode = 3
+
+[node name="ConfirmButtons" type="HBoxContainer" parent="Root/Center/Card/Margin/Content/Confirm/ConfirmBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="YesButton" type="Button" parent="Root/Center/Card/Margin/Content/Confirm/ConfirmBox/ConfirmButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_disabled_color = Color(0.56, 0.51, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_primary_normal")
+theme_override_styles/hover = SubResource("btn_primary_hover")
+theme_override_styles/pressed = SubResource("btn_primary_pressed")
+theme_override_styles/disabled = SubResource("btn_primary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "YES"
+
+[node name="NoButton" type="Button" parent="Root/Center/Card/Margin/Content/Confirm/ConfirmBox/ConfirmButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_disabled_color = Color(0.56, 0.51, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/disabled = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "NO"
+
+[node name="BackButton" type="Button" parent="Root/Center/Card/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.957, 0.925, 0.875, 1)
+theme_override_colors/font_hover_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_focus_color = Color(1, 0.984, 0.953, 1)
+theme_override_colors/font_pressed_color = Color(0.824, 0.733, 0.553, 1)
+theme_override_colors/font_disabled_color = Color(0.56, 0.51, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.063, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("btn_secondary_normal")
+theme_override_styles/hover = SubResource("btn_secondary_hover")
+theme_override_styles/pressed = SubResource("btn_secondary_pressed")
+theme_override_styles/disabled = SubResource("btn_secondary_pressed")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "BACK"

@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/saved_mark.gd" id="1"]
+
+[sub_resource type="LabelSettings" id="mark"]
+font_size = 18
+font_color = Color(1, 0.55, 0.7, 1)
+outline_size = 5
+outline_color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="SavedMark" type="Label"]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -174.0
+offset_right = -36.0
+offset_bottom = -144.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+text = "SAVED"
+label_settings = SubResource("mark")
+horizontal_alignment = 2
+script = ExtResource("1")

@@ -74,6 +74,8 @@ const DEMO_CATALOG: Array[Dictionary] = [
 const CAPTION_BY_BUTTON: Dictionary[StringName, String] = {
 	&"PlayButton": "PICK UP WHERE YOU LEFT OFF",
 	&"LevelSelectButton": "PICK A LEVEL & SEE YOUR BEST TIMES",
+	&"NewGameButton": "START OVER FROM LEVEL 1 · YOUR SAVE SLOTS STAY",
+	&"LoadGameButton": "PICK A SAVE: THE AUTOSAVE OR ONE OF FIVE SLOTS",
 	&"UpgradesButton": "SPEND SKILL POINTS ON THE SKILL TREE",
 	&"DemosButton": "DEVELOPER TEST ROOMS & MECHANIC DEMOS",
 	&"OptionsButton": "VOLUME, CONTROLS, KEY BINDINGS, GAMEPLAY & VIDEO",
@@ -99,6 +101,9 @@ var ledger: Node
 ## The `Skills` the Upgrades button reads; left null it is the autoload. Tests and proofs set their own
 ## before the menu enters the tree.
 var skills: Node
+## The `SaveSlots` CONTINUE, NEW GAME and LOAD GAME use; left null it is the autoload. Tests and proofs set
+## their own before the menu enters the tree.
+var save_slots: Node
 ## The pad events this menu put on `ui_accept` / `ui_cancel`, taken back when it leaves the tree.
 var _added_pad_events: Array[Array] = []
 var _level_rows: Array[LevelRowScript] = []
@@ -126,6 +131,10 @@ var _force_demos: int = -1
 @onready var _levels_list: VBoxContainer = %LevelsList
 @onready var _levels_back_button: ComicButtonScript = %LevelsBackButton
 @onready var _upgrades_button: ComicButtonScript = %UpgradesButton
+@onready var _save_row: HBoxContainer = %SaveRow
+@onready var _new_game_button: ComicButtonScript = %NewGameButton
+@onready var _load_game_button: ComicButtonScript = %LoadGameButton
+@onready var _load_panel: SaveSlotsPanel = %LoadGamePanel
 @onready var _upgrades_screen: CanvasLayer = %UpgradesScreen
 @onready var _demos_button: ComicButtonScript = %DemosButton
 @onready var _options_button: ComicButtonScript = %OptionsButton
@@ -176,6 +185,9 @@ func _ready() -> void:
 	skills.call(&"reopen")
 	# The screen's own `_ready` took the autoload; hand it ours.
 	_upgrades_screen.set("skills", skills)
+	if save_slots == null:
+		save_slots = get_node_or_null(^"/root/SaveSlots")
+	_load_panel.save_slots = save_slots
 
 	_version_label.text = version_text()
 	_version_label.focus_mode = Control.FOCUS_NONE
@@ -361,8 +373,22 @@ func has_demos_entry() -> bool:
 	return _demos_enabled
 
 
-## Reads the save and sets the PLAY label, caption and target level.
+## Reads the save and sets the PLAY label, caption and target level. With a save slot to load PLAY is
+## CONTINUE (the newest save), and NEW GAME and LOAD GAME show under it (#1952).
 func refresh_play_entry() -> void:
+	var has_save: bool = save_slots != null and bool(save_slots.call(&"has_any_save"))
+	if _save_row != null:
+		_save_row.visible = has_save
+	if has_save:
+		_play_mode = &"save"
+		_play_level_index = 0
+		_play_button.text = "CONTINUE"
+		_play_caption = "PICK UP AT YOUR LAST SAVE"
+		if _caption_label != null and _play_button.has_focus():
+			_caption_label.text = _play_caption
+		if is_node_ready():
+			_wire_primary_focus()
+		return
 	var save: Progress = progress if progress != null else Progress.shared()
 	var first_open: int = -1
 	var any_done: bool = false
@@ -387,6 +413,53 @@ func refresh_play_entry() -> void:
 	_play_caption = "START THE CLIMB" if _play_mode == &"new" else "PICK UP WHERE YOU LEFT OFF"
 	if _caption_label != null and _play_button.has_focus():
 		_caption_label.text = _play_caption
+	if is_node_ready():
+		_wire_primary_focus()
+
+
+## What PLAY does now: &"save" (CONTINUE from the newest save slot), &"new", &"continue" or &"again".
+func get_play_mode() -> StringName:
+	return _play_mode
+
+
+## Loads a save slot (CONTINUE, LOAD GAME). With `allow_scene_change` off the slot is only checked, unless the
+## save slots were given their own `change_scene` (tests).
+func load_save(slot: int) -> Error:
+	if save_slots == null:
+		return ERR_UNAVAILABLE
+	var data: Dictionary = save_slots.call(&"read_slot", slot)
+	if data.is_empty() or data.get("damaged", false):
+		return ERR_FILE_CORRUPT if data.get("damaged", false) else ERR_FILE_NOT_FOUND
+	var level: String = String(data["level"])
+	_last_launch_path = level
+	scene_launch_requested.emit(level)
+	if not allow_scene_change and not (save_slots.get(&"change_scene") as Callable).is_valid():
+		return OK
+	return save_slots.call(&"load_slot", slot)
+
+
+## NEW GAME next to CONTINUE: a clean campaign from Level 1. Manual save slots stay.
+func start_new_game() -> Error:
+	if save_slots == null:
+		return launch_scene(LEVEL_1_SCENE)
+	_last_launch_path = LEVEL_1_SCENE
+	scene_launch_requested.emit(LEVEL_1_SCENE)
+	if not allow_scene_change and not (save_slots.get(&"change_scene") as Callable).is_valid():
+		return OK
+	return save_slots.call(&"start_new_game")
+
+
+func open_load_game() -> void:
+	_load_panel.open(SaveSlotsPanel.Mode.LOAD)
+
+
+func get_load_panel() -> SaveSlotsPanel:
+	return _load_panel
+
+
+func _on_load_panel_closed() -> void:
+	refresh_play_entry()
+	(_load_game_button if _save_row.visible else _play_button).grab_focus()
 
 
 func get_play_scene_path() -> String:
@@ -545,6 +618,10 @@ func _connect_signals() -> void:
 	_level_select_button.pressed.connect(_on_level_select_pressed)
 	_levels_back_button.pressed.connect(_on_levels_back_pressed)
 	_play_button.pressed.connect(_on_play_pressed)
+	_new_game_button.pressed.connect(start_new_game)
+	_load_game_button.pressed.connect(open_load_game)
+	_load_panel.closed.connect(_on_load_panel_closed)
+	_load_panel.load_chosen.connect(load_save)
 	_upgrades_button.pressed.connect(open_upgrades)
 	_upgrades_screen.connect(&"closed", _on_upgrades_closed)
 	Events.skill_points_changed.connect(_on_skill_points_changed)
@@ -556,7 +633,7 @@ func _connect_signals() -> void:
 	_credits_button.pressed.connect(open_credits)
 	_options_menu.closed.connect(_on_options_closed)
 
-	var primaries: Array[ComicButtonScript] = [_play_button, _level_select_button, _upgrades_button, _options_button, _quit_button, _credits_button]
+	var primaries: Array[ComicButtonScript] = [_play_button, _new_game_button, _load_game_button, _level_select_button, _upgrades_button, _options_button, _quit_button, _credits_button]
 	if _demos_enabled:
 		primaries.append(_demos_button)
 	for btn: ComicButtonScript in primaries:
@@ -564,7 +641,10 @@ func _connect_signals() -> void:
 
 
 func _wire_primary_focus() -> void:
-	var stack: Array[Control] = [_play_button, _level_select_button, _upgrades_button]
+	var stack: Array[Control] = [_play_button]
+	if _save_row.visible:
+		stack.append(_new_game_button)
+	stack.append_array([_level_select_button, _upgrades_button])
 	if _demos_enabled:
 		stack.append(_demos_button)
 	stack.append_array([_options_button, _quit_button])
@@ -577,6 +657,12 @@ func _wire_primary_focus() -> void:
 	# Play and Level select also answer left/right (they used to share a row).
 	_play_button.focus_neighbor_right = _play_button.get_path_to(_level_select_button)
 	_level_select_button.focus_neighbor_left = _level_select_button.get_path_to(_play_button)
+
+	# LOAD GAME shares NEW GAME's row: left/right between them, up/down as NEW GAME.
+	_new_game_button.focus_neighbor_right = _new_game_button.get_path_to(_load_game_button)
+	_load_game_button.focus_neighbor_left = _load_game_button.get_path_to(_new_game_button)
+	_load_game_button.focus_neighbor_top = _load_game_button.get_path_to(_play_button)
+	_load_game_button.focus_neighbor_bottom = _load_game_button.get_path_to(_level_select_button)
 
 	# Credits shares Quit's row: left/right between them, up/down as Quit.
 	_quit_button.focus_neighbor_right = _quit_button.get_path_to(_credits_button)
@@ -657,6 +743,9 @@ func _on_primary_focus_entered(button_name: StringName) -> void:
 
 
 func _on_play_pressed() -> void:
+	if _play_mode == &"save":
+		load_save(int(save_slots.call(&"newest_slot")))
+		return
 	launch_scene(get_play_scene_path())
 
 
