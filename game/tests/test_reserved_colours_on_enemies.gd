@@ -26,6 +26,7 @@ const ALLOW_AMBER: Dictionary = {
 }
 const ALLOW_CYAN: Dictionary = {
 	"scrap_kite.tscn|harpoon": "the harpoon's lit shader colour is the parry tell; emissive_energy is 0 until the throw is wound up",
+	"scrap_kite/hero_shot.tscn|harpoon": "the same harpoon model and material in its entrance; the tell is never lit there",
 }
 
 var _failed: Array[String] = []
