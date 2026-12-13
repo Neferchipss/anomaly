@@ -1,7 +1,7 @@
 {
 	"clip": {
 		"name": "task-728-mantle",
-		"scene": "res://tools/shots/task_728_proof.tscn",
+		"scene": "res://player/dev/grapple_mantle_demo.tscn",
 		"direct": true,
 		"duration_s": 5.2,
 		"fps": 15,
