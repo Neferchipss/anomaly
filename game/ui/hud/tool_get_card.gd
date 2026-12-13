@@ -94,7 +94,8 @@ func controls_for(tool: StringName) -> String:
 
 
 func _on_tool_unlocked(tool: StringName) -> void:
-	if not TITLES.has(tool):
+	# In the HUD the full-screen `ItemObtainedScreen` shows these items instead (#1957).
+	if not TITLES.has(tool) or get_parent().has_node(^"ItemObtainedScreen"):
 		return
 	var save: ProgressScript = progress if progress != null else ProgressScript.shared()
 	if save.has_shown_tool(tool):
