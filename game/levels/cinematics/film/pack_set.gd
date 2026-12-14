@@ -237,8 +237,8 @@ func add_eyes(jackal: Node3D) -> Node3D:
 	for side: float in [-1.0, 1.0]:
 		var eye := MeshInstance3D.new()
 		var ball := SphereMesh.new()
-		ball.radius = 0.028
-		ball.height = 0.05
+		ball.radius = 0.038
+		ball.height = 0.068
 		eye.mesh = ball
 		eye.material_override = glow
 		eye.position.x = side * 0.075

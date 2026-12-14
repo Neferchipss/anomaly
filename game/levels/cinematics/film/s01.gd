@@ -30,6 +30,8 @@ func _stage() -> void:
 	(arm.get_node(^"WristTag") as Node3D).visible = false
 	arm.position = Vector3(-0.12, 0.16, -0.95)
 	arm.rotation = Vector3(0.0, 0.15, 0.0)
+	# Longer than life, so the elbow stays off the left edge of the widescreen picture.
+	arm.scale = Vector3(1.4, 1.0, 1.0)
 
 
 func _pose(delta: float) -> void:

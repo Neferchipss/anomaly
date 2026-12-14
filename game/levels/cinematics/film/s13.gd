@@ -28,7 +28,7 @@ func _stage() -> void:
 
 func _pose(delta: float) -> void:
 	# A hard punch in as the last head lands, then a slow creep.
-	camera.fov = 28.0 - 2.2 * smoothstep(0.74, 0.86, t) - 1.0 * smoothstep(0.86, 2.0, t)
+	camera.fov = 23.5 - 2.0 * smoothstep(0.74, 0.86, t) - 1.0 * smoothstep(0.86, 2.0, t)
 	var walking: float = 1.0 - smoothstep(STOP_S - 0.2, STOP_S, t)
 	for i: int in _pack.size():
 		var jackal: Node3D = _pack[i]
