@@ -330,6 +330,9 @@ func _door_chain() -> Node3D:
 	var link := TorusMesh.new()
 	link.inner_radius = 0.055
 	link.outer_radius = 0.1
+	# the default torus is 4,096 triangles a link, 74,000 for this one chain
+	link.rings = 16
+	link.ring_segments = 8
 	link.material = iron
 	# two runs from the door's edges down to the padlock's shackle
 	for side: float in [-1.0, 1.0]:
