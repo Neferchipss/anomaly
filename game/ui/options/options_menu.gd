@@ -1,24 +1,20 @@
 class_name OptionsMenu
 extends CanvasLayer
-## Comic-styled options screen over the pause menu. `open()` / `close()`; `closed` fires on
+## Options screen on the UI kit, over the pause menu. `open()` / `close()`; `closed` fires on
 ## close. All values go through `Settings`; rows are built from the tables below.
 
 signal closed()
 
 const SettingsScript := preload("res://ui/options/settings.gd")
 const Glyphs := preload("res://ui/hud/input_glyphs.gd")
-const Halftone := preload("res://ui/pause/comic_halftone.gd")
+const WeldSlider := preload("res://ui/options/weld_slider.gd")
+const ArmPlate := preload("res://ui/options/arm_plate.gd")
+const KitTheme := preload("res://ui/kit/deadpump_theme.tres")
 
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
-const INK := Color("141012")
-const PAPER := Color("f4ecdf")
-const TAN := Color("d2bb8d")
-const CRIMSON := Color("b8265a")
-const CRIMSON_HI := Color("d83a71")
+const CRIMSON_HI := Color("e0607f")
 ## How long RESET TAB stays armed after the first press.
 const RESET_ARM_SECONDS := 3.0
-const BUTTON_FONT_COLORS: Array[String] = ["font_color", "font_hover_color", "font_focus_color",
-	"font_pressed_color", "font_hover_pressed_color"]
 
 const TABS: Array[String] = ["CONTROLS", "BINDINGS", "GAMEPLAY", "VIDEO", "AUDIO"]
 ## Per tab: [key, label, kind, step]
@@ -70,6 +66,8 @@ const ACTION_NAMES: Dictionary = {
 }
 
 var settings: SettingsScript
+## Grows every font and row (1.0 to 1.5). Set it before the menu enters the tree.
+var text_scale: float = 1.0
 
 var _root: Control
 var _tab_buttons: Array[Button] = []
@@ -380,45 +378,37 @@ func _fit_to_viewport() -> void:
 
 func _build() -> void:
 	_root = Control.new()
-	_root.theme = _make_theme()
+	_root.theme = KitTheme
 	add_child(_root)
 	var backdrop := ColorRect.new()
-	backdrop.color = Color(INK, 0.68)
+	backdrop.color = Color(0.2, 0.055, 0.11, 0.9)
 	_fill(_root, backdrop)
 	var center := CenterContainer.new()
 	_fill(_root, center)
 
-	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(760, 660)
-	card.add_theme_stylebox_override(&"panel", _box(Color(0.149, 0.118, 0.137, 0.98), INK, 5, 0, 8))
-	center.add_child(card)
-	card.add_child(Halftone.new())
-	var margin := MarginContainer.new()
-	for side: String in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
-	card.add_child(margin)
 	var column := VBoxContainer.new()
+	var wide: float = 940.0 + (text_scale - 1.0) * 560.0
+	column.custom_minimum_size = Vector2(wide, 672)
 	column.add_theme_constant_override(&"separation", 14)
-	margin.add_child(column)
+	center.add_child(column)
 
-	var header := PanelContainer.new()
-	var header_box: StyleBoxFlat = _box(Color("3a0c20"), CRIMSON, 4, 8, 5)
-	header_box.skew = Vector2(0.12, 0)
-	header_box.content_margin_left = 22
-	header_box.content_margin_right = 22
-	header.add_theme_stylebox_override(&"panel", header_box)
-	column.add_child(header)
 	var header_row := HBoxContainer.new()
-	header.add_child(header_row)
-	header_row.add_child(_label("OPTIONS", 34, PAPER, true))
-	_hint = _label("", 14, TAN)
+	header_row.add_theme_constant_override(&"separation", 24)
+	column.add_child(header_row)
+	var title := _sign("OPTIONS", 40, 3)
+	title.custom_minimum_size = Vector2(270, 68)
+	title.slant_deg = -4.0
+	header_row.add_child(title)
+	_hint = _label("", 15, PlateArt.CREAM, true)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header_row.add_child(_hint)
 
 	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override(&"separation", 10)
+	tabs.add_theme_constant_override(&"separation", 12)
 	column.add_child(tabs)
 	for i: int in range(TABS.size()):
-		var tab := _button(TABS[i])
+		var tab := _button(TABS[i], 20, i)
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.pressed.connect(show_tab.bind(i))
@@ -434,12 +424,13 @@ func _build() -> void:
 		_pages.append(scroll)
 		var pad := MarginContainer.new()
 		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pad.add_theme_constant_override(&"margin_left", 6)
-		pad.add_theme_constant_override(&"margin_right", 14)
-		pad.add_theme_constant_override(&"margin_top", 4)
+		pad.add_theme_constant_override(&"margin_left", 10)
+		pad.add_theme_constant_override(&"margin_right", 20)
+		pad.add_theme_constant_override(&"margin_top", 6)
+		pad.add_theme_constant_override(&"margin_bottom", 8)
 		scroll.add_child(pad)
 		var list := VBoxContainer.new()
-		list.add_theme_constant_override(&"separation", 8)
+		list.add_theme_constant_override(&"separation", 10)
 		pad.add_child(list)
 		if tab_name == "BINDINGS":
 			_build_bindings(list)
@@ -450,10 +441,9 @@ func _build() -> void:
 		_build_reset_row(list)
 
 	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override(&"separation", 14)
 	column.add_child(footer)
-	_back_button = _button("BACK")
-	_back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_back_button = _button("BACK", 24, 5)
+	_back_button.custom_minimum_size = Vector2(280, 48)
 	_back_button.pressed.connect(close)
 	_back_button.set_meta(UiSfx.META, &"")
 	footer.add_child(_back_button)
@@ -506,7 +496,12 @@ func _wire_back_focus() -> void:
 
 
 func _build_reset_row(list: VBoxContainer) -> void:
-	var button := _button("RESET TAB")
+	var button: Button = ArmPlate.new()
+	button.set(&"kind", "rust")
+	button.set(&"seed", 60 + _reset_buttons.size())
+	_style_button(button, "RESET TAB", 18)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	button.custom_minimum_size.x = 260.0 * text_scale
 	button.pressed.connect(_on_reset_pressed.bind(button))
 	list.add_child(button)
 	_reset_buttons.append(button)
@@ -518,8 +513,7 @@ func _on_reset_pressed(button: Button) -> void:
 		_disarm_reset()
 		_armed_reset = button
 		_armed_left = RESET_ARM_SECONDS
-		for color_name: String in BUTTON_FONT_COLORS:
-			button.add_theme_color_override(color_name, CRIMSON_HI)
+		button.set(&"armed_ink", CRIMSON_HI)
 		return
 	_disarm_reset()
 	if TABS[_tab] == "BINDINGS":
@@ -531,8 +525,7 @@ func _on_reset_pressed(button: Button) -> void:
 func _disarm_reset() -> void:
 	if _armed_reset == null:
 		return
-	for color_name: String in BUTTON_FONT_COLORS:
-		_armed_reset.remove_theme_color_override(color_name)
+	_armed_reset.set(&"armed_ink", Color(0, 0, 0, 0))
 	_armed_reset = null
 
 
@@ -541,8 +534,9 @@ func _build_row(list: VBoxContainer, row: Array) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override(&"separation", 16)
 	list.add_child(line)
-	var caption := _label(row[1], 17, TAN)
-	caption.custom_minimum_size = Vector2(260, 36)
+	var caption := _label(row[1], 18, PlateArt.CREAM)
+	caption.custom_minimum_size = Vector2(300 + (text_scale - 1.0) * 300.0, 40)
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.add_child(caption)
 	if row[2] == "slider":
 		var slider := HSlider.new()
@@ -555,14 +549,16 @@ func _build_row(list: VBoxContainer, row: Array) -> void:
 		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		slider.value_changed.connect(func(value: float) -> void: settings.set_value(key, value))
 		line.add_child(slider)
-		var shown := _label("", 20, PAPER)
-		shown.custom_minimum_size = Vector2(190 if key == &"fov" else 84, 0)
+		WeldSlider.attach(slider)
+		var shown := _label("", 24, PlateArt.HOT)
+		shown.add_theme_font_override(&"font", DotNumber.FONT)
+		shown.custom_minimum_size = Vector2((250 if key == &"fov" else 120) * text_scale, 0)
 		shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(shown)
 		_controls[key] = slider
 		_value_labels[key] = shown
 	else:
-		var toggle := _button("")
+		var toggle := _button("", 18, hash(key) % 90)
 		toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		toggle.pressed.connect(_cycle.bind(key))
 		toggle.set_meta(UiSfx.META, &"") # `_cycle` knows which way it went
@@ -574,26 +570,27 @@ func _build_bindings(list: VBoxContainer) -> void:
 	var head := HBoxContainer.new()
 	list.add_child(head)
 	for title: String in ["ACTION", "KEYBOARD / MOUSE", "GAMEPAD"]:
-		var caption := _label(title, 14, PAPER, true)
+		var caption := _label(title, 15, PlateArt.HOT, true)
 		caption.custom_minimum_size = Vector2(240, 0)
 		head.add_child(caption)
 	for action: StringName in SettingsScript.ACTIONS:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override(&"separation", 14)
 		list.add_child(line)
-		var caption := _label(_action_name(action), 15, TAN, true)
+		var caption := _label(_action_name(action), 17, PlateArt.CREAM, true)
 		caption.custom_minimum_size = Vector2(240, 0)
+		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.add_child(caption)
 		for device: StringName in [SettingsScript.KBM, SettingsScript.PAD]:
 			# Mouse look is the mouse itself; only the stick side of look_* is rebindable.
 			if device == SettingsScript.KBM and String(action).begins_with("look_"):
-				var fixed := _label("MOUSE", 15, TAN)
-				fixed.custom_minimum_size = Vector2(220, 36)
+				var fixed := _label("MOUSE", 17, PlateArt.CREAM)
+				fixed.custom_minimum_size = Vector2(260 + (text_scale - 1.0) * 160.0, 40)
 				fixed.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				line.add_child(fixed)
 				continue
-			var button := _button("")
-			button.custom_minimum_size = Vector2(220, 36)
+			var button := _button("", 17, _bind_buttons.size())
+			button.custom_minimum_size = Vector2(260 + (text_scale - 1.0) * 160.0, 42)
 			button.clip_text = true
 			button.pressed.connect(start_rebind.bind(action, device))
 			line.add_child(button)
@@ -602,35 +599,34 @@ func _build_bindings(list: VBoxContainer) -> void:
 
 func _build_prompt() -> void:
 	var shade := ColorRect.new()
-	shade.color = Color(INK, 0.8)
+	shade.color = Color(PlateArt.INK, 0.9)
 	_fill(_root, shade)
 	_prompt = shade
 	var center := CenterContainer.new()
 	_fill(shade, center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(600, 0)
-	panel.add_theme_stylebox_override(&"panel", _box(Color("261e23"), CRIMSON, 5, 26, 8))
-	center.add_child(panel)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 18)
-	panel.add_child(column)
-	_prompt_title = _label("", 30, PAPER)
-	_prompt_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.custom_minimum_size = Vector2(680, 0)
+	column.add_theme_constant_override(&"separation", 22)
+	center.add_child(column)
+	var title := _sign("", 30, 11)
+	title.custom_minimum_size = Vector2(0, 72)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_title = title
 	column.add_child(_prompt_title)
-	_prompt_body = _label("", 18, TAN)
+	_prompt_body = _label("", 20, PlateArt.CREAM)
 	_prompt_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_prompt_body)
 	_prompt_buttons = HBoxContainer.new()
 	_prompt_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	_prompt_buttons.add_theme_constant_override(&"separation", 18)
+	_prompt_buttons.add_theme_constant_override(&"separation", 26)
 	column.add_child(_prompt_buttons)
-	_swap_button = _button("SWAP")
-	_swap_button.custom_minimum_size = Vector2(180, 44)
+	_swap_button = _button("SWAP", 22, 12)
+	_swap_button.custom_minimum_size = Vector2(200, 50)
 	_swap_button.pressed.connect(confirm_swap)
 	_prompt_buttons.add_child(_swap_button)
-	_cancel_button = _button("CANCEL")
-	_cancel_button.custom_minimum_size = Vector2(180, 44)
+	_cancel_button = _button("CANCEL", 22, 13)
+	_cancel_button.custom_minimum_size = Vector2(200, 50)
 	_cancel_button.pressed.connect(cancel_rebind)
 	_prompt_buttons.add_child(_cancel_button)
 	# Keep focus inside the warning while it is up.
@@ -655,76 +651,33 @@ func _label(text: String, size: int, color: Color, expand: bool = false) -> Labe
 	var label := Label.new()
 	label.text = text
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override(&"font_size", size)
+	label.add_theme_font_size_override(&"font_size", _scaled(size))
 	label.add_theme_color_override(&"font_color", color)
-	label.add_theme_color_override(&"font_outline_color", INK)
-	label.add_theme_constant_override(&"outline_size", 5)
 	if expand:
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return label
 
 
-func _button(text: String) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(0, 40)
+func _sign(text: String, size: int, plate_seed: int) -> PlateLabel:
+	var plate := PlateLabel.new()
+	plate.text = text
+	plate.seed = plate_seed
+	plate.add_theme_font_size_override(&"font_size", _scaled(size))
+	return plate
+
+
+func _button(text: String, size: int, plate_seed: int) -> Button:
+	var button := MetalPlate.new()
+	button.seed = plate_seed
+	_style_button(button, text, size)
 	return button
 
 
-func _box(fill: Color, border: Color, width: int, margin: int, shadow: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.border_color = border
-	box.set_border_width_all(width)
-	box.set_content_margin_all(margin)
-	if shadow > 0:
-		box.shadow_color = INK
-		box.shadow_size = 1
-		box.shadow_offset = Vector2(shadow, shadow)
-	return box
+func _style_button(button: Button, text: String, size: int) -> void:
+	button.text = text
+	button.add_theme_font_size_override(&"font_size", _scaled(size))
+	button.custom_minimum_size = Vector2(0, 42.0 * text_scale)
 
 
-func _make_theme() -> Theme:
-	var theme := Theme.new()
-	var styles: Dictionary = {
-		"normal": _box(Color("312b2d"), INK, 3, 6, 4),
-		"hover": _box(Color("4d383f"), TAN, 3, 6, 4),
-		"pressed": _box(CRIMSON, INK, 3, 6, 2),
-		"hover_pressed": _box(CRIMSON_HI, PAPER, 3, 6, 2),
-		"focus": _box(Color.TRANSPARENT, PAPER, 3, 0, 0),
-	}
-	for style_name: String in styles:
-		var box: StyleBoxFlat = styles[style_name]
-		box.skew = Vector2(0.06, 0)
-		if style_name == "focus":
-			box.draw_center = false
-			box.set_expand_margin_all(3)
-		theme.set_stylebox(style_name, "Button", box)
-	for color_name: String in BUTTON_FONT_COLORS:
-		theme.set_color(color_name, "Button", PAPER)
-	theme.set_color("font_outline_color", "Button", INK)
-	theme.set_constant("outline_size", "Button", 5)
-	theme.set_font_size("font_size", "Button", 17)
-
-	var rail: StyleBoxFlat = _box(Color("342b30"), INK, 3, 0, 0)
-	rail.content_margin_top = 8
-	rail.content_margin_bottom = 8
-	var fill: StyleBoxFlat = rail.duplicate()
-	fill.bg_color = CRIMSON
-	var fill_hi: StyleBoxFlat = rail.duplicate()
-	fill_hi.bg_color = CRIMSON_HI
-	theme.set_stylebox("slider", "HSlider", rail)
-	theme.set_stylebox("grabber_area", "HSlider", fill)
-	theme.set_stylebox("grabber_area_highlight", "HSlider", fill_hi)
-	theme.set_icon("grabber", "HSlider", _grabber(PAPER))
-	theme.set_icon("grabber_highlight", "HSlider", _grabber(TAN))
-	# Sliders have no focus style of their own: the tan grabber plus this panel marks focus.
-	theme.set_stylebox("focus", "HSlider", styles["focus"])
-	return theme
-
-
-func _grabber(fill: Color) -> ImageTexture:
-	var img: Image = Image.create(18, 26, false, Image.FORMAT_RGBA8)
-	img.fill(INK)
-	img.fill_rect(Rect2i(3, 3, 12, 20), fill)
-	return ImageTexture.create_from_image(img)
+func _scaled(size: int) -> int:
+	return roundi(size * text_scale)
