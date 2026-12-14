@@ -62,6 +62,10 @@ func _on_boss_defeated() -> void:
 		return
 	_boss_dead = true
 	_player_died = false
+	# #2110: a late hit here would lose the ending for the whole run (`boss_defeated` never fires again)
+	var health: Node = get_node_or_null(^"BossHall/Player/Health")
+	if health != null:
+		health.set(&"damage_immune", true)
 	await get_tree().create_timer(Tune.data.boss_end_silence_s, false, false, true).timeout
 	if not is_inside_tree() or _player_died:
 		_boss_dead = false

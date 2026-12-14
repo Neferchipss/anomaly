@@ -3,6 +3,9 @@ extends Node
 ## Combat audio feedback controller (#229, recorded takes since #844):
 ## - Parry: clang on `Events.parry_succeeded`, swing whoosh on `Parry.swing_started`, melee smack on
 ##   `Parry.melee_landed` (the Parry ability joins group `&"parry_ability"`).
+## - #2066: the parry arm under the whoosh on every press; on `Events.parry_perfect` the bell over the
+##   clang, never pitched at random (x2 in a row two semitones up, x3 four), with the music ducked;
+##   the hero moment's name slam (`EnemyIntro.name_slammed`, played through `UiSfx`).
 ## - Plays the parryable cyan-tell chime ONCE when any `ParryableAttack` is armed (contract `parryable`,
 ##   observing group `&"parryable_attack"` without modifying other lanes' nodes).
 ##   The Jackal Claw has no `ParryableAttack` (#1821): every Claw, now or spawned later, chimes at its
@@ -25,6 +28,8 @@ const CUE_PARRY_CLANG := &"parry_clang"
 const CUE_PARRY_CHIME := &"parry_chime"
 const CUE_PARRY_SWING := &"parry_swing"
 const CUE_MELEE_HIT := &"melee_hit"
+const CUE_PARRY_PERFECT := &"parry_perfect"
+const CUE_PARRY_ARM := &"parry_arm"
 const CUE_WEAKPOINT_HIT := &"weakpoint_hit"
 const CUE_RAGE_WEAKPOINT_HIT := &"rage_weakpoint_hit"
 const CUE_BODY_HIT := &"body_hit"
@@ -56,6 +61,8 @@ const TAKE_IDS: Dictionary = {
 	CUE_PARRY_CHIME: "sfx_combat_parry_chime",
 	CUE_PARRY_SWING: "sfx_combat_parry_swing",
 	CUE_MELEE_HIT: "sfx_combat_melee_hit",
+	CUE_PARRY_PERFECT: "sfx_combat_parry_perfect",
+	CUE_PARRY_ARM: "sfx_combat_parry_arm",
 }
 const MAX_TAKES := 8
 ## Largest pitch swing the player may hear (task #844: +-3%).
@@ -63,6 +70,15 @@ const MAX_PITCH_JITTER: float = 0.03
 
 const PARRYABLE_GROUP := &"parryable_attack"
 const PARRY_GROUP := &"parry_ability"
+const INTRO_GROUP := &"enemy_intro"
+const INTRO_SLAM_SIGNAL := &"name_slammed"
+const PERFECT_DB: float = 0.0
+const PERFECT_STREAK_SEMITONES: int = 2
+const PERFECT_MAX_STEPS: int = 2
+const ARM_UNDER_CLANG_DB: float = -10.0
+const ARM_PITCH_JITTER: float = 0.05
+const DUCK_DB: float = -6.0
+const DUCK_S: float = 0.25
 const MAX_STEP_DT_S := 0.25
 const PROJECTILE_CHIME_PITCH_BOOST := 1.07
 const CLAW_GROUP := &"jackal_claw"
@@ -99,6 +115,8 @@ var parry_clang_count: int = 0
 var parry_chime_count: int = 0
 var parry_swing_count: int = 0
 var melee_hit_count: int = 0
+var parry_perfect_count: int = 0
+var parry_arm_count: int = 0
 var weakpoint_hit_count: int = 0
 var rage_weakpoint_hit_count: int = 0
 var body_hit_count: int = 0
@@ -126,6 +144,8 @@ var _armed_attack_ids: Dictionary = {} # int -> bool
 var _hooked_parries: Dictionary = {} # int -> Node
 var _hooked_claws: Dictionary = {} # int -> [Node3D, Callable]
 var _last_chime_time_s: float = -100.0
+## The duck in force; a later one outlives an earlier one's timer.
+var _duck_id: int = 0
 
 var _clock_s: float = 0.0
 var _last_ticks_usec: int = 0
@@ -152,12 +172,20 @@ func _ready() -> void:
 ## Claws are hooked here, not in `_ready`: `CombatFx` may take this node out and put it back.
 func _enter_tree() -> void:
 	get_tree().node_added.connect(_hook_claw)
+	get_tree().node_added.connect(_hook_intro)
+	for intro: Node in get_tree().get_nodes_in_group(INTRO_GROUP):
+		_hook_intro(intro)
 	for claw: Node in get_tree().get_nodes_in_group(CLAW_GROUP):
 		_hook_claw(claw)
 
 
 func _exit_tree() -> void:
 	get_tree().node_added.disconnect(_hook_claw)
+	get_tree().node_added.disconnect(_hook_intro)
+	for intro: Node in get_tree().get_nodes_in_group(INTRO_GROUP):
+		if intro.is_connected(INTRO_SLAM_SIGNAL, _on_name_slammed):
+			intro.disconnect(INTRO_SLAM_SIGNAL, _on_name_slammed)
+	_end_duck(_duck_id)
 	_unhook_claws()
 	_disconnect_events()
 	_unhook_parries()
@@ -274,6 +302,8 @@ func reset_telemetry() -> void:
 	parry_chime_count = 0
 	parry_swing_count = 0
 	melee_hit_count = 0
+	parry_perfect_count = 0
+	parry_arm_count = 0
 	weakpoint_hit_count = 0
 	rage_weakpoint_hit_count = 0
 	body_hit_count = 0
@@ -349,6 +379,8 @@ func _build_voice_pools() -> void:
 	_pools[&"weakpoint"] = _create_pool("WeakpointHitVoice", weakpoint_pool_size, false)
 	_pools[&"body"] = _create_pool("BodyHitVoice", body_hit_pool_size, false)
 	_pools[&"misc"] = _create_pool("MiscVoice", misc_pool_size, false)
+	_pools[&"perfect"] = _create_pool("ParryPerfectVoice", clang_pool_size, false)
+	_pools[&"arm"] = _create_pool("ParryArmVoice", clang_pool_size, false)
 	_pools[&"kill"] = _create_pool("KillStingVoice", kill_sting_pool_size, false)
 	_pools[&"impact"] = _create_pool("ImpactVoice", impact_pool_size, true)
 
@@ -375,6 +407,8 @@ func _create_pool(prefix: String, count: int, positional: bool,
 
 
 func _connect_events() -> void:
+	if not Events.parry_perfect.is_connected(_on_parry_perfect):
+		Events.parry_perfect.connect(_on_parry_perfect)
 	if not Events.parry_succeeded.is_connected(_on_parry_succeeded):
 		Events.parry_succeeded.connect(_on_parry_succeeded)
 	if not Events.hit_landed.is_connected(_on_hit_landed):
@@ -384,6 +418,8 @@ func _connect_events() -> void:
 
 
 func _disconnect_events() -> void:
+	if Events.parry_perfect.is_connected(_on_parry_perfect):
+		Events.parry_perfect.disconnect(_on_parry_perfect)
 	if Events.parry_succeeded.is_connected(_on_parry_succeeded):
 		Events.parry_succeeded.disconnect(_on_parry_succeeded)
 	if Events.hit_landed.is_connected(_on_hit_landed):
@@ -415,6 +451,16 @@ func _unhook_parries() -> void:
 			if (node as Node).is_connected(&"melee_landed", _on_melee_landed):
 				(node as Node).disconnect(&"melee_landed", _on_melee_landed)
 	_hooked_parries.clear()
+
+
+## `EnemyIntro`'s own hit hook; hooked like the Claws, so any HUD's intro is heard.
+func _hook_intro(node: Node) -> void:
+	if node.has_signal(INTRO_SLAM_SIGNAL) and not node.is_connected(INTRO_SLAM_SIGNAL, _on_name_slammed):
+		node.connect(INTRO_SLAM_SIGNAL, _on_name_slammed)
+
+
+func _on_name_slammed(_id: StringName) -> void:
+	UiSfx.name_slam()
 
 
 ## Listens to a Jackal Claw's tell (anything with that signal). Once per Claw while in the tree.
@@ -500,7 +546,8 @@ func _play_impact(cue: StringName, point: Vector3) -> void:
 
 
 ## Plays one random take of `cue` on the next voice of `pool`. Positional voices sit at `point`.
-func _fire(pool: StringName, cue: StringName, volume_db: float, base_pitch: float, point: Vector3 = Vector3.ZERO) -> void:
+func _fire(pool: StringName, cue: StringName, volume_db: float, base_pitch: float, point: Vector3 = Vector3.ZERO,
+		jitter: float = -1.0) -> void:
 	var stream: AudioStream = _pick_take(cue)
 	if stream == null:
 		return
@@ -508,7 +555,9 @@ func _fire(pool: StringName, cue: StringName, volume_db: float, base_pitch: floa
 	var cursor: int = int(_cursors.get(pool, 0))
 	var player: Node = voices[cursor]
 	_cursors[pool] = (cursor + 1) % voices.size()
-	var pitch: float = _jittered_pitch(base_pitch)
+	# `jitter` < 0 is the usual swing; a fixed one is used as it is (0 = none)
+	var pitch: float = _jittered_pitch(base_pitch) if jitter < 0.0 \
+			else base_pitch * (1.0 + _rng.randf_range(-jitter, jitter))
 	player.set(&"bus", resolved_bus)
 	player.set(&"stream", stream)
 	player.set(&"volume_db", volume_db)
@@ -570,7 +619,40 @@ func _on_parry_succeeded(_attacker: Node) -> void:
 	_play_parry_clang()
 
 
+## `parry.gd` has counted this parry into its streak before it emits.
+func _on_parry_perfect(_attacker: Node) -> void:
+	var parry: Node = get_tree().get_first_node_in_group(PARRY_GROUP)
+	var streak: int = int(parry.get(&"perfect_streak")) if parry != null else 1
+	var steps: int = clampi(streak - 1, 0, PERFECT_MAX_STEPS)
+	_fire(&"perfect", CUE_PARRY_PERFECT, PERFECT_DB,
+			pow(2.0, steps * PERFECT_STREAK_SEMITONES / 12.0), Vector3.ZERO, 0.0)
+	parry_perfect_count += 1
+	last_event_label = "PERFECT PARRY"
+	_duck_music()
+
+
+## Real seconds, also through the hit-stop and a pause.
+func _duck_music() -> void:
+	var duck: AudioEffectAmplify = AudioBusesScript.music_duck()
+	if duck == null:
+		return
+	duck.volume_db = DUCK_DB
+	_duck_id += 1
+	get_tree().create_timer(DUCK_S, true, false, true).timeout.connect(_end_duck.bind(_duck_id))
+
+
+func _end_duck(id: int) -> void:
+	if id != _duck_id:
+		return
+	var duck: AudioEffectAmplify = AudioBusesScript.music_duck()
+	if duck != null:
+		duck.volume_db = 0.0
+
+
 func _on_parry_swing_started() -> void:
+	_fire(&"arm", CUE_PARRY_ARM, _tune_float(&"combat_audio_parry_clang_db", -1.5) + ARM_UNDER_CLANG_DB,
+			1.0, Vector3.ZERO, ARM_PITCH_JITTER)
+	parry_arm_count += 1
 	_fire(&"misc", CUE_PARRY_SWING, SWING_DB, 1.0)
 	parry_swing_count += 1
 	last_event_label = "PARRY SWING"

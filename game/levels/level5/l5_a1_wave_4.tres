@@ -10,14 +10,14 @@
 [sub_resource type="Resource" id="spawn_brute"]
 script = ExtResource("2_spawn")
 enemy_scene = ExtResource("s_brute")
-count = 1
-spawn_marker_names = Array[StringName]([&"brute_e"])
+count = 2
+spawn_marker_names = Array[StringName]([&"brute_e", &"brute_w"])
 
 [sub_resource type="Resource" id="spawn_claw"]
 script = ExtResource("2_spawn")
 enemy_scene = ExtResource("s_claw")
-count = 5
-spawn_marker_names = Array[StringName]([&"chute_w1", &"chute_w2", &"chute_e1", &"chute_e2", &"chute_n1"])
+count = 1
+spawn_marker_names = Array[StringName]([&"chute_w1"])
 
 [sub_resource type="Resource" id="spawn_pouncer"]
 script = ExtResource("2_spawn")
