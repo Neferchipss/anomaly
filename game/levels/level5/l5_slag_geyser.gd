@@ -7,6 +7,13 @@ extends Node3D
 
 enum State { IDLE, TELL, ACTIVE }
 
+const JET_SHADER := preload("res://levels/level5/l5_slag_jet.gdshader")
+const JET_INK_SHADER := preload("res://levels/level5/l5_slag_jet_ink.gdshader")
+## The jet shoots up in this long and thins out over its last moment. Looks only: it burns at full height
+## from the first frame to the last.
+const JET_RISE_S := 0.12
+const JET_THIN_S := 0.22
+
 ## Emitted once each time the geyser changes into its tell (the crack starts), at its floor point.
 signal geyser_started(at: Vector3)
 ## The crack has opened: the slag column shoots up.
@@ -32,6 +39,7 @@ var _suppressed: bool = false
 
 var _crack: MeshInstance3D
 var _column: MeshInstance3D
+var _jet_mats: Array[ShaderMaterial] = []
 
 
 func _ready() -> void:
@@ -57,21 +65,50 @@ func _build_visuals() -> void:
 	_crack.material_override = crack_mat
 	_crack.position = Vector3(0.0, 0.08, 0.0)
 	add_child(_crack)
-	var col_mat := StandardMaterial3D.new()
-	col_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	col_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	col_mat.albedo_color = Color(0.82, 0.33, 0.17, 0.78)
+	var ink := ShaderMaterial.new()
+	ink.shader = JET_INK_SHADER
+	ink.set_shader_parameter(&"ink_m", 0.09)
+	var jet := ShaderMaterial.new()
+	jet.shader = JET_SHADER
+	jet.next_pass = ink
+	_jet_mats = [jet, ink]
+	_set_jet(&"radius_m", column_radius_m)
+	_set_jet(&"height_m", column_height_m)
+	# A unit tube; the shader gives it the column's size and shape.
 	var pillar := CylinderMesh.new()
-	pillar.top_radius = column_radius_m * 0.8
-	pillar.bottom_radius = column_radius_m
-	pillar.height = column_height_m
-	pillar.rings = 1
+	pillar.top_radius = 1.0
+	pillar.bottom_radius = 1.0
+	pillar.height = 1.0
+	pillar.radial_segments = 42
+	pillar.rings = 26
+	pillar.cap_top = false
+	pillar.cap_bottom = false
 	_column = MeshInstance3D.new()
 	_column.name = &"Column"
-	_column.mesh = pillar
-	_column.material_override = col_mat
-	_column.position = Vector3(0.0, column_height_m * 0.5, 0.0)
+	_column.mesh = _standing(pillar)
+	_column.material_override = jet
+	# The shader moves the vertices, so the mesh's own box is too small to cull by.
+	_column.custom_aabb = AABB(Vector3(-column_radius_m * 2.0, 0.0, -column_radius_m * 2.0),
+			Vector3(column_radius_m * 4.0, column_height_m + 1.0, column_radius_m * 4.0))
+	_column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_column)
+
+
+## The tube moved up so y runs 0..1 from the crack to the top.
+static func _standing(tube: CylinderMesh) -> ArrayMesh:
+	var arrays: Array = tube.get_mesh_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i: int in points.size():
+		points[i].y += 0.5
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
+
+
+func _set_jet(param: StringName, value: float) -> void:
+	for mat: ShaderMaterial in _jet_mats:
+		mat.set_shader_parameter(param, value)
 
 
 ## Starts cycling from `start_offset_s`. Idempotent.
@@ -193,3 +230,7 @@ func _apply_visuals() -> void:
 			mat.albedo_color = Color(0.82, 0.33, 0.17).darkened(0.55 * (1.0 - glow))
 	if _column != null:
 		_column.visible = _state == State.ACTIVE
+		if _column.visible:
+			var up_s: float = fmod(_clock_s, cycle_s()) - rest_s - tell_s
+			_set_jet(&"rise", clampf(up_s / JET_RISE_S, 0.15, 1.0))
+			_set_jet(&"thin", clampf(1.0 - (active_s - up_s) / JET_THIN_S, 0.0, 0.92))
