@@ -5,6 +5,7 @@ extends RefCounted
 
 const RemnantCatalog := preload("res://pickups/remnant/remnant_catalog.gd")
 const SignTextsScript := preload("res://art/props/signs/sign_texts.gd")
+const LedgerHintsScript := preload("res://ui/ledger/ledger_hints.gd")
 const BadIdeasPanelScript := preload("res://ui/bad_ideas/bad_ideas_panel.gd")
 const STORY_LINES_PATH := "res://ui/story/story_lines.tres"
 const LEVELS_ROOT := "res://levels"
@@ -65,3 +66,26 @@ func _scenes(dir_path: String) -> Array[String]:
 	for sub: String in DirAccess.get_directories_at(dir_path):
 		found.append_array(_scenes(dir_path.path_join(sub)))
 	return found
+
+
+## The player must never read a stand-in such as "Remnant L1-1", "SIGN TEXT 06" or "[STORY BEAT: ...]".
+func test_no_stand_in_text_ships() -> void:
+	var stand_in := RegEx.create_from_string("(?i)^\\[|^(remnant|hint|secret hint|contraband hint) l\\d|^sign text")
+	var texts: Array[String] = []
+	for id: StringName in RemnantCatalog.CATALOG:
+		var row: Dictionary = RemnantCatalog.CATALOG[id]
+		for key: String in ["name", "hint", "caption"]:
+			texts.append(String(row.get(key, "")))
+	for key: String in SignTextsScript.TEXTS:
+		texts.append(String(SignTextsScript.TEXTS[key]))
+	var story := load(STORY_LINES_PATH) as StoryLines
+	for key: Variant in story.lines:
+		texts.append(String(story.lines[key]))
+	for level: int in range(1, 6):
+		var level_id := StringName("level_%d" % level)
+		texts.append(LedgerHintsScript.secret_hint(level_id, false))
+		texts.append(LedgerHintsScript.secret_hint(level_id, true))
+		texts.append(LedgerHintsScript.contraband_hint(level_id))
+	for text: String in texts:
+		if text.is_empty() or stand_in.search(text) != null:
+			fail("stand-in text would ship: '%s'" % text)
