@@ -148,3 +148,8 @@ SAM 3D props from `art/props/sam3d/` (tyre_stack, scrap_pile, pallet_stack, cabl
 After the Plaza fight, a warm-white release pad in the exit corridor (`Loopback/ReleasePad`, `level_2.tscn`) opens a way back: walk into the Plaza and grapple from the floor west of the NE satchel ledge (`LoopbackPoint`). The pull carries you east along the ledge to a shuttered alcove with a large health pack. Until the pad is touched the hook is dark, two chevron posts stand beside it and the shutter is closed. The level strips the Plaza's own `Grapple_NE_Ledge` (it lit on arena clear). Test `test_level_2_loopback.gd`; proof `proof/loopback_proof.tscn` + `tools/shots/task-1515.json`.
 
 Gotcha: a pull keeps its momentum past the hook (about 6 m here), so approach a ledge hook along the ledge's long side, not across it.
+
+## Reveal walk (#2155)
+`tools/shots/walk_l2.gd` walks the assembled level with the real player and HUD: `task-2155.json` picks the tag (`walk_tag`) and, with `walk_only`, a few stops. `l2_reveal.gd` holds the picture-only fixes (lamp posts, blank stand-in signs, the placeholder story beat held on the HUD until a line is written).
+
+Gotcha: a rig that moves the player must free `HUD/PauseMenu` and the `enemy_intro` group first. A lost window focus or the first sight of an enemy pauses the tree and hides the HUD, so the capture freezes or loses the HUD.
