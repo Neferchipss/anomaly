@@ -1,5 +1,5 @@
 {
-  "scene": "res://ui/loading/stages/level_2_stage.tscn",
+  "scene": "res://ui/loading/dev/stages/level_2_stage.tscn",
   "output_dir": "res://proof_out/loading",
   "width": 1600,
   "height": 900,
