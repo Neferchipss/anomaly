@@ -10,7 +10,7 @@ const SettingsScript := preload("res://ui/options/settings.gd")
 const TEST_PATH := "user://lessons_test.cfg"
 const OPENING: Array[StringName] = [&"move", &"jump", &"shoot", &"weakpoint", &"reload", &"parry"]
 ## z past which walking on skips a step (same order as OPENING).
-const PAST_Z: Array[float] = [-22.0, -42.0, -68.0, -78.0, -95.0, -105.0]
+const PAST_Z: Array[float] = [-34.0, -42.0, -68.0, -78.0, -95.0, -105.0]
 
 var _failed: Array[String] = []
 
@@ -84,18 +84,20 @@ func test_each_opening_step_completes_by_doing_the_move() -> void:
 	Input.action_release(&"jump")
 	await _frames(4)
 	_expect(&"shoot", &"fire")
-	Events.weapon_fired.emit(&"pistol", Vector3.ZERO, Vector3.FORWARD)
+	var targets: Array[Node] = scene.get_node("Targets/Shoot").get_children()
+	targets[0].call(&"apply_damage", 10.0, scene)
 	await _frames(3)
 	_expect(&"weakpoint", &"")
-	Events.hit_landed.emit(scene, Vector3.ZERO, Vector3.UP, 10.0, true, false)
+	for target: Node in targets:
+		target.get_node("Damageable").call(&"apply_damage", 10.0, scene, true)
 	await _frames(3)
 	_expect(&"reload", &"reload")
 	Events.reload_started.emit(&"pistol", 1.0)
 	await _frames(3)
 	_expect(&"parry", &"parry")
 
-	# the practice swing: slow, harmless, and no Claw while it runs
-	for group: String in ["Targets/Shoot", "Targets/Reload"]:
+	# the held Claw: slow, harmless, and no free Claw while it is the lesson
+	for group: String in ["Targets/Reload"]:
 		for t: Node in scene.get_node(group).get_children():
 			if t.has_method(&"apply_damage"):
 				t.call(&"apply_damage", 10.0, scene)
@@ -107,12 +109,12 @@ func test_each_opening_step_completes_by_doing_the_move() -> void:
 	# let a swing go by without parrying
 	await _frames(200)
 	if float(health.get(&"health")) != hp_before:
-		fail("the practice swing must be harmless")
+		fail("the held Claw's swipe must be harmless")
 	if not scene.call(&"get_claws").is_empty():
 		fail("no Claw may attack during the practice swing")
 	_expect(&"parry", &"parry")
 	var parry: Node = player.get_node("Abilities/Parry")
-	for _i: int in 600:
+	for _i: int in 900:
 		await _tree().physics_frame
 		if bool(trainer.call(&"is_about_to_hit")):
 			parry.call(&"press")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=62 format=3]
+[gd_scene load_steps=58 format=3]
 
 [ext_resource type="PackedScene" path="res://art/props/sam3d/wreck_truck.tscn" id="wreck_truck"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/rubble_pile.tscn" id="rubble_pile"]
@@ -175,18 +175,6 @@ size = Vector3(12, 6, 0.6)
 [sub_resource type="BoxShape3D" id="s_ExitBack"]
 size = Vector3(12, 6, 0.6)
 
-[sub_resource type="BoxMesh" id="m_Stripe0"]
-material = SubResource("mat_chalk")
-size = Vector3(3, 0.02, 0.5)
-
-[sub_resource type="BoxMesh" id="m_Stripe1"]
-material = SubResource("mat_chalk")
-size = Vector3(3, 0.02, 0.5)
-
-[sub_resource type="BoxMesh" id="m_Stripe2"]
-material = SubResource("mat_chalk")
-size = Vector3(3, 0.02, 0.5)
-
 [sub_resource type="BoxMesh" id="m_Stripe3"]
 material = SubResource("mat_chalk")
 size = Vector3(3, 0.02, 0.5)
@@ -198,10 +186,6 @@ size = Vector3(3, 0.02, 0.5)
 [sub_resource type="BoxMesh" id="m_Stripe5"]
 material = SubResource("mat_chalk")
 size = Vector3(3, 0.02, 0.5)
-
-[sub_resource type="CylinderShape3D" id="pc_1"]
-height = 1.9
-radius = 0.2
 
 [sub_resource type="ConvexPolygonShape3D" id="pc_2"]
 points = PackedVector3Array(-1, 0, -0.95, 1, 0, -0.95, 1, 0, 0.95, -1, 0, 0.95, -0.3, 0.55, -0.285, 0.3, 0.55, -0.285, 0.3, 0.55, 0.285, -0.3, 0.55, 0.285)
@@ -234,7 +218,7 @@ directional_shadow_mode = 1
 directional_shadow_max_distance = 60.0
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -20)
 
 [node name="Start" type="Marker3D" parent="."]
 
@@ -334,7 +318,7 @@ mesh = SubResource("m_WallEExit")
 shape = SubResource("s_WallEExit")
 
 [node name="WallBack" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 0, 2.0000, 3.3000)
+transform = Transform3D(1, 0, 0, 0, 1.000000, 0.000000, 0, -0.000000, 1.000000, 0, 2.0000, -14.7000)
 
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/WallBack"]
 mesh = SubResource("m_WallBack")
@@ -387,18 +371,6 @@ mesh = SubResource("m_ExitBack")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/ExitBack"]
 shape = SubResource("s_ExitBack")
 
-[node name="Stripe0" type="MeshInstance3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -8)
-mesh = SubResource("m_Stripe0")
-
-[node name="Stripe1" type="MeshInstance3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -12)
-mesh = SubResource("m_Stripe1")
-
-[node name="Stripe2" type="MeshInstance3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -16)
-mesh = SubResource("m_Stripe2")
-
 [node name="Stripe3" type="MeshInstance3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -20)
 mesh = SubResource("m_Stripe3")
@@ -418,9 +390,6 @@ transform = Transform3D(0.97030, 0, 0.24192, 0, 1.0, 0, -0.24192, 0, 0.97030, -4
 
 [node name="RubbleTruck" parent="Dressing" instance=ExtResource("rubble_pile")]
 transform = Transform3D(0.40000, 0, 0.69282, 0, 0.8, 0, -0.69282, 0, 0.40000, -4.6, 0, -24.5)
-
-[node name="RubbleEast" parent="Dressing" instance=ExtResource("rubble_pile")]
-transform = Transform3D(-0.93969, 0, -0.34202, 0, 1.0, 0, 0.34202, 0, -0.93969, 4.9, 0, -13)
 
 [node name="TreeEast" parent="Dressing" instance=ExtResource("dead_tree")]
 transform = Transform3D(0.76604, 0, 0.64279, 0, 1.0, 0, -0.64279, 0, 0.76604, 5.0, 0, -27)
@@ -450,7 +419,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 13, -75.5)
 shape = SubResource("s_SkyFenceSide")
 
 [node name="Back" type="CollisionShape3D" parent="Solids/SkyFence"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17, 3.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17, -14.7)
 shape = SubResource("s_SkyFenceBack")
 
 [node name="TreeEast" type="StaticBody3D" parent="Solids"]
@@ -549,7 +518,7 @@ hits_to_break = 1
 [node name="ClawSpots" type="Node3D" parent="."]
 
 [node name="Claw1" type="Marker3D" parent="ClawSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.000, -100)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.000, -108)
 
 [node name="Claw2" type="Marker3D" parent="ClawSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, -0.600, -116)
@@ -558,14 +527,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, -0.600, -116)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, -2.000, -130)
 
 [node name="ParryTrainer" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -97)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -101.4)
 script = ExtResource("trainer")
 
 [node name="Lessons" type="Node3D" parent="."]
 script = ExtResource("lessons")
 
 [node name="Player" parent="." instance=ExtResource("player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -20)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]
 
@@ -576,14 +545,6 @@ script = ExtResource("navs_800")
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]
 
 [node name="PropCollision" type="StaticBody3D" parent="Geometry"]
-
-[node name="TrainerPole" type="CollisionShape3D" parent="Geometry/PropCollision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.95, -97)
-shape = SubResource("pc_1")
-
-[node name="RubbleEast" type="CollisionShape3D" parent="Geometry/PropCollision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0, -13)
-shape = SubResource("pc_2")
 
 [node name="RubbleWest" type="CollisionShape3D" parent="Geometry/PropCollision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0, -77)

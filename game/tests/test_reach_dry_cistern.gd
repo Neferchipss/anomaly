@@ -13,11 +13,11 @@ const TWO_SATCHELS := 30.0
 const ATTEMPTS: Array[Array] = [
 	["street east, mid", Vector3(5.0, 0.1, -60.0), Vector3.RIGHT, ONE_SATCHEL, 6.0],
 	["street west, mid", Vector3(-5.0, 0.1, -85.0), Vector3.LEFT, ONE_SATCHEL, 6.0],
-	["behind the spawn", Vector3(0.0, 0.1, 1.5), Vector3.BACK, ONE_SATCHEL, 3.0],
+	["behind the spawn", Vector3(0.0, 0.1, -16.5), Vector3.BACK, ONE_SATCHEL, -15.0],
 	["ramp wall", Vector3(5.0, -1.4, -124.0), Vector3.RIGHT, ONE_SATCHEL, 6.0],
 	["low wall by the cistern door", Vector3(-5.0, -2.9, -149.0), Vector3.LEFT, ONE_SATCHEL, 6.0],
-	["open pocket roof, jump only", Vector3(4.5, 2.85, -24.0), Vector3.RIGHT, 0.0, 6.0],
-	["tool pocket roof, jump only", Vector3(-4.5, 2.85, -12.0), Vector3.LEFT, 0.0, 6.0],
+	["open pocket roof, jump only", Vector3(-4.5, 2.85, -30.5), Vector3.LEFT, 0.0, 6.0],
+	["tool pocket roof, jump only", Vector3(-4.5, 2.85, -50.0), Vector3.LEFT, 0.0, 6.0],
 	["cistern west wall", Vector3(-12.0, -4.9, -181.0), Vector3.LEFT, TWO_SATCHELS, 14.0],
 	["cistern east wall", Vector3(13.0, -4.9, -183.0), Vector3.RIGHT, TWO_SATCHELS, 14.0],
 	["cistern south wall", Vector3(11.0, -4.9, -164.0), Vector3.BACK, TWO_SATCHELS, -161.4],
@@ -63,7 +63,9 @@ func test_walk_from_the_spawn_into_the_cistern() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load_level(tree)
 	var player: CharacterBody3D = scene.get_node("Player")
-	await _place(tree, player, Vector3(0.0, 0.1, -2.0), Vector3.FORWARD)
+	# #2290: the parry gate is opened here (parried in test_tutorial_hall.gd)
+	scene.get_node("Onboarding/ParryTrainer").call(&"open_now")
+	await _place(tree, player, Vector3(0.0, 0.1, -20.0), Vector3.FORWARD)
 	Input.action_press(&"move_forward")
 	# Past the dummies, the drum banks and through the doors.
 	var route: Array[Vector2] = [
@@ -94,7 +96,7 @@ func test_rubble_is_walked_over() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = await _load_level(tree)
 	var player: CharacterBody3D = scene.get_node("Player")
-	for heap: Vector3 in [Vector3(4.9, 0.0, -13.0), Vector3(4.9, 0.0, -77.0), Vector3(-4.6, 0.0, -24.5)]:
+	for heap: Vector3 in [Vector3(4.9, 0.0, -77.0), Vector3(-4.6, 0.0, -24.5)]:
 		await _place(tree, player, heap + Vector3(0.0, 0.1, 2.5), Vector3.FORWARD)
 		Input.action_press(&"move_forward")
 		var top: float = 0.0
@@ -116,8 +118,6 @@ func test_props_are_solid_apart_and_grounded() -> void:
 		["street tree east", Vector3(2.0, 1.0, -27.0), Vector3(5.0, 1.0, -27.0)],
 		["street tree west", Vector3(-2.0, 1.0, -72.0), Vector3(-5.1, 1.0, -72.0)],
 		["street tree by the ramp", Vector3(2.0, 1.0, -107.0), Vector3(5.1, 1.0, -107.0)],
-		["parry trainer pole", Vector3(0.0, 1.0, -97.0), Vector3(-2.8, 1.0, -97.0)],
-		["rubble east", Vector3(4.9, 2.0, -13.0), Vector3(4.9, 0.3, -13.0)],
 		["rubble west", Vector3(4.9, 2.0, -77.0), Vector3(4.9, 0.3, -77.0)],
 		["rubble by the truck", Vector3(-4.6, 2.0, -24.5), Vector3(-4.6, 0.25, -24.5)],
 		["overlook tree", Vector3(-1.5, -2.0, -161.0), Vector3(-3.9, -2.0, -161.0)],

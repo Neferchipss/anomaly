@@ -12,6 +12,9 @@ const MIN_AIR_S := 0.15 ## below this nothing spawns
 const SIZE_AIR_MIN_S := 0.2
 const SIZE_AIR_MAX_S := 1.2
 const LIFE_S := 0.4
+## #2292: the ring is at the player's own feet, so puffs are capped by how big they look from the camera;
+## uncapped they drew as cream blobs over the bottom of the screen. Radians of view.
+const MAX_VIEW_ANGLE := 0.18
 const TALL_CAUSES: Array[StringName] = [&"blast", &"grapple"]
 
 var _meshes: Array[MeshInstance3D] = []
@@ -129,6 +132,14 @@ func _apply(i: int) -> void:
 	var ease_out: float = 1.0 - (1.0 - t) * (1.0 - t)
 	var w: float = _size[i] * lerpf(0.35, 1.0, ease_out)
 	var h: float = w * _tall[i]
-	var pos: Vector3 = _origin[i] + _dir[i] * (_reach[i] * ease_out) + Vector3(0.0, h * 0.5 + 0.35 * t * _tall[i], 0.0)
+	var foot: Vector3 = _origin[i] + _dir[i] * (_reach[i] * ease_out)
+	var shrink: float = 1.0
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera != null:
+		var away: float = camera.global_position.distance_to(foot + Vector3(0.0, 0.2, 0.0))
+		shrink = minf(1.0, MAX_VIEW_ANGLE * away / maxf(w, h))
+	w *= shrink
+	h *= shrink
+	var pos: Vector3 = foot + Vector3(0.0, h * 0.5 + 0.35 * t * _tall[i] * shrink, 0.0)
 	_meshes[i].global_transform = Transform3D(Basis.from_scale(Vector3(w, h, 1.0)), pos)
 	_mats[i].set_shader_parameter(&"progress", t)
