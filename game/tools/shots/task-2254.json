@@ -1,0 +1,7 @@
+{ "scene": "res://enemies/herald/proof/shield_proof.tscn",
+  "output_dir": "res://proof_out",
+  "initial_settle_frames": 60,
+  "shots": [
+    { "name": "task-2254-after-shields", "position": [0.0, 4.4, 15.5], "look_at": [0.0, 1.5, -1.0], "fov": 70, "settle_frames": 20 },
+    { "name": "task-2254-after-horns-broken", "position": [0.0, 4.4, 15.5], "look_at": [0.0, 1.5, -1.0], "fov": 70, "settle_frames": 36 }
+  ] }

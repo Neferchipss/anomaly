@@ -418,27 +418,31 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 8.0, 0.1) var brute_tank_stagger_s: float = 3.0
 
 @export_group("Herald")
-@export_range(50.0, 1000.0, 5.0) var herald_max_health: float = 220.0
+@export_range(50.0, 1000.0, 5.0) var herald_max_health: float = 480.0
 @export_range(0.5, 8.0, 0.1) var herald_walk_speed: float = 3.5
 @export_range(1.0, 30.0, 0.5) var herald_accel_mps2: float = 8.0
 ## It stays this far from the player (behind its allies), backing off or walking in to hold the band.
-@export_range(4.0, 30.0, 0.5) var herald_hold_min_m: float = 10.0
-@export_range(4.0, 40.0, 0.5) var herald_hold_max_m: float = 15.0
+@export_range(4.0, 30.0, 0.5) var herald_hold_min_m: float = 14.0
+@export_range(4.0, 40.0, 0.5) var herald_hold_max_m: float = 19.0
 ## Cables reach ground allies within this distance of the Herald; at most `herald_max_cables` at once.
-@export_range(5.0, 30.0, 0.5) var herald_cable_range_m: float = 15.0
+@export_range(5.0, 30.0, 0.5) var herald_cable_range_m: float = 20.0
 @export_range(1, 6, 1) var herald_max_cables: int = 3
 ## A cable stretched past this distance snaps (the ally ran off).
-@export_range(5.0, 40.0, 0.5) var herald_cable_break_m: float = 17.0
+@export_range(5.0, 40.0, 0.5) var herald_cable_break_m: float = 24.0
 ## Cabled allies take this share of body and blast damage; weakpoints stay at full damage.
 @export_range(0.0, 1.0, 0.05) var herald_cabled_body_scale: float = 0.25
+## Cabled allies move this much faster (charges and leaps excluded).
+@export_range(1.0, 2.0, 0.05) var herald_cabled_speed_scale: float = 1.2
+## Cabled allies' attack cooldowns run this much faster; tells stay the same length.
+@export_range(1.0, 2.0, 0.05) var herald_cabled_attack_rate_scale: float = 1.3
 ## Wait before a new ally is cabled after a cabled one died.
 @export_range(0.0, 10.0, 0.1) var herald_recable_delay_s: float = 2.0
 ## Delay between spawning and the first cables going out (so the player can watch them).
 @export_range(0.0, 5.0, 0.1) var herald_first_cast_s: float = 1.0
 ## Weakpoint damage on the horn crown that breaks it for good.
-@export_range(50.0, 1000.0, 10.0) var herald_crown_break_damage: float = 150.0
+@export_range(50.0, 1000.0, 10.0) var herald_crown_break_damage: float = 375.0
 ## Stagger given to every cabled ally when the crown breaks.
-@export_range(0.1, 5.0, 0.1) var herald_crown_break_stagger_s: float = 1.0
+@export_range(0.1, 5.0, 0.1) var herald_crown_break_stagger_s: float = 2.0
 ## Cables stay snapped this long after a Rage Burst.
 @export_range(0.5, 10.0, 0.1) var herald_burst_snap_s: float = 4.0
 ## Visual only: how far a Herald cable hangs below its straight line, as a share of its length.
