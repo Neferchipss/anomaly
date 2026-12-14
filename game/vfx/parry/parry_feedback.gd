@@ -15,8 +15,6 @@ const FULL_S := 0.6
 const EDGE_FRACTION := 0.12
 const CYAN := Color("36f0ff")
 const PanelShader := preload("res://shaders/comic/canvas_vfx_parry_panel.gdshader")
-## Dropped in by the orchestrator: a deep struck bell over the clang. Silent until it exists.
-const PERFECT_SOUND := "res://audio/sfx/combat/sfx_combat_parry_perfect.ogg"
 const SLASH_S := 0.22
 const SPARKS := 16
 const SLASH_DIR := Vector2(0.82, -0.57)
@@ -44,7 +42,6 @@ var _soft_left: float = 0.0
 var _perfect_next: bool = false
 var _perfect_label: Label
 var _perfect_age: float = 0.0
-var _sound: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -89,11 +86,6 @@ func _ready() -> void:
 	_full.offset_bottom = -138.0
 	_full.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_full)
-	if ResourceLoader.exists(PERFECT_SOUND):
-		_sound = AudioStreamPlayer.new()
-		_sound.stream = load(PERFECT_SOUND)
-		_sound.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
-		add_child(_sound)
 	set_process(false)
 	Events.parry_perfect.connect(_on_parry_perfect)
 	Events.ammo_changed.connect(_on_ammo_changed)
@@ -188,8 +180,6 @@ func _on_parry_perfect(attacker: Node) -> void:
 	var parry: Node = get_tree().get_first_node_in_group(&"parry_ability")
 	_spawn_perfect(int(parry.get(&"perfect_streak")) if parry != null else 1)
 	_knock(attacker, Tune.data.parry_perfect_knock_m, true)
-	if _sound != null:
-		_sound.play()
 	_fx.queue_redraw()
 	set_process(true)
 

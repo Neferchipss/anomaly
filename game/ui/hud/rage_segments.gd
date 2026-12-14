@@ -4,7 +4,7 @@ extends Control
 ## the 50 % safe half.
 
 const SEGMENT_COUNT := 4
-const NOTCH_HEIGHT_PX := 7.0
+const NOTCH_HEIGHT_PX := 8.0
 
 const COL_INK := Color("141012")
 const COL_EMPTY := Color(0.30, 0.24, 0.28)

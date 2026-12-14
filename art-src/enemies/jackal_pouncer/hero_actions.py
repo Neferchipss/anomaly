@@ -28,7 +28,7 @@ def pose(**kw):
     `e` (elbow hint), `hd` (claw direction) in the chest's frame, and feet `ft` as side -> (dx, dy, dz, heel_up)."""
     base = dict(lean=1.0, drop=0.08, hx=0, hy=0, hz=0, hpitch=0, hroll=0, sp1=0, sp2=0, sp3=0, twist=0,
                 npitch=0, hdpitch=0, hdyaw=0, hdroll=0, clav_L=0, clav_R=0,
-                w=(0.12, 0.18, -0.55), e=(1.0, -0.4, 0.0), hd=(0.0, 0.6, -0.8),
+                w=(0.12, 0.18, -0.55), e=(1.0, -0.4, 0.0), hd=(0.0, 0.6, -0.8), rl=0.0, rr=0.0,
                 ft={'L': (0, 0, 0, 0), 'R': (0, 0, 0, 0)})
     base.update(kw)
     # Arms: `w`/`e`/`hd` are both (mirrored); `wl`, `er`, ... override one side, for the asymmetric poses.
@@ -47,13 +47,13 @@ PERCH = pose(lean=1.9, drop=0.40, hy=-0.05, hpitch=4, hdpitch=-16, npitch=-10, h
              w=(0.14, 0.32, -0.46), e=(1.0, -0.2, 0.3), hd=(0.0, 0.5, -0.85), ft=both(dx=0.07))
 COIL = pose(lean=2.1, drop=0.47, hy=-0.14, hpitch=8, sp2=4, sp3=4, hdpitch=-8, npitch=-6,
             w=(0.30, -0.06, -0.42), e=(0.8, -0.8, 0.3), hd=(0.0, 0.4, -0.9), ft=both(dx=0.10, dy=-0.06, hu=12))
-FLIGHT = pose(lean=2.8, drop=0.02, hz=0.08, hy=0.14, hpitch=40, twist=-18, hdpitch=-8, npitch=-14, hdroll=-8, clav_L=8, clav_R=-8,
-              wr=(0.12, 0.34, -0.50), er=(1.0, -0.2, 0.1), hdr=(0.0, 0.75, -0.65),
-              wl=(0.28, -0.26, 0.30), el=(1.0, -0.5, -0.2), hdl=(0.0, 0.9, -0.35),
-              ft={'L': (0.02, -0.55, 0.42, 65), 'R': (0.06, 0.12, 0.50, 40)})
+FLIGHT = pose(lean=2.8, drop=0.02, hz=0.12, hy=0.14, hpitch=34, sp1=10, sp2=12, sp3=12, twist=-20, hdpitch=38, npitch=-24, hdroll=-8, clav_L=10, clav_R=-10,
+              wr=(0.34, 0.58, -0.82), er=(1.0, -0.2, 0.0), hdr=(0.0, 0.75, -0.65),
+              wl=(0.45, -0.40, 0.25), el=(0.8, -0.6, 0.3), hdl=(-0.3, 0.3, -0.9),
+              ft={'L': (0.02, -0.55, 0.85, 75), 'R': (0.04, 0.20, 0.62, 40)})
 # The held pose: claws hooked forward beside the face (right one high, left one low, each clear of the body), head cocked.
 HELD = pose(lean=1.45, drop=0.27, hy=0.17, hpitch=2, sp2=-3, sp3=-6, twist=8, hdpitch=10, npitch=2, hdroll=-13, clav_L=-6, clav_R=6,
-            wr=(0.34, 0.30, 0.02), er=(1.0, -0.5, -0.1), hdr=(-0.25, 0.55, 0.75),
+            wr=(0.42, 0.38, -0.04), er=(1.0, -0.5, 0.2), hdr=(-0.35, 0.40, -0.85),
             wl=(0.36, 0.34, -0.20), el=(1.0, -0.6, 0.1), hdl=(-0.3, 0.8, -0.35),
             ft={'L': (0.16, 0.18, 0, 0), 'R': (0.16, -0.14, 0, 22)})
 KEYS = [
@@ -68,7 +68,7 @@ KEYS = [
               ft={'L': (0, -0.30, 0.10, 55), 'R': (0, -0.10, 0.14, 30)})),
     # The spear: head low and first, right claw reaching past the lens, left drawn back, one knee tucked, one leg trailing.
     (35, FLIGHT),
-    (40, dict(FLIGHT, hpitch=28, wr=(0.08, 0.38, -0.48), wl=(0.28, -0.30, 0.30))),
+    (40, dict(FLIGHT, hpitch=24, wr=(0.32, 0.55, -0.80), wl=(0.45, -0.38, 0.25))),
     (43, pose(lean=2.0, drop=0.50, hy=0.02, hpitch=8, sp3=4, hdpitch=-18, npitch=-10,
               w=(0.42, 0.28, -0.36), e=(1.0, -0.4, 0.4), hd=(0.1, 0.7, -0.7), ft={'L': (0.15, 0.16, 0, 0), 'R': (0.15, -0.12, 0, 16)})),
     (48, HELD),
@@ -113,10 +113,12 @@ def build():
     rest = None
     for f in range(FRAMES + 1):
         p = at(f)
-        P.body({k: v for k, v in p.items() if k not in ('wl', 'wr', 'el', 'er', 'hdl', 'hdr', 'ft')})
+        P.body({k: v for k, v in p.items() if k not in ('wl', 'wr', 'el', 'er', 'hdl', 'hdr', 'rl', 'rr', 'ft')})
         for sd in ('L', 'R'):
             s_ = sd.lower()
             A.aim_arm(sd, p['w' + s_], p['e' + s_], hand_dir=p['hd' + s_], k=0.8)
+            if p['r' + s_]:
+                A.rotb('hand_' + sd, (0, 1, 0), p['r' + s_] * (-1 if sd == 'L' else 1))
         if rest is None:
             rest = P.stance_feet()
         P.feet({sd: (rest[sd][0] + Vector((sg * p['ft'][sd][0], p['ft'][sd][1], p['ft'][sd][2])), p['ft'][sd][3], rest[sd][2], 0.0)
