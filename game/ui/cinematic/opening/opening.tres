@@ -1,0 +1,231 @@
+[gd_resource type="Resource" script_class="ComicScript" load_steps=53 format=3]
+
+[ext_resource type="Script" path="res://ui/cinematic/comic_script.gd" id="script"]
+[ext_resource type="Script" path="res://ui/cinematic/comic_page.gd" id="page"]
+[ext_resource type="Script" path="res://ui/cinematic/comic_panel.gd" id="panel"]
+[ext_resource type="Script" path="res://ui/cinematic/comic_sound.gd" id="sound"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_01.ogg" id="v01"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p01.ogg" id="s01"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_02.ogg" id="v02"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p02.ogg" id="s02"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_03.ogg" id="v03"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p03.ogg" id="s03"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_04.ogg" id="v04"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p04.ogg" id="s04"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_05.ogg" id="v05"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p05.ogg" id="s05"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_06.ogg" id="v06"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p06.ogg" id="s06"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_07.ogg" id="v07"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p07.ogg" id="s07"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_08.ogg" id="v08"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p08.ogg" id="s08"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_09.ogg" id="v09"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p09.ogg" id="s09"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_10.ogg" id="v10"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p10.ogg" id="s10"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/voice_11.ogg" id="v11"]
+[ext_resource type="AudioStream" path="res://audio/cinematic/opening/sfx_p11.ogg" id="s11"]
+
+[sub_resource type="Resource" id="sound_01"]
+script = ExtResource("sound")
+stream = ExtResource("s01")
+
+[sub_resource type="Resource" id="panel_01"]
+script = ExtResource("panel")
+outline = PackedVector2Array(40, 40, 1000, 40, 958, 520, 40, 560)
+scene_path = "res://ui/cinematic/opening/p01.tscn"
+animation = &"panel"
+length = 5.0
+caption = "You asked me for water. I wrote down the time."
+voice = ExtResource("v01")
+voice_start = 0.3
+sounds = Array[ExtResource("sound")]([SubResource("sound_01")])
+transition = 5
+
+[sub_resource type="Resource" id="sound_02"]
+script = ExtResource("sound")
+stream = ExtResource("s02")
+
+[sub_resource type="Resource" id="panel_02"]
+script = ExtResource("panel")
+outline = PackedVector2Array(1030, 40, 1880, 40, 1880, 480, 988, 519)
+scene_path = "res://ui/cinematic/opening/p02.tscn"
+animation = &"panel"
+length = 5.0
+caption = "We didn't build it. We found it. Crew called it the dead pump."
+voice = ExtResource("v02")
+voice_start = 0.3
+sounds = Array[ExtResource("sound")]([SubResource("sound_02")])
+transition = 5
+
+[sub_resource type="Resource" id="sound_03"]
+script = ExtResource("sound")
+stream = ExtResource("s03")
+
+[sub_resource type="Resource" id="panel_03"]
+script = ExtResource("panel")
+outline = PackedVector2Array(40, 590, 600, 566, 560, 1040, 40, 1040)
+scene_path = "res://ui/cinematic/opening/p03.tscn"
+animation = &"panel"
+length = 4.5
+caption = "This was inside: Amber. It doesn't care if you're dead."
+voice = ExtResource("v03")
+voice_start = 0.12
+sounds = Array[ExtResource("sound")]([SubResource("sound_03")])
+transition = 5
+
+[sub_resource type="Resource" id="sound_04"]
+script = ExtResource("sound")
+stream = ExtResource("s04")
+
+[sub_resource type="Resource" id="panel_04"]
+script = ExtResource("panel")
+outline = PackedVector2Array(630, 564, 1880, 510, 1880, 1040, 590, 1040)
+scene_path = "res://ui/cinematic/opening/p04.tscn"
+animation = &"panel"
+length = 5.5
+caption = "Nine's your table number. We had a lot of tables. The rest needed tanks."
+voice = ExtResource("v04")
+voice_start = 0.3
+sounds = Array[ExtResource("sound")]([SubResource("sound_04")])
+transition = 1
+
+[sub_resource type="Resource" id="sound_05"]
+script = ExtResource("sound")
+stream = ExtResource("s05")
+
+[sub_resource type="Resource" id="panel_05"]
+script = ExtResource("panel")
+outline = PackedVector2Array(40, 40, 700, 40, 718, 500, 40, 530)
+scene_path = "res://ui/cinematic/opening/p05.tscn"
+animation = &"panel"
+length = 3.0
+caption = "You didn't."
+voice = ExtResource("v05")
+voice_start = 0.3
+sounds = Array[ExtResource("sound")]([SubResource("sound_05")])
+transition = 5
+blink_s = 0.4
+
+[sub_resource type="Resource" id="sound_06"]
+script = ExtResource("sound")
+stream = ExtResource("s06")
+
+[sub_resource type="Resource" id="panel_06"]
+script = ExtResource("panel")
+outline = PackedVector2Array(730, 40, 1880, 40, 1880, 1040, 770, 1040)
+scene_path = "res://ui/cinematic/opening/p06.tscn"
+animation = &"panel"
+length = 6.0
+caption = "It had never run. It started when you did."
+voice = ExtResource("v06")
+voice_start = 0.3
+sounds = Array[ExtResource("sound")]([SubResource("sound_06")])
+transition = 3
+
+[sub_resource type="Resource" id="sound_07"]
+script = ExtResource("sound")
+stream = ExtResource("s07")
+
+[sub_resource type="Resource" id="panel_07"]
+script = ExtResource("panel")
+outline = PackedVector2Array(60, 572, 719, 528, 740, 1040, 40, 1004)
+scene_path = "res://ui/cinematic/opening/p07.tscn"
+animation = &"panel"
+length = 4.0
+caption = "It managed one step."
+voice = ExtResource("v07")
+voice_start = 0.3
+sounds = Array[ExtResource("sound")]([SubResource("sound_07")])
+transition = 6
+
+[sub_resource type="Resource" id="sound_08"]
+script = ExtResource("sound")
+stream = ExtResource("s08")
+
+[sub_resource type="Resource" id="panel_08"]
+script = ExtResource("panel")
+outline = PackedVector2Array(40, 40, 1150, 40, 1128, 520, 40, 545)
+scene_path = "res://ui/cinematic/opening/p08.tscn"
+animation = &"panel"
+length = 5.5
+caption = "It's still pumping. They'll want what's in you. You'll want what's in them."
+voice = ExtResource("v08")
+voice_start = 0.3
+sounds = Array[ExtResource("sound")]([SubResource("sound_08")])
+transition = 5
+
+[sub_resource type="Resource" id="sound_09"]
+script = ExtResource("sound")
+stream = ExtResource("s09")
+
+[sub_resource type="Resource" id="panel_09"]
+script = ExtResource("panel")
+outline = PackedVector2Array(40, 575, 1127, 550, 1110, 1040, 40, 1040)
+scene_path = "res://ui/cinematic/opening/p09.tscn"
+animation = &"panel"
+length = 4.5
+caption = "Follow the black cables. Stop the pump. Let us lie down."
+voice = ExtResource("v09")
+voice_start = 0.3
+sounds = Array[ExtResource("sound")]([SubResource("sound_09")])
+transition = 5
+
+[sub_resource type="Resource" id="sound_10"]
+script = ExtResource("sound")
+stream = ExtResource("s10")
+
+[sub_resource type="Resource" id="panel_10"]
+script = ExtResource("panel")
+outline = PackedVector2Array(1180, 40, 1880, 40, 1880, 1040, 1140, 1040)
+scene_path = "res://ui/cinematic/opening/p10.tscn"
+animation = &"panel"
+length = 6.0
+caption = "If this chair's empty when you wake, aim for the amber. Mine too."
+voice = ExtResource("v10")
+voice_start = 0.3
+sounds = Array[ExtResource("sound")]([SubResource("sound_10")])
+transition = 5
+blink_s = 0.4
+black_hold = 1.0
+
+[sub_resource type="Resource" id="sound_11"]
+script = ExtResource("sound")
+stream = ExtResource("s11")
+
+[sub_resource type="Resource" id="panel_11"]
+script = ExtResource("panel")
+outline = PackedVector2Array(30, 30, 1890, 30, 1890, 1050, 30, 1050)
+scene_path = "res://ui/cinematic/opening/p11.tscn"
+animation = &"panel"
+length = 6.0
+caption = "I brought your water."
+voice = ExtResource("v11")
+voice_start = 2.0
+sounds = Array[ExtResource("sound")]([SubResource("sound_11")])
+transition = 2
+
+[sub_resource type="Resource" id="page_1"]
+script = ExtResource("page")
+background = 1
+panels = Array[ExtResource("panel")]([SubResource("panel_01"), SubResource("panel_02"), SubResource("panel_03"), SubResource("panel_04")])
+
+[sub_resource type="Resource" id="page_2"]
+script = ExtResource("page")
+background = 1
+panels = Array[ExtResource("panel")]([SubResource("panel_05"), SubResource("panel_06"), SubResource("panel_07")])
+
+[sub_resource type="Resource" id="page_3"]
+script = ExtResource("page")
+background = 1
+panels = Array[ExtResource("panel")]([SubResource("panel_08"), SubResource("panel_09"), SubResource("panel_10")])
+
+[sub_resource type="Resource" id="page_4"]
+script = ExtResource("page")
+background = 1
+panels = Array[ExtResource("panel")]([SubResource("panel_11")])
+
+[resource]
+script = ExtResource("script")
+pages = Array[ExtResource("page")]([SubResource("page_1"), SubResource("page_2"), SubResource("page_3"), SubResource("page_4")])

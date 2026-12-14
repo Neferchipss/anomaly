@@ -45,6 +45,10 @@ void vertex() {
 	v_view_dist = max(-view_pos.z, 0.0);
 }
 
+#define WORLD_SATURATION_DEFAULT 1.0
+#define WORLD_VALUE_DEFAULT 1.0
+#include "res://shaders/comic/world_mute.gdshaderinc"
+
 void fragment() {
 	// Object-space symmetric 45-degree V-chevrons across the shutter width.
 	float coord = (abs(v_local_pos.x) + chevron_direction * v_local_pos.y) / max(stripe_period_m, 0.05);
@@ -74,6 +78,7 @@ void fragment() {
 	ALBEDO = base_col;
 	ROUGHNESS = 0.90;
 	METALLIC = 0.0;
+	ALBEDO = world_mute(ALBEDO);
 }
 
 void light() {
@@ -90,7 +95,7 @@ void light() {
 		float tint_max = max(max(shadow_tint.r, max(shadow_tint.g, shadow_tint.b)), 0.001);
 		vec3 tint_hue = shadow_tint / tint_max;
 		vec3 shadow_diffuse = light_rgb * band_shadow_brightness * mix(vec3(1.0), tint_hue, shadow_tint_strength);
-		vec3 shadow_direct = shadow_tint * mix(vec3(1.0), ALBEDO, 0.5) * shadow_tint_strength;
+		vec3 shadow_direct = shadow_tint * mix(vec3(1.0), ALBEDO, 0.85) * shadow_tint_strength * 0.95;
 
 		float dot_blend = 0.0;
 		if (shadow_mask > 0.001) {

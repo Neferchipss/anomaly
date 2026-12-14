@@ -1,4 +1,4 @@
-# Anomaly
+# DEADPUMP
 
 A fast, gory comic-book shooter through a scrap wasteland built around a colossal wrecked machine: shoot its creatures' weakpoints, ride the grapple, and when the wreck wakes up, kill the world itself.
 

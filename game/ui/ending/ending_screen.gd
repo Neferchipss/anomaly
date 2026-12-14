@@ -3,6 +3,8 @@ extends CanvasLayer
 ## "THE END" card after the boss: NEFER's ending line, best time per level with the total, Credits and
 ## Main menu. Same pause and mouse handling as `LevelClearScreen`. Instance it once in the boss stage.
 ## Opens once on `Events.level_completed(&"boss", t)`, never over the death screen.
+## In the boss stage the closing cinematic stands in for the card (#2027): the screen opens without
+## showing it, and the card is only met by backing out of the credits.
 
 signal opened()
 signal closed()
@@ -35,7 +37,11 @@ var progress: Progress
 ## Where the Ledger strip reads from. Left null it is the `Ledger` autoload; tests set their own.
 var ledger: Node = null
 
+## Set before the boss stage completes: the card stays hidden, for the closing cinematic to play over.
+var after_cinematic: bool = false
+
 var _is_open: bool = false
+var _run_time_s: float = 0.0
 var _has_opened: bool = false
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _has_saved_mouse_mode: bool = false
@@ -165,12 +171,28 @@ func open(time_sec: float) -> void:
 	_has_saved_mouse_mode = true
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_run_time_s = time_sec
 	_fill_table(time_sec)
 	_show_rewards()
-	_root.visible = true
-	_credits_button.grab_focus()
-	_play_slam()
+	if after_cinematic:
+		(%TitleLabel as Label).text = "DEMO FINISHED"
+		_story.text = "Thanks for playing"
+	else:
+		_root.visible = true
+		_credits_button.grab_focus()
+		_play_slam()
 	opened.emit()
+
+
+## This run's results in one line, for the closing cinematic.
+func results_line() -> String:
+	var save: Progress = progress if progress != null else Progress.shared()
+	var parts: PackedStringArray = ["This run %s" % LevelClearScreen.format_time(_run_time_s)]
+	if total_time(save) != Progress.NO_TIME:
+		parts.append("Total %s" % LevelClearScreen.format_time(total_time(save)))
+	if _fresh_skill_points > 0:
+		parts.append(LevelClearScreen.points_text(_fresh_skill_points))
+	return "   ·   ".join(parts)
 
 
 func open_credits() -> void:

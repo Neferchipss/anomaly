@@ -1,241 +1,249 @@
 class_name WastelandBackdrop
 extends Node3D
-## Live 3D comic-styled scrap wasteland backdrop for the main menu.
-## Features the art-bible sunset sky (#d96743 -> #397d8a), dusty sand mesas (#c1ac91),
-## scrap towers (#956544), and the colossal wrecked spider-machine silhouette (#281819)
-## outlined in #141012 comic ink via inverted-hull passes.
+## The title's live 3D picture (#2029): the DEADPUMP sign at dusk on the left, the enemy cast and the wreck
+## on the right. Everything is placed against the window's edges, so any aspect ratio keeps the layout; the
+## camera drifts slightly and one letter of the sign flickers now and then. The sign is the only thing that glows.
 
-const COL_INK := Color("141012")
-const COL_SAND := Color("c1ac91")
-const COL_TAN := Color("b2956d")
-const COL_RUST := Color("956544")
-const COL_CHARCOAL := Color("312b2d")
-const COL_MAROON := Color("281819")
-const COL_CRIMSON := Color("793d3d")
-const COL_SLATE := Color("505358")
-const COL_CREAM := Color("d2bb8d")
+const SIGN_SCENE := preload("res://art/props/title_sign/title_sign.tscn")
+const WRECK_SCENE := preload("res://art/props/wreck_backdrop/wreck_backdrop.glb")
+const WRECK_SCRIPT := preload("res://art/props/wreck_backdrop/wreck_backdrop.gd")
 
-const BASE_CAM_POS := Vector3(-2.0, 4.4, 18.5)
-const BASE_LOOK_AT := Vector3(7.0, 7.2, -24.0)
-const DRIFT_SPEED := 0.24
-const DRIFT_AMPLITUDE := Vector3(0.55, 0.18, 0.25)
+const CAM_POS := Vector3(0.0, 2.4, 12.0)
+const LOOK_Y := 3.1
+const DRIFT_SPEED := 0.22
+const DRIFT_AMPLITUDE := Vector3(0.14, 0.06, 0.1)
+## Where the middle of the sign sits, in the 1280x720 design (x, and its distance from the camera in metres).
+const SIGN_DESIGN_X := 300.0
+const SIGN_DEPTH := 14.0
+const SIGN_WIDTH_PX := 520.0
+## Height of the letters' lower edge in the design; the scaffold is stretched to reach it.
+const SIGN_LETTERS_DESIGN_Y := 190.0
+## Enemy models, each from its real scene: [scene, right-edge offset in design px, depth, yaw in degrees, scale].
+const CAST: Array[Array] = [
+	["res://enemies/jackal_pouncer/jackal_pouncer.tscn", 150.0, 7.4, 205.0, 1.0],
+	["res://enemies/brute/brute.tscn", 330.0, 12.5, 195.0, 1.0],
+	["res://enemies/jackal_claw/jackal_claw.tscn", 460.0, 9.8, 180.0, 1.0],
+	["res://enemies/herald/herald.tscn", 580.0, 13.0, 190.0, 1.0],
+]
+## Kites in the sky: [design x from the right, design y, depth].
+const KITES: Array[Array] = [[330.0, 120.0, 19.0], [520.0, 170.0, 26.0]]
+const KITE_SCENE := "res://enemies/scrap_kite/scrap_kite.tscn"
+const FLICKER_LETTER := 5
+const DamageableScript := preload("res://combat/damageable.gd")
 
-var _elapsed: float = 0.0
-var _dust_nodes: Array[Node3D] = []
-var _dust_seeds: Array[Vector4] = []
+var _elapsed := 0.0
+var _sign: Node3D
+var _sign_width := 1.0
+var _sign_low := 0.0
+var _cast: Array[Node3D] = []
+var _kites: Array[Node3D] = []
+var _wreck: Node3D
+var _flicker_at := 3.0
+var _flicker_left := 0.0
+var _rng := RandomNumberGenerator.new()
 
 @onready var _camera: Camera3D = %BackdropCamera
 @onready var _props_root: Node3D = %PropsRoot
 
 
 func _ready() -> void:
+	_rng.seed = 2029
 	_build_world()
+	get_viewport().size_changed.connect(_layout)
 	_update_camera(0.0)
+	_layout()
 
 
 func _process(delta: float) -> void:
 	_elapsed += delta
 	_update_camera(_elapsed)
-	_update_dust(_elapsed)
+	_update_flicker(delta)
+	for cast_member: Node3D in _cast + _kites:
+		if cast_member.has_method(&"update_pose"):
+			cast_member.call(&"update_pose", delta, 0.0)
+	for i: int in _kites.size():
+		_kites[i].position.y = float(_kites[i].get_meta(&"base_y")) + sin(_elapsed * 1.1 + i * 2.0) * 0.18
+
+
+## The two points under the sign the menu's chains hang from, in viewport pixels.
+func chain_anchors() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if _sign == null or _camera == null:
+		return out
+	for side: float in [-0.27, 0.27]:
+		var at: Vector3 = _sign.position + Vector3(side * _sign_width, _sign_low, 0.0)
+		out.append(_camera.unproject_position(at))
+	return out
+
+
+## The eight letters' outline on screen, in viewport pixels.
+func letters_rect() -> Rect2:
+	var out := Rect2()
+	for i: int in 8:
+		var letter := _sign.call(&"letter", i) as MeshInstance3D
+		var box: AABB = letter.get_aabb()
+		for corner: int in 8:
+			var at: Vector2 = _camera.unproject_position(letter.global_transform * box.get_endpoint(corner))
+			out = Rect2(at, Vector2.ZERO) if i == 0 and corner == 0 else out.expand(at)
+	return out
 
 
 func _update_camera(t: float) -> void:
 	if _camera == null:
 		return
-	var offset := Vector3(
+	_camera.position = CAM_POS + Vector3(
 		sin(t * DRIFT_SPEED) * DRIFT_AMPLITUDE.x,
 		cos(t * DRIFT_SPEED * 0.7) * DRIFT_AMPLITUDE.y,
 		sin(t * DRIFT_SPEED * 0.5) * DRIFT_AMPLITUDE.z,
 	)
-	_camera.position = BASE_CAM_POS + offset
-	_camera.look_at(BASE_LOOK_AT, Vector3.UP)
+	_camera.look_at(Vector3(0.0, LOOK_Y, CAM_POS.z - SIGN_DEPTH), Vector3.UP)
 
 
-func _update_dust(t: float) -> void:
-	for i: int in range(_dust_nodes.size()):
-		var node: Node3D = _dust_nodes[i]
-		var seed: Vector4 = _dust_seeds[i]
-		var x: float = wrapf(seed.x + t * seed.w, -22.0, 28.0)
-		var y: float = seed.y + sin(t * 0.9 + seed.z) * 0.35
-		node.position = Vector3(x, y, seed.z)
-		node.rotation.z = t * 0.6 + seed.w
+func _update_flicker(delta: float) -> void:
+	if _sign == null:
+		return
+	if _flicker_left > 0.0:
+		_flicker_left -= delta
+		var on: bool = fmod(_flicker_left, 0.16) < 0.08
+		_sign.call(&"set_letter_glow", FLICKER_LETTER, 1.0 if on or _flicker_left <= 0.0 else 0.15)
+		return
+	_flicker_at -= delta
+	if _flicker_at <= 0.0:
+		_flicker_left = 0.55
+		_flicker_at = _rng.randf_range(3.5, 7.0)
+
+
+## Metres across one design pixel at `depth` metres from the camera.
+func _metres_per_px(depth: float) -> float:
+	var view_h: float = maxf(get_viewport().get_visible_rect().size.y, 1.0)
+	return 2.0 * depth * tan(deg_to_rad(_camera.fov * 0.5)) / view_h * _factor()
+
+
+func _factor() -> float:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	return maxf(minf(view.x / 1280.0, view.y / 720.0), 0.01)
+
+
+## World x at `depth` of a point `px` design pixels from the left (or, when negative, from the right) edge.
+func _edge_x(px: float, depth: float) -> float:
+	var view_w: float = get_viewport().get_visible_rect().size.x / _factor()
+	var from_left: float = px if px >= 0.0 else view_w + px
+	return (from_left - view_w * 0.5) * _metres_per_px(depth)
+
+
+func _layout() -> void:
+	if _camera == null or _sign == null:
+		return
+	var scale_to: float = SIGN_WIDTH_PX * _metres_per_px(SIGN_DEPTH) / _sign_width_raw()
+	_sign.scale = Vector3.ONE * scale_to
+	_sign.position = Vector3(_edge_x(SIGN_DESIGN_X, SIGN_DEPTH), 0.0, CAM_POS.z - SIGN_DEPTH)
+	_sign_width = _sign_width_raw() * scale_to
+	_sign_low = _raise_letters(scale_to)
+	for i: int in _cast.size():
+		var depth: float = CAST[i][2]
+		_cast[i].position = Vector3(_edge_x(-float(CAST[i][1]), depth), 0.0, CAM_POS.z - depth)
+	for i: int in _kites.size():
+		var depth: float = KITES[i][2]
+		var m: float = _metres_per_px(depth)
+		var y: float = CAM_POS.y + (LOOK_Y - CAM_POS.y) * depth / SIGN_DEPTH + (360.0 - float(KITES[i][1])) * m
+		_kites[i].position = Vector3(_edge_x(-float(KITES[i][0]), depth), y, CAM_POS.z - depth)
+		_kites[i].set_meta(&"base_y", y)
+	if _wreck != null:
+		_wreck.position = Vector3(_edge_x(-190.0, 92.0), -1.0, CAM_POS.z - 92.0)
+
+
+## Puts the letters' lower edge at `SIGN_LETTERS_DESIGN_Y` by lifting them and stretching the scaffold under
+## them, so its feet stay on the ground. Returns that height in metres.
+func _raise_letters(scale_to: float) -> float:
+	var pitch: float = atan((LOOK_Y - CAM_POS.y) / SIGN_DEPTH)
+	var above: float = atan((360.0 - SIGN_LETTERS_DESIGN_Y) / 360.0 * tan(deg_to_rad(_camera.fov * 0.5)))
+	var want: float = CAM_POS.y + SIGN_DEPTH * tan(pitch + above)
+	var low: float = float(_sign.get_meta(&"letters_low"))
+	var lift: float = want / scale_to - low
+	for i: int in 8:
+		var letter := _sign.call(&"letter", i) as MeshInstance3D
+		if not letter.has_meta(&"rest_y"):
+			letter.set_meta(&"rest_y", letter.position.y)
+		letter.position.y = float(letter.get_meta(&"rest_y")) + lift
+	(_sign.get_node(^"Model/Scaffold") as Node3D).scale.y = (low + lift) / low
+	return want
+
+
+func _sign_width_raw() -> float:
+	return float(_sign.get_meta(&"letters_width"))
 
 
 func _build_world() -> void:
-	if _props_root == null:
-		return
-	var mat_sand: StandardMaterial3D = _make_comic_mat(COL_SAND, 0.0)
-	var mat_tan: StandardMaterial3D = _make_comic_mat(COL_TAN, 0.0)
-	var mat_rust: StandardMaterial3D = _make_comic_mat(COL_RUST, 0.0)
-	var mat_slate: StandardMaterial3D = _make_comic_mat(COL_SLATE, 0.0)
-	var mat_wreck: StandardMaterial3D = _make_comic_mat(COL_MAROON, 0.16)
-	var mat_wreck_plate: StandardMaterial3D = _make_comic_mat(COL_CHARCOAL, 0.14)
-	var mat_wreck_accent: StandardMaterial3D = _make_comic_mat(COL_CRIMSON, 0.14)
-	var mat_cable: StandardMaterial3D = _make_unshaded_mat(COL_INK)
-	var mat_dust: StandardMaterial3D = _make_unshaded_mat(COL_CREAM)
+	var ground := MeshInstance3D.new()
+	ground.name = "DesertFloor"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(600.0, 400.0)
+	var sand := StandardMaterial3D.new()
+	sand.albedo_color = Color(0.25, 0.13, 0.13)
+	sand.roughness = 1.0
+	sand.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	plane.material = sand
+	ground.mesh = plane
+	ground.position = Vector3(0.0, 0.0, -150.0)
+	_props_root.add_child(ground)
 
-	# Expansive sun-scorched desert floor.
-	_add_box("DesertFloor", Vector3(0.0, -1.0, -30.0), Vector3(260.0, 2.0, 220.0), Vector3.ZERO, mat_sand)
+	_wreck = Node3D.new()
+	_wreck.name = "ColossalWreck"
+	_wreck.set_script(WRECK_SCRIPT)
+	_wreck.set(&"scale_factor", 0.62)
+	_wreck.set(&"view_distance_m", 92.0)
+	_wreck.set(&"view_fov_deg", 68.0)
+	var model: Node = WRECK_SCENE.instantiate()
+	_wreck.add_child(model)
+	_props_root.add_child(_wreck)
 
-	# Stepped desert ridges & mesas framing the horizon.
-	_add_box("MesaFarLeft", Vector3(-36.0, 4.0, -58.0), Vector3(44.0, 10.0, 26.0), Vector3(0.0, 14.0, -3.0), mat_tan)
-	_add_box("MesaFarRight", Vector3(48.0, 5.5, -62.0), Vector3(48.0, 13.0, 28.0), Vector3(0.0, -18.0, 4.0), mat_tan)
-	_add_box("RidgeMidRight", Vector3(24.0, 1.5, -24.0), Vector3(26.0, 3.6, 12.0), Vector3(0.0, -12.0, -2.0), mat_tan)
-	_add_box("RidgeMidLeft", Vector3(-18.0, 1.2, -16.0), Vector3(22.0, 2.8, 10.0), Vector3(0.0, 16.0, 2.0), mat_tan)
+	_sign = SIGN_SCENE.instantiate() as Node3D
+	_sign.name = "TitleSign"
+	_sign.rotation.y = PI
+	_props_root.add_child(_sign)
+	_measure_sign()
 
-	# Colossal wrecked spider-machine landmark on the right-center horizon.
-	var wreck := Node3D.new()
-	wreck.name = "ColossalWreck"
-	wreck.position = Vector3(13.5, 0.0, -42.0)
-	wreck.rotation_degrees = Vector3(0.0, -22.0, 0.0)
-	_props_root.add_child(wreck)
-
-	# Leaning massive core carapace & reactor drum.
-	_add_box_to(wreck, "CoreLower", Vector3(0.0, 7.2, 0.0), Vector3(16.0, 8.5, 13.0), Vector3(4.0, 0.0, -9.0), mat_wreck)
-	_add_box_to(wreck, "CoreUpper", Vector3(-1.2, 13.0, -0.8), Vector3(12.5, 6.2, 10.5), Vector3(6.0, 8.0, -12.0), mat_wreck_plate)
-	_add_box_to(wreck, "CoreCrown", Vector3(-2.6, 17.0, -1.2), Vector3(7.4, 4.0, 7.0), Vector3(4.0, 12.0, -14.0), mat_wreck_accent)
-	_add_cylinder_to(wreck, "CoreEye", Vector3(2.4, 11.4, 5.6), 2.8, 2.6, 4.2, Vector3(84.0, 0.0, -10.0), mat_wreck_accent)
-	_add_cylinder_to(wreck, "CoreEyeRing", Vector3(2.4, 11.4, 6.8), 1.4, 1.4, 2.2, Vector3(84.0, 0.0, -10.0), mat_cable)
-
-	# Broken spire & ribs rising from the wreck hull.
-	_add_box_to(wreck, "SpireMain", Vector3(-5.2, 21.5, -2.5), Vector3(1.5, 14.0, 1.5), Vector3(5.0, 0.0, -16.0), mat_wreck)
-	_add_box_to(wreck, "SpireCross", Vector3(-6.4, 24.5, -2.5), Vector3(6.5, 0.9, 1.0), Vector3(0.0, 0.0, -16.0), mat_wreck_plate)
-	_add_box_to(wreck, "Rib1", Vector3(5.2, 16.5, -2.0), Vector3(1.4, 9.0, 1.6), Vector3(-10.0, 0.0, 26.0), mat_wreck)
-	_add_box_to(wreck, "Rib2", Vector3(7.6, 14.0, 1.4), Vector3(1.3, 8.0, 1.4), Vector3(-6.0, 0.0, 38.0), mat_wreck_plate)
-
-	# Six colossal articulated spider legs framing the silhouette against the sunset.
-	var leg_specs: Array[Dictionary] = [
-		{"root": Vector3(-7.0, 8.5, 3.0), "knee": Vector3(-17.5, 16.5, 6.5), "foot": Vector3(-24.0, 0.0, 10.5), "thick": 2.1},
-		{"root": Vector3(-7.5, 9.0, -2.0), "knee": Vector3(-19.0, 21.0, -3.5), "foot": Vector3(-26.5, 0.0, -5.0), "thick": 2.3},
-		{"root": Vector3(-5.0, 9.5, -6.0), "knee": Vector3(-13.5, 22.5, -12.0), "foot": Vector3(-18.5, 0.0, -18.0), "thick": 1.9},
-		{"root": Vector3(7.0, 7.5, 4.0), "knee": Vector3(18.5, 15.0, 9.0), "foot": Vector3(24.5, 0.0, 15.0), "thick": 2.1},
-		{"root": Vector3(7.5, 8.0, -1.0), "knee": Vector3(21.0, 19.5, -2.5), "foot": Vector3(28.0, 0.0, -4.5), "thick": 2.3},
-		{"root": Vector3(5.5, 8.5, -5.5), "knee": Vector3(15.5, 18.0, -13.0), "foot": Vector3(20.5, 0.0, -19.0), "thick": 1.8},
-	]
-	for idx: int in range(leg_specs.size()):
-		var spec: Dictionary = leg_specs[idx]
-		var r_pos: Vector3 = spec["root"]
-		var k_pos: Vector3 = spec["knee"]
-		var f_pos: Vector3 = spec["foot"]
-		var thick: float = float(spec["thick"])
-		_add_strut_to(wreck, "LegUpper_%d" % idx, r_pos, k_pos, thick, mat_wreck)
-		_add_strut_to(wreck, "LegLower_%d" % idx, k_pos, f_pos, thick * 0.78, mat_wreck_plate)
-		_add_box_to(wreck, "LegJoint_%d" % idx, k_pos, Vector3.ONE * (thick * 1.45), Vector3(12.0, 20.0, -8.0), mat_wreck_accent)
-
-	# Midground scrap outpost towers, girders & foreground wasteland cover (framing right & left edges).
-	_add_box("OutpostTowerR", Vector3(26.5, 4.8, -14.0), Vector3(4.0, 9.6, 4.0), Vector3(0.0, -18.0, 5.0), mat_rust)
-	_add_box("OutpostRoofR", Vector3(26.9, 9.8, -14.0), Vector3(6.0, 0.8, 5.2), Vector3(0.0, -18.0, -8.0), mat_slate)
-	_add_box("ScrapPylonMid", Vector3(-1.5, 3.8, -11.5), Vector3(1.2, 8.0, 1.2), Vector3(3.0, 10.0, -9.0), mat_rust)
-	_add_box("ScrapCrossbar", Vector3(-2.1, 7.1, -11.5), Vector3(4.8, 0.55, 0.65), Vector3(0.0, 10.0, -9.0), mat_slate)
-	_add_box("ForeCoverRight", Vector3(12.8, 1.0, 6.0), Vector3(4.2, 2.0, 1.3), Vector3(0.0, -24.0, 2.0), mat_slate)
-	_add_box("ForeScrapBeam", Vector3(16.0, 1.8, 8.0), Vector3(0.65, 5.0, 0.65), Vector3(18.0, -16.0, -26.0), mat_rust)
-	_add_box("ForeSlabMid", Vector3(3.0, 0.55, 6.8), Vector3(3.2, 1.1, 1.0), Vector3(0.0, 14.0, -3.0), mat_tan)
-	_add_box("ForeRubbleL", Vector3(-6.5, 1.4, 4.0), Vector3(4.0, 2.8, 2.4), Vector3(0.0, 22.0, 5.0), mat_wreck_plate)
-
-	# Sweeping ink cables strung between foreground pylon, outpost tower, and wreck.
-	_add_cable("Cable1", Vector3(-2.1, 7.1, -11.5), Vector3(26.2, 9.0, -14.0), 2.1, mat_cable)
-	_add_cable("Cable2", Vector3(26.2, 8.8, -14.0), Vector3(13.5, 14.0, -40.0), 3.4, mat_cable)
-	_add_cable("Cable3", Vector3(-1.5, 6.5, -11.5), Vector3(-14.0, 3.0, -8.0), 1.4, mat_cable)
-
-	# Drifting backlit wasteland dust specks (flat unshaded comic chips).
-	var dust_mesh := BoxMesh.new()
-	dust_mesh.size = Vector3(0.16, 0.06, 0.06)
-	dust_mesh.material = mat_dust
-	for i: int in range(28):
-		var fi: float = float(i)
-		var mote := MeshInstance3D.new()
-		mote.name = "Dust_%d" % i
-		mote.mesh = dust_mesh
-		mote.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var sx: float = -18.0 + fmod(fi * 7.3, 42.0)
-		var sy: float = 1.2 + fmod(fi * 2.1, 11.5)
-		var sz: float = -18.0 + fmod(fi * 5.7, 28.0)
-		var speed: float = 0.7 + fmod(fi * 0.37, 1.2)
-		mote.position = Vector3(sx, sy, sz)
-		_props_root.add_child(mote)
-		_dust_nodes.append(mote)
-		_dust_seeds.append(Vector4(sx, sy, sz, speed))
+	for spec: Array in CAST:
+		var figure: Node3D = _model_of(spec[0])
+		if figure != null:
+			figure.rotation_degrees.y = spec[3]
+			figure.scale = Vector3.ONE * float(spec[4])
+			_cast.append(figure)
+	for spec: Array in KITES:
+		var kite: Node3D = _model_of(KITE_SCENE)
+		if kite != null:
+			kite.rotation_degrees.y = 200.0
+			_kites.append(kite)
 
 
-func _make_comic_mat(color: Color, outline_grow: float) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.96
-	mat.metallic = 0.0
-	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
-	if outline_grow > 0.0:
-		var ink := StandardMaterial3D.new()
-		ink.albedo_color = COL_INK
-		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ink.cull_mode = BaseMaterial3D.CULL_FRONT
-		ink.grow = true
-		ink.grow_amount = outline_grow
-		mat.next_pass = ink
-	return mat
+## The width of the eight letters and the height of their lower edge, in the sign's own space.
+func _measure_sign() -> void:
+	var box := AABB()
+	for i: int in 8:
+		var letter := _sign.call(&"letter", i) as MeshInstance3D
+		var bounds: AABB = (_sign.global_transform.affine_inverse() * letter.global_transform) * letter.get_aabb()
+		box = bounds if i == 0 else box.merge(bounds)
+	_sign.set_meta(&"letters_width", box.size.x)
+	_sign.set_meta(&"letters_low", box.position.y)
 
 
-func _make_unshaded_mat(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	return mat
-
-
-func _add_box(node_name: String, pos: Vector3, box_size: Vector3, rot_deg: Vector3, mat: Material) -> MeshInstance3D:
-	return _add_box_to(_props_root, node_name, pos, box_size, rot_deg, mat)
-
-
-func _add_box_to(parent: Node3D, node_name: String, pos: Vector3, box_size: Vector3, rot_deg: Vector3, mat: Material) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = box_size
-	mesh.material = mat
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation_degrees = rot_deg
-	parent.add_child(mi)
-	return mi
-
-
-func _add_cylinder_to(parent: Node3D, node_name: String, pos: Vector3, top_r: float, bot_r: float, height: float, rot_deg: Vector3, mat: Material) -> MeshInstance3D:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = top_r
-	mesh.bottom_radius = bot_r
-	mesh.height = height
-	mesh.radial_segments = 12
-	mesh.material = mat
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation_degrees = rot_deg
-	parent.add_child(mi)
-	return mi
-
-
-func _add_strut_to(parent: Node3D, node_name: String, from: Vector3, to: Vector3, thickness: float, mat: Material) -> MeshInstance3D:
-	var length: float = from.distance_to(to)
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(thickness, thickness, length)
-	mesh.material = mat
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = mesh
-	parent.add_child(mi)
-	var mid: Vector3 = (from + to) * 0.5
-	var up: Vector3 = Vector3.UP if absf((to - from).normalized().dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
-	mi.transform = Transform3D(Basis.looking_at((to - from).normalized(), up), mid)
-	return mi
-
-
-func _add_cable(node_name: String, from: Vector3, to: Vector3, sag: float, mat: Material) -> void:
-	var segments: int = 8
-	var prev: Vector3 = from
-	for i: int in range(1, segments + 1):
-		var t: float = float(i) / float(segments)
-		var pt: Vector3 = from.lerp(to, t)
-		pt.y -= sin(t * PI) * sag
-		_add_strut_to(_props_root, "%s_%d" % [node_name, i], prev, pt, 0.11, mat)
-		prev = pt
+## Only the visual node of an enemy scene: no AI, no groups, no damage (as the Codex shows them).
+func _model_of(path: String) -> Node3D:
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return null
+	var root: Node3D = packed.instantiate() as Node3D
+	var visual: Node3D = root.get_node_or_null(^"VisualRoot") as Node3D
+	if visual == null:
+		_props_root.add_child(root)
+		root.process_mode = Node.PROCESS_MODE_DISABLED
+		return root
+	visual.owner = null
+	root.remove_child(visual)
+	root.free()
+	# The model builds its own hitboxes; give them a health pool to point at, or each one warns.
+	visual.add_child(DamageableScript.new())
+	_props_root.add_child(visual)
+	if visual.has_method(&"update_pose"):
+		visual.call(&"update_pose", 0.0, 0.0)
+	return visual

@@ -1,6 +1,6 @@
 class_name CreditsScreen
 extends Control
-## Comic-ink credits page: who made Anomaly, the tools, and every third-party asset row of
+## Scrap-metal credits page (#2029): who made DEADPUMP, the tools, and every third-party asset row of
 ## CREDITS.md (asset, author, licence), parsed at runtime so the list never drifts from the file.
 ## Scrolls with wheel, drag, arrow keys / PageUp / PageDown and the controller stick (ui_up/ui_down).
 ## B / Escape (ui_cancel) or the Back button emits `closed`.
@@ -8,7 +8,7 @@ extends Control
 signal closed
 
 const ComicButtonScript := preload("res://ui/menu/comic_button.gd")
-const ComicPageOverlayScript := preload("res://ui/menu/comic_page_overlay.gd")
+const THEME := preload("res://ui/kit/deadpump_theme.tres")
 
 ## The repo-root file is the source of truth; the bundled copy (game/CREDITS.md) is what exports carry.
 const SOURCE_PATHS: Array[String] = ["res://../CREDITS.md", "res://CREDITS.md"]
@@ -18,10 +18,10 @@ const SCROLL_SPEED_PX := 900.0
 const PAGE_PX := 420.0
 
 const COL_INK := Color("141012")
-const COL_SUNSET := Color("d96743")
-const COL_RAGE_RED := Color("ff2d3a")
-const COL_CREAM := Color("f4ecdf")
-const COL_RUST := Color("956544")
+const COL_CREAM := Color("f5e6cc")
+## Headings (the maroon UI light) and the small print under an asset.
+const COL_HEADING := Color("e98aa8")
+const COL_SOFT := Color("cdb6b9")
 
 var _entries: Array[Dictionary] = []
 var _tools_line: String = ""
@@ -173,26 +173,26 @@ func _load_credits() -> void:
 		_tools_line = "Made with Godot Engine, Blender and AI agents."
 
 	_add_label(_list, "HeadlineLabel", TEAM_LINE, 30, COL_CREAM, true)
-	_add_label(_list, "ToolsHeading", "TOOLS", 22, COL_SUNSET, false)
+	_add_label(_list, "ToolsHeading", "TOOLS", 22, COL_HEADING, false)
 	_add_label(_list, "ToolsLabel", _tools_line, 20, COL_CREAM, true)
-	_add_label(_list, "AssetsHeading", "THIRD-PARTY & TEAM ASSETS  (%d)" % _entries.size(), 22, COL_SUNSET, false)
+	_add_label(_list, "AssetsHeading", "THIRD-PARTY & TEAM ASSETS  (%d)" % _entries.size(), 22, COL_HEADING, false)
 	for i: int in range(_entries.size()):
 		var e: Dictionary = _entries[i]
 		var card := PanelContainer.new()
 		card.name = "Entry_%d" % i
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color("312b2deb")
-		box.border_color = COL_INK
-		box.set_border_width_all(3)
+		box.bg_color = Color("2e131deb")
+		box.border_color = Color(COL_CREAM, 0.3)
+		box.set_border_width_all(1)
 		box.set_content_margin_all(10)
 		card.add_theme_stylebox_override("panel", box)
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 2)
 		card.add_child(v)
 		_add_label(v, "AssetLabel", String(e["asset"]), 19, COL_CREAM, true)
-		_add_label(v, "AuthorLabel", "Author: %s" % e["author"], 16, COL_SUNSET, true)
-		_add_label(v, "LicenceLabel", "Licence: %s" % e["licence"], 16, COL_RUST, true)
+		_add_label(v, "AuthorLabel", "Author: %s" % e["author"], 16, COL_SOFT, true)
+		_add_label(v, "LicenceLabel", "Licence: %s" % e["licence"], 16, COL_SOFT, true)
 		_list.add_child(card)
 
 
@@ -214,9 +214,10 @@ func _add_label(parent: Node, node_name: String, text: String, font_size: int, c
 
 func _build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	theme = THEME
 	var dim := ColorRect.new()
 	dim.name = "Dim"
-	dim.color = Color("141012d8")
+	dim.color = Color("14101ce0")
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -225,19 +226,14 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
-	var overlay := ComicPageOverlayScript.new()
-	overlay.name = "PageOverlay"
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(overlay)
-
 	var panel := PanelContainer.new()
 	panel.name = "Panel"
 	panel.position = Vector2(250, 36)
 	panel.size = Vector2(780, 648)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("281819f2")
-	style.border_color = COL_RAGE_RED
-	style.set_border_width_all(5)
+	style.bg_color = Color("21101af7")
+	style.border_color = Color(COL_CREAM, 0.8)
+	style.set_border_width_all(2)
 	style.set_content_margin_all(18)
 	panel.add_theme_stylebox_override("panel", style)
 	_root.add_child(panel)
@@ -245,7 +241,13 @@ func _build() -> void:
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 12)
 	panel.add_child(body)
-	_add_label(body, "TitleLabel", "CREDITS", 44, COL_CREAM, false)
+	var title := PlateLabel.new()
+	title.name = "TitleLabel"
+	title.text = "CREDITS"
+	title.seed = 11
+	title.add_theme_font_size_override("font_size", 34)
+	title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	body.add_child(title)
 
 	_scroll = ScrollContainer.new()
 	_scroll.name = "Scroll"
@@ -262,7 +264,8 @@ func _build() -> void:
 	_back_button = ComicButtonScript.new()
 	_back_button.name = "BackButton"
 	_back_button.text = "BACK"
-	_back_button.secondary_style = true
+	_back_button.name = "BackButton"
+	_back_button.halo = true
 	_back_button.font_size_px = 21
 	_back_button.custom_minimum_size = Vector2(180, 48)
 	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_END
