@@ -41,6 +41,8 @@
 [ext_resource type="Script" path="res://art/env/level5/l5_foundry_heat.gd" id="39_heat"]
 [ext_resource type="Material" path="res://levels/props/exit_frames/foundry_stub_end.tres" id="m2271_stub"]
 [ext_resource type="Material" path="res://levels/props/exit_frames/foundry_exit_lintel.tres" id="m2271_lintel"]
+[ext_resource type="Script" path="res://pickups/wave_health_pickup.gd" id="wave_health"]
+[ext_resource type="Script" path="res://pickups/emergency_health.gd" id="emergency_health"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -1548,25 +1550,25 @@ script = ExtResource("9_pvx0l")
 
 [node name="HealthLarge_LedgeSouthWest" type="Area3D" parent="PickupSpots" unique_id=249607577 instance=ExtResource("10_bfgpk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 6.55, 13.2)
-script = ExtResource("11_oujpv")
+script = ExtResource("wave_health")
 pickup_kind = &"health"
 amount_field = &"health_large_heal"
 
 [node name="HealthSmall_NorthRimWest" type="Area3D" parent="PickupSpots" unique_id=2091867697 instance=ExtResource("12_v13bu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -16)
-script = ExtResource("11_oujpv")
+script = ExtResource("wave_health")
 pickup_kind = &"health"
 amount_field = &"health_small_heal"
 
 [node name="HealthSmall_NorthRimEast" type="Area3D" parent="PickupSpots" unique_id=2065397424 instance=ExtResource("12_v13bu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -16)
-script = ExtResource("11_oujpv")
+script = ExtResource("wave_health")
 pickup_kind = &"health"
 amount_field = &"health_small_heal"
 
 [node name="HealthSmall_SouthRingWest" type="Area3D" parent="PickupSpots" unique_id=336793182 instance=ExtResource("12_v13bu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 6.05, 16.2)
-script = ExtResource("11_oujpv")
+script = ExtResource("wave_health")
 pickup_kind = &"health"
 amount_field = &"health_small_heal"
 
@@ -1625,6 +1627,51 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 4)
 script = ExtResource("17_alyfv")
 pickup_kind = &"satchel"
 amount_field = &"pickup_satchel_amount"
+
+[node name="HealthSmall_WestFloor" type="Area3D" parent="PickupSpots" instance=ExtResource("12_v13bu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 0, 8.5)
+script = ExtResource("wave_health")
+pickup_kind = &"health"
+amount_field = &"health_small_heal"
+
+[node name="HealthSmall_EastFloor" type="Area3D" parent="PickupSpots" instance=ExtResource("12_v13bu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 0, 4)
+script = ExtResource("wave_health")
+pickup_kind = &"health"
+amount_field = &"health_small_heal"
+
+[node name="HealthSmall_SouthFloor" type="Area3D" parent="PickupSpots" instance=ExtResource("12_v13bu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
+script = ExtResource("wave_health")
+pickup_kind = &"health"
+amount_field = &"health_small_heal"
+
+[node name="HealthSmall_EastRing" type="Area3D" parent="PickupSpots" instance=ExtResource("12_v13bu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.2, 6, -8)
+script = ExtResource("wave_health")
+pickup_kind = &"health"
+amount_field = &"health_small_heal"
+
+[node name="HealthSmall_WestRing" type="Area3D" parent="PickupSpots" instance=ExtResource("12_v13bu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 6, -10)
+script = ExtResource("wave_health")
+pickup_kind = &"health"
+amount_field = &"health_small_heal"
+
+[node name="HealthSmall_NorthRing" type="Area3D" parent="PickupSpots" instance=ExtResource("12_v13bu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -16.3)
+script = ExtResource("wave_health")
+pickup_kind = &"health"
+amount_field = &"health_small_heal"
+
+[node name="HealthSmall_InnerRingSouth" type="Area3D" parent="PickupSpots" instance=ExtResource("12_v13bu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 8.3)
+script = ExtResource("wave_health")
+pickup_kind = &"health"
+amount_field = &"health_small_heal"
+
+[node name="EmergencyHealth" type="Node3D" parent="."]
+script = ExtResource("emergency_health")
 
 [node name="Arena" type="Node3D" parent="." unique_id=1760898422]
 script = ExtResource("18_ib46c")

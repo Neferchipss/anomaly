@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="Script" path="res://art/env/level1/arena_relief.gd" id="2291_relief"]
 [ext_resource type="Script" path="res://levels/props/ramp_fill.gd" id="ramp_fill"]
 [ext_resource type="Script" path="res://art/env/level1/l1_decals.gd" id="1_fsqi4"]
 [ext_resource type="Shader" path="res://art/env/level1/cistern_surface.gdshader" id="2_d5eio"]
@@ -2524,3 +2525,7 @@ shape = SubResource("pc_4")
 [node name="WallPipeWest" type="CollisionShape3D" parent="PropCollision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.635, 1.98, -7.65)
 shape = SubResource("pc_5")
+
+[node name="Relief" type="Node3D" parent="."]
+script = ExtResource("2291_relief")
+layout = &"cistern"

@@ -1,0 +1,113 @@
+{
+ "scene": "",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 540,
+ "shots": [
+  {
+   "name": "task-2296-after-1-arms-floor",
+   "spawn_scene": "res://tests/task_2296_proof_1.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    2,
+    1.7,
+    20
+   ],
+   "focus_look_at_offset": [
+    8,
+    6,
+    2
+   ],
+   "fov": 70,
+   "settle_frames": 150
+  },
+  {
+   "name": "task-2296-after-2-valves-floor",
+   "spawn_scene": "res://tests/task_2296_proof_2.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    1.7,
+    17
+   ],
+   "focus_look_at_offset": [
+    0,
+    9,
+    0
+   ],
+   "fov": 70,
+   "settle_frames": 150
+  },
+  {
+   "name": "task-2296-after-3-valves-catwalk",
+   "spawn_scene": "res://tests/task_2296_proof_2.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    -20,
+    8.2,
+    13
+   ],
+   "focus_look_at_offset": [
+    0,
+    9,
+    0
+   ],
+   "fov": 70,
+   "settle_frames": 150
+  },
+  {
+   "name": "task-2296-after-4-anchor-floor",
+   "spawn_scene": "res://tests/task_2296_proof_3.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    12,
+    1.7,
+    19
+   ],
+   "focus_look_at_offset": [
+    0,
+    14,
+    8
+   ],
+   "fov": 70,
+   "settle_frames": 150
+  },
+  {
+   "name": "task-2296-after-5-eye-floor",
+   "spawn_scene": "res://tests/task_2296_proof_4.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    5,
+    1.7,
+    14
+   ],
+   "focus_look_at_offset": [
+    0,
+    7.5,
+    0
+   ],
+   "fov": 70,
+   "settle_frames": 150
+  }
+ ]
+}

@@ -14,7 +14,7 @@ const Catalog := preload("res://ui/tutorials/demo_catalog.gd")
 const SFX_PATH := "res://audio/skills/skill_sfx.tscn"
 
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
-const BACKDROP := Color(0.125, 0.043, 0.066, 0.97)
+const BACKDROP := Color(0.125, 0.043, 0.066)
 const PINK := Color(1.0, 0.78, 0.84)
 const CREAM := Color(0.96, 0.9, 0.8)
 

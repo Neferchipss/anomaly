@@ -295,8 +295,6 @@ scale_factor = 0.8
 view_distance_m = 700.0
 ridge = true
 
-[node name="WreckBackdrop" parent="A2HangingDerrick" index="0"]
-visible = false
 [node name="JackalClawAudio" parent="." instance=ExtResource("902_claw_audio")]
 
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("903_pouncer_audio")]
