@@ -1,0 +1,1 @@
+{ "clips": [ { "name": "task-2255-meet", "scene": "res://ui/codex/proof/meet_proof.tscn", "direct": true, "duration_s": 100, "fps": 30, "format": "mp4", "width": 960, "height": 540, "max_mb": 9.5 } ] }

@@ -30,6 +30,9 @@ Used by: #99
 - Sekiro's hollow-to-filled green range state → **Our silhouette expansion**: compact closed anchor (~1.0 m) when unhighlighted → expanded active lock-on halo + brackets (~1.5 m) when `set_highlighted(true)` is called.
 - Titanfall 2's momentum-guiding vertical anchors → **Our triangular arena placement** in `test_arena.tscn`: mid-arena swing anchor + high central vantage + far upper platform, all visible from spawn and chainable within 25 m.
 
+## Launches stay inside (#2258)
+Anomaly's own measurement, not from a reference game: an early release from a 10.6 m jib reaches 18-22 m, over a 16.5 m wall. Carry such walls up with invisible boxes (the Crusher Pit's `OOBBlockers`) instead of weakening the grapple; `test_grapple_stays_in_arena.gd` checks every hook.
+
 ## Checklist (a PR passes when all are true)
 - [ ] Anchor reads clearly at **25 m** against both dark slate/grey architecture and bright sunset sky/ochre ground without blending in.
 - [ ] **Unhighlighted** state uses zero reserved gameplay colours (`#ffb21f`, `#36f0ff`, `#ff2d3a`, `#9dff4a`) and reads clearly as a dormant grapple anchor.

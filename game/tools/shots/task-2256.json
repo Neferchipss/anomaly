@@ -1,0 +1,13 @@
+{
+  "scene": "res://tests/fixtures/task_2256_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 300,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-2256-first-view", "position": [0, 6.38, 25.8], "look_at": [0, 3.6, 8], "fov": 90},
+    {"name": "task-2256-dropped-in", "position": [0, 2.45, 19.5], "look_at": [0.6, 2.4, 8], "fov": 90},
+    {"name": "task-2256-top", "position": [0, 62, 0.01], "look_at": [0, 0, 0], "fov": 52}
+  ]
+}

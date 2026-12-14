@@ -127,6 +127,8 @@ func test_entrance_is_built_when_the_wave_starts() -> void:
 		tree.root.add_child(claw)
 		claw.global_position = Vector3(0.0, 0.0, -6.0)
 		intro.play(&"jackal_claw", claw)
+		for i: int in 20: # woken when the camera gets there (#2255)
+			intro._process(0.05)
 		if intro.hero_shot() != shot:
 			fail("the cut built a second entrance instead of using the waiting one")
 		elif not shot.visible or shot.process_mode != Node.PROCESS_MODE_INHERIT:
