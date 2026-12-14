@@ -87,8 +87,12 @@ func test_found_and_missing_render() -> void:
 	if missing != 20 - 5:
 		fail("expected 15 missing silhouettes, got %d" % missing)
 	var hints: Array[Node] = page.find_children("HintLabel", "Label", true, false)
-	if hints.size() != missing:
-		fail("every missing slot needs a hint, got %d for %d" % [hints.size(), missing])
+	# The nine missing Salvage share one hint beside their heading.
+	var shared: Label = page.find_child("SharedHintLabel", true, false) as Label
+	if shared == null or shared.text.strip_edges() == "":
+		fail("the Salvage row needs its shared hint")
+	if hints.size() != missing - 9:
+		fail("every other missing slot needs a hint, got %d for %d" % [hints.size(), missing - 9])
 	for h: Node in hints:
 		if (h as Label).text.strip_edges() == "":
 			fail("a missing slot has an empty hint")

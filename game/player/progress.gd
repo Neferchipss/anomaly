@@ -30,7 +30,7 @@ static func shared() -> Progress:
 		# Headless runs (tests, bots) must never touch the player's own save.
 		if headless and FileAccess.file_exists(HEADLESS_PATH):
 			DirAccess.remove_absolute(HEADLESS_PATH)
-		_shared = Progress.new(HEADLESS_PATH if headless else PATH)
+		_shared = new(HEADLESS_PATH if headless else PATH)
 	return _shared
 
 

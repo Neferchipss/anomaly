@@ -110,6 +110,8 @@ func advance(delta: float) -> void:
 			_enter_p3(Tune.data.music_boss_fade_s)
 	if _silence_left_s > 0.0:
 		_silence_left_s -= delta
+		if _silence_left_s <= Tune.data.music_boss_silence_s + 0.0001 and _final_target(HIT) > 0.0:
+			_stop_all() # the hit is over: nothing may be left of it in the silence
 		if _silence_left_s <= 0.0:
 			_stop_all()
 			_start(END)
@@ -243,8 +245,8 @@ func _on_boss_defeated() -> void:
 	if _players.has(HIT):
 		_start(HIT)
 		_set_gain(HIT, 1.0)
-		_queue[HIT] = [[1.0, HIT_FADE_S]]
 		hit_s = (_players[HIT] as AudioStreamPlayer).stream.get_length()
+		_queue[HIT] = [[1.0, HIT_FADE_S]]
 	_silence_left_s = hit_s + Tune.data.music_boss_silence_s
 
 

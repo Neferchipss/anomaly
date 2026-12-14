@@ -62,6 +62,9 @@ func test_sounds_are_short_recorded_takes() -> void:
 		_check(stream != null, "%s is not a recorded Ogg" % String(id))
 		if stream == null:
 			continue
-		_check(stream.resource_path.begins_with("res://audio/sfx/ui/sfx_ui_skill_"), "%s is not the ui take" % String(id))
-		_check(stream.get_length() <= 0.8, "%s longer than 0.8 s (%.3f)" % [String(id), stream.get_length()])
+		_check(stream.resource_path.begins_with("res://audio/sfx/ui/sfx_ui_weld_" if id == SkillSfx.SOUND_BUY
+				else "res://audio/sfx/ui/sfx_ui_skill_"), "%s is not the ui take" % String(id))
+		# the weld (#2066) hisses as it cools
+		var cap: float = 2.6 if id == SkillSfx.SOUND_BUY else 0.8
+		_check(stream.get_length() <= cap, "%s longer than %.1f s (%.3f)" % [String(id), cap, stream.get_length()])
 	sfx.queue_free()

@@ -18,14 +18,14 @@ cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 sc.collection.objects.link(cam)
 sc.camera = cam
 cam.data.type = "ORTHO"
-cam.data.ortho_scale = 260
+cam.data.ortho_scale = 300
 cam.data.clip_end = 5000
 # Blender frame: model faces -Y. Views: front (from -Y), side (from +X), back, top.
 views = {
-    "front": ((55, -600, 50), (math.pi / 2, 0, 0)),
-    "side": ((600, 0, 50), (math.pi / 2, 0, math.pi / 2)),
-    "back": ((55, 600, 50), (math.pi / 2, 0, math.pi)),
-    "top": ((55, 0, 600), (0, 0, 0)),
+    "front": ((10, -600, 45), (math.pi / 2, 0, 0)),
+    "side": ((600, -40, 45), (math.pi / 2, 0, math.pi / 2)),
+    "back": ((10, 600, 45), (math.pi / 2, 0, math.pi)),
+    "top": ((10, -40, 600), (0, 0, 0)),
 }
 for name, (loc, rot) in views.items():
     cam.location, cam.rotation_euler = loc, rot

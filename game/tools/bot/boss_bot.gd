@@ -157,7 +157,7 @@ func start_run() -> void:
 	_telemetry.arena_id = "boss_heart"
 	# the HUD only fills the log with input-glyph errors in a headless run
 	var hud: Node = _stage.get_node_or_null("HUD")
-	if hud != null:
+	if hud != null and attached_world == null:
 		_stage.remove_child(hud)
 		hud.free()
 	# the hall brings its own heart (#565); a hall without one gets the rig here
