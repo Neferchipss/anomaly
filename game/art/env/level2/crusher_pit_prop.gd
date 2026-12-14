@@ -8,6 +8,13 @@ extends Node3D
 const COMIC_SHADER := preload("res://art/env/level2/crusher_surface.gdshader")
 const L2Detail := preload("res://art/env/level2/l2_detail.gd")
 const OUTLINE_GROW_M := 0.018
+## The dead press heads (the crusher blocks) wear their own hand-painted sheet (#2117) instead of flat iron: one
+## picture projected over body, ribs and pickets. Same surfaces as the glb, so the draw item count is unchanged.
+const PRESS_HEAD_GLB := "cp_press_head.glb"
+const PRESS_SHADER := preload("res://art/env/level2/press_head.gdshader")
+const PRESS_PAINT := preload("res://art/env/level2/textures/l2_press_paint.png")
+## Material name -> brightness of the sheet on it (the steel ribs and cap read as raised metal).
+const PRESS_TINT := {"cp_iron": 1.0, "cp_hazard": 1.0, "cp_streak": 1.0, "cp_steel": 1.14}
 
 ## Zone 2 palette (art bible): material name in the glb -> albedo. Reserved colours are never used.
 const LOOK := {
@@ -107,6 +114,8 @@ func _restyle(root: Node) -> void:
 
 
 func _material_for(key: String) -> Material:
+	if PRESS_TINT.has(key) and glb_path.ends_with(PRESS_HEAD_GLB):
+		return _press_material(key)
 	var band: String = L2Detail.prop_band(key) if detail else ""
 	var cache_key := "%s|%s" % [key, band]
 	if _cache.has(cache_key):
@@ -119,6 +128,19 @@ func _material_for(key: String) -> Material:
 	L2Detail.apply_prop(m, band)
 	_cache[cache_key] = m
 	return m
+
+
+func _press_material(key: String) -> Material:
+	var cache_key := "press|%s" % key
+	if not _cache.has(cache_key):
+		var m := ShaderMaterial.new()
+		m.shader = PRESS_SHADER
+		m.set_shader_parameter("press_paint", PRESS_PAINT)
+		m.set_shader_parameter("press_tint", PRESS_TINT[key])
+		m.set_shader_parameter("roughness_value", 0.92)
+		m.set_shader_parameter("specular_strength", 0.1)
+		_cache[cache_key] = m
+	return _cache[cache_key]
 
 
 ## Shadow pass (#782). The sun's shadow map re-renders every caster once per split, so a kit piece

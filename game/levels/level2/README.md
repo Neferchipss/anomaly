@@ -148,3 +148,8 @@ SAM 3D props from `art/props/sam3d/` (tyre_stack, scrap_pile, pallet_stack, cabl
 After the Plaza fight, a warm-white release pad in the exit corridor (`Loopback/ReleasePad`, `level_2.tscn`) opens a way back: walk into the Plaza and grapple from the floor west of the NE satchel ledge (`LoopbackPoint`). The pull carries you east along the ledge to a shuttered alcove with a large health pack. Until the pad is touched the hook is dark, two chevron posts stand beside it and the shutter is closed. The level strips the Plaza's own `Grapple_NE_Ledge` (it lit on arena clear). Test `test_level_2_loopback.gd`; proof `proof/loopback_proof.tscn` + `tools/shots/task-1515.json`.
 
 Gotcha: a pull keeps its momentum past the hook (about 6 m here), so approach a ledge hook along the ledge's long side, not across it.
+
+## Crusher blocks (#2117)
+The two `Dressing/CrusherBlocks/PressHead_*` pieces wear a hand-painted sheet (worn blue-grey steel, stencil 07/12, ochre chevrons, rust, scraped edges) instead of the glb's flat iron. `art/env/level2/textures/make_press_paint.py` writes both the sheet and `press_head.gdshader`; `crusher_pit_prop.gd` overrides the surfaces (same meshes, same draw items).
+
+Gotcha: `press_head.gdshader` is `crusher_surface.gdshader` with the albedo swapped, so after changing the shared shader, run the script again. It projects in object space, so it must not be applied through `CrusherPitBatch`.
