@@ -27,6 +27,7 @@
 [ext_resource type="NavigationMesh" path="res://levels/level5/l5_a1_furnace_foundry_navmesh.res" id="nav_800"]
 [ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
 [ext_resource type="PackedScene" path="res://levels/nav/l5_a1_furnace_foundry_navlinks.tscn" id="navl_800"]
+[ext_resource type="Script" path="res://art/env/level5/l5_foundry_heat.gd" id="heat_2125"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("b08")
@@ -225,6 +226,9 @@ script = ExtResource("ctrl")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
+
+[node name="Heat" type="Node3D" parent="."]
+script = ExtResource("heat_2125")
 
 [node name="Geometry" type="Node3D" parent="."]
 

@@ -6,6 +6,7 @@ extends CharacterBody3D
 ## Contract `player-motion`: abilities live under `Player/Abilities`, call `launch()`, or set `motion_locked`.
 
 const ProgressScript := preload("res://player/progress.gd")
+const HOP_EPSILON_S := 0.0001
 
 ## Hang Time caught the fall (`WorldSfx` sounds it).
 signal hang_time_started()
@@ -29,6 +30,10 @@ var _ground_excess_rate: float = 0.0
 var _blast_in_flight := false
 var _coyote_left_s: float = 0.0  # time left to still jump after walking off a ledge
 var _jump_buffer_left_s: float = 0.0  # a jump pressed this recently fires on landing
+## Landing hop (D-009 a): armed by a grapple or blast flight, open for `grapple_hop_window_s` after it lands.
+var _hop_armed := false
+var _hop_left_s: float = 0.0
+var _hop_velocity := Vector3.ZERO  # horizontal velocity at touchdown
 ## Feet height at the last physics tick on a floor; NAN until first known. Falling `player_fall_death_depth_m` below it kills.
 var _last_floor_y: float = NAN
 
@@ -61,10 +66,16 @@ func _clear_air() -> void:
 	_cause = &"ground"
 	_air_time_s = 0.0
 	_hang_left = 0.0
+	_hop_armed = false
+	_hop_left_s = 0.0
 	air_actions_used.clear()
 
 
 func _begin_air(cause: StringName) -> void:
+	_hop_left_s = 0.0  # in the air again: the window is gone
+	if cause == &"grapple" or cause == &"blast":
+		_hop_armed = true
+		_jump_buffer_left_s = 0.0  # a press from before the pull or blast never becomes the hop
 	if cause == &"blast":
 		_blast_in_flight = true
 	if _cause == &"ground":
@@ -109,7 +120,11 @@ func _track_air(delta: float, left_ground_now: bool) -> void:
 		if _cause != &"ground":
 			var landed_cause: StringName = _cause
 			var air_time: float = _air_time_s
+			var armed: bool = _hop_armed
 			_clear_air()
+			if armed:
+				_hop_velocity = Vector3(velocity.x, 0.0, velocity.z)
+				_hop_left_s = Tune.data.grapple_hop_window_s
 			Events.player_landed.emit(landed_cause, global_position, air_time)
 	elif _cause == &"ground":
 		_begin_air(&"other")
@@ -161,6 +176,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		_coyote_left_s = maxf(0.0, _coyote_left_s - delta)
 	_jump_buffer_left_s = maxf(0.0, _jump_buffer_left_s - delta)
+	var hop: bool = _hop_left_s > HOP_EPSILON_S
+	_hop_left_s = maxf(0.0, _hop_left_s - delta)
 	if input_enabled and Input.is_action_just_pressed(&"jump") \
 			and _cause != &"grapple" and _cause != &"blast":
 		_jump_buffer_left_s = tune.jump_buffer_s
@@ -170,7 +187,12 @@ func _physics_process(delta: float) -> void:
 		_coyote_left_s = 0.0
 		_jump_buffer_left_s = 0.0
 		_ground_excess_rate = 0.0
-		_begin_air(&"jump")
+		if hop:
+			_apply_hop(tune)
+			_begin_air(&"grapple")  # the hop is grapple air (Hang Time, Wind Loader, Hawk)
+			_hop_armed = false  # once per pull or blast: its landing decays as usual
+		else:
+			_begin_air(&"jump")
 		left_ground_now = true
 
 	# half the gravity before moving and half after, so the apex matches jump/launch physics at any tick rate
@@ -186,10 +208,31 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if launched_up:
 		floor_snap_length = saved_snap
+	if _hop_left_s > 0.0 and is_on_wall():
+		# a wall took the speed: the hop must not give it back
+		_hop_velocity = _hop_velocity.limit_length(Vector2(velocity.x, velocity.z).length())
 	if not is_on_floor() and not is_on_ceiling():
 		velocity.y -= half_fall
 	_track_air(delta, left_ground_now)
 	_check_fall_death()
+
+
+## Gives back the touchdown speed the ground took during the window, up to the grapple's top exit speed.
+func _apply_hop(tune: Tuning) -> void:
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var speed: float = minf(maxf(flat.length(), _hop_velocity.length()), top_grapple_exit_speed(tune))
+	var dir: Vector3 = flat.normalized() if flat.length() > 0.01 else _hop_velocity.normalized()
+	velocity.x = dir.x * speed
+	velocity.z = dir.z * speed
+
+
+## Exit speed of the longest grapple pull (about 18.5 m/s).
+static func top_grapple_exit_speed(tune: Tuning) -> float:
+	var pull_s: float = clampf(
+			tune.grapple_pull_time_s * tune.grapple_range_m / maxf(tune.grapple_ref_distance_m, 0.01),
+			tune.grapple_min_pull_time_s, tune.grapple_max_pull_time_s)
+	var arrival: float = tune.grapple_arrival_speed_ratio * tune.grapple_range_m / maxf(pull_s, 0.01)
+	return maxf(arrival * tune.grapple_exit_speed_scale, tune.grapple_exit_speed_min_mps)
 
 
 ## Dies through the normal path once the feet are `player_fall_death_depth_m` below the last floor stood on.

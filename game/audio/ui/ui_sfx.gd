@@ -3,7 +3,7 @@ extends Node
 ## Recorded UI sounds (#889): menus, pause, death and level-clear cards, Upgrades, Ledger page, captions
 ## and the low-ammo tick. One player per sound id on the `UI` bus that keeps playing while the tree is
 ## paused. A screen calls `UiSfx.play(&"back")`, or `UiSfx.hook(self)` once to give its buttons and
-## sliders hover, click and slider ticks. A button that needs another sound (or none, `&""`) carries it
+## sliders focus, press and slider ticks (a `MetalPlate` hooks itself, #2066). A button that needs another sound (or none, `&""`) carries it
 ## in meta `ui_sfx`. The node is made on first use and lives on the root, so a click survives the scene
 ## change it causes (no autoload: `project.godot` belongs to `lane:core`).
 
@@ -17,10 +17,14 @@ const DIR := "res://audio/sfx/ui"
 const META := &"ui_sfx"
 const HOOKED := &"ui_sfx_hooked"
 const SLIDER_GAP_MS := 40
+## One weld per purchase: the seams that fill right after it stay silent (#2066).
+const WELD_GAP_MS := 1000
+## The old menu sounds screens may still ask for by name.
+const ALIASES: Dictionary[StringName, StringName] = {&"hover": &"plate_focus", &"click": &"plate_press"}
 ## Level of each sound. The files are all about -16 LUFS; these keep ticks under stings, and all of it
 ## under the guns.
 const VOLUME_DB: Dictionary[StringName, float] = {
-	&"hover": -14.0, &"click": -6.0, &"back": -6.0, &"start_game": -3.0, &"slider_tick": -14.0,
+	&"plate_focus": -14.0, &"plate_press": -6.0, &"weld": -6.0, &"name_slam": -3.0, &"back": -6.0, &"start_game": -3.0, &"slider_tick": -14.0,
 	&"toggle_on": -8.0, &"toggle_off": -8.0, &"pause_open": -6.0, &"pause_close": -7.0,
 	&"death_screen": -3.0, &"level_clear_sting": -3.0, &"tally_tick": -14.0, &"new_best": -4.0,
 	&"skill_buy": -4.0, &"skill_refund": -5.0, &"skill_denied": -6.0, &"skill_point_earned": -5.0,
@@ -39,6 +43,7 @@ var _picker := TakesScript.new()
 var _sounded_frame: int = -1
 var _hover_queued := false
 var _slider_ms: int = -SLIDER_GAP_MS
+var _weld_ms: int = -WELD_GAP_MS
 
 
 static func shared() -> UiSfx:
@@ -53,7 +58,24 @@ static func play(sound_id: StringName, pitch_mult: float = 1.0) -> void:
 	shared()._play(sound_id, pitch_mult)
 
 
-## No hover tick this frame (a screen is about to take focus without any other sound).
+## The hero moment's name lands. `EnemyIntro` still plays its stand-in (`pause_open`) just before the
+## hit, in the same frame: cut it, so only the slam is heard.
+static func name_slam() -> void:
+	var ui: UiSfx = shared()
+	var stand_in: AudioStreamPlayer = ui.get_player(&"pause_open")
+	if stand_in.is_inside_tree():
+		stand_in.stop()
+	else:
+		stand_in.stop.call_deferred()
+	ui._play(&"name_slam")
+
+
+## Another player is sounding the weld: the next `WELD_GAP_MS` of bars filling stay silent.
+static func hold_weld() -> void:
+	shared()._weld_ms = Time.get_ticks_msec()
+
+
+## No focus tick this frame (a screen is about to take focus without any other sound).
 static func hush() -> void:
 	shared()._sounded_frame = Engine.get_process_frames()
 
@@ -101,10 +123,16 @@ func get_player(sound_id: StringName) -> AudioStreamPlayer:
 
 
 func _play(sound_id: StringName, pitch_mult: float = 1.0) -> void:
+	sound_id = ALIASES.get(sound_id, sound_id)
+	if sound_id == &"weld":
+		var now: int = Time.get_ticks_msec()
+		if now - _weld_ms < WELD_GAP_MS:
+			return
+		_weld_ms = now
 	var player: AudioStreamPlayer = _players.get(sound_id) as AudioStreamPlayer
 	if player == null or get_takes(sound_id).is_empty():
 		return
-	if sound_id != &"hover":
+	if sound_id != &"plate_focus":
 		_sounded_frame = Engine.get_process_frames()
 	player.stream = _picker.pick(sound_id, get_takes(sound_id))
 	player.pitch_scale = _picker.pitch() * pitch_mult
@@ -144,11 +172,11 @@ func _hover(control: Control) -> void:
 func _flush_hover(frame: int) -> void:
 	_hover_queued = false
 	if _sounded_frame != frame:
-		_play(&"hover")
+		_play(&"plate_focus")
 
 
 func _on_pressed(button: BaseButton) -> void:
-	var sound_id: StringName = button.get_meta(META, &"click")
+	var sound_id: StringName = button.get_meta(META, &"plate_press")
 	if sound_id != &"":
 		_play(sound_id)
 

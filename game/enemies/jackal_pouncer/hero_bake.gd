@@ -17,12 +17,12 @@ const LAND_S := 1.42
 const PERCH := Vector3(0.0, 1.55, 2.3)
 const LEAP_LIFT_M := 0.55
 
-## Camera keys: time, position, look-at point, vertical FOV. One move: low under the ledge, then it tilts
-## down with the leap and settles just under the Pouncer's face.
+## Camera keys: time, position, look-at point, vertical FOV. One swoop: low under the ledge, out to a
+## three-quarter view of the dive, then down to settle just under the Pouncer's face.
 const CAMERA: Array = [
 	[0.0, Vector3(0.45, 0.42, -1.25), Vector3(0.0, 2.1, 2.0), 46.0],
 	[0.95, Vector3(0.34, 0.45, -1.12), Vector3(0.0, 2.05, 2.0), 42.0],
-	[1.22, Vector3(0.2, 0.52, -1.3), Vector3(0.0, 2.05, 0.8), 50.0],
+	[1.22, Vector3(1.1, 1.1, -1.2), Vector3(0.0, 2.4, 0.7), 34.0],
 	[1.45, Vector3(0.1, 0.68, -1.75), Vector3(0.0, 0.85, -0.45), 67.0],
 	[1.65, Vector3(0.1, 0.88, -1.62), Vector3(0.0, 1.17, -0.6), 64.0],
 	[2.0, Vector3(0.1, 0.88, -1.57), Vector3(0.0, 1.18, -0.6), 63.0],
