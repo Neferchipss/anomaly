@@ -132,6 +132,9 @@ var _slide_to := Transform3D()
 var _fold_from: float = 0.0
 var _fold_to: float = 0.0
 var _idle_t: float = 0.0
+const SKIN_PARTS: Array[String] = ["fist", "palm", "forearm", "upper_arm"]
+## Part name -> its material, shared by all arms.
+static var _skin_mats: Dictionary = {}
 static var _body_mat: ShaderMaterial
 ## The fist's place in `Rig` space at each clip's `CLIP_HIT`, the same for every arm (one glb).
 static var _hit_fist: Dictionary = {}
@@ -172,10 +175,22 @@ func _setup_model() -> void:
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mesh.set_surface_override_material(0, _body_mat)
 	joint_mesh.set_surface_override_material(0, _joint_mat)
+	_skin_parts()
 	torn_mesh.visible = false
 	_torn_parent = torn_mesh.get_parent()
 	_torn_parent.remove_child(torn_mesh)
 	_setup_bones()
+
+
+## The detailed SAM 3D parts over the rig's own: same bone, same space (`BossPartSkin`).
+func _skin_parts() -> void:
+	for part: String in SKIN_PARTS:
+		var target := model.find_child(part, true, false) as MeshInstance3D
+		if not BossPartSkin.swap(target, part):
+			continue
+		if not _skin_mats.has(part):
+			_skin_mats[part] = _comic_material(target.mesh.surface_get_material(0) as BaseMaterial3D, false)
+		target.set_surface_override_material(0, _skin_mats[part])
 
 
 ## The clips never play by themselves: the arm seeks them from its own clock (`_clip`). `Joint` and
