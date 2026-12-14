@@ -441,9 +441,9 @@ func _build_visuals() -> void:
 	_glow_slit = _add_box(self, "GlowSlit", Vector3(1.0, 0.02, 2.0), Vector3(0.0, 0.04, 0.0), _mat_unshaded(WHITE_HOT))
 
 	# tell jets: a thin plume of small puffs; live column: a fat one that reaches column_height_m
-	_jets = _add_steam("TellJets", 22, 0.55, 0.1, 2.0, 0.55)
+	_jets = _add_steam("TellJets", 14, 0.55, 0.1, 2.0, 0.55)
 	var column_life_s: float = 0.6
-	_column = _add_steam("SteamColumn", 90, column_radius_m * 1.8, column_radius_m * 0.55,
+	_column = _add_steam("SteamColumn", 40, column_radius_m * 1.8, column_radius_m * 0.55,
 			column_height_m * 0.9 / column_life_s, column_life_s)
 
 
