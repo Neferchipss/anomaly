@@ -292,4 +292,6 @@ func test_an_aim_beam_does_not_pull_the_camera_off_the_enemy() -> void:
 	var on: Vector2 = camera.unproject_position(enemy.global_position + Vector3.UP * 1.3)
 	if not Rect2(460.0, 80.0, 760.0, 560.0).has_point(on):
 		fail("the enemy should stay on the free right side, it is at %s" % on)
+	if beam.layers & EntranceLight.LIT_LAYER != 0:
+		fail("the aim beam is lit with the body, so it runs bright behind the notes")
 	_cleanup()

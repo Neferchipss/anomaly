@@ -10,6 +10,8 @@ extends Node
 const LIT_LAYER := 1 << 19
 const KEY_COLOUR := Color("#fff1da")
 const RIM_COLOUR := Color("#ff9a3c")
+## No enemy mesh is longer than this (metres).
+const BODY_MAX_M := 9.0
 ## Names under a shot root that are never the enemy.
 const NOT_ENEMY: Array[StringName] = [&"Props", &"Shot", &"Sfx"]
 
@@ -58,7 +60,8 @@ func setup(shot: Node3D, source: Camera3D, size: Vector2i, roots: Array[Node3D] 
 		if root is VisualInstance3D:
 			meshes.append(root)
 		for node: Node in meshes:
-			if node is Light3D:
+			# A live enemy also carries effects (an aim beam): anything longer than a body is not one.
+			if node is Light3D or _longest(node as VisualInstance3D) > BODY_MAX_M:
 				continue
 			_marked.append([node, (node as VisualInstance3D).layers])
 			(node as VisualInstance3D).layers |= LIT_LAYER
@@ -115,6 +118,10 @@ func _world_compositor(source: Camera3D) -> Compositor:
 		if world.compositor != null:
 			return world.compositor
 	return null
+
+
+static func _longest(node: VisualInstance3D) -> float:
+	return (node.global_transform * node.get_aabb()).get_longest_axis_size()
 
 
 ## Takes the pass away again and gives the meshes their old layers back.

@@ -105,16 +105,27 @@ func _meet(case: Array) -> void:
 		print("FAIL %s was never introduced" % id)
 		arena.queue_free()
 		return
+	if not intro.has_method(&"is_shot_playing"):
+		# The "before" pictures: run over an older intro, which cut away and waited on a text card.
+		await _save(id, 1, "old_cut")
+		while not intro.is_card_shown():
+			await _wait(1)
+		await _wait(30)
+		await _save(id, 3, "old_card")
+		intro.close()
+		arena.queue_free()
+		await _wait(5)
+		return
 	await _wait(8)
 	await _save(id, 1, "travel")
-	while intro.is_open() and not intro.is_shot_playing() and not intro.is_card_shown():
+	while intro.is_open() and not intro.call(&"is_shot_playing") and not intro.is_card_shown():
 		await _wait(1)
 	await _wait(20)
 	await _save(id, 2, "entrance")
 	while intro.is_open() and not intro.is_card_shown():
 		await _wait(1)
 	await _wait(30)
-	print("CARD %s weak/parry %s" % [id, intro.callout_ends()])
+	print("CARD %s weak/parry %s" % [id, intro.call(&"callout_ends")])
 	await _save(id, 3, "codex")
 	while intro.is_card_shown():
 		await _wait(1)
