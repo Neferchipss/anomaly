@@ -121,9 +121,9 @@ Enclosed turbine hall, `42 × 36 m`, ceiling underside `15 m`, 4 waves, every en
 | Wave | Enemies | Notes |
 |---|---|---|
 | 1 | 6 Claws, 2 Kites | Kites debut under the trusses |
-| 2 | **Brute #1** (`brute_w`), 3 Claws, 2 Pouncers | `advance_ratio_override = 0.25` so the Brute alone does not hold Wave 3 back |
-| 3 | Herald (`herald_n`), 4 Claws, 2 Pouncers, 2 Kites | the only Herald; Brute #1 may still be alive |
-| 4 | **Brute #2** (`brute_e`), 5 Claws, 3 Pouncers, 2 Kites | the only wave where 2 Brutes may be alive at once |
+| 2 | **Brute #1** (`brute_w`), 3 Claws, 2 Pouncers | a living Brute holds Wave 3 back (#2041) |
+| 3 | Herald (`herald_n`), 4 Claws, 2 Pouncers, 2 Kites | the only Herald; Brute #1 is dead by now |
+| 4 | **Brutes #2 and #3** (`brute_e`, `brute_w`), 1 Claw, 3 Pouncers, 2 Kites | the only wave with 2 Brutes alive at once: the second comes 4 s after the first from the opposite chute, with its own warning |
 
 - **Lighting.** The surface shader ignores ambient light, so the hall is keyed by one unshadowed neutral `DirectionalLight3D` (tops, sides and walls fall in different comic bands), with soft steel omni fill and the ember pit glow.
 

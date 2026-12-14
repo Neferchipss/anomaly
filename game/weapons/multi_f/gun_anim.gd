@@ -30,6 +30,16 @@ const LEFT_HOLD: Dictionary = {
 	&"volley": Vector3(-0.015, -0.02, -0.43),
 }
 const RIGHT_HOLD := Vector3(0.012, -0.022, -0.025)
+## The pistol reload's beats, as shares of the reload time (#2108). The slap is two frames long.
+const PISTOL_SWAP_U := 0.24
+const PISTOL_SLAP_U := 0.79
+const PISTOL_KICK_U := 0.034
+const PISTOL_POS: Array = [[0.0, Vector3.ZERO], [0.07, Vector3(0.006, -0.012, 0.01)], [0.2, Vector3(-0.026, 0.038, 0.0)],
+		[0.46, Vector3(-0.022, 0.032, 0.0)], [0.66, Vector3(-0.028, 0.04, 0.0)], [0.76, Vector3(-0.022, 0.046, 0.0)],
+		[0.86, Vector3(-0.018, 0.022, 0.006)], [0.93, Vector3(-0.008, -0.006, 0.0)], [1.0, Vector3(-0.012, 0.004, 0.0)]]
+const PISTOL_ROT: Array = [[0.0, Vector3.ZERO], [0.07, Vector3(-0.2, 0.0, 0.2)], [0.2, Vector3(0.42, 0.34, -0.8)],
+		[0.46, Vector3(0.34, 0.3, -0.7)], [0.66, Vector3(0.44, 0.34, -0.82)], [0.76, Vector3(0.3, 0.3, -0.72)],
+		[0.86, Vector3(0.14, 0.2, -0.25)], [0.93, Vector3(-0.08, 0.05, 0.3)], [1.0, Vector3(0.0, 0.08, 0.2)]]
 const BREAK_HINGE := Vector3(0.0, 0.02, -0.39)
 const RIFLE_HINGE := Vector3(0.0, 0.14, -0.38)
 
@@ -224,7 +234,8 @@ func _physics_process(delta: float) -> void:
 		_switch_total = 0.0
 	if _reload_u >= 0.0:
 		_reload_u = clampf(1.0 - float(_gun.get("_reload_left")) / _reload_total, 0.0, 1.0)
-	var input: bool = _player == null or bool(_player.get("input_enabled"))
+	# A stand-in player (proof scenes) has no `input_enabled`: get() gives null, which counts as on.
+	var input: bool = _player == null or _player.get("input_enabled") != false
 	if input and not _had_input:
 		draw()
 	_had_input = input
@@ -298,10 +309,13 @@ func _pose_actions(pose: Array[Vector3], mode: StringName, switch_left: float) -
 		var u: float = _reload_u
 		match _reload_mode:
 			&"pistol":
-				pose[0] += _keys(u, [[0.0, Vector3.ZERO], [0.08, Vector3(0.008, -0.012, 0.01)], [0.22, Vector3(-0.022, 0.012, 0.0)],
-						[0.82, Vector3(-0.022, 0.012, 0.0)], [0.93, Vector3(-0.02, 0.026, 0.0)], [1.0, Vector3(-0.022, 0.006, 0.0)]])
-				pose[1] += _keys(u, [[0.0, Vector3.ZERO], [0.08, Vector3(-0.1, 0.0, -0.12)], [0.22, Vector3(0.3, 0.12, 0.45)],
-						[0.82, Vector3(0.26, 0.12, 0.4)], [0.93, Vector3(0.4, 0.1, 0.3)], [1.0, Vector3(0.2, 0.08, 0.3)]])
+				# flick, bring the magazine well up to the eye, kick as it is slapped home, settle
+				# (it ends where the shared seat tail starts, so nothing jumps)
+				pose[0] += _keys(u, PISTOL_POS)
+				pose[1] += _keys(u, PISTOL_ROT)
+				var kick: float = 1.0 if u >= PISTOL_SLAP_U and u < PISTOL_SLAP_U + PISTOL_KICK_U else 0.0
+				pose[0] += Vector3(-0.004, 0.016, 0.006) * kick
+				pose[1] += Vector3(0.22, 0.0, 0.08) * kick
 			&"rifle":
 				# held low and leaned away: the magazine seats on top, right under the crosshair
 				pose[0] += _keys(u, [[0.0, Vector3.ZERO], [0.07, Vector3(0.0, 0.01, 0.01)], [0.2, Vector3(0.022, -0.05, 0.005)],
@@ -421,18 +435,10 @@ func _move_pieces(mode: StringName) -> void:
 		var u: float = _reload_u
 		match _reload_mode:
 			&"pistol":
-				if u < 0.46:
-					# flicked out, tumbling away
-					mags[&"pistol_magazine"] = [
-						_keys(u, [[0.1, Vector3.ZERO], [0.22, Vector3(0.0, -0.11, 0.0)], [0.45, Vector3(0.12, -0.6, 0.12)]]),
-						Vector3(float(_keys(u, [[0.14, 0.0], [0.45, 3.6]])), 0.0, float(_keys(u, [[0.2, 0.0], [0.45, 1.0]])))]
-				else:
-					mags[&"pistol_magazine"] = [
-						_keys(u, [[0.5, Vector3(-0.3, -0.45, 0.12)], [0.76, Vector3(-0.015, -0.19, 0.01)], [0.88, Vector3(0.0, -0.2, 0.0)], [1.0, Vector3.ZERO]]),
-						Vector3(float(_keys(u, [[0.5, -0.5], [0.8, 0.0]])), 0.0, float(_keys(u, [[0.5, -0.6], [0.8, 0.0]])))]
-				# the bolt is let go at the end
-				if int(_gun.call("in_mag", mode)) <= 0 and u < 0.97:
-					handle.z = 0.055
+				mags[&"pistol_magazine"] = _pistol_magazine(u)
+				# racked by the left hand: pulled back, let go; an empty pistol's bolt stays open until then
+				var open: float = 0.055 if int(_gun.call("in_mag", mode)) <= 0 else 0.0
+				handle.z = _keys(u, [[0.84, open], [0.89, 0.075], [0.92, 0.0]])
 			&"rifle":
 				if u < 0.48:
 					mags[&"rifle_magazine"] = [
@@ -466,6 +472,25 @@ func _move_pieces(mode: StringName) -> void:
 		_barrels[i].position.z = barrel_z[i]
 
 
+## A camera-space vector (metres on screen: down is down) in the gun model's space.
+func _from_camera(v: Vector3) -> Vector3:
+	return (_camera.global_basis.inverse() * _rig.global_basis).inverse() * v
+
+
+## The old magazine slides out of the well and falls; the fresh one comes up from below, is fed
+## in, pulled back a little and slapped home. `[offset, euler]`.
+func _pistol_magazine(u: float) -> Array:
+	if u < PISTOL_SWAP_U:
+		var slide: float = _keys(u, [[0.08, 0.0], [0.14, 0.1]])
+		var fall: float = clampf((u - 0.12) / (PISTOL_SWAP_U - 0.12), 0.0, 1.0)
+		return [Vector3(0.0, -slide, 0.0) + _from_camera(Vector3(-0.02, -0.17, 0.0)) * fall * fall,
+				Vector3(2.2, 0.0, 1.4) * fall]
+	var seat: float = _keys(u, [[0.4, 0.17], [0.62, 0.09], [0.69, 0.04], [0.76, 0.085], [PISTOL_SLAP_U, 0.0]])
+	var below: Vector3 = _keys(u, [[PISTOL_SWAP_U, Vector3(-0.05, -0.085, 0.0)], [0.36, Vector3(-0.016, -0.018, 0.0)],
+			[0.54, Vector3.ZERO]])
+	return [Vector3(0.0, -seat, 0.0) + _from_camera(below), Vector3.ZERO]
+
+
 ## Offsets and turns a piece about `pivot` (its own middle when not given) on top of where the gun put it.
 func _place(id: StringName, offset: Vector3, euler := Vector3.ZERO, pivot := Vector3.INF) -> void:
 	var mesh := _pieces.get(id) as MeshInstance3D
@@ -491,14 +516,21 @@ func _move_hands(mode: StringName, switch_left: float, delta: float) -> void:
 	var follow: float = 18.0
 	_held_shells.visible = false
 	var right: Vector3 = RIGHT_HOLD
+	var turn := Basis.IDENTITY
 	if _reload_u >= 0.0:
 		var u: float = _reload_u
 		follow = 40.0
 		match _reload_mode:
-			&"pistol", &"rifle":
+			&"pistol":
+				left = _pistol_hand(u)
+				follow = 60.0
+				# the forearm keeps coming from below while the gun rolls over
+				var back := _gun.basis.get_rotation_quaternion().inverse()
+				turn = Basis(Quaternion.IDENTITY.slerp(back, float(_keys(u, [[0.05, 0.0], [0.2, 1.0], [0.86, 1.0], [1.0, 0.0]]))))
+			&"rifle":
 				var mag := _pieces.get(MAGAZINE[_reload_mode]) as MeshInstance3D
 				var center: Vector3 = mag.transform * mag.mesh.get_aabb().get_center() if mag != null else left
-				var grab := Vector3(-0.04, -0.06, 0.02) if _reload_mode == &"pistol" else Vector3(-0.045, 0.02, 0.02)
+				var grab := Vector3(-0.045, 0.02, 0.02)
 				if u < 0.3:
 					left = _keys(u, [[0.0, left], [0.12, center + grab], [0.3, Vector3(-0.2, -0.3, 0.05)]])
 				elif u < 0.5:
@@ -526,6 +558,27 @@ func _move_hands(mode: StringName, switch_left: float, delta: float) -> void:
 		follow = 40.0
 	_left.root.position = _left.root.position.lerp(left, 1.0 - exp(-follow * delta))
 	_right.root.position = right
+	_left.root.basis = turn
+
+
+## Down out of the way for the old magazine, up with the fresh one, under it for the slap, over
+## to the slide to rack it, and back to the hold.
+func _pistol_hand(u: float) -> Vector3:
+	var hold: Vector3 = LEFT_HOLD[&"pistol"]
+	var mag := _pieces.get(&"pistol_magazine") as MeshInstance3D
+	var slide := _pieces.get(&"charging_handle") as MeshInstance3D
+	if mag == null or mag.mesh == null or slide == null or slide.mesh == null:
+		return hold
+	var under: Vector3 = mag.transform * mag.mesh.get_aabb().get_center() + _from_camera(Vector3(-0.012, -0.016, 0.006))
+	var on_slide: Vector3 = slide.transform * slide.mesh.get_aabb().get_center() + _from_camera(Vector3(-0.022, -0.004, 0.004))
+	if u < PISTOL_SWAP_U:
+		return _keys(u, [[0.0, hold], [0.1, hold + _from_camera(Vector3(-0.03, -0.01, 0.0))],
+				[PISTOL_SWAP_U, hold + _from_camera(Vector3(-0.06, -0.08, 0.0))]])
+	if u < PISTOL_SLAP_U + PISTOL_KICK_U:
+		return under
+	if u < 0.92:
+		return under.lerp(on_slide, smoothstep(0.0, 1.0, (u - PISTOL_SLAP_U - PISTOL_KICK_U) / 0.05))
+	return on_slide.lerp(hold, smoothstep(0.0, 1.0, (u - 0.92) / 0.08))
 
 
 ## The volley block is one mesh: cut its four barrels out so they can recoil one by one. The block
