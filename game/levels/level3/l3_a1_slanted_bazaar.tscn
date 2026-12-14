@@ -544,11 +544,23 @@ size = Vector3(2.8, 0.3, 11.3318)
 material = SubResource("m_ramp")
 
 [node name="Fill" type="Node3D" parent="Geometry/StreetRamp"]
-transform = Transform3D(1, 0, 0, 0, 0.91777, -0.39711, 0, 0.39711, 0.91777, 2.9, 2.11233, 14.2404)
+transform = Transform3D(1, 0, 0, 0, 0.91777, -0.39711, 0, 0.39711, 0.91777, 2.9, 0.81233, 17.2449)
 script = ExtResource("ramp_fill")
-ramp_size = Vector3(2.8, 0.3, 11.3318)
+ramp_size = Vector3(2.8, 0.3, 4.78454)
 floor_y = -0.05
 material_sources = Array[NodePath]([NodePath("../Ramp")])
+
+[node name="RampPillar_W" type="CSGBox3D" parent="Geometry/StreetRamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.46933, 12.2)
+use_collision = true
+size = Vector3(0.2, 2.93865, 0.2)
+material = SubResource("m_plank")
+
+[node name="RampPillar_E" type="CSGBox3D" parent="Geometry/StreetRamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 1.46933, 12.2)
+use_collision = true
+size = Vector3(0.2, 2.93865, 0.2)
+material = SubResource("m_plank")
 
 [node name="Perches" type="Node3D" parent="Geometry"]
 
@@ -1441,9 +1453,9 @@ script = ExtResource("up_lights")
 script = ExtResource("ledger_crates")
 
 [node name="RampLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 5.78497, 12.7505)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 6.18456, 12.7323)
 light_color = Color(1, 0.9569, 0.8784, 1)
-light_energy = 1.1
+light_energy = 0.7
 omni_range = 8.0
 distance_fade_enabled = true
 distance_fade_begin = 25.0

@@ -148,6 +148,11 @@ func test_the_ledger_crates_are_the_crates_you_see_in_level_2() -> void:
 			fail("crate %d is missing" % (i + 1))
 		elif crate.global_position.distance_to(step.global_position) > 0.05:
 			fail("CoverCrate_A1_%d stands %.2f m from the crate you see" % [i + 1, crate.global_position.distance_to(step.global_position)])
+	# and the ramp is there to run up in the level as played, not only in the stand-alone piece
+	var frame: Transform3D = _frame(level.get_node("A1SlantedBazaar") as Node3D)
+	var up: float = await _run(tree, level.get_node("Player") as Player, frame, Vector3(2.9, 0.05, 21.0), -1.0, 8.2)
+	if up < ROOF_Y - 0.15:
+		fail("in Level 2 running up the ramp ends %.2f m up, not on the north bridge" % up)
 	_free(tree, level)
 
 
