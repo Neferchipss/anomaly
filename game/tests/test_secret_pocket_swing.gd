@@ -80,6 +80,20 @@ func _check(tree: SceneTree, label: String, pocket: SecretPocket, level_root: No
 	if pocket.get_node_or_null("Lining") == null:
 		fail("%s: no dark lining" % label)
 	_check_stock(label, pocket, level_root, s)
+	_check_door_clear(label, pocket, door, s)
+
+
+## The open door stands clear of the level's walls (the padlock that drops off it does not count).
+func _check_door_clear(label: String, pocket: SecretPocket, door: Node3D, s: Vector3) -> void:
+	var box := BoxShape3D.new()
+	box.size = Vector3(s.x - 0.2, s.y - 0.4, 0.15)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.transform = door.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.1, s.y / 2.0, SecretPocket.WALL_T / 2.0))
+	for hit: Dictionary in pocket.get_world_3d().direct_space_state.intersect_shape(q, 8):
+		var body: Node = hit["collider"]
+		if not pocket.is_ancestor_of(body) and not str(body.get_path()).contains("Padlock"):
+			fail("%s: the open door is inside %s" % [label, body.name])
 
 
 ## One health and one ammo source at least, and never the pocket's own on top of the level's (#2303).

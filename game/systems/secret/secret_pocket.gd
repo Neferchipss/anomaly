@@ -28,8 +28,9 @@ const IRON := Color(0.36, 0.33, 0.33)
 const OCHRE := Color(0.4, 0.31, 0.25)
 const BONE := Color(0.92, 0.89, 0.81)
 const WALL_T := 0.2
-## How far the door stands open, in degrees, swung out toward the arena (+Z).
-const OPEN_ANGLE_DEG := 100.0
+## How far the door stands open, in degrees, swung out toward the arena (+Z). Level 1's padlocked
+## pocket stands against the west wall: past about 90 the door goes into it.
+const OPEN_ANGLE_DEG := 90.0
 ## Dark inner lining: nothing in the pocket reads as the bare arena wall behind it.
 const LINING := Color(0.045, 0.04, 0.045)
 const LINING_T := 0.02
