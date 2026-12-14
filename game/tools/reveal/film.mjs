@@ -22,7 +22,9 @@ if (!existsSync(join(project, 'project.godot'))) throw new Error('run from the r
 if (shots.length === 0) throw new Error('no shot matches');
 
 function run(cmd, argv, opts = {}) {
-  const res = spawnSync(cmd, argv, { cwd: root, stdio: 'inherit', ...opts });
+  let res = spawnSync(cmd, argv, { cwd: root, stdio: 'inherit', ...opts });
+  // 75: a busy machine's Godot queue never started the run, so ask again
+  for (let i = 0; i < 10 && res.status === 75; i++) res = spawnSync(cmd, argv, { cwd: root, stdio: 'inherit', ...opts });
   if (res.status !== 0) throw new Error(`${cmd} failed (exit ${res.status}${res.error ? `, ${res.error.message}` : ''})`);
 }
 const ffmpeg = (...argv) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...argv]);
@@ -30,9 +32,8 @@ const ffmpeg = (...argv) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error',
 mkdirSync(join(outDir, 'userdata'), { recursive: true });
 // the films are large and made again at any time: the folder ignores itself
 writeFileSync(join(outDir, '.gitignore'), '*\n');
-if (!existsSync(join(project, '.godot', 'global_script_class_cache.cfg'))) {
-  run('godot', ['--headless', '--path', 'game', '--import']);
-}
+// models and sounds added since the last run are imported first, or they are missing from the film
+run('godot', ['--headless', '--path', 'game', '--import']);
 
 // Godot reads the movie quality and window size from the project settings at start.
 const MARK = '; written by film.mjs';

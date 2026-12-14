@@ -44,10 +44,12 @@ var _fire_down: bool = false
 var _tap_left: float = 0.0
 var _health_floor: float = 30.0
 var _wanted := Vector2.ZERO
+var _trace: bool = false
 
 
 func _ready() -> void:
 	process_physics_priority = -10
+	process_priority = 1000 # after the HUD: what it shows this frame is hidden before the frame is drawn
 	var list_path: String = ShotList.DEFAULT_PATH
 	var shot_name: String = ""
 	for arg: String in OS.get_cmdline_user_args():
@@ -59,6 +61,8 @@ func _ready() -> void:
 			_meta_path = arg.substr(7)
 		elif arg.begins_with("--probe="):
 			_probe_scene = arg.substr(8)
+		elif arg == "--trace":
+			_trace = true
 		elif arg == "--no-hud":
 			_hud_on = false
 	if _probe_scene != "":
@@ -115,6 +119,7 @@ func _drop_blocker(node: Node) -> void:
 func _process(_delta: float) -> void:
 	if _shot.is_empty():
 		return
+	_hide_clutter()
 	if get_tree().paused:
 		push_warning("[reveal] something paused the game at tick %d: unpaused" % _tick)
 		get_tree().paused = false
@@ -194,10 +199,33 @@ func _physics_process(_delta: float) -> void:
 		get_tree().quit(0)
 		return
 	_run_beats(t)
+	if _trace:
+		_print_trace(t)
 	if _flycam != null:
 		var at: Dictionary = CameraPath.sample((_shot["camera"] as Dictionary)["keys"] as Array, t)
 		_flycam.global_position = at["pos"]
 		_flycam.look_at(at["look"])
+
+
+## `--trace` (works headless): where the player and enemies are and what happens, to author shots without filming.
+func _print_trace(t: float) -> void:
+	if _clock_from == _tick:
+		Events.enemy_killed.connect(func(e: Node, weak: bool) -> void:
+			print("[trace] t=%.2f KILL %s weak=%s" % [(_tick - _clock_from) * TICK, e.name, weak]))
+		Events.parry_succeeded.connect(func(_a: Node) -> void: print("[trace] t=%.2f PARRY" % ((_tick - _clock_from) * TICK)))
+		Events.parry_perfect.connect(func(_a: Node) -> void: print("[trace] t=%.2f PERFECT" % ((_tick - _clock_from) * TICK)))
+	if (_tick - _clock_from) % 15 != 0:
+		return
+	var foes: Array[String] = []
+	for id: String in _spawned:
+		var enemy: Node3D = _alive(id)
+		if enemy != null:
+			var hurt: Node = enemy.get_node_or_null(^"Damageable")
+			foes.append("%s:%.0f%s%s" % [id, 0.0 if hurt == null else float(hurt.get(&"health")),
+					str(enemy.global_position.snapped(Vector3.ONE * 0.1)),
+					"" if _has_line_of_sight(_camera.global_position, _get_target_aim_point(enemy, false), enemy) else "(hidden)"])
+	print("[trace] t=%.2f pos=%s pitch=%.0f aim=%s hp=%.0f %s" % [t, str(_player.global_position.snapped(Vector3.ONE * 0.1)),
+			_aim.angles.y, _key_target, float(_player.get_node(^"Health").get(&"health")), " ".join(foes)])
 
 
 ## The movie is written from the first frame: the trim needs to know where the shot clock started.
@@ -374,6 +402,10 @@ func _steer_aim(beat: Dictionary, t: float) -> void:
 		if enemy != null:
 			var weak: bool = str(beat.get("part", "body")) == "weak"
 			point = _get_target_aim_point(enemy, weak)
+			# `node`: a named hitbox (the Brute's feed drum), where "the weak point" would pick another
+			var named := enemy.find_child(str(beat.get("node", "")), true, false) as Node3D if beat.has("node") else null
+			if named != null:
+				point = _shape_centre(named)
 			# lead: where it will be when the shot leaves
 			var velocity: Variant = enemy.get(&"velocity")
 			if velocity is Vector3:
@@ -388,6 +420,7 @@ func _steer_aim(beat: Dictionary, t: float) -> void:
 		var v: Vector3 = _player.velocity
 		if _shot.has("gaze"):
 			_wanted = Aim.angles_to(eye, CameraPath.vec(_shot["gaze"]))
+			_wanted.y = clampf(_wanted.y, -12.0, 12.0) # walking past the gaze point must not turn the eyes to the sky
 			key = &"gaze"
 		elif Vector2(v.x, v.z).length() > 4.0:
 			_wanted = Vector2(rad_to_deg(-atan2(-v.x, -v.z)), -4.0)

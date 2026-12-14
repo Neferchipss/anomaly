@@ -46,7 +46,7 @@ The run uses a fresh user folder, so nobody's saves or settings are read or chan
 | `strafe` | `for`, `amp`, `period` | weaves |
 | `jump`, `dash`, `rage`, `satchel` | | presses the button once |
 | `mode` | `mode: pistol, rifle, volley` | switches weapon |
-| `engage` | `for`, `who: [ids]`, `part: body or weak`, `tap_s` | flicks to the first living enemy of `who`, clicks only while on target |
+| `engage` | `for`, `who: [ids]`, `part: body or weak`, `tap_s`, `node` (a named hitbox, e.g. the Brute's `DrumHitbox`) | flicks to the first living enemy of `who`, clicks only while on target |
 | `aim` | `for`, `at: [x, y, z]` or `who` | looks there without firing |
 | `grapple` | `hook: <node name>` | flicks to the hook from 0.4 s before `t`, then grapples |
 | `parry` | `who`, `for` | faces the claw and parries as its cyan tell ends |
@@ -61,4 +61,12 @@ List a scene's hooks, spawn markers and player start:
 godot --headless --path game res://tools/reveal/reveal_director.tscn -- --probe=res://levels/level2/l2_a2_hanging_derrick.tscn
 ```
 
-Then add the shot, film only it (`--shot`), and look at its row on the contact sheet. `game/tests/test_reveal_shots.gd` checks that every scene, arena, hook and enemy named exists.
+Before filming, run the shot headless with `--trace` (seconds, not minutes, and no GPU):
+
+```
+godot --headless --path game --fixed-fps 60 res://tools/reveal/reveal_director.tscn -- --shot=parry --trace
+```
+
+It prints, four times a second, where the player is, the pitch, what the aim follows, and each enemy's health and position (`(hidden)`: no line of sight), plus kills and parries with their times. A falling `pos.y` means the start is over a drop; a steep pitch with `aim=gaze` means the gaze point is too close or too high.
+
+Then film only it (`--shot`) and look at its row on the contact sheet. `game/tests/test_reveal_shots.gd` checks that every scene, arena, hook and enemy named exists.
