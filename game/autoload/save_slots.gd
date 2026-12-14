@@ -520,7 +520,7 @@ func _restore_player(player: Node, health: Node) -> void:
 	var unlocks: Node = player.get_node_or_null(^"ToolUnlocks")
 	if unlocks != null:
 		for tool: Variant in _saved_tools():
-			unlocks.call(&"unlock", StringName(str(tool)))
+			unlocks.call(&"unlock", StringName(str(tool)), true)
 	if checkpoint.has("health"):
 		var cap: float = float(health.call(&"max_health"))
 		health.set(&"health", clampf(float(checkpoint["health"]), 1.0, cap))

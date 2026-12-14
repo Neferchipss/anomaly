@@ -9,6 +9,9 @@ const SATCHEL := &"satchel"
 const ToolShow := preload("res://pickups/tool_show.gd")
 const ALL: Array[StringName] = [GRAPPLE, VOLLEY, SATCHEL]
 
+## True while a restored tool's `tool_unlocked` is being emitted: pickup fanfare stays quiet (#2342).
+static var restoring: bool = false
+
 var _unlocked: Dictionary = {GRAPPLE: true, VOLLEY: true, SATCHEL: true}
 
 
@@ -16,16 +19,19 @@ func is_unlocked(tool: StringName) -> bool:
 	return bool(_unlocked.get(tool, false))
 
 
-## Idempotent: `Events.tool_unlocked` fires only the first time.
-func unlock(tool: StringName) -> void:
+## Idempotent: `Events.tool_unlocked` fires only the first time. `quiet` is for a loaded save: no hand and no
+## pickup sound; the signal still fires.
+func unlock(tool: StringName, quiet: bool = false) -> void:
 	if not ALL.has(tool) or is_unlocked(tool):
 		return
 	_unlocked[tool] = true
 	# the hand takes it and shows it (#2299)
 	var owner_node: Node = get_parent()
-	if owner_node != null:
+	if owner_node != null and not quiet:
 		ToolShow.present(owner_node.get_node_or_null(^"Camera") as Node3D, tool)
+	restoring = quiet
 	Events.tool_unlocked.emit(tool)
+	restoring = false
 
 
 ## Sets exactly this set as unlocked. Emits nothing.
