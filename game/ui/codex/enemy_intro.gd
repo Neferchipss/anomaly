@@ -1,20 +1,21 @@
 class_name EnemyIntro
 extends CanvasLayer
-## #1953 / #2019: the first time an enemy type comes into view (within `Tune.data.codex_intro_range_m`)
-## the fight freezes and the camera cuts to the enemy's entrance, `res://enemies/<id>/hero_shot.tscn`
-## (root `HeroShot`, `Camera3D` `Shot`, animation `hero`, meta `plate_at`); without one, the spinning
-## model stands in. Its name slams in on a plate, then the full card holds until a key is pressed.
-## Instanced by the HUD. Once per save (`EnemyCodex`), never during a parry tell, a grapple or a death.
-## A key during the entrance skips to the card; on the card it leaves. Both act on release, so the
-## press never reaches the game. After it, enemies stay still for `HOLD_S`. With the `enemy_intros`
-## option off the enemy is only recorded.
+## #1953 / #2019 / #2255: the first time an enemy type comes into view (within
+## `Tune.data.codex_intro_range_m`) the fight freezes and the camera travels from the player's eyes to
+## the enemy's entrance, `res://enemies/<id>/hero_shot.tscn` (root `HeroShot`, `Camera3D` `Shot`,
+## animation `hero`, meta `plate_at`). Its name slams in on a plate, then the Codex look sits on the
+## live enemy (amber line to the weak point, cyan line to the parry tell, the short notes) for
+## `CARD_S`, and the camera travels back to the gun. Instanced by the HUD, whose combat parts slide
+## away and back. Once per save (`EnemyCodex`), never during a parry tell, a grapple or a death.
+## Any key skips to the way back; it acts on release, so the press never reaches the game. After it,
+## enemies stay still for `HOLD_S`. With the `enemy_intros` option off the enemy is only recorded.
 
 signal shown(id: StringName)
 signal closed(id: StringName)
 ## The hit of the name landing, for audio.
 signal name_slammed(id: StringName)
 
-enum Phase { NONE, ENTRANCE, CARD }
+enum Phase { NONE, TRAVEL_OUT, ENTRANCE, CARD, TRAVEL_BACK }
 
 const SettingsScript := preload("res://ui/options/settings.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -22,8 +23,21 @@ const SCAN_S := 0.2
 const WORLD_MASK := 1
 ## Nobody attacks for this long after the card closes.
 const HOLD_S := 0.6
-## A key pressed in the first instants of the entrance is a mashed fight key, not a skip.
+## A key pressed in the first instants is a mashed fight key, not a skip.
 const SKIP_DELAY_S := 0.25
+## The camera's way from the player's eyes to the shot, and back.
+const TRAVEL_S := 0.55
+## The camera's last step onto the live enemy when the entrance ends.
+const SETTLE_S := 0.35
+## How long the Codex look holds before it leaves by itself.
+const CARD_S := 2.0
+const FADE_S := 0.3
+## How far the combat HUD slides down as it leaves (design pixels).
+const HUD_SLIDE := 90.0
+## Heights tried, in turn, to carry the camera over cover that stands on its straight way.
+## Under 1 the arc climbs and drops steeply: a view just behind cover is still cleared.
+const ARC_SHAPE := 0.3
+const LIFTS: Array[float] = [0.0, 0.8, 1.6, 2.4, 3.2, 4.5]
 const SLOW_S := 0.3
 const SLOW_SPEED := 0.35
 const PATH_SAMPLES := 16
@@ -68,13 +82,28 @@ var _slammed := false
 var _hold_left := 0.0
 ## [{ "node": Node, "mode": ProcessMode, "bodies": [[CollisionObject3D, DisableMode]] }]
 var _held: Array[Dictionary] = []
-var _view: EnemyModelView
-## The entry `_view` already holds, so the cut need not build its model.
-var _view_id: StringName = &""
 ## Entrances built when their wave started, waiting hidden for the cut (#2165).
 var _prebuilt: Dictionary[StringName, Node3D] = {}
 
 var _lit: EntranceLight
+## The intro's own eyes: every move between the player, the shot and the live enemy is this camera.
+var _rig: Camera3D
+## {at, turn, fov, h, v}: the move in progress, and how long it takes.
+var _from: Dictionary = {}
+var _to: Dictionary = {}
+var _move_s := 0.0
+var _move_t := 0.0
+## How high the move in progress arcs.
+var _lift := 0.0
+var _entry: Dictionary = {}
+var _shot_fov := 75.0
+var _blocked := false
+## The Codex look sits on this: the live enemy, or the shot when it has a world of its own.
+var _subject: Node3D
+## The HUD's `Root`, where it was before it slid away.
+var _hud: Control
+var _hud_at := Vector2.ZERO
+var _hud_alpha := 1.0
 var _shifted_basis := Basis()
 var _base_basis := Basis()
 var _shifted_position := Vector3()
@@ -87,24 +116,24 @@ var _base_position := Vector3()
 @onready var _world_dim: TextureRect = %WorldDim
 @onready var _enemy_view: TextureRect = %EnemyView
 @onready var _border: Control = %Border
-@onready var _view_slot: Control = %ViewSlot
 @onready var _name_plate: Label = %NamePlate
-@onready var _card: Control = %Card
-@onready var _line: Label = %LineLabel
-@onready var _facts: Label = %FactsLabel
-@onready var _beat: Label = %BeatLabel
-@onready var _hint: Label = %HintLabel
+@onready var _callouts: Control = %Callouts
+@onready var _notes: Control = %Notes
+@onready var _weak_note: PlateLabel = %WeakNote
+@onready var _weak_heading: Label = %WeakHeading
+@onready var _weak_line: Label = %WeakLine
+@onready var _parry_note: PlateLabel = %ParryNote
+@onready var _parry_heading: Label = %ParryHeading
+@onready var _parry_line: Label = %ParryLine
 
 
 func _ready() -> void:
 	if codex == null:
 		codex = EnemyCodex
 	add_to_group(&"enemy_intro")
-	_view = EnemyModelView.new()
-	_view.spin = true
-	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_view_slot.add_child(_view)
+	_rig = Camera3D.new()
+	add_child(_rig)
+	_callouts.draw.connect(_draw_callouts)
 	_root.visible = false
 	_hero_view.visible = false
 	Events.grapple_started.connect(func(_point: Node3D) -> void: _grappling = true)
@@ -137,15 +166,6 @@ func adopt_shot(path: String, shot: Node3D) -> void:
 	shot.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(shot)
 	_prebuilt[id] = shot
-	# Behind the loading cover: the first entrance's card model too, a whole enemy build (#2165).
-	if _view_id == &"" and not is_open():
-		_fill_view(id, CodexEntries.find(id))
-
-
-func _fill_view(id: StringName, entry: Dictionary) -> void:
-	if _view_id != id:
-		_view.show_entry(entry)
-		_view_id = id
 
 
 ## The entrance built ahead for `id` and not yet shown, or null.
@@ -153,9 +173,32 @@ func prebuilt_shot(id: StringName) -> Node3D:
 	return _prebuilt.get(id)
 
 
-## True on the full card, false while the entrance plays.
+## True while the Codex look holds.
 func is_card_shown() -> bool:
 	return _phase == Phase.CARD
+
+
+## True while the entrance animation plays.
+func is_shot_playing() -> bool:
+	return _phase == Phase.ENTRANCE and _shot != null
+
+
+## Where each callout line ends on the enemy, on screen: `weak` and `parry`, each present only while
+## its note shows and the point is in front of the camera.
+func callout_ends() -> Dictionary:
+	var ends: Dictionary = {}
+	if _phase != Phase.CARD or not is_instance_valid(_subject):
+		return ends
+	var camera: Camera3D = _shot_camera if _shot_viewport != null else get_viewport().get_camera_3d()
+	if camera == null:
+		return ends
+	var points: Dictionary = {"weak": _weak_points(), "parry": _parry_points()}
+	var notes: Dictionary = {"weak": _weak_note, "parry": _parry_note}
+	for key: String in points:
+		var at: PackedVector3Array = points[key]
+		if (notes[key] as Control).visible and not at.is_empty() and not camera.is_position_behind(at[0]):
+			ends[key] = camera.unproject_position(at[0])
+	return ends
 
 
 func showing_id() -> StringName:
@@ -173,13 +216,19 @@ func is_in_own_world() -> bool:
 
 
 func _process(delta: float) -> void:
-	if _phase == Phase.ENTRANCE:
-		_advance_entrance(delta)
-		return
-	if _phase == Phase.CARD:
-		_open_s += delta
-		_hint.visible = _open_s >= Tune.data.codex_intro_close_delay_s
-		return
+	match _phase:
+		Phase.TRAVEL_OUT:
+			_advance_travel_out(delta)
+			return
+		Phase.ENTRANCE:
+			_advance_entrance(delta)
+			return
+		Phase.CARD:
+			_advance_card(delta)
+			return
+		Phase.TRAVEL_BACK:
+			_advance_travel_back(delta)
+			return
 	if get_tree().paused:
 		return
 	if _hold_left > 0.0:
@@ -235,46 +284,34 @@ func is_blocked() -> bool:
 	return false
 
 
-## The whole sequence: entrance, name slam, card. `enemy` null = no hero shot.
+## The whole sequence: travel, entrance, name slam, the Codex look, travel back. `enemy` null = no
+## camera moves at all (the plates alone).
 func play(id: StringName, enemy: Node3D = null) -> void:
 	var entry: Dictionary = CodexEntries.find(id)
 	if entry.is_empty() or is_open():
 		return
+	_previous_camera = get_viewport().get_camera_3d()
+	_enemy = enemy
 	_open(id, entry)
 	_phase = Phase.ENTRANCE
-	_entrance_s = 0.0
-	_slow_left = 0.0
-	_slammed = false
-	_card.visible = false
-	_dim.visible = false
-	_shade.visible = false
-	_world_dim.visible = false
-	_enemy_view.visible = false
-	_name_plate.visible = false
-	_border.visible = false
-	_enemy = enemy
-	if enemy != null and _start_shot(id, entry, enemy):
-		_view_slot.visible = false
+	if enemy != null and _prepare_shot(id, entry, enemy):
+		if _previous_camera != null:
+			_phase = Phase.TRAVEL_OUT
+			_take_rig(_previous_camera)
+			_move(_pose(_shot_camera), TRAVEL_S)
+		else:
+			_enter_shot()
 	else:
 		_length_s = FALLBACK_S.get(id, 3.0)
 		_plate_at = _length_s * FALLBACK_SLAM
-		_view_slot.visible = true
-		_dim.visible = true
 
 
-## The full card at once, without an entrance.
+## The Codex plates at once, without an entrance.
 func show_card(id: StringName) -> void:
 	var entry: Dictionary = CodexEntries.find(id)
 	if entry.is_empty() or is_open():
 		return
 	_open(id, entry)
-	_slammed = true
-	_length_s = 0.0
-	_name_plate.visible = true
-	_name_plate.scale = Vector2.ONE
-	_border.visible = true
-	_view_slot.visible = true
-	_view_slot.scale = Vector2.ONE
 	_to_card()
 
 
@@ -292,14 +329,24 @@ func close() -> void:
 func _open(id: StringName, entry: Dictionary) -> void:
 	_end_hold()
 	_id = id
+	_entry = entry
 	_open_s = 0.0
 	_armed = false
-	_fill_view(id, entry)
+	_entrance_s = 0.0
+	_slow_left = 0.0
+	_slammed = false
 	_name_plate.text = entry["name"]
-	_line.text = entry["line"]
-	_facts.text = CodexEntries.facts(entry, _view.weakpoint_ids)
-	_beat.text = entry["beat"]
-	_hint.visible = false
+	var weak: Array = entry.get("weak_note", [])
+	var parry: Array = entry.get("parry_note", [])
+	_weak_heading.text = str(weak[0]) if weak.size() == 2 else ""
+	_weak_line.text = str(weak[1]) if weak.size() == 2 else ""
+	_parry_heading.text = str(parry[0]) if parry.size() == 2 else ""
+	_parry_line.text = str(parry[1]) if parry.size() == 2 else ""
+	_weak_note.visible = weak.size() == 2
+	_parry_note.visible = parry.size() == 2
+	for control: CanvasItem in [_name_plate, _border, _notes, _callouts, _dim, _shade, _world_dim, _enemy_view]:
+		control.visible = false
+		control.modulate.a = 1.0
 	_root.visible = true
 	_previous_mouse_mode = Input.mouse_mode
 	_phase = Phase.CARD
@@ -307,23 +354,384 @@ func _open(id: StringName, entry: Dictionary) -> void:
 	shown.emit(id)
 
 
+## The entrance is over (or there is none): the Codex look on the live enemy.
 func _to_card() -> void:
 	if _anim != null:
-		# The card holds the last pose.
+		# The entrance ends in its last pose.
 		_anim.seek(_length_s, true, true)
 	if not _slammed:
 		_slam()
 	_phase = Phase.CARD
 	_open_s = 0.0
 	_armed = false
-	_card.visible = true
 	_shade.visible = true
-	_dim.visible = _shot == null
+	_notes.visible = true
+	_callouts.visible = true
+	_disconnect_shift()
+	_subject = _enemy
+	if _shot != null:
+		_shift_camera()
+		if _shot_viewport != null:
+			# A shot in its own world keeps its actor: the live enemy is not in that world.
+			_subject = _shot
+		elif _previous_camera != null:
+			_hand_to_live_enemy()
+	elif is_instance_valid(_enemy) and _previous_camera != null:
+		_take_rig(_previous_camera)
+		_light_live_enemy()
+		_move(_framing_of(_enemy), TRAVEL_S)
+	_order_notes()
+	_callouts.queue_redraw()
 	UiSfx.play(&"pause_open")
+
+
+## Swaps the shot's actor for the live enemy under the dark, and steps the camera onto it from the
+## shot's last view: the same framing, moved by where the live one stands.
+func _hand_to_live_enemy() -> void:
+	var framed: Dictionary = _pose(_shot_camera)
+	var actors: Array[Node3D] = EntranceLight.enemy_nodes(_shot)
+	var actor: Vector3 = _centre(actors[0]) if not actors.is_empty() else _centre(_shot)
+	_take_rig(_shot_camera)
+	_drop_light()
+	_shot.visible = false
+	_enemy.visible = _enemy_was_visible
+	framed["at"] = (framed["at"] as Vector3) + _centre(_visual(_enemy)) - actor
+	_light_live_enemy()
+	_move(framed, SETTLE_S)
+
+
+func _advance_travel_out(delta: float) -> void:
+	_open_s += delta
+	var k: float = _advance_move(delta)
+	_slide_hud(k)
+	if k >= 1.0:
+		_slide_hud_end()
+		_phase = Phase.ENTRANCE
+		_enter_shot()
+
+
+func _advance_card(delta: float) -> void:
+	_open_s += delta
+	_advance_move(delta)
+	if _lit != null:
+		# Without an entrance the dark has not come over the world yet.
+		if _shot == null:
+			var dark: float = clampf(_open_s / FADE_S, 0.0, 1.0)
+			_world_dim.modulate.a = dark
+			_enemy_view.modulate.a = dark
+		_lit.sync()
+	_callouts.queue_redraw()
+	if _open_s >= CARD_S:
+		_leave()
+
+
+## Back to the gun. Without a move to undo, it just closes.
+func _leave() -> void:
+	var own_world: bool = _shot_viewport != null and _shot_camera.current
+	if not is_instance_valid(_previous_camera) or not (_rig.current or own_world):
+		close()
+		return
+	if own_world:
+		_take_rig(_shot_camera)
+	_disconnect_shift()
+	if _shot != null and _shot_viewport == null and _shot.visible:
+		# Skipped in the middle of the entrance: the live enemy takes over at once.
+		_drop_light()
+		_shot.visible = false
+	if is_instance_valid(_enemy):
+		_enemy.visible = _enemy_was_visible
+	_phase = Phase.TRAVEL_BACK
+	_move_t = 0.0
+	for control: CanvasItem in [_name_plate, _border, _notes, _callouts, _shade]:
+		control.visible = false
+	_move(_pose(_previous_camera), TRAVEL_S)
+
+
+func _advance_travel_back(delta: float) -> void:
+	_open_s += delta
+	var k: float = _advance_move(delta)
+	var left: float = clampf(1.0 - _move_t / FADE_S, 0.0, 1.0)
+	for control: CanvasItem in [_world_dim, _enemy_view, _dim]:
+		control.modulate.a = minf(control.modulate.a, left)
+	_hero_view.modulate.a = 1.0 - k
+	if _lit != null:
+		_lit.sync()
+	_slide_hud(1.0 - k)
+	if k >= 1.0:
+		close()
+
+
+## {at, turn, fov, h, v} of a camera.
+func _pose(camera: Camera3D) -> Dictionary:
+	return {"at": camera.global_position, "turn": camera.global_basis.get_rotation_quaternion(),
+			"fov": camera.fov, "h": camera.h_offset, "v": camera.v_offset}
+
+
+## Makes the rig the eyes, exactly where `camera` is and seeing what it sees.
+func _take_rig(camera: Camera3D) -> void:
+	var world: Camera3D = _previous_camera if is_instance_valid(_previous_camera) else camera
+	_rig.near = world.near
+	_rig.far = world.far
+	_rig.cull_mask = world.cull_mask
+	_rig.environment = world.environment
+	_rig.attributes = world.attributes
+	_rig.compositor = world.compositor
+	_rig.keep_aspect = world.keep_aspect
+	_apply_pose(_pose(camera))
+	_rig.make_current()
+
+
+func _apply_pose(pose: Dictionary) -> void:
+	_rig.global_transform = Transform3D(Basis(pose["turn"] as Quaternion), pose["at"] as Vector3)
+	_rig.fov = pose["fov"]
+	_rig.h_offset = pose["h"]
+	_rig.v_offset = pose["v"]
+
+
+func _move(to: Dictionary, seconds: float) -> void:
+	_from = _pose(_rig)
+	_to = to
+	_move_s = seconds
+	_move_t = 0.0
+	_lift = _clear_lift(_from["at"], to["at"])
+
+
+## Moves the rig along; the eased share done (1 = arrived, or nothing to do).
+func _advance_move(delta: float) -> float:
+	if _move_s <= 0.0:
+		return 1.0
+	_move_t += delta
+	var k: float = smoothstep(0.0, 1.0, _move_t / _move_s)
+	_apply_pose({"at": _arc(_from["at"], _to["at"], _lift, k),
+			"turn": (_from["turn"] as Quaternion).slerp(_to["turn"], k),
+			"fov": lerpf(_from["fov"], _to["fov"], k), "h": lerpf(_from["h"], _to["h"], k),
+			"v": lerpf(_from["v"], _to["v"], k)})
+	return 1.0 if _move_t >= _move_s else k
+
+
+static func _arc(from: Vector3, to: Vector3, lift: float, k: float) -> Vector3:
+	return from.lerp(to, k) + Vector3.UP * lift * pow(maxf(sin(PI * k), 0.0), ARC_SHAPE)
+
+
+## The lowest of `LIFTS` whose arc crosses no level geometry; straight if none does.
+func _clear_lift(from: Vector3, to: Vector3) -> float:
+	if not is_instance_valid(_enemy):
+		return 0.0
+	var space: PhysicsDirectSpaceState3D = _rig.get_world_3d().direct_space_state
+	for lift: float in LIFTS:
+		var last: Vector3 = from
+		var clear := true
+		for i: int in range(1, PATH_SAMPLES + 1):
+			var at: Vector3 = _arc(from, to, lift, float(i) / PATH_SAMPLES)
+			if _hits_level(space, last, at, _enemy):
+				clear = false
+				break
+			last = at
+		if clear:
+			return lift
+	return 0.0
+
+
+func _bounds(node: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		if mesh.mesh == null or not mesh.visible:
+			continue
+		var bounds: AABB = mesh.global_transform * mesh.get_aabb()
+		box = bounds if first else box.merge(bounds)
+		first = false
+	return box
+
+
+## The middle of the body: its bones, so an aim beam or a tell ring on the enemy cannot drag it off.
+## Without a skeleton, the middle of what it shows.
+func _centre(node: Node3D) -> Vector3:
+	var sum := Vector3.ZERO
+	var bones := 0
+	for child: Node in node.find_children("*", "Skeleton3D", true, false):
+		var skeleton := child as Skeleton3D
+		for bone: int in skeleton.get_bone_count():
+			sum += skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
+			bones += 1
+	if bones > 0:
+		return sum / float(bones)
+	var box: AABB = _bounds(node)
+	return box.get_center() if box.size != Vector3.ZERO else node.global_position + Vector3.UP
+
+
+## For an enemy without an entrance: in front of it, right of the plates.
+func _framing_of(enemy: Node3D) -> Dictionary:
+	var at: Vector3 = _centre(_visual(enemy))
+	var toward: Vector3 = _previous_camera.global_position - at
+	toward.y = 0.0
+	toward = toward.normalized() if toward.length() > 0.1 else Vector3.BACK
+	var fov := 55.0
+	var radius: float = maxf(_bounds(_visual(enemy)).size.length() * 0.5, 0.8)
+	var from: Vector3 = at + toward * (radius * 1.3 / sin(deg_to_rad(fov * 0.5)))
+	var turn: Basis = Basis.looking_at(at - from) * Basis(Vector3.UP, deg_to_rad(CARD_SHIFT_DEG * 1.5))
+	return {"at": from, "turn": turn.get_rotation_quaternion(), "fov": fov, "h": 0.0, "v": 0.0}
+
+
+## The live enemy's visual (or the shot's actor): the part that is drawn and animated.
+func _visual(subject: Node3D) -> Node3D:
+	if subject == _shot:
+		var actors: Array[Node3D] = EntranceLight.enemy_nodes(_shot)
+		return actors[0] if not actors.is_empty() else _shot
+	var visual := subject.get_node_or_null(^"VisualRoot") as Node3D
+	return visual if visual != null else subject
+
+
+func _light_live_enemy() -> void:
+	_lit = EntranceLight.new()
+	var roots: Array[Node3D] = [_visual(_enemy)]
+	if not _lit.setup(_enemy, _rig, Vector2i(get_viewport().get_visible_rect().size), roots):
+		_lit.free()
+		_lit = null
+		return
+	_show_lit()
+
+
+func _show_lit() -> void:
+	_enemy_view.texture = _lit.texture
+	_enemy_view.visible = true
+	if _world_dim.texture == null:
+		_world_dim.texture = _dot_screen()
+	_world_dim.visible = true
+
+
+func _drop_light() -> void:
+	if _lit != null:
+		_lit.remove()
+		_lit = null
+	_enemy_view.texture = null
+	_enemy_view.visible = false
+
+
+## The weak points under `root`, one for each weakpoint id.
+func _weak_nodes(root: Node3D) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	var ids: Array = []
+	for node: Node in root.find_children("*", "Node3D", true, false):
+		var id: Variant = node.get(&"weakpoint_id")
+		if id != null and bool(node.get(&"is_weakpoint")) and not ids.has(id):
+			ids.append(id)
+			out.append(node as Node3D)
+	return out
+
+
+## Where the weak points are on the subject, the first one the line's end.
+func _weak_points() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var nodes: Array[Node3D] = _weak_nodes(_subject)
+	# A shot's actor may have no hitboxes of its own: borrow the live enemy's places.
+	var borrowed: bool = nodes.is_empty() and _subject == _shot and is_instance_valid(_enemy)
+	if borrowed:
+		nodes = _weak_nodes(_enemy)
+	var visual: Node3D = _visual(_enemy) if borrowed else _visual(_subject)
+	for node: Node3D in nodes:
+		var at: Vector3 = node.global_position
+		var id: StringName = node.get(&"weakpoint_id")
+		# The Brute's drum and tank sit where its model says.
+		if id == &"feed_drum" and visual.has_method(&"get_drum_center"):
+			at = visual.to_global(visual.call(&"get_drum_center"))
+		elif id == &"rear_tank" and visual.has_method(&"get_tank_center"):
+			at = visual.to_global(visual.call(&"get_tank_center"))
+		if borrowed:
+			at = _shot.global_transform * (_enemy.global_transform.affine_inverse() * at)
+		out.append(at)
+	return out
+
+
+## Where the cyan tell is, from the entry's `parry`; empty = it cannot be parried.
+func _parry_points() -> PackedVector3Array:
+	var spec: Dictionary = _entry.get("parry", {})
+	var model: Node3D = _visual(_subject)
+	var found: Node3D = null
+	if spec.has("method") and model.has_method(spec["method"]):
+		found = model.call(spec["method"]) as Node3D
+	elif spec.has("node"):
+		found = model.find_child(String(spec["node"]), true, false) as Node3D
+	if found == null or not found.is_inside_tree():
+		return PackedVector3Array()
+	return PackedVector3Array([found.to_global(spec.get("offset", Vector3.ZERO))])
+
+
+## The note whose point is higher goes on top, so the two lines do not cross.
+func _order_notes() -> void:
+	var weak: PackedVector3Array = _weak_points() if is_instance_valid(_subject) else PackedVector3Array()
+	var parry: PackedVector3Array = _parry_points() if is_instance_valid(_subject) else PackedVector3Array()
+	var parry_first: bool = not weak.is_empty() and not parry.is_empty() and parry[0].y > weak[0].y
+	_notes.move_child(_parry_note, 0 if parry_first else 1)
+
+
+func _draw_callouts() -> void:
+	var ends: Dictionary = callout_ends()
+	var to_local: Transform2D = _callouts.get_global_transform().affine_inverse()
+	for key: String in ["weak", "parry"]:
+		if not ends.has(key):
+			continue
+		var color: Color = CodexScreen.AMBER if key == "weak" else CodexScreen.CYAN
+		var note: Control = _weak_note if key == "weak" else _parry_note
+		var rect: Rect2 = note.get_global_rect()
+		var from: Vector2 = to_local * Vector2(rect.end.x, rect.get_center().y)
+		var at: Vector2 = to_local * (ends[key] as Vector2)
+		var line: PackedVector2Array = CodexScreen.callout_line(at, from, false)
+		var width: float = CodexScreen.LINE_WIDTH
+		var ring: float = CodexScreen.RING_RADIUS
+		_callouts.draw_polyline(line, CodexScreen.INK, width + 4.0, true)
+		_callouts.draw_polyline(line, color, width, true)
+		_callouts.draw_circle(from, 5.0, color)
+		_callouts.draw_arc(at, ring, 0.0, TAU, 40, CodexScreen.INK, width + 4.0, true)
+		_callouts.draw_arc(at, ring, 0.0, TAU, 40, color, width, true)
+	if ends.has("weak"):
+		_draw_other_rings(to_local)
+
+
+## The other weak points get a ring too, without a line (the Pouncer's second bottle).
+func _draw_other_rings(to_local: Transform2D) -> void:
+	var camera: Camera3D = _shot_camera if _shot_viewport != null else get_viewport().get_camera_3d()
+	var points: PackedVector3Array = _weak_points()
+	var radius: float = CodexScreen.RING_RADIUS * 0.8
+	var width: float = CodexScreen.LINE_WIDTH
+	for i: int in range(1, points.size()):
+		if camera.is_position_behind(points[i]):
+			continue
+		var at: Vector2 = to_local * camera.unproject_position(points[i])
+		_callouts.draw_arc(at, radius, 0.0, TAU, 32, CodexScreen.INK, width + 3.0, true)
+		_callouts.draw_arc(at, radius, 0.0, TAU, 32, CodexScreen.AMBER, width - 0.5, true)
+
+
+## The combat HUD goes down and out (`k` 0 = in place, 1 = gone). It hides itself while this is open, so
+## it is shown again for the slide.
+func _slide_hud(k: float) -> void:
+	if _hud == null:
+		var parent: Node = get_parent()
+		var root: Control = parent.get_node_or_null(^"%Root") as Control if parent != null else null
+		if root == null or root == _root:
+			return
+		_hud = root
+		_hud_at = root.position
+		_hud_alpha = root.modulate.a
+	_hud.visible = k < 1.0
+	_hud.position = _hud_at + Vector2(0.0, HUD_SLIDE * k * _hud.scale.y)
+	_hud.modulate.a = _hud_alpha * (1.0 - k)
+
+
+func _slide_hud_end() -> void:
+	if _hud == null:
+		return
+	_hud.position = _hud_at
+	_hud.modulate.a = _hud_alpha
+	_hud = null
 
 
 func _advance_entrance(delta: float) -> void:
 	_open_s += delta
+	var dark: float = clampf(_entrance_s / FADE_S, 0.0, 1.0)
+	_world_dim.modulate.a = dark
+	_enemy_view.modulate.a = dark
 	var speed := 1.0
 	if _slow_left > 0.0:
 		_slow_left -= delta
@@ -331,6 +739,7 @@ func _advance_entrance(delta: float) -> void:
 	_entrance_s += delta * speed
 	if _anim != null:
 		_anim.advance(delta * speed)
+		_shift_camera()
 	if not _slammed and _entrance_s >= _plate_at:
 		_slam()
 		_slow_left = SLOW_S
@@ -348,14 +757,9 @@ func _slam() -> void:
 	tween.tween_property(_name_plate, "scale", Vector2.ONE, 0.12) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# The punch-in: the lens (or the model) jumps closer and settles back.
-	if _shot_camera != null:
-		var fov: float = _shot_camera.fov
-		_shot_camera.fov = fov * 0.88
-		tween.tween_property(_shot_camera, "fov", fov, 0.25)
-	else:
-		_view_slot.pivot_offset = _view_slot.size * 0.5
-		_view_slot.scale = Vector2(1.12, 1.12)
-		tween.tween_property(_view_slot, "scale", Vector2.ONE, 0.25)
+	if _shot_camera != null and _phase == Phase.ENTRANCE:
+		_shot_camera.fov = _shot_fov * 0.88
+		tween.tween_property(_shot_camera, "fov", _shot_fov, 0.25)
 	UiSfx.play(&"pause_open", 0.6)
 	name_slammed.emit(_id)
 
@@ -402,9 +806,9 @@ func _build_shot(id: StringName, entry: Dictionary) -> Node3D:
 	return shot
 
 
-## Puts the enemy's hero shot where the enemy stands. False = no usable shot.
-func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
-	_previous_camera = get_viewport().get_camera_3d()
+## Puts the enemy's hero shot where the enemy stands, hidden until the camera gets there.
+## False = no usable shot.
+func _prepare_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
 	# In the tree before the check: a shot may build its animation in `_ready` (the Kite's does).
 	var shot: Node3D = _prebuilt.get(id)
 	_prebuilt.erase(id)
@@ -431,21 +835,34 @@ func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
 	_length_s = _anim.get_animation(&"hero").length
 	_plate_at = clampf(float(_shot.get_meta(&"plate_at", _length_s * 0.5)), 0.0, _length_s)
 	_anim.play(&"hero")
-	var blocked: bool = _path_blocked(enemy)
+	_blocked = _path_blocked(enemy)
 	_anim.seek(0.0, true, true)
-	_enemy_was_visible = enemy.visible
-	enemy.visible = false
-	if blocked:
-		_move_to_own_world()
-	_shot_camera.make_current()
+	_shot_fov = _shot_camera.fov
 	_shifted_basis = Basis()
 	_shifted_position = Vector3(INF, INF, INF)
+	_shift_camera()
+	_shot.visible = false
+	return true
+
+
+## The camera has arrived: the shot takes the enemy's place.
+func _enter_shot() -> void:
+	_shot.visible = true
+	_enemy_was_visible = _enemy.visible
+	_enemy.visible = false
+	if _blocked:
+		_move_to_own_world()
+	_shot_camera.make_current()
 	_anim.advance(0.0)
 	_light_enemy()
 	_shift_camera()
 	if not RenderingServer.frame_pre_draw.is_connected(_shift_camera):
 		RenderingServer.frame_pre_draw.connect(_shift_camera)
-	return true
+
+
+func _disconnect_shift() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_shift_camera):
+		RenderingServer.frame_pre_draw.disconnect(_shift_camera)
 
 
 ## Turns the shot camera left of what the animation aimed, so the enemy sits right of the plates, and
@@ -466,13 +883,13 @@ func _shift_camera() -> void:
 	var back: float = float(_shot.get_meta(&"card_back_m", 0.0)) * weight
 	_shot_camera.position = _base_position + _base_basis.z.normalized() * back
 	_shifted_position = _shot_camera.position
-	if _lit != null:
+	if _lit != null and _phase == Phase.ENTRANCE:
 		_lit.sync()
 
 
 ## 0 until the name slams in, 1 on the card.
 func _card_weight() -> float:
-	if _phase == Phase.CARD:
+	if _phase == Phase.CARD or _phase == Phase.TRAVEL_BACK:
 		return 1.0
 	return smoothstep(_plate_at, maxf(_length_s, _plate_at + 0.01), _entrance_s)
 
@@ -493,11 +910,7 @@ func _light_enemy() -> void:
 		_lit.free()
 		_lit = null
 		return
-	_enemy_view.texture = _lit.texture
-	_enemy_view.visible = true
-	if _world_dim.texture == null:
-		_world_dim.texture = _dot_screen()
-	_world_dim.visible = true
+	_show_lit()
 
 
 ## The height a shot's root stands at: the floor under the enemy, so a flyer's shot keeps its ground
@@ -572,23 +985,22 @@ func _release() -> void:
 	_id = &""
 	_phase = Phase.NONE
 	_root.visible = false
-	_view.clear()
-	_view_id = &""
+	_slide_hud_end()
+	_disconnect_shift()
+	_drop_light()
+	if (_shot != null or _rig.current) and is_instance_valid(_previous_camera) \
+			and _previous_camera.is_inside_tree():
+		_previous_camera.make_current()
 	if _shot != null:
-		var was_own_world: bool = _shot_viewport != null
 		_shot.get_parent().remove_child(_shot)
 		_shot.queue_free()
 		_shot = null
 		_shot_camera = null
 		_anim = null
-		_lit = null
-		if RenderingServer.frame_pre_draw.is_connected(_shift_camera):
-			RenderingServer.frame_pre_draw.disconnect(_shift_camera)
-		if not was_own_world and is_instance_valid(_previous_camera) and _previous_camera.is_inside_tree():
-			_previous_camera.make_current()
-	_enemy_view.texture = null
-	_enemy_view.visible = false
+	_subject = null
+	_move_s = 0.0
 	_world_dim.visible = false
+	_hero_view.modulate.a = 1.0
 	if _shot_viewport != null:
 		_shot_viewport.queue_free()
 		_shot_viewport = null
@@ -640,16 +1052,14 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
 		return
 	get_viewport().set_input_as_handled()
-	var wait: float = SKIP_DELAY_S if _phase == Phase.ENTRANCE else Tune.data.codex_intro_close_delay_s
-	if event.is_echo() or _open_s < wait:
+	var wait: float = Tune.data.codex_intro_close_delay_s if _phase == Phase.CARD else SKIP_DELAY_S
+	if _phase == Phase.TRAVEL_BACK or event.is_echo() or _open_s < wait:
 		return
 	if event.is_pressed():
 		_armed = true
 	elif _armed:
-		if _phase == Phase.ENTRANCE:
-			_to_card()
-		else:
-			close()
+		_armed = false
+		_leave()
 
 
 func _on_respawned() -> void:

@@ -348,10 +348,10 @@ var aim_assist_slowdown: float:
 @export_range(0.0, 15.0, 0.5) var jackal_claw_lunge_speed_mps: float = 5.5
 
 @export_group("Brute")
-@export_range(100.0, 5000.0, 10.0) var brute_max_health: float = 1200.0
-@export_range(0.5, 8.0, 0.1) var brute_walk_speed: float = 2.2
-@export_range(1.0, 30.0, 0.5) var brute_accel_mps2: float = 6.0
-@export_range(0.2, 6.0, 0.1) var brute_turn_speed_rad: float = 1.75
+@export_range(100.0, 5000.0, 10.0) var brute_max_health: float = 900.0
+@export_range(0.5, 8.0, 0.1) var brute_walk_speed: float = 4.2
+@export_range(1.0, 30.0, 0.5) var brute_accel_mps2: float = 12.0
+@export_range(0.2, 6.0, 0.1) var brute_turn_speed_rad: float = 2.6
 ## A player behind the Brute (more than this off his facing) and within this range for `brute_rear_delay_s` is
 ## answered with a stomp whose ring reaches `brute_rear_stomp_range_m` (#1956).
 @export_range(90.0, 170.0, 1.0) var brute_rear_angle_deg: float = 120.0
@@ -360,17 +360,16 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 6.0, 0.1) var brute_rear_delay_s: float = 1.5
 ## Going round him faster than this (bearing from the Brute, rad/s) is circling, not staying behind: no rear stomp.
 ## Keep it above `brute_turn_speed_rad`, or a player he is turning after counts as circling.
-@export_range(0.5, 6.0, 0.1) var brute_rear_circle_rad_s: float = 2.0
-## Gatling works while the player is between these distances; the Brute walks in/backs off to stay inside.
-@export_range(4.0, 20.0, 0.5) var brute_hold_min_m: float = 8.0
-@export_range(8.0, 40.0, 0.5) var brute_hold_max_m: float = 20.0
+@export_range(0.5, 6.0, 0.1) var brute_rear_circle_rad_s: float = 3.0
+## He walks in until at stomp range. Further off than this plus 4 m, a Brute making no progress counts as stuck.
+@export_range(8.0, 40.0, 0.5) var brute_hold_max_m: float = 8.0
 @export_range(0.3, 3.0, 0.05) var brute_gatling_spinup_s: float = 1.0
 @export_range(0.5, 5.0, 0.05) var brute_gatling_sweep_s: float = 2.0
 @export_range(20.0, 160.0, 1.0) var brute_gatling_arc_deg: float = 40.0
-@export_range(5.0, 120.0, 1.0) var brute_gatling_track_deg_s: float = 30.0
+@export_range(5.0, 120.0, 1.0) var brute_gatling_track_deg_s: float = 55.0
 ## Reaction of the sweep centre: it closes this fraction of its error to the player per second
 ## (lower = a strafing player outruns the stream).
-@export_range(0.2, 10.0, 0.1) var brute_gatling_track_gain: float = 1.0
+@export_range(0.2, 10.0, 0.1) var brute_gatling_track_gain: float = 2.5
 @export_range(0.02, 0.3, 0.01) var brute_gatling_tick_s: float = 0.07
 @export_range(1.0, 40.0, 0.5) var brute_gatling_damage: float = 4.0
 ## Half-width of one tracer's hit cone, in degrees.
@@ -378,7 +377,7 @@ var aim_assist_slowdown: float:
 @export_range(10.0, 60.0, 1.0) var brute_gatling_range_m: float = 32.0
 @export_range(0.5, 8.0, 0.1) var brute_gatling_cooldown_s: float = 2.2
 ## Weakpoint damage on the shoulder feed drum that breaks it for good.
-@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 500.0
+@export_range(50.0, 2000.0, 10.0) var brute_drum_break_damage: float = 375.0
 ## Death: the Brute topples (18 degrees over 0.7 s), its rear tank bursts if still whole, then it fades
 ## and is freed this long after the kill.
 @export_range(0.8, 4.0, 0.05) var brute_death_collapse_s: float = 1.4
@@ -395,7 +394,7 @@ var aim_assist_slowdown: float:
 @export_range(0.5, 6.0, 0.1) var brute_charge_stun_s: float = 2.0
 @export_range(1.0, 200.0, 1.0) var brute_charge_damage: float = 35.0
 @export_range(0.5, 4.0, 0.1) var brute_charge_hit_radius_m: float = 1.7
-@export_range(0.5, 10.0, 0.1) var brute_charge_cooldown_s: float = 4.0
+@export_range(0.5, 10.0, 0.1) var brute_charge_cooldown_s: float = 5.0
 ## Charges start between these distances (closer than the stomp range it stomps instead).
 @export_range(4.0, 30.0, 0.5) var brute_charge_min_m: float = 5.0
 @export_range(6.0, 40.0, 0.5) var brute_charge_trigger_m: float = 22.0
@@ -412,33 +411,45 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 200.0, 1.0) var brute_stomp_damage: float = 25.0
 @export_range(1.0, 30.0, 0.5) var brute_stomp_knockback_mps: float = 11.0
 ## Rear tank weakpoint: this much weakpoint damage detonates it.
-@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 390.0
+@export_range(50.0, 2000.0, 10.0) var brute_tank_break_damage: float = 300.0
 ## Detonation damage as a share of the Brute's max health.
 @export_range(0.0, 1.0, 0.01) var brute_tank_blast_fraction: float = 0.25
 @export_range(0.5, 8.0, 0.1) var brute_tank_stagger_s: float = 3.0
+## At this share of his health he enrages (#2253): a roar this long, then every pause is multiplied by the
+## pause multiplier, he walks faster and each charge chains into a stomp.
+@export_range(0.1, 0.9, 0.05) var brute_enrage_health_fraction: float = 0.5
+@export_range(0.2, 3.0, 0.05) var brute_enrage_roar_s: float = 1.0
+@export_range(0.2, 1.0, 0.05) var brute_enrage_pause_mult: float = 0.5
+@export_range(1.0, 2.0, 0.05) var brute_enrage_speed_mult: float = 1.25
+## A charge only starts with this much clear floor in front of him.
+@export_range(2.0, 20.0, 0.5) var brute_charge_run_up_m: float = 7.0
 
 @export_group("Herald")
-@export_range(50.0, 1000.0, 5.0) var herald_max_health: float = 220.0
+@export_range(50.0, 1000.0, 5.0) var herald_max_health: float = 480.0
 @export_range(0.5, 8.0, 0.1) var herald_walk_speed: float = 3.5
 @export_range(1.0, 30.0, 0.5) var herald_accel_mps2: float = 8.0
 ## It stays this far from the player (behind its allies), backing off or walking in to hold the band.
-@export_range(4.0, 30.0, 0.5) var herald_hold_min_m: float = 10.0
-@export_range(4.0, 40.0, 0.5) var herald_hold_max_m: float = 15.0
+@export_range(4.0, 30.0, 0.5) var herald_hold_min_m: float = 14.0
+@export_range(4.0, 40.0, 0.5) var herald_hold_max_m: float = 19.0
 ## Cables reach ground allies within this distance of the Herald; at most `herald_max_cables` at once.
-@export_range(5.0, 30.0, 0.5) var herald_cable_range_m: float = 15.0
+@export_range(5.0, 30.0, 0.5) var herald_cable_range_m: float = 20.0
 @export_range(1, 6, 1) var herald_max_cables: int = 3
 ## A cable stretched past this distance snaps (the ally ran off).
-@export_range(5.0, 40.0, 0.5) var herald_cable_break_m: float = 17.0
+@export_range(5.0, 40.0, 0.5) var herald_cable_break_m: float = 24.0
 ## Cabled allies take this share of body and blast damage; weakpoints stay at full damage.
 @export_range(0.0, 1.0, 0.05) var herald_cabled_body_scale: float = 0.25
+## Cabled allies move this much faster (charges and leaps excluded).
+@export_range(1.0, 2.0, 0.05) var herald_cabled_speed_scale: float = 1.2
+## Cabled allies' attack cooldowns run this much faster; tells stay the same length.
+@export_range(1.0, 2.0, 0.05) var herald_cabled_attack_rate_scale: float = 1.3
 ## Wait before a new ally is cabled after a cabled one died.
 @export_range(0.0, 10.0, 0.1) var herald_recable_delay_s: float = 2.0
 ## Delay between spawning and the first cables going out (so the player can watch them).
 @export_range(0.0, 5.0, 0.1) var herald_first_cast_s: float = 1.0
 ## Weakpoint damage on the horn crown that breaks it for good.
-@export_range(50.0, 1000.0, 10.0) var herald_crown_break_damage: float = 150.0
+@export_range(50.0, 1000.0, 10.0) var herald_crown_break_damage: float = 375.0
 ## Stagger given to every cabled ally when the crown breaks.
-@export_range(0.1, 5.0, 0.1) var herald_crown_break_stagger_s: float = 1.0
+@export_range(0.1, 5.0, 0.1) var herald_crown_break_stagger_s: float = 2.0
 ## Cables stay snapped this long after a Rage Burst.
 @export_range(0.5, 10.0, 0.1) var herald_burst_snap_s: float = 4.0
 ## Visual only: how far a Herald cable hangs below its straight line, as a share of its length.

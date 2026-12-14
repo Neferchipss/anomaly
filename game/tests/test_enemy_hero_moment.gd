@@ -88,6 +88,14 @@ func _without_shots(intro: EnemyIntro) -> void:
 		intro.shot_paths[id] = "res://ui/codex/proof/no_such_shot.tscn"
 
 
+## Drives the camera from the player's eyes to the shot (#2255).
+func _arrive(intro: EnemyIntro) -> void:
+	for i: int in 30:
+		if intro.hero_shot() == null or intro.is_shot_playing() or intro.is_card_shown():
+			return
+		intro._process(0.05)
+
+
 ## Seconds until the card, driving the entrance by hand.
 func _run_to_card(intro: EnemyIntro) -> float:
 	var t := 0.0
@@ -175,6 +183,7 @@ func test_all_five_play_their_hero_shot() -> void:
 	for id: StringName in TYPES:
 		var enemy: Node3D = _enemy(id)
 		intro.play(id, enemy)
+		_arrive(intro)
 		var shot: Node3D = intro.hero_shot()
 		if shot == null:
 			fail("%s: no hero shot" % id)
@@ -246,7 +255,7 @@ func test_first_sight_plays_the_entrance_once() -> void:
 	_cleanup()
 
 
-func test_a_press_skips_to_the_card_and_never_reaches_the_game() -> void:
+func test_a_press_skips_back_to_the_game_and_never_reaches_it() -> void:
 	var intro: EnemyIntro = _intro()
 	_with_shots(intro)
 	_camera()
@@ -256,19 +265,19 @@ func test_a_press_skips_to_the_card_and_never_reaches_the_game() -> void:
 		intro.play(&"herald", _enemy(&"herald"))
 		intro._process(0.1)
 		_tap(event)
-		if intro.is_card_shown():
+		for i: int in 20:
+			intro._process(0.05)
+		if not intro.is_open() or intro.is_card_shown():
 			fail("%s skipped a mashed press in the first instant" % event.get_class())
 		intro._process(0.3)
 		_send(event.duplicate(), true)
-		if intro.is_card_shown():
+		if not intro.is_shot_playing():
 			fail("%s: the skip should wait for the release" % event.get_class())
 		_send(event.duplicate(), false)
-		if not intro.is_card_shown() or not (intro.get_node("%NamePlate") as Control).visible:
-			fail("%s did not skip to the card" % event.get_class())
-		intro._process(0.6)
-		_tap(event)
+		for i: int in 20:
+			intro._process(0.05)
 		if intro.is_open() or _tree().paused:
-			fail("%s did not leave the card" % event.get_class())
+			fail("%s did not send the camera back" % event.get_class())
 	if listener.heard != 0:
 		fail("%d presses got through to the game (the gun would fire)" % listener.heard)
 	_cleanup()
@@ -291,6 +300,7 @@ func test_a_wall_on_the_camera_path_moves_the_shot_to_its_own_world() -> void:
 	await _tree().physics_frame
 	var enemy: Node3D = _enemy(&"scrap_kite")
 	intro.play(&"scrap_kite", enemy)
+	_arrive(intro)
 	var shot: Node3D = intro.hero_shot()
 	if shot == null or not intro.is_in_own_world():
 		fail("a camera path through a wall should play in its own world")
