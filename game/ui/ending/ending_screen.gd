@@ -10,6 +10,7 @@ signal opened()
 signal closed()
 signal main_menu_requested()
 
+const MouseOwnerScript := preload("res://ui/mouse/mouse_owner.gd")
 const GROUP_END_CARD := LevelClearScreen.GROUP_END_CARD
 ## The pause menu skips focus-loss and pad-loss pauses while a node here is open (#1549).
 const GROUP := &"ending_screen"
@@ -43,8 +44,6 @@ var after_cinematic: bool = false
 var _is_open: bool = false
 var _run_time_s: float = 0.0
 var _has_opened: bool = false
-var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
-var _has_saved_mouse_mode: bool = false
 var _credits: CreditsScreen
 ## Points paid by the final clear: boss, level and feat (#1655).
 var _fresh_skill_points: int = 0
@@ -102,8 +101,7 @@ func _exit_tree() -> void:
 		return
 	_is_open = false
 	get_tree().paused = false
-	if _has_saved_mouse_mode:
-		Input.mouse_mode = _previous_mouse_mode
+	MouseOwnerScript.release(self, true)
 
 
 func _refresh_hint(gamepad: bool) -> void:
@@ -167,10 +165,8 @@ func open(time_sec: float) -> void:
 		return
 	_has_opened = true
 	_is_open = true
-	_previous_mouse_mode = Input.mouse_mode
-	_has_saved_mouse_mode = true
 	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseOwnerScript.hold(self)
 	_run_time_s = time_sec
 	_fill_table(time_sec)
 	_show_rewards()
@@ -211,8 +207,7 @@ func go_to_main_menu() -> void:
 		return
 	main_menu_requested.emit()
 	_is_open = false
-	# Do not restore a captured mouse when the old level is torn down.
-	_has_saved_mouse_mode = false
+	MouseOwnerScript.release(self, true)
 	_root.visible = false
 	get_tree().paused = false
 	closed.emit()
