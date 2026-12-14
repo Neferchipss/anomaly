@@ -1,0 +1,12 @@
+{
+  "scene": "res://ui/menu/proof/title_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 2560,
+  "height": 1080,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 45,
+  "shots": [
+    { "name": "task-2241-splash", "settle_frames": 2 },
+    { "name": "task-2241-title-2560", "settle_frames": 90 }
+  ]
+}
