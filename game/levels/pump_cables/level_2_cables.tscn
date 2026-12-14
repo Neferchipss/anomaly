@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://art/props/pump_cable/pump_cable.gd" id="1"]
+
+[node name="PumpCables" type="Node3D"]
+
+[node name="Cable1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -4.17, -45)
+script = ExtResource("1")
+points = PackedVector3Array(4, 4.36, 19, 3, 4.32, 18, 3.2, 4.27, 17, 2.6, 4.18, 15, 2.4, 0.63, 14, 0.4, 0.41, 9, 0.2, 0.36, 8, 0.2, 0.32, 7, 0.6, 0.22, 5, 0.6, 0.13, 3, 0, 0, 0, 0, -0.14, -3, -0.6, -0.28, -6, -0.6, -0.32, -7, -0.4, -0.37, -8, 1.6, -0.5, -11, 1.8, -0.55, -12, 1.6, 0.51, -13, 1.2, 0.46, -14, 0.4, 1.52, -15, -0.2, 1.47, -16)
+tail_m = 89.0
+dive_start = true
+dive_end = false
+
+[node name="Cable2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, -5.49, -74)
+script = ExtResource("1")
+points = PackedVector3Array(-1.6, 2.79, 13, -2, 0.54, 12, -2, 0.45, 10, -1.4, 0.32, 7, -1.8, 0.23, 5, -1.8, 0.18, 4, -1.2, 0.09, 2, 0, 0, 0, 0.6, -0.09, -2, 0.6, -0.28, -13, 0.6, -3.78, -14, 0.6, -3.78, -18, 0.8, -3.78, -19, 1.2, -3.78, -20, 3, -3.78, -23)
+tail_m = 47.6
+dive_start = false
+dive_end = false
+
+[node name="Cable3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, -9.27, -116)
+script = ExtResource("1")
+points = PackedVector3Array(-1.8, 0, 19, -1.6, 0, 18, -1.8, 0, 15, -0.2, 0, 10, -0.2, 0, 9, -1.2, 0, 4, -1, 0, 2, 0, 0, 0, 0.8, 0, -1, 2.8, 0, -2.6, 4.2, 0, -4.2, 4.6, 0, -5, 4.8, 0, -6, 3.8, 0, -11, 3.8, 0, -26)
+tail_m = 0.0
+dive_start = false
+dive_end = true

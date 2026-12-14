@@ -28,6 +28,8 @@
 [ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
 [ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
+[ext_resource type="PackedScene" path="res://levels/pump_cables/level_3_cables.tscn" id="2138_cables"]
+
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4.4, 3.2, 1.5)
 
@@ -292,3 +294,5 @@ metadata/story_beat = "It felt you come in."
 [node name="AmbientLife" type="Node3D" parent="."]
 script = ExtResource("2079_ambient")
 level_key = &"l3"
+
+[node name="PumpCables" parent="." instance=ExtResource("2138_cables")]

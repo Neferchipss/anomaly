@@ -48,7 +48,7 @@ var _weld_ms: int = -WELD_GAP_MS
 
 static func shared() -> UiSfx:
 	if not is_instance_valid(_shared) or _shared.is_queued_for_deletion():
-		_shared = UiSfx.new()
+		_shared = new()
 		# the root may be busy adding the screen that asked
 		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_shared)
 	return _shared

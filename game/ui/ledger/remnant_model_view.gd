@@ -26,7 +26,7 @@ static func model_scene(id: String) -> PackedScene:
 
 
 static func make(id: String) -> RemnantModelView:
-	var view := RemnantModelView.new()
+	var view := new()
 	view.mesh_id = id
 	view.name = "ModelView"
 	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

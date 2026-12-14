@@ -30,6 +30,8 @@
 [ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
 [ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
+[ext_resource type="PackedScene" path="res://levels/pump_cables/level_2_cables.tscn" id="2138_cables"]
+
 [sub_resource type="BoxShape3D" id="pad_shape"]
 size = Vector3(1.6, 1.0, 1.6)
 
@@ -329,3 +331,5 @@ shape = SubResource("box_16_33_1p2")
 [node name="AmbientLife" type="Node3D" parent="."]
 script = ExtResource("2079_ambient")
 level_key = &"l2"
+
+[node name="PumpCables" parent="." instance=ExtResource("2138_cables")]
