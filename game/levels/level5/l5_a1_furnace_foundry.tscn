@@ -39,6 +39,8 @@
 [ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="37_kpnhy"]
 [ext_resource type="PackedScene" path="res://levels/nav/l5_a1_furnace_foundry_navlinks.tscn" id="38_t5rqw"]
 [ext_resource type="Script" path="res://art/env/level5/l5_foundry_heat.gd" id="39_heat"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/foundry_stub_end.tres" id="m2271_stub"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/foundry_exit_lintel.tres" id="m2271_lintel"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -644,19 +646,12 @@ _surfaces = [{
 [sub_resource type="BoxShape3D" id="BoxShape3D_62udj"]
 size = Vector3(6.8, 9, 0.8)
 
-[sub_resource type="StandardMaterial3D" id="m_exit_warm"]
-albedo_color = Color(0.98, 0.94, 0.85, 1)
-roughness = 0.85
-emission_enabled = true
-emission = Color(1, 0.9569, 0.8784, 1)
-emission_energy_multiplier = 0.32
-
 [sub_resource type="ArrayMesh" id="ArrayMesh_ctbgw"]
 _surfaces = [{
 "aabb": AABB(-3, -5, -0.4, 6, 10, 0.8),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/"),
 "format": 34359738391,
-"material": SubResource("m_exit_warm"),
+"material": ExtResource("m2271_stub"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 36,
@@ -1241,7 +1236,7 @@ _surfaces = [{
 "aabb": AABB(-16.4, 3, -18.5, 2.7999992, 0.19999981, 0.29999924),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/"),
 "format": 34359738391,
-"material": SubResource("m_exit_warm"),
+"material": ExtResource("m2271_lintel"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 36,

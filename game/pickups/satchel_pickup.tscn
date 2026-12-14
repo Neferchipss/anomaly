@@ -75,3 +75,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.33, 0)
 
 [node name="satchel" parent="Visual/Model" index="0"]
 material_override = SubResource("pickup_mat")
+
+[editable path="Visual/Model"]

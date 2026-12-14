@@ -46,6 +46,8 @@
 [ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
 [ext_resource type="PackedScene" path="res://levels/nav/l2_a1_crusher_pit_navlinks.tscn" id="navl_800"]
 [ext_resource type="Sky" path="res://levels/sky/sky_l1.tres" id="sky_painted"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/l2_exit_post.tres" id="m2271_post"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/l2_exit_lintel.tres" id="m2271_lintel"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 2
@@ -532,23 +534,16 @@ _surfaces = [{
 "vertex_data": PackedByteArray("DJM9wID2Jr8AABDDDJM9wID2Jr8AABzD6HukwdkOgkIAABzDz/coQeAkPkAAABzDDJM9wID2Jr8AABzDDJM9wID2Jr8AABDD6HukwdkOgkIAABzDDJM9wID2Jr8AABzDz/coQeAkPkAAABzD6HukwdkOgkIAABzD6HukwdkOgkIAABDDDJM9wID2Jr8AABDDDJM9wID2Jr8AABDD6HukwdkOgkIAABDDejbhwO1NiUIAABDDejbhwO1NiUIAABDD6HukwdkOgkIAABDD6HukwdkOgkIAABzDDJM9wID2Jr8AABDDz/coQeAkPkAAABDDz/coQeAkPkAAABzDejbhwO1NiUIAABDDz/coQeAkPkAAABDDDJM9wID2Jr8AABDDz/coQeAkPkAAABzDz/coQeAkPkAAABDDejbhwO1NiUIAABDDz/coQeAkPkAAABzDejbhwO1NiUIAABzD6HukwdkOgkIAABzD6HukwdkOgkIAABzDejbhwO1NiUIAABzDejbhwO1NiUIAABDDejbhwO1NiUIAABDDejbhwO1NiUIAABzDz/coQeAkPkAAABzD4lgSwQKsSUIAwBXD4lgSwQKsSUIAQBzD9I7dwKYaYkIAQBzDvWOnQVrlHUIAQBzD4lgSwQKsSUIAQBzD4lgSwQKsSUIAwBXD9I7dwKYaYkIAQBzD4lgSwQKsSUIAQBzDvWOnQVrlHUIAQBzD9I7dwKYaYkIAQBzD9I7dwKYaYkIAwBXD4lgSwQKsSUIAwBXD4lgSwQKsSUIAwBXD9I7dwKYaYkIAwBXDcSy5Qf5TNkIAwBXDcSy5Qf5TNkIAwBXD9I7dwKYaYkIAwBXD9I7dwKYaYkIAQBzD4lgSwQKsSUIAwBXDvWOnQVrlHUIAwBXDvWOnQVrlHUIAQBzDcSy5Qf5TNkIAwBXDvWOnQVrlHUIAwBXD4lgSwQKsSUIAwBXDvWOnQVrlHUIAQBzDvWOnQVrlHUIAwBXDcSy5Qf5TNkIAwBXDvWOnQVrlHUIAQBzDcSy5Qf5TNkIAQBzD9I7dwKYaYkIAQBzD9I7dwKYaYkIAQBzDcSy5Qf5TNkIAQBzDcSy5Qf5TNkIAwBXDcSy5Qf5TNkIAwBXDcSy5Qf5TNkIAQBzDvWOnQVrlHUIAQBzDDBvyZAubeHIMG/JkC5t4cgwb8mQLm3hyDJsMG///AAAMmwwb//8AAAybDBv//wAA/////wwbhk3/////DBuGTf////8MG4ZNDBvyZAubeHIMG/JkC5t4cgwb8mQLm3hy/3/+fwwbhk3/f/5/DBuGTf9//n8MG4ZN8mTy5P//AADyZPLk//8AAPJk8uT//wAADJsMG///AAAMmwwb//8AAAybDBv//wAA/3/+fwwbhk3/f/5/DBuGTf9//n8MG4ZN8uQMmwubeHLy5AybC5t4cvLkDJsLm3hy/////wwbhk3/////DBuGTf////8MG4ZN8mTy5P//AADyZPLk//8AAPJk8uT//wAA8uQMmwubeHLy5AybC5t4cvLkDJsLm3hyJyInothd6m4nIiei2F3qbiciJ6LYXepu110nIv//AADXXSci//8AANddJyL//wAA/////yci6y7/////JyLrLv////8nIusuJyInothd6m4nIiei2F3qbiciJ6LYXepu/n//fyci6y7+f/9/JyLrLv5//38nIusuJ6LX3f//AAAnotfd//8AACei193//wAA110nIv//AADXXSci//8AANddJyL//wAA/n//fyci6y7+f/9/JyLrLv5//38nIusu193XXdhd6m7X3ddd2F3qbtfd113YXepu/////yci6y7/////JyLrLv////8nIusuJ6LX3f//AAAnotfd//8AACei193//wAA193XXdhd6m7X3ddd2F3qbtfd113YXepu")
 }]
 
-[sub_resource type="StandardMaterial3D" id="exit_warm_mat"]
-albedo_color = Color(0.95, 0.91, 0.82, 1)
-roughness = 0.85
-emission_enabled = true
-emission = Color(1, 0.9569, 0.8784, 1)
-emission_energy_multiplier = 0.25
-
 [sub_resource type="BoxMesh" id="exit_box_pillarl"]
-material = SubResource("exit_warm_mat")
+material = ExtResource("m2271_post")
 size = Vector3(0.36, 3.5, 0.14)
 
 [sub_resource type="BoxMesh" id="exit_box_pillarr"]
-material = SubResource("exit_warm_mat")
+material = ExtResource("m2271_post")
 size = Vector3(0.36, 3.5, 0.14)
 
 [sub_resource type="BoxMesh" id="exit_box_lintel"]
-material = SubResource("exit_warm_mat")
+material = ExtResource("m2271_lintel")
 size = Vector3(4.1, 0.34, 0.14)
 
 [sub_resource type="BoxShape3D" id="trigger_shape"]

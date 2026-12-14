@@ -13,6 +13,7 @@ const TRIM_SHADER := preload("res://art/env/kit_base08/b08_trim.gdshader")
 const TRIM_SLATE := preload("res://art/env/kit_base08/b08_trim.tres")
 const TRIM_ORANGE := preload("res://art/env/kit_base08/b08_trim_orange.tres")
 const DETAIL_SHADER := preload("res://art/env/level4/l4_b08_detail.gdshader")
+const LENS_SHADER := preload("res://art/env/level4/flood_lens.gdshader")
 const TEX_DIR := "res://art/env/level4/textures/"
 
 ## Hand-painted trim bands for props (#1032), same rule as the arenas (#1031): albedo = albedo_color *
@@ -37,7 +38,9 @@ const PAINT := {
 	"sack_dark": Color("8e7d5b"),
 	"steel": Color("4a4d4a"),
 	"steel_dark": Color("2b2d2c"),
-	"lens": Color("fbf1da"),
+	# Floodlight rig (#2271): painted military olive, dull enough to stay clear of the reserved greens.
+	"mast": Color("66633a"),
+	"mast_dark": Color("3c3b26"),
 }
 
 @export var kit: String = ""
@@ -161,12 +164,10 @@ static func _paint(name: String) -> Material:
 	if _paint_cache.has(name):
 		return _paint_cache[name]
 	var m: Material
-	if name == "lens":
-		var s := StandardMaterial3D.new()
-		s.albedo_color = PAINT[name]
-		s.emission_enabled = true
-		s.emission = Color("fff4e0")
-		s.emission_energy_multiplier = 0.35
+	if name.begins_with("lens@"):
+		var s := ShaderMaterial.new()
+		s.shader = LENS_SHADER
+		s.set_shader_parameter("lamp_y", name.get_slice("@", 1).to_float())
 		m = s
 	else:
 		var sm := ShaderMaterial.new()
@@ -177,6 +178,8 @@ static func _paint(name: String) -> Material:
 		sm.set_shader_parameter("rust_amount", 0.3 if name.begins_with("concrete") else 0.15)
 		sm.set_shader_parameter("normal_strength", 0.0)
 		var band := "sack" if name.begins_with("sack") else ("wall" if name.begins_with("concrete") else "hardware")
+		if name.begins_with("mast"):
+			band = "plate"
 		m = _band_material(sm, band)
 	_paint_cache[name] = m
 	return m
@@ -248,16 +251,17 @@ func _build_sandbags() -> void:
 	_flush()
 
 
-## Floodlight rig: a steel pole with a bar of three lamp heads, facing -Z unless yawed.
+## Floodlight rig: a painted pole with a bar of three lamp heads, facing -Z unless yawed.
 func _build_floodlight() -> void:
 	var pole_h: float = maxf(size.y, 2.0)
-	_box("Foot", "steel_dark", Vector3(0.7, 0.18, 0.7), Vector3(0, 0.09, 0))
-	_box("Pole", "steel", Vector3(0.16, pole_h, 0.16), Vector3(0, pole_h * 0.5, 0))
-	_box("Bar", "steel_dark", Vector3(2.0, 0.14, 0.14), Vector3(0, pole_h, 0))
+	var lens: String = "lens@%.2f" % (pole_h + 0.1)
+	_box("Foot", "mast_dark", Vector3(0.7, 0.18, 0.7), Vector3(0, 0.09, 0))
+	_box("Pole", "mast", Vector3(0.16, pole_h, 0.16), Vector3(0, pole_h * 0.5, 0))
+	_box("Bar", "mast_dark", Vector3(2.0, 0.14, 0.14), Vector3(0, pole_h, 0))
 	for i: int in range(3):
 		var x: float = (float(i) - 1.0) * 0.62
-		_box("Housing%d" % i, "steel_dark", Vector3(0.52, 0.42, 0.3), Vector3(x, pole_h + 0.1, -0.14))
-		_box("Lens%d" % i, "lens", Vector3(0.42, 0.32, 0.04), Vector3(x, pole_h + 0.1, -0.31))
+		_box("Housing%d" % i, "mast", Vector3(0.52, 0.42, 0.3), Vector3(x, pole_h + 0.1, -0.14))
+		_box("Lens%d" % i, lens, Vector3(0.44, 0.34, 0.04), Vector3(x, pole_h + 0.1, -0.31))
 	_flush()
 
 

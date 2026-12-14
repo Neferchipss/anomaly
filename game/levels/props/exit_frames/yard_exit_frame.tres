@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_painted_metal.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/env/level4/textures/l4_trim_military_steel.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_color = Color(0.26, 0.26, 0.26, 1)
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/band_uv = Vector2(0.258789, 0.444336)
+shader_parameter/sheet_width_m = 7.3143
+shader_parameter/band_height_m = 1.3571
+shader_parameter/paint_gain = 0.5
+shader_parameter/shadow_tint = Color(0.68, 0.74, 0.52, 1)
+shader_parameter/shadow_albedo_retention = 1.0
+shader_parameter/boxes_enabled = true
+shader_parameter/box_origin = Vector3(0, 0, 0)
+shader_parameter/box_yaw = 0.0000000
+shader_parameter/box_a_center = Vector3(-6, 3.65, -23.92)
+shader_parameter/box_a_half = Vector3(1.9, 0.21, 0.12)
+shader_parameter/box_b_center = Vector3(-7.75, 1.85, -23.92)
+shader_parameter/box_b_half = Vector3(0.15, 1.85, 0.12)
+shader_parameter/box_c_center = Vector3(-4.25, 1.85, -23.92)
+shader_parameter/box_c_half = Vector3(0.15, 1.85, 0.12)
+shader_parameter/lamp_half_length = 1.6
+shader_parameter/lamp_color = Color(1, 0.956863, 0.878431, 1)

@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_ground.png" id="l2d_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="l2d_metal"]
 [ext_resource type="Sky" path="res://levels/sky/sky_l1.tres" id="sky_painted"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/gap_tally_board.tres" id="m2271_tally"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/gap_fallen_rigger.tres" id="m2271_rigger"]
 
 [sub_resource type="ShaderMaterial" id="m_rust"]
 shader = ExtResource("20_surface")
@@ -68,21 +70,6 @@ shader = ExtResource("20_surface")
 shader_parameter/surface_kind = 3
 shader_parameter/albedo_color = Color(0.1137, 0.0941, 0.0980, 1)
 shader_parameter/accent_color = Color(0.1686, 0.1412, 0.1490, 1)
-shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
-shader_parameter/roughness_value = 0.95
-shader_parameter/specular_strength = 0.0
-shader_parameter/detail_tex = ExtResource("l2d_metal")
-shader_parameter/detail_band_px = Vector2(570.0, 764.0)
-shader_parameter/detail_ppm = 120.0
-shader_parameter/detail_mirror = true
-shader_parameter/detail_mean = Vector3(0.2161, 0.1140, 0.0644)
-shader_parameter/detail_strength = 0.65
-
-[sub_resource type="ShaderMaterial" id="m_chalk"]
-shader = ExtResource("20_surface")
-shader_parameter/surface_kind = 3
-shader_parameter/albedo_color = Color(0.8667, 0.8235, 0.7216, 1)
-shader_parameter/accent_color = Color(0.7216, 0.6784, 0.5804, 1)
 shader_parameter/ink_color = Color(0.1843, 0.1412, 0.1333, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
@@ -283,7 +270,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="FallenRigger" type="CSGBox3D" parent="Geometry/Story"]
 transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, -6, 0.8, -73)
 size = Vector3(1.8, 0.4, 0.7)
-material = SubResource("m_chalk")
+material = ExtResource("m2271_rigger")
 
 [node name="RiggerScaffold" type="CSGBox3D" parent="Geometry/Story"]
 use_collision = true
@@ -300,7 +287,7 @@ material = SubResource("m_dark")
 [node name="WarningTally" type="CSGBox3D" parent="Geometry/Story"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3, -40)
 size = Vector3(0.2, 3, 6)
-material = SubResource("m_chalk")
+material = ExtResource("m2271_tally")
 
 [node name="Pylon1" type="CSGBox3D" parent="Geometry/Story"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -130)

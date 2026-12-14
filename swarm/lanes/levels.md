@@ -69,6 +69,8 @@ Level 5 has one real arena plus the boss stage. The cut list in DESIGN.md -> "De
 - `grapple-point` (with systems), `spawn-point` and `navmesh` (with enemies), `event-bus` (arena started/cleared).
 
 ## Gotchas
+- Flat hand-placed boxes (exit frames, the gap's tally board) are painted by `levels/props/exit_frames/*.tres`: the painted-metal shader with `boxes_enabled`, which inks each box's edges and can draw the warm lamp strip, from box sizes given in the mesh's own space (level space for baked meshes). Move or resize such a box and its `.tres` needs the new numbers (#2271).
+- To photograph what the export really draws: the release exe ignores `-s`, so run `godot_console --main-pack build/windows/DEADPUMP.exe -s <absolute script>.gd` with `APPDATA` pointed at a scratch folder.
 - Walk every ramp up and down with the real Player (`test_l2_ramps.gd` is the pattern): an inverted ramp, a ramp buried in the block it climbs to, or a ledge hanging over it all pass the topology tests (#1947).
 - Arena doors and spawn chutes are painted in code (`props/painted_metal.gd`, #1949), one metal band per zone taken from the piece's `levels/level<n>/` path. The `albedo_color` set on their parts in the `.tscn` only sets light or dark; edit `ZONES` to change the paint. A welded prop's `albedo_texture` is a flat colour palette, so "has a texture" tests must check for an image under `res://art/`.
 - CSG collision is a hollow trimesh, so `test_arena_topology.gd` counts floor cells *inside* walls and reports them as dead ends. Bake the arena before changing a layout for a pocket: all nine Rampart "dead ends" were these (#1792).
