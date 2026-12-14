@@ -7,6 +7,7 @@ const CODEX := preload("res://ui/codex/codex_screen.tscn")
 const ProgressScript := preload("res://player/progress.gd")
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
 const ToolShow := preload("res://pickups/tool_show.gd")
+const SLOW := 0.35
 const TEST_PATH := "user://item_obtained_test.cfg"
 const TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
 const NAMES: Array[String] = ["GRAPPLE", "VOLLEY GUN", "SATCHEL CHARGE"]
@@ -14,7 +15,8 @@ const ACTIONS: Array[StringName] = [&"grapple", &"mode_volley", &"satchel"]
 
 var _failed: Array[String] = []
 var _hud: Node
-var _screen: ItemObtainedScreen
+## Untyped on purpose, so the test also runs (and fails) against the old pausing card.
+var _screen: Node
 var _save: ProgressScript
 
 
@@ -29,6 +31,8 @@ func test_a_pickup_slows_time_for_a_second_and_never_pauses() -> void:
 	for i: int in TOOLS.size():
 		var item: StringName = TOOLS[i]
 		Events.tool_unlocked.emit(item)
+		# the old card waited 0.3 s of nothing in the way, then paused
+		_screen.step(0.31)
 		if _tree().paused:
 			fail("%s: the game must not pause" % item)
 			_tree().paused = false
@@ -36,9 +40,9 @@ func test_a_pickup_slows_time_for_a_second_and_never_pauses() -> void:
 		var key: String = "[%s]" % InputGlyphsScript.get_action_label(ACTIONS[i], false)
 		if not text.contains(NAMES[i]) or not text.contains(key):
 			fail("%s: plate needs the name and %s, got '%s'" % [item, key, text])
-		if not is_equal_approx(Engine.time_scale, ItemObtainedScreen.SLOW_SCALE):
+		if not is_equal_approx(Engine.time_scale, SLOW):
 			fail("%s: time must slow, scale is %f" % [item, Engine.time_scale])
-		_screen.step(0.9)
+		_screen.step(0.6)
 		if not _screen.is_slowing():
 			fail("%s: the slow lasts about a second" % item)
 		_screen.step(0.2)
@@ -97,7 +101,7 @@ func test_a_hit_stop_during_the_slow_does_not_hold_the_game() -> void:
 	Events.tool_unlocked.emit(&"grapple")
 	Hurtbox.begin_slow(0.05)
 	Hurtbox.end_slow()
-	if not is_equal_approx(Engine.time_scale, ItemObtainedScreen.SLOW_SCALE):
+	if not is_equal_approx(Engine.time_scale, SLOW):
 		fail("after the hit-stop the pickup's own speed is back, got %f" % Engine.time_scale)
 	await _despawn()
 	if not is_equal_approx(Engine.time_scale, 1.0):
@@ -110,21 +114,21 @@ func test_rage_has_no_plate_and_the_full_bar_is_the_only_prompt() -> void:
 	Events.tool_unlocked.emit(&"rage")
 	if not _screen.shown_items().is_empty() or _screen.is_slowing() or _tree().paused:
 		fail("Rage arriving must not interrupt anything")
-	var bar: RageBar = _hud.get_node("Root/RageBar")
+	var bar: Node = _hud.get_node("Root/RageBar")
 	Events.rage_changed.emit(Tune.data.rage_max)
-	if not bar.is_ready_prompt_visible() or not bar.is_beating():
+	if not bar.call(&"is_ready_prompt_visible") or not bar.call(&"is_beating"):
 		fail("the first full bar beats, with the button prompt at it")
 	var lesson: Label = _hud.get_node("Root/LessonPrompt")
 	lesson.call(&"step", 0.1)
 	if lesson.visible:
 		fail("no second Rage prompt in the middle of the screen: '%s'" % lesson.text)
 	Events.rage_activated.emit()
-	if bar.is_beating() or bar.scale != Vector2.ONE:
+	if bar.call(&"is_beating") or bar.get(&"scale") != Vector2.ONE:
 		fail("using Rage stops the beat")
 	Events.rage_ended.emit()
 	Events.rage_changed.emit(0.0)
 	Events.rage_changed.emit(Tune.data.rage_max)
-	if bar.is_beating():
+	if bar.call(&"is_beating"):
 		fail("only the first time")
 	await _despawn()
 
@@ -200,7 +204,7 @@ func _spawn() -> void:
 	_hud = HUD.instantiate()
 	_screen = _hud.get_node("ItemObtainedScreen")
 	_screen.progress = _save
-	(_hud.get_node("Root/RageBar") as RageBar).progress = _save
+	_hud.get_node("Root/RageBar").set(&"progress", _save)
 	_tree().root.add_child(_hud)
 	await _frames(1)
 	(_hud.get_node("Root/LessonPrompt") as Label).set(&"progress", _save)
