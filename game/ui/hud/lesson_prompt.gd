@@ -207,7 +207,12 @@ func _refresh() -> void:
 
 
 func _card_up() -> bool:
-	return card != null and is_instance_valid(card) and bool(card.call(&"is_showing"))
+	if card == null or not is_instance_valid(card):
+		return false
+	# A tool's plate hides only that tool's lesson (#2333).
+	if card.has_method(&"covers"):
+		return bool(card.call(&"covers", _current))
+	return bool(card.call(&"is_showing"))
 
 
 func _process(delta: float) -> void:
