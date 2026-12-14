@@ -130,6 +130,9 @@ func test_every_real_shot_lights_its_enemy_over_a_dark_world() -> void:
 	for id: StringName in TYPES:
 		var enemy: Node3D = _enemy(id)
 		intro.play(id, enemy)
+		for i: int in 30: # the camera travels there first (#2255)
+			if not intro.is_shot_playing():
+				intro._process(0.05)
 		var shot: Node3D = intro.hero_shot()
 		if shot == null:
 			fail("%s: no hero shot" % id)

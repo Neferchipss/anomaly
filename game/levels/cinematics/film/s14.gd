@@ -92,7 +92,7 @@ func _thicken_veins() -> void:
 				mesh.set_surface_override_material(surface, _veins)
 
 
-## The gun's own animator puts its parts and hands where they are in play (it does not run here), once the
+## The gun's own animator puts its parts where they are in play (it does not run here), once the
 ## draw it starts with is over.
 func _hold_gun() -> void:
 	var animator: Node = _gun.get_node(^"Anim")
