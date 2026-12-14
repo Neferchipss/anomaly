@@ -95,8 +95,13 @@ func test_focus_swaps_to_powered_and_glows_only_the_focused_one() -> void:
 	b.disabled = true
 	await _tree().process_frame
 	await _tree().process_frame
-	if b.call(&"shown_kind") != &"enamel" or b.call(&"is_glowing"):
-		fail("disabled plate still powered")
+	# A disabled plate keeps its dead metal; the halo stays only while it holds the keyboard focus (#2257).
+	if b.call(&"shown_kind") != &"enamel" or b.call(&"is_glowing") != b.has_focus():
+		fail("disabled plate is %s, glow %s, focus %s" % [b.call(&"shown_kind"), b.call(&"is_glowing"), b.has_focus()])
+	b.release_focus()
+	await _tree().process_frame
+	if b.call(&"is_glowing"):
+		fail("disabled plate still glows without the focus")
 	a.set(&"glow", true)
 	if not a.call(&"is_glowing") or a.call(&"shown_kind") != &"steel":
 		fail("glow alone should light the plate's halo only")
