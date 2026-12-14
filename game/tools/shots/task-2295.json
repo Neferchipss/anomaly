@@ -1,0 +1,9 @@
+{
+  "scene": "res://tests/proof/pocket_proof.tscn",
+  "output_dir": "res://proof_out",
+  "initial_settle_frames": 120,
+  "shots": [
+    { "name": "task-2295-pocket-front", "position": [-1.5, 1.6, -24.0], "look_at": [4.5, 1.1, -24.0], "settle_frames": 90 },
+    { "name": "task-2295-pocket-side", "position": [-0.5, 1.8, -21.0], "look_at": [3.5, 1.0, -24.0], "settle_frames": 90 }
+  ]
+}
