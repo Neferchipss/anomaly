@@ -7,7 +7,7 @@ extends Node
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const QUIET_DB := 7.0
 const FIGHT_DB := 0.0
-const BOSS_DB := -5.0
+const BOSS_DB := -9.0
 const DUCK_DB := -5.0
 const DUCK_IN_S := 0.08
 const DUCK_OUT_S := 0.25

@@ -16,10 +16,16 @@ console.log('| segment | LUFS | true peak dBFS |\n|---|---|---|');
 for (const seg of segments) {
   const avi = `${out}/${seg}.avi`;
   const wav = `${out}/${seg}.wav`;
-  const run = spawnSync(godot, ['--path', `${root}/game`, '--write-movie', avi, '--fixed-fps', '30',
-    'res://audio/dev/loudness_rig.tscn', '--', `--seg=${seg}`], { encoding: 'utf8', timeout: 400_000, maxBuffer: 1 << 28 });
+  let run;
+  // 75: the Godot queue never started it
+  for (let attempt = 0; attempt < 3 && (!run || run.status === 75); attempt++) {
+    run = spawnSync(godot, ['--path', `${root}/game`, '--write-movie', avi, '--fixed-fps', '30',
+      'res://audio/dev/loudness_rig.tscn', '--', `--seg=${seg}`], { encoding: 'utf8', timeout: 500_000, maxBuffer: 1 << 28 });
+  }
   writeFileSync(`${out}/${seg}.log`, `${run.stdout}${run.stderr}`);
-  spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-y', '-i', avi, '-vn', '-c:a', 'pcm_s32le', wav]);
+  // the flyover itself is 8 s; what follows it is the quiet level
+  const cut = seg === 'flyover' ? ['-t', '8'] : [];
+  spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-y', '-i', avi, '-vn', ...cut, '-c:a', 'pcm_s32le', wav]);
   rmSync(avi, { force: true });
   const report = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', wav, '-af', 'ebur128=peak=true', '-f', 'null', '-'],
     { encoding: 'utf8', maxBuffer: 1 << 28 }).stderr.split('Summary:')[1] ?? '';

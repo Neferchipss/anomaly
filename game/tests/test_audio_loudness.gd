@@ -109,3 +109,17 @@ func _mix() -> Node:
 func _near(got: float, want: float, what: String) -> void:
 	if absf(got - want) > 0.05:
 		fail("%s: expected %.2f dB, got %.2f" % [what, want, got])
+
+
+func test_comic_voice_and_sounds_are_lifted_to_cinematic_loudness() -> void:
+	# the CombatFx autoload carries the one CinematicAudio of the running game
+	var comic: Node = load("res://ui/cinematic/comic_player.tscn").instantiate()
+	runner().root.add_child(comic)
+	var voice := AudioStreamPlayer.new()
+	comic.add_child(voice)
+	_near(voice.volume_db, 1.5, "a comic voice or sound")
+	var other := AudioStreamPlayer.new()
+	runner().root.add_child(other)
+	_near(other.volume_db, 0.0, "any other player")
+	other.free()
+	comic.free()

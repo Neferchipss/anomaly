@@ -11,6 +11,8 @@ const SECOND_LIGHT := preload("res://audio/cinematic/sfx_closing_second_light.og
 const FLYOVER_DB := 2.5
 const HEART_STOPS_DB := 5.5
 const SECOND_LIGHT_DB := 2.0
+## The comic's voice and panel sounds (`ComicPlayer` makes one player per cue).
+const COMIC_DB := 1.5
 ## `ClosingCinematic.SECOND_WAKES_S`.
 const SECOND_LIGHT_AT_S := 15.2
 
@@ -21,6 +23,9 @@ func _ready() -> void:
 
 
 func _on_node_added(node: Node) -> void:
+	if node is AudioStreamPlayer and _is_comic(node.get_parent()):
+		(node as AudioStreamPlayer).volume_db += COMIC_DB
+		return
 	var script := node.get_script() as Script
 	if script == null:
 		return
@@ -36,6 +41,11 @@ func _on_node_added(node: Node) -> void:
 			light.add_child(timer)
 			timer.timeout.connect(light.play)
 			timer.start(SECOND_LIGHT_AT_S)
+
+
+func _is_comic(node: Node) -> bool:
+	var script: Script = node.get_script() if node != null else null
+	return script != null and script.resource_path.get_file() == "comic_player.gd"
 
 
 func _player(player_name: String, stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
