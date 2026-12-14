@@ -9,8 +9,8 @@ const FLYOVER := preload("res://audio/cinematic/sfx_flyover.ogg")
 const HEART_STOPS := preload("res://audio/cinematic/sfx_closing_heart_stops.ogg")
 const SECOND_LIGHT := preload("res://audio/cinematic/sfx_closing_second_light.ogg")
 const FLYOVER_DB := 2.5
-const HEART_STOPS_DB := 5.5
-const SECOND_LIGHT_DB := 2.0
+const HEART_STOPS_DB := 7.0
+const SECOND_LIGHT_DB := 3.5
 ## The comic's voice and panel sounds (`ComicPlayer` makes one player per cue).
 const COMIC_DB := 1.5
 ## `ClosingCinematic.SECOND_WAKES_S`.

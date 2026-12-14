@@ -127,7 +127,7 @@ func _process(delta: float) -> void:
 			var health: Node = _player().get_node_or_null(^"Health") if _player() != null else null
 			if health != null and _t > 6.0 and not _done_once:
 				_done_once = true
-				health.call(&"take_damage", 100000.0, self)
+				health.call(&"apply_damage", 100000.0, self)
 		"clear":
 			var screen := find_child("LevelClearScreen", true, false) as LevelClearScreen
 			if screen != null and _t > 1.0 and not _done_once:
