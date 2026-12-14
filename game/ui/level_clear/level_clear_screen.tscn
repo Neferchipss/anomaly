@@ -151,7 +151,7 @@ theme_override_font_sizes/font_size = 22
 text = "NEW BEST"
 horizontal_alignment = 1
 script = ExtResource("3_plate")
-kind = "powered"
+kind = "enamel"
 seed = 31
 
 [node name="LedgerStrip" type="VBoxContainer" parent="Root/Center/Card/Margin/Content"]
