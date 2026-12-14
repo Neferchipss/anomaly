@@ -55,6 +55,10 @@ const BAZAAR_START_Z := -24.3
 const PLAZA_START_Z := -80.2
 ## Level-wide lights and the beacon live in the Derrick piece; they move to the level root so they outlast it.
 const KEPT_FROM_FIRST_PIECE: Array[String] = ["DirectionalLight3D", "WorldEnvironment"]
+## #2016: the level's painted sky, set here because the Derrick's scene file keeps its own plain one (NEFER: leave it).
+const SKY := preload("res://levels/sky/sky_l2.tres")
+const SKY_YAW := -0.349066
+const SKY_FOG := Color(0.85, 0.45, 0.31)
 const WRECK_HOME := "WreckLandmark"
 ## Dressing no Level 2 kit loader builds.
 const DRESSING_ROOTS: Array[String] = [
@@ -143,7 +147,20 @@ func _enter_tree() -> void:
 			if victim != null:
 				_remove(victim)
 	_place_layers()
+	_paint_sky()
 	Level1.paint_joins(self, JOIN_PAINT)
+
+
+func _paint_sky() -> void:
+	var world := get_node_or_null(^"A2HangingDerrick/WorldEnvironment") as WorldEnvironment
+	if world == null:
+		return
+	var environment := world.environment.duplicate() as Environment
+	environment.sky = SKY
+	environment.sky_rotation = Vector3(0.0, SKY_YAW, 0.0)
+	environment.fog_light_color = SKY_FOG
+	environment.fog_sky_affect = 0.0
+	world.environment = environment
 
 
 func _remove(node: Node) -> void:
