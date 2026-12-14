@@ -91,3 +91,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Splash and loading screens | [splash-and-loading-screens](splash-and-loading-screens.md) | DOOM Eternal, Borderlands, Skyrim, Game Developer loading-screen rules | #1951 |
 | Comic-page cutscenes: panels, voice, captions | [comic-cutscenes](comic-cutscenes.md) | Max Payne, XIII | #2025, #2038 |
 | Opening comic panels (silhouette and light rules) | [comic-opening-panels](comic-opening-panels.md) | our own captures; shading from comic-shading | #2035 |
+| Opening film lab set (film lighting and surfaces) | [film-lab-set](film-lab-set.md) | BioShock (from memory) | #2195 |
