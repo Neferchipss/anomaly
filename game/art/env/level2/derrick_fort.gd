@@ -4,9 +4,6 @@ extends Node3D
 ## Nothing built here has collision the arena can reach: panels sit on or behind the wall faces.
 ## Everything is deterministic (fixed seed) and merged into one mesh per material.
 
-const PROP := preload("res://art/env/level2/crusher_pit_prop.gd")
-const BATCH := preload("res://levels/level2/kit_lite/crusher_pit_batch.gd")
-const ART := "res://art/env/level2/"
 
 ## Inner face of the side walls (x) and the end walls (z), arena space.
 const FACE_X := 19.0
@@ -22,7 +19,7 @@ const HIDE: Array[String] = [
 	"SouthWallWest", "SouthWallEast", "SouthWallHeader",
 ]
 ## Outside ground: no dunes inside the arena, nor north of it where the next arena stands.
-const DUNE_STEP_M := 4.0
+const DUNE_STEP_M := 6.0
 const DUNE_EXTENT_M := 132.0
 
 @export var panel_materials: Array[Material] = []
@@ -32,7 +29,6 @@ const DUNE_EXTENT_M := 132.0
 
 var _tools: Dictionary = {}
 var _box := BoxMesh.new()
-var _props: Node3D
 var _rng := RandomNumberGenerator.new()
 
 
@@ -42,8 +38,6 @@ func _ready() -> void:
 	if walls != null:
 		for wall_name: String in HIDE:
 			(walls.get_node(wall_name) as Node3D).visible = false
-	_props = BATCH.new()
-	_props.name = "Props"
 	# runs: start corner, direction along the wall, outward normal, length, doorway [along from, along to, height]
 	_wall(Vector3(-FACE_X, 0, -FACE_Z), Vector3.BACK, Vector3.LEFT, FACE_Z * 2.0, [], 0)
 	_wall(Vector3(FACE_X, 0, -FACE_Z), Vector3.BACK, Vector3.RIGHT, FACE_Z * 2.0, [], 5)
@@ -60,7 +54,6 @@ func _ready() -> void:
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mesh)
 	_tools.clear()
-	add_child(_props)
 
 
 ## One wall run: panels of different heights, posts, raking buttresses, leaning sheets, decks and stacks.
@@ -129,17 +122,16 @@ func _wall(start: Vector3, along: Vector3, out: Vector3, length: float, door: Ar
 				var p: Vector3 = start + along * (at + width * (0.08 + 0.28 * post)) - out * 0.82
 				_beam(p + Vector3.UP * deck_y, p + Vector3.UP * (deck_y + 1.0), 0.09)
 			_beam(mid - out * 0.75 + Vector3.UP * deck_y, mid + Vector3.UP * (deck_y - 1.4), 0.16)
-		# containers stacked behind the sheet, and a crest on some tops
+		# containers stacked behind the sheet
 		if i % 3 == 0 and deep_ok:
-			var colours: Array[String] = ["rust", "teal", "ochre"]
+			# plain boxes, only the top two: the sheet hides the rest, and the models cost 2000 triangles each
 			var stack: int = maxi(1, int(height / 2.677))
-			for level: int in stack:
-				var shift: float = _rng.randf_range(-0.5, 0.5)
-				_prop("cp_container_%s" % colours[(i + level) % 3],
-						Transform3D(basis, mid + along * shift + out * 3.6 + Vector3.UP * level * 2.677))
-		elif i % 3 == 2 and height <= TOP_M - 2.9:
-			_prop("dd_wall_crest", Transform3D(basis.scaled_local(Vector3(width / 8.4, 1.0, 1.0)),
-					mid + out * 0.3 + Vector3.UP * height))
+			for level: int in range(maxi(0, stack - 2), stack):
+				var box_at: Vector3 = mid + along * _rng.randf_range(-0.5, 0.5) + out * 3.6 + Vector3.UP * (level * 2.677 + 1.34)
+				var paint: Material = panel_materials[1 + 2 * ((i + level) % 3)]
+				_add(paint, box_at, Vector3(5.6, 2.6, 6.0), basis)
+				for end: float in [-2.8, 0.0, 2.8]:
+					_add(frame_material, box_at + along * end - out * 3.05, Vector3(0.18, 2.66, 0.12), basis)
 		at += width
 		i += 1
 
@@ -164,14 +156,6 @@ func _beam(from: Vector3, to: Vector3, thick: float, mat: Material = null) -> vo
 	var side: Vector3 = span.cross(Vector3.RIGHT if absf(span.normalized().x) < 0.9 else Vector3.BACK).normalized()
 	var basis := Basis(side, span.normalized(), side.cross(span.normalized()))
 	_add(frame_material if mat == null else mat, from + span * 0.5, Vector3(thick, span.length(), thick), basis)
-
-
-func _prop(glb: String, at: Transform3D) -> void:
-	var prop: Node3D = PROP.new()
-	prop.set("glb_path", ART + glb + ".glb")
-	prop.set("ink_hull", true)
-	prop.transform = at
-	_props.add_child(prop)
 
 
 ## True where the outside ground may stand.
@@ -226,8 +210,7 @@ func _camp() -> void:
 			_add(cloth, base + yaw * Vector3(side * 1.3, 1.5, 0), Vector3(3.6, 0.1, 5.0),
 					yaw * Basis(Vector3.BACK, -side * 0.85))
 		_beam(base + yaw * Vector3(0, 0, 2.6), base + yaw * Vector3(0, 3.6, 2.6), 0.18)
-		_prop("cp_scrap_pile_%s" % ("a" if i % 2 == 0 else "b"),
-				Transform3D(yaw, base + yaw * Vector3(4.2, 0, 1.0)))
+		_junk(base + yaw * Vector3(4.2, 0, 1.0), yaw)
 		for barrel: int in 3:
 			_add(panel_materials[(i + barrel) % panel_materials.size()],
 					base + yaw * Vector3(-3.6, 0.55, barrel * 0.95 - 1.0), Vector3(0.7, 1.1, 0.7), yaw)
@@ -235,21 +218,48 @@ func _camp() -> void:
 	var rigs: Array = [[-42, -18, 1.9], [-38, 30, 1.4], [44, -14, 2.1], [34, 34, 1.5], [-6, 55, 1.8]]
 	for i: int in rigs.size():
 		var r: Array = rigs[i]
-		var base := Vector3(r[0], _dune_height(r[0], r[1]) - 2.2 * float(r[2]), r[1])
+		var tall: float = 11.0 * float(r[2])
+		var base := Vector3(r[0], _dune_height(r[0], r[1]), r[1])
 		var yaw := Basis(Vector3.UP, i * 1.3)
-		_prop("dd_mast", Transform3D(yaw.scaled_local(Vector3.ONE * float(r[2])), base))
-		var head: Vector3 = base + Vector3.UP * 11.0 * float(r[2])
-		_prop("dd_jib", Transform3D(yaw * Basis(Vector3.RIGHT, -0.25), head))
-		_prop("dd_tarp_flag", Transform3D(yaw.scaled_local(Vector3.ONE * 1.8), head + Vector3.UP * 2.0))
-	# wrecks half sunk in the sand: [glb, x, z, yaw, tilt, scale]
-	var wrecks: Array = [["cp_press_head", -55, -8, 0.6, 0.5, 2.2], ["cp_cage_half", -44, 12, 2.0, -0.4, 3.0],
-			["cp_container_rust", -30, 38, 0.9, 0.35, 1.3], ["cp_press_head", 52, 14, -0.9, -0.6, 2.6],
-			["cp_container_teal", 36, -26, 0.4, -0.3, 1.4], ["cp_cage_half", 22, 48, -0.5, 0.45, 3.4],
-			["cp_container_ochre", -52, 44, -1.2, -0.25, 1.6], ["cp_container_rust", 58, -34, 1.6, 0.5, 1.8]]
-	for w: Array in wrecks:
-		var basis := Basis(Vector3.UP, w[3]) * Basis(Vector3.BACK, w[4])
-		_prop(w[0], Transform3D(basis.scaled_local(Vector3.ONE * float(w[5])),
-				Vector3(w[1], _dune_height(w[1], w[2]) - 1.0, w[2])))
+		for leg: Vector3 in [Vector3(1, 0, 1), Vector3(-1, 0, 1), Vector3(-1, 0, -1), Vector3(1, 0, -1)]:
+			var next: Vector3 = Vector3(-leg.z, 0, leg.x)
+			_beam(base + yaw * leg * 2.0, base + yaw * leg * 0.7 + Vector3.UP * tall, 0.3)
+			for storey: int in 4:
+				var lo: float = storey / 4.0
+				var hi: float = (storey + 1) / 4.0
+				_beam(base + yaw * leg * lerpf(2.0, 0.7, lo) + Vector3.UP * tall * lo,
+						base + yaw * next * lerpf(2.0, 0.7, hi) + Vector3.UP * tall * hi, 0.14)
+		var head: Vector3 = base + Vector3.UP * tall
+		var tip: Vector3 = head + yaw * Vector3(10.0, 2.5, 0)
+		_beam(head + Vector3.DOWN * 1.2, tip, 0.4)
+		_beam(head + Vector3.UP * 2.4, tip, 0.14)
+		_beam(head, head + Vector3.UP * 2.6, 0.3)
+		_add(cloth_materials[i % cloth_materials.size()], head + Vector3.UP * 1.9 + yaw * Vector3(-1.1, 0, 0),
+				Vector3(1.9, 1.2, 0.08), yaw)
+	# wrecks half sunk in the sand: [x, z, yaw, tilt, scale]
+	var wrecks: Array = [[-55, -8, 0.6, 0.5, 1.6], [-44, 12, 2.0, -0.4, 1.3], [-30, 38, 0.9, 0.35, 1.0],
+			[52, 14, -0.9, -0.6, 1.8], [36, -26, 0.4, -0.3, 1.1], [22, 48, -0.5, 0.45, 1.4],
+			[-52, 44, -1.2, -0.25, 1.2], [58, -34, 1.6, 0.5, 1.5]]
+	for i: int in wrecks.size():
+		var w: Array = wrecks[i]
+		var size: float = w[4]
+		var basis := Basis(Vector3.UP, w[2]) * Basis(Vector3.BACK, w[3])
+		var at := Vector3(w[0], _dune_height(w[0], w[1]) + 0.8 * size, w[1])
+		var paint: Material = panel_materials[(i * 2 + 1) % panel_materials.size()]
+		_add(paint, at, Vector3(7.0, 2.6, 3.4) * size, basis)
+		_add(paint, at + basis * Vector3(2.0, 1.9, 0) * size, Vector3(2.4, 1.6, 2.8) * size, basis)
+		for rib: int in 5:
+			var x: float = -3.2 + rib * 1.3
+			_beam(at + basis * Vector3(x, 1.2, 1.6) * size, at + basis * Vector3(x - 0.6, 3.6, 0.4) * size, 0.25 * size)
+
+
+## A heap of broken sheet and pipe.
+func _junk(at: Vector3, yaw: Basis) -> void:
+	for piece: int in 7:
+		var off := Vector3(_rng.randf_range(-1.6, 1.6), _rng.randf_range(0.2, 0.9), _rng.randf_range(-1.0, 1.0))
+		var turn := Basis.from_euler(Vector3(_rng.randf_range(-0.5, 0.5), _rng.randf_range(0.0, TAU), _rng.randf_range(-0.5, 0.5)))
+		_add(panel_materials[piece % panel_materials.size()], at + yaw * off,
+				Vector3(_rng.randf_range(0.8, 2.2), _rng.randf_range(0.2, 0.7), _rng.randf_range(0.5, 1.4)), turn)
 
 
 ## Cables sagging out to the fallen machine in the north, and between the rigs and the wall.
