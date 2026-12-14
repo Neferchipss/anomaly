@@ -1,21 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/grapple_prompt.gd" id="1"]
-
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 10.0
-content_margin_top = 3.0
-content_margin_right = 14.0
-content_margin_bottom = 3.0
-bg_color = Color(0.078, 0.063, 0.071, 0.94)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.616, 1, 0.29, 1)
-skew = Vector2(0.18, 0)
-shadow_color = Color(0.078, 0.063, 0.071, 1)
-shadow_size = 3
+[ext_resource type="FontFile" path="res://ui/kit/fonts/stencil.ttf" id="2"]
 
 [sub_resource type="StyleBoxFlat" id="key"]
 content_margin_left = 9.0
@@ -24,18 +10,17 @@ bg_color = Color(0.616, 1, 0.29, 1)
 skew = Vector2(0.18, 0)
 
 [sub_resource type="LabelSettings" id="key_text"]
-font_size = 20
+font = ExtResource("2")
+font_size = 17
 font_color = Color(0.078, 0.063, 0.071, 1)
 
 [sub_resource type="LabelSettings" id="verb"]
+font = ExtResource("2")
 font_size = 18
-font_color = Color(0.957, 0.925, 0.875, 1)
-outline_size = 5
-outline_color = Color(0.078, 0.063, 0.071, 1)
+font_color = Color(0.078, 0.063, 0.071, 1)
 
 [node name="GrapplePrompt" type="PanelContainer"]
 mouse_filter = 2
-theme_override_styles/panel = SubResource("panel")
 script = ExtResource("1")
 
 [node name="Row" type="HBoxContainer" parent="."]

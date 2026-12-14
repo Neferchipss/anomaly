@@ -1,23 +1,25 @@
 class_name BossPips
 extends Control
-## Final-boss progress (D-004): no health bar, just three phase pips and, under the current
+## Final-boss progress (D-004): no health bar, just the boss plate with three phase pips and, under the current
 ## pip, one dot per weakpoint still alive in that phase. Hidden until `boss_started`.
 ## Hears only the `boss_*` events (contract `boss`, #5). The `on_*` handlers are public so a
 ## test can drive a whole fight by hand, and the signals are connected only when the bus has
 ## them, so the HUD still loads before the boss controller task adds them.
 
 const COL_INK := Color("141012")
-const COL_FILL := Color("c1ac91")
+const COL_FILL := Color("f4ecdf")
 const COL_HIGHLIGHT := Color("f4ecdf")
 const COL_EMPTY := Color("281819")
-const COL_BORDER := Color("b82659")
+const COL_BORDER := Color("141012")
 const PHASES := 3
 const SKEW := 0.18
-const PIP_SIZE := Vector2(64.0, 18.0)
+const PIP_SIZE := Vector2(96.0, 14.0)
 const PIP_GAP := 14.0
 const DOT_RADIUS := 6.0
 const DOT_GAP := 9.0
-const DOT_ROW_TOP := 30.0
+const DOT_ROW_TOP := 55.0
+const PIP_TOP := 30.0
+const TITLE := "THE HEART OF THE WRECK"
 const FADE_SECONDS := 0.6
 
 var _per_phase: Array[int] = []
@@ -32,6 +34,7 @@ var _tween: Tween
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	HudPlate.behind(self, &"rust", Vector4.ZERO, false, 8)
 	_connect_if_present(&"boss_started", on_boss_started)
 	_connect_if_present(&"boss_phase_changed", on_boss_phase_changed)
 	_connect_if_present(&"boss_weakpoint_destroyed", on_boss_weakpoint_destroyed)
@@ -150,19 +153,20 @@ func _pip_x(i: int) -> float:
 func _draw() -> void:
 	if _current == 0:
 		return
+	draw_string(PlateArt.STENCIL, Vector2(0.0, 22.0), TITLE, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, COL_INK)
 	var lean: float = PIP_SIZE.y * SKEW
 	for i: int in range(PHASES):
 		var x: float = _pip_x(i)
 		var pts := PackedVector2Array([
-			Vector2(x + lean, 0.0), Vector2(x + PIP_SIZE.x, 0.0),
-			Vector2(x + PIP_SIZE.x - lean, PIP_SIZE.y), Vector2(x, PIP_SIZE.y),
+			Vector2(x + lean, PIP_TOP), Vector2(x + PIP_SIZE.x, PIP_TOP),
+			Vector2(x + PIP_SIZE.x - lean, PIP_TOP + PIP_SIZE.y), Vector2(x, PIP_TOP + PIP_SIZE.y),
 		])
 		var phase: int = i + 1
 		var done: bool = phase < _current
 		var is_current: bool = phase == _current
 		draw_colored_polygon(pts, COL_FILL if done else (COL_HIGHLIGHT if is_current else COL_EMPTY))
 		pts.append(pts[0])
-		draw_polyline(pts, COL_BORDER if is_current else COL_INK, 4.0 if is_current else 3.0)
+		draw_polyline(pts, COL_BORDER, 4.0 if is_current else 2.0)
 	if current_pip() == 0:
 		return
 	var n: int = _count_for(_current)

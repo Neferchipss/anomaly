@@ -2,11 +2,11 @@ extends Control
 ## Draws the satchel slots: filled sandy blocks for carried charges, dark troughs for the rest.
 
 const COL_INK := Color("141012")
-const COL_FILL := Color("c1ac91")
+const COL_FILL := Color("f4ecdf")
 const COL_HIGHLIGHT := Color("f4ecdf")
 const COL_EMPTY := Color("281819")
 const SKEW := 0.18
-const GAP := 8.0
+const GAP := 4.0
 
 var _filled: int = 0
 var _slots: int = 3
@@ -34,4 +34,4 @@ func _draw() -> void:
 		if filled:
 			draw_line(Vector2(x + lean, 4.0), Vector2(x + lean + width - 2.0, 4.0), COL_HIGHLIGHT, 3.0)
 		points.append(points[0])
-		draw_polyline(points, COL_INK, 3.0)
+		draw_polyline(points, COL_INK, 2.0)
