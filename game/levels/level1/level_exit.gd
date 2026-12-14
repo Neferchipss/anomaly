@@ -3,6 +3,8 @@ extends Area3D
 ## The gate at the end of a level. Walking the player into it finishes the level: it emits
 ## `Events.level_completed(level_id, time_sec)` once. `time_sec` is play time since this node
 ## entered the tree (it counts in `_process`, so a paused tree does not advance it; dying does not stop it).
+## A loaded save sets the clock back (`SaveSlots.apply_resume`); when the save has no clock, `time_known` is false
+## and the time sent is `NO_TIME` (-1), so it never becomes a best time (#2111).
 ## It stays shut until every arena in `required_arena_ids` has emitted `Events.arena_cleared`.
 
 const PlayerScript := preload("res://player/player.gd")
@@ -17,7 +19,12 @@ const PlayerScript := preload("res://player/player.gd")
 ## Emitted right after `Events.level_completed`.
 signal level_finished(time_sec: float)
 
+## Sent as the time when the run's real length is not known.
+const NO_TIME := -1.0
+
 var elapsed_s: float = 0.0
+## False when the level was resumed from a save that did not keep the level's clock.
+var time_known: bool = true
 var _cleared: Dictionary = {} # StringName -> true
 var _fired: bool = false
 
@@ -67,6 +74,6 @@ func _try_finish(body: Node3D) -> void:
 	if not (body is PlayerScript or body.is_in_group(player_group)):
 		return
 	_fired = true
-	var t: float = maxf(elapsed_s, 0.001)
+	var t: float = maxf(elapsed_s, 0.001) if time_known else NO_TIME
 	Events.level_completed.emit(level_id, t)
 	level_finished.emit(t)
