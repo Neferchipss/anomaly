@@ -86,8 +86,17 @@ const FILL_COLOR := Color(1.0, 0.94, 0.86)
 
 
 func _ready() -> void:
+	# #2325: a level has moved its secret pockets by now; no piece stands in one or in its door's way.
+	var rooms: Array[Transform3D] = keep_outs(self)
 	for row: Array in PROPS:
-		add_child(_prop(row))
+		var prop: Node3D = _prop(row)
+		add_child(prop)
+		for mesh: Node in prop.find_children("*", "MeshInstance3D", true, false):
+			var drawn := mesh as MeshInstance3D
+			if reaches(rooms, drawn.global_transform * drawn.get_aabb()):
+				remove_child(prop)
+				prop.free()
+				break
 	var painter: Node3D = L1Decals.new()  # only for its decal builder; never enters the tree
 	for row: Array in WALL_DECALS:
 		var side: float = row[1]
@@ -99,6 +108,29 @@ func _ready() -> void:
 			decal.albedo_mix = GRIME_MIX
 		add_child(decal)
 	painter.free()
+
+
+## Into the space of each `SecretPocket` in the same scene as `node` (#2325).
+static func keep_outs(node: Node) -> Array[Transform3D]:
+	var top: Node = node
+	while top.get_parent() != null and top.get_parent() != node.get_tree().root:
+		top = top.get_parent()
+	var out: Array[Transform3D] = []
+	for found: Node in top.find_children("*", "Node3D", true, false):
+		if found is SecretPocket:
+			out.append((found as Node3D).global_transform.affine_inverse())
+	return out
+
+
+## Whether `box` (world space) reaches into a pocket's room, its door frame or the floor its door swings over.
+static func reaches(rooms: Array[Transform3D], box: AABB) -> bool:
+	var size: Vector3 = Tune.data.secret_kit_pocket_size
+	var half: float = size.x / 2.0 + SecretPocket.FRAME_W
+	var keep := AABB(Vector3(-half, 0.0, -size.z), Vector3(half * 2.0, size.y, size.z + size.x))
+	for into: Transform3D in rooms:
+		if (into * box).intersects(keep):
+			return true
+	return false
 
 
 ## Height of the opening path's floor at `z`.

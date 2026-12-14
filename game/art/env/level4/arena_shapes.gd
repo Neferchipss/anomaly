@@ -4,6 +4,8 @@ extends Node3D
 ## arena's own space and painted with the arena's own wall materials. One mesh per material.
 ## Only what reaches the floor is solid (buttress feet and door posts, at most `FOOT_DEPTH` out of the wall).
 
+const Reveal := preload("res://art/env/level1/l1_reveal_dressing.gd")
+
 enum Style { RAMPART, YARD, FOUNDRY }
 
 const FOOT_DEPTH := 0.55
@@ -38,6 +40,8 @@ var _solids: StaticBody3D = null
 var _rng := RandomNumberGenerator.new()
 ## Floor spots (piece-local) that buttresses and leaning sheets stay away from.
 var _keep: Array[Vector3] = []
+## #2325: the secret rooms no wall piece may reach into (see `Reveal.keep_outs`).
+var _rooms: Array[Transform3D] = []
 
 
 func _ready() -> void:
@@ -53,6 +57,7 @@ func _ready() -> void:
 	_solids.name = "ShapeSolids"
 	add_child(_solids)
 	_collect_keep_clear(piece)
+	_rooms = Reveal.keep_outs(self)
 	match style:
 		Style.RAMPART:
 			_rampart()
@@ -155,6 +160,11 @@ func _clear_at(p: Vector3, height: float) -> bool:
 	return true
 
 
+## Whether a box (piece space, as `_box` takes it) reaches into a secret room or its door swing.
+func _in_room(at: Vector3, size: Vector3, basis: Basis) -> bool:
+	return Reveal.reaches(_rooms, global_transform * Transform3D(basis, at) * AABB(-size * 0.5, size))
+
+
 func _wall(from: Vector2, to: Vector2, normal: Vector2, top: float, open_top: bool) -> void:
 	var run: float = from.distance_to(to)
 	var frame: Basis = _basis_of(normal)
@@ -163,7 +173,11 @@ func _wall(from: Vector2, to: Vector2, normal: Vector2, top: float, open_top: bo
 	for i: int in range(count):
 		var s: float = step * (i + 0.5) + _rng.randf_range(-0.7, 0.7)
 		if _clear_at(_at(from, to, normal, s, 0.0, 0.6), 9.0):
-			_buttress(from, to, normal, s, minf(top - 1.2, _rng.randf_range(10.0, 14.5)))
+			# drawn even when left out, so the other pieces stay where they were
+			var height: float = minf(top - 1.2, _rng.randf_range(10.0, 14.5))
+			if not _in_room(_at(from, to, normal, s, FOOT_HEIGHT * 0.5, FOOT_DEPTH * 0.5),
+					Vector3(2.0, FOOT_HEIGHT, FOOT_DEPTH), frame):
+				_buttress(from, to, normal, s, height)
 	_cornice(from, to, normal, 7.4 if top > 15.5 else 8.6)
 	_pipes(from, to, normal)
 	# patched tin: one sheet high up, one leaning on the foot
@@ -177,8 +191,10 @@ func _wall(from: Vector2, to: Vector2, normal: Vector2, top: float, open_top: bo
 				frame * Basis(Vector3.BACK, -tilt * 1.6))
 		var foot: float = _rng.randf_range(1.0, maxf(1.1, run - 1.0))
 		if _clear_at(_at(from, to, normal, foot, 0.0, 0.4), 3.0):
-			_box("metal", _at(from, to, normal, foot, 0.8, 0.28), Vector3(1.5, 1.7, 0.07),
-					frame * Basis(Vector3.BACK, tilt) * Basis(Vector3.RIGHT, -0.22))
+			var lean: Basis = frame * Basis(Vector3.BACK, tilt) * Basis(Vector3.RIGHT, -0.22)
+			var at: Vector3 = _at(from, to, normal, foot, 0.8, 0.28)
+			if not _in_room(at, Vector3(1.5, 1.7, 0.07), lean):
+				_box("metal", at, Vector3(1.5, 1.7, 0.07), lean)
 	_rubble(from, to, normal)
 	if open_top:
 		_tops(from, to, normal, top)
@@ -259,7 +275,8 @@ func _pipes(from: Vector2, to: Vector2, normal: Vector2) -> void:
 	var b: float = run - _rng.randf_range(0.3, run * 0.25)
 	_pipe("metal", _at(from, to, normal, a, y, 0.68), _at(from, to, normal, b, y, 0.68), 0.17)
 	for s: float in [a, b]:
-		if _clear_at(_at(from, to, normal, s, 0.0, 0.4), 4.0):
+		if _clear_at(_at(from, to, normal, s, 0.0, 0.4), 4.0) \
+				and not _in_room(_at(from, to, normal, s, y * 0.5, 0.45), Vector3(0.34, y, 0.8), _basis_of(normal)):
 			_pipe("metal", _at(from, to, normal, s, 0.0, 0.3), _at(from, to, normal, s, y, 0.3), 0.14)
 			_pipe("metal", _at(from, to, normal, s, y, 0.3), _at(from, to, normal, s, y, 0.68), 0.17)
 	var clamp_s: float = a + 1.0
@@ -276,10 +293,11 @@ func _rubble(from: Vector2, to: Vector2, normal: Vector2) -> void:
 			continue
 		for k: int in range(3):
 			var size: float = _rng.randf_range(0.16, 0.42) * (1.0 - 0.22 * k)
-			_box("wall" if k < 2 else "trim",
-					_at(from, to, normal, s + _rng.randf_range(-0.6, 0.6), size * 0.3, _rng.randf_range(0.15, 0.55)),
-					Vector3(size * 1.5, size, size * 1.2),
-					Basis(Vector3(_rng.randf(), 1.0, _rng.randf()).normalized(), _rng.randf_range(0.0, TAU)))
+			var at: Vector3 = _at(from, to, normal, s + _rng.randf_range(-0.6, 0.6), size * 0.3,
+					_rng.randf_range(0.15, 0.55))
+			var turn := Basis(Vector3(_rng.randf(), 1.0, _rng.randf()).normalized(), _rng.randf_range(0.0, TAU))
+			if not _in_room(at, Vector3(size * 1.5, size, size * 1.2), turn):
+				_box("wall" if k < 2 else "trim", at, Vector3(size * 1.5, size, size * 1.2), turn)
 
 
 ## A frame round a doorway in the wall face at `centre`: stepped posts, a deep lintel, a tin canopy and a sign.
