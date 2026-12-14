@@ -1,5 +1,6 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
+[ext_resource type="Script" path="res://art/env/level1/arena_relief.gd" id="2291_relief"]
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="1_grapple"]
 [ext_resource type="Script" path="res://levels/level2/l2_c2a_riggers_gap.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://pickups/tool_pickup.tscn" id="3_toolpickup"]
@@ -1135,3 +1136,7 @@ transform = Transform3D(0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, 0.939693, 
 
 [node name="Hook3" parent="GrapplePoints" instance=ExtResource("1_grapple")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 16.5, -139)
+
+[node name="Relief" type="Node3D" parent="."]
+script = ExtResource("2291_relief")
+layout = &"gap"

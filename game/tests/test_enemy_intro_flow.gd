@@ -236,6 +236,56 @@ func test_a_key_sends_it_back_to_the_gun() -> void:
 	_cleanup()
 
 
+## #2287: a skip on the way out sends the HUD back from where it had got to, so it never blinks out first.
+func test_a_skip_on_the_way_out_brings_the_hud_back_from_where_it_is() -> void:
+	var stage: Dictionary = _stage(&"brute", Vector2i(1280, 720))
+	var intro: EnemyIntro = stage["intro"]
+	var window: SubViewport = stage["window"]
+	var hud := Control.new()
+	hud.name = "Root"
+	_add(window, hud)
+	hud.owner = window
+	hud.unique_name_in_owner = true
+	var home := Vector2(12.0, 34.0)
+	var alpha := 0.9
+	hud.position = home
+	hud.modulate.a = alpha
+	window.move_child(intro, -1)
+	intro.play(&"brute", stage["enemy"])
+	# Past the skip delay but well before the camera gets there: the HUD is part way out.
+	var steps := 0
+	while intro._open_s < EnemyIntro.SKIP_DELAY_S + 0.05 and steps < 120:
+		intro._process(STEP)
+		steps += 1
+	if intro._phase != EnemyIntro.Phase.TRAVEL_OUT:
+		fail("the test needs the skip to land on the way out")
+		_cleanup()
+		return
+	var before_a: float = hud.modulate.a
+	var before_y: float = hud.position.y
+	if before_a >= alpha - 0.01:
+		fail("the HUD should have started sliding out before the skip")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_SPACE
+	for pressed: bool in [true, false]:
+		var event := key.duplicate() as InputEventKey
+		event.pressed = pressed
+		window.push_input(event)
+	intro._process(STEP)
+	if not hud.visible or hud.modulate.a < before_a - 0.001 or hud.position.y > before_y + 0.001:
+		fail("the HUD blinks out on the skip: alpha %.2f -> %.2f, y %.1f -> %.1f, visible %s" % [
+				before_a, hud.modulate.a, before_y, hud.position.y, hud.visible])
+	var total := 0.0
+	while intro.is_open() and total < 2.0:
+		intro._process(STEP)
+		total += STEP
+	if intro.is_open():
+		fail("the skip should close the intro")
+	if not hud.visible or not hud.position.is_equal_approx(home) or not is_equal_approx(hud.modulate.a, alpha):
+		fail("the HUD should be back in place, at %s alpha %.2f" % [hud.position, hud.modulate.a])
+	_cleanup()
+
+
 ## Found on the Shrike in the Hanging Derrick: a plate between the player and the shot's camera.
 func test_the_camera_goes_over_cover_not_through_it() -> void:
 	var stage: Dictionary = _stage(&"jackal_claw", Vector2i(1280, 720))

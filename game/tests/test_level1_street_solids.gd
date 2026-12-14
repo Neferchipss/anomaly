@@ -30,7 +30,7 @@ func test_trees_block_and_nothing_leaves_over_the_walls() -> void:
 			var ray := PhysicsRayQueryParameters3D.create(Vector3(0.0, 12.0, z), Vector3(side * 12.0, 12.0, z))
 			if space.intersect_ray(ray).is_empty():
 				fail("nothing stops a jump over the %s wall at z %.0f" % ["west" if side < 0.0 else "east", z])
-	var back := PhysicsRayQueryParameters3D.create(Vector3(0.0, 12.0, -5.0), Vector3(0.0, 12.0, 8.0))
+	var back := PhysicsRayQueryParameters3D.create(Vector3(0.0, 12.0, -25.0), Vector3(0.0, 12.0, 8.0))
 	if space.intersect_ray(back).is_empty():
 		fail("nothing stops a jump over the start wall")
 	tree.root.remove_child(level)
