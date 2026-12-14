@@ -17,7 +17,7 @@ const ALCOVE_PPM := 340.0
 ## Foundry rust patches are drawn from the ground plane, so on the pit walls they smear into orange drips.
 const FOUNDRY_RUST := 0.04
 ## Foundry uprights and beams: from near-black to painted steel you can read.
-const FOUNDRY_STEEL := {"m_post": Color(0.46, 0.46, 0.5), "m_truss": Color(0.4, 0.4, 0.45)}
+const FOUNDRY_STEEL := {"m_post": Color(0.46, 0.46, 0.5), "m_truss": Color(0.4, 0.4, 0.45), "m_cable": Color(0.4, 0.4, 0.45)}
 const EXIT_GLOW := 0.55
 
 
