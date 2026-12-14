@@ -38,6 +38,8 @@
 [ext_resource type="Material" path="res://levels/props/exit_frames/l2_exit_post.tres" id="m2271_post"]
 [ext_resource type="Material" path="res://levels/props/exit_frames/l2_exit_lintel.tres" id="m2271_lintel"]
 
+[ext_resource type="Script" path="res://art/env/level2/derrick_fort.gd" id="fort_2292"]
+
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("30_surface")
 shader_parameter/surface_kind = 4
@@ -812,88 +814,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15.75, 0, 8.5)
 script = ExtResource("31_prop")
 glb_path = "res://art/env/level2/dd_berm_skin.glb"
 
-[node name="WallCrests" type="Node3D" parent="Dressing"]
-
-[node name="CrestW0" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.5, 16.5, -13.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestE0" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.5, 16.5, -13.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestW1" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.5, 16.5, -4.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestE1" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.5, 16.5, -4.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestW2" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.5, 16.5, 4.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestE2" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.5, 16.5, 4.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestW3" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.5, 16.5, 13.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestE3" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.5, 16.5, 13.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestN0" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, 16.5, -17.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestS0" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -13, 16.5, 17.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestN1" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 16.5, -17.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestS1" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -5, 16.5, 17.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestN2" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 16.5, -17.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestS2" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 5, 16.5, 17.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestN3" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13, 16.5, -17.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
-[node name="CrestS3" type="Node3D" parent="Dressing/WallCrests"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 13, 16.5, 17.5)
-script = ExtResource("31_prop")
-glb_path = "res://art/env/level2/dd_wall_crest.glb"
-
 [node name="Cables" type="Node3D" parent="Dressing"]
 
 [node name="Web_J1_W" type="Node3D" parent="Dressing/Cables"]
@@ -1391,6 +1311,13 @@ shape = SubResource("shape_block_5")
 [node name="DeckCache" type="CollisionShape3D" parent="PropBlockers"]
 transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, 1.55, 2.59, -1.55)
 shape = SubResource("shape_block_6")
+
+[node name="Fort" type="Node3D" parent="."]
+script = ExtResource("fort_2292")
+panel_materials = Array[Material]([SubResource("m_wall"), SubResource("m_cont_a"), SubResource("m_wall_hi"), SubResource("m_cont_b"), SubResource("m_crush"), SubResource("m_cont_c")])
+frame_material = SubResource("m_crush")
+dune_material = SubResource("m_floor")
+cloth_materials = Array[Material]([SubResource("m_cont_b"), SubResource("m_cont_c"), SubResource("m_cont_a")])
 
 [node name="NavRegion" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("nav_800")

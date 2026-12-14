@@ -1,0 +1,15 @@
+{
+  "scene": "res://levels/level2/level_2.tscn",
+  "output_dir": "res://proof_out",
+  "plain": true,
+  "initial_settle_frames": 90,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-2292-warmup", "position": [0.0, 1.7, 12.0], "look_at": [0.0, 5.0, -10.0], "fov": 75, "settle_frames": 90 },
+    { "name": "task-2292-yard", "position": [4.0, 1.7, 12.0], "look_at": [-14.0, 6.0, -8.0], "fov": 75 },
+    { "name": "task-2292-yard-east", "position": [-6.0, 1.7, -10.0], "look_at": [16.0, 7.0, 6.0], "fov": 75 },
+    { "name": "task-2292-high-west", "position": [2.0, 16.2, 4.0], "look_at": [-45.0, 6.0, 4.0], "fov": 75 },
+    { "name": "task-2292-high-south", "position": [0.0, 16.2, -6.0], "look_at": [4.0, 5.0, 45.0], "fov": 75 },
+    { "name": "task-2292-high-east", "position": [-2.0, 16.2, 0.0], "look_at": [45.0, 6.0, -8.0], "fov": 75 }
+  ]
+}
