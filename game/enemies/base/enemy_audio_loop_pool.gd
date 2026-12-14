@@ -49,7 +49,7 @@ static func get_for_tree(tree: SceneTree) -> EnemyAudioLoopPool:
 	# Not in the tree (so not in the group) until the deferred add runs: hand out the same one meanwhile.
 	if is_instance_valid(_pending) and not _pending.is_inside_tree():
 		return _pending
-	var created := EnemyAudioLoopPool.new()
+	var created := new()
 	created.name = "EnemyAudioLoopPool"
 	created.add_to_group(POOL_GROUP)
 	_pending = created

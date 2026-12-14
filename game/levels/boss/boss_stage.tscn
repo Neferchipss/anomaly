@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="9_dust"]
 [ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
+[ext_resource type="PackedScene" path="res://levels/pump_cables/boss_cables.tscn" id="2138_cables"]
+
 [node name="BossStage" type="Node3D"]
 script = ExtResource("1_stage")
 
@@ -34,3 +36,5 @@ bed = &"boss"
 [node name="AmbientLife" type="Node3D" parent="."]
 script = ExtResource("2079_ambient")
 level_key = &"boss"
+
+[node name="PumpCables" parent="." instance=ExtResource("2138_cables")]
