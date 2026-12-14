@@ -902,6 +902,10 @@ func _on_play_pressed() -> void:
 	if _play_mode == &"save":
 		load_save(int(save_slots.call(&"newest_slot")))
 		return
+	# The first NEW GAME plays the opening film, like the NEW GAME button next to CONTINUE (#2239).
+	if _play_mode == &"new" and play_scene_override == "":
+		begin_new_game()
+		return
 	launch_scene(get_play_scene_path())
 
 
