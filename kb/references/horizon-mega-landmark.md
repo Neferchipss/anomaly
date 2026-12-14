@@ -48,3 +48,10 @@ Used by: #284
 - A distant landmark needs something between it and the sky at its foot: the Citadel rises from behind the city skyline, never from open sky. Ours is a two-layer comic ridge (`wreck_horizon.gdshader`): the far crest covers the standing legs' feet (up to 22 % of model height), a darker lower dune adds depth, both fade to haze at eye level.
 - The ridge must close all the way round the viewer (two rings that follow the camera): a strip with ends showed them as a hard colour edge 20 degrees off the wreck. Below the horizon it is flat haze, which only reads as land if every yaw has it.
 - The ridge stands nearer than the wreck, so its crest is scaled towards eye level by `ridge distance / wreck distance`.
+
+## The fallen machine (#2065)
+- Sky share is measured on the standing BODY (100 model units), not on the torn-off arm: an arm in the air took most of the height and left a tiny body. L1 0.35, L2 0.50, L3 0.65.
+- Nothing floats: every part touches the ground or something that does (`settle` in `art-src/props/wreck_team/build_wreck_team.py`).
+- Level walls decide how much is seen. They reach about 19 degrees from inside the L3 arenas, so the base height in the level (75 m in L1 and L2, 90 m in L3) matters as much as the scale.
+- The dead pump beats twice every 2.4 s in Amber (`beat` signal, `set_alive`); darkening `lit_color` also removes the halo.
+- Black cables: the model's own run along the sand; with `ridge` on, those stop at the ridge and ribbons on its face carry on towards the viewer.

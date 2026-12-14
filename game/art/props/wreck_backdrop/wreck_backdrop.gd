@@ -15,7 +15,7 @@ const BEAT_PERIOD_S := 2.4
 ## The second thud follows this long after the first.
 const BEAT_SECOND_S := 0.34
 ## Glow between beats.
-const BEAT_DIM := 0.22
+const BEAT_DIM := 0.13
 const AMBER := Color("ffb21f")
 const SHADER: Shader = preload("res://art/props/wreck_backdrop/wreck_backdrop.gdshader")
 const CORE_SHADER: Shader = preload("res://art/props/wreck_backdrop/wreck_core.gdshader")
@@ -131,7 +131,12 @@ func _show_glow(level: float) -> void:
 	for material: ShaderMaterial in _core_materials:
 		material.set_shader_parameter("glow", level)
 	if _halo_material != null:
-		_halo_material.set_shader_parameter("glow", level)
+		# No halo round a core that a cinematic has darkened.
+		var lit: float = 1.0
+		if not _core_materials.is_empty():
+			var colour: Color = _core_materials[0].get_shader_parameter("lit_color")
+			lit = clampf((colour.r - 0.3) / 0.7, 0.0, 1.0)
+		_halo_material.set_shader_parameter("glow", level * lit)
 
 
 ## Keeps the ridge ring centred on the viewer, turned to the wreck and just in front of it, so it has no end
@@ -168,7 +173,9 @@ func _apply_materials(node: Node) -> void:
 			var material := ShaderMaterial.new()
 			if key == "wreck_core":
 				material.shader = CORE_SHADER
-				material.set_shader_parameter("amber", AMBER)
+				# The same two parameters as the hull, so whoever darkens the wreck darkens its glow with them.
+				material.set_shader_parameter("lit_color", colours[0])
+				material.set_shader_parameter("shadow_color", colours[1])
 				_core_materials.append(material)
 			else:
 				material.shader = SHADER
