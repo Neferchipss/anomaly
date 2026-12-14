@@ -2,9 +2,8 @@ extends Node
 ## The gun feels alive (#2045): fire, reload, empty, switch, draw, inspect and movement animations.
 ## Child of the `MultiF` gun. It is only picture: it reads the gun's state and never changes firing,
 ## damage or timing. It moves three things the gun's own recoil and tests don't touch: the `MultiF`
-## root (the whole-gun pose), the model's pieces (bolt, magazines, barrels) and the gloved hands.
-
-const GunHands := preload("res://weapons/multi_f/gun_hands.gd")
+## root (the whole-gun pose), the model's pieces (bolt, magazines, barrels) and the loose shells.
+## No hand holds the gun (#2261): the only hand in play is the parry arm.
 
 ## Where the whole gun turns about, in the camera's space (near the grip).
 const PIVOT := Vector3(0.102, -0.095, -0.17)
@@ -23,13 +22,6 @@ const BARREL_AXES: Array[Vector2] = [Vector2(-0.0235, 0.1045), Vector2(0.0235, 0
 const INTERRUPTS: Array[StringName] = [&"fire", &"parry", &"grapple", &"satchel", &"rage", &"dash", &"jump",
 		&"mode_next", &"mode_prev", &"mode_pistol", &"mode_rifle", &"mode_volley"]
 const MAGAZINE: Dictionary = {&"pistol": &"pistol_magazine", &"rifle": &"rifle_magazine", &"volley": &"volley_magazine"}
-## Where the left hand holds each mode (model space).
-const LEFT_HOLD: Dictionary = {
-	&"pistol": Vector3(-0.03, -0.05, -0.02),
-	&"rifle": Vector3(-0.01, -0.005, -0.47),
-	&"volley": Vector3(-0.015, -0.02, -0.43),
-}
-const RIGHT_HOLD := Vector3(0.012, -0.022, -0.025)
 ## The pistol reload's beats, as shares of the reload time (#2108). The slap is two frames long.
 const PISTOL_SWAP_U := 0.24
 const PISTOL_SLAP_U := 0.79
@@ -47,7 +39,7 @@ var _gun: Node3D
 var _player: Node
 var _camera: Node3D
 var _space: Node3D
-## In the model's coordinates but outside `Model`: hands, shells and barrels are not gun pieces.
+## In the model's coordinates but outside `Model`: shells and barrels are not gun pieces.
 var _rig: Node3D
 var _barrel_rig: Node3D
 var _pieces: Dictionary = {}
@@ -55,8 +47,6 @@ var _pieces: Dictionary = {}
 var _written: Dictionary = {}
 var _added: Dictionary = {}
 var _barrels: Array[Node3D] = []
-var _right: GunHands
-var _left: GunHands
 var _held_shells: Node3D
 var _shells: Array[Dictionary] = []
 
@@ -112,15 +102,12 @@ func _setup() -> void:
 	_barrel_rig = Node3D.new()
 	_rig.add_child(_barrel_rig)
 	_split_barrels()
-	_right = GunHands.new(_rig, Vector3(-0.3, 0.45, -0.85), Vector3(1.0, -0.1, 0.0), false)
-	_left = GunHands.new(_rig, Vector3(0.45, 0.5, -0.75), Vector3(-0.6, -0.8, 0.0), true)
-	_right.root.position = RIGHT_HOLD
-	_left.root.position = LEFT_HOLD[_gun.call("current_mode")]
+	# the four fresh volley shells, one in line with each barrel's mouth
 	_held_shells = Node3D.new()
-	_left.root.add_child(_held_shells)
-	for i: int in 4:
+	_rig.add_child(_held_shells)
+	for axis: Vector2 in BARREL_AXES:
 		var shell := _make_shell(true)
-		shell.position = Vector3((i % 2) * 0.047 - 0.023, 0.04 + (i / 2) * 0.047, -0.03)
+		shell.position = Vector3(axis.x, axis.y, -0.4)
 		_held_shells.add_child(shell)
 	_held_shells.visible = false
 
@@ -214,7 +201,7 @@ func _on_dash(direction: Vector3) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _right == null:
+	if _rig == null:
 		return
 	_time += delta
 	_fire_age += delta
@@ -247,7 +234,6 @@ func _physics_process(delta: float) -> void:
 	var basis := Basis.from_euler(pose[1])
 	_gun.transform = Transform3D(basis, PIVOT + pose[0] - basis * PIVOT)
 	_move_pieces(mode)
-	_move_hands(mode, switch_left, delta)
 	var block := _pieces.get(&"volley_block") as MeshInstance3D
 	if block != null:
 		_barrel_rig.transform = block.transform
@@ -407,13 +393,14 @@ func _pose_movement(pose: Array[Vector3], delta: float) -> void:
 	pose[1] += rot * k
 
 
-## The bolt, trigger, magazines, break action and volley barrels.
+## The bolt, trigger, magazines, break action, volley barrels and fresh shells.
 func _move_pieces(mode: StringName) -> void:
 	var handle := Vector3.ZERO
 	var trigger := Vector3.ZERO
 	var receiver := Vector3.ZERO
 	var barrel_z: Array[float] = [0.0, 0.0, 0.0, 0.0]
 	var fire_s: float = FIRE_S * (1.3 if _fire_scale > 1.0 else 1.0)
+	_held_shells.visible = false
 	if _fire_age < fire_s:
 		var cycle: float = _keys(_fire_age / fire_s, [[0.0, 0.3], [0.2, 1.0], [0.75, -0.12], [1.0, 0.0]])
 		handle.z = 0.055 * cycle * _fire_scale
@@ -436,7 +423,7 @@ func _move_pieces(mode: StringName) -> void:
 		match _reload_mode:
 			&"pistol":
 				mags[&"pistol_magazine"] = _pistol_magazine(u)
-				# racked by the left hand: pulled back, let go; an empty pistol's bolt stays open until then
+				# racked: pulled back, let go; an empty pistol's bolt stays open until then
 				var open: float = 0.055 if int(_gun.call("in_mag", mode)) <= 0 else 0.0
 				handle.z = _keys(u, [[0.84, open], [0.89, 0.075], [0.92, 0.0]])
 			&"rifle":
@@ -447,11 +434,12 @@ func _move_pieces(mode: StringName) -> void:
 						RIFLE_HINGE]
 				else:
 					mags[&"rifle_magazine"] = [
-						_keys(u, [[0.5, Vector3(-0.45, -0.3, 0.1)], [0.74, Vector3(-0.02, 0.1, -0.01)], [0.86, Vector3(0.0, 0.045, -0.01)], [1.0, Vector3.ZERO]]),
-						Vector3(float(_keys(u, [[0.55, 0.6], [0.8, -0.4], [0.9, -0.25], [1.0, 0.0]])), 0.0, float(_keys(u, [[0.5, 0.7], [0.8, 0.0]]))),
+						_keys(u, [[0.5, Vector3(-0.45, -0.3, 0.1)], [0.74, Vector3(-0.02, 0.05, -0.01)], [0.86, Vector3(0.0, 0.022, -0.005)], [1.0, Vector3.ZERO]]),
+						Vector3(float(_keys(u, [[0.55, 0.6], [0.8, -0.1], [0.9, -0.06], [1.0, 0.0]])), 0.0, float(_keys(u, [[0.5, 0.7], [0.8, 0.0]]))),
 						RIFLE_HINGE]
 			&"volley":
 				broke = _keys(u, [[0.1, 0.0], [0.24, -0.78], [0.28, -0.68], [0.84, -0.7], [0.9, -0.76], [1.0, 0.0]])
+				_load_shells(u, broke)
 				if u >= 0.3 and not _dumped:
 					_dumped = true
 					for axis: Vector2 in BARREL_AXES:
@@ -511,74 +499,16 @@ func _place(id: StringName, offset: Vector3, euler := Vector3.ZERO, pivot := Vec
 	_added[id] = added
 
 
-func _move_hands(mode: StringName, switch_left: float, delta: float) -> void:
-	var left: Vector3 = LEFT_HOLD[mode]
-	var follow: float = 18.0
-	_held_shells.visible = false
-	var right: Vector3 = RIGHT_HOLD
-	var turn := Basis.IDENTITY
-	if _reload_u >= 0.0:
-		var u: float = _reload_u
-		follow = 40.0
-		match _reload_mode:
-			&"pistol":
-				left = _pistol_hand(u)
-				follow = 60.0
-				# the forearm keeps coming from below while the gun rolls over
-				var back := _gun.basis.get_rotation_quaternion().inverse()
-				turn = Basis(Quaternion.IDENTITY.slerp(back, float(_keys(u, [[0.05, 0.0], [0.2, 1.0], [0.86, 1.0], [1.0, 0.0]]))))
-			&"rifle":
-				var mag := _pieces.get(MAGAZINE[_reload_mode]) as MeshInstance3D
-				var center: Vector3 = mag.transform * mag.mesh.get_aabb().get_center() if mag != null else left
-				var grab := Vector3(-0.045, 0.02, 0.02)
-				if u < 0.3:
-					left = _keys(u, [[0.0, left], [0.12, center + grab], [0.3, Vector3(-0.2, -0.3, 0.05)]])
-				elif u < 0.5:
-					left = Vector3(-0.3, -0.45, 0.1)
-				else:
-					left = center + grab
-			&"volley":
-				var breech := Vector3(-0.03, 0.09, -0.36)
-				left = _keys(u, [[0.0, left], [0.12, Vector3(-0.03, -0.02, -0.5)], [0.3, Vector3(-0.06, -0.08, -0.45)],
-						[0.48, Vector3(-0.3, -0.4, 0.05)], [0.72, breech + Vector3(-0.05, 0.05, 0.09)],
-						[0.82, breech], [0.9, Vector3(-0.04, -0.03, -0.5)], [1.0, Vector3(-0.02, -0.06, -0.47)]])
-				_held_shells.visible = u > 0.46 and u < 0.82
-	if switch_left > 0.0 and _switch_total > 0.0:
-		var s: float = sin(PI * clampf(1.0 - switch_left / _switch_total, 0.0, 1.0))
-		left += Vector3(-0.16, -0.18, 0.05) * s
-	if _inspect_age >= 0.0:
-		left = Vector3(-0.18, -0.3, 0.0)
-		follow = 9.0
-	if _parry_age < PARRY_TUCK_S:
-		left = Vector3(-0.35, -0.4, 0.05)  # the left arm is off parrying (#2046)
-		follow = 40.0
-	if _throw_age < THROW_S:
-		left = _keys(_throw_age / THROW_S, [[0.0, Vector3(-0.25, -0.25, 0.0)], [0.3, Vector3(-0.3, 0.0, -0.15)],
-				[0.6, Vector3(-0.22, 0.06, -0.55)], [1.0, Vector3(-0.15, -0.2, -0.4)]])
-		follow = 40.0
-	_left.root.position = _left.root.position.lerp(left, 1.0 - exp(-follow * delta))
-	_right.root.position = right
-	_left.root.basis = turn
-
-
-## Down out of the way for the old magazine, up with the fresh one, under it for the slap, over
-## to the slide to rack it, and back to the hold.
-func _pistol_hand(u: float) -> Vector3:
-	var hold: Vector3 = LEFT_HOLD[&"pistol"]
-	var mag := _pieces.get(&"pistol_magazine") as MeshInstance3D
-	var slide := _pieces.get(&"charging_handle") as MeshInstance3D
-	if mag == null or mag.mesh == null or slide == null or slide.mesh == null:
-		return hold
-	var under: Vector3 = mag.transform * mag.mesh.get_aabb().get_center() + _from_camera(Vector3(-0.012, -0.016, 0.006))
-	var on_slide: Vector3 = slide.transform * slide.mesh.get_aabb().get_center() + _from_camera(Vector3(-0.022, -0.004, 0.004))
-	if u < PISTOL_SWAP_U:
-		return _keys(u, [[0.0, hold], [0.1, hold + _from_camera(Vector3(-0.03, -0.01, 0.0))],
-				[PISTOL_SWAP_U, hold + _from_camera(Vector3(-0.06, -0.08, 0.0))]])
-	if u < PISTOL_SLAP_U + PISTOL_KICK_U:
-		return under
-	if u < 0.92:
-		return under.lerp(on_slide, smoothstep(0.0, 1.0, (u - PISTOL_SLAP_U - PISTOL_KICK_U) / 0.05))
-	return on_slide.lerp(hold, smoothstep(0.0, 1.0, (u - 0.92) / 0.08))
+## The fresh shells come up from under the screen, line up behind the open barrels and slide home.
+func _load_shells(u: float, broke: float) -> void:
+	_held_shells.visible = u > 0.46 and u < 0.83
+	if not _held_shells.visible:
+		return
+	var turn := Basis(Vector3.RIGHT, broke)
+	var up: float = smoothstep(0.0, 1.0, (u - 0.46) / 0.22)
+	var back: float = _keys(u, [[0.7, 0.13], [0.82, 0.015]])
+	var at: Vector3 = BREAK_HINGE - turn * BREAK_HINGE + turn * Vector3(0.0, 0.0, back)
+	_held_shells.transform = Transform3D(turn, at + _from_camera(Vector3(-0.04, -0.13, 0.0)) * (1.0 - up))
 
 
 ## The volley block is one mesh: cut its four barrels out so they can recoil one by one. The block
