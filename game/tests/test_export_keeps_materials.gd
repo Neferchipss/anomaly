@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Not shipped, or only seen in a catalogue scene.
 const SKIP_DIRS: Array[String] = ["tests", "tools", "proof", "proof_out", "dev", "kit_base08", ".godot"]
-## The pickup scenes (lane:core) still have the gap; delete this once they declare their instance editable.
+## The pickup scenes still have the gap (outside #2252's lane); delete this once they declare it editable.
 const KNOWN_GAPS: Array[String] = ["res://pickups/"]
 const CHUTE := "res://levels/props/spawn_chute.tscn"
 const DUST_SHADER := "res://vfx/landing/landing_dust.gdshader"
