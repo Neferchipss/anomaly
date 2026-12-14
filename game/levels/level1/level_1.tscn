@@ -136,14 +136,14 @@ size = Vector3(6.6, 8.2, 0.6)
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -26.32, -10, -192.78)
 
 [node name="TerraceWest" type="CSGBox3D" parent="Joins/GapJoins"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 3.5, -59.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 3.5, -59.25)
 use_collision = true
-size = Vector3(0.6, 9, 9.2)
+size = Vector3(0.6, 9, 8.9)
 
 [node name="TerraceEast" type="CSGBox3D" parent="Joins/GapJoins"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 3.5, -59.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 3.5, -59.25)
 use_collision = true
-size = Vector3(0.6, 9, 9.2)
+size = Vector3(0.6, 9, 8.9)
 
 [node name="EntryWest" type="CSGBox3D" parent="Joins/GapJoins"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 4, -64)

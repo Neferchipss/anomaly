@@ -17,7 +17,7 @@ roughness = 0.9
 
 [sub_resource type="BoxMesh" id="pillar_mesh"]
 material = SubResource("frame_mat")
-size = Vector3(0.45, 3.6, 0.7)
+size = Vector3(0.46, 3.6, 0.71)
 
 [sub_resource type="BoxMesh" id="lintel_mesh"]
 material = SubResource("frame_mat")

@@ -31,6 +31,8 @@ const STUCK_EXEMPT_GROUPS: Array[StringName] = [&"scrap_kite", &"herald"]
 const STUCK_MOVE_EPSILON_M := 1.0
 const STUCK_MIN_TARGET_DIST_M := 6.0
 const RECOVERY_COOLDOWN_S := 10.0
+## How far over a gate's floor a flyer is put: its body reaches 1.15 m below its origin (#2260).
+const FLYER_LIFT_M := 1.3
 const RECOVERY_CHUTE_SEARCH_M := 4.0
 ## A recovery spot must be this far from the player, so nobody pops in on top of them.
 const RECOVERY_MIN_PLAYER_DIST_M := 9.0
@@ -328,6 +330,19 @@ func recover_to_spawn() -> bool:
 	return true
 
 
+## The arena's safety net: carries the enemy away now, ignoring the 10 s cooldown, to `goal` (a spot near the player)
+## or, with no goal, to the gate `_pick_recovery_spot` picks. Same dust + clang tell as every recovery.
+func force_recover(goal: Vector3 = Vector3.INF) -> bool:
+	if is_recovering():
+		return true
+	_recovery_cooldown_left = 0.0
+	if not recover_to_spawn():
+		return false
+	if goal != Vector3.INF:
+		_recovery_goal = goal
+	return true
+
+
 ## Whether the no-progress check applies (flyers and the Herald only get the fall check).
 func _uses_stuck_check() -> bool:
 	if not apply_gravity:
@@ -363,7 +378,7 @@ func _tick_spawn_recovery(delta: float) -> bool:
 		velocity = Vector3.ZERO
 		if _recovery_tell_left <= 0.0:
 			_recovery_tell_left = -1.0
-			global_position = _recovery_goal
+			global_position = _recovery_goal + (Vector3.ZERO if apply_gravity else Vector3.UP * FLYER_LIFT_M)
 			velocity = Vector3.ZERO
 			knockback_velocity = Vector3.ZERO
 			_stuck_anchor = global_position

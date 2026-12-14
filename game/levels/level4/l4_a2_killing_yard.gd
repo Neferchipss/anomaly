@@ -21,6 +21,13 @@ const SOLID_DRESSING: Array[String] = ["Walls/Panel", "Bunker/PanelPier", "Annex
 const REMOVED_DRESSING: Array[String] = [
 	"Floor/Crate", "Annex/AnnexCrate", "Gantry/Rail", "Lights/GantryFlood",
 ]
+const FlushTrim := preload("res://levels/flush_trim.gd")
+## Trim flush with the wall behind it, and how far it is lifted off (#2259).
+const FLUSH_TRIMS: Dictionary = {
+	"BakedMeshes/BakedMesh_5_m_wall_upper": 0.002,
+	"BakedMeshes/BakedMesh_7_m_bunker": 0.004,
+	"BakedMeshes/BakedMesh_8_m_lip": 0.005,
+}
 ## Floodlights are a thin mast on spread legs: only the mast is solid.
 const FLOOD_MAST_M := 0.5
 ## Invisible walls above the 18 m yard walls: a chain of satchel jumps tops them. `[centre, size]`, piece-local.
@@ -46,6 +53,7 @@ var _bunker_open: bool = false
 
 
 func _ready() -> void:
+	FlushTrim.lift(self, FLUSH_TRIMS)
 	_use_lite_meshes()
 	_strip_small_shadows()
 	_add_reach_solids()
@@ -194,6 +202,18 @@ func _on_wave_started(started_arena_id: StringName, wave: int) -> void:
 		return
 	if wave == bunker_wave_index and not _bunker_open:
 		open_bunker()
+	if wave == bunker_wave_index + 1:
+		_show_wave3_pickup(true)
+
+
+## #2260: one health pickup that appears when wave 3 is over (wave 4 starts); hidden before that and after a
+## reset. Looked up each time: the arena's reset may have put a fresh copy in its place.
+func _show_wave3_pickup(shown: bool) -> void:
+	var pickup := get_node_or_null(^"PickupSpots/HealthSmall_AfterWave3") as Area3D
+	if pickup == null:
+		return
+	pickup.visible = shown
+	pickup.process_mode = Node.PROCESS_MODE_INHERIT if shown else Node.PROCESS_MODE_DISABLED
 
 
 ## Blows the east bunker open (roof slab gone, both shutters lifting). `instant` skips the shutter animation.
@@ -224,6 +244,7 @@ func _set_annex_roof(present: bool) -> void:
 
 func _on_arena_reset() -> void:
 	_bunker_open = false
+	_show_wave3_pickup(false)
 	_set_annex_roof(true)
 	for shutter: BlastShutterScript in get_bunker_shutters():
 		shutter.lock(true)

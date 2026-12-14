@@ -1351,22 +1351,22 @@ script = ExtResource("5_l38yr")
 glb_path = "res://art/env/level1/wall_panel_a.glb"
 
 [node name="Panel_N_18" type="Node3D" parent="Dressing" unique_id=302830697]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -8, 0, -11.97)
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -8, 0, -11.966)
 script = ExtResource("5_l38yr")
 glb_path = "res://art/env/level1/wall_panel_a.glb"
 
 [node name="Panel_N_19" type="Node3D" parent="Dressing" unique_id=1554726416]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -5.9, 0, -11.97)
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -5.9, 0, -11.962)
 script = ExtResource("5_l38yr")
 glb_path = "res://art/env/level1/wall_panel_cracked.glb"
 
 [node name="Panel_N_20" type="Node3D" parent="Dressing" unique_id=1192522431]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 5.9, 0, -11.97)
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 5.9, 0, -11.962)
 script = ExtResource("5_l38yr")
 glb_path = "res://art/env/level1/wall_panel_a.glb"
 
 [node name="Panel_N_21" type="Node3D" parent="Dressing" unique_id=1949472441]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8, 0, -11.97)
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8, 0, -11.966)
 script = ExtResource("5_l38yr")
 glb_path = "res://art/env/level1/wall_panel_a.glb"
 
@@ -1401,12 +1401,12 @@ script = ExtResource("5_l38yr")
 glb_path = "res://art/env/level1/wall_panel_a.glb"
 
 [node name="Panel_S_28" type="Node3D" parent="Dressing" unique_id=1125492728]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0, 11.97)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0, 11.962)
 script = ExtResource("5_l38yr")
 glb_path = "res://art/env/level1/wall_panel_cracked.glb"
 
 [node name="Panel_S_29" type="Node3D" parent="Dressing" unique_id=913439355]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 11.97)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 11.966)
 script = ExtResource("5_l38yr")
 glb_path = "res://art/env/level1/wall_panel_a.glb"
 

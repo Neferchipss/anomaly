@@ -1,17 +1,18 @@
 class_name HeraldCable
 extends MeshInstance3D
 ## One visual siphon cable of the Herald (#477). Drawn only, no collision. It sags like a hanging
-## cable, a pale violet-white pulse runs from the Herald to the ally about once a second, and when
+## cable, a train of pale violet-white pulses runs from the Herald's horns into the ally (#2254), and when
 ## the cable is removed it whips back to the Herald over SNAP_S. Colours follow
 ## kb/references/herald.md: pale violet-white only, never cyan, no amber.
 
 const BASE_COLOR := Color(0.62, 0.56, 0.80, 1.0) # dim violet-white body of the cable
 const PULSE_COLOR := Color(0.93, 0.90, 1.0, 1.0) # near white, still violet-tinted
-const POINTS := 14
-const HALF_WIDTH := 0.035
-const PULSE_HALF_WIDTH := 0.03 # extra width at the pulse peak
-const PULSE_LEN_M := 1.6
-const PULSE_PERIOD_S := 1.0
+const POINTS := 40
+const HALF_WIDTH := 0.055
+const PULSE_HALF_WIDTH := 0.1 # extra width at the pulse peak
+const PULSE_LEN_M := 1.1
+## Distance between two pulses on the cable.
+const PULSE_SPACING_M := 3.5
 const SNAP_S := 0.25
 
 var _mesh := ImmediateMesh.new()
@@ -60,6 +61,15 @@ func snap() -> void:
 	_snap_to = _to
 
 
+## True while a pulse is reaching the ally's end.
+func pulse_arriving() -> bool:
+	if _snap_left >= 0.0:
+		return false
+	var length: float = _from.distance_to(_to)
+	return fposmod(length - (_age + _phase) * Tune.data.herald_cable_pulse_speed, PULSE_SPACING_M) \
+			< PULSE_LEN_M * 0.5
+
+
 func _process(delta: float) -> void:
 	_age += delta
 	var sag_frac: float = Tune.data.herald_cable_sag
@@ -92,11 +102,7 @@ func _draw(sag_frac: float, whip: float, pulse_time: float) -> void:
 		side = Vector3.RIGHT
 	side = side.normalized()
 	var sag: float = length * sag_frac
-	var head: float = -100.0
-	if pulse_time >= 0.0:
-		var speed: float = Tune.data.herald_cable_pulse_speed
-		var cycle: float = maxf(PULSE_PERIOD_S, (length + PULSE_LEN_M) / maxf(speed, 0.1))
-		head = fmod(pulse_time, cycle) * speed - PULSE_LEN_M * 0.5
+	var travelled: float = pulse_time * Tune.data.herald_cable_pulse_speed
 	var pts: Array[Vector3] = []
 	var cols: Array[Color] = []
 	var widths: Array[float] = []
@@ -105,7 +111,9 @@ func _draw(sag_frac: float, whip: float, pulse_time: float) -> void:
 		var p: Vector3 = _from + span * u
 		p.y -= 4.0 * sag * u * (1.0 - u) # parabola: close enough to a catenary at 8% sag
 		p += side * (whip * length * 0.12 * sin(u * PI))
-		var d: float = (u * length - head) / (PULSE_LEN_M * 0.5)
+		var from_pulse: float = fposmod(u * length - travelled + PULSE_SPACING_M * 0.5, PULSE_SPACING_M) \
+				- PULSE_SPACING_M * 0.5
+		var d: float = from_pulse / (PULSE_LEN_M * 0.5)
 		var glow: float = exp(-d * d * 2.0) if pulse_time >= 0.0 else 0.0
 		pts.append(p)
 		cols.append(BASE_COLOR.lerp(PULSE_COLOR, glow))

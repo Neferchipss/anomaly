@@ -4,6 +4,7 @@ extends RefCounted
 ## are swapped for the demo's, the level's physics is frozen and SFX are muted. `end()` puts it all
 ## back. Nothing is saved: `Skills`, `Ledger` and `Progress` never hear the demo.
 
+const MouseOwnerScript := preload("res://ui/mouse/mouse_owner.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
 ## Only the skill screens use these, and no demo emits them: they stay connected.
 const KEPT_SIGNALS: Array[StringName] = [
@@ -18,7 +19,6 @@ var _parked: Array[Dictionary] = []
 var _owned: Dictionary = {}
 var _refund_left: float = 0.0
 var _mute: Dictionary = {}
-var _mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _froze_space: RID
 
 
@@ -37,7 +37,6 @@ func begin(tree: SceneTree) -> void:
 			Events.disconnect(sig, conn["callable"])
 	_owned = (Skills.get(&"_owned") as Dictionary).duplicate()
 	_refund_left = SatchelRefundLimit._left_s
-	_mouse_mode = Input.mouse_mode
 	AudioBuses.ensure_loaded()
 	for bus: StringName in MUTED_BUSES:
 		var index: int = AudioServer.get_bus_index(bus)
@@ -88,7 +87,7 @@ func end() -> void:
 	for bus: StringName in _mute:
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), _mute[bus])
 	_mute.clear()
-	Input.mouse_mode = _mouse_mode
+	MouseOwnerScript.refresh()
 	if _froze_space.is_valid():
 		PhysicsServer3D.space_set_active(_froze_space, true)
 		PhysicsServer3D.set_active(not _tree.paused)

@@ -60,27 +60,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -14.5, -564.8)
 [node name="IntakeWalls" type="Node3D" parent="."]
 
 [node name="WallWest" type="CSGBox3D" parent="IntakeWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, -14, -110.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.49, -14, -110.5)
 use_collision = true
 size = Vector3(1, 80, 234)
 material = SubResource("m_wall")
 
 [node name="WallEast" type="CSGBox3D" parent="IntakeWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, -14, -110.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.49, -14, -110.5)
 use_collision = true
 size = Vector3(1, 80, 234)
 material = SubResource("m_wall")
 
 [node name="EndWallWest" type="CSGBox3D" parent="IntakeWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, -14, -227.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.105, -14, -227.69)
 use_collision = true
-size = Vector3(13.8, 80, 0.6)
+size = Vector3(13.79, 80, 0.58)
 material = SubResource("m_wall")
 
 [node name="EndWallEast" type="CSGBox3D" parent="IntakeWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, -14, -227.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.105, -14, -227.69)
 use_collision = true
-size = Vector3(13.8, 80, 0.6)
+size = Vector3(13.79, 80, 0.58)
 material = SubResource("m_wall")
 
 [node name="EndLintel" type="CSGBox3D" parent="IntakeWalls"]

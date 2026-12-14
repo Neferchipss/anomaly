@@ -7,8 +7,8 @@
 [sub_resource type="Resource" id="spawn_claw"]
 script = ExtResource("2_spawn")
 enemy_scene = ExtResource("3_claw")
-count = 8
-spawn_marker_names = Array[StringName]([&"chute_w1", &"chute_e1", &"chute_n1", &"chute_n3", &"chute_w2", &"chute_e2", &"chute_s1", &"chute_s2"])
+count = 6
+spawn_marker_names = Array[StringName]([&"chute_w1", &"chute_e1", &"chute_n1", &"chute_n3", &"chute_w2", &"chute_e2"])
 
 [resource]
 script = ExtResource("1_wave")

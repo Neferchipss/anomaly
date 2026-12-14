@@ -4,6 +4,7 @@ extends CanvasLayer
 ## releases and restores mouse capture, updates live mouse sensitivity and FOV
 ## via `Tune.data` (and active Camera3D), and safely restarts the current scene.
 
+const MouseOwnerScript := preload("res://ui/mouse/mouse_owner.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const ACTION_PAUSE := &"pause"
 const SettingsScript := preload("res://ui/options/settings.gd")
@@ -35,8 +36,6 @@ var skills: Node
 var save_slots: Node
 
 var _is_open: bool = false
-var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
-var _has_saved_mouse_mode: bool = false
 var _syncing_ui: bool = false
 ## Level whose feat is shown; empty means "work it out from the running scene".
 var level_id: StringName = &""
@@ -135,9 +134,7 @@ func _exit_tree() -> void:
 		var tree: SceneTree = get_tree()
 		if tree != null:
 			tree.paused = false
-		if _has_saved_mouse_mode:
-			Input.mouse_mode = _previous_mouse_mode
-			_has_saved_mouse_mode = false
+		MouseOwnerScript.release(self, true)
 
 
 ## A presses the focused button, B backs out: the confirm box first, then Resume. Neither is on a
@@ -254,8 +251,6 @@ func set_paused(paused: bool) -> void:
 	UiSfx.play(&"pause_open" if paused else &"pause_close")
 	var tree: SceneTree = get_tree()
 	if _is_open:
-		_previous_mouse_mode = Input.mouse_mode
-		_has_saved_mouse_mode = true
 		sync_from_tuning()
 		refresh_feat()
 		refresh_loadout()
@@ -265,7 +260,7 @@ func set_paused(paused: bool) -> void:
 			_root.visible = true
 		if tree != null:
 			tree.paused = true
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseOwnerScript.hold(self)
 		if _resume_button != null and is_inside_tree():
 			_resume_button.grab_focus()
 	else:
@@ -279,9 +274,7 @@ func set_paused(paused: bool) -> void:
 			_root.visible = false
 		if tree != null:
 			tree.paused = false
-		if _has_saved_mouse_mode:
-			Input.mouse_mode = _previous_mouse_mode
-			_has_saved_mouse_mode = false
+		MouseOwnerScript.release(self)
 		resumed.emit()
 
 	pause_changed.emit(_is_open)
@@ -419,7 +412,7 @@ func go_to_main_menu() -> Error:
 	set_paused(false)
 	if tree != null:
 		tree.paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseOwnerScript.release(self, true)
 	main_menu_requested.emit()
 	if not ResourceLoader.exists(MAIN_MENU_SCENE_PATH):
 		push_error("PauseMenu: main menu scene not found: %s" % MAIN_MENU_SCENE_PATH)

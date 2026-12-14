@@ -11,6 +11,7 @@ extends Node3D
 ## levels' space, so `_place_layers` moves them with their piece (or, for the dropped connectors, to a new spot).
 
 const InkHullMerge := preload("res://levels/level1/ink_hull_merge.gd")
+const FlushTrim := preload("res://levels/flush_trim.gd")
 const Reveal := preload("res://art/env/level1/l1_reveal_dressing.gd")
 
 ## #1774: each join wall wears the painted material of a wall in the arena beside it
@@ -51,12 +52,22 @@ const STRIP: Dictionary = {
 	],
 }
 
+## Trim flush with the wall behind it, and how far it is lifted off (#2259).
+const FLUSH_TRIMS: Dictionary = {
+	"A1DryCistern/BakedMeshes/BakedMesh_5_archway_bright_mat": 0.005,
+	"A1DryCistern/BakedMeshes/BakedMesh_7_wall_upper_mat": 0.003,
+	"A2WindmillBasin/BakedMeshes/BakedMesh_1_plank_mat": 0.004,
+	"CrusherPit/BakedMeshes/BakedMesh_5_m_alcove": 0.006,
+	"CrusherPit/BakedMeshes/BakedMesh_4_m_wall_hi": 0.003,
+}
+
 ## The kept stretch of the Rigger's Gap (its local z): from just before the perch to just past the trench.
 const GAP_ENTRY_Z := -64.0
 const GAP_EXIT_Z := -158.0
 ## Gap geometry that ran the whole 231 m, resized to the kept stretch: node -> [local z centre, z length].
 const GAP_RESIZE: Dictionary = {
-	"Geometry/Floors/StartYard": [-89.0, 50.0],
+	# ends where the takeoff lip starts: both floors are at the same height, so an overlap flickers (#2259)
+	"Geometry/Floors/StartYard": [-85.0, 42.0],
 	"Geometry/Floors/Landing": [-153.0, 10.0],
 	"Geometry/Walls/WallWest": [-111.0, 94.0],
 	"Geometry/Walls/WallEast": [-111.0, 94.0],
@@ -346,6 +357,7 @@ func _ready() -> void:
 	_ambience = get_node_or_null(ambience_path)
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_drop_flat_shadows(self)
+	FlushTrim.lift(self, FLUSH_TRIMS)
 	# Contract `tool-unlocks`: Level 1 starts with no tools, so the grapple pocket is seen shut on a first run.
 	# A replay adds every tool earned since (#1074).
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")

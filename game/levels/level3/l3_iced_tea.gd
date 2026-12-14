@@ -254,7 +254,15 @@ func _restore_game() -> void:
 	_muted.clear()
 	process_mode = Node.PROCESS_MODE_INHERIT
 	if is_inside_tree():
-		get_tree().paused = _was_paused
+		get_tree().paused = _was_paused or _pause_card_open()
+
+
+## A focus loss during the page opened a pause card: stay paused behind it.
+func _pause_card_open() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(&"pause_menu"):
+		if node.call(&"is_menu_open"):
+			return true
+	return false
 
 
 func _set_served(on: bool) -> void:

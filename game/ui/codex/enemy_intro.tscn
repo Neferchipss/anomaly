@@ -85,19 +85,6 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="ViewSlot" type="Control" parent="Root"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -740.0
-offset_top = 24.0
-offset_right = -10.0
-offset_bottom = -24.0
-mouse_filter = 2
-
 [node name="Border" type="Control" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -122,7 +109,7 @@ seed = 3
 slant_deg = 3.0
 glow = true
 
-[node name="Card" type="Control" parent="Root"]
+[node name="Callouts" type="Control" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -130,78 +117,81 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Text" type="VBoxContainer" parent="Root/Card"]
+[node name="Notes" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 56.0
-offset_top = 184.0
-offset_right = 516.0
-offset_bottom = 560.0
+offset_left = 48.0
+offset_top = 216.0
+offset_right = 396.0
+offset_bottom = 424.0
 mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="LineLabel" type="Label" parent="Root/Card/Text"]
-script = ExtResource("3_plate")
-unique_name_in_owner = true
-layout_mode = 2
-autowrap_mode = 3
-kind = "enamel"
-seed = 7
-theme_override_fonts/font = SubResource("body_font")
-theme_override_font_sizes/font_size = 21
-
-[node name="FactsLabel" type="Label" parent="Root/Card/Text"]
-script = ExtResource("3_plate")
-unique_name_in_owner = true
-layout_mode = 2
-autowrap_mode = 3
-kind = "shut"
-seed = 11
-theme_override_fonts/font = SubResource("body_font")
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(1, 0.698, 0.122, 1)
-
-[node name="BeatLabel" type="Label" parent="Root/Card/Text"]
-script = ExtResource("3_plate")
-unique_name_in_owner = true
-layout_mode = 2
-autowrap_mode = 3
-kind = "rust"
-seed = 5
-theme_override_fonts/font = SubResource("body_font")
-theme_override_font_sizes/font_size = 19
-
-[node name="FightPlate" type="Label" parent="Root/Card"]
-script = ExtResource("3_plate")
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 56.0
-offset_top = -112.0
-offset_right = 236.0
-offset_bottom = -48.0
-grow_vertical = 0
-mouse_filter = 2
-text = "FIGHT"
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 32
-kind = "powered"
-seed = 2
-slant_deg = 4.0
-
-[node name="HintLabel" type="Label" parent="Root/Card"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 256.0
-offset_top = -90.0
-offset_right = 560.0
-offset_bottom = -66.0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
-theme_override_font_sizes/font_size = 16
 theme = ExtResource("4_theme")
+theme_override_constants/separation = 36
+
+[node name="WeakNote" type="Label" parent="Root/Notes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+script = ExtResource("3_plate")
+kind = "powered"
+seed = 22
+slant_deg = -1.0
+
+[node name="WeakText" type="VBoxContainer" parent="Root/Notes/WeakNote"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 12.0
+offset_right = -22.0
+offset_bottom = -12.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="WeakHeading" type="Label" parent="Root/Notes/WeakNote/WeakText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 22
+
+[node name="WeakLine" type="Label" parent="Root/Notes/WeakNote/WeakText"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"Body"
-text = "PRESS ANY KEY OR BUTTON"
+theme_override_font_sizes/font_size = 18
+
+[node name="ParryNote" type="Label" parent="Root/Notes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+script = ExtResource("3_plate")
+kind = "powered"
+seed = 21
+slant_deg = 1.0
+
+[node name="ParryText" type="VBoxContainer" parent="Root/Notes/ParryNote"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 12.0
+offset_right = -22.0
+offset_bottom = -12.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="ParryHeading" type="Label" parent="Root/Notes/ParryNote/ParryText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 22
+
+[node name="ParryLine" type="Label" parent="Root/Notes/ParryNote/ParryText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Body"
+theme_override_font_sizes/font_size = 18

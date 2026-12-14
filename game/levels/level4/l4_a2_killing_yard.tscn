@@ -1781,6 +1781,14 @@ script = ExtResource("12_svkbw")
 pickup_kind = &"health"
 amount_field = &"health_large_heal"
 
+[node name="HealthSmall_AfterWave3" type="Area3D" parent="PickupSpots" instance=ExtResource("13_3bfym")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.9, 0, -5)
+visible = false
+process_mode = 4
+script = ExtResource("12_svkbw")
+pickup_kind = &"health"
+amount_field = &"health_small_heal"
+
 [node name="Satchel_AnnexCacheA" type="Area3D" parent="PickupSpots" unique_id=1431933323 instance=ExtResource("17_ah58x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 0, -3)
 script = ExtResource("18_3l51o")
