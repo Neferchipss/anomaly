@@ -19,8 +19,9 @@ height = 0.04
 radial_segments = 48
 rings = 0
 
-[sub_resource type="SphereShape3D" id="Shape_Joint"]
-radius = 1.6
+[sub_resource type="CylinderShape3D" id="Shape_Joint"]
+height = 5.4
+radius = 1.45
 
 [node name="BossArm" type="Node3D"]
 script = ExtResource("1_arm")
@@ -43,6 +44,7 @@ script = ExtResource("3_hurt")
 is_weakpoint = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Rig/Joint/JointHurtbox"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
 shape = SubResource("Shape_Joint")
 
 [node name="Fist" type="Node3D" parent="Rig"]
