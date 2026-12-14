@@ -1,0 +1,12 @@
+{
+  "scene": "res://tests/fixtures/task_2274_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 120,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-2274-end-view", "position": [1.85, 6.18, 23.57], "look_at": [-0.5, 3.0, 12], "fov": 90},
+    {"name": "task-2274-end-spot", "position": [-1.6, 7.2, 19.0], "look_at": [1.2, 5.3, 24.0], "fov": 75}
+  ]
+}
