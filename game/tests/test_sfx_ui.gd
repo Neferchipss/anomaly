@@ -8,7 +8,7 @@ const SKILLS_PATH := "user://sfx_ui_test_skills.cfg"
 
 ## id -> [minimum takes, target seconds from SFX-LIST.md]
 const IDS: Dictionary = {
-	&"hover": [2, 0.08], &"click": [2, 0.2], &"back": [1, 0.2], &"start_game": [1, 0.7],
+	&"plate_focus": [1, 0.45], &"plate_press": [1, 0.35], &"weld": [1, 2.6], &"name_slam": [2, 2.0], &"back": [1, 0.2], &"start_game": [1, 0.7],
 	&"slider_tick": [2, 0.05], &"toggle_on": [1, 0.12], &"toggle_off": [1, 0.12],
 	&"pause_open": [1, 0.35], &"pause_close": [1, 0.3], &"death_screen": [1, 1.5],
 	&"level_clear_sting": [1, 2.5], &"tally_tick": [2, 0.06], &"new_best": [1, 0.8],
@@ -129,13 +129,13 @@ func test_pause_menu_sounds() -> void:
 		return
 	var menu: Node = _spawn("res://ui/pause/pause_menu.tscn")
 	await _frames()
-	var hovers: int = _count(ui, &"hover")
+	var hovers: int = _count(ui, &"plate_focus")
 	await _expect(ui, &"pause_open", func() -> void: menu.call(&"pause"), "pause")
-	if _count(ui, &"hover") != hovers:
+	if _count(ui, &"plate_focus") != hovers:
 		fail("opening the pause menu ticked a hover on top of its own sound")
 	var button: Button = menu.get_node("%OptionsButton")
-	await _expect(ui, &"hover", func() -> void: button.grab_focus(), "focus moves to a button")
-	await _expect(ui, &"click", func() -> void: button.pressed.emit(), "press Options")
+	await _expect(ui, &"plate_focus", func() -> void: button.grab_focus(), "focus moves to a button")
+	await _expect(ui, &"plate_press", func() -> void: button.pressed.emit(), "press Options")
 	var options: Node = menu.get_node("%OptionsMenu")
 	var controls: Dictionary = options.get(&"_controls")
 	var slider: HSlider = controls[&"mouse_sensitivity"]
@@ -161,7 +161,7 @@ func test_death_screen_sounds() -> void:
 	var screen: Node = _spawn("res://ui/death/death_screen.tscn")
 	await _expect(ui, &"death_screen", func() -> void: screen.call(&"open"), "death screen opens")
 	var menu_button: Button = screen.get_node("%MainMenuButton")
-	await _expect(ui, &"hover", func() -> void: menu_button.grab_focus(), "death screen focus")
+	await _expect(ui, &"plate_focus", func() -> void: menu_button.grab_focus(), "death screen focus")
 	screen.call(&"close")
 	_drop(screen)
 
@@ -212,7 +212,7 @@ func test_upgrades_screen_sounds() -> void:
 		var player: AudioStreamPlayer = sfx.call(&"get_player", step[0])
 		if int((sfx.get(&"play_counts") as Dictionary).get(step[0], 0)) != before + 1:
 			fail("upgrades %s did not play" % step[0])
-		elif not _is_file(player.stream, StringName("skill_%s" % step[0])):
+		elif not _is_file(player.stream, &"weld" if step[0] == &"buy" else StringName("skill_%s" % step[0])):
 			fail("upgrades %s plays the synth, not the file (%s)" % [step[0], player.stream.resource_path])
 	await _expect(ui, &"back", func() -> void: screen.call(&"close"), "upgrades close")
 	_drop(screen)
@@ -253,10 +253,10 @@ func test_main_menu_sounds() -> void:
 	var menu: Node = (load("res://ui/menu/main_menu.tscn") as PackedScene).instantiate()
 	menu.set(&"allow_scene_change", false)
 	menu.set(&"allow_quit", false)
-	var hovers: int = _count(ui, &"hover")
+	var hovers: int = _count(ui, &"plate_focus")
 	_tree().root.add_child(menu)
 	await _frames()
-	if _count(ui, &"hover") != hovers:
+	if _count(ui, &"plate_focus") != hovers:
 		fail("the title menu ticked a hover just by appearing")
 	var play: Button = menu.get_node("%PlayButton")
 	await _expect(ui, &"start_game", func() -> void: play.pressed.emit(), "PLAY")

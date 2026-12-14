@@ -77,7 +77,7 @@ func test_windows_preset() -> void:
 	_expect(cfg, options, "texture_format/s3tc_bptc", true)
 	_expect(cfg, options, "codesign/enable", false)
 	_expect(cfg, options, "application/product_name", "DEADPUMP")
-	_expect(cfg, options, "application/icon", "res://icon.svg")
+	_expect(cfg, options, "application/icon", "res://icon.ico")
 
 
 # Release build filter (#1330): the player's download leaves out tests, tools, proof and dev scenes.

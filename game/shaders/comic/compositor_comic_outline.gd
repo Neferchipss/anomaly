@@ -66,22 +66,21 @@ func _notification(what: int) -> void:
 		_rd.free_rid(_params_buffer)
 
 
+## From the imported RDShaderFile: an export packs that, not the .glsl source text (#2112).
+func _load_spirv() -> RDShaderSPIRV:
+	var shader_file: RDShaderFile = load(SHADER_PATH) as RDShaderFile
+	return shader_file.get_spirv() if shader_file != null else null
+
+
 func _initialize_compute() -> void:
 	_init_attempted = true
 	_rd = RenderingServer.get_rendering_device()
 	if _rd == null:
 		return
 
-	var source_text: String = FileAccess.get_file_as_string(SHADER_PATH)
-	if source_text.is_empty():
-		push_error("CompositorComicOutline: failed to read %s" % SHADER_PATH)
-		return
-
-	var shader_source: RDShaderSource = RDShaderSource.new()
-	shader_source.source_compute = source_text.replace("#[compute]\n", "").replace("#[compute]\r\n", "")
-	var spirv: RDShaderSPIRV = _rd.shader_compile_spirv_from_source(shader_source)
+	var spirv: RDShaderSPIRV = _load_spirv()
 	if spirv == null or not spirv.compile_error_compute.is_empty():
-		push_error("CompositorComicOutline: SPIR-V error: %s" % (spirv.compile_error_compute if spirv else "null"))
+		push_error("CompositorComicOutline: SPIR-V error in %s: %s" % [SHADER_PATH, spirv.compile_error_compute if spirv else "null"])
 		return
 
 	_shader = _rd.shader_create_from_spirv(spirv)
