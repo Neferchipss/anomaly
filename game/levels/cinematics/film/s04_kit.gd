@@ -102,6 +102,16 @@ static func spot(parent: Node3D, from: Vector3, to: Vector3, color: Color, energ
 	return lamp
 
 
+## A weak cold light from one side over the whole set, so the room behind the lamp reads as a room.
+static func fill(parent: Node3D, degrees: Vector3, color: Color, energy: float) -> void:
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = degrees
+	light.light_color = color
+	light.light_energy = energy
+	light.shadow_enabled = false
+	parent.add_child(light)
+
+
 static func dark(parent: Node3D) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR

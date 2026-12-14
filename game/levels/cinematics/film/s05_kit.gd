@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared set pieces for the film shots of #2200: the skies and lights, the sand, comic materials, the two
 ## kinds of Jackal (the Pouncer carries the game's own pressure bottles), tubes and glow balls.
 
+const Desert := preload("res://levels/cinematics/film/film_desert.gd")
 const JackalVisual := preload("res://enemies/jackal_claw/jackal_claw_visual.gd")
 const PouncerVisual := preload("res://enemies/jackal_pouncer/jackal_pouncer_visual.gd")
 const FilmShot := preload("res://levels/cinematics/film/s02_film_shot.gd")
@@ -147,7 +148,7 @@ static func tube(into: ImmediateMesh, points: PackedVector3Array, radius: float)
 static func ground(parent: Node3D, color: Color, scrap: bool = true) -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(500.0, 500.0)
-	mesh(parent, plane, comic(color))
+	mesh(parent, plane, Desert.draw_sand(comic(color.lightened(0.08)), 1.1))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2200
 	var stone := comic(color.darkened(0.35))

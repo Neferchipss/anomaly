@@ -14,6 +14,8 @@ const JACKAL := preload("res://enemies/jackal_claw/jackal_claw_visual.gd")
 const JACKAL_Z := -150.0
 const SUN := Vector3(-0.8, 0.28, -0.25)
 
+const Desert := preload("res://levels/cinematics/film/film_desert.gd")
+
 const CABLE_CODE := "
 shader_type spatial;
 render_mode ambient_light_disabled;
@@ -64,7 +66,8 @@ func _build() -> void:
 	_environment.fog_depth_end = 520.0
 	_environment.fog_sky_affect = 0.0
 	add_sun(SUN, Color("f0a882"), 2.6, 140.0)
-	add_ground(Rect2(-240.0, -660.0, 480.0, 700.0), 3.0, _height, comic(Color("7a5446"), Color("1c1628")))
+	add_ground(Rect2(-240.0, -660.0, 480.0, 700.0), 3.0, _height,
+			Desert.draw_sand(comic(Color("865b48"), Color("1c1628")), 0.4))
 	add_ridge(-665.0, -8.0, 30.0, Color("2a1d2b"), 0.7, 900.0)
 	add_haze(Vector3(0.0, 14.0, -600.0), Vector2(1200.0, 56.0), Color("8a4a45"), 0.7)
 	_wreck = add_wreck(WRECK_AT, WRECK_H, Color("1c111b"), Color("0e0910"), Color("a2503f"))
@@ -129,6 +132,12 @@ func _build_yard() -> void:
 	rng.seed = 2199
 	var cars: Array = ["res://art/props/sam3d/wreck_truck.tscn", "res://art/props/sam3d/wreck_bus.tscn",
 			"res://art/props/sam3d/wreck_truck.tscn", "res://art/props/sam3d/rubble_pile.tscn"]
+	var feet := PackedVector3Array()
+	for i: int in 22:
+		var at_z: float = 6.0 - i * 24.0
+		var at_x: float = _path_x(at_z) - 15.0
+		feet.append(Vector3(at_x, _height(at_x, at_z), at_z))
+	Desert.telegraph(self, feet, 9.0, comic(Color("1e141b"), Color("120c14")), 11)
 	var z: float = -22.0
 	var side: float = 1.0
 	while z > -520.0:

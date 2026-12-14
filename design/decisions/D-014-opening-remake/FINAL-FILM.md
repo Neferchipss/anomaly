@@ -47,4 +47,4 @@ If a shot with people looks stiff, it goes: s04 without bodies, s14 starting in 
 
 ## As built
 - s05a and s06 use the Springheel's two bottles: the Muzzle has no tank. The line became "Shoot what glows and they drop."
-- The film is `game/ui/film/opening/opening_film.tres`, the score `game/audio/cinematic/film/opening_score.ogg`. Subtitles only so far, no recorded voice.
+- The film is `game/ui/film/opening/opening_film.tres`, the score `game/audio/cinematic/film/opening_score.ogg`. The voice is recorded: 15 lines in `game/audio/cinematic/film/voice/`, one per subtitle, and the score dips under them.

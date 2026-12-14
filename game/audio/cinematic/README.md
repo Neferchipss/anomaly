@@ -13,3 +13,7 @@ Made 2026-12-14 with ElevenLabs (voice: Voice Design v4 "Tired Doctor", Text to 
 Moments: p01 tape click 0.12 · p03 drop lands 2.15, hand snaps 2.30 · p04 bottles light at 0.70 + 0.62 each, seven of them · p05 heartbeats 0.15, 0.85, 1.4, 1.75, 2.0, 2.17, 2.3, 2.41, then silence · p06 silence, the giant beat at 3.70 · p07 crash, cut dead at 3.95 · p08 far beats 1.2 and 3.9 · p09 the beat passes the ear at 0.8 and 3.0 · p10 far beat 2.6 · p11 the hand closes on the gun at 4.3, the recorder clicks off at 5.74.
 
 Voice prompt: a tired man in his late sixties, a doctor who has not slept in days; low, dry, gravelly voice worn thin, audible breath; close to a cheap handheld recorder; flat, like someone filling in a form; quiet guilt underneath.
+
+## The full-screen opening film (`film/`)
+
+`film/voice/line_01.ogg` to `line_15.ogg`: one recording per subtitle of `game/ui/film/opening/opening_film.tres`, read by the same voice ("Tired Doctor", ElevenLabs Text to Speech v4, stability 50, similarity 75) in one take, cut at its pauses, -17 LUFS. `film/opening_score.ogg` is already mixed to dip under these lines: if a line moves, the score has to be mixed again.

@@ -40,6 +40,11 @@ func _ready() -> void:
 	# One hard edge of light along the arm.
 	Kit.spot(self, Vector3(-0.35, 0.45, -0.55), Vector3(-0.05, 0.02, 0.0), Color("9db7bd"), 0.8, 17.0)
 	Kit.spot(self, Vector3(0.55, 0.50, 0.15), Vector3(0.0, 0.02, 0.0), Color("e8d2b0"), 0.4, 15.0)
+	# The tray the arm lies beside, only just out of the dark.
+	Kit.fill(self, Vector3(-50.0, 150.0, 0.0), Color("6f97a6"), 0.28)
+	Kit.prop(self, "tray", Vector3(0.12, 0.0, -0.30), 12.0)
+	Kit.prop(self, "dropper", Vector3(0.10, 0.012, -0.29), 30.0)
+	Kit.prop(self, "clipboard", Vector3(0.30, 0.0, 0.20), 24.0)
 	_bleed = OmniLight3D.new()
 	_bleed.position = Vector3(-0.08, 0.14, 0.02)
 	_bleed.omni_range = 0.32

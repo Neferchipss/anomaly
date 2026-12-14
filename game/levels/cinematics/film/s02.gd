@@ -7,6 +7,18 @@ const WRECK_AT := Vector3(-24.0, -14.0, -420.0)
 const WRECK_H := 325.0
 const CAR_AT := Vector3(1.9, 0.0, -9.5)
 const SUN := Vector3(0.22, 0.11, -1.0)
+const Desert := preload("res://levels/cinematics/film/film_desert.gd")
+## The scrapyard at the machine's feet: [prop, x, z, yaw, size, tilt].
+const YARD: Array = [
+	["tyre_stack", 5.6, -7.4, 0.9, 0.8], ["barrel", -4.4, -8.6, 0.4, 0.9, 1.5], ["jerry_can", -1.2, -6.6, 1.0, 0.9],
+	["scrap_pile", -8.0, -14.0, 0.6, 1.1], ["dead_tree", 11.5, -17.0, 1.4, 1.5], ["dead_tree", -15.0, -24.0, 3.0, 1.7],
+	["wreck_bus", -9.5, -24.0, 0.5, 1.2, 0.1], ["wreck_truck", 13.0, -29.0, 2.0, 1.1], ["fuel_pump", 9.4, -11.5, 0.3, 1.1, 0.16],
+	["rubble_pile", 2.0, -24.0, 1.0, 1.4], ["wreck_truck", 2.5, -38.0, 4.0, 1.1, -0.1], ["scrap_pile", -20.0, -36.0, 2.0, 1.8],
+	["wreck_bus", 24.0, -48.0, 1.1, 1.3], ["water_tank", -27.0, -52.0, 0.2, 2.4], ["wreck_truck", -14.0, -56.0, 1.2, 1.2],
+	["dead_tree", 6.0, -50.0, 0.3, 2.0], ["wreck_truck", -30.0, -76.0, 0.8, 1.4], ["scrap_pile", 12.0, -74.0, 0.0, 2.6],
+	["wreck_bus", 34.0, -90.0, 2.7, 1.5], ["dead_tree", -22.0, -104.0, 1.0, 2.8], ["wreck_truck", 8.0, -108.0, 2.9, 1.6],
+	["wreck_bus", -42.0, -126.0, 0.2, 1.7], ["scrap_pile", 30.0, -124.0, 1.0, 3.4], ["wreck_truck", -10.0, -138.0, 1.0, 1.8],
+]
 ## Camera: [position, look target, vertical FOV] at the start and the end.
 const FROM: Array = [Vector3(-1.2, 1.2, 0.0), Vector3(0.6, 1.9, -20.0), 40.0]
 const TO: Array = [Vector3(0.0, 16.0, 14.0), Vector3(-8.0, 140.0, -400.0), 49.0]
@@ -23,7 +35,8 @@ func _build() -> void:
 	_sky.set_shader_parameter(&"sun_color", Color("ffd08a"))
 	_sky.set_shader_parameter(&"sun_size", 0.05)
 	add_sun(SUN, Color("ffb070"), 2.2, 160.0)
-	add_ground(Rect2(-320.0, -400.0, 640.0, 440.0), 3.0, _height, comic(Color("9a6248"), Color("2e1f33")))
+	add_ground(Rect2(-320.0, -400.0, 640.0, 440.0), 3.0, _height,
+			Desert.draw_sand(comic(Color("a86b4c"), Color("2e1f33")), 0.45))
 	# Dunes stepping away into the dawn, each paler than the one in front of it; the machine stands behind them.
 	add_ridge(-395.0, -6.0, 34.0, Color("9c5349"), 4.1, 800.0)
 	add_ridge(-330.0, -12.0, 30.0, Color("6e3840"), 1.3, 700.0)
@@ -37,6 +50,12 @@ func _build() -> void:
 	for spot: Array in [[-12.0, -34.0, 0.4], [8.0, -58.0, 2.3], [-6.0, -92.0, 1.9], [19.0, -130.0, 0.9]]:
 		add_prop("res://art/props/sam3d/wreck_truck.tscn", Vector3(spot[0], _height(spot[0], spot[1]) - 0.3, spot[1]),
 				spot[2])
+	Desert.place(self, YARD, _height)
+	var feet := PackedVector3Array()
+	for i: int in 9:
+		var at := Vector2(-17.0 + i * 1.5 + 10.0 * sin(i * 0.5), -18.0 - i * 19.0)
+		feet.append(Vector3(at.x, _height(at.x, at.y), at.y))
+	Desert.telegraph(self, feet, 7.0, comic(Color("3a2226"), Color("2e1f33")), 3)
 	add_prop("res://art/props/sam3d/rubble_pile.tscn", Vector3(6.4, _height(6.4, -15.0) - 0.1, -15.0), 0.6, 0.8)
 	add_prop("res://art/props/sam3d/tyre_stack.tscn", Vector3(-2.6, _height(-2.6, -12.0) - 0.15, -12.0), 0.3, 0.9)
 

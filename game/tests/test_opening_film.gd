@@ -50,6 +50,28 @@ func test_the_lines_fit_and_never_overlap() -> void:
 		fail("the last line runs past the film")
 
 
+func test_every_line_is_spoken_inside_its_subtitle() -> void:
+	var film := load(OpeningRun.FILM_PATH) as FilmScript
+	if film.lines.size() != film.subtitles.size():
+		fail("%d recorded lines for %d subtitles" % [film.lines.size(), film.subtitles.size()])
+		return
+	for i: int in film.lines.size():
+		var line: FilmLine = film.lines[i]
+		var sub: FilmSubtitle = film.subtitles[i]
+		var voice := load(line.voice_path) as AudioStream
+		if voice == null:
+			fail("no recording at %s" % line.voice_path)
+			continue
+		var end: float = line.start + voice.get_length()
+		var next: float = film.lines[i + 1].start if i + 1 < film.lines.size() else film.total_duration()
+		if line.start < sub.start or line.start > sub.start + 0.5:
+			fail("line %d starts away from its subtitle" % (i + 1))
+		if end > next:
+			fail("line %d is still talking when the next one starts" % (i + 1))
+		if end > sub.start + sub.length + 0.6:
+			fail("line %d talks on after its subtitle is gone" % (i + 1))
+
+
 ## A film with a shot missing never plays: the comic does.
 func test_a_missing_shot_falls_back_to_the_comic() -> void:
 	OpeningRun.preload_level = false

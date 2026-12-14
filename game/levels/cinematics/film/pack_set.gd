@@ -8,11 +8,23 @@ const COMIC := preload("res://shaders/comic/spatial_comic_surface.gdshader")
 const COMPOSITOR := preload("res://shaders/comic/comic_compositor.tres")
 const SKY := preload("res://levels/sky/sky_dawn.webp")
 
+const Desert := preload("res://levels/cinematics/film/film_desert.gd")
+
 const INK := Color("141012")
 const AMBER := Color("ffb21f")
 ## Turns the sky so the last of the sun sits behind the pack.
 const SKY_YAW_DEG := -28.0
 const SHADOW := Color("3a2430")
+
+## [prop, x, z, yaw, size, tilt], clear of where the shots put their actors.
+const LEFTOVERS: Array = [
+	["wreck_truck", -13.5, -31.0, 0.5, 1.2, 0.08], ["wreck_bus", 15.5, -44.0, 1.25, 1.3, -0.07],
+	["dead_tree", 10.4, -30.0, 2.9, 1.25], ["dead_tree", -21.0, -47.0, 2.2, 2.0], ["wreck_truck", 27.0, -58.0, 4.0, 1.4],
+	["water_tank", -27.0, -60.0, 0.3, 2.4], ["fuel_pump", 7.4, -24.0, 0.5, 1.2, 0.2],
+	["wreck_truck", 3.5, -56.0, 2.4, 1.3], ["scrap_pile", -8.6, -27.0, 1.0, 1.2], ["rubble_pile", 13.0, -30.0, 2.0, 1.3],
+	["tyre_stack", 5.2, -14.5, 0.2, 0.7, 0.1], ["barrel", -5.6, -13.0, 0.4, 0.8, 1.45], ["rubble_pile", -7.6, -14.5, 0.8, 0.5],
+	["jerry_can", 2.5, -7.5, 0.9, 0.8, 1.2],
+]
 
 ## Seconds into the shot.
 @export var t: float = 0.0:
@@ -100,7 +112,7 @@ func flat(color: Color) -> StandardMaterial3D:
 
 
 func _build_ground() -> void:
-	var sand: ShaderMaterial = comic(Color(0.55, 0.38, 0.27))
+	var sand: ShaderMaterial = Desert.draw_sand(comic(Color(0.62, 0.42, 0.29)), 1.1)
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(4000.0, 4000.0)
@@ -118,6 +130,7 @@ func _build_ground() -> void:
 	add_ridge(Vector3(6.0, 0.0, -11.0), 18.0, 0.22, 3.0, 5, Color(0.58, 0.39, 0.27))
 	add_ridge(Vector3(-2.0, 0.0, -30.0), 40.0, 0.5, 8.0, 8, Color(0.5, 0.33, 0.24))
 	_scatter()
+	_leftovers()
 
 
 ## Broken ripples and stones, placed the same way every time: they give the sand its distance.
@@ -144,6 +157,16 @@ func _scatter() -> void:
 		rock.position = spot
 		rock.rotation = Vector3(rng.randf(), rng.randf() * TAU, rng.randf())
 		add_child(rock)
+
+
+## What people left out here, behind the pack and beside it: a dead telegraph line, wrecks, trees and fences.
+func _leftovers() -> void:
+	var dark: ShaderMaterial = comic(Color(0.16, 0.10, 0.12))
+	var feet := PackedVector3Array()
+	for i: int in 9:
+		feet.append(Vector3(-30.0 + i * 8.4, 0.0, -34.0 - 4.0 * i + 1.5 * sin(i * 2.3)))
+	Desert.telegraph(self, feet, 5.2, dark, 5)
+	Desert.place(self, LEFTOVERS, func(_x: float, _z: float) -> float: return 0.0)
 
 
 ## A dune crest `length` across, `height` high and `depth` from foot to foot, its shape fixed by `seed_value`.
@@ -177,8 +200,7 @@ func add_ridge(centre: Vector3, length: float, height: float, depth: float, seed
 	tool.generate_normals()
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = tool.commit()
-	var material: ShaderMaterial = comic(color)
-	mesh.material_override = material
+	mesh.material_override = Desert.draw_sand(comic(color), 0.5 if height > 2.0 else 2.2)
 	mesh.position = centre
 	add_child(mesh)
 
