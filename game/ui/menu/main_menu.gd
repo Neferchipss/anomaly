@@ -701,10 +701,17 @@ func _populate_levels() -> void:
 		row.level_id = Progress.LEVELS[i]
 		var path: String = String(LEVEL_CATALOG[i]["path"])
 		row.configure("%d %s" % [i + 1, LEVEL_CATALOG[i]["name"]], "", "", path)
-		row.pressed.connect(launch_scene.bind(path))
+		row.pressed.connect(_on_level_row_pressed.bind(path))
 		row.ledger_requested.connect(open_ledger_page.bind(row))
 		_levels_list.add_child(row)
 		_level_rows.append(row)
+
+
+## A level from LEVEL SELECT. The save slots hear it first: an earlier level is a replay (#2346).
+func _on_level_row_pressed(path: String) -> void:
+	if save_slots != null:
+		save_slots.call(&"choose_level", path)
+	launch_scene(path)
 
 
 ## Opens the Ledger page for a level row (its Ledger button). Back returns focus to that button.
