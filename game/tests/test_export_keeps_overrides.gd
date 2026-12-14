@@ -5,10 +5,8 @@ extends RefCounted
 
 ## Not shipped, or only seen in a catalogue scene.
 const SKIP_DIRS: Array[String] = ["tests", "tools", "proof", "proof_out", "dev", "kit_base08", ".godot"]
-## Gaps other work is closing: the pickups are #2271's, the two props PR #2264's. Delete each entry once it lands.
-const KNOWN_GAPS: Array[String] = [
-	"res://pickups/", "res://levels/props/blast_shutter.tscn", "res://levels/props/spawn_chute.tscn",
-]
+## The pickup scenes are #2271's; delete this once they declare the instance editable.
+const KNOWN_GAPS: Array[String] = ["res://pickups/"]
 const LEVEL_2 := "res://levels/level2/level_2.tscn"
 
 var _failed: Array[String] = []
