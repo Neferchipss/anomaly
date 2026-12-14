@@ -4,6 +4,7 @@ extends Node
 ## opens and `release(self)` when it closes; it never saves or restores `Input.mouse_mode` itself.
 ## While anything holds, the pointer is shown. When the last one lets go, the mouse is captured again
 ## if a player is in the tree. A holder that is freed or leaves the tree lets go by itself.
+## A film calls `blank(self)` (#2357): while it is in the tree there is no pointer, whatever holds.
 ##
 ## The same node draws our pointer (`PointerArt`) and keeps the menus right for keyboard and pad:
 ## WASD walk the menu, focus is never lost, and the highlight follows the mouse or the keys, whichever
@@ -23,6 +24,9 @@ const LOST_FRAMES := 2
 static var _shared: MouseOwner
 
 var _holders: Array[Node] = []
+## [film, whether the pointer stays hidden after it until the mouse moves].
+var _blankers: Array[Array] = []
+var _until_moved: bool = false
 var _mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _mouse_driving: bool = true
 var _history: Array[Control] = []
@@ -48,6 +52,15 @@ static func hold(screen: Node) -> void:
 	var owner_node: MouseOwner = shared()
 	owner_node._holders.erase(screen)
 	owner_node._holders.append(screen)
+	# A screen opening after a film has something to click.
+	owner_node._until_moved = false
+	owner_node.apply()
+
+
+## No pointer while `film` is in the tree. `until_moved`: nor after it, until the mouse moves (the credits roll).
+static func blank(film: Node, until_moved: bool = false) -> void:
+	var owner_node: MouseOwner = shared()
+	owner_node._blankers.append([film, until_moved])
 	owner_node.apply()
 
 
@@ -86,29 +99,28 @@ func apply(leaving: bool = false) -> void:
 	var wanted: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 	if _holders.is_empty() and not leaving and _player_present():
 		wanted = Input.MOUSE_MODE_CAPTURED
+	if not _blankers.is_empty() or (_until_moved and wanted == Input.MOUSE_MODE_VISIBLE):
+		wanted = Input.MOUSE_MODE_HIDDEN
 	_mode = wanted
-	Input.mouse_mode = wanted
+	if Input.mouse_mode != wanted:
+		Input.mouse_mode = wanted
 
 
 func _notification(what: int) -> void:
 	# Alt+Tab: Windows lets the pointer go, so ask for it again.
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN and is_inside_tree():
-		if not _holders.is_empty() or _mode == Input.MOUSE_MODE_CAPTURED:
+		if not _holders.is_empty() or _mode != Input.MOUSE_MODE_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			apply()
 
 
 func _process(_delta: float) -> void:
-	var count: int = _holders.size()
-	if count == 0:
+	if _holders.is_empty() and _blankers.is_empty():
 		return
-	_prune()
+	# Also puts back the mode after a card that restored the one it found, or a player spawned under a menu.
+	apply()
 	if _holders.is_empty():
-		apply()
 		return
-	# A card that put back the mode it found, or a player that spawned under a menu.
-	if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_keep_focus()
 	_fit_cursor_shape()
 
@@ -129,10 +141,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_window_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	var moved: bool = (motion != null and not motion.relative.is_zero_approx()) or event is InputEventMouseButton
+	if moved:
+		_prune() # a film just freed sets `_until_moved` here, not a frame later
+		if _until_moved:
+			_until_moved = false
+			apply()
 	if _holders.is_empty():
 		return
-	var motion := event as InputEventMouseMotion
-	if (motion != null and not motion.relative.is_zero_approx()) or event is InputEventMouseButton:
+	if moved:
 		_mouse_driving = true
 		if motion != null:
 			_follow_hover.call_deferred()
@@ -210,6 +228,11 @@ func _prune() -> void:
 		var held: Node = _holders[i] if is_instance_valid(_holders[i]) else null
 		if held == null or not held.is_inside_tree() or held.is_queued_for_deletion():
 			_holders.remove_at(i)
+	for i: int in range(_blankers.size() - 1, -1, -1):
+		var film: Node = _blankers[i][0] if is_instance_valid(_blankers[i][0]) else null
+		if film == null or not film.is_inside_tree() or film.is_queued_for_deletion():
+			_until_moved = _until_moved or bool(_blankers[i][1])
+			_blankers.remove_at(i)
 
 
 func _player_present() -> bool:
