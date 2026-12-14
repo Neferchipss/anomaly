@@ -32,7 +32,7 @@ var _pointer_px: int = 0
 
 static func shared() -> MouseOwner:
 	if not is_instance_valid(_shared):
-		_shared = MouseOwner.new()
+		_shared = new()
 		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_shared)
 	return _shared
 
@@ -40,7 +40,7 @@ static func shared() -> MouseOwner:
 ## Called once by the `Splash` autoload, so the owner is there from the first frame.
 static func install(parent: Node) -> void:
 	if not is_instance_valid(_shared):
-		_shared = MouseOwner.new()
+		_shared = new()
 		parent.add_child(_shared)
 
 
