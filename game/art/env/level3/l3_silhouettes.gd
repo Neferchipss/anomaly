@@ -27,6 +27,11 @@ const PAINT := {
 ## The bazaar street falls 2.6 degrees toward -z.
 const STREET_SLOPE := 0.04545
 const OUTLINE_M := 0.025
+## #2311: the far town hazes into the sand over these distances (metres from the camera), up to FAR_HAZE_MAX.
+## It starts where the level's fog starts, so the buildings just over the walls keep their paint.
+const FAR_HAZE_BEGIN_M := 40.0
+const FAR_HAZE_END_M := 170.0
+const FAR_HAZE_MAX := 0.9
 
 @export_enum("bazaar", "plaza") var piece: String = "bazaar"
 
@@ -37,6 +42,7 @@ var _rng := RandomNumberGenerator.new()
 var _layer: String = "near"
 var _solids: StaticBody3D = null
 static var _mats: Dictionary = {}
+static var _haze_shader: Shader = null
 
 
 func _ready() -> void:
@@ -486,7 +492,7 @@ func _commit(layer: String, node_name: String) -> void:
 		a[Mesh.ARRAY_NORMAL] = s[1]
 		a[Mesh.ARRAY_TEX_UV] = s[2]
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, _material(k.get_slice("|", 1)))
+		mesh.surface_set_material(mesh.get_surface_count() - 1, _material(k.get_slice("|", 1), layer == "far"))
 	if mesh.get_surface_count() == 0:
 		return
 	var mi := MeshInstance3D.new()
@@ -499,15 +505,16 @@ func _commit(layer: String, node_name: String) -> void:
 		InkHullMerge.merge(mi)
 
 
-static func _material(key: String) -> Material:
-	if _mats.has(key):
-		return _mats[key]
+static func _material(key: String, far: bool) -> Material:
+	var id: String = ("far|" if far else "near|") + key
+	if _mats.has(id):
+		return _mats[id]
 	if key.begins_with("sand"):
 		var flat := StandardMaterial3D.new()
 		flat.albedo_color = PAINT[key][0]
 		flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		flat.disable_fog = true
-		_mats[key] = flat
+		_mats[id] = flat
 		return flat
 	var m := ShaderMaterial.new()
 	m.shader = SURFACE
@@ -516,5 +523,27 @@ static func _material(key: String) -> Material:
 	m.set_shader_parameter("albedo_color", PAINT[key][0])
 	m.set_shader_parameter("roughness_value", 0.95)
 	m.set_shader_parameter("specular_strength", 0.0)
-	_mats[key] = m
+	if far:
+		# the sand takes no fog, so fogged buildings on it read as flat orange cut-outs (#2311)
+		m.shader = _far_shader()
+		m.set_shader_parameter("haze_color", PAINT["sand"][0])
+		m.set_shader_parameter("haze_begin", FAR_HAZE_BEGIN_M)
+		m.set_shader_parameter("haze_end", FAR_HAZE_END_M)
+		m.set_shader_parameter("haze_max", FAR_HAZE_MAX)
+	_mats[id] = m
 	return m
+
+
+## The surface shader with its own FOG, which replaces the level's. Made from SURFACE's code because that file is
+## generated (art-src/env/level3/) and the near walls must stay as they are.
+static func _far_shader() -> Shader:
+	if _haze_shader == null:
+		_haze_shader = Shader.new()
+		_haze_shader.code = SURFACE.code.replace("void fragment() {", """uniform vec3 haze_color : source_color;
+uniform float haze_begin;
+uniform float haze_end;
+uniform float haze_max;
+
+void fragment() {
+	FOG = vec4(haze_color, smoothstep(haze_begin, haze_end, length(VERTEX)) * haze_max);""")
+	return _haze_shader

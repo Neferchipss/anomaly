@@ -104,3 +104,42 @@ func test_buttresses_are_solid_and_off_the_navmesh() -> void:
 					if absf(local.x) < h.x and absf(local.y) < h.y and absf(local.z) < h.z:
 						fail("%s: navmesh point %s is inside %s" % [scene.name, world, cs.name])
 		_close(scene)
+
+
+## #2311: the sand takes no fog, so a building on it that takes the level's orange fog is a flat orange cut-out.
+func test_far_town_hazes_to_the_sand_not_the_orange_fog() -> void:
+	var near_shader: Shader = load("res://art/env/level3/bazaar_surface.gdshader")
+	for path: String in [BAZAAR, PLAZA]:
+		var scene: Node3D = await _open(path)
+		var far := scene.get_node_or_null("Silhouettes/Far") as MeshInstance3D
+		var near := scene.get_node_or_null("Silhouettes/Near") as MeshInstance3D
+		if far == null or near == null:
+			fail("%s: missing Silhouettes/Near or Far" % scene.name)
+			_close(scene)
+			continue
+		var sands: Array[Color] = []
+		var buildings: Array[ShaderMaterial] = []
+		for s: int in far.mesh.get_surface_count():
+			var m: Material = far.mesh.surface_get_material(s)
+			var flat := m as StandardMaterial3D
+			if flat != null and flat.disable_fog:
+				sands.append(flat.albedo_color)
+			elif m is ShaderMaterial:
+				buildings.append(m as ShaderMaterial)
+		if sands.is_empty() or buildings.is_empty():
+			fail("%s: expected unfogged sand and buildings in the far town" % scene.name)
+		for m: ShaderMaterial in buildings:
+			# writing FOG in fragment() replaces the level's fog for this material
+			if not m.shader.code.contains("FOG = vec4(haze_color"):
+				fail("%s: a far building still takes the level's orange fog" % scene.name)
+				break
+			var haze: Variant = m.get_shader_parameter("haze_color")
+			if haze == null or not sands.has(haze as Color):
+				fail("%s: far haze colour %s is not the sand's %s" % [scene.name, haze, sands])
+				break
+		for s: int in near.mesh.get_surface_count():
+			var nm := near.mesh.surface_get_material(s) as ShaderMaterial
+			if nm != null and nm.shader != near_shader:
+				fail("%s: the near buildings' material changed" % scene.name)
+				break
+		_close(scene)
