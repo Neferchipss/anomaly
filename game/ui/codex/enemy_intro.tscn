@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://ui/codex/enemy_intro.gd" id="1_script"]
 [ext_resource type="Script" path="res://ui/codex/comic_frame.gd" id="2_frame"]
 [ext_resource type="Script" path="res://ui/kit/plate_label.gd" id="3_plate"]
 [ext_resource type="Theme" path="res://ui/kit/deadpump_theme.tres" id="4_theme"]
+[ext_resource type="Shader" path="res://ui/codex/world_dim.gdshader" id="6_dim"]
 [ext_resource type="FontFile" path="res://ui/kit/fonts/saira.woff2" id="5_saira"]
 
 [sub_resource type="FontVariation" id="body_font"]
@@ -15,6 +16,9 @@ variation_opentype = {
 [sub_resource type="Gradient" id="shade_gradient"]
 offsets = PackedFloat32Array(0, 0.6, 1)
 colors = PackedColorArray(0.078, 0.047, 0.06, 0.88, 0.078, 0.047, 0.06, 0.55, 0.078, 0.047, 0.06, 0)
+
+[sub_resource type="ShaderMaterial" id="world_dim_mat"]
+shader = ExtResource("6_dim")
 
 [sub_resource type="GradientTexture2D" id="shade_texture"]
 gradient = SubResource("shade_gradient")
@@ -52,6 +56,16 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.11, 0.063, 0.082, 0.82)
 
+[node name="WorldDim" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("world_dim_mat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="Shade" type="TextureRect" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -61,6 +75,17 @@ offset_right = 720.0
 mouse_filter = 2
 texture = SubResource("shade_texture")
 expand_mode = 1
+
+[node name="EnemyView" type="TextureRect" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
 
 [node name="ViewSlot" type="Control" parent="Root"]
 unique_name_in_owner = true

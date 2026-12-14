@@ -32,6 +32,9 @@ const FALLBACK_S: Dictionary[StringName, float] = {
 	&"jackal_claw": 2.0, &"jackal_pouncer": 2.0, &"scrap_kite": 3.0, &"brute": 5.0, &"herald": 5.0,
 }
 const FALLBACK_SLAM := 0.35
+## The camera turns this far left of the shot's own aim, so the enemy sits in the free right side and the
+## plates on the left never cover it. A shot may set meta `shift_deg` for its own framing.
+const CARD_SHIFT_DEG := 9.0
 
 ## The `EnemyCodex` read and written; empty = the autoload. Tests and proofs may set their own.
 var codex: Node
@@ -63,11 +66,15 @@ var _hold_left := 0.0
 ## [{ "node": Node, "mode": ProcessMode, "bodies": [[CollisionObject3D, DisableMode]] }]
 var _held: Array[Dictionary] = []
 var _view: EnemyModelView
+var _lit: EntranceLight
+var _shifted_basis := Basis()
 
 @onready var _root: Control = %Root
 @onready var _hero_view: TextureRect = %HeroView
 @onready var _dim: Control = %Dim
 @onready var _shade: Control = %Shade
+@onready var _world_dim: Control = %WorldDim
+@onready var _enemy_view: TextureRect = %EnemyView
 @onready var _border: Control = %Border
 @onready var _view_slot: Control = %ViewSlot
 @onready var _name_plate: Label = %NamePlate
@@ -202,6 +209,8 @@ func play(id: StringName, enemy: Node3D = null) -> void:
 	_card.visible = false
 	_dim.visible = false
 	_shade.visible = false
+	_world_dim.visible = false
+	_enemy_view.visible = false
 	_name_plate.visible = false
 	_border.visible = false
 	_enemy = enemy
@@ -348,7 +357,36 @@ func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
 		_move_to_own_world()
 	_shot_camera.make_current()
 	_anim.advance(0.0)
+	_light_enemy()
+	_shift_camera()
+	if not RenderingServer.frame_pre_draw.is_connected(_shift_camera):
+		RenderingServer.frame_pre_draw.connect(_shift_camera)
 	return true
+
+
+## Turns the shot camera left of what the animation aimed (it rewrites the pose when it plays or seeks, so
+## this notices a fresh pose and shifts that once), then points the lit pass at the same view.
+func _shift_camera() -> void:
+	if _shot_camera == null or not is_instance_valid(_shot_camera):
+		return
+	if _shot_camera.basis != _shifted_basis:
+		var degrees := float(_shot.get_meta(&"shift_deg")) if _shot.has_meta(&"shift_deg") else CARD_SHIFT_DEG
+		_shot_camera.basis = _shot_camera.basis * Basis(Vector3.UP, deg_to_rad(degrees))
+		_shifted_basis = _shot_camera.basis
+	if _lit != null:
+		_lit.sync()
+
+
+## The world goes dark and dotted; the enemy is drawn again over it, lit (`EntranceLight`).
+func _light_enemy() -> void:
+	_lit = EntranceLight.new()
+	if not _lit.setup(_shot, _shot_camera, Vector2i(get_viewport().get_visible_rect().size)):
+		_lit.free()
+		_lit = null
+		return
+	_enemy_view.texture = _lit.texture
+	_enemy_view.visible = true
+	_world_dim.visible = true
 
 
 ## The height a shot's root stands at: the floor under the enemy, so a flyer's shot keeps its ground
@@ -431,8 +469,14 @@ func _release() -> void:
 		_shot = null
 		_shot_camera = null
 		_anim = null
+		_lit = null
+		if RenderingServer.frame_pre_draw.is_connected(_shift_camera):
+			RenderingServer.frame_pre_draw.disconnect(_shift_camera)
 		if not was_own_world and is_instance_valid(_previous_camera) and _previous_camera.is_inside_tree():
 			_previous_camera.make_current()
+	_enemy_view.texture = null
+	_enemy_view.visible = false
+	_world_dim.visible = false
 	if _shot_viewport != null:
 		_shot_viewport.queue_free()
 		_shot_viewport = null
