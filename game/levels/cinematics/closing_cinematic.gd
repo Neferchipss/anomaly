@@ -16,7 +16,7 @@ const START_S := 4.4
 ## Seconds a skip button is held.
 const HOLD_S := 1.0
 const HINT_TEXT := "Hold ENTER to skip"
-const HINT_TEXT_PAD := "Hold A to skip"
+const HINT_TEXT_PAD := "Hold %s to skip"
 const PlateScript := preload("res://ui/ending/closing_title_plate.gd")
 ## The cut from inside the heart to the sky.
 const CUT_S := 6.0
@@ -168,7 +168,7 @@ func hold_step(dt: float, held: bool) -> void:
 
 
 static func hint_text(gamepad: bool) -> String:
-	return HINT_TEXT_PAD if gamepad else HINT_TEXT
+	return HINT_TEXT_PAD % InputGlyphs.pad_button_label(JOY_BUTTON_A) if gamepad else HINT_TEXT
 
 
 func _input(event: InputEvent) -> void:
