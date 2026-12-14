@@ -257,6 +257,9 @@ func _connect_tell_light(tell: ParryTellScript, anchor: Node3D) -> void:
 		_tell_light.omni_range = 2.8
 		_tell_light.light_energy = 2.2
 		_tell_light.shadow_enabled = false
+		_tell_light.distance_fade_enabled = true
+		_tell_light.distance_fade_begin = 25.0
+		_tell_light.distance_fade_length = 10.0
 		_tell_light.visible = false
 		anchor.add_child(_tell_light)
 	tell.tell_started.connect(func(_duration_s: float) -> void:
