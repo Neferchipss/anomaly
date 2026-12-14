@@ -78,7 +78,7 @@ static func reset() -> void:
 
 static func _instance() -> MenuMusic:
 	if not is_instance_valid(_shared):
-		_shared = MenuMusic.new()
+		_shared = new()
 		_shared.name = "MenuMusic"
 		# Deferred: the first call comes from a screen's `_ready`, while the root is busy.
 		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_shared)
