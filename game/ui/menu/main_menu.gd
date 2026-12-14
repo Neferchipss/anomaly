@@ -1,6 +1,6 @@
 class_name MainMenu
 extends Control
-## DEADPUMP comic-book main menu: DEADPUMP masthead over a live 3D wasteland backdrop,
+## DEADPUMP title menu (#2029): metal plates hung on chains from the 3D sign in the live backdrop,
 ## keyboard + mouse + gamepad navigable primary buttons, Level select (reads Progress),
 ## Dev arenas, the full Options screen (OptionsMenu), and Quit.
 
@@ -233,6 +233,10 @@ func _ready() -> void:
 
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
+	var chains := %Chains as MenuChains
+	chains.backdrop = get_node(^"BackdropContainer/BackdropViewport/WastelandBackdrop") as Node3D
+	chains.first_plate = _play_button
+	chains.last_plate = _quit_button
 
 	open_main()
 	_hook_sounds()
