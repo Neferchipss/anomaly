@@ -46,7 +46,7 @@ var _waited_s: float = 0.0
 
 ## Plays the opening for NEW GAME: `launch_level` starts the level, `level_path` is preloaded meanwhile.
 static func new_game(tree: SceneTree, launch_level: Callable, level_path: String) -> OpeningRun:
-	var run := OpeningRun.new()
+	var run := new()
 	run.name = "OpeningRun"
 	run.launch = launch_level
 	run._level_path = level_path
@@ -57,7 +57,7 @@ static func new_game(tree: SceneTree, launch_level: Callable, level_path: String
 
 ## Plays the opening again over the title screen.
 static func replay(tree: SceneTree) -> OpeningRun:
-	var run := OpeningRun.new()
+	var run := new()
 	run.name = "OpeningReplay"
 	tree.root.add_child(run)
 	run.start()

@@ -1,17 +1,16 @@
 # Recipe and licence: `arena_l2`
 
-**Now: no audio.** The set plays the `arena_l1` files until the five files below exist in this folder
-(`MusicTrackSet.audio_folder`; all five or none, so layers never mix tempos).
+120 BPM, measured 119.996; C Phrygian, drop C; 32.000 s (16 bars).
 
-| File | Source (Suno) | What it is |
-|---|---|---|
-| `ambience.ogg` | cover of the chosen master | full mix, no drums or guitar |
-| `wave1.ogg` | master stems | drums + bass |
-| `wave2.ogg` | master stems | guitar |
-| `wave3.ogg` | master stems | synth, percussion, FX |
-| `rage.ogg` | cover of the chosen master | complete mix |
+Made 2026-12-14 with **ElevenLabs Music v2.5** (Higgsfield `elevenlabs_music_v2_5`, instrumental). One take, two sections of exactly 16 bars
+at one tempo, so both halves share the beat grid. Cut on bar 1 with a 20 ms blend over the seam, no time stretch.
 
-Prompts, targets (120 BPM, C Phrygian, drop C, 16 bars = 32.000 s = 1,536,000 samples at 48 kHz) and the cutting
-steps: [../SUNO-PROMPTS.md](../SUNO-PROMPTS.md). When the files arrive: keep `loop=true` and `beat_count = 64`
-in each `.ogg.import`, set `is_placeholder = false` and the real `licence` in `arena_l2.tres`, fill the Record table in
-SUNO-PROMPTS.md and add a line to `CREDITS.md`.
+| File | Source |
+|---|---|
+| `wave1.ogg` | section one: drums + bass (Demucs `htdemucs_6s`) |
+| `wave2.ogg` | section one: guitar |
+| `wave3.ogg` | section two: guitar, synth and lead above 650 Hz |
+| `rage.ogg` | section two, full mix |
+| `ambience.ogg` | `arena_l1`'s ambience stretched to this loop length and tuned to this key |
+
+Prompt: `Instrumental combat loop for a fast first-person shooter in a machine graveyard. Industrial sludge metal, steady 120 BPM, lurching swung shuffle groove in C phrygian, drop-C tuning, tight modern mix, constant tempo, no tempo changes. Starts at full power on the very first beat, no intro. Section one, 0:00 to 0:36: full band, grinding down-tuned riff, fuzzy bass, punchy shuffle drums with anvil hits and chain clanks, a grinding synth under it. Section two, 0:36 to 1:12: same riff and same tempo but far more intense: double-kick drums, a screaming siren-like lead guitar, crushing walls of guitar, clanging anvils, maximum aggression. No breakdown, no quiet part, no fade out, no vocals.`

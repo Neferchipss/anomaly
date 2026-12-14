@@ -78,7 +78,7 @@ static func get_for_tree(tree: SceneTree) -> AttackTokenPool:
 	var existing: Node = tree.get_first_node_in_group(POOL_GROUP)
 	if existing is AttackTokenPool and is_instance_valid(existing):
 		return existing as AttackTokenPool
-	var created := AttackTokenPool.new()
+	var created := new()
 	created.name = "AttackTokenPool"
 	created.add_to_group(POOL_GROUP)
 	var parent_node: Node = tree.current_scene if tree.current_scene != null else tree.root
