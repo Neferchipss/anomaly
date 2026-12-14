@@ -16,8 +16,8 @@ const GrapplePointScene := preload("res://levels/props/grapple_point.tscn")
 const HatchScene := preload("res://systems/secret/secret_hatch_model.tscn")
 const SealedVentScene := preload("res://systems/secret/secret_vent_model.tscn")
 ## Model extents (m) the scenes are fitted from: the hatch is 1 x 1 x 0.7, the vent 0.9 x 0.75 x 0.86.
-## The hatch's hinges are on its -X side (its left as you face it); the door slides up, so the
-## `Hinge` marker only records where a swing door would pivot.
+## The hatch's hinges are on its -X side (its left as you face it): `open()` swings the door out on
+## the `Hinge` marker and leaves it standing open at `OPEN_ANGLE_DEG`, still fixed to its hinge.
 const HATCH_SIZE := Vector3(1.0, 1.0, 0.7)
 const VENT_SIZE := Vector3(0.9, 0.75, 0.86)
 const L1Detail := preload("res://art/env/level1/l1_detail.gd")
@@ -28,6 +28,15 @@ const IRON := Color(0.36, 0.33, 0.33)
 const OCHRE := Color(0.4, 0.31, 0.25)
 const BONE := Color(0.92, 0.89, 0.81)
 const WALL_T := 0.2
+## How far the door stands open, in degrees, swung out toward the arena (+Z).
+const OPEN_ANGLE_DEG := 100.0
+## Dark inner lining: nothing in the pocket reads as the bare arena wall behind it.
+const LINING := Color(0.045, 0.04, 0.045)
+const LINING_T := 0.02
+const FRAME_T := 0.12
+const FRAME_W := 0.25
+const HealthScene := preload("res://pickups/health_small.tscn")
+const AmmoScene := preload("res://pickups/ammo_rifle_pickup.tscn")
 
 @export var level_id: StringName = &""
 @export var secret_id: StringName = &""
@@ -76,7 +85,7 @@ func _physics_process(_delta: float) -> void:
 	_refresh_hook()
 
 
-## Slides the door up and lets the player in. Safe to call twice.
+## Swings the door out on its left hinge and lets the player in. Safe to call twice.
 func open() -> void:
 	if is_open:
 		return
@@ -85,11 +94,22 @@ func open() -> void:
 	if _hook != null:
 		_hook.set(&"enabled", false)
 	var tween: Tween = create_tween()
-	tween.tween_property(_door, "position:y", _size().y + 0.1, Tune.data.secret_kit_door_open_s) \
+	tween.tween_method(_set_door_angle, 0.0, -deg_to_rad(OPEN_ANGLE_DEG), Tune.data.secret_kit_door_open_s) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	opened.emit()
 	for body: Node3D in _inside.get_overlapping_bodies():
 		_on_body_entered(body)
+
+
+## Turns the door `angle` radians about the hinge's vertical axis (negative swings it toward +Z).
+func _set_door_angle(angle: float) -> void:
+	var pivot: Vector3 = _hinge_point()
+	var basis := Basis(Vector3.UP, angle)
+	_door.transform = Transform3D(basis, pivot - basis * pivot)
+
+
+func _hinge_point() -> Vector3:
+	return Vector3(-_size().x / 2.0, 0.0, WALL_T)
 
 
 func _hook_owned() -> bool:
@@ -187,6 +207,9 @@ func _build() -> void:
 	_door_shape.shape = ds
 	_door_shape.position = Vector3(0, s.y / 2.0, WALL_T / 2.0)
 	_door.add_child(_door_shape)
+	_build_lining(s)
+	_build_frame(s)
+	_build_supplies(s)
 	_inside = Area3D.new()
 	_inside.name = "Inside"
 	var shape := CollisionShape3D.new()
@@ -224,3 +247,55 @@ func _fit_model(scene: PackedScene, model_size: Vector3, fit: Vector3, centre: V
 		(model as CollisionObject3D).collision_layer = 0
 		(model as CollisionObject3D).collision_mask = 0
 	return model
+
+
+## Thin dark panels just inside the shell (no collision): back, both sides, ceiling, floor.
+func _build_lining(s: Vector3) -> void:
+	var lining := Node3D.new()
+	lining.name = "Lining"
+	add_child(lining)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = LINING
+	mat.roughness = 1.0
+	var panels: Array = [
+		[Vector3(s.x, s.y, LINING_T), Vector3(0, s.y / 2.0, -s.z + LINING_T / 2.0)],
+		[Vector3(LINING_T, s.y, s.z), Vector3(-s.x / 2.0 + LINING_T / 2.0, s.y / 2.0, -s.z / 2.0)],
+		[Vector3(LINING_T, s.y, s.z), Vector3(s.x / 2.0 - LINING_T / 2.0, s.y / 2.0, -s.z / 2.0)],
+		[Vector3(s.x, LINING_T, s.z), Vector3(0, s.y - LINING_T / 2.0, -s.z / 2.0)],
+		[Vector3(s.x, LINING_T, s.z), Vector3(0, 0.006 + LINING_T / 2.0, -s.z / 2.0)],
+	]
+	for p: Array in panels:
+		var mesh := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = p[0]
+		mesh.mesh = bm
+		mesh.material_override = mat
+		mesh.position = p[1]
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lining.add_child(mesh)
+
+
+## A frame that stands proud of the wall around the opening, so the alcove reads as a recess.
+func _build_frame(s: Vector3) -> void:
+	var frame := Node3D.new()
+	frame.name = "Frame"
+	add_child(frame)
+	for side: float in [-1.0, 1.0]:
+		_box(frame, Vector3(FRAME_W, s.y + FRAME_W, FRAME_T),
+				Vector3(side * (s.x + FRAME_W) / 2.0, (s.y + FRAME_W) / 2.0, FRAME_T / 2.0), false)
+	_box(frame, Vector3(s.x, FRAME_W, FRAME_T), Vector3(0, s.y + FRAME_W / 2.0, FRAME_T / 2.0), false)
+
+
+## One health and one rifle-ammo pickup on the floor just inside the opening: every pocket holds
+## something. Near the entrance, so they never sit on the loot a level places at the back.
+func _build_supplies(s: Vector3) -> void:
+	var z: float = -0.7
+	var x: float = minf(0.4, s.x / 2.0 - 0.15)
+	var health: Node3D = HealthScene.instantiate()
+	health.name = "SupplyHealth"
+	health.position = Vector3(-x, 0.0, z)
+	add_child(health)
+	var ammo: Node3D = AmmoScene.instantiate()
+	ammo.name = "SupplyAmmo"
+	ammo.position = Vector3(x, 0.0, z)
+	add_child(ammo)
