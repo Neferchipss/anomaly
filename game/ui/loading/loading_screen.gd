@@ -32,6 +32,17 @@ func _ready() -> void:
 	super()
 	_weld.value = 0.0
 	_bar.value_changed.connect(_on_bar_changed)
+	get_viewport().size_changed.connect(_fit_to_viewport)
+	_fit_to_viewport()
+
+
+## The project has no stretch mode: the cover is laid out at 1280x720 and scaled up (#2236).
+func _fit_to_viewport() -> void:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var k: float = minf(view.x / 1280.0, view.y / 720.0)
+	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_panel.scale = Vector2(k, k)
+	_panel.size = view / k
 
 
 func _process(delta: float) -> void:
