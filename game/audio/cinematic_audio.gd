@@ -15,6 +15,8 @@ const SECOND_LIGHT_DB := 3.5
 const COMIC_DB := 1.5
 ## `ClosingCinematic.SECOND_WAKES_S`.
 const SECOND_LIGHT_AT_S := 15.2
+## `ClosingCinematic.START_S` (#2297): the film starts after the boss's death, so its clock is that far on.
+const CLOSING_START_S := 4.4
 
 
 func _ready() -> void:
@@ -40,7 +42,7 @@ func _on_node_added(node: Node) -> void:
 			timer.one_shot = true
 			light.add_child(timer)
 			timer.timeout.connect(light.play)
-			timer.start(SECOND_LIGHT_AT_S)
+			timer.start(SECOND_LIGHT_AT_S - CLOSING_START_S)
 
 
 func _is_comic(node: Node) -> bool:
