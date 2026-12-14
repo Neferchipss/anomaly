@@ -22,6 +22,7 @@ var _killed: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
+	HudPlate.behind($Panel, &"steel", Vector4(24, 6, 24, 8), false, 6)
 	visible = false
 	set_process(false)
 	Events.arena_started.connect(_on_arena_started)

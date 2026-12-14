@@ -19,6 +19,7 @@ var _hooked_to: Node = null
 
 
 func _ready() -> void:
+	HudPlate.behind(self, &"enamel", Vector4(20, 4, 24, 4), false, 7)
 	visible = false
 
 
