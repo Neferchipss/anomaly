@@ -400,7 +400,7 @@ func _finish_fight() -> void:
 	end_fight()
 
 
-## Phase 2 and 3 checkpoints: the health, ammo and satchels held when the phase starts. A restart
+## Phase 2 and 3 checkpoints: the health, ammo, satchels and Rage held when the phase starts. A restart
 ## brings them back, with at least 1 satchel so Phase 3 can always reach the anchors.
 func _save_loadout_checkpoint() -> void:
 	if _respawn_pending:
@@ -412,6 +412,7 @@ func _save_loadout_checkpoint() -> void:
 		"health": float(parts["health"].get(&"health")),
 		"ammo": parts["gun"].call(&"ammo_snapshot"),
 		"satchels": maxi(int(parts["satchel"].call(&"get_satchel_count")), 1),
+		"rage": float(parts["rage"].call(&"snapshot")),
 	}
 
 
@@ -429,9 +430,12 @@ func _apply_loadout_checkpoint() -> void:
 	Events.player_health_changed.emit(hp, cap)
 	parts["gun"].call(&"restore_ammo", _loadout["ammo"])
 	parts["satchel"].call(&"set_satchel_count", int(_loadout["satchels"]))
+	# an alive restart saves the player's checkpoint from this meter next; a running Rage reads as 0
+	parts["rage"].call(&"reset")
+	parts["rage"].call(&"restore", _loadout["rage"])
 
 
-## The player's health, gun and satchel nodes, or {} when any is missing or the player is dead.
+## The player's health, gun, satchel and Rage nodes, or {} when any is missing or the player is dead.
 func _loadout_parts() -> Dictionary:
 	var player: Node3D = _find_player()
 	if player == null:
@@ -439,9 +443,10 @@ func _loadout_parts() -> Dictionary:
 	var health: Node = player.get_node_or_null(^"Health")
 	var gun: Node = player.get_node_or_null(^"Camera/MultiF")
 	var satchel: Node = player.get_node_or_null(^"Abilities/Satchel")
-	if health == null or gun == null or satchel == null or bool(health.get(&"is_dead")):
+	var rage: Node = player.get_node_or_null(^"Rage")
+	if health == null or gun == null or satchel == null or rage == null or bool(health.get(&"is_dead")):
 		return {}
-	return {"health": health, "gun": gun, "satchel": satchel}
+	return {"health": health, "gun": gun, "satchel": satchel, "rage": rage}
 
 
 ## An alive Pause > Restart Arena: the next phase start must not overwrite the saved checkpoint.
