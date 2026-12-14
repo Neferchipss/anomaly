@@ -26,6 +26,8 @@ const HEADLESS_DIR := "user://saves_headless"
 ## The save files one slot carries, by key. Settings are not among them: options stay global.
 const FILE_KEYS: Array[String] = ["skills", "progress", "ledger", "feats", "bad_ideas", "codex"]
 const MENU_SCRIPT_PATH := "res://ui/menu/main_menu.gd"
+## Its order is remembered for the whole run of the game, so NEW GAME clears it.
+const ICED_TEA_SCRIPT_PATH := "res://levels/level3/l3_iced_tea.gd"
 ## Frames after a level scene arrives before its player is moved: the spawner and the health node's deferred
 ## first checkpoint run in the first one.
 const SETTLE_FRAMES := 2
@@ -68,6 +70,9 @@ var checkpoint: Dictionary = {}
 var last_capture: Dictionary = {}
 
 var _pending: Dictionary = {}
+## The manual slot loaded last, until a real autosave: the autosave does not hold its level and arena yet, so
+## partial autosaves build on this instead. Empty otherwise.
+var _loaded: Dictionary = {}
 ## True while `apply_resume` clears the saved arenas again: their `arena_cleared` is not a new checkpoint.
 var _resuming: bool = false
 ## True from an arena's start to its clear: a skill change then waits for the clear's autosave.
@@ -91,6 +96,7 @@ func _ready() -> void:
 	Events.arena_cleared.connect(_on_arena_cleared)
 	Events.level_completed.connect(_on_level_completed)
 	Events.skills_changed.connect(_on_skills_changed)
+	BadIdeas.changed.connect(_on_bad_ideas_changed)
 
 
 func _process(delta: float) -> void:
@@ -231,6 +237,7 @@ func load_slot(slot: int) -> Error:
 	_swap_reload()
 	play_time_s = float(data.get("play_time_s", 0.0))
 	_pending = data
+	_loaded = data.duplicate(true) if slot != AUTOSAVE else {}
 	return _go(String(data["level"]))
 
 
@@ -241,6 +248,8 @@ func start_new_game() -> Error:
 	_swap_reload()
 	play_time_s = 0.0
 	_pending = {}
+	_loaded = {}
+	(load(ICED_TEA_SCRIPT_PATH) as GDScript).call(&"reset_run")
 	var first: String = level_scene(ProgressScript.LEVELS[0])
 	var data: Dictionary = capture()
 	data["level"] = first
@@ -469,6 +478,7 @@ func _autosave() -> void:
 		return
 	last_capture = capture()
 	if autosave_enabled:
+		_loaded = {}
 		write_slot(AUTOSAVE, last_capture)
 
 
@@ -481,6 +491,7 @@ func _autosave_level_start(next_level: String) -> void:
 	data["cleared"] = []
 	data["checkpoint"] = {}
 	data[LEVEL_TIME_KEY] = 0.0
+	_loaded = {}
 	write_slot(AUTOSAVE, data)
 
 
@@ -578,6 +589,23 @@ func _on_skills_changed() -> void:
 	refresh_autosave_files.call_deferred()
 
 
+## A Bad Idea switched on the title screen or between fights must survive CONTINUE. Only its own file goes into
+## the autosave: finds made after the checkpoint stay out of it.
+func _on_bad_ideas_changed() -> void:
+	if _swapping or _in_fight or not autosave_enabled:
+		return
+	var data: Dictionary = _autosave_base()
+	var path: String = _file_path("bad_ideas")
+	if data.is_empty() or not FileAccess.file_exists(path):
+		return
+	var files: Dictionary = data["files"]
+	var text: String = FileAccess.get_file_as_string(path)
+	if files.get("bad_ideas") == text:
+		return
+	files["bad_ideas"] = text
+	_write_autosave_from(data)
+
+
 ## Only the skills file: anything else found since the checkpoint stays out of it.
 func _update_captured_skills() -> void:
 	var path: String = _file_path("skills")
@@ -586,12 +614,27 @@ func _update_captured_skills() -> void:
 
 
 ## Puts the game's files now into the autosave and makes it the newest save; its level, arena and checkpoint
-## stay. False when there is no readable autosave.
+## stay (after LOAD GAME, the loaded slot's). False when there is no readable autosave.
 func refresh_autosave_files() -> bool:
-	var data: Dictionary = read_slot(AUTOSAVE)
-	if data.is_empty() or data.get("damaged", false):
+	var data: Dictionary = _autosave_base()
+	if data.is_empty():
 		return false
 	data["files"] = capture()["files"]
+	return _write_autosave_from(data)
+
+
+## What a partial autosave builds on: the loaded manual slot, else the readable autosave, else `{}`.
+func _autosave_base() -> Dictionary:
+	if not _loaded.is_empty():
+		return _loaded.duplicate(true)
+	var data: Dictionary = read_slot(AUTOSAVE)
+	return {} if data.get("damaged", false) else data
+
+
+func _write_autosave_from(data: Dictionary) -> bool:
+	# The next partial write keeps this one's files.
+	if not _loaded.is_empty():
+		_loaded = data
 	return write_slot(AUTOSAVE, data)
 
 
