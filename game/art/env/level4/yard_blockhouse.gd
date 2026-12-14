@@ -283,7 +283,7 @@ func _roof(rect: Rect2, height: float) -> void:
 	var hatch := Vector3(inner.end.x - 0.4, height + 0.02, inner.position.y + 0.4)
 	_box("metal", hatch, Vector3(1.3, 0.04, 1.3), Basis.IDENTITY)
 	_box("dark", hatch + Vector3.UP * 0.022, Vector3(1.0, 0.008, 1.0), Basis.IDENTITY)
-	_box("trim", hatch + Vector3(0.0, 0.03, 0.3), Vector3(0.5, 0.03, 0.08), Basis.IDENTITY)
+	_box("trim", hatch + Vector3(0.0, 0.022, 0.3), Vector3(0.5, 0.028, 0.08), Basis.IDENTITY)
 
 
 ## A decal projects along its local -Y, so +Y is the face's normal.
