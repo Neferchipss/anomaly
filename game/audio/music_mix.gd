@@ -19,8 +19,9 @@ const UP_DB_PER_S := 8.0
 const EFFECT_NAME := "MusicMix"
 const SFX_EFFECT_NAME := "BossTrim"
 ## Parts of a stream's file name: the parry sounds, the low-health heartbeat, voice lines.
+## The perfect-parry bell is not here: CombatAudio ducks for it (`AudioBuses.music_duck`).
 const CUT_THROUGH: Array[String] = [
-	"combat_parry_chime", "combat_parry_clang", "combat_parry_perfect", "heartbeat_low_health", "voice_",
+	"combat_parry_chime", "combat_parry_clang", "heartbeat_low_health", "voice_",
 ]
 
 var state_db: float = QUIET_DB
@@ -30,14 +31,14 @@ var _arena: bool = false
 var _boss: bool = false
 var _dead: bool = false
 var _voices: Array[Node] = []
-var _effect: AudioEffectAmplify
+var _effect: AudioEffectCompressor
 var _sfx_trim: AudioEffectAmplify
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	AudioBusesScript.ensure_loaded()
-	_effect = _find_or_add_effect(AudioBusesScript.BUS_MUSIC, EFFECT_NAME)
+	_effect = _find_or_add_gain()
 	_sfx_trim = _find_or_add_effect(AudioBusesScript.BUS_SFX, SFX_EFFECT_NAME)
 	_sfx_trim.volume_db = 0.0
 	_apply()
@@ -96,7 +97,7 @@ func _process(delta: float) -> void:
 
 func _apply() -> void:
 	if _effect != null:
-		_effect.volume_db = state_db + duck_db
+		_effect.gain = state_db + duck_db
 
 
 func _something_cuts_through() -> bool:
@@ -108,6 +109,22 @@ func _something_cuts_through() -> bool:
 		elif voice.is_inside_tree() and voice.get(&"playing") and is_cut_through(voice.get(&"stream")):
 			found = true
 	return found
+
+
+## A compressor at ratio 1 is a plain gain. Not an `AudioEffectAmplify`: the `Music` bus's Amplify is the
+## short duck (`AudioBuses.music_duck`), which must read 0 dB at rest.
+func _find_or_add_gain() -> AudioEffectCompressor:
+	var bus: int = AudioBusesScript.find_bus_index(AudioBusesScript.BUS_MUSIC)
+	for i: int in range(AudioServer.get_bus_effect_count(bus)):
+		var found: AudioEffect = AudioServer.get_bus_effect(bus, i)
+		if found.resource_name == EFFECT_NAME:
+			return found as AudioEffectCompressor
+	var effect := AudioEffectCompressor.new()
+	effect.resource_name = EFFECT_NAME
+	effect.ratio = 1.0
+	effect.threshold = 0.0
+	AudioServer.add_bus_effect(bus, effect)
+	return effect
 
 
 func _find_or_add_effect(bus_name: StringName, effect_name: String) -> AudioEffectAmplify:
