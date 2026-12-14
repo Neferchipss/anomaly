@@ -9,6 +9,8 @@ extends CanvasLayer
 
 signal closed()
 
+const GearPageScript := preload("res://ui/codex/gear_page.gd")
+
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const UNKNOWN := "???"
 const NOT_MET := "NOT MET YET"
@@ -51,6 +53,10 @@ var _pad_armed: JoyButton = JOY_BUTTON_INVALID
 var _view: EnemyModelView
 var _shown_id: StringName = &""
 var _shown_met: bool = false
+## The GEAR page (#2299) and the header button that swaps between it and the enemies.
+var _gear: GearPageScript
+var _gear_button: MetalPlate
+var _gear_open: bool = false
 
 
 func _ready() -> void:
@@ -83,10 +89,12 @@ func _ready() -> void:
 		_rows[i].focus_neighbor_bottom = _rows[i].get_path_to(down)
 		_rows[i].focus_neighbor_left = NodePath(".")
 		_rows[i].focus_neighbor_right = NodePath(".")
+	_build_gear()
 	_back.focus_neighbor_top = _back.get_path_to(_rows[_rows.size() - 1])
 	_back.focus_neighbor_bottom = _back.get_path_to(_rows[0])
 	_back.focus_neighbor_left = NodePath(".")
 	_back.focus_neighbor_right = NodePath(".")
+	_wire_gear(false)
 	UiSfx.hook(self)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
@@ -103,6 +111,7 @@ func open() -> void:
 		var met: bool = codex.call(&"has_seen", entry["id"])
 		_rows[i].text = str(entry["name"]) if met else NOT_MET
 		_rows[i].kind = "steel" if met else "shut"
+	show_gear(false)
 	visible = true
 	_shown_id = &""
 	_rows[0].grab_focus()
@@ -114,10 +123,84 @@ func close() -> void:
 		return
 	visible = false
 	_pad_armed = JOY_BUTTON_INVALID
+	_gear.stop()
 	_view.clear()
 	_shown_id = &""
 	_callouts.queue_redraw()
 	closed.emit()
+
+
+func gear_page() -> GearPageScript:
+	return _gear
+
+
+func is_gear_open() -> bool:
+	return _gear_open
+
+
+## Swaps between the enemy list and the GEAR page.
+func show_gear(on: bool) -> void:
+	_gear_open = on
+	_gear_button.text = "ENEMIES" if on else "GEAR"
+	_list.visible = not on
+	_gear.rows.visible = on
+	_gear.visible = on
+	for node: Control in [_view_slot, _callouts, %NameLabel.get_parent(), _info.get_parent()]:
+		node.visible = not on
+	_wire_gear(on)
+	if not on:
+		_gear.stop()
+	if not visible:
+		return
+	if on:
+		_gear.refresh()
+	else:
+		_shown_id = &""
+		_rows[0].grab_focus()
+		select(entries[0]["id"])
+
+
+func _build_gear() -> void:
+	_gear = GearPageScript.new()
+	_gear.name = "Gear"
+	_gear.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gear.visible = false
+	_root.add_child(_gear)
+	var left: Control = _list.get_parent()
+	_gear.rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_gear.rows.visible = false
+	left.add_child(_gear.rows)
+	left.move_child(_gear.rows, _list.get_index() + 1)
+	_gear_button = MetalPlate.new()
+	_gear_button.name = "GearButton"
+	_gear_button.text = "GEAR"
+	_gear_button.kind = "rust"
+	_gear_button.seed = 17
+	_gear_button.add_theme_font_size_override(&"font_size", 20)
+	_gear_button.position = Vector2(252.0, 30.0)
+	_gear_button.size = Vector2(120.0, 52.0)
+	_gear_button.pressed.connect(func() -> void: show_gear(not _gear_open))
+	_root.add_child(_gear_button)
+
+
+## Up and down run GEAR button, the page's rows, BACK, and round again.
+func _wire_gear(gear: bool) -> void:
+	var list: Array[Button] = []
+	if gear:
+		for row: Node in _gear.rows.get_children():
+			list.append(row as Button)
+	else:
+		for row: MetalPlate in _rows:
+			list.append(row)
+	var ring: Array[Button] = [_gear_button]
+	ring.append_array(list)
+	ring.append(_back)
+	for i: int in ring.size():
+		var button: Button = ring[i]
+		button.focus_neighbor_top = button.get_path_to(ring[i - 1])
+		button.focus_neighbor_bottom = button.get_path_to(ring[(i + 1) % ring.size()])
+		button.focus_neighbor_left = NodePath(".")
+		button.focus_neighbor_right = NodePath(".")
 
 
 func select(id: StringName) -> void:
@@ -170,7 +253,7 @@ func model_view() -> EnemyModelView:
 ## each present only while that note shows and the point faces the camera.
 func callout_ends() -> Dictionary:
 	var ends: Dictionary = {}
-	if not visible or not _shown_met:
+	if not visible or _gear_open or not _shown_met:
 		return ends
 	if _weak_note.visible:
 		var points: PackedVector3Array = _view.weak_points()

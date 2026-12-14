@@ -1,0 +1,16 @@
+{
+  "scene": "res://levels/level3/level_3.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 20,
+  "shots": [
+    {"name": "task-2312-y1-yard-entry", "position": [0.0, 10.2, -45.0], "look_at": [0.0, 7.5, -90.0], "fov": 85},
+    {"name": "task-2312-y2-yard-north", "position": [-2.0, 6.7, -72.0], "look_at": [3.0, 11.0, -95.5], "fov": 85},
+    {"name": "task-2312-y5-over-wall", "position": [0.0, 24.0, -71.0], "look_at": [-30.0, 20.0, -90.0], "fov": 85},
+    {"name": "task-2312-y6-top", "position": [0.0, 45.0, -52.0], "look_at": [0.0, 5.0, -76.0], "fov": 80},
+    {"name": "task-2312-y7-terrace-sw", "position": [-10.0, 6.7, -60.0], "look_at": [-24.0, 5.5, -52.0], "fov": 85},
+    {"name": "task-2312-y9-west-bunker", "position": [-9.0, 6.7, -76.0], "look_at": [-22.0, 8.0, -87.0], "fov": 85}
+  ]
+}

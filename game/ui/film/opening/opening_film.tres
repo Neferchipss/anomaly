@@ -295,6 +295,7 @@ start = 61.10
 [resource]
 script = ExtResource("1")
 shots = Array[ExtResource("2")]([SubResource("s01"), SubResource("s02"), SubResource("s03"), SubResource("s04"), SubResource("s05a"), SubResource("s05b"), SubResource("s06"), SubResource("s07"), SubResource("s08a"), SubResource("s08b"), SubResource("s09a"), SubResource("s09b"), SubResource("s09c"), SubResource("s10"), SubResource("s11"), SubResource("s13"), SubResource("s14")])
-music_path = "res://audio/cinematic/film/opening_score.ogg"
+music_path = "res://audio/cinematic/film/opening_music.ogg"
+sfx_path = "res://audio/cinematic/film/opening_sfx.ogg"
 lines = Array[ExtResource("4")]([SubResource("line01"), SubResource("line02"), SubResource("line03"), SubResource("line04"), SubResource("line05"), SubResource("line06"), SubResource("line07"), SubResource("line08"), SubResource("line09"), SubResource("line10"), SubResource("line11"), SubResource("line12"), SubResource("line13"), SubResource("line14"), SubResource("line15")])
 subtitles = Array[ExtResource("3")]([SubResource("sub01"), SubResource("sub02"), SubResource("sub03"), SubResource("sub04"), SubResource("sub05"), SubResource("sub06"), SubResource("sub07"), SubResource("sub08"), SubResource("sub09"), SubResource("sub10"), SubResource("sub11"), SubResource("sub12"), SubResource("sub13"), SubResource("sub14"), SubResource("sub15")])

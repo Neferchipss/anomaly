@@ -1,0 +1,10 @@
+{
+  "scene": "res://tests/proof/gap_secret_proof.tscn",
+  "output_dir": "res://proof_out",
+  "plain": true,
+  "initial_settle_frames": 180,
+  "shots": [
+    { "name": "task-2310-open-after", "position": [33.43, -8.2, -246.17], "look_at": [38.38, -8.7, -241.22], "settle_frames": 20 },
+    { "name": "task-2310-side-open", "position": [28.82, -7.8, -240.85], "look_at": [40.15, -8.8, -240.87], "settle_frames": 20 }
+  ]
+}

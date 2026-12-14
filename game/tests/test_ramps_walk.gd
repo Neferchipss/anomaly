@@ -39,6 +39,11 @@ func test_boss_hall_ramps() -> void:
 func _walk_all(path: String, ramps: Array) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var scene: Node3D = (load(path) as PackedScene).instantiate() as Node3D
+	# The fights stay asleep: since #2295 an arena starts for a player who is simply inside it, and its enemies
+	# shove the walker off the ramp this test is measuring.
+	for node: Node in scene.find_children("*", "Node3D", true, false):
+		if node is Arena:
+			node.process_mode = Node.PROCESS_MODE_DISABLED
 	tree.root.add_child(scene)
 	for i: int in 4:
 		await tree.physics_frame

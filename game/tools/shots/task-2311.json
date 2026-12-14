@@ -1,0 +1,38 @@
+{
+ "scene": "res://tests/fixtures/task_2293_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1280,
+ "height": 720,
+ "initial_settle_frames": 30,
+ "default_settle_frames": 8,
+ "shots": [
+  {
+   "name": "task-2311-after-h1-baz-se",
+   "position": [
+    0,
+    26,
+    -45
+   ],
+   "look_at": [
+    40,
+    -5,
+    -75
+   ],
+   "fov": 90
+  },
+  {
+   "name": "task-2311-after-h3-pl-n",
+   "position": [
+    0,
+    26,
+    -106
+   ],
+   "look_at": [
+    10,
+    -8,
+    -160
+   ],
+   "fov": 90
+  }
+ ]
+}

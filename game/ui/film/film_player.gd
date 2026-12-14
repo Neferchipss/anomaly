@@ -56,6 +56,7 @@ var _anim: AnimationPlayer
 var _anim_at: float = 0.0
 var _anim_start: float = 0.0
 var _music: AudioStreamPlayer
+var _sfx: AudioStreamPlayer
 var _voices: Array[AudioStreamPlayer] = []
 var _pending: Array[FilmLine] = []
 var _held: Dictionary = {}
@@ -177,6 +178,10 @@ func music_player() -> AudioStreamPlayer:
 	return _music
 
 
+func sfx_player() -> AudioStreamPlayer:
+	return _sfx
+
+
 func voice_players() -> Array[AudioStreamPlayer]:
 	return _voices
 
@@ -275,6 +280,10 @@ func _begin() -> void:
 	if stream != null:
 		_music = _sound_player(stream, AudioBuses.resolve_bus_name(AudioBuses.BUS_MUSIC))
 		_music.play()
+	var effects: AudioStream = _load_sound(film.sfx_path)
+	if effects != null:
+		_sfx = _sound_player(effects, AudioBuses.resolve_bus_name(AudioBuses.BUS_SFX))
+		_sfx.play()
 	_update()
 	if film.shots.is_empty():
 		_finish(true)
@@ -462,6 +471,8 @@ func _finish(played_out: bool) -> void:
 	if not keep:
 		if _music != null:
 			_music.stop()
+		if _sfx != null:
+			_sfx.stop()
 		# The last picture stays up, frozen, until the owner frees the player.
 		_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	else:
@@ -493,6 +504,10 @@ func _reset() -> void:
 		_music.stop()
 		_music.queue_free()
 		_music = null
+	if _sfx != null:
+		_sfx.stop()
+		_sfx.queue_free()
+		_sfx = null
 	_anim = null
 	index = -1
 	time = 0.0
