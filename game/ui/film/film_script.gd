@@ -5,6 +5,8 @@ extends Resource
 ## In playing order, `start` rising.
 @export var shots: Array[FilmShot] = []
 @export_file("*.ogg", "*.wav", "*.mp3") var music_path: String = ""
+## Effects, as long as the film; played with the music, on the SFX bus.
+@export_file("*.ogg", "*.wav", "*.mp3") var sfx_path: String = ""
 @export var lines: Array[FilmLine] = []
 @export var subtitles: Array[FilmSubtitle] = []
 ## The fade out at the very end. Keep `HARD` when the game takes over from the last camera.
