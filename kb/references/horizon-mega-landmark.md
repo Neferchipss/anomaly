@@ -52,6 +52,6 @@ Used by: #284
 ## The fallen machine (#2065)
 - Sky share is measured on the standing BODY (100 model units), not on the torn-off arm: an arm in the air took most of the height and left a tiny body. L1 0.35, L2 0.50, L3 0.65.
 - Nothing floats: every part touches the ground or something that does (`settle` in `art-src/props/wreck_team/build_wreck_team.py`).
-- Level walls decide how much is seen. They reach about 19 degrees from inside the L3 arenas, so the base height in the level (75 m in L1 and L2, 90 m in L3) matters as much as the scale.
+- Level walls decide how much is seen. They reach about 19 degrees from inside the L3 arenas, so the base height in the level (75 m in L1 and L2, 130 m in L3) matters as much as the scale.
 - The dead pump beats twice every 2.4 s in Amber (`beat` signal, `set_alive`); darkening `lit_color` also removes the halo.
 - Black cables: the model's own run along the sand; with `ridge` on, those stop at the ridge and ribbons on its face carry on towards the viewer.
