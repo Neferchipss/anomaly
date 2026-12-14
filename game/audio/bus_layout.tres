@@ -1,10 +1,8 @@
 [gd_resource type="AudioBusLayout" load_steps=4 format=3]
 
-[sub_resource type="AudioEffectLimiter" id="AudioEffectLimiter_master"]
+[sub_resource type="AudioEffectHardLimiter" id="AudioEffectLimiter_master"]
 resource_name = "MasterLimiter"
-ceiling_db = -0.5
-threshold_db = -1.0
-soft_clip_db = 1.0
+ceiling_db = -1.5
 
 [sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_sfx"]
 resource_name = "SfxGlueCompressor"
@@ -48,5 +46,5 @@ bus/4/name = &"Ambience"
 bus/4/solo = false
 bus/4/mute = false
 bus/4/bypass_fx = false
-bus/4/volume_db = 0.0
+bus/4/volume_db = 8.0
 bus/4/send = &"SFX"
