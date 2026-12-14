@@ -20,6 +20,10 @@ config/version="0.1.0"
 run/main_scene="res://ui/menu/main_menu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
+config/windows_native_icon="res://icon.ico"
+; Plain black until the title: never the engine logo (#2078).
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0, 0, 0, 1)
 
 [audio]
 
