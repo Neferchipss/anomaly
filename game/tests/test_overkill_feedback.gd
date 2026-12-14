@@ -110,7 +110,9 @@ func test_rage_gain_uses_the_clamped_damage() -> void:
 	world.add_child(rage)
 	var pair: Array = _target(20.0, world)
 	_shoot(pair[0], pair[1], 500.0, true, true)
-	var expected: float = minf(20.0 * Tune.data.rage_gain_per_weakpoint_damage, Tune.data.rage_max)
+	# plus the D-008 bonus for the weakpoint kill
+	var expected: float = minf(20.0 * Tune.data.rage_gain_per_weakpoint_damage
+			+ Tune.data.rage_gain_weakpoint_kill, Tune.data.rage_max)
 	if not is_equal_approx(rage.meter, expected):
 		fail("Rage gain should use the clamped 20 damage: expected %s, got %s" % [expected, rage.meter])
 	world.get_parent().remove_child(world)

@@ -100,12 +100,17 @@ func test_successful_parry_hit_stop_is_0_15_s_as_tuned_and_as_felt() -> void:
 	if claw == null:
 		_done()
 		return
+	# #2046: parrying a swipe as it lands is now a perfect parry (0.22 s). This test is about the
+	# normal one, so no press counts as perfect while it runs.
+	var perfect_window_s: float = Tune.data.parry_perfect_window_s
+	Tune.data.parry_perfect_window_s = -1.0
 	if not bool(_parry.call(&"press")):
 		fail("Parry.press() was refused while the Claw's first swipe was striking")
 	for i: int in 30:
 		await _ticks(1)
 		if parry_at_usec[0] != 0:
 			break
+	Tune.data.parry_perfect_window_s = perfect_window_s
 	if parry_at_usec[0] == 0:
 		fail("the parry never succeeded, so there is no hit-stop to measure")
 		_done()

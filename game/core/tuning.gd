@@ -335,7 +335,7 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 6.0, 0.1) var jackal_claw_hit_reach_m: float = 2.7
 @export_range(1.0, 100.0, 1.0) var jackal_claw_swipe_damage: float = 12.0
 ## Cyan (#36f0ff) parryable telegraph duration on each swipe of the 2-swipe combo.
-@export_range(0.15, 2.0, 0.05) var jackal_claw_swipe_tell_s: float = 0.5
+@export_range(0.15, 2.0, 0.05) var jackal_claw_swipe_tell_s: float = 0.55
 ## Active claw strike duration per swipe.
 @export_range(0.03, 0.5, 0.01) var jackal_claw_swipe_active_s: float = 0.1
 ## Brief gap between swipe 1 active finish and swipe 2 tell start.
@@ -383,7 +383,7 @@ var aim_assist_slowdown: float:
 ## and is freed this long after the kill.
 @export_range(0.8, 4.0, 0.05) var brute_death_collapse_s: float = 1.4
 ## Brute part 2. Charge (only after the drum broke): lowered-head wind-up, then a straight run.
-@export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.8
+@export_range(0.2, 2.0, 0.05) var brute_charge_windup_s: float = 0.9
 @export_range(4.0, 25.0, 0.5) var brute_charge_speed_mps: float = 12.0
 ## A charge that hits nothing ends after this distance (trigger distance + 4 m, so it always reaches you).
 @export_range(5.0, 40.0, 0.5) var brute_charge_max_m: float = 26.0
@@ -402,13 +402,13 @@ var aim_assist_slowdown: float:
 ## Barrel backhand: cyan tell, parryable, front arc only.
 @export_range(1.0, 6.0, 0.1) var brute_backhand_range_m: float = 3.0
 @export_range(30.0, 180.0, 1.0) var brute_backhand_arc_deg: float = 110.0
-@export_range(0.2, 2.0, 0.05) var brute_backhand_tell_s: float = 0.6
+@export_range(0.2, 2.0, 0.05) var brute_backhand_tell_s: float = 0.55
 @export_range(1.0, 200.0, 1.0) var brute_backhand_damage: float = 30.0
 @export_range(0.2, 4.0, 0.05) var brute_backhand_parry_stagger_s: float = 1.0
 @export_range(0.5, 8.0, 0.1) var brute_melee_cooldown_s: float = 1.8
 ## Stomp: ground-ring tell, not parryable, knocks the player back.
 @export_range(1.0, 8.0, 0.1) var brute_stomp_range_m: float = 4.0
-@export_range(0.2, 2.0, 0.05) var brute_stomp_tell_s: float = 0.8
+@export_range(0.2, 2.0, 0.05) var brute_stomp_tell_s: float = 0.9
 @export_range(1.0, 200.0, 1.0) var brute_stomp_damage: float = 25.0
 @export_range(1.0, 30.0, 0.5) var brute_stomp_knockback_mps: float = 11.0
 ## Rear tank weakpoint: this much weakpoint damage detonates it.
@@ -447,7 +447,7 @@ var aim_assist_slowdown: float:
 @export_range(1.0, 40.0, 0.5) var herald_cable_pulse_speed: float = 10.0
 ## Close horn blast: starts when the player is within `herald_blast_trigger_m`.
 @export_range(1.0, 10.0, 0.5) var herald_blast_trigger_m: float = 4.0
-@export_range(0.2, 2.0, 0.05) var herald_blast_tell_s: float = 0.7
+@export_range(0.2, 2.0, 0.05) var herald_blast_tell_s: float = 0.9
 @export_range(0.0, 60.0, 1.0) var herald_blast_damage: float = 10.0
 @export_range(0.0, 30.0, 0.5) var herald_blast_knockback_mps: float = 12.0
 @export_range(0.0, 20.0, 0.5) var herald_blast_lift_mps: float = 5.0
@@ -483,7 +483,7 @@ var aim_assist_slowdown: float:
 ## Fraction of the flight, from take-off, during which that homing works.
 @export_range(0.0, 1.0, 0.05) var pouncer_homing_frac: float = 0.6
 ## The thwip and parry chime sound this long before the predicted contact.
-@export_range(0.05, 0.5, 0.01) var pouncer_chime_lead_s: float = 0.15
+@export_range(0.05, 0.5, 0.01) var pouncer_chime_lead_s: float = 0.2
 ## Standing still after landing.
 @export_range(0.0, 3.0, 0.05) var pouncer_recovery_s: float = 0.6
 ## Spin time between a bottle bursting and the explosion.
@@ -546,8 +546,14 @@ var aim_assist_slowdown: float:
 @export_range(0.02, 1.0, 0.01) var enemy_weakpoint_flash_s: float = 0.14
 ## Duration (seconds) of the body hit flash.
 @export_range(0.02, 1.0, 0.01) var enemy_body_flash_s: float = 0.08
+## D-008 (c) warning ladder, cue onset to contact (`TellLadder`, `test_tell_ladder.gd`): fast cyan.
+@export_range(0.3, 1.0, 0.05) var enemy_tell_fast_s: float = 0.55
+## Committed cyan: the Pouncer leap, the Kite harpoon and the boss plasma bolt light up this long before contact.
+@export_range(0.5, 1.2, 0.05) var enemy_tell_committed_s: float = 0.75
+## Every cyan warning ends with this build-up: the pulse rate doubles and the glint jumps.
+@export_range(0.05, 0.4, 0.01) var enemy_tell_crescendo_s: float = 0.2
 ## Default lead duration (seconds) for the cyan `#36f0ff` parry tell.
-@export_range(0.1, 3.0, 0.05) var enemy_parry_tell_lead_s: float = 0.45
+@export_range(0.1, 3.0, 0.05) var enemy_parry_tell_lead_s: float = 0.55
 ## Pulse rate (Hz) of the cyan parry tell glow and glint.
 @export_range(1.0, 30.0, 0.5) var enemy_parry_tell_pulse_hz: float = 14.0
 ## Gravity applied to enemies launched by knockback.
@@ -586,8 +592,18 @@ var aim_assist_slowdown: float:
 @export_range(0.02, 1.0, 0.01) var enemy_audio_pool_refresh_s: float = 0.10
 
 @export_group("Arena")
-## Fraction of the current wave left alive that triggers the next wave (~20%).
+## The next wave starts when the arena's live threat is at or below this fraction of the current wave's threat (~20%).
 @export_range(0.0, 1.0, 0.05) var arena_wave_advance_ratio: float = 0.2
+## Threat weights (D-008 b): a living heavy holds the next wave.
+@export_range(1, 20, 1) var threat_weight_claw: int = 1
+@export_range(1, 20, 1) var threat_weight_pouncer: int = 1
+@export_range(1, 20, 1) var threat_weight_kite: int = 2
+@export_range(1, 20, 1) var threat_weight_herald: int = 3
+@export_range(1, 20, 1) var threat_weight_brute: int = 6
+## In the last wave, this many enemies or fewer hunt the player (D-008 d).
+@export_range(0, 8, 1) var arena_hunt_remaining: int = 2
+## A hunting enemy comes within this distance of the player and into view.
+@export_range(4.0, 30.0, 0.5) var arena_hunt_distance_m: float = 10.0
 ## Seconds between consecutive enemy spawns from the same SpawnChute within a wave.
 @export_range(0.0, 2.0, 0.05) var arena_spawn_stagger_s: float = 0.25
 ## Most non-chute enemies an arena instantiates per frame, so a big wave never lands in one frame (#787).
@@ -654,6 +670,20 @@ var aim_assist_slowdown: float:
 ## Real seconds of freeze on a parry (0 turns it off).
 @export var parry_hitstop_s: float = 0.15
 @export var parry_hitstop_time_scale: float = 0.05
+## A hit landing this soon after the press is a perfect parry.
+@export var parry_perfect_window_s: float = 0.06
+@export var parry_perfect_rage_gain: float = 4.0
+@export var parry_perfect_hitstop_s: float = 0.22
+## Perfect parries this close together count up (x2, x3).
+@export var parry_perfect_streak_s: float = 4.0
+## Real seconds the black and white impact panel holds.
+@export var parry_perfect_panel_s: float = 0.1
+@export var parry_perfect_word_s: float = 0.5
+## Field-of-view punch in degrees, scaled by the camera-shake option.
+@export var parry_perfect_punch_deg: float = 4.0
+## Metres an enemy's model is knocked back by a parry and a perfect one.
+@export var parry_knock_m: float = 0.3
+@export var parry_perfect_knock_m: float = 0.55
 ## Parry screen-edge flash (#746); the Options reduce_flashing setting also turns it off.
 @export var parry_flash_enabled: bool = true
 ## Camera trauma a parry requests.
@@ -715,6 +745,10 @@ var aim_assist_slowdown: float:
 ## Meter gained per point of weakpoint damage actually dealt by the gun (D-002).
 @export_range(0.0, 1.0, 0.01) var rage_gain_per_weakpoint_damage: float = 0.1
 @export_range(0.0, 100.0, 0.5) var rage_gain_parry: float = 8.0
+## D-008 (a): extra Rage when the killing hit is a weakpoint hit, on top of the damage rule.
+@export_range(0.0, 100.0, 0.5) var rage_gain_weakpoint_kill: float = 4.0
+## D-008 (a): meter value on entering (or retrying) the Windmill Basin, where Rage unlocks.
+@export_range(0.0, 100.0, 1.0) var rage_unlock_arena_start: float = 50.0
 @export_range(0.0, 60.0, 0.5) var rage_drain_delay_s: float = 6.0
 @export_range(0.0, 100.0, 0.5) var rage_drain_per_s: float = 5.0
 @export_range(0.0, 100.0, 1.0) var rage_drain_floor: float = 50.0
@@ -1122,10 +1156,11 @@ var aim_assist_slowdown: float:
 @export_range(10.0, 5000.0, 10.0) var boss_iris_hp: float = 500.0
 ## Height of the cable anchors at the ring girder (m); DESIGN says 16-17.
 @export_range(10.0, 22.0, 0.5) var boss_anchor_height_m: float = 16.5
-## Arm attack tells (s) from DESIGN.md: slam circle 1.2, sweep wind-up 1.0, cyan jab 0.6.
-@export_range(0.2, 3.0, 0.05) var boss_slam_tell_s: float = 1.2
+## Arm attack wind-ups (s): slam circle, sweep, cyan jab. Each is on a step of `TellLadder` (the jab and slam
+## land half a `strike_s` after the wind-up).
+@export_range(0.2, 3.0, 0.05) var boss_slam_tell_s: float = 1.1
 @export_range(0.2, 3.0, 0.05) var boss_sweep_tell_s: float = 1.0
-@export_range(0.2, 3.0, 0.05) var boss_jab_tell_s: float = 0.6
+@export_range(0.2, 3.0, 0.05) var boss_jab_tell_s: float = 0.475
 ## Pause between one arm attack ending and the next starting (s).
 @export_range(0.0, 6.0, 0.1) var boss_arm_gap_s: float = 1.5
 ## Seconds into Phase 1 after which a second arm may attack at once ("a second joins late").
@@ -1192,7 +1227,7 @@ var aim_assist_slowdown: float:
 ## Default drop from the anchor to the core when the controller sets no core point (m).
 @export_range(4.0, 30.0, 0.5) var boss_cable_hang_m: float = 14.0
 ## The groan and tightening before a pendulum swing.
-@export_range(0.3, 4.0, 0.1) var boss_cable_groan_s: float = 1.5
+@export_range(0.3, 4.0, 0.1) var boss_cable_groan_s: float = 1.2
 ## How far a taut cable's segments shake sideways (m).
 @export_range(0.0, 0.5, 0.01) var boss_cable_taut_shake_m: float = 0.06
 ## Cyan flash on the cable tip before a lash (D-004: 0.5 s).

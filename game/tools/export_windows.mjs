@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Windows release build: exports build/windows/Anomaly.exe and zips it to build/Anomaly-windows.zip.
+// Windows release build: exports build/windows/DEADPUMP.exe and zips it to build/DEADPUMP-windows.zip.
 //   node game/tools/export_windows.mjs
 //   node game/tools/export_windows.mjs --smoke   then smoke-test the exe (game/tools/smoke_windows.mjs): title, then Level 1 for ~10 s; prints PASS or FAIL, exit 0 or 1
 // Needs Godot (GODOT_BIN, else PATH, else C:\Tools\Godot) and its export templates. Never downloads anything.
@@ -13,8 +13,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const game = join(root, 'game');
 const build = join(root, 'build');
 const outDir = join(build, 'windows');
-const exe = join(outDir, 'Anomaly.exe');
-const zip = join(build, 'Anomaly-windows.zip');
+const exe = join(outDir, 'DEADPUMP.exe');
+const zip = join(build, 'DEADPUMP-windows.zip');
 
 function die(msg) { console.error(`export_windows: ${msg}`); process.exit(1); }
 
@@ -70,10 +70,10 @@ if (zipped.status !== 0 || !existsSync(zip)) die('could not zip build/windows/.'
 const size = (f) => `${(statSync(f).size / 1048576).toFixed(1)} MB`;
 console.log('\nbuild/windows/');
 for (const f of readdirSync(outDir)) console.log(`  ${f}  ${size(join(outDir, f))}`);
-console.log(`build/Anomaly-windows.zip  ${size(zip)}`);
+console.log(`build/DEADPUMP-windows.zip  ${size(zip)}`);
 
 if (process.argv.includes('--smoke')) {
-  console.log('\nsmoke test of build/windows/Anomaly.exe');
+  console.log('\nsmoke test of build/windows/DEADPUMP.exe');
   const { smoke } = await import('./smoke_windows.mjs');
   process.exit(await smoke());
 }

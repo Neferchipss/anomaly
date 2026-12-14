@@ -120,7 +120,7 @@ func _build_overlay() -> void:
 	panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "ANOMALY // TASK #176 — BOT BALANCE RUNNER"
+	title.text = "DEADPUMP // TASK #176 — BOT BALANCE RUNNER"
 	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 1.0))
 	vbox.add_child(title)

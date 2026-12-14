@@ -84,10 +84,11 @@ func test_lash_clip_follows_the_tell_then_the_strike() -> void:
 		fail("the lash tell should play the 'lash' clip, plays '%s'" % anim.assigned_animation)
 	if absf(anim.current_animation_position - 0.25) > 0.02:
 		fail("half way through the %.1f s tell the clip should be at 0.25 s, is at %.3f" % [tell, anim.current_animation_position])
+	_step(cable, tell * 0.4) # D-008 (c): the cyan lights late in the wind-up, 0.55 s before contact
 	var body := cable.get_node("Segments/Rig").find_child("boss_siphon_cable", true, false) as MeshInstance3D
 	if body.material_overlay == null:
 		fail("the rig should carry the cyan parry-tell overlay during the tell")
-	_step(cable, tell * 0.5 + 0.02)
+	_step(cable, tell * 0.1 + 0.02)
 	if cable.state != BossCable.State.SWING:
 		fail("the cable should be swinging after the tell, is in state %d" % cable.state)
 	if anim.current_animation_position < 0.5:
