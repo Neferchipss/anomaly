@@ -1,6 +1,6 @@
 extends RefCounted
 ## Headless tests for the Brute's tracking gatling (Task #747): a stationary player at 15 m takes
-## 20-35 damage per sweep, one strafing at 8 m/s takes 12 or less, 2.2 m cover takes 0, the sweep
+## 20-35 damage per sweep, one strafing at 8 m/s takes 18 or less (#2253: it tracks harder), 2.2 m cover takes 0, the sweep
 ## lasts 2.0 s and the aim never turns faster than 30 deg/s. #1602: the drawn tracer tilts toward a
 ## target above the Brute and stays level on flat ground; the damage does not change.
 
@@ -32,14 +32,14 @@ func test_stationary_takes_20_to_35() -> void:
 		fail("stationary player should take 20-35 per sweep, took %s" % r.damage)
 
 
-func test_strafing_takes_12_or_less() -> void:
+func test_strafing_takes_less_than_standing() -> void:
 	var worst: float = 0.0
 	for speed: float in [8.0, -8.0]:
 		var r: Dictionary = await _run_sweep(speed, false)
 		print("[gatling table] strafing %s m/s: %s damage" % [speed, r.damage])
 		worst = maxf(worst, r.damage)
-	if worst > 12.0:
-		fail("a player strafing at 8 m/s should take 12 or less, took %s" % worst)
+	if worst > 18.0:
+		fail("a player strafing at 8 m/s should take 18 or less, took %s" % worst)
 
 
 func test_cover_takes_zero() -> void:
@@ -86,6 +86,7 @@ func _run_sweep(strafe: float, with_cover: bool, above_muzzle_m: float = NAN) ->
 	var brute: Node3D = BruteScene.instantiate()
 	root.add_child(brute)
 	brute.call(&"set_target", target)
+	brute.set("_charge_cooldown_left", 999.0) # the gun alone: no opening charge (#2253)
 	await _frames(2)
 	if not is_nan(above_muzzle_m):
 		target.global_position.y = (brute.call(&"get_muzzle_position") as Vector3).y + above_muzzle_m

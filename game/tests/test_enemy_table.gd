@@ -52,14 +52,14 @@ func test_pouncer_table() -> void:
 
 
 func test_brute_health_and_tells_table() -> void:
-	_expect("brute_max_health", 1200.0)
+	_expect("brute_max_health", 900.0)
 	_expect("brute_gatling_spinup_s", 1.0)
 	_expect("brute_stomp_tell_s", 0.9)
 
 
 func test_brute_weakpoint_table() -> void:
-	_expect("brute_drum_break_damage", 500.0)
-	_expect("brute_tank_break_damage", 390.0)
+	_expect("brute_drum_break_damage", 375.0)
+	_expect("brute_tank_break_damage", 300.0)
 	_expect("brute_tank_blast_fraction", 0.25)
 	_expect("brute_tank_stagger_s", 3.0)
 	_expect("brute_charge_stun_s", 2.0)
@@ -74,11 +74,11 @@ func test_scrap_kite_table() -> void:
 
 
 func test_herald_table() -> void:
-	_expect("herald_max_health", 220.0)
+	_expect("herald_max_health", 480.0)
 	_expect("herald_max_cables", 3)
-	_expect("herald_cable_range_m", 15.0)
+	_expect("herald_cable_range_m", 20.0)
 	_expect("herald_cabled_body_scale", 0.25)
-	_expect("herald_crown_break_damage", 150.0)
+	_expect("herald_crown_break_damage", 375.0)
 	_expect("herald_blast_trigger_m", 4.0)
 	_expect("herald_blast_tell_s", 0.9)
 

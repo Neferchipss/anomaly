@@ -1,0 +1,14 @@
+{
+  "scene": "res://levels/level2/proof/task_2258_proof.tscn",
+  "output_dir": "res://proof_out",
+  "plain": true,
+  "initial_settle_frames": 60,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-2258-warmup", "position": [-4.0, 5.0, -3.0], "look_at": [-13.0, 1.0, -10.5], "fov": 65, "settle_frames": 90 },
+    { "name": "task-2258-container-before", "position": [-4.0, 5.0, -3.0], "look_at": [-13.0, 1.0, -10.5], "fov": 65 },
+    { "name": "task-2258-container-after", "position": [296.0, 5.0, -3.0], "look_at": [287.0, 1.0, -10.5], "fov": 65 },
+    { "name": "task-2258-derrick-before", "position": [6.0, 30.0, 626.0], "look_at": [-14.0, 12.0, 594.0], "fov": 70 },
+    { "name": "task-2258-derrick-after", "position": [306.0, 30.0, 626.0], "look_at": [286.0, 12.0, 594.0], "fov": 70 }
+  ]
+}

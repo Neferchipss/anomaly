@@ -31,6 +31,7 @@ func test_standing_behind_is_answered_within_a_few_seconds() -> void:
 	var brute: Brute = BruteScene.instantiate()
 	root.add_child(brute)
 	brute.set_target(target)
+	brute.set("_charge_cooldown_left", 999.0) # the gun alone: no opening charge (#2253)
 	await _physics_frames(2)
 	brute.start_gatling_now()
 	var guard: int = 0
@@ -90,7 +91,7 @@ func test_circling_at_run_speed_is_not_hit_every_time() -> void:
 
 
 func test_rear_tank_weak_point_is_unchanged() -> void:
-	if not is_equal_approx(Tune.data.brute_tank_break_damage, 390.0):
+	if not is_equal_approx(Tune.data.brute_tank_break_damage, 300.0):
 		fail("rear tank health changed: %s" % Tune.data.brute_tank_break_damage)
 
 
