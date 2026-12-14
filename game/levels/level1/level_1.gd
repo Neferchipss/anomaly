@@ -11,6 +11,7 @@ extends Node3D
 ## levels' space, so `_place_layers` moves them with their piece (or, for the dropped connectors, to a new spot).
 
 const InkHullMerge := preload("res://levels/level1/ink_hull_merge.gd")
+const Reveal := preload("res://art/env/level1/l1_reveal_dressing.gd")
 
 ## #1774: each join wall wears the painted material of a wall in the arena beside it
 ## (join wall -> that wall; both relative to this node).
@@ -352,6 +353,10 @@ func _ready() -> void:
 		unlocks.call(&"start_with", START_TOOLS + ToolUnlocks.earned_tools(Progress.shared()))
 	InkHullMerge.merge(self)
 	_build_bounds()
+	# #2154: the walk's picture-only fixes.
+	Reveal.light_yard(get_node_or_null(^"RiggersGap") as Node3D, Reveal.GAP_LIGHTS)
+	Reveal.light_yard(get_node_or_null(^"CrusherPit") as Node3D, Reveal.PIT_LIGHTS)
+	Reveal.paint_over_stand_in_signs(self)
 	_setup_streaming()
 	# Read now: once this level runs, play time counts up and the check no longer holds.
 	if Flyover.is_new_game_start(scene_file_path, get_node_or_null(^"/root/SaveSlots"), Progress.shared()):

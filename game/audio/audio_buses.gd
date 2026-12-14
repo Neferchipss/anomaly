@@ -13,6 +13,9 @@ const BUS_UI := &"UI"
 ## Traversal ambience (#328). Sends to `SFX`, so the effects volume covers it.
 const BUS_AMBIENCE := &"Ambience"
 const REQUIRED_BUSES: Array[StringName] = [BUS_MUSIC, BUS_SFX, BUS_UI]
+const MASTER_CEILING_DB := -2.5
+## Traversal ambience sits this far up, so a quiet connector is near the menus' loudness (#2118).
+const AMBIENCE_DB := 8.0
 const LAYOUT_PATH := "res://audio/bus_layout.tres"
 const DUCK_NAME := "Duck"
 
@@ -32,7 +35,9 @@ static func ensure_loaded() -> bool:
 	_ensure_master_limiter()
 	_ensure_sfx_dynamics()
 	if find_bus_index(BUS_AMBIENCE) == -1:
-		AudioServer.set_bus_send(_ensure_bus_fallback(BUS_AMBIENCE), BUS_SFX)
+		var ambience: int = _ensure_bus_fallback(BUS_AMBIENCE)
+		AudioServer.set_bus_send(ambience, BUS_SFX)
+		AudioServer.set_bus_volume_db(ambience, AMBIENCE_DB)
 	return find_bus_index(BUS_SFX) != -1
 
 
@@ -84,7 +89,8 @@ static func bus_has_limiter(bus_name: StringName) -> bool:
 	for i: int in range(AudioServer.get_bus_effect_count(idx)):
 		if not AudioServer.is_bus_effect_enabled(idx, i):
 			continue
-		if AudioServer.get_bus_effect(idx, i) is AudioEffectLimiter:
+		if AudioServer.get_bus_effect(idx, i) is AudioEffectLimiter \
+				or AudioServer.get_bus_effect(idx, i) is AudioEffectHardLimiter:
 			return true
 	return false
 
@@ -106,10 +112,9 @@ static func _ensure_master_limiter() -> void:
 	var master_idx: int = find_bus_index(BUS_MASTER)
 	if master_idx == -1:
 		return
-	var lim := AudioEffectLimiter.new()
-	lim.ceiling_db = -0.5
-	lim.threshold_db = -1.0
-	lim.soft_clip_db = 1.0
+	var lim := AudioEffectHardLimiter.new()
+	# #2118: true peak stays under -1 dBFS
+	lim.ceiling_db = MASTER_CEILING_DB
 	AudioServer.add_bus_effect(master_idx, lim)
 
 

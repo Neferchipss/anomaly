@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
 [ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
+[ext_resource type="Script" path="res://art/env/level5/l5_dress_joins.gd" id="40_joins"]
+
 [sub_resource type="StandardMaterial3D" id="m_wall"]
 albedo_color = Color(0.24, 0.25, 0.27, 1)
 roughness = 0.75
@@ -122,6 +124,9 @@ material = SubResource("m_wall")
 [node name="StubOpening" type="CSGBox3D" parent="CatwalkPatch/BackWall"]
 operation = 2
 size = Vector3(5.2, 8, 1.4)
+
+[node name="JoinDressing" type="Node3D" parent="."]
+script = ExtResource("40_joins")
 
 [node name="TraversalAmbience" parent="." instance=ExtResource("90_ambience")]
 bed = &"wreck_interior"

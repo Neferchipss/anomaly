@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://audio/combat_audio.gd" id="1_combat_audio"]
 [ext_resource type="PackedScene" path="res://vfx/comic_words/break_fx.tscn" id="2_break_fx"]
 [ext_resource type="Script" path="res://audio/sfx/world_sfx_director.gd" id="3_world_sfx"]
 [ext_resource type="Script" path="res://audio/sfx/move_sfx_director.gd" id="4_move_sfx"]
+[ext_resource type="Script" path="res://audio/music_mix.gd" id="5_music_mix"]
+[ext_resource type="Script" path="res://audio/cinematic_audio.gd" id="6_cinematic"]
 
 [node name="CombatAudio" type="Node"]
 script = ExtResource("1_combat_audio")
@@ -15,3 +17,9 @@ script = ExtResource("3_world_sfx")
 
 [node name="MoveSfx" type="Node" parent="."]
 script = ExtResource("4_move_sfx")
+
+[node name="MusicMix" type="Node" parent="."]
+script = ExtResource("5_music_mix")
+
+[node name="CinematicAudio" type="Node" parent="."]
+script = ExtResource("6_cinematic")

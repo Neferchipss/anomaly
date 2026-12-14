@@ -40,7 +40,7 @@ func _material_for(m: StandardMaterial3D) -> Material:
 		"90,90,105": return Mats.rib()  # m_rib
 		"190,190,210": return Mats.floor_plate()  # m_floor (C5A)
 		"300,300,320": return Mats.grate(_grate_glow())  # m_grate
-		"340,330,320": return Mats.rail()  # m_rail
+		"340,330,320": return Mats.rail_plate()  # m_rail
 		"35,35,40": return Mats.rib_dark()  # m_cable (the real look is the sleeve)
 		"50,50,55": return Mats.rib_dark()  # m_dark
 		"420,400,380": return Mats.surface(Mats.K_WALL, Color(0.40, 0.38, 0.36), Mats.RUST, 0.55, 10.0, "frame")  # m_fuse
