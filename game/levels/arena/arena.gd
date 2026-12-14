@@ -17,6 +17,15 @@ const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 const PREWARM_MAX_WAIT_S := 1.0
 const PREWARM_DEPTH := -200.0
 const THRESHOLD_EPSILON := 0.0001
+
+## The fight also starts for a player who never touches the trigger box (#2295): this far past the entrance door...
+const ENTRY_DEPTH_M := 1.2
+## ...for this long (a moment, so clipping through does not count)...
+const ENTRY_HOLD_S := 0.25
+## ...within the arena: this far round its markers, trigger and doors sideways, and this far under and over them.
+const ENTRY_SIDE_PAD_M := 6.0
+const ENTRY_BELOW_M := 3.0
+const ENTRY_ABOVE_M := 30.0
 ## Two chutes never open in the same instant: building an enemy costs most of a frame, so each
 ## chute spawn starts this far apart from the others (3 physics ticks, #2165).
 const CHUTE_GAP_S := 0.05
@@ -142,6 +151,12 @@ var _no_progress_s: float = 0.0
 var _containment_left: float = 0.0
 ## Seconds with no hit or kill before the last enemies are moved near the player (tests shorten it).
 var last_enemy_hold_limit_s: float = HOLD_LIMIT_S
+var _entry_frames: Array[Transform3D] = []
+var _entry_zone: AABB = AABB()
+var _entry_low: float = 0.0
+var _entry_high: float = 0.0
+var _entry_ready: bool = false
+var _entry_held_s: float = 0.0
 var _bounds_cache: AABB = AABB()
 var _bounds_ready: bool = false
 var _resetting: bool = false
@@ -207,6 +222,7 @@ func refresh_references() -> void:
 
 	_spawn_points.clear()
 	_bounds_ready = false
+	_entry_ready = false
 	_spawn_points_by_name.clear()
 	var checkpoint_node: Node = get_node_or_null(checkpoint_spawn_path)
 	var spawns_container: Node = get_node_or_null(spawn_points_container_path)
@@ -220,6 +236,22 @@ func refresh_references() -> void:
 				_register_spawn_point(child as Marker3D)
 
 	_refresh_pickup_references()
+	if _state == State.IDLE:
+		set_physics_process(true)
+
+
+## Whether a player with their feet at `pos` is inside the arena: past every entrance door (one that starts
+## open) and within the arena's own footprint. False for an arena with no trigger or no entrance door.
+func is_inside_for_entry(pos: Vector3) -> bool:
+	if not _entry_ready:
+		_build_entry_zone()
+	if _entry_frames.is_empty() or pos.y < _entry_low or pos.y > _entry_high:
+		return false
+	for frame: Transform3D in _entry_frames:
+		if (frame.affine_inverse() * pos).z < ENTRY_DEPTH_M:
+			return false
+	var local: Vector3 = _entry_frames[0].affine_inverse() * pos
+	return local.x >= _entry_zone.position.x and local.x <= _entry_zone.end.x and local.z <= _entry_zone.end.z
 
 
 ## Starts the arena encounter (idempotent: ignored if already active or cleared).
@@ -610,7 +642,53 @@ func _order_markers_by_view(markers: Array[Marker3D]) -> Array[Marker3D]:
 	return ordered
 
 
+## One frame per entrance door (z points into the arena) and the footprint measured in the first one, so a
+## turned arena keeps its own shape.
+func _build_entry_zone() -> void:
+	_entry_ready = true
+	_entry_frames.clear()
+	if _trigger == null:
+		return
+	var points: Array[Vector3] = _playable_points()
+	for door: Variant in _doors:
+		if not is_instance_valid(door) or (door as ArenaDoorScript).start_locked:
+			continue
+		var inward: Vector3 = (door as ArenaDoorScript).global_basis.z
+		inward.y = 0.0
+		inward = inward.normalized()
+		if (_trigger.global_position - (door as ArenaDoorScript).global_position).dot(inward) < 0.0:
+			inward = -inward
+		_entry_frames.append(Transform3D(Basis(Vector3.UP.cross(inward), Vector3.UP, inward), (door as ArenaDoorScript).global_position))
+	if _entry_frames.is_empty():
+		return
+	var to_local: Transform3D = _entry_frames[0].affine_inverse()
+	var zone := AABB(to_local * points[0], Vector3.ZERO)
+	_entry_low = points[0].y
+	_entry_high = points[0].y
+	for p: Vector3 in points:
+		zone = zone.expand(to_local * p)
+		_entry_low = minf(_entry_low, p.y)
+		_entry_high = maxf(_entry_high, p.y)
+	_entry_zone = zone.grow(ENTRY_SIDE_PAD_M)
+	_entry_low -= ENTRY_BELOW_M
+	_entry_high += ENTRY_ABOVE_M
+
+
+func _watch_entry(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group(trigger_group) as Node3D
+	if player == null or not is_inside_for_entry(player.global_position):
+		_entry_held_s = 0.0
+		return
+	_entry_held_s += delta
+	if _entry_held_s >= ENTRY_HOLD_S:
+		_entry_held_s = 0.0
+		start_arena.call_deferred(player)
+
+
 func _physics_process(delta: float) -> void:
+	if _state == State.IDLE:
+		_watch_entry(delta)
+		return
 	if _state == State.ACTIVE and not _resetting:
 		_tick_containment(delta)
 	if not _spawn_queue.is_empty() and _state == State.ACTIVE and not _resetting:
@@ -780,6 +858,22 @@ func _start_hunt() -> void:
 func _playable_bounds() -> AABB:
 	if _bounds_ready:
 		return _bounds_cache
+	var points: Array[Vector3] = _playable_points()
+	if points.is_empty():
+		_bounds_cache = AABB(global_position - Vector3(60, 20, 60), Vector3(120, 80, 120))
+	else:
+		var box_all := AABB(points[0], Vector3.ZERO)
+		for p: Vector3 in points:
+			box_all = box_all.expand(p)
+		var pad: float = OUTSIDE_PAD_OPEN_M if _trigger == null and _doors.is_empty() else OUTSIDE_PAD_M
+		_bounds_cache = AABB(box_all.position - Vector3(pad, OUTSIDE_PAD_DOWN_M, pad),
+				box_all.size + Vector3(pad * 2.0, OUTSIDE_PAD_DOWN_M + OUTSIDE_PAD_UP_M, pad * 2.0))
+	_bounds_ready = true
+	return _bounds_cache
+
+
+## Every spawn marker, the trigger's corners and the doors.
+func _playable_points() -> Array[Vector3]:
 	var points: Array[Vector3] = []
 	for marker: Marker3D in _spawn_points:
 		points.append(marker.global_position)
@@ -793,19 +887,10 @@ func _playable_bounds() -> AABB:
 				var xf: Transform3D = (shape as Node3D).global_transform
 				for c: Vector3 in [Vector3(1, 1, 1), Vector3(-1, -1, -1), Vector3(1, -1, 1), Vector3(-1, 1, -1)]:
 					points.append(xf * (box.size * 0.5 * c))
-	for door: ArenaDoorScript in _doors:
-		points.append(door.global_position)
-	if points.is_empty():
-		_bounds_cache = AABB(global_position - Vector3(60, 20, 60), Vector3(120, 80, 120))
-	else:
-		var box_all := AABB(points[0], Vector3.ZERO)
-		for p: Vector3 in points:
-			box_all = box_all.expand(p)
-		var pad: float = OUTSIDE_PAD_OPEN_M if _trigger == null and _doors.is_empty() else OUTSIDE_PAD_M
-		_bounds_cache = AABB(box_all.position - Vector3(pad, OUTSIDE_PAD_DOWN_M, pad),
-				box_all.size + Vector3(pad * 2.0, OUTSIDE_PAD_DOWN_M + OUTSIDE_PAD_UP_M, pad * 2.0))
-	_bounds_ready = true
-	return _bounds_cache
+	for door: Variant in _doors:
+		if is_instance_valid(door):
+			points.append((door as ArenaDoorScript).global_position)
+	return points
 
 
 ## Outside the box, past a wall (too far from any walkable floor) or under the floor.
