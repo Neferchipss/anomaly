@@ -3,7 +3,7 @@ extends RefCounted
 ## to every hook from 8 directions, 3 distances and every floor height under the start (plus a jumping start),
 ## letting go early, halfway or at the end, with and without the landing jump. A case fails when the player
 ## leaves the arena's walls (crossing a wall face means being over or through it) or falls out of the floor.
-## Bazaar (l3_a1) and Killing Yard (l4_a2) belong to other tasks: their escapes are printed, not failed.
+## Killing Yard (l4_a2) belongs to another task: its escapes are printed, not failed.
 
 const DT := 1.0 / 60.0
 const STEPS := 360
@@ -18,8 +18,9 @@ const ARENAS: Dictionary = {
 		"inside": [[-17.0, -15.0, 17.0, 15.0], [-4.6, 15.0, 4.6, 22.0], [-3.0, -22.0, 3.0, -15.0]]},
 	"hanging_derrick": {"level": "res://levels/level2/level_2.tscn", "node": "A2HangingDerrick",
 		"inside": [[-19.0, -17.0, 19.0, 17.0], [-4.6, 17.0, 4.6, 24.0], [-3.0, -24.0, 3.0, -17.0]]},
-	"slanted_bazaar": {"level": "res://levels/level2/level_2.tscn", "node": "A1SlantedBazaar", "report_only": true,
-		"inside": [[-13.0, -23.0, 13.0, 23.5]]},
+	"slanted_bazaar": {"level": "res://levels/level2/level_2.tscn", "node": "A1SlantedBazaar",
+		# the second box is the entry ledge: up to the shut entrance door's face, and you can walk back down (#2274)
+		"inside": [[-13.0, -23.0, 13.0, 23.5], [-2.25, 22.0, 2.25, 24.0]]},
 	"overpass_plaza": {"level": "res://levels/level2/level_2.tscn", "node": "A2OverpassPlaza",
 		"inside": [[-22.0, -19.0, 22.0, 19.0], [-2.8, 19.0, 2.8, 26.2], [-3.1, -27.4, 3.1, -19.0],
 			[6.0, -26.1, 10.0, -19.0]], "octagon": [0.588, 0.809, 22.3]},
