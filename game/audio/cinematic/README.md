@@ -17,3 +17,5 @@ Voice prompt: a tired man in his late sixties, a doctor who has not slept in day
 ## The full-screen opening film (`film/`)
 
 `film/voice/line_01.ogg` to `line_15.ogg`: one recording per subtitle of `game/ui/film/opening/opening_film.tres`, read by the same voice ("Tired Doctor", ElevenLabs Text to Speech v4, stability 50, similarity 75) in one take, cut at its pauses, -17 LUFS. The film plays `film/opening_music.ogg` (Music bus) and `film/opening_sfx.ogg` (SFX bus), both built by `python game/audio/cinematic/film/build_mix.py` from the game's own sounds (and `film/opening_score.ogg`, the first score, now one of its sources). The music is ridden to 9 dB under each line: **if a line or a shot moves, run the script again**, then `godot --headless --path game --import`.
+
+Gotcha when mixing outside the engine: `ffmpeg -ac 2` takes 3 dB off a mono file, Godot plays it at full level in both ears. The voice lines are mono, so measure and mix them undownmixed or the music lands 3 dB off.
