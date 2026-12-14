@@ -77,6 +77,8 @@ Everything on screen that isn't the world: the HUD (segmented Rage bar, Multi-F 
 - `event-bus` (health, ammo, mode, Rage, satchels changed, `player_died`), `input-actions` (core), `restart` (group `&"death_screen"`, `Events.restart_requested`, `Events.player_respawned`).
 
 ## Gotchas
+- Set a `CanvasLayer.layer` **before** `add_child`: the pointer picks controls in the order their layers entered, so a later change draws the screen on top but leaves the clicks with the one under it (#2298).
+- `Input.mouse_mode = CAPTURED`, even for one frame, warps the pointer to the window's centre. A player spawned inside a menu uses `ui/tutorials/demo_body.gd`; keep its `_ready` in step with `Player._ready` (#2298).
 - A `Container` also sorts its internal children: a plate added behind a `PanelContainer` is squeezed into the content margins unless it is stretched back on `sort_children` (`hud_plate.gd`, `test_hud_plates.gd`, #2030).
 - `MetalPlate` / `PlateLabel` set font and font size 26 in `_init`: in a `.tscn` put `script = ...` **above** `theme_override_font_sizes/...`, or the size is silently lost (#2031).
 - A theme colour changed inside a Control's `draw` signal is never repainted (the redraw request is ignored): connect with `CONNECT_DEFERRED` (`ui/kit/metal_plate.gd`, #2014).

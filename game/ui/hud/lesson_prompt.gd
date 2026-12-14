@@ -35,6 +35,10 @@ var _gamepad: bool = false
 var _current: StringName = &""
 var _elapsed: float = 0.0
 var _strong: bool = false
+## Held on the parry lesson's one slowed swing (#2290), and how many parries it has had.
+var _urgent: bool = false
+var _parries: int = 0
+var _parries_needed: int = 0
 var _start: Vector3 = Vector3.INF
 var _satchels: int = -1
 var _threw: bool = false
@@ -87,6 +91,25 @@ func current_id() -> StringName:
 
 func is_done(id: StringName) -> bool:
 	return save_data().has_shown_hint(StringName("lesson_%s" % id))
+
+
+## Takes the prompt down without ending the lesson.
+func hide_step() -> void:
+	_current = &""
+	visible = false
+	text = ""
+
+
+## The parry lesson: time is held, press now.
+func set_urgent(on: bool) -> void:
+	_urgent = on
+	_refresh()
+
+
+func set_parry_count(count: int, needed: int) -> void:
+	_parries = count
+	_parries_needed = needed
+	_refresh()
 
 
 ## Puts up lesson `id` (again is fine: its timer keeps running).
@@ -146,8 +169,14 @@ func text_for(id: StringName, strong: bool = false) -> String:
 			return ("PRESS [%s] TO RELOAD, OR [%s] TO CHANGE WEAPON" if strong else "[%s] RELOAD · [%s] SWAP") \
 					% [_key(&"reload"), _key(&"mode_next")]
 		&"parry":
-			return ("STAND AT THE SWINGING ARM AND PRESS [%s] AS IT FLASHES CYAN" if strong \
+			if _urgent:
+				return "PRESS [%s] NOW" % _key(&"parry")
+			var line: String = ("STAND AT THE GATE, FACE THE CLAW AND PRESS [%s] AS IT FLASHES CYAN" if strong \
 					else "[%s] PARRY THE CYAN FLASH") % _key(&"parry")
+			return line if _parries == 0 else "%s · %d/%d" % [line, _parries, _parries_needed]
+		&"padlock":
+			return ("AIM AT THE AMBER DISC ON THE PADLOCK AND PRESS [%s]" if strong \
+					else "[%s] SHOOT THE PADLOCK") % _key(&"fire")
 		&"grapple":
 			return ("LOOK AT A RING UNTIL IT LIGHTS GREEN, THEN PRESS [%s]" if strong \
 					else "[%s] GRAPPLE TO A RING") % _key(&"grapple")
@@ -174,7 +203,7 @@ func _refresh() -> void:
 	if _current == &"":
 		return
 	text = text_for(_current, _strong)
-	add_theme_font_size_override(&"font_size", STRONG_FONT_SIZE if _strong else FONT_SIZE)
+	add_theme_font_size_override(&"font_size", STRONG_FONT_SIZE if _strong or _urgent else FONT_SIZE)
 
 
 func _card_up() -> bool:

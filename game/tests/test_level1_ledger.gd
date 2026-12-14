@@ -231,7 +231,7 @@ func test_the_grapple_pocket_is_shut_then_opens_with_the_grapple() -> void:
 	unlocks.call(&"unlock", &"grapple")
 	for i: int in 2:
 		await tree.physics_frame
-	var standing := Vector3(0.0, 0.0, -12.0)
+	var standing := Vector3(0.0, 0.0, Level1.TOOL_POCKET_NEW.z) # the street beside the pocket (#2290)
 	var eye: Vector3 = standing + Vector3.UP * 1.6
 	var reach: float = eye.distance_to(hook.global_position)
 	if reach > float(Tune.data.grapple_range_m):

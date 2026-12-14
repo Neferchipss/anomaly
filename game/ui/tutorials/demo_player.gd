@@ -90,7 +90,6 @@ func _build(demo: Dictionary) -> void:
 	_stage.set_script(StageScript)
 	_stage.position = STAGE_ORIGIN
 	_stage.call(&"setup", demo)
-	# the player captures the mouse as it spawns; the menu keeps its cursor
 	_viewport.add_child(_stage)
 	MouseOwnerScript.refresh()
 
