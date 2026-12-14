@@ -1,7 +1,8 @@
 class_name FurnaceFoundryController
 extends Node3D
 ## Level 5 Arena 1 (The Furnace Foundry) scene controller.
-## Fires each `SpawnChute` tell (0.7 s clang + dust) as its wave starts. The two `FurnaceVent`s run
+## Fires each `SpawnChute` tell (0.7 s clang + dust) as its wave starts; a second Brute of the same wave
+## comes `BRUTE_GAP_S` later, with its chute's warning at that moment. The two `FurnaceVent`s run
 ## by themselves on staggered cycles (`Vent_NorthWest` / `Vent_NorthEast`); this script never touches them.
 ## Also holds this hall's Kites at 10-12 m: a Kite measures its own band (6-12 m) from the player's
 ## feet, which from a 6 m ring would carry it up between the trusses.
@@ -11,6 +12,9 @@ const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
 const ArenaWaveSpawnScript := preload("res://levels/arena/arena_wave_spawn.gd")
 const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 
+## Seconds between two Brutes of one wave.
+const BRUTE_GAP_S := 4.0
+const BRUTE_SCENE := "res://enemies/brute/brute.tscn"
 ## Kite height over the hall floor (y = 0). The top stays 1.2 m under the trusses (13 m).
 const KITE_MIN_Y := 10.0
 const KITE_MAX_Y := 11.8
@@ -56,10 +60,27 @@ func get_vents() -> Array[FurnaceVent]:
 func _on_wave_started(started_arena_id: StringName, wave: int) -> void:
 	if _arena == null or started_arena_id != _arena.resolved_arena_id():
 		return
-	_trigger_wave_chute_tells(wave - 1)
+	_trigger_wave_chute_tells(wave - 1, _hold_back_later_brutes())
 
 
-func _trigger_wave_chute_tells(wave_index: int) -> void:
+## Delays every Brute after the first by `BRUTE_GAP_S` each and returns their markers. `Arena` has no
+## per-enemy delay, so this lengthens its pending chute spawns: `wave_started` fires once they are queued.
+## They still count as alive and as threat while they wait.
+func _hold_back_later_brutes() -> Array[StringName]:
+	var held: Array[StringName] = []
+	var brutes: int = 0
+	for pending: ArenaScript.PendingSpawn in _arena._pending_spawns:
+		if pending.scene.resource_path != BRUTE_SCENE:
+			continue
+		if brutes > 0:
+			pending.delay_s += BRUTE_GAP_S * brutes
+			held.append(StringName(pending.marker.name))
+		brutes += 1
+	return held
+
+
+## Previews the tells of the wave's chutes, except `held` ones: those warn when their enemy comes.
+func _trigger_wave_chute_tells(wave_index: int, held: Array[StringName]) -> void:
 	if wave_index < 0 or wave_index >= _arena.waves.size():
 		return
 	var wave_res: ArenaWaveScript = _arena.waves[wave_index]
@@ -71,7 +92,7 @@ func _trigger_wave_chute_tells(wave_index: int) -> void:
 		if entry == null:
 			continue
 		for marker_name: StringName in entry.spawn_marker_names:
-			if triggered.has(marker_name):
+			if triggered.has(marker_name) or held.has(marker_name):
 				continue
 			triggered[marker_name] = true
 			var node: Node = spawns_container.get_node_or_null(NodePath(String(marker_name)))

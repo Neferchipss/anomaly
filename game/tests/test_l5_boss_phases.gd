@@ -387,7 +387,14 @@ func test_anchor_reachability() -> void:
 	if stage == null:
 		return
 	var anchors: Array[Marker3D] = stage.get_ring_anchors()
-	var hooks: Array[Node3D] = stage.get_grapple_hooks()
+	# #2044: the anchors are cut from the Climb's perches, under them, not from the rim hooks
+	var inner := stage.get_node("InnerHooks") as BossInnerHooks
+	stage.phase_waves.clear()
+	stage.phase_fodder_counts.clear()
+	stage.start_phase(2)
+	inner.step(inner.lower_s + 0.1)
+	await _ticks(tree, 2)
+	var hooks: Array[GrapplePoint] = inner.get_hooks()
 	if anchors.size() != 4:
 		fail("expected 4 ring anchors, got %d" % anchors.size())
 	var g: float = Tune.data.player_gravity_mps2
@@ -399,11 +406,12 @@ func test_anchor_reachability() -> void:
 			fail("%s at y=%.2f, want %.1f (16 to 17)" % [a.name, y, Tune.data.boss_anchor_height_m])
 		var best_margin: float = -99.0
 		var best_hook: String = ""
-		for h: Node3D in hooks:
+		for h: GrapplePoint in hooks:
 			var flat: float = Vector2(h.global_position.x - a.global_position.x, h.global_position.z - a.global_position.z).length()
 			if flat > 3.0:
 				continue
-			var apex: float = await _blast_apex(tree, stage, h.global_position, sqrt(2.0 * g * blast))
+			var apex: float = await _blast_apex(tree, stage, h.global_position + Vector3.DOWN * inner.perch_drop_m,
+					sqrt(2.0 * g * blast))
 			var margin: float = apex - y
 			if margin > best_margin:
 				best_margin = margin
@@ -417,8 +425,8 @@ func test_anchor_reachability() -> void:
 			fail("%s has no hook within 3 m of straight below it" % a.name)
 		elif best_margin < 1.0:
 			fail("%s: hook %s + blast jump clears it by only %.2f m (want 1.0+)" % [a.name, best_hook, best_margin])
-		if y + 1.0 > 10.0 + blast:
-			fail("%s is above hook height + satchel blast jump - 1 m" % a.name)
+		if y + 1.0 > inner.hook_height_m - inner.perch_drop_m + blast:
+			fail("%s is above perch height + satchel blast jump - 1 m" % a.name)
 	_cleanup(tree, stage)
 
 

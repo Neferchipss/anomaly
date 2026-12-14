@@ -1,6 +1,6 @@
 extends RefCounted
 ## Headless tests for the Level 2 and 3 arena music (#401): each merged arena scene holds one
-## `CombatMusic` on its own track set, which plays the `arena_l1` files until its own files exist.
+## `CombatMusic` on its own track set and plays that set's own files.
 
 const CombatMusicScript := preload("res://audio/combat_music.gd")
 const TrackSetScript := preload("res://audio/music/music_track_set.gd")
@@ -36,28 +36,24 @@ func test_arena_has_one_music_on_its_set_and_is_silent_at_start() -> void:
 		_cleanup(tree, scene)
 
 
-func test_fallback_to_arena_l1_when_no_files() -> void:
+func test_arenas_play_their_own_files() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	for info: Dictionary in ARENAS:
-		var requested: Resource = load(info.set)
-		for layer: String in ["ambience", "wave1", "wave2", "wave3", "rage"]:
-			if FileAccess.file_exists("%s/%s.ogg" % [info.folder, layer]):
-				fail("%s: %s.ogg exists; this test is for the no-files state" % [info.id, layer])
-				return
-		if requested.call(&"has_audio"):
-			fail("%s: has_audio() true with no files" % info.id)
 		var scene: Node = await _load_scene(tree, info.scene)
 		var music: CombatMusicScript = scene.get_node("CombatMusic")
 		var played: Resource = music.get_track_set()
-		if played.resource_path != L1_SET:
-			fail("%s: expected the arena_l1 fallback, got %s" % [info.id, played.resource_path])
+		if played.resource_path != info.set:
+			fail("%s: expected its own theme, got %s" % [info.id, played.resource_path])
 		var stream: AudioStreamSynchronized = music.get_sync_stream()
 		if stream == null or stream.stream_count != 5:
 			fail("%s: expected 5 synchronized layers" % info.id)
 		else:
 			for i: int in range(5):
-				if stream.get_sync_stream(i) == null:
+				var layer := stream.get_sync_stream(i) as AudioStreamOggVorbis
+				if layer == null:
 					fail("%s: layer %d has no stream" % [info.id, i])
+				elif not layer.loop or absf(layer.get_length() - float(played.call(&"get_loop_duration_s"))) > 0.002:
+					fail("%s: layer %d must loop at exactly 16 bars, is %.3f s" % [info.id, i, layer.get_length()])
 		_cleanup(tree, scene)
 
 
