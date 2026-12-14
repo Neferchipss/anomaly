@@ -19,6 +19,7 @@ const JOINERS := {
 	"end_card": "res://ui/level_clear/level_clear_screen.gd",
 	"enemies": "res://enemies/jackal_claw/jackal_claw.gd",
 	"enemy": "res://enemies/base/enemy_base.gd",
+	"enemy_intro": "res://ui/codex/enemy_intro.gd",
 	"fuse_bank": "res://levels/level5/l5_c5a_breach_intake.tscn",
 	"grapple_ability": "res://player/abilities/grapple.gd",
 	"grapple_point": "res://levels/props/grapple_point.gd",
