@@ -6,27 +6,38 @@ extends Node
 ## (`launch`) starts loading Level 1; the loading cover and the shader warm-up run under the comic. When the comic
 ## ends, its last picture holds until the level is up, then fades off the flyover's first frame. Holding a key
 ## skips the comic and the flyover, straight to the gun coming up. A replay (from the credits) only plays the comic.
+##
+## D-014: the full-screen film (`FILM_PATH`) plays instead once every one of its shots is in the game; until then the
+## comic does. The film has its own flight to the machine and ends in Nine's eyes, so the flyover is skipped after it.
 
 ## Once, when the run is over: in the level (NEW GAME) or back on the title (a replay).
 signal done
 
 const OPENING_PATH := "res://ui/cinematic/opening/opening.tres"
 const PLAYER_SCENE := preload("res://ui/cinematic/comic_player.tscn")
+const FILM_PATH := "res://ui/film/opening/opening_film.tres"
+const FILM_PLAYER_SCENE := preload("res://ui/film/film_player.tscn")
 ## Over the loading cover (layer 100), so the load is never seen.
 const LAYER := 110
 ## Panel (0-based) whose start launches the level load: about 12 s before the end, enough to load behind it.
 const LAUNCH_AT_PANEL := 9
+## The film's shot (0-based) that does the same: s11, the flight along the cable, 17 s before the end.
+const LAUNCH_AT_SHOT := 14
 ## The last picture fades off the flyover's first frame.
 const FADE_S := 0.45
 
 ## Off: the level is not loaded ahead while the comic plays (tests that never go to the level).
 static var preload_level: bool = true
+## The film to play. Empty: always the comic (its tests).
+static var film_path: String = FILM_PATH
 
 ## Starts the level (`MainMenu.start_new_game`). Empty for a replay.
 var launch: Callable
 ## After the comic, the last picture waits this long at most for the level, then fades anyway.
 var max_wait_s: float = 25.0
-var player: ComicPlayer
+## A `FilmPlayer` or a `ComicPlayer`: both have `playing`, `index`, `time`, `skip()` and `%Screen`.
+var player: CanvasLayer
+var plays_film: bool = false
 var skipped: bool = false
 var launched: bool = false
 
@@ -68,17 +79,44 @@ static func opening() -> ComicScript:
 	return load(OPENING_PATH) as ComicScript
 
 
+## The film, or null while any of its shots is missing.
+static func opening_film() -> FilmScript:
+	if film_path.is_empty() or not ResourceLoader.exists(film_path):
+		return null
+	var film := load(film_path) as FilmScript
+	if film == null or film.shots.is_empty():
+		return null
+	for shot: FilmShot in film.shots:
+		if not ResourceLoader.exists(shot.scene_path):
+			return null
+	return film
+
+
 func start() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	player = PLAYER_SCENE.instantiate() as ComicPlayer
-	player.layer = LAYER
-	add_child(player)
-	player.panel_started.connect(_on_panel_started)
-	player.handover.connect(func(_view: Transform3D) -> void: _handed_over = true)
-	player.finished.connect(_on_comic_finished)
 	_preload_wanted = preload_level and launch.is_valid() and not _level_path.is_empty() \
 			and ResourceLoader.exists(_level_path)
-	player.play(opening())
+	var film: FilmScript = opening_film()
+	plays_film = film != null
+	if plays_film:
+		var film_player := FILM_PLAYER_SCENE.instantiate() as FilmPlayer
+		player = film_player
+		film_player.layer = LAYER
+		film_player.keep_last_camera = true
+		add_child(film_player)
+		film_player.shot_started.connect(_on_panel_started)
+		film_player.handover.connect(func(_view: Transform3D, _fov: float) -> void: _handed_over = true)
+		film_player.finished.connect(_on_comic_finished)
+		film_player.play(film)
+		return
+	var comic_player := PLAYER_SCENE.instantiate() as ComicPlayer
+	player = comic_player
+	comic_player.layer = LAYER
+	add_child(comic_player)
+	comic_player.panel_started.connect(_on_panel_started)
+	comic_player.handover.connect(func(_view: Transform3D) -> void: _handed_over = true)
+	comic_player.finished.connect(_on_comic_finished)
+	comic_player.play(opening())
 
 
 func is_finished() -> bool:
@@ -86,8 +124,20 @@ func is_finished() -> bool:
 
 
 func _on_panel_started(index: int) -> void:
-	if index >= LAUNCH_AT_PANEL:
+	if index >= _launch_at():
 		_launch()
+
+
+func _launch_at() -> int:
+	return LAUNCH_AT_SHOT if plays_film else LAUNCH_AT_PANEL
+
+
+func _player_loading() -> bool:
+	return (player as FilmPlayer).is_preparing() if plays_film else (player as ComicPlayer).is_loading()
+
+
+func _player_index() -> int:
+	return (player as FilmPlayer).index if plays_film else (player as ComicPlayer).index
 
 
 func _on_comic_finished() -> void:
@@ -113,7 +163,7 @@ func _launch() -> void:
 
 func _preload_done() -> bool:
 	if _preload_wanted:
-		if player.is_loading():
+		if _player_loading():
 			return false
 		_preload_wanted = false
 		_preload_requested = ResourceLoader.load_threaded_request(_level_path) == OK
@@ -137,7 +187,7 @@ func _process(delta: float) -> void:
 		get_parent().move_child.call_deferred(self, -1)
 	if _preload_wanted:
 		_preload_done()
-	if launch.is_valid() and not launched and (_comic_over or player.index >= LAUNCH_AT_PANEL):
+	if launch.is_valid() and not launched and (_comic_over or _player_index() >= _launch_at()):
 		_launch()
 	if _comic_over and _fading < 0.0:
 		_waited_s += minf(delta, 0.1)
@@ -168,20 +218,20 @@ func _level_ready() -> bool:
 	return scene != null and scene.scene_file_path == _level_path
 
 
-## A skip goes past the flyover too, to the gun coming up.
+## A skip goes past the flyover too, to the gun coming up; so does the film, which flew there itself.
 func _take_over_flyover() -> void:
 	if _holding_level:
 		_holding_level = false
 		get_tree().paused = false
 	var flyover: Node = get_tree().current_scene.get_node_or_null(^"Flyover")
-	if skipped and flyover != null and flyover.has_method(&"skip"):
+	if (skipped or plays_film) and flyover != null and flyover.has_method(&"skip"):
 		flyover.call(&"skip")
 
 
 ## Keys and buttons while the last picture holds belong to the comic: not to the title behind it, nor to the
 ## flyover (which would skip on them).
 func _input(event: InputEvent) -> void:
-	if _finished or (player != null and player.playing):
+	if _finished or (player != null and bool(player.get(&"playing"))):
 		return
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
 		get_viewport().set_input_as_handled()
