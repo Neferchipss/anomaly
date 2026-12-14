@@ -1,0 +1,135 @@
+{
+ "scene": "",
+ "output_dir": "res://proof_out",
+ "width": 1920,
+ "height": 1080,
+ "initial_settle_frames": 5,
+ "shots": [
+  {
+   "name": "task-2195-bed-dark",
+   "spawn_scene": "res://art/cinematic/film_lab/film_lab.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    1.05,
+    2.3,
+    1.45
+   ],
+   "focus_look_at_offset": [
+    -0.3,
+    0.72,
+    -0.25
+   ],
+   "fov": 40,
+   "settle_frames": 45
+  },
+  {
+   "name": "task-2195-row-dark",
+   "spawn_scene": "res://art/cinematic/film_lab/film_lab.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    1.6,
+    0.95,
+    2.9
+   ],
+   "focus_look_at_offset": [
+    -0.85,
+    1.4,
+    -12
+   ],
+   "fov": 48,
+   "settle_frames": 45
+  },
+  {
+   "name": "task-2195-window-dark",
+   "spawn_scene": "res://art/cinematic/film_lab/film_lab.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    2.3,
+    -23.0
+   ],
+   "focus_look_at_offset": [
+    0,
+    3.55,
+    -36
+   ],
+   "fov": 36,
+   "settle_frames": 45
+  },
+  {
+   "name": "task-2195-bed-lit",
+   "spawn_scene": "res://art/cinematic/film_lab/film_lab_lit.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    1.05,
+    2.3,
+    1.45
+   ],
+   "focus_look_at_offset": [
+    -0.3,
+    0.72,
+    -0.25
+   ],
+   "fov": 40,
+   "settle_frames": 45
+  },
+  {
+   "name": "task-2195-row-lit",
+   "spawn_scene": "res://art/cinematic/film_lab/film_lab_lit.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    1.6,
+    0.95,
+    2.9
+   ],
+   "focus_look_at_offset": [
+    -0.85,
+    1.4,
+    -12
+   ],
+   "fov": 48,
+   "settle_frames": 45
+  },
+  {
+   "name": "task-2195-window-lit",
+   "spawn_scene": "res://art/cinematic/film_lab/film_lab_lit.tscn",
+   "spawn_position": [
+    0,
+    0,
+    0
+   ],
+   "focus_offset": [
+    0,
+    2.3,
+    -23.0
+   ],
+   "focus_look_at_offset": [
+    0,
+    3.55,
+    -36
+   ],
+   "fov": 36,
+   "settle_frames": 45
+  }
+ ]
+}
