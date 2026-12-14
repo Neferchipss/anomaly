@@ -195,7 +195,8 @@ func _add_plate(item: StringName) -> void:
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.custom_minimum_size = Vector2(PLATE_W, 0)
 	_list.add_child(plate)
-	HudPlate.behind(plate, &"enamel", Vector4(18, 10, 16, 12), false, 6)
+	# a dark window behind the words: cream on bare enamel could not be read (#2299)
+	HudPlate.behind(plate, &"steel", Vector4(22, 14, 20, 16), true, 6)
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 2)
 	plate.add_child(body)
@@ -207,7 +208,7 @@ func _add_plate(item: StringName) -> void:
 	body.add_child(key)
 	var line: Label = _label(LINES[item], HudPlate.reading_font(), 14)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.custom_minimum_size = Vector2(PLATE_W - 34.0, 0)
+	line.custom_minimum_size = Vector2(PLATE_W - 44.0, 0)
 	body.add_child(line)
 	plate.size = plate.get_combined_minimum_size()
 	plate.position = Vector2(DESIGN_SIZE.x, PLATE_Y)

@@ -94,7 +94,7 @@ func _add_arm() -> void:
 	var top := Vector3(bounds.get_center().x, bounds.end.y, bounds.get_center().z)
 	var turn := Basis.from_euler(Vector3(deg_to_rad(-20.0), 0.0, deg_to_rad(-24.0)), EULER_ORDER_ZXY) \
 			.scaled_local(Vector3.ONE * ARM_SCALE)
-	arm.transform = Transform3D(turn, Vector3(0.0, -ITEM_SIZE * 0.45, 0.0) - turn * top)
+	arm.transform = Transform3D(turn, Vector3(0.0, -ITEM_SIZE * 0.22, 0.0) - turn * top)
 
 
 func _add_item() -> void:
