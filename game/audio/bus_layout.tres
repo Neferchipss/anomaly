@@ -2,7 +2,7 @@
 
 [sub_resource type="AudioEffectHardLimiter" id="AudioEffectLimiter_master"]
 resource_name = "MasterLimiter"
-ceiling_db = -1.5
+ceiling_db = -2.0
 
 [sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_sfx"]
 resource_name = "SfxGlueCompressor"

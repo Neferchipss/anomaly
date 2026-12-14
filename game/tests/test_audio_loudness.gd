@@ -123,3 +123,24 @@ func test_comic_voice_and_sounds_are_lifted_to_cinematic_loudness() -> void:
 	_near(other.volume_db, 0.0, "any other player")
 	other.free()
 	comic.free()
+
+
+func test_boss_trims_the_effects_by_2_db_and_the_ceiling_leaves_room() -> void:
+	var mix: Node = _mix()
+	var weakpoints: Array[int] = [3, 3, 1]
+	Events.boss_started.emit(weakpoints)
+	mix.call(&"advance", 1.0)
+	_near(_sfx_trim_db(), -2.0, "effects under the boss")
+	Events.boss_defeated.emit()
+	mix.call(&"advance", 1.0)
+	_near(_sfx_trim_db(), 0.0, "effects after the boss")
+	mix.free()
+	_near(AudioBusesScript.MASTER_CEILING_DB, -2.0, "Master ceiling")
+
+
+func _sfx_trim_db() -> float:
+	var bus: int = AudioBusesScript.find_bus_index(AudioBusesScript.BUS_SFX)
+	for i: int in AudioServer.get_bus_effect_count(bus):
+		if AudioServer.get_bus_effect(bus, i).resource_name == "BossTrim":
+			return (AudioServer.get_bus_effect(bus, i) as AudioEffectAmplify).volume_db
+	return 99.0
