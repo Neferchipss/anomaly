@@ -25,8 +25,14 @@ function run(cmd, argv, opts = {}) {
   let res = spawnSync(cmd, argv, { cwd: root, stdio: 'inherit', ...opts });
   // 75: a busy machine's Godot queue never started the run, so ask again
   for (let i = 0; i < 10 && res.status === 75; i++) res = spawnSync(cmd, argv, { cwd: root, stdio: 'inherit', ...opts });
-  if (res.status !== 0) throw new Error(`${cmd} failed (exit ${res.status}${res.error ? `, ${res.error.message}` : ''})`);
+  if (res.status !== 0 && res.status !== opts.tolerate) {
+    throw new Error(`${cmd} failed (exit ${res.status}${res.error ? `, ${res.error.message}` : ''})`);
+  }
 }
+// Godot on Windows can crash while shutting down, after the movie is finished (access violation).
+const CRASH_AT_EXIT = 0xC0000005;
+const seconds = (file) => Number(spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration',
+  '-of', 'csv=p=0', file], { encoding: 'utf8' }).stdout);
 const ffmpeg = (...argv) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...argv]);
 
 mkdirSync(join(outDir, 'userdata'), { recursive: true });
@@ -65,7 +71,7 @@ try {
     if (args.includes('--no-hud')) userArgs.push('--no-hud');
     run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', '--resolution', '1920x1080',
       '--write-movie', raw, '--fixed-fps', '60', 'res://tools/reveal/reveal_director.tscn', '--', ...userArgs],
-    { env, timeout: 1_800_000 });
+    { env, timeout: 1_800_000, tolerate: CRASH_AT_EXIT });
     if (!existsSync(raw) || !existsSync(meta)) throw new Error(`${shot.name}: Godot wrote no movie`);
 
     const { clock_frame: clockFrame, fps } = JSON.parse(readFileSync(meta, 'utf8'));
@@ -73,6 +79,8 @@ try {
     ffmpeg('-ss', from.toFixed(4), '-i', raw, '-t', String(shot.length_s),
       '-vf', 'scale=1920:1080:flags=lanczos,fps=60', '-c:v', 'libx264', '-preset', 'slow', '-crf', '19',
       '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', clip);
+    // a movie cut off early (a crash mid-shot) must not pass as a finished one
+    if (!(seconds(clip) >= shot.length_s - 0.1)) throw new Error(`${shot.name}: the movie ends early`);
     if (!args.includes('--keep-raw')) rmSync(raw, { force: true });
     clips.push(clip);
 
