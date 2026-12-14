@@ -87,6 +87,8 @@ var demo_skill: StringName = &""
 ## Left null it is `Settings.shared()`; tests set their own.
 var settings: Settings
 var _hint_device: Node
+## The button focused when pad A went down on this screen, until it comes up (null = none).
+var _pad_armed_focus: Button
 
 
 func _ready() -> void:
@@ -122,6 +124,7 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	_pad_armed_focus = null
 	_root.visible = true
 	UiSfx.play(&"upgrades_open")
 	DemoPlayer.stop_active()
@@ -177,10 +180,18 @@ func _input(event: InputEvent) -> void:
 	if back_pad or event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		close()
-	elif pad != null and pad.pressed and pad.button_index == JOY_BUTTON_A \
+	elif pad != null and pad.button_index == JOY_BUTTON_A \
 			and not InputMap.event_is_action(event, &"ui_accept"):
+		# Acts on release: BACK unpauses at once, and A is also `jump` (#2368).
 		var button := get_viewport().gui_get_focus_owner() as Button
-		if button != null:
+		if pad.pressed:
+			_pad_armed_focus = button
+			if button != null:
+				get_viewport().set_input_as_handled()
+			return
+		var armed: Button = _pad_armed_focus
+		_pad_armed_focus = null
+		if button != null and button == armed:
 			get_viewport().set_input_as_handled()
 			button.pressed.emit()
 
