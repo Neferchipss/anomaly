@@ -1377,6 +1377,6 @@ navigation_mesh = ExtResource("nav_800")
 script = ExtResource("navs_800")
 
 [node name="IcedTea" parent="." instance=ExtResource("icedtea_2211")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, -0.82, -18)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.75, 0.98, 21.65)
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]

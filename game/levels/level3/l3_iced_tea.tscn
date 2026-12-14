@@ -56,7 +56,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 2.5, 0)
 mesh = SubResource("arm_mesh")
 
 [node name="Board" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 2.5, 0)
 
 [node name="Panel" type="MeshInstance3D" parent="Board"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
@@ -79,7 +79,7 @@ pixel_size = 0.0025
 double_sided = false
 modulate = Color(0.94, 0.91, 0.84, 1)
 text = "4 ICED TEAS"
-font_size = 80
+font_size = 100
 outline_size = 0
 
 [node name="FrontNote" type="Label3D" parent="Board"]
@@ -89,7 +89,7 @@ pixel_size = 0.0025
 double_sided = false
 modulate = Color(0.94, 0.91, 0.84, 1)
 text = "(paid. nobody drank.)"
-font_size = 50
+font_size = 60
 outline_size = 0
 
 [node name="BackText" type="Label3D" parent="Board"]
