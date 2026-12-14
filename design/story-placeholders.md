@@ -148,7 +148,7 @@ Source: `game/ui/bad_ideas/bad_ideas_panel.gd` (`CARDS`).
 
 | where | id | current placeholder text | what the design says it should be | your text |
 |---|---|---|---|---|
-| `ui/hud/boss_title_card.gd` `BOSS_NAME` | `boss_title` | `THE HEART OF THE WRECK` | boss name on the 2 s title card | |
+| `ui/hud/boss_title_card.gd` `BOSS_NAME` | `boss_title` | `THE DEADPUMP` | boss name on the 2 s title card | |
 | `ui/ledger/ledger_hints.gd` `SALVAGE_HINT` | `salvage_hint` | `A marked prop is still out there.` | one-line hint | |
 | `ui/ledger/ledger_hints.gd` `SECRET_DEFAULT_HINT` | `secret_default_hint` | `A secret hides here.` | one-line hint (only if a level has none) | |
 | `ui/ledger/ledger_hints.gd` `CONTRABAND_DEFAULT_HINT` | `contraband_default_hint` | `Something forbidden is hidden here.` | one-line hint (only if a level has none) | |

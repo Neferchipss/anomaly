@@ -30,7 +30,7 @@ func test_shows_on_boss_started_and_hides_after_2_s() -> void:
 	var card: BossTitleCard = await _spawn(Vector2(1280, 720))
 	if card.is_showing():
 		fail("hidden at start")
-	if card.title_text() != "THE HEART OF THE WRECK":
+	if card.title_text() != "THE DEADPUMP":
 		fail("title text wrong: %s" % card.title_text())
 	Events.boss_started.emit([4, 3, 4] as Array[int])
 	if not card.is_showing():

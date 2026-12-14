@@ -16,7 +16,7 @@ func test_rows_show_progress_and_only_built_levels_launch() -> void:
 	var menu: Control = await _open_with_level_1_done()
 	var rows: Array[Node] = menu.get_node("%LevelsList").get_children()
 	var titles: Array[String] = [
-		"1 Outskirts to the Junkyard", "2 Junkyard to the Street", "3 Outpost into the Factory", "4 The Heart of the Wreck"]
+		"1 Outskirts to the Junkyard", "2 Junkyard to the Street", "3 Outpost into the Factory", "4 The Deadpump"]
 	if rows.size() != titles.size():
 		fail("expected 4 level rows, got %d" % rows.size())
 		_despawn(menu)

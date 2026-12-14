@@ -1,0 +1,274 @@
+{
+ "scene": "res://art/cinematic/people/people_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 720,
+ "shots": [
+  {
+   "name": "task-2194-a-prone",
+   "position": [
+    2.3,
+    1.1,
+    -1.2
+   ],
+   "look_at": [
+    0.0,
+    0.2,
+    0.1
+   ],
+   "fov": 38
+  },
+  {
+   "name": "task-2194-b-press",
+   "position": [
+    10.6,
+    1.0,
+    -0.8
+   ],
+   "look_at": [
+    8.0,
+    0.4,
+    0.1
+   ],
+   "fov": 38
+  },
+  {
+   "name": "task-2194-c-lunge",
+   "position": [
+    17.9,
+    1.3,
+    -2.2
+   ],
+   "look_at": [
+    16.0,
+    0.7,
+    0
+   ],
+   "fov": 38
+  },
+  {
+   "name": "task-2194-d-stand-behind",
+   "position": [
+    24.15,
+    1.5,
+    -3.0
+   ],
+   "look_at": [
+    24.0,
+    0.95,
+    0
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-e-stand-side",
+   "position": [
+    27.0,
+    1.2,
+    0.2
+   ],
+   "look_at": [
+    24.0,
+    0.95,
+    0
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-f-back-close",
+   "position": [
+    23.75,
+    1.5,
+    -1.3
+   ],
+   "look_at": [
+    24.0,
+    1.25,
+    0
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-g-arm-close",
+   "position": [
+    22.8,
+    1.05,
+    -0.55
+   ],
+   "look_at": [
+    23.67,
+    0.9,
+    0
+   ],
+   "fov": 34
+  },
+  {
+   "name": "task-2194-h-strapped",
+   "position": [
+    30.3,
+    1.5,
+    1.0
+   ],
+   "look_at": [
+    32.0,
+    0.1,
+    0.1
+   ],
+   "fov": 40
+  },
+  {
+   "name": "task-2194-i-fist",
+   "position": [
+    31.15,
+    0.55,
+    0.55
+   ],
+   "look_at": [
+    31.63,
+    0.09,
+    0.12
+   ],
+   "fov": 30
+  },
+  {
+   "name": "task-2194-j-write-side",
+   "position": [
+    43.0,
+    1.2,
+    0.2
+   ],
+   "look_at": [
+    40.0,
+    0.85,
+    0
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-k-write-behind",
+   "position": [
+    40.15,
+    1.5,
+    -3.0
+   ],
+   "look_at": [
+    40.0,
+    0.9,
+    0
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-l-write-front",
+   "position": [
+    41.5,
+    1.5,
+    2.2
+   ],
+   "look_at": [
+    40.0,
+    1.1,
+    0.1
+   ],
+   "fov": 34
+  },
+  {
+   "name": "task-2194-m-lean-side",
+   "position": [
+    51.0,
+    1.2,
+    0.2
+   ],
+   "look_at": [
+    48.0,
+    0.85,
+    0.1
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-n-sit-side",
+   "position": [
+    58.6,
+    0.9,
+    0.2
+   ],
+   "look_at": [
+    56.0,
+    0.5,
+    0.2
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-o-sit-behind",
+   "position": [
+    56.2,
+    1.4,
+    -2.3
+   ],
+   "look_at": [
+    56.0,
+    0.5,
+    0
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-p-tank-behind",
+   "position": [
+    64.5,
+    1.4,
+    -2.2
+   ],
+   "look_at": [
+    64.0,
+    0.55,
+    0
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-q-tank-side",
+   "position": [
+    66.6,
+    0.9,
+    0.0
+   ],
+   "look_at": [
+    64.0,
+    0.55,
+    0.1
+   ],
+   "fov": 36
+  },
+  {
+   "name": "task-2194-r-tank-lying",
+   "position": [
+    74.7,
+    0.9,
+    0.1
+   ],
+   "look_at": [
+    72.0,
+    0.25,
+    0.1
+   ],
+   "fov": 38
+  },
+  {
+   "name": "task-2194-s-lying",
+   "position": [
+    82.7,
+    0.9,
+    0.1
+   ],
+   "look_at": [
+    80.0,
+    0.25,
+    0.1
+   ],
+   "fov": 38
+  }
+ ]
+}

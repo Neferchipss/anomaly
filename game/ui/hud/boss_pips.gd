@@ -19,7 +19,7 @@ const DOT_RADIUS := 6.0
 const DOT_GAP := 9.0
 const DOT_ROW_TOP := 55.0
 const PIP_TOP := 30.0
-const TITLE := "THE HEART OF THE WRECK"
+const TITLE := "THE DEADPUMP"
 const FADE_SECONDS := 0.6
 
 var _per_phase: Array[int] = []
