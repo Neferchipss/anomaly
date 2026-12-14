@@ -233,7 +233,7 @@ play_ambience_layer = false
 
 [node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 75, -700)
-scale_factor = 0.20
+scale_factor = 0.35
 view_distance_m = 700.0
 ridge = true
 

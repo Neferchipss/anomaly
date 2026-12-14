@@ -239,12 +239,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.05, -2)
 [node name="LevelClearScreen" parent="." instance=ExtResource("12_clear")]
 
 [node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -700)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 130, -700)
 view_distance_m = 700.0
 ridge = true
 ridge_color = Color(0.52, 0.49, 0.45, 1)
 haze_color = Color(0.68, 0.65, 0.58, 1)
-scale_factor = 0.75
+scale_factor = 0.65
 
 [node name="JackalClawAudio" parent="." instance=ExtResource("902_claw_audio")]
 
@@ -276,18 +276,18 @@ follow_path = NodePath("../A1Foundry/Geometry/Floors/PitFloor")
 
 [node name="StoryBeat_FailedLastStand" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.2, -4)
-metadata/story_beat = "[STORY BEAT: the military's failed last stand]"
+metadata/story_beat = "The wall was to keep it in."
 
 [node name="StoryBeat_FailedLastStandGallery" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.8, -46)
-metadata/story_beat = "[STORY BEAT: the gallery of the last stand]"
+metadata/story_beat = "They held this door for nine hours."
 
 [node name="StoryBeat_WhatTheWreckWasHarvesting" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 6.5, -112)
-metadata/story_beat = "[STORY BEAT: what the wreck was harvesting]"
+metadata/story_beat = "Not oil. It was never drilling for oil."
 
 [node name="StoryBeat_TheWreckWakesUp" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.6, -155)
-metadata/story_beat = "[STORY BEAT: The Wreck Wakes Up]"
+metadata/story_beat = "It felt you come in."
 
 [node name="PumpCables" parent="." instance=ExtResource("2138_cables")]

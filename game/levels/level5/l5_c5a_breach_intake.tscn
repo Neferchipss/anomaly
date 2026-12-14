@@ -964,7 +964,7 @@ material = SubResource("m_rib")
 
 [node name="StoryBeat_WhatTheWreckWasHarvesting" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -150)
-metadata/story_beat = "[STORY BEAT: what the wreck was harvesting]"
+metadata/story_beat = "Not oil. It was never drilling for oil."
 
 [node name="FoundryOverlookFrame" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -16, -226)
