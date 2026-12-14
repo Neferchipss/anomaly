@@ -3,6 +3,8 @@ extends Button
 ## A scrap-metal plate button. `kind` is its resting metal; focus or hover clamps it over to
 ## `powered`. The metal is an internal child drawn behind the button's own text.
 ##
+## Every plate sounds on focus and press (`UiSfx`, #2066); meta `ui_sfx` picks another press sound.
+##
 ## `glow` is the full-strength halo for the one selected thing on a screen; the focused plate has it
 ## by itself, so set `glow` only for something that is selected without holding focus.
 
@@ -50,6 +52,10 @@ func _init() -> void:
 	# Deferred: a colour changed while the button is drawing would never be repainted.
 	draw.connect(_sync, CONNECT_DEFERRED)
 	_sync()
+
+
+func _ready() -> void:
+	UiSfx.hook(self)
 
 
 ## The metal on show now: `powered` while focused or hovered, else `kind`.

@@ -29,6 +29,8 @@ func _nodes() -> int:
 
 
 func test_every_kind_builds_as_button_and_label_without_leaks() -> void:
+	UiSfx.shared() # the shared sound node every plate uses lives on the root for good (#2066)
+	await _tree().process_frame
 	var before: int = _nodes()
 	var host := Control.new()
 	_tree().root.add_child(host)
