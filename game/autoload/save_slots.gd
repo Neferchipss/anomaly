@@ -3,8 +3,8 @@ extends Node
 ## player was in, the arenas already cleared, the player's health, ammo, Rage and satchels there, play time, the
 ## date, and the save files of Skills, Progress, the Ledger, feats, Bad Ideas and the Codex. Options stay global.
 ##
-## Slot 0 is the autosave: written on entering and on clearing an arena and on finishing a level, and once to
-## take over the loose files of older builds. Slots 1 to 5 are the player's own (pause menu SAVE GAME).
+## Slot 0 is the autosave: written on entering and on clearing an arena and on finishing a level, and on the
+## first launch to take over the loose files of older builds. Slots 1 to 5 are the player's own (pause menu SAVE GAME).
 ## Loading never starts mid-fight: the player stands at the start of the arena they were in, with every earlier
 ## arena cleared and its doors open. Only a level scene that is the current scene counts, so tests and dev rooms
 ## never write a slot.
@@ -17,6 +17,8 @@ const AUTOSAVE := 0
 const SLOT_COUNT := 5
 ## Save format written by this build.
 const FORMAT := 1
+## In `dir` once the first launch check for loose files is done: a later launch never takes them over again.
+const MIGRATED_MARKER := "loose_files_checked"
 const DIR := "user://saves"
 ## Save key for the level's clock, so a resumed level keeps its real time (#2111, the boss stage #2127).
 const LEVEL_TIME_KEY := "level_time_s"
@@ -90,7 +92,7 @@ func _ready() -> void:
 			for slot: int in range(SLOT_COUNT + 1):
 				delete_slot(slot)
 	if not headless:
-		take_over_loose_files()
+		migrate_once()
 	get_tree().scene_changed.connect(_on_scene_changed)
 	Events.arena_started.connect(_on_arena_started)
 	Events.arena_cleared.connect(_on_arena_cleared)
@@ -383,6 +385,17 @@ func take_over_loose_files() -> bool:
 	data["checkpoint"] = {}
 	data["play_time_s"] = 0.0
 	return write_slot(AUTOSAVE, data)
+
+
+## The launch step (#2367): takes the loose files over on the first launch only, so a deleted autosave stays
+## deleted. The marker is written whether or not that launch had anything to take over.
+func migrate_once() -> void:
+	var marker: String = (dir if dir != "" else DIR).path_join(MIGRATED_MARKER)
+	if FileAccess.file_exists(marker):
+		return
+	take_over_loose_files()
+	DirAccess.make_dir_recursive_absolute(marker.get_base_dir())
+	SafeSave.write_text(marker, "1")
 
 
 func _first_open_level(progress_text: String) -> StringName:
