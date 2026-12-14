@@ -2,13 +2,21 @@ class_name ClosingCinematic
 extends CanvasLayer
 ## #2027: the 20 s closing after the boss. Inside the heart the light dies and the cables go slack; cut outside:
 ## the wreck goes dark, the camera pulls back over the scrapyard as dawn comes up, holds, and far away a second
-## amber light wakes; then "Demo finished". It runs while the tree is paused (the ending holds it), and any key,
-## mouse button or pad button jumps to the end. The last picture stays up until the node is freed.
+## amber light wakes; then "Demo finished" drops in on a scrap-metal plate. It runs while the tree is paused (the
+## ending holds it). #2297: the boss's own death now plays first, so this starts at `START_S`, in the dark hall,
+## already fading to black. A click or a shot does nothing: only a held Enter, Space or pad button skips, after
+## `HOLD_S`, and a small hint says so. The last picture stays up until the node is freed.
 
 signal finished()
 
 const CinePath := preload("res://levels/cinematics/cine_path.gd")
 const DURATION_S := 20.0
+## Where it starts: the boss's death has already played.
+const START_S := 4.4
+## Seconds a skip button is held.
+const HOLD_S := 1.0
+const HINT_TEXT := "Hold ENTER to skip"
+const PlateScript := preload("res://ui/ending/closing_title_plate.gd")
 ## The cut from inside the heart to the sky.
 const CUT_S := 6.0
 const SKY_PATH := "res://levels/sky/sky_dawn.webp"
@@ -46,7 +54,15 @@ const SECOND_WAKES_S := 15.2
 const TITLE_S := 16.6
 const THANKS_S := 17.8
 
-var elapsed_s: float = 0.0
+var elapsed_s: float = START_S
+## How long a skip button has been held, and whether it was let go since the start (a button already down at the
+## kill, like a held jump, must not skip).
+var hold_s: float = 0.0
+var _armed: bool = false
+var _hint: Label
+var _bar: ColorRect
+var _plate: Control
+var _words_base_y: float = 0.0
 var _done: bool = false
 var _stage: Node
 var _hall_camera: Camera3D
@@ -95,7 +111,8 @@ func begin(stage: Node, results: String = "") -> void:
 	_hall_camera = Camera3D.new()
 	_hall_camera.fov = 60.0
 	stage.add_child(_hall_camera)
-	_hall_camera.global_transform = CinePath.sample(HALL_KEYS, 0.0)
+	_hall_camera.global_transform = CinePath.sample(HALL_KEYS, START_S)
+	_cables_dropped = true # the death has snapped them
 	_hall_camera.make_current()
 	_collect_hall()
 	_build_sky_set()
@@ -116,19 +133,40 @@ func skip() -> void:
 	if _done:
 		return
 	elapsed_s = DURATION_S
-	_apply()
+	if _view != null: # not begun: nothing drawn yet
+		_apply()
 	_finish()
 
 
-func _input(event: InputEvent) -> void:
+## A button that skips: Enter, Space or a pad's A or Start. Mouse buttons never do.
+static func skip_button_down() -> bool:
+	if Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE):
+		return true
+	for device: int in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(device, JOY_BUTTON_A) or Input.is_joy_button_pressed(device, JOY_BUTTON_START):
+			return true
+	return false
+
+
+## One step of the hold: `held` says a skip button is down. Skips once it was held for `HOLD_S`.
+func hold_step(dt: float, held: bool) -> void:
 	if _done:
 		return
-	var key := event as InputEventKey
-	if (key != null and key.pressed and not key.echo) \
-			or (event is InputEventMouseButton and event.is_pressed()) \
-			or (event is InputEventJoypadButton and event.is_pressed()):
+	if not held:
+		_armed = true
+		hold_s = 0.0
+	elif _armed:
+		hold_s += dt
+		if hold_s >= HOLD_S:
+			skip()
+	if _bar != null:
+		_bar.size.x = 220.0 * clampf(hold_s / HOLD_S, 0.0, 1.0)
+
+
+func _input(event: InputEvent) -> void:
+	# Clicks, shots and keys are only eaten: nothing here ends the film.
+	if not _done and (event is InputEventMouseButton or event is InputEventKey):
 		get_viewport().set_input_as_handled()
-		skip()
 
 
 func _process(delta: float) -> void:
@@ -136,6 +174,9 @@ func _process(delta: float) -> void:
 		return
 	var step: float = minf(delta, 0.05 * maxf(1.0, Engine.time_scale))
 	elapsed_s = minf(elapsed_s + step, DURATION_S)
+	hold_step(step, skip_button_down())
+	if _done:
+		return
 	if elapsed_s < CUT_S:
 		if not _cables_dropped and elapsed_s > 1.6:
 			_drop_cables()
@@ -198,6 +239,22 @@ func _apply() -> void:
 	_title.modulate.a = smoothstep(TITLE_S, TITLE_S + 0.8, t)
 	_thanks.modulate.a = smoothstep(THANKS_S, THANKS_S + 0.8, t)
 	_results.modulate.a = _thanks.modulate.a
+	_animate_title(t)
+
+
+## The title plate drops, bounces and throws sparks; "Thanks for playing" comes after it has landed.
+func _animate_title(t: float) -> void:
+	var slam: float = t - TITLE_S
+	_plate.set(&"slam_s", slam if slam > -0.05 else -1.0)
+	var drop: float = PlateScript.drop_offset(slam) if slam >= 0.0 else 0.0
+	var view_h: float = get_viewport().get_visible_rect().size.y
+	_words.position.y = _words_base_y - drop * view_h * 0.5
+	# the words ride the plate: fully there from the first frame of the drop, no fade
+	_title.modulate.a = 1.0 if slam >= 0.0 else 0.0
+	_title.pivot_offset = _title.size * 0.5
+	_title.rotation = deg_to_rad(-1.2) * (1.0 - smoothstep(0.0, 1.4, slam)) if slam >= 0.0 else 0.0
+	var shake: float = maxf(0.0, 1.0 - slam / 0.9) if slam >= 0.4 else 0.0
+	_title.position.x = sin(slam * 90.0) * 7.0 * shake
 
 
 func _set_light(core: StandardMaterial3D, halo: MeshInstance3D, amount: float) -> void:
@@ -421,6 +478,9 @@ func _build_words(results: String) -> void:
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_black)
+	_plate = PlateScript.new()
+	_plate.name = "Plate"
+	add_child(_plate)
 	var box := VBoxContainer.new()
 	_words = box
 	box.name = "Words"
@@ -432,6 +492,23 @@ func _build_words(results: String) -> void:
 	_title.add_theme_font_override(&"font", STENCIL)
 	_thanks.add_theme_font_override(&"font", STENCIL)
 	_results = _add_line(box, "Results", results, 20)
+	_plate.set(&"target", _title)
+	_hint = Label.new()
+	_hint.name = "SkipHint"
+	_hint.text = HINT_TEXT
+	_hint.add_theme_font_size_override(&"font_size", 18)
+	_hint.add_theme_color_override(&"font_color", COL_CREAM)
+	_hint.add_theme_color_override(&"font_outline_color", COL_INK)
+	_hint.add_theme_constant_override(&"outline_size", 5)
+	_hint.modulate.a = 0.8
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hint)
+	_bar = ColorRect.new()
+	_bar.name = "SkipBar"
+	_bar.color = COL_CREAM
+	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bar.size = Vector2(0.0, 5.0)
+	add_child(_bar)
 	_fit_words()
 
 
@@ -443,7 +520,11 @@ func _fit_words() -> void:
 	var k: float = maxf(1.0, minf(view.x / 1920.0, view.y / 1080.0))
 	# Below the horizon: the second light stays in clear sight.
 	_words.scale = Vector2(k, k)
-	_words.position = Vector2(0.0, view.y * 0.56)
+	_words_base_y = view.y * 0.56
+	_words.position = Vector2(0.0, _words_base_y)
+	if _hint != null:
+		_hint.position = Vector2(48.0, view.y - 74.0)
+		_bar.position = Vector2(48.0, view.y - 40.0)
 	_words.size = Vector2(view.x, view.y * 0.44) / k
 
 

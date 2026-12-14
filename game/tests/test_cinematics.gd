@@ -197,7 +197,7 @@ func _closing(skip: bool) -> void:
 	if skip:
 		for _i: int in 5:
 			await tree.process_frame
-		_key(KEY_SPACE)
+		closing.call(&"skip") # a key or click no longer skips (#2297): a held button does
 	else:
 		Engine.time_scale = 4.0
 	began = Time.get_ticks_msec()
