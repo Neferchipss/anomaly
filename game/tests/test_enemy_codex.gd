@@ -256,8 +256,8 @@ func test_codex_locked_entries_stay_hidden() -> void:
 	var view: EnemyModelView = screen.model_view()
 	for node: Node in view.model.find_children("*", "MeshInstance3D", true, false):
 		var mat := (node as MeshInstance3D).material_override as StandardMaterial3D
-		if mat == null or mat.albedo_color != EnemyModelView.INK:
-			fail("locked model should be a black silhouette: %s" % node.name)
+		if mat == null or mat.albedo_color != EnemyModelView.UNMET:
+			fail("locked model should be a plain silhouette: %s" % node.name)
 			break
 	for node: Node in view.viewport.get_children():
 		if node is Label3D and (node as Label3D).visible:

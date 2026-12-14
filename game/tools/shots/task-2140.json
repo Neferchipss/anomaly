@@ -1,0 +1,6 @@
+{
+  "scene": "res://tools/perf/quality_table.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920, "height": 1080,
+  "shots": [ { "name": "task-2140-unused", "settle_frames": 1000000 } ]
+}

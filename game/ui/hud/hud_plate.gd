@@ -29,7 +29,7 @@ static func behind(target: Control, plate_kind: StringName, margins := Vector4(2
 		box.content_margin_right = margins.z
 		box.content_margin_bottom = margins.w
 		target.add_theme_stylebox_override(&"panel", box)
-	var plate := HudPlate.new()
+	var plate := new()
 	plate.kind = plate_kind
 	plate.inset = with_inset
 	plate.plate_seed = plate_seed_value
@@ -39,7 +39,7 @@ static func behind(target: Control, plate_kind: StringName, margins := Vector4(2
 	if target is Container:
 		# Placed by hand below, so no opposite anchors that would fight the size.
 		plate.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		(target as Container).sort_children.connect(HudPlate.cover.bind(plate, target))
+		(target as Container).sort_children.connect(cover.bind(plate, target))
 	return plate
 
 
@@ -67,7 +67,7 @@ static func behind_text(label: Label) -> void:
 	plate.inset_margin = Vector2(9.0, 5.0)
 	label.add_theme_font_override(&"font", reading_font())
 	label.add_theme_color_override(&"font_color", PlateArt.CREAM)
-	label.draw.connect(HudPlate.hug.bind(plate, label), CONNECT_DEFERRED)
+	label.draw.connect(hug.bind(plate, label), CONNECT_DEFERRED)
 
 
 ## A plate that hugs the text of a full-width Label (hints and lesson prompts). Call from the

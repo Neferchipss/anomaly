@@ -233,8 +233,13 @@ func _on_arena_started(arena_id: StringName) -> void:
 
 
 func _on_arena_cleared(arena_id: StringName) -> void:
-	if arena_id == UNLOCK_ARENA:
-		_in_unlock_arena = false
+	if arena_id != UNLOCK_ARENA:
+		return
+	_in_unlock_arena = false
+	# a loaded save clears the Basin without ever starting it (#2109); no start grant here
+	if not _unlocked:
+		set_unlocked(true)
+		Events.tool_unlocked.emit(&"rage")
 
 
 func _on_player_respawned() -> void:

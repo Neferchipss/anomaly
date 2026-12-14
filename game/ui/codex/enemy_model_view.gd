@@ -4,7 +4,8 @@ extends TextureRect
 ## node of the enemy scene is shown, never the enemy itself (no AI, no groups, no damage).
 ## `locked` shows a flat black silhouette and no weakpoints.
 
-const VIEW_SIZE := Vector2i(640, 480)
+## The Codex page's slot for it, at twice its size on the 720 px design screen.
+const VIEW_SIZE := Vector2i(1040, 1168)
 const START_YAW := PI + 0.6
 const SPIN_RAD_S := 0.7
 const DRAG_RAD_PER_PX := 0.01
@@ -15,6 +16,8 @@ const ZOOM_MIN := 0.6
 const ZOOM_MAX := 2.0
 const ZOOM_STEP := 1.12
 const AMBER := Color("ffb21f")
+## An unmet enemy: a shape on the dark page, one step lighter than it.
+const UNMET := Color("4a2a33")
 const INK := Color("141012")
 
 ## Turns by itself (the introduction card); otherwise the player turns it.
@@ -108,6 +111,7 @@ func show_entry(entry: Dictionary, as_locked: bool = false) -> void:
 	_frame()
 	_add_weakpoints(static_points)
 	_find_parry(entry.get("parry", {}))
+	yaw = START_YAW + float(entry.get("turn", 0.0))
 	if locked:
 		_blacken()
 	_place_camera()
@@ -304,7 +308,7 @@ func _frame() -> void:
 func _blacken() -> void:
 	var ink := StandardMaterial3D.new()
 	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ink.albedo_color = INK
+	ink.albedo_color = UNMET
 	for node: Node in model.find_children("*", "GeometryInstance3D", true, false):
 		if node is MeshInstance3D:
 			(node as MeshInstance3D).material_override = ink

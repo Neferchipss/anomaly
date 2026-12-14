@@ -70,6 +70,11 @@ signal run_finished(telemetry: Dictionary, output_path: String)
 @export var auto_start: bool = false
 @export var quit_on_finish: bool = false
 
+## Set to drive a scene already in the tree (the full run, #2119): it is neither loaded nor freed here.
+var attached_world: Node = null
+## The arena to fight in an attached world that has several; null takes the first one found.
+var attached_arena: Node3D = null
+
 @export_group("Bot Behaviour")
 @export_range(0.0, 1.0, 0.05) var aim_accuracy: float = 0.60
 @export_range(0.0, 1.0, 0.05) var weakpoint_chance: float = 0.35
@@ -243,14 +248,16 @@ func start_run() -> void:
 	_telemetry.connect_events()
 	_connect_bot_events()
 
-	var packed: Resource = load(scene_path)
-	if not (packed is PackedScene):
-		push_error("[bot_runner] failed to load arena scene: %s" % scene_path)
-		_finish_run(false)
-		return
-
-	_world_root = (packed as PackedScene).instantiate()
-	add_child(_world_root)
+	if attached_world != null:
+		_world_root = attached_world
+	else:
+		var packed: Resource = load(scene_path)
+		if not (packed is PackedScene):
+			push_error("[bot_runner] failed to load arena scene: %s" % scene_path)
+			_finish_run(false)
+			return
+		_world_root = (packed as PackedScene).instantiate()
+		add_child(_world_root)
 
 	_discover_scene_nodes()
 	if _player == null:
@@ -1100,6 +1107,8 @@ func _discover_scene_nodes() -> void:
 			_arena = cur as Node3D
 		for child: Node in cur.get_children():
 			stack.append(child)
+	if attached_arena != null:
+		_arena = attached_arena
 
 	if _player == null:
 		var spawn_marker: Node3D = _find_node_by_name(_world_root, "PlayerSpawn") as Node3D
@@ -1326,7 +1335,7 @@ func _restore_time_scale() -> void:
 
 
 func _clear_world(immediate: bool = false) -> void:
-	if _world_root != null and is_instance_valid(_world_root):
+	if _world_root != null and is_instance_valid(_world_root) and _world_root != attached_world:
 		if _world_root.get_parent() == self:
 			remove_child(_world_root)
 		if immediate:

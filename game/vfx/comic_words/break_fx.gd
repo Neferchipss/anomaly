@@ -200,7 +200,7 @@ func _show_word(text: String, at: Vector3) -> String:
 	settings.font_color = BODY
 	settings.outline_size = int(WORD_OUTLINE_PX * scale_px)
 	settings.outline_color = INK
-	var label := Label.new()
+	var label := ComicWord.new()
 	label.text = text
 	label.label_settings = settings
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -509,7 +509,7 @@ distance_fade_length = 10.0
 
 [node name="StoryBeat_TheWreckWakesUp" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -166)
-metadata/story_beat = "[STORY BEAT: The Wreck Wakes Up]"
+metadata/story_beat = "It felt you come in."
 
 [node name="WakeTrigger" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, -160)

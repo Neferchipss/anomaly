@@ -27,4 +27,3 @@ spawn_marker_names = Array[StringName]([&"chute_s1", &"chute_s2"])
 [resource]
 script = ExtResource("1_wave")
 spawns = Array[Resource]([SubResource("spawn_brute"), SubResource("spawn_claw"), SubResource("spawn_pouncer")])
-advance_ratio_override = 0.25

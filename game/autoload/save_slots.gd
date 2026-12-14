@@ -18,6 +18,10 @@ const SLOT_COUNT := 5
 ## Save format written by this build.
 const FORMAT := 1
 const DIR := "user://saves"
+## Save key for the level's clock, so a resumed level keeps its real time (#2111, the boss stage #2127).
+const LEVEL_TIME_KEY := "level_time_s"
+## The scripts that time a level: each has `elapsed_s` and `time_known`.
+const LEVEL_CLOCK_SCRIPTS: Array[String] = ["res://levels/level1/level_exit.gd", "res://levels/boss/boss_stage.gd"]
 const HEADLESS_DIR := "user://saves_headless"
 ## The save files one slot carries, by key. Settings are not among them: options stay global.
 const FILE_KEYS: Array[String] = ["skills", "progress", "ledger", "feats", "bad_ideas", "codex"]
@@ -204,11 +208,15 @@ func capture() -> Dictionary:
 		var path: String = _file_path(key)
 		if path != "" and FileAccess.file_exists(path):
 			files[key] = FileAccess.get_file_as_string(path)
-	return {
+	var data: Dictionary = {
 		"format": FORMAT, "level": level_path, "arena": arena_id, "cleared": cleared.duplicate(),
 		"checkpoint": checkpoint.duplicate(true), "play_time_s": play_time_s,
 		"saved_unix": Time.get_unix_time_from_system(), "files": files,
 	}
+	var level_time: Variant = _level_time()
+	if level_time != null:
+		data[LEVEL_TIME_KEY] = level_time
+	return data
 
 
 ## Puts the slot's files back, reloads the systems and goes to its level. The level then starts at the saved
@@ -240,6 +248,7 @@ func start_new_game() -> Error:
 	data["cleared"] = []
 	data["checkpoint"] = {}
 	data["play_time_s"] = 0.0
+	data[LEVEL_TIME_KEY] = 0.0
 	write_slot(AUTOSAVE, data)
 	return _go(first)
 
@@ -282,6 +291,7 @@ func apply_resume(root: Node, data: Dictionary) -> void:
 	cleared.assign(saved_cleared.map(func(e: Variant) -> String: return str(e)))
 	checkpoint = (data.get("checkpoint", {}) as Dictionary).duplicate(true) if data.get("checkpoint") is Dictionary else {}
 	last_capture = data.duplicate(true)
+	_restore_level_time(root, data)
 	var health: Node = _player_health(root)
 	if health == null or target_id == "":
 		return
@@ -470,6 +480,7 @@ func _autosave_level_start(next_level: String) -> void:
 	data["arena"] = ""
 	data["cleared"] = []
 	data["checkpoint"] = {}
+	data[LEVEL_TIME_KEY] = 0.0
 	write_slot(AUTOSAVE, data)
 
 
@@ -642,6 +653,49 @@ func _spawn_of(arena: Node) -> Variant:
 		return null
 	var marker: Node = arena.get_node_or_null(arena.get(&"checkpoint_spawn_path"))
 	return (marker as Node3D).global_transform if marker is Node3D else null
+
+
+## The level's clock in the current scene (seconds since the level started), 0 without one. Null when the run was
+## resumed from a save without a clock: the new save then has none either, so it cannot turn into a best time.
+func _level_time() -> Variant:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var clock: Node = _level_clock(tree.current_scene if tree != null else null)
+	if clock == null:
+		return 0.0
+	return float(clock.get(&"elapsed_s")) if bool(clock.get(&"time_known")) else null
+
+
+## Sets the level's clock back from the save. A save without one (made before #2111, or #2127 for the boss) makes
+## the level send no time, so the resumed part of the run never counts as a best time.
+func _restore_level_time(root: Node, data: Dictionary) -> void:
+	var clock: Node = _level_clock(root)
+	if clock == null:
+		return
+	var saved: Variant = data.get(LEVEL_TIME_KEY)
+	var known: bool = saved is float or saved is int
+	clock.set(&"elapsed_s", maxf(float(saved), 0.0) if known else 0.0)
+	clock.set(&"time_known", known)
+
+
+## `root` if it times the level (the boss stage), else the first level exit under it, or null.
+static func _level_clock(root: Node) -> Node:
+	if root == null:
+		return null
+	if _is_level_clock(root):
+		return root
+	for node: Node in root.find_children("*", "Area3D", true, false):
+		if _is_level_clock(node):
+			return node
+	return null
+
+
+static func _is_level_clock(node: Node) -> bool:
+	var script: Script = node.get_script() as Script
+	while script != null:
+		if LEVEL_CLOCK_SCRIPTS.has(script.resource_path):
+			return true
+		script = script.get_base_script()
+	return false
 
 
 func _player_health(root: Node) -> Node:
