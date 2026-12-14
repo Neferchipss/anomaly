@@ -53,3 +53,12 @@ Do not keep the raw lift's UVs or normals: AI lifts have no normals and split ve
 - A kit prop script (`bazaar_prop.gd`, `dry_cistern_prop.gd`, `windmill_basin_prop.gd`) picks materials by name. Name the GLB's one material `sam3d_<name>` and call `Sam3dLook.apply`: it gets its own texture inside the zone's shader. Then only `glb_path` changes in the level.
 - **Hide the greybox with `layers = 0`.** A CSG collision box that sat just inside the old model shows through a lift with a rounder shape. `layers = 0` hides it and keeps its collision; `visible = false` removes the collision too.
 - **Windows and bowls come out open.** SAM leaves glass see-through and heaps hollow. Add a plain dark box or a second lift inside before the bake (`colour_box`, `add_lift`).
+
+## Replacing parts of a rigged enemy (#2313)
+The boss's fist, wrist, forearm, upper arm, heart body, petals and valves were redone with SAM without touching one animation. It works when **every part hangs on exactly one bone** (check the weights first).
+- **Picture:** render the old part on grey, give that render to `nano_banana_3` as the reference and ask for the same shape with more detail. The lift then has the old part's proportions.
+- **Fit:** try the 24 upright turns, refine with ICP and one scale per axis, then stretch to the old part's box. Decimate (5k to 16k triangles), new UVs, bake, and match the bake's brightness (not each colour channel, that tints it) to the painted picture. Pull orange rust towards our maroon.
+- **Curved shells** (petals) lift as a closed lens. Flatten the lift and bend it onto the old part's surface.
+- **Plug in:** `BossPartSkin.swap` gives the new mesh the old one's bone with weight 1. One lift serves all four petals, turned about the upright axis.
+- **Draws:** each new texture is a new material and stops parts merging (27 draws against a limit of 18). Put the parts that merge on one sheet (`core_set.png`, with the old sheet in a corner for the eye and caps).
+- **Prompt words that worked:** "engine block" (fist, forearm), "shield" (petal), "machine" (valve), "safe" (wrist), "accordion" (upper arm), "robot" (heart body). Failed: "box", "block", "valve", "radiator", "bell", "diving helmet", "statue", "lantern". 7 pictures and 7 lifts cost 12.25 credits.

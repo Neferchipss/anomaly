@@ -1,0 +1,9 @@
+{
+  "scene": "res://tests/proof/pocket_proof.tscn",
+  "output_dir": "res://proof_out",
+  "initial_settle_frames": 120,
+  "shots": [
+    { "name": "task-2325-after-l1-grapple-close", "position": [-2.0, 1.7, -49.3], "look_at": [-6.0, 1.1, -50.6], "settle_frames": 60 },
+    { "name": "task-2325-after-l1-padlock", "position": [-3.9, 1.7, -25.8], "look_at": [-4.8, 1.2, -31.0], "settle_frames": 60 }
+  ]
+}

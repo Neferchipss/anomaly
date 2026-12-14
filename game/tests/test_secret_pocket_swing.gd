@@ -34,10 +34,6 @@ func test_all_pockets_swing_open_and_hold_supplies() -> void:
 		fail("expected 11 pockets in Levels 1-5, found %d" % seen)
 
 
-## A scrap-container stack cuts into this pocket; the orchestrator passed that level work to #2291.
-const KNOWN_BLOCKED := "L2Ledger/Secrets/OpenSecret"
-
-
 func _check(tree: SceneTree, label: String, pocket: SecretPocket) -> void:
 	var door: Node3D = pocket.get_node("Door")
 	var before: Vector3 = door.global_transform.basis * Vector3(1, 0, 0)
@@ -59,7 +55,6 @@ func _check(tree: SceneTree, label: String, pocket: SecretPocket) -> void:
 		fail("%s: the door left its hinge by %.2f m" % [label, hinge_drift])
 	if absf(door.position.y) > 0.01:
 		fail("%s: the door slid up instead of swinging" % label)
-	var blocked_by_level: bool = label.ends_with(KNOWN_BLOCKED)
 	var space: PhysicsDirectSpaceState3D = pocket.get_world_3d().direct_space_state
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.4
@@ -68,14 +63,14 @@ func _check(tree: SceneTree, label: String, pocket: SecretPocket) -> void:
 		var q := PhysicsShapeQueryParameters3D.new()
 		q.shape = capsule
 		q.transform = Transform3D(Basis.IDENTITY, pocket.to_global(Vector3(0, 0.95, z)))
-		if not blocked_by_level and not space.intersect_shape(q, 4).is_empty():
+		if not space.intersect_shape(q, 4).is_empty():
 			fail("%s: the opening is blocked for the player capsule at z=%.1f" % [label, z])
 	var ray := PhysicsRayQueryParameters3D.create(
 			pocket.to_global(Vector3(0, 1.3, 1.0)), pocket.to_global(Vector3(0, 1.3, -s.z - 1.0)))
 	var hit: Dictionary = space.intersect_ray(ray)
 	# the ray must reach the back of the alcove (its lining plane), not stop on arena geometry in front
 	var hit_z: float = pocket.to_local(hit["position"]).z if not hit.is_empty() else 99.0
-	if not blocked_by_level and absf(hit_z + s.z) > 0.05:
+	if absf(hit_z + s.z) > 0.05:
 		fail("%s: a ray through the opening ends at local z=%.2f on %s, not the lining at z=%.1f" % [label, hit_z, hit.get("collider", "nothing"), -s.z])
 	if pocket.get_node_or_null("Lining") == null:
 		fail("%s: no dark lining" % label)

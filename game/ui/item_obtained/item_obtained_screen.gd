@@ -1,244 +1,235 @@
 class_name ItemObtainedScreen
 extends CanvasLayer
-## Full-screen "ITEM OBTAINED" card (#1957): the first time the player gets the grapple, Volley gun,
-## satchel or Rage, the game pauses on the item's name, a looping live demo (`DemoPlayer`), a line of
-## text and the buttons for the device in use. Any key closes it after `CLOSE_AFTER_S`. Once per item
-## per save (`Progress.tools_shown`). It waits its turn: never during a death, another card or a parry
-## tell. Child of the HUD, where it takes over from `ToolGetCard` for these items. Skills bought with
-## points are not shown here.
+## A new tool arrives without stopping the game (#2299). On the first grapple, Volley gun or satchel
+## of a save (`Progress.tools_shown`) time slows for about a second and a small scrap-metal plate
+## slides in at the right with the name, the button and one line. The plate stays until the tool has
+## been used once. Rage gets no plate: the Rage bar itself announces it, and while its prompt is up
+## the lesson line stays quiet. The longer text and the demo live in the Codex (GEAR). Child of the
+## HUD, which hides it under menus.
 
 const Catalog := preload("res://ui/tutorials/demo_catalog.gd")
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
 const InputDeviceScript := preload("res://ui/hud/input_device.gd")
 const ProgressScript := preload("res://player/progress.gd")
 
-signal opened()
-signal closed()
-
-const GROUP := &"item_screen"
-const ITEMS: Array[StringName] = [&"grapple", &"volley", &"satchel", &"rage"]
-const CLOSE_AFTER_S := 0.5
-## Nothing may be in the way for this long before the screen comes up.
-const CLEAR_S := 0.3
-const TRIGGER_DOWN := 0.5
-const TRIGGER_UP := 0.25
+const ITEMS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
+## One line each; the Codex has the full text.
+const LINES: Dictionary[StringName, String] = {
+	&"grapple": "Look at a ring and pull yourself in.",
+	&"volley": "A wide blast, brutal up close.",
+	&"satchel": "Throw it, then press again to blow it.",
+}
+const VERBS: Dictionary[StringName, String] = {
+	&"grapple": "HOOK", &"volley": "SWITCH", &"satchel": "THROW",
+}
+const SLOW_SCALE := 0.35
+const SLOW_S := 1.0
+const SLIDE_S := 0.25
+const PLATE_W := 272.0
+const PLATE_X := 1280.0 - PLATE_W - 20.0
+## Below the enemy counter, well above the satchel counter, far right of the crosshair.
+const PLATE_Y := 196.0
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 
 ## Replaceable for tests; defaults to the shared save.
 var progress: ProgressScript
+## The HUD's lesson prompt, which waits while `is_showing()`.
+var lessons: Node
 
-var _queue: Array[StringName] = []
-var _item: StringName = &""
-var _clear_s: float = 0.0
-var _open_s: float = 0.0
-var _armed: String = ""
-var _triggers_down: Dictionary = {} # JoyAxis -> true
+var _plates: Dictionary[StringName, PanelContainer] = {}
+var _key_labels: Dictionary[StringName, Label] = {}
+var _leaving: Array[PanelContainer] = []
 var _gamepad: bool = false
-var _dead: bool = false
+var _slow_left: float = 0.0
+## A satchel was thrown since its plate came up; the next blast is its use.
+var _threw: bool = false
+var _satchels: int = -1
 
 @onready var _root: Control = %Root
-@onready var _demo: DemoPlayer = %Demo
-@onready var _name_label: Label = %NameLabel
-@onready var _text_label: Label = %TextLabel
-@onready var _keys_label: Label = %KeysLabel
-@onready var _hint_label: Label = %HintLabel
+@onready var _list: Control = %Plates
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	add_to_group(GROUP)
-	_root.visible = false
 	Events.tool_unlocked.connect(_on_tool_unlocked)
-	Events.player_died.connect(_on_player_died)
-	Events.player_respawned.connect(_on_player_respawned)
+	Events.grapple_started.connect(_on_grapple_started)
+	Events.weapon_fired.connect(_on_weapon_fired)
+	Events.satchels_changed.connect(_on_satchels_changed)
+	Events.explosion.connect(_on_explosion)
+	Events.rage_changed.connect(_on_rage_changed)
+	Events.player_died.connect(_end_slow)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
 
 
 func _exit_tree() -> void:
-	close()
+	_end_slow()
 
 
 func _process(delta: float) -> void:
-	step(delta)
+	step(delta / maxf(Engine.time_scale, 0.001))
 
 
-## Advances the screen's timers; `_process` calls it, tests call it directly.
+## Advances the slow and the slides by `delta` real seconds; tests call it directly.
 func step(delta: float) -> void:
-	if is_open():
-		_open_s += delta
-		_hint_label.visible = _open_s >= CLOSE_AFTER_S
-		return
-	if _queue.is_empty():
-		return
-	if is_blocked():
-		_clear_s = 0.0
-		return
-	_clear_s += delta
-	if _clear_s >= CLEAR_S:
-		_open(_queue.pop_front())
+	if _slow_left > 0.0:
+		_slow_left -= delta
+		if _slow_left <= 0.0:
+			_end_slow()
+	var move: float = delta / SLIDE_S * (PLATE_W + 40.0)
+	var y: float = PLATE_Y
+	for id: StringName in _plates:
+		var plate: PanelContainer = _plates[id]
+		plate.position = Vector2(move_toward(plate.position.x, PLATE_X, move), y)
+		y += plate.size.y + 10.0
+	for plate: PanelContainer in _leaving.duplicate():
+		plate.position.x += move
+		if plate.position.x >= DESIGN_SIZE.x:
+			_leaving.erase(plate)
+			plate.queue_free()
 
 
-func is_open() -> bool:
-	return _item != &""
+## True while the lesson line must stay quiet: a plate is up, or the Rage bar is asking.
+func is_showing() -> bool:
+	if not _plates.is_empty():
+		return true
+	return lessons != null and is_instance_valid(lessons) \
+			and lessons.call(&"current_id") == &"rage"
 
 
-func current_item() -> StringName:
-	return _item
+## Tools whose plate is up.
+func shown_items() -> Array[StringName]:
+	return _plates.keys()
 
 
-func pending() -> Array[StringName]:
-	return _queue.duplicate()
+func is_slowing() -> bool:
+	return _slow_left > 0.0
 
 
-func name_text() -> String:
-	return _name_label.text
+func plate_of(item: StringName) -> Control:
+	return _plates.get(item)
 
 
-func keys_text() -> String:
-	return _keys_label.text
+## The name, key and line on `item`'s plate, joined; empty without a plate.
+func plate_text(item: StringName) -> String:
+	if not _plates.has(item):
+		return ""
+	var parts: PackedStringArray = []
+	for label: Node in _plates[item].find_children("*", "Label", true, false):
+		parts.append((label as Label).text)
+	return " ".join(parts)
 
 
 func set_gamepad(gamepad: bool) -> void:
 	_gamepad = gamepad
-	if is_open():
-		_refresh_keys()
-
-
-## True while something else has the player's attention.
-func is_blocked() -> bool:
-	var tree: SceneTree = get_tree()
-	if tree.paused or _dead:
-		return true
-	for group: StringName in [&"death_screen", &"end_card"]:
-		for screen: Node in tree.get_nodes_in_group(group):
-			if screen.has_method(&"is_open") and bool(screen.call(&"is_open")):
-				return true
-	var boss_card: Node = get_parent().get_node_or_null(^"Root/BossTitleCard")
-	if boss_card != null and bool(boss_card.call(&"is_showing")):
-		return true
-	return _parry_tell_up(tree)
-
-
-func close() -> void:
-	if not is_open():
-		return
-	_demo.stop()
-	_item = &""
-	_clear_s = 0.0
-	_root.visible = false
-	get_tree().paused = false
-	closed.emit()
-
-
-func _parry_tell_up(tree: SceneTree) -> bool:
-	if tree.get_first_node_in_group(ParryableAttack.GROUP) != null:
-		return true
-	# A Jackal Claw has no `ParryableAttack` node: it answers for its own swipes.
-	for claw: Node in tree.get_nodes_in_group(&"jackal_claw"):
-		if claw.has_method(&"is_parryable") and bool(claw.call(&"is_parryable")):
-			return true
-	return false
+	for id: StringName in _key_labels:
+		_key_labels[id].text = _key_text(id)
 
 
 func _on_tool_unlocked(tool: StringName) -> void:
-	if not ITEMS.has(tool) or _queue.has(tool) or _item == tool:
+	if tool == &"rage":
+		_save().mark_tool_shown(tool)
 		return
-	if not _save().has_shown_tool(tool):
-		_queue.append(tool)
-		_clear_s = 0.0
+	if not ITEMS.has(tool) or _save().has_shown_tool(tool):
+		return
+	_save().mark_tool_shown(tool)
+	if tool == &"satchel":
+		_threw = false
+	var device: Node = get_tree().get_first_node_in_group(InputDeviceScript.GROUP)
+	if device != null:
+		_gamepad = device.get(&"using_gamepad")
+	_add_plate(tool)
+	_begin_slow()
 
 
-func _on_player_died() -> void:
-	_dead = true
+## The Rage bar's first full counts as meeting Rage (levels that start with it unlock nothing).
+func _on_rage_changed(value: float) -> void:
+	if value >= Tune.data.rage_max - 0.001:
+		_save().mark_tool_shown(&"rage")
 
 
-func _on_player_respawned() -> void:
-	_dead = false
+func _on_grapple_started(_point: Node3D) -> void:
+	_used(&"grapple")
+
+
+func _on_weapon_fired(mode: StringName, _origin: Vector3, _direction: Vector3) -> void:
+	if mode == &"volley":
+		_used(&"volley")
+
+
+func _on_satchels_changed(count: int) -> void:
+	if _plates.has(&"satchel") and _satchels > count:
+		_threw = true
+	_satchels = count
+
+
+func _on_explosion(_origin: Vector3, _radius: float, _force: float, _source: Node) -> void:
+	if _threw:
+		_used(&"satchel")
+
+
+func _used(item: StringName) -> void:
+	if not _plates.has(item):
+		return
+	_leaving.append(_plates[item])
+	_plates.erase(item)
+	_key_labels.erase(item)
+
+
+## Base scale, not the hit-stop stack: a hit-stop landing inside this second must not inherit it.
+func _begin_slow() -> void:
+	if Tune.data.impact_feel_intensity <= 0.0 or not is_equal_approx(Hurtbox.base_time_scale(), 1.0):
+		return
+	_slow_left = SLOW_S
+	Hurtbox.set_base_scale(SLOW_SCALE)
+
+
+func _end_slow() -> void:
+	_slow_left = 0.0
+	if is_equal_approx(Hurtbox.base_time_scale(), SLOW_SCALE):
+		Hurtbox.set_base_scale(1.0)
+
+
+func _add_plate(item: StringName) -> void:
+	var plate := PanelContainer.new()
+	plate.name = String(item)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.custom_minimum_size = Vector2(PLATE_W, 0)
+	_list.add_child(plate)
+	# a dark window behind the words: cream on bare enamel could not be read (#2299)
+	HudPlate.behind(plate, &"steel", Vector4(22, 14, 20, 16), true, 6)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override(&"separation", 2)
+	plate.add_child(body)
+	body.add_child(_label(String(Catalog.entry(item)["title"]).to_upper(), PlateArt.STENCIL, 22))
+	var key: Label = _label("", PlateArt.STENCIL, 17)
+	_key_labels[item] = key
+	_plates[item] = plate
+	key.text = _key_text(item)
+	body.add_child(key)
+	var line: Label = _label(LINES[item], HudPlate.reading_font(), 14)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.custom_minimum_size = Vector2(PLATE_W - 44.0, 0)
+	body.add_child(line)
+	plate.size = plate.get_combined_minimum_size()
+	plate.position = Vector2(DESIGN_SIZE.x, PLATE_Y)
+
+
+func _label(text: String, font: Font, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override(&"font", font)
+	label.add_theme_font_size_override(&"font_size", font_size)
+	label.add_theme_color_override(&"font_color", PlateArt.CREAM)
+	return label
+
+
+func _key_text(item: StringName) -> String:
+	var action: StringName = Catalog.entry(item)["keys"][0][0]
+	return "[%s] %s" % [InputGlyphsScript.get_action_label(action, _gamepad), VERBS[item]]
 
 
 func _save() -> ProgressScript:
 	return progress if progress != null else ProgressScript.shared()
-
-
-func _open(item: StringName) -> void:
-	_save().mark_tool_shown(item)
-	_item = item
-	_open_s = 0.0
-	_armed = ""
-	_triggers_down.clear()
-	var device: Node = get_tree().get_first_node_in_group(InputDeviceScript.GROUP)
-	if device != null:
-		_gamepad = device.get(&"using_gamepad")
-	var entry: Dictionary = Catalog.entry(item)
-	_name_label.text = String(entry["title"]).to_upper()
-	_text_label.text = entry["text"]
-	_refresh_keys()
-	_hint_label.visible = false
-	# Paused first: the demo then freezes the level's physics and runs its own.
-	get_tree().paused = true
-	_root.visible = true
-	_demo.play(item)
-	UiSfx.play(&"pause_open")
-	opened.emit()
-
-
-func _refresh_keys() -> void:
-	var parts: PackedStringArray = []
-	for key: Array in Catalog.entry(_item)["keys"]:
-		parts.append("[%s] %s" % [InputGlyphsScript.get_action_label(key[0], _gamepad), key[1]])
-	_keys_label.text = "   ".join(parts)
-
-
-## Every press is swallowed. A key or button pressed after `CLOSE_AFTER_S` closes the screen when it
-## is let go, so it never reaches the game as a jump or a shot.
-func _input(event: InputEvent) -> void:
-	if not is_open():
-		return
-	get_viewport().set_input_as_handled()
-	var id: String = ""
-	var down: bool = false
-	if event is InputEventKey:
-		var key := event as InputEventKey
-		if key.echo:
-			return
-		_use_device(false)
-		id = "key %d %d" % [key.keycode, key.physical_keycode]
-		down = key.pressed
-	elif event is InputEventMouseButton:
-		_use_device(false)
-		id = "mouse %d" % (event as InputEventMouseButton).button_index
-		down = event.is_pressed()
-	elif event is InputEventJoypadButton:
-		_use_device(true)
-		id = "pad %d" % (event as InputEventJoypadButton).button_index
-		down = event.is_pressed()
-	elif event is InputEventJoypadMotion:
-		var motion := event as InputEventJoypadMotion
-		if absf(motion.axis_value) >= TRIGGER_DOWN:
-			_use_device(true)
-		if motion.axis != JOY_AXIS_TRIGGER_LEFT and motion.axis != JOY_AXIS_TRIGGER_RIGHT:
-			return
-		id = "trigger %d" % motion.axis
-		if motion.axis_value >= TRIGGER_DOWN and not _triggers_down.has(motion.axis):
-			_triggers_down[motion.axis] = true
-			down = true
-		elif motion.axis_value <= TRIGGER_UP and _triggers_down.has(motion.axis):
-			_triggers_down.erase(motion.axis)
-		else:
-			return
-	else:
-		return
-	if down:
-		if _open_s >= CLOSE_AFTER_S:
-			_armed = id
-	elif id == _armed:
-		close()
-
-
-func _use_device(gamepad: bool) -> void:
-	if gamepad != _gamepad:
-		set_gamepad(gamepad)
 
 
 func _fit_to_viewport() -> void:
@@ -246,5 +237,7 @@ func _fit_to_viewport() -> void:
 	var factor: float = minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y)
 	if factor <= 0.0:
 		return
+	# The plates hug the window's right edge whatever its shape.
 	_root.scale = Vector2(factor, factor)
 	_root.size = view / factor
+	_list.position.x = view.x / factor - DESIGN_SIZE.x
