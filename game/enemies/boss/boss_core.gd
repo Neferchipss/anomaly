@@ -19,6 +19,8 @@ const AMBER := Color(1.0, 0.6980, 0.1216, 1.0) # #ffb21f
 const AMBER_EMISSION := Color(1.0, 0.4824, 0.0, 1.0) # #ff7b00
 const ROAR_WHITE := Color(1.0, 0.96, 0.88, 1.0)
 const SHELL_IDLE_EMISSION := Color(0.55, 0.06, 0.04, 1.0)
+## Low, so the shell's painted steel stays readable between attacks.
+const SHELL_IDLE_ENERGY := 0.1
 const WEAKPOINT_LAYER := 4
 const PETAL_COUNT := 4
 const VALVE_COUNT := 3
@@ -671,7 +673,7 @@ func _end_swing() -> void:
 func _end_attack() -> void:
 	_state = State.IDLE
 	_state_left = 0.0
-	_set_glow(SHELL_IDLE_EMISSION, 0.0 if _dead else 0.5, 0.0)
+	_set_glow(SHELL_IDLE_EMISSION, 0.0 if _dead else SHELL_IDLE_ENERGY, 0.0)
 
 
 func _update_iris(delta: float) -> void:
@@ -819,6 +821,7 @@ func _build_rig() -> void:
 	for node: Node in _rig_skeleton.get_children():
 		if node is MeshInstance3D:
 			_rig_meshes[String(node.name).trim_suffix("_mesh")] = node
+	_skin_parts()
 	# Parts that are always shown together draw as one mesh per material (same skin, same bones).
 	_merge_rig_parts(RIG_FRAME, RIG_FRAME_PARTS)
 	for i: int in VALVE_COUNT:
@@ -844,6 +847,22 @@ func _build_rig() -> void:
 	_rig_start_pending = true # idle starts on the first physics frame
 
 
+## The detailed SAM 3D shells over the rig's own: same bones, same space (`BossPartSkin`). The valves' caps and
+## the eye stay the rig's: they carry the glow.
+func _skin_parts() -> void:
+	BossPartSkin.swap(_rig_meshes["body"] as MeshInstance3D, "body")
+	BossPartSkin.use_sheet(_rig_meshes["iris"] as MeshInstance3D)
+	for i: int in VALVE_COUNT:
+		BossPartSkin.use_sheet(_rig_meshes["valve_%d_cap" % i] as MeshInstance3D)
+	for lid: String in ["lid_up", "lid_down"]:
+		BossPartSkin.swap(_rig_meshes["iris_" + lid] as MeshInstance3D, lid)
+	for spec: Array in [["petal_", 4], ["valve_", VALVE_COUNT]]:
+		var first: Mesh = (_rig_meshes[spec[0] + "0"] as MeshInstance3D).mesh
+		for i: int in int(spec[1]):
+			BossPartSkin.swap(_rig_meshes[spec[0] + str(i)] as MeshInstance3D,
+					String(spec[0]).trim_suffix("_"), first)
+
+
 ## The glb's materials under the comic shader by name. The body keeps its own so the tell glow
 ## (cyan, roar white) lights it alone.
 func _apply_rig_materials() -> void:
@@ -860,7 +879,7 @@ func _apply_rig_materials() -> void:
 				mat = _make_comic_mat(source, inked)
 				mat.set_shader_parameter(&"emissive_enabled", true)
 				mat.set_shader_parameter(&"emissive_color", SHELL_IDLE_EMISSION)
-				mat.set_shader_parameter(&"emissive_energy", 0.5)
+				mat.set_shader_parameter(&"emissive_energy", SHELL_IDLE_ENERGY)
 				mat.set_shader_parameter(&"emissive_lighting_weight", 1.0)
 				_rig_shell_mat = mat
 			else:
@@ -1242,7 +1261,7 @@ func _build() -> void:
 	_shell_mat = source.duplicate() as BaseMaterial3D
 	_shell_mat.emission_enabled = true
 	_shell_mat.emission = SHELL_IDLE_EMISSION
-	_shell_mat.emission_energy_multiplier = 0.5
+	_shell_mat.emission_energy_multiplier = SHELL_IDLE_ENERGY
 	_shell.set_surface_override_material(0, _shell_mat)
 
 	_build_petals()
