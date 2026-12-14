@@ -182,6 +182,42 @@ func test_birds_lift_off_on_the_first_shot() -> void:
 	await _close(tree, level)
 
 
+class ResumeRecorder extends Logger:
+	var errors: PackedStringArray = PackedStringArray()
+
+	func _log_error(_function: String, _file: String, _line: int, code: String,
+			rationale: String, _editor_notify: bool, _error_type: int,
+			_script_backtraces: Array[ScriptBacktrace]) -> void:
+		var text: String = rationale if not rationale.is_empty() else code
+		if text.contains("Resumed function"):
+			errors.append(text)
+
+
+## A level left before its walls are probed (a fast restart, a test) must not leave an await behind.
+func test_leaving_a_level_at_once_raises_no_error() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var level: Node = await _open(tree, "res://levels/level5/level_5.tscn")
+	var layer: Node = _layer(level)
+	if layer == null:
+		fail("no ambient layer in Level 5")
+		await _close(tree, level)
+		return
+	var recorder := ResumeRecorder.new()
+	OS.add_logger(recorder)
+	# leave on the very tick a wall probe waits for: whoever listened to physics_frame first frees the level
+	tree.physics_frame.connect(func() -> void:
+		tree.root.remove_child(level)
+		level.free(), CONNECT_ONE_SHOT)
+	layer.call(&"_snap", layer, Vector3.ZERO, Vector3.RIGHT)
+	layer.call(&"_snap_when_physics_is_ready")
+	for i: int in 5:
+		await tree.physics_frame
+	await tree.process_frame
+	OS.remove_logger(recorder)
+	if not recorder.errors.is_empty():
+		fail(recorder.errors[0])
+
+
 func test_dust_falls_after_an_explosion() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var level: Node = await _open(tree, "res://levels/boss/boss_stage.tscn")

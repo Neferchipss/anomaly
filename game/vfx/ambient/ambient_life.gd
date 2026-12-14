@@ -484,11 +484,13 @@ func _snap(node: Node3D, from: Vector3, toward: Vector3, off: float = 0.12, stea
 	_snaps.append([node, from, toward, off, steam_index])
 
 
-func _snap_when_physics_is_ready() -> void:
+## Waits `ticks` physics frames by signal, not by `await`: a level freed meanwhile then drops the call quietly.
+func _snap_when_physics_is_ready(ticks: int = 3) -> void:
 	if _snaps.is_empty():
 		return
-	for i: int in 3:
-		await get_tree().physics_frame
+	if ticks > 0:
+		get_tree().physics_frame.connect(_snap_when_physics_is_ready.bind(ticks - 1), CONNECT_ONE_SHOT)
+		return
 	for s: Array in _snaps:
 		var node: Node3D = s[0]
 		if not is_instance_valid(node) or not node.is_inside_tree():
