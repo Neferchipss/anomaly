@@ -95,6 +95,21 @@ func test_an_enemy_beside_the_player_is_not_outside() -> void:
 	_cleanup()
 
 
+## The Bazaar's alley: the nearest walkable floor is the roof above, but the street is below. Under the street is lost.
+func test_an_alley_beside_a_roof_is_inside_and_under_the_street_is_not() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	_world = (load("res://levels/level3/l3_a1_slanted_bazaar.tscn") as PackedScene).instantiate()
+	tree.root.add_child(_world)
+	await _ticks(10)
+	var arena := _world.get_node("Arena") as ArenaScript
+	if arena.is_outside_playable_area(Vector3(7.62, 2.86, -3.81)):
+		fail("an enemy in the alley, over the street, is inside")
+	if not arena.is_outside_playable_area(Vector3(0.0, -2.5, -3.8)):
+		fail("an enemy 2.5 m under the street is outside")
+	_cleanup()
+	await _ticks(4) # the Bazaar's walkable floor leaves the map before the next test
+
+
 func test_last_enemies_that_cannot_be_hit_are_moved() -> void:
 	var arena: ArenaScript = await _start_arena(2)
 	arena.last_enemy_hold_limit_s = 1.0

@@ -825,7 +825,9 @@ func is_outside_playable_area(pos: Vector3, flyer: bool = false) -> bool:
 	var floor_at: Vector3 = NavigationServer3D.map_get_closest_point(map, from)
 	var aside: float = _flat_gap(pos, floor_at)
 	if aside < 1.0 and floor_at.y - pos.y > UNDER_FLOOR_M:
-		return true
+		# In an alley beside a roof the nearest floor can be the roof above: lost only with no walkable floor below either.
+		var low: Vector3 = NavigationServer3D.map_get_closest_point(map, Vector3(pos.x, box.position.y, pos.z))
+		return low.y - pos.y > UNDER_FLOOR_M or _flat_gap(pos, low) > OFF_FLOOR_WALKER_M
 	return aside > (OFF_FLOOR_FLYER_M if flyer else OFF_FLOOR_WALKER_M)
 
 
