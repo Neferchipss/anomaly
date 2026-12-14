@@ -67,6 +67,7 @@ var _second_light: StandardMaterial3D
 var _second_halo: MeshInstance3D
 var _second_wreck: Node3D
 var _black: ColorRect
+var _words: VBoxContainer
 var _title: Label
 var _thanks: Label
 var _results: Label
@@ -75,6 +76,11 @@ var _results: Label
 func _init() -> void:
 	layer = 26
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_fit_words)
+	_fit_words()
 
 
 ## `stage` is the boss stage; `results` is the line under the thanks (times, points).
@@ -416,10 +422,8 @@ func _build_words(results: String) -> void:
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_black)
 	var box := VBoxContainer.new()
+	_words = box
 	box.name = "Words"
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# Below the horizon: the second light stays in clear sight.
-	box.anchor_top = 0.56
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
@@ -428,6 +432,19 @@ func _build_words(results: String) -> void:
 	_title.add_theme_font_override(&"font", STENCIL)
 	_thanks.add_theme_font_override(&"font", STENCIL)
 	_results = _add_line(box, "Results", results, 20)
+	_fit_words()
+
+
+## The project has no stretch mode (#2249): the words keep their 1080p proportions on bigger windows.
+func _fit_words() -> void:
+	if _words == null or not is_inside_tree():
+		return
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var k: float = maxf(1.0, minf(view.x / 1920.0, view.y / 1080.0))
+	# Below the horizon: the second light stays in clear sight.
+	_words.scale = Vector2(k, k)
+	_words.position = Vector2(0.0, view.y * 0.56)
+	_words.size = Vector2(view.x, view.y * 0.44) / k
 
 
 func _add_line(box: VBoxContainer, line_name: String, text: String, size_px: int) -> Label:
