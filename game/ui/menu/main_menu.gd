@@ -4,6 +4,7 @@ extends Control
 ## keyboard + mouse + gamepad navigable primary buttons, Level select (reads Progress),
 ## Dev arenas, the full Options screen (OptionsMenu), and Quit.
 
+const MouseOwnerScript := preload("res://ui/mouse/mouse_owner.gd")
 const ComicButtonScript := preload("res://ui/menu/comic_button.gd")
 const DemoEntryButtonScript := preload("res://ui/menu/demo_entry_button.gd")
 const LevelRowScript := preload("res://ui/menu/level_row_button.gd")
@@ -189,7 +190,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseOwnerScript.hold(self)
 	# Load saved volumes, rebinds and camera settings before the first screen is shown.
 	if settings == null:
 		settings = SettingsScript.shared()

@@ -3,6 +3,7 @@ extends Control
 ## Plays one looping live demo in its own `SubViewport`. API: `play(demo_id)` / `stop()`.
 ## One demo runs at a time, at most 60 fps, silent, walled off by `demo_sandbox.gd`.
 
+const MouseOwnerScript := preload("res://ui/mouse/mouse_owner.gd")
 const Catalog := preload("res://ui/tutorials/demo_catalog.gd")
 const StageScript := preload("res://ui/tutorials/demo_stage.gd")
 const SandboxScript := preload("res://ui/tutorials/demo_sandbox.gd")
@@ -90,9 +91,8 @@ func _build(demo: Dictionary) -> void:
 	_stage.position = STAGE_ORIGIN
 	_stage.call(&"setup", demo)
 	# the player captures the mouse as it spawns; the menu keeps its cursor
-	var mouse: Input.MouseMode = Input.mouse_mode
 	_viewport.add_child(_stage)
-	Input.mouse_mode = mouse
+	MouseOwnerScript.refresh()
 
 
 func _clear() -> void:
