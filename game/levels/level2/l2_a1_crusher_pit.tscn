@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="Script" path="res://art/env/level1/arena_relief.gd" id="2291_relief"]
 [ext_resource type="Script" path="res://levels/props/ramp_fill.gd" id="ramp_fill"]
 [ext_resource type="Shader" path="res://art/env/level2/crusher_surface.gdshader" id="1_r8htl"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="2_j2vwv"]
@@ -2370,3 +2371,7 @@ shape = SubResource("s_PropSolids_HookPlateSlabE")
 [node name="HookPlateSlabS" type="CollisionShape3D" parent="PropSolids"]
 transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -2.84, 8.29, 7.92)
 shape = SubResource("s_PropSolids_HookPlateSlabS")
+
+[node name="Relief" type="Node3D" parent="."]
+script = ExtResource("2291_relief")
+layout = &"pit"

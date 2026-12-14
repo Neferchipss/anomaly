@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="Script" path="res://art/env/level1/arena_relief.gd" id="2291_relief"]
 [ext_resource type="Script" path="res://levels/props/ramp_fill.gd" id="ramp_fill"]
 [ext_resource type="Script" path="res://levels/level1/l1_a2_windmill_basin.gd" id="1_anvhg"]
 [ext_resource type="Script" path="res://art/env/level1/l1_decals.gd" id="2_u5s2v"]
@@ -1978,3 +1979,7 @@ navigation_mesh = ExtResource("nav_800")
 script = ExtResource("navs_800")
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]
+
+[node name="Relief" type="Node3D" parent="."]
+script = ExtResource("2291_relief")
+layout = &"basin"

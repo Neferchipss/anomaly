@@ -1,0 +1,318 @@
+{
+ "scene": "res://levels/level1/proof/assembly_proof.tscn",
+ "output_dir": "res://proof_out",
+ "shots": [
+  {
+   "name": "2291-a1-entry-after",
+   "position": [
+    0,
+    -1.2999999999999998,
+    -157.4
+   ],
+   "look_at": [
+    0,
+    -5.0,
+    -185.4
+   ]
+  },
+  {
+   "name": "2291-a1-north-after",
+   "position": [
+    0,
+    -4.8,
+    -166.4
+   ],
+   "look_at": [
+    0,
+    -2.5,
+    -185.4
+   ]
+  },
+  {
+   "name": "2291-a1-west-after",
+   "position": [
+    6,
+    -4.8,
+    -170.4
+   ],
+   "look_at": [
+    -14,
+    -2.5,
+    -176.4
+   ]
+  },
+  {
+   "name": "2291-a1-south-after",
+   "position": [
+    0,
+    -4.8,
+    -181.4
+   ],
+   "look_at": [
+    0,
+    -1.5,
+    -160.9
+   ]
+  },
+  {
+   "name": "2291-a1-high-after",
+   "position": [
+    0,
+    11.5,
+    -170.4
+   ],
+   "look_at": [
+    8,
+    -2.5,
+    -203.4
+   ]
+  },
+  {
+   "name": "2291-a1-highb-after",
+   "position": [
+    0,
+    11.5,
+    -176.4
+   ],
+   "look_at": [
+    -10,
+    -2.5,
+    -143.4
+   ]
+  },
+  {
+   "name": "2291-a2-entry-after",
+   "position": [
+    0,
+    -4.8,
+    -202.1
+   ],
+   "look_at": [
+    0,
+    -8,
+    -235.1
+   ]
+  },
+  {
+   "name": "2291-a2-north-after",
+   "position": [
+    0,
+    -8.3,
+    -211.1
+   ],
+   "look_at": [
+    0,
+    -6,
+    -235.1
+   ]
+  },
+  {
+   "name": "2291-a2-west-after",
+   "position": [
+    6,
+    -8.3,
+    -217.1
+   ],
+   "look_at": [
+    -16,
+    -6,
+    -225.1
+   ]
+  },
+  {
+   "name": "2291-a2-south-after",
+   "position": [
+    3,
+    -8.3,
+    -229.1
+   ],
+   "look_at": [
+    0,
+    -5,
+    -207.1
+   ]
+  },
+  {
+   "name": "2291-a2-high-after",
+   "position": [
+    0,
+    8,
+    -217.1
+   ],
+   "look_at": [
+    20,
+    -6,
+    -245.1
+   ]
+  },
+  {
+   "name": "2291-a2-highb-after",
+   "position": [
+    0,
+    8,
+    -225.1
+   ],
+   "look_at": [
+    -20,
+    -6,
+    -197.1
+   ]
+  },
+  {
+   "name": "2291-gap-entry-after",
+   "position": [
+    20.35,
+    -8.3,
+    -239.45
+   ],
+   "look_at": [
+    65.6,
+    -7,
+    -284.7
+   ]
+  },
+  {
+   "name": "2291-gap-lip-after",
+   "position": [
+    47.22,
+    -8.3,
+    -266.32
+   ],
+   "look_at": [
+    85.4,
+    -6,
+    -304.5
+   ]
+  },
+  {
+   "name": "2291-gap-west-after",
+   "position": [
+    35.91,
+    -8.3,
+    -243.69
+   ],
+   "look_at": [
+    38.03,
+    -4,
+    -278.34
+   ]
+  },
+  {
+   "name": "2291-gap-back-after",
+   "position": [
+    79.75,
+    -8.3,
+    -298.85
+   ],
+   "look_at": [
+    44.39,
+    -5,
+    -263.49
+   ]
+  },
+  {
+   "name": "2291-gap-high-after",
+   "position": [
+    37.32,
+    10,
+    -256.42
+   ],
+   "look_at": [
+    93.89,
+    -5,
+    -270.56
+   ]
+  },
+  {
+   "name": "2291-gap-highb-after",
+   "position": [
+    65.6,
+    10,
+    -284.7
+   ],
+   "look_at": [
+    16.11,
+    -5,
+    -277.63
+   ]
+  },
+  {
+   "name": "2291-pit-entry-after",
+   "position": [
+    88.94,
+    -8.3,
+    -308.04
+   ],
+   "look_at": [
+    111.57,
+    -11.5,
+    -330.67
+   ]
+  },
+  {
+   "name": "2291-pit-north-after",
+   "position": [
+    93.89,
+    -11.8,
+    -312.99
+   ],
+   "look_at": [
+    111.57,
+    -8.5,
+    -330.67
+   ]
+  },
+  {
+   "name": "2291-pit-west-after",
+   "position": [
+    100.96,
+    -11.8,
+    -314.4
+   ],
+   "look_at": [
+    91.77,
+    -8.5,
+    -334.91
+   ]
+  },
+  {
+   "name": "2291-pit-south-after",
+   "position": [
+    108.03,
+    -11.8,
+    -327.13
+   ],
+   "look_at": [
+    90.0,
+    -7.5,
+    -309.1
+   ]
+  },
+  {
+   "name": "2291-pit-high-after",
+   "position": [
+    98.13,
+    7.5,
+    -317.23
+   ],
+   "look_at": [
+    133.49,
+    -7.5,
+    -315.82
+   ]
+  },
+  {
+   "name": "2291-pit-highb-after",
+   "position": [
+    103.79,
+    7.5,
+    -322.89
+   ],
+   "look_at": [
+    68.43,
+    -7.5,
+    -324.3
+   ]
+  }
+ ]
+}
