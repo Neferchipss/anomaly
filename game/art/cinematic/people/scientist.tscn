@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://art/cinematic/people/person.gd" id="1_person"]
+
+[node name="Scientist" type="Node3D"]
+script = ExtResource("1_person")
+who = "scientist"
+animation = "stand_write"

@@ -1,0 +1,223 @@
+[gd_resource type="Resource" script_class="FilmScript" load_steps=36 format=3]
+
+[ext_resource type="Script" path="res://ui/film/film_script.gd" id="1"]
+[ext_resource type="Script" path="res://ui/film/film_shot.gd" id="2"]
+[ext_resource type="Script" path="res://ui/film/film_subtitle.gd" id="3"]
+
+[sub_resource type="Resource" id="s01"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s01.tscn"
+start = 0.0
+length = 4.5
+cut = 0
+
+[sub_resource type="Resource" id="s02"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s02.tscn"
+start = 4.5
+length = 5.5
+cut = 1
+fade_s = 0.8
+
+[sub_resource type="Resource" id="s03"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s03.tscn"
+start = 10.0
+length = 5.0
+cut = 1
+fade_s = 0.6
+
+[sub_resource type="Resource" id="s04"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s04.tscn"
+start = 15.0
+length = 5.0
+cut = 0
+
+[sub_resource type="Resource" id="s05a"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s05a.tscn"
+start = 20.0
+length = 3.0
+cut = 0
+
+[sub_resource type="Resource" id="s05b"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s05b.tscn"
+start = 23.0
+length = 3.0
+cut = 0
+
+[sub_resource type="Resource" id="s06"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s06.tscn"
+start = 26.0
+length = 2.5
+cut = 0
+
+[sub_resource type="Resource" id="s07"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s07.tscn"
+start = 28.5
+length = 3.5
+cut = 1
+fade_s = 0.4
+
+[sub_resource type="Resource" id="s08a"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s08a.tscn"
+start = 32.0
+length = 4.0
+cut = 0
+
+[sub_resource type="Resource" id="s08b"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s08b.tscn"
+start = 36.0
+length = 3.0
+cut = 0
+
+[sub_resource type="Resource" id="s09a"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s09a.tscn"
+start = 39.0
+length = 2.5
+cut = 0
+
+[sub_resource type="Resource" id="s09b"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s09b.tscn"
+start = 41.5
+length = 2.5
+cut = 0
+
+[sub_resource type="Resource" id="s09c"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s09c.tscn"
+start = 44.0
+length = 2.0
+cut = 0
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s10.tscn"
+start = 46.0
+length = 2.0
+cut = 0
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s11.tscn"
+start = 48.0
+length = 9.5
+cut = 0
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s13.tscn"
+start = 57.5
+length = 2.0
+cut = 0
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("2")
+scene_path = "res://levels/cinematics/film/s14.tscn"
+start = 59.5
+length = 5.5
+cut = 0
+
+[sub_resource type="Resource" id="sub01"]
+script = ExtResource("3")
+text = "Stay down. They haven't seen you yet."
+start = 0.8
+length = 3.5
+
+[sub_resource type="Resource" id="sub02"]
+script = ExtResource("3")
+text = "We found a dead machine out here. Nobody knows who built it."
+start = 5.0
+length = 4.8
+
+[sub_resource type="Resource" id="sub03"]
+script = ExtResource("3")
+text = "Its heart was full of Amber, a liquid that makes dead men move."
+start = 10.4
+length = 4.5
+
+[sub_resource type="Resource" id="sub04"]
+script = ExtResource("3")
+text = "The company built a lab inside and tried it on people. I helped."
+start = 15.3
+length = 4.6
+
+[sub_resource type="Resource" id="sub05"]
+script = ExtResource("3")
+text = "It rotted them. We bolted tanks on their backs to keep them going."
+start = 20.2
+length = 5.2
+
+[sub_resource type="Resource" id="sub06"]
+script = ExtResource("3")
+text = "Shoot what glows and they drop."
+start = 25.9
+length = 2.4
+
+[sub_resource type="Resource" id="sub07"]
+script = ExtResource("3")
+text = "You were number nine. I strapped you in."
+start = 28.8
+length = 3.1
+
+[sub_resource type="Resource" id="sub08"]
+script = ExtResource("3")
+text = "You didn't rot. Your blood turned the Amber red,"
+start = 32.3
+length = 3.6
+
+[sub_resource type="Resource" id="sub09"]
+script = ExtResource("3")
+text = "and the machine's heart started beating."
+start = 36.2
+length = 2.6
+
+[sub_resource type="Resource" id="sub10"]
+script = ExtResource("3")
+text = "Then the machine stood up, took one step and fell on our town."
+start = 39.2
+length = 5.6
+
+[sub_resource type="Resource" id="sub11"]
+script = ExtResource("3")
+text = "We call that heart the Deadpump."
+start = 48.3
+length = 2.4
+
+[sub_resource type="Resource" id="sub12"]
+script = ExtResource("3")
+text = "It still pumps Amber down these cables and keeps the dead walking."
+start = 50.9
+length = 3.9
+
+[sub_resource type="Resource" id="sub13"]
+script = ExtResource("3")
+text = "Follow the cables to the heart and kill it."
+start = 54.9
+length = 2.5
+
+[sub_resource type="Resource" id="sub14"]
+script = ExtResource("3")
+text = "They've seen you."
+start = 57.7
+length = 1.6
+
+[sub_resource type="Resource" id="sub15"]
+script = ExtResource("3")
+text = "Get up."
+start = 61.0
+length = 1.8
+
+[resource]
+script = ExtResource("1")
+shots = Array[ExtResource("2")]([SubResource("s01"), SubResource("s02"), SubResource("s03"), SubResource("s04"), SubResource("s05a"), SubResource("s05b"), SubResource("s06"), SubResource("s07"), SubResource("s08a"), SubResource("s08b"), SubResource("s09a"), SubResource("s09b"), SubResource("s09c"), SubResource("s10"), SubResource("s11"), SubResource("s13"), SubResource("s14")])
+music_path = "res://audio/cinematic/film/opening_score.ogg"
+subtitles = Array[ExtResource("3")]([SubResource("sub01"), SubResource("sub02"), SubResource("sub03"), SubResource("sub04"), SubResource("sub05"), SubResource("sub06"), SubResource("sub07"), SubResource("sub08"), SubResource("sub09"), SubResource("sub10"), SubResource("sub11"), SubResource("sub12"), SubResource("sub13"), SubResource("sub14"), SubResource("sub15")])

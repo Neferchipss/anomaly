@@ -246,6 +246,7 @@ func _drop_run(run: OpeningRun) -> void:
 func test_new_game_plays_it_then_starts_level_1_and_continue_never_does() -> void:
 	_clean()
 	OpeningRun.preload_level = false
+	OpeningRun.film_path = ""
 	var slots: Node = _slots()
 	var menu: Control = await _menu(slots)
 	# NEW GAME on an empty disk: the opening, and Level 1 only once it is well under way.
@@ -293,12 +294,14 @@ func test_new_game_plays_it_then_starts_level_1_and_continue_never_does() -> voi
 	menu.queue_free()
 	slots.free()
 	OpeningRun.preload_level = true
+	OpeningRun.film_path = OpeningRun.FILM_PATH
 	_clean()
 	await _tree().process_frame
 
 
 func test_opening_launches_the_level_during_panel_10() -> void:
 	OpeningRun.preload_level = false
+	OpeningRun.film_path = ""
 	var launched: Array[int] = [0]
 	var run: OpeningRun = OpeningRun.new_game(_tree(), func() -> Error:
 		launched[0] += 1
@@ -327,6 +330,7 @@ func test_opening_launches_the_level_during_panel_10() -> void:
 		fail("the level starts once")
 	await _drop_run(run)
 	OpeningRun.preload_level = true
+	OpeningRun.film_path = OpeningRun.FILM_PATH
 
 
 func test_without_a_level_the_last_picture_fades_and_the_run_ends() -> void:
@@ -345,6 +349,7 @@ func test_without_a_level_the_last_picture_fades_and_the_run_ends() -> void:
 func test_credits_replay_the_opening_and_come_back() -> void:
 	_clean()
 	OpeningRun.preload_level = false
+	OpeningRun.film_path = ""
 	var slots: Node = _slots()
 	var menu: Control = await _menu(slots)
 	var replay: Button = menu.call(&"get_replay_button")
@@ -376,6 +381,7 @@ func test_credits_replay_the_opening_and_come_back() -> void:
 	menu.queue_free()
 	slots.free()
 	OpeningRun.preload_level = true
+	OpeningRun.film_path = OpeningRun.FILM_PATH
 	_clean()
 	await _tree().process_frame
 

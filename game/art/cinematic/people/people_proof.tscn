@@ -1,0 +1,96 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://art/cinematic/people/nine.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art/cinematic/people/scientist.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art/cinematic/people/prisoner.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://art/cinematic/people/prisoner_tank.tscn" id="4"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.72, 0.56, 0.36, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.45, 0.5, 1)
+ambient_light_energy = 0.3
+
+[sub_resource type="PlaneMesh" id="floor"]
+size = Vector2(200, 40)
+
+[sub_resource type="StandardMaterial3D" id="sand"]
+albedo_color = Color(0.3, 0.25, 0.2, 1)
+roughness = 1.0
+
+[node name="PeopleProof" type="Node3D"]
+
+[node name="Env" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Back" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.42, -0.78, 0)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 3.0
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -0.004, 0)
+mesh = SubResource("floor")
+surface_material_override/0 = SubResource("sand")
+
+[node name="P0" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000000, 0, 0)
+animation = "push_up"
+hold_at = 0.000000
+vein_glow = 1.000000
+
+[node name="P1" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.000000, 0, 0)
+animation = "push_up"
+hold_at = 1.900000
+vein_glow = 1.000000
+
+[node name="P2" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.000000, 0, 0)
+animation = "push_up"
+hold_at = 3.300000
+vein_glow = 1.000000
+
+[node name="P3" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.000000, 0, 0)
+animation = "push_up"
+hold_at = 5.000000
+vein_glow = 1.000000
+
+[node name="P4" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.000000, 0, 0)
+animation = "strapped_fist"
+hold_at = 2.400000
+vein_glow = 1.000000
+
+[node name="P5" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.000000, 0, 0)
+animation = "stand_write"
+hold_at = 0.900000
+
+[node name="P6" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.000000, 0, 0)
+animation = "lean_table"
+hold_at = 1.600000
+
+[node name="P7" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.000000, 0, 0)
+animation = "jerk_up"
+hold_at = 1.150000
+
+[node name="P8" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.000000, 0, 0)
+animation = "jerk_up"
+hold_at = 1.150000
+
+[node name="P9" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.000000, 0, 0)
+animation = "jerk_up"
+hold_at = 0.000000
+
+[node name="P10" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.000000, 0, 0)
+animation = "jerk_up"
+hold_at = 0.000000

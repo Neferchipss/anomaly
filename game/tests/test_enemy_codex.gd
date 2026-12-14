@@ -236,13 +236,13 @@ func test_codex_locked_entries_stay_hidden() -> void:
 	screen.open()
 	var name_label: Label = screen.get_node("%NameLabel")
 	var health: DotNumber = screen.get_node("%HealthNumber")
-	if name_label.text != "JACKAL CLAW" or health.value != 60 or not health.is_visible_in_tree():
+	if name_label.text != "MUZZLE" or health.value != 60 or not health.is_visible_in_tree():
 		fail("a met enemy should show its name and health, got '%s' / %d" % [name_label.text, health.value])
 	screen.select(&"brute")
 	for label_name: String in ["NameLabel", "LineLabel", "VoiceLabel", "WeakHeading", "WeakLine",
 			"ParryHeading", "ParryLine"]:
 		var label: Label = screen.get_node("%" + label_name) as Label
-		if label.is_visible_in_tree() and (label.text.contains("BRUTE") or label.text.contains("drum")
+		if label.is_visible_in_tree() and (label.text.contains("DRAYMAN") or label.text.contains("drum")
 				or label.text.contains("BACKHAND") or label.text.contains("horse")):
 			fail("locked entry leaks text in %s: %s" % [label_name, label.text])
 	if (screen.get_node("%HealthRow") as Control).is_visible_in_tree():
