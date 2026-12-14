@@ -291,6 +291,7 @@ func test_keyboard_gamepad_mouse_navigation_and_pause_guard() -> void:
 	Events.restart_requested.connect(on_restart)
 
 	_send_pad_a(true)
+	await _physics_ticks(3)  # held like a real press
 	await tree.process_frame
 	if restart_hits[0] != 0:
 		fail("Gamepad A press alone must not emit Events.restart_requested, got %d" % restart_hits[0])
@@ -385,10 +386,12 @@ func test_pad_a_restart_does_not_make_the_player_jump() -> void:
 	if not screen.is_open():
 		fail("Killing player must open DeathScreen")
 
+	# A tap shorter than a physics tick (or a frame hitch): both arrive before the next one.
+	await tree.physics_frame
+	await tree.process_frame
 	_send_pad_a(true)
-	await tree.process_frame
-	await tree.process_frame
 	_send_pad_a(false)
+	await _physics_ticks(2)
 	await tree.process_frame
 
 	if screen.is_open() or tree.paused:

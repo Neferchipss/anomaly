@@ -27,6 +27,7 @@ var _open_tween: Tween = null
 ## Pad A pressed on this screen, and the button that had focus then; it activates on release.
 var _pad_armed: bool = false
 var _pad_armed_focus: Control = null
+var _pad_press_frame: int = 0
 
 @onready var _root: Control = %Root
 @onready var _hint_label: Label = %HintLabel
@@ -102,10 +103,11 @@ func _input(event: InputEvent) -> void:
 		if accept.pressed:
 			_pad_armed = true
 			_pad_armed_focus = focused
+			_pad_press_frame = Engine.get_physics_frames() + 1  # the tick Input stamps the press with
 		elif _pad_armed:
 			_pad_armed = false
 			if focused == _pad_armed_focus:
-				_activate_focused_button()
+				_activate_after_press_tick()
 		return
 
 	# Ensure gamepad A / D-pad / B behave consistently across controller mappings.
@@ -310,6 +312,16 @@ func _activate_focused_button() -> void:
 		_main_menu_button.pressed.emit()
 	else:
 		_restart_button.grab_focus()
+
+
+## A tap shorter than a physics tick: `jump` reads "just pressed" until that tick has run,
+## so restarting at once would still make Nine jump.
+func _activate_after_press_tick() -> void:
+	var target: Control = _pad_armed_focus
+	while Engine.get_physics_frames() <= _pad_press_frame:
+		await get_tree().physics_frame
+	if _is_open and get_viewport().gui_get_focus_owner() == target:
+		_activate_focused_button()
 
 
 func _is_our_button(ctrl: Control) -> bool:
