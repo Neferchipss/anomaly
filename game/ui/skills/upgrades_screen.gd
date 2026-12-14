@@ -273,6 +273,8 @@ func show_demo(id: StringName) -> void:
 	if not _root.visible or id == demo_skill:
 		return
 	demo_skill = id
+	# the last demo still holds its own picks: hand them back before the reason is read
+	_demo.stop()
 	_paint_detail()
 	_replay_demo()
 
