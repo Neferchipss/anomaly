@@ -79,6 +79,11 @@ func _check(tree: SceneTree, label: String, pocket: SecretPocket) -> void:
 		fail("%s: a ray through the opening ends at local z=%.2f on %s, not the lining at z=%.1f" % [label, hit_z, hit.get("collider", "nothing"), -s.z])
 	if pocket.get_node_or_null("Lining") == null:
 		fail("%s: no dark lining" % label)
+	if pocket.secret_id == SecretPocket.STOCKED_BY_LEVEL:
+		for child: Node in pocket.get_children():
+			if str(child.name).begins_with("Supply"):
+				fail("%s: stocked by its level, must not get a second set (%s)" % [label, child.name])
+		return
 	for pick_name: String in ["SupplyHealth", "SupplyAmmo"]:
 		var pick: Node3D = pocket.get_node_or_null(pick_name) as Node3D
 		if pick == null:

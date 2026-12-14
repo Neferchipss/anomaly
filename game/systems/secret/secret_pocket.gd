@@ -35,6 +35,8 @@ const LINING := Color(0.045, 0.04, 0.045)
 const LINING_T := 0.02
 const FRAME_T := 0.12
 const FRAME_W := 0.25
+## Level 1's padlocked pocket is stocked by `level_1.gd` (POCKET_STOCK, #2290): no second set here.
+const STOCKED_BY_LEVEL := &"l1_open"
 const HealthScene := preload("res://pickups/health_small.tscn")
 const AmmoScene := preload("res://pickups/ammo_rifle_pickup.tscn")
 
@@ -209,7 +211,8 @@ func _build() -> void:
 	_door.add_child(_door_shape)
 	_build_lining(s)
 	_build_frame(s)
-	_build_supplies(s)
+	if secret_id != STOCKED_BY_LEVEL:
+		_build_supplies(s)
 	_inside = Area3D.new()
 	_inside.name = "Inside"
 	var shape := CollisionShape3D.new()
