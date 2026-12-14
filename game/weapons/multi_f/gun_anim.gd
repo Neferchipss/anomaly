@@ -362,8 +362,9 @@ func _pose_movement(pose: Array[Vector3], delta: float) -> void:
 	_last_look = look
 	var lag := Vector2(clampf(turn.x * 0.012, -0.09, 0.09), clampf(-turn.y * 0.012, -0.07, 0.07))
 	_sway = _sway.lerp(lag, 1.0 - exp(-12.0 * delta))
-	_land_vel += (-_land * 180.0 - _land_vel * 16.0) * delta
-	_land += _land_vel * delta
+	var step: float = minf(delta, 1.0 / 30.0)  # a longer step makes the spring blow up
+	_land_vel += (-_land * 180.0 - _land_vel * 16.0) * step
+	_land += _land_vel * step
 	_dash = move_toward(_dash, 0.0, delta * 3.0)
 	_grapple = move_toward(_grapple, 1.0 if _grappling else 0.0, delta * 7.0)
 
