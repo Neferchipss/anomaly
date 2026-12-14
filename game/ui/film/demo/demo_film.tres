@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="FilmScript" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://ui/film/film_script.gd" id="1"]
+[ext_resource type="Script" path="res://ui/film/film_shot.gd" id="2"]
+[ext_resource type="Script" path="res://ui/film/film_line.gd" id="3"]
+[ext_resource type="Script" path="res://ui/film/film_subtitle.gd" id="4"]
+
+[sub_resource type="Resource" id="shot1"]
+script = ExtResource("2")
+scene_path = "res://ui/film/demo/shot_1.tscn"
+start = 0.0
+length = 3.0
+cut = 0
+
+[sub_resource type="Resource" id="shot2"]
+script = ExtResource("2")
+scene_path = "res://ui/film/demo/shot_2.tscn"
+start = 3.0
+length = 3.0
+cut = 1
+
+[sub_resource type="Resource" id="shot3"]
+script = ExtResource("2")
+scene_path = "res://ui/film/demo/shot_3.tscn"
+start = 6.0
+length = 3.0
+cut = 2
+
+[sub_resource type="Resource" id="line1"]
+script = ExtResource("3")
+voice_path = "res://audio/cinematic/opening/voice_01.ogg"
+start = 0.6
+
+[sub_resource type="Resource" id="line2"]
+script = ExtResource("3")
+voice_path = "res://audio/cinematic/opening/voice_02.ogg"
+start = 3.6
+
+[sub_resource type="Resource" id="line3"]
+script = ExtResource("3")
+voice_path = "res://audio/cinematic/opening/voice_03.ogg"
+start = 6.4
+
+[sub_resource type="Resource" id="sub1"]
+script = ExtResource("4")
+text = "This is the first demo shot, with a subtitle in the lower bar."
+start = 0.6
+length = 2.2
+
+[sub_resource type="Resource" id="sub2"]
+script = ExtResource("4")
+text = "The second shot comes in through black."
+start = 3.6
+length = 2.2
+
+[sub_resource type="Resource" id="sub3"]
+script = ExtResource("4")
+text = "The third comes in through white, and then the film ends."
+start = 6.4
+length = 2.2
+
+[resource]
+script = ExtResource("1")
+shots = Array[ExtResource("2")]([SubResource("shot1"), SubResource("shot2"), SubResource("shot3")])
+music_path = "res://audio/music/menu/title.ogg"
+lines = Array[ExtResource("3")]([SubResource("line1"), SubResource("line2"), SubResource("line3")])
+subtitles = Array[ExtResource("4")]([SubResource("sub1"), SubResource("sub2"), SubResource("sub3")])
