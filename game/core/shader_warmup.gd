@@ -237,9 +237,6 @@ func warm_up(level: Node) -> void:
 		helpers.add_child(sun)
 
 	var scenes: Array[String] = warm_scenes(level, tree.root.get_node_or_null(^"EnemyCodex"))
-	for path: String in scenes:
-		if not _held.has(path):
-			ResourceLoader.load_threaded_request(path)
 	var was_muted: bool = AudioServer.is_bus_mute(0)
 	AudioServer.set_bus_mute(0, true)
 
@@ -262,10 +259,11 @@ func warm_up(level: Node) -> void:
 		collect_materials(enemy, materials)
 		_hold(enemy)
 
+	# One at a time on this thread: queued on threads, effects that share `skill_fx.gd` failed to parse.
 	for path: String in scenes:
 		var packed: PackedScene = _held.get(path) as PackedScene
 		if packed == null:
-			packed = ResourceLoader.load_threaded_get(path) as PackedScene
+			packed = load(path) as PackedScene
 		if packed == null:
 			continue
 		_held[path] = packed

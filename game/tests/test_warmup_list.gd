@@ -63,6 +63,13 @@ func test_entrances_of_unmet_enemies_are_warmed() -> void:
 	arena.free()
 
 
+## Effects sharing a base script (`vfx/skills/skill_fx.gd`), queued for threaded loading together,
+## failed to parse in CI ("Could not resolve class") and stayed broken for the whole run.
+func test_warm_up_queues_no_threaded_loads() -> void:
+	var source: String = (WarmupScript as GDScript).source_code
+	_check(not source.contains("load_threaded"), "shader_warmup.gd loads scenes on threads: use load()")
+
+
 func _collect(dir: String, suffix: String, into: Array[String]) -> void:
 	for entry: String in ResourceLoader.list_directory(dir):
 		if entry.ends_with("/"):
