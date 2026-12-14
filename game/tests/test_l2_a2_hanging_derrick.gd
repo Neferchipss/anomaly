@@ -192,6 +192,11 @@ func test_waves_use_real_enemies_and_chutes() -> void:
 			if dmg != null:
 				dmg.call(&"apply_damage", 500.0, player, false)
 		await _ticks(tree, 6)
+		# #2041: a shot-down Kite counts toward the live threat until it hits the ground.
+		var crash_ticks: int = 0
+		while w < 2 and int(arena.call("get_current_wave")) == w + 1 and crash_ticks < 600:
+			crash_ticks += 1
+			await _ticks(tree, 1)
 
 	# The Kites (#751) crash before they are gone: give them a moment.
 	for _wait: int in range(120):

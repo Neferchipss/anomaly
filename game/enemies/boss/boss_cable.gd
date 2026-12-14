@@ -76,6 +76,8 @@ var _severed: int = 0
 var _struck: bool = false
 var _cut_done: bool = false
 var _flash_left: float = 0.0
+## The lash's cyan cue has started.
+var _cued: bool = false
 var _driven: bool = false
 var _lash_target: Node3D
 var _whip_start: Vector3
@@ -191,10 +193,35 @@ func lash(target: Node3D = null) -> void:
 	_lash_target = target
 	_enter(State.TELL)
 	_struck = false
+	_cued = false
 	_attack.damage = Tune.data.boss_cable_lash_damage
+	_aim_rig_lean()
+	lash_started.emit()
+	lashed.emit()
+	_try_cue()
+
+
+## Seconds from `lash()` until the tip reaches a player standing in the middle of the whip's path.
+static func lash_contact_s() -> float:
+	var d := Tune.data
+	var reach: float = maxf(0.1, d.boss_cable_lash_reach_m)
+	var share: float = clampf((reach - d.boss_cable_lash_hit_radius_m) / (2.0 * reach), 0.0, 1.0)
+	return d.boss_cable_lash_tell_s + d.boss_cable_lash_swing_s + d.boss_cable_lash_whip_s * share
+
+
+## The cyan cue (and the parry chime, which hears the arm) comes `enemy_tell_fast_s` before contact;
+## the wind-up before it is not cyan.
+func _try_cue() -> void:
+	var elapsed: float = _state_t
+	if state == State.SWING:
+		elapsed += Tune.data.boss_cable_lash_tell_s
+	elif state != State.TELL:
+		return
+	if _cued or elapsed < lash_contact_s() - Tune.data.enemy_tell_fast_s - 0.001:
+		return
+	_cued = true
 	_attack.arm()
 	var tip_meshes: Array[MeshInstance3D] = []
-	_aim_rig_lean()
 	if _rig_body != null:
 		tip_meshes.append(_rig_body) # the whole rig glows cyan: it is one skinned mesh
 	else:
@@ -202,9 +229,7 @@ func lash(target: Node3D = null) -> void:
 			var idx: int = _live_segment_count() - 1 - i
 			if idx >= 0:
 				tip_meshes.append(_segments[idx])
-	_tell.start_tell(Tune.data.boss_cable_lash_tell_s, tip_meshes)
-	lash_started.emit()
-	lashed.emit()
+	_tell.start_tell(Tune.data.enemy_tell_fast_s, tip_meshes)
 
 
 ## The groan and tightening before the pendulum swing. `false` lets the cable go loose again.
@@ -322,6 +347,7 @@ func _step(delta: float) -> void:
 	_flash_left = maxf(0.0, _flash_left - delta)
 	_update_taut(delta)
 	_update_anchor_glow()
+	_try_cue()
 	match state:
 		State.HANG:
 			_tip = _core_end()
@@ -371,7 +397,6 @@ func _lash_target_node() -> Node3D:
 
 
 func _begin_swing() -> void:
-	_tell.stop_tell()
 	_flash_point = _core_end()
 	var target: Node3D = _lash_target_node()
 	var aim: Vector3 = _core_end()
