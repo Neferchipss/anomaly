@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="8_pouncer"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="9_dust"]
 
+[ext_resource type="PackedScene" path="res://levels/pump_cables/boss_cables.tscn" id="2138_cables"]
+
 [node name="BossStage" type="Node3D"]
 script = ExtResource("1_stage")
 
@@ -29,3 +31,5 @@ bed = &"boss"
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("8_pouncer")]
 
 [node name="LandingDust" parent="." instance=ExtResource("9_dust")]
+
+[node name="PumpCables" parent="." instance=ExtResource("2138_cables")]

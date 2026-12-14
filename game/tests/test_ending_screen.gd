@@ -31,8 +31,9 @@ func test_opens_once_on_the_boss_and_pauses() -> void:
 		fail("expected one opening, got %d" % opens[0])
 	if not (screen.get_node("%CreditsButton") as Button).has_focus():
 		fail("Credits must have focus")
-	if (screen.get_node("%StoryLabel") as Label).text != "[STORY BEAT: ending]":
-		fail("the ending placeholder line is missing")
+	var story: String = (screen.get_node("%StoryLabel") as Label).text
+	if story.is_empty() or story.begins_with("["):
+		fail("the ending line is missing or still a placeholder: '%s'" % story)
 	_despawn(screen)
 	if tree.paused:
 		fail("freeing an open screen must unpause")

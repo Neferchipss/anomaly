@@ -278,3 +278,47 @@ func test_volley_barrels_recoil_one_after_another() -> void:
 		if absf(b.position.z) > 0.001:
 			fail("a barrel did not pump back")
 	_teardown()
+
+
+## #2108: the hand does the work on screen (in view for at least 40 % of the pistol reload) and
+## nothing holds still for more than 0.12 s.
+func test_pistol_reload_shows_the_hand_and_never_holds_still() -> void:
+	await _setup()
+	_gun.call("set_mode", &"pistol")
+	await _ticks(20)
+	_gun.call("_shoot", false)
+	await _ticks(60)
+	var camera := _gun.get_parent() as Camera3D
+	var half_h: float = tan(deg_to_rad(camera.fov) * 0.5)
+	var hand := _anim.get("_left").get("root") as Node3D
+	_finished = 0
+	_gun.call("reload")
+	var last: int = Engine.get_physics_frames()
+	var total: int = 0
+	var shown: int = 0
+	var still: int = 0
+	var longest: int = 0
+	var ref: Array[Vector3] = []
+	while _finished == 0 and total < 200:
+		await _ticks(1)
+		var step: int = Engine.get_physics_frames() - last
+		last += step
+		total += step
+		var at: Vector3 = camera.global_transform.affine_inverse() * hand.global_position
+		if at.z < 0.0 and absf(at.x / at.z) < half_h * 16.0 / 9.0 and absf(at.y / at.z) < half_h * 0.95:
+			shown += step
+		var now: Array[Vector3] = [_gun.position, _gun.rotation * 0.1, hand.position, _piece(&"pistol").position]
+		var moved: float = INF if ref.is_empty() else 0.0
+		for i: int in ref.size():
+			moved += now[i].distance_to(ref[i])
+		if moved > 0.008:
+			ref = now
+			still = 0
+		else:
+			still += step
+			longest = maxi(longest, still)
+	if shown < total * 0.4:
+		fail("pistol reload: left hand in view for %d of %d ticks" % [shown, total])
+	if longest > 7:
+		fail("pistol reload holds still for %.2f s" % (longest / 60.0))
+	_teardown()

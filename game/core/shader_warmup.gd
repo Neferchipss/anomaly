@@ -17,8 +17,54 @@ const QUAD_DEPTH := 0.5
 ## How far ahead of the camera the enemies and effects are drawn (behind the cover).
 const STAGE_DEPTH := 6.0
 
+## Scenes that first appear mid-fight: loaded, built once behind the cover and kept in memory (#2080).
+## `tests/test_warmup_list.gd` fails for a new scene under `res://vfx` that is not here or in
+## `DRAWN_WITH_LEVEL`. The entrances (`hero_shot.tscn`) of the level's enemies are added by `warm_scenes`.
+const EFFECT_SCENES: Array[String] = [
+	"res://vfx/skills/comet_shockwave.tscn",
+	"res://vfx/skills/deadeye_pierce.tscn",
+	"res://vfx/skills/deadeye_streak.tscn",
+	"res://vfx/skills/domino_ripple.tscn",
+	"res://vfx/skills/second_round_glint.tscn",
+	"res://vfx/rage/rage_burst_vfx.tscn",
+	"res://player/abilities/satchel_charge.tscn",
+	"res://enemies/scrap_kite/kite_harpoon.tscn",
+	"res://enemies/boss/boss_plasma_bolt.tscn",
+	"res://pickups/ammo_rifle_pickup.tscn",
+	"res://pickups/ammo_volley_pickup.tscn",
+	"res://pickups/health_small.tscn",
+	"res://pickups/satchel_pickup.tscn",
+]
+## Effect scenes the warm-up already draws because they are in the tree it walks -> where they are.
+const DRAWN_WITH_LEVEL: Dictionary = {
+	"res://vfx/comic_words/break_fx.tscn": "child of CombatAudio, on CombatFx",
+	"res://vfx/explosion/explosion_vfx.tscn": "CombatFx",
+	"res://vfx/gore/gore_vfx.tscn": "CombatFx",
+	"res://vfx/grapple/grapple_fx.tscn": "CombatFx",
+	"res://vfx/gunfire/gunfire_vfx.tscn": "CombatFx",
+	"res://vfx/rage/rage_overlay.tscn": "CombatFx",
+	"res://vfx/hit_direction/hit_direction.tscn": "the HUD",
+	"res://vfx/parry/parry_feedback.tscn": "the HUD",
+	"res://vfx/impact_feel/camera_feel.tscn": "the player",
+	"res://vfx/landing/landing_dust.tscn": "the level scenes",
+}
+## Screen shaders that are hidden until their moment. Canvas pipelines compile on the first draw too.
+const CANVAS_SHADERS: Array[String] = [
+	"res://shaders/comic/canvas_vfx_grapple_speedlines.gdshader",
+	"res://shaders/comic/canvas_vfx_parry_panel.gdshader",
+	"res://shaders/comic/canvas_vfx_rage_dash.gdshader",
+	"res://shaders/comic/canvas_vfx_rage_overlay.gdshader",
+	"res://vfx/low_health/low_health_vignette.gdshader",
+	"res://ui/hud/low_health_edge.gdshader",
+	"res://ui/cinematic/comic_break.gdshader",
+	"res://systems/bad_ideas/ink_only.gdshader",
+]
+
 ## Tests and tools set this to false to load levels with a bare scene change.
 static var enabled: bool = true
+## path -> what the warm-up loaded. Held so a mid-fight `load` is instant: freeing the helpers would
+## otherwise drop the last reference to an enemy's model and the next spawn would read it from disk.
+static var _held: Dictionary = {}
 
 ## Every material the last `warm_up` drew (Material -> true).
 var drawn: Dictionary = {}
@@ -124,6 +170,29 @@ static func enemy_scenes(level: Node, into: Array[PackedScene] = []) -> Array[Pa
 	return into
 
 
+## Everything the warm-up builds for `level` besides its enemies: the effects, and the entrance of each
+## enemy the player has not met (`codex` null = every enemy's).
+static func warm_scenes(level: Node, codex: Node = null) -> Array[String]:
+	var paths: Array[String] = EFFECT_SCENES.duplicate()
+	for scene: PackedScene in enemy_scenes(level):
+		var shot: String = scene.resource_path.get_base_dir() + "/hero_shot.tscn"
+		if paths.has(shot) or not ResourceLoader.exists(shot):
+			continue
+		var id: StringName = CodexEntries.id_for_scene(scene.resource_path)
+		if codex == null or not codex.call(&"has_seen", id):
+			paths.append(shot)
+	return paths
+
+
+## Keeps the scene of every instanced node under `root` loaded.
+static func _hold(root: Node) -> void:
+	var path: String = root.scene_file_path
+	if not path.is_empty() and not _held.has(path) and ResourceLoader.exists(path):
+		_held[path] = load(path)
+	for child: Node in root.get_children(true):
+		_hold(child)
+
+
 static func _add_mesh(into: Dictionary, mesh: Mesh, instanced: bool) -> void:
 	if mesh == null:
 		return
@@ -167,6 +236,10 @@ func warm_up(level: Node) -> void:
 		sun.rotation_degrees = Vector3(-55.0, 30.0, 0.0)
 		helpers.add_child(sun)
 
+	var scenes: Array[String] = warm_scenes(level, tree.root.get_node_or_null(^"EnemyCodex"))
+	var was_muted: bool = AudioServer.is_bus_mute(0)
+	AudioServer.set_bus_mute(0, true)
+
 	var materials: Dictionary = collect_materials(level)
 	var combat_fx: Node = tree.root.get_node_or_null(^"CombatFx")
 	if combat_fx != null:
@@ -184,6 +257,26 @@ func warm_up(level: Node) -> void:
 		if enemy is Node3D:
 			(enemy as Node3D).global_position = stage
 		collect_materials(enemy, materials)
+		_hold(enemy)
+
+	# One at a time on this thread: queued on threads, effects that share `skill_fx.gd` failed to parse.
+	for path: String in scenes:
+		var packed: PackedScene = _held.get(path) as PackedScene
+		if packed == null:
+			packed = load(path) as PackedScene
+		if packed == null:
+			continue
+		_held[path] = packed
+		var node: Node = packed.instantiate()
+		node.process_mode = Node.PROCESS_MODE_DISABLED
+		helpers.add_child(node)
+		if node is Node3D:
+			(node as Node3D).global_position = stage
+		collect_materials(node, materials)
+		_hold(node)
+	# An entrance brings its own camera: the tiles are drawn from the level's.
+	camera.make_current()
+	_draw_canvas(helpers)
 
 	var draws: Array[Array] = []
 	for material: Material in materials:
@@ -192,8 +285,6 @@ func warm_up(level: Node) -> void:
 		draws.append([material, false])
 		draws.append([material, true])
 
-	var was_muted: bool = AudioServer.is_bus_mute(0)
-	AudioServer.set_bus_mute(0, true)
 	var effects: Array[Node] = _fire_effects(combat_fx, helpers, stage, -view.basis.z)
 
 	var quad := QuadMesh.new()
@@ -254,6 +345,25 @@ func fade_in() -> void:
 	await tween.finished
 	# One more frame so the panel is drawn before the thread starts.
 	await get_tree().process_frame
+
+
+## One small rect per screen shader, behind the panel (children of `helpers` draw before it).
+func _draw_canvas(helpers: Node) -> void:
+	var layer := Control.new()
+	add_child(layer)
+	move_child(layer, 0)
+	for path: String in CANVAS_SHADERS:
+		var shader: Shader = load(path) as Shader
+		if shader == null:
+			continue
+		_held[path] = shader
+		var rect := ColorRect.new()
+		rect.size = Vector2(8.0, 8.0)
+		var material := ShaderMaterial.new()
+		material.shader = shader
+		rect.material = material
+		layer.add_child(rect)
+	helpers.tree_exited.connect(layer.queue_free)
 
 
 func _vfx_materials() -> Array[ShaderMaterial]:

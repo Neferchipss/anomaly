@@ -300,8 +300,8 @@ func _point_paid() -> bool:
 func _section(heading: String, slots: Array[Dictionary]) -> Container:
 	var v := VBoxContainer.new()
 	v.name = "Section" + heading
-	# Past 12 Salvage the slots are narrow: their identical hint is said once, beside the heading (#1517).
-	var compact: bool = heading == SECTION_SALVAGE and slots.size() > 12
+	# Every Salvage slot has the same hint, so a long row says it once, beside the heading (#1517).
+	var compact: bool = heading == SECTION_SALVAGE and slots.size() > 6
 	if compact:
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", 16)

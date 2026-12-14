@@ -39,6 +39,9 @@ func test_every_level_and_boss_hall_logs_no_unlisted_engine_message() -> void:
 		print("[log_scan] %s: %d errors, %d warnings (exit %d)" % [scene, r["errors"], r["warnings"], r["exit_code"]])
 		if not FileAccess.file_exists(String(r["log_path"])):
 			fail("%s: child Godot wrote no log file (exit %d)" % [scene, r["exit_code"]])
+		# A crash while closing leaves no message, only the exit code (-1073741819 or 3221225477 on Windows, 139 on Linux).
+		if int(r["exit_code"]) < 0 or int(r["exit_code"]) > 125:
+			fail("%s: Godot crashed while closing (exit %d)" % [scene, r["exit_code"]])
 		for m: String in r["messages"]:
 			all_messages.append(m)
 			if not LogScan.ALLOWLIST.has(m):

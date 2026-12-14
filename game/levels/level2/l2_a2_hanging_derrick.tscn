@@ -1035,7 +1035,7 @@ glb_path = "res://art/env/level2/dd_exit_chevron.glb"
 
 [node name="WreckBackdrop" parent="." instance=ExtResource("32_wreck")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, -150)
-scale_factor = 0.35
+scale_factor = 0.50
 view_distance_m = 150.0
 
 [node name="GrapplePoints" type="Node3D" parent="."]

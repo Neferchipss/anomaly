@@ -1,0 +1,18 @@
+{
+  "scene": "res://levels/level5/proof/task_2125_foundry.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 30,
+  "shots": [
+    {"name": "task-2125-before-1-entry", "position": [0.0, 7.7, 19.5], "look_at": [0.0, 3.0, -6.0], "fov": 75},
+    {"name": "task-2125-before-2-pit-enemies", "position": [-6.5, 4.6, 10.5], "look_at": [2.0, -2.0, -2.0], "fov": 75},
+    {"name": "task-2125-before-3-ramps", "position": [-11.0, 1.7, 15.0], "look_at": [6.0, 3.0, -8.0], "fov": 80},
+    {"name": "task-2125-before-4-north-enemies", "position": [9.0, 7.7, 9.0], "look_at": [-3.0, 8.0, -16.0], "fov": 80},
+    {"name": "task-2125-after-1-entry", "position": [200.0, 7.7, 19.5], "look_at": [200.0, 3.0, -6.0], "fov": 75},
+    {"name": "task-2125-after-2-pit-enemies", "position": [193.5, 4.6, 10.5], "look_at": [202.0, -2.0, -2.0], "fov": 75},
+    {"name": "task-2125-after-3-ramps", "position": [189.0, 1.7, 15.0], "look_at": [206.0, 3.0, -8.0], "fov": 80},
+    {"name": "task-2125-after-4-north-enemies", "position": [209.0, 7.7, 9.0], "look_at": [197.0, 8.0, -16.0], "fov": 80}
+  ]
+}

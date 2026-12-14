@@ -952,7 +952,7 @@ pixel_size = 0.014
 no_depth_test = true
 modulate = Color(0.92, 0.89, 0.81, 1)
 outline_modulate = Color(0.08, 0.06, 0.07, 1)
-text = "[STORY BEAT: the military's failed last stand]"
+text = "The wall was to keep it in."
 font_size = 64
 
 [node name="Wayfinding" type="Node3D" parent="Geometry" unique_id=405738186]

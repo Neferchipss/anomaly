@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/level_1.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -27,6 +27,8 @@
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="31_shutter"]
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="32_hook"]
 [ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
+
+[ext_resource type="PackedScene" path="res://levels/pump_cables/level_1_cables.tscn" id="2138_cables"]
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
 albedo_color = Color(1, 0.957, 0.878, 1)
@@ -231,7 +233,7 @@ play_ambience_layer = false
 
 [node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 75, -700)
-scale_factor = 0.20
+scale_factor = 0.35
 view_distance_m = 700.0
 ridge = true
 
@@ -242,3 +244,5 @@ max_distance = 40.0
 script = ExtResource("891_emitter")
 sound_id = &"sfx_amb_windmill_loop"
 follow_path = NodePath("../A2WindmillBasin/Geometry/CentralTurbine/TurbineRotor")
+
+[node name="PumpCables" parent="." instance=ExtResource("2138_cables")]
