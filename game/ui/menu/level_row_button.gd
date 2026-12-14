@@ -41,10 +41,11 @@ signal ledger_requested(level_id: StringName)
 const LABEL_LEDGER := "Ledger"
 const LABEL_BAD_IDEAS := "Bad Ideas"
 const BadIdeasPanelScript := preload("res://ui/bad_ideas/bad_ideas_panel.gd")
-## The Ledger button sits on its own line along the bottom of the card, so it never covers the title or
-## the READY / BEST tag above it; with Bad Ideas showing, that button sits right beside it.
+## The Ledger button sits on its own line along the bottom of the card, below the text (title line plus
+## two lines of the Ledger card, #2126), so it never covers the title, the READY / BEST tag or the card;
+## with Bad Ideas showing, that button sits right beside it.
 ## Offsets are from the row's bottom right corner.
-const PAIR_TOP := -30.0
+const PAIR_TOP := -26.0
 const PAIR_BOTTOM := -4.0
 const PAIR_FONT_SIZE := 13
 const LEDGER_PAIR_X := Vector2(-244.0, -148.0)
