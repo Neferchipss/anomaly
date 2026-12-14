@@ -1,6 +1,6 @@
 class_name MainMenu
 extends Control
-## DEADPUMP comic-book main menu: DEADPUMP masthead over a live 3D wasteland backdrop,
+## DEADPUMP title menu (#2029): metal plates hung on chains from the 3D sign in the live backdrop,
 ## keyboard + mouse + gamepad navigable primary buttons, Level select (reads Progress),
 ## Dev arenas, the full Options screen (OptionsMenu), and Quit.
 
@@ -136,7 +136,7 @@ var _force_demos: int = -1
 @onready var _level_select_button: ComicButtonScript = %LevelSelectButton
 @onready var _levels_panel: PanelContainer = %LevelsPanel
 @onready var _levels_list: VBoxContainer = %LevelsList
-@onready var _levels_back_button: ComicButtonScript = %LevelsBackButton
+@onready var _levels_back_button: Button = %LevelsBackButton
 @onready var _upgrades_button: ComicButtonScript = %UpgradesButton
 @onready var _save_row: HBoxContainer = %SaveRow
 @onready var _new_game_button: ComicButtonScript = %NewGameButton
@@ -173,6 +173,11 @@ var _hint_device: Node
 ## every screen under this menu. Only while it is in the tree: the in-level screens read A / B
 ## themselves and break if these stay mapped.
 func _enter_tree() -> void:
+	# The level select is its own scene: hand the two names the menu and its tests use (%LevelsList,
+	# %LevelsBackButton) to this scene, as they were when the panel was part of it.
+	var level_select: Node = get_node_or_null(^"MenuRoot/LevelsPanel")
+	if level_select != null and level_select.has_method(&"publish_names"):
+		level_select.call(&"publish_names", self)
 	for pair: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
 		var pad := InputEventJoypadButton.new()
 		pad.button_index = pair[1]
@@ -233,6 +238,10 @@ func _ready() -> void:
 
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
+	var chains := %Chains as MenuChains
+	chains.backdrop = get_node(^"BackdropContainer/BackdropViewport/WastelandBackdrop") as Node3D
+	chains.first_plate = _play_button
+	chains.last_plate = _quit_button
 
 	open_main()
 	_hook_sounds()

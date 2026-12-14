@@ -1,6 +1,7 @@
 class_name RageBar
-extends VBoxContainer
-## Bottom-center segmented Rage bar with full flash, InputMap ready prompt, and active state.
+extends HBoxContainer
+## The Rage weld seam under the health plate, with the "RAGE" plate beside it: the only HUD part
+## that glows. Ready prompt from the InputMap, active state.
 ## Driven only by Events.rage_changed, Events.rage_activated, and Events.rage_ended (wired by hud.gd).
 
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
@@ -22,13 +23,7 @@ const REDUCED_ENDING_FLASH_HZ := 1.0
 const COL_ICON_LIT := Color("f4ecdf")
 const COL_ICON_SPENT := Color("5a5557")
 
-const COL_INK := Color("141012")
-const COL_RAGE_RED := Color("ff2d3a")
-const COL_OFF_WHITE := Color("f4ecdf")
-const COL_FRAME_IDLE := Color("793d3d")
-const COL_FRAME_READY := Color("ff2d3a")
-const COL_BG_IDLE := Color("281819f0")
-const COL_BG_ACTIVE := Color("590f1cf5")
+const COL_HOT := Color("f4ecdf")
 
 var _rage: float = 0.0
 var _gamepad: bool = false
@@ -41,8 +36,8 @@ var _ending: bool = false
 var _shot_lit: bool = true
 var _gun: Node = null
 var _burst_lit: bool = true
-var _frame_style: StyleBoxFlat
-var _ready_style: StyleBoxFlat
+var _ready_plate: HudPlate
+var _active_plate: HudPlate
 
 @onready var _ready_panel: PanelContainer = %ReadyPromptPanel
 @onready var _ready_label: Label = %ReadyPromptLabel
@@ -56,16 +51,11 @@ var _ready_style: StyleBoxFlat
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if _frame_panel != null:
-		var fs: StyleBox = _frame_panel.get_theme_stylebox("panel")
-		if fs is StyleBoxFlat:
-			_frame_style = (fs as StyleBoxFlat).duplicate() as StyleBoxFlat
-			_frame_panel.add_theme_stylebox_override("panel", _frame_style)
-	if _ready_panel != null:
-		var rs: StyleBox = _ready_panel.get_theme_stylebox("panel")
-		if rs is StyleBoxFlat:
-			_ready_style = (rs as StyleBoxFlat).duplicate() as StyleBoxFlat
-			_ready_panel.add_theme_stylebox_override("panel", _ready_style)
+	HudPlate.behind(_frame_panel, &"steel", Vector4(10, 6, 10, 6), false, 9).visible = false
+	_ready_plate = HudPlate.behind(_ready_panel, &"powered", Vector4(20, 4, 20, 4), false, 5)
+	_ready_plate.glow = true
+	_active_plate = HudPlate.behind(_active_panel, &"powered", Vector4(20, 4, 20, 4), false, 5)
+	_active_plate.glow = true
 	var s := SettingsScript.shared()
 	_reduce_flashing = s.get_value(&"reduce_flashing") == true
 	if not s.settings_changed.is_connected(_on_settings_changed):
@@ -274,19 +264,9 @@ func _refresh() -> void:
 		_burst_icon.modulate = COL_ICON_LIT if _burst_lit else COL_ICON_SPENT
 	if _value_label != null:
 		_value_label.text = "%d%%" % int(roundf(_rage))
-	if _frame_style != null:
-		match _state:
-			State.CHARGING:
-				_frame_style.border_color = COL_FRAME_IDLE
-				_frame_style.bg_color = COL_BG_IDLE
-			State.READY:
-				_frame_style.border_color = COL_FRAME_READY.lerp(COL_OFF_WHITE, _flash_amount * 0.7)
-				_frame_style.bg_color = COL_BG_IDLE.lerp(COL_BG_ACTIVE, _flash_amount * 0.5)
-			State.ACTIVE:
-				_frame_style.border_color = COL_RAGE_RED.lerp(COL_OFF_WHITE, _flash_amount * 0.45)
-				_frame_style.bg_color = COL_BG_ACTIVE
-	if _ready_style != null and _state == State.READY:
-		_ready_style.bg_color = COL_RAGE_RED.lerp(Color("c91a28"), 1.0 - _flash_amount)
-		_ready_style.border_color = COL_INK.lerp(COL_OFF_WHITE, _flash_amount * 0.35)
+	if _ready_plate != null and _state == State.READY:
+		_ready_plate.self_modulate = Color.WHITE.lerp(COL_HOT, _flash_amount * 0.45)
+	if _active_plate != null and _state == State.ACTIVE:
+		_active_plate.self_modulate = Color.WHITE.lerp(COL_HOT, _flash_amount * 0.3)
 	if _segments != null and _segments.has_method("set_state"):
 		_segments.call("set_state", _segment_fills, _flash_amount, _state == State.ACTIVE, _rage >= 50.0)
