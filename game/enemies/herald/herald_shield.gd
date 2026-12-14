@@ -109,13 +109,13 @@ func _ready() -> void:
 	_plate_ring.position.y = _centre_y
 	add_child(_plate_ring)
 	var plate_mesh := CylinderMesh.new()
-	plate_mesh.top_radius = r * 0.36
-	plate_mesh.bottom_radius = r * 0.36
+	plate_mesh.top_radius = r * 0.23
+	plate_mesh.bottom_radius = r * 0.23
 	plate_mesh.height = 0.04
 	plate_mesh.radial_segments = 6
 	var ink_mesh := CylinderMesh.new()
-	ink_mesh.top_radius = r * 0.45
-	ink_mesh.bottom_radius = r * 0.45
+	ink_mesh.top_radius = r * 0.29
+	ink_mesh.bottom_radius = r * 0.29
 	ink_mesh.height = 0.025
 	ink_mesh.radial_segments = 6
 	var plate_mat := _flat(Color(DEEP.lerp(CABLE_COLOR, 0.65), 1.0))

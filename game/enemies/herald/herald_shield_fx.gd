@@ -228,7 +228,7 @@ func _say(line: String) -> void:
 
 func _shatter(at: Vector3, radius: float, big: bool) -> void:
 	shatters += 1
-	_burst(at, Vector3.UP, 34 if big else 22, 0.11 if big else 0.085, 0.75, 7.0 if big else 5.0, radius)
+	_burst(at, Vector3.UP, 48 if big else 30, 0.3 if big else 0.2, 0.9, 7.0 if big else 5.0, radius)
 	_play(SHATTER_PATHS[shatters % SHATTER_PATHS.size()], at, 0.9 if big else 1.1, 3.0)
 
 
@@ -258,10 +258,13 @@ func _burst(at: Vector3, dir: Vector3, amount: int, size: float, life: float, sp
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = SPARK_COLOR if radius < 0.1 else ShieldScript.CABLE_COLOR
 	p.material_override = mat
-	p.emitting = true
+	# placed before it enters the tree and started after: shards keep world coordinates, and ones
+	# thrown before the node has moved would all fly out of the world origin
+	p.emitting = false
+	p.position = at
 	get_tree().root.add_child(p)
 	_world_nodes.append(p)
-	p.global_position = at
+	p.emitting = true
 	get_tree().create_timer(life + 0.3).timeout.connect(p.queue_free)
 
 

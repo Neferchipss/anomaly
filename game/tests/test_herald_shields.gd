@@ -62,6 +62,30 @@ func test_cabled_ally_wears_a_violet_shield_that_shatters() -> void:
 	_cleanup(root)
 
 
+func test_every_shield_shatters_where_its_wearer_stands() -> void:
+	var root := _make_root()
+	var herald: Node3D = _add_herald(root)
+	var claws: Array[Node3D] = []
+	for x: float in [-4.0, 0.0, 4.0]:
+		claws.append(_add_claw(root, Vector3(x, 0.0, 6.0)))
+	await _frames(2)
+	herald.call(&"refresh_cables_now")
+	for shot: int in 5:
+		herald.call(&"get_crown_hitbox").call(&"hit", Tune.data.pistol_damage, null)
+		await _real_seconds(0.08)
+	var bursts: Array[Node] = (Engine.get_main_loop() as SceneTree).get_nodes_in_group(&"herald_shield_shards")
+	for claw: Node3D in claws:
+		var near: int = 0
+		for burst: Node in bursts:
+			var at: Vector3 = (burst as Node3D).global_position
+			if Vector2(at.x - claw.global_position.x, at.z - claw.global_position.z).length() < 1.0:
+				near += 1
+		if near != 1:
+			fail("expected 1 burst of shards on the Claw at x=%.1f, found %d of %d" % [
+					claw.position.x, near, bursts.size()])
+	_cleanup(root)
+
+
 func test_body_shot_on_a_shield_swaps_the_hit_mark() -> void:
 	var root := _make_root()
 	var crosshair: Node = CrosshairScene.instantiate()
