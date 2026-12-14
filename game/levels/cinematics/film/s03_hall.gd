@@ -1,5 +1,5 @@
 extends "res://levels/cinematics/film/s05_shot.gd"
-## The inside of the heart, shared by s03 and s08b: the Level 5 boss hall stripped to its walls and dressing,
+## The inside of the heart, used by s03: the Level 5 boss hall stripped to its walls and dressing,
 ## the Core on its plinth, amber veins up the walls and the lights the two shots drive.
 
 const HALL := preload("res://levels/level5/l5_boss_heart.tscn")
@@ -13,15 +13,10 @@ const VEIN_TOP := 6.4
 const UPPER_R := 27.6
 const UPPER_TOP := 20.0
 
-## The Core's glowing surfaces (iris and vents) and its painted shell.
+## The Core's glowing surfaces (iris and vents).
 var heart_glow: StandardMaterial3D
 var vein_glow: StandardMaterial3D
 var core_root: Node3D
-## The Core's painted shell materials, and the ball of Amber inside its petals (hidden until the heart beats).
-var shells: Array[ShaderMaterial] = []
-var heart_ball: MeshInstance3D
-## The petals and iris that close over it.
-var frame: MeshInstance3D
 ## Unshadowed: the front-high key that gives the hall its bands, and the rim from behind the Core.
 var key_sun: DirectionalLight3D
 var rim_sun: DirectionalLight3D
@@ -94,12 +89,8 @@ func _add_core() -> void:
 		player.process_mode = Node.PROCESS_MODE_DISABLED
 	heart_glow = Kit.glow(Kit.AMBER_HOT, 0.0)
 	var painted: Dictionary = {}
-	heart_ball = Kit.ball(core_root, 2.2, heart_glow, Vector3(0.0, 5.5, 0.0))
-	heart_ball.visible = false
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var piece := node as MeshInstance3D
-		if String(piece.name) == "frame":
-			frame = piece
 		for i: int in piece.mesh.get_surface_count():
 			var source := piece.mesh.surface_get_material(i) as BaseMaterial3D
 			if source == null:
@@ -112,5 +103,4 @@ func _add_core() -> void:
 				if source.albedo_texture != null:
 					shell.set_shader_parameter(&"albedo_texture", source.albedo_texture)
 				painted[source] = shell
-				shells.append(shell)
 			piece.set_surface_override_material(i, painted[source])

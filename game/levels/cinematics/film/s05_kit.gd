@@ -1,10 +1,11 @@
 extends RefCounted
-## Shared set pieces for the film shots of #2200: the night sky and lights, the sand, comic materials, the
-## Jackal with its tank (the Brute's rear tank strapped to its spine), tubes and glow balls.
+## Shared set pieces for the film shots of #2200: the skies and lights, the sand, comic materials, the two
+## kinds of Jackal (the Pouncer carries the game's own pressure bottles), tubes and glow balls.
 
 const JackalVisual := preload("res://enemies/jackal_claw/jackal_claw_visual.gd")
+const PouncerVisual := preload("res://enemies/jackal_pouncer/jackal_pouncer_visual.gd")
+const FilmShot := preload("res://levels/cinematics/film/s02_film_shot.gd")
 const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
-const BRUTE_GLB := preload("res://art/enemies/brute/brute.glb")
 const SCRAP: Array[PackedScene] = [
 	preload("res://art/props/sam3d/wreck_truck.tscn"), preload("res://art/props/sam3d/rubble_pile.tscn"),
 	preload("res://art/props/sam3d/dead_tree.tscn"),
@@ -46,6 +47,17 @@ static func environment(parent: Node3D, sky_top: Color, horizon: Color, ambient:
 	world.environment = env
 	parent.add_child(world)
 	return env
+
+
+## The storm sky of s11 over `env`: dark top, a bruised horizon, hard-edged clouds. `flash` is lightning.
+static func storm(env: Environment) -> ShaderMaterial:
+	var mat: ShaderMaterial = FilmShot.shader_material(FilmShot.SKY_CODE, {
+			&"top": Color("0b0a12"), &"mid": Color("2c2438"), &"horizon": Color("8a4a45"),
+			&"cloud": Color("17121f"), &"cloud_amount": 0.62})
+	var sky := Sky.new()
+	sky.sky_material = mat
+	env.sky = sky
+	return mat
 
 
 static func sun(parent: Node3D, rotation_deg: Vector3, color: Color, energy: float, shadows: bool = true) -> DirectionalLight3D:
@@ -156,82 +168,34 @@ static func ground(parent: Node3D, color: Color, scrap: bool = true) -> void:
 		parent.add_child(prop)
 
 
-static func brute_mesh(part: String) -> Mesh:
-	var model: Node = BRUTE_GLB.instantiate()
-	var found := model.find_child(part, true, false) as MeshInstance3D
-	var out: Mesh = found.mesh if found != null else null
-	model.free()
-	return out
+## A Jackal Claw (no tank) standing at `parent`, facing -Z, its clock stopped.
+static func claw(parent: Node3D) -> Node3D:
+	return _stand(parent, JackalVisual.new())
 
 
-## A Jackal standing at `parent`, facing -Z, with a tank strapped to its back. Meta: "tank" (MeshInstance3D),
-## "tank_glow" (StandardMaterial3D), "tank_light", "tank_parts" (everything that goes when it bursts).
-static func jackal(parent: Node3D, tank_energy: float = 1.6) -> Node3D:
-	var j: Node3D = JackalVisual.new()
+## A Jackal Pouncer, the one with the two pressure bottles on its back. Metas: "bottles" (the two bottle
+## meshes) and "tank_glow" (their shared ShaderMaterial).
+static func pouncer(parent: Node3D) -> Node3D:
+	var j: Node3D = _stand(parent, PouncerVisual.new())
+	var bottles: Array[MeshInstance3D] = []
+	for part: String in ["bottle_l", "bottle_r"]:
+		bottles.append(j.find_child(part, true, false) as MeshInstance3D)
+	j.set_meta(&"bottles", bottles)
+	j.set_meta(&"tank_glow", bottles[0].get_surface_override_material(0))
+	return j
+
+
+static func _stand(parent: Node3D, j: Node3D) -> Node3D:
 	parent.add_child(j)
 	j.process_mode = Node.PROCESS_MODE_DISABLED
 	j.call(&"update_pose", 0.0, 0.0)
-	var skeleton: Skeleton3D = j.call(&"get_skeleton")
-	var bone: int = -1
-	for name: String in ["spine_02", "spine_03", "chest", "spine_01"]:
-		bone = skeleton.find_bone(name)
-		if bone >= 0:
-			break
-	var mount := BoneAttachment3D.new()
-	skeleton.add_child(mount)
-	mount.bone_name = skeleton.get_bone_name(bone)
-	# The tank is laid out in the Jackal's own space, then handed to the bone so it rides every clip.
-	var pack := Node3D.new()
-	mount.add_child(pack)
-	var bone_in_jackal: Transform3D = j.global_transform.affine_inverse() * skeleton.global_transform \
-			* skeleton.get_bone_global_pose(bone)
-	pack.transform = bone_in_jackal.affine_inverse() * Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(0.0, 1.14, 0.36))
-
-	var glass := glow(AMBER, tank_energy)
-	var steel := comic(Color("4a3f42"))
-	var core := CylinderMesh.new()
-	core.top_radius = 0.17
-	core.bottom_radius = 0.17
-	core.height = 0.5
-	core.radial_segments = 12
-	var tank: MeshInstance3D = mesh(pack, core, glass)
-	for y: float in [-0.29, -0.08, 0.13, 0.29]:
-		var band := CylinderMesh.new()
-		var cap: bool = absf(y) > 0.2
-		band.top_radius = 0.2 if cap else 0.182
-		band.bottom_radius = band.top_radius
-		band.height = 0.1 if cap else 0.035
-		band.radial_segments = 12
-		mesh(pack, band, steel, Vector3(0.0, y, 0.0))
-		for k: int in 6:
-			var a: float = TAU * k / 6.0
-			ball(pack, 0.022, steel, Vector3(cos(a) * (band.top_radius + 0.004), y, sin(a) * (band.top_radius + 0.004)))
-	for x: float in [-0.19, 0.19]:
-		var strap := BoxMesh.new()
-		strap.size = Vector3(0.045, 0.66, 0.07)
-		mesh(pack, strap, steel, Vector3(x, 0.0, -0.06))
-	for k: int in 5:
-		var a: float = lerpf(-1.2, 1.2, k / 4.0)
-		var rod := BoxMesh.new()
-		rod.size = Vector3(0.022, 0.5, 0.022)
-		mesh(pack, rod, steel, Vector3(sin(a) * 0.178, 0.0, cos(a) * 0.178))
-	var gas := CylinderMesh.new()
-	gas.top_radius = 0.174
-	gas.bottom_radius = 0.174
-	gas.height = 0.09
-	mesh(pack, gas, comic(Color("5a2408")), Vector3(0.0, 0.2, 0.0))
-	var rubber := comic(Color("1f171a"))
-	for x: float in [-1.0, 1.0]:
-		var hose := ImmediateMesh.new()
-		var points := PackedVector3Array()
-		for k: int in 11:
-			var u: float = k / 10.0
-			points.append(Vector3(x * (0.08 + 0.24 * u), 0.33 + 0.16 * sin(u * PI) - 0.16 * u, -0.22 * u * u))
-		tube(hose, points, 0.028)
-		mesh(pack, hose, rubber)
-	var light: OmniLight3D = omni(pack, Vector3(0.0, 0.0, 0.3), AMBER_HOT, tank_energy * 0.6, 2.2)
-	j.set_meta(&"tank", tank)
-	j.set_meta(&"tank_glow", glass)
-	j.set_meta(&"tank_light", light)
-	j.set_meta(&"tank_pack", pack)
 	return j
+
+
+## Where a Pouncer's bottle ("L" or "R") is now, in world space: its weak point rides the bone with it.
+static func bottle_at(j: Node3D, side: String) -> Vector3:
+	return (j.find_child("Bottle" + side, true, false) as Node3D).global_position
+
+
+static func glow_tank(j: Node3D, energy: float) -> void:
+	(j.get_meta(&"tank_glow") as ShaderMaterial).set_shader_parameter(&"emissive_energy", energy)

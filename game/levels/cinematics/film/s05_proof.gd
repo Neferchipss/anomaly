@@ -22,9 +22,10 @@ func _run() -> void:
 	add_child(view)
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	var only: String = OS.get_environment("S05_ONLY")
+	# `-- s05a s05b` renders only those.
+	var only: PackedStringArray = OS.get_cmdline_user_args()
 	for id: String in SHOTS:
-		if not only.is_empty() and not id in only.split(","):
+		if not only.is_empty() and not id in only:
 			continue
 		if not ResourceLoader.exists(DIR + id + ".tscn"):
 			continue
@@ -52,6 +53,9 @@ func _run() -> void:
 func _stills(id: String, view: SubViewport, anim: AnimationPlayer, length: float) -> void:
 	var at: float = 0.0
 	var wanted: Array = [["a", 0.05], ["b", length * 0.5], ["c", length - 0.02]]
+	if id == "s08b":
+		# Its point is the two beats: dark, the burst with its light half way down the ward, the second.
+		wanted = [["a", 0.05], ["b", 0.32], ["c", 1.8]]
 	for entry: Array in wanted:
 		while at < entry[1] - 0.0001:
 			var step: float = minf(1.0 / 30.0, entry[1] - at)

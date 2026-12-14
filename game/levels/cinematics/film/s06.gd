@@ -1,5 +1,5 @@
 extends "res://levels/cinematics/film/s05_shot.gd"
-## s06: side on: a Jackal charges, its tank bursts, it folds into the sand.
+## s06: side on: a Pouncer charges, its bottles burst, it folds into the sand.
 
 const BURST_S := 0.95
 const RUN_MPS := 3.6
@@ -19,12 +19,24 @@ var _burst: bool = false
 
 
 func _build() -> void:
-	Kit.environment(self, Color("140d18"), Color("8a3a2c"), Color("6a4a66"), 0.2, Color("3a1c22"), 0.008)
+	var env: Environment = Kit.environment(self, Color.BLACK, Color.BLACK, Color("6a4a66"), 0.2, Color("3a1c22"), 0.008)
+	var sky: ShaderMaterial = Kit.storm(env)
+	sky.set_shader_parameter(&"horizon", Color("a8503a"))
+	# Black scrap close to the lens, at both lower corners.
+	var black := Kit.comic(Color("0c080b"))
+	for part: Array in [[Vector3(-1.75, -0.02, 2.2), 0.55, 1], [Vector3(1.8, -0.02, 2.15), 0.6, 1]]:
+		var prop := Kit.SCRAP[part[2]].instantiate() as Node3D
+		add_child(prop)
+		prop.position = part[0]
+		prop.scale = Vector3.ONE * float(part[1])
+		for found: Node in prop.find_children("*", "MeshInstance3D", true, false):
+			(found as MeshInstance3D).material_override = black
 	Kit.ground(self, Color("7a4c36"))
 	Kit.sun(self, Vector3(-22.0, 40.0, 0.0), Color("ffc48a"), 1.3)
 	Kit.sun(self, Vector3(-20.0, 180.0, 0.0), Color("8f86ff"), 0.6, false)
-	_jackal = Kit.jackal(self, 1.7)
+	_jackal = Kit.pouncer(self)
 	_jackal.rotation.y = -PI * 0.5
+	Kit.glow_tank(_jackal, 1.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6
 	for i: int in 40:
@@ -63,17 +75,13 @@ func _show(time: float, step: float) -> void:
 	var run: float = RUN_MPS * minf(time, BURST_S)
 	var after: float = maxf(0.0, time - BURST_S)
 	var slide: float = SLIDE_M * (1.0 - exp(-after * 3.0))
-	_jackal.position = Vector3(-RUN_MPS * BURST_S + 0.4 + run + slide, -0.08 * smoothstep(0.2, 0.9, after), 0.0)
+	_jackal.position = Vector3(-RUN_MPS * BURST_S + 0.4 + run + slide, 0.0, 0.0)
 	if time >= BURST_S and not _burst:
 		_pop()
 	_jackal.call(&"update_pose", step, 0.0 if _burst else 1.0)
 	_aim_camera(time)
 	if not _burst:
 		return
-	# The fold: knees go and it pitches onto its face.
-	var fold: float = smoothstep(0.0, 0.75, after)
-	_jackal.rotation = Vector3(0.0, -PI * 0.5, 0.0)
-	_jackal.rotate_object_local(Vector3.RIGHT, -fold * 0.5)
 	for i: int in _shards.size():
 		var v: Vector3 = _velocity[i]
 		var at: Vector3 = _burst_at + v * after + Vector3.DOWN * 6.0 * after * after
@@ -103,15 +111,18 @@ func _show(time: float, step: float) -> void:
 
 func _pop() -> void:
 	_burst = true
-	var tank := _jackal.get_meta(&"tank") as MeshInstance3D
-	_burst_at = tank.global_position
-	(_jackal.get_meta(&"tank_light") as OmniLight3D).light_energy = 0.0
-	(_jackal.get_meta(&"tank_pack") as Node3D).visible = false
+	_burst_at = global_transform.affine_inverse() * _bottle_mid()
+	for bottle: MeshInstance3D in _jackal.get_meta(&"bottles"):
+		bottle.visible = false
 	_jackal.call(&"play_death", false)
+
+
+func _bottle_mid() -> Vector3:
+	return (Kit.bottle_at(_jackal, "L") + Kit.bottle_at(_jackal, "R")) * 0.5
 
 
 func _aim_camera(time: float) -> void:
 	var shake: float = 0.07 * exp(-maxf(0.0, time - BURST_S) * 8.0) if time >= BURST_S else 0.0
 	var x: float = lerpf(-0.9, 0.5, smoothstep(0.0, 1.9, time))
 	var jolt := Vector3(sin(time * 71.0), cos(time * 53.0), 0.0) * shake
-	aim(Vector3(x, 0.7, 4.1) + jolt, Vector3(x, 0.92, 0.0) + jolt, 46.0)
+	aim(Vector3(x, 0.7, 3.8) + jolt, Vector3(x, 0.96, 0.0) + jolt, 46.0)

@@ -41,15 +41,18 @@ func test_each_shot_is_the_scripted_length_and_waits() -> void:
 		shot.free()
 
 
-func test_the_tank_is_there_until_it_bursts() -> void:
+func test_the_bottles_are_there_until_they_burst() -> void:
 	var shot := _spawn("s06")
 	if shot == null:
 		return
 	var jackal := shot.get(&"_jackal") as Node3D
-	var tank := jackal.get_meta(&"tank_pack") as Node3D
+	var bottles: Array = jackal.get_meta(&"bottles")
+	_check(jackal is JackalPouncerVisual and bottles.size() == 2, "the charger is not a Pouncer with two bottles")
 	shot.set(&"t", 0.5)
-	_check(tank.visible, "the charging Jackal has no tank")
+	for bottle: MeshInstance3D in bottles:
+		_check(bottle.visible, "the charging Pouncer has no bottle")
 	shot.set(&"t", 1.5)
-	_check(not tank.visible, "the tank did not burst")
-	_check(jackal.call(&"get_animation_state") == &"death", "the Jackal did not fold")
+	for bottle: MeshInstance3D in bottles:
+		_check(not bottle.visible, "a bottle did not burst")
+	_check(jackal.call(&"get_pose") == JackalPouncerVisual.Pose.DEATH, "the Pouncer did not fold")
 	shot.free()
