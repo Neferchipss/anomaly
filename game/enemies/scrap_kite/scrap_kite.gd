@@ -178,8 +178,6 @@ func start_harpoon() -> bool:
 	var duration: float = Tune.data.kite_stop_s + Tune.data.kite_windup_s
 	_enter(State.STOP, Tune.data.kite_stop_s)
 	_visual.set_pose(VisualScript.Pose.SPREAD)
-	_visual.set_harpoon_lit(true)
-	start_parry_tell(duration)
 	tell_started.emit(duration)
 	return true
 
@@ -253,6 +251,7 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 			var windup: float = maxf(0.001, Tune.data.kite_windup_s)
 			var tell_done: float = _state_time if _state == State.STOP else stop_s + windup - _state_left
 			_visual.set_tell_progress(tell_done / maxf(0.001, stop_s + windup))
+			_tick_cue(stop_s + windup - tell_done)
 			if _state_left <= 0.0:
 				if _state == State.STOP:
 					_enter(State.WINDUP, Tune.data.kite_windup_s)
@@ -266,6 +265,18 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 				_finish_recovery()
 			return Vector3(velocity.x, 0.0, velocity.z).move_toward(Vector3.ZERO, Tune.data.kite_accel_mps2 * delta)
 	return Vector3.ZERO
+
+
+## Lights the cyan once contact (throw plus flight) is `enemy_tell_committed_s` away. A long throw
+## lights up later, on the harpoon itself (`kite_harpoon.gd`).
+func _tick_cue(until_throw_s: float) -> void:
+	if is_parry_tell_active():
+		return
+	var gap: float = _visual.get_muzzle().distance_to(_target.global_position + Vector3.UP * 1.2)
+	var flight_s: float = gap / maxf(0.1, Tune.data.kite_harpoon_speed)
+	if until_throw_s + flight_s <= Tune.data.enemy_tell_committed_s:
+		_visual.set_harpoon_lit(true)
+		start_parry_tell(INF)
 
 
 func _tick_orbit(delta: float) -> Vector3:
