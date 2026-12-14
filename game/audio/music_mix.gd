@@ -5,7 +5,7 @@ extends Node
 ## and ducked while a sound that has to cut through is playing. Child of `combat_audio.tscn` (CombatFx).
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
-const QUIET_DB := 7.0
+const QUIET_DB := 3.0
 const FIGHT_DB := 0.0
 const BOSS_DB := -9.0
 const DUCK_DB := -5.0
