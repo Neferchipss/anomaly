@@ -9,7 +9,7 @@ const KEY_WHITE := Color(1.0, 0.93, 0.82)
 const HEART_Y := 5.0
 const KEY_HEIGHT := 17.0
 const CHAIN_TOP_Y := 16.5
-const PAINT_STRENGTH := 0.5
+const PAINT_STRENGTH := 0.25
 ## The walls sit this much darker, so the unshaded Heart is the brightest thing in front of them.
 const WALL_DIM := 0.78
 
@@ -70,9 +70,10 @@ func _shaft() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.albedo_color = Color(KEY_WHITE.r, KEY_WHITE.g, KEY_WHITE.b, 0.07)
-	for r: float in [3.6, 4.6]:
+	# only the far side draws: a backdrop behind the Heart, never a veil over it
+	mat.cull_mode = BaseMaterial3D.CULL_FRONT
+	mat.albedo_color = Color(KEY_WHITE.r, KEY_WHITE.g, KEY_WHITE.b, 0.09)
+	for r: float in [4.6]:
 		var cone := CylinderMesh.new()
 		cone.top_radius = r * 0.35
 		cone.bottom_radius = r

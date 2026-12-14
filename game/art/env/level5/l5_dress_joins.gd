@@ -25,8 +25,6 @@ func _dress() -> void:
 			continue
 		for n: Node in holder.find_children("*", "CSGBox3D", true, false):
 			var box := n as CSGBox3D
-			if box.operation == CSGShape3D.OPERATION_SUBTRACTION:
-				continue
 			box.material = Mats.floor_plate() if n.name == &"IntakeStep" else Mats.wall_dark()
 	_dress_end_wall()
 	_dress_door()
