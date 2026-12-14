@@ -92,13 +92,14 @@ func _ready() -> void:
 	ink.grow = true
 	ink.grow_amount = 0.01
 	var tea := StandardMaterial3D.new()
-	tea.albedo_color = Color("7a3d0c") # iced tea brown, no emission
-	tea.roughness = 0.35
+	tea.albedo_color = Color("8a4512") # iced tea brown
+	tea.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED # it stands in the shade
 	tea.next_pass = ink
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.82, 0.88, 0.84, 0.3)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.roughness = 0.1
+	glass.cull_mode = BaseMaterial3D.CULL_FRONT # only the far side, or the tea turns grey
 	var tray: Node3D = get_node_or_null(^"Glasses")
 	if tray == null:
 		tray = Node3D.new()
@@ -119,7 +120,7 @@ func _ready() -> void:
 		body.mesh = _can(GLASS_RADIUS_M, GLASS_RADIUS_M * 0.85, GLASS_HEIGHT_M, glass)
 		g.add_child(body)
 		var fill := MeshInstance3D.new()
-		fill.mesh = _can(GLASS_RADIUS_M * 0.9, GLASS_RADIUS_M * 0.78, GLASS_HEIGHT_M * 0.9, tea)
+		fill.mesh = _can(GLASS_RADIUS_M * 0.95, GLASS_RADIUS_M * 0.82, GLASS_HEIGHT_M * 0.9, tea)
 		fill.position.y = -GLASS_HEIGHT_M * 0.03
 		g.add_child(fill)
 		g.shattered.connect(_on_glass_shattered)

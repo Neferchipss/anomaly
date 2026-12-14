@@ -13,9 +13,14 @@ const INK := Color(0.08, 0.06, 0.07)
 const SKIN := Color(0.78, 0.53, 0.36)
 const SLEEVE := Color(0.16, 0.19, 0.22)
 const WOOD := Color(0.36, 0.25, 0.16)
-const TEA := Color(0.42, 0.17, 0.03)
+const TEA := Color(0.56, 0.27, 0.07)
+## CLUNK over each glass: font size and height, so the whole word stays inside its narrow panel.
+const CLUNK_SIZE: Array[int] = [92, 94, 76, 46]
+const CLUNK_Y: Array[float] = [1.95, 1.9, 1.8, 1.7]
 
 var _t: float = 0.0
+## The IMPACT FEEL option, 0 to 1: the shake follows it.
+var _feel: float = 1.0
 var _cam: Camera3D
 var _cam_home: Vector3
 var _mover: Node3D
@@ -24,6 +29,7 @@ var _words: Array[Label3D] = []
 
 
 func _ready() -> void:
+	_feel = float(Settings.shared().get_value(&"impact_feel")) / 100.0
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = INK if shot == "words" else (PAPER if shot == "fingers" else MAROON)
@@ -59,8 +65,8 @@ func _pose(t: float) -> void:
 	var fall: float = clampf(t / LAND_S, 0.0, 1.0)
 	var since: float = t - LAND_S
 	var shake: float = 0.0
-	if since >= 0.0 and bool(Settings.shared().get_value(&"camera_shake")):
-		shake = maxf(0.0, 1.0 - since / 0.25) * (0.05 + 0.03 * hit)
+	if since >= 0.0:
+		shake = maxf(0.0, 1.0 - since / 0.25) * (0.05 + 0.03 * hit) * _feel
 	_cam.position = _cam_home + Vector3(sin(t * 91.0), cos(t * 77.0), 0.0) * shake
 	match shot:
 		"hand", "glass":
@@ -164,7 +170,7 @@ func _build_hand_slam() -> void:
 	_add(_mover, _rod(0.11, 0.6), Vector3(-0.56, 0.11, -0.1), SKIN, Vector3(90, 40, 0))
 	_add(_mover, _box(Vector3(0.82, 0.34, 0.9)), Vector3(0, 0.18, 0.85), SLEEVE)
 	_build_burst(Vector3(0, 0.02, -0.1), 1.35, true)
-	_word("SLAM!", Vector3(-0.75, 1.0, -0.5), 170, PAPER)
+	_word("SLAM!", Vector3(0, 0.95, -0.5), 170, PAPER)
 
 
 func _build_fingers() -> void:
@@ -185,7 +191,7 @@ func _build_words() -> void:
 	_cam.position = Vector3(0.0, 0.0, 6.0)
 	_words = [
 		_word("FOUR", Vector3(0, 1.35, 0), 300, PAPER),
-		_word("ICED", Vector3(0, 0.0, 0), 300, Color(0.96, 0.7, 0.2)),
+		_word("ICED", Vector3(0, 0.0, 0), 300, Color(0.8, 0.42, 0.17)),
 		_word("TEAS.", Vector3(0, -1.35, 0), 300, PAPER),
 	]
 
@@ -196,8 +202,10 @@ func _build_glass() -> void:
 	_add(self, _box(Vector3(5.0, 0.3, 1.4)), Vector3(0, -0.15, 0), WOOD)
 	_mover = Node3D.new()
 	add_child(_mover)
-	_add(_mover, _can(0.36, 0.28, 1.08), Vector3(0, 0.55, 0), TEA)
-	_add(_mover, _can(0.41, 0.32, 1.3), Vector3(0, 0.65, 0), Color(0.85, 0.92, 0.9, 0.22))
+	_add(_mover, _can(0.385, 0.31, 1.08), Vector3(0, 0.55, 0), TEA, Vector3.ZERO, true)
+	# The far side of the tumbler only: a shell in front of the tea turns it grey.
+	var shell: MeshInstance3D = _add(_mover, _can(0.41, 0.32, 1.3), Vector3(0, 0.65, 0), Color(0.85, 0.92, 0.9, 0.35))
+	(shell.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_FRONT
 	var rim := TorusMesh.new()
 	rim.inner_radius = 0.385
 	rim.outer_radius = 0.43
@@ -209,4 +217,4 @@ func _build_glass() -> void:
 				Color(0.86, 0.93, 0.95), Vector3(20 * i, 33 * i, 15))
 	_add(_mover, _rod(0.03, 1.2), Vector3(0.17, 1.15, -0.05), Color(0.9, 0.3, 0.2), Vector3(0, 0, -17))
 	_build_burst(Vector3(0, 0.55, -0.6), 0.85 + 0.1 * hit, false)
-	_word("CLUNK!!" if hit == 4 else "CLUNK", Vector3(0, 1.95, 0.2), 70 + 22 * hit, PAPER)
+	_word("CLUNK!!" if hit == 4 else "CLUNK", Vector3(0, CLUNK_Y[hit - 1], 0.2), CLUNK_SIZE[hit - 1], PAPER)
