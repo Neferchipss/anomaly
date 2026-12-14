@@ -84,7 +84,8 @@ func _live_targets() -> Dictionary:
 	for i: int in BossCore.VALVE_COUNT:
 		var box: Node3D = _boss.core.get_valve_hitbox(i)
 		if _boss.core.is_valve_lit(i) and int(box.get(&"collision_layer")) != 0:
-			out[StringName("valve_%d" % i)] = box.global_position
+			# the ring goes round the middle of the drawn valve, below the funnel the box node sits on
+			out[StringName("valve_%d" % i)] = box.global_position + Vector3.DOWN * BossCore.VALVE_HITBOX_DROP_M
 	for cable: BossCable in _boss.cables:
 		if cable.is_weakpoint_lit() and cable.anchor.collision_layer != 0:
 			out[cable.part_id] = cable.anchor.global_position
