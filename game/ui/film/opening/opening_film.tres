@@ -158,7 +158,7 @@ length = 5.2
 
 [sub_resource type="Resource" id="sub06"]
 script = ExtResource("3")
-text = "Shoot the tank, they drop."
+text = "Shoot what glows and they drop."
 start = 25.9
 length = 2.4
 
