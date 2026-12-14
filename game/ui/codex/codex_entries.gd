@@ -21,6 +21,7 @@ const ENTRIES: Array[Dictionary] = [
 		"weak_note": ["SHOOT THE MASK", "Its weak point"],
 		"parry_note": ["PARRY THE CLAWS", "They flash cyan first"],
 		"parry": {"method": &"get_right_claw_tell_anchor"},
+		"turn": -0.8, # the long claw comes forward instead of reaching over the list
 		"voice_line": "The masks were so we wouldn't recognise them. Some of them are staff now.",
 	},
 	{

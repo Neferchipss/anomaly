@@ -14,6 +14,7 @@ const BUS_UI := &"UI"
 const BUS_AMBIENCE := &"Ambience"
 const REQUIRED_BUSES: Array[StringName] = [BUS_MUSIC, BUS_SFX, BUS_UI]
 const LAYOUT_PATH := "res://audio/bus_layout.tres"
+const DUCK_NAME := "Duck"
 
 
 ## Loads `res://audio/bus_layout.tres` when `AudioServer` does not yet expose `Music` and `SFX`,
@@ -58,6 +59,21 @@ static func resolve_bus_name(preferred: StringName) -> StringName:
 	if idx != -1:
 		return StringName(AudioServer.get_bus_name(idx))
 	return BUS_MASTER
+
+
+## The `Music` bus's own gain for short ducks (0 dB at rest); the bus volume belongs to Options.
+static func music_duck() -> AudioEffectAmplify:
+	var idx: int = find_bus_index(BUS_MUSIC)
+	if idx == -1:
+		return null
+	for i: int in range(AudioServer.get_bus_effect_count(idx)):
+		var found := AudioServer.get_bus_effect(idx, i) as AudioEffectAmplify
+		if found != null and found.resource_name == DUCK_NAME:
+			return found
+	var duck := AudioEffectAmplify.new()
+	duck.resource_name = DUCK_NAME
+	AudioServer.add_bus_effect(idx, duck)
+	return duck
 
 
 ## Returns true when `bus_name` exists and has an enabled `AudioEffectLimiter`.

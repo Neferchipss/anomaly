@@ -769,6 +769,7 @@ func _on_boss_defeated() -> void:
 	_wake_eye_left = 0.0
 	_show_flame(false)
 	_end_attack()
+	_clear_bolts()
 	if _rig_player != null:
 		_rig_player.pause()
 
