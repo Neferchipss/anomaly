@@ -8,9 +8,10 @@ enum State { OPEN, FINISHED, LOCKED, NOT_BUILT }
 const PICTURE_SIZE := Vector2(128.0, 72.0)
 const PICTURE_LEFT := 16.0
 const CONTENT_LEFT := 166
-const ROW_HEIGHT := 96.0
+const ROW_HEIGHT := 110.0
 const TITLE_FONT_SIZE := 18
 const DESC_FONT_SIZE := 13
+const DESC_MAX_LINES := 2
 const COL_MARK_LOCKED := Color("8d8488")
 const COL_PICTURE_LOCKED := Color(0.3, 0.27, 0.29)
 const COL_PICTURE_EMPTY := Color(0.16, 0.1, 0.13)
@@ -25,6 +26,7 @@ const LABEL_CONTRABAND := "Contraband"
 const LABEL_POINT := "Point"
 const BADGE_MARK := "◆"
 const SEP := " · "
+const NBSP := "\u00A0"
 const TICK := " ✓"
 const BOX_EMPTY := "▢"
 const BOX_FULL := "■"
@@ -73,7 +75,7 @@ func _ready() -> void:
 	add_child(_plate, false, Node.INTERNAL_MODE_FRONT)
 	_content = get_child(0) as MarginContainer
 	_content.add_theme_constant_override("margin_left", CONTENT_LEFT)
-	_content.add_theme_constant_override("margin_top", 10)
+	_content.add_theme_constant_override("margin_top", 8)
 	_content.add_theme_constant_override("margin_bottom", 10)
 	_title_label.uppercase = true
 	# Plate lettering: the stencil, in ink. The longest level name must end before the tag.
@@ -82,6 +84,11 @@ func _ready() -> void:
 	_title_label.label_settings.outline_size = 0
 	_title_label.label_settings.font_color = PlateArt.INK
 	_desc_label.label_settings.font_size = DESC_FONT_SIZE
+	# The card is long (five counts and two badges): it wraps onto a second line instead of being cut off.
+	_desc_label.clip_text = false
+	_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_desc_label.max_lines_visible = DESC_MAX_LINES
+	_desc_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_desc_label.label_settings.outline_size = 0
 	_tag_label.label_settings.outline_size = 0
 	_tag_label.label_settings.font_color = PlateArt.CREAM
@@ -134,6 +141,14 @@ static func format_card(data: Dictionary) -> String:
 	return SEP.join(parts)
 
 
+## The card with each entry held together, so the line breaks fall between entries, never inside one.
+static func wrappable(card: String) -> String:
+	var parts: PackedStringArray = card.split(SEP)
+	for i: int in range(parts.size()):
+		parts[i] = parts[i].replace(" ", NBSP)
+	return SEP.join(parts)
+
+
 ## "Paper Skin" for `paper_skin`: the idea's display name, else its id tidied up.
 static func badge_name(id: StringName) -> String:
 	var names: Dictionary = {&"dead_weight": "Dead Weight", &"paper_skin": "Paper Skin"}
@@ -162,12 +177,12 @@ static func format_global(ledger: Object) -> String:
 func set_ledger(data: Dictionary) -> void:
 	if has_ledger_page() and (state == State.OPEN or state == State.FINISHED):
 		var card: Dictionary = data.duplicate()
-		var ideas: Node = Engine.get_main_loop().root.get_node_or_null(^"BadIdeas") if Engine.get_main_loop() is SceneTree else null
+		var ideas: Node = _bad_ideas_source()
 		if not card.has("badges") and ideas != null and ideas.has_method(&"badges"):
 			card["badges"] = ideas.call(&"badges", level_id)
 		entry_description = format_card(card)
 		if _desc_label != null:
-			_desc_label.text = entry_description
+			_desc_label.text = wrappable(entry_description)
 
 
 ## The boss has no Ledger page: no card and no Ledger button on its row.

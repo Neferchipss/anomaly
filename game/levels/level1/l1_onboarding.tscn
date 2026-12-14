@@ -1,4 +1,4 @@
-[gd_scene load_steps=63 format=3]
+[gd_scene load_steps=62 format=3]
 
 [ext_resource type="PackedScene" path="res://art/props/sam3d/wreck_truck.tscn" id="wreck_truck"]
 [ext_resource type="PackedScene" path="res://art/props/sam3d/rubble_pile.tscn" id="rubble_pile"]
@@ -17,6 +17,7 @@
 
 [ext_resource type="Script" path="res://levels/level1/opening_lessons.gd" id="lessons"]
 [ext_resource type="Script" path="res://levels/props/parry_trainer.gd" id="trainer"]
+[ext_resource type="Sky" path="res://levels/sky/sky_l1.tres" id="sky_painted"]
 
 [ext_resource type="Script" path="res://art/env/level1/l1_reveal_dressing.gd" id="reveal"]
 
@@ -54,24 +55,17 @@ shader_parameter/roughness_value = 0.92
 shader_parameter/specular_strength = 0.05
 shader_parameter/shadow_tint_strength = 0.6
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
-sky_horizon_color = Color(0.8510, 0.4039, 0.2627, 1)
-ground_bottom_color = Color(0.6863, 0.5765, 0.4627, 1)
-ground_horizon_color = Color(0.7569, 0.6745, 0.5686, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("sky_painted")
+sky_rotation = Vector3(0, -0.349066, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.86, 0.76, 0.66, 1)
 ambient_light_energy = 0.58
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.82, 0.56, 0.44, 1)
+fog_light_color = Color(0.859, 0.706, 0.52, 1)
+fog_sky_affect = 0.0
 fog_density = 0.28
 fog_depth_begin = 40.0
 fog_depth_end = 180.0

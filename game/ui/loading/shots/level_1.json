@@ -6,6 +6,19 @@
   "initial_settle_frames": 40,
   "default_settle_frames": 30,
   "shots": [
-    { "name": "level_1", "position": [0, 2.2, 1], "look_at": [0, 2.3, -12], "fov": 72 }
+    {
+      "name": "level_1",
+      "position": [
+        0,
+        2,
+        2
+      ],
+      "look_at": [
+        0,
+        9,
+        -60
+      ],
+      "fov": 58
+    }
   ]
 }

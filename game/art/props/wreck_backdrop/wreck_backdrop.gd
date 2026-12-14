@@ -72,6 +72,8 @@ var _alive: bool = true
 var _time: float = 0.0
 var _core_materials: Array[ShaderMaterial] = []
 var _halo_material: ShaderMaterial = null
+## The far ridge's height as built.
+var _crest: float = 0.0
 
 
 func _ready() -> void:
@@ -144,13 +146,18 @@ func _show_glow(level: float) -> void:
 func place_ridge(viewer: Vector3) -> void:
 	var toward := Vector2(global_position.x - viewer.x, global_position.z - viewer.z)
 	var yaw := Basis(Vector3.UP, atan2(-toward.x, -toward.y))
+	# Closer in, a ridge of fixed height would climb over the body: keep the crest on the line of sight to the feet.
+	var near: float = clampf(toward.length() - (MODEL_FRONT + 4.0) * scale.x, RIDGE_MIN_RADIUS_M, view_distance_m)
+	var feet: float = global_position.y + FEET_TOP * scale.x
+	var sight: float = viewer.y + (feet - viewer.y) * near / maxf(toward.length(), near)
+	var rise: float = clampf((sight + 8.0) / _crest, 0.3, 1.0) if _crest > 0.0 else 1.0
 	for layer: Array in [["Ridge", 0.0], ["Dune", 6.0], ["Cables", 0.0]]:
 		var node: Node3D = get_node_or_null(NodePath(layer[0])) as Node3D
 		if node == null:
 			continue
 		var front_m: float = (MODEL_FRONT + 4.0 + layer[1]) * scale.x
 		var radius: float = clampf(toward.length() - front_m, RIDGE_MIN_RADIUS_M, view_distance_m - front_m)
-		node.global_transform = Transform3D(yaw * Basis.from_scale(Vector3(radius, 1.0, radius)),
+		node.global_transform = Transform3D(yaw * Basis.from_scale(Vector3(radius, rise, radius)),
 				Vector3(viewer.x, 0.0, viewer.z))
 
 
@@ -183,9 +190,9 @@ func _apply_materials(node: Node) -> void:
 				material.set_shader_parameter("shadow_color", colours[1])
 				material.set_shader_parameter("edge_color", sky_edge_color)
 				material.set_shader_parameter("edge_strength", 0.55 if key == "wreck_hull" else 0.0)
-				# The model's own cables stop where the ridge's take over, or they would hang in front of it.
-				if key == "wreck_cable" and ridge:
-					material.set_shader_parameter("clip_front", MODEL_FRONT)
+				# The ridge draws its own cables: the model's, and their end cuffs, would hang in the air before it.
+				if ridge:
+					material.set_shader_parameter("clip_front", -100000.0 if key == "wreck_cable" else 50.0)
 			mesh_node.set_surface_override_material(i, material)
 	for child: Node in node.get_children():
 		_apply_materials(child)
@@ -217,6 +224,7 @@ func _build_ridge() -> void:
 	# The ridge stands nearer than the wreck, so it looks taller: pull the crest towards eye level to match.
 	var nearer: float = (view_distance_m - front * scale.x) / view_distance_m
 	var crest: float = 6.0 + (base_y + FEET_TOP * scale.x - 6.0) * nearer
+	_crest = crest
 	_add_layer("Ridge", crest, 0.0, ridge_color)
 	_add_layer("Dune", maxf(8.0, crest * 0.55), 2.1, ridge_color.darkened(0.18))
 	_add_cables(crest, view_distance_m - front * scale.x)

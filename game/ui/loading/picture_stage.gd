@@ -11,6 +11,9 @@ extends Node3D
 @export var enemies: Array[Dictionary] = []
 
 
+var _view: Camera3D
+
+
 func _ready() -> void:
 	var packed: PackedScene = load(level_scene)
 	if packed == null:
@@ -48,8 +51,22 @@ func _ready() -> void:
 			enemy.remove_from_group(&"enemy")
 	if player != null:
 		for camera: Node in player.find_children("*", "Camera3D", true, false):
-			(camera as Camera3D).make_current()
+			_view = camera as Camera3D
+			_view.make_current()
 			break
+
+
+## The shot (`tools/screenshot_rig.tscn`) places its own camera: the player's camera, which carries the
+## comic look, takes that place and field of view every frame, so a spec's `position`, `look_at` and `fov`
+## choose the picture.
+func _process(_delta: float) -> void:
+	if _view == null or not is_instance_valid(_view) or get_parent() == null:
+		return
+	for node: Node in get_parent().get_children():
+		if node is Camera3D and node != _view:
+			_view.global_transform = (node as Camera3D).global_transform
+			_view.fov = (node as Camera3D).fov
+			return
 
 
 func _floor_under(from: Vector3) -> Dictionary:

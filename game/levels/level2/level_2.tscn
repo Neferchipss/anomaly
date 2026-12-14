@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="27_grapple"]
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="28_chevron"]
 [ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
+[ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
 [ext_resource type="PackedScene" path="res://levels/pump_cables/level_2_cables.tscn" id="2138_cables"]
 
@@ -290,7 +291,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 21)
 
 [node name="WreckBackdrop" parent="." instance=ExtResource("97_wreck")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 75, -700)
-scale_factor = 0.50
+scale_factor = 0.8
 view_distance_m = 700.0
 ridge = true
 
@@ -347,5 +348,9 @@ shape = SubResource("box_16_33_1p2")
 [node name="ChamferSE" type="CollisionShape3D" parent="OOBBlockers"]
 transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 16.8529, 33.5, 15.48524)
 shape = SubResource("box_16_33_1p2")
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("2079_ambient")
+level_key = &"l2"
 
 [node name="PumpCables" parent="." instance=ExtResource("2138_cables")]

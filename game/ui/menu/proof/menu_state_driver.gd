@@ -5,7 +5,7 @@ extends Node3D
 ## The level select proof reads its own file, never the player's save.
 const PROOF_SAVE := "user://progress_proof.cfg"
 
-@export_enum("main", "demos", "options", "levels", "credits", "credits_scrolled", "midgame", "pad_ledger_focus", "pad_rebind") var target_panel: String = "main"
+@export_enum("main", "demos", "options", "levels", "credits", "credits_scrolled", "midgame", "pad_ledger_focus", "pad_rebind", "levels_max") var target_panel: String = "main"
 
 
 func _ready() -> void:
@@ -25,6 +25,7 @@ func _apply_panel() -> void:
 				menu.call("open_options")
 		"levels", "pad_ledger_focus":
 			var cfg := ConfigFile.new()
+			cfg.set_value("meta", "format", Progress.FORMAT)
 			cfg.set_value("level_1", "completed", true)
 			cfg.set_value("level_1", "best_time", 161.4)
 			cfg.save(PROOF_SAVE)
@@ -47,6 +48,37 @@ func _apply_panel() -> void:
 				# Down to row 2, right onto its Ledger button: controller buttons only.
 				_pad(JOY_BUTTON_DPAD_DOWN)
 				_pad(JOY_BUTTON_DPAD_RIGHT)
+		"levels_max":
+			# The worst case for the cards (#2126): every level finished at 99:59, every count full
+			# with its tick, Contraband found, the Point earned and both badges on every level.
+			var full := ConfigFile.new()
+			full.set_value("meta", "format", Progress.FORMAT)
+			for id: StringName in Progress.LEVELS:
+				full.set_value(String(id), "completed", true)
+				full.set_value(String(id), "best_time", 5999.0)
+			full.save(PROOF_SAVE)
+			menu.set("progress", Progress.new(PROOF_SAVE))
+			var full_ledger: Node = load("res://autoload/ledger.gd").new()
+			full_ledger.autosave = false
+			var ideas: Node = load("res://systems/bad_ideas/bad_ideas.gd").new()
+			ideas.autosave = false
+			ideas.debug_override = true
+			var badges: Dictionary = {}
+			for id: String in Ledger.LEVEL_IDS:
+				var totals: Dictionary = Ledger.totals(StringName(id))
+				for i: int in range(int(totals["salvage"])):
+					full_ledger.report_salvage(StringName(id), StringName("s%d" % i))
+				for i: int in range(int(totals["remnants"])):
+					full_ledger.report_remnant(StringName(id), StringName("r%d" % i))
+				for i: int in range(int(totals["secrets"])):
+					full_ledger.report_secret(StringName(id), StringName("x%d" % i), i == 0)
+				full_ledger.report_contraband(StringName(id), &"dump")
+				badges[id] = ["dead_weight", "paper_skin"]
+			ideas.set("_badges", badges)
+			menu.set("ledger", full_ledger)
+			for row: Node in menu.get("_level_rows"):
+				row.set("bad_ideas", ideas)
+			menu.call("open_levels")
 		"pad_rebind":
 			# Options -> BINDINGS -> reload's gamepad side -> A: listening for a button.
 			menu.call("open_options")
