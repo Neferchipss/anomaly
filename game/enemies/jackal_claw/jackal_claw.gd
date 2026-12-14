@@ -275,7 +275,7 @@ func _tick_tell_light() -> void:
 		return
 	var progress: float = _tell_light_source.get_progress()
 	var pop_in: float = clampf(progress / 0.15, 0.45, 1.0)
-	var crescendo: float = 1.0 + 0.25 * clampf((progress - 0.65) / 0.35, 0.0, 1.0)
+	var crescendo: float = 1.3 if _tell_light_source.is_crescendo() else 1.0
 	_tell_light.light_energy = 2.2 * pop_in * crescendo
 
 

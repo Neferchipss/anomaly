@@ -41,8 +41,7 @@ func _ready() -> void:
 func fire(shooter: Node3D, from: Vector3, target: Node3D, speed_mps: float) -> void:
 	super.fire(shooter, from, target, speed_mps)
 	_point_along_velocity()
-	if _tell != null:
-		_tell.call(&"start_tell", INF)
+	_tick_cue()
 
 
 func _physics_process(delta: float) -> void:
@@ -50,6 +49,19 @@ func _physics_process(delta: float) -> void:
 	if reflected and _tell != null and _tell.call(&"is_active"):
 		_tell.call(&"stop_tell")
 	_point_along_velocity()
+	_tick_cue()
+
+
+## The glint starts `enemy_tell_committed_s` before contact and builds up over the last 0.2 s.
+func _tick_cue() -> void:
+	var tell := _tell as ParryTell
+	if tell == null or reflected or not is_instance_valid(_target):
+		return
+	var left_s: float = ParryTell.seconds_to_contact(global_position, _target, velocity.length(), radius_m)
+	if not tell.is_active() and left_s <= Tune.data.enemy_tell_committed_s:
+		tell.start_tell(INF)
+	if left_s <= Tune.data.enemy_tell_crescendo_s:
+		tell.start_crescendo()
 
 
 func _point_along_velocity() -> void:

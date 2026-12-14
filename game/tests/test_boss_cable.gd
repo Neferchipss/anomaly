@@ -84,11 +84,14 @@ func test_lash_is_parryable_and_parry_damages_anchor() -> void:
 	cable.lash(target)
 	if cable.state != BossCable.State.TELL:
 		fail("lash() should start the tell, state is %d" % cable.state)
-	if not attack.is_live():
-		fail("the tell must arm the ParryableAttack (group parryable_attack)")
-	if not (cable.get_node("ParryTell") as ParryTell).is_active():
-		fail("the cyan ParryTell must be playing during the tell")
+	# D-008 (c): the wind-up starts uncoloured, the cyan comes 0.55 s before contact
+	if attack.is_live() or (cable.get_node("ParryTell") as ParryTell).is_active():
+		fail("the lash must not be cyan yet")
 	_step(cable, Tune.data.boss_cable_lash_tell_s - 0.1)
+	if not attack.is_live():
+		fail("the cue must arm the ParryableAttack (group parryable_attack)")
+	if not (cable.get_node("ParryTell") as ParryTell).is_active():
+		fail("the cyan ParryTell must be playing late in the tell")
 	if cable.state != BossCable.State.TELL:
 		fail("still in the tell 0.1 s before 0.5 s")
 	_step(cable, 0.2)
