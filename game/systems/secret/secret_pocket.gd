@@ -286,19 +286,16 @@ func _build_frame(s: Vector3) -> void:
 	_box(frame, Vector3(s.x, FRAME_W, FRAME_T), Vector3(0, s.y + FRAME_W / 2.0, FRAME_T / 2.0), false)
 
 
-## A crate at the back with one health and one rifle-ammo pickup on it: every pocket holds something.
+## One health and one rifle-ammo pickup on the floor just inside the opening: every pocket holds
+## something. Near the entrance, so they never sit on the loot a level places at the back.
 func _build_supplies(s: Vector3) -> void:
-	var crate := StaticBody3D.new()
-	crate.name = "SupplyCrate"
-	add_child(crate)
-	var size := Vector3(1.8, 0.55, 0.8)
-	_box(crate, size, Vector3(0, size.y / 2.0, -s.z + size.z / 2.0 + 0.2))
-	var top_z: float = -s.z + size.z / 2.0 + 0.2
+	var z: float = -0.7
+	var x: float = minf(0.4, s.x / 2.0 - 0.15)
 	var health: Node3D = HealthScene.instantiate()
 	health.name = "SupplyHealth"
-	health.position = Vector3(-0.5, size.y, top_z)
+	health.position = Vector3(-x, 0.0, z)
 	add_child(health)
 	var ammo: Node3D = AmmoScene.instantiate()
 	ammo.name = "SupplyAmmo"
-	ammo.position = Vector3(0.5, size.y, top_z)
+	ammo.position = Vector3(x, 0.0, z)
 	add_child(ammo)
