@@ -1,0 +1,55 @@
+{
+ "clips": [
+  {
+   "scene": "res://levels/cinematics/film/pack_set_proof.tscn",
+   "args": [
+    "s01"
+   ],
+   "name": "s01",
+   "format": "mp4",
+   "direct": true,
+   "width": 1920,
+   "height": 1080,
+   "render_height": 1080,
+   "capture_fps": 60,
+   "fps": 60,
+   "skip_s": 0.3334,
+   "duration_s": 4.5,
+   "max_mb": 30
+  },
+  {
+   "scene": "res://levels/cinematics/film/pack_set_proof.tscn",
+   "args": [
+    "s13"
+   ],
+   "name": "s13",
+   "format": "mp4",
+   "direct": true,
+   "width": 1920,
+   "height": 1080,
+   "render_height": 1080,
+   "capture_fps": 60,
+   "fps": 60,
+   "skip_s": 0.3334,
+   "duration_s": 2.0,
+   "max_mb": 30
+  },
+  {
+   "scene": "res://levels/cinematics/film/pack_set_proof.tscn",
+   "args": [
+    "s14"
+   ],
+   "name": "s14",
+   "format": "mp4",
+   "direct": true,
+   "width": 1920,
+   "height": 1080,
+   "render_height": 1080,
+   "capture_fps": 60,
+   "fps": 60,
+   "skip_s": 0.3334,
+   "duration_s": 5.5,
+   "max_mb": 30
+  }
+ ]
+}
