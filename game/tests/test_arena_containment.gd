@@ -28,7 +28,7 @@ func test_enemy_outside_is_brought_back_then_killed() -> void:
 	var home: Vector3 = runaway.spawn_position
 	# 1st and 2nd time out: brought back to its hatch.
 	for round_i: int in 2:
-		runaway.global_position = Vector3(70.0, 0.0, 0.0)
+		runaway.global_position = Vector3(110.0, 0.0, 0.0)
 		var back: bool = false
 		for i: int in 400:
 			await _ticks(1)
@@ -36,13 +36,13 @@ func test_enemy_outside_is_brought_back_then_killed() -> void:
 				back = true
 				break
 		if not back:
-			fail("return %d: enemy 70 m outside was not brought back (at %s)" % [round_i + 1, runaway.global_position])
+			fail("return %d: enemy 110 m outside was not brought back (at %s)" % [round_i + 1, runaway.global_position])
 			_cleanup()
 			return
 		if runaway.global_position.distance_to(home) > 12.0:
 			fail("return %d: brought back to %s, not to a hatch near %s" % [round_i + 1, runaway.global_position, home])
 	# 3rd time out: it dies and counts as killed.
-	runaway.global_position = Vector3(70.0, 0.0, 0.0)
+	runaway.global_position = Vector3(110.0, 0.0, 0.0)
 	for i: int in 400:
 		await _ticks(1)
 		if runaway.is_dead:
@@ -63,7 +63,7 @@ func test_airborne_moving_enemy_outside_is_still_brought_back() -> void:
 		return
 	var e: EnemyBase = claws[0]
 	await _ticks(3)
-	e.global_position = Vector3(0.0, 30.0, 80.0)
+	e.global_position = Vector3(0.0, 30.0, 110.0)
 	for i: int in 400:
 		e.global_position.y = maxf(e.global_position.y, 2.0) # keeps it airborne and moving, as a leaping pouncer would
 		e.knockback_velocity = Vector3(0.0, 0.0, 6.0) # still moving away
@@ -72,6 +72,26 @@ func test_airborne_moving_enemy_outside_is_still_brought_back() -> void:
 			break
 	if not (e.is_recovering() or e.global_position.z < 40.0):
 		fail("an airborne, moving enemy outside was never brought back")
+	_cleanup()
+
+
+## An arena with doors has a tight box, but whoever stands next to the player is in the fight, not outside.
+func test_an_enemy_beside_the_player_is_not_outside() -> void:
+	var arena: ArenaScript = await _start_arena(1)
+	arena.set("_bounds_cache", AABB(Vector3(-5.0, -12.0, -5.0), Vector3(10.0, 52.0, 10.0)))
+	arena.set("_bounds_ready", true)
+	var player := arena.get("_entering_body") as Node3D
+	if player == null:
+		fail("setup: no player")
+		_cleanup()
+		return
+	player.global_position = Vector3(18.0, 0.0, 0.0)
+	if arena.is_outside_playable_area(Vector3(24.0, 0.0, 0.0)):
+		fail("6 m from the player should count as inside")
+	if not arena.is_outside_playable_area(Vector3(40.0, 0.0, 0.0)):
+		fail("22 m from the player and past the box should count as outside")
+	if not arena.is_outside_playable_area(Vector3(20.0, -30.0, 0.0)):
+		fail("30 m under the player should count as outside")
 	_cleanup()
 
 

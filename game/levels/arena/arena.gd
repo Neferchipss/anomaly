@@ -29,6 +29,10 @@ const PICKUP_CONTAINER_NAMES: Array[StringName] = [&"Pickups", &"PickupSpots"]
 const OUTSIDE_LIMIT_S := 2.0
 ## The playable area is the box round the spawn markers, trigger and doors, grown by this much sideways...
 const OUTSIDE_PAD_M := 6.0
+## ...or by this much when the arena has no trigger and no doors: its spawn points alone say nothing about its size.
+const OUTSIDE_PAD_OPEN_M := 60.0
+## An enemy this near the player sideways is in the fight, whatever the box says.
+const BESIDE_PLAYER_M := 12.0
 ## ...and by this much below and above (flyers and roof pouncers stay inside).
 const OUTSIDE_PAD_DOWN_M := 12.0
 const OUTSIDE_PAD_UP_M := 40.0
@@ -797,16 +801,20 @@ func _playable_bounds() -> AABB:
 		var box_all := AABB(points[0], Vector3.ZERO)
 		for p: Vector3 in points:
 			box_all = box_all.expand(p)
-		_bounds_cache = AABB(box_all.position - Vector3(OUTSIDE_PAD_M, OUTSIDE_PAD_DOWN_M, OUTSIDE_PAD_M),
-				box_all.size + Vector3(OUTSIDE_PAD_M * 2.0, OUTSIDE_PAD_DOWN_M + OUTSIDE_PAD_UP_M, OUTSIDE_PAD_M * 2.0))
+		var pad: float = OUTSIDE_PAD_OPEN_M if _trigger == null and _doors.is_empty() else OUTSIDE_PAD_M
+		_bounds_cache = AABB(box_all.position - Vector3(pad, OUTSIDE_PAD_DOWN_M, pad),
+				box_all.size + Vector3(pad * 2.0, OUTSIDE_PAD_DOWN_M + OUTSIDE_PAD_UP_M, pad * 2.0))
 	_bounds_ready = true
 	return _bounds_cache
 
 
 ## Outside the box, past a wall (too far from any walkable floor) or under the floor.
 func is_outside_playable_area(pos: Vector3, flyer: bool = false) -> bool:
-	if not _playable_bounds().has_point(pos):
-		return true
+	var box: AABB = _playable_bounds()
+	if not box.has_point(pos):
+		var in_height: bool = pos.y >= box.position.y and pos.y <= box.end.y
+		if not in_height or not _is_beside_player(pos):
+			return true
 	var map: RID = get_world_3d().navigation_map
 	if not EnemyBase.nav_map_has_regions(map):
 		return false
@@ -819,6 +827,11 @@ func is_outside_playable_area(pos: Vector3, flyer: bool = false) -> bool:
 	if aside < 1.0 and floor_at.y - pos.y > UNDER_FLOOR_M:
 		return true
 	return aside > (OFF_FLOOR_FLYER_M if flyer else OFF_FLOOR_WALKER_M)
+
+
+func _is_beside_player(pos: Vector3) -> bool:
+	return _entering_body != null and is_instance_valid(_entering_body) \
+			and _flat_gap(pos, _entering_body.global_position) <= BESIDE_PLAYER_M
 
 
 func _flat_gap(a: Vector3, b: Vector3) -> float:
