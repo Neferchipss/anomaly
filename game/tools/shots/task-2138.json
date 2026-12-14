@@ -1,0 +1,220 @@
+{
+ "scene": "res://levels/proof/pump_cable_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 540,
+ "initial_settle_frames": 20,
+ "default_settle_frames": 40,
+ "shots": [
+  {
+   "name": "task-2138-l1-a",
+   "position": [
+    10004.59,
+    1.8,
+    -28.68
+   ],
+   "look_at": [
+    10004,
+    0.67,
+    -36.66
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-l1-b",
+   "position": [
+    10003.6,
+    -4.7,
+    -173.2
+   ],
+   "look_at": [
+    10002,
+    -6.2,
+    -182.2
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-l1-c",
+   "position": [
+    10066.72,
+    -14.74,
+    -280.46
+   ],
+   "look_at": [
+    10071.65,
+    -13.47,
+    -287.65
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-l2-a",
+   "position": [
+    20001.05,
+    -1.85,
+    -33.64
+   ],
+   "look_at": [
+    19999,
+    -3.72,
+    -41.52
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-l2-b",
+   "position": [
+    20001.6,
+    -3.75,
+    -75.29
+   ],
+   "look_at": [
+    20000,
+    -5.47,
+    -84.28
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-l2-c",
+   "position": [
+    20008.63,
+    -7.47,
+    -118.79
+   ],
+   "look_at": [
+    20008,
+    -8.97,
+    -126.21
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-l3-a",
+   "position": [
+    30001.6,
+    10.3,
+    -37.36
+   ],
+   "look_at": [
+    30000,
+    8.8,
+    -46.36
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-l3-b",
+   "position": [
+    29998.6,
+    6.8,
+    -77.52
+   ],
+   "look_at": [
+    29997,
+    5.3,
+    -86.52
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-l3-c",
+   "position": [
+    29987.77,
+    1.18,
+    -134.44
+   ],
+   "look_at": [
+    29984,
+    0.3,
+    -141.82
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-beat-1",
+   "position": [
+    10998.4,
+    3.6,
+    -8
+   ],
+   "look_at": [
+    11004,
+    0,
+    -8
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-beat-2",
+   "position": [
+    11998.4,
+    3.6,
+    -8
+   ],
+   "look_at": [
+    12004,
+    0,
+    -8
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-beat-3",
+   "position": [
+    12998.4,
+    3.6,
+    -8
+   ],
+   "look_at": [
+    13004,
+    0,
+    -8
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-beat-4",
+   "position": [
+    13998.4,
+    3.6,
+    -8
+   ],
+   "look_at": [
+    14004,
+    0,
+    -8
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  },
+  {
+   "name": "task-2138-beat-5",
+   "position": [
+    14998.4,
+    3.6,
+    -8
+   ],
+   "look_at": [
+    15004,
+    0,
+    -8
+   ],
+   "fov": 75,
+   "settle_frames": 40
+  }
+ ]
+}

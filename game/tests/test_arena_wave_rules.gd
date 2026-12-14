@@ -32,8 +32,7 @@ const EXEMPT: Dictionary = {
 ## Every other wave must advance at 0.2. Reasons come from the level READMEs.
 const KNOWN_EXCEPTIONS: Dictionary = {
 	"l3_a2_overpass_plaza:2": "0.25 so Wave 3 starts when the Claws die while the Brute lives (levels/level3/README.md, L3 A2 Wave 2)",
-	"l5_a1_furnace_foundry:2": "0.25 so Brute #1 alone does not hold Wave 3 back (levels/level5/README.md, L5 A1 Wave 2)",
-	"l5_a1_furnace_foundry:3": "0.25, documented with L5 A1 Waves 2 and 3 (levels/level5/README.md)",
+	"l5_a1_furnace_foundry:3": "0.25, documented with L5 A1 Wave 3 (levels/level5/README.md)",
 }
 const EXCEPTION_RATIO := 0.25
 

@@ -136,18 +136,32 @@ func test_the_spear_and_the_held_face() -> void:
 		return
 	var player: AnimationPlayer = shot.get_node("AnimationPlayer")
 	_at(player, 1.2)
+	await _tree().process_frame
+	await _tree().process_frame
+	_at(player, 1.2)
 	var reach: float = _bone(shot, "hand_R").z - _bone(shot, "hand_L").z
 	_check(reach < -0.25, "in flight one claw should lead the other: %.2f m" % reach)
-	_check(_bone(shot, "head").y < _bone(shot, "hips").y + 0.25, "the head is not low and first in flight")
+	var head: Vector3 = _bone(shot, "head")
+	var hips: Vector3 = _bone(shot, "hips")
+	_check(head.y < hips.y - 0.1, "the head is not below the hips in flight: %.2f vs %.2f" % [head.y, hips.y])
+	_check(head.z < hips.z - 0.2, "the head does not lead in flight: z %.2f vs %.2f" % [head.z, hips.z])
+	# And it reads so through the lens: head under the hips on screen.
+	var lens: Camera3D = shot.get_node("Shot")
+	# The head bone sits at the back of the skull; what the player reads as the head's tip is the jaw.
+	var jaw := shot.find_child("Jaw", true, false) as MeshInstance3D
+	var chin: Vector3 = jaw.global_transform * jaw.mesh.get_aabb().get_center()
+	_check(lens.unproject_position(chin).y > lens.unproject_position(hips).y, "the jaw is above the hips in the picture")
 	_at(player, TARGET_S)
 	await _tree().process_frame
 	await _tree().process_frame
 	for side: String in ["L", "R"]:
-		var tip: MeshInstance3D = shot.find_child("BackClaw_%s" % side, true, false)
-		_check(tip != null, "no back claw %s" % side)
-		if tip != null:
-			var centre: Vector3 = tip.global_transform * tip.mesh.get_aabb().get_center()
-			_check(centre.z < (tip.get_parent() as Node3D).global_position.z - 0.1 and centre.y > 0.9, "back claw %s is not forward: %s" % [side, centre])
+		var blade: MeshInstance3D = shot.find_child("Blade_%s" % side, true, false)
+		_check(blade != null, "no back claw %s" % side)
+		if blade != null:
+			var centre: Vector3 = blade.global_transform * blade.mesh.get_aabb().get_center()
+			var reach_v: Vector3 = centre - (blade.get_parent() as Node3D).global_position
+			_check(-reach_v.z > absf(reach_v.y) and -reach_v.z > absf(reach_v.x) * 0.9 and centre.y > 0.9,
+				"back claw %s does not point forward: %s" % [side, reach_v])
 	_check(float(shot.get(&"jaw_open")) > 0.9 and shot.find_child("Tooth*", true, false) != null, "mouth is not open with teeth")
 	shot.free()
 

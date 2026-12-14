@@ -155,6 +155,7 @@ func open(level_id: StringName, time_sec: float) -> void:
 		return
 	_is_open = true
 	UiSfx.play(&"level_clear_sting")
+	MenuMusic.level_clear()
 	_previous_mouse_mode = Input.mouse_mode
 	_has_saved_mouse_mode = true
 	get_tree().paused = true
@@ -314,6 +315,7 @@ func _fit_to_viewport() -> void:
 
 func _leave(scene_path: String) -> void:
 	_is_open = false
+	MenuMusic.fade_out()
 	# Do not restore a captured mouse when the old level is torn down.
 	_has_saved_mouse_mode = false
 	_root.visible = false

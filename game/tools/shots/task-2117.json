@@ -1,0 +1,93 @@
+{
+  "scene": "res://levels/level2/l2_a1_crusher_pit.tscn",
+  "output_dir": "res://proof_out",
+  "initial_settle_frames": 40,
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "name": "task-2117-after-1-block-right",
+      "spawn_scene": "res://enemies/jackal_claw/jackal_claw.tscn",
+      "spawn_position": [
+        3.4,
+        0.05,
+        -1.5
+      ],
+      "focus_offset": [
+        -1.9,
+        1.65,
+        9.5
+      ],
+      "focus_look_at_offset": [
+        -1.1999999999999997,
+        1.15,
+        -2.5
+      ],
+      "fov": 75,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-2117-after-2-block-left",
+      "spawn_scene": "res://enemies/jackal_claw/jackal_claw.tscn",
+      "spawn_position": [
+        -3.3,
+        0.05,
+        -2.0
+      ],
+      "focus_offset": [
+        1.7999999999999998,
+        1.65,
+        9.5
+      ],
+      "focus_look_at_offset": [
+        0.8999999999999999,
+        1.15,
+        -2.0
+      ],
+      "fov": 75,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-2117-after-3-from-15m",
+      "spawn_scene": "res://enemies/jackal_claw/jackal_claw.tscn",
+      "spawn_position": [
+        -3.2,
+        0.05,
+        1.2
+      ],
+      "focus_offset": [
+        8.2,
+        1.95,
+        7.2
+      ],
+      "focus_look_at_offset": [
+        -2.8,
+        0.95,
+        -1.7
+      ],
+      "fov": 75,
+      "settle_frames": 30
+    },
+    {
+      "name": "task-2117-after-4-face-close",
+      "spawn_scene": "res://enemies/jackal_claw/jackal_claw.tscn",
+      "spawn_position": [
+        -3.2,
+        0.05,
+        -0.8
+      ],
+      "focus_offset": [
+        4.0,
+        1.65,
+        3.0
+      ],
+      "focus_look_at_offset": [
+        -2.8,
+        1.15,
+        0.20000000000000007
+      ],
+      "fov": 75,
+      "settle_frames": 30
+    }
+  ]
+}

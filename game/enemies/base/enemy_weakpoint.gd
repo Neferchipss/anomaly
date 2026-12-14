@@ -61,7 +61,7 @@ var _flash_light: OmniLight3D
 
 ## Convenience factory returning a new `EnemyWeakpoint` (`Area3D`).
 static func create_area() -> EnemyWeakpoint:
-	return EnemyWeakpoint.new()
+	return new()
 
 
 ## Convenience factory creating a `StaticBody3D` with `EnemyWeakpointHurtbox` on layer 3 (bit 4).
