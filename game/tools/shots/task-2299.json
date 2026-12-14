@@ -4,7 +4,7 @@
   "clip": {
     "name": "task-2299-pickup",
     "direct": true,
-    "duration_s": 7.0,
+    "duration_s": 9.0,
     "fps": 12,
     "width": 640,
     "render_width": 1280,

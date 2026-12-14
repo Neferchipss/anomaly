@@ -55,7 +55,7 @@ func _ready() -> void:
 	_keys = _line(DEMO_AT.end.y + 154.0, 22, &"Heading")
 
 
-## Names and shuts the rows, and shows the first. The rows take the focus.
+## Names and shuts the rows, and shows the first one found. The rows take the focus.
 func refresh() -> void:
 	for i: int in ITEMS.size():
 		var met: bool = has_met(ITEMS[i])
@@ -63,8 +63,13 @@ func refresh() -> void:
 		row.text = String(Catalog.entry(ITEMS[i])["title"]).to_upper() if met else NOT_MET
 		row.kind = "steel" if met else "shut"
 	_shown = &""
-	(rows.get_child(0) as Button).grab_focus()
-	select(ITEMS[0])
+	var first: int = 0
+	for i: int in ITEMS.size():
+		if has_met(ITEMS[i]):
+			first = i
+			break
+	(rows.get_child(first) as Button).grab_focus()
+	select(ITEMS[first])
 
 
 func has_met(item: StringName) -> bool:

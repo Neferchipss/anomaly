@@ -8,7 +8,9 @@ const ProgressScript := preload("res://player/progress.gd")
 const SAVE := "user://task_2299_proof.cfg"
 const START := Vector3(0.0, 0.3, -18.9)
 const WALK_FRAME := 45
-const STILLS: Dictionary[int, String] = {40: "before_pickup", 75: "hand", 130: "plate", 190: "after_use"}
+const STILLS: Dictionary[int, String] = {40: "before_pickup", 75: "hand", 130: "plate", 190: "after_use",
+		206: "rage_full", 250: "codex_gear"}
+const CODEX := preload("res://ui/codex/codex_screen.tscn")
 
 var _level: Node
 var _player: Node3D
@@ -45,6 +47,13 @@ func _process(_delta: float) -> void:
 		Input.action_press(&"fire")
 	if _frame == 168:
 		Input.action_release(&"fire")
+	if _frame == 196:
+		Events.rage_changed.emit(Tune.data.rage_max)
+	if _frame == 215:
+		var codex: CodexScreen = CODEX.instantiate()
+		add_child(codex)
+		codex.open()
+		codex.show_gear(true)
 	if STILLS.has(_frame):
 		_save(STILLS[_frame])
 	if _frame % 10 == 0:

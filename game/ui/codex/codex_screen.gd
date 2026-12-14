@@ -177,8 +177,8 @@ func _build_gear() -> void:
 	_gear_button.kind = "rust"
 	_gear_button.seed = 17
 	_gear_button.add_theme_font_size_override(&"font_size", 20)
-	_gear_button.position = Vector2(196.0, 30.0)
-	_gear_button.size = Vector2(134.0, 52.0)
+	_gear_button.position = Vector2(252.0, 30.0)
+	_gear_button.size = Vector2(120.0, 52.0)
 	_gear_button.pressed.connect(func() -> void: show_gear(not _gear_open))
 	_root.add_child(_gear_button)
 
