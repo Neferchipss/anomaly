@@ -1,7 +1,8 @@
 extends RefCounted
 ## Opt-in (BOT_CLEAR_ARENAS=1, #2260): the bot wins every real arena by aiming and firing real shots (no damage by code).
 ## The Killing Yard runs BOT_YARD_RUNS times (default 5), every other arena BOT_OTHER_RUNS times (default 2);
-## BOT_ONLY=<arena id> limits it to one arena. Prints a table. Command (repo root):
+## BOT_TOUGH=1 makes the bot ignore damage: that asks only whether every enemy can be reached and shot, not how hard
+## the fight is. BOT_SEED moves the random seed. BOT_ONLY=<arena id> limits it to one arena. Prints a table. Command (repo root):
 ##   BOT_CLEAR_ARENAS=1 node scripts/agent-tools.mjs test --only test_bot_clear_arenas.gd
 
 const BOT_RUNNER_SCENE := preload("res://tools/bot/bot_runner.tscn")
@@ -44,7 +45,7 @@ func test_bot_clears_every_arena_with_real_shots() -> void:
 			continue
 		var runs: int = yard_runs if id == "l4_a2_killing_yard" else other_runs
 		for r: int in runs:
-			var data: Dictionary = await _run_arena(tree, arena["scene"], id, 12222 + r * 101)
+			var data: Dictionary = await _run_arena(tree, arena["scene"], id, 12222 + _env_int("BOT_SEED", 0) * 7 + r * 101)
 			var cleared: bool = bool(data.get("arena_cleared", false))
 			rows.append("%s | %d | %s | %.1f | %d | %d | %d" % [id, r + 1, str(cleared),
 				float(data.get("arena_duration_s", 0.0)), int(data.get("deaths", 0)),
@@ -91,9 +92,14 @@ func _run_arena(tree: SceneTree, scene: String, id: String, rng_seed: int) -> Di
 	runner.call("start_run")
 	var max_ticks: int = int((MAX_RUN_S / TIME_SCALE + 30.0) * Engine.physics_ticks_per_second)
 	var ticks: int = 0
+	var tough: bool = _setting("BOT_TOUGH") == "1"
 	while not bool(runner.call("is_finished")) and ticks < max_ticks:
 		await tree.physics_frame
 		ticks += 1
+		if tough:
+			var player := runner.call("get_player") as Node
+			if player != null:
+				player.get_node(^"Health").set(&"damage_immune", true)
 		if ticks % 900 == 0:
 			_report(tree, id, ticks)
 	var data: Dictionary = {}
@@ -116,6 +122,6 @@ func _report(tree: SceneTree, id: String, ticks: int) -> void:
 			var parts: Array[String] = []
 			for e: Node3D in arena.get_alive_enemies():
 				parts.append("%s@(%.0f,%.0f,%.0f)%s" % [e.name, e.global_position.x, e.global_position.y, e.global_position.z,
-						"!OUT" if arena.is_outside_playable_area(e.global_position) else ""])
+						"!OUT" if arena.is_outside_playable_area(e.global_position, e is EnemyBase and not (e as EnemyBase).apply_gravity) else ""])
 			print("ROW? %s t=%d wave=%d alive=%d %s" % [id, ticks, arena.get_current_wave(), parts.size(), " ".join(parts)])
 			return

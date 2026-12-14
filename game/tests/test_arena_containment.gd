@@ -95,6 +95,28 @@ func test_last_enemies_that_cannot_be_hit_are_moved() -> void:
 	_cleanup()
 
 
+## The Killing Yard's wave 3 sent its Kite out of a gate on the ground: it was pushed through the floor and flew on
+## under the yard, out of reach, so the wave never ended. Every Kite out of a chute stays over the floor.
+func test_kite_from_a_floor_chute_stays_over_the_floor() -> void:
+	var arena: ArenaScript = await _start_arena(1)
+	var chute := (load("res://levels/props/spawn_chute.tscn") as PackedScene).instantiate() as SpawnChute
+	_world.add_child(chute)
+	var kite := await chute.spawn(load("res://enemies/scrap_kite/scrap_kite.tscn") as PackedScene, arena) as EnemyBase
+	if kite == null:
+		fail("no kite came out")
+		_cleanup()
+		return
+	var lowest: float = INF
+	for i: int in 120:
+		await _ticks(1)
+		lowest = minf(lowest, kite.global_position.y)
+	if lowest < 1.0:
+		fail("a Kite out of a floor-level chute went down to y = %.2f" % lowest)
+	if kite.global_position.y < 2.0:
+		fail("the Kite never climbed: y = %.2f" % kite.global_position.y)
+	_cleanup()
+
+
 func test_killing_yard_waves() -> void:
 	var counts: Array[int] = []
 	var specs: Array[Array] = []

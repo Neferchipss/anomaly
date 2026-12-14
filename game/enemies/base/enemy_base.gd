@@ -31,6 +31,8 @@ const STUCK_EXEMPT_GROUPS: Array[StringName] = [&"scrap_kite", &"herald"]
 const STUCK_MOVE_EPSILON_M := 1.0
 const STUCK_MIN_TARGET_DIST_M := 6.0
 const RECOVERY_COOLDOWN_S := 10.0
+## How far over a gate's floor a flyer is put: its body reaches 1.15 m below its origin (#2260).
+const FLYER_LIFT_M := 1.3
 const RECOVERY_CHUTE_SEARCH_M := 4.0
 ## A recovery spot must be this far from the player, so nobody pops in on top of them.
 const RECOVERY_MIN_PLAYER_DIST_M := 9.0
@@ -376,7 +378,7 @@ func _tick_spawn_recovery(delta: float) -> bool:
 		velocity = Vector3.ZERO
 		if _recovery_tell_left <= 0.0:
 			_recovery_tell_left = -1.0
-			global_position = _recovery_goal
+			global_position = _recovery_goal + (Vector3.ZERO if apply_gravity else Vector3.UP * FLYER_LIFT_M)
 			velocity = Vector3.ZERO
 			knockback_velocity = Vector3.ZERO
 			_stuck_anchor = global_position
