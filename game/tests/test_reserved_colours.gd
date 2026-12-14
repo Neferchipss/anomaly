@@ -104,7 +104,8 @@ func _walk_resource(res: Resource, key: String, depth: int, found: Array[Diction
 		if prop_type != TYPE_COLOR and prop_type != TYPE_PACKED_COLOR_ARRAY and prop_type != TYPE_OBJECT:
 			continue
 		var prop_value: Variant = res.get(prop)
-		if prop_type == TYPE_OBJECT and not (prop_value is Resource):
+		# A shared resource may still point at an object an earlier test file has freed.
+		if prop_type == TYPE_OBJECT and not (is_instance_valid(prop_value) and prop_value is Resource):
 			continue
 		_walk(prop_value, "%s.%s" % [key, prop], depth + 1, found)
 
