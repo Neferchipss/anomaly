@@ -11,3 +11,5 @@ Source: NEFER's approved pictures and rules, https://github.com/Neferchipss/anom
 | Stencil plates, Saira reading text, Doto numbers | `deadpump_theme.tres`, `DotNumber` |
 
 Cleaner than the prototype: no patches, seams or speckle in the metal (seamless tiles from the plain stretches of our trim sheets), four bolts per plate (riveted keeps rows), three text styles.
+
+HUD (#2030): `HudPlate.behind` for backdrops; only Rage glows. Rage = red streaks from the edges; low health = black jagged edge, drained sides, grown plate, no red.

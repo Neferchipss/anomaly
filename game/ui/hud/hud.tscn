@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/last_enemy_marker.gd" id="lastenemy"]
 [ext_resource type="PackedScene" path="res://ui/codex/enemy_intro.tscn" id="enemyintro"]
@@ -23,48 +23,32 @@
 [ext_resource type="PackedScene" path="res://ui/hud/ledger_toast.tscn" id="ledgertoast"]
 [ext_resource type="PackedScene" path="res://ui/hud/saved_mark.tscn" id="savedmark"]
 
-[ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhp"]
+[ext_resource type="Script" path="res://ui/hud/low_health_look.gd" id="lowhp"]
+[ext_resource type="Script" path="res://vfx/low_health/low_health_warning.gd" id="lowhpbase"]
+[ext_resource type="FontFile" path="res://ui/kit/fonts/stencil.ttf" id="stencil"]
+[ext_resource type="FontVariation" path="res://ui/kit/fonts/dot_font.tres" id="dot"]
 [ext_resource type="Script" path="res://ui/hud/ammo_panel.gd" id="ammopanel"]
 [ext_resource type="PackedScene" path="res://vfx/parry/parry_feedback.tscn" id="parryfx"]
 
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 26.0
-content_margin_top = 8.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-bg_color = Color(0.227, 0.047, 0.125, 0.94)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.722, 0.149, 0.353, 1)
-skew = Vector2(0.18, 0)
-shadow_color = Color(0.078, 0.063, 0.071, 1)
-shadow_size = 3
-
 [sub_resource type="LabelSettings" id="mode"]
-font_size = 12
-font_color = Color(0.957, 0.925, 0.875, 1)
-outline_size = 4
-outline_color = Color(0.078, 0.063, 0.071, 1)
+font = ExtResource("stencil")
+font_size = 11
+font_color = Color(0.96, 0.9, 0.8, 1)
 
 [sub_resource type="LabelSettings" id="glyph"]
-font_size = 14
-font_color = Color(0.957, 0.925, 0.875, 1)
-outline_size = 4
-outline_color = Color(0.078, 0.063, 0.071, 1)
+font = ExtResource("stencil")
+font_size = 13
+font_color = Color(0.96, 0.9, 0.8, 1)
 
 [sub_resource type="LabelSettings" id="mag"]
-font_size = 52
+font = ExtResource("dot")
+font_size = 54
 font_color = Color(0.957, 0.925, 0.875, 1)
-outline_size = 8
-outline_color = Color(0.078, 0.063, 0.071, 1)
 
 [sub_resource type="LabelSettings" id="reserve"]
-font_size = 28
-font_color = Color(1, 0.55, 0.7, 1)
-outline_size = 6
-outline_color = Color(0.078, 0.063, 0.071, 1)
+font = ExtResource("dot")
+font_size = 24
+font_color = Color(0.957, 0.925, 0.875, 0.82)
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -100,24 +84,21 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 36.0
-offset_top = -114.0
-offset_right = 340.0
-offset_bottom = -28.0
+offset_top = -140.0
+offset_right = 290.0
+offset_bottom = -70.0
 grow_vertical = 0
 
 [node name="RageBar" parent="Root" instance=ExtResource("5")]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -214.0
-offset_top = -142.0
-offset_right = 214.0
-offset_bottom = -28.0
-grow_horizontal = 2
+offset_left = 36.0
+offset_top = -52.0
+offset_right = 520.0
+offset_bottom = -14.0
 grow_vertical = 0
 
 [node name="BossPips" parent="Root" instance=ExtResource("10")]
@@ -126,9 +107,9 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -120.0
-offset_top = 24.0
-offset_right = 120.0
+offset_left = -190.0
+offset_top = 10.0
+offset_right = 190.0
 offset_bottom = 76.0
 grow_horizontal = 2
 
@@ -171,10 +152,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -276.0
-offset_top = -192.0
+offset_left = -260.0
+offset_top = -176.0
 offset_right = -36.0
-offset_bottom = -144.0
+offset_bottom = -140.0
 grow_horizontal = 0
 grow_vertical = 0
 
@@ -214,14 +195,13 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -392.0
-offset_top = -134.0
+offset_left = -336.0
+offset_top = -130.0
 offset_right = -36.0
 offset_bottom = -28.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("panel")
 script = ExtResource("ammopanel")
 
 [node name="Body" type="HBoxContainer" parent="Root/AmmoPanel"]
@@ -236,7 +216,7 @@ theme_override_constants/separation = 0
 
 [node name="GunIcon" type="TextureRect" parent="Root/AmmoPanel/Body/GunSide"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 50)
+custom_minimum_size = Vector2(132, 44)
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
@@ -283,19 +263,30 @@ layout_mode = 2
 label_settings = SubResource("glyph")
 
 [node name="Lines" type="VBoxContainer" parent="Root/AmmoPanel/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = -8
+
+[node name="Counts" type="HBoxContainer" parent="Root/AmmoPanel/Body/Lines"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = -6
+alignment = 2
+theme_override_constants/separation = 8
 
-[node name="MagLabel" type="Label" parent="Root/AmmoPanel/Body/Lines"]
+[node name="MagLabel" type="Label" parent="Root/AmmoPanel/Body/Lines/Counts"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 2
 label_settings = SubResource("mag")
 
-[node name="ReserveLabel" type="Label" parent="Root/AmmoPanel/Body/Lines"]
+[node name="ReserveLabel" type="Label" parent="Root/AmmoPanel/Body/Lines/Counts"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 8
 horizontal_alignment = 2
 label_settings = SubResource("reserve")
 
@@ -319,4 +310,7 @@ unique_name_in_owner = true
 [node name="PauseMenu" parent="." instance=ExtResource("13")]
 
 [node name="LowHealthWarning" type="CanvasLayer" parent="."]
+script = ExtResource("lowhpbase")
+
+[node name="Look" type="Node" parent="LowHealthWarning"]
 script = ExtResource("lowhp")

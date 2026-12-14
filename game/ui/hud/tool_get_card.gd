@@ -28,6 +28,7 @@ var _time_left: float = 0.0
 
 
 func _ready() -> void:
+	HudPlate.behind(_panel, &"enamel", Vector4(36, 10, 36, 12), false, 5)
 	_panel.visible = false
 	set_process(false)
 	Events.tool_unlocked.connect(_on_tool_unlocked)

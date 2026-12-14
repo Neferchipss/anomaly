@@ -1,9 +1,10 @@
 extends RefCounted
-## The gloved hands on the gun (#2045): Nine's forearm from the opening (#2026), tinted dark so it
+## The gloved hands on the gun (#2045): Nine's forearm from the opening (#2026) at a quarter of its
+## triangles (two hands plus their ink hulls are on screen in every fight), tinted dark so it
 ## never competes with the gun. Positions are in the gun model's space (real size, -Z forward).
 
 const COMIC := preload("res://shaders/comic/spatial_comic_surface.gdshader")
-const ARM_PATH := "res://art/cinematic/lab/glb/lab_arm_grip.glb"
+const ARM_PATH := "res://art/weapons/gloves/glove_arm.glb"
 const GLOVE := Color("2a2326")
 const SLEEVE := Color("3a2a24")
 ## The hand's middle, along the arm from its wrist.

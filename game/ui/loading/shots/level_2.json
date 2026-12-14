@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/loading/dev/stages/level_2_stage.tscn",
+  "output_dir": "res://proof_out/loading",
+  "width": 1600,
+  "height": 900,
+  "initial_settle_frames": 40,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "level_2", "position": [0, 5.2, 21], "look_at": [0, 4.8, 8], "fov": 72 }
+  ]
+}

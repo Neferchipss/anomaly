@@ -17,8 +17,8 @@ const STRONG_AFTER_S := 20.0
 const WALK_ON_M := 30.0
 ## Rage is earned mid-fight, so only leaving the whole arena behind skips it.
 const RAGE_WALK_ON_M := 60.0
-const FONT_SIZE := 24
-const STRONG_FONT_SIZE := 30
+const FONT_SIZE := 21
+const STRONG_FONT_SIZE := 24
 ## Lessons the street does not drive: they end by their event or by walking away.
 const TOOL_LESSONS: Array[StringName] = [&"grapple", &"volley", &"satchel", &"rage", &"dash"]
 ## A first-use hint that says the same thing as a lesson.
@@ -54,9 +54,7 @@ func _ready() -> void:
 	# below it and the first-use hint line at the bottom.
 	offset_top = 150.0
 	offset_bottom = 196.0
-	add_theme_color_override(&"font_color", Color("f4ecdf"))
-	add_theme_color_override(&"font_outline_color", Color("141012"))
-	add_theme_constant_override(&"outline_size", 8)
+	HudPlate.behind_text(self)
 	add_theme_font_size_override(&"font_size", FONT_SIZE)
 	visible = false
 	Events.tool_unlocked.connect(_on_tool_unlocked)
