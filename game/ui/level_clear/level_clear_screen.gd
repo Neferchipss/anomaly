@@ -232,10 +232,13 @@ func open_upgrades() -> Node:
 	if packed == null:
 		return null
 	var screen: Node = packed.instantiate()
-	add_child(screen)
-	# Its own layer (21) is under this card's.
+	# Its own layer (21) is under this card's. Set before it enters the tree: the pointer picks
+	# controls in the order they entered, and a later layer change does not re-sort it (#2298).
 	if screen is CanvasLayer:
 		(screen as CanvasLayer).layer = layer + 1
+	add_child(screen)
+	# The card is paused behind it: hidden, so it neither shows through nor takes the pointer.
+	_root.visible = false
 	# The Upgrades screen builds itself hidden and only shows on open().
 	if screen.has_method(&"open"):
 		screen.call(&"open")
@@ -244,6 +247,7 @@ func open_upgrades() -> Node:
 		screen.connect(&"closed", func() -> void:
 			_upgrades = null
 			screen.queue_free()
+			_root.visible = true
 			_upgrades_button.grab_focus())
 	return screen
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=88 format=3]
+[gd_scene load_steps=89 format=3]
 
 [ext_resource type="Script" path="res://art/env/level3/l3_decals.gd" id="l3decals_script"]
 [ext_resource type="PackedScene" path="res://levels/level3/l3_iced_tea.tscn" id="icedtea_2211"]
@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://levels/props/ramp_fill.gd" id="ramp_fill"]
 [ext_resource type="Script" path="res://levels/level3/l3_a1_up_lights.gd" id="up_lights"]
 [ext_resource type="Script" path="res://levels/level3/l3_a1_ledger_crates.gd" id="ledger_crates"]
+[ext_resource type="Script" path="res://art/env/level3/l3_silhouettes.gd" id="silh_2293"]
 
 [sub_resource type="ShaderMaterial" id="m_street"]
 shader = ExtResource("20_surface")
@@ -1762,3 +1763,6 @@ shape = SubResource("shape_sky_lid")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0.7, 0)
 shape = SubResource("blk28")
 
+[node name="Silhouettes" type="Node3D" parent="."]
+script = ExtResource("silh_2293")
+piece = "bazaar"
