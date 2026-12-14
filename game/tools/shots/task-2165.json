@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/codex/proof/hero_moment_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 90,
+  "default_settle_frames": 40,
+  "shots": [
+    { "name": "task-2165-entrance", "position": [0, 1.7, 0], "look_at": [0, 1.2, -7], "fov": 68 }
+  ]
+}
