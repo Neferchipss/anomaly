@@ -251,6 +251,10 @@ func test_new_game_plays_it_then_starts_level_1_and_continue_never_does() -> voi
 	# NEW GAME on an empty disk: the opening, and Level 1 only once it is well under way.
 	_went_to.clear()
 	(menu.get_node("%NewGameButton") as Button).pressed.emit()
+	# A title theme still playing (another test file's) fades out before the opening starts.
+	var began: int = Time.get_ticks_msec()
+	while menu.call(&"get_opening") == null and Time.get_ticks_msec() - began < 8000:
+		await _tree().process_frame
 	var run: OpeningRun = menu.call(&"get_opening")
 	if run == null:
 		fail("NEW GAME should play the opening")
