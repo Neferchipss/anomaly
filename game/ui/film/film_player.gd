@@ -24,10 +24,14 @@ const MAX_STEP_S := 0.1
 ## A music position that stops moving for this long (ended, looped, no device) no longer holds the film.
 const STALL_S := 1.0
 const ANIMATION := &"shot"
+## Shares of a shot drawn (after its first frame) while it is warmed.
+const WARM_AT: Array[float] = [0.35, 0.7, 1.0]
 const COMPOSITOR := preload("res://shaders/comic/comic_compositor.tres")
 
 @export var film: FilmScript
 @export var autoplay: bool = false
+## On: the shots are loaded and warm but the film waits behind black until this is off again.
+var hold_start: bool = false
 ## Off: only `advance()` moves the clock (tests, proofs).
 @export var auto_advance: bool = true
 ## On: when the film runs out, the last shot stays live (and the music plays on) until the player is freed.
@@ -48,6 +52,7 @@ var _shots: Array[Node] = []
 ## The next shot to load, or -1 once the film runs.
 var _preparing: int = -1
 var _warm: Node
+var _warm_step: int = 0
 var _on_screen: Node
 var _anim: AnimationPlayer
 var _anim_at: float = 0.0
@@ -98,6 +103,11 @@ func play(script: FilmScript) -> void:
 
 func is_preparing() -> bool:
 	return _preparing >= 0
+
+
+## True while shots are still being loaded and warmed.
+func is_loading_shots() -> bool:
+	return _preparing >= 0 and (_preparing < film.shots.size() or _warm != null)
 
 
 ## Ends the film now. `finished` comes out once, however often this is called.
@@ -208,12 +218,25 @@ func _process(delta: float) -> void:
 		advance(step)
 
 
-## One shot a frame: load it, draw it once so its shaders are warm, take it out again.
+## One shot at a time: load it, draw it at its start, middle and end so what only appears later has its shaders
+## warm too, take it out again.
 func _prepare_step() -> void:
 	if _warm != null:
+		var anim: AnimationPlayer = _animation_of(_warm)
+		if anim != null and _warm_step < WARM_AT.size():
+			anim.play(ANIMATION)
+			anim.seek(anim.current_animation_length * WARM_AT[_warm_step], true)
+			_warm_step += 1
+			_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+			return
+		if anim != null:
+			anim.seek(0.0, true)
+			anim.stop()
 		_viewport.remove_child(_warm)
 		_warm = null
 	if _preparing >= film.shots.size():
+		if hold_start:
+			return
 		_preparing = -1
 		_begin()
 		return
@@ -222,6 +245,7 @@ func _prepare_step() -> void:
 	_preparing += 1
 	if shot != null:
 		_warm = shot
+		_warm_step = 0
 		_viewport.add_child(shot)
 		_camera_of(shot).make_current()
 		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE

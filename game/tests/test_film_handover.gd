@@ -39,3 +39,18 @@ func test_last_shot_hands_over_the_players_fov() -> void:
 		fail("hand-over fov %.1f, Level 1 is %.1f" % [handed[0], Tune.data.player_fov_deg])
 	player.queue_free()
 	await tree.process_frame
+
+
+## NEW GAME's `launch` belongs to the title screen, which the level replaces while the film still plays: the run
+## must still wait for the level and skip its flyover, not fade off like a replay.
+func test_the_end_of_the_film_still_takes_over_once_the_title_is_gone() -> void:
+	var title := Node.new()
+	var run := OpeningRun.new()
+	run.launch = Callable(title, &"get_name")
+	run.launched = true
+	run.plays_film = true
+	title.free()
+	run.call(&"_on_comic_finished")
+	if float(run.get(&"_fading")) >= 0.0:
+		fail("the run fades straight away: Level 1 is left in its flyover")
+	run.free()

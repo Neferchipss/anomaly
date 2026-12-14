@@ -21,8 +21,9 @@ const FILM_PLAYER_SCENE := preload("res://ui/film/film_player.tscn")
 const LAYER := 110
 ## Panel (0-based) whose start launches the level load: about 12 s before the end, enough to load behind it.
 const LAUNCH_AT_PANEL := 9
-## The film's shot (0-based) that does the same: s11, the flight along the cable, 17 s before the end.
-const LAUNCH_AT_SHOT := 14
+## The film launches it before its first frame, behind its black: instancing the level stops the picture for
+## seconds.
+const LAUNCH_AT_SHOT := -1
 ## The last picture fades off the flyover's first frame.
 const FADE_S := 0.45
 
@@ -107,6 +108,7 @@ func start() -> void:
 		film_player.shot_started.connect(_on_panel_started)
 		film_player.handover.connect(func(_view: Transform3D, _fov: float) -> void: _handed_over = true)
 		film_player.finished.connect(_on_comic_finished)
+		film_player.hold_start = _preload_wanted
 		film_player.play(film)
 		return
 	var comic_player := PLAYER_SCENE.instantiate() as ComicPlayer
@@ -123,6 +125,13 @@ func is_finished() -> bool:
 	return _finished
 
 
+## The level is in: the film may start.
+func _release_film() -> void:
+	if plays_film and player != null:
+		(player as FilmPlayer).hold_start = false
+		_waited_s = 0.0
+
+
 func _on_panel_started(index: int) -> void:
 	if index >= _launch_at():
 		_launch()
@@ -133,7 +142,7 @@ func _launch_at() -> int:
 
 
 func _player_loading() -> bool:
-	return (player as FilmPlayer).is_preparing() if plays_film else (player as ComicPlayer).is_loading()
+	return (player as FilmPlayer).is_loading_shots() if plays_film else (player as ComicPlayer).is_loading()
 
 
 func _player_index() -> int:
@@ -142,11 +151,13 @@ func _player_index() -> int:
 
 func _on_comic_finished() -> void:
 	_comic_over = true
+	_release_film()
 	# Played out, the last panel pushes in and hands its view over; a skip does not.
 	skipped = not _handed_over
+	# The title screen, and `launch` with it, is gone once the level is up: `launched` is what tells a replay apart.
 	if launch.is_valid():
 		_launch()
-	else:
+	elif not launched:
 		_fading = 0.0
 
 
@@ -182,6 +193,11 @@ func _preload_done() -> bool:
 func _process(delta: float) -> void:
 	if _finished:
 		return
+	if not _comic_over and launched and plays_film:
+		_waited_s += minf(delta, 0.1)
+		# No level is coming, or it takes far too long: the film does not wait for it.
+		if _level_path.is_empty() or _waited_s >= max_wait_s:
+			_release_film()
 	# Input goes to the last node under the root first: stay ahead of the level and the loading cover.
 	if get_index() != get_parent().get_child_count() - 1:
 		get_parent().move_child.call_deferred(self, -1)
@@ -200,6 +216,7 @@ func _process(delta: float) -> void:
 		else:
 			_holding_level = true
 			get_tree().paused = true
+			_release_film()
 	if _fading >= 0.0:
 		_fading += minf(delta, 0.1)
 		var k: float = clampf(_fading / FADE_S, 0.0, 1.0)

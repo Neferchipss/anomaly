@@ -30,8 +30,8 @@ func test_the_shots_follow_each_other_for_65_seconds() -> void:
 		fail("shots out of order: %s" % [ids])
 	if not is_equal_approx(at, 65.0):
 		fail("the film runs %.2f s, not 65" % at)
-	if film.shots[OpeningRun.LAUNCH_AT_SHOT].scene_path.get_file() != "s11.tscn":
-		fail("the level must load behind s11, the long flight")
+	if OpeningRun.LAUNCH_AT_SHOT >= 0:
+		fail("the level must load behind black, before the first shot: inside one it freezes the picture")
 	var score := load(film.music_path) as AudioStream
 	if score == null or absf(score.get_length() - at) > 0.2:
 		fail("the score must be as long as the film")
@@ -88,8 +88,8 @@ func test_the_film_plays_and_a_skip_starts_the_level_once() -> void:
 	while player.is_preparing() and frames < 600:
 		frames += 1
 		await _tree().process_frame
-	if launched[0] != 0:
-		fail("the level must not start with the film")
+	if launched[0] != 1:
+		fail("the level must be starting by the first shot (launched %d)" % launched[0])
 	player.skip()
 	run._process(0.016)
 	if launched[0] != 1 or not run.skipped:
