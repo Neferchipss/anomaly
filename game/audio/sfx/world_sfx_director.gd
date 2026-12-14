@@ -18,6 +18,7 @@ const ShutterScript := preload("res://levels/props/blast_shutter.gd")
 const VentScript := preload("res://levels/props/furnace_vent.gd")
 const BarricadeScript := preload("res://levels/level3/l3_cracked_barricade.gd")
 const ShortcutScript := preload("res://levels/level3/l3_shortcut.gd")
+const ToolUnlocksScript := preload("res://player/tool_unlocks.gd")
 
 const GROUP := &"world_sfx"
 ## Levels per id in dB (weapons stay the loudest; no `Tune` key: core file).
@@ -93,6 +94,8 @@ func _check_exits() -> void:
 
 
 func _on_tool_unlocked(_tool: StringName) -> void:
+	if ToolUnlocksScript.restoring:  # a loaded save, not a pickup (#2342)
+		return
 	_play_flat(&"sfx_pickup_tool_unlock")
 
 
