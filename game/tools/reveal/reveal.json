@@ -42,15 +42,15 @@
      {"t": 1.9, "do": "move", "for": 2.3, "dir": [0.25, 1]}
    ]},
   {"name": "brute_weakpoint", "scene": "res://levels/level4/l4_a2_killing_yard.tscn", "arena": "l4_a2_killing_yard",
-   "seed": 44, "start_s": 0.2, "length_s": 4.2, "gaze": [0, 3, -15],
-   "start": {"pos": [3, 0.1, 14], "look": [0, 2, 0], "mode": "rifle"},
+   "seed": 44, "start_s": 0.1, "length_s": 4.6, "gaze": [0, 3, -15],
+   "start": {"pos": [2, 0.1, 8.5], "look": [0, 2, 0], "mode": "rifle"},
    "enemies": [
-     {"id": "brute", "type": "brute", "pos": [0, 0, -1], "health": 600}
+     {"id": "brute", "type": "brute", "pos": [0, 0, -1], "health": 720}
    ],
    "player": [
-     {"t": 0.0, "do": "move", "for": 1.5, "dir": [-1, 0.2]},
-     {"t": 0.3, "do": "engage", "for": 5.7, "who": ["brute"], "part": "weak", "node": "DrumHitbox"},
-     {"t": 1.5, "do": "move", "for": 3.6, "dir": [0.8, 0.5]}
+     {"t": 0.0, "do": "move", "for": 1.4, "dir": [-1, -0.1]},
+     {"t": 0.2, "do": "engage", "for": 6.0, "who": ["brute"], "part": "weak", "node": "DrumHitbox"},
+     {"t": 1.4, "do": "move", "for": 4.0, "dir": [0.9, -0.15]}
    ]},
   {"name": "rage", "scene": "res://levels/level5/l5_a1_furnace_foundry.tscn", "arena": "l5_a1_furnace_foundry",
    "seed": 55, "start_s": 0.0, "length_s": 7.0, "gaze": [9, 2, -14],
@@ -71,17 +71,17 @@
      {"t": 1.0, "do": "move", "for": 2.0, "dir": [-0.5, 0.8]},
      {"t": 3.0, "do": "move", "for": 2.3, "dir": [0.7, 0.3]}
    ]},
-  {"name": "kite_down", "scene": "res://levels/level4/l4_a1_checkpoint_rampart.tscn", "arena": "l4_a1_checkpoint_rampart",
-   "seed": 66, "start_s": 0.0, "length_s": 4.3, "gaze": [0, 4, -10],
-   "start": {"pos": [0, 0.1, -3], "look": [1, 8, -13], "mode": "rifle"},
+  {"name": "kite_down", "scene": "res://levels/level1/l1_a2_windmill_basin.tscn", "arena": "l1_a2_windmill_basin",
+   "seed": 66, "start_s": 0.0, "length_s": 4.3, "gaze": [0, 9, -10],
+   "start": {"pos": [7, 0.1, 12], "look": [9, 7, 2], "mode": "rifle"},
    "enemies": [
-     {"id": "kite", "type": "scrap_kite", "pos": [1, 9, -13], "flying": true, "health": 90}
+     {"id": "kite", "type": "scrap_kite", "pos": [9, 7, 3], "flying": true, "health": 150}
    ],
    "player": [
-     {"t": 0.0, "do": "aim", "for": 2.0, "who": ["kite"]},
-     {"t": 0.2, "do": "strafe", "for": 5.8, "amp": 0.7, "period": 3.0},
-     {"t": 2.0, "do": "engage", "for": 3.5, "who": ["kite"], "part": "weak", "spread_m": 0.5},
-     {"t": 2.0, "do": "jump"}
+     {"t": 0.0, "do": "aim", "for": 1.3, "who": ["kite"]},
+     {"t": 0.2, "do": "strafe", "for": 5.8, "amp": 0.5, "period": 3.0},
+     {"t": 1.3, "do": "engage", "for": 3.5, "who": ["kite"], "part": "weak", "spread_m": 0.5},
+     {"t": 1.3, "do": "jump"}
    ]},
   {"name": "midair_switch", "scene": "res://levels/level2/l2_a1_crusher_pit.tscn", "arena": "l2_a1_crusher_pit",
    "seed": 77, "start_s": 0.0, "length_s": 5.3, "gaze": [-4, 2, -8],
@@ -101,15 +101,14 @@
      {"t": 2.0, "do": "move", "for": 3.5, "dir": [-0.3, 1]}
    ]},
   {"name": "slam_dodge", "scene": "res://levels/level5/l5_boss_heart.tscn", "arena": "l5_boss_heart",
-   "seed": 88, "start_s": 0.0, "length_s": 4.5, "gaze": [0, 6, 0],
-   "start": {"pos": [0, 0.1, 14], "look": [0, 6, 0], "mode": "rifle"},
+   "seed": 88, "start_s": 1.4, "length_s": 6.0, "gaze": [0, 6, 0],
+   "start": {"pos": [0, 0.1, 16], "look": [0, 5, 0], "mode": "rifle"},
    "enemies": [],
    "player": [
-     {"t": 0.0, "do": "boss_begin"},
-     {"t": 0.3, "do": "aim", "for": 1.6, "at": [0, 7, 0]},
-     {"t": 1.0, "do": "boss_slam"},
-     {"t": 1.0, "do": "strafe", "for": 0.9, "amp": 0.6, "period": 1.8},
-     {"t": 1.9, "do": "grapple", "hook": "Hook_3"},
-     {"t": 2.3, "do": "aim", "for": 4.2, "at": [0, 1.5, 12]}
+     {"t": 0.0, "do": "boss_begin", "joint_health": 260},
+     {"t": 0.3, "do": "aim", "for": 1.4, "at": [0, 5, 0]},
+     {"t": 1.6, "do": "boss_slam"},
+     {"t": 1.7, "do": "strafe", "for": 6.0, "amp": 0.9, "period": 2.6},
+     {"t": 1.8, "do": "engage", "for": 6.0, "who": ["arm0", "arm1", "arm2", "arm3"], "node": "JointHurtbox", "spread_m": 0.6}
    ]}
 ]}

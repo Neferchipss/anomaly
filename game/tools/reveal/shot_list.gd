@@ -67,6 +67,9 @@ static func _validate_enemies(name: String, shot: Dictionary, errors: PackedStri
 		ids[str(enemy.get("id", ""))] = true
 	for entry: Variant in shot.get("player", []) as Array:
 		var beat: Dictionary = entry as Dictionary
+		if str(beat.get("do", "")) == "boss_begin": # its four arms can be named like enemies
+			for i: int in 4:
+				ids["arm%d" % i] = true
 		if not BEATS.has(str(beat.get("do", ""))):
 			errors.append("%s: unknown beat '%s'" % [name, beat.get("do", "")])
 		var wanted: Array = beat.get("who", []) as Array

@@ -50,7 +50,7 @@ The run uses a fresh user folder, so nobody's saves or settings are read or chan
 | `aim` | `for`, `at: [x, y, z]` or `who` | looks there without firing |
 | `grapple` | `hook: <node name>` | flicks to the hook from 0.4 s before `t`, then grapples |
 | `parry` | `who`, `for` | faces the claw and parries as its cyan tell ends |
-| `boss_begin`, `boss_slam` | `arm` | starts the boss fight, orders a slam |
+| `boss_begin`, `boss_slam` | `arm`, `joint_health` | starts the boss fight, orders a slam. After `boss_begin` the arms can be named like enemies: `"who": ["arm0"], "node": "JointHurtbox"`; `joint_health` weakens their joints so one tears off on camera |
 
 The aim is `reveal_aim.gd`: flicks on a smooth curve with a small overshoot, then tracking with a lead. With nothing to look at it watches where it is going.
 

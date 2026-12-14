@@ -296,6 +296,8 @@ func _alive(id: String) -> Node3D:
 	if node == null or not is_instance_valid(node):
 		return null
 	var enemy := node as Node3D
+	if enemy is BossArm:
+		return null if (enemy as BossArm).is_destroyed() else enemy
 	if enemy.has_method(&"is_dead") and bool(enemy.call(&"is_dead")):
 		return null
 	if bool(enemy.get(&"is_dead")):
@@ -373,6 +375,9 @@ func _run_beats(t: float) -> void:
 				aim_from = INF
 			"boss_begin":
 				_begin_boss()
+				if beat.has("joint_health"):
+					for arm: BossArm in _boss_stage().get_heart().arms:
+						arm.get_node(^"Rig/Joint/JointDamageable").set(&"health", float(beat["joint_health"]))
 				beat["done"] = true
 			"boss_slam":
 				_boss_slam(int(beat.get("arm", -1)))
@@ -487,6 +492,10 @@ func _boss_stage() -> BossHeartStage:
 
 func _begin_boss() -> void:
 	_boss_stage().begin_fight(_player)
+	# the arms can be shot at like enemies: "who": ["arm0"], "node": "JointHurtbox"
+	var arms: Array = _boss_stage().get_heart().arms
+	for i: int in arms.size():
+		_spawned["arm%d" % i] = arms[i]
 
 
 ## `arm` -1: the arm whose mount is nearest the player.
