@@ -114,12 +114,14 @@ func test_loading_screen_animates_shows_a_tip_rotates_it_and_stays_two_and_a_hal
 	timer.timeout.emit()
 	if tip.text == first:
 		fail("the tip did not change on the timer")
-	var gear: Node2D = panel.get_node("%GearBig")
-	var angle: float = gear.rotation
-	for _i: int in range(10):
-		await _tree().process_frame
-	if is_equal_approx(angle, gear.rotation):
-		fail("the picture is not moving")
+	# The progress is a weld drawn along the bottom with a spark at its tip (#2034).
+	var weld: WeldBar = panel.get_node("%Weld")
+	panel.call(&"set_progress", 0.5)
+	await _tree().process_frame
+	if not is_equal_approx(weld.value, 0.5):
+		fail("the weld should follow the progress to 0.5, is %s" % weld.value)
+	if weld.heat <= 0.0:
+		fail("there is no spark at the tip of the weld")
 	await loader.finished
 	var sec: float = (Time.get_ticks_msec() - start) / 1000.0
 	loader.set(&"force_panel", false)

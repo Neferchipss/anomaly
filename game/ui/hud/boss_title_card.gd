@@ -20,6 +20,7 @@ var _shown_this_fight: bool = false
 
 
 func _ready() -> void:
+	HudPlate.behind($Panel, &"rust", Vector4(48, 14, 48, 18), false, 8)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title.text = BOSS_NAME
 	visible = false
