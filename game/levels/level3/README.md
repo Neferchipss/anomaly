@@ -171,3 +171,9 @@ D-006's could-have smash room: a 7 x 16 m junk shed against the east wall of C3A
 ### Bazaar dressing (#990)
 
 `l3_bazaar_dressing.tscn` (instanced as `Props/BazaarDressing` in the Bazaar, which carries the street slab's 2.6 degree tilt so props sit at local y 0) holds 13 SAM 3D props in five camps: west and east top corners, an east-wall barrow, and both bottom corners against the end wall. Gotchas: the three diagonal bus hulls and the chute-to-centre lanes (roof chutes at z -20 cross the west wall around z -12) leave only those wall stretches free; the Bazaar is at 299 of the 300-caster budget, so every extra prop needs another one removed or shadow-free. Test `test_l3_a1_bazaar_dressing.gd`.
+
+## Running the full run from Level 3 (#2237)
+
+`tools/playtest/full_run.tscn` starts at the splash and plays every level. Two things that cost time when checking Level 3 alone:
+- A checkout older than an import-settings change reports missing `sky_dawn` or `wreck_backdrop.glb` at the ending and the title. Run `godot --headless --path game --import` first.
+- A script that extends `full_run.gd` and is itself the main scene must set `get_tree().current_scene = null` before changing scene, or it frees itself, never quits and keeps the capture slot.
