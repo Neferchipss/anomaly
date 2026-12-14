@@ -83,7 +83,10 @@ script = ExtResource("18_comet")
 
 [node name="ReleaseHintLayer" type="CanvasLayer" parent="."]
 
-[node name="ReleaseHint" type="Label" parent="ReleaseHintLayer"]
+[node name="Root" type="Control" parent="ReleaseHintLayer"]
+mouse_filter = 2
+
+[node name="ReleaseHint" type="Label" parent="ReleaseHintLayer/Root"]
 script = ExtResource("18_releasehint")
 
 [node name="Look" type="Node" parent="."]

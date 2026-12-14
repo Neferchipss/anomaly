@@ -19,6 +19,8 @@ const FADE_OUT_S := 0.5
 const MAX_WAIT_S := 2.0
 const PARRY_RANGE_M := 8.0
 const LESSON_GROUP := &"lesson_prompt"
+## The grapple release hint (#2187): it shares this line's spot.
+const RELEASE_GROUP := &"release_hint"
 const BLAST_RANGE_M := 2.0
 const SATCHEL_PATH := ^"Abilities/Satchel"
 
@@ -93,7 +95,7 @@ func _save() -> ProgressScript:
 
 
 ## Shows `id` unless it was shown before, another hint or a lesson prompt (#1955) is up, the game is
-## paused, or the red frame flashes (then it waits). Returns true when the hint started now.
+## paused, the release hint is up, or the red frame flashes (then it waits). Returns true when the hint started now.
 func try_show(id: StringName) -> bool:
 	if not IDS.has(id) or _save().has_shown_hint(id) or is_showing():
 		return false
@@ -102,6 +104,9 @@ func try_show(id: StringName) -> bool:
 	var lesson: Node = get_tree().get_first_node_in_group(LESSON_GROUP)
 	if lesson != null and lesson.call(&"current_id") != &"":
 		return false
+	for release: Node in get_tree().get_nodes_in_group(RELEASE_GROUP):
+		if bool(release.call(&"is_showing")):
+			return false
 	if _flashing():
 		if _pending == &"":
 			_pending = id

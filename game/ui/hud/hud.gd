@@ -13,6 +13,8 @@ const FirstUseHintsScript := preload("res://ui/hud/first_use_hints.gd")
 const LessonPromptScript := preload("res://ui/hud/lesson_prompt.gd")
 const SkillPointPromptScript := preload("res://ui/skills/skill_point_prompt.gd")
 
+## Where the release hint under the player finds this HUD (#2187).
+const GROUP := &"hud"
 ## The layout is authored at this size and scaled to the window.
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 ## Child layers drawn apart from the HUD root, hidden with it under a menu (#1834).
@@ -62,6 +64,7 @@ var _pause_open: bool = false
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_status_label = Label.new()
 	_status_label.name = "AmmoStatus"
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -180,15 +183,21 @@ func _update_menu_cover() -> void:
 			overlay.visible = shown
 	if _skill_point_prompt != null:
 		_skill_point_prompt.visible = shown
+	# The release hint lives under the player, outside this layer (#2187).
+	get_tree().call_group(FirstUseHintsScript.RELEASE_GROUP, &"set_covered", not shown)
 
 
 func _fit_to_viewport() -> void:
-	var view: Vector2 = get_viewport().get_visible_rect().size
+	fit_to_design(_root, get_viewport().get_visible_rect().size)
+
+
+## Scales a full-screen `root` authored at `DESIGN_SIZE` to a window of size `view`.
+static func fit_to_design(root: Control, view: Vector2) -> void:
 	var factor: float = minf(view.x / DESIGN_SIZE.x, view.y / DESIGN_SIZE.y)
 	if factor <= 0.0:
 		return
-	_root.scale = Vector2(factor, factor)
-	_root.size = view / factor
+	root.scale = Vector2(factor, factor)
+	root.size = view / factor
 
 
 func _refresh() -> void:
