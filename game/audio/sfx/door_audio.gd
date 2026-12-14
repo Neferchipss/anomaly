@@ -55,12 +55,15 @@ func _on_arena_started(_arena_id: StringName) -> void:
 
 
 func _on_arena_cleared(_arena_id: StringName) -> void:
+	var restored := bool(SaveSlots.get(&"_resuming"))  # a loaded save, not a fight (#2356)
 	if _local_door != null:
 		if _sounded_locked and not bool(_local_door.call(&"is_locked")):
 			_sounded_locked = false
-			_play_at(&"unlock", _local_door)
+			if not restored:
+				_play_at(&"unlock", _local_door)
 		return
-	_play_all(&"unlock")
+	if not restored:
+		_play_all(&"unlock")
 
 
 func _play_all(kind: StringName) -> void:
